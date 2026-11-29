@@ -17,4 +17,5 @@ export const LISTINGS = [
 
 // No model cards here, so the new-car lookups find nothing.
 import { PERODUA_INFO } from './perodua.js';
-export function infoFor(id) { return PERODUA_INFO[id] || null; }
+import { ALLBRANDS_INFO } from './allbrands.js';
+export function infoFor(id) { return PERODUA_INFO[id] || ALLBRANDS_INFO[id] || null; }

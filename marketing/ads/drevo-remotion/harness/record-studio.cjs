@@ -1,0 +1,81 @@
+// Records the REAL Drevo Live studio (LiveStudio via LivePresenter, harness ?dark=1&cars=all) while a
+// script taps it, through Chrome's screencast. Same output shape as record.cjs:
+//   node harness/record-studio.cjs <take> <lang> <outDir>  ->  <take>-<lang>.mp4 + .clicks.json (+ .rects.json)
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+
+const [, , take = 'sbudget', lang = 'ms', outDir = 'public/takes'] = process.argv;
+const W = 1440, H = 900, DSF = 2, FPS = 30;
+const T = lang === 'en' ? { budget: 'Budget' } : { budget: 'Bajet' };
+
+const TAKES = {
+  // Budget tab: click the big field on the stage, type 2300, hold on the cars that fit.
+  sbudget: {
+    dur: 6.5,
+    async setup(p) { await p.getByText(T.budget, { exact: true }).first().click(); },
+    rects: { field: (p) => p.locator('input.ls-ain') },
+    steps: [[1.0, (p) => p.locator('input.ls-ain'), '2300', 230]],
+  },
+};
+
+(async () => {
+  const cfg = TAKES[take];
+  fs.mkdirSync(outDir, { recursive: true });
+  const frameDir = path.join(outDir, `.${take}-${lang}-frames`);
+  fs.rmSync(frameDir, { recursive: true, force: true }); fs.mkdirSync(frameDir);
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, locale: 'en-GB' });
+  await p.goto(`http://localhost:5199/?lang=${lang}&dark=1&cars=all`);
+  await p.waitForSelector('.lp-studio-on');
+  await p.waitForTimeout(2000);
+  await cfg.setup(p);
+  await p.mouse.move(W / 2, H + 50);
+  await p.waitForTimeout(1500);
+  const rects = {};
+  for (const [k, get] of Object.entries(cfg.rects || {})) {
+    const r = await get(p).first().boundingBox();
+    rects[k] = { x: r.x / W, y: r.y / H, w: r.width / W, h: r.height / H };
+  }
+
+  const cdp = await p.context().newCDPSession(p);
+  const frames = [];
+  cdp.on('Page.screencastFrame', async (f) => {
+    frames.push({ ts: f.metadata.timestamp, data: f.data });
+    cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
+  });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 94, maxWidth: W * DSF, maxHeight: H * DSF, everyNthFrame: 1 });
+  const t0 = Date.now() / 1000;
+  const clicks = [];
+  for (const [at, get, text, delay = 90] of cfg.steps) {
+    const wait = at - (Date.now() / 1000 - t0);
+    if (wait > 0) await p.waitForTimeout(wait * 1000);
+    const el = get(p).first();
+    const box = await el.boundingBox();
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    clicks.push({ t: +(Date.now() / 1000 - t0).toFixed(3), x: x / W, y: y / H });
+    await p.mouse.click(x, y);
+    if (text) for (const ch of text) { clicks.push({ t: +(Date.now() / 1000 - t0).toFixed(3), key: ch }); await p.keyboard.type(ch); await p.waitForTimeout(delay); }
+  }
+  const left = cfg.dur - (Date.now() / 1000 - t0);
+  if (left > 0) await p.waitForTimeout(left * 1000);
+  await cdp.send('Page.stopScreencast');
+  await b.close();
+
+  const start = frames[0].ts;
+  const n = Math.round(cfg.dur * FPS);
+  let j = 0;
+  for (let k = 0; k < n; k++) {
+    const tt = start + k / FPS;
+    while (j + 1 < frames.length && frames[j + 1].ts <= tt) j++;
+    fs.writeFileSync(path.join(frameDir, String(k).padStart(5, '0') + '.jpg'), Buffer.from(frames[j].data, 'base64'));
+  }
+  const out = path.join(outDir, `${take}-${lang}.mp4`);
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', String(FPS), '-i', path.join(frameDir, '%05d.jpg'),
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '12', '-pix_fmt', 'yuv420p', out]);
+  const offset = start - t0;
+  fs.writeFileSync(path.join(outDir, `${take}-${lang}.clicks.json`), JSON.stringify({ w: W, h: H, rects, clicks: clicks.map((c) => ({ ...c, t: +(c.t - offset).toFixed(3) })) }));
+  fs.rmSync(frameDir, { recursive: true, force: true });
+  console.log(`${out}: ${frames.length} screencast frames -> ${n} video frames`);
+})().catch((e) => { console.error(e); process.exit(1); });
