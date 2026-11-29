@@ -15,7 +15,7 @@ export const HERO_DESK_MIN_W = 900; // the hero's desktop layout starts here (Sa
 // hb = the business card ring's brand ('' = the brand with the most cut-out cars).
 const BRAND = /^[\p{L}\p{N} .&-]{1,30}$/u;
 const cleanBrand = (v) => { const b = String(v || '').trim(); return BRAND.test(b) ? b : ''; };
-// hl = the hero's layout: 'stage' (default: the seller big on the dark band) | 'card' (a white business card).
+// hl = the hero's layout: 'stage' (default: the seller big on the dark band) | 'card' (a white business card) | 'showroom' (a dark showroom band: one cut-out car, price, facts).
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const clampInt = (v, lo, hi, def) => {
   const n = Math.round(Number(v));
@@ -40,6 +40,7 @@ export function heroFrame(url) {
   if (p.has('hx')) out.x = clampInt(p.get('hx'), HERO_SHIFT.min, HERO_SHIFT.max, HERO_SHIFT.def);
   if (p.has('hy')) out.y = clampInt(p.get('hy'), HERO_SHIFT.min, HERO_SHIFT.max, HERO_SHIFT.def);
   if (p.get('hl') === 'card') out.layout = 'card';
+  if (p.get('hl') === 'showroom') out.layout = 'showroom';
   out.ringBrand = cleanBrand(p.get('hb'));
   if (p.has('hk')) out.carSize = clampInt(p.get('hk'), HERO_CAR_SIZE.min, HERO_CAR_SIZE.max, HERO_CAR_SIZE.def);
   const c = p.get('hc');
@@ -63,7 +64,7 @@ export function withHeroFrame(url, frame) {
   if (y !== 0) p.set('hy', String(y));
   const k = clampInt(f.carSize, HERO_CAR_SIZE.min, HERO_CAR_SIZE.max, HERO_CAR_SIZE.def);
   if (k !== HERO_CAR_SIZE.def) p.set('hk', String(k));
-  if (f.layout === 'card') p.set('hl', 'card');
+  if (f.layout === 'card' || f.layout === 'showroom') p.set('hl', f.layout);
   if (cleanBrand(f.ringBrand)) p.set('hb', cleanBrand(f.ringBrand));
   if (f.car === 'none' || UUID.test(f.car || '')) p.set('hc', f.car);
   if (f.desk) { // all four, so their presence alone says "desktop is separate"
