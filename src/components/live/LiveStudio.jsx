@@ -3,6 +3,7 @@ import { STUDIO_COPY } from './liveCopy';
 import { carLabel, dsrOf, SALARY_SHARE, DSR_TIGHT } from '../../utils/liveMaths';
 import { cdnImg, imgFallback, isSeeThroughPhoto } from '../../utils/img';
 import { specRows as newCarSpecRows } from '../newcar/NewCarListingInfo';
+import { seeThroughBox } from '../../utils/seeThrough';
 
 // "Drevo Live" studio (LIVE-STUDIO, owner 2026-11-29): the owner's mockup
 // (docs/mockups/live-presenter-redesign) built for real, as an OPTIONAL stage style.
@@ -57,6 +58,35 @@ const twoLines = (txt) => {
 
 // A long model name shrinks to fit its line instead of running into the car.
 const titleSize = (name, base, room) => Math.max(26, Math.min(base, room / (Math.max(3, name.length) * 0.62 * 1.3)));
+
+// The car's spot on each board (board pixels): centred over the floor shadow, standing on it.
+const CAR_AREA = { desk: { x: 236, y: 30, w: 500, h: 292 }, phone: { x: 15, y: 245, w: 370, h: 222 } };
+
+// A cut-out's file has uneven empty margins, so drawn whole the car sat left of centre (owner,
+// 2026-11-29). Like the Premium page's StageCar, read where the car really is (seeThroughBox),
+// then crop to that outline and fit it into CAR_AREA: centred, bottom on the floor. A photo with
+// a background, or one whose outline cannot be read, keeps the plain picture (`fallback`).
+function HeroCar({ src, desk, alt, fallback }) {
+  const [box, setBox] = useState(undefined);
+  useEffect(() => {
+    let off = false;
+    setBox(undefined);
+    seeThroughBox(src).then((b) => { if (!off) setBox(b || null); }, () => { if (!off) setBox(null); });
+    return () => { off = true; };
+  }, [src]);
+  if (box === undefined) return null;
+  if (!box) return fallback;
+  const a = desk ? CAR_AREA.desk : CAR_AREA.phone;
+  const ar = (box.w * box.ar) / box.h;
+  const w = ar > a.w / a.h ? a.w : a.h * ar;
+  const h = w / ar;
+  return (
+    <span className="ls-carcrop" style={{ left: a.x + (a.w - w) / 2, top: a.y + a.h - h, width: w, height: h }}>
+      <img src={src + (src.includes('?') ? '&' : '?') + 'a=1'} alt={alt} crossOrigin="anonymous" decoding="async"
+        style={{ width: `${100 / box.w}%`, height: `${100 / box.h}%`, left: `${(-box.x / box.w) * 100}%`, top: `${(-box.y / box.h) * 100}%` }} />
+    </span>
+  );
+}
 
 export default function LiveStudio(p) {
   const s = STUDIO_COPY[p.lang] || STUDIO_COPY.en;
@@ -149,9 +179,10 @@ export default function LiveStudio(p) {
   const featureEls = features.map(([ic, lines], i) => (
     <span key={i} className="ls-ft">{I[ic](desk ? 26 : 20)}<span>{lines[0]}<br />{lines[1]}</span></span>
   ));
-  const hero = img ? (
+  const heroImg = img ? (
     <img key={img} className={`ls-hero${cut ? '' : ' ls-photo'}`} src={heroSrc} alt={carLabel(c)} decoding="async" onError={imgFallback(img)} />
   ) : null;
+  const hero = img && cut ? <HeroCar key={img} src={img} desk={desk} alt={carLabel(c)} fallback={heroImg} /> : heroImg;
   const contactPill = p.showContact && p.contact ? (
     <div className="ls-contact"><small>{p.t.contactMe}</small>{p.contact.name && <b>{p.contact.name}</b>}{p.contact.phone && <span>{p.contact.phone}</span>}</div>
   ) : null;
@@ -596,6 +627,8 @@ const CSS = `
 .ls-floor { position: absolute; background: radial-gradient(ellipse at center, rgba(0,0,0,.65) 0, transparent 70%); filter: blur(4px); pointer-events: none; }
 .ls-hero { position: absolute; object-fit: contain; filter: drop-shadow(0 18px 18px rgba(0,0,0,.35)); animation: ls-in .35s ease-out both; pointer-events: none; }
 /* An ordinary (opaque) photo: framed, with its edges faded into the stage. */
+.ls-carcrop { position: absolute; overflow: hidden; pointer-events: none; filter: drop-shadow(0 18px 18px rgba(0,0,0,.35)); animation: ls-in .35s ease-out both; }
+.ls-carcrop img { position: absolute; max-width: none; background: transparent !important; }
 .ls-hero.ls-photo { object-fit: cover; border-radius: 18px; filter: none; -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 60%, transparent 100%); mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 60%, transparent 100%); }
 @keyframes ls-in { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
 .ls-pill { position: absolute; height: 28px; border-radius: 14px; display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; padding: 0 12px; }
@@ -887,5 +920,5 @@ const CSS = `
 .ls-nav button.on { color: #fff !important; }
 .ls-nav button.on::before { content: ""; position: absolute; top: 0; width: 34px; height: 3px; border-radius: 2px; background: #e2160f; }
 .ls-nav button.go { color: #ff6a62 !important; }
-@media (prefers-reduced-motion: reduce) { .ls-hero, .ls-ov { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ls-hero, .ls-carcrop, .ls-ov { animation: none; } }
 `;
