@@ -224,11 +224,24 @@ export default function LoanPosterSheet({ car, seller, onClose, onUpgrade, onDow
   };
 
   return createPortal(
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.72)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+    <div onClick={onClose} className="xd-poster-wrap" style={{ position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,0.72)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
       <div onClick={(e) => e.stopPropagation()}
         style={{ width: '100%', maxWidth: 880, maxHeight: '94dvh', overflowY: 'auto', background: S.bg, color: S.text,
           borderRadius: `${S.sheetRadius}px ${S.sheetRadius}px 0 0`, border: `1px solid ${S.border}`, borderBottom: 'none', fontFamily: 'var(--xd-font-body)' }} className="xd-poster-sheet">
-        <style>{`.xd-poster-sheet button, .xd-poster-sheet input { font-family: inherit; }`}</style>
+        <style>{`.xd-poster-sheet button, .xd-poster-sheet input { font-family: inherit; }
+          /* The preview is sized by the SCREEN HEIGHT, so it is always seen whole without scrolling (owner,
+             2026-11-29). Width follows the poster's own shape; object-fit keeps it undistorted if the
+             width is ever clamped. Phone: a stack, preview first. Desktop: a wide pop-up, preview left and
+             sticky, controls right. */
+          .xd-poster-prev { --ph: min(58dvh, 560px); width: min(100%, calc(var(--ph) * var(--arn))); height: auto; aspect-ratio: var(--ar); object-fit: contain; display: block; }
+          @media (min-width: 820px) {
+            .xd-poster-wrap { align-items: center !important; padding: 16px; }
+            .xd-poster-sheet { max-width: 1180px !important; border-radius: ${S.sheetRadius}px !important; border-bottom: 1px solid ${S.border} !important; }
+            .xd-poster-body { flex-wrap: nowrap !important; }
+            .xd-poster-prevcol { flex: 0 0 auto !important; align-self: flex-start; position: sticky; top: 76px; }
+            .xd-poster-prev { --ph: min(calc(94dvh - 112px), 880px); width: calc(var(--ph) * var(--arn)); }
+            .xd-poster-ctl { flex: 1 1 380px !important; }
+          }`}</style>
         <div style={{ position: 'sticky', top: 0, zIndex: 1, background: S.bg, display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderBottom: `1px solid ${theme === 'premium' ? P.line : S.border}` }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>{activeStyle === 'kiraan' ? t("loanPoster.loanPoster") : t("loanPoster.carPoster")}</p>
@@ -239,18 +252,18 @@ export default function LoanPosterSheet({ car, seller, onClose, onUpgrade, onDow
           </button>
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20, padding: 16 }}>
-          <div style={{ flex: '1 1 300px', minWidth: 0, display: 'flex', justifyContent: 'center' }}>
+        <div className="xd-poster-body" style={{ display: 'flex', flexWrap: 'wrap', gap: 20, padding: 16 }}>
+          <div className="xd-poster-prevcol" style={{ flex: '1 1 300px', minWidth: 0, display: 'flex', justifyContent: 'center' }}>
             {numbers.ok ? (
-              <canvas ref={previewRef} style={{ width: '100%', maxWidth: 'min(380px, 72vw)', aspectRatio: `${sty.w} / ${sty.h}`, borderRadius: 10, background: '#fff', boxShadow: '0 10px 40px rgba(0,0,0,0.5)' }} />
+              <canvas ref={previewRef} className="xd-poster-prev" style={{ '--ar': `${sty.w} / ${sty.h}`, '--arn': sty.w / sty.h, borderRadius: 10, background: '#fff', boxShadow: '0 10px 40px rgba(0,0,0,0.5)' }} />
             ) : (
-              <div style={{ width: '100%', maxWidth: 'min(380px, 72vw)', aspectRatio: `${sty.w} / ${sty.h}`, borderRadius: 10, border: `1px dashed ${theme === 'premium' ? 'rgba(255,255,255,0.14)' : S.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center', color: S.sub, fontSize: 13 }}>
+              <div className="xd-poster-prev" style={{ '--ar': `${sty.w} / ${sty.h}`, '--arn': sty.w / sty.h, borderRadius: 10, border: `1px dashed ${theme === 'premium' ? 'rgba(255,255,255,0.14)' : S.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center', color: S.sub, fontSize: 13 }}>
                 {POSTER_ERRORS[numbers.error]}
               </div>
             )}
           </div>
 
-          <div style={{ flex: '1 1 300px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="xd-poster-ctl" style={{ flex: '1 1 300px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div>
               <span style={{ display: 'block', fontSize: 12, fontWeight: 600, color: S.sub, marginBottom: 6 }}>{t("loanPoster.style")}</span>
               <div data-tour-id="poster-style" style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
