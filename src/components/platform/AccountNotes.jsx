@@ -6,7 +6,8 @@ import { platformClient as supabase } from "../../lib/platformClient";
 // note must never live there. Saved with an explicit button, and the row is
 // read back so a refused write (0 rows, no error) is never shown as "Saved".
 
-export const NOTE_TAGS = ["Founding payer", "Promised something", "Needs help", "Call back", "VIP"];
+export const SET_UP_BY_ME_TAG = "Set up by me";
+export const NOTE_TAGS = [SET_UP_BY_ME_TAG, "Founding payer", "Promised something", "Needs help", "Call back", "VIP"];
 const MAX_TAGS = 8;
 const MAX_NOTE = 2000;
 
