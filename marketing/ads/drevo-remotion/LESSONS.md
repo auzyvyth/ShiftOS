@@ -58,3 +58,16 @@ mistakes, so the next one starts from them instead of repeating them.
    Found only while writing `DESIGN.md`; fix in the next render (move it to about y 1380).
 10. **An ad needs its own sound script.** The first full-render request found the renewals ad silent.
     Write the audio cues as soon as the timing is fixed, from the same timing file.
+
+## Ad 3: Drevo Live studio (2026-11-29). Shot tests first
+1. **The owner asked for a short test clip per shot "so I know you're not making bullshit".** Build one shot,
+   render both languages, send it, wait for the OK. Test 1 (Budget: cursor, push in, type RM 2300, pull back)
+   was approved as "GOOOD": keep that camera (recipe in `AnimationStyle.md` section 8).
+2. **"The new version" was on staging, not the latest main commit.** Ask which branch, or check
+   `git log origin/main..origin/staging` before screenshotting "the latest".
+3. **Show every brand the sellers work for** (owner: "Honda sales advisor? Jaecoo? Proton? Toyota? We got you").
+   Sample stock = `harness/allbrands.js`: real Peninsular prices from `new_car_models`, photos from
+   `new_car_model_media`. Toyota's platform photos are AI-made (`ai-toyota-*`): keep them out of close-ups.
+4. **Keep the app's in-between states.** Typing 2300 passes "RM 23, nothing fits yet": real, and it sells.
+5. **A push-in shot needs ~5-6 s, not 2.** Cursor travel, the push, typing and the pull-back all need room.
+6. **Fine print went under the TikTok caption again** (y 1520). Lesson 9 above: keep it at y <= 1440.

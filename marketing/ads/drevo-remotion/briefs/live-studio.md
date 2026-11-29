@@ -68,3 +68,21 @@ card hits at 12 and 19. No voice-over. Target -14 LUFS.
 3. Seller language flip (the EN/BM button on the stage) as a 1 s beat? It is real and fast to show.
 4. Real Perodua cut-outs are from the mockup folder. OK to use them in an ad, or do you want the owner's own
    photos? (Copyright: the owner took them or has permission, per `CLAUDE.md` NEWCAR-1.)
+
+## Owner's decisions (2026-11-29)
+- Make it now, do not wait for the studio to ship. EN/BM flip beat: yes. Brands: Perodua AND the others
+  (Honda, Jaecoo, Proton, Toyota) with a "whatever brand you sell, we got you" beat.
+- Build shot by shot, a short test clip each, approved before the next.
+- Camera: handheld, slightly unstable, a little twist (approved recipe: `AnimationStyle.md` section 8).
+
+## Shot list and status
+| # | Shot | Status |
+|---|---|---|
+| 1 | Budget: cursor to the stage field, push in, type RM 2300, pull back to the 16 cars that fit | APPROVED (`StudioBudget`) |
+| 2 | Before/after: Classic calculator, red wipe, the studio | next |
+| 3 | Brand row: Honda / Jaecoo / Proton / Toyota / Perodua advisor, "we got you" | to do |
+| 4 | Tapping around up close (tenure, deposit, Next car, a scene) | to do |
+| 5 | EN/BM flip on the stage | to do |
+| 6 | Phone: the controller in hand, the clean stage | to do |
+How to rebuild: harness `?dark=1&cars=all` from a staging checkout, `node harness/record-studio.cjs sbudget <lang>`,
+copy the clicks JSON to `src/studio/`, fonts from `@fontsource/outfit` into `public/fonts/`.

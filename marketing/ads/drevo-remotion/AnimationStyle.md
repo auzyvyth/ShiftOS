@@ -134,3 +134,17 @@ the timing file and the measured taps by `make-audio.cjs` (Premium ad) and `make
 **Check motion before a full render**
 Render stills at the moment each scene has settled (`stills2.cjs`, see `README.md`), then the first
 5 s with sound. Only then render the whole ad.
+
+**Handheld camera push-in / pull-out (owner-approved 2026-11-29, Live studio ad, `src/studio/StudioBudget.jsx`)**
+The owner's words: "like somebody is holding the camera, can't be too stable, but stable with a little twist".
+1. The whole world (room, floor, device) sits in ONE layer with `translate -> rotate -> scale`, origin 0 0.
+   The camera is a target point P (world px) and a scale s: translate = frame centre - s * P. Headline and
+   fine print stay OUTSIDE that layer (graphics, not filmed).
+2. Moves are springs, not eases, so they land with a small overshoot: push `{damping 15, stiffness 70,
+   mass 1}` starting 0.45 s before the tap it lands on; pull `{damping 17, stiffness 55, mass 1.1}`.
+   Wide s 1 -> close s ~3.1 on the field -> mid s ~1.55 on the result.
+3. Never still: three sines per axis (x about 5.5 / 2.6 / 0.9 px at 1.9 / 4.7 / 11.3 rad/s, y similar,
+   rotation 0.32 / 0.12 deg at 1.25 / 3.9). Amplitude 0.8 at rest, up to 1.7 while the camera moves.
+4. Motion blur only from camera speed, capped at 1.1 px. More looked like a focus miss.
+5. The cursor fades out once its job is done (it sat on top of the result line).
+6. Record at deviceScaleFactor 2 (2880x1800) so a 3x push stays sharp.

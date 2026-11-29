@@ -64,7 +64,7 @@ export const StudioBudget = ({ lang = 'ms' }) => {
         </Device>
       </AbsoluteFill>
       <div style={{ opacity: headOut }}><Headline lines={L.lines} at={0.1} /></div>
-      <div style={{ opacity: interpolate(t, [3.0, 3.5], [0, 1], clamp) }}><Fine text={L.fine} top={1520} /></div>
+      <div style={{ opacity: interpolate(t, [3.0, 3.5], [0, 1], clamp) }}><Fine text={L.fine} top={1330} /></div>
     </AbsoluteFill>
   );
 };
