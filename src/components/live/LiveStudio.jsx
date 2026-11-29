@@ -15,7 +15,6 @@ import { seeThroughBox } from '../../utils/seeThrough';
 
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('en-MY');
 const pct = (down, net) => (net > 0 ? Math.round((down / net) * 100) : 0);
-const SCENES = ['showcase', 'compare', 'specs', 'promo', 'docs'];
 
 const I = {
   wallet: (s = 32) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round"><path d="M4 8h14a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V8z" /><path d="M4 8l9-4 2 4" /><circle cx="16.5" cy="14" r="1.1" fill="#fff" /></svg>,
@@ -30,7 +29,8 @@ const I = {
   card: (c = '#a9afbd') => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h3" /></svg>,
   layers: (c = '#a9afbd') => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2" strokeLinejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5" /></svg>,
   phone: (c = 'currentColor') => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="1.9" strokeLinejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10 18.5h4" /></svg>,
-  chev: <svg width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round"><path d="M9 5l7 7-7 7" /></svg>,
+  chevL: <svg width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M15 5l-7 7 7 7" /></svg>,
+  chev: <svg width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M9 5l7 7-7 7" /></svg>,
   tag: <svg width="20" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinejoin="round"><path d="M3 12V4h8l10 10-8 8L3 12z" /><circle cx="7.5" cy="8.5" r="1.3" fill="#fff" /></svg>,
   play: <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M6 3l15 9-15 9z" /></svg>,
   photo: <svg width="18" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.7" fill="#fff" /><path d="M3 17l6-5 4 3 3-2 5 4" /></svg>,
@@ -90,14 +90,25 @@ function HeroCar({ src, desk, alt, fallback }) {
 
 export default function LiveStudio(p) {
   const s = STUDIO_COPY[p.lang] || STUDIO_COPY.en;
-  const [tab, setTab] = useState(p.mode === 'budget' ? 'b' : 'c');
-  const [scene, setScene] = useState(p.mode === 'docs' ? 'docs' : 'showcase');
-  const [view, setView] = useState('ctrl'); // phone only: 'ctrl' | 'stage'
+  // ONE flow, the Classic presenter's (owner, 2026-11-29: "make the flow just like our previous
+  // live presentation, but keep the look"). The screen is p.mode (Car | Budget | Docs, the same
+  // switch as Classic's top bar); a scene (specs, comparison, promotion) sits over the car with
+  // its own close button; Back / Next / the car list sit in the bottom bar. On a phone the
+  // controls are a panel that slides up UNDER the stage (the stage shrinks above it, so every
+  // tap shows its result at once), never a separate screen.
+  const [scene, setScene] = useState(null); // null | 'specs' | 'compare' | 'promo'
+  const [sheet, setSheet] = useState(false); // phone: the controls panel
   const [page, setPage] = useState(0);
   const [rebOpen, setRebOpen] = useState(false);
   const wrapRef = useRef(null);
+  const titleRef = useRef(null);
+  const badgeRef = useRef(null);
   const [scale, setScale] = useState(1);
+  const [titleW, setTitleW] = useState(0);
+  const [badgeW, setBadgeW] = useState(0);
   const desk = p.desk;
+  const isB = p.mode === 'budget';
+  const isDocs = p.mode === 'docs';
 
   // The board is drawn at a fixed size and scaled to the window, like the mockup.
   useLayoutEffect(() => {
@@ -112,28 +123,17 @@ export default function LiveStudio(p) {
     ro?.observe(el);
     window.addEventListener('resize', fit);
     return () => { ro?.disconnect(); window.removeEventListener('resize', fit); };
-  }, [desk, view]);
+  }, [desk, sheet]);
   // A new budget (or a new car) starts on page 1.
   useEffect(() => { setPage(0); }, [p.budget.pageKey]);
 
-  const goTab = (t) => {
-    setTab(t);
-    if (t === 'b') { p.setMode('budget'); setScene('showcase'); }
-    else if (scene === 'docs') p.setMode('docs');
-    else p.setMode('cars');
+  const setScreen = (m) => { setScene(null); p.setMode(m); };
+  // A scene is shown over the car; on a phone the panel closes so the stage is full size.
+  const toggleScene = (k) => {
+    if (k === 'docs') { setScreen(isDocs ? 'cars' : 'docs'); } else { if (!isB && !isDocs && scene === k) setScene(null); else { p.setMode('cars'); setScene(k); } }
+    if (!desk) setSheet(false);
   };
-  // On a phone the seller is on the controller, so a picked scene opens the stage to show it.
-  const pickScene = (sc) => {
-    if (!desk && sc !== 'showcase') setView('stage');
-    if (sc === 'budget') { goTab('b'); return; }
-    const next = scene === sc && sc !== 'showcase' ? 'showcase' : sc;
-    setScene(next);
-    if (tab === 'b') setTab('c');
-    p.setMode(next === 'docs' ? 'docs' : 'cars');
-  };
-  // Phone: the bottom bar stays on screen in both views (owner, 2026-11-29: the floating
-  // "Controller" pill that hid after 3s was impossible to find).
-  const toStage = () => setView('stage');
+  const step = (d) => { setScene(null); if (p.mode !== 'cars') p.setMode('cars'); (d > 0 ? p.onNext : p.onPrev)?.(); };
 
   const info = p.carInfo || null;
   const c = { ...p.car, fuel_type: p.car.fuel_type || info?.fuel_type, body_type: p.car.body_type || info?.body_type };
@@ -165,6 +165,27 @@ export default function LiveStudio(p) {
     c.fuel_type ? ['fuel', [c.fuel_type, /electric/i.test(c.fuel_type) ? s.drive : s.engine]] : (c.mileage && c.condition !== 'new' ? ['fuel', [`${fmt(c.mileage)} km`, s.specRows.mileage]] : null),
   ].filter(Boolean);
 
+  // The rebate is THE sale (owner, 2026-11-29): a bright sticker beside the model name.
+  // Measured so it sits right after the (stretched) title, or under it when the name is long.
+  const tSize = titleSize(model, desk ? 62 : 56, desk ? 560 : 330);
+  const showReb = p.rebate > 0 && !p.ansMsg;
+  useLayoutEffect(() => {
+    setTitleW(titleRef.current ? titleRef.current.offsetWidth : 0);
+    setBadgeW(badgeRef.current ? badgeRef.current.offsetWidth : 0);
+  }, [model, tSize, isB, showReb, p.rebate, p.lang, desk, sheet]);
+  const T = desk ? { x: 37, y: 100, max: 735, under: 214 } : { x: 20, y: 88, max: 376, under: 196 };
+  const besideX = T.x + titleW * 1.3 + tSize * 0.16 + 16;
+  const fitsBeside = besideX + badgeW <= T.max;
+  const badgeStyle = fitsBeside ? { left: besideX, top: T.y + tSize / 2 - 26 } : { left: T.x, top: T.under };
+  const rebBadge = showReb && (
+    <div key={p.rebate} ref={badgeRef} className="ls-rbadge" style={badgeStyle}>
+      <small>{s.rebateWord}</small><b><s>RM</s>{fmt(p.rebate)}</b>
+    </div>
+  );
+  const title = (
+    <div className="ls-hrv" style={{ fontSize: tSize }}><span ref={titleRef}>{model}</span></div>
+  );
+
   // ---------- audience: the parts both layouts share ----------
   const big = p.ansMsg ? <span className="ls-msg">{p.ansMsg}</span> : (
     <><span className="rm">RM</span><span className="n">{p.big}</span><small>{s.perMonth}</small></>
@@ -189,15 +210,17 @@ export default function LiveStudio(p) {
   const ctaLine = <div className="ls-book">{p.cta}{p.bio && <small>{p.bioLine}</small>}</div>;
 
   // Scenes over the stage: specs, promotion, payment comparison, loan documents.
+  // Every one has a close button (owner, 2026-11-29: "there's no clear way to close it").
+  const ovKind = isDocs ? 'docs' : (!isB && scene) || null;
   const overlay = (() => {
-    if (!['specs', 'promo', 'compare', 'docs'].includes(scene) || tab === 'b') return null;
+    if (!ovKind) return null;
     let body;
-    if (scene === 'specs') {
+    if (ovKind === 'specs') {
       body = (<>
         <small>{s.specsH}</small><h2>{carLabel(c)}</h2>
         {specRows.map(([k, v]) => <div className="row" key={k}><span>{k}</span><span>{v}</span></div>)}
       </>);
-    } else if (scene === 'promo') {
+    } else if (ovKind === 'promo') {
       const gifts = [
         p.rebate > 0 ? [`RM ${fmt(p.rebate)}`, s.rebateGift] : null,
         p.offer ? [p.offer, s.offerGift] : null,
@@ -207,7 +230,7 @@ export default function LiveStudio(p) {
         {gifts.length ? <div className="gift">{gifts.map(([a, b]) => <div className="g" key={b}><b>{a}</b><span>{b}</span></div>)}</div>
           : <p className="note">{s.promoEmpty}</p>}
       </>);
-    } else if (scene === 'compare') {
+    } else if (ovKind === 'compare') {
       const deps = p.depRows;
       body = (<>
         <small>{s.compareH}</small><h2>{s.compareTitle}</h2>
@@ -231,13 +254,19 @@ export default function LiveStudio(p) {
         <p className="note">{p.t.docsAnyCar} {p.t.docsNote}</p>
       </>);
     }
-    return <div className="ls-ov" onClick={(e) => { if (e.target === e.currentTarget) pickScene('showcase'); }}>{body}</div>;
+    const close = () => (isDocs ? setScreen('cars') : setScene(null));
+    return (
+      <div className="ls-ov" onClick={(e) => { if (e.target === e.currentTarget) close(); }}>
+        <button type="button" className="ls-ovx" onClick={close} aria-label={s.close}>{I.x}</button>
+        {body}
+      </div>
+    );
   })();
 
   // ---------- budget on the audience screen ----------
   const B = p.budget;
   // Tapping a budget row opens that car on the showcase, priced the way the row was.
-  const openRow = (m) => { B.open(m); setTab('c'); setScene('showcase'); };
+  const openRow = (m) => { B.open(m); setScene(null); setSheet(false); };
   const subOf = (m) => {
     const dsr = B.payMode ? dsrOf(m.monthly, B.commit, B.amount) : null;
     if (m.status === 'fit') return dsr != null ? s.ofPay(Math.round(dsr * 100)) : s.fits;
@@ -319,7 +348,7 @@ export default function LiveStudio(p) {
     return (<>
       {header}
       <div className="ls-bsub">{pay ? (() => { const [a, b, c2] = s.comfortUpTo(fmt(B.max), B.commit ? fmt(B.commit) : ''); return <>{a}<b>{b}</b>{c2}</>; })() : s.carsUpTo(fmt(B.amount))}</div>
-      <div className="ls-bset">{sett}<br /><b>{s.counts(fit.length, nN, nO)}</b></div>
+      <div className="ls-bset" onClick={desk ? undefined : () => setSheet(true)}>{sett}<br /><b>{s.counts(fit.length, nN, nO)}</b></div>
       <div className="ls-bcols">
         <div>
           <div className="ls-bh"><i className="st-fit" />{s.fitsHead(pay)} <em>{fit.length}</em></div>
@@ -336,7 +365,7 @@ export default function LiveStudio(p) {
     </>);
   };
 
-  // ---------- controller: the parts both layouts share ----------
+  // ---------- controls: the same list on the desktop panel and the phone's slide-up panel ----------
   const rebVal = p.rebateText;
   const rebOn = rebOpen || Number(rebVal) > 0;
   // The seller's own deposit, typed (desktop: the fifth chip; phone: its own row).
@@ -347,6 +376,7 @@ export default function LiveStudio(p) {
         onChange={(e) => p.onTypeDeposit(e.target.value)} onBlur={p.onCloseDeposit} />
     </label>
   );
+  const sceneOn = (k) => (k === 'docs' ? isDocs : !isB && !isDocs && scene === k);
   const controlTab = (
     <div className="ls-sec">
       <div className="ls-h">{s.selectVehicle}</div>
@@ -357,6 +387,12 @@ export default function LiveStudio(p) {
         </button>
         {p.onList && <button type="button" className="ls-veh-go" aria-label={p.t.jumpTitle} onClick={p.onList}>{I.chev}</button>}
       </div>
+      {desk && p.canNext && (
+        <div className="ls-steps">
+          <button type="button" className="ls-btn out" onClick={() => step(-1)}>{I.chevL}<span>#{p.prevN}</span></button>
+          <button type="button" className="ls-btn red" onClick={() => step(1)}><span>#{p.nextN}</span>{I.chev}</button>
+        </div>
+      )}
       {!p.ansMsg && (<>
         <div className="ls-h">{s.loanTenure}</div>
         <div className="ls-g" style={{ gridTemplateColumns: `repeat(${tenures.length}, 1fr)` }}>
@@ -385,23 +421,26 @@ export default function LiveStudio(p) {
           {rebOn && (
             <label className="ls-in ls-in-sm">
               <span>RM</span>
-              <input type="text" inputMode="numeric" placeholder="0" autoFocus={rebOpen && !(Number(rebVal) > 0)} value={rebVal}
+              <input type="text" inputMode="numeric" placeholder="0" value={rebVal}
                 onFocus={p.onRebateFocus} onChange={(e) => p.onRebate(e.target.value)} onBlur={p.onRebateBlur} />
             </label>
           )}
         </div>
       )}
-      {p.canNext && <button type="button" className="ls-btn red" onClick={() => { setScene('showcase'); p.onNext(); }}>{I.play}<span>{s.nextVehicle}</span></button>}
-      <button type="button" className="ls-btn out" onClick={() => pickScene('specs')}>{I.photo}<span>{scene === 'specs' ? s.hideSpecs : s.showSpecs}</span></button>
-      <button type="button" className="ls-btn out" onClick={() => pickScene('promo')}>{I.gift}<span>{scene === 'promo' ? s.hidePromo : s.showPromo}</span></button>
-      <div className="ls-qh">{I.bolt}<span>{s.quickScenes}</span></div>
+      <div className="ls-qh">{I.bolt}<span>{s.onScreen}</span></div>
       <div className="ls-qs">
-        {[['showcase', thumb ? <img src={thumb} alt="" /> : I.screen], ['compare', I.calc], ['specs', I.list], ['promo', I.box]].map(([k, ic]) => (
-          <button key={k} type="button" className={`ls-q${scene === k && tab !== 'b' ? ' on' : ''}`} onClick={() => pickScene(k)}>
+        {[['compare', I.calc], ['specs', I.list], ['promo', I.box], ['docs', I.photo]].map(([k, ic]) => (
+          <button key={k} type="button" className={`ls-q${sceneOn(k) ? ' on' : ''}`} onClick={() => toggleScene(k)}>
             <span className={`t t-${k}`}>{ic}</span><span>{s.sc[k][0]}</span>
           </button>
         ))}
       </div>
+      {p.contact && (
+        <button type="button" className="ls-tg card" onClick={p.toggleContact}>{I.mobile}<span>{s.showContact}</span><i className={`sw${p.showContact ? '' : ' off'}`}><i /></i></button>
+      )}
+      {desk && p.canFull && (
+        <button type="button" className="ls-tg card" onClick={p.toggleFull}>{I.monitor}<span>{s.fullScreen}</span><i className={`sw${p.isFull ? '' : ' off'}`}><i /></i></button>
+      )}
     </div>
   );
   const budgetTab = (() => {
@@ -445,59 +484,53 @@ export default function LiveStudio(p) {
       </div>
     );
   })();
-  const scenesTab = (
-    <div className="ls-sec">
-      {['showcase', 'budget', ...SCENES.slice(1)].map((k) => (
-        <button key={k} type="button" className={`ls-sc${(k === 'budget' ? tab === 'b' : scene === k && tab !== 'b') ? ' on' : ''}`} onClick={() => pickScene(k)}>
-          <span className="ic">{I.screen}</span><span><b>{s.sc[k][0]}</b><em>{s.sc[k][1]}</em></span>
-        </button>
+  // Car | Budget | Docs: the same three screens as Classic's top bar.
+  const seg = (cls) => (
+    <div className={cls}>
+      {[['cars', s.carTab], ['budget', s.budget], ['docs', s.docsTab]].map(([k, l]) => (
+        <button key={k} type="button" className={p.mode === k ? 'on' : ''} onClick={() => setScreen(k)}>{l}</button>
       ))}
-      {p.contact && (
-        <button type="button" className="ls-tg card" onClick={p.toggleContact}>{I.mobile}<span>{s.showContact}</span><i className={`sw${p.showContact ? '' : ' off'}`}><i /></i></button>
-      )}
-      {desk && p.canFull && (
-        <button type="button" className="ls-tg card" onClick={p.toggleFull}>{I.monitor}<span>{s.fullScreen}</span><i className={`sw${p.isFull ? '' : ' off'}`}><i /></i></button>
-      )}
     </div>
   );
-  const head = (
-    <div className="ls-head">
-      <i className="mk" /><b>{s.title}</b>
-      <span className="conn">{I.conn}{s.connected}</span>
-      <span className="acts">
-        <button type="button" onClick={p.onLang} aria-label={p.t.langLabel}>{p.lang === 'ms' ? 'BM' : 'EN'}</button>
-        <button type="button" data-adjust-open="" onClick={p.onAdjust} aria-label={p.t.adjust}>{I.cog}</button>
-        {p.onExit && <button type="button" onClick={p.onExit} aria-label={p.t.exit}>{I.x}</button>}
-      </span>
-    </div>
+  const acts = (
+    <span className="acts">
+      <button type="button" onClick={p.onLang} aria-label={p.t.langLabel}>{p.lang === 'ms' ? 'BM' : 'EN'}</button>
+      <button type="button" data-adjust-open="" onClick={p.onAdjust} aria-label={p.t.adjust}>{I.cog}</button>
+      {p.onExit && <button type="button" onClick={p.onExit} aria-label={p.t.exit}>{I.x}</button>}
+    </span>
   );
+
+  // The car screen's parts, shared by the desktop card and the phone stage.
+  const carScreen = (big2) => (<>
+    <div className="ls-sub ls-brand"><span className="ls-n">#{p.n}</span>{brandLine}</div>
+    {title}
+    {rebBadge}
+    {variantLine && <div className="ls-sub ls-tagl">{variantLine}</div>}
+    <div className="ls-uline" />
+    <div className="ls-slash" />
+    <div className="ls-lbl">{p.ansMsg ? '' : s.commitment(p.pickYears)}</div>
+    <div className="ls-big">{big2}</div>
+    <div className="ls-tiles">{tiles}</div>
+  </>);
 
   // ---------- desktop: the 1080x718 board ----------
   if (desk) {
-    const tabs = [['c', s.control, I.sliders], ['b', s.budget, I.card], ['s', s.scenes, I.layers]];
     return (
       <div className="ls ls-desk keep-alpha" ref={wrapRef}>
         <style>{CSS}</style>
         <div className="ls-board" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
           <div className="ls-card">
-            {tab !== 'b' && (<>
+            {!isB && (<>
               <div className="ls-spot" /><div className="ls-floor" />
               {hero}
             </>)}
             <div className="ls-pill ls-live"><i />{s.live}</div>
             <div className="ls-logo" style={{ left: 521, top: 17, fontSize: 15 }}><b />DREVO</div>
             {contactPill}
-            {tab === 'b' ? (
+            {isB ? (
               <div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div>
             ) : (<>
-              <div className="ls-sub ls-brand"><span className="ls-n">#{p.n}</span>{brandLine}</div>
-              <div className="ls-hrv" style={{ fontSize: titleSize(model, 62, 560) }}>{model}</div>
-              {variantLine && <div className="ls-sub ls-tagl">{variantLine}</div>}
-              <div className="ls-uline" />
-              <div className="ls-slash" />
-              <div className="ls-lbl">{p.ansMsg ? '' : s.commitment(p.pickYears)}</div>
-              <div className="ls-big">{big}{p.rebate > 0 && !p.ansMsg && <span className="ls-reb">{s.rebateIn(fmt(p.rebate))}</span>}</div>
-              <div className="ls-tiles">{tiles}</div>
+              {carScreen(big)}
               {p.financeable && (
                 <div className="ls-dep">
                   <span className="w">{I.wallet(32)}</span>
@@ -513,13 +546,9 @@ export default function LiveStudio(p) {
             </>)}
           </div>
           <div className="ls-panel">
-            {head}
-            <div className="ls-tabs">
-              {tabs.map(([k, label, ic]) => (
-                <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => (k === 's' ? setTab('s') : goTab(k))}>{ic(tab === k ? '#fff' : '#a9afbd')}<span>{label}</span></button>
-              ))}
-            </div>
-            <div className="ls-pbody">{tab === 'c' ? controlTab : tab === 'b' ? budgetTab : scenesTab}</div>
+            <div className="ls-head"><i className="mk" /><b>{s.title}</b><span className="conn">{I.conn}{s.connected}</span>{acts}</div>
+            {seg('ls-tabs')}
+            <div className="ls-pbody">{isB ? budgetTab : controlTab}</div>
           </div>
           <div className="ls-foot">
             {s.feet.map(([a, b], i) => (
@@ -536,38 +565,21 @@ export default function LiveStudio(p) {
     );
   }
 
-  // ---------- phone: controller, and a portrait stage ----------
-  const nav = (
-    <nav className="ls-nav">
-      {[['c', s.control, I.sliders], ['b', s.budget, I.card], ['s', s.scenes, I.layers]].map(([k, label, ic]) => (
-        <button key={k} type="button" className={view === 'ctrl' && tab === k ? 'on' : ''}
-          onClick={() => { setView('ctrl'); if (k === 's') setTab('s'); else goTab(k); }}>{ic('currentColor')}<span>{label}</span></button>
-      ))}
-      <button type="button" className={`go${view === 'stage' ? ' on' : ''}`} onClick={toStage}>{I.phone()}<span>{s.stage}</span></button>
-    </nav>
-  );
-  if (view === 'stage') {
-    return (
-      <div className="ls ls-phone ls-mctl keep-alpha">
-        <style>{CSS}</style>
-        <div className="ls-parea" ref={wrapRef}>
+  // ---------- phone: ONE stage, controls slide up under it ----------
+  return (
+    <div className="ls ls-phone ls-mctl keep-alpha">
+      <style>{CSS}</style>
+      <div className="ls-ptop"><i className="mk" />{seg('ls-seg')}{acts}</div>
+      <div className="ls-parea" ref={wrapRef}>
         <div className="ls-pstage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
-          {tab !== 'b' && (<><div className="ls-spot" /><div className="ls-floor" />{hero}</>)}
+          {!isB && (<><div className="ls-spot" /><div className="ls-floor" />{hero}</>)}
           <div className="ls-pill ls-live"><i />{s.live}</div>
           {!contactPill && <div className="ls-logo" style={{ left: 290, top: 18, fontSize: 15 }}><b />DREVO</div>}
           {contactPill}
-          {tab === 'b' ? (
+          {isB ? (
             <div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div>
           ) : (<>
-            <div className="ls-sub ls-brand"><span className="ls-n">#{p.n}</span>{brandLine}</div>
-            <div className="ls-hrv" style={{ fontSize: titleSize(model, 56, 330) }}>{model}</div>
-            {variantLine && <div className="ls-sub ls-tagl">{variantLine}</div>}
-            <div className="ls-uline" />
-            <div className="ls-slash" />
-            <div className="ls-lbl">{p.ansMsg ? '' : s.commitment(p.pickYears)}</div>
-            <div className="ls-big">{big}</div>
-            {p.rebate > 0 && !p.ansMsg && <span className="ls-reb">{s.rebateIn(fmt(p.rebate))}</span>}
-            <div className="ls-tiles">{tiles}</div>
+            {carScreen(big)}
             {p.financeable && (
               <div className="ls-dep">
                 <span className="w">{I.wallet(26)}</span>
@@ -581,36 +593,19 @@ export default function LiveStudio(p) {
             {overlay}
           </>)}
         </div>
-        </div>
-        {nav}
       </div>
-    );
-  }
-  const budgetBest = B.on && B.groups.fit[0];
-  return (
-    <div className="ls ls-phone ls-mctl keep-alpha">
-      <style>{CSS}</style>
-      {head}
-      <button type="button" className="ls-pv" onClick={toStage}>
-        <span className="ls-pill ls-live sm"><i />{s.live}</span>
-        <span className="go">{s.fullStage}</span>
-        {tab === 'b'
-          ? (budgetBest && rowImg(budgetBest))
-          : (img && <img src={heroSrc} alt="" className={cut ? '' : 'ph'} />)}
-        <span className="pvt">
-          {tab === 'b' ? (<>
-            <small>{B.kind === 'pay' ? s.takeHome : s.monthlyBudget}</small>
-            <b>RM {fmt(B.amount)}</b>
-            <span>{B.on ? s.fitAlmost(B.groups.fit.length, B.groups.near.length) : s.typeAmount}</span>
-          </>) : (<>
-            <small>#{p.n} {model} {variantLine}</small>
-            <b>{p.ansMsg ? '' : `RM ${fmt(p.answer)}`}</b>
-            <span>{p.ansMsg || `${s.perMonth} · ${s.years(p.pickYears).toLowerCase()}`}</span>
-          </>)}
-        </span>
-      </button>
-      <div className="ls-mbody">{tab === 'c' ? controlTab : tab === 'b' ? budgetTab : scenesTab}</div>
-      {nav}
+      {sheet && (
+        <div className="ls-sheet">
+          <div className="ls-shh"><b>{isB ? s.budgetSet : s.control}</b><button type="button" className="ls-shx" onClick={() => setSheet(false)} aria-label={s.close}>{I.x}<span>{s.close}</span></button></div>
+          <div className="ls-mbody">{isB ? budgetTab : controlTab}</div>
+        </div>
+      )}
+      <nav className="ls-nav">
+        <button type="button" disabled={!p.canNext} onClick={() => step(-1)}>{I.chevL}<span>{p.canNext ? `#${p.prevN}` : s.prevVehicle}</span></button>
+        <button type="button" className={sheet ? 'on' : ''} onClick={() => setSheet((v) => !v)}>{I.sliders('currentColor')}<span>{s.control}</span></button>
+        {p.onList && <button type="button" onClick={p.onList}>{I.layers('currentColor')}<span>{s.carList}</span></button>}
+        <button type="button" className="go" disabled={!p.canNext} onClick={() => step(1)}><span>{p.canNext ? `#${p.nextN}` : ''}</span>{I.chev}</button>
+      </nav>
     </div>
   );
 }
@@ -649,7 +644,6 @@ const CSS = `
 .ls-big .n { line-height: 1; letter-spacing: .01em; display: inline-block; }
 .ls-big small { font-weight: 600; color: #b8bdc9; margin-left: 2px; }
 .ls-msg { font-size: 22px; font-weight: 700; font-style: normal; white-space: normal; }
-.ls-reb { height: 22px; padding: 0 10px; border-radius: 11px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); font-size: 9.5px; font-weight: 800; font-style: normal; letter-spacing: .08em; display: inline-flex; align-items: center; color: #e9ecf3; text-shadow: none; align-self: center; }
 .ls-tiles { position: absolute; display: flex; gap: 12px; }
 .ls-tile { position: relative; flex: 1; padding-top: 7px !important; border-radius: 12px; background: linear-gradient(#1a1f2b, #12161f); border: 1.5px solid rgba(255,255,255,.12) !important; text-align: center; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: background .25s, box-shadow .25s; }
 .ls-tile .y { font-size: 13px; letter-spacing: .06em; color: #c9cdd8; }
@@ -764,7 +758,6 @@ const CSS = `
 .ls-desk .ls-lbl { left: 57px; top: 320px; font-size: 13.5px; letter-spacing: .11em; }
 .ls-desk .ls-big { left: 48px; top: 341px; right: 30px; }
 .ls-desk .ls-big .rm { font-size: 24px; } .ls-desk .ls-big .n { font-size: 56px; } .ls-desk .ls-big small { font-size: 19px; }
-.ls-desk .ls-big .ls-reb { margin-left: 22px; }
 .ls-desk .ls-tiles { left: 29px; top: 418px; width: 642px; height: 60px; }
 .ls-desk .ls-dep { left: 29px; top: 496px; width: 698px; height: 50px; }
 .ls-desk .ls-book { top: 565px; }
@@ -779,7 +772,7 @@ const CSS = `
 .ls-head .acts button { height: 26px; min-width: 26px; padding: 0 4px; border-radius: 8px; display: grid; place-items: center; font-size: 11px; font-weight: 800; }
 .ls-head .acts button:hover { background: rgba(255,255,255,.08); }
 .ls-tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 14px 15px 0; padding: 0; border-radius: 10px; background: #191d27; flex: none; }
-.ls-tabs button { height: 33px; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #a9afbd; font-weight: 500; position: relative; }
+.ls-tabs button { height: 33px; font-weight: 600 !important; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #a9afbd; font-weight: 500; position: relative; }
 .ls-tabs button.on { background: #252a36; color: #fff; font-weight: 600; }
 .ls-tabs button.on::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 2px; border-radius: 1px; background: #9097a6; }
 .ls-pbody { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 0 15px 14px; }
@@ -861,7 +854,6 @@ const CSS = `
 .ls-pstage .ls-lbl { left: 28px; top: 516px; font-size: 12px; letter-spacing: .1em; }
 .ls-pstage .ls-big { left: 26px; top: 532px; }
 .ls-pstage .ls-big .rm { font-size: 22px; } .ls-pstage .ls-big .n { font-size: 66px; } .ls-pstage .ls-big small { font-size: 17px; }
-.ls-pstage > .ls-reb { position: absolute; left: 26px; top: 608px; }
 .ls-pstage .ls-tiles { left: 20px; top: 646px; width: 350px; height: 62px; gap: 7px; }
 .ls-pstage .ls-tile .y { font-size: 11px; } .ls-pstage .ls-tile .p { font-size: 19px; } .ls-pstage .ls-tile .p s { font-size: 12px; }
 .ls-pstage .ls-badge { font-size: 9px; height: 18px; top: -10px; }
@@ -871,7 +863,7 @@ const CSS = `
 .ls-pstage .ls-book { top: 816px; font-size: 13px; }
 .ls-pstage .ls-book::before, .ls-pstage .ls-book::after { width: 60px; }
 .ls-pstage .ls-book small { display: none; }
-.ls-pstage .ls-ov { left: 14px; top: 100px; width: 362px; height: 690px; padding: 22px 20px; }
+.ls-pstage .ls-ov { left: 14px; top: 100px; width: 362px; max-height: 690px; padding: 22px 20px; }
 .ls-pstage .ls-ov h2 { font-size: 26px; } .ls-pstage .ls-ov .row { font-size: 14px; gap: 20px; }
 .ls-pstage .ls-ov table { font-size: 12px; } .ls-pstage .ls-ov th { font-size: 9px; } .ls-pstage .ls-ov td { padding: 12px 2px; }
 .ls-pstage .ls-ov .gift { flex-direction: column; }
@@ -886,16 +878,6 @@ const CSS = `
 .ls-pstage .ls-contact small { font-size: 8px; }
 .ls-mctl { display: flex; flex-direction: column; background: #0a0d14; }
 .ls-mctl .ls-head { padding: 12px 12px 0 16px; height: 54px; }
-.ls-pv { position: relative; flex: none; margin: 4px 14px 0; height: 150px; border-radius: 18px; overflow: hidden; background: linear-gradient(160deg, #1b2030, #0c0f16) !important; border: 1px solid rgba(255,255,255,.12) !important; text-align: left; }
-.ls-pv > img { position: absolute; right: -40px; top: -8px; width: 250px; height: 188px; object-fit: contain; filter: drop-shadow(0 10px 10px rgba(0,0,0,.4)); }
-.ls-pv > img.ph { right: 10px; top: 34px; width: 190px; height: 106px; object-fit: cover; border-radius: 12px; filter: none; }
-.ls-pv > .lg { position: absolute; right: 12px; top: 34px; width: 150px; height: 100px; border-radius: 12px; overflow: hidden; }
-.ls-pv > .lg img { width: 100%; height: 100%; object-fit: cover; }
-.ls-pv .go { position: absolute; right: 10px; top: 9px; height: 22px; padding: 0 9px; border-radius: 11px; background: rgba(255,255,255,.12); font-size: 10px; font-weight: 700; display: flex; align-items: center; z-index: 1; }
-.ls-pv .pvt { position: absolute; z-index: 1; left: 12px; bottom: 10px; line-height: 1.1; max-width: 62%; text-shadow: 0 2px 10px rgba(0,0,0,.8); }
-.ls-pv .pvt small { display: block; font-size: 9px; letter-spacing: .2em; color: #aeb4c2; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ls-pv .pvt b { display: block; font-size: 30px; font-weight: 800; font-style: italic; margin-top: 2px; font-variant-numeric: tabular-nums; }
-.ls-pv .pvt span { font-size: 11px; color: #b8bdc9; font-weight: 600; }
 .ls-mbody { flex: 1; min-height: 0; overflow-y: auto; padding: 0 14px 16px; scrollbar-width: none; }
 .ls-mbody::-webkit-scrollbar { display: none; }
 .ls-mbody .ls-h { font-size: 13px; margin: 14px 0 8px; }
@@ -915,10 +897,39 @@ const CSS = `
 .ls-mbody .ls-qs { gap: 8px; overflow-x: auto; }
 .ls-mbody .ls-q { flex: none; width: 76px; font-size: 9.5px; }
 .ls-mbody .ls-q .t { height: 50px; border-radius: 10px; margin-bottom: 5px; }
-.ls-nav { flex: none; height: calc(70px + env(safe-area-inset-bottom)); padding-bottom: calc(10px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(4, 1fr); background: linear-gradient(#0d1018, #090b11); border-top: 1px solid rgba(255,255,255,.08); }
+.ls-nav { flex: none; height: calc(70px + env(safe-area-inset-bottom)); padding-bottom: calc(10px + env(safe-area-inset-bottom)); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: linear-gradient(#0d1018, #090b11); border-top: 1px solid rgba(255,255,255,.08); }
 .ls-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 10px; font-weight: 600; color: #8e95a5 !important; position: relative; }
 .ls-nav button.on { color: #fff !important; }
 .ls-nav button.on::before { content: ""; position: absolute; top: 0; width: 34px; height: 3px; border-radius: 2px; background: #e2160f; }
-.ls-nav button.go { color: #ff6a62 !important; }
-@media (prefers-reduced-motion: reduce) { .ls-hero, .ls-carcrop, .ls-ov { animation: none; } }
+.ls-nav button.go { color: #fff !important; flex-direction: row; gap: 6px; font-size: 15px; font-weight: 800; margin: 10px 10px 4px; border-radius: 14px; background: linear-gradient(#e8180f, #bd0f0b) !important; box-shadow: 0 3px 14px rgba(225,25,15,.4); }
+.ls-nav button:first-child { flex-direction: row; gap: 6px; font-size: 15px; font-weight: 800; color: #fff !important; margin: 10px 10px 4px; border-radius: 14px; background: #1a1f2b !important; }
+.ls-nav button:disabled { opacity: .35; pointer-events: none; }
+/* Phone top bar: Car | Budget | Docs (Classic's three screens) + language, settings, end. */
+.ls-ptop { flex: none; display: flex; align-items: center; gap: 8px; height: 52px; padding: 0 8px 0 14px; background: #0a0d14; border-bottom: 1px solid rgba(255,255,255,.06); }
+.ls-ptop .mk { width: 10px; height: 18px; background: #e11b14; transform: skew(-20deg); flex: none; }
+.ls-seg { display: flex; flex: 1; min-width: 0; padding: 3px; border-radius: 12px; background: #191d27; }
+.ls-seg button { flex: 1; min-width: 0; height: 32px; border-radius: 9px; font-size: 13px; font-weight: 700; color: #a9afbd !important; white-space: nowrap; }
+.ls-seg button.on { background: linear-gradient(#e0150f, #a80e0a) !important; color: #fff !important; }
+.ls-ptop .acts { display: flex; gap: 2px; flex: none; }
+.ls-ptop .acts button { height: 36px; min-width: 34px; border-radius: 9px; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+/* Phone controls: a panel that slides up UNDER the stage; the stage shrinks above it. */
+.ls-sheet { flex: none; height: 52%; display: flex; flex-direction: column; background: #0d1018; border-top: 1px solid rgba(255,255,255,.12); border-radius: 18px 18px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.5); animation: ls-up .22s ease-out both; }
+@keyframes ls-up { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+.ls-shh { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 2px 16px; }
+.ls-shh b { font-size: 15px; font-weight: 800; }
+.ls-shx { display: flex !important; align-items: center; gap: 6px; height: 34px; padding: 0 12px !important; border-radius: 17px; background: #1f2430 !important; font-size: 13px; font-weight: 700; }
+.ls-shx svg { width: 13px; height: 13px; }
+/* Close on every scene over the stage. */
+.ls-ovx { position: absolute; top: 14px; right: 14px; z-index: 2; width: 38px; height: 38px; border-radius: 50%; background: #262b38 !important; display: grid !important; place-items: center; }
+.ls-ov h2 { padding-right: 44px; }
+/* The rebate: a bright sticker beside the model name, the one loud thing on the stage. */
+.ls-rbadge { position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: flex-start; padding: 5px 13px 6px; border-radius: 12px; background: linear-gradient(160deg, #fff25a, #ffc400); color: #111; transform: rotate(-4deg); box-shadow: 0 0 0 3px rgba(255,214,0,.28), 0 0 26px rgba(255,200,0,.55), 0 6px 14px rgba(0,0,0,.4); line-height: 1; white-space: nowrap; animation: ls-pop .5s cubic-bezier(.2,1.6,.4,1) both; }
+.ls-rbadge small { font-size: 10px; font-weight: 900; letter-spacing: .18em; }
+.ls-rbadge b { font-size: 26px; font-weight: 900; font-style: italic; letter-spacing: -.01em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.ls-rbadge b s { text-decoration: none; font-size: 14px; margin-right: 3px; }
+@keyframes ls-pop { from { transform: rotate(-4deg) scale(.6); opacity: 0; } to { transform: rotate(-4deg) scale(1); opacity: 1; } }
+.ls-steps { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 8px; }
+.ls-steps .ls-btn { margin: 0; height: 36px; border-radius: 18px; gap: 6px; }
+.ls-pstage .ls-bset { cursor: pointer; text-decoration: underline dotted rgba(255,255,255,.35); text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .ls-hero, .ls-carcrop, .ls-ov, .ls-rbadge, .ls-sheet { animation: none; } }
 `;

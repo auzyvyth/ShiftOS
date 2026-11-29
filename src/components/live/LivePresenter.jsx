@@ -1255,7 +1255,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       variants={variants}
       nextVariant={() => { const i = variants.findIndex((v) => v.model_id === variant?.model_id); const nx = variants[(i + 1) % variants.length]; if (nx) chooseVariant(nx.model_id); }}
       onList={canPick ? () => setPickOpen(true) : null}
-      canNext={listings.length > 1} onNext={() => go(1)}
+      canNext={listings.length > 1} onNext={() => go(1)} onPrev={() => go(-1)}
+      nextN={listings.length > 1 ? stepNo(1) : null} prevN={listings.length > 1 ? stepNo(-1) : null}
       offer={basic ? '' : offer.trim()} cta={ctaLine(basic ? '' : ctaCustom, idx + 1, t.cta(idx + 1))} bio={basic || bioOn} bioLine={t.bioLine}
       contact={contact} showContact={showContact} toggleContact={() => setShowContact((v) => !v)}
       canFull={canFull} isFull={isFull} toggleFull={toggleFull}

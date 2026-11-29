@@ -635,7 +635,7 @@ export function ctaLine(custom, n, fallback) {
 export const STUDIO_COPY = {
   en: {
     title: 'Drevo Live', live: 'LIVE', connected: 'Connected',
-    control: 'Control', budget: 'Budget', scenes: 'Scenes', stage: 'Stage', controller: 'Controller', fullStage: 'Full stage',
+    control: 'Control', budget: 'Budget', scenes: 'Scenes', stage: 'Stage', carTab: 'Car', docsTab: 'Docs', close: 'Close', carList: 'Cars', budgetSet: 'Budget settings', rebateWord: 'REBATE', onScreen: 'Show on screen', prevVehicle: 'Back', controller: 'Controller', fullStage: 'Full stage',
     selectVehicle: 'Select Vehicle', tapVariant: 'tap to change variant', newCar: 'New', usedCar: 'Used', reconCar: 'Recon',
     loanTenure: 'Loan Tenure', deposit: 'Deposit', typeDeposit: 'Or type a deposit',
     rebatePromo: 'Rebate / Promotion', nextVehicle: 'Switch to Next Vehicle',
@@ -669,7 +669,7 @@ export const STUDIO_COPY = {
   },
   ms: {
     title: 'Drevo Live', live: 'LIVE', connected: 'Bersambung',
-    control: 'Kawalan', budget: 'Bajet', scenes: 'Babak', stage: 'Pentas', controller: 'Kawalan', fullStage: 'Skrin penuh',
+    control: 'Kawalan', budget: 'Bajet', scenes: 'Babak', stage: 'Pentas', carTab: 'Kereta', docsTab: 'Dokumen', close: 'Tutup', carList: 'Senarai', budgetSet: 'Tetapan bajet', rebateWord: 'REBAT', onScreen: 'Tunjuk di skrin', prevVehicle: 'Kembali', controller: 'Kawalan', fullStage: 'Skrin penuh',
     selectVehicle: 'Pilih Kereta', tapVariant: 'tekan untuk tukar varian', newCar: 'Baru', usedCar: 'Terpakai', reconCar: 'Recon',
     loanTenure: 'Tempoh Pinjaman', deposit: 'Deposit', typeDeposit: 'Atau taip deposit',
     rebatePromo: 'Rebat / Promosi', nextVehicle: 'Tukar ke Kereta Seterusnya',
