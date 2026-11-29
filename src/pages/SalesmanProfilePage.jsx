@@ -8,6 +8,7 @@ import { useSeeThrough, useFirstSeeThrough } from '../utils/seeThrough';
 import { useHeroCarClip } from '../components/agent/useHeroCarClip';
 import { coverObjectPosition } from '../utils/coverFocus';
 import CarRing, { useRingCars, ringCarsFor } from '../components/agent/site/CarRing';
+import ShowroomHero from '../components/agent/site/ShowroomHero';
 import { withTimeout } from '../config/marketplaceConfig';
 import { carWarmProps } from '../utils/carPrefetch';
 import ReviewsSection from '../components/reviews/ReviewsSection';
@@ -320,6 +321,7 @@ export default function SalesmanProfilePage() {
     try { return new URLSearchParams(window.location.search).get('brand') || ''; } catch { return ''; }
   });
   const [brandTab, setBrandTab] = useState('all');
+  const [bodyTab, setBodyTab] = useState(''); // SHOWROOM-HERO: the hero's body-type tabs filter the cars grid
   // Review tally handed up by ReviewsSection (onSummary) for the stats row, so
   // the page does not query reviews a second time.
   const [reviewSummary, setReviewSummary] = useState(null);
@@ -440,10 +442,10 @@ export default function SalesmanProfilePage() {
 
       const [ownedRes, assignedRes, featuredRes, soldStatsRes, dealerRes] = await Promise.all([
         publicClient.from('public_car_listings')
-          .select('id,slug,year,brand,model,variant,selling_price,images,mileage,transmission,colour,dealer_id,docs_verified,condition,state,status,is_model_card,engine_cc')
+          .select('id,slug,year,brand,model,variant,selling_price,images,mileage,transmission,colour,dealer_id,docs_verified,condition,state,status,is_model_card,engine_cc,body_type')
           .eq('dealer_id', p.id).in('status', ['available', 'reserved']).order('created_at', { ascending: false }),
         publicClient.from('public_car_listings')
-          .select('id,slug,year,brand,model,variant,selling_price,images,mileage,transmission,colour,dealer_id,docs_verified,condition,state,status,is_model_card,engine_cc')
+          .select('id,slug,year,brand,model,variant,selling_price,images,mileage,transmission,colour,dealer_id,docs_verified,condition,state,status,is_model_card,engine_cc,body_type')
           .eq('assigned_to', p.id).in('status', ['available', 'reserved']).order('created_at', { ascending: false }),
         // Linked salesmen feature dealer cars via salesman_listings (car stays
         // owned by the dealer, assigned_to null) — the two queries above miss
@@ -609,7 +611,7 @@ export default function SalesmanProfilePage() {
   const heroImgUrl = heroUrlShown ? heroImageUrl(heroUrlShown) : (profile?.avatar_url || null);
   const heroCutChecked = useSeeThrough(profile && !profile.page_basic && !heroOverride ? heroImgUrl : null);
   const heroCutState = heroOverride ? heroOverride.cut : heroCutChecked;
-  const ringAll = useRingCars(profile && !profile.page_basic && heroFrameSet.layout === 'card' ? listings : null);
+  const ringAll = useRingCars(profile && !profile.page_basic && (heroFrameSet.layout === 'card' || heroFrameSet.layout === 'showroom') ? listings : null);
   const ringCars = useMemo(() => (ringAll ? ringCarsFor(ringAll, heroFrameSet.ringBrand) : null), [ringAll, heroFrameSet.ringBrand]);
   const heroCarUrl = useFirstSeeThrough(heroCutState === true ? heroCarCandidates(listings, heroFrameSet) : []);
   // HERO-CLIP: the seller's photo ends at the car's tyres (nothing of them shows under the car).
@@ -822,7 +824,11 @@ export default function SalesmanProfilePage() {
   const pageBrands = orderedBrands(listings, []);
   const lockedBrand = brandFromParam(listings, brandParam);
   const pickedBrand = lockedBrand || (brandTab !== 'all' && pageBrands.includes(brandTab) ? brandTab : null);
-  const shownListings = pickedBrand ? sortedListings.filter((c) => brandName(c) === pickedBrand) : sortedListings;
+  const byBrand = pickedBrand ? sortedListings.filter((c) => brandName(c) === pickedBrand) : sortedListings;
+  // Body types the seller really has cars in, biggest first (a type with no car never gets a tab).
+  const bodyTypes = Object.entries(listings.reduce((m, c) => { if (c.body_type) m[c.body_type] = (m[c.body_type] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]);
+  const pickedBody = bodyTab && bodyTypes.some(([t]) => t === bodyTab) ? bodyTab : '';
+  const shownListings = pickedBody ? byBrand.filter((c) => c.body_type === pickedBody) : byBrand;
   const showBrandTabs = !lockedBrand && pageBrands.length > 1;
   // All brands on show: one block per brand, in the seller's order.
   const brandBlocks = !pickedBrand && pageBrands.length > 1
@@ -899,7 +905,9 @@ export default function SalesmanProfilePage() {
     hasReviews && { key: 'rating', n: reviewSummary.avg.toFixed(1), suffix: '/5', l: `${reviewSummary.count} review${reviewSummary.count === 1 ? '' : 's'}` },
   ].filter(Boolean);
 
-  const pro = pageAccent(profile);
+  // PAGE-DARK (owner, 2026-11-29): the seller's Light | Dark switch (page_site.mode); a Lite page is never themed.
+  const pageMode = cleanSite(siteRaw).mode === 'dark' ? 'dark' : 'light';
+  const pro = pageAccent(profile, pageMode);
   // ── Main-column sections. A Lite page keeps its order (recently sold, map,
   // reviews). A Premium page reads like a person after the cars (PAGE-PRO 2):
   // About me, Why buy from me, Track record (recently sold + reviews), Find me.
@@ -1078,7 +1086,17 @@ export default function SalesmanProfilePage() {
   // business card: a small round photo beside the name, then the same words, numbers and WhatsApp.
   const heroCard = heroFrameSet.layout === 'card';
   const cardPhoto = profile.avatar_url || heroImg;
-  const heroPro = pro && heroCard ? (
+  const heroShowroom = pro && heroFrameSet.layout === 'showroom' && ringCars?.length ? (
+    <ShowroomHero
+      profile={profile} cars={ringCars} topButtons={topButtons} waHref={waHref} waIcon={WA_ICON} firstName={firstName}
+      sellerKind={sellerKind} isVerified={isVerified} soldCount={soldCount} forSale={(lockedBrand ? shownListings : listings).length}
+      reviews={hasReviews ? reviewSummary : null} replyLabel={replyLabel} place={tidyPlace(locationCity, locationState)}
+      types={bodyTypes} pickedType={pickedBody}
+      onPickType={(t) => { setBodyTab(t); requestAnimationFrame(() => document.getElementById('ap-cars')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}
+      shareCopied={shareCopied} onShare={sharePage}
+    />
+  ) : null;
+  const heroPro = heroShowroom || (pro && heroCard ? (
     <header className="aph aph--card">
       {/* The card's top band (owner, 2026-11-26: "looks like Lite", white-on-white buttons): the seller's
           cover photo, else their page colour. Both are already set in Settings (cover + Page colour). */}
@@ -1182,7 +1200,7 @@ export default function SalesmanProfilePage() {
         </div>
       </div>
     </header>
-  );
+  ));
 
   // The cars grid and the calculator, as values so a Premium page can order them (PAGE-SITE 2).
   const carsSec = (
@@ -1727,7 +1745,7 @@ export default function SalesmanProfilePage() {
       {/* PAGE-PRO (2026-11-01): a Premium page gets its own look, a Lite page
           keeps the standard one (owner: "glow up Premium", Lite unchanged).
           The seller's colour comes from pageAccent (src/utils/pageAccent.js). */}
-      <div className={pro ? 'ap ap--pro' : 'ap'} style={pro ? paletteVars(pro) : undefined}>
+      <div className={pro ? 'ap ap--pro' : 'ap'} data-mode={pro ? pageMode : undefined} style={pro ? paletteVars(pro) : undefined}>
         {/* The strip below is FIXED, so it sat on top of the page's own Back / Share / Dashboard /
             Live presentation buttons (owner, 2026-11-27: "they are gone"). This spacer, the strip's
             own height, moves the page down while the strip shows. */}
@@ -1757,7 +1775,7 @@ export default function SalesmanProfilePage() {
           {/* Cover: the agent's own photo, else the sky-to-sand fallback with the
               marketplace's warm wave bands (colour lives here and nowhere else). */}
           {pro && <SiteStyle />}
-          {pro && <PageLook />}
+          {pro && <PageLook dark={pageMode === 'dark'} />}
           {pro ? heroPro : <div className="ap-cover">
             {profile.cover_url ? (
               <img src={cdnImg(profile.cover_url, 1280, 72)} srcSet={cdnSrcSet(profile.cover_url, [640, 960, 1280], 72)} sizes="100vw" alt="" style={{ objectPosition: coverObjectPosition(profile.cover_url) }} />

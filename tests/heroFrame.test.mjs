@@ -24,6 +24,7 @@ eq('picked first', heroCarCandidates(cars, { car: ID }), ['b.png']);
 eq('none', heroCarCandidates(cars, { car: 'none' }), []);
 eq('gone car -> auto', heroCarCandidates(cars, { car: '11111111-1111-1111-1111-111111111111' }), ['a.png', 'b.png']);
 eq('card layout', heroFrame(withHeroFrame(U, { layout: 'card' })).layout, 'card');
+eq('showroom layout', heroFrame(withHeroFrame(U, { layout: 'showroom' })).layout, 'showroom');
 eq('junk layout', heroFrame(U + '&hl=x').layout, 'stage');
 eq('image url drops layout', heroImageUrl(withHeroFrame(U, { layout: 'card' })), U);
 // Desktop's own set (HERO-DESK)

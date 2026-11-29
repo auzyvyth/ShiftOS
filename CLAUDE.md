@@ -352,6 +352,13 @@ black, hard-cut red chapter card at every topic change, real app footage only, R
 folder holds both ads' source and is the template; reuse it. The finished MP4s are NOT in main/staging
 (66 MB in a public repo's history): they live on branch `ccr-b7b37fd0-l5oo8c`, `final/`. New rules go into those files, not here.
 
+## Feature index — `docs/FEATURES.md` (added 2026-11-29)
+One table per area of what shipped 22-29 Nov 2026 (Assistant, surveys, posters, costs, chassis rule, signup wizard, LANG-1,
+PAGE-DARK...) with the files and the one rule that bites. **When you ship or change a feature, add or edit its row in the same commit**;
+the long reasoning still goes in TODO.md. **Two new rules from it:** (1) every string a Lite/Premium seller sees goes through `t()` and into BOTH
+`src/i18n/locales/en.json` and `ms.json` (LANG-1); (2) a pop-up that shows itself to a seller sets the page scroll lock and stays off
+public pages, so intros wait for it and a Live is never covered.
+
 ## System map — `docs/ARCHITECTURE.md`
 The one drawing of the whole system (Mermaid): surfaces, the lead-to-sale flow,
 notifications, scheduled jobs, sign-in routing, deploy path. Read it first in a new
@@ -1170,6 +1177,7 @@ were edited in the repo and never redeployed. Both directions exist RIGHT NOW.
 - invites — creates auth user + profile for manager/admin/accountant/fi_officer roles
 - create-salesman — creates salesman accounts + `resend_setup` action
 - send-document — emails issued dealer_documents to the buyer via Resend
+- send-signup-reminder — emails a "Finish setting up" reminder to a signup that stopped part-way (in the repo; deployed matches by timeline per TODO)
 - expiry-reminders — daily cron (00:00 UTC = 8am KL). Renewals: once in each window (30..8
   days, then 7..0 days before the insurance / road tax expiry; a skipped run no longer loses
   it), to the SELLER as `salesman_notifications` type `expiry_reminder` (ref_id = customer, the
@@ -2006,6 +2014,11 @@ catalogue, and the full page (banner, bio, social links, job title, specialisati
   at a real phone (390) / desktop (1366) width and posts the unsaved photo + settings in (`xd-hero-preview`, own-origin parent only);
   in that mode the page shows the buyer view, logs no visit, hides the cookie banner. Needs `X-Frame-Options: SAMEORIGIN` +
   `frame-ancestors 'self'` (vercel.json). Never bring back a hand-drawn copy of the hero (HeroPreview drifted).
+  **Third hero layout, Showroom (SHOWROOM-HERO, owner 2026-11-29, `hl=showroom`):** `src/components/agent/site/ShowroomHero.jsx`, picked in
+  Settings > Your photo. A full-bleed dark band (edge to edge, content kept to 1400px): big round seller photo + name + role, the model name BESIDE the car, ONE cut-out car (the seller's own, one brand, the `hb`
+  brand pick, arrows + dots page through the models), "From" price + three facts from the model's spec sheet, a trust bar, and body-type tabs that
+  filter the cars grid (`bodyTab`, `body_type` on the public view). Every block is drawn only when data backs it (no reviews = no stars); no slogan.
+  Needs at least one see-through car, else the page falls back to the stage layout. Accent = the seller's `brand_color`.
   Phone and desktop have SEPARATE size / position / car size (HERO-DESK, owner 2026-11-26): desktop's are `ds/dx/dy/dk` on the hero URL, absent = the phone's numbers (`heroFrameFor`, desktop = 900px+); the sliders edit the view being previewed.
   With a car in front, the seller's cut-out ends at the car's tyre line (`useHeroCarClip`, the car photo's own outline).
   Console new-car cut-outs are redrawn onto one 4:3 frame on upload (FRAME-1, `src/utils/cutoutFrame.js`), so every model is the same size.
@@ -2142,6 +2155,11 @@ price (owner, 2026-10-25: no cap, same as the card). A tap opens WhatsApp via `/
 budget in the text (tracked as `whatsapp_click`, `metadata.source = 'budget_finder'`). Never word
 a fit as approval; the fine print always says the bank decides.
 
+  **Dark mode (PAGE-DARK, owner 2026-11-29):** the seller's ONE Light | Dark switch (Settings > Your page > "Page look", saves on tap) is
+  `page_site.mode: "dark"` (light = default, not written; the DB check ignores unknown keys, no migration). The page puts `data-mode` on `.ap--pro`;
+  `PageLook.jsx` swaps ONLY the `--k*/--t*/--line*` tokens (the dark block sits above "Type"). `pagePalette(hex, "dark")` keeps the seller's colour
+  exactly, except a colour too dark to show on a dark card (navy, near-black) is lifted until it shows (3:1), and the colour as TEXT is lightened to 4.5:1.
+  A new colour on the Premium page = a token, never a hex (BudgetFinder's `.bf-*` hex colours have dark overrides in PageLook: a new hex there needs one too).
 ## Agent page Share + link preview (SHARE-1, 2026-10-25)
 The Share button on `/s/:slug` (`sharePage`, SalesmanProfilePage.jsx) opens the phone's share
 sheet (copies the link on desktop). The preview WhatsApp/Facebook show is `api/agent-card.js`,
@@ -2453,6 +2471,24 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   on white on a neutral stage: no tinted rows, no gradient, no red corner glow, and the
   top-bar tab, comment line and next button are ink, not accent. The rebate keeps green TEXT
   only. Budget highlights the 35% result (`.lp-hl`).
+- **"Drevo Live" studio layout (LIVE-STUDIO, owner 2026-11-29): an OPTIONAL stage style, Classic stays the default.**
+  Adjust > Look > Stage style (Classic | Drevo Live, Premium only, `xd_live_dark` on the device). It is the owner's
+  mockup (`docs/mockups/live-presenter-redesign/`) built 1:1 in `src/components/live/LiveStudio.jsx`: desktop = one
+  1080x718 board (audience screen | controller | footer) scaled to the window; phone = controller + a portrait 390x844
+  stage. It owns NO maths: LivePresenter hands it every figure (`studioEl`), so it can never quote a number Classic would
+  not. Mockup items NOT built because they would be invented: the "1.2K" viewer count, sample promos (Promotion shows
+  the real rebate + the seller's offer). "Book your viewing today" became the seller's comment line, and #N sits by the
+  brand line. A first attempt only recoloured Classic; the owner rejected it ("follow the design 1 to 1").
+  Phone (owner, 2026-11-29, after a staging test): the bottom bar (Control / Budget / Scenes / Stage) stays on screen
+  on the stage too (a floating pill that hid itself was impossible to find); a scene picked on the controller opens the
+  stage; the budget number is typed ON the budget screen (`.ls-ain`), not only in the controller; contact = a small card
+  top-right (phone) / beside LIVE (desktop). The root carries `keep-alpha`, or index.css paints white behind every
+  cut-out. Test renders must load photos from a `car-images` path, or that white box never shows in a test.
+  **Flow = Classic's (owner, 2026-11-29: "simplify, make everything feel connected").** The screen is the presenter's own
+  `mode` (Car | Budget | Docs, a switch at the top like Classic's); Specs / Comparison / Promotion sit over the car with a
+  close button; Back / Next / car list are the bottom bar. Phone controls are a panel that slides up UNDER the stage (the
+  stage shrinks, so a tap shows its result), never a separate screen; nothing is focused when it opens. The rebate is a
+  bright yellow sticker: beside the model name on the phone (`.ls-rbadge`, measured so a long name puts it underneath), in the empty space under the name, left of the car, on desktop (owner).
 - **Accent colour is the seller's pick** (Adjust > Colour: 8 presets + any colour,
   remembered per device, `xd_live_accent`). Every accent in the presenter CSS is a
   variable (`--lp-a`, `--lp-a2`, `--lp-rgb`) set from
@@ -2941,6 +2977,13 @@ on a phone) and rings each link where it sits (`data-tour-id`).
   step's height, so it floated far above the target). An intro scrolls its target into
   view when anything covers it (`covered`, elementFromPoint): the sticky top bar hid the
   real ··· and the ring landed on the logout button. `npm run test:tour` after touching the geometry.
+- **Assistant intro (2026-11-29):** one step ringing the header Assistant button (`data-tour-id="assistant-btn"`, `ASSISTANT_INTRO`,
+  tourMode `assistant`), Premium + Dashboard only, once (`starter_tasks.intro_assistant`), after the welcome tour. No Next: tapping the
+  button (feed opens) or Skip ends it. Not tied to a tab, so the leave-tab rule skips it. Words: `salesmanPremium.intro.assistant.btn`.
+- **An intro never floats over a pop-up (2026-11-29, `src/utils/tourCover.js`).** A tab intro starts only when its first
+  control is painted AND not covered (it polls, so it waits out a pop-up instead of using up its one showing), it hides
+  itself while something covers the control and returns when it clears, and opening the side menu ends it. The poster
+  intro is exempt (it runs over its own sheet). Lite's tour hides the same way. Mark any new tour layer `data-tour-layer`.
 - Portalled to `document.body` (overlay rule 1). The bubble's scroll goes on an INNER
   wrapper: `overflow` on the bubble clips the arrow.
 - `startTour()` records the entry tab and `dismissTour()` returns there.

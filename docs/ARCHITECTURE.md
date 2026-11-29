@@ -158,6 +158,11 @@ flowchart LR
 page's own state: pending bookings, unread `salesman_notifications`, the coach's silent car and "This week". It writes nothing
 new to the database except a booking's Confirm (`appointments.status`); Keep it / Snooze live on the device only.
 
+**Seller survey pop-up (SURVEY-1, migration `20261129c`, queued):** the owner writes a survey in Console > Marketplace > Surveys
+(`SellerSurveysTab.jsx`, rules `src/utils/sellerSurvey.js`) and presses Send. `get_my_pending_survey()` hands it to a sole salesman
+(Lite or Premium, by the DB's plan) once; `SurveyHost.jsx` shows it on their own panel, never over a Live. Answers go through
+`submit_survey_answer`, named or anonymous (an anonymous answer row has no user id). Tables have RLS and no policy: functions only.
+
 ---
 
 ## 4. Scheduled jobs (pg_cron, live list)
@@ -235,6 +240,8 @@ change them; each is applied on its own.
 ---
 
 ## 7. Where to look
+
+New since the last map: `docs/FEATURES.md` indexes the 22-29 Nov features (Assistant, seller surveys, posters, costs, chassis rule, signup, LANG-1).
 
 | Question | Start here |
 |---|---|

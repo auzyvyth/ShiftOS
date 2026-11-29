@@ -68,6 +68,36 @@ export const drawCover = (ctx, img, x, y, w, h, r = 0) => {
   ctx.restore();
 };
 
+// Show the WHOLE photo in a box, never cropped and never stretched (owner, 2026-11-29: the car
+// looked zoomed and stretched in the template). The photo is scaled to fit inside the box
+// (`contain`); the leftover space is filled with a soft, darkened copy of the same photo, so a
+// 4:3 shot in a wide band does not leave bare bars. A photo whose shape is already close to the box
+// (within 12%) just fills it, because a sliver of crop is better than two thin bars. The soft copy is
+// made by shrinking and re-enlarging (not ctx.filter, which Safari ignores).
+export const drawFit = (ctx, img, x, y, w, h, r = 0) => {
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  if (!iw || !ih) return;
+  const ar = iw / ih, tar = w / h;
+  if (Math.abs(ar / tar - 1) < 0.12) { drawCover(ctx, img, x, y, w, h, r); return; }
+  ctx.save();
+  if (r > 0) { roundRectPath(ctx, x, y, w, h, r); ctx.clip(); }
+  else { ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); }
+  // soft backdrop
+  const tw = Math.max(8, Math.round(w / 24)), th = Math.max(8, Math.round(h / 24));
+  const tmp = document.createElement('canvas'); tmp.width = tw; tmp.height = th;
+  const tc = tmp.getContext('2d');
+  let sw, sh, sx, sy;
+  if (ar > tar) { sh = ih; sw = sh * tar; sx = (iw - sw) / 2; sy = 0; } else { sw = iw; sh = sw / tar; sx = 0; sy = (ih - sh) / 2; }
+  tc.drawImage(img, sx, sy, sw, sh, 0, 0, tw, th);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(tmp, x, y, w, h);
+  ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fillRect(x, y, w, h);
+  // the whole photo, centred
+  const sc = Math.min(w / iw, h / ih), dw = iw * sc, dh = ih * sc;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  ctx.restore();
+};
+
 // Centre-crop a loaded image into a circle on the poster canvas.
 export const drawCircle = (ctx, img, cx, cy, r) => {
   ctx.save();

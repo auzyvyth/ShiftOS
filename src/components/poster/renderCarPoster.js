@@ -10,7 +10,7 @@
 // through src/utils/posterStyles.js. Nothing here does maths or invents words.
 // Layout is Drevo's own (see docs/POSTER_TEMPLATES_PLAN.md).
 
-import { roundRectPath, drawCover, drawCircle } from '../../utils/posterImage';
+import { roundRectPath, drawFit, drawCircle } from '../../utils/posterImage';
 import { POSTER_COPY, fmtRM, fmtPct } from '../../utils/loanPoster';
 import {
   mixHex, fitInside, styleOf, paletteOf, RIBBON_TEXT, photosOf, featureStrip, specParts, photoPlan, tintFromRgb, CARD_FALLBACK_TINT, styleAvailable,
@@ -121,7 +121,7 @@ function drawShowroom(ctx, k, o) {
     ctx.drawImage(o.cutout, place.sx, place.sy, place.sw, place.sh, place.dx, place.dy, place.dw, place.dh);
     ctx.restore();
   } else {
-    if (photos[0]) drawCover(ctx, photos[0], 0, HY, W, HH, 0);
+    if (photos[0]) drawFit(ctx, photos[0], 0, HY, W, HH, 0);
     else { ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(0, HY, W, HH); k.text(c.noPhoto, W / 2, HY + HH / 2, { size: 30, weight: 600, color: 'rgba(255,255,255,0.5)', align: 'center' }); }
     k.vfade(0, HY, W, 150, pal.bg, 'rgba(0,0,0,0)');
     const bottomFade = ctx.createLinearGradient(0, HY + HH - 200, 0, HY + HH);
@@ -181,7 +181,7 @@ function drawShowroom(ctx, k, o) {
       k.poly([[x + s, TY], [x + w, TY], [x + w - s, TY + TH], [x, TY + TH]], pal.accent);
       ctx.save();
       ctx.beginPath(); [[x + s - 1 + 4, TY + 4], [x + w - 4, TY + 4], [x + w - s + 1 - 4, TY + TH - 4], [x + 4, TY + TH - 4]].forEach(([px, py], j) => (j ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.closePath(); ctx.clip();
-      drawCover(ctx, photos[idx], x, TY, w, TH, 0);
+      drawFit(ctx, photos[idx], x, TY, w, TH, 0);
       ctx.restore();
     });
   }
@@ -233,12 +233,12 @@ function drawStory(ctx, k, o) {
   const half = (W - GAP) / 2;
   rows.forEach(([kind, base]) => {
     const h = Math.round(base * scale);
-    if (kind === 'top') { drawCover(ctx, photos[plan.top[0]], 0, y, half, h); drawCover(ctx, photos[plan.top[1]], half + GAP, y, half, h); }
-    if (kind === 'hero') drawCover(ctx, photos[plan.hero], 0, y, W, h);
-    if (kind === 'bottom') drawCover(ctx, photos[plan.bottom], 0, y, W, h);
+    if (kind === 'top') { drawFit(ctx, photos[plan.top[0]], 0, y, half, h); drawFit(ctx, photos[plan.top[1]], half + GAP, y, half, h); }
+    if (kind === 'hero') drawFit(ctx, photos[plan.hero], 0, y, W, h);
+    if (kind === 'bottom') drawFit(ctx, photos[plan.bottom], 0, y, W, h);
     if (kind === 'split') {
       let px = 0, pw = W;
-      if (plan.split != null) { drawCover(ctx, photos[plan.split], 0, y, half, h); px = half + GAP; pw = half; }
+      if (plan.split != null) { drawFit(ctx, photos[plan.split], 0, y, half, h); px = half + GAP; pw = half; }
       ctx.fillStyle = '#0d0d0f'; ctx.fillRect(px, y, pw, h);
       textPanel(ctx, k, { x: px, y, w: pw, h, car, numbers, c, lang, ribbon });
     }

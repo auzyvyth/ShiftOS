@@ -16,7 +16,7 @@ import React, { useEffect } from 'react';
 // loads only here, so Lite pages and the rest of Drevo never download it.
 const FONT_HREF = 'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap';
 
-export default function PageLook() {
+export default function PageLook({ dark = false }) {
   useEffect(() => {
     if (document.querySelector('link[data-pl-font]')) return;
     const l = document.createElement('link');
@@ -27,9 +27,9 @@ export default function PageLook() {
   useEffect(() => {
     // index.css paints body with !important, so this must be important too.
     const b = document.body, was = b.style.getPropertyValue('background-color'), prio = b.style.getPropertyPriority('background-color');
-    b.style.setProperty('background-color', '#e9ebef', 'important');
+    b.style.setProperty('background-color', dark ? '#0b0c0e' : '#e9ebef', 'important');
     return () => { if (was) b.style.setProperty('background-color', was, prio); else b.style.removeProperty('background-color'); };
-  }, []);
+  }, [dark]);
   return (
     <style>{`
       .ap.ap--pro { --k0: #e9ebef; --k1: #f6f7f9; --k2: #dcdfe5; --line: rgba(10,10,11,.1); --line2: rgba(10,10,11,.2);
@@ -38,6 +38,56 @@ export default function PageLook() {
         --r-card: 16px; --r-btn: 12px; --r-chip: 9px; --ap-bg: var(--k0); --ap-surf: var(--k1);
         background: var(--k0); color: var(--t1); }
       .ap--pro * { scrollbar-color: #c8c8cc transparent; }
+
+
+      /* ---------- DARK (PAGE-DARK, owner 2026-11-29): the seller's one Light | Dark switch ----------
+         Only the tokens change; the seller's colour (--ink) is the same in both. The hero is a dark band already. */
+      .ap.ap--pro[data-mode="dark"] { --k0: #0b0c0e; --k1: #131519; --k2: #1c1f24; --line: rgba(255,255,255,.1); --line2: rgba(255,255,255,.2);
+        --t1: #f4f5f7; --t2: rgba(244,245,247,.72); --t3: rgba(244,245,247,.58); color-scheme: dark;
+        /* a faint light from the top in the seller's own colour, so the page is not one flat plane */
+        background: radial-gradient(900px 460px at 50% -120px, rgba(var(--ap-rgb, 220,38,38), .16), rgba(var(--ap-rgb, 220,38,38), 0) 72%), var(--k0); }
+      .ap--pro[data-mode="dark"] * { scrollbar-color: #3a3d44 transparent; }
+      .ap--pro[data-mode="dark"] .aph { --k0: #0a0a0b; --k1: #111113; --k2: #18181b; --line: rgba(255,255,255,.12); --line2: rgba(255,255,255,.22);
+        --t1: #ffffff; --t2: rgba(255,255,255,.72); --t3: rgba(255,255,255,.5); }
+      .ap--pro[data-mode="dark"] .pn { background: rgba(11,12,14,.82); }
+      .ap--pro[data-mode="dark"] .ap-sticky { background: rgba(11,12,14,.88) !important; }
+      .ap--pro[data-mode="dark"] .ap-map iframe { filter: grayscale(1) invert(.92) contrast(.9); }
+      .ap--pro[data-mode="dark"] .ps-stage, .ap--pro[data-mode="dark"] .ps-dark .ps-stage, .ap--pro[data-mode="dark"] .cfg-stage { background: radial-gradient(ellipse 70% 55% at 50% 38%, #24272d 0%, #17191d 55%, #0f1114 100%); }
+      .ap--pro[data-mode="dark"] .ps-col, .ap--pro[data-mode="dark"] .ps-dark .ps-col { box-shadow: 0 0 0 1px rgba(255,255,255,.22) inset; }
+      .ap--pro[data-mode="dark"] .pc-range::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--ap-a, #dc2626) var(--pc-fill, 0%), rgba(255,255,255,.16) var(--pc-fill, 0%)); }
+      .ap--pro[data-mode="dark"] .pc-range::-moz-range-track { background: rgba(255,255,255,.16); }
+      .ap--pro[data-mode="dark"] .cfg { --c-line: rgba(255,255,255,.1); --c-line2: rgba(255,255,255,.2); --c-t1: #f4f5f7; --c-t2: rgba(244,245,247,.7); --c-t3: rgba(244,245,247,.48); }
+      .ap--pro[data-mode="dark"] .cfg-shots button { background: var(--k1); }
+      .ap--pro[data-mode="dark"] .cfg-mark { background: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.05) 80%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke-color: color-mix(in srgb, color-mix(in srgb, rgb(var(--ap-rgb, 220,38,38)) 55%, #fff) 80%, transparent); }
+      .ap--pro[data-mode="dark"] .bk-f em, .ap--pro[data-mode="dark"] .bk-ok em { color: #f87171; }
+      /* Depth by tone (three layers: page, card, control), never by border alone */
+      .ap--pro[data-mode="dark"] .ap-card, .ap--pro[data-mode="dark"] .ps-card, .ap--pro[data-mode="dark"] .ap-car, .ap--pro[data-mode="dark"] .pc,
+      .ap--pro[data-mode="dark"] .ps-help, .ap--pro[data-mode="dark"] .ps-model, .ap--pro[data-mode="dark"] .ps-dark .ps-card,
+      .ap--pro[data-mode="dark"] .bk-form, .ap--pro[data-mode="dark"] .ps-del { background: var(--k1);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 1px 2px rgba(0,0,0,.5), 0 14px 32px -12px rgba(0,0,0,.65); }
+      .ap--pro[data-mode="dark"] .ap-car:hover { border-color: var(--line2); box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 18px 36px -12px rgba(0,0,0,.75); }
+      .ap--pro[data-mode="dark"] .ap-ph, .ap--pro[data-mode="dark"] .ap-live-ph, .ap--pro[data-mode="dark"] .pc-ph { background: var(--k2); }
+      .ap--pro[data-mode="dark"] .ap-facts li, .ap--pro[data-mode="dark"] .ps-pill, .ap--pro[data-mode="dark"] .ps-towns button, .ap--pro[data-mode="dark"] .ps-q-o button,
+      .ap--pro[data-mode="dark"] .ps-steps button, .ap--pro[data-mode="dark"] .pc-car, .ap--pro[data-mode="dark"] .pc-seg, .ap--pro[data-mode="dark"] .pc-tabs,
+      .ap--pro[data-mode="dark"] .sb-rail button, .ap--pro[data-mode="dark"] .bk-f input, .ap--pro[data-mode="dark"] .bk-f select, .ap--pro[data-mode="dark"] .bk-phone,
+      .ap--pro[data-mode="dark"] .bk-chips button, .ap--pro[data-mode="dark"] .bk-days button, .ap--pro[data-mode="dark"] .ap-seg { background: var(--k2); }
+      /* ...but a PICKED control stays the seller's colour (the fill above must never beat it) */
+      .ap--pro[data-mode="dark"] :is(.sb-rail button[aria-selected="true"], .bk-chips button[aria-checked="true"], .bk-days button[aria-checked="true"],
+        .ps-q-o button[aria-checked="true"], .ps-towns button[aria-pressed="true"], .ps-steps button[aria-pressed="true"]) { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+      .ap--pro[data-mode="dark"] .pc-out, .ap--pro[data-mode="dark"] .bk-pass { box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 18px 44px -14px rgba(var(--ap-rgb, 220,38,38), .5); }
+      /* What fits your budget (BudgetFinder) wears hex colours of its own */
+      .ap--pro[data-mode="dark"] .bf-head, .ap--pro[data-mode="dark"] .bf-in input, .ap--pro[data-mode="dark"] .bf-note b, .ap--pro[data-mode="dark"] .bf-row,
+      .ap--pro[data-mode="dark"] .bf-chips button { color: var(--t1); }
+      .ap--pro[data-mode="dark"] .bf-head small, .ap--pro[data-mode="dark"] .bf-chev, .ap--pro[data-mode="dark"] .bf-lbl, .ap--pro[data-mode="dark"] .bf-in span,
+      .ap--pro[data-mode="dark"] .bf-note, .ap--pro[data-mode="dark"] .bf-res span, .ap--pro[data-mode="dark"] .bf-sub, .ap--pro[data-mode="dark"] .bf-mo-above,
+      .ap--pro[data-mode="dark"] .bf-cta, .ap--pro[data-mode="dark"] .bf-above, .ap--pro[data-mode="dark"] .bf-fine, .ap--pro[data-mode="dark"] .bf-seg button { color: var(--t2); }
+      .ap--pro[data-mode="dark"] .bf-body, .ap--pro[data-mode="dark"] .bf-res, .ap--pro[data-mode="dark"] .bf-fine { border-color: var(--line); }
+      .ap--pro[data-mode="dark"] .bf-seg { background: var(--k2); }
+      .ap--pro[data-mode="dark"] .bf-seg button[aria-pressed="true"], .ap--pro[data-mode="dark"] .bf-chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); box-shadow: none; }
+      .ap--pro[data-mode="dark"] .bf-in, .ap--pro[data-mode="dark"] .bf-chips button { background: var(--k2); border-color: var(--line2); }
+      .ap--pro[data-mode="dark"] .bf-in:focus-within { border-color: var(--t1); box-shadow: 0 0 0 1px var(--t1); }
+      .ap--pro[data-mode="dark"] .bf-row:hover { background: var(--k2); }
+      .ap--pro[data-mode="dark"] .bf-thumb { background: var(--k2); }
 
       /* ---------- Type ---------- */
       .ap--pro .ap-sec h2, .ap--pro .ps-head h2 { font-family: var(--head); font-weight: 400; text-transform: uppercase;

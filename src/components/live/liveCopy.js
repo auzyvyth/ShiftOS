@@ -144,6 +144,10 @@ const en = {
   bioOff: 'Off',
   bioOn: 'On',
   bioHint: 'Under the comment line. Viewers reach your page through the link in your TikTok bio.',
+  lookLabel: 'Stage style',
+  lookClassic: 'Classic',
+  lookDark: 'Drevo Live',
+  lookHint: 'Drevo Live = the new layout: a big car screen for viewers and a controller beside it (on a phone: Control, then Stage). Same figures.',
   insurance: 'Insurance',
   insuranceEst: 'Insurance (est.)',
   insuranceBeforeNcd: 'Insurance before NCD',
@@ -367,6 +371,10 @@ const ms = {
   bioOff: 'Tidak',
   bioOn: 'Ya',
   bioHint: 'Di bawah ayat komen. Penonton sampai ke page anda melalui link di bio TikTok anda.',
+  lookLabel: 'Gaya skrin',
+  lookClassic: 'Klasik',
+  lookDark: 'Drevo Live',
+  lookHint: 'Drevo Live = susunan baru: skrin kereta besar untuk penonton dan kawalan di sebelah (di telefon: Kawalan, kemudian Pentas). Angka sama.',
   insurance: 'Insurans',
   insuranceEst: 'Insurans (anggaran)',
   insuranceBeforeNcd: 'Insurans sebelum NCD',
@@ -537,6 +545,22 @@ export function saveLiveBio(on) {
   } catch { /* storage blocked */ }
 }
 
+// Stage style (LIVE-DARK, owner 2026-11-29): the seller can switch the whole stage to the
+// dark look. Classic stays the default, so nothing changes until a seller picks it. Kept on
+// this device only; Premium only (the switch sits in Adjust > Look).
+export const LIVE_DARK_KEY = 'xd_live_dark';
+
+export function initialLiveDark() {
+  try { return window.localStorage.getItem(LIVE_DARK_KEY) === '1'; } catch { return false; }
+}
+
+export function saveLiveDark(on) {
+  try {
+    if (on) window.localStorage.setItem(LIVE_DARK_KEY, '1');
+    else window.localStorage.removeItem(LIVE_DARK_KEY);
+  } catch { /* storage blocked */ }
+}
+
 // Insurance FIGURES the seller typed, per car (a model card per variant),
 // remembered on this device until the seller changes them (owner, 2026-10-24:
 // a Proton advisor quotes his insurer's number for every model and would not
@@ -605,3 +629,76 @@ export function ctaLine(custom, n, fallback) {
   if (!text) return fallback;
   return text.replace(/#(?!\d)/g, `#${n}`);
 }
+
+// Drevo Live studio (LIVE-STUDIO, owner 2026-11-29): the words of the dark "Drevo Live" layout
+// (LiveStudio.jsx), the owner's mockup built for real. Both languages, like every presenter word.
+export const STUDIO_COPY = {
+  en: {
+    title: 'Drevo Live', live: 'LIVE', connected: 'Connected',
+    control: 'Control', budget: 'Budget', scenes: 'Scenes', stage: 'Stage', carTab: 'Car', docsTab: 'Docs', close: 'Close', carList: 'Cars', budgetSet: 'Budget settings', rebateWord: 'REBATE', onScreen: 'Show on screen', prevVehicle: 'Back', controller: 'Controller', fullStage: 'Full stage',
+    selectVehicle: 'Select Vehicle', tapVariant: 'tap to change variant', newCar: 'New', usedCar: 'Used', reconCar: 'Recon',
+    loanTenure: 'Loan Tenure', deposit: 'Deposit', typeDeposit: 'Or type a deposit', variantH: 'Variant',
+    rebatePromo: 'Rebate / Promotion', nextVehicle: 'Switch to Next Vehicle',
+    showSpecs: 'Show Specifications', hideSpecs: 'Hide Specifications', showPromo: 'Show Promotion', hidePromo: 'Hide Promotion',
+    quickScenes: 'Quick Scenes',
+    sc: { showcase: ['Vehicle Showcase', 'The big price screen'], budget: ['Budget', 'What fits a budget or a salary'], compare: ['Payment Comparison', 'Monthly by deposit'], specs: ['Specifications', 'What the car has'], promo: ['Promotion', "This month's offer"], docs: ['Loan Documents', 'What the bank asks for'] },
+    showContact: 'Show my contact', fullScreen: 'Full screen',
+    commitment: (y) => `MONTHLY COMMITMENT • ${y} YEARS`, yearsUp: (y) => `${y} YEARS`, years: (y) => `${y} Years`,
+    selected: 'SELECTED', estDeposit: 'ESTIMATED DEPOSIT', none: 'None', perMonth: '/ month',
+    rebateIn: (x) => `REBATE -RM ${x} INCLUDED`,
+    specsH: 'SPECIFICATIONS', promoH: 'PROMOTION', promoTitle: 'This month', compareH: 'PAYMENT COMPARISON', compareTitle: 'Monthly by deposit',
+    depCol: (d) => (d ? `${d}% DEPOSIT` : 'NO DEPOSIT'), compareNote: 'RM per month, reducing balance. The bank decides the final rate.',
+    rebateGift: 'Rebate, already in the price', offerGift: 'Free with this car', promoEmpty: 'No promotion set. Type the rebate in the controller, or your offer in Adjust > Look.',
+    specRows: { year: 'Year', mileage: 'Mileage', gearbox: 'Gearbox', fuel: 'Fuel', body: 'Body', colour: 'Colour', condition: 'Condition', adds: 'This variant adds' },
+    docsH: 'LOAN DOCUMENTS',
+    whatFits: 'WHAT FITS YOUR BUDGET', monthlyBudget: 'MONTHLY BUDGET', takeHome: 'TAKE-HOME PAY',
+    comfortUpTo: (x, c) => ['Comfortable up to ', `RM ${x}`, ` a month${c ? ` after RM ${c} commitments` : ''}`],
+    carsUpTo: (x) => `Cars up to RM ${x} a month`,
+    counts: (f, n, o) => `${f} fit · ${n} almost · ${o} heavy`,
+    fitsHead: (pay) => (pay ? 'Comfortable' : 'Fits your budget'), almost: 'Almost', heavy: 'Heavy',
+    ofPay: (p) => `${p}% of pay`, fits: 'Fits', over: 'Over budget', fitAt: (y) => `Fits at ${y} years`, topUp: (x) => `+RM ${x} deposit fits`,
+    budgetEmpty: 'Type the monthly amount a viewer can pay, or their take-home pay, and the cars that fit show here.',
+    nothingFits: 'Nothing fits yet. Try a bigger deposit or a longer tenure.', noRoom: 'Commitments already use the comfortable 35%. Every car here is tight or heavy.',
+    bestFitH: 'BEST FIT', almostH: 'ALMOST', ladderH: 'ALL CARS BY PRICE', nothingComfy: 'Nothing comfortable yet', noTight: 'No tight car in this stock',
+    viewerHead: (who, pay) => `${who ? `${who}, ` : ''}take-home RM ${pay}: best fit`, typeWho: (who) => `Type ${who || 'the viewer'}'s take-home pay`,
+    monthlyBudgetBtn: 'Monthly budget', takeHomeBtn: 'Take-home pay', takeHomeMonth: 'Take-home pay a month',
+    commitLbl: 'Monthly commitments (PTPTN, loans, cards)', loanYears: 'Loan years', list: 'List', viewer: 'Viewer', viewerPh: '@viewer', nextViewer: 'Next viewer',
+    typeAmount: 'Type an amount', fitAlmost: (f, n) => `${f} fit · ${n} almost`,
+    feet: [['Audience Screen', 'Large & Clear Display'], ['Salesman Controller', 'Control Everything'], ['Seamless Live', 'Engage Your Audience']], tagline: 'Drive Your Sales Further',
+    gearbox: 'gearbox', engine: 'engine', drive: 'drive',
+  },
+  ms: {
+    title: 'Drevo Live', live: 'LIVE', connected: 'Bersambung',
+    control: 'Kawalan', budget: 'Bajet', scenes: 'Babak', stage: 'Pentas', carTab: 'Kereta', docsTab: 'Dokumen', close: 'Tutup', carList: 'Senarai', budgetSet: 'Tetapan bajet', rebateWord: 'REBAT', onScreen: 'Tunjuk di skrin', prevVehicle: 'Kembali', controller: 'Kawalan', fullStage: 'Skrin penuh',
+    selectVehicle: 'Pilih Kereta', tapVariant: 'tekan untuk tukar varian', newCar: 'Baru', usedCar: 'Terpakai', reconCar: 'Recon',
+    loanTenure: 'Tempoh Pinjaman', deposit: 'Deposit', typeDeposit: 'Atau taip deposit', variantH: 'Varian',
+    rebatePromo: 'Rebat / Promosi', nextVehicle: 'Tukar ke Kereta Seterusnya',
+    showSpecs: 'Tunjuk Spesifikasi', hideSpecs: 'Tutup Spesifikasi', showPromo: 'Tunjuk Promosi', hidePromo: 'Tutup Promosi',
+    quickScenes: 'Babak Pantas',
+    sc: { showcase: ['Paparan Kereta', 'Skrin harga besar'], budget: ['Bajet', 'Apa yang muat bajet atau gaji'], compare: ['Perbandingan Bayaran', 'Bulanan ikut deposit'], specs: ['Spesifikasi', 'Apa yang kereta ada'], promo: ['Promosi', 'Tawaran bulan ini'], docs: ['Dokumen Pinjaman', 'Apa yang bank minta'] },
+    showContact: 'Tunjuk contact saya', fullScreen: 'Skrin penuh',
+    commitment: (y) => `KOMITMEN BULANAN • ${y} TAHUN`, yearsUp: (y) => `${y} TAHUN`, years: (y) => `${y} Tahun`,
+    selected: 'PILIHAN', estDeposit: 'ANGGARAN DEPOSIT', none: 'Tiada', perMonth: '/ bulan',
+    rebateIn: (x) => `REBAT -RM ${x} TERMASUK`,
+    specsH: 'SPESIFIKASI', promoH: 'PROMOSI', promoTitle: 'Bulan ini', compareH: 'PERBANDINGAN BAYARAN', compareTitle: 'Bulanan ikut deposit',
+    depCol: (d) => (d ? `DEPOSIT ${d}%` : 'TIADA DEPOSIT'), compareNote: 'RM sebulan, baki berkurangan. Bank yang tentukan kadar akhir.',
+    rebateGift: 'Rebat, sudah dalam harga', offerGift: 'Percuma dengan kereta ini', promoEmpty: 'Tiada promosi. Taip rebat di kawalan, atau tawaran anda di Adjust > Rupa.',
+    specRows: { year: 'Tahun', mileage: 'Mileage', gearbox: 'Gearbox', fuel: 'Bahan api', body: 'Jenis', colour: 'Warna', condition: 'Keadaan', adds: 'Varian ini tambah' },
+    docsH: 'DOKUMEN PINJAMAN',
+    whatFits: 'APA YANG MUAT BAJET ANDA', monthlyBudget: 'BAJET BULANAN', takeHome: 'GAJI BERSIH',
+    comfortUpTo: (x, c) => ['Selesa sehingga ', `RM ${x}`, ` sebulan${c ? ` selepas komitmen RM ${c}` : ''}`],
+    carsUpTo: (x) => `Kereta sehingga RM ${x} sebulan`,
+    counts: (f, n, o) => `${f} muat · ${n} hampir · ${o} berat`,
+    fitsHead: (pay) => (pay ? 'Selesa' : 'Muat bajet'), almost: 'Hampir', heavy: 'Berat',
+    ofPay: (p) => `${p}% gaji`, fits: 'Muat', over: 'Lebih bajet', fitAt: (y) => `Muat pada ${y} tahun`, topUp: (x) => `+RM ${x} deposit, muat`,
+    budgetEmpty: 'Taip bajet bulanan penonton, atau gaji bersih mereka, dan kereta yang muat keluar di sini.',
+    nothingFits: 'Belum ada yang muat. Cuba deposit lebih besar atau tempoh lebih panjang.', noRoom: 'Komitmen sudah guna 35% yang selesa. Semua kereta di sini ketat atau berat.',
+    bestFitH: 'PALING MUAT', almostH: 'HAMPIR', ladderH: 'SEMUA KERETA IKUT HARGA', nothingComfy: 'Belum ada yang selesa', noTight: 'Tiada kereta ketat dalam stok ini',
+    viewerHead: (who, pay) => `${who ? `${who}, ` : ''}gaji bersih RM ${pay}: paling muat`, typeWho: (who) => `Taip gaji bersih ${who || 'penonton'}`,
+    monthlyBudgetBtn: 'Bajet bulanan', takeHomeBtn: 'Gaji bersih', takeHomeMonth: 'Gaji bersih sebulan',
+    commitLbl: 'Komitmen bulanan (PTPTN, pinjaman, kad)', loanYears: 'Tahun pinjaman', list: 'Senarai', viewer: 'Penonton', viewerPh: '@penonton', nextViewer: 'Seterusnya',
+    typeAmount: 'Taip jumlah', fitAlmost: (f, n) => `${f} muat · ${n} hampir`,
+    feet: [['Skrin Penonton', 'Besar & Jelas'], ['Kawalan Jurujual', 'Kawal Semua'], ['Live Lancar', 'Tarik Penonton']], tagline: 'Pacu Jualan Anda',
+    gearbox: 'gearbox', engine: 'enjin', drive: 'pacuan',
+  },
+};

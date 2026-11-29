@@ -738,7 +738,7 @@ export default function SalesmanOnboarding() {
                 </div>
                 <div className="eo-legal-wrap">
                   <div className="eo-legal-scroll">
-                    <LegalContent />
+                    <LegalContent light />
                   </div>
                 </div>
                 <label className="eo-check">

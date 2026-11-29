@@ -2340,6 +2340,13 @@
           "title": "Muat turun",
           "body": "Tekan Download poster. Ia disimpan ke telefon anda, sedia untuk status WhatsApp atau TikTok."
         }
+      },
+      "assistant": {
+        "btn": {
+          "title": "Pembantu",
+          "body": "Hari anda dalam satu senarai: booking nak disahkan, pembeli yang mesej, kereta tiada view. Hanya anda nampak.",
+          "badge": "BARU"
+        }
       }
     },
     "firstSale": {

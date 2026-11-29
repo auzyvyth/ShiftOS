@@ -15,7 +15,7 @@ import {
 } from '../../utils/liveMaths';
 import {
   LIVE_COPY, initialLiveLang, saveLiveLang, initialLiveCta, saveLiveCta, ctaLine, CTA_MAX,
-  initialLiveOffer, saveLiveOffer, OFFER_MAX, initialLiveInsFigures, saveLiveInsFigures, initialLiveCarRates, saveLiveCarRates, initialLiveBio, saveLiveBio, initialLiveRebates, saveLiveRebates,
+  initialLiveOffer, saveLiveOffer, OFFER_MAX, initialLiveInsFigures, saveLiveInsFigures, initialLiveCarRates, saveLiveCarRates, initialLiveBio, saveLiveBio, initialLiveDark, saveLiveDark, initialLiveRebates, saveLiveRebates,
   initialLiveRate, saveLiveRate, LIVE_RATE_LOCAL_KEY,
 } from './liveCopy';
 import { NCD_TIERS, motorPremium, insuranceRegion, ncdLabel } from '../../utils/motorInsurance';
@@ -26,6 +26,7 @@ import { setLiveOpen } from '../../lib/onlinePresence';
 import { cdnImg, imgFallback, isSeeThroughPhoto } from '../../utils/img';
 import { SITE_URL } from '../../config/site';
 import { runInviteShare } from '../referral/InviteStrip';
+import LiveStudio from './LiveStudio';
 
 // Live presentation — the seller's full-screen view of their own cars, built
 // to be shown on a TikTok / FB live (camera on the screen, or screen-share).
@@ -449,6 +450,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // "Link in bio" under the comment line, on unless switched off (liveCopy.js).
   const [bioOn, setBioOn] = useState(() => (embedded ? true : initialLiveBio()));
   const changeBio = (on) => { setBioOn(on); if (!embedded) saveLiveBio(on); };
+  // Dark stage style (LIVE-DARK): a skin over the same screens, Premium only, off until picked.
+  const [darkPick, setDarkPick] = useState(() => (embedded ? false : initialLiveDark()));
+  const dark = darkPick && !basic;
+  const changeDark = (on) => { setDarkPick(on); if (!embedded) saveLiveDark(on); };
   // The seller's standing offer (free extras), remembered per device (liveCopy.js).
   const [offer, setOffer] = useState(() => (embedded ? '' : initialLiveOffer()));
   const changeOffer = (v) => { const next = v.slice(0, OFFER_MAX); setOffer(next); if (!embedded) saveLiveOffer(next); };
@@ -1229,8 +1234,52 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     </>
   );
 
+  // Drevo Live studio (LIVE-STUDIO): the owner's mockup layout, picked in Adjust > Look.
+  // Same state, same maths: it is handed the numbers this screen already worked out.
+  const studioOn = dark && !report;
+  const studioEl = studioOn ? (
+    <LiveStudio
+      lang={lang} t={t} desk={!!deskZoom} mode={mode} setMode={setMode}
+      car={shown} carInfo={car?.is_model_card ? carInfo : null} variant={variant} extras={extras}
+      n={idx + 1} images={images} imgIdx={imgIdx}
+      price={price} rebate={rebate} net={net} financeable={financeable}
+      ansMsg={!financeable ? (price > 0 ? (rebate >= price ? t.rebateCovers : null) : t.onRequest)
+        : noLoan ? t.depositCovers : !tenures.length ? t.tooOld(MAX_CAR_AGE_AT_END) : null}
+      big={<RollingNumber value={answer} snapKey={car?.id} />} answer={answer}
+      tenuresDesc={canLoan ? tenuresDesc : []} pickYears={pickYears} onYears={(y) => setPick((p) => ({ ...p, years: y }))}
+      monthlyFor={monthlyFor} picked={picked}
+      depRows={rows.filter((r) => !r.custom)} onDeposit={(k) => { setDepEdit(false); setPick((p) => ({ ...p, row: k })); }}
+      customDown={customDown} onTypeDeposit={typeDeposit} onCloseDeposit={closeDeposit}
+      rebateText={rebates[rk] ?? ''} onRebateFocus={() => rememberRebate(rk)} onRebateBlur={() => checkRebate(rk, price)}
+      onRebate={(v) => { const d = String(v).replace(/\D/g, '').slice(0, 6); setRebates((r) => ({ ...r, [rk]: d })); }}
+      variants={variants}
+      pickVariant={chooseVariant}
+      nextVariant={() => { const i = variants.findIndex((v) => v.model_id === variant?.model_id); const nx = variants[(i + 1) % variants.length]; if (nx) chooseVariant(nx.model_id); }}
+      onList={canPick ? () => setPickOpen(true) : null}
+      canNext={listings.length > 1} onNext={() => go(1)} onPrev={() => go(-1)}
+      nextN={listings.length > 1 ? stepNo(1) : null} prevN={listings.length > 1 ? stepNo(-1) : null}
+      offer={basic ? '' : offer.trim()} cta={ctaLine(basic ? '' : ctaCustom, idx + 1, t.cta(idx + 1))} bio={basic || bioOn} bioLine={t.bioLine}
+      contact={contact} showContact={showContact} toggleContact={() => setShowContact((v) => !v)}
+      canFull={canFull} isFull={isFull} toggleFull={toggleFull}
+      onLang={toggleLang} onAdjust={() => setAdjustOpen((v) => !v)} onExit={embedded ? null : requestExit}
+      docsKind={docsKind} setDocsKind={setDocsKind}
+      budget={{
+        kind: budgetKind, setKind: setBudgetKind,
+        amountText: budgetAmount, setAmount: (v) => setBudgetAmount(digits(v, 6)), amount,
+        commitText: budgetCommit, setCommit: (v) => setBudgetCommit(digits(v, 6)), commit,
+        on: budgetOn, payMode, max: maxMonthly,
+        downs: BUDGET_DOWNS, depKey: budgetDep, down: bDown, setDep: (d) => { setBudgetDepEdit(false); setBudgetDep(d); },
+        years: budgetYears, setYears: setBudgetYears,
+        viewerMode: revealOn, reveal, setView: setBudgetView,
+        viewer, setViewer: (v) => setViewer(String(v).slice(0, HANDLE_MAX)), viewerDone: () => setViewer((v) => viewerHandle(v)), nextViewer,
+        groups, open: openFromBudget, rateText: budgetRateText, pageKey,
+        note: `${t.budgetNote}${anyHighValue ? t.budgetHigh : ''}`,
+      }}
+    />
+  ) : null;
+
   const screen = (
-    <div className={`lp${embedded ? ' lp-embed' : ''}${deskZoom ? ' lp-desk' : ''}`} style={{ '--lp-a': theme.accent, '--lp-a2': theme.dark, '--lp-rgb': theme.rgb }}>
+    <div className={`lp${embedded ? ' lp-embed' : ''}${deskZoom ? ' lp-desk' : ''}${studioOn ? ' lp-studio-on' : ''}`} style={{ '--lp-a': theme.accent, '--lp-a2': theme.dark, '--lp-rgb': theme.rgb }}>
       {/* Phones and tablets: ONE portrait stage, 9:16 at most, sized in
           container units so it fits a 375px phone with no scroll.
           Desktop (mouse, 1024px+): the phone's height, TWICE its width
@@ -1817,9 +1866,11 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-adjtitle { flex: 1; font-size: 15px; font-weight: 700; color: #111827; }
         .lp-basicnote { margin-top: 10px; }
         .lp-copy { margin-top: 12px; height: 40px; padding: 0 16px; border: none; border-radius: 10px; background: #0f1115; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+
       `}</style>
 
-      <div className="lp-stage" style={deskZoom ? { width: DESK_W, height: STAGE_H, zoom: deskZoom } : undefined}>
+      <div className="lp-stage" style={studioOn ? { width: '100%', background: '#05070c' } : deskZoom ? { width: DESK_W, height: STAGE_H, zoom: deskZoom } : undefined}>
+      {studioOn ? studioEl : (<>
       {/* Top bar: mode + controls. Contact only shows when the seller turns it on. */}
       <div className="lp-top">
         {report ? <span className="lp-count">{t.liveEnded}</span> : basic ? <span className="lp-count">{t.cars}</span> : (
@@ -2297,6 +2348,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         </div>
       )}
 
+      </>)}
+
         {budgetSetOpen && mode === 'budget' && !report && (
           // Budget settings: the same pop-up as Adjust (it covers the top bar, so
           // the live's X cannot be hit), opened by Change on the summary line.
@@ -2462,6 +2515,14 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                   <input type="color" value={theme.accent.toLowerCase()} onChange={(e) => pickAccent(e.target.value)} />
                 </label>
               </div>
+              <div className="lp-wide lp-insadj">
+                <span>{t.lookLabel}</span>
+                <div className="lp-seg" role="group" aria-label={t.lookLabel}>
+                  <button type="button" aria-pressed={!dark} onClick={() => changeDark(false)}>{t.lookClassic}</button>
+                  <button type="button" aria-pressed={dark} onClick={() => changeDark(true)}>{t.lookDark}</button>
+                </div>
+                <small className="lp-hint">{t.lookHint}</small>
+              </div>
               <label className="lp-wide">
                 {t.ctaLabel}
                 <input className="lp-in" type="text" maxLength={CTA_MAX} placeholder={t.cta('')}
@@ -2517,17 +2578,17 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
           </div>
         </div>
       )}
-      {pickOpen && canPick && !pickRail && (
+      {pickOpen && canPick && (!pickRail || studioOn) && (
         <div className="lp-pickwrap" role="dialog" aria-modal="true" aria-label={t.jumpTitle}
           onClick={(e) => { if (e.target === e.currentTarget) setPickOpen(false); }}>
           <div className="lp-picksheet">{pickBody}</div>
         </div>
       )}
       </div>
-      {pickRail && !listFolded && (
+      {pickRail && !studioOn && !listFolded && (
         <aside className="lp-pick" style={{ width: Math.min(300, gutter - 32) }} aria-label={t.jumpTitle}>{pickBody}</aside>
       )}
-      {pickRail && listFolded && (
+      {pickRail && !studioOn && listFolded && (
         // Folded: one small button, so a customer at the screen sees no other models.
         <button type="button" className="lp-pick-unfold" aria-label={t.unfoldList} title={t.unfoldList}
           onClick={() => { setListFolded(false); try { localStorage.removeItem(LIST_FOLDED_KEY); } catch { /* private mode */ } }}>
