@@ -37,3 +37,42 @@ Tag an SA friend.
 ## Short version (Reels / Shorts title, one line)
 - BM: Kalkulator loan, lead dan poster untuk SA kereta. Cuba 7 hari percuma di drevo.my
 - EN: Loan calculator, leads and posters for car SAs. Try 7 days free at drevo.my
+
+---
+
+# Post captions: "Drevo untuk Sales Advisor" (Live ad v7, 66 s, BM + EN)
+
+Facts checked against the app: 7-day free Premium trial, then RM35 a month (founding price), set up by hand on
+WhatsApp. Every buyer, phone number and loan figure in the video is a sample; loan figures are estimates.
+No car brand in the hashtags: the ad shows their cars, but Drevo is not appointed by any brand.
+Post only once the new Live presentation is in production (it was on staging when this was made).
+
+## BM (test-drevo-live-v7-ms.mp4)
+
+SA Proton, Perodua, Honda, Toyota, Jaecoo. Satu app untuk semua kerja jualan.
+
+Page sendiri yang buyer boleh pilih model, kira ansuran dan terus booking. Live presentation yang kemas untuk semua jenama. Drevo ingatkan siapa nak follow up, road tax dan insurans customer yang nak tamat, buat poster kiraan loan dan semak fail loan sebelum hantar bank.
+
+Cuba Premium percuma 7 hari di drevo.my
+Atau DM saya, saya tolong set-up akaun.
+
+#SAkereta #salesadvisor #jualkereta #keretabaru #tiktoklive #drevo
+
+**Pinned comment:** Nama, nombor dan angka loan dalam video ialah contoh. Bulanan ialah anggaran, bank yang tentukan kelulusan dan kadar.
+
+## EN (for the EN cut)
+
+Proton, Perodua, Honda, Toyota, Jaecoo SAs. One app for the whole sale.
+
+Your own page where buyers pick a model, work out the instalment and book you. A clean live presentation for every brand. Drevo reminds you who to follow up, whose road tax and insurance is running out, makes your loan posters and checks a buyer's loan file before the bank sees it.
+
+Try Premium free for 7 days at drevo.my
+Or DM me and I'll set you up.
+
+#carsales #salesadvisor #newcar #malaysia #tiktoklive #drevo
+
+**Pinned comment:** Names, numbers and loan figures in the video are samples. Monthly figures are estimates; the bank decides approval and rate.
+
+## Short version (Reels / Shorts title)
+- BM: Page, live, follow-up dan poster loan untuk SA kereta. Cuba 7 hari percuma di drevo.my
+- EN: Page, live, follow-ups and loan posters for car SAs. Try 7 days free at drevo.my
