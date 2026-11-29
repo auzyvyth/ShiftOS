@@ -1955,7 +1955,7 @@ export default function SalesmanPremium() {
  sel = found;
  const el = document.querySelector(sel);
  const r = el.getBoundingClientRect();
- if (r.top < 72 || r.bottom > window.innerHeight - TOUR_BAR_H - 24 || covered(el)) {
+ if (!st.noScroll && (r.top < 72 || r.bottom > window.innerHeight - TOUR_BAR_H - 24 || covered(el))) {
  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
  el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
  }
@@ -3273,6 +3273,7 @@ export default function SalesmanPremium() {
  };
  const renderAssistantBtn = () => showAssistant && (
  <button
+ data-tour-id="assistant-btn"
  onClick={() => setAssistantOpen(true)}
  aria-label={assistantCopyFor(i18n.language).open}
  style={{
@@ -6814,6 +6815,11 @@ export default function SalesmanPremium() {
  introStep("poster", "numbers", "poster-numbers", Banknote),
  { ...introStep("poster", "download", "poster-download", Download), waitFor: "download" },
  ];
+ // Assistant intro (ASSIST-1, owner 2026-11-29): ONE step on the header button. It has no Next: it ends when the
+ // seller taps the ringed button (the feed opens), or Skip. Plays once, on the Dashboard, after the welcome tour.
+ const ASSISTANT_INTRO = [
+ { ...introStep("assistant", "btn", "assistant-btn", MessageSquareText), waitFor: "open", noScroll: true, badge: t("salesmanPremium.intro.assistant.btn.badge") },
+ ];
  const tourSteps = tourMode === "main" ? TOUR_STEPS : introSteps;
 
  const markIntroSeen = (tab) => {
@@ -6938,7 +6944,7 @@ export default function SalesmanPremium() {
  // Leaving the tab mid-intro ends it (already counted as seen above).
  useEffect(() => {
  const introTab = tourMode === "poster" ? "listings" : tourMode;
- if (tourMode && tourMode !== "main" && introTab !== activeTab) {
+ if (tourMode && tourMode !== "main" && tourMode !== "assistant" && introTab !== activeTab) {
  setTourStep(null);
  setTourMode(null);
  }
@@ -7101,6 +7107,32 @@ export default function SalesmanPremium() {
  if (Math.abs(h - tourCardH) > 2) setTourCardH(h);
  });
 
+ // Start the Assistant intro: Premium only, Dashboard only, once, after the welcome tour, never over a pop-up
+ // (same polling rule as the tab intros, so it waits out a pop-up instead of using up its showing).
+ useEffect(() => {
+ if (!showAssistant || loading || !userId || !profile || tourStep !== null || activeTab !== "dashboard") return;
+ if (!profile.onboarding_tour_done && !tourSeenThisSession(userId)) return;
+ if (profile.starter_tasks?.intro_assistant || introSeenThisSession(userId, "assistant")) return;
+ if (introBlocked || assistantOpen) return;
+ const timer = setInterval(() => {
+ const el = firstVisible(ASSISTANT_INTRO[0].targets);
+ if (!el || isCovered(el)) return;
+ const r = el.getBoundingClientRect();
+ if (r.top < 0 || r.bottom > window.innerHeight) return; // header scrolled away: wait
+ clearInterval(timer);
+ setIntroSteps(ASSISTANT_INTRO);
+ setTourMode("assistant");
+ setTourStep(0);
+ }, 700);
+ return () => clearInterval(timer);
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ }, [showAssistant, loading, userId, profile?.onboarding_tour_done, profile?.starter_tasks, tourStep, activeTab, introBlocked, assistantOpen]);
+ // Tapping the ringed button opens the feed: that is the whole intro, so it ends (and counts as seen).
+ useEffect(() => {
+ if (tourMode === "assistant" && assistantOpen) dismissTour();
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ }, [tourMode, assistantOpen]);
+
  const renderTour = () => {
  if (tourStep === null) return null;
  const step = tourSteps[tourStep];
@@ -7211,6 +7243,7 @@ export default function SalesmanPremium() {
  <div style={{ maxHeight: `calc(100vh - ${TOUR_BAR_H + 32}px)`, overflowY: "auto" }}>
  <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 8 }}>
  <step.icon size={18} />
+ {step.badge && <span style={{ background: "#dc2626", color: "#fff", fontSize: 10, fontWeight: 700, borderRadius: 6, padding: "2px 6px", letterSpacing: "0.04em", flexShrink: 0 }}>{step.badge}</span>}
  <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "#f1f5f9", flex: 1, minWidth: 0 }}>{step.title}</p>
  <button onClick={dismissTour} aria-label={t("salesmanPremium.tour.skip")} style={{ background: "none", border: "none", color: "#4b5563", cursor: "pointer", padding: 2, display: "flex", flexShrink: 0 }}>
  <X size={16} />
@@ -7255,7 +7288,7 @@ export default function SalesmanPremium() {
  {t("salesmanPremium.tour.skip")}
  </button>
  )}
- <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+ <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, visibility: tourSteps.length === 1 ? "hidden" : "visible" }}>
  <span style={{ fontSize: 11, color: "#6b7280", fontVariantNumeric: "tabular-nums" }}>{tourStep + 1} / {tourSteps.length}</span>
  <div style={{ display: "flex", gap: 3, width: "100%", maxWidth: 140 }}>
  {tourSteps.map((_, i) => (

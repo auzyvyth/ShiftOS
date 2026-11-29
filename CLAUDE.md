@@ -2941,6 +2941,9 @@ on a phone) and rings each link where it sits (`data-tour-id`).
   step's height, so it floated far above the target). An intro scrolls its target into
   view when anything covers it (`covered`, elementFromPoint): the sticky top bar hid the
   real ··· and the ring landed on the logout button. `npm run test:tour` after touching the geometry.
+- **Assistant intro (2026-11-29):** one step ringing the header Assistant button (`data-tour-id="assistant-btn"`, `ASSISTANT_INTRO`,
+  tourMode `assistant`), Premium + Dashboard only, once (`starter_tasks.intro_assistant`), after the welcome tour. No Next: tapping the
+  button (feed opens) or Skip ends it. Not tied to a tab, so the leave-tab rule skips it. Words: `salesmanPremium.intro.assistant.btn`.
 - **An intro never floats over a pop-up (2026-11-29, `src/utils/tourCover.js`).** A tab intro starts only when its first
   control is painted AND not covered (it polls, so it waits out a pop-up instead of using up its one showing), it hides
   itself while something covers the control and returns when it clears, and opening the side menu ends it. The poster
