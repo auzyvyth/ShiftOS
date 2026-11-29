@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { STUDIO_COPY } from './liveCopy';
-import { carLabel, dsrOf, SALARY_SHARE, DSR_TIGHT } from '../../utils/liveMaths';
+import { carLabel, dsrOf, SALARY_SHARE, DSR_TIGHT, shortVariantNames } from '../../utils/liveMaths';
 import { cdnImg, imgFallback, isSeeThroughPhoto } from '../../utils/img';
 import { specRows as newCarSpecRows } from '../newcar/NewCarListingInfo';
 import { seeThroughBox } from '../../utils/seeThrough';
@@ -188,6 +188,17 @@ export default function LiveStudio(p) {
   const big = p.ansMsg ? <span className="ls-msg">{p.ansMsg}</span> : (
     <><span className="rm">RM</span><span className="n">{p.big}</span><small>{s.perMonth}</small></>
   );
+  // A new-car model card's variants, as chips right beside the monthly: a viewer asks "and the
+  // next one up?", the seller taps, and the number rolls (owner, 2026-11-29). The picked one glows.
+  const varNames = p.variants.length > 1 ? shortVariantNames(p.variants.map((v) => v.variant)) : [];
+  const varChips = varNames.length > 0 && !p.ansMsg && (
+    <div className="ls-vars" role="group" aria-label={s.variantH}>
+      {p.variants.map((v, i) => (
+        <button key={v.model_id} type="button" className={`ls-vc${v.model_id === p.variant?.model_id ? ' on' : ''}`} aria-pressed={v.model_id === p.variant?.model_id}
+          onClick={() => p.pickVariant(v.model_id)}>{varNames[i] || v.variant}</button>
+      ))}
+    </div>
+  );
   const tiles = !p.ansMsg && tenures.map((y) => (
     <button key={y} type="button" className={`ls-tile${y === p.pickYears ? ' hot' : ''}`} onClick={() => p.onYears(y)}>
       {y === p.pickYears && <span className="ls-badge">{s.selected}</span>}
@@ -371,13 +382,10 @@ export default function LiveStudio(p) {
   const rebVal = p.rebateText;
   const rebOn = rebOpen || Number(rebVal) > 0;
   // The seller's own deposit, typed (desktop: the fifth chip; phone: its own row).
-  // A long amount shrinks its digits (and drops the "RM" tag) so it always fits the box.
-  const depLen = String(p.customDown || '').length;
-  const depShrink = desk && depLen > 4 ? { '--ds': Math.max(0.55, 4.5 / depLen), '--dp': depLen > 5 ? '6px' : undefined } : undefined;
   const depInput = (
-    <label className={`ls-in ls-in-sm${desk ? ' ls-in-cell' : ''}${p.picked.key === 'c' ? ' on' : ''}${depShrink ? ' ls-in-long' : ''}`} style={depShrink}>
+    <label className={`ls-in ls-in-sm ls-in-dep${p.picked.key === 'c' ? ' on' : ''}`}>
       <span>RM</span>
-      <input type="text" inputMode="numeric" placeholder={desk ? '...' : s.typeDeposit} aria-label={s.typeDeposit} value={p.customDown}
+      <input type="text" inputMode="numeric" placeholder={s.typeDeposit} aria-label={s.typeDeposit} value={p.customDown}
         onChange={(e) => p.onTypeDeposit(e.target.value)} onBlur={p.onCloseDeposit} />
     </label>
   );
@@ -410,13 +418,12 @@ export default function LiveStudio(p) {
       </>)}
       {p.financeable && (<>
         <div className="ls-h">{s.deposit}</div>
-        <div className={`ls-g ${desk ? 'ls-g5' : 'ls-g4'}`}>
+        <div className="ls-g ls-g4">
           {p.depRows.map((d) => (
             <button key={d.key} type="button" className={`ls-chip${d.key === p.picked.key ? ' on' : ''}`} onClick={() => p.onDeposit(d.key)}>{d.key ? `${d.key}%` : '0%'}</button>
           ))}
-          {desk && depInput}
         </div>
-        {!desk && depInput}
+        {depInput}
       </>)}
       {p.price > 0 && (
         <div className="ls-rebrow">
@@ -515,6 +522,7 @@ export default function LiveStudio(p) {
     <div className="ls-slash" />
     <div className="ls-lbl">{p.ansMsg ? '' : s.commitment(p.pickYears)}</div>
     <div className="ls-big">{big2}</div>
+    {varChips}
     <div className="ls-tiles">{tiles}</div>
   </>);
 
@@ -650,6 +658,9 @@ const CSS = `
 .ls-big small { font-weight: 600; color: #b8bdc9; margin-left: 2px; }
 .ls-msg { font-size: 22px; font-weight: 700; font-style: normal; white-space: normal; }
 .ls-tiles { position: absolute; display: flex; gap: 12px; }
+.ls-vars { position: absolute; display: flex; flex-wrap: wrap; gap: 7px; z-index: 3; }
+.ls-vc { flex: none; height: 32px; padding: 0 14px !important; border-radius: 16px; background: linear-gradient(#1c212c, #141821) !important; border: 1.5px solid rgba(255,255,255,.12) !important; color: #d5d9e3; font-size: 13px; font-weight: 800; white-space: nowrap; }
+.ls-vc.on { background: linear-gradient(#e0150f, #a80e0a) !important; border-color: #ff6a63 !important; color: #fff; box-shadow: 0 0 10px rgba(255,60,50,.75), 0 0 26px rgba(255,50,40,.45), inset 0 0 8px rgba(255,255,255,.12); }
 .ls-tile { position: relative; flex: 1; padding-top: 7px !important; border-radius: 12px; background: linear-gradient(#1a1f2b, #12161f); border: 1.5px solid rgba(255,255,255,.12) !important; text-align: center; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: background .25s, box-shadow .25s; }
 .ls-tile .y { font-size: 13px; letter-spacing: .06em; color: #c9cdd8; }
 .ls-tile .p { font-size: 20px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
@@ -769,6 +780,7 @@ const CSS = `
 .ls-desk .ls-lbl { left: 57px; top: 320px; font-size: 13.5px; letter-spacing: .11em; }
 .ls-desk .ls-big { left: 48px; top: 341px; right: 30px; }
 .ls-desk .ls-big .rm { font-size: 24px; } .ls-desk .ls-big .n { font-size: 56px; } .ls-desk .ls-big small { font-size: 19px; }
+.ls-desk .ls-vars { left: 400px; top: 344px; width: 320px; justify-content: flex-end; }
 .ls-desk .ls-tiles { left: 29px; top: 418px; width: 642px; height: 60px; }
 .ls-desk .ls-dep { left: 29px; top: 496px; width: 698px; height: 50px; }
 .ls-desk .ls-book { top: 565px; }
@@ -800,13 +812,11 @@ const CSS = `
 .ls-veh .tx span { font-size: 10.5px; color: #9aa1b0; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ls-veh-go { height: 100%; padding: 0 12px !important; }
 .ls-g { display: grid; gap: 4px; }
-.ls-g2 { grid-template-columns: 1fr 1fr; } .ls-g5 { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 2fr); }
-.ls-in-cell { margin: 0; height: 34px; border-radius: 9px; } .ls-in-cell > span { left: 8px; font-size: 10px; } .ls-in-cell input { padding-left: 30px; padding-right: 4px; font-size: 14px; }
-.ls-in-long > span { display: none; } .ls-in-long.ls-in-cell input { padding-left: var(--dp, 6px); font-size: calc(14px * var(--ds, 1)); } .ls-g3 { grid-template-columns: repeat(3, 1fr); } .ls-g4 { grid-template-columns: repeat(4, 1fr); }
+.ls-g2 { grid-template-columns: 1fr 1fr; } .ls-g3 { grid-template-columns: repeat(3, 1fr); } .ls-g4 { grid-template-columns: repeat(4, 1fr); }
 .ls-box { min-height: 46px; border-radius: 10px; background: linear-gradient(#1c212c, #161a23) !important; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-weight: 700; line-height: 1.15; font-size: 13px; padding: 4px !important; }
 .ls-box b { font-size: 15.5px; font-weight: 800; font-variant-numeric: tabular-nums; } .ls-box b small { font-size: 11px; }
 .ls-box.row { min-height: 34px; flex-direction: row; font-size: 12.5px; }
-.ls-box.on, .ls-chip.on { background: linear-gradient(#e0150f, #a80e0a) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 2px 12px rgba(220,25,15,.4); }
+.ls-box.on, .ls-chip.on { background: linear-gradient(#e0150f, #a80e0a) !important; border: 1.5px solid #ff6a63 !important; box-shadow: 0 0 10px rgba(255,60,50,.6), 0 0 22px rgba(255,50,40,.32), inset 0 0 0 1px rgba(255,255,255,.1); }
 .ls-chip { height: 34px; border-radius: 9px; background: linear-gradient(#1c212c, #161a23) !important; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; }
 .ls-chip.sm { font-size: 13px; height: 32px; }
 .ls-in { position: relative; display: flex; align-items: center; height: 40px; margin-top: 5px; border-radius: 10px; background: #171b24; border: 1.5px solid transparent; }
@@ -815,6 +825,7 @@ const CSS = `
 .ls-in input { width: 100%; height: 100%; padding: 0 12px 0 42px; border: 0; outline: 0; background: transparent; color: #fff; font-family: inherit; font-weight: 800; font-variant-numeric: tabular-nums; }
 .ls-in input::placeholder { color: #6b7280; font-weight: 600; }
 .ls-in-sm { height: 34px; }
+.ls-in-dep { margin-top: 8px; }
 .ls-in-sm input { font-size: max(16px, 14px); }
 .ls-rebrow { margin-top: 8px; }
 .ls-tg { width: 100%; height: 38px; display: flex !important; align-items: center; gap: 12px; padding: 0 10px !important; border-radius: 10px; background: #171b24 !important; font-size: 12.5px; font-weight: 500; text-align: left; }
@@ -866,6 +877,8 @@ const CSS = `
 .ls-pstage .ls-lbl { left: 28px; top: 516px; font-size: 12px; letter-spacing: .1em; }
 .ls-pstage .ls-big { left: 26px; top: 532px; }
 .ls-pstage .ls-big .rm { font-size: 22px; } .ls-pstage .ls-big .n { font-size: 66px; } .ls-pstage .ls-big small { font-size: 17px; }
+.ls-pstage .ls-vars { left: 20px; top: 606px; width: 350px; flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
+.ls-pstage .ls-vars::-webkit-scrollbar { display: none; }
 .ls-pstage .ls-tiles { left: 20px; top: 646px; width: 350px; height: 62px; gap: 7px; }
 .ls-pstage .ls-tile .y { font-size: 11px; } .ls-pstage .ls-tile .p { font-size: 19px; } .ls-pstage .ls-tile .p s { font-size: 12px; }
 .ls-pstage .ls-badge { font-size: 9px; height: 18px; top: -10px; }

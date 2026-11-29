@@ -1253,6 +1253,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       rebateText={rebates[rk] ?? ''} onRebateFocus={() => rememberRebate(rk)} onRebateBlur={() => checkRebate(rk, price)}
       onRebate={(v) => { const d = String(v).replace(/\D/g, '').slice(0, 6); setRebates((r) => ({ ...r, [rk]: d })); }}
       variants={variants}
+      pickVariant={chooseVariant}
       nextVariant={() => { const i = variants.findIndex((v) => v.model_id === variant?.model_id); const nx = variants[(i + 1) % variants.length]; if (nx) chooseVariant(nx.model_id); }}
       onList={canPick ? () => setPickOpen(true) : null}
       canNext={listings.length > 1} onNext={() => go(1)} onPrev={() => go(-1)}
