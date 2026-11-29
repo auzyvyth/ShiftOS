@@ -87,6 +87,30 @@ svg{display:block}
 .sc .ic{position:static;width:44px;height:38px;border-radius:8px;background:#232938;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .sc .ic *{position:static}.sc div{position:static;font-size:13px;font-weight:700}.sc em{position:static;display:block;font-style:normal;font-size:10px;color:#9aa1b0;font-weight:500;margin-top:2px}
 #cap{position:fixed;left:0;right:0;bottom:4px;text-align:center;font-size:10.5px;color:#6b7280;pointer-events:none;z-index:9}
+
+.panel input{pointer-events:auto}
+#bscr{left:0;top:56px;width:749px;height:514px;background:linear-gradient(180deg,#141824 0,#0d1018 38%,#0a0d14 100%);display:none;z-index:4;overflow:hidden}
+#bscr *{position:static}
+.bk{position:absolute!important;font-weight:600}
+.eyb{font-size:12px;letter-spacing:.34em;font-weight:700;color:#aeb4c2}
+.bhead{position:absolute!important;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.04em}
+.bhead i{width:9px;height:9px;border-radius:50%;display:block}
+.brow{position:absolute!important;height:56px;border-radius:12px;background:linear-gradient(#1a1f2b,#13171f);border:1px solid rgba(255,255,255,.09);display:flex;align-items:center;gap:11px;padding:0 12px 0 8px;width:348px;transition:all .3s}
+.brow .lg{width:40px;height:40px;border-radius:9px;background:#eceef2;display:flex;align-items:center;justify-content:center;flex:none}
+.brow .lg img{width:26px;height:22px;object-fit:contain;display:block}
+.brow .nm{flex:1;min-width:0;line-height:1.2}
+.brow .nm b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .nm span{font-size:10.5px;color:#9aa1b0;font-weight:500}
+.brow .mo{text-align:right;line-height:1.15;flex:none}.brow .mo b{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}.brow .mo span{font-size:9.5px;color:#aab0be;font-weight:600}
+.brow.dim{opacity:.62}
+.bn{font-size:10px;background:#252a36;border-radius:6px;padding:1px 5px;margin-right:6px;font-weight:800;color:#d5d9e3}
+.bpager{position:absolute!important;font-size:11px;font-weight:700;color:#aab0be;cursor:pointer;padding:5px 12px;border-radius:12px;background:#1a1f2b}
+.bin{position:absolute;background:#171b24;border:1.5px solid transparent;border-radius:10px;color:#fff;font:800 20px Outfit,Inter,sans-serif;padding:0 12px 0 42px;outline:none;font-variant-numeric:tabular-nums}
+.bin:focus{border-color:#e2160f;box-shadow:0 0 0 3px rgba(226,22,15,.18)}
+.bin.sm{font-size:15px;padding-left:38px}
+.rmp{position:absolute;font-size:12px;font-weight:800;color:#8e95a5;pointer-events:none}
+.bl{position:absolute;font-size:11.5px;font-weight:600;color:#c9cdd8}
+.bnote{position:absolute!important;font-size:9.5px;line-height:1.35;color:#7f8696;font-weight:500}
 </style></head><body>
 <div id="fit">
 
@@ -126,6 +150,7 @@ svg{display:block}
   </div>
   <div class="abs rebpill" id="reb">REBATE  -RM 3,000 INCLUDED</div>
   <div class="abs book">BOOK YOUR VIEWING TODAY</div>
+  <div class="abs" id="bscr"></div>
   <div class="abs" id="ov"></div>
 </div>
 
@@ -138,13 +163,15 @@ svg{display:block}
   <svg style="left:262px;top:15px" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
 
   <div style="left:15px;top:52px;width:266px;height:33px;border-radius:10px;background:#191d27"></div>
-  <div id="tabC" class="press" style="left:15px;top:52px;width:134px;height:33px;z-index:3"></div><div id="tabS" class="press" style="left:149px;top:52px;width:132px;height:33px;z-index:3"></div>
-  <div id="tabBg" style="left:15px;top:52px;width:134px;height:33px;border-radius:10px;background:#252a36;transition:left .2s"></div>
-  <div id="tabUl" style="left:30px;top:83px;width:103px;height:2px;border-radius:1px;background:#9097a6;transition:left .2s"></div>
-  <svg style="left:44px;top:61px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 6h9M16 6h5M3 12h3M10 12h11M3 18h11M18 18h3"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg>
-  <div class="h" id="tcT" style="left:68px;top:60px;font-size:13px;pointer-events:none">Controller</div>
-  <svg style="left:168px;top:61px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a9afbd" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"/></svg>
-  <div class="h" id="tsT" style="left:192px;top:60px;font-size:13px;color:#a9afbd;font-weight:500;pointer-events:none">Scenes</div>
+  <div id="tabBg" style="left:15px;top:52px;width:89px;height:33px;border-radius:10px;background:#252a36;transition:left .2s"></div>
+  <div id="tabUl" style="left:27px;top:83px;width:65px;height:2px;border-radius:1px;background:#9097a6;transition:left .2s"></div>
+  <div id="tabC" class="press" style="left:15px;top:52px;width:89px;height:33px;z-index:3"></div><div id="tabB" class="press" style="left:104px;top:52px;width:89px;height:33px;z-index:3"></div><div id="tabS" class="press" style="left:193px;top:52px;width:88px;height:33px;z-index:3"></div>
+  <svg style="left:26px;top:61px" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 6h9M16 6h5M3 12h3M10 12h11M3 18h11M18 18h3"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg>
+  <div class="h" id="tcT" style="left:46px;top:60px;font-size:12px;pointer-events:none">Control</div>
+  <svg style="left:115px;top:61px" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a9afbd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="tbI"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>
+  <div class="h" id="tbT" style="left:135px;top:60px;font-size:12px;color:#a9afbd;font-weight:500;pointer-events:none">Budget</div>
+  <svg style="left:204px;top:61px" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#a9afbd" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"/></svg>
+  <div class="h" id="tsT" style="left:224px;top:60px;font-size:12px;color:#a9afbd;font-weight:500;pointer-events:none">Scenes</div>
 
   <div id="ctl" style="left:0;top:0;width:296px;height:618px">
 <div class="h" style="left:15px;top:105px">Select Vehicle</div>
@@ -191,6 +218,7 @@ svg{display:block}
   </div>
   <svg style="left:285px;top:569px" width="6" height="9" viewBox="0 0 6 9" fill="#888"><path d="M0 0l6 4.5L0 9z"/></svg>
 <div id="scn" style="display:none;left:0;top:0;width:296px;height:618px"></div>
+<div id="bud" style="display:none;left:0;top:0;width:296px;height:618px"></div>
 </div>
 
 <!-- ============ FOOTER ============ -->
@@ -242,12 +270,13 @@ function render(){
  // scenes tab
  const sc=[['showcase','Vehicle Showcase','The big price screen'],['compare','Payment Comparison','Monthly by deposit'],['specs','Specifications','What the car has'],['promo','Promotion','This month\'s offer']];
  $('#scn').innerHTML=sc.map((r,i)=>'<div class="sc press'+(S.scene===r[0]?' on':'')+'" data-s="'+r[0]+'" style="top:'+(110+i*72)+'px"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg></span><span style="position:static"><div>'+r[1]+'</div><em>'+r[2]+'</em></span></div>').join('')+'<div style="left:15px;top:98px;font-size:10px;color:#8b92a1;position:absolute;top:96px;display:none"></div>';
- $('#tabBg').style.left=S.tab==='c'?'15px':'149px';$('#tabUl').style.left=S.tab==='c'?'30px':'164px';
- $('#tcT').style.color=S.tab==='c'?'#fff':'#a9afbd';$('#tsT').style.color=S.tab==='s'?'#fff':'#a9afbd';
- $('#ctl').style.display=S.tab==='c'?'':'none';$('#scn').style.display=S.tab==='s'?'':'none';
+ const ti={c:0,b:1,s:2}[S.tab];$('#tabBg').style.left=(15+ti*89)+'px';$('#tabUl').style.left=(27+ti*89)+'px';
+ $('#tcT').style.color=S.tab==='c'?'#fff':'#a9afbd';$('#tbT').style.color=S.tab==='b'?'#fff':'#a9afbd';$('#tsT').style.color=S.tab==='s'?'#fff':'#a9afbd';
+ $('#ctl').style.display=S.tab==='c'?'':'none';$('#scn').style.display=S.tab==='s'?'':'none';$('#bud').style.display=S.tab==='b'?'':'none';
+ $('#bscr').style.display=S.tab==='b'?'block':'none';if(S.tab==='b'){ov.classList.remove('show');budCtl();budScr()}
 }
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-y],[data-d],[data-s],#rebRow,#bNext,#bSpec,#bPromo,#vcard,#tabC,#tabS,#ov');if(!t)return;
+ const t=e.target.closest('[data-y],[data-d],[data-s],#rebRow,#bNext,#bSpec,#bPromo,#vcard,#tabC,#tabB,#tabS,#ov');if(!t)return;
  if(t.id==='ov'){S.scene='showcase'}
  else if(t.dataset.y&&!t.classList.contains('tile')||t.classList.contains('tile')&&t.dataset.y)S.y=+t.dataset.y;
  else if(t.dataset.d!=null&&t.dataset.d!=='')S.d=+t.dataset.d;
@@ -256,9 +285,94 @@ document.addEventListener('click',e=>{
  else if(t.id==='bNext'||t.id==='vcard'){S.v=(S.v+1)%VEH.length;S.scene='showcase'}
  else if(t.id==='bSpec')S.scene=S.scene==='specs'?'showcase':'specs';
  else if(t.id==='bPromo')S.scene=S.scene==='promo'?'showcase':'promo';
- else if(t.id==='tabC')S.tab='c';else if(t.id==='tabS')S.tab='s';
+ else if(t.id==='tabC'){S.tab='c';S.scene='showcase'}else if(t.id==='tabB')S.tab='b';else if(t.id==='tabS')S.tab='s';
  render();
 });
+
+/* ===== BUDGET ===== */
+const STOCK=[[2023,'honda','Honda','City','1.5 V',82900],[2022,'toyota','Toyota','Vios','1.5 G',68800],[2024,'honda','Honda','HR-V','e:HEV RS',124900],[2021,'mazda','Mazda','CX-5','2.0 G',98000],[2020,'toyota','Toyota','Camry','2.5 V',109800],[2023,'hyundai','Hyundai','Tucson','2.0 Elegance',118000],[2019,'nissan','Nissan','Almera','1.0 Turbo VLT',52500],[2022,'kia','Kia','Seltos','1.5 EX',76000],[2021,'bmw','BMW','320i','Sport',168000],[2022,'mercedes','Mercedes-Benz','C200','AMG Line',205000]].map((r,i)=>({n:i+1,y:r[0],logo:r[1],name:[r[0],r[2],r[3],r[4]].join(' '),price:r[5],maxY:Math.min(9,15-(2026-r[0]))}));
+const B={mode:'monthly',amt:2000,pay:5000,com:500,dep:0,years:7,view:'list',who:'@aiman',page:0};
+const RATE=.065,SHARE=.35,TIGHT=.6;
+const loanFor=(m,y)=>{const i=RATE/12,n=y*12;return m*(1-Math.pow(1+i,-n))/i};
+const bpm=(L,y)=>{const i=RATE/12,n=y*12;return L*i/(1-Math.pow(1+i,-n))};
+function bRows(){
+ const pay=B.mode==='pay',cap=pay?Math.max(0,Math.floor(B.pay*SHARE-B.com)):B.amt,near=pay?Math.max(cap,B.pay*TIGHT-B.com):cap*1.25;
+ if(!(pay?B.pay>0:B.amt>0))return null;
+ return {cap,near,rows:STOCK.filter(c=>c.price>B.dep).map(c=>{
+  const y=Math.min(B.years,c.maxY),L=c.price-B.dep,m=bpm(L,y),st=m<=cap?'fit':m<=near?'near':'over';
+  let topUp=null,fitY=null;
+  if(st==='near'){topUp=Math.max(0,Math.ceil((L-loanFor(cap,y))/100)*100);fitY=[5,7,9].find(t=>t>y&&t<=c.maxY&&bpm(L,t)<=cap)??null}
+  return {...c,y,m,st,topUp,fitY,dsr:pay?(m+B.com)/B.pay:null}})}}
+const RK={fit:0,near:1,over:2};
+function rowHtml(r,x,y){
+ const sub=r.st==='fit'?(r.dsr!=null?Math.round(r.dsr*100)+'% of pay':'Fits'):r.st==='near'?(r.fitY?'Fits at '+r.fitY+' years':'+RM '+fmt(r.topUp)+' deposit fits'):(r.dsr!=null?Math.round(r.dsr*100)+'% of pay':'Over budget');
+ return '<div class="brow'+(r.st==='over'?' dim':'')+'" style="left:'+x+'px;top:'+y+'px"><div class="lg"><img src="brands/'+r.logo+'.svg" alt=""></div><div class="nm"><b><span class="bn">#'+r.n+'</span>'+r.name+'</b><span>RM '+fmt(r.price)+' · '+r.y+' years</span></div><div class="mo"><b>RM '+fmt(r.m)+'</b><span>'+sub+'</span></div></div>'}
+function budScr(){
+ const el=$('#bscr'),D=bRows(),pay=B.mode==='pay';let h='';
+ const dsrRule='Comfortable = all monthly commitments at 35% of take-home pay or less. Most banks set their limit around 60-70%; each bank decides for itself.';
+ const sett=(B.dep?'RM '+fmt(B.dep)+' deposit':'No deposit')+' · '+B.years+' years · '+(RATE*100).toFixed(1)+'% EIR';
+ h+='<div class="bk eyb" style="left:30px;top:8px">WHAT FITS YOUR BUDGET</div>';
+ if(!D){
+  h+='<div class="bk" style="left:30px;top:150px;width:690px;text-align:center;font-size:20px;color:#aab0be;font-weight:600;line-height:1.4">'+(pay&&B.mode==='pay'&&(B.view==='viewer')?'Type '+B.who+"'s take-home pay":'Type the monthly amount a viewer can pay, or their take-home pay, and the cars that fit show here.')+'</div>';
+  el.innerHTML=h;return}
+ const rows=D.rows,fit=rows.filter(r=>r.st==='fit').sort((a,b)=>b.price-a.price),rest=rows.filter(r=>r.st!=='fit').sort((a,b)=>RK[a.st]-RK[b.st]||a.m-b.m);
+ const nF=fit.length,nN=rows.filter(r=>r.st==='near').length,nO=rows.filter(r=>r.st==='over').length;
+ if(pay){h+='<div class="bk" style="left:30px;top:30px;font-size:13px;font-weight:800;letter-spacing:.22em;color:#9aa1b0">TAKE-HOME PAY</div><div class="bk" style="left:30px;top:44px;font-size:50px;font-weight:800;font-style:italic;line-height:1.1"><span style="font-size:22px">RM</span> '+fmt(B.pay)+'<span style="font-size:17px;font-weight:600;color:#b8bdc9;margin-left:8px">/ month</span></div>';
+  h+='<div class="bk" style="left:30px;top:104px;font-size:12px;color:#c9cdd8">Comfortable up to <b style="color:#fff">RM '+fmt(D.cap)+'</b> a month'+(B.com?' after RM '+fmt(B.com)+' commitments':'')+'</div>'}
+ else{h+='<div class="bk" style="left:30px;top:30px;font-size:13px;font-weight:800;letter-spacing:.22em;color:#9aa1b0">MONTHLY BUDGET</div><div class="bk" style="left:30px;top:44px;font-size:56px;font-weight:800;font-style:italic;line-height:1.1;text-shadow:0 3px 14px rgba(0,0,0,.5)"><span style="font-size:24px">RM</span> '+fmt(B.amt)+'<span style="font-size:19px;font-weight:600;color:#b8bdc9;margin-left:8px">/ month</span></div>';
+  h+='<div class="bk" style="left:30px;top:104px;font-size:12px;color:#c9cdd8">Cars up to RM '+fmt(B.amt)+' a month</div>'}
+ h+='<div class="bk" style="right:30px;top:12px;font-size:11px;color:#aab0be;text-align:right;line-height:1.5">'+sett+'<br><span style="color:#d5d9e3;font-weight:700">'+nF+' fit · '+nN+' almost · '+nO+' heavy</span></div>';
+ if(pay&&B.view==='viewer'){
+  const best=fit[0],nxt=rest.find(r=>r.st==='near'),lad=[...rows].sort((a,b)=>a.price-b.price);
+  h+='<div class="bk" style="left:30px;top:30px;font-size:13px;font-weight:800;letter-spacing:.22em;color:#9aa1b0;display:none"></div>';
+  h=h.replace(/<div class="bk" style="left:30px;top:30px;font-size:13px;font-weight:800;letter-spacing:\.22em;color:#9aa1b0">TAKE-HOME PAY<\/div>.*?\/ month<\/span><\/div>.*?<\/div>/s,'<div class="bk" style="left:30px;top:30px;font-size:22px;font-weight:800;font-style:italic;line-height:1.2;width:600px">'+(B.who?B.who+', ':'')+'take-home RM '+fmt(B.pay)+': best fit</div>');
+  h=h.replace(/<div class="bk" style="left:30px;top:104px;font-size:12px[^>]*>.*?<\/div>/,'');
+  h+='<div class="bk" style="left:30px;top:84px;font-size:11px;letter-spacing:.2em;font-weight:800;color:#9aa1b0">BEST FIT</div>';
+  if(best){h+='<div style="position:absolute;left:30px;top:104px;width:340px;height:128px;border-radius:16px;background:linear-gradient(#7c0e0d,#4a0808);border:1.5px solid #ff4a43;box-shadow:0 0 18px rgba(255,50,40,.4);padding:14px 16px;box-sizing:border-box"><div style="display:flex;gap:12px;align-items:center"><div class="lg" style="width:48px;height:48px;border-radius:10px;background:#eceef2;display:flex;align-items:center;justify-content:center"><img src="brands/'+best.logo+'.svg" style="width:32px;height:26px;object-fit:contain"></div><div style="font-size:14px;font-weight:700;line-height:1.25"><span class="bn">#'+best.n+'</span>'+best.name+'<br><span style="font-size:11px;color:#f0c9c6;font-weight:500">RM '+fmt(best.price)+' · '+best.y+' years</span></div></div><div style="margin-top:10px;display:flex;align-items:baseline;gap:8px"><b style="font-size:34px;font-weight:800;font-style:italic">RM '+fmt(best.m)+'</b><span style="font-size:12px;color:#f0c9c6;font-weight:600">/ month · '+Math.round(best.dsr*100)+'% of pay</span></div></div>'}
+  else h+='<div style="position:absolute;left:30px;top:104px;width:340px;height:128px;border-radius:16px;background:#171b24;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#aab0be;text-align:center;padding:16px;box-sizing:border-box">Nothing comfortable yet</div>';
+  h+='<div class="bk" style="left:30px;top:246px;font-size:11px;letter-spacing:.2em;font-weight:800;color:#9aa1b0">ALMOST</div>';
+  h+=nxt?'<div class="brow" style="left:30px;top:268px;width:340px"><div class="lg"><img src="brands/'+nxt.logo+'.svg" alt=""></div><div class="nm"><b><span class="bn">#'+nxt.n+'</span>'+nxt.name+'</b><span>'+(nxt.fitY?'Fits at '+nxt.fitY+' years':'+RM '+fmt(nxt.topUp)+' deposit fits')+'</span></div><div class="mo"><b>RM '+fmt(nxt.m)+'</b><span>'+Math.round(nxt.dsr*100)+'% of pay</span></div></div>':'<div class="bk" style="left:30px;top:272px;font-size:12px;color:#7f8696">No tight car in this stock</div>';
+  h+='<div class="bk" style="left:394px;top:84px;font-size:11px;letter-spacing:.2em;font-weight:800;color:#9aa1b0">ALL CARS BY PRICE</div>';
+  lad.slice(0,9).forEach((r,i)=>{const col=r.st==='fit'?'#6ccf93':r.st==='near'?'#e0b04a':'#e06a62';h+='<div class="bk" style="left:394px;top:'+(106+i*34)+'px;width:326px;height:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:'+(r===best?800:600)+';color:'+(r===best?'#fff':'#c9cdd8')+'"><i style="width:8px;height:8px;border-radius:50%;background:'+col+';display:block;flex:none"></i><span class="bn" style="margin:0">#'+r.n+'</span><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+r.name+'</span><span style="font-variant-numeric:tabular-nums">RM '+fmt(r.m)+'</span></div>'});
+ } else {
+  const PER=4,pg=Math.max(0,Math.min(B.page,Math.ceil(Math.max(fit.length,rest.length,1)/PER)-1));B.page=pg;
+  h+='<div class="bhead" style="left:30px;top:140px"><i style="background:#6ccf93"></i>'+(pay?'Comfortable':'Fits your budget')+' <span style="color:#7f8696;font-weight:600">'+nF+'</span></div>';
+  h+='<div class="bhead" style="left:392px;top:140px"><i style="background:#e0b04a"></i>Almost <span style="color:#7f8696;font-weight:600">'+nN+'</span><i style="background:#e06a62;margin-left:10px"></i>Heavy <span style="color:#7f8696;font-weight:600">'+nO+'</span></div>';
+  fit.slice(pg*PER,pg*PER+PER).forEach((r,i)=>h+=rowHtml(r,30,166+i*64));
+  rest.slice(pg*PER,pg*PER+PER).forEach((r,i)=>h+=rowHtml(r,392,166+i*64));
+  if(!nF)h+='<div class="bk" style="left:30px;top:190px;width:340px;font-size:13px;color:#7f8696;line-height:1.4">'+(pay&&D.cap===0?'Commitments already use the comfortable '+Math.round(SHARE*100)+'%. Every car here is tight or heavy.':'Nothing fits yet. Try a bigger deposit or a longer tenure.')+'</div>';
+  const pages=Math.ceil(Math.max(fit.length,rest.length,1)/PER);
+  if(pages>1)h+='<div class="bpager" data-b="page:'+((pg+1)%pages)+'" style="left:322px;top:436px">'+(pg+1)+' / '+pages+'  &gt;</div>';
+ }
+ h+='<div class="bnote" style="left:30px;top:476px;width:690px">RM per month, reducing balance. Subject to bank approval.'+(pay?' '+dsrRule:'')+'</div>';
+ el.innerHTML=h}
+function bi(v,ph){return v}
+function bChip(label,on,d,x,y,w,hh){return '<div class="chip press'+(on?' on':'')+'" data-b="'+d+'" style="left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+(hh||32)+'px;font-size:13px">'+label+'</div>'}
+function budCtl(){
+ const pay=B.mode==='pay';let h='',y=105;
+ h+='<div class="box press cen'+(!pay?' on':'')+'" data-b="mode:monthly" style="left:15px;top:'+y+'px;width:131px;height:34px;font-size:12.5px;flex-direction:row">Monthly budget</div>';
+ h+='<div class="box press cen'+(pay?' on':'')+'" data-b="mode:pay" style="left:150px;top:'+y+'px;width:131px;height:34px;font-size:12.5px;flex-direction:row">Take-home pay</div>';
+ y=152;h+='<div class="bl" style="left:15px;top:'+y+'px">'+(pay?'Take-home pay a month':'Monthly budget')+'</div>';y+=18;
+ h+='<input class="bin" id="inAmt" inputmode="numeric" value="'+((pay?B.pay:B.amt)?fmt(pay?B.pay:B.amt):'')+'" placeholder="0" style="left:15px;top:'+y+'px;width:266px;height:40px"><span class="rmp" style="left:28px;top:'+(y+13)+'px">RM</span>';y+=48;
+ const pre=pay?[3000,4000,5000,6500]:[1000,1500,2000,2500];
+ pre.forEach((p,i)=>h+=bChip(fmt(p),(pay?B.pay:B.amt)===p,'amt:'+p,15+i*68,y,62));y+=44;
+ if(pay){h+='<div class="bl" style="left:15px;top:'+y+'px">Monthly commitments (PTPTN, loans, cards)</div>';y+=18;
+  h+='<input class="bin sm" id="inCom" inputmode="numeric" value="'+(B.com?fmt(B.com):'')+'" placeholder="0" style="left:15px;top:'+y+'px;width:266px;height:34px"><span class="rmp" style="left:28px;top:'+(y+10)+'px;font-size:11px">RM</span>';y+=46}
+ h+='<div class="bl" style="left:15px;top:'+y+'px">Deposit</div>';y+=18;
+ [[0,'None'],[5000,'5k'],[10000,'10k'],[20000,'20k']].forEach((d,i)=>h+=bChip(d[1],B.dep===d[0],'dep:'+d[0],15+i*68,y,62));y+=42;
+ h+='<div class="bl" style="left:15px;top:'+y+'px">Loan years</div>';y+=18;
+ [5,7,9].forEach((v,i)=>h+=bChip(v+' years',B.years===v,'yrs:'+v,15+i*91,y,85));y+=44;
+ if(pay){h+='<div class="box press cen'+(B.view==='list'?' on':'')+'" data-b="view:list" style="left:15px;top:'+y+'px;width:131px;height:32px;font-size:12.5px;flex-direction:row">List</div><div class="box press cen'+(B.view==='viewer'?' on':'')+'" data-b="view:viewer" style="left:150px;top:'+y+'px;width:131px;height:32px;font-size:12.5px;flex-direction:row">Viewer</div>';y+=42;
+  if(B.view==='viewer'){h+='<input class="bin sm" id="inWho" value="'+B.who+'" style="left:15px;top:'+y+'px;width:170px;height:34px;padding-left:12px;font-size:14px"><div class="btn red press" data-b="next:1" style="left:192px;width:89px;top:'+y+'px;height:34px;font-size:12px;border-radius:17px"><span>Next viewer</span></div>'}}
+ $('#bud').innerHTML=h}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-b]');if(!t)return;const [k,v]=t.dataset.b.split(':');
+ if(k==='mode'){B.mode=v;B.page=0}else if(k==='amt'){B[B.mode==='pay'?'pay':'amt']=+v}else if(k==='dep')B.dep=+v;else if(k==='yrs')B.years=+v;else if(k==='view'){B.view=v;B.page=0}else if(k==='page')B.page=+v;
+ else if(k==='next'){const q=['@aiman','@farah_88','@kenji','@siti.n'];B.who=q[(q.indexOf(B.who)+1)%q.length];B.pay=0;B.com=0}
+ budCtl();budScr()});
+document.addEventListener('input',e=>{const id=e.target.id;if(!['inAmt','inCom','inWho'].includes(id))return;
+ if(id==='inWho'){B.who=e.target.value;budScr();return}
+ const n=+(e.target.value.replace(/\D/g,'')||0);e.target.value=n?fmt(n):'';
+ if(id==='inAmt')B[B.mode==='pay'?'pay':'amt']=n;else B.com=n;B.page=0;budScr()});
 render();shown=mo(7);$('#bigN').textContent=fmt(shown);
 const f=document.getElementById('fit');
 function fit(){const p=innerHeight>innerWidth*1.1;const s=p?Math.min(innerHeight/1080,innerWidth/718):Math.min(innerWidth/1080,innerHeight/718);f.style.transform=(p?'rotate(90deg) ':'')+'scale('+s+')'}
