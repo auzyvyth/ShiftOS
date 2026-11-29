@@ -70,7 +70,7 @@ const TAKES = {
   },
   // The page as ONE take (owner: no hard cut): hero, an eased scroll to the cars, an eased scroll to booking, taps.
   pagefull: {
-    dur: 11.5, url: 'http://localhost:3000/s/premiummotors', vw: 1440, vh: 900, dsf: 2,
+    dur: 11.5, darkPage: true, url: 'http://localhost:3000/s/premiummotors', vw: 1440, vh: 900, dsf: 2,
     async setup(p) { await p.getByRole('button', { name: 'Reject non-essential' }).click().catch(() => {}); await p.waitForTimeout(800); },
     steps: [
       [2.4, null, null, null, (p) => smoothTo(p, 'ap-cars', 1.3)],
@@ -96,6 +96,14 @@ const TAKES = {
   fs.rmSync(frameDir, { recursive: true, force: true }); fs.mkdirSync(frameDir);
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, locale: 'en-GB' });
+  if (cfg.darkPage) {
+    // The page's own Light | Dark switch (page_site.mode), turned on for THIS recording only: the answer of
+    // get_agent_site is edited in the browser, the seller's saved setting is never touched.
+    await p.route('**/rest/v1/rpc/get_agent_site*', async (route) => {
+      const res = await route.fetch(); let body = null; try { body = await res.json(); } catch {}
+      await route.fulfill({ response: res, json: { ...(body && typeof body === 'object' ? body : {}), mode: 'dark' } });
+    });
+  }
   if (cfg.url) { await p.goto(cfg.url, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(9000); }
   else if (cfg.view) { await p.goto(`http://localhost:5199/?lang=${lang}&view=${cfg.view}`); await p.waitForTimeout(2500); }
   else { await p.goto(`http://localhost:5199/?lang=${lang}&dark=1&cars=${cfg.cars || 'all'}`); await p.waitForSelector('.lp-studio-on'); await p.waitForTimeout(2000); }

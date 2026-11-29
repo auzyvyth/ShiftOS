@@ -16,56 +16,57 @@ const RED = '#ef4444', WHITE = '#fff', BG = '#07080b';
 const C = {
   ms: {
     advisor: 'Sales Advisor',
-    intro: [{ at: 2.9, l: ['Nak naikkan *sales*', '*setiap* *bulan?*'] }, { at: 5.0, l: ['Dan nampak', '*lebih* *profesional?*'], fly: true }],
+    intro: [{ at: 3.7, l: ['Nak naikkan *sales*', '*setiap* *bulan?*'] }, { at: 5.8, l: ['Dan nampak', '*lebih* *profesional?*'], fly: true }],
     meet: 'Kenalkan,',
     screen: [
-      { at: 8.6, l: ['Page sendiri,', '*lead* *kenal* *siapa* *awak*'] },
-      { at: 12.3, l: ['& *kereta* *yang*', '*awak* *jual,*'] },
-      { at: 14.8, l: ['terus boleh', '*booking.*'] },
-      { at: 19.3, l: ['Live presentation', '*kemas* *&* *cantik,*'] },
-      { at: 21.6, l: ['untuk', '*semua* *jenama.*'] },
-      { at: 24.7, l: ['Satu tekan,', '*penonton* *terus* *nampak.*'] },
-      { at: 31.5, l: ['Ramai prospek?', '*Drevo* *ingatkan*'] },
-      { at: 33.7, l: ['siapa nak', '*follow* *up.*'] },
+      { at: 9.4, l: ['Page sendiri,', '*lead* *kenal* *siapa* *awak*'] },
+      { at: 13.1, l: ['& *kereta* *yang*', '*awak* *jual,*'] },
+      { at: 15.6, l: ['terus boleh', '*booking.*'] },
+      { at: 20.1, l: ['Live presentation', '*kemas* *&* *cantik,*'] },
+      { at: 22.4, l: ['untuk', '*semua* *jenama.*'] },
+      { at: 25.5, l: ['Satu tekan,', '*penonton* *terus* *nampak.*'] },
+      { at: 32.3, l: ['Ramai prospek?', '*Drevo* *ingatkan*'] },
+      { at: 34.5, l: ['siapa nak', '*follow* *up.*'] },
     ],
     cta: [{ at: 0.4, l: ['Cuba Premium', '*percuma* *7* *hari.*'] }, { at: 2.6, l: ['Mula di', '*drevo.my*'] }, { at: 4.4, l: ['atau mesej saya,', '*saya* *tolong* *set-up.*'] }],
     sample: 'Contoh pembeli.',
   },
   en: {
     advisor: 'Sales Advisor',
-    intro: [{ at: 2.9, l: ['Want more *sales*', '*every* *month?*'] }, { at: 5.0, l: ['And to look', '*more* *professional?*'], fly: true }],
+    intro: [{ at: 3.7, l: ['Want more *sales*', '*every* *month?*'] }, { at: 5.8, l: ['And to look', '*more* *professional?*'], fly: true }],
     meet: 'Meet',
     screen: [
-      { at: 8.6, l: ['Your own page,', '*leads* *see* *who* *you* *are*'] },
-      { at: 12.3, l: ['& the *cars*', '*you* *sell,*'] },
-      { at: 14.8, l: ['and they can', '*book* *you.*'] },
-      { at: 19.3, l: ['Live presentation,', '*clean* *&* *sharp,*'] },
-      { at: 21.6, l: ['for', '*every* *brand.*'] },
-      { at: 24.7, l: ['One tap,', '*viewers* *see* *it.*'] },
-      { at: 31.5, l: ['Lots of prospects?', '*Drevo* *reminds* *you*'] },
-      { at: 33.7, l: ['who to', '*follow* *up.*'] },
+      { at: 9.4, l: ['Your own page,', '*leads* *see* *who* *you* *are*'] },
+      { at: 13.1, l: ['& the *cars*', '*you* *sell,*'] },
+      { at: 15.6, l: ['and they can', '*book* *you.*'] },
+      { at: 20.1, l: ['Live presentation,', '*clean* *&* *sharp,*'] },
+      { at: 22.4, l: ['for', '*every* *brand.*'] },
+      { at: 25.5, l: ['One tap,', '*viewers* *see* *it.*'] },
+      { at: 32.3, l: ['Lots of prospects?', '*Drevo* *reminds* *you*'] },
+      { at: 34.5, l: ['who to', '*follow* *up.*'] },
     ],
     cta: [{ at: 0.4, l: ['Try Premium', '*free* *for* *7* *days.*'] }, { at: 2.6, l: ['Start at', '*drevo.my*'] }, { at: 4.4, l: ['or message me,', '*I’ll* *set* *you* *up.*'] }],
     sample: 'Sample buyers.',
   },
 };
 
-const MON = [8.5, 36.4];          // the monitor is on screen (ad seconds)
-const CTA_AT = 36.4;
-export const V4_DUR = 43.0;
+const MON = [9.3, 37.2];          // the monitor is on screen (ad seconds)
+const CTA_AT = 37.2;
+export const V4_DUR = 43.8;
 // Screen takes: [take, vs (ad second the take starts), boundary to the next, clicks]
 const SEGS = (lang) => [
-  { take: 'pagefull-ms', vs: 9.3, end: 19.2, clk: pageClk },
-  { take: `sbrands-${lang}`, vs: 19.2, end: 24.6, clk: brandsClk },
-  { take: `sscene-${lang}`, vs: 24.6, end: 31.4, clk: sceneClk },
-  { take: `thisweek-${lang}`, vs: 31.4, end: 37.0, clk: null },
+  { take: 'pagefull-ms', vs: 10.1, end: 20, clk: pageClk },
+  { take: `sbrands-${lang}`, vs: 20, end: 25.4, clk: brandsClk },
+  { take: `sscene-${lang}`, vs: 25.4, end: 32.2, clk: sceneClk },
+  { take: `thisweek-${lang}`, vs: 32.2, end: 37.8, clk: null },
 ];
 // Camera keys over the monitor: [ad second, focus x, focus y (0..1 of the screen), scale]
 const KEYS = [
-  [8.5, 0.5, 0.5, 1.0], [10.6, 0.22, 0.42, 1.75], [11.6, 0.5, 0.5, 1.2], [14.6, 0.5, 0.5, 1.1], [16.4, 0.72, 0.5, 1.55], [18.7, 0.5, 0.5, 1.0],
-  [19.9, 0.36, 0.5, 1.35], [24.2, 0.5, 0.5, 1.0],
-  [25.2, 0.86, 0.42, 1.8], [26.0, 0.2, 0.55, 1.8], [26.4, 0.8, 0.52, 1.8], [27.1, 0.2, 0.55, 1.8], [27.6, 0.5, 0.55, 1.1], [28.4, 0.37, 0.45, 1.55], [31.0, 0.5, 0.5, 1.0],
-  [32.0, 0.35, 0.35, 1.45], [33.4, 0.55, 0.3, 1.2], [35.2, 0.5, 0.45, 1.0],
+  [9.3, 0.5, 0.5, 1.0], [11.4, 0.22, 0.42, 1.75], [12.4, 0.5, 0.5, 1.2], [15.4, 0.5, 0.5, 1.1], [17.2, 0.72, 0.5, 1.55], [19.5, 0.5, 0.5, 1.0],
+  [20.7, 0.36, 0.5, 1.35], [25.0, 0.5, 0.5, 1.0],
+  [25.8, 0.55, 0.5, 1.12],                       // one tap: the camera stays still, only the cursor moves (owner)
+  [29.2, 0.37, 0.45, 1.55], [31.8, 0.5, 0.5, 1.0],
+  [32.8, 0.35, 0.35, 1.45], [34.2, 0.55, 0.3, 1.2], [36.0, 0.5, 0.45, 1.0],
 ];
 const MOVE = { damping: 18, stiffness: 55, mass: 1 };
 
@@ -118,26 +119,25 @@ const Say = ({ phrases, end, top = 140, size = 84 }) => {
 };
 
 const BRANDS = ['Proton', 'Perodua', 'Jaecoo', 'Honda', 'Toyota'];
+const BEAT0 = 0.35, BEAT = 0.58;                 // owner: each brand rolls on and is shown, on a tempo
 const Hook = ({ lang }) => {
   const f = useCurrentFrame(); const t = f / FPS;
-  const ROW = 180, LAPS = 3, LAND = 2.2;
-  const total = (LAPS * BRANDS.length + BRANDS.length - 1) * ROW;
-  const curve = (x) => 1 - Math.pow(1 - x, 3.4);
-  const run = interpolate(t, [0.3, LAND], [0, 1], { ...clamp, easing: curve });
-  const runN = interpolate(t + 1 / FPS, [0.3, LAND], [0, 1], { ...clamp, easing: curve });
-  const settle = spring({ frame: f - Math.round(LAND * FPS), fps: FPS, config: { damping: 8, stiffness: 200, mass: 0.5 } });
-  const pos = run * total + (t >= LAND ? (1 - settle) * -22 : 0);
-  const blur = Math.min(9, Math.abs(runN - run) * total / 16);
-  const items = []; for (let i = 0; i < (LAPS + 1) * BRANDS.length + 2; i++) items.push(BRANDS[i % BRANDS.length]);
+  const ROW = 180;
+  const STEP = { damping: 13, stiffness: 230, mass: 0.55 };
+  const stepAt = (fr) => BRANDS.reduce((a, _, i) => a + spring({ frame: fr - Math.round((BEAT0 + i * BEAT) * FPS), fps: FPS, config: STEP }), 0);
+  const pos = stepAt(f) * ROW, posN = stepAt(f + 1) * ROW;
+  const blur = Math.min(8, Math.abs(posN - pos) / 10);
+  const items = ['', ...BRANDS];
+  const LAND = BEAT0 + 4 * BEAT;
   const a = pop(f, 0.05);
-  const line = interpolate(t, [LAND, LAND + 0.45], [0, 1], { ...clamp, easing: curve });
-  const exit = interpolate(t, [2.6, 2.9], [0, 1], clamp);
+  const line = interpolate(t, [LAND, LAND + 0.45], [0, 1], { ...clamp, easing: (x) => 1 - Math.pow(1 - x, 3) });
+  const exit = interpolate(t, [3.4, 3.7], [0, 1], clamp);
   const hh = shake(t, 0.6);
   return (
     <div style={{ position: 'absolute', left: 0, right: 0, top: 640, transform: `translate(${hh.x}px, ${hh.y - exit * 40}px)`, opacity: 1 - exit, filter: exit > 0.02 ? `blur(${exit * 12}px)` : 'none' }}>
       <div style={{ textAlign: 'center', font: `700 96px/1 ${FONT}`, letterSpacing: -3.5, color: WHITE, opacity: Math.min(1, a * 1.5), transform: `translateY(${(1 - a) * 40}px)` }}>{C[lang].advisor}</div>
       <div style={{ position: 'relative', height: ROW, marginTop: 26, overflow: 'hidden',
-        WebkitMaskImage: 'linear-gradient(180deg, transparent 0%, #000 26%, #000 74%, transparent 100%)', maskImage: 'linear-gradient(180deg, transparent 0%, #000 26%, #000 74%, transparent 100%)' }}>
+        WebkitMaskImage: 'linear-gradient(180deg, transparent 0%, #000 24%, #000 76%, transparent 100%)', maskImage: 'linear-gradient(180deg, transparent 0%, #000 24%, #000 76%, transparent 100%)' }}>
         <div style={{ position: 'absolute', left: 0, right: 0, top: -pos, filter: blur > 0.3 ? `blur(${blur}px)` : 'none' }}>
           {items.map((b, i) => <div key={i} style={{ height: ROW, display: 'flex', alignItems: 'center', justifyContent: 'center', font: `700 150px/1 ${FONT}`, letterSpacing: -6, color: RED, textShadow: '0 0 60px rgba(239,68,68,.5)' }}>{b}</div>)}
         </div>
@@ -221,7 +221,7 @@ export const DrevoLiveV4 = ({ lang = 'ms' }) => {
   return (
     <AbsoluteFill style={{ background: BG, overflow: 'hidden' }}>
       <Room glowY={showMon ? 980 : 900} />
-      {t < 7.0 && <><Hook lang={lang} /><Say phrases={L.intro} end={7.0} top={680} size={104} /></>}
+      {t < 7.8 && <><Hook lang={lang} /><Say phrases={L.intro} end={7.8} top={680} size={104} /></>}
       {showMon && (
         <AbsoluteFill style={{ transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) rotate(${hh.r}deg) scale(${cam.s * (1 - leave * 0.25)})`, opacity: 1 - leave, filter: vel > 0.02 ? `blur(${Math.min(0.9, vel * 7)}px)` : 'none' }}>
           <div style={{ position: 'absolute', left: SX - 12, top: SY - 12, width: SW + 24, height: SH + 24, padding: 12, borderRadius: 30, background: 'linear-gradient(160deg,#2a2d33,#0e0f13)',
@@ -236,7 +236,7 @@ export const DrevoLiveV4 = ({ lang = 'ms' }) => {
         </AbsoluteFill>
       )}
       {showMon && t < CTA_AT && <Say phrases={L.screen} end={CTA_AT} />}
-      {t >= 31.4 && t < CTA_AT && <div style={{ position: 'absolute', left: 60, right: 60, top: 330, textAlign: 'center', font: `500 26px ${FONT}`, color: 'rgba(255,255,255,0.5)' }}>{L.sample}</div>}
+      {t >= 32.2 && t < CTA_AT && <div style={{ position: 'absolute', left: 60, right: 60, top: 330, textAlign: 'center', font: `500 26px ${FONT}`, color: 'rgba(255,255,255,0.5)' }}>{L.sample}</div>}
       {t >= CTA_AT && (
         <>
           <div style={{ position: 'absolute', left: (1080 - 384) / 2 + ph.x, top: 440 + (1 - phoneRise) * 1100 + ph.y, transform: `rotate(${ph.r * 1.3}deg)` }}>
@@ -245,7 +245,7 @@ export const DrevoLiveV4 = ({ lang = 'ms' }) => {
           <Sequence from={Math.round(CTA_AT * FPS)} layout="none"><Say phrases={L.cta} end={V4_DUR - CTA_AT} /></Sequence>
         </>
       )}
-      <Sequence from={Math.round(7.0 * FPS)} durationInFrames={Math.round(1.5 * FPS)}><RedCard top={L.meet} /></Sequence>
+      <Sequence from={Math.round(7.8 * FPS)} durationInFrames={Math.round(1.5 * FPS)}><RedCard top={L.meet} /></Sequence>
     </AbsoluteFill>
   );
 };
