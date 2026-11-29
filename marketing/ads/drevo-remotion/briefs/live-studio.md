@@ -155,3 +155,13 @@ Owner's picks: DARK automotive room for this ad (house rule is 60/30/10 white; o
 into 8 screens, ONE red card (Kenalkan Drevo), everything else moves inside ONE monitor: its screen slides between the
 real takes (page > Live studio > one tap > Minggu ni) while one handheld camera works within the same picture; phone CTA.
 Owner works visually: send a preview stills sheet before every render.
+
+## v5 (2026-11-29): owner adds features + the S70
+- Proton in "every brand" = the owner's S70 photo (an S70 RS press shot), background cut by the app's own ISNet model
+  (run with onnxruntime-node, same preprocessing as src/lib/cutout), priced as the base 1.5 Lite RM 59,800 (Peninsular,
+  new_car_models). Flagged to the owner: the photo shows RS styling, the price is the base variant.
+- Page take `pagemodels`: hero > Pick your model (Civic, 1.5L Turbo V) > Work out my instalment (RM 1,937/mo, the page's
+  own jump made an eased scroll in the recording only) > booking. Dark mode = the page's own setting, forced in the
+  recording only by editing get_agent_site's answer in the browser; the seller's saved setting is untouched.
+- Added, each one segment inside the same monitor: road tax & insurance renewals (Sold tab, sample buyers, clock fixed),
+  loan poster (LoanPosterSheet, S70, 15% then Showroom style), loan check (LoanCheck step 1 > income). 65.8 s now.

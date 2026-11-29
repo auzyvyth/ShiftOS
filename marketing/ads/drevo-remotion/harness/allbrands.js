@@ -6,7 +6,7 @@ const M = [
   ['Perodua', 'Ativa', 'SUV', 'ativa.webp', [['1.0 Turbo X', 62500, 996], ['1.0 Turbo AV', 73400, 996]]],
   ['Perodua', 'Alza', 'MPV', 'alza.webp', [['1.5 X', 62500, 1496], ['1.5 AV', 75500, 1496]]],
   ['Proton', 'Saga', 'Sedan', 'saga.jpg', [['1.5 Standard', 38990, 1499], ['1.5 Premium', 49990, 1499]]],
-  ['Proton', 'S70', 'Sedan', 's70.jpg', [['1.5 Prime', 62800, 1499], ['1.5TD Flagship', 89800, 1499]]],
+  ['Proton', 'S70', 'Sedan', 's70.webp', [['1.5 Lite', 59800, 1499], ['1.5 Prime', 62800, 1499], ['1.5TD Executive', 73800, 1499]]],
   ['Proton', 'X50', 'SUV', 'x50.jpg', [['1.5TD Executive', 89800, 1499], ['1.5TD Flagship', 113300, 1499]]],
   ['Proton', 'X70', 'SUV', 'x70.jpg', [['1.5TD Executive', 106800, 1499], ['1.5TD Premium', 119800, 1499]]],
   ['Proton', 'e.MAS 7', 'SUV', 'emas7.jpg', [['Prime', 103800, null], ['Premium', 119800, null]]],
@@ -31,5 +31,5 @@ export const ALLBRANDS_INFO = Object.fromEntries(M.map(([brand, model, body, , v
   variants: vs.map(([variant, price, cc], j) => ({ model_id: `${key(brand, model)}-v${j}`, variant, price, body_type: body, specs: { engine_cc: cc } })),
 }]));
 // One model per brand, in the order the "we got you" shot swaps them (?cars=brands).
-const PICK = ['Perodua Myvi', 'Proton X50', 'Honda City', 'Toyota Vios', 'Jaecoo J7'];
+const PICK = ['Perodua Myvi', 'Proton S70', 'Honda City', 'Toyota Vios', 'Jaecoo J7'];
 export const BRAND_ROW = PICK.map((n) => ALLBRANDS.find((c) => `${c.brand} ${c.model}` === n));

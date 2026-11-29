@@ -6,7 +6,11 @@ import React from 'react';
 import { AbsoluteFill, Freeze, Img, OffthreadVideo, Sequence, useCurrentFrame, spring, interpolate, Easing } from 'remotion';
 import { Cursor, FONT, asset } from '../ui';
 import { FPS, clamp, pop, parseLine } from '../lib';
-import pageClk from './pagefull-ms.clicks.json';
+import pageClk from './pagemodels-ms.clicks.json';
+import posterMs from './poster-ms.clicks.json';
+import posterEn from './poster-en.clicks.json';
+import lcMs from './loancheck-ms.clicks.json';
+import lcEn from './loancheck-en.clicks.json';
 import brandsClk from './sbrands-ms.clicks.json';
 import sceneClk from './sscene-ms.clicks.json';
 import twMs from './thisweek-ms.clicks.json';
@@ -20,16 +24,23 @@ const C = {
     meet: 'Kenalkan,',
     screen: [
       { at: 9.4, l: ['Page sendiri,', '*lead* *kenal* *siapa* *awak*'] },
-      { at: 13.1, l: ['& *kereta* *yang*', '*awak* *jual,*'] },
-      { at: 15.6, l: ['terus boleh', '*booking.*'] },
-      { at: 20.1, l: ['Live presentation', '*kemas* *&* *cantik,*'] },
-      { at: 22.4, l: ['untuk', '*semua* *jenama.*'] },
-      { at: 25.5, l: ['Satu tekan,', '*penonton* *terus* *nampak.*'] },
-      { at: 32.3, l: ['Ramai prospek?', '*Drevo* *ingatkan*'] },
-      { at: 34.5, l: ['siapa nak', '*follow* *up.*'] },
+      { at: 12.2, l: ['Pilih *model*,', '*tengok* *varian,*'] },
+      { at: 16.9, l: ['kira *ansuran*', '*terus* *di* *page,*'] },
+      { at: 21.0, l: ['dan terus', '*booking.*'] },
+      { at: 26.5, l: ['Live presentation', '*kemas* *&* *cantik,*'] },
+      { at: 28.6, l: ['untuk', '*semua* *jenama.*'] },
+      { at: 31.9, l: ['Satu tekan,', '*penonton* *terus* *nampak.*'] },
+      { at: 38.7, l: ['Ramai prospek?', '*Drevo* *ingatkan*'] },
+      { at: 40.9, l: ['siapa nak', '*follow* *up.*'] },
+      { at: 43.5, l: ['Road tax & insurans', '*customer* *nak* *tamat?*'] },
+      { at: 45.5, l: ['Drevo bagi tahu,', '*awak* *tolong* *renew.*'] },
+      { at: 47.7, l: ['Poster kiraan loan,', '*siap* *satu* *tekan.*'] },
+      { at: 50.4, l: ['Tukar gaya,', '*terus* *post.*'] },
+      { at: 53.5, l: ['Loan check,', '*semak* *fail* *dulu*'] },
+      { at: 55.8, l: ['sebelum', '*hantar* *bank.*'] },
     ],
     cta: [{ at: 0.4, l: ['Cuba Premium', '*percuma* *7* *hari.*'] }, { at: 2.6, l: ['Mula di', '*drevo.my*'] }, { at: 4.4, l: ['atau mesej saya,', '*saya* *tolong* *set-up.*'] }],
-    sample: 'Contoh pembeli.',
+    sample: 'Contoh pembeli dan data.',
   },
   en: {
     advisor: 'Sales Advisor',
@@ -37,36 +48,50 @@ const C = {
     meet: 'Meet',
     screen: [
       { at: 9.4, l: ['Your own page,', '*leads* *see* *who* *you* *are*'] },
-      { at: 13.1, l: ['& the *cars*', '*you* *sell,*'] },
-      { at: 15.6, l: ['and they can', '*book* *you.*'] },
-      { at: 20.1, l: ['Live presentation,', '*clean* *&* *sharp,*'] },
-      { at: 22.4, l: ['for', '*every* *brand.*'] },
-      { at: 25.5, l: ['One tap,', '*viewers* *see* *it.*'] },
-      { at: 32.3, l: ['Lots of prospects?', '*Drevo* *reminds* *you*'] },
-      { at: 34.5, l: ['who to', '*follow* *up.*'] },
+      { at: 12.2, l: ['Pick a *model*,', '*see* *the* *variants,*'] },
+      { at: 16.9, l: ['work out the *instalment*', '*right* *on* *the* *page,*'] },
+      { at: 21.0, l: ['and they can', '*book* *you.*'] },
+      { at: 26.5, l: ['Live presentation,', '*clean* *&* *sharp,*'] },
+      { at: 28.6, l: ['for', '*every* *brand.*'] },
+      { at: 31.9, l: ['One tap,', '*viewers* *see* *it.*'] },
+      { at: 38.7, l: ['Lots of prospects?', '*Drevo* *reminds* *you*'] },
+      { at: 40.9, l: ['who to', '*follow* *up.*'] },
+      { at: 43.5, l: ['Road tax & insurance', '*running* *out?*'] },
+      { at: 45.5, l: ['Drevo tells you,', '*you* *help* *renew.*'] },
+      { at: 47.7, l: ['Loan posters,', '*one* *tap.*'] },
+      { at: 50.4, l: ['Change the style,', '*post* *it.*'] },
+      { at: 53.5, l: ['Loan check:', '*fix* *the* *file*'] },
+      { at: 55.8, l: ['before', '*the* *bank* *sees* *it.*'] },
     ],
     cta: [{ at: 0.4, l: ['Try Premium', '*free* *for* *7* *days.*'] }, { at: 2.6, l: ['Start at', '*drevo.my*'] }, { at: 4.4, l: ['or message me,', '*I’ll* *set* *you* *up.*'] }],
-    sample: 'Sample buyers.',
+    sample: 'Sample buyers and data.',
   },
 };
 
-const MON = [9.3, 37.2];          // the monitor is on screen (ad seconds)
-const CTA_AT = 37.2;
-export const V4_DUR = 43.8;
+const MON = [9.3, 59.2];          // the monitor is on screen (ad seconds)
+const CTA_AT = 59.2;
+export const V4_DUR = 65.8;
 // Screen takes: [take, vs (ad second the take starts), boundary to the next, clicks]
 const SEGS = (lang) => [
-  { take: 'pagefull-ms', vs: 10.1, end: 20, clk: pageClk },
-  { take: `sbrands-${lang}`, vs: 20, end: 25.4, clk: brandsClk },
-  { take: `sscene-${lang}`, vs: 25.4, end: 32.2, clk: sceneClk },
-  { take: `thisweek-${lang}`, vs: 32.2, end: 37.8, clk: null },
+  { take: 'pagemodels-ms', vs: 10.1, end: 26.4, clk: pageClk },
+  { take: `sbrands-${lang}`, vs: 26.4, end: 31.8, clk: brandsClk },
+  { take: `sscene-${lang}`, vs: 31.8, end: 38.6, clk: sceneClk },
+  { take: `thisweek-${lang}`, vs: 38.6, end: 43.4, clk: null },
+  { take: `renewals-${lang}`, vs: 43.4, end: 47.6, clk: null },
+  { take: `poster-${lang}`, vs: 47.6, end: 53.4, clk: lang === 'en' ? posterEn : posterMs },
+  { take: `loancheck-${lang}`, vs: 53.4, end: 59.8, clk: lang === 'en' ? lcEn : lcMs },
 ];
 // Camera keys over the monitor: [ad second, focus x, focus y (0..1 of the screen), scale]
 const KEYS = [
-  [9.3, 0.5, 0.5, 1.0], [11.4, 0.22, 0.42, 1.75], [12.4, 0.5, 0.5, 1.2], [15.4, 0.5, 0.5, 1.1], [17.2, 0.72, 0.5, 1.55], [19.5, 0.5, 0.5, 1.0],
-  [20.7, 0.36, 0.5, 1.35], [25.0, 0.5, 0.5, 1.0],
-  [25.8, 0.55, 0.5, 1.12],                       // one tap: the camera stays still, only the cursor moves (owner)
-  [29.2, 0.37, 0.45, 1.55], [31.8, 0.5, 0.5, 1.0],
-  [32.8, 0.35, 0.35, 1.45], [34.2, 0.55, 0.3, 1.2], [36.0, 0.5, 0.45, 1.0],
+  [9.3, 0.5, 0.5, 1.0], [11.2, 0.22, 0.42, 1.6], [12.4, 0.5, 0.5, 1.1], [14.0, 0.5, 0.45, 1.15], [15.8, 0.7, 0.45, 1.45],
+  [17.5, 0.5, 0.5, 1.1], [19.0, 0.72, 0.55, 1.45], [21.0, 0.5, 0.5, 1.05], [23.3, 0.72, 0.5, 1.5], [25.8, 0.5, 0.5, 1.0],
+  [27.0, 0.36, 0.5, 1.35], [31.4, 0.5, 0.5, 1.0],
+  [32.4, 0.55, 0.5, 1.12],                       // one tap: the camera stays still, only the cursor moves (owner)
+  [35.8, 0.37, 0.45, 1.55], [38.2, 0.5, 0.5, 1.0],
+  [39.2, 0.35, 0.35, 1.45], [40.6, 0.55, 0.3, 1.2], [42.9, 0.5, 0.45, 1.0],
+  [43.9, 0.42, 0.3, 1.35], [47.1, 0.5, 0.5, 1.0],
+  [48.1, 0.33, 0.5, 1.35], [52.9, 0.5, 0.5, 1.0],
+  [53.9, 0.5, 0.45, 1.55], [58.7, 0.5, 0.5, 1.0],
 ];
 const MOVE = { damping: 18, stiffness: 55, mass: 1 };
 
@@ -236,7 +261,7 @@ export const DrevoLiveV4 = ({ lang = 'ms' }) => {
         </AbsoluteFill>
       )}
       {showMon && t < CTA_AT && <Say phrases={L.screen} end={CTA_AT} />}
-      {t >= 32.2 && t < CTA_AT && <div style={{ position: 'absolute', left: 60, right: 60, top: 330, textAlign: 'center', font: `500 26px ${FONT}`, color: 'rgba(255,255,255,0.5)' }}>{L.sample}</div>}
+      {t >= 38.6 && t < CTA_AT && <div style={{ position: 'absolute', left: 60, right: 60, top: 330, textAlign: 'center', font: `500 26px ${FONT}`, color: 'rgba(255,255,255,0.5)' }}>{L.sample}</div>}
       {t >= CTA_AT && (
         <>
           <div style={{ position: 'absolute', left: (1080 - 384) / 2 + ph.x, top: 440 + (1 - phoneRise) * 1100 + ph.y, transform: `rotate(${ph.r * 1.3}deg)` }}>

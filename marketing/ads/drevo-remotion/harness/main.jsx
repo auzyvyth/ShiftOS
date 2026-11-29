@@ -16,9 +16,20 @@ new MutationObserver(() => { document.querySelectorAll('.lp-brand').forEach((e) 
 import ThisWeek from '../../../../src/components/crm/ThisWeek.jsx';
 import { SAMPLE_LEADS, SAMPLE_CUSTOMERS } from './thisweek.jsx';
 const TW = q.get('view') === 'thisweek';
+import LoanPosterSheet from '../../../../src/components/poster/LoanPosterSheet.jsx';
+import LoanCheck from '../../../../src/components/loans/LoanCheck.jsx';
+const VIEW = q.get('view');
+const S70 = BRAND_ROW.find((c) => c.model === 'S70');
+const SELLER = { id: 'demo', full_name: 'Aida Rahman', slug: 'aida', whatsapp_number: '0100000000', avatar_url: null };
+const SAMPLE_LEAD = { id: 'l-hafiz', buyer_name: 'Hafiz Rahman', phone: '60100000001', stage: 'negotiating', car_listing_id: S70?.id, car_listings: S70 };
 import i18next from 'i18next';
 if (TW) { document.body.style.background = '#0b0c0f'; i18next.changeLanguage(lang); }
-createRoot(document.getElementById('root')).render(TW ? (
+if (VIEW === 'poster' || VIEW === 'loancheck') { document.body.style.background = '#0b0c0f'; i18next.changeLanguage(lang); }
+createRoot(document.getElementById('root')).render(VIEW === 'poster' ? (
+  <LoanPosterSheet car={S70} seller={SELLER} onClose={() => {}} theme="premium" />
+) : VIEW === 'loancheck' ? (
+  <LoanCheck lead={SAMPLE_LEAD} listings={[S70]} userId="demo" onClose={() => {}} onSaved={() => {}} onApply={() => {}} />
+) : TW ? (
   <div className="tw-wrap" style={{ padding: '28px 40px', maxWidth: 860, margin: '0 auto' }}>
     <ThisWeek leads={SAMPLE_LEADS} customers={SAMPLE_CUSTOMERS} nudges={[]} packages={[]} repName="Aida" onContacted={() => {}}
       style={{ background: '#111318', border: 'none', borderRadius: 20, padding: 20, color: '#fff' }} />
