@@ -31,6 +31,7 @@ import AlertsTab from "../components/platform/AlertsTab";
 import ReportsTab from "../components/platform/ReportsTab";
 import ProspectsTab from "../components/platform/ProspectsTab";
 import FeatureUseTab from "../components/platform/FeatureUseTab";
+import SellerSurveysTab from "../components/platform/SellerSurveysTab";
 import SensusDemosTab from "../components/platform/SensusDemosTab";
 import ListingReviewModal, { listingFlags, relTime } from "../components/platform/ListingReviewModal";
 import { purgeKycFiles } from "../utils/kycPurge";
@@ -264,7 +265,7 @@ function BillingTab({ dealers, salesmen, dealerStats }) {
 const TAB_SECTION = {
   home: "work", review: "work", social: "work", reports: "work",
   accounts: "people", waitlist: "people", prospects: "people", sensus: "people",
-  marketplace: "marketplace", funnel: "marketplace", engagement: "marketplace", featureuse: "marketplace",
+  marketplace: "marketplace", funnel: "marketplace", engagement: "marketplace", featureuse: "marketplace", surveys: "marketplace",
   buyers: "marketplace", newcars: "marketplace", broadcast: "marketplace", platform: "marketplace",
   billing: "money",
   activity: "safety", sessions: "safety", posture: "safety", errors: "safety", alerts: "safety",
@@ -908,6 +909,8 @@ export default function AdminPage() {
       { id: "engagement",  label: "Engagement" },
       // Which seller features get used (USAGE-1): counts only, sellers who said yes.
       { id: "featureuse",  label: "Feature use" },
+      // Seller survey pop-up the owner fires (SURVEY-1, IDEA-51): questions, who gets it, answers by plan.
+      { id: "surveys",     label: "Surveys" },
       { id: "buyers",      label: "Buyers" },
       // Official new-car prices (NEWCAR-1): the one table every new-car
       // advisor's page and the public model pages read.
@@ -1855,6 +1858,8 @@ export default function AdminPage() {
             <SensusDemosTab />
           ) : activeTab === "featureuse" ? (
             <FeatureUseTab />
+          ) : activeTab === "surveys" ? (
+            <SellerSurveysTab />
           ) : activeTab === "prospects" ? (
             <ProspectsTab onOpenAccount={(id) => { setActiveTab("accounts"); setFocusAccount(id); }} />
 
