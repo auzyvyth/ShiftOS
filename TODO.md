@@ -3216,6 +3216,18 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-51: Drevo RaaS, a dealer's stock sold for a commission, run by a 4-agent AI team (owner 2026-11-29). PARKED: no AI tokens yet, not scheduled.**
+  Why: dealers will not adopt another DMS (DASH-TEST, dealer dashboard has no live users); they will agree to "buyers for your cars, you pay only when sold".
+  Dealer never logs in: the owner and the agents run their storefront, stock and leads. Reuses the broker system (`dealer_brokers`,
+  `broker_registrations`: commission fixed at registration, sale claim, dispute, mark paid), storefront, `zernio-post` + `SocialQueueTab.jsx`,
+  `chat-assist`, `scheduled_nudges`. Team: Intake (stock to listing draft), Marketing (post drafts), Lead (score + reply draft), Ledger (match
+  sales to buyers Drevo introduced, commission claims, weekly dealer report). Hard rules: agents only DRAFT, a human sends/publishes (AI trust
+  boundary above; TikTok needs a human tap anyway); no invented price/rate/approval; masked buyer data only; v1 approvals inbox is a daily doc, a DB
+  queue table later. Pilot 3 Penang dealers; 7-day launch plan; 4 weekly numbers (drafts approved unedited, minutes per car, hot-lead reply time,
+  sales claimed vs confirmed). First step when unparked: write the one-page commission terms (amount per car, when owed, how a sale is confirmed,
+  buyer-attribution window). Blockers: AI tokens; a lawyer for the commission agreement; UNVERIFIED legal points to check before building:
+  whether a commission agent needs a licence or KPDN/JPJ registration, and WhatsApp marketing consent under the amended PDPA. Biggest risk: a dealer
+  closes a Drevo buyer off-platform; the buyer register + sold-confirmation message is the proof. Do NOT build until the owner unparks it.
 - **IDEA-49 -> ASSIST-1: seller assistant, IN-APP (owner 2026-11-28, Telegram dropped: 2 of 17 sellers use it, sellers live in WhatsApp).**
   BUILT (Premium only, not on staging yet): Assistant button beside the bell opens a feed (`src/components/assistant/AssistantFeed.jsx`,
   rules in `assistantRules.js`, words EN+BM in `assistantCopy.js`, `npm run test:assistant`). Groups: Needs you (pending bookings with
