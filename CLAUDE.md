@@ -2474,6 +2474,11 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   not. Mockup items NOT built because they would be invented: the "1.2K" viewer count, sample promos (Promotion shows
   the real rebate + the seller's offer). "Book your viewing today" became the seller's comment line, and #N sits by the
   brand line. A first attempt only recoloured Classic; the owner rejected it ("follow the design 1 to 1").
+  Phone (owner, 2026-11-29, after a staging test): the bottom bar (Control / Budget / Scenes / Stage) stays on screen
+  on the stage too (a floating pill that hid itself was impossible to find); a scene picked on the controller opens the
+  stage; the budget number is typed ON the budget screen (`.ls-ain`), not only in the controller; contact = a small card
+  top-right (phone) / beside LIVE (desktop). The root carries `keep-alpha`, or index.css paints white behind every
+  cut-out. Test renders must load photos from a `car-images` path, or that white box never shows in a test.
 - **Accent colour is the seller's pick** (Adjust > Colour: 8 presets + any colour,
   remembered per device, `xd_live_accent`). Every accent in the presenter CSS is a
   variable (`--lp-a`, `--lp-a2`, `--lp-rgb`) set from
