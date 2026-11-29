@@ -176,7 +176,8 @@ export default function LiveStudio(p) {
   const T = desk ? { x: 37, y: 100, max: 735, under: 214 } : { x: 20, y: 88, max: 376, under: 196 };
   const besideX = T.x + titleW * 1.3 + tSize * 0.16 + 16;
   const fitsBeside = besideX + badgeW <= T.max;
-  const badgeStyle = fitsBeside ? { left: besideX, top: T.y + tSize / 2 - 26 } : { left: T.x, top: T.under };
+  // Desktop: always in the empty space under the name, left of the car (owner, 2026-11-29).
+  const badgeStyle = desk ? { left: T.x + 4, top: 238 } : fitsBeside ? { left: besideX, top: T.y + tSize / 2 - 26 } : { left: T.x, top: T.under };
   const rebBadge = showReb && (
     <div key={p.rebate} ref={badgeRef} className="ls-rbadge" style={badgeStyle}>
       <small>{s.rebateWord}</small><b><s>RM</s>{fmt(p.rebate)}</b>
@@ -928,6 +929,7 @@ const CSS = `
 .ls-rbadge b { font-size: 26px; font-weight: 900; font-style: italic; letter-spacing: -.01em; font-variant-numeric: tabular-nums; margin-top: 2px; }
 .ls-rbadge b s { text-decoration: none; font-size: 14px; margin-right: 3px; }
 @keyframes ls-pop { from { transform: rotate(-4deg) scale(.6); opacity: 0; } to { transform: rotate(-4deg) scale(1); opacity: 1; } }
+.ls-desk .ls-rbadge { padding: 7px 16px 8px; } .ls-desk .ls-rbadge small { font-size: 12px; } .ls-desk .ls-rbadge b { font-size: 34px; } .ls-desk .ls-rbadge b s { font-size: 17px; }
 .ls-steps { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 8px; }
 .ls-steps .ls-btn { margin: 0; height: 36px; border-radius: 18px; gap: 6px; }
 .ls-pstage .ls-bset { cursor: pointer; text-decoration: underline dotted rgba(255,255,255,.35); text-underline-offset: 3px; }
