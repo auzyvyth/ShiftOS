@@ -58,7 +58,7 @@ export default function PageLook({ dark = false }) {
       .ap--pro[data-mode="dark"] .pc-range::-moz-range-track { background: rgba(255,255,255,.16); }
       .ap--pro[data-mode="dark"] .cfg { --c-line: rgba(255,255,255,.1); --c-line2: rgba(255,255,255,.2); --c-t1: #f4f5f7; --c-t2: rgba(244,245,247,.7); --c-t3: rgba(244,245,247,.48); }
       .ap--pro[data-mode="dark"] .cfg-shots button { background: var(--k1); }
-      .ap--pro[data-mode="dark"] .cfg-mark { color: rgba(255,255,255,.13); }
+      .ap--pro[data-mode="dark"] .cfg-mark { background: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.05) 80%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke-color: color-mix(in srgb, color-mix(in srgb, rgb(var(--ap-rgb, 220,38,38)) 55%, #fff) 80%, transparent); }
       .ap--pro[data-mode="dark"] .bk-f em, .ap--pro[data-mode="dark"] .bk-ok em { color: #f87171; }
       /* Depth by tone (three layers: page, card, control), never by border alone */
       .ap--pro[data-mode="dark"] .ap-card, .ap--pro[data-mode="dark"] .ps-card, .ap--pro[data-mode="dark"] .ap-car, .ap--pro[data-mode="dark"] .pc,

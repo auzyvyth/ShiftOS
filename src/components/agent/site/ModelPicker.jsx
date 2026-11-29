@@ -351,7 +351,10 @@ function ConfigStyle() {
       .cfg-stage { position: relative; overflow: hidden; min-height: 260px; aspect-ratio: 16 / 11; display: flex; align-items: center; justify-content: center;
         background: radial-gradient(ellipse 75% 60% at 50% 40%, #ffffff 0%, #f1f1f3 55%, #e5e5e8 100%); }
       .cfg-mark { position: absolute; left: 50%; top: 27%; translate: -50% -50%; white-space: nowrap; pointer-events: none; font-family: var(--c-head);
-        font-weight: 400; text-transform: uppercase; font-size: min(30cqw, calc(90cqw / (var(--n, 8) * .5))); line-height: 1; max-width: 94cqw; color: rgba(10,10,11,.05); letter-spacing: .01em; }
+        font-weight: 400; text-transform: uppercase; font-size: min(30cqw, calc(88cqw / (var(--n, 8) * .54))); line-height: 1; max-width: 94cqw; letter-spacing: .02em;
+        /* outlined in the seller's colour, filled with a fade that dies away toward the car's feet */
+        color: transparent; background: linear-gradient(180deg, rgba(10,10,11,.14) 0%, rgba(10,10,11,.03) 80%); -webkit-background-clip: text; background-clip: text;
+        -webkit-text-stroke: 1.5px rgba(var(--ap-rgb, 220,38,38), .42); paint-order: stroke fill; }
       .cfg-tag { position: absolute; left: 16px; top: 16px; z-index: 2; color: var(--c-t2); }
       .cfg-car { position: relative; z-index: 1; width: 88%; height: 78%; display: flex; align-items: center; justify-content: center; animation: cfg-in .5s cubic-bezier(.2,.7,.2,1) both; }
       .cfg-car img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 22px 24px rgba(0,0,0,.22)); }
