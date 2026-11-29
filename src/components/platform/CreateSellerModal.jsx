@@ -8,6 +8,7 @@ import { SELLS_OPTIONS, sellsToDb, toggleSells } from "../../utils/sellsHow";
 import { useModalHistory } from '../../hooks/useModalHistory';
 import PhoneInput from '../ui/PhoneInput';
 import { toPlus60, isValidMyPhone } from '../../lib/phone';
+import { SET_UP_BY_ME_TAG } from './AccountNotes';
 
 // "I'll set your page up for you" (outreach playbook, 2026-10-12). The owner
 // collects a seller's name, email and cars over chat, makes the account here,
@@ -111,6 +112,11 @@ export default function CreateSellerModal({ onClose, onCreated }) {
       code = code || e.message;
     }
     if (code || !data?.user_id) { setError(ERRORS[code] || `Could not create the account: ${code || "no reply"}`); return; }
+    // Auto-tag: every account made here is one the owner set up by hand (shows under Your notes).
+    // Best effort: a failed tag never undoes a made account.
+    supabase.from("platform_account_notes")
+      .upsert({ user_id: data.user_id, note: "", tags: [SET_UP_BY_ME_TAG], updated_at: new Date().toISOString() })
+      .then(() => {}, () => {});
     setCreated({ ...data, email: form.email.trim().toLowerCase(), slug: form.slug, plan: form.plan, trial_days: form.trial_days });
     onCreated?.(data.profile);
   };
