@@ -1,0 +1,188 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Share2, Check, ChevronLeft, ChevronRight, Clock, MapPin, ShieldCheck, Star, Handshake } from 'lucide-react';
+import { cdnImg } from '../../../utils/img';
+import { LOGOS } from '../../../config/brandLogos';
+import { fromPrice } from '../../../utils/configurator';
+import { modelFacts, rm as formatRm } from '../../../utils/newCars';
+import { useNewCarInfos } from '../../newcar/NewCarListingInfo';
+
+// SHOWROOM-HERO (owner, 2026-11-29): the Premium page's third hero layout (`hl=showroom`).
+// A dark band: the seller's chips, the model's name huge, ONE cut-out car on a floor, price + three facts.
+// Every word is a fact we hold (profile row, the model's spec sheet, measured reply time, review rows):
+// nothing is typed in here, and a block with no data behind it is not drawn (no reviews = no stars).
+// The cars are the seller's own cut-outs for one brand (useRingCars / ringCarsFor, the same list the
+// business card's ring uses), so the arrows page through the models they actually sell.
+
+const CSS = `
+.sr { position: relative; overflow: clip; color: #fff; background:
+  linear-gradient(115deg, transparent 52%, rgba(255,255,255,.07) 62%, transparent 63%),
+  radial-gradient(900px 480px at 70% 30%, rgba(255,255,255,.06), transparent 70%), #0a0b0f; }
+.sr-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 62px 18px 0; }
+.sr-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.sr-chip { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); font-size: 14px; font-weight: 500; color: rgba(255,255,255,.9); white-space: nowrap; max-width: 100%; }
+.sr-chip img { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; }
+.sr-chip svg { width: 14px; height: 14px; flex: none; }
+.sr .sr-brand { color: #fff; margin: 22px 0 0; font-size: 17px; letter-spacing: .42em; font-weight: 700; font-style: italic; text-transform: uppercase; }
+.sr .sr-model { color: #fff; margin: 0; font: italic 900 clamp(64px, 20vw, 112px)/.95 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.sr-line { margin: 10px 0 0; font-size: 17px; color: rgba(255,255,255,.62); }
+.sr-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
+.sr-tile { min-width: 0; padding: 12px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); }
+.sr-tile b { display: block; font-size: 18px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-tile b i { font-style: normal; font-size: 13px; font-weight: 400; color: rgba(255,255,255,.6); }
+.sr-tile small { display: block; margin-top: 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+.sr-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 18px; font-size: 14px; color: rgba(255,255,255,.62); }
+.sr-meta span { display: inline-flex; align-items: center; gap: 8px; }
+.sr-meta b { font-weight: 500; color: #fff; }
+.sr-meta svg { width: 18px; height: 18px; flex: none; }
+.sr-cta { display: flex; gap: 10px; margin-top: 20px; }
+.sr-cta .ap-btn { height: 52px; border-radius: 30px; font-size: 16px; }
+.sr-sl { display: none; }
+.sr-save { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; width: 52px; padding: 0; border-radius: 30px; border: 1.5px solid rgba(255,255,255,.5); background: transparent; color: #fff; font: 600 16px inherit; font-family: inherit; cursor: pointer; }
+.sr-stage { position: relative; order: -1; height: clamp(240px, 64vw, 300px); margin: 0 -18px 4px; }
+.sr-car { position: absolute; inset: 6px 56px 78px; display: flex; align-items: flex-end; justify-content: center; }
+.sr-car img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 22px 22px rgba(0,0,0,.55)); animation: sr-in .5s ease both; }
+@keyframes sr-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sr-car img { animation: none; } }
+.sr-floor { position: absolute; left: 14%; right: 14%; bottom: 70px; height: 36px; background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.14), transparent 70%); }
+.sr-arrow { position: absolute; top: 40%; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.6); background: rgba(0,0,0,.35); color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.sr-arrow.p { left: 10px; } .sr-arrow.n { right: 10px; }
+.sr-dots { position: absolute; left: 0; right: 0; bottom: 6px; display: flex; justify-content: center; gap: 8px; }
+.sr-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 4px; background: rgba(255,255,255,.3); cursor: pointer; }
+.sr-dots button[aria-current="true"] { width: 22px; background: #fff; }
+.sr-logo { display: none; }
+.sr-price { position: absolute; left: 18px; bottom: 26px; }
+.sr-price small { display: block; font-size: 13px; font-style: italic; color: rgba(255,255,255,.62); }
+.sr-price b { font: italic 800 clamp(30px, 9vw, 40px)/1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-variant-numeric: tabular-nums; }
+.sr-facts { display: none; }
+.sr-trust { margin: 22px 18px 0; display: grid; grid-template-columns: minmax(0, 1fr); border-radius: 16px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); }
+.sr-ti { display: flex; align-items: center; gap: 14px; padding: 12px 16px; min-width: 0; }
+.sr-ti svg { width: 26px; height: 26px; flex: none; }
+.sr-ti b { display: block; font-size: 14px; font-weight: 600; }
+.sr-ti small { display: block; font-size: 12px; color: rgba(255,255,255,.62); }
+.sr-tabs { display: flex; margin: 22px 0 0; padding: 0 18px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid rgba(255,255,255,.1); }
+.sr-tabs::-webkit-scrollbar { display: none; }
+.sr-tabs button { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 16px; border: 0; background: transparent; color: rgba(255,255,255,.85); font: 500 14px inherit; font-family: inherit; cursor: pointer; position: relative; }
+.sr-tabs button em { font-style: normal; font-size: 12px; color: rgba(255,255,255,.55); }
+.sr-tabs button[aria-pressed="true"] { color: #fff; font-weight: 600; }
+.sr-tabs button[aria-pressed="true"]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--ap-a, #dc2626); }
+@media (min-width: 900px) {
+  .sr-in { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); column-gap: 24px; padding: 70px 54px 0; min-height: 520px; }
+  .sr-brand { margin-top: 30px; font-size: 24px; }
+  .sr-model { font-size: clamp(88px, 8vw, 112px); }
+  .sr-tiles { margin-top: 30px; gap: 12px; }
+  .sr-tile { padding: 14px 16px; } .sr-tile b { font-size: 20px; }
+  .sr-meta { margin-top: 26px; font-size: 15px; }
+  .sr-sl { display: inline; } .sr-save { width: auto; padding: 0 22px; }
+  .sr-cta { margin-top: 30px; } .sr-cta .ap-btn { font-size: 18px; height: 58px; max-width: 320px; } .sr-save { height: 58px; font-size: 18px; }
+  .sr-text { grid-column: 1; grid-row: 1; }
+  .sr-stage { order: 0; grid-column: 2; grid-row: 1; height: auto; min-height: 480px; margin: 0; }
+  .sr-car { inset: 0 70px 90px 20px; }
+  .sr-floor { bottom: 82px; }
+  .sr-arrow { top: 42%; width: 52px; height: 52px; } .sr-arrow.p { left: 0; } .sr-arrow.n { right: 6px; }
+  .sr-dots { bottom: 96px; }
+  .sr-logo { display: block; position: absolute; right: 0; top: 0; width: 92px; opacity: .9; }
+  .sr-price { left: 20px; bottom: 6px; } .sr-price small { font-size: 19px; } .sr-price b { font-size: 52px; }
+  .sr-facts { display: flex; position: absolute; right: 6px; bottom: 8px; }
+  .sr-facts div { padding: 0 30px; text-align: center; border-left: 1px solid rgba(255,255,255,.1); }
+  .sr-facts div:first-child { border-left: 0; }
+  .sr-facts b { display: block; font-size: 18px; font-weight: 600; }
+  .sr-facts span { display: block; margin-top: 6px; font-size: 16px; color: rgba(255,255,255,.62); }
+  .sr-trust { margin: 24px 54px 0; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .sr-ti { padding: 20px 28px; border-left: 1px solid rgba(255,255,255,.1); }
+  .sr-ti:first-child { border-left: 0; }
+  .sr-ti svg { width: 38px; height: 38px; } .sr-ti b { font-size: 17px; } .sr-ti small { font-size: 14px; }
+  .sr-tabs { margin: 36px 54px 0; padding: 0; } .sr-tabs button { flex: 1; justify-content: center; font-size: 16px; }
+}
+`;
+
+export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon, firstName, sellerKind, isVerified, soldCount, forSale, reviews, replyLabel, place, types, pickedType, onPickType, shareCopied, onShare }) {
+  const list = cars || [];
+  const [idx, setIdx] = useState(0);
+  useEffect(() => { setIdx(0); }, [list.map((c) => c.id).join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+  const n = list.length;
+  const car = list[Math.min(idx, Math.max(0, n - 1))];
+  const infos = useNewCarInfos(list.filter((c) => c.card).map((c) => c.id));
+  const info = car?.card ? infos[car.id] : null;
+  const vs = (info?.variants || []).filter(Boolean);
+  const cheapest = vs.slice().sort((a, b) => (Number(a.price) || 1e12) - (Number(b.price) || 1e12))[0];
+  const price = car ? fromPrice({ selling_price: car.price }, info) : null;
+  // The line under the name = the engine + economy from the spec sheet, never a slogan.
+  const sp = cheapest?.specs || {};
+  const line = [sp.engine, sp.fuel_kml ? `${sp.fuel_kml} km/l` : null].filter(Boolean).join(' · ');
+  const facts = cheapest ? modelFacts(sp).slice(0, 3).map((f) => (f.label.length > 10 ? { ...f, label: 'power' } : f)) : [];
+  const step = (d) => setIdx((i) => (((i + d) % n) + n) % n);
+  const logo = LOGOS[car?.brand] || null;
+  const role = profile.job_title || sellerKind;
+  const hasRating = reviews && reviews.count > 0;
+  const trust = useMemo(() => [
+    isVerified && { k: 'v', icon: <ShieldCheck />, t: 'ID checked', s: 'Verified by Drevo' },
+    replyLabel && { k: 'r', icon: <Clock />, t: replyLabel.replace('Usually replies', 'Replies'), s: 'Measured on chat' },
+    soldCount > 0 && { k: 's', icon: <Handshake />, t: `${soldCount} ${soldCount === 1 ? 'car' : 'cars'} sold on Drevo`, s: 'Counted from closed deals' },
+    hasRating && { k: 'rv', icon: <Star />, t: `${reviews.avg.toFixed(1)}/5`, s: `from ${reviews.count} ${reviews.count === 1 ? 'review' : 'reviews'}` },
+  ].filter(Boolean), [isVerified, replyLabel, soldCount, hasRating, reviews]);
+
+  return (
+    <header className="aph sr">
+      <style>{CSS}</style>
+      {topButtons}
+      <div className="sr-in">
+        <div className="sr-text">
+          <div className="sr-chips">
+            <span className="sr-chip">
+              {profile.avatar_url && <img src={cdnImg(profile.avatar_url, 64, 70)} alt="" width="22" height="22" />}
+              {profile.dealership || profile.full_name}
+            </span>
+            {role && <span className="sr-chip">{role}</span>}
+          </div>
+          {car && <p className="sr-brand">{car.brand}</p>}
+          <h1 className="sr-model">{car ? car.model : profile.full_name}</h1>
+          {line && <p className="sr-line">{line}</p>}
+          <div className="sr-tiles">
+            <div className="sr-tile"><b>{forSale}</b><small>For sale</small></div>
+            {isVerified && <div className="sr-tile"><b>Verified</b><small>By Drevo</small></div>}
+            {hasRating
+              ? <div className="sr-tile"><b>{reviews.avg.toFixed(1)}<i>/5</i></b><small>{reviews.count} {reviews.count === 1 ? 'review' : 'reviews'}</small></div>
+              : soldCount > 0 && <div className="sr-tile"><b>{soldCount}</b><small>Cars sold</small></div>}
+          </div>
+          {(replyLabel || place) && (
+            <div className="sr-meta">
+              {replyLabel && <span><Clock /><b>{replyLabel}</b></span>}
+              {place && <span><MapPin />{place}</span>}
+            </div>
+          )}
+          <div className="sr-cta">
+            {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{waIcon}<span>WhatsApp {firstName}</span></a>}
+            <button type="button" className="sr-save" onClick={onShare}>{shareCopied ? <Check size={18} /> : <Share2 size={18} />}<span className="sr-sl">{shareCopied ? 'Copied' : 'Share'}</span></button>
+          </div>
+        </div>
+        {car && (
+          <div className="sr-stage keep-alpha">
+            {logo && <img className="sr-logo" src={logo} alt={car.brand} />}
+            <div className="sr-floor" aria-hidden="true" />
+            <div className="sr-car"><img key={car.id} src={cdnImg(car.url, 960, 82)} alt={`${car.brand} ${car.model}`} /></div>
+            {n > 1 && (
+              <>
+                <button type="button" className="sr-arrow p" onClick={() => step(-1)} aria-label="Previous model"><ChevronLeft size={22} /></button>
+                <button type="button" className="sr-arrow n" onClick={() => step(1)} aria-label="Next model"><ChevronRight size={22} /></button>
+                <div className="sr-dots">{list.map((c, i) => <button key={c.id} type="button" aria-label={`${c.brand} ${c.model}`} aria-current={i === idx} onClick={() => setIdx(i)} />)}</div>
+              </>
+            )}
+            {price > 0 && <div className="sr-price"><small>From</small><b>{formatRm(price)}</b></div>}
+            {facts.length > 0 && <div className="sr-facts">{facts.map((f) => <div key={f.label}><b>{f.value}</b><span>{f.label}</span></div>)}</div>}
+          </div>
+        )}
+      </div>
+      {trust.length > 1 && (
+        <div className="sr-trust">
+          {trust.map((t) => <div key={t.k} className="sr-ti">{t.icon}<div><b>{t.t}</b><small>{t.s}</small></div></div>)}
+        </div>
+      )}
+      {types.length > 1 && (
+        <div className="sr-tabs" role="group" aria-label="Body type">
+          <button type="button" aria-pressed={!pickedType} onClick={() => onPickType('')}>All vehicles <em>{forSale}</em></button>
+          {types.map(([t, c]) => <button key={t} type="button" aria-pressed={pickedType === t} onClick={() => onPickType(t)}>{t} <em>{c}</em></button>)}
+        </div>
+      )}
+    </header>
+  );
+}

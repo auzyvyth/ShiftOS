@@ -192,14 +192,14 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
       </p>
 
       <p style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 700, color: PD.text }}>{t("heroPhoto.layout")}</p>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 6 }} role="radiogroup" aria-label={t("heroPhoto.layout")}>
-        {[['stage', 'Big photo', 'You on the dark band, a car in front'], ['card', 'Business card', 'Your cars spin on top, round photo']].map(([k, t, d]) => {
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, marginBottom: 6 }} role="radiogroup" aria-label={t("heroPhoto.layout")}>
+        {[['stage', 'Big photo', 'You on the dark band, a car in front'], ['card', 'Business card', 'Your cars spin on top, round photo'], ['showroom', 'Showroom', 'One of your cars big, its price and facts']].map(([k, t, d]) => {
           const on = frame.layout === k;
           return (
             <button key={k} type="button" role="radio" aria-checked={on} onClick={() => setFrame((f) => ({ ...f, layout: k }))}
-              disabled={k === 'card' && !saved && !preview}
+              disabled={k !== 'stage' && !saved && !preview}
               style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 12, border: 'none', fontFamily: 'inherit', cursor: 'pointer',
-                background: on ? PD.text : PD.hover, color: on ? (PD.canvas || '#0b0c0f') : PD.text, opacity: k === 'card' && !saved && !preview ? 0.5 : 1 }}>
+                background: on ? PD.text : PD.hover, color: on ? (PD.canvas || '#0b0c0f') : PD.text, opacity: k !== 'stage' && !saved && !preview ? 0.5 : 1 }}>
               <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>{t}</span>
               <span style={{ display: 'block', marginTop: 2, fontSize: 11.5, opacity: 0.75 }}>{d}</span>
             </button>
@@ -212,7 +212,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
       {frame.layout === 'card' && (
         <p style={{ margin: '0 0 10px', fontSize: 12, color: PD.textMuted }}>{t("heroPhoto.layoutHint", { avatarNote: avatar ? '' : t("heroPhoto.avatarNote"), coverNote: cover ? '' : t("heroPhoto.coverNote") })}</p>
       )}
-      {frame.layout === 'card' && (() => {
+      {(frame.layout === 'card' || frame.layout === 'showroom') && (() => {
         if (ringAll === null) return <p style={{ margin: '0 0 10px', fontSize: 12, color: PD.textMuted }}>{t("heroPhoto.checkingYourCarPhotos")}</p>;
         if (!brands.length) return null;
         const pickedKey = ringPick[0] ? String(ringPick[0].brand).trim().toLowerCase() : '';
@@ -258,7 +258,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
         )}
       </div>
 
-      {shown && frame.layout !== 'card' && (
+      {shown && frame.layout === 'stage' && (
         <div style={{ marginTop: 14, display: 'grid', gap: 10 }}>
           <p style={{ margin: 0, fontSize: 12, color: PD.textMuted }}>
             {!onDesk ? t("heroPhoto.thePreviewAboveIsYour")
@@ -288,7 +288,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
         </div>
       )}
 
-      {shown?.cut && frame.layout !== 'card' && (
+      {shown?.cut && frame.layout === 'stage' && (
         <div style={{ marginTop: 16 }}>
           <p style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 700, color: PD.text }}>{t("heroPhoto.carInFrontOfYou")}</p>
           {cars === null ? (
