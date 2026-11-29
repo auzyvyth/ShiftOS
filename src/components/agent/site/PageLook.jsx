@@ -43,7 +43,9 @@ export default function PageLook({ dark = false }) {
       /* ---------- DARK (PAGE-DARK, owner 2026-11-29): the seller's one Light | Dark switch ----------
          Only the tokens change; the seller's colour (--ink) is the same in both. The hero is a dark band already. */
       .ap.ap--pro[data-mode="dark"] { --k0: #0b0c0e; --k1: #131519; --k2: #1c1f24; --line: rgba(255,255,255,.1); --line2: rgba(255,255,255,.2);
-        --t1: #f4f5f7; --t2: rgba(244,245,247,.7); --t3: rgba(244,245,247,.48); color-scheme: dark; }
+        --t1: #f4f5f7; --t2: rgba(244,245,247,.72); --t3: rgba(244,245,247,.58); color-scheme: dark;
+        /* a faint light from the top in the seller's own colour, so the page is not one flat plane */
+        background: radial-gradient(900px 460px at 50% -120px, rgba(var(--ap-rgb, 220,38,38), .16), rgba(var(--ap-rgb, 220,38,38), 0) 72%), var(--k0); }
       .ap--pro[data-mode="dark"] * { scrollbar-color: #3a3d44 transparent; }
       .ap--pro[data-mode="dark"] .aph { --k0: #0a0a0b; --k1: #111113; --k2: #18181b; --line: rgba(255,255,255,.12); --line2: rgba(255,255,255,.22);
         --t1: #ffffff; --t2: rgba(255,255,255,.72); --t3: rgba(255,255,255,.5); }
@@ -57,6 +59,21 @@ export default function PageLook({ dark = false }) {
       .ap--pro[data-mode="dark"] .cfg { --c-line: rgba(255,255,255,.1); --c-line2: rgba(255,255,255,.2); --c-t1: #f4f5f7; --c-t2: rgba(244,245,247,.7); --c-t3: rgba(244,245,247,.48); }
       .ap--pro[data-mode="dark"] .cfg-shots button { background: var(--k1); }
       .ap--pro[data-mode="dark"] .bk-f em, .ap--pro[data-mode="dark"] .bk-ok em { color: #f87171; }
+      /* Depth by tone (three layers: page, card, control), never by border alone */
+      .ap--pro[data-mode="dark"] .ap-card, .ap--pro[data-mode="dark"] .ps-card, .ap--pro[data-mode="dark"] .ap-car, .ap--pro[data-mode="dark"] .pc,
+      .ap--pro[data-mode="dark"] .ps-help, .ap--pro[data-mode="dark"] .ps-model, .ap--pro[data-mode="dark"] .ps-dark .ps-card,
+      .ap--pro[data-mode="dark"] .bk-form, .ap--pro[data-mode="dark"] .ps-del { background: var(--k1);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 1px 2px rgba(0,0,0,.5), 0 14px 32px -12px rgba(0,0,0,.65); }
+      .ap--pro[data-mode="dark"] .ap-car:hover { border-color: var(--line2); box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 18px 36px -12px rgba(0,0,0,.75); }
+      .ap--pro[data-mode="dark"] .ap-ph, .ap--pro[data-mode="dark"] .ap-live-ph, .ap--pro[data-mode="dark"] .pc-ph { background: var(--k2); }
+      .ap--pro[data-mode="dark"] .ap-facts li, .ap--pro[data-mode="dark"] .ps-pill, .ap--pro[data-mode="dark"] .ps-towns button, .ap--pro[data-mode="dark"] .ps-q-o button,
+      .ap--pro[data-mode="dark"] .ps-steps button, .ap--pro[data-mode="dark"] .pc-car, .ap--pro[data-mode="dark"] .pc-seg, .ap--pro[data-mode="dark"] .pc-tabs,
+      .ap--pro[data-mode="dark"] .sb-rail button, .ap--pro[data-mode="dark"] .bk-f input, .ap--pro[data-mode="dark"] .bk-f select, .ap--pro[data-mode="dark"] .bk-phone,
+      .ap--pro[data-mode="dark"] .bk-chips button, .ap--pro[data-mode="dark"] .bk-days button, .ap--pro[data-mode="dark"] .ap-seg { background: var(--k2); }
+      /* ...but a PICKED control stays the seller's colour (the fill above must never beat it) */
+      .ap--pro[data-mode="dark"] :is(.sb-rail button[aria-selected="true"], .bk-chips button[aria-checked="true"], .bk-days button[aria-checked="true"],
+        .ps-q-o button[aria-checked="true"], .ps-towns button[aria-pressed="true"], .ps-steps button[aria-pressed="true"]) { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+      .ap--pro[data-mode="dark"] .pc-out, .ap--pro[data-mode="dark"] .bk-pass { box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 18px 44px -14px rgba(var(--ap-rgb, 220,38,38), .5); }
       /* What fits your budget (BudgetFinder) wears hex colours of its own */
       .ap--pro[data-mode="dark"] .bf-head, .ap--pro[data-mode="dark"] .bf-in input, .ap--pro[data-mode="dark"] .bf-note b, .ap--pro[data-mode="dark"] .bf-row,
       .ap--pro[data-mode="dark"] .bf-chips button { color: var(--t1); }
