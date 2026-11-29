@@ -2351,6 +2351,13 @@
           "title": "Download it",
           "body": "Tap Download poster. It saves to your phone, ready for WhatsApp status or TikTok."
         }
+      },
+      "assistant": {
+        "btn": {
+          "title": "Assistant",
+          "body": "Your day in one list: bookings to confirm, buyers who wrote, cars with no views. Only you see it.",
+          "badge": "NEW"
+        }
       }
     },
     "firstSale": {
