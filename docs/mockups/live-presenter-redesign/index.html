@@ -64,6 +64,29 @@ svg{display:block}
 .foot .f{position:absolute;top:24px;display:flex;gap:11px;align-items:center;font-size:10.5px;line-height:1.3;color:#cfd3de}
 .foot .f b{display:block;font-size:11px;font-weight:700;color:#fff}
 .foot .v{position:absolute;top:22px;width:1px;height:30px;background:rgba(255,255,255,.16)}
+
+.panel *{pointer-events:none}.panel .press{pointer-events:auto}
+.press{cursor:pointer;transition:transform .12s,filter .15s,background .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent;user-select:none}
+.press:hover{filter:brightness(1.18)}.press:active{transform:scale(.965)}
+.tile{transition:all .25s}
+.rebpill{left:487px;top:341px;height:22px;padding:0 10px;border-radius:11px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);font-size:9.5px;font-weight:800;letter-spacing:.08em;display:flex;align-items:center;color:#e9ecf3;transition:opacity .25s}
+#ov{left:12px;top:64px;width:725px;height:425px;border-radius:18px;background:rgba(8,10,16,.94);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transform:translateY(10px);transition:all .3s;padding:22px 28px;z-index:5}
+#ov.show{opacity:1;pointer-events:auto;transform:none}
+#ov h2{font-size:30px;font-weight:900;font-style:italic;margin-bottom:4px;position:static}
+#ov small{position:static;color:#aab0be;font-size:12px;letter-spacing:.12em;font-weight:700}
+#ov .row{display:flex;justify-content:space-between;padding:13px 4px;border-bottom:1px solid rgba(255,255,255,.08);font-size:17px;font-weight:600;position:static}
+#ov .row span:last-child{font-weight:800;position:static}#ov .row span{position:static}
+#ov table{border-collapse:collapse;width:100%;margin-top:14px;font-size:17px;position:static}
+#ov td,#ov th{padding:12px 8px;text-align:center;border-bottom:1px solid rgba(255,255,255,.08);position:static;font-weight:700}
+#ov th{color:#aab0be;font-size:12px;letter-spacing:.1em}#ov td.sel{background:rgba(224,23,15,.28);color:#fff;border-radius:6px}
+#ov .gift{display:flex;gap:14px;margin-top:20px;position:static}
+#ov .g{flex:1;border-radius:14px;padding:18px;background:linear-gradient(#1c212c,#12161f);border:1px solid rgba(255,255,255,.1);position:static}
+#ov .g b{display:block;font-size:30px;font-weight:900;color:#ff5a52;margin-bottom:6px;position:static}#ov .g span{font-size:13px;color:#cfd3de;position:static}
+.sc{left:15px;width:266px;height:62px;border-radius:12px;background:#171b24;display:flex;align-items:center;gap:12px;padding:0 12px}
+.sc.on{outline:1.5px solid #ff3a30;background:#201317}
+.sc .ic{position:static;width:44px;height:38px;border-radius:8px;background:#232938;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.sc .ic *{position:static}.sc div{position:static;font-size:13px;font-weight:700}.sc em{position:static;display:block;font-style:normal;font-size:10px;color:#9aa1b0;font-weight:500;margin-top:2px}
+#cap{position:fixed;left:0;right:0;bottom:4px;text-align:center;font-size:10.5px;color:#6b7280;pointer-events:none;z-index:9}
 </style></head><body>
 <div id="fit">
 
@@ -79,20 +102,20 @@ svg{display:block}
   <div class="abs sub" style="left:37px;top:175px;font-size:14px;letter-spacing:.42em">LIVE BOLDER</div>
   <div class="abs" style="left:37px;top:206px;width:52px;height:2px;background:linear-gradient(90deg,#e11b14,transparent)"></div>
   <div class="abs slash"></div>
-  <div class="abs lbl">MONTHLY COMMITMENT • 7 YEARS</div>
-  <div class="abs big"><span class="rm">RM</span><span class="n">1,602</span><small>/ month</small></div>
+  <div class="abs lbl" id="lbl">MONTHLY COMMITMENT • 7 YEARS</div>
+  <div class="abs big"><span class="rm">RM</span><span class="n" id="bigN">1,602</span><small>/ month</small></div>
 
-  <div class="abs tile" style="left:29px;width:205px"><div class="y">9 YEARS</div><div class="p"><s>RM</s>1,322</div></div>
-  <div class="abs tile hot" style="left:247px;width:207px"><div class="y">7 YEARS</div><div class="p"><s>RM</s>1,602</div></div>
+  <div class="abs tile" data-y="9" style="left:29px;width:205px"><div class="y">9 YEARS</div><div class="p"><s>RM</s>1,322</div></div>
+  <div class="abs tile hot" data-y="7" style="left:247px;width:207px"><div class="y">7 YEARS</div><div class="p"><s>RM</s>1,602</div></div>
   <div class="abs badge"><svg width="9" height="11" viewBox="0 0 24 24" fill="#ffb02e"><path d="M12 2c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>MOST POPULAR</div>
-  <div class="abs tile" style="left:466px;width:205px"><div class="y">5 YEARS</div><div class="p"><s>RM</s>2,111</div></div>
+  <div class="abs tile" data-y="5" style="left:466px;width:205px"><div class="y">5 YEARS</div><div class="p"><s>RM</s>2,111</div></div>
 
   <div class="abs dep">
     <svg class="t" style="left:26px;top:8px" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M4 8h14a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V8z"/><path d="M4 8l9-4 2 4"/><circle cx="16.5" cy="14" r="1.1" fill="#fff"/></svg>
     <div class="t" style="left:73px;top:8px;font-size:9px;letter-spacing:.02em;color:#d2d6e0">ESTIMATED DEPOSIT</div>
-    <div class="t" style="left:73px;top:21px;font-size:17px;font-weight:700">10%</div>
+    <div class="t" style="left:73px;top:21px;font-size:17px;font-weight:700" id="depPct">10%</div>
     <div class="vr" style="left:196px;top:7px;height:36px"></div>
-    <div class="t" style="left:219px;top:11px;font-size:22px;font-weight:800;letter-spacing:.01em"><span style="font-size:16px;margin-right:4px">RM</span>11,590</div>
+    <div class="t" style="left:219px;top:11px;font-size:22px;font-weight:800;letter-spacing:.01em"><span style="font-size:16px;margin-right:4px">RM</span><span id="depAmt">11,590</span></div>
     <div class="vr" style="left:381px;top:7px;height:36px"></div>
     <svg class="t" style="left:408px;top:9px" width="26" height="32" viewBox="0 0 24 28" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2l9 3v8c0 6-5 10-9 12-4-2-9-6-9-12V5z"/><path d="M8 13l3 3 5-6"/></svg>
     <div class="ft" style="left:443px;top:13px">Honda<br>Sensing</div>
@@ -101,7 +124,9 @@ svg{display:block}
     <svg class="t" style="left:610px;top:9px" width="26" height="32" viewBox="0 0 24 28" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="3" width="12" height="21" rx="2"/><path d="M6 8h6M15 10h3a2 2 0 012 2v8a1.5 1.5 0 003 0V9l-3-3"/></svg>
     <div class="ft" style="left:645px;top:13px">Fuel<br>Efficient</div>
   </div>
+  <div class="abs rebpill" id="reb">REBATE  -RM 3,000 INCLUDED</div>
   <div class="abs book">BOOK YOUR VIEWING TODAY</div>
+  <div class="abs" id="ov"></div>
 </div>
 
 <!-- ============ SALESMAN CONTROLLER ============ -->
@@ -113,55 +138,59 @@ svg{display:block}
   <svg style="left:262px;top:15px" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
 
   <div style="left:15px;top:52px;width:266px;height:33px;border-radius:10px;background:#191d27"></div>
-  <div style="left:15px;top:52px;width:134px;height:33px;border-radius:10px;background:#252a36"></div>
-  <div style="left:30px;top:83px;width:103px;height:2px;border-radius:1px;background:#9097a6"></div>
+  <div id="tabC" class="press" style="left:15px;top:52px;width:134px;height:33px;z-index:3"></div><div id="tabS" class="press" style="left:149px;top:52px;width:132px;height:33px;z-index:3"></div>
+  <div id="tabBg" style="left:15px;top:52px;width:134px;height:33px;border-radius:10px;background:#252a36;transition:left .2s"></div>
+  <div id="tabUl" style="left:30px;top:83px;width:103px;height:2px;border-radius:1px;background:#9097a6;transition:left .2s"></div>
   <svg style="left:44px;top:61px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 6h9M16 6h5M3 12h3M10 12h11M3 18h11M18 18h3"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg>
-  <div class="h" style="left:68px;top:60px;font-size:13px">Controller</div>
+  <div class="h" id="tcT" style="left:68px;top:60px;font-size:13px;pointer-events:none">Controller</div>
   <svg style="left:168px;top:61px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a9afbd" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"/></svg>
-  <div class="h" style="left:192px;top:60px;font-size:13px;color:#a9afbd;font-weight:500">Scenes</div>
+  <div class="h" id="tsT" style="left:192px;top:60px;font-size:13px;color:#a9afbd;font-weight:500;pointer-events:none">Scenes</div>
 
-  <div class="h" style="left:15px;top:105px">Select Vehicle</div>
-  <div class="box" style="left:15px;top:128px;width:266px;height:63px;background:#171b24"></div>
+  <div id="ctl" style="left:0;top:0;width:296px;height:618px">
+<div class="h" style="left:15px;top:105px">Select Vehicle</div>
+  <div class="box press" id="vcard" style="left:15px;top:128px;width:266px;height:63px;background:#171b24"></div>
   <div style="left:28px;top:140px;width:84px;height:42px;overflow:hidden"><img src="car.jpg" style="position:static;width:84px;height:44px;object-fit:cover" alt=""></div>
-  <div class="h" style="left:144px;top:140px;font-size:13px;font-weight:700">2026 Honda HR-V</div>
-  <div style="left:144px;top:158px;font-size:10.5px;color:#9aa1b0">Turbo V • New</div>
+  <div class="h" id="vName" style="left:144px;top:140px;font-size:13px;font-weight:700;pointer-events:none">2026 Honda HR-V</div>
+  <div id="vSub" style="left:144px;top:158px;font-size:10.5px;color:#9aa1b0;pointer-events:none">Turbo V • New</div>
   <svg style="left:261px;top:152px" width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
 
   <div class="h" style="left:15px;top:208px">Loan Tenure</div>
-  <div class="box cen" style="left:14px;top:226px;width:86px;height:46px"><span>5 Years</span><b><small style="font-size:11px">RM</small> 2,111</b></div>
-  <div class="box on cen" style="left:103px;top:226px;width:87px;height:46px"><span>7 Years</span><b><small style="font-size:11px">RM</small> 1,602</b></div>
-    <div class="box cen" style="left:194px;top:226px;width:87px;height:46px"><span>9 Years</span><b><small style="font-size:11px">RM</small> 1,322</b></div>
+  <div class="box cen press" data-y="5" style="left:14px;top:226px;width:86px;height:46px"><span>5 Years</span><b><small style="font-size:11px">RM</small> 2,111</b></div>
+  <div class="box on cen press" data-y="7" style="left:103px;top:226px;width:87px;height:46px"><span>7 Years</span><b><small style="font-size:11px">RM</small> 1,602</b></div>
+    <div class="box cen press" data-y="9" style="left:194px;top:226px;width:87px;height:46px"><span>9 Years</span><b><small style="font-size:11px">RM</small> 1,322</b></div>
 
   <div class="h" style="left:15px;top:286px">Deposit</div>
   <div style="left:15px;top:304px;width:266px;height:34px">
-    <div class="chip" style="left:0;width:64px">0%</div>
-    <div class="chip on" style="left:68px;width:64px">10%</div>
-    <div class="chip" style="left:136px;width:64px">20%</div>
-    <div class="chip" style="left:204px;width:62px">30%</div>
+    <div class="chip press" data-d="0" style="left:0;width:64px">0%</div>
+    <div class="chip press on" data-d="10" style="left:68px;width:64px">10%</div>
+    <div class="chip press" data-d="20" style="left:136px;width:64px">20%</div>
+    <div class="chip press" data-d="30" style="left:204px;width:62px">30%</div>
   </div>
 
-  <div class="box" style="left:15px;top:353px;width:266px;height:38px;background:#171b24"></div>
+  <div class="box press" id="rebRow" style="left:15px;top:353px;width:266px;height:38px;background:#171b24"></div>
   <svg style="left:26px;top:363px" width="20" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.3" fill="#fff"/></svg>
   <div class="h" style="left:58px;top:364px;font-size:12.5px;font-weight:500">Rebate / Promotion</div>
-  <div style="left:243px;top:365px;width:31px;height:17px;border-radius:9px;background:#e2160f"></div>
-  <div style="left:259px;top:367px;width:13px;height:13px;border-radius:50%;background:#fff"></div>
+  <div id="tgBg" style="left:243px;top:365px;width:31px;height:17px;border-radius:9px;background:#e2160f;transition:.2s;pointer-events:none"></div>
+  <div id="tgKnob" style="left:259px;top:367px;width:13px;height:13px;border-radius:50%;background:#fff;transition:.2s;pointer-events:none"></div>
 
-  <div class="btn red" style="top:406px"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M6 3l15 9-15 9z"/></svg><span>Switch to Next Vehicle</span></div>
-  <div class="btn out" style="top:449px"><svg width="18" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.7" fill="#fff"/><path d="M3 17l6-5 4 3 3-2 5 4"/></svg><span>Show Specifications</span></div>
-  <div class="btn out" style="top:490px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8c-2-5-6-4-5-1.5C7.5 8 12 8 12 8zM12 8c2-5 6-4 5-1.5C16.5 8 12 8 12 8z"/></svg><span>Show Promotion</span></div>
+  <div class="btn red press" id="bNext" style="top:406px"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M6 3l15 9-15 9z"/></svg><span>Switch to Next Vehicle</span></div>
+  <div class="btn out press" id="bSpec" style="top:449px"><svg width="18" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.7" fill="#fff"/><path d="M3 17l6-5 4 3 3-2 5 4"/></svg><span id="bSpecT">Show Specifications</span></div>
+  <div class="btn out press" id="bPromo" style="top:490px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8c-2-5-6-4-5-1.5C7.5 8 12 8 12 8zM12 8c2-5 6-4 5-1.5C16.5 8 12 8 12 8z"/></svg><span id="bPromoT">Show Promotion</span></div>
 
   <svg style="left:15px;top:541px" width="11" height="14" viewBox="0 0 24 24" fill="#c3c8d4"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
   <div style="left:32px;top:542px;font-size:9px;color:#aab0be">Quick Scenes</div>
   <div style="left:245px;top:542px;font-size:9px;color:#5b9bf2;font-weight:600">Manage</div>
-  <div class="th on" style="left:14px"><img src="car.jpg" style="position:static;width:100%;height:100%;object-fit:cover" alt=""></div>
+  <div class="th press on" data-s="showcase" style="left:14px"><img src="car.jpg" style="position:static;width:100%;height:100%;object-fit:cover" alt=""></div>
   <div class="thl" style="left:12px">Vehicle<br>Showcase</div>
-  <div class="th" style="left:81px;background:linear-gradient(135deg,#2a3a5a,#141925);display:flex"><svg style="position:static;margin:auto" width="26" height="28" viewBox="0 0 24 24" fill="none" stroke="#9db4e6" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h8"/></svg></div>
+  <div class="th press" data-s="compare" style="left:81px;background:linear-gradient(135deg,#2a3a5a,#141925);display:flex"><svg style="position:static;margin:auto" width="26" height="28" viewBox="0 0 24 24" fill="none" stroke="#9db4e6" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h8"/></svg></div>
   <div class="thl" style="left:79px">Payment<br>Comparison</div>
-  <div class="th" style="left:148px;display:flex"><svg style="position:static;margin:auto" width="24" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8l1.2 1.2L11 7.5M8 13l1.2 1.2L11 12.5M13 9h3M13 14h3"/></svg></div>
+  <div class="th press" data-s="specs" style="left:148px;display:flex"><svg style="position:static;margin:auto" width="24" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8l1.2 1.2L11 7.5M8 13l1.2 1.2L11 12.5M13 9h3M13 14h3"/></svg></div>
   <div class="thl" style="left:146px">Specifications</div>
-  <div class="th" style="left:215px;background:radial-gradient(circle at 60% 70%,#5a2a10,#141925);display:flex"><svg style="position:static;margin:auto" width="30" height="30" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="11" rx="1" fill="#f2a62c"/><rect x="2" y="7" width="20" height="4" rx="1" fill="#ffbf47"/><rect x="10.5" y="7" width="3" height="14" fill="#e0540f"/><path d="M12 7c-3-5-7-3-5 0M12 7c3-5 7-3 5 0" fill="none" stroke="#e0540f" stroke-width="1.6"/></svg></div>
+  <div class="th press" data-s="promo" style="left:215px;background:radial-gradient(circle at 60% 70%,#5a2a10,#141925);display:flex"><svg style="position:static;margin:auto" width="30" height="30" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="11" rx="1" fill="#f2a62c"/><rect x="2" y="7" width="20" height="4" rx="1" fill="#ffbf47"/><rect x="10.5" y="7" width="3" height="14" fill="#e0540f"/><path d="M12 7c-3-5-7-3-5 0M12 7c3-5 7-3 5 0" fill="none" stroke="#e0540f" stroke-width="1.6"/></svg></div>
   <div class="thl" style="left:213px">Promotion</div>
+  </div>
   <svg style="left:285px;top:569px" width="6" height="9" viewBox="0 0 6 9" fill="#888"><path d="M0 0l6 4.5L0 9z"/></svg>
+<div id="scn" style="display:none;left:0;top:0;width:296px;height:618px"></div>
 </div>
 
 <!-- ============ FOOTER ============ -->
@@ -175,9 +204,64 @@ svg{display:block}
   <div style="position:absolute;left:902px;top:51px;font-size:12px;color:#e8eaf0;font-weight:500">Drive Your Sales Further</div>
 </div>
 </div>
+<div id="cap">Click-through mockup: figures are sample numbers (7.54% EIR, bank decides), car photo is a placeholder.</div>
 <script>
+
+const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)];
+const VEH=[{n:'2026 Honda HR-V',sub:'Turbo V • New',price:115900,spec:[['Engine','1.5L VTEC Turbo'],['Power','181 hp'],['Transmission','CVT'],['Seats','5'],['Safety','Honda Sensing, 6 airbags'],['Warranty','5 years']]},
+{n:'2026 Honda HR-V',sub:'S • New',price:99900,spec:[['Engine','1.5L i-VTEC'],['Power','121 hp'],['Transmission','CVT'],['Seats','5'],['Safety','Honda Sensing, 6 airbags'],['Warranty','5 years']]},
+{n:'2026 Honda HR-V',sub:'e:HEV RS • New',price:124900,spec:[['Engine','1.5L Hybrid e:HEV'],['Power','131 hp'],['Transmission','e-CVT'],['Seats','5'],['Safety','Honda Sensing, 6 airbags'],['Warranty','5 years']]}];
+const EIR=.0754,REBATE=3000,fmt=n=>Math.round(n).toLocaleString('en-US');
+const pm=(L,n)=>{const i=EIR/12;return L*i/(1-Math.pow(1+i,-n))};
+const S={v:0,y:7,d:10,reb:true,scene:'showcase',tab:'c'};
+const net=()=>VEH[S.v].price+(S.reb?0:REBATE);
+const dep=()=>Math.round(net()*S.d/100/10)*10;
+const mo=y=>pm(net()-dep(),y*12);
+let shown=1602,raf;
+function roll(to){cancelAnimationFrame(raf);const f=shown,t0=performance.now();(function st(t){const k=Math.min(1,(t-t0)/380),e=1-Math.pow(1-k,3);shown=f+(to-f)*e;$('#bigN').textContent=fmt(shown);if(k<1)raf=requestAnimationFrame(st)})(t0)}
+function render(){
+ const m={5:mo(5),7:mo(7),9:mo(9)};
+ $('#lbl').textContent='MONTHLY COMMITMENT • '+S.y+' YEARS';roll(m[S.y]);
+ $$('.tile').forEach(t=>{const y=+t.dataset.y;t.classList.toggle('hot',y===S.y);$('.p',t).innerHTML='<s>RM</s>'+fmt(m[y])});
+ $$('.box[data-y]').forEach(b=>{const y=+b.dataset.y;b.classList.toggle('on',y===S.y);$('b',b).innerHTML='<small style="font-size:11px">RM</small> '+fmt(m[y])});
+ $$('.chip[data-d]').forEach(c=>c.classList.toggle('on',+c.dataset.d===S.d));
+ $('#depPct').textContent=S.d?S.d+'%':'None';$('#depAmt').textContent=fmt(dep());
+ $('#vName').textContent=VEH[S.v].n;$('#vSub').textContent=VEH[S.v].sub;
+ $('#tgBg').style.background=S.reb?'#e2160f':'#3a4050';$('#tgKnob').style.left=S.reb?'259px':'247px';
+ $('#reb').style.opacity=S.reb?1:0;
+ $('#bSpecT').textContent=S.scene==='specs'?'Hide Specifications':'Show Specifications';
+ $('#bPromoT').textContent=S.scene==='promo'?'Hide Promotion':'Show Promotion';
+ $$('.th').forEach(t=>t.classList.toggle('on',t.dataset.s===S.scene));
+ const ov=$('#ov');
+ if(S.scene==='showcase'){ov.classList.remove('show')}else{
+  const V=VEH[S.v];let h='';
+  if(S.scene==='specs')h='<small>SPECIFICATIONS</small><h2>'+V.n+' '+V.sub.split(' •')[0]+'</h2>'+V.spec.map(r=>'<div class="row"><span style="color:#aab0be">'+r[0]+'</span><span>'+r[1]+'</span></div>').join('');
+  if(S.scene==='promo')h='<small>PROMOTION</small><h2>This month only</h2><div class="gift"><div class="g"><b>RM 3,000</b><span>Rebate, already in the price</span></div><div class="g"><b>FREE</b><span>First service</span></div><div class="g"><b>0%</b><span>Admin fee</span></div></div><p style="position:static;margin-top:16px;font-size:11px;color:#8b92a1">Sample promotions for the mockup.</p>';
+  if(S.scene==='compare'){const ds=[0,10,20,30];h='<small>PAYMENT COMPARISON</small><h2>Monthly by deposit</h2><table><tr><th></th>'+ds.map(d=>'<th>'+d+'% DEPOSIT</th>').join('')+'</tr>'+[5,7,9].map(y=>'<tr><th>'+y+' YEARS</th>'+ds.map(d=>{const dp=Math.round(net()*d/100/10)*10;return '<td class="'+(y===S.y&&d===S.d?'sel':'')+'">RM '+fmt(pm(net()-dp,y*12))+'</td>'}).join('')+'</tr>').join('')+'</table><p style="position:static;margin-top:16px;font-size:11px;color:#8b92a1">'+S.y+'-year highlighted row follows the controller. The bank decides the final rate.</p>'}
+  ov.innerHTML=h;ov.classList.add('show')}
+ // scenes tab
+ const sc=[['showcase','Vehicle Showcase','The big price screen'],['compare','Payment Comparison','Monthly by deposit'],['specs','Specifications','What the car has'],['promo','Promotion','This month\'s offer']];
+ $('#scn').innerHTML=sc.map((r,i)=>'<div class="sc press'+(S.scene===r[0]?' on':'')+'" data-s="'+r[0]+'" style="top:'+(110+i*72)+'px"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8"/></svg></span><span style="position:static"><div>'+r[1]+'</div><em>'+r[2]+'</em></span></div>').join('')+'<div style="left:15px;top:98px;font-size:10px;color:#8b92a1;position:absolute;top:96px;display:none"></div>';
+ $('#tabBg').style.left=S.tab==='c'?'15px':'149px';$('#tabUl').style.left=S.tab==='c'?'30px':'164px';
+ $('#tcT').style.color=S.tab==='c'?'#fff':'#a9afbd';$('#tsT').style.color=S.tab==='s'?'#fff':'#a9afbd';
+ $('#ctl').style.display=S.tab==='c'?'':'none';$('#scn').style.display=S.tab==='s'?'':'none';
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-y],[data-d],[data-s],#rebRow,#bNext,#bSpec,#bPromo,#vcard,#tabC,#tabS,#ov');if(!t)return;
+ if(t.id==='ov'){S.scene='showcase'}
+ else if(t.dataset.y&&!t.classList.contains('tile')||t.classList.contains('tile')&&t.dataset.y)S.y=+t.dataset.y;
+ else if(t.dataset.d!=null&&t.dataset.d!=='')S.d=+t.dataset.d;
+ else if(t.dataset.s)S.scene=t.dataset.s;
+ else if(t.id==='rebRow')S.reb=!S.reb;
+ else if(t.id==='bNext'||t.id==='vcard'){S.v=(S.v+1)%VEH.length;S.scene='showcase'}
+ else if(t.id==='bSpec')S.scene=S.scene==='specs'?'showcase':'specs';
+ else if(t.id==='bPromo')S.scene=S.scene==='promo'?'showcase':'promo';
+ else if(t.id==='tabC')S.tab='c';else if(t.id==='tabS')S.tab='s';
+ render();
+});
+render();shown=mo(7);$('#bigN').textContent=fmt(shown);
 const f=document.getElementById('fit');
-function fit(){const s=Math.min(innerWidth/1080,innerHeight/718);f.style.transform='scale('+s+')'}
+function fit(){const p=innerHeight>innerWidth*1.1;const s=p?Math.min(innerHeight/1080,innerWidth/718):Math.min(innerWidth/1080,innerHeight/718);f.style.transform=(p?'rotate(90deg) ':'')+'scale('+s+')'}
 fit();addEventListener('resize',fit);
 </script>
 </body></html>
