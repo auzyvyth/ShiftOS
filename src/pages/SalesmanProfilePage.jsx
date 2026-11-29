@@ -899,7 +899,9 @@ export default function SalesmanProfilePage() {
     hasReviews && { key: 'rating', n: reviewSummary.avg.toFixed(1), suffix: '/5', l: `${reviewSummary.count} review${reviewSummary.count === 1 ? '' : 's'}` },
   ].filter(Boolean);
 
-  const pro = pageAccent(profile);
+  // PAGE-DARK (owner, 2026-11-29): the seller's Light | Dark switch (page_site.mode); a Lite page is never themed.
+  const pageMode = cleanSite(siteRaw).mode === 'dark' ? 'dark' : 'light';
+  const pro = pageAccent(profile, pageMode);
   // ── Main-column sections. A Lite page keeps its order (recently sold, map,
   // reviews). A Premium page reads like a person after the cars (PAGE-PRO 2):
   // About me, Why buy from me, Track record (recently sold + reviews), Find me.
@@ -1727,7 +1729,7 @@ export default function SalesmanProfilePage() {
       {/* PAGE-PRO (2026-11-01): a Premium page gets its own look, a Lite page
           keeps the standard one (owner: "glow up Premium", Lite unchanged).
           The seller's colour comes from pageAccent (src/utils/pageAccent.js). */}
-      <div className={pro ? 'ap ap--pro' : 'ap'} style={pro ? paletteVars(pro) : undefined}>
+      <div className={pro ? 'ap ap--pro' : 'ap'} data-mode={pro ? pageMode : undefined} style={pro ? paletteVars(pro) : undefined}>
         {/* The strip below is FIXED, so it sat on top of the page's own Back / Share / Dashboard /
             Live presentation buttons (owner, 2026-11-27: "they are gone"). This spacer, the strip's
             own height, moves the page down while the strip shows. */}
@@ -1757,7 +1759,7 @@ export default function SalesmanProfilePage() {
           {/* Cover: the agent's own photo, else the sky-to-sand fallback with the
               marketplace's warm wave bands (colour lives here and nowhere else). */}
           {pro && <SiteStyle />}
-          {pro && <PageLook />}
+          {pro && <PageLook dark={pageMode === 'dark'} />}
           {pro ? heroPro : <div className="ap-cover">
             {profile.cover_url ? (
               <img src={cdnImg(profile.cover_url, 1280, 72)} srcSet={cdnSrcSet(profile.cover_url, [640, 960, 1280], 72)} sizes="100vw" alt="" style={{ objectPosition: coverObjectPosition(profile.cover_url) }} />

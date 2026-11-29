@@ -2142,6 +2142,11 @@ price (owner, 2026-10-25: no cap, same as the card). A tap opens WhatsApp via `/
 budget in the text (tracked as `whatsapp_click`, `metadata.source = 'budget_finder'`). Never word
 a fit as approval; the fine print always says the bank decides.
 
+  **Dark mode (PAGE-DARK, owner 2026-11-29):** the seller's ONE Light | Dark switch (Settings > Your page > "Page look", saves on tap) is
+  `page_site.mode: "dark"` (light = default, not written; the DB check ignores unknown keys, no migration). The page puts `data-mode` on `.ap--pro`;
+  `PageLook.jsx` swaps ONLY the `--k*/--t*/--line*` tokens (the dark block sits above "Type"). `pagePalette(hex, "dark")` keeps the seller's colour
+  exactly, except a colour too dark to show on a dark card (navy, near-black) is lifted until it shows (3:1), and the colour as TEXT is lightened to 4.5:1.
+  A new colour on the Premium page = a token, never a hex (BudgetFinder's `.bf-*` hex colours have dark overrides in PageLook: a new hex there needs one too).
 ## Agent page Share + link preview (SHARE-1, 2026-10-25)
 The Share button on `/s/:slug` (`sharePage`, SalesmanProfilePage.jsx) opens the phone's share
 sheet (copies the link on desktop). The preview WhatsApp/Facebook show is `api/agent-card.js`,

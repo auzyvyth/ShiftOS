@@ -23,6 +23,8 @@ export const PAGE_COLOR_PRESETS = ["#DC2626", "#E8590C", "#CA8A04", "#15803D", "
 
 const INK = [15, 17, 21];          // #0F1115, the page's near-black
 const PAGE_BG = [233, 235, 239];   // #E9EBEF, the Premium page canvas (the harder of page + white card)
+const CARD_DARK = [19, 21, 25];    // #131519, a card on the dark page
+const PAGE_BG_DARK = [31, 34, 40]; // #1F2228, the lightest surface on the dark page (cards are #131519, the page #0B0C0E): text must read on it
 const ON_WHITE_MIN = 3;            // white text on the colour: WCAG AA for bold text (buttons are bold)
 const TEXT_MIN = 4.5;              // the colour as text on the page: WCAG AA body text
 
@@ -53,8 +55,14 @@ export function chosenPageColor(profile) {
 }
 
 // Every shade the page needs, from one hex. Junk in = Drevo red out.
-export function pagePalette(hex) {
-  const base = hexToRgb(cleanHex(hex)) || hexToRgb(PAGE_COLOR_DEFAULT);
+// mode "dark" (PAGE-DARK, owner 2026-11-29) only changes `text`: the colour as WORDS on the dark page, lightened
+// until it reads. Everything else (accent, shades, `on`, `inv`) is the same in both modes: `inv` is written on a
+// white tile, so it stays the light-page shade.
+export function pagePalette(hex, mode = "light") {
+  let base = hexToRgb(cleanHex(hex)) || hexToRgb(PAGE_COLOR_DEFAULT);
+  // A colour too dark to show as a button on the dark page (navy, near-black) is lifted just until it shows (3:1
+  // on a card). Every other colour is used exactly as picked.
+  if (mode === "dark") for (let i = 0; i < 40 && contrast(base, CARD_DARK) < 3; i++) base = mix(base, [255, 255, 255], 0.08);
   const white = [255, 255, 255];
   const lightText = contrast(base, white) >= ON_WHITE_MIN;
   const on = lightText ? white : INK;
@@ -65,6 +73,10 @@ export function pagePalette(hex) {
   for (let i = 0; i < 40 && contrast(text, PAGE_BG) < TEXT_MIN; i++) text = mix(text, [0, 0, 0], 0.06);
   // On a white `on`, write the readable text shade; on a near-black `on`, the colour itself (it is light).
   const inv = lightText ? text : base;
+  if (mode === "dark") {
+    text = base;
+    for (let i = 0; i < 40 && contrast(text, PAGE_BG_DARK) < TEXT_MIN; i++) text = mix(text, white, 0.08);
+  }
   const rgb = base.map(clamp).join(",");
   return {
     accent: toHex(base),
@@ -97,7 +109,7 @@ export function gradientTheme(hex) {
 }
 
 // The palette for the page, or null for a basic (Lite) page, which keeps the standard look.
-export function pageAccent(profile) {
+export function pageAccent(profile, mode = "light") {
   if (!profile || profile.page_basic) return null;
-  return pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT);
+  return pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT, mode);
 }
