@@ -148,3 +148,9 @@ The owner's words: "like somebody is holding the camera, can't be too stable, bu
 4. Motion blur only from camera speed, capped at 1.1 px. More looked like a focus miss.
 5. The cursor fades out once its job is done (it sat on top of the result line).
 6. Record at deviceScaleFactor 2 (2880x1800) so a 3x push stays sharp.
+
+**Swing between the tap and the answer (Live studio ad shot "one tap", `src/studio/StudioScene.jsx`)**
+Camera keys `[time, focus x, scale, screen top]`, each a spring from the last `{damping 17, stiffness 90,
+mass 0.9}`: push onto the button ~0.45 s before the tap, swing to the stage's number 0.25 s after it. While
+zoomed, pin the screen's top edge at y >= 430 so the headline keeps white behind it. Pan blur <= 0.9 px:
+1.6 px made every swing look out of focus. A table must be fully in frame (it was cut at s 2.05).

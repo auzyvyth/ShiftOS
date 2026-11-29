@@ -5,6 +5,7 @@ import { FPS, W, H, DUR, sec } from './lib';
 import { RenewalsAd, R_DUR } from './renewals/Renewals';
 import { StudioBudget, SB_DUR } from './studio/StudioBudget';
 import { StudioBrands, SBR_DUR } from './studio/StudioBrands';
+import { StudioScene, SSC_DUR } from './studio/StudioScene';
 
 export const Root = () => (
   <>
@@ -16,5 +17,7 @@ export const Root = () => (
     <Composition id="StudioBudget-en" component={StudioBudget} durationInFrames={sec(SB_DUR)} fps={FPS} width={W} height={H} defaultProps={{ lang: 'en' }} />
     <Composition id="StudioBrands-ms" component={StudioBrands} durationInFrames={sec(SBR_DUR)} fps={FPS} width={W} height={H} defaultProps={{ lang: 'ms' }} />
     <Composition id="StudioBrands-en" component={StudioBrands} durationInFrames={sec(SBR_DUR)} fps={FPS} width={W} height={H} defaultProps={{ lang: 'en' }} />
+    <Composition id="StudioScene-ms" component={StudioScene} durationInFrames={sec(SSC_DUR)} fps={FPS} width={W} height={H} defaultProps={{ lang: 'ms' }} />
+    <Composition id="StudioScene-en" component={StudioScene} durationInFrames={sec(SSC_DUR)} fps={FPS} width={W} height={H} defaultProps={{ lang: 'en' }} />
   </>
 );

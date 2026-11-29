@@ -81,7 +81,7 @@ card hits at 12 and 19. No voice-over. Target -14 LUFS.
 | 1 | Budget: cursor to the stage field, push in, type RM 2300, pull back to the 16 cars that fit | APPROVED (`StudioBudget`) |
 | 2 | Before/after: Classic calculator, red wipe, the studio | to do |
 | 3 | The stage (pentas): "Perodua je? Jangan risau, kami ada-", Next car swaps Myvi > X50 > City > Vios > J7 on desktop, brand word lands per swap, whip-pan to the phone stage for the last car (`StudioBrands`) | sent for OK |
-| 4 | Tapping around up close (tenure, deposit, Next car, a scene) | to do |
+| 4 | "Satu tekan. Penonton terus nampak.": tap 9 years / 20% on the controller, camera swings to the stage's monthly rolling, then Payment Comparison opens and the camera pushes onto the table (`StudioScene`) | sent for OK |
 | 5 | EN/BM flip on the stage | to do |
 | 6 | Phone: the controller in hand, the clean stage | to do |
 How to rebuild: harness `?dark=1&cars=all` from a staging checkout, `node harness/record-studio.cjs sbudget <lang>`,
@@ -89,3 +89,6 @@ copy the clicks JSON to `src/studio/`, fonts from `@fontsource/outfit` into `pub
 
 Owner's rules for every shot (2026-11-29): ALWAYS the desktop view; the phone only as the last beat of a shot,
 and on the phone it is always the stage (pentas), never the controller. Frame the stage, not the controller.
+
+Owner (2026-11-29, after shot 3's test): drop the phone whip from the stage shot. The phone belongs at the END of
+the whole video, with the CTA. Do not re-edit the stage shot now; do it when the full video is assembled.

@@ -25,6 +25,16 @@ const TAKES = {
     async setup() {},
     steps: [1.2, 2.2, 3.2, 4.2].map((at, i) => [at, (p) => p.locator('button.ls-btn.red', { hasText: new RegExp(`^#${i + 2}`) })]),
   },
+  // "One tap, viewers see it": on the Myvi, 9 years, then 20% deposit, then the Payment Comparison scene.
+  sscene: {
+    dur: 7.0, cars: 'brands',
+    async setup() {},
+    steps: [
+      [1.0, (p) => p.locator('.ls-panel button.ls-box', { hasText: /^9 / })],
+      [2.1, (p) => p.locator('.ls-panel button.ls-chip', { hasText: /^20%$/ })],
+      [3.4, (p) => p.locator('.ls-panel button.ls-q').first()],
+    ],
+  },
   // The last car (Jaecoo J7, #5) on the phone's portrait stage.
   sbrandsphone: {
     dur: 3.0, cars: 'brands', vw: 390, vh: 844, dsf: 3,
