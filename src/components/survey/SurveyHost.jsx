@@ -22,7 +22,7 @@ const snoozeKey = (uid, sid) => `xd_survey_snooze_${uid}_${sid}`;
 const font = 'var(--xd-font-body, Outfit, system-ui, sans-serif)';
 
 // Dark, like the seller panels: Premium's tokens (src/theme/tokens.js premiumDark). Depth by tone, no borders,
-// the picked answer is the light fill, red only on the one Send button.
+// the picked answer is the light fill, red on the picked stars and the one Send button.
 const D = premiumDark;
 const chip = (on) => ({
   minHeight: 46, padding: '0 20px', borderRadius: 999, fontSize: 15, fontWeight: 600, cursor: 'pointer', fontFamily: font, border: 'none',
@@ -87,7 +87,7 @@ export function SurveySheet({ survey, lang, onClose, onSnooze, onNever }) {
                       <button key={n} type="button" role="radio" aria-checked={vals[q.id] === n} aria-label={c.star(n)}
                         onClick={() => set(q.id, vals[q.id] === n ? null : n)}
                         style={{ width: 50, height: 50, borderRadius: D.radius.row, border: 'none', cursor: 'pointer', fontSize: 24, lineHeight: 1,
-                          background: (vals[q.id] || 0) >= n ? D.text : D.raised, color: (vals[q.id] || 0) >= n ? '#0b0c0f' : D.textMuted }}>
+                          background: (vals[q.id] || 0) >= n ? D.accent : D.raised, color: (vals[q.id] || 0) >= n ? D.onAccent : D.textMuted }}>
                         ★
                       </button>
                     ))}
