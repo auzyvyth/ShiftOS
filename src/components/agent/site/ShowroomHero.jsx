@@ -14,43 +14,52 @@ import { useNewCarInfos } from '../../newcar/NewCarListingInfo';
 // business card's ring uses), so the arrows page through the models they actually sell.
 
 const CSS = `
-.sr { position: relative; overflow: clip; color: #fff; background:
+/* Full bleed: the band runs edge to edge of the screen, its content keeps the page's width. */
+.ap .aph.sr { position: relative; width: 100vw; margin: 0 0 0 calc(50% - 50vw); border-radius: 0; overflow: clip; color: #fff; background:
   linear-gradient(115deg, transparent 52%, rgba(255,255,255,.07) 62%, transparent 63%),
+  radial-gradient(1100px 520px at 72% 28%, rgba(var(--ap-rgb, 220,38,38), .16), transparent 70%),
   radial-gradient(900px 480px at 70% 30%, rgba(255,255,255,.06), transparent 70%), #0a0b0f; }
-.sr-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 62px 18px 0; }
-.sr-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.sr-chip { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 12px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); font-size: 14px; font-weight: 500; color: rgba(255,255,255,.9); white-space: nowrap; max-width: 100%; }
-.sr-chip img { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; }
-.sr-chip svg { width: 14px; height: 14px; flex: none; }
-.sr .sr-brand { color: #fff; margin: 22px 0 0; font-size: 17px; letter-spacing: .42em; font-weight: 700; font-style: italic; text-transform: uppercase; }
-.sr .sr-model { color: #fff; margin: 0; font: italic 900 clamp(64px, 20vw, 112px)/.95 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.02em; overflow-wrap: anywhere; }
-.sr-line { margin: 10px 0 0; font-size: 17px; color: rgba(255,255,255,.62); }
-.sr-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 20px; }
-.sr-tile { min-width: 0; padding: 12px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); }
+.sr-wrap { position: relative; max-width: 1400px; margin: 0 auto; }
+.sr-in { display: grid; grid-template-columns: minmax(0, 1fr); padding: 64px 18px 0; }
+.sr-text { display: contents; }
+.sr-id { order: 0; display: flex; align-items: center; gap: 16px; }
+.sr-av { position: relative; flex: none; width: 92px; height: 92px; }
+.sr-av > img, .sr-av > i { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font: italic 900 38px/1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-style: italic; background: #15171c; color: #fff; box-shadow: 0 0 0 3px #0a0b0f, 0 0 0 5px var(--ap-a, #dc2626), 0 14px 30px rgba(0,0,0,.5); }
+.sr-av svg { position: absolute; right: -2px; bottom: 2px; width: 28px; height: 28px; padding: 4px; border-radius: 50%; background: #fff; color: #0f1115; box-shadow: 0 0 0 3px #0a0b0f; }
+.sr .sr-name { margin: 0; color: #fff; font: italic 900 clamp(34px, 9.5vw, 46px)/1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.sr-role { margin: 6px 0 0; font-size: 14px; font-weight: 500; letter-spacing: .02em; color: rgba(255,255,255,.65); }
+.sr-tiles { order: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.sr-tile { min-width: 0; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); }
 .sr-tile b { display: block; font-size: 18px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sr-tile b i { font-style: normal; font-size: 13px; font-weight: 400; color: rgba(255,255,255,.6); }
 .sr-tile small { display: block; margin-top: 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.6); }
-.sr-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 18px; font-size: 14px; color: rgba(255,255,255,.62); }
+.sr-meta { order: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 18px; font-size: 14px; color: rgba(255,255,255,.62); }
 .sr-meta span { display: inline-flex; align-items: center; gap: 8px; }
 .sr-meta b { font-weight: 500; color: #fff; }
 .sr-meta svg { width: 18px; height: 18px; flex: none; }
-.sr-cta { display: flex; gap: 10px; margin-top: 20px; }
+.sr-cta { order: 4; display: flex; gap: 10px; margin-top: 20px; }
 .sr-cta .ap-btn { height: 52px; border-radius: 30px; font-size: 16px; }
-.sr-sl { display: none; }
 .sr-save { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 52px; width: 52px; padding: 0; border-radius: 30px; border: 1.5px solid rgba(255,255,255,.5); background: transparent; color: #fff; font: 600 16px inherit; font-family: inherit; cursor: pointer; }
-.sr-stage { position: relative; order: -1; height: clamp(240px, 64vw, 300px); margin: 0 -18px 4px; }
-.sr-car { position: absolute; inset: 6px 56px 78px; display: flex; align-items: flex-end; justify-content: center; }
-.sr-car img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 22px 22px rgba(0,0,0,.55)); animation: sr-in .5s ease both; }
+.sr-sl { display: none; }
+/* The stage: the model's name stands beside the car, the car overlaps its last letters. */
+.sr-stage { position: relative; order: 1; height: clamp(300px, 80vw, 360px); margin: 6px -18px 18px; }
+.sr-title { position: absolute; z-index: 1; left: 18px; top: 6px; max-width: 70%; pointer-events: none; }
+.sr-title span { display: flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: .38em; font-weight: 700; font-style: italic; text-transform: uppercase; color: rgba(255,255,255,.85); }
+.sr-title span img { width: 30px; height: auto; letter-spacing: 0; }
+.sr .sr-title b { display: block; margin-top: 2px; color: #fff; font: italic 900 clamp(48px, 15vw, 72px)/.92 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.03em; overflow-wrap: anywhere; text-shadow: 0 6px 30px rgba(0,0,0,.45); }
+.sr-title em { display: block; margin-top: 8px; font-style: normal; font-size: 14px; color: rgba(255,255,255,.65); }
+.sr-ghost { position: absolute; z-index: 0; left: 0; right: 0; top: 70px; text-align: center; font: italic 900 clamp(110px, 38vw, 190px)/1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.05); white-space: nowrap; overflow: hidden; pointer-events: none; user-select: none; }
+.sr-car { position: absolute; z-index: 2; inset: 62px 40px 84px 90px; display: flex; align-items: flex-end; justify-content: center; }
+.sr-car img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 26px 24px rgba(0,0,0,.6)); animation: sr-in .5s ease both; }
 @keyframes sr-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .sr-car img { animation: none; } }
-.sr-floor { position: absolute; left: 14%; right: 14%; bottom: 70px; height: 36px; background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.14), transparent 70%); }
-.sr-arrow { position: absolute; top: 40%; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.6); background: rgba(0,0,0,.35); color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; }
+.sr-floor { position: absolute; z-index: 1; left: 10%; right: 8%; bottom: 74px; height: 40px; background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.16), transparent 70%); }
+.sr-arrow { position: absolute; z-index: 3; top: 52%; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.6); background: rgba(0,0,0,.35); color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; }
 .sr-arrow.p { left: 10px; } .sr-arrow.n { right: 10px; }
-.sr-dots { position: absolute; left: 0; right: 0; bottom: 6px; display: flex; justify-content: center; gap: 8px; }
+.sr-dots { position: absolute; z-index: 3; left: 0; right: 0; bottom: 6px; display: flex; justify-content: center; gap: 8px; }
 .sr-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 4px; background: rgba(255,255,255,.3); cursor: pointer; }
 .sr-dots button[aria-current="true"] { width: 22px; background: #fff; }
-.sr-logo { display: none; }
-.sr-price { position: absolute; left: 18px; bottom: 26px; }
+.sr-price { position: absolute; z-index: 3; left: 18px; bottom: 26px; }
 .sr-price small { display: block; font-size: 13px; font-style: italic; color: rgba(255,255,255,.62); }
 .sr-price b { font: italic 800 clamp(30px, 9vw, 40px)/1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-variant-numeric: tabular-nums; }
 .sr-facts { display: none; }
@@ -66,23 +75,29 @@ const CSS = `
 .sr-tabs button[aria-pressed="true"] { color: #fff; font-weight: 600; }
 .sr-tabs button[aria-pressed="true"]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--ap-a, #dc2626); }
 @media (min-width: 900px) {
-  .sr-in { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); column-gap: 24px; padding: 70px 54px 0; min-height: 520px; }
-  .sr-brand { margin-top: 30px; font-size: 24px; }
-  .sr-model { font-size: clamp(88px, 8vw, 112px); }
-  .sr-tiles { margin-top: 30px; gap: 12px; }
+  .sr-in { grid-template-columns: minmax(0, 500px) minmax(0, 1fr); column-gap: 24px; padding: 84px 54px 0; min-height: 560px; align-items: center; }
+  .sr-av { width: 128px; height: 128px; } .sr-av > i { font-size: 52px; } .sr-av svg { width: 34px; height: 34px; }
+  .sr-id { gap: 22px; }
+  .sr .sr-name { font-size: clamp(46px, 4.4vw, 64px); }
+  .sr-role { font-size: 15px; }
+  .sr-tiles { gap: 12px; }
   .sr-tile { padding: 14px 16px; } .sr-tile b { font-size: 20px; }
   .sr-meta { margin-top: 26px; font-size: 15px; }
-  .sr-sl { display: inline; } .sr-save { width: auto; padding: 0 22px; }
   .sr-cta { margin-top: 30px; } .sr-cta .ap-btn { font-size: 18px; height: 58px; max-width: 320px; } .sr-save { height: 58px; font-size: 18px; }
-  .sr-text { grid-column: 1; grid-row: 1; }
-  .sr-stage { order: 0; grid-column: 2; grid-row: 1; height: auto; min-height: 480px; margin: 0; }
-  .sr-car { inset: 0 70px 90px 20px; }
-  .sr-floor { bottom: 82px; }
-  .sr-arrow { top: 42%; width: 52px; height: 52px; } .sr-arrow.p { left: 0; } .sr-arrow.n { right: 6px; }
-  .sr-dots { bottom: 96px; }
-  .sr-logo { display: block; position: absolute; right: 0; top: 0; width: 92px; opacity: .9; }
-  .sr-price { left: 20px; bottom: 6px; } .sr-price small { font-size: 19px; } .sr-price b { font-size: 52px; }
-  .sr-facts { display: flex; position: absolute; right: 6px; bottom: 8px; }
+  .sr-sl { display: inline; } .sr-save { width: auto; padding: 0 22px; }
+  .sr-text { display: block; grid-column: 1; grid-row: 1; }
+  .sr-tiles, .sr-meta, .sr-cta { order: 0; }
+  .sr-tiles { margin-top: 30px; }
+  .sr-stage { order: 0; grid-column: 2; grid-row: 1; height: 540px; margin: 0; }
+  .sr-title { left: 4px; top: 14px; } .sr-title span { font-size: 18px; } .sr-title span img { width: 42px; }
+  .sr .sr-title b { font-size: clamp(84px, 8vw, 124px); }
+  .sr-ghost { top: 150px; font-size: clamp(180px, 17vw, 280px); }
+  .sr-car { inset: 70px 20px 96px 150px; }
+  .sr-floor { bottom: 90px; left: 24%; right: 4%; }
+  .sr-arrow { top: 50%; width: 52px; height: 52px; } .sr-arrow.p { left: 0; } .sr-arrow.n { right: 6px; }
+  .sr-dots { bottom: 104px; }
+  .sr-price { left: 4px; bottom: 6px; } .sr-price small { font-size: 19px; } .sr-price b { font-size: 52px; }
+  .sr-facts { display: flex; position: absolute; z-index: 3; right: 6px; bottom: 8px; }
   .sr-facts div { padding: 0 30px; text-align: center; border-left: 1px solid rgba(255,255,255,.1); }
   .sr-facts div:first-child { border-left: 0; }
   .sr-facts b { display: block; font-size: 18px; font-weight: 600; }
@@ -121,22 +136,26 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
     hasRating && { k: 'rv', icon: <Star />, t: `${reviews.avg.toFixed(1)}/5`, s: `from ${reviews.count} ${reviews.count === 1 ? 'review' : 'reviews'}` },
   ].filter(Boolean), [isVerified, replyLabel, soldCount, hasRating, reviews]);
 
+  const initial = (profile.full_name || 'A')[0].toUpperCase();
   return (
     <header className="aph sr">
       <style>{CSS}</style>
+      <div className="sr-wrap">
       {topButtons}
       <div className="sr-in">
         <div className="sr-text">
-          <div className="sr-chips">
-            <span className="sr-chip">
-              {profile.avatar_url && <img src={cdnImg(profile.avatar_url, 64, 70)} alt="" width="22" height="22" />}
-              {profile.dealership || profile.full_name}
+          <div className="sr-id">
+            <span className="sr-av">
+              {profile.avatar_url
+                ? <img src={cdnImg(profile.avatar_url, 320, 80)} alt={profile.full_name} width="128" height="128" />
+                : <i aria-hidden="true">{initial}</i>}
+              {isVerified && <ShieldCheck aria-label="Verified by Drevo" />}
             </span>
-            {role && <span className="sr-chip">{role}</span>}
+            <div style={{ minWidth: 0 }}>
+              <h1 className="sr-name">{profile.full_name}</h1>
+              {role && <p className="sr-role">{role}</p>}
+            </div>
           </div>
-          {car && <p className="sr-brand">{car.brand}</p>}
-          <h1 className="sr-model">{car ? car.model : profile.full_name}</h1>
-          {line && <p className="sr-line">{line}</p>}
           <div className="sr-tiles">
             <div className="sr-tile"><b>{forSale}</b><small>For sale</small></div>
             {isVerified && <div className="sr-tile"><b>Verified</b><small>By Drevo</small></div>}
@@ -152,12 +171,17 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
           )}
           <div className="sr-cta">
             {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{waIcon}<span>WhatsApp {firstName}</span></a>}
-            <button type="button" className="sr-save" onClick={onShare}>{shareCopied ? <Check size={18} /> : <Share2 size={18} />}<span className="sr-sl">{shareCopied ? 'Copied' : 'Share'}</span></button>
+            <button type="button" className="sr-save" onClick={onShare} aria-label="Share this page">{shareCopied ? <Check size={18} /> : <Share2 size={18} />}<span className="sr-sl">{shareCopied ? 'Copied' : 'Share'}</span></button>
           </div>
         </div>
         {car && (
           <div className="sr-stage keep-alpha">
-            {logo && <img className="sr-logo" src={logo} alt={car.brand} />}
+            <div className="sr-ghost" aria-hidden="true">{car.model}</div>
+            <div className="sr-title" key={`t${car.id}`}>
+              <span>{logo && <img src={logo} alt="" />}{car.brand}</span>
+              <b>{car.model}</b>
+              {line && <em>{line}</em>}
+            </div>
             <div className="sr-floor" aria-hidden="true" />
             <div className="sr-car"><img key={car.id} src={cdnImg(car.url, 960, 82)} alt={`${car.brand} ${car.model}`} /></div>
             {n > 1 && (
@@ -183,6 +207,7 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
           {types.map(([t, c]) => <button key={t} type="button" aria-pressed={pickedType === t} onClick={() => onPickType(t)}>{t} <em>{c}</em></button>)}
         </div>
       )}
+      </div>
     </header>
   );
 }
