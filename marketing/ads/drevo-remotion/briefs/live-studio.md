@@ -175,3 +175,9 @@ Owner works visually: send a preview stills sheet before every render.
   photos 2 + 3 of the platform's S70 RS set (interior, rear) fill the Showroom style's two frames. Camera push 1.12 so
   the whole sheet stays in frame.
 - Road tax & insurance: no zoom (the rows run edge to edge).
+
+## v7 (2026-11-29, owner: "dark border at the bottom still there, the phone shape is off putting, add the laptop")
+- Last scene: the floor band fades out with the monitor; nothing at the bottom.
+- `Iphone` = iPhone 15 Pro to Apple's numbers (393 x 852 pt, 55 pt screen corners, Dynamic Island 126 x 37 at 11 pt,
+  54 pt status bar, side buttons). The take `sbrandsphone` is recorded at 393 x 798 (the screen under the status bar).
+- `Laptop` (dark 16:10, notch, low base) on the left shows the desktop Live take (`sbrands`), the phone in front.

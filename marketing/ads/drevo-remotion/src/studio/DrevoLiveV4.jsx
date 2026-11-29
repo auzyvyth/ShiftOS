@@ -49,14 +49,14 @@ const shake = (t, amp) => ({
 const easeIO = Easing.bezier(0.65, 0, 0.35, 1);
 
 // the dark room: graphite, a red light behind the subject, a glossy floor that catches it
-const Room = ({ glowY = 900, floor = true }) => {
+const Room = ({ glowY = 900, floor = true, floorFade = 1 }) => {
   const t = useCurrentFrame() / FPS;
   return (
     <AbsoluteFill style={{ background: BG }}>
       <AbsoluteFill style={{ background: `radial-gradient(900px 620px at ${540 + Math.sin(t * 0.3) * 60}px ${glowY}px, rgba(220,38,38,0.32), transparent 70%)` }} />
       <AbsoluteFill style={{ background: 'radial-gradient(1200px 500px at 50% -10%, rgba(255,255,255,0.06), transparent 70%)' }} />
-      {floor && <div style={{ position: 'absolute', left: 0, right: 0, top: 1380, bottom: 0, background: 'linear-gradient(180deg, #121318 0%, #07080b 60%)' }} />}
-      {floor && <div style={{ position: 'absolute', left: 0, right: 0, top: 1379, height: 2, background: 'linear-gradient(90deg, transparent, rgba(239,68,68,.55), transparent)' }} />}
+      {floor && <div style={{ position: 'absolute', left: 0, right: 0, top: 1380, bottom: 0, opacity: floorFade, background: 'linear-gradient(180deg, #121318 0%, #07080b 60%)' }} />}
+      {floor && <div style={{ position: 'absolute', left: 0, right: 0, top: 1379, height: 2, opacity: floorFade, background: 'linear-gradient(90deg, transparent, rgba(239,68,68,.55), transparent)' }} />}
     </AbsoluteFill>
   );
 };
@@ -155,13 +155,68 @@ const Screen = ({ t, segs, w, h }) => {
   });
 };
 
-const Phone = ({ w, children }) => {
-  const h = w * 844 / 390;
+// iPhone 15 Pro, to Apple's numbers in points: screen 393 x 852, screen corners 55, Dynamic Island 126 x 37
+// at 11 from the top, 54 pt status bar. Black titanium band, thin black border, the side buttons where they sit.
+const IPHONE = { w: 393, h: 852, r: 55, island: [126, 37, 11], bar: 54 };
+const Iphone = ({ w, children, bg = '#0b0c10' }) => {
+  const k = w / IPHONE.w, h = IPHONE.h * k, bz = 5 * k, ring = 3.2 * k, r = IPHONE.r * k;
+  const W2 = w + 2 * (bz + ring), H2 = h + 2 * (bz + ring);
+  const btn = (side, y, len) => (
+    <div style={{ position: 'absolute', [side]: -2.6 * k, top: (y + bz + ring / k) * k, width: 3.4 * k, height: len * k, borderRadius: 2 * k,
+      background: 'linear-gradient(90deg,#5a5c61,#2b2c30 60%,#45474c)' }} />
+  );
+  const bars = [4, 6.5, 9, 11.5];
   return (
-    <div style={{ width: w + 24, height: h + 24, padding: 12, borderRadius: 64, background: 'linear-gradient(160deg,#2a2d33,#0b0c0f)', boxShadow: '0 60px 120px rgba(0,0,0,0.6), 0 0 80px rgba(239,68,68,.18), inset 0 1px 0 rgba(255,255,255,0.18)' }}>
-      <div style={{ position: 'relative', width: w, height: h, borderRadius: 52, overflow: 'hidden', background: '#000' }}>{children}</div>
+    <div style={{ position: 'relative', width: W2, height: H2, borderRadius: r + bz + ring,
+      background: 'linear-gradient(145deg,#6b6d72 0%,#2c2d31 22%,#1a1b1e 55%,#4a4c51 100%)',
+      boxShadow: '0 60px 120px rgba(0,0,0,0.65), 0 0 90px rgba(239,68,68,.16)' }}>
+      {btn('left', 120, 32)}{btn('left', 185, 62)}{btn('left', 260, 62)}{btn('right', 220, 100)}
+      <div style={{ position: 'absolute', inset: ring, borderRadius: r + bz, background: '#000', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.06)' }}>
+        <div style={{ position: 'absolute', inset: bz, borderRadius: r, overflow: 'hidden', background: bg }}>
+          <div style={{ position: 'absolute', left: 0, right: 0, top: IPHONE.bar * k, bottom: 0 }}>{children}</div>
+          {/* status bar: time left, signal + wifi + battery right, the Dynamic Island between */}
+          <div style={{ position: 'absolute', left: 0, width: 134 * k, top: 0, height: IPHONE.bar * k, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            paddingTop: 6 * k, font: `600 ${17 * k}px ${FONT}`, color: '#fff', letterSpacing: -0.2 * k }}>9:41</div>
+          <div style={{ position: 'absolute', right: 0, width: 134 * k, top: 0, height: IPHONE.bar * k, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 * k, paddingTop: 6 * k }}>
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 1.6 * k, height: 12 * k }}>{bars.map((bh, i) => <div key={i} style={{ width: 3 * k, height: bh * k, borderRadius: 1 * k, background: '#fff' }} />)}</div>
+            <svg width={16 * k} height={12 * k} viewBox="0 0 16 12"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.3 6.8a6.6 6.6 0 0 1 9.4 0l-1.2 1.2a4.9 4.9 0 0 0-7 0zM1 4.5a9.9 9.9 0 0 1 14 0l-1.2 1.2a8.2 8.2 0 0 0-11.6 0z" fill="#fff" /></svg>
+            <div style={{ position: 'relative', width: 25 * k, height: 12 * k, borderRadius: 3.5 * k, border: `${1 * k}px solid rgba(255,255,255,0.45)`, padding: 1.5 * k }}>
+              <div style={{ width: '78%', height: '100%', borderRadius: 2 * k, background: '#fff' }} />
+              <div style={{ position: 'absolute', right: -3 * k, top: 3.5 * k, width: 1.6 * k, height: 4 * k, borderRadius: 1 * k, background: 'rgba(255,255,255,0.45)' }} />
+            </div>
+          </div>
+          <div style={{ position: 'absolute', left: (IPHONE.w - IPHONE.island[0]) / 2 * k, top: IPHONE.island[2] * k, width: IPHONE.island[0] * k, height: IPHONE.island[1] * k, borderRadius: 20 * k, background: '#000' }} />
+          <div style={{ position: 'absolute', left: (IPHONE.w - 134) / 2 * k, bottom: 8 * k, width: 134 * k, height: 5 * k, borderRadius: 3 * k, background: 'rgba(255,255,255,0.85)' }} />
+        </div>
+      </div>
     </div>
   );
+};
+
+// A dark 16:10 laptop (thin bezel, camera notch, low base with the opening lip) showing the desktop Live presentation.
+const Laptop = ({ w, children }) => {
+  const h = w * 10 / 16, side = w * 0.022, top = w * 0.03, bottom = w * 0.034;
+  return (
+    <div style={{ position: 'relative', width: w + 2 * side, filter: 'drop-shadow(0 50px 70px rgba(0,0,0,0.6))' }}>
+      <div style={{ position: 'relative', width: w + 2 * side, height: h + top + bottom, borderRadius: `${w * 0.03}px ${w * 0.03}px ${w * 0.012}px ${w * 0.012}px`,
+        background: '#0a0a0c', boxShadow: 'inset 0 0 0 2px #3a3c41, inset 0 0 0 3px #111214, 0 0 80px rgba(239,68,68,.12)' }}>
+        <div style={{ position: 'absolute', left: side, top, width: w, height: h, overflow: 'hidden', borderRadius: w * 0.008, background: '#000' }}>{children}</div>
+        <div style={{ position: 'absolute', left: '50%', top: top - 1, width: w * 0.13, height: w * 0.022, transform: 'translateX(-50%)', background: '#0a0a0c', borderRadius: `0 0 ${w * 0.01}px ${w * 0.01}px` }} />
+        <div style={{ position: 'absolute', left: 'calc(50% - 3px)', top: top * 0.38, width: 6, height: 6, borderRadius: 3, background: '#1d2a3a' }} />
+      </div>
+      <div style={{ position: 'relative', left: -w * 0.06, width: (w + 2 * side) * 1.12, height: w * 0.028, borderRadius: `2px 2px ${w * 0.03}px ${w * 0.03}px`,
+        background: 'linear-gradient(180deg,#6a6d73 0%,#3a3c41 30%,#202125 75%,#111214 100%)' }}>
+        <div style={{ position: 'absolute', left: '50%', top: 0, width: w * 0.16, height: w * 0.008, transform: 'translateX(-50%)', borderRadius: `0 0 ${w * 0.01}px ${w * 0.01}px`, background: '#1a1b1f' }} />
+      </div>
+    </div>
+  );
+};
+
+// a take that plays from `from` and then holds its last frame
+const Play = ({ src, from, dur }) => {
+  const t = useCurrentFrame() / FPS;
+  const vid = <OffthreadVideo src={src} muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} />;
+  return t - from < dur - 0.1 ? <Sequence from={Math.round(from * FPS)} layout="none">{vid}</Sequence> : <Freeze frame={Math.round((dur - 0.1) * FPS)}>{vid}</Freeze>;
 };
 
 export const DrevoLiveV4 = ({ lang = 'ms', audio = true }) => {
@@ -189,9 +244,10 @@ export const DrevoLiveV4 = ({ lang = 'ms', audio = true }) => {
   const showMon = t >= MON[0] && t < CTA_AT + 0.7;
   const phoneRise = spring({ frame: f - Math.round((CTA_AT + 0.1) * FPS), fps: FPS, config: { damping: 16, stiffness: 75, mass: 1 } });
   const ph = shake(t, 1);
+  const lapIn = spring({ frame: f - Math.round((CTA_AT + 0.25) * FPS), fps: FPS, config: { damping: 18, stiffness: 70, mass: 1 } });
   return (
     <AbsoluteFill style={{ background: BG, overflow: 'hidden' }}>
-      <Room glowY={showMon ? 980 : 900} floor={t >= MON[0]} />
+      <Room glowY={showMon ? 980 : 900} floor={t >= MON[0] && t < CTA_AT + 0.6} floorFade={interpolate(t, [CTA_AT - 0.2, CTA_AT + 0.6], [1, 0], clamp)} />
       {t < T.card[0] && <><Hook lang={lang} /><Say phrases={L.intro} end={T.card[0]} top={680} size={104} /></>}
       {showMon && (
         <AbsoluteFill style={{ transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) rotate(${hh.r}deg) scale(${cam.s * (1 - leave * 0.25)})`, opacity: 1 - leave, filter: vel > 0.02 ? `blur(${Math.min(0.9, vel * 7)}px)` : 'none' }}>
@@ -210,8 +266,12 @@ export const DrevoLiveV4 = ({ lang = 'ms', audio = true }) => {
       {t >= T.sampleFrom && t < CTA_AT && <div style={{ position: 'absolute', left: 60, right: 60, top: 330, textAlign: 'center', font: `500 26px ${FONT}`, color: 'rgba(255,255,255,0.5)' }}>{L.sample}</div>}
       {t >= CTA_AT && (
         <>
-          <div style={{ position: 'absolute', left: (1080 - 384) / 2 + ph.x, top: 440 + (1 - phoneRise) * 1100 + ph.y, transform: `rotate(${ph.r * 1.3}deg)` }}>
-            <Phone w={360}><Sequence from={Math.round(CTA_AT * FPS)} layout="none"><OffthreadVideo src={asset(`takes/sbrandsphone-${lang}.mp4`)} muted style={{ width: '100%', height: '100%' }} /></Sequence></Phone>
+          {/* desktop Live on the laptop (left, behind), the phone's portrait stage in front (right) */}
+          <div style={{ position: 'absolute', left: 24 + ph.x * 0.8 - (1 - lapIn) * 760, top: 830 + ph.y * 0.8, opacity: lapIn, transform: `rotate(${ph.r * 0.8}deg)` }}>
+            <Laptop w={740}><Play src={asset(`takes/sbrands-${lang}.mp4`)} from={CTA_AT + 0.2} dur={5.6} /></Laptop>
+          </div>
+          <div style={{ position: 'absolute', left: 1080 - 44 - 386 + ph.x, top: 580 + (1 - phoneRise) * 1100 + ph.y, transform: `rotate(${ph.r * 1.3}deg)` }}>
+            <Iphone w={370}><Play src={asset(`takes/sbrandsphone-${lang}.mp4`)} from={CTA_AT} dur={7.0} /></Iphone>
           </div>
           <Sequence from={Math.round(CTA_AT * FPS)} layout="none"><Say phrases={L.cta} end={V4_DUR - CTA_AT} /></Sequence>
         </>

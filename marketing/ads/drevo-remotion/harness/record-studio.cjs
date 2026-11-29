@@ -142,8 +142,9 @@ const TAKES = {
     ],
   },
   // The last car (Jaecoo J7, #5) on the phone's portrait stage.
+  // iPhone 15 Pro: 393 x 852 pt, minus the 54 pt status bar the ad draws above it (Dynamic Island row).
   sbrandsphone: {
-    dur: 3.0, cars: 'brands', vw: 390, vh: 844, dsf: 3,
+    dur: 7.0, cars: 'brands', vw: 393, vh: 798, dsf: 3,
     async setup(p) { for (let i = 2; i <= 5; i++) { await p.locator('button', { hasText: new RegExp(`^#${i}`) }).last().click(); await p.waitForTimeout(500); } },
     steps: [],
   },
@@ -214,7 +215,7 @@ const TAKES = {
   }
   const out = path.join(outDir, `${take}-${lang}.mp4`);
   execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-framerate', String(FPS), '-i', path.join(frameDir, '%05d.jpg'),
-    '-c:v', 'libx264', '-preset', 'slow', '-crf', '12', '-pix_fmt', 'yuv420p', out]);
+    '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-preset', 'slow', '-crf', '12', '-pix_fmt', 'yuv420p', out]);
   const offset = start - t0;
   fs.writeFileSync(path.join(outDir, `${take}-${lang}.clicks.json`), JSON.stringify({ w: W, h: H, rects, clicks: clicks.map((c) => ({ ...c, t: +(c.t - offset).toFixed(3) })) }));
   fs.rmSync(frameDir, { recursive: true, force: true });
