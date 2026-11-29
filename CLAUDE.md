@@ -2466,6 +2466,11 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   stage; the budget number is typed ON the budget screen (`.ls-ain`), not only in the controller; contact = a small card
   top-right (phone) / beside LIVE (desktop). The root carries `keep-alpha`, or index.css paints white behind every
   cut-out. Test renders must load photos from a `car-images` path, or that white box never shows in a test.
+  **Flow = Classic's (owner, 2026-11-29: "simplify, make everything feel connected").** The screen is the presenter's own
+  `mode` (Car | Budget | Docs, a switch at the top like Classic's); Specs / Comparison / Promotion sit over the car with a
+  close button; Back / Next / car list are the bottom bar. Phone controls are a panel that slides up UNDER the stage (the
+  stage shrinks, so a tap shows its result), never a separate screen; nothing is focused when it opens. The rebate is a
+  bright yellow sticker beside the model name (`.ls-rbadge`, measured so a long name puts it underneath).
 - **Accent colour is the seller's pick** (Adjust > Colour: 8 presets + any colour,
   remembered per device, `xd_live_accent`). Every accent in the presenter CSS is a
   variable (`--lp-a`, `--lp-a2`, `--lp-rgb`) set from
