@@ -2007,7 +2007,7 @@ catalogue, and the full page (banner, bio, social links, job title, specialisati
   in that mode the page shows the buyer view, logs no visit, hides the cookie banner. Needs `X-Frame-Options: SAMEORIGIN` +
   `frame-ancestors 'self'` (vercel.json). Never bring back a hand-drawn copy of the hero (HeroPreview drifted).
   **Third hero layout, Showroom (SHOWROOM-HERO, owner 2026-11-29, `hl=showroom`):** `src/components/agent/site/ShowroomHero.jsx`, picked in
-  Settings > Your photo. A dark band: chips (dealership + job title), the model's name huge, ONE cut-out car (the seller's own, one brand, the `hb`
+  Settings > Your photo. A full-bleed dark band (edge to edge, content kept to 1400px): big round seller photo + name + role, the model name BESIDE the car, ONE cut-out car (the seller's own, one brand, the `hb`
   brand pick, arrows + dots page through the models), "From" price + three facts from the model's spec sheet, a trust bar, and body-type tabs that
   filter the cars grid (`bodyTab`, `body_type` on the public view). Every block is drawn only when data backs it (no reviews = no stars); no slogan.
   Needs at least one see-through car, else the page falls back to the stage layout. Accent = the seller's `brand_color`.
