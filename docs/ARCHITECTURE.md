@@ -241,6 +241,8 @@ change them; each is applied on its own.
 
 ## 7. Where to look
 
+New since the last map: `docs/FEATURES.md` indexes the 22-29 Nov features (Assistant, seller surveys, posters, costs, chassis rule, signup, LANG-1).
+
 | Question | Start here |
 |---|---|
 | Why didn't a lead reach a rep? | `resolve_lead_salesman` (DB) |

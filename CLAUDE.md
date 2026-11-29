@@ -352,6 +352,13 @@ black, hard-cut red chapter card at every topic change, real app footage only, R
 folder holds both ads' source and is the template; reuse it. The finished MP4s are NOT in main/staging
 (66 MB in a public repo's history): they live on branch `ccr-b7b37fd0-l5oo8c`, `final/`. New rules go into those files, not here.
 
+## Feature index — `docs/FEATURES.md` (added 2026-11-29)
+One table per area of what shipped 22-29 Nov 2026 (Assistant, surveys, posters, costs, chassis rule, signup wizard, LANG-1,
+PAGE-DARK...) with the files and the one rule that bites. **When you ship or change a feature, add or edit its row in the same commit**;
+the long reasoning still goes in TODO.md. **Two new rules from it:** (1) every string a Lite/Premium seller sees goes through `t()` and into BOTH
+`src/i18n/locales/en.json` and `ms.json` (LANG-1); (2) a pop-up that shows itself to a seller sets the page scroll lock and stays off
+public pages, so intros wait for it and a Live is never covered.
+
 ## System map — `docs/ARCHITECTURE.md`
 The one drawing of the whole system (Mermaid): surfaces, the lead-to-sale flow,
 notifications, scheduled jobs, sign-in routing, deploy path. Read it first in a new
@@ -1170,6 +1177,7 @@ were edited in the repo and never redeployed. Both directions exist RIGHT NOW.
 - invites — creates auth user + profile for manager/admin/accountant/fi_officer roles
 - create-salesman — creates salesman accounts + `resend_setup` action
 - send-document — emails issued dealer_documents to the buyer via Resend
+- send-signup-reminder — emails a "Finish setting up" reminder to a signup that stopped part-way (in the repo; deployed matches by timeline per TODO)
 - expiry-reminders — daily cron (00:00 UTC = 8am KL). Renewals: once in each window (30..8
   days, then 7..0 days before the insurance / road tax expiry; a skipped run no longer loses
   it), to the SELLER as `salesman_notifications` type `expiry_reminder` (ref_id = customer, the
