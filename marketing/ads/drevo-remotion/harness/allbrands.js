@@ -30,3 +30,6 @@ export const ALLBRANDS_INFO = Object.fromEntries(M.map(([brand, model, body, , v
   brand, model, body_type: body, fuel_type: 'Petrol',
   variants: vs.map(([variant, price, cc], j) => ({ model_id: `${key(brand, model)}-v${j}`, variant, price, body_type: body, specs: { engine_cc: cc } })),
 }]));
+// One model per brand, in the order the "we got you" shot swaps them (?cars=brands).
+const PICK = ['Perodua Myvi', 'Proton X50', 'Honda City', 'Toyota Vios', 'Jaecoo J7'];
+export const BRAND_ROW = PICK.map((n) => ALLBRANDS.find((c) => `${c.brand} ${c.model}` === n));

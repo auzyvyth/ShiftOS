@@ -4,7 +4,7 @@
 // Camera = a person holding it: moves land with a little overshoot, and it never sits perfectly still.
 import React from 'react';
 import { AbsoluteFill, OffthreadVideo, staticFile, useCurrentFrame, spring, interpolate } from 'remotion';
-import { Ambient, Device, Cursor, Headline, Fine } from '../ui';
+import { Ambient, Device, Cursor, Headline, FONT } from '../ui';
 import { FPS, clamp } from '../lib';
 import clicksEn from './sbudget-en.clicks.json';
 import clicksMs from './sbudget-ms.clicks.json';
@@ -64,7 +64,7 @@ export const StudioBudget = ({ lang = 'ms' }) => {
         </Device>
       </AbsoluteFill>
       <div style={{ opacity: headOut }}><Headline lines={L.lines} at={0.1} /></div>
-      <div style={{ opacity: interpolate(t, [3.0, 3.5], [0, 1], clamp) }}><Fine text={L.fine} top={1330} /></div>
+      <div style={{ opacity: interpolate(t, [3.0, 3.5], [0, 1], clamp) }}><div style={{ position: 'absolute', left: 60, right: 60, top: 300, textAlign: 'center', font: `500 26px ${FONT}`, color: 'rgba(11,12,15,0.6)' }}>{L.fine}</div></div>
     </AbsoluteFill>
   );
 };

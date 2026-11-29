@@ -7,7 +7,8 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const [, , take = 'sbudget', lang = 'ms', outDir = 'public/takes'] = process.argv;
-const W = 1440, H = 900, DSF = 2, FPS = 30;
+const FPS = 30;
+let W = 1440, H = 900, DSF = 2;
 const T = lang === 'en' ? { budget: 'Budget' } : { budget: 'Bajet' };
 
 const TAKES = {
@@ -18,16 +19,29 @@ const TAKES = {
     rects: { field: (p) => p.locator('input.ls-ain') },
     steps: [[1.0, (p) => p.locator('input.ls-ain'), '2300', 230]],
   },
+  // "Just Perodua? We got you": Next car through one model per brand (?cars=brands), desktop.
+  sbrands: {
+    dur: 5.6, cars: 'brands',
+    async setup() {},
+    steps: [1.2, 2.2, 3.2, 4.2].map((at, i) => [at, (p) => p.locator('button.ls-btn.red', { hasText: new RegExp(`^#${i + 2}`) })]),
+  },
+  // The last car (Jaecoo J7, #5) on the phone's portrait stage.
+  sbrandsphone: {
+    dur: 3.0, cars: 'brands', vw: 390, vh: 844, dsf: 3,
+    async setup(p) { for (let i = 2; i <= 5; i++) { await p.locator('button', { hasText: new RegExp(`^#${i}`) }).last().click(); await p.waitForTimeout(500); } },
+    steps: [],
+  },
 };
 
 (async () => {
   const cfg = TAKES[take];
+  if (cfg.vw) { W = cfg.vw; H = cfg.vh; DSF = cfg.dsf; }
   fs.mkdirSync(outDir, { recursive: true });
   const frameDir = path.join(outDir, `.${take}-${lang}-frames`);
   fs.rmSync(frameDir, { recursive: true, force: true }); fs.mkdirSync(frameDir);
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, locale: 'en-GB' });
-  await p.goto(`http://localhost:5199/?lang=${lang}&dark=1&cars=all`);
+  await p.goto(`http://localhost:5199/?lang=${lang}&dark=1&cars=${cfg.cars || 'all'}`);
   await p.waitForSelector('.lp-studio-on');
   await p.waitForTimeout(2000);
   await cfg.setup(p);
