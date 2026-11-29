@@ -114,3 +114,14 @@ recently sold car + month, no price (`get_agent_recent_sales`), real booking (`B
 Premium only: the studio, follow-up reminders and the full page. Live studio itself is on staging, not production.
 Claims kept honest: "nak sales naik?" stays a QUESTION (no promise of more sales); "kereta yang dah terjual" =
 the cars sold on Drevo, never a typed number.
+
+## First full cut (2026-11-29): `DrevoLive-ms` / `DrevoLive-en` (`src/studio/DrevoLiveAd.jsx`), 53.9 s, no sound yet
+Order (owner: page FIRST): roulette hook > "Nak sales naik tiap bulan?" > Kenalkan Drevo > Page sendiri (name card) >
+Terus booking (visit pass) > card Live presentation > Every brand (stage) > Satu tekan > card Profesional perlu alat
+profesional > This week follow-up > CTA phone "Cuba Premium percuma 7 hari", drevo.my, "mesej saya, saya tolong set-up".
+- "The NEW one" (owner, twice): studio = `LiveStudio` from staging; seller page = the staging build (`ShowroomHero`)
+  run locally (`npx vite` in a staging worktree, xlsx dep removed for install only) because the staging host is
+  blocked from the container. Recorded on the owner's own account premiummotors, cookies refused (no analytics).
+- premiummotors has no sales or reviews on the page, so "kereta yang dah terjual" became "Lead kenal siapa awak"
+  (ID verified by Drevo, replies within 5 min measured, 28 for sale). The page UI is English in both cuts (real).
+- Every shot: text first, camera waits 2 s (`lead`). Phone only at the end (CTA). Brands shot cut before its whip.

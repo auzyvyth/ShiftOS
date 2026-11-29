@@ -5,7 +5,7 @@
 // Camera = the approved handheld recipe (AnimationStyle.md section 8). The screen's top edge is held at
 // y >= 430 while zoomed, so the headline always sits on white.
 import React from 'react';
-import { AbsoluteFill, OffthreadVideo, useCurrentFrame, spring, interpolate } from 'remotion';
+import { AbsoluteFill, Freeze, Sequence, OffthreadVideo, useCurrentFrame, spring, interpolate } from 'remotion';
 import { Ambient, Device, Cursor, Headline, asset } from '../ui';
 // Knobs the shot editor page turns (defaults = the approved look): shake, zoom, speed, blur, words.
 const red = (x) => x.trim().split(/\s+/).map((w) => `*${w.replace(/\*/g, '')}*`).join(' ');
@@ -37,8 +37,10 @@ const KEYS = [
 ];
 const MOVE = { damping: 17, stiffness: 90, mass: 0.9 };
 
-export const StudioScene = ({ lang = 'ms', shake: SHK = 1, zoom: ZM = 1, speed: SPD = 1, blur: BLR = 1, line1, line2 }) => {
-  const f = useCurrentFrame();
+export const StudioScene = ({ lang = 'ms', shake: SHK = 1, zoom: ZM = 1, speed: SPD = 1, blur: BLR = 1, line1, line2, lead = 0 }) => {
+  const F = useCurrentFrame();
+  const LF = Math.round(lead * FPS);
+  const f = Math.max(0, F - LF);
   const t = f / FPS;
   const clk = (lang === 'en' ? clicksEn : clicksMs).clicks;
   const camAt = (fr) => {
@@ -61,7 +63,7 @@ export const StudioScene = ({ lang = 'ms', shake: SHK = 1, zoom: ZM = 1, speed: 
       <AbsoluteFill style={{ transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) rotate(${hh.r}deg) scale(${cam.s})`, filter: blur > 0.2 ? `blur(${blur}px)` : 'none' }}>
         <Ambient />
         <Device x={SX - 14} y={SY - 14} w={SW} ratio={SW / SH} glow={0.6}>
-          <OffthreadVideo src={asset(`takes/sscene-${lang}.mp4`)} muted style={{ width: '100%', height: '100%' }} />
+          {F < LF ? <Freeze frame={0}><OffthreadVideo src={asset(`takes/sscene-${lang}.mp4`)} muted style={{ width: '100%', height: '100%' }} /></Freeze> : <Sequence from={LF} layout="none"><OffthreadVideo src={asset(`takes/sscene-${lang}.mp4`)} muted style={{ width: '100%', height: '100%' }} /></Sequence>}
           <div style={{ position: 'absolute', inset: 0, opacity: interpolate(t, [3.7, 4.1], [1, 0], clamp) }}>
             <Cursor clicks={clk} takeT={t} w={SW} h={SH} />
           </div>

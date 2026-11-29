@@ -35,6 +35,31 @@ const TAKES = {
       [3.4, (p) => p.locator('.ls-panel button.ls-q').first()],
     ],
   },
+  // The seller's own page (the NEW one, staging build run locally on :3000, the owner's own account premiummotors).
+  pagehero: {
+    dur: 4.5, url: 'http://localhost:3000/s/premiummotors', vw: 1440, vh: 900, dsf: 2,
+    async setup(p) { await p.getByRole('button', { name: 'Reject non-essential' }).click().catch(() => {}); await p.waitForTimeout(800); },
+    steps: [],
+  },
+  pagebook: {
+    dur: 5.0, url: 'http://localhost:3000/s/premiummotors', vw: 1440, vh: 900, dsf: 2,
+    async setup(p) {
+      await p.getByRole('button', { name: 'Reject non-essential' }).click().catch(() => {});
+      await p.evaluate(() => { const e = document.getElementById('ap-book'); scrollTo(0, e.getBoundingClientRect().top + scrollY - 110); });
+      await p.waitForTimeout(800);
+    },
+    steps: [
+      [1.0, (p) => p.locator('#ap-book button', { hasText: /^Tue1Dec$/ })],
+      [2.0, (p) => p.locator('#ap-book button', { hasText: /^11:00 am$/ })],
+      [3.0, (p) => p.locator('#ap-book button', { hasText: /^Price and financing$/ })],
+    ],
+  },
+  // Follow-up: the REAL "This week" list on sample buyers; tap the tick on the first row (contacted).
+  thisweek: {
+    dur: 5.0, view: 'thisweek', vw: 900, vh: 562, dsf: 2,
+    async setup() {},
+    steps: [[2.6, (p) => p.locator('button[aria-label]').first()]],
+  },
   // The last car (Jaecoo J7, #5) on the phone's portrait stage.
   sbrandsphone: {
     dur: 3.0, cars: 'brands', vw: 390, vh: 844, dsf: 3,
@@ -51,9 +76,9 @@ const TAKES = {
   fs.rmSync(frameDir, { recursive: true, force: true }); fs.mkdirSync(frameDir);
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: DSF, locale: 'en-GB' });
-  await p.goto(`http://localhost:5199/?lang=${lang}&dark=1&cars=${cfg.cars || 'all'}`);
-  await p.waitForSelector('.lp-studio-on');
-  await p.waitForTimeout(2000);
+  if (cfg.url) { await p.goto(cfg.url, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(9000); }
+  else if (cfg.view) { await p.goto(`http://localhost:5199/?lang=${lang}&view=${cfg.view}`); await p.waitForTimeout(2500); }
+  else { await p.goto(`http://localhost:5199/?lang=${lang}&dark=1&cars=${cfg.cars || 'all'}`); await p.waitForSelector('.lp-studio-on'); await p.waitForTimeout(2000); }
   await cfg.setup(p);
   await p.mouse.move(W / 2, H + 50);
   await p.waitForTimeout(1500);
