@@ -877,7 +877,7 @@ const CSS = `
 .ls-pstage .ls-lbl { left: 28px; top: 516px; font-size: 12px; letter-spacing: .1em; }
 .ls-pstage .ls-big { left: 26px; top: 532px; }
 .ls-pstage .ls-big .rm { font-size: 22px; } .ls-pstage .ls-big .n { font-size: 66px; } .ls-pstage .ls-big small { font-size: 17px; }
-.ls-pstage .ls-vars { left: 20px; top: 606px; width: 350px; flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
+.ls-pstage .ls-vars { left: 20px; top: 462px; width: 350px; flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
 .ls-pstage .ls-vars::-webkit-scrollbar { display: none; }
 .ls-pstage .ls-tiles { left: 20px; top: 646px; width: 350px; height: 62px; gap: 7px; }
 .ls-pstage .ls-tile .y { font-size: 11px; } .ls-pstage .ls-tile .p { font-size: 19px; } .ls-pstage .ls-tile .p s { font-size: 12px; }
