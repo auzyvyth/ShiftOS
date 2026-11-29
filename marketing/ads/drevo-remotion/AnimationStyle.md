@@ -154,3 +154,10 @@ Camera keys `[time, focus x, scale, screen top]`, each a spring from the last `{
 mass 0.9}`: push onto the button ~0.45 s before the tap, swing to the stage's number 0.25 s after it. While
 zoomed, pin the screen's top edge at y >= 430 so the headline keeps white behind it. Pan blur <= 0.9 px:
 1.6 px made every swing look out of focus. A table must be fully in frame (it was cut at s 2.05).
+
+**Narrated text (owner-approved direction 2026-11-29, `Say` in `src/studio/DrevoLiveAd.jsx`)**
+The owner's long lines read as if spoken: words land one by one (0.17 s apart, spring + blur-in), key words red
+(`*word*`), the line holds, then leaves up with a blur, or the camera FLIES THROUGH it (scale x6 + blur) into the
+next idea. Over footage at y 150; text-only moments at y 640, max ~1.5 s for a card. Reference: a "Meet Claude" TikTok.
+A rolling word (hook) has no box behind it: a masked strip that spins and lands, a red line drawing underneath.
+A long page is ONE take with eased scrolls (`smoothTo` in harness/record-studio.cjs), never hard cuts.

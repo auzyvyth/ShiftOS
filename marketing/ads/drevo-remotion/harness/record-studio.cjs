@@ -11,6 +11,14 @@ const FPS = 30;
 let W = 1440, H = 900, DSF = 2;
 const T = lang === 'en' ? { budget: 'Budget' } : { budget: 'Bajet' };
 
+// Scroll the page to a section with an ease-in-out curve (no jump), `sec` seconds long. Fire and forget.
+const smoothTo = (p, id, sec) => p.evaluate(([id, ms]) => {
+  const el = document.getElementById(id); const from = scrollY, to = el.getBoundingClientRect().top + scrollY - 110;
+  const t0 = performance.now(); const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  const step = (now) => { const k = Math.min(1, (now - t0) / ms); scrollTo(0, from + (to - from) * ease(k)); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}, [id, sec * 1000]);
+
 const TAKES = {
   // Budget tab: click the big field on the stage, type 2300, hold on the cars that fit.
   sbudget: {
@@ -60,6 +68,18 @@ const TAKES = {
     async setup() {},
     steps: [[2.6, (p) => p.locator('button[aria-label]').first()]],
   },
+  // The page as ONE take (owner: no hard cut): hero, an eased scroll to the cars, an eased scroll to booking, taps.
+  pagefull: {
+    dur: 11.5, url: 'http://localhost:3000/s/premiummotors', vw: 1440, vh: 900, dsf: 2,
+    async setup(p) { await p.getByRole('button', { name: 'Reject non-essential' }).click().catch(() => {}); await p.waitForTimeout(800); },
+    steps: [
+      [2.4, null, null, null, (p) => smoothTo(p, 'ap-cars', 1.3)],
+      [5.4, null, null, null, (p) => smoothTo(p, 'ap-book', 1.5)],
+      [7.6, (p) => p.locator('#ap-book button', { hasText: /^Tue1Dec$/ })],
+      [8.4, (p) => p.locator('#ap-book button', { hasText: /^11:00 am$/ })],
+      [9.2, (p) => p.locator('#ap-book button', { hasText: /^Price and financing$/ })],
+    ],
+  },
   // The last car (Jaecoo J7, #5) on the phone's portrait stage.
   sbrandsphone: {
     dur: 3.0, cars: 'brands', vw: 390, vh: 844, dsf: 3,
@@ -97,9 +117,10 @@ const TAKES = {
   await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 94, maxWidth: W * DSF, maxHeight: H * DSF, everyNthFrame: 1 });
   const t0 = Date.now() / 1000;
   const clicks = [];
-  for (const [at, get, text, delay = 90] of cfg.steps) {
+  for (const [at, get, text, delay = 90, run] of cfg.steps) {
     const wait = at - (Date.now() / 1000 - t0);
     if (wait > 0) await p.waitForTimeout(wait * 1000);
+    if (run) { await run(p); continue; }
     const el = get(p).first();
     const box = await el.boundingBox();
     const x = box.x + box.width / 2, y = box.y + box.height / 2;

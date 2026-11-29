@@ -42,7 +42,7 @@ const Phone = ({ w, children }) => {
   );
 };
 
-export const StudioBrands = ({ lang = 'ms', shake: SHK = 1, zoom: ZM = 1, speed: SPD = 1, blur: BLR = 1, line1, line2, lead = 0 }) => {
+export const StudioBrands = ({ lang = 'ms', shake: SHK = 1, zoom: ZM = 1, speed: SPD = 1, blur: BLR = 1, line1, line2, lead = 0, noText = false }) => {
   const F = useCurrentFrame();
   const LF = Math.round(lead * FPS);
   const f = Math.max(0, F - LF);
@@ -87,8 +87,8 @@ export const StudioBrands = ({ lang = 'ms', shake: SHK = 1, zoom: ZM = 1, speed:
           </Sequence>
         </Phone>
       </div>
-      <Headline lines={[L.l1]} at={0.1} top={150} />
-      <Headline lines={[L.l2]} at={0.95} top={262} size={84} />
+      {!noText && <Headline lines={[L.l1]} at={0.1} top={150} />}
+      {!noText && <Headline lines={[L.l2]} at={0.95} top={262} size={84} />}
       {idx >= 0 && (
         <div style={{ position: 'absolute', left: 0, right: 0, top: 362, textAlign: 'center', font: `700 ${idx === 3 && t > WHIP ? 0 : 0}px ${FONT}` }}>
           <span key={idx} style={{ display: 'inline-block', font: `700 96px/1 ${FONT}`, letterSpacing: -3, color: INK,

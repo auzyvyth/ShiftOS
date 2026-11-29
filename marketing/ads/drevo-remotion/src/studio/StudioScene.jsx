@@ -37,7 +37,7 @@ const KEYS = [
 ];
 const MOVE = { damping: 17, stiffness: 90, mass: 0.9 };
 
-export const StudioScene = ({ lang = 'ms', shake: SHK = 1, zoom: ZM = 1, speed: SPD = 1, blur: BLR = 1, line1, line2, lead = 0 }) => {
+export const StudioScene = ({ lang = 'ms', shake: SHK = 1, zoom: ZM = 1, speed: SPD = 1, blur: BLR = 1, line1, line2, lead = 0, noText = false }) => {
   const F = useCurrentFrame();
   const LF = Math.round(lead * FPS);
   const f = Math.max(0, F - LF);
@@ -69,8 +69,8 @@ export const StudioScene = ({ lang = 'ms', shake: SHK = 1, zoom: ZM = 1, speed: 
           </div>
         </Device>
       </AbsoluteFill>
-      <Headline lines={[L.l1]} at={0.1} top={150} />
-      <Headline lines={[L.l2]} at={1.3} top={262} size={84} />
+      {!noText && <Headline lines={[L.l1]} at={0.1} top={150} />}
+      {!noText && <Headline lines={[L.l2]} at={1.3} top={262} size={84} />}
     </AbsoluteFill>
   );
 };
