@@ -92,3 +92,25 @@ and on the phone it is always the stage (pentas), never the controller. Frame th
 
 Owner (2026-11-29, after shot 3's test): drop the phone whip from the stage shot. The phone belongs at the END of
 the whole video, with the CTA. Do not re-edit the stage shot now; do it when the full video is assembled.
+
+## Script v2 (owner's words, 2026-11-29): the ad grows from "Live studio" into "Drevo for SAs"
+Owner's rules from the shot tests: hold every text ~2 s BEFORE the camera moves, so it can be read;
+keep texts simple (2-5 words a line). Music only, no voice-over (STYLE.md): the owner's lines become short
+on-screen headlines, in the owner's own BM.
+
+| # | Time | Picture | On screen (BM) | EN cut |
+|---|---|---|---|---|
+| 1 HOOK | 0-4 s | Red slot-machine reel spins (casino roulette): "Sales Advisor" fixed, the brand reel spins Proton > Perodua > Jaecoo > Honda > Toyota, slows, lands. White room, red reel window | **Sales Advisor** / [reel] | same, brand names don't translate |
+| 2 | 4-7 s | Reel freezes, words land | **Nak sales naik** / **tiap bulan?** | Want more sales / every month? |
+| 3 | 7-10 s | Hard cut, red card with the Drevo wordmark | **Kenalkan, Drevo.** | Meet Drevo. |
+| 4 LIVE | 10-18 s | Stage shot (every brand swaps) then "one tap" swing | **Live presentation** / **kemas & cantik.** then **Nampak lebih** / **profesional.** | Live presentation / clean & sharp. / Look more / professional. |
+| 5 | 18-20 s | Red card | **Profesional perlu** / **alat profesional.** | Pros need / pro tools. |
+| 6 FOLLOW-UP | 20-27 s | Premium dashboard: "This week" list, leads sorted, a reminder ringing | **Ramai prospek?** then **Drevo asingkan** / **& ingatkan siapa nak follow up.** | Lots of prospects? / Drevo sorts them / and reminds you who to follow up. |
+| 7 PAGE (the best bit) | 27-35 s | Red card "Yang paling best?" then the seller page: name card, cars, "recently sold", booking pass | **Page sendiri.** then **Lead kenal awak** / **& kereta yang dah terjual.** then **Terus booking.** | Your own page. / Leads see who you are / and the cars you've sold. / Book straight away. |
+| 8 CTA | 35-40 s | The phone (stage, held in hand), Drevo wordmark | **Mula sekarang di drevo.my** / **atau mesej saya, saya tolong set-up.** | Start now at drevo.my / or message me, I'll set you up. |
+
+Checked in the code (2026-11-29): follow-up = This week list + nudges (`src/utils/thisWeek.js`, `useNudges`); page =
+recently sold car + month, no price (`get_agent_recent_sales`), real booking (`BookBlock.jsx`, `get_booking_slots`).
+Premium only: the studio, follow-up reminders and the full page. Live studio itself is on staging, not production.
+Claims kept honest: "nak sales naik?" stays a QUESTION (no promise of more sales); "kereta yang dah terjual" =
+the cars sold on Drevo, never a typed number.
