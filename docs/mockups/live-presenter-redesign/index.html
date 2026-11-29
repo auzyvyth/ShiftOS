@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drevo Live - presenter redesign mockup (reference 1:1)</title>
+<style>
+/* MOCKUP ONLY. Designed on a fixed 1080x718 board (same box as the reference), scaled to fit.
+   Photo = crop of the reference image (placeholder). Numbers are the reference's, not live maths. */
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#05070c;font-family:Outfit,Inter,system-ui,sans-serif;color:#fff}
+body{display:flex;align-items:center;justify-content:center;overflow:hidden}
+#fit{width:1080px;height:718px;transform-origin:center;flex:none;position:relative;background:#0a0d14}
+.abs{position:absolute}
+svg{display:block}
+/* audience card */
+.card{left:9px;top:10px;width:749px;height:610px;border-radius:22px;overflow:hidden;border:1.5px solid rgba(255,255,255,.14);
+ background:linear-gradient(180deg,#1b2030 0%,#12161f 40%,#0b0e15 100%)}
+.card .scene{position:absolute;left:226px;top:0;width:530px;height:340px;object-fit:cover;
+ -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%),linear-gradient(180deg,#000 80%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 12%),linear-gradient(180deg,#000 80%,transparent 100%);mask-composite:intersect}
+.card .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,16,0) 52%,rgba(8,10,16,.78) 62%,#0a0d14 100%)}
+.pill{height:28px;border-radius:14px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;padding:0 12px}
+.live{left:29px;top:16px;background:#d3150f;box-shadow:0 0 14px rgba(220,30,20,.45);font-size:13px;width:72px}
+.live i{width:9px;height:9px;border-radius:50%;background:#fff}
+.views{left:109px;top:16px;background:rgba(255,255,255,.07);width:68px;font-size:13px}
+.logo{display:flex;align-items:center;gap:5px;font-style:italic;font-weight:900;letter-spacing:.02em}
+.logo b{display:block;width:10px;height:18px;background:#e11b14;transform:skew(-20deg);flex:none}
+.sub{font-weight:600;letter-spacing:.5em;font-size:15px;color:#e8eaf0}
+.hrv{left:37px;top:100px;font-size:62px;font-weight:900;font-style:italic;letter-spacing:-.01em;line-height:1;transform:skewX(-8deg) scaleX(1.38);transform-origin:left;text-shadow:0 4px 18px rgba(0,0,0,.5)}
+.slash{left:7px;top:322px;width:9px;height:92px;background:linear-gradient(#e11b14,#7e0d09);transform:skew(-22deg)}
+.lbl{left:57px;top:320px;font-size:13.5px;font-weight:800;font-style:italic;letter-spacing:.11em;color:#aeb4c2}
+.big{left:48px;top:341px;display:flex;align-items:baseline;gap:6px;font-weight:800;font-style:italic;letter-spacing:-.02em;text-shadow:0 3px 14px rgba(0,0,0,.55)}
+.big .rm{font-size:24px}.big .n{font-size:56px;line-height:1;letter-spacing:.01em;display:inline-block;transform:scaleX(1.12);transform-origin:left;margin-right:24px}.big small{font-size:19px;font-weight:600;color:#b8bdc9;margin-left:2px}
+.tile{top:418px;height:60px;border-radius:12px;background:linear-gradient(#1a1f2b,#12161f);border:1.5px solid rgba(255,255,255,.12);text-align:center;font-weight:600}
+.tile .y{margin-top:7px;font-size:13px;letter-spacing:.06em;color:#c9cdd8}
+.tile .p{margin-top:1px;font-size:20px;font-weight:800;color:#fff}.tile .p s{font-size:14px;text-decoration:none;font-weight:700;margin-right:3px}
+.tile.hot{background:linear-gradient(#7c0e0d,#4a0808);border-color:#ff4a43;box-shadow:0 0 16px rgba(255,50,40,.45),inset 0 0 14px rgba(255,60,50,.18)}
+.tile.hot .y{color:#fff}
+.badge{left:297px;top:406px;width:109px;height:20px;border-radius:10px;background:#e0170f;font-size:10px;font-weight:800;letter-spacing:.04em;display:flex;align-items:center;justify-content:center;gap:4px;z-index:2}
+.dep{left:29px;top:496px;width:698px;height:50px;border-radius:14px;border:1.5px solid rgba(255,255,255,.12);background:rgba(8,10,16,.7)}
+.dep .t{position:absolute;font-weight:600}
+.vr{position:absolute;top:14px;width:1px;height:36px;background:rgba(255,255,255,.18)}
+.ft{position:absolute;font-size:10.5px;line-height:1.2;color:#d5d9e3;font-weight:500}
+.book{left:0;width:749px;top:571px;text-align:center;font-weight:800;font-size:15px;letter-spacing:.01em}
+.book:before,.book:after{content:"";position:absolute;top:10px;height:1px;width:200px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35))}
+.book:before{left:38px}.book:after{right:38px;transform:scaleX(-1)}
+/* controller */
+.panel{left:773px;top:10px;width:296px;height:618px;border-radius:20px;border:1.5px solid rgba(255,255,255,.14);background:linear-gradient(#10141c,#0b0e15);overflow:hidden}
+.panel *{position:absolute}
+.panel .h{font-size:13.5px;font-weight:600;color:#fff}
+.box{background:linear-gradient(#1c212c,#161a23);border-radius:10px}
+.box.on{background:linear-gradient(#e0150f,#a80e0a);box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 2px 12px rgba(220,25,15,.4)}
+.cen{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:700;line-height:1.15}
+.panel .cen span,.panel .cen b,.panel .cen small{position:static}.cen span{font-size:13px}.cen b{font-size:15.5px;font-weight:800}
+.chip{height:34px;top:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;border-radius:9px;background:linear-gradient(#1c212c,#161a23)}
+.chip.on{background:linear-gradient(#e0150f,#b00f0b);box-shadow:0 2px 10px rgba(220,25,15,.4)}
+.btn{left:14px;width:268px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:13.5px}
+.btn svg,.btn span{position:static}
+.red{background:linear-gradient(#e8180f,#bd0f0b);border-radius:18px;height:35px;box-shadow:0 3px 14px rgba(225,25,15,.4)}
+.out{border:1.5px solid rgba(255,255,255,.55);border-radius:17px;height:33px}
+.th{top:557px;width:64px;height:37px;border-radius:9px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:#141925}
+.th.on{border:1.5px solid #ff3a30;box-shadow:0 0 10px rgba(255,50,40,.5)}
+.thl{top:597px;width:68px;text-align:center;font-size:8px;line-height:1.1;font-weight:700;color:#e7e9ef}
+/* footer */
+.foot{left:0;top:628px;width:1080px;height:90px;background:linear-gradient(#0d1018,#090b11);border-top:1px solid rgba(255,255,255,.06)}
+.foot .f{position:absolute;top:24px;display:flex;gap:11px;align-items:center;font-size:10.5px;line-height:1.3;color:#cfd3de}
+.foot .f b{display:block;font-size:11px;font-weight:700;color:#fff}
+.foot .v{position:absolute;top:22px;width:1px;height:30px;background:rgba(255,255,255,.16)}
+</style></head><body>
+<div id="fit">
+
+<!-- ============ AUDIENCE SCREEN ============ -->
+<div class="abs card">
+  <img class="scene" src="scene.jpg" alt="">
+  <div class="shade"></div>
+  <div class="abs pill live"><i></i>LIVE</div>
+  <div class="abs pill views"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="#fff"/></svg>1.2K</div>
+  <div class="abs logo" style="left:521px;top:17px;font-size:15px"><b></b>DREVO</div>
+  <div class="abs sub" style="left:46px;top:76px">2026 HONDA</div>
+  <div class="abs hrv">HR-V</div>
+  <div class="abs sub" style="left:37px;top:175px;font-size:14px;letter-spacing:.42em">LIVE BOLDER</div>
+  <div class="abs" style="left:37px;top:206px;width:52px;height:2px;background:linear-gradient(90deg,#e11b14,transparent)"></div>
+  <div class="abs slash"></div>
+  <div class="abs lbl">MONTHLY COMMITMENT • 7 YEARS</div>
+  <div class="abs big"><span class="rm">RM</span><span class="n">1,602</span><small>/ month</small></div>
+
+  <div class="abs tile" style="left:29px;width:205px"><div class="y">9 YEARS</div><div class="p"><s>RM</s>1,322</div></div>
+  <div class="abs tile hot" style="left:247px;width:207px"><div class="y">7 YEARS</div><div class="p"><s>RM</s>1,602</div></div>
+  <div class="abs badge"><svg width="9" height="11" viewBox="0 0 24 24" fill="#ffb02e"><path d="M12 2c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>MOST POPULAR</div>
+  <div class="abs tile" style="left:466px;width:205px"><div class="y">5 YEARS</div><div class="p"><s>RM</s>2,111</div></div>
+
+  <div class="abs dep">
+    <svg class="t" style="left:26px;top:8px" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><path d="M4 8h14a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V8z"/><path d="M4 8l9-4 2 4"/><circle cx="16.5" cy="14" r="1.1" fill="#fff"/></svg>
+    <div class="t" style="left:73px;top:8px;font-size:9px;letter-spacing:.02em;color:#d2d6e0">ESTIMATED DEPOSIT</div>
+    <div class="t" style="left:73px;top:21px;font-size:17px;font-weight:700">10%</div>
+    <div class="vr" style="left:196px;top:7px;height:36px"></div>
+    <div class="t" style="left:219px;top:11px;font-size:22px;font-weight:800;letter-spacing:.01em"><span style="font-size:16px;margin-right:4px">RM</span>11,590</div>
+    <div class="vr" style="left:381px;top:7px;height:36px"></div>
+    <svg class="t" style="left:408px;top:9px" width="26" height="32" viewBox="0 0 24 28" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2l9 3v8c0 6-5 10-9 12-4-2-9-6-9-12V5z"/><path d="M8 13l3 3 5-6"/></svg>
+    <div class="ft" style="left:443px;top:13px">Honda<br>Sensing</div>
+    <svg class="t" style="left:506px;top:9px" width="26" height="32" viewBox="0 0 24 28" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="3.3"/><path d="M7 20v-6a2 2 0 012-2h6a2 2 0 012 2v6M3 22h18M10 19h9"/></svg>
+    <div class="ft" style="left:542px;top:13px">Spacious<br>Interior</div>
+    <svg class="t" style="left:610px;top:9px" width="26" height="32" viewBox="0 0 24 28" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="3" width="12" height="21" rx="2"/><path d="M6 8h6M15 10h3a2 2 0 012 2v8a1.5 1.5 0 003 0V9l-3-3"/></svg>
+    <div class="ft" style="left:645px;top:13px">Fuel<br>Efficient</div>
+  </div>
+  <div class="abs book">BOOK YOUR VIEWING TODAY</div>
+</div>
+
+<!-- ============ SALESMAN CONTROLLER ============ -->
+<div class="abs panel">
+  <div style="left:16px;top:17px;width:11px;height:19px;background:#e11b14;transform:skew(-20deg)"></div>
+  <div class="h" style="left:34px;top:18px;font-size:13px">Drevo Live</div>
+  <div style="left:164px;top:15px;width:85px;height:23px;border-radius:12px;background:#0e3a1d;border:1px solid #1d6b36;color:#6ee08b;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:4px">
+    <svg style="position:static" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6ee08b" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="2" fill="#6ee08b"/><path d="M8 8a6 6 0 000 8M16 8a6 6 0 010 8M5 5a10 10 0 000 14M19 5a10 10 0 010 14"/></svg>Connected</div>
+  <svg style="left:262px;top:15px" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>
+
+  <div style="left:15px;top:52px;width:266px;height:33px;border-radius:10px;background:#191d27"></div>
+  <div style="left:15px;top:52px;width:134px;height:33px;border-radius:10px;background:#252a36"></div>
+  <div style="left:30px;top:83px;width:103px;height:2px;border-radius:1px;background:#9097a6"></div>
+  <svg style="left:44px;top:61px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 6h9M16 6h5M3 12h3M10 12h11M3 18h11M18 18h3"/><circle cx="14" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg>
+  <div class="h" style="left:68px;top:60px;font-size:13px">Controller</div>
+  <svg style="left:168px;top:61px" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a9afbd" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"/></svg>
+  <div class="h" style="left:192px;top:60px;font-size:13px;color:#a9afbd;font-weight:500">Scenes</div>
+
+  <div class="h" style="left:15px;top:105px">Select Vehicle</div>
+  <div class="box" style="left:15px;top:128px;width:266px;height:63px;background:#171b24"></div>
+  <div style="left:28px;top:140px;width:84px;height:42px;overflow:hidden"><img src="car.jpg" style="position:static;width:84px;height:44px;object-fit:cover" alt=""></div>
+  <div class="h" style="left:144px;top:140px;font-size:13px;font-weight:700">2026 Honda HR-V</div>
+  <div style="left:144px;top:158px;font-size:10.5px;color:#9aa1b0">Turbo V • New</div>
+  <svg style="left:261px;top:152px" width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
+
+  <div class="h" style="left:15px;top:208px">Loan Tenure</div>
+  <div class="box cen" style="left:14px;top:226px;width:86px;height:46px"><span>5 Years</span><b><small style="font-size:11px">RM</small> 2,111</b></div>
+  <div class="box on cen" style="left:103px;top:226px;width:87px;height:46px"><span>7 Years</span><b><small style="font-size:11px">RM</small> 1,602</b></div>
+    <div class="box cen" style="left:194px;top:226px;width:87px;height:46px"><span>9 Years</span><b><small style="font-size:11px">RM</small> 1,322</b></div>
+
+  <div class="h" style="left:15px;top:286px">Deposit</div>
+  <div style="left:15px;top:304px;width:266px;height:34px">
+    <div class="chip" style="left:0;width:64px">0%</div>
+    <div class="chip on" style="left:68px;width:64px">10%</div>
+    <div class="chip" style="left:136px;width:64px">20%</div>
+    <div class="chip" style="left:204px;width:62px">30%</div>
+  </div>
+
+  <div class="box" style="left:15px;top:353px;width:266px;height:38px;background:#171b24"></div>
+  <svg style="left:26px;top:363px" width="20" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.3" fill="#fff"/></svg>
+  <div class="h" style="left:58px;top:364px;font-size:12.5px;font-weight:500">Rebate / Promotion</div>
+  <div style="left:243px;top:365px;width:31px;height:17px;border-radius:9px;background:#e2160f"></div>
+  <div style="left:259px;top:367px;width:13px;height:13px;border-radius:50%;background:#fff"></div>
+
+  <div class="btn red" style="top:406px"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M6 3l15 9-15 9z"/></svg><span>Switch to Next Vehicle</span></div>
+  <div class="btn out" style="top:449px"><svg width="18" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.7" fill="#fff"/><path d="M3 17l6-5 4 3 3-2 5 4"/></svg><span>Show Specifications</span></div>
+  <div class="btn out" style="top:490px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8c-2-5-6-4-5-1.5C7.5 8 12 8 12 8zM12 8c2-5 6-4 5-1.5C16.5 8 12 8 12 8z"/></svg><span>Show Promotion</span></div>
+
+  <svg style="left:15px;top:541px" width="11" height="14" viewBox="0 0 24 24" fill="#c3c8d4"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
+  <div style="left:32px;top:542px;font-size:9px;color:#aab0be">Quick Scenes</div>
+  <div style="left:245px;top:542px;font-size:9px;color:#5b9bf2;font-weight:600">Manage</div>
+  <div class="th on" style="left:14px"><img src="car.jpg" style="position:static;width:100%;height:100%;object-fit:cover" alt=""></div>
+  <div class="thl" style="left:12px">Vehicle<br>Showcase</div>
+  <div class="th" style="left:81px;background:linear-gradient(135deg,#2a3a5a,#141925);display:flex"><svg style="position:static;margin:auto" width="26" height="28" viewBox="0 0 24 24" fill="none" stroke="#9db4e6" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h8"/></svg></div>
+  <div class="thl" style="left:79px">Payment<br>Comparison</div>
+  <div class="th" style="left:148px;display:flex"><svg style="position:static;margin:auto" width="24" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8l1.2 1.2L11 7.5M8 13l1.2 1.2L11 12.5M13 9h3M13 14h3"/></svg></div>
+  <div class="thl" style="left:146px">Specifications</div>
+  <div class="th" style="left:215px;background:radial-gradient(circle at 60% 70%,#5a2a10,#141925);display:flex"><svg style="position:static;margin:auto" width="30" height="30" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="11" rx="1" fill="#f2a62c"/><rect x="2" y="7" width="20" height="4" rx="1" fill="#ffbf47"/><rect x="10.5" y="7" width="3" height="14" fill="#e0540f"/><path d="M12 7c-3-5-7-3-5 0M12 7c3-5 7-3 5 0" fill="none" stroke="#e0540f" stroke-width="1.6"/></svg></div>
+  <div class="thl" style="left:213px">Promotion</div>
+  <svg style="left:285px;top:569px" width="6" height="9" viewBox="0 0 6 9" fill="#888"><path d="M0 0l6 4.5L0 9z"/></svg>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<div class="abs foot">
+  <div class="f" style="left:34px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="1.5"/><path d="M8 21h8M12 17v4"/></svg><div><b>Audience Screen</b>Large &amp; Clear Display</div></div>
+  <div class="v" style="left:240px"></div>
+  <div class="f" style="left:276px"><svg width="20" height="26" viewBox="0 0 24 30" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"><rect x="4" y="2" width="16" height="26" rx="3"/><circle cx="12" cy="23.5" r=".9" fill="#fff"/></svg><div><b>Salesman Controller</b>Control Everything</div></div>
+  <div class="v" style="left:477px"></div>
+  <div class="f" style="left:513px"><svg width="20" height="26" viewBox="0 0 24 28" fill="#fff"><path d="M14 1L3 16h7l-2 11 13-17h-8z"/></svg><div><b>Seamless Live</b>Engage Your Audience</div></div>
+  <div class="logo" style="position:absolute;left:866px;top:18px;font-size:27px;gap:9px"><b style="width:15px;height:28px"></b>DREVO</div>
+  <div style="position:absolute;left:902px;top:51px;font-size:12px;color:#e8eaf0;font-weight:500">Drive Your Sales Further</div>
+</div>
+</div>
+<script>
+const f=document.getElementById('fit');
+function fit(){const s=Math.min(innerWidth/1080,innerHeight/718);f.style.transform='scale('+s+')'}
+fit();addEventListener('resize',fit);
+</script>
+</body></html>
