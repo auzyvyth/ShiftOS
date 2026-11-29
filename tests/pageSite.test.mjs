@@ -78,3 +78,11 @@ is('new sections show only with content', visibleSections(cleanSite({ steps: [{ 
 
 console.log(`pageSite: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
+
+// PAGE-DARK: the Light | Dark switch survives cleaning; light is never written; junk is dropped.
+{
+  const { cleanSite } = await import("../src/utils/pageSite.js");
+  assert.equal(cleanSite({ mode: "dark" }).mode, "dark");
+  assert.ok(!("mode" in cleanSite({ mode: "light" })) && !("mode" in cleanSite({ mode: "neon" })) && !("mode" in cleanSite(null)));
+  console.log("pageSite mode ok");
+}

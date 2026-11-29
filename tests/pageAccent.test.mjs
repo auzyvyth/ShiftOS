@@ -54,3 +54,17 @@ for (const hex of SAMPLE) {
 const blk = pagePalette("#000000");
 assert.ok(contrast(rgb(blk.hover), [0, 0, 0]) > 1.1, "black hover is visibly lighter");
 console.log("pageAccent: all passed");
+
+// PAGE-DARK (owner, 2026-11-29): the same colour on the dark page
+const DARK_CARD = [19, 21, 25], DARK_TOP = [31, 34, 40];
+for (const hex of SAMPLE) {
+  const p = pagePalette(hex, "dark");
+  assert.ok(contrast(rgb(p.accent), DARK_CARD) >= 3, `${hex}: the button shows on a dark card (${contrast(rgb(p.accent), DARK_CARD).toFixed(2)})`);
+  assert.ok(contrast(rgb(p.accent), rgb(p.on)) >= 3, `${hex}: words on it read in dark`);
+  assert.ok(contrast(rgb(p.text), DARK_TOP) >= 4.5, `${hex}: the colour as text reads on dark (${contrast(rgb(p.text), DARK_TOP).toFixed(2)})`);
+}
+assert.equal(pagePalette("#DC2626", "dark").accent, "#DC2626", "a colour that already shows is untouched");
+assert.equal(pagePalette("#FACC15", "dark").accent, "#FACC15");
+assert.notEqual(pagePalette("#0F172A", "dark").accent, "#0F172A", "navy is lifted until it shows");
+assert.deepEqual(pagePalette("#2563EB"), pagePalette("#2563EB", "light"), "light is the default and unchanged");
+console.log("pageAccent dark ok");

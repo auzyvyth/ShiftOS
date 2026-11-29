@@ -60,10 +60,10 @@ export default function PageSiteCard({ userId, accent = '#DC2626', onAccent = '#
   // section's fields, so a seller moved a section, saw nothing happen on the page, and left. Only the
   // layout is written: it goes onto the SAVED value, so a half-typed promo below is never sent with it.
   const saveLayout = async (patch) => {
-    const before = { order: draft.order, off: draft.off };
+    const before = { order: draft.order, off: draft.off, mode: draft.mode };
     setDraft((d) => ({ ...d, ...patch }));
     setLayoutMsg({ kind: 'busy', text: t("pageSite.saving") });
-    const next = cleanSite({ ...saved, order: draft.order, off: draft.off, ...patch });
+    const next = cleanSite({ ...saved, order: draft.order, off: draft.off, mode: draft.mode, ...patch });
     // One save at a time, in tap order, so a slow answer can never put an older layout back.
     const run = layoutQueue.current.then(() => supabase.rpc('set_my_page_site', { p_site: next }));
     layoutQueue.current = run.catch(() => {});
@@ -124,6 +124,20 @@ export default function PageSiteCard({ userId, accent = '#DC2626', onAccent = '#
 
   return (
     <div style={{ display: 'grid', gap: 12 }}>
+      {/* PAGE-DARK (owner, 2026-11-29): ONE switch. Your colour stays; saves on tap. */}
+      <div style={card}>
+        <p style={h}>{t("pageSite.pageLook", { defaultValue: "Page look" })}</p>
+        <p style={hint}>{t("pageSite.pageLookHint", { defaultValue: "Light or dark for everyone who opens your page. Your colour stays the same in both." })}</p>
+        <div role="radiogroup" aria-label={t("pageSite.pageLook", { defaultValue: "Page look" })} style={{ display: 'flex', gap: 4, padding: 4, background: PD.raised, borderRadius: PD.radius.pill, maxWidth: 280 }}>
+          {[['light', t("pageSite.light", { defaultValue: "Light" })], ['dark', t("pageSite.dark", { defaultValue: "Dark" })]].map(([m, label]) => {
+            const picked = (draft.mode === 'dark' ? 'dark' : 'light') === m;
+            return (
+              <button key={m} type="button" role="radio" aria-checked={picked} onClick={() => { if (!picked) saveLayout({ mode: m === 'dark' ? 'dark' : undefined }); }}
+                style={{ ...btn, flex: 1, minHeight: 40, background: picked ? PD.hover : 'transparent', color: picked ? PD.text : PD.textSec }}>{label}</button>
+            );
+          })}
+        </div>
+      </div>
       <div style={card}>
         <p style={h}>{t("pageSite.sectionsOnYourPage")}</p>
         <p style={hint}>{t("pageSite.theOrderBuyersScrollThrough")}</p>
