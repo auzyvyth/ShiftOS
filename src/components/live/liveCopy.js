@@ -144,6 +144,10 @@ const en = {
   bioOff: 'Off',
   bioOn: 'On',
   bioHint: 'Under the comment line. Viewers reach your page through the link in your TikTok bio.',
+  lookLabel: 'Stage style',
+  lookClassic: 'Classic',
+  lookDark: 'Dark',
+  lookHint: 'Dark = the new night look: dark stage, big white numbers. Same figures, same taps.',
   insurance: 'Insurance',
   insuranceEst: 'Insurance (est.)',
   insuranceBeforeNcd: 'Insurance before NCD',
@@ -367,6 +371,10 @@ const ms = {
   bioOff: 'Tidak',
   bioOn: 'Ya',
   bioHint: 'Di bawah ayat komen. Penonton sampai ke page anda melalui link di bio TikTok anda.',
+  lookLabel: 'Gaya skrin',
+  lookClassic: 'Klasik',
+  lookDark: 'Gelap',
+  lookHint: 'Gelap = rupa malam yang baru: skrin gelap, nombor putih besar. Angka sama, tekan sama.',
   insurance: 'Insurans',
   insuranceEst: 'Insurans (anggaran)',
   insuranceBeforeNcd: 'Insurans sebelum NCD',
@@ -534,6 +542,22 @@ export function saveLiveBio(on) {
   try {
     if (on) window.localStorage.removeItem(LIVE_BIO_KEY);
     else window.localStorage.setItem(LIVE_BIO_KEY, '0');
+  } catch { /* storage blocked */ }
+}
+
+// Stage style (LIVE-DARK, owner 2026-11-29): the seller can switch the whole stage to the
+// dark look. Classic stays the default, so nothing changes until a seller picks it. Kept on
+// this device only; Premium only (the switch sits in Adjust > Look).
+export const LIVE_DARK_KEY = 'xd_live_dark';
+
+export function initialLiveDark() {
+  try { return window.localStorage.getItem(LIVE_DARK_KEY) === '1'; } catch { return false; }
+}
+
+export function saveLiveDark(on) {
+  try {
+    if (on) window.localStorage.setItem(LIVE_DARK_KEY, '1');
+    else window.localStorage.removeItem(LIVE_DARK_KEY);
   } catch { /* storage blocked */ }
 }
 

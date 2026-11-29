@@ -2453,6 +2453,12 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   on white on a neutral stage: no tinted rows, no gradient, no red corner glow, and the
   top-bar tab, comment line and next button are ink, not accent. The rebate keeps green TEXT
   only. Budget highlights the 35% result (`.lp-hl`).
+- **Dark stage style (LIVE-DARK, owner 2026-11-29): an OPTIONAL skin, classic stays the default.** Adjust > Look > Stage style
+  (Classic | Dark, Premium only, `xd_live_dark` on the device, `initialLiveDark` / `saveLiveDark` in liveCopy.js). It only adds
+  the class `lp-dk` on the presenter root; every rule is the `.lp-dk` CSS block at the end of the style string in
+  LivePresenter.jsx, scoped to the top bar, body and bottom nav so Adjust, the jump list and the confirm box stay classic.
+  No figure, tap or layout rule changed (camera-safe desktop, LIVE-CAM, still holds). A new presenter class with a hard-coded
+  light colour needs a `.lp-dk` line, or it shows as a white box on the dark stage. The Lite basic presenter never gets it.
 - **Accent colour is the seller's pick** (Adjust > Colour: 8 presets + any colour,
   remembered per device, `xd_live_accent`). Every accent in the presenter CSS is a
   variable (`--lp-a`, `--lp-a2`, `--lp-rgb`) set from
