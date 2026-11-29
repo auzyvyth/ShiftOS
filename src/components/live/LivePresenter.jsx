@@ -15,7 +15,7 @@ import {
 } from '../../utils/liveMaths';
 import {
   LIVE_COPY, initialLiveLang, saveLiveLang, initialLiveCta, saveLiveCta, ctaLine, CTA_MAX,
-  initialLiveOffer, saveLiveOffer, OFFER_MAX, initialLiveInsFigures, saveLiveInsFigures, initialLiveCarRates, saveLiveCarRates, initialLiveBio, saveLiveBio, initialLiveRebates, saveLiveRebates,
+  initialLiveOffer, saveLiveOffer, OFFER_MAX, initialLiveInsFigures, saveLiveInsFigures, initialLiveCarRates, saveLiveCarRates, initialLiveBio, saveLiveBio, initialLiveDark, saveLiveDark, initialLiveRebates, saveLiveRebates,
   initialLiveRate, saveLiveRate, LIVE_RATE_LOCAL_KEY,
 } from './liveCopy';
 import { NCD_TIERS, motorPremium, insuranceRegion, ncdLabel } from '../../utils/motorInsurance';
@@ -449,6 +449,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // "Link in bio" under the comment line, on unless switched off (liveCopy.js).
   const [bioOn, setBioOn] = useState(() => (embedded ? true : initialLiveBio()));
   const changeBio = (on) => { setBioOn(on); if (!embedded) saveLiveBio(on); };
+  // Dark stage style (LIVE-DARK): a skin over the same screens, Premium only, off until picked.
+  const [darkPick, setDarkPick] = useState(() => (embedded ? false : initialLiveDark()));
+  const dark = darkPick && !basic;
+  const changeDark = (on) => { setDarkPick(on); if (!embedded) saveLiveDark(on); };
   // The seller's standing offer (free extras), remembered per device (liveCopy.js).
   const [offer, setOffer] = useState(() => (embedded ? '' : initialLiveOffer()));
   const changeOffer = (v) => { const next = v.slice(0, OFFER_MAX); setOffer(next); if (!embedded) saveLiveOffer(next); };
@@ -1230,7 +1234,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   );
 
   const screen = (
-    <div className={`lp${embedded ? ' lp-embed' : ''}${deskZoom ? ' lp-desk' : ''}`} style={{ '--lp-a': theme.accent, '--lp-a2': theme.dark, '--lp-rgb': theme.rgb }}>
+    <div className={`lp${embedded ? ' lp-embed' : ''}${deskZoom ? ' lp-desk' : ''}${dark ? ' lp-dk' : ''}`} style={{ '--lp-a': theme.accent, '--lp-a2': theme.dark, '--lp-rgb': theme.rgb }}>
       {/* Phones and tablets: ONE portrait stage, 9:16 at most, sized in
           container units so it fits a 375px phone with no scroll.
           Desktop (mouse, 1024px+): the phone's height, TWICE its width
@@ -1817,6 +1821,90 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-adjtitle { flex: 1; font-size: 15px; font-weight: 700; color: #111827; }
         .lp-basicnote { margin-top: 10px; }
         .lp-copy { margin-top: 12px; height: 40px; padding: 0 16px; border: none; border-radius: 10px; background: #0f1115; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+        /* DARK STAGE STYLE (LIVE-DARK, owner 2026-11-29): a skin over the SAME screens, so no
+           figure, tap or rule changes. Premium only, off until the seller picks it in Adjust > Look.
+           Scoped to the top bar and the body: Adjust, the jump list and the confirm box stay classic.
+           The one accent still marks #N, whatever is selected and the RM of the big monthly. */
+        .lp-dk { background: #05070c; }
+        .lp-dk .lp-stage { background: #080C14; color: #fff; }
+        .lp-dk .lp-top { background: #080C14; border-bottom-color: rgba(255,255,255,.08); }
+        .lp-dk .lp-count, .lp-dk .lp-brand { color: rgba(255,255,255,.72); }
+        .lp-dk .lp-top .lp-iconbtn { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); color: #fff; }
+        .lp-dk .lp-top .lp-iconbtn[aria-pressed="true"] { background: var(--lp-a); border-color: transparent; }
+        .lp-dk .lp-top > .lp-seg { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.12); }
+        .lp-dk .lp-nav { background: #080C14; border-top-color: rgba(255,255,255,.08); }
+        .lp-dk .lp-navbtn { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.12); color: #fff; }
+        .lp-dk .lp-navbtn.lp-next { background: var(--lp-a); }
+        .lp-dk .lp-top .lp-seg button { color: rgba(255,255,255,.7); }
+        .lp-dk .lp-top .lp-seg button[aria-pressed="true"] { background: #fff; color: #0f1115; }
+        .lp-dk .lp-body .lp-card { background: transparent; border-color: transparent; box-shadow: none; color: #fff; }
+        .lp-dk .lp-body { background: radial-gradient(120% 55% at 50% 22%, rgba(255,255,255,.07), rgba(255,255,255,0) 62%); }
+        .lp-dk .lp-body .lp-name, .lp-dk .lp-body .lp-docs li, .lp-dk .lp-body .lp-brow-main .lp-rn b,
+        .lp-dk .lp-body .lp-bsettitle, .lp-dk .lp-body .lp-ans-msg { color: #fff; }
+        .lp-dk .lp-body .lp-var, .lp-dk .lp-body .lp-spec, .lp-dk .lp-body .lp-lbl, .lp-dk .lp-body .lp-ans-lbl,
+        .lp-dk .lp-body .lp-note, .lp-dk .lp-body .lp-salary, .lp-dk .lp-body .lp-hint, .lp-dk .lp-body .lp-bfoot > span:first-child { color: rgba(255,255,255,.62); }
+        .lp-dk .lp-body .lp-salary b { color: #fff; }
+        .lp-dk .lp-body .lp-cta { background: rgba(255,255,255,.08); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+        /* The photo stands on a soft spotlight and floor, not a white frame. A see-through cut-out
+           (index.css gives it a grey studio box) drops that box here. */
+        .lp-dk .lp-photo { background: radial-gradient(70% 60% at 50% 55%, rgba(255,255,255,.10), rgba(255,255,255,0) 70%); box-shadow: none; border-radius: 14px; }
+        .lp-dk .lp-photo img { background: transparent !important; }
+        .lp-dk .lp-photo::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: 6%; height: 10%; background: radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,.55), rgba(0,0,0,0) 72%); pointer-events: none; }
+        .lp-dk .lp-expand { background: rgba(255,255,255,.14); }
+        .lp-dk .lp-big { color: #fff; }
+        .lp-dk .lp-big .lp-rm { color: var(--lp-a); }
+        .lp-dk .lp-big small { color: rgba(255,255,255,.6); }
+        .lp-dk .lp-ten { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.10); color: #fff; }
+        .lp-dk .lp-ten[aria-pressed="true"] { background: rgba(var(--lp-rgb), .22); border-color: var(--lp-a); color: #fff; box-shadow: 0 0 0 1px var(--lp-a); }
+        .lp-dk .lp-body .lp-chip { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); color: #fff; }
+        .lp-dk .lp-body .lp-chip[aria-pressed="true"] { background: var(--lp-a); border-color: var(--lp-a); color: #fff; }
+        .lp-dk .lp-body .lp-chip-edit { border-color: var(--lp-a); }
+        .lp-dk .lp-body .lp-chip-edit input { color: #fff; }
+        .lp-dk .lp-body .lp-chip-edit span { color: rgba(255,255,255,.6); }
+        .lp-dk .lp-body .lp-ink .lp-chip[aria-pressed="true"] { background: #fff; border-color: #fff; color: #0f1115; }
+        .lp-dk .lp-brk td { color: rgba(255,255,255,.66); border-bottom-color: rgba(255,255,255,.08); }
+        .lp-dk .lp-brk td:last-child { color: #fff; }
+        .lp-dk .lp-brk tr.lp-r-reb td:last-child { color: #34d399; }
+        .lp-dk .lp-brk tr.lp-loan td { border-top-color: rgba(255,255,255,.5); color: #fff; }
+        .lp-dk .lp-brk tr.lp-r-rate td { color: rgba(255,255,255,.55); }
+        .lp-dk .lp-brk tr.lp-r-rate td:last-child { color: rgba(255,255,255,.82); }
+        .lp-dk .lp-brk .lp-cellin, .lp-dk .lp-body .lp-in { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.2); color: #fff; }
+        .lp-dk .lp-info { color: rgba(255,255,255,.6); }
+        .lp-dk .lp-tip { background: #161c2a; color: #fff; }
+        .lp-dk .lp-totals > div { background: rgba(255,255,255,.06); }
+        .lp-dk .lp-totals span, .lp-dk .lp-totals small { color: rgba(255,255,255,.55); }
+        .lp-dk .lp-totals b { color: #fff; }
+        .lp-dk .lp-body .lp-seg { background: rgba(255,255,255,.07); }
+        .lp-dk .lp-body .lp-seg button { color: rgba(255,255,255,.72); }
+        .lp-dk .lp-body .lp-seg button[aria-pressed="true"] { background: #fff; color: #0f1115; box-shadow: none; }
+        .lp-dk .lp-seg.lp-ncd > span { color: rgba(255,255,255,.6); }
+        .lp-dk .lp-body .lp-seg.lp-ncd button[aria-pressed="true"] { background: var(--lp-a); color: #fff; }
+        .lp-dk .lp-warn { background: rgba(245,158,11,.16); color: #fcd34d; }
+        .lp-dk .lp-extras { background: linear-gradient(to top, rgba(0,0,0,.8), rgba(0,0,0,.5) 70%, rgba(0,0,0,0)); }
+        /* Budget + Viewer + Docs */
+        .lp-dk .lp-bsetline, .lp-dk .lp-bsum > .lp-bkind, .lp-dk .lp-bview, .lp-dk .lp-rv-chip { background: rgba(255,255,255,.07); color: #fff; }
+        .lp-dk .lp-bchange, .lp-dk .lp-bmore, .lp-dk .lp-rv-add button { background: transparent; border-color: rgba(255,255,255,.55); color: #fff; }
+        .lp-dk .lp-brow { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.10); }
+        .lp-dk .lp-brow.lp-over { background: rgba(255,255,255,.03); }
+        .lp-dk .lp-bfoot > .lp-fitdep, .lp-dk .lp-bfoot .lp-m { color: #fff; }
+        .lp-dk .lp-bfoot .lp-m small { color: rgba(255,255,255,.55); }
+        .lp-dk .lp-bimg { background: radial-gradient(70% 70% at 50% 55%, rgba(255,255,255,.12), rgba(255,255,255,.02)); box-shadow: none; }
+        .lp-dk .lp-bimg img { background: transparent !important; object-fit: contain; }
+        .lp-dk .lp-money { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.4); }
+        .lp-dk .lp-money input, .lp-dk .lp-rv-name, .lp-dk .lp-rv-add input { color: #fff; }
+        .lp-dk .lp-rv-name, .lp-dk .lp-rv-add input { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.4); }
+        .lp-dk .lp-bop { color: rgba(255,255,255,.5); }
+        .lp-dk .lp-rv-ql { color: rgba(255,255,255,.55); }
+        .lp-dk .lp-rv-hero { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+        .lp-dk .lp-rv-next, .lp-dk .lp-rv-step { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.12); color: #fff; }
+        .lp-dk .lp-rv-step b { color: #fff; }
+        .lp-dk .lp-rv-step.lp-s-fit { background: #fff; border-color: #fff; color: #0f1115; }
+        .lp-dk .lp-rv-step.lp-s-fit b { color: #0f1115; }
+        .lp-dk .lp-docs li { background: rgba(255,255,255,.06); }
+        .lp-dk .lp-privacy { background: rgba(255,255,255,.1); }
+        .lp-dk .lp-bud, .lp-dk .lp-docs { color: #fff; }
+        .lp-dk .lp-bud h3, .lp-dk .lp-bud h2, .lp-dk .lp-docs h2 { color: #fff; }
       `}</style>
 
       <div className="lp-stage" style={deskZoom ? { width: DESK_W, height: STAGE_H, zoom: deskZoom } : undefined}>
@@ -2461,6 +2549,14 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                   data-on={ACCENT_PRESETS.every((c) => accentTheme(c).accent !== theme.accent) ? '1' : '0'}>
                   <input type="color" value={theme.accent.toLowerCase()} onChange={(e) => pickAccent(e.target.value)} />
                 </label>
+              </div>
+              <div className="lp-wide lp-insadj">
+                <span>{t.lookLabel}</span>
+                <div className="lp-seg" role="group" aria-label={t.lookLabel}>
+                  <button type="button" aria-pressed={!dark} onClick={() => changeDark(false)}>{t.lookClassic}</button>
+                  <button type="button" aria-pressed={dark} onClick={() => changeDark(true)}>{t.lookDark}</button>
+                </div>
+                <small className="lp-hint">{t.lookHint}</small>
               </div>
               <label className="lp-wide">
                 {t.ctaLabel}
