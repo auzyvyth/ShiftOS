@@ -149,3 +149,9 @@ then the camera pushes THROUGH the text into the next shot. Text-only moments ma
 
 Truth check: "kereta yang awak jual" = the cars for sale on the page (premiummotors has 28; no sales history shown,
 so no "berapa banyak dah jual"). "Nak naikkan sales?" stays a question.
+
+## v4 (2026-11-29 night): after an outside review the owner shared. `DrevoLiveV4` (`src/studio/DrevoLiveV4.jsx`), 43 s
+Owner's picks: DARK automotive room for this ad (house rule is 60/30/10 white; owner chose dark here), his lines merged
+into 8 screens, ONE red card (Kenalkan Drevo), everything else moves inside ONE monitor: its screen slides between the
+real takes (page > Live studio > one tap > Minggu ni) while one handheld camera works within the same picture; phone CTA.
+Owner works visually: send a preview stills sheet before every render.
