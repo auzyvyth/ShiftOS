@@ -78,14 +78,14 @@ const shake = (t, amp) => ({
 const easeIO = Easing.bezier(0.65, 0, 0.35, 1);
 
 // the dark room: graphite, a red light behind the subject, a glossy floor that catches it
-const Room = ({ glowY = 900 }) => {
+const Room = ({ glowY = 900, floor = true }) => {
   const t = useCurrentFrame() / FPS;
   return (
     <AbsoluteFill style={{ background: BG }}>
       <AbsoluteFill style={{ background: `radial-gradient(900px 620px at ${540 + Math.sin(t * 0.3) * 60}px ${glowY}px, rgba(220,38,38,0.32), transparent 70%)` }} />
       <AbsoluteFill style={{ background: 'radial-gradient(1200px 500px at 50% -10%, rgba(255,255,255,0.06), transparent 70%)' }} />
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 1380, bottom: 0, background: 'linear-gradient(180deg, #121318 0%, #07080b 60%)' }} />
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 1379, height: 2, background: 'linear-gradient(90deg, transparent, rgba(239,68,68,.55), transparent)' }} />
+      {floor && <div style={{ position: 'absolute', left: 0, right: 0, top: 1380, bottom: 0, background: 'linear-gradient(180deg, #121318 0%, #07080b 60%)' }} />}
+      {floor && <div style={{ position: 'absolute', left: 0, right: 0, top: 1379, height: 2, background: 'linear-gradient(90deg, transparent, rgba(239,68,68,.55), transparent)' }} />}
     </AbsoluteFill>
   );
 };
@@ -220,7 +220,7 @@ export const DrevoLiveV4 = ({ lang = 'ms' }) => {
   const ph = shake(t, 1);
   return (
     <AbsoluteFill style={{ background: BG, overflow: 'hidden' }}>
-      <Room glowY={showMon ? 980 : 900} />
+      <Room glowY={showMon ? 980 : 900} floor={t >= MON[0]} />
       {t < 7.8 && <><Hook lang={lang} /><Say phrases={L.intro} end={7.8} top={680} size={104} /></>}
       {showMon && (
         <AbsoluteFill style={{ transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) rotate(${hh.r}deg) scale(${cam.s * (1 - leave * 0.25)})`, opacity: 1 - leave, filter: vel > 0.02 ? `blur(${Math.min(0.9, vel * 7)}px)` : 'none' }}>
