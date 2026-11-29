@@ -2941,6 +2941,10 @@ on a phone) and rings each link where it sits (`data-tour-id`).
   step's height, so it floated far above the target). An intro scrolls its target into
   view when anything covers it (`covered`, elementFromPoint): the sticky top bar hid the
   real ··· and the ring landed on the logout button. `npm run test:tour` after touching the geometry.
+- **An intro never floats over a pop-up (2026-11-29, `src/utils/tourCover.js`).** A tab intro starts only when its first
+  control is painted AND not covered (it polls, so it waits out a pop-up instead of using up its one showing), it hides
+  itself while something covers the control and returns when it clears, and opening the side menu ends it. The poster
+  intro is exempt (it runs over its own sheet). Lite's tour hides the same way. Mark any new tour layer `data-tour-layer`.
 - Portalled to `document.body` (overlay rule 1). The bubble's scroll goes on an INNER
   wrapper: `overflow` on the bubble clips the arrow.
 - `startTour()` records the entry tab and `dismissTour()` returns there.

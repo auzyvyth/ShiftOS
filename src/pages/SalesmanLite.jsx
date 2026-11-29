@@ -11,6 +11,7 @@ import PremiumLookNews from "../components/news/PremiumLookNews";
 import MotionPosterNews from "../components/news/MotionPosterNews";
 import ChangePasswordCard from "../components/account/ChangePasswordCard";
 import { claimStoredInvite } from "../utils/invite";
+import { isCovered } from "../utils/tourCover";
 import { isWonDealBlock, offerUndoSale, relistCar, reopenWonLeads } from "../utils/undoSale";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../supabaseClient";
@@ -1198,6 +1199,8 @@ export default function SalesmanLite() {
     setProfile((p) => (p ? { ...p, starter_tasks: next } : p));
   };
   const [tourTarget, setTourTarget] = useState(null);
+  // The tour pauses while a pop-up covers its target and comes back when it clears.
+  const [tourCovered, setTourCovered] = useState(false);
 
   // listing status change
   const [statusMenuCarId, setStatusMenuCarId] = useState(null);
@@ -2147,6 +2150,7 @@ export default function SalesmanLite() {
     const reposition = () => {
       const el = document.querySelector(`[data-tour-id="${targetId}"]`);
       if (el) setTourTarget(el.getBoundingClientRect());
+      setTourCovered(!!el && isCovered(el));
     };
     const interval = setInterval(reposition, 200);
     window.addEventListener("resize", reposition);
@@ -5818,6 +5822,7 @@ export default function SalesmanLite() {
 
   const renderTour = () => {
     if (tourStep === null) return null;
+    if (tourCovered && tourStep !== 0) return null;
     const step = TOUR_STEPS[tourStep];
     const isLast = tourStep === TOUR_STEPS.length - 1;
     const isWelcome = tourStep === 0;
@@ -5935,6 +5940,7 @@ export default function SalesmanLite() {
 
         {/* Bubble */}
         <div
+          data-tour-layer=""
           style={{
             ...bubbleStyle,
             background: "linear-gradient(180deg, #141c2b 0%, #0f1622 100%)",

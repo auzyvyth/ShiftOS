@@ -23,6 +23,7 @@ import ShareTour from "../components/coach/ShareTour";
 import { PRIVATE_CAR_LIMIT, isPrivateLimitError, statusAfterWrite } from "../utils/privateCars";
 import { useHideOnScroll } from "../hooks/useHideOnScroll";
 import { placeTourCard } from "../utils/tourPlacement";
+import { isCovered, firstVisible } from "../utils/tourCover";
 import { warmChunks } from "../utils/warmChunks";
 import { mergePendingTag } from "../utils/pendingTag";
 import { normalizePhone, toPlus60, isValidMyPhone, MY_PHONE_ERROR } from "../lib/phone";
@@ -952,6 +953,8 @@ export default function SalesmanPremium() {
  // "main" = the sidebar walkthrough; a tab key = that tab's own intro, whose
  // steps (only the ones whose target is on screen) sit in introSteps.
  const [tourMode, setTourMode] = useState(null);
+ // An intro whose control is under a pop-up / the side menu hides itself and comes back when it clears.
+ const [tourHidden, setTourHidden] = useState(false);
  const [introSteps, setIntroSteps] = useState([]);
  // The card's real height, measured after render. It used to be a hardcoded
  // 220px guess used to pick above-vs-below, so a long step ran off screen and
@@ -1929,14 +1932,7 @@ export default function SalesmanPremium() {
  // "72px from the top" guess let the ring land on the header's logout
  // button while the real ··· sat underneath it (2026-10-18). The tour's own
  // layers don't count; the ring ignores taps, the bubble is marked.
- const covered = (el) => {
- const r = el.getBoundingClientRect();
- const x = r.left + r.width / 2;
- return [r.top + 2, r.bottom - 2].some((y) => {
- const hit = document.elementFromPoint(x, y);
- return hit && !el.contains(hit) && !hit.contains(el) && !hit.closest("[data-tour-layer]");
- });
- };
+ const covered = isCovered;
  const measure = () => {
  cancelAnimationFrame(frame);
  frame = requestAnimationFrame(() => {
@@ -6835,7 +6831,12 @@ export default function SalesmanPremium() {
  };
 
  // First visit to a complex tab plays its intro, once the sidebar tour is
- // out of the way. The short delay lets a lazy tab paint its controls first.
+ // out of the way. It never starts while a pop-up, sheet or the side menu is
+ // open, or while its first control is covered: a seller who lands on the tab
+ // through a link that also opens a form used to get the ring drawn round a
+ // blurred page (2026-11-29). It polls instead of firing once, so it plays the
+ // moment the screen is clear and never "uses up" its one showing behind a pop-up.
+ const introBlocked = anyOverlayOpen || !!(editListing || posterCar || studioCar || motionCar || shareTourCar || selectedCar || firstSale || wonPrompt);
  useEffect(() => {
  if (loading || !userId || !profile || tourStep !== null) return;
  if (!TAB_INTRO_TABS.includes(activeTab)) return;
@@ -6848,10 +6849,38 @@ export default function SalesmanPremium() {
  // Outreach once there is a live buyer to message.
  if (activeTab === "sold" && handover.deals.length === 0) return;
  if (activeTab === "outreach" && !leads.some((l) => !["lost", "closed_lost"].includes(l.stage))) return;
- const timer = setTimeout(() => startIntro(activeTab), 600);
- return () => clearTimeout(timer);
+ if (introBlocked) return;
+ const timer = setInterval(() => {
+ const first = (TAB_INTROS[activeTab] || []).find((st) => firstVisible(st.targets));
+ const el = first && firstVisible(first.targets);
+ if (!el || isCovered(el)) return; // not painted yet, or something is over it: look again
+ clearInterval(timer);
+ startIntro(activeTab);
+ }, 600);
+ return () => clearInterval(timer);
  // eslint-disable-next-line react-hooks/exhaustive-deps
- }, [activeTab, loading, userId, profile?.onboarding_tour_done, profile?.starter_tasks, tourStep, handover.deals.length, leads]);
+ }, [activeTab, loading, userId, profile?.onboarding_tour_done, profile?.starter_tasks, tourStep, handover.deals.length, leads, introBlocked]);
+
+ // While an intro runs: hide it when its control is covered (a pop-up opened, the
+ // page behind it is blurred) and show it again when the cover goes. The side
+ // menu opening means the seller is going somewhere else, so that ends it.
+ // The poster intro is exempt: it is MEANT to run over its own sheet.
+ useEffect(() => {
+ if (tourStep === null || !tourMode || tourMode === "main" || tourMode === "poster") { setTourHidden(false); return; }
+ const st = introSteps[tourStep];
+ if (!st) return;
+ const check = () => {
+ const el = firstVisible(st.targets);
+ setTourHidden(!el || isCovered(el));
+ };
+ const id = setInterval(check, 250);
+ return () => clearInterval(id);
+ }, [tourStep, tourMode, introSteps]);
+ useEffect(() => {
+ if (mobileNavOpen && tourStep !== null && tourMode && tourMode !== "main") {
+ setTourStep(null); setTourMode(null); setTourTarget(null); setTourHidden(false);
+ }
+ }, [mobileNavOpen, tourStep, tourMode]);
 
  // An intro or the tour counts as SEEN once it has been on screen for 3s, not
  // only on Skip / the last Next. Closing the app, switching tabs or tapping a
@@ -6859,7 +6888,7 @@ export default function SalesmanPremium() {
  // (2026-10-18). The 3s grace keeps an instant reload or redirect on first
  // landing from using it up. The sidebar tour can be replayed from Settings.
  useEffect(() => {
- if (tourStep === null || !tourMode || !userId) return;
+ if (tourStep === null || !tourMode || !userId || tourHidden) return;
  const mode = tourMode;
  const timer = setTimeout(() => {
  if (mode === "main") markMainTourSeen();
@@ -6867,7 +6896,7 @@ export default function SalesmanPremium() {
  }, 3000);
  return () => clearTimeout(timer);
  // eslint-disable-next-line react-hooks/exhaustive-deps
- }, [tourMode, tourStep === null, userId]);
+ }, [tourMode, tourStep === null, userId, tourHidden]);
 
  // Start the first-poster intro on Listings once there is a car to make a
  // poster for, after the Listings intro, and with nothing else open (the
@@ -7071,6 +7100,7 @@ export default function SalesmanPremium() {
  if (tourStep === null) return null;
  const step = tourSteps[tourStep];
  if (!step) return null;
+ if (tourHidden) return null; // covered by a pop-up: paused, back when it clears
  const isLast = tourStep === tourSteps.length - 1;
  // Only the sidebar tour opens on a centred welcome card; an intro's first
  // step already rings a control.
@@ -7191,6 +7221,7 @@ export default function SalesmanPremium() {
  under the same thumb (Next on the right edge, the easy reach). Desktop
  docks it bottom-right, clear of the sidebar links being ringed. */}
  <div
+ data-tour-layer=""
  style={{
  position: "fixed",
  ...(isMobile ? { left: "50%", transform: "translateX(-50%)" } : { right: 24 }),
