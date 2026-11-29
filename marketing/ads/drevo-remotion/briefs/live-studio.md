@@ -125,3 +125,27 @@ profesional > This week follow-up > CTA phone "Cuba Premium percuma 7 hari", dre
 - premiummotors has no sales or reviews on the page, so "kereta yang dah terjual" became "Lead kenal siapa awak"
   (ID verified by Drevo, replies within 5 min measured, 28 for sale). The page UI is English in both cuts (real).
 - Every shot: text first, camera waits 2 s (`lead`). Phone only at the end (CTA). Brands shot cut before its whip.
+
+## Script v3 (owner, 2026-11-29 evening): narrated text, the owner's long lines, no casino
+Owner's notes on cut 1: use MY long lines, made better; the hook looked like a casino machine (keep the rolling,
+drop the background, a line under the text); text-only scenes too long; text should NARRATE in real time,
+selling (reference: a TikTok where words arrive one by one as the sentence is read, the key word lands, then the
+camera flies into the text into the next idea); the page must not hard cut: one continuous scroll, ease in/out.
+Text style: words land one by one (~0.2 s each), key words red, each line held ~1.2 s after its last word,
+then the camera pushes THROUGH the text into the next shot. Text-only moments max ~1.5 s.
+
+| # | Time | Picture | Narrated text (BM) | EN |
+|---|---|---|---|---|
+| 1 | 0-3.5 | White room, no box. "Sales Advisor" in ink, under it the brand ROLLS (Proton, Perodua, Jaecoo, Honda, Toyota) in red and lands on Toyota; a thin red line draws under it | Sales Advisor / **Toyota** | same |
+| 2 | 3.5-6.5 | Same room, words narrate | Nak naikkan **sales** / **setiap bulan?** | Want more **sales** / **every month?** |
+| 3 | 6.5-8.5 | Words narrate, camera flies into "profesional" | Dan nampak / **lebih profesional?** | And look / **more professional?** |
+| 4 | 8.5-10 | Red, 1.5 s | Kenalkan, **Drevo.** (white logo) | Meet **Drevo.** |
+| 5 PAGE | 10-21 | ONE take of the seller page: hero, then a slow eased scroll to the cars, then on to booking; day + time + "Price and financing" tapped, the visit pass fills | Mula dengan **page sendiri.** > Lead kenal **siapa awak,** > nampak **kereta yang awak jual,** > dan terus **booking.** | Start with **your own page.** > Leads see **who you are,** > the **cars you sell,** > and **book you** straight away. |
+| 6 LIVE | 21-27.5 | Every-brand stage clip (desktop) | Bila live, **kemas & cantik.** > Perodua je? **Jangan risau, kami ada—** (brand names land) | When you go live, **clean & sharp.** > Just Perodua? **Don't worry, we got—** |
+| 7 | 27.5-34 | One-tap clip | Satu tekan, **penonton terus nampak.** > Anda nampak **lebih profesional.** | One tap, **viewers see it.** > You look **more professional.** |
+| 8 | 34-35.5 | Red, 1.5 s | Profesional perlukan **alat profesional.** | Pros need **pro tools.** |
+| 9 FOLLOW | 35.5-42 | "Minggu ni" list, tick tapped | Buat marketing, **ramai prospek?** > Jangan risau, Drevo **asingkan & ingatkan** > siapa nak **follow up.** | Marketing brings **lots of prospects?** > Drevo **sorts them & reminds you** > who to **follow up.** |
+| 10 CTA | 42-48 | Phone in hand (stage), white room | Mula sekarang di **drevo.my** > Cuba Premium **percuma 7 hari.** > Atau mesej saya, **saya tolong set-up.** | Start now at **drevo.my** > Try Premium **free for 7 days.** > Or message me, **I'll set you up.** |
+
+Truth check: "kereta yang awak jual" = the cars for sale on the page (premiummotors has 28; no sales history shown,
+so no "berapa banyak dah jual"). "Nak naikkan sales?" stays a question.
