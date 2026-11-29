@@ -14,7 +14,7 @@ svg{display:block}
 /* audience card */
 .card{left:9px;top:10px;width:749px;height:610px;border-radius:22px;overflow:hidden;border:1.5px solid rgba(255,255,255,.14);
  background:linear-gradient(180deg,#1b2030 0%,#12161f 40%,#0b0e15 100%)}
-.card .scene{position:absolute;left:226px;top:0;width:530px;height:340px;object-fit:cover;
+.card .spotx{position:absolute;left:226px;top:0;width:530px;height:340px;object-fit:cover;
  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%),linear-gradient(180deg,#000 80%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 12%),linear-gradient(180deg,#000 80%,transparent 100%);mask-composite:intersect}
 .card .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,10,16,0) 52%,rgba(8,10,16,.78) 62%,#0a0d14 100%)}
 .pill{height:28px;border-radius:14px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;padding:0 12px}
@@ -28,7 +28,7 @@ svg{display:block}
 .slash{left:7px;top:322px;width:9px;height:92px;background:linear-gradient(#e11b14,#7e0d09);transform:skew(-22deg)}
 .lbl{left:57px;top:320px;font-size:13.5px;font-weight:800;font-style:italic;letter-spacing:.11em;color:#aeb4c2}
 .big{left:48px;top:341px;display:flex;align-items:baseline;gap:6px;font-weight:800;font-style:italic;letter-spacing:-.02em;text-shadow:0 3px 14px rgba(0,0,0,.55)}
-.big .rm{font-size:24px}.big .n{font-size:56px;line-height:1;letter-spacing:.01em;display:inline-block;transform:scaleX(1.12);transform-origin:left;margin-right:24px}.big small{font-size:19px;font-weight:600;color:#b8bdc9;margin-left:2px}
+.big .rm{font-size:24px}.big .n{font-size:56px;line-height:1;letter-spacing:.01em;display:inline-block;transform:scaleX(1.12);transform-origin:left;margin-right:30px}.big small{font-size:19px;font-weight:600;color:#b8bdc9;margin-left:2px}
 .tile{top:418px;height:60px;border-radius:12px;background:linear-gradient(#1a1f2b,#12161f);border:1.5px solid rgba(255,255,255,.12);text-align:center;font-weight:600}
 .tile .y{margin-top:7px;font-size:13px;letter-spacing:.06em;color:#c9cdd8}
 .tile .p{margin-top:1px;font-size:20px;font-weight:800;color:#fff}.tile .p s{font-size:14px;text-decoration:none;font-weight:700;margin-right:3px}
@@ -96,8 +96,8 @@ svg{display:block}
 .bhead{position:absolute!important;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:.04em}
 .bhead i{width:9px;height:9px;border-radius:50%;display:block}
 .brow{position:absolute!important;height:56px;border-radius:12px;background:linear-gradient(#1a1f2b,#13171f);border:1px solid rgba(255,255,255,.09);display:flex;align-items:center;gap:11px;padding:0 12px 0 8px;width:348px;transition:all .3s}
-.brow .lg{width:40px;height:40px;border-radius:9px;background:#eceef2;display:flex;align-items:center;justify-content:center;flex:none}
-.brow .lg img{width:26px;height:22px;object-fit:contain;display:block}
+.brow .lg{width:64px;height:44px;border-radius:9px;background:#1b202b;position:relative;overflow:hidden;flex:none}
+#bscr .brow .lg img{position:absolute;left:-12px;top:-10px;width:88px;height:66px;display:block}
 .brow .nm{flex:1;min-width:0;line-height:1.2}
 .brow .nm b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brow .nm span{font-size:10.5px;color:#9aa1b0;font-weight:500}
@@ -111,19 +111,24 @@ svg{display:block}
 .rmp{position:absolute;font-size:12px;font-weight:800;color:#8e95a5;pointer-events:none}
 .bl{position:absolute;font-size:11.5px;font-weight:600;color:#c9cdd8}
 .bnote{position:absolute!important;font-size:9.5px;line-height:1.35;color:#7f8696;font-weight:500}
+
+.spot{position:absolute;left:150px;top:-40px;width:640px;height:420px;background:radial-gradient(ellipse at 52% 52%,rgba(120,135,170,.30) 0,rgba(60,70,95,.14) 42%,transparent 70%)}
+.floor{position:absolute;left:250px;top:298px;width:470px;height:40px;background:radial-gradient(ellipse at center,rgba(0,0,0,.65) 0,transparent 70%);filter:blur(4px)}
+.hero{position:absolute;left:168px;top:-20px;width:600px;height:450px;object-fit:contain;filter:drop-shadow(0 18px 18px rgba(0,0,0,.35));transition:opacity .25s,transform .35s}
+.hero.out{opacity:0;transform:translateX(30px)}
 </style></head><body>
 <div id="fit">
 
 <!-- ============ AUDIENCE SCREEN ============ -->
 <div class="abs card">
-  <img class="scene" src="scene.jpg" alt="">
-  <div class="shade"></div>
+  <div class="spot"></div><div class="floor"></div>
+  <img class="hero" id="hero" src="cars/myvi.webp" alt="">
   <div class="abs pill live"><i></i>LIVE</div>
   <div class="abs pill views"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="#fff"/></svg>1.2K</div>
   <div class="abs logo" style="left:521px;top:17px;font-size:15px"><b></b>DREVO</div>
-  <div class="abs sub" style="left:46px;top:76px">2026 HONDA</div>
-  <div class="abs hrv">HR-V</div>
-  <div class="abs sub" style="left:37px;top:175px;font-size:14px;letter-spacing:.42em">LIVE BOLDER</div>
+  <div class="abs sub" id="brandLine" style="left:46px;top:76px">2026 PERODUA</div>
+  <div class="abs hrv" id="hrvName">MYVI</div>
+  <div class="abs sub" style="left:37px;top:175px;font-size:14px;letter-spacing:.42em" id="tagLine">1.5 AV</div>
   <div class="abs" style="left:37px;top:206px;width:52px;height:2px;background:linear-gradient(90deg,#e11b14,transparent)"></div>
   <div class="abs slash"></div>
   <div class="abs lbl" id="lbl">MONTHLY COMMITMENT • 7 YEARS</div>
@@ -131,7 +136,7 @@ svg{display:block}
 
   <div class="abs tile" data-y="9" style="left:29px;width:205px"><div class="y">9 YEARS</div><div class="p"><s>RM</s>1,322</div></div>
   <div class="abs tile hot" data-y="7" style="left:247px;width:207px"><div class="y">7 YEARS</div><div class="p"><s>RM</s>1,602</div></div>
-  <div class="abs badge"><svg width="9" height="11" viewBox="0 0 24 24" fill="#ffb02e"><path d="M12 2c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>MOST POPULAR</div>
+  <div class="abs badge"><span id="badgeT">SELECTED</span></div>
   <div class="abs tile" data-y="5" style="left:466px;width:205px"><div class="y">5 YEARS</div><div class="p"><s>RM</s>2,111</div></div>
 
   <div class="abs dep">
@@ -142,13 +147,13 @@ svg{display:block}
     <div class="t" style="left:219px;top:11px;font-size:22px;font-weight:800;letter-spacing:.01em"><span style="font-size:16px;margin-right:4px">RM</span><span id="depAmt">11,590</span></div>
     <div class="vr" style="left:381px;top:7px;height:36px"></div>
     <svg class="t" style="left:408px;top:9px" width="26" height="32" viewBox="0 0 24 28" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2l9 3v8c0 6-5 10-9 12-4-2-9-6-9-12V5z"/><path d="M8 13l3 3 5-6"/></svg>
-    <div class="ft" style="left:443px;top:13px">Honda<br>Sensing</div>
+    <div class="ft" style="left:443px;top:13px"><span id="f1">Safety</span></div>
     <svg class="t" style="left:506px;top:9px" width="26" height="32" viewBox="0 0 24 28" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="3.3"/><path d="M7 20v-6a2 2 0 012-2h6a2 2 0 012 2v6M3 22h18M10 19h9"/></svg>
-    <div class="ft" style="left:542px;top:13px">Spacious<br>Interior</div>
+    <div class="ft" style="left:542px;top:13px"><span id="f2">Gearbox</span></div>
     <svg class="t" style="left:610px;top:9px" width="26" height="32" viewBox="0 0 24 28" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="3" width="12" height="21" rx="2"/><path d="M6 8h6M15 10h3a2 2 0 012 2v8a1.5 1.5 0 003 0V9l-3-3"/></svg>
-    <div class="ft" style="left:645px;top:13px">Fuel<br>Efficient</div>
+    <div class="ft" style="left:645px;top:13px"><span id="f3">Fuel</span></div>
   </div>
-  <div class="abs rebpill" id="reb">REBATE  -RM 3,000 INCLUDED</div>
+  <div class="abs rebpill" id="reb">REBATE  -RM 1,000 INCLUDED</div>
   <div class="abs book">BOOK YOUR VIEWING TODAY</div>
   <div class="abs" id="bscr"></div>
   <div class="abs" id="ov"></div>
@@ -176,9 +181,9 @@ svg{display:block}
   <div id="ctl" style="left:0;top:0;width:296px;height:618px">
 <div class="h" style="left:15px;top:105px">Select Vehicle</div>
   <div class="box press" id="vcard" style="left:15px;top:128px;width:266px;height:63px;background:#171b24"></div>
-  <div style="left:28px;top:140px;width:84px;height:42px;overflow:hidden"><img src="car.jpg" style="position:static;width:84px;height:44px;object-fit:cover" alt=""></div>
-  <div class="h" id="vName" style="left:144px;top:140px;font-size:13px;font-weight:700;pointer-events:none">2026 Honda HR-V</div>
-  <div id="vSub" style="left:144px;top:158px;font-size:10.5px;color:#9aa1b0;pointer-events:none">Turbo V • New</div>
+  <div style="left:28px;top:140px;width:84px;height:42px;overflow:hidden"><img id="vImg" src="cars/myvi.webp" style="position:static;width:104px;height:78px;margin:-18px 0 0 -10px;object-fit:contain" alt=""></div>
+  <div class="h" id="vName" style="left:144px;top:140px;font-size:13px;font-weight:700;pointer-events:none">2026 Perodua Myvi</div>
+  <div id="vSub" style="left:144px;top:158px;font-size:10.5px;color:#9aa1b0;pointer-events:none">1.5 AV • New</div>
   <svg style="left:261px;top:152px" width="14" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>
 
   <div class="h" style="left:15px;top:208px">Loan Tenure</div>
@@ -207,7 +212,7 @@ svg{display:block}
   <svg style="left:15px;top:541px" width="11" height="14" viewBox="0 0 24 24" fill="#c3c8d4"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
   <div style="left:32px;top:542px;font-size:9px;color:#aab0be">Quick Scenes</div>
   <div style="left:245px;top:542px;font-size:9px;color:#5b9bf2;font-weight:600">Manage</div>
-  <div class="th press on" data-s="showcase" style="left:14px"><img src="car.jpg" style="position:static;width:100%;height:100%;object-fit:cover" alt=""></div>
+  <div class="th press on" data-s="showcase" style="left:14px"><img id="thImg" src="cars/myvi.webp" style="position:static;width:128%;height:150%;margin:-18% 0 0 -14%;object-fit:contain" alt=""></div>
   <div class="thl" style="left:12px">Vehicle<br>Showcase</div>
   <div class="th press" data-s="compare" style="left:81px;background:linear-gradient(135deg,#2a3a5a,#141925);display:flex"><svg style="position:static;margin:auto" width="26" height="28" viewBox="0 0 24 24" fill="none" stroke="#9db4e6" stroke-width="1.6"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h8"/></svg></div>
   <div class="thl" style="left:79px">Payment<br>Comparison</div>
@@ -232,21 +237,29 @@ svg{display:block}
   <div style="position:absolute;left:902px;top:51px;font-size:12px;color:#e8eaf0;font-weight:500">Drive Your Sales Further</div>
 </div>
 </div>
-<div id="cap">Click-through mockup: figures are sample numbers (7.54% EIR, bank decides), car photo is a placeholder.</div>
+<div id="cap">Click-through mockup: cars and prices are from the Drevo price list (4.8% EIR), the rebate is a sample.</div>
 <script>
 
 const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)];
-const VEH=[{n:'2026 Honda HR-V',sub:'Turbo V • New',price:115900,spec:[['Engine','1.5L VTEC Turbo'],['Power','181 hp'],['Transmission','CVT'],['Seats','5'],['Safety','Honda Sensing, 6 airbags'],['Warranty','5 years']]},
-{n:'2026 Honda HR-V',sub:'S • New',price:99900,spec:[['Engine','1.5L i-VTEC'],['Power','121 hp'],['Transmission','CVT'],['Seats','5'],['Safety','Honda Sensing, 6 airbags'],['Warranty','5 years']]},
-{n:'2026 Honda HR-V',sub:'e:HEV RS • New',price:124900,spec:[['Engine','1.5L Hybrid e:HEV'],['Power','131 hp'],['Transmission','e-CVT'],['Seats','5'],['Safety','Honda Sensing, 6 airbags'],['Warranty','5 years']]}];
-const EIR=.0754,REBATE=3000,fmt=n=>Math.round(n).toLocaleString('en-US');
+const VEH=[
+{m:'Axia',img:'axia',body:'Hatchback',vs:[['1.0 G',33900,'D-CVT','Petrol',['Hill start assist','Rear parking sensors','ISOFIX (2 rear seats)'],['Coral Blue','Glittering Silver','Granite Grey','Ivory White','Lava Red']],['1.0 X',38500,'D-CVT','Petrol',['Hill start assist','Parking sensors (2 front, 2 rear)','ISOFIX (2 rear seats)'],['Coral Blue','Glittering Silver','Granite Grey','Ivory White','Lava Red']],['1.0 SE',43000,'D-CVT','Petrol',['Hill start assist','Parking sensors (2 front, 2 rear)','ISOFIX (2 rear seats)'],['Coral Blue','Glittering Silver','Granite Grey','Ivory White','Lava Red']],['1.0 AV',49000,'D-CVT','Petrol',['Autonomous emergency braking (pedestrian)','Lane keeping assist','Blind spot monitor'],['Coral Blue','Glittering Silver','Granite Grey','Ivory White','Lava Red']]]},
+{m:'Bezza',img:'bezza',body:'Sedan',vs:[['1.0 G Auto',36580,'4-speed auto','Petrol',['Collision warning','Parking sensors (2 front, 2 rear)','ISOFIX (2 rear seats)'],['Glittering Silver','Granite Grey','Ivory White','Ocean Blue','Sugar Brown']],['1.3 X',43980,'4-speed auto','Petrol',['Collision warning','Hill start assist','Parking sensors (2 front, 2 rear)'],['Glittering Silver','Granite Grey','Ivory White','Ocean Blue','Sugar Brown']],['1.3 AV',49980,'4-speed auto','Petrol',['Autonomous emergency braking (pedestrian)','Collision warning','Front departure alert'],['Garnet Red','Glittering Silver','Granite Grey','Ivory White','Ocean Blue','Sugar Brown']]]},
+{m:'Myvi',img:'myvi',body:'Hatchback',vs:[['1.3 G',48500,'D-CVT','Petrol',['Autonomous emergency braking (pedestrian and cyclist)','Lane keeping assist','Collision warning'],['Electric Blue','Glittering Silver','Ivory White']],['1.5 X',50900,'D-CVT','Petrol',['Autonomous emergency braking (pedestrian and cyclist)','Lane keeping assist','Collision warning'],['Electric Blue','Glittering Silver','Granite Grey','Ivory White','Cranberry Red']],['1.5 H',54900,'D-CVT','Petrol',['Autonomous emergency braking (pedestrian and cyclist)','Lane keeping assist','Collision warning'],['Electric Blue','Glittering Silver','Granite Grey','Ivory White','Cranberry Red']],['1.5 AV',59900,'D-CVT','Petrol',['Autonomous emergency braking (pedestrian and cyclist)','Lane keeping assist','Collision warning'],['Cranberry Red','Electric Blue','Glittering Silver','Granite Grey','Ivory White']]]},
+{m:'Ativa',img:'ativa',body:'SUV',vs:[['1.0 Turbo X',62500,'D-CVT','Petrol',['Autonomous emergency braking (pedestrian)','Lane keeping assist','Collision warning'],['Cobalt Blue','Glittering Silver','Granite Grey']],['1.0 Turbo H',67300,'D-CVT','Petrol',['Autonomous emergency braking (pedestrian)','Lane keeping assist','Collision warning'],['Cobalt Blue','Glittering Silver','Granite Grey','Pearl Delima Red','Pearl Diamond White']],['1.0 Turbo AV',73400,'D-CVT','Petrol',['Autonomous emergency braking (pedestrian and cyclist)','Lane keeping assist','Blind spot monitor'],['Glittering Silver','Granite Grey','Pearl Delima Red','Pearl Diamond White']]]},
+{m:'Aruz',img:'aruz',body:'SUV',vs:[['1.5 X',68900,'4-speed auto','Petrol',['Hill start assist','Reverse camera','Parking sensors (2 front, 2 rear)'],['Elegant Black','Glittering Silver','Granite Grey','Ivory White','Passion Red','Vintage Brown']],['1.5 AV',73900,'4-speed auto','Petrol',['Autonomous emergency braking (pedestrian)','Collision warning','Hill start assist'],['Elegant Black','Glittering Silver','Granite Grey','Ivory White','Passion Red','Vintage Brown']]]},
+{m:'Alza',img:'alza',body:'MPV',vs:[['1.5 X',62500,'D-CVT','Petrol',['Autonomous emergency braking (pedestrian)','Lane keeping assist','Collision warning'],['Elegant Black','Glittering Silver','Ivory White']],['1.5 H',68000,'D-CVT','Petrol',['Autonomous emergency braking (pedestrian)','Lane keeping assist','Collision warning'],['Elegant Black','Garnet Red','Glittering Silver','Ivory White','Vintage Brown']],['1.5 AV',75500,'D-CVT','Petrol',['Autonomous emergency braking (pedestrian)','Lane keeping assist','Blind spot monitor'],['Elegant Black','Garnet Red','Glittering Silver','Ivory White','Vintage Brown']]]},
+{m:'Traz',img:'traz',body:'SUV',vs:[['1.5 X',76100,'CVT','Petrol',['Autonomous emergency braking (pedestrian)','Lane keeping assist','Blind spot monitor'],['Cranberry Red','Glittering Silver','Granite Grey','Ivory White']],['1.5 H',81100,'CVT','Petrol',['Autonomous emergency braking (pedestrian)','Lane keeping assist','Blind spot monitor'],['Cranberry Red','Electric Blue','Glittering Silver','Granite Grey','Ivory White']]]},
+{m:'QV-E',img:'qve',body:'SUV',vs:[['Full purchase',93999,'Single-speed','Electric',['Autonomous emergency braking (pedestrian)','Lane keeping assist','Blind spot monitor'],['Caviar Grey','Ice Blue']]]}];
+const shortSafety=t=>/emergency braking/i.test(t)?['Emergency','braking']:/hill start/i.test(t)?['Hill start','assist']:/isofix/i.test(t)?['ISOFIX','rear seats']:/collision/i.test(t)?['Collision','warning']:t.split(' ').reduce((a,w,i)=>(i<2?(a[0]=(a[0]+' '+w).trim()):(a[1]=(a[1]+' '+w).trim()),a),['','']);
+const cur=()=>{const M=VEH[S.v],V=M.vs[Math.min(S.vi,M.vs.length-1)];return {M,V,name:V[0],price:V[1],trans:V[2],fuel:V[3],safety:V[4],cols:V[5]}};
+const EIR=.048,REBATE=1000,fmt=n=>Math.round(n).toLocaleString('en-US');
 const pm=(L,n)=>{const i=EIR/12;return L*i/(1-Math.pow(1+i,-n))};
-const S={v:0,y:7,d:10,reb:true,scene:'showcase',tab:'c'};
-const net=()=>VEH[S.v].price+(S.reb?0:REBATE);
+const S={v:2,vi:3,y:7,d:10,reb:true,scene:'showcase',tab:'c'};
+const net=()=>cur().price-(S.reb?REBATE:0);
 const dep=()=>Math.round(net()*S.d/100/10)*10;
 const mo=y=>pm(net()-dep(),y*12);
-let shown=1602,raf;
-function roll(to){cancelAnimationFrame(raf);const f=shown,t0=performance.now();(function st(t){const k=Math.min(1,(t-t0)/380),e=1-Math.pow(1-k,3);shown=f+(to-f)*e;$('#bigN').textContent=fmt(shown);if(k<1)raf=requestAnimationFrame(st)})(t0)}
+let shown=0,raf,lastHero='';
+function roll(to){cancelAnimationFrame(raf);const f=shown,t0=performance.now();(function st(t){const k=Math.min(1,(t-t0)/380),e=1-Math.pow(1-k,3);shown=f+(to-f)*e;$('#bigN').textContent=fmt(shown);$('#bigN').style.marginRight=Math.round($('#bigN').offsetWidth*.12+8)+'px';if(k<1)raf=requestAnimationFrame(st)})(t0)}
 function render(){
  const m={5:mo(5),7:mo(7),9:mo(9)};
  $('#lbl').textContent='MONTHLY COMMITMENT • '+S.y+' YEARS';roll(m[S.y]);
@@ -254,7 +267,10 @@ function render(){
  $$('.box[data-y]').forEach(b=>{const y=+b.dataset.y;b.classList.toggle('on',y===S.y);$('b',b).innerHTML='<small style="font-size:11px">RM</small> '+fmt(m[y])});
  $$('.chip[data-d]').forEach(c=>c.classList.toggle('on',+c.dataset.d===S.d));
  $('#depPct').textContent=S.d?S.d+'%':'None';$('#depAmt').textContent=fmt(dep());
- $('#vName').textContent=VEH[S.v].n;$('#vSub').textContent=VEH[S.v].sub;
+ {const c=cur();$('#vName').textContent='2026 Perodua '+c.M.m;$('#vSub').textContent=c.name+' • New';$('#hrvName').textContent=c.M.m.toUpperCase();$('#tagLine').textContent=c.name.toUpperCase();
+ const src='cars/'+c.M.img+'.webp';if(src!==lastHero){const h=$('#hero');if(lastHero){h.classList.add('out');setTimeout(()=>{h.src=src;h.classList.remove('out')},220)}else h.src=src;lastHero=src;$('#vImg').src=src;$('#thImg').src=src}
+ const a=shortSafety(c.safety[0]);$('#f1').innerHTML=a[0]+'<br>'+a[1];$('#f2').innerHTML=c.trans.replace(' ','<br>').replace('<br>','<br>')+(c.trans.includes(' ')?'':'<br>gearbox');$('#f3').innerHTML=c.fuel+'<br>'+(c.fuel==='Electric'?'drive':'engine');
+ $('#badgeT').textContent='SELECTED';}
  $('#tgBg').style.background=S.reb?'#e2160f':'#3a4050';$('#tgKnob').style.left=S.reb?'259px':'247px';
  $('#reb').style.opacity=S.reb?1:0;
  $('#bSpecT').textContent=S.scene==='specs'?'Hide Specifications':'Show Specifications';
@@ -262,9 +278,9 @@ function render(){
  $$('.th').forEach(t=>t.classList.toggle('on',t.dataset.s===S.scene));
  const ov=$('#ov');
  if(S.scene==='showcase'){ov.classList.remove('show')}else{
-  const V=VEH[S.v];let h='';
-  if(S.scene==='specs')h='<small>SPECIFICATIONS</small><h2>'+V.n+' '+V.sub.split(' •')[0]+'</h2>'+V.spec.map(r=>'<div class="row"><span style="color:#aab0be">'+r[0]+'</span><span>'+r[1]+'</span></div>').join('');
-  if(S.scene==='promo')h='<small>PROMOTION</small><h2>This month only</h2><div class="gift"><div class="g"><b>RM 3,000</b><span>Rebate, already in the price</span></div><div class="g"><b>FREE</b><span>First service</span></div><div class="g"><b>0%</b><span>Admin fee</span></div></div><p style="position:static;margin-top:16px;font-size:11px;color:#8b92a1">Sample promotions for the mockup.</p>';
+  const C=cur();let h='';
+  if(S.scene==='specs')h='<small>SPECIFICATIONS</small><h2>Perodua '+C.M.m+' '+C.name+'</h2>'+[['Body',C.M.body],['Fuel',C.fuel],['Transmission',C.trans],['Colours',C.cols.join(', ')],['Safety',C.safety.join(', ')]].map(r=>'<div class="row" style="gap:30px"><span style="color:#aab0be;flex:none">'+r[0]+'</span><span style="text-align:right;font-size:15px">'+r[1]+'</span></div>').join('');
+  if(S.scene==='promo')h='<small>PROMOTION</small><h2>This month only</h2><div class="gift"><div class="g"><b>RM 1,000</b><span>Rebate, already in the price</span></div><div class="g"><b>FREE</b><span>First service</span></div><div class="g"><b>0%</b><span>Admin fee</span></div></div><p style="position:static;margin-top:16px;font-size:11px;color:#8b92a1">Sample promotions for the mockup.</p>';
   if(S.scene==='compare'){const ds=[0,10,20,30];h='<small>PAYMENT COMPARISON</small><h2>Monthly by deposit</h2><table><tr><th></th>'+ds.map(d=>'<th>'+d+'% DEPOSIT</th>').join('')+'</tr>'+[5,7,9].map(y=>'<tr><th>'+y+' YEARS</th>'+ds.map(d=>{const dp=Math.round(net()*d/100/10)*10;return '<td class="'+(y===S.y&&d===S.d?'sel':'')+'">RM '+fmt(pm(net()-dp,y*12))+'</td>'}).join('')+'</tr>').join('')+'</table><p style="position:static;margin-top:16px;font-size:11px;color:#8b92a1">'+S.y+'-year highlighted row follows the controller. The bank decides the final rate.</p>'}
   ov.innerHTML=h;ov.classList.add('show')}
  // scenes tab
@@ -282,7 +298,7 @@ document.addEventListener('click',e=>{
  else if(t.dataset.d!=null&&t.dataset.d!=='')S.d=+t.dataset.d;
  else if(t.dataset.s)S.scene=t.dataset.s;
  else if(t.id==='rebRow')S.reb=!S.reb;
- else if(t.id==='bNext'||t.id==='vcard'){S.v=(S.v+1)%VEH.length;S.scene='showcase'}
+ else if(t.id==='bNext'){S.v=(S.v+1)%VEH.length;S.vi=0;S.scene='showcase'}else if(t.id==='vcard'){S.vi=(S.vi+1)%VEH[S.v].vs.length;S.scene='showcase'}
  else if(t.id==='bSpec')S.scene=S.scene==='specs'?'showcase':'specs';
  else if(t.id==='bPromo')S.scene=S.scene==='promo'?'showcase':'promo';
  else if(t.id==='tabC'){S.tab='c';S.scene='showcase'}else if(t.id==='tabB')S.tab='b';else if(t.id==='tabS')S.tab='s';
@@ -290,9 +306,9 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== BUDGET ===== */
-const STOCK=[[2023,'honda','Honda','City','1.5 V',82900],[2022,'toyota','Toyota','Vios','1.5 G',68800],[2024,'honda','Honda','HR-V','e:HEV RS',124900],[2021,'mazda','Mazda','CX-5','2.0 G',98000],[2020,'toyota','Toyota','Camry','2.5 V',109800],[2023,'hyundai','Hyundai','Tucson','2.0 Elegance',118000],[2019,'nissan','Nissan','Almera','1.0 Turbo VLT',52500],[2022,'kia','Kia','Seltos','1.5 EX',76000],[2021,'bmw','BMW','320i','Sport',168000],[2022,'mercedes','Mercedes-Benz','C200','AMG Line',205000]].map((r,i)=>({n:i+1,y:r[0],logo:r[1],name:[r[0],r[2],r[3],r[4]].join(' '),price:r[5],maxY:Math.min(9,15-(2026-r[0]))}));
-const B={mode:'monthly',amt:2000,pay:5000,com:500,dep:0,years:7,view:'list',who:'@aiman',page:0};
-const RATE=.065,SHARE=.35,TIGHT=.6;
+const STOCK=[['axia','Axia','1.0 G',33900],['bezza','Bezza','1.3 X',43980],['myvi','Myvi','1.5 H',54900],['ativa','Ativa','1.0 Turbo H',67300],['alza','Alza','1.5 H',68000],['aruz','Aruz','1.5 AV',73900],['traz','Traz','1.5 H',81100],['qve','QV-E','Full purchase',93999]].map((r,i)=>({n:i+1,img:r[0],name:r[1]+' '+r[2],price:r[3],maxY:9}));
+const B={mode:'monthly',amt:700,pay:4000,com:300,dep:0,years:7,view:'list',who:'@aiman',page:0};
+const RATE=.048,SHARE=.35,TIGHT=.6;
 const loanFor=(m,y)=>{const i=RATE/12,n=y*12;return m*(1-Math.pow(1+i,-n))/i};
 const bpm=(L,y)=>{const i=RATE/12,n=y*12;return L*i/(1-Math.pow(1+i,-n))};
 function bRows(){
@@ -306,7 +322,7 @@ function bRows(){
 const RK={fit:0,near:1,over:2};
 function rowHtml(r,x,y){
  const sub=r.st==='fit'?(r.dsr!=null?Math.round(r.dsr*100)+'% of pay':'Fits'):r.st==='near'?(r.fitY?'Fits at '+r.fitY+' years':'+RM '+fmt(r.topUp)+' deposit fits'):(r.dsr!=null?Math.round(r.dsr*100)+'% of pay':'Over budget');
- return '<div class="brow'+(r.st==='over'?' dim':'')+'" style="left:'+x+'px;top:'+y+'px"><div class="lg"><img src="brands/'+r.logo+'.svg" alt=""></div><div class="nm"><b><span class="bn">#'+r.n+'</span>'+r.name+'</b><span>RM '+fmt(r.price)+' · '+r.y+' years</span></div><div class="mo"><b>RM '+fmt(r.m)+'</b><span>'+sub+'</span></div></div>'}
+ return '<div class="brow'+(r.st==='over'?' dim':'')+'" style="left:'+x+'px;top:'+y+'px"><div class="lg"><img src="cars/'+r.img+'.webp" alt=""></div><div class="nm"><b><span class="bn">#'+r.n+'</span>'+r.name+'</b><span>RM '+fmt(r.price)+' · '+r.y+' years</span></div><div class="mo"><b>RM '+fmt(r.m)+'</b><span>'+sub+'</span></div></div>'}
 function budScr(){
  const el=$('#bscr'),D=bRows(),pay=B.mode==='pay';let h='';
  const dsrRule='Comfortable = all monthly commitments at 35% of take-home pay or less. Most banks set their limit around 60-70%; each bank decides for itself.';
@@ -328,10 +344,10 @@ function budScr(){
   h=h.replace(/<div class="bk" style="left:30px;top:30px;font-size:13px;font-weight:800;letter-spacing:\.22em;color:#9aa1b0">TAKE-HOME PAY<\/div>.*?\/ month<\/span><\/div>.*?<\/div>/s,'<div class="bk" style="left:30px;top:30px;font-size:22px;font-weight:800;font-style:italic;line-height:1.2;width:600px">'+(B.who?B.who+', ':'')+'take-home RM '+fmt(B.pay)+': best fit</div>');
   h=h.replace(/<div class="bk" style="left:30px;top:104px;font-size:12px[^>]*>.*?<\/div>/,'');
   h+='<div class="bk" style="left:30px;top:84px;font-size:11px;letter-spacing:.2em;font-weight:800;color:#9aa1b0">BEST FIT</div>';
-  if(best){h+='<div style="position:absolute;left:30px;top:104px;width:340px;height:128px;border-radius:16px;background:linear-gradient(#7c0e0d,#4a0808);border:1.5px solid #ff4a43;box-shadow:0 0 18px rgba(255,50,40,.4);padding:14px 16px;box-sizing:border-box"><div style="display:flex;gap:12px;align-items:center"><div class="lg" style="width:48px;height:48px;border-radius:10px;background:#eceef2;display:flex;align-items:center;justify-content:center"><img src="brands/'+best.logo+'.svg" style="width:32px;height:26px;object-fit:contain"></div><div style="font-size:14px;font-weight:700;line-height:1.25"><span class="bn">#'+best.n+'</span>'+best.name+'<br><span style="font-size:11px;color:#f0c9c6;font-weight:500">RM '+fmt(best.price)+' · '+best.y+' years</span></div></div><div style="margin-top:10px;display:flex;align-items:baseline;gap:8px"><b style="font-size:34px;font-weight:800;font-style:italic">RM '+fmt(best.m)+'</b><span style="font-size:12px;color:#f0c9c6;font-weight:600">/ month · '+Math.round(best.dsr*100)+'% of pay</span></div></div>'}
+  if(best){h+='<div style="position:absolute;left:30px;top:104px;width:340px;height:128px;border-radius:16px;background:linear-gradient(#7c0e0d,#4a0808);border:1.5px solid #ff4a43;box-shadow:0 0 18px rgba(255,50,40,.4);padding:14px 16px;box-sizing:border-box"><div style="display:flex;gap:12px;align-items:center"><div class="lg" style="width:84px;height:60px;border-radius:10px;background:rgba(0,0,0,.28);position:relative;overflow:hidden"><img src="cars/'+best.img+'.webp" style="position:absolute;left:-22px;top:-18px;width:128px;height:96px"></div><div style="font-size:14px;font-weight:700;line-height:1.25"><span class="bn">#'+best.n+'</span>'+best.name+'<br><span style="font-size:11px;color:#f0c9c6;font-weight:500">RM '+fmt(best.price)+' · '+best.y+' years</span></div></div><div style="margin-top:10px;display:flex;align-items:baseline;gap:8px"><b style="font-size:34px;font-weight:800;font-style:italic">RM '+fmt(best.m)+'</b><span style="font-size:12px;color:#f0c9c6;font-weight:600">/ month · '+Math.round(best.dsr*100)+'% of pay</span></div></div>'}
   else h+='<div style="position:absolute;left:30px;top:104px;width:340px;height:128px;border-radius:16px;background:#171b24;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#aab0be;text-align:center;padding:16px;box-sizing:border-box">Nothing comfortable yet</div>';
   h+='<div class="bk" style="left:30px;top:246px;font-size:11px;letter-spacing:.2em;font-weight:800;color:#9aa1b0">ALMOST</div>';
-  h+=nxt?'<div class="brow" style="left:30px;top:268px;width:340px"><div class="lg"><img src="brands/'+nxt.logo+'.svg" alt=""></div><div class="nm"><b><span class="bn">#'+nxt.n+'</span>'+nxt.name+'</b><span>'+(nxt.fitY?'Fits at '+nxt.fitY+' years':'+RM '+fmt(nxt.topUp)+' deposit fits')+'</span></div><div class="mo"><b>RM '+fmt(nxt.m)+'</b><span>'+Math.round(nxt.dsr*100)+'% of pay</span></div></div>':'<div class="bk" style="left:30px;top:272px;font-size:12px;color:#7f8696">No tight car in this stock</div>';
+  h+=nxt?'<div class="brow" style="left:30px;top:268px;width:340px"><div class="lg"><img src="cars/'+nxt.img+'.webp" alt=""></div><div class="nm"><b><span class="bn">#'+nxt.n+'</span>'+nxt.name+'</b><span>'+(nxt.fitY?'Fits at '+nxt.fitY+' years':'+RM '+fmt(nxt.topUp)+' deposit fits')+'</span></div><div class="mo"><b>RM '+fmt(nxt.m)+'</b><span>'+Math.round(nxt.dsr*100)+'% of pay</span></div></div>':'<div class="bk" style="left:30px;top:272px;font-size:12px;color:#7f8696">No tight car in this stock</div>';
   h+='<div class="bk" style="left:394px;top:84px;font-size:11px;letter-spacing:.2em;font-weight:800;color:#9aa1b0">ALL CARS BY PRICE</div>';
   lad.slice(0,9).forEach((r,i)=>{const col=r.st==='fit'?'#6ccf93':r.st==='near'?'#e0b04a':'#e06a62';h+='<div class="bk" style="left:394px;top:'+(106+i*34)+'px;width:326px;height:30px;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:'+(r===best?800:600)+';color:'+(r===best?'#fff':'#c9cdd8')+'"><i style="width:8px;height:8px;border-radius:50%;background:'+col+';display:block;flex:none"></i><span class="bn" style="margin:0">#'+r.n+'</span><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+r.name+'</span><span style="font-variant-numeric:tabular-nums">RM '+fmt(r.m)+'</span></div>'});
  } else {
@@ -354,12 +370,12 @@ function budCtl(){
  h+='<div class="box press cen'+(pay?' on':'')+'" data-b="mode:pay" style="left:150px;top:'+y+'px;width:131px;height:34px;font-size:12.5px;flex-direction:row">Take-home pay</div>';
  y=152;h+='<div class="bl" style="left:15px;top:'+y+'px">'+(pay?'Take-home pay a month':'Monthly budget')+'</div>';y+=18;
  h+='<input class="bin" id="inAmt" inputmode="numeric" value="'+((pay?B.pay:B.amt)?fmt(pay?B.pay:B.amt):'')+'" placeholder="0" style="left:15px;top:'+y+'px;width:266px;height:40px"><span class="rmp" style="left:28px;top:'+(y+13)+'px">RM</span>';y+=48;
- const pre=pay?[3000,4000,5000,6500]:[1000,1500,2000,2500];
+ const pre=pay?[2500,3500,4000,6000]:[400,600,800,1000];
  pre.forEach((p,i)=>h+=bChip(fmt(p),(pay?B.pay:B.amt)===p,'amt:'+p,15+i*68,y,62));y+=44;
  if(pay){h+='<div class="bl" style="left:15px;top:'+y+'px">Monthly commitments (PTPTN, loans, cards)</div>';y+=18;
   h+='<input class="bin sm" id="inCom" inputmode="numeric" value="'+(B.com?fmt(B.com):'')+'" placeholder="0" style="left:15px;top:'+y+'px;width:266px;height:34px"><span class="rmp" style="left:28px;top:'+(y+10)+'px;font-size:11px">RM</span>';y+=46}
  h+='<div class="bl" style="left:15px;top:'+y+'px">Deposit</div>';y+=18;
- [[0,'None'],[5000,'5k'],[10000,'10k'],[20000,'20k']].forEach((d,i)=>h+=bChip(d[1],B.dep===d[0],'dep:'+d[0],15+i*68,y,62));y+=42;
+ [[0,'None'],[3000,'3k'],[5000,'5k'],[10000,'10k']].forEach((d,i)=>h+=bChip(d[1],B.dep===d[0],'dep:'+d[0],15+i*68,y,62));y+=42;
  h+='<div class="bl" style="left:15px;top:'+y+'px">Loan years</div>';y+=18;
  [5,7,9].forEach((v,i)=>h+=bChip(v+' years',B.years===v,'yrs:'+v,15+i*91,y,85));y+=44;
  if(pay){h+='<div class="box press cen'+(B.view==='list'?' on':'')+'" data-b="view:list" style="left:15px;top:'+y+'px;width:131px;height:32px;font-size:12.5px;flex-direction:row">List</div><div class="box press cen'+(B.view==='viewer'?' on':'')+'" data-b="view:viewer" style="left:150px;top:'+y+'px;width:131px;height:32px;font-size:12.5px;flex-direction:row">Viewer</div>';y+=42;
@@ -373,7 +389,7 @@ document.addEventListener('input',e=>{const id=e.target.id;if(!['inAmt','inCom',
  if(id==='inWho'){B.who=e.target.value;budScr();return}
  const n=+(e.target.value.replace(/\D/g,'')||0);e.target.value=n?fmt(n):'';
  if(id==='inAmt')B[B.mode==='pay'?'pay':'amt']=n;else B.com=n;B.page=0;budScr()});
-render();shown=mo(7);$('#bigN').textContent=fmt(shown);
+shown=mo(7);render();$('#bigN').textContent=fmt(shown);
 const f=document.getElementById('fit');
 function fit(){const p=innerHeight>innerWidth*1.1;const s=p?Math.min(innerHeight/1080,innerWidth/718):Math.min(innerWidth/1080,innerHeight/718);f.style.transform=(p?'rotate(90deg) ':'')+'scale('+s+')'}
 fit();addEventListener('resize',fit);
