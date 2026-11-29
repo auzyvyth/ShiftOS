@@ -26,6 +26,7 @@ import { setLiveOpen } from '../../lib/onlinePresence';
 import { cdnImg, imgFallback, isSeeThroughPhoto } from '../../utils/img';
 import { SITE_URL } from '../../config/site';
 import { runInviteShare } from '../referral/InviteStrip';
+import LiveStudio from './LiveStudio';
 
 // Live presentation — the seller's full-screen view of their own cars, built
 // to be shown on a TikTok / FB live (camera on the screen, or screen-share).
@@ -1233,8 +1234,50 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     </>
   );
 
+  // Drevo Live studio (LIVE-STUDIO): the owner's mockup layout, picked in Adjust > Look.
+  // Same state, same maths: it is handed the numbers this screen already worked out.
+  const studioOn = dark && !report;
+  const studioEl = studioOn ? (
+    <LiveStudio
+      lang={lang} t={t} desk={!!deskZoom} mode={mode} setMode={setMode}
+      car={shown} carInfo={car?.is_model_card ? carInfo : null} variant={variant} extras={extras}
+      n={idx + 1} images={images} imgIdx={imgIdx}
+      price={price} rebate={rebate} net={net} financeable={financeable}
+      ansMsg={!financeable ? (price > 0 ? (rebate >= price ? t.rebateCovers : null) : t.onRequest)
+        : noLoan ? t.depositCovers : !tenures.length ? t.tooOld(MAX_CAR_AGE_AT_END) : null}
+      big={<RollingNumber value={answer} snapKey={car?.id} />} answer={answer}
+      tenuresDesc={canLoan ? tenuresDesc : []} pickYears={pickYears} onYears={(y) => setPick((p) => ({ ...p, years: y }))}
+      monthlyFor={monthlyFor} picked={picked}
+      depRows={rows.filter((r) => !r.custom)} onDeposit={(k) => { setDepEdit(false); setPick((p) => ({ ...p, row: k })); }}
+      customDown={customDown} onTypeDeposit={typeDeposit} onCloseDeposit={closeDeposit}
+      rebateText={rebates[rk] ?? ''} onRebateFocus={() => rememberRebate(rk)} onRebateBlur={() => checkRebate(rk, price)}
+      onRebate={(v) => { const d = String(v).replace(/\D/g, '').slice(0, 6); setRebates((r) => ({ ...r, [rk]: d })); }}
+      variants={variants}
+      nextVariant={() => { const i = variants.findIndex((v) => v.model_id === variant?.model_id); const nx = variants[(i + 1) % variants.length]; if (nx) chooseVariant(nx.model_id); }}
+      onList={canPick ? () => setPickOpen(true) : null}
+      canNext={listings.length > 1} onNext={() => go(1)}
+      offer={basic ? '' : offer.trim()} cta={ctaLine(basic ? '' : ctaCustom, idx + 1, t.cta(idx + 1))} bio={basic || bioOn} bioLine={t.bioLine}
+      contact={contact} showContact={showContact} toggleContact={() => setShowContact((v) => !v)}
+      canFull={canFull} isFull={isFull} toggleFull={toggleFull}
+      onLang={toggleLang} onAdjust={() => setAdjustOpen((v) => !v)} onExit={embedded ? null : requestExit}
+      docsKind={docsKind} setDocsKind={setDocsKind}
+      budget={{
+        kind: budgetKind, setKind: setBudgetKind,
+        amountText: budgetAmount, setAmount: (v) => setBudgetAmount(digits(v, 6)), amount,
+        commitText: budgetCommit, setCommit: (v) => setBudgetCommit(digits(v, 6)), commit,
+        on: budgetOn, payMode, max: maxMonthly,
+        downs: BUDGET_DOWNS, depKey: budgetDep, down: bDown, setDep: (d) => { setBudgetDepEdit(false); setBudgetDep(d); },
+        years: budgetYears, setYears: setBudgetYears,
+        viewerMode: revealOn, reveal, setView: setBudgetView,
+        viewer, setViewer: (v) => setViewer(String(v).slice(0, HANDLE_MAX)), viewerDone: () => setViewer((v) => viewerHandle(v)), nextViewer,
+        groups, open: openFromBudget, rateText: budgetRateText, pageKey,
+        note: `${t.budgetNote}${anyHighValue ? t.budgetHigh : ''}`,
+      }}
+    />
+  ) : null;
+
   const screen = (
-    <div className={`lp${embedded ? ' lp-embed' : ''}${deskZoom ? ' lp-desk' : ''}${dark ? ' lp-dk' : ''}`} style={{ '--lp-a': theme.accent, '--lp-a2': theme.dark, '--lp-rgb': theme.rgb }}>
+    <div className={`lp${embedded ? ' lp-embed' : ''}${deskZoom ? ' lp-desk' : ''}${studioOn ? ' lp-studio-on' : ''}`} style={{ '--lp-a': theme.accent, '--lp-a2': theme.dark, '--lp-rgb': theme.rgb }}>
       {/* Phones and tablets: ONE portrait stage, 9:16 at most, sized in
           container units so it fits a 375px phone with no scroll.
           Desktop (mouse, 1024px+): the phone's height, TWICE its width
@@ -1822,92 +1865,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-basicnote { margin-top: 10px; }
         .lp-copy { margin-top: 12px; height: 40px; padding: 0 16px; border: none; border-radius: 10px; background: #0f1115; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 
-        /* DARK STAGE STYLE (LIVE-DARK, owner 2026-11-29): a skin over the SAME screens, so no
-           figure, tap or rule changes. Premium only, off until the seller picks it in Adjust > Look.
-           Scoped to the top bar and the body: Adjust, the jump list and the confirm box stay classic.
-           The one accent still marks #N, whatever is selected and the RM of the big monthly. */
-        .lp-dk { background: #05070c; }
-        .lp-dk .lp-stage { background: #080C14; color: #fff; }
-        .lp-dk .lp-top { background: #080C14; border-bottom-color: rgba(255,255,255,.08); }
-        .lp-dk .lp-count, .lp-dk .lp-brand { color: rgba(255,255,255,.72); }
-        .lp-dk .lp-top .lp-iconbtn { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); color: #fff; }
-        .lp-dk .lp-top .lp-iconbtn[aria-pressed="true"] { background: var(--lp-a); border-color: transparent; }
-        .lp-dk .lp-top > .lp-seg { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.12); }
-        .lp-dk .lp-nav { background: #080C14; border-top-color: rgba(255,255,255,.08); }
-        .lp-dk .lp-navbtn { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.12); color: #fff; }
-        .lp-dk .lp-navbtn.lp-next { background: var(--lp-a); }
-        .lp-dk .lp-top .lp-seg button { color: rgba(255,255,255,.7); }
-        .lp-dk .lp-top .lp-seg button[aria-pressed="true"] { background: #fff; color: #0f1115; }
-        .lp-dk .lp-body .lp-card { background: transparent; border-color: transparent; box-shadow: none; color: #fff; }
-        .lp-dk .lp-body { background: radial-gradient(120% 55% at 50% 22%, rgba(255,255,255,.07), rgba(255,255,255,0) 62%); }
-        .lp-dk .lp-body .lp-name, .lp-dk .lp-body .lp-docs li, .lp-dk .lp-body .lp-brow-main .lp-rn b,
-        .lp-dk .lp-body .lp-bsettitle, .lp-dk .lp-body .lp-ans-msg { color: #fff; }
-        .lp-dk .lp-body .lp-var, .lp-dk .lp-body .lp-spec, .lp-dk .lp-body .lp-lbl, .lp-dk .lp-body .lp-ans-lbl,
-        .lp-dk .lp-body .lp-note, .lp-dk .lp-body .lp-salary, .lp-dk .lp-body .lp-hint, .lp-dk .lp-body .lp-bfoot > span:first-child { color: rgba(255,255,255,.62); }
-        .lp-dk .lp-body .lp-salary b { color: #fff; }
-        .lp-dk .lp-body .lp-cta { background: rgba(255,255,255,.08); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
-        /* The photo stands on a soft spotlight and floor, not a white frame. A see-through cut-out
-           (index.css gives it a grey studio box) drops that box here. */
-        .lp-dk .lp-photo { background: radial-gradient(70% 60% at 50% 55%, rgba(255,255,255,.10), rgba(255,255,255,0) 70%); box-shadow: none; border-radius: 14px; }
-        .lp-dk .lp-photo img { background: transparent !important; }
-        .lp-dk .lp-photo::after { content: ''; position: absolute; left: 10%; right: 10%; bottom: 6%; height: 10%; background: radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,.55), rgba(0,0,0,0) 72%); pointer-events: none; }
-        .lp-dk .lp-expand { background: rgba(255,255,255,.14); }
-        .lp-dk .lp-big { color: #fff; }
-        .lp-dk .lp-big .lp-rm { color: var(--lp-a); }
-        .lp-dk .lp-big small { color: rgba(255,255,255,.6); }
-        .lp-dk .lp-ten { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.10); color: #fff; }
-        .lp-dk .lp-ten[aria-pressed="true"] { background: rgba(var(--lp-rgb), .22); border-color: var(--lp-a); color: #fff; box-shadow: 0 0 0 1px var(--lp-a); }
-        .lp-dk .lp-body .lp-chip { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); color: #fff; }
-        .lp-dk .lp-body .lp-chip[aria-pressed="true"] { background: var(--lp-a); border-color: var(--lp-a); color: #fff; }
-        .lp-dk .lp-body .lp-chip-edit { border-color: var(--lp-a); }
-        .lp-dk .lp-body .lp-chip-edit input { color: #fff; }
-        .lp-dk .lp-body .lp-chip-edit span { color: rgba(255,255,255,.6); }
-        .lp-dk .lp-body .lp-ink .lp-chip[aria-pressed="true"] { background: #fff; border-color: #fff; color: #0f1115; }
-        .lp-dk .lp-brk td { color: rgba(255,255,255,.66); border-bottom-color: rgba(255,255,255,.08); }
-        .lp-dk .lp-brk td:last-child { color: #fff; }
-        .lp-dk .lp-brk tr.lp-r-reb td:last-child { color: #34d399; }
-        .lp-dk .lp-brk tr.lp-loan td { border-top-color: rgba(255,255,255,.5); color: #fff; }
-        .lp-dk .lp-brk tr.lp-r-rate td { color: rgba(255,255,255,.55); }
-        .lp-dk .lp-brk tr.lp-r-rate td:last-child { color: rgba(255,255,255,.82); }
-        .lp-dk .lp-brk .lp-cellin, .lp-dk .lp-body .lp-in { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.2); color: #fff; }
-        .lp-dk .lp-info { color: rgba(255,255,255,.6); }
-        .lp-dk .lp-tip { background: #161c2a; color: #fff; }
-        .lp-dk .lp-totals > div { background: rgba(255,255,255,.06); }
-        .lp-dk .lp-totals span, .lp-dk .lp-totals small { color: rgba(255,255,255,.55); }
-        .lp-dk .lp-totals b { color: #fff; }
-        .lp-dk .lp-body .lp-seg { background: rgba(255,255,255,.07); }
-        .lp-dk .lp-body .lp-seg button { color: rgba(255,255,255,.72); }
-        .lp-dk .lp-body .lp-seg button[aria-pressed="true"] { background: #fff; color: #0f1115; box-shadow: none; }
-        .lp-dk .lp-seg.lp-ncd > span { color: rgba(255,255,255,.6); }
-        .lp-dk .lp-body .lp-seg.lp-ncd button[aria-pressed="true"] { background: var(--lp-a); color: #fff; }
-        .lp-dk .lp-warn { background: rgba(245,158,11,.16); color: #fcd34d; }
-        .lp-dk .lp-extras { background: linear-gradient(to top, rgba(0,0,0,.8), rgba(0,0,0,.5) 70%, rgba(0,0,0,0)); }
-        /* Budget + Viewer + Docs */
-        .lp-dk .lp-bsetline, .lp-dk .lp-bsum > .lp-bkind, .lp-dk .lp-bview, .lp-dk .lp-rv-chip { background: rgba(255,255,255,.07); color: #fff; }
-        .lp-dk .lp-bchange, .lp-dk .lp-bmore, .lp-dk .lp-rv-add button { background: transparent; border-color: rgba(255,255,255,.55); color: #fff; }
-        .lp-dk .lp-brow { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.10); }
-        .lp-dk .lp-brow.lp-over { background: rgba(255,255,255,.03); }
-        .lp-dk .lp-bfoot > .lp-fitdep, .lp-dk .lp-bfoot .lp-m { color: #fff; }
-        .lp-dk .lp-bfoot .lp-m small { color: rgba(255,255,255,.55); }
-        .lp-dk .lp-bimg { background: radial-gradient(70% 70% at 50% 55%, rgba(255,255,255,.12), rgba(255,255,255,.02)); box-shadow: none; }
-        .lp-dk .lp-bimg img { background: transparent !important; object-fit: contain; }
-        .lp-dk .lp-money { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.4); }
-        .lp-dk .lp-money input, .lp-dk .lp-rv-name, .lp-dk .lp-rv-add input { color: #fff; }
-        .lp-dk .lp-rv-name, .lp-dk .lp-rv-add input { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.4); }
-        .lp-dk .lp-bop { color: rgba(255,255,255,.5); }
-        .lp-dk .lp-rv-ql { color: rgba(255,255,255,.55); }
-        .lp-dk .lp-rv-hero { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
-        .lp-dk .lp-rv-next, .lp-dk .lp-rv-step { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.12); color: #fff; }
-        .lp-dk .lp-rv-step b { color: #fff; }
-        .lp-dk .lp-rv-step.lp-s-fit { background: #fff; border-color: #fff; color: #0f1115; }
-        .lp-dk .lp-rv-step.lp-s-fit b { color: #0f1115; }
-        .lp-dk .lp-docs li { background: rgba(255,255,255,.06); }
-        .lp-dk .lp-privacy { background: rgba(255,255,255,.1); }
-        .lp-dk .lp-bud, .lp-dk .lp-docs { color: #fff; }
-        .lp-dk .lp-bud h3, .lp-dk .lp-bud h2, .lp-dk .lp-docs h2 { color: #fff; }
       `}</style>
 
-      <div className="lp-stage" style={deskZoom ? { width: DESK_W, height: STAGE_H, zoom: deskZoom } : undefined}>
+      <div className="lp-stage" style={studioOn ? { width: '100%', background: '#05070c' } : deskZoom ? { width: DESK_W, height: STAGE_H, zoom: deskZoom } : undefined}>
+      {studioOn ? studioEl : (<>
       {/* Top bar: mode + controls. Contact only shows when the seller turns it on. */}
       <div className="lp-top">
         {report ? <span className="lp-count">{t.liveEnded}</span> : basic ? <span className="lp-count">{t.cars}</span> : (
@@ -2385,6 +2346,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         </div>
       )}
 
+      </>)}
+
         {budgetSetOpen && mode === 'budget' && !report && (
           // Budget settings: the same pop-up as Adjust (it covers the top bar, so
           // the live's X cannot be hit), opened by Change on the summary line.
@@ -2613,17 +2576,17 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
           </div>
         </div>
       )}
-      {pickOpen && canPick && !pickRail && (
+      {pickOpen && canPick && (!pickRail || studioOn) && (
         <div className="lp-pickwrap" role="dialog" aria-modal="true" aria-label={t.jumpTitle}
           onClick={(e) => { if (e.target === e.currentTarget) setPickOpen(false); }}>
           <div className="lp-picksheet">{pickBody}</div>
         </div>
       )}
       </div>
-      {pickRail && !listFolded && (
+      {pickRail && !studioOn && !listFolded && (
         <aside className="lp-pick" style={{ width: Math.min(300, gutter - 32) }} aria-label={t.jumpTitle}>{pickBody}</aside>
       )}
-      {pickRail && listFolded && (
+      {pickRail && !studioOn && listFolded && (
         // Folded: one small button, so a customer at the screen sees no other models.
         <button type="button" className="lp-pick-unfold" aria-label={t.unfoldList} title={t.unfoldList}
           onClick={() => { setListFolded(false); try { localStorage.removeItem(LIST_FOLDED_KEY); } catch { /* private mode */ } }}>
