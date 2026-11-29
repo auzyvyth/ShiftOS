@@ -158,6 +158,8 @@ import { callClaude } from "../lib/callClaude";
 const loadOutreachHub = () => import("../components/crm/OutreachHub");
 const OutreachHub = React.lazy(loadOutreachHub);
 import ThisWeek from "../components/crm/ThisWeek";
+import LeadDates from "../components/crm/LeadDates";
+import { viewingFor, fmtDay, fmtTime } from "../utils/leadDates";
 import { buildThisWeek, waLink as weekWaLink } from "../utils/thisWeek";
 import { buildAssistantCards, readStore as readAssistantStore, writeStore as writeAssistantStore, quietCar, unquietCar, addDone } from "../components/assistant/assistantRules";
 import { copyFor as assistantCopyFor, carName as assistantCarName } from "../components/assistant/assistantCopy";
@@ -3672,6 +3674,16 @@ export default function SalesmanPremium() {
  </p>
  )}
  {(() => {
+ // The viewing date is the one a rep acts on: show it on the card itself.
+ const v = viewingFor(lead.id, appointments);
+ if (!v) return null;
+ return (
+ <p style={{ margin: "3px 0 0", fontSize: 11.5, fontWeight: 600, color: v.upcoming ? PD.text : PD.textMuted, fontVariantNumeric: "tabular-nums" }}>
+ {v.upcoming ? t("salesmanPremium.drawer.dateViewing") : t("salesmanPremium.drawer.dateViewingPast")}: {fmtDay(v.appointment_date, dateLocale)}, {fmtTime(v.appointment_date, dateLocale)}
+ </p>
+ );
+ })()}
+ {(() => {
  // Was "Last contact: {timeAgo(lead.updated_at)}", which sat directly above a
  // follow-up badge reading last_contacted_at — so one card could say "Last
  // contact: 2d ago" and "Never contacted · 4d" at the same time.
@@ -4630,16 +4642,7 @@ export default function SalesmanPremium() {
  <a href={`mailto:${pl.buyer_email}`} style={{ flex: 1, minWidth: 0, fontSize: 12.5, color: PD.text, textDecoration: "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{pl.buyer_email}</a>
  </div>
  )}
- {pl.follow_up_at && (
- <div style={{ display: "flex", alignItems: "center", gap: 9, padding: "9px 11px", background: PD.raised }}>
- <Calendar size={12} color={PD.textMuted} style={{ flexShrink: 0 }} />
- <span style={{ flex: 1, minWidth: 0, fontSize: 12.5, color: new Date(pl.follow_up_at).getTime() <= Date.now() ? PD.accentText : PD.text }}>
- {t("salesmanPremium.drawer.followUpAgo", { ago: new Date(pl.follow_up_at).getTime() > Date.now()
- ? new Date(pl.follow_up_at).toLocaleDateString(dateLocale, { weekday: "short", day: "numeric", month: "short" })
- : timeAgo(pl.follow_up_at) })}
- </span>
- </div>
- )}
+ <LeadDates lead={pl} appointments={appointments} locale={dateLocale} t={t} PD={PD} />
  <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 11px", background: PD.raised, flexWrap: "wrap" }}>
  {pl.lead_source && (
  <span style={{ fontSize: 10, fontWeight: 600, padding: "2px 8px", borderRadius: 99, background: PD.raised, color: PD.textSec, textTransform: "capitalize" }}>
