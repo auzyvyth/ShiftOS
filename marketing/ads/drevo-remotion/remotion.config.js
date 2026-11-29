@@ -1,8 +1,11 @@
 import path from 'path';
+import fs from 'fs';
 import { Config } from '@remotion/cli/config';
 
-// This machine already has Playwright's Chromium; Remotion would otherwise try to download one.
-Config.setBrowserExecutable('/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell');
+// Claude's cloud container already has Playwright's Chromium; anywhere else (a laptop, a Codespace)
+// Remotion downloads its own browser the first time.
+const PW = '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
+if (fs.existsSync(PW)) Config.setBrowserExecutable(PW);
 Config.setVideoImageFormat('jpeg');
 Config.setJpegQuality(92);
 Config.setConcurrency(4);
