@@ -49,10 +49,12 @@ const CSS = `
 .sr .sr-title b { display: block; margin-top: 2px; color: #fff; font: italic 900 clamp(48px, 15vw, 72px)/.92 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.03em; overflow-wrap: anywhere; text-shadow: 0 6px 30px rgba(0,0,0,.45); }
 .sr-title em { display: block; margin-top: 8px; font-style: normal; font-size: 14px; color: rgba(255,255,255,.65); }
 .sr-ghost { position: absolute; z-index: 0; left: 0; right: 0; top: 70px; text-align: center; font: italic 900 clamp(110px, 38vw, 190px)/1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.05); white-space: nowrap; overflow: hidden; pointer-events: none; user-select: none; }
-.sr-car { position: absolute; z-index: 2; inset: 62px 40px 84px 90px; display: flex; align-items: flex-end; justify-content: center; }
-.sr-car img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 26px 24px rgba(0,0,0,.6)); animation: sr-in .5s ease both; }
+/* Phone: the car's front edge sits 95px in from the left and its tyres 65px above the stage's bottom (owner's marks, 2026-11-29). */
+.sr-car { position: absolute; z-index: 2; left: 95px; right: 14px; top: 50px; bottom: 65px; display: flex; align-items: flex-end; justify-content: center; animation: sr-in .5s ease both; }
+.sr-car svg, .sr-car img { width: 100%; height: 100%; display: block; overflow: hidden; filter: drop-shadow(0 26px 24px rgba(0,0,0,.6)); }
+.sr-car img { object-fit: contain; object-position: 50% 100%; }
 @keyframes sr-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .sr-car img { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sr-car { animation: none; } }
 .sr-floor { position: absolute; z-index: 1; left: 10%; right: 8%; bottom: 74px; height: 40px; background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.16), transparent 70%); }
 .sr-arrow { position: absolute; z-index: 3; top: 52%; width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.6); background: rgba(0,0,0,.35); color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; }
 .sr-arrow.p { left: 10px; } .sr-arrow.n { right: 10px; }
@@ -92,9 +94,9 @@ const CSS = `
   .sr-title { left: 4px; top: 14px; } .sr-title span { font-size: 18px; } .sr-title span img { width: 42px; }
   .sr .sr-title b { font-size: clamp(84px, 8vw, 124px); }
   .sr-ghost { top: 150px; font-size: clamp(180px, 17vw, 280px); }
-  .sr-car { inset: 70px 20px 96px 150px; }
+  .sr-car { inset: 110px 100px 96px 240px; }
   .sr-floor { bottom: 90px; left: 24%; right: 4%; }
-  .sr-arrow { top: 50%; width: 52px; height: 52px; } .sr-arrow.p { left: 0; } .sr-arrow.n { right: 6px; }
+  .sr-arrow { top: 50%; width: 52px; height: 52px; } .sr-arrow.p { left: 0; } .sr-arrow.n { right: -44px; }
   .sr-dots { bottom: 104px; }
   .sr-price { left: 4px; bottom: 6px; } .sr-price small { font-size: 19px; } .sr-price b { font-size: 52px; }
   .sr-facts { display: flex; position: absolute; z-index: 3; right: 6px; bottom: 8px; }
@@ -183,7 +185,17 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
               {line && <em>{line}</em>}
             </div>
             <div className="sr-floor" aria-hidden="true" />
-            <div className="sr-car"><img key={car.id} src={cdnImg(car.url, 960, 82)} alt={`${car.brand} ${car.model}`} /></div>
+            <div className="sr-car" key={car.id}>
+              {/* The photo is cropped to the car's own outline (the same box the Car ring uses), so the box's front edge and
+                  tyre line ARE the car's: the insets below put them exactly where the design wants them. */}
+              {car.box
+                ? (
+                  <svg viewBox={`${car.box.x * car.box.ar} ${car.box.y} ${car.box.w * car.box.ar} ${car.box.h}`} preserveAspectRatio="xMidYMax meet" role="img" aria-label={`${car.brand} ${car.model}`}>
+                    <image href={cdnImg(car.url, 960, 82)} x="0" y="0" width={car.box.ar} height="1" preserveAspectRatio="none" />
+                  </svg>
+                )
+                : <img src={cdnImg(car.url, 960, 82)} alt={`${car.brand} ${car.model}`} />}
+            </div>
             {n > 1 && (
               <>
                 <button type="button" className="sr-arrow p" onClick={() => step(-1)} aria-label="Previous model"><ChevronLeft size={22} /></button>
