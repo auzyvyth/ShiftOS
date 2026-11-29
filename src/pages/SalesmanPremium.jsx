@@ -1913,8 +1913,13 @@ export default function SalesmanPremium() {
  const tourTabs = [null, ...navTabs];
  const tourTabsKey = tourTabs.join(",");
 
+ const prevTourMode = useRef(null);
  useEffect(() => {
- if (tourStep === null) { setTourTarget(null); setMobileNavOpen(false); return; }
+ const was = prevTourMode.current;
+ prevTourMode.current = tourMode;
+ // Closing the drawer on "tour over" is for the sidebar tour, which opened it. An intro that ended
+ // BECAUSE the seller opened the menu must leave that menu open.
+ if (tourStep === null) { setTourTarget(null); if (was !== "poster" && !(was && was !== "main")) setMobileNavOpen(false); return; }
  if (tourMode && tourMode !== "main") {
  // A tab intro rings things INSIDE the page, so the page may have to
  // scroll to show them. Scroll only when the target is outside the clear
@@ -6836,7 +6841,7 @@ export default function SalesmanPremium() {
  // through a link that also opens a form used to get the ring drawn round a
  // blurred page (2026-11-29). It polls instead of firing once, so it plays the
  // moment the screen is clear and never "uses up" its one showing behind a pop-up.
- const introBlocked = anyOverlayOpen || !!(editListing || posterCar || studioCar || motionCar || shareTourCar || selectedCar || firstSale || wonPrompt);
+ const introBlocked = anyOverlayOpen || !!(editListing || posterCar || studioCar || motionCar || shareTourCar || selectedCar || wonPrompt);
  useEffect(() => {
  if (loading || !userId || !profile || tourStep !== null) return;
  if (!TAB_INTRO_TABS.includes(activeTab)) return;
