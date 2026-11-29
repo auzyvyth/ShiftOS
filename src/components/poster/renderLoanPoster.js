@@ -13,7 +13,7 @@
 // shows the preview for free; the clean file is drawn only after the credit
 // is claimed (claim_loan_poster).
 
-import { fetchDataUrl, loadImg, roundRectPath, drawCover, drawCircle } from '../../utils/posterImage';
+import { fetchDataUrl, loadImg, roundRectPath, drawFit, drawCircle } from '../../utils/posterImage';
 import { POSTER_COPY, fmtRM, fmtPct, posterChips, posterTitle, posterSubtitle } from '../../utils/loanPoster';
 
 export const POSTER_W = 1080;
@@ -91,7 +91,7 @@ export async function renderLoanPoster(canvas, { car, seller, numbers, lang = 'm
 
   // Photo, full width, fading into the background at the bottom.
   const PH_H = 640;
-  if (carImg) drawCover(ctx, carImg, 0, 0, W, PH_H, 0);
+  if (carImg) drawFit(ctx, carImg, 0, 0, W, PH_H, 0);
   else {
     ctx.fillStyle = PANEL; ctx.fillRect(0, 0, W, PH_H);
     text(c.noPhoto, W / 2, PH_H / 2 - 40, { size: 30, weight: 600, color: FAINT, align: 'center' });

@@ -3279,6 +3279,11 @@ export default function SalesmanPremium() {
  style={{
  position: "relative", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
  borderRadius: 8, color: "#64748b", padding: "8px 10px", cursor: "pointer", display: "flex", alignItems: "center", marginRight: 6,
+ // The intro's ring is drawn ON the button (outline), not as a layer over the page, so the red count
+ // badge (a child) stays in front of it instead of being painted over (owner, 2026-11-29).
+ ...(tourMode === "assistant" && tourStep !== null && !tourHidden
+ ? { outline: "2px solid #3b82f6", outlineOffset: 2, boxShadow: "0 0 0 6px rgba(59,130,246,0.18), 0 0 16px rgba(59,130,246,0.25)" }
+ : null),
  }}
  >
  <MessageSquareText size={15} />
@@ -6818,7 +6823,7 @@ export default function SalesmanPremium() {
  // Assistant intro (ASSIST-1, owner 2026-11-29): ONE step on the header button. It has no Next: it ends when the
  // seller taps the ringed button (the feed opens), or Skip. Plays once, on the Dashboard, after the welcome tour.
  const ASSISTANT_INTRO = [
- { ...introStep("assistant", "btn", "assistant-btn", MessageSquareText), waitFor: "open", noScroll: true, badge: t("salesmanPremium.intro.assistant.btn.badge") },
+ { ...introStep("assistant", "btn", "assistant-btn", MessageSquareText), waitFor: "open", noScroll: true, ownRing: true, badge: t("salesmanPremium.intro.assistant.btn.badge") },
  ];
  const tourSteps = tourMode === "main" ? TOUR_STEPS : introSteps;
 
@@ -7193,7 +7198,7 @@ export default function SalesmanPremium() {
  step) and then track it exactly. No position transition: one made the
  ring trail behind the page while it scrolled to an in-page control. */}
  <style>{`@keyframes tourIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}@keyframes tourInC{from{opacity:0;transform:translate(-50%,-50%) translateY(4px)}to{opacity:1;transform:translate(-50%,-50%)}}@keyframes tourRing{from{opacity:0}to{opacity:1}}@media (prefers-reduced-motion: reduce){.tour-anim{animation:none!important}}`}</style>
- {tourTarget && !isWelcome && (
+ {tourTarget && !isWelcome && !step.ownRing && (
  <div
  key={`ring-${tourMode}-${tourStep}`}
  className="tour-anim"
