@@ -2466,12 +2466,14 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   on white on a neutral stage: no tinted rows, no gradient, no red corner glow, and the
   top-bar tab, comment line and next button are ink, not accent. The rebate keeps green TEXT
   only. Budget highlights the 35% result (`.lp-hl`).
-- **Dark stage style (LIVE-DARK, owner 2026-11-29): an OPTIONAL skin, classic stays the default.** Adjust > Look > Stage style
-  (Classic | Dark, Premium only, `xd_live_dark` on the device, `initialLiveDark` / `saveLiveDark` in liveCopy.js). It only adds
-  the class `lp-dk` on the presenter root; every rule is the `.lp-dk` CSS block at the end of the style string in
-  LivePresenter.jsx, scoped to the top bar, body and bottom nav so Adjust, the jump list and the confirm box stay classic.
-  No figure, tap or layout rule changed (camera-safe desktop, LIVE-CAM, still holds). A new presenter class with a hard-coded
-  light colour needs a `.lp-dk` line, or it shows as a white box on the dark stage. The Lite basic presenter never gets it.
+- **"Drevo Live" studio layout (LIVE-STUDIO, owner 2026-11-29): an OPTIONAL stage style, Classic stays the default.**
+  Adjust > Look > Stage style (Classic | Drevo Live, Premium only, `xd_live_dark` on the device). It is the owner's
+  mockup (`docs/mockups/live-presenter-redesign/`) built 1:1 in `src/components/live/LiveStudio.jsx`: desktop = one
+  1080x718 board (audience screen | controller | footer) scaled to the window; phone = controller + a portrait 390x844
+  stage. It owns NO maths: LivePresenter hands it every figure (`studioEl`), so it can never quote a number Classic would
+  not. Mockup items NOT built because they would be invented: the "1.2K" viewer count, sample promos (Promotion shows
+  the real rebate + the seller's offer). "Book your viewing today" became the seller's comment line, and #N sits by the
+  brand line. A first attempt only recoloured Classic; the owner rejected it ("follow the design 1 to 1").
 - **Accent colour is the seller's pick** (Adjust > Colour: 8 presets + any colour,
   remembered per device, `xd_live_accent`). Every accent in the presenter CSS is a
   variable (`--lp-a`, `--lp-a2`, `--lp-rgb`) set from
