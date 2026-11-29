@@ -209,7 +209,7 @@ function BookStyle() {
       .bk-f > span { font-family: var(--wide, inherit); font-size: 10.5px; font-weight: 400; letter-spacing: .16em; text-transform: uppercase; color: var(--t3, #6b7280); }
       .bk-f em { font-style: normal; font-size: 12.5px; color: #b91c1c; }
       .bk-f input, .bk-f select, .bk-phone { box-sizing: border-box; width: 100%; min-width: 0; height: 48px; padding: 0 12px; border: 1px solid var(--line2, #d1d5db); border-radius: var(--r-chip, 10px);
-        corner-shape: squircle; background: #fff; color: var(--t1, #0a0a0b); font-family: inherit; font-size: 16px; }
+        corner-shape: squircle; background: var(--k1, #fff); color: var(--t1, #0a0a0b); font-family: inherit; font-size: 16px; }
       .bk-phone { padding: 0; }
       .bk-phone input { border: none !important; height: 46px; background: transparent; }
       .bk-two { display: grid; gap: 14px; }
