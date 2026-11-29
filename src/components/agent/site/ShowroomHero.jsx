@@ -47,7 +47,7 @@ const CSS = `
 .sr-title span { display: flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: .38em; font-weight: 700; font-style: italic; text-transform: uppercase; color: rgba(255,255,255,.85); }
 .sr-title span img { width: 30px; height: auto; letter-spacing: 0; }
 .sr .sr-title b { display: block; margin-top: 2px; color: #fff; font: italic 900 clamp(48px, 15vw, 72px)/.92 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.03em; overflow-wrap: anywhere; text-shadow: 0 6px 30px rgba(0,0,0,.45); }
-.sr-title em { display: block; margin-top: 8px; font-style: normal; font-size: 14px; color: rgba(255,255,255,.65); }
+.sr-title em { display: block; margin-top: 16px; font-style: normal; font-size: 14px; color: rgba(255,255,255,.65); }
 .sr-ghost { position: absolute; z-index: 0; left: 0; right: 0; top: 70px; text-align: center; font: italic 900 clamp(110px, 38vw, 190px)/1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.05); white-space: nowrap; overflow: hidden; pointer-events: none; user-select: none; }
 /* Phone: the car's front edge sits 95px in from the left and its tyres 65px above the stage's bottom (owner's marks, 2026-11-29). */
 .sr-car { position: absolute; z-index: 2; left: 95px; right: 14px; top: 50px; bottom: 65px; display: flex; align-items: flex-end; justify-content: center; animation: sr-in .5s ease both; }
@@ -91,7 +91,7 @@ const CSS = `
   .sr-tiles, .sr-meta, .sr-cta { order: 0; }
   .sr-tiles { margin-top: 30px; }
   .sr-stage { order: 0; grid-column: 2; grid-row: 1; height: 540px; margin: 0; }
-  .sr-title { left: 4px; top: 14px; } .sr-title span { font-size: 18px; } .sr-title span img { width: 42px; }
+  .sr-title { left: 4px; top: 14px; } .sr-title em { margin-top: 36px; font-size: 15px; } .sr-title span { font-size: 18px; } .sr-title span img { width: 42px; }
   .sr .sr-title b { font-size: clamp(84px, 8vw, 124px); }
   .sr-ghost { top: 150px; font-size: clamp(180px, 17vw, 280px); }
   .sr-car { inset: 110px 100px 96px 240px; }
