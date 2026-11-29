@@ -17,6 +17,7 @@ import ThisWeek from '../../../../src/components/crm/ThisWeek.jsx';
 import { SAMPLE_LEADS, SAMPLE_CUSTOMERS } from './thisweek.jsx';
 const TW = q.get('view') === 'thisweek';
 import LoanPosterSheet from '../../../../src/components/poster/LoanPosterSheet.jsx';
+import { rememberCutout } from '../../../../src/components/poster/renderCarPoster.js';
 import LoanCheck from '../../../../src/components/loans/LoanCheck.jsx';
 const VIEW = q.get('view');
 const S70 = BRAND_ROW.find((c) => c.model === 'S70');
@@ -25,8 +26,14 @@ const SAMPLE_LEAD = { id: 'l-hafiz', buyer_name: 'Hafiz Rahman', phone: '6010000
 import i18next from 'i18next';
 if (TW) { document.body.style.background = '#0b0c0f'; i18next.changeLanguage(lang); }
 if (VIEW === 'poster' || VIEW === 'loancheck') { document.body.style.background = '#0b0c0f'; i18next.changeLanguage(lang); }
+// Poster: the S70 with its platform photos 2 + 3 (new_car_model_media, S70 RS) for the Showroom frames.
+// The hero is the S70 already cut out by Drevo's own model, handed to the sheet the way its
+// "Remove background" button does (rememberCutout), so the car stands uncropped on the glow.
+const POSTER_CAR = S70 && { ...S70, images: ['/nc/s70.webp', '/nc/s70-2.jpg', '/nc/s70-3.jpg'] };
+const cutImg = new Image();
+if (VIEW === 'poster') { cutImg.src = '/nc/s70.webp'; await cutImg.decode().catch(() => {}); rememberCutout('/nc/s70.webp', cutImg); }
 createRoot(document.getElementById('root')).render(VIEW === 'poster' ? (
-  <LoanPosterSheet car={S70} seller={SELLER} onClose={() => {}} theme="premium" />
+  <LoanPosterSheet car={POSTER_CAR} seller={SELLER} onClose={() => {}} theme="premium" />
 ) : VIEW === 'loancheck' ? (
   <LoanCheck lead={SAMPLE_LEAD} listings={[S70]} userId="demo" onClose={() => {}} onSaved={() => {}} onApply={() => {}} />
 ) : TW ? (

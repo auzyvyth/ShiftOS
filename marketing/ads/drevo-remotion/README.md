@@ -49,6 +49,7 @@ node harness/sold.cjs                             # public/real/sold-*.png + src
 # sound
 node make-audio.cjs                               # public/audio/mix-<lang>.wav
 node make-audio-renewals.cjs                      # public/audio/renewals-<lang>.wav
+node make-audio-live.cjs                          # public/audio/live-<lang>.wav (DrevoLiveV4, tempo 0.58 s = the brand roulette)
 ```
 
 The browser is Playwright's Chromium (`remotion.config.js` points at it). Never run `playwright install`.

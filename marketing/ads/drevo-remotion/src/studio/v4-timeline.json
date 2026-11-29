@@ -1,0 +1,379 @@
+{
+ "dur": 65.8,
+ "mon": [
+  9.3,
+  59.2
+ ],
+ "cta": 59.2,
+ "card": [
+  7.8,
+  9.3
+ ],
+ "sampleFrom": 38.6,
+ "hook": {
+  "beat0": 0.35,
+  "beat": 0.58,
+  "brands": [
+   "Proton",
+   "Perodua",
+   "Jaecoo",
+   "Honda",
+   "Toyota"
+  ],
+  "exit": [
+   3.4,
+   3.7
+  ]
+ },
+ "word": 0.17,
+ "segs": [
+  [
+   "pagemodels-ms",
+   10.1,
+   26.4,
+   "pagemodels-ms"
+  ],
+  [
+   "sbrands-{lang}",
+   26.4,
+   31.8,
+   "sbrands-ms"
+  ],
+  [
+   "sscene-{lang}",
+   31.8,
+   38.6,
+   "sscene-ms"
+  ],
+  [
+   "thisweek-{lang}",
+   38.6,
+   43.4,
+   null
+  ],
+  [
+   "renewals-{lang}",
+   43.4,
+   47.6,
+   null
+  ],
+  [
+   "poster-{lang}",
+   47.6,
+   53.4,
+   "poster-{lang}"
+  ],
+  [
+   "loancheck-{lang}",
+   53.4,
+   59.8,
+   "loancheck-{lang}"
+  ]
+ ],
+ "copy": {
+  "ms": {
+   "advisor": "Sales Advisor",
+   "intro": [
+    {
+     "at": 3.7,
+     "l": [
+      "Nak naikkan *sales*",
+      "*setiap* *bulan?*"
+     ]
+    },
+    {
+     "at": 5.8,
+     "l": [
+      "Dan nampak",
+      "*lebih* *profesional?*"
+     ],
+     "fly": true
+    }
+   ],
+   "meet": "Kenalkan,",
+   "screen": [
+    {
+     "at": 9.4,
+     "l": [
+      "Page sendiri,",
+      "*lead* *kenal* *siapa* *awak*"
+     ]
+    },
+    {
+     "at": 12.2,
+     "l": [
+      "Pilih *model*,",
+      "*tengok* *varian,*"
+     ]
+    },
+    {
+     "at": 16.9,
+     "l": [
+      "kira *ansuran*",
+      "*terus* *di* *page,*"
+     ]
+    },
+    {
+     "at": 21,
+     "l": [
+      "dan terus",
+      "*booking.*"
+     ]
+    },
+    {
+     "at": 26.5,
+     "l": [
+      "Live presentation",
+      "*kemas* *&* *cantik,*"
+     ]
+    },
+    {
+     "at": 28.6,
+     "l": [
+      "untuk",
+      "*semua* *jenama.*"
+     ]
+    },
+    {
+     "at": 31.9,
+     "l": [
+      "Satu tekan,",
+      "*penonton* *terus* *nampak.*"
+     ]
+    },
+    {
+     "at": 38.7,
+     "l": [
+      "Ramai prospek?",
+      "*Drevo* *ingatkan*"
+     ]
+    },
+    {
+     "at": 40.9,
+     "l": [
+      "siapa nak",
+      "*follow* *up.*"
+     ]
+    },
+    {
+     "at": 43.5,
+     "l": [
+      "Road tax & insurans",
+      "*customer* *nak* *tamat?*"
+     ]
+    },
+    {
+     "at": 45.5,
+     "l": [
+      "Drevo bagi tahu,",
+      "*awak* *tolong* *renew.*"
+     ]
+    },
+    {
+     "at": 47.7,
+     "l": [
+      "Poster kiraan loan,",
+      "*siap* *satu* *tekan.*"
+     ]
+    },
+    {
+     "at": 50.4,
+     "l": [
+      "Tukar gaya,",
+      "*terus* *post.*"
+     ]
+    },
+    {
+     "at": 53.5,
+     "l": [
+      "Loan check,",
+      "*semak* *fail* *dulu*"
+     ]
+    },
+    {
+     "at": 55.8,
+     "l": [
+      "sebelum",
+      "*hantar* *bank.*"
+     ]
+    }
+   ],
+   "cta": [
+    {
+     "at": 0.4,
+     "l": [
+      "Cuba Premium",
+      "*percuma* *7* *hari.*"
+     ]
+    },
+    {
+     "at": 2.6,
+     "l": [
+      "Mula di",
+      "*drevo.my*"
+     ]
+    },
+    {
+     "at": 4.4,
+     "l": [
+      "atau mesej saya,",
+      "*saya* *tolong* *set-up.*"
+     ]
+    }
+   ],
+   "sample": "Contoh pembeli dan data."
+  },
+  "en": {
+   "advisor": "Sales Advisor",
+   "intro": [
+    {
+     "at": 3.7,
+     "l": [
+      "Want more *sales*",
+      "*every* *month?*"
+     ]
+    },
+    {
+     "at": 5.8,
+     "l": [
+      "And to look",
+      "*more* *professional?*"
+     ],
+     "fly": true
+    }
+   ],
+   "meet": "Meet",
+   "screen": [
+    {
+     "at": 9.4,
+     "l": [
+      "Your own page,",
+      "*leads* *see* *who* *you* *are*"
+     ]
+    },
+    {
+     "at": 12.2,
+     "l": [
+      "Pick a *model*,",
+      "*see* *the* *variants,*"
+     ]
+    },
+    {
+     "at": 16.9,
+     "l": [
+      "work out the *instalment*",
+      "*right* *on* *the* *page,*"
+     ]
+    },
+    {
+     "at": 21,
+     "l": [
+      "and they can",
+      "*book* *you.*"
+     ]
+    },
+    {
+     "at": 26.5,
+     "l": [
+      "Live presentation,",
+      "*clean* *&* *sharp,*"
+     ]
+    },
+    {
+     "at": 28.6,
+     "l": [
+      "for",
+      "*every* *brand.*"
+     ]
+    },
+    {
+     "at": 31.9,
+     "l": [
+      "One tap,",
+      "*viewers* *see* *it.*"
+     ]
+    },
+    {
+     "at": 38.7,
+     "l": [
+      "Lots of prospects?",
+      "*Drevo* *reminds* *you*"
+     ]
+    },
+    {
+     "at": 40.9,
+     "l": [
+      "who to",
+      "*follow* *up.*"
+     ]
+    },
+    {
+     "at": 43.5,
+     "l": [
+      "Road tax & insurance",
+      "*running* *out?*"
+     ]
+    },
+    {
+     "at": 45.5,
+     "l": [
+      "Drevo tells you,",
+      "*you* *help* *renew.*"
+     ]
+    },
+    {
+     "at": 47.7,
+     "l": [
+      "Loan posters,",
+      "*one* *tap.*"
+     ]
+    },
+    {
+     "at": 50.4,
+     "l": [
+      "Change the style,",
+      "*post* *it.*"
+     ]
+    },
+    {
+     "at": 53.5,
+     "l": [
+      "Loan check:",
+      "*fix* *the* *file*"
+     ]
+    },
+    {
+     "at": 55.8,
+     "l": [
+      "before",
+      "*the* *bank* *sees* *it.*"
+     ]
+    }
+   ],
+   "cta": [
+    {
+     "at": 0.4,
+     "l": [
+      "Try Premium",
+      "*free* *for* *7* *days.*"
+     ]
+    },
+    {
+     "at": 2.6,
+     "l": [
+      "Start at",
+      "*drevo.my*"
+     ]
+    },
+    {
+     "at": 4.4,
+     "l": [
+      "or message me,",
+      "*I’ll* *set* *you* *up.*"
+     ]
+    }
+   ],
+   "sample": "Sample buyers and data."
+  }
+ }
+}

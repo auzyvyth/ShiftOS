@@ -17,7 +17,12 @@ N = int(DUR * SR)
 music = np.zeros((N, 2))
 fx = np.zeros((N, 2))
 rev_send = np.zeros((N, 2))
-BEAT = 0.5
+BEAT = DATA.get("beat", 0.5)      # one beat; the Live ad runs at its roulette tempo (0.58 s)
+OFF = DATA.get("beat0", 0.0)      # where the first beat falls
+BAR = 4 * BEAT
+DROP = DATA.get("drop", 4.0)       # full drums from here
+BUSY = DATA.get("busy", 12.0)      # 16th hats from here
+OCT = DATA.get("oct", 23.0)        # bass jumps an octave on the off-8th from here
 
 def t_(d):
     return np.arange(int(d * SR)) / SR
@@ -136,54 +141,59 @@ BREATH = tuple(DATA.get("breath", (20.0, 22.5)))
 def in_sil(x):
     return SILENCE[0] <= x < SILENCE[1]
 
-beats = np.arange(0, END, BEAT)
+beats = np.arange(OFF, END, BEAT)
+if DATA.get("regrid"):  # the CTA starts its own grid, so the closing hits sit on the beat
+    beats = np.concatenate([np.arange(OFF, SILENCE[0], BEAT), np.arange(CTA, END, BEAT)])
+def bar_of(x):
+    return int((x - OFF) // BAR) % 4
 for b in beats:
     if in_sil(b):
         continue
-    bar = int(b // 2) % 4
+    bar = bar_of(b)
     sec = b
-    full = sec >= 4.0
+    full = sec >= DROP
     # kick every beat; quiet bars 20-23 (listings breath) halve it
-    if not (BREATH[0] <= sec < BREATH[1] and int(sec * 2) % 2):
+    if not (BREATH[0] <= sec < BREATH[1] and int(round((sec - OFF) / BEAT)) % 2):
         add(music, kick(1.0 if full else 0.8), b, 0.9)
     # clap on 2 and 4 once the drop lands
-    if full and int(round(b / BEAT)) % 2 == 1:
+    if full and int(round((b - OFF) / BEAT)) % 2 == 1:
         add(music, clap(), b, 0.55, 0.0, 0.25)
     # hats: 8ths, open hat on the off-beat
-    add(music, hat(), b + 0.25, 0.5 if full else 0.35, 0.25)
+    add(music, hat(), b + BEAT / 2, 0.5 if full else 0.35, 0.25)
     if full:
-        add(music, hat(True), b + 0.25, 0.18, -0.25)
-    if sec >= 12.0:
-        add(music, hat(), b + 0.125, 0.18, 0.4)
-        add(music, hat(), b + 0.375, 0.18, -0.4)
+        add(music, hat(True), b + BEAT / 2, 0.18, -0.25)
+    if sec >= BUSY:
+        add(music, hat(), b + BEAT / 4, 0.18, 0.4)
+        add(music, hat(), b + BEAT * 3 / 4, 0.18, -0.4)
     # bass: 8th pulse on the root, ducked by the kick
-    for o in (0.0, 0.25):
+    for o in (0.0, BEAT / 2):
         if in_sil(b + o):
             continue
         g = 0.55 if o == 0 else 0.85
-        add(music, bass_note(ROOTS[bar] + (12 if o and sec >= 23 else 0), 0.24), b + o, g * (0.7 if not full else 1))
+        add(music, bass_note(ROOTS[bar] + (12 if o and sec >= OCT else 0), BEAT * 0.48), b + o, g * (0.7 if not full else 1))
     # offbeat chord stabs from the drop
     if full:
-        add(music, stab(CHORDS[bar]), b + 0.25, 0.9, 0.0, 0.35)
+        add(music, stab(CHORDS[bar]), b + BEAT / 2, 0.9, 0.0, 0.35)
 
 # pads under the long sections
-for s0 in np.arange(4.0, SILENCE[0] - 0.5, 2.0):
-    add(music, pad([n + 12 for n in CHORDS[int(s0 // 2) % 4]], 2.2), s0, 0.9, 0.0, 0.5)
+for s0 in np.arange(DROP, SILENCE[0] - 0.5, BAR):
+    add(music, pad([n + 12 for n in CHORDS[bar_of(s0)]], BAR * 1.1), s0, 0.9, 0.0, 0.5)
 # 16th arp in the leads + studio + mini page sections
 ARP = [0, 2, 1, 2]
 for s0, s1 in [tuple(x) for x in DATA.get("arps", [])]:
-    for k, b in enumerate(np.arange(s0, s1, 0.125)):
-        ch = CHORDS[int(b // 2) % 4]
+    g0 = OFF + np.ceil((s0 - OFF) / (BEAT / 4)) * (BEAT / 4) if "beat" in DATA else s0  # older ads keep their exact arps
+    for k, b in enumerate(np.arange(g0, s1, BEAT / 4)):
+        ch = CHORDS[bar_of(b)]
         add(music, pluck(ch[ARP[k % 4]] + 24), b, 0.8, 0.5 * np.sin(k * 0.7), 0.4)
 # risers into the big moments
 for at_, d in [tuple(x) for x in DATA.get("risers", [])]:
     add(music, riser(d), at_, 0.9, 0.0, 0.3)
 # ending: chord hits on the CTA, then a long tail
-for i, b in enumerate([CTA, CTA + 1, CTA + 2, CTA + 3]):
+for i, b in enumerate([CTA, CTA + 2 * BEAT, CTA + 4 * BEAT, CTA + 6 * BEAT]):
     add(music, stab([57, 60, 64, 69], 0.5), b, 1.6, 0.0, 0.6)
 add(music, pad([69, 72, 76], 4.4), CTA, 1.6, 0.0, 0.7)
-add(music, bass_note(33, 1.2), CTA + 3, 1.0)
-add(music, kick(1.1), CTA + 3, 1.0)
+add(music, bass_note(33, 1.2), CTA + 6 * BEAT, 1.0)
+add(music, kick(1.1), CTA + 6 * BEAT, 1.0)
 
 # ---------------- sound effects ----------------
 def click():

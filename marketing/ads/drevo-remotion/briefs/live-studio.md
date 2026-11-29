@@ -165,3 +165,13 @@ Owner works visually: send a preview stills sheet before every render.
   recording only by editing get_agent_site's answer in the browser; the seller's saved setting is untouched.
 - Added, each one segment inside the same monitor: road tax & insurance renewals (Sold tab, sample buyers, clock fixed),
   loan poster (LoanPosterSheet, S70, 15% then Showroom style), loan check (LoanCheck step 1 > income). 65.8 s now.
+
+## v6 (2026-11-29, owner: "add sounds, image is clipped, use 2nd + 3rd images, no zoom on road tax")
+- Sound: `make-audio-live.cjs` -> `public/audio/live-<lang>.wav`, cues from `src/studio/v4-timeline.json` (the ONE file of
+  words + timings, now read by `DrevoLiveV4.jsx` too) and the recorded taps. Music runs at the roulette's tempo (0.58 s a
+  beat, first beat at 0.35 s), one rising pluck per brand, full drums after the red card, silence then a hit on the CTA.
+  `score.py` takes `beat`, `beat0`, `drop`, `busy`, `oct`, `regrid` (defaults keep the older ads' music as it was).
+- Poster: the S70 hero is the Drevo cut-out handed to the sheet like its Remove background button does (no crop), and
+  photos 2 + 3 of the platform's S70 RS set (interior, rear) fill the Showroom style's two frames. Camera push 1.12 so
+  the whole sheet stays in frame.
+- Road tax & insurance: no zoom (the rows run edge to edge).

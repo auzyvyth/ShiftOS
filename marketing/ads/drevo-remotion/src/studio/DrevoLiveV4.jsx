@@ -3,7 +3,7 @@
 // screen slides between the real takes (page > Live studio > one tap > This week) while one handheld camera
 // moves within the same picture, the owner's lines narrated in fewer screens, ONE red card (Drevo), phone CTA.
 import React from 'react';
-import { AbsoluteFill, Freeze, Img, OffthreadVideo, Sequence, useCurrentFrame, spring, interpolate, Easing } from 'remotion';
+import { AbsoluteFill, Freeze, Img, OffthreadVideo, Sequence, Audio, useCurrentFrame, spring, interpolate, Easing } from 'remotion';
 import { Cursor, FONT, asset } from '../ui';
 import { FPS, clamp, pop, parseLine } from '../lib';
 import pageClk from './pagemodels-ms.clicks.json';
@@ -17,70 +17,16 @@ import twMs from './thisweek-ms.clicks.json';
 import twEn from './thisweek-en.clicks.json';
 
 const RED = '#ef4444', WHITE = '#fff', BG = '#07080b';
-const C = {
-  ms: {
-    advisor: 'Sales Advisor',
-    intro: [{ at: 3.7, l: ['Nak naikkan *sales*', '*setiap* *bulan?*'] }, { at: 5.8, l: ['Dan nampak', '*lebih* *profesional?*'], fly: true }],
-    meet: 'Kenalkan,',
-    screen: [
-      { at: 9.4, l: ['Page sendiri,', '*lead* *kenal* *siapa* *awak*'] },
-      { at: 12.2, l: ['Pilih *model*,', '*tengok* *varian,*'] },
-      { at: 16.9, l: ['kira *ansuran*', '*terus* *di* *page,*'] },
-      { at: 21.0, l: ['dan terus', '*booking.*'] },
-      { at: 26.5, l: ['Live presentation', '*kemas* *&* *cantik,*'] },
-      { at: 28.6, l: ['untuk', '*semua* *jenama.*'] },
-      { at: 31.9, l: ['Satu tekan,', '*penonton* *terus* *nampak.*'] },
-      { at: 38.7, l: ['Ramai prospek?', '*Drevo* *ingatkan*'] },
-      { at: 40.9, l: ['siapa nak', '*follow* *up.*'] },
-      { at: 43.5, l: ['Road tax & insurans', '*customer* *nak* *tamat?*'] },
-      { at: 45.5, l: ['Drevo bagi tahu,', '*awak* *tolong* *renew.*'] },
-      { at: 47.7, l: ['Poster kiraan loan,', '*siap* *satu* *tekan.*'] },
-      { at: 50.4, l: ['Tukar gaya,', '*terus* *post.*'] },
-      { at: 53.5, l: ['Loan check,', '*semak* *fail* *dulu*'] },
-      { at: 55.8, l: ['sebelum', '*hantar* *bank.*'] },
-    ],
-    cta: [{ at: 0.4, l: ['Cuba Premium', '*percuma* *7* *hari.*'] }, { at: 2.6, l: ['Mula di', '*drevo.my*'] }, { at: 4.4, l: ['atau mesej saya,', '*saya* *tolong* *set-up.*'] }],
-    sample: 'Contoh pembeli dan data.',
-  },
-  en: {
-    advisor: 'Sales Advisor',
-    intro: [{ at: 3.7, l: ['Want more *sales*', '*every* *month?*'] }, { at: 5.8, l: ['And to look', '*more* *professional?*'], fly: true }],
-    meet: 'Meet',
-    screen: [
-      { at: 9.4, l: ['Your own page,', '*leads* *see* *who* *you* *are*'] },
-      { at: 12.2, l: ['Pick a *model*,', '*see* *the* *variants,*'] },
-      { at: 16.9, l: ['work out the *instalment*', '*right* *on* *the* *page,*'] },
-      { at: 21.0, l: ['and they can', '*book* *you.*'] },
-      { at: 26.5, l: ['Live presentation,', '*clean* *&* *sharp,*'] },
-      { at: 28.6, l: ['for', '*every* *brand.*'] },
-      { at: 31.9, l: ['One tap,', '*viewers* *see* *it.*'] },
-      { at: 38.7, l: ['Lots of prospects?', '*Drevo* *reminds* *you*'] },
-      { at: 40.9, l: ['who to', '*follow* *up.*'] },
-      { at: 43.5, l: ['Road tax & insurance', '*running* *out?*'] },
-      { at: 45.5, l: ['Drevo tells you,', '*you* *help* *renew.*'] },
-      { at: 47.7, l: ['Loan posters,', '*one* *tap.*'] },
-      { at: 50.4, l: ['Change the style,', '*post* *it.*'] },
-      { at: 53.5, l: ['Loan check:', '*fix* *the* *file*'] },
-      { at: 55.8, l: ['before', '*the* *bank* *sees* *it.*'] },
-    ],
-    cta: [{ at: 0.4, l: ['Try Premium', '*free* *for* *7* *days.*'] }, { at: 2.6, l: ['Start at', '*drevo.my*'] }, { at: 4.4, l: ['or message me,', '*I’ll* *set* *you* *up.*'] }],
-    sample: 'Sample buyers and data.',
-  },
-};
+// Words and timings live in ONE file, read by the picture AND make-audio-live.cjs (the sound).
+import T from './v4-timeline.json';
+const C = T.copy;
 
-const MON = [9.3, 59.2];          // the monitor is on screen (ad seconds)
-const CTA_AT = 59.2;
-export const V4_DUR = 65.8;
+const MON = T.mon;          // the monitor is on screen (ad seconds)
+const CTA_AT = T.cta;
+export const V4_DUR = T.dur;
 // Screen takes: [take, vs (ad second the take starts), boundary to the next, clicks]
-const SEGS = (lang) => [
-  { take: 'pagemodels-ms', vs: 10.1, end: 26.4, clk: pageClk },
-  { take: `sbrands-${lang}`, vs: 26.4, end: 31.8, clk: brandsClk },
-  { take: `sscene-${lang}`, vs: 31.8, end: 38.6, clk: sceneClk },
-  { take: `thisweek-${lang}`, vs: 38.6, end: 43.4, clk: null },
-  { take: `renewals-${lang}`, vs: 43.4, end: 47.6, clk: null },
-  { take: `poster-${lang}`, vs: 47.6, end: 53.4, clk: lang === 'en' ? posterEn : posterMs },
-  { take: `loancheck-${lang}`, vs: 53.4, end: 59.8, clk: lang === 'en' ? lcEn : lcMs },
-];
+const CLK = { 'pagemodels-ms': pageClk, 'sbrands-ms': brandsClk, 'sscene-ms': sceneClk, 'poster-ms': posterMs, 'poster-en': posterEn, 'loancheck-ms': lcMs, 'loancheck-en': lcEn };
+const SEGS = (lang) => T.segs.map(([take, vs, end, clk]) => ({ take: take.replace('{lang}', lang), vs, end, clk: clk ? CLK[clk.replace('{lang}', lang)] : null }));
 // Camera keys over the monitor: [ad second, focus x, focus y (0..1 of the screen), scale]
 const KEYS = [
   [9.3, 0.5, 0.5, 1.0], [11.2, 0.22, 0.42, 1.6], [12.4, 0.5, 0.5, 1.1], [14.0, 0.5, 0.45, 1.15], [15.8, 0.7, 0.45, 1.45],
@@ -89,8 +35,8 @@ const KEYS = [
   [32.4, 0.55, 0.5, 1.12],                       // one tap: the camera stays still, only the cursor moves (owner)
   [35.8, 0.37, 0.45, 1.55], [38.2, 0.5, 0.5, 1.0],
   [39.2, 0.35, 0.35, 1.45], [40.6, 0.55, 0.3, 1.2], [42.9, 0.5, 0.45, 1.0],
-  [43.9, 0.42, 0.3, 1.35], [47.1, 0.5, 0.5, 1.0],
-  [48.1, 0.33, 0.5, 1.35], [52.9, 0.5, 0.5, 1.0],
+  [47.1, 0.5, 0.5, 1.0],                         // renewals: no zoom, the rows run edge to edge (owner)
+  [48.1, 0.46, 0.5, 1.12], [52.9, 0.5, 0.5, 1.0],    // poster: a light push, the whole sheet stays in frame (owner: clipped)
   [53.9, 0.5, 0.45, 1.55], [58.7, 0.5, 0.5, 1.0],
 ];
 const MOVE = { damping: 18, stiffness: 55, mass: 1 };
@@ -115,7 +61,7 @@ const Room = ({ glowY = 900, floor = true }) => {
   );
 };
 
-const WORD = 0.17;
+const WORD = T.word;
 const Say = ({ phrases, end, top = 140, size = 84 }) => {
   const f = useCurrentFrame(); const t = f / FPS;
   const i = phrases.findLastIndex((p) => p.at <= t);
@@ -143,8 +89,8 @@ const Say = ({ phrases, end, top = 140, size = 84 }) => {
   );
 };
 
-const BRANDS = ['Proton', 'Perodua', 'Jaecoo', 'Honda', 'Toyota'];
-const BEAT0 = 0.35, BEAT = 0.58;                 // owner: each brand rolls on and is shown, on a tempo
+const BRANDS = T.hook.brands;
+const BEAT0 = T.hook.beat0, BEAT = T.hook.beat;                 // owner: each brand rolls on and is shown, on a tempo
 const Hook = ({ lang }) => {
   const f = useCurrentFrame(); const t = f / FPS;
   const ROW = 180;
@@ -156,7 +102,7 @@ const Hook = ({ lang }) => {
   const LAND = BEAT0 + 4 * BEAT;
   const a = pop(f, 0.05);
   const line = interpolate(t, [LAND, LAND + 0.45], [0, 1], { ...clamp, easing: (x) => 1 - Math.pow(1 - x, 3) });
-  const exit = interpolate(t, [3.4, 3.7], [0, 1], clamp);
+  const exit = interpolate(t, T.hook.exit, [0, 1], clamp);
   const hh = shake(t, 0.6);
   return (
     <div style={{ position: 'absolute', left: 0, right: 0, top: 640, transform: `translate(${hh.x}px, ${hh.y - exit * 40}px)`, opacity: 1 - exit, filter: exit > 0.02 ? `blur(${exit * 12}px)` : 'none' }}>
@@ -218,7 +164,7 @@ const Phone = ({ w, children }) => {
   );
 };
 
-export const DrevoLiveV4 = ({ lang = 'ms' }) => {
+export const DrevoLiveV4 = ({ lang = 'ms', audio = true }) => {
   const f = useCurrentFrame(); const t = f / FPS; const L = C[lang];
   const segs = SEGS(lang);
   // camera over the monitor
@@ -246,7 +192,7 @@ export const DrevoLiveV4 = ({ lang = 'ms' }) => {
   return (
     <AbsoluteFill style={{ background: BG, overflow: 'hidden' }}>
       <Room glowY={showMon ? 980 : 900} floor={t >= MON[0]} />
-      {t < 7.8 && <><Hook lang={lang} /><Say phrases={L.intro} end={7.8} top={680} size={104} /></>}
+      {t < T.card[0] && <><Hook lang={lang} /><Say phrases={L.intro} end={T.card[0]} top={680} size={104} /></>}
       {showMon && (
         <AbsoluteFill style={{ transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) rotate(${hh.r}deg) scale(${cam.s * (1 - leave * 0.25)})`, opacity: 1 - leave, filter: vel > 0.02 ? `blur(${Math.min(0.9, vel * 7)}px)` : 'none' }}>
           <div style={{ position: 'absolute', left: SX - 12, top: SY - 12, width: SW + 24, height: SH + 24, padding: 12, borderRadius: 30, background: 'linear-gradient(160deg,#2a2d33,#0e0f13)',
@@ -261,7 +207,7 @@ export const DrevoLiveV4 = ({ lang = 'ms' }) => {
         </AbsoluteFill>
       )}
       {showMon && t < CTA_AT && <Say phrases={L.screen} end={CTA_AT} />}
-      {t >= 38.6 && t < CTA_AT && <div style={{ position: 'absolute', left: 60, right: 60, top: 330, textAlign: 'center', font: `500 26px ${FONT}`, color: 'rgba(255,255,255,0.5)' }}>{L.sample}</div>}
+      {t >= T.sampleFrom && t < CTA_AT && <div style={{ position: 'absolute', left: 60, right: 60, top: 330, textAlign: 'center', font: `500 26px ${FONT}`, color: 'rgba(255,255,255,0.5)' }}>{L.sample}</div>}
       {t >= CTA_AT && (
         <>
           <div style={{ position: 'absolute', left: (1080 - 384) / 2 + ph.x, top: 440 + (1 - phoneRise) * 1100 + ph.y, transform: `rotate(${ph.r * 1.3}deg)` }}>
@@ -270,7 +216,8 @@ export const DrevoLiveV4 = ({ lang = 'ms' }) => {
           <Sequence from={Math.round(CTA_AT * FPS)} layout="none"><Say phrases={L.cta} end={V4_DUR - CTA_AT} /></Sequence>
         </>
       )}
-      <Sequence from={Math.round(7.8 * FPS)} durationInFrames={Math.round(1.5 * FPS)}><RedCard top={L.meet} /></Sequence>
+      <Sequence from={Math.round(T.card[0] * FPS)} durationInFrames={Math.round((T.card[1] - T.card[0]) * FPS)}><RedCard top={L.meet} /></Sequence>
+      {audio && <Audio src={asset(`audio/live-${lang}.wav`)} />}
     </AbsoluteFill>
   );
 };
