@@ -5,8 +5,11 @@
 // Camera = the approved handheld recipe (AnimationStyle.md section 8). The screen's top edge is held at
 // y >= 430 while zoomed, so the headline always sits on white.
 import React from 'react';
-import { AbsoluteFill, OffthreadVideo, staticFile, useCurrentFrame, spring, interpolate } from 'remotion';
-import { Ambient, Device, Cursor, Headline } from '../ui';
+import { AbsoluteFill, OffthreadVideo, useCurrentFrame, spring, interpolate } from 'remotion';
+import { Ambient, Device, Cursor, Headline, asset } from '../ui';
+// Knobs the shot editor page turns (defaults = the approved look): shake, zoom, speed, blur, words.
+const red = (x) => x.trim().split(/\s+/).map((w) => `*${w.replace(/\*/g, '')}*`).join(' ');
+
 import { FPS, clamp } from '../lib';
 import clicksEn from './sscene-en.clicks.json';
 import clicksMs from './sscene-ms.clicks.json';
@@ -34,31 +37,31 @@ const KEYS = [
 ];
 const MOVE = { damping: 17, stiffness: 90, mass: 0.9 };
 
-export const StudioScene = ({ lang = 'ms' }) => {
+export const StudioScene = ({ lang = 'ms', shake: SHK = 1, zoom: ZM = 1, speed: SPD = 1, blur: BLR = 1, line1, line2 }) => {
   const f = useCurrentFrame();
   const t = f / FPS;
   const clk = (lang === 'en' ? clicksEn : clicksMs).clicks;
   const camAt = (fr) => {
     let [, nx, s, top] = KEYS[0];
     for (let i = 1; i < KEYS.length; i++) {
-      const k = spring({ frame: fr - Math.round(KEYS[i][0] * FPS), fps: FPS, config: MOVE });
-      nx += (KEYS[i][1] - KEYS[i - 1][1]) * k; s += (KEYS[i][2] - KEYS[i - 1][2]) * k; top += (KEYS[i][3] - KEYS[i - 1][3]) * k;
+      const k = spring({ frame: fr - Math.round(KEYS[i][0] * FPS), fps: FPS, config: { ...MOVE, stiffness: MOVE.stiffness * SPD * SPD } });
+      nx += (KEYS[i][1] - KEYS[i - 1][1]) * k; s += ((1 + (KEYS[i][2] - 1) * ZM) - (1 + (KEYS[i - 1][2] - 1) * ZM)) * k; top += (KEYS[i][3] - KEYS[i - 1][3]) * k;
     }
     return { nx, s, top };
   };
   const cam = camAt(f), prev = camAt(f - 1);
   const vel = Math.abs(cam.nx - prev.nx) * 4 + Math.abs(cam.s - prev.s);
-  const hh = shake(t, 0.85 + Math.min(1, vel * 25));
+  const hh = shake(t, (0.85 + Math.min(1, vel * 25)) * SHK);
   const tx = 540 - cam.s * (SX + cam.nx * SW) + hh.x;
   const ty = cam.top - cam.s * SY + hh.y;
-  const blur = Math.min(0.9, vel * 7);
-  const L = COPY[lang];
+  const blur = Math.min(0.9, vel * 7) * BLR;
+  const L = { l1: line1 ?? COPY[lang].l1, l2: line2 != null ? red(line2) : COPY[lang].l2 };
   return (
     <AbsoluteFill style={{ overflow: 'hidden', background: '#fff' }}>
       <AbsoluteFill style={{ transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) rotate(${hh.r}deg) scale(${cam.s})`, filter: blur > 0.2 ? `blur(${blur}px)` : 'none' }}>
         <Ambient />
         <Device x={SX - 14} y={SY - 14} w={SW} ratio={SW / SH} glow={0.6}>
-          <OffthreadVideo src={staticFile(`takes/sscene-${lang}.mp4`)} muted style={{ width: '100%', height: '100%' }} />
+          <OffthreadVideo src={asset(`takes/sscene-${lang}.mp4`)} muted style={{ width: '100%', height: '100%' }} />
           <div style={{ position: 'absolute', inset: 0, opacity: interpolate(t, [3.7, 4.1], [1, 0], clamp) }}>
             <Cursor clicks={clk} takeT={t} w={SW} h={SH} />
           </div>

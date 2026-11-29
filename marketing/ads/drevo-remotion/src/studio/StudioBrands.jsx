@@ -4,8 +4,11 @@
 // Footage = the REAL LiveStudio (harness ?dark=1&cars=brands), takes "sbrands" + "sbrandsphone".
 // Camera = the approved handheld recipe (AnimationStyle.md section 8).
 import React from 'react';
-import { AbsoluteFill, OffthreadVideo, Sequence, staticFile, useCurrentFrame, spring, interpolate } from 'remotion';
-import { Ambient, Device, Cursor, Headline, FONT, RED, INK } from '../ui';
+import { AbsoluteFill, OffthreadVideo, Sequence, useCurrentFrame, spring, interpolate } from 'remotion';
+import { Ambient, Device, Cursor, Headline, FONT, RED, INK, asset } from '../ui';
+// Knobs the shot editor page turns (defaults = the approved look): shake, zoom, speed, blur, words.
+const red = (x) => x.trim().split(/\s+/).map((w) => `*${w.replace(/\*/g, '')}*`).join(' ');
+
 import { FPS, clamp } from '../lib';
 import clicksEn from './sbrands-en.clicks.json';
 import clicksMs from './sbrands-ms.clicks.json';
@@ -39,22 +42,22 @@ const Phone = ({ w, children }) => {
   );
 };
 
-export const StudioBrands = ({ lang = 'ms' }) => {
+export const StudioBrands = ({ lang = 'ms', shake: SHK = 1, zoom: ZM = 1, speed: SPD = 1, blur: BLR = 1, line1, line2 }) => {
   const f = useCurrentFrame();
   const t = f / FPS;
   const clk = (lang === 'en' ? clicksEn : clicksMs).clicks;
-  const sp = (at, cfg, df = 0) => spring({ frame: f - df - Math.round(at * FPS), fps: FPS, config: cfg });
+  const sp = (at, cfg, df = 0) => spring({ frame: f - df - Math.round(at * FPS), fps: FPS, config: { ...cfg, stiffness: cfg.stiffness * SPD * SPD } });
 
   // Desktop camera: a slow push onto the stage, a small punch-in on every swap, never still.
   const BUMP = { damping: 9, stiffness: 160, mass: 0.6 };
   const bump = clk.reduce((a, c) => { const k = sp(c.t + 0.05, BUMP); return a + 0.045 * Math.sin(Math.min(1, k) * Math.PI) * (1 - Math.max(0, k - 1)); }, 0);
   // framed on the stage (pentas), the controller just out of frame on the right
-  const s = 1.32 + 0.12 * interpolate(t, [0, WHIP], [0, 1], clamp) + bump;
+  const s = 1 + (0.32 + 0.12 * interpolate(t, [0, WHIP], [0, 1], clamp) + bump) * ZM;
   const cam = { x: 395, y: 975 };
   const WH = { damping: 20, stiffness: 85, mass: 0.9 };
   const w = sp(WHIP, WH), wPrev = sp(WHIP, WH, 1);
   const vel = Math.abs(w - wPrev);
-  const hh = shake(t, 0.85 + Math.min(1, vel * 12));
+  const hh = shake(t, (0.85 + Math.min(1, vel * 12)) * SHK);
   const tx = C.x - s * cam.x + hh.x - 1400 * w, ty = C.y - s * cam.y + hh.y;
 
   // Brand word: lands with each swap.
@@ -62,23 +65,23 @@ export const StudioBrands = ({ lang = 'ms' }) => {
   const since = idx >= 0 ? t - clk[idx].t : 0;
   const pw = idx >= 0 ? sp(clk[idx].t, { damping: 12, stiffness: 150, mass: 0.6 }) : 0;
 
-  const L = COPY[lang];
+  const L = { l1: line1 ?? COPY[lang].l1, l2: line2 != null ? red(line2) : COPY[lang].l2 };
   const pw2 = 470;
   return (
     <AbsoluteFill style={{ overflow: 'hidden', background: '#fff' }}>
-      <AbsoluteFill style={{ transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) rotate(${hh.r}deg) scale(${s})`, filter: vel > 0.004 ? `blur(${Math.min(6, vel * 90)}px)` : 'none' }}>
+      <AbsoluteFill style={{ transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) rotate(${hh.r}deg) scale(${s})`, filter: vel > 0.004 ? `blur(${Math.min(6, vel * 90) * BLR}px)` : 'none' }}>
         <Ambient />
         <Device x={SX - 14} y={SY - 14} w={SW} ratio={SW / SH} glow={0.6}>
-          <OffthreadVideo src={staticFile(`takes/sbrands-${lang}.mp4`)} muted style={{ width: '100%', height: '100%' }} />
+          <OffthreadVideo src={asset(`takes/sbrands-${lang}.mp4`)} muted style={{ width: '100%', height: '100%' }} />
           <Cursor clicks={clk} takeT={t} w={SW} h={SH} />
         </Device>
       </AbsoluteFill>
       {/* the phone, whipped in from the right, held by the same hand */}
       <div style={{ position: 'absolute', left: (1080 - pw2 - 24) / 2 + 1400 * (1 - w) + hh.x * 0.8, top: 500 + hh.y * 0.8,
-        transform: `rotate(${hh.r * 1.3}deg)`, filter: vel > 0.004 ? `blur(${Math.min(6, vel * 90)}px)` : 'none' }}>
+        transform: `rotate(${hh.r * 1.3}deg)`, filter: vel > 0.004 ? `blur(${Math.min(6, vel * 90) * BLR}px)` : 'none' }}>
         <Phone w={pw2}>
           <Sequence from={Math.round((WHIP - 0.3) * FPS)} layout="none">
-            <OffthreadVideo src={staticFile(`takes/sbrandsphone-${lang}.mp4`)} muted style={{ width: '100%', height: '100%' }} />
+            <OffthreadVideo src={asset(`takes/sbrandsphone-${lang}.mp4`)} muted style={{ width: '100%', height: '100%' }} />
           </Sequence>
         </Phone>
       </div>

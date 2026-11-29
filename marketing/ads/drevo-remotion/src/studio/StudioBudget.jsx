@@ -3,8 +3,11 @@
 // Footage = the REAL LiveStudio recorded by harness/record-studio.cjs (take "sbudget").
 // Camera = a person holding it: moves land with a little overshoot, and it never sits perfectly still.
 import React from 'react';
-import { AbsoluteFill, OffthreadVideo, staticFile, useCurrentFrame, spring, interpolate } from 'remotion';
-import { Ambient, Device, Cursor, Headline, FONT } from '../ui';
+import { AbsoluteFill, OffthreadVideo, useCurrentFrame, spring, interpolate } from 'remotion';
+import { Ambient, Device, Cursor, Headline, FONT, asset } from '../ui';
+// Knobs the shot editor page turns (defaults = the approved look): shake, zoom, speed, blur, words.
+const red = (x) => x.trim().split(/\s+/).map((w) => `*${w.replace(/\*/g, '')}*`).join(' ');
+
 import { FPS, clamp } from '../lib';
 import clicksEn from './sbudget-en.clicks.json';
 import clicksMs from './sbudget-ms.clicks.json';
@@ -27,7 +30,7 @@ const shake = (t, amp) => ({
   r: amp * (0.32 * Math.sin(t * 1.25 + 0.7) + 0.12 * Math.sin(t * 3.9)),
 });
 
-export const StudioBudget = ({ lang = 'ms' }) => {
+export const StudioBudget = ({ lang = 'ms', shake: SHK = 1, zoom: ZM = 1, speed: SPD = 1, blur: BLR = 1, line1, line2 }) => {
   const f = useCurrentFrame();
   const t = f / FPS;
   const clk = lang === 'en' ? clicksEn : clicksMs;
@@ -35,31 +38,32 @@ export const StudioBudget = ({ lang = 'ms' }) => {
   const field = world(tap.x, tap.y);
 
   // Camera keyframes: wide -> push to the field (lands as the click happens) -> pull back to the list.
-  const sp = (at, cfg) => spring({ frame: f - Math.round(at * FPS), fps: FPS, config: cfg });
+  const sp = (at, cfg) => spring({ frame: f - Math.round(at * FPS), fps: FPS, config: { ...cfg, stiffness: cfg.stiffness * SPD * SPD } });
+  const Z = (v) => 1 + (v - 1) * ZM;
   const push = sp(tap.t - 0.45, { damping: 15, stiffness: 70, mass: 1 });   // a little overshoot
   const pull = sp(2.35, { damping: 17, stiffness: 55, mass: 1.1 });
   const wide = { x: C.x, y: 880, s: 1 };
-  const close = { x: field.x + 40, y: field.y, s: 3.1 };
-  const mid = { x: SX + 345, y: SY + 0.49 * SH, s: 1.55 };
+  const close = { x: field.x + 40, y: field.y, s: Z(3.1) };
+  const mid = { x: SX + 345, y: SY + 0.49 * SH, s: Z(1.55) };
   const mix = (a, b, k) => a + (b - a) * k;
   const A = { x: mix(wide.x, close.x, push), y: mix(wide.y, close.y, push), s: mix(wide.s, close.s, push) };
   const cam = { x: mix(A.x, mid.x, pull), y: mix(A.y, mid.y, pull), s: mix(A.s, mid.s, pull) };
   const moving = Math.abs(push - Math.round(push)) + Math.abs(pull - Math.round(pull));
-  const hh = shake(t, 0.8 + Math.min(1, moving) * 0.9);
+  const hh = shake(t, (0.8 + Math.min(1, moving) * 0.9) * SHK);
   const tx = C.x - cam.s * cam.x + hh.x, ty = C.y - cam.s * cam.y + hh.y;
   // A touch of motion blur while the camera travels fast.
   const vel = Math.abs(sp(tap.t - 0.45, { damping: 15, stiffness: 70, mass: 1 }) - spring({ frame: f - 1 - Math.round((tap.t - 0.45) * FPS), fps: FPS, config: { damping: 15, stiffness: 70, mass: 1 } }))
     + Math.abs(pull - spring({ frame: f - 1 - Math.round(2.35 * FPS), fps: FPS, config: { damping: 17, stiffness: 55, mass: 1.1 } }));
-  const blur = Math.min(1.1, vel * 14);
+  const blur = Math.min(1.1, vel * 14) * BLR;
 
-  const L = COPY[lang];
+  const L = { ...COPY[lang], lines: [line1 ?? COPY[lang].lines[0], line2 != null ? red(line2) : COPY[lang].lines[1]] };
   const headOut = interpolate(t, [0.5, 0.9], [1, 0], clamp);
   return (
     <AbsoluteFill style={{ overflow: 'hidden', background: '#fff' }}>
       <AbsoluteFill style={{ transformOrigin: '0 0', transform: `translate(${tx}px, ${ty}px) rotate(${hh.r}deg) scale(${cam.s})`, filter: blur > 0.15 ? `blur(${blur}px)` : 'none' }}>
         <Ambient />
         <Device x={SX - 14} y={SY - 14} w={SW} ratio={SW / SH} glow={0.6}>
-          <OffthreadVideo src={staticFile(`takes/sbudget-${lang}.mp4`)} muted style={{ width: '100%', height: '100%' }} />
+          <OffthreadVideo src={asset(`takes/sbudget-${lang}.mp4`)} muted style={{ width: '100%', height: '100%' }} />
           <div style={{ position: 'absolute', inset: 0, opacity: interpolate(t, [2.0, 2.4], [1, 0], clamp) }}><Cursor clicks={clk.clicks.filter((c) => c.x != null)} takeT={t} w={SW} h={SH} /></div>
         </Device>
       </AbsoluteFill>

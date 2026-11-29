@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drevo shot editor</title>
+<style>
+/* VOICE: a calm workshop tool for a non-coder; short words, big controls.
+   IDEA: an editing desk: the take on a monitor, the knobs beside it.
+   PICTURE: the real ad shot, playing, phone-shaped, on the left.
+   COLOUR and TYPE: Drevo white / red #dc2626 / ink #0b0c0f; Outfit.
+   LAYOUT: preview | controls; stacks on phones (preview first). */
+@font-face{font-family:Outfit;font-weight:500;src:url(fonts/outfit-latin-500-normal.woff) format('woff')}
+@font-face{font-family:Outfit;font-weight:700;src:url(fonts/outfit-latin-700-normal.woff) format('woff')}
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f6,#0d0e11);--card:light-dark(#fff,#17191e);--ink:light-dark(#0b0c0f,#f2f2f4);--mut:light-dark(#5d6068,#a3a6ad);--line:light-dark(#e6e6ea,#2a2d33);--red:#dc2626}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
+</head>
+<body><div id="root"></div><script type="module" src="./main.jsx"></script></body>
+</html>

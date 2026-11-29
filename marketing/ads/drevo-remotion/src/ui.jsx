@@ -13,11 +13,13 @@ export const FLOOR = 1260;                        // the red floor starts here (
 export const MINT = RED;                          // legacy name: the "won"/positive accent is red now
 
 // ---------- fonts (local files, loaded before the first frame) ----------
+// Files by path: Remotion's public/ folder, or a web page's own folder (the shot editor sets __DREVO_ASSETS).
+export const asset = (p) => (globalThis.__DREVO_ASSETS ? globalThis.__DREVO_ASSETS + p : staticFile(p));
 const fontHandle = typeof window !== 'undefined' ? delayRender('fonts') : null;
 if (typeof window !== 'undefined') {
   const faces = [
-    new FontFace('Outfit', `url(${staticFile('fonts/outfit-latin-500-normal.woff')})`, { weight: '500' }),
-    new FontFace('Outfit', `url(${staticFile('fonts/outfit-latin-700-normal.woff')})`, { weight: '700' }),
+    new FontFace('Outfit', `url(${asset('fonts/outfit-latin-500-normal.woff')})`, { weight: '500' }),
+    new FontFace('Outfit', `url(${asset('fonts/outfit-latin-700-normal.woff')})`, { weight: '700' }),
   ];
   Promise.all(faces.map((f) => f.load().then((l) => document.fonts.add(l)))).then(() => continueRender(fontHandle), () => continueRender(fontHandle));
 }
