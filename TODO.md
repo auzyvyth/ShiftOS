@@ -83,8 +83,6 @@ Order agreed 2026-11-26. Details live in the items named; this is the queue.
   doc files, non-admins get nothing, anon cannot call it). LEFT: owner presses "Move to private storage" in
   /platform Safety > Posture once, then check `get_public_doc_leftovers()` returns 0 and delete this item plus the
   two old SEC-3 entries below.
-- [x] SEC-12 (2026-11-26) buyer purchase tracker now matches only a verified sign-in identity; migration
-  `20261126b` APPLIED 2026-11-27 00:47 MYT, probe-verified. Delete this line next session.
 - [ ] 2. One pass over the ~129 SECURITY DEFINER functions anon can call (see INPUT-1).
   **Triage 2026-11-30 (read-only, nothing changed; 126 anon-callable functions, 54 non-trigger ones read in the live DB):** the ones that write or return
   private rows all check the caller inside (superadmin, thread participant, or `auth.uid()`), so no hole found in that group. Still to read one by one
