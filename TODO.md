@@ -70,6 +70,13 @@
 > And before building: confirm what prod actually serves (Vercel deployment
 > with `target: production`), not just that `git status` says clean.
 
+## ANOMALY-ALERT: clearer ops alert (owner, 2026-11-30) - migration QUEUED, not applied
+The alert read "delete on car_listings / actor: system / record: <uuid>". The 02:30 UTC (10:30 KL) ones on 2026-11-30 were the daily account purge
+(`purge-deleted-accounts-daily`, cron jobid 10) removing one dealer's car, stock record and lead. `20261130a_anomaly_alert_wording.sql` rewrites only
+`trg_notify_activity_anomaly`: headline in plain words, dealer name, who did it, when, what it means and whether to act, one alert per dealer per burst.
+Left: apply after midnight MYT with nobody live, then probe by inserting an `activity_log` row inside a rolled-back transaction and reading the text
+that `notify_ops` builds (not yet tested). Check `list` of overloads is still one row.
+
 ## SECURITY-NOW: read every session (owner, 2026-11-26) - security first
 Order agreed 2026-11-26. Details live in the items named; this is the queue.
 - [ ] 1. SEC-3 finish: migration `20261126a` APPLIED 2026-11-27 00:47 MYT (verified: admin sees the 23 public
