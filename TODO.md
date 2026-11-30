@@ -70,12 +70,10 @@
 > And before building: confirm what prod actually serves (Vercel deployment
 > with `target: production`), not just that `git status` says clean.
 
-## ANOMALY-ALERT: clearer ops alert (owner, 2026-11-30) - migration QUEUED, not applied
-The alert read "delete on car_listings / actor: system / record: <uuid>". The 02:30 UTC (10:30 KL) ones on 2026-11-30 were the daily account purge
-(`purge-deleted-accounts-daily`, cron jobid 10) removing one dealer's car, stock record and lead. `20261130a_anomaly_alert_wording.sql` rewrites only
-`trg_notify_activity_anomaly`: headline in plain words, dealer name, who did it, when, what it means and whether to act, one alert per dealer per burst.
-Left: apply after midnight MYT with nobody live, then probe by inserting an `activity_log` row inside a rolled-back transaction and reading the text
-that `notify_ops` builds (not yet tested). Check `list` of overloads is still one row.
+## ANOMALY-ALERT: clearer ops alert (owner, 2026-11-30) - APPLIED 2026-11-30 ~11:45 MYT ("apply it now", nobody live)
+`20261130a` rewrote `trg_notify_activity_anomaly`: plain headline, dealer, who did it, when, what it means, one alert per dealer per burst. Probed in a rolled-back
+transaction with a fake `notify_ops`: purge of a missing dealer, system delete of a live dealer's lead, a person's delete, a >15% price cut all read correctly.
+The 02:30 UTC (10:30 KL) alerts were the daily account purge (cron jobid 10). `20261130b` pinned `search_path` on `guard_social_columns` + `storefront_layout_ok`.
 
 ## SECURITY-NOW: read every session (owner, 2026-11-26) - security first
 Order agreed 2026-11-26. Details live in the items named; this is the queue.
@@ -85,12 +83,11 @@ Order agreed 2026-11-26. Details live in the items named; this is the queue.
   two old SEC-3 entries below.
 - [ ] 2. One pass over the ~129 SECURITY DEFINER functions anon can call (see INPUT-1).
   **Triage 2026-11-30 (read-only, nothing changed; 126 anon-callable functions, 54 non-trigger ones read in the live DB):** the ones that write or return
-  private rows all check the caller inside (superadmin, thread participant, or `auth.uid()`), so no hole found in that group. Still to read one by one
-  before any revoke: `waitlist_credit_referrer`, `sensus_request_demo`, `appointments_public_rate_ok`, `compute_market_avg`, `count_listing_saves`,
-  `get_deal_by_token`, `get_loan_share`, `get_incomplete_signups` (checks superadmin, fine). DO NOT bulk-revoke anon from the helper functions
+  private rows all check the caller inside (superadmin, thread participant, or `auth.uid()`), so no hole found in that group. Read 2026-11-30, no hole: `sensus_request_demo` (validated + rate limited), `get_loan_share` (full token), `get_deal_by_token`, `get_incomplete_signups`,
+  `appointments_public_rate_ok`. Left to read: `waitlist_credit_referrer`, `compute_market_avg`, `count_listing_saves` (aggregates only, low risk). DO NOT bulk-revoke anon from the helper functions
   (`is_superadmin`, `get_my_dealer_id`, `is_active_salesman`...): RLS policies call them as the caller's role and anon reads would break; revoke one at a time
   with a policy probe as anon. Advisor also lists: 3 SECURITY DEFINER views (`public_car_listings`, `seller_public_stats`, `public_dealer_profiles`: by design,
-  they are the public read path), 2 functions with a mutable search_path (`guard_social_columns`, `storefront_layout_ok`: fix in one migration, after midnight),
+  they are the public read path), 2 functions with a mutable search_path (FIXED 2026-11-30, `20261130b`),
   15 tables with RLS and no policy (service-role only, intended). Needs the DDL window (00:00-09:00 MYT) and nobody live.
 - [ ] 3. HONEYPOT-1 tripwire (infrastructure migration `20261127a` APPLIED 2026-11-28 02:1x MYT, anon has no access; still to do: create the decoys with the two builder functions, set the env var for the web paths): decoy database objects + decoy web paths that no screen uses.
   Any touch = log + `notify_ops` alert (phone + Telegram). Alarm, NOT an IP block on the
