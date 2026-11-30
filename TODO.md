@@ -79,6 +79,14 @@ Order agreed 2026-11-26. Details live in the items named; this is the queue.
 - [x] SEC-12 (2026-11-26) buyer purchase tracker now matches only a verified sign-in identity; migration
   `20261126b` APPLIED 2026-11-27 00:47 MYT, probe-verified. Delete this line next session.
 - [ ] 2. One pass over the ~129 SECURITY DEFINER functions anon can call (see INPUT-1).
+  **Triage 2026-11-30 (read-only, nothing changed; 126 anon-callable functions, 54 non-trigger ones read in the live DB):** the ones that write or return
+  private rows all check the caller inside (superadmin, thread participant, or `auth.uid()`), so no hole found in that group. Still to read one by one
+  before any revoke: `waitlist_credit_referrer`, `sensus_request_demo`, `appointments_public_rate_ok`, `compute_market_avg`, `count_listing_saves`,
+  `get_deal_by_token`, `get_loan_share`, `get_incomplete_signups` (checks superadmin, fine). DO NOT bulk-revoke anon from the helper functions
+  (`is_superadmin`, `get_my_dealer_id`, `is_active_salesman`...): RLS policies call them as the caller's role and anon reads would break; revoke one at a time
+  with a policy probe as anon. Advisor also lists: 3 SECURITY DEFINER views (`public_car_listings`, `seller_public_stats`, `public_dealer_profiles`: by design,
+  they are the public read path), 2 functions with a mutable search_path (`guard_social_columns`, `storefront_layout_ok`: fix in one migration, after midnight),
+  15 tables with RLS and no policy (service-role only, intended). Needs the DDL window (00:00-09:00 MYT) and nobody live.
 - [ ] 3. HONEYPOT-1 tripwire (infrastructure migration `20261127a` APPLIED 2026-11-28 02:1x MYT, anon has no access; still to do: create the decoys with the two builder functions, set the env var for the web paths): decoy database objects + decoy web paths that no screen uses.
   Any touch = log + `notify_ops` alert (phone + Telegram). Alarm, NOT an IP block on the
   database: buyers talk to Supabase directly and Malaysian carriers share one IP across many
