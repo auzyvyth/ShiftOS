@@ -2909,13 +2909,13 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
               </div>
 
               <div className="bg-white divide-y divide-gray-100">
-                {TRUST_DOCS.map((t) => {
-                  const idx = (form.car_documents || []).findIndex((d) => d.type === t.key);
+                                {TRUST_DOCS.map((docType) => {
+                  const idx = (form.car_documents || []).findIndex((d) => d.type === docType.key);
                   const doc = idx >= 0 ? form.car_documents[idx] : null;
-                  const isGeran = t.key === "registration_card";
+                  const isGeran = docType.key === "registration_card";
                   const declared = isGeran && !doc && !!form.geranReason;
                   return (
-                    <div key={t.key} className="px-4 py-3">
+                    <div key={docType.key} className="px-4 py-3">
                       <div className="flex items-start gap-3">
                         <span
                           className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${
@@ -2936,8 +2936,8 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
                         </span>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-gray-900">
-                            {t.label}
-                            {t.required && <span className="text-red-500 ml-1">*</span>}
+                            {docType.label}
+                            {docType.required && <span className="text-red-500 ml-1">*</span>}
                           </p>
                           {doc ? (
                             <div className="flex items-center gap-3 mt-1 min-w-0">
@@ -2958,19 +2958,19 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
                               </button>
                             </div>
                           ) : (
-                            <p className="text-xs text-gray-500 mt-0.5">{t.hint}</p>
+                            <p className="text-xs text-gray-500 mt-0.5">{docType.hint}</p>
                           )}
                         </div>
                         <label
                           className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors flex-shrink-0 ${
-                            uploadingSlot === t.key
+                            uploadingSlot === docType.key
                               ? "bg-gray-200 text-gray-400 cursor-wait"
                               : doc
                                 ? "border border-gray-200 text-gray-700 hover:border-gray-300 cursor-pointer"
                                 : "bg-gray-900 hover:bg-gray-800 text-white cursor-pointer"
                           }`}
                         >
-                          {uploadingSlot === t.key ? (
+                          {uploadingSlot === docType.key ? (
                             <>
                               <div className="w-3 h-3 border-2 border-gray-400/40 border-t-gray-500 rounded-full animate-spin" />
                               {t("carForm.uploading")}
@@ -2982,8 +2982,8 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
                           )}
                           <input
                             type="file"
-                            accept=".pdf,.jpg,.jpeg,.png,.webp"
-                            onChange={(e) => handleDocumentFile(e, t.key)}
+                            accept=".pdf,.jpg,.jpeg,.png,.wp"
+                            onChange={(e) => handleDocumentFile(e, docType.key)}
                             disabled={!!uploadingSlot}
                             className="hidden"
                           />
