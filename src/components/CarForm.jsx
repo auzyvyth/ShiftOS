@@ -2894,9 +2894,9 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
                   </span>
                 </div>
                 <div className="mt-2.5 flex items-center gap-1.5" aria-hidden="true">
-                  {TRUST_DOCS.map((t) => (
+                 TRUST_DOCS.map((docType) => {
                     <div
-                      key={t.key}
+                      key={docType.key}
                       className={`h-1 flex-1 rounded-full ${docInSlot(t.key) ? "bg-emerald-500" : "bg-gray-200"}`}
                     />
                   ))}
@@ -2936,8 +2936,8 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
                         </span>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium text-gray-900">
-                            {t.label}
-                            {t.required && <span className="text-red-500 ml-1">*</span>}
+                            {docType.label}
+                            {docType.required && <span className="text-red-500 ml-1">*</span>}
                           </p>
                           {doc ? (
                             <div className="flex items-center gap-3 mt-1 min-w-0">
