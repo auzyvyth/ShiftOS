@@ -644,7 +644,7 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
                   borderRadius: 20,
                   lineHeight:   1,
                 }}>
-                  est. RM {monthly.toLocaleString('en-MY')}/mo
+                  {t('card.estMonthly', { n: monthly.toLocaleString('en-MY') })}
                 </span>
               ) : <span />}
             </div>

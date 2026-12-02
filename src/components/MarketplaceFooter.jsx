@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MessageCircle, Instagram, Facebook, Mail, Shield, Zap, BookOpen, Car, Users, BarChart3, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { isSubdomain } from '../hooks/useTenant';
-import useMarketplaceSettings from '../hooks/useMarketplaceSettings';
+import useMarketplaceSettings, { MARKETPLACE_FALLBACK } from '../hooks/useMarketplaceSettings';
 import useMarketplaceStats from '../hooks/useMarketplaceStats';
 import { PLAN_CONFIG } from '../utils/planConfig';
 import { openConsentSettings } from '../utils/consent';
@@ -33,6 +33,12 @@ const tierCaps = (k) => {
 export default function MarketplaceFooter() {
   const { t } = useTranslation();
   const { settings, copyright } = useMarketplaceSettings();
+  // The console can edit these texts (marketplace_settings). While one still equals the built-in
+  // English default it follows the visitor's language; a text the owner wrote is shown as written.
+  const DEFAULT_TRUST = ['shell.trust1', 'shell.trust2', 'shell.trust3'];
+  const tagline = settings.brand_tagline === MARKETPLACE_FALLBACK.brand_tagline ? t('shell.tagline') : settings.brand_tagline;
+  const copyrightText = copyright === MARKETPLACE_FALLBACK.footer_copyright.replace('{year}', new Date().getFullYear())
+    ? t('shell.copyright', { year: new Date().getFullYear() }) : copyright;
   // Same gate as the header: no deals, no "Hot Deals" link. See useMarketplaceStats.
   const { stats } = useMarketplaceStats();
   const [openTier, setOpenTier] = useState(null);
@@ -67,7 +73,7 @@ export default function MarketplaceFooter() {
         { label: t('shell.salesmanPerf'), to: '/features/salesman-performance' },
         { label: t('shell.fiDocs'),    to: '/features/fi-documents' },
         { label: t('shell.postSale'), to: '/features/post-sale-handover' },
-        { label: t('shell.partner'), href: `https://wa.me/${settings.support_whatsapp}?text=${encodeURIComponent("Hi! I'm interested in partnering with Drevo / DrevoOS for my dealership. Can we discuss?")}` },
+        { label: t('shell.partner'), href: `https://wa.me/${settings.support_whatsapp}?text=${encodeURIComponent(t('shell.partnerMsg'))}` },
       ],
     },
     {
@@ -115,7 +121,7 @@ export default function MarketplaceFooter() {
                 {t('shell.footDealersLine')}
               </h3>
               <p className="text-gray-400 text-sm leading-relaxed max-w-md">
-                The complete dealer management system built for Malaysian car dealers. Manage listings, track leads in a visual CRM, monitor salesman performance, handle F&I documents, and see your revenue analytics — all in one place.
+                {t('shell.footDmsPara')}
               </p>
             </div>
 
@@ -144,7 +150,7 @@ export default function MarketplaceFooter() {
                   number that isn't in that table. */}
               {/* gray-400 on the dark band (7.9:1). This was gray-600 — a grey
                   picked for the white grid below — at 2.66:1, on a PRICE. */}
-              <p className="text-gray-400 text-[11px] text-center">From RM {PLAN_CONFIG.dealer_starter.price}/mo · No setup fee</p>
+              <p className="text-gray-400 text-[11px] text-center">{t('shell.footFrom', { price: PLAN_CONFIG.dealer_starter.price })}</p>
             </div>
           </div>
         </div>
@@ -155,6 +161,7 @@ export default function MarketplaceFooter() {
       <div className="border-b border-gray-100" style={{ background: '#F2F0EC' }}>
         <div className="max-w-xl mx-auto px-5 py-6 grid grid-cols-2 gap-x-6 gap-y-4">
           {(settings.trust_badges || []).map(({ text }, i) => {
+            const dflt = MARKETPLACE_FALLBACK.trust_badges[i]?.text === text ? t(DEFAULT_TRUST[i]) : text;
             const Icon = TRUST_ICONS[i % TRUST_ICONS.length];
             return (
               <div key={i} className="flex items-center gap-3 min-w-0">
@@ -164,7 +171,7 @@ export default function MarketplaceFooter() {
                 >
                   <Icon size={16} className="text-red-600" />
                 </div>
-                <span className="text-sm font-semibold" style={{ color: '#111827' }}>{text}</span>
+                <span className="text-sm font-semibold" style={{ color: '#111827', overflowWrap: 'anywhere' }}>{dflt}</span>
               </div>
             );
           })}
@@ -181,7 +188,7 @@ export default function MarketplaceFooter() {
               grey used on the white grid. Same swap on the column headings and
               the tier prices below. */}
           <p className="text-gray-500 text-[13px] leading-relaxed mb-5">
-            {settings.brand_tagline}
+            {tagline}
           </p>
 
           <div className="flex gap-3">
@@ -253,7 +260,7 @@ export default function MarketplaceFooter() {
                     </span>
                     <span className="flex items-center gap-1 flex-shrink-0">
                       <span className="text-[11px] font-bold text-gray-600">
-                        {cfg.price ? `RM${cfg.price}` : 'Free'}
+                        {cfg.price ? `RM${cfg.price}` : t('shell.free')}
                       </span>
                       <ChevronDown size={13} className={`text-gray-500 transition-transform ${open ? 'rotate-180' : ''}`} />
                     </span>
@@ -276,7 +283,7 @@ export default function MarketplaceFooter() {
       {/* ── Bottom bar ───────────────────────────────────────────────── */}
       <div className="border-t border-gray-100 bg-gray-950">
         <div className="max-w-6xl mx-auto px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p className="text-gray-400 text-[11px]">{copyright}</p>
+          <p className="text-gray-400 text-[11px]">{copyrightText}</p>
         </div>
       </div>
 

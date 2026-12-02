@@ -5274,7 +5274,16 @@
     "everyCarOnePlace": "Every car, one place",
     "dashboard": "Dashboard",
     "myAccount": "My Account",
-    "getStartedSell": "Get started — sell your cars"
+    "getStartedSell": "Get started — sell your cars",
+    "footDmsPara": "The complete dealer management system built for Malaysian car dealers. Manage listings, track leads in a visual CRM, monitor salesman performance, handle F&I documents, and see your revenue analytics — all in one place.",
+    "footFrom": "From RM {{price}}/mo · No setup fee",
+    "free": "Free",
+    "partnerMsg": "Hi! I'm interested in partnering with Drevo / DrevoOS for my dealership. Can we discuss?",
+    "tagline": "Used, recon and new cars from dealers and agents across Malaysia.",
+    "trust1": "Geran asked for on used cars",
+    "trust2": "Dealers and agents",
+    "trust3": "Report any listing",
+    "copyright": "© {{year}} Drevo. Operated by Airy, sole proprietor. All rights reserved."
   },
   "card": {
     "noPhoto": "No photo",
@@ -5311,7 +5320,11 @@
     "addACar": "+ add a car",
     "saveListing": "Save listing",
     "stale": "Can't reach the server right now. Showing cars from your last visit, some may already be sold.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "perMonth": "RM {{n}}/mo",
+    "estMonthly": "est. RM {{n}}/mo",
+    "fromMonthly": "from RM {{n}}/mo",
+    "loanBasis": "{{pct}}% down, {{yrs}} yrs, {{rate}}%"
   },
   "srch": {
     "placeholder": "Search brand, model, variant…",
@@ -5549,7 +5562,8 @@
     "noTypeYet": "No {{type}} listed yet",
     "scrollLeft": "Scroll models left",
     "scrollRight": "Scroll models right",
-    "allBrands": "All brands"
+    "allBrands": "All brands",
+    "newCar": "New car?"
   },
   "adv": {
     "title": "Advanced Search",

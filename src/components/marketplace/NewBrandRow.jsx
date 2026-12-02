@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Car, X } from 'lucide-react';
 import { publicClient } from '../../supabaseClient';
 import { withTimeout } from '../../config/marketplaceConfig';
@@ -16,6 +17,7 @@ import { LOGOS } from './NewCarPicker';
 // model cards (liveNewCarBrands), so a brand with no advisor never shows, and the
 // whole row hides when there is none (a link must never lead to an empty page).
 export default function NewBrandRow() {
+  const { t } = useTranslation();
   const [brands, setBrands] = useState([]);
   const [open, setOpen] = useState(null);
 
@@ -41,7 +43,7 @@ export default function NewBrandRow() {
     <div className="nbr">
       <style>{NBR_CSS}</style>
       <div className="nbr-row">
-        <span className="nbr-label">New car?</span>
+        <span className="nbr-label">{t('mkt.newCar')}</span>
         {brands.map((b) => (
           <button key={b.brand} type="button" className="nbr-brand" aria-pressed={open === b.brand}
             onClick={() => setOpen(open === b.brand ? null : b.brand)}>
@@ -60,10 +62,10 @@ export default function NewBrandRow() {
                 ? <span className="nbr-img" style={{ backgroundImage: `url("${cdnImg(m.photo, 300, 65)}")` }} />
                 : <span className="nbr-img nbr-noimg"><Car size={28} strokeWidth={1.5} /></span>}
               <span className="nbr-mname">{open} {m.model}</span>
-              <span className="nbr-price">{m.from ? `From RM ${Number(m.from).toLocaleString('en-MY')}` : 'See prices'}</span>
+              <span className="nbr-price">{m.from ? t('mkt.fromRm', { n: Number(m.from).toLocaleString('en-MY') }) : t('mkt.seePrices')}</span>
             </Link>
           ))}
-          <button type="button" className="nbr-close" aria-label="Close" onClick={() => setOpen(null)}><X size={16} /></button>
+          <button type="button" className="nbr-close" aria-label={t('sv.close')} onClick={() => setOpen(null)}><X size={16} /></button>
         </div>
       )}
     </div>

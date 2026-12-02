@@ -807,7 +807,7 @@ export default function CarListingPage() {
                       : cars.length === 0
                         ? (
                           <div style={{ gridColumn:'1/-1', textAlign:'center', padding:'80px 20px' }}>
-                            <Car size={48} color="#d1d5db" style={{ marginBottom:'16px' }}/>
+                            <Car size={48} color="#d1d5db" style={{ display:'block', margin:'0 auto 16px' }}/>
                             <p style={{ color:T.text, fontSize:'18px', fontWeight:'700', margin:'0 0 8px', fontFamily:"'Outfit',sans-serif" }}>{t('lst.noMatch')}</p>
                             <p style={{ color:T.textMuted, fontSize:'14px', margin:'0 0 24px' }}>{t('lst.noMatchHint')}</p>
                             <button onClick={resetAll} style={{ display:'inline-flex', alignItems:'center', gap:'6px', ...(accentFill || { background:'var(--xd-crimson)', boxShadow:'var(--xd-crimson-shadow)' }), border:'none', color:'#fff', fontSize:'13px', fontWeight:'700', padding:'11px 24px', borderRadius:'10px', cursor:'pointer', fontFamily:"'Outfit',sans-serif" }}>

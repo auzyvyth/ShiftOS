@@ -375,7 +375,7 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
         .mh-m-lang { margin-top:12px; display:flex; justify-content:center; }
         .mh-m-lang .mh-lang { margin-right:0; }
         .mh-m-lang .mh-lang-btn { min-width:64px; min-height:40px; font-size:13px; }
-        @media (max-width:980px) { .mh-lang-desktop { display:none; } }
+        @media (max-width:1240px) { .mh-lang-desktop { display:none; } }
         .mh-right { display:flex; align-items:center; gap:4px; margin-left:auto; flex-shrink:0; }
         .mh-icon-btn { position:relative; width:42px; height:42px; border-radius:11px; background:none; border:none; cursor:pointer; color:#3f4652; display:flex; align-items:center; justify-content:center; transition:background .14s,color .14s; }
         @media (hover:hover) and (pointer:fine) { .mh-icon-btn:hover { background:rgba(15,23,42,.05); color:#0f1115; } }
@@ -421,12 +421,21 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
         .mh-m-signin { margin-top:8px; text-align:center; color:#0f1115; font-weight:600; text-decoration:none; padding:12px; }
 
         /* keep mega panels inside the viewport on mid-size screens */
+        /* Malay labels are longer ("Layari Kereta", "Untuk Salesman", "Mula Sekarang"): the bar overflowed
+           the screen at 1440 and below. Tighten the nav in steps so the right-hand side always fits. */
+        .mh-nav { min-width:0; }
+        .mh-bar > * { min-width:0; }
+        @media (max-width:1560px) { .mh-bar { gap:clamp(10px,1.4vw,22px); } .mh-nav-link, .mh-nav-trigger { padding:9px 10px; font-size:13.5px; } .mh-getstarted { padding:10px 14px; } }
+        @media (max-width:1320px) { .mh-nav-link, .mh-nav-trigger { padding:9px 8px; font-size:13px; gap:4px; } .mh-vsep { margin:0 4px; } }
         @media (max-width:1240px) { .mh-mega-promo { display:none; } }
         @media (max-width:1100px) { .mh-mega-grid { grid-template-columns:minmax(0,1fr); width:300px; } }
-        @media (max-width:980px) {
+        /* The full nav needs about 1240px in Malay; below that the phone menu takes over (was 980; the 981-1240 band now shows the burger). */
+        @media (max-width:1240px) {
           .mh-nav, .mh-vsep, .mh-signin, .mh-getstarted { display:none!important; }
           .mh-burger { display:flex!important; }
           .mh-mobile.open { display:flex!important; }
+        }
+        @media (max-width:980px) {
           .mh-bar { height:64px; }
           .mh-logo-img { height:18px; }
         }

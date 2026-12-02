@@ -1401,7 +1401,7 @@ export default function MarketplacePage() {
                           <Car size={56} color="#374151" style={{ marginBottom:'20px' }} />
                           <p style={{ color:'#6b7280', fontSize:'19px', fontWeight:'600', marginBottom:'12px' }}>{t('lst.noMatch')}</p>
                           <p style={{ color:'#4b5563', fontSize:'16px', marginBottom:'28px' }}>{t('mkt.emptyHint')}</p>
-                          <button onClick={resetAll} style={{ background:'#dc2626', color:'#fff', border:'none', padding:'14px 32px', borderRadius:'10px', fontSize:'16px', fontWeight:'700', cursor:'pointer', fontFamily:"'Outfit',sans-serif" }}>Browse All Cars</button>
+                          <button onClick={resetAll} style={{ background:'#dc2626', color:'#fff', border:'none', padding:'14px 32px', borderRadius:'10px', fontSize:'16px', fontWeight:'700', cursor:'pointer', fontFamily:"'Outfit',sans-serif" }}>{t('mkt.browseAll')}</button>
                         </div>
                       )
                       : cars.map((car, i) => {

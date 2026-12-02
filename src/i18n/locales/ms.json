@@ -5285,7 +5285,16 @@
     "everyCarOnePlace": "Semua kereta, satu tempat",
     "dashboard": "Papan Pemuka",
     "myAccount": "Akaun Saya",
-    "getStartedSell": "Mula sekarang — jual kereta anda"
+    "getStartedSell": "Mula sekarang — jual kereta anda",
+    "footDmsPara": "Sistem pengurusan dealership lengkap yang dibina untuk dealer kereta Malaysia. Urus iklan, jejak lead dalam CRM visual, pantau prestasi salesman, uruskan dokumen F&I dan lihat analitik hasil anda, semuanya di satu tempat.",
+    "footFrom": "Dari RM {{price}}/bln · Tiada yuran persediaan",
+    "free": "Percuma",
+    "partnerMsg": "Hai! Saya berminat untuk bekerjasama dengan Drevo / DrevoOS untuk dealership saya. Boleh kita berbincang?",
+    "tagline": "Kereta terpakai, recon dan baharu daripada dealer dan ejen di seluruh Malaysia.",
+    "trust1": "Geran ditanya untuk kereta terpakai",
+    "trust2": "Dealer dan ejen",
+    "trust3": "Laporkan mana-mana iklan",
+    "copyright": "© {{year}} Drevo. Dikendalikan oleh Airy, pemilik tunggal. Hak cipta terpelihara."
   },
   "card": {
     "noPhoto": "Tiada gambar",
@@ -5322,7 +5331,11 @@
     "addACar": "+ tambah kereta",
     "saveListing": "Simpan iklan",
     "stale": "Tidak dapat hubungi pelayan sekarang. Memaparkan kereta daripada lawatan terakhir anda, sesetengahnya mungkin sudah dijual.",
-    "retry": "Cuba lagi"
+    "retry": "Cuba lagi",
+    "perMonth": "RM {{n}}/bln",
+    "estMonthly": "anggaran RM {{n}}/bln",
+    "fromMonthly": "dari RM {{n}}/bln",
+    "loanBasis": "{{pct}}% deposit, {{yrs}} tahun, {{rate}}%"
   },
   "srch": {
     "placeholder": "Cari jenama, model, varian…",
@@ -5402,14 +5415,14 @@
       "seller": "Penjual",
       "dealer": "Dealer",
       "agent": "Ejen",
-      "private": "Persendirian",
+      "private": "Individu",
       "payment": "Bayaran",
       "loan": "Loan",
       "cashOnly": "Tunai sahaja"
     },
     "title": {
       "hot": "Kereta Hot Deal di Malaysia — Harga Terbaik | Drevo",
-      "base": "Kereta {{type}}Dijual{{loc}} | Drevo",
+      "base": "Kereta Terpakai {{type}}Dijual{{loc}} | Drevo",
       "inState": " di {{state}}, Malaysia",
       "inMy": " di Malaysia",
       "recon": "Recon",
@@ -5493,10 +5506,10 @@
     "siteDesc": "Pasaran kereta Malaysia. Kereta baru, terpakai dan recon daripada dealer dan ejen.",
     "h1a": "CARI KERETA ANDA",
     "h1b": "DI MALAYSIA",
-    "sub": "Baru · Terpakai · Recon — daripada dealer dan ejen di seluruh Malaysia.",
+    "sub": "Baharu · Terpakai · Recon — daripada dealer dan ejen di seluruh Malaysia.",
     "condition": "Keadaan kereta",
     "usedRecon": "Terpakai & Recon",
-    "new": "Baru",
+    "new": "Baharu",
     "findMe": "Carikan kereta untuk saya",
     "searchPh": "Jenama, model atau varian…",
     "findCars": "Cari Kereta",
@@ -5558,7 +5571,8 @@
     "noTypeYet": "Belum ada {{type}} disenaraikan",
     "scrollLeft": "Tatal model ke kiri",
     "scrollRight": "Tatal model ke kanan",
-    "allBrands": "Semua jenama"
+    "allBrands": "Semua jenama",
+    "newCar": "Kereta baru?"
   },
   "adv": {
     "title": "Carian Lanjutan",

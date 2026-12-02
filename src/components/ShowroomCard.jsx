@@ -215,10 +215,10 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
   // Big card: the price on the photo (Monthly mode swaps which number is big), and the one
   // WhatsApp button. It links /api/wa (CDP-3: no number in the page) for THIS car, with the
   // ?ref= that brought the buyer, and logs the tap like the page's budget finder does.
-  const bigMain = showMonthly ? `RM ${monthly.toLocaleString('en-MY')}/mo` : priceText;
+  const bigMain = showMonthly ? t('card.perMonth', { n: monthly.toLocaleString('en-MY') }) : priceText;
   const bigSub = showMonthly
-    ? `${fromPrefix}RM ${price.toLocaleString('en-MY')} · ${Math.round((1 - DEFAULT_LOAN_RATIO) * 100)}% down, ${DEFAULT_TENURE_YEARS} yrs, ${DEFAULT_EIR}%`
-    : monthly ? `${car.is_model_card ? 'from' : 'est.'} RM ${monthly.toLocaleString('en-MY')}/mo` : '';
+    ? `${fromPrefix}RM ${price.toLocaleString('en-MY')} · ${t('card.loanBasis', { pct: Math.round((1 - DEFAULT_LOAN_RATIO) * 100), yrs: DEFAULT_TENURE_YEARS, rate: DEFAULT_EIR })}`
+    : monthly ? t(car.is_model_card ? 'card.fromMonthly' : 'card.estMonthly', { n: monthly.toLocaleString('en-MY') }) : '';
   const chips = [...specParts, condLabel].filter(Boolean);
   const waHref = big && !isSold ? sellerWaUrl({
     car: car.id, slug: getRef() || undefined,
@@ -336,8 +336,8 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
           chips.length > 0 && <div className="sc-chips">{chips.map(c => <span key={c}>{c}</span>)}</div>
         ) : showMonthly ? (
           <>
-            <div className="sc-price xd-crimson-text">RM {monthly.toLocaleString('en-MY')}/mo</div>
-            <div className="sc-sub">{fromPrefix}RM {price.toLocaleString('en-MY')} · {Math.round((1 - DEFAULT_LOAN_RATIO) * 100)}% down, {DEFAULT_TENURE_YEARS} yrs, {DEFAULT_EIR}%</div>
+            <div className="sc-price xd-crimson-text">{t('card.perMonth', { n: monthly.toLocaleString('en-MY') })}</div>
+            <div className="sc-sub">{fromPrefix}RM {price.toLocaleString('en-MY')} · {t('card.loanBasis', { pct: Math.round((1 - DEFAULT_LOAN_RATIO) * 100), yrs: DEFAULT_TENURE_YEARS, rate: DEFAULT_EIR })}</div>
           </>
         ) : (
           <>
@@ -346,7 +346,7 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
             </div>
             <div className="sc-sub">
               {hasDiscount && <span style={{ textDecoration: 'line-through', marginRight: 6 }}>RM {origPrice.toLocaleString('en-MY')}</span>}
-              {monthly ? `${car.is_model_card ? 'from' : 'est.'} RM ${monthly.toLocaleString('en-MY')}/mo` : ' '}
+              {monthly ? t(car.is_model_card ? 'card.fromMonthly' : 'card.estMonthly', { n: monthly.toLocaleString('en-MY') }) : ' '}
             </div>
           </>
         )}

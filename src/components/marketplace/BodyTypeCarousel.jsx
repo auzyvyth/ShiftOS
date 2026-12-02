@@ -91,7 +91,7 @@ export default function BodyTypeCarousel({ title, eyebrow, cars, loading, bodyTy
             {loading
               ? [...Array(4)].map((_, i) => <SkeletonCarouselCard key={i} width={cardW} />)
               : isEmpty
-              ? <div style={{ width: '100%', padding: '32px 0', color: '#9ca3af', fontSize: 13, fontFamily: "'Outfit',sans-serif", textAlign: 'center' }}>{t('mkt.noTypeYet', { type: title.toLowerCase() })}</div>
+              ? <div style={{ width: '100%', padding: '32px 0', color: '#9ca3af', fontSize: 13, fontFamily: "'Outfit',sans-serif", textAlign: 'center' }}>{t('mkt.noTypeYet', { type: title })}</div>
               : (
                 cars.map(car => (
                   <div key={car.id} style={{ width: cardW, flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
