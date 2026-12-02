@@ -13,6 +13,7 @@ import MarketplaceFooter from '../components/MarketplaceFooter';
 import { calcMonthly } from '../utils/financing';
 import { calcRoadTaxEst, calcInsuranceAnnual, estAnnualFuel, estRunningCost } from '../utils/ownership';
 import { storefront as SF } from '../theme/tokens';
+import { HIDDEN_PRICE_SHORT } from '../utils/hiddenPrice';
 
 const SELECT_COLS = [
   'id','slug','year','brand','model','variant',
@@ -25,6 +26,8 @@ const SELECT_COLS = [
 ].join(', ');
 
 const fmtRM = n => n != null ? `RM ${Number(n).toLocaleString('en-MY')}` : '—';
+// A hidden price arrives null (hiddenPrice.js).
+const fmtAsk = n => Number(n) > 0 ? fmtRM(n) : HIDDEN_PRICE_SHORT;
 const ageDays = iso => iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 86400000) : null;
 const gradeNum = g => { if (!g) return null; const m = String(g).match(/(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : null; };
 const hotDealPct = car => (!car.original_price || car.original_price <= car.selling_price) ? null
@@ -513,7 +516,7 @@ export default function ComparePage() {
                       {car.year} {car.model}
                     </p>
                     {pct && <p style={{ fontSize: 9, color: 'var(--cp-muted,#9ca3af)', textDecoration: 'line-through', margin: '0 0 1px' }}>{fmtRM(car.original_price)}</p>}
-                    <p style={{ fontSize: 'clamp(11px,1.8vw,13px)', fontWeight: 700, color: pct ? '#dc2626' : 'var(--cp-text,#111827)', margin: 0 }}>{fmtRM(car.selling_price)}</p>
+                    <p style={{ fontSize: 'clamp(11px,1.8vw,13px)', fontWeight: 700, color: pct ? '#dc2626' : 'var(--cp-text,#111827)', margin: 0 }}>{fmtAsk(car.selling_price)}</p>
                     {monthly && <p style={{ fontSize: 9, color: 'var(--cp-muted,#9ca3af)', margin: '1px 0 3px' }}>~RM {monthly.toLocaleString()}/mo</p>}
                     {(() => {
                       const chips = carStrengths(car, cars);
@@ -584,7 +587,7 @@ export default function ComparePage() {
                         {car.year} {car.model}
                       </p>
                       <p style={{ margin: 0, fontSize: 'clamp(9px,1.3vw,11px)', color: isVerdict ? '#dc2626' : 'var(--cp-muted,#6b7280)', fontWeight: 600 }}>
-                        {fmtRM(car.selling_price)}
+                        {fmtAsk(car.selling_price)}
                       </p>
                     </div>
                     {isVerdict && <Trophy size={11} color="#dc2626" style={{ flexShrink: 0 }} />}
@@ -633,7 +636,7 @@ export default function ComparePage() {
               // cell:  custom renderCell(val,i,win)
               // show:  row-level gate independent of the diff toggle
               const ROWS = [
-                { sec: 'Pricing', label: 'Asking Price', get: c => c.selling_price, fmt: v => fmtRM(v), dir: 'low' },
+                { sec: 'Pricing', label: 'Asking Price', get: c => c.selling_price, fmt: v => fmtAsk(v), dir: 'low' },
                 { sec: 'Pricing', label: 'Monthly Est.', get: c => calcMonthly(c.selling_price), fmt: m => m ? `RM ${m.toLocaleString()}` : '—' },
                 {
                   sec: 'Pricing', label: 'Market Signal',

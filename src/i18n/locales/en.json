@@ -3525,6 +3525,8 @@
     "moreSpecs": "More specs",
     "askingPrice": "Asking price?",
     "whatBuyersSeeOnThe": "What buyers see on the listing.",
+    "hidePrice": "Hide the price from buyers",
+    "hidePriceHint": "Buyers see \"Contact seller for price\" on the marketplace, your page and the website. You still keep the price here for your own numbers.",
     "whatDidItCostYou": "What did it cost you?",
     "yourPurchasePriceUsedTo": "Your purchase price. Used to work out your margin.",
     "cashOrLoan": "Cash or loan?",

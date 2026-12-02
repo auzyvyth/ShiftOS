@@ -3542,6 +3542,8 @@
     "moreSpecs": "Lagi spesifikasi",
     "askingPrice": "Harga minta?",
     "whatBuyersSeeOnThe": "Apa yang pembeli nampak pada listing.",
+    "hidePrice": "Sembunyikan harga daripada pembeli",
+    "hidePriceHint": "Pembeli nampak \"Hubungi penjual untuk harga\" di marketplace, page anda dan laman web. Harga masih disimpan di sini untuk kiraan anda sendiri.",
     "whatDidItCostYou": "Berapa kos anda?",
     "yourPurchasePriceUsedTo": "Harga beli anda. Digunakan untuk kira margin anda.",
     "cashOrLoan": "Tunai atau loan?",

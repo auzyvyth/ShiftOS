@@ -100,7 +100,7 @@ export function clip(text, max) {
 // before anything else goes.
 function layout(platform, car, url, credit = '') {
   const title = carTitle(car);
-  const price = money(car.selling_price ?? car.price);
+  const price = (car.hide_price ? '' : money(car.selling_price ?? car.price));
   const specs = [km(car.mileage), car.state || car.city || ''].filter(Boolean).join(' · ');
   const extra = [car.transmission, car.fuel_type].filter(Boolean).join(' · ');
   const desc = car.description || '';
@@ -181,7 +181,7 @@ function fit(platform, car, url, limit, credit = '') {
 // `credit` = the seller's name when Drevo's own page posts their car (empty when a seller posts their own).
 export function buildPost(platform, car, url, { credit = '' } = {}) {
   const warnings = [];
-  const price = money(car.selling_price ?? car.price);
+  const price = (car.hide_price ? '' : money(car.selling_price ?? car.price));
   if (!price) warnings.push('no_price');
   if (!car.model) warnings.push('no_model');
 

@@ -9,6 +9,7 @@ import ViewProgressBar from './ViewProgressBar';
 import { trackEvent } from '../utils/analytics';
 import { cardTitle, cardPlace } from '../utils/cardTitle';
 import { useSavedCars } from '../hooks/useSavedCars';
+import { publicPrice, HIDDEN_PRICE_TEXT } from '../utils/hiddenPrice';
 import { calcMonthly, DEFAULT_LOAN_RATIO, DEFAULT_TENURE_YEARS, DEFAULT_EIR } from '../utils/financing';
 import { isSubdomain } from '../hooks/useTenant';
 import { sellerWaUrl } from '../utils/sellerWhatsApp';
@@ -98,11 +99,11 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
   const model        = car.model || '';
   const variant      = car.variant || '';
   const year         = car.year || '';
-  const price        = car.selling_price || 0;
+  const price        = publicPrice(car) || 0; // null = seller hid it (hiddenPrice.js)
   // A new-car card covers every variant of a model; selling_price is the
   // cheapest (20261017c), so it reads "From RM x" (public_car_listings.is_model_card).
   const fromPrefix   = car.is_model_card ? 'From ' : '';
-  const origPrice    = car.original_price || null;
+  const origPrice    = price ? (car.original_price || null) : null;
   const mileage      = car.mileage || null;
   const transmission = car.transmission || null;
   const isSold       = (car.status || '') === 'sold';
@@ -207,7 +208,7 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
     trackEvent(supabase, 'card_click', { car_id: car.id, car_name: `${year} ${brand} ${model}`, dealer_id: car.dealer_id || null, metadata: { source: 'showroom_card' } });
   };
   const saved = isSaved(car.id);
-  const priceText = price ? fromPrefix + 'RM ' + price.toLocaleString('en-MY') : 'Price on request';
+  const priceText = price ? fromPrefix + 'RM ' + price.toLocaleString('en-MY') : HIDDEN_PRICE_TEXT;
 
   // Big card: the price on the photo (Monthly mode swaps which number is big), and the one
   // WhatsApp button. It links /api/wa (CDP-3: no number in the page) for THIS car, with the
@@ -321,7 +322,7 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
             <Link
               to={carHref}
               onClick={e => { e.stopPropagation(); trackCardClick(); }}
-              aria-label={`${[year, brand, model, variant].filter(Boolean).join(' ')}, ${price ? fromPrefix + 'RM ' + price.toLocaleString('en-MY') : 'price on request'}`}
+              aria-label={`${[year, brand, model, variant].filter(Boolean).join(' ')}, ${price ? fromPrefix + 'RM ' + price.toLocaleString('en-MY') : HIDDEN_PRICE_TEXT.toLowerCase()}`}
             >
               {cardName}
             </Link>
@@ -338,7 +339,7 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
           </>
         ) : (
           <>
-            <div className="sc-price xd-crimson-text">
+            <div className="sc-price xd-crimson-text" style={price ? undefined : { fontSize: '0.72em', lineHeight: 1.25 }}>
               {priceText}
             </div>
             <div className="sc-sub">

@@ -3,6 +3,7 @@ import { carWarmProps } from '../../utils/carPrefetch';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { cdnImg } from '../../utils/img';
+import { publicPrice, HIDDEN_PRICE_SHORT } from '../../utils/hiddenPrice';
 import ViewProgressBar from '../ViewProgressBar';
 
 const SLIDE_MS = 420;
@@ -18,9 +19,9 @@ function chunk(arr, size) {
 }
 
 const fmtPrice = (car) => {
-  const p = Number(car.selling_price);
+  const p = publicPrice(car) || 0;
   // A new-car model card's price is its cheapest variant (ShowroomCard says the same).
-  return p > 0 ? (car.is_model_card ? 'From RM ' : 'RM ') + p.toLocaleString('en-MY') : 'P.O.R';
+  return p > 0 ? (car.is_model_card ? 'From RM ' : 'RM ') + p.toLocaleString('en-MY') : HIDDEN_PRICE_SHORT;
 };
 
 // Without a name, three similar photos at similar prices told a buyer nothing.
