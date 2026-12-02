@@ -1,6 +1,5 @@
 
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Info, Percent, PiggyBank, Calendar } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -19,24 +18,18 @@ const InfoItem = ({ title, icon: Icon, children }) => {
           </div>
           <span className="font-semibold text-gray-900">{title}</span>
         </div>
-        <motion.div animate={{ rotate: isOpen ? 180 : 0 }} transition={{ duration: 0.2 }}>
+        <div style={{ transform: isOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease' }}>
           <ChevronDown className="w-5 h-5 text-gray-500" />
-        </motion.div>
+        </div>
       </button>
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <div className="p-4 text-gray-700 bg-white border-t border-gray-100 text-sm leading-relaxed">
-              {children}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Always mounted; .mo-expand animates 0 -> its real height (index.css). */}
+      <div className="mo-expand" data-open={isOpen ? 'true' : 'false'} aria-hidden={!isOpen}>
+        <div>
+          <div className="p-4 text-gray-700 bg-white border-t border-gray-100 text-sm leading-relaxed">
+            {children}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

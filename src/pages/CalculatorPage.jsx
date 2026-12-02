@@ -10,7 +10,6 @@ import MarketplaceFooter from '../components/MarketplaceFooter';
 import StickyWhatsAppButton from '@/components/StickyWhatsAppButton';
 import FinancingCalculator from '@/components/FinancingCalculator';
 import CalculatorInfoSection from '@/components/CalculatorInfoSection';
-import { motion } from 'framer-motion';
 import useTenant, { isSubdomain } from '../hooks/useTenant';
 
 const CalculatorPage = () => {
@@ -55,12 +54,7 @@ const CalculatorPage = () => {
         <div style={{ maxWidth: 1100, margin: '0 auto', padding: '32px 16px 48px' }}>
 
           {/* Page header */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
-            style={{ marginBottom: 28 }}
-          >
+          <div className="mo-rise" style={{ marginBottom: 28 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
               <div style={{ width: 24, height: 2, background: '#dc2626' }} />
               <span style={{ color: '#dc2626', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em' }}>
@@ -73,14 +67,10 @@ const CalculatorPage = () => {
             <p style={{ color: sub ? '#9ca3af' : '#6b7280', fontSize: 14, margin: 0 }}>
               {t('calculator.header.subtitle')}
             </p>
-          </motion.div>
+          </div>
 
           {/* Calculator */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-          >
+          <div className="mo-rise-2">
             <FinancingCalculator
               initialPrice={initialPrice}
               engineCc={engineCcParam}
@@ -90,19 +80,13 @@ const CalculatorPage = () => {
               dealer={sub ? (tenant || null) : null}
               resolveFromSession={false}
             />
-          </motion.div>
+          </div>
 
           {/* Info section — light-only component; hidden on the dark storefront */}
           {!sub && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-100px' }}
-              transition={{ duration: 0.5 }}
-              style={{ marginTop: 40 }}
-            >
+            <div style={{ marginTop: 40 }}>
               <CalculatorInfoSection />
-            </motion.div>
+            </div>
           )}
 
         </div>
