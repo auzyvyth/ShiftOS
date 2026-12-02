@@ -67,6 +67,9 @@ Sizes are rough; "strings" came from a heuristic that undercounts.
 
 ## Gotchas learned
 
+- **Never run `rm`/`npm install` in a chain after a failed `cd`.** On 2026-12-02 a failed `rsync && cd scratch` was followed by `; rm -f package-lock.json`, which ran in the repo and a `git add -A` committed the deletion (14,067 lines) to staging. Restored the same session. Use `set -e`, run scratch work with absolute paths, and read `git diff --shortstat` before every push.
+- Scratch app for browser tests: copy `src public index.html` to a folder outside the repo, drop the `xlsx` dependency from ITS package.json, `npm install --ignore-scripts`, `vite --port 3111`, answer `**/rest/v1/**` with mock rows in Playwright.
+
 - Old locale key `carDetail.*` exists and is unused; `cdp.*` is the live car-page namespace.
 - A `t` variable inside `.map(t => ...)` shadows the translator; rename loop variables (done in `CarDetailPage`).
 - JSX attribute strings need braces: `title={t('x')}`, not `title=t('x')`.

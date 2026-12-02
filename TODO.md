@@ -75,6 +75,12 @@
 transaction with a fake `notify_ops`: purge of a missing dealer, system delete of a live dealer's lead, a person's delete, a >15% price cut all read correctly.
 The 02:30 UTC (10:30 KL) alerts were the daily account purge (cron jobid 10). `20261130b` pinned `search_path` on `guard_social_columns` + `storefront_layout_ok`.
 
+## I18N: Malay-first bilingual rollout (owner, 2026-12-02) - on staging, NOT on production
+Full state, conventions and the order of work: `docs/I18N_HANDOVER.md` (read it first). Done: toggle + account sync, car page, header/footer/cards, listing pages, buyer tools (I18N-1..3).
+- [ ] Next: `DealPage`, `LoanSharePage`, then step 4 (account/auth pages, cookie banner, error pages), step 5 (seller public pages), 6 (SEO layer), 7 (articles).
+- [ ] Owner calls: URL scheme for English SEO (`/en/...`?); reword or remove five unverified claims ("Inspected pre-owned", "Graded, verified imports", "Answers enquiries 24/7", "Verified Docs", dealer hero "Verified Listing"); separate Malay fields for the console-edited footer text.
+- [ ] Rule for every piece: text must survive long Malay (handover convention 8). Test in a browser at 375 + 1440 with a 50-character unbroken string.
+
 ## SECURITY-NOW: read every session (owner, 2026-11-26) - security first
 Order agreed 2026-11-26. Details live in the items named; this is the queue.
 - [ ] 1. SEC-3 finish: migration `20261126a` APPLIED 2026-11-27 00:47 MYT (verified: admin sees the 23 public
