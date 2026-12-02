@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import useMarketplaceSettings from '../hooks/useMarketplaceSettings';
 
 // Only http(s) and site-relative destinations. The href comes from a DB column
@@ -15,6 +16,7 @@ function safeHref(raw) {
 export default function AnnouncementBar() {
   const { settings } = useMarketplaceSettings();
   const [dismissed, setDismissed] = useState(false);
+  const { t } = useTranslation();
 
   if (!settings.announcement_enabled || !settings.announcement_text || dismissed) return null;
 
@@ -45,7 +47,7 @@ export default function AnnouncementBar() {
       <button
         onClick={e => { e.preventDefault(); e.stopPropagation(); setDismissed(true); }}
         style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'rgba(255,255,255,0.55)', fontSize: 18, cursor: 'pointer', lineHeight: 1, padding: '4px 6px' }}
-        aria-label="Dismiss announcement"
+        aria-label={t('shell.dismissAria')}
       >
         ×
       </button>

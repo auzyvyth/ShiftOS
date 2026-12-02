@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { X, ArrowLeftRight, Car } from 'lucide-react';
 import { useCompare, MAX, COMPARE_MODE_KEY } from '../hooks/useCompare';
@@ -7,6 +8,7 @@ import { supabase } from '../supabaseClient';
 export default function CompareBar() {
   const { compareIds, removeFromCompare, clearCompare } = useCompare();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [cars, setCars] = useState({});
   const [open, setOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
@@ -137,13 +139,13 @@ export default function CompareBar() {
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
               <span style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,0.5)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-                Compare Cars
+                {t('card.compareCars')}
               </span>
               <button
                 onClick={clearCompare}
                 style={{ background: 'none', border: 'none', color: 'rgba(255,255,255,0.3)', fontSize: 11, cursor: 'pointer', padding: 0, fontFamily: "system-ui,sans-serif" }}
               >
-                Clear all
+                {t('card.clearAll')}
               </button>
             </div>
 
@@ -196,7 +198,7 @@ export default function CompareBar() {
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                   }}
                 >
-                  <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.2)', letterSpacing: '0.06em' }}>+ add a car</span>
+                  <span style={{ fontSize: 10, color: 'rgba(255,255,255,0.2)', letterSpacing: '0.06em' }}>{t('card.addACar')}</span>
                 </div>
               ))}
             </div>

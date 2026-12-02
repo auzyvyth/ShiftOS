@@ -16,8 +16,8 @@ export default function WaitlistPage() {
   const refCode = params.get("ref") || null;
 
   const { t, i18n } = useTranslation();
-  // Default to Malay
-  const [lang, setLang] = useState("ms");
+  // Follows the site language (Malay unless the visitor chose English)
+  const [lang, setLang] = useState(() => ((i18n.language || "ms").startsWith("en") ? "en" : "ms"));
 
   useEffect(() => {
     i18n.changeLanguage(lang);

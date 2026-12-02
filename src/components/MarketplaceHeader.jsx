@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import LanguageToggle from './LanguageToggle';
+import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   X, Flame, Menu, Heart, Search, ChevronDown, Car, Sparkles, RefreshCw, LayoutGrid,
@@ -19,6 +21,7 @@ import { useHideOnScroll } from '../hooks/useHideOnScroll';
 const SavedCarsPanel = lazy(() => import('./SavedCarsPanel'));
 
 export default function MarketplaceHeader({ hideAnnouncement = false }) {
+  const { t } = useTranslation();
   const [scrolled, setScrolled]     = useState(false);
   const [menuOpen, setMenuOpen]     = useState(false);
   const [mSection, setMSection]     = useState(null);   // mobile accordion open section
@@ -74,27 +77,27 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
   const partnerWa = `https://wa.me/${settings.support_whatsapp}?text=${encodeURIComponent("Hi! I'm interested in partnering with Drevo / DrevoOS for my dealership. Can we discuss?")}`;
 
   const BROWSE = [
-    { to: '/showroom',                  Icon: LayoutGrid, label: 'All Cars',       desc: 'Every car on Drevo' },
-    { to: '/showroom?condition=used',   Icon: Car,        label: 'Used Cars',      desc: 'Inspected pre-owned' },
-    { to: '/showroom',                  Icon: Sparkles,   label: 'New Cars',       desc: 'Brand-new from showrooms' },
-    { to: '/showroom?condition=recon',  Icon: RefreshCw,  label: 'Recon / Import', desc: 'Graded, verified imports' },
+    { to: '/showroom',                  Icon: LayoutGrid, label: t('shell.allCars'),       desc: t('shell.allCarsDesc') },
+    { to: '/showroom?condition=used',   Icon: Car,        label: t('shell.usedCars'),      desc: t('shell.usedCarsDesc') },
+    { to: '/showroom',                  Icon: Sparkles,   label: t('shell.newCars'),       desc: t('shell.newCarsDesc') },
+    { to: '/showroom?condition=recon',  Icon: RefreshCw,  label: t('shell.reconImport'), desc: t('shell.reconImportDesc') },
     // Not a filtered view (it holds the post form), so it is never a dead end
     // and needs no has-rows gate.
-    { to: '/find-me',                   Icon: Search,     label: 'Find Me a Car',  desc: 'Post what you want, sellers come to you' },
+    { to: '/find-me',                   Icon: Search,     label: t('shell.findMe'),  desc: t('shell.findMeDesc') },
   ];
   const DEALERS = [
-    { to: '/shiftos#features', Icon: PlusCircle,      label: 'List Your Inventory', desc: 'Put your stock in front of buyers' },
-    { to: '/shiftos',          Icon: LayoutDashboard, label: 'DrevoOS DMS',         desc: 'Run your whole dealership' },
-    { to: '/shiftos#pricing',  Icon: Tag,             label: 'Dealer Pricing',      desc: 'Plans from RM299/mo' },
+    { to: '/shiftos#features', Icon: PlusCircle,      label: t('shell.listStock'), desc: t('shell.listStockDesc') },
+    { to: '/shiftos',          Icon: LayoutDashboard, label: t('shell.drevoOs'),         desc: t('shell.drevoOsDesc') },
+    { to: '/shiftos#pricing',  Icon: Tag,             label: t('shell.dealerPricing'),      desc: t('shell.dealerPricingDesc') },
     // SENSUS-1: owner's call (2026-10-17) to list the Sensus AI page here.
-    { to: '/sensus-ai',        Icon: Bot,             label: 'Dealership AI Agent', desc: 'Answers enquiries 24/7' },
-    { href: partnerWa,         Icon: Handshake,       label: 'Partner with Drevo', desc: 'Grow your business with us' },
+    { to: '/sensus-ai',        Icon: Bot,             label: t('shell.aiAgent'), desc: t('shell.aiAgentDesc') },
+    { href: partnerWa,         Icon: Handshake,       label: t('shell.partner'), desc: t('shell.partnerDesc') },
   ];
   const GUIDES = [
-    { to: '/articles',                                  Icon: BookOpen,  label: 'Semua Panduan',            desc: 'All guides & articles' },
-    { to: '/articles/apa-itu-puspakom-b5-b7',           Icon: FileCheck, label: 'Puspakom B5 & B7 Untuk Apa?', desc: 'Inspection rules explained' },
-    { to: '/articles/cara-pindah-milik-kereta-mysikap', Icon: FileText,  label: 'Cara Pindah Milik MySikap', desc: 'Ownership transfer steps' },
-    { to: '/articles/beza-kereta-recon-dan-terpakai',   Icon: GitCompare,label: 'Kereta Recon vs Terpakai',  desc: 'Which one is right for you' },
+    { to: '/articles',                                  Icon: BookOpen,  label: 'Semua Panduan',            desc: t('shell.guidesAllDesc') },
+    { to: '/articles/apa-itu-puspakom-b5-b7',           Icon: FileCheck, label: 'Puspakom B5 & B7 Untuk Apa?', desc: t('shell.guidesPuspakomDesc') },
+    { to: '/articles/cara-pindah-milik-kereta-mysikap', Icon: FileText,  label: 'Cara Pindah Milik MySikap', desc: t('shell.guidesMysikapDesc') },
+    { to: '/articles/beza-kereta-recon-dan-terpakai',   Icon: GitCompare,label: 'Kereta Recon vs Terpakai',  desc: t('shell.guidesReconDesc') },
   ];
   // Mobile sheet only: Browse folds in Hot Deals + Compare so they're not
   // separate top-level rows competing with the CTAs for space. Desktop keeps
@@ -104,8 +107,8 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
   // wa.me partner link), so "Hot Deals" was opening drevo.my in a SECOND TAB.
   const BROWSE_MOBILE = [
     ...BROWSE,
-    ...(hasHotDeals ? [{ to: '/showroom?hot_deals=true', Icon: Flame, label: 'Hot Deals' }] : []),
-    { to: '/compare',           Icon: GitCompare, label: 'Compare Cars' },
+    ...(hasHotDeals ? [{ to: '/showroom?hot_deals=true', Icon: Flame, label: t('shell.hotDeals') }] : []),
+    { to: '/compare',           Icon: GitCompare, label: t('shell.compareCars') },
   ];
 
   useEffect(() => {
@@ -172,7 +175,7 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
       // role gets "Dashboard" to its own panel.
       setAuthLink({
         to: routeForProfile(profile),
-        label: isSellerRole(profile?.role) ? 'Dashboard' : 'My Account',
+        kind: isSellerRole(profile?.role) ? 'seller' : 'buyer',
       });
     };
     supabase.auth.getSession().then(({ data }) => resolve(data.session));
@@ -364,6 +367,15 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
         @media (hover:hover) and (pointer:fine) { .mh-promo-cta:hover { background:#ef4444; transform:translateY(-1px); } }
 
         /* right cluster */
+        .mh-lang { display:inline-flex; align-items:center; background:rgba(15,23,42,.05); border:1px solid rgba(15,23,42,.1); border-radius:9px; padding:2px; margin-right:4px; }
+        .mh-lang-btn { min-width:36px; min-height:30px; padding:0 9px; border:none; border-radius:7px; background:transparent; color:#5b6472; font:700 12px/1 inherit; font-family:inherit; letter-spacing:.04em; cursor:pointer; transition:background .14s,color .14s; }
+        .mh-lang-btn.on { background:#0f1115; color:#fff; }
+        @media (hover:hover) and (pointer:fine) { .mh-lang-btn:not(.on):hover { color:#0f1115; background:rgba(15,23,42,.06); } }
+        .mh-lang-btn:focus-visible { outline:2px solid #dc2626; outline-offset:1px; }
+        .mh-m-lang { margin-top:12px; display:flex; justify-content:center; }
+        .mh-m-lang .mh-lang { margin-right:0; }
+        .mh-m-lang .mh-lang-btn { min-width:64px; min-height:40px; font-size:13px; }
+        @media (max-width:980px) { .mh-lang-desktop { display:none; } }
         .mh-right { display:flex; align-items:center; gap:4px; margin-left:auto; flex-shrink:0; }
         .mh-icon-btn { position:relative; width:42px; height:42px; border-radius:11px; background:none; border:none; cursor:pointer; color:#3f4652; display:flex; align-items:center; justify-content:center; transition:background .14s,color .14s; }
         @media (hover:hover) and (pointer:fine) { .mh-icon-btn:hover { background:rgba(15,23,42,.05); color:#0f1115; } }
@@ -435,43 +447,44 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
           Without it they tab through the whole nav (logo, every mega-menu link,
           search, account) on every page before reaching a single car. Visually
           hidden until focused. */}
-      <a href="#main-content" className="mh-skip">Skip to main content</a>
+      <a href="#main-content" className="mh-skip">{t('shell.skip')}</a>
 
       <header className={`mh-root${scrolled ? ' scrolled' : ''}${headerVisible ? '' : ' mh-hidden'}`} ref={rootRef}>
         <div className="mh-bar" ref={barRef}>
-          <Link to="/" className="mh-logo" aria-label="Drevo home">
+          <Link to="/" className="mh-logo" aria-label={t('shell.homeAria')}>
             <img src="/drevo-logo.svg" alt="Drevo" className="mh-logo-img" width="688" height="120" />
           </Link>
 
           {/* LEFT — links + mega dropdowns */}
           <nav className="mh-nav">
-            <MegaNav id="browse" label="Browse Cars" items={BROWSE} accent={{ eyebrow:'Drevo', title: stats.listings ? `${stats.listings.toLocaleString()}+ cars, one place` : 'Every car, one place', sub:'New, used and recon from dealers and agents across Malaysia.', to:'/showroom', cta:'Browse all' }} />
+            <MegaNav id="browse" label={t('shell.browseCars')} items={BROWSE} accent={{ eyebrow:'Drevo', title: stats.listings ? t('shell.carsOnePlace', { count: stats.listings.toLocaleString() }) : t('shell.everyCarOnePlace'), sub:t('shell.browseSub'), to:'/showroom', cta:t('shell.browseAll') }} />
             {hasHotDeals && (
               /* <Link>, not <a href>: an <a> to an in-app route reloads the
                  whole SPA. */
-              <Link to="/showroom?hot_deals=true" className={`mh-nav-link hot${isHotDeals ? ' active' : ''}`}><Flame size={15} /> Hot Deals</Link>
+              <Link to="/showroom?hot_deals=true" className={`mh-nav-link hot${isHotDeals ? ' active' : ''}`}><Flame size={15} /> {t('shell.hotDeals')}</Link>
             )}
-            <Link to="/compare" className="mh-nav-link"><GitCompare size={15} /> Compare</Link>
-            <Link to="/for-salesmen" className="mh-nav-link">For Salesmen</Link>
-            <MegaNav id="dealers" label="For Dealers" align="right" items={DEALERS} accent={{ eyebrow:'Dealer software', title:'Run your dealership', sub:'Listings, leads CRM, F&I and revenue analytics in one system.', to:'/shiftos', cta:'Start free trial' }} />
+            <Link to="/compare" className="mh-nav-link"><GitCompare size={15} /> {t('shell.compare')}</Link>
+            <Link to="/for-salesmen" className="mh-nav-link">{t('shell.forSalesmen')}</Link>
+            <MegaNav id="dealers" label={t('shell.forDealers')} align="right" items={DEALERS} accent={{ eyebrow:t('shell.dealerSoftware'), title:t('shell.runDealership'), sub:t('shell.dealersSub'), to:'/shiftos', cta:t('shell.startTrial') }} />
             <MegaNav id="guides" label="Panduan & Artikel" align="right" items={GUIDES} />
           </nav>
 
           {/* RIGHT — search, saved, auth */}
           <div className="mh-right">
             {!pageHasSearch && (
-              <button className="mh-icon-btn" aria-label="Search" onClick={() => setSearchOpen(o => !o)}>
+              <button className="mh-icon-btn" aria-label={t('shell.search')} onClick={() => setSearchOpen(o => !o)}>
                 {searchOpen ? <X size={19} /> : <Search size={19} />}
               </button>
             )}
-            <button className="mh-icon-btn" aria-label="Saved cars" onClick={() => setSavedOpen(true)}>
+            <button className="mh-icon-btn" aria-label={t('shell.savedAria')} onClick={() => setSavedOpen(true)}>
               <Heart size={19} fill={savedIds.size > 0 ? '#dc2626' : 'none'} stroke={savedIds.size > 0 ? '#dc2626' : 'currentColor'} strokeWidth={2} />
               {savedIds.size > 0 && <span className="mh-badge">{savedIds.size}</span>}
             </button>
+            <LanguageToggle className="mh-lang-desktop" />
             <span className="mh-vsep" />
             {authLink ? (
               <a href={authLink.to} className="mh-signin" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <LayoutDashboard size={15} /> {authLink.label}
+                <LayoutDashboard size={15} /> {authLink.kind === 'seller' ? t('shell.dashboard') : t('shell.myAccount')}
               </a>
             ) : (
               /* ONE sign-in door. This used to be a dropdown asking "I'm a
@@ -479,7 +492,7 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
                  but both items ran the same Google OAuth, and an account's role
                  already decides where it lands, so the question bought nothing
                  and mis-sorted real people. Sign in first; the role routes you. */
-              <a href="/login" className="mh-signin">Sign In</a>
+              <a href="/login" className="mh-signin">{t('shell.signIn')}</a>
             )}
             {/* ONE "Get Started". This was a dropdown asking "I'm a car agent"
                 vs "I run a dealership" — the same which-one-am-I fork the sign-in
@@ -487,8 +500,8 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
                 (/for-salesmen and /shiftos#pricing) where only half the plans
                 existed. /plans shows every seller plan on one page, so the
                 question does not need asking before the click. */}
-            <Link to="/plans" className="mh-getstarted xd-crimson-fill">Get Started</Link>
-            <button className="mh-burger" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(o => !o)}>
+            <Link to="/plans" className="mh-getstarted xd-crimson-fill">{t('shell.getStarted')}</Link>
+            <button className="mh-burger" aria-label={t('shell.menu')} aria-expanded={menuOpen} onClick={() => setMenuOpen(o => !o)}>
               {menuOpen ? <X size={19} /> : <Menu size={19} />}
             </button>
           </div>
@@ -499,9 +512,9 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
           <form className="mh-search-form" onSubmit={submitSearch} role="search">
             <div className="mh-search-field">
               <Search size={18} style={{ color:'#9aa1ab', flexShrink:0 }} />
-              <input ref={searchInputRef} value={q} onChange={e => setQ(e.target.value)} placeholder="Search by brand, model or keyword…" aria-label="Search cars" />
+              <input ref={searchInputRef} value={q} onChange={e => setQ(e.target.value)} placeholder={t('shell.searchPlaceholder')} aria-label={t('shell.searchCars')} />
             </div>
-            <button type="submit" className="mh-search-go">Search</button>
+            <button type="submit" className="mh-search-go">{t('shell.search')}</button>
           </form>
         </div>
 
@@ -511,8 +524,8 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
             them inside the sheet was two ways to do the same thing. */}
         <div className={`mh-mobile${menuOpen ? ' open' : ''}`}>
           {[
-            { id:'browse',  label:'Browse Cars', Icon:Car,             items:BROWSE_MOBILE },
-            { id:'dealers', label:'For Dealers',  Icon:LayoutDashboard, items:DEALERS },
+            { id:'browse',  label:t('shell.browseCars'), Icon:Car,             items:BROWSE_MOBILE },
+            { id:'dealers', label:t('shell.forDealers'), Icon:LayoutDashboard, items:DEALERS },
           ].map(({ id, label, Icon, items }) => (
             <React.Fragment key={id}>
               <button className="mh-m-acc" onClick={() => setMSection(s => s === id ? null : id)}>
@@ -536,7 +549,7 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
               who is not a dealership. A plain row, not an accordion: it is one
               destination, and it pairs with For Dealers directly above. */}
           <Link to="/for-salesmen" className="mh-m-link" onClick={() => setMenuOpen(false)}>
-            <span style={{ display:'flex', alignItems:'center', gap:10 }}><User size={17} /> For Salesmen</span>
+            <span style={{ display:'flex', alignItems:'center', gap:10 }}><User size={17} /> {t('shell.forSalesmen')}</span>
           </Link>
 
           {/* Guides collapsed to one link instead of its own accordion — the
@@ -547,17 +560,18 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
             <span style={{ display:'flex', alignItems:'center', gap:10 }}><BookOpen size={17} /> Panduan &amp; Artikel</span>
           </Link>
 
+          <div className="mh-m-lang"><LanguageToggle /></div>
           <Link to="/plans" className="mh-m-cta xd-crimson-fill" onClick={() => setMenuOpen(false)}>
-            Get started &mdash; sell your cars <ArrowUpRight size={15} />
+            {t('shell.getStartedSell')} <ArrowUpRight size={15} />
           </Link>
           {authLink ? (
             <a href={authLink.to} className="mh-m-signin" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }} onClick={() => setMenuOpen(false)}>
-              <LayoutDashboard size={16} /> {authLink.label}
+              <LayoutDashboard size={16} /> {authLink.kind === 'seller' ? t('shell.dashboard') : t('shell.myAccount')}
             </a>
           ) : (
             /* One door on mobile too — see the desktop control above. */
             <a href="/login" className="mh-m-signin" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }} onClick={() => setMenuOpen(false)}>
-              <User size={16} /> Sign In
+              <User size={16} /> {t('shell.signIn')}
             </a>
           )}
         </div>

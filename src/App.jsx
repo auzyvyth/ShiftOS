@@ -21,6 +21,7 @@ import { useIdleLogout } from "./hooks/useIdleLogout";
 import { usePushHeal } from "./hooks/usePushHeal";
 import { useInternalDeviceMark } from "./hooks/useInternalDeviceMark";
 import { useHomeScreenMark } from "./hooks/useHomeScreenMark";
+import { useLanguageAccountSync } from "./hooks/useLanguageAccountSync";
 import OnlineBeacon from "./components/OnlineBeacon";
 import { supabase, publicClient } from "./supabaseClient";
 import { installRealtimeIdle } from "./lib/realtimeIdle";
@@ -158,6 +159,7 @@ function App() {
   useIdleLogout(); // sign out after 24h of inactivity
   usePushHeal();   // silently re-register a push subscription the browser dropped
   useInternalDeviceMark(); // a seller/staff login keeps this device out of analytics
+  useLanguageAccountSync(); // keeps the BM/EN pick on the buyer's or seller's account
   useHomeScreenMark(); // stamps "opened from the home screen" on the account (console > Accounts)
   usePlatformSessionGuard(); // the admin account only ever signs in at /platform
   return (

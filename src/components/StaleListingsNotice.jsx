@@ -1,10 +1,12 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 // Shown above a public car grid that is painting the device's saved copy of
 // the listings because the live fetch failed (see LIVE_CARS_CACHE_KEY in
 // marketplaceConfig.js). Neutral, not an error banner: the buyer can still
 // browse, and the copy says plainly that what they see may be out of date.
 export default function StaleListingsNotice({ onRetry }) {
+  const { t } = useTranslation();
   return (
     <div
       role="status"
@@ -17,7 +19,7 @@ export default function StaleListingsNotice({ onRetry }) {
       }}
     >
       <span style={{ minWidth: 0 }}>
-        Can't reach the server right now. Showing cars from your last visit, some may already be sold.
+        {t('card.stale')}
       </span>
       {onRetry && (
         <button
@@ -28,7 +30,7 @@ export default function StaleListingsNotice({ onRetry }) {
             fontFamily: "'Outfit',sans-serif", textDecoration: 'underline',
           }}
         >
-          Retry
+          {t('card.retry')}
         </button>
       )}
     </div>

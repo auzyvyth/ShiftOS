@@ -12,33 +12,28 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 // synchronously guarantees a key never renders raw no matter what happens to
 // the ms fetch.
 import enTranslations from './locales/en.json';
+import { getChosenLang, setChosenLang, normalizeLang, DEFAULT_LANG } from './langPrefs';
 
-// Mirrors the `detection.order` below for the sources that can be read
-// synchronously, so we know before init whether the ms chunk is needed. Keys are
-// i18next-browser-languagedetector's defaults: `lng` querystring,
-// `i18next` cookie, `i18nextLng` storage.
+// Mirrors the `detection.order` below so we know before init whether the ms
+// chunk is needed: ?lng= (view only), then the visitor's explicit BM/EN pick
+// (langPrefs), then Malay. The browser's own language is NOT consulted: the
+// site is Malay first, and English is something a visitor chooses.
 function detectInitialLang() {
   try {
-    const qs = new URLSearchParams(window.location.search).get('lng');
-    if (qs) return qs.split('-')[0];
-
-    const cookie = document.cookie.match(/(?:^|;\s*)i18next=([^;]*)/);
-    if (cookie?.[1]) return decodeURIComponent(cookie[1]).split('-')[0];
-
-    const stored =
-      window.localStorage?.getItem('i18nextLng') ||
-      window.sessionStorage?.getItem('i18nextLng');
-    if (stored) return stored.split('-')[0];
-
-    if (navigator.language) return navigator.language.split('-')[0];
+    const qs = normalizeLang(new URLSearchParams(window.location.search).get('lng'));
+    if (qs) return qs;
   } catch {
-    // private browsing / blocked storage — fall through to the default
+    // no window (tests) — fall through
   }
-  return 'en';
+  return getChosenLang() || DEFAULT_LANG;
 }
 
+const detector = new LanguageDetector();
+detector.addDetector({ name: 'chosen', lookup: () => getChosenLang() });
+detector.addDetector({ name: 'malayDefault', lookup: () => DEFAULT_LANG });
+
 i18n
-  .use(LanguageDetector)
+  .use(detector)
   .use(initReactI18next)
   .init({
     resources: {
@@ -49,12 +44,10 @@ i18n
     fallbackLng: 'en',
     debug: false,
     detection: {
-      // localStorage can silently fail to persist (private browsing, strict
-      // privacy settings, "clear data on close") — cache to a long-lived
-      // cookie too so the choice survives a close/reopen either way
-      order: ['querystring', 'cookie', 'localStorage', 'sessionStorage', 'navigator', 'htmlTag'],
-      caches: ['localStorage', 'cookie'],
-      cookieMinutes: 60 * 24 * 365,
+      order: ['querystring', 'chosen', 'malayDefault'],
+      // The detector's own cache is off: only an explicit BM/EN press is saved
+      // (see the changeLanguage wrapper below), never an automatic guess.
+      caches: [],
     },
     interpolation: {
       escapeValue: false,
@@ -96,7 +89,21 @@ export const i18nReady = loadLocale(detectInitialLang());
 // would silently skip the load. Applied after init() so the detector's own
 // startup call is unaffected.
 const changeLanguage = i18n.changeLanguage.bind(i18n);
-i18n.changeLanguage = (lng, ...rest) => loadLocale(lng).then(() => changeLanguage(lng, ...rest));
+// A call after init that changes the language is a person pressing a language
+// button, so this is also where the choice is remembered (setChosenLang) for
+// later visits and accounts.
+i18n.changeLanguage = (lng, ...rest) => {
+  // Re-selecting the language already showing (a page syncing its own state) is not a choice.
+  if (normalizeLang(lng) !== normalizeLang(i18n.language)) setChosenLang(lng);
+  return loadLocale(lng).then(() => changeLanguage(lng, ...rest));
+};
+
+// <html lang> follows the language, for screen readers and browser translate.
+const syncHtmlLang = (lng) => {
+  try { document.documentElement.lang = normalizeLang(lng) || DEFAULT_LANG; } catch { /* no document */ }
+};
+syncHtmlLang(i18n.language);
+i18n.on('languageChanged', syncHtmlLang);
 
 // Safety net for any path that reaches the store without going through the
 // wrapper above. loadLocale is idempotent, so this cannot double-fetch.

@@ -76,7 +76,7 @@ import { apiUrl } from "../utils/apiUrl";
 import { sellerWaUrl, hasWhatsApp, hasPhone } from "../utils/sellerWhatsApp";
 import { useMarketplaceTracking } from "../hooks/useMarketplaceTracking";
 import { calcMonthly } from "../utils/financing";
-import { HIDDEN_PRICE_TEXT, HIDDEN_PRICE_SHORT, HIDDEN_PRICE_CARD } from "../utils/hiddenPrice";
+import { hiddenPriceText, hiddenPriceShort, hiddenPriceCard } from "../utils/hiddenPrice";
 import { estimateRoadTax } from "../utils/roadTax";
 import SellerFeedback from "../components/feedback/SellerFeedback";
 import BuyerChat, { openContactSheet } from "../components/chat/BuyerChat";
@@ -84,6 +84,9 @@ import MarketplaceFooter from "../components/MarketplaceFooter";
 import MarketplaceHeader from "../components/MarketplaceHeader";
 import { cdnImg, cdnSrcSet, isSeeThroughPhoto } from "../utils/img";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
+import i18n from "../i18n/config";
+import { carSeoCopy } from "../config/carSeoCopy";
 import { DEPOSIT_POLICY_COPY } from "../utils/agentTrust";
 import PhoneInput from "../components/ui/PhoneInput";
 import { toLocalDigits, isValidMyPhone, MY_PHONE_ERROR } from "../lib/phone";
@@ -92,7 +95,7 @@ import { toLocalDigits, isValidMyPhone, MY_PHONE_ERROR } from "../lib/phone";
 const fmt = (n) => Number(n).toLocaleString("en-MY");
 const fmtPrice = (n) => `RM ${fmt(n)}`;
 // A car whose seller hid the price arrives with no price (hiddenPrice.js).
-const priceOrHidden = (n) => (Number(n) > 0 ? fmtPrice(n) : HIDDEN_PRICE_SHORT);
+const priceOrHidden = (n) => (Number(n) > 0 ? fmtPrice(n) : hiddenPriceShort(i18n.language));
 
 // PRICE-HIDE: where the price would be, a button that opens the page's one Contact
 // sheet (WhatsApp / chat / call, BuyerChat). Red, the same fill as Book a Viewing (owner, 2026-12-02).
@@ -103,7 +106,7 @@ function ContactForPriceButton({ listingId, style }) {
         background:'#dc2626', color:'#fff', fontFamily:'var(--xd-font-body)', fontSize:15, fontWeight:700, letterSpacing:'0.02em',
         cursor:'pointer', lineHeight:1.1, ...style }}>
       <MessageSquare size={17} />
-      {HIDDEN_PRICE_TEXT}
+      {hiddenPriceText(i18n.language)}
     </button>
   );
 }
@@ -146,6 +149,7 @@ const SLOW_SEND_MS = 5000;
 const SEND_TIMEOUT_MS = 30000;
 
 const MarketPriceTag = ({ car, isXdrive, th }) => {
+  const { t } = useTranslation();
   // Locked per car at first paint. The page loads with a rough view-provided
   // sample_count, then a background compute_market_avg call overwrites it
   // with a precise one after the page has already painted (CarDetailPage
@@ -168,9 +172,9 @@ const MarketPriceTag = ({ car, isXdrive, th }) => {
   const ratio = price / avg;
   const band = ratio <= 0.93 ? "below" : ratio >= 1.07 ? "above" : "fair";
   const cfg = {
-    below: { color: isXdrive ? "#15803d" : "#4ade80", Icon: TrendingDown, label: "Priced below similar Drevo listings" },
-    fair:  { color: isXdrive ? "#1d4ed8" : "#93c5fd", Icon: Minus,        label: "In line with similar Drevo listings" },
-    above: { color: isXdrive ? "#b45309" : "#fbbf24", Icon: TrendingUp,   label: "Priced above similar Drevo listings" },
+    below: { color: isXdrive ? "#15803d" : "#4ade80", Icon: TrendingDown, label: i18n.t('cdp.pricedBelow') },
+    fair:  { color: isXdrive ? "#1d4ed8" : "#93c5fd", Icon: Minus,        label: i18n.t('cdp.pricedInLine') },
+    above: { color: isXdrive ? "#b45309" : "#fbbf24", Icon: TrendingUp,   label: i18n.t('cdp.pricedAbove') },
   }[band];
   const diff = Math.round(Math.abs(price - avg));
   // map ratio across a 0.85–1.15 window onto the track
@@ -179,23 +183,23 @@ const MarketPriceTag = ({ car, isXdrive, th }) => {
 
   const method = car.market_precise
     ? [
-        `Average asking price of ${n} other listing${n === 1 ? '' : 's'} on Drevo for the same model,`,
+        i18n.t('cdp.methodHead', { count: n }),
         car.market_mileage_match === false
-          ? 'within two years of this one, any mileage.'
-          : 'within a year of this one and within 35,000 km.',
-        'Asking prices, not sale prices, and only cars listed on Drevo — not the whole Malaysian market.',
+          ? i18n.t('cdp.withinTwoYears')
+          : i18n.t('cdp.withinOneYear'),
+        i18n.t('cdp.askingNotSale'),
       ].join(' ')
-    : 'Average asking price of similar Drevo listings — asking prices, not sale prices, and only cars listed on Drevo, not the whole Malaysian market.';
+    : i18n.t('cdp.methodFallback');
 
   if (thin) {
     return (
       <div style={{ marginBottom: 16 }}>
         <details>
           <summary style={{ fontSize: 12, color: th.textSec, cursor: "pointer", listStyle: "none", lineHeight: 1.6 }}>
-            Similar Drevo listings average <strong style={{ color: th.text }}>RM {avg.toLocaleString("en-MY")}</strong> · price detail
+            {t('cdp.similarDrevoListingsAverage')} <strong style={{ color: th.text }}>RM {avg.toLocaleString("en-MY")}</strong> · {i18n.t('cdp.priceDetail')}
           </summary>
           <p style={{ fontSize: 11, color: th.textMuted, margin: "6px 0 0", lineHeight: 1.6 }}>
-            {`Only ${n} comparable ${n === 1 ? 'car was' : 'cars were'} found, too few to call this price high or low. ${method}`}
+            {i18n.t('cdp.thinData', { count: n, method })}
           </p>
         </details>
       </div>
@@ -210,7 +214,7 @@ const MarketPriceTag = ({ car, isXdrive, th }) => {
           {cfg.label}
         </span>
         <span style={{ fontSize: 12, color: th.textMuted, flexShrink: 0, whiteSpace: "nowrap" }}>
-          {band === "fair" ? "About the same" : `RM ${diff.toLocaleString("en-MY")} ${band === "below" ? "under" : "over"}`}
+          {band === "fair" ? i18n.t('cdp.aboutTheSame') : i18n.t(band === "below" ? 'cdp.rmUnder' : 'cdp.rmOver', { amount: diff.toLocaleString("en-MY") })}
         </span>
       </div>
       <div style={{ position: "relative", height: 4, borderRadius: 4, background: "linear-gradient(to right, rgba(34,197,94,0.55) 0%, rgba(59,130,246,0.55) 50%, rgba(245,158,11,0.55) 100%)" }}>
@@ -218,22 +222,29 @@ const MarketPriceTag = ({ car, isXdrive, th }) => {
       </div>
       <details style={{ marginTop: 8 }}>
         <summary style={{ fontSize: 11, color: th.textMuted, cursor: "pointer", listStyle: "none" }}>
-          Average <strong style={{ color: th.textMuted }}>RM {avg.toLocaleString("en-MY")}</strong>
-          {` across ${n} similar Drevo listings · how is this worked out?`}
+          {t('cdp.average')} <strong style={{ color: th.textMuted }}>RM {avg.toLocaleString("en-MY")}</strong>
+          {i18n.t('cdp.acrossListings', { count: n })}
         </summary>
         <p style={{ fontSize: 11, color: th.textMuted, margin: "6px 0 0", lineHeight: 1.6 }}>{method}</p>
       </details>
     </div>
   );
 };
+// Stored option values (what CarForm saves) shown in the buyer's language. Free
+// text a seller typed ("Pearl White") is not in the list and passes through.
+const valLabel = (group, v) => {
+  if (!v) return v;
+  const k = String(v).toLowerCase().replace(/[^a-z0-9]/g, "");
+  return i18n.t(`cdp.val.${group}.${k}`, { defaultValue: v });
+};
 const fmtFinancing = (car) => {
   // A brand-new car is always sold on a loan (owner, 2026-10-08); a stale
   // 'cash' on a new-car card must never reach the buyer as "Cash Only".
-  if (car.condition === "new") return "Loan Available";
+  if (car.condition === "new") return i18n.t('cdp.loanAvailable');
   const pt = car.payment_type || car.financing_type;
-  if (pt === "cash") return "Cash Only";
-  if (pt === "loan") return "Loan Available";
-  return car.loan_eligible === false ? "Cash Only" : "Loan Available";
+  if (pt === "cash") return i18n.t('cdp.cashOnly');
+  if (pt === "loan") return i18n.t('cdp.loanAvailable');
+  return car.loan_eligible === false ? i18n.t('cdp.cashOnly') : i18n.t('cdp.loanAvailable');
 };
 
 /* Quick-stat tiles for a NEW car come partly from the brand's per-variant spec
@@ -247,11 +258,11 @@ const newCarTiles = (car, newInfo) => {
   const s = car.condition === "new" ? newInfo?.specs : null;
   if (!s) return [];
   return [
-    s.seats ? { label: "Seats", value: String(s.seats) } : null,
-    !car.fuel_consumption && s.fuel_kml ? { label: "Fuel Economy", value: `${s.fuel_kml} km/L` } : null,
-    s.range_km ? { label: "Range", value: `${s.range_km} km` }
-      : s.ev_range_km ? { label: "EV Range", value: `${s.ev_range_km} km` } : null,
-    s.airbags ? { label: "Airbags", value: String(s.airbags) } : null,
+    s.seats ? { label: i18n.t('cdp.tileSeats'), value: String(s.seats) } : null,
+    !car.fuel_consumption && s.fuel_kml ? { label: i18n.t('cdp.tileFuelEconomy'), value: `${s.fuel_kml} km/L` } : null,
+    s.range_km ? { label: i18n.t('cdp.tileRange'), value: `${s.range_km} km` }
+      : s.ev_range_km ? { label: i18n.t('cdp.tileEvRange'), value: `${s.ev_range_km} km` } : null,
+    s.airbags ? { label: i18n.t('cdp.tileAirbags'), value: String(s.airbags) } : null,
   ].filter(Boolean);
 };
 // The tile grid is two columns; for a new car, drop the last (least important)
@@ -277,10 +288,11 @@ const FactStrip = ({ items, th }) => {
 /* The one "Car details" list (both layouts). Two columns on a wide screen,
    one on a phone (.cdp-d-details). */
 const CarDetailsList = ({ rows, th }) => {
+  const { t } = useTranslation();
   if (!rows.length) return null;
   return (
     <div style={{ marginBottom: 40 }}>
-      <h2 className="cdp-d-h2" style={{ color: th.text }}>Car details</h2>
+      <h2 className="cdp-d-h2" style={{ color: th.text }}>{t('cdp.carDetails')}</h2>
       <div className="cdp-d-details">
         {rows.map(([k, v]) => (
           <div key={k} className="cdp-d-drow" style={{ borderColor: th.borderSec }}>
@@ -308,11 +320,11 @@ const WarrantyBanner = ({ car, isXdrive, style }) => {
     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16, padding: '11px 14px', background: isXdrive ? '#f0faf3' : 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.28)', borderRadius: 10, ...style }}>
       <ShieldCheck size={18} style={{ color: head, flexShrink: 0 }} />
       <div style={{ minWidth: 0 }}>
-        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: head }}>{car.warranty_months}-month warranty included</p>
+        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: head }}>{i18n.t('cdp.warrantyMonths', { count: car.warranty_months })}</p>
         <p style={{ margin: '1px 0 0', fontSize: 11, color: sub }}>
           {hasCert
-            ? 'Covered by the dealer · certificate attached under Documents'
-            : 'Covered by the dealer · ask which parts and labour are included before paying a deposit'}
+            ? i18n.t('cdp.warrantyCert')
+            : i18n.t('cdp.warrantyAsk')}
         </p>
       </div>
     </div>
@@ -326,12 +338,12 @@ const ReconTrust = ({ car, isXdrive }) => {
   const chipBg = isXdrive ? 'rgba(15,23,42,0.04)' : 'rgba(255,255,255,0.05)';
   const chipBorder = isXdrive ? 'rgba(15,23,42,0.09)' : 'rgba(255,255,255,0.08)';
   const chipText = isXdrive ? '#0F172A' : '#e2e8f0';
-  const origin = car.import_country ? `${car.import_country} Spec` : 'Recon Unit';
+  const origin = car.import_country ? i18n.t('cdp.importSpec', { country: car.import_country }) : i18n.t('cdp.reconUnit');
   const chips = [
     { label: origin },
-    car.local_reg_date ? null : { label: 'Unregistered' },
-    car.auction_grade ? { label: `Grade ${car.auction_grade} exterior` } : null,
-    car.interior_grade ? { label: `Grade ${car.interior_grade} interior` } : null,
+    car.local_reg_date ? null : { label: i18n.t('cdp.unregistered') },
+    car.auction_grade ? { label: i18n.t('cdp.gradeExterior', { grade: car.auction_grade }) } : null,
+    car.interior_grade ? { label: i18n.t('cdp.gradeInterior', { grade: car.interior_grade }) } : null,
   ].filter(Boolean);
   return (
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
@@ -390,15 +402,15 @@ const LIGHT_ACCENT = {
 const accent = (c, isXdrive) => (isXdrive && LIGHT_ACCENT[c]) || c;
 
 const CDP_DOC_TYPES = {
-  registration_card: { label: "Geran / Registration Card", color: "#0ea5e9" },
-  puspakom: { label: "Puspakom Inspection", color: "#22c55e" },
-  service_history: { label: "Service History", color: "#60a5fa" },
-  insurance: { label: "Insurance Certificate", color: "#a78bfa" },
-  ownership: { label: "Ownership / VOC", color: "#fbbf24" },
-  warranty: { label: "Warranty Certificate", color: "#34d399" },
-  import_ap: { label: "Import / AP Permit", color: "#fb923c" },
-  loan_clearance: { label: "Loan Clearance Letter", color: "#94a3b8" },
-  other: { label: "Document", color: "#6b7280" },
+  registration_card: { get label() { return i18n.t('cdp.docGeran'); }, color: "#0ea5e9" },
+  puspakom: { get label() { return i18n.t('cdp.docPuspakom'); }, color: "#22c55e" },
+  service_history: { get label() { return i18n.t('cdp.docService'); }, color: "#60a5fa" },
+  insurance: { get label() { return i18n.t('cdp.docInsurance'); }, color: "#a78bfa" },
+  ownership: { get label() { return i18n.t('cdp.docOwnership'); }, color: "#fbbf24" },
+  warranty: { get label() { return i18n.t('cdp.docWarranty'); }, color: "#34d399" },
+  import_ap: { get label() { return i18n.t('cdp.docImportAp'); }, color: "#fb923c" },
+  loan_clearance: { get label() { return i18n.t('cdp.docLoanClear'); }, color: "#94a3b8" },
+  other: { get label() { return i18n.t('cdp.docOther'); }, color: "#6b7280" },
 };
 
 const fmtCdpDate = (d) => { try { return new Date(d).toLocaleDateString('en-MY', { day: 'numeric', month: 'short', year: 'numeric' }); } catch { return ''; } };
@@ -406,15 +418,16 @@ const fmtCdpDate = (d) => { try { return new Date(d).toLocaleDateString('en-MY',
 // Buying-intent qualifier on the viewing form — lets the dealer triage serious
 // buyers vs window-shoppers. Value stored on appointments.booking_type.
 const BUYING_INTENT = [
-  { v: 'ready', l: "I'm ready to buy now" },
-  { v: 'two_weeks', l: 'Looking to buy within 2 weeks' },
-  { v: 'one_month', l: 'Looking to buy within a month' },
-  { v: 'browsing', l: 'Just exploring for now' },
+  { v: 'ready', get l() { return i18n.t('cdp.intentReady'); } },
+  { v: 'two_weeks', get l() { return i18n.t('cdp.intentTwoWeeks'); } },
+  { v: 'one_month', get l() { return i18n.t('cdp.intentOneMonth'); } },
+  { v: 'browsing', get l() { return i18n.t('cdp.intentBrowsing'); } },
 ];
 
 // Shown in the Puspakom row when the dealer logged B5/B7 inspection dates
 // (a verified trust signal) even if no certificate file was uploaded.
 function PuspakomDates({ b5, b7, color }) {
+  const { t } = useTranslation();
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       {b5 && <div style={{ fontSize: 12, color }}>PUSPAKOM B5 (chassis &amp; body) inspected {fmtCdpDate(b5)}</div>}
@@ -423,7 +436,7 @@ function PuspakomDates({ b5, b7, color }) {
           their own car is not verification. This branch only renders when NO
           certificate was uploaded, so the dates are a dealer's word, not a document. */}
       <p style={{ fontSize: 11, color: '#64748b', margin: 0 }}>
-        Dates entered by the dealer — no PUSPAKOM certificate uploaded. Ask to see it.
+        {t('cdp.datesEnteredByTheDealer')}
       </p>
     </div>
   );
@@ -450,12 +463,13 @@ function PuspakomDates({ b5, b7, color }) {
    (profiles.handles_roadtax_insurance). A dealer may add a handling fee on top,
    which is why the total is framed as a floor, not a quote. */
 const TRANSFER_FEES = [
-  { label: 'JPJ ownership transfer (pindah milik)', amount: 100, always: true },
-  { label: 'Puspakom B5 inspection', amount: 30, always: true },
-  { label: 'Puspakom B7 inspection', amount: 60, always: false, note: 'only if you finance' },
+  { get label() { return i18n.t('cdp.feeJpj'); }, amount: 100, always: true },
+  { get label() { return i18n.t('cdp.feeB5'); }, amount: 30, always: true },
+  { get label() { return i18n.t('cdp.feeB7'); }, amount: 60, always: false, get note() { return i18n.t('cdp.feeB7Note'); } },
 ];
 
 function PriceIncludes({ car, seller, th }) {
+  const { t } = useTranslation();
   if (!(car.selling_price > 0)) return null;
   const fixed = TRANSFER_FEES.filter((f) => f.always).reduce((t, f) => t + f.amount, 0);
   const includedCount = Array.isArray(car.included_services) ? car.included_services.length : 0;
@@ -477,7 +491,7 @@ function PriceIncludes({ car, seller, th }) {
       </summary>
       <div style={{ marginTop: 10, background: th.card2, border: `1px solid ${th.border}`, borderRadius: 10, padding: '12px 13px' }}>
         <p style={{ margin: 0, fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.14em', color: th.textMuted, fontWeight: 700 }}>
-          On top of the asking price
+          {t('cdp.onTopOfTheAsking')}
         </p>
         {TRANSFER_FEES.map((f) => (
           <div key={f.label} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginTop: 7, fontSize: 12, color: th.textSec }}>
@@ -489,21 +503,19 @@ function PriceIncludes({ car, seller, th }) {
           </div>
         ))}
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginTop: 7, fontSize: 12, color: th.textSec }}>
-          <span>Seller handling / runner fee</span>
+          <span>{t('cdp.sellerHandlingRunnerFee')}</span>
           <span style={{ flexShrink: 0, color: feeStated ? th.text : th.textMuted }}>
-            {feeStated ? (Number(fee) > 0 ? `RM ${fmt(fee)}` : 'None charged') : 'Not stated'}
+            {feeStated ? (Number(fee) > 0 ? `RM ${fmt(fee)}` : i18n.t('cdp.noneCharged')) : i18n.t('cdp.notStated')}
           </span>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, marginTop: 7, fontSize: 12, color: th.textSec }}>
-          <span>Road tax and insurance</span>
+          <span>{t('cdp.roadTaxAndInsurance')}</span>
           <span style={{ flexShrink: 0, color: th.textMuted }}>
-            {rtiStated ? 'Buyer arranges' : 'Confirm with the seller'}
+            {rtiStated ? i18n.t('cdp.buyerArranges') : i18n.t('cdp.confirmSeller')}
           </span>
         </div>
         <p style={{ margin: '10px 0 0', fontSize: 11, color: th.textMuted, lineHeight: 1.6 }}>
-          The three fees above are official government rates and are the same everywhere.
-          Handling fees, road tax and insurance vary by seller and by state — ask for the
-          out-the-door figure in writing before you pay a deposit.
+          {t('cdp.theThreeFeesAboveAre')}
         </p>
         {includedCount > 0 && (
           <p style={{ margin: '7px 0 0', fontSize: 11, color: th.textSec, lineHeight: 1.6 }}>
@@ -589,6 +601,7 @@ function hasDealerIdentity(dealer) {
 // plaintext ic_number that the secure hashed IC path leaves null.) One
 // component now, so the two layouts cannot drift apart again.
 function SellerTypeLine({ isAgent, sellerType, salesmanProfile, dealer, th, isXdrive, anchorId }) {
+  const { t } = useTranslation();
   const tick = <ShieldCheck size={12} strokeWidth={2.5} style={{ color: isXdrive ? '#2563eb' : '#60a5fa' }} />;
 
   if (isAgent) {
@@ -597,24 +610,25 @@ function SellerTypeLine({ isAgent, sellerType, salesmanProfile, dealer, th, isXd
     // instead. sellerType splits that standalone seller into the two real
     // cases the badge used to collapse: a private owner selling their own
     // car, and a broker selling on behalf of others.
-    const label = sellerType === 'private' ? 'Private Seller' : 'Independent Agent';
+    const label = sellerType === 'private' ? i18n.t('cdp.privateSeller') : i18n.t('cdp.independentAgent');
     return salesmanProfile?.is_verified
-      ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>{tick} Verified {sellerType === 'private' ? 'Seller' : 'Agent'}</span>
+      ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>{tick} {i18n.t(sellerType === 'private' ? 'cdp.verifiedSeller' : 'cdp.verifiedAgent')}</span>
       : <>{label}</>;
   }
-  if (!dealer) return <>Seller</>;
+  if (!dealer) return <>{t('cdp.seller')}</>;
   // The badge used to be a dead end — a shield with no referent. When there
   // are real details below it, it links to them.
-  if (!hasDealerIdentity(dealer)) return <>Dealer</>;
+  if (!hasDealerIdentity(dealer)) return <>{t('cdp.dealer')}</>;
   return (
     <a href={`#${anchorId}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'inherit', textDecoration: 'none', borderBottom: `1px dotted ${th.textMuted}` }}>
       {dealer.is_verified && tick}
-      {dealer.is_verified ? 'Verified Dealer' : 'Dealer'} · details
+      {i18n.t(dealer.is_verified ? 'cdp.verifiedDealer' : 'cdp.dealer')} · {i18n.t('cdp.detailsWord')}
     </a>
   );
 }
 
 function DealerIdentity({ dealer, dealerName, th, isXdrive, anchorId, onCall }) {
+  const { t } = useTranslation();
   if (!hasDealerIdentity(dealer)) return null;
 
   const addressLine = [dealer.location, [dealer.postcode, dealer.city].filter(Boolean).join(' '), dealer.state]
@@ -625,35 +639,35 @@ function DealerIdentity({ dealer, dealerName, th, isXdrive, anchorId, onCall }) 
   const rows = [
     dealer.ssm_number && {
       icon: Building2,
-      label: 'Company registration (SSM)',
+      label: i18n.t('cdp.ssmLabel'),
       value: dealer.ssm_number,
     },
     addressLine && {
       icon: MapPin,
-      label: 'Trading address',
+      label: i18n.t('cdp.tradingAddress'),
       value: addressLine,
       href: `https://www.google.com/maps/search/${encodeURIComponent(addressLine + ', Malaysia')}`,
-      hrefLabel: 'Directions',
+      hrefLabel: i18n.t('cdp.directions'),
     },
     dealer.business_hours && {
       icon: Clock,
-      label: 'Business hours',
+      label: i18n.t('cdp.businessHours'),
       value: dealer.business_hours,
     },
     hasPhone(dealer) && onCall && {
       icon: Phone,
-      label: 'Phone',
+      label: i18n.t('cdp.phone'),
       // The number is not in the page at all (CDP-3): "Call" fetches it on tap
       // through /api/call-number, the same path as the main Call button.
-      value: 'Tap "Call" to ring the seller directly',
+      value: i18n.t('cdp.tapCall'),
       onClick: onCall,
-      hrefLabel: 'Call',
+      hrefLabel: i18n.t('cdp.callWord'),
     },
     dealer.stat_years > 0 && {
       icon: Star,
-      label: 'Years trading',
-      value: `${dealer.stat_years} years`,
-      note: 'self-reported',
+      label: i18n.t('cdp.yearsTrading'),
+      value: i18n.t('cdp.yearsCount', { count: dealer.stat_years }),
+      note: i18n.t('cdp.selfReported'),
     },
   ].filter(Boolean);
 
@@ -662,7 +676,7 @@ function DealerIdentity({ dealer, dealerName, th, isXdrive, anchorId, onCall }) 
   return (
     <div id={anchorId} style={{ marginTop: 40 }}>
       <p style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.2em', color: th.textMuted, fontWeight: 700, marginBottom: 14 }}>
-        About this dealer
+        {t('cdp.aboutThisDealer')}
       </p>
       <div style={{ background: th.card, border: `1px solid ${th.border}`, borderRadius: 14, padding: '20px 22px' }}>
         <p style={{ fontSize: 15, color: th.text, fontWeight: 600, margin: 0 }}>{dealerName}</p>
@@ -731,23 +745,23 @@ const inputStyle = (focused, th) => ({
    "+60" — which satisfies the browser's `required` check, so a buyer who
    typed no number submitted, api/booking.js answered 400 "Invalid phone
    number", and the client threw that reason away and showed a flat
-   "Booking failed. Please try again."
+   i18n.t('cdp.bookFailed')
    The phone rule is src/lib/phone.js, shared with api/booking.js. */
 const validateBooking = (form, consent) => {
   const errors = {};
-  if (!form.name?.trim()) errors.name = "Enter your name so the seller knows who to expect.";
+  if (!form.name?.trim()) errors.name = i18n.t('cdp.errName');
 
   // The box shows a fixed "+60"; the rule is src/lib/phone.js, same as api/booking.js.
   if (!toLocalDigits(form.phone)) {
-    errors.phone = "Enter your phone number — the seller confirms on WhatsApp.";
+    errors.phone = i18n.t('cdp.errPhone');
   } else if (!isValidMyPhone(form.phone)) {
     errors.phone = MY_PHONE_ERROR;
   }
 
-  if (!form.date || !form.time) errors.slot = "Pick a date and a time for your viewing.";
-  if (!form.timeline) errors.timeline = "Let the seller know when you're looking to buy.";
+  if (!form.date || !form.time) errors.slot = i18n.t('cdp.errSlot');
+  if (!form.timeline) errors.timeline = i18n.t('cdp.errIntent');
   if (!consent.appear || !consent.whatsapp) {
-    errors.consent = "Tick both boxes to confirm the viewing.";
+    errors.consent = i18n.t('cdp.errConsent');
   }
   return errors;
 };
@@ -984,6 +998,7 @@ function useCarSchema(listing, dealer) {
    third show, so it reads as scrollable (owner, 2026-11-03); on desktop the
    round arrows beside the heading scroll it, and only when it overflows. */
 function SellerStrip({ cars, title, th, small = false }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const rowRef = useRef(null);
   const [edge, setEdge] = useState({ can: false, start: true, end: false });
@@ -1011,7 +1026,7 @@ function SellerStrip({ cars, title, th, small = false }) {
   };
   const arrow = (dir, disabled) => (
     <button type="button" onClick={() => scrollBy(dir)} disabled={disabled}
-      aria-label={dir < 0 ? "Scroll back" : "Scroll for more cars"}
+      aria-label={dir < 0 ? i18n.t('cdp.scrollBack') : i18n.t('cdp.scrollMore')}
       className="cdp-ss-arrow"
       style={{ width: 40, height: 40, borderRadius: "50%", border: `1px solid ${th.inputBorder}`, background: th.card, color: th.text, display: "inline-flex", alignItems: "center", justifyContent: "center", cursor: disabled ? "default" : "pointer", opacity: disabled ? 0.35 : 1, padding: 0 }}>
       {dir < 0 ? <ChevronLeft size={18} /> : <ChevronRight size={18} />}
@@ -1043,15 +1058,15 @@ function SellerStrip({ cars, title, th, small = false }) {
         {cars.map((c) => {
           const img   = cdnImg(Array.isArray(c.images) ? c.images[0] : null, 400, 70);
           const name  = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
-          const price = c.selling_price ? (c.is_model_card ? "From RM " : "RM ") + Number(c.selling_price).toLocaleString("en-MY") : HIDDEN_PRICE_CARD;
+          const price = c.selling_price ? (c.is_model_card ? i18n.t('cdp.fromRm') + " " : "RM ") + Number(c.selling_price).toLocaleString("en-MY") : hiddenPriceCard(i18n.language);
           return (
             <button key={c.id} className="cdp-ss-card" onClick={() => go(c)} style={{ flexShrink: 0, scrollSnapAlign: "start", textAlign: "left", background: th.card, border: `1px solid ${th.border}`, borderRadius: 12, overflow: "hidden", cursor: "pointer", padding: 0, fontFamily: "var(--xd-font-body)" }}>
               <div style={{ position: "relative", aspectRatio: "4 / 3", background: th.card2 }}>
                 {img && <img src={img} alt={name} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
                 {(c.is_model_card || c.condition === "new") ? (
-                  <span style={{ position: "absolute", top: 6, left: 6, fontSize: 9, fontWeight: 700, letterSpacing: "0.04em", padding: "2px 7px", borderRadius: 6, background: "rgba(15,23,42,0.88)", color: "#fff" }}>NEW</span>
+                  <span style={{ position: "absolute", top: 6, left: 6, fontSize: 9, fontWeight: 700, letterSpacing: "0.04em", padding: "2px 7px", borderRadius: 6, background: "rgba(15,23,42,0.88)", color: "#fff" }}>{i18n.t('cdp.badgeNew')}</span>
                 ) : c.is_recon && (
-                  <span style={{ position: "absolute", top: 6, left: 6, fontSize: 9, fontWeight: 700, letterSpacing: "0.04em", padding: "2px 7px", borderRadius: 6, background: "rgba(109,40,217,0.92)", color: "#fff" }}>RECON</span>
+                  <span style={{ position: "absolute", top: 6, left: 6, fontSize: 9, fontWeight: 700, letterSpacing: "0.04em", padding: "2px 7px", borderRadius: 6, background: "rgba(109,40,217,0.92)", color: "#fff" }}>{t('cdp.recon')}</span>
                 )}
               </div>
               <div style={{ padding: "8px 9px 10px" }}>
@@ -1071,8 +1086,9 @@ function SellerStrip({ cars, title, th, small = false }) {
 // a tinted "Calculate" box sat beside "Can I afford this?", two buttons for one
 // question. Now: the number (tap = calculator) + the one affordability button.
 function MonthlyLink({ amount, th, onOpen }) {
+  const { t } = useTranslation();
   return (
-    <button type="button" onClick={onOpen} aria-label="Open financing calculator"
+    <button type="button" onClick={onOpen} aria-label={t('cdp.openFinancingCalculator')}
       style={{ background:'none', border:0, padding:0, cursor:'pointer', fontSize:13, color: th.textSec, fontFamily:'var(--xd-font-body)', display:'inline-flex', alignItems:'center', gap:4 }}>
       <Calculator size={13} />
       <span>~<span style={{ color: th.text, fontWeight:600, textDecoration:'underline', textDecorationStyle:'dotted', textUnderlineOffset:3 }}>RM {fmt(amount)}</span>/mo</span>
@@ -1081,6 +1097,7 @@ function MonthlyLink({ amount, th, onOpen }) {
 }
 
 export default function CarDetailPage() {
+  const { t } = useTranslation();
   const isXdrive = !isSubdomain();
   // On a dealer's own site only THAT dealer's cars may open. The route took any
   // slug, so a competitor's car (or any seller's) showed inside the dealership's
@@ -1177,11 +1194,11 @@ export default function CarDetailPage() {
   const sellerNewCars  = sellerCars.filter(isNewCar).slice(0, 12);
   const sellerRows = (sellerUsedCars.length > 0 || sellerNewCars.length > 0) && (
     <>
-      {sellerUsedCars.length > 0 && <SellerStrip cars={sellerUsedCars} title="More From This Seller" th={th} />}
+      {sellerUsedCars.length > 0 && <SellerStrip cars={sellerUsedCars} title={t('cdp.moreFromThisSeller')} th={th} />}
       {sellerNewCars.length > 0 && (
         sellerUsedCars.length > 0
-          ? <div style={{ marginTop: 20 }}><SellerStrip cars={sellerNewCars} title="New cars" small th={th} /></div>
-          : <SellerStrip cars={sellerNewCars} title="More From This Seller" th={th} />
+          ? <div style={{ marginTop: 20 }}><SellerStrip cars={sellerNewCars} title={t('cdp.newCars')} small th={th} /></div>
+          : <SellerStrip cars={sellerNewCars} title={t('cdp.moreFromThisSeller')} th={th} />
       )}
     </>
   );
@@ -1674,8 +1691,8 @@ export default function CarDetailPage() {
   }, [car]);
 
   /* ── Reading progress (REVISIT-1): how far down this car the buyer got, for
-     the red line on its card and the marketplace's "Continue looking" row.
-     The end of the car is the top of "You might also like" (whichever copy
+     the red line on its card and the marketplace's i18n.t('cdp.continueLooking') row.
+     The end of the car is the top of i18n.t('cdp.mightAlsoLike') (whichever copy
      the layout shows). Device only, see src/utils/viewProgress.js. ── */
   useEffect(() => {
     if (!car?.id) return;
@@ -1848,15 +1865,15 @@ export default function CarDetailPage() {
       if (!res.ok || !phone) {
         toast.error(
           res.status === 429
-            ? "Too many attempts. Please wait a moment and try again."
-            : "This seller hasn't added a phone number yet. Try WhatsApp instead.",
+            ? i18n.t('cdp.tooManyAttempts')
+            : i18n.t('cdp.noPhoneYet'),
         );
         return;
       }
       window.location.href = `tel:+${phone}`;
     } catch (err) {
       console.error("[handleCall]", err);
-      toast.error("Couldn't reach the seller right now. Try WhatsApp instead.");
+      toast.error(t('cdp.couldnTReachTheSeller'));
     } finally {
       setCallLoading(false);
     }
@@ -1893,7 +1910,7 @@ export default function CarDetailPage() {
     if (waUrl && waUrl !== "#") {
       window.open(waUrl, "_blank", "noopener,noreferrer");
     } else {
-      toast.error("This dealer hasn't added a WhatsApp number yet. We've saved your enquiry instead.");
+      toast.error(t('cdp.thisDealerHasnTAdded'));
     }
     // Remember on this device for next time (no-ops without preferences consent).
     saveBuyerDetails({ name: enquiryForm.name, phone: enqPhone, state: enquiryForm.state });
@@ -1984,7 +2001,7 @@ export default function CarDetailPage() {
         const data = await res.json().catch(() => ({}));
         setSubmitting(false);
         if (res.status === 429) {
-          toast.error("Too many bookings. Please wait a moment and try again.");
+          toast.error(t('cdp.tooManyBookingsPleaseWait'));
           return;
         }
         // A 400 always names the field it rejected — show it ON that field
@@ -1996,32 +2013,32 @@ export default function CarDetailPage() {
           return;
         }
         if (res.status === 400 && reason === "Invalid appointment date") {
-          setBookErrors({ slot: "That slot has passed. Pick another date and time." });
+          setBookErrors({ slot: i18n.t('cdp.slotPassed') });
           document.getElementById("cdp-bk-slot")?.scrollIntoView({ block: "center", behavior: "smooth" });
           return;
         }
         if (res.status === 400 && reason === "Missing required fields") {
           setBookErrors(validateBooking(form, bookingConsent));
-          toast.error("Some details are missing. Check the highlighted fields.");
+          toast.error(t('cdp.someDetailsAreMissingCheck'));
           return;
         }
         if (res.status === 404) {
-          toast.error("This listing is no longer available.");
+          toast.error(t('cdp.thisListingIsNoLonger'));
           return;
         }
         console.error("[handleBook]", reason);
-        toast.error("Couldn't send your booking. Please try again.");
+        toast.error(t('cdp.couldnTSendYourBooking'));
         return;
       }
     } catch (err) {
       setSubmitting(false);
       if (err?.name === "AbortError") {
         // It may still have arrived: a retry could book twice.
-        toast.error("This is taking too long. It may still have gone through, so wait for the seller's WhatsApp before trying again.", { duration: 9000 });
+        toast.error(t('cdp.thisIsTakingTooLong'), { duration: 9000 });
         return;
       }
       console.error("[handleBook] fetch error:", err);
-      toast.error("Couldn't reach the seller right now. Check your connection and try again.");
+      toast.error(t('cdp.couldnTReachTheSeller2'));
       return;
     } finally {
       clearTimeout(slowTimer);
@@ -2046,12 +2063,12 @@ export default function CarDetailPage() {
       return (
         <ErrorScreen
           variant="load"
-          eyebrow="Slow connection"
-          title="Hold up, we're stuck in traffic"
-          body="Our side is running slow right now. The car's still here, we just couldn't fetch it. Give it another go."
+          eyebrow={i18n.t('cdp.slowConn')}
+          title={t('cdp.holdUpWeReStuck')}
+          body={i18n.t('cdp.slowBody')}
           actions={[
-            { label: "Try again", onClick: () => setRetryKey((k) => k + 1) },
-            { label: "Browse all cars", to: browseTo },
+            { label: i18n.t('cdp.tryAgain'), onClick: () => setRetryKey((k) => k + 1) },
+            { label: i18n.t('cdp.browseAll'), to: browseTo },
           ]}
         />
       );
@@ -2064,10 +2081,10 @@ export default function CarDetailPage() {
     return (
       <ErrorScreen
         variant="gone"
-        eyebrow="Listing ended"
-        title="Someone beat you to it"
-        body="This one found a new home, or the seller took it down. Plenty more where that came from."
-        actions={[like, { label: "Browse all cars", to: browseTo }].filter(Boolean)}
+        eyebrow={i18n.t('cdp.listingEnded')}
+        title={t('cdp.someoneBeatYouToIt')}
+        body={i18n.t('cdp.endedBody')}
+        actions={[like, { label: i18n.t('cdp.browseAll'), to: browseTo }].filter(Boolean)}
       />
     );
   }
@@ -2102,8 +2119,8 @@ export default function CarDetailPage() {
   const conditionDeclaredAt = car.condition_declared_at || null;
   const showConditionMap = damageMarks.length > 0 || !!conditionDeclaredAt;
   const conditionSummary = damageMarks.length > 0
-    ? `Dealer marked ${damageMarks.length} area${damageMarks.length > 1 ? 's' : ''} of damage on this car.`
-    : 'Dealer walked around this car and found no visible damage.';
+    ? i18n.t('cdp.damageMarked', { count: damageMarks.length })
+    : i18n.t('cdp.noDamage');
   const conditionDeclaredOn = conditionDeclaredAt
     ? new Date(conditionDeclaredAt).toLocaleDateString('en-MY', { day:'numeric', month:'short', year:'numeric' })
     : null;
@@ -2159,7 +2176,7 @@ export default function CarDetailPage() {
       : salesmanProfile?.slug
         ? `https://drevo.my/s/${salesmanProfile.slug}`
         : null;
-  const sellerPageLabel = salesmanProfile && !dealer ? "Visit Agent's Page" : "Visit Dealer's Page";
+  const sellerPageLabel = salesmanProfile && !dealer ? i18n.t('cdp.visitAgent') : i18n.t('cdp.visitDealer');
   // The sidebar had two green buttons opening the SAME enquiry modal — a generic
   // "WhatsApp" and a "Chat with <rep>" — differing only in which rep the resulting
   // lead was attributed to. One button now does both jobs: it carries the rep's
@@ -2180,7 +2197,7 @@ export default function CarDetailPage() {
   const enquiryClick = repEnquiryTarget ? () => handleWhatsApp(repEnquiryTarget) : handleWhatsApp;
   const enquiryLabel = repFirstName ? `WhatsApp ${repFirstName}` : 'WhatsApp';
   const listedDays = daysAgo(car.created_at);
-  const CONDITION_LABEL = { recon: 'Recon', used: 'Used', new: 'New' };
+  const CONDITION_LABEL = { recon: i18n.t('cdp.condRecon'), used: i18n.t('cdp.condUsed'), new: i18n.t('cdp.condNew') };
   // CAR DETAILS — every fact the seller filled in CarForm, in ONE list that
   // the desktop AND mobile layouts both render (owner, 2026-11-03: body type
   // and others were spread over a tile grid, a "Specs" tab and a "Performance"
@@ -2188,55 +2205,55 @@ export default function CarDetailPage() {
   // car adds the brand's per-variant spec sheet.
   const nc = car.condition === "new" ? newCarShown?.specs : null;
   const dateMY = (d) => (d ? new Date(d).toLocaleDateString("en-MY", { day: "numeric", month: "short", year: "numeric" }) : null);
-  const chassisLabel = { clean: "Clean", repaired: "Repaired", written_off: "Written off" };
+  const chassisLabel = { clean: i18n.t('cdp.chassisClean'), repaired: i18n.t('cdp.chassisRepaired'), written_off: i18n.t('cdp.chassisWrittenOff') };
   const detailRows = [
-    ["Brand", car.brand],
-    ["Model", car.model],
-    ["Variant", car.variant],
-    ["Year", car.year],
-    ["Condition", CONDITION_LABEL[car.condition] || (car.is_recon ? "Recon" : null)],
-    ["Body type", car.body_type],
-    ["Mileage", car.mileage ? `${fmt(car.mileage)} km` : null],
-    ["Engine", engineTile(car, newCarShown) !== "—" ? engineTile(car, newCarShown) : null],
-    ["Cylinders", car.cylinders ? `${car.cylinders}-cyl` : null],
-    ["Power", car.horsepower ? `${Number(car.horsepower).toLocaleString()} hp` : null],
-    ["Gearbox", car.transmission],
-    ["Fuel", car.fuel_type],
-    ["Fuel economy", car.fuel_consumption ? `${car.fuel_consumption} km/L` : nc?.fuel_kml ? `${nc.fuel_kml} km/L` : null],
-    ["Range", nc?.range_km ? `${nc.range_km} km` : nc?.ev_range_km ? `${nc.ev_range_km} km (EV)` : null],
-    ["Colour", car.colour],
-    ["Doors", car.doors],
-    ["Seats", car.seats || nc?.seats],
-    ["Airbags", nc?.airbags],
+    [i18n.t('cdp.rowBrand'), car.brand],
+    [i18n.t('cdp.rowModel'), car.model],
+    [i18n.t('cdp.rowVariant'), car.variant],
+    [i18n.t('cdp.rowYear'), car.year],
+    [i18n.t('cdp.rowCondition'), CONDITION_LABEL[car.condition] || (car.is_recon ? "Recon" : null)],
+    [i18n.t('cdp.rowBodyType'), valLabel('body', car.body_type)],
+    [i18n.t('cdp.rowMileage'), car.mileage ? `${fmt(car.mileage)} km` : null],
+    [i18n.t('cdp.rowEngine'), engineTile(car, newCarShown) !== "—" ? engineTile(car, newCarShown) : null],
+    [i18n.t('cdp.rowCylinders'), car.cylinders ? `${car.cylinders}-cyl` : null],
+    [i18n.t('cdp.rowPower'), car.horsepower ? `${Number(car.horsepower).toLocaleString()} hp` : null],
+    [i18n.t('cdp.rowGearbox'), valLabel('trans', car.transmission)],
+    [i18n.t('cdp.rowFuel'), valLabel('fuel', car.fuel_type)],
+    [i18n.t('cdp.rowFuelEconomy'), car.fuel_consumption ? `${car.fuel_consumption} km/L` : nc?.fuel_kml ? `${nc.fuel_kml} km/L` : null],
+    [i18n.t('cdp.rowRange'), nc?.range_km ? `${nc.range_km} km` : nc?.ev_range_km ? `${nc.ev_range_km} km (EV)` : null],
+    [i18n.t('cdp.rowColour'), valLabel('colour', car.colour)],
+    [i18n.t('cdp.rowDoors'), car.doors],
+    [i18n.t('cdp.rowSeats'), car.seats || nc?.seats],
+    [i18n.t('cdp.rowAirbags'), nc?.airbags],
     ["0-100 km/h", car.acceleration ? `${car.acceleration}s` : null],
-    ["Top speed", car.top_speed ? `${car.top_speed} km/h` : null],
-    ["Boot space", car.boot_size ? `${car.boot_size} L` : null],
+    [i18n.t('cdp.rowTopSpeed'), car.top_speed ? `${car.top_speed} km/h` : null],
+    [i18n.t('cdp.rowBootSpace'), car.boot_size ? `${car.boot_size} L` : null],
     ["CO2", car.co2_emissions ? `${car.co2_emissions} g/km` : null],
-    ["Safety rating", car.safety_rating ? `${car.safety_rating} stars` : null],
-    ["Insurance group", car.insurance_group ? String(car.insurance_group) : null],
-    ["Registered", dateMY(car.registration_date)],
-    ["Local registration", isRecon ? dateMY(car.local_reg_date) : null],
-    ["Previous owners", car.previous_owners != null && car.previous_owners !== "" ? String(car.previous_owners) : null],
-    ["Chassis no.", maskVin(car.vin_number)],
-    ["Chassis status", car.condition !== "new" ? chassisLabel[car.chassis_status] : null],
-    ["Imported from", isRecon ? car.import_country : null],
-    ["Auction house", isRecon ? car.auction_house : null],
-    ["Auction grade", isRecon ? car.auction_grade : null],
-    ["Interior grade", isRecon ? car.interior_grade : null],
-    ["Road tax until", dateMY(car.road_tax_expiry)],
-    ["Warranty", car.warranty_months > 0 ? `${car.warranty_months} months` : null],
-    ["Financing", fmtFinancing(car)],
-    ["Deposit to reserve", car.deposit_amount > 0 ? `RM ${fmt(car.deposit_amount)}` : null],
-    ["Location", [car.city, car.state].filter(Boolean).join(", ") || null],
+    [i18n.t('cdp.rowSafetyRating'), car.safety_rating ? `${car.safety_rating} stars` : null],
+    [i18n.t('cdp.rowInsuranceGroup'), car.insurance_group ? String(car.insurance_group) : null],
+    [i18n.t('cdp.rowRegistered'), dateMY(car.registration_date)],
+    [i18n.t('cdp.rowLocalRegistration'), isRecon ? dateMY(car.local_reg_date) : null],
+    [i18n.t('cdp.rowPreviousOwners'), car.previous_owners != null && car.previous_owners !== "" ? String(car.previous_owners) : null],
+    [i18n.t('cdp.rowChassisNo'), maskVin(car.vin_number)],
+    [i18n.t('cdp.rowChassisStatus'), car.condition !== "new" ? chassisLabel[car.chassis_status] : null],
+    [i18n.t('cdp.rowImportedFrom'), isRecon ? car.import_country : null],
+    [i18n.t('cdp.rowAuctionHouse'), isRecon ? car.auction_house : null],
+    [i18n.t('cdp.rowAuctionGrade'), isRecon ? car.auction_grade : null],
+    [i18n.t('cdp.rowInteriorGrade'), isRecon ? car.interior_grade : null],
+    [i18n.t('cdp.rowRoadTaxUntil'), dateMY(car.road_tax_expiry)],
+    [i18n.t('cdp.rowWarranty'), car.warranty_months > 0 ? `${car.warranty_months} months` : null],
+    [i18n.t('cdp.rowFinancing'), fmtFinancing(car)],
+    [i18n.t('cdp.rowDepositToReserve'), car.deposit_amount > 0 ? `RM ${fmt(car.deposit_amount)}` : null],
+    [i18n.t('cdp.rowLocation'), [car.city, car.state].filter(Boolean).join(", ") || null],
   ].filter(([, v]) => v !== null && v !== undefined && v !== "" && v !== "—");
   // The six facts a buyer checks first, big, on one strip (both layouts).
   const factStrip = [
-    { label: "Year", value: car.year ? String(car.year) : null },
-    { label: "Mileage", value: car.mileage ? `${fmt(car.mileage)} km` : car.condition === "new" ? "New" : null },
-    { label: "Engine", value: engineTile(car, newCarShown) !== "—" ? engineTile(car, newCarShown) : null },
-    { label: "Gearbox", value: car.transmission || null },
-    { label: "Body type", value: car.body_type || null },
-    { label: "Fuel", value: car.fuel_type || null },
+    { label: i18n.t('cdp.rowYear'), value: car.year ? String(car.year) : null },
+    { label: i18n.t('cdp.rowMileage'), value: car.mileage ? `${fmt(car.mileage)} km` : car.condition === "new" ? i18n.t('cdp.condNew') : null },
+    { label: i18n.t('cdp.rowEngine'), value: engineTile(car, newCarShown) !== "—" ? engineTile(car, newCarShown) : null },
+    { label: i18n.t('cdp.rowGearbox'), value: valLabel('trans', car.transmission) || null },
+    { label: i18n.t('cdp.rowBodyType'), value: valLabel('body', car.body_type) || null },
+    { label: i18n.t('cdp.rowFuel'), value: valLabel('fuel', car.fuel_type) || null },
   ].filter((s) => s.value);
   // The commitment gate (real slot + both consent boxes) is enforced by
   // validateBooking on submit, NOT by disabling the button — a disabled button
@@ -2250,6 +2267,8 @@ export default function CarDetailPage() {
   const prevIdx = (activeIdx - 1 + imgCount) % imgCount;
   const nextIdx = (activeIdx + 1) % imgCount;
   const siteName = dealer?.site_name || dealer?.dealership || "Drevo";
+  // Head tags follow the language the buyer picked (shared with the crawler render, src/config/carSeoCopy.js).
+  const seo = carSeoCopy(i18n.resolvedLanguage || i18n.language);
   // Chassis/generation code (e.g. "G82") so buyers searching "m4 g82" match us.
   const chassis = car ? getChassisCode(car.brand, car.model, car.year, car.variant) : null;
   const chassisSuffix = chassis ? ` (${chassis})` : "";
@@ -2264,8 +2283,8 @@ export default function CarDetailPage() {
       <Helmet>
         <title>
           {car
-            ? `${car.year} ${car.brand} ${car.model}${chassisSuffix} for sale in Malaysia | ${siteName}`
-            : `Car Listing | ${siteName}`}
+            ? seo.spaTitle({ name: `${car.year} ${car.brand} ${car.model}${chassisSuffix}`, site: siteName })
+            : seo.listingTitle(siteName)}
         </title>
         <meta
           name="robots"
@@ -2273,7 +2292,14 @@ export default function CarDetailPage() {
         />
         {(() => {
           const desc = car
-            ? `${car.year} ${car.brand} ${car.model}${car.variant ? ` ${car.variant}` : ""}${chassisSuffix} for sale${car.state ? ` in ${car.state}` : ' in Malaysia'}. ${priceHidden ? "Contact for enquiries" : `RM ${Number(car.selling_price).toLocaleString("en-MY")}`}. ${car.mileage ? `${Number(car.mileage).toLocaleString("en-MY")}km` : ""}${car.transmission ? `, ${car.transmission}` : ""}${car.fuel_type ? `, ${car.fuel_type}` : ""}. Listed on Drevo.`
+            ? seo.spaDescription({
+                name: `${car.year} ${car.brand} ${car.model}${car.variant ? ` ${car.variant}` : ""}${chassisSuffix}`,
+                state: car.state,
+                price: priceHidden ? seo.enquireText : `RM ${Number(car.selling_price).toLocaleString("en-MY")}`,
+                mileage: car.mileage ? Number(car.mileage).toLocaleString("en-MY") : "",
+                transmission: car.transmission,
+                fuel: car.fuel_type,
+              })
             : "";
           const origin = typeof window !== 'undefined' ? window.location.origin : 'https://drevo.my';
           const img = car?.images?.[0] || `${origin}/og-marketplace.jpg`;
@@ -2287,7 +2313,8 @@ export default function CarDetailPage() {
           return [
             <meta key="d" name="description" content={desc} />,
             <meta key="ot" property="og:type" content="website" />,
-            <meta key="ol" property="og:locale" content="en_MY" />,
+            <meta key="ol" property="og:locale" content={seo.ogLocale} />,
+            <meta key="ola" property="og:locale:alternate" content={carSeoCopy(seo.htmlLang === "ms" ? "en" : "ms").ogLocale} />,
             <meta key="os" property="og:site_name" content="Drevo" />,
             <meta key="oti" property="og:title" content={car ? `${car.year} ${car.brand} ${car.model} | ${siteName}` : siteName} />,
             <meta key="od" property="og:description" content={desc} />,
@@ -2312,8 +2339,8 @@ export default function CarDetailPage() {
           "@context": "https://schema.org",
           "@type": "BreadcrumbList",
           "itemListElement": [
-            { "@type": "ListItem", "position": 1, "name": "Home", "item": typeof window !== 'undefined' ? window.location.origin : 'https://drevo.my' },
-            { "@type": "ListItem", "position": 2, "name": "Showroom", "item": `${typeof window !== 'undefined' ? window.location.origin : 'https://drevo.my'}/showroom` },
+            { "@type": "ListItem", "position": 1, "name": seo.home, "item": typeof window !== 'undefined' ? window.location.origin : 'https://drevo.my' },
+            { "@type": "ListItem", "position": 2, "name": seo.showroom, "item": `${typeof window !== 'undefined' ? window.location.origin : 'https://drevo.my'}/showroom` },
             { "@type": "ListItem", "position": 3, "name": carTitle, "item": `${typeof window !== 'undefined' ? window.location.origin : 'https://drevo.my'}/showroom/${car.slug}` }
           ]
         })}</script>
@@ -2596,7 +2623,7 @@ export default function CarDetailPage() {
         )}
         {/* ── header ── */}
         <header className={`cdp-header${isXdrive ? " cdp-header-xd" : ""}${showTitle ? " cdp-header-scrolled" : ""}`} style={{ '--cdp-progress': headerProgress }}>
-          <button className="cdp-hdr-icon cdp-back-btn" onClick={handleBack} aria-label="Back">
+          <button className="cdp-hdr-icon cdp-back-btn" onClick={handleBack} aria-label={t('cdp.back')}>
             <ArrowLeft size={22} />
           </button>
           {/* Name + price once scrolled, so the price stays on screen. */}
@@ -2614,13 +2641,13 @@ export default function CarDetailPage() {
             <button
               className={`cdp-hdr-icon cdp-hdr-compare${car?.id && isInCompare(car.id) ? ' cdp-hdr-on' : ''}`}
               onClick={() => { if (!car?.id) return; isInCompare(car.id) ? removeFromCompare(car.id) : addToCompare(car.id); }}
-              aria-label={car?.id && isInCompare(car.id) ? 'Remove from compare' : 'Add to compare'}>
+              aria-label={car?.id && isInCompare(car.id) ? i18n.t('cdp.removeCompare') : i18n.t('cdp.addCompare')}>
               <ArrowLeftRight size={20} />
             </button>
             <button
               className={`cdp-hdr-icon${shareCopied ? ' cdp-hdr-ok' : ''}`}
               onClick={handleShare}
-              aria-label={shareCopied ? 'Link copied' : 'Share'}>
+              aria-label={shareCopied ? i18n.t('cdp.linkCopied') : i18n.t('cdp.share')}>
               {shareCopied ? <Check size={21} /> : <Share2 size={20} />}
             </button>
           </div>
@@ -2711,11 +2738,11 @@ export default function CarDetailPage() {
               Recon chip in ReconTrust below is the single source for that. */}
           {(isReserved || isHot || hasDocuments) && (
             <div style={{ display:'flex', flexWrap:'wrap', gap:6, minWidth:0, margin:'0 0 4px' }}>
-              {isReserved && <span style={{ background:'rgba(220,38,38,0.08)', border:'1px solid rgba(220,38,38,0.22)', color:'#dc2626', fontSize:'10px', padding:'4px 10px', borderRadius:'5px', letterSpacing:'0.12em', textTransform:'uppercase', fontWeight:700 }}>Reserved</span>}
-              {isHot   && <span style={{ background:'rgba(220,38,38,0.1)', border:'1px solid rgba(220,38,38,0.28)', color:'#dc2626', fontSize:'10px', padding:'4px 10px', borderRadius:'5px', letterSpacing:'0.12em', textTransform:'uppercase', fontWeight:700 }}>Hot Deal</span>}
+              {isReserved && <span style={{ background:'rgba(220,38,38,0.08)', border:'1px solid rgba(220,38,38,0.22)', color:'#dc2626', fontSize:'10px', padding:'4px 10px', borderRadius:'5px', letterSpacing:'0.12em', textTransform:'uppercase', fontWeight:700 }}>{t('cdp.reserved')}</span>}
+              {isHot   && <span style={{ background:'rgba(220,38,38,0.1)', border:'1px solid rgba(220,38,38,0.28)', color:'#dc2626', fontSize:'10px', padding:'4px 10px', borderRadius:'5px', letterSpacing:'0.12em', textTransform:'uppercase', fontWeight:700 }}>{t('cdp.hotDeal')}</span>}
               {hasDocuments && (docsVerified
-                ? <span style={{ display:'inline-flex', alignItems:'center', gap:5, background:'rgba(22,163,74,0.08)', border:'1px solid rgba(22,163,74,0.25)', color: isXdrive ? '#16a34a' : '#4ade80', fontSize:'10px', padding:'4px 10px', borderRadius:'5px', letterSpacing:'0.12em', textTransform:'uppercase', fontWeight:700 }}><BadgeCheck size={11} /> Verified Docs</span>
-                : <span style={{ display:'inline-flex', alignItems:'center', gap:5, background:'rgba(148,163,184,0.1)', border:'1px solid rgba(148,163,184,0.25)', color: isXdrive ? '#475569' : '#94a3b8', fontSize:'10px', padding:'4px 10px', borderRadius:'5px', letterSpacing:'0.12em', textTransform:'uppercase', fontWeight:700 }}><FileText size={11} /> Docs on File</span>
+                ? <span style={{ display:'inline-flex', alignItems:'center', gap:5, background:'rgba(22,163,74,0.08)', border:'1px solid rgba(22,163,74,0.25)', color: isXdrive ? '#16a34a' : '#4ade80', fontSize:'10px', padding:'4px 10px', borderRadius:'5px', letterSpacing:'0.12em', textTransform:'uppercase', fontWeight:700 }}><BadgeCheck size={11} /> {t('cdp.verifiedDocs')}</span>
+                : <span style={{ display:'inline-flex', alignItems:'center', gap:5, background:'rgba(148,163,184,0.1)', border:'1px solid rgba(148,163,184,0.25)', color: isXdrive ? '#475569' : '#94a3b8', fontSize:'10px', padding:'4px 10px', borderRadius:'5px', letterSpacing:'0.12em', textTransform:'uppercase', fontWeight:700 }}><FileText size={11} /> {t('cdp.docsOnFile')}</span>
               )}
             </div>
           )}
@@ -2730,34 +2757,34 @@ export default function CarDetailPage() {
 
         {/* M5 — Description + tabs + sections */}
         <div className="cdp-mobile-only" style={{ padding:'0 20px', marginBottom:32 }}>
-          <h2 className="cdp-d-h2" style={{ color: th.text }}>About this car</h2>
+          <h2 className="cdp-d-h2" style={{ color: th.text }}>{t('cdp.aboutThisCar')}</h2>
           <p style={{ fontSize:14, color: th.textSec, lineHeight:1.85, marginBottom:28, whiteSpace:'pre-wrap' }}>
-            {stripMd(car.specs) || `${car.year} ${car.brand} ${car.model}, ${fmt(car.mileage)} km, ${car.transmission}, ${car.fuel_type}, ${car.colour}.`}
+            {stripMd(car.specs) || `${car.year} ${car.brand} ${car.model}, ${fmt(car.mileage)} km, ${valLabel('trans', car.transmission)}, ${valLabel('fuel', car.fuel_type)}, ${valLabel('colour', car.colour)}.`}
           </p>
           <CarDetailsList rows={detailRows} th={th} />
           {/* Tabs — Specs moved into "Car details" above */}
           {(() => {
             const tabs = [
-              ...(Array.isArray(car.included_services) && car.included_services.length > 0 ? [{ key:'included', label:'What You Get' }] : []),
-              ...(parseTags(car.features).length > 0 ? [{ key:'features', label:'Features' }] : []),
-              ...(parseTags(car.options).length  > 0 ? [{ key:'options',  label:'Options'  }] : []),
+              ...(Array.isArray(car.included_services) && car.included_services.length > 0 ? [{ key:'included', label: i18n.t('cdp.tabWhatYouGet') }] : []),
+              ...(parseTags(car.features).length > 0 ? [{ key:'features', label: i18n.t('cdp.tabFeatures') }] : []),
+              ...(parseTags(car.options).length  > 0 ? [{ key:'options',  label: i18n.t('cdp.tabOptions')  }] : []),
             ];
-            const curTab = tabs.some((t) => t.key === detailTab) ? detailTab : tabs[0]?.key;
+            const curTab = tabs.some((tb) => tb.key === detailTab) ? detailTab : tabs[0]?.key;
             if (!tabs.length && !showConditionMap) return null;
             return (
               <>
                 <div style={{ display:'flex', gap:0, marginBottom:24, borderBottom:`1px solid ${th.border}` }}>
-                  {tabs.map(t => (
-                    <button key={t.key} onClick={() => setDetailTab(t.key)}
-                      style={{ background: curTab===t.key ? 'rgba(220,38,38,0.04)' : 'none', border:'none', borderBottom:`2px solid ${curTab===t.key ? '#dc2626' : 'transparent'}`, color: curTab===t.key ? th.text : th.textMuted, padding:'10px 24px 12px', marginBottom:-1, fontSize:'13px', fontWeight: curTab===t.key ? 600 : 400, cursor:'pointer', fontFamily:"var(--xd-font-body)", transition:'background-color 200ms var(--xd-ease-out), border-color 200ms var(--xd-ease-out), color 200ms var(--xd-ease-out), box-shadow 200ms var(--xd-ease-out), transform 200ms var(--xd-ease-out), opacity 200ms var(--xd-ease-out)', letterSpacing:'0.05em' }}>
-                      {t.label}
+                  {tabs.map(tb => (
+                    <button key={tb.key} onClick={() => setDetailTab(tb.key)}
+                      style={{ background: curTab===tb.key ? 'rgba(220,38,38,0.04)' : 'none', border:'none', borderBottom:`2px solid ${curTab===tb.key ? '#dc2626' : 'transparent'}`, color: curTab===tb.key ? th.text : th.textMuted, padding:'10px 24px 12px', marginBottom:-1, fontSize:'13px', fontWeight: curTab===tb.key ? 600 : 400, cursor:'pointer', fontFamily:"var(--xd-font-body)", transition:'background-color 200ms var(--xd-ease-out), border-color 200ms var(--xd-ease-out), color 200ms var(--xd-ease-out), box-shadow 200ms var(--xd-ease-out), transform 200ms var(--xd-ease-out), opacity 200ms var(--xd-ease-out)', letterSpacing:'0.05em' }}>
+                      {tb.label}
                     </button>
                   ))}
                 </div>
                 {curTab === 'included' && (
                   <div>
                     <p style={{ fontSize:12, color: th.textSec, marginBottom:14, lineHeight:1.6 }}>
-                      Included free with this car — no extra cost to you.
+                      {t('cdp.includedFreeWithThisCar')}
                     </p>
                     <div style={{ display:'flex', flexWrap:'wrap', gap:8 }}>
                       {car.included_services.map((svc, i) => {
@@ -2781,12 +2808,12 @@ export default function CarDetailPage() {
                 )}
                 {showConditionMap && (
                   <div style={{ marginTop:24, paddingTop:20, borderTop:`1px solid ${th.border}` }}>
-                    <p style={{ fontSize:10, textTransform:'uppercase', letterSpacing:'0.16em', color: th.textMuted, fontWeight:700, marginBottom:14 }}>Condition Report</p>
+                    <p style={{ fontSize:10, textTransform:'uppercase', letterSpacing:'0.16em', color: th.textMuted, fontWeight:700, marginBottom:14 }}>{t('cdp.conditionReport')}</p>
                     <div style={{ background: th.card, border:`1px solid ${th.border}`, borderRadius:12, padding:'16px 20px' }}>
                       <DamageMap value={damageMarks} readOnly theme={isXdrive ? "light" : "dark"} />
                       <p style={{ fontSize:12, color: th.textSec, marginTop:14, lineHeight:1.6 }}>{conditionSummary}</p>
                       {conditionDeclaredOn && (
-                        <p style={{ fontSize:11, color: th.textMuted, marginTop:4 }}>Declared by the dealer on {conditionDeclaredOn}</p>
+                        <p style={{ fontSize:11, color: th.textMuted, marginTop:4 }}>{i18n.t('cdp.declaredOn', { date: conditionDeclaredOn })}</p>
                       )}
                     </div>
                   </div>
@@ -2813,7 +2840,7 @@ export default function CarDetailPage() {
           {car.video_url && getEmbedUrl(car.video_url) && (
             <div style={{ marginTop:32, paddingTop:28, borderTop:`1px solid ${th.border}` }}>
               <p style={{ fontSize:10, textTransform:'uppercase', letterSpacing:'0.18em', color: th.textMuted, fontWeight:700, marginBottom:14, display:'flex', alignItems:'center', gap:7 }}>
-                <PlayCircle size={13} style={{ color:'#dc2626' }} /> Watch Walkthrough
+                <PlayCircle size={13} style={{ color:'#dc2626' }} /> {t('cdp.watchWalkthrough')}
               </p>
               <div style={{ position:'relative', paddingBottom:'56.25%', height:0, borderRadius:12, overflow:'hidden', border:'1px solid rgba(255,255,255,0.07)' }}>
                 <iframe src={getEmbedUrl(car.video_url)} style={{ position:'absolute', top:0, left:0, width:'100%', height:'100%' }} allowFullScreen title={`${car.year} ${car.brand} ${car.model} walkthrough`} />
@@ -2826,15 +2853,15 @@ export default function CarDetailPage() {
           <div style={{ marginTop:32, paddingTop:28, borderTop:`1px solid ${th.border}` }}>
             <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:16 }}>
               <Shield size={13} style={{ color:'#dc2626' }} />
-              <p style={{ fontSize:10, textTransform:'uppercase', letterSpacing:'0.18em', color: th.textMuted, fontWeight:700 }}>Car History</p>
+              <p style={{ fontSize:10, textTransform:'uppercase', letterSpacing:'0.18em', color: th.textMuted, fontWeight:700 }}>{t('cdp.carHistory')}</p>
             </div>
             <div style={{ display:'flex', flexDirection:'column', gap:7 }}>
               {[
-                { key:'registration_card', icon:<CreditCard size={13} />, label:'Geran / Registration Card', okColor:'#38bdf8', okBorder:'rgba(56,189,248,0.3)' },
-                { key:'puspakom',      icon:<ShieldCheck size={13} />, label:'Puspakom Inspection', okColor:'#4ade80', okBorder:'rgba(34,197,94,0.3)'   },
-                { key:'service_history',icon:<FileText size={13} />,   label:'Service History',      okColor:'#60a5fa', okBorder:'rgba(96,165,250,0.3)'  },
-                { key:'loan_clearance', icon:<BadgeCheck size={13} />, label:'Loan Clearance',       okColor:'#34d399', okBorder:'rgba(52,211,153,0.3)'  },
-                { key:'ownership',      icon:<Eye size={13} />,        label:'Ownership Docs',       okColor:'#fbbf24', okBorder:'rgba(251,191,36,0.3)'  },
+                { key:'registration_card', icon:<CreditCard size={13} />, label: i18n.t('cdp.docGeran'), okColor:'#38bdf8', okBorder:'rgba(56,189,248,0.3)' },
+                { key:'puspakom',      icon:<ShieldCheck size={13} />, label: i18n.t('cdp.docPuspakom'), okColor:'#4ade80', okBorder:'rgba(34,197,94,0.3)'   },
+                { key:'service_history',icon:<FileText size={13} />,   label: i18n.t('cdp.docService'),      okColor:'#60a5fa', okBorder:'rgba(96,165,250,0.3)'  },
+                { key:'loan_clearance', icon:<BadgeCheck size={13} />, label: i18n.t('cdp.docLoanClearShort'),       okColor:'#34d399', okBorder:'rgba(52,211,153,0.3)'  },
+                { key:'ownership',      icon:<Eye size={13} />,        label: i18n.t('cdp.docOwnershipDocs'),       okColor:'#fbbf24', okBorder:'rgba(251,191,36,0.3)'  },
               ].map(({ key, icon, label, okColor: baseColor, okBorder: baseBorder }) => {
                 const doc = car.car_documents?.find(d => d.type === key);
                 const isPusp = key === 'puspakom';
@@ -2861,7 +2888,7 @@ export default function CarDetailPage() {
                       </div>
                       <div style={{ display:'flex', alignItems:'center', gap:6 }}>
                         <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:10, fontWeight:600, color:available ? okColor : th.textSec, whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />
-                          {doc ? 'Available' : byDate ? 'Dates given' : geranNote ? 'Not available' : 'Not Provided'}
+                          {doc ? i18n.t('cdp.docAvailable') : byDate ? i18n.t('cdp.datesGiven') : geranNote ? i18n.t('cdp.docNotAvailable') : i18n.t('cdp.notProvided')}
                         </span>
                         {available && <ChevronDown size={12} style={{ color: okColor, transform: isOpen ? 'rotate(180deg)' : 'none', transition:'transform 0.2s', flexShrink:0 }} />}
                       </div>
@@ -2869,7 +2896,7 @@ export default function CarDetailPage() {
                     {isOpen && available && (
                       <div style={{ borderTop:`1px solid ${okBorder}40`, padding:'12px 14px', background:`${okColor}08` }}>
                         {doc ? (
-                          <p style={{ fontSize:12, color:okColor, margin:0, lineHeight:1.55 }}>On file with the seller. Ask them to walk you through it — the document itself is not published, because it carries the registered owner's name and IC.</p>
+                          <p style={{ fontSize:12, color:okColor, margin:0, lineHeight:1.55 }}>{t('cdp.onFileWithTheSeller')}</p>
                         ) : geranNote ? (
                           <p style={{ fontSize:12, color:okColor, margin:0 }}>{geranNote}</p>
                         ) : (
@@ -2890,13 +2917,13 @@ export default function CarDetailPage() {
                     <div onClick={() => toggleDoc(rk)} role="button" tabIndex={0} aria-expanded={isOpen} onKeyDown={keyActivate(() => toggleDoc(rk))} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 14px', cursor:'pointer' }}>
                       <p style={{ fontSize:12, color: th.text, fontWeight:500, margin:0 }}>{cfg.label}</p>
                       <div style={{ display:'flex', alignItems:'center', gap:6 }}>
-                        <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:10, fontWeight:600, color:cfg.color, whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />Available</span>
+                        <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:10, fontWeight:600, color:cfg.color, whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />{t('cdp.available')}</span>
                         <ChevronDown size={12} style={{ color: th.textSec, transform: isOpen ? 'rotate(180deg)' : 'none', transition:'transform 0.2s', flexShrink:0 }} />
                       </div>
                     </div>
                     {isOpen && (
                       <div style={{ borderTop:`1px solid ${cfg.color}30`, padding:'12px 14px', background:`${cfg.color}08` }}>
-                        <p style={{ fontSize:12, color:cfg.color, margin:0, lineHeight:1.55 }}>On file with the seller. Ask them to walk you through it — the document itself is not published, because it carries the registered owner's name and IC.</p>
+                        <p style={{ fontSize:12, color:cfg.color, margin:0, lineHeight:1.55 }}>{t('cdp.onFileWithTheSeller')}</p>
                       </div>
                     )}
                   </div>
@@ -2906,7 +2933,7 @@ export default function CarDetailPage() {
               <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 14px', background: th.card, border:`1px solid ${th.border}`, borderRadius:9 }}>
                 <div style={{ display:'flex', alignItems:'center', gap:8 }}>
                   <Star size={13} style={{ color:'#fbbf24' }} />
-                  <p style={{ fontSize:12, color: th.text, fontWeight:500, margin:0 }}>Previous Owners</p>
+                  <p style={{ fontSize:12, color: th.text, fontWeight:500, margin:0 }}>{t('cdp.previousOwners')}</p>
                 </div>
                 <span style={{ fontSize:12, color: th.text, fontWeight:600 }}>
                   {`${car.previous_owners} owner${car.previous_owners!==1?'s':''}`}
@@ -2917,7 +2944,7 @@ export default function CarDetailPage() {
               <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 14px', background: th.card, border:`1px solid ${th.border}`, borderRadius:9 }}>
                 <div style={{ display:'flex', alignItems:'center', gap:8 }}>
                   <Shield size={13} style={{ color: accent('#34d399', isXdrive) }} />
-                  <p style={{ fontSize:12, color: th.text, fontWeight:500, margin:0 }}>Warranty</p>
+                  <p style={{ fontSize:12, color: th.text, fontWeight:500, margin:0 }}>{t('cdp.warranty')}</p>
                 </div>
                 <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:10, fontWeight:600, color:accent('#34d399', isXdrive), whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />
                   {`${car.warranty_months} months`}
@@ -2926,12 +2953,12 @@ export default function CarDetailPage() {
               )}
               {Array.isArray(car.dealer_perks) && car.dealer_perks.length > 0 && (() => {
                 const PC = [
-                  { key:'part_exchange',    label:'Part Exchange',      color:'#60a5fa' },
-                  { key:'whatsapp_chat',    label:'WhatsApp Chat',      color:'#4ade80' },
-                  { key:'video_walkthrough',label:'Video Walkthrough',  color: isXdrive ? '#dc2626' : '#f87171' },
-                  { key:'warranty_incl',    label:'Warranty Included',  color:'#34d399' },
-                  { key:'verified_docs',    label:'Verified Docs',      color:'#4ade80' },
-                  { key:'book_viewing',     label:'Book a Viewing',     color:'#60a5fa' },
+                  { key:'part_exchange',    label: i18n.t('cdp.chipPartExchange'),      color:'#60a5fa' },
+                  { key:'whatsapp_chat',    label: i18n.t('cdp.chipWhatsAppChat'),      color:'#4ade80' },
+                  { key:'video_walkthrough',label: i18n.t('cdp.chipVideo'),  color: isXdrive ? '#dc2626' : '#f87171' },
+                  { key:'warranty_incl',    label: i18n.t('cdp.chipWarranty'),  color:'#34d399' },
+                  { key:'verified_docs',    label: i18n.t('cdp.chipVerifiedDocs'),      color:'#4ade80' },
+                  { key:'book_viewing',     label: i18n.t('cdp.chipBook'),     color:'#60a5fa' },
                 ].filter(p => car.dealer_perks.includes(p.key));
                 if (!PC.length) return null;
                 return (
@@ -2940,7 +2967,7 @@ export default function CarDetailPage() {
                     {PC.map(({ key, label, color }) => (
                       <div key={key} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 14px', background: th.card, border:`1px solid ${th.border}`, borderRadius:9 }}>
                         <p style={{ fontSize:12, color: th.text, fontWeight:500, margin:0 }}>{label}</p>
-                        <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:10, fontWeight:600, color:accent(color, isXdrive), whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />Available</span>
+                        <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:10, fontWeight:600, color:accent(color, isXdrive), whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />{t('cdp.available')}</span>
                       </div>
                     ))}
                   </>
@@ -2958,20 +2985,20 @@ export default function CarDetailPage() {
             const { pricePerLiter, fuelLabel, consumption, totalCost: totalFuelCost } = estimateFuelCost(cc, car.fuel_consumption, fuelDist);
             return (
               <div style={{ marginTop:32, paddingTop:28, borderTop:`1px solid ${th.border}` }}>
-                <p style={{ fontSize:10, textTransform:'uppercase', letterSpacing:'0.18em', color: th.textMuted, fontWeight:700, marginBottom:16 }}>Running Costs</p>
+                <p style={{ fontSize:10, textTransform:'uppercase', letterSpacing:'0.18em', color: th.textMuted, fontWeight:700, marginBottom:16 }}>{t('cdp.runningCosts')}</p>
                 {roadTax && (
                   <div style={{ marginBottom:10, padding:'12px 14px', background: th.card, border:`1px solid ${th.border}`, borderRadius:10 }}>
                     <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:3 }}>
                       <span style={{ fontSize:12, color: th.textSec }}>Road Tax (est.)</span>
                       <span style={{ fontSize:14, color: th.text, fontWeight:600 }}>RM {fmt(roadTax)}/yr</span>
                     </div>
-                    {cc > 0 && <p style={{ fontSize:10, color: th.textMuted, margin:0 }}>JPJ private saloon rate — {fmt(cc)}cc</p>}
+                    {cc > 0 && <p style={{ fontSize:10, color: th.textMuted, margin:0 }}>{i18n.t('cdp.jpjRate', { cc: fmt(cc) })}</p>}
                   </div>
                 )}
                 {car.co2_emissions && (
                   <div style={{ marginBottom:10 }}>
                     <div style={{ display:'flex', justifyContent:'space-between', marginBottom:8 }}>
-                      <span style={{ fontSize:12, color: th.textSec }}>CO₂ Emissions</span>
+                      <span style={{ fontSize:12, color: th.textSec }}>{t('cdp.coEmissions')}</span>
                       <span style={{ fontSize:13, color: th.text, fontWeight:600 }}>{car.co2_emissions} g/km</span>
                     </div>
                     <div style={{ display:'flex', gap:2, height:8, borderRadius:5, overflow:'hidden' }}>
@@ -2988,18 +3015,18 @@ export default function CarDetailPage() {
                 {insGrp && (
                   <div style={{ marginBottom:10 }}>
                     <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', padding:'12px 14px', background: th.card, border:`1px solid ${th.border}`, borderRadius:10, marginBottom:6 }}>
-                      <span style={{ fontSize:12, color: th.textSec }}>Insurance Group</span>
+                      <span style={{ fontSize:12, color: th.textSec }}>{t('cdp.insuranceGroup')}</span>
                       <span style={{ fontSize:14, color: th.text, fontWeight:600 }}>{insGrp} / 26</span>
                     </div>
                     <div style={{ background: th.card2, borderRadius:5, height:7, overflow:'hidden', marginBottom:4 }}>
                       <div style={{ width:`${Math.min(100,(insGrp/26)*100)}%`, height:'100%', background:`hsl(${Math.round(120-(insGrp/26)*120)},75%,50%)`, borderRadius:5 }} />
                     </div>
-                    <p style={{ fontSize:10, color: th.textMuted }}>{insGrp<=8?'Low cost to insure':insGrp<=16?'Moderate insurance cost':'Higher insurance cost'}</p>
+                    <p style={{ fontSize:10, color: th.textMuted }}>{insGrp<=8?i18n.t('cdp.insLow'):insGrp<=16?i18n.t('cdp.insMid'):i18n.t('cdp.insHigh')}</p>
                   </div>
                 )}
                 <div style={{ background: th.card, border:`1px solid ${th.border}`, borderRadius:10, padding:'14px 16px' }}>
                   <div style={{ display:'flex', justifyContent:'space-between', marginBottom:4 }}>
-                    <span style={{ fontSize:12, color: th.textSec }}>Range Calculator</span>
+                    <span style={{ fontSize:12, color: th.textSec }}>{t('cdp.rangeCalculator')}</span>
                     <span style={{ fontSize:10, color: th.textMuted }}>{fuelLabel} @ RM{pricePerLiter}/L</span>
                   </div>
                   <div style={{ display:'flex', alignItems:'baseline', gap:8, marginBottom:12 }}>
@@ -3021,16 +3048,16 @@ export default function CarDetailPage() {
           {/* Location */}
           {(car.city || car.state) && (
             <div style={{ marginTop:32, paddingTop:28, borderTop:`1px solid ${th.border}` }}>
-              <p style={{ fontSize:10, textTransform:'uppercase', letterSpacing:'0.18em', color: th.textMuted, fontWeight:700, marginBottom:14 }}>Location</p>
+              <p style={{ fontSize:10, textTransform:'uppercase', letterSpacing:'0.18em', color: th.textMuted, fontWeight:700, marginBottom:14 }}>{t('cdp.location')}</p>
               <div style={{ background: th.card, border:`1px solid ${th.border}`, borderRadius:10, padding:'16px', display:'flex', alignItems:'center', justifyContent:'space-between', gap:12 }}>
                 <div>
                   <p style={{ fontSize:14, color: th.text, fontWeight:600, margin:'0 0 3px' }}>{[car.city, car.state].filter(Boolean).join(', ')}</p>
-                  <p style={{ fontSize:11, color: th.textSec, margin:0 }}>Malaysia</p>
+                  <p style={{ fontSize:11, color: th.textSec, margin:0 }}>{t('cdp.malaysia')}</p>
                 </div>
                 <a href={`https://www.google.com/maps/search/${encodeURIComponent([car.city, car.state, 'Malaysia'].filter(Boolean).join(', '))}`}
                   target="_blank" rel="noopener noreferrer"
                   style={{ display:'inline-flex', alignItems:'center', gap:5, background: th.card2, border:`1px solid ${th.border}`, borderRadius:7, padding:'7px 12px', fontSize:11, color: th.textSec, textDecoration:'none', flexShrink:0 }}>
-                  <Eye size={12} /> View Map
+                  <Eye size={12} /> {t('cdp.viewMap')}
                 </a>
               </div>
             </div>
@@ -3042,12 +3069,12 @@ export default function CarDetailPage() {
           {/* FOR SALE BY — the seller, said once, after the car (owner,
               2026-11-03). Book / Contact are not repeated: the bottom bar is
               always on screen. */}
-          <h2 className="cdp-d-h2" style={{ color: th.text, marginTop:40 }}>For sale by</h2>
+          <h2 className="cdp-d-h2" style={{ color: th.text, marginTop:40 }}>{t('cdp.forSaleBy')}</h2>
           <div style={{ background: th.card, border:`1px solid ${th.border}`, borderRadius:14, padding:'20px' }}>
             {/* Dealer row */}
             {(() => {
               const isAgent = car.seller_role === 'salesman' || !!salesmanProfile;
-              const displayName = isAgent ? (salesmanProfile?.full_name || 'Agent') : (dealer ? dealerName : 'Seller');
+              const displayName = isAgent ? (salesmanProfile?.full_name || i18n.t('cdp.agentWord')) : (dealer ? dealerName : i18n.t('cdp.sellerWord'));
               const avatarSrc = isAgent ? salesmanProfile?.avatar_url : (dealer?.avatar_url || dealer?.site_logo_url);
               return (
                 <div style={{ display:'flex', alignItems:'center', gap:10 }}>
@@ -3066,7 +3093,7 @@ export default function CarDetailPage() {
                     </p>
                   </div>
                   <div style={{ textAlign:'right' }}>
-                    {listedDays !== null && <p style={{ fontSize:11, color: th.textMuted }}>{listedDays}d ago</p>}
+                    {listedDays !== null && <p style={{ fontSize:11, color: th.textMuted }}>{i18n.t('cdp.daysAgo', { count: listedDays })}</p>}
                     {viewCount > 0 && <p style={{ fontSize:11, color: th.textMuted, display:'flex', alignItems:'center', gap:3 }}><Eye size={10} /> {viewCount}</p>}
                   </div>
                 </div>
@@ -3156,18 +3183,18 @@ export default function CarDetailPage() {
               return (
                 <div className="cdp-g-actions">
                   <span className="cdp-g-pill">
-                    <HeartButton listingId={car?.id} size={17} idleColor="#0F172A" style={{ padding: 0 }} /> Save
+                    <HeartButton listingId={car?.id} size={17} idleColor="#0F172A" style={{ padding: 0 }} /> {t('cdp.save')}
                   </span>
                   <button
                     type="button"
                     className={`cdp-g-pill${inCmp ? " cdp-g-pill-on" : ""}`}
                     onClick={() => { if (!car?.id) return; inCmp ? removeFromCompare(car.id) : addToCompare(car.id); }}
-                    aria-label={inCmp ? "Remove from compare" : "Add to compare"}
+                    aria-label={inCmp ? i18n.t('cdp.removeCompare') : i18n.t('cdp.addCompare')}
                   >
-                    <ArrowLeftRight size={16} /> {inCmp ? "Comparing" : "Compare"}
+                    <ArrowLeftRight size={16} /> {inCmp ? i18n.t('cdp.comparing') : i18n.t('cdp.compare')}
                   </button>
-                  <button type="button" className="cdp-g-pill" onClick={handleShare} aria-label={shareCopied ? "Link copied" : "Share"}>
-                    {shareCopied ? <Check size={16} /> : <Share2 size={16} />} {shareCopied ? "Copied" : "Share"}
+                  <button type="button" className="cdp-g-pill" onClick={handleShare} aria-label={shareCopied ? i18n.t('cdp.linkCopied') : i18n.t('cdp.share')}>
+                    {shareCopied ? <Check size={16} /> : <Share2 size={16} />} {shareCopied ? i18n.t('cdp.copied') : i18n.t('cdp.share')}
                   </button>
                 </div>
               );
@@ -3271,7 +3298,7 @@ export default function CarDetailPage() {
                       fontWeight: 700,
                     }}
                   >
-                    Reserved
+                    {t('cdp.reserved')}
                   </span>
                 )}
                 {isHot && (
@@ -3288,7 +3315,7 @@ export default function CarDetailPage() {
                       fontWeight: 700,
                     }}
                   >
-                    Hot Deal
+                    {t('cdp.hotDeal')}
                   </span>
                 )}
                 {hasDocuments && (docsVerified ? (
@@ -3308,7 +3335,7 @@ export default function CarDetailPage() {
                       fontWeight: 700,
                     }}
                   >
-                    <BadgeCheck size={11} /> Verified Docs
+                    <BadgeCheck size={11} /> {t('cdp.verifiedDocs')}
                   </span>
                 ) : (
                   <span
@@ -3327,7 +3354,7 @@ export default function CarDetailPage() {
                       fontWeight: 700,
                     }}
                   >
-                    <FileText size={11} /> Docs on File
+                    <FileText size={11} /> {t('cdp.docsOnFile')}
                   </span>
                 ))}
               </div>
@@ -3341,7 +3368,7 @@ export default function CarDetailPage() {
             </div>
 
             {/* Description */}
-            <h2 className="cdp-d-h2" style={{ color: th.text }}>About this car</h2>
+            <h2 className="cdp-d-h2" style={{ color: th.text }}>{t('cdp.aboutThisCar')}</h2>
             <p
               style={{
                 fontSize: 14,
@@ -3352,7 +3379,7 @@ export default function CarDetailPage() {
               }}
             >
               {stripMd(car.specs) ||
-                `${car.year} ${car.brand} ${car.model}, ${fmt(car.mileage)} km, ${car.transmission}, ${car.fuel_type}, ${car.colour}.`}
+                `${car.year} ${car.brand} ${car.model}, ${fmt(car.mileage)} km, ${valLabel('trans', car.transmission)}, ${valLabel('fuel', car.fuel_type)}, ${valLabel('colour', car.colour)}.`}
             </p>
 
             <CarDetailsList rows={detailRows} th={th} />
@@ -3361,18 +3388,18 @@ export default function CarDetailPage() {
             {(() => {
               const tabs = [
                 ...(Array.isArray(car.included_services) && car.included_services.length > 0
-                  ? [{ key: "included", label: "What You Get" }]
+                  ? [{ key: "included", label: i18n.t('cdp.tabWhatYouGet') }]
                   : []),
                 ...(parseTags(car.features).length > 0
-                  ? [{ key: "features", label: "Features" }]
+                  ? [{ key: "features", label: i18n.t('cdp.tabFeatures') }]
                   : []),
                 ...(parseTags(car.options).length > 0
-                  ? [{ key: "options", label: "Options" }]
+                  ? [{ key: "options", label: i18n.t('cdp.tabOptions') }]
                   : []),
               ];
               // Specs moved into "Car details" above; mobile still uses the
               // shared detailTab state, so fall back to the first tab here.
-              const curTab = tabs.some((t) => t.key === detailTab) ? detailTab : tabs[0]?.key;
+              const curTab = tabs.some((tb) => tb.key === detailTab) ? detailTab : tabs[0]?.key;
               if (!tabs.length && !showConditionMap) return null;
               return (
                 <>
@@ -3384,29 +3411,29 @@ export default function CarDetailPage() {
                       borderBottom: "1px solid rgba(255,255,255,0.06)",
                     }}
                   >
-                    {tabs.map((t) => (
+                    {tabs.map((tb) => (
                       <button
-                        key={t.key}
-                        onClick={() => setDetailTab(t.key)}
+                        key={tb.key}
+                        onClick={() => setDetailTab(tb.key)}
                         style={{
                           background:
-                            curTab === t.key
+                            curTab === tb.key
                               ? "rgba(220,38,38,0.04)"
                               : "none",
                           border: "none",
-                          borderBottom: `2px solid ${curTab === t.key ? "#dc2626" : "transparent"}`,
-                          color: curTab === t.key ? "#dc2626" : th.textSec,
+                          borderBottom: `2px solid ${curTab === tb.key ? "#dc2626" : "transparent"}`,
+                          color: curTab === tb.key ? "#dc2626" : th.textSec,
                           padding: "10px 24px 12px",
                           marginBottom: -1,
                           fontSize: "13px",
-                          fontWeight: curTab === t.key ? 600 : 400,
+                          fontWeight: curTab === tb.key ? 600 : 400,
                           cursor: "pointer",
                           fontFamily: "var(--xd-font-body)",
                           transition: "all .2s",
                           letterSpacing: "0.05em",
                         }}
                       >
-                        {t.label}
+                        {tb.label}
                       </button>
                     ))}
                   </div>
@@ -3414,7 +3441,7 @@ export default function CarDetailPage() {
                   {curTab === "included" && (
                     <div>
                       <p style={{ fontSize: 12, color: th.textSec, marginBottom: 14, lineHeight: 1.6 }}>
-                        Included free with this car — no extra cost to you.
+                        {t('cdp.includedFreeWithThisCar')}
                       </p>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                         {car.included_services.map((svc, i) => {
@@ -3460,7 +3487,7 @@ export default function CarDetailPage() {
                             marginBottom: 14,
                           }}
                         >
-                          Condition Report
+                          {t('cdp.conditionReport')}
                         </p>
                         <div
                           style={{
@@ -3544,7 +3571,7 @@ export default function CarDetailPage() {
             {car.video_url && getEmbedUrl(car.video_url) && (
               <div style={{ marginTop: 40, paddingTop: 32, borderTop: '1px solid rgba(255,255,255,0.05)' }}>
                 <p style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.18em', color: th.textMuted, fontWeight: 700, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 7 }}>
-                  <PlayCircle size={13} style={{ color: '#dc2626' }} /> Watch Walkthrough
+                  <PlayCircle size={13} style={{ color: '#dc2626' }} /> {t('cdp.watchWalkthrough')}
                 </p>
                 <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0, borderRadius: 12, overflow: 'hidden', border: `1px solid ${th.border}` }}>
                   <iframe src={getEmbedUrl(car.video_url)} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} allowFullScreen title={`${car.year} ${car.brand} ${car.model} walkthrough`} />
@@ -3557,15 +3584,15 @@ export default function CarDetailPage() {
             <div style={{ marginTop: 40, paddingTop: 32, borderTop: `1px solid ${th.borderSec}` }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
                 <Shield size={13} style={{ color: '#dc2626' }} />
-                <p style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.18em', color: th.textMuted, fontWeight: 700 }}>Car History</p>
+                <p style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.18em', color: th.textMuted, fontWeight: 700 }}>{t('cdp.carHistory')}</p>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {[
-                  { key: 'registration_card', icon: <CreditCard size={15} />, label: 'Geran / Registration Card', sub: 'JPJ ownership record', okColor: '#38bdf8', okBorder: 'rgba(56,189,248,0.3)' },
-                  { key: 'puspakom', icon: <ShieldCheck size={15} />, label: 'Puspakom Inspection', sub: 'Structural & mechanical check', okColor: '#4ade80', okBorder: 'rgba(34,197,94,0.3)' },
-                  { key: 'service_history', icon: <FileText size={15} />, label: 'Service History', sub: 'Maintenance records', okColor: '#60a5fa', okBorder: 'rgba(96,165,250,0.3)' },
-                  { key: 'loan_clearance', icon: <BadgeCheck size={15} />, label: 'Loan Clearance', sub: 'No outstanding finance', okColor: '#34d399', okBorder: 'rgba(52,211,153,0.3)' },
-                  { key: 'ownership', icon: <Eye size={15} />, label: 'Ownership Docs', sub: 'VOC / transfer documents', okColor: '#fbbf24', okBorder: 'rgba(251,191,36,0.3)' },
+                  { key: 'registration_card', icon: <CreditCard size={15} />, label: i18n.t('cdp.docGeran'), sub: i18n.t('cdp.docSubJpj'), okColor: '#38bdf8', okBorder: 'rgba(56,189,248,0.3)' },
+                  { key: 'puspakom', icon: <ShieldCheck size={15} />, label: i18n.t('cdp.docPuspakom'), sub: i18n.t('cdp.docSubPuspakom'), okColor: '#4ade80', okBorder: 'rgba(34,197,94,0.3)' },
+                  { key: 'service_history', icon: <FileText size={15} />, label: i18n.t('cdp.docService'), sub: i18n.t('cdp.docSubService'), okColor: '#60a5fa', okBorder: 'rgba(96,165,250,0.3)' },
+                  { key: 'loan_clearance', icon: <BadgeCheck size={15} />, label: i18n.t('cdp.docLoanClearShort'), sub: i18n.t('cdp.docSubLoan'), okColor: '#34d399', okBorder: 'rgba(52,211,153,0.3)' },
+                  { key: 'ownership', icon: <Eye size={15} />, label: i18n.t('cdp.docOwnershipDocs'), sub: i18n.t('cdp.docSubOwnership'), okColor: '#fbbf24', okBorder: 'rgba(251,191,36,0.3)' },
                 ].map(({ key, icon, label, sub, okColor: baseColor, okBorder: baseBorder }) => {
                   const doc = car.car_documents?.find(d => d.type === key);
                   const isPusp = key === 'puspakom';
@@ -3592,7 +3619,7 @@ export default function CarDetailPage() {
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                           <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:11, fontWeight:600, color:available ? okColor : th.textSec, whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />
-                            {doc ? 'Available' : byDate ? 'Dates given' : geranNote ? 'Not available' : 'Not Provided'}
+                            {doc ? i18n.t('cdp.docAvailable') : byDate ? i18n.t('cdp.datesGiven') : geranNote ? i18n.t('cdp.docNotAvailable') : i18n.t('cdp.notProvided')}
                           </span>
                           {available && <ChevronDown size={15} style={{ color: okColor, transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s', flexShrink: 0 }} />}
                         </div>
@@ -3600,7 +3627,7 @@ export default function CarDetailPage() {
                       {isOpen && available && (
                         <div style={{ borderTop: `1px solid ${okBorder}40`, padding: '14px 16px', background: `${okColor}08` }}>
                           {doc ? (
-                            <p style={{ fontSize:12, color:okColor, margin:0, lineHeight:1.55 }}>On file with the seller. Ask them to walk you through it — the document itself is not published, because it carries the registered owner's name and IC.</p>
+                            <p style={{ fontSize:12, color:okColor, margin:0, lineHeight:1.55 }}>{t('cdp.onFileWithTheSeller')}</p>
                           ) : geranNote ? (
                             <p style={{ fontSize: 12, color: okColor, margin: 0 }}>{geranNote}</p>
                           ) : (
@@ -3623,13 +3650,13 @@ export default function CarDetailPage() {
                           <p style={{ fontSize: 13, color: th.textSec, fontWeight: 500, margin: 0 }}>{cfg.label}</p>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:11, fontWeight:600, color:cfg.color, whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />Available</span>
+                          <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:11, fontWeight:600, color:cfg.color, whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />{t('cdp.available')}</span>
                           <ChevronDown size={15} style={{ color: cfg.color, transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }} />
                         </div>
                       </div>
                       {isOpen && (
                         <div style={{ borderTop: `1px solid ${cfg.color}30`, padding: '12px 16px', background: `${cfg.color}08` }}>
-                          <p style={{ fontSize:12, color:cfg.color, margin:0, lineHeight:1.55 }}>On file with the seller. Ask them to walk you through it — the document itself is not published, because it carries the registered owner's name and IC.</p>
+                          <p style={{ fontSize:12, color:cfg.color, margin:0, lineHeight:1.55 }}>{t('cdp.onFileWithTheSeller')}</p>
                         </div>
                       )}
                     </div>
@@ -3640,8 +3667,8 @@ export default function CarDetailPage() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <Star size={15} style={{ color: '#fbbf24' }} />
                     <div>
-                      <p style={{ fontSize: 13, color: th.textSec, fontWeight: 500, margin: 0 }}>Previous Owners</p>
-                      {(car.registration_date || car.local_reg_date) && <p style={{ fontSize: 11, color: th.textMuted, margin: '2px 0 0' }}>Registered {new Date(car.registration_date || car.local_reg_date).toLocaleDateString('en-MY', { month: 'short', year: 'numeric' })}</p>}
+                      <p style={{ fontSize: 13, color: th.textSec, fontWeight: 500, margin: 0 }}>{t('cdp.previousOwners')}</p>
+                      {(car.registration_date || car.local_reg_date) && <p style={{ fontSize: 11, color: th.textMuted, margin: '2px 0 0' }}>{i18n.t('cdp.registeredOn', { date: new Date(car.registration_date || car.local_reg_date).toLocaleDateString('en-MY', { month: 'short', year: 'numeric' }) })}</p>}
                     </div>
                   </div>
                   <span style={{ fontSize: 13, color: th.text, fontWeight: 600 }}>
@@ -3654,8 +3681,8 @@ export default function CarDetailPage() {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <Shield size={15} style={{ color: accent('#34d399', isXdrive) }} />
                     <div>
-                      <p style={{ fontSize: 13, color: th.textSec, fontWeight: 500, margin: 0 }}>Warranty</p>
-                      <p style={{ fontSize: 11, color: th.textMuted, margin: '2px 0 0' }}>Included with purchase</p>
+                      <p style={{ fontSize: 13, color: th.textSec, fontWeight: 500, margin: 0 }}>{t('cdp.warranty')}</p>
+                      <p style={{ fontSize: 11, color: th.textMuted, margin: '2px 0 0' }}>{t('cdp.includedWithPurchase')}</p>
                     </div>
                   </div>
                   <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:11, fontWeight:600, color:accent('#34d399', isXdrive), whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />
@@ -3665,12 +3692,12 @@ export default function CarDetailPage() {
                 )}
                 {Array.isArray(car.dealer_perks) && car.dealer_perks.length > 0 && (() => {
                   const PERK_CFG = [
-                    { key: 'part_exchange',    label: 'Part Exchange',      color: '#60a5fa' },
-                    { key: 'whatsapp_chat',    label: 'WhatsApp Chat',      color: '#4ade80' },
-                    { key: 'video_walkthrough',label: 'Video Walkthrough',  color: isXdrive ? '#dc2626' : '#f87171' },
-                    { key: 'warranty_incl',    label: 'Warranty Included',  color: '#34d399' },
-                    { key: 'verified_docs',    label: 'Verified Docs',      color: '#4ade80' },
-                    { key: 'book_viewing',     label: 'Book a Viewing',     color: '#60a5fa' },
+                    { key: 'part_exchange',    label: i18n.t('cdp.chipPartExchange'),      color: '#60a5fa' },
+                    { key: 'whatsapp_chat',    label: i18n.t('cdp.chipWhatsAppChat'),      color: '#4ade80' },
+                    { key: 'video_walkthrough',label: i18n.t('cdp.chipVideo'),  color: isXdrive ? '#dc2626' : '#f87171' },
+                    { key: 'warranty_incl',    label: i18n.t('cdp.chipWarranty'),  color: '#34d399' },
+                    { key: 'verified_docs',    label: i18n.t('cdp.chipVerifiedDocs'),      color: '#4ade80' },
+                    { key: 'book_viewing',     label: i18n.t('cdp.chipBook'),     color: '#60a5fa' },
                   ].filter(p => car.dealer_perks.includes(p.key));
                   if (!PERK_CFG.length) return null;
                   return (
@@ -3679,7 +3706,7 @@ export default function CarDetailPage() {
                       {PERK_CFG.map(({ key, label, color }) => (
                         <div key={key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', background: th.card, border: `1px solid ${th.borderSec}`, borderRadius: 10 }}>
                           <p style={{ fontSize: 13, color: th.textSec, fontWeight: 500, margin: 0 }}>{label}</p>
-                          <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:11, fontWeight:600, color:accent(color, isXdrive), whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />Available</span>
+                          <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:11, fontWeight:600, color:accent(color, isXdrive), whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />{t('cdp.available')}</span>
                         </div>
                       ))}
                     </>
@@ -3701,20 +3728,20 @@ export default function CarDetailPage() {
               const { pricePerLiter: petrolPrice, fuelLabel, consumption, totalCost: totalFuelCost } = estimateFuelCost(cc, car.fuel_consumption, fuelDist);
               return (
                 <div style={{ marginTop: 40, paddingTop: 32, borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-                  <p style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.18em', color: th.textMuted, fontWeight: 700, marginBottom: 24 }}>Running Costs</p>
+                  <p style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.18em', color: th.textMuted, fontWeight: 700, marginBottom: 24 }}>{t('cdp.runningCosts')}</p>
                   {roadTax && (
                     <div style={{ marginBottom: 24, padding: '16px 18px', background: th.card, border: `1px solid ${th.borderSec}`, borderRadius: 12 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
                         <span style={{ fontSize: 13, color: th.textSec }}>Road Tax (estimated)</span>
                         <span style={{ fontSize: 15, color: th.text, fontWeight: 600 }}>RM {fmt(roadTax)} / year</span>
                       </div>
-                      <p style={{ fontSize: 11, color: th.textMuted, margin: 0 }}>JPJ private saloon rate — {fmt(cc)}cc</p>
+                      <p style={{ fontSize: 11, color: th.textMuted, margin: 0 }}>{i18n.t('cdp.jpjRate', { cc: fmt(cc) })}</p>
                     </div>
                   )}
                   {co2 && (
                     <div style={{ marginBottom: 24 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                        <span style={{ fontSize: 13, color: th.textSec }}>CO₂ Emissions</span>
+                        <span style={{ fontSize: 13, color: th.textSec }}>{t('cdp.coEmissions')}</span>
                         <span style={{ fontSize: 15, color: th.text, fontWeight: 600 }}>{co2} g/km</span>
                       </div>
                       <div style={{ display: 'flex', gap: 2, height: 10, borderRadius: 6, overflow: 'hidden' }}>
@@ -3739,20 +3766,20 @@ export default function CarDetailPage() {
                   {insGrp && (
                     <div style={{ marginBottom: 24 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                        <span style={{ fontSize: 13, color: th.textSec }}>Insurance Group</span>
+                        <span style={{ fontSize: 13, color: th.textSec }}>{t('cdp.insuranceGroup')}</span>
                         <span style={{ fontSize: 15, color: th.text, fontWeight: 600 }}>{insGrp} / 26</span>
                       </div>
                       <div style={{ background: th.inputBg, borderRadius: 6, height: 8, overflow: 'hidden' }}>
                         <div style={{ width: `${Math.min(100, (insGrp / 26) * 100)}%`, height: '100%', background: `hsl(${Math.round(120 - (insGrp / 26) * 120)}, 75%, 50%)`, borderRadius: 6 }} />
                       </div>
                       <p style={{ fontSize: 11, color: th.textMuted, marginTop: 5 }}>
-                        {insGrp <= 8 ? 'Low cost to insure' : insGrp <= 16 ? 'Moderate insurance cost' : 'Higher insurance cost'}
+                        {insGrp <= 8 ? i18n.t('cdp.insLow') : insGrp <= 16 ? i18n.t('cdp.insMid') : i18n.t('cdp.insHigh')}
                       </p>
                     </div>
                   )}
                   <div style={{ background: th.card, border: `1px solid ${th.borderSec}`, borderRadius: 12, padding: '18px 20px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                      <span style={{ fontSize: 13, color: th.textSec }}>Range Calculator</span>
+                      <span style={{ fontSize: 13, color: th.textSec }}>{t('cdp.rangeCalculator')}</span>
                       <span style={{ fontSize: 10, color: th.textMuted }}>{fuelLabel} @ RM {petrolPrice}/L</span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 14 }}>
@@ -3777,7 +3804,7 @@ export default function CarDetailPage() {
             {/* ── LOCATION ── */}
             {(car.city || car.state) && (
               <div style={{ marginTop: 40, paddingTop: 32, borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-                <p style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.18em', color: th.textMuted, fontWeight: 700, marginBottom: 16 }}>Location</p>
+                <p style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.18em', color: th.textMuted, fontWeight: 700, marginBottom: 16 }}>{t('cdp.location')}</p>
                 <div style={{ background: th.card, border: `1px solid ${th.borderSec}`, borderRadius: 12, padding: '20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
                   <div>
                     <p style={{ fontSize: 16, color: th.text, fontWeight: 600, margin: '0 0 4px' }}>{[car.city, car.state].filter(Boolean).join(', ')}</p>
@@ -3786,10 +3813,10 @@ export default function CarDetailPage() {
                   <a href={`https://www.google.com/maps/search/${encodeURIComponent([car.city, car.state, 'Malaysia'].filter(Boolean).join(', '))}`}
                     target="_blank" rel="noopener noreferrer"
                     style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: th.inputBg, border: `1px solid ${th.inputBorder}`, borderRadius: 8, padding: '8px 14px', fontSize: 12, color: th.textSec, textDecoration: 'none', flexShrink: 0, letterSpacing: '0.03em' }}>
-                    <Eye size={13} /> View on Map
+                    <Eye size={13} /> {t('cdp.viewOnMap')}
                   </a>
                 </div>
-                <p style={{ fontSize: 11, color: th.textMuted, marginTop: 8 }}>Approximate area only — confirm address when enquiring.</p>
+                <p style={{ fontSize: 11, color: th.textMuted, marginTop: 8 }}>{t('cdp.approximateAreaOnlyConfirmAddress')}</p>
               </div>
             )}
 
@@ -3816,7 +3843,7 @@ export default function CarDetailPage() {
             {/* SELLER — first, as the card's heading */}
             {(() => {
               const isAgent = car.seller_role === 'salesman' || !!salesmanProfile;
-              const displayName = isAgent ? (salesmanProfile?.full_name || 'Agent') : (dealer ? dealerName : 'Seller');
+              const displayName = isAgent ? (salesmanProfile?.full_name || i18n.t('cdp.agentWord')) : (dealer ? dealerName : i18n.t('cdp.sellerWord'));
               const avatarSrc = isAgent ? salesmanProfile?.avatar_url : (dealer?.avatar_url || dealer?.site_logo_url);
               return (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -3841,7 +3868,7 @@ export default function CarDetailPage() {
                       aria-label={`${displayName} showroom`}
                       style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5, color: th.text, fontWeight: 600, textDecoration: 'none', flexShrink: 0, padding: '7px 10px', borderRadius: 8, border: `1px solid ${th.inputBorder}` }}
                     >
-                      Showroom <ExternalLink size={12} />
+                      {t('cdp.showroom')} <ExternalLink size={12} />
                     </a>
                   )}
                 </div>
@@ -3856,7 +3883,7 @@ export default function CarDetailPage() {
               style={{ width: '100%', background: '#dc2626', color: 'white', border: 'none', borderRadius: 10, padding: 14, fontWeight: 700, fontSize: 14, cursor: 'pointer', fontFamily: "var(--xd-font-body)", letterSpacing: '0.02em', boxShadow: '0 1px 2px rgba(15,23,42,0.08)', transition: 'background .15s' }}
               onPointerEnter={e => { if (e.pointerType !== 'mouse') return; e.currentTarget.style.background = '#b91c1c'; }}
               onMouseLeave={(e) => { e.currentTarget.style.background = '#dc2626'; }}>
-              Book a Viewing
+              {t('cdp.bookAViewing')}
             </button>
             )}
             {/* RAPTOR-6 — same single Contact button as the mobile bar. Both
@@ -3961,12 +3988,12 @@ export default function CarDetailPage() {
           <div className="cdp-lb-overlay"
             onClick={e => { if (e.target === e.currentTarget) closeLb(); }}
             onMouseMove={lbMouseMove} onMouseUp={lbMouseUp} onMouseLeave={lbMouseUp}>
-            <button className="cdp-lb-close" onClick={closeLb} aria-label="Close"><X size={18} /></button>
+            <button className="cdp-lb-close" onClick={closeLb} aria-label={t('cdp.close')}><X size={18} /></button>
             {imgCount > 1 && <span className="cdp-lb-counter">{activeIdx + 1} / {imgCount}</span>}
             {imgCount > 1 && (
               <>
-                <button className="cdp-lb-arrow cdp-lb-arrow-l" onClick={() => go(prevIdx, 'prev')} aria-label="Previous"><ChevronLeft size={22} /></button>
-                <button className="cdp-lb-arrow cdp-lb-arrow-r" onClick={() => go(nextIdx, 'next')} aria-label="Next"><ChevronRight size={22} /></button>
+                <button className="cdp-lb-arrow cdp-lb-arrow-l" onClick={() => go(prevIdx, 'prev')} aria-label={t('cdp.previous')}><ChevronLeft size={22} /></button>
+                <button className="cdp-lb-arrow cdp-lb-arrow-r" onClick={() => go(nextIdx, 'next')} aria-label={t('cdp.next')}><ChevronRight size={22} /></button>
               </>
             )}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%', cursor: lbZoom > 1 ? (lbDrag.current.active ? 'grabbing' : 'grab') : 'default', overflow: 'hidden' }}
@@ -3983,12 +4010,12 @@ export default function CarDetailPage() {
               />
             </div>
             <div className="cdp-lb-zoom-bar">
-              <button className="cdp-lb-zoom-btn" onClick={() => { setLbZoom(z => Math.max(0.5, z - 0.25)); setLbPan({ x: 0, y: 0 }); }} aria-label="Zoom out"><ZoomOut size={16} /></button>
+              <button className="cdp-lb-zoom-btn" onClick={() => { setLbZoom(z => Math.max(0.5, z - 0.25)); setLbPan({ x: 0, y: 0 }); }} aria-label={t('cdp.zoomOut')}><ZoomOut size={16} /></button>
               <span className="cdp-lb-zoom-label">{Math.round(lbZoom * 100)}%</span>
-              <button className="cdp-lb-zoom-btn" onClick={() => setLbZoom(z => Math.min(5, z + 0.25))} aria-label="Zoom in"><ZoomIn size={16} /></button>
+              <button className="cdp-lb-zoom-btn" onClick={() => setLbZoom(z => Math.min(5, z + 0.25))} aria-label={t('cdp.zoomIn')}><ZoomIn size={16} /></button>
               <div style={{ width: 1, height: 14, background: 'rgba(255,255,255,0.15)', margin: '0 2px' }} />
               <button className="cdp-lb-zoom-btn" onClick={() => { setLbZoom(1); setLbPan({ x: 0, y: 0 }); }}
-                style={{ fontSize: 11, fontFamily: "var(--xd-font-body)", color: 'rgba(255,255,255,0.5)', letterSpacing: '0.05em' }}>Reset</button>
+                style={{ fontSize: 11, fontFamily: "var(--xd-font-body)", color: 'rgba(255,255,255,0.5)', letterSpacing: '0.05em' }}>{t('cdp.reset')}</button>
             </div>
           </div>
         )}
@@ -4009,7 +4036,7 @@ export default function CarDetailPage() {
       <div className="cdp-mobile-bar">
         <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:2, padding:'0 4px', flexShrink:0 }}>
           <HeartButton listingId={car?.id} size={20} style={isXdrive ? { color: 'rgba(0,0,0,0.5)' } : undefined} />
-          <span style={{ fontSize:9, color: isXdrive ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.35)', fontFamily:"var(--xd-font-body)" }}>Save</span>
+          <span style={{ fontSize:9, color: isXdrive ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.35)', fontFamily:"var(--xd-font-body)" }}>{t('cdp.save')}</span>
         </div>
         {/* Compare moved up beside the calculator in the title strip so it isn't
             missed; kept out of this bar to avoid duplicating it. */}
@@ -4023,7 +4050,7 @@ export default function CarDetailPage() {
             onCall={handleCall} callLoading={callLoading} showCall={hasContact} />
         </div>
         {!isOwnListing && (
-        <button className="cdp-mobile-bar-book xd-crimson-fill" onClick={handleBookingClick}>Book a Viewing</button>
+        <button className="cdp-mobile-bar-book xd-crimson-fill" onClick={handleBookingClick}>{t('cdp.bookAViewing')}</button>
         )}
       </div>
 
@@ -4037,21 +4064,21 @@ export default function CarDetailPage() {
             <div style={{ height:3, background:'linear-gradient(to right,#fbbf24,#f59e0b)', borderRadius:'20px 20px 0 0', margin:'-28px -28px 24px' }} />
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', marginBottom:16 }}>
               <div>
-                <p style={{ fontSize:10, letterSpacing:'0.18em', textTransform:'uppercase', color:'#fbbf24', fontWeight:700, margin:'0 0 4px', fontFamily:"var(--xd-font-body)" }}>Status Update</p>
-                <h2 style={{ fontSize:'1.8rem', fontFamily:"'Bebas Neue',sans-serif", letterSpacing:'0.06em', color: th.text, margin:0, lineHeight:1 }}>Car Reserved</h2>
+                <p style={{ fontSize:10, letterSpacing:'0.18em', textTransform:'uppercase', color:'#fbbf24', fontWeight:700, margin:'0 0 4px', fontFamily:"var(--xd-font-body)" }}>{t('cdp.statusUpdate')}</p>
+                <h2 style={{ fontSize:'1.8rem', fontFamily:"'Bebas Neue',sans-serif", letterSpacing:'0.06em', color: th.text, margin:0, lineHeight:1 }}>{t('cdp.carReserved')}</h2>
               </div>
               <button onClick={() => setShowReservedPopup(false)} style={{ background:'none', border:'none', cursor:'pointer', color: th.textMuted, padding:4 }}>
                 <X size={20} />
               </button>
             </div>
             <p style={{ fontSize:14, color: th.textSec, lineHeight:1.6, margin:'0 0 24px', fontFamily:"var(--xd-font-body)" }}>
-              This car is currently reserved. WhatsApp the seller for confirmation or to find out when it becomes available.
+              {t('cdp.thisCarIsCurrentlyReserved')}
             </p>
             <button
               onClick={() => { setShowReservedPopup(false); handleWhatsApp(); }}
               style={{ width:'100%', background:'#16a34a', color:'#fff', border:'none', borderRadius:10, padding:'14px', fontWeight:700, fontSize:14, cursor:'pointer', fontFamily:"var(--xd-font-body)", letterSpacing:'0.02em' }}
             >
-              WhatsApp Seller
+              {t('cdp.whatsappSeller')}
             </button>
           </div>
         </div>
@@ -4063,16 +4090,16 @@ export default function CarDetailPage() {
           onClick={e => { if (e.target === e.currentTarget) setShowEnquiryModal(false); }}>
           <div style={{ background: th.card, border: `1px solid ${th.border}`, borderRadius: '20px' }} className="p-6 w-full max-w-sm">
             <h3 className="font-semibold text-lg mb-1" style={{ color: th.text }}>
-              {enquiryTarget?.name ? `Contact ${enquiryTarget.name}` : 'Contact Dealer'}
+              {enquiryTarget?.name ? i18n.t('cdp.contactName', { name: enquiryTarget.name }) : i18n.t('cdp.contactDealer')}
             </h3>
             <p className="text-sm mb-4" style={{ color: th.textMuted }}>
               {enquiryTarget?.name
-                ? `Enter your details to continue to ${enquiryTarget.name} on WhatsApp`
-                : 'Enter your details to continue to WhatsApp'}
+                ? i18n.t('cdp.enterDetailsNamed', { name: enquiryTarget.name })
+                : i18n.t('cdp.enterDetails')}
             </p>
             <input
-              placeholder="Your name"
-              aria-label="Your name"
+              placeholder={t('cdp.yourName')}
+              aria-label={t('cdp.yourName')}
               value={enquiryForm.name}
               onChange={e => setEnquiryForm(p => ({ ...p, name: e.target.value }))}
               onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('cdp-enq-phone')?.focus(); } }}
@@ -4081,8 +4108,8 @@ export default function CarDetailPage() {
             />
             <PhoneInput
               id="cdp-enq-phone"
-              placeholder="Phone number (optional)"
-              aria-label="Phone number"
+              placeholder={i18n.t('cdp.phoneOptional')}
+              aria-label={t('cdp.phoneNumber')}
               value={enquiryForm.phone}
               onChange={v => setEnquiryForm(p => ({ ...p, phone: v }))}
               onKeyDown={e => { if (e.key === 'Enter' && enquiryForm.name) { e.preventDefault(); handleEnquirySubmit(); } }}
@@ -4093,7 +4120,7 @@ export default function CarDetailPage() {
             />
             <select
               value={enquiryForm.state}
-              aria-label="Your state"
+              aria-label={t('cdp.yourState')}
               onChange={e => setEnquiryForm(p => ({ ...p, state: e.target.value }))}
               onFocus={() => setFocused('enq_state')} onBlur={() => setFocused(null)}
               style={{ ...inputStyle(focusedField === 'enq_state', th), cursor: 'pointer', marginBottom: 16 }}
@@ -4105,7 +4132,7 @@ export default function CarDetailPage() {
             </select>
             <Turnstile onToken={setEnquiryToken} action="enquiry" className="cdp-enq-turnstile" />
             <p style={{ fontSize: 11, color: th.textMuted, lineHeight: 1.5, marginTop: 8 }}>
-              By continuing, you agree to our <button type="button" onClick={() => setLegalDoc('privacy')} style={{ background: 'none', border: 'none', padding: 0, color: '#dc2626', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>Privacy Policy</button> and to being contacted about your enquiry.
+              {t('cdp.byContinuingYouAgreeTo')} <button type="button" onClick={() => setLegalDoc('privacy')} style={{ background: 'none', border: 'none', padding: 0, color: '#dc2626', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>{t('cdp.privacyPolicy')}</button> {t('cdp.andToBeingContactedAbout')}
             </p>
             <button
               onClick={handleEnquirySubmit}
@@ -4113,10 +4140,10 @@ export default function CarDetailPage() {
               className="w-full bg-green-600 hover:bg-green-500 disabled:opacity-50 text-white font-semibold py-3 rounded-lg text-sm"
               style={{ borderTop: '2px solid #16a34a', letterSpacing: '0.02em', marginTop: 4 }}
             >
-              {enquirySubmitting ? 'Opening WhatsApp...' : 'Continue to WhatsApp'}
+              {enquirySubmitting ? i18n.t('cdp.openingWa') : i18n.t('cdp.continueWa')}
             </button>
             <button onClick={() => setShowEnquiryModal(false)} className="w-full mt-2 text-sm py-2" style={{ color: th.textMuted }}>
-              Cancel
+              {t('cdp.cancel')}
             </button>
           </div>
         </div>
@@ -4150,8 +4177,8 @@ export default function CarDetailPage() {
               {/* header */}
               <div style={{ padding:'24px 28px 0', display:'flex', alignItems:'flex-start', justifyContent:'space-between' }}>
                 <div>
-                  <p style={{ fontSize:10, letterSpacing:'0.18em', textTransform:'uppercase', color:'#dc2626', fontWeight:700, margin:0, fontFamily:"var(--xd-font-body)" }}>Schedule a Visit</p>
-                  <h2 style={{ fontSize:'2.1rem', fontFamily:"'Bebas Neue',sans-serif", letterSpacing:'0.06em', color:th.text, margin:'4px 0 3px', lineHeight:1 }}>Book a Viewing</h2>
+                  <p style={{ fontSize:10, letterSpacing:'0.18em', textTransform:'uppercase', color:'#dc2626', fontWeight:700, margin:0, fontFamily:"var(--xd-font-body)" }}>{t('cdp.scheduleAVisit')}</p>
+                  <h2 style={{ fontSize:'2.1rem', fontFamily:"'Bebas Neue',sans-serif", letterSpacing:'0.06em', color:th.text, margin:'4px 0 3px', lineHeight:1 }}>{t('cdp.bookAViewing')}</h2>
                   <p style={{ fontSize:12, color:th.textMuted, margin:0, fontFamily:"var(--xd-font-body)" }}>{car?.year} {car?.brand} {car?.model}</p>
                 </div>
                 <button
@@ -4167,14 +4194,14 @@ export default function CarDetailPage() {
                   <div style={{ width:60, height:60, borderRadius:'50%', background:'rgba(34,197,94,0.08)', border:'1px solid rgba(34,197,94,0.2)', display:'flex', alignItems:'center', justifyContent:'center', margin:'0 auto 20px' }}>
                     <Check size={26} color="#4ade80" strokeWidth={2.5} />
                   </div>
-                  <h3 style={{ fontSize:18, fontWeight:700, color:th.text, margin:'0 0 8px', fontFamily:"var(--xd-font-body)" }}>Viewing Requested</h3>
-                  <p style={{ fontSize:13, color:th.textMuted, margin:'0 0 4px', fontFamily:"var(--xd-font-body)" }}>Your slot is held, pending the seller's confirmation.</p>
-                  <p style={{ fontSize:13, color:th.textMuted, margin:'0 0 32px', fontFamily:"var(--xd-font-body)" }}>They'll confirm on WhatsApp shortly — please keep the time free.</p>
+                  <h3 style={{ fontSize:18, fontWeight:700, color:th.text, margin:'0 0 8px', fontFamily:"var(--xd-font-body)" }}>{t('cdp.viewingRequested')}</h3>
+                  <p style={{ fontSize:13, color:th.textMuted, margin:'0 0 4px', fontFamily:"var(--xd-font-body)" }}>{t('cdp.yourSlotIsHeldPending')}</p>
+                  <p style={{ fontSize:13, color:th.textMuted, margin:'0 0 32px', fontFamily:"var(--xd-font-body)" }}>{t('cdp.theyLlConfirmOnWhatsapp')}</p>
                   <button
                     onClick={() => setShowBookingModal(false)}
                     style={{ background:'#dc2626', color:'white', border:'none', borderRadius:10, padding:'12px 36px', fontWeight:700, fontSize:14, cursor:'pointer', fontFamily:"var(--xd-font-body)", letterSpacing:'0.02em' }}
                   >
-                    Done
+                    {t('cdp.done')}
                   </button>
                 </div>
               ) : (
@@ -4184,7 +4211,7 @@ export default function CarDetailPage() {
                       before handleBook, so two validators would disagree. */}
                   <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:10, marginBottom:0 }}>
                     <div style={{ minWidth:0 }}>
-                      <input id="cdp-bk-name" type="text" placeholder="Your name" aria-label="Your name" required
+                      <input id="cdp-bk-name" type="text" placeholder={t('cdp.yourName')} aria-label={t('cdp.yourName')} required
                         aria-invalid={!!bookErrors.name}
                         aria-describedby={bookErrors.name ? 'cdp-bk-name-err' : undefined}
                         value={form.name}
@@ -4194,7 +4221,7 @@ export default function CarDetailPage() {
                       <FieldError id="cdp-bk-name-err" msg={bookErrors.name} th={th} />
                     </div>
                     <div style={{ minWidth:0 }}>
-                      <PhoneInput id="cdp-bk-phone" aria-label="Phone number" required
+                      <PhoneInput id="cdp-bk-phone" aria-label={t('cdp.phoneNumber')} required
                         aria-describedby={bookErrors.phone ? 'cdp-bk-phone-err' : undefined}
                         value={form.phone}
                         onChange={v => { setForm(f => ({...f, phone: v})); clearBookError('phone'); }}
@@ -4216,20 +4243,20 @@ export default function CarDetailPage() {
                     />
                     <FieldError id="cdp-bk-slot-err" msg={bookErrors.slot} th={th} />
                   </div>
-                  <select id="cdp-bk-timeline" aria-label="When are you looking to buy?" required
+                  <select id="cdp-bk-timeline" aria-label={t('cdp.whenAreYouLookingTo')} required
                     aria-invalid={!!bookErrors.timeline}
                     aria-describedby={bookErrors.timeline ? 'cdp-bk-timeline-err' : undefined}
                     value={form.timeline}
                     onChange={e => { setForm(f => ({...f, timeline: e.target.value})); clearBookError('timeline'); }}
                     onFocus={() => setFocused('bk_timeline')} onBlur={() => setFocused(null)}
                     style={bkStyle('timeline', 'bk_timeline', { cursor:'pointer', width:'100%' })}>
-                    <option value="" style={{ background: th.card }}>When are you looking to buy?</option>
+                    <option value="" style={{ background: th.card }}>{t('cdp.whenAreYouLookingTo')}</option>
                     {BUYING_INTENT.map(o => (
                       <option key={o.v} value={o.v} style={{ background: th.card }}>{o.l}</option>
                     ))}
                   </select>
                   <FieldError id="cdp-bk-timeline-err" msg={bookErrors.timeline} th={th} />
-                  <select aria-label="Your state" value={form.state}
+                  <select aria-label={t('cdp.yourState')} value={form.state}
                     onChange={e => setForm(f => ({...f, state: e.target.value}))}
                     onFocus={() => setFocused('bk_state')} onBlur={() => setFocused(null)}
                     style={{ ...inputStyle(focusedField === 'bk_state', th), cursor:'pointer', width:'100%' }}>
@@ -4238,7 +4265,7 @@ export default function CarDetailPage() {
                       <option key={s} value={s} style={{ background: th.card }}>{s}</option>
                     ))}
                   </select>
-                  <textarea placeholder="Notes (optional)" aria-label="Notes (optional)" rows={2} value={form.notes}
+                  <textarea placeholder={i18n.t('cdp.notesOptional')} aria-label={i18n.t('cdp.notesOptional')} rows={2} value={form.notes}
                     onChange={e => setForm(f => ({...f, notes: e.target.value}))}
                     onFocus={() => setFocused('bk_notes')} onBlur={() => setFocused(null)}
                     style={{ ...inputStyle(focusedField === 'bk_notes', th), resize:'none', width:'100%' }} />
@@ -4255,7 +4282,7 @@ export default function CarDetailPage() {
                         {bookingConsent.appear && <Check size={11} color="white" strokeWidth={3} />}
                       </div>
                       <span style={{ fontSize:12, color:th.textSec, fontFamily:"var(--xd-font-body)", lineHeight:1.5 }}>
-                        This is a real commitment — I will show up for this viewing at the time I picked
+                        {t('cdp.thisIsARealCommitment')}
                       </span>
                     </label>
                     <label
@@ -4268,7 +4295,7 @@ export default function CarDetailPage() {
                         {bookingConsent.whatsapp && <Check size={11} color="white" strokeWidth={3} />}
                       </div>
                       <span style={{ fontSize:12, color:th.textSec, fontFamily:"var(--xd-font-body)", lineHeight:1.5 }}>
-                        I agree to receive a WhatsApp confirmation message
+                        {t('cdp.iAgreeToReceiveA')}
                       </span>
                     </label>
                     <div style={{ marginTop: bookErrors.consent ? 10 : 0 }}>
@@ -4277,7 +4304,7 @@ export default function CarDetailPage() {
                   </div>
 
                   <p style={{ fontSize:11, color:th.textMuted, lineHeight:1.5, marginBottom:10 }}>
-                    By continuing, you agree to our <button type="button" onClick={() => setLegalDoc('privacy')} style={{ background: 'none', border: 'none', padding: 0, color: '#dc2626', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>Privacy Policy</button> and to being contacted about your booking.
+                    {t('cdp.byContinuingYouAgreeTo')} <button type="button" onClick={() => setLegalDoc('privacy')} style={{ background: 'none', border: 'none', padding: 0, color: '#dc2626', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>{t('cdp.privacyPolicy')}</button> {t('cdp.andToBeingContactedAbout2')}
                   </p>
 
                   {/* Enabled unless a request is already in flight: tapping it is
@@ -4303,11 +4330,11 @@ export default function CarDetailPage() {
                       boxShadow:'0 4px 20px rgba(220,38,38,0.25)',
                     }}
                   >
-                    {submitting ? 'Sending your request…' : (!form.date || !form.time) ? 'Pick a date & time' : 'Request This Viewing'}
+                    {submitting ? i18n.t('cdp.sendingReq') : (!form.date || !form.time) ? i18n.t('cdp.pickDateTime') : i18n.t('cdp.requestViewing')}
                   </button>
                   {sendSlow && (
                     <p role="status" style={{ fontSize:12, color:th.textMuted, textAlign:'center', margin:'10px 0 0', lineHeight:1.5 }}>
-                      Still sending, the connection is slow. Keep this page open.
+                      {t('cdp.stillSendingTheConnectionIs')}
                     </p>
                   )}
                 </form>

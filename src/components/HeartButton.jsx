@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Heart } from 'lucide-react';
 import { useSavedCars } from '../hooks/useSavedCars';
 
 export default function HeartButton({ listingId, size = 20, style, idleColor = 'rgba(255,255,255,0.5)' }) {
   const { isSaved, toggleSave } = useSavedCars();
+  const { t } = useTranslation();
   const [bounce, setBounce] = useState(false);
   const saved = isSaved(listingId);
 
@@ -44,7 +46,7 @@ export default function HeartButton({ listingId, size = 20, style, idleColor = '
           lineHeight: 1,
           ...style,
         }}
-        aria-label={saved ? 'Remove from saved' : 'Save listing'}
+        aria-label={saved ? t('card.removeSaved') : t('card.saveListing')}
       >
         <Heart
           size={size}

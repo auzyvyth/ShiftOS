@@ -12,8 +12,14 @@ export const HIDDEN_PRICE_TEXT_MS = 'Hubungi untuk pertanyaan';
 export const HIDDEN_PRICE_SHORT = 'Enquire'; // compact spots: car page top bar, gallery, compare, crawler lists
 // On a car CARD the word sits where the price is, in the price's red (owner, 2026-12-02).
 export const HIDDEN_PRICE_CARD = 'Enquire';
+export const HIDDEN_PRICE_SHORT_MS = 'Tanya';
+export const HIDDEN_PRICE_CARD_MS = 'Tanya';
 
-export const hiddenPriceText = (lang) => (lang === 'ms' ? HIDDEN_PRICE_TEXT_MS : HIDDEN_PRICE_TEXT);
+// Malay first (owner, 2026-12-02): lang is 'ms' or 'en'; anything else reads as English.
+const isMs = (lang) => String(lang || '').startsWith('ms');
+export const hiddenPriceText = (lang) => (isMs(lang) ? HIDDEN_PRICE_TEXT_MS : HIDDEN_PRICE_TEXT);
+export const hiddenPriceShort = (lang) => (isMs(lang) ? HIDDEN_PRICE_SHORT_MS : HIDDEN_PRICE_SHORT);
+export const hiddenPriceCard = (lang) => (isMs(lang) ? HIDDEN_PRICE_CARD_MS : HIDDEN_PRICE_CARD);
 
 // The price a PUBLIC surface may show, or null. Also honours the flag itself, so a
 // public surface that happens to read car_listings directly still never shows it.
