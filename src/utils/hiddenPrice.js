@@ -25,7 +25,5 @@ export function publicPrice(car) {
 
 export const isPriceHidden = (car) => publicPrice(car) == null;
 
-// The switch in CarForm stays OFF until migration 20261203a (the hide_price column)
-// is applied: before it, saving the key fails. Flip to true in the SAME release that
-// applies the migration. The public side needs no switch: it only reacts to a missing price.
-export const HIDE_PRICE_LIVE = false;
+// The CarForm switch (dealer side only) sends hide_price only when ticked or already on the car,
+// so it is safe before migration 20261203a; ticking it before then says "switches on tonight".

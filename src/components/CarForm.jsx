@@ -52,7 +52,6 @@ import QuickCarFlow from "./carform/QuickCarFlow";
 import NewCarForm from "./newcar/NewCarForm";
 import CarKindChooser from "./newcar/CarKindChooser";
 import { PRIVATE_CAR_LIMIT, isPrivateLimitError } from "../utils/privateCars";
-import { HIDE_PRICE_LIVE } from "../utils/hiddenPrice";
 import QuickSteps, { Tile, BigNumber, fmtNum } from "./carform/QuickSteps";
 import { getListingGaps } from "../utils/listingCompleteness";
 import { TRUST_DOCS, TRUST_DOC_KEYS, GERAN_REASONS, getTrustTier } from "../utils/trustDocs";
@@ -974,7 +973,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   // PRICE-HIDE (owner, 2026-12-02): the dealer side can hide a used/recon car's
   // price from buyers (public_car_listings nulls it; hiddenPrice.js). Never on a
   // new-car card, never offered to salesmen.
-  const canHidePrice = HIDE_PRICE_LIVE && profile?.role !== "salesman" && !isNewCar;
+  const canHidePrice = profile?.role !== "salesman" && !isNewCar;
   const costOptional = costHidden || (!!listing && !(profile?.role === "salesman" && !profile?.dealer_id));
   const geranSatisfied = isNewCar || !!docInSlot("registration_card") || !!form.geranReason;
   // 5 photos for a new listing; an edit of an older car keeps its own count.
@@ -2073,7 +2072,9 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
         base_price: basePrice,
         selling_price: sellingPrice,
         // PRICE-HIDE: sent only where the switch shows, so other forms never touch it.
-        ...(canHidePrice ? { hide_price: !!form.hidePrice } : {}),
+        // Sent only when ticked, or when the car already carries the column, so a save never
+        // names hide_price before migration 20261203a exists (staging shares the live database).
+        ...(canHidePrice && (form.hidePrice || (listing && "hide_price" in listing)) ? { hide_price: !!form.hidePrice } : {}),
         // original_price is deliberately absent, not null. This payload is used
         // for updates too, and an absent key leaves the stored value alone —
         // sending null would wipe a genuine price drop recorded by
@@ -2261,6 +2262,9 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       // account/permission problem (see uploadImages).
       if (err?.__imageUpload) {
         showSaveError(t("carForm.removePhotoRetry", { msg }));
+      } else if (msg.includes("hide_price")) {
+        // Migration 20261203a not applied yet: the switch has no column to land in.
+        showSaveError(t("carForm.hidePriceNotYet"));
       } else if (isChassisDupError(err)) {
         showSaveError(chassisDupMessage(err));
       } else if (isPrivateLimitError(err)) {
