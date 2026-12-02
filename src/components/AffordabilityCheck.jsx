@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import { Wallet, X, MessageCircle } from 'lucide-react';
 import { calcMonthly } from '../utils/financing';
 import { computeAffordability } from '../utils/affordability';
@@ -37,8 +38,9 @@ export default function AffordabilityCheck({
   carName,
   isLight = false,
   onTalkToSeller,
-  talkToSellerLabel = 'Talk to the seller',
+  talkToSellerLabel,
 }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [income, setIncome] = useState('');
   const [commitments, setCommitments] = useState('');
@@ -87,11 +89,11 @@ export default function AffordabilityCheck({
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', padding: '18px 20px 4px' }}>
           <div>
             <p style={{ display: 'flex', alignItems: 'center', gap: 7, color: c.text, fontWeight: 700, fontSize: 15, margin: '0 0 3px' }}>
-              <Wallet size={16} style={{ color: '#dc2626' }} /> Can I afford this?
+              <Wallet size={16} style={{ color: '#dc2626' }} /> {t('afc.title')}
             </p>
             {carName && <p style={{ color: c.sub, fontSize: 12, margin: 0 }}>{carName}</p>}
           </div>
-          <button onClick={close} aria-label="Close" style={{ background: 'none', border: 'none', color: c.sub, cursor: 'pointer', padding: 4, flexShrink: 0 }}>
+          <button onClick={close} aria-label={t('afc.close')} style={{ background: 'none', border: 'none', color: c.sub, cursor: 'pointer', padding: 4, flexShrink: 0 }}>
             <X size={18} />
           </button>
         </div>
@@ -99,34 +101,34 @@ export default function AffordabilityCheck({
         <div style={{ padding: '14px 20px 20px', display: 'flex', flexDirection: 'column', gap: 14 }}>
           {!monthlyInstallment ? (
             <div style={{ background: c.card, border: `1px solid ${c.border}`, borderRadius: 12, padding: 14 }}>
-              <p style={{ color: c.text, fontSize: 13, fontWeight: 600, margin: '0 0 4px' }}>No price to estimate from</p>
+              <p style={{ color: c.text, fontSize: 13, fontWeight: 600, margin: '0 0 4px' }}>{t('afc.noPrice')}</p>
               <p style={{ color: c.sub, fontSize: 12, lineHeight: 1.5, margin: 0 }}>
-                This car has no asking price yet. Ask the seller for a quote.
+                {t('afc.noPriceHint')}
               </p>
             </div>
           ) : (
             <>
               <div style={{ background: c.card, border: `1px solid ${c.border}`, borderRadius: 12, padding: '10px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ color: c.sub, fontSize: 12 }}>Estimated installment for this car</span>
+                <span style={{ color: c.sub, fontSize: 12, minWidth: 0, overflowWrap: 'anywhere' }}>{t('afc.estInstalment')}</span>
                 <span style={{ color: c.text, fontSize: 14, fontWeight: 700 }}>RM {fmt(monthlyInstallment)}/mo</span>
               </div>
 
-              <Field label="Your net monthly income" value={income} onChange={setIncome} placeholder="5000" styles={fieldStyles} />
-              <Field label="Existing monthly commitments (loans, cards, etc.)" value={commitments} onChange={setCommitments} placeholder="800" styles={fieldStyles} />
+              <Field label={t('afc.income')} value={income} onChange={setIncome} placeholder="5000" styles={fieldStyles} />
+              <Field label={t('afc.commitments')} value={commitments} onChange={setCommitments} placeholder="800" styles={fieldStyles} />
 
               {result && (
                 <div style={{ background: `${result.band.color}14`, border: `1px solid ${result.band.color}40`, borderRadius: 12, padding: 14 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
-                    <span style={{ color: result.band.color, fontWeight: 700, fontSize: 14 }}>{result.band.label}</span>
+                    <span style={{ color: result.band.color, fontWeight: 700, fontSize: 14 }}>{t(`afc.band.${result.band.key}`)}</span>
                     <span style={{ color: c.sub, fontSize: 11 }}>DSR ≈ {result.dsrPct}%</span>
                   </div>
                   <p style={{ color: c.sub, fontSize: 12, margin: 0 }}>
                     {result.disposable >= 0
-                      ? `About RM ${fmt(result.disposable)}/mo left after this car and your other commitments.`
-                      : `This would put you about RM ${fmt(Math.abs(result.disposable))}/mo over your income.`}
+                      ? t('afc.left', { n: fmt(result.disposable) })
+                      : t('afc.over', { n: fmt(Math.abs(result.disposable)) })}
                   </p>
                   <p style={{ color: c.sub, fontSize: 10.5, lineHeight: 1.5, margin: '10px 0 0', opacity: 0.85 }}>
-                    Rough estimate only — not a bank decision. DSR (debt-service ratio) is a common rule of thumb; real approval depends on the bank and your full credit profile.
+                    {t('afc.disclaimer')}
                   </p>
                 </div>
               )}
@@ -137,7 +139,7 @@ export default function AffordabilityCheck({
             <button onClick={closeAndRun(onTalkToSeller)}
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, background: 'rgba(37,211,102,0.1)', border: '1px solid rgba(37,211,102,0.25)', borderRadius: 10, color: '#25D366', fontSize: 13, fontWeight: 700, padding: '11px', cursor: 'pointer', fontFamily: "var(--xd-font-body)" }}
             >
-              <MessageCircle size={14} /> {talkToSellerLabel}
+              <MessageCircle size={14} /> {talkToSellerLabel || t('afc.talk')}
             </button>
           )}
         </div>
@@ -151,7 +153,7 @@ export default function AffordabilityCheck({
         onClick={() => setOpen(true)}
         style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: 'none', border: 'none', borderBottom: `1px dotted ${c.sub}`, borderRadius: 0, color: c.text, fontSize: 12.5, fontWeight: 600, padding: '0 0 1px', cursor: 'pointer', fontFamily: "var(--xd-font-body)", whiteSpace: 'nowrap' }}
       >
-        <Wallet size={13} style={{ color: c.sub }} /> Can I afford this?
+        <Wallet size={13} style={{ color: c.sub }} /> {t('afc.title')}
       </button>
       {open && createPortal(sheet, document.body)}
     </>

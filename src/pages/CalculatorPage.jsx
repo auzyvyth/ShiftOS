@@ -58,7 +58,7 @@ const CalculatorPage = () => {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
               <div style={{ width: 24, height: 2, background: '#dc2626' }} />
               <span style={{ color: '#dc2626', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.15em' }}>
-                Financing Tools
+                {t('calculator.eyebrow')}
               </span>
             </div>
             <h1 style={{ color: sub ? '#f3f4f6' : '#111827', fontSize: 'clamp(1.5rem,4vw,2rem)', fontWeight: 800, margin: '0 0 6px', lineHeight: 1.2 }}>

@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet';
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n/config';
+import { valLabel } from '../utils/valLabel';
 import { useMarketplaceTracking } from '../hooks/useMarketplaceTracking';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import { X, Share2, Check, ExternalLink, Flame, Trophy, Plus, SlidersHorizontal, Layers, ArrowLeftRight } from 'lucide-react';
@@ -13,7 +16,7 @@ import MarketplaceFooter from '../components/MarketplaceFooter';
 import { calcMonthly } from '../utils/financing';
 import { calcRoadTaxEst, calcInsuranceAnnual, estAnnualFuel, estRunningCost } from '../utils/ownership';
 import { storefront as SF } from '../theme/tokens';
-import { HIDDEN_PRICE_SHORT } from '../utils/hiddenPrice';
+import { hiddenPriceShort } from '../utils/hiddenPrice';
 
 const SELECT_COLS = [
   'id','slug','year','brand','model','variant',
@@ -27,7 +30,7 @@ const SELECT_COLS = [
 
 const fmtRM = n => n != null ? `RM ${Number(n).toLocaleString('en-MY')}` : '—';
 // A hidden price arrives null (hiddenPrice.js).
-const fmtAsk = n => Number(n) > 0 ? fmtRM(n) : HIDDEN_PRICE_SHORT;
+const fmtAsk = n => Number(n) > 0 ? fmtRM(n) : hiddenPriceShort(i18n.language);
 const ageDays = iso => iso ? Math.floor((Date.now() - new Date(iso).getTime()) / 86400000) : null;
 const gradeNum = g => { if (!g) return null; const m = String(g).match(/(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : null; };
 const hotDealPct = car => (!car.original_price || car.original_price <= car.selling_price) ? null
@@ -94,12 +97,12 @@ function carStrengths(car, cars) {
     return winners === 1 && mine === target;
   };
   const out = [];
-  if (soleWinner(c => c.selling_price, 'low'))               out.push('Cheapest');
-  if (soleWinner(c => c.mileage, 'low'))                     out.push('Lowest km');
-  if (soleWinner(c => c.year, 'high'))                       out.push('Newest');
-  if ((car.warranty_months || 0) > 0 && soleWinner(c => c.warranty_months || 0, 'high')) out.push('Best warranty');
-  if (soleWinner(c => calcRoadTaxEst(c.engine_cc), 'low'))   out.push('Lowest tax');
-  if (soleWinner(c => estRunningCost(c), 'low'))             out.push('Cheapest to run');
+  if (soleWinner(c => c.selling_price, 'low'))               out.push(i18n.t('cmp.str.cheapest'));
+  if (soleWinner(c => c.mileage, 'low'))                     out.push(i18n.t('cmp.str.lowestKm'));
+  if (soleWinner(c => c.year, 'high'))                       out.push(i18n.t('cmp.str.newest'));
+  if ((car.warranty_months || 0) > 0 && soleWinner(c => c.warranty_months || 0, 'high')) out.push(i18n.t('cmp.str.bestWarranty'));
+  if (soleWinner(c => calcRoadTaxEst(c.engine_cc), 'low'))   out.push(i18n.t('cmp.str.lowestTax'));
+  if (soleWinner(c => estRunningCost(c), 'low'))             out.push(i18n.t('cmp.str.cheapestRun'));
   return out.slice(0, 3);
 }
 
@@ -123,7 +126,7 @@ function Row({ label, values, highlight, renderCell }) {
       <div className="cp-lbl">{label}</div>
       {values.map((val, i) => {
         const win = highlight?.[i] === 'win';
-        const empty = val == null || val === '—' || val === '' || val === 'None';
+        const empty = val == null || val === '—' || val === '' || val === 'None' || val === i18n.t('cmp.none');
         return (
           <div
             key={i}
@@ -153,6 +156,7 @@ const PARAM_KEYS = ['a', 'b', 'c', 'd'];
 
 export default function ComparePage() {
   useMarketplaceTracking();
+  const { t } = useTranslation();
   // On a dealer subdomain, keep the dealer's identity (dark theme + dealer header)
   // and route "back"/detail links to the dealer's own pages, not the marketplace.
   const sub = isSubdomain();
@@ -181,13 +185,13 @@ export default function ComparePage() {
     ? { bg: 'rgba(74,222,128,0.16)', color: '#4ade80' }
     : { bg: 'rgba(22,163,74,0.1)',   color: '#15803d' };
   const marketCfg = sub ? {
-    below: { bg: 'rgba(74,222,128,0.16)', color: '#4ade80', label: '▼ Below Market' },
-    fair:  { bg: 'rgba(96,165,250,0.16)', color: '#60a5fa', label: '● Fair Price'   },
-    above: { bg: 'rgba(251,191,36,0.16)', color: '#fbbf24', label: '▲ Above Market' },
+    below: { bg: 'rgba(74,222,128,0.16)', color: '#4ade80', label: t('cmp.market.below') },
+    fair:  { bg: 'rgba(96,165,250,0.16)', color: '#60a5fa', label: t('cmp.market.fair')   },
+    above: { bg: 'rgba(251,191,36,0.16)', color: '#fbbf24', label: t('cmp.market.above') },
   } : {
-    below: { bg: 'rgba(22,163,74,0.1)',  color: '#15803d', label: '▼ Below Market' },
-    fair:  { bg: 'rgba(37,99,235,0.08)', color: '#1d4ed8', label: '● Fair Price'   },
-    above: { bg: 'rgba(217,119,6,0.1)',  color: '#b45309', label: '▲ Above Market' },
+    below: { bg: 'rgba(22,163,74,0.1)',  color: '#15803d', label: t('cmp.market.below') },
+    fair:  { bg: 'rgba(37,99,235,0.08)', color: '#1d4ed8', label: t('cmp.market.fair')   },
+    above: { bg: 'rgba(217,119,6,0.1)',  color: '#b45309', label: t('cmp.market.above') },
   };
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -268,9 +272,9 @@ export default function ComparePage() {
   useEffect(() => {
     if (loading) return;
     document.title = n === 0
-      ? 'Compare Cars Side by Side | Drevo'
-      : `${cars.map(c => [c.year, c.brand, c.model].filter(Boolean).join(' ')).join(' vs ')} — Car Comparison | Drevo`;
-  }, [loading, n, cars]);
+      ? t('cmp.metaTitleEmpty')
+      : t('cmp.metaTitleCars', { cars: cars.map(c => [c.year, c.brand, c.model].filter(Boolean).join(' ')).join(t('cmp.vs')) });
+  }, [loading, n, cars, t]);
 
   const verdictReasons = (() => {
     if (!verdict || cars.length < 2) return '';
@@ -280,35 +284,35 @@ export default function ComparePage() {
       .map((c, i) => ({ c, score: verdict.scores[i] }))
       .filter((_, i) => i !== winIdx)
       .sort((a, b) => b.score - a.score)[0]?.c;
-    if (!runnerUp) return 'best overall value';
+    if (!runnerUp) return t('cmp.rsn.best');
     const priceDiff = (runnerUp.selling_price || 0) - (winner.selling_price || 0);
     const kmDiff    = (runnerUp.mileage || 0)        - (winner.mileage || 0);
     const yrDiff    = (winner.year || 0)             - (runnerUp.year || 0);
     // Clean sweep: cheaper, less km, and same-or-newer
     if (priceDiff >= 0 && kmDiff >= 0 && yrDiff >= 0) {
       const parts = [];
-      if (priceDiff > 500)  parts.push(`RM ${priceDiff.toLocaleString('en-MY')} cheaper`);
-      if (kmDiff > 5000)    parts.push(`${Math.round(kmDiff / 1000)}k fewer km`);
-      if (yrDiff > 0)       parts.push(`${yrDiff} yr newer`);
+      if (priceDiff > 500)  parts.push(t('cmp.rsn.cheaper', { n: priceDiff.toLocaleString('en-MY') }));
+      if (kmDiff > 5000)    parts.push(t('cmp.rsn.fewerKm', { n: Math.round(kmDiff / 1000) }));
+      if (yrDiff > 0)       parts.push(t('cmp.rsn.newer', { n: yrDiff }));
       return parts.length
-        ? parts.join(' · ') + ` than the ${runnerUp.year} ${runnerUp.model}`
-        : 'best overall value';
+        ? t('cmp.rsn.than', { parts: parts.join(' · '), year: runnerUp.year, model: runnerUp.model })
+        : t('cmp.rsn.best');
     }
     // Costs more but wins on condition/age
     if (priceDiff < 0) {
       const monthly = Math.round(Math.abs(priceDiff) * 0.9 * 1.245 / 84);
       const gains = [];
-      if (kmDiff > 10000) gains.push(`${Math.round(kmDiff / 1000)}k fewer km`);
-      if (yrDiff > 0)     gains.push(`${yrDiff} yr newer`);
+      if (kmDiff > 10000) gains.push(t('cmp.rsn.fewerKm', { n: Math.round(kmDiff / 1000) }));
+      if (yrDiff > 0)     gains.push(t('cmp.rsn.newer', { n: yrDiff }));
       if (gains.length)
-        return `${gains.join(' + ')} for only RM ${monthly}/mo more than the ${runnerUp.year} ${runnerUp.model}`;
+        return t('cmp.rsn.forOnly', { gains: gains.join(' + '), m: monthly, year: runnerUp.year, model: runnerUp.model });
     }
     // Mixed — surface specific wins
     const gains = [];
-    if (smartHL(cars.map(c => c.mileage),            'low',  n)[winIdx] === 'win') gains.push('lowest mileage');
-    if (smartHL(cars.map(c => c.year),               'high', n)[winIdx] === 'win') gains.push('newest year');
-    if (smartHL(cars.map(c => c.warranty_months||0), 'high', n)[winIdx] === 'win') gains.push('best warranty');
-    return gains.length ? gains.join(', ') : 'best balance of price, mileage, and age';
+    if (smartHL(cars.map(c => c.mileage),            'low',  n)[winIdx] === 'win') gains.push(t('cmp.rsn.lowestMileage'));
+    if (smartHL(cars.map(c => c.year),               'high', n)[winIdx] === 'win') gains.push(t('cmp.rsn.newestYear'));
+    if (smartHL(cars.map(c => c.warranty_months||0), 'high', n)[winIdx] === 'win') gains.push(t('cmp.rsn.bestWarranty'));
+    return gains.length ? gains.join(', ') : t('cmp.rsn.balance');
   })();
 
   const loanHL = (() => {
@@ -335,8 +339,8 @@ export default function ComparePage() {
     return (
       <>
         <Helmet>
-          <title>Car Comparison Tool — Compare Cars Side by Side | Drevo</title>
-          <meta name="description" content="Free car comparison tool. Compare up to 4 used cars side by side — price, monthly instalment, mileage, year, running costs, specs and an overall value score. Find the best deal on Drevo." />
+          <title>{t('cmp.toolTitle')}</title>
+          <meta name="description" content={t('cmp.toolDesc')} />
           <link rel="canonical" href="https://drevo.my/compare" />
         </Helmet>
         <HeaderC />
@@ -345,19 +349,19 @@ export default function ComparePage() {
             <ArrowLeftRight size={28} color="#dc2626" />
           </div>
           <div>
-            <p style={{ fontSize: 11, color: '#dc2626', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', margin: '0 0 6px' }}>Car Comparison Tool</p>
+            <p style={{ fontSize: 11, color: '#dc2626', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', margin: '0 0 6px' }}>{t('cmp.eyebrow')}</p>
             <h1 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 'clamp(30px,6vw,46px)', letterSpacing: 2, lineHeight: 1, color: sub ? SF.text : '#111827', margin: '0 0 12px' }}>
-              Compare Cars Side by Side
+              {t('cmp.h1Empty')}
             </h1>
             <p style={{ fontSize: 15, color: 'var(--cp-muted,#6b7280)', maxWidth: 440, margin: '0 auto', lineHeight: 1.6 }}>
-              Pick up to 4 cars and weigh them up on price, mileage, year, running costs and our value score — all on one screen.
+              {t('cmp.introEmpty')}
             </p>
           </div>
           <button
             onClick={goAddCars}
             style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#dc2626', color: '#fff', border: 'none', borderRadius: 50, padding: '13px 26px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: "system-ui,sans-serif", boxShadow: '0 8px 28px rgba(220,38,38,0.35)' }}
           >
-            <Plus size={16} /> Add Cars to Compare
+            <Plus size={16} /> {t('cmp.addCars')}
           </button>
         </div>
         {!sub && <MarketplaceFooter />}
@@ -372,8 +376,8 @@ export default function ComparePage() {
   return (
     <>
       <Helmet>
-        <title>{cars.map(c => [c.year, c.brand, c.model].filter(Boolean).join(' ')).join(' vs ')} — Car Comparison | Drevo</title>
-        <meta name="description" content={`Compare ${cars.map(c => [c.brand, c.model].filter(Boolean).join(' ')).join(' vs ')} side by side — price, mileage, year, running costs and value score on Drevo's car comparison tool.`} />
+        <title>{t('cmp.metaTitleCars', { cars: cars.map(c => [c.year, c.brand, c.model].filter(Boolean).join(' ')).join(t('cmp.vs')) })}</title>
+        <meta name="description" content={t('cmp.metaDescCars', { cars: cars.map(c => [c.brand, c.model].filter(Boolean).join(' ')).join(t('cmp.vs')) })} />
         {!sub && <link rel="canonical" href="https://drevo.my/compare" />}
       </Helmet>
       <style>{`
@@ -384,11 +388,11 @@ export default function ComparePage() {
           padding: clamp(8px,1.5vw,10px) clamp(8px,1.5vw,14px);
           font-size: 11px; color: var(--cp-muted, #9ca3af); font-weight: 500;
           display: flex; align-items: center;
-          white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+          white-space: normal; line-height: 1.25; overflow-wrap: anywhere; min-width: 0;
         }
         @media (max-width: 520px) {
           .cp-lbl { display: none !important; }
-          .cp-rows { --cp-cols: repeat(${n}, 1fr) !important; }
+          .cp-rows { --cp-cols: repeat(${n}, minmax(0,1fr)) !important; }
           /* Block layout so ::before stacks above value, not beside it */
           .cp-val {
             display: block !important;
@@ -400,12 +404,12 @@ export default function ComparePage() {
             content: attr(data-label);
             display: block; font-size: 9px; color: #b0b7c3;
             text-transform: uppercase; letter-spacing: 0.08em;
-            font-weight: 700; margin-bottom: 2px; white-space: nowrap;
+            font-weight: 700; margin-bottom: 2px; overflow-wrap: anywhere;
           }
           /* Hide Add Car slot on mobile — 3+ cars already fills width */
           .cp-add-slot { display: none !important; }
           /* Strip grid: n columns only (no add slot column) */
-          .cp-strip-grid { grid-template-columns: repeat(${n}, 1fr) !important; }
+          .cp-strip-grid { grid-template-columns: repeat(${n}, minmax(0,1fr)) !important; }
         }
       `}</style>
 
@@ -420,13 +424,13 @@ export default function ComparePage() {
         {/* ── Page title ── */}
         <div style={{ maxWidth: 1100, margin: '0 auto', padding: '14px 16px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
           <div>
-            <p style={{ fontSize: 10, color: '#dc2626', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', margin: '0 0 3px' }}>Side by Side</p>
+            <p style={{ fontSize: 10, color: '#dc2626', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', margin: '0 0 3px' }}>{t('cmp.sideBySide')}</p>
             <h1 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 'clamp(26px,5vw,38px)', letterSpacing: 2, lineHeight: 1, color: sub ? SF.text : '#111827', margin: 0 }}>
-              Compare Cars
+              {t('cmp.h1')}
             </h1>
           </div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <Link to={carsHref} style={{ fontSize: 12, color: 'var(--cp-muted,#9ca3af)', textDecoration: 'none', fontWeight: 500 }}>← All Cars</Link>
+            <Link to={carsHref} style={{ fontSize: 12, color: 'var(--cp-muted,#9ca3af)', textDecoration: 'none', fontWeight: 500 }}>{t('cmp.allCars')}</Link>
             <button
               onClick={handleShare}
               style={{
@@ -473,7 +477,7 @@ export default function ComparePage() {
             transition: 'max-height 0.35s ease, opacity 0.2s ease',
             pointerEvents: scrolled ? 'none' : 'auto',
           }}>
-            <div className="cp-strip-grid" style={{ display: 'grid', gridTemplateColumns: `repeat(${slotCols}, 1fr)`, gap: 'clamp(6px,2vw,12px)' }}>
+            <div className="cp-strip-grid" style={{ display: 'grid', gridTemplateColumns: `repeat(${slotCols}, minmax(0,1fr))`, gap: 'clamp(6px,2vw,12px)' }}>
               {cars.map(car => {
                 const img = car.images?.[0];
                 const pct = hotDealPct(car);
@@ -499,7 +503,7 @@ export default function ComparePage() {
                       {isVerdict && (
                         <div style={{ position: 'absolute', bottom: 4, left: 4, display: 'flex', alignItems: 'center', gap: 2, background: 'rgba(220,38,38,0.92)', borderRadius: 4, padding: '2px 6px' }}>
                           <Trophy size={8} color="white" />
-                          <span style={{ color: 'white', fontSize: 9, fontWeight: 700 }}>Best Value</span>
+                          <span style={{ color: 'white', fontSize: 9, fontWeight: 700 }}>{t('cmp.bestValue')}</span>
                         </div>
                       )}
                       {/* Dark translucent pills so the heart + remove icons stay
@@ -517,21 +521,21 @@ export default function ComparePage() {
                     </p>
                     {pct && <p style={{ fontSize: 9, color: 'var(--cp-muted,#9ca3af)', textDecoration: 'line-through', margin: '0 0 1px' }}>{fmtRM(car.original_price)}</p>}
                     <p style={{ fontSize: 'clamp(11px,1.8vw,13px)', fontWeight: 700, color: pct ? '#dc2626' : 'var(--cp-text,#111827)', margin: 0 }}>{fmtAsk(car.selling_price)}</p>
-                    {monthly && <p style={{ fontSize: 9, color: 'var(--cp-muted,#9ca3af)', margin: '1px 0 3px' }}>~RM {monthly.toLocaleString()}/mo</p>}
+                    {monthly && <p style={{ fontSize: 9, color: 'var(--cp-muted,#9ca3af)', margin: '1px 0 3px' }}>{t('cmp.perMonthApprox', { n: monthly.toLocaleString() })}</p>}
                     {(() => {
                       const chips = carStrengths(car, cars);
                       if (!chips.length) return null;
                       return (
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3, margin: '0 0 4px' }}>
-                          {chips.map(t => (
-                            <span key={t} style={{ fontSize: 8, fontWeight: 700, letterSpacing: '0.02em', padding: '2px 5px', borderRadius: 4, background: chipWin.bg, color: chipWin.color, whiteSpace: 'nowrap' }}>{t}</span>
+                          {chips.map(chipText => (
+                            <span key={chipText} style={{ fontSize: 8, fontWeight: 700, letterSpacing: '0.02em', padding: '2px 5px', borderRadius: 4, background: chipWin.bg, color: chipWin.color, whiteSpace: 'nowrap', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>{chipText}</span>
                           ))}
                         </div>
                       );
                     })()}
                     {car.slug && (
                       <Link to={`${detailBase}${car.slug}`} style={{ fontSize: 9, color: '#dc2626', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 2 }}>
-                        View <ExternalLink size={8} />
+                        {t('cmp.view')} <ExternalLink size={8} />
                       </Link>
                     )}
                   </div>
@@ -551,7 +555,7 @@ export default function ComparePage() {
                   onMouseLeave={e => { e.currentTarget.style.borderColor = '#d1d5db'; e.currentTarget.style.color = '#9ca3af'; }}
                 >
                   <Plus size={18} />
-                  <span style={{ fontSize: 10, fontWeight: 600 }}>Add Car</span>
+                  <span style={{ fontSize: 10, fontWeight: 600 }}>{t('cmp.addCar')}</span>
                 </Link>
               )}
             </div>
@@ -566,7 +570,7 @@ export default function ComparePage() {
             transition: 'max-height 0.35s ease, opacity 0.2s ease 0.1s',
             pointerEvents: scrolled ? 'auto' : 'none',
           }}>
-            <div style={{ display: 'grid', gridTemplateColumns: `repeat(${n}, 1fr)`, gap: 8, padding: '7px 16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: `repeat(${n}, minmax(0,1fr))`, gap: 8, padding: '7px 16px' }}>
               {cars.map(car => {
                 const img = car.images?.[0];
                 const isVerdict = verdict?.car.id === car.id;
@@ -618,13 +622,13 @@ export default function ComparePage() {
                 }}
               >
                 {diffOnly ? <Layers size={13} /> : <SlidersHorizontal size={13} />}
-                {diffOnly ? 'Showing differences' : 'Differences only'}
+                {diffOnly ? t('cmp.diffShowing') : t('cmp.diffOnly')}
               </button>
             </div>
           )}
           <div
             className="cp-rows"
-            style={{ '--cp-cols': `75px repeat(${n}, 1fr)`, background: 'var(--cp-surface,#fff)', borderRadius: 12, border: '1px solid var(--cp-border,#DDE3EC)', overflow: 'hidden' }}
+            style={{ '--cp-cols': `92px repeat(${n}, minmax(0,1fr))`, background: 'var(--cp-surface,#fff)', borderRadius: 12, border: '1px solid var(--cp-border,#DDE3EC)', overflow: 'hidden' }}
           >
             {(() => {
               // ── Config-driven comparison table ──────────────────────────────
@@ -636,10 +640,10 @@ export default function ComparePage() {
               // cell:  custom renderCell(val,i,win)
               // show:  row-level gate independent of the diff toggle
               const ROWS = [
-                { sec: 'Pricing', label: 'Asking Price', get: c => c.selling_price, fmt: v => fmtAsk(v), dir: 'low' },
-                { sec: 'Pricing', label: 'Monthly Est.', get: c => calcMonthly(c.selling_price), fmt: m => m ? `RM ${m.toLocaleString()}` : '—' },
+                { sec: t('cmp.sec.pricing'), label: t('cmp.row.asking'), get: c => c.selling_price, fmt: v => fmtAsk(v), dir: 'low' },
+                { sec: t('cmp.sec.pricing'), label: t('cmp.row.monthly'), get: c => calcMonthly(c.selling_price), fmt: m => m ? `RM ${m.toLocaleString()}` : '—' },
                 {
-                  sec: 'Pricing', label: 'Market Signal',
+                  sec: t('cmp.sec.pricing'), label: t('cmp.row.market'),
                   show: () => cars.some(c => c.market_avg_price),
                   get: c => (!c.market_avg_price || !c.selling_price || c.condition === 'new') ? null
                     : c.selling_price <= c.market_avg_price * 0.93 ? 'below'
@@ -652,45 +656,45 @@ export default function ComparePage() {
                   },
                 },
 
-                { sec: 'Cost to Own', secNote: 'estimates only', label: 'Road Tax / yr', get: c => calcRoadTaxEst(c.engine_cc), fmt: v => v ? fmtRM(v) : '—', dir: 'low' },
-                { sec: 'Cost to Own', label: 'Insurance / yr', get: c => calcInsuranceAnnual(c.selling_price, c.engine_cc, c.state), fmt: v => v ? `~${fmtRM(v)}` : '—', dir: 'low' },
-                { sec: 'Cost to Own', label: 'Fuel / yr', get: c => estAnnualFuel(c)?.rm ?? null, fmt: (v, c) => { const f = estAnnualFuel(c); return f ? `${f.estimated ? '~' : ''}${fmtRM(f.rm)}` : '—'; }, dir: 'low' },
+                { sec: t('cmp.sec.cost'), secNote: t('cmp.sec.costNote'), label: t('cmp.row.roadTax'), get: c => calcRoadTaxEst(c.engine_cc), fmt: v => v ? fmtRM(v) : '—', dir: 'low' },
+                { sec: t('cmp.sec.cost'), label: t('cmp.row.insurance'), get: c => calcInsuranceAnnual(c.selling_price, c.engine_cc, c.state), fmt: v => v ? `~${fmtRM(v)}` : '—', dir: 'low' },
+                { sec: t('cmp.sec.cost'), label: t('cmp.row.fuelYr'), get: c => estAnnualFuel(c)?.rm ?? null, fmt: (v, c) => { const f = estAnnualFuel(c); return f ? `${f.estimated ? '~' : ''}${fmtRM(f.rm)}` : '—'; }, dir: 'low' },
                 {
-                  sec: 'Cost to Own', label: 'Running / yr', get: c => estRunningCost(c), fmt: v => v ? `~${fmtRM(v)}` : '—', dir: 'low',
+                  sec: t('cmp.sec.cost'), label: t('cmp.row.running'), get: c => estRunningCost(c), fmt: v => v ? `~${fmtRM(v)}` : '—', dir: 'low',
                   cell: (val, i, win) => {
                     const rc = estRunningCost(cars[i]);
                     return <span style={{ fontWeight: win ? 700 : 600, color: win ? 'var(--cp-win,#16a34a)' : 'var(--cp-text,#374151)' }}>{rc ? `~${fmtRM(rc)}` : '—'}</span>;
                   },
                 },
 
-                { sec: 'Basics', label: 'Year', get: c => c.year, fmt: v => v || '—', dir: 'high' },
-                { sec: 'Basics', label: 'Mileage', get: c => c.mileage, fmt: v => v ? `${Number(v).toLocaleString()} km` : '—', dir: 'low' },
-                { sec: 'Basics', label: 'Condition', get: c => c.condition, fmt: v => v || '—' },
-                { sec: 'Basics', label: 'Prev. Owners', get: c => c.previous_owners, fmt: v => v != null ? String(v) : '—', dir: 'low' },
-                { sec: 'Basics', label: 'Location', get: c => [c.city, c.state].filter(Boolean).join(', '), fmt: v => v || '—' },
+                { sec: t('cmp.sec.basics'), label: t('cmp.row.year'), get: c => c.year, fmt: v => v || '—', dir: 'high' },
+                { sec: t('cmp.sec.basics'), label: t('cmp.row.mileage'), get: c => c.mileage, fmt: v => v ? `${Number(v).toLocaleString()} km` : '—', dir: 'low' },
+                { sec: t('cmp.sec.basics'), label: t('cmp.row.condition'), get: c => c.condition, fmt: v => v ? (v === 'recon' ? t('lst.chip.recon') : v === 'used' ? t('lst.chip.used') : v === 'new' ? t('mkt.new') : v) : '—' },
+                { sec: t('cmp.sec.basics'), label: t('cmp.row.owners'), get: c => c.previous_owners, fmt: v => v != null ? String(v) : '—', dir: 'low' },
+                { sec: t('cmp.sec.basics'), label: t('cmp.row.location'), get: c => [c.city, c.state].filter(Boolean).join(', '), fmt: v => v || '—' },
 
-                { sec: 'Specs', label: 'Engine CC', get: c => c.engine_cc, fmt: v => v ? `${Number(v).toLocaleString()} cc` : '—' },
-                { sec: 'Specs', label: 'Transmission', get: c => c.transmission, fmt: v => v || '—' },
-                { sec: 'Specs', label: 'Fuel Type', get: c => c.fuel_type, fmt: v => v || '—' },
-                { sec: 'Specs', label: 'Colour', get: c => c.colour, fmt: v => v || '—' },
-                { sec: 'Specs', label: 'Body Type', get: c => c.body_type, fmt: v => v || '—' },
+                { sec: t('cmp.sec.specs'), label: t('cmp.row.cc'), get: c => c.engine_cc, fmt: v => v ? `${Number(v).toLocaleString()} cc` : '—' },
+                { sec: t('cmp.sec.specs'), label: t('cmp.row.transmission'), get: c => c.transmission, fmt: v => v ? valLabel('trans', v) : '—' },
+                { sec: t('cmp.sec.specs'), label: t('cmp.row.fuelType'), get: c => c.fuel_type, fmt: v => v ? valLabel('fuel', v) : '—' },
+                { sec: t('cmp.sec.specs'), label: t('cmp.row.colour'), get: c => c.colour, fmt: v => v ? valLabel('colour', v) : '—' },
+                { sec: t('cmp.sec.specs'), label: t('cmp.row.body'), get: c => c.body_type, fmt: v => v ? valLabel('body', v) : '—' },
 
-                { sec: 'Recon / Import', show: () => hasRecon, label: 'Recon', get: c => c.is_recon ? 'Yes' : 'No' },
-                { sec: 'Recon / Import', show: () => hasRecon, label: 'Country', get: c => c.import_country, fmt: v => v || '—' },
-                { sec: 'Recon / Import', show: () => hasRecon, label: 'Ext. Grade', get: c => c.auction_grade, fmt: v => v || '—', dir: 'high', hlGet: c => gradeNum(c.auction_grade) },
-                { sec: 'Recon / Import', show: () => hasRecon, label: 'Int. Grade', get: c => c.interior_grade, fmt: v => v || '—', dir: 'high', hlGet: c => gradeNum(c.interior_grade) },
+                { sec: t('cmp.sec.recon'), show: () => hasRecon, label: t('cmp.row.recon'), get: c => c.is_recon ? t('cmp.yes') : t('cmp.no') },
+                { sec: t('cmp.sec.recon'), show: () => hasRecon, label: t('cmp.row.country'), get: c => c.import_country, fmt: v => v || '—' },
+                { sec: t('cmp.sec.recon'), show: () => hasRecon, label: t('cmp.row.extGrade'), get: c => c.auction_grade, fmt: v => v || '—', dir: 'high', hlGet: c => gradeNum(c.auction_grade) },
+                { sec: t('cmp.sec.recon'), show: () => hasRecon, label: t('cmp.row.intGrade'), get: c => c.interior_grade, fmt: v => v || '—', dir: 'high', hlGet: c => gradeNum(c.interior_grade) },
                 {
-                  sec: 'Recon / Import', show: () => hasRecon, label: 'Chassis', get: c => c.chassis_status, fmt: v => v || '—',
+                  sec: t('cmp.sec.recon'), show: () => hasRecon, label: t('cmp.row.chassis'), get: c => c.chassis_status, fmt: v => v ? t(`cmp.chassis.${v}`, { defaultValue: v }) : '—',
                   cell: val => (
                     <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                       <span style={{ width: 6, height: 6, borderRadius: '50%', flexShrink: 0, background: val === 'clean' ? '#22c55e' : val === 'repaired' ? '#eab308' : val === 'written_off' ? '#dc2626' : '#d1d5db' }} />
-                      {val || '—'}
+                      {val ? t(`cmp.chassis.${val}`, { defaultValue: val }) : '—'}
                     </span>
                   ),
                 },
 
                 {
-                  sec: 'Trust & Value', label: 'Value Score', get: c => getValueScore(c, cars), dir: 'high',
+                  sec: t('cmp.sec.trust'), label: t('cmp.row.valueScore'), get: c => getValueScore(c, cars), dir: 'high',
                   cell: (val, i, win) => {
                     const score = getValueScore(cars[i], cars);
                     return (
@@ -703,12 +707,12 @@ export default function ComparePage() {
                     );
                   },
                 },
-                { sec: 'Trust & Value', label: 'Documents', get: c => Array.isArray(c.document_types) ? c.document_types.length : 0, fmt: cnt => cnt > 0 ? `${cnt} doc${cnt !== 1 ? 's' : ''}` : 'None', dir: 'high' },
-                { sec: 'Trust & Value', label: 'Warranty', get: c => c.warranty_months || 0, fmt: v => v > 0 ? `${v} mo` : 'None', dir: 'high' },
-                { sec: 'Trust & Value', label: 'Loan Eligible', get: c => c.loan_eligible === false ? 'No' : 'Yes', hl: loanHL },
-                { sec: 'Trust & Value', label: 'Days Listed', get: c => ageDays(c.created_at), fmt: v => v != null ? `${v}d` : '—', dir: 'low' },
+                { sec: t('cmp.sec.trust'), label: t('cmp.row.documents'), get: c => Array.isArray(c.document_types) ? c.document_types.length : 0, fmt: cnt => cnt > 0 ? t('cmp.docs', { count: cnt }) : t('cmp.none'), dir: 'high' },
+                { sec: t('cmp.sec.trust'), label: t('cmp.row.warranty'), get: c => c.warranty_months || 0, fmt: v => v > 0 ? t('cmp.months', { v }) : t('cmp.none'), dir: 'high' },
+                { sec: t('cmp.sec.trust'), label: t('cmp.row.loanEligible'), get: c => c.loan_eligible === false ? t('cmp.no') : t('cmp.yes'), hl: loanHL },
+                { sec: t('cmp.sec.trust'), label: t('cmp.row.daysListed'), get: c => ageDays(c.created_at), fmt: v => v != null ? t('cmp.days', { n: v }) : '—', dir: 'low' },
                 {
-                  sec: 'Trust & Value', label: 'Listing Score', get: c => completeness(c), dir: 'high',
+                  sec: t('cmp.sec.trust'), label: t('cmp.row.listingScore'), get: c => completeness(c), dir: 'high',
                   cell: (val, i, win) => {
                     const pct = completeness(cars[i]) / COMP_FIELDS * 100;
                     return (
@@ -737,7 +741,7 @@ export default function ComparePage() {
                 out.push(<Row key={`${d.sec}-${d.label}`} label={d.label} values={values} highlight={highlight} renderCell={d.cell} />);
               }
               if (out.length === 0) {
-                out.push(<div key="nodiff" style={{ padding: '24px 14px', textAlign: 'center', fontSize: 13, color: 'var(--cp-muted,#9ca3af)' }}>These cars match on every field shown.</div>);
+                out.push(<div key="nodiff" style={{ padding: '24px 14px', textAlign: 'center', fontSize: 13, color: 'var(--cp-muted,#9ca3af)' }}>{t('cmp.noDiff')}</div>);
               }
               return out;
             })()}
@@ -749,11 +753,11 @@ export default function ComparePage() {
             <div style={{ marginTop: 14, background: 'var(--cp-surface,#fff)', border: '1px solid var(--cp-border,#DDE3EC)', borderLeft: '3px solid #dc2626', borderRadius: 12, padding: 'clamp(14px,3vw,22px)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
                 <Trophy size={13} color="#dc2626" />
-                <p style={{ fontSize: 10, color: '#dc2626', textTransform: 'uppercase', letterSpacing: '0.12em', fontWeight: 700, margin: 0 }}>Our Verdict</p>
+                <p style={{ fontSize: 10, color: '#dc2626', textTransform: 'uppercase', letterSpacing: '0.12em', fontWeight: 700, margin: 0 }}>{t('cmp.verdict')}</p>
               </div>
               <p style={{ fontSize: 'clamp(13px,2vw,15px)', color: 'var(--cp-text,#374151)', lineHeight: 1.65, margin: '0 0 14px' }}>
                 <strong style={{ color: 'var(--cp-text,#111827)' }}>{[verdict.car.year, verdict.car.brand, verdict.car.model].filter(Boolean).join(' ')}</strong>
-                {' '}offers the best overall value — {verdictReasons} compared to the alternatives.
+                {t('cmp.verdictRest', { reasons: verdictReasons })}
               </p>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 {cars.map(car => car.slug && (

@@ -198,7 +198,8 @@
       "tip4Content3": "Bayaran bulanan lebih tinggi, tetapi anda menyelesaikan pinjaman lebih cepat dan menjimatkan ribuan dalam jumlah faedah.",
       "tip4Content4": "Tempoh Panjang (contoh, 9 tahun):",
       "tip4Content5": "Bayaran bulanan lebih rendah dan lebih mudah diurus, tetapi anda akan membayar lebih banyak jumlah faedah sepanjang hayat pinjaman."
-    }
+    },
+    "eyebrow": "Alat Pembiayaan"
   },
   "login": {
     "meta": {
@@ -5614,5 +5615,200 @@
     "search": "Cari",
     "prev": "Sebelum",
     "next": "Seterusnya"
+  },
+  "cg": {
+    "title": "Sebelum anda sembang",
+    "subCar": "Beritahu penjual siapa yang bertanya tentang {{car}}.",
+    "sub": "Beritahu penjual siapa yang bertanya.",
+    "name": "Nama anda",
+    "phone": "Nombor telefon (pilihan)",
+    "phoneAria": "Nombor telefon",
+    "stateAria": "Negeri anda",
+    "state": "Negeri anda (pilihan)",
+    "continue": "Teruskan ke WhatsApp",
+    "cancel": "Batal"
+  },
+  "bk": {
+    "dow": {
+      "0": "Ahd",
+      "1": "Isn",
+      "2": "Sel",
+      "3": "Rab",
+      "4": "Kha",
+      "5": "Jum",
+      "6": "Sab"
+    },
+    "month": {
+      "0": "Jan",
+      "1": "Feb",
+      "2": "Mac",
+      "3": "Apr",
+      "4": "Mei",
+      "5": "Jun",
+      "6": "Jul",
+      "7": "Ogo",
+      "8": "Sep",
+      "9": "Okt",
+      "10": "Nov",
+      "11": "Dis"
+    },
+    "loading": "Memuatkan hari yang ada…",
+    "pickAvail": "Pilih hari yang ada",
+    "pickDay": "Pilih hari",
+    "pickTime": "Pilih masa",
+    "noTimes": "Tiada masa lagi pada hari ini. Sila pilih hari lain."
+  },
+  "rp": {
+    "nounListing": "iklan",
+    "nounAgent": "ejen",
+    "report": "Laporkan {{noun}} ini",
+    "sent": "Laporan dihantar",
+    "reason": {
+      "sold_elsewhere": "Sudah dijual atau tidak tersedia",
+      "wrong_info": "Butiran salah atau mengelirukan",
+      "scam_suspicious": "Nampak seperti penipuan",
+      "duplicate": "Iklan berganda",
+      "offensive": "Menyinggung atau tidak sesuai",
+      "other": "Lain-lain"
+    },
+    "err": {
+      "rate_limited": "Anda telah mencapai had 3 laporan dalam 24 jam. Sila cuba lagi esok.",
+      "already_reported": "Anda sudah melaporkan iklan ini. Kami sedang menyemaknya.",
+      "not_signed_in": "Sila log masuk untuk melaporkan iklan.",
+      "listing_not_found": "Iklan ini tidak lagi tersedia."
+    },
+    "errAgent": {
+      "already_reported": "Anda sudah melaporkan ejen ini. Kami sedang menyemaknya.",
+      "not_signed_in": "Sila log masuk untuk melaporkan ejen.",
+      "seller_not_found": "Halaman ejen ini tidak lagi tersedia.",
+      "cannot_report_self": "Ini halaman anda sendiri."
+    },
+    "errGeneric": "Tidak dapat menghantar laporan. Sila cuba lagi.",
+    "thanks": "Terima kasih. Pasukan kami akan menyemak {{noun}} ini. Kami tidak memberitahu penjual siapa yang melapor.",
+    "done": "Selesai",
+    "signInNote": "Log masuk untuk melaporkan {{noun}} ini. Ini memastikan laporan boleh dipertanggungjawabkan dan menghalang laporan palsu digunakan terhadap penjual.",
+    "signIn": "Log masuk dengan Google",
+    "tell": "Beritahu kami apa yang tidak kena. Laporan dihantar kepada pasukan Drevo untuk semakan.",
+    "notePh": "Tambah butiran yang membantu kami menyemak (pilihan)",
+    "sending": "Menghantar…",
+    "send": "Hantar laporan",
+    "close": "Tutup"
+  },
+  "afc": {
+    "title": "Mampukah saya beli?",
+    "talk": "Bercakap dengan penjual",
+    "close": "Tutup",
+    "noPrice": "Tiada harga untuk dianggarkan",
+    "noPriceHint": "Kereta ini belum ada harga. Minta sebut harga daripada penjual.",
+    "estInstalment": "Anggaran ansuran untuk kereta ini",
+    "income": "Pendapatan bersih bulanan anda",
+    "commitments": "Komitmen bulanan sedia ada (loan, kad kredit, dll.)",
+    "band": {
+      "comfortable": "Nampak selesa",
+      "manageable": "Boleh diurus, tapi ketat",
+      "stretched": "Mungkin membebankan bajet anda"
+    },
+    "left": "Lebih kurang RM {{n}}/bln tinggal selepas kereta ini dan komitmen lain anda.",
+    "over": "Ini akan melebihi pendapatan anda sebanyak RM {{n}}/bln.",
+    "disclaimer": "Anggaran kasar sahaja, bukan keputusan bank. DSR (nisbah khidmat hutang) ialah panduan biasa; kelulusan sebenar bergantung pada bank dan profil kredit penuh anda."
+  },
+  "cmp": {
+    "str": {
+      "cheapest": "Paling murah",
+      "lowestKm": "Km terendah",
+      "newest": "Paling baharu",
+      "bestWarranty": "Waranti terbaik",
+      "lowestTax": "Cukai terendah",
+      "cheapestRun": "Paling jimat guna"
+    },
+    "market": {
+      "below": "▼ Bawah Pasaran",
+      "fair": "● Harga Berpatutan",
+      "above": "▲ Atas Pasaran"
+    },
+    "metaTitleEmpty": "Banding Kereta Sebelah-menyebelah | Drevo",
+    "metaTitleCars": "{{cars}} — Perbandingan Kereta | Drevo",
+    "vs": " lwn ",
+    "toolTitle": "Alat Perbandingan Kereta — Banding Kereta Sebelah-menyebelah | Drevo",
+    "toolDesc": "Alat banding kereta percuma. Banding sehingga 4 kereta terpakai sebelah-menyebelah: harga, ansuran bulanan, jarak perjalanan, tahun, kos guna, spesifikasi dan skor nilai keseluruhan. Cari tawaran terbaik di Drevo.",
+    "metaDescCars": "Banding {{cars}} sebelah-menyebelah: harga, jarak perjalanan, tahun, kos guna dan skor nilai pada alat perbandingan kereta Drevo.",
+    "eyebrow": "Alat Perbandingan Kereta",
+    "h1Empty": "Banding Kereta Sebelah-menyebelah",
+    "introEmpty": "Pilih sehingga 4 kereta dan timbang dari segi harga, jarak perjalanan, tahun, kos guna dan skor nilai kami, semuanya dalam satu skrin.",
+    "addCars": "Tambah Kereta untuk Dibanding",
+    "sideBySide": "Sebelah-menyebelah",
+    "h1": "Banding Kereta",
+    "allCars": "← Semua Kereta",
+    "bestValue": "Nilai Terbaik",
+    "view": "Lihat",
+    "addCar": "Tambah Kereta",
+    "perMonthApprox": "~RM {{n}}/bln",
+    "diffShowing": "Menunjukkan perbezaan",
+    "diffOnly": "Perbezaan sahaja",
+    "noDiff": "Kereta ini sama pada setiap medan yang ditunjukkan.",
+    "verdict": "Keputusan Kami",
+    "rsn": {
+      "best": "nilai keseluruhan terbaik",
+      "cheaper": "RM {{n}} lebih murah",
+      "fewerKm": "{{n}}k km lebih rendah",
+      "newer": "{{n}} tahun lebih baharu",
+      "than": "{{parts}} berbanding {{year}} {{model}}",
+      "forOnly": "{{gains}} dengan hanya RM {{m}}/bln lebih berbanding {{year}} {{model}}",
+      "lowestMileage": "jarak terendah",
+      "newestYear": "tahun terbaharu",
+      "bestWarranty": "waranti terbaik",
+      "balance": "keseimbangan terbaik antara harga, jarak dan umur"
+    },
+    "sec": {
+      "pricing": "Harga",
+      "cost": "Kos Pemilikan",
+      "costNote": "anggaran sahaja",
+      "basics": "Asas",
+      "specs": "Spesifikasi",
+      "recon": "Recon / Import",
+      "trust": "Kepercayaan & Nilai"
+    },
+    "row": {
+      "asking": "Harga Tawaran",
+      "monthly": "Anggaran Bulanan",
+      "market": "Isyarat Pasaran",
+      "roadTax": "Cukai Jalan / thn",
+      "insurance": "Insurans / thn",
+      "fuelYr": "Minyak / thn",
+      "running": "Kos Guna / thn",
+      "year": "Tahun",
+      "mileage": "Jarak Perjalanan",
+      "condition": "Keadaan",
+      "owners": "Pemilik Terdahulu",
+      "location": "Lokasi",
+      "cc": "CC Enjin",
+      "transmission": "Transmisi",
+      "fuelType": "Jenis Bahan Api",
+      "colour": "Warna",
+      "body": "Jenis Badan",
+      "recon": "Recon",
+      "country": "Negara",
+      "extGrade": "Gred Luar",
+      "intGrade": "Gred Dalam",
+      "chassis": "Casis",
+      "valueScore": "Skor Nilai",
+      "documents": "Dokumen",
+      "warranty": "Waranti",
+      "loanEligible": "Layak Loan",
+      "daysListed": "Hari Disenarai",
+      "listingScore": "Skor Iklan"
+    },
+    "yes": "Ya",
+    "no": "Tidak",
+    "none": "Tiada",
+    "docs_other": "{{count}} dokumen",
+    "months": "{{v}} bln",
+    "days": "{{n}}h",
+    "chassis": {
+      "clean": "Bersih",
+      "repaired": "Dibaiki",
+      "written_off": "Hapus kira"
+    },
+    "verdictRest": " menawarkan nilai keseluruhan terbaik: {{reasons}} berbanding pilihan lain."
   }
 }

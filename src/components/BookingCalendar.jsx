@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { publicClient } from "../supabaseClient";
 import { withTimeout } from "../config/marketplaceConfig";
 
@@ -12,8 +13,6 @@ import { withTimeout } from "../config/marketplaceConfig";
 // Emits the same { date:'YYYY-MM-DD', time:'HH:MM' } shape the old native
 // inputs did, so the parent's submit handler is unchanged.
 
-const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MONTH = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const fmtTime = (h, m) => {
   const ap = h < 12 ? "AM" : "PM";
@@ -61,6 +60,9 @@ export function prefetchBookingSlots(carId, refSlug) {
   return slotCache.get(key);
 }
 export default function BookingCalendar({ carId, refSlug, th, isXdrive, value, onChange }) {
+  const { t } = useTranslation();
+  const DOW = [0, 1, 2, 3, 4, 5, 6].map((i) => t(`bk.dow.${i}`));
+  const MONTH = Array.from({ length: 12 }, (_, i) => t(`bk.month.${i}`));
   const [loading, setLoading] = useState(true);
   const [rule, setRule] = useState(OPEN_GRID);
   const [bookedSet, setBookedSet] = useState(() => new Set());
@@ -126,18 +128,18 @@ export default function BookingCalendar({ carId, refSlug, th, isXdrive, value, o
   return (
     <div aria-busy={loading || undefined}>
       <p style={{ fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: th.textMuted, fontWeight: 700, margin: "0 0 8px", fontFamily: "system-ui,sans-serif" }}>
-        {loading ? "Loading available days…" : rule.has ? "Pick an available day" : "Pick a day"}
+        {loading ? t('bk.loading') : rule.has ? t('bk.pickAvail') : t('bk.pickDay')}
       </p>
 
       {/* weekday header */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 4, marginBottom: 4 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7,minmax(0,1fr))", gap: 4, marginBottom: 4 }}>
         {DOW.map((d) => (
-          <div key={d} style={{ textAlign: "center", fontSize: 9, fontWeight: 700, letterSpacing: "0.04em", color: th.textMuted, textTransform: "uppercase", fontFamily: "system-ui,sans-serif" }}>{d}</div>
+          <div key={d} style={{ textAlign: "center", fontSize: 9, fontWeight: 700, letterSpacing: "0.04em", color: th.textMuted, textTransform: "uppercase", fontFamily: "system-ui,sans-serif", overflow: "hidden" }}>{d}</div>
         ))}
       </div>
 
       {/* day grid */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 4 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7,minmax(0,1fr))", gap: 4 }}>
         {cells.map((cell, i) => {
           if (!cell) return <div key={`b${i}`} />;
           const selected = openDay === cell.key;
@@ -173,20 +175,20 @@ export default function BookingCalendar({ carId, refSlug, th, isXdrive, value, o
       {openDay && !loading && (
         <div style={{ marginTop: 16 }}>
           <p style={{ fontSize: 10, letterSpacing: "0.14em", textTransform: "uppercase", color: th.textMuted, fontWeight: 700, margin: "0 0 8px", fontFamily: "system-ui,sans-serif" }}>
-            Pick a time
+            {t('bk.pickTime')}
           </p>
           {openSlots.length === 0 ? (
-            <p style={{ fontSize: 12, color: th.textMuted, margin: 0, fontFamily: "system-ui,sans-serif" }}>No times left on this day — pick another.</p>
+            <p style={{ fontSize: 12, color: th.textMuted, margin: 0, fontFamily: "system-ui,sans-serif" }}>{t('bk.noTimes')}</p>
           ) : (
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {openSlots.map((s) => {
-                const t = `${String(s.h).padStart(2, "0")}:${String(s.m).padStart(2, "0")}`;
-                const sel = value?.time === t && value?.date === openDay;
+                const tv = `${String(s.h).padStart(2, "0")}:${String(s.m).padStart(2, "0")}`;
+                const sel = value?.time === tv && value?.date === openDay;
                 return (
                   <button
-                    key={t}
+                    key={tv}
                     type="button"
-                    onClick={() => onChange({ date: openDay, time: t })}
+                    onClick={() => onChange({ date: openDay, time: tv })}
                     style={{
                       padding: "8px 14px", borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 600, fontFamily: "system-ui,sans-serif",
                       background: sel ? accent : (isXdrive ? "#f3f4f6" : "rgba(255,255,255,0.05)"),

@@ -198,7 +198,8 @@
       "tip4Content3": "Higher monthly payments, but you pay off the car faster and save thousands in total interest.",
       "tip4Content4": "Longer Term (e.g., 9 years):",
       "tip4Content5": "Lower, more manageable monthly payments, but you will pay significantly more in total interest over the loan's lifetime."
-    }
+    },
+    "eyebrow": "Financing Tools"
   },
   "login": {
     "meta": {
@@ -5605,5 +5606,201 @@
     "search": "Search",
     "prev": "Previous",
     "next": "Next"
+  },
+  "cg": {
+    "title": "Before you chat",
+    "subCar": "Let the seller know who's asking about the {{car}}.",
+    "sub": "Let the seller know who's asking.",
+    "name": "Your name",
+    "phone": "Phone number (optional)",
+    "phoneAria": "Phone number",
+    "stateAria": "Your state",
+    "state": "Your state (optional)",
+    "continue": "Continue to WhatsApp",
+    "cancel": "Cancel"
+  },
+  "bk": {
+    "dow": {
+      "0": "Sun",
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat"
+    },
+    "month": {
+      "0": "Jan",
+      "1": "Feb",
+      "2": "Mar",
+      "3": "Apr",
+      "4": "May",
+      "5": "Jun",
+      "6": "Jul",
+      "7": "Aug",
+      "8": "Sep",
+      "9": "Oct",
+      "10": "Nov",
+      "11": "Dec"
+    },
+    "loading": "Loading available days…",
+    "pickAvail": "Pick an available day",
+    "pickDay": "Pick a day",
+    "pickTime": "Pick a time",
+    "noTimes": "No times left on this day — pick another."
+  },
+  "rp": {
+    "nounListing": "listing",
+    "nounAgent": "agent",
+    "report": "Report this {{noun}}",
+    "sent": "Report sent",
+    "reason": {
+      "sold_elsewhere": "Already sold or unavailable",
+      "wrong_info": "Wrong or misleading details",
+      "scam_suspicious": "Looks like a scam",
+      "duplicate": "Duplicate listing",
+      "offensive": "Offensive or inappropriate",
+      "other": "Something else"
+    },
+    "err": {
+      "rate_limited": "You have reached the limit of 3 reports in 24 hours. Please try again tomorrow.",
+      "already_reported": "You have already reported this listing. We are looking into it.",
+      "not_signed_in": "Please sign in to report a listing.",
+      "listing_not_found": "This listing is no longer available."
+    },
+    "errAgent": {
+      "already_reported": "You have already reported this agent. We are looking into it.",
+      "not_signed_in": "Please sign in to report an agent.",
+      "seller_not_found": "This agent page is no longer available.",
+      "cannot_report_self": "This is your own page."
+    },
+    "errGeneric": "Could not send the report. Please try again.",
+    "thanks": "Thanks — our team will review this {{noun}}. We do not share who reported it with the seller.",
+    "done": "Done",
+    "signInNote": "Sign in to report this {{noun}}. This keeps reports accountable and stops false reports being used against sellers.",
+    "signIn": "Sign in with Google",
+    "tell": "Tell us what is wrong. Reports go to the Drevo team for review.",
+    "notePh": "Add any detail that helps us check this (optional)",
+    "sending": "Sending…",
+    "send": "Send report",
+    "close": "Close"
+  },
+  "afc": {
+    "title": "Can I afford this?",
+    "talk": "Talk to the seller",
+    "close": "Close",
+    "noPrice": "No price to estimate from",
+    "noPriceHint": "This car has no asking price yet. Ask the seller for a quote.",
+    "estInstalment": "Estimated installment for this car",
+    "income": "Your net monthly income",
+    "commitments": "Existing monthly commitments (loans, cards, etc.)",
+    "band": {
+      "comfortable": "Looks comfortable",
+      "manageable": "Manageable, but tight",
+      "stretched": "Likely to strain your budget"
+    },
+    "left": "About RM {{n}}/mo left after this car and your other commitments.",
+    "over": "This would put you about RM {{n}}/mo over your income.",
+    "disclaimer": "Rough estimate only — not a bank decision. DSR (debt-service ratio) is a common rule of thumb; real approval depends on the bank and your full credit profile."
+  },
+  "cmp": {
+    "str": {
+      "cheapest": "Cheapest",
+      "lowestKm": "Lowest km",
+      "newest": "Newest",
+      "bestWarranty": "Best warranty",
+      "lowestTax": "Lowest tax",
+      "cheapestRun": "Cheapest to run"
+    },
+    "market": {
+      "below": "▼ Below Market",
+      "fair": "● Fair Price",
+      "above": "▲ Above Market"
+    },
+    "metaTitleEmpty": "Compare Cars Side by Side | Drevo",
+    "metaTitleCars": "{{cars}} — Car Comparison | Drevo",
+    "vs": " vs ",
+    "toolTitle": "Car Comparison Tool — Compare Cars Side by Side | Drevo",
+    "toolDesc": "Free car comparison tool. Compare up to 4 used cars side by side — price, monthly instalment, mileage, year, running costs, specs and an overall value score. Find the best deal on Drevo.",
+    "metaDescCars": "Compare {{cars}} side by side — price, mileage, year, running costs and value score on Drevo's car comparison tool.",
+    "eyebrow": "Car Comparison Tool",
+    "h1Empty": "Compare Cars Side by Side",
+    "introEmpty": "Pick up to 4 cars and weigh them up on price, mileage, year, running costs and our value score — all on one screen.",
+    "addCars": "Add Cars to Compare",
+    "sideBySide": "Side by Side",
+    "h1": "Compare Cars",
+    "allCars": "← All Cars",
+    "bestValue": "Best Value",
+    "view": "View",
+    "addCar": "Add Car",
+    "perMonthApprox": "~RM {{n}}/mo",
+    "diffShowing": "Showing differences",
+    "diffOnly": "Differences only",
+    "noDiff": "These cars match on every field shown.",
+    "verdict": "Our Verdict",
+    "rsn": {
+      "best": "best overall value",
+      "cheaper": "RM {{n}} cheaper",
+      "fewerKm": "{{n}}k fewer km",
+      "newer": "{{n}} yr newer",
+      "than": "{{parts}} than the {{year}} {{model}}",
+      "forOnly": "{{gains}} for only RM {{m}}/mo more than the {{year}} {{model}}",
+      "lowestMileage": "lowest mileage",
+      "newestYear": "newest year",
+      "bestWarranty": "best warranty",
+      "balance": "best balance of price, mileage, and age"
+    },
+    "sec": {
+      "pricing": "Pricing",
+      "cost": "Cost to Own",
+      "costNote": "estimates only",
+      "basics": "Basics",
+      "specs": "Specs",
+      "recon": "Recon / Import",
+      "trust": "Trust & Value"
+    },
+    "row": {
+      "asking": "Asking Price",
+      "monthly": "Monthly Est.",
+      "market": "Market Signal",
+      "roadTax": "Road Tax / yr",
+      "insurance": "Insurance / yr",
+      "fuelYr": "Fuel / yr",
+      "running": "Running / yr",
+      "year": "Year",
+      "mileage": "Mileage",
+      "condition": "Condition",
+      "owners": "Prev. Owners",
+      "location": "Location",
+      "cc": "Engine CC",
+      "transmission": "Transmission",
+      "fuelType": "Fuel Type",
+      "colour": "Colour",
+      "body": "Body Type",
+      "recon": "Recon",
+      "country": "Country",
+      "extGrade": "Ext. Grade",
+      "intGrade": "Int. Grade",
+      "chassis": "Chassis",
+      "valueScore": "Value Score",
+      "documents": "Documents",
+      "warranty": "Warranty",
+      "loanEligible": "Loan Eligible",
+      "daysListed": "Days Listed",
+      "listingScore": "Listing Score"
+    },
+    "yes": "Yes",
+    "no": "No",
+    "none": "None",
+    "docs_one": "{{count}} doc",
+    "docs_other": "{{count}} docs",
+    "months": "{{v}} mo",
+    "days": "{{n}}d",
+    "chassis": {
+      "clean": "Clean",
+      "repaired": "Repaired",
+      "written_off": "Written off"
+    },
+    "verdictRest": " offers the best overall value — {{reasons}} compared to the alternatives."
   }
 }
