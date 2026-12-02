@@ -78,6 +78,44 @@ export async function trackEvent(_supabase, eventType, payload = {}) {
 }
 
 /**
+ * TRACK-REAL 2 (2026-12-02): one `engaged` event per visit once the site has
+ * been ON SCREEN for 10 seconds in total (Google Analytics' engaged-session
+ * rule). Time-on-page used to arrive only with `page_exit` on `beforeunload`,
+ * which phone browsers (Safari above all) often never fire, so a buyer who read
+ * for a minute looked like a visitor who did nothing. Only visible time counts:
+ * a tab left in the background is not reading. One write per engaged visit,
+ * none for a bounce. Started once from main.jsx.
+ */
+const ENGAGED_MS = 10000;
+const ENGAGED_KEY = "xd_engaged_sent";
+let engagedStarted = false;
+export function startEngagementWatch() {
+  if (engagedStarted || typeof document === "undefined") return;
+  engagedStarted = true;
+  try { if (sessionStorage.getItem(ENGAGED_KEY)) return; } catch { return; }
+  let shown = 0;
+  let since = null;
+  let timer = null;
+  const fire = () => {
+    try { sessionStorage.setItem(ENGAGED_KEY, "1"); } catch { /* storage blocked */ }
+    document.removeEventListener("visibilitychange", onVis);
+    trackEvent(null, "engaged", { metadata: { secs: Math.round((shown + (since ? Date.now() - since : 0)) / 1000) } });
+  };
+  const start = () => {
+    since = Date.now();
+    timer = setTimeout(fire, Math.max(0, ENGAGED_MS - shown));
+  };
+  const stop = () => {
+    if (since) shown += Date.now() - since;
+    since = null;
+    clearTimeout(timer);
+  };
+  function onVis() { if (document.visibilityState === "visible") start(); else stop(); }
+  document.addEventListener("visibilitychange", onVis);
+  if (document.visibilityState === "visible") start();
+}
+
+/**
  * Track a page visit with time-on-page.
  * Fires `${eventType}` immediately (default "page_view"); fires the matching
  * exit event (eventType with "_view" swapped for "_exit") with time_spent on

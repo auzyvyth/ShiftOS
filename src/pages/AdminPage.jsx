@@ -16,6 +16,7 @@ import { invalidateMarketplaceSettingsCache, MARKETPLACE_FALLBACK } from "../hoo
 import { PLAN_CONFIG } from "../utils/planConfig";
 import { accessState, billingState, isPlatformAccount } from "../utils/accountState";
 import FunnelTab from "../components/platform/FunnelTab";
+import TrafficTab from "../components/platform/TrafficTab";
 import EngagementTab from "../components/platform/EngagementTab";
 import UserApprovalsTab from "../components/platform/UserApprovalsTab";
 import AccountsTab from "../components/platform/AccountsTab";
@@ -265,7 +266,7 @@ function BillingTab({ dealers, salesmen, dealerStats }) {
 const TAB_SECTION = {
   home: "work", review: "work", social: "work", reports: "work",
   accounts: "people", waitlist: "people", prospects: "people", sensus: "people",
-  marketplace: "marketplace", funnel: "marketplace", engagement: "marketplace", featureuse: "marketplace", surveys: "marketplace",
+  marketplace: "marketplace", funnel: "marketplace", traffic: "marketplace", engagement: "marketplace", featureuse: "marketplace", surveys: "marketplace",
   buyers: "marketplace", newcars: "marketplace", broadcast: "marketplace", platform: "marketplace",
   billing: "money",
   activity: "safety", sessions: "safety", posture: "safety", errors: "safety", alerts: "safety",
@@ -906,6 +907,8 @@ export default function AdminPage() {
     { id: "marketplace", label: "Marketplace", sub: "Drevo settings · analytics", tabs: [
       { id: "marketplace", label: "Settings" },
       { id: "funnel",      label: "Funnel" },
+      // TRACK-REAL: engaged organic / bounced / machines, per seller (TrafficTab.jsx).
+      { id: "traffic",     label: "Traffic" },
       { id: "engagement",  label: "Engagement" },
       // Which seller features get used (USAGE-1): counts only, sellers who said yes.
       { id: "featureuse",  label: "Feature use" },
@@ -1416,6 +1419,8 @@ export default function AdminPage() {
             <div style={{ textAlign: "center", padding: 80, color: "#4b5563" }}>Loading…</div>
           ) : activeTab === "funnel" ? (
             <FunnelTab />
+          ) : activeTab === "traffic" ? (
+            <TrafficTab />
           ) : activeTab === "engagement" ? (
             <EngagementTab />
           ) : activeTab === "buyers" ? (

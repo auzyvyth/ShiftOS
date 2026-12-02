@@ -92,3 +92,15 @@ t('sources: in-app apps, search, AI answers, Threads', () => {
   assert.equal(detectChannel(IPHONE, ''), null);
 });
 console.log(`TRACK-REAL: ${n} checks so far ok`);
+
+// TRACK-REAL 2: a machine leaves one bare row per page it opens.
+import { machineLanding, machineRow } from '../lib/visitorClass.js';
+t('a machine is counted on landings only, with the page and nothing else', () => {
+  assert.equal(machineLanding('page_view'), true);
+  assert.equal(machineLanding('whatsapp_click'), false);
+  assert.equal(machineLanding('engaged'), false);
+  const r = machineRow(cleanEvent({ event_type: 'car_view', session_id: SID, car_id: CAR, salesman_slug: 'ali', referrer: 'https://x', page_path: '/showroom/x', metadata: { channel: 'tiktok' } }));
+  assert.deepEqual(r, { event_type: 'machine', session_id: SID, page_path: '/showroom/x', salesman_slug: null, car_id: null, car_name: null, dealer_id: null, referrer: null, time_spent: null, metadata: null });
+});
+t("a browser cannot send 'machine' itself", () => assert.equal(cleanEvent({ event_type: 'machine', session_id: SID }), null));
+t("'engaged' is accepted", () => assert.equal(cleanEvent({ event_type: 'engaged', session_id: SID }).event_type, 'engaged'));

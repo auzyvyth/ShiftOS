@@ -16,7 +16,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { applyCors } from '../lib/cors.js';
 import { cleanEvent, slugAllowed } from '../lib/analyticsEvent.js';
-import { isBotUA, deviceClass } from '../lib/visitorClass.js';
+import { isBotUA, deviceClass, machineLanding, machineRow } from '../lib/visitorClass.js';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://lemdkdizdlcirhbzqlos.supabase.co';
 
@@ -30,11 +30,14 @@ export default async function handler(req, res) {
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = null; } }
   const row = cleanEvent(body);
   // TRACK-REAL: machines (crawlers that render pages, link previews, speed tests,
-  // headless browsers) are not visitors. Dropped before any DB work, so they cost
-  // nothing. Real visitors carry only a coarse device class, never the UA itself.
+  // headless browsers) are not visitors. A machine's LANDING is kept as ONE bare
+  // 'machine' row (path only: no car, seller, referrer or metadata), so the console
+  // can say how many there were; everything else it sends is dropped. Real visitors
+  // carry only a coarse device class, never the UA itself.
   const ua = req.headers['user-agent'];
-  if (row && isBotUA(ua)) return res.status(204).end();
-  if (row) row.metadata = { ...(row.metadata || {}), dev: deviceClass(ua) };
+  const machine = !!row && isBotUA(ua);
+  if (machine && !machineLanding(row.event_type)) return res.status(204).end();
+  if (row && !machine) row.metadata = { ...(row.metadata || {}), dev: deviceClass(ua) };
   if (!row || !key) {
     if (!key) console.error('[api/track] SUPABASE_SERVICE_ROLE_KEY not set');
     return res.status(204).end();
@@ -45,6 +48,12 @@ export default async function handler(req, res) {
 
     const { data: ok } = await db.rpc('analytics_rate_limit_ok', { p_session_id: row.session_id });
     if (ok !== true) return res.status(204).end();
+
+    if (machine) {
+      const { error } = await db.from('analytics_events').insert(machineRow(row));
+      if (error) console.error('[api/track] machine', error.message);
+      return res.status(204).end();
+    }
 
     if (row.car_id) {
       // The dealer is the car's dealer. car_listings, not the public view: a
