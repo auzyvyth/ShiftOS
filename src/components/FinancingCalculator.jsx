@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Calculator, RefreshCw, MessageCircle, Search, Download, ChevronDown, SlidersHorizontal } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { valLabel } from '../utils/valLabel';
 import AmortizationSchedule from './AmortizationSchedule';
 import { supabase } from '../supabaseClient';
 import { estimateRoadTax } from '../utils/roadTax';
@@ -23,7 +24,7 @@ const CC_QUICK   = [1000, 1300, 1500, 1600, 1800, 2000, 2500, 3000];
 // ─── Shared styled primitives ─────────────────────────────────────────────────
 
 const Label = ({ children }) => (
-  <p style={{ color: '#6b7280', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 6px 0', fontFamily: "system-ui,sans-serif" }}>
+  <p style={{ color: '#6b7280', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 6px 0', fontFamily: "system-ui,sans-serif", overflowWrap: 'anywhere' }}>
     {children}
   </p>
 );
@@ -73,7 +74,7 @@ const ResultRow = ({ label, value, highlight, muted, borderTop }) => (
     borderTop: borderTop ? '1px solid var(--fc-divider)' : 'none',
     marginTop: borderTop ? 8 : 0,
   }}>
-    <span style={{ color: muted ? '#6b7280' : '#9ca3af', fontSize: 13 }}>{label}</span>
+    <span style={{ color: muted ? '#6b7280' : '#9ca3af', fontSize: 13, minWidth: 0, overflowWrap: 'anywhere', paddingRight: 8, whiteSpace: 'pre-wrap' }}>{label}</span>
     <span style={{ color: highlight ? 'var(--fc-highlight)' : muted ? '#6b7280' : 'var(--fc-result-value)', fontWeight: highlight ? 700 : 600, fontSize: highlight ? 15 : 14 }}>
       {value}
     </span>
@@ -556,7 +557,7 @@ const FinancingCalculator = ({
     }
   };
 
-  const preApprovedLink = 'https://wa.me/601111521742?text=' + encodeURIComponent("Hi! I'm interested in getting pre-approved for car financing. Can you help?");
+  const preApprovedLink = 'https://wa.me/601111521742?text=' + encodeURIComponent(t('fc.preApprovedMsg'));
 
   const card = {
     background: c.cardBg,
@@ -613,11 +614,11 @@ const FinancingCalculator = ({
 
             {/* Financing section */}
             <div style={card}>
-              {sectionTitle('Financing')}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+              {sectionTitle(t('fc.financing'))}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14 }}>
                 {/* Car Price */}
                 <div style={{ gridColumn: '1 / -1' }}>
-                  <Label>Car Price</Label>
+                  <Label>{t('fc.carPrice')}</Label>
                   <InputBase
                     className="calc-input"
                     type="number"
@@ -630,7 +631,7 @@ const FinancingCalculator = ({
 
                 {/* Down Payment */}
                 <div>
-                  <Label>Down Payment</Label>
+                  <Label>{t('fc.downPayment')}</Label>
                   <InputBase
                     className="calc-input"
                     type="number"
@@ -642,7 +643,7 @@ const FinancingCalculator = ({
                 </div>
 
                 <div>
-                  <Label>Down %</Label>
+                  <Label>{t('fc.downPct')}</Label>
                   <InputBase
                     className="calc-input"
                     type="number"
@@ -664,26 +665,26 @@ const FinancingCalculator = ({
 
                 {/* Tenure */}
                 <div>
-                  <Label>Tenure</Label>
+                  <Label>{t('fc.tenure')}</Label>
                   <SelectBase
                     className="calc-select"
                     value={loanTerm}
                     onChange={e => setLoanTerm(parseInt(e.target.value))}
                   >
                     {[1,2,3,4,5,6,7,8,9,10].map(y => (
-                      <option key={y} value={y}>{y} {y === 1 ? 'year' : 'years'}</option>
+                      <option key={y} value={y}>{t('fc.year', { count: y })}</option>
                     ))}
                   </SelectBase>
                 </div>
 
                 {/* Interest Rate */}
                 <div>
-                  <Label>Interest Rate (EIR)</Label>
+                  <Label>{t('fc.rate')}</Label>
                   <InputBase
                     className="calc-input"
                     type="number"
                     step="0.1"
-                    suffix="% p.a."
+                    suffix={t('fc.perAnnum')}
                     value={intRate || ''}
                     onChange={e => setIntRate(parseFloat(e.target.value))}
                     placeholder={String(DEFAULT_EIR)}
@@ -692,11 +693,11 @@ const FinancingCalculator = ({
 
                 {/* Quick term */}
                 <div style={{ gridColumn: '1 / -1' }}>
-                  <Label>Quick Select Tenure</Label>
+                  <Label>{t('fc.quickTenure')}</Label>
                   <div style={{ display: 'flex', gap: 8 }}>
                     {[3, 5, 7, 9].map(y => (
                       <button key={y} className={`calc-pill${loanTerm === y ? ' active' : ''}`} onClick={() => setLoanTerm(y)} style={{ flex: 1 }}>
-                        {y}yr
+                        {t('fc.yrShort', { n: y })}
                       </button>
                     ))}
                   </div>
@@ -706,13 +707,13 @@ const FinancingCalculator = ({
 
             {/* Road Tax & Insurance section — advanced only */}
             {advanced && <div style={card}>
-              {sectionTitle('Road Tax & Insurance')}
+              {sectionTitle(t('fc.roadTaxIns'))}
               {/* Vehicle Type Toggle */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14 }}>
 
                 {/* Engine CC */}
                 <div>
-                  <Label>Engine CC</Label>
+                  <Label>{t('fc.engineCc')}</Label>
                   <InputBase
                     className="calc-input"
                     type="number"
@@ -725,15 +726,15 @@ const FinancingCalculator = ({
 
                 {/* Body Type */}
                 <div>
-                  <Label>Body Type</Label>
+                  <Label>{t('fc.bodyType')}</Label>
                   <SelectBase className="calc-select" value={rtBody} onChange={e => setRtBody(e.target.value)}>
-                    {BODY_TYPES.map(bt => <option key={bt} value={bt}>{bt}</option>)}
+                    {BODY_TYPES.map(bt => <option key={bt} value={bt}>{valLabel('body', bt)}</option>)}
                   </SelectBase>
                 </div>
 
                 {/* CC quick picks */}
                 <div style={{ gridColumn: '1 / -1' }}>
-                  <Label>Quick CC</Label>
+                  <Label>{t('fc.quickCc')}</Label>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                     {CC_QUICK.map(cc => (
                       <button key={cc} className={`calc-pill${String(rtCc) === String(cc) ? ' active' : ''}`} onClick={() => setRtCc(String(cc))}>
@@ -745,7 +746,7 @@ const FinancingCalculator = ({
 
                 {/* Sum insured */}
                 <div>
-                  <Label>Sum Insured</Label>
+                  <Label>{t('fc.sumInsured')}</Label>
                   <InputBase
                     className="calc-input"
                     type="number"
@@ -758,7 +759,7 @@ const FinancingCalculator = ({
 
                 {/* NCD */}
                 <div>
-                  <Label>NCD Tier</Label>
+                  <Label>{t('fc.ncd')}</Label>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                     {NCD_TIERS.map(n => (
                       <button key={n} className={`calc-pill${insNcd === n ? ' active' : ''}`} onClick={() => setInsNcd(n)}>
@@ -772,20 +773,20 @@ const FinancingCalculator = ({
 
             {/* Car Details for the quotation poster (optional) — advanced only */}
             {advanced && <div style={card}>
-              {sectionTitle('Car Details (for Quotation Poster)')}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+              {sectionTitle(t('fc.carDetails'))}
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14 }}>
                 <div style={{ gridColumn: '1 / -1' }}>
-                  <Label>Car Name / Model</Label>
+                  <Label>{t('fc.carName')}</Label>
                   <InputBase
                     className="calc-input"
                     type="text"
                     value={carName}
                     onChange={e => setCarName(e.target.value)}
-                    placeholder="e.g. Honda Civic 1.5 TC-P"
+                    placeholder={t('fc.carNamePh')}
                   />
                 </div>
                 <div>
-                  <Label>Year</Label>
+                  <Label>{t('fc.year')}</Label>
                   <InputBase
                     className="calc-input"
                     type="text"
@@ -795,7 +796,7 @@ const FinancingCalculator = ({
                   />
                 </div>
                 <div>
-                  <Label>Colour (optional)</Label>
+                  <Label>{t('fc.colour')}</Label>
                   <InputBase
                     className="calc-input"
                     type="text"
@@ -821,14 +822,14 @@ const FinancingCalculator = ({
 
               {/* Monthly installment hero */}
               <div style={{ textAlign: 'center', padding: '16px 0 18px', borderBottom: `1px solid ${c.divider}`, marginBottom: 14 }}>
-                <p style={{ color: '#6b7280', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 6px' }}>Monthly Installment</p>
+                <p style={{ color: '#6b7280', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 6px' }}>{t('fc.monthly')}</p>
                 {/* Keyed on the figure, so each new monthly pops in (CSS, index.css .mo-pop). */}
                 <div key={isValid ? fmt(monthly, 2) : 'invalid'} className="mo-pop">
                   <p style={{ color: isValid ? c.monthly : '#9ca3af', fontSize: 38, fontWeight: 800, margin: 0, lineHeight: 1 }}>
                     {isValid ? <>
                       <span style={{ fontSize: 16, color: '#9ca3af', fontWeight: 600, marginRight: 3 }}>RM</span>
                       {fmt(monthly, 2)}
-                      <span style={{ fontSize: 14, color: '#9ca3af', fontWeight: 500, marginLeft: 3 }}>/mo</span>
+                      <span style={{ fontSize: 14, color: '#9ca3af', fontWeight: 500, marginLeft: 3 }}>{t('fc.perMo')}</span>
                     </> : '—'}
                   </p>
                 </div>
@@ -836,9 +837,9 @@ const FinancingCalculator = ({
 
               {/* Breakdown rows — compact default: deposit, full price, interest */}
               <div style={{ marginBottom: 14 }}>
-                <ResultRow label="Deposit"           value={isValid ? `RM ${fmt(downPayment)}` : '—'} />
-                <ResultRow label="Full Price"         value={isValid ? `RM ${fmt(carPrice)}` : '—'} />
-                <ResultRow label="Total Interest"    value={isValid ? `RM ${fmt(interest)}` : '—'} />
+                <ResultRow label={t('fc.deposit')}           value={isValid ? `RM ${fmt(downPayment)}` : '—'} />
+                <ResultRow label={t('fc.fullPrice')}         value={isValid ? `RM ${fmt(carPrice)}` : '—'} />
+                <ResultRow label={t('fc.totalInterest')}    value={isValid ? `RM ${fmt(interest)}` : '—'} />
               </div>
 
               {/* Advanced toggle */}
@@ -852,39 +853,39 @@ const FinancingCalculator = ({
                 }}
               >
                 <SlidersHorizontal size={12} />
-                {advanced ? 'Hide Advanced' : 'Advanced'}
+                {advanced ? t('fc.hideAdvanced') : t('fc.advanced')}
                 <ChevronDown size={12} style={{ transform: advanced ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }} />
               </button>
 
               {advanced && <>
                 {/* Loan breakdown */}
                 <div style={{ marginBottom: 14 }}>
-                  <ResultRow label="Loan Amount"       value={isValid ? `RM ${fmt(loanAmt)}` : '—'} />
-                  <ResultRow label="Total Repayment"   value={isValid ? `RM ${fmt(totalLoan)}` : '—'} highlight />
+                  <ResultRow label={t('fc.loanAmount')}       value={isValid ? `RM ${fmt(loanAmt)}` : '—'} />
+                  <ResultRow label={t('fc.totalRepayment')}   value={isValid ? `RM ${fmt(totalLoan)}` : '—'} highlight />
                 </div>
 
                 {/* Road tax + insurance */}
                 <div style={{ borderTop: `1px solid ${c.divider}`, paddingTop: 12, marginBottom: 14 }}>
-                  <p style={{ color: '#6b7280', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 8px' }}>On-Road Costs</p>
+                  <p style={{ color: '#6b7280', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 8px' }}>{t('fc.onRoadCosts')}</p>
                   <ResultRow
-                    label={rtCc ? `Road Tax — ${Number(rtCc).toLocaleString()}cc` : 'Road Tax (annual)'}
-                    value={roadTax != null ? `RM ${fmt(Math.round(roadTax))}` : 'Enter CC'}
+                    label={rtCc ? t('fc.roadTaxCc', { cc: Number(rtCc).toLocaleString() }) : t('fc.roadTaxAnnual')}
+                    value={roadTax != null ? `RM ${fmt(Math.round(roadTax))}` : t('fc.enterCc')}
                     muted={roadTax == null}
                   />
-                  <ResultRow label={`Insurance (est.)`}       value={insCalc ? `RM ${fmt(insCalc.gross)}` : 'Enter CC'}                muted={!insCalc} />
-                  <ResultRow label={`  NCD ${insNcd}% savings`} value={insCalc ? `− RM ${fmt(insCalc.gross - insCalc.netPremium)}` : '—'} muted />
-                  <ResultRow label={`  SST (8%)`}               value={insCalc ? `RM ${fmt(insCalc.sst)}` : '—'}                          muted />
-                  <ResultRow label={`  Stamp duty`}              value={`RM 10`}                                                           muted />
-                  <ResultRow label={`Insurance total`}           value={insCalc ? `RM ${fmt(insCalc.total)}` : '—'}                        highlight />
+                  <ResultRow label={t('fc.insEst')}       value={insCalc ? `RM ${fmt(insCalc.gross)}` : t('fc.enterCc')}                muted={!insCalc} />
+                  <ResultRow label={`  ${t('fc.ncdSavings', { n: insNcd })}`} value={insCalc ? `− RM ${fmt(insCalc.gross - insCalc.netPremium)}` : '—'} muted />
+                  <ResultRow label={`  ${t('fc.sst')}`}               value={insCalc ? `RM ${fmt(insCalc.sst)}` : '—'}                          muted />
+                  <ResultRow label={`  ${t('fc.stamp')}`}              value={`RM 10`}                                                           muted />
+                  <ResultRow label={t('fc.insTotal')}           value={insCalc ? `RM ${fmt(insCalc.total)}` : '—'}                        highlight />
                 </div>
 
                 {/* Grand total */}
                 <div style={{ background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.2)', borderRadius: 10, padding: '12px 14px', marginBottom: 18 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ color: '#9ca3af', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>On-Road Price</span>
-                    <span style={{ color: '#f87171', fontSize: 18, fontWeight: 800 }}>RM {fmt(onRoadPrice)}</span>
+                    <span style={{ color: '#9ca3af', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', minWidth: 0, overflowWrap: 'anywhere', paddingRight: 8 }}>{t('fc.onRoadPrice')}</span>
+                    <span style={{ color: '#f87171', fontSize: 18, fontWeight: 800, whiteSpace: 'nowrap', flexShrink: 0 }}>RM {fmt(onRoadPrice)}</span>
                   </div>
-                  <p style={{ color: '#6b7280', fontSize: 10, margin: '4px 0 0' }}>Incl. road tax + insurance est.</p>
+                  <p style={{ color: '#6b7280', fontSize: 10, margin: '4px 0 0' }}>{t('fc.inclNote')}</p>
                 </div>
               </>}
 
@@ -905,7 +906,7 @@ const FinancingCalculator = ({
                   }}
                 >
                   <Download size={14} />
-                  {imgLoading ? 'Generating…' : 'Download Quotation Poster'}
+                  {imgLoading ? t('fc.generating') : t('fc.download')}
                 </button>
 
                 <a href={preApprovedLink} target="_blank" rel="noopener noreferrer"
@@ -917,7 +918,7 @@ const FinancingCalculator = ({
                     fontFamily: "system-ui,sans-serif",
                   }}
                 >
-                  <MessageCircle size={14} /> Get Pre-Approved
+                  <MessageCircle size={14} /> {t('fc.preApproved')}
                 </a>
 
                 <Link to={`/showroom?max_price=${Math.round(carPrice)}`}
@@ -929,7 +930,7 @@ const FinancingCalculator = ({
                     fontFamily: "system-ui,sans-serif",
                   }}
                 >
-                  <Search size={14} /> Browse Cars in Budget
+                  <Search size={14} /> {t('fc.browseBudget')}
                 </Link>
 
                 <button onClick={reset}
@@ -939,7 +940,7 @@ const FinancingCalculator = ({
                     padding: '6px', fontFamily: "system-ui,sans-serif",
                   }}
                 >
-                  <RefreshCw size={12} /> Reset All
+                  <RefreshCw size={12} /> {t('fc.resetAll')}
                 </button>
               </div>
             </div>

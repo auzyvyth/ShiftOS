@@ -442,7 +442,7 @@ export default function ComparePage() {
               }}
             >
               {copied ? <Check size={12} /> : <Share2 size={12} />}
-              {copied ? 'Copied!' : 'Share'}
+              {copied ? t('cmp.copied') : t('cmp.share')}
             </button>
           </div>
         </div>
@@ -755,7 +755,7 @@ export default function ComparePage() {
                 <Trophy size={13} color="#dc2626" />
                 <p style={{ fontSize: 10, color: '#dc2626', textTransform: 'uppercase', letterSpacing: '0.12em', fontWeight: 700, margin: 0 }}>{t('cmp.verdict')}</p>
               </div>
-              <p style={{ fontSize: 'clamp(13px,2vw,15px)', color: 'var(--cp-text,#374151)', lineHeight: 1.65, margin: '0 0 14px' }}>
+              <p style={{ fontSize: 'clamp(13px,2vw,15px)', color: 'var(--cp-text,#374151)', lineHeight: 1.65, margin: '0 0 14px', overflowWrap: 'anywhere' }}>
                 <strong style={{ color: 'var(--cp-text,#111827)' }}>{[verdict.car.year, verdict.car.brand, verdict.car.model].filter(Boolean).join(' ')}</strong>
                 {t('cmp.verdictRest', { reasons: verdictReasons })}
               </p>
@@ -770,7 +770,7 @@ export default function ComparePage() {
                       background: car.id === verdict.car.id ? 'rgba(220,38,38,0.06)' : (sub ? 'rgba(255,255,255,0.06)' : '#f3f4f6'),
                       border: `1px solid ${car.id === verdict.car.id ? 'rgba(220,38,38,0.25)' : 'var(--cp-border,#e5e7eb)'}`,
                       color: car.id === verdict.car.id ? '#dc2626' : 'var(--cp-muted,#6b7280)',
-                      textDecoration: 'none',
+                      textDecoration: 'none', maxWidth: '100%', minWidth: 0, overflowWrap: 'anywhere',
                     }}
                   >
                     {car.id === verdict.car.id && <Trophy size={10} />}
