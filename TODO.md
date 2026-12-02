@@ -140,7 +140,8 @@ hidden car, so the price never leaves the database. Public pages show "Contact s
 - [ ] After midnight MYT, nobody live: apply `supabase/migrations/20261203a_hide_price.sql`, then flip `HIDE_PRICE_LIVE`
   to true (hiddenPrice.js) in the same release. Check: `select hide_price from public_car_listings limit 1` works, and
   anon still has select on the view.
-- [ ] Owner's social queue (`get_social_queue`, `zernio-post`) does not read the flag yet: do not post a hidden car until it does.
+- Social queue: `get_social_queue` returns no price for a hidden car (same migration); until it is applied, do not post a hidden car.
+- Dealers now get the "feature your cars on Drevo's pages" question when they add a car (CarForm), as they already did on publish. Only the dealership OWNER is asked: `set_listing_social_consent` accepts `dealer_id = auth.uid()` only, so a manager/admin adding cars is not asked (needs a DB change + an owner call on whether staff may answer for the dealership).
 - [ ] Dealer Inventory rows do not show a "Price hidden" tag yet (the switch is in the edit form only).
 
 ## OPS-DAILY: daily check-up to Telegram + phone (owner, 2026-11-28)

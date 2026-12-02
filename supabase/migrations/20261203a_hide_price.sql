@@ -216,4 +216,39 @@ as $function$
     AND (p_year_to   IS NULL OR year <= p_year_to)
 $function$;
 
+-- The owner's Social queue (Console > Work > Social): a hidden-price car is posted with no
+-- price. Dealer cars reach this queue too (owner, 2026-12-02), and the dealership that asked
+-- for hidden prices is exactly the one whose cars would otherwise go out with the price on them.
+create or replace function public.get_social_queue()
+ returns table(kind text, id uuid, slug text, brand text, model text, variant text, year integer, selling_price numeric, mileage integer, state text, city text, transmission text, fuel_type text, description text, images jsonb, seller_id uuid, seller_name text, seller_slug text, social_consent_at timestamp with time zone, social_posted_at timestamp with time zone)
+ language plpgsql stable security definer
+ set search_path to 'public'
+as $function$
+begin
+  if not public.is_superadmin() then
+    raise exception 'forbidden' using errcode = '42501';
+  end if;
+  return query
+  select case when c.social_consent is true then 'queue' else 'withdrawn' end,
+         c.id, c.slug, c.brand, c.model, c.variant, c.year,
+         case when c.hide_price then null else c.selling_price end,
+         c.mileage, c.state, c.city, c.transmission, c.fuel_type,
+         c.description, to_jsonb(c.images), c.dealer_id,
+         coalesce(nullif(p.dealership, ''), nullif(p.site_name, ''), p.full_name),
+         p.slug, c.social_consent_at, c.social_posted_at
+    from public.car_listings c
+    left join public.profiles p on p.id = c.dealer_id
+   where c.new_car_model_id is null
+     and (
+       (c.social_consent is true and c.status = 'available'
+          and c.social_posted_at is null and c.social_skipped_at is null)
+       or
+       (c.social_consent is false and c.social_posted_at is not null
+          and c.social_posted_at > now() - interval '30 days')
+     )
+   order by c.social_consent_at desc nulls last
+   limit 100;
+end;
+$function$;
+
 commit;

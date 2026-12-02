@@ -2167,9 +2167,12 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
         }
         cfClearDraft(profile?.id);
         onCreate(savedListing);
-        // Waiting for approval, and the car is the seller's own (not a linked salesman's, not a
-        // new-car card): ask once whether Drevo may feature it on its own pages once approved.
-        if (publishStatus === "pending_approval" && !profile?.dealer_id && !savedListing.new_car_model_id) {
+        // The car is the seller's OWN (a standalone seller, or the dealership owner: dealer_id is null
+        // on both; staff and linked salesmen are not asked, set_listing_social_consent only accepts the
+        // owner) and not a new-car card: ask once whether Drevo may feature it on its own pages.
+        // A salesman's car waits for approval; a dealership's goes live at once (owner, 2026-12-02:
+        // dealers get the same question). A private car is never asked.
+        if ((publishStatus === "pending_approval" || publishStatus === "available") && !profile?.dealer_id && !savedListing.new_car_model_id) {
           askSocialConsent({
             id: savedListing.id,
             title: [savedListing.year, savedListing.brand, savedListing.model].filter(Boolean).join(" "),
