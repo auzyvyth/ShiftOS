@@ -147,10 +147,10 @@ Rules must be re-checked on Apple / Google / Meta / TikTok pages before building
 ## PRICE-HIDE: dealer can hide a car's price (owner, 2026-12-02)
 Built: `hide_price` on `car_listings`; `public_car_listings` returns no price / "was" price / hot deal / captions for a
 hidden car, so the price never leaves the database. Public pages show "Contact seller for price" (`src/utils/hiddenPrice.js`).
-- [ ] After midnight MYT, nobody live: apply `supabase/migrations/20261203a_hide_price.sql`. The CarForm switch is already
-  on (dealer side); until the migration a ticked save says "switches on tonight". Check after: `select hide_price from
-  public_car_listings limit 1` works and anon still has select on the view.
-- Social queue: `get_social_queue` returns no price for a hidden car (same migration); until it is applied, do not post a hidden car.
+- Migration `20261203a` APPLIED 2026-12-02 ~20:40 MYT on the owner's "just apply it" (one seller was live). Verified: anon
+  still reads the view, one overload each, a rolled-back probe as anon saw no price / was-price / hot deal / captions.
+  Left: the code is on staging only; production release still to do.
+- Social queue: `get_social_queue` returns no price for a hidden car (applied with the same migration).
 - Dealers now get the "feature your cars on Drevo's pages" question when they add a car (CarForm), as they already did on publish. Only the dealership OWNER is asked: `set_listing_social_consent` accepts `dealer_id = auth.uid()` only, so a manager/admin adding cars is not asked (needs a DB change + an owner call on whether staff may answer for the dealership).
 - [ ] Dealer Inventory rows do not show a "Price hidden" tag yet (the switch is in the edit form only).
 
