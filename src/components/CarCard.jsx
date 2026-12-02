@@ -722,6 +722,9 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
                   fontWeight: 500,
                   color:      xd.freshColor,
                   whiteSpace: 'nowrap',
+                  minWidth:   0,
+                  overflow:   'hidden',
+                  textOverflow: 'ellipsis',
                 }}>
                   {ageLabel}
                 </span>

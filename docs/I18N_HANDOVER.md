@@ -21,8 +21,9 @@ Read this first in a new i18n session. Update the status table when you finish a
 5. **Do NOT translate:** strings the code compares against server replies (e.g. `"Invalid phone number"`), DB enum values used for filtering (state names, condition keys), URLs, class names, JSON-LD keys. Translate only what the buyer reads.
 6. **Stored values shown to buyers** (colour, fuel, body, gearbox) go through `valLabel()` in `CarDetailPage.jsx` (`cdp.val.*`); free text passes through. Reuse this idea elsewhere.
 7. **BM tone:** casual Malaysian, keep trade words as people say them: loan, dealer, recon, deposit, Puspakom, JPJ, pindah milik. Match `carPopup.*` wording where it exists.
-8. **Check before finishing:** `node tools/i18n-check.mjs` (key parity + every literal `t()` key exists in both files). It reports 26 known `starterTasks.*` keys that are Malay-only (the component has English fallbacks in code); anything else is new. Also syntax-check changed files and test `?lng=ms` / `?lng=en` in a browser.
-9. **Add a row to `docs/FEATURES.md`** when a piece ships (repo rule).
+8. **Text must survive long Malay (owner, 2026-12-02).** Malay runs 20-40% longer than English, and a seller can type anything. Every box that holds translated or stored text must contain it: grid columns `repeat(n, minmax(0,1fr))` (never bare `1fr`), flex children `min-width: 0`, `overflow-wrap: anywhere` on titles and descriptions, wrap or line-clamp (2 lines) instead of `nowrap`; `nowrap` only with `overflow:hidden; text-overflow:ellipsis` on a one-line chip. Test with a 50-character unbroken string at 375px and desktop. First found in the "Untuk Dealer" menu (`.mh-mega-grid`), where the Malay description ran under the promo card.
+9. **Check before finishing:** `node tools/i18n-check.mjs` (key parity + every literal `t()` key exists in both files). It reports 26 known `starterTasks.*` keys that are Malay-only (the component has English fallbacks in code); anything else is new. Also syntax-check changed files and test `?lng=ms` / `?lng=en` in a browser.
+10. **Add a row to `docs/FEATURES.md`** when a piece ships (repo rule).
 
 ## Status
 

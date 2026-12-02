@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback, useRef, useLayoutEffect, lazy,
 import { useModalHistory } from '../hooks/useModalHistory';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
+import { useTranslation } from 'react-i18next';
+import { valLabel } from '../utils/valLabel';
 import { X, RotateCcw, SlidersHorizontal, Flame, Car, Search, Sparkles, ArrowDownWideNarrow, LayoutGrid, GalleryVerticalEnd } from 'lucide-react';
 import { useCompare } from '../hooks/useCompare';
 import MarketplaceHeader from '../components/MarketplaceHeader';
@@ -80,15 +82,8 @@ function trackBrowse({ surface, dealerId, filters, sort, page, count, shown }) {
   trackEvent(supabase, 'listing_impressions', { dealer_id: dealer, metadata: { surface, shown, results: count, filtered: keys.length > 0 } });
 }
 
-const SORT_OPTIONS = [
-  { label:'Newest First',       short:'Newest',   value:'newest'      },
-  { label:'Price: Low to High', short:'Price ↑',  value:'price_asc'   },
-  { label:'Price: High to Low', short:'Price ↓',  value:'price_desc'  },
-  { label:'Year: Newest',       short:'Year ↓',   value:'year_desc'   },
-  { label:'Year: Oldest',       short:'Year ↑',   value:'year_asc'    },
-  { label:'Lowest Mileage',     short:'Mileage',  value:'mileage_asc' },
-];
-const SELLER_TYPES = [{ value:'dealer', label:'Dealer' },{ value:'agent', label:'Agent' },{ value:'private', label:'Private Seller' }];
+const SORT_OPTIONS = ['newest', 'price_asc', 'price_desc', 'year_desc', 'year_asc', 'mileage_asc'].map((value) => ({ value }));
+const SELLER_TYPES = [{ value:'dealer', key:'lst.f.dealer' },{ value:'agent', key:'lst.f.agent' },{ value:'private', key:'lst.chip.privateSeller' }];
 
 const CAR_FIELDS  = 'id,slug,listing_title,brand,model,variant,year,selling_price,original_price,mileage,transmission,fuel_type,body_type,state,colour,engine_cc,condition,previous_owners,auction_grade,interior_grade,is_recon,financing_type,images,status,created_at,market_avg_price,seller_role,seller_type,dealer_is_verified,seller_sold_count,is_model_card';
 const DEALER_JOIN = 'dealer:profiles!dealer_id(dealership,site_name,subdomain,whatsapp_number,site_logo_url,brand_color,role)';
@@ -118,6 +113,7 @@ const san = {
 
 /* ── Main ───────────────────────────────────────────────────────── */
 export default function CarListingPage() {
+  const { t } = useTranslation();
   useMarketplaceTracking();
   const isMarketplace = !isSubdomain();
   const { tenant, loading: tenantLoading, error: tenantError } = useTenant();
@@ -462,7 +458,7 @@ export default function CarListingPage() {
       if (saved) {
         setCars(saved.cars); setTotal(saved.cars.length); setShowingSaved(true);
       } else {
-        setError('Failed to load listings. Please try again.');
+        setError('load');
       }
     }
     finally { if (myReq === reqSeq.current) { if (!more) setLiveReady(true); setLoading(false); setFetching(false); setLoadingMore(false); initialLoad.current = false; refreshQuietly.current = false; } }
@@ -491,20 +487,20 @@ export default function CarListingPage() {
     q          && { key:'q',           label:`"${q}"` },
     brand      && { key:'brand',       label:brand },
     model      && { key:'model',       label:model },
-    variant    && { key:'variant',     label:`Variant: ${variant}` },
-    bodyType   && { key:'body_type',   label:bodyType },
-    transmission && { key:'transmission', label:transmission },
+    variant    && { key:'variant',     label:t('lst.chip.variant', { v: variant }) },
+    bodyType   && { key:'body_type',   label:valLabel('body', bodyType) },
+    transmission && { key:'transmission', label:valLabel('trans', transmission) },
     state      && { key:'state',       label:state },
-    (minPrice||maxPrice) && { key:'price_range', label:`${minPrice?PRICE_STEPS.find(s=>s.value===String(minPrice))?.label:'Any'} – ${maxPrice?PRICE_STEPS.find(s=>s.value===String(maxPrice))?.label:'Any'}` },
-    financing  && { key:'financing',   label:FINANCING_TYPES.find(f=>f.value===financing)?.label||'' },
-    yearFrom   && { key:'year_from',   label:`From ${yearFrom}` },
-    yearTo     && { key:'year_to',     label:`To ${yearTo}` },
-    condition  && { key:'condition',   label:CONDITION_OPTS.find(c=>c.value===condition)?.label||condition },
-    mileageMax && { key:'mileage_max', label:MILEAGE_OPTS.find(m=>m.value===String(mileageMax))?.label||'' },
-    hotDeals   && { key:'hot_deals',   label:'Hot Deals' },
-    fuelType   && { key:'fuel_type',   label:fuelType },
-    colour     && { key:'colour',      label:colour },
-    sellerType && { key:'seller_type', label: SELLER_TYPES.find(st => st.value === sellerType)?.label || sellerType },
+    (minPrice||maxPrice) && { key:'price_range', label:`${minPrice?PRICE_STEPS.find(s=>s.value===String(minPrice))?.label:t('lst.chip.any')} – ${maxPrice?PRICE_STEPS.find(s=>s.value===String(maxPrice))?.label:t('lst.chip.any')}` },
+    financing  && { key:'financing',   label:financing === 'cash' ? t('lst.chip.cash') : financing === 'loan' ? t('lst.chip.loan') : '' },
+    yearFrom   && { key:'year_from',   label:t('lst.chip.from', { y: yearFrom }) },
+    yearTo     && { key:'year_to',     label:t('lst.chip.to', { y: yearTo }) },
+    condition  && { key:'condition',   label:condition === 'recon' ? t('lst.chip.recon') : condition === 'used' ? t('lst.chip.used') : condition },
+    mileageMax && { key:'mileage_max', label:t('lst.chip.underKm', { n: Number(mileageMax).toLocaleString('en-MY') }) },
+    hotDeals   && { key:'hot_deals',   label:t('lst.chip.hotDeals') },
+    fuelType   && { key:'fuel_type',   label:valLabel('fuel', fuelType) },
+    colour     && { key:'colour',      label:valLabel('colour', colour) },
+    sellerType && { key:'seller_type', label: (() => { const st = SELLER_TYPES.find(x => x.value === sellerType); return st ? t(st.key) : sellerType; })() },
   ].filter(Boolean);
 
   // The search words show in the open field, so they are not a chip too.
@@ -534,17 +530,17 @@ export default function CarListingPage() {
     <>
       <Helmet>
         <title>{(() => {
-          if (hotDeals) return 'Hot Deal Cars in Malaysia — Best Prices | Drevo';
+          if (hotDeals) return t('lst.title.hot');
           const parts = [];
-          if (condition==='recon') parts.push('Recon');
+          if (condition==='recon') parts.push(t('lst.title.recon'));
           if (brand) parts.push(brand);
           if (model) parts.push(model);
-          if (bodyType) parts.push(bodyType+'s');
+          if (bodyType) parts.push(t('lst.title.plural', { bt: valLabel('body', bodyType) }));
           const carType = parts.length ? parts.join(' ')+' ' : '';
-          const loc = state ? ` in ${state}, Malaysia` : ' in Malaysia';
-          return `Used ${carType}Cars for Sale${loc} | Drevo`;
+          const loc = state ? t('lst.title.inState', { state }) : t('lst.title.inMy');
+          return t('lst.title.base', { type: carType, loc });
         })()}</title>
-        <meta name="description" content={`Browse cars for sale${state?' in '+state:' in Malaysia'}. Filter by brand, price, body type and more on Drevo.`}/>
+        <meta name="description" content={t('lst.metaDesc', { loc: state ? t('lst.title.inState', { state }).replace(', Malaysia', '') : t('lst.title.inMy') })}/>
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"/>
         <link rel="canonical" href={canonicalUrl}/>
         <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -599,12 +595,12 @@ export default function CarListingPage() {
 
       {/* Filter drawer (2026-11-22 redesign): a bottom sheet on a phone, a side drawer on a tablet.
           The panel edits a DRAFT; the list loads once, on Search (owner: no work per tap). */}
-      <div className={`cl-drawer${drawerOpen ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label="Filters" aria-hidden={!drawerOpen}
+      <div className={`cl-drawer${drawerOpen ? ' open' : ''}`} role="dialog" aria-modal="true" aria-label={t('lst.filters')} aria-hidden={!drawerOpen}
         style={{ ...fpVars, zIndex:1110, background:'var(--fp-pg)', display:'flex', flexDirection:'column', fontFamily:"'Outfit',sans-serif", boxShadow: drawerOpen ? '0 -12px 40px rgba(0,0,0,0.18)' : 'none', visibility: drawerOpen ? 'visible' : 'hidden' }}>
         <div className="cl-drawer-grab" aria-hidden />
         <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 18px 12px' }}>
-          <h2 style={{ margin:0, fontSize:'19px', fontWeight:'800', color:'var(--fp-text)', fontFamily:"'Outfit',sans-serif" }}>Filters</h2>
-          <button type="button" onClick={()=>setDrawerOpen(false)} aria-label="Close filters" style={{ width:'34px', height:'34px', background:'var(--fp-row)', border:'none', cursor:'pointer', color:'var(--fp-text)', borderRadius:'999px', display:'flex', alignItems:'center', justifyContent:'center' }}>
+          <h2 style={{ margin:0, fontSize:'19px', fontWeight:'800', color:'var(--fp-text)', fontFamily:"'Outfit',sans-serif" }}>{t('lst.filters')}</h2>
+          <button type="button" onClick={()=>setDrawerOpen(false)} aria-label={t('lst.closeFilters')} style={{ width:'34px', height:'34px', background:'var(--fp-row)', border:'none', cursor:'pointer', color:'var(--fp-text)', borderRadius:'999px', display:'flex', alignItems:'center', justifyContent:'center' }}>
             <X size={17}/>
           </button>
         </div>
@@ -613,10 +609,10 @@ export default function CarListingPage() {
         </div>
         <div style={{ display:'flex', alignItems:'center', gap:'10px', padding:'12px 16px calc(14px + env(safe-area-inset-bottom))', borderTop:'1px solid var(--fp-line)', background:'var(--fp-pg)' }}>
           <button type="button" onClick={resetAll} style={{ background:'none', border:'none', color:'var(--fp-text)', fontSize:'15px', fontWeight:'700', padding:'12px 10px', cursor:'pointer', textDecoration:'underline', textUnderlineOffset:'3px', fontFamily:"'Outfit',sans-serif" }}>
-            Reset
+            {t('lst.reset')}
           </button>
           <button type="button" onClick={applyDraft} className={accentClass} style={{ flex:1, ...(accentFill || { background:'var(--xd-crimson)', color:'#fff', boxShadow:'var(--xd-crimson-shadow)' }), border:'none', fontSize:'16px', fontWeight:'800', borderRadius:'14px', padding:'14px', cursor:'pointer', fontFamily:"'Outfit',sans-serif", display:'flex', alignItems:'center', justifyContent:'center', gap:'8px' }}>
-            <Search size={17}/> Search
+            <Search size={17}/> {t('lst.search')}
           </button>
         </div>
       </div>
@@ -640,7 +636,7 @@ export default function CarListingPage() {
                     onChange={setSearchInput}
                     dark={dark}
                     autoFocus={searchOpen}
-                    placeholder={dark ? 'Search our cars' : 'Search brand, model, variant'}
+                    placeholder={dark ? t('lst.searchPhDark') : t('lst.searchPh')}
                     wrapStyle={{ flex:1, minWidth:0 }}
                     formStyle={{ background:'transparent', border:'none', height:'44px' }}
                     inputStyle={{ fontSize:'16px', padding:'10px 8px 10px 4px' }}
@@ -648,7 +644,7 @@ export default function CarListingPage() {
                     onSubmit={submitSearch}
                   />
                   {!searchOpen && q && (
-                    <button type="button" onClick={()=>{ setSearchInput(''); commitSearch(''); }} aria-label="Clear search"
+                    <button type="button" onClick={()=>{ setSearchInput(''); commitSearch(''); }} aria-label={t('lst.clearSearch')}
                       style={{ flexShrink:0, width:'28px', height:'28px', marginRight:'8px', borderRadius:'999px', border:'none', background:T.ctlLine, color:T.text, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
                       <X size={14}/>
                     </button>
@@ -657,7 +653,7 @@ export default function CarListingPage() {
                 {searchOpen && (
                   <button type="button" onClick={closeSearch}
                     style={{ flexShrink:0, background:'none', border:'none', padding:'10px 2px', color:T.text, fontSize:'14px', fontWeight:'700', cursor:'pointer', fontFamily:'inherit' }}>
-                    Cancel
+                    {t('lst.cancel')}
                   </button>
                 )}
               </div>
@@ -669,7 +665,7 @@ export default function CarListingPage() {
                 value={searchInput}
                 onChange={setSearchInput}
                 dark={dark}
-                placeholder={dark ? 'Search our cars' : 'Search brand, model, variant'}
+                placeholder={dark ? t('lst.searchPhDark') : t('lst.searchPh')}
                 wrapClassName="cl-desk-only"
                 wrapStyle={{ flex:'1 1 auto', maxWidth:'520px', marginRight:'auto' }}
                 formStyle={{ background:T.field, border:'none', borderRadius:'14px', height:'46px', boxShadow:`inset 0 0 0 1px ${T.ctlLine}` }}
@@ -679,7 +675,7 @@ export default function CarListingPage() {
               />
               {/* Phone: the icon */}
               {!q && (
-                <button type="button" className="cl-phone-only" onClick={()=>setSearchOpen(true)} aria-label="Search"
+                <button type="button" className="cl-phone-only" onClick={()=>setSearchOpen(true)} aria-label={t('lst.search')}
                   style={{ flexShrink:0, width:'40px', height:'40px', borderRadius:'12px', border:'none', background:T.field, color:T.text, display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer' }}>
                   <Search size={18}/>
                 </button>
@@ -687,18 +683,18 @@ export default function CarListingPage() {
               {/* Sort: a tight label + icon with a transparent native select laid over it */}
               <div style={{ position:'relative', flexShrink:1, minWidth:0, display:'inline-flex', alignItems:'center', gap:'6px', height:'40px', padding:'0 6px', cursor:'pointer' }}>
                 <ArrowDownWideNarrow size={16} style={{ color:T.textMuted, flexShrink:0 }}/>
-                <span style={{ fontSize:'13.5px', fontWeight:'700', color:T.text, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', minWidth:0 }}>{(SORT_OPTIONS.find(o=>o.value===sort)||SORT_OPTIONS[0]).short}</span>
+                <span style={{ fontSize:'13.5px', fontWeight:'700', color:T.text, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', minWidth:0 }}>{t(`lst.sortShort.${(SORT_OPTIONS.find(o=>o.value===sort)||SORT_OPTIONS[0]).value}`)}</span>
                 <select
                   value={sort}
                   onChange={e=>setParam('sort',e.target.value)}
-                  aria-label="Sort"
+                  aria-label={t('lst.sort')}
                   style={{ position:'absolute', inset:0, width:'100%', height:'100%', opacity:0, cursor:'pointer', border:'none', appearance:'none', fontFamily:"'Outfit',sans-serif" }}
                 >
-                  {SORT_OPTIONS.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}
+                  {SORT_OPTIONS.map(o=><option key={o.value} value={o.value}>{t(`lst.sortBy.${o.value}`)}</option>)}
                 </select>
               </div>
-              <div role="group" aria-label="Show cards by" className="cl-seg" style={{ display:'inline-flex', flexShrink:0, padding:'3px', borderRadius:'999px', background:T.field }}>
-                {[['monthly','Monthly'],['price','Price']].map(([v,label])=>(
+              <div role="group" aria-label={t('lst.showBy')} className="cl-seg" style={{ display:'inline-flex', flexShrink:0, padding:'3px', borderRadius:'999px', background:T.field }}>
+                {[['monthly',t('lst.monthly')],['price',t('lst.price')]].map(([v,label])=>(
                   <button key={v} type="button" aria-pressed={priceMode===v} onClick={()=>setPriceMode(v)}
                     style={{ padding:'0 12px', height:'34px', borderRadius:'999px', border:'none', background:priceMode===v?T.ink:'transparent', color:priceMode===v?T.inkText:T.textMuted, fontSize:'12.5px', fontWeight:'700', cursor:'pointer', transition:'background-color 120ms var(--xd-ease-out), color 120ms var(--xd-ease-out)', fontFamily:'inherit' }}>
                     {label}
@@ -720,18 +716,18 @@ export default function CarListingPage() {
           <div className="cl-chips-scroll" style={{ display:'flex', alignItems:'center', gap:'6px', overflowX:'auto', padding:'2px 2px 4px', scrollbarWidth:'none' }}>
             <button type="button" onClick={()=>setDrawerOpen(true)} className={accentClass}
               style={{ ...chipBase, ...(accentFill || {}), border:'none', fontWeight:'700', gap:'6px', paddingLeft:'12px' }}>
-              <SlidersHorizontal size={14}/> Filters
+              <SlidersHorizontal size={14}/> {t('lst.filters')}
               {filterChips.length > 0 && (
                 <span style={{ minWidth:'18px', height:'18px', padding:'0 5px', borderRadius:'999px', background:'rgba(255,255,255,0.95)', color: dark ? `var(--sf-theme-accent, ${brandAccent})` : '#c0102f', fontSize:'11px', fontWeight:'800', display:'inline-flex', alignItems:'center', justifyContent:'center' }}>{filterChips.length}</span>
               )}
             </button>
             <span aria-hidden style={{ width:'1px', alignSelf:'stretch', margin:'6px 2px', background:T.ctlLine, flexShrink:0 }}/>
             <button type="button" aria-pressed={hotDeals} onClick={()=>setParam('hot_deals',hotDeals?'':'true')} style={chip(hotDeals)}>
-              <Flame size={13} color={hotDeals ? 'currentColor' : '#ea580c'}/> Hot deals
+              <Flame size={13} color={hotDeals ? 'currentColor' : '#ea580c'}/> {t('lst.hotDeals')}
             </button>
             {BODY_TYPES.map(bt=>(
               <button key={bt} type="button" aria-pressed={bodyType===bt} onClick={()=>setParam('body_type',bodyType===bt?'':bt)} style={chip(bodyType===bt)}>
-                {bt}
+                {valLabel('body', bt)}
               </button>
             ))}
           </div>
@@ -747,24 +743,24 @@ export default function CarListingPage() {
             <div style={{ display:'flex', alignItems:'center', gap:'8px', background:T.ctl, boxShadow:`0 0 0 1px ${T.ctlLine}`, borderRadius:'12px', padding:'10px 14px', marginBottom:'14px' }}>
               <Sparkles size={14} style={{ color:T.textMuted, flexShrink:0 }} />
               <span style={{ fontSize:'12.5px', fontWeight:'600', color:T.text }}>
-                AI summary of "{q}" results — coming soon
+                {t('lst.aiSoon', { q })}
               </span>
             </div>
           )}
 
           {/* The page's one heading, for screen readers + search engines (visually hidden: the results row is the visible title). */}
           <h1 style={{ position:'absolute', width:1, height:1, margin:-1, padding:0, overflow:'hidden', clip:'rect(0 0 0 0)', whiteSpace:'nowrap', border:0 }}>
-            {hotDeals ? 'Hot deal cars in Malaysia' : `Used cars for sale${brand ? ' - ' + brand : ''}${model ? ' ' + model : ''}${state ? ' in ' + state : ' in Malaysia'}`}
+            {hotDeals ? t('lst.h1.hot') : t('lst.h1.base', { brand: brand ? ' - ' + brand : '', model: model ? ' ' + model : '', loc: state ? t('lst.title.inState', { state }).replace(', Malaysia', '') : t('lst.title.inMy') })}
           </h1>
 
           {/* Results: the count, then the filters in force (each with an x) */}
           <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'10px', margin:'0 0 10px' }}>
             <p style={{ margin:0, fontSize:'17px', fontWeight:'800', color:T.text, letterSpacing:'-0.01em' }}>
-              {loading ? '…' : totalCount.toLocaleString()} <span style={{ fontSize:'14px', fontWeight:'600', color:T.textMuted }}>{totalCount === 1 ? 'car' : 'cars'} for sale</span>
+              {loading ? '…' : totalCount.toLocaleString()} <span style={{ fontSize:'14px', fontWeight:'600', color:T.textMuted }}>{t('lst.carsForSale', { count: totalCount })}</span>
             </p>
             {/* Grid | Big card */}
-            <div role="group" aria-label="Card size" style={{ display:'inline-flex', flexShrink:0, gap:'2px', padding:'3px', borderRadius:'11px', background:T.field }}>
-              {[['grid', LayoutGrid, 'Grid'], ['big', GalleryVerticalEnd, 'Big cards']].map(([v, Icon, label]) => (
+            <div role="group" aria-label={t('lst.cardSize')} style={{ display:'inline-flex', flexShrink:0, gap:'2px', padding:'3px', borderRadius:'11px', background:T.field }}>
+              {[['grid', LayoutGrid, t('lst.grid')], ['big', GalleryVerticalEnd, t('lst.bigCards')]].map(([v, Icon, label]) => (
                 <button key={v} type="button" aria-pressed={cardSize===v} aria-label={label} title={label} onClick={()=>setCardSize(v)}
                   style={{ width:'36px', height:'34px', borderRadius:'8px', border:'none', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', background: cardSize===v ? T.ctl : 'transparent', color: cardSize===v ? T.text : T.textMuted, boxShadow: cardSize===v ? '0 1px 2px rgba(15,23,42,0.14)' : 'none' }}>
                   <Icon size={17}/>
@@ -775,13 +771,13 @@ export default function CarListingPage() {
           {filterChips.length > 0 && (
             <div style={{ display:'flex', flexWrap:'wrap', gap:'6px', alignItems:'center', marginBottom:'14px' }}>
               {filterChips.map(chip=>(
-                <span key={chip.key} style={{ display:'inline-flex', alignItems:'center', gap:'2px', background:T.ctl, boxShadow:`0 0 0 1px ${T.ctlLine}`, color:T.text, fontSize:'12px', fontWeight:'600', padding:'0 4px 0 11px', height:'30px', borderRadius:'999px' }}>
-                  {chip.label}
-                  <button onClick={()=>removeChip(chip.key)} aria-label={`Remove ${chip.label} filter`} style={{ background:'none', border:'none', cursor:'pointer', color:T.textMuted, padding:'8px 6px', display:'flex', alignItems:'center' }}><X size={12}/></button>
+                <span key={chip.key} style={{ display:'inline-flex', alignItems:'center', gap:'2px', background:T.ctl, boxShadow:`0 0 0 1px ${T.ctlLine}`, color:T.text, fontSize:'12px', fontWeight:'600', padding:'0 4px 0 11px', height:'30px', borderRadius:'999px', maxWidth:'100%', minWidth:0 }}>
+                  <span style={{ minWidth:0, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{chip.label}</span>
+                  <button onClick={()=>removeChip(chip.key)} aria-label={t('lst.removeFilter', { label: chip.label })} style={{ background:'none', border:'none', cursor:'pointer', color:T.textMuted, padding:'8px 6px', display:'flex', alignItems:'center' }}><X size={12}/></button>
                 </span>
               ))}
               <button onClick={resetAll} style={{ background:'none', border:'none', cursor:'pointer', color:T.textMuted, fontSize:'12px', fontWeight:'700', minHeight:'30px', padding:'0 6px', fontFamily:'inherit' }}>
-                Clear all
+                {t('lst.clearAll')}
               </button>
             </div>
           )}
@@ -794,15 +790,15 @@ export default function CarListingPage() {
               {showingSaved && !error && <StaleListingsNotice onRetry={fetchCars} />}
               {error && (
                 <div style={{ textAlign:'center', padding:'60px 20px' }}>
-                  <p style={{ color:'#dc2626', fontSize:'15px', marginBottom:'16px' }}>{error}</p>
-                  <button onClick={fetchCars} style={{ ...(accentFill || { background:'var(--xd-crimson)', boxShadow:'var(--xd-crimson-shadow)' }), color:'#fff', border:'none', padding:'12px 24px', borderRadius:'10px', fontSize:'14px', fontWeight:'700', cursor:'pointer', fontFamily:"'Outfit',sans-serif" }}>Try Again</button>
+                  <p style={{ color:'#dc2626', fontSize:'15px', marginBottom:'16px' }}>{t('lst.loadFailed')}</p>
+                  <button onClick={fetchCars} style={{ ...(accentFill || { background:'var(--xd-crimson)', boxShadow:'var(--xd-crimson-shadow)' }), color:'#fff', border:'none', padding:'12px 24px', borderRadius:'10px', fontSize:'14px', fontWeight:'700', cursor:'pointer', fontFamily:"'Outfit',sans-serif" }}>{t('lst.tryAgain')}</button>
                 </div>
               )}
               {!error && (
                 <div style={{ position:'relative' }}>
                   {fetching && (
                     <div style={{ position:'absolute', inset:0, zIndex:5, background:T.overlay, borderRadius:'12px', backdropFilter:'blur(2px)', display:'flex', alignItems:'flex-start', justifyContent:'flex-end', padding:'8px' }}>
-                      <span style={{ background:T.ink, color:T.inkText, fontSize:'11px', fontWeight:'700', padding:'4px 8px', borderRadius:'4px', fontFamily:"'Outfit',sans-serif" }}>Updating…</span>
+                      <span style={{ background:T.ink, color:T.inkText, fontSize:'11px', fontWeight:'700', padding:'4px 8px', borderRadius:'4px', fontFamily:"'Outfit',sans-serif" }}>{t('lst.updating')}</span>
                     </div>
                   )}
                   <div className={`cl-grid sc-grid${cardSize === 'big' ? ' sc-grid-big' : ''}`} style={{ opacity:fetching?0.5:1, transition:'opacity 0.18s' }}>
@@ -812,10 +808,10 @@ export default function CarListingPage() {
                         ? (
                           <div style={{ gridColumn:'1/-1', textAlign:'center', padding:'80px 20px' }}>
                             <Car size={48} color="#d1d5db" style={{ marginBottom:'16px' }}/>
-                            <p style={{ color:T.text, fontSize:'18px', fontWeight:'700', margin:'0 0 8px', fontFamily:"'Outfit',sans-serif" }}>No cars match your filters</p>
-                            <p style={{ color:T.textMuted, fontSize:'14px', margin:'0 0 24px' }}>Try adjusting your search or clear some filters.</p>
+                            <p style={{ color:T.text, fontSize:'18px', fontWeight:'700', margin:'0 0 8px', fontFamily:"'Outfit',sans-serif" }}>{t('lst.noMatch')}</p>
+                            <p style={{ color:T.textMuted, fontSize:'14px', margin:'0 0 24px' }}>{t('lst.noMatchHint')}</p>
                             <button onClick={resetAll} style={{ display:'inline-flex', alignItems:'center', gap:'6px', ...(accentFill || { background:'var(--xd-crimson)', boxShadow:'var(--xd-crimson-shadow)' }), border:'none', color:'#fff', fontSize:'13px', fontWeight:'700', padding:'11px 24px', borderRadius:'10px', cursor:'pointer', fontFamily:"'Outfit',sans-serif" }}>
-                              <RotateCcw size={13}/> Clear all filters
+                              <RotateCcw size={13}/> {t('lst.clearAllFilters')}
                             </button>
                           </div>
                         )
@@ -841,12 +837,12 @@ export default function CarListingPage() {
                   {moreError ? (
                     <button type="button" onClick={() => { setMoreError(false); setPaging({ key: filterKey, page }); fetchCars(); }}
                       style={{ background:'none', border:'none', color:T.text, font:'inherit', fontWeight:700, cursor:'pointer', minHeight:'40px' }}>
-                      Couldn't load more cars. Tap to try again
+                      {t('lst.moreFailed')}
                     </button>
                   ) : cars.length < totalCount ? (
-                    <span aria-live="polite">{loadingMore ? 'Loading more cars…' : `${cars.length} of ${totalCount.toLocaleString()} cars`}</span>
+                    <span aria-live="polite">{loadingMore ? t('lst.loadingMore') : t('lst.shownOf', { n: cars.length, total: totalCount.toLocaleString() })}</span>
                   ) : (
-                    <span>That's all {totalCount.toLocaleString()} {totalCount === 1 ? 'car' : 'cars'}{hasFilters ? ' for this search' : ''}.</span>
+                    <span>{t('lst.thatsAll', { count: totalCount, total: totalCount.toLocaleString(), suffix: hasFilters ? t('lst.forThisSearch') : '' })}</span>
                   )}
                 </div>
               )}
@@ -858,10 +854,10 @@ export default function CarListingPage() {
               style={{ ...fpVars, width:'300px', flexShrink:0, background:'var(--fp-pg)', borderRadius:'18px', padding:'14px 12px 0', position:'sticky', top:'calc(var(--mh-h, 64px) + 88px)', transition:'top .28s ease', maxHeight:'calc(100vh - var(--mh-h, 64px) - 108px)', overflowY:'auto', boxShadow:'0 0 0 1px var(--fp-line)' }}
             >
               <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', margin:'0 4px 12px' }}>
-                <h2 style={{ color:'var(--fp-text)', fontSize:'17px', fontWeight:'800', margin:0, fontFamily:"'Outfit',sans-serif" }}>Filters</h2>
+                <h2 style={{ color:'var(--fp-text)', fontSize:'17px', fontWeight:'800', margin:0, fontFamily:"'Outfit',sans-serif" }}>{t('lst.filters')}</h2>
                 {hasFilters && (
                   <button type="button" onClick={resetAll} style={{ background:'none', border:'none', cursor:'pointer', color:'var(--fp-text)', fontSize:'13.5px', fontWeight:'700', textDecoration:'underline', textUnderlineOffset:'3px', fontFamily:"'Outfit',sans-serif", padding:0 }}>
-                    Reset
+                    {t('lst.reset')}
                   </button>
                 )}
               </div>
@@ -869,7 +865,7 @@ export default function CarListingPage() {
               <div style={{ position:'sticky', bottom:0, background:'var(--fp-pg)', padding:'10px 0 12px', margin:'0 -2px' }}>
                 <button type="button" onClick={applyDraft} disabled={!draftDirty} className={draftDirty ? accentClass : undefined}
                   style={{ width:'100%', ...(draftDirty ? (accentFill || { background:'var(--xd-crimson)', color:'#fff', boxShadow:'var(--xd-crimson-shadow)' }) : { background:'var(--fp-row)', color:'var(--fp-muted)' }), border:'none', fontSize:'15px', fontWeight:'800', borderRadius:'14px', padding:'13px', cursor: draftDirty ? 'pointer' : 'default', fontFamily:"'Outfit',sans-serif", display:'flex', alignItems:'center', justifyContent:'center', gap:'8px' }}>
-                  <Search size={16}/> Search
+                  <Search size={16}/> {t('lst.search')}
                 </button>
               </div>
             </aside>}

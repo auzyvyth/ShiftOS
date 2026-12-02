@@ -230,7 +230,7 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
     const inner = (
       <>
         <span className="mh-row-ico"><Icon size={19} /></span>
-        <span style={{ minWidth: 0 }}>
+        <span style={{ minWidth: 0, flex: 1 }}>
           <span className="mh-row-tt">{label}</span>
           <span className="mh-row-ds">{desc}</span>
         </span>
@@ -350,16 +350,16 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
         @media (hover:hover) and (pointer:fine) { .mh-nav-item:hover .mh-menu { display:block; } }
         .mh-mega { background:#fff; border:1px solid #ECEAE3; border-radius:20px; box-shadow:0 26px 70px rgba(15,23,42,.2); padding:14px; display:flex; gap:12px; animation:mhFade 180ms var(--xd-ease-out); }
         @keyframes mhFade { from{opacity:0;transform:translateY(-7px);} to{opacity:1;transform:none;} }
-        .mh-mega-grid { display:grid; grid-template-columns:1fr 1fr; gap:4px; width:520px; }
-        .mh-row { display:flex; align-items:center; gap:13px; padding:13px 14px; border-radius:14px; text-decoration:none; transition:background .13s; position:relative; }
+        .mh-mega-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; width:560px; min-width:0; }
+        .mh-row { display:flex; align-items:center; gap:13px; min-width:0; padding:13px 14px; border-radius:14px; text-decoration:none; transition:background .13s; position:relative; }
         @media (hover:hover) and (pointer:fine) { .mh-row:hover { background:#F7F5F0; } }
         .mh-row-ico { width:42px; height:42px; border-radius:13px; background:#FEF2F2; color:#dc2626; display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:transform .14s,background .14s; }
         @media (hover:hover) and (pointer:fine) { .mh-row:hover .mh-row-ico { background:#dc2626; color:#fff; transform:scale(1.06) rotate(-3deg); } }
-        .mh-row-tt { display:block; color:#0f1115; font-size:14px; font-weight:700; line-height:1.2; }
-        .mh-row-ds { display:block; color:#6b7280; font-size:12px; font-weight:500; margin-top:3px; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .mh-row-tt { display:block; color:#0f1115; font-size:14px; font-weight:700; line-height:1.2; overflow-wrap:anywhere; }
+        .mh-row-ds { display:block; color:#6b7280; font-size:12px; font-weight:500; margin-top:3px; line-height:1.3; overflow:hidden; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
         .mh-row-arrow { color:#cbd0d6; margin-left:auto; flex-shrink:0; opacity:0; transform:translate(-4px,4px); transition:opacity .14s,transform .14s; }
         @media (hover:hover) and (pointer:fine) { .mh-row:hover .mh-row-arrow { opacity:1; transform:none; color:#dc2626; } }
-        .mh-mega-promo { width:182px; flex-shrink:0; border-radius:16px; padding:15px; background:linear-gradient(150deg,#15171c,#0f1115); display:flex; flex-direction:column; }
+        .mh-mega-promo { width:182px; flex-shrink:0; min-width:0; overflow-wrap:anywhere; border-radius:16px; padding:15px; background:linear-gradient(150deg,#15171c,#0f1115); display:flex; flex-direction:column; }
         .mh-promo-eyebrow { font-size:9.5px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:#f87171; margin:0 0 7px; }
         .mh-promo-title { font-size:15.5px; font-weight:800; color:#fff; line-height:1.24; margin:0 0 6px; }
         .mh-promo-sub { font-size:11.5px; color:#9ca3af; line-height:1.45; margin:0 0 auto; }
@@ -422,7 +422,7 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
 
         /* keep mega panels inside the viewport on mid-size screens */
         @media (max-width:1240px) { .mh-mega-promo { display:none; } }
-        @media (max-width:1100px) { .mh-mega-grid { grid-template-columns:1fr; width:300px; } }
+        @media (max-width:1100px) { .mh-mega-grid { grid-template-columns:minmax(0,1fr); width:300px; } }
         @media (max-width:980px) {
           .mh-nav, .mh-vsep, .mh-signin, .mh-getstarted { display:none!important; }
           .mh-burger { display:flex!important; }

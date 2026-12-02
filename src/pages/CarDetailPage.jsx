@@ -86,6 +86,7 @@ import { cdnImg, cdnSrcSet, isSeeThroughPhoto } from "../utils/img";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n/config";
+import { valLabel } from "../utils/valLabel";
 import { carSeoCopy } from "../config/carSeoCopy";
 import { DEPOSIT_POLICY_COPY } from "../utils/agentTrust";
 import PhoneInput from "../components/ui/PhoneInput";
@@ -229,13 +230,6 @@ const MarketPriceTag = ({ car, isXdrive, th }) => {
       </details>
     </div>
   );
-};
-// Stored option values (what CarForm saves) shown in the buyer's language. Free
-// text a seller typed ("Pearl White") is not in the list and passes through.
-const valLabel = (group, v) => {
-  if (!v) return v;
-  const k = String(v).toLowerCase().replace(/[^a-z0-9]/g, "");
-  return i18n.t(`cdp.val.${group}.${k}`, { defaultValue: v });
 };
 const fmtFinancing = (car) => {
   // A brand-new car is always sold on a loan (owner, 2026-10-08); a stale
