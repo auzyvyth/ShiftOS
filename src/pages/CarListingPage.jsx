@@ -116,6 +116,14 @@ const san = {
 };
 
 /* ── Main ───────────────────────────────────────────────────────── */
+// The applied-price chip says it like the filter does: "Up to RM 100k", "From RM 50k",
+// or "RM 50k – RM 100k". It read "Any – RM 100k" (2026-12-02 design pass).
+function priceRangeLabel(min, max) {
+  const lbl = (v) => PRICE_STEPS.find(s => s.value === String(v))?.label || `RM ${Number(v).toLocaleString('en-MY')}`;
+  if (min && max) return `${lbl(min)} – ${lbl(max)}`;
+  return max ? `Up to ${lbl(max)}` : `From ${lbl(min)}`;
+}
+
 export default function CarListingPage() {
   useMarketplaceTracking();
   const isMarketplace = !isSubdomain();
@@ -524,7 +532,7 @@ export default function CarListingPage() {
     bodyType   && { key:'body_type',   label:bodyType },
     transmission && { key:'transmission', label:transmission },
     state      && { key:'state',       label:state },
-    (minPrice||maxPrice) && { key:'price_range', label:`${minPrice?PRICE_STEPS.find(s=>s.value===String(minPrice))?.label:'Any'} – ${maxPrice?PRICE_STEPS.find(s=>s.value===String(maxPrice))?.label:'Any'}` },
+    (minPrice||maxPrice) && { key:'price_range', label: priceRangeLabel(minPrice, maxPrice) },
     financing  && { key:'financing',   label:FINANCING_TYPES.find(f=>f.value===financing)?.label||'' },
     yearFrom   && { key:'year_from',   label:`From ${yearFrom}` },
     yearTo     && { key:'year_to',     label:`To ${yearTo}` },
@@ -547,7 +555,7 @@ export default function CarListingPage() {
     else setParam(key,'');
   };
 
-  const filtersProps = { isMarketplace, draft, setDraftParam, priceMode };
+  const filtersProps = { isMarketplace, draft, setDraftParam, priceMode, setPriceMode };
   const fpVars = filterTheme(dark);
   // Each opening starts the panel fresh (main screen, not a brand list left open last time).
   const [drawerSeq, setDrawerSeq] = useState(0);
@@ -747,6 +755,9 @@ export default function CarListingPage() {
         {/* ── Chips: Filters (the one glossy accent) first, then the quick picks ── */}
         <div style={{ maxWidth:'1380px', margin:'0 auto', padding:'12px 16px 0' }}>
           <div className="cl-chips-scroll" style={{ display:'flex', alignItems:'center', gap:'6px', overflowX:'auto', padding:'2px 2px 4px', scrollbarWidth:'none' }}>
+            {/* Desktop has the filter sidebar open beside the grid, so this button (which opens the
+                same filters in a drawer) is phone + tablet only (2026-12-02 design pass). */}
+            {!isWide && <>
             <button type="button" onClick={()=>setDrawerOpen(true)} className={accentClass}
               style={{ ...chipBase, ...(accentFill || {}), border:'none', fontWeight:'700', gap:'6px', paddingLeft:'12px' }}>
               <SlidersHorizontal size={14}/> Filters
@@ -755,6 +766,7 @@ export default function CarListingPage() {
               )}
             </button>
             <span aria-hidden style={{ width:'1px', alignSelf:'stretch', margin:'6px 2px', background:T.ctlLine, flexShrink:0 }}/>
+            </>}
             <button type="button" aria-pressed={hotDeals} onClick={()=>setParam('hot_deals',hotDeals?'':'true')} style={chip(hotDeals)}>
               <Flame size={13} color={hotDeals ? 'currentColor' : '#ea580c'}/> Hot deals
             </button>

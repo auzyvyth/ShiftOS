@@ -98,9 +98,11 @@ function Logo({ brand, size = 26 }) {
 
 // One picker screen (brand / model / state): back, search box, a list. Tapping a row sets it and
 // goes back to the main screen.
-function Picker({ title, items, current, anyLabel, onPick, onBack, top }) {
+// `inTop` = items already shown as tiles above the list: left out of the list until the buyer
+// types, so the four big brands are not listed twice (2026-12-02 design pass).
+function Picker({ title, items, current, anyLabel, onPick, onBack, top, inTop = [] }) {
   const [q, setQ] = useState('');
-  const shown = q ? items.filter((x) => x.toLowerCase().includes(q.toLowerCase())) : items;
+  const shown = q ? items.filter((x) => x.toLowerCase().includes(q.toLowerCase())) : items.filter((x) => !inTop.includes(x));
   const rowStyle = (on) => ({ ...S.row, fontWeight: on ? 700 : 500 });
   return (
     <div>
@@ -129,19 +131,24 @@ function Picker({ title, items, current, anyLabel, onPick, onBack, top }) {
   );
 }
 
-export default function FiltersPanel({ isMarketplace, draft, setDraftParam, priceMode }) {
+// Budget's Monthly | Price is the SAME setting as the page's Monthly | Price switch (priceMode,
+// src/utils/priceMode.js): two switches that looked alike but meant different things confused
+// buyers (2026-12-02). It stays in the panel because the phone sheet covers the page's switch.
+export default function FiltersPanel({ isMarketplace, draft, setDraftParam, priceMode, setPriceMode }) {
   const d = draft;
   const [view, setView] = useState('main');
-  const [budget, setBudget] = useState(priceMode === 'monthly' ? 'monthly' : 'price');
+  const budget = priceMode === 'monthly' ? 'monthly' : 'price';
+  const setBudget = (v) => setPriceMode?.(v);
   const moreCount = ['transmission', 'fuel_type', 'colour', 'seller_type', 'financing'].filter((k) => d[k]).length;
   const [moreOpen, setMoreOpen] = useState(moreCount > 0);
   const models = CAR_DATA[d.brand] || [];
   const maxP = Number(d.max_price) || 0;
 
   if (view === 'brand') {
+    const topBrands = TOP_BRANDS.filter((b) => BRAND_OPTIONS.includes(b));
     const top = (
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0,1fr))', gap: '8px', marginBottom: '12px' }}>
-        {TOP_BRANDS.filter((b) => BRAND_OPTIONS.includes(b)).map((b) => (
+        {topBrands.map((b) => (
           <button key={b} type="button" onClick={() => { setDraftParam('brand', b); setView('main'); }}
             style={{ background: 'var(--fp-card)', borderRadius: '14px', padding: '12px 4px 9px', border: 'none', cursor: 'pointer', fontFamily: 'inherit', color: 'var(--fp-text)', fontSize: '12px', fontWeight: 700, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', boxShadow: d.brand === b ? '0 0 0 2px var(--fp-ink)' : '0 0 0 1px var(--fp-line)' }}>
             <Logo brand={b} size={36} />{b}
@@ -149,7 +156,7 @@ export default function FiltersPanel({ isMarketplace, draft, setDraftParam, pric
         ))}
       </div>
     );
-    return <Picker title="Brand" items={BRAND_OPTIONS} current={d.brand} anyLabel="Any brand" top={top}
+    return <Picker title="Brand" items={BRAND_OPTIONS} current={d.brand} anyLabel="Any brand" top={top} inTop={topBrands}
       onPick={(b) => { setDraftParam('brand', b); setView('main'); }} onBack={() => setView('main')} />;
   }
   if (view === 'model') {
