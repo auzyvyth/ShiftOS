@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import i18n from '../../i18n/config';
+import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cdnImg } from '../../utils/img';
 import { MY_STATES } from '../../utils/locations';
@@ -18,7 +20,7 @@ import { LOGOS } from '../../config/brandLogos';
 // Logo files: the one map lives in src/config/brandLogos.js (the dealer site's brand strip reads it too).
 export { LOGOS };
 
-const rmFrom = (n) => (n ? `From RM ${Number(n).toLocaleString('en-MY')}` : 'See prices');
+const rmFrom = (n) => (n ? i18n.t('mkt.fromRm', { n: Number(n).toLocaleString('en-MY') }) : i18n.t('mkt.seePrices'));
 // A brand tile's price is its cheapest live model: the one number a buyer
 // choosing between brands wants.
 const brandFrom = (b) => b.models.reduce((lo, m) => (m.from && (!lo || m.from < lo) ? m.from : lo), null);
@@ -27,6 +29,7 @@ const brandFrom = (b) => b.models.reduce((lo, m) => (m.from && (!lo || m.from < 
 // round arrow on each side, shown only while there is more to see that way
 // (owner, 2026-11-27: "no scroll left button"). Touch screens keep swiping.
 function ModelRail({ children }) {
+  const { t } = useTranslation();
   const ref = useRef(null);
   const [edge, setEdge] = useState({ l: false, r: false });
   const measure = useCallback(() => {
@@ -56,12 +59,12 @@ function ModelRail({ children }) {
         {children}
       </div>
       {edge.l && (
-        <button type="button" className="mp-ncp-arrow is-prev" onClick={() => go(-1)} aria-label="Scroll models left">
+        <button type="button" className="mp-ncp-arrow is-prev" onClick={() => go(-1)} aria-label={t('mkt.scrollLeft')}>
           <ChevronLeft size={18} />
         </button>
       )}
       {edge.r && (
-        <button type="button" className="mp-ncp-arrow is-next" onClick={() => go(1)} aria-label="Scroll models right">
+        <button type="button" className="mp-ncp-arrow is-next" onClick={() => go(1)} aria-label={t('mkt.scrollRight')}>
           <ChevronRight size={18} />
         </button>
       )}
@@ -70,6 +73,7 @@ function ModelRail({ children }) {
 }
 
 export default function NewCarPicker({ brands }) {
+  const { t } = useTranslation();
   const [brand, setBrand] = useState(null);
   const models = brands.find((b) => b.brand === brand)?.models || [];
   // The model page sorts advisors by this; the buyer can change it there.
@@ -110,7 +114,7 @@ export default function NewCarPicker({ brands }) {
             })}
           </ModelRail>
           <button type="button" className="mp-ncp-back" onClick={() => setBrand(null)}>
-            <ChevronLeft size={15} /> All brands
+            <ChevronLeft size={15} /> {t('mkt.allBrands')}
           </button>
         </div>
       )}

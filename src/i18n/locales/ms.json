@@ -5480,5 +5480,125 @@
       "cash": "Tunai Sahaja",
       "loan": "Loan"
     }
+  },
+  "mkt": {
+    "title": {
+      "hot": "Kereta Hot Deal di Malaysia — Harga Terbaik | Drevo",
+      "local": "Tempatan"
+    },
+    "desc": {
+      "hot": "Cari kereta hot deal terbaik di Malaysia. Layari {{cnt}}kereta terpakai diskaun daripada dealer dan ejen. Perodua, Proton, Honda, Toyota dan banyak lagi.",
+      "base": "Layari {{cnt}}kereta {{type}}dijual di {{loc}} daripada dealer dan ejen. Perodua, Proton, Honda, Toyota dan banyak lagi."
+    },
+    "siteDesc": "Pasaran kereta Malaysia. Kereta baru, terpakai dan recon daripada dealer dan ejen.",
+    "h1a": "CARI KERETA ANDA",
+    "h1b": "DI MALAYSIA",
+    "sub": "Baru · Terpakai · Recon — daripada dealer dan ejen di seluruh Malaysia.",
+    "condition": "Keadaan kereta",
+    "usedRecon": "Terpakai & Recon",
+    "new": "Baru",
+    "findMe": "Carikan kereta untuk saya",
+    "searchPh": "Jenama, model atau varian…",
+    "findCars": "Cari Kereta",
+    "moreFilters": "Lebih banyak tapisan",
+    "hotDeals": "Hot deal",
+    "calc": "Kalkulator loan",
+    "row": {
+      "resumeEyebrow": "Sambung dari mana anda tinggalkan",
+      "resumeTitle": "TERUSKAN MELIHAT",
+      "clear": "Kosongkan",
+      "shop": "Beli Lebih Bijak",
+      "hot": "HOT DEAL",
+      "usedRecon": "TERPAKAI & RECON",
+      "popular": "Popular di Malaysia"
+    },
+    "trust": {
+      "listed": "Kereta disenarai",
+      "geran": "Geran",
+      "geranLabel": "Ditanya untuk kereta terpakai",
+      "tap": "1 tekan",
+      "report": "Laporkan iklan"
+    },
+    "grp": {
+      "condition": "Keadaan",
+      "body": "Jenis Badan",
+      "gearbox": "Gearbox"
+    },
+    "cat": {
+      "eyebrow": "Layari ikut Kategori",
+      "title": "Beli ikut Jenis Badan",
+      "hatchTitle": "Kereta Kompak",
+      "hatchSub": "Bandar & Pemanduan Harian",
+      "sedanTitle": "Sedan",
+      "sedanSub": "Eksekutif & Keluarga",
+      "suvTitle": "SUV",
+      "suvSub": "Luas & Serba Guna",
+      "mpvTitle": "MPV",
+      "mpvSub": "Pengangkut Keluarga"
+    },
+    "active": "Aktif:",
+    "loading": "Memuatkan…",
+    "found_one": "{{n}} kereta ditemui",
+    "found_other": "{{n}} kereta ditemui",
+    "sortBy": "Susun ikut",
+    "emptyHint": "Cuba laraskan carian atau layari semua kereta yang ada.",
+    "browseAll": "Layari Semua Kereta",
+    "agent": {
+      "eyebrow": "Untuk ejen kereta",
+      "h": "Jual kereta sebagai kerjaya? Senaraikan di sini, percuma.",
+      "sub": "Dapatkan halaman Drevo anda sendiri: semua kereta anda, satu pautan untuk dihantar kepada pembeli, dengan butang WhatsApp pada setiap iklan. Tiada bayaran, tiada kad kredit.",
+      "cta": "Dapatkan halaman percuma anda",
+      "free": "Percuma selamanya",
+      "noCard": "Tiada kad kredit"
+    },
+    "fromRm": "Dari RM {{n}}",
+    "seePrices": "Lihat harga",
+    "viewAll": "Lihat Semua",
+    "noCarsYet": "Belum ada kereta disenaraikan",
+    "noTypeYet": "Belum ada {{type}} disenaraikan",
+    "scrollLeft": "Tatal model ke kiri",
+    "scrollRight": "Tatal model ke kanan",
+    "allBrands": "Semua jenama"
+  },
+  "adv": {
+    "title": "Carian Lanjutan",
+    "sub": "Persempit carian kereta impian anda",
+    "condition": "Keadaan",
+    "transmission": "Gearbox",
+    "payment": "Bayaran",
+    "brand": "Jenama",
+    "allBrands": "Semua Jenama",
+    "model": "Model",
+    "modelPh": "cth. Myvi, Civic, X70",
+    "brandFirst": "Pilih jenama dahulu",
+    "bodyType": "Jenis Badan",
+    "allTypes": "Semua Jenis",
+    "state": "Negeri",
+    "allStates": "Semua Negeri",
+    "maxMileage": "Jarak Maksimum",
+    "anyKm": "Mana-mana km",
+    "yearFrom": "Tahun Dari",
+    "yearTo": "Tahun Hingga",
+    "from": "Dari",
+    "to": "Hingga",
+    "variant": "Varian",
+    "variantPh": "cth. 1.5 G",
+    "clearAll": "Kosongkan semua",
+    "search": "Cari"
+  },
+  "hero": {
+    "startingFrom": "Bermula dari",
+    "enquire": "Tanya Sekarang",
+    "viewDetails": "Lihat Butiran",
+    "findYour": "Cari Kereta",
+    "drive": "Impian Anda",
+    "browseSub": "Layari kereta kami dengan harga iklan yang jelas dan tiada caj tersembunyi.",
+    "browseCta": "Layari Kereta Kami",
+    "verifiedListing": "Iklan Disahkan",
+    "searchPh": "Cari ikut jenama, model atau kata kunci…",
+    "searchCars": "Cari kereta",
+    "search": "Cari",
+    "prev": "Sebelum",
+    "next": "Seterusnya"
   }
 }

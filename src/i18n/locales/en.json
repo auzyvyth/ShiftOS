@@ -5471,5 +5471,125 @@
       "cash": "Cash Only",
       "loan": "Loan"
     }
+  },
+  "mkt": {
+    "title": {
+      "hot": "Hot Deal Cars in Malaysia — Best Prices | Drevo",
+      "local": "Local"
+    },
+    "desc": {
+      "hot": "Find the best hot deal cars in Malaysia. Browse {{cnt}}discounted used cars from dealers and agents. Perodua, Proton, Honda, Toyota and more.",
+      "base": "Browse {{cnt}}{{type}}cars for sale in {{loc}} from dealers and agents. Perodua, Proton, Honda, Toyota and more."
+    },
+    "siteDesc": "Malaysia's car marketplace. New, used and recon cars from dealers and agents.",
+    "h1a": "FIND YOUR NEXT",
+    "h1b": "CAR IN MALAYSIA",
+    "sub": "New · Used · Recon — from dealers and agents across Malaysia.",
+    "condition": "Car condition",
+    "usedRecon": "Used & Recon",
+    "new": "New",
+    "findMe": "Find me a car",
+    "searchPh": "Make, model or variant…",
+    "findCars": "Find Cars",
+    "moreFilters": "More filters",
+    "hotDeals": "Hot deals",
+    "calc": "Finance calculator",
+    "row": {
+      "resumeEyebrow": "Pick up where you left off",
+      "resumeTitle": "CONTINUE LOOKING",
+      "clear": "Clear",
+      "shop": "Shop Smarter",
+      "hot": "HOT DEALS",
+      "usedRecon": "USED & RECON",
+      "popular": "Popular in Malaysia"
+    },
+    "trust": {
+      "listed": "Cars listed",
+      "geran": "Geran",
+      "geranLabel": "Asked on used cars",
+      "tap": "1 tap",
+      "report": "Report a listing"
+    },
+    "grp": {
+      "condition": "Condition",
+      "body": "Body Type",
+      "gearbox": "Gearbox"
+    },
+    "cat": {
+      "eyebrow": "Browse by Category",
+      "title": "Shop by Body Type",
+      "hatchTitle": "Compact Cars",
+      "hatchSub": "City & Daily Drive",
+      "sedanTitle": "Sedans",
+      "sedanSub": "Executive & Family",
+      "suvTitle": "SUVs",
+      "suvSub": "Spacious & Versatile",
+      "mpvTitle": "MPVs",
+      "mpvSub": "Family People Carriers"
+    },
+    "active": "Active:",
+    "loading": "Loading…",
+    "found_one": "{{n}} car found",
+    "found_other": "{{n}} cars found",
+    "sortBy": "Sort by",
+    "emptyHint": "Try adjusting your search or browse all available cars.",
+    "browseAll": "Browse All Cars",
+    "agent": {
+      "eyebrow": "For car agents",
+      "h": "Sell cars for a living? List yours here, free.",
+      "sub": "Get your own Drevo page — every car you have, one link you can send a buyer, with a WhatsApp button on each listing. No fees, no credit card.",
+      "cta": "Get your free page",
+      "free": "Free forever",
+      "noCard": "No credit card"
+    },
+    "fromRm": "From RM {{n}}",
+    "seePrices": "See prices",
+    "viewAll": "View All",
+    "noCarsYet": "No cars listed yet",
+    "noTypeYet": "No {{type}} listed yet",
+    "scrollLeft": "Scroll models left",
+    "scrollRight": "Scroll models right",
+    "allBrands": "All brands"
+  },
+  "adv": {
+    "title": "Advanced Search",
+    "sub": "Narrow down your perfect car",
+    "condition": "Condition",
+    "transmission": "Transmission",
+    "payment": "Payment",
+    "brand": "Brand",
+    "allBrands": "All Brands",
+    "model": "Model",
+    "modelPh": "e.g. Myvi, Civic, X70",
+    "brandFirst": "Select brand first",
+    "bodyType": "Body Type",
+    "allTypes": "All Types",
+    "state": "State",
+    "allStates": "All States",
+    "maxMileage": "Max Mileage",
+    "anyKm": "Any km",
+    "yearFrom": "Year From",
+    "yearTo": "Year To",
+    "from": "From",
+    "to": "To",
+    "variant": "Variant",
+    "variantPh": "e.g. 1.5 G",
+    "clearAll": "Clear all",
+    "search": "Search"
+  },
+  "hero": {
+    "startingFrom": "Starting from",
+    "enquire": "Enquire Now",
+    "viewDetails": "View Details",
+    "findYour": "Find Your Perfect",
+    "drive": "Drive",
+    "browseSub": "Browse our cars with clear asking prices and no hidden fees.",
+    "browseCta": "Browse Our Cars",
+    "verifiedListing": "Verified Listing",
+    "searchPh": "Search by brand, model or keyword…",
+    "searchCars": "Search cars",
+    "search": "Search",
+    "prev": "Previous",
+    "next": "Next"
   }
 }

@@ -2,6 +2,8 @@ import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { carWarmProps } from '../../utils/carPrefetch';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import i18n from '../../i18n/config';
+import { useTranslation } from 'react-i18next';
 import { cdnImg } from '../../utils/img';
 import { publicPrice, HIDDEN_PRICE_CARD } from '../../utils/hiddenPrice';
 import ViewProgressBar from '../ViewProgressBar';
@@ -21,7 +23,7 @@ function chunk(arr, size) {
 const fmtPrice = (car) => {
   const p = publicPrice(car) || 0;
   // A new-car model card's price is its cheapest variant (ShowroomCard says the same).
-  return p > 0 ? (car.is_model_card ? 'From RM ' : 'RM ') + p.toLocaleString('en-MY') : HIDDEN_PRICE_CARD;
+  return p > 0 ? (car.is_model_card ? i18n.t('mkt.fromRm', { n: p.toLocaleString('en-MY') }) : 'RM ' + p.toLocaleString('en-MY')) : HIDDEN_PRICE_CARD;
 };
 
 // Without a name, three similar photos at similar prices told a buyer nothing.
@@ -44,6 +46,7 @@ const carName = (car) => [car.year, car.brand, car.model].filter(Boolean).join('
 // buyer is looking for one car they already know, a moving row hides it).
 // headerAction replaces "View All" with the caller's own control.
 export default function HeroCarRow({ eyebrow, title, cars, viewAllHref, autoAdvance = true, headerAction = null }) {
+  const { t } = useTranslation();
   const chunks = useMemo(() => chunk(cars, 3), [cars]);
   const [idx, setIdx] = useState(0);
   const [dir, setDir] = useState(0);          // 0 idle | -1 → next | +1 → prev
@@ -203,14 +206,14 @@ export default function HeroCarRow({ eyebrow, title, cars, viewAllHref, autoAdva
             to={viewAllHref}
             style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 600, color: '#6b7280', textDecoration: 'none', fontFamily: "'Outfit',sans-serif", flexShrink: 0 }}
           >
-            View All <ArrowRight size={10} />
+            {t('mkt.viewAll')} <ArrowRight size={10} />
           </Link>
         )}
       </div>
 
       {len === 0 ? (
         <div style={{ padding: '18px 0', color: '#9ca3af', fontSize: 12, fontFamily: "'Outfit',sans-serif" }}>
-          No cars listed yet
+          {t('mkt.noCarsYet')}
         </div>
       ) : (
         <div

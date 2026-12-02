@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   ChevronLeft,
   ChevronRight,
@@ -185,7 +186,7 @@ const HC_CSS = `
   }
   .hc-eyebrow-label {
     font-size:10px; font-weight:600;
-    letter-spacing:0.22em; text-transform:uppercase;
+    letter-spacing:0.22em; text-transform:uppercase; overflow-wrap:anywhere; min-width:0;
     color:rgba(196,162,101,0.85);
   }
 
@@ -207,6 +208,7 @@ const HC_CSS = `
     padding:5px 12px; border-radius:40px;
     border:1px solid rgba(255,255,255,0.1);
     font-size:11px; font-weight:500; color:rgba(255,255,255,0.8);
+    max-width:100%; min-width:0; overflow-wrap:anywhere;
   }
   .hc-meta-item svg { width:11px; height:11px; color:#C4A265; }
 
@@ -595,6 +597,7 @@ const TOUCH_PAUSE = 25000;
 
 // Reusable meta+price+ctas block (defined at module scope to avoid recreation on every render)
 function MetaBlock({ extraClass = "", metaItems, priceVal, waHref, s, tenant }) {
+  const { t } = useTranslation();
   const [waGateOpen, setWaGateOpen] = useState(false);
   return (
     <div className={extraClass}>
@@ -610,7 +613,7 @@ function MetaBlock({ extraClass = "", metaItems, priceVal, waHref, s, tenant }) 
       )}
       {priceVal && (
         <div className="hc-price-section">
-          <div className="hc-price-label">Starting from</div>
+          <div className="hc-price-label">{t('hero.startingFrom')}</div>
           <div className="hc-price-value hc-syne">{priceVal}</div>
         </div>
       )}
@@ -620,7 +623,7 @@ function MetaBlock({ extraClass = "", metaItems, priceVal, waHref, s, tenant }) 
             className="hc-enquire"
             onClick={() => setWaGateOpen(true)}
           >
-            Enquire Now <ArrowRight size={12} />
+            {t('hero.enquire')} <ArrowRight size={12} />
           </button>
         )}
         <ContactGate
@@ -651,7 +654,7 @@ function MetaBlock({ extraClass = "", metaItems, priceVal, waHref, s, tenant }) 
             to={`/cars/${s.car_listings?.slug || s.car_listing_id}`}
             className="hc-view"
           >
-            View Details
+            {t('hero.viewDetails')}
           </Link>
         )}
       </div>
@@ -669,6 +672,7 @@ function formatPrice(val) {
 }
 
 export default function HeroCarousel({ siteName, waNumber, compact = false, tenantOverride = null }) {
+  const { t } = useTranslation();
   // tenantOverride: the dashboard's section preview (not on a dealer subdomain, so useTenant has nothing).
   const { tenant: hookTenant } = useTenant();
   const tenant = tenantOverride || hookTenant;
@@ -873,7 +877,7 @@ export default function HeroCarousel({ siteName, waNumber, compact = false, tena
             letterSpacing: "-0.02em",
           }}
         >
-          Find Your Perfect <span style={{ color: "var(--sf-accent-text, #C4A265)" }}>Drive</span>
+          {t('hero.findYour')} <span style={{ color: "var(--sf-accent-text, #C4A265)" }}>{t('hero.drive')}</span>
         </h1>
         <p
           style={{
@@ -884,7 +888,7 @@ export default function HeroCarousel({ siteName, waNumber, compact = false, tena
             margin: "0 0 28px",
           }}
         >
-          Browse our cars with clear asking prices and no hidden fees.
+          {t('hero.browseSub')}
         </p>
         <Link
           to={isSubdomain() ? "/cars" : "/showroom"}
@@ -903,7 +907,7 @@ export default function HeroCarousel({ siteName, waNumber, compact = false, tena
             gap: "8px",
           }}
         >
-          Browse Our Cars <ArrowRight size={14} />
+          {t('hero.browseCta')} <ArrowRight size={14} />
         </Link>
       </section>
     );
@@ -1009,7 +1013,7 @@ export default function HeroCarousel({ siteName, waNumber, compact = false, tena
                   <div className="hc-eyebrow">
                     <div className="hc-eyebrow-dot" />
                     <span className="hc-eyebrow-label">
-                      {badge || "Verified Listing"}
+                      {badge || t('hero.verifiedListing')}
                     </span>
                   </div>
                   <h2 className="hc-car-name hc-syne">
@@ -1027,10 +1031,10 @@ export default function HeroCarousel({ siteName, waNumber, compact = false, tena
                       type="text"
                       value={heroQuery}
                       onChange={(e) => setHeroQuery(e.target.value)}
-                      placeholder="Search by brand, model or keyword…"
-                      aria-label="Search cars"
+                      placeholder={t('hero.searchPh')}
+                      aria-label={t('hero.searchCars')}
                     />
-                    <button type="submit" className="hc-search-btn" aria-label="Search">
+                    <button type="submit" className="hc-search-btn" aria-label={t('hero.search')}>
                       <Search size={15} />
                     </button>
                   </form>
@@ -1088,14 +1092,14 @@ export default function HeroCarousel({ siteName, waNumber, compact = false, tena
           <>
             <button
               onClick={handlePrev}
-              aria-label="Previous"
+              aria-label={t('hero.prev')}
               className="hc-nav hc-prev"
             >
               <ChevronLeft size={16} />
             </button>
             <button
               onClick={handleNext}
-              aria-label="Next"
+              aria-label={t('hero.next')}
               className="hc-nav hc-next"
             >
               <ChevronRight size={16} />

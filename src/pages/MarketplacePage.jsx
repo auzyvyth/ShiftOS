@@ -3,6 +3,8 @@ import { useAutoLoadMore } from '../hooks/useAutoLoadMore';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Helmet } from 'react-helmet';
+import { useTranslation } from 'react-i18next';
+import { valLabel } from '../utils/valLabel';
 import { RotateCcw, Car, Users, SlidersHorizontal, Search, ArrowLeftRight, ArrowRight, X, FileCheck2, Ban, ChevronDown, Check } from 'lucide-react';
 import { useCompare } from '../hooks/useCompare';
 import MarketplaceFooter from '../components/MarketplaceFooter';
@@ -62,6 +64,7 @@ function sanitizePrice(val) {
 
 /* ── Main Component ─────────────────────────────────────────────────────────── */
 export default function MarketplacePage() {
+  const { t, i18n } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const ctaCtx = useCTAContext();
@@ -434,7 +437,7 @@ export default function MarketplacePage() {
         if (saved) { setCars(saved.cars); setTotal(saved.cars.length); }
         setShowingSaved(true);
       } else {
-        setError('Failed to load listings. Please try again.');
+        setError('load');
       }
     } finally {
       setLoading(false);
@@ -473,21 +476,21 @@ export default function MarketplacePage() {
   const activeChips = [
     q            && { key: 'q',            label: `"${q}"` },
     brand        && { key: 'brand',        label: brand },
-    bodyType     && { key: 'body_type',    label: bodyType },
-    transmission && { key: 'transmission', label: transmission },
+    bodyType     && { key: 'body_type',    label: valLabel('body', bodyType) },
+    transmission && { key: 'transmission', label: valLabel('trans', transmission) },
     state        && { key: 'state',        label: state },
-    (minPrice || maxPrice) && { key: 'price_range', label: `${minPrice ? PRICE_STEPS.find(s=>s.value===String(minPrice))?.label : 'Any'} – ${maxPrice ? PRICE_STEPS.find(s=>s.value===String(maxPrice))?.label : 'Any'}` },
-    financing    && { key: 'financing',    label: FINANCING_TYPES.find(f => f.value === financing)?.label || '' },
-    yearFrom     && { key: 'year_from',    label: `From ${yearFrom}` },
-    yearTo       && { key: 'year_to',      label: `To ${yearTo}` },
-    condition    && { key: 'condition',    label: CONDITION_OPTIONS.find(c => c.value === condition)?.label || condition },
-    mileageMax   && { key: 'mileage_max', label: MILEAGE_OPTIONS.find(m => m.value === String(mileageMax))?.label || '' },
-    hotDeals     && { key: 'hot_deals',   label: 'Hot Deals' },
-    fuelType     && { key: 'fuel_type',   label: fuelType },
-    colour       && { key: 'colour',      label: colour },
-    sellerType   && { key: 'seller_type', label: sellerType === 'agent' ? 'Agent' : sellerType === 'private' ? 'Private Seller' : 'Dealer' },
+    (minPrice || maxPrice) && { key: 'price_range', label: `${minPrice ? PRICE_STEPS.find(s=>s.value===String(minPrice))?.label : t('lst.chip.any')} – ${maxPrice ? PRICE_STEPS.find(s=>s.value===String(maxPrice))?.label : t('lst.chip.any')}` },
+    financing    && { key: 'financing',    label: financing === 'cash' ? t('lst.chip.cash') : financing === 'loan' ? t('lst.chip.loan') : '' },
+    yearFrom     && { key: 'year_from',    label: t('lst.chip.from', { y: yearFrom }) },
+    yearTo       && { key: 'year_to',      label: t('lst.chip.to', { y: yearTo }) },
+    condition    && { key: 'condition',    label: condition === 'recon' ? t('lst.chip.recon') : condition === 'used' ? t('lst.chip.used') : condition },
+    mileageMax   && { key: 'mileage_max', label: t('lst.chip.underKm', { n: Number(mileageMax).toLocaleString('en-MY') }) },
+    hotDeals     && { key: 'hot_deals',   label: t('lst.chip.hotDeals') },
+    fuelType     && { key: 'fuel_type',   label: valLabel('fuel', fuelType) },
+    colour       && { key: 'colour',      label: valLabel('colour', colour) },
+    sellerType   && { key: 'seller_type', label: sellerType === 'agent' ? t('lst.f.agent') : sellerType === 'private' ? t('lst.chip.privateSeller') : t('lst.f.dealer') },
     model        && { key: 'model',       label: model },
-    variant      && { key: 'variant',     label: `Variant: ${variant}` },
+    variant      && { key: 'variant',     label: t('lst.chip.variant', { v: variant }) },
   ].filter(Boolean);
 
   /* ── Styles ── */
@@ -667,28 +670,28 @@ export default function MarketplacePage() {
   };
 
   const pageTitle = (() => {
-    if (hotDeals) return "Hot Deal Cars in Malaysia — Best Prices | Drevo";
+    if (hotDeals) return t('mkt.title.hot');
     const parts = [];
-    if (condition === 'recon') parts.push('Recon');
-    else if (condition === 'local') parts.push('Local');
+    if (condition === 'recon') parts.push(t('lst.title.recon'));
+    else if (condition === 'local') parts.push(t('mkt.title.local'));
     if (brand) parts.push(brand);
-    if (bodyType) parts.push(bodyType + 's');
+    if (bodyType) parts.push(t('lst.title.plural', { bt: valLabel('body', bodyType) }));
     const carType = parts.length ? parts.join(' ') + ' ' : '';
-    const loc = state ? ` in ${state}, Malaysia` : ' in Malaysia';
-    return `Used ${carType}Cars for Sale${loc} | Drevo`;
+    const loc = state ? t('lst.title.inState', { state }) : t('lst.title.inMy');
+    return t('lst.title.base', { type: carType, loc });
   })();
 
   const pageDesc = (() => {
     const cnt = stats.listings ? `${stats.listings.toLocaleString()}+ ` : '';
-    if (hotDeals) return `Find the best hot deal cars in Malaysia. Browse ${cnt}discounted used cars from dealers and agents. Perodua, Proton, Honda, Toyota and more.`;
+    if (hotDeals) return t('mkt.desc.hot', { cnt });
     const parts = [];
     if (condition === 'recon') parts.push('recon');
-    else if (condition === 'local') parts.push('local');
+    else if (condition === 'local') parts.push(t('mkt.title.local').toLowerCase());
     if (brand) parts.push(brand);
-    if (bodyType) parts.push(bodyType.toLowerCase());
+    if (bodyType) parts.push(valLabel('body', bodyType).toLowerCase());
     const carType = parts.length ? parts.join(' ') + ' ' : '';
     const loc = state ? `${state}, Malaysia` : 'Malaysia';
-    return `Browse ${cnt}${carType}cars for sale in ${loc} from dealers and agents. Perodua, Proton, Honda, Toyota and more.`;
+    return t('mkt.desc.base', { cnt, type: carType, loc });
   })();
 
   return (
@@ -700,7 +703,7 @@ export default function MarketplacePage() {
         <link rel="canonical" href="https://drevo.my" />
         <meta property="og:type"        content="website" />
         <meta property="og:url"         content="https://drevo.my" />
-        <meta property="og:locale"      content="en_MY" />
+        <meta property="og:locale"      content={i18n.language === 'en' ? 'en_MY' : 'ms_MY'} />
         <meta property="og:site_name"   content="Drevo" />
         <meta property="og:title"       content={pageTitle} />
         <meta property="og:description" content={pageDesc} />
@@ -714,7 +717,7 @@ export default function MarketplacePage() {
           "@type": "WebSite",
           "name": "Drevo",
           "url": "https://drevo.my",
-          "description": "Malaysia's car marketplace. New, used and recon cars from dealers and agents.",
+          "description": t('mkt.siteDesc'),
           "potentialAction": {
             "@type": "SearchAction",
             "target": {
@@ -862,10 +865,10 @@ export default function MarketplacePage() {
 
         /* Trust strip */
         .mp-trust-strip { padding: 16px 0; border-top: 1px solid rgba(0,0,0,.07); flex-shrink: 0; position: relative; z-index: 1; }
-        .mp-trust-grid  { max-width: 1360px; margin: 0 auto; padding: 0 clamp(20px,4vw,48px); display: grid; grid-template-columns: repeat(3,1fr); row-gap: 14px; }
+        .mp-trust-grid  { max-width: 1360px; margin: 0 auto; padding: 0 clamp(20px,4vw,48px); display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 14px; }
         /* Three facts in one row (the "N+ dealers" count went, 2026-11-16: a small
            number argued against us). Phone drops the icons so the words fit. */
-        .mp-trust-item  { padding: 6px 6px; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+        .mp-trust-item  { padding: 6px 6px; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px; text-align: center; overflow-wrap: anywhere; }
         @media (max-width: 767px) { .mp-trust-item > div:first-child { display: none !important; } }
         .mp-trust-item:not(:last-child) { border-right: 1px solid rgba(0,0,0,.08); }
 
@@ -920,7 +923,7 @@ export default function MarketplacePage() {
           .mp-hero-left     { flex: 1.15; min-width: 0; width: auto; }
           .mp-hero-right    { flex: 0.85; min-width: 0; margin-top: 0; }
           .mp-trust-strip   { padding: 20px 0; }
-          .mp-trust-grid    { grid-template-columns: repeat(3,1fr); padding: 0 clamp(20px,4vw,48px); row-gap: 0; }
+          .mp-trust-grid    { grid-template-columns: repeat(3,minmax(0,1fr)); padding: 0 clamp(20px,4vw,48px); row-gap: 0; }
           .mp-trust-item    { padding: 0 28px; }
           /* Desktop: dividers between all four (last cell has none). */
           .mp-carrow-grid   { gap: 10px; }
@@ -966,18 +969,18 @@ export default function MarketplacePage() {
         }
         .mp-agent-h {
           font-family:'Bebas Neue',sans-serif; font-weight:700; font-size:clamp(22px,3vw,44px);
-          line-height:1.0; letter-spacing:0.02em; color:#111827; margin:0 0 10px;
+          line-height:1.0; letter-spacing:0.02em; color:#111827; margin:0 0 10px; overflow-wrap:anywhere;
         }
         .mp-agent-sub {
           font-family:'Outfit',sans-serif; font-size:15px; font-weight:400;
-          line-height:1.5; color:#4b5563; margin:0; max-width:56ch;
+          line-height:1.5; color:#4b5563; margin:0; max-width:56ch; overflow-wrap:anywhere;
         }
         .mp-agent-actions{ flex:0 0 auto; display:flex; flex-direction:column; gap:10px; }
         .mp-agent-cta {
           display:inline-flex; align-items:center; justify-content:center; gap:8px;
           background:#dc2626; color:#fff; text-decoration:none;
           font-family:'Outfit',sans-serif; font-size:14px; font-weight:700;
-          padding:13px 32px; border-radius:10px; white-space:nowrap;
+          padding:13px 28px; border-radius:10px; text-align:center; max-width:100%; box-sizing:border-box;
           transition:background 0.15s ease;
         }
         @media (hover:hover) and (pointer:fine) { .mp-agent-cta:hover { background:#b91c1c; } }
@@ -1086,12 +1089,12 @@ export default function MarketplacePage() {
               {/* Capped at 72px, not 96px: the display size was pushing the search
                   bar — the page's whole conversion action — under the fold on a
                   normal laptop height. */}
-              <h1 style={{ fontFamily:"'Bebas Neue',sans-serif", margin:'0 0 10px', lineHeight:'0.92', letterSpacing:'-0.01em', fontSize:'clamp(36px,8.5vw,72px)', color:'#0f1115' }}>
-                FIND YOUR NEXT<br/><span style={{ color:'#dc2626' }}>CAR IN MALAYSIA</span>
+              <h1 style={{ fontFamily:"'Bebas Neue',sans-serif", margin:'0 0 10px', lineHeight:'0.92', letterSpacing:'-0.01em', fontSize:'clamp(36px,8.5vw,72px)', color:'#0f1115', overflowWrap:'anywhere' }}>
+                {t('mkt.h1a')}<br/><span style={{ color:'#dc2626' }}>{t('mkt.h1b')}</span>
               </h1>
 
               <p style={{ fontSize:'clamp(13px,3.5vw,15px)', color:'#4b5563', margin:'0 0 18px', lineHeight:'1.6', fontFamily:"'Outfit',sans-serif", maxWidth:'420px' }}>
-                New &middot; Used &middot; Recon &mdash; from dealers and agents across Malaysia.
+                {t('mkt.sub')}
               </p>
 
               {/* Used & Recon | New: a MODE switch, so it is one two-sided pill and
@@ -1101,15 +1104,15 @@ export default function MarketplacePage() {
                   point over an empty view is a dead end). */}
               <div className="mp-mode-row">
                 {newBrands.length > 0 && (
-                  <div className="mp-mode" role="group" aria-label="Car condition">
-                    {[['find', 'Used & Recon'], ['new', 'New']].map(([id, label]) => (
+                  <div className="mp-mode" role="group" aria-label={t('mkt.condition')}>
+                    {[['find', t('mkt.usedRecon')], ['new', t('mkt.new')]].map(([id, label]) => (
                       <button key={id} type="button" aria-pressed={heroTab === id}
                         className="mp-mode-btn" onClick={() => setHeroTab(id)}>{label}</button>
                     ))}
                   </div>
                 )}
                 <Link to="/find-me" className="mp-findme">
-                  <Search size={14} aria-hidden="true" /> Find me a car
+                  <Search size={14} aria-hidden="true" /> {t('mkt.findMe')}
                 </Link>
               </div>
 
@@ -1138,7 +1141,7 @@ export default function MarketplacePage() {
                     <SearchAutocomplete
                       value={heroQ}
                       onChange={setHeroQ}
-                      placeholder="Make, model or variant…"
+                      placeholder={t('mkt.searchPh')}
                       navigateTo="/showroom"
                       onSubmit={val => runHeroSearch(val)}
                       formStyle={{ background:'transparent', border:'none' }}
@@ -1150,7 +1153,7 @@ export default function MarketplacePage() {
                     style={{ flexShrink:0, background:'#dc2626', color:'#fff', border:'none', fontSize:'14px', fontWeight:'700', cursor:'pointer', fontFamily:"'Outfit',sans-serif", display:'flex', alignItems:'center', justifyContent:'center', gap:'6px', borderRadius:'10px' }}
                     onPointerEnter={e => { if (e.pointerType !== 'mouse') return; e.currentTarget.style.background='#b91c1c'; }}
                     onMouseLeave={e=>e.currentTarget.style.background='#dc2626'}
-                  ><Search size={14}/> Find Cars</button>
+                  ><Search size={14}/> {t('mkt.findCars')}</button>
                 </div>
                 </div>
 
@@ -1167,14 +1170,14 @@ export default function MarketplacePage() {
                     it filtered the grid, so an empty shelf made it a dead end. */}
                 <div className="mp-hero-links">
                   <button type="button" onClick={() => setAdvancedOpen(true)}>
-                    <SlidersHorizontal size={12}/> More filters
+                    <SlidersHorizontal size={12}/> {t('mkt.moreFilters')}
                   </button>
                   {stats.hotDeals > 0 && (
                     <button type="button" onClick={() => navigate('/showroom?hot_deals=true')}>
-                      Hot deals
+                      {t('mkt.hotDeals')}
                     </button>
                   )}
-                  <Link to="/calculator">Finance calculator</Link>
+                  <Link to="/calculator">{t('mkt.calc')}</Link>
                 </div>
                 {/* No "every listing verified" line here — the subhead above says
                     it and the trust strip below PROVES it with real counts. Three
@@ -1194,8 +1197,8 @@ export default function MarketplacePage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                 {revisitPool.length > 0 && (
                   <HeroCarRow
-                    eyebrow="Pick up where you left off"
-                    title="CONTINUE LOOKING"
+                    eyebrow={t('mkt.row.resumeEyebrow')}
+                    title={t('mkt.row.resumeTitle')}
                     cars={revisitPool}
                     autoAdvance={false}
                     headerAction={(
@@ -1204,20 +1207,20 @@ export default function MarketplacePage() {
                         onClick={clearCarProgress}
                         style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', fontSize: 11, fontWeight: 600, color: '#6b7280', fontFamily: "'Outfit',sans-serif", flexShrink: 0 }}
                       >
-                        Clear
+                        {t('mkt.row.clear')}
                       </button>
                     )}
                   />
                 )}
                 <HeroCarRow
-                  eyebrow="Shop Smarter"
-                  title={row1Mode === 'hot' ? 'HOT DEALS' : 'USED & RECON'}
+                  eyebrow={t('mkt.row.shop')}
+                  title={row1Mode === 'hot' ? t('mkt.row.hot') : t('mkt.row.usedRecon')}
                   cars={row1Pool}
                   viewAllHref={row1Mode === 'hot' ? '/showroom?hot_deals=true' : '/showroom'}
                 />
                 {revisitPool.length === 0 && (
                   <HeroCarRow
-                    eyebrow="Popular in Malaysia"
+                    eyebrow={t('mkt.row.popular')}
                     title="MPV"
                     cars={row2Pool}
                     viewAllHref="/showroom?body_type=MPV"
@@ -1238,13 +1241,13 @@ export default function MarketplacePage() {
           <div className="mp-trust-strip">
             <div className="mp-trust-grid">
               {[
-                { icon: Car,         number: stats.listings != null ? stats.listings.toLocaleString() + '+' : '—', label:'Cars listed' },
+                { icon: Car,         number: stats.listings != null ? stats.listings.toLocaleString() + '+' : '—', label:t('mkt.trust.listed') },
                 // Only what the platform enforces: CarForm asks for the geran (a
                 // seller can skip it by giving a reason, so never "100%"), and
                 // every car page has a report link. "0 phantom listings" was a
                 // guarantee nothing checks.
-                { icon: FileCheck2,  number:'Geran', label:'Asked on used cars' },
-                { icon: Ban,         number:'1 tap', label:'Report a listing' },
+                { icon: FileCheck2,  number:t('mkt.trust.geran'), label:t('mkt.trust.geranLabel') },
+                { icon: Ban,         number:t('mkt.trust.tap'), label:t('mkt.trust.report') },
               ].map(({ icon: Icon, number, label }) => (
                 <div key={label} className="mp-trust-item">
                   <div style={{ width:34, height:34, borderRadius:9, background:'#FEF2F2', border:'1px solid rgba(220,38,38,0.16)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
@@ -1268,19 +1271,19 @@ export default function MarketplacePage() {
           <div style={{ maxWidth: '1360px', margin: '0 auto', padding: '0 clamp(20px, 4vw, 48px)' }}>
             <div style={{ display: 'flex', gap: '16px', overflowX: 'auto', scrollbarWidth: 'none', msOverflowStyle: 'none', paddingBottom: '2px' }}>
               {[
-                { groupLabel: 'Condition', pills: [
-                  { label: 'Used',          paramKey: 'condition', paramVal: 'used' },
-                  { label: 'Recon / Import',paramKey: 'condition', paramVal: 'recon' },
+                { groupLabel: t('mkt.grp.condition'), pills: [
+                  { label: t('lst.chip.used'),          paramKey: 'condition', paramVal: 'used' },
+                  { label: t('lst.chip.recon'),paramKey: 'condition', paramVal: 'recon' },
                 ]},
-                { groupLabel: 'Body Type', pills: [
-                  { label: 'Sedan',     paramKey: 'body_type', paramVal: 'Sedan' },
+                { groupLabel: t('mkt.grp.body'), pills: [
+                  { label: valLabel('body','Sedan'),     paramKey: 'body_type', paramVal: 'Sedan' },
                   { label: 'SUV',       paramKey: 'body_type', paramVal: 'SUV' },
-                  { label: 'Hatchback', paramKey: 'body_type', paramVal: 'Hatchback' },
+                  { label: valLabel('body','Hatchback'), paramKey: 'body_type', paramVal: 'Hatchback' },
                   { label: 'MPV',       paramKey: 'body_type', paramVal: 'MPV' },
                 ]},
-                { groupLabel: 'Gearbox', pills: [
-                  { label: 'Auto',   paramKey: 'transmission', paramVal: 'Auto' },
-                  { label: 'Manual', paramKey: 'transmission', paramVal: 'Manual' },
+                { groupLabel: t('mkt.grp.gearbox'), pills: [
+                  { label: valLabel('trans','Auto'),   paramKey: 'transmission', paramVal: 'Auto' },
+                  { label: valLabel('trans','Manual'), paramKey: 'transmission', paramVal: 'Manual' },
                 ]},
               ].map(({ groupLabel, pills }) => (
                 <div key={groupLabel} style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
@@ -1321,16 +1324,16 @@ export default function MarketplacePage() {
           `}</style>
           <div className="btc-inner" style={{ maxWidth: 1360, margin: '0 auto', padding: '0 clamp(20px, 4vw, 48px)' }}>
             <div style={{ marginBottom: 24 }}>
-              <p style={{ margin: '0 0 4px', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: '#DC2626', fontFamily: "'Outfit',sans-serif" }}>Browse by Category</p>
-              <h2 style={{ margin: 0, fontSize: 'clamp(22px,3vw,32px)', fontWeight: 700, color: '#111827', fontFamily: "'Bebas Neue',sans-serif", letterSpacing: '0.02em' }}>Shop by Body Type</h2>
+              <p style={{ margin: '0 0 4px', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', color: '#DC2626', fontFamily: "'Outfit',sans-serif" }}>{t('mkt.cat.eyebrow')}</p>
+              <h2 style={{ margin: 0, fontSize: 'clamp(22px,3vw,32px)', fontWeight: 700, color: '#111827', fontFamily: "'Bebas Neue',sans-serif", letterSpacing: '0.02em' }}>{t('mkt.cat.title')}</h2>
             </div>
             <div className="btc-grid">
-              <BodyTypeCarousel title="Compact Cars"  eyebrow="City & Daily Drive"       bodyType="Hatchback" cars={bodyTypeCars.Hatchback} loading={bodyTypeLoading} ctaContext={ctaCtx} />
-              <BodyTypeCarousel title="Sedans"         eyebrow="Executive & Family"       bodyType="Sedan"     cars={bodyTypeCars.Sedan}    loading={bodyTypeLoading} ctaContext={ctaCtx} />
+              <BodyTypeCarousel title={t('mkt.cat.hatchTitle')}  eyebrow={t('mkt.cat.hatchSub')}       bodyType="Hatchback" cars={bodyTypeCars.Hatchback} loading={bodyTypeLoading} ctaContext={ctaCtx} />
+              <BodyTypeCarousel title={t('mkt.cat.sedanTitle')}         eyebrow={t('mkt.cat.sedanSub')}       bodyType="Sedan"     cars={bodyTypeCars.Sedan}    loading={bodyTypeLoading} ctaContext={ctaCtx} />
               {/* Thin divider between rows */}
               <div style={{ gridColumn: '1 / -1', borderTop: '1px solid rgba(0,0,0,0.09)', margin: '4px 0' }} />
-              <BodyTypeCarousel title="SUVs"           eyebrow="Spacious & Versatile"     bodyType="SUV"       cars={bodyTypeCars.SUV}      loading={bodyTypeLoading} ctaContext={ctaCtx} />
-              <BodyTypeCarousel title="MPVs"           eyebrow="Family People Carriers"   bodyType="MPV"       cars={bodyTypeCars.MPV}      loading={bodyTypeLoading} ctaContext={ctaCtx} />
+              <BodyTypeCarousel title={t('mkt.cat.suvTitle')}           eyebrow={t('mkt.cat.suvSub')}     bodyType="SUV"       cars={bodyTypeCars.SUV}      loading={bodyTypeLoading} ctaContext={ctaCtx} />
+              <BodyTypeCarousel title={t('mkt.cat.mpvTitle')}           eyebrow={t('mkt.cat.mpvSub')}   bodyType="MPV"       cars={bodyTypeCars.MPV}      loading={bodyTypeLoading} ctaContext={ctaCtx} />
             </div>
           </div>
         </section>
@@ -1347,7 +1350,7 @@ export default function MarketplacePage() {
               {/* Active chips */}
               {activeChips.length > 0 && (
                 <div style={{ ...S.chipsRow, paddingTop:0, marginBottom:'16px' }}>
-                  <span style={{ fontSize:'13px', color:'#6b7280', marginRight:'4px' }}>Active:</span>
+                  <span style={{ fontSize:'13px', color:'#6b7280', marginRight:'4px' }}>{t('mkt.active')}</span>
                   {activeChips.map(chip => (
                     <span key={chip.key} style={S.chip}>
                       {chip.label}
@@ -1355,24 +1358,24 @@ export default function MarketplacePage() {
                         if (chip.key === 'hot_deals') setParam('hot_deals', '');
                         else if (chip.key === 'price_range') { setParam('min_price', ''); setParam('max_price', ''); }
                         else setParam(chip.key, '');
-                      }} aria-label={`Remove ${chip.label} filter`}>
+                      }} aria-label={t('lst.removeFilter', { label: chip.label })}>
                         <X size={12} />
                       </button>
                     </span>
                   ))}
-                  <button className="mp-reset-btn" style={{ ...S.resetBtn, padding:'4px 10px', fontSize:'12px' }} onClick={resetAll}><RotateCcw size={11}/> Clear all</button>
+                  <button className="mp-reset-btn" style={{ ...S.resetBtn, padding:'4px 10px', fontSize:'12px' }} onClick={resetAll}><RotateCcw size={11}/> {t('lst.clearAll')}</button>
                 </div>
               )}
 
               {/* Results header */}
               <div style={S.resultsHeader}>
                 <div style={S.resultsCount}>
-                  {loading ? 'Loading…' : `${totalCount.toLocaleString()} car${totalCount !== 1 ? 's' : ''} found`}
+                  {loading ? t('mkt.loading') : t('mkt.found', { count: totalCount, n: totalCount.toLocaleString() })}
                 </div>
                 <div style={{ display:'flex', alignItems:'center', gap:'10px' }}>
-                  <label htmlFor="sort-select" style={{ fontSize:'14px', color:'#374151', whiteSpace:'nowrap' }}>Sort by</label>
+                  <label htmlFor="sort-select" style={{ fontSize:'14px', color:'#374151', whiteSpace:'nowrap' }}>{t('mkt.sortBy')}</label>
                   <select id="sort-select" className="mp-select" style={{ ...S.select, width:'auto', fontSize:'14px', padding:'9px 14px' }} value={sort} onChange={e => setParam('sort', e.target.value)}>
-                    {SORT_OPTIONS.map(o => <option key={o.value} value={o.value} style={{ background:'#fff' }}>{o.label}</option>)}
+                    {SORT_OPTIONS.map(o => <option key={o.value} value={o.value} style={{ background:'#fff' }}>{t(`lst.sortBy.${o.value}`)}</option>)}
                   </select>
                 </div>
               </div>
@@ -1382,8 +1385,8 @@ export default function MarketplacePage() {
               {/* Error */}
               {error && (
                 <div style={{ textAlign:'center', padding:'60px 20px' }}>
-                  <p style={{ color:'#f87171', fontSize:'17px', marginBottom:'20px' }}>{error}</p>
-                  <button onClick={fetchCars} style={{ background:'#dc2626', color:'#fff', border:'none', padding:'14px 28px', borderRadius:'10px', fontSize:'16px', fontWeight:'700', cursor:'pointer', fontFamily:"'Outfit',sans-serif" }}>Try Again</button>
+                  <p style={{ color:'#f87171', fontSize:'17px', marginBottom:'20px' }}>{t('lst.loadFailed')}</p>
+                  <button onClick={fetchCars} style={{ background:'#dc2626', color:'#fff', border:'none', padding:'14px 28px', borderRadius:'10px', fontSize:'16px', fontWeight:'700', cursor:'pointer', fontFamily:"'Outfit',sans-serif" }}>{t('lst.tryAgain')}</button>
                 </div>
               )}
 
@@ -1396,8 +1399,8 @@ export default function MarketplacePage() {
                       ? (
                         <div style={S.emptyState}>
                           <Car size={56} color="#374151" style={{ marginBottom:'20px' }} />
-                          <p style={{ color:'#6b7280', fontSize:'19px', fontWeight:'600', marginBottom:'12px' }}>No cars match your filters</p>
-                          <p style={{ color:'#4b5563', fontSize:'16px', marginBottom:'28px' }}>Try adjusting your search or browse all available cars.</p>
+                          <p style={{ color:'#6b7280', fontSize:'19px', fontWeight:'600', marginBottom:'12px' }}>{t('lst.noMatch')}</p>
+                          <p style={{ color:'#4b5563', fontSize:'16px', marginBottom:'28px' }}>{t('mkt.emptyHint')}</p>
                           <button onClick={resetAll} style={{ background:'#dc2626', color:'#fff', border:'none', padding:'14px 32px', borderRadius:'10px', fontSize:'16px', fontWeight:'700', cursor:'pointer', fontFamily:"'Outfit',sans-serif" }}>Browse All Cars</button>
                         </div>
                       )
@@ -1427,12 +1430,12 @@ export default function MarketplacePage() {
                 <div ref={moreRef} style={{ textAlign:'center', padding:'4px 0 56px', fontFamily:"'Outfit',sans-serif", fontSize:'13px', fontWeight:600, color:'#6b7280' }}>
                   {moreError ? (
                     <button type="button" onClick={fetchCars} style={{ background:'none', border:'none', color:'#111827', font:'inherit', fontWeight:700, cursor:'pointer', minHeight:'40px' }}>
-                      Couldn't load more cars. Tap to try again
+                      {t('lst.moreFailed')}
                     </button>
                   ) : cars.length < totalCount ? (
-                    <span aria-live="polite">{loading ? 'Loading more cars…' : `${cars.length} of ${totalCount.toLocaleString()} cars`}</span>
+                    <span aria-live="polite">{loading ? t('lst.loadingMore') : t('lst.shownOf', { n: cars.length, total: totalCount.toLocaleString() })}</span>
                   ) : (
-                    <span>That's all {totalCount.toLocaleString()} {totalCount === 1 ? 'car' : 'cars'}{hasFilters ? ' for this search' : ''}.</span>
+                    <span>{t('lst.thatsAll', { count: totalCount, total: totalCount.toLocaleString(), suffix: hasFilters ? t('lst.forThisSearch') : '' })}</span>
                   )}
                 </div>
               )}
@@ -1450,11 +1453,10 @@ export default function MarketplacePage() {
       <section className="mp-agent-band">
         <div className="mp-agent-wrap">
           <div className="mp-agent-copy">
-            <p className="mp-agent-eyebrow">For car agents</p>
-            <h2 className="mp-agent-h">Sell cars for a living? List yours here, free.</h2>
+            <p className="mp-agent-eyebrow">{t('mkt.agent.eyebrow')}</p>
+            <h2 className="mp-agent-h">{t('mkt.agent.h')}</h2>
             <p className="mp-agent-sub">
-              Get your own Drevo page — every car you have, one link you can send a buyer,
-              with a WhatsApp button on each listing. No fees, no credit card.
+              {t('mkt.agent.sub')}
             </p>
           </div>
           <div className="mp-agent-actions">
@@ -1464,11 +1466,11 @@ export default function MarketplacePage() {
                 acquisition channel (refTracking.js:17 — an explicit src wins).
                 Measuring this band needs its own CHECK migration. */}
             <Link to="/for-salesmen" className="mp-agent-cta xd-crimson-fill">
-              Get your free page <ArrowRight size={15} />
+              {t('mkt.agent.cta')} <ArrowRight size={15} />
             </Link>
             <p className="mp-agent-trust">
-              <span><Check size={13} /> Free forever</span>
-              <span><Check size={13} /> No credit card</span>
+              <span><Check size={13} /> {t('mkt.agent.free')}</span>
+              <span><Check size={13} /> {t('mkt.agent.noCard')}</span>
             </p>
           </div>
         </div>
