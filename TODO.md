@@ -3216,6 +3216,13 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-52: show the brand's staff ID card (Proton / Perodua / Toyota / Honda / Jaecoo advisors) on the car page + mini page (owner 2026-12-02).**
+  Why: the card is what advisors already hand to customers, so it is the trust signal buyers know. Blocked on three things before any build:
+  (1) a card is a PRIVATE document (photo, full name, staff number, often a phone): never publish the raw picture, CDP-3 + PDPA;
+  (2) nothing checks brand employment, so a seller-uploaded card is a claim, not a fact: it may only be labelled "shown by the seller",
+  never "official / authorised" (NEWCAR-1 rule), and a brand's logo on a page we host needs the brand's permission (trademark);
+  (3) the real check is a HUMAN review by the owner of the uploaded card, after which `is_verified` already says "Verified by Drevo".
+  Cheapest version: owner reviews the card privately in the ID-check queue, public page shows a brand badge + "Verified {brand} advisor", no image.
 - **IDEA-49 -> ASSIST-1: seller assistant, IN-APP (owner 2026-11-28, Telegram dropped: 2 of 17 sellers use it, sellers live in WhatsApp).**
   BUILT (Premium only, not on staging yet): Assistant button beside the bell opens a feed (`src/components/assistant/AssistantFeed.jsx`,
   rules in `assistantRules.js`, words EN+BM in `assistantCopy.js`, `npm run test:assistant`). Groups: Needs you (pending bookings with
