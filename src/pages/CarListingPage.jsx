@@ -752,21 +752,12 @@ export default function CarListingPage() {
           </div>
         </div>
 
-        {/* ── Chips: Filters (the one glossy accent) first, then the quick picks ── */}
+        {/* ── Chips: the quick picks scroll; on phone + tablet the red Filters button is PINNED on the
+            right edge (owner, 2026-12-02: "in mobile the button goes on the right"). It sits outside the
+            scroller, so it never scrolls off-screen. Desktop has no button: the sidebar is open on the left. ── */}
         <div style={{ maxWidth:'1380px', margin:'0 auto', padding:'12px 16px 0' }}>
-          <div className="cl-chips-scroll" style={{ display:'flex', alignItems:'center', gap:'6px', overflowX:'auto', padding:'2px 2px 4px', scrollbarWidth:'none' }}>
-            {/* Desktop has the filter sidebar open beside the grid, so this button (which opens the
-                same filters in a drawer) is phone + tablet only (2026-12-02 design pass). */}
-            {!isWide && <>
-            <button type="button" onClick={()=>setDrawerOpen(true)} className={accentClass}
-              style={{ ...chipBase, ...(accentFill || {}), border:'none', fontWeight:'700', gap:'6px', paddingLeft:'12px' }}>
-              <SlidersHorizontal size={14}/> Filters
-              {filterChips.length > 0 && (
-                <span style={{ minWidth:'18px', height:'18px', padding:'0 5px', borderRadius:'999px', background:'rgba(255,255,255,0.95)', color: dark ? `var(--sf-theme-accent, ${brandAccent})` : '#c0102f', fontSize:'11px', fontWeight:'800', display:'inline-flex', alignItems:'center', justifyContent:'center' }}>{filterChips.length}</span>
-              )}
-            </button>
-            <span aria-hidden style={{ width:'1px', alignSelf:'stretch', margin:'6px 2px', background:T.ctlLine, flexShrink:0 }}/>
-            </>}
+          <div style={{ display:'flex', alignItems:'center', gap:'6px' }}>
+          <div className="cl-chips-scroll" style={{ flex:1, minWidth:0, display:'flex', alignItems:'center', gap:'6px', overflowX:'auto', padding:'2px 2px 4px', scrollbarWidth:'none' }}>
             <button type="button" aria-pressed={hotDeals} onClick={()=>setParam('hot_deals',hotDeals?'':'true')} style={chip(hotDeals)}>
               <Flame size={13} color={hotDeals ? 'currentColor' : '#ea580c'}/> Hot deals
             </button>
@@ -775,6 +766,17 @@ export default function CarListingPage() {
                 {bt}
               </button>
             ))}
+          </div>
+            {!isWide && <>
+            <span aria-hidden style={{ width:'1px', alignSelf:'stretch', margin:'8px 2px 10px', background:T.ctlLine, flexShrink:0 }}/>
+            <button type="button" onClick={()=>setDrawerOpen(true)} className={accentClass}
+              style={{ ...chipBase, ...(accentFill || {}), border:'none', fontWeight:'700', gap:'6px', paddingLeft:'12px', flexShrink:0, marginBottom:'2px' }}>
+              <SlidersHorizontal size={14}/> Filters
+              {filterChips.length > 0 && (
+                <span style={{ minWidth:'18px', height:'18px', padding:'0 5px', borderRadius:'999px', background:'rgba(255,255,255,0.95)', color: dark ? `var(--sf-theme-accent, ${brandAccent})` : '#c0102f', fontSize:'11px', fontWeight:'800', display:'inline-flex', alignItems:'center', justifyContent:'center' }}>{filterChips.length}</span>
+              )}
+            </button>
+            </>}
           </div>
           {isMarketplace && <NewBrandRow />}
         </div>
@@ -893,11 +895,12 @@ export default function CarListingPage() {
               )}
             </div>
 
-            {/* ── Filter sidebar — RIGHT side (desktop only) ── */}
+            {/* ── Filter sidebar — LEFT side (desktop only) ── */}
+            {/* LEFT of the grid on desktop (owner, 2026-12-02; order:-1, it is still after the grid in the code). */}
             {isWide && <aside
               ref={sidebarRef}
               className="cl-sidebar-desktop cl-sidebar-scroll"
-              style={{ ...fpVars, width:'300px', flexShrink:0, background:'var(--fp-pg)', borderRadius:'18px', padding:'14px 12px 0', position:'sticky', top:'calc(var(--mh-h, 64px) + 88px)', transition:'top .28s ease', maxHeight:'calc(100vh - var(--mh-h, 64px) - 108px)', overflowY:'auto', boxShadow:'0 0 0 1px var(--fp-line)' }}
+              style={{ ...fpVars, order:-1, width:'300px', flexShrink:0, background:'var(--fp-pg)', borderRadius:'18px', padding:'14px 12px 0', position:'sticky', top:'calc(var(--mh-h, 64px) + 88px)', transition:'top .28s ease', maxHeight:'calc(100vh - var(--mh-h, 64px) - 108px)', overflowY:'auto', boxShadow:'0 0 0 1px var(--fp-line)' }}
             >
               <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', margin:'0 4px 12px' }}>
                 <h2 style={{ color:'var(--fp-text)', fontSize:'17px', fontWeight:'800', margin:0, fontFamily:"'Outfit',sans-serif" }}>Filters</h2>
