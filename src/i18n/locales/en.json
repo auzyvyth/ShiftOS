@@ -3773,7 +3773,8 @@
     "tapAnyRowToChange": "Tap any row to change it.",
     "add": "Add",
     "checkAndContinue": "Check and continue",
-    "back": "Back"
+    "back": "Back",
+    "needAnswer": "Answer this first: {{what}}"
   },
   "newCarForm": {
     "pickYourBrandFirst": "Pick your brand first",
@@ -4849,5 +4850,22 @@
     "waSub": "Buyers tap a WhatsApp button to reach you. Your number is not printed on the page.",
     "welcomeBack": "Welcome back",
     "whichBrand": "Which brand do you sell?"
+  },
+  "formErrors": {
+    "fillIn": "Fill in {{field}}.",
+    "geran": "Attach the geran (registration card), or pick the reason you can't provide it.",
+    "uploadFailed": "The document did not upload. {{why}}",
+    "timeout": "The server took too long. Nothing was lost: check your signal and press the button again.",
+    "network": "No connection to the server. Nothing was lost: check your signal and press the button again.",
+    "duplicate": "This car is already in your stock (same plate or chassis number). Check the plate and chassis number.",
+    "checkFailed": "One of the numbers is outside what we accept (for example a price, year or mileage). Check the highlighted figures.",
+    "tooBig": "A number is too large. Check the price and mileage.",
+    "badValue": "A field has a value we cannot read (letters where a number should be). Check the numbers.",
+    "required": "{{field}} is required. Fill it in and try again.",
+    "requiredGeneric": "A required field is empty. Review the form.",
+    "blocked": "Your account is not allowed to save this right now. If this is unexpected, contact support.",
+    "fileTooLarge": "A file is too large. Use a smaller photo or document and try again.",
+    "fileType": "That file type is not accepted. Use a JPG, PNG or WebP photo, or a PDF for documents.",
+    "unknown": "We could not save this car. Nothing was lost: your answers are still here, so press the button again. If it keeps happening, tell support what is shown below."
   }
 }

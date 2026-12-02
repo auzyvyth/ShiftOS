@@ -3790,7 +3790,8 @@
     "tapAnyRowToChange": "Tekan mana-mana baris untuk tukar.",
     "add": "Tambah",
     "checkAndContinue": "Semak dan teruskan",
-    "back": "Kembali"
+    "back": "Kembali",
+    "needAnswer": "Jawab ini dahulu: {{what}}"
   },
   "newCarForm": {
     "pickYourBrandFirst": "Pilih jenama anda dahulu",
@@ -4866,5 +4867,22 @@
     "waSub": "Pembeli tekan butang WhatsApp untuk hubungi anda. Nombor anda tidak dicetak di page.",
     "welcomeBack": "Selamat kembali",
     "whichBrand": "Jenama apa yang anda jual?"
+  },
+  "formErrors": {
+    "fillIn": "Isi {{field}}.",
+    "geran": "Lampirkan geran (kad pendaftaran), atau pilih sebab anda tidak dapat menyediakannya.",
+    "uploadFailed": "Dokumen tidak berjaya dimuat naik. {{why}}",
+    "timeout": "Pelayan mengambil masa terlalu lama. Tiada apa yang hilang: semak isyarat anda dan tekan butang sekali lagi.",
+    "network": "Tiada sambungan ke pelayan. Tiada apa yang hilang: semak isyarat anda dan tekan butang sekali lagi.",
+    "duplicate": "Kereta ini sudah ada dalam stok anda (nombor plat atau nombor casis yang sama). Semak nombor plat dan nombor casis.",
+    "checkFailed": "Salah satu nombor di luar had yang kami terima (contohnya harga, tahun atau jarak perjalanan). Semak angka yang ditandakan.",
+    "tooBig": "Satu nombor terlalu besar. Semak harga dan jarak perjalanan.",
+    "badValue": "Satu ruangan mempunyai nilai yang tidak boleh dibaca (huruf di tempat nombor). Semak nombor.",
+    "required": "{{field}} diperlukan. Isi dan cuba lagi.",
+    "requiredGeneric": "Satu ruangan wajib kosong. Semak borang.",
+    "blocked": "Akaun anda tidak dibenarkan menyimpan ini sekarang. Jika ini tidak dijangka, hubungi sokongan.",
+    "fileTooLarge": "Satu fail terlalu besar. Guna gambar atau dokumen yang lebih kecil dan cuba lagi.",
+    "fileType": "Jenis fail itu tidak diterima. Guna gambar JPG, PNG atau WebP, atau PDF untuk dokumen.",
+    "unknown": "Kami tidak dapat menyimpan kereta ini. Tiada apa yang hilang: jawapan anda masih di sini, jadi tekan butang sekali lagi. Jika berterusan, beritahu sokongan apa yang dipaparkan di bawah."
   }
 }
