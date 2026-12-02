@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useTrackedRect } from '../../hooks/useTrackedRect';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { coachCopy } from './coachCopy';
 import { placeTourCard } from '../../utils/tourPlacement';
@@ -21,9 +22,11 @@ const PAD = 6;
 
 export default function ShareTour({ carId, mode = 'share', lang, onClose }) {
   const copy = coachCopy(lang).tour;
-  const [rect, setRect] = useState(null);
+  const [found, setFound] = useState(false);
   const [step, setStep] = useState(1);
   const targetRef = useRef(null);
+  const tracked = useTrackedRect(found ? sel : null);
+  const rect = tracked && { ...tracked, vw: window.innerWidth, vh: window.innerHeight };
   const bubbleRef = useRef(null);
   const [bubble, setBubble] = useState({ w: 340, h: 110 });
   const sel = `[data-share-car="${carId}"]`;
@@ -46,21 +49,9 @@ export default function ShareTour({ carId, mode = 'share', lang, onClose }) {
       }
       targetRef.current = el;
       el.scrollIntoView({ block: 'center', behavior: 'auto' });
-      const track = () => {
-        if (stop) return;
-        const el2 = targetRef.current;
-        // The list can re-render and swap the node: look it up again.
-        if (!el2 || !el2.isConnected) targetRef.current = document.querySelector(sel);
-        const r = targetRef.current?.getBoundingClientRect();
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
-        if (r && r.width > 0) {
-          setRect((p) => (p && p.top === r.top && p.left === r.left && p.width === r.width && p.height === r.height && p.vw === vw && p.vh === vh
-            ? p : { top: r.top, left: r.left, width: r.width, height: r.height, vw, vh }));
-        }
-        raf = requestAnimationFrame(track);
-      };
-      track();
+      // From here useTrackedRect follows the button every frame (and drops the
+      // ring when it leaves the screen, instead of keeping an old position).
+      setFound(true);
     };
     find();
     return () => { stop = true; cancelAnimationFrame(raf); };

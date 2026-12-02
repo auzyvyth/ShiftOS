@@ -12,6 +12,7 @@ import MotionPosterNews from "../components/news/MotionPosterNews";
 import ChangePasswordCard from "../components/account/ChangePasswordCard";
 import { claimStoredInvite } from "../utils/invite";
 import { isCovered } from "../utils/tourCover";
+import { useTrackedRect } from "../hooks/useTrackedRect";
 import { isWonDealBlock, offerUndoSale, relistCar, reopenWonLeads } from "../utils/undoSale";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../supabaseClient";
@@ -1198,7 +1199,9 @@ export default function SalesmanLite() {
     const next = await markStarterTask(userId, "minipage_visited", profile?.starter_tasks);
     setProfile((p) => (p ? { ...p, starter_tasks: next } : p));
   };
-  const [tourTarget, setTourTarget] = useState(null);
+  // The ring's control (a CSS selector); useTrackedRect follows its box every frame.
+  const [ringSel, setRingSel] = useState(null);
+  const tourTarget = useTrackedRect(ringSel, tourStep !== null);
   // The tour pauses while a pop-up covers its target and comes back when it clears.
   const [tourCovered, setTourCovered] = useState(false);
 
@@ -2114,51 +2117,31 @@ export default function SalesmanLite() {
   const tourPlanKey = TOUR_PLAN.map((st) => st.key).join(",");
 
   useEffect(() => {
-    if (tourStep === null) { setTourTarget(null); return; }
-    // Index-aligned with TOUR_STEPS (both come from TOUR_PLAN). Most steps switch to a tab and highlight that
-    // same tab's nav anchor — but chat/services now live as quick-access buttons on
-    // the Dashboard (not their own nav slot), and help now lives inside Settings, so
-    // those three track a target id separate from the tab they switch to.
+    if (tourStep === null) { setRingSel(null); return; }
+    // Index-aligned with TOUR_STEPS (both come from TOUR_PLAN). Most steps switch to a tab and
+    // highlight that tab's nav anchor; chat/services/help track a target id of their own.
     const anchor = TOUR_PLAN[tourStep]?.anchor;
-    if (!anchor) { setTourTarget(null); return; }
+    if (!anchor) { setRingSel(null); return; }
     switchTab(anchor.tab);
     anchor.onSwitch?.();
-    // The bookings step highlights the actual Bookings sub-tab pill (data-tour-id
-    // "bookings"), not the Enquiries nav again — so it visibly "opens" the booking
-    // tab rather than pointing at the same sidebar item as the previous step. The
-    // pill only mounts after the enquiries tab renders, so give it a touch longer.
     const targetId = anchor.targetId || anchor.tab;
-    // Chat/services/help now sit inside the scrollable content area (dashboard
-    // quick-access row, settings header) instead of the always-visible nav, so a
-    // prior tab's scroll position can leave them off-screen — scroll them into
-    // view before measuring, or the highlight ring (and the bubble anchored to it)
-    // ends up pointing at a rect outside the viewport and reads as clipped.
-    const measure = () => {
-      const el = document.querySelector(`[data-tour-id="${targetId}"]`);
-      if (!el) return;
-      el.scrollIntoView({ block: "center", behavior: "auto" });
-      setTourTarget(el.getBoundingClientRect());
-    };
-    const t = setTimeout(measure, targetId === "bookings" ? 140 : 80);
-    // Re-measure (no scrollIntoView) while this step is up, so the ring keeps
-    // tracking the real button through any layout shift that happens after the
-    // initial measure — a banner (account-approved, IC, suspension) sliding
-    // in/out above it, a notification loading in, a resize. It used to measure
-    // once and freeze, so the ring drifted off the button whenever something
-    // above it changed height. The existing 0.28s CSS transition on the ring's
-    // position turns each correction into a smooth follow instead of a jump.
-    const reposition = () => {
-      const el = document.querySelector(`[data-tour-id="${targetId}"]`);
-      if (el) setTourTarget(el.getBoundingClientRect());
+    const sel = `[data-tour-id="${targetId}"]`;
+    setRingSel(null);
+    // Some targets sit inside the scrolling content (dashboard quick-access row, settings
+    // header), so bring the target into view ONCE, then hand it to useTrackedRect, which
+    // follows it every frame (scrolls, banners sliding in above it, a resize). It used to
+    // re-read every 200ms, so the ring trailed behind a scroll and then jumped.
+    const t = setTimeout(() => {
+      const el = document.querySelector(sel);
+      if (el) el.scrollIntoView({ block: "center", behavior: "auto" });
+      setRingSel(sel);
+    }, targetId === "bookings" ? 140 : 80);
+    // Covered by a pop-up: the tour pauses and comes back when it clears.
+    const coverCheck = setInterval(() => {
+      const el = document.querySelector(sel);
       setTourCovered(!!el && isCovered(el));
-    };
-    const interval = setInterval(reposition, 200);
-    window.addEventListener("resize", reposition);
-    return () => {
-      clearTimeout(t);
-      clearInterval(interval);
-      window.removeEventListener("resize", reposition);
-    };
+    }, 250);
+    return () => { clearTimeout(t); clearInterval(coverCheck); };
   }, [tourStep, tourPlanKey]);
 
   // Browser notification: fire when user returns to tab and has stale leads
@@ -5732,7 +5715,7 @@ export default function SalesmanLite() {
     // makes the tour re-pop on the next mount within this session.
     try { if (userId) localStorage.setItem(`slite_tour_seen_${userId}`, '1'); } catch {}
     setTourStep(null);
-    setTourTarget(null);
+    setRingSel(null);
     setProfile((p) => ({ ...p, onboarding_tour_done: true }));
     const { error: tourErr } = await supabase
       .from("profiles").update({ onboarding_tour_done: true }).eq("id", userId);
@@ -5932,7 +5915,8 @@ export default function SalesmanLite() {
               background: "rgba(220,38,38,0.07)",
               pointerEvents: "none",
               zIndex: 1001,
-              transition: "left 0.28s cubic-bezier(0.4,0,0.2,1), top 0.28s cubic-bezier(0.4,0,0.2,1), width 0.28s cubic-bezier(0.4,0,0.2,1), height 0.28s cubic-bezier(0.4,0,0.2,1)",
+              // No position transition: the box is tracked every frame, and a transition
+              // made the ring trail behind the button while the page scrolled.
               animation: "tourRing 1.9s ease-in-out infinite",
             }}
           />

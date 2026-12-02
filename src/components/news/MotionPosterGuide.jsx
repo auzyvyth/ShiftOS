@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { useTrackedRect } from '../../hooks/useTrackedRect';
+import { useModalHistory } from '../../hooks/useModalHistory';
 
 // "Show me" walkthrough for Moving poster (NEWS-2). Which step shows is read
 // from the screen: the furthest target that exists wins, so closing the menu or
@@ -30,32 +32,36 @@ const COPY = {
 const NAV_H = 76; // phone bottom nav + a gap
 
 export default function MotionPosterGuide({ onClose }) {
-  const [spot, setSpot] = useState(null); // { n, top, left, width, height }
   const [cardH, setCardH] = useState(170);
   const cardRef = useRef(null);
   const scrolled = useRef(0);
   const { i18n } = useTranslation();
   const c = COPY[String(i18n?.language || 'en').startsWith('ms') ? 'ms' : 'en'];
 
-  // Polled: targets mount late (lazy tab, lazy sheet) and move with any scroll.
+  // Which step: the furthest target that exists wins (checked 6 times a second; it
+  // only picks the step). WHERE the target is, is useTrackedRect's job, every frame,
+  // so the ring follows a scroll instead of trailing it.
+  const [cur, setCur] = useState(null); // { n, target }
   useEffect(() => {
-    const read = () => {
-      let next = null;
-      for (const s of STEPS) {
-        const el = document.querySelector(s.target);
-        const r = el?.getBoundingClientRect();
-        if (!r || !r.width || !r.height) continue;
-        if (scrolled.current !== s.n) { scrolled.current = s.n; el.scrollIntoView({ block: 'center' }); }
-        const now = el.getBoundingClientRect();
-        next = { n: s.n, top: Math.round(now.top), left: Math.round(now.left), width: Math.round(now.width), height: Math.round(now.height) };
-        break;
+    const pick = () => {
+      const s = STEPS.find((x) => {
+        const r = document.querySelector(x.target)?.getBoundingClientRect();
+        return r && r.width && r.height;
+      });
+      if (s && scrolled.current !== s.n) {
+        scrolled.current = s.n;
+        document.querySelector(s.target)?.scrollIntoView({ block: 'center' });
       }
-      setSpot((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+      setCur((p) => (p?.n === s?.n ? p : s ? { n: s.n, target: s.target } : null));
     };
-    read();
-    const id = setInterval(read, 150);
+    pick();
+    const id = setInterval(pick, 150);
     return () => clearInterval(id);
   }, []);
+  const rect = useTrackedRect(cur?.target || null);
+  const spot = rect && cur ? { n: cur.n, ...rect } : null;
+  // Back closes the walkthrough (it used to walk past it).
+  useModalHistory(true, onClose);
 
   useEffect(() => {
     const h = cardRef.current?.offsetHeight;
@@ -72,7 +78,7 @@ export default function MotionPosterGuide({ onClose }) {
   return createPortal(
     <div style={{ fontFamily: 'var(--xd-font-body)' }}>
       <div aria-hidden="true" style={{ position: 'fixed', zIndex: 10020, pointerEvents: 'none', top: spot.top - 5, left: spot.left - 5, width: spot.width + 10, height: spot.height + 10, boxSizing: 'border-box', borderRadius: 14, border: '2px solid #dc2626', boxShadow: '0 0 0 9999px rgba(0,0,0,.55)' }} />
-      <div ref={cardRef} role="status" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}
+      <div ref={cardRef} role="status" data-tour-layer="" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}
         style={{ position: 'fixed', zIndex: 10021, top, left, width, boxSizing: 'border-box', background: '#181b21', color: '#f4f5f7', borderRadius: 16, padding: '14px 16px', boxShadow: '0 16px 40px rgba(0,0,0,.55)' }}>
         <p style={{ margin: 0, fontSize: 11, letterSpacing: '.18em', textTransform: 'uppercase', color: 'rgba(244,245,247,.6)' }}>{c.of(spot.n)}</p>
         <p style={{ margin: '4px 0', fontFamily: "'Bebas Neue', sans-serif", fontSize: 28, lineHeight: 1 }}>{head}</p>
