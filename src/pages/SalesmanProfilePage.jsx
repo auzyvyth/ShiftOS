@@ -43,7 +43,7 @@ import { usePushNotifications } from '../hooks/usePushNotifications';
 import { pageAccent, paletteVars } from '../utils/pageAccent';
 import { aboutFacts } from '../utils/agentAbout';
 import { applyCarOrder, brandFromParam, orderedBrands, brandName } from '../utils/liveMaths';
-import { publicPrice, HIDDEN_PRICE_TEXT } from '../utils/hiddenPrice';
+import { publicPrice, HIDDEN_PRICE_SHORT } from '../utils/hiddenPrice';
 
 // Seller-only, so buyers never download it.
 const LivePresenter = lazy(() => import('../components/live/LivePresenter'));
@@ -214,7 +214,7 @@ function AgentCarCard({ car, num, onClick, refSlug }) {
         <div className="ap-pr">
           <div>
             {/* A new-car card (is_model_card) is priced at its cheapest variant. */}
-            <b>{publicPrice(car) ? `${car.is_model_card ? 'From ' : ''}RM ${fmt(car.selling_price)}` : HIDDEN_PRICE_TEXT}</b>
+            <b>{publicPrice(car) ? `${car.is_model_card ? 'From ' : ''}RM ${fmt(car.selling_price)}` : HIDDEN_PRICE_SHORT}</b>
             <MonthlyLine price={publicPrice(car)} from={!!car.is_model_card} />
           </div>
           <span className="ap-st"><i style={{ background: car.status === 'reserved' ? '#b45309' : '#15803d' }} />{car.status === 'reserved' ? 'Reserved' : 'Available'}</span>

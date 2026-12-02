@@ -27,7 +27,7 @@ import { SITE_URL, ROOT_DOMAIN, storefrontSubdomain } from "../src/config/site.j
 import { dealerSchema } from "../src/utils/dealerSchema.js";
 import { OG_IMAGES } from "../src/config/ogImages.js";
 import { dealerShareImage } from "../src/utils/dealerShareImage.js";
-import { HIDDEN_PRICE_TEXT } from "../src/utils/hiddenPrice.js";
+import { HIDDEN_PRICE_TEXT, HIDDEN_PRICE_SHORT } from "../src/utils/hiddenPrice.js";
 
 export const config = { runtime: "edge" };
 
@@ -245,7 +245,7 @@ function buildHubHtml(hubs, brand, model, cars) {
   const canonical = `${SITE_URL}${model ? model.path : brand ? brand.path : HUB_BASE}`;
   const carItems = cars.map((c) => {
     const name = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
-    const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : HIDDEN_PRICE_TEXT;
+    const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : HIDDEN_PRICE_SHORT;
     const km = c.mileage ? ` · ${Number(c.mileage).toLocaleString("en-MY")} km` : "";
     return `<li><a href="${esc(carHref(c))}">${esc(name)}</a> — ${esc(price)}${esc(km)}${c.state ? ` · ${esc(c.state)}` : ""}</li>`;
   }).join("\n      ");
@@ -570,7 +570,7 @@ function buildCarHtml(car, dealer, canonical, baseUrl, carBase, crumbs = null, h
   const chassis = getChassisCode(car.brand, car.model, car.year, car.variant);
   const name = chassis ? `${baseName} (${chassis})` : baseName;
   // No price = the seller hid it (public_car_listings nulls it, hiddenPrice.js).
-  const priceFormatted = Number(car.selling_price) > 0 ? `RM ${Number(car.selling_price).toLocaleString("en-MY")}` : HIDDEN_PRICE_TEXT;
+  const priceFormatted = Number(car.selling_price) > 0 ? `RM ${Number(car.selling_price).toLocaleString("en-MY")}` : HIDDEN_PRICE_SHORT;
   const image = car.images?.[0] ?? OG_IMAGES.marketplace;
   const location = [car.city, car.state].filter(Boolean).join(", ") || "Malaysia";
   const specs = [
@@ -672,7 +672,7 @@ const BRAND_LD = [
 function buildListingHtml({ title, description, h1, intro, cars, canonical, baseUrl, carBase, extraLd = [], hubs = [], image }) {
   const items = cars.map((c) => {
     const name = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
-    const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : HIDDEN_PRICE_TEXT;
+    const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : HIDDEN_PRICE_SHORT;
     const loc = c.state ? ` · ${c.state}` : "";
     return `<li><a href="${esc(carHref(c))}">${esc(name)} — ${esc(price)}${esc(loc)}</a></li>`;
   }).join("\n      ");
@@ -748,7 +748,7 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0) {
   const items = cars
     .map((c) => {
       const cname = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
-      const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : HIDDEN_PRICE_TEXT;
+      const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : HIDDEN_PRICE_SHORT;
       const loc = c.state ? ` · ${c.state}` : "";
       return `<li><a href="${esc(carHref(c))}">${esc(cname)} — ${esc(price)}${esc(loc)}</a></li>`;
     })

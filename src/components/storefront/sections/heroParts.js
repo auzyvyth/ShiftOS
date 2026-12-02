@@ -3,7 +3,7 @@
 // monthly estimate (calcMonthly, the same number ShowroomCard prints). Never a claim.
 import { cdnImg } from "../../../utils/img";
 import { calcMonthly } from "../../../utils/financing";
-import { publicPrice, HIDDEN_PRICE_TEXT } from "../../../utils/hiddenPrice";
+import { publicPrice, HIDDEN_PRICE_SHORT } from "../../../utils/hiddenPrice";
 import { cardTitle } from "../../../utils/cardTitle";
 
 export const carHref = (car) => `/cars/${car.slug || car.id}`;
@@ -16,7 +16,7 @@ export const carName = (car) => {
   return variant ? `${name} ${variant}` : name;
 };
 export const rm = (n) => `RM ${Math.round(Number(n) || 0).toLocaleString("en-MY")}`;
-export const carPrice = (car) => (publicPrice(car) ? rm(car.selling_price) : HIDDEN_PRICE_TEXT);
+export const carPrice = (car) => (publicPrice(car) ? rm(car.selling_price) : HIDDEN_PRICE_SHORT);
 export const carMonthly = (car) => {
   const m = calcMonthly(publicPrice(car) || 0);
   return m ? `est. ${rm(m)}/mo` : "";

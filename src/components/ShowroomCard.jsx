@@ -9,7 +9,7 @@ import ViewProgressBar from './ViewProgressBar';
 import { trackEvent } from '../utils/analytics';
 import { cardTitle, cardPlace } from '../utils/cardTitle';
 import { useSavedCars } from '../hooks/useSavedCars';
-import { publicPrice, HIDDEN_PRICE_TEXT } from '../utils/hiddenPrice';
+import { publicPrice, HIDDEN_PRICE_SHORT } from '../utils/hiddenPrice';
 import { calcMonthly, DEFAULT_LOAN_RATIO, DEFAULT_TENURE_YEARS, DEFAULT_EIR } from '../utils/financing';
 import { isSubdomain } from '../hooks/useTenant';
 import { sellerWaUrl } from '../utils/sellerWhatsApp';
@@ -208,7 +208,7 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
     trackEvent(supabase, 'card_click', { car_id: car.id, car_name: `${year} ${brand} ${model}`, dealer_id: car.dealer_id || null, metadata: { source: 'showroom_card' } });
   };
   const saved = isSaved(car.id);
-  const priceText = price ? fromPrefix + 'RM ' + price.toLocaleString('en-MY') : HIDDEN_PRICE_TEXT;
+  const priceText = price ? fromPrefix + 'RM ' + price.toLocaleString('en-MY') : HIDDEN_PRICE_SHORT;
 
   // Big card: the price on the photo (Monthly mode swaps which number is big), and the one
   // WhatsApp button. It links /api/wa (CDP-3: no number in the page) for THIS car, with the
@@ -322,7 +322,7 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
             <Link
               to={carHref}
               onClick={e => { e.stopPropagation(); trackCardClick(); }}
-              aria-label={`${[year, brand, model, variant].filter(Boolean).join(' ')}, ${price ? fromPrefix + 'RM ' + price.toLocaleString('en-MY') : HIDDEN_PRICE_TEXT.toLowerCase()}`}
+              aria-label={`${[year, brand, model, variant].filter(Boolean).join(' ')}, ${price ? fromPrefix + 'RM ' + price.toLocaleString('en-MY') : HIDDEN_PRICE_SHORT.toLowerCase()}`}
             >
               {cardName}
             </Link>
@@ -339,7 +339,7 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
           </>
         ) : (
           <>
-            <div className="sc-price xd-crimson-text" style={price ? undefined : { fontSize: '0.72em', lineHeight: 1.25 }}>
+            <div className="sc-price xd-crimson-text" style={price ? undefined : { fontSize: '0.8em', lineHeight: 1.25 }}>
               {priceText}
             </div>
             <div className="sc-sub">

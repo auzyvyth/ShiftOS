@@ -19,6 +19,7 @@ import {
   X,
   Check,
   Calculator,
+  MessageSquare,
   Shield,
   Eye,
   BadgeCheck,
@@ -78,7 +79,7 @@ import { calcMonthly } from "../utils/financing";
 import { HIDDEN_PRICE_TEXT, HIDDEN_PRICE_SHORT } from "../utils/hiddenPrice";
 import { estimateRoadTax } from "../utils/roadTax";
 import SellerFeedback from "../components/feedback/SellerFeedback";
-import BuyerChat from "../components/chat/BuyerChat";
+import BuyerChat, { openContactSheet } from "../components/chat/BuyerChat";
 import MarketplaceFooter from "../components/MarketplaceFooter";
 import MarketplaceHeader from "../components/MarketplaceHeader";
 import { cdnImg, cdnSrcSet, isSeeThroughPhoto } from "../utils/img";
@@ -91,7 +92,21 @@ import { toLocalDigits, isValidMyPhone, MY_PHONE_ERROR } from "../lib/phone";
 const fmt = (n) => Number(n).toLocaleString("en-MY");
 const fmtPrice = (n) => `RM ${fmt(n)}`;
 // A car whose seller hid the price arrives with no price (hiddenPrice.js).
-const priceOrHidden = (n) => (Number(n) > 0 ? fmtPrice(n) : HIDDEN_PRICE_TEXT);
+const priceOrHidden = (n) => (Number(n) > 0 ? fmtPrice(n) : HIDDEN_PRICE_SHORT);
+
+// PRICE-HIDE: where the price would be, a button that opens the page's one Contact
+// sheet (WhatsApp / chat / call, BuyerChat). Ink, not red: Book a Viewing is the red one.
+function ContactForPriceButton({ listingId, th, style }) {
+  return (
+    <button type="button" onClick={() => openContactSheet(listingId)}
+      style={{ display:'inline-flex', alignItems:'center', gap:8, padding:'11px 18px', borderRadius:12, border:0,
+        background: th.text, color: th.card, fontFamily:'var(--xd-font-body)', fontSize:15, fontWeight:700,
+        cursor:'pointer', lineHeight:1.1, ...style }}>
+      <MessageSquare size={17} />
+      {HIDDEN_PRICE_TEXT}
+    </button>
+  );
+}
 
 /* Range-calculator fuel estimate — shared by the mobile and desktop Running
    Costs blocks so the formula can't drift between the two layouts again.
@@ -2658,9 +2673,13 @@ export default function CarDetailPage() {
           {sellerHeadline && (
             <p style={{ fontSize:14, lineHeight:1.4, color: th.textSec, margin:'6px 0 0' }}>{sellerHeadline}</p>
           )}
-          <p style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize: priceHidden ? '1.6rem' : '2.4rem', color: th.text, lineHeight:1, margin:'10px 0 0', fontVariantNumeric:'tabular-nums' }}>
+          {priceHidden ? (
+            <ContactForPriceButton listingId={car.id} th={th} style={{ marginTop: 12 }} />
+          ) : (
+          <p style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:'2.4rem', color: th.text, lineHeight:1, margin:'10px 0 0', fontVariantNumeric:'tabular-nums' }}>
             {priceOrHidden(shownPrice)}
           </p>
+          )}
           {isHot && (
             <div style={{ display:'flex', alignItems:'center', gap:8, marginTop:6 }}>
               <span style={{ fontSize:13, color: th.textMuted, textDecoration:'line-through' }}>{fmtPrice(car.original_price)}</span>
@@ -3182,7 +3201,11 @@ export default function CarDetailPage() {
                 </p>
               </div>
               <div className="cdp-d-price">
-                <p style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: priceHidden ? "1.7rem" : "clamp(2.2rem,3vw,2.8rem)", color: th.text, lineHeight: 1, margin: 0, fontVariantNumeric: "tabular-nums" }}>{priceOrHidden(shownPrice)}</p>
+                {priceHidden ? (
+                  <ContactForPriceButton listingId={car.id} th={th} />
+                ) : (
+                <p style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(2.2rem,3vw,2.8rem)", color: th.text, lineHeight: 1, margin: 0, fontVariantNumeric: "tabular-nums" }}>{priceOrHidden(shownPrice)}</p>
+                )}
                 {isHot && (
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8, marginTop: 6 }}>
                     <span style={{ fontSize: 13, color: th.textMuted, textDecoration: "line-through" }}>{fmtPrice(car.original_price)}</span>
