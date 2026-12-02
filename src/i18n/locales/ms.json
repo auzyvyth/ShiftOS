@@ -3825,7 +3825,18 @@
     "addingPriceList": "Kami sedang menambah senarai harga {{brand}}. Anda boleh buat kad sebaik ia masuk.",
     "whichModel": "Model {{brand}} yang mana?",
     "fromPrice": "dari {{price}}",
-    "priceBasisNote": "{{basis}} Anda tak boleh ubahnya: ia harga {{brand}}, dan Drevo mengemas kininya untuk setiap penasihat."
+    "priceBasisNote": "{{basis}} Anda tak boleh ubahnya: ia harga {{brand}}, dan Drevo mengemas kininya untuk setiap penasihat.",
+    "err": {
+      "noPrice": "Belum ada harga rasmi untuk kawasan anda. Drevo akan tambah tidak lama lagi.",
+      "wrongBrand": "Model ini bukan dari jenama dalam profil anda. Tukar jenama di Tetapan > Kereta baru.",
+      "unavailable": "Model ini baru dikeluarkan dari senarai harga. Pilih model lain.",
+      "noPhotos": "Drevo belum ada gambar untuk model ini. Tekan Guna gambar sendiri dan tambah gambar anda.",
+      "already": "Model ini sudah ada di page anda.",
+      "cap": "Anda sudah capai had kereta aktif untuk plan anda. Tandakan kereta yang dah terjual sebagai Sold, atau naik taraf ke Premium untuk senarai lebih banyak.",
+      "plan": "Plan anda sudah tamat, jadi kereta baru tidak boleh dinaikkan sekarang. Aktifkan plan anda untuk tambah lagi.",
+      "signIn": "Anda telah log keluar. Log masuk semula dan cuba lagi.",
+      "generic": "Tidak dapat simpan. Semak sambungan anda dan cuba lagi."
+    }
   },
   "newCarInfo": {
     "variant": "Varian",
