@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { supabase } from '../supabaseClient';
 import { readLogoutNotice } from '../utils/authNotice';
+import { clearFormDrafts } from '../utils/formFocus';
 
 /*
  * Mounted once, app-wide (src/App.jsx). Repairs this device's push subscription
@@ -72,6 +73,9 @@ export function usePushHeal() {
         const notice = readLogoutNotice();
         const keepDevice = (notice?.reason === 'idle' || notice?.reason === 'platform')
           && Date.now() - (notice.at || 0) < 15000;
+        // A half-finished car form holds buy prices and the previous owner's details in plain text on this
+        // device. Sign-out wipes it (FORM-ERR-1), except when the admin was only pushed off the main client.
+        if (event === 'SIGNED_OUT' && notice?.reason !== 'platform') clearFormDrafts();
         if (event === 'SIGNED_OUT' && !keepDevice) {
           import('./usePushNotifications')
             .then(({ forgetPushDevice }) => forgetPushDevice())

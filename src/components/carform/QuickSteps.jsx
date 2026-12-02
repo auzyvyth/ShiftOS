@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { useTranslation } from 'react-i18next';
+import { scrollToField } from "../../utils/formFocus";
 
 // The engine behind the quick listing form: one question per screen, a tap
 // answers it and slides (180ms) to the next. Each CarForm stage (Car,
@@ -104,6 +105,9 @@ export default function QuickSteps({ setForm, screens, summaryRows, landOnSummar
   const [query, setQuery] = useState("");
   const [otherOpen, setOtherOpen] = useState(false);
   const rootRef = useRef(null);
+  // FORM-ERR-1: Continue on an unanswered required question used to be a dead, greyed button. It now stays
+  // pressable and says what is missing, then slides to that line.
+  const [tried, setTried] = useState(false);
   const inputRef = useRef(null);
   const timer = useRef(null);
 
@@ -116,6 +120,7 @@ export default function QuickSteps({ setForm, screens, summaryRows, landOnSummar
   useEffect(() => {
     setQuery("");
     setOtherOpen(false);
+    setTried(false);
     const top = rootRef.current?.getBoundingClientRect().top;
     if (top != null && top < 0) rootRef.current.scrollIntoView({ block: "start" });
     const fine = window.matchMedia?.("(pointer: fine)").matches;
@@ -207,6 +212,10 @@ export default function QuickSteps({ setForm, screens, summaryRows, landOnSummar
 
   const isSummary = key === "summary";
   const primaryDisabled = !isSummary && !!screen?.required && !screen?.answered;
+  const pressPrimary = () => {
+    if (primaryDisabled) { setTried(true); scrollToField(rootRef.current, "quick-need", { focus: false }); return; }
+    next();
+  };
   const primaryLabel = isSummary
     ? "Continue"
     : screen?.primaryLabel || (!screen?.required && !screen?.filled ? "Skip" : "Continue");
@@ -220,7 +229,7 @@ export default function QuickSteps({ setForm, screens, summaryRows, landOnSummar
     e.preventDefault();
     e.stopPropagation();
     if (screen?.onEnter) { screen.onEnter(ctx); return; }
-    if (!primaryDisabled) next();
+    pressPrimary();
   };
 
   return (
@@ -245,6 +254,11 @@ export default function QuickSteps({ setForm, screens, summaryRows, landOnSummar
           <h3 className="text-xl font-semibold text-gray-900">{isSummary ? t("qst.checkAndContinue") : screen?.title}</h3>
         </div>
         {isSummary ? renderSummary() : screen?.render(ctx)}
+        {tried && primaryDisabled && (
+          <p data-field="quick-need" role="alert" className="mt-3 text-sm font-medium text-red-600">
+            {t("qst.needAnswer", { defaultValue: "Answer this first: {{what}}", what: screen?.title })}
+          </p>
+        )}
       </div>
 
       <div
@@ -260,8 +274,9 @@ export default function QuickSteps({ setForm, screens, summaryRows, landOnSummar
         </button>
         <button
           type="button"
-          onClick={() => next()}
-          disabled={primaryDisabled}
+          onClick={pressPrimary}
+          aria-disabled={primaryDisabled || undefined}
+          style={primaryDisabled ? { opacity: 0.55 } : undefined}
           className="flex-1 flex items-center justify-center gap-2 px-5 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {screen?.primaryIcon === "check" && !isSummary && <Check className="w-4 h-4" />}

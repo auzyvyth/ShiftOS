@@ -15,6 +15,7 @@ import { decodeChassis, isChassisCode, isMalaysianVin } from "../utils/chassisDe
 import { color } from "../theme/tokens";
 import AppraisalChecklist, { summarizeAppraisal } from "./AppraisalChecklist";
 import { compressListingPhoto } from "../utils/compressImage";
+import { scrollToField, friendlySaveError } from "../utils/formFocus";
 
 // Official Malaysian transfer baseline (government rates, before runner markup)
 const JPJ_GOVT_FEE = 100;
@@ -32,7 +33,9 @@ export const acfLoadDraft  = (did) => {
     return d;
   } catch (_) { return null; }
 };
-const acfSaveDraft  = (did, form, step, mode) => { try { localStorage.setItem(acfDraftKey(did), JSON.stringify({ form, step, mode, savedAt: Date.now() })); } catch (_) {} };
+// The previous owner's contact and the loan balance are other people's / sensitive data: a half-finished form
+// never keeps them on the device (FORM-ERR-1). Everything else resumes as before.
+const acfSaveDraft  = (did, form, step, mode) => { try { const { seller_contact, loan_settlement_amount, ...safe } = form; localStorage.setItem(acfDraftKey(did), JSON.stringify({ form: safe, step, mode, savedAt: Date.now() })); } catch (_) {} };
 const acfClearDraft = (did) => { try { localStorage.removeItem(acfDraftKey(did)); } catch (_) {} };
 
 const MAKES = [
@@ -87,22 +90,28 @@ const YEAR_MAX = new Date().getFullYear() + 1;
 const MILEAGE_MAX = 2000000;
 const CC_MAX = 10000;
 
-function Field({ label, required, children, hint }) {
+// FORM-ERR-1: a flagged field shows WHY under itself in red and carries data-field so the page can slide to it.
+// `errors` only holds problems that still exist, so the message goes away the moment the field is fixed.
+const BAD_INP = { border: "1px solid #DC2626", boxShadow: "0 0 0 3px rgba(220,38,38,0.15)" };
+function Field({ label, required, children, hint, fieldKey }) {
+  const { errors } = React.useContext(FormCtx);
+  const err = fieldKey ? errors[fieldKey] : null;
   return (
-    <div>
+    <div data-field={fieldKey || undefined}>
       <label style={LBL}>{label}{required && <span style={{ color: color.accent }}> *</span>}</label>
       {children}
-      {hint && <p style={{ fontSize: 11, color: color.textMuted, marginTop: 4 }}>{hint}</p>}
+      {hint && !err && <p style={{ fontSize: 11, color: color.textMuted, marginTop: 4 }}>{hint}</p>}
+      {err && <p role="alert" style={{ fontSize: 12, fontWeight: 600, color: "#DC2626", marginTop: 4 }}>{err}</p>}
     </div>
   );
 }
 function FText({ k, ph, type = "text" }) {
-  const { form, setVal } = React.useContext(FormCtx);
-  return <input style={INP} type={type} value={form[k]} placeholder={ph} onChange={(e) => setVal(k, e.target.value)} />;
+  const { form, setVal, errors } = React.useContext(FormCtx);
+  return <input style={errors[k] ? { ...INP, ...BAD_INP } : INP} type={type} value={form[k]} placeholder={ph} aria-invalid={errors[k] ? true : undefined} onChange={(e) => setVal(k, e.target.value)} />;
 }
 function FSelect({ k, options }) {
-  const { form, setVal } = React.useContext(FormCtx);
-  return <select style={INP} value={form[k]} onChange={(e) => setVal(k, e.target.value)}>{options.map((o) => <option key={o} value={o}>{o}</option>)}</select>;
+  const { form, setVal, errors } = React.useContext(FormCtx);
+  return <select style={errors[k] ? { ...INP, ...BAD_INP } : INP} value={form[k]} aria-invalid={errors[k] ? true : undefined} onChange={(e) => setVal(k, e.target.value)}>{options.map((o) => <option key={o} value={o}>{o}</option>)}</select>;
 }
 
 // mode: 'marketplace' | 'internal' | undefined
@@ -119,6 +128,13 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
   const [settings, setSettings] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  // FORM-ERR-1: fields the person has been told about, a field to slide to after a step change, a problem only
+  // the server could see (duplicate plate...), and a "yes, add it anyway" for a plate already in stock.
+  const [flagged, setFlagged] = useState({});
+  const [serverProblem, setServerProblem] = useState(null); // { key, msg, value }
+  const pendingScrollRef = useRef(null);
+  const savedListingRef = useRef(null); // the car row a failed save already made, so a retry never makes a second one
+  const plateAckRef = useRef("");
   const [uploading, setUploading] = useState(false);
   const [decoded, setDecoded] = useState(false);
   const [decodingVin, setDecodingVin] = useState(false);
@@ -153,8 +169,8 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
     if (idx > -1 && idx < focusables.length - 1) {
       focusables[idx + 1].focus();
     } else if (step < 4) {
-      if (stepValid(step)) setStep((s) => s + 1);
-    } else if (canSubmit && !saving) {
+      goNext();
+    } else if (!saving) {
       submit();
     }
   };
@@ -325,7 +341,7 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
       }
       setForm((f) => ({ ...f, images: [...f.images, ...urls] }));
     } catch (err) {
-      setError("Photo upload failed: " + err.message);
+      showError("A photo did not upload. " + friendlySaveError(err).message);
     }
     setUploading(false);
     if (photosRef.current) photosRef.current.value = "";
@@ -343,22 +359,128 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
   const yearBad = form.year !== "" && !(num(form.year) >= YEAR_MIN && num(form.year) <= YEAR_MAX);
   const mileageBad = form.mileage !== "" && !(num(form.mileage) >= 0 && num(form.mileage) <= MILEAGE_MAX);
   const ccBad = form.engine_cc !== "" && !(num(form.engine_cc) >= 0 && num(form.engine_cc) <= CC_MAX);
-  const stepValid = useCallback((s) => {
-    if (s === 1) return form.brand && form.model && form.year && form.mileage !== "" && form.engine_cc !== "" && !yearBad && !mileageBad && !ccBad;
-    if (s === 2) return num(form.purchase_price) > 0 && form.purchase_date && form.purchase_source;
-    if (s === 3) return num(form.recon_cost) >= 0 && num(form.asking_price) > 0;
-    if (s === 4) return !form.publish || form.images.length > 0;
-    return true;
-  }, [form, yearBad, mileageBad, ccBad]);
 
+  // ONE list of what is wrong on a step, each with the words to show. The Continue / Save buttons, the red
+  // text under a field and the smooth scroll all read it, so they cannot disagree (FORM-ERR-1).
+  const problemsFor = (st) => {
+    const out = [];
+    const bad = (key, msg) => out.push({ key, step: st, msg });
+    const empty = (v) => v === "" || v == null;
+    if (st === 1) {
+      if (!form.brand) bad("brand", "Choose the make.");
+      if (!form.model) bad("model", "Enter the model, for example Civic.");
+      if (empty(form.year)) bad("year", "Enter the year.");
+      else if (yearBad) bad("year", `The year must be between ${YEAR_MIN} and ${YEAR_MAX}.`);
+      if (empty(form.mileage)) bad("mileage", "Enter the mileage in km (0 if it is new).");
+      else if (mileageBad) bad("mileage", `Mileage must be between 0 and ${MILEAGE_MAX.toLocaleString()} km.`);
+      if (empty(form.engine_cc)) bad("engine_cc", "Enter the engine size in cc (0 for an electric car).");
+      else if (ccBad) bad("engine_cc", `Engine size must be between 0 and ${CC_MAX.toLocaleString()} cc.`);
+    }
+    if (st === 2) {
+      if (empty(form.purchase_price)) bad("purchase_price", "Enter what you paid for the car.");
+      else if (num(form.purchase_price) < 0) bad("purchase_price", "The purchase price cannot be negative.");
+      else if (!(num(form.purchase_price) > 0)) bad("purchase_price", "The purchase price must be more than RM 0.");
+      if (!form.purchase_date) bad("purchase_date", "Choose the purchase date.");
+      if (!form.purchase_source) bad("purchase_source", "Choose where the car came from.");
+      if (!empty(form.loan_settlement_amount) && num(form.loan_settlement_amount) < 0) bad("loan_settlement_amount", "The loan amount cannot be negative.");
+    }
+    if (st === 3) {
+      if (!empty(form.recon_cost) && num(form.recon_cost) < 0) bad("recon_cost", "The recon cost cannot be negative.");
+      if (empty(form.asking_price)) bad("asking_price", "Enter the asking price buyers will see.");
+      else if (!(num(form.asking_price) > 0)) bad("asking_price", "The asking price must be more than RM 0.");
+      if (!empty(form.min_price) && num(form.min_price) < 0) bad("min_price", "The minimum price cannot be negative.");
+      else if (num(form.min_price) > 0 && num(form.asking_price) > 0 && num(form.min_price) > num(form.asking_price)) bad("min_price", "The minimum you accept is higher than the asking price.");
+      if (!empty(form.commission_amount) && num(form.commission_amount) < 0) bad("commission_amount", "Commission cannot be negative.");
+      if (!empty(form.warranty_months) && !(num(form.warranty_months) >= 0 && num(form.warranty_months) <= 120)) bad("warranty_months", "Warranty must be between 0 and 120 months.");
+    }
+    if (st === 4 && form.publish && form.images.length === 0) {
+      bad("photos", "Add at least one photo to publish this car, or choose Your stock only.");
+    }
+    return out;
+  };
+  const stepValid = useCallback((st) => problemsFor(st).length === 0, [form]); // eslint-disable-line react-hooks/exhaustive-deps
   const canSubmit = stepValid(1) && stepValid(2) && stepValid(3) && stepValid(4);
 
-  // ── Submit ─────────────────────────────────────────────────────────────────
-  const submit = async () => {
-    if (!dealerId) { setError("No dealer profile loaded."); return; }
-    if (!canSubmit) { setError("Fill in all required fields before saving."); return; }
-    setSaving(true); setError("");
+  // What shows under each flagged field: only problems that still exist.
+  const errors = {};
+  if (Object.keys(flagged).length) {
+    for (const st of [1, 2, 3, 4]) for (const pr of problemsFor(st)) if (flagged[pr.key]) errors[pr.key] = pr.msg;
+  }
+  if (serverProblem && String(form[serverProblem.key] ?? "") === serverProblem.value) errors[serverProblem.key] = serverProblem.msg;
 
+  // Words that stay on screen above the buttons (the person is looking at the last button, not the top of the
+  // form), then a smooth slide to them.
+  const showError = (msg) => { setError(msg); scrollToField(rootRef.current, "form-error", { focus: false }); };
+  const STEP_NAME = { 1: "Identity", 2: "Procurement", 3: "Pricing", 4: "Publish" };
+  // Mark the problems, move to the first one's step, slide to that field.
+  const flagProblems = (list, lead) => {
+    if (!list.length) return;
+    setFlagged((prev) => { const n = { ...prev }; list.forEach((pr) => { n[pr.key] = true; }); return n; });
+    const first = list[0];
+    const where = first.step !== step ? ` (step ${first.step}, ${STEP_NAME[first.step]})` : "";
+    setError(lead ? `${lead} ${first.msg}${where}` : `${first.msg}${where}`);
+    if (first.step !== step) { pendingScrollRef.current = first.key; setStep(first.step); }
+    else scrollToField(rootRef.current, first.key);
+  };
+  useEffect(() => {
+    const pending = pendingScrollRef.current;
+    if (!pending) return undefined;
+    pendingScrollRef.current = null;
+    return scrollToField(rootRef.current, pending);
+  }, [step]);
+
+  // Continue: say exactly what is wrong on this step, mark the fields, slide to the first one.
+  const goNext = () => {
+    const probs = problemsFor(step);
+    if (probs.length) {
+      flagProblems(probs, probs.length > 1 ? `${probs.length} things need fixing before you continue. First:` : "");
+      return;
+    }
+    setError("");
+    setStep((st) => st + 1);
+  };
+
+  // ── Submit ──────────────────────────────────────────────────────────────────
+  // The last button never sits dead any more: pressed with something wrong, it names the problem(s), goes to the
+  // first one and marks it. Pressed with a server-side problem (duplicate, no signal...) it says so above itself.
+  const submit = async () => {
+    if (saving) return;
+    if (!dealerId) { showError("Your dealership profile has not loaded yet. Reload the page and try again."); return; }
+    const all = [1, 2, 3, 4].flatMap(problemsFor);
+    if (all.length) {
+      flagProblems(all, all.length > 1 ? `${all.length} things need fixing before this car can be saved. First:` : "");
+      return;
+    }
+    setSaving(true); setError(""); setServerProblem(null);
+
+    // The same car twice: a chassis number already in stock is refused by the database (explained below); a
+    // plate already in stock gets ONE warning, and pressing the button again adds it anyway (plates are re-used
+    // after a sale or a re-registration, so a hard block would trap a real car).
+    try {
+      const plate = String(form.plate_number || "").trim().toUpperCase();
+      if (plate && plateAckRef.current !== plate && !savedListingRef.current) {
+        const { data: rows } = await supabase.from("car_listings").select("brand, model, year")
+          .eq("dealer_id", dealerId).eq("plate_number", plate).neq("status", "archived").limit(1);
+        const hit = rows?.[0];
+        if (hit) {
+          plateAckRef.current = plate;
+          const msg = `A car with plate ${plate} is already in your stock (${[hit.brand, hit.model, hit.year].filter(Boolean).join(" ")}). If this is a different car, press the button again to add it anyway.`;
+          setServerProblem({ key: "plate_number", msg, value: String(form.plate_number ?? "") });
+          setSaving(false);
+          if (step !== 1) { pendingScrollRef.current = "plate_number"; setStep(1); } else scrollToField(rootRef.current, "plate_number");
+          setError(msg);
+          return;
+        }
+      }
+    } catch (_) { /* the check is a courtesy; the save below is still safe */ }
+
+    // The seller's name / contact and the loan balance have no column of their own, so they ride in the stock
+    // unit's private notes (stock_units is readable by the dealer, accountant and manager only, never salesmen).
+    const noteLines = [
+      form.condition_notes && String(form.condition_notes).trim(),
+      form.seller_contact && String(form.seller_contact).trim() && `Bought from: ${String(form.seller_contact).trim()}`,
+      num(form.loan_settlement_amount) > 0 && `Loan to settle before transfer: RM ${Math.round(num(form.loan_settlement_amount)).toLocaleString()}`,
+    ].filter(Boolean);
     const stockCostFields = {
       purchase_price: num(form.purchase_price),
       recon_cost: num(form.recon_cost),
@@ -366,7 +488,7 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
       purchase_source: form.purchase_source,
       encumbrance_status: form.encumbrance_status,
       puspakom_b5_date: form.b5_done && form.puspakom_b5_date ? form.puspakom_b5_date : null,
-      notes: form.condition_notes || null,
+      notes: noteLines.length ? noteLines.join("\n") : null,
       appraisal: form.appraisal
         ? { ...form.appraisal, appraised_at: new Date().toISOString(), appraised_by: dealerId }
         : null,
@@ -379,52 +501,83 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
       // the public_car_listings view, excluded from the listing cap + Telegram).
       // This way internal stock is still visible/manageable in the Listings tab
       // and can be published later with a single status flip.
-      const { data: listing, error: lErr } = await supabase
-        .from("car_listings")
-        .insert({
-          dealer_id: dealerId,
-          brand: form.brand, model: form.model, variant: form.variant || null,
-          year: num(form.year), engine_cc: num(form.engine_cc) || null,
-          transmission: form.transmission, fuel_type: form.fuel_type,
-          body_type: form.body_type, colour: form.colour || null,
-          mileage: num(form.mileage), plate_number: form.plate_number || null,
-          vin_number: form.vin_number || null, is_recon: form.is_recon,
-          condition: form.condition,
-          selling_price: num(form.asking_price) > 0 ? num(form.asking_price) : null,
-          base_price: num(form.purchase_price),
-          purchase_price: num(form.purchase_price),
-          recon_cost: num(form.recon_cost),
-          commission_amount: num(form.commission_amount),
-          warranty_months: num(form.warranty_months) || null,
-          included_services: form.included_services,
-          included_services_cost: servicesCost,
-          images: form.images,
-          // marketplace path always starts as unpublished; CarForm continuation publishes it
-          status: mode === 'marketplace' ? "unpublished" : (form.publish ? "available" : "unpublished"),
-        })
-        .select()
-        .single();
-      if (lErr) throw lErr;
+      const listingRow = {
+        brand: form.brand, model: form.model, variant: form.variant || null,
+        year: num(form.year), engine_cc: num(form.engine_cc) || null,
+        transmission: form.transmission, fuel_type: form.fuel_type,
+        body_type: form.body_type, colour: form.colour || null,
+        mileage: num(form.mileage), plate_number: form.plate_number || null,
+        vin_number: form.vin_number || null, is_recon: form.is_recon,
+        condition: form.condition,
+        selling_price: num(form.asking_price) > 0 ? num(form.asking_price) : null,
+        base_price: num(form.purchase_price),
+        purchase_price: num(form.purchase_price),
+        recon_cost: num(form.recon_cost),
+        commission_amount: num(form.commission_amount),
+        warranty_months: num(form.warranty_months) || null,
+        included_services: form.included_services,
+        included_services_cost: servicesCost,
+        images: form.images,
+        // marketplace path always starts as unpublished; CarForm continuation publishes it
+        status: mode === 'marketplace' ? "unpublished" : (form.publish ? "available" : "unpublished"),
+      };
+      // A retry after a failed second step UPDATES the car the first press already made. Inserting again made a
+      // second copy of the same car every time the costs failed to save.
+      let listing;
+      if (savedListingRef.current) {
+        const { data, error: uErr } = await supabase.from("car_listings").update(listingRow)
+          .eq("id", savedListingRef.current.id).select().single();
+        if (uErr) throw uErr;
+        listing = data;
+      } else {
+        const { data, error: lErr } = await supabase.from("car_listings")
+          .insert({ dealer_id: dealerId, ...listingRow }).select().single();
+        if (lErr) throw lErr;
+        listing = data;
+        savedListingRef.current = { id: listing.id };
+      }
 
       // Patch the auto-created stock unit with management/cost fields
-      const { error: sErr } = await supabase
+      const { data: patched, error: sErr } = await supabase
         .from("stock_units")
         .update(stockCostFields)
-        .eq("listing_id", listing.id);
+        .eq("listing_id", listing.id)
+        .select("id");
       if (sErr) throw sErr;
+      // RLS refuses as "0 rows, no error": the car exists but its costs were not saved. Say so.
+      if (!patched || patched.length === 0) {
+        throw new Error("The car was added but its costs were not saved (no stock record found). Press the button again to retry.");
+      }
 
+      savedListingRef.current = null;
+      plateAckRef.current = "";
       acfClearDraft(dealerId);
       if (mode === 'marketplace') onContinueToCarForm?.(listing);
       else if (form.publish) onPublished?.(listing);
       else onStocked?.();
     } catch (err) {
-      setError(isChassisDupError(err) ? chassisDupMessage(err) : (err.message || "Could not save. Please try again."));
+      let msg;
+      if (isChassisDupError(err)) {
+        msg = chassisDupMessage(err);
+        setServerProblem({ key: "vin_number", msg, value: String(form.vin_number ?? "") });
+        if (step !== 1) { pendingScrollRef.current = "vin_number"; setStep(1); } else scrollToField(rootRef.current, "vin_number");
+        setError(msg);
+      } else {
+        const f = friendlySaveError(err);
+        msg = f.detail && /costs were not saved/.test(f.detail) ? f.detail : f.message + (f.detail ? ` (${f.detail})` : "");
+        if (/costs were not saved/.test(String(err?.message))) msg = String(err.message);
+        else if (savedListingRef.current) msg += " The car itself was saved. Pressing the button again finishes it without making a second copy.";
+        if (f.fieldKey && form[f.fieldKey] !== undefined) {
+          setServerProblem({ key: f.fieldKey, msg: f.message, value: String(form[f.fieldKey] ?? "") });
+        }
+        showError(msg);
+      }
       setSaving(false);
     }
   };
 
   return (
-    <FormCtx.Provider value={{ form, setVal }}>
+    <FormCtx.Provider value={{ form, setVal, errors }}>
     <div ref={rootRef} onKeyDown={handleKeyDown} style={{ fontFamily: "system-ui,sans-serif" }}>
       {/* Header: Back button (left) + circle progress strip (right) */}
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
@@ -469,7 +622,7 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
               style={{ padding: "5px 12px", borderRadius: 6, border: "none", background: "#d97706", color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer" }}>
               Resume
             </button>
-            <button onClick={() => { acfClearDraft(dealerId); setForm({ ...blankForm, publish: mode === 'marketplace' }); setStep(1); setDraftBanner(false); }}
+            <button onClick={() => { acfClearDraft(dealerId); setForm({ ...blankForm, publish: mode === 'marketplace' }); setStep(1); setDraftBanner(false); setFlagged({}); setServerProblem(null); setError(''); savedListingRef.current = null; plateAckRef.current = ''; }}
               style={{ padding: "5px 12px", borderRadius: 6, border: "1px solid #fde68a", background: "#fff", color: "#92400e", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
               Start fresh
             </button>
@@ -477,21 +630,15 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
         </div>
       )}
 
-      {error && (
-        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", borderRadius: 8, background: "#FEF2F2", border: "1px solid #FECACA", marginBottom: 16 }}>
-          <AlertTriangle className="w-4 h-4" style={{ color: color.accent, flexShrink: 0 }} />
-          <span style={{ fontSize: 13, color: "#991B1B" }}>{error}</span>
-        </div>
-      )}
 
       {/* ── Step 1: Identity ── */}
       {step === 1 && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 16 }}>
-          <Field label="Plate number" hint="Primary identifier"><FText k="plate_number" ph="WXY 1234" /></Field>
-          <div style={{ gridColumn: "1 / -1" }}>
+          <Field fieldKey="plate_number" label="Plate number" hint="Primary identifier"><FText k="plate_number" ph="WXY 1234" /></Field>
+          <div style={{ gridColumn: "1 / -1" }} data-field="vin_number">
             <label style={LBL}>VIN / chassis</label>
             <div style={{ display: "flex", gap: 8 }}>
-              <input style={{ ...INP, flex: 1, textTransform: "uppercase" }} value={form.vin_number}
+              <input style={{ ...INP, ...(errors.vin_number ? BAD_INP : null), flex: 1, textTransform: "uppercase" }} value={form.vin_number}
                 placeholder="17-char VIN or Japanese chassis code (FL5-1234567)"
                 onChange={(e) => { setVal("vin_number", e.target.value); setVinResult(null); }} />
               <button type="button" onClick={handleDecodeVin}
@@ -508,16 +655,17 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
             {vinResult === "unknownChassis" && <p style={{ fontSize: 11, color: "#B45309", marginTop: 4 }}>That chassis code is not in our table yet. Pick make + model below — we will auto-fill CC.</p>}
             {vinResult === "miss" && <p style={{ fontSize: 11, color: "#B45309", marginTop: 4 }}>No match (NHTSA only covers US-market cars). Pick make + model below — we will auto-fill CC.</p>}
             {vinResult === "invalid" && <p style={{ fontSize: 11, color: color.textMuted, marginTop: 4 }}>Enter a 17-character VIN or a Japanese chassis code. Leave blank if unknown.</p>}
+            {errors.vin_number && <p role="alert" style={{ fontSize: 12, fontWeight: 600, color: "#DC2626", marginTop: 4 }}>{errors.vin_number}</p>}
           </div>
-          <Field label="Make" required><FSelect k="brand" options={["", ...MAKES]} /></Field>
-          <Field label="Model" required><FText k="model" ph="Civic" /></Field>
+          <Field fieldKey="brand" label="Make" required><FSelect k="brand" options={["", ...MAKES]} /></Field>
+          <Field fieldKey="model" label="Model" required><FText k="model" ph="Civic" /></Field>
           <Field label="Variant"><FText k="variant" ph="1.5 TC-P" /></Field>
-          <Field label="Year" required hint={yearBad ? `Between ${YEAR_MIN} and ${YEAR_MAX}` : null}><FText k="year" ph="2020" type="number" /></Field>
-          <Field label="Engine CC" required hint={ccBad ? `0 to ${CC_MAX.toLocaleString()} cc` : decoded ? "Auto-filled from model — edit if needed" : "Used to estimate road tax"}><FText k="engine_cc" ph="1498" type="number" /></Field>
+          <Field fieldKey="year" label="Year" required hint={yearBad ? `Between ${YEAR_MIN} and ${YEAR_MAX}` : null}><FText k="year" ph="2020" type="number" /></Field>
+          <Field fieldKey="engine_cc" label="Engine CC" required hint={ccBad ? `0 to ${CC_MAX.toLocaleString()} cc` : decoded ? "Auto-filled from model — edit if needed" : "Used to estimate road tax"}><FText k="engine_cc" ph="1498" type="number" /></Field>
           <Field label="Transmission"><FSelect k="transmission" options={["Auto", "Manual"]} /></Field>
           <Field label="Fuel"><FSelect k="fuel_type" options={["Petrol", "Diesel", "Hybrid", "Electric"]} /></Field>
           <Field label="Colour"><FText k="colour" ph="White" /></Field>
-          <Field label="Mileage (km)" required hint={mileageBad ? `0 to ${MILEAGE_MAX.toLocaleString()} km` : null}><FText k="mileage" ph="45000" type="number" /></Field>
+          <Field fieldKey="mileage" label="Mileage (km)" required hint={mileageBad ? `0 to ${MILEAGE_MAX.toLocaleString()} km` : null}><FText k="mileage" ph="45000" type="number" /></Field>
           <Field label="Body type"><FSelect k="body_type" options={BODY_TYPES} /></Field>
           <div style={{ display: "flex", alignItems: "center", gap: 8, alignSelf: "end", paddingBottom: 10 }}>
             <input type="checkbox" id="recon" checked={form.is_recon} onChange={(e) => setVal("is_recon", e.target.checked)} />
@@ -529,9 +677,9 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
       {/* ── Step 2: Procurement ── */}
       {step === 2 && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 16 }}>
-          <Field label="Purchase price (RM)" required hint="Your acquisition cost"><FText k="purchase_price" ph="45000" type="number" /></Field>
-          <Field label="Purchase date" required><FText k="purchase_date" type="date" /></Field>
-          <Field label="Source" required><FSelect k="purchase_source" options={SOURCES} /></Field>
+          <Field fieldKey="purchase_price" label="Purchase price (RM)" required hint="Your acquisition cost"><FText k="purchase_price" ph="45000" type="number" /></Field>
+          <Field fieldKey="purchase_date" label="Purchase date" required><FText k="purchase_date" type="date" /></Field>
+          <Field fieldKey="purchase_source" label="Source" required><FSelect k="purchase_source" options={SOURCES} /></Field>
           <Field label="Encumbrance" required hint="Gates the handover workflow">
             <select style={INP} value={form.encumbrance_status} onChange={(e) => setVal("encumbrance_status", e.target.value)}>
               <option value="clear">Clear — no loan</option>
@@ -540,9 +688,9 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
             </select>
           </Field>
           {form.encumbrance_status === "under_hp" && (
-            <Field label="Loan settlement amount (RM)" hint="Outstanding to settle before transfer"><FText k="loan_settlement_amount" ph="32000" type="number" /></Field>
+            <Field fieldKey="loan_settlement_amount" label="Loan settlement amount (RM)" hint="Outstanding to settle before transfer. Saved in the private stock notes"><FText k="loan_settlement_amount" ph="32000" type="number" /></Field>
           )}
-          <Field label="Seller name / contact"><FText k="seller_contact" ph="optional reference" /></Field>
+          <Field fieldKey="seller_contact" label="Seller name / contact" hint="Saved in the private stock notes (your team only, never shown to buyers)"><FText k="seller_contact" ph="optional reference" /></Field>
         </div>
       )}
 
@@ -550,7 +698,7 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
       {step === 3 && (
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, alignItems: "start" }} className="addcar-pricing">
           <div style={{ display: "grid", gap: 16 }}>
-            <Field label="Recon estimate (RM)" required hint={form.appraisal ? `Appraisal: ${summarizeAppraisal(form.appraisal)} — set recon accordingly` : "Refine later via recon job cards"}><FText k="recon_cost" ph="2500" type="number" /></Field>
+            <Field fieldKey="recon_cost" label="Recon estimate (RM)" required hint={form.appraisal ? `Appraisal: ${summarizeAppraisal(form.appraisal)} — set recon accordingly` : "Refine later via recon job cards"}><FText k="recon_cost" ph="2500" type="number" /></Field>
             <Field label="Condition"><FSelect k="condition" options={CONDITIONS} /></Field>
             <Field label="Condition notes">
               <textarea style={{ ...INP, minHeight: 64, resize: "vertical" }} value={form.condition_notes}
@@ -562,14 +710,14 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
               <label htmlFor="b5done" style={{ fontSize: 13, color: color.ink }}>Puspakom B5 already done</label>
             </div>
             {form.b5_done && <Field label="B5 date"><FText k="puspakom_b5_date" type="date" /></Field>}
-            <Field label="Asking price (RM)" required><FText k="asking_price" ph="55000" type="number" /></Field>
-            <Field label="Min acceptable (RM)" hint="Private floor — never shown to buyers"><FText k="min_price" ph="52000" type="number" /></Field>
-            <Field label="Commission (RM)" hint={suggestedCommission == null
+            <Field fieldKey="asking_price" label="Asking price (RM)" required><FText k="asking_price" ph="55000" type="number" /></Field>
+            <Field fieldKey="min_price" label="Min acceptable (RM)" hint="Private floor — never shown to buyers"><FText k="min_price" ph="52000" type="number" /></Field>
+            <Field fieldKey="commission_amount" label="Commission (RM)" hint={suggestedCommission == null
               ? "Filled from your commission rule once the prices are in. Editable."
               : form.commission_amount === String(suggestedCommission)
                 ? `Filled from your rule (${describeCommissionRule(commissionConfig)}). Editable.`
                 : `Your rule gives RM ${suggestedCommission.toLocaleString()} (${describeCommissionRule(commissionConfig)}).`}><FText k="commission_amount" ph="0" type="number" /></Field>
-            <Field label="Warranty offered (months)" hint="Triggers warranty reserve if set in settings"><FText k="warranty_months" ph="6" type="number" /></Field>
+            <Field fieldKey="warranty_months" label="Warranty offered (months)" hint="Triggers warranty reserve if set in settings"><FText k="warranty_months" ph="6" type="number" /></Field>
           </div>
 
           {/* Live cost floor */}
@@ -653,7 +801,7 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
           </div>
           )}
 
-          <div>
+          <div data-field="photos">
             <label style={LBL}>Photos {form.publish && <span style={{ color: color.accent }}>* (min 1 to publish)</span>}</label>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
               {form.images.map((url, i) => (
@@ -669,6 +817,7 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
               </button>
               <input ref={photosRef} type="file" accept="image/*" multiple hidden onChange={handlePhotos} />
             </div>
+            {errors.photos && <p role="alert" style={{ fontSize: 12, fontWeight: 600, color: "#DC2626", marginTop: 6 }}>{errors.photos}</p>}
           </div>
 
           {/* "Original / was price" removed — see CarForm.jsx. A seller-typed
@@ -694,20 +843,27 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
         </div>
       )}
 
+      {/* The message sits right above the buttons: that is where the person is looking when it fails. */}
+      {error && (
+        <div data-field="form-error" role="alert" style={{ display: "flex", alignItems: "flex-start", gap: 8, padding: "10px 12px", borderRadius: 8, background: "#FEF2F2", border: "1px solid #FECACA", marginTop: 24 }}>
+          <AlertTriangle className="w-4 h-4" style={{ color: color.accent, flexShrink: 0, marginTop: 2 }} />
+          <span style={{ fontSize: 13, color: "#991B1B", lineHeight: 1.45 }}>{error}</span>
+        </div>
+      )}
       {/* ── Nav buttons ── */}
-      <div style={{ display: "flex", justifyContent: "space-between", marginTop: 28, gap: 12 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", marginTop: error ? 12 : 28, gap: 12 }}>
         <button onClick={() => setStep((s) => Math.max(1, s - 1))} disabled={step === 1}
           style={{ display: "flex", alignItems: "center", gap: 6, padding: "11px 18px", borderRadius: 8, border: "1px solid #EAECF0", background: "#fff", color: step === 1 ? "#D1D5DB" : color.ink, fontSize: 14, fontWeight: 600, cursor: step === 1 ? "default" : "pointer" }}>
           <ArrowLeft className="w-4 h-4" /> Back
         </button>
         {step < 4 ? (
-          <button onClick={() => stepValid(step) ? setStep((s) => s + 1) : setError("Fill in all required fields to continue.")}
-            style={{ display: "flex", alignItems: "center", gap: 6, padding: "11px 22px", borderRadius: 8, border: "none", background: stepValid(step) ? color.accent : "#FCA5A5", color: "#fff", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
+          <button onClick={goNext}
+            style={{ display: "flex", alignItems: "center", gap: 6, padding: "11px 22px", borderRadius: 8, border: "none", background: stepValid(step) ? color.accent : "#F87171", color: "#fff", fontSize: 14, fontWeight: 700, cursor: "pointer" }}>
             Continue <ArrowRight className="w-4 h-4" />
           </button>
         ) : (
-          <button onClick={submit} disabled={saving || !canSubmit}
-            style={{ display: "flex", alignItems: "center", gap: 6, padding: "11px 24px", borderRadius: 8, border: "none", background: canSubmit && !saving ? color.accent : "#FCA5A5", color: "#fff", fontSize: 14, fontWeight: 700, cursor: canSubmit && !saving ? "pointer" : "default" }}>
+          <button onClick={submit} disabled={saving}
+            style={{ display: "flex", alignItems: "center", gap: 6, padding: "11px 24px", borderRadius: 8, border: "none", background: saving ? "#FCA5A5" : canSubmit ? color.accent : "#F87171", color: "#fff", fontSize: 14, fontWeight: 700, cursor: saving ? "default" : "pointer" }}>
             {saving ? "Saving…" : mode === 'marketplace' ? "Save & Continue →" : form.publish ? "Add & Publish" : "Add to Inventory"} {!saving && mode !== 'marketplace' && <Check className="w-4 h-4" />}
           </button>
         )}

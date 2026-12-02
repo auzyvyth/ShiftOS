@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from "react";
+import React, { useState, useRef, useEffect, useMemo, createContext, useContext } from "react";
 import { useModalHistory } from '../hooks/useModalHistory';
 import { createPortal } from "react-dom";
 // Every pop-up CarForm opens (option picker, full-screen photos, the "Post Anyway?" check) sits on
@@ -63,6 +63,7 @@ import { isPremiumSalesman } from "../utils/salesmanPlan";
 import { suggestCommission, describeCommissionRule } from "../utils/commission";
 import { CAR_DOCS_BUCKET, openDoc, removeDocFile } from "../utils/carDocs";
 import { minPhotosFor, photosMissingLabel } from "../utils/listingRules";
+import { scrollToField, friendlySaveError } from "../utils/formFocus";
 import { askSocialConsent } from "./social/askSocialConsent";
 import { isChassisDupError, chassisDupMessage } from "../utils/chassisDup";
 import { useTranslation } from 'react-i18next';
@@ -542,9 +543,19 @@ function HidePriceToggle({ checked, onChange, t }) {
   );
 }
 
-function Field({ label, required, hint, children }) {
+// FORM-ERR-1: a field that is flagged (the seller pressed Continue / Publish while it was wrong) shows WHY under
+// itself, in red, and carries data-field so the page can slide to it. The map is filled by CarForm and holds only
+// problems that still exist, so a message disappears the moment the field is fixed.
+const FieldErrorCtx = createContext({});
+function Field({ label, required, hint, fieldKey, children }) {
+  const errors = useContext(FieldErrorCtx);
+  const err = fieldKey ? errors[fieldKey] : null;
   return (
-    <div className="space-y-2">
+    <div
+      className="space-y-2"
+      data-field={fieldKey || undefined}
+      style={err ? { outline: "2px solid rgba(220,38,38,0.30)", outlineOffset: 6, borderRadius: 12 } : undefined}
+    >
       <div>
         <label className="block text-sm font-medium text-gray-700">
           {label}
@@ -553,6 +564,7 @@ function Field({ label, required, hint, children }) {
         {hint && <p className="text-xs text-gray-500 mt-0.5">{hint}</p>}
       </div>
       {children}
+      {err && <p role="alert" className="text-xs font-medium text-red-600">{err}</p>}
     </div>
   );
 }
@@ -762,6 +774,11 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   const photosInputRef = useRef(null);
   const previewUrlsRef = useRef([]);
   const formRef = useRef(null);
+  // FORM-ERR-1: which fields the seller has been told about (a problem only shows under a field once it was
+  // flagged, and goes away when fixed), the field to slide to after a step change, and the last save failure.
+  const [flagged, setFlagged] = useState({});
+  const pendingScrollRef = useRef(null);
+  const [saveError, setSaveError] = useState(null);
 
   // ── Duplicate plate/VIN detection ───────────────────────────────────────
   const checkDuplicate = async (field, value) => {
@@ -907,7 +924,8 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
         };
       });
     } catch (err) {
-      toast.error("Upload failed: " + err.message);
+      const f = friendlySaveError(err, t);
+      toast.error(t("formErrors.uploadFailed", { defaultValue: "The document did not upload. {{why}}", why: f.message }));
     }
     setUploadingSlot(null);
     setDocUploading(false);
@@ -1727,6 +1745,12 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   // there ends up being the optional Walkthrough Video URL input even though
   // the actual task is tapping the photo upload button.
   useEffect(() => {
+    setSaveError(null);
+    // A failed Continue / Publish moved us here to show ONE field: slide to it instead of the top of the step.
+    // (Quick stages are one question per screen, so they have no field to slide to.)
+    const pending = pendingScrollRef.current;
+    pendingScrollRef.current = null;
+    if (pending && !(quickMode && step >= 2 && step <= 5)) return scrollToField(formRef.current, pending);
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     const isTouchDevice = window.matchMedia?.("(pointer: coarse)").matches;
     if (isTouchDevice) return;
@@ -1801,57 +1825,78 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
     return true;
   };
 
-  // Which required fields are still empty on a given step (for the toast). Any
-  // step can be validated — not just the current one — so Publish can pre-flight
-  // every step even when the user jumped straight to Review via the step tabs.
-  const missingForStep = (s) => {
-    if (s === 1) return photosOk ? [] : [photosMissingLabel(form.images.length, minPhotos)];
-    if (s === 2) return (intakeDone ? [
-      [!form.condition, "Condition"],
-    ] : [
-      [!form.brand, "Brand"], [!form.model, "Model"], [!form.year, "Year"],
-      [!form.mileage, "Mileage"], [!form.colour, "Colour"], [!form.condition, "Condition"],
-    ]).filter(([m]) => m).map(([, l]) => l);
-    if (s === 3) return intakeDone ? [] : [[!form.bodyType, "Body type"], [!form.fuelType, "Fuel type"]].filter(([m]) => m).map(([, l]) => l);
-    if (s === 4) return [
-      [!form.state, "State"], [!form.city, "City"],
-      ...(intakeDone ? [] : [[!form.basePrice && !isNewCar && !costOptional, "Base price"], [!form.sellingPrice, "Selling price"]]),
-    ].filter(([m]) => m).map(([, l]) => l);
-    if (s === 5)
-      return listing || geranSatisfied
-        ? []
-        : ["Geran / registration card (or the reason it's unavailable)"];
-    return [];
-  };
-  const missingFields = () => missingForStep(step);
-  const stepMissing = missingForStep(step);
-
-  // Pre-flight every required step. Returns { step, fields } for the FIRST step
-  // still missing something, or null when the form is complete. Used by Publish
-  // so a half-filled row never reaches the DB (which would throw a cryptic
-  // not-null error the user can't act on).
-  const firstIncompleteStep = () => {
-    for (const s of [1, 2, 3, 4, 5]) {
-      const fields = missingForStep(s);
-      if (fields.length) return { step: s, fields };
-    }
-    return null;
-  };
-
-  // Edit mode: only what the old disabled button required (not mileage 0 or a
-  // blank colour, which older / new-car rows legitimately have).
-  const editBlockers = () => {
-    const at = (step, ...pairs) => {
-      const fields = pairs.filter(([m]) => m).map(([, l]) => l);
-      return fields.length ? { step, fields } : null;
+  // FORM-ERR-1: every required or invalid thing on a step, as { key, label, msg, step, kind }. ONE list feeds
+  // the toast, the red text under the field, the "n left" count and the smooth scroll, so they cannot disagree.
+  // Any step can be checked, not just the current one, so Publish can pre-flight every step even when the
+  // user jumped straight to Review through the step tabs.
+  const fieldProblems = (s) => {
+    const out = [];
+    const need = (key, label, bad) => {
+      if (bad) out.push({ key, label, step: s, kind: "missing", msg: t("formErrors.fillIn", { defaultValue: "Fill in {{field}}.", field: label }) });
     };
-    return (
-      at(1, [!photosOk, photosMissingLabel(form.images.length, minPhotos)]) ||
-      at(2, [!form.brand, "Brand"], [!form.model, "Model"], [!form.year, "Year"]) ||
-      at(4, [!form.state, "State"], [!form.city, "City"],
-        [!form.basePrice && !isNewCar && !costOptional, "Base price"], [!form.sellingPrice, "Selling price"])
-    );
+    const invalid = (key, label, msg) => out.push({ key, label, step: s, kind: "invalid", msg });
+    if (s === 1) {
+      if (!photosOk) out.push({ key: "photos", label: photosMissingLabel(form.images.length, minPhotos), step: s, kind: "missing", msg: t("carForm.addAtLeast", { n: minPhotos }) });
+    }
+    if (s === 2) {
+      if (!intakeDone) {
+        need("brand", "Brand", !form.brand); need("model", "Model", !form.model); need("year", "Year", !form.year);
+        need("mileage", "Mileage", !form.mileage); need("colour", "Colour", !form.colour);
+      }
+      need("condition", "Condition", !form.condition);
+      if (!intakeDone) {
+        const y = parseInt(form.year, 10);
+        if (form.year !== "" && form.year != null && (isNaN(y) || y < 1900 || y > new Date().getFullYear() + 1)) invalid("year", "Year", t("carForm.invalidYear"));
+        const m = parseInt(form.mileage, 10);
+        if (form.mileage !== "" && form.mileage != null && (isNaN(m) || m < 0)) invalid("mileage", "Mileage", t("carForm.invalidMileage"));
+      }
+    }
+    if (s === 3 && !intakeDone) {
+      need("bodyType", "Body type", !form.bodyType); need("fuelType", "Fuel type", !form.fuelType);
+    }
+    if (s === 4) {
+      need("state", "State", !form.state); need("city", "City", !form.city);
+      if (!intakeDone) {
+        need("basePrice", "Base price", !form.basePrice && !isNewCar && !costOptional);
+        need("sellingPrice", "Selling price", !form.sellingPrice);
+        if (form.basePrice !== "" && form.basePrice != null && !(parseFloat(form.basePrice) >= 0)) invalid("basePrice", "Base price", t("carForm.invalidBasePrice"));
+        if (form.sellingPrice !== "" && form.sellingPrice != null && !(parseFloat(form.sellingPrice) >= 0)) invalid("sellingPrice", "Selling price", t("carForm.invalidSellingPrice"));
+      }
+    }
+    if (s === 5 && !listing && !geranSatisfied) {
+      out.push({ key: "geran", label: "Geran / registration card (or the reason it's unavailable)", step: s, kind: "missing", msg: t("formErrors.geran", { defaultValue: "Attach the geran (registration card), or pick the reason you can't provide it." }) });
+    }
+    return out;
   };
+  const missingForStep = (s) => fieldProblems(s).filter((p) => p.kind === "missing").map((p) => p.label);
+  const stepMissing = missingForStep(step);
+  const allProblems = () => [1, 2, 3, 4, 5].flatMap(fieldProblems);
+
+  // The message under each flagged field. Only problems that still exist are listed, so a message goes away
+  // the moment the field is fixed.
+  const fieldErrors = {};
+  if (Object.keys(flagged).length) {
+    for (const p of allProblems()) if (flagged[p.key]) fieldErrors[p.key] = p.msg;
+  }
+
+  // Mark the problems, take the user to the first one's step, and slide the page to that field.
+  const flagProblems = (list) => {
+    if (!list.length) return;
+    setFlagged((prev) => { const n = { ...prev }; list.forEach((p) => { n[p.key] = true; }); return n; });
+    const first = list[0];
+    if (first.step !== step) { pendingScrollRef.current = first.key; setStep(first.step); }
+    else scrollToField(formRef.current, first.key);
+  };
+  // Say what is wrong in words that stay on screen (above the button), toast it, and slide there.
+  const showSaveError = (message, detail) => {
+    setSaveError({ message, detail });
+    toast.error(message);
+    scrollToField(formRef.current, "save-error", { focus: false });
+  };
+
+  // Edit mode only checks what the old disabled button required (not mileage 0 or a blank colour, which older
+  // and new-car rows legitimately have), plus any number that is plainly wrong.
+  const EDIT_KEYS = new Set(["photos", "brand", "model", "year", "state", "city", "basePrice", "sellingPrice"]);
 
   // Fast lane (new listings, not the dealer intake path): after a quick stage,
   // go to the next stage that still has a REQUIRED gap, else straight to Review.
@@ -1869,8 +1914,14 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
 
   // Advance a step, or explain (via toast) exactly what's missing.
   const goNext = () => {
-    const miss = missingFields();
-    if (miss.length) { toast.error(t("carForm.fillIn", { list: miss.join(", ") })); return; }
+    const probs = fieldProblems(step);
+    if (probs.length) {
+      const miss = probs.filter((p) => p.kind === "missing").map((p) => p.label);
+      const bad = probs.filter((p) => p.kind === "invalid").map((p) => p.msg);
+      toast.error([miss.length ? t("carForm.fillIn", { list: miss.join(", ") }) : null, ...bad].filter(Boolean).join(" "));
+      flagProblems(probs);
+      return;
+    }
     setStep((s) => Math.min(STEPS.length, s + 1));
   };
 
@@ -1935,13 +1986,16 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
     // Edit mode used to have the bottom button DISABLED (no words) while a
     // required field was blank, so "Save Changes" looked dead. It now stays
     // pressable and says what is missing, same as a new listing.
-    const incomplete = listing
-      ? editBlockers()
-      : firstIncompleteStep();
-    if (incomplete) {
-      const label = t(`carForm.stepName.${incomplete.step}`, { defaultValue: t("carForm.stepFallback", { n: incomplete.step }) });
-      setStep(incomplete.step);
-      toast.error(t("carForm.requiredNotFilled", { count: incomplete.fields.length, list: incomplete.fields.join(", "), label }));
+    setSaveError(null);
+    const found = allProblems();
+    const blocking = listing ? found.filter((p) => EDIT_KEYS.has(p.key) || p.kind === "invalid") : found;
+    if (blocking.length) {
+      const first = blocking[0];
+      const label = t(`carForm.stepName.${first.step}`, { defaultValue: t("carForm.stepFallback", { n: first.step }) });
+      const miss = blocking.filter((p) => p.kind === "missing").map((p) => p.label);
+      const bad = blocking.filter((p) => p.kind === "invalid").map((p) => p.msg);
+      toast.error([miss.length ? t("carForm.requiredNotFilled", { count: miss.length, list: miss.join(", "), label }) : null, ...bad].filter(Boolean).join(" "));
+      flagProblems(blocking);
       return;
     }
     if (!photosOk) {
@@ -2206,26 +2260,29 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       // Checked FIRST: an image-upload failure must never be reported as an
       // account/permission problem (see uploadImages).
       if (err?.__imageUpload) {
-        toast.error(t("carForm.removePhotoRetry", { msg }));
+        showSaveError(t("carForm.removePhotoRetry", { msg }));
       } else if (isChassisDupError(err)) {
-        toast.error(chassisDupMessage(err));
+        showSaveError(chassisDupMessage(err));
       } else if (isPrivateLimitError(err)) {
-        toast.error(t("carForm.privateLimit", { n: PRIVATE_CAR_LIMIT, label: t("carForm.keepItPrivate") }));
+        showSaveError(t("carForm.privateLimit", { n: PRIVATE_CAR_LIMIT, label: t("carForm.keepItPrivate") }));
       } else if (msg.includes('listing_cap_exceeded') || (err?.code === 'P0001' && msg.includes('listing cap'))) {
         setCapError(true);
       } else if (msg.includes('subscription_inactive')) {
-        toast.error(t("carForm.yourTrialOrSubscriptionHas"));
+        showSaveError(t("carForm.yourTrialOrSubscriptionHas"));
       } else if (err?.code === '42501' || msg.toLowerCase().includes('row-level security')) {
         // A seller awaiting approval reaches this no more (20260912b lifted that
         // gate). The only accounts RLS still refuses here are suspended, declined
         // or deleted — none of which a refresh fixes, so it no longer says so.
-        toast.error(t("carForm.publishingWasBlockedYourAccount"));
-      } else if (err?.code === '23502') {
-        // not-null violation slipped past pre-flight — name the column
-        const col = msg.match(/column "?([a-z_]+)"?/i)?.[1];
-        toast.error(col ? `Missing required field: ${col}. Please fill it in before publishing.` : "A required field is missing. Please review the form.");
+        showSaveError(t("carForm.publishingWasBlockedYourAccount"));
       } else {
-        toast.error("Could not publish: " + msg);
+        // Everything else (a missing column, a number out of range, a timeout, no signal...) is put in plain
+        // words by friendlySaveError, never "Could not publish: <database text>".
+        const f = friendlySaveError(err, t);
+        showSaveError(f.message, f.detail);
+        if (f.fieldKey) {
+          const at = allProblems().find((p) => p.key === f.fieldKey);
+          if (at) flagProblems([at]);
+        }
       }
     }
     setUploading(false);
@@ -2906,7 +2963,9 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
                 for themselves, plus a free-form list for everything else. The
                 geran is required to publish: attach it, or pick the reason you
                 can't — and that reason is shown to buyers on the listing. */}
-            <div className="rounded-2xl border border-gray-200 overflow-hidden">
+            {fieldErrors.geran && <p role="alert" className="mb-2 text-sm font-medium text-red-600">{fieldErrors.geran}</p>}
+            <div className="rounded-2xl border border-gray-200 overflow-hidden" data-field="geran"
+              style={fieldErrors.geran ? { outline: "2px solid rgba(220,38,38,0.30)", outlineOffset: 4 } : undefined}>
               <div className="px-4 py-3 bg-gray-50 border-b border-gray-200">
                 <div className="flex items-center gap-2.5">
                   <BadgeCheck className="w-4 h-4 text-gray-400" />
@@ -2939,7 +2998,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
               </div>
 
               <div className="bg-white divide-y divide-gray-100">
-                                {TRUST_DOCS.map((docType) => {
+                {TRUST_DOCS.map((docType) => {
                   const idx = (form.car_documents || []).findIndex((d) => d.type === docType.key);
                   const doc = idx >= 0 ? form.car_documents[idx] : null;
                   const isGeran = docType.key === "registration_card";
@@ -3012,7 +3071,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
                           )}
                           <input
                             type="file"
-                            accept=".pdf,.jpg,.jpeg,.png,.wp"
+                            accept=".pdf,.jpg,.jpeg,.png,.webp"
                             onChange={(e) => handleDocumentFile(e, docType.key)}
                             disabled={!!uploadingSlot}
                             className="hidden"
@@ -3424,7 +3483,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
     }
     return (
       <div className="space-y-5">
-        <Field label={t("carForm.state")} required hint={t("carForm.whereBuyersCanViewThis")}>
+        <Field fieldKey="state" label={t("carForm.state")} required hint={t("carForm.whereBuyersCanViewThis")}>
           <PickerField
             label={t("carForm.selectState")}
             value={form.state}
@@ -3433,7 +3492,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
             placeholder={t("carForm.selectState2")}
           />
         </Field>
-        <Field label={t("carForm.city")} required>
+        <Field fieldKey="city" label={t("carForm.city")} required>
           <PickerField
             label={t("carForm.selectCity")}
             value={form.city}
@@ -3451,7 +3510,8 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   function renderSectionContent(id) {
     switch (id) {
       case 1: return (
-        <div className="space-y-5">
+        <div className="space-y-5" data-field="photos">
+          {fieldErrors.photos && <p role="alert" className="text-sm font-medium text-red-600">{fieldErrors.photos}</p>}
           <input
             ref={photosInputRef}
             type="file"
@@ -3609,7 +3669,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
           {/* Core inputs — one per row */}
           {!intakeDone && (
           <>
-          <Field label={t("carForm.brand")} required>
+          <Field fieldKey="brand" label={t("carForm.brand")} required>
             <PickerField
               label={t("carForm.selectBrand")}
               value={form.brand}
@@ -3627,7 +3687,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
               </span>
             </div>
           )}
-         <Field label={t("carForm.model")} required>
+         <Field fieldKey="model" label={t("carForm.model")} required>
             <PickerField
               label={t("carForm.selectModel")}
               value={form.model}
@@ -3656,7 +3716,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
               className={inputCls}
             />
           </Field>
-          <Field label={t("carForm.year")} required>
+          <Field fieldKey="year" label={t("carForm.year")} required>
             <input
               type="number"
               name="year"
@@ -3669,7 +3729,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
               className={inputCls}
             />
           </Field>
-          <Field label={t("carForm.mileageKm")} required>
+          <Field fieldKey="mileage" label={t("carForm.mileageKm")} required>
             <input
               type="number"
               name="mileage"
@@ -3681,7 +3741,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
               className={inputCls}
             />
           </Field>
-          <Field label={t("carForm.colour")} required>
+          <Field fieldKey="colour" label={t("carForm.colour")} required>
             <input
               name="colour"
               value={form.colour}
@@ -3702,7 +3762,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
 
           {/* Condition is required — it sits with the other required fields,
               never below the optional extras. */}
-          <Field label={t("carForm.condition")} required>
+          <Field fieldKey="condition" label={t("carForm.condition")} required>
             <PillSelect
               options={CONDITIONS}
               value={form.condition}
@@ -3928,14 +3988,14 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
           {/* Pills — below everything */}
           {!intakeDone && !specsLocked && (
           <>
-          <Field label={t("carForm.bodyType2")} required>
+          <Field fieldKey="bodyType" label={t("carForm.bodyType2")} required>
             <PillSelect
               options={BODY_TYPES}
               value={form.bodyType}
               onChange={(v) => set("bodyType", v)}
             />
           </Field>
-          <Field label={t("carForm.fuelType2")} required>
+          <Field fieldKey="fuelType" label={t("carForm.fuelType2")} required>
             <PillSelect
               options={FUEL_TYPES}
               value={form.fuelType}
@@ -3996,6 +4056,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
           {!intakeDone && (
           <>
           {!costHidden && <Field
+            fieldKey="basePrice"
             label={t("carForm.basePriceRm")}
             required={!isNewCar}
             hint={isNewCar ? t("carForm.optionalForANewCar") : t("carForm.yourCostPurchasePrice")}
@@ -4018,6 +4079,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
             </div>
           </Field>}
           <Field
+            fieldKey="sellingPrice"
             label={t("carForm.sellingPriceRm")}
             required
             hint={t("carForm.whatYouReSellingIt")}
@@ -4205,6 +4267,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   }
 
   return (
+    <FieldErrorCtx.Provider value={fieldErrors}>
     <div
       ref={formRef}
       onKeyDown={handleKeyDown}
@@ -4370,6 +4433,12 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
           (the modal body on Lite / Premium / manager / dealer edit, the page on
           the dealer Add tab), so Continue is always in reach on a long step
           instead of waiting below the fold. */}
+      {saveError && (
+        <div data-field="save-error" role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+          <p className="text-sm font-semibold text-red-700">{saveError.message}</p>
+          {saveError.detail && <p className="mt-1 text-xs text-red-600/80 break-words">{saveError.detail}</p>}
+        </div>
+      )}
       {!(quickMode && step >= 2 && step <= 5) && (
       <div
         className={`sticky bottom-0 z-20 mt-5 -mx-1 px-1 pt-3 flex items-center gap-3 border-t ${dark ? "" : "bg-white border-gray-100"}`}
@@ -4451,6 +4520,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
         document.body,
       )}
     </div>
+    </FieldErrorCtx.Provider>
   );
 
 }
