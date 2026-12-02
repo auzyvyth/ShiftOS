@@ -27,6 +27,7 @@ import { SITE_URL, ROOT_DOMAIN, storefrontSubdomain } from "../src/config/site.j
 import { dealerSchema } from "../src/utils/dealerSchema.js";
 import { OG_IMAGES } from "../src/config/ogImages.js";
 import { dealerShareImage } from "../src/utils/dealerShareImage.js";
+import { HIDDEN_PRICE_TEXT, HIDDEN_PRICE_SHORT } from "../src/utils/hiddenPrice.js";
 
 export const config = { runtime: "edge" };
 
@@ -244,7 +245,7 @@ function buildHubHtml(hubs, brand, model, cars) {
   const canonical = `${SITE_URL}${model ? model.path : brand ? brand.path : HUB_BASE}`;
   const carItems = cars.map((c) => {
     const name = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
-    const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : "";
+    const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : HIDDEN_PRICE_SHORT;
     const km = c.mileage ? ` · ${Number(c.mileage).toLocaleString("en-MY")} km` : "";
     return `<li><a href="${esc(carHref(c))}">${esc(name)}</a> — ${esc(price)}${esc(km)}${c.state ? ` · ${esc(c.state)}` : ""}</li>`;
   }).join("\n      ");
@@ -512,7 +513,7 @@ function buildCarSchema(car, dealer, canonicalUrl, feats = [], code = null) {
     url: canonicalUrl,
     offers: {
       "@type": "Offer",
-      price: car.selling_price,
+      price: Number(car.selling_price) > 0 ? car.selling_price : undefined, // null = seller hid it
       priceCurrency: "MYR",
       availability: car.status === "available" ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
       itemCondition: car.is_recon ? "https://schema.org/RefurbishedCondition" : "https://schema.org/UsedCondition",
@@ -568,7 +569,8 @@ function buildCarHtml(car, dealer, canonical, baseUrl, carBase, crumbs = null, h
   // it in the title/H1/description is what lets Google match those queries to us.
   const chassis = getChassisCode(car.brand, car.model, car.year, car.variant);
   const name = chassis ? `${baseName} (${chassis})` : baseName;
-  const priceFormatted = `RM ${Number(car.selling_price).toLocaleString("en-MY")}`;
+  // No price = the seller hid it (public_car_listings nulls it, hiddenPrice.js).
+  const priceFormatted = Number(car.selling_price) > 0 ? `RM ${Number(car.selling_price).toLocaleString("en-MY")}` : HIDDEN_PRICE_SHORT;
   const image = car.images?.[0] ?? OG_IMAGES.marketplace;
   const location = [car.city, car.state].filter(Boolean).join(", ") || "Malaysia";
   const specs = [
@@ -618,7 +620,7 @@ function buildCarHtml(car, dealer, canonical, baseUrl, carBase, crumbs = null, h
   return htmlShell({
     // "for sale in <state>": the words a buyer types ("2023 alphard 2.5 z for sale").
     title: `${name} for sale in ${(car.state || "").trim() || "Malaysia"} — ${priceFormatted} | Drevo`,
-    description: `${name} for ${priceFormatted}. ${specs}.${feats.length ? ` Features: ${feats.slice(0, 6).join(", ")}.` : ""} Located in ${location}. Browse on drevo.my.`,
+    description: `${name}${Number(car.selling_price) > 0 ? ` for ${priceFormatted}` : ` for sale. ${HIDDEN_PRICE_TEXT}`}. ${specs}.${feats.length ? ` Features: ${feats.slice(0, 6).join(", ")}.` : ""} Located in ${location}. Browse on drevo.my.`,
     canonical: canonicalTo || canonical, ogUrl: canonical, image,
     jsonLd: [
       buildCarSchema(car, dealer, canonical, feats, chassis),
@@ -670,7 +672,7 @@ const BRAND_LD = [
 function buildListingHtml({ title, description, h1, intro, cars, canonical, baseUrl, carBase, extraLd = [], hubs = [], image }) {
   const items = cars.map((c) => {
     const name = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
-    const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : "";
+    const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : HIDDEN_PRICE_SHORT;
     const loc = c.state ? ` · ${c.state}` : "";
     return `<li><a href="${esc(carHref(c))}">${esc(name)} — ${esc(price)}${esc(loc)}</a></li>`;
   }).join("\n      ");
@@ -746,7 +748,7 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0) {
   const items = cars
     .map((c) => {
       const cname = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
-      const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : "";
+      const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : HIDDEN_PRICE_SHORT;
       const loc = c.state ? ` · ${c.state}` : "";
       return `<li><a href="${esc(carHref(c))}">${esc(cname)} — ${esc(price)}${esc(loc)}</a></li>`;
     })

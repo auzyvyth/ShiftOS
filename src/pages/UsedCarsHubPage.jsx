@@ -164,7 +164,7 @@ export default function UsedCarsHubPage() {
                   {model.byYear.map((y) => (
                     <tr key={y.year}>
                       <td>{y.year}</td>
-                      <td>{y.minPrice == null ? "On request" : y.minPrice === y.maxPrice ? rm(y.minPrice) : `${rm(y.minPrice)} – ${rm(y.maxPrice)}`}</td>
+                      <td>{y.minPrice == null ? "Contact seller" : y.minPrice === y.maxPrice ? rm(y.minPrice) : `${rm(y.minPrice)} – ${rm(y.maxPrice)}`}</td>
                       <td>{y.minKm == null ? "–" : y.minKm === y.maxKm ? `${num(y.minKm)} km` : `${num(y.minKm)} – ${num(y.maxKm)} km`}</td>
                       <td>{y.count}</td>
                     </tr>

@@ -34,6 +34,7 @@ Applied state of migrations is NOT in git: check the live DB (`to_regclass`, `pg
 | Key | What | Code | Rule that bites |
 |---|---|---|---|
 | PAGE-VIDEO | /for-salesmen "scroll through a real Premium page" video | `components/salesmanLanding/PageVideo.jsx`, `public/for-salesmen/premium-page-scroll-v2.mp4`, `tools/page-video/record.cjs` | Recorded from live data of one seller (desktop, Perodua only); sample blocks are stamped EXAMPLE |
+| PRICE-HIDE | Dealer hides a car's price; cards say "Contact" in the price red; the car page shows a red "Contact seller for price" button that opens the Contact sheet (`openContactSheet`, BuyerChat.jsx) | `utils/hiddenPrice.js`, CarForm switch, migration `20261203a` (QUEUED) | The VIEW hides it, not the screen: never read `car_listings.selling_price` on a public surface. Every live car has a price, so "no price" on a public page = hidden. `HIDE_PRICE_LIVE` stays false until the migration is applied |
 | Plan cards | Four seller plan cards rewritten, outcome first | `src/utils/plans.js`, `components/pricing/PricingCards.jsx` | Every line must be supportable (CPA 1999 s.10) |
 
 ## Console and operations

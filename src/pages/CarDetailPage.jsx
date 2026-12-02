@@ -19,6 +19,7 @@ import {
   X,
   Check,
   Calculator,
+  MessageSquare,
   Shield,
   Eye,
   BadgeCheck,
@@ -75,9 +76,10 @@ import { apiUrl } from "../utils/apiUrl";
 import { sellerWaUrl, hasWhatsApp, hasPhone } from "../utils/sellerWhatsApp";
 import { useMarketplaceTracking } from "../hooks/useMarketplaceTracking";
 import { calcMonthly } from "../utils/financing";
+import { HIDDEN_PRICE_TEXT, HIDDEN_PRICE_SHORT, HIDDEN_PRICE_CARD } from "../utils/hiddenPrice";
 import { estimateRoadTax } from "../utils/roadTax";
 import SellerFeedback from "../components/feedback/SellerFeedback";
-import BuyerChat from "../components/chat/BuyerChat";
+import BuyerChat, { openContactSheet } from "../components/chat/BuyerChat";
 import MarketplaceFooter from "../components/MarketplaceFooter";
 import MarketplaceHeader from "../components/MarketplaceHeader";
 import { cdnImg, cdnSrcSet, isSeeThroughPhoto } from "../utils/img";
@@ -89,6 +91,22 @@ import { toLocalDigits, isValidMyPhone, MY_PHONE_ERROR } from "../lib/phone";
 /* ─── helpers ─── */
 const fmt = (n) => Number(n).toLocaleString("en-MY");
 const fmtPrice = (n) => `RM ${fmt(n)}`;
+// A car whose seller hid the price arrives with no price (hiddenPrice.js).
+const priceOrHidden = (n) => (Number(n) > 0 ? fmtPrice(n) : HIDDEN_PRICE_SHORT);
+
+// PRICE-HIDE: where the price would be, a button that opens the page's one Contact
+// sheet (WhatsApp / chat / call, BuyerChat). Red, the same fill as Book a Viewing (owner, 2026-12-02).
+function ContactForPriceButton({ listingId, style }) {
+  return (
+    <button type="button" className="xd-crimson-fill" onClick={() => openContactSheet(listingId)}
+      style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', gap:8, padding:'13px 22px', borderRadius:10, border:0,
+        background:'#dc2626', color:'#fff', fontFamily:'var(--xd-font-body)', fontSize:15, fontWeight:700, letterSpacing:'0.02em',
+        cursor:'pointer', lineHeight:1.1, ...style }}>
+      <MessageSquare size={17} />
+      {HIDDEN_PRICE_TEXT}
+    </button>
+  );
+}
 
 /* Range-calculator fuel estimate — shared by the mobile and desktop Running
    Costs blocks so the formula can't drift between the two layouts again.
@@ -936,7 +954,7 @@ function useCarSchema(listing, dealer) {
         : `https://drevo.my/showroom/${listing.slug}`,
       offers: {
         "@type": "Offer",
-        price: listing.selling_price,
+        price: Number(listing.selling_price) > 0 && !listing.hide_price ? listing.selling_price : undefined,
         priceCurrency: "MYR",
         availability:
           listing.status === "available"
@@ -1025,7 +1043,7 @@ function SellerStrip({ cars, title, th, small = false }) {
         {cars.map((c) => {
           const img   = cdnImg(Array.isArray(c.images) ? c.images[0] : null, 400, 70);
           const name  = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
-          const price = c.selling_price ? (c.is_model_card ? "From RM " : "RM ") + Number(c.selling_price).toLocaleString("en-MY") : "P.O.R";
+          const price = c.selling_price ? (c.is_model_card ? "From RM " : "RM ") + Number(c.selling_price).toLocaleString("en-MY") : HIDDEN_PRICE_CARD;
           return (
             <button key={c.id} className="cdp-ss-card" onClick={() => go(c)} style={{ flexShrink: 0, scrollSnapAlign: "start", textAlign: "left", background: th.card, border: `1px solid ${th.border}`, borderRadius: 12, overflow: "hidden", cursor: "pointer", padding: 0, fontFamily: "var(--xd-font-body)" }}>
               <div style={{ position: "relative", aspectRatio: "4 / 3", background: th.card2 }}>
@@ -1129,7 +1147,9 @@ export default function CarDetailPage() {
   // the enquiry follow the variant the buyer picks under the price (VariantChips).
   const { variants: newCarVariants, current: newCarVariant, choose: chooseNewCarVariant } = useNewCarVariant(car?.condition === 'new' ? car?.id : null, newCarInfo);
   const newCarShown = newCarVariant ? { ...newCarInfo, ...newCarVariant } : newCarInfo;
-  const shownPrice = newCarVariant?.price ?? car?.selling_price;
+  // null = the seller hid the price (hiddenPrice.js): every price spot shows the label.
+  const shownPrice = car?.hide_price ? null : (newCarVariant?.price ?? car?.selling_price);
+  const priceHidden = !(Number(shownPrice) > 0);
   const [dealer, setDealer] = useState(null);
   const ctaCtx = useCTAContext();
   const { addToCompare, removeFromCompare, isInCompare } = useCompare();
@@ -1851,7 +1871,7 @@ export default function CarDetailPage() {
     const enqPhone = isValidMyPhone(enquiryForm.phone) ? enquiryForm.phone : "";
     // Open WhatsApp immediately — must happen synchronously in the click handler
     // before any await, otherwise popup blockers will intercept window.open.
-    const message = `Hi, I'm ${enquiryForm.name}. I'm interested in the ${car.brand} ${car.model}${(newCarVariant?.variant || car.variant) ? " " + (newCarVariant?.variant || car.variant) : ""} listed at RM ${shownPrice?.toLocaleString()}.`;
+    const message = `Hi, I'm ${enquiryForm.name}. I'm interested in the ${car.brand} ${car.model}${(newCarVariant?.variant || car.variant) ? " " + (newCarVariant?.variant || car.variant) : ""}${priceHidden ? "" : ` listed at RM ${shownPrice?.toLocaleString()}`}.`;
     // A targeted enquiry ("Chat with <agent>") must reach THAT agent, not the
     // dealer's main line that buildWaUrl would otherwise prefer. Neither number
     // is in the page (CDP-3): /api/wa resolves it for this car on tap, the
@@ -2253,7 +2273,7 @@ export default function CarDetailPage() {
         />
         {(() => {
           const desc = car
-            ? `${car.year} ${car.brand} ${car.model}${car.variant ? ` ${car.variant}` : ""}${chassisSuffix} for sale${car.state ? ` in ${car.state}` : ' in Malaysia'}. RM ${Number(car.selling_price).toLocaleString("en-MY")}. ${car.mileage ? `${Number(car.mileage).toLocaleString("en-MY")}km` : ""}${car.transmission ? `, ${car.transmission}` : ""}${car.fuel_type ? `, ${car.fuel_type}` : ""}. Listed on Drevo.`
+            ? `${car.year} ${car.brand} ${car.model}${car.variant ? ` ${car.variant}` : ""}${chassisSuffix} for sale${car.state ? ` in ${car.state}` : ' in Malaysia'}. ${priceHidden ? "Contact the seller for the price" : `RM ${Number(car.selling_price).toLocaleString("en-MY")}`}. ${car.mileage ? `${Number(car.mileage).toLocaleString("en-MY")}km` : ""}${car.transmission ? `, ${car.transmission}` : ""}${car.fuel_type ? `, ${car.fuel_type}` : ""}. Listed on Drevo.`
             : "";
           const origin = typeof window !== 'undefined' ? window.location.origin : 'https://drevo.my';
           const img = car?.images?.[0] || `${origin}/og-marketplace.jpg`;
@@ -2582,7 +2602,7 @@ export default function CarDetailPage() {
           {/* Name + price once scrolled, so the price stays on screen. */}
           <span className="cdp-header-title">
             <span className="cdp-ht-name">{carTitle}</span>
-            <span className="cdp-ht-price">{fmtPrice(shownPrice)}</span>
+            <span className="cdp-ht-price">{priceOrHidden(shownPrice)}</span>
           </span>
           <div className="cdp-header-actions">
             <HeartButton
@@ -2653,9 +2673,13 @@ export default function CarDetailPage() {
           {sellerHeadline && (
             <p style={{ fontSize:14, lineHeight:1.4, color: th.textSec, margin:'6px 0 0' }}>{sellerHeadline}</p>
           )}
+          {priceHidden ? (
+            <ContactForPriceButton listingId={car.id} style={{ marginTop: 12 }} />
+          ) : (
           <p style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:'2.4rem', color: th.text, lineHeight:1, margin:'10px 0 0', fontVariantNumeric:'tabular-nums' }}>
-            {fmtPrice(shownPrice)}
+            {priceOrHidden(shownPrice)}
           </p>
+          )}
           {isHot && (
             <div style={{ display:'flex', alignItems:'center', gap:8, marginTop:6 }}>
               <span style={{ fontSize:13, color: th.textMuted, textDecoration:'line-through' }}>{fmtPrice(car.original_price)}</span>
@@ -2664,7 +2688,7 @@ export default function CarDetailPage() {
           )}
           <div style={{ display:'flex', alignItems:'center', gap:10, marginTop:8, flexWrap:'wrap' }}>
             {calcMonthly(shownPrice) ? <MonthlyLink amount={calcMonthly(shownPrice)} th={th} onOpen={() => setCalcOpen(true)} /> : null}
-            {!isOwnListing && (
+            {!isOwnListing && !priceHidden && (
               <AffordabilityCheck
                 carPrice={shownPrice}
                 carName={`${car.brand} ${nameplate}`}
@@ -3177,7 +3201,11 @@ export default function CarDetailPage() {
                 </p>
               </div>
               <div className="cdp-d-price">
-                <p style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(2.2rem,3vw,2.8rem)", color: th.text, lineHeight: 1, margin: 0, fontVariantNumeric: "tabular-nums" }}>{fmtPrice(shownPrice)}</p>
+                {priceHidden ? (
+                  <ContactForPriceButton listingId={car.id} />
+                ) : (
+                <p style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(2.2rem,3vw,2.8rem)", color: th.text, lineHeight: 1, margin: 0, fontVariantNumeric: "tabular-nums" }}>{priceOrHidden(shownPrice)}</p>
+                )}
                 {isHot && (
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8, marginTop: 6 }}>
                     <span style={{ fontSize: 13, color: th.textMuted, textDecoration: "line-through" }}>{fmtPrice(car.original_price)}</span>
@@ -3186,7 +3214,7 @@ export default function CarDetailPage() {
                 )}
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 10, marginTop: 8, flexWrap: "wrap" }}>
                   {calcMonthly(shownPrice) ? <MonthlyLink amount={calcMonthly(shownPrice)} th={th} onOpen={() => setCalcOpen(true)} /> : null}
-                  {!isOwnListing && (
+                  {!isOwnListing && !priceHidden && (
                     <AffordabilityCheck
                       carPrice={shownPrice}
                       carName={carTitle}
@@ -3913,7 +3941,7 @@ export default function CarDetailPage() {
           <PhotoGallerySheet
             images={images}
             title={carTitle}
-            price={fmtPrice(shownPrice)}
+            price={priceOrHidden(shownPrice)}
             startIdx={gridAt}
             photoSrc={disp}
             onImgError={onImgErr}

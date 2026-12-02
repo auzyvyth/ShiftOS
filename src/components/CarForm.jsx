@@ -52,6 +52,7 @@ import QuickCarFlow from "./carform/QuickCarFlow";
 import NewCarForm from "./newcar/NewCarForm";
 import CarKindChooser from "./newcar/CarKindChooser";
 import { PRIVATE_CAR_LIMIT, isPrivateLimitError } from "../utils/privateCars";
+import { HIDE_PRICE_LIVE } from "../utils/hiddenPrice";
 import QuickSteps, { Tile, BigNumber, fmtNum } from "./carform/QuickSteps";
 import { getListingGaps } from "../utils/listingCompleteness";
 import { TRUST_DOCS, TRUST_DOC_KEYS, GERAN_REASONS, getTrustTier } from "../utils/trustDocs";
@@ -93,6 +94,7 @@ const initialListing = {
   city: "",
   basePrice: "",
   sellingPrice: "",
+  hidePrice: false,
   commissionAmount: "",
   specs: "",
   options: "",
@@ -522,6 +524,24 @@ function ReviewItem({ label, value }) {
   );
 }
 
+// PRICE-HIDE: one switch, shown under the asking price in both form flows.
+function HidePriceToggle({ checked, onChange, t }) {
+  return (
+    <label className="flex items-start gap-3 px-4 py-3 rounded-xl bg-gray-100 cursor-pointer select-none">
+      <input
+        type="checkbox"
+        checked={!!checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="mt-0.5 h-4 w-4 accent-red-600 shrink-0"
+      />
+      <span className="min-w-0">
+        <span className="block text-sm font-medium text-gray-900">{t("carForm.hidePrice")}</span>
+        <span className="block text-xs text-gray-500 mt-0.5">{t("carForm.hidePriceHint")}</span>
+      </span>
+    </label>
+  );
+}
+
 function Field({ label, required, hint, children }) {
   return (
     <div className="space-y-2">
@@ -933,6 +953,10 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   // A salesman under a dealer never sees or sets a buy price (DRAFTS-1: the owner fills it in
   // before approving; the database wipes any cost they send).
   const costHidden = profile?.role === "salesman" && !!profile?.dealer_id;
+  // PRICE-HIDE (owner, 2026-12-02): the dealer side can hide a used/recon car's
+  // price from buyers (public_car_listings nulls it; hiddenPrice.js). Never on a
+  // new-car card, never offered to salesmen.
+  const canHidePrice = HIDE_PRICE_LIVE && profile?.role !== "salesman" && !isNewCar;
   const costOptional = costHidden || (!!listing && !(profile?.role === "salesman" && !profile?.dealer_id));
   const geranSatisfied = isNewCar || !!docInSlot("registration_card") || !!form.geranReason;
   // 5 photos for a new listing; an edit of an older car keeps its own count.
@@ -1054,6 +1078,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
         sellingPrice: listing.selling_price
           ? String(listing.selling_price)
           : "",
+        hidePrice: listing.hide_price === true,
         commissionAmount: listing.commission_amount
           ? String(listing.commission_amount)
           : "",
@@ -1993,6 +2018,8 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
         features: form.features,
         base_price: basePrice,
         selling_price: sellingPrice,
+        // PRICE-HIDE: sent only where the switch shows, so other forms never touch it.
+        ...(canHidePrice ? { hide_price: !!form.hidePrice } : {}),
         // original_price is deliberately absent, not null. This payload is used
         // for updates too, and an absent key leaves the stored value alone —
         // sending null would wipe a genuine price drop recorded by
@@ -2140,9 +2167,12 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
         }
         cfClearDraft(profile?.id);
         onCreate(savedListing);
-        // Waiting for approval, and the car is the seller's own (not a linked salesman's, not a
-        // new-car card): ask once whether Drevo may feature it on its own pages once approved.
-        if (publishStatus === "pending_approval" && !profile?.dealer_id && !savedListing.new_car_model_id) {
+        // The car is the seller's OWN (a standalone seller, or the dealership owner: dealer_id is null
+        // on both; staff and linked salesmen are not asked, set_listing_social_consent only accepts the
+        // owner) and not a new-car card: ask once whether Drevo may feature it on its own pages.
+        // A salesman's car waits for approval; a dealership's goes live at once (owner, 2026-12-02:
+        // dealers get the same question). A private car is never asked.
+        if ((publishStatus === "pending_approval" || publishStatus === "available") && !profile?.dealer_id && !savedListing.new_car_model_id) {
           askSocialConsent({
             id: savedListing.id,
             title: [savedListing.year, savedListing.brand, savedListing.model].filter(Boolean).join(" "),
@@ -3301,6 +3331,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
         <div className="space-y-3">
           <BigNumber inputRef={inputRef} value={form.sellingPrice} onChange={(v) => set("sellingPrice", v)} prefix="RM" placeholder="e.g. 45,000" />
           <p className="text-xs text-gray-500">{t("carForm.whatBuyersSeeOnThe")}</p>
+          {canHidePrice && <HidePriceToggle checked={form.hidePrice} onChange={(v) => set("hidePrice", v)} t={t} />}
         </div>
       ) },
     { key: "cost", title: t("carForm.whatDidItCostYou"), skip: !!intakeDone || costHidden, required: !isNewCar && !costOptional, answered: !!form.basePrice, focus: "always",
@@ -4008,6 +4039,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
               />
             </div>
           </Field>
+          {canHidePrice && <HidePriceToggle checked={form.hidePrice} onChange={(v) => set("hidePrice", v)} t={t} />}
           {/* The manual "Original Price" input was removed here. A seller typing
               their own crossed-out "was" price is an anchor they invent, not a
               price the car was ever listed at — a misleading price indication

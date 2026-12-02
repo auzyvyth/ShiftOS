@@ -134,6 +134,16 @@ Rules must be re-checked on Apple / Google / Meta / TikTok pages before building
 - [ ] READY-11 Security review of the current Supabase security advisor results (see INFRA-6 and
   SECURITY-NOW item 2; include views added since INFRA-6). Warnings are not proof of a hole. Do first.
 
+## PRICE-HIDE: dealer can hide a car's price (owner, 2026-12-02)
+Built: `hide_price` on `car_listings`; `public_car_listings` returns no price / "was" price / hot deal / captions for a
+hidden car, so the price never leaves the database. Public pages show "Contact seller for price" (`src/utils/hiddenPrice.js`).
+- [ ] After midnight MYT, nobody live: apply `supabase/migrations/20261203a_hide_price.sql`, then flip `HIDE_PRICE_LIVE`
+  to true (hiddenPrice.js) in the same release. Check: `select hide_price from public_car_listings limit 1` works, and
+  anon still has select on the view.
+- Social queue: `get_social_queue` returns no price for a hidden car (same migration); until it is applied, do not post a hidden car.
+- Dealers now get the "feature your cars on Drevo's pages" question when they add a car (CarForm), as they already did on publish. Only the dealership OWNER is asked: `set_listing_social_consent` accepts `dealer_id = auth.uid()` only, so a manager/admin adding cars is not asked (needs a DB change + an owner call on whether staff may answer for the dealership).
+- [ ] Dealer Inventory rows do not show a "Price hidden" tag yet (the switch is in the edit form only).
+
 ## OPS-DAILY: daily check-up to Telegram + phone (owner, 2026-11-28)
 Built, QUEUED: `supabase/migrations/20261128b_ops_daily_checkup.sql` (`ops_daily_checkup()` + cron 23:30 UTC). Apply after midnight MYT,
 nobody live, then run `select ops_daily_checkup();` once as postgres and confirm the message lands; check `has_function_privilege('anon', ...)` is false.

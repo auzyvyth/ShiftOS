@@ -87,7 +87,7 @@ function conditionCounts(live) {
 
 // One line per year for copy: "2024: RM 274,000 to RM 287,000 (4 cars, 3,000 to 17,612 km)".
 export function yearLine(y) {
-  const price = y.minPrice == null ? "price on request" : span(y.minPrice, y.maxPrice, rm);
+  const price = y.minPrice == null ? "contact the seller for the price" : span(y.minPrice, y.maxPrice, rm);
   const n = (v) => Math.round(v).toLocaleString("en-MY");
   const kms = y.minKm == null ? "" : `, ${span(y.minKm, y.maxKm, n)} km`;
   return `${y.year}: ${price} (${y.count} ${y.count === 1 ? "car" : "cars"}${kms})`;

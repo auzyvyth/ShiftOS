@@ -13,6 +13,7 @@ import ContactGate from './ContactGate';
 import ViewProgressBar from './ViewProgressBar';
 import { useSavedCars } from '../hooks/useSavedCars';
 import { useCompare } from '../hooks/useCompare';
+import { HIDDEN_PRICE_CARD } from '../utils/hiddenPrice';
 import { calcMonthly } from '../utils/financing';
 
 const getAgeDays = (createdAt) => {
@@ -55,8 +56,8 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
   const model         = car.model || '';
   const variant       = car.variant || '';
   const year          = car.year || '';
-  const price         = car.selling_price || car.price || 0;
-  const originalPrice = car.original_price || null;
+  const price         = car.hide_price ? 0 : (car.selling_price || car.price || 0); // 0 = seller hid it (hiddenPrice.js)
+  const originalPrice = price ? (car.original_price || null) : null;
   const mileage       = car.mileage || car.odometer || null;
   const transmission  = car.transmission || null;
   const location      = car.state || car.location || null;
@@ -145,7 +146,7 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
   const interiorGrade = car.interior_grade || null;
   const hasGrade      = auctionGrade || interiorGrade;
 
-  const formattedPrice   = price ? 'RM ' + price.toLocaleString('en-MY') : 'P.O.R';
+  const formattedPrice   = price ? 'RM ' + price.toLocaleString('en-MY') : HIDDEN_PRICE_CARD;
   const monthly          = calcMonthly(price);
   const formattedMileage = mileage ? Number(mileage).toLocaleString('en-MY') + ' km' : null;
   const normalTx =
