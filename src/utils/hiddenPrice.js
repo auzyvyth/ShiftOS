@@ -7,11 +7,11 @@
 // a price; checked 2026-12-02), so every public surface shows ONE line for it:
 // HIDDEN_PRICE_TEXT. Never "RM 0", "P.O.R" or a monthly worked out from nothing.
 
-export const HIDDEN_PRICE_TEXT = 'Contact seller for price';
-export const HIDDEN_PRICE_TEXT_MS = 'Hubungi penjual untuk harga';
-export const HIDDEN_PRICE_SHORT = 'Contact for price';
+export const HIDDEN_PRICE_TEXT = 'Contact for enquiries'; // car page button (owner, 2026-12-02)
+export const HIDDEN_PRICE_TEXT_MS = 'Hubungi untuk pertanyaan';
+export const HIDDEN_PRICE_SHORT = 'Enquire'; // compact spots: car page top bar, gallery, compare, crawler lists
 // On a car CARD the word sits where the price is, in the price's red (owner, 2026-12-02).
-export const HIDDEN_PRICE_CARD = 'Contact';
+export const HIDDEN_PRICE_CARD = 'Enquire';
 
 export const hiddenPriceText = (lang) => (lang === 'ms' ? HIDDEN_PRICE_TEXT_MS : HIDDEN_PRICE_TEXT);
 

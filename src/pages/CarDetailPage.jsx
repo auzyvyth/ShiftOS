@@ -2273,7 +2273,7 @@ export default function CarDetailPage() {
         />
         {(() => {
           const desc = car
-            ? `${car.year} ${car.brand} ${car.model}${car.variant ? ` ${car.variant}` : ""}${chassisSuffix} for sale${car.state ? ` in ${car.state}` : ' in Malaysia'}. ${priceHidden ? "Contact the seller for the price" : `RM ${Number(car.selling_price).toLocaleString("en-MY")}`}. ${car.mileage ? `${Number(car.mileage).toLocaleString("en-MY")}km` : ""}${car.transmission ? `, ${car.transmission}` : ""}${car.fuel_type ? `, ${car.fuel_type}` : ""}. Listed on Drevo.`
+            ? `${car.year} ${car.brand} ${car.model}${car.variant ? ` ${car.variant}` : ""}${chassisSuffix} for sale${car.state ? ` in ${car.state}` : ' in Malaysia'}. ${priceHidden ? "Contact for enquiries" : `RM ${Number(car.selling_price).toLocaleString("en-MY")}`}. ${car.mileage ? `${Number(car.mileage).toLocaleString("en-MY")}km` : ""}${car.transmission ? `, ${car.transmission}` : ""}${car.fuel_type ? `, ${car.fuel_type}` : ""}. Listed on Drevo.`
             : "";
           const origin = typeof window !== 'undefined' ? window.location.origin : 'https://drevo.my';
           const img = car?.images?.[0] || `${origin}/og-marketplace.jpg`;
