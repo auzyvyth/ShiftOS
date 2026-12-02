@@ -23,7 +23,6 @@ const VENDOR_CHUNK = {
 	'lucide-react': 'vendor-ui', 'react-helmet': 'vendor-ui', 'react-i18next': 'vendor-ui',
 	'@dnd-kit/core': 'vendor-dnd', '@dnd-kit/sortable': 'vendor-dnd', '@dnd-kit/utilities': 'vendor-dnd',
 	recharts: 'vendor-charts',
-	jspdf: 'vendor-pdf',
 	xlsx: 'vendor-xlsx',
 };
 
