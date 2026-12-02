@@ -5542,6 +5542,8 @@
     "thatsAll_other": "Itu sahaja {{total}} kereta{{suffix}}.",
     "forThisSearch": " untuk carian ini",
     "chip": {
+      "upTo": "Sehingga {{p}}",
+      "fromPrice": "Dari {{p}}",
       "variant": "Varian: {{v}}",
       "any": "Mana-mana",
       "from": "Dari {{y}}",

@@ -5533,6 +5533,8 @@
     "thatsAll_other": "That's all {{total}} cars{{suffix}}.",
     "forThisSearch": " for this search",
     "chip": {
+      "upTo": "Up to {{p}}",
+      "fromPrice": "From {{p}}",
       "variant": "Variant: {{v}}",
       "any": "Any",
       "from": "From {{y}}",
