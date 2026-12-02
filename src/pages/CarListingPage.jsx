@@ -251,6 +251,36 @@ export default function CarListingPage() {
     return () => window.removeEventListener('resize', update);
   }, []);
 
+  // Desktop filter sidebar: its Search button must stay on screen (owner, 2026-12-02).
+  // The CSS max-height assumed the sidebar is already stuck, but at the top of the page it
+  // starts ~220px lower, so Search sat below the fold until you scrolled. Size it to the
+  // space it really has from where it starts now. Written to the element, no re-render.
+  const sidebarRef = useRef(null);
+  useEffect(() => {
+    if (!isWide) return;
+    let raf = 0;
+    const fit = () => {
+      raf = 0;
+      const el = sidebarRef.current;
+      if (!el) return;
+      const top = Math.max(el.getBoundingClientRect().top, 0);
+      el.style.maxHeight = `${Math.max(window.innerHeight - top - 20, 240)}px`;
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(fit); };
+    fit();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    // The header hides/shows on scroll and the sidebar's sticky top slides 0.28s after it.
+    const el = sidebarRef.current;
+    el?.addEventListener('transitionend', queue);
+    return () => {
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+      el?.removeEventListener('transitionend', queue);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [isWide]);
+
   useEffect(() => setSearchInput(q), [q]);
 
   // Search commits ONLY on submit (Enter / search-button), never per keystroke —
@@ -853,6 +883,7 @@ export default function CarListingPage() {
 
             {/* ── Filter sidebar — RIGHT side (desktop only) ── */}
             {isWide && <aside
+              ref={sidebarRef}
               className="cl-sidebar-desktop cl-sidebar-scroll"
               style={{ ...fpVars, width:'300px', flexShrink:0, background:'var(--fp-pg)', borderRadius:'18px', padding:'14px 12px 0', position:'sticky', top:'calc(var(--mh-h, 64px) + 88px)', transition:'top .28s ease', maxHeight:'calc(100vh - var(--mh-h, 64px) - 108px)', overflowY:'auto', boxShadow:'0 0 0 1px var(--fp-line)' }}
             >
