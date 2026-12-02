@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { MessageCircle } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useSiteProfile } from '../hooks/useSiteProfile';
 import { useCTAContext, buildWaUrl } from '../hooks/useCTAContext';
@@ -68,7 +67,7 @@ export default function StickyWhatsAppButton({ phoneNumber, message }) {
 
   return (
     <>
-      <motion.a
+      <a
         href={url}
         target="_blank"
         rel="noopener noreferrer"
@@ -78,17 +77,12 @@ export default function StickyWhatsAppButton({ phoneNumber, message }) {
           if (dealerId) { e.preventDefault(); setGateOpen(true); }
           else handleClick();
         }}
-        className="fixed bottom-6 right-6 z-50 flex items-center justify-center bg-[#25D366] text-white w-14 h-14 rounded-full shadow-2xl hover:shadow-[0_0_30px_rgba(37,211,102,0.5)] transition-shadow duration-300 group"
-        style={{ pointerEvents: visible ? 'auto' : 'none' }}
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.95 }}
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: visible ? 1 : 0, y: visible ? 0 : 20 }}
-        transition={{ duration: 0.3 }}
+        className="mo-fab fixed bottom-6 right-6 z-50 flex items-center justify-center bg-[#25D366] text-white w-14 h-14 rounded-full shadow-2xl hover:shadow-[0_0_30px_rgba(37,211,102,0.5)] group"
+        style={{ pointerEvents: visible ? 'auto' : 'none', opacity: visible ? 1 : 0, translate: visible ? '0 0' : '0 20px' }}
         aria-hidden={!visible}
       >
         <MessageCircle className="w-6 h-6 group-hover:rotate-12 transition-transform duration-300" />
-      </motion.a>
+      </a>
       <ContactGate
         open={gateOpen}
         onClose={() => setGateOpen(false)}

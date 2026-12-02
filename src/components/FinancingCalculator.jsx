@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { Calculator, RefreshCw, MessageCircle, Search, Download, ChevronDown, SlidersHorizontal } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -823,12 +822,8 @@ const FinancingCalculator = ({
               {/* Monthly installment hero */}
               <div style={{ textAlign: 'center', padding: '16px 0 18px', borderBottom: `1px solid ${c.divider}`, marginBottom: 14 }}>
                 <p style={{ color: '#6b7280', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 6px' }}>Monthly Installment</p>
-                <motion.div
-                  key={isValid ? fmt(monthly, 2) : 'invalid'}
-                  initial={{ scale: 0.92, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                >
+                {/* Keyed on the figure, so each new monthly pops in (CSS, index.css .mo-pop). */}
+                <div key={isValid ? fmt(monthly, 2) : 'invalid'} className="mo-pop">
                   <p style={{ color: isValid ? c.monthly : '#9ca3af', fontSize: 38, fontWeight: 800, margin: 0, lineHeight: 1 }}>
                     {isValid ? <>
                       <span style={{ fontSize: 16, color: '#9ca3af', fontWeight: 600, marginRight: 3 }}>RM</span>
@@ -836,7 +831,7 @@ const FinancingCalculator = ({
                       <span style={{ fontSize: 14, color: '#9ca3af', fontWeight: 500, marginLeft: 3 }}>/mo</span>
                     </> : '—'}
                   </p>
-                </motion.div>
+                </div>
               </div>
 
               {/* Breakdown rows — compact default: deposit, full price, interest */}

@@ -464,3 +464,25 @@ img[src*="car-images"][src*=".png"]:not(:where(.keep-alpha img)) {
    the rule above draws a white box on its grey stage (2026-11-26). The opt-out sits in
    :where() so it adds NO specificity: a plain :not(.keep-alpha img) outranked the hero's
    own `.aph .aph-pic img.aph-car { background: transparent }` and brought the box back. */
+
+/* MOTION-CSS (2026-12-02): the buyer pages' small animations, in CSS instead of
+   framer-motion, so a buyer opening a car no longer downloads that library
+   (~42 KB gz). .mo-pop = a number popping in (the calculator's monthly; key the
+   element on its value to replay it). .mo-rise = a block sliding up into place.
+   .mo-fab = the round WhatsApp button (fades/slides in, grows on hover).
+   .mo-expand = an open/close panel (grid 0fr -> 1fr animates to its real height). */
+@keyframes mo-pop { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes mo-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.mo-pop { animation: mo-pop 0.32s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+.mo-rise { animation: mo-rise 0.4s ease-out both; }
+.mo-rise-2 { animation: mo-rise 0.4s ease-out 0.1s both; }
+.mo-fab { transition: opacity 0.3s ease, translate 0.3s ease, scale 0.2s ease, box-shadow 0.3s ease; }
+@media (hover: hover) { .mo-fab:hover { scale: 1.1; } }
+.mo-fab:active { scale: 0.95; }
+.mo-expand { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.3s ease, opacity 0.3s ease; }
+.mo-expand[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
+.mo-expand > * { overflow: hidden; min-height: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .mo-pop, .mo-rise, .mo-rise-2 { animation: none; }
+  .mo-fab, .mo-expand { transition: none; }
+}
