@@ -11,6 +11,7 @@ import { supabase, publicClient } from '../supabaseClient';
 import { usePriceMode } from '../utils/priceMode';
 import { useCardSize } from '../utils/cardSize';
 import { trackEvent } from '../utils/analytics';
+import { visitSource } from '../utils/refTracking';
 import { cleanSearchText, activeFilterKeys, searchKey } from '../utils/searchTracking';
 import { chassisSearch } from '../utils/chassisCodes';
 import { useMarketplaceTracking } from '../hooks/useMarketplaceTracking';
@@ -480,7 +481,7 @@ export default function CarListingPage() {
     const key = 'sv_fired_main';
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key,'1');
-    trackEvent(supabase,'store_visit',{ dealer_id:null, metadata:{ source:'organic' } });
+    trackEvent(supabase,'store_visit',{ dealer_id:null, metadata:{ source: visitSource() } });
   }, []); // eslint-disable-line
 
   const hasFilters = brand||bodyType||transmission||state||minPrice||maxPrice||financing||yearFrom||yearTo||q||condition||mileageMax||hotDeals||fuelType||colour||sellerType||model||variant;

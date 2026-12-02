@@ -19,6 +19,11 @@ const UA_RULES = [
   [/messenger|fban\/messenger|orca-android/i, "messenger"],
   [/fban|fbav|fb_iab|fbios|\[fb/i, "facebook"],
   [/bytedancewebview|musical_ly|tiktok|trill|ttwebview|aweme/i, "tiktok"],
+  // Threads' in-app browser calls itself "Barcelona" (its code name).
+  [/barcelona/i, "threads"],
+  // The Google app (iPhone "GSA/", Android "GoogleApp") opens search results
+  // and Discover inside itself and sends no referrer: that visit is Google.
+  [/\bgsa\/|googleapp/i, "google"],
   [/whatsapp/i, "whatsapp"],
   [/telegram/i, "telegram"],
   [/\bline\//i, "line"],
@@ -29,6 +34,9 @@ const UA_RULES = [
 ];
 
 const REFERRER_RULES = [
+  // AI answers first: gemini.google.com would otherwise read as Google search.
+  [/(^|\.)(chatgpt\.com|chat\.openai\.com|perplexity\.ai|gemini\.google\.com|copilot\.microsoft\.com|claude\.ai|meta\.ai)$/i, "ai"],
+  [/(^|\.)(threads\.net|threads\.com|l\.threads\.com)$/i, "threads"],
   [/(^|\.)(facebook\.com|fb\.com|fb\.me|m\.facebook\.com|l\.facebook\.com|lm\.facebook\.com)$/i, "facebook"],
   [/(^|\.)(instagram\.com|l\.instagram\.com)$/i, "instagram"],
   [/(^|\.)(tiktok\.com)$/i, "tiktok"],
@@ -36,7 +44,8 @@ const REFERRER_RULES = [
   [/(^|\.)(whatsapp\.com|wa\.me|chat\.whatsapp\.com)$/i, "whatsapp"],
   [/(^|\.)(t\.me|telegram\.org|telegram\.me)$/i, "telegram"],
   [/(^|\.)(line\.me)$/i, "line"],
-  [/(^|\.)(google\.[a-z.]+|bing\.com|search\.yahoo\.com|duckduckgo\.com)$/i, "google"],
+  [/(^|\.)(google\.[a-z.]+)$/i, "google"],
+  [/(^|\.)(bing\.com|search\.yahoo\.com|yahoo\.com|duckduckgo\.com|ecosia\.org|baidu\.com|yandex\.[a-z]+|search\.brave\.com)$/i, "search"],
 ];
 
 /**
@@ -86,12 +95,21 @@ export const CHANNEL_META = {
   wechat:      { label: "WeChat",      color: "#07C160" },
   snapchat:    { label: "Snapchat",    color: "#FFFC00" },
   xiaohongshu: { label: "RED (Xiaohongshu)", color: "#FF2442" },
+  threads:     { label: "Threads",     color: "#111111" },
   google:      { label: "Google",      color: "#4285F4" },
+  search:      { label: "Other search", color: "#64748b" },
+  ai:          { label: "AI answers",  color: "#10a37f" },
   copy:        { label: "Copied link", color: "#6b7280" },
   share:       { label: "Shared link", color: "#a78bfa" },
   sticker:     { label: "Window sticker", color: "#6b7280" },
   direct:      { label: "Direct",      color: "#94a3b8" },
 };
+
+// TRACK-REAL: which channels are ORGANIC (found us on their own, nobody sent
+// them a link). Google + other search + AI answers. Everything else is either a
+// seller's link (social / share / sticker) or unknown. The console's "Organic
+// by seller" report uses the same list (platform_traffic_by_seller, SQL).
+export const ORGANIC_CHANNELS = ["google", "search", "ai"];
 
 export const channelMeta = (key) =>
   CHANNEL_META[key] || { label: key ? key[0].toUpperCase() + key.slice(1) : "Direct", color: "#94a3b8" };

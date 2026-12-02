@@ -46,6 +46,7 @@ Applied state of migrations is NOT in git: check the live DB (`to_regclass`, `pg
 | Accounts | "Set up by me" tag, "last active" counts sign-ins and Live (migrations `20261129a`, `20261129b`) | `platform/AccountsTab.jsx` | |
 | SEC-3 / SEC-12 | Car documents moved out of the public bucket; purchase tracker matches only a verified sign-in | `get_public_doc_leftovers()`, `20261126a`, `20261126b` | Owner still presses "Move to private storage" in /platform Safety > Posture (TODO SECURITY-NOW item 1) |
 | Tripwires | Decoy objects that alarm on a touch | TODO.md SECURITY-NOW item 3 | This repo is PUBLIC: never name them outside TODO's own wording |
+| TRACK-REAL | Traffic counts people, not machines, and says honestly where each visit came from; "organic by seller" report | Source read once at boot (`src/main.jsx` -> `captureRef`); sources `src/utils/detectChannel.js` (`ORGANIC_CHANNELS` = google, search, ai); bot drop + coarse device in `api/track.js` via `lib/visitorClass.js`; 3s repeat guard in `src/utils/analytics.js`; `visitSource()` on store_visit; report `platform_traffic_by_seller()`, migration `20261203b`; `npm run test:analytics` | Never store the full User-Agent, the IP or a fingerprint: only `metadata.dev` (m/t/d). `store_visit` "organic" now means search/AI only; no signal = "unknown". STAGING; migration QUEUED |
 | Dependabot | `i18next` 24 -> 26.7.2 fixed one advisory; the rest are listed in TODO | `package.json` | Review in the next dependency pass |
 
 ## Edge functions and API

@@ -12,6 +12,7 @@ import GoogleOneTapSlot from '../components/GoogleOneTapSlot';
 import { useCTAContext } from '../hooks/useCTAContext';
 import { supabase, publicClient } from '../supabaseClient';
 import { trackEvent } from '../utils/analytics';
+import { visitSource } from '../utils/refTracking';
 import { chassisSearch } from '../utils/chassisCodes';
 import { readCache, writeCache } from '../utils/localCache';
 import { PRICE_STEPS } from '../components/PriceDrumPicker';
@@ -152,7 +153,7 @@ export default function MarketplacePage() {
     const key = 'sv_fired_main';
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key, '1');
-    trackEvent(supabase, 'store_visit', { dealer_id: null, metadata: { source: 'organic' } });
+    trackEvent(supabase, 'store_visit', { dealer_id: null, metadata: { source: visitSource() } });
   }, []);
 
   /* ── Hero rows: "All Cars"/"Hot Deals" + "MPV" — fetched eagerly on mount

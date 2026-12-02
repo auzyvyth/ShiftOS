@@ -16,6 +16,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { applyCors } from '../lib/cors.js';
 import { cleanEvent, slugAllowed } from '../lib/analyticsEvent.js';
+import { isBotUA, deviceClass } from '../lib/visitorClass.js';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://lemdkdizdlcirhbzqlos.supabase.co';
 
@@ -28,6 +29,12 @@ export default async function handler(req, res) {
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = null; } }
   const row = cleanEvent(body);
+  // TRACK-REAL: machines (crawlers that render pages, link previews, speed tests,
+  // headless browsers) are not visitors. Dropped before any DB work, so they cost
+  // nothing. Real visitors carry only a coarse device class, never the UA itself.
+  const ua = req.headers['user-agent'];
+  if (row && isBotUA(ua)) return res.status(204).end();
+  if (row) row.metadata = { ...(row.metadata || {}), dev: deviceClass(ua) };
   if (!row || !key) {
     if (!key) console.error('[api/track] SUPABASE_SERVICE_ROLE_KEY not set');
     return res.status(204).end();
