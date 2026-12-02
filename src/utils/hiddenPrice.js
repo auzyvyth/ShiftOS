@@ -10,6 +10,8 @@
 export const HIDDEN_PRICE_TEXT = 'Contact seller for price';
 export const HIDDEN_PRICE_TEXT_MS = 'Hubungi penjual untuk harga';
 export const HIDDEN_PRICE_SHORT = 'Contact for price';
+// On a car CARD the word sits where the price is, in the price's red (owner, 2026-12-02).
+export const HIDDEN_PRICE_CARD = 'Contact';
 
 export const hiddenPriceText = (lang) => (lang === 'ms' ? HIDDEN_PRICE_TEXT_MS : HIDDEN_PRICE_TEXT);
 

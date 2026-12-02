@@ -76,7 +76,7 @@ import { apiUrl } from "../utils/apiUrl";
 import { sellerWaUrl, hasWhatsApp, hasPhone } from "../utils/sellerWhatsApp";
 import { useMarketplaceTracking } from "../hooks/useMarketplaceTracking";
 import { calcMonthly } from "../utils/financing";
-import { HIDDEN_PRICE_TEXT, HIDDEN_PRICE_SHORT } from "../utils/hiddenPrice";
+import { HIDDEN_PRICE_TEXT, HIDDEN_PRICE_SHORT, HIDDEN_PRICE_CARD } from "../utils/hiddenPrice";
 import { estimateRoadTax } from "../utils/roadTax";
 import SellerFeedback from "../components/feedback/SellerFeedback";
 import BuyerChat, { openContactSheet } from "../components/chat/BuyerChat";
@@ -95,12 +95,12 @@ const fmtPrice = (n) => `RM ${fmt(n)}`;
 const priceOrHidden = (n) => (Number(n) > 0 ? fmtPrice(n) : HIDDEN_PRICE_SHORT);
 
 // PRICE-HIDE: where the price would be, a button that opens the page's one Contact
-// sheet (WhatsApp / chat / call, BuyerChat). Ink, not red: Book a Viewing is the red one.
-function ContactForPriceButton({ listingId, th, style }) {
+// sheet (WhatsApp / chat / call, BuyerChat). Red, the same fill as Book a Viewing (owner, 2026-12-02).
+function ContactForPriceButton({ listingId, style }) {
   return (
-    <button type="button" onClick={() => openContactSheet(listingId)}
-      style={{ display:'inline-flex', alignItems:'center', gap:8, padding:'11px 18px', borderRadius:12, border:0,
-        background: th.text, color: th.card, fontFamily:'var(--xd-font-body)', fontSize:15, fontWeight:700,
+    <button type="button" className="xd-crimson-fill" onClick={() => openContactSheet(listingId)}
+      style={{ display:'inline-flex', alignItems:'center', justifyContent:'center', gap:8, padding:'13px 22px', borderRadius:10, border:0,
+        background:'#dc2626', color:'#fff', fontFamily:'var(--xd-font-body)', fontSize:15, fontWeight:700, letterSpacing:'0.02em',
         cursor:'pointer', lineHeight:1.1, ...style }}>
       <MessageSquare size={17} />
       {HIDDEN_PRICE_TEXT}
@@ -1043,7 +1043,7 @@ function SellerStrip({ cars, title, th, small = false }) {
         {cars.map((c) => {
           const img   = cdnImg(Array.isArray(c.images) ? c.images[0] : null, 400, 70);
           const name  = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
-          const price = c.selling_price ? (c.is_model_card ? "From RM " : "RM ") + Number(c.selling_price).toLocaleString("en-MY") : HIDDEN_PRICE_SHORT;
+          const price = c.selling_price ? (c.is_model_card ? "From RM " : "RM ") + Number(c.selling_price).toLocaleString("en-MY") : HIDDEN_PRICE_CARD;
           return (
             <button key={c.id} className="cdp-ss-card" onClick={() => go(c)} style={{ flexShrink: 0, scrollSnapAlign: "start", textAlign: "left", background: th.card, border: `1px solid ${th.border}`, borderRadius: 12, overflow: "hidden", cursor: "pointer", padding: 0, fontFamily: "var(--xd-font-body)" }}>
               <div style={{ position: "relative", aspectRatio: "4 / 3", background: th.card2 }}>
@@ -2674,7 +2674,7 @@ export default function CarDetailPage() {
             <p style={{ fontSize:14, lineHeight:1.4, color: th.textSec, margin:'6px 0 0' }}>{sellerHeadline}</p>
           )}
           {priceHidden ? (
-            <ContactForPriceButton listingId={car.id} th={th} style={{ marginTop: 12 }} />
+            <ContactForPriceButton listingId={car.id} style={{ marginTop: 12 }} />
           ) : (
           <p style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:'2.4rem', color: th.text, lineHeight:1, margin:'10px 0 0', fontVariantNumeric:'tabular-nums' }}>
             {priceOrHidden(shownPrice)}
@@ -3202,7 +3202,7 @@ export default function CarDetailPage() {
               </div>
               <div className="cdp-d-price">
                 {priceHidden ? (
-                  <ContactForPriceButton listingId={car.id} th={th} />
+                  <ContactForPriceButton listingId={car.id} />
                 ) : (
                 <p style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: "clamp(2.2rem,3vw,2.8rem)", color: th.text, lineHeight: 1, margin: 0, fontVariantNumeric: "tabular-nums" }}>{priceOrHidden(shownPrice)}</p>
                 )}

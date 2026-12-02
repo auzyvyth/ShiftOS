@@ -13,7 +13,7 @@ import ContactGate from './ContactGate';
 import ViewProgressBar from './ViewProgressBar';
 import { useSavedCars } from '../hooks/useSavedCars';
 import { useCompare } from '../hooks/useCompare';
-import { HIDDEN_PRICE_SHORT } from '../utils/hiddenPrice';
+import { HIDDEN_PRICE_CARD } from '../utils/hiddenPrice';
 import { calcMonthly } from '../utils/financing';
 
 const getAgeDays = (createdAt) => {
@@ -146,7 +146,7 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
   const interiorGrade = car.interior_grade || null;
   const hasGrade      = auctionGrade || interiorGrade;
 
-  const formattedPrice   = price ? 'RM ' + price.toLocaleString('en-MY') : HIDDEN_PRICE_SHORT;
+  const formattedPrice   = price ? 'RM ' + price.toLocaleString('en-MY') : HIDDEN_PRICE_CARD;
   const monthly          = calcMonthly(price);
   const formattedMileage = mileage ? Number(mileage).toLocaleString('en-MY') + ' km' : null;
   const normalTx =
