@@ -3801,7 +3801,18 @@
     "addingPriceList": "We're adding the {{brand}} price list. You can make cards as soon as it's in.",
     "whichModel": "Which {{brand}} model?",
     "fromPrice": "from {{price}}",
-    "priceBasisNote": "{{basis}} You can't change it: it's {{brand}}'s price, and Drevo updates it for every advisor."
+    "priceBasisNote": "{{basis}} You can't change it: it's {{brand}}'s price, and Drevo updates it for every advisor.",
+    "err": {
+      "noPrice": "There is no official price for your area yet. Drevo will add it soon.",
+      "wrongBrand": "This model is not from the brand on your profile. Change your brand in Settings > New cars.",
+      "unavailable": "This model was just taken off the price list. Pick another one.",
+      "noPhotos": "Drevo has no photos for this model yet. Tap Use my own and add yours.",
+      "already": "This model is already on your page.",
+      "cap": "You have reached your plan's limit of live cars. Mark a sold car as Sold, or upgrade to Premium to list more.",
+      "plan": "Your plan has ended, so new cars can't go up right now. Activate your plan to add more.",
+      "signIn": "You were signed out. Sign in again and try once more.",
+      "generic": "Couldn't save. Check your connection and try again."
+    }
   },
   "newCarInfo": {
     "variant": "Variant",
