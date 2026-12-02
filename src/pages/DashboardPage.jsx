@@ -1349,10 +1349,22 @@ export default function DashboardPage() {
     supabase.from('profiles').update({ onboarding_complete: true }).eq('id', userId)
       .then(({ error }) => { if (error) console.warn('onboarding_complete not saved', error.message); });
     setOnboardingDismissed(true);
-    setOnboardingToast(true);
+    // Show the toast once per account on this device. The profile row in memory is not
+    // refreshed after the save above, so without this it came back on every visit.
+    const seenKey = `xd_setup_done_toast_${userId}`;
+    let seen = false;
+    try { seen = localStorage.getItem(seenKey) === '1'; localStorage.setItem(seenKey, '1'); } catch { /* private mode */ }
+    if (!seen) setOnboardingToast(true);
+  }, [allOnboardingDone]);
+
+  // The hide timer lives on its OWN effect (2026-12-02: "Setup complete! won't go away").
+  // It used to be the cleanup of the effect above, so when the checklist flickered to
+  // not-done (e.g. listings reloading) the cleanup cancelled the timer and the toast stayed.
+  useEffect(() => {
+    if (!onboardingToast) return;
     const id = setTimeout(() => setOnboardingToast(false), 5000);
     return () => clearTimeout(id);
-  }, [allOnboardingDone]);
+  }, [onboardingToast]);
 
   const copyStorefrontOnboarding = () => {
     const url = profile?.subdomain ? buildStorefrontUrl(profile.subdomain) : 'https://drevo.my';
@@ -1840,12 +1852,16 @@ export default function DashboardPage() {
 
         {/* ── Congrats toast ── */}
         {onboardingToast && (
-          <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 99, background: '#fff', border: '1px solid rgba(34,197,94,0.3)', borderRadius: 12, padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 10, boxShadow: '0 8px 32px rgba(0,0,0,0.5)', fontFamily: "system-ui,sans-serif", animation: 'slideUp 0.3s ease' }}>
+          <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 99, background: '#fff', borderRadius: 16, padding: '14px 14px 14px 18px', display: 'flex', alignItems: 'center', gap: 10, boxShadow: '0 8px 32px rgba(17,24,39,0.14)', animation: 'slideUp 0.3s ease' }}>
             <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0" />
             <div>
               <p style={{ fontSize: 13, fontWeight: 600, color: color.ink, margin: 0 }}>Setup complete!</p>
               <p style={{ fontSize: 12, color: color.textMuted, margin: 0 }}>Your storefront is fully configured.</p>
             </div>
+            <button type="button" onClick={() => setOnboardingToast(false)} aria-label="Close"
+              style={{ background: 'none', border: 'none', color: color.textMuted, cursor: 'pointer', padding: 4, marginLeft: 4, display: 'flex' }}>
+              <X className="w-4 h-4" />
+            </button>
           </div>
         )}
 
