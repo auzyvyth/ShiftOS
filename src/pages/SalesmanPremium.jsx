@@ -24,6 +24,7 @@ import { PRIVATE_CAR_LIMIT, isPrivateLimitError, statusAfterWrite } from "../uti
 import { useHideOnScroll } from "../hooks/useHideOnScroll";
 import { placeTourCard } from "../utils/tourPlacement";
 import { isCovered, firstVisible } from "../utils/tourCover";
+import { useTrackedRect } from "../hooks/useTrackedRect";
 import { warmChunks } from "../utils/warmChunks";
 import { mergePendingTag } from "../utils/pendingTag";
 import { normalizePhone, toPlus60, isValidMyPhone, MY_PHONE_ERROR } from "../lib/phone";
@@ -965,7 +966,10 @@ export default function SalesmanPremium() {
  const [tourCardH, setTourCardH] = useState(240);
  // Tab the user was on when the tour started, so finishing puts them back.
  const tourReturnTab = useRef("dashboard");
- const [tourTarget, setTourTarget] = useState(null);
+ // Which control the ring is on (a CSS selector). The ring's box is tracked every
+ // frame by useTrackedRect, so it follows scrolls, sliding drawers and layout shifts.
+ const [ringSel, setRingSel] = useState(null);
+ const tourTarget = useTrackedRect(ringSel, tourStep !== null);
  // The auto-start below must fire ONCE per mount. Without this guard anything
  // that re-runs the bootstrap effect drags the tour back to step 0.
  const tourAutoStarted = useRef(false);
@@ -1921,32 +1925,18 @@ export default function SalesmanPremium() {
  prevTourMode.current = tourMode;
  // Closing the drawer on "tour over" is for the sidebar tour, which opened it. An intro that ended
  // BECAUSE the seller opened the menu must leave that menu open.
- if (tourStep === null) { setTourTarget(null); if (was !== "poster" && !(was && was !== "main")) setMobileNavOpen(false); return; }
+ if (tourStep === null) { setRingSel(null); if (was !== "poster" && !(was && was !== "main")) setMobileNavOpen(false); return; }
  if (tourMode && tourMode !== "main") {
  // A tab intro rings things INSIDE the page, so the page may have to
  // scroll to show them. Scroll only when the target is outside the clear
- // band (below the header, above the button bar), and follow every scroll
- // after that so the ring and bubble stay glued to the control.
+ // band (below the header, above the button bar). Following the control
+ // after that is useTrackedRect's job (every frame), not a scroll listener.
  const st = introSteps[tourStep];
  setMobileNavOpen(false);
  st?.onEnter?.();
- let frame = 0;
  let poll = 0;
- let sel = null;
  let cancelled = false;
  const visible = (q) => { const el = document.querySelector(q); return el && el.getBoundingClientRect().height > 0 ? el : null; };
- // Something else drawn over the target (the sticky top bar): a fixed
- // "72px from the top" guess let the ring land on the header's logout
- // button while the real ··· sat underneath it (2026-10-18). The tour's own
- // layers don't count; the ring ignores taps, the bubble is marked.
- const covered = isCovered;
- const measure = () => {
- cancelAnimationFrame(frame);
- frame = requestAnimationFrame(() => {
- const el = sel && document.querySelector(sel);
- setTourTarget(el ? el.getBoundingClientRect() : null);
- });
- };
  // The best target may only appear after onEnter re-renders (and the lazy
  // handover board loads), so give it up to ~0.6s before using a fallback.
  const settle = (tries) => {
@@ -1954,41 +1944,35 @@ export default function SalesmanPremium() {
  const best = st.targets[0];
  const found = visible(best) ? best : tries <= 0 ? st.targets.find(visible) : null;
  if (!found) { poll = requestAnimationFrame(() => settle(tries - 1)); return; }
- sel = found;
- const el = document.querySelector(sel);
+ const el = document.querySelector(found);
  const r = el.getBoundingClientRect();
- if (!st.noScroll && (r.top < 72 || r.bottom > window.innerHeight - TOUR_BAR_H - 24 || covered(el))) {
+ // Something else drawn over the target (the sticky top bar) also counts as
+ // out of view: a fixed "72px from the top" guess once ringed the logout button.
+ if (!st.noScroll && (r.top < 72 || r.bottom > window.innerHeight - TOUR_BAR_H - 24 || isCovered(el))) {
  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
  el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
  }
- measure();
+ setRingSel(found);
  };
- setTourTarget(null);
+ setRingSel(null);
  settle(36);
- document.addEventListener("scroll", measure, { capture: true, passive: true });
- window.addEventListener("resize", measure);
- return () => {
- cancelled = true;
- cancelAnimationFrame(frame);
- cancelAnimationFrame(poll);
- document.removeEventListener("scroll", measure, { capture: true });
- window.removeEventListener("resize", measure);
- };
+ return () => { cancelled = true; cancelAnimationFrame(poll); };
  }
  const tab = tourTabs[tourStep];
- if (!tab) { setTourTarget(null); setMobileNavOpen(false); return; }
+ if (!tab) { setRingSel(null); setMobileNavOpen(false); return; }
  if (isMobile) setMobileNavOpen(true);
- const measure = () => {
- const el = document.querySelector(`[data-tour-id="${tab}"]`);
- setTourTarget(el ? el.getBoundingClientRect() : null);
- };
+ const sel = `[data-tour-id="${tab}"]`;
+ setRingSel(sel);
  // On a phone the tour's button bar is pinned over the bottom of the
  // screen, and the last links (Outreach, Settings) sit right under it.
  // Scroll the drawer so the link lands above the bar. The drawer pads its
  // bottom by the bar height while the tour runs (renderMobileNav), so even
- // the last link has room to rise.
- const bringIntoView = () => {
- const el = document.querySelector(`[data-tour-id="${tab}"]`);
+ // the last link has room to rise. The drawer mounts in this same commit on
+ // step 1, so wait a frame for it. Do NOT add mobileNavOpen to the deps: with
+ // no tour running, the early return above closes the drawer, so every tap on
+ // the menu button would open and instantly shut it (2026-10-18, live on prod).
+ const raf = requestAnimationFrame(() => {
+ const el = document.querySelector(sel);
  const drawer = document.querySelector("[data-tour-drawer]");
  if (isMobile && el && drawer) {
  const clearLine = window.innerHeight - TOUR_BAR_H - 24;
@@ -1996,24 +1980,8 @@ export default function SalesmanPremium() {
  if (r.bottom > clearLine) drawer.scrollTop += r.bottom - clearLine;
  else if (r.top < 12) drawer.scrollTop -= 12 - r.top;
  }
- measure();
- };
- // The drawer mounts in this same commit on step 1, so wait a frame for it,
- // then hook its scroll. Do NOT add mobileNavOpen to the deps: with no tour
- // running, the early return above closes the drawer, so every tap on the
- // menu button would open and instantly shut it (2026-10-18, live on prod).
- let drawer = null;
- const raf = requestAnimationFrame(() => {
- bringIntoView();
- drawer = document.querySelector("[data-tour-drawer]");
- drawer?.addEventListener("scroll", measure, { passive: true });
  });
- window.addEventListener("resize", measure);
- return () => {
- cancelAnimationFrame(raf);
- drawer?.removeEventListener("scroll", measure);
- window.removeEventListener("resize", measure);
- };
+ return () => cancelAnimationFrame(raf);
  }, [tourStep, tourMode, introSteps, isMobile, tourCardH, tourTabsKey]);
 
  const handleLogout = async () => {
@@ -6897,7 +6865,7 @@ export default function SalesmanPremium() {
  }, [tourStep, tourMode, introSteps]);
  useEffect(() => {
  if (mobileNavOpen && tourStep !== null && tourMode && tourMode !== "main") {
- setTourStep(null); setTourMode(null); setTourTarget(null); setTourHidden(false);
+ setTourStep(null); setTourMode(null); setRingSel(null); setTourHidden(false);
  }
  }, [mobileNavOpen, tourStep, tourMode]);
 
@@ -7081,13 +7049,13 @@ export default function SalesmanPremium() {
  markIntroSeen(tourMode);
  setTourStep(null);
  setTourMode(null);
- setTourTarget(null);
+ setRingSel(null);
  return;
  }
  markMainTourSeen();
  setTourStep(null);
  setTourMode(null);
- setTourTarget(null);
+ setRingSel(null);
  // The tour walked the user across 13 tabs; finishing or skipping should not
  // strand them on Settings, scrolled to the invite box.
  switchTab(tourReturnTab.current || "dashboard", { replace: true });
@@ -7225,7 +7193,7 @@ export default function SalesmanPremium() {
  step so it re-pops at the new link instead of sliding across the screen.
  An intro step still waiting for its target shows nothing yet, rather than
  flashing a centred card that then jumps to the control. */}
- {(isWelcome || tourMode === "main" || tourTarget) && <div
+ {(isWelcome || tourTarget) && <div
  key={`bubble-${tourMode}-${tourStep}`}
  ref={tourCardRef}
  data-tour-layer=""
