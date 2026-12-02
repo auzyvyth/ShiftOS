@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../supabaseClient';
 import { useModalHistory } from '../../hooks/useModalHistory';
-import { markStarterTask } from '../../utils/starterTasks';
+import { markNewsSeen, seenOnDevice } from './newsSeen';
 import { OPS_WHATSAPP } from '../../utils/planConfig';
 import { PREMIUM_PRICE, SaveQrButton } from '../premium/PremiumPayBox';
 
@@ -59,10 +59,10 @@ export default function MotionPosterNews({ userId, profile, isPremium, blocked, 
   // this visit is its visit.
   const lookPending = useRef(null);
   if (profile && lookPending.current === null) lookPending.current = !profile.starter_tasks?.[LOOK_SEEN_KEY];
-  const want = !!userId && !!profile && (forced || (!seen && lookPending.current === false)) && !blocked;
-
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState(false);
+  const want = !!userId && !!profile && (forced || (!seen && !done && !seenOnDevice(userId, seenKey) && lookPending.current === false)) && !blocked;
+
   const [step, setStep] = useState('intro'); // intro | pay | paid
   const [offer, setOffer] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -76,9 +76,14 @@ export default function MotionPosterNews({ userId, profile, isPremium, blocked, 
     return () => clearTimeout(id);
   }, [want, open, done]);
 
+  // Seen = it was on screen 1.5s (closing the app counts) OR it was closed, however fast.
+  const markSeen = () => {
+    if (forced || seen) return;
+    markNewsSeen(userId, seenKey, profile?.starter_tasks);
+  };
   useEffect(() => {
-    if (!open || forced || seen) return undefined;
-    const id = setTimeout(() => { markStarterTask(userId, seenKey, profile?.starter_tasks); }, 1500);
+    if (!open) return undefined;
+    const id = setTimeout(markSeen, 1500);
     return () => clearTimeout(id);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -98,7 +103,7 @@ export default function MotionPosterNews({ userId, profile, isPremium, blocked, 
   }, [open]);
 
   // `done` stops it reopening in this visit (the profile in memory still says unseen).
-  const close = () => { setOpen(false); setDone(true); };
+  const close = () => { markSeen(); setOpen(false); setDone(true); };
   useModalHistory(open, close);
 
   const startTrial = async () => {
