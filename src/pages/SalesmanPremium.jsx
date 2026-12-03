@@ -43,6 +43,7 @@ import { compressImageFile } from "../utils/compressImage";
 import CoverAdjuster from "../components/premium/CoverAdjuster";
 import { chosenPageColor, pagePalette, cleanHex, PAGE_COLOR_DEFAULT } from "../utils/pageAccent";
 import PremiumLookNews from "../components/news/PremiumLookNews";
+import { seedBrandCards } from "../utils/seedBrandCards";
 import MotionPosterNews from "../components/news/MotionPosterNews";
 import MotionPosterGuide from "../components/news/MotionPosterGuide";
 import HeroPhotoCard from "../components/premium/HeroPhotoCard";
@@ -69,6 +70,7 @@ const loadPostSaleBoard = () => import("../components/postsale/PostSaleBoard");
 const PostSaleBoard = React.lazy(loadPostSaleBoard);
 const loadDashboardTab = () => import("./salesmanPremium/DashboardTab");
 const DashboardTab = React.lazy(loadDashboardTab);
+const LISTING_SELECT = "id, slug, year, brand, model, variant, selling_price, original_price, base_price, purchase_price, status, images, colour, mileage, transmission, fuel_type, body_type, features, options, specs, city, state, condition, engine_cc, horsepower, cylinders, doors, seats, fuel_consumption, created_at, included_services, included_services_cost, recon_cost, sold_at, commission_amount, rejection_reason, is_recon, auction_grade, interior_grade, import_country, auction_house, local_reg_date, chassis_status, damage_map, video_url, car_documents, registration_date, plate_number, vin_number, previous_owners, road_tax_expiry, loan_eligible, payment_type, warranty_months, deposit_amount, new_car_model_id, new_car_unit";
 const loadListingsTab = () => import("./salesmanPremium/ListingsTab");
 const ListingsTab = React.lazy(loadListingsTab);
 // Shared with SalesmanLite — see src/components/CarDetailPopup.jsx.
@@ -779,6 +781,8 @@ export default function SalesmanPremium() {
  // Starter tasks. Session-only hide: the card renders its own finished state
  // once all three are done, so it does not need a persisted dismissal.
  const [listingsLoaded, setListingsLoaded] = useState(false);
+ const [lookNewsOpen, setLookNewsOpen] = useState(false);
+ const [posterNewsOpen, setPosterNewsOpen] = useState(false);
  const [starterHidden, setStarterHidden] = useState(false);
 
  // Same bug Lite had (LITE-STARTER-1): starterHidden was component state with
@@ -958,6 +962,7 @@ export default function SalesmanPremium() {
  const [tourMode, setTourMode] = useState(null);
  // An intro whose control is under a pop-up / the side menu hides itself and comes back when it clears.
  const [tourHidden, setTourHidden] = useState(false);
+ const [tourScrolling, setTourScrolling] = useState(false); // hidden while the seller scrolls, back when they stop
  const [introSteps, setIntroSteps] = useState([]);
  // The card's real height, measured after render. It used to be a hardcoded
  // 220px guess used to pick above-vs-below, so a long step ran off screen and
@@ -1595,7 +1600,7 @@ export default function SalesmanPremium() {
  // Must include every column CarForm's edit prefill reads AND every column
  // CarDetailPopup's Paperwork/Mechanical tabs display, or editing/viewing a
  // listing silently blanks those fields (see overlay rule 4).
- const LISTING_SELECT = "id, slug, year, brand, model, variant, selling_price, original_price, base_price, purchase_price, status, images, colour, mileage, transmission, fuel_type, body_type, features, options, specs, city, state, condition, engine_cc, horsepower, cylinders, doors, seats, fuel_consumption, created_at, included_services, included_services_cost, recon_cost, sold_at, commission_amount, rejection_reason, is_recon, auction_grade, interior_grade, import_country, auction_house, local_reg_date, chassis_status, damage_map, video_url, car_documents, registration_date, plate_number, vin_number, previous_owners, road_tax_expiry, loan_eligible, payment_type, warranty_months, deposit_amount, new_car_model_id, new_car_unit";
+ // LISTING_SELECT lives at module scope (also used by the brand-card seed).
  Promise.all([
  supabase
  .from("car_listings")
@@ -6823,7 +6828,9 @@ export default function SalesmanPremium() {
  // through a link that also opens a form used to get the ring drawn round a
  // blurred page (2026-11-29). It polls instead of firing once, so it plays the
  // moment the screen is clear and never "uses up" its one showing behind a pop-up.
- const introBlocked = anyOverlayOpen || !!(editListing || posterCar || studioCar || motionCar || shareTourCar || selectedCar || wonPrompt);
+ const introBlocked = anyOverlayOpen || !!(showAddForm || editListing || posterCar || studioCar || motionCar || shareTourCar || selectedCar || wonPrompt);
+ // A news pop-up on screen holds every intro back too (they queue, never stack).
+ const newsOpen = lookNewsOpen || posterNewsOpen;
  useEffect(() => {
  if (loading || !userId || !profile || tourStep !== null) return;
  if (!TAB_INTRO_TABS.includes(activeTab)) return;
@@ -6836,7 +6843,7 @@ export default function SalesmanPremium() {
  // Outreach once there is a live buyer to message.
  if (activeTab === "sold" && handover.deals.length === 0) return;
  if (activeTab === "outreach" && !leads.some((l) => !["lost", "closed_lost"].includes(l.stage))) return;
- if (introBlocked) return;
+ if (introBlocked || newsOpen) return;
  const timer = setInterval(() => {
  const first = (TAB_INTROS[activeTab] || []).find((st) => firstVisible(st.targets));
  const el = first && firstVisible(first.targets);
@@ -6846,7 +6853,7 @@ export default function SalesmanPremium() {
  }, 600);
  return () => clearInterval(timer);
  // eslint-disable-next-line react-hooks/exhaustive-deps
- }, [activeTab, loading, userId, profile?.onboarding_tour_done, profile?.starter_tasks, tourStep, handover.deals.length, leads, introBlocked]);
+ }, [activeTab, loading, userId, profile?.onboarding_tour_done, profile?.starter_tasks, tourStep, handover.deals.length, leads, introBlocked, newsOpen]);
 
  // While an intro runs: hide it when its control is covered (a pop-up opened, the
  // page behind it is blurred) and show it again when the cover goes. The side
@@ -6862,6 +6869,74 @@ export default function SalesmanPremium() {
  };
  const id = setInterval(check, 250);
  return () => clearInterval(id);
+ }, [tourStep, tourMode, introSteps]);
+ // A tab intro ENDS when the seller taps somewhere else (owner, 2026-12-03). It counts as seen
+ // (dismissTour). Kept: taps on the intro's own bubble / button bar, and on the ringed control of a step
+ // that WAITS for that tap (poster ···, Loan poster, Assistant). A `click`, not a press: a finger scroll
+ // starts with a press too, and that closed the intro the moment a seller began to scroll.
+ // SCROLLING only HIDES it while the page moves (owner, 2026-12-03: "gone while scrolling, back once
+ // they let go"): it returns ~0.35s after the last scroll, once the finger is up (`tourScrolling`).
+ // Once the poster sheet is open the seller works inside it, so from that step on neither applies.
+ // The sidebar tour ("main") is a guided walk with its own buttons: unchanged.
+ useEffect(() => {
+ if (tourStep === null || !tourMode || tourMode === "main") { setTourScrolling(false); return undefined; }
+ const st = introSteps[tourStep];
+ if (tourMode === "poster" && tourStep >= 2) return undefined;
+ const keep = (target) => {
+ if (!(target instanceof Element)) return true;
+ if (target.closest("[data-tour-layer]")) return true;
+ const el = st?.waitFor ? firstVisible(st.targets) : null;
+ return !!(el && el.contains(target));
+ };
+ const onClick = (e) => { if (!keep(e.target)) dismissTour(); };
+ let fingerDown = false;
+ let idle = 0;
+ const settle = () => {
+ clearTimeout(idle);
+ idle = setTimeout(() => {
+ if (fingerDown) return;
+ // Let go: slide the ringed control back into view (it may sit under the top bar or off screen
+ // now), then show the intro on it again. The slide's own scroll events just re-run this.
+ const el = st && firstVisible(st.targets);
+ if (el && !st.noScroll) {
+ const r = el.getBoundingClientRect();
+ if (r.top < 72 || r.bottom > window.innerHeight - TOUR_BAR_H - 24 || isCovered(el)) {
+ const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+ el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+ return;
+ }
+ }
+ setTourScrolling(false);
+ }, 350);
+ };
+ const onScroll = (e) => {
+ if (e.target instanceof Element && e.target.closest("[data-tour-layer]")) return; // the bubble's own text
+ setTourScrolling(true);
+ settle();
+ };
+ const onTouchStart = () => { fingerDown = true; };
+ const onTouchEnd = () => { fingerDown = false; settle(); };
+ // Armed a moment after the step shows, so the tap that STARTED it, and the intro's own scroll to
+ // bring its control into view, never count.
+ const arm = setTimeout(() => {
+ document.addEventListener("click", onClick, true);
+ document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+ document.addEventListener("wheel", onScroll, { capture: true, passive: true });
+ document.addEventListener("touchstart", onTouchStart, { capture: true, passive: true });
+ document.addEventListener("touchend", onTouchEnd, { capture: true, passive: true });
+ document.addEventListener("touchcancel", onTouchEnd, { capture: true, passive: true });
+ }, 400);
+ return () => {
+ clearTimeout(arm);
+ clearTimeout(idle);
+ document.removeEventListener("click", onClick, true);
+ document.removeEventListener("scroll", onScroll, { capture: true });
+ document.removeEventListener("wheel", onScroll, { capture: true });
+ document.removeEventListener("touchstart", onTouchStart, { capture: true });
+ document.removeEventListener("touchend", onTouchEnd, { capture: true });
+ document.removeEventListener("touchcancel", onTouchEnd, { capture: true });
+ };
+ // eslint-disable-next-line react-hooks/exhaustive-deps
  }, [tourStep, tourMode, introSteps]);
  useEffect(() => {
  if (mobileNavOpen && tourStep !== null && tourMode && tourMode !== "main") {
@@ -6885,13 +6960,35 @@ export default function SalesmanPremium() {
  // eslint-disable-next-line react-hooks/exhaustive-deps
  }, [tourMode, tourStep === null, userId, tourHidden]);
 
+ // BRAND-SEED (owner, 2026-12-03): a brand advisor's page fills with that brand's model cards on the
+ // first open, whether they signed up themselves or the console made the account (utils/seedBrandCards).
+ useEffect(() => {
+ if (!listingsLoaded || !userId || !profile?.new_car_brand || linkedRef.current) return;
+ let alive = true;
+ seedBrandCards(userId, profile).then(async (added) => {
+ if (!added || !alive) return;
+ const { data, error } = await supabase.from("car_listings").select(LISTING_SELECT)
+ .eq("dealer_id", userId).not("new_car_model_id", "is", null).neq("status", "archived");
+ if (error || !alive) return;
+ setMyListings((cur) => {
+ const have = new Set(cur.map((c) => c.id));
+ const next = [...(data || []).filter((c) => !have.has(c.id)), ...cur]
+ .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+ writeCache(`sp_listings_${userId}`, next);
+ return next;
+ });
+ });
+ return () => { alive = false; };
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ }, [listingsLoaded, userId, profile?.new_car_brand]);
+
  // Start the first-poster intro on Listings once there is a car to make a
  // poster for, after the Listings intro, and with nothing else open (the
  // add-car form has to close first, so the list shows the new car).
  const hasPosterCar = myListings.some((l) => l.status !== "sold");
  useEffect(() => {
  if (loading || !userId || !profile || tourStep !== null || activeTab !== "listings") return;
- if (!hasPosterCar || editListing || posterCar || studioCar || anyOverlayOpen) return;
+ if (!hasPosterCar || showAddForm || editListing || posterCar || studioCar || anyOverlayOpen || newsOpen) return;
  if (!profile.onboarding_tour_done && !tourSeenThisSession(userId)) return;
  if (!profile.starter_tasks?.intro_listings && !introSeenThisSession(userId, "listings")) return;
  if (profile.starter_tasks?.intro_poster || introSeenThisSession(userId, "poster")) return;
@@ -6904,7 +7001,7 @@ export default function SalesmanPremium() {
  }, 900);
  return () => clearTimeout(timer);
  // eslint-disable-next-line react-hooks/exhaustive-deps
- }, [loading, userId, profile?.onboarding_tour_done, profile?.starter_tasks, tourStep, activeTab, hasPosterCar, editListing, posterCar, studioCar, anyOverlayOpen]);
+ }, [loading, userId, profile?.onboarding_tour_done, profile?.starter_tasks, tourStep, activeTab, hasPosterCar, showAddForm, editListing, posterCar, studioCar, anyOverlayOpen, newsOpen]);
 
  // The poster intro follows what the seller actually does. Closing the menu
  // or the sheet without finishing goes back to the first step, so a stray
@@ -7089,7 +7186,7 @@ export default function SalesmanPremium() {
  if (!showAssistant || loading || !userId || !profile || tourStep !== null || activeTab !== "dashboard") return;
  if (!profile.onboarding_tour_done && !tourSeenThisSession(userId)) return;
  if (profile.starter_tasks?.intro_assistant || introSeenThisSession(userId, "assistant")) return;
- if (introBlocked || assistantOpen) return;
+ if (introBlocked || newsOpen || assistantOpen) return;
  const timer = setInterval(() => {
  const el = firstVisible(ASSISTANT_INTRO[0].targets);
  if (!el || isCovered(el)) return;
@@ -7102,7 +7199,7 @@ export default function SalesmanPremium() {
  }, 700);
  return () => clearInterval(timer);
  // eslint-disable-next-line react-hooks/exhaustive-deps
- }, [showAssistant, loading, userId, profile?.onboarding_tour_done, profile?.starter_tasks, tourStep, activeTab, introBlocked, assistantOpen]);
+ }, [showAssistant, loading, userId, profile?.onboarding_tour_done, profile?.starter_tasks, tourStep, activeTab, introBlocked, newsOpen, assistantOpen]);
  // Tapping the ringed button opens the feed: that is the whole intro, so it ends (and counts as seen).
  useEffect(() => {
  if (tourMode === "assistant" && assistantOpen) dismissTour();
@@ -7114,6 +7211,7 @@ export default function SalesmanPremium() {
  const step = tourSteps[tourStep];
  if (!step) return null;
  if (tourHidden) return null; // covered by a pop-up: paused, back when it clears
+ if (tourScrolling) return null; // the seller is scrolling: back the moment they stop
  const isLast = tourStep === tourSteps.length - 1;
  // Only the sidebar tour opens on a centred welcome card; an intro's first
  // step already rings a control.
@@ -7922,9 +8020,13 @@ export default function SalesmanPremium() {
  {renderTour()}
  {renderFirstSale()}
  {/* NEWS-1: the once-only "Premium has a new look" pop-up. */}
- <PremiumLookNews userId={userId} profile={profile} isPremium blocked={tourStep !== null} />
+ {/* One at a time, each on its own tab (owner, 2026-12-03): the new look waits for the Dashboard, the
+ Moving poster for Listings, both wait for any tour/intro or pop-up, and the intros wait for them. */}
+ <PremiumLookNews userId={userId} profile={profile} isPremium onOpenChange={setLookNewsOpen}
+ blocked={tourStep !== null || activeTab !== "dashboard" || introBlocked || posterNewsOpen || !!firstSale} />
  {/* NEWS-2: Moving poster pop-up + its walkthrough. */}
- <MotionPosterNews userId={userId} profile={profile} isPremium blocked={tourStep !== null} onShowMe={showMotionPoster} />
+ <MotionPosterNews userId={userId} profile={profile} isPremium onShowMe={showMotionPoster} onOpenChange={setPosterNewsOpen}
+ blocked={tourStep !== null || activeTab !== "listings" || introBlocked || lookNewsOpen} />
  {posterGuide && activeTab === "listings" && <MotionPosterGuide onClose={() => setPosterGuide(false)} />}
 
  {/* ── Log out confirm ── all three logout buttons (mobile nav drawer,

@@ -9,6 +9,7 @@ import MyNewModels from "../components/newcar/MyNewModels";
 import PremiumUpgradeCard from "../components/premium/PremiumUpgradeCard";
 import PremiumLookNews from "../components/news/PremiumLookNews";
 import MotionPosterNews from "../components/news/MotionPosterNews";
+import { seedBrandCards } from "../utils/seedBrandCards";
 import ChangePasswordCard from "../components/account/ChangePasswordCard";
 import { claimStoredInvite } from "../utils/invite";
 import { isCovered } from "../utils/tourCover";
@@ -1121,6 +1122,29 @@ export default function SalesmanLite() {
   // the fraction of a second before the real count landed. That flash is the
   // "it still appears for a second every time I log in" report.
   const [listingsLoaded, setListingsLoaded] = useState(false);
+  const [lookNewsOpen, setLookNewsOpen] = useState(false);
+  const [posterNewsOpen, setPosterNewsOpen] = useState(false);
+  // BRAND-SEED (owner, 2026-12-03): a brand advisor's page fills with that brand's model cards on the
+  // first open, however the account was made (utils/seedBrandCards). Runs once per account.
+  useEffect(() => {
+    if (!listingsLoaded || !userId || !profile?.new_car_brand) return undefined;
+    let alive = true;
+    seedBrandCards(userId, profile).then(async (added) => {
+      if (!added || !alive) return;
+      const { data, error } = await supabase.from("car_listings").select("*")
+        .eq("dealer_id", userId).not("new_car_model_id", "is", null).neq("status", "archived");
+      if (error || !alive) return;
+      setMyListings((cur) => {
+        const have = new Set(cur.map((c) => c.id));
+        const next = [...(data || []).filter((c) => !have.has(c.id)), ...cur]
+          .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        writeCache(`slite_listings_${userId}`, next);
+        return next;
+      });
+    });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listingsLoaded, userId, profile?.new_car_brand]);
   // Cars hidden because Premium lapsed with more live cars than Lite allows
   // (sweep_premium_lapses, migration 20261019a). They are status 'unpublished'
   // in the DB but show under Available, blacked out, so the seller can still
@@ -6879,8 +6903,12 @@ export default function SalesmanLite() {
       )}
       {renderTour()}
       {/* NEWS-1: the once-only "Premium has a new look" pop-up (7-day trial only when unused). */}
-      <PremiumLookNews userId={userId} profile={profile} isPremium={false} blocked={tourOpen} onPremiumScreen={goPremium} />
-      <MotionPosterNews userId={userId} profile={profile} isPremium={false} blocked={tourOpen} />
+      {/* One at a time, each on its own tab (owner, 2026-12-03): the new look on the Dashboard, the
+          Moving poster on Listings, never during the tour or while the other is open. */}
+      <PremiumLookNews userId={userId} profile={profile} isPremium={false} onPremiumScreen={goPremium} onOpenChange={setLookNewsOpen}
+        blocked={tourOpen || activeTab !== "dashboard" || posterNewsOpen} />
+      <MotionPosterNews userId={userId} profile={profile} isPremium={false} onOpenChange={setPosterNewsOpen}
+        blocked={tourOpen || activeTab !== "listings" || lookNewsOpen} />
 
       {/* Telegram setup nudge modal */}
       {telegramSetupModal && (
