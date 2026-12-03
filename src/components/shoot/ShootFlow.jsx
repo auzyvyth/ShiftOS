@@ -7,12 +7,13 @@ import { CAR_DATA } from "../../data/carData";
 import { lookupFullSpec, specYearRange } from "../../utils/carSpecs";
 import DamageMap from "../DamageMap";
 import ShotGuide, { StandMap, standPoint } from "./ShotGuide";
+import { shotFileName } from "../../utils/photoTags";
 import { useCamera } from "./useCamera";
 import {
   CHAPTERS, planFor, emptyState, shotDone, shotState, requiredLeft, canFinish, chapterProgress, nextShot,
   buildResult, toDraft, cleanPlate, plateOk, plateLooksUsual, vinOk,
 } from "../../utils/shotPlan";
-import { TYRE_BRANDS, normalizeSize, parseDot, ageLabel } from "../../utils/tyres";
+import { TYRE_POSITIONS, TYRE_BRANDS, normalizeSize, parseDot, ageLabel } from "../../utils/tyres";
 
 // SHOOT-1: the guided photo flow. A full-screen walk round the car: each shot is Required (cannot be
 // skipped) or Optional (Skip). A shot that shows a fact (plate, VIN, odometer, tyre) asks for that fact
@@ -135,7 +136,9 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
   const startUpload = (key, file, onUrl) => {
     const token = (tokens.current[key] = (tokens.current[key] || 0) + 1);
     setUp((u) => ({ ...u, [key]: "up" }));
-    uploadPhoto(file).then((url) => {
+    // The shot id rides in the file name (photoTags.js), so the car page can group the gallery.
+    const named = new File([file], shotFileName(key), { type: file.type || "image/jpeg" });
+    uploadPhoto(named).then((url) => {
       if (tokens.current[key] !== token) return; // a retake replaced it
       onUrl(url);
       setUp((u) => { const n = { ...u }; delete n[key]; return n; });
@@ -487,7 +490,23 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
       const dot = parseDot(ty.dot);
       const common = TYRE_BRANDS.slice(0, 5);
       const other = !!ty.brandOther || (!!ty.brand && !common.includes(ty.brand));
+      // Tyres usually come as a set: from the second tyre on, ONE tap copies the last filled tyre
+      // (brand, size, DOT) and moves on. The seller can still type over it.
+      const prevPos = TYRE_POSITIONS.slice(0, TYRE_POSITIONS.indexOf(cur.pos)).reverse()
+        .find((p) => { const t = st.f.tyres?.[p]; return t && t.brand && (normalizeSize(t.size) || parseDot(t.dot).ok); });
+      const prev = prevPos ? st.f.tyres[prevPos] : null;
+      const prevDot = prev ? parseDot(prev.dot) : null;
+      const copyPrev = () => {
+        patchTyre(cur.pos, { brand: prev.brand, brandOther: !!prev.brandOther, size: prev.size || "", dot: prev.dot || "", dotUnreadable: !!prev.dotUnreadable });
+        goNext(cur.id);
+      };
       inner = (<>
+        {prev && (
+          <button type="button" onClick={copyPrev} className="w-full rounded-xl bg-white text-black px-4 py-3 text-left">
+            <div className="text-[15px] font-semibold">{tr("sameAsTyre", { pos: tr(`pos.${prevPos}`) })}</div>
+            <div className="text-[13px] text-neutral-600 mt-0.5">{[prev.brand, normalizeSize(prev.size), prevDot?.ok ? ageLabel(prevDot.ageMonths) : null].filter(Boolean).join(" · ")}</div>
+          </button>
+        )}
         <div className={lbl}>{tr("tyreBrand")}</div>
         <div className="flex flex-wrap gap-2">
           {common.map((b) => <Chip key={b} on={!other && ty.brand === b} onClick={() => patchTyre(cur.pos, { brand: b, brandOther: false })}>{b}</Chip>)}

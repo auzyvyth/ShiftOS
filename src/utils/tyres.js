@@ -6,10 +6,17 @@
 //   dot = the 4 digits after "DOT": week then year (2424 = week 24 of 2024). Stored as typed,
 //   age is worked out when it is shown, never saved.
 
+import { STAGING_HOST } from "../config/site.js";
+
 // Flip to true THE NIGHT migration 20261203d is applied (same release). While false the shoot
 // plan has no tyre shots and a listing save never names the `tyres` column, so staging (which
 // shares the live database) cannot fail on a column that does not exist yet.
 export const DB_TYRES = false;
+
+// The shoot ASKS for tyres when the column is live, and also on the staging preview so the owner can
+// test the tyre screens before the migration night (owner, 2026-12-03). On staging the typed tyres are
+// not saved until DB_TYRES is on. Production never asks for a fact it cannot save.
+export const shootAsksTyres = () => DB_TYRES || (typeof location !== "undefined" && location.hostname === STAGING_HOST);
 
 export const TYRE_POSITIONS = ["fl", "fr", "rl", "rr"];
 export const TYRE_BRANDS = [

@@ -7,9 +7,11 @@
 --   fl front-left, fr front-right, rl rear-left, rr rear-right. Every key is optional.
 --   dot = the 4 digits stamped after "DOT": week then year (2424 = week 24 of 2024). Stored as typed, age is worked out on read.
 --
--- NOT in this file on purpose: the public view. public_car_listings is rebuilt from the LIVE
--- definition in its own migration (never from an old file), after this one is applied.
--- Until then tyres are visible only to the seller and their team (car_listings has no public SELECT).
+-- The public view gains `tyres` as its LAST column (owner, 2026-12-03: show tyres on the car page).
+-- It is rebuilt from the LIVE definition at apply time (pg_get_viewdef), never from a copy in this
+-- file, so nothing another migration changed in the view can be undone here. CREATE OR REPLACE VIEW
+-- only appends, so grants (anon + authenticated SELECT) and get_salesman_featured_listings stay.
+-- Tyres hold no private data (brand, size, DOT date). Plate is never in the view; VIN stays masked.
 -- QUEUED: apply after midnight MYT (00:00-09:00), nobody live. One migration, one API freeze.
 
 begin;
@@ -61,6 +63,24 @@ alter table public.car_listings
 revoke all on function public._tyres_ok(jsonb) from public, anon;
 grant execute on function public._tyres_ok(jsonb) to authenticated, service_role;
 
+do $$
+declare
+  d text := pg_get_viewdef('public.public_car_listings'::regclass, false);
+  n text;
+begin
+  if exists (select 1 from pg_attribute where attrelid = 'public.public_car_listings'::regclass
+             and attname = 'tyres' and not attisdropped) then
+    return; -- already there
+  end if;
+  d := regexp_replace(d, ';\s*$', '');
+  -- the view's select list ends with cl.hide_price, then the FROM clause
+  n := regexp_replace(d, '(cl\.hide_price)(\s+FROM\s)', '\1, cl.tyres\2');
+  if n = d then
+    raise exception 'public_car_listings: select list no longer ends with cl.hide_price, add tyres by hand';
+  end if;
+  execute 'create or replace view public.public_car_listings as ' || n;
+end $$;
+
 commit;
 
 -- Verify after applying (read-only):
@@ -70,3 +90,6 @@ commit;
 --   select public._tyres_ok('{"x":{}}'::jsonb);                                                    -- false (unknown position)
 --   select has_function_privilege('anon','public._tyres_ok(jsonb)','execute');                     -- false
 --   select oid::regprocedure from pg_proc where proname='_tyres_ok';                               -- one row
+--   select attname from pg_attribute where attrelid='public.public_car_listings'::regclass order by attnum desc limit 1; -- tyres
+--   select has_table_privilege('anon','public.public_car_listings','select');                      -- true
+-- Same release: DB_TYRES = true in src/utils/tyres.js (it also adds `tyres` to CAR_PUBLIC_FIELDS).

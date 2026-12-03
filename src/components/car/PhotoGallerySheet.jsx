@@ -1,4 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { groupPhotos } from '../../utils/photoTags';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, Share2, Check } from 'lucide-react';
 import { useModalHistory } from '../../hooks/useModalHistory';
@@ -41,7 +43,12 @@ export default function PhotoGallerySheet({
   light = true,
 }) {
   const scrollRef = useRef(null);
+  const { t } = useTranslation();
   useModalHistory(true, onClose);
+  // SHOOT-1: photos taken with the guided shoot carry their shot, so the page shows them the way
+  // they were taken (Exterior / Interior / Mechanical / Flaws). Null = no tagged photo = one grid.
+  const groups = groupPhotos(images);
+  const [tab, setTab] = useState('all');
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -79,7 +86,7 @@ export default function PhotoGallerySheet({
         .pgs-cell { padding: 0; border: 0; margin: 0; cursor: zoom-in; overflow: hidden; display: block; aspect-ratio: 3 / 2; }
         .pgs-cell img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 200ms ease; }
         @media (hover:hover) and (pointer:fine) { .pgs-cell:hover img { filter: brightness(1.06); } }
-        @media (max-width: 700px) { .pgs-grid { grid-template-columns: 1fr; } .pgs-cell { grid-column: auto !important; } .pgs-hide-sm { display: none !important; } }
+        @media (max-width: 700px) { .pgs-tabs { padding: 10px 16px !important; } .pgs-grid { grid-template-columns: 1fr; } .pgs-cell { grid-column: auto !important; } .pgs-hide-sm { display: none !important; } }
       `}</style>
 
       <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 16, padding: '12px 24px', borderBottom: `1px solid ${c.border}` }}>
@@ -106,7 +113,48 @@ export default function PhotoGallerySheet({
         </div>
       </div>
 
+      {groups && (
+        <div style={{ flexShrink: 0, borderBottom: `1px solid ${c.border}` }}>
+          <div className="pgs-tabs" style={{ maxWidth: 1280, margin: '0 auto', padding: '10px 24px', display: 'flex', gap: 8, overflowX: 'auto' }}>
+            {[{ chapter: 'all', n: images.length }, ...groups.map((g) => ({ chapter: g.chapter, n: g.items.length }))].map(({ chapter, n }) => {
+              const on = tab === chapter;
+              return (
+                <button key={chapter} type="button" onClick={() => { setTab(chapter); scrollRef.current?.scrollTo({ top: 0 }); }}
+                  style={{ flexShrink: 0, height: 34, padding: '0 14px', borderRadius: 999, border: 0, cursor: 'pointer', whiteSpace: 'nowrap',
+                    background: on ? c.text : c.cell, color: on ? c.bg : c.text, font: '600 13px var(--xd-font-body)' }}>
+                  {t(`cdp.photoGroups.${chapter}`)} <span style={{ opacity: 0.6, fontWeight: 500 }}>{n}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', overscrollBehavior: 'contain' }}>
+        {groups ? (
+          <div style={{ maxWidth: 1280, margin: '0 auto', padding: '8px 24px 48px' }}>
+            {groups.filter((g) => tab === 'all' || g.chapter === tab).map((g) => {
+              const sp = photoSpans(g.items.length);
+              return (
+                <section key={g.chapter} style={{ marginTop: 16 }}>
+                  <h3 style={{ margin: '0 0 10px', fontSize: 15, fontWeight: 700, color: c.text }}>
+                    {t(`cdp.photoGroups.${g.chapter}`)} <span style={{ fontWeight: 500, color: c.sec }}>{g.items.length}</span>
+                  </h3>
+                  <div className="pgs-grid">
+                    {g.items.map(({ url, index }, j) => (
+                      <button key={index} type="button" data-photo={index} className="pgs-cell"
+                        style={{ gridColumn: `span ${sp[j]}`, background: c.cell }}
+                        onClick={() => onOpenPhoto(index)} aria-label={`Open photo ${index + 1} of ${images.length}`}>
+                        <img src={photoSrc(url, sp[j] === 2 ? 640 : 1080)} alt={`${title} photo ${index + 1}`}
+                          loading={index < 5 ? 'eager' : 'lazy'} decoding="async" onError={onImgError?.(url)} />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
+          </div>
+        ) : (
         <div className="pgs-grid" style={{ maxWidth: 1280, margin: '0 auto', padding: '16px 24px 48px' }}>
           {images.map((src, i) => (
             <button key={i} type="button" data-photo={i} className="pgs-cell"
@@ -117,6 +165,7 @@ export default function PhotoGallerySheet({
             </button>
           ))}
         </div>
+        )}
       </div>
     </div>,
     document.body,
