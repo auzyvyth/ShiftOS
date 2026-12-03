@@ -5567,26 +5567,27 @@
       "base": "Layari {{cnt}}kereta {{type}}dijual di {{loc}} daripada dealer dan ejen. Perodua, Proton, Honda, Toyota dan banyak lagi."
     },
     "siteDesc": "Pasaran kereta Malaysia. Kereta baru, terpakai dan recon daripada dealer dan ejen.",
-    "h1a": "CARI KERETA ANDA",
-    "h1b": "DI MALAYSIA",
-    "sub": "Baharu · Terpakai · Recon — daripada dealer dan ejen di seluruh Malaysia.",
+    "h1a": "TEMUI KERETA ANDA",
+    "h1b": "DI SELURUH MALAYSIA",
+    "sub": "Baharu · Terpakai · Recon",
     "condition": "Keadaan kereta",
     "usedRecon": "Terpakai & Recon",
     "new": "Baharu",
-    "findMe": "Carikan kereta untuk saya",
-    "searchPh": "Jenama, model atau varian…",
-    "findCars": "Cari Kereta",
-    "moreFilters": "Lebih banyak tapisan",
+    "findMe": "Carikan untuk saya",
+    "searchPh": "Cari jenama atau model…",
+    "findCars": "Cari",
+    "moreFilters": "Tapisan lanjutan",
     "hotDeals": "Hot deal",
-    "calc": "Kalkulator loan",
+    "calc": "Kira ansuran",
     "row": {
       "resumeEyebrow": "Sambung dari mana anda tinggalkan",
       "resumeTitle": "TERUSKAN MELIHAT",
       "clear": "Kosongkan",
       "shop": "Beli Lebih Bijak",
+      "newest": "Baru disenaraikan",
       "hot": "HOT DEAL",
       "usedRecon": "TERPAKAI & RECON",
-      "popular": "Popular di Malaysia"
+      "popular": "Paling dicari"
     },
     "trust": {
       "listed": "Kereta disenarai",
@@ -5598,7 +5599,14 @@
     "grp": {
       "condition": "Keadaan",
       "body": "Jenis Badan",
-      "gearbox": "Gearbox"
+      "gearbox": "Gearbox",
+      "budget": "Bajet",
+      "brand": "Jenama"
+    },
+    "budget": {
+      "u30": "Bawah RM30k",
+      "u60": "Bawah RM60k",
+      "u100": "Bawah RM100k"
     },
     "cat": {
       "eyebrow": "Layari ikut Kategori",

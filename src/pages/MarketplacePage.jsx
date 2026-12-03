@@ -1213,7 +1213,7 @@ export default function MarketplacePage() {
                   />
                 )}
                 <HeroCarRow
-                  eyebrow={t('mkt.row.shop')}
+                  eyebrow={row1Mode === 'hot' ? t('mkt.row.shop') : t('mkt.row.newest')}
                   title={row1Mode === 'hot' ? t('mkt.row.hot') : t('mkt.row.usedRecon')}
                   cars={row1Pool}
                   viewAllHref={row1Mode === 'hot' ? '/showroom?hot_deals=true' : '/showroom'}
@@ -1285,6 +1285,16 @@ export default function MarketplacePage() {
                   { label: valLabel('trans','Auto'),   paramKey: 'transmission', paramVal: 'Auto' },
                   { label: valLabel('trans','Manual'), paramKey: 'transmission', paramVal: 'Manual' },
                 ]},
+                // Budget = a max price, taken from PRICE_STEPS values so the
+                // showroom's sanitizePrice accepts it. Brand = the biggest local brands.
+                { groupLabel: t('mkt.grp.budget'), pills: [
+                  { label: t('mkt.budget.u30'),  paramKey: 'max_price', paramVal: '30000' },
+                  { label: t('mkt.budget.u60'),  paramKey: 'max_price', paramVal: '60000' },
+                  { label: t('mkt.budget.u100'), paramKey: 'max_price', paramVal: '100000' },
+                ]},
+                { groupLabel: t('mkt.grp.brand'), pills: ['Perodua', 'Proton', 'Toyota', 'Honda'].map(b => (
+                  { label: b, paramKey: 'brand', paramVal: b }
+                )) },
               ].map(({ groupLabel, pills }) => (
                 <div key={groupLabel} style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
                   <span style={{ fontSize: '10px', fontWeight: '700', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.08em', fontFamily: "'Outfit',sans-serif", whiteSpace: 'nowrap' }}>{groupLabel}</span>

@@ -5575,6 +5575,7 @@
       "resumeTitle": "CONTINUE LOOKING",
       "clear": "Clear",
       "shop": "Shop Smarter",
+      "newest": "Just listed",
       "hot": "HOT DEALS",
       "usedRecon": "USED & RECON",
       "popular": "Popular in Malaysia"
@@ -5589,7 +5590,14 @@
     "grp": {
       "condition": "Condition",
       "body": "Body Type",
-      "gearbox": "Gearbox"
+      "gearbox": "Gearbox",
+      "budget": "Budget",
+      "brand": "Brand"
+    },
+    "budget": {
+      "u30": "Under RM30k",
+      "u60": "Under RM60k",
+      "u100": "Under RM100k"
     },
     "cat": {
       "eyebrow": "Browse by Category",
