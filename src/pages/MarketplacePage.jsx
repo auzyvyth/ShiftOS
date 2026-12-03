@@ -838,6 +838,7 @@ export default function MarketplacePage() {
           <div className="hh-inner">
             <h1 className="hh-h1">{t('mkt.h1a')}<span>{t('mkt.h1b')}</span></h1>
             <p className="hh-sub">{t('mkt.home.sub')}</p>
+            <p className="hh-sub2">{t('mkt.home.sub2')}</p>
             <div className="hh-car" aria-hidden="true">
               <img src={HERO_CAR} alt="" width="1904" height="958" fetchPriority="high" decoding="async" />
             </div>
