@@ -275,6 +275,22 @@ DEPLOYED function against the repo first), photo URLs accepted only from the cal
 folder, output validated against `CAR_DATA`, a per-seller daily cap. Do NOT send the geran to the model
 (owner name + IC): PDPA call is the owner's. Open owner call: make "What did it cost you?" optional at listing time.
 
+## SHOOT-1: guided photo flow, facts typed beside the photo (owner, 2026-12-03)
+Idea from the owner's Tuesday dealership shoots: a shot list in the app, and at the shots that show a fact (plate, VIN, odometer, each
+tyre) the seller types that fact right there, so the form is half filled when the photos are done. All account types except buyer.
+**Mockup: https://claude.ai/artifact/6nH6CNtL4kG1kLBKatSHKZ (six screens, mock data).** Rules agreed:
+- It writes into CarForm's one `form` state (new way to do the Photos step), never a second form: the duplicate plate/VIN checks and the
+  VIN decode (`vinDecode.js`) stay the only copies.
+- Plate / VIN / odometer close-ups are DATA shots: they fill the form and never enter `images` (a public VIN or plate photo is what
+  someone needs to clone a listing, see `count_other_dealer_vin_plate`). Geran and IC are never in this flow.
+- Phase 0 = camera + shot list + per-shot field + draft saved after each shot, no OCR. OCR (Tesseract.js or ONNX) only later as a
+  suggestion the seller confirms, after a benchmark on real phone photos. Server AI vision stays parked (LISTING-60S step 2, PDPA).
+- DB: `car_listings.tyres` jsonb, shape checked by `_tyres_ok()`: migration `20261203d_listing_tyres.sql` QUEUED, not applied (daytime).
+  Apply after midnight MYT with nobody live, then run its verify queries. It does NOT touch `public_car_listings`: showing tyres to buyers
+  is a second migration built from the LIVE view definition (the older file is stale), plus the car page row.
+- Open owner calls: (1) keep data shots privately for review, or discard after filling; (2) tyres public on the car page (leaning yes).
+- Check before ship: the re-encode in `compressImage.js` strips EXIF GPS (believed, not verified).
+
 ## DMS-AUDIT: dealer dashboard audit (2026-11-08) - read this, it is short
 **Restructure plan + 2026-11-09 handoff: `docs/DEALER_DASHBOARD_PLAN.md`** (15 tabs -> 6, duplicates, broken links; branch `ccr-10f2178f-k01t0b` not on staging; team-health migration `20261110a` queued).
 Full report stays OUT of this public repo until part 2 is fixed (it shows how to break in).
