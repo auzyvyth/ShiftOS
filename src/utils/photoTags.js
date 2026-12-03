@@ -21,9 +21,9 @@ export function shotIdOf(url) {
 export function chapterOfShot(id) {
   if (!id) return null;
   if (id === "flaw") return "flaws";
-  if (/^(ext_|wheel_)/.test(id)) return "exterior";
+  if (/^(ext_|wheel_|tyre_)/.test(id)) return "exterior";
   if (/^int_/.test(id)) return "interior";
-  if (/^tyre_/.test(id) || ["engine", "underbody", "spare"].includes(id)) return "mechanical";
+  if (["engine", "underbody", "spare"].includes(id)) return "mechanical";
   return null;
 }
 
