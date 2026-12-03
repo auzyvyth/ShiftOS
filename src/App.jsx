@@ -1,6 +1,7 @@
 import React, { lazy, Suspense } from "react";
 import { Route, Routes, BrowserRouter as Router, useLocation, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
+import { useTranslation } from "react-i18next";
 import SignInSheetHost from "./components/auth/SignInSheetHost";
 import SocialConsentHost from "./components/social/SocialConsentHost";
 import UsageConsentHost from "./components/usage/UsageConsentHost";
@@ -156,6 +157,7 @@ function RootRoute() {
 }
 
 function App() {
+  const { t: tApp } = useTranslation();
   useIdleLogout(); // sign out after 24h of inactivity
   usePushHeal();   // silently re-register a push subscription the browser dropped
   useInternalDeviceMark(); // a seller/staff login keeps this device out of analytics
@@ -171,6 +173,7 @@ function App() {
       <StaffAccessGate />
       <Toaster
         position="bottom-right"
+        containerAriaLabel={tApp("shell.toastRegion")}
         toastOptions={{
           style: {
             background: "#111118",

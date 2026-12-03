@@ -67,7 +67,7 @@ export default function BodyTypeCarousel({ title, eyebrow, cars, loading, bodyTy
 
       <div style={{ position: 'relative' }}>
         {canLeft && (
-          <button onClick={() => scroll(-1)} aria-label={`Scroll ${title} left`} style={{
+          <button onClick={() => scroll(-1)} aria-label={t('mkt.carouselLeft', { title })} style={{
             position: 'absolute', left: -16, top: '50%', transform: 'translateY(-50%)',
             zIndex: 10, width: 32, height: 32, borderRadius: '50%',
             background: '#ffffff', border: '1px solid rgba(0,0,0,0.1)',
@@ -104,7 +104,7 @@ export default function BodyTypeCarousel({ title, eyebrow, cars, loading, bodyTy
         </div>
 
         {canRight && !isEmpty && !loading && (
-          <button onClick={() => scroll(1)} aria-label={`Scroll ${title} right`} style={{
+          <button onClick={() => scroll(1)} aria-label={t('mkt.carouselRight', { title })} style={{
             position: 'absolute', right: -16, top: '50%', transform: 'translateY(-50%)',
             zIndex: 10, width: 32, height: 32, borderRadius: '50%',
             background: '#ffffff', border: '1px solid rgba(0,0,0,0.1)',

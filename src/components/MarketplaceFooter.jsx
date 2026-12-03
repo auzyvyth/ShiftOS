@@ -79,7 +79,7 @@ export default function MarketplaceFooter() {
     {
       heading: t('shell.guidesHeading'),
       links: [
-        { label: 'Semua Panduan',              to: '/articles' },
+        { label: t('shell.guidesAll'),             to: '/articles' },
         { label: 'Puspakom B5 & B7 Untuk Apa?',  to: '/articles/apa-itu-puspakom-b5-b7' },
         { label: 'Cara Pindah Milik MySikap',  to: '/articles/cara-pindah-milik-kereta-mysikap' },
         { label: 'Kereta Recon vs Terpakai',   to: '/articles/beza-kereta-recon-dan-terpakai' },

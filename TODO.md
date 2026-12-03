@@ -76,7 +76,7 @@ transaction with a fake `notify_ops`: purge of a missing dealer, system delete o
 The 02:30 UTC (10:30 KL) alerts were the daily account purge (cron jobid 10). `20261130b` pinned `search_path` on `guard_social_columns` + `storefront_layout_ok`.
 
 ## I18N: Malay-first bilingual rollout (owner, 2026-12-02) - on staging, NOT on production
-Full state, conventions and the order of work: `docs/I18N_HANDOVER.md` (read it first). Done: toggle + account sync, car page, header/footer/cards, listing pages, buyer tools, deal sheet + loan status page (I18N-1..4).
+Full state, conventions and the order of work: `docs/I18N_HANDOVER.md` (read it first). Done: toggle + account sync, car page, header/footer/cards, listing pages, buyer tools, deal sheet + loan status page (I18N-1..4), the public front door + home page sweep (I18N-5, I18N-6).
 - [ ] Next: `/sensus-ai` (needs the owner: these are Sensus's claims, translation not approved by them), `/features/:slug`, step 4 (account/auth pages, cookie banner, error pages), step 5 (seller public pages), 6 (SEO layer), 7 (articles).
 - [ ] Owner calls: URL scheme for English SEO (`/en/...`?); reword or remove five unverified claims ("Inspected pre-owned", "Graded, verified imports", "Answers enquiries 24/7", "Verified Docs", dealer hero "Verified Listing"); separate Malay fields for the console-edited footer text.
 - [ ] Rule for every piece: text must survive long Malay (handover convention 8). Test in a browser at 375 + 1440 with a 50-character unbroken string.

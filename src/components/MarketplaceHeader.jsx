@@ -94,7 +94,7 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
     { href: partnerWa,         Icon: Handshake,       label: t('shell.partner'), desc: t('shell.partnerDesc') },
   ];
   const GUIDES = [
-    { to: '/articles',                                  Icon: BookOpen,  label: 'Semua Panduan',            desc: t('shell.guidesAllDesc') },
+    { to: '/articles',                                  Icon: BookOpen,  label: t('shell.guidesAll'),            desc: t('shell.guidesAllDesc') },
     { to: '/articles/apa-itu-puspakom-b5-b7',           Icon: FileCheck, label: 'Puspakom B5 & B7 Untuk Apa?', desc: t('shell.guidesPuspakomDesc') },
     { to: '/articles/cara-pindah-milik-kereta-mysikap', Icon: FileText,  label: 'Cara Pindah Milik MySikap', desc: t('shell.guidesMysikapDesc') },
     { to: '/articles/beza-kereta-recon-dan-terpakai',   Icon: GitCompare,label: 'Kereta Recon vs Terpakai',  desc: t('shell.guidesReconDesc') },
@@ -475,7 +475,7 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
             <Link to="/compare" className="mh-nav-link"><GitCompare size={15} /> {t('shell.compare')}</Link>
             <Link to="/for-salesmen" className="mh-nav-link">{t('shell.forSalesmen')}</Link>
             <MegaNav id="dealers" label={t('shell.forDealers')} align="right" items={DEALERS} accent={{ eyebrow:t('shell.dealerSoftware'), title:t('shell.runDealership'), sub:t('shell.dealersSub'), to:'/shiftos', cta:t('shell.startTrial') }} />
-            <MegaNav id="guides" label="Panduan & Artikel" align="right" items={GUIDES} />
+            <MegaNav id="guides" label={t('shell.guidesLabel')} align="right" items={GUIDES} />
           </nav>
 
           {/* RIGHT — search, saved, auth */}
@@ -566,7 +566,7 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
               4-item accordion here was extra depth for content that isn't
               part of the core buy/sell flow. */}
           <Link to="/articles" className="mh-m-link" onClick={() => setMenuOpen(false)}>
-            <span style={{ display:'flex', alignItems:'center', gap:10 }}><BookOpen size={17} /> Panduan &amp; Artikel</span>
+            <span style={{ display:'flex', alignItems:'center', gap:10 }}><BookOpen size={17} /> {t('shell.guidesLabel')}</span>
           </Link>
 
           <div className="mh-m-lang"><LanguageToggle /></div>
