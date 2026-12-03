@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Check } from "lucide-react";
-import { supabase } from "../../supabaseClient";
+import { loadStarterModels } from "../../utils/seedBrandCards";
 import { cdnImg } from "../../utils/img";
 import { useTranslation } from 'react-i18next';
 import i18n from 'i18next';
@@ -19,19 +19,7 @@ export function useStarterModels(brand) {
     let alive = true;
     if (!brand) { setModels([]); return undefined; }
     setModels(null);
-    Promise.all([
-      supabase.from("new_car_model_media").select("model, images").eq("brand", brand),
-      supabase.from("new_car_models").select("model").eq("brand", brand).eq("is_active", true),
-    ]).then(([media, rows]) => {
-      if (!alive) return;
-      if (media.error || rows.error) { setModels([]); return; }
-      const count = {};
-      for (const r of rows.data || []) count[r.model] = (count[r.model] || 0) + 1;
-      setModels((media.data || [])
-        .filter((m) => count[m.model] && m.images?.length)
-        .map((m) => ({ model: m.model, photo: m.images[0], variants: count[m.model] }))
-        .sort((a, b) => a.model.localeCompare(b.model)));
-    });
+    loadStarterModels(brand).then((list) => { if (alive) setModels(list || []); });
     return () => { alive = false; };
   }, [brand]);
   return models;

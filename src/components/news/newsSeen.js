@@ -19,3 +19,10 @@ export function markNewsSeen(uid, key, currentTasks) {
   try { localStorage.setItem(sessionKey(uid, key), '1'); } catch { /* storage blocked */ }
   markStarterTask(uid, key, currentTasks);
 }
+
+// The "new look" news is only for accounts that knew the OLD look (owner, 2026-12-03): a seller who
+// signed up after the release has nothing to compare it with, and it got in the way of their first steps.
+const LOOK_RELEASED = '2026-11-27';
+export function isNewAccount(profile) {
+  return !!profile?.created_at && String(profile.created_at).slice(0, 10) >= LOOK_RELEASED;
+}
