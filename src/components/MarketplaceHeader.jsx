@@ -340,6 +340,10 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
         .mh-menu { position:absolute; top:100%; left:0; padding-top:13px; display:none; z-index:200; }
         /* Right-hand triggers open from the nav row's right edge */
         .mh-menu-r { left:auto; right:0; }
+        /* Below 1560px the nav row is too short for a 784px panel to hang off its
+           right edge: it ran off the left of the screen (-34px in Malay, -65px in
+           English at 1280). Open from the row's left edge there. */
+        @media (max-width:1560px) { .mh-menu-r { left:0; right:auto; } }
         /* Three ways in, not one: hover (mouse), .mh-open (tap/click — the only
            way on a hoverless tablet above the 980px mobile breakpoint), and
            focus-within (keyboard tabbing). */
