@@ -3975,6 +3975,7 @@ export default function CarDetailPage() {
             lightboxOpen={lbOpen}
             save={<HeartButton listingId={car?.id} size={17} idleColor={isXdrive ? "#0F172A" : "#fff"} style={{ padding: 0 }} />}
             onShare={handleShare}
+            tyres={car?.tyres}
             shareCopied={shareCopied}
             onBook={isOwnListing ? null : () => { setGridAt(null); handleBookingClick(); }}
             light={isXdrive}

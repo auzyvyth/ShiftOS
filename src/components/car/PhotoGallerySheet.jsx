@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { groupPhotos } from '../../utils/photoTags';
+import { cleanTyres, parseDot } from '../../utils/tyres';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, Share2, Check } from 'lucide-react';
 import { useModalHistory } from '../../hooks/useModalHistory';
@@ -38,6 +39,7 @@ export default function PhotoGallerySheet({
   lightboxOpen,      // Esc belongs to the lightbox while it is up
   save,              // ReactNode: the heart button
   onShare,
+  tyres,             // car_listings.tyres: a tyre photo's caption carries its brand + age
   shareCopied,
   onBook,            // null on the seller's own listing
   light = true,
@@ -48,6 +50,7 @@ export default function PhotoGallerySheet({
   // SHOOT-1: photos taken with the guided shoot carry their shot, so the page shows them the way
   // they were taken (Exterior / Interior / Mechanical / Flaws). Null = no tagged photo = one grid.
   const groups = groupPhotos(images);
+  const tyreFacts = cleanTyres(tyres);
   const [tab, setTab] = useState('all');
 
   useEffect(() => {
@@ -84,7 +87,8 @@ export default function PhotoGallerySheet({
         @media (prefers-reduced-motion: reduce) { .pgs-root { animation: none; } }
         .pgs-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
         .pgs-cell { padding: 0; border: 0; margin: 0; cursor: zoom-in; overflow: hidden; display: block; aspect-ratio: 3 / 2; }
-        .pgs-cap { position: absolute; left: 10px; bottom: 10px; padding: 4px 9px; border-radius: 7px; background: rgba(8,12,20,0.72); color: #fff; font: 600 12px/1.2 var(--xd-font-body); pointer-events: none; }
+        .pgs-cap { position: absolute; left: 10px; bottom: 10px; padding: 4px 9px; border-radius: 7px; background: rgba(8,12,20,0.72); color: #fff; font: 600 12px/1.2 var(--xd-font-body); pointer-events: none; text-align: left; }
+        .pgs-sub { display: block; margin-top: 2px; font-weight: 500; font-size: 11.5px; color: rgba(255,255,255,0.82); }
         .pgs-cell img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 200ms ease; }
         @media (hover:hover) and (pointer:fine) { .pgs-cell:hover img { filter: brightness(1.06); } }
         @media (max-width: 700px) { .pgs-tabs { padding: 10px 16px !important; } .pgs-grid { grid-template-columns: 1fr; } .pgs-cell { grid-column: auto !important; } .pgs-hide-sm { display: none !important; } }
@@ -145,13 +149,17 @@ export default function PhotoGallerySheet({
                     {g.items.map(({ url, index, shot }, j) => {
                       // Each shoot photo says what it is (owner, 2026-12-03): "Odometer", "Tyre, front left".
                       const cap = shot ? t(`cdp.shot.${shot}`) : null;
+                      // A tyre photo also says the tyre's brand + age (owner, 2026-12-03), worked out today from the DOT.
+                      const ty = /^tyre_/.test(shot || '') ? tyreFacts?.[shot.slice(5)] : null;
+                      const dot = ty?.dot ? parseDot(ty.dot) : null;
+                      const sub = ty ? [ty.brand, dot?.ok ? t('cdp.tyreAge', { y: Math.floor(dot.ageMonths / 12), m: dot.ageMonths % 12 }) : null].filter(Boolean).join(' · ') : '';
                       return (
                         <button key={index} type="button" data-photo={index} className="pgs-cell"
                           style={{ gridColumn: `span ${sp[j]}`, background: c.cell, position: 'relative' }}
                           onClick={() => onOpenPhoto(index)} aria-label={cap || `Open photo ${index + 1} of ${images.length}`}>
                           <img src={photoSrc(url, sp[j] === 2 ? 640 : 1080)} alt={cap ? `${title}: ${cap}` : `${title} photo ${index + 1}`}
                             loading={index < 5 ? 'eager' : 'lazy'} decoding="async" onError={onImgError?.(url)} />
-                          {cap && <span className="pgs-cap">{cap}</span>}
+                          {cap && <span className="pgs-cap">{cap}{sub && <span className="pgs-sub">{sub}</span>}</span>}
                         </button>
                       );
                     })}
