@@ -40,6 +40,7 @@ Applied state of migrations is NOT in git: check the live DB (`to_regclass`, `pg
 |---|---|---|---|
 | OPS-DAILY | Daily check-up to Telegram + phone | `ops_daily_checkup()` + cron 23:30 UTC (function exists on the live DB) | Cron minutes stay on :00/:15/:30/:45 (IO-5) |
 | Accounts | "Set up by me" tag, "last active" counts sign-ins and Live (migrations `20261129a`, `20261129b`) | `platform/AccountsTab.jsx` | |
+| HONEYPOT-1 | Console Safety > Tripwire: every decoy touch with address, place, browser/tool, account, payload, headers; summary tiles, trends, filters, CSV/JSON | `platform/HoneypotPanel.jsx`, `utils/honeypotView.js`, `middleware.js` (`decoyDetail`), migration `20261203a`, `npm run test:honeypotview` | Read-only. Everything shown is text the visitor chose: print as text only, CSV cells are formula-guarded. Cookie / auth VALUES are never stored. `20261203a` DROPS the 5-arg `honeypot_record` (QUEUED); middleware falls back to 5 args until then |
 | SEC-3 / SEC-12 | Car documents moved out of the public bucket; purchase tracker matches only a verified sign-in | `get_public_doc_leftovers()`, `20261126a`, `20261126b` | Owner still presses "Move to private storage" in /platform Safety > Posture (TODO SECURITY-NOW item 1) |
 | Tripwires | Decoy objects that alarm on a touch | TODO.md SECURITY-NOW item 3 | This repo is PUBLIC: never name them outside TODO's own wording |
 | Dependabot | `i18next` 24 -> 26.7.2 fixed one advisory; the rest are listed in TODO | `package.json` | Review in the next dependency pass |

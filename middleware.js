@@ -104,19 +104,60 @@ function isDecoy(pathname) {
   return decoySet.has(pathname.toLowerCase().replace(/\/+$/, ''));
 }
 
+// Everything a decoy touch tells us about the visitor (HONEYPOT-1 detail, 2026-12-03). Allowlist only:
+// cookie / authorization VALUES are never copied, just whether they were sent (a real person's session
+// must not end up in a log table). Vercel's own geo / network headers are included when present.
+const DECOY_HEADERS = [
+  'user-agent', 'referer', 'origin', 'host', 'accept', 'accept-language', 'accept-encoding', 'content-type',
+  'content-length', 'x-forwarded-for', 'x-forwarded-proto', 'x-requested-with', 'sec-ch-ua', 'sec-ch-ua-mobile',
+  'sec-ch-ua-platform', 'sec-fetch-site', 'sec-fetch-mode', 'sec-fetch-dest', 'sec-fetch-user',
+  'upgrade-insecure-requests', 'dnt', 'x-vercel-id', 'x-vercel-ja3-digest', 'x-vercel-ja4-digest',
+  'x-vercel-ip-asn', 'x-vercel-ip-as-name',
+];
+const decode = (v) => { try { return decodeURIComponent(v); } catch { return v; } };
+
+function decoyDetail(req, pathname) {
+  const h = req.headers;
+  const headers = {};
+  for (const name of DECOY_HEADERS) {
+    const v = h.get(name);
+    if (v) headers[name] = v.slice(0, 300);
+  }
+  const g = (n) => { const v = h.get(n); return v ? decode(v).slice(0, 80) : undefined; };
+  const geo = {
+    country: g('x-vercel-ip-country'), region: g('x-vercel-ip-country-region'), city: g('x-vercel-ip-city'),
+    postal: g('x-vercel-ip-postal-code'), lat: g('x-vercel-ip-latitude'), lon: g('x-vercel-ip-longitude'),
+    timezone: g('x-vercel-ip-timezone'), continent: g('x-vercel-ip-continent'),
+  };
+  for (const k of Object.keys(geo)) if (!geo[k]) delete geo[k];
+  let search = '';
+  try { search = new URL(req.url).search.slice(0, 500); } catch { /* none */ }
+  return {
+    source: 'edge', method: req.method, path: pathname.slice(0, 200), query: search || undefined,
+    headers, geo,
+    flags: { cookie: !!h.get('cookie'), authorization: !!h.get('authorization') },
+  };
+}
+
 function reportDecoy(req, pathname) {
   const base = process.env.VITE_SUPABASE_URL || 'https://lemdkdizdlcirhbzqlos.supabase.co';
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) return Promise.resolve();
   const ip = req.headers.get('x-real-ip')?.trim() || req.headers.get('x-forwarded-for')?.split(',')[0].trim() || null;
-  return fetch(`${base}/rest/v1/rpc/honeypot_record`, {
+  const send = (body) => fetch(`${base}/rest/v1/rpc/honeypot_record`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', apikey: key, Authorization: `Bearer ${key}` },
-    body: JSON.stringify({
-      p_kind: 'path', p_name: pathname.slice(0, 120), p_action: req.method,
-      p_ip: ip, p_ua: (req.headers.get('user-agent') || '').slice(0, 300),
-    }),
-  }).catch(() => {});
+    body: JSON.stringify(body),
+  });
+  const base5 = {
+    p_kind: 'path', p_name: pathname.slice(0, 120), p_action: req.method,
+    p_ip: ip, p_ua: (req.headers.get('user-agent') || '').slice(0, 300),
+  };
+  // The detailed form needs migration 20261203a. Until it is applied the server answers 404 for the
+  // 6-argument call, so retry with the old 5 and the hit is still logged and alerted.
+  return send({ ...base5, p_detail: decoyDetail(req, pathname) })
+    .then((r) => (r.ok ? r : send(base5)))
+    .catch(() => send(base5).catch(() => {}));
 }
 
 export default async function middleware(req, event) {

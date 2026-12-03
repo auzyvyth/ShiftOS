@@ -28,6 +28,7 @@ import ActivityLogTab from "../components/platform/ActivityLogTab";
 import SessionsTab from "../components/platform/SessionsTab";
 import PostureTab from "../components/platform/PostureTab";
 import AlertsTab from "../components/platform/AlertsTab";
+import HoneypotPanel from "../components/platform/HoneypotPanel";
 import ReportsTab from "../components/platform/ReportsTab";
 import ProspectsTab from "../components/platform/ProspectsTab";
 import FeatureUseTab from "../components/platform/FeatureUseTab";
@@ -268,7 +269,7 @@ const TAB_SECTION = {
   marketplace: "marketplace", funnel: "marketplace", engagement: "marketplace", featureuse: "marketplace", surveys: "marketplace",
   buyers: "marketplace", newcars: "marketplace", broadcast: "marketplace", platform: "marketplace",
   billing: "money",
-  activity: "safety", sessions: "safety", posture: "safety", errors: "safety", alerts: "safety",
+  activity: "safety", sessions: "safety", posture: "safety", errors: "safety", alerts: "safety", tripwire: "safety",
 };
 
 export default function AdminPage() {
@@ -927,6 +928,7 @@ export default function AdminPage() {
       { id: "posture",  label: "Posture" },
       { id: "errors",   label: "Errors" },
       { id: "alerts",   label: "Alerts" },
+      { id: "tripwire", label: "Tripwire" },
     ] },
   ];
 
@@ -1434,6 +1436,8 @@ export default function AdminPage() {
             <ErrorsTab />
           ) : activeTab === "alerts" ? (
             <AlertsTab userId={meId} />
+          ) : activeTab === "tripwire" ? (
+            <HoneypotPanel />
           ) : activeTab === "reports" ? (
             <ReportsTab />
           ) : activeTab === "social" ? (
