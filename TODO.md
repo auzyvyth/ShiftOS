@@ -79,23 +79,19 @@ Order agreed 2026-11-26. Details live in the items named; this is the queue.
 - [x] SEC-12 (2026-11-26) buyer purchase tracker now matches only a verified sign-in identity; migration
   `20261126b` APPLIED 2026-11-27 00:47 MYT, probe-verified. Delete this line next session.
 - [ ] 2. One pass over the ~129 SECURITY DEFINER functions anon can call (see INPUT-1).
-- [ ] 3. HONEYPOT-1 tripwire (infrastructure migration `20261127a` APPLIED 2026-11-28 02:1x MYT, anon has no access; still to do: create the decoys with the two builder functions, set the env var for the web paths): decoy database objects + decoy web paths that no screen uses.
+- [ ] 3. HONEYPOT-1 tripwire: LIVE since 2026-12-04 00:4x MYT. Decoy database objects + decoy web paths that no screen uses.
   Any touch = log + `notify_ops` alert (phone + Telegram). Alarm, NOT an IP block on the
   database: buyers talk to Supabase directly and Malaysian carriers share one IP across many
   phones, so blocking hurts real buyers and a hacker just changes IP. Block only on the decoy
-  web paths (Vercel). Decoy names must look ordinary and must not be listed in this repo.
-  Database part = DDL, after midnight only.
-  **Built 2026-11-27, not live yet:** web decoys in `middleware.js` read their paths from the Vercel env var
-  `HONEYPOT_PATHS` (unset = off); database side = migration `20261127a_honeypot_infra.sql` (QUEUED: log table,
-  `honeypot_record`, two builders). Left: (a) owner sets `HONEYPOT_PATHS` in Vercel, (b) after midnight apply
-  `20261127a`, then create the decoys by calling `honeypot_make_table` / `honeypot_make_rpc` from the SQL
-  editor (names live only in `honeypot_decoys`), (c) probe in a rolled-back transaction as anon, (d) catching
-  READS of a decoy table needs the API logs (a read-only request cannot write), not built, (e) release after midnight.
-  **Console screen built 2026-12-03 (Safety > Tripwire, `HoneypotPanel.jsx`), on this branch, not on staging.** It needs migration
-  `20261203a_honeypot_detail.sql` (QUEUED, DROPs the old 5-argument `honeypot_record`, owner must confirm in the tool; if the prompt does
-  not arrive, paste the SQL in the Supabase editor) for the richer columns. Apply it in the SAME slot as the decoys: (b) apply `20261203a`,
-  create decoys, (c) probe as anon incl. a signed-in probe and check the alert text, (e) release. Not built: bodies of POSTs (could hold
-  a typed password), reads of decoy tables, IP reputation lookups (would send visitor addresses to an outside service).
+  web paths (Vercel). Decoy names must look ordinary and must not be listed in this repo (they live only in `honeypot_decoys`).
+  **Done:** infra `20261127a`, detail columns + 6-argument `honeypot_record` (`20261203c`, applied 2026-12-03), console screen
+  (Safety > Tripwire, `HoneypotPanel.jsx`) on production (#637), `HONEYPOT_PATHS` set in Vercel, six decoys created
+  (3 tables, 3 functions; migration `20261204a_tripwire_decoys`), anon probe in a rolled-back transaction: a decoy call and a decoy
+  write each logged one row and returned no error. Security check after: no new advisor items, anon cannot run the builders.
+  **Left:** (a) owner opens one decoy web path on drevo.my and confirms: plain 404, a push alert, a row in the console;
+  (b) a signed-in probe (alert key `honeypot:<kind>:user`) has not been run; (c) catching READS of a decoy table needs the API logs
+  (a read-only request cannot write), not built; (d) not built: bodies of POSTs (could hold a typed password), IP reputation
+  lookups (would send visitor addresses to an outside service).
 - [ ] 3b. Console sign-in hardening (owner asked for a fingerprint step, 2026-12-03). Plain words: the platform account needs a real second step,
   and the database must refuse a session that skipped it (the screen alone is not enough). Order: (1) owner turns on app-based codes (TOTP) in the
   Supabase dashboard (ACT-1; the docs read 2026-12-03 put a price only on the phone/SMS factor, confirm the billing page), (2) build an enrol card
