@@ -5866,7 +5866,24 @@
     "scrollLeft": "Tatal model ke kiri",
     "scrollRight": "Tatal model ke kanan",
     "allBrands": "Semua jenama",
-    "newCar": "Kereta baru?"
+    "newCar": "Kereta baru?",
+    "home": {
+      "sub": "Baharu · Terpakai · Recon",
+      "sub2": "Daripada dealer dan ejen di seluruh Malaysia",
+      "searchPh": "Jenama, model atau varian...",
+      "findCars": "Cari Kereta",
+      "calc": "Kira ansuran bulanan",
+      "categories": "Terokai mengikut kategori",
+      "seeAll": "Lihat semua",
+      "resume": "Teruskan melihat",
+      "trustVerified": "Lencana Disahkan",
+      "trustVerifiedSub": "Penjual disemak oleh Drevo",
+      "trustGeran": "Geran diminta",
+      "trustGeranSub": "Semasa kereta terpakai diiklankan",
+      "trustBudget": "Ketahui Bajet Anda",
+      "trustBudgetSub": "Anggaran ansuran mudah",
+      "guides": "Panduan & Artikel Automotif"
+    }
   },
   "adv": {
     "title": "Carian Lanjutan",
