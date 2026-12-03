@@ -3975,7 +3975,14 @@
       "profile": "Selepas garis miring ada 2 digit, contoh 205/55R16.",
       "rim": "Akhiri dengan R dan saiz rim 2 digit, contoh 205/55R16.",
       "letters": "Hanya nombor, garis miring dan R. Tulis seperti 205/55R16."
-    }
+    },
+    "editTitle": "Ambil semula atau betulkan",
+    "editHint": "Tekan gambar untuk ambil semula. Tekan plat, jarak atau tayar untuk betulkan apa yang ditaip.",
+    "saveChanges": "Simpan perubahan",
+    "editEntry": "Ambil semula gambar atau betulkan tayar",
+    "editEntryHint": "Buka semula rakaman anda. Gambar baru kekal di tempat yang sama.",
+    "retakeTile": "Ambil semula",
+    "updated": "Rakaman dikemas kini"
   },
   "qcf": {
     "allBrands": "Semua jenama",

@@ -3958,7 +3958,14 @@
       "profile": "After the slash comes 2 digits, like 205/55R16.",
       "rim": "End with R and the 2-digit rim size, like 205/55R16.",
       "letters": "Only numbers, a slash and R. Write it like 205/55R16."
-    }
+    },
+    "editTitle": "Retake or fix",
+    "editHint": "Tap a photo to retake it. Tap the plate, mileage or a tyre to fix what you typed.",
+    "saveChanges": "Save changes",
+    "editEntry": "Retake a photo or fix the tyres",
+    "editEntryHint": "Opens your shoot. Retakes stay in the same place in your photos.",
+    "retakeTile": "Retake",
+    "updated": "Shoot updated"
   },
   "qcf": {
     "allBrands": "All brands",

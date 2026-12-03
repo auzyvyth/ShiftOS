@@ -164,3 +164,57 @@ export function toDraft(st) {
   }
   return { v: 1, savedAt: Date.now(), state: { ...st, shots, flaws: (st.flaws || []).filter((f) => f.url) } };
 }
+
+// ---- editing a finished shoot (SHOOT-EDIT, owner 2026-12-03) --------------
+// The form (new car or Edit from the listing card) reopens the shoot to retake a photo or fix a typed
+// fact. The shoot's photos are found by the shot id in their file name (photoTags.js), so nothing extra
+// is stored. A plate / VIN has no photo by design: its typed fact counts (`factOnly`). Tyres typed with
+// no tyre photo can still be corrected (`factOnly`), they just are not "done" until the photo exists.
+// `shotIdOf` is passed in so this file keeps no import of the car page's helper.
+export function seedFromForm(form, shotIdOf, tier = "full") {
+  const st = emptyState(tier, form?.brand || "", form?.model || "", form?.year || "");
+  for (const url of form?.images || []) {
+    const id = shotIdOf(url);
+    if (!id || id === "flaw" || !SHOTS.some((x) => x.id === id) || st.shots[id]) continue;
+    st.shots[id] = { taken: true, url };
+  }
+  st.f.plate = form?.plate_number ? cleanPlate(form.plate_number) : "";
+  st.f.vin = form?.vin_number ? String(form.vin_number).trim().toUpperCase() : "";
+  st.f.mileage = form?.mileage != null && form.mileage !== "" ? String(form.mileage).replace(/\D/g, "") : "";
+  if (plateOk(st.f.plate)) st.shots.plate = { ...(st.shots.plate || {}), factOnly: true };
+  if (vinOk(st.f.vin)) st.shots.vin = { ...(st.shots.vin || {}), factOnly: true };
+  const ty = form?.tyres && typeof form.tyres === "object" ? form.tyres : {};
+  for (const p of TYRE_POSITIONS) {
+    if (!ty[p]) continue;
+    st.f.tyres[p] = { ...ty[p] };
+    st.shots[`tyre_${p}`] = { ...(st.shots[`tyre_${p}`] || {}), factOnly: true };
+  }
+  st.damageMap = Array.isArray(form?.damageMap) ? form.damageMap : [];
+  return st;
+}
+
+// Does the form hold anything a shoot made (a tagged photo or typed tyres)? Then the form offers
+// "Retake or fix" instead of a fresh shoot.
+export const formHasShoot = (form, shotIdOf) =>
+  (form?.images || []).some((u) => shotIdOf(u)) || !!(form?.tyres && Object.keys(form.tyres).length);
+
+// The photo URL per shot after an edit, plus the flaw photos taken in THIS session.
+export function shotUrls(plan, st) {
+  const out = {};
+  for (const x of plan) if (x.public && st.shots[x.id]?.url) out[x.id] = st.shots[x.id].url;
+  return out;
+}
+
+// Put an edited shoot back into the form's photo list WITHOUT moving anything: a retaken shot takes
+// its old photo's place (so the seller's #1 stays #1), a shot taken for the first time goes on the end,
+// and every untagged or flaw photo is left as it is. Returns the new list, capped at `max`.
+export function mergeShootImages(images, urls, newFlaws, shotIdOf, max = 30) {
+  const left = { ...urls };
+  const out = (images || []).map((u) => {
+    const id = shotIdOf(u);
+    if (id && left[id]) { const n = left[id]; delete left[id]; return n; }
+    return u;
+  });
+  for (const u of [...Object.values(left), ...(newFlaws || [])]) if (u && !out.includes(u)) out.push(u);
+  return out.slice(0, max);
+}

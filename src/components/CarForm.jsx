@@ -47,6 +47,8 @@ import { apiUrl } from "../utils/apiUrl";
 import { compressImageFile, asJpegFile, compressListingPhoto } from "../utils/compressImage";
 import { uploadCarPhoto } from "../utils/uploadCarPhoto";
 import { DB_TYRES, cleanTyres, shootAsksTyres } from "../utils/tyres";
+import { shotIdOf } from "../utils/photoTags";
+import { seedFromForm, formHasShoot, mergeShootImages } from "../utils/shotPlan";
 // The guided shoot flow opens only from the Photos step, so it is not part of the form's own chunk.
 const ShootFlow = React.lazy(() => import("./shoot/ShootFlow"));
 import { buildCopyText, buildListingFacts } from "../utils/listingCopy";
@@ -1300,6 +1302,8 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   const [vinDecodeMsg, setVinDecodeMsg] = useState(null); // { ok, text } | null
   // SHOOT-1: the guided photo flow, and a VIN decode to run once its result has landed in `form`.
   const [shootOpen, setShootOpen] = useState(false);
+  // SHOOT-EDIT: { seed, startAt } when the shoot is reopened to retake a photo or fix a typed fact.
+  const [shootEdit, setShootEdit] = useState(null);
   const [pendingDecode, setPendingDecode] = useState(false);
   const handleDecodeVin = async () => {
     setVinDecodeMsg(null);
@@ -1561,8 +1565,38 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   // The shoot hands back finished facts + photo URLs (already uploaded as they were taken). They go into
   // the SAME `form` fields the typed route fills, so the duplicate checks, drafts and the save path are the
   // ones already here. A plate or VIN photo is never in `res.images` (see utils/shotPlan.js buildResult).
+  const openShootEdit = (startAt = null) => {
+    setPhotosFull(false); // one overlay at a time
+    setShootEdit({ seed: seedFromForm(form, shotIdOf), startAt });
+    setShootOpen(true);
+  };
+  const closeShoot = () => { setShootOpen(false); setShootEdit(null); };
+
+  // An edited shoot swaps each retaken photo IN PLACE (the seller's #1 stays #1), adds shots taken for
+  // the first time at the end, and takes the corrected facts. Brand / model / year are not touched.
+  const applyShootEdit = (res) => {
+    const before = form.images;
+    const images = mergeShootImages(before, res.shotUrls, res.newFlaws, shotIdOf);
+    setForm((f) => ({
+      ...f,
+      images,
+      plate_number: res.plate_number || f.plate_number,
+      vin_number: res.vin_number || f.vin_number,
+      mileage: res.mileage || f.mileage,
+      tyres: res.tyres || f.tyres,
+      damageMap: res.damageMap || f.damageMap,
+    }));
+    // previews run beside images by index (a picker photo may still show its local copy)
+    setPreviews((p) => images.map((u, i) => (i < before.length && u === before[i] ? (p[i] ?? u) : u)));
+    if (res.plate_number && res.plate_number !== form.plate_number) checkDuplicate("plate", res.plate_number);
+    if (res.vin_number && res.vin_number !== form.vin_number) { checkDuplicate("vin", res.vin_number); setPendingDecode(true); }
+    toast.success(t("shoot.updated"));
+  };
+
   const applyShoot = (res) => {
-    setShootOpen(false);
+    const wasEdit = !!res.edit;
+    closeShoot();
+    if (wasEdit) { applyShootEdit(res); return; }
     const room = Math.max(0, 30 - form.images.length);
     const urls = (res.images || []).slice(0, room);
     setForm((f) => ({
@@ -2409,6 +2443,22 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
             {t("carForm.set1")}
           </button>
         )}
+        {(() => {
+          const id = shotIdOf(form.images[i]);
+          if (!id || id === "flaw") return null;
+          return (
+            <button
+              type="button"
+              onClick={() => openShootEdit(id)}
+              aria-label={t("shoot.retakeTile")}
+              title={t("shoot.retakeTile")}
+              className="absolute top-1 right-6 sm:right-7 h-4 sm:h-5 px-1 rounded-full bg-black/70 hover:bg-black text-white flex items-center gap-0.5 text-[9px] sm:text-[10px] font-semibold"
+            >
+              <Camera className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+              <span className="hidden sm:inline">{t("shoot.retakeTile")}</span>
+            </button>
+          );
+        })()}
         <button
           type="button"
           onClick={() => removeImage(i)}
@@ -3586,7 +3636,19 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       case 1: return (
         <div className="space-y-5" data-field="photos">
           {fieldErrors.photos && <p role="alert" className="text-sm font-medium text-red-600">{fieldErrors.photos}</p>}
-          {!listing && (
+          {formHasShoot(form, shotIdOf) ? (
+            <button
+              type="button"
+              onClick={() => openShootEdit()}
+              className={`w-full flex items-center gap-3 rounded-2xl p-4 text-left text-white ${dark ? "bg-white/10 hover:bg-white/15" : "bg-gray-900 hover:bg-gray-800"}`}
+            >
+              <Camera className="w-6 h-6 shrink-0" />
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold">{t("shoot.editEntry")}</span>
+                <span className="block text-xs text-gray-300 mt-0.5">{t("shoot.editEntryHint")}</span>
+              </span>
+            </button>
+          ) : !listing && (
             <button
               type="button"
               onClick={() => setShootOpen(true)}
@@ -3605,7 +3667,9 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
                 uid={profile?.id}
                 defaults={{ brand: form.brand, model: form.model, year: form.year }}
                 dbTyres={shootAsksTyres()}
-                onClose={() => setShootOpen(false)}
+                seed={shootEdit?.seed}
+                startAt={shootEdit?.startAt}
+                onClose={closeShoot}
                 onDone={applyShoot}
                 uploadPhoto={(file) => uploadCarPhoto({ supabase, uid: profile?.id, file })}
               />
