@@ -962,6 +962,7 @@ export default function SalesmanPremium() {
  const [tourMode, setTourMode] = useState(null);
  // An intro whose control is under a pop-up / the side menu hides itself and comes back when it clears.
  const [tourHidden, setTourHidden] = useState(false);
+ const [tourScrolling, setTourScrolling] = useState(false); // hidden while the seller scrolls, back when they stop
  const [introSteps, setIntroSteps] = useState([]);
  // The card's real height, measured after render. It used to be a hardcoded
  // 220px guess used to pick above-vs-below, so a long step ran off screen and
@@ -6869,14 +6870,16 @@ export default function SalesmanPremium() {
  const id = setInterval(check, 250);
  return () => clearInterval(id);
  }, [tourStep, tourMode, introSteps]);
- // A tab intro ends the moment the seller taps or scrolls somewhere else (owner, 2026-12-03: "make it
- // disappear when the user clicks or scrolls somewhere else"). It counts as seen (dismissTour). Kept:
- // taps on the intro's own bubble / button bar, and on the ringed control of a step that WAITS for that
- // tap (poster ···, Loan poster, Assistant). Once the poster sheet is open the seller works inside it,
- // so from that step on only leaving the sheet ends it (its own onDownloaded / close handling).
+ // A tab intro ENDS when the seller taps somewhere else (owner, 2026-12-03). It counts as seen
+ // (dismissTour). Kept: taps on the intro's own bubble / button bar, and on the ringed control of a step
+ // that WAITS for that tap (poster ···, Loan poster, Assistant). A `click`, not a press: a finger scroll
+ // starts with a press too, and that closed the intro the moment a seller began to scroll.
+ // SCROLLING only HIDES it while the page moves (owner, 2026-12-03: "gone while scrolling, back once
+ // they let go"): it returns ~0.35s after the last scroll, once the finger is up (`tourScrolling`).
+ // Once the poster sheet is open the seller works inside it, so from that step on neither applies.
  // The sidebar tour ("main") is a guided walk with its own buttons: unchanged.
  useEffect(() => {
- if (tourStep === null || !tourMode || tourMode === "main") return undefined;
+ if (tourStep === null || !tourMode || tourMode === "main") { setTourScrolling(false); return undefined; }
  const st = introSteps[tourStep];
  if (tourMode === "poster" && tourStep >= 2) return undefined;
  const keep = (target) => {
@@ -6885,26 +6888,53 @@ export default function SalesmanPremium() {
  const el = st?.waitFor ? firstVisible(st.targets) : null;
  return !!(el && el.contains(target));
  };
- const end = () => dismissTour();
- const onDown = (e) => { if (!keep(e.target)) end(); };
- let startY = null;
- const onTouchStart = (e) => { startY = keep(e.target) ? null : e.touches[0]?.clientY ?? null; };
- const onTouchMove = (e) => { if (startY != null && Math.abs((e.touches[0]?.clientY ?? startY) - startY) > 12) { startY = null; end(); } };
- const onWheel = (e) => { if (!keep(e.target)) end(); };
- // Armed a moment after the step shows, so the tap that STARTED it (or the intro's own scroll into
- // view) never ends it.
+ const onClick = (e) => { if (!keep(e.target)) dismissTour(); };
+ let fingerDown = false;
+ let idle = 0;
+ const settle = () => {
+ clearTimeout(idle);
+ idle = setTimeout(() => {
+ if (fingerDown) return;
+ // Let go: slide the ringed control back into view (it may sit under the top bar or off screen
+ // now), then show the intro on it again. The slide's own scroll events just re-run this.
+ const el = st && firstVisible(st.targets);
+ if (el && !st.noScroll) {
+ const r = el.getBoundingClientRect();
+ if (r.top < 72 || r.bottom > window.innerHeight - TOUR_BAR_H - 24 || isCovered(el)) {
+ const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+ el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+ return;
+ }
+ }
+ setTourScrolling(false);
+ }, 350);
+ };
+ const onScroll = (e) => {
+ if (e.target instanceof Element && e.target.closest("[data-tour-layer]")) return; // the bubble's own text
+ setTourScrolling(true);
+ settle();
+ };
+ const onTouchStart = () => { fingerDown = true; };
+ const onTouchEnd = () => { fingerDown = false; settle(); };
+ // Armed a moment after the step shows, so the tap that STARTED it, and the intro's own scroll to
+ // bring its control into view, never count.
  const arm = setTimeout(() => {
- document.addEventListener("pointerdown", onDown, true);
+ document.addEventListener("click", onClick, true);
+ document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+ document.addEventListener("wheel", onScroll, { capture: true, passive: true });
  document.addEventListener("touchstart", onTouchStart, { capture: true, passive: true });
- document.addEventListener("touchmove", onTouchMove, { capture: true, passive: true });
- document.addEventListener("wheel", onWheel, { capture: true, passive: true });
+ document.addEventListener("touchend", onTouchEnd, { capture: true, passive: true });
+ document.addEventListener("touchcancel", onTouchEnd, { capture: true, passive: true });
  }, 400);
  return () => {
  clearTimeout(arm);
- document.removeEventListener("pointerdown", onDown, true);
+ clearTimeout(idle);
+ document.removeEventListener("click", onClick, true);
+ document.removeEventListener("scroll", onScroll, { capture: true });
+ document.removeEventListener("wheel", onScroll, { capture: true });
  document.removeEventListener("touchstart", onTouchStart, { capture: true });
- document.removeEventListener("touchmove", onTouchMove, { capture: true });
- document.removeEventListener("wheel", onWheel, { capture: true });
+ document.removeEventListener("touchend", onTouchEnd, { capture: true });
+ document.removeEventListener("touchcancel", onTouchEnd, { capture: true });
  };
  // eslint-disable-next-line react-hooks/exhaustive-deps
  }, [tourStep, tourMode, introSteps]);
@@ -7181,6 +7211,7 @@ export default function SalesmanPremium() {
  const step = tourSteps[tourStep];
  if (!step) return null;
  if (tourHidden) return null; // covered by a pop-up: paused, back when it clears
+ if (tourScrolling) return null; // the seller is scrolling: back the moment they stop
  const isLast = tourStep === tourSteps.length - 1;
  // Only the sidebar tour opens on a centred welcome card; an intro's first
  // step already rings a control.
