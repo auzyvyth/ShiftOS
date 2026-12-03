@@ -153,7 +153,7 @@ function reportDecoy(req, pathname) {
     p_kind: 'path', p_name: pathname.slice(0, 120), p_action: req.method,
     p_ip: ip, p_ua: (req.headers.get('user-agent') || '').slice(0, 300),
   };
-  // The detailed form needs migration 20261203a. Until it is applied the server answers 404 for the
+  // The detailed form needs migration 20261203c. Until it is applied the server answers 404 for the
   // 6-argument call, so retry with the old 5 and the hit is still logged and alerted.
   return send({ ...base5, p_detail: decoyDetail(req, pathname) })
     .then((r) => (r.ok ? r : send(base5)))
