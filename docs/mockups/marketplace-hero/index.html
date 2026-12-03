@@ -83,15 +83,46 @@
   .links svg{width:20px;height:20px}
   .links .sep{width:1px;height:22px;background:var(--line)}
 
-  /* ── BELOW THE HERO (context only) ───────────────────── */
+  /* ── BELOW THE HERO ──────────────────────────────────── */
   .sec{padding:26px 16px 0}
   .sec__h{display:flex;align-items:center;justify-content:space-between}
-  .sec__h h2{font-size:19px;font-weight:700}
-  .sec__h a{white-space:nowrap;font-size:14px;color:var(--muted);text-decoration:none;display:flex;gap:6px;align-items:center}
-  .sec__h a b{color:var(--red);font-weight:700}
-  .cats{display:flex;gap:10px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
-  .cat{flex:none;width:96px;height:96px;border-radius:14px;background:var(--chip);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px;font-weight:600;font-size:14px}
-  .cat i{width:64px;height:30px;margin-bottom:10px;border-radius:8px;background:linear-gradient(180deg,#d9dce1,#b8bcc4)}
+  .sec__h h2{font-size:19px;font-weight:600;letter-spacing:-.2px}
+  .sec__h h2.ul{position:relative;padding-bottom:10px}
+  .sec__h h2.ul::after{content:"";position:absolute;left:0;bottom:0;width:30px;height:3px;border-radius:2px;background:var(--red)}
+  .sec__h a{white-space:nowrap;font-size:13px;color:var(--muted);text-decoration:none;display:flex;gap:8px;align-items:center}
+  .sec__h a svg{width:16px;height:16px;color:var(--red)}
+  .cats{display:flex;gap:7px;overflow-x:auto;padding:12px 0 2px;scrollbar-width:none}
+  .cat{flex:none;width:53px;height:52px;border-radius:8px;background:#eef0f3;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 4px 6px;font-weight:500;font-size:8px}
+  .cat img,.cat svg{width:100%;height:auto;max-height:60%;object-fit:contain;margin-bottom:auto;margin-top:12%}
+  .cat svg{color:#4b515b}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:12px}
+  .lc{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 1px 2px rgba(16,18,22,.06),0 4px 14px rgba(16,18,22,.07)}
+  .lc__ph{position:relative;aspect-ratio:388/202;background:#dfe2e6}
+  .lc__ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .lc__badge{position:absolute;left:7px;top:7px;display:flex;align-items:center;gap:3px;background:var(--red);color:#fff;font-weight:600;font-size:8px;padding:3px 7px;border-radius:999px}
+  .lc__badge svg{width:9px;height:9px}
+  .lc__heart{position:absolute;right:7px;top:7px;width:17px;height:17px;color:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+  .lc__body{padding:9px 9px 10px}
+  .lc__t{display:flex;justify-content:space-between;align-items:center;gap:4px}
+  .lc__t b{font-weight:600;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lc__ver{display:flex;align-items:center;gap:2px;font-size:6.5px;font-weight:600;white-space:nowrap}
+  .lc__ver svg{width:9px;height:9px;color:#16a34a}
+  .lc__v{color:#6b7280;font-size:8.5px;margin-top:2px}
+  .lc__p{color:var(--red);font-weight:700;font-size:13px;margin-top:6px}
+  .lc__m{display:flex;align-items:center;gap:6px;color:#4b5563;font-size:7.5px;margin-top:6px;white-space:nowrap}
+  .lc__m span{display:flex;align-items:center;gap:2px}
+  .lc__m svg{width:9px;height:9px}
+  .lc__m i{width:1px;height:10px;background:#d6d9de}
+
+  .trust{display:grid;grid-template-columns:1fr 1fr 1fr;margin:16px 0 0;padding:10px 6px;border-radius:8px;background:#faf1f1}
+  .trust>div{display:flex;align-items:center;gap:6px;padding:0 6px;border-left:1px solid #ebd9da}
+  .trust>div:first-child{border-left:0}
+  .trust svg{flex:none;width:20px;height:20px;color:var(--red)}
+  .trust b{display:block;font-size:7.5px;font-weight:600;line-height:1.2}
+  .trust small{display:block;font-size:5.6px;color:#4b5563;margin-top:2px}
+
+  .art{margin-top:12px;border-radius:10px;overflow:hidden;aspect-ratio:792/260;background:linear-gradient(180deg,#a8b4a0,#5f6f58)}
 
   .note{margin:28px 16px 40px;padding:14px 16px;border-radius:14px;background:#f5f6f8;font-size:13px;line-height:1.5;color:var(--muted)}
 
@@ -113,6 +144,23 @@
     .card .cta{margin:0}
     .links{grid-column:1/-1;justify-content:center;gap:40px}
     .sec{max-width:1280px;margin:0 auto;padding:40px 40px 0}
+    .sec__h h2{font-size:26px}
+    .sec__h a{font-size:15px}
+    .cats{gap:14px}
+    .cat{width:130px;height:120px;border-radius:14px;font-size:15px;padding-bottom:12px}
+    .grid{grid-template-columns:repeat(4,1fr);gap:18px}
+    .lc{border-radius:14px}
+    .lc__badge{font-size:12px;padding:5px 10px;left:12px;top:12px}
+    .lc__badge svg{width:13px;height:13px}
+    .lc__heart{width:24px;height:24px;right:12px;top:12px}
+    .lc__body{padding:14px 16px 16px}
+    .lc__t b{font-size:17px}.lc__ver{font-size:11px}.lc__ver svg{width:14px;height:14px}
+    .lc__v{font-size:14px}.lc__p{font-size:22px}.lc__m{font-size:12px;gap:10px}.lc__m svg{width:14px;height:14px}
+    .trust{padding:20px 10px;border-radius:14px}
+    .trust>div{gap:14px;padding:0 20px}
+    .trust svg{width:38px;height:38px}
+    .trust b{font-size:16px}.trust small{font-size:13px}
+    .art{aspect-ratio:1200/260;border-radius:14px}
     .note{max-width:1200px;margin:32px auto 48px}
   }
 
@@ -155,12 +203,36 @@
     .links a{gap:calc(18*var(--u))}
     .links svg{width:calc(28*var(--u));height:calc(28*var(--u))}
     .links .sep{height:calc(34*var(--u))}
-    .sec{padding:calc(32*var(--u)) calc(30*var(--u)) 0}
-    .sec__h h2{font-size:calc(30*var(--u))}
-    .sec__h a{font-size:calc(19*var(--u));gap:calc(12*var(--u))}
-    .cats{gap:calc(15*var(--u));padding:calc(22*var(--u)) 0 0;margin-left:calc(4*var(--u))}
-    .cat{width:calc(120*var(--u));height:calc(118*var(--u));border-radius:calc(16*var(--u));font-size:calc(19*var(--u));padding-bottom:calc(14*var(--u))}
-    .cat i{width:calc(92*var(--u));height:calc(44*var(--u));margin-bottom:calc(14*var(--u))}
+    .sec{padding:calc(38*var(--u)) calc(30*var(--u)) 0}
+    .sec__h h2{font-size:calc(31*var(--u))}
+    .sec__h h2.ul{padding-bottom:calc(14*var(--u))}
+    .sec__h h2.ul::after{width:calc(70*var(--u));height:calc(5*var(--u))}
+    .sec__h a{font-size:calc(19*var(--u));gap:calc(14*var(--u))}
+    .sec__h a svg{width:calc(28*var(--u));height:calc(28*var(--u))}
+    .cats{gap:calc(14*var(--u));padding:calc(18*var(--u)) 0 0;margin-left:calc(3*var(--u))}
+    .cat{width:calc(121*var(--u));height:calc(119*var(--u));border-radius:calc(16*var(--u));font-size:calc(17*var(--u));padding:0 calc(6*var(--u)) calc(14*var(--u))}
+    .grid{gap:calc(17*var(--u));padding-top:calc(16*var(--u))}
+    .lc{border-radius:calc(18*var(--u))}
+    .lc__badge{left:calc(14*var(--u));top:calc(14*var(--u));font-size:calc(17*var(--u));padding:calc(6*var(--u)) calc(14*var(--u));gap:calc(6*var(--u))}
+    .lc__badge svg{width:calc(20*var(--u));height:calc(20*var(--u))}
+    .lc__heart{right:calc(14*var(--u));top:calc(14*var(--u));width:calc(42*var(--u));height:calc(42*var(--u))}
+    .lc__body{padding:calc(18*var(--u)) calc(20*var(--u)) calc(18*var(--u))}
+    .lc__t b{font-size:calc(23*var(--u))}
+    .lc__ver{font-size:calc(14*var(--u));gap:calc(5*var(--u))}
+    .lc__ver svg{width:calc(20*var(--u));height:calc(20*var(--u))}
+    .lc__v{font-size:calc(18*var(--u));margin-top:calc(4*var(--u))}
+    .lc__p{font-size:calc(28*var(--u));margin-top:calc(10*var(--u))}
+    .lc__m{font-size:calc(16.5*var(--u));gap:calc(12*var(--u));margin-top:calc(10*var(--u))}
+    .lc__m span{gap:calc(5*var(--u))}
+    .lc__m svg{width:calc(20*var(--u));height:calc(20*var(--u))}
+    .lc__m i{height:calc(22*var(--u))}
+    .trust{margin-top:calc(32*var(--u));padding:calc(20*var(--u)) calc(8*var(--u));border-radius:calc(18*var(--u))}
+    .trust>div{gap:calc(14*var(--u));padding:0 calc(12*var(--u))}
+    .trust svg{width:calc(44*var(--u));height:calc(44*var(--u))}
+    .trust b{font-size:calc(16*var(--u))}
+    .trust small{font-size:calc(12.5*var(--u));margin-top:calc(4*var(--u))}
+    .sec--guides{padding-top:calc(34*var(--u))}
+    .art{margin-top:calc(24*var(--u));border-radius:calc(18*var(--u))}
   }
 </style>
 </head>
@@ -210,14 +282,33 @@
 </div>
 
 <section class="sec">
-  <div class="sec__h"><h2>Terokai mengikut kategori</h2><a href="#">Lihat semua <b>&rarr;</b></a></div>
-  <div class="cats">
-    <div class="cat"><i></i>SUV</div><div class="cat"><i></i>Sedan</div><div class="cat"><i></i>MPV</div>
-    <div class="cat"><i></i>Hatchback</div><div class="cat"><i></i>Pickup</div><div class="cat"><i></i>EV</div>
+  <div class="sec__h"><h2>Terokai mengikut kategori</h2><a href="#">Lihat semua <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  <div class="cats"><div class="cat"><img src="cats/suv.webp" alt="">SUV</div><div class="cat"><img src="cats/sedan.webp" alt="">Sedan</div><div class="cat"><img src="cats/mpv.webp" alt="">MPV</div><div class="cat"><img src="cats/hatchback.webp" alt="">Hatchback</div><div class="cat"><svg viewBox="0 0 64 30" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 20V14h22l4-7h12l6 7h10v6H4z"/><circle cx="16" cy="21" r="4" fill="#eef0f3"/><circle cx="48" cy="21" r="4" fill="#eef0f3"/></svg>Pickup</div><div class="cat"><img src="cats/ev.webp" alt="">EV</div></div>
+</section>
+
+<section class="sec">
+  <div class="sec__h"><h2 class="ul">Baru disenaraikan</h2><a href="#">Lihat semua <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  <div class="grid">
+    <article class="lc"><div class="lc__ph"><img src="cars/defender-90-2023.jpg" alt=""><span class="lc__badge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2.4 1.3-4.2 2.5-5.3C9.8 9 11 10 12 10c0-3 0-5 0-8z"/></svg>Hot deal</span><span class="lc__heart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span></div>
+      <div class="lc__body"><div class="lc__t"><b>2023 Defender 90</b><span class="lc__ver"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2 14.4 4.3 17.7 4 18.4 7.2 21.3 8.9 20 12l1.3 3.1-2.9 1.7-.7 3.2-3.3-.3L12 22l-2.4-2.3-3.3.3-.7-3.2-2.9-1.7L4 12 2.7 8.9l2.9-1.7.7-3.2 3.3.3z"/><path d="m8 12 3 3 5-6" fill="none" stroke="#fff" stroke-width="2.2"/></svg>Disahkan</span></div><div class="lc__v">P300 X-Dynamic · Automatik</div><div class="lc__p">RM 598,000</div>
+      <div class="lc__m"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 14 3-4"/></svg>12,000 km</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>Selangor</span><i></i><span>Dealer</span></div></div></article>
+    <article class="lc"><div class="lc__ph"><img src="cars/civic-fl5-2025.jpg" alt=""><span class="lc__heart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span></div>
+      <div class="lc__body"><div class="lc__t"><b>2025 Honda Civic Type R</b></div><div class="lc__v">FL5 · Manual</div><div class="lc__p">RM 398,000</div>
+      <div class="lc__m"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 16V11l2-5h10l2 5v5M5 16h14M5 16v2m14-2v2"/></svg>Recon</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>Johor</span><i></i><span>Dealer</span></div></div></article>
+  </div>
+  <div class="trust">
+    <div><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z"/><path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2.2"/></svg><span><b>Lencana Disahkan</b><small>Penjual disemak oleh Drevo</small></span></div>
+    <div><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 16v-4l2.5-5.5h13L21 12v4z"/><rect x="3" y="15" width="18" height="3" rx="1"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span><b>Maklumat Lengkap</b><small>Spesifikasi &amp; ciri lengkap</small></span></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h2"/></svg><span><b>Ketahui Bajet Anda</b><small>Anggaran ansuran mudah</small></span></div>
   </div>
 </section>
 
-<p class="note">Mockup only. Hero car = a see-through cut-out from our own new-car photos (Omoda C9), on a drawn studio shadow gradient. The section below the hero is grey boxes for context.</p>
+<section class="sec sec--guides">
+  <div class="sec__h"><h2>Panduan &amp; Artikel Automotif</h2><a href="#">Lihat semua <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  <div class="art"></div>
+</section>
+
+<p class="note">Mockup only. Listing cards are MOCK data (made-up cars, prices, places). Hero car and category cars are cut-outs from our own photo files; Pickup has no photo yet, so it is a drawn icon. The article picture is a grey-green placeholder.</p>
 
 </body>
 </html>
