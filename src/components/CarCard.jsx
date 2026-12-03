@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { carWarmProps } from '../utils/carPrefetch';
 import { useNavigate } from 'react-router-dom';
 import { Gauge, Settings2, MessageCircle, Fuel, Calendar, Heart, Images, GitCompare, BadgeCheck } from 'lucide-react';
@@ -13,6 +14,7 @@ import ContactGate from './ContactGate';
 import ViewProgressBar from './ViewProgressBar';
 import { useSavedCars } from '../hooks/useSavedCars';
 import { useCompare } from '../hooks/useCompare';
+import { hiddenPriceCard } from '../utils/hiddenPrice';
 import { calcMonthly } from '../utils/financing';
 
 const getAgeDays = (createdAt) => {
@@ -37,6 +39,7 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
   // rendered width so srcset stops fetching a ~2x-oversized image.
   sizes = '(max-width: 520px) calc(100vw - 32px), (max-width: 768px) calc(50vw - 24px), 380px' }) => {
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
   const [imgError, setImgError]   = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgIdx, setImgIdx]       = useState(0);
@@ -55,8 +58,8 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
   const model         = car.model || '';
   const variant       = car.variant || '';
   const year          = car.year || '';
-  const price         = car.selling_price || car.price || 0;
-  const originalPrice = car.original_price || null;
+  const price         = car.hide_price ? 0 : (car.selling_price || car.price || 0); // 0 = seller hid it (hiddenPrice.js)
+  const originalPrice = price ? (car.original_price || null) : null;
   const mileage       = car.mileage || car.odometer || null;
   const transmission  = car.transmission || null;
   const location      = car.state || car.location || null;
@@ -145,7 +148,7 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
   const interiorGrade = car.interior_grade || null;
   const hasGrade      = auctionGrade || interiorGrade;
 
-  const formattedPrice   = price ? 'RM ' + price.toLocaleString('en-MY') : 'P.O.R';
+  const formattedPrice   = price ? 'RM ' + price.toLocaleString('en-MY') : hiddenPriceCard(i18n.language);
   const monthly          = calcMonthly(price);
   const formattedMileage = mileage ? Number(mileage).toLocaleString('en-MY') + ' km' : null;
   const normalTx =
@@ -414,7 +417,7 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
                 <path d="M5 17H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1l2-3h10l2 3h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2"/>
                 <circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/>
               </svg>
-              <span style={{ fontSize: 10, color: xd.noImg }}>No photo</span>
+              <span style={{ fontSize: 10, color: xd.noImg }}>{t('card.noPhoto')}</span>
             </div>
           )}
 
@@ -428,7 +431,7 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
             zIndex: 5, pointerEvents: 'none',
           }}>
             {isSold ? (
-              <span style={badgePill('rgba(0,0,0,0.62)', '#e5e7eb')}>SOLD</span>
+              <span style={badgePill('rgba(0,0,0,0.62)', '#e5e7eb')}>{t('card.sold')}</span>
             ) : (
               <>
                 {/* Compact cards (body-type carousel) stay clean: no condition
@@ -436,14 +439,14 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
                     only the deal signal survives. */}
                 {!compact && condBadge && (
                   <span style={badgePill(condBadge.bg, condBadge.color)}>
-                    {{ used: 'USED', recon: 'RECON', new: 'NEW' }[condKey]}
+                    {{ used: t('card.condUsed'), recon: t('card.condRecon'), new: t('card.condNew') }[condKey]}
                   </span>
                 )}
                 {isHot && (
-                  <span style={badgePill('#DC2626', '#fff')}>HOT DEAL</span>
+                  <span style={badgePill('#DC2626', '#fff')}>{t('card.hotDeal')}</span>
                 )}
                 {!compact && isNew && !isHot && (
-                  <span style={badgePill('#C4A265', '#1a1206')}>JUST ARRIVED</span>
+                  <span style={badgePill('#C4A265', '#1a1206')}>{t('card.justArrived')}</span>
                 )}
               </>
             )}
@@ -455,8 +458,8 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
               // readers and as a hover tooltip.
               <span
                 role="img"
-                aria-label="Verified seller"
-                title="Verified seller"
+                aria-label={t('card.verifiedSeller')}
+                title={t('card.verifiedSeller')}
                 style={{ ...badgePill('rgba(37,99,235,0.92)', '#fff'), display: 'inline-flex', alignItems: 'center', alignSelf: 'flex-start', padding: '3px 5px' }}
               >
                 <BadgeCheck size={12} strokeWidth={2.5} />
@@ -480,7 +483,7 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
                 padding: '6px 16px 6px 11px', borderTopRightRadius: 12,
                 boxShadow: '0 2px 10px rgba(0,0,0,0.35)', pointerEvents: 'none',
               }}>
-                RESERVED
+                {t('card.reserved')}
               </div>
             </>
           )}
@@ -505,7 +508,7 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
           {!isSold && (
             <button
               onClick={e => { e.stopPropagation(); toggleSave(car.id); }}
-              aria-label={isSaved(car.id) ? 'Remove from saved' : 'Save this car'}
+              aria-label={isSaved(car.id) ? t('card.removeSaved') : t('card.saveCar')}
               style={{
                 position:      'absolute', top: 8, right: 8, zIndex: 10,
                 width:         30, height: 30, borderRadius: '50%',
@@ -531,8 +534,8 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
           {showCompare && !isSold && (
             <button
               onClick={e => { e.stopPropagation(); if (inCompare) removeFromCompare(car.id); else if (!compareFull) addToCompare(car.id); }}
-              aria-label={inCompare ? 'Remove from compare' : 'Add to compare'}
-              title={compareFull ? 'Compare list full (max 4)' : inCompare ? 'Remove from compare' : 'Add to compare'}
+              aria-label={inCompare ? t('card.removeCompare') : t('card.addCompare')}
+              title={compareFull ? t('card.compareFull') : inCompare ? t('card.removeCompare') : t('card.addCompare')}
               style={{
                 position: 'absolute', top: 44, right: 8, zIndex: 10,
                 width: 30, height: 30, borderRadius: '50%',
@@ -641,7 +644,7 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
                   borderRadius: 20,
                   lineHeight:   1,
                 }}>
-                  est. RM {monthly.toLocaleString('en-MY')}/mo
+                  {t('card.estMonthly', { n: monthly.toLocaleString('en-MY') })}
                 </span>
               ) : <span />}
             </div>
@@ -719,6 +722,9 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
                   fontWeight: 500,
                   color:      xd.freshColor,
                   whiteSpace: 'nowrap',
+                  minWidth:   0,
+                  overflow:   'hidden',
+                  textOverflow: 'ellipsis',
                 }}>
                   {ageLabel}
                 </span>

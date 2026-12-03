@@ -3,6 +3,7 @@
 // monthly estimate (calcMonthly, the same number ShowroomCard prints). Never a claim.
 import { cdnImg } from "../../../utils/img";
 import { calcMonthly } from "../../../utils/financing";
+import { publicPrice, HIDDEN_PRICE_CARD } from "../../../utils/hiddenPrice";
 import { cardTitle } from "../../../utils/cardTitle";
 
 export const carHref = (car) => `/cars/${car.slug || car.id}`;
@@ -15,10 +16,10 @@ export const carName = (car) => {
   return variant ? `${name} ${variant}` : name;
 };
 export const rm = (n) => `RM ${Math.round(Number(n) || 0).toLocaleString("en-MY")}`;
-export const carPrice = (car) => (Number(car?.selling_price) > 0 ? rm(car.selling_price) : "Ask for price");
+export const carPrice = (car) => (publicPrice(car) ? rm(car.selling_price) : HIDDEN_PRICE_CARD);
 export const carMonthly = (car) => {
-  const m = calcMonthly(Number(car?.selling_price) || 0);
+  const m = calcMonthly(publicPrice(car) || 0);
   return m ? `est. ${rm(m)}/mo` : "";
 };
 // The cars a banner may show: priced, with a photo, newest first (the page's own order).
-export const showcaseCars = (cars, max) => (cars || []).filter((c) => carPhoto(c) && Number(c.selling_price) > 0).slice(0, max);
+export const showcaseCars = (cars, max) => (cars || []).filter((c) => carPhoto(c) && publicPrice(c)).slice(0, max);

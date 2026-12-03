@@ -115,7 +115,7 @@ export default function SocialQueueTab() {
                 <div style={{ flex: 1, minWidth: 160 }}>
                   <div style={{ fontSize: 14.5, fontWeight: 700 }}>{carTitle(r)}</div>
                   <div style={{ fontSize: 13, color: '#6b7280' }}>
-                    {money(r.selling_price) || 'No price'} · {(() => { const n = Array.isArray(r.images) ? Math.min(8, r.images.length) : 0; return `${n} photo${n === 1 ? '' : 's'}`; })()} · {r.seller_name || 'Seller'}
+                    {money(r.selling_price) || 'Price hidden'} · {(() => { const n = Array.isArray(r.images) ? Math.min(8, r.images.length) : 0; return `${n} photo${n === 1 ? '' : 's'}`; })()} · {r.seller_name || 'Seller'}
                   </div>
                   <div style={{ fontSize: 12, color: '#9ca3af' }}>Seller agreed {r.social_consent_at ? new Date(r.social_consent_at).toLocaleDateString('en-MY', { day: 'numeric', month: 'short' }) : ''}</div>
                 </div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 // The carousels use THE marketplace card (ShowroomCard, MARKET-CARD 2026-11-16), the
 // same one as the grid below them: a buyer learns one card. MarketplacePage already
@@ -15,6 +16,7 @@ const SkeletonCarouselCard = ({ width }) => (
 );
 
 export default function BodyTypeCarousel({ title, eyebrow, cars, loading, bodyType, ctaContext }) {
+  const { t } = useTranslation();
   const scrollRef = useRef(null);
   const clipRef   = useRef(null);
   const [canLeft,  setCanLeft]  = useState(false);
@@ -59,13 +61,13 @@ export default function BodyTypeCarousel({ title, eyebrow, cars, loading, bodyTy
           onPointerEnter={e => { if (e.pointerType !== 'mouse') return; e.currentTarget.style.color = '#DC2626'; }}
           onMouseLeave={e => e.currentTarget.style.color = '#374151'}
         >
-          View All <ArrowRight size={11} />
+          {t('mkt.viewAll')} <ArrowRight size={11} />
         </Link>
       </div>
 
       <div style={{ position: 'relative' }}>
         {canLeft && (
-          <button onClick={() => scroll(-1)} aria-label={`Scroll ${title} left`} style={{
+          <button onClick={() => scroll(-1)} aria-label={t('mkt.carouselLeft', { title })} style={{
             position: 'absolute', left: -16, top: '50%', transform: 'translateY(-50%)',
             zIndex: 10, width: 32, height: 32, borderRadius: '50%',
             background: '#ffffff', border: '1px solid rgba(0,0,0,0.1)',
@@ -89,7 +91,7 @@ export default function BodyTypeCarousel({ title, eyebrow, cars, loading, bodyTy
             {loading
               ? [...Array(4)].map((_, i) => <SkeletonCarouselCard key={i} width={cardW} />)
               : isEmpty
-              ? <div style={{ width: '100%', padding: '32px 0', color: '#9ca3af', fontSize: 13, fontFamily: "'Outfit',sans-serif", textAlign: 'center' }}>No {title.toLowerCase()} listed yet</div>
+              ? <div style={{ width: '100%', padding: '32px 0', color: '#9ca3af', fontSize: 13, fontFamily: "'Outfit',sans-serif", textAlign: 'center' }}>{t('mkt.noTypeYet', { type: title })}</div>
               : (
                 cars.map(car => (
                   <div key={car.id} style={{ width: cardW, flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
@@ -102,7 +104,7 @@ export default function BodyTypeCarousel({ title, eyebrow, cars, loading, bodyTy
         </div>
 
         {canRight && !isEmpty && !loading && (
-          <button onClick={() => scroll(1)} aria-label={`Scroll ${title} right`} style={{
+          <button onClick={() => scroll(1)} aria-label={t('mkt.carouselRight', { title })} style={{
             position: 'absolute', right: -16, top: '50%', transform: 'translateY(-50%)',
             zIndex: 10, width: 32, height: 32, borderRadius: '50%',
             background: '#ffffff', border: '1px solid rgba(0,0,0,0.1)',

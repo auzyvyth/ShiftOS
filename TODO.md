@@ -70,15 +70,31 @@
 > And before building: confirm what prod actually serves (Vercel deployment
 > with `target: production`), not just that `git status` says clean.
 
+## ANOMALY-ALERT: clearer ops alert (owner, 2026-11-30) - APPLIED 2026-11-30 ~11:45 MYT ("apply it now", nobody live)
+`20261130a` rewrote `trg_notify_activity_anomaly`: plain headline, dealer, who did it, when, what it means, one alert per dealer per burst. Probed in a rolled-back
+transaction with a fake `notify_ops`: purge of a missing dealer, system delete of a live dealer's lead, a person's delete, a >15% price cut all read correctly.
+The 02:30 UTC (10:30 KL) alerts were the daily account purge (cron jobid 10). `20261130b` pinned `search_path` on `guard_social_columns` + `storefront_layout_ok`.
+
+## I18N: Malay-first bilingual rollout (owner, 2026-12-02) - on staging, NOT on production
+Full state, conventions and the order of work: `docs/I18N_HANDOVER.md` (read it first). Done: toggle + account sync, car page, header/footer/cards, listing pages, buyer tools, deal sheet + loan status page (I18N-1..4), the public front door + home page sweep (I18N-5, I18N-6).
+- [ ] Next: `/sensus-ai` (needs the owner: these are Sensus's claims, translation not approved by them), `/features/:slug`, step 4 (account/auth pages, cookie banner, error pages), step 5 (seller public pages), 6 (SEO layer), 7 (articles).
+- [ ] Owner calls: URL scheme for English SEO (`/en/...`?); reword or remove five unverified claims ("Inspected pre-owned", "Graded, verified imports", "Answers enquiries 24/7", "Verified Docs", dealer hero "Verified Listing"); separate Malay fields for the console-edited footer text.
+- [ ] Rule for every piece: text must survive long Malay (handover convention 8). Test in a browser at 375 + 1440 with a 50-character unbroken string.
+
 ## SECURITY-NOW: read every session (owner, 2026-11-26) - security first
 Order agreed 2026-11-26. Details live in the items named; this is the queue.
 - [ ] 1. SEC-3 finish: migration `20261126a` APPLIED 2026-11-27 00:47 MYT (verified: admin sees the 23 public
   doc files, non-admins get nothing, anon cannot call it). LEFT: owner presses "Move to private storage" in
   /platform Safety > Posture once, then check `get_public_doc_leftovers()` returns 0 and delete this item plus the
   two old SEC-3 entries below.
-- [x] SEC-12 (2026-11-26) buyer purchase tracker now matches only a verified sign-in identity; migration
-  `20261126b` APPLIED 2026-11-27 00:47 MYT, probe-verified. Delete this line next session.
 - [ ] 2. One pass over the ~129 SECURITY DEFINER functions anon can call (see INPUT-1).
+  **Triage 2026-11-30 (read-only, nothing changed; 126 anon-callable functions, 54 non-trigger ones read in the live DB):** the ones that write or return
+  private rows all check the caller inside (superadmin, thread participant, or `auth.uid()`), so no hole found in that group. Read 2026-11-30, no hole: `sensus_request_demo` (validated + rate limited), `get_loan_share` (full token), `get_deal_by_token`, `get_incomplete_signups`,
+  `appointments_public_rate_ok`. Left to read: `waitlist_credit_referrer`, `compute_market_avg`, `count_listing_saves` (aggregates only, low risk). DO NOT bulk-revoke anon from the helper functions
+  (`is_superadmin`, `get_my_dealer_id`, `is_active_salesman`...): RLS policies call them as the caller's role and anon reads would break; revoke one at a time
+  with a policy probe as anon. Advisor also lists: 3 SECURITY DEFINER views (`public_car_listings`, `seller_public_stats`, `public_dealer_profiles`: by design,
+  they are the public read path), 2 functions with a mutable search_path (FIXED 2026-11-30, `20261130b`),
+  15 tables with RLS and no policy (service-role only, intended). Needs the DDL window (00:00-09:00 MYT) and nobody live.
 - [ ] 3. HONEYPOT-1 tripwire (infrastructure migration `20261127a` APPLIED 2026-11-28 02:1x MYT, anon has no access; still to do: create the decoys with the two builder functions, set the env var for the web paths): decoy database objects + decoy web paths that no screen uses.
   Any touch = log + `notify_ops` alert (phone + Telegram). Alarm, NOT an IP block on the
   database: buyers talk to Supabase directly and Malaysian carriers share one IP across many
@@ -91,6 +107,17 @@ Order agreed 2026-11-26. Details live in the items named; this is the queue.
   `20261127a`, then create the decoys by calling `honeypot_make_table` / `honeypot_make_rpc` from the SQL
   editor (names live only in `honeypot_decoys`), (c) probe in a rolled-back transaction as anon, (d) catching
   READS of a decoy table needs the API logs (a read-only request cannot write), not built, (e) release after midnight.
+  **Console screen built 2026-12-03 (Safety > Tripwire, `HoneypotPanel.jsx`), on this branch, not on staging.** It needs migration
+  `20261203c_honeypot_detail.sql` (QUEUED, DROPs the old 5-argument `honeypot_record`, owner must confirm in the tool; if the prompt does
+  not arrive, paste the SQL in the Supabase editor) for the richer columns. Apply it in the SAME slot as the decoys: (b) apply `20261203a`,
+  create decoys, (c) probe as anon incl. a signed-in probe and check the alert text, (e) release. Not built: bodies of POSTs (could hold
+  a typed password), reads of decoy tables, IP reputation lookups (would send visitor addresses to an outside service).
+- [ ] 3b. Console sign-in hardening (owner asked for a fingerprint step, 2026-12-03). Plain words: the platform account needs a real second step,
+  and the database must refuse a session that skipped it (the screen alone is not enough). Order: (1) owner turns on app-based codes (TOTP) in the
+  Supabase dashboard (ACT-1; the docs read 2026-12-03 put a price only on the phone/SMS factor, confirm the billing page), (2) build an enrol card
+  for the platform session (`platformClient`; the existing enrol lives in dealer Settings and uses the main client), (3) owner enrols an authenticator
+  app that locks with the phone's fingerprint, then (4) a migration makes `is_superadmin()` require the second step, tested on staging with a way
+  back in. A true passkey (fingerprint without an app) is NOT a Supabase factor, so it would be our own server check: later, bigger, needs a staging click-through.
 - [ ] 4. SEC-A5 waitlist lookup via the server key, revoke from anon (see AUDIT-1021).
 - [ ] 5. SEC-9 login lock-out by email: key on IP as well (see SEC).
 - [ ] 6. Owner: revoke the old Anthropic + remove.bg keys at the provider (removed from Vercel 2026-10-28).
@@ -133,6 +160,16 @@ Rules must be re-checked on Apple / Google / Meta / TikTok pages before building
   guidelines bar added logos, watermarks and promotional text.
 - [ ] READY-11 Security review of the current Supabase security advisor results (see INFRA-6 and
   SECURITY-NOW item 2; include views added since INFRA-6). Warnings are not proof of a hole. Do first.
+
+## PRICE-HIDE: dealer can hide a car's price (owner, 2026-12-02)
+Built: `hide_price` on `car_listings`; `public_car_listings` returns no price / "was" price / hot deal / captions for a
+hidden car, so the price never leaves the database. Public pages show "Contact seller for price" (`src/utils/hiddenPrice.js`).
+- Migration `20261203a` APPLIED 2026-12-02 ~20:40 MYT on the owner's "just apply it" (one seller was live). Verified: anon
+  still reads the view, one overload each, a rolled-back probe as anon saw no price / was-price / hot deal / captions.
+  Left: the code is on staging only; production release still to do.
+- Social queue: `get_social_queue` returns no price for a hidden car (applied with the same migration).
+- Dealers now get the "feature your cars on Drevo's pages" question when they add a car (CarForm), as they already did on publish. Only the dealership OWNER is asked: `set_listing_social_consent` accepts `dealer_id = auth.uid()` only, so a manager/admin adding cars is not asked (needs a DB change + an owner call on whether staff may answer for the dealership).
+- [ ] Dealer Inventory rows do not show a "Price hidden" tag yet (the switch is in the edit form only).
 
 ## OPS-DAILY: daily check-up to Telegram + phone (owner, 2026-11-28)
 Built, QUEUED: `supabase/migrations/20261128b_ops_daily_checkup.sql` (`ops_daily_checkup()` + cron 23:30 UTC). Apply after midnight MYT,
@@ -3216,6 +3253,14 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-52: show the brand's staff ID card (Proton / Perodua / Toyota / Honda / Jaecoo advisors) on the car page + mini page (owner 2026-12-02).**
+  Why: the card is what advisors already hand to customers, so it is the trust signal buyers know. Blocked on three things before any build:
+  (1) a card is a PRIVATE document (photo, full name, staff number, often a phone): never publish the raw picture, CDP-3 + PDPA;
+  (2) nothing checks brand employment, so a seller-uploaded card is a claim, not a fact: it may only be labelled "shown by the seller",
+  never "official / authorised" (NEWCAR-1 rule), and a brand's logo on a page we host needs the brand's permission (trademark);
+  (3) the real check is a HUMAN review by the owner of the uploaded card, after which `is_verified` already says "Verified by Drevo".
+  Cheapest version: owner reviews the card privately in the ID-check queue, public page shows a brand badge + "Verified {brand} advisor", no image.
+- **IDEA-53 (owner, 2026-11-29): Penang dealership partnership pilot + "Car Health Checklist" (plan doc `drevo_penang_dealership_network_plan.md`, pasted in chat).** Start with ONE small Penang dealer (20+ cars): Drevo digitises stock, photographs it, publishes listings, tracks enquiries; dealer keeps price, deal and money. Pilot free, commission/fees only by written agreement. Expand 1 -> 3 -> 5 -> 10 dealers only once the first workflow repeats. Owner works Tuesdays physically, other days remote; cannot drive, so dealer staff move cars. Product pieces named: (1) a guided, mobile Car Health Checklist inside the DMS (sections: identity, exterior, tyres, engine bay, drivetrain, suspension/brakes, interior, history/docs) with explicit statuses (inspected - no issue seen / issue seen / not inspected / not accessible / undetermined / document verified / professional assessment attached), each point carrying photo, who, when, method; (2) inspection photos kept apart from marketing photos; (3) a Vehicle Media Studio (poster, short video, spec sheet from one record); (4) stock status with "last confirmed by / when"; (5) a dealer self-service upload portal; (6) unique link per video -> listing -> CRM source tracking. Constraints: already half-exists (`AppraisalChecklist.jsx` = 8 areas Good/Fair/Poor on `stock_units.appraisal`; TRUST-11 wants a named standard; dealer Add car pop-up; Drevo Studio; `?src=` attribution), so EXTEND it rather than build a second checklist, and the plan's own status list replaces Good/Fair/Poor. Never label a car accident-free / flood-free / mileage-verified without evidence (the plan says so; Article copy rule already forbids unchecked claims). Needs legal advice on inspection wording before any public "verified" claim; an experienced mechanic must set the standard (TRUST-11). Real-world steps (dealer visit, written permission) come before code. Not scheduled until the owner picks a slice.
 - **IDEA-49 -> ASSIST-1: seller assistant, IN-APP (owner 2026-11-28, Telegram dropped: 2 of 17 sellers use it, sellers live in WhatsApp).**
   BUILT (Premium only, not on staging yet): Assistant button beside the bell opens a feed (`src/components/assistant/AssistantFeed.jsx`,
   rules in `assistantRules.js`, words EN+BM in `assistantCopy.js`, `npm run test:assistant`). Groups: Needs you (pending bookings with

@@ -14,10 +14,20 @@ import ErrorScreen from '@/components/ErrorScreen';
 import { purgeDeadImageCaches } from '@/utils/localCache';
 import { captureInvite } from '@/utils/invite';
 import { adoptServerSeed } from '@/utils/serverSeed';
+import { captureRef } from '@/utils/refTracking';
+import { startEngagementWatch } from '@/utils/analytics';
 import '@/index.css';
 
 // Before any page reads the saved car list (see src/utils/serverSeed.js).
 adoptServerSeed();
+
+// TRACK-REAL: read where this visitor came from (seller ?ref=, ?src= tag, the
+// in-app browser, the referrer) ONCE, before any page fires its first event.
+// It used to run inside a few pages' effects only, AFTER their first page_view,
+// so the marketplace home and /showroom never knew the source at all.
+try { captureRef(); } catch { /* storage blocked: tracking only */ }
+// TRACK-REAL 2: one 'engaged' event once the site has been on screen 10s.
+try { startEngagementWatch(); } catch { /* tracking only */ }
 
 const queryClient = new QueryClient({
   defaultOptions: {

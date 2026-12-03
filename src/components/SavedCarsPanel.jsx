@@ -2,6 +2,7 @@ import React, { useEffect, lazy, Suspense } from 'react';
 import { useModalHistory } from '../hooks/useModalHistory';
 import { X, Heart, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useSavedCars, useSavedCarsDetails } from '../hooks/useSavedCars';
 
 // Lazy: this drawer is mounted by MarketplaceHeader on every marketplace page
@@ -21,6 +22,7 @@ const CardSkeleton = () => (
 );
 
 export default function SavedCarsPanel({ open, onClose }) {
+  const { t } = useTranslation();
   useModalHistory(!!open, onClose);
   const { savedIds, toggleSave, ready } = useSavedCars();
   const { cars, loading } = useSavedCarsDetails(savedIds, ready);
@@ -76,7 +78,7 @@ export default function SavedCarsPanel({ open, onClose }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <Heart size={16} fill="#dc2626" stroke="#dc2626" />
             <span style={{ fontSize: 15, fontWeight: 700, color: '#fff', fontFamily: "'Outfit',sans-serif" }}>
-              Saved Cars
+              {t('sv.title')}
             </span>
             {count > 0 && (
               <span style={{
@@ -91,6 +93,7 @@ export default function SavedCarsPanel({ open, onClose }) {
           </div>
           <button
             onClick={onClose}
+            aria-label={t('sv.close')}
             style={{
               background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.09)',
               borderRadius: 8, width: 32, height: 32, display: 'flex',
@@ -114,10 +117,10 @@ export default function SavedCarsPanel({ open, onClose }) {
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '60%', gap: 12, textAlign: 'center' }}>
               <Heart size={36} stroke="rgba(255,255,255,0.12)" />
               <p style={{ color: '#6b7280', fontSize: 14, fontFamily: "'Outfit',sans-serif", margin: 0 }}>
-                No saved cars yet.
+                {t('sv.empty')}
               </p>
               <p style={{ color: '#4b5563', fontSize: 13, fontFamily: "'Outfit',sans-serif", margin: 0 }}>
-                Tap the ♥ on any listing to save it here.
+                {t('sv.tapHeart')}
               </p>
               <Link
                 to="/showroom"
@@ -129,7 +132,7 @@ export default function SavedCarsPanel({ open, onClose }) {
                   fontSize: 13, fontWeight: 700, fontFamily: "'Outfit',sans-serif",
                 }}
               >
-                Browse cars <ArrowRight size={13} />
+                {t('sv.browse')} <ArrowRight size={13} />
               </Link>
             </div>
           ) : (

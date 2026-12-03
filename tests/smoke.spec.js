@@ -16,7 +16,8 @@ test('DrevoOS landing page renders with its own title', async ({ page }) => {
   await expect(page).toHaveTitle(/DrevoOS/i, { timeout: 15_000 });
 });
 
+// The app opens in Malay by default (I18N-3), so the title is Banding/Perbandingan; English says Compare.
 test('Compare page renders with its own title', async ({ page }) => {
   await page.goto('/compare');
-  await expect(page).toHaveTitle(/Compare/i, { timeout: 15_000 });
+  await expect(page).toHaveTitle(/Compare|Banding|Perbandingan/i, { timeout: 15_000 });
 });

@@ -52,3 +52,55 @@ t('a seller is credited only when real and under this dealer (or standalone)', (
   assert.equal(slugAllowed({ role: 'salesman', dealer_id: null }, D2), true);  // standalone / broker
 });
 console.log(`\n${n} passed`);
+
+// TRACK-REAL: machines are dropped, people keep only a coarse device class.
+import { isBotUA, deviceClass } from '../lib/visitorClass.js';
+import { detectChannel } from '../src/utils/detectChannel.js';
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const ANDROID = 'Mozilla/5.0 (Linux; Android 14; SM-A546E) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+const TIKTOK = 'Mozilla/5.0 (Linux; Android 13; V2207) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/110.0 Mobile Safari/537.36 trill_340204 BytedanceWebview/d8a21c6';
+const FB = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/480.0]';
+const DESKTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+t('real browsers and in-app browsers are people', () => {
+  for (const ua of [IPHONE, ANDROID, TIKTOK, FB, DESKTOP]) assert.equal(isBotUA(ua), false, ua);
+});
+t('crawlers, previews, headless and scripts are machines', () => {
+  for (const ua of [
+    'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0)',
+    'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36',
+    'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)',
+    'WhatsApp/2.23.20.0', 'curl/8.4.0', 'python-requests/2.31', 'Mozilla/5.0 (compatible; GPTBot/1.2)',
+    'Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131 Mobile Safari/537.36 Chrome-Lighthouse',
+    '', undefined,
+  ]) assert.equal(isBotUA(ua), true, String(ua));
+});
+t('device class is coarse', () => {
+  assert.equal(deviceClass(IPHONE), 'm'); assert.equal(deviceClass(ANDROID), 'm');
+  assert.equal(deviceClass(DESKTOP), 'd');
+  assert.equal(deviceClass('Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X)'), 't');
+});
+t('sources: in-app apps, search, AI answers, Threads', () => {
+  assert.equal(detectChannel(TIKTOK, ''), 'tiktok');
+  assert.equal(detectChannel(FB, ''), 'facebook');
+  assert.equal(detectChannel(IPHONE.replace('Safari', 'GSA/350.0 Safari'), ''), 'google');
+  assert.equal(detectChannel(IPHONE, 'https://www.google.com/'), 'google');
+  assert.equal(detectChannel(IPHONE, 'https://www.bing.com/'), 'search');
+  assert.equal(detectChannel(IPHONE, 'https://chatgpt.com/'), 'ai');
+  assert.equal(detectChannel(IPHONE, 'https://gemini.google.com/'), 'ai');
+  assert.equal(detectChannel(IPHONE, 'https://l.threads.com/'), 'threads');
+  assert.equal(detectChannel(IPHONE, ''), null);
+});
+console.log(`TRACK-REAL: ${n} checks so far ok`);
+
+// TRACK-REAL 2: a machine leaves one bare row per page it opens.
+import { machineLanding, machineRow } from '../lib/visitorClass.js';
+t('a machine is counted on landings only, with the page and nothing else', () => {
+  assert.equal(machineLanding('page_view'), true);
+  assert.equal(machineLanding('whatsapp_click'), false);
+  assert.equal(machineLanding('engaged'), false);
+  const r = machineRow(cleanEvent({ event_type: 'car_view', session_id: SID, car_id: CAR, salesman_slug: 'ali', referrer: 'https://x', page_path: '/showroom/x', metadata: { channel: 'tiktok' } }));
+  assert.deepEqual(r, { event_type: 'machine', session_id: SID, page_path: '/showroom/x', salesman_slug: null, car_id: null, car_name: null, dealer_id: null, referrer: null, time_spent: null, metadata: null });
+});
+t("a browser cannot send 'machine' itself", () => assert.equal(cleanEvent({ event_type: 'machine', session_id: SID }), null));
+t("'engaged' is accepted", () => assert.equal(cleanEvent({ event_type: 'engaged', session_id: SID }).event_type, 'engaged'));

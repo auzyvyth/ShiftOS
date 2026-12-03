@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../supabaseClient';
 import { useModalHistory } from '../../hooks/useModalHistory';
-import { markStarterTask } from '../../utils/starterTasks';
+import { markNewsSeen, seenOnDevice, isNewAccount } from './newsSeen';
 import { OPS_WHATSAPP } from '../../utils/planConfig';
 import { PREMIUM_PRICE, SaveQrButton } from '../premium/PremiumPayBox';
 
@@ -50,7 +50,7 @@ const COPY = {
   },
 };
 
-export default function MotionPosterNews({ userId, profile, isPremium, blocked, onShowMe }) {
+export default function MotionPosterNews({ userId, profile, isPremium, blocked, onShowMe, onOpenChange }) {
   const { t } = useTranslation();
   const forced = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('news') === 'poster';
   const seenKey = isPremium ? 'news_motion_poster_premium' : 'news_motion_poster_lite';
@@ -58,11 +58,11 @@ export default function MotionPosterNews({ userId, profile, isPremium, blocked, 
   // Decided once, from the first profile load: if NEWS-1 was still unseen then,
   // this visit is its visit.
   const lookPending = useRef(null);
-  if (profile && lookPending.current === null) lookPending.current = !profile.starter_tasks?.[LOOK_SEEN_KEY];
-  const want = !!userId && !!profile && (forced || (!seen && lookPending.current === false)) && !blocked;
-
+  if (profile && lookPending.current === null) lookPending.current = !profile.starter_tasks?.[LOOK_SEEN_KEY] && !seenOnDevice(userId, LOOK_SEEN_KEY) && !isNewAccount(profile);
   const [open, setOpen] = useState(false);
   const [done, setDone] = useState(false);
+  const want = !!userId && !!profile && (forced || (!seen && !done && !seenOnDevice(userId, seenKey) && lookPending.current === false)) && !blocked;
+
   const [step, setStep] = useState('intro'); // intro | pay | paid
   const [offer, setOffer] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -76,10 +76,17 @@ export default function MotionPosterNews({ userId, profile, isPremium, blocked, 
     return () => clearTimeout(id);
   }, [want, open, done]);
 
+  // Seen = it opened (closing it calls this too; markNewsSeen is a no-op the second time).
+  const markSeen = () => {
+    if (forced || seen) return;
+    markNewsSeen(userId, seenKey, profile?.starter_tasks);
+  };
+  // The panel holds its intros back while a news pop-up is open (owner, 2026-12-03: one at a time).
+  useEffect(() => { onOpenChange?.(open); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Seen the moment it opens (owner, 2026-12-03: "it keeps appearing"): leaving the app within
+  // 1.5s used to leave it unseen, so it came back on the next visit.
   useEffect(() => {
-    if (!open || forced || seen) return undefined;
-    const id = setTimeout(() => { markStarterTask(userId, seenKey, profile?.starter_tasks); }, 1500);
-    return () => clearTimeout(id);
+    if (open) markSeen();
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -98,7 +105,7 @@ export default function MotionPosterNews({ userId, profile, isPremium, blocked, 
   }, [open]);
 
   // `done` stops it reopening in this visit (the profile in memory still says unseen).
-  const close = () => { setOpen(false); setDone(true); };
+  const close = () => { markSeen(); setOpen(false); setDone(true); };
   useModalHistory(open, close);
 
   const startTrial = async () => {

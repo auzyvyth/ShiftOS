@@ -1,6 +1,7 @@
 import React, { lazy, Suspense } from "react";
 import { Route, Routes, BrowserRouter as Router, useLocation, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
+import { useTranslation } from "react-i18next";
 import SignInSheetHost from "./components/auth/SignInSheetHost";
 import SocialConsentHost from "./components/social/SocialConsentHost";
 import UsageConsentHost from "./components/usage/UsageConsentHost";
@@ -21,6 +22,7 @@ import { useIdleLogout } from "./hooks/useIdleLogout";
 import { usePushHeal } from "./hooks/usePushHeal";
 import { useInternalDeviceMark } from "./hooks/useInternalDeviceMark";
 import { useHomeScreenMark } from "./hooks/useHomeScreenMark";
+import { useLanguageAccountSync } from "./hooks/useLanguageAccountSync";
 import OnlineBeacon from "./components/OnlineBeacon";
 import { supabase, publicClient } from "./supabaseClient";
 import { installRealtimeIdle } from "./lib/realtimeIdle";
@@ -155,9 +157,11 @@ function RootRoute() {
 }
 
 function App() {
+  const { t: tApp } = useTranslation();
   useIdleLogout(); // sign out after 24h of inactivity
   usePushHeal();   // silently re-register a push subscription the browser dropped
   useInternalDeviceMark(); // a seller/staff login keeps this device out of analytics
+  useLanguageAccountSync(); // keeps the BM/EN pick on the buyer's or seller's account
   useHomeScreenMark(); // stamps "opened from the home screen" on the account (console > Accounts)
   usePlatformSessionGuard(); // the admin account only ever signs in at /platform
   return (
@@ -169,6 +173,7 @@ function App() {
       <StaffAccessGate />
       <Toaster
         position="bottom-right"
+        containerAriaLabel={tApp("shell.toastRegion")}
         toastOptions={{
           style: {
             background: "#111118",

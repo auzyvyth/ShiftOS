@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, ChevronLeft, ImagePlus, X } from "lucide-react";
+import { Camera, ChevronLeft, ImagePlus, Info, X } from "lucide-react";
 import { supabase } from "../../supabaseClient";
 import { getDealerIdFromProfile } from "../../hooks/useProfile";
 import { groupByModel, rm, priceBasis } from "../../utils/newCars";
@@ -31,16 +31,22 @@ const themes = {
   dark:  { fg: "#f1f5f9", sub: "#9ca3af", line: "rgba(255,255,255,0.1)", card: "rgba(255,255,255,0.03)", soft: "rgba(255,255,255,0.04)", input: "rgba(255,255,255,0.05)", on: "rgba(220,38,38,0.12)", onLine: "rgba(220,38,38,0.5)" },
 };
 
-// DB exception -> plain words. A new code needs a line here.
+// DB exception -> a reason key (words in i18n newCarForm.err.*). A new code needs a line
+// here AND in en.json + ms.json. `info` = a plan/limit fact, shown as a calm note, not red.
+const SAVE_REASONS = [
+  ["new_car_no_price_for_zone", "noPrice"], ["no_price_for_area", "noPrice"],
+  ["new_car_wrong_brand", "wrongBrand"], ["new_car_no_brand", "wrongBrand"],
+  ["new_car_model_unavailable", "unavailable"], ["add_cards_unavailable", "unavailable"],
+  ["add_cards_no_photos", "noPhotos"],
+  ["add_cards_already_listed", "already"], ["23505", "already"], ["one_card_per", "already"],
+  ["listing_cap_exceeded", "cap", true],
+  ["subscription_inactive", "plan", true],
+  ["not_signed_in", "signIn"],
+];
 function saveError(e) {
   const m = `${e?.message || ""} ${e?.code || ""}`;
-  if (m.includes("new_car_no_price_for_zone")) return "There is no official price for your area yet. Drevo adds it soon; try again later.";
-  if (m.includes("new_car_wrong_brand")) return "This model is not from the brand on your profile. Change your brand in Settings > New cars.";
-  if (m.includes("new_car_model_unavailable")) return "This variant was just taken off the price list. Pick another one.";
-  if (m.includes("23505") || m.includes("one_card_per_variant")) return "You already have a card for this variant.";
-  if (m.includes("new_car_model_id") && m.includes("column")) return "New-car cards switch on after tonight's update. Try again tomorrow.";
-  if (m.includes("subscription_inactive")) return "Your plan has ended. Activate it to add cards.";
-  return "Couldn't save. Try again.";
+  const hit = SAVE_REASONS.find(([code]) => m.includes(code));
+  return hit ? { key: hit[1], info: !!hit[2] } : { key: "generic", info: false };
 }
 
 export default function NewCarForm({ profile, listing, onCreate, onUpdate, onUseUsedForm, onOpenNewCars, dark = false }) {
@@ -325,7 +331,16 @@ export default function NewCarForm({ profile, listing, onCreate, onUpdate, onUse
         </div>
       )}
 
-      {error && <p role="alert" style={{ margin: 0, fontSize: 12.5, color: "#f87171" }}>{error}</p>}
+      {error && (typeof error === "string" ? (
+        <p role="alert" style={{ margin: 0, fontSize: 12.5, color: "#f87171" }}>{error}</p>
+      ) : error.info ? (
+        <div role="status" style={{ ...box, padding: "12px 14px", display: "flex", gap: 10, alignItems: "flex-start" }}>
+          <Info size={16} style={{ flexShrink: 0, marginTop: 1, color: th.sub }} />
+          <p style={{ ...sub, color: th.fg }}>{t(`newCarForm.err.${error.key}`)}</p>
+        </div>
+      ) : (
+        <p role="alert" style={{ margin: 0, fontSize: 12.5, color: "#f87171" }}>{t(`newCarForm.err.${error.key}`)}</p>
+      ))}
 
       {(editing || chosen) && (
         <button type="button" onClick={save} disabled={!canSave}

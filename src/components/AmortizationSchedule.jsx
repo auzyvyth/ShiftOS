@@ -1,6 +1,5 @@
 
 import React from 'react';
-import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { amortize } from '../utils/financing';
 
@@ -28,12 +27,7 @@ const AmortizationSchedule = ({ loanAmount, interestRate, years }) => {
   }
 
   return (
-    <motion.div 
-      className="mt-8 bg-white rounded-xl shadow-lg p-6 overflow-hidden"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-    >
+    <div className="mt-8 bg-white rounded-xl shadow-lg p-6 overflow-hidden mo-rise">
       <h3 className="text-xl font-bold text-gray-900 mb-4">{t('calculator.schedule.title')}</h3>
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
@@ -70,7 +64,7 @@ const AmortizationSchedule = ({ loanAmount, interestRate, years }) => {
           </tbody>
         </table>
       </div>
-    </motion.div>
+    </div>
   );
 };
 

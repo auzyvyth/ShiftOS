@@ -26,7 +26,9 @@ import { hubPath as brandHubPath, hubModels as brandHubModels, hubGroups as bran
 import { SITE_URL, ROOT_DOMAIN, storefrontSubdomain } from "../src/config/site.js";
 import { dealerSchema } from "../src/utils/dealerSchema.js";
 import { OG_IMAGES } from "../src/config/ogImages.js";
+import { carSeoCopy, CAR_SEO_DEFAULT_LANG } from "../src/config/carSeoCopy.js";
 import { dealerShareImage } from "../src/utils/dealerShareImage.js";
+import { HIDDEN_PRICE_SHORT } from "../src/utils/hiddenPrice.js";
 
 export const config = { runtime: "edge" };
 
@@ -244,7 +246,7 @@ function buildHubHtml(hubs, brand, model, cars) {
   const canonical = `${SITE_URL}${model ? model.path : brand ? brand.path : HUB_BASE}`;
   const carItems = cars.map((c) => {
     const name = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
-    const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : "";
+    const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : HIDDEN_PRICE_SHORT;
     const km = c.mileage ? ` · ${Number(c.mileage).toLocaleString("en-MY")} km` : "";
     return `<li><a href="${esc(carHref(c))}">${esc(name)}</a> — ${esc(price)}${esc(km)}${c.state ? ` · ${esc(c.state)}` : ""}</li>`;
   }).join("\n      ");
@@ -484,7 +486,8 @@ function sellerText(car) {
 }
 
 // ── Car detail ────────────────────────────────────────────────────────────────
-function buildCarSchema(car, dealer, canonicalUrl, feats = [], code = null) {
+function buildCarSchema(car, dealer, canonicalUrl, feats = [], code = null, lang = CAR_SEO_DEFAULT_LANG) {
+  const C = carSeoCopy(lang);
   const baseName = [car.year, car.brand, car.model, car.variant].filter(Boolean).join(" ");
   const name = code ? `${baseName} (${code})` : baseName;
   const dealerUrl = dealer?.subdomain ? `https://${dealer.subdomain}.${ROOT_DOMAIN}` : SITE_URL;
@@ -496,7 +499,7 @@ function buildCarSchema(car, dealer, canonicalUrl, feats = [], code = null) {
       const own = sellerText(car).join(" ");
       return own.length >= 40
         ? own.slice(0, 500)
-        : `${name}${car.colour ? ` in ${car.colour}` : ""} for sale in Malaysia${feats.length ? `. Features: ${feats.join(", ")}` : ""}.`;
+        : C.schemaDescription({ name, colour: car.colour, feats });
     })(),
     brand: { "@type": "Brand", name: car.brand },
     model: car.model,
@@ -512,7 +515,7 @@ function buildCarSchema(car, dealer, canonicalUrl, feats = [], code = null) {
     url: canonicalUrl,
     offers: {
       "@type": "Offer",
-      price: car.selling_price,
+      price: Number(car.selling_price) > 0 ? car.selling_price : undefined, // null = seller hid it
       priceCurrency: "MYR",
       availability: car.status === "available" ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
       itemCondition: car.is_recon ? "https://schema.org/RefurbishedCondition" : "https://schema.org/UsedCondition",
@@ -544,33 +547,27 @@ function buildCarSchema(car, dealer, canonicalUrl, feats = [], code = null) {
 // condition. No "below/above average" line: the hub mixes model years, so a
 // 2025 car would read as overpriced against 2021 ones. Hub numbers only exist on the root domain (a storefront must not
 // quote other dealers' prices), so storefront pages get the first two lines.
-export function carFacts(car, hubModel) {
-  const rm = (n) => `RM ${Math.round(n).toLocaleString("en-MY")}`;
+export function carFacts(car, hubModel, lang = "en") {
+  const C = carSeoCopy(lang);
   const label = [car.brand, hubModel?.model || car.model].filter(Boolean).join(" ");
-  const out = [];
-  if (car.created_at) {
-    out.push(`Listed on Drevo since ${new Date(car.created_at).toLocaleDateString("en-MY", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kuala_Lumpur" })}.`);
-  }
-  out.push({ available: "Status: available.", reserved: "Status: reserved.", sold: "Status: sold." }[car.status] || null);
-  if (hubModel && hubModel.count > 1 && hubModel.minPrice != null) {
-    const years = hubModel.minYear && hubModel.maxYear && hubModel.minYear !== hubModel.maxYear ? `, ${hubModel.minYear} to ${hubModel.maxYear} models` : "";
-    out.push(`${hubModel.count} ${label} are listed on Drevo right now${HUB_LIVE.includes(car.status) ? ", including this one" : ""}, asking ${rm(hubModel.minPrice)} to ${rm(hubModel.maxPrice)}${years}.`);
-  } else if (hubModel && hubModel.count === 1 && HUB_LIVE.includes(car.status)) {
-    out.push(`This is the only ${label} listed on Drevo right now.`);
-  }
-  if (hubModel?.sold > 0) out.push(`${hubModel.sold} ${label} ${hubModel.sold === 1 ? "has" : "have"} sold on Drevo.`);
-  return out.filter(Boolean);
+  const dateStr = car.created_at
+    ? new Date(car.created_at).toLocaleDateString(C.dateLocale, { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kuala_Lumpur" })
+    : null;
+  return C.facts({ car, label, dateStr, live: HUB_LIVE.includes(car.status), hub: hubModel });
 }
 
 function buildCarHtml(car, dealer, canonical, baseUrl, carBase, crumbs = null, hubModel = null, canonicalTo = null) {
+  const L = CAR_SEO_DEFAULT_LANG;
+  const C = carSeoCopy(L);
   const baseName = [car.year, car.brand, car.model, car.variant].filter(Boolean).join(" ");
   // Chassis/generation code (e.g. "G82") — enthusiasts search "m4 g82"; surfacing
   // it in the title/H1/description is what lets Google match those queries to us.
   const chassis = getChassisCode(car.brand, car.model, car.year, car.variant);
   const name = chassis ? `${baseName} (${chassis})` : baseName;
-  const priceFormatted = `RM ${Number(car.selling_price).toLocaleString("en-MY")}`;
+  // No price = the seller hid it (public_car_listings nulls it, hiddenPrice.js).
+  const priceFormatted = Number(car.selling_price) > 0 ? `RM ${Number(car.selling_price).toLocaleString("en-MY")}` : C.enquireShort;
   const image = car.images?.[0] ?? OG_IMAGES.marketplace;
-  const location = [car.city, car.state].filter(Boolean).join(", ") || "Malaysia";
+  const location = [car.city, car.state].filter(Boolean).join(", ") || C.malaysia;
   const specs = [
     car.variant,
     car.mileage ? `${Number(car.mileage).toLocaleString()} km` : null,
@@ -580,24 +577,34 @@ function buildCarHtml(car, dealer, canonical, baseUrl, carBase, crumbs = null, h
   const feats = carFeatures(car);
   const featShort = feats.slice(0, 3).join(", ");
   // Natural, query-shaped alt: make/model/year + colour + top features +
-  // location, e.g. "2024 BMW M4 Competition in Frozen Black with Carbon Racing
-  // Seats, 360 Camera for sale in Selangor, Malaysia". Capped so it never spams.
-  const heroAlt = `${name}${car.colour ? ` in ${car.colour}` : ""}${featShort ? ` with ${featShort}` : ""} for sale in ${location}`;
+  // location. Capped so it never spams.
+  const heroAlt = C.heroAlt({ name, colour: car.colour, featShort, location });
   // Expose up to 6 photos to Google Images (was only the first); rest get
   // numbered alts so the whole gallery is discoverable.
   const gallery = (car.images || []).filter(Boolean).slice(0, 6);
   const imgs = (gallery.length ? gallery : [image]).map((src, i) =>
-    `<img src="${esc(src)}" alt="${esc(i === 0 ? heroAlt : `${name} — photo ${i + 1} — for sale in ${location}`)}" width="1200" height="630" loading="${i === 0 ? "eager" : "lazy"}" />`,
+    `<img src="${esc(src)}" alt="${esc(i === 0 ? heroAlt : C.photoAlt({ name, i: i + 1, location }))}" width="1200" height="630" loading="${i === 0 ? "eager" : "lazy"}" />`,
   ).join("\n    ");
+  const R = C.rows;
   const rows = [
-    ["Year", car.year], ["Brand", car.brand], ["Model", car.model], ["Variant", car.variant],
-    ["Mileage", car.mileage ? `${Number(car.mileage).toLocaleString()} km` : null],
-    ["Transmission", car.transmission], ["Fuel", car.fuel_type], ["Body", car.body_type],
-    ["Colour", car.colour], ["Engine", car.engine_cc ? `${Number(car.engine_cc).toLocaleString()} cc` : null],
-    ["Condition", car.is_recon ? `Recon${car.auction_grade ? ` (grade ${car.auction_grade})` : ""}` : "Used"],
-    ["Location", location],
+    [R.year, car.year], [R.brand, car.brand], [R.model, car.model], [R.variant, car.variant],
+    [R.mileage, car.mileage ? `${Number(car.mileage).toLocaleString()} km` : null],
+    [R.transmission, car.transmission], [R.fuel, car.fuel_type], [R.body, car.body_type],
+    [R.colour, car.colour], [R.engine, car.engine_cc ? `${Number(car.engine_cc).toLocaleString()} cc` : null],
+    [R.condition, car.is_recon ? C.recon(car.auction_grade) : C.used],
+    [R.location, location],
   ].filter(([, v]) => v).map(([k, v]) => `<li>${esc(k)}: ${esc(v)}</li>`).join("\n      ");
   const modelHub = crumbs && crumbs.length > 3 ? crumbs[crumbs.length - 1] : null;
+  const facts = carFacts(car, hubModel, L);
+  // Malay first, English kept under it so English searches ("alphard for sale
+  // selangor") still match the page. Skipped when the default is already English.
+  const E = carSeoCopy("en");
+  const enBlock = L === "en" ? "" : `
+    <section lang="en">
+    <h2>${esc(E.about)} — English</h2>
+    <p>${esc(E.description({ name, price: priceFormatted, specs, feats, location: [car.city, car.state].filter(Boolean).join(", ") || E.malaysia }))}</p>
+    ${(() => { const f = carFacts(car, hubModel, "en"); return f.length ? `<ul>\n      ${f.map((l) => `<li>${esc(l)}</li>`).join("\n      ")}\n    </ul>` : ""; })()}
+    </section>`;
   const body = `  <main>
     ${crumbs ? crumbHtml(crumbs) : ""}
     <h1>${esc(name)}</h1>
@@ -607,21 +614,23 @@ function buildCarHtml(car, dealer, canonical, baseUrl, carBase, crumbs = null, h
     <ul>
       ${rows}
     </ul>
-    ${(() => { const t = sellerText(car); return t.length ? `<h2>About this car</h2>\n    ${t.map((l) => `<p>${esc(l)}</p>`).join("\n    ")}` : ""; })()}
-    ${feats.length ? `<p>Options &amp; features: ${esc(feats.join(", "))}.</p>` : ""}
-    ${(() => { const f = carFacts(car, hubModel); return f.length ? `<h2>At a glance</h2>\n    <ul>\n      ${f.map((l) => `<li>${esc(l)}</li>`).join("\n      ")}\n    </ul>` : ""; })()}
-    ${dealer?.dealership ? `<p>Sold by ${dealer.url ? `<a href="${esc(dealer.url)}">${esc(dealer.dealership)}</a>` : esc(dealer.dealership)}${dealer.kind === "agent" ? " (car agent)" : ""}.</p>` : ""}
-    ${dealer?.kind === "agent" && dealer.url ? `<p><a href="${esc(dealer.url)}">More cars for sale from ${esc(dealer.dealership)}</a></p>` : ""}
-    ${modelHub ? `<p><a href="${SITE_URL}${modelHub.path}">More used ${esc(car.brand)} ${esc(modelHub.name)} for sale</a></p>` : ""}
-    <p><a href="${baseUrl}${carBase}">Browse more used cars on drevo.my</a></p>
+    ${(() => { const t = sellerText(car); return t.length ? `<h2>${esc(C.about)}</h2>\n    ${t.map((l) => `<p>${esc(l)}</p>`).join("\n    ")}` : ""; })()}
+    ${feats.length ? `<p>${esc(C.features(feats.join(", ")))}</p>` : ""}
+    ${facts.length ? `<h2>${esc(C.atAGlance)}</h2>\n    <ul>\n      ${facts.map((l) => `<li>${esc(l)}</li>`).join("\n      ")}\n    </ul>` : ""}
+    ${dealer?.dealership ? `<p>${esc(C.soldBy)} ${dealer.url ? `<a href="${esc(dealer.url)}">${esc(dealer.dealership)}</a>` : esc(dealer.dealership)}${dealer.kind === "agent" ? esc(C.agentSuffix) : ""}.</p>` : ""}
+    ${dealer?.kind === "agent" && dealer.url ? `<p><a href="${esc(dealer.url)}">${esc(C.moreFromSeller(dealer.dealership))}</a></p>` : ""}
+    ${modelHub ? `<p><a href="${SITE_URL}${modelHub.path}">${esc(C.moreModel(car.brand, modelHub.name))}</a></p>` : ""}
+    <p><a href="${baseUrl}${carBase}">${esc(C.browseMore)}</a></p>${enBlock}
   </main>`;
   return htmlShell({
-    // "for sale in <state>": the words a buyer types ("2023 alphard 2.5 z for sale").
-    title: `${name} for sale in ${(car.state || "").trim() || "Malaysia"} — ${priceFormatted} | Drevo`,
-    description: `${name} for ${priceFormatted}. ${specs}.${feats.length ? ` Features: ${feats.slice(0, 6).join(", ")}.` : ""} Located in ${location}. Browse on drevo.my.`,
+    lang: C.htmlLang,
+    // "dijual di <state>" / "for sale in <state>": the words a buyer types.
+    title: C.title({ name, state: (car.state || "").trim(), price: priceFormatted }),
+    description: C.description({ name, price: Number(car.selling_price) > 0 ? priceFormatted : C.enquireText, specs, feats, location, hidden: !(Number(car.selling_price) > 0) }),
     canonical: canonicalTo || canonical, ogUrl: canonical, image,
+    extraHead: `\n  <meta property="og:locale" content="${C.ogLocale}" />\n  <meta property="og:locale:alternate" content="${E.ogLocale}" />`,
     jsonLd: [
-      buildCarSchema(car, dealer, canonical, feats, chassis),
+      buildCarSchema(car, dealer, canonical, feats, chassis, L),
       crumbs ? breadcrumbLd([...crumbs, { name, path: null }], SITE_URL) : null,
     ],
     body,
@@ -670,7 +679,7 @@ const BRAND_LD = [
 function buildListingHtml({ title, description, h1, intro, cars, canonical, baseUrl, carBase, extraLd = [], hubs = [], image }) {
   const items = cars.map((c) => {
     const name = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
-    const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : "";
+    const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : HIDDEN_PRICE_SHORT;
     const loc = c.state ? ` · ${c.state}` : "";
     return `<li><a href="${esc(carHref(c))}">${esc(name)} — ${esc(price)}${esc(loc)}</a></li>`;
   }).join("\n      ");
@@ -746,7 +755,7 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0) {
   const items = cars
     .map((c) => {
       const cname = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
-      const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : "";
+      const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : HIDDEN_PRICE_SHORT;
       const loc = c.state ? ` · ${c.state}` : "";
       return `<li><a href="${esc(carHref(c))}">${esc(cname)} — ${esc(price)}${esc(loc)}</a></li>`;
     })

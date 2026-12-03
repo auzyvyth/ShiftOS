@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../supabaseClient';
 import { useModalHistory } from '../../hooks/useModalHistory';
-import { markStarterTask } from '../../utils/starterTasks';
+import { markNewsSeen, seenOnDevice, isNewAccount } from './newsSeen';
 
 // NEWS-1 (owner, 2026-11-26): ONE "what's new" pop-up for every salesman (Lite and Premium), shown
 // ONCE per account on the first open after release, never again. Seen = profiles.starter_tasks
@@ -49,12 +49,13 @@ const COPY = {
   },
 };
 
-export default function PremiumLookNews({ userId, profile, isPremium, blocked, onPremiumScreen }) {
+export default function PremiumLookNews({ userId, profile, isPremium, blocked, onPremiumScreen, onOpenChange }) {
   const { t } = useTranslation();
   const forced = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('news') === '1';
   const seen = !!profile?.starter_tasks?.[SEEN_KEY];
-  const want = !!userId && !!profile && (forced || (NEWS_READY && !seen)) && !blocked;
   const [open, setOpen] = useState(false);
+  const [done, setDone] = useState(false);
+  const want = !!userId && !!profile && (forced || (NEWS_READY && !seen && !done && !seenOnDevice(userId, SEEN_KEY) && !isNewAccount(profile))) && !blocked;
   const [offer, setOffer] = useState(null);
   const [busy, setBusy] = useState(false);
   const [gifOk, setGifOk] = useState(true);
@@ -66,13 +67,19 @@ export default function PremiumLookNews({ userId, profile, isPremium, blocked, o
     if (!want || open) return undefined;
     const id = setTimeout(() => setOpen(true), 1200);
     return () => clearTimeout(id);
-  }, [want]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [want, open]);
 
-  // Seen once it has been on screen (closing the app counts), like the tours.
+  // Seen = it opened (closing it calls this too; markNewsSeen is a no-op the second time).
+  const markSeen = () => {
+    if (forced || seen) return;
+    markNewsSeen(userId, SEEN_KEY, profile?.starter_tasks);
+  };
+  // The panel holds its intros back while a news pop-up is open (owner, 2026-12-03: one at a time).
+  useEffect(() => { onOpenChange?.(open); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Seen the moment it opens (owner, 2026-12-03: "it keeps appearing"): leaving the app within
+  // 1.5s used to leave it unseen, so it came back on the next visit.
   useEffect(() => {
-    if (!open || forced || seen) return undefined;
-    const id = setTimeout(() => { markStarterTask(userId, SEEN_KEY, profile?.starter_tasks); }, 1500);
-    return () => clearTimeout(id);
+    if (open) markSeen();
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -90,7 +97,8 @@ export default function PremiumLookNews({ userId, profile, isPremium, blocked, o
     return () => { document.body.style.overflow = ''; };
   }, [open]);
 
-  const close = () => setOpen(false);
+  // `done` stops it reopening in this visit (the profile in memory still says unseen).
+  const close = () => { markSeen(); setOpen(false); setDone(true); };
   useModalHistory(open, close);
 
   const startTrial = async () => {

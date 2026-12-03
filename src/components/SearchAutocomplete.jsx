@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react';
 import { SEARCH_TERMS } from '../utils/searchTerms';
 
@@ -16,7 +17,7 @@ export default function SearchAutocomplete({
   value = '',
   onChange,
   onSubmit,
-  placeholder = 'Search brand, model, variant…',
+  placeholder,
   inputStyle = {},
   // Overrides for the field shell itself. The shell's background/border are
   // INLINE styles, so a caller that wants the field to sit flush inside its own
@@ -34,6 +35,7 @@ export default function SearchAutocomplete({
   // Focus the field when it mounts (the showroom's phone search opens from an icon).
   autoFocus = false,
 }) {
+  const { t } = useTranslation();
   // dark = a dealer site: follows the dealer's colour theme when one is set (storefrontTheme.js).
   const bg      = dark ? 'var(--sf-card, rgba(255,255,255,0.06))' : '#ffffff';
   const border  = dark ? '1px solid var(--sf-border, rgba(255,255,255,0.12))' : '1px solid rgba(0,0,0,0.1)';
@@ -101,7 +103,7 @@ export default function SearchAutocomplete({
       >
         <button
           type="submit"
-          aria-label="Search"
+          aria-label={t('srch.aria')}
           style={{
             flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
             background: 'transparent', border: 'none', cursor: 'pointer',
@@ -118,7 +120,7 @@ export default function SearchAutocomplete({
           onChange={e => onChange?.(e.target.value)}
           onFocus={() => setFocused(true)}
           onBlur={() => setTimeout(() => setFocused(false), 120)}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t('srch.placeholder')}
           style={{
             flex: 1, border: 'none', outline: 'none',
             padding: '10px 14px 10px 4px', fontSize: '13px',

@@ -1,5 +1,5 @@
 import React from "react";
-import { MessageCircle, Users, Camera, Music2, Send, AtSign, Search, Copy, Globe, BookOpen } from "lucide-react";
+import { MessageCircle, Users, Camera, Music2, Send, AtSign, Search, Copy, Globe, BookOpen, Sparkles } from "lucide-react";
 import { channelMeta } from "../utils/detectChannel";
 import { premiumDark as PD } from "../theme/tokens";
 import { useTranslation } from 'react-i18next';
@@ -19,6 +19,9 @@ const CHANNEL_ICONS = {
   snapchat: Camera,
   xiaohongshu: BookOpen,
   google: Search,
+  search: Search,
+  ai: Sparkles,
+  threads: AtSign,
   copy: Copy,
   direct: Globe,
 };

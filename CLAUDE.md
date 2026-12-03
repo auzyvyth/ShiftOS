@@ -451,9 +451,13 @@ still says "21 pages") — do not update it; it is pending removal.
   src/config/marketplaceConfig.js — never re-declare them here, they were
   duplicated once and the copies are what drift.
   **Filter panel (2026-11-22): `src/components/listing/FiltersPanel.jsx`** (phone bottom sheet, tablet drawer,
-  desktop right sidebar; Carlist's grouped layout). It edits a DRAFT and the list loads ONCE on Search (owner:
+  desktop LEFT sidebar (moved from the right 2026-12-02), Filters button pinned right on phone + tablet; Carlist's grouped layout). It edits a DRAFT and the list loads ONCE on Search (owner:
   no work per tap, so no live count on the button). Monthly budget = a max price on the cards' loan
   (`maxPriceForMonthly`, snapped to `PRICE_STEPS`, which gained RM150k). Hot deals + body type live in the chip row only.
+  2026-12-02 design pass: the Budget Monthly | Price switch IS the page's `priceMode` (one setting, never two
+  look-alike switches); the red Filters chip is phone + tablet only (desktop has the sidebar); the brand picker's
+  four logo tiles are not repeated in its list; the desktop sidebar's max-height follows where it starts so
+  Search is always on screen (`sidebarRef`); Search stays grey until a filter changes (owner kept it).
 - src/pages/CarDetailPage.jsx — single car listing page (has "What's Included" services strip)
 - src/pages/SalesmanPanel.jsx — salesman role dashboard (file: Salesmanpanel.jsx)
 - src/pages/DashboardPage.jsx — owner/admin dashboard (see nav tabs below)

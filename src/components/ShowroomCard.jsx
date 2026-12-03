@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { carWarmProps } from '../utils/carPrefetch';
 import { useNavigate, Link } from 'react-router-dom';
 import { Car, ArrowLeftRight, Heart, BadgeCheck } from 'lucide-react';
@@ -9,6 +10,7 @@ import ViewProgressBar from './ViewProgressBar';
 import { trackEvent } from '../utils/analytics';
 import { cardTitle, cardPlace } from '../utils/cardTitle';
 import { useSavedCars } from '../hooks/useSavedCars';
+import { publicPrice, hiddenPriceShort, hiddenPriceCard } from '../utils/hiddenPrice';
 import { calcMonthly, DEFAULT_LOAN_RATIO, DEFAULT_TENURE_YEARS, DEFAULT_EIR } from '../utils/financing';
 import { isSubdomain } from '../hooks/useTenant';
 import { sellerWaUrl } from '../utils/sellerWhatsApp';
@@ -68,6 +70,7 @@ const toThumb = (url) => cdnImg(url, 480, 72);
 export default function ShowroomCard({ car, ctaContext, inCompare = false, compareFull = false, onCompare, priority = false, dark = false, priceMode = 'price', size = 'grid' }) {
   const big = size === 'big';
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
   const [imgError, setImgError] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgIdx, setImgIdx] = useState(0);
@@ -98,11 +101,11 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
   const model        = car.model || '';
   const variant      = car.variant || '';
   const year         = car.year || '';
-  const price        = car.selling_price || 0;
+  const price        = publicPrice(car) || 0; // null = seller hid it (hiddenPrice.js)
   // A new-car card covers every variant of a model; selling_price is the
   // cheapest (20261017c), so it reads "From RM x" (public_car_listings.is_model_card).
-  const fromPrefix   = car.is_model_card ? 'From ' : '';
-  const origPrice    = car.original_price || null;
+  const fromPrefix   = car.is_model_card ? t('card.from') : '';
+  const origPrice    = price ? (car.original_price || null) : null;
   const mileage      = car.mileage || null;
   const transmission = car.transmission || null;
   const isSold       = (car.status || '') === 'sold';
@@ -195,8 +198,8 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
   // = a STANDALONE seller: "Private seller" (their own car) or "Agent".
   const role = car.seller_role || car.dealer?.role;
   const sellerType = car.seller_type || car.dealer?.seller_type;
-  const sellerLabel = role !== 'salesman' ? 'Dealer' : sellerType === 'private' ? 'Private seller' : 'Agent';
-  const condLabel = { used: 'Used', recon: 'Recon', new: 'New' }[car.condition] || '';
+  const sellerLabel = role !== 'salesman' ? t('card.dealer') : sellerType === 'private' ? t('card.privateSeller') : t('card.agent');
+  const condLabel = { used: t('card.used'), recon: t('card.recon'), new: t('card.new') }[car.condition] || '';
   const grade = car.auction_grade ? `Grade ${car.auction_grade}${car.interior_grade ? ' / ' + car.interior_grade : ''}` : null;
 
   // The card is a clickable div for mouse users; the name is a real <Link>, the
@@ -207,15 +210,15 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
     trackEvent(supabase, 'card_click', { car_id: car.id, car_name: `${year} ${brand} ${model}`, dealer_id: car.dealer_id || null, metadata: { source: 'showroom_card' } });
   };
   const saved = isSaved(car.id);
-  const priceText = price ? fromPrefix + 'RM ' + price.toLocaleString('en-MY') : 'Price on request';
+  const priceText = price ? fromPrefix + 'RM ' + price.toLocaleString('en-MY') : hiddenPriceCard(i18n.language);
 
   // Big card: the price on the photo (Monthly mode swaps which number is big), and the one
   // WhatsApp button. It links /api/wa (CDP-3: no number in the page) for THIS car, with the
   // ?ref= that brought the buyer, and logs the tap like the page's budget finder does.
-  const bigMain = showMonthly ? `RM ${monthly.toLocaleString('en-MY')}/mo` : priceText;
+  const bigMain = showMonthly ? t('card.perMonth', { n: monthly.toLocaleString('en-MY') }) : priceText;
   const bigSub = showMonthly
-    ? `${fromPrefix}RM ${price.toLocaleString('en-MY')} · ${Math.round((1 - DEFAULT_LOAN_RATIO) * 100)}% down, ${DEFAULT_TENURE_YEARS} yrs, ${DEFAULT_EIR}%`
-    : monthly ? `${car.is_model_card ? 'from' : 'est.'} RM ${monthly.toLocaleString('en-MY')}/mo` : '';
+    ? `${fromPrefix}RM ${price.toLocaleString('en-MY')} · ${t('card.loanBasis', { pct: Math.round((1 - DEFAULT_LOAN_RATIO) * 100), yrs: DEFAULT_TENURE_YEARS, rate: DEFAULT_EIR })}`
+    : monthly ? t(car.is_model_card ? 'card.fromMonthly' : 'card.estMonthly', { n: monthly.toLocaleString('en-MY') }) : '';
   const chips = [...specParts, condLabel].filter(Boolean);
   const waHref = big && !isSold ? sellerWaUrl({
     car: car.id, slug: getRef() || undefined,
@@ -268,7 +271,7 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
         )}
         <ViewProgressBar carId={car.id} />
 
-        {isSold ? <span className="sc-tag tl">Sold</span>
+        {isSold ? <span className="sc-tag tl">{t('card.soldTag')}</span>
           : isHot && discountPct ? <span className="sc-tag tl crimson">-{discountPct}%</span>
           : grade ? <span className="sc-tag tl">{grade}</span> : null}
         {big ? (
@@ -289,8 +292,8 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
               <button
                 type="button"
                 className={`sc-tool sc-hide-narrow${inCompare ? ' on' : ''}`}
-                title={inCompare ? 'Remove from compare' : 'Compare'}
-                aria-label={`${inCompare ? 'Remove from compare' : 'Compare'} ${cardName}`}
+                title={inCompare ? t('card.removeCompare') : t('card.compare')}
+                aria-label={`${inCompare ? t('card.removeCompare') : t('card.compare')} ${cardName}`}
                 aria-pressed={inCompare}
                 onClick={e => {
                   e.stopPropagation();
@@ -304,8 +307,8 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
             <button
               type="button"
               className={`sc-tool${saved ? ' on' : ''}`}
-              title={saved ? 'Remove from saved' : 'Save this car'}
-              aria-label={`${saved ? 'Remove from saved' : 'Save'} ${cardName}`}
+              title={saved ? t('card.removeSaved') : t('card.saveCar')}
+              aria-label={`${saved ? t('card.removeSaved') : t('card.save')} ${cardName}`}
               aria-pressed={saved}
               onClick={e => { e.stopPropagation(); toggleSave(car.id); }}
             >
@@ -321,7 +324,7 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
             <Link
               to={carHref}
               onClick={e => { e.stopPropagation(); trackCardClick(); }}
-              aria-label={`${[year, brand, model, variant].filter(Boolean).join(' ')}, ${price ? fromPrefix + 'RM ' + price.toLocaleString('en-MY') : 'price on request'}`}
+              aria-label={`${[year, brand, model, variant].filter(Boolean).join(' ')}, ${price ? fromPrefix + 'RM ' + price.toLocaleString('en-MY') : hiddenPriceShort(i18n.language).toLowerCase()}`}
             >
               {cardName}
             </Link>
@@ -333,8 +336,8 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
           chips.length > 0 && <div className="sc-chips">{chips.map(c => <span key={c}>{c}</span>)}</div>
         ) : showMonthly ? (
           <>
-            <div className="sc-price xd-crimson-text">RM {monthly.toLocaleString('en-MY')}/mo</div>
-            <div className="sc-sub">{fromPrefix}RM {price.toLocaleString('en-MY')} · {Math.round((1 - DEFAULT_LOAN_RATIO) * 100)}% down, {DEFAULT_TENURE_YEARS} yrs, {DEFAULT_EIR}%</div>
+            <div className="sc-price xd-crimson-text">{t('card.perMonth', { n: monthly.toLocaleString('en-MY') })}</div>
+            <div className="sc-sub">{fromPrefix}RM {price.toLocaleString('en-MY')} · {t('card.loanBasis', { pct: Math.round((1 - DEFAULT_LOAN_RATIO) * 100), yrs: DEFAULT_TENURE_YEARS, rate: DEFAULT_EIR })}</div>
           </>
         ) : (
           <>
@@ -343,7 +346,7 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
             </div>
             <div className="sc-sub">
               {hasDiscount && <span style={{ textDecoration: 'line-through', marginRight: 6 }}>RM {origPrice.toLocaleString('en-MY')}</span>}
-              {monthly ? `${car.is_model_card ? 'from' : 'est.'} RM ${monthly.toLocaleString('en-MY')}/mo` : ' '}
+              {monthly ? t(car.is_model_card ? 'card.fromMonthly' : 'card.estMonthly', { n: monthly.toLocaleString('en-MY') }) : ' '}
             </div>
           </>
         )}
@@ -353,8 +356,8 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
             <div className="sc-specs-in">{specParts.join(' · ') || ' '}</div>
           </div>
         )}
-        <div className="sc-seller" title={isVerified ? `Verified ${sellerLabel.toLowerCase()}` : undefined}>
-          {isVerified && <BadgeCheck size={13} style={{ flexShrink: 0, color: 'var(--xd-crimson-mid)' }} aria-label="Verified" role="img" />}
+        <div className="sc-seller" title={isVerified ? t('card.verifiedWho', { who: sellerLabel.toLowerCase() }) : undefined}>
+          {isVerified && <BadgeCheck size={13} style={{ flexShrink: 0, color: 'var(--xd-crimson-mid)' }} aria-label={t('card.verified')} role="img" />}
           <span>
             {!big && <span className="sc-hide-narrow">{condLabel ? condLabel + ' · ' : ''}</span>}
             {sellerLabel}{place ? `, ${place}` : ''}{showSold ? ` · ${soldCount} sold` : ''}
@@ -363,7 +366,7 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
         {waHref && (
           <a className="sc-wa" href={waHref} target="_blank" rel="noopener noreferrer" onClick={onWa}
             aria-label={`WhatsApp the seller about the ${cardName}`}>
-            <WaMark /> {isSubdomain() ? 'WhatsApp us' : 'WhatsApp seller'}
+            <WaMark /> {isSubdomain() ? t('card.waUs') : t('card.waSeller')}
           </a>
         )}
       </div>

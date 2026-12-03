@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import i18n from "../i18n/config";
+import { getChosenLang, normalizeLang } from "../i18n/langPrefs";
 import { Helmet } from "react-helmet";
 import { motion, useReducedMotion } from "framer-motion";
 import { supabase } from "../supabaseClient";
@@ -36,15 +39,16 @@ import {
 // Malay first (owner, 2026-10-13): every visible string comes from
 // landingCopy(lang); this page's language is its own per-device switch.
 
-function readLang() {
+// The page follows the site-wide BM | EN choice (I18N, 2026-12-03): the header
+// toggle and this page's own button are the same switch. A visitor who picked a
+// language on THIS page before (the old per-page key) and never used the header
+// toggle keeps it, once.
+function adoptOldPageChoice() {
   try {
+    if (getChosenLang()) return;
     const v = window.localStorage.getItem(LANG_KEY);
-    if (v && LANDING_COPY[v]) return v;
-  } catch { /* storage blocked: fall back to Malay */ }
-  return DEFAULT_LANG;
-}
-function saveLang(v) {
-  try { window.localStorage.setItem(LANG_KEY, v); } catch { /* not persisted, still switches */ }
+    if (v && LANDING_COPY[v]) i18n.changeLanguage(v);
+  } catch { /* storage blocked: the site default (Malay) stands */ }
 }
 
 // ─── Scroll-reveal (restrained on purpose — see DESIGN.md: no ambient/looping
@@ -93,7 +97,9 @@ function Faq({ q, a }) {
 
 export default function SalesmanLiteLanding() {
   const reduceMotion = useReducedMotion();
-  const [lang, setLang] = useState(readLang);
+  const { i18n: i18nHook } = useTranslation();
+  const lang = LANDING_COPY[normalizeLang(i18nHook.language)] ? normalizeLang(i18nHook.language) : DEFAULT_LANG;
+  useEffect(adoptOldPageChoice, []);
   const t = landingCopy(lang);
   // Inside TikTok / Instagram / Facebook's own browser the signup cannot be
   // finished (Google sign-in blocked, the confirm email opens elsewhere), so
@@ -110,7 +116,7 @@ export default function SalesmanLiteLanding() {
     : <Link to={to} className={className}>{label} <ArrowRight size={iconSize} /></Link>);
   const s = t.short;
   const pc = s.planCards;
-  const switchLang = () => { const next = t.switchTo; saveLang(next); setLang(next); };
+  const switchLang = () => { i18n.changeLanguage(t.switchTo); };
   const reveal = reduceMotion
     ? {}
     : { initial: "hidden", whileInView: "show", viewport: { once: true, amount: 0.2 } };

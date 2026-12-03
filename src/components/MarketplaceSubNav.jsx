@@ -1,15 +1,17 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 // Same "thin dark strip" language as AnnouncementBar.jsx (#15171c, one step
 // off the header's #0f1115, red as the only accent) — this is the sub-nav
 // sibling of that bar, not a variant of it, so it stays its own file.
 const NAV_ITEMS = [
-  { to: '/vehicle-services', label: 'Vehicle Services' },
-  { to: '/automotive-products', label: 'Automotive Products' },
+  { to: '/vehicle-services', label: 'shell.vehicleServices' },
+  { to: '/automotive-products', label: 'shell.autoProducts' },
 ];
 
 export default function MarketplaceSubNav() {
+  const { t } = useTranslation();
   const { pathname } = useLocation();
   return (
     <>
@@ -27,7 +29,7 @@ export default function MarketplaceSubNav() {
         .mp-subnav-link.active { color:#fff; border-bottom-color:#dc2626; }
         .mp-subnav-badge { font-size:9px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:rgba(255,255,255,0.45); background:rgba(255,255,255,0.08); padding:2px 6px; border-radius:4px; }
       `}</style>
-      <nav className="mp-subnav" aria-label="Marketplace sections">
+      <nav className="mp-subnav" aria-label={t('shell.sectionsAria')}>
         <div className="mp-subnav-inner">
           {NAV_ITEMS.map(item => (
             <Link
@@ -35,7 +37,7 @@ export default function MarketplaceSubNav() {
               to={item.to}
               className={`mp-subnav-link${pathname === item.to ? ' active' : ''}`}
             >
-              {item.label} <span className="mp-subnav-badge">Soon</span>
+              {t(item.label)} <span className="mp-subnav-badge">{t('shell.soon')}</span>
             </Link>
           ))}
         </div>

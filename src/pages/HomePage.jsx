@@ -18,7 +18,7 @@ import useTenant, { getSubdomain } from "../hooks/useTenant";
 import { SITE_URL, ROOT_DOMAIN } from "../config/site";
 import { dealerSchema } from "../utils/dealerSchema";
 import { useCTAContext } from "../hooks/useCTAContext";
-import { captureRef, getRef } from "../utils/refTracking";
+import { captureRef, getRef, visitSource } from "../utils/refTracking";
 import { getSlugFromURL, trackEvent } from "../utils/analytics";
 import { StorefrontError } from "../components/ErrorScreen";
 import { StorefrontStyles } from "../components/storefront/sections/ui";
@@ -96,7 +96,7 @@ const HomePage = () => {
     sessionStorage.setItem(sessionKey, "1");
     trackEvent(supabase, "store_visit", {
       dealer_id: tenant?.id || null,
-      metadata: { source: getSlugFromURL() ? "salesman_link" : "organic" },
+      metadata: { source: getSlugFromURL() ? "salesman_link" : visitSource() },
     });
   }, [tenantLoading]); // eslint-disable-line react-hooks/exhaustive-deps
 

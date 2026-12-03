@@ -3,6 +3,7 @@ import { useModalHistory } from '../hooks/useModalHistory';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
+import { useTranslation } from 'react-i18next';
 import { X, ArrowLeft, MapPin, Wallet, Users, Clock, Lock } from 'lucide-react';
 import MarketplaceHeader from '../components/MarketplaceHeader';
 import MarketplaceFooter from '../components/MarketplaceFooter';
@@ -12,7 +13,6 @@ import { CAR_DATA } from '../data/carData';
 import { MY_STATES } from '../utils/locations';
 import { YEARS } from '../config/marketplaceConfig';
 import { setPostAuthReturn } from '../lib/buyerAuth';
-import { FIND_ME_COPY } from '../config/findMeCopy';
 import {
   postTitle, postBudget, postPlace, postAge, postDaysLeft, findMeError,
   MAX_SELLERS_PER_POST, NOTE_MAX,
@@ -70,6 +70,7 @@ function useViewer() {
 }
 
 function Sheet({ title, onClose, children }) {
+  const { t } = useTranslation();
   useModalHistory(true, onClose);
   useEffect(() => {
     document.body.style.overflow = 'hidden';
@@ -82,8 +83,8 @@ function Sheet({ title, onClose, children }) {
       <div onClick={(e) => e.stopPropagation()} role="dialog" aria-label={title}
         style={{ width: '100%', maxWidth: 520, maxHeight: '92vh', overflowY: 'auto', background: '#fff', borderRadius: '16px 16px 0 0', padding: '20px 20px 28px', boxSizing: 'border-box', fontFamily: FONT }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: INK, flex: 1 }}>{title}</h2>
-          <button onClick={onClose} aria-label="Close" style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: '#F0EEE8', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: INK, flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{title}</h2>
+          <button onClick={onClose} aria-label={t('fm.close')} style={{ width: 40, height: 40, borderRadius: '50%', border: 'none', background: '#F0EEE8', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <X size={18} color={INK} />
           </button>
         </div>
@@ -95,6 +96,7 @@ function Sheet({ title, onClose, children }) {
 }
 
 function PostForm({ onClose, onPosted }) {
+  const { t } = useTranslation();
   const [f, setF] = useState({ brand: '', model: '', minYear: '', maxYear: '', budget: '', state: '', note: '' });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -103,8 +105,8 @@ function PostForm({ onClose, onPosted }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!f.brand) { setErr('Pick a brand.'); return; }
-    if (f.minYear && f.maxYear && Number(f.minYear) > Number(f.maxYear)) { setErr('"From" year is after "to" year.'); return; }
+    if (!f.brand) { setErr(t('fm.pickBrand')); return; }
+    if (f.minYear && f.maxYear && Number(f.minYear) > Number(f.maxYear)) { setErr(t('fm.yearOrder')); return; }
     setBusy(true); setErr('');
     const { data, error } = await supabase.rpc('create_find_me_post', {
       p_brand: f.brand, p_model: f.model || null,
@@ -117,62 +119,62 @@ function PostForm({ onClose, onPosted }) {
   };
 
   return (
-    <Sheet title="What car do you want?" onClose={onClose}>
+    <Sheet title={t('fm.formTitle')} onClose={onClose}>
       <form onSubmit={submit} style={{ display: 'grid', gap: 14 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
           <div style={{ minWidth: 0 }}>
-            <label style={label} htmlFor="fm-brand">Brand</label>
+            <label style={label} htmlFor="fm-brand">{t('fm.brand')}</label>
             <select id="fm-brand" style={field} value={f.brand} onChange={set('brand')}>
-              <option value="">Choose</option>
+              <option value="">{t('fm.choose')}</option>
               {Object.keys(CAR_DATA).map((b) => <option key={b} value={b}>{b}</option>)}
             </select>
           </div>
           <div style={{ minWidth: 0 }}>
-            <label style={label} htmlFor="fm-model">Model</label>
+            <label style={label} htmlFor="fm-model">{t('fm.model')}</label>
             <select id="fm-model" style={field} value={f.model} onChange={set('model')} disabled={!f.brand}>
-              <option value="">Any model</option>
+              <option value="">{t('fm.anyModel')}</option>
               {models.map((m) => <option key={m} value={m}>{m}</option>)}
             </select>
           </div>
           <div style={{ minWidth: 0 }}>
-            <label style={label} htmlFor="fm-y1">Year from</label>
+            <label style={label} htmlFor="fm-y1">{t('fm.yearFrom')}</label>
             <select id="fm-y1" style={field} value={f.minYear} onChange={set('minYear')}>
-              <option value="">Any</option>
+              <option value="">{t('fm.any')}</option>
               {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
             </select>
           </div>
           <div style={{ minWidth: 0 }}>
-            <label style={label} htmlFor="fm-y2">Year to</label>
+            <label style={label} htmlFor="fm-y2">{t('fm.yearTo')}</label>
             <select id="fm-y2" style={field} value={f.maxYear} onChange={set('maxYear')}>
-              <option value="">Any</option>
+              <option value="">{t('fm.any')}</option>
               {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
             </select>
           </div>
           <div style={{ minWidth: 0 }}>
-            <label style={label} htmlFor="fm-budget">Max budget (RM)</label>
-            <input id="fm-budget" style={field} inputMode="numeric" placeholder="e.g. 80000"
+            <label style={label} htmlFor="fm-budget">{t('fm.maxBudget')}</label>
+            <input id="fm-budget" style={field} inputMode="numeric" placeholder={t('fm.budgetPh')}
               value={f.budget} onChange={(e) => setF((s) => ({ ...s, budget: e.target.value.replace(/\D/g, '').slice(0, 8) }))} />
           </div>
           <div style={{ minWidth: 0 }}>
-            <label style={label} htmlFor="fm-state">Where</label>
+            <label style={label} htmlFor="fm-state">{t('fm.where')}</label>
             <select id="fm-state" style={field} value={f.state} onChange={set('state')}>
-              <option value="">Anywhere</option>
+              <option value="">{t('fm.anywhereShort')}</option>
               {MY_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
           </div>
         </div>
         <div>
-          <label style={label} htmlFor="fm-note">Anything else? <span style={{ color: MUTED, fontWeight: 400 }}>(optional)</span></label>
+          <label style={label} htmlFor="fm-note">{t('fm.anything')} <span style={{ color: MUTED, fontWeight: 400 }}>{t('fm.optional')}</span></label>
           <textarea id="fm-note" rows={3} maxLength={NOTE_MAX} style={{ ...field, resize: 'vertical' }}
-            placeholder="Colour, mileage, must-haves..." value={f.note} onChange={set('note')} />
+            placeholder={t('fm.notePh')} value={f.note} onChange={set('note')} />
           <p style={{ margin: '4px 0 0', fontSize: 12, color: MUTED, textAlign: 'right' }}>{f.note.length}/{NOTE_MAX}</p>
         </div>
         <p style={{ margin: 0, fontSize: 13, color: MUTED, lineHeight: 1.5, display: 'flex', gap: 8 }}>
           <Lock size={14} style={{ flexShrink: 0, marginTop: 2 }} />
-          Sellers see the car you want, not who you are. Your name reaches a seller only when you reply to them. Phone numbers typed in the note are hidden.
+          <span style={{ minWidth: 0 }}>{t('fm.privacy')}</span>
         </p>
         {err && <p role="alert" style={{ margin: 0, fontSize: 14, color: '#b91c1c' }}>{err}</p>}
-        <button type="submit" disabled={busy} style={{ ...btn(true), opacity: busy ? 0.7 : 1 }}>{busy ? 'Posting...' : 'Post'}</button>
+        <button type="submit" disabled={busy} style={{ ...btn(true), opacity: busy ? 0.7 : 1 }}>{busy ? t('fm.posting') : t('fm.post')}</button>
       </form>
     </Sheet>
   );
@@ -181,43 +183,46 @@ function PostForm({ onClose, onPosted }) {
 // Guests and logged-out visitors: posting needs a real buyer account, because
 // sellers' replies have to reach somebody after the tab closes.
 function SignInPrompt({ viewer, onClose }) {
+  const { t } = useTranslation();
   const go = (to) => { setPostAuthReturn(`${window.location.origin}/find-me?post=1`); window.location.href = to; };
   return (
-    <Sheet title="Sign in to post" onClose={onClose}>
+    <Sheet title={t('fm.signInTitle')} onClose={onClose}>
       <p style={{ margin: '0 0 16px', fontSize: 15, color: '#4b5563', lineHeight: 1.6 }}>
-        Posts need a free buyer account, so sellers' replies can reach you after you close this page.
+        {t('fm.signInBody')}
       </p>
       {viewer.isAnon && (
         <p style={{ margin: '0 0 16px', fontSize: 13, color: MUTED, lineHeight: 1.5 }}>
-          You are chatting as a guest on this device. Guest chats do not move to the account you sign in with.
+          {t('fm.guestNote')}
         </p>
       )}
       <div style={{ display: 'grid', gap: 10 }}>
-        <button style={btn(true)} onClick={() => go('/buyer-signup')}>Create a buyer account</button>
-        <button style={btn(false)} onClick={() => go('/login?as=buyer')}>I have an account</button>
+        <button style={btn(true)} onClick={() => go('/buyer-signup')}>{t('fm.createBuyer')}</button>
+        <button style={btn(false)} onClick={() => go('/login?as=buyer')}>{t('fm.haveAccount')}</button>
       </div>
     </Sheet>
   );
 }
 
 function SellerJoinPrompt({ viewer, onClose }) {
+  const { t } = useTranslation();
   return (
-    <Sheet title="Have this car?" onClose={onClose}>
+    <Sheet title={t('fm.haveTitle')} onClose={onClose}>
       <p style={{ margin: '0 0 16px', fontSize: 15, color: '#4b5563', lineHeight: 1.6 }}>
-        Only approved dealers and agents on Drevo can answer posts.
-        {viewer.isBuyer ? ' You are signed in as a buyer; seller accounts are separate.' : ''}
+        {t('fm.sellersOnly')}
+        {viewer.isBuyer ? t('fm.sellersOnlyBuyer') : ''}
       </p>
       <div style={{ display: 'grid', gap: 10 }}>
-        <Link style={btn(true)} to="/for-salesmen">Join as an agent</Link>
-        <Link style={btn(false)} to="/shiftos">Join as a dealer</Link>
-        {!viewer.user && <Link style={btn(false)} to="/login">Seller sign in</Link>}
+        <Link style={btn(true)} to="/for-salesmen">{t('fm.joinAgent')}</Link>
+        <Link style={btn(false)} to="/shiftos">{t('fm.joinDealer')}</Link>
+        {!viewer.user && <Link style={btn(false)} to="/login">{t('fm.sellerSignIn')}</Link>}
       </div>
     </Sheet>
   );
 }
 
 function ReplySheet({ post, onClose, onOpened }) {
-  const [msg, setMsg] = useState(`Hi, I have a car that matches your post for a ${postTitle(post)}. Would you like the details?`);
+  const { t } = useTranslation();
+  const [msg, setMsg] = useState(t('fm.replyMsg', { title: postTitle(post) }));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const send = async () => {
@@ -228,14 +233,14 @@ function ReplySheet({ post, onClose, onOpened }) {
     onOpened(data);
   };
   return (
-    <Sheet title="Message the buyer" onClose={onClose}>
+    <Sheet title={t('fm.replyTitle')} onClose={onClose}>
       <p style={{ margin: '0 0 12px', fontSize: 14, color: MUTED, lineHeight: 1.5 }}>
-        This opens a chat with the buyer. You will see their name when they reply.
+        {t('fm.replyNote')}
       </p>
       <textarea rows={4} maxLength={2000} style={{ ...field, resize: 'vertical' }} value={msg} onChange={(e) => setMsg(e.target.value)} />
       {err && <p role="alert" style={{ margin: '10px 0 0', fontSize: 14, color: '#b91c1c' }}>{err}</p>}
       <button onClick={send} disabled={busy || !msg.trim()} style={{ ...btn(true), width: '100%', marginTop: 14, opacity: busy ? 0.7 : 1 }}>
-        {busy ? 'Sending...' : 'Send'}
+        {busy ? t('fm.sending') : t('fm.send')}
       </button>
     </Sheet>
   );
@@ -250,11 +255,12 @@ function Meta({ Icon, children }) {
 }
 
 function PostCard({ post, detail = false, actions }) {
+  const { t } = useTranslation();
   return (
     <article style={{ flex: detail ? 'none' : '1 1 280px', maxWidth: detail ? 'none' : 400, minWidth: 0, background: '#fff', border: `1px solid ${LINE}`, borderRadius: 16, boxShadow: SHADOW, padding: 20, display: 'flex', flexDirection: 'column', gap: 12, boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: MUTED }}>
-        <span>Wanted</span>
-        {post.is_mine && <span style={{ background: '#ECEAE4', color: INK, borderRadius: 4, padding: '2px 6px', letterSpacing: '0.06em' }}>Your post</span>}
+        <span>{t('fm.wanted')}</span>
+        {post.is_mine && <span style={{ background: '#ECEAE4', color: INK, borderRadius: 4, padding: '2px 6px', letterSpacing: '0.06em' }}>{t('fm.yours')}</span>}
         <span style={{ marginLeft: 'auto', letterSpacing: 0, textTransform: 'none', fontWeight: 500 }}>{postAge(post.created_at)}</span>
       </div>
       <h3 style={{ margin: 0, fontSize: detail ? 24 : 18, fontWeight: 700, color: INK, lineHeight: 1.25 }}>{postTitle(post)}</h3>
@@ -268,17 +274,17 @@ function PostCard({ post, detail = false, actions }) {
         </p>
       )}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px' }}>
-        <Meta Icon={Users}>{post.reply_count} of {MAX_SELLERS_PER_POST} sellers answered</Meta>
-        {detail && post.status === 'open' && <Meta Icon={Clock}>{postDaysLeft(post.expires_at)} days left</Meta>}
+        <Meta Icon={Users}>{t('fm.answered', { n: post.reply_count, max: MAX_SELLERS_PER_POST })}</Meta>
+        {detail && post.status === 'open' && <Meta Icon={Clock}>{t('fm.daysLeft', { n: postDaysLeft(post.expires_at) })}</Meta>}
       </div>
       <div style={{ display: 'flex', gap: 10, marginTop: 'auto', paddingTop: 4 }}>{actions}</div>
     </article>
   );
 }
 
-const STATUS_TEXT = { found: 'Found it', closed: 'Closed', expired: 'Expired' };
 
 export default function FindMePage() {
+  const { t } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -294,14 +300,14 @@ export default function FindMePage() {
     setLoadErr('');
     if (id) {
       const { data, error } = await supabase.rpc('get_find_me_post', { p_id: id });
-      if (error) { setLoadErr('Could not load this post.'); setOne(null); return; }
+      if (error) { setLoadErr(t('fm.loadPost')); setOne(null); return; }
       setOne(data?.[0] || null);
       return;
     }
     const { data, error } = await supabase.rpc('list_find_me_posts', { p_limit: 60, p_offset: 0 });
-    if (error) { setLoadErr('Could not load posts.'); setPosts([]); return; }
+    if (error) { setLoadErr(t('fm.loadPosts')); setPosts([]); return; }
     setPosts(data || []);
-  }, [id]);
+  }, [id, t]);
 
   useEffect(() => { if (viewer.ready) load(); }, [viewer.ready, viewer.user?.id, load]);
 
@@ -320,8 +326,8 @@ export default function FindMePage() {
   useEffect(() => { loadMine(); }, [loadMine]);
 
   useEffect(() => {
-    document.title = id ? 'Wanted car | Drevo' : FIND_ME_COPY.title;
-  }, [id]);
+    document.title = id ? t('fm.pageTitleOne') : t('fm.pageTitle');
+  }, [id, t]);
 
   const startPost = useCallback(() => {
     if (!viewer.ready) return;
@@ -357,23 +363,23 @@ export default function FindMePage() {
   const actionsFor = (post, detail) => {
     if (post.is_mine) {
       if (post.status !== 'open') {
-        return <span style={{ fontSize: 14, fontWeight: 600, color: MUTED }}>{STATUS_TEXT[post.status] || post.status}</span>;
+        return <span style={{ fontSize: 14, fontWeight: 600, color: MUTED }}>{t(`fm.status.${post.status}`, { defaultValue: post.status })}</span>;
       }
       return (
         <>
           {detail
-            ? <button style={btn(false)} onClick={() => closePost(post, false)}>Close post</button>
-            : <Link style={btn(false)} to={`/find-me/${post.id}`}>See details</Link>}
-          <button style={btn(true)} onClick={() => closePost(post, true)}>Found it</button>
+            ? <button style={btn(false)} onClick={() => closePost(post, false)}>{t('fm.closePost')}</button>
+            : <Link style={btn(false)} to={`/find-me/${post.id}`}>{t('fm.details')}</Link>}
+          <button style={btn(true)} onClick={() => closePost(post, true)}>{t('fm.foundIt')}</button>
         </>
       );
     }
     const full = post.is_full && !post.i_replied;
     return (
       <>
-        {!detail && <Link style={btn(false)} to={`/find-me/${post.id}`}>See details</Link>}
+        {!detail && <Link style={btn(false)} to={`/find-me/${post.id}`}>{t('fm.details')}</Link>}
         <button style={{ ...btn(true), opacity: full ? 0.5 : 1 }} disabled={full} onClick={() => haveIt(post)}>
-          {post.i_replied ? 'Open chat' : full ? 'Full' : 'I have it'}
+          {post.i_replied ? t('fm.openChat') : full ? t('fm.full') : t('fm.haveIt')}
         </button>
       </>
     );
@@ -392,14 +398,14 @@ export default function FindMePage() {
         {id ? (
           <div style={{ maxWidth: 640, margin: '0 auto' }}>
             <Link to="/find-me" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 14, fontWeight: 600, color: '#374151', textDecoration: 'none', marginBottom: 16 }}>
-              <ArrowLeft size={16} /> All posts
+              <ArrowLeft size={16} /> {t('fm.allPosts')}
             </Link>
             {one === undefined ? (
               <div style={{ height: 260, borderRadius: 16, background: 'rgba(0,0,0,0.04)' }} />
             ) : one === null ? (
               <div style={{ background: '#fff', border: `1px solid ${LINE}`, borderRadius: 16, padding: '40px 24px', textAlign: 'center' }}>
-                <p style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 700, color: INK }}>{loadErr || 'This post is no longer open'}</p>
-                <p style={{ margin: 0, fontSize: 14, color: MUTED }}>The buyer found their car, or the post expired after 30 days.</p>
+                <p style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 700, color: INK }}>{loadErr || t('fm.notOpen')}</p>
+                <p style={{ margin: 0, fontSize: 14, color: MUTED }}>{t('fm.notOpenHint')}</p>
               </div>
             ) : (
               <PostCard post={one} detail actions={actionsFor(one, true)} />
@@ -407,19 +413,19 @@ export default function FindMePage() {
           </div>
         ) : (
           <>
-            <p style={{ margin: '0 0 8px', fontSize: 11, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: MUTED }}>{FIND_ME_COPY.eyebrow}</p>
+            <p style={{ margin: '0 0 8px', fontSize: 11, fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: MUTED }}>{t('fm.eyebrow')}</p>
             <h1 style={{ margin: 0, fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(34px, 6vw, 56px)', lineHeight: 0.95, letterSpacing: '0.02em', color: '#0f1115' }}>
-              {FIND_ME_COPY.h1}
+              {t('fm.h1')}
             </h1>
             <p style={{ margin: '12px 0 20px', maxWidth: 600, fontSize: 15, color: '#4b5563', lineHeight: 1.6 }}>
-              {FIND_ME_COPY.intro(MAX_SELLERS_PER_POST)}
+              {t('fm.intro', { max: MAX_SELLERS_PER_POST })}
             </p>
-            <button onClick={startPost} style={{ ...btn(true), flex: 'none', padding: '12px 24px' }}>Post what you want</button>
+            <button onClick={startPost} style={{ ...btn(true), flex: 'none', padding: '12px 24px' }}>{t('fm.postWhat')}</button>
 
             {mine.length > 0 && (
               <section style={{ marginTop: 40 }}>
                 <h2 style={{ margin: '0 0 16px', fontSize: 18, fontWeight: 700, color: INK }}>
-                  Your posts {openMine.length > 0 && <span style={{ color: MUTED, fontWeight: 500 }}>· {openMine.length} open</span>}
+                  {t('fm.yourPosts')} {openMine.length > 0 && <span style={{ color: MUTED, fontWeight: 500 }}>{t('fm.openCount', { n: openMine.length })}</span>}
                 </h2>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
                   {mine.map((p) => <PostCard key={p.id} post={p} actions={actionsFor(p, false)} />)}
@@ -428,15 +434,15 @@ export default function FindMePage() {
             )}
 
             <section style={{ marginTop: 40 }}>
-              <h2 style={{ margin: '0 0 16px', fontSize: 18, fontWeight: 700, color: INK }}>Buyers are looking for</h2>
+              <h2 style={{ margin: '0 0 16px', fontSize: 18, fontWeight: 700, color: INK }}>{t('fm.looking')}</h2>
               {posts === null ? (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
                   {[1, 2, 3].map((i) => <div key={i} style={{ flex: '1 1 280px', maxWidth: 400, height: 220, borderRadius: 16, background: 'rgba(0,0,0,0.04)' }} />)}
                 </div>
               ) : boardPosts.length === 0 ? (
                 <div style={{ background: '#fff', border: `1px solid ${LINE}`, borderRadius: 16, padding: '40px 24px', textAlign: 'center', maxWidth: 480 }}>
-                  <p style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 700, color: INK }}>{loadErr || 'No posts yet'}</p>
-                  <p style={{ margin: 0, fontSize: 14, color: MUTED }}>Be the first: post the car you want and let sellers come to you.</p>
+                  <p style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 700, color: INK }}>{loadErr || t('fm.noPosts')}</p>
+                  <p style={{ margin: 0, fontSize: 14, color: MUTED }}>{t('fm.noPostsHint')}</p>
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
@@ -458,19 +464,19 @@ export default function FindMePage() {
           onOpened={(threadId) => { const post = sheet.post; setSheet(null); setChat({ threadId, post }); load(); }} />
       )}
       {sheet?.kind === 'seller-cant-post' && (
-        <Sheet title="Posts are for buyers" onClose={() => setSheet(null)}>
+        <Sheet title={t('fm.buyersOnly')} onClose={() => setSheet(null)}>
           <p style={{ margin: 0, fontSize: 15, color: '#4b5563', lineHeight: 1.6 }}>
-            You are signed in as a seller. Answer buyers' posts below with "I have it".
+            {t('fm.buyersOnlyBody')}
           </p>
         </Sheet>
       )}
       {sheet?.kind === 'error' && (
-        <Sheet title="Could not do that" onClose={() => setSheet(null)}>
+        <Sheet title={t('fm.errTitle')} onClose={() => setSheet(null)}>
           <p style={{ margin: 0, fontSize: 15, color: '#4b5563', lineHeight: 1.6 }}>{sheet.text}</p>
         </Sheet>
       )}
       {chat && (
-        <ChatSheet threadId={chat.threadId} buyerName={`Buyer in ${chat.post.state || 'Malaysia'}`}
+        <ChatSheet threadId={chat.threadId} buyerName={t('fm.buyerIn', { state: chat.post.state || 'Malaysia' })}
           carLabel={postTitle(chat.post)} onClose={() => setChat(null)} />
       )}
     </div>

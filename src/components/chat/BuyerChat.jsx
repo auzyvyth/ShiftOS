@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { createPortal } from 'react-dom';
 import { MessageSquare, MessageCircle, Phone, ChevronRight, ArrowLeft, X, ShieldCheck, Loader2 } from 'lucide-react';
 import { useBuyerThread } from '../../hooks/useChat';
@@ -66,6 +66,10 @@ const setConsented = () => {
 // `isLight` follows CarDetailPage's own theme flag (isXdrive). The trigger
 // button has to live on the page's surface, so it takes the page's colours —
 // styling it for the dark theme is what made it invisible on the light one.
+const OPEN_CONTACT_EVENT = 'xd-open-contact';
+export const openContactSheet = (listingId) =>
+  window.dispatchEvent(new CustomEvent(OPEN_CONTACT_EVENT, { detail: { listingId } }));
+
 export default function BuyerChat({
   listingId,
   carName,
@@ -122,6 +126,22 @@ export default function BuyerChat({
   }, [open]);
 
   const openSheet = () => { setView('choose'); setOpen(true); };
+
+  // PRICE-HIDE: the car page's "Contact for price" button opens this same sheet
+  // (openContactSheet below). The page has two of these (desktop panel + phone bar);
+  // only the one whose button is on screen answers, so one sheet opens, never two.
+  const triggerRef = useRef(null);
+  useEffect(() => {
+    const onOpen = (e) => {
+      if (e.detail?.listingId !== listingId) return;
+      const el = triggerRef.current;
+      if (!el || el.getClientRects().length === 0) return;
+      openSheet();
+    };
+    window.addEventListener(OPEN_CONTACT_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_CONTACT_EVENT, onOpen);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listingId]);
   const close = () => setOpen(false);
   useModalHistory(open, close);
 
@@ -360,7 +380,7 @@ export default function BuyerChat({
 
   return (
     <>
-      <button onClick={openSheet}
+      <button ref={triggerRef} onClick={openSheet}
         style={{
           width:'100%', padding:'13px', borderRadius:11,
           background: btn.bg, border: `1px solid ${btn.border}`, color: btn.fg,

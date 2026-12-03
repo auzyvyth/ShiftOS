@@ -1,4 +1,4 @@
-import { detectChannel } from './detectChannel';
+import { detectChannel, ORGANIC_CHANNELS } from './detectChannel';
 
 export function captureRef() {
   const params = new URLSearchParams(window.location.search);
@@ -56,4 +56,15 @@ export function getRef() {
 export function clearRef() {
   sessionStorage.removeItem('ref_slug');
   sessionStorage.removeItem('ref_captured_at');
+}
+
+// TRACK-REAL (2026-12-02): what a store_visit says about where the visitor came
+// from. It used to say "organic" for EVERY visit with no seller link, including
+// the ~80% we know nothing about. Now: a seller's link, a real organic channel
+// (search / AI, ORGANIC_CHANNELS), the named platform, or honestly "unknown".
+export function visitSource() {
+  if (getRef()) return 'salesman_link';
+  const ch = getShareChannel();
+  if (!ch) return 'unknown';
+  return ORGANIC_CHANNELS.includes(ch) ? 'organic' : ch;
 }

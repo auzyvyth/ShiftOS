@@ -4,6 +4,8 @@ import { useParams } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import { Check, Circle, MessageCircle, ShieldCheck, Loader2, Clock } from "lucide-react";
 import { supabase } from "../supabaseClient";
+import { useTranslation, Trans } from "react-i18next";
+import i18n from "../i18n/config";
 
 /*
  * What the buyer sees when their salesman sends them the loan link.
@@ -27,20 +29,6 @@ import { supabase } from "../supabaseClient";
  * not the dealer dashboard's light one.
  */
 
-const DOCS = {
-  doc_ic_front:          "IC — front",
-  doc_ic_back:           "IC — back",
-  doc_payslip_1:         "Payslip — latest month",
-  doc_payslip_2:         "Payslip — 2 months ago",
-  doc_payslip_3:         "Payslip — 3 months ago",
-  doc_epf:               "EPF / KWSP statement",
-  doc_bank_statement:    "Bank statement — 3 to 6 months",
-  doc_employment_letter: "Employment confirmation letter",
-  doc_ssm:               "SSM / business registration",
-  doc_tax_form:          "Form B + LHDN tax receipt",
-  doc_ccris_ctos:        "CCRIS / CTOS check",
-};
-
 // Must stay in step with DOC_SETS in components/loans/LoanDesk.jsx — the
 // salesman's checklist and the buyer's must never show a different list.
 const DOC_SETS = {
@@ -59,32 +47,33 @@ const parseTs = (v) => {
 };
 
 const ago = (v) => {
+  const t = i18n.t.bind(i18n);
   const d = parseTs(v);
   if (!d) return null;
   const mins = Math.floor((Date.now() - d.getTime()) / 60000);
-  if (mins < 0) return "just now";
-  if (mins < 2) return "just now";
-  if (mins < 60) return `${mins} minutes ago`;
+  if (mins < 2) return t("ls.justNow");
+  if (mins < 60) return t("ls.minAgo", { n: mins });
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs} hour${hrs === 1 ? "" : "s"} ago`;
+  if (hrs < 24) return t("ls.hourAgo", { count: hrs });
   const days = Math.floor(hrs / 24);
-  if (days === 1) return "yesterday";
-  return `${days} days ago`;
+  if (days === 1) return t("ls.yesterday");
+  return t("ls.daysAgo", { n: days });
 };
 
 // An attempt saved before the status field existed is simply still waiting.
 const attemptStatus = (a) => a?.status || "Submitted";
 
 const TONE = {
-  Approved:  { fg: "#4ade80", bg: "rgba(34,197,94,0.07)",  br: "rgba(34,197,94,0.2)",  label: "Approved" },
-  Declined:  { fg: "#f87171", bg: "rgba(248,113,113,0.05)", br: "rgba(248,113,113,0.16)", label: "Not approved" },
-  Pending:   { fg: "#fbbf24", bg: "rgba(251,191,36,0.05)",  br: "rgba(251,191,36,0.16)",  label: "With the bank" },
-  Submitted: { fg: "rgba(255,255,255,0.55)", bg: "rgba(255,255,255,0.03)", br: "rgba(255,255,255,0.09)", label: "Submitted" },
+  Approved:  { fg: "#4ade80", bg: "rgba(34,197,94,0.07)",  br: "rgba(34,197,94,0.2)" },
+  Declined:  { fg: "#f87171", bg: "rgba(248,113,113,0.05)", br: "rgba(248,113,113,0.16)" },
+  Pending:   { fg: "#fbbf24", bg: "rgba(251,191,36,0.05)",  br: "rgba(251,191,36,0.16)" },
+  Submitted: { fg: "rgba(255,255,255,0.55)", bg: "rgba(255,255,255,0.03)", br: "rgba(255,255,255,0.09)" },
 };
 
 const label = (s) => ({ margin: "0 0 10px", fontSize: 11, letterSpacing: "0.12em", textTransform: "uppercase", color: "rgba(255,255,255,0.4)", fontWeight: 700, ...s });
 
 export default function LoanSharePage() {
+  const { t } = useTranslation();
   const { token } = useParams();
   const [row, setRow] = useState(null);
   const [state, setState] = useState("loading"); // loading | ok | missing
@@ -106,7 +95,7 @@ export default function LoanSharePage() {
     return (
       <Shell>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 9, padding: "60px 0", color: "rgba(255,255,255,0.5)" }}>
-          <Loader2 size={16} style={{ animation: "lsspin 1s linear infinite" }} /> Loading…
+          <Loader2 size={16} style={{ animation: "lsspin 1s linear infinite" }} /> {t("ls.loading")}
         </div>
         <style>{`@keyframes lsspin{to{transform:rotate(360deg)}}`}</style>
       </Shell>
@@ -117,9 +106,9 @@ export default function LoanSharePage() {
     return (
       <Shell>
         <div style={{ textAlign: "center", padding: "50px 0" }}>
-          <p style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 700, color: "#f3f4f6" }}>This link isn&apos;t valid</p>
+          <p style={{ margin: "0 0 8px", fontSize: 16, fontWeight: 700, color: "#f3f4f6" }}>{t("ls.invalidTitle")}</p>
           <p style={{ margin: 0, fontSize: 13.5, color: "rgba(255,255,255,0.55)", lineHeight: 1.6 }}>
-            It may have expired or been typed incorrectly. Ask your salesperson to send it again.
+            {t("ls.invalidBody")}
           </p>
         </div>
       </Shell>
@@ -137,7 +126,7 @@ export default function LoanSharePage() {
   const waiting = attempts.filter((a) => ["Submitted", "Pending"].includes(attemptStatus(a)));
 
   const waDigits = (row.salesman_whatsapp || "").replace(/\D/g, "");
-  const waMsg = `Hi${row.salesman_name ? ` ${row.salesman_name}` : ""}, about my car loan`;
+  const waMsg = t("ls.waHi", { name: row.salesman_name ? ` ${row.salesman_name}` : "" });
   const updated = ago(row.updated_at);
 
   // Whichever half is actually waiting on someone goes first: documents while
@@ -149,9 +138,9 @@ export default function LoanSharePage() {
       <div style={{ marginBottom: 20 }}>
         <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 7 }}>
           <span style={{ fontSize: 15, fontWeight: 700, color: outstanding.length === 0 ? "#4ade80" : "#f3f4f6" }}>
-            {done.length} of {required.length} documents received
+            {t("ls.docsReceived", { done: done.length, total: required.length })}
           </span>
-          {outstanding.length === 0 && <span style={{ fontSize: 12.5, color: "#4ade80" }}>— everything&apos;s in</span>}
+          {outstanding.length === 0 && <span style={{ fontSize: 12.5, color: "#4ade80" }}>{t("ls.everythingIn")}</span>}
         </div>
         <div style={{ height: 6, borderRadius: 99, background: "rgba(255,255,255,0.08)", overflow: "hidden" }}>
           <div style={{ height: "100%", width: `${pct}%`, background: outstanding.length === 0 ? "#22c55e" : "#3b82f6", borderRadius: 99, transition: "width .3s" }} />
@@ -160,12 +149,12 @@ export default function LoanSharePage() {
 
       {outstanding.length > 0 && (
         <section style={{ marginBottom: 20 }}>
-          <p style={label()}>Still needed from you</p>
+          <p style={label()}>{t("ls.stillNeeded")}</p>
           <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
             {outstanding.map((k) => (
               <div key={k} style={{ display: "flex", alignItems: "center", gap: 11, padding: "13px 14px", borderRadius: 12, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.09)" }}>
                 <Circle size={17} style={{ color: "rgba(255,255,255,0.28)", flexShrink: 0 }} />
-                <span style={{ fontSize: 14, color: "#f3f4f6" }}>{DOCS[k]}</span>
+                <span style={{ fontSize: 14, color: "#f3f4f6" }}>{t(`ls.doc.${k}`)}</span>
               </div>
             ))}
           </div>
@@ -174,12 +163,12 @@ export default function LoanSharePage() {
 
       {done.length > 0 && (
         <section style={{ marginBottom: 22 }}>
-          <p style={label()}>Received</p>
+          <p style={label()}>{t("ls.received")}</p>
           <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
             {done.map((k) => (
               <div key={k} style={{ display: "flex", alignItems: "center", gap: 11, padding: "11px 14px", borderRadius: 12, background: "rgba(34,197,94,0.06)", border: "1px solid rgba(34,197,94,0.18)" }}>
                 <Check size={16} style={{ color: "#4ade80", flexShrink: 0 }} strokeWidth={3} />
-                <span style={{ fontSize: 13.5, color: "rgba(255,255,255,0.6)" }}>{DOCS[k]}</span>
+                <span style={{ fontSize: 13.5, color: "rgba(255,255,255,0.6)" }}>{t(`ls.doc.${k}`)}</span>
               </div>
             ))}
           </div>
@@ -190,17 +179,17 @@ export default function LoanSharePage() {
 
   const statusSection = attempts.length > 0 && (
     <section style={{ marginBottom: 22 }}>
-      <p style={label()}>Where your application stands</p>
+      <p style={label()}>{t("ls.whereStands")}</p>
 
       <p style={{ margin: "0 0 12px", fontSize: 14.5, color: "#f3f4f6", lineHeight: 1.55 }}>
         {approved.length > 0
-          ? <>Approved by <strong style={{ color: "#4ade80" }}>{approved.map((a) => a.name).join(" and ")}</strong>. Your salesperson will take you through the offer.</>
+          ? <Trans i18nKey="ls.approvedBy" values={{ names: approved.map((a) => a.name).join(t("ls.and")) }} components={{ b: <strong style={{ color: "#4ade80" }} /> }} />
           : waiting.length > 0
             ? <>{waiting.length === attempts.length
-                ? `Sent to ${attempts.length} bank${attempts.length === 1 ? "" : "s"}. `
-                : `Still with ${waiting.length} bank${waiting.length === 1 ? "" : "s"}. `}
-                Banks usually take one to three working days.</>
-            : <>No approval yet. Your salesperson is working on other options — this page updates as soon as there is news.</>}
+                ? t("ls.sentTo", { count: attempts.length })
+                : t("ls.stillWith", { count: waiting.length })}
+                {t("ls.bankTime")}</>
+            : <>{t("ls.noApproval")}</>}
       </p>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -212,7 +201,7 @@ export default function LoanSharePage() {
               <div style={{ display: "flex", alignItems: "center", gap: 9, flexWrap: "wrap" }}>
                 <span style={{ fontSize: 14.5, fontWeight: 700, color: "#f3f4f6" }}>{a.name}</span>
                 <span style={{ padding: "2px 9px", borderRadius: 99, fontSize: 11.5, fontWeight: 700, color: tone.fg, background: "rgba(0,0,0,0.25)", border: `1px solid ${tone.br}` }}>
-                  {tone.label}
+                  {t(`ls.tone.${TONE[st] ? st : "Submitted"}`)}
                 </span>
               </div>
 
@@ -220,10 +209,10 @@ export default function LoanSharePage() {
                   from everything else, so nothing here can look like a quote. */}
               {st === "Approved" && a.monthly > 0 && (
                 <p style={{ margin: "8px 0 0", fontSize: 13.5, color: "rgba(255,255,255,0.72)", lineHeight: 1.5 }}>
-                  About <strong style={{ color: "#f3f4f6" }}>{rm(a.monthly)} a month</strong>
-                  {a.tenure ? ` over ${a.tenure} years` : ""}
-                  {a.rate != null ? ` at ${Number(a.rate).toFixed(2)}% ${rateLabel(a.rate_basis)}` : ""}
-                  {a.loan_amount > 0 ? `, financing ${rm(a.loan_amount)}` : ""}.
+                  <Trans i18nKey="ls.aboutMonthly" values={{ rm: rm(a.monthly) }} components={{ b: <strong style={{ color: "#f3f4f6" }} /> }} />
+                  {a.tenure ? t("ls.overYears", { n: a.tenure }) : ""}
+                  {a.rate != null ? t("ls.atRate", { rate: Number(a.rate).toFixed(2), basis: rateLabel(a.rate_basis) }) : ""}
+                  {a.loan_amount > 0 ? t("ls.financingAmt", { rm: rm(a.loan_amount) }) : ""}.
                 </p>
               )}
 
@@ -237,7 +226,7 @@ export default function LoanSharePage() {
 
       {approved.length > 0 && (
         <p style={{ margin: "12px 0 0", fontSize: 12, color: "rgba(255,255,255,0.4)", lineHeight: 1.55 }}>
-          Figures shown are what the bank indicated. The signed agreement is the final word.
+          {t("ls.figuresNote")}
         </p>
       )}
     </section>
@@ -248,22 +237,22 @@ export default function LoanSharePage() {
       <Helmet><meta name="robots" content="noindex, nofollow" /></Helmet>
 
       <p style={{ margin: "0 0 6px", fontSize: 11, letterSpacing: "0.14em", textTransform: "uppercase", color: "rgba(255,255,255,0.4)", fontWeight: 700 }}>
-        Car loan
+        {t("ls.eyebrow")}
       </p>
       <h1 style={{ margin: "0 0 6px", fontFamily: "'Bebas Neue',sans-serif", fontSize: 30, letterSpacing: "0.01em", color: "#fff", lineHeight: 1.1 }}>
-        {firstName ? `${firstName}, here's where things are` : "Where things are"}
+        {firstName ? t("ls.titleName", { name: firstName }) : t("ls.titleNoName")}
       </h1>
       {row.car_model && (
         <p style={{ margin: "0 0 4px", fontSize: 13.5, color: "rgba(255,255,255,0.55)", lineHeight: 1.6 }}>
-          For your {row.car_model}
-          {row.loan_amount > 0 ? ` · financing ${rm(row.loan_amount)}` : ""}
-          {row.loan_tenure ? ` over ${row.loan_tenure} years` : ""}.
+          {t("ls.forCar", { car: row.car_model })}
+          {row.loan_amount > 0 ? t("ls.financingLine", { rm: rm(row.loan_amount) }) : ""}
+          {row.loan_tenure ? t("ls.over", { n: row.loan_tenure }) : ""}.
         </p>
       )}
       {/* Without this a page that has not moved in a week reads as broken. */}
       {updated && (
         <p style={{ display: "flex", alignItems: "center", gap: 5, margin: "0 0 22px", fontSize: 11.5, color: "rgba(255,255,255,0.35)" }}>
-          <Clock size={11} /> Updated {updated}
+          <Clock size={11} /> {t("ls.updated", { when: updated })}
         </p>
       )}
 
@@ -279,15 +268,14 @@ export default function LoanSharePage() {
             background: "#dc2626", color: "#fff", fontSize: 14.5, fontWeight: 700,
           }}
         >
-          <MessageCircle size={17} /> Message {row.salesman_name?.split(" ")[0] || "your salesperson"}
+          <MessageCircle size={17} /> {t("ls.message", { name: row.salesman_name?.split(" ")[0] || t("ls.yourSalesperson") })}
         </a>
       )}
 
       <div style={{ display: "flex", gap: 9, marginTop: 20, padding: "12px 14px", borderRadius: 12, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
         <ShieldCheck size={16} style={{ color: "rgba(255,255,255,0.4)", flexShrink: 0, marginTop: 1 }} />
         <p style={{ margin: 0, fontSize: 12, color: "rgba(255,255,255,0.5)", lineHeight: 1.6 }}>
-          Send documents only to the person you are already dealing with, and never share your
-          banking passwords or TAC numbers with anyone — your salesperson will never ask for them.
+          {t("ls.safety")}
         </p>
       </div>
     </Shell>
@@ -297,7 +285,7 @@ export default function LoanSharePage() {
 function Shell({ children }) {
   return (
     <div style={{ minHeight: "100vh", background: "#080C14", fontFamily: "system-ui, sans-serif" }}>
-      <div style={{ maxWidth: 560, margin: "0 auto", padding: "28px 18px 60px" }}>
+      <div style={{ maxWidth: 560, margin: "0 auto", padding: "28px 18px 60px", overflowWrap: "anywhere", minWidth: 0 }}>
         <p style={{ margin: "0 0 26px", fontFamily: "'Bebas Neue',sans-serif", fontSize: 18, letterSpacing: "3px", color: "rgba(255,255,255,0.75)" }}>
           DREVO
         </p>

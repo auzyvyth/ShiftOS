@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Bell, BellOff, X, Check } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { supabase } from '../supabaseClient';
 import { markBuyerIntent } from '../lib/buyerAuth';
 
@@ -14,6 +15,7 @@ import { markBuyerIntent } from '../lib/buyerAuth';
  *   hasFilters bool  — show the button only when something is filtered
  */
 export default function PriceAlertButton({ filters, hasFilters }) {
+  const { t } = useTranslation();
   const [session, setSession]   = useState(null);
   const [saved, setSaved]       = useState(false);   // just saved
   const [alertId, setAlertId]   = useState(null);    // existing alert id for this filter set
@@ -126,8 +128,8 @@ export default function PriceAlertButton({ filters, hasFilters }) {
         <button
           onClick={isAlreadySaved ? () => deleteAlert(alertId) : saveAlert}
           disabled={loading}
-          title={isAlreadySaved ? 'Remove alert' : session ? 'Save this search as an alert' : 'Sign in to save alert'}
-          aria-label={limitHit ? 'Alert limit reached' : isAlreadySaved ? 'Remove alert' : 'Save search'}
+          title={isAlreadySaved ? t('pa.remove') : session ? t('pa.saveAsAlert') : t('pa.signIn')}
+          aria-label={limitHit ? t('pa.limitAria') : isAlreadySaved ? t('pa.remove') : t('pa.save')}
           className="pab-save"
           style={{
             display: 'flex', alignItems: 'center', gap: '5px', flexShrink: 0,
@@ -142,7 +144,7 @@ export default function PriceAlertButton({ filters, hasFilters }) {
           {/* Phone: icon only (the words pushed the showroom's top row off the screen). */}
           {saved ? <Check size={13} /> : isAlreadySaved ? <BellOff size={13} /> : <Bell size={13} />}
           <span className="pab-label">
-            {limitHit ? `Limit reached (${MAX_ALERTS})` : saved ? 'Saved' : isAlreadySaved ? 'Remove alert' : 'Save search'}
+            {limitHit ? t('pa.limit', { max: MAX_ALERTS }) : saved ? t('pa.saved') : isAlreadySaved ? t('pa.remove') : t('pa.save')}
           </span>
         </button>
       )}
@@ -151,7 +153,7 @@ export default function PriceAlertButton({ filters, hasFilters }) {
       {session && alerts.length > 0 && (
         <button
           onClick={() => setAlertsOpen(v => !v)}
-          title="My saved alerts"
+          title={t('pa.mine')}
           style={{
             position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center',
             width: '34px', height: '34px', borderRadius: '9px', cursor: 'pointer',
@@ -180,7 +182,7 @@ export default function PriceAlertButton({ filters, hasFilters }) {
           zIndex: 400, overflow: 'hidden',
         }}>
           <div style={{ padding: '12px 14px 8px', borderBottom: '1px solid rgba(0,0,0,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '13px', fontWeight: '700', color: '#111827', fontFamily: "'Outfit',sans-serif" }}>My saved searches</span>
+            <span style={{ fontSize: '13px', fontWeight: '700', color: '#111827', fontFamily: "'Outfit',sans-serif" }}>{t('pa.mySearches')}</span>
             <button onClick={() => setAlertsOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af', display: 'flex' }}><X size={13} /></button>
           </div>
           <div style={{ maxHeight: '320px', overflowY: 'auto' }}>
@@ -189,14 +191,14 @@ export default function PriceAlertButton({ filters, hasFilters }) {
               const tags  = [
                 a.state       && a.state,
                 a.max_price   && `≤ RM ${(a.max_price/1000).toFixed(0)}k`,
-                a.min_year    && `From ${a.min_year}`,
+                a.min_year    && t('pa.fromYear', { year: a.min_year }),
                 a.body_type   && a.body_type,
               ].filter(Boolean);
               return (
                 <div key={a.id} style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', padding: '10px 14px', borderBottom: '1px solid rgba(0,0,0,0.04)', gap: '8px' }}>
                   <div style={{ minWidth: 0 }}>
                     <p style={{ margin: 0, fontSize: '13px', fontWeight: '600', color: '#111827', fontFamily: "'Outfit',sans-serif", marginBottom: '3px' }}>
-                      {parts.length ? parts.join(' · ') : 'All cars'}
+                      {parts.length ? parts.join(' · ') : t('pa.allCars')}
                     </p>
                     {tags.length > 0 && (
                       <p style={{ margin: 0, fontSize: '11px', color: '#9ca3af', fontFamily: "'Outfit',sans-serif" }}>
@@ -204,7 +206,7 @@ export default function PriceAlertButton({ filters, hasFilters }) {
                       </p>
                     )}
                   </div>
-                  <button onClick={() => deleteAlert(a.id)} title="Remove alert" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#d1d5db', flexShrink: 0, display: 'flex', padding: '2px' }}>
+                  <button onClick={() => deleteAlert(a.id)} title={t('pa.remove')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#d1d5db', flexShrink: 0, display: 'flex', padding: '2px' }}>
                     <X size={12} />
                   </button>
                 </div>
@@ -213,7 +215,7 @@ export default function PriceAlertButton({ filters, hasFilters }) {
           </div>
           <div style={{ padding: '10px 14px' }}>
             <p style={{ margin: 0, fontSize: '11px', color: '#9ca3af', fontFamily: "'Outfit',sans-serif" }}>
-              You'll be emailed when new listings match a saved search.
+              {t('pa.emailNote')}
             </p>
           </div>
         </div>

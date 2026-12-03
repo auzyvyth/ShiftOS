@@ -123,24 +123,24 @@ export default function ContactGate({ open, onClose, waUrl, dealerId, carId, car
     {createPortal(
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(3px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, fontFamily: "system-ui,sans-serif" }}>
       <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 380, background: '#fff', borderRadius: 16, padding: '22px 20px', boxShadow: '0 20px 60px rgba(0,0,0,0.3)' }}>
-        <p style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#111827' }}>Before you chat</p>
-        <p style={{ margin: '4px 0 16px', fontSize: 13, color: '#6b7280', lineHeight: 1.5 }}>
-          {carName ? `Let the seller know who's asking about the ${carName}.` : "Let the seller know who's asking."}
+        <p style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#111827' }}>{t('cg.title')}</p>
+        <p style={{ margin: '4px 0 16px', fontSize: 13, color: '#6b7280', lineHeight: 1.5, overflowWrap: 'anywhere' }}>
+          {carName ? t('cg.subCar', { car: carName }) : t('cg.sub')}
         </p>
         <input
           autoFocus
           value={name}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') proceed(); }}
-          placeholder="Your name"
+          placeholder={t('cg.name')}
           style={{ width: '100%', boxSizing: 'border-box', border: '1px solid #d1d5db', borderRadius: 10, padding: '11px 13px', fontSize: 14, color: '#111827', outline: 'none', marginBottom: 10 }}
         />
         <PhoneInput
           value={phone}
           onChange={setPhone}
           onKeyDown={(e) => { if (e.key === 'Enter') proceed(); }}
-          placeholder="Phone number (optional)"
-          aria-label="Phone number"
+          placeholder={t('cg.phone')}
+          aria-label={t('cg.phoneAria')}
           style={{ width: '100%', boxSizing: 'border-box', border: '1px solid #d1d5db', borderRadius: 10, fontSize: 14, color: '#111827', marginBottom: 10 }}
           prefixStyle={{ padding: '0 4px 0 13px', color: '#6b7280' }}
           inputStyle={{ padding: '11px 13px 11px 0' }}
@@ -148,10 +148,10 @@ export default function ContactGate({ open, onClose, waUrl, dealerId, carId, car
         <select
           value={state}
           onChange={(e) => setState(e.target.value)}
-          aria-label="Your state"
+          aria-label={t('cg.stateAria')}
           style={{ width: '100%', boxSizing: 'border-box', border: '1px solid #d1d5db', borderRadius: 10, padding: '11px 13px', fontSize: 14, color: state ? '#111827' : '#9ca3af', outline: 'none', marginBottom: 12, cursor: 'pointer', background: '#fff' }}
         >
-          <option value="">Your state (optional)</option>
+          <option value="">{t('cg.state')}</option>
           {MY_STATES.map((s) => <option key={s} value={s} style={{ color: '#111827' }}>{s}</option>)}
         </select>
         <Turnstile onToken={setToken} action="whatsapp_lead" className="cg-turnstile" />
@@ -165,9 +165,9 @@ export default function ContactGate({ open, onClose, waUrl, dealerId, carId, car
           onClick={proceed}
           style={{ width: '100%', padding: '12px', borderRadius: 10, border: 'none', background: name.trim() ? '#22c55e' : '#e5e7eb', color: name.trim() ? '#fff' : '#9ca3af', fontSize: 14, fontWeight: 700, cursor: name.trim() ? 'pointer' : 'not-allowed', fontFamily: 'inherit' }}
         >
-          Continue to WhatsApp
+          {t('cg.continue')}
         </button>
-        <button onClick={onClose} style={{ width: '100%', marginTop: 8, padding: '8px', background: 'none', border: 'none', color: '#9ca3af', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>Cancel</button>
+        <button onClick={onClose} style={{ width: '100%', marginTop: 8, padding: '8px', background: 'none', border: 'none', color: '#9ca3af', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit' }}>{t('cg.cancel')}</button>
       </div>
     </div>,
     document.body,
