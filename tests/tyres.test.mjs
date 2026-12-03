@@ -1,6 +1,6 @@
 // SHOOT-1 tyre rules. Mirrors the database check `_tyres_ok` (migration 20261203d). Run: npm run test:tyres
 import assert from "node:assert/strict";
-import { normalizeSize, parseDot, ageLabel, cleanTyre, cleanTyres, tyreComplete } from "../src/utils/tyres.js";
+import { sizeProblem, normalizeSize, parseDot, ageLabel, cleanTyre, cleanTyres, tyreComplete } from "../src/utils/tyres.js";
 
 // size: every common way to write it becomes one form the database accepts
 for (const [raw, want] of [["205/55R16", "205/55R16"], ["205/55 R16", "205/55R16"], ["205/55-16", "205/55R16"], ["205/55zr16", "205/55ZR16"], [" 195/65 r15 ", "195/65R15"], ["265/60R18", "265/60R18"]])
@@ -39,4 +39,11 @@ assert.equal(tyreComplete(null), false);
 
 assert.equal(ageLabel(30), "2 yrs 6 mo");
 assert.equal(ageLabel(12), "1 yr 0 mo");
+// typed without the slash still counts; a wrong size says which part is wrong
+assert.equal(normalizeSize("2055516"), "205/55R16");
+assert.equal(sizeProblem("205/55R16"), null);
+assert.equal(sizeProblem("20/55R16"), "width");
+assert.equal(sizeProblem("205/5R16"), "profile");
+assert.equal(sizeProblem("205/55R1"), "rim");
+assert.equal(sizeProblem("205/55X16"), "letters");
 console.log("tyres: ok");

@@ -1962,11 +1962,10 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   // invented; the optional rows stay one tap away on each stage's summary and on
   // Review's Edit buttons.
   const fastLane = quickMode && !listing && !intakeDone;
-  const nextNeededStep = (from) => {
-    if (!fastLane) return from + 1;
-    for (let s = from + 1; s <= 5; s++) if (missingForStep(s).length) return s;
-    return 6;
-  };
+  // Owner, 2026-12-03: the fast lane no longer jumps over stages with only optional questions left
+  // ("the info the form skips should still be filled"). Every stage is visited, and inside it only the
+  // questions still empty are asked (QuickSteps askOptional), each one Skip-able.
+  const nextNeededStep = (from) => from + 1;
 
   // Advance a step, or explain (via toast) exactly what's missing.
   const goNext = () => {
@@ -2538,8 +2537,17 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
           </Field>
     </>
   );
-  const renderCarMore = () => (
-          <MoreDetails>
+  // Registration date, previous owners, road tax: their own question in the quick flow (owner,
+  // 2026-12-03), shown open; the classic layout keeps them folded under "More details".
+  const renderPaperwork = () => (
+    <div className="space-y-4">
+      <p className="text-sm text-gray-500">{t("carForm.paperworkHint")}</p>
+      {renderCarMoreFields()}
+    </div>
+  );
+  const renderCarMore = () => <MoreDetails>{renderCarMoreFields()}</MoreDetails>;
+  const renderCarMoreFields = () => (
+          <>
              <Field label={t("carForm.registrationDate")}>
               <input
                 type="date"
@@ -2570,7 +2578,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
                 className={inputCls}
               />
             </Field>
-          </MoreDetails>
+          </>
   );
 
   // Stage building blocks shared by the classic layout (edits, dealer intake)
@@ -3358,7 +3366,6 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
           onChange={(v) => set("loan_eligible", v === "Yes")}
         />
       </Field>
-      {renderCarMore()}
     </div>
   );
 
@@ -3377,6 +3384,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       // never on question one of a screen the seller has nothing to say to.
       landOnSummary={!!visitedStages[id] || fastLane}
       skipSummary={fastLane}
+      askOptional={fastLane && !visitedStages[id]}
       contextLine={carLine}
       onExitBack={() => setStep(id - 1)}
       onDone={() => setStep(nextNeededStep(id))}
@@ -3502,7 +3510,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
     // Required like publish requires it: a profile with no state/city otherwise
     // reaches Review and gets bounced back here by the pre-flight check.
     { key: "pricing_more", title: t("carForm.locationDeposit"), enter: "pass", primaryLabel: "Done",
-      required: true, answered: !!form.state && !!form.city,
+      required: true, answered: !!form.state && !!form.city, optFilled: !!form.deposit_amount,
       render: () => <div className="space-y-4">{renderLocationRow()}{renderDeposit()}</div> },
   ], [
     { key: "price", label: t("carForm.askingPrice2"), value: form.sellingPrice ? `RM ${fmtNum(form.sellingPrice)}` : "" },
@@ -3748,6 +3756,8 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
           onDone={() => setStep(nextNeededStep(2))}
           conditionChosen={!!defaultValues?.condition}
           renderExtras={renderQuickExtras}
+          renderPaperwork={renderPaperwork}
+          askOptional={fastLane && !visitedStages[2]}
         />
       ) : (
         <div className="space-y-4">

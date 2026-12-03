@@ -3814,7 +3814,8 @@
       "5": "Ciri & dokumen",
       "6": "Sahkan semuanya sebelum menerbitkan"
     },
-    "suggestedWord": "dicadangkan"
+    "suggestedWord": "dicadangkan",
+    "paperworkHint": "Pilihan. Pembeli selalu tanya perkara ini dulu."
   },
   "shoot": {
     "title": "Rakam kereta ini",
@@ -3968,6 +3969,12 @@
       "fr": "depan kanan",
       "rl": "belakang kiri",
       "rr": "belakang kanan"
+    },
+    "sizeBad": {
+      "width": "Nombor pertama ialah lebar: 3 digit, contoh 205/55R16.",
+      "profile": "Selepas garis miring ada 2 digit, contoh 205/55R16.",
+      "rim": "Akhiri dengan R dan saiz rim 2 digit, contoh 205/55R16.",
+      "letters": "Hanya nombor, garis miring dan R. Tulis seperti 205/55R16."
     }
   },
   "qcf": {
@@ -4004,7 +4011,8 @@
     "plateExtras": "Plat & extras",
     "noModelList": "Kami belum ada senarai model untuk {{brand}} — taip, kemudian tekan cadangan.",
     "otherSellersList": "Apa yang seller lain senaraikan untuk {{car}}:",
-    "fromCatalogue": "Daripada katalog kami untuk {{car}} {{years}}."
+    "fromCatalogue": "Daripada katalog kami untuk {{car}} {{years}}.",
+    "paperwork": "Pendaftaran dan cukai jalan"
   },
   "qst": {
     "notListedUse": "Tiada dalam senarai — guna \"",
@@ -5433,7 +5441,38 @@
       "interior": "Dalaman",
       "mechanical": "Mekanikal",
       "flaws": "Kecacatan",
-      "more": "Gambar lain"
+      "more": "Gambar lain",
+      "tyres": "Tayar"
+    },
+    "shot": {
+      "ext_front_l34": "Depan kiri 3/4",
+      "ext_front": "Depan",
+      "ext_side_l": "Sisi kiri",
+      "ext_rear": "Belakang",
+      "ext_rear_r34": "Belakang kanan 3/4",
+      "ext_side_r": "Sisi kanan",
+      "ext_front_r34": "Depan kanan 3/4",
+      "ext_rear_l34": "Belakang kiri 3/4",
+      "ext_roof": "Bumbung",
+      "wheel_fl": "Roda, depan kiri",
+      "wheel_fr": "Roda, depan kanan",
+      "wheel_rl": "Roda, belakang kiri",
+      "wheel_rr": "Roda, belakang kanan",
+      "int_dash": "Papan pemuka",
+      "int_odo": "Odometer",
+      "int_front_seats": "Tempat duduk depan",
+      "int_rear_seats": "Tempat duduk belakang",
+      "int_boot": "But",
+      "int_screen": "Skrin infotainmen",
+      "int_gear": "Stereng dan gear",
+      "tyre_fl": "Tayar, depan kiri",
+      "tyre_fr": "Tayar, depan kanan",
+      "tyre_rl": "Tayar, belakang kiri",
+      "tyre_rr": "Tayar, belakang kanan",
+      "engine": "Ruang enjin",
+      "underbody": "Bawah kereta",
+      "spare": "Tayar ganti",
+      "flaw": "Kecacatan dekat"
     }
   },
   "shell": {

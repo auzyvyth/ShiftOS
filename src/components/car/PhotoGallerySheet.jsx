@@ -84,6 +84,7 @@ export default function PhotoGallerySheet({
         @media (prefers-reduced-motion: reduce) { .pgs-root { animation: none; } }
         .pgs-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
         .pgs-cell { padding: 0; border: 0; margin: 0; cursor: zoom-in; overflow: hidden; display: block; aspect-ratio: 3 / 2; }
+        .pgs-cap { position: absolute; left: 10px; bottom: 10px; padding: 4px 9px; border-radius: 7px; background: rgba(8,12,20,0.72); color: #fff; font: 600 12px/1.2 var(--xd-font-body); pointer-events: none; }
         .pgs-cell img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter 200ms ease; }
         @media (hover:hover) and (pointer:fine) { .pgs-cell:hover img { filter: brightness(1.06); } }
         @media (max-width: 700px) { .pgs-tabs { padding: 10px 16px !important; } .pgs-grid { grid-template-columns: 1fr; } .pgs-cell { grid-column: auto !important; } .pgs-hide-sm { display: none !important; } }
@@ -141,14 +142,19 @@ export default function PhotoGallerySheet({
                     {t(`cdp.photoGroups.${g.chapter}`)} <span style={{ fontWeight: 500, color: c.sec }}>{g.items.length}</span>
                   </h3>
                   <div className="pgs-grid">
-                    {g.items.map(({ url, index }, j) => (
-                      <button key={index} type="button" data-photo={index} className="pgs-cell"
-                        style={{ gridColumn: `span ${sp[j]}`, background: c.cell }}
-                        onClick={() => onOpenPhoto(index)} aria-label={`Open photo ${index + 1} of ${images.length}`}>
-                        <img src={photoSrc(url, sp[j] === 2 ? 640 : 1080)} alt={`${title} photo ${index + 1}`}
-                          loading={index < 5 ? 'eager' : 'lazy'} decoding="async" onError={onImgError?.(url)} />
-                      </button>
-                    ))}
+                    {g.items.map(({ url, index, shot }, j) => {
+                      // Each shoot photo says what it is (owner, 2026-12-03): "Odometer", "Tyre, front left".
+                      const cap = shot ? t(`cdp.shot.${shot}`) : null;
+                      return (
+                        <button key={index} type="button" data-photo={index} className="pgs-cell"
+                          style={{ gridColumn: `span ${sp[j]}`, background: c.cell, position: 'relative' }}
+                          onClick={() => onOpenPhoto(index)} aria-label={cap || `Open photo ${index + 1} of ${images.length}`}>
+                          <img src={photoSrc(url, sp[j] === 2 ? 640 : 1080)} alt={cap ? `${title}: ${cap}` : `${title} photo ${index + 1}`}
+                            loading={index < 5 ? 'eager' : 'lazy'} decoding="async" onError={onImgError?.(url)} />
+                          {cap && <span className="pgs-cap">{cap}</span>}
+                        </button>
+                      );
+                    })}
                   </div>
                 </section>
               );
