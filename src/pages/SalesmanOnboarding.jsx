@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NEW_CAR_BRANDS } from '../utils/newCars';
 import LeadAlertsStep from '../components/onboarding/LeadAlertsStep';
+import { loadStarterModels } from '../utils/seedBrandCards';
 import { useStarterModels } from '../components/newcar/StarterModelPicker';
 import { SELLS_OPTIONS, sellsFromDb, sellsToDb, toggleSells } from '../utils/sellsHow';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -579,7 +580,11 @@ export default function SalesmanOnboarding() {
       // page by hand. Models with no photos or no price for the area are skipped
       // by the function itself. A failure here never blocks the signup: the
       // seller can add them from Settings > New cars.
-      const ticked = form.sells.includes('new_car') ? (starterModels || []).map((m) => m.model) : [];
+      // The list may still be loading when they press finish (it was, and the seller
+      // landed on an empty page): wait for it here rather than skip.
+      let models = starterModels;
+      if (form.sells.includes('new_car') && models == null) models = await loadStarterModels(form.newCarBrand);
+      const ticked = form.sells.includes('new_car') ? (models || []).map((m) => m.model) : [];
       if (ticked.length) {
         try { await supabase.rpc('new_car_add_cards', { p_models: ticked }); } catch { /* added later from Settings */ }
       }
