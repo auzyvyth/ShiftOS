@@ -13,7 +13,7 @@ import {
   CHAPTERS, planFor, emptyState, shotDone, shotState, requiredLeft, canFinish, chapterProgress, nextShot,
   buildResult, toDraft, cleanPlate, plateOk, plateLooksUsual, vinOk,
 } from "../../utils/shotPlan";
-import { TYRE_POSITIONS, TYRE_BRANDS, normalizeSize, parseDot, ageLabel } from "../../utils/tyres";
+import { TYRE_POSITIONS, TYRE_BRANDS, normalizeSize, sizeProblem, parseDot, ageLabel } from "../../utils/tyres";
 
 // SHOOT-1: the guided photo flow. A full-screen walk round the car: each shot is Required (cannot be
 // skipped) or Optional (Skip). A shot that shows a fact (plate, VIN, odometer, tyre) asks for that fact
@@ -518,6 +518,10 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
           <input value={ty.size || ""} onChange={(e) => patchTyre(cur.pos, { size: e.target.value.toUpperCase().slice(0, 14) })} className={field} placeholder="205/55R16" aria-label={tr("tyreSize")} />
           {size && <span className="absolute right-3 top-3.5 text-xs text-emerald-300"><Check size={14} className="inline" /> {size}</span>}
         </div>
+        {/* Say WHAT is wrong once it is long enough to judge (6+ characters), never a silent grey Next. */}
+        {!size && sizeProblem(ty.size) && String(ty.size || "").replace(/\s/g, "").length >= 6 && (
+          <p className="text-[13px] text-red-400">{tr(`sizeBad.${sizeProblem(ty.size)}`)}</p>
+        )}
         <div className={lbl}>{tr("tyreDot")}</div>
         <div className="relative">
           <input value={ty.dot || ""} inputMode="numeric" maxLength={4} onChange={(e) => patchTyre(cur.pos, { dot: e.target.value.replace(/\D/g, "").slice(0, 4), dotUnreadable: false })} className={field} placeholder="2424" aria-label={tr("tyreDot")} />

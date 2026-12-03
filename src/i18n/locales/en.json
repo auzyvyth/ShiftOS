@@ -3797,7 +3797,8 @@
       "5": "Features & documents",
       "6": "Confirm everything before publishing"
     },
-    "suggestedWord": "suggested"
+    "suggestedWord": "suggested",
+    "paperworkHint": "Optional. Buyers ask about these first."
   },
   "shoot": {
     "title": "Shoot this car",
@@ -3951,6 +3952,12 @@
       "fr": "front right",
       "rl": "rear left",
       "rr": "rear right"
+    },
+    "sizeBad": {
+      "width": "The first number is the width: 3 digits, like 205/55R16.",
+      "profile": "After the slash comes 2 digits, like 205/55R16.",
+      "rim": "End with R and the 2-digit rim size, like 205/55R16.",
+      "letters": "Only numbers, a slash and R. Write it like 205/55R16."
     }
   },
   "qcf": {
@@ -3987,7 +3994,8 @@
     "plateExtras": "Plate & extras",
     "noModelList": "We don't have a model list for {{brand}} yet — type it, then tap the suggestion.",
     "otherSellersList": "What other sellers list for the {{car}}:",
-    "fromCatalogue": "From our catalogue for the {{car}} {{years}}."
+    "fromCatalogue": "From our catalogue for the {{car}} {{years}}.",
+    "paperwork": "Registration and road tax"
   },
   "qst": {
     "notListedUse": "Not listed — use \"",
@@ -5422,7 +5430,38 @@
       "interior": "Interior",
       "mechanical": "Mechanical",
       "flaws": "Flaws",
-      "more": "More photos"
+      "more": "More photos",
+      "tyres": "Tyres"
+    },
+    "shot": {
+      "ext_front_l34": "Front left 3/4",
+      "ext_front": "Front",
+      "ext_side_l": "Left side",
+      "ext_rear": "Rear",
+      "ext_rear_r34": "Rear right 3/4",
+      "ext_side_r": "Right side",
+      "ext_front_r34": "Front right 3/4",
+      "ext_rear_l34": "Rear left 3/4",
+      "ext_roof": "Roof",
+      "wheel_fl": "Wheel, front left",
+      "wheel_fr": "Wheel, front right",
+      "wheel_rl": "Wheel, rear left",
+      "wheel_rr": "Wheel, rear right",
+      "int_dash": "Dashboard",
+      "int_odo": "Odometer",
+      "int_front_seats": "Front seats",
+      "int_rear_seats": "Rear seats",
+      "int_boot": "Boot",
+      "int_screen": "Infotainment screen",
+      "int_gear": "Steering and gear",
+      "tyre_fl": "Tyre, front left",
+      "tyre_fr": "Tyre, front right",
+      "tyre_rl": "Tyre, rear left",
+      "tyre_rr": "Tyre, rear right",
+      "engine": "Engine bay",
+      "underbody": "Undercarriage",
+      "spare": "Spare tyre",
+      "flaw": "Flaw close-up"
     }
   },
   "shell": {

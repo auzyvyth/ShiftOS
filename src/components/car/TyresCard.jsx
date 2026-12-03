@@ -14,7 +14,7 @@ export default function TyresCard({ tyres, th }) {
   if (!all) return null;
   const rows = ORDER.filter((k) => all[k]);
   return (
-    <div style={{ marginTop: 24, paddingTop: 20, borderTop: `1px solid ${th.border}` }}>
+    <div style={{ marginTop: 24, marginBottom: 28, paddingTop: 20, borderTop: `1px solid ${th.border}` }}>
       <p style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: "0.16em", color: th.textMuted, fontWeight: 700, marginBottom: 14 }}>{t("cdp.tyres")}</p>
       <div style={{ background: th.card, border: `1px solid ${th.border}`, borderRadius: 12, overflow: "hidden" }}>
         {rows.map((k, i) => {

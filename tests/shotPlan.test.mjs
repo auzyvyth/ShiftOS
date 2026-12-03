@@ -106,7 +106,7 @@ assert.equal(buildResult(quick, sy).year, "2019");
 assert.equal(buildResult(quick, emptyState("quick", "Proton", "Iriz", "abc")).year, "");
 // Photo tags (car page gallery): the prefix rule agrees with the shot list, and URLs round-trip.
 import("../src/utils/photoTags.js").then(({ chapterOfShot, shotIdOf, shotFileName, groupPhotos }) => {
-  for (const x of full.filter((s) => s.public)) assert.equal(chapterOfShot(x.id), x.chapter, `chapter of ${x.id}`);
+  for (const x of full.filter((s) => s.public)) assert.equal(chapterOfShot(x.id), x.kind === "tyre" ? "tyres" : x.chapter, `chapter of ${x.id}`);
   assert.equal(chapterOfShot("flaw"), "flaws");
   const u = (k) => `https://x.supabase.co/storage/v1/object/public/car-images/u1/17-abc-${shotFileName(k, 1796)}`;
   assert.equal(shotIdOf(u("ext_front_l34")), "ext_front_l34");
@@ -114,8 +114,8 @@ import("../src/utils/photoTags.js").then(({ chapterOfShot, shotIdOf, shotFileNam
   assert.equal(shotIdOf("https://x/u1/17-abc-shot-1796297575459.jpg"), null, "old untagged shoot photo");
   assert.equal(shotIdOf("https://x/u1/17-abc-IMG_2041.jpg"), null);
   assert.equal(groupPhotos(["https://x/a.jpg"]), null, "nothing tagged = plain gallery");
-  const g = groupPhotos([u("int_dash"), "https://x/a.jpg", u("ext_front"), u("engine"), u("flaw_1")]);
-  assert.deepEqual(g.map((c) => c.chapter), ["exterior", "interior", "mechanical", "flaws", "more"]);
+  const g = groupPhotos([u("int_dash"), "https://x/a.jpg", u("ext_front"), u("tyre_rl"), u("engine"), u("flaw_1")]);
+  assert.deepEqual(g.map((c) => c.chapter), ["exterior", "interior", "tyres", "mechanical", "flaws", "more"]);
   assert.equal(g[0].items[0].index, 2, "keeps the photo's place in the full list");
   console.log("shotPlan: ok");
 });

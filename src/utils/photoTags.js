@@ -6,7 +6,9 @@
 // Kept tiny and import-free on purpose: the car page reads it. `npm run test:shot` checks that
 // chapterOfShot agrees with the shot list in shotPlan.js for every shot.
 
-export const PHOTO_CHAPTERS = ["exterior", "interior", "mechanical", "flaws"];
+// The gallery's groups. Tyres are their own group on the car page (owner, 2026-12-03) though the shoot
+// takes them during the exterior walk-around.
+export const PHOTO_CHAPTERS = ["exterior", "interior", "tyres", "mechanical", "flaws"];
 
 // The file name the shoot gives a photo. `flaw_<n>` keys all become "flaw".
 export const shotFileName = (key, now = Date.now()) =>
@@ -21,7 +23,8 @@ export function shotIdOf(url) {
 export function chapterOfShot(id) {
   if (!id) return null;
   if (id === "flaw") return "flaws";
-  if (/^(ext_|wheel_|tyre_)/.test(id)) return "exterior";
+  if (/^tyre_/.test(id)) return "tyres";
+  if (/^(ext_|wheel_)/.test(id)) return "exterior";
   if (/^int_/.test(id)) return "interior";
   if (["engine", "underbody", "spare"].includes(id)) return "mechanical";
   return null;

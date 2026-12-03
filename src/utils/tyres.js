@@ -29,10 +29,27 @@ const SIZE_DB = /^[0-9]{3}\/[0-9]{2} ?[A-Z]{0,2}R?[0-9]{2}$/; // what the databa
 export function normalizeSize(raw) {
   const s = String(raw ?? "").toUpperCase().replace(/\s+/g, "").replace(/-/g, "R");
   // Only the Z (high speed) mark is kept in front of the R; other letters are not size, so refuse them.
-  const m = s.match(/^([0-9]{3})\/([0-9]{2})(Z?)R?([0-9]{2})$/);
+  // Typed without the slash (2055516, 205 55 R16) is still a size.
+  const m = s.match(/^([0-9]{3})\/?([0-9]{2})(Z?)R?([0-9]{2})$/);
   if (!m) return null;
   const out = `${m[1]}/${m[2]}${m[3]}R${m[4]}`;
   return SIZE_DB.test(out) ? out : null;
+}
+
+// What is wrong with a typed size, for the line under the box: null when fine or still empty.
+//   width   the first number is not 3 digits      (20/55R16)
+//   profile the number after the slash is not 2   (205/5R16)
+//   rim     the rim size is missing or not 2 digits (205/55R, 205/55R1)
+//   letters a letter that is not R or Z            (205/55X16)
+export function sizeProblem(raw) {
+  const s = String(raw ?? "").toUpperCase().replace(/\s+/g, "").replace(/-/g, "R");
+  if (!s || normalizeSize(s)) return null;
+  if (/[^0-9/RZ]/.test(s)) return "letters";
+  const parts = s.split(/\/|R|Z/).filter(Boolean);
+  if (!s.includes("/")) return /^[0-9]{3}$/.test(s.slice(0, 3)) && s.length < 7 ? "rim" : "width";
+  if (!/^[0-9]{3}$/.test(parts[0] || "")) return "width";
+  if (!/^[0-9]{2}$/.test(parts[1] || "")) return "profile";
+  return "rim";
 }
 
 // DOT date code. Week 1-53 (the database check), year 2000-now. Returns { ok, week, year, ageMonths }.
