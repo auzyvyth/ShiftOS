@@ -6136,5 +6136,20 @@
     "justBuy": "I'm just here to buy a car",
     "busy": "One moment…",
     "free": "Browsing, saving and messaging sellers are free and need no plan."
+  },
+  "art": {
+    "pageTitle": "Malaysian Car Guides — Drevo",
+    "pageDesc": "A collection of guides for people buying and selling cars in Malaysia: ownership transfer, Puspakom, recon cars, financing and more. The articles are currently written in Bahasa Malaysia.",
+    "home": "Home",
+    "crumb": "Guides",
+    "eyebrow": "Guide Centre",
+    "h1": "Malaysian Car Guides",
+    "intro": "Everything you need to know about buying, selling and owning a car in Malaysia, updated for 2026.",
+    "langNote": "The articles below are currently written in Bahasa Malaysia.",
+    "ai": "All guides here are written by AI.",
+    "min": "{{n}} min",
+    "ctaTitle": "Ready to buy a car?",
+    "ctaBody": "Browse used and recon listings from registered dealers across Malaysia.",
+    "ctaBtn": "See all cars"
   }
 }

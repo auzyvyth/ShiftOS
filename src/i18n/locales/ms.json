@@ -6141,5 +6141,20 @@
     "justBuy": "Saya cuma nak beli kereta",
     "busy": "Sekejap…",
     "free": "Melayari, menyimpan dan mesej penjual adalah percuma dan tak perlukan pelan."
+  },
+  "art": {
+    "pageTitle": "Panduan Kereta Malaysia — Drevo",
+    "pageDesc": "Koleksi panduan lengkap untuk pembeli dan penjual kereta di Malaysia. Pindah milik, Puspakom, kereta recon, kewangan, dan lebih banyak lagi — semuanya dalam Bahasa Malaysia.",
+    "home": "Laman Utama",
+    "crumb": "Panduan",
+    "eyebrow": "Pusat Panduan",
+    "h1": "Panduan Kereta Malaysia",
+    "intro": "Semua yang perlu anda tahu tentang beli, jual, dan miliki kereta di Malaysia. Ditulis dalam Bahasa Malaysia, dikemas kini untuk 2026.",
+    "langNote": "",
+    "ai": "Semua panduan di sini ditulis oleh AI.",
+    "min": "{{n}} min",
+    "ctaTitle": "Sedia Beli Kereta?",
+    "ctaBody": "Semak ribuan listing kereta terpakai dan recon dari dealer berdaftar di seluruh Malaysia.",
+    "ctaBtn": "Lihat Semua Kereta"
   }
 }

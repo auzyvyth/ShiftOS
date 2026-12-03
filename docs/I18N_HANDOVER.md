@@ -38,7 +38,8 @@ Read this first in a new i18n session. Update the status table when you finish a
 | **CarCard, ShowroomCard, CompareBar, HeartButton, StaleListingsNotice** | **Done** (`card.*`) |
 | **Listing pages** (`MarketplacePage`, `CarListingPage`, filters, `AdvancedSearchModal`, `SearchAutocomplete`, `PriceAlertButton`, saved cars, marketplace rows, `HeroCarousel`) | **Done** (`lst.*`, `mkt.*`, `adv.*`, `srch.*`, `sv.*`, `pa.*`, `hero.*`), head tags + `og:locale` follow the language. Crawler page for `/` and `/showroom` still English: step 6 |
 | **Buyer tools** (`ComparePage`, `FindMePage` + `utils/findMe.js`, `FinancingCalculator` form + results, `AffordabilityCheck`, `BookingCalendar`, `ContactGate`, `ReportListingButton`) | **Done** (`cmp.*`, `fm.*`, `fc.*`, `afc.*`, `bk.*`, `cg.*`, `rp.*`). NOT done: the quotation-poster image text inside `FinancingCalculator` (canvas, English), `findMeCopy.js` (stays English: it feeds the crawler page, SEO step). `DealPage` + `LoanSharePage` done 2026-12-03 (`dl.*`, `ls.*`; a dealer's own disclaimer, bank reasons and service labels are the seller's text and pass through) |
-| Everything else public | **Not started** (list below) |
+| **/shiftos (DrevoOS), /plans, /guides (+faq, buying), /articles index** | **Done 2026-12-03** (`shiftos.faq.*`, `pl.*`, `art.*`, `guidesCopy(lang)` in `src/config/guidesCopy.js`, `dealerPricingCards(lang)` in `src/utils/plans.js`). `/for-salesmen` now FOLLOWS the site toggle (its own button calls `i18n.changeLanguage`; the old per-page key is read once). Crawler pages for these routes (`api/og.js`) still read the English exports: SEO step |
+| Everything else public | **Not started** (list below): `/sensus-ai`, `/features/:slug`, the 16 article bodies, auth pages |
 
 ## What is left, in the order to do it
 

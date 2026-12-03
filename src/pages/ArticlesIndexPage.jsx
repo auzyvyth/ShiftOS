@@ -2,6 +2,7 @@ import React from 'react';
 import { Helmet } from 'react-helmet';
 import { Link } from 'react-router-dom';
 import { Clock, ChevronRight, BookOpen } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import MarketplaceHeader from '../components/MarketplaceHeader';
 import MarketplaceFooter from '../components/MarketplaceFooter';
 
@@ -127,14 +128,14 @@ const ARTICLES = [
   },
 ];
 
-const PAGE_TITLE = 'Panduan Kereta Malaysia — Drevo';
-const PAGE_DESCRIPTION =
-  'Koleksi panduan lengkap untuk pembeli dan penjual kereta di Malaysia. Pindah milik, Puspakom, kereta recon, kewangan, dan lebih banyak lagi — semuanya dalam Bahasa Malaysia.';
-
 export default function ArticlesIndexPage() {
+  const { t, i18n } = useTranslation();
+  const PAGE_TITLE = t('art.pageTitle');
+  const PAGE_DESCRIPTION = t('art.pageDesc');
   return (
     <>
       <Helmet>
+        <html lang={i18n.language?.startsWith('en') ? 'en' : 'ms'} />
         <title>{PAGE_TITLE}</title>
         <meta name="description" content={PAGE_DESCRIPTION} />
         <meta property="og:title" content={PAGE_TITLE} />
@@ -151,25 +152,28 @@ export default function ArticlesIndexPage() {
 
           {/* Breadcrumb */}
           <nav style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#9ca3af', marginBottom: 32 }}>
-            <Link to="/" style={{ color: '#9ca3af', textDecoration: 'none' }}>Laman Utama</Link>
+            <Link to="/" style={{ color: '#9ca3af', textDecoration: 'none' }}>{t('art.home')}</Link>
             <ChevronRight size={12} />
-            <span style={{ color: '#6b7280' }}>Panduan</span>
+            <span style={{ color: '#6b7280' }}>{t('art.crumb')}</span>
           </nav>
 
           {/* Header */}
           <header style={{ marginBottom: 40 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
               <BookOpen size={16} style={{ color: '#dc2626' }} />
-              <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#dc2626' }}>Pusat Panduan</span>
+              <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#dc2626' }}>{t('art.eyebrow')}</span>
             </div>
             <h1 style={{ fontSize: 'clamp(1.8rem,5vw,2.6rem)', fontWeight: 800, color: '#111827', margin: '0 0 12px', fontFamily: "'Bebas Neue', sans-serif", letterSpacing: '0.02em' }}>
-              Panduan Kereta Malaysia
+              {t('art.h1')}
             </h1>
             <p style={{ color: '#6b7280', fontSize: 15, lineHeight: 1.7, maxWidth: 560, margin: 0 }}>
-              Semua yang perlu anda tahu tentang beli, jual, dan miliki kereta di Malaysia. Ditulis dalam Bahasa Malaysia, dikemas kini untuk 2026.
+              {t('art.intro')}
             </p>
+            {t('art.langNote') && (
+              <p style={{ margin: '10px 0 0', fontSize: 13, color: '#6b7280', lineHeight: 1.6 }}>{t('art.langNote')}</p>
+            )}
             <p style={{ margin: '12px 0 0', fontSize: 11, color: '#b8bcc4', fontStyle: 'italic' }}>
-              Semua panduan di sini ditulis oleh AI.
+              {t('art.ai')}
             </p>
           </header>
 
@@ -188,7 +192,7 @@ export default function ArticlesIndexPage() {
                     </span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: '#9ca3af' }}>
                       <Clock size={10} />
-                      {article.readMins} min
+                      {t('art.min', { n: article.readMins })}
                     </span>
                   </div>
                   <p style={{ fontWeight: 700, color: '#111827', fontSize: 15, lineHeight: 1.4, margin: '0 0 6px' }}>
@@ -205,12 +209,12 @@ export default function ArticlesIndexPage() {
 
           {/* CTA */}
           <div style={{ marginTop: 48, background: 'rgba(220,38,38,0.05)', border: '1px solid rgba(220,38,38,0.15)', borderRadius: 14, padding: 28, textAlign: 'center' }}>
-            <p style={{ fontWeight: 700, fontSize: 18, color: '#111827', marginBottom: 8 }}>Sedia Beli Kereta?</p>
+            <p style={{ fontWeight: 700, fontSize: 18, color: '#111827', marginBottom: 8 }}>{t('art.ctaTitle')}</p>
             <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 20 }}>
-              Semak ribuan listing kereta terpakai dan recon dari dealer berdaftar di seluruh Malaysia.
+              {t('art.ctaBody')}
             </p>
             <Link to="/showroom" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#dc2626', color: '#fff', fontWeight: 700, fontSize: 14, padding: '10px 22px', borderRadius: 10, textDecoration: 'none' }}>
-              Lihat Semua Kereta
+              {t('art.ctaBtn')}
             </Link>
           </div>
 
