@@ -3956,7 +3956,12 @@
       "spare": "Angkat lantai but, tayar ganti dalam bingkai.",
       "flaw": "Dekatkan pada kesan itu. Seterusnya anda tanda di mana ia."
     },
-    "camStarting": "Kamera masih bermula. Tekan sekali lagi."
+    "camStarting": "Kamera masih bermula. Tekan sekali lagi.",
+    "year": "Tahun",
+    "olderYear": "Tahun lebih lama...",
+    "specFound": "Kami ada butiran kereta ini. Ia diisi sendiri.",
+    "specLookup": "Kami akan cari butiran kereta ini. Semak dalam borang.",
+    "seats": "{{n}} tempat duduk"
   },
   "qcf": {
     "allBrands": "Semua jenama",

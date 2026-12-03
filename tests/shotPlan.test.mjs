@@ -1,6 +1,6 @@
 // SHOOT-1 shot list rules. Run: npm run test:shot
 import assert from "node:assert/strict";
-import { planFor, requiredIds, emptyState, shotDone, shotState, requiredLeft, canFinish, chapterProgress, nextShot, buildResult, toDraft, cleanPlate, plateOk, plateLooksUsual, vinOk, mileageOk, CHAPTERS } from "../src/utils/shotPlan.js";
+import { planFor, requiredIds, emptyState, shotDone, shotState, requiredLeft, canFinish, chapterProgress, nextShot, buildResult, toDraft, cleanPlate, plateOk, plateLooksUsual, vinOk, mileageOk, yearOk, CHAPTERS } from "../src/utils/shotPlan.js";
 
 const quick = planFor("quick");
 const full = planFor("full");
@@ -95,4 +95,11 @@ assert.equal(d.state.shots.plate.factOnly, true);
 const back = d.state;
 assert.equal(shotDone(quick.find((x) => x.id === "plate"), back), true, "plate fact alone counts after a restore");
 assert.equal(shotDone(quick.find((x) => x.id === "ext_front"), back), false, "retake the photo that never uploaded");
+// Year: carried to the form so the spec table can fill engine, gearbox, body, seats.
+assert.equal(yearOk("2019"), true);
+assert.equal(yearOk("1979"), false);
+assert.equal(yearOk(String(new Date().getFullYear() + 2)), false);
+const sy = emptyState("quick", "Proton", "Iriz", 2019);
+assert.equal(buildResult(quick, sy).year, "2019");
+assert.equal(buildResult(quick, emptyState("quick", "Proton", "Iriz", "abc")).year, "");
 console.log("shotPlan: ok");

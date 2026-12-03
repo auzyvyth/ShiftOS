@@ -3939,7 +3939,12 @@
       "spare": "Boot floor up, spare tyre in the frame.",
       "flaw": "Get close to the mark. You will tap where it is next."
     },
-    "camStarting": "The camera is still starting. Tap again."
+    "camStarting": "The camera is still starting. Tap again.",
+    "year": "Year",
+    "olderYear": "Older year...",
+    "specFound": "We have this car's details. They fill in by themselves.",
+    "specLookup": "We'll look this car's details up for you. Check them in the form.",
+    "seats": "{{n}} seats"
   },
   "qcf": {
     "allBrands": "All brands",
