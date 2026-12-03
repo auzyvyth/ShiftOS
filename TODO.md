@@ -107,6 +107,11 @@ Order agreed 2026-11-26. Details live in the items named; this is the queue.
   `20261127a`, then create the decoys by calling `honeypot_make_table` / `honeypot_make_rpc` from the SQL
   editor (names live only in `honeypot_decoys`), (c) probe in a rolled-back transaction as anon, (d) catching
   READS of a decoy table needs the API logs (a read-only request cannot write), not built, (e) release after midnight.
+  **Console screen built 2026-12-03 (Safety > Tripwire, `HoneypotPanel.jsx`), on this branch, not on staging.** It needs migration
+  `20261203a_honeypot_detail.sql` (QUEUED, DROPs the old 5-argument `honeypot_record`, owner must confirm in the tool; if the prompt does
+  not arrive, paste the SQL in the Supabase editor) for the richer columns. Apply it in the SAME slot as the decoys: (b) apply `20261203a`,
+  create decoys, (c) probe as anon incl. a signed-in probe and check the alert text, (e) release. Not built: bodies of POSTs (could hold
+  a typed password), reads of decoy tables, IP reputation lookups (would send visitor addresses to an outside service).
 - [ ] 4. SEC-A5 waitlist lookup via the server key, revoke from anon (see AUDIT-1021).
 - [ ] 5. SEC-9 login lock-out by email: key on IP as well (see SEC).
 - [ ] 6. Owner: revoke the old Anthropic + remove.bg keys at the provider (removed from Vercel 2026-10-28).
