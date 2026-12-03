@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowLeft, X, Check, Camera, Delete } from "lucide-react";
 import { useModalHistory } from "../../hooks/useModalHistory";
 import { CAR_DATA } from "../../data/carData";
+import { lookupFullSpec, specYearRange } from "../../utils/carSpecs";
 import DamageMap from "../DamageMap";
 import ShotGuide, { StandMap, standPoint } from "./ShotGuide";
 import { useCamera } from "./useCamera";
@@ -94,7 +95,7 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
     return () => { document.body.style.overflow = prev; };
   }, []);
 
-  const [st, setSt] = useState(() => emptyState("quick", defaults?.brand || "", defaults?.model || ""));
+  const [st, setSt] = useState(() => emptyState("quick", defaults?.brand || "", defaults?.model || "", defaults?.year || ""));
   const stRef = useRef(st);
   const commit = (fn) => { const n = fn(stRef.current); stRef.current = n; setSt(n); return n; };
   const [screen, setScreen] = useState("start"); // start | plan | shot | fact | flaw | flawmark | review
@@ -253,7 +254,15 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
     const q = planFor("quick", { tyres: dbTyres }).length;
     const f = planFor("full", { tyres: dbTyres }).length;
     const models = CAR_DATA[st.brand] || [];
-    const ready = !!st.brand && !!st.model;
+    // Year is asked here because the spec table is per generation: brand + model + year is what
+    // fills engine, gearbox, fuel, body and seats in the form (CarForm's spec effect, carSpecs.js).
+    const range = st.brand && st.model ? specYearRange(st.brand, st.model) : null;
+    const yTo = Math.min(range?.to || 9999, new Date().getFullYear());
+    const yFrom = range?.from || 1990;
+    const years = [];
+    for (let y = yTo; y >= yFrom; y--) years.push(String(y));
+    const spec = st.year ? lookupFullSpec(st.brand, st.model, parseInt(st.year, 10)) : null;
+    const ready = !!st.brand && !!st.model && !!st.year;
     body = (
       <div className={root} style={rootStyle}>
         <div className="flex items-center justify-between px-4 pt-[max(12px,env(safe-area-inset-top))] pb-2">
@@ -271,7 +280,20 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
             </div>
           )}
           <Pick label={tr("brand")} value={st.brand} onPick={(b) => commit((s) => ({ ...s, brand: b, model: "" }))} popular={POPULAR} all={ALL_BRANDS} moreLabel={tr("more")} />
-          {st.brand && <Pick label={tr("model")} value={st.model} onPick={(m) => commit((s) => ({ ...s, model: m }))} popular={models.slice(0, 6)} all={models} moreLabel={tr("more")} />}
+          {st.brand && <Pick label={tr("model")} value={st.model} onPick={(m) => commit((s) => ({ ...s, model: m, year: "" }))} popular={models.slice(0, 6)} all={models} moreLabel={tr("more")} />}
+          {st.brand && st.model && <Pick label={tr("year")} value={st.year} onPick={(y) => commit((s) => ({ ...s, year: y }))} popular={years.slice(0, 6)} all={years} moreLabel={tr("olderYear")} />}
+          {st.year && (
+            <div className="rounded-xl bg-neutral-900 px-3 py-2.5 text-[13px]">
+              {spec ? (
+                <>
+                  <div className="font-semibold text-white">{tr("specFound")}</div>
+                  <div className="text-neutral-400 mt-0.5">{[spec.engine_cc && `${spec.engine_cc}cc`, spec.transmission, spec.fuel_type, spec.body_type, spec.seats && tr("seats", { n: spec.seats })].filter(Boolean).join(" · ")}</div>
+                </>
+              ) : (
+                <div className="text-neutral-400">{tr("specLookup")}</div>
+              )}
+            </div>
+          )}
           <div className="space-y-2">
             <div className={lbl}>{tr("howMuch")}</div>
             {[["quick", q, tr("quickBody", { n: q })], ["full", f, tr("fullBody", { req: q, opt: f - q, n: f })]].map(([k, , body2]) => (

@@ -652,6 +652,21 @@ const cfSaveDraft = (uid, form, step) => {
   } catch (_) {}
 };
 const cfLoadDraft = (uid) => { try { const r = localStorage.getItem(cfDraftKey(uid)); if (!r) return null; const d = JSON.parse(r); if (Date.now() - d.savedAt > DRAFT_TTL_MS) { localStorage.removeItem(cfDraftKey(uid)); return null; } return d; } catch (_) { return null; } };
+// The old draft + what the seller did on screen since, as ONE form. A field filled this session wins;
+// photos = this session's first, then the draft's not already there, max 30. Used by Resume AND by the
+// autosave while the resume banner is still up, so neither the old draft nor today's photos are lost.
+const cfMergeDraft = (saved, cur, initial) => {
+  const merged = { ...saved };
+  for (const [k, v] of Object.entries(cur)) {
+    if (k === "images") continue;
+    const filled = Array.isArray(v) ? v.length > 0 : v !== "" && v != null && v !== false;
+    if (filled && v !== initial?.[k]) merged[k] = v;
+  }
+  const savedImgs = (Array.isArray(saved.images) ? saved.images : []).filter((u) => typeof u === "string");
+  const extra = savedImgs.filter((u) => !cur.images.includes(u)).slice(0, Math.max(0, 30 - cur.images.length));
+  merged.images = [...cur.images, ...extra];
+  return { merged, extra };
+};
 const cfClearDraft = (uid) => { try { localStorage.removeItem(cfDraftKey(uid)); } catch (_) {} };
 
 // intakeDone: set by the dealer 2-phase flow (AddCarForm -> CarForm). AddCarForm's
@@ -735,6 +750,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       ? matchKnownLocation(defaultValues.state, defaultValues.city)
       : {}),
   });
+  const initialFormRef = useRef(form);
   const [step, setStep] = useState(1);
   // Quick stages a seller has already walked through: coming back to one lands
   // on its summary instead of restarting at its first question.
@@ -824,11 +840,14 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   }, [profile?.id, listing]);
 
   useEffect(() => {
-    // Do not auto-save while the banner is visible — the user hasn't decided
-    // yet, and saving now would overwrite the real draft with the empty form.
-    if (!profile?.id || listing || draftBanner) return;
+    // While the banner is visible the seller hasn't decided yet: save the old draft MERGED with
+    // what they did since (never the bare form, which would overwrite the real draft, and never
+    // nothing, which lost this session's photos on a refresh).
+    if (!profile?.id || listing) return;
+    if (draftBanner && form === initialFormRef.current) return;
     const t = setTimeout(() => {
-      cfSaveDraft(profile.id, form, step);
+      const old = draftBanner ? cfLoadDraft(profile.id) : null;
+      cfSaveDraft(profile.id, old?.form ? cfMergeDraft(old.form, form, initialFormRef.current).merged : form, old ? old.step : step);
       setDraftSavedAt(Date.now());
     }, 800);
     return () => clearTimeout(t);
@@ -839,7 +858,9 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   useEffect(() => {
     if (!profile?.id || listing) return;
     const handleUnload = () => {
-      if (!draftBanner) cfSaveDraft(profile.id, form, step);
+      if (!draftBanner) { cfSaveDraft(profile.id, form, step); return; }
+      const old = cfLoadDraft(profile.id);
+      if (old?.form && form !== initialFormRef.current) cfSaveDraft(profile.id, cfMergeDraft(old.form, form, initialFormRef.current).merged, old.step);
     };
     window.addEventListener('beforeunload', handleUnload);
     return () => window.removeEventListener('beforeunload', handleUnload);
@@ -1539,6 +1560,8 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       images: [...f.images, ...urls],
       brand: res.brand || f.brand,
       model: res.model || f.model,
+      // brand + model + year is what the spec effect below needs to fill engine, gearbox, body, seats.
+      year: res.year || f.year,
       plate_number: res.plate_number || f.plate_number,
       vin_number: res.vin_number || f.vin_number,
       mileage: res.mileage || f.mileage,
@@ -3562,7 +3585,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
             <React.Suspense fallback={null}>
               <ShootFlow
                 uid={profile?.id}
-                defaults={{ brand: form.brand, model: form.model }}
+                defaults={{ brand: form.brand, model: form.model, year: form.year }}
                 dbTyres={DB_TYRES}
                 onClose={() => setShootOpen(false)}
                 onDone={applyShoot}
@@ -4351,12 +4374,15 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
                 profile?.state || dealerLocation?.state,
                 profile?.city || dealerLocation?.city,
               );
-              setForm(d.form?.state || d.form?.city ? d.form : { ...d.form, ...loc });
-              setStep(d.v === 2 ? d.step || 1 : DRAFT_STEP_V1_TO_V2[d.step] || 1);
-              // Re-hydrate image previews from saved URLs so the photo step isn't empty
-              if (Array.isArray(d.form?.images) && d.form.images.length > 0) {
-                setPreviews(d.form.images);
-              }
+              const saved = d.form?.state || d.form?.city ? d.form : { ...d.form, ...loc };
+              // Resume MERGES into what is on screen, never replaces it: the banner stays up while the
+              // seller works, so photos added in this session (shoot or picker, some still uploading)
+              // must survive, and `previews` must stay one-to-one with `form.images` or the strip shows
+              // photos the count says are not there (the "0/30 with 7 photos" bug, 2026-12-03).
+              const { extra } = cfMergeDraft(saved, form, initialFormRef.current);
+              setForm((f) => cfMergeDraft(saved, f, initialFormRef.current).merged);
+              setPreviews((p) => [...p, ...extra]);
+              if (!form.images.length) setStep(d.v === 2 ? d.step || 1 : DRAFT_STEP_V1_TO_V2[d.step] || 1);
             }
             setDraftBanner(false);
           }} style={{ fontSize: 11, padding: "4px 10px", borderRadius: 6, background: "#2563eb", border: "none", color: "#fff", cursor: "pointer", fontWeight: 600, fontFamily: "inherit" }}>{t("carForm.resume")}</button>

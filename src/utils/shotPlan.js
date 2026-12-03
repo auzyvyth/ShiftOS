@@ -63,11 +63,13 @@ export function planFor(tier, { tyres = true } = {}) {
 export const requiredIds = (plan) => plan.filter((x) => x.required).map((x) => x.id);
 
 // ---- state --------------------------------------------------------------
-// state = { tier, brand, model, shots: { [id]: { taken, skipped, url } }, f: { plate, vin, mileage, tyres: {fl:{...}} }, flaws: [{ url }], damageMap: [] }
-export function emptyState(tier = "quick", brand = "", model = "") {
-  return { tier, brand, model, shots: {}, f: { plate: "", vin: "", mileage: "", tyres: {} }, flaws: [], damageMap: [] };
+// state = { tier, brand, model, year, shots: { [id]: { taken, skipped, url } }, f: { plate, vin, mileage, tyres: {fl:{...}} }, flaws: [{ url }], damageMap: [] }
+export function emptyState(tier = "quick", brand = "", model = "", year = "") {
+  return { tier, brand, model, year: String(year || ""), shots: {}, f: { plate: "", vin: "", mileage: "", tyres: {} }, flaws: [], damageMap: [] };
 }
 
+// Year of manufacture: 1980 .. next year (a new model year goes on sale the year before).
+export const yearOk = (y) => { const n = parseInt(y, 10); return n >= 1980 && n <= new Date().getFullYear() + 1; };
 export const cleanPlate = (raw) => String(raw ?? "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 12);
 // A real plate has a letter and a number, but bespoke plates exist: only "too short" blocks.
 export const plateOk = (raw) => cleanPlate(raw).replace(/ /g, "").length >= 2;
@@ -136,6 +138,7 @@ export function buildResult(plan, st) {
     images,
     brand: st.brand || "",
     model: st.model || "",
+    year: yearOk(st.year) ? String(st.year) : "",
     plate_number: plateOk(st.f.plate) ? cleanPlate(st.f.plate) : "",
     vin_number: vinOk(st.f.vin) ? String(st.f.vin).trim().toUpperCase() : "",
     mileage: mileageOk(st.f.mileage) ? String(parseInt(String(st.f.mileage).replace(/\D/g, ""), 10)) : "",
