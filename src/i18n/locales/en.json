@@ -5636,7 +5636,22 @@
     "scrollLeft": "Scroll models left",
     "scrollRight": "Scroll models right",
     "allBrands": "All brands",
-    "newCar": "New car?"
+    "newCar": "New car?",
+    "home": {
+      "searchPh": "Make, model or variant...",
+      "findCars": "Find Cars",
+      "calc": "Monthly instalment",
+      "categories": "Browse by category",
+      "seeAll": "See all",
+      "resume": "Continue looking",
+      "trustVerified": "Verified badge",
+      "trustVerifiedSub": "Sellers checked by Drevo",
+      "trustGeran": "Geran asked",
+      "trustGeranSub": "When a used car is listed",
+      "trustBudget": "Know your budget",
+      "trustBudgetSub": "Quick monthly estimate",
+      "guides": "Car guides & articles"
+    }
   },
   "adv": {
     "title": "Advanced Search",

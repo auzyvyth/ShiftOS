@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
 import { valLabel } from '../utils/valLabel';
-import { RotateCcw, Car, Users, SlidersHorizontal, Search, ArrowLeftRight, ArrowRight, X, FileCheck2, Ban, ChevronDown, Check } from 'lucide-react';
+import { RotateCcw, Car, CarFront, Calculator, UserSearch, SlidersHorizontal, Search, ArrowRight, X, Check } from 'lucide-react';
 import { useCompare } from '../hooks/useCompare';
 import MarketplaceFooter from '../components/MarketplaceFooter';
 import ShowroomCard, { ShowroomCardSkeleton } from '@/components/ShowroomCard';
@@ -20,7 +20,8 @@ import { readCache, writeCache } from '../utils/localCache';
 import { PRICE_STEPS } from '../components/PriceDrumPicker';
 import SearchAutocomplete from '../components/SearchAutocomplete';
 import BodyTypeCarousel from '../components/marketplace/BodyTypeCarousel';
-import HeroCarRow from '../components/marketplace/HeroCarRow';
+import { HomeCategories, HomeCarRow, HomeTrust, HomeGuides } from '../components/marketplace/HomeSections';
+import '../components/marketplace/home.css';
 import { useViewProgress } from '../hooks/useViewProgress';
 import { clearCarProgress } from '../utils/viewProgress';
 import NewCarPicker, { NEW_CAR_PICKER_CSS } from '../components/marketplace/NewCarPicker';
@@ -46,11 +47,12 @@ const AdvancedSearchModal = lazy(() => import('../components/marketplace/Advance
 // 50 at a time; the next 50 load by themselves near the bottom (owner, 2026-11-22).
 const PER_PAGE = 50;
 
-/* Trimmed field list for the hero rows (photo + price only, above-the-fold
-   critical path) — the full CAR_FIELDS (29 cols) is for detail-heavy grids,
-   not warranted here. */
-const HERO_ROW_FIELDS = 'id,slug,listing_title,brand,model,variant,year,selling_price,original_price,images,created_at,is_model_card';
-// The hero rows are used + recon stock only. New-car advisor cards have their
+// Cars in each home row ("Baru disenaraikan", "Continue looking"): two rows of
+// two on a phone, one row of four on a desktop.
+const HOME_ROW_CARS = 4;
+// The hero's car: a see-through cut-out on the drawn studio gradient (home.css).
+const HERO_CAR = '/new-cars/jaecoo/omoda-c9.webp';
+// The home rows are used + recon stock only. New-car advisor cards have their
 // own way in (the New tab -> /new-cars/:brand/:model): left in, they filled every
 // "All cars" slot (the newest 14 live listings were all model cards, 2026-10-22).
 const notModelCard = (c) => !c.is_model_card;
@@ -159,22 +161,23 @@ export default function MarketplacePage() {
     trackEvent(supabase, 'store_visit', { dealer_id: null, metadata: { source: visitSource() } });
   }, []);
 
-  /* ── Hero rows: "All Cars"/"Hot Deals" + "MPV" — fetched eagerly on mount
-     (unlike bodyTypeCars below, this is above the fold and must be visible
-     on first paint, not lazy-loaded on scroll). ── */
-  // Start both rows from the fresh saved list (the server puts one in the page,
-  // src/utils/serverSeed.js): it is the same newest-first live cars row 1
-  // fetches, so the top of the page has photos on its first paint. The fetches
-  // below still run and replace them.
-  const [row1Pool, setRow1Pool] = useState(() => (readCache(DEFAULT_GRID_CACHE_KEY, CACHE_TTL)?.cars || []).filter(notModelCard).slice(0, 12));
-  const [row1Mode, setRow1Mode] = useState('all'); // 'all' | 'hot'
-  const [row2Pool, setRow2Pool] = useState(() => (readCache(DEFAULT_GRID_CACHE_KEY, CACHE_TTL)?.cars || []).filter((c) => notModelCard(c) && c.body_type === 'MPV').slice(0, 12));
+  /* ── Home rows: "Baru disenaraikan" (the newest live cars) and "Continue
+     looking". Both render the ONE car card, ShowroomCard, so they read
+     CAR_FIELDS. Fetched eagerly: they sit right under the hero. ── */
+  // Start from the fresh saved list (the server puts one in the page,
+  // src/utils/serverSeed.js): it is the same newest-first live cars, so the
+  // row has photos on its first paint. The fetch below still runs and replaces it.
+  // null = still loading (the row shows skeleton cards); [] = no cars (no row).
+  const [newestPool, setNewestPool] = useState(() => {
+    const seeded = (readCache(DEFAULT_GRID_CACHE_KEY, CACHE_TTL)?.cars || []).filter(notModelCard).slice(0, HOME_ROW_CARS);
+    return seeded.length ? seeded : null;
+  });
   /* "Continue looking" (REVISIT-1): the cars this buyer opened on this device,
      newest first, still for sale. Ids come from the device
      (src/utils/viewProgress.js); the cars are re-read live so a sold or
      removed car simply drops out. Empty = the row does not render. */
   const { list: viewed } = useViewProgress();
-  const viewedKey = viewed.slice(0, 12).map((e) => e.id).join(',');
+  const viewedKey = viewed.slice(0, HOME_ROW_CARS).map((e) => e.id).join(',');
   const [revisitPool, setRevisitPool] = useState([]);
   useEffect(() => {
     const ids = viewedKey ? viewedKey.split(',') : [];
@@ -182,7 +185,7 @@ export default function MarketplacePage() {
     let alive = true;
     withTimeout(
       publicClient.from('public_car_listings')
-        .select(HERO_ROW_FIELDS)
+        .select(CAR_FIELDS)
         .in('id', ids)
         .in('status', ['available', 'reserved']),
     )
@@ -202,37 +205,20 @@ export default function MarketplacePage() {
 
   useEffect(() => {
     // On a failed or timed-out read, fill the row from the device's saved copy
-    // of the live grid (CAR_FIELDS is a superset of HERO_ROW_FIELDS) instead
-    // of leaving the top of the page empty during a database outage.
-    const fromSaved = (pick) => pick(readLiveCarsFallback()?.cars || []).slice(0, 12);
-    const load = (query, setPool, pick) =>
-      withTimeout(query)
-        .then(({ data, error: err }) => {
-          if (err) throw err;
-          setPool(data || []);
-        })
-        .catch(() => setPool(fromSaved(pick)));
-
-    load(
+    // of the live grid instead of leaving it empty during a database outage.
+    withTimeout(
       publicClient.from('public_car_listings')
-        .select(HERO_ROW_FIELDS)
+        .select(CAR_FIELDS)
         .in('status', ['available', 'reserved'])
         .eq('is_model_card', false)
         .order('created_at', { ascending: false })
-        .limit(12),
-      setRow1Pool, (cars) => cars.filter(notModelCard),
-    );
-
-    load(
-      publicClient.from('public_car_listings')
-        .select(HERO_ROW_FIELDS)
-        .in('status', ['available', 'reserved'])
-        .eq('is_model_card', false)
-        .eq('body_type', 'MPV')
-        .order('created_at', { ascending: false })
-        .limit(12),
-      setRow2Pool, (cars) => cars.filter((c) => notModelCard(c) && c.body_type === 'MPV'),
-    );
+        .limit(HOME_ROW_CARS),
+    )
+      .then(({ data, error: err }) => {
+        if (err) throw err;
+        setNewestPool(data || []);
+      })
+      .catch(() => setNewestPool((readLiveCarsFallback()?.cars || []).filter(notModelCard).slice(0, HOME_ROW_CARS)));
 
     // Three short columns over the live model cards; the picker groups them.
     withTimeout(
@@ -245,32 +231,6 @@ export default function MarketplacePage() {
       .then(({ data, error: err }) => { if (!err) setNewBrands(liveNewCarBrands(data)); })
       .catch(() => {});
   }, []);
-
-  /* Row 1 upgrades to "Hot Deals" the moment any exist. Still gated on the
-     actual fetched rows (not just stats.hotDeals > 0) so the title can never
-     flip to "Hot Deals" over an empty row. The >= 3% discount rule now lives
-     in the is_hot_deal column (migration 20260831h) instead of being
-     re-implemented here — the client only sorts. */
-  useEffect(() => {
-    if (!(stats.hotDeals > 0)) return;
-    publicClient.from('public_car_listings')
-      .select(HERO_ROW_FIELDS)
-      .in('status', ['available', 'reserved'])
-      .eq('is_model_card', false)
-      .eq('is_hot_deal', true)
-      .order('created_at', { ascending: false })
-      .limit(30)
-      .then(({ data }) => {
-        const discountPct = (c) => (c.original_price - c.selling_price) / c.original_price;
-        const hot = (data || [])
-          .sort((a, b) => discountPct(b) - discountPct(a))
-          .slice(0, 12);
-        if (hot.length > 0) {
-          setRow1Pool(hot);
-          setRow1Mode('hot');
-        }
-      });
-  }, [stats.hotDeals]);
 
   /* ── Fetch body type carousels — only when section enters viewport ── */
   useEffect(() => {
@@ -767,37 +727,6 @@ export default function MarketplacePage() {
 
         /* ── Featured cards ── */
 
-        /* ── Hero search bar — mobile-first: stacked column so the input gets
-              full width for its placeholder instead of being squeezed next to
-              the "Find Cars" button and clipping. Row layout returns at the
-              ≥900px hero breakpoint below. ── */
-        .mp-hero-search { flex-direction:column; }
-
-        /* ── Hero search ring — owner's call (2026-09-23), a deliberate exception
-              to DESIGN.md's no-loop / no-red-glow rules; see DESIGN.md "Hero
-              search ring". A 1.5px conic border (red, white, ink — each three
-              times) that slowly turns, plus a tight low-opacity bloom of the
-              same gradient behind it. The bloom sits on .mp-ring BEHIND the
-              opaque field, so it only shows outside the edge — kept small and
-              faint so the red never spreads into a pink wash on the light hero. */
-        @property --mp-ring-a { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
-        .mp-ring {
-          --mp-ring-g: conic-gradient(from var(--mp-ring-a),
-            #dc2626, #ffffff, #0f1115, #dc2626, #ffffff, #0f1115,
-            #dc2626, #ffffff, #0f1115, #dc2626);
-          position: relative; isolation: isolate; border-radius: 14px; margin-bottom: 10px;
-          animation: mp-ring-spin 9s linear infinite;
-        }
-        .mp-ring::before {
-          content: ''; position: absolute; inset: -1px; z-index: -1; border-radius: 15px;
-          background: var(--mp-ring-g); filter: blur(7px); opacity: .28;
-          transition: opacity .25s ease; pointer-events: none;
-        }
-        .mp-ring:focus-within::before { opacity: .45; }
-        .mp-ring > .mp-hero-search {
-          border: 1.5px solid transparent;
-          background: linear-gradient(#F4F3EF, #F4F3EF) padding-box, var(--mp-ring-g) border-box;
-        }
         /* Quick filters: one segmented control per group, not a row of pills.
            Selected = ink fill; red stays reserved for the primary action. */
         .mp-seg { display:inline-flex; background:#fff; border:1px solid #E2DFD6; border-radius:8px; padding:2px; gap:2px; }
@@ -806,98 +735,6 @@ export default function MarketplacePage() {
         @media (hover:hover) and (pointer:fine) { .mp-seg-btn:hover { background:#F1EFEA; color:#0f1115; } }
         .mp-seg-btn[aria-pressed="true"] { background:#0f1115; color:#fff; }
         .mp-seg-btn:focus-visible { outline:2px solid #0f1115; outline-offset:1px; }
-        @keyframes mp-ring-spin { to { --mp-ring-a: 360deg; } }
-        @media (prefers-reduced-motion: reduce) { .mp-ring { animation: none; } }
-        .mp-hero-search > button { width:100%; justify-content:center; padding:14px 22px; }
-
-        /* ════════════════════════════════════════
-           HERO — MOBILE FIRST
-           ════════════════════════════════════════ */
-        .mp-hero-section {
-          display: flex;
-          flex-direction: column;
-          /* LIGHT. A near-black hero over a light body is a SaaS/gaming
-             convention, not a car-marketplace one — buyers scan dozens of
-             listing photos and every marketplace they already use is light,
-             so the ground is light end to end and the black/red identity
-             lives in the TYPE, not the backdrop. The ramp lands exactly on
-             the page background (#F7F6F2) so the fold and the body below it
-             are one continuous surface with no seam to patch.
-             This ramp only covers the TOP of the hero now; the wave field
-             (.mp-hero-waves) carries the last step down to #F7F6F2, so the two
-             must not both try to reach the page colour or the handoff banding
-             shows. */
-          background: linear-gradient(180deg, #FFFFFF 0%, #FCFBF8 60%, #FAF9F6 100%);
-          position: relative;
-          overflow-x: hidden;
-        }
-        /* Wave field — the hero's one piece of decoration, and it does a job: a
-           flat white field with a black bar on top has no bottom edge, so the
-           hero reads as an unbounded void. Three offset waves give it a horizon,
-           and the frontmost is #F7F6F2 — the exact colour of the quick-filter
-           strip below — so the section ends ON the next section's ground.
-           Bottom-anchored with a capped height rather than inset:0 so a tall
-           mobile hero doesn't vertically stretch the curves into smears.
-           It REPLACED the dot-grid overlay that used to sit here. Two decorative
-           systems in one hero is the "assembled from parts" look the whole pass
-           has been removing — pick one. */
-        .mp-hero-waves {
-          position: absolute;
-          left: 0; right: 0; bottom: 0;
-          height: clamp(240px, 58%, 520px);
-          pointer-events: none;
-          z-index: -1;
-        }
-        .mp-hero-waves svg { display: block; width: 100%; height: 100%; }
-
-        .mp-hero-main {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          width: 100%;
-          padding: 28px clamp(20px,4vw,48px) 20px;
-          position: relative;
-          z-index: 1;
-        }
-        .mp-hero-left  { width: 100%; }
-        .mp-hero-right { display: block; width: 100%; margin-top: 24px; }
-
-
-        /* Trust strip */
-        .mp-trust-strip { padding: 16px 0; border-top: 1px solid rgba(0,0,0,.07); flex-shrink: 0; position: relative; z-index: 1; }
-        .mp-trust-grid  { max-width: 1360px; margin: 0 auto; padding: 0 clamp(20px,4vw,48px); display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); row-gap: 14px; }
-        /* Three facts in one row (the "N+ dealers" count went, 2026-11-16: a small
-           number argued against us). Phone drops the icons so the words fit. */
-        .mp-trust-item  { padding: 6px 6px; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px; text-align: center; overflow-wrap: anywhere; }
-        @media (max-width: 767px) { .mp-trust-item > div:first-child { display: none !important; } }
-        .mp-trust-item:not(:last-child) { border-right: 1px solid rgba(0,0,0,.08); }
-
-        /* Hero car rows (replaces the old "Browse by Budget" grid) */
-        /* Three sets sit side by side in one transformed group so advancing
-           slides rather than swaps. The current layer is in flow so it drives
-           the stage height; its neighbours are absolute at ±100%. */
-        .mp-carrow-stage { position: relative; overflow: hidden; touch-action: pan-y; }
-        .mp-carrow-group { position: relative; transition-property: transform; transition-timing-function: cubic-bezier(.22,.61,.36,1); will-change: transform; }
-        .mp-carrow-layer { width: 100%; }
-        .mp-carrow-curr  { position: relative; }
-        .mp-carrow-prev  { position: absolute; top: 0; left: -100%; }
-        .mp-carrow-next  { position: absolute; top: 0; left: 100%; }
-        .mp-carrow-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
-        /* White card on the DESIGN.md resting/hover elevation pair — the same
-           card language as the showroom grid below, so the hero's tiles and the
-           results are recognisably the same object. Car photos are shot on light
-           backgrounds; they sit on white far better than on near-black. */
-        .mp-carrow-item { display: block; text-decoration: none; border-radius: 10px; overflow: hidden; background: #ffffff; border: 1px solid #ECEAE3; box-shadow: 0 1px 3px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.05); }
-        @media (hover:hover) and (pointer:fine) { .mp-carrow-item:hover { transform: translateY(-3px); border-color: rgba(220,38,38,.4); box-shadow: 0 12px 32px rgba(15,23,42,.14); } }
-        .mp-carrow-img { position: relative; height: 62px; background-size: cover; background-position: center; background-color: #F0EEE8; }
-        .mp-carrow-meta { display: block; padding: 6px 9px 8px; border-top: 1px solid rgba(0,0,0,.06); font-family: 'Outfit',sans-serif; min-width: 0; }
-        .mp-carrow-name { display: block; font-size: 10.5px; font-weight: 500; color: #4b5563; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 1px; }
-        .mp-carrow-price { display: block; font-size: 11px; font-weight: 700; color: #111827; font-variant-numeric: tabular-nums; }
-        .mp-carrow-progress { position: absolute; opacity: 0; width: 0; animation-name: mp-carrow-fill; animation-timing-function: linear; animation-fill-mode: forwards; }
-        @keyframes mp-carrow-fill { from { width: 0; } to { width: 100%; } }
-        @media (prefers-reduced-motion: reduce) {
-          .mp-carrow-group { transition-duration: 0ms !important; }
-        }
 
         /* Results layout — column on mobile */
         .mp-filter-fab      { display: none; }
@@ -905,42 +742,14 @@ export default function MarketplacePage() {
         .mp-cars-layout     { flex-direction: column; }
         .mp-featured-strip  { grid-template-columns: 1fr 1fr; }
 
-        /* ── Tablet ≥600px ── */
-        @media(min-width:600px) {
-          .mp-hero-main { padding: 36px clamp(20px,4vw,48px) 24px; }
-        }
-
         /* ── Desktop ≥900px ── */
         @media(min-width:900px) {
-          /* min-height, never height: a fixed 100vh with overflow:hidden CLIPPED
-             the bottom of the hero (trust strip, last tile row) on short laptops
-             and at the 900-1024px band. Content decides the height now; the
-             viewport is only a floor. */
-          .mp-hero-section  { min-height: 0; }
-          .mp-hero-main     { flex-direction: row; align-items: center; gap: clamp(28px,3.4vw,64px); max-width: 1360px; margin: 0 auto; padding: 32px clamp(20px,4vw,48px); }
-          /* Search is the hero's job; the inventory rows are proof, not a second
-             hero — so the left column carries the extra width. */
-          .mp-hero-left     { flex: 1.15; min-width: 0; width: auto; }
-          .mp-hero-right    { flex: 0.85; min-width: 0; margin-top: 0; }
-          .mp-trust-strip   { padding: 20px 0; }
-          .mp-trust-grid    { grid-template-columns: repeat(3,minmax(0,1fr)); padding: 0 clamp(20px,4vw,48px); row-gap: 0; }
-          .mp-trust-item    { padding: 0 28px; }
-          /* Desktop: dividers between all four (last cell has none). */
-          .mp-carrow-grid   { gap: 10px; }
-          .mp-carrow-img    { height: 96px; }
           .mp-filter-fab    { display: flex; }
           .mp-cars-layout   { flex-direction: row; }
-          .mp-hero-search   { flex-direction: row; }
-          /* Row layout starts here but the hero column is still narrow at the
-             low end (900-1024px) - a wide fixed padding squeezes the input
-             down to a few characters. Moderate width here, fuller width once
-             there's more room at the 1024px breakpoint below. */
-          .mp-hero-search > button { width: auto; padding: 14px 44px; }
         }
 
         /* ── Large desktop ≥1024px ── */
         @media(min-width:1024px) {
-          .mp-hero-search > button { padding: 14px 64px; }
           .mp-filter-fab      { display: none; }
           .mp-desktop-sidebar { display: flex !important; }
         }
@@ -1001,30 +810,6 @@ export default function MarketplacePage() {
           .mp-agent-cta     { width:100%; }
           .mp-agent-trust   { justify-content:flex-start; }
         }
-        /* Used & Recon | New: an Apple-style segmented control. A white thumb on
-           a grey track, never a coloured fill: red is kept for the page's one
-           primary action (Find Cars), and ink fill read as a second button. */
-        .mp-mode { display:inline-flex; gap:2px; padding:3px; margin-bottom:14px; background:rgba(118,118,128,.12); border-radius:12px; }
-        .mp-mode-btn { min-height:36px; padding:0 20px; border:none; border-radius:9px; background:transparent; color:#3a3a3c;
-          font-family:'Outfit',sans-serif; font-size:13.5px; font-weight:500; letter-spacing:-.005em; cursor:pointer; white-space:nowrap;
-          transition:background-color .25s cubic-bezier(.22,1,.36,1), color .25s cubic-bezier(.22,1,.36,1), box-shadow .25s cubic-bezier(.22,1,.36,1); }
-        .mp-mode-btn[aria-pressed="true"] { background:#fff; color:#1d1d1f; font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.10), 0 0 0 .5px rgba(0,0,0,.04); }
-        @media (hover:hover) and (pointer:fine) { .mp-mode-btn[aria-pressed="false"]:hover { color:#1d1d1f; } }
-        .mp-mode-btn:focus-visible { outline:2px solid #1d1d1f; outline-offset:2px; }
-        /* Find me sits BESIDE the mode pill, never inside it: it opens a page,
-           the pill's two segments swap the panel below (owner, 2026-11-04). */
-        .mp-mode-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:14px; }
-        .mp-mode-row .mp-mode { margin-bottom:0; }
-        .mp-findme { display:inline-flex; align-items:center; gap:6px; min-height:42px; padding:0 16px; border-radius:12px;
-          background:rgba(118,118,128,.12); color:#1d1d1f; font-family:'Outfit',sans-serif; font-size:13.5px; font-weight:600;
-          text-decoration:none; white-space:nowrap; transition:background-color .2s ease; }
-        @media (hover:hover) and (pointer:fine) { .mp-findme:hover { background:rgba(118,118,128,.2); } }
-        .mp-findme:focus-visible { outline:2px solid #1d1d1f; outline-offset:2px; }
-        @media (max-width:400px) { .mp-mode-row .mp-mode-btn { padding:0 14px; } .mp-findme { padding:0 12px; } }
-        .mp-hero-links { display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px; }
-        .mp-hero-links > button, .mp-hero-links > a { display:inline-flex; align-items:center; gap:6px; min-height:28px; background:none; border:none; padding:0;
-          color:#4b5563; font-family:'Outfit',sans-serif; font-size:12.5px; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
-        @media (hover:hover) and (pointer:fine) { .mp-hero-links > button:hover, .mp-hero-links > a:hover { color:#0f1115; } }
         ${NEW_CAR_PICKER_CSS}
       `}</style>
 
@@ -1044,224 +829,87 @@ export default function MarketplacePage() {
       )}
 
       <main id="main-content" tabIndex={-1} style={S.page}>
-        {/* ── Hero ── */}
-        <section className="mp-hero-section" style={{ position:'relative', isolation:'isolate' }}>
-
-          {/* Wave field. z-index:-1 keeps it behind all content within this
-              stacking context (the section is isolation:isolate).
-              Warm-neutral ONLY — the marketplace's own #F4F2EE / #F0EDE7 /
-              #F7F6F2 tints. No red: a red wash on a light ground is pink, which
-              is the pastel clash this pass removed once already and is not
-              coming back as a wave.
-              preserveAspectRatio="none" stretches the curves to whatever width
-              the viewport is; the container's capped height is what stops that
-              becoming a vertical smear on a tall phone hero. */}
-          <div className="mp-hero-waves" aria-hidden="true">
-            {/* Gradient ids are PREFIXED. An SVG <defs> id is document-global, so a
-                bare id like "w1" collides with any other inline SVG on the page and
-                one of the two silently gets the wrong fill. */}
-            <svg viewBox="0 0 1440 320" preserveAspectRatio="none" focusable="false">
-              <defs>
-                <linearGradient id="mpWaveA" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#F3F0E9"/><stop offset="1" stopColor="#EFEBE1"/>
-                </linearGradient>
-                {/* Reversed axis so the two bands don't shade in the same
-                    direction — parallel shading is what makes layered waves read
-                    as one flat ramp again. */}
-                <linearGradient id="mpWaveB" x1="1" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#EDE8DC"/><stop offset="1" stopColor="#E9E4D8"/>
-                </linearGradient>
-                <linearGradient id="mpWaveC" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stopColor="#F8F7F3"/><stop offset="1" stopColor="#F4F2EB"/>
-                </linearGradient>
-              </defs>
-              <path fill="url(#mpWaveA)" d="M0,84 C240,142 480,26 720,74 C960,122 1200,50 1440,96 L1440,320 L0,320 Z"/>
-              <path fill="url(#mpWaveB)" d="M0,172 C200,108 420,218 660,190 C900,162 1160,244 1440,182 L1440,320 L0,320 Z"/>
-              <path fill="url(#mpWaveC)" d="M0,256 C260,304 520,206 780,244 C1020,278 1240,226 1440,258 L1440,320 L0,320 Z"/>
-            </svg>
-          </div>
-
-          {/* Two-column hero content */}
-          <div className="mp-hero-main">
-
-            {/* LEFT: headline + subtitle + tabs + search */}
-            <div className="mp-hero-left">
-              {/* Capped at 72px, not 96px: the display size was pushing the search
-                  bar — the page's whole conversion action — under the fold on a
-                  normal laptop height. */}
-              <h1 style={{ fontFamily:"'Bebas Neue',sans-serif", margin:'0 0 10px', lineHeight:'0.92', letterSpacing:'-0.01em', fontSize:'clamp(36px,8.5vw,72px)', color:'#0f1115', overflowWrap:'anywhere' }}>
-                {t('mkt.h1a')}<br/><span style={{ color:'#dc2626' }}>{t('mkt.h1b')}</span>
-              </h1>
-
-              <p style={{ fontSize:'clamp(13px,3.5vw,15px)', color:'#4b5563', margin:'0 0 18px', lineHeight:'1.6', fontFamily:"'Outfit',sans-serif", maxWidth:'420px' }}>
-                {t('mkt.sub')}
-              </p>
-
-              {/* Used & Recon | New: a MODE switch, so it is one two-sided pill and
-                  nothing else (owner, 2026-10-22). Hot Deals and the calculator are
-                  ACTIONS, not modes; they moved to the link row under the search.
-                  The pill only exists once a live new-car card does (an entry
-                  point over an empty view is a dead end). */}
-              <div className="mp-mode-row">
-                {newBrands.length > 0 && (
-                  <div className="mp-mode" role="group" aria-label={t('mkt.condition')}>
-                    {[['find', t('mkt.usedRecon')], ['new', t('mkt.new')]].map(([id, label]) => (
-                      <button key={id} type="button" aria-pressed={heroTab === id}
-                        className="mp-mode-btn" onClick={() => setHeroTab(id)}>{label}</button>
-                    ))}
-                  </div>
-                )}
-                <Link to="/find-me" className="mp-findme">
-                  <Search size={14} aria-hidden="true" /> {t('mkt.findMe')}
-                </Link>
-              </div>
-
-              {/* New mode swaps the search bar for the brand -> model -> state
-                  picker; Used & Recon (and the action tabs) keep the search. */}
-              {heroTab === 'new' && newBrands.length > 0 ? (
-                <NewCarPicker brands={newBrands} />
-              ) : (
-              /* Search bar — no wrapping <form> (SearchAutocomplete has its own;
-                  nested forms broke navigation). Each entry point navigates via runHeroSearch. */
-              <div>
-                {/* Dimmed white (#F4F3EF on a ground that ramps #FFF -> #F7F6F2),
-                    so the field reads as INSET on the hero rather than as another
-                    white card floating on near-white. Same value as the header's
-                    own .mh-search-field, so the two searches on the page are one
-                    component language.
-                    The autocomplete's shell is flattened via formStyle: left at
-                    its own #ffffff it would render a white pill nested inside the
-                    dimmed bar, which is two boxes where the design wants one. */}
-                {/* .mp-ring carries the rotating red/white/black edge + its bloom
-                    (CSS below). The fill stays #F4F3EF via padding-box, so the
-                    field is still the inset object described above. */}
-                <div className="mp-ring">
-                <div ref={heroSearchBarRef} className="mp-hero-search" style={{ display:'flex', alignItems:'stretch', gap:'5px', borderRadius:'14px', padding:'5px' }}>
-                  <div style={{ flex:1, minWidth:0 }}>
-                    <SearchAutocomplete
-                      value={heroQ}
-                      onChange={setHeroQ}
-                      placeholder={t('mkt.searchPh')}
-                      navigateTo="/showroom"
-                      onSubmit={val => runHeroSearch(val)}
-                      formStyle={{ background:'transparent', border:'none' }}
-                      inputStyle={{ padding:'11px 14px', fontSize:'14px' }}
-                      anchorRef={heroSearchBarRef}
-                    />
-                  </div>
-                  <button type="button" className="xd-crimson-fill" onClick={() => runHeroSearch(heroQ)}
-                    style={{ flexShrink:0, background:'#dc2626', color:'#fff', border:'none', fontSize:'14px', fontWeight:'700', cursor:'pointer', fontFamily:"'Outfit',sans-serif", display:'flex', alignItems:'center', justifyContent:'center', gap:'6px', borderRadius:'10px' }}
-                    onPointerEnter={e => { if (e.pointerType !== 'mouse') return; e.currentTarget.style.background='#b91c1c'; }}
-                    onMouseLeave={e=>e.currentTarget.style.background='#dc2626'}
-                  ><Search size={14}/> {t('mkt.findCars')}</button>
-                </div>
-                </div>
-
-                {/* The budget / state / "More filters" pill row that used to sit
-                    here is gone — three controls competing with the one input the
-                    hero exists to get someone typing into.
-                    Advanced search is NOT gone with it: that pill was the only
-                    entry to AdvancedSearchModal on this page, so deleting it
-                    outright would have stranded a whole feature. It survives as a
-                    plain text link, which carries no pill chrome and does not
-                    compete with the search bar above it. Budget and state are
-                    applied on /showroom, which has the full filter UI. */}
-                {/* "Browse Hot Deals" stays hidden while there are no hot deals:
-                    it filtered the grid, so an empty shelf made it a dead end. */}
-                <div className="mp-hero-links">
-                  <button type="button" onClick={() => setAdvancedOpen(true)}>
-                    <SlidersHorizontal size={12}/> {t('mkt.moreFilters')}
-                  </button>
-                  {stats.hotDeals > 0 && (
-                    <button type="button" onClick={() => navigate('/showroom?hot_deals=true')}>
-                      {t('mkt.hotDeals')}
-                    </button>
-                  )}
-                  <Link to="/calculator">{t('mkt.calc')}</Link>
-                </div>
-                {/* No "every listing verified" line here — the subhead above says
-                    it and the trust strip below PROVES it with real counts. Three
-                    statements of one claim in one viewport is the clutter, and it
-                    was also what pushed the proof off the fold. */}
-              </div>
-              )}
-            </div>
-
-            {/* RIGHT: live inventory rows — proof of real, moving stock reads as
-                more trustworthy than a static price-shortcut grid (the budget
-                <select> in the search bar above already covers that filter). */}
-            <div className="mp-hero-right">
-              {/* A returning buyer with cars to come back to gets them first;
-                  the MPV row makes room so the hero keeps its height and the
-                  deals row stays. */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-                {revisitPool.length > 0 && (
-                  <HeroCarRow
-                    eyebrow={t('mkt.row.resumeEyebrow')}
-                    title={t('mkt.row.resumeTitle')}
-                    cars={revisitPool}
-                    autoAdvance={false}
-                    headerAction={(
-                      <button
-                        type="button"
-                        onClick={clearCarProgress}
-                        style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', fontSize: 11, fontWeight: 600, color: '#6b7280', fontFamily: "'Outfit',sans-serif", flexShrink: 0 }}
-                      >
-                        {t('mkt.row.clear')}
-                      </button>
-                    )}
-                  />
-                )}
-                <HeroCarRow
-                  eyebrow={row1Mode === 'hot' ? t('mkt.row.shop') : t('mkt.row.newest')}
-                  title={row1Mode === 'hot' ? t('mkt.row.hot') : t('mkt.row.usedRecon')}
-                  cars={row1Pool}
-                  viewAllHref={row1Mode === 'hot' ? '/showroom?hot_deals=true' : '/showroom'}
-                />
-                {revisitPool.length === 0 && (
-                  <HeroCarRow
-                    eyebrow={t('mkt.row.popular')}
-                    title="MPV"
-                    cars={row2Pool}
-                    viewAllHref="/showroom?body_type=MPV"
-                  />
-                )}
-              </div>
-            </div>
-
-          </div>
-
-          {/* ── Trust strip — bottom of hero. This is the page's entire differentiator
-                (verified/safe marketplace), so it gets real visual weight here instead
-                of living as small type — real stats where we have them (listings,
-                sellers), and two things the platform actually enforces. No per-card "Verified"
-                badge — there's no per-listing verification flag in the data yet, and
-                stamping every card identically would be a badge with no information
-                behind it. ── */}
-          <div className="mp-trust-strip">
-            <div className="mp-trust-grid">
-              {[
-                { icon: Car,         number: stats.listings != null ? stats.listings.toLocaleString() + '+' : '—', label:t('mkt.trust.listed') },
-                // Only what the platform enforces: CarForm asks for the geran (a
-                // seller can skip it by giving a reason, so never "100%"), and
-                // every car page has a report link. "0 phantom listings" was a
-                // guarantee nothing checks.
-                { icon: FileCheck2,  number:t('mkt.trust.geran'), label:t('mkt.trust.geranLabel') },
-                { icon: Ban,         number:t('mkt.trust.tap'), label:t('mkt.trust.report') },
-              ].map(({ icon: Icon, number, label }) => (
-                <div key={label} className="mp-trust-item">
-                  <div style={{ width:34, height:34, borderRadius:9, background:'#FEF2F2', border:'1px solid rgba(220,38,38,0.16)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
-                    <Icon size={16} color="#dc2626" />
-                  </div>
-                  <div>
-                    <div style={{ fontSize:'clamp(17px,3.4vw,24px)', fontWeight:'500', color:'#111827', lineHeight:1, marginBottom:'2px', fontFamily:"'Bebas Neue',sans-serif", letterSpacing:'0.02em' }}>{number}</div>
-                    <div style={{ fontSize:'10px', color:'#6b7280', fontWeight:'600', textTransform:'uppercase', letterSpacing:'0.06em', fontFamily:"'Outfit',sans-serif" }}>{label}</div>
-                  </div>
-                </div>
-              ))}
+        {/* ── Hero (owner's mockup, 2026-12-03, docs/mockups/marketplace-hero/):
+              headline left, one car on a studio shadow gradient right, and a
+              tabbed search card overlapping the bottom. Styles: home.css. ── */}
+        <section className="hh">
+          <div className="hh-stage" aria-hidden="true" />
+          <div className="hh-slash" aria-hidden="true" />
+          <div className="hh-inner">
+            <h1 className="hh-h1">{t('mkt.h1a')}<span>{t('mkt.h1b')}</span></h1>
+            <p className="hh-sub">{t('mkt.sub')}</p>
+            <div className="hh-car" aria-hidden="true">
+              <img src={HERO_CAR} alt="" width="1904" height="958" fetchPriority="high" decoding="async" />
             </div>
           </div>
         </section>
+
+        {/* Used & Recon | New: a MODE switch (owner, 2026-10-22). The New tab
+            only exists once a live new-car card does (an entry point over an
+            empty view is a dead end). */}
+        <div className="hh-search">
+          <div className="hh-tabs" role="group" aria-label={t('mkt.condition')}>
+            <button type="button" className="hh-tab" aria-pressed={heroTab !== 'new'} onClick={() => setHeroTab('find')}>
+              <Car aria-hidden="true" /> {t('mkt.usedRecon')}
+            </button>
+            {newBrands.length > 0 && (
+              <button type="button" className="hh-tab" aria-pressed={heroTab === 'new'} onClick={() => setHeroTab('new')}>
+                <CarFront aria-hidden="true" /> {t('mkt.new')}
+              </button>
+            )}
+          </div>
+          {heroTab === 'new' && newBrands.length > 0 ? (
+            <div className="hh-card hh-card--new"><NewCarPicker brands={newBrands} /></div>
+          ) : (
+            /* No wrapping <form>: SearchAutocomplete has its own, and nested
+               forms broke navigation. Every entry point goes through runHeroSearch. */
+            <div className="hh-card">
+              <div ref={heroSearchBarRef} className="hh-field">
+                <div className="hh-field-in">
+                  <SearchAutocomplete
+                    value={heroQ}
+                    onChange={setHeroQ}
+                    placeholder={t('mkt.home.searchPh')}
+                    navigateTo="/showroom"
+                    onSubmit={val => runHeroSearch(val)}
+                    formStyle={{ background:'transparent', border:'none', boxShadow:'none' }}
+                    inputStyle={{ padding:'0', background:'transparent' }}
+                    anchorRef={heroSearchBarRef}
+                  />
+                </div>
+                {/* The one way into AdvancedSearchModal on this page. */}
+                <button type="button" className="hh-filter" onClick={() => setAdvancedOpen(true)} aria-label={t('mkt.moreFilters')} title={t('mkt.moreFilters')}>
+                  <SlidersHorizontal aria-hidden="true" />
+                </button>
+              </div>
+              <button type="button" className="hh-cta" onClick={() => runHeroSearch(heroQ)}>
+                <Search aria-hidden="true" /> {t('mkt.home.findCars')}
+              </button>
+              <div className="hh-links">
+                <Link to="/calculator"><Calculator aria-hidden="true" /> {t('mkt.home.calc')}</Link>
+                <i aria-hidden="true" />
+                <Link to="/find-me"><UserSearch aria-hidden="true" /> {t('mkt.findMe')}</Link>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="hm-wrap">
+          <HomeCategories />
+          {revisitPool.length > 0 && (
+            <HomeCarRow
+              title={t('mkt.home.resume')}
+              cars={revisitPool}
+              ctaContext={ctaCtx}
+              action={(
+                <button type="button" className="hm-all" onClick={clearCarProgress}>{t('mkt.row.clear')}</button>
+              )}
+            />
+          )}
+          <HomeCarRow title={t('mkt.row.newest')} cars={newestPool} to="/showroom" underline ctaContext={ctaCtx} />
+          <HomeTrust />
+          <HomeGuides />
+        </div>
 
         {/* ── Quick-filter strip — same #F7F6F2 the hero ramp ends on, so it reads
               as the continuation of the hero rather than a separate beige band

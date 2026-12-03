@@ -392,8 +392,7 @@ select:focus-visible {
    hover lived in CarListingPage's own <style>, so the homepage grid had no
    hover or press at all. One definition here, on DESIGN.md's tokens
    (lift -3px, hover shadow 0 12px 32px). */
-.sc-root,
-.mp-carrow-item {
+.sc-root {
   transition: transform 200ms var(--xd-ease-out), box-shadow 200ms var(--xd-ease-out), border-color 200ms var(--xd-ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -405,8 +404,7 @@ select:focus-visible {
 /* Press: the card sinks under the finger, so the tap registers before the
    next page has loaded. Not when the press is on a button inside the card
    (compare, save) — that button gets its own press instead. */
-.sc-root:active:not(:has(button:active)),
-.mp-carrow-item:active {
+.sc-root:active:not(:has(button:active)) {
   transform: scale(0.98);
   transition-duration: 100ms;
 }
@@ -427,7 +425,7 @@ select:focus-visible {
   transition: transform 100ms var(--xd-ease-out);
 }
 @media (prefers-reduced-motion: reduce) {
-  .sc-root:hover, .sc-root:active, .mp-carrow-item:hover, .mp-carrow-item:active,
+  .sc-root:hover, .sc-root:active,
   .mh-getstarted:hover, .mh-getstarted:active, .mh-promo-cta:hover, .mh-promo-cta:active {
     transform: none !important;
   }
