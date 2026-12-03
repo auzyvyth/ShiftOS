@@ -45,6 +45,10 @@ import { useProfile, getDealerIdFromProfile } from "../hooks/useProfile";
 import { lookupFullSpec } from "../utils/carSpecs";
 import { apiUrl } from "../utils/apiUrl";
 import { compressImageFile, asJpegFile, compressListingPhoto } from "../utils/compressImage";
+import { uploadCarPhoto } from "../utils/uploadCarPhoto";
+import { DB_TYRES, cleanTyres } from "../utils/tyres";
+// The guided shoot flow opens only from the Photos step, so it is not part of the form's own chunk.
+const ShootFlow = React.lazy(() => import("./shoot/ShootFlow"));
 import { buildCopyText, buildListingFacts } from "../utils/listingCopy";
 import { CAR_DATA } from "../data/carData";
 import { CONDITIONS, BODY_TYPES, FUEL_TYPES, CC_PRESETS } from "../utils/carFormOptions";
@@ -109,6 +113,8 @@ const initialListing = {
   localRegDate: "",
   chassisStatus: "",
   damageMap: [],
+  // SHOOT-1: { fl, fr, rl, rr } brand / size / DOT, typed beside each tyre photo. Saved only once DB_TYRES is on.
+  tyres: null,
   // Condition report — the declaration is what makes an empty map mean
   // "no visible damage" instead of "never inspected".
   conditionDeclared: false,
@@ -1111,6 +1117,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
         localRegDate: listing.local_reg_date || "",
         chassisStatus: listing.chassis_status || "",
         damageMap: listing.damage_map || [],
+        tyres: listing.tyres || null,
         conditionDeclared: !!listing.condition_declared_at,
         included_services: listing.included_services || [],
         // base recon = total recon minus previously-stored services cost
@@ -1260,6 +1267,9 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   // Only ever fills blanks — never clobbers what the seller typed.
   const [decodingVin, setDecodingVin] = useState(false);
   const [vinDecodeMsg, setVinDecodeMsg] = useState(null); // { ok, text } | null
+  // SHOOT-1: the guided photo flow, and a VIN decode to run once its result has landed in `form`.
+  const [shootOpen, setShootOpen] = useState(false);
+  const [pendingDecode, setPendingDecode] = useState(false);
   const handleDecodeVin = async () => {
     setVinDecodeMsg(null);
     const raw = String(form.vin_number || "").trim().toUpperCase();
@@ -1467,6 +1477,15 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   // prefill above has something the dropdown can actually show.
   const cityOptions = cityOptionsFor(form.state, form.city);
 
+  // SHOOT-1: after a shoot, read the VIN once it is in `form`. The decode button is a Premium tool, so a
+  // free seller's shoot never runs it. It fills blanks only, exactly like the button.
+  useEffect(() => {
+    if (!pendingDecode) return;
+    setPendingDecode(false);
+    if (isPremiumPlan && canDecodeVin && !decodingVin) handleDecodeVin();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingDecode]);
+
   // Auto-suggest auction grade based on mileage + age
   const suggestedGrade = useMemo(() => {
     const km = parseInt(form.mileage) || 0;
@@ -1505,6 +1524,32 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
     navigator.clipboard.writeText(buildCopyText(src));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  /* ── guided shoot (SHOOT-1) ── */
+  // The shoot hands back finished facts + photo URLs (already uploaded as they were taken). They go into
+  // the SAME `form` fields the typed route fills, so the duplicate checks, drafts and the save path are the
+  // ones already here. A plate or VIN photo is never in `res.images` (see utils/shotPlan.js buildResult).
+  const applyShoot = (res) => {
+    setShootOpen(false);
+    const room = Math.max(0, 30 - form.images.length);
+    const urls = (res.images || []).slice(0, room);
+    setForm((f) => ({
+      ...f,
+      images: [...f.images, ...urls],
+      brand: res.brand || f.brand,
+      model: res.model || f.model,
+      plate_number: res.plate_number || f.plate_number,
+      vin_number: res.vin_number || f.vin_number,
+      mileage: res.mileage || f.mileage,
+      tyres: res.tyres || f.tyres,
+      damageMap: res.damageMap?.length ? res.damageMap : f.damageMap,
+    }));
+    setPreviews((p) => [...p, ...urls]);
+    if (urls[0]) createDraftIfNeeded(urls[0]);
+    if (res.plate_number) checkDuplicate("plate", res.plate_number);
+    if (res.vin_number) { checkDuplicate("vin", res.vin_number); setPendingDecode(true); }
+    toast.success(t("shoot.applied", { n: urls.length }));
   };
 
   /* ── image handlers ── */
@@ -1566,48 +1611,27 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   // uploaded), the retry overwrites the same path and succeeds instead of
   // erroring on a 409. Status only flips to "error" once all attempts fail.
   const uploadOne = async (file, absIdx) => {
-    const compressed = await compressImage(file);
-    const rand =
-      (globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2));
-    // Store under the uploader's uid folder so the storage RLS delete policy
-    // (foldername[1] = auth.uid()) can match — flat root paths carried no owner
-    // and were undeletable. profile.id is the logged-in user's auth uid.
-    const folder = profile?.id ? `${profile.id}/` : "";
-    const path = `${folder}${Date.now()}-${rand}-${(compressed.name || "photo.jpg").replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-    let lastErr = null;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const { error } = await supabase.storage
-        .from("car-images")
-        .upload(path, compressed, {
-          upsert: true,
-          contentType: compressed.type || "image/jpeg",
-          // Immutable: the path carries Date.now() + a random suffix, so a new
-          // photo is a new URL. Supabase Storage defaults to max-age=3600, which
-          // made every car photo re-download roughly hourly.
-          cacheControl: '31536000',
-        });
-      if (!error) {
-        const url = supabase.storage
-          .from("car-images")
-          .getPublicUrl(path).data.publicUrl;
-        setForm((f) => {
-          const imgs = [...f.images];
-          const fileIdx = imgs.indexOf(file);
-          if (fileIdx >= 0) imgs[fileIdx] = url;
-          return { ...f, images: imgs };
-        });
-        setImgProgress((p) =>
-          p.map((e, j) => (j === absIdx ? { ...e, status: "done" } : e)),
-        );
-        return url;
-      }
-      lastErr = error;
-      await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+    // Compress + store + retry live in ONE place, `uploadCarPhoto`, shared with the shoot flow.
+    // Status only flips to "error" once all attempts fail.
+    let url;
+    try {
+      url = await uploadCarPhoto({ supabase, uid: profile?.id, file, compress: compressImage });
+    } catch (err) {
+      setImgProgress((p) =>
+        p.map((e, j) => (j === absIdx ? { ...e, status: "error" } : e)),
+      );
+      throw err;
     }
+    setForm((f) => {
+      const imgs = [...f.images];
+      const fileIdx = imgs.indexOf(file);
+      if (fileIdx >= 0) imgs[fileIdx] = url;
+      return { ...f, images: imgs };
+    });
     setImgProgress((p) =>
-      p.map((e, j) => (j === absIdx ? { ...e, status: "error" } : e)),
+      p.map((e, j) => (j === absIdx ? { ...e, status: "done" } : e)),
     );
-    throw lastErr;
+    return url;
   };
 
   const uploadImagesEager = async (files) => {
@@ -2101,6 +2125,9 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
         local_reg_date: form.isRecon ? form.localRegDate || null : null,
         chassis_status: form.isRecon ? form.chassisStatus || null : null,
         damage_map: form.damageMap || [],
+        // SHOOT-1: named only when the column is live (DB_TYRES) and there is something to say, or the car
+        // already carries it, so a save never names `tyres` before migration 20261203d exists.
+        ...(DB_TYRES && (cleanTyres(form.tyres) || (listing && "tyres" in listing)) ? { tyres: cleanTyres(form.tyres) } : {}),
         // Keep the original declaration timestamp on edit so re-saving a listing
         // does not make an old walkaround look like it happened today.
         condition_declared_at: form.conditionDeclared
@@ -2262,6 +2289,8 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       // account/permission problem (see uploadImages).
       if (err?.__imageUpload) {
         showSaveError(t("carForm.removePhotoRetry", { msg }));
+      } else if (msg.includes("tyres")) {
+        showSaveError(t("carForm.tyresNotYet"));
       } else if (msg.includes("hide_price")) {
         // Migration 20261203a not applied yet: the switch has no column to land in.
         showSaveError(t("carForm.hidePriceNotYet"));
@@ -3516,6 +3545,31 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       case 1: return (
         <div className="space-y-5" data-field="photos">
           {fieldErrors.photos && <p role="alert" className="text-sm font-medium text-red-600">{fieldErrors.photos}</p>}
+          {!listing && (
+            <button
+              type="button"
+              onClick={() => setShootOpen(true)}
+              className={`w-full flex items-center gap-3 rounded-2xl p-4 text-left text-white ${dark ? "bg-white/10 hover:bg-white/15" : "bg-gray-900 hover:bg-gray-800"}`}
+            >
+              <Camera className="w-6 h-6 shrink-0" />
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold">{t("shoot.entry")}</span>
+                <span className="block text-xs text-gray-300 mt-0.5">{t("shoot.entryHint")}</span>
+              </span>
+            </button>
+          )}
+          {shootOpen && (
+            <React.Suspense fallback={null}>
+              <ShootFlow
+                uid={profile?.id}
+                defaults={{ brand: form.brand, model: form.model }}
+                dbTyres={DB_TYRES}
+                onClose={() => setShootOpen(false)}
+                onDone={applyShoot}
+                uploadPhoto={(file) => uploadCarPhoto({ supabase, uid: profile?.id, file })}
+              />
+            </React.Suspense>
+          )}
           <input
             ref={photosInputRef}
             type="file"
