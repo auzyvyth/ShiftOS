@@ -96,6 +96,12 @@ Order agreed 2026-11-26. Details live in the items named; this is the queue.
   not arrive, paste the SQL in the Supabase editor) for the richer columns. Apply it in the SAME slot as the decoys: (b) apply `20261203a`,
   create decoys, (c) probe as anon incl. a signed-in probe and check the alert text, (e) release. Not built: bodies of POSTs (could hold
   a typed password), reads of decoy tables, IP reputation lookups (would send visitor addresses to an outside service).
+- [ ] 3b. Console sign-in hardening (owner asked for a fingerprint step, 2026-12-03). Plain words: the platform account needs a real second step,
+  and the database must refuse a session that skipped it (the screen alone is not enough). Order: (1) owner turns on app-based codes (TOTP) in the
+  Supabase dashboard (ACT-1; the docs read 2026-12-03 put a price only on the phone/SMS factor, confirm the billing page), (2) build an enrol card
+  for the platform session (`platformClient`; the existing enrol lives in dealer Settings and uses the main client), (3) owner enrols an authenticator
+  app that locks with the phone's fingerprint, then (4) a migration makes `is_superadmin()` require the second step, tested on staging with a way
+  back in. A true passkey (fingerprint without an app) is NOT a Supabase factor, so it would be our own server check: later, bigger, needs a staging click-through.
 - [ ] 4. SEC-A5 waitlist lookup via the server key, revoke from anon (see AUDIT-1021).
 - [ ] 5. SEC-9 login lock-out by email: key on IP as well (see SEC).
 - [ ] 6. Owner: revoke the old Anthropic + remove.bg keys at the provider (removed from Vercel 2026-10-28).
