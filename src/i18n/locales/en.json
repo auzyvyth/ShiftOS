@@ -3944,7 +3944,14 @@
     "olderYear": "Older year...",
     "specFound": "We have this car's details. They fill in by themselves.",
     "specLookup": "We'll look this car's details up for you. Check them in the form.",
-    "seats": "{{n}} seats"
+    "seats": "{{n}} seats",
+    "sameAsTyre": "Same as {{pos}}",
+    "pos": {
+      "fl": "front left",
+      "fr": "front right",
+      "rl": "rear left",
+      "rr": "rear right"
+    }
   },
   "qcf": {
     "allBrands": "All brands",
@@ -5396,7 +5403,27 @@
       }
     },
     "badgeNew": "NEW",
-    "priceDetail": "price detail"
+    "priceDetail": "price detail",
+    "tyres": "Tyres",
+    "tyrePos": {
+      "fl": "Front left",
+      "fr": "Front right",
+      "rl": "Rear left",
+      "rr": "Rear right",
+      "spare": "Spare"
+    },
+    "tyreAge": "{{y}} yr {{m}} mo old",
+    "tyreMade": "Made week {{week}} of {{year}} · {{age}}",
+    "tyreNoDot": "Date code not readable",
+    "tyresNote": "Read off the tyre sidewalls by the seller. Age is from the DOT date code.",
+    "photoGroups": {
+      "all": "All",
+      "exterior": "Exterior",
+      "interior": "Interior",
+      "mechanical": "Mechanical",
+      "flaws": "Flaws",
+      "more": "More photos"
+    }
   },
   "shell": {
     "skip": "Skip to main content",

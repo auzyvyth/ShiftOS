@@ -45,6 +45,7 @@ import {
 } from "lucide-react";
 import HeartButton from "../components/HeartButton";
 import PhotoGallerySheet from "../components/car/PhotoGallerySheet";
+import TyresCard from "../components/car/TyresCard";
 import ReportListingButton from "../components/ReportListingButton";
 import { useCompare } from "../hooks/useCompare";
 import { getCategoryCfg } from "../utils/serviceCategories";
@@ -2812,6 +2813,7 @@ export default function CarDetailPage() {
                     </div>
                   </div>
                 )}
+                <TyresCard tyres={car.tyres} th={th} />
                 {curTab === 'features' && (
                   <div style={{ display:'flex', flexWrap:'wrap', gap:7 }}>
                     {parseTags(car.features).map((tag, i) => (
@@ -3516,6 +3518,7 @@ export default function CarDetailPage() {
                         </div>
                       </div>
                     )}
+                  <TyresCard tyres={car.tyres} th={th} />
 
                   {curTab === "features" && (
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>

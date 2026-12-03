@@ -46,7 +46,7 @@ import { lookupFullSpec } from "../utils/carSpecs";
 import { apiUrl } from "../utils/apiUrl";
 import { compressImageFile, asJpegFile, compressListingPhoto } from "../utils/compressImage";
 import { uploadCarPhoto } from "../utils/uploadCarPhoto";
-import { DB_TYRES, cleanTyres } from "../utils/tyres";
+import { DB_TYRES, cleanTyres, shootAsksTyres } from "../utils/tyres";
 // The guided shoot flow opens only from the Photos step, so it is not part of the form's own chunk.
 const ShootFlow = React.lazy(() => import("./shoot/ShootFlow"));
 import { buildCopyText, buildListingFacts } from "../utils/listingCopy";
@@ -638,6 +638,14 @@ function VideoPreview({ url }) {
 // ─── Main ─────────────────────────────────────────────────────────────────────
 const DRAFT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const cfDraftKey = (uid) => `carform_draft_${uid}`;
+// One id per PAGE LOAD (owner, 2026-12-03: "only after the page is closed or refreshed"). A draft
+// carries the id of the page load that wrote it; the resume banner shows only for a draft from an
+// EARLIER load. Closing the form and opening it again in the same load asks "close unsaved?" first,
+// so that is a deliberate discard, not a reason to offer it back.
+const CF_PAGE_LOAD = Math.random().toString(36).slice(2);
+// What the seller does to a car, as opposed to what the form fills in by itself (location, plan
+// defaults). Touching one of these while the banner is up = starting a new car.
+const CF_USER_FIELDS = ["images", "brand", "model", "year", "variant", "mileage", "colour", "plate_number", "vin_number"];
 const cfSaveDraft = (uid, form, step) => {
   try {
     // form.images can hold raw File objects for photos still mid-upload.
@@ -648,13 +656,13 @@ const cfSaveDraft = (uid, form, step) => {
     // already-uploaded URLs survive a draft; unfinished files are dropped
     // and the user re-adds them.
     const safeImages = (form.images || []).filter((img) => typeof img === "string");
-    localStorage.setItem(cfDraftKey(uid), JSON.stringify({ v: 2, form: { ...form, images: safeImages }, step, savedAt: Date.now() }));
+    localStorage.setItem(cfDraftKey(uid), JSON.stringify({ v: 2, sid: CF_PAGE_LOAD, form: { ...form, images: safeImages }, step, savedAt: Date.now() }));
   } catch (_) {}
 };
 const cfLoadDraft = (uid) => { try { const r = localStorage.getItem(cfDraftKey(uid)); if (!r) return null; const d = JSON.parse(r); if (Date.now() - d.savedAt > DRAFT_TTL_MS) { localStorage.removeItem(cfDraftKey(uid)); return null; } return d; } catch (_) { return null; } };
 // The old draft + what the seller did on screen since, as ONE form. A field filled this session wins;
-// photos = this session's first, then the draft's not already there, max 30. Used by Resume AND by the
-// autosave while the resume banner is still up, so neither the old draft nor today's photos are lost.
+// photos = this session's first, then the draft's not already there, max 30. Used by Resume, so a
+// photo already on screen is never dropped and `previews` stays one-to-one with `form.images`.
 const cfMergeDraft = (saved, cur, initial) => {
   const merged = { ...saved };
   for (const [k, v] of Object.entries(cur)) {
@@ -836,18 +844,22 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   useEffect(() => {
     if (!profile?.id || listing) return;
     const draft = cfLoadDraft(profile.id);
-    if (draft) setDraftBanner(true);
+    if (draft && draft.sid !== CF_PAGE_LOAD) setDraftBanner(true);
   }, [profile?.id, listing]);
 
   useEffect(() => {
-    // While the banner is visible the seller hasn't decided yet: save the old draft MERGED with
-    // what they did since (never the bare form, which would overwrite the real draft, and never
-    // nothing, which lost this session's photos on a refresh).
+    // While the banner is up nothing is saved (it would overwrite the draft on offer). The moment the
+    // seller starts on a car instead (a photo, a brand, a year...), the banner goes and this car is
+    // what gets saved: it never sits above a form someone is filling in.
     if (!profile?.id || listing) return;
-    if (draftBanner && form === initialFormRef.current) return;
+    if (draftBanner) {
+      const init = initialFormRef.current;
+      const touched = CF_USER_FIELDS.some((k) => (k === "images" ? form.images.length > 0 : form[k] !== init[k]));
+      if (touched) setDraftBanner(false);
+      return;
+    }
     const t = setTimeout(() => {
-      const old = draftBanner ? cfLoadDraft(profile.id) : null;
-      cfSaveDraft(profile.id, old?.form ? cfMergeDraft(old.form, form, initialFormRef.current).merged : form, old ? old.step : step);
+      cfSaveDraft(profile.id, form, step);
       setDraftSavedAt(Date.now());
     }, 800);
     return () => clearTimeout(t);
@@ -858,9 +870,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   useEffect(() => {
     if (!profile?.id || listing) return;
     const handleUnload = () => {
-      if (!draftBanner) { cfSaveDraft(profile.id, form, step); return; }
-      const old = cfLoadDraft(profile.id);
-      if (old?.form && form !== initialFormRef.current) cfSaveDraft(profile.id, cfMergeDraft(old.form, form, initialFormRef.current).merged, old.step);
+      if (!draftBanner) cfSaveDraft(profile.id, form, step);
     };
     window.addEventListener('beforeunload', handleUnload);
     return () => window.removeEventListener('beforeunload', handleUnload);
@@ -3586,7 +3596,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
               <ShootFlow
                 uid={profile?.id}
                 defaults={{ brand: form.brand, model: form.model, year: form.year }}
-                dbTyres={DB_TYRES}
+                dbTyres={shootAsksTyres()}
                 onClose={() => setShootOpen(false)}
                 onDone={applyShoot}
                 uploadPhoto={(file) => uploadCarPhoto({ supabase, uid: profile?.id, file })}

@@ -3961,7 +3961,14 @@
     "olderYear": "Tahun lebih lama...",
     "specFound": "Kami ada butiran kereta ini. Ia diisi sendiri.",
     "specLookup": "Kami akan cari butiran kereta ini. Semak dalam borang.",
-    "seats": "{{n}} tempat duduk"
+    "seats": "{{n}} tempat duduk",
+    "sameAsTyre": "Sama seperti {{pos}}",
+    "pos": {
+      "fl": "depan kiri",
+      "fr": "depan kanan",
+      "rl": "belakang kiri",
+      "rr": "belakang kanan"
+    }
   },
   "qcf": {
     "allBrands": "Semua jenama",
@@ -5407,7 +5414,27 @@
       }
     },
     "badgeNew": "BARU",
-    "priceDetail": "butiran harga"
+    "priceDetail": "butiran harga",
+    "tyres": "Tayar",
+    "tyrePos": {
+      "fl": "Depan kiri",
+      "fr": "Depan kanan",
+      "rl": "Belakang kiri",
+      "rr": "Belakang kanan",
+      "spare": "Ganti"
+    },
+    "tyreAge": "{{y}} thn {{m}} bln",
+    "tyreMade": "Dibuat minggu {{week}} tahun {{year}} · {{age}}",
+    "tyreNoDot": "Kod tarikh tidak dapat dibaca",
+    "tyresNote": "Dibaca dari dinding tayar oleh penjual. Umur dikira dari kod tarikh DOT.",
+    "photoGroups": {
+      "all": "Semua",
+      "exterior": "Luaran",
+      "interior": "Dalaman",
+      "mechanical": "Mekanikal",
+      "flaws": "Kecacatan",
+      "more": "Gambar lain"
+    }
   },
   "shell": {
     "skip": "Langkau ke kandungan utama",
