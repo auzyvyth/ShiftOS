@@ -837,7 +837,7 @@ export default function MarketplacePage() {
           <div className="hh-slash" aria-hidden="true" />
           <div className="hh-inner">
             <h1 className="hh-h1">{t('mkt.h1a')}<span>{t('mkt.h1b')}</span></h1>
-            <p className="hh-sub">{t('mkt.sub')}</p>
+            <p className="hh-sub">{t('mkt.home.sub')}</p>
             <div className="hh-car" aria-hidden="true">
               <img src={HERO_CAR} alt="" width="1904" height="958" fetchPriority="high" decoding="async" />
             </div>
@@ -896,6 +896,10 @@ export default function MarketplacePage() {
 
         <div className="hm-wrap">
           <HomeCategories />
+          <HomeCarRow title={t('mkt.row.newest')} cars={newestPool} to="/showroom" underline ctaContext={ctaCtx} />
+          <HomeTrust />
+          <HomeGuides />
+          {/* Under the guides (owner, 2026-12-03). */}
           {revisitPool.length > 0 && (
             <HomeCarRow
               title={t('mkt.home.resume')}
@@ -906,9 +910,6 @@ export default function MarketplacePage() {
               )}
             />
           )}
-          <HomeCarRow title={t('mkt.row.newest')} cars={newestPool} to="/showroom" underline ctaContext={ctaCtx} />
-          <HomeTrust />
-          <HomeGuides />
         </div>
 
         {/* ── Quick-filter strip — same #F7F6F2 the hero ramp ends on, so it reads

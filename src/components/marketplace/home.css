@@ -27,7 +27,7 @@
   font-size: calc(63 * var(--u)); line-height: calc(54 * var(--u)); white-space: nowrap; letter-spacing: .2px; }
 .hh-h1 span { display: block; color: var(--hm-red); }
 .hh-sub { position: absolute; z-index: 2; left: calc(47 * var(--u)); top: calc(165 * var(--u)); margin: 0;
-  font-weight: 600; font-size: calc(26.5 * var(--u)); color: #1f2329; white-space: nowrap; }
+  font-weight: 600; font-size: calc(26.5 * var(--u)); color: #1f2329; white-space: nowrap; max-width: calc(300 * var(--u)); overflow: hidden; text-overflow: ellipsis; }
 .hh-car { position: absolute; z-index: 1; left: calc(341 * var(--u)); top: calc(1 * var(--u)); width: calc(611 * var(--u)); pointer-events: none; }
 .hh-car img { display: block; width: 100%; height: auto; filter: drop-shadow(0 calc(18 * var(--u)) calc(22 * var(--u)) rgba(0,0,0,.45)); }
 
@@ -78,12 +78,12 @@
   color: var(--hm-muted); font-size: calc(19 * var(--u)); background: none; border: 0; cursor: pointer; font-family: inherit; padding: 0; }
 .hm-all svg { width: calc(28 * var(--u)); height: calc(28 * var(--u)); color: var(--hm-red); }
 
-.hm-cats { display: flex; gap: calc(14 * var(--u)); overflow-x: auto; scrollbar-width: none; padding: calc(18 * var(--u)) 0 0 calc(3 * var(--u)); }
-.hm-cats::-webkit-scrollbar { display: none; }
-.hm-cat { flex: none; width: calc(121 * var(--u)); height: calc(119 * var(--u)); border-radius: calc(16 * var(--u)); background: #eef0f3;
+/* Two rows of three: every type on screen, no sideways scroll (owner, 2026-12-03). */
+.hm-cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(14 * var(--u)); padding-top: calc(18 * var(--u)); }
+.hm-cat { min-width: 0; height: calc(104 * var(--u)); border-radius: calc(16 * var(--u)); background: #eef0f3;
   display: flex; flex-direction: column; align-items: center; padding: 0 calc(6 * var(--u)) calc(14 * var(--u));
   text-decoration: none; color: var(--hm-ink); font-weight: 500; font-size: calc(17 * var(--u)); }
-.hm-cat img, .hm-cat svg { width: 100%; height: auto; max-height: 60%; object-fit: contain; margin: 12% 0 auto; }
+.hm-cat img, .hm-cat svg { width: auto; max-width: 100%; height: 58%; object-fit: contain; margin: 6% 0 auto; }
 .hm-cat svg { color: #4b515b; }
 .hm-cat:focus-visible { outline: 2px solid var(--hm-ink); outline-offset: 2px; }
 
@@ -126,7 +126,7 @@
   .hh-slash { width: 340px; height: 420px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
   .hh-inner { max-width: 1280px; margin: 0 auto; padding: 64px 40px 0; height: auto; }
   .hh-h1 { position: static; font-size: 84px; line-height: .92; white-space: normal; max-width: 560px; }
-  .hh-sub { position: static; margin-top: 16px; font-size: 19px; }
+  .hh-sub { position: static; margin-top: 16px; font-size: 19px; max-width: none; }
   .hh-car { left: auto; right: 4%; top: 40px; width: 52%; max-width: 760px; }
   .hh-car img { filter: drop-shadow(0 18px 22px rgba(0,0,0,.45)); }
 
@@ -154,8 +154,8 @@
   .hm-head h2.hm-ul::after { width: 44px; height: 3px; }
   .hm-all { font-size: 15px; gap: 8px; }
   .hm-all svg { width: 18px; height: 18px; }
-  .hm-cats { gap: 14px; padding-top: 16px; }
-  .hm-cat { width: 140px; height: 124px; border-radius: 14px; font-size: 15px; padding-bottom: 12px; }
+  .hm-cats { gap: 12px; padding-top: 16px; max-width: 50%; }
+  .hm-cat { height: 96px; border-radius: 14px; font-size: 14px; padding-bottom: 10px; }
   .hm-cars { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; padding-top: 16px; }
   .hm-trust { padding: 20px 10px; border-radius: 14px; }
   .hm-tile { gap: 14px; padding: 0 20px; }
