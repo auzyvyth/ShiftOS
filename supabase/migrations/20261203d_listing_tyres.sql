@@ -12,7 +12,7 @@
 -- file, so nothing another migration changed in the view can be undone here. CREATE OR REPLACE VIEW
 -- only appends, so grants (anon + authenticated SELECT) and get_salesman_featured_listings stay.
 -- Tyres hold no private data (brand, size, DOT date). Plate is never in the view; VIN stays masked.
--- QUEUED: apply after midnight MYT (00:00-09:00), nobody live. One migration, one API freeze.
+-- APPLIED 2026-12-03 21:40 MYT on the owner's "apply it now", nobody live.
 
 begin;
 

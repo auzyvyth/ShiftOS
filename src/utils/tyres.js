@@ -11,7 +11,7 @@ import { STAGING_HOST } from "../config/site.js";
 // Flip to true THE NIGHT migration 20261203d is applied (same release). While false the shoot
 // plan has no tyre shots and a listing save never names the `tyres` column, so staging (which
 // shares the live database) cannot fail on a column that does not exist yet.
-export const DB_TYRES = false;
+export const DB_TYRES = true;
 
 // The shoot ASKS for tyres when the column is live, and also on the staging preview so the owner can
 // test the tyre screens before the migration night (owner, 2026-12-03). On staging the typed tyres are
