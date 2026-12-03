@@ -8,6 +8,10 @@ const MAX_SIDE = 2400;
 export function useCamera(active) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
+  // The photo is taken from ONE hidden video that lives for the whole shoot. The on-screen preview is a new
+  // element on every screen and can be frameless for a moment after a screen change; grabbing from it made
+  // the shutter do nothing now and then (owner, 2026-12-03: "the shoot button doesn't work").
+  const grabRef = useRef(null);
   const [ready, setReady] = useState(false);
   // Callback ref: the <video> is remounted on every screen change, so a new element must pick up the
   // stream that is already running instead of staying black.
@@ -45,6 +49,13 @@ export function useCamera(active) {
         });
         if (cancelled) { stream.getTracks().forEach((t) => t.stop()); return; }
         streamRef.current = stream;
+        const g = document.createElement("video");
+        g.muted = true; g.playsInline = true; g.setAttribute("playsinline", ""); g.setAttribute("aria-hidden", "true");
+        Object.assign(g.style, { position: "fixed", left: "0", top: "0", width: "2px", height: "2px", opacity: "0", pointerEvents: "none", zIndex: "-1" });
+        g.srcObject = stream;
+        document.body.appendChild(g);
+        g.play().catch(() => {});
+        grabRef.current = g;
         const v = videoRef.current;
         if (v) { v.srcObject = stream; await v.play().catch(() => {}); }
         setReady(true);
@@ -56,6 +67,7 @@ export function useCamera(active) {
       cancelled = true;
       streamRef.current?.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
+      if (grabRef.current) { grabRef.current.srcObject = null; grabRef.current.remove(); grabRef.current = null; }
     };
   }, [active, attempt]);
 
@@ -64,15 +76,19 @@ export function useCamera(active) {
   const capture = useCallback(async (crop43) => {
     // Right after a screen change the <video> is a new element with no frame yet: wait for a real frame
     // (readyState 2+, up to 3 s, restarting a paused preview) instead of capturing nothing or a black frame.
-    let v = videoRef.current;
-    for (let i = 0; i < 60 && (!v || v.readyState < 2 || !v.videoWidth); i++) {
-      if (v && v.paused && streamRef.current) v.play?.().catch?.(() => {});
+    const live = (el) => el && el.readyState >= 2 && el.videoWidth > 0;
+    const pick = () => (live(grabRef.current) ? grabRef.current : live(videoRef.current) ? videoRef.current : null);
+    let v = pick();
+    for (let i = 0; i < 60 && !v; i++) {
+      for (const el of [grabRef.current, videoRef.current]) if (el && el.paused && streamRef.current) el.play?.().catch?.(() => {});
       await new Promise((r) => setTimeout(r, 50));
-      v = videoRef.current;
+      v = pick();
     }
-    if (!v || v.readyState < 2 || !v.videoWidth) return null;
+    if (!v) return null;
     let sx = 0, sy = 0, sw = v.videoWidth, sh = v.videoHeight;
-    if (crop43 && sw >= sh) {
+    // Cut the middle 4:3 out of the frame: exactly what the preview (object-cover in a 4:3 box) shows,
+    // so an upright phone saves the same wide picture the seller framed.
+    if (crop43) {
       if (sw / sh > 4 / 3) { const w = Math.round(sh * 4 / 3); sx = Math.round((sw - w) / 2); sw = w; }
       else { const h = Math.round(sw * 3 / 4); sy = Math.round((sh - h) / 2); sh = h; }
     }

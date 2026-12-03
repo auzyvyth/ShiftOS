@@ -17,7 +17,7 @@ import { TYRE_POSITIONS, tyreComplete, cleanTyres } from "./tyres.js";
 export const CHAPTERS = ["exterior", "interior", "mechanical", "flaws"];
 export const TIERS = ["quick", "full"];
 
-const s = (id, chapter, kind, required, extra = {}) => ({ id, chapter, kind, required, public: !["plate", "vin"].includes(kind), landscape: !["plate", "vin", "tyre"].includes(kind), ...extra });
+const s = (id, chapter, kind, required, extra = {}) => ({ id, chapter, kind, required, public: !["plate", "vin"].includes(kind), ...extra });
 
 export const SHOTS = [
   // Exterior: six angles + the plate are required
