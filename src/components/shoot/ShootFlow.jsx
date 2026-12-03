@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, X, Check, Camera, Delete, Smartphone, RotateCw } from "lucide-react";
+import { ArrowLeft, X, Check, Camera, Delete } from "lucide-react";
 import { useModalHistory } from "../../hooks/useModalHistory";
 import { CAR_DATA } from "../../data/carData";
 import DamageMap from "../DamageMap";
@@ -343,76 +343,84 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
   }
 
   // ---- CAMERA (a shot, or a flaw close-up) --------------------------------
+  // The viewfinder shows the outline ONLY (owner, 2026-12-03: "do not cover the camera view"). The name,
+  // Required tag, where-to-stand map and tip live in the empty space beside it. The saved photo is exactly
+  // the 4:3 box the seller sees, whichever way the phone is held, so the phone can stay upright.
   if (screen === "shot" || screen === "flaw") {
     const isFlaw = screen === "flaw";
-    const needLand = isFlaw || !!cur?.landscape;
-    const blocked = needLand && !cam.landscape;
     const idx = cur ? plan.findIndex((x) => x.id === cur.id) + 1 : 0;
     const land = cam.landscape;
+    const title = isFlaw ? tr("addFlaw") : label(cur?.id);
+    const count = isFlaw ? "" : `${idx} / ${plan.length}`;
     const shutterBtn = (
-      <button type="button" onClick={shutter} disabled={blocked || (!cam.ready && !cam.err)} aria-label={tr("shutter")}
-        className={`h-[72px] w-[72px] rounded-full border-[4px] border-white bg-red-600 transition-transform active:scale-95 disabled:opacity-40 ${snapping ? "scale-90 opacity-70" : ""}`} style={{ boxShadow: "inset 0 0 0 4px #000" }} />
+      <button type="button" onClick={shutter} disabled={!cam.ready && !cam.err} aria-label={tr("shutter")}
+        className={`h-[76px] w-[76px] shrink-0 rounded-full border-[4px] border-white bg-red-600 transition-transform active:scale-95 disabled:opacity-40 ${snapping ? "scale-90 opacity-70" : ""}`} style={{ boxShadow: "inset 0 0 0 4px #000" }} />
     );
-    body = (
-      <div className={`fixed inset-0 z-[12500] flex bg-black text-white ${land ? "flex-row" : "flex-col"}`} style={rootStyle}>
-        {!land && (
-          <div>
-            {header(isFlaw ? tr("addFlaw") : label(cur?.id), () => setScreen("plan"), isFlaw ? "" : `${idx} / ${plan.length}`)}
-            {chapterBar(isFlaw ? "flaws" : cur?.chapter)}
+    const skipBtn = !isFlaw && cur && !cur.required
+      ? <button type="button" onClick={skip} className="rounded-xl bg-neutral-800 px-4 py-2.5 text-sm font-semibold">{tr("skip")}</button>
+      : null;
+    const status = notReady
+      ? <div className="w-fit rounded-full bg-neutral-800 px-3 py-1.5 text-xs font-semibold">{tr("camStarting")}</div>
+      : flash ? <div className="w-fit rounded-full bg-neutral-800 px-3 py-1.5 text-xs font-semibold"><Check size={12} className="inline mr-1" />{tr("saved")}</div> : null;
+    const guideInfo = !cam.err && (
+      <div className="flex items-center gap-3">
+        {!isFlaw && cur && standPoint(cur.id) && <div className="h-[80px] w-[68px] shrink-0 rounded-xl bg-neutral-900 p-1.5"><StandMap shotId={cur.id} /></div>}
+        <div className="min-w-0 space-y-1.5">
+          {!isFlaw && cur && <Badge required={cur.required} tr={tr} />}
+          <p className="text-[14px] font-semibold leading-snug">{tr(`where.${isFlaw ? "flaw" : cur?.id}`)}</p>
+        </div>
+      </div>
+    );
+    const viewfinder = (
+      <div className={`relative overflow-hidden bg-neutral-900 ${land ? "h-full" : "w-full rounded-xl"}`} style={{ aspectRatio: "4 / 3", maxWidth: "100%", maxHeight: "100%" }}>
+        <video ref={cam.videoRef} autoPlay playsInline muted className="absolute inset-0 h-full w-full object-cover" />
+        <ShotGuide guide={isFlaw ? "flaw" : cur?.guide} flip={!!cur?.flip} />
+        {cam.err && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-y-auto bg-black/90 p-5 text-center">
+            <p className="text-base font-semibold">{cam.err === "denied" ? tr("cameraDenied") : tr("cameraOff")}</p>
+            {cam.err === "denied" && <p className="max-w-[320px] text-sm text-neutral-300">{tr("cameraSteps")}</p>}
+            <button type="button" className="rounded-xl bg-red-600 px-6 py-3 text-sm font-semibold" onClick={cam.retry}>{tr("cameraRetry")}</button>
+            <button type="button" className="text-xs text-neutral-400 underline" onClick={() => fileRef.current?.click()}>{tr("openCameraApp")}</button>
           </div>
         )}
-        <div className={`flex-1 min-h-0 min-w-0 flex items-center justify-center ${land ? "pl-[env(safe-area-inset-left)]" : "p-2"}`}>
-          <div className={`relative overflow-hidden bg-neutral-900 ${land ? "" : "rounded-xl"}`} style={{ aspectRatio: "4 / 3", maxWidth: "100%", maxHeight: "100%", width: land ? "auto" : "100%", height: land ? "100%" : "auto" }}>
-            <video ref={cam.videoRef} autoPlay playsInline muted className="absolute inset-0 h-full w-full object-cover" />
-            <ShotGuide guide={isFlaw ? "flaw" : cur?.guide} flip={!!cur?.flip} />
-            {land ? (
-              <div className="absolute left-2 top-2 flex items-center gap-2 rounded-full bg-black/70 py-1 pl-1 pr-3">
-                <button type="button" onClick={() => setScreen("plan")} aria-label="Back" className="h-8 w-8 rounded-full bg-neutral-800 flex items-center justify-center"><ArrowLeft size={16} /></button>
-                <span className="text-sm font-semibold">{isFlaw ? tr("addFlaw") : label(cur?.id)}</span>
-                {!isFlaw && cur && <Badge required={cur.required} tr={tr} />}
-              </div>
-            ) : (!isFlaw && cur && <div className="absolute left-2.5 top-2.5"><Badge required={cur.required} tr={tr} /></div>)}
-            {notReady && <div className="absolute inset-x-0 top-12 mx-auto w-fit rounded-full bg-black/80 px-3 py-1.5 text-xs font-semibold">{tr("camStarting")}</div>}
-            {flash && <div className="absolute inset-x-0 top-2.5 mx-auto w-fit rounded-full bg-black/75 px-3 py-1 text-xs font-semibold"><Check size={12} className="inline mr-1" />{tr("saved")}</div>}
-            {!blocked && !cam.err && (
-              <div className="pointer-events-none absolute inset-x-2 bottom-2 flex items-end gap-2">
-                {!isFlaw && cur && standPoint(cur.id) && <div className="h-[66px] w-[56px] shrink-0 rounded-xl bg-black/70 p-1"><StandMap shotId={cur.id} /></div>}
-                <div className="max-w-[62%] rounded-xl bg-black/70 px-2.5 py-1.5 text-[12px] font-semibold leading-snug">{tr(`where.${isFlaw ? "flaw" : cur?.id}`)}</div>
-              </div>
-            )}
-            {blocked && !cam.err && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/80 p-6 text-center">
-                <div className="relative h-16 w-16"><Smartphone size={44} className="absolute left-2.5 top-2.5 rotate-90" /><RotateCw size={22} className="absolute right-0 top-0 text-red-500" /></div>
-                <p className="text-lg font-semibold">{tr("turnSideways")}</p>
-                <p className="text-sm text-neutral-300">{tr("turnWhy")}</p>
-              </div>
-            )}
-            {cam.err && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-y-auto bg-black/90 p-5 text-center">
-                <p className="text-base font-semibold">{cam.err === "denied" ? tr("cameraDenied") : tr("cameraOff")}</p>
-                {cam.err === "denied" && <p className="max-w-[320px] text-sm text-neutral-300">{tr("cameraSteps")}</p>}
-                <button type="button" className="rounded-xl bg-red-600 px-6 py-3 text-sm font-semibold" onClick={cam.retry}>{tr("cameraRetry")}</button>
-                <button type="button" className="text-xs text-neutral-400 underline" onClick={() => fileRef.current?.click()}>{tr("openCameraApp")}</button>
-              </div>
-            )}
+      </div>
+    );
+    const fileInput = <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onNativeFile} />;
+    body = land ? (
+      <div className="fixed inset-0 z-[12500] flex flex-row bg-black text-white" style={rootStyle}>
+        <div className="flex min-w-0 flex-1 flex-col gap-3 overflow-y-auto py-3 pl-[max(12px,env(safe-area-inset-left))] pr-3">
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setScreen("plan")} aria-label="Back" className="h-9 w-9 shrink-0 rounded-full bg-neutral-800 flex items-center justify-center"><ArrowLeft size={18} /></button>
+            <div className="min-w-0">
+              <div className="truncate text-sm font-semibold">{title}</div>
+              <div className="text-[11px] text-neutral-400">{count}</div>
+            </div>
+          </div>
+          {guideInfo}
+          {status}
+        </div>
+        <div className="flex h-full shrink-0 items-center">{viewfinder}</div>
+        {fileInput}
+        <div className="flex w-[108px] shrink-0 flex-col items-center justify-center gap-5 pr-[env(safe-area-inset-right)]">
+          {shutterBtn}
+          <div className="h-10">{skipBtn}</div>
+        </div>
+      </div>
+    ) : (
+      <div className="fixed inset-0 z-[12500] flex flex-col bg-black text-white" style={rootStyle}>
+        {header(title, () => setScreen("plan"), count)}
+        {chapterBar(isFlaw ? "flaws" : cur?.chapter)}
+        <div className="flex min-h-0 flex-1 flex-col justify-end px-4 pb-3 pt-3">{guideInfo}</div>
+        <div className="px-2">{viewfinder}</div>
+        {fileInput}
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
+          <div className="min-h-[30px]">{status}</div>
+          <div className="relative flex w-full items-center justify-center">
+            {cur?.required && !isFlaw && <span className="absolute left-0 max-w-[90px] text-[11px] leading-tight text-neutral-400">{tr("takeToContinue")}</span>}
+            {shutterBtn}
+            {skipBtn && <div className="absolute right-0">{skipBtn}</div>}
           </div>
         </div>
-        <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onNativeFile} />
-        {land ? (
-          <div className="flex w-[108px] shrink-0 flex-col items-center justify-between py-4 pr-[env(safe-area-inset-right)]">
-            <div className="text-xs font-semibold text-neutral-300">{isFlaw ? "" : `${idx} / ${plan.length}`}</div>
-            {shutterBtn}
-            <div className="h-10">{!isFlaw && cur && !cur.required
-              ? <button type="button" onClick={skip} className="rounded-xl bg-neutral-800 px-4 py-2.5 text-sm font-semibold">{tr("skip")}</button>
-              : null}</div>
-          </div>
-        ) : (
-          <div className="relative flex items-center justify-center px-6 pb-[max(16px,env(safe-area-inset-bottom))] pt-2">
-            {!isFlaw && cur && !cur.required && <button type="button" onClick={skip} className="absolute right-5 rounded-xl bg-neutral-800 px-4 py-2.5 text-sm font-semibold">{tr("skip")}</button>}
-            {!isFlaw && cur?.required && <span className="absolute left-5 max-w-[80px] text-[11px] leading-tight text-neutral-400">{tr("takeToContinue")}</span>}
-            {shutterBtn}
-          </div>
-        )}
       </div>
     );
   }

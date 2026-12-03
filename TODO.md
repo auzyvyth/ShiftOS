@@ -301,6 +301,11 @@ tyre) the seller types that fact right there, so the form is half filled when th
   `Permissions-Policy: camera=()`, which blocks the camera on our own pages; now `camera=(self)`. Guides are solid sedan
   wireframes with a "where to stand" map + one-line tip per shot (`ShotGuide.jsx`, `shoot.where.*`); sideways = full-height
   viewfinder with the shutter on the right; blocked camera = steps + Try again, the phone camera app is only a small fallback.
+- Round 3 (owner phone test): the shutter was greyed while the phone was upright (a "turn sideways" rule) though the preview was
+  already a 4:3 wide box. Rule removed: the saved photo is the centre 4:3 of the frame = exactly the preview, either way up. The
+  viewfinder carries the outline ONLY; name, Required, map and tip sit in the blank space (above it upright, left of it sideways).
+  Photos are grabbed from one hidden video kept for the whole shoot (`grabRef`, useCamera.js): the on-screen preview is remade each
+  screen and was sometimes frameless at the tap, which made the shutter do nothing.
 
 ## DMS-AUDIT: dealer dashboard audit (2026-11-08) - read this, it is short
 **Restructure plan + 2026-11-09 handoff: `docs/DEALER_DASHBOARD_PLAN.md`** (15 tabs -> 6, duplicates, broken links; branch `ccr-10f2178f-k01t0b` not on staging; team-health migration `20261110a` queued).

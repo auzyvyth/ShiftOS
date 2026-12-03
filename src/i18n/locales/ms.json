@@ -3844,7 +3844,6 @@
     "continueWith": "Teruskan: {{shot}}",
     "review": "Semak",
     "takeToContinue": "Ambil untuk teruskan",
-    "turnSideways": "Pusingkan telefon ke sisi",
     "shutter": "Ambil gambar",
     "cameraDenied": "Kamera disekat untuk laman ini",
     "cameraOff": "Kamera tidak dapat dimulakan.",
@@ -3923,7 +3922,6 @@
     "entry": "Rakam dengan panduan",
     "entryHint": "Pusing keliling kereta. Plat, jarak dan tayar ditaip semasa merakam.",
     "vinDecoded": "VIN dibaca daripada rakaman anda",
-    "turnWhy": "Gambar kereta lebar. Mengiring memuatkan seluruh kereta.",
     "cameraSteps": "Tekan ikon di kiri alamat web, buka Kebenaran, tetapkan Kamera kepada Benarkan, kemudian tekan Cuba lagi.",
     "cameraRetry": "Cuba lagi",
     "where": {

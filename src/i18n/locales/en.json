@@ -3827,7 +3827,6 @@
     "continueWith": "Continue: {{shot}}",
     "review": "Review",
     "takeToContinue": "Take it to continue",
-    "turnSideways": "Turn your phone sideways",
     "shutter": "Take photo",
     "cameraDenied": "The camera is blocked for this site",
     "cameraOff": "The camera did not start.",
@@ -3906,7 +3905,6 @@
     "entry": "Shoot with guide",
     "entryHint": "Walk round the car. Plate, mileage and tyres are typed as you shoot.",
     "vinDecoded": "VIN read from your shoot",
-    "turnWhy": "Car photos are wide. Sideways fits the whole car.",
     "cameraSteps": "Tap the icon on the left of the web address, open Permissions, set Camera to Allow, then tap Try again.",
     "cameraRetry": "Try again",
     "where": {
