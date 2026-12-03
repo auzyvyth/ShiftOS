@@ -35,6 +35,10 @@ export const SHOTS = [
   s("wheel_fr", "exterior", "photo", false, { guide: "wheel" }),
   s("wheel_rl", "exterior", "photo", false, { guide: "wheel" }),
   s("wheel_rr", "exterior", "photo", false, { guide: "wheel" }),
+  // One stop per corner (owner, 2026-12-03): when tyres are asked, the tyre shot REPLACES the wheel
+  // shot at the same corner: photo of the wheel, then brand / size / DOT typed straight after, like
+  // the odometer. Never both: that walked the seller round the car twice.
+  ...TYRE_POSITIONS.map((p) => s(`tyre_${p}`, "exterior", "tyre", true, { guide: "wheel", pos: p })),
   // Interior
   s("int_dash", "interior", "photo", true, { guide: "dash" }),
   s("int_odo", "interior", "odo", true, { guide: "odo" }),
@@ -45,7 +49,6 @@ export const SHOTS = [
   s("int_gear", "interior", "photo", false, { guide: "gear" }),
   // Mechanical
   s("vin", "mechanical", "vin", true, { guide: "vin" }),
-  ...TYRE_POSITIONS.map((p) => s(`tyre_${p}`, "mechanical", "tyre", true, { guide: "tyre", pos: p })),
   s("engine", "mechanical", "photo", false, { guide: "engine" }),
   s("underbody", "mechanical", "photo", false, { guide: "underbody" }),
   s("spare", "mechanical", "photo", false, { guide: "tyre" }),
@@ -56,6 +59,7 @@ export const SHOTS = [
 export function planFor(tier, { tyres = true } = {}) {
   return SHOTS.filter((x) => {
     if (x.kind === "tyre" && !tyres) return false;
+    if (x.id.startsWith("wheel_") && tyres) return false; // the tyre shot covers that corner
     return tier === "full" || x.required;
   });
 }

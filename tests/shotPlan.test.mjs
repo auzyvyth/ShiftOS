@@ -5,18 +5,20 @@ import { planFor, requiredIds, emptyState, shotDone, shotState, requiredLeft, ca
 const quick = planFor("quick");
 const full = planFor("full");
 
-// The agreed counts: 15 required, 14 optional more in Full, same required list in both tiers.
+// The agreed counts: 15 required, 10 optional more in Full, same required list in both tiers.
+// (The 4 optional wheel shots are covered by the 4 tyre shots when tyres are asked.)
 assert.equal(quick.length, 15);
-assert.equal(full.length, 29);
+assert.equal(full.length, 25);
+assert.ok(!full.some((x) => x.id.startsWith("wheel_")), "never a wheel AND a tyre shot of one corner");
 assert.equal(requiredIds(full).length, 15);
 assert.deepEqual(requiredIds(quick), requiredIds(full));
 assert.ok(quick.every((x) => x.required), "Quick has no optional shot");
 // Without the tyres column live there are no tyre shots and 11 required
 assert.equal(planFor("quick", { tyres: false }).length, 11);
 assert.equal(planFor("full", { tyres: false }).length, 25);
-// by chapter: exterior 7 + interior 3 + mechanical 5
+// by chapter: exterior 7 + 4 tyres + interior 3 + mechanical 1 (VIN)
 const byChap = (p) => Object.fromEntries(CHAPTERS.map((c) => [c, p.filter((x) => x.chapter === c).length]));
-assert.deepEqual(byChap(quick), { exterior: 7, interior: 3, mechanical: 5, flaws: 0 });
+assert.deepEqual(byChap(quick), { exterior: 11, interior: 3, mechanical: 1, flaws: 0 });
 // ids are unique, the first shot is the hero
 assert.equal(new Set(full.map((x) => x.id)).size, full.length);
 assert.equal(quick[0].id, "ext_front_l34");
@@ -78,8 +80,8 @@ assert.deepEqual(res.tyres.fl, { brand: "Michelin", size: "205/55R16", dot: "242
 
 // progress
 const prog = chapterProgress(full, st2);
-assert.equal(prog[0].required, 7);
-assert.equal(prog[0].requiredDone, 7);
+assert.equal(prog[0].required, 11);
+assert.equal(prog[0].requiredDone, 11);
 assert.equal(prog[0].finished, false, "optional exterior shots still open");
 
 // draft: URLs and typed facts survive, un-uploaded photos do not
@@ -112,7 +114,7 @@ import("../src/utils/photoTags.js").then(({ chapterOfShot, shotIdOf, shotFileNam
   assert.equal(shotIdOf("https://x/u1/17-abc-shot-1796297575459.jpg"), null, "old untagged shoot photo");
   assert.equal(shotIdOf("https://x/u1/17-abc-IMG_2041.jpg"), null);
   assert.equal(groupPhotos(["https://x/a.jpg"]), null, "nothing tagged = plain gallery");
-  const g = groupPhotos([u("int_dash"), "https://x/a.jpg", u("ext_front"), u("tyre_fl"), u("flaw_1")]);
+  const g = groupPhotos([u("int_dash"), "https://x/a.jpg", u("ext_front"), u("engine"), u("flaw_1")]);
   assert.deepEqual(g.map((c) => c.chapter), ["exterior", "interior", "mechanical", "flaws", "more"]);
   assert.equal(g[0].items[0].index, 2, "keeps the photo's place in the full list");
   console.log("shotPlan: ok");
