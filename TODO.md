@@ -297,6 +297,10 @@ tyre) the seller types that fact right there, so the form is half filled when th
   Known: VIN decode auto-runs only for Premium; no per-flaw note (DamageMap marks have none); photos still uploading are lost if the flow is
   closed; the camera screen needs landscape (portrait shows "turn sideways"). Not yet tried on a real phone: do that before shipping.
   Canvas re-encode in capture strips EXIF GPS for camera shots; `compressImageFile` fallback on error may keep it.
+- 2026-12-03 round 2 (owner tested staging): the in-app camera never started because `vercel.json` sent
+  `Permissions-Policy: camera=()`, which blocks the camera on our own pages; now `camera=(self)`. Guides are solid sedan
+  wireframes with a "where to stand" map + one-line tip per shot (`ShotGuide.jsx`, `shoot.where.*`); sideways = full-height
+  viewfinder with the shutter on the right; blocked camera = steps + Try again, the phone camera app is only a small fallback.
 
 ## DMS-AUDIT: dealer dashboard audit (2026-11-08) - read this, it is short
 **Restructure plan + 2026-11-09 handoff: `docs/DEALER_DASHBOARD_PLAN.md`** (15 tabs -> 6, duplicates, broken links; branch `ccr-10f2178f-k01t0b` not on staging; team-health migration `20261110a` queued).

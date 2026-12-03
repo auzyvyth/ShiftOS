@@ -19,6 +19,9 @@ export function useCamera(active) {
     }
   }, []);
   const [err, setErr] = useState(null); // null | "denied" | "unavailable"
+  const [attempt, setAttempt] = useState(0);
+  // Ask again (after the seller allowed the camera in the browser's site settings).
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
   const [landscape, setLandscape] = useState(() => typeof window !== "undefined" && window.innerWidth > window.innerHeight);
 
   useEffect(() => {
@@ -46,7 +49,7 @@ export function useCamera(active) {
         if (v) { v.srcObject = stream; await v.play().catch(() => {}); }
         setReady(true);
       } catch (e) {
-        if (!cancelled) setErr(e?.name === "NotAllowedError" ? "denied" : "unavailable");
+        if (!cancelled) setErr(e?.name === "NotAllowedError" || e?.name === "SecurityError" ? "denied" : "unavailable");
       }
     })();
     return () => {
@@ -54,19 +57,20 @@ export function useCamera(active) {
       streamRef.current?.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
     };
-  }, [active]);
+  }, [active, attempt]);
 
   // Grab the current frame as a JPEG File. `crop43`: cut the middle 4:3 out of a wider or taller frame
   // (listing photos are landscape 4:3). Data shots keep the whole frame.
   const capture = useCallback(async (crop43) => {
-    // Right after a screen change the <video> is a new element and has no frame for a moment: wait for it
-    // (up to 1.5 s) instead of capturing nothing, which would look like a dead shutter.
+    // Right after a screen change the <video> is a new element with no frame yet: wait for a real frame
+    // (readyState 2+, up to 3 s, restarting a paused preview) instead of capturing nothing or a black frame.
     let v = videoRef.current;
-    for (let i = 0; i < 30 && (!v || !v.videoWidth); i++) {
+    for (let i = 0; i < 60 && (!v || v.readyState < 2 || !v.videoWidth); i++) {
+      if (v && v.paused && streamRef.current) v.play?.().catch?.(() => {});
       await new Promise((r) => setTimeout(r, 50));
       v = videoRef.current;
     }
-    if (!v || !v.videoWidth) return null;
+    if (!v || v.readyState < 2 || !v.videoWidth) return null;
     let sx = 0, sy = 0, sw = v.videoWidth, sh = v.videoHeight;
     if (crop43 && sw >= sh) {
       if (sw / sh > 4 / 3) { const w = Math.round(sh * 4 / 3); sx = Math.round((sw - w) / 2); sw = w; }
@@ -80,5 +84,5 @@ export function useCamera(active) {
     return new Promise((resolve) => c.toBlob((b) => resolve(b ? new File([b], `shot-${Date.now()}.jpg`, { type: "image/jpeg" }) : null), "image/jpeg", 0.9));
   }, []);
 
-  return { videoRef: setVideo, ready, err, landscape, capture };
+  return { videoRef: setVideo, ready, err, landscape, capture, retry };
 }
