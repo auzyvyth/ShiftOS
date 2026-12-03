@@ -45,6 +45,12 @@ import { useProfile, getDealerIdFromProfile } from "../hooks/useProfile";
 import { lookupFullSpec } from "../utils/carSpecs";
 import { apiUrl } from "../utils/apiUrl";
 import { compressImageFile, asJpegFile, compressListingPhoto } from "../utils/compressImage";
+import { uploadCarPhoto } from "../utils/uploadCarPhoto";
+import { DB_TYRES, cleanTyres, shootAsksTyres } from "../utils/tyres";
+import { shotIdOf } from "../utils/photoTags";
+import { seedFromForm, formHasShoot, mergeShootImages } from "../utils/shotPlan";
+// The guided shoot flow opens only from the Photos step, so it is not part of the form's own chunk.
+const ShootFlow = React.lazy(() => import("./shoot/ShootFlow"));
 import { buildCopyText, buildListingFacts } from "../utils/listingCopy";
 import { CAR_DATA } from "../data/carData";
 import { CONDITIONS, BODY_TYPES, FUEL_TYPES, CC_PRESETS } from "../utils/carFormOptions";
@@ -109,6 +115,8 @@ const initialListing = {
   localRegDate: "",
   chassisStatus: "",
   damageMap: [],
+  // SHOOT-1: { fl, fr, rl, rr } brand / size / DOT, typed beside each tyre photo. Saved only once DB_TYRES is on.
+  tyres: null,
   // Condition report — the declaration is what makes an empty map mean
   // "no visible damage" instead of "never inspected".
   conditionDeclared: false,
@@ -632,6 +640,14 @@ function VideoPreview({ url }) {
 // ─── Main ─────────────────────────────────────────────────────────────────────
 const DRAFT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const cfDraftKey = (uid) => `carform_draft_${uid}`;
+// One id per PAGE LOAD (owner, 2026-12-03: "only after the page is closed or refreshed"). A draft
+// carries the id of the page load that wrote it; the resume banner shows only for a draft from an
+// EARLIER load. Closing the form and opening it again in the same load asks "close unsaved?" first,
+// so that is a deliberate discard, not a reason to offer it back.
+const CF_PAGE_LOAD = Math.random().toString(36).slice(2);
+// What the seller does to a car, as opposed to what the form fills in by itself (location, plan
+// defaults). Touching one of these while the banner is up = starting a new car.
+const CF_USER_FIELDS = ["images", "brand", "model", "year", "variant", "mileage", "colour", "plate_number", "vin_number"];
 const cfSaveDraft = (uid, form, step) => {
   try {
     // form.images can hold raw File objects for photos still mid-upload.
@@ -642,10 +658,25 @@ const cfSaveDraft = (uid, form, step) => {
     // already-uploaded URLs survive a draft; unfinished files are dropped
     // and the user re-adds them.
     const safeImages = (form.images || []).filter((img) => typeof img === "string");
-    localStorage.setItem(cfDraftKey(uid), JSON.stringify({ v: 2, form: { ...form, images: safeImages }, step, savedAt: Date.now() }));
+    localStorage.setItem(cfDraftKey(uid), JSON.stringify({ v: 2, sid: CF_PAGE_LOAD, form: { ...form, images: safeImages }, step, savedAt: Date.now() }));
   } catch (_) {}
 };
 const cfLoadDraft = (uid) => { try { const r = localStorage.getItem(cfDraftKey(uid)); if (!r) return null; const d = JSON.parse(r); if (Date.now() - d.savedAt > DRAFT_TTL_MS) { localStorage.removeItem(cfDraftKey(uid)); return null; } return d; } catch (_) { return null; } };
+// The old draft + what the seller did on screen since, as ONE form. A field filled this session wins;
+// photos = this session's first, then the draft's not already there, max 30. Used by Resume, so a
+// photo already on screen is never dropped and `previews` stays one-to-one with `form.images`.
+const cfMergeDraft = (saved, cur, initial) => {
+  const merged = { ...saved };
+  for (const [k, v] of Object.entries(cur)) {
+    if (k === "images") continue;
+    const filled = Array.isArray(v) ? v.length > 0 : v !== "" && v != null && v !== false;
+    if (filled && v !== initial?.[k]) merged[k] = v;
+  }
+  const savedImgs = (Array.isArray(saved.images) ? saved.images : []).filter((u) => typeof u === "string");
+  const extra = savedImgs.filter((u) => !cur.images.includes(u)).slice(0, Math.max(0, 30 - cur.images.length));
+  merged.images = [...cur.images, ...extra];
+  return { merged, extra };
+};
 const cfClearDraft = (uid) => { try { localStorage.removeItem(cfDraftKey(uid)); } catch (_) {} };
 
 // intakeDone: set by the dealer 2-phase flow (AddCarForm -> CarForm). AddCarForm's
@@ -729,6 +760,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       ? matchKnownLocation(defaultValues.state, defaultValues.city)
       : {}),
   });
+  const initialFormRef = useRef(form);
   const [step, setStep] = useState(1);
   // Quick stages a seller has already walked through: coming back to one lands
   // on its summary instead of restarting at its first question.
@@ -814,13 +846,20 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   useEffect(() => {
     if (!profile?.id || listing) return;
     const draft = cfLoadDraft(profile.id);
-    if (draft) setDraftBanner(true);
+    if (draft && draft.sid !== CF_PAGE_LOAD) setDraftBanner(true);
   }, [profile?.id, listing]);
 
   useEffect(() => {
-    // Do not auto-save while the banner is visible — the user hasn't decided
-    // yet, and saving now would overwrite the real draft with the empty form.
-    if (!profile?.id || listing || draftBanner) return;
+    // While the banner is up nothing is saved (it would overwrite the draft on offer). The moment the
+    // seller starts on a car instead (a photo, a brand, a year...), the banner goes and this car is
+    // what gets saved: it never sits above a form someone is filling in.
+    if (!profile?.id || listing) return;
+    if (draftBanner) {
+      const init = initialFormRef.current;
+      const touched = CF_USER_FIELDS.some((k) => (k === "images" ? form.images.length > 0 : form[k] !== init[k]));
+      if (touched) setDraftBanner(false);
+      return;
+    }
     const t = setTimeout(() => {
       cfSaveDraft(profile.id, form, step);
       setDraftSavedAt(Date.now());
@@ -1111,6 +1150,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
         localRegDate: listing.local_reg_date || "",
         chassisStatus: listing.chassis_status || "",
         damageMap: listing.damage_map || [],
+        tyres: listing.tyres || null,
         conditionDeclared: !!listing.condition_declared_at,
         included_services: listing.included_services || [],
         // base recon = total recon minus previously-stored services cost
@@ -1260,6 +1300,11 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   // Only ever fills blanks — never clobbers what the seller typed.
   const [decodingVin, setDecodingVin] = useState(false);
   const [vinDecodeMsg, setVinDecodeMsg] = useState(null); // { ok, text } | null
+  // SHOOT-1: the guided photo flow, and a VIN decode to run once its result has landed in `form`.
+  const [shootOpen, setShootOpen] = useState(false);
+  // SHOOT-EDIT: { seed, startAt } when the shoot is reopened to retake a photo or fix a typed fact.
+  const [shootEdit, setShootEdit] = useState(null);
+  const [pendingDecode, setPendingDecode] = useState(false);
   const handleDecodeVin = async () => {
     setVinDecodeMsg(null);
     const raw = String(form.vin_number || "").trim().toUpperCase();
@@ -1467,6 +1512,15 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   // prefill above has something the dropdown can actually show.
   const cityOptions = cityOptionsFor(form.state, form.city);
 
+  // SHOOT-1: after a shoot, read the VIN once it is in `form`. The decode button is a Premium tool, so a
+  // free seller's shoot never runs it. It fills blanks only, exactly like the button.
+  useEffect(() => {
+    if (!pendingDecode) return;
+    setPendingDecode(false);
+    if (isPremiumPlan && canDecodeVin && !decodingVin) handleDecodeVin();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingDecode]);
+
   // Auto-suggest auction grade based on mileage + age
   const suggestedGrade = useMemo(() => {
     const km = parseInt(form.mileage) || 0;
@@ -1505,6 +1559,64 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
     navigator.clipboard.writeText(buildCopyText(src));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  /* ── guided shoot (SHOOT-1) ── */
+  // The shoot hands back finished facts + photo URLs (already uploaded as they were taken). They go into
+  // the SAME `form` fields the typed route fills, so the duplicate checks, drafts and the save path are the
+  // ones already here. A plate or VIN photo is never in `res.images` (see utils/shotPlan.js buildResult).
+  const openShootEdit = (startAt = null) => {
+    setPhotosFull(false); // one overlay at a time
+    setShootEdit({ seed: seedFromForm(form, shotIdOf), startAt });
+    setShootOpen(true);
+  };
+  const closeShoot = () => { setShootOpen(false); setShootEdit(null); };
+
+  // An edited shoot swaps each retaken photo IN PLACE (the seller's #1 stays #1), adds shots taken for
+  // the first time at the end, and takes the corrected facts. Brand / model / year are not touched.
+  const applyShootEdit = (res) => {
+    const before = form.images;
+    const images = mergeShootImages(before, res.shotUrls, res.newFlaws, shotIdOf);
+    setForm((f) => ({
+      ...f,
+      images,
+      plate_number: res.plate_number || f.plate_number,
+      vin_number: res.vin_number || f.vin_number,
+      mileage: res.mileage || f.mileage,
+      tyres: res.tyres || f.tyres,
+      damageMap: res.damageMap || f.damageMap,
+    }));
+    // previews run beside images by index (a picker photo may still show its local copy)
+    setPreviews((p) => images.map((u, i) => (i < before.length && u === before[i] ? (p[i] ?? u) : u)));
+    if (res.plate_number && res.plate_number !== form.plate_number) checkDuplicate("plate", res.plate_number);
+    if (res.vin_number && res.vin_number !== form.vin_number) { checkDuplicate("vin", res.vin_number); setPendingDecode(true); }
+    toast.success(t("shoot.updated"));
+  };
+
+  const applyShoot = (res) => {
+    const wasEdit = !!res.edit;
+    closeShoot();
+    if (wasEdit) { applyShootEdit(res); return; }
+    const room = Math.max(0, 30 - form.images.length);
+    const urls = (res.images || []).slice(0, room);
+    setForm((f) => ({
+      ...f,
+      images: [...f.images, ...urls],
+      brand: res.brand || f.brand,
+      model: res.model || f.model,
+      // brand + model + year is what the spec effect below needs to fill engine, gearbox, body, seats.
+      year: res.year || f.year,
+      plate_number: res.plate_number || f.plate_number,
+      vin_number: res.vin_number || f.vin_number,
+      mileage: res.mileage || f.mileage,
+      tyres: res.tyres || f.tyres,
+      damageMap: res.damageMap?.length ? res.damageMap : f.damageMap,
+    }));
+    setPreviews((p) => [...p, ...urls]);
+    if (urls[0]) createDraftIfNeeded(urls[0]);
+    if (res.plate_number) checkDuplicate("plate", res.plate_number);
+    if (res.vin_number) { checkDuplicate("vin", res.vin_number); setPendingDecode(true); }
+    toast.success(t("shoot.applied", { n: urls.length }));
   };
 
   /* ── image handlers ── */
@@ -1566,48 +1678,27 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   // uploaded), the retry overwrites the same path and succeeds instead of
   // erroring on a 409. Status only flips to "error" once all attempts fail.
   const uploadOne = async (file, absIdx) => {
-    const compressed = await compressImage(file);
-    const rand =
-      (globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2));
-    // Store under the uploader's uid folder so the storage RLS delete policy
-    // (foldername[1] = auth.uid()) can match — flat root paths carried no owner
-    // and were undeletable. profile.id is the logged-in user's auth uid.
-    const folder = profile?.id ? `${profile.id}/` : "";
-    const path = `${folder}${Date.now()}-${rand}-${(compressed.name || "photo.jpg").replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-    let lastErr = null;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const { error } = await supabase.storage
-        .from("car-images")
-        .upload(path, compressed, {
-          upsert: true,
-          contentType: compressed.type || "image/jpeg",
-          // Immutable: the path carries Date.now() + a random suffix, so a new
-          // photo is a new URL. Supabase Storage defaults to max-age=3600, which
-          // made every car photo re-download roughly hourly.
-          cacheControl: '31536000',
-        });
-      if (!error) {
-        const url = supabase.storage
-          .from("car-images")
-          .getPublicUrl(path).data.publicUrl;
-        setForm((f) => {
-          const imgs = [...f.images];
-          const fileIdx = imgs.indexOf(file);
-          if (fileIdx >= 0) imgs[fileIdx] = url;
-          return { ...f, images: imgs };
-        });
-        setImgProgress((p) =>
-          p.map((e, j) => (j === absIdx ? { ...e, status: "done" } : e)),
-        );
-        return url;
-      }
-      lastErr = error;
-      await new Promise((r) => setTimeout(r, 400 * (attempt + 1)));
+    // Compress + store + retry live in ONE place, `uploadCarPhoto`, shared with the shoot flow.
+    // Status only flips to "error" once all attempts fail.
+    let url;
+    try {
+      url = await uploadCarPhoto({ supabase, uid: profile?.id, file, compress: compressImage });
+    } catch (err) {
+      setImgProgress((p) =>
+        p.map((e, j) => (j === absIdx ? { ...e, status: "error" } : e)),
+      );
+      throw err;
     }
+    setForm((f) => {
+      const imgs = [...f.images];
+      const fileIdx = imgs.indexOf(file);
+      if (fileIdx >= 0) imgs[fileIdx] = url;
+      return { ...f, images: imgs };
+    });
     setImgProgress((p) =>
-      p.map((e, j) => (j === absIdx ? { ...e, status: "error" } : e)),
+      p.map((e, j) => (j === absIdx ? { ...e, status: "done" } : e)),
     );
-    throw lastErr;
+    return url;
   };
 
   const uploadImagesEager = async (files) => {
@@ -1905,11 +1996,10 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   // invented; the optional rows stay one tap away on each stage's summary and on
   // Review's Edit buttons.
   const fastLane = quickMode && !listing && !intakeDone;
-  const nextNeededStep = (from) => {
-    if (!fastLane) return from + 1;
-    for (let s = from + 1; s <= 5; s++) if (missingForStep(s).length) return s;
-    return 6;
-  };
+  // Owner, 2026-12-03: the fast lane no longer jumps over stages with only optional questions left
+  // ("the info the form skips should still be filled"). Every stage is visited, and inside it only the
+  // questions still empty are asked (QuickSteps askOptional), each one Skip-able.
+  const nextNeededStep = (from) => from + 1;
 
   // Advance a step, or explain (via toast) exactly what's missing.
   const goNext = () => {
@@ -2101,6 +2191,9 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
         local_reg_date: form.isRecon ? form.localRegDate || null : null,
         chassis_status: form.isRecon ? form.chassisStatus || null : null,
         damage_map: form.damageMap || [],
+        // SHOOT-1: named only when the column is live (DB_TYRES) and there is something to say, or the car
+        // already carries it, so a save never names `tyres` before migration 20261203d exists.
+        ...(DB_TYRES && (cleanTyres(form.tyres) || (listing && "tyres" in listing)) ? { tyres: cleanTyres(form.tyres) } : {}),
         // Keep the original declaration timestamp on edit so re-saving a listing
         // does not make an old walkaround look like it happened today.
         condition_declared_at: form.conditionDeclared
@@ -2262,6 +2355,8 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       // account/permission problem (see uploadImages).
       if (err?.__imageUpload) {
         showSaveError(t("carForm.removePhotoRetry", { msg }));
+      } else if (msg.includes("tyres")) {
+        showSaveError(t("carForm.tyresNotYet"));
       } else if (msg.includes("hide_price")) {
         // Migration 20261203a not applied yet: the switch has no column to land in.
         showSaveError(t("carForm.hidePriceNotYet"));
@@ -2348,6 +2443,22 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
             {t("carForm.set1")}
           </button>
         )}
+        {(() => {
+          const id = shotIdOf(form.images[i]);
+          if (!id || id === "flaw") return null;
+          return (
+            <button
+              type="button"
+              onClick={() => openShootEdit(id)}
+              aria-label={t("shoot.retakeTile")}
+              title={t("shoot.retakeTile")}
+              className="absolute top-1 right-6 sm:right-7 h-4 sm:h-5 px-1 rounded-full bg-black/70 hover:bg-black text-white flex items-center gap-0.5 text-[9px] sm:text-[10px] font-semibold"
+            >
+              <Camera className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+              <span className="hidden sm:inline">{t("shoot.retakeTile")}</span>
+            </button>
+          );
+        })()}
         <button
           type="button"
           onClick={() => removeImage(i)}
@@ -2476,8 +2587,17 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
           </Field>
     </>
   );
-  const renderCarMore = () => (
-          <MoreDetails>
+  // Registration date, previous owners, road tax: their own question in the quick flow (owner,
+  // 2026-12-03), shown open; the classic layout keeps them folded under "More details".
+  const renderPaperwork = () => (
+    <div className="space-y-4">
+      <p className="text-sm text-gray-500">{t("carForm.paperworkHint")}</p>
+      {renderCarMoreFields()}
+    </div>
+  );
+  const renderCarMore = () => <MoreDetails>{renderCarMoreFields()}</MoreDetails>;
+  const renderCarMoreFields = () => (
+          <>
              <Field label={t("carForm.registrationDate")}>
               <input
                 type="date"
@@ -2508,7 +2628,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
                 className={inputCls}
               />
             </Field>
-          </MoreDetails>
+          </>
   );
 
   // Stage building blocks shared by the classic layout (edits, dealer intake)
@@ -3296,7 +3416,6 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
           onChange={(v) => set("loan_eligible", v === "Yes")}
         />
       </Field>
-      {renderCarMore()}
     </div>
   );
 
@@ -3315,6 +3434,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       // never on question one of a screen the seller has nothing to say to.
       landOnSummary={!!visitedStages[id] || fastLane}
       skipSummary={fastLane}
+      askOptional={fastLane && !visitedStages[id]}
       contextLine={carLine}
       onExitBack={() => setStep(id - 1)}
       onDone={() => setStep(nextNeededStep(id))}
@@ -3440,7 +3560,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
     // Required like publish requires it: a profile with no state/city otherwise
     // reaches Review and gets bounced back here by the pre-flight check.
     { key: "pricing_more", title: t("carForm.locationDeposit"), enter: "pass", primaryLabel: "Done",
-      required: true, answered: !!form.state && !!form.city,
+      required: true, answered: !!form.state && !!form.city, optFilled: !!form.deposit_amount,
       render: () => <div className="space-y-4">{renderLocationRow()}{renderDeposit()}</div> },
   ], [
     { key: "price", label: t("carForm.askingPrice2"), value: form.sellingPrice ? `RM ${fmtNum(form.sellingPrice)}` : "" },
@@ -3516,6 +3636,45 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       case 1: return (
         <div className="space-y-5" data-field="photos">
           {fieldErrors.photos && <p role="alert" className="text-sm font-medium text-red-600">{fieldErrors.photos}</p>}
+          {formHasShoot(form, shotIdOf) ? (
+            <button
+              type="button"
+              onClick={() => openShootEdit()}
+              className={`w-full flex items-center gap-3 rounded-2xl p-4 text-left text-white ${dark ? "bg-white/10 hover:bg-white/15" : "bg-gray-900 hover:bg-gray-800"}`}
+            >
+              <Camera className="w-6 h-6 shrink-0" />
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold">{t("shoot.editEntry")}</span>
+                <span className="block text-xs text-gray-300 mt-0.5">{t("shoot.editEntryHint")}</span>
+              </span>
+            </button>
+          ) : !listing && (
+            <button
+              type="button"
+              onClick={() => setShootOpen(true)}
+              className={`w-full flex items-center gap-3 rounded-2xl p-4 text-left text-white ${dark ? "bg-white/10 hover:bg-white/15" : "bg-gray-900 hover:bg-gray-800"}`}
+            >
+              <Camera className="w-6 h-6 shrink-0" />
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold">{t("shoot.entry")}</span>
+                <span className="block text-xs text-gray-300 mt-0.5">{t("shoot.entryHint")}</span>
+              </span>
+            </button>
+          )}
+          {shootOpen && (
+            <React.Suspense fallback={null}>
+              <ShootFlow
+                uid={profile?.id}
+                defaults={{ brand: form.brand, model: form.model, year: form.year }}
+                dbTyres={shootAsksTyres()}
+                seed={shootEdit?.seed}
+                startAt={shootEdit?.startAt}
+                onClose={closeShoot}
+                onDone={applyShoot}
+                uploadPhoto={(file) => uploadCarPhoto({ supabase, uid: profile?.id, file })}
+              />
+            </React.Suspense>
+          )}
           <input
             ref={photosInputRef}
             type="file"
@@ -3661,6 +3820,8 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
           onDone={() => setStep(nextNeededStep(2))}
           conditionChosen={!!defaultValues?.condition}
           renderExtras={renderQuickExtras}
+          renderPaperwork={renderPaperwork}
+          askOptional={fastLane && !visitedStages[2]}
         />
       ) : (
         <div className="space-y-4">
@@ -4297,12 +4458,15 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
                 profile?.state || dealerLocation?.state,
                 profile?.city || dealerLocation?.city,
               );
-              setForm(d.form?.state || d.form?.city ? d.form : { ...d.form, ...loc });
-              setStep(d.v === 2 ? d.step || 1 : DRAFT_STEP_V1_TO_V2[d.step] || 1);
-              // Re-hydrate image previews from saved URLs so the photo step isn't empty
-              if (Array.isArray(d.form?.images) && d.form.images.length > 0) {
-                setPreviews(d.form.images);
-              }
+              const saved = d.form?.state || d.form?.city ? d.form : { ...d.form, ...loc };
+              // Resume MERGES into what is on screen, never replaces it: the banner stays up while the
+              // seller works, so photos added in this session (shoot or picker, some still uploading)
+              // must survive, and `previews` must stay one-to-one with `form.images` or the strip shows
+              // photos the count says are not there (the "0/30 with 7 photos" bug, 2026-12-03).
+              const { extra } = cfMergeDraft(saved, form, initialFormRef.current);
+              setForm((f) => cfMergeDraft(saved, f, initialFormRef.current).merged);
+              setPreviews((p) => [...p, ...extra]);
+              if (!form.images.length) setStep(d.v === 2 ? d.step || 1 : DRAFT_STEP_V1_TO_V2[d.step] || 1);
             }
             setDraftBanner(false);
           }} style={{ fontSize: 11, padding: "4px 10px", borderRadius: 6, background: "#2563eb", border: "none", color: "#fff", cursor: "pointer", fontWeight: 600, fontFamily: "inherit" }}>{t("carForm.resume")}</button>

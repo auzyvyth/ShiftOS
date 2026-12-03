@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 
 const ALL_BRANDS = Object.keys(CAR_DATA).sort();
 
-export default function QuickCarFlow({ form, setForm, specLock, specsLocked, unlockSpecs, onExitBack, onDone, renderExtras, dark, conditionChosen }) {
+export default function QuickCarFlow({ form, setForm, specLock, specsLocked, unlockSpecs, onExitBack, onDone, renderExtras, renderPaperwork, dark, conditionChosen, askOptional }) {
   const { t } = useTranslation();
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -296,7 +296,10 @@ export default function QuickCarFlow({ form, setForm, specLock, specsLocked, unl
     { key: "fuel", title: t("qcf.fuelType"), skip: specsLocked, required: true, answered: !!form.fuelType, render: pillScreen(FUEL_TYPES, "fuelType") },
     { key: "transmission", title: t("qcf.gearbox"), skip: specsLocked, filled: !!form.transmission, render: pillScreen(TRANSMISSIONS, "transmission") },
     { key: "cc", title: t("qcf.engineSize"), skip: specsLocked, filled: !!form.engineCc, render: renderCc },
-    { key: "extras", title: t("qcf.anythingElseOptional"), render: renderExtras, primaryLabel: "Done", enter: "pass" },
+    { key: "paperwork", title: t("qcf.paperwork"), skip: form.condition === "new" || !renderPaperwork, render: () => renderPaperwork(),
+      filled: !!(form.registrationDate || form.previous_owners || form.road_tax_expiry) },
+    { key: "extras", title: t("qcf.anythingElseOptional"), render: renderExtras, primaryLabel: "Done", enter: "pass",
+      filled: !!(form.plate_number || form.listing_title) },
   ];
 
   const summaryRows = [
@@ -308,6 +311,7 @@ export default function QuickCarFlow({ form, setForm, specLock, specsLocked, unl
     { key: "colour", label: t("qcf.colour"), value: form.colour },
     { key: "variant", label: t("qcf.variant"), value: form.variant },
     { key: specsLocked ? "specs" : "body", label: t("qcf.specs"), value: [form.engineCc && `${form.engineCc}cc`, form.bodyType, form.fuelType, form.transmission].filter(Boolean).join(" · ") },
+    { key: "paperwork", label: t("qcf.paperwork"), value: [form.registrationDate, form.previous_owners !== "" && form.previous_owners != null && `${form.previous_owners} owner(s)`, form.road_tax_expiry && `tax ${form.road_tax_expiry}`].filter(Boolean).join(" · ") },
     { key: "extras", label: t("qcf.plateExtras"), value: [form.plate_number, form.listing_title && "title set"].filter(Boolean).join(" · ") },
   ];
 
@@ -322,6 +326,8 @@ export default function QuickCarFlow({ form, setForm, specLock, specsLocked, unl
       screens={screens}
       summaryRows={summaryRows}
       landOnSummary={landOnSummary}
+      askOptional={askOptional}
+      skipSummary={askOptional}
       contextLine={[form.year, form.brand, form.model].filter(Boolean).join(" ")}
       onExitBack={onExitBack}
       onDone={onDone}

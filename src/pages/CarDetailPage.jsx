@@ -45,6 +45,8 @@ import {
 } from "lucide-react";
 import HeartButton from "../components/HeartButton";
 import PhotoGallerySheet from "../components/car/PhotoGallerySheet";
+import TyresCard from "../components/car/TyresCard";
+import { shotIdOf } from "../utils/photoTags";
 import ReportListingButton from "../components/ReportListingButton";
 import { useCompare } from "../hooks/useCompare";
 import { getCategoryCfg } from "../utils/serviceCategories";
@@ -2681,7 +2683,7 @@ export default function CarDetailPage() {
               still steps through them here. */}
           <button type="button" onClick={(e) => { e.stopPropagation(); setGridAt(activeIdx); }}
             style={{ position:'absolute', bottom:14, right:14, zIndex:5, display:'inline-flex', alignItems:'center', gap:6, height:34, padding:'0 13px', borderRadius:999, border:0, background:'rgba(6,8,15,0.72)', color:'#fff', fontSize:12.5, fontWeight:600, fontFamily:"var(--xd-font-body)", fontVariantNumeric:'tabular-nums', cursor:'pointer' }}>
-            <Images size={14} /> {activeIdx + 1}/{imgCount} Photos
+            <Images size={14} /> {activeIdx + 1}/{imgCount} {shotIdOf(images[activeIdx]) ? t(`cdp.shot.${shotIdOf(images[activeIdx])}`) : "Photos"}
           </button>
         </div>
 
@@ -2756,6 +2758,8 @@ export default function CarDetailPage() {
             {stripMd(car.specs) || `${car.year} ${car.brand} ${car.model}, ${fmt(car.mileage)} km, ${valLabel('trans', car.transmission)}, ${valLabel('fuel', car.fuel_type)}, ${valLabel('colour', car.colour)}.`}
           </p>
           <CarDetailsList rows={detailRows} th={th} />
+          {/* SHOOT-1: tyres sit with the car's specs, right under Car details. */}
+          <TyresCard tyres={car.tyres} th={th} />
           {/* Tabs — Specs moved into "Car details" above */}
           {(() => {
             const tabs = [
@@ -3377,6 +3381,7 @@ export default function CarDetailPage() {
             </p>
 
             <CarDetailsList rows={detailRows} th={th} />
+            <TyresCard tyres={car.tyres} th={th} />
 
             {/* Tabbed specs / features / options */}
             {(() => {
@@ -3516,7 +3521,6 @@ export default function CarDetailPage() {
                         </div>
                       </div>
                     )}
-
                   {curTab === "features" && (
                     <div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>
                       {parseTags(car.features).map((tag, i) => (
@@ -3971,6 +3975,7 @@ export default function CarDetailPage() {
             lightboxOpen={lbOpen}
             save={<HeartButton listingId={car?.id} size={17} idleColor={isXdrive ? "#0F172A" : "#fff"} style={{ padding: 0 }} />}
             onShare={handleShare}
+            tyres={car?.tyres}
             shareCopied={shareCopied}
             onBook={isOwnListing ? null : () => { setGridAt(null); handleBookingClick(); }}
             light={isXdrive}
@@ -3983,7 +3988,7 @@ export default function CarDetailPage() {
             onClick={e => { if (e.target === e.currentTarget) closeLb(); }}
             onMouseMove={lbMouseMove} onMouseUp={lbMouseUp} onMouseLeave={lbMouseUp}>
             <button className="cdp-lb-close" onClick={closeLb} aria-label={t('cdp.close')}><X size={18} /></button>
-            {imgCount > 1 && <span className="cdp-lb-counter">{activeIdx + 1} / {imgCount}</span>}
+            {imgCount > 1 && <span className="cdp-lb-counter">{activeIdx + 1} / {imgCount}{shotIdOf(images[activeIdx]) ? ` · ${t(`cdp.shot.${shotIdOf(images[activeIdx])}`)}` : ""}</span>}
             {imgCount > 1 && (
               <>
                 <button className="cdp-lb-arrow cdp-lb-arrow-l" onClick={() => go(prevIdx, 'prev')} aria-label={t('cdp.previous')}><ChevronLeft size={22} /></button>

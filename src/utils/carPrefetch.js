@@ -7,13 +7,16 @@
 // Public data only, kept in memory (never stored on the device).
 import { publicClient } from "../supabaseClient";
 import { withTimeout } from "../config/marketplaceConfig";
+import { DB_TYRES } from "./tyres";
 
 // seller_role (from the public_car_listings view) is the authoritative signal
 // for agent-vs-dealer on the car page — without it in the select,
 // carData.seller_role is always undefined and the get_salesman_by_id lookup
 // never fires, so a Salesman Lite listing silently falls through to a nameless
 // "Seller" with no mini-page link.
-export const CAR_PUBLIC_FIELDS = "id,listing_title,specs_overridden,brand,model,variant,year,state,mileage,colour,condition,registration_date,specs,options,features,selling_price,images,created_at,transmission,city,body_type,fuel_type,status,engine_cc,previous_price,original_price,dealer_id,vin_number,auction_grade,interior_grade,is_recon,import_country,damage_map,local_reg_date,auction_house,chassis_status,assigned_to,slug,video_url,salesman_slug,document_types,previous_owners,road_tax_expiry,loan_eligible,warranty_months,deposit_amount,ai_captions,financing_type,dealer_perks,canonical_variant,description,included_services,co2_emissions,fuel_consumption,insurance_group,horsepower,acceleration,top_speed,boot_size,doors,seats,safety_rating,cylinders,market_avg_price,market_sample_count,puspakom_b5_date,puspakom_b7_date,seller_role,seller_type,payment_type,docs_verified,geran_status,condition_declared_at,is_model_card";
+export const CAR_PUBLIC_FIELDS = "id,listing_title,specs_overridden,brand,model,variant,year,state,mileage,colour,condition,registration_date,specs,options,features,selling_price,images,created_at,transmission,city,body_type,fuel_type,status,engine_cc,previous_price,original_price,dealer_id,vin_number,auction_grade,interior_grade,is_recon,import_country,damage_map,local_reg_date,auction_house,chassis_status,assigned_to,slug,video_url,salesman_slug,document_types,previous_owners,road_tax_expiry,loan_eligible,warranty_months,deposit_amount,ai_captions,financing_type,dealer_perks,canonical_variant,description,included_services,co2_emissions,fuel_consumption,insurance_group,horsepower,acceleration,top_speed,boot_size,doors,seats,safety_rating,cylinders,market_avg_price,market_sample_count,puspakom_b5_date,puspakom_b7_date,seller_role,seller_type,payment_type,docs_verified,geran_status,condition_declared_at,is_model_card" +
+  // SHOOT-1: the view gains `tyres` with migration 20261203d; naming it before that breaks the page.
+  (DB_TYRES ? ",tyres" : "");
 
 const ROW_TTL = 30 * 1000;
 const previews = new Map(); // slug or id -> { title, price, image }

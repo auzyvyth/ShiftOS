@@ -79,11 +79,17 @@ export function BigNumber({ inputRef, value, onChange, prefix, suffix, placehold
 // skipSummary (CarForm's fast lane): after the last REQUIRED gap is answered, go
 // straight on instead of stopping at "Check and continue". The summary is still
 // shown when a seller comes back to the stage or taps a row to change it.
-export default function QuickSteps({ setForm, screens, summaryRows, landOnSummary, contextLine, onExitBack, onDone, dark, skipSummary }) {
+export default function QuickSteps({ setForm, screens, summaryRows, landOnSummary, contextLine, onExitBack, onDone, dark, skipSummary, askOptional }) {
   const { t } = useTranslation();
   const live = screens.filter((s) => !s.skip);
   const byKey = (k) => screens.find((s) => s.key === k);
-  const gaps = live.filter((s) => s.required && !s.answered);
+  // askOptional (owner, 2026-12-03: "the info the form skips should still be filled"): a new listing
+  // asks every question still empty ONCE, optional ones too (Skip is one tap), and passes over what is
+  // already filled (by the guided shoot, the spec table, the profile). Without it only required gaps count.
+  // optFilled: a required screen that also holds an optional answer (location + deposit);
+  // asked once in the fast lane, never required.
+  const isGap = (s) => (s.required ? !s.answered || s.filled === false || (askOptional && s.optFilled === false) : askOptional && !s.filled);
+  const gaps = live.filter(isGap);
   const allRequired = gaps.length === 0;
 
   const [key, setKey] = useState(() =>
@@ -139,9 +145,12 @@ export default function QuickSteps({ setForm, screens, summaryRows, landOnSummar
   // (a catalogue match, picking Recon) is already reflected.
   const next = (from = key) => {
     if (from === "summary") { onDone(); return; }
+    if (fromSummary && askOptional && editingRow) { goto("summary"); return; }
     if (fromSummary) {
-      const gap = gaps.find((s) => s.key !== from);
-      if (allRequired || !gap) {
+      // The next gap AFTER this screen, so a skipped optional question is never asked twice.
+      const at = live.findIndex((s) => s.key === from);
+      const gap = askOptional ? gaps.find((s) => live.indexOf(s) > at) : gaps.find((s) => s.key !== from);
+      if ((askOptional ? false : allRequired) || !gap) {
         if (skipSummary && !editingRow) { onDone(); return; }
         goto("summary"); return;
       }
