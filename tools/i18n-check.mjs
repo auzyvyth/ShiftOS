@@ -12,6 +12,10 @@ const flat = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (v && typeof v
 const base = (k) => k.replace(/_(one|other|zero|few|many|two)$/, "");
 const en = new Set(flat(load("en")).map(base));
 const ms = new Set(flat(load("ms")).map(base));
+// A key that points at a group (t("x.items", { returnObjects: true })) exists when anything lives under it.
+const withParents = (set) => new Set([...set].flatMap((k) => k.split(".").map((_, i, a) => a.slice(0, i + 1).join("."))));
+const enAll = withParents(en);
+const msAll = withParents(ms);
 
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => {
   const p = path.join(d, e.name);
@@ -26,7 +30,7 @@ for (const f of walk(path.join(root, "src"))) {
 }
 const onlyEn = [...en].filter((k) => !ms.has(k));
 const onlyMs = [...ms].filter((k) => !en.has(k));
-const missing = [...used].filter(([k]) => !en.has(k) || !ms.has(k));
+const missing = [...used].filter(([k]) => !enAll.has(k) || !msAll.has(k));
 console.log(`keys: en ${en.size}, ms ${ms.size} | literal t() keys in src: ${used.size}`);
 if (onlyEn.length) console.log(`\nin en only (${onlyEn.length}):\n  ` + onlyEn.join("\n  "));
 if (onlyMs.length) console.log(`\nin ms only (${onlyMs.length}):\n  ` + onlyMs.join("\n  "));

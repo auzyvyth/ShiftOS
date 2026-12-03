@@ -2684,6 +2684,63 @@
       "step2": "Platformnya",
       "step3": "Pasukan anda",
       "toPricing": "Pilih pelan anda"
+    },
+    "faq": {
+      "title": "Soalan Lazim",
+      "sub": "Soalan biasa tentang DrevoOS — software dealer kereta Malaysia dan sistem urus stok kereta terpakai untuk dealer & salesman.",
+      "title_tag": "DrevoOS — Software Dealer Kereta Malaysia | Used Car DMS & Sistem Urus Stok Kereta",
+      "og_title": "DrevoOS — Software Dealer Kereta Malaysia (Used Car DMS)",
+      "desc": "DrevoOS ialah software dealer kereta Malaysia & used car DMS untuk urus stok kereta terpakai, lead CRM, rekod jualan dan komisen salesman. Sistem urus stok kereta terpakai untuk dealer & salesman — mula percuma.",
+      "items": [
+        {
+          "q": "Apa itu DrevoOS?",
+          "a": "DrevoOS ialah sistem urus stok kereta terpakai (used car DMS Malaysia) yang direka khas untuk dealer kereta di Malaysia. Ia satu app urus stok kereta dan app untuk dealer kereta terpakai yang menggabungkan CRM lead, rekod jualan, komisen salesman dan analitik keuntungan dalam satu platform."
+        },
+        {
+          "q": "Berapa harga DrevoOS?",
+          "a": "Harga DrevoOS bermula RM0 untuk Salesman Lite (percuma) dan RM35/bulan untuk Salesman Premium. Untuk dealer: Dealer Starter RM299/bulan, Dealer Growth RM599/bulan dan Dealer Pro RM1,199/bulan. Ia software dealer kereta murah berbanding kos rekod manual Excel atau upah kakitangan tambahan."
+        },
+        {
+          "q": "Adakah DrevoOS sesuai untuk dealer kecil?",
+          "a": "Ya. DrevoOS sesuai untuk dealer kereta terpakai kecil dan besar. Dealer kecil boleh mula dengan pelan Dealer Starter RM299/bulan, manakala salesman individu boleh guna Salesman Lite percuma — sebuah app salesman kereta Malaysia untuk urus listing, lead dan komisen sendiri."
+        },
+        {
+          "q": "Boleh ke guna DrevoOS dengan Mudah dan Carlist?",
+          "a": "Boleh. DrevoOS melengkapkan Mudah dan Carlist, bukan menggantikannya. Anda urus stok, lead dan jualan dalam DrevoOS dan masih boleh iklan di Mudah atau Carlist. Setiap dealer juga dapat storefront Drevo sendiri secara percuma."
+        },
+        {
+          "q": "Macam mana cara urus stok kereta dealer guna DrevoOS?",
+          "a": "Cara urus stok kereta terpakai Malaysia dengan DrevoOS: rekod setiap unit (kos beli, recon, harga jual), pantau umur stok, dan lihat keuntungan setiap kereta secara automatik. Anda tak perlu lagi Excel atau WhatsApp untuk cara urus stok kereta dealer."
+        },
+        {
+          "q": "Ada tak software rekod jualan kereta dan keuntungan?",
+          "a": "Ada. DrevoOS ialah software rekod jualan kereta dan app rekod keuntungan jual kereta. Setiap jualan direkod dengan front gross, back gross (F&I add-on) dan kos handover, jadi anda nampak untung sebenar setiap unit."
+        },
+        {
+          "q": "Macam mana DrevoOS buat rekod komisen salesmen kereta?",
+          "a": "DrevoOS buat rekod komisen salesmen kereta secara automatik (salesman commission tracking car dealer). Setiap deal yang ditutup salesman dikira komisennya tanpa kira manual — sesuai untuk app salesmen kereta dengan ramai rep."
+        },
+        {
+          "q": "Ada sistem untuk urus enquiry dan booking test drive?",
+          "a": "Ya. DrevoOS ada CRM untuk cara urus enquiry kereta dari semua sumber (WhatsApp, walk-in, Mudah, Carlist) dan sistem booking test drive kereta supaya setiap appointment dan lead terurus rapi."
+        },
+        {
+          "q": "Apa itu Dealer Management System (DMS) untuk kereta?",
+          "a": "Dealer Management System (DMS) ialah sistem jualan kereta Malaysia yang menyatukan stok, lead, jualan, dokumen dan laporan. DrevoOS ialah software dealer kereta Malaysia jenis DMS yang dibina khas untuk dealer kereta terpakai."
+        },
+        {
+          "q": "Apakah app terbaik untuk dealer kereta terpakai di Malaysia?",
+          "a": "DrevoOS ialah software dealer kereta terpakai Malaysia yang dibina khas. Ia menggabungkan urus inventori kereta, CRM dealer kereta, rekod komisen salesman, F&I dan analitik hasil — direka untuk cara kerja tempatan seperti Puspakom B5/B7, pindah milik JPJ dan pembiayaan HP."
+        },
+        {
+          "q": "Adakah ada DMS untuk dealer kereta terpakai di Malaysia?",
+          "a": "Ada. DrevoOS ialah DMS (dealer management system) kereta terpakai dan app pengurusan dealer kereta untuk dealer bebas. Ia menggantikan spreadsheet dengan satu sistem untuk stok, lead, jualan, dokumen dan laporan."
+        },
+        {
+          "q": "Bagaimana nak urus inventori dealer kereta di Malaysia?",
+          "a": "Guna alat urus inventori kereta seperti DrevoOS: rekod pembelian, recon dan harga jualan setiap unit, pantau hari dalam stok, dan dapat untung setiap unit secara automatik. Ia lebih pantas dan jauh lebih tepat berbanding senarai stok manual atau WhatsApp."
+        }
+      ]
     }
   },
   "push": {
@@ -6070,5 +6127,19 @@
     "disclaimer": "Helaian tawaran ini ialah anggaran yang disediakan untuk pembeli yang dinamakan dan bukan kontrak jual beli. Angka pembiayaan, cukai jalan dan insurans hanyalah anggaran dan tertakluk kepada kelulusan bank serta pengesahan akhir. Harga sah untuk tempoh yang dinyatakan di atas dan tertakluk kepada ketersediaan kenderaan.",
     "validUntil": "Sah sehingga {{date}}",
     "generated": "Dijana pada {{date}}"
+  },
+  "pl": {
+    "titleTag": "Pelan & Harga | Drevo",
+    "metaDesc": "Jual kereta di Drevo. Percuma untuk salesman individu, Premium dari RM35/bulan (harga perintis), pelan dealer dari RM299/bulan dengan percubaan percuma 14 hari.",
+    "h1": "Pilih cara anda berjual",
+    "sub": "Tukar pelan bila-bila masa tanpa kehilangan kereta atau lead anda.",
+    "salesTitle": "Untuk salesman dan ejen individu",
+    "salesBlurb": "Anda jual kereta sendiri, atas nama sendiri. Kereta anda tayang di marketplace dan pembeli terus datang kepada anda.",
+    "dealerTitle": "Untuk dealership",
+    "dealerBlurb": "Anda urus lot dan pasukan: dashboard dealer, pipeline lead bersama, stok dan keuntungan, serta kerusi untuk salesman anda.",
+    "notSelling": "Tak jual apa-apa?",
+    "justBuy": "Saya cuma nak beli kereta",
+    "busy": "Sekejap…",
+    "free": "Melayari, menyimpan dan mesej penjual adalah percuma dan tak perlukan pelan."
   }
 }

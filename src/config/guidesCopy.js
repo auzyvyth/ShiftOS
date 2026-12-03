@@ -150,3 +150,139 @@ export const GUIDE_FAQ_LD = {
     acceptedAnswer: { "@type": "Answer", text: f.a },
   })),
 };
+
+// ─── Bilingual set (I18N-5, 2026-12-03) ─────────────────────────────────────
+// Malay first. The `en` side points at the exports above, so there is ONE English
+// copy; `ms` is the Malay twin, same order, same number of items. The page picks
+// with guidesCopy(lang). The crawler (api/og.js) still reads the English exports
+// until the SEO step decides the URL scheme.
+const MS_META = {
+  how: {
+    path: "/guides",
+    title: "Cara Ia Berfungsi — Drevo Malaysia",
+    description: "Ketahui cara beli kereta di Drevo Malaysia. Layari iklan penjual yang diluluskan, guna kalkulator pembiayaan, hubungi penjual terus, dan bawa pulang kereta dengan yakin.",
+    h1: "Cara Beli Kereta di Drevo",
+    intro: "Enam langkah dari melayari hingga memandu — dengan penjual yang diluluskan, harga telus dan tiada bayaran untuk pembeli.",
+  },
+  faq: {
+    path: "/guides/faq",
+    title: "Soalan Lazim — Drevo Malaysia",
+    description: "Soalan lazim tentang beli kereta di Drevo Malaysia. Jawapan tentang harga, dealer, pembiayaan dan banyak lagi.",
+    h1: "Soalan Lazim",
+  },
+  buying: {
+    path: "/guides/buying",
+    title: "Panduan Pembeli — Drevo Malaysia",
+    description: "Tip beli kereta di Malaysia. Perancangan bajet, perbandingan kereta baharu vs recon, nasihat pembiayaan, dan apa nak semak sebelum tandatangan.",
+    h1: "Panduan Pembeli",
+  },
+};
+
+const MS_STEPS = [
+  {
+    step: "01", title: "Layari Iklan Disahkan",
+    body: "Cari ikut jenama, bajet, lokasi atau jenis badan. Kereta di Drevo disenaraikan oleh penjual yang diluluskan — dealership berdaftar dan ejen kereta individu — dan setiap iklan menunjukkan siapa yang anda berurusan.",
+    tips: ["Guna penapis jenama untuk menyempitkan carian", "Tapis ikut negeri untuk cari kereta berdekatan", "Hidupkan \"Recon\" untuk lihat unit import"],
+  },
+  {
+    step: "02", title: "Semak Butiran Penuh",
+    body: "Setiap iklan menunjukkan spesifikasi penuh: tahun, jarak perjalanan, saiz enjin, transmisi, warna dan keadaan. Skrol ke bahagian \"Apa Yang Termasuk\" — waranti, tinting, insurans dan add-on dealer semuanya disenaraikan di depan.",
+    tips: ["Cari lencana Verified pada iklan", "Semak \"Apa Yang Termasuk\" untuk nilai tambah", "Tengok semua gambar dalam galeri sebelum memutuskan"],
+  },
+  {
+    step: "03", title: "Guna Kalkulator Pembiayaan",
+    body: "Sebelum hubungi sesiapa, guna Kalkulator Pembiayaan kami untuk anggar ansuran bulanan, cukai jalan dan kos insurans. Laras deposit, tempoh dan kadar faedah sehingga muat dengan bajet anda. Anda juga boleh muat turun sebut harga PDF.",
+    tips: ["Sasarkan bayaran bulanan ≤ 15% daripada gaji bersih", "Sejak Jun 2026 bank sebut EIR: bandingkan EIR, bukan kadar flat", "Peruntukkan cukai jalan + insurans di atas ansuran"],
+    cta: { label: "Buka Kalkulator", to: "/calculator" },
+  },
+  {
+    step: "04", title: "Hubungi Penjual Terus",
+    body: "Tekan Hubungi pada mana-mana iklan untuk berhubung terus dengan penjual — WhatsApp, chat di Drevo atau panggilan. Tiada orang tengah, tiada jual lead — nombor anda hanya sampai kepada satu orang. Bincang ketersediaan, runding dan tempah test drive.",
+    tips: ["Minta harga OTR terkini", "Sahkan unit masih ada sebelum datang", "Minta laporan pemeriksaan fizikal jika beli recon"],
+  },
+  {
+    step: "05", title: "Test Drive & Periksa",
+    body: "Datang ke dealership untuk test drive. Untuk kereta terpakai dan recon, minta pemeriksaan bebas dan minta rekod servis daripada penjual. Semak butiran pemilikan di JPJ (MySikap) dan tanya keputusan pemeriksaan Puspakom serta sejarah kemalangan.",
+    tips: ["Bawa kawan atau mekanik jika beli kereta terpakai", "Uji semua fungsi elektrik (A/C, tingkap, infotainment)", "Pastikan nombor casis dan enjin sepadan dengan geran"],
+  },
+  {
+    step: "06", title: "Tandatangan & Pandu",
+    body: "Setelah setuju harga, dealer uruskan permohonan pinjaman, pindah milik JPJ, insurans dan cukai jalan. Dealer Drevo guna sistem dokumen digital — tiada dokumen hilang. Anda akan terima semua dokumen dalam satu pakej.",
+    tips: ["Simpan salinan perjanjian jual beli", "Sahkan surat kelulusan pinjaman sebelum bayar deposit", "Pastikan cukai jalan dan insurans sah sebelum memandu pulang"],
+  },
+];
+
+const MS_FAQS = [
+  { q: "Siapa jual kereta di Drevo?", a: "Dua jenis penjual: dealership berdaftar, dan ejen kereta (salesman) individu yang berjual atas nama sendiri. Setiap akaun penjual disemak oleh pasukan Drevo sebelum boleh menerbitkan kereta, dan iklan boleh ditahan untuk semakan atau dibuang. Setiap iklan berlabel Dealer atau Ejen supaya anda tahu siapa yang anda berurusan." },
+  { q: "Apa maksud \"Recon\"?", a: "\"Recon\" (reconditioned) merujuk kenderaan yang asalnya dibuat untuk pasaran eksport (Jepun, UK dan lain-lain), diimport, ditukar kepada spesifikasi jalan raya Malaysia dan didaftarkan di sini. Biasanya lebih banyak ciri dengan harga lebih rendah tetapi cukai jalan mungkin lebih tinggi. Sentiasa sahkan spesifikasi penukaran dengan dealer." },
+  { q: "Adakah harga yang tertera harga akhir?", a: "Harga yang tertera ialah harga permintaan yang ditetapkan dealer. Di Malaysia, harga kereta biasanya boleh dirunding dalam 2–5%. Guna Kalkulator Pembiayaan untuk rancang bajet, kemudian runding harga OTR (atas jalan) terus dengan dealer." },
+  { q: "Apa itu harga OTR?", a: "Harga OTR (On-The-Road) ialah jumlah kos termasuk cukai jalan, insurans dan yuran pendaftaran — jumlah sebenar yang anda bayar sebelum memandu pulang. Kalkulator Pembiayaan kami menganggar OTR termasuk cukai jalan dan insurans." },
+  { q: "Bagaimana nak hubungi dealer?", a: "Setiap iklan ada butang Hubungi yang sampai terus kepada penjual — melalui WhatsApp, chat di Drevo atau panggilan telefon. Tiada orang tengah atau broker lead — hubungan anda terus kepada orang yang boleh tutup jualan." },
+  { q: "Boleh saya bandingkan beberapa kereta?", a: "Boleh. Klik ikon bandingkan pada mana-mana iklan untuk tambah ke bar bandingkan, kemudian pergi ke halaman Bandingkan untuk lihat spesifikasi bersebelahan." },
+  { q: "Setepat mana Kalkulator Pembiayaan?", a: "Kalkulator menggunakan jadual cukai jalan JPJ semasa dan formula tarif insurans standard. Angka pembiayaan ialah anggaran atas baki berkurangan pada EIR yang anda masukkan, kaedah yang digunakan sewa beli Malaysia sejak 1 Jun 2026. Kadar bank sebenar berbeza ikut pemberi pinjaman dan profil kredit. Guna untuk bajet, kemudian dapatkan surat tawaran rasmi daripada bank anda." },
+  { q: "Apa dokumen yang diperlukan untuk beli kereta?", a: "Untuk pinjaman baharu: salinan IC, slip gaji 3 bulan, penyata bank 3 bulan, penyata KWSP (pilihan). Untuk penjawat awam: borang EA atau surat pengesahan kerja. Bekerja sendiri: penyata bank 6 bulan + pendaftaran perniagaan. Dealer akan membimbing anda tentang dokumen." },
+  { q: "Adakah Drevo caj bayaran kepada pembeli?", a: "Tidak. Drevo percuma sepenuhnya untuk pembeli. Penjual membayar untuk pelan mereka (Salesman Lite percuma) — anda tak bayar apa-apa untuk melayari, menghubungi atau membandingkan kereta." },
+];
+
+const MS_TIPS = [
+  { category: "Bajet", items: [
+    "Hadkan bayaran bulanan kepada 15% daripada gaji bersih.",
+    "Tambah RM 3,000–6,000 untuk cukai jalan + insurans bagi kereta biasa RM 80k–120k.",
+    "Simpan RM 2,000–3,000 sebagai rizab untuk pembaikan kecil pada tahun pertama.",
+    "Deposit 10% adalah standard; 20%+ mengurangkan jumlah faedah dengan ketara.",
+  ] },
+  { category: "Baharu vs Terpakai vs Recon", items: [
+    "Baharu: waranti pengilang, jarak sifar, tetapi susut nilai paling tinggi pada tahun 1–2.",
+    "Terpakai (tempatan): harga lebih rendah, sejarah penyelenggaraan diketahui jika beli daripada dealer.",
+    "Recon: import, biasanya lebih banyak ciri bagi setiap ringgit — semak pematuhan JPJ dan spesifikasi penukaran.",
+    "Sentiasa minta geran (kad pemilikan kenderaan) dan sahkan nombor enjin/casis sepadan.",
+  ] },
+  { category: "Pembiayaan", items: [
+    "Dapatkan kelulusan awal daripada 2–3 bank sebelum jumpa dealer — guna tawaran terbaik.",
+    "Sejak 1 Jun 2026, sewa beli mengenakan faedah hanya atas baki yang masih anda hutang, dan bank mesti sebut EIR (kadar faedah efektif). Kadar flat gaya lama 2.4–3.5% kira-kira 4.5–6.5% EIR. Bandingkan EIR, jangan flat.",
+    "Elakkan melanjutkan tempoh melebihi 7 tahun — jumlah faedah membengkak.",
+    "Sewa beli (HP) Islamik vs konvensional: fungsinya hampir sama, pilih ikut kadar bank anda.",
+  ] },
+  { category: "Apa Nak Semak Sebelum Tandatangan", items: [
+    "Pastikan kereta tiada pajakan kewangan (semak portal JPJ).",
+    "Sahkan sejarah kemalangan — minta laporan PDRM atau rekod pemeriksaan.",
+    "Baca perjanjian jual beli dengan teliti sebelum tandatangan.",
+    "Pastikan semua aksesori/servis yang termasuk ditulis dalam perjanjian.",
+  ] },
+];
+
+const UI = {
+  en: {
+    buyerEyebrow: "Buyer's Guide", startBrowsing: "Start Browsing Cars", aiNote: "This guide was written by AI.",
+    trustTitle: "Only Certified Dealers on Drevo",
+    trustBody: "Every dealer is manually verified. No private ads, no scam listings. If a car is listed, it exists — and a real human is ready to sell it.",
+    findCars: "Find Cars", financeCalc: "Finance Calculator",
+    faqSub: "Everything buyers ask us before making their purchase.",
+    stillQ: "Still have questions?", whatsappUs: "WhatsApp us at", orEmail: "or email",
+    resources: "Resources", buyingSub: "Everything you need to know to make a smart car purchase in Malaysia.",
+    openCalc: "Open Finance Calculator", browseCars: "Browse Cars",
+  },
+  ms: {
+    buyerEyebrow: "Panduan Pembeli", startBrowsing: "Mula Layari Kereta", aiNote: "Panduan ini ditulis oleh AI.",
+    trustTitle: "Hanya Dealer Bertauliah di Drevo",
+    trustBody: "Setiap dealer disahkan secara manual. Tiada iklan persendirian, tiada iklan penipuan. Jika sesebuah kereta disenaraikan, ia wujud — dan ada orang sebenar sedia menjualnya.",
+    findCars: "Cari Kereta", financeCalc: "Kalkulator Pembiayaan",
+    faqSub: "Semua yang pembeli tanya kami sebelum membeli.",
+    stillQ: "Masih ada soalan?", whatsappUs: "WhatsApp kami di", orEmail: "atau emel",
+    resources: "Sumber", buyingSub: "Semua yang anda perlu tahu untuk beli kereta dengan bijak di Malaysia.",
+    openCalc: "Buka Kalkulator Pembiayaan", browseCars: "Layari Kereta",
+  },
+};
+
+const faqLd = (faqs) => ({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+});
+
+export function guidesCopy(lang) {
+  if (lang === "en") {
+    return { meta: GUIDE_META, steps: GUIDE_STEPS, faqs: GUIDE_FAQS, tips: GUIDE_TIPS, faqLd: GUIDE_FAQ_LD, ui: UI.en };
+  }
+  return { meta: MS_META, steps: MS_STEPS, faqs: MS_FAQS, tips: MS_TIPS, faqLd: faqLd(MS_FAQS), ui: UI.ms };
+}

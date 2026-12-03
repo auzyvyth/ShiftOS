@@ -128,6 +128,35 @@ const PF = PLAN_CONFIG.salesman_full;
 export const SALESMAN_PLANS = ['salesman_lite', 'salesman_full'].map(buildCard);
 export const DEALER_PLANS = ['dealer_starter', 'dealer_growth', 'dealer_pro'].map(buildCard);
 
+// Dealer cards for /plans in EN or BM (I18N-5). The plan names, prices and caps
+// come from PLAN_CONFIG; only the words around them live here. DEALER_PLANS above
+// stays English for the onboarding picker.
+const DEALER_CARD_MS = {
+  starter: { trial: 'Percubaan percuma 14 hari', features: ['Dashboard dealer penuh', 'CRM lead + pipeline', 'Analitik & laporan', 'Subdomain sendiri'] },
+  growth: { trial: 'Percubaan percuma 14 hari', features: ['Semua dalam Starter', 'Sokongan WhatsApp keutamaan', 'Bantuan onboarding & import stok'] },
+  pro: { trial: 'Percubaan percuma 14 hari', features: ['Semua dalam Growth', 'Chat AI Sales Manager', 'Pengurus akaun khas', 'Uptime dijamin SLA'] },
+};
+export function dealerPricingCards(lang = 'en') {
+  const ms = lang === 'ms';
+  return DEALER_PLANS.map((p) => {
+    const m = DEALER_CARD_MS[p.tier];
+    const cap = p.planKey && PLAN_CONFIG[p.planKey];
+    const caps = !ms ? p.caps.slice(0, 1) : [
+      cap?.listingCap ? `Sehingga ${cap.listingCap} listing` : null,
+    ].filter(Boolean);
+    return {
+      key: p.tier, name: p.label, price: p.price.replace(/^RM /, 'RM'), per: ms ? '/bulan' : p.priceSub,
+      desc: ms ? m.trial : p.trial,
+      cta: ms ? 'Mula di WhatsApp' : 'Start on WhatsApp',
+      features: [...caps, ...(ms ? m.features : p.features)],
+      href: waLink(ms
+        ? `Hi, saya urus dealership kereta dan nak cuba Drevo ${p.label}. Boleh tolong setupkan?`
+        : `Hi, I run a car dealership and want to try Drevo ${p.label}. Can you set it up for us?`),
+      selfTo: p.route, selfLabel: ms ? 'Atau daftar sendiri' : 'Or sign up yourself',
+    };
+  });
+}
+
 // The three seller pricing cards (owner, 2026-11-03: "too cheap looking and too big").
 // ONE copy of their words, EN + BM, read by /plans and /for-salesmen through
 // PricingCards. Five short lines a card: the full feature list lives in the

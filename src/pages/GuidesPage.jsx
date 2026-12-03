@@ -4,18 +4,26 @@ import { Link, useParams } from 'react-router-dom';
 import { Search, Shield, Car, MessageCircle, FileCheck, CheckCircle, ChevronRight, Calculator, Star, AlertCircle, HelpCircle } from 'lucide-react';
 import MarketplaceHeader from '../components/MarketplaceHeader';
 import MarketplaceFooter from '../components/MarketplaceFooter';
-import { GUIDE_META, GUIDE_STEPS, GUIDE_FAQS, GUIDE_TIPS, GUIDE_FAQ_LD } from '../config/guidesCopy';
+import { guidesCopy } from '../config/guidesCopy';
+import { useTranslation } from 'react-i18next';
 
 // Copy lives in src/config/guidesCopy.js (shared with api/og.js); icons stay here.
-const HOW_IT_WORKS_STEPS = GUIDE_STEPS.map((st, i) => ({ ...st, icon: [Search, Shield, Calculator, MessageCircle, Car, FileCheck][i] }));
-const FAQS = GUIDE_FAQS;
-const BUYING_TIPS = GUIDE_TIPS.map((t, i) => ({ ...t, icon: [Calculator, Car, FileCheck, Shield][i] }));
+const STEP_ICONS = [Search, Shield, Calculator, MessageCircle, Car, FileCheck];
+const TIP_ICONS = [Calculator, Car, FileCheck, Shield];
+
+// The page follows the site-wide BM | EN choice; copy comes from guidesCopy(lang).
+function useGuides() {
+  const { i18n } = useTranslation();
+  const lang = i18n.language?.startsWith('en') ? 'en' : 'ms';
+  return { lang, g: guidesCopy(lang) };
+}
 
 // One Helmet per guide screen, from the shared meta (+ FAQ schema on /guides/faq).
-function GuideHead({ page, jsonLd }) {
-  const m = GUIDE_META[page];
+function GuideHead({ page, jsonLd, g, lang }) {
+  const m = g.meta[page];
   return (
     <Helmet>
+      <html lang={lang} />
       <title>{m.title}</title>
       <meta name="description" content={m.description} />
       <link rel="canonical" href={`https://drevo.my${m.path}`} />
@@ -28,30 +36,32 @@ function GuideHead({ page, jsonLd }) {
 
 
 function HowItWorksPage() {
+  const { lang, g } = useGuides();
+  const HOW_IT_WORKS_STEPS = g.steps.map((st, i) => ({ ...st, icon: STEP_ICONS[i] }));
   return (
     <>
-      <GuideHead page="how" />
+      <GuideHead page="how" g={g} lang={lang} />
       <MarketplaceHeader />
       <main style={{ paddingTop: 72, background: '#F7F6F2', minHeight: '100vh', fontFamily: "system-ui,sans-serif" }}>
 
         {/* Hero */}
         <div style={{ background: '#111827', padding: '56px 20px 48px', textAlign: 'center' }}>
-          <p style={{ color: '#dc2626', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', margin: '0 0 12px' }}>Buyer's Guide</p>
+          <p style={{ color: '#dc2626', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', margin: '0 0 12px' }}>{g.ui.buyerEyebrow}</p>
           <h1 style={{ color: 'white', fontSize: 'clamp(1.8rem,5vw,2.8rem)', fontWeight: 800, margin: '0 0 14px', lineHeight: 1.15, fontFamily: "'Bebas Neue',sans-serif", letterSpacing: '0.03em' }}>
-            How to Buy a Car on Drevo
+            {g.meta.how.h1}
           </h1>
           <p style={{ color: '#9ca3af', fontSize: 16, maxWidth: 520, margin: '0 auto 28px', lineHeight: 1.6 }}>
-            {GUIDE_META.how.intro}
+            {g.meta.how.intro}
           </p>
           <Link to="/showroom" style={{
             display: 'inline-flex', alignItems: 'center', gap: 8,
             background: '#dc2626', color: 'white', fontWeight: 700, fontSize: 14,
             padding: '12px 24px', borderRadius: 10, textDecoration: 'none',
           }}>
-            Start Browsing Cars <ChevronRight size={15} />
+            {g.ui.startBrowsing} <ChevronRight size={15} />
           </Link>
           <p style={{ margin: '22px 0 0', fontSize: 11, color: 'rgba(255,255,255,0.35)', fontStyle: 'italic' }}>
-            This guide was written by AI.
+            {g.ui.aiNote}
           </p>
         </div>
 
@@ -104,10 +114,10 @@ function HowItWorksPage() {
           <div style={{ background: '#111827', borderRadius: 16, padding: '32px 28px', marginTop: 48, textAlign: 'center' }}>
             <Star size={24} color="#dc2626" style={{ marginBottom: 12 }} />
             <h3 style={{ color: 'white', fontSize: 20, fontWeight: 700, margin: '0 0 10px', fontFamily: "'Bebas Neue',sans-serif", letterSpacing: '0.03em' }}>
-              Only Certified Dealers on Drevo
+              {g.ui.trustTitle}
             </h3>
             <p style={{ color: '#9ca3af', fontSize: 14, maxWidth: 460, margin: '0 auto 24px', lineHeight: 1.6 }}>
-              Every dealer is manually verified. No private ads, no scam listings. If a car is listed, it exists — and a real human is ready to sell it.
+              {g.ui.trustBody}
             </p>
             <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap' }}>
               <Link to="/showroom" style={{
@@ -115,14 +125,14 @@ function HowItWorksPage() {
                 background: '#dc2626', color: 'white', fontWeight: 700, fontSize: 13,
                 padding: '10px 20px', borderRadius: 8, textDecoration: 'none',
               }}>
-                Find Cars <ChevronRight size={13} />
+                {g.ui.findCars} <ChevronRight size={13} />
               </Link>
               <Link to="/calculator" style={{
                 display: 'inline-flex', alignItems: 'center', gap: 6,
                 background: 'rgba(255,255,255,0.08)', color: '#d1d5db', fontWeight: 600, fontSize: 13,
                 padding: '10px 20px', borderRadius: 8, textDecoration: 'none',
               }}>
-                Finance Calculator
+                {g.ui.financeCalc}
               </Link>
             </div>
           </div>
@@ -137,19 +147,21 @@ function HowItWorksPage() {
 
 
 function FAQPage() {
+  const { lang, g } = useGuides();
+  const FAQS = g.faqs;
   const [open, setOpen] = React.useState(null);
   return (
     <>
-      <GuideHead page="faq" jsonLd={GUIDE_FAQ_LD} />
+      <GuideHead page="faq" jsonLd={g.faqLd} g={g} lang={lang} />
       <MarketplaceHeader />
       <main style={{ paddingTop: 72, background: '#F7F6F2', minHeight: '100vh', fontFamily: "system-ui,sans-serif" }}>
         <div style={{ background: '#111827', padding: '56px 20px 48px', textAlign: 'center' }}>
           <p style={{ color: '#dc2626', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', margin: '0 0 12px' }}>Support</p>
           <h1 style={{ color: 'white', fontSize: 'clamp(1.8rem,5vw,2.8rem)', fontWeight: 800, margin: '0 0 14px', lineHeight: 1.15, fontFamily: "'Bebas Neue',sans-serif", letterSpacing: '0.03em' }}>
-            Frequently Asked Questions
+            {g.meta.faq.h1}
           </h1>
           <p style={{ color: '#9ca3af', fontSize: 16, maxWidth: 480, margin: '0 auto', lineHeight: 1.6 }}>
-            Everything buyers ask us before making their purchase.
+            {g.ui.faqSub}
           </p>
         </div>
 
@@ -180,11 +192,11 @@ function FAQPage() {
           <div style={{ marginTop: 40, background: 'white', border: '1px solid #DDE3EC', borderRadius: 14, padding: '24px 22px', display: 'flex', alignItems: 'center', gap: 14 }}>
             <AlertCircle size={20} color="#dc2626" style={{ flexShrink: 0 }} />
             <div>
-              <p style={{ color: '#111827', fontSize: 14, fontWeight: 600, margin: '0 0 4px' }}>Still have questions?</p>
+              <p style={{ color: '#111827', fontSize: 14, fontWeight: 600, margin: '0 0 4px' }}>{g.ui.stillQ}</p>
               <p style={{ color: '#6b7280', fontSize: 13, margin: 0 }}>
-                WhatsApp us at{' '}
+                {g.ui.whatsappUs}{' '}
                 <a href="https://wa.me/601111521742" style={{ color: '#dc2626', fontWeight: 600 }}>+60 11-1152 1742</a>
-                {' '}or email{' '}
+                {' '}{g.ui.orEmail}{' '}
                 <a href="mailto:hello@xdrive.my" style={{ color: '#dc2626', fontWeight: 600 }}>hello@xdrive.my</a>
               </p>
             </div>
@@ -200,23 +212,25 @@ function FAQPage() {
 
 
 function BuyersGuidePage() {
+  const { lang, g } = useGuides();
+  const BUYING_TIPS = g.tips.map((t, i) => ({ ...t, icon: TIP_ICONS[i] }));
   return (
     <>
-      <GuideHead page="buying" />
+      <GuideHead page="buying" g={g} lang={lang} />
       <MarketplaceHeader />
       <main style={{ paddingTop: 72, background: '#F7F6F2', minHeight: '100vh', fontFamily: "system-ui,sans-serif" }}>
         <div style={{ background: '#111827', padding: '56px 20px 48px', textAlign: 'center' }}>
-          <p style={{ color: '#dc2626', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', margin: '0 0 12px' }}>Resources</p>
+          <p style={{ color: '#dc2626', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', margin: '0 0 12px' }}>{g.ui.resources}</p>
           <h1 style={{ color: 'white', fontSize: 'clamp(1.8rem,5vw,2.8rem)', fontWeight: 800, margin: '0 0 14px', lineHeight: 1.15, fontFamily: "'Bebas Neue',sans-serif", letterSpacing: '0.03em' }}>
-            Buyer's Guide
+            {g.meta.buying.h1}
           </h1>
           <p style={{ color: '#9ca3af', fontSize: 16, maxWidth: 480, margin: '0 auto', lineHeight: 1.6 }}>
-            Everything you need to know to make a smart car purchase in Malaysia.
+            {g.ui.buyingSub}
           </p>
         </div>
 
         <div style={{ maxWidth: 860, margin: '0 auto', padding: '48px 20px 64px' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(380px,1fr))', gap: 20 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(380px,100%),1fr))', gap: 20 }}>
             {BUYING_TIPS.map(({ category, icon: Icon, items }) => (
               <div key={category} style={{ background: 'white', border: '1px solid #DDE3EC', borderRadius: 14, padding: '24px 22px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
@@ -243,14 +257,14 @@ function BuyersGuidePage() {
               background: '#111827', color: 'white', fontWeight: 700, fontSize: 14,
               padding: '12px 22px', borderRadius: 10, textDecoration: 'none',
             }}>
-              Open Finance Calculator <ChevronRight size={14} />
+              {g.ui.openCalc} <ChevronRight size={14} />
             </Link>
             <Link to="/showroom" style={{
               display: 'inline-flex', alignItems: 'center', gap: 7,
               background: '#dc2626', color: 'white', fontWeight: 700, fontSize: 14,
               padding: '12px 22px', borderRadius: 10, textDecoration: 'none',
             }}>
-              Browse Cars <ChevronRight size={14} />
+              {g.ui.browseCars} <ChevronRight size={14} />
             </Link>
           </div>
         </div>

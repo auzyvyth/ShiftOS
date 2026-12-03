@@ -2695,6 +2695,63 @@
       "step2": "The platform",
       "step3": "Your team",
       "toPricing": "Pick your plan"
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "sub": "Common questions about DrevoOS — Malaysian used car dealer software for dealers and salesmen.",
+      "title_tag": "DrevoOS — Used Car Dealer Software Malaysia | Dealer Management System (DMS)",
+      "og_title": "DrevoOS — Used Car Dealer Software Malaysia (DMS)",
+      "desc": "DrevoOS is used car dealer software and a DMS for Malaysian dealers: stock management, lead CRM, sales records and salesman commission in one system. Start free.",
+      "items": [
+        {
+          "q": "What is DrevoOS?",
+          "a": "DrevoOS is a used car dealer management system (used car DMS Malaysia) built for car dealers in Malaysia. It is one app for stock management and dealer operations that brings lead CRM, sales records, salesman commission and profit analytics together in a single platform."
+        },
+        {
+          "q": "How much does DrevoOS cost?",
+          "a": "DrevoOS starts at RM0 for Salesman Lite (free) and RM35/month for Salesman Premium. For dealers: Dealer Starter RM299/month, Dealer Growth RM599/month and Dealer Pro RM1,199/month. It is affordable dealer software compared with the cost of manual Excel records or extra staff."
+        },
+        {
+          "q": "Is DrevoOS suitable for small dealers?",
+          "a": "Yes. DrevoOS suits small and large used car dealers. A small dealer can start on Dealer Starter at RM299/month, while an individual salesman can use Salesman Lite for free to manage their own listings, leads and commission."
+        },
+        {
+          "q": "Can I use DrevoOS with Mudah and Carlist?",
+          "a": "Yes. DrevoOS complements Mudah and Carlist, it does not replace them. You manage stock, leads and sales in DrevoOS and can still advertise on Mudah or Carlist. Every dealer also gets their own Drevo storefront for free."
+        },
+        {
+          "q": "How do I manage my dealership's stock with DrevoOS?",
+          "a": "Record each unit (purchase cost, recon, selling price), watch how long each car has been in stock, and see the profit on every car automatically. You no longer need Excel or WhatsApp to manage your dealer stock."
+        },
+        {
+          "q": "Is there software to record car sales and profit?",
+          "a": "Yes. DrevoOS records every sale with front gross, back gross (F&I add-ons) and handover costs, so you see the real profit on each unit."
+        },
+        {
+          "q": "How does DrevoOS track salesman commission?",
+          "a": "DrevoOS records salesman commission automatically. Every deal a salesman closes has its commission worked out without manual calculation, which suits teams with many reps."
+        },
+        {
+          "q": "Is there a system for enquiries and test drive bookings?",
+          "a": "Yes. DrevoOS has a CRM that handles enquiries from every source (WhatsApp, walk-in, Mudah, Carlist) and a test drive booking system, so every appointment and lead stays organised."
+        },
+        {
+          "q": "What is a Dealer Management System (DMS) for cars?",
+          "a": "A Dealer Management System (DMS) brings stock, leads, sales, documents and reports into one system. DrevoOS is a DMS built specifically for used car dealers in Malaysia."
+        },
+        {
+          "q": "What is the best app for Malaysian used car dealers?",
+          "a": "DrevoOS is a purpose-built used car dealer software Malaysia. It combines car inventory management Malaysia, a car dealer CRM Malaysia, salesman commission tracking, F&I and revenue analytics — designed for local workflows like Puspakom B5/B7, JPJ pindah milik and HP financing."
+        },
+        {
+          "q": "Is there a DMS for used car dealers in Malaysia?",
+          "a": "Yes. DrevoOS is a used car DMS Malaysia (dealer management system) and car dealer management app Malaysia built for independent dealers. It replaces spreadsheets with one system for stock, leads, sales, documents and reporting."
+        },
+        {
+          "q": "How do I manage my car dealer inventory in Malaysia?",
+          "a": "Use a car inventory management Malaysia tool like DrevoOS: log each unit's purchase, recon and asking price, track days-in-stock, and get automatic per-unit profit. It is faster and far more accurate than a manual stock list or WhatsApp."
+        }
+      ]
     }
   },
   "push": {
@@ -6065,5 +6122,19 @@
     "disclaimer": "This deal sheet is an estimate prepared for the named buyer and is not a contract of sale. Financing figures, road tax and insurance are estimates only and subject to bank approval and final verification. Prices are valid for the period stated above and subject to vehicle availability.",
     "validUntil": "Valid until {{date}}",
     "generated": "Generated {{date}}"
+  },
+  "pl": {
+    "titleTag": "Plans & Pricing | Drevo",
+    "metaDesc": "Sell cars on Drevo. Free for individual salesmen, Premium from RM35/month (founding price), dealer plans from RM299/month with a 14-day free trial.",
+    "h1": "Pick how you sell",
+    "sub": "Change plan later without losing your cars or your leads.",
+    "salesTitle": "For individual salesmen and agents",
+    "salesBlurb": "You sell cars yourself, under your own name. Your cars go live on the marketplace and buyers come straight to you.",
+    "dealerTitle": "For dealerships",
+    "dealerBlurb": "You run a lot and a team: the dealer dashboard, a shared lead pipeline, stock and profit, and seats for your salesmen.",
+    "notSelling": "Not selling anything?",
+    "justBuy": "I'm just here to buy a car",
+    "busy": "One moment…",
+    "free": "Browsing, saving and messaging sellers are free and need no plan."
   }
 }

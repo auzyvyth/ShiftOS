@@ -19,9 +19,6 @@ import { OG_IMAGES } from "../config/ogImages";
 // Keyword-dense meta, schema markup and an FAQ block so DrevoOS surfaces for the
 // vocabulary Malaysian used-car dealers actually search (BM/Manglish first), and
 // so AI answer engines can extract clean Q&A passages.
-const SEO_DESC =
-  "DrevoOS ialah software dealer kereta Malaysia & used car DMS untuk urus stok kereta terpakai, lead CRM, rekod jualan dan komisen salesman. Sistem urus stok kereta terpakai untuk dealer & salesman — mula percuma.";
-
 const SEO_KEYWORDS = [
   "app urus stok kereta", "sistem urus stok kereta terpakai", "software rekod jualan kereta",
   "app untuk dealer kereta terpakai", "cara urus stok kereta dealer", "software dealer kereta Malaysia",
@@ -31,57 +28,6 @@ const SEO_KEYWORDS = [
   "used car dealer software Malaysia", "car dealer management app Malaysia", "car inventory management Malaysia",
   "used car DMS Malaysia", "car dealer CRM Malaysia", "salesman commission tracking car dealer",
 ].join(", ");
-
-const FAQS = [
-  {
-    q: "Apa itu DrevoOS?",
-    a: "DrevoOS ialah sistem urus stok kereta terpakai (used car DMS Malaysia) yang direka khas untuk dealer kereta di Malaysia. Ia satu app urus stok kereta dan app untuk dealer kereta terpakai yang menggabungkan CRM lead, rekod jualan, komisen salesman dan analitik keuntungan dalam satu platform.",
-  },
-  {
-    q: "Berapa harga DrevoOS?",
-    a: "Harga DrevoOS bermula RM0 untuk Salesman Lite (percuma) dan RM35/bulan untuk Salesman Premium. Untuk dealer: Dealer Starter RM299/bulan, Dealer Growth RM599/bulan dan Dealer Pro RM1,199/bulan. Ia software dealer kereta murah berbanding kos rekod manual Excel atau upah kakitangan tambahan.",
-  },
-  {
-    q: "Adakah DrevoOS sesuai untuk dealer kecil?",
-    a: "Ya. DrevoOS sesuai untuk dealer kereta terpakai kecil dan besar. Dealer kecil boleh mula dengan pelan Dealer Starter RM299/bulan, manakala salesman individu boleh guna Salesman Lite percuma — sebuah app salesman kereta Malaysia untuk urus listing, lead dan komisen sendiri.",
-  },
-  {
-    q: "Boleh ke guna DrevoOS dengan Mudah dan Carlist?",
-    a: "Boleh. DrevoOS melengkapkan Mudah dan Carlist, bukan menggantikannya. Anda urus stok, lead dan jualan dalam DrevoOS dan masih boleh iklan di Mudah atau Carlist. Setiap dealer juga dapat storefront Drevo sendiri secara percuma.",
-  },
-  {
-    q: "Macam mana cara urus stok kereta dealer guna DrevoOS?",
-    a: "Cara urus stok kereta terpakai Malaysia dengan DrevoOS: rekod setiap unit (kos beli, recon, harga jual), pantau umur stok, dan lihat keuntungan setiap kereta secara automatik. Anda tak perlu lagi Excel atau WhatsApp untuk cara urus stok kereta dealer.",
-  },
-  {
-    q: "Ada tak software rekod jualan kereta dan keuntungan?",
-    a: "Ada. DrevoOS ialah software rekod jualan kereta dan app rekod keuntungan jual kereta. Setiap jualan direkod dengan front gross, back gross (F&I add-on) dan kos handover, jadi anda nampak untung sebenar setiap unit.",
-  },
-  {
-    q: "Macam mana DrevoOS buat rekod komisen salesmen kereta?",
-    a: "DrevoOS buat rekod komisen salesmen kereta secara automatik (salesman commission tracking car dealer). Setiap deal yang ditutup salesman dikira komisennya tanpa kira manual — sesuai untuk app salesmen kereta dengan ramai rep.",
-  },
-  {
-    q: "Ada sistem untuk urus enquiry dan booking test drive?",
-    a: "Ya. DrevoOS ada CRM untuk cara urus enquiry kereta dari semua sumber (WhatsApp, walk-in, Mudah, Carlist) dan sistem booking test drive kereta supaya setiap appointment dan lead terurus rapi.",
-  },
-  {
-    q: "Apa itu Dealer Management System (DMS) untuk kereta?",
-    a: "Dealer Management System (DMS) ialah sistem jualan kereta Malaysia yang menyatukan stok, lead, jualan, dokumen dan laporan. DrevoOS ialah software dealer kereta Malaysia jenis DMS yang dibina khas untuk dealer kereta terpakai.",
-  },
-  {
-    q: "What is the best app for Malaysian used car dealers?",
-    a: "DrevoOS is a purpose-built used car dealer software Malaysia. It combines car inventory management Malaysia, a car dealer CRM Malaysia, salesman commission tracking, F&I and revenue analytics — designed for local workflows like Puspakom B5/B7, JPJ pindah milik and HP financing.",
-  },
-  {
-    q: "Is there a DMS for used car dealers in Malaysia?",
-    a: "Yes. DrevoOS is a used car DMS Malaysia (dealer management system) and car dealer management app Malaysia built for independent dealers. It replaces spreadsheets with one system for stock, leads, sales, documents and reporting.",
-  },
-  {
-    q: "How do I manage my car dealer inventory in Malaysia?",
-    a: "Use a car inventory management Malaysia tool like DrevoOS: log each unit's purchase, recon and asking price, track days-in-stock, and get automatic per-unit profit. It is faster and far more accurate than a manual stock list or WhatsApp.",
-  },
-];
 
 const SOFTWARE_LD = {
   "@context": "https://schema.org",
@@ -121,16 +67,6 @@ const SOFTWARE_LD = {
       "https://tiktok.com/@xdrive.my",
     ],
   },
-};
-
-const FAQ_LD = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: FAQS.map((f) => ({
-    "@type": "Question",
-    name: f.q,
-    acceptedAnswer: { "@type": "Answer", text: f.a },
-  })),
 };
 
 // ─── Styles ─────────────────────────────────────────────────────────────────
@@ -702,6 +638,14 @@ function PathChooser({ track, setTrack }) {
 export default function ShiftOSPage() {
   const { t, i18n } = useTranslation();
   const isEn = i18n.language.startsWith("en");
+  // Title, description and FAQ follow the language (I18N-5); the FAQ schema is built from the same list the page shows.
+  const SEO_DESC = t("shiftos.faq.desc");
+  const FAQS = t("shiftos.faq.items", { returnObjects: true });
+  const FAQ_LD = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
   const toggleLang = () => i18n.changeLanguage(isEn ? "ms" : "en");
   const featRef    = useRef(null);
   const pricingRef = useRef(null);
@@ -720,7 +664,6 @@ export default function ShiftOSPage() {
     const s = document.createElement("style");
     s.textContent = STYLES;
     document.head.appendChild(s);
-    document.title = "DrevoOS — The Dealer Management System for Malaysian Car Dealers";
     return () => { document.head.removeChild(s); };
   }, []);
 
@@ -750,13 +693,15 @@ export default function ShiftOSPage() {
   return (
     <div className="sos">
       <Helmet>
-        <title>DrevoOS — Software Dealer Kereta Malaysia | Used Car DMS &amp; Sistem Urus Stok Kereta</title>
+        <html lang={isEn ? "en" : "ms"} />
+        <title>{t("shiftos.faq.title_tag")}</title>
         <meta name="description" content={SEO_DESC} />
         <meta name="keywords" content={SEO_KEYWORDS} />
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
         <link rel="canonical" href="https://drevo.my/shiftos" />
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="DrevoOS — Software Dealer Kereta Malaysia (Used Car DMS)" />
+        <meta property="og:title" content={t("shiftos.faq.og_title")} />
+        <meta property="og:locale" content={isEn ? "en_MY" : "ms_MY"} />
         <meta property="og:description" content={SEO_DESC} />
         <meta property="og:url" content="https://drevo.my/shiftos" />
         <meta property="og:site_name" content="DrevoOS by Drevo" />
@@ -765,7 +710,7 @@ export default function ShiftOSPage() {
         <meta property="og:image:height" content="630" />
         <meta name="twitter:image" content={OG_IMAGES.dealers} />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="DrevoOS — Used Car Dealer Software Malaysia" />
+        <meta name="twitter:title" content={t("shiftos.faq.og_title")} />
         <meta name="twitter:description" content={SEO_DESC} />
         <script type="application/ld+json">{JSON.stringify(SOFTWARE_LD)}</script>
         <script type="application/ld+json">{JSON.stringify(FAQ_LD)}</script>
@@ -1023,9 +968,9 @@ export default function ShiftOSPage() {
           <Reveal>
             <div style={{ textAlign: "center", marginBottom: 36 }}>
               <p className="sos-kicker" style={{ marginBottom: 18 }}><b>05</b> FAQ</p>
-              <h2 className="sos-h" style={{ fontSize: 50, marginBottom: 12 }}>Soalan Lazim</h2>
+              <h2 className="sos-h" style={{ fontSize: 50, marginBottom: 12 }}>{t("shiftos.faq.title")}</h2>
               <p className="sos-sub">
-                Soalan biasa tentang DrevoOS — software dealer kereta Malaysia dan sistem urus stok kereta terpakai untuk dealer &amp; salesman.
+                {t("shiftos.faq.sub")}
               </p>
             </div>
           </Reveal>
