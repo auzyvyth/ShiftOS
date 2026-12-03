@@ -10,8 +10,8 @@ import ShotGuide, { StandMap, standPoint } from "./ShotGuide";
 import { shotFileName } from "../../utils/photoTags";
 import { useCamera } from "./useCamera";
 import {
-  CHAPTERS, planFor, emptyState, shotDone, shotState, requiredLeft, canFinish, chapterProgress, nextShot,
-  buildResult, toDraft, cleanPlate, plateOk, plateLooksUsual, vinOk,
+  CHAPTERS, SHOTS, planFor, emptyState, shotDone, shotState, requiredLeft, canFinish, chapterProgress, nextShot,
+  buildResult, toDraft, cleanPlate, plateOk, plateLooksUsual, vinOk, shotUrls,
 } from "../../utils/shotPlan";
 import { TYRE_POSITIONS, TYRE_BRANDS, normalizeSize, sizeProblem, parseDot, ageLabel } from "../../utils/tyres";
 
@@ -30,6 +30,7 @@ const draftKey = (uid) => `shoot_draft_${uid}`;
 const POPULAR = ["Proton", "Perodua", "Toyota", "Honda", "Mazda", "Nissan", "BMW", "Mercedes-Benz"];
 const ALL_BRANDS = Object.keys(CAR_DATA).sort();
 const DATA_KINDS = ["plate", "vin", "odo", "tyre"];
+const SHOTS_BY_ID = Object.fromEntries(SHOTS.map((x) => [x.id, x]));
 
 const btn = "w-full rounded-xl py-3 text-center font-semibold text-sm transition-colors";
 const btnRed = `${btn} bg-red-600 text-white active:bg-red-700`;
@@ -86,7 +87,13 @@ function Pick({ label, value, onPick, popular, all, moreLabel }) {
   );
 }
 
-export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto, dbTyres }) {
+// EDIT MODE (SHOOT-EDIT, owner 2026-12-03): `seed` = a state built from the form (shotPlan.js
+// seedFromForm). It opens on the list (or straight on `startAt`), a tap on a shot retakes it, a tap on a
+// plate / mileage / tyre fixes what was typed, and Save hands back `{ edit: true, shotUrls, newFlaws }`
+// for CarForm to swap in place. No draft is read or written, and missing required shots never block a
+// save: the form has its own photo minimum.
+export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto, dbTyres, seed, startAt }) {
+  const editing = !!seed;
   const { t } = useTranslation();
   const tr = (k, o) => t(`shoot.${k}`, o);
   useModalHistory(true, onClose);
@@ -96,11 +103,18 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
     return () => { document.body.style.overflow = prev; };
   }, []);
 
-  const [st, setSt] = useState(() => emptyState("quick", defaults?.brand || "", defaults?.model || "", defaults?.year || ""));
+  const [st, setSt] = useState(() => seed || emptyState("quick", defaults?.brand || "", defaults?.model || "", defaults?.year || ""));
   const stRef = useRef(st);
   const commit = (fn) => { const n = fn(stRef.current); stRef.current = n; setSt(n); return n; };
-  const [screen, setScreen] = useState("start"); // start | plan | shot | fact | flaw | flawmark | review
-  const [curId, setCurId] = useState(null);
+  // Edit mode opens on the list, or on the shot the seller tapped "Retake" on in the form.
+  const startShot = editing && startAt ? SHOTS_BY_ID[startAt] : null;
+  const [screen, setScreen] = useState(() => {
+    if (!editing) return "start";
+    if (!startShot) return "plan";
+    const r = seed.shots[startShot.id] || {};
+    return DATA_KINDS.includes(startShot.kind) && (r.taken || r.factOnly) ? "fact" : "shot";
+  }); // start | plan | shot | fact | flaw | flawmark | review
+  const [curId, setCurId] = useState(startShot?.id || null);
   const [up, setUp] = useState({}); // upload state per key: "up" | "err"
   const [flash, setFlash] = useState(false);
   const [flawDraft, setFlawDraft] = useState(null); // { id, thumb }
@@ -116,6 +130,7 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
 
   // ---- draft ------------------------------------------------------------
   const [draft, setDraft] = useState(() => {
+    if (editing) return null;
     try {
       const d = JSON.parse(localStorage.getItem(draftKey(uid)) || "null");
       if (d && d.state && Date.now() - d.savedAt < DRAFT_TTL && Object.keys(d.state.shots || {}).length) return d;
@@ -123,7 +138,7 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
     return null;
   });
   useEffect(() => {
-    if (screen === "start" && !Object.keys(st.shots).length) return;
+    if (editing || (screen === "start" && !Object.keys(st.shots).length)) return;
     try { localStorage.setItem(draftKey(uid), JSON.stringify(toDraft(st))); } catch (_) { /* full or blocked */ }
   }, [st, screen, uid]);
   useEffect(() => () => Object.values(thumbs.current).forEach((u) => URL.revokeObjectURL(u)), []);
@@ -155,6 +170,7 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
     setScreen(DATA_KINDS.includes(shot.kind) && (r.taken || r.factOnly) ? "fact" : "shot");
   };
   const goNext = (fromId) => {
+    if (editing) { setScreen("plan"); return; } // a fix is one shot: back to the list, never a walk
     const nx = nextShot(plan, stRef.current, fromId);
     if (nx) openShot(nx.id); else setScreen("review");
   };
@@ -207,7 +223,8 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
   };
   const onNativeFile = (e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onCaptured(f); };
   const skip = () => { patchShot(cur.id, { skipped: true }); goNext(cur.id); };
-  const retake = () => { patchShot(cur.id, { taken: false, url: undefined, factOnly: false }); setScreen("shot"); };
+  // Editing keeps the old photo until the new one is taken, so backing out of the camera loses nothing.
+  const retake = () => { if (editing) { setScreen("shot"); return; } patchShot(cur.id, { taken: false, url: undefined, factOnly: false }); setScreen("shot"); };
 
   const inflight = Object.values(up).filter((v) => v === "up").length;
   const failed = Object.entries(up).filter(([, v]) => v === "err").map(([k]) => k);
@@ -219,7 +236,12 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
   });
   const left = requiredLeft(plan, st);
   const finish = () => {
-    if (!canFinish(plan, stRef.current) || inflight || failed.length) return;
+    if (inflight || failed.length) return;
+    if (editing) {
+      onDone({ ...buildResult(plan, stRef.current), edit: true, shotUrls: shotUrls(plan, stRef.current), newFlaws: stRef.current.flaws.map((f) => f.url).filter(Boolean) });
+      return;
+    }
+    if (!canFinish(plan, stRef.current)) return;
     const res = buildResult(plan, stRef.current);
     try { localStorage.removeItem(draftKey(uid)); } catch (_) { /* ignore */ }
     onDone(res);
@@ -227,6 +249,8 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
 
   // ---- pieces -----------------------------------------------------------
   const label = (id) => tr(`shots.${id}`);
+  // The photo to show for a shot: the one just taken on this phone, else the uploaded one (edit mode).
+  const thumbOf = (id) => thumbs.current[id] || st.shots[id]?.url || null;
   const prog = chapterProgress(plan, st);
   const chapterBar = (curChapter) => (
     <div className="grid grid-cols-4 gap-1 px-4">
@@ -322,8 +346,11 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
     const reqTotal = plan.filter((x) => x.required).length;
     body = (
       <div className={root} style={rootStyle}>
-        {header(tr("planTitle"), () => setScreen("start"), tr("requiredOf", { done: reqTotal - left.length, total: reqTotal }))}
+        {editing
+          ? header(tr("editTitle"), onClose, "")
+          : header(tr("planTitle"), () => setScreen("start"), tr("requiredOf", { done: reqTotal - left.length, total: reqTotal }))}
         <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-1.5">
+          {editing && <p className="pt-1 text-[13px] text-neutral-400">{tr("editHint")}</p>}
           {CHAPTERS.map((c) => {
             const rows = plan.filter((x) => x.chapter === c);
             const p = prog.find((x) => x.chapter === c);
@@ -337,8 +364,9 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
                   {rows.map((x) => {
                     const s = shotState(x, st);
                     return (
-                      <button key={x.id} type="button" onClick={() => openShot(x.id)} className={`w-full flex items-center justify-between gap-2 rounded-lg bg-neutral-900 px-3 py-2.5 text-left text-[13.5px] ${nx?.id === x.id ? "ring-2 ring-white" : ""}`}>
+                      <button key={x.id} type="button" onClick={() => openShot(x.id)} className={`w-full flex items-center justify-between gap-2 rounded-lg bg-neutral-900 px-3 py-2.5 text-left text-[13.5px] ${!editing && nx?.id === x.id ? "ring-2 ring-white" : ""}`}>
                         <span className="flex items-center gap-2 min-w-0">
+                          {editing && thumbOf(x.id) && <img src={thumbOf(x.id)} alt="" className="h-8 w-11 shrink-0 rounded object-cover" />}
                           <span className={`h-2 w-2 rounded-full shrink-0 ${s === "done" ? "bg-emerald-400" : s === "skipped" ? "bg-neutral-500" : "bg-neutral-700"}`} />
                           <span className="truncate">{label(x.id)}</span>
                         </span>
@@ -358,10 +386,16 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
           })}
         </div>
         <div className="px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-2 space-y-2">
-          {nx
+          {editing ? (() => {
+            const why = inflight ? tr("uploading", { n: inflight }) : failed.length ? tr("uploadFailed", { n: failed.length }) : "";
+            return (<>
+              {failed.length > 0 && <button type="button" className={btnGrey} onClick={retryUploads}>{tr("retry")}</button>}
+              <button type="button" disabled={!!why} className={why ? btnOff : btnRed} onClick={finish}>{why || tr("saveChanges")}</button>
+            </>);
+          })() : nx
             ? <button type="button" className={btnRed} onClick={() => openShot(nx.id)}>{tr("continueWith", { shot: label(nx.id) })}</button>
             : <button type="button" className={btnRed} onClick={() => setScreen("review")}>{tr("review")}</button>}
-          {nx && <button type="button" className={btnGrey} onClick={() => setScreen("review")}>{tr("review")}</button>}
+          {!editing && nx && <button type="button" className={btnGrey} onClick={() => setScreen("review")}>{tr("review")}</button>}
         </div>
       </div>
     );
@@ -452,7 +486,7 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
 
   // ---- FACT (what the photo shows, typed once) -----------------------------
   if (screen === "fact" && cur) {
-    const thumb = thumbs.current[cur.id];
+    const thumb = thumbOf(cur.id);
     const fileLbl = (
       <div className="flex items-center gap-3 rounded-xl bg-neutral-900 p-2.5">
         {thumb ? <img src={thumb} alt="" className="h-14 w-[74px] rounded-lg object-cover" /> : <div className="h-14 w-[74px] rounded-lg bg-neutral-800 flex items-center justify-center"><Camera size={18} className="text-neutral-500" /></div>}
@@ -539,7 +573,7 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
         {header(label(cur.id), () => setScreen("plan"), "")}
         <div className="flex-1 overflow-y-auto px-4 pb-4 space-y-3">{fileLbl}{inner}</div>
         <div className="px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-2">
-          <button type="button" disabled={!done} className={done ? btnRed : btnOff} onClick={() => goNext(cur.id)}>{tr("next")}</button>
+          <button type="button" disabled={!done} className={done ? btnRed : btnOff} onClick={() => goNext(cur.id)}>{editing ? tr("done") : tr("next")}</button>
         </div>
       </div>
     );

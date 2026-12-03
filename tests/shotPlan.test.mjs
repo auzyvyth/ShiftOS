@@ -119,3 +119,39 @@ import("../src/utils/photoTags.js").then(({ chapterOfShot, shotIdOf, shotFileNam
   assert.equal(g[0].items[0].index, 2, "keeps the photo's place in the full list");
   console.log("shotPlan: ok");
 });
+
+// ---- SHOOT-EDIT: reopen a finished shoot from the form --------------------
+{
+  const { seedFromForm, formHasShoot, shotUrls, mergeShootImages } = await import("../src/utils/shotPlan.js");
+  const { shotIdOf } = await import("../src/utils/photoTags.js");
+  const u = (id, n = 1) => `https://x.supabase.co/storage/v1/object/public/car-images/u/shot-${id}-${n}.jpg`;
+  const form = {
+    brand: "Proton", model: "X50", year: "2022", plate_number: "wxy 1234", vin_number: "", mileage: "48210",
+    images: [u("ext_front_l34"), "https://x/plain.jpg", u("ext_front"), u("flaw", 9), u("tyre_fl")],
+    tyres: { fl: { brand: "Michelin", size: "205/55R16", dot: "2423" }, fr: { brand: "Michelin", size: "205/55R16", dot: "2423" } },
+    damageMap: [{ x: 1, y: 2, v: 2 }],
+  };
+  const st = seedFromForm(form, shotIdOf);
+  assert.equal(st.tier, "full");
+  assert.equal(st.shots.ext_front.url, u("ext_front"));
+  assert.ok(st.shots.plate.factOnly && !st.shots.vin, "plate fact counts, empty VIN does not");
+  assert.equal(st.f.mileage, "48210");
+  assert.ok(st.shots.tyre_fr.factOnly && !st.shots.tyre_fr.taken, "typed tyre with no photo can be fixed");
+  assert.deepEqual(st.damageMap, form.damageMap);
+  assert.ok(!Object.keys(st.shots).includes("flaw"), "flaw photos are not a shot");
+  assert.ok(formHasShoot(form, shotIdOf) && !formHasShoot({ images: ["https://x/a.jpg"] }, shotIdOf));
+  assert.ok(formHasShoot({ images: [], tyres: { fl: { brand: "Toyo" } } }, shotIdOf));
+  // retake the front: same place in the list, nothing else moves; a first-time shot goes on the end
+  const plan = planFor("full");
+  st.shots.ext_front = { taken: true, url: u("ext_front", 2) };
+  st.shots.int_dash = { taken: true, url: u("int_dash", 3) };
+  const merged = mergeShootImages(form.images, shotUrls(plan, st), [u("flaw", 10)], shotIdOf);
+  assert.deepEqual(merged, [u("ext_front_l34"), "https://x/plain.jpg", u("ext_front", 2), u("flaw", 9), u("tyre_fl"), u("int_dash", 3), u("flaw", 10)]);
+  // a retake started and abandoned (no url) keeps the old photo
+  const st2 = seedFromForm(form, shotIdOf);
+  st2.shots.ext_front = { taken: false };
+  assert.deepEqual(mergeShootImages(form.images, shotUrls(plan, st2), [], shotIdOf), form.images);
+  // never past 30
+  assert.equal(mergeShootImages(Array.from({ length: 30 }, (_, i) => `https://x/${i}.jpg`), { int_dash: u("int_dash") }, [], shotIdOf).length, 30);
+}
+console.log("shotPlan edit: ok");
