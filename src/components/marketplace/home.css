@@ -158,7 +158,8 @@
   .hm-head h2.hm-ul::after { width: 44px; height: 3px; }
   .hm-all { font-size: 15px; gap: 8px; }
   .hm-all svg { width: 18px; height: 18px; }
-  .hm-cats { gap: 12px; padding-top: 16px; max-width: 50%; }
+  /* One row on desktop (owner, 2026-12-04): as many equal columns as tiles, full content width so six still fit. */
+  .hm-cats { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; padding-top: 16px; }
   .hm-cat { height: 96px; border-radius: 14px; font-size: 14px; padding-bottom: 10px; }
   .hm-cars { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; padding-top: 16px; }
   .hm-trust { padding: 20px 10px; border-radius: 14px; }
