@@ -290,6 +290,13 @@ tyre) the seller types that fact right there, so the form is half filled when th
   is a second migration built from the LIVE view definition (the older file is stale), plus the car page row.
 - Open owner calls: (1) keep data shots privately for review, or discard after filling; (2) tyres public on the car page (leaning yes).
 - Check before ship: the re-encode in `compressImage.js` strips EXIF GPS (believed, not verified).
+- **Phase 0 BUILT 2026-12-03, not on staging:** `src/components/shoot/` (ShootFlow, useCamera, ShotGuide), `src/utils/shotPlan.js`, `tyres.js`,
+  `uploadCarPhoto.js`; CarForm Photos step has "Shoot with guide" (new listings only). Quick = 15 required shots, Full = + 14 optional.
+  Tested: `npm run test:tyres test:shot`, plus a Playwright walk with a fake camera (13 uploads, plate + VIN photos never uploaded).
+  Tyre shots + the `tyres` save stay OFF until `DB_TYRES = true` in `src/utils/tyres.js`, flipped the night `20261203d` is applied (same release).
+  Known: VIN decode auto-runs only for Premium; no per-flaw note (DamageMap marks have none); photos still uploading are lost if the flow is
+  closed; the camera screen needs landscape (portrait shows "turn sideways"). Not yet tried on a real phone: do that before shipping.
+  Canvas re-encode in capture strips EXIF GPS for camera shots; `compressImageFile` fallback on error may keep it.
 
 ## DMS-AUDIT: dealer dashboard audit (2026-11-08) - read this, it is short
 **Restructure plan + 2026-11-09 handoff: `docs/DEALER_DASHBOARD_PLAN.md`** (15 tabs -> 6, duplicates, broken links; branch `ccr-10f2178f-k01t0b` not on staging; team-health migration `20261110a` queued).

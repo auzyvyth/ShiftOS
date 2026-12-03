@@ -1,0 +1,98 @@
+// SHOOT-1 shot list rules. Run: npm run test:shot
+import assert from "node:assert/strict";
+import { planFor, requiredIds, emptyState, shotDone, shotState, requiredLeft, canFinish, chapterProgress, nextShot, buildResult, toDraft, cleanPlate, plateOk, plateLooksUsual, vinOk, mileageOk, CHAPTERS } from "../src/utils/shotPlan.js";
+
+const quick = planFor("quick");
+const full = planFor("full");
+
+// The agreed counts: 15 required, 14 optional more in Full, same required list in both tiers.
+assert.equal(quick.length, 15);
+assert.equal(full.length, 29);
+assert.equal(requiredIds(full).length, 15);
+assert.deepEqual(requiredIds(quick), requiredIds(full));
+assert.ok(quick.every((x) => x.required), "Quick has no optional shot");
+// Without the tyres column live there are no tyre shots and 11 required
+assert.equal(planFor("quick", { tyres: false }).length, 11);
+assert.equal(planFor("full", { tyres: false }).length, 25);
+// by chapter: exterior 7 + interior 3 + mechanical 5
+const byChap = (p) => Object.fromEntries(CHAPTERS.map((c) => [c, p.filter((x) => x.chapter === c).length]));
+assert.deepEqual(byChap(quick), { exterior: 7, interior: 3, mechanical: 5, flaws: 0 });
+// ids are unique, the first shot is the hero
+assert.equal(new Set(full.map((x) => x.id)).size, full.length);
+assert.equal(quick[0].id, "ext_front_l34");
+// plate and VIN photos are never public; everything else is
+assert.deepEqual(full.filter((x) => !x.public).map((x) => x.id).sort(), ["plate", "vin"]);
+
+// field rules
+assert.equal(cleanPlate("  wxy  1234 "), "WXY 1234");
+assert.ok(plateOk("W 1") && !plateOk("W") && !plateOk(""));
+assert.ok(plateLooksUsual("WXY 1234") && plateLooksUsual("VBA1234A") && !plateLooksUsual("HELLO"));
+assert.ok(vinOk("JTNGW3DH8K8012345"), "17-char VIN");
+assert.ok(!vinOk("JTNGW3DH8K801234"), "16 chars");
+assert.ok(!vinOk("JTNGW3DH8K8012I45"), "contains I");
+assert.ok(mileageOk("48,210") && mileageOk("0") && !mileageOk("") && !mileageOk("abc") && !mileageOk("1234567"));
+
+// a data shot needs its fact: photo alone is not enough
+const st = emptyState("quick", "Toyota", "Alphard");
+const odo = quick.find((x) => x.id === "int_odo");
+st.shots.int_odo = { taken: true };
+assert.equal(shotDone(odo, st), false, "photo without mileage");
+st.f.mileage = "48210";
+assert.equal(shotDone(odo, st), true);
+// tyre: brand + size + DOT (or "cannot read")
+const tyre = quick.find((x) => x.id === "tyre_fl");
+st.shots.tyre_fl = { taken: true };
+st.f.tyres.fl = { brand: "Michelin", size: "205/55R16", dot: "" };
+assert.equal(shotDone(tyre, st), false);
+st.f.tyres.fl.dotUnreadable = true;
+assert.equal(shotDone(tyre, st), true);
+// a required shot cannot be skipped into done
+const front = quick.find((x) => x.id === "ext_front");
+st.shots.ext_front = { skipped: true };
+assert.equal(shotDone(front, st), false);
+assert.equal(shotState(front, st), "todo");
+// an optional one can
+const rear = full.find((x) => x.id === "int_rear_seats");
+st.shots.int_rear_seats = { skipped: true };
+assert.equal(shotState(rear, st), "skipped");
+
+// finishing needs every required shot, and nothing else
+const st2 = emptyState("full", "Toyota", "Alphard");
+assert.equal(canFinish(full, st2), false);
+assert.equal(requiredLeft(full, st2).length, 15);
+for (const x of full.filter((y) => y.required)) st2.shots[x.id] = { taken: true, url: `https://x/${x.id}.jpg` };
+st2.f = { plate: "wxy 1234", vin: "jtngw3dh8k8012345", mileage: "48,210", tyres: Object.fromEntries(["fl", "fr", "rl", "rr"].map((p) => [p, { brand: "Michelin", size: "205/55R16", dot: "2424" }])) };
+assert.equal(canFinish(full, st2), true);
+assert.equal(nextShot(full, st2), full.find((x) => !x.required && !st2.shots[x.id]), "next is the first optional left");
+
+// result: public photos in plan order, never the plate or VIN photo, flaws last
+st2.flaws = [{ url: "https://x/flaw1.jpg" }, { url: "" }];
+const res = buildResult(full, st2);
+assert.equal(res.images[0], "https://x/ext_front_l34.jpg");
+assert.ok(!res.images.some((u) => /plate|vin/.test(u)), "plate / VIN photo never public");
+assert.equal(res.images.at(-1), "https://x/flaw1.jpg");
+assert.equal(res.plate_number, "WXY 1234");
+assert.equal(res.vin_number, "JTNGW3DH8K8012345");
+assert.equal(res.mileage, "48210");
+assert.deepEqual(res.tyres.fl, { brand: "Michelin", size: "205/55R16", dot: "2424" });
+
+// progress
+const prog = chapterProgress(full, st2);
+assert.equal(prog[0].required, 7);
+assert.equal(prog[0].requiredDone, 7);
+assert.equal(prog[0].finished, false, "optional exterior shots still open");
+
+// draft: URLs and typed facts survive, un-uploaded photos do not
+const st3 = emptyState("quick");
+st3.shots.ext_front = { taken: true };                       // never uploaded
+st3.shots.ext_side_l = { taken: true, url: "https://x/a.jpg" };
+st3.shots.plate = { taken: true };
+st3.f.plate = "WXY 1234";
+const d = toDraft(st3);
+assert.equal(d.state.shots.ext_front.taken, undefined);
+assert.equal(d.state.shots.ext_side_l.url, "https://x/a.jpg");
+assert.equal(d.state.shots.plate.factOnly, true);
+const back = d.state;
+assert.equal(shotDone(quick.find((x) => x.id === "plate"), back), true, "plate fact alone counts after a restore");
+assert.equal(shotDone(quick.find((x) => x.id === "ext_front"), back), false, "retake the photo that never uploaded");
+console.log("shotPlan: ok");

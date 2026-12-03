@@ -30,6 +30,7 @@ Applied state of migrations is NOT in git: check the live DB (`to_regclass`, `pg
 | Seller Pro | "Coming soon" interest card on /plans only, RM200 placeholder, WhatsApp CTA | `src/utils/plans.js` (`withPro`), `PLAN_CONFIG.salesman_full.proPrice` | Never turn the button into "Buy" before the feature works (CPA 1999 s.10) |
 | Car band / business card | Premium page top: big front car on a ring, price + Explore, seller card dark | `components/agent/site/` | Sizes are the owner's marked edges; check phone AND desktop |
 | LANG-1 | Every Lite + Premium screen in English and Malay | `src/i18n/` (`config.js`, `locales/en.json`, `locales/ms.json`) | A new string goes in BOTH files. en is the fallback and ships in the entry bundle, ms is its own chunk. Still English only: the public seller page `components/agent/*`, plan feature lines, buyer chat, legal text (on purpose), Live presenter (own switch, `liveCopy.js`) |
+| SHOOT-1 | Guided photo flow: shot list, plate / VIN / odometer / tyre facts typed beside each shot, fills CarForm | `components/shoot/`, `utils/shotPlan.js`, `utils/tyres.js`, `utils/uploadCarPhoto.js`, `npm run test:shot test:tyres` | Plate + VIN photos are discarded, never uploaded. Tyres are gated by `DB_TYRES` until migration `20261203d` is applied. Strings under `shoot.*` in en + ms |
 
 ## Public site and marketing
 
