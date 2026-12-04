@@ -282,35 +282,43 @@ export default function PageLook({ dark = false }) {
       .ap--pro .pc-link { background: var(--on-ink); color: var(--ink-inv); border-radius: var(--r-btn); font-family: var(--wide); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
       .ap--pro .pc-fine, .ap--pro .pc-fine[style] { color: var(--t3); }
       .ap--pro .pc-none { color: var(--t1); }
-      /* ---------- Recon stock (RECON-PAGE P0): a ruled ledger, no boxes. Photos are the only shaped objects. ---------- */
-      .ap--pro .rc { margin-top: 40px; }
-      .ap--pro .rc-eyebrow { font-family: var(--wide); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--t3); margin: 0; }
+      /* ---------- Recon stock (RECON-PAGE P0): a ruled ledger, no boxes. Photos are the only shaped objects, square corners. ---------- */
+      .ap--pro .rc { margin-top: 64px; }
+      .ap--pro .rc-eyebrow { font-family: var(--wide); font-size: 10.5px; font-weight: 400; letter-spacing: .16em; text-transform: uppercase; color: var(--t3); margin: 0; }
       .ap--pro .rc-eyebrow span { color: var(--t2); margin-left: 6px; }
-      .ap--pro .rc-title { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: .01em; color: var(--t1); margin: 8px 0 0; }
-      .ap--pro .rc-sub { font-size: 13.5px; line-height: 1.5; color: var(--t2); margin: 8px 0 0; max-width: 56ch; }
-      .ap--pro .rc-claim { font-size: 12px; color: var(--t3); margin: 6px 0 0; }
-      .ap--pro .rc-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 34px 28px; margin-top: 22px; }
-      @media (min-width: 640px) { .ap--pro .rc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-      @media (min-width: 1100px) { .ap--pro .rc-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      .ap--pro .rc-title { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(34px, 6vw, 56px); line-height: .95; letter-spacing: .02em; text-transform: uppercase; color: var(--t1); margin: 12px 0 10px; }
+      .ap--pro .rc-sub { font-size: 14px; line-height: 1.5; color: var(--t2); margin: 0; max-width: 560px; }
+      .ap--pro .rc-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px 0; margin-top: 32px; }
+      @media (min-width: 720px) { .ap--pro .rc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 52px 40px; } }
+      @media (min-width: 1000px) { .ap--pro .rc-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
       .ap--pro .rc-row { display: block; color: inherit; text-decoration: none; min-width: 0; }
-      .ap--pro .rc-ph { position: relative; aspect-ratio: 4 / 3; background: var(--k1); border-radius: 4px; overflow: hidden; }
-      .ap--pro .rc-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-      .ap--pro .rc-no { position: absolute; left: 0; top: 0; padding: 4px 8px; font-family: var(--bold); font-weight: 700; font-size: 11px; background: var(--ink); color: var(--on-ink); }
-      .ap--pro .rc-name { font-family: var(--bold); font-weight: 700; font-size: 15px; line-height: 1.3; color: var(--t1); margin: 12px 0 0; }
-      .ap--pro .rc-led { display: grid; grid-template-columns: 1fr 1.35fr 1fr; margin-top: 12px; border-top: 1px solid var(--line2); border-bottom: 1px solid var(--line); }
-      .ap--pro .rc-led > div { padding: 10px 0 11px 12px; border-left: 1px solid var(--line); min-width: 0; }
+      .ap--pro .rc-ph { position: relative; aspect-ratio: 4 / 3; background: var(--k2); border-radius: 0; overflow: hidden; }
+      .ap--pro .rc-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .ap--pro .rc-no { position: absolute; left: 0; top: 0; padding: 5px 9px; font-family: var(--bold); font-weight: 700; font-size: 11px; background: var(--ink); color: var(--on-ink); }
+      .ap--pro .rc-name { font-family: var(--bold); font-weight: 700; font-size: 15px; line-height: 1.3; color: var(--t1); margin: 14px 0 0; }
+      .ap--pro .rc-name span { display: block; margin-top: 2px; font-weight: 500; font-size: 12.5px; color: var(--t3); }
+      .ap--pro .rc-led { display: grid; grid-template-columns: 1fr 1.35fr 1fr; margin-top: 14px; border-top: 1px solid var(--line2); border-bottom: 1px solid var(--line); }
+      .ap--pro .rc-led > div { padding: 11px 0 12px 14px; border-left: 1px solid var(--line); min-width: 0; }
       .ap--pro .rc-led > div:first-child { padding-left: 0; border-left: 0; }
-      .ap--pro .rc-led span { display: block; font-family: var(--wide); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--t3); }
-      .ap--pro .rc-led b { display: block; white-space: nowrap; margin-top: 7px; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 26px; line-height: 1; color: var(--t1); font-variant-numeric: tabular-nums; }
-      .ap--pro .rc-led .rc-g b { font-size: 40px; }
-      .ap--pro .rc-led small { font-size: 14px; color: var(--t2); }
-      .ap--pro .rc-led i { display: block; font-style: normal; font-size: 11px; color: var(--t2); margin-top: 3px; }
-      .ap--pro .rc-none { font-family: var(--body, inherit); font-size: 12px; letter-spacing: 0; color: var(--t3); }
-      .ap--pro .rc-pr { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 12px; }
-      .ap--pro .rc-pr b { font-family: var(--bold); font-weight: 700; font-size: 20px; color: var(--t1); font-variant-numeric: tabular-nums; }
-      .ap--pro .rc-st { font-size: 11px; color: var(--t2); display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-      .ap--pro .rc-st i { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+      .ap--pro .rc-led > div > span:first-child { display: block; font-family: var(--bold); font-weight: 700; font-size: 10px; line-height: 1; letter-spacing: .16em; text-transform: uppercase; color: var(--t3); }
+      .ap--pro .rc-led b { display: block; white-space: nowrap; margin-top: 7px; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 28px; line-height: 1; letter-spacing: .02em; color: var(--t1); font-variant-numeric: tabular-nums; }
+      .ap--pro .rc-led .rc-g b { font-size: 44px; margin-top: 4px; }
+      .ap--pro .rc-led > div:last-child b { font-family: var(--bold); font-weight: 700; font-size: 16px; letter-spacing: 0; margin-top: 11px; }
+      .ap--pro .rc-led small { font-family: var(--bold); font-weight: 700; font-size: 12px; letter-spacing: .02em; color: var(--t2); }
+      .ap--pro .rc-led i { display: block; font-style: normal; font-family: var(--bold); font-weight: 700; font-size: 12px; letter-spacing: .02em; color: var(--t2); margin-top: 4px; }
+      .ap--pro .rc-led b:has(.rc-none) { margin-top: 11px !important; }
+      .ap--pro .rc-led .rc-none { font-family: var(--bold); font-weight: 500; font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--t3); margin: 0; }
+      .ap--pro .rc-pr { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 12px; min-height: 44px; }
+      .ap--pro .rc-pr b { font-family: var(--bold); font-weight: 800; font-size: 22px; line-height: 1; color: var(--t1); font-variant-numeric: tabular-nums; }
+      .ap--pro .rc-pr b small { font-size: 12px; font-weight: 700; margin-right: 3px; color: var(--t3); }
+      .ap--pro .rc-st { font-family: var(--bold); font-weight: 700; font-size: 12.5px; display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; color: #15803d; }
+      .ap--pro .rc-st.wait { color: var(--t2); }
+      .ap--pro .rc-st svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
+      .ap--pro[data-mode="dark"] .rc-st:not(.wait) { color: #4ade80; }
       .ap--pro .rc-row:hover .rc-name { text-decoration: underline; text-underline-offset: 3px; }
+      .ap--pro .rc-cta { margin-top: 64px; padding-top: 28px; border-top: 1px solid var(--line2); display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between; }
+      .ap--pro .rc-cta p { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(28px, 4.4vw, 40px); line-height: 1; letter-spacing: .02em; text-transform: uppercase; color: var(--t1); margin: 0; }
+      .ap--pro .rc-cta .ap-btn { flex: 0 0 auto; padding: 0 22px; }
       /* Apple's continuous corners where the browser can draw them (corner-shape), round corners elsewhere.
          A squircle reads smaller than a circle arc of the same radius, so the radius grows with it. */
       @supports (corner-shape: squircle) {

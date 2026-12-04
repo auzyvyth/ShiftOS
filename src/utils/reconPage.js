@@ -30,3 +30,10 @@ export function reconLedger(car) {
 export function showReconLedger(car, pageBasic) {
   return !pageBasic && isReconCar(car);
 }
+
+// "White · 2.5L · Selangor": only the parts the car has.
+export function reconSubline(car) {
+  const cc = Number(car?.engine_cc);
+  const litre = Number.isFinite(cc) && cc >= 600 ? `${(Math.round(cc / 100) / 10).toFixed(1)}L` : null;
+  return [clean(car?.colour, 20), litre, clean(car?.state, 24)].filter(Boolean).join(' \u00b7 ');
+}

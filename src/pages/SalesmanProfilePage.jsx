@@ -44,7 +44,7 @@ import { pageAccent, paletteVars } from '../utils/pageAccent';
 import { aboutFacts } from '../utils/agentAbout';
 import { applyCarOrder, brandFromParam, orderedBrands, brandName } from '../utils/liveMaths';
 import { publicPrice, HIDDEN_PRICE_CARD } from '../utils/hiddenPrice';
-import { splitRecon, reconLedger } from '../utils/reconPage';
+import { splitRecon, reconLedger, reconSubline } from '../utils/reconPage';
 import { reconCopy } from '../config/reconPageCopy';
 
 // Seller-only, so buyers never download it.
@@ -243,7 +243,7 @@ function ReconCarCard({ car, num, onClick, refSlug, copy }) {
           : <span className="ap-nophoto">No photo</span>}
         <span className="rc-no">#{num}</span>
       </div>
-      <p className="rc-name">{[car.year, car.brand, car.model, car.variant].filter(Boolean).join(' ')}</p>
+      <p className="rc-name">{[car.year, car.brand, car.model, car.variant].filter(Boolean).join(' ')}{reconSubline(car) && <span>{reconSubline(car)}</span>}</p>
       <div className="rc-led">
         <div className="rc-g"><span>{copy.colGrade}</span><b>{L.grade || none}</b>{L.interior && <i>{copy.interior} {L.interior}</i>}</div>
         <div><span>{copy.colMileage}</span><b>{L.mileage ? <>{fmt(L.mileage)}<small> km</small></> : none}</b></div>
@@ -251,10 +251,15 @@ function ReconCarCard({ car, num, onClick, refSlug, copy }) {
       </div>
       <div className="rc-pr">
         <div>
-          <b>{publicPrice(car) ? `RM ${fmt(car.selling_price)}` : HIDDEN_PRICE_CARD}</b>
+          <b>{publicPrice(car) ? <><small>RM</small>{fmt(car.selling_price)}</> : HIDDEN_PRICE_CARD}</b>
           <MonthlyLine price={publicPrice(car)} from={false} />
         </div>
-        <span className="rc-st"><i style={{ background: car.status === 'reserved' ? '#b45309' : '#15803d' }} />{car.status === 'reserved' ? 'Reserved' : 'Available'}</span>
+        <span className={`rc-st${car.status === 'reserved' ? ' wait' : ''}`}>
+          {car.status === 'reserved'
+            ? <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" /><path d="M8 5v3.4l2.2 1.3" /></svg>
+            : <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" /></svg>}
+          {car.status === 'reserved' ? copy.reserved : copy.available}
+        </span>
       </div>
     </Link>
   );
@@ -1306,13 +1311,18 @@ export default function SalesmanProfilePage() {
                 <section className="rc" aria-label={rcCopy.stockTitle} id="ap-recon">
                   <p className="rc-eyebrow">{rcCopy.stockEyebrow} <span>{reconCars.length}</span></p>
                   <h3 className="rc-title">{rcCopy.stockTitle}</h3>
-                  <p className="rc-sub">{rcCopy.stockSub}</p>
-                  <p className="rc-claim">{rcCopy.claim(firstName)}</p>
+                  <p className="rc-sub">{rcCopy.claim(firstName)}</p>
                   <div className="rc-list">
                     {reconCars.map((car) => (
                       <ReconCarCard key={car.id} car={car} num={numById.get(car.id)} copy={rcCopy} refSlug={profile?.slug || slug} onClick={() => trackCardClick(car)} />
                     ))}
                   </div>
+                  {waHref && (
+                    <div className="rc-cta">
+                      <p>{rcCopy.ctaLine}</p>
+                      <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{WA_ICON}<span>{rcCopy.ctaButton}</span></a>
+                    </div>
+                  )}
                 </section>
               )}
     </>

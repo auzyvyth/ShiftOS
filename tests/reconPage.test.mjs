@@ -1,5 +1,5 @@
 // RECON-PAGE P0 rules. Run: npm run test:reconpage
-import { isReconCar, splitRecon, reconLedger, showReconLedger } from '../src/utils/reconPage.js';
+import { isReconCar, splitRecon, reconLedger, showReconLedger, reconSubline } from '../src/utils/reconPage.js';
 import { reconCopy, RECON_COPY } from '../src/config/reconPageCopy.js';
 
 let pass = 0, fail = 0;
@@ -37,6 +37,9 @@ eq('en and ms have the same keys', Object.keys(RECON_COPY.en).sort(), Object.key
 // No default word may borrow Drevo's authority (plan: verified / certified / authorised / official).
 const words = JSON.stringify(Object.values(RECON_COPY).map((c) => Object.entries(c).filter(([k]) => k !== 'claim')));
 eq('no authority words in defaults', /verified|certified|authori[sz]ed|official|disahkan|diperakui|rasmi/i.test(words), false);
+
+eq('subline', reconSubline({ colour: 'White', engine_cc: 2487, state: 'Selangor' }), 'White \u00b7 2.5L \u00b7 Selangor');
+eq('subline skips missing', reconSubline({ state: 'Johor' }), 'Johor');
 
 console.log(`reconPage: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
