@@ -39,7 +39,7 @@ function Wire({ outline, details = [], ground }) {
 const PLAIN = (d, details = []) => <Wire outline={d} details={details} />;
 // REQUIRED shots only (owner, 2026-12-04): an optional shot shows the camera with no outline.
 // Each picture is a real line drawing of one car (same sedan in every exterior view), baked to the 400x300
-// frame as white lines with a dark halo, so nothing is filtered while the camera runs underneath.
+// frame as thin black lines with a soft white edge, so nothing is filtered while the camera runs underneath.
 // The right side is the left side mirrored by `flip` (ext_side_r). The VIN plate has no picture yet.
 const IMG = (src) => <image href={src} x="0" y="0" width="400" height="300" />;
 const GUIDES = {
