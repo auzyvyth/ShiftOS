@@ -518,6 +518,27 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
       return r;
     }, opt?.months > 1 ? `Payment logged. Premium moved forward ${opt.months} months.` : "Payment logged. Premium moved forward one month.");
 
+  // A gifted month: moves Premium forward with NO payment row and no referral
+  // reward (grant_premium_months, migration 20261204a). Asks first, because it
+  // leaves no trace in the Payments list.
+  const addFreeMonth = (a) => {
+    if (!window.confirm(`Add one month of Premium to ${a.full_name || a.slug || "this seller"} without logging a payment? It will not show in Payments and will not count toward an invite reward.`)) return;
+    return run(a.id, "Adding a free month", async () => {
+      const r = await supabase.rpc("grant_premium_months", { p_user: a.id, p_months: 1 });
+      if (r.error) {
+        // PGRST202 = the function is not in the database yet (migration queued).
+        return r.error.code === "PGRST202"
+          ? { error: { message: "Free month is not switched on yet: migration 20261204a still has to be applied." } }
+          : r;
+      }
+      const { data } = await supabase.from("profiles")
+        .select("plan, plan_expires_at, payment_status, subscription_status").eq("id", a.id).maybeSingle();
+      if (data) onPatch(a.id, data);
+      await loadBilling(a.id);
+      return r;
+    }, "Free month added. Premium moved forward one month, no payment logged.");
+  };
+
   // Undo a payment logged by mistake or refunded (void_subscription_payment,
   // migration 20261005a). Takes the months back off, and if the seller drops
   // below two paid payments, takes their inviter's free month back too.
@@ -940,10 +961,13 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
                   <button disabled={busy === open.id} onClick={() => markPaid(open, { amount: PLAN_CONFIG.salesman_full.doneForYouPrice, months: 1, note: "done_for_you" })} style={btn(undefined, busy === open.id)}>
                     {busyText("Logging payment", `Log RM${PLAN_CONFIG.salesman_full.doneForYouPrice} Done for you (+1 month)`, "Logging...")}
                   </button>
+                  <button disabled={busy === open.id} onClick={() => addFreeMonth(open)} style={btn(undefined, busy === open.id)}>
+                    {busyText("Adding a free month", "Add a month (no payment)", "Adding...")}
+                  </button>
                 </>
               )}
             </div>
-            {result?.id === open.id && /payment|trial/i.test(result.text) && <ResultNote result={result} />}
+            {result?.id === open.id && /payment|trial|free month/i.test(result.text) && <ResultNote result={result} />}
 
             {accountKind(open) === "solo" && billing?.id === open.id && billing.payments !== null && (
               <>

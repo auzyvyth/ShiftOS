@@ -6315,3 +6315,9 @@ native build.
 - **MKT-1–12: Marketplace audit fixes** — keyboard nav, focus-visible, form labels, HeroCarousel image optimisation, duplicate font removal, dynamic canonical URLs, nav contrast, lang toggle aria-labels.
 - **Lexus logo** — redrawn from reference image: horizontal oval ring + angled L emblem + LEXUS wordmark at `/public/brands/lexus.svg`.
 - **Documents panel enterprise upgrade** — Full generate form with payment deadline/method, vehicle details (engine no/CC/odometer/prev owners), compliance declarations (Puspakom B5/B7/encumbrance), exceptions noted for handover checklist. 3 document types with proper Malaysian legal output (CPA 1999, SA/DR/HC).
+
+## PREMIUM-GIFT: "Add a month (no payment)" in the console (owner, 2026-12-04)
+Button in /platform Accounts > a standalone seller (`AccountsTab.jsx`, `addFreeMonth`). Calls `grant_premium_months`
+(migration `20261204a`, QUEUED, not applied: DDL only after midnight MYT and nobody live). Writes no `subscription_payments`
+row and never calls the referral reward, so it leaves no entry in Payments. Until the migration runs the button says so.
+- [ ] Apply `20261204a`, then probe as anon (must refuse) and as a non-admin (must refuse), `has_function_privilege` for anon = false.
