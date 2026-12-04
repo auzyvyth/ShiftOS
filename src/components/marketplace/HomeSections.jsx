@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, ShieldCheck, FileCheck2, Calculator, Clock } from 'lucide-react';
+import { publicClient } from '../../supabaseClient';
 import ShowroomCard, { ShowroomCardSkeleton } from '../ShowroomCard';
 import { ARTICLES, BUYER_ARTICLE_CATEGORIES } from '../../config/articleList';
 
@@ -20,7 +21,8 @@ function SeeAll({ to }) {
 
 /* Body types the browse grid accepts (marketplaceConfig BODY_TYPES), plus EV,
    which is a fuel type there. Photos are see-through cut-outs in public/home/;
-   Pickup has none yet, so it is a drawn outline. */
+   Pickup has none yet, so it is a drawn outline, and its tile only shows while
+   a live pickup is in our listings (`useHasPickup`). */
 const CATEGORIES = [
   { label: 'SUV',       to: '/showroom?body_type=SUV',       img: '/home/suv.webp' },
   { label: 'Sedan',     to: '/showroom?body_type=Sedan',     img: '/home/sedan.webp' },
@@ -29,6 +31,33 @@ const CATEGORIES = [
   { label: 'Pickup',    to: '/showroom?body_type=Pickup',    img: null },
   { label: 'EV',        to: '/showroom?fuel_type=Electric',  img: '/home/ev.webp' },
 ];
+
+/* One cheap read per page session: is any live, non-model-card pickup listed?
+   A failed read keeps the tile hidden (an empty filter is the dead end to avoid). */
+let _pickupPromise = null;
+function useHasPickup() {
+  const [has, setHas] = useState(false);
+  useEffect(() => {
+    let active = true;
+    if (!_pickupPromise) {
+      _pickupPromise = publicClient
+        .from('public_car_listings')
+        .select('id')
+        .in('status', ['available', 'reserved'])
+        .eq('is_model_card', false)
+        .eq('body_type', 'Pickup')
+        .limit(1)
+        .then(({ data, error }) => {
+          if (error) { _pickupPromise = null; return false; }
+          return (data || []).length > 0;
+        })
+        .catch(() => { _pickupPromise = null; return false; });
+    }
+    _pickupPromise.then((v) => { if (active) setHas(v); });
+    return () => { active = false; };
+  }, []);
+  return has;
+}
 
 function PickupOutline() {
   return (
@@ -42,6 +71,8 @@ function PickupOutline() {
 
 export function HomeCategories() {
   const { t } = useTranslation();
+  const hasPickup = useHasPickup();
+  const cats = CATEGORIES.filter((c) => c.label !== 'Pickup' || hasPickup);
   return (
     <section className="hm-sec hm-sec--first" aria-labelledby="hm-cat-h">
       <div className="hm-head">
@@ -49,7 +80,7 @@ export function HomeCategories() {
         <SeeAll to="/showroom" />
       </div>
       <div className="hm-cats">
-        {CATEGORIES.map(({ label, to, img }) => (
+        {cats.map(({ label, to, img }) => (
           <Link key={label} to={to} className="hm-cat">
             {img ? <img src={img} alt="" loading="lazy" decoding="async" /> : <PickupOutline />}
             <span>{label}</span>
