@@ -18,127 +18,122 @@ const markerR = (sev) => 5 + (sev || 1) * 2;
       which one via `theme`. ─────────────────────────────────────────── */
 const PALETTES = {
   light: {
-    line: '#6b7280', body: '#ffffff', seam: '#9ca3af', glass: '#e0ecf8', glassLine: '#94a3b8',
-    lamp: '#fef3c7', tail: '#fecaca', label: '#6b7280', muted: '#9ca3af',
+    line: '#4b5563', label: '#6b7280', muted: '#9ca3af',
     text: '#111827', panelBg: '#f9fafb', panelLine: '#e5e7eb', markerRing: '#111827',
   },
   dark: {
-    line: '#9ca3af', body: '#0d1117', seam: '#4b5563', glass: '#1e293b', glassLine: '#475569',
-    lamp: '#3f3a26', tail: '#3f1d1d', label: '#9ca3af', muted: '#6b7280',
+    line: '#9ca3af', label: '#9ca3af', muted: '#6b7280',
     text: '#f9fafb', panelBg: '#0d1117', panelLine: '#1f2937', markerRing: '#030712',
   },
 };
 
 /* ── Geometry ────────────────────────────────────────────────
-   Auction-sheet "unfolded car": top view in the middle (front up), both
-   sides folded out flat, wheels on the outer edges. Marks are stored as
-   { x, y } in % of this viewBox plus the panel name, with v: 2. */
-const VW = 320;
-const VH = 432;
+   One drawing (car-views.webp, 1774x887: side, front, top, rear). Each view
+   is a crop of it in its own <svg>, so a phone gets big tap targets instead
+   of one small sheet. The drawing has the car's LEFT side only; the right
+   side is the same crop mirrored. Marks are { view, x, y } in % of THAT
+   view's box, plus the panel name, with v: 3. Crop boxes are in drawing units. */
+const SHEET_W = 1774;
+const SHEET_H = 887;
 const FONT = 'var(--xd-font-body, system-ui, sans-serif)';
+const VIEWS = {
+  left:  { bx: 4,    by: 20,  w: 1196, h: 378, label: 'Left side · passenger' },
+  right: { bx: 4,    by: 20,  w: 1196, h: 378, label: 'Right side · driver', mirror: true },
+  top:   { bx: 4,    by: 424, w: 1200, h: 418, label: 'Top · front on the left' },
+  front: { bx: 1260, by: 20,  w: 510,  h: 376, label: 'Front' },
+  rear:  { bx: 1260, by: 474, w: 510,  h: 372, label: 'Rear' },
+};
+const VIEW_IDS = Object.keys(VIEWS);
 
-// Marks saved on the old single top-down drawing (200x420, no `v`) are
-// re-projected onto the top view of this one, so they stay on the same
-// part of the car instead of drifting into a side flap.
-function toCurrent(m) {
-  if (m.v === 2) return m;
-  const clamp = (n) => Math.min(1, Math.max(0, n));
-  const ox = (m.x / 100) * 200;
-  const oy = (m.y / 100) * 420;
-  const nx = 116 + clamp((ox - 42) / 116) * 88;
-  const ny = 18 + clamp((oy - 28) / 367) * 386;
-  // Stamped v: 2 so the converted mark is never re-projected once it is saved back.
-  return { ...m, x: +((nx / VW) * 100).toFixed(1), y: +((ny / VH) * 100).toFixed(1), v: 2 };
-}
-
-// Name the panel a point (viewBox units) falls on. The left flap is drawn
-// in its own coordinates; the right flap is that mirrored, so it reads from
-// the same rules with x flipped.
+// Name the panel a point (view units) falls on. Rules are written in drawing
+// units (X, Y) so they can be read straight off the picture.
 function panelAt(view, x, y) {
-  const near = (cx, cy, r) => (x - cx) ** 2 + (y - cy) ** 2 <= r * r;
+  const v = VIEWS[view];
+  if (v.mirror) x = v.w - x;
+  const X = x + v.bx;
+  const Y = y + v.by;
+  const near = (cx, cy, r) => (X - cx) ** 2 + (Y - cy) ** 2 <= r * r;
   if (view === 'left' || view === 'right') {
-    if (view === 'right') x = VW - x;
     const side = view === 'left' ? 'Left side' : 'Right side';
     let p;
-    if (near(56, 108, 20)) p = 'front tyre / rim';
-    else if (near(56, 330, 20)) p = 'rear tyre / rim';
-    else if (x < 62 && y >= 140 && y <= 304) p = 'sill';
-    else if (y < 140) p = 'front fender';
-    else if (y < 222) p = 'front door';
-    else if (y < 298) p = 'rear door';
+    if (near(230, 300, 95)) p = 'front tyre / rim';
+    else if (near(930, 305, 90)) p = 'rear tyre / rim';
+    else if (Y > 300 && X > 330 && X < 850) p = 'sill';
+    else if (Y < 150 && X > 355 && X < 940) p = 'roof / windows';
+    else if (X < 355) p = X < 190 && Y >= 250 ? 'front bumper' : 'front fender';
+    else if (X < 650) p = 'front door';
+    else if (X < 935) p = 'rear door';
+    else if (X > 1100 && Y > 240) p = 'rear bumper';
+    else if (X > 1040 && Y < 235) p = 'boot lid';
     else p = 'rear quarter panel';
     return `${side}, ${p}`;
   }
-  const lr = x < VW / 2 ? 'Left' : 'Right';
-  if (near(137, 40, 8) || near(183, 40, 8)) return `${lr} headlight`;
-  if (y < 30) return 'Front bumper';
-  if (y < 122) return 'Bonnet';
-  if (y < 150) return 'Windscreen';
-  if (y < 298) return 'Roof';
-  if (y < 330) return 'Rear windscreen';
-  if (y >= 379 && y <= 390 && (x < 144 || x > 176)) return `${lr} tail light`;
-  if (y < 392) return 'Boot lid';
-  return 'Rear bumper';
+  if (view === 'top') {
+    const lr = Y < 634 ? 'Right' : 'Left';
+    if (near(420, 455, 45) || near(415, 812, 45)) return `${lr} mirror`;
+    if (X < 190 && (Y < 520 || Y > 750)) return `${lr} headlight`;
+    if (X < 150) return 'Front bumper';
+    if (X < 340) return 'Bonnet';
+    if (X < 495) return 'Windscreen';
+    if (X < 890) return 'Roof';
+    if (X < 1035) return 'Rear windscreen';
+    if (X < 1165) return 'Boot lid';
+    return 'Rear bumper';
+  }
+  if (view === 'front') {
+    const side = X < 1515 ? 'Right' : 'Left'; // the car's right is the viewer's left
+    if (Y > 105 && Y < 150 && (X < 1330 || X > 1700)) return `${side} mirror`;
+    if (Y < 135) return 'Windscreen';
+    if (Y < 205) return 'Bonnet';
+    if (Y < 252 && (X < 1405 || X > 1625)) return `${side} headlight`;
+    if (Y < 252) return 'Grille';
+    if (Y < 340) return 'Front bumper';
+    return `${side} front tyre / rim`;
+  }
+  const side = X < 1515 ? 'Left' : 'Right'; // rear: the car's left is the viewer's left
+  if (Y > 555 && Y < 625 && (X < 1325 || X > 1710)) return `${side} mirror`;
+  if (Y < 595) return 'Rear windscreen';
+  if (Y < 650 && ((X > 1300 && X < 1440) || (X > 1590 && X < 1730))) return `${side} tail light`;
+  if (Y < 700) return 'Boot lid';
+  if (Y < 770) return 'Rear bumper';
+  return `${side} rear tyre / rim`;
 }
 
-const viewAt = (x) => (x < 116 ? 'left' : x > 204 ? 'right' : 'top');
-const panelOf = (m) => m.panel || panelAt(viewAt((m.x / 100) * VW), (m.x / 100) * VW, (m.y / 100) * VH);
-
-/* One side, unfolded flat off the roof edge. Drawn as the LEFT side; the
-   right side is this mirrored. Hinge (shared edge with the top view) at x=116. */
-function Flap({ p, mirror }) {
-  const s = { stroke: p.seam, strokeWidth: 1, fill: 'none' };
-  const dash = { ...s, strokeDasharray: '3 2.5' };
-  return (
-    <g transform={mirror ? `translate(${VW} 0) scale(-1 1)` : undefined}>
-      <path d="M116 128 L102 44 Q84 38 64 40 L62 86.8 A22 22 0 0 1 62 129.2 L62 140 L40 140 L40 304 L62 304 L62 308.8 A22 22 0 0 1 62 351.2 L62 372 Q80 380 108 378 L116 360 Z"
-        fill={p.body} stroke={p.line} strokeWidth="1.6" strokeLinejoin="round" />
-      <path d="M116 150 L68 150 L68 282 Q70 298 86 298 L116 298" {...dash} />
-      <path d="M62 222 L116 222" {...dash} />
-      <path d="M62 140 L62 304" {...s} />
-      <circle cx="56" cy="108" r="18" fill={p.body} stroke={p.line} strokeWidth="1.6" />
-      <circle cx="56" cy="108" r="9" {...s} />
-      <circle cx="56" cy="330" r="18" fill={p.body} stroke={p.line} strokeWidth="1.6" />
-      <circle cx="56" cy="330" r="9" {...s} />
-    </g>
-  );
+// Older marks sat on two earlier drawings. They are moved onto the matching
+// view of this one so they stay on the same part of the car. Converted marks
+// are stamped v: 3 and a panel name, so they are never converted twice.
+const clamp = (n) => Math.min(1, Math.max(0, n));
+function fromSheet(m) {
+  // v1: one top-down drawing, 200x420 -> the v2 sheet's top view (320x432).
+  if (m.v !== 2) {
+    const ox = (m.x / 100) * 200;
+    const oy = (m.y / 100) * 420;
+    m = { ...m, x: (116 + clamp((ox - 42) / 116) * 88) / 320 * 100, y: (18 + clamp((oy - 28) / 367) * 386) / 432 * 100 };
+  }
+  // v2: unfolded car, 320x432: left flap | top (front up) | right flap.
+  const sx = (m.x / 100) * 320;
+  const sy = (m.y / 100) * 432;
+  const pct = (view, X, Y) => {
+    const v = VIEWS[view];
+    return { view, x: +(((X - v.bx) / v.w) * 100).toFixed(1), y: +(((Y - v.by) / v.h) * 100).toFixed(1) };
+  };
+  if (sx < 116 || sx > 204) {
+    const right = sx > 204;
+    const flapX = right ? 320 - sx : sx;
+    const along = clamp((sy - 40) / 338);     // 0 = front, 1 = rear
+    const up = clamp((flapX - 40) / 76);      // 0 = ground, 1 = roof
+    const pos = pct(right ? 'right' : 'left', 11 + (right ? 1 - along : along) * 1181, 28 + (1 - up) * 363);
+    return { ...m, ...pos, v: 3 };
+  }
+  const along = clamp((sy - 18) / 386);
+  const across = clamp((sx - 116) / 88);      // 0 = car's left, 1 = car's right
+  return { ...m, ...pct('top', 11 + along * 1186, 432 + (1 - across) * 403), v: 3 };
 }
-
-function CarOutline({ p }) {
-  const s = { stroke: p.seam, strokeWidth: 1, fill: 'none' };
-  const dash = { ...s, strokeDasharray: '3 2.5' };
-  const outline = { fill: p.body, stroke: p.line, strokeWidth: 1.6, strokeLinejoin: 'round' };
-  const glass = { fill: p.glass, stroke: p.glassLine, strokeWidth: 1 };
-  const lbl = { fill: p.label, fontSize: 9, fontWeight: 600, letterSpacing: '0.08em', fontFamily: FONT, style: { pointerEvents: 'none' } };
-  return (
-    <>
-      <text x="160" y="10" textAnchor="middle" {...lbl}>FRONT</text>
-      <text x="160" y="428" textAnchor="middle" {...lbl}>REAR</text>
-      <text x="18" y="222" textAnchor="middle" transform="rotate(-90 18 222)" {...lbl}>LEFT · PASSENGER</text>
-      <text x="302" y="222" textAnchor="middle" transform="rotate(90 302 222)" {...lbl}>RIGHT · DRIVER</text>
-
-      <g data-view="left"><Flap p={p} /></g>
-      <g data-view="right"><Flap p={p} mirror /></g>
-
-      {/* Top view, front up */}
-      <g data-view="top">
-        <path d="M116 34 Q116 30 122 30 L198 30 Q204 30 204 34 L204 392 L116 392 Z" {...outline} />
-        <path d="M110 18 Q160 12 210 18 L210 30 L110 30 Z" {...outline} />
-        <path d="M110 392 L210 392 L210 404 Q160 410 110 404 Z" {...outline} />
-        <circle cx="137" cy="40" r="6" fill={p.lamp} stroke={p.line} strokeWidth="0.9" />
-        <circle cx="183" cy="40" r="6" fill={p.lamp} stroke={p.line} strokeWidth="0.9" />
-        <path d="M116 52 Q160 47 204 52" {...s} />
-        <path d="M128 124 Q160 113 192 124 L186 147 Q160 142 134 147 Z" {...glass} />
-        <rect x="128" y="152" width="64" height="144" rx="6" {...dash} />
-        <path d="M116 222 L204 222" {...dash} />
-        <path d="M132 300 Q160 295 188 300 L192 326 Q160 332 128 326 Z" {...glass} strokeDasharray="3 2.5" />
-        <path d="M116 334 Q160 330 204 334" {...s} />
-        <rect x="122" y="381" width="20" height="7" rx="2" fill={p.tail} stroke={p.line} strokeWidth="0.9" />
-        <rect x="178" y="381" width="20" height="7" rx="2" fill={p.tail} stroke={p.line} strokeWidth="0.9" />
-      </g>
-    </>
-  );
+function toCurrent(m) {
+  const cur = m.v === 3 && VIEWS[m.view] ? m : fromSheet(m);
+  return cur.panel ? cur : { ...cur, panel: panelAt(cur.view, (cur.x / 100) * VIEWS[cur.view].w, (cur.y / 100) * VIEWS[cur.view].h) };
 }
+const panelOf = (m) => m.panel;
 
 /**
  * DamageMap — auction-sheet style car diagram with tappable damage markers.
