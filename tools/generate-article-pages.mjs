@@ -61,6 +61,28 @@ function h(type, props, ...children) {
 }
 const Link = ({ to, children }) => h("a", { href: to.startsWith("/") ? `${SITE}${to}` : to }, children);
 
+// Plain-HTML stand-ins for src/components/articles/ArticleKit.jsx. The kit's blocks are
+// interactive, so crawlers get the same words as static markup. A NEW kit block needs a
+// stand-in here, or its text silently drops out of the crawler page. Live-data blocks
+// (ArticleCarsCalc) are deliberately absent: they render nothing.
+const KIT_STANDINS = {
+  ArticlePage: ({ article, summary = [], stats = [], children }) =>
+    h("main", null,
+      h("h1", null, article.h1.join(" ")),
+      h("p", null, article.description),
+      h("ul", null, summary.map((s) => h("li", null, h("strong", null, s.lead), " ", s.text))),
+      h("ul", null, stats.map((s) => h("li", null, `${s.value} ${s.label}`))),
+      children),
+  Section: ({ title, children }) => h("section", null, h("h2", null, title), children),
+  Terms: ({ items = [] }) => h("ul", null, items.map((t) => h("li", null, h("strong", null, t.label), ": ", t.text))),
+  CompareTable: ({ heads, rows = [] }) =>
+    h("table", null,
+      h("thead", null, h("tr", null, heads.map((x) => h("th", null, x)))),
+      h("tbody", null, rows.map((r) => h("tr", null, r.map((c) => h("td", null, c)))))),
+  Checklist: ({ title, items = [] }) => h("div", null, h("h3", null, title), h("ol", null, items.map((t) => h("li", null, t)))),
+  Faq: ({ items = [] }) => h("div", null, items.map((f) => h("div", null, h("h3", null, f.q), h("p", null, f.a)))),
+};
+
 async function renderArticle(file) {
   const orig = fs.readFileSync(path.join(DIR, file), "utf8");
   // Every imported name that is not given a real stand-in renders as nothing
@@ -71,7 +93,7 @@ async function renderArticle(file) {
   const js = await transformJsx(src);
   // SITE_URL is real data, not chrome: an article builds its canonical URL and
   // JSON-LD from it, so it must not render as nothing like the other imports.
-  const scope = { h, Frag, React: { Fragment: Frag }, Link, SITE_URL };
+  const scope = { h, Frag, React: { Fragment: Frag }, Link, SITE_URL, ...KIT_STANDINS };
   for (const n of imported) if (!(n in scope)) scope[n] = nothing;
   const body = `${js}\nreturn { ARTICLE, FAQS: typeof FAQS === "undefined" ? [] : FAQS, jsonLd: typeof jsonLd === "undefined" ? null : jsonLd, render: __Article };`;
   const mod = new Function(...Object.keys(scope), body)(...Object.values(scope));

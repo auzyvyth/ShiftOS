@@ -6321,3 +6321,6 @@ Button in /platform Accounts > a standalone seller (`AccountsTab.jsx`, `addFreeM
 (migration `20261204a`, QUEUED, not applied: DDL only after midnight MYT and nobody live). Writes no `subscription_payments`
 row and never calls the referral reward, so it leaves no entry in Payments. Until the migration runs the button says so.
 - [ ] Apply `20261204a`, then probe as anon (must refuse) and as a non-admin (must refuse), `has_function_privilege` for anon = false.
+
+## ARTICLE-KIT
+- [ ] Owner to review the recon article on staging (title band, contents rail, checklist, calculator). Then convert the other 16 articles to `ArticleKit`. Lint, build and screenshots were NOT run in the session that wrote it (installs blocked): run `npm run lint`, `npm run build` and look at phone + desktop first.
