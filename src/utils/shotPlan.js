@@ -25,16 +25,16 @@ export const SHOTS = [
   s("ext_front", "exterior", "photo", true, { guide: "front" }),
   s("ext_side_l", "exterior", "photo", true, { guide: "side" }),
   s("ext_rear", "exterior", "photo", true, { guide: "rear" }),
-  s("ext_rear_r34", "exterior", "photo", true, { guide: "rear34", flip: true }),
+  s("ext_rear_r34", "exterior", "photo", true, { guide: "rear34" }),
   s("ext_side_r", "exterior", "photo", true, { guide: "side", flip: true }),
   s("plate", "exterior", "plate", true, { guide: "plate" }),
-  s("ext_front_r34", "exterior", "photo", false, { guide: "front34", flip: true }),
-  s("ext_rear_l34", "exterior", "photo", false, { guide: "rear34" }),
-  s("ext_roof", "exterior", "photo", false, { guide: "roof" }),
-  s("wheel_fl", "exterior", "photo", false, { guide: "wheel" }),
-  s("wheel_fr", "exterior", "photo", false, { guide: "wheel" }),
-  s("wheel_rl", "exterior", "photo", false, { guide: "wheel" }),
-  s("wheel_rr", "exterior", "photo", false, { guide: "wheel" }),
+  s("ext_front_r34", "exterior", "photo", false),
+  s("ext_rear_l34", "exterior", "photo", false),
+  s("ext_roof", "exterior", "photo", false),
+  s("wheel_fl", "exterior", "photo", false),
+  s("wheel_fr", "exterior", "photo", false),
+  s("wheel_rl", "exterior", "photo", false),
+  s("wheel_rr", "exterior", "photo", false),
   // One stop per corner (owner, 2026-12-03): when tyres are asked, the tyre shot REPLACES the wheel
   // shot at the same corner: photo of the wheel, then brand / size / DOT typed straight after, like
   // the odometer. Never both: that walked the seller round the car twice.
@@ -43,15 +43,15 @@ export const SHOTS = [
   s("int_dash", "interior", "photo", true, { guide: "dash" }),
   s("int_odo", "interior", "odo", true, { guide: "odo" }),
   s("int_front_seats", "interior", "photo", true, { guide: "seats" }),
-  s("int_rear_seats", "interior", "photo", false, { guide: "seats" }),
-  s("int_boot", "interior", "photo", false, { guide: "boot" }),
-  s("int_screen", "interior", "photo", false, { guide: "screen" }),
-  s("int_gear", "interior", "photo", false, { guide: "gear" }),
+  s("int_rear_seats", "interior", "photo", false),
+  s("int_boot", "interior", "photo", false),
+  s("int_screen", "interior", "photo", false),
+  s("int_gear", "interior", "photo", false),
   // Mechanical
   s("vin", "mechanical", "vin", true, { guide: "vin" }),
-  s("engine", "mechanical", "photo", false, { guide: "engine" }),
-  s("underbody", "mechanical", "photo", false, { guide: "underbody" }),
-  s("spare", "mechanical", "photo", false, { guide: "tyre" }),
+  s("engine", "mechanical", "photo", false),
+  s("underbody", "mechanical", "photo", false),
+  s("spare", "mechanical", "photo", false),
 ];
 
 // The shots a tier walks, in order. `tyres:false` drops the tyre shots while the database column

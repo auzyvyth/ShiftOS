@@ -433,7 +433,7 @@ export default function ShootFlow({ uid, defaults, onClose, onDone, uploadPhoto,
     const viewfinder = (
       <div className={`relative overflow-hidden bg-neutral-900 ${land ? "h-full" : "w-full rounded-xl"}`} style={{ aspectRatio: "4 / 3", maxWidth: "100%", maxHeight: "100%" }}>
         <video ref={cam.videoRef} autoPlay playsInline muted className="absolute inset-0 h-full w-full object-cover" />
-        <ShotGuide guide={isFlaw ? "flaw" : cur?.guide} flip={!!cur?.flip} />
+        <ShotGuide guide={isFlaw ? null : cur?.guide} flip={!!cur?.flip} />
         {cam.err && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-y-auto bg-black/90 p-5 text-center">
             <p className="text-base font-semibold">{cam.err === "denied" ? tr("cameraDenied") : tr("cameraOff")}</p>
