@@ -321,6 +321,13 @@ export default function PageLook({ dark = false }) {
       .ap--pro .rc-cta .ap-btn { flex: 0 0 auto; padding: 0 22px; }
       /* Apple's continuous corners where the browser can draw them (corner-shape), round corners elsewhere.
          A squircle reads smaller than a circle arc of the same radius, so the radius grows with it. */
+      /* RECON-STYLE (owner, 2026-12-04): the bottom of a Recon page reads as ruled rows, one under the other,
+         set apart by a hairline and a larger heading, not as boxes side by side. Only under .ap--recon. */
+      .ap--recon .ps-row { display: block !important; }
+      .ap--recon .ps-row > * { padding-top: 40px; margin-top: 40px; border-top: 1px solid var(--line2); }
+      .ap--recon .ps-row:first-child > *:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+      .ap--recon .ps-row > * + * { margin-top: 40px; }
+      .ap--recon .ps-row h2, .ap--recon .ps-row h3 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; letter-spacing: .02em; }
       @supports (corner-shape: squircle) {
         .ap.ap--pro { --r-card: 26px; --r-btn: 20px; --r-chip: 15px; }
         .ap--pro .ap-card, .ap--pro .ps-card, .ap--pro .ap-car, .ap--pro .ap-ph, .ap--pro .ap-live-ph, .ap--pro .ap-ov, .ap--pro .ap-facts li,

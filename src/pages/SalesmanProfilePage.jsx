@@ -35,6 +35,7 @@ import StepsBlock from '../components/agent/site/StepsBlock';
 import FaqBlock from '../components/agent/site/FaqBlock';
 import BookBlock from '../components/agent/site/BookBlock';
 import { heroFrame, heroFrameFor, HERO_DESK_MIN_W, withHeroFrame, heroImageUrl, heroPersonStyle, heroCarCandidates, heroCarStyle } from '../utils/heroFrame';
+import ReconHero from '../components/agent/site/ReconHero';
 import { withSampleSite, cleanSite, visibleSections, activePromos, flowRows, SECTION_SPAN, rankMonth } from '../utils/pageSite';
 import { hasStoredSession } from '../utils/panelCache';
 import ErrorScreen from '../components/ErrorScreen';
@@ -872,7 +873,10 @@ export default function SalesmanProfilePage() {
   const pickedBody = bodyTab && bodyTypes.some(([t]) => t === bodyTab) ? bodyTab : '';
   const shownListings = pickedBody ? byBrand.filter((c) => c.body_type === pickedBody) : byBrand;
   // RECON-PAGE P0: on a Premium page recon cars leave the boxed grid and sit in their own ruled list below it.
-  const reconSplit = !profile?.page_basic ? splitRecon(shownListings) : { recon: [], other: shownListings };
+  // RECON-STYLE (owner, 2026-12-04): the ruled list, the photo hero and the full-width rows are the seller's
+  // pick in Settings > Your page > Page style (page_site.style). Standard = the page as it was.
+  const reconOn = !profile?.page_basic && cleanSite(siteRaw).style === 'recon';
+  const reconSplit = reconOn ? splitRecon(shownListings) : { recon: [], other: shownListings };
   const reconCars = reconSplit.recon;
   const plainCars = reconSplit.other;
   const rcCopy = reconCopy('en');
@@ -1143,7 +1147,16 @@ export default function SalesmanProfilePage() {
       shareCopied={shareCopied} onShare={sharePage}
     />
   ) : null;
-  const heroPro = heroShowroom || (pro && heroCard ? (
+  const reconHeroCars = reconOn ? reconCars.filter((c) => Array.isArray(c.images) && c.images.some(Boolean)) : [];
+  const heroRecon = pro && reconOn && reconHeroCars.length ? (
+    <ReconHero
+      profile={profile} cars={reconHeroCars} topButtons={topButtons} waHref={waHref} waIcon={WA_ICON} firstName={firstName}
+      isVerified={isVerified} place={tidyPlace(locationCity, locationState)} role={profile.job_title || sellerKind}
+      nameHead={nameHead} nameTail={nameTail} stats={stats} replyLabel={replyLabel} socials={socials} socialIcons={SOCIAL_ICONS}
+      refSlug={profile?.slug || slug} copy={rcCopy}
+    />
+  ) : null;
+  const heroPro = heroRecon || heroShowroom || (pro && heroCard ? (
     <header className="aph aph--card">
       {/* The card's top band (owner, 2026-11-26: "looks like Lite", white-on-white buttons): the seller's
           cover photo, else their page colour. Both are already set in Settings (cover + Page colour). */}
@@ -1379,10 +1392,10 @@ export default function SalesmanProfilePage() {
   const flowItems = [
     ...siteIds.map((id) => ({ id, span: SECTION_SPAN[id], node: siteNodes[id] })),
     ...(pro ? [
-      aboutSec && { id: 'about', span: 'half', node: <React.Fragment key="about">{aboutSec}</React.Fragment> },
-      whySec && { id: 'why', span: 'half', node: <React.Fragment key="why">{whySec}</React.Fragment> },
-      { id: 'track', span: 'half', node: <React.Fragment key="track">{trackSec}</React.Fragment> },
-      mapLocationStr && { id: 'find', span: 'half', node: <React.Fragment key="find">{mapSec}</React.Fragment> },
+      aboutSec && { id: 'about', span: reconOn ? 'full' : 'half', node: <React.Fragment key="about">{aboutSec}</React.Fragment> },
+      whySec && { id: 'why', span: reconOn ? 'full' : 'half', node: <React.Fragment key="why">{whySec}</React.Fragment> },
+      { id: 'track', span: reconOn ? 'full' : 'half', node: <React.Fragment key="track">{trackSec}</React.Fragment> },
+      mapLocationStr && { id: 'find', span: reconOn ? 'full' : 'half', node: <React.Fragment key="find">{mapSec}</React.Fragment> },
     ] : []).filter(Boolean),
   ];
   const siteBody = (
@@ -1810,7 +1823,7 @@ export default function SalesmanProfilePage() {
       {/* PAGE-PRO (2026-11-01): a Premium page gets its own look, a Lite page
           keeps the standard one (owner: "glow up Premium", Lite unchanged).
           The seller's colour comes from pageAccent (src/utils/pageAccent.js). */}
-      <div className={pro ? 'ap ap--pro' : 'ap'} data-mode={pro ? pageMode : undefined} style={pro ? paletteVars(pro) : undefined}>
+      <div className={pro ? `ap ap--pro${reconOn ? ' ap--recon' : ''}` : 'ap'} data-mode={pro ? pageMode : undefined} style={pro ? paletteVars(pro) : undefined}>
         {/* The strip below is FIXED, so it sat on top of the page's own Back / Share / Dashboard /
             Live presentation buttons (owner, 2026-11-27: "they are gone"). This spacer, the strip's
             own height, moves the page down while the strip shows. */}

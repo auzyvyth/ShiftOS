@@ -17,6 +17,8 @@ export const RECON_COPY = {
     reserved: 'Reserved',
     ctaLine: 'Ask about a car',
     ctaButton: 'WhatsApp the seller',
+    featured: 'Featured',
+    heroClaim: (name) => `Car details are as stated by ${name}. Drevo has not checked them.`,
     claim: (name) => `As stated by ${name}. Drevo has not checked it.`,
   },
   ms: {
@@ -32,6 +34,8 @@ export const RECON_COPY = {
     reserved: 'Ditempah',
     ctaLine: 'Tanya tentang kereta',
     ctaButton: 'WhatsApp penjual',
+    featured: 'Pilihan',
+    heroClaim: (name) => `Butiran kereta seperti dinyatakan oleh ${name}. Drevo tidak menyemaknya.`,
     claim: (name) => `Seperti dinyatakan oleh ${name}. Drevo tidak menyemaknya.`,
   },
 };

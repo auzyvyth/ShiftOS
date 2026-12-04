@@ -9,6 +9,7 @@ import {
   LIST_MAX, LINE_T_MAX, LINE_D_MAX, FAQ_MAX, FAQ_Q_MAX, FAQ_A_MAX, RANK_MAX, RANK_TITLE_MAX, BEST_MAX,
 } from '../../utils/pageSite';
 import HandoverPhotosCard from './HandoverPhotosCard';
+import PagePreviewFrame from './PagePreviewFrame';
 import { useTranslation } from 'react-i18next';
 
 // Premium Settings > "Your page sections" (PAGE-SITE 2). The seller types their
@@ -20,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 
 const addDays = (ymd, n) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
-export default function PageSiteCard({ userId, accent = '#DC2626', onAccent = '#fff' }) {
+export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccent = '#fff' }) {
   const { t } = useTranslation();
   const [saved, setSaved] = useState(undefined);        // undefined = loading
   const [draft, setDraft] = useState(null);
@@ -28,6 +29,7 @@ export default function PageSiteCard({ userId, accent = '#DC2626', onAccent = '#
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [done, setDone] = useState(false);
+  const [showStyle, setShowStyle] = useState(false);
   const [layoutMsg, setLayoutMsg] = useState(null); // { kind: 'busy' | 'ok' | 'bad', text }
   const layoutQueue = useRef(Promise.resolve());
   const [myModels, setMyModels] = useState([]);   // the seller's own model cards, to suggest names for a note
@@ -60,10 +62,10 @@ export default function PageSiteCard({ userId, accent = '#DC2626', onAccent = '#
   // section's fields, so a seller moved a section, saw nothing happen on the page, and left. Only the
   // layout is written: it goes onto the SAVED value, so a half-typed promo below is never sent with it.
   const saveLayout = async (patch) => {
-    const before = { order: draft.order, off: draft.off, mode: draft.mode };
+    const before = { order: draft.order, off: draft.off, mode: draft.mode, style: draft.style };
     setDraft((d) => ({ ...d, ...patch }));
     setLayoutMsg({ kind: 'busy', text: t("pageSite.saving") });
-    const next = cleanSite({ ...saved, order: draft.order, off: draft.off, mode: draft.mode, ...patch });
+    const next = cleanSite({ ...saved, order: draft.order, off: draft.off, mode: draft.mode, style: draft.style, ...patch });
     // One save at a time, in tap order, so a slow answer can never put an older layout back.
     const run = layoutQueue.current.then(() => supabase.rpc('set_my_page_site', { p_site: next }));
     layoutQueue.current = run.catch(() => {});
@@ -137,6 +139,29 @@ export default function PageSiteCard({ userId, accent = '#DC2626', onAccent = '#
             );
           })}
         </div>
+      </div>
+      {/* RECON-STYLE (owner, 2026-12-04): Standard | Recon. Saves on tap; the preview is the real page. */}
+      <div style={card}>
+        <p style={h}>{t("pageSite.pageStyle", { defaultValue: "Page style" })}</p>
+        <p style={hint}>{t("pageSite.pageStyleHint", { defaultValue: "Recon puts your own car photo at the top, shows your name and number proof first, and lists recon cars as a ruled sheet with grade, mileage and origin." })}</p>
+        <div role="radiogroup" aria-label={t("pageSite.pageStyle", { defaultValue: "Page style" })} style={{ display: 'flex', gap: 4, padding: 4, background: PD.raised, borderRadius: PD.radius.pill, maxWidth: 280 }}>
+          {[['standard', t("pageSite.styleStandard", { defaultValue: "Standard" })], ['recon', t("pageSite.styleRecon", { defaultValue: "Recon" })]].map(([m, label]) => {
+            const picked = (draft.style === 'recon' ? 'recon' : 'standard') === m;
+            return (
+              <button key={m} type="button" role="radio" aria-checked={picked} onClick={() => { if (!picked) { setShowStyle(true); saveLayout({ style: m === 'recon' ? 'recon' : undefined }); } }}
+                style={{ ...btn, flex: 1, minHeight: 40, background: picked ? PD.hover : 'transparent', color: picked ? PD.text : PD.textSec }}>{label}</button>
+            );
+          })}
+        </div>
+        <button type="button" onClick={() => setShowStyle((v) => !v)} style={{ ...soft, marginTop: 12 }}>
+          {showStyle ? t("pageSite.hidePreview", { defaultValue: "Hide preview" }) : t("pageSite.showPreview", { defaultValue: "Preview your page" })}
+        </button>
+        {showStyle && slug && (
+          <div style={{ marginTop: 12 }}>
+            <PagePreviewFrame slug={slug} view="phone" passive reloadKey={saved?.style || 'standard'} />
+            <p style={{ ...hint, marginBottom: 0 }}>{t("pageSite.previewNote", { defaultValue: "Recon shows once you have a recon car with a photo. Open your page to see it full size." })}</p>
+          </div>
+        )}
       </div>
       <div style={card}>
         <p style={h}>{t("pageSite.sectionsOnYourPage")}</p>
