@@ -3285,6 +3285,12 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-54: a seller with hundreds of units, cars AND motorbikes (owner 2026-12-04, from a real prospect).**
+  Why: a recon seller can hold 600+ cars and 200+ bikes in a PDF stock list. Three gaps, none built: (1) no motorbike support at all
+  (no vehicle type, brands, specs, filters or marketplace tab); (2) Premium caps live cars at 30 (`plan_config.listing_cap`), dealer plans
+  at 30 / 80 / 150, so 800 units fit nowhere; (3) no bulk import (spreadsheet or PDF), and the recon page list has no paging or filters.
+  Do before any build: ask the seller how many units they would really list, and whether bikes are worth a vehicle-type column in
+  `car_listings` + `public_car_listings` (one batched DROP + CREATE). Never quote a plan or cap to them that does not exist.
 - **IDEA-52: show the brand's staff ID card (Proton / Perodua / Toyota / Honda / Jaecoo advisors) on the car page + mini page (owner 2026-12-02).**
   Why: the card is what advisors already hand to customers, so it is the trust signal buyers know. Blocked on three things before any build:
   (1) a card is a PRIVATE document (photo, full name, staff number, often a phone): never publish the raw picture, CDP-3 + PDPA;
