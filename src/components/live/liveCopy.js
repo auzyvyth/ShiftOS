@@ -702,3 +702,29 @@ export const STUDIO_COPY = {
     gearbox: 'gearbox', engine: 'enjin', drive: 'pacuan',
   },
 };
+
+// "Try the new look" intro (LIVE-LOOK-INTRO, owner 2026-12-04): shown once when Live presentation opens.
+export const LOOK_INTRO = {
+  en: {
+    eyebrow: 'New look', askHead: 'Try Drevo Live',
+    askBody: 'A big car screen for viewers and a controller for you. Same figures. Takes two taps, and you can switch back.',
+    show: 'Show me', skip: 'Not now', gotIt: 'Got it',
+    deskStep: ['Tap Drevo Live', 'This button changes the look.'],
+    phoneStep1: ['Tap the sliders', 'Then pick Drevo Live at the top.'],
+    phoneStep2: ['Tap Drevo Live', 'The look changes at once.'],
+    doneHead: 'You are on Drevo Live',
+    doneDesk: 'Switch back any time with the Classic button, top right of the big screen.',
+    donePhone: 'Switch back any time: tap the gear at the top right, then Classic.',
+  },
+  ms: {
+    eyebrow: 'Rupa baru', askHead: 'Cuba Drevo Live',
+    askBody: 'Skrin kereta besar untuk penonton dan kawalan untuk anda. Angka sama. Dua ketikan sahaja, dan boleh tukar balik.',
+    show: 'Tunjuk', skip: 'Nanti dulu', gotIt: 'Faham',
+    deskStep: ['Tekan Drevo Live', 'Butang ini menukar rupa.'],
+    phoneStep1: ['Tekan butang gelangsar', 'Kemudian pilih Drevo Live di atas.'],
+    phoneStep2: ['Tekan Drevo Live', 'Rupa bertukar serta-merta.'],
+    doneHead: 'Anda kini di Drevo Live',
+    doneDesk: 'Tukar balik bila-bila masa dengan butang Klasik, penjuru kanan atas skrin besar.',
+    donePhone: 'Tukar balik bila-bila masa: tekan ikon gear di penjuru kanan atas, kemudian Klasik.',
+  },
+};

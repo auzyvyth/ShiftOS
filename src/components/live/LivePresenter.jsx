@@ -27,6 +27,7 @@ import { cdnImg, imgFallback, isSeeThroughPhoto } from '../../utils/img';
 import { SITE_URL } from '../../config/site';
 import { runInviteShare } from '../referral/InviteStrip';
 import LiveStudio from './LiveStudio';
+import LiveLookIntro from './LiveLookIntro';
 
 // Live presentation — the seller's full-screen view of their own cars, built
 // to be shown on a TikTok / FB live (camera on the screen, or screen-share).
@@ -280,7 +281,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     const onClick = (e) => {
       const path = e.composedPath();
       const opener = path.some((n) => n?.dataset?.adjustOpen !== undefined);
-      if (!path.includes(adjustRef.current) && !opener) setAdjustOpen(false);
+      // The look intro's bubble is not "outside" Adjust: tapping it must not close the pop-up it points into.
+      const tour = path.some((n) => n?.dataset?.tourLayer !== undefined);
+      if (!path.includes(adjustRef.current) && !opener && !tour) setAdjustOpen(false);
     };
     // Esc closes Adjust and stops there: React re-renders between listeners,
     // so the presenter's own Esc (on window) would otherwise see Adjust shut
@@ -2561,6 +2564,11 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
 
       {/* Ending the live always asks. Keep presenting is the focused, accent
           button, so a stray Enter or second tap keeps the stream going. */}
+      {canLook && !report && sellerId && (
+        <LiveLookIntro sellerId={sellerId} lang={lang} desk={!!deskZoom} dark={dark} adjustOpen={adjustOpen}
+          paused={confirmEnd || photoFull || pickOpen || budgetSetOpen || !!rebateAsk}
+          onFinish={() => setAdjustOpen(false)} />
+      )}
       {confirmEnd && !report && (
         <div className="lp-confirm" role="alertdialog" aria-modal="true" aria-labelledby="lp-confirm-h"
           onClick={(e) => { if (e.target === e.currentTarget) setConfirmEnd(false); }}>
