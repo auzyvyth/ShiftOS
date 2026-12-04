@@ -31,7 +31,7 @@
 /* Second line, kept to the white side and wrapped so it never runs onto the car. */
 .hh-sub2 { position: absolute; z-index: 2; left: calc(47 * var(--u)); top: calc(204 * var(--u)); margin: 0; max-width: calc(285 * var(--u));
   font-weight: 500; font-size: max(11px, calc(22 * var(--u))); line-height: 1.3; color: #4b515b; }
-.hh-car { position: absolute; z-index: 1; left: calc(341 * var(--u)); top: calc(1 * var(--u)); width: calc(611 * var(--u)); pointer-events: none; }
+.hh-car { position: absolute; z-index: 3; left: calc(341 * var(--u)); top: calc(1 * var(--u)); width: calc(611 * var(--u)); pointer-events: none; }
 .hh-car img { display: block; width: 100%; height: auto; filter: drop-shadow(0 calc(18 * var(--u)) calc(22 * var(--u)) rgba(0,0,0,.45)); }
 
 /* Search card: a tab notch on top of a white card that overlaps the hero. */
@@ -158,7 +158,8 @@
   .hm-head h2.hm-ul::after { width: 44px; height: 3px; }
   .hm-all { font-size: 15px; gap: 8px; }
   .hm-all svg { width: 18px; height: 18px; }
-  .hm-cats { gap: 12px; padding-top: 16px; max-width: 50%; }
+  /* One row on desktop (owner, 2026-12-04): as many equal columns as tiles, full content width so six still fit. */
+  .hm-cats { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; padding-top: 16px; }
   .hm-cat { height: 96px; border-radius: 14px; font-size: 14px; padding-bottom: 10px; }
   .hm-cars { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; padding-top: 16px; }
   .hm-trust { padding: 20px 10px; border-radius: 14px; }
