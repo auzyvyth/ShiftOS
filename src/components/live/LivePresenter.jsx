@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Contact, Eye, EyeOff, Expand, Info, List, Lock, Maximize2, Search, Pencil, Shrink, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Contact, Eye, EyeOff, Expand, Info, LayoutTemplate, List, Lock, Maximize2, Search, Pencil, Shrink, SlidersHorizontal, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '../../supabaseClient';
@@ -454,6 +454,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   const [darkPick, setDarkPick] = useState(() => (embedded ? false : initialLiveDark()));
   const dark = darkPick && !basic;
   const changeDark = (on) => { setDarkPick(on); if (!embedded) saveLiveDark(on); };
+  // One-tap look switch on the stage itself (owner, 2026-12-04): Classic's top bar and the
+  // Drevo Live viewer card carry it on desktop; the phone has no room, so there it is the
+  // first row of Adjust. Premium only (Lite has no Look), never on the marketing demo.
+  const canLook = !basic && !embedded;
   // The seller's standing offer (free extras), remembered per device (liveCopy.js).
   const [offer, setOffer] = useState(() => (embedded ? '' : initialLiveOffer()));
   const changeOffer = (v) => { const next = v.slice(0, OFFER_MAX); setOffer(next); if (!embedded) saveLiveOffer(next); };
@@ -1262,6 +1266,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       contact={contact} showContact={showContact} toggleContact={() => setShowContact((v) => !v)}
       canFull={canFull} isFull={isFull} toggleFull={toggleFull}
       onLang={toggleLang} onAdjust={() => setAdjustOpen((v) => !v)} onExit={embedded ? null : requestExit}
+      onLook={canLook ? () => changeDark(false) : null}
       docsKind={docsKind} setDocsKind={setDocsKind}
       budget={{
         kind: budgetKind, setKind: setBudgetKind,
@@ -1785,6 +1790,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-top > .lp-seg { min-width: 0; background: #fff; border: 1px solid #E5E7EB; }
         .lp-brand { flex: 1 1 auto; min-width: 0; text-align: center; font-size: 17px; font-weight: 800; letter-spacing: .04em; color: #0f1115; white-space: nowrap; overflow: hidden; text-overflow: clip; }
         .lp:not(.lp-desk) .lp-brand { display: none; }
+        /* Look switch in the empty middle of the desktop bar; the phone's bar is full (Adjust has it). */
+        .lp-look { display: none; flex: none; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #E5E7EB; background: #fff; color: #111827; font: 700 13px/1 var(--xd-font-body); align-items: center; gap: 7px; cursor: pointer; white-space: nowrap; }
+        .lp.lp-desk .lp-look { display: inline-flex; }
         .lp-top > .lp-seg button { flex: 1 1 auto; padding: 0 8px; font-size: 13px; }
         .lp-top > .lp-seg button[aria-pressed="true"] { background: #0f1115; color: #fff; box-shadow: none; }
         .lp-tools { display: flex; gap: 8px; flex-shrink: 0; }
@@ -1884,6 +1892,11 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
             a link, URL or QR code (TikTok LIVE rules). Desktop stage only: on a phone the bar is already full.
             Rename with everything else on the Drevo switch day (BRAND-1). */}
         <span className="lp-brand" aria-hidden="true">Drevo</span>
+        {canLook && !report && (
+          <button type="button" className="lp-look" onClick={() => changeDark(true)} aria-label={`${t.lookLabel}: ${t.lookDark}`}>
+            <LayoutTemplate size={15} />{t.lookDark}
+          </button>
+        )}
         <div className="lp-tools">
           {/* Shows the language on screen now; tap to switch. */}
           <button className="lp-iconbtn lp-lang" onClick={toggleLang} aria-label={t.langLabel}>
@@ -2415,6 +2428,12 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
           <div ref={adjustRef} className="lp-card lp-adjust" role="dialog" aria-modal="true" aria-label={t.adjust}>
             {/* Three tabs: Financing (rates, monthly budget, insurance), Rebates
                 (every car), Look (colour, comment line, offer). */}
+            {!basic && (
+              <div className="lp-seg lp-looksw" role="group" aria-label={t.lookLabel}>
+                <button type="button" aria-pressed={!dark} onClick={() => changeDark(false)}>{t.lookClassic}</button>
+                <button type="button" aria-pressed={dark} onClick={() => changeDark(true)}>{t.lookDark}</button>
+              </div>
+            )}
             <div className="lp-adjhead">
               {basic ? <b className="lp-adjtitle">{t.adjFin}</b> : (
               <div className="lp-seg lp-adjtabs" role="group" aria-label={t.adjust}>
@@ -2515,14 +2534,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                   <input type="color" value={theme.accent.toLowerCase()} onChange={(e) => pickAccent(e.target.value)} />
                 </label>
               </div>
-              <div className="lp-wide lp-insadj">
-                <span>{t.lookLabel}</span>
-                <div className="lp-seg" role="group" aria-label={t.lookLabel}>
-                  <button type="button" aria-pressed={!dark} onClick={() => changeDark(false)}>{t.lookClassic}</button>
-                  <button type="button" aria-pressed={dark} onClick={() => changeDark(true)}>{t.lookDark}</button>
-                </div>
-                <small className="lp-hint">{t.lookHint}</small>
-              </div>
+              <small className="lp-hint lp-wide">{t.lookHint}</small>
               <label className="lp-wide">
                 {t.ctaLabel}
                 <input className="lp-in" type="text" maxLength={CTA_MAX} placeholder={t.cta('')}
