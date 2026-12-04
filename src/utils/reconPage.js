@@ -1,0 +1,32 @@
+// RECON-PAGE P0: pure rules for the recon ledger on a Premium mini page. Run: npm run test:reconpage
+// Every value is something the seller typed in the car form (auction grade, mileage, origin). The page
+// prints it under a fixed "As stated by <name>. Drevo has not checked it." line; nothing here checks it.
+
+export function isReconCar(car) {
+  return !!car && (car.is_recon === true || String(car.condition || '').toLowerCase() === 'recon');
+}
+
+const clean = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+
+// Splits a list into recon cars and the rest, keeping each list's order.
+export function splitRecon(cars) {
+  const recon = [], other = [];
+  for (const c of cars || []) (isReconCar(c) ? recon : other).push(c);
+  return { recon, other };
+}
+
+// The three ledger cells of one car. A missing value is null, never a guess.
+export function reconLedger(car) {
+  const km = Number(car?.mileage);
+  return {
+    grade: clean(car?.auction_grade, 8) || null,
+    interior: clean(car?.interior_grade, 8) || null,
+    mileage: Number.isFinite(km) && km > 0 ? Math.round(km) : null,
+    origin: clean(car?.import_country, 24) || null,
+  };
+}
+
+// A page shows the recon ledger only on a Premium page (Lite keeps its basic cards) and only for recon cars.
+export function showReconLedger(car, pageBasic) {
+  return !pageBasic && isReconCar(car);
+}

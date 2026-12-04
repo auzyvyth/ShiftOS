@@ -44,6 +44,8 @@ import { pageAccent, paletteVars } from '../utils/pageAccent';
 import { aboutFacts } from '../utils/agentAbout';
 import { applyCarOrder, brandFromParam, orderedBrands, brandName } from '../utils/liveMaths';
 import { publicPrice, HIDDEN_PRICE_CARD } from '../utils/hiddenPrice';
+import { splitRecon, reconLedger } from '../utils/reconPage';
+import { reconCopy } from '../config/reconPageCopy';
 
 // Seller-only, so buyers never download it.
 const LivePresenter = lazy(() => import('../components/live/LivePresenter'));
@@ -219,6 +221,40 @@ function AgentCarCard({ car, num, onClick, refSlug }) {
           </div>
           <span className="ap-st"><i style={{ background: car.status === 'reserved' ? '#b45309' : '#15803d' }} />{car.status === 'reserved' ? 'Reserved' : 'Available'}</span>
         </div>
+      </div>
+    </Link>
+  );
+}
+
+// RECON-PAGE P0 (owner 2026-12-04): a recon car on a Premium page is a ruled "ledger" row, not a boxed card.
+// Photo square, three ruled cells (grade, mileage, origin), price. Every cell is what the seller typed; a
+// missing one reads "Not stated", never a guess. The claim line sits once above the list (ReconSection).
+function ReconCarCard({ car, num, onClick, refSlug, copy }) {
+  const imgs = Array.isArray(car.images) ? car.images.filter(Boolean) : [];
+  const L = reconLedger(car);
+  const none = <span className="rc-none">{copy.notStated}</span>;
+  return (
+    <Link to={`/showroom/${car.slug || car.id}${refSlug ? `?ref=${encodeURIComponent(refSlug)}` : ''}`} {...carWarmProps(car)} onClick={onClick} className="rc-row">
+      <div className="rc-ph">
+        {imgs[0]
+          ? <img src={cdnImg(imgs[0], 640, 72)} srcSet={cdnSrcSet(imgs[0], [360, 480, 640], 72)}
+              sizes="(max-width: 640px) 92vw, 380px" decoding="async"
+              alt={[car.year, car.brand, car.model].filter(Boolean).join(' ')} loading="lazy" />
+          : <span className="ap-nophoto">No photo</span>}
+        <span className="rc-no">#{num}</span>
+      </div>
+      <p className="rc-name">{[car.year, car.brand, car.model, car.variant].filter(Boolean).join(' ')}</p>
+      <div className="rc-led">
+        <div className="rc-g"><span>{copy.colGrade}</span><b>{L.grade || none}</b>{L.interior && <i>{copy.interior} {L.interior}</i>}</div>
+        <div><span>{copy.colMileage}</span><b>{L.mileage ? <>{fmt(L.mileage)}<small> km</small></> : none}</b></div>
+        <div><span>{copy.colOrigin}</span><b>{L.origin || none}</b></div>
+      </div>
+      <div className="rc-pr">
+        <div>
+          <b>{publicPrice(car) ? `RM ${fmt(car.selling_price)}` : HIDDEN_PRICE_CARD}</b>
+          <MonthlyLine price={publicPrice(car)} from={false} />
+        </div>
+        <span className="rc-st"><i style={{ background: car.status === 'reserved' ? '#b45309' : '#15803d' }} />{car.status === 'reserved' ? 'Reserved' : 'Available'}</span>
       </div>
     </Link>
   );
@@ -443,10 +479,10 @@ export default function SalesmanProfilePage() {
 
       const [ownedRes, assignedRes, featuredRes, soldStatsRes, dealerRes] = await Promise.all([
         publicClient.from('public_car_listings')
-          .select('id,slug,year,brand,model,variant,selling_price,images,mileage,transmission,colour,dealer_id,docs_verified,condition,state,status,is_model_card,engine_cc,body_type')
+          .select('id,slug,year,brand,model,variant,selling_price,images,mileage,transmission,colour,dealer_id,docs_verified,condition,state,status,is_model_card,engine_cc,body_type,is_recon,auction_grade,interior_grade,import_country')
           .eq('dealer_id', p.id).in('status', ['available', 'reserved']).order('created_at', { ascending: false }),
         publicClient.from('public_car_listings')
-          .select('id,slug,year,brand,model,variant,selling_price,images,mileage,transmission,colour,dealer_id,docs_verified,condition,state,status,is_model_card,engine_cc,body_type')
+          .select('id,slug,year,brand,model,variant,selling_price,images,mileage,transmission,colour,dealer_id,docs_verified,condition,state,status,is_model_card,engine_cc,body_type,is_recon,auction_grade,interior_grade,import_country')
           .eq('assigned_to', p.id).in('status', ['available', 'reserved']).order('created_at', { ascending: false }),
         // Linked salesmen feature dealer cars via salesman_listings (car stays
         // owned by the dealer, assigned_to null) — the two queries above miss
@@ -830,6 +866,11 @@ export default function SalesmanProfilePage() {
   const bodyTypes = Object.entries(listings.reduce((m, c) => { if (c.body_type) m[c.body_type] = (m[c.body_type] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]);
   const pickedBody = bodyTab && bodyTypes.some(([t]) => t === bodyTab) ? bodyTab : '';
   const shownListings = pickedBody ? byBrand.filter((c) => c.body_type === pickedBody) : byBrand;
+  // RECON-PAGE P0: on a Premium page recon cars leave the boxed grid and sit in their own ruled list below it.
+  const reconSplit = !profile?.page_basic ? splitRecon(shownListings) : { recon: [], other: shownListings };
+  const reconCars = reconSplit.recon;
+  const plainCars = reconSplit.other;
+  const rcCopy = reconCopy('en');
   const showBrandTabs = !lockedBrand && pageBrands.length > 1;
   // All brands on show: one block per brand, in the seller's order.
   const brandBlocks = !pickedBrand && pageBrands.length > 1
@@ -1240,7 +1281,7 @@ export default function SalesmanProfilePage() {
                   ))}
                 </div>
               ) : brandBlocks ? (
-                brandBlocks.map((g) => (
+                brandBlocks.map((g) => ({ ...g, cars: !profile?.page_basic ? g.cars.filter((c) => !reconCars.some((r) => r.id === c.id)) : g.cars })).filter((g) => g.cars.length > 0).map((g) => (
                   <section key={g.brand} className="ap-bblock" aria-label={`${g.brand} cars`}>
                     <h3 className="ap-bhead">{g.brand} <span>{g.cars.length}</span></h3>
                     <div className="ap-grid">
@@ -1250,16 +1291,29 @@ export default function SalesmanProfilePage() {
                     </div>
                   </section>
                 ))
-              ) : shownListings.length > 0 ? (
+              ) : plainCars.length > 0 ? (
                 <div className="ap-grid">
-                  {shownListings.map((car) => (
+                  {plainCars.map((car) => (
                     <AgentCarCard key={car.id} car={car} num={numById.get(car.id)} refSlug={profile?.slug || slug} onClick={() => trackCardClick(car)} />
                   ))}
                 </div>
-              ) : (
+              ) : shownListings.length > 0 ? null : (
                 <div className="ap-card" style={{ padding: '40px 20px', textAlign: 'center', fontSize: 14, color: '#6b7280' }}>
                   No cars for sale right now.
                 </div>
+              )}
+              {reconCars.length > 0 && (
+                <section className="rc" aria-label={rcCopy.stockTitle} id="ap-recon">
+                  <p className="rc-eyebrow">{rcCopy.stockEyebrow} <span>{reconCars.length}</span></p>
+                  <h3 className="rc-title">{rcCopy.stockTitle}</h3>
+                  <p className="rc-sub">{rcCopy.stockSub}</p>
+                  <p className="rc-claim">{rcCopy.claim(firstName)}</p>
+                  <div className="rc-list">
+                    {reconCars.map((car) => (
+                      <ReconCarCard key={car.id} car={car} num={numById.get(car.id)} copy={rcCopy} refSlug={profile?.slug || slug} onClick={() => trackCardClick(car)} />
+                    ))}
+                  </div>
+                </section>
               )}
     </>
   );

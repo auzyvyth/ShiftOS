@@ -1,6 +1,6 @@
 # Recon mini page (RECON-PAGE, owner 2026-12-04) - scope of the seller's settings
 
-Status: SCOPE ONLY. Nothing built, no migration written. Mock (fake grades, real public cars) was reviewed
+Status: P0 BUILT (2026-12-04, ledger list from existing fields, no DB). P1 + P2 not built, no migration written. Mock (fake grades, real public cars) was reviewed
 by the owner: ruled "ledger" look, no cards, photos are the only shaped objects, hairlines separate rows
 and columns, picked state = solid ink. Brand (new-car) pages keep today's design.
 
