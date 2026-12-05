@@ -5823,6 +5823,10 @@
       "budget": "Budget",
       "brand": "Brand"
     },
+    "popular": {
+      "title": "Popular models",
+      "all": "All brands and models"
+    },
     "budget": {
       "u30": "Under RM30k",
       "u60": "Under RM60k",

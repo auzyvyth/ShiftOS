@@ -5832,6 +5832,10 @@
       "budget": "Bajet",
       "brand": "Jenama"
     },
+    "popular": {
+      "title": "Model popular",
+      "all": "Semua jenama dan model"
+    },
     "budget": {
       "u30": "Bawah RM30k",
       "u60": "Bawah RM60k",
