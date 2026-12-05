@@ -55,6 +55,7 @@ const HeroSlidesPage   = React.lazy(() => import("./xdrive/HeroSlidesPage"));
 const LayoutEditor     = React.lazy(() => import("./dashboard/storefront/LayoutEditor"));
 // Storefront > Delivery photos: only once migration 20261121b is applied (DB_PHASE_C).
 const DeliveryPhotos   = React.lazy(() => import("./dashboard/storefront/DeliveryPhotos"));
+const SectionContent   = React.lazy(() => import("./dashboard/storefront/SectionContent"));
 const RevOpsPage       = React.lazy(() => import("./RevOpsPage"));
 const TikTokStudioV3   = React.lazy(() => import("../components/TikTokStudioV3"));
 const ServicesPage     = React.lazy(() => import("./ServicesPage"));
@@ -195,7 +196,7 @@ export default function DashboardPage() {
   // The AI Sales Manager card on Overview. Closed on every visit: opening it runs the briefing.
   const [aiOpen, setAiOpen] = useState(false);
   const [analyticsSub, setAnalyticsSub] = useState(() => new URLSearchParams(window.location.search).get('sub') || 'revenue'); // revenue | performance
-  const [storefrontSub, setStorefrontSub] = useState("layout"); // layout | hero | services
+  const [storefrontSub, setStorefrontSub] = useState("layout"); // layout | content | hero | deliveries | services
   const [deleteId, setDeleteId] = useState(null);
   useModalHistory(!!deleteId, () => setDeleteId(null));
   const [reactivating, setReactivating] = useState(false);
@@ -2478,6 +2479,7 @@ export default function DashboardPage() {
                 onChange={setStorefrontSub}
                 tabs={[
                   { id: "layout",   label: "Design" },
+                  { id: "content",  label: "Content" },
                   { id: "hero",     label: "Banner slides" },
                   ...(DELIVERIES_OPEN ? [{ id: "deliveries", label: "Delivery photos" }] : []),
                   { id: "services", label: "Services & Add-ons" },
@@ -2485,6 +2487,9 @@ export default function DashboardPage() {
               />
               {storefrontSub === "layout" && (
                 <LayoutEditor dealerId={getDealerIdFromProfile(profile)} canEdit={getDealerIdFromProfile(profile) === profile?.id} />
+              )}
+              {storefrontSub === "content" && (
+                <SectionContent dealerId={getDealerIdFromProfile(profile)} canEdit={getDealerIdFromProfile(profile) === profile?.id} />
               )}
               {DELIVERIES_OPEN && storefrontSub === "deliveries" && (
                 <DeliveryPhotos dealerId={getDealerIdFromProfile(profile)} />

@@ -24,17 +24,17 @@ export default function InventoryRail({ tenant, featured, loading, carsBase, cta
   return (
     <section className="icl" style={{ "--sf-accent": accentOf(tenant) }}>
       <style>{`
-        .icl { background: #F4F2F0; color: #14151A; padding: 72px 0; }
+        .icl { background: var(--sf-bg2, #F4F2F0); color: var(--sf-text, #14151A); padding: 72px 0; }
         .icl-wrap { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
         .icl-head { position: relative; text-align: center; margin: 0 0 32px; }
         .icl-eyebrow { display: inline-flex; align-items: center; gap: 14px; margin: 0 0 10px; font-size: 12px; font-weight: 700;
-          letter-spacing: 0.22em; text-transform: uppercase; color: color-mix(in srgb, var(--sf-accent) 72%, #000); }
+          letter-spacing: 0.22em; text-transform: uppercase; color: var(--sf-accent-text, color-mix(in srgb, var(--sf-accent) 72%, #000)); }
         .icl-eyebrow::before, .icl-eyebrow::after { content: ""; width: 44px; height: 2px; background: var(--sf-accent); }
         .icl-title { font-family: var(--sf-font-head, 'Outfit', sans-serif); font-weight: var(--sf-head-weight, 800); text-transform: var(--sf-head-case, none);
-          font-size: calc(clamp(1.9rem, 4vw, 3rem) * var(--sf-head-scale, 1)); letter-spacing: var(--sf-head-track, -0.025em); line-height: 1.1; margin: 0; color: #14151A; }
+          font-size: calc(clamp(1.9rem, 4vw, 3rem) * var(--sf-head-scale, 1)); letter-spacing: var(--sf-head-track, -0.025em); line-height: 1.1; margin: 0; color: var(--sf-text, #14151A); }
         .icl-arrows { position: absolute; right: 0; bottom: 0; display: none; gap: 10px; }
         .icl-arrow { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
-          background: #fff; border: 1px solid #DADCE0; color: #14151A; transition: transform .15s ease; }
+          background: var(--sf-card, #fff); border: 1px solid var(--sf-border, #DADCE0); color: var(--sf-text, #14151A); transition: transform .15s ease; }
         .icl-arrow.next { background: var(--sf-accent); border-color: var(--sf-accent); color: var(--sf-on-accent, #fff); }
         .icl-arrow:hover { transform: translateY(-1px); }
         .icl-arrow:focus-visible, .icl-all:focus-visible { outline: 2px solid #14151A; outline-offset: 2px; }
