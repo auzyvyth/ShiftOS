@@ -6,7 +6,7 @@
 export const VERSION_INFO = {
   hero: {
     a: { name: "Slides", note: "Your hero slides from Storefront > Banner slides." },
-    b: { name: "Split", note: "Your name and a search box beside your newest car's photo." },
+    b: { name: "Showroom search", note: "Your words over your banner photo (black if you have none), a Find your next vehicle search from your own cars, and your real numbers under it." },
     c: { name: "Full screen", note: "Your name large over the whole first screen: one photo, or a wall of your newest cars." },
   },
   cars: {
