@@ -5927,7 +5927,7 @@ export default function SalesmanPremium() {
  {/* PAGE-HERO: the big photo at the top of the public page (cut out on the phone). */}
  <HeroPhotoCard userId={userId} accent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).accent} onAccent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).on} />
  {/* PAGE-SITE 2: promos, delivery towns and section order on the public page. */}
- <PageSiteCard userId={userId} accent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).accent} onAccent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).on} />
+ <PageSiteCard userId={userId} slug={profile?.slug} accent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).accent} onAccent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).on} />
  {/* PAGE-COLOR: the page's ONE colour (buttons, picked chips, calculator, booking pass); shades and
      the text colour on it are worked out (pageAccent.js pagePalette). The DB default gold = "not chosen". */}
  <div style={card}>

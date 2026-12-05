@@ -3285,6 +3285,12 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-54: a seller with hundreds of units, cars AND motorbikes (owner 2026-12-04, from a real prospect).**
+  Why: a recon seller can hold 600+ cars and 200+ bikes in a PDF stock list. Three gaps, none built: (1) no motorbike support at all
+  (no vehicle type, brands, specs, filters or marketplace tab); (2) Premium caps live cars at 30 (`plan_config.listing_cap`), dealer plans
+  at 30 / 80 / 150, so 800 units fit nowhere; (3) no bulk import (spreadsheet or PDF), and the recon page list has no paging or filters.
+  Do before any build: ask the seller how many units they would really list, and whether bikes are worth a vehicle-type column in
+  `car_listings` + `public_car_listings` (one batched DROP + CREATE). Never quote a plan or cap to them that does not exist.
 - **IDEA-52: show the brand's staff ID card (Proton / Perodua / Toyota / Honda / Jaecoo advisors) on the car page + mini page (owner 2026-12-02).**
   Why: the card is what advisors already hand to customers, so it is the trust signal buyers know. Blocked on three things before any build:
   (1) a card is a PRIVATE document (photo, full name, staff number, often a phone): never publish the raw picture, CDP-3 + PDPA;
@@ -6315,3 +6321,12 @@ native build.
 - **MKT-1–12: Marketplace audit fixes** — keyboard nav, focus-visible, form labels, HeroCarousel image optimisation, duplicate font removal, dynamic canonical URLs, nav contrast, lang toggle aria-labels.
 - **Lexus logo** — redrawn from reference image: horizontal oval ring + angled L emblem + LEXUS wordmark at `/public/brands/lexus.svg`.
 - **Documents panel enterprise upgrade** — Full generate form with payment deadline/method, vehicle details (engine no/CC/odometer/prev owners), compliance declarations (Puspakom B5/B7/encumbrance), exceptions noted for handover checklist. 3 document types with proper Malaysian legal output (CPA 1999, SA/DR/HC).
+
+## PREMIUM-GIFT: "Add a month (no payment)" in the console (owner, 2026-12-04)
+Button in /platform Accounts > a standalone seller (`AccountsTab.jsx`, `addFreeMonth`). Calls `grant_premium_months`
+(migration `20261204a`, QUEUED, not applied: DDL only after midnight MYT and nobody live). Writes no `subscription_payments`
+row and never calls the referral reward, so it leaves no entry in Payments. Until the migration runs the button says so.
+- [ ] Apply `20261204a`, then probe as anon (must refuse) and as a non-admin (must refuse), `has_function_privilege` for anon = false.
+
+## ARTICLE-KIT
+- [ ] Owner to review the recon article on staging (title band, contents rail, checklist, calculator). Then convert the other 16 articles to `ArticleKit`. Lint, build and screenshots were NOT run in the session that wrote it (installs blocked): run `npm run lint`, `npm run build` and look at phone + desktop first.

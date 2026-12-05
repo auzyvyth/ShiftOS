@@ -10,6 +10,13 @@ const is = (name, got, want) => {
 const T = '2026-11-25';
 
 is('garbage cleans to the default', cleanSite('x'), cleanSite(null));
+// RECON-PAGE: the Page style. Standard is the default and is never written; only 'recon' is kept.
+is('style recon is kept', cleanSite({ style: 'recon' }).style, 'recon');
+is('style standard is not written', 'style' in cleanSite({ style: 'standard' }), false);
+is('style junk is dropped', 'style' in cleanSite({ style: 'neon' }), false);
+is('no style by default', 'style' in cleanSite(null), false);
+is('style survives a layout save', cleanSite({ ...cleanSite({ style: 'recon' }), order: ['faq'] }).style, 'recon');
+is('style profile is kept', cleanSite({ style: 'profile' }).style, 'profile');
 is('default order has every section', cleanSite(null).order, SITE_SECTIONS);
 is('a new section is appended, never lost', cleanSite({ order: ['delivery', 'promos'] }).order, ['delivery', 'promos', 'models', 'cars', 'calculator', 'handover', 'steps', 'book', 'faq']);
 is('unknown + duplicate ids dropped', cleanSite({ order: ['x', 'cars', 'cars'], off: ['nope', 'promos', 'promos'] }).off, ['promos']);

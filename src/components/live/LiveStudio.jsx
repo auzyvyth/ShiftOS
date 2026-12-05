@@ -23,6 +23,7 @@ const I = {
   fuel: (s = 26) => <svg width={s} height={s * 1.2} viewBox="0 0 24 28" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinejoin="round"><rect x="3" y="3" width="12" height="21" rx="2" /><path d="M6 8h6M15 10h3a2 2 0 012 2v8a1.5 1.5 0 003 0V9l-3-3" /></svg>,
   eye: <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" fill="#fff" /></svg>,
   conn: <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6ee08b" strokeWidth="2.2" strokeLinecap="round"><circle cx="12" cy="12" r="2" fill="#6ee08b" /><path d="M8 8a6 6 0 000 8M16 8a6 6 0 010 8M5 5a10 10 0 000 14M19 5a10 10 0 010 14" /></svg>,
+  layout: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18M9 10v10" /></svg>,
   cog: <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2"><circle cx="12" cy="12" r="3.2" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" /></svg>,
   x: <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>,
   sliders: (c = '#fff') => <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={c} strokeWidth="2" strokeLinecap="round"><path d="M3 6h9M16 6h5M3 12h3M10 12h11M3 18h11M18 18h3" /><circle cx="14" cy="6" r="2" /><circle cx="8" cy="12" r="2" /><circle cx="16" cy="18" r="2" /></svg>,
@@ -561,6 +562,9 @@ export default function LiveStudio(p) {
             </>)}
             <div className="ls-pill ls-live"><i />{s.live}</div>
             <div className="ls-logo" style={{ left: 521, top: 17, fontSize: 15 }}><b />DREVO</div>
+            {p.onLook && (
+              <button type="button" className="ls-look" onClick={p.onLook} aria-label={`${p.t.lookLabel}: ${p.t.lookClassic}`}>{I.layout}{p.t.lookClassic}</button>
+            )}
             {contactPill}
             {isB ? (
               <div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div>
@@ -666,6 +670,8 @@ const CSS = `
 .ls-live i { width: 9px; height: 9px; border-radius: 50%; background: #fff; }
 .ls-live.sm { height: 20px; font-size: 10px; font-weight: 800; padding: 0 8px; gap: 4px; left: 10px; top: 9px; }
 .ls-live.sm i { width: 6px; height: 6px; }
+.ls-look { position: absolute; right: 16px; top: 14px; z-index: 2; height: 30px; padding: 0 12px 0 10px; border-radius: 15px; display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: #e8eaf0; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); cursor: pointer; }
+.ls-look:hover { background: rgba(255,255,255,.16); }
 .ls-logo { position: absolute; display: flex; align-items: center; gap: 5px; font-style: italic; font-weight: 900; letter-spacing: .02em; }
 .ls-logo b { display: block; width: 10px; height: 18px; background: #e11b14; transform: skew(-20deg); flex: none; }
 .ls-sub { position: absolute; font-weight: 600; letter-spacing: .5em; font-size: 15px; color: #e8eaf0; white-space: nowrap; }
