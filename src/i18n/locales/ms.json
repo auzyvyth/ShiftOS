@@ -6485,7 +6485,8 @@
       "used": "Terpakai",
       "owner": "1 pemilik",
       "inState": "di {{s}}",
-      "hot": "tawaran hebat"
+      "hot": "tawaran hebat",
+      "not": "bukan {{x}}"
     },
     "m": {
       "seats": "tempat duduk",
@@ -6516,6 +6517,37 @@
       "Orange": "Oren",
       "Yellow": "Kuning",
       "Maroon": "Merah marun"
+    },
+    "g": {
+      "conti": "jenama kontinental",
+      "japanese": "jenama Jepun",
+      "local": "jenama tempatan (Proton, Perodua)",
+      "korean": "jenama Korea",
+      "chinese": "jenama China",
+      "luxury": "jenama mewah"
+    },
+    "need": {
+      "eco": "jimat minyak (hibrid, elektrik atau sehingga 1.6L)",
+      "roomy": "luas (MPV, SUV, pikap atau 7+ tempat duduk)",
+      "small": "kecil dan senang parkir",
+      "offroad": "SUV atau pikap untuk jalan kasar",
+      "sporty": "sporty (200 hp ke atas)"
+    },
+    "n": {
+      "fixed": "Saya baca {{list}}.",
+      "people": "Untuk {{n}} orang, saya cari kereta dengan {{n}} tempat duduk atau lebih.",
+      "counted": "Saya kira {{n}} orang termasuk anda, jadi saya cari {{n}} tempat duduk atau lebih.",
+      "newSearch": "Ini nampak macam carian baru, jadi saya ketepikan carian tadi.",
+      "restarted": "Tiada yang sesuai bersama {{what}}, jadi saya cari yang ini sahaja."
+    },
+    "faq": {
+      "bot": "Saya pembantu automatik Drevo, bukan manusia. Saya cari kereta yang disenaraikan di Drevo sekarang. Untuk hal lain, pasukan kami boleh bantu.",
+      "tradein": "Nilai trade-in bergantung pada kereta itu sendiri, jadi perlu orang yang tengok. Mesej pasukan kami dan kami akan hubungi anda.",
+      "viewing": "Buka mana-mana kereta dan tekan \"Tempah Lawatan\" untuk pilih masa dengan penjual.",
+      "loan": "Setiap kereta tunjuk anggaran bulanan (pinjaman 90% selama 7 tahun). Bank yang tentukan kadar sebenar dan kelulusan. Tanya penjual tentang pembiayaan dari halaman kereta.",
+      "nego": "Harga dipersetujui dengan penjual. Buka kereta dan mesej mereka di WhatsApp atau chat.",
+      "where": "Kereta ada dengan penjual di seluruh Malaysia, dan setiap kereta tunjuk negerinya. Beritahu saya negeri, contohnya \"di Selangor\".",
+      "warranty": "Waranti dan pemeriksaan bergantung pada setiap penjual. Tanya penjual dari halaman kereta, atau mesej pasukan kami."
     }
   }
 }

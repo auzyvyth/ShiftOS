@@ -74,6 +74,33 @@ const STATE_ALIAS = {
   seremban: 'Negeri Sembilan', n9: 'Negeri Sembilan',
 };
 
+// Brand families people ask for by name ("continental", "Japanese"). Brand names as CAR_DATA spells them.
+export const BRAND_GROUPS = {
+  conti: { words: ['conti', 'continental', 'european', 'eropah', 'german', 'jerman'], brands: ['BMW', 'Mercedes-Benz', 'Audi', 'Volkswagen', 'Porsche', 'Volvo', 'MINI', 'Land Rover', 'Jaguar', 'Alfa Romeo', 'Ferrari', 'Lamborghini', 'Bentley', 'Rolls Royce'] },
+  japanese: { words: ['japanese', 'jdm'], brands: ['Toyota', 'Honda', 'Nissan', 'Mazda', 'Mitsubishi', 'Subaru', 'Lexus', 'Suzuki', 'Daihatsu'] },
+  local: { words: ['local', 'national', 'tempatan', 'nasional', 'malaysian'], brands: ['Proton', 'Perodua'] },
+  korean: { words: ['korean', 'korea'], brands: ['Hyundai', 'Kia'] },
+  chinese: { words: ['chinese', 'china', 'cina'], brands: ['BYD', 'Chery', 'Haval', 'Geely', 'MG'] },
+  luxury: { words: ['luxury', 'luxurious', 'mewah', 'premium', 'prestige', 'atas'], brands: ['Mercedes-Benz', 'BMW', 'Audi', 'Lexus', 'Porsche', 'Volvo', 'Land Rover', 'Jaguar', 'Bentley', 'Rolls Royce', 'Ferrari', 'Lamborghini', 'Tesla'] },
+};
+const GROUP_LOOKUP = {};
+for (const [key, g] of Object.entries(BRAND_GROUPS)) for (const w of g.words) GROUP_LOOKUP[w] = key;
+
+// What the car is FOR. Each is a rule over columns the stock has, so it can only select.
+const NEED_WORDS = [
+  ['eco', /(?:^|\s)(?:fuel[\s-]?(?:efficient|saving|saver|economy|economical)|economical|jimat(?:\s+minyak)?|save\s+(?:petrol|fuel)|low\s+fuel(?:\s+consumption)?|irit|cheap\s+to\s+run|less\s+petrol)(?=\s|$)/g],
+  ['roomy', /(?:^|\s)(?:big|large|spacious|roomy|huge|luas|besar|lot\s+of\s+space|lots\s+of\s+space|banyak\s+ruang|big\s+enough|boot\s+space)(?=\s|$)/g],
+  ['small', /(?:^|\s)(?:small|compact|kecil|easy\s+to\s+park|senang\s+parking|city\s+car|mini\s+car)(?=\s|$)/g],
+  ['offroad', /(?:^|\s)(?:off[\s-]?road(?:ing)?|4x4|4wd|awd|all[\s-]wheel\s+drive|four\s+wheel\s+drive|kampung\s+road|jalan\s+kampung|rough\s+roads?|hiking|camping|balak)(?=\s|$)/g],
+  ['sporty', /(?:^|\s)(?:sporty|sports?\s+cars?|fast|performance|laju|power(?:ful)?|quick|track|racing)(?=\s|$)/g],
+];
+
+// Equipment words worth looking up in a listing's options text.
+const FEATURES = new Set(('sunroof moonroof panoramic panorama leather turbo bodykit carplay android hud headup keyless ' +
+  'pushstart 360 camera cruise adaptive ventilated amg gr modulo mugen nismo trd mugen recaro brembo bose jbl ' +
+  'harman burmester alcantara ambient massage powerboot tailgate heated cooled sensor sensors radar acc lka ' +
+  'aeb isofix towbar canopy rollbar lift lifted rims sportrim').split(/\s+/));
+
 // Words that carry no filter. Anything else left over is a TEXT TERM ("sunroof", "turbo", "gr").
 const STOP = new Set(('a an the i me my we us you your want wants need needs looking look looks for find show give get got some any ' +
   'with and or also plus please pls car cars kereta vehicle vehicles is are to of in at on that this has have can like im ill ' +
@@ -324,6 +351,54 @@ export function parseAsk(raw, vocab) {
   });
   w = scan(w, /(?:^|\s)(?:brand\s+new|new|baru)(?=\s|$)/g, () => { out.newHint = true; });
 
+  /* "not white", "no proton", "except sedan", "bukan manual", "anything but grey" */
+  {
+    const NEG = '(?:not|no|except|excluding|without|avoid|never|anything\\s+but|other\\s+than|non|bukan|tak\\s+nak|jangan|tanpa|selain|kecuali|tak\\s+mahu)';
+    const negs = { colour: [], body: [], fuel: [], tx: [], brand: [] };
+    const bodyKeys = Object.keys(BODY_LOOKUP).map((k) => k.replace(/\s+/g, '\\s+')).join('|');
+    const colourKeys = Object.keys(COLOUR_LOOKUP).join('|');
+    const groupKeys = Object.keys(GROUP_LOOKUP).join('|');
+    const re = new RegExp(`(?:^|\\s)${NEG}\\s+(?:a\\s+|an\\s+|any\\s+|the\\s+|kereta\\s+|car\\s+)?([a-z0-9-]+(?:\\s+[a-z0-9-]+)?)(?=\\s|$)`, 'g');
+    w = scan(w, re, (m) => {
+      const phrase = m[1];
+      const first = phrase.split(' ')[0];
+      if (new RegExp(`^(?:${colourKeys})$`).test(first)) { negs.colour.push(COLOUR_LOOKUP[first]); return; }
+      if (BODY_LOOKUP[phrase] || BODY_LOOKUP[first]) { negs.body.push(BODY_LOOKUP[phrase] || BODY_LOOKUP[first]); return; }
+      if (/^(?:auto|automatic|automatik)$/.test(first)) { negs.tx.push('Auto'); return; }
+      if (/^manual$/.test(first)) { negs.tx.push('Manual'); return; }
+      if (/^(?:diesel|petrol|hybrid|electric|ev)$/.test(first)) { negs.fuel.push({ diesel: 'Diesel', petrol: 'Petrol', hybrid: 'Hybrid', electric: 'Electric', ev: 'Electric' }[first]); return; }
+      if (groupKeys && new RegExp(`^(?:${groupKeys})$`).test(first)) { negs.group = GROUP_LOOKUP[first]; negs.brand.push(...BRAND_GROUPS[GROUP_LOOKUP[first]].brands); return; }
+      const b = resolveBrand(phrase) || resolveBrand(first);
+      if (b) { negs.brand.push(b); return; }
+      return false;
+    });
+    void bodyKeys;
+    const uniq = (a) => Array.from(new Set(a));
+    if (negs.colour.length) add({ id: 'colour!', kind: 'colour', not: true, values: uniq(negs.colour), label: `not ${uniq(negs.colour).join(' or ').toLowerCase()}` });
+    if (negs.body.length) add({ id: 'body!', kind: 'body', not: true, values: uniq(negs.body), label: `not ${uniq(negs.body).join(' or ')}` });
+    if (negs.fuel.length) add({ id: 'fuel!', kind: 'fuel', not: true, values: uniq(negs.fuel), label: `not ${uniq(negs.fuel).join(' or ').toLowerCase()}` });
+    if (negs.tx.length) add({ id: 'tx!', kind: 'tx', not: true, value: negs.tx[0], label: `not ${negs.tx[0] === 'Auto' ? 'automatic' : 'manual'}` });
+    if (negs.brand.length) add({ id: 'brand!', kind: 'brand', not: true, values: uniq(negs.brand), ...(negs.group ? { group: negs.group } : {}), label: `not ${negs.group ? `${negs.group} brands` : uniq(negs.brand).join(', ')}` });
+  }
+
+  /* brand families: "continental", "Japanese", "local" */
+  {
+    const keys = Object.keys(GROUP_LOOKUP).join('|');
+    w = scan(w, new RegExp(`(?:^|\\s)(${keys})(?=\\s|$)`, 'g'), (m) => {
+      if (constraints.some((c) => c.kind === 'brand' && !c.not)) return false;
+      const g = GROUP_LOOKUP[m[1]];
+      add({ id: 'brand', kind: 'brand', group: g, values: BRAND_GROUPS[g].brands, label: `${g} brands` });
+    });
+  }
+
+  /* what the car is for */
+  for (const [need, re] of NEED_WORDS) {
+    w = scan(w, re, () => {
+      if (constraints.some((c) => c.kind === 'need' && c.value === need)) return;
+      add({ id: `need:${need}`, kind: 'need', value: need, label: need });
+    });
+  }
+
   /* colour (one or several: "black or white") */
   {
     const found = [];
@@ -415,7 +490,7 @@ export function parseAsk(raw, vocab) {
   }
 
   /* "family" with no number: no filter, bigger cars first */
-  w = scan(w, /(?:^|\s)(?:family|keluarga|big|large|spacious|roomy|luas|besar)(?=\s|$)/g, () => { out.family = true; });
+  w = scan(w, /(?:^|\s)(?:family|keluarga|families)(?=\s|$)/g, () => { out.family = true; });
 
   /* what is left: words that mean nothing here, or text terms */
   const terms = [];
@@ -435,12 +510,21 @@ export function parseAsk(raw, vocab) {
     const badge = /^\d{2,4}$/.test(t);
     if ((!badge && /^\d+(\.\d+)?$/.test(t)) || !/^[a-z0-9][a-z0-9+\-]*$/.test(t) || t.length < 2 || t.length > 24) { out.ignored.push(tok); continue; }
     if (terms.includes(t)) continue;
+    // With the stock's vocabulary known, only a word that could be on a car becomes a search word:
+    // a badge with a digit, an equipment word, or a word some listed car's name carries.
+    // "were", "total", "enough" are none of those, so they are skipped instead of searched.
+    if (vocab && vocab.tokens && !badge && !/\d/.test(t) && !FEATURES.has(t) && !vocab.tokens.has(t)) { out.ignored.push(tok); continue; }
     if (terms.length >= 3) { out.ignored.push(tok); continue; }
     terms.push(t);
   }
   delete out.__turbo;
   for (const t of terms) add({ id: `term:${t}`, kind: 'term', value: t, label: `"${t}"` });
 
+  // "honda civic": the model already says Honda, so no second "Honda" filter.
+  const model = constraints.find((c) => c.kind === 'model');
+  const seatsMin = constraints.find((c) => c.kind === 'seats' && c.min >= 6);
+  out.constraints = constraints.filter((c) => !(model && c.kind === 'brand' && !c.not && !c.values && c.value === model.brand)
+    && !(seatsMin && c.kind === 'need' && c.value === 'roomy'));
   return out;
 }
 
@@ -467,7 +551,32 @@ export function buildVocab(rows) {
     if (!key || key.length < 2 || !/[A-Z]/.test(key)) continue;
     if (!models.has(key)) models.set(key, { brand: c.brand, model: c.model });
   }
-  return { models };
+  // Every word in a listed car's model or trim ("flagship", "hybrid", "amg"): the words a buyer
+  // can usefully search for.
+  const tokens = new Set();
+  for (const r of rows || []) {
+    for (const tk of `${r.model || ''} ${r.variant || ''}`.toLowerCase().split(/[^a-z0-9]+/)) {
+      if (tk.length >= 2 && tk.length <= 20 && !STOP.has(tk)) tokens.add(tk);
+    }
+  }
+  return { models, tokens };
+}
+
+// The words this assistant knows, for typo fixing (askNlu.fixTypos). Single words of 4+ letters.
+export function knownWords(vocab) {
+  const out = new Set();
+  const put = (x) => { for (const w of String(x).toLowerCase().split(/[^a-z]+/)) if (w.length >= 4) out.add(w); };
+  Object.keys(COLOUR_LOOKUP).forEach(put);
+  Object.keys(BODY_LOOKUP).forEach(put);
+  Object.keys(GROUP_LOOKUP).forEach(put);
+  FEATURES.forEach(put);
+  ['hybrid', 'electric', 'diesel', 'petrol', 'automatic', 'manual', 'seater', 'mileage', 'recon', 'family',
+    'mercedes', 'benz', 'volkswagen', 'porsche', 'lamborghini', 'ferrari', 'bentley', 'perodua', 'proton', 'toyota',
+    'honda', 'nissan', 'mazda', 'mitsubishi', 'daihatsu', 'suzuki', 'subaru', 'hyundai', 'lexus', 'volvo', 'tesla',
+    'jaguar', 'chery', 'haval', 'geely', 'selangor', 'johor', 'penang', 'perak', 'kedah', 'kelantan', 'terengganu',
+    'pahang', 'melaka', 'sabah', 'sarawak', 'perlis', 'putrajaya', 'labuan'].forEach(put);
+  if (vocab && vocab.models) for (const v of vocab.models.values()) put(v.model);
+  return Array.from(out);
 }
 
 /* ── The matcher ─────────────────────────────────────────────────── */
@@ -476,6 +585,10 @@ const lc = (v) => String(v == null ? '' : v).trim().toLowerCase();
 const SMALL_BODIES = new Set(['Sedan', 'Hatchback', 'Coupe', 'Pickup']);
 
 export function testRow(c, row, termIds) {
+  if (c.not) {
+    const v = testRow({ ...c, not: false }, row, termIds);
+    return v === PASS ? FAIL : v === FAIL ? PASS : UNKNOWN;
+  }
   switch (c.kind) {
     case 'seats': {
       const s = num(row.seats);
@@ -534,9 +647,11 @@ export function testRow(c, row, termIds) {
       return lc(row.state) === lc(c.value) ? PASS : FAIL;
     }
     case 'brand': {
-      const b = resolveBrand(row.brand) || row.brand;
-      return lc(b) === lc(c.value) ? PASS : FAIL;
+      const b = lc(resolveBrand(row.brand) || row.brand);
+      if (c.values) return c.values.some((v) => lc(v) === b) ? PASS : FAIL;
+      return b === lc(c.value) ? PASS : FAIL;
     }
+    case 'need': return testNeed(c.value, row);
     case 'model': {
       const canon = row.canon;
       if (canon && canon.matched) return lc(canon.model) === lc(c.model) && lc(canon.brand) === lc(c.brand) ? PASS : FAIL;
@@ -562,11 +677,41 @@ export function testRow(c, row, termIds) {
   }
 }
 
+// "What the car is for", judged only on columns a listing has. Blank columns make it a maybe.
+const BIG_BODIES = new Set(['MPV', 'SUV', 'Pickup']);
+function testNeed(need, row) {
+  const cc = num(row.engine_cc); const hp = num(row.horsepower); const seats = num(row.seats);
+  const body = row.body_type || null; const fuel = lc(row.fuel_type);
+  switch (need) {
+    case 'eco':
+      if (/hybrid|electric/.test(fuel)) return PASS;
+      if (cc != null) return cc <= 1600 ? PASS : FAIL;
+      return UNKNOWN;
+    case 'roomy':
+      if (seats != null && seats >= 7) return PASS;
+      if (body) return BIG_BODIES.has(body) ? PASS : FAIL;
+      return UNKNOWN;
+    case 'small':
+      if (body === 'Hatchback' || body === 'Sedan') return cc == null || cc <= 1600 ? PASS : FAIL;
+      if (body) return FAIL;
+      return cc != null ? (cc <= 1500 ? PASS : FAIL) : UNKNOWN;
+    case 'offroad':
+      if (!body) return UNKNOWN;
+      return body === 'SUV' || body === 'Pickup' ? PASS : FAIL;
+    case 'sporty':
+      if (hp != null) return hp >= 200 ? PASS : FAIL;
+      if (body === 'Coupe') return PASS;
+      if (body === 'MPV' || body === 'Pickup') return FAIL;
+      return UNKNOWN;
+    default: return PASS;
+  }
+}
+
 // What a blank value means in words (the screen translates the key).
 export const MISSING_KEY = {
   seats: 'seats', hp: 'horsepower', cc: 'engine', price: 'price', mileage: 'mileage',
   year: 'year', colour: 'colour', body: 'body', fuel: 'fuel', tx: 'gearbox',
-  state: 'state', condition: 'condition', owners: 'owners',
+  state: 'state', condition: 'condition', owners: 'owners', need: 'details',
 };
 
 const byNewest = (a, b) => String(b.created_at || '').localeCompare(String(a.created_at || ''));

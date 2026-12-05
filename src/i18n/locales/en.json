@@ -6480,7 +6480,8 @@
       "used": "Used",
       "owner": "1 owner",
       "inState": "in {{s}}",
-      "hot": "hot deals"
+      "hot": "hot deals",
+      "not": "not {{x}}"
     },
     "m": {
       "seats": "seats",
@@ -6511,6 +6512,37 @@
       "Orange": "Orange",
       "Yellow": "Yellow",
       "Maroon": "Maroon"
+    },
+    "g": {
+      "conti": "continental brands",
+      "japanese": "Japanese brands",
+      "local": "local brands (Proton, Perodua)",
+      "korean": "Korean brands",
+      "chinese": "Chinese brands",
+      "luxury": "luxury brands"
+    },
+    "need": {
+      "eco": "fuel-saving (hybrid, electric or up to 1.6L)",
+      "roomy": "roomy (MPV, SUV, pickup or 7+ seats)",
+      "small": "small and easy to park",
+      "offroad": "SUV or pickup for rough roads",
+      "sporty": "sporty (200 hp or more)"
+    },
+    "n": {
+      "fixed": "I read {{list}}.",
+      "people": "For {{n}} people, I looked for cars with {{n}} or more seats.",
+      "counted": "I counted {{n}} people with you, so I looked for {{n}} or more seats.",
+      "newSearch": "That sounds like a new search, so I put the last one aside.",
+      "restarted": "Nothing fits that together with {{what}}, so I searched for it on its own."
+    },
+    "faq": {
+      "bot": "I am Drevo's automatic assistant, not a person. I search the cars listed on Drevo right now. For anything else, a person from our team can help.",
+      "tradein": "A trade-in value depends on the car itself, so a person has to look at it. Message our team and we will reach out.",
+      "viewing": "Open any car and tap \"Book a Viewing\" to pick a time with the seller.",
+      "loan": "Every car shows a monthly estimate (90% loan over 7 years). The bank decides the real rate and approval. Ask the seller about financing from the car's page.",
+      "nego": "The price is agreed with the seller. Open the car and message them on WhatsApp or chat.",
+      "where": "The cars are with sellers all over Malaysia, and each car shows its state. Tell me a state, like \"in Selangor\".",
+      "warranty": "Warranty and inspection depend on each seller. Ask the seller from the car's page, or message our team."
     }
   }
 }

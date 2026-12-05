@@ -47,7 +47,7 @@ assert.equal(by(P("2 seater"), "seats").exact, 2);
 assert.equal(by(P("family of 5"), "seats").min, 5);
 assert.equal(by(P("family of 12"), "seats"), undefined, "out of range is not a seat count");
 assert.equal(P("big family car").family, true);
-assert.equal(P("big family car").constraints.length, 0);
+assert.deepEqual(P("big family car").constraints.map((c) => c.id), ["need:roomy"], "big = a roomy body");
 
 // ── Horsepower ──────────────────────────────────────────────────────────
 assert.equal(by(P("300hp"), "hp").min, 300);
@@ -102,7 +102,7 @@ assert.equal(by(P("under 5 years old"), "year").min, new Date().getFullYear() - 
 assert.equal(by(P("5 years"), "year"), undefined, "a bare '5 years' is not an age filter");
 assert.equal(by(P("year 1850"), "year"), undefined);
 assert.equal(by(P("perodua myvi ansuran rm600 sebulan"), "price").monthly, 600);
-assert.deepEqual(P("lexus lm 350").constraints.filter((c) => c.kind === "term").map((c) => c.value), ["lm", "350"], "a badge number is a term");
+assert.deepEqual(P("lexus lm 350").constraints.filter((c) => c.kind === "term").map((c) => c.value), ["350"], "a badge number is a term; a word no stocked car carries (lm) is not");
 assert.deepEqual(P("cheap hatchback for first time driver under 40k").constraints.filter((c) => c.kind === "term"), [], "filler is not a filter");
 assert.equal(P("city car under 50k").constraints.some((c) => c.kind === "term"), false);
 assert.equal(by(P("under 50000km"), "mileage").max, 50000);
@@ -185,7 +185,8 @@ r = runAsk(p, stock, { termIds: new Map([["sunroof", new Set()]]) });
 assert.deepEqual(ids(r.matches), ["a1", "a2", "f1"], "nobody mentions sunroof: all Alphards, and it says so");
 assert.deepEqual(r.dropped, ["sunroof"]);
 r = runAsk(P("majestic family car"), stock, { termIds: new Map([["majestic", new Set()]]) });
-assert.deepEqual(r.dropped, ["majestic"]);
+assert.deepEqual(r.dropped, [], "a word no listed car carries is not even searched");
+assert.ok(P("majestic family car").ignored.includes("majestic"));
 assert.equal(r.matches.length, stock.length);
 r = runAsk(P("type r"), stock);
 assert.deepEqual(ids(r.matches), ["d1"], "a variant phrase is a term");

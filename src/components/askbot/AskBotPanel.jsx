@@ -94,6 +94,15 @@ export default function AskBotPanel({ onClose, phone, bottom, right }) {
   const compose = useCallback(async (r) => {
     const what = summaryOf(r.memory.constraints, t);
     const lines = [];
+    // Say what was understood, like a person repeating it back, so a wrong guess can be corrected.
+    (r.notes || []).forEach((n) => {
+      if (n.key === 'fixed') lines.push(t('askbot.n.fixed', { list: n.fixes.map((f) => `"${f.from}" = ${f.to}`).join(', ') }));
+      else if (n.key === 'people') lines.push(t('askbot.n.people', { n: n.n }));
+      else if (n.key === 'counted') lines.push(t('askbot.n.counted', { n: n.n }));
+      else if (n.key === 'newSearch') lines.push(t('askbot.n.newSearch'));
+      else if (n.key === 'restarted' && n.gone?.length) lines.push(t('askbot.n.restarted', { what: summaryOf(n.gone, t) }));
+      else if (n.key === 'faq') lines.push(t(`askbot.faq.${n.faq}`));
+    });
     if (r.dropped?.length) lines.push(t('askbot.r.dropped', { words: r.dropped.map((w) => `"${w}"`).join(', ') }));
     if (r.newHint) lines.push(t('askbot.r.newHint'));
     const nextQueue = { more: [], maybes: [], missing: [] };
@@ -104,6 +113,11 @@ export default function AskBotPanel({ onClose, phone, bottom, right }) {
       case 'thanks': text = t('askbot.r.thanks'); break;
       case 'reset': text = t('askbot.r.reset'); examples.forEach((e) => actions.push({ kind: 'say', label: e })); break;
       case 'human': text = t('askbot.r.human'); actions.push(humanAction); break;
+      case 'faq':
+        text = t(`askbot.faq.${r.faq}`);
+        if (r.faq === 'bot') examples.forEach((e) => actions.push({ kind: 'say', label: e }));
+        else actions.push(humanAction);
+        break;
       case 'unclear':
         text = t('askbot.r.unclear');
         examples.slice(0, 2).forEach((e) => actions.push({ kind: 'say', label: e }));

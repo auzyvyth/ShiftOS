@@ -74,6 +74,8 @@
 **ASK-2 (owner, same day): the search bar was REPLACED by a floating assistant** (smiley + sparkle button on `/` and `/showroom`,
 nudge line 2 s every 30 s, chat that types 3 s then answers; `src/components/askbot/`, brain `src/utils/askBot.js`). The bar
 (`AskCar.jsx`, `?ask=`) is gone. Open: owner to confirm the "Automatic" label and that nudges stop once the chat was opened.
+**ASK-3 (owner, same day: "read every word and understand it"):** `src/utils/askNlu.js` = the understanding step (see docs/FEATURES.md).
+Known limits: "Honda City or Toyota Vios" keeps one model; no memory across visits; a long story with several requests reads as one.
 
 Built: a sentence ("family of 7, black, 300hp", "kereta MPV bawah 300k hitam automatik") becomes filters on the device. Reader + matcher `src/utils/askCar.js`
 (`npm run test:askcar`, 130+ asserts), screen `src/components/listing/AskCar.jsx`, `?ask=` in `CarListingPage.jsx` (marketplace only; the normal chips + grid hide while it is on).

@@ -2,6 +2,7 @@ import { valLabel } from '../../utils/valLabel';
 
 // One filter the assistant applied, in the buyer's language.
 export function chipLabel(c, t) {
+  if (c.not) return t('askbot.c.not', { x: chipLabel({ ...c, not: false }, t) });
   const n = (v) => Number(v).toLocaleString('en-MY');
   switch (c.kind) {
     case 'seats': return c.exact != null ? t('askbot.c.seatsExact', { n: c.exact }) : t('askbot.c.seatsMin', { n: c.min });
@@ -20,7 +21,10 @@ export function chipLabel(c, t) {
     case 'fuel': return c.values.length > 1 ? 'hybrid' : c.values[0].toLowerCase();
     case 'tx': return c.value === 'Auto' ? t('askbot.c.auto') : 'manual';
     case 'state': return t('askbot.c.inState', { s: c.value });
-    case 'brand': return c.value;
+    case 'brand':
+      if (c.group) return t(`askbot.g.${c.group}`);
+      return c.values ? c.values.join(', ') : c.value;
+    case 'need': return t(`askbot.need.${c.value}`, { defaultValue: c.value });
     case 'model': return `${c.brand} ${c.model}`;
     case 'condition': return c.value === 'recon' ? t('askbot.c.recon') : t('askbot.c.used');
     case 'owners': return t('askbot.c.owner');
