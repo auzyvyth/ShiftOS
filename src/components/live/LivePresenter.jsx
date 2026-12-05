@@ -1296,6 +1296,12 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       onRebate={(v) => { const d = String(v).replace(/\D/g, '').slice(0, 6); setRebates((r) => ({ ...r, [rk]: d })); }}
       variants={variants}
       pickVariant={chooseVariant}
+      colours={palette.length > 0 ? {
+        list: palette.map((r) => ({ colour: r.colour, swatch: swatchFor(r.colour, r.hex), extra: colourExtra(r, colourExtras) })),
+        picked: pickedColour?.colour || null, plus: colourPlus,
+        pick: (name) => setColourPick((m) => ({ ...m, [car.id]: pickedColour?.colour === name ? undefined : name })),
+        plusText: t.carColourPlus(fmt(colourPlus)), stdText: t.carColourStd,
+      } : null}
       nextVariant={() => { const i = variants.findIndex((v) => v.model_id === variant?.model_id); const nx = variants[(i + 1) % variants.length]; if (nx) chooseVariant(nx.model_id); }}
       onList={canPick ? () => setPickOpen(true) : null}
       canNext={listings.length > 1} onNext={() => go(1)} onPrev={() => go(-1)}
