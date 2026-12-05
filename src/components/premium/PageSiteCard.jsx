@@ -130,7 +130,7 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
       <div style={card}>
         <p style={h}>{t("pageSite.pageLook", { defaultValue: "Page look" })}</p>
         <p style={hint}>{t("pageSite.pageLookHint", { defaultValue: "Light or dark for everyone who opens your page. Your colour stays the same in both." })}</p>
-        <div role="radiogroup" aria-label={t("pageSite.pageLook", { defaultValue: "Page look" })} style={{ display: 'flex', gap: 4, padding: 4, background: PD.raised, borderRadius: PD.radius.pill, maxWidth: 280 }}>
+        <div role="radiogroup" aria-label={t("pageSite.pageLook", { defaultValue: "Page look" })} style={{ display: 'flex', gap: 4, padding: 4, background: PD.raised, borderRadius: PD.radius.pill, maxWidth: 360 }}>
           {[['light', t("pageSite.light", { defaultValue: "Light" })], ['dark', t("pageSite.dark", { defaultValue: "Dark" })]].map(([m, label]) => {
             const picked = (draft.mode === 'dark' ? 'dark' : 'light') === m;
             return (
@@ -144,11 +144,11 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
       <div style={card}>
         <p style={h}>{t("pageSite.pageStyle", { defaultValue: "Page style" })}</p>
         <p style={hint}>{t("pageSite.pageStyleHint", { defaultValue: "Recon puts your own car photo at the top, shows your name and number proof first, and lists recon cars as a ruled sheet with grade, mileage and origin." })}</p>
-        <div role="radiogroup" aria-label={t("pageSite.pageStyle", { defaultValue: "Page style" })} style={{ display: 'flex', gap: 4, padding: 4, background: PD.raised, borderRadius: PD.radius.pill, maxWidth: 280 }}>
-          {[['standard', t("pageSite.styleStandard", { defaultValue: "Standard" })], ['recon', t("pageSite.styleRecon", { defaultValue: "Recon" })]].map(([m, label]) => {
-            const picked = (draft.style === 'recon' ? 'recon' : 'standard') === m;
+        <div role="radiogroup" aria-label={t("pageSite.pageStyle", { defaultValue: "Page style" })} style={{ display: 'flex', gap: 4, padding: 4, background: PD.raised, borderRadius: PD.radius.pill, maxWidth: 360 }}>
+          {[['standard', t("pageSite.styleStandard", { defaultValue: "Standard" })], ['recon', t("pageSite.styleRecon", { defaultValue: "Recon" })], ['profile', t("pageSite.styleProfile", { defaultValue: "Profile" })]].map(([m, label]) => {
+            const picked = (draft.style === 'recon' || draft.style === 'profile' ? draft.style : 'standard') === m;
             return (
-              <button key={m} type="button" role="radio" aria-checked={picked} onClick={() => { if (!picked) { setShowStyle(true); saveLayout({ style: m === 'recon' ? 'recon' : undefined }); } }}
+              <button key={m} type="button" role="radio" aria-checked={picked} onClick={() => { if (!picked) { setShowStyle(true); saveLayout({ style: m === 'standard' ? undefined : m }); } }}
                 style={{ ...btn, flex: 1, minHeight: 40, background: picked ? PD.hover : 'transparent', color: picked ? PD.text : PD.textSec }}>{label}</button>
             );
           })}

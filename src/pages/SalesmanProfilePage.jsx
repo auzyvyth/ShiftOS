@@ -36,6 +36,7 @@ import FaqBlock from '../components/agent/site/FaqBlock';
 import BookBlock from '../components/agent/site/BookBlock';
 import { heroFrame, heroFrameFor, HERO_DESK_MIN_W, withHeroFrame, heroImageUrl, heroPersonStyle, heroCarCandidates, heroCarStyle } from '../utils/heroFrame';
 import ReconHero from '../components/agent/site/ReconHero';
+import ProfileLayout from '../components/agent/site/ProfileLayout';
 import { cleanSite, visibleSections, activePromos, flowRows, SECTION_SPAN, rankMonth } from '../utils/pageSite';
 import { hasStoredSession } from '../utils/panelCache';
 import ErrorScreen from '../components/ErrorScreen';
@@ -874,7 +875,9 @@ export default function SalesmanProfilePage() {
   // RECON-PAGE P0: on a Premium page recon cars leave the boxed grid and sit in their own ruled list below it.
   // RECON-STYLE (owner, 2026-12-04): the ruled list, the photo hero and the full-width rows are the seller's
   // pick in Settings > Your page > Page style (page_site.style). Standard = the page as it was.
-  const reconOn = !profile?.page_basic && cleanSite(siteRaw).style === 'recon';
+  // PROFILE-STYLE: the social-profile layout. It also turns the Recon rules on (stock first, ledger rows).
+  const profileOn = !profile?.page_basic && cleanSite(siteRaw).style === 'profile';
+  const reconOn = !profile?.page_basic && (cleanSite(siteRaw).style === 'recon' || profileOn);
   const reconSplit = reconOn ? splitRecon(shownListings) : { recon: [], other: shownListings };
   const reconCars = reconSplit.recon;
   const plainCars = reconSplit.other;
@@ -956,7 +959,7 @@ export default function SalesmanProfilePage() {
   ].filter(Boolean);
 
   // PAGE-DARK (owner, 2026-11-29): the seller's Light | Dark switch (page_site.mode); a Lite page is never themed.
-  const pageMode = cleanSite(siteRaw).mode === 'dark' ? 'dark' : 'light';
+  const pageMode = cleanSite(siteRaw).mode === 'dark' || profileOn ? 'dark' : 'light';
   const pro = pageAccent(profile, pageMode);
   // ── Main-column sections. A Lite page keeps its order (recently sold, map,
   // reviews). A Premium page reads like a person after the cars (PAGE-PRO 2):
@@ -1139,7 +1142,7 @@ export default function SalesmanProfilePage() {
     />
   ) : null;
   const reconHeroCars = reconOn ? reconCars.filter((c) => Array.isArray(c.images) && c.images.some(Boolean)) : [];
-  const heroRecon = pro && reconOn && reconHeroCars.length ? (
+  const heroRecon = pro && reconOn && !profileOn && reconHeroCars.length ? (
     <ReconHero
       profile={profile} cars={reconHeroCars} topButtons={topButtons} waHref={waHref} waIcon={WA_ICON} firstName={firstName}
       isVerified={isVerified} place={tidyPlace(locationCity, locationState)} role={profile.job_title || sellerKind}
@@ -1821,7 +1824,7 @@ export default function SalesmanProfilePage() {
       {/* PAGE-PRO (2026-11-01): a Premium page gets its own look, a Lite page
           keeps the standard one (owner: "glow up Premium", Lite unchanged).
           The seller's colour comes from pageAccent (src/utils/pageAccent.js). */}
-      <div className={pro ? `ap ap--pro${reconOn ? ' ap--recon' : ''}` : 'ap'} data-mode={pro ? pageMode : undefined} style={pro ? paletteVars(pro) : undefined}>
+      <div className={pro ? `ap ap--pro${reconOn ? ' ap--recon' : ''}${profileOn ? ' ap--profile' : ''}` : 'ap'} data-mode={pro ? pageMode : undefined} style={pro ? paletteVars(pro) : undefined}>
         {/* The strip below is FIXED, so it sat on top of the page's own Back / Share / Dashboard /
             Live presentation buttons (owner, 2026-11-27: "they are gone"). This spacer, the strip's
             own height, moves the page down while the strip shows. */}
@@ -1852,7 +1855,18 @@ export default function SalesmanProfilePage() {
               marketplace's warm wave bands (colour lives here and nowhere else). */}
           {pro && <SiteStyle />}
           {pro && <PageLook dark={pageMode === 'dark'} />}
-          {pro ? heroPro : <div className="ap-cover">
+          {profileOn && pro && (
+            <ProfileLayout
+              profile={profile} cars={shownListings} numById={numById} refSlug={profile?.slug || slug} topButtons={topButtons}
+              waHref={waHref} waIcon={WA_ICON} firstName={firstName} isVerified={isVerified}
+              handle={agentNickname(seoProfile)} role={profile.job_title || sellerKind} place={tidyPlace(locationCity, locationState)}
+              stats={stats} replyLabel={replyLabel} socials={socials} socialIcons={SOCIAL_ICONS}
+              claim={reconCars.length > 0 ? rcCopy.heroClaim(firstName) : null} loading={loading && listings.length === 0}
+              listSec={<>{carsSec}</>} calcSec={calcOk ? calcSec : null} soldSec={trackSec}
+              aboutSec={<>{aboutSec}{whySec}{siteIds.includes('handover') && siteNodes.handover}{siteIds.includes('faq') && siteNodes.faq}{mapLocationStr && mapSec}</>}
+            />
+          )}
+          {profileOn && pro ? null : pro ? heroPro : <div className="ap-cover">
             {profile.cover_url ? (
               <img src={cdnImg(profile.cover_url, 1280, 72)} srcSet={cdnSrcSet(profile.cover_url, [640, 960, 1280], 72)} sizes="100vw" alt="" style={{ objectPosition: coverObjectPosition(profile.cover_url) }} />
             ) : (
@@ -1865,9 +1879,9 @@ export default function SalesmanProfilePage() {
             {topButtons}
           </div>}
 
-          {hasPromos && !site.off.includes('promos') && <PromoTicker site={site} />}
+          {hasPromos && !profileOn && !site.off.includes('promos') && <PromoTicker site={site} />}
 
-          <div className="ap-cols">
+          {!(profileOn && pro) && <div className="ap-cols">
             {!pro && <div className="ap-left">
               <div className="ap-card ap-id">
                 <div className="ap-av">
@@ -2012,7 +2026,7 @@ export default function SalesmanProfilePage() {
               {pro ? siteBody : <>{carsSec}{calcSec}</>}
               {!pro && <>{soldSec}{mapSec}{reviewsSec}</>}
             </div>
-          </div>
+          </div>}
 
           {/* Buyer safety — Drevo takes no payment for any car — beside the way
               to flag this agent (report_seller). */}
