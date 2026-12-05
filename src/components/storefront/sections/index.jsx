@@ -24,7 +24,7 @@ const Stats = lazy(() => import("./Stats"));
 const Testimonials = lazy(() => import("./Testimonials"));
 const CalculatorCta = lazy(() => import("./CalculatorCta"));
 // Versions B and C: only the one a dealer picked is ever downloaded.
-const HeroSplit = lazy(() => import("./HeroSplit"));
+const HeroShowroom = lazy(() => import("./HeroShowroom"));
 const HeroMosaic = lazy(() => import("./HeroMosaic"));
 const HeroPhoto = lazy(() => import("./HeroPhoto"));
 const InventoryRail = lazy(() => import("./InventoryRail"));
@@ -43,6 +43,7 @@ const HowRow = lazy(() => import("./HowRow"));
 const ReviewsSplit = lazy(() => import("./ReviewsSplit"));
 const ReviewsFramed = lazy(() => import("./ReviewsFramed"));
 const CalculatorInline = lazy(() => import("./CalculatorInline"));
+const TestimonialsCards = lazy(() => import("./TestimonialsCards"));
 // Phase B (behind DB_PHASE_B, storefrontLayout.js): listed here always, drawn only once the
 // layout has them, so with the gate closed none of these files is ever downloaded.
 const Brands = lazy(() => import("./Brands"));
@@ -58,7 +59,7 @@ const Hero = ({ siteName, preview, tenant }) => <HeroCarousel compact siteName={
 const HeroFull = (props) => (props.look?.heroBg === "photo" ? <HeroPhoto {...props} /> : <HeroMosaic {...props} />);
 
 export const SECTION_VERSIONS = {
-  hero: { a: Hero, b: HeroSplit, c: HeroFull },
+  hero: { a: Hero, b: HeroShowroom, c: HeroFull },
   strip: { a: DealerStrip },
   brands: { a: Brands },
   video: { a: HeroVideo },
@@ -72,7 +73,7 @@ export const SECTION_VERSIONS = {
   why: { a: WhyUs, b: WhyUsSplit, c: WhyUsNumbered },
   stats: { a: Stats, b: StatsBig, c: StatsBand },
   how: { a: HowItWorks, b: HowTimeline, c: HowRow },
-  testimonials: { a: Testimonials },
+  testimonials: { a: Testimonials, b: TestimonialsCards },
   calculator: { a: CalculatorCta, b: CalculatorInline },
   contact: { a: Contact },
 };

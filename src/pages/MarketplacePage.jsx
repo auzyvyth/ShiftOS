@@ -20,6 +20,7 @@ import { readCache, writeCache } from '../utils/localCache';
 import { PRICE_STEPS } from '../components/PriceDrumPicker';
 import SearchAutocomplete from '../components/SearchAutocomplete';
 import BodyTypeCarousel from '../components/marketplace/BodyTypeCarousel';
+import PopularModels from '../components/marketplace/PopularModels';
 import { HomeCategories, HomeCarRow, HomeTrust, HomeGuides } from '../components/marketplace/HomeSections';
 import '../components/marketplace/home.css';
 import { useViewProgress } from '../hooks/useViewProgress';
@@ -964,6 +965,7 @@ export default function MarketplacePage() {
                 </div>
               ))}
             </div>
+            <PopularModels />
           </div>
         </section>
 

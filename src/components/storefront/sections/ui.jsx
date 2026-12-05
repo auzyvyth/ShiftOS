@@ -173,47 +173,28 @@ const CSS = `
         }
         .view-all-link:hover { color: var(--sf-accent-text, #C4A265); }
 
-        /* Section label */
-        .sec-eyebrow {
-          font-size: 10px;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.18em;
-          color: var(--sf-accent-text, #C4A265);
-          margin-bottom: 10px;
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-        .sec-eyebrow::before {
-          content: '';
-          display: inline-block;
-          width: 20px;
-          height: 1px;
-          background: var(--sf-accent-text, #C4A265);
-          opacity: 0.6;
-          flex-shrink: 0;
-        }
-        .sec-eyebrow.red {
+        /* Section label + heading: the owner's primary dealer look (2026-12-05), one style for
+           every section of the home page (the Collection / Why us / reviews bands use the same):
+           spaced capitals in the accent as a word, a short accent line before it, a heavy title. */
+        .sec-eyebrow, .sfv-eyebrow {
+          display: flex; align-items: center; gap: 14px; margin: 0 0 12px;
+          font-size: 12px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
           color: var(--sf-accent-text, #DC2626);
         }
-        .sec-eyebrow.red::before {
-          background: var(--sf-accent-text, #DC2626);
+        .sec-eyebrow::before, .sfv-eyebrow::before {
+          content: ''; display: inline-block; flex-shrink: 0; width: 44px; height: 2px; background: var(--sf-accent, #DC2626);
         }
-        .sec-eyebrow.green {
-          color: var(--sf-accent-text, #4ade80);
-        }
-        .sec-eyebrow.green::before {
-          background: var(--sf-accent-text, #4ade80);
-        }
+        .sec-eyebrow.red, .sec-eyebrow.green { color: var(--sf-accent-text, #DC2626); }
+        .sec-eyebrow.red::before, .sec-eyebrow.green::before { background: var(--sf-accent, #DC2626); }
+        @media (max-width: 480px) { .sec-eyebrow::before, .sfv-eyebrow::before { width: 24px; } }
 
         /* Heading font: the dealer's pick (storefrontLayout.js FONTS). HomePage sets the --sf-head-*
            values only for a pick other than Modern, so each fallback here IS the Modern look. */
         .sec-title {
           font-family: var(--sf-font-head, 'Outfit', sans-serif);
           color: var(--sf-text, #F0F0F0);
-          font-size: calc(clamp(1.5rem, 4vw, 2.4rem) * var(--sf-head-scale, 1));
-          font-weight: var(--sf-head-weight, 700);
+          font-size: calc(clamp(1.9rem, 3.8vw, 3rem) * var(--sf-head-scale, 1));
+          font-weight: var(--sf-head-weight, 800);
           text-transform: var(--sf-head-case, none);
           letter-spacing: var(--sf-head-track, -0.025em);
           margin: 0;
@@ -223,9 +204,6 @@ const CSS = `
         /* Versions B and C of the lower sections (STOREFRONT-2 stage 4): one type and spacing
            scale for all of them, and the dealer's colour (--sf-accent, shared.js accentOf) as
            the only accent, used as a fill or a line, never as text on the dark page. */
-        .sfv-eyebrow { display:flex; align-items:center; gap:10px; margin:0 0 12px; font-size:11px; font-weight:700;
-          letter-spacing:.16em; text-transform:uppercase; color:var(--sf-muted, rgba(255,255,255,0.55)); }
-        .sfv-eyebrow::before { content:''; width:20px; height:2px; border-radius:2px; flex-shrink:0; background:var(--sf-accent, #DC2626); }
         .sfv-head { margin-bottom:40px; }
         .sfv-t { font-size:18px; font-weight:600; letter-spacing:-.01em; color:var(--sf-text, #F0F0F0); margin:0 0 6px; }
         .sfv-d { font-size:15px; line-height:1.7; color:var(--sf-muted, rgba(255,255,255,0.62)); margin:0; }

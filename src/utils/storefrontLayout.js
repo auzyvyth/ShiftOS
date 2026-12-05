@@ -75,7 +75,15 @@ export const SECTIONS = ALL_SECTIONS.filter((s) => !CLOSED_IDS.includes(s.id));
 const BY_ID = Object.fromEntries(SECTIONS.map((s, i) => [s.id, { ...s, index: i }]));
 export const sectionInfo = (id) => BY_ID[id] || null;
 
-export const defaultLayout = () => SECTIONS.map((s) => ({ id: s.id, on: true, variant: "a" }));
+// A new dealer's first site (nothing saved) = the owner's primary look (2026-12-05): banner
+// "Showroom search", cars "Collection", Why us "Cards and photo", testimonials "Dark cards".
+// The banner already has the search and the real numbers, so the stock strip, the brand tiles,
+// the second search bar and "By the numbers" start OFF (they said the same thing twice).
+// A saved layout keeps whatever it holds; a section added after it was saved still comes back on.
+export const DEFAULT_VARIANT = { hero: "b", cars: "b", why: "b", testimonials: "b" };
+export const DEFAULT_OFF = ["strip", "brands", "browse", "stats"];
+const startVariant = (id) => DEFAULT_VARIANT[id] || "a";
+export const defaultLayout = () => SECTIONS.map((s) => ({ id: s.id, on: s.locked || !DEFAULT_OFF.includes(s.id), variant: startVariant(s.id) }));
 
 // available: { [id]: ["a", ...] } = the versions the page can draw today. A saved
 // version that does not exist (yet, or any more) falls back to "a". Leave it out only
@@ -84,6 +92,10 @@ export function cleanLayout(saved, available) {
   const rows = saved && typeof saved === "object" && saved.v === LAYOUT_VERSION && Array.isArray(saved.sections)
     ? saved.sections
     : [];
+  // Nothing saved (or junk): the new-dealer default, minus any version the page cannot draw.
+  if (!rows.length) {
+    return defaultLayout().map((r) => ({ ...r, variant: !available || (available[r.id] || ["a"]).includes(r.variant) ? r.variant : "a" }));
+  }
   const out = [];
   const seen = new Set();
   for (const r of rows) {
@@ -108,7 +120,7 @@ export function cleanLayout(saved, available) {
       const k = out.findIndex((r) => r.id === SECTIONS[i].id);
       if (k !== -1) { at = k + 1; break; }
     }
-    out.splice(at, 0, { id: s.id, on: true, variant: "a" });
+    out.splice(at, 0, { id: s.id, on: true, variant: startVariant(s.id) });
   }
   const first = out.filter((r) => BY_ID[r.id].pin === "first");
   const last = out.filter((r) => BY_ID[r.id].pin === "last");
@@ -292,8 +304,8 @@ export function draftOptions(param) {
 // sets it. Not saved by name: the editor works out which preset (if any) the current choice
 // matches (presetOf), so it can never go stale.
 export const PRESETS = [
-  { id: "original", name: "Original", note: "The usual Drevo dealer site.", font: "modern",
-    variants: {} },
+  { id: "original", name: "Original", note: "The usual Drevo dealer site: your words over a photo, a search from your own cars.", font: "modern",
+    variants: { hero: "b", cars: "b", why: "b", testimonials: "b" } },
   { id: "showroom", name: "Showroom", note: "A wall of your cars up top, bold capital headings.", font: "bold",
     variants: { hero: "c", about: "b", reviews: "c", why: "c", stats: "b", how: "c" } },
   { id: "boutique", name: "Boutique", note: "Your slides, then your newest car shown large; serif headings.", font: "classic",

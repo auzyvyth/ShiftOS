@@ -33,3 +33,7 @@ export async function loadHeroSlides(dealerId) {
 // The first slide that is a photo (a "text" slide has no picture to show), or null.
 export const firstSlidePhoto = (slides) =>
   (slides || []).find((s) => s?.image_url && s.mode !== "text")?.image_url || null;
+
+// The second photo slide, or null (Why us B shows it beside the reasons; the first is the banner's).
+export const secondSlidePhoto = (slides) =>
+  (slides || []).filter((s) => s?.image_url && s.mode !== "text")[1]?.image_url || null;

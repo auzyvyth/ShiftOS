@@ -6,12 +6,12 @@
 export const VERSION_INFO = {
   hero: {
     a: { name: "Slides", note: "Your hero slides from Storefront > Banner slides." },
-    b: { name: "Split", note: "Your name and a search box beside your newest car's photo." },
+    b: { name: "Showroom search", note: "Your words over your banner photo (black if you have none), a Find your next vehicle search from your own cars, and your real numbers under it." },
     c: { name: "Full screen", note: "Your name large over the whole first screen: one photo, or a wall of your newest cars." },
   },
   cars: {
     a: { name: "Grid", note: "Your newest cars in rows." },
-    b: { name: "Rail", note: "One row buyers swipe through. Keeps the page short." },
+    b: { name: "Collection", note: "A light band: your newest cars in one row buyers swipe through, and one View all button." },
     c: { name: "Spotlight", note: "Your newest car shown large, the rest in rows below." },
   },
   // Stage 4: every word in these is the dealer's own (Settings) or a count we hold.
@@ -22,7 +22,7 @@ export const VERSION_INFO = {
   },
   why: {
     a: { name: "Cards", note: "Your reasons in cards, two across." },
-    b: { name: "Side by side", note: "Your heading on the left, your reasons as a ticked list." },
+    b: { name: "Cards and photo", note: "A light band: your reasons as small cards, your second banner slide photo beside them." },
     c: { name: "Numbered", note: "Your reasons in columns under large numbers." },
   },
   stats: {
@@ -34,6 +34,10 @@ export const VERSION_INFO = {
     a: { name: "Zigzag", note: "Your steps in cards, left and right." },
     b: { name: "Timeline", note: "Your steps down one line, numbered." },
     c: { name: "In a row", note: "Your steps side by side, numbered (stacked on phones)." },
+  },
+  testimonials: {
+    a: { name: "Simple", note: "The testimonials you typed, in cards." },
+    b: { name: "Dark cards", note: "A dark band: the testimonials you typed, three across, with the buyer's initial." },
   },
   calculator: {
     a: { name: "Link", note: "A card that sends buyers to the loan calculator page." },
@@ -54,7 +58,7 @@ export const VERSION_OPTIONS = {
       cars: "Your three newest cars as a wall under your name." } } },
 };
 
-const ONLY_A = ["strip", "video", "hot_deals", "testimonials", "contact", "brands", "browse", "sold", "deliveries"];
+const ONLY_A = ["strip", "video", "hot_deals", "contact", "brands", "browse", "sold", "deliveries"];
 
 export const AVAILABLE_VERSIONS = {
   ...Object.fromEntries(ONLY_A.map((id) => [id, ["a"]])),

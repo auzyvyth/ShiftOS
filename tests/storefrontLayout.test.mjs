@@ -57,12 +57,13 @@ assert.equal(sectionOn(null, "how"), true, "nothing saved = shown");
 
 // Versions: only one the page can draw is taken.
 const av = { hero: ["a", "b", "c"], cars: ["a", "b", "c"] };
-const withB = setVariant(defaultLayout(), "hero", "b", av);
-assert.equal(withB.find((r) => r.id === "hero").variant, "b");
+const withB = setVariant(defaultLayout(), "hero", "c", av);
+assert.equal(defaultLayout().find((r) => r.id === "hero").variant, "b", "a new dealer starts on Showroom search");
+assert.equal(withB.find((r) => r.id === "hero").variant, "c");
 assert.deepEqual(setVariant(defaultLayout(), "about", "b", av), defaultLayout(), "about has no version b");
 assert.deepEqual(setVariant(defaultLayout(), "hero", "z", av), defaultLayout(), "unknown letter ignored");
-assert.equal(fromDraftParam(draftParam(withB), av).find((r) => r.id === "hero").variant, "b", "preview link carries the version");
-assert.equal(cleanLayout(toSaved(withB), av).find((r) => r.id === "hero").variant, "b", "saved version survives the cleaner");
+assert.equal(fromDraftParam(draftParam(withB), av).find((r) => r.id === "hero").variant, "c", "preview link carries the version");
+assert.equal(cleanLayout(toSaved(withB), av).find((r) => r.id === "hero").variant, "c", "saved version survives the cleaner");
 assert.ok(!isDefaultLayout(withB), "a version change is not the default layout");
 
 // Saved shape + default check.
@@ -207,7 +208,7 @@ for (let i = 0; i < 50; i++) {
   assert.ok(FONTS[next.font]);
   look = next;
 }
-const stuck = shuffleLook(defaultLayout(), "modern", AV, () => 0); // always the first choice = "a" + modern
+const stuck = shuffleLook(defaultLayout().map((r) => ({ ...r, variant: "a" })), "modern", AV, () => 0); // always the first choice = "a" + modern
 assert.notEqual(stuck.font, "modern", "even an unlucky draw changes the look");
 
 // Every section with versions has a name for each; the editor list and the page agree.
@@ -263,7 +264,8 @@ assert.equal(bIds.indexOf("browse"), bIds.indexOf("cars") - 1, "browse bar just 
 assert.equal(bIds.indexOf("sold"), bIds.indexOf("reviews") + 1, "recently sold after the reviews");
 assert.deepEqual(bIds.filter((id) => !PHASE_B_IDS.includes(id)), SECTIONS.map((x) => x.id).filter((id) => !PHASE_B_IDS.includes(id) && !PHASE_C_IDS.includes(id)), "the old sections keep their order");
 // A layout saved before the flip (13 sections) gets the three new ones, switched on, in place.
-const oldSaved = toSaved(moveSection(toggleSection(defaultLayout(), "why"), "about", -1));
+const allOn = defaultLayout().filter((r) => !PHASE_B_IDS.includes(r.id)).map((r) => ({ ...r, on: true }));
+const oldSaved = toSaved(moveSection(toggleSection(allOn, "why"), "about", -1));
 const opened = B.cleanLayout(oldSaved);
 assert.equal(opened.length, bIds.length);
 for (const id of PHASE_B_IDS) assert.ok(B.sectionOn(opened, id), `${id} comes back on`);
@@ -299,7 +301,7 @@ assert.equal(cIds.indexOf("deliveries"), cIds.indexOf("sold") + 1, "Happy custom
 assert.deepEqual(cIds.filter((id) => id !== "deliveries"), bIds, "phase B order kept");
 for (const id of [...PHASE_B_IDS, ...PHASE_C_IDS]) assert.ok(cIds.includes(id), `both open: ${id} exists`);
 // A layout saved under phase B gets "deliveries", on, in place; the dealer's offs survive.
-const bLayout = B.toSaved(B.toggleSection(B.defaultLayout(), "brands"));
+const bLayout = B.toSaved(B.toggleSection(B.defaultLayout().map((r) => ({ ...r, on: true })), "brands"));
 const cOpened = C.cleanLayout(bLayout);
 assert.equal(cOpened.length, cIds.length);
 assert.ok(C.sectionOn(cOpened, "deliveries"), "deliveries comes back on");

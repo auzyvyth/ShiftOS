@@ -80,14 +80,14 @@ export function CarsToolbar({ carsBase, browseOn = false }) {
   );
 }
 
-export function CarCard({ car, index, ctaCtx, compare }) {
+export function CarCard({ car, index, ctaCtx, compare, dark = true }) {
   const { compareIds, addToCompare, removeFromCompare, isInCompare } = compare;
   return (
     <ShowroomCard
       car={car}
       ctaContext={ctaCtx}
       priority={index === 0}
-      dark
+      dark={dark}
       inCompare={isInCompare(car.id)}
       compareFull={compareIds.length >= COMPARE_MAX}
       onCompare={() => (isInCompare(car.id) ? removeFromCompare(car.id) : addToCompare(car.id))}

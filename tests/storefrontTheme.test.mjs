@@ -94,8 +94,8 @@ for (let i = 0; i < 2000; i++) {
 
 // ── The style sheet ──
 const css = themeCss({ mode: "light", accent: "#15803D" });
-assert.match(css, /^:root\{--sf-bg:#F3F5F9;/);
-assert.ok(css.includes("html body{background:#F3F5F9 !important"), "the page ground follows the theme");
+assert.match(css, /^:root\{--sf-bg:#F4F2F0;/);
+assert.ok(css.includes("html body{background:#F4F2F0 !important"), "the page ground follows the theme");
 assert.ok(!/[<>]/.test(css), "nothing that could close the style tag");
 for (const k of ["--sf-bg", "--sf-bg2", "--sf-card", "--sf-border", "--sf-text", "--sf-muted", "--sf-accent", "--sf-on-accent", "--sf-accent-text"]) {
   assert.ok(k in themeVars({ mode: "light" }), `${k} set`);
