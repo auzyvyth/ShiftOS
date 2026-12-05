@@ -3285,6 +3285,17 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-55: "Drevo Stories", a finished deal becomes a draft case-study page (owner, 2026-12-05, pasted from another AI chat).**
+  Idea: when a deal is delivered, Drevo drafts a public page from the records already kept (the car, why it was picked, inspection and prep, delivery,
+  outcome); the seller edits and approves, then it is published and indexable. Goal: real work becomes trust + SEO ("recon Camry Penang", "how to buy a recon car").
+  Why it may fit: most data already exists (`leads` + `lead_activities`, `post_sale_tasks`, `stock_units.appraisal`, `car_costs`, handover photo wall IDEA-47,
+  storefront "Happy customers" `Deliveries.jsx`), so build on those, NOT a new events table up front. Never public: buyer name / phone / IC / address / financing
+  figures / price paid / plate. Buyer consent tick (PDPA s.6, delete in one tap, same shape as `20261121b`) before any photo or quote. Never state an inspection
+  result, repair or warranty the records do not hold (same rule as TRUST-11 and the article copy rule). Risks to weigh first: (1) Google treats many near-identical
+  generated pages as thin / scaled content, so a story needs real photos + a seller-written line each, no template filler; (2) needs sellers with a sale AND
+  the habit of filling the records (dealer dashboard still has no live users; Premium sellers do, but they rarely log inspection or prep); (3) a crawler entry
+  in `api/og.js` + sitemap for every new public page. Cheaper first slice to test demand: one "Sold story" card per won deal on the seller's `/s/:slug` page (car,
+  month, 3 photos, one seller line, consent ticked). Not scheduled until the owner picks a slice.
 - **IDEA-54: a seller with hundreds of units, cars AND motorbikes (owner 2026-12-04, from a real prospect).**
   Why: a recon seller can hold 600+ cars and 200+ bikes in a PDF stock list. Three gaps, none built: (1) no motorbike support at all
   (no vehicle type, brands, specs, filters or marketplace tab); (2) Premium caps live cars at 30 (`plan_config.listing_cap`), dealer plans
