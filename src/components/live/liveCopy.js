@@ -136,6 +136,11 @@ const en = {
   coloursOurs: (x) => `Ours: ${x}`,
   rateAskTitle: (r) => `Is ${r}% a flat rate?`,
   rateAskBody: (r, e, y) => `${r}% is too low for an EIR, and brochure rates like this are usually flat. As a flat rate it is about ${e}% EIR over ${y} years, so the monthly goes up.`,
+  flatNoticeTitle: 'Interest has been changed to flat to prevent confusion',
+  flatNoticeBody: 'Type your flat rate below. It applies to every model.',
+  flatNoticeField: 'Flat rate (% per year)',
+  flatNoticeApply: 'Apply to all models',
+  flatNoticeKeep: 'Keep for now',
   rateAskFlat: 'Yes, it is flat',
   rateAskEir: 'No, it is EIR',
   tenureCap: (y, age) => `Banks usually finance a used car until it is ${age} years old, so up to ${y} years here.`,
@@ -375,6 +380,11 @@ const ms = {
   coloursOurs: (x) => `Kami: ${x}`,
   rateAskTitle: (r) => `Adakah ${r}% kadar flat?`,
   rateAskBody: (r, e, y) => `${r}% terlalu rendah untuk EIR, dan kadar brosur begini biasanya flat. Sebagai kadar flat, ia kira-kira ${e}% EIR untuk ${y} tahun, jadi bulanan akan naik.`,
+  flatNoticeTitle: 'Faedah telah ditukar kepada flat untuk elak kekeliruan',
+  flatNoticeBody: 'Taip kadar flat anda di bawah. Ia terpakai untuk semua model.',
+  flatNoticeField: 'Kadar flat (% setahun)',
+  flatNoticeApply: 'Guna untuk semua model',
+  flatNoticeKeep: 'Kekalkan dahulu',
   rateAskFlat: 'Ya, flat',
   rateAskEir: 'Tidak, EIR',
   tenureCap: (y, age) => `Bank biasanya membiayai kereta terpakai sehingga umurnya ${age} tahun, jadi maksimum ${y} tahun di sini.`,
@@ -616,7 +626,11 @@ export const LIVE_CAR_RATE_KEY = 'xd_live_carrate';
 export function initialLiveCarRates() {
   try {
     const m = JSON.parse(window.localStorage.getItem(LIVE_CAR_RATE_KEY) || 'null');
-    return m && typeof m === 'object' && !Array.isArray(m) ? m : {};
+    if (!(m && typeof m === 'object' && !Array.isArray(m))) return {};
+    if (!flatNoticeDue()) return m;
+    // One-off: a car rate typed as EIR becomes the same rate as flat.
+    return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v?.b === 'flat' || !(Number(v?.r) > 0) ? v
+      : { ...v, r: Math.round(eirToFlat(Number(v.r), 84) * 100) / 100, b: 'flat' }]));
   } catch { return {}; }
 }
 
@@ -642,11 +656,22 @@ export const LIVE_RATE_LOCAL_KEY = 'xd_live_rate_local';
 const flatSeed = (eirFallback) => ({
   eir: String(Math.round(eirToFlat(eirFallback, 84) * 100) / 100), basis: 'flat',
 });
+// FLAT-ONCE (owner, 2026-12-05): every device switches to flat once and is told so in a pop-up
+// (which also lets the seller type their own flat rate for every model). Until that pop-up is
+// closed, a saved EIR rate is read as its flat equivalent (same monthly).
+export const LIVE_FLAT_SEEN_KEY = 'xd_live_flat_v1';
+export function flatNoticeDue() {
+  try { return !window.localStorage.getItem(LIVE_FLAT_SEEN_KEY); } catch { return false; }
+}
+export function markFlatNoticeSeen() {
+  try { window.localStorage.setItem(LIVE_FLAT_SEEN_KEY, '1'); } catch { /* storage blocked */ }
+}
 export function initialLiveRate(fallback, max, key = LIVE_RATE_KEY) {
   try {
     const v = JSON.parse(window.localStorage.getItem(key) || 'null');
     const n = Number(v?.eir);
     if (!(n > 0 && n <= max)) return flatSeed(fallback);
+    if (v.basis !== 'flat' && flatNoticeDue()) return flatSeed(n);
     return { eir: String(n), basis: v.basis === 'flat' ? 'flat' : 'eir' };
   } catch { return flatSeed(fallback); }
 }
