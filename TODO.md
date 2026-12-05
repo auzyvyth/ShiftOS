@@ -4313,7 +4313,10 @@ STATE at end of 2026-12-05 session (read this first):
 - 21 week-1 drafts (Sun 6 - Sat 12 Dec, 08:15 / 12:45 / 20:45 MYT, advisors + recon lanes alternate) sit as Zernio DRAFTS tagged `mk` (+ `mk-advisors` / `mk-recon`), planned
   time in each post's `metadata.at` (Zernio shows a draft's date as "created now"; always read `metadata.at`). Review page: https://claude.ai/artifact/9zTuoZSVWXoz7xiEniBp2c
   (private to the owner). The owner asked to see them and approved ONE test post only.
-- POSTED: draft #1 (advisor hook, no link) is live: https://www.threads.com/@drevo.my/post/DgjHi-9jTO_ . Nothing else is scheduled or published. Do NOT approve the rest until the owner says so.
+- POSTED: #1 https://www.threads.com/@drevo.my/post/DgjHi-9jTO_ and #3 https://www.threads.com/@drevo.my/post/DgjSn7SCg8H (2026-12-05). The other 19 week-1 drafts were
+  SCHEDULED on the owner's "make a schedule and auto post every day" (2026-12-05): Sun 6 - Sat 12 Dec at 09:15 / 12:45 / 21:00 MYT (research: Buffer 2.5M posts, weekday
+  mornings 9-11 strongest; 21:00 kept for sellers after showroom hours). Sessions reach Zernio directly: env `ZERNIO_API_KEY` (a separate key, strip `< >`), zernio.com allowed.
+  Scheduled tasks: one-off check of the first link comment (Sun 6 Dec 13:20 MYT) + every Friday 09:41 MYT: draft next week, owner approves, then schedule.
 - The function could NOT be called from a session (needs the owner's console login), so `draft` / `approve` through it are UNTESTED. The drafts were made straight in Zernio with the same
   rules; `approve` = `PUT /posts/{id}` with `{isDraft:false, scheduledFor}`, publish now = `{isDraft:false, publishNow:true}` (worked for #1).
 - Not yet tested: the first-comment link (`platformSpecificData.firstComment`) - draft #2 / #8 carry one; try one when the owner agrees.
