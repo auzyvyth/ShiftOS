@@ -318,6 +318,25 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // changed) wins over its group's; the basis it was typed in goes with it.
   const [carRates, setCarRates] = useState(() => (embedded ? {} : initialLiveCarRates()));
   const [rateEdit, setRateEdit] = useState(false);
+  // A typed rate that looks flat (under 4% "EIR") asks ONCE, when the seller
+  // finishes typing (leaves the box / Enter), never per keystroke, and once
+  // per value. `{ group } | { carId }` says which rate it is, plus `rate`.
+  const [rateAsk, setRateAsk] = useState(null);
+  const rateAsked = useRef(new Set());
+  const askIfFlat = (target, rateValue, rateBasis) => {
+    if (embedded || rateWarning(rateValue, rateBasis, DEFAULT_TENURE) !== 'looksFlat') return;
+    const key = `${target.group || target.carId}:${Number(rateValue)}`;
+    if (rateAsked.current.has(key)) return;
+    rateAsked.current.add(key);
+    setRateAsk({ ...target, rate: Number(rateValue) });
+  };
+  const answerRateAsk = (isFlat) => {
+    const a = rateAsk;
+    setRateAsk(null);
+    if (!a || !isFlat) return;
+    if (a.carId) setCarRates((m) => ({ ...m, [a.carId]: { ...m[a.carId], b: 'flat' } }));
+    else setRate(a.group, { basis: 'flat' });
+  };
   const rateOf = (c) => {
     const own = carRates[c?.id];
     if (own && Number(own.r) > 0) return { rate: Number(own.r), basis: own.b === 'flat' ? 'flat' : 'eir', own: true };
@@ -432,6 +451,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     });
   };
   useModalHistory(!embedded && !!rebateAsk, undoRebate);
+  // Back = leave the rate as typed (the inline warning still shows).
+  useModalHistory(!embedded && !!rateAsk, () => setRateAsk(null));
   useModalHistory(!embedded && pickOpen, () => setPickOpen(false));
   // Back closes the Settings pop-up, never the live.
   useModalHistory(!embedded && adjustOpen, () => setAdjustOpen(false));
@@ -731,6 +752,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         else if (e.key === 'ArrowLeft') stepPhoto(-1);
         return;
       }
+      if (rateAsk) { if (e.key === 'Escape') setRateAsk(null); return; }
       if (rebateAsk) { if (e.key === 'Escape') undoRebate(); return; }
       if (confirmEnd) { if (e.key === 'Escape') setConfirmEnd(false); return; }
       // Type a number, then Enter: the car viewers asked for by its #N.
@@ -745,7 +767,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [go, goTo, typedNo, pickOpen, onClose, report, mode, embedded, photoFull, stepPhoto, confirmEnd, rebateAsk, adjustOpen, budgetSetOpen, basic]);
+  }, [go, goTo, typedNo, pickOpen, onClose, report, mode, embedded, photoFull, stepPhoto, confirmEnd, rebateAsk, rateAsk, adjustOpen, budgetSetOpen, basic]);
   // A typed number nobody confirmed clears itself.
   useEffect(() => {
     if (!typedNo) return undefined;
@@ -1034,7 +1056,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         <div className="lp-rate-row">
           <span className="lp-rate-in">
             <input id={`${idPrefix}-${g}`} type="number" inputMode="decimal" step="0.01" min="0" max={RATE_MAX}
-              value={r.eir} onChange={(e) => setRate(g, { eir: clampRateInput(e.target.value) })} />
+              value={r.eir} onChange={(e) => setRate(g, { eir: clampRateInput(e.target.value) })}
+              onBlur={() => askIfFlat({ group: g }, r.eir, r.basis)}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
             <span>%</span>
           </span>
           <div className="lp-seg" role="group" aria-label={t.rateQuoted}>
@@ -2109,7 +2133,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                             placeholder={fmtRate(rates[rateGroup].eir)} aria-label={t.rateEdit}
                             value={carRates[car.id]?.r ?? ''}
                             onChange={(e) => typeCarRate(e.target.value)}
-                            onBlur={() => setRateEdit(false)}
+                            onBlur={() => { setRateEdit(false); if (ownRate) askIfFlat({ carId: car.id }, rate, basis); }}
                             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur(); }} />
                         </td>
                       ) : (
@@ -2558,6 +2582,20 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
             <div className="lp-confirm-btns">
               <button type="button" className="lp-confirm-end" onClick={() => { setConfirmEnd(false); finish(); }}>{t.endYes}</button>
               <button type="button" className="lp-confirm-keep" autoFocus onClick={() => setConfirmEnd(false)}>{t.endKeep}</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {rateAsk && (
+        <div className="lp-confirm" role="alertdialog" aria-modal="true" aria-labelledby="lp-rate-ask-h"
+          onClick={(e) => { if (e.target === e.currentTarget) setRateAsk(null); }}>
+          <div className="lp-confirm-card">
+            {/* No autoFocus: the Enter that closed the rate box would press it too. */}
+            <h2 id="lp-rate-ask-h">{t.rateAskTitle(fmtRate(rateAsk.rate))}</h2>
+            <p>{t.rateAskBody(fmtRate(rateAsk.rate), fmtRate(eirForTenure(rateAsk.rate, 'flat', DEFAULT_TENURE)), DEFAULT_TENURE)}</p>
+            <div className="lp-confirm-btns">
+              <button type="button" className="lp-confirm-end" onClick={() => answerRateAsk(false)}>{t.rateAskEir}</button>
+              <button type="button" className="lp-confirm-keep" onClick={() => answerRateAsk(true)}>{t.rateAskFlat}</button>
             </div>
           </div>
         </div>
