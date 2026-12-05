@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -8,26 +8,26 @@ import { useModalHistory } from '../../hooks/useModalHistory';
 import useVisualViewport from '../../hooks/useVisualViewport';
 import { trackEvent, getOrCreateSessionId } from '../../utils/analytics';
 import { hasConsent } from '../../utils/consent';
-import { classifyTurn, failureRow } from '../../utils/askBotFailures';
+import { classifyEngineTurn, failureRow } from '../../utils/askBotFailures';
 import { cleanSearchText } from '../../utils/searchTracking';
 import { cdnImg } from '../../utils/img';
 import { calcMonthly } from '../../utils/financing';
 import { OPS_WHATSAPP } from '../../utils/planConfig';
-import { think, termsFor, forget, rerun, EMPTY_MEMORY } from '../../utils/askBot';
+import { handleMessage, handleAction, termsNeeded, initialState } from '../../lib/carAssistant/engine.ts';
 import { loadIndex, loadTerms, loadCards } from './askBotData';
-import { chipLabel, summaryOf } from './askLabels';
 
-// The chat of the car assistant (ASK-2). Rule-based, no AI: replies come from askBot.js over the
-// live stock, so every car it shows is listed, at its real price. It says it is automatic (header),
-// waits about 3 s "typing" before each answer (owner's spec), and offers a person on WhatsApp
-// (OPS_WHATSAPP, the one Drevo number; a human presses send) whenever it cannot help.
+// The chat of the car assistant (ASK-2, engine ASK-4). Rule-based, no AI: replies come from the
+// engine in src/lib/carAssistant over the live stock, so every car it shows is listed, at its real
+// price. It says it is automatic (header), waits about 3 s "typing" before each answer (owner's
+// spec), and offers a person on WhatsApp (OPS_WHATSAPP, the one Drevo number; a human presses send)
+// whenever it cannot help. Replies follow the language the buyer types in (English or Malay); the
+// window's own words (title, buttons) follow the page language.
 // The conversation lives in sessionStorage only: it follows the buyer from "/" to "/showroom" and
 // is gone when the tab closes. Nothing typed here is sent anywhere except the cleaned search text
 // in analytics (cleanSearchText drops phone / IC / email-like text).
 
-const STORE = 'xd_askbot_v1';
+const STORE = 'xd_askbot_v2';
 const TYPING_MS = 3000;
-const PER_REPLY = 4;
 const MAX_MESSAGES = 60;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // ASK-5: a turn the bot failed (could not read it, no car fits, skipped words, wanted a person, crashed)
@@ -47,18 +47,17 @@ const mid = () => `${Date.now().toString(36)}-${(uid += 1)}`;
 function readStore() {
   try {
     const s = JSON.parse(sessionStorage.getItem(STORE) || 'null');
-    if (s && Array.isArray(s.messages)) return s;
+    if (s && Array.isArray(s.messages) && s.state && s.state.v === 2) return s;
   } catch { /* fall through */ }
   return null;
 }
 
 export default function AskBotPanel({ onClose, phone, bottom, right }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const uiLang = String(i18n.language || 'en').startsWith('ms') ? 'ms' : 'en';
   const saved = useRef(readStore()).current;
   const [messages, setMessages] = useState(() => saved?.messages || []);
-  const [memory, setMemory] = useState(() => saved?.memory || EMPTY_MEMORY);
-  const [queue, setQueue] = useState(() => saved?.queue || { more: [], maybes: [], missing: [] });
-  const [lastAsk, setLastAsk] = useState(() => saved?.lastAsk || '');
+  const [convo, setConvo] = useState(() => saved?.state || initialState(uiLang));
   const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState('');
   const listRef = useRef(null);
@@ -85,12 +84,12 @@ export default function AskBotPanel({ onClose, phone, bottom, right }) {
   const examples = [t('askbot.eg.1'), t('askbot.eg.2'), t('askbot.eg.3')];
   useEffect(() => {
     if (messages.length) return;
-    setMessages([{ id: mid(), from: 'bot', text: t('askbot.r.hello'), actions: examples.map((e) => ({ kind: 'say', label: e })) }]);
+    setMessages([{ id: mid(), from: 'bot', lines: [t('askbot.r.hello')], actions: examples.map((e) => ({ kind: 'say', label: e })) }]);
   }, []); // eslint-disable-line
 
   useEffect(() => {
-    try { sessionStorage.setItem(STORE, JSON.stringify({ messages: messages.slice(-MAX_MESSAGES), memory, queue, lastAsk })); } catch { /* full or private */ }
-  }, [messages, memory, queue, lastAsk]);
+    try { sessionStorage.setItem(STORE, JSON.stringify({ messages: messages.slice(-MAX_MESSAGES), state: convo })); } catch { /* full or private */ }
+  }, [messages, convo]);
 
   useEffect(() => {
     const el = listRef.current;
@@ -100,150 +99,75 @@ export default function AskBotPanel({ onClose, phone, bottom, right }) {
   useEffect(() => { if (!phone) inputRef.current?.focus(); }, [phone]);
 
   const humanAction = { kind: 'human', label: t('askbot.a.human') };
-  const resetAction = { kind: 'reset', label: t('askbot.a.reset') };
-  const missingWords = (keys) => keys.map((k) => t(`askbot.m.${k}`)).join(', ');
 
-  // Turn the brain's answer into a chat message (fetching the few cards it shows).
-  const compose = useCallback(async (r) => {
-    const what = summaryOf(r.memory.constraints, t);
-    const lines = [];
-    // Say what was understood, like a person repeating it back, so a wrong guess can be corrected.
-    (r.notes || []).forEach((n) => {
-      if (n.key === 'fixed') lines.push(t('askbot.n.fixed', { list: n.fixes.map((f) => `"${f.from}" = ${f.to}`).join(', ') }));
-      else if (n.key === 'people') lines.push(t('askbot.n.people', { n: n.n }));
-      else if (n.key === 'counted') lines.push(t('askbot.n.counted', { n: n.n }));
-      else if (n.key === 'newSearch') lines.push(t('askbot.n.newSearch'));
-      else if (n.key === 'restarted' && n.gone?.length) lines.push(t('askbot.n.restarted', { what: summaryOf(n.gone, t) }));
-      else if (n.key === 'faq') lines.push(t(`askbot.faq.${n.faq}`));
-    });
-    if (r.dropped?.length) lines.push(t('askbot.r.dropped', { words: r.dropped.map((w) => `"${w}"`).join(', ') }));
-    if (r.newHint) lines.push(t('askbot.r.newHint'));
-    const nextQueue = { more: [], maybes: [], missing: [] };
-    let text; let ids = []; const actions = [];
-
-    switch (r.intent) {
-      case 'greet': text = t('askbot.r.greet'); examples.forEach((e) => actions.push({ kind: 'say', label: e })); break;
-      case 'thanks': text = t('askbot.r.thanks'); break;
-      case 'reset': text = t('askbot.r.reset'); examples.forEach((e) => actions.push({ kind: 'say', label: e })); break;
-      case 'human': text = t('askbot.r.human'); actions.push(humanAction); break;
-      case 'faq':
-        text = t(`askbot.faq.${r.faq}`);
-        if (r.faq === 'bot') examples.forEach((e) => actions.push({ kind: 'say', label: e }));
-        else actions.push(humanAction);
-        break;
-      case 'unclear':
-        text = t('askbot.r.unclear');
-        examples.slice(0, 2).forEach((e) => actions.push({ kind: 'say', label: e }));
-        actions.push(humanAction);
-        break;
-      case 'results': {
-        const all = r.result.matches.map((x) => x.id);
-        ids = all.slice(0, PER_REPLY);
-        nextQueue.more = all.slice(PER_REPLY);
-        text = all.length === 1 ? t('askbot.r.found1', { what }) : t('askbot.r.found', { count: all.length, what });
-        if (nextQueue.more.length) actions.push({ kind: 'more', label: t('askbot.a.more', { n: nextQueue.more.length }) });
-        if (r.result.maybes.length) {
-          nextQueue.maybes = r.result.maybes.map((m) => m.row.id);
-          nextQueue.missing = Array.from(new Set(r.result.maybes.flatMap((m) => m.missing)));
-          lines.push(t('askbot.r.alsoMaybe', { count: nextQueue.maybes.length, missing: missingWords(nextQueue.missing) }));
-          actions.push({ kind: 'maybes', label: t('askbot.a.maybes', { n: nextQueue.maybes.length }) });
-        }
-        actions.push(resetAction);
-        break;
-      }
-      case 'maybes': {
-        const all = r.result.maybes.map((m) => m.row.id);
-        const missing = Array.from(new Set(r.result.maybes.flatMap((m) => m.missing)));
-        ids = all.slice(0, PER_REPLY);
-        nextQueue.more = all.slice(PER_REPLY);
-        text = t('askbot.r.maybes', { count: all.length, what, missing: missingWords(missing) });
-        if (nextQueue.more.length) actions.push({ kind: 'more', label: t('askbot.a.more', { n: nextQueue.more.length }) });
-        actions.push(resetAction);
-        break;
-      }
-      case 'none':
-      default: {
-        text = t('askbot.r.none', { what });
-        r.closest.forEach((x) => {
-          const c = r.memory.constraints.find((k) => k.id === x.id);
-          if (c) actions.push({ kind: 'without', id: x.id, label: t('askbot.a.without', { label: chipLabel(c, t), n: x.count }) });
-        });
-        lines.push(t('askbot.r.humanOffer'));
-        actions.push(humanAction, resetAction);
-      }
-    }
+  // The engine's reply -> a chat message, with the few cards it names loaded.
+  const toMessage = async (r) => {
+    const lines = [...r.reply.lines];
     let cars = [];
-    if (ids.length) {
-      try { cars = await loadCards(ids); } catch { lines.push(t('askbot.r.cardsFailed')); }
+    if (r.reply.cars.length) {
+      try { cars = await loadCards(r.reply.cars); } catch { lines.push(t('askbot.r.cardsFailed')); }
     }
-    return { msg: { id: mid(), from: 'bot', text, lines, cars, actions }, nextQueue };
-  }, [t]); // eslint-disable-line
+    return {
+      id: mid(), from: 'bot', lines, cars, actions: r.reply.actions,
+      details: r.reply.details || null, compare: r.reply.compare || null, compareCars: r.reply.compare ? r.reply.compare.ids.map((id) => cars.find((c) => c.id === id)) : null,
+    };
+  };
 
   // One turn: the buyer's words appear, "typing" for ~3 s, then the answer.
-  const turn = async (userText, work, onError) => {
+  const turn = async (shown, work, log) => {
     if (busy) return;
-    if (userText) setMessages((m) => [...m, { id: mid(), from: 'me', text: userText }]);
+    if (shown) setMessages((m) => [...m, { id: mid(), from: 'me', text: shown }]);
     setBusy(true);
     const started = Date.now();
-    let reply;
-    try { reply = await work(); } catch (e) {
-      reply = { msg: { id: mid(), from: 'bot', text: t('askbot.r.error'), actions: [humanAction] } };
-      onError?.(reply.msg, e);
+    let msg;
+    try {
+      const r = await work();
+      setConvo(r.state);
+      if (['results', 'maybes', 'none'].includes(r.decision)) {
+        trackEvent(supabase, 'search_run', { metadata: {
+          surface: 'assistant', q: cleanSearchText(shown || ''), filters: r.state.constraints.map((c) => c.kind).sort(),
+          wishes: r.state.priorities.map((p) => p.key).sort(), results: r.state.results.length, sort: r.state.sort || 'ranked',
+        } });
+      }
+      msg = await toMessage(r);
+      log?.(r, msg, null);
+    } catch (e) {
+      msg = { id: mid(), from: 'bot', lines: [t('askbot.r.error')], actions: [humanAction] };
+      log?.(null, msg, e);
     }
     await sleep(Math.max(0, TYPING_MS - (Date.now() - started)));
-    setMessages((m) => [...m, reply.msg].slice(-MAX_MESSAGES));
-    if (reply.nextQueue) setQueue(reply.nextQueue);
+    setMessages((m) => [...m, msg].slice(-MAX_MESSAGES));
     setBusy(false);
   };
 
-  const ask = (text) => turn(text, async () => {
+  const context = async (termWords) => {
     const ix = await loadIndex();
-    const termIds = await loadTerms(termsFor(text, memory, ix.vocab));
-    const r = think(text, memory, { rows: ix.rows, vocab: ix.vocab, termIds });
-    if (r.intent === 'more') return showQueue('more');
-    setMemory(r.memory);
-    if (r.result) {
-      setLastAsk(summaryOf(r.memory.constraints, t) || text);
-      trackEvent(supabase, 'search_run', { metadata: {
-        surface: 'assistant', q: cleanSearchText(text), filters: r.memory.constraints.map((c) => c.kind).sort(),
-        results: r.result.matches.length + r.result.maybes.length, sort: r.memory.sort || 'newest',
-      } });
-    }
-    const out = await compose(r);
-    logFailure(text, classifyTurn(r), out.msg);
-    return out;
-  }, (msg, e) => logFailure(text, { kind: 'error', detail: { message: String(e?.message || e).slice(0, 120) } }, msg));
-
-  // "Show more" / "Show those": the next cars from the last answer, no new search.
-  const showQueue = async (which) => {
-    const list = queue[which] || [];
-    if (!list.length) return { msg: { id: mid(), from: 'bot', text: t('askbot.r.noMore'), actions: [resetAction] } };
-    const ids = list.slice(0, PER_REPLY);
-    const rest = list.slice(PER_REPLY);
-    const cars = await loadCards(ids);
-    const actions = [];
-    if (rest.length) actions.push({ kind: which, label: t('askbot.a.more', { n: rest.length }) });
-    actions.push(resetAction);
-    const text = which === 'maybes' ? t('askbot.r.maybeList', { missing: missingWords(queue.missing || []) }) : t('askbot.r.more');
-    return { msg: { id: mid(), from: 'bot', text, cars, actions }, nextQueue: { ...queue, [which]: rest } };
+    const base = { rows: ix.rows, vocab: ix.vocab, uiLang };
+    const termIds = await loadTerms(termWords(base));
+    return { ...base, termIds };
   };
+
+  // A typed message (or a quick reply that stands for one). keepLang: a button the assistant
+  // offered ("Automatic", "Yes") answers in the conversation's language, not the button's.
+  const ask = (text, { shown = text, keepLang = false } = {}) => turn(shown, async () => {
+    const ctx = await context((base) => termsNeeded(text, convo, base));
+    return handleMessage(text, convo, ctx, { keepLang });
+  }, (r, msg, e) => logFailure(text, e
+    ? { kind: 'error', detail: { message: String(e?.message || e).slice(0, 120) } }
+    : classifyEngineTurn(r), msg));
 
   const onAction = (a) => {
     if (busy) return;
-    if (a.kind === 'say') { ask(a.label); return; }
-    if (a.kind === 'more' || a.kind === 'maybes') { turn(a.label, () => showQueue(a.kind)); return; }
-    if (a.kind === 'reset') {
-      turn(a.label, async () => { setMemory(EMPTY_MEMORY); return compose({ intent: 'reset', memory: EMPTY_MEMORY }); });
+    if (a.kind === 'say') { ask(a.text || a.label, { shown: a.label, keepLang: !!a.text }); return; }
+    if (a.kind === 'yes' || a.kind === 'no') {
+      const word = a.kind === 'yes' ? (convo.lang === 'ms' ? 'ya' : 'yes') : (convo.lang === 'ms' ? 'tidak' : 'no');
+      ask(word, { shown: a.label, keepLang: true });
       return;
     }
-    if (a.kind === 'without') {
+    if (a.kind === 'more' || a.kind === 'maybes' || a.kind === 'reset' || a.kind === 'without') {
       turn(a.label, async () => {
-        const ix = await loadIndex();
-        const mem = forget(memory, a.id);
-        const termIds = await loadTerms(mem.constraints.filter((c) => c.kind === 'term').map((c) => c.value));
-        const r = rerun(mem, { rows: ix.rows, termIds });
-        setMemory(r.memory);
-        return compose(r);
+        const ctx = await context(() => convo.constraints.filter((c) => c.kind === 'term').map((c) => c.value));
+        return handleAction(a.kind === 'without' ? { kind: 'without', id: a.id } : { kind: a.kind }, convo, ctx);
       });
     }
   };
@@ -256,7 +180,7 @@ export default function AskBotPanel({ onClose, phone, bottom, right }) {
     ask(text);
   };
 
-  const waHref = `https://wa.me/${OPS_WHATSAPP}?text=${encodeURIComponent(t('askbot.waText', { q: lastAsk || '-' }))}`;
+  const waHref = `https://wa.me/${OPS_WHATSAPP}?text=${encodeURIComponent(t('askbot.waText', { q: convo.summary || '-' }))}`;
 
   const box = phone
     ? { position: 'fixed', left: 0, right: 0, top: vv.offsetTop, height: vv.height, borderRadius: 0 }
@@ -301,12 +225,43 @@ export default function AskBotPanel({ onClose, phone, bottom, right }) {
         ) : (
           <div key={m.id} className="abp-in" style={{ alignSelf: 'flex-start', maxWidth: '92%', display: 'flex', flexDirection: 'column', gap: '8px', minWidth: 0 }}>
             <div style={{ background: '#fff', padding: '10px 13px', borderRadius: '16px 16px 16px 4px', fontSize: 14, lineHeight: 1.45, boxShadow: '0 1px 2px rgba(15,23,42,0.06)', overflowWrap: 'anywhere' }}>
-              {m.text}
-              {(m.lines || []).map((l, i) => <div key={i} style={{ marginTop: 6, color: '#4b5563', fontSize: 13 }}>{l}</div>)}
+              {/* A car's facts sit right under "Here is what the listing says:" (the engine's 2nd line). */}
+              {(m.lines || (m.text ? [m.text] : [])).slice(0, m.details ? 2 : undefined).map((l, i) => <div key={i} style={i ? { marginTop: 6 } : undefined}>{l}</div>)}
+              {m.details && m.details.rows.length > 0 && (
+                <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '3px 12px', margin: '8px 0 0', fontSize: 13 }}>
+                  {m.details.rows.map((r) => (
+                    <React.Fragment key={r.label}>
+                      <dt style={{ color: '#6b7280' }}>{r.label}</dt>
+                      <dd style={{ margin: 0, fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}>{r.value}</dd>
+                    </React.Fragment>
+                  ))}
+                </dl>
+              )}
+              {m.details && (m.lines || []).slice(2).map((l, i) => <div key={`d${i}`} style={{ marginTop: 6 }}>{l}</div>)}
+              {m.compare && (
+                <div style={{ overflowX: 'auto', marginTop: 8 }}>
+                  <table style={{ borderCollapse: 'collapse', fontSize: 12.5, width: '100%' }}>
+                    <thead>
+                      <tr>
+                        <th />
+                        {(m.compareCars || []).map((c, i) => <th key={c?.id || i} scope="col" style={{ textAlign: 'left', padding: '0 6px 4px', fontWeight: 800, maxWidth: 110, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c?.title || `#${i + 1}`}</th>)}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {m.compare.rows.map((r) => (
+                        <tr key={r.label} style={{ borderTop: '1px solid rgba(17,24,39,0.06)' }}>
+                          <th scope="row" style={{ textAlign: 'left', color: '#6b7280', fontWeight: 500, padding: '4px 6px 4px 0', whiteSpace: 'nowrap' }}>{r.label}</th>
+                          {r.values.map((v, i) => <td key={i} style={{ padding: '4px 6px', fontWeight: 600, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{v}</td>)}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
             {(m.cars || []).length > 0 && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                {m.cars.map((c) => {
+                {m.cars.map((c, ci) => {
                   const monthly = calcMonthly(c.price);
                   return (
                     <Link key={c.id} to={`/showroom/${c.slug}`} className="abp-car"
@@ -315,7 +270,7 @@ export default function AskBotPanel({ onClose, phone, bottom, right }) {
                         {c.img && <img src={cdnImg(c.img, 240, 65)} alt="" loading="lazy" width="84" height="62" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />}
                       </span>
                       <span style={{ minWidth: 0, flex: 1 }}>
-                        <span style={{ display: 'block', fontSize: 13.5, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.title}</span>
+                        <span style={{ display: 'block', fontSize: 13.5, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.cars.length > 1 && <span style={{ color: '#6b7280', fontWeight: 600 }}>{ci + 1}. </span>}{c.title}</span>
                         {c.variant && <span style={{ display: 'block', fontSize: 12, color: '#6b7280', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.variant}</span>}
                         <span style={{ display: 'block', fontSize: 14, fontWeight: 800, color: '#c0102f', fontVariantNumeric: 'tabular-nums' }}>
                           RM {Number(c.price || 0).toLocaleString('en-MY')}

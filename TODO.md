@@ -111,6 +111,8 @@ nudge line 2 s every 30 s, chat that types 3 s then answers; `src/components/ask
 (`AskCar.jsx`, `?ask=`) is gone. Open: owner to confirm the "Automatic" label and that nudges stop once the chat was opened.
 **ASK-3 (owner, same day: "read every word and understand it"):** `src/utils/askNlu.js` = the understanding step (see docs/FEATURES.md).
 Known limits: "Honda City or Toyota Vios" keeps one model; no memory across visits; a long story with several requests reads as one.
+**ASK-4 (2026-12-05): engine rebuilt in TypeScript, `src/lib/carAssistant/` (docs/CAR_ASSISTANT.md).** Old `askBot.js` / `askNlu.js` deleted.
+Open: owner to test the 5-message family conversation on staging; tune `RANK_WEIGHTS` (search.ts) once real chats are seen; "City or Vios" still keeps one model.
 
 Built: a sentence ("family of 7, black, 300hp", "kereta MPV bawah 300k hitam automatik") becomes filters on the device. Reader + matcher `src/utils/askCar.js`
 (`npm run test:askcar`, 130+ asserts), screen `src/components/listing/AskCar.jsx`, `?ask=` in `CarListingPage.jsx` (marketplace only; the normal chips + grid hide while it is on).

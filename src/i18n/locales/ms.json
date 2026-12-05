@@ -6511,115 +6511,12 @@
       "3": "Sedan auto, RM1,500 sebulan"
     },
     "a": {
-      "human": "Cakap dengan orang",
-      "reset": "Mula semula",
-      "more": "Tunjuk {{n}} lagi",
-      "maybes": "Tunjuk {{n}} yang mungkin sesuai",
-      "without": "Tanpa {{label}} ({{n}})"
+      "human": "Cakap dengan orang"
     },
     "r": {
       "hello": "Hai! Beritahu saya kereta yang anda perlukan: tempat duduk, warna, bajet, jenama. Saya akan semak apa yang ada di Drevo sekarang.",
-      "greet": "Hai! Kereta apa yang anda cari?",
-      "thanks": "Sama-sama. Tanya saja apa-apa lagi tentang kereta.",
-      "reset": "Baik, kita mula semula. Kereta apa yang anda perlukan?",
-      "human": "Boleh. Mesej khidmat pelanggan kami di WhatsApp dan kami akan hubungi anda.",
-      "unclear": "Maaf, saya tak faham. Cuba sebut jenis kereta, tempat duduk, warna atau bajet.",
-      "found1": "Saya jumpa 1 kereta: {{what}}.",
-      "found": "Saya jumpa {{count}} kereta: {{what}}.",
-      "alsoMaybe": "{{count}} lagi mungkin sesuai, tetapi penjual belum isi {{missing}}.",
-      "maybes": "Tiada kereta yang pasti sepadan dengan {{what}}, tetapi {{count}} mungkin. Penjual belum isi {{missing}}, jadi tanya mereka.",
-      "maybeList": "Ini mungkin sesuai. Penjual belum isi {{missing}}, jadi minta mereka sahkan.",
-      "none": "Maaf, kami tiada yang itu sekarang: {{what}}.",
-      "humanOffer": "Kalau perlukan orang untuk bantu, mesej khidmat pelanggan kami dan kami akan hubungi anda.",
-      "dropped": "Tiada iklan yang sebut {{words}}, jadi saya abaikan.",
-      "newHint": "Cari kereta baharu? Kereta baharu ada di tab Baharu di halaman utama.",
-      "more": "Ini lagi.",
-      "noMore": "Itu sahaja semuanya.",
       "cardsFailed": "Gambar tak dapat dimuatkan. Cuba lagi sebentar.",
       "error": "Maaf, stok tak dapat dibaca sekarang. Cuba lagi, atau cakap dengan orang."
-    },
-    "c": {
-      "seatsMin": "{{n}}+ tempat duduk",
-      "seatsExact": "{{n}} tempat duduk",
-      "hpMin": "{{n}} hp ke atas",
-      "hpMax": "sehingga {{n}} hp",
-      "cc": "Enjin {{v}}",
-      "monthly": "lebih kurang RM {{m}}/bulan (kereta sehingga RM {{max}})",
-      "priceRange": "RM {{a}} hingga RM {{b}}",
-      "priceMax": "sehingga RM {{n}}",
-      "priceMin": "dari RM {{n}}",
-      "km": "sehingga {{n}} km",
-      "yearRange": "{{a}} hingga {{b}}",
-      "yearMin": "{{y}} ke atas",
-      "yearMax": "{{y}} ke bawah",
-      "auto": "Automatik",
-      "recon": "Recon / Import",
-      "used": "Terpakai",
-      "owner": "1 pemilik",
-      "inState": "di {{s}}",
-      "hot": "tawaran hebat",
-      "not": "bukan {{x}}"
-    },
-    "m": {
-      "seats": "tempat duduk",
-      "horsepower": "kuasa kuda",
-      "engine": "saiz enjin",
-      "price": "harga",
-      "mileage": "jarak perjalanan",
-      "year": "tahun",
-      "colour": "warna",
-      "body": "jenis badan",
-      "fuel": "bahan api",
-      "gearbox": "gear",
-      "state": "negeri",
-      "condition": "keadaan",
-      "owners": "pemilik"
-    },
-    "colour": {
-      "White": "Putih",
-      "Black": "Hitam",
-      "Silver": "Perak",
-      "Grey": "Kelabu",
-      "Red": "Merah",
-      "Blue": "Biru",
-      "Brown": "Coklat",
-      "Beige": "Krim",
-      "Gold": "Emas",
-      "Green": "Hijau",
-      "Orange": "Oren",
-      "Yellow": "Kuning",
-      "Maroon": "Merah marun"
-    },
-    "g": {
-      "conti": "jenama kontinental",
-      "japanese": "jenama Jepun",
-      "local": "jenama tempatan (Proton, Perodua)",
-      "korean": "jenama Korea",
-      "chinese": "jenama China",
-      "luxury": "jenama mewah"
-    },
-    "need": {
-      "eco": "jimat minyak (hibrid, elektrik atau sehingga 1.6L)",
-      "roomy": "luas (MPV, SUV, pikap atau 7+ tempat duduk)",
-      "small": "kecil dan senang parkir",
-      "offroad": "SUV atau pikap untuk jalan kasar",
-      "sporty": "sporty (200 hp ke atas)"
-    },
-    "n": {
-      "fixed": "Saya baca {{list}}.",
-      "people": "Untuk {{n}} orang, saya cari kereta dengan {{n}} tempat duduk atau lebih.",
-      "counted": "Saya kira {{n}} orang termasuk anda, jadi saya cari {{n}} tempat duduk atau lebih.",
-      "newSearch": "Ini nampak macam carian baru, jadi saya ketepikan carian tadi.",
-      "restarted": "Tiada yang sesuai bersama {{what}}, jadi saya cari yang ini sahaja."
-    },
-    "faq": {
-      "bot": "Saya pembantu automatik Drevo, bukan manusia. Saya cari kereta yang disenaraikan di Drevo sekarang. Untuk hal lain, pasukan kami boleh bantu.",
-      "tradein": "Nilai trade-in bergantung pada kereta itu sendiri, jadi perlu orang yang tengok. Mesej pasukan kami dan kami akan hubungi anda.",
-      "viewing": "Buka mana-mana kereta dan tekan \"Tempah Lawatan\" untuk pilih masa dengan penjual.",
-      "loan": "Setiap kereta tunjuk anggaran bulanan (pinjaman 90% selama 7 tahun). Bank yang tentukan kadar sebenar dan kelulusan. Tanya penjual tentang pembiayaan dari halaman kereta.",
-      "nego": "Harga dipersetujui dengan penjual. Buka kereta dan mesej mereka di WhatsApp atau chat.",
-      "where": "Kereta ada dengan penjual di seluruh Malaysia, dan setiap kereta tunjuk negerinya. Beritahu saya negeri, contohnya \"di Selangor\".",
-      "warranty": "Waranti dan pemeriksaan bergantung pada setiap penjual. Tanya penjual dari halaman kereta, atau mesej pasukan kami."
     }
   },
   "locationGate": {

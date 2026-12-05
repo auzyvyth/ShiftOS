@@ -6506,115 +6506,12 @@
       "3": "Auto sedan, RM1,500 a month"
     },
     "a": {
-      "human": "Talk to a person",
-      "reset": "Start over",
-      "more": "Show {{n}} more",
-      "maybes": "Show the {{n}} that might fit",
-      "without": "Without {{label}} ({{n}})"
+      "human": "Talk to a person"
     },
     "r": {
       "hello": "Hi! Tell me what car you need: seats, colour, budget, brand. I will check what is listed on Drevo right now.",
-      "greet": "Hi! What car are you looking for?",
-      "thanks": "You are welcome. Ask me anything else about cars.",
-      "reset": "Okay, starting fresh. What car do you need?",
-      "human": "Sure. Message our customer service on WhatsApp and we will reach out to help you.",
-      "unclear": "Sorry, I did not catch that. Try something like a car type, seats, colour or a budget.",
-      "found1": "I found 1 car: {{what}}.",
-      "found": "I found {{count}} cars: {{what}}.",
-      "alsoMaybe": "{{count}} more might fit, but the seller has not listed the {{missing}}.",
-      "maybes": "No car is a sure match for {{what}}, but {{count}} might be. The seller has not listed the {{missing}}, so ask them.",
-      "maybeList": "These might fit. The seller has not listed the {{missing}}, so ask them to confirm.",
-      "none": "Sorry, we do not have that right now: {{what}}.",
-      "humanOffer": "If you need a person to help, message our customer service and we will reach out.",
-      "dropped": "No listing mentions {{words}}, so I left it out.",
-      "newHint": "Looking for a new car? New cars are under the New tab on the home page.",
-      "more": "Here are more.",
-      "noMore": "That is all of them.",
       "cardsFailed": "I could not load the photos. Try again in a moment.",
       "error": "Sorry, I could not read the stock just now. Try again, or talk to a person."
-    },
-    "c": {
-      "seatsMin": "{{n}}+ seats",
-      "seatsExact": "{{n}} seats",
-      "hpMin": "{{n}} hp or more",
-      "hpMax": "up to {{n}} hp",
-      "cc": "Engine {{v}}",
-      "monthly": "about RM {{m}}/month (cars up to RM {{max}})",
-      "priceRange": "RM {{a}} to RM {{b}}",
-      "priceMax": "up to RM {{n}}",
-      "priceMin": "from RM {{n}}",
-      "km": "up to {{n}} km",
-      "yearRange": "{{a}} to {{b}}",
-      "yearMin": "{{y}} or newer",
-      "yearMax": "{{y}} or older",
-      "auto": "Automatic",
-      "recon": "Recon / Import",
-      "used": "Used",
-      "owner": "1 owner",
-      "inState": "in {{s}}",
-      "hot": "hot deals",
-      "not": "not {{x}}"
-    },
-    "m": {
-      "seats": "seats",
-      "horsepower": "horsepower",
-      "engine": "engine size",
-      "price": "price",
-      "mileage": "mileage",
-      "year": "year",
-      "colour": "colour",
-      "body": "body type",
-      "fuel": "fuel",
-      "gearbox": "gearbox",
-      "state": "state",
-      "condition": "condition",
-      "owners": "owners"
-    },
-    "colour": {
-      "White": "White",
-      "Black": "Black",
-      "Silver": "Silver",
-      "Grey": "Grey",
-      "Red": "Red",
-      "Blue": "Blue",
-      "Brown": "Brown",
-      "Beige": "Beige",
-      "Gold": "Gold",
-      "Green": "Green",
-      "Orange": "Orange",
-      "Yellow": "Yellow",
-      "Maroon": "Maroon"
-    },
-    "g": {
-      "conti": "continental brands",
-      "japanese": "Japanese brands",
-      "local": "local brands (Proton, Perodua)",
-      "korean": "Korean brands",
-      "chinese": "Chinese brands",
-      "luxury": "luxury brands"
-    },
-    "need": {
-      "eco": "fuel-saving (hybrid, electric or up to 1.6L)",
-      "roomy": "roomy (MPV, SUV, pickup or 7+ seats)",
-      "small": "small and easy to park",
-      "offroad": "SUV or pickup for rough roads",
-      "sporty": "sporty (200 hp or more)"
-    },
-    "n": {
-      "fixed": "I read {{list}}.",
-      "people": "For {{n}} people, I looked for cars with {{n}} or more seats.",
-      "counted": "I counted {{n}} people with you, so I looked for {{n}} or more seats.",
-      "newSearch": "That sounds like a new search, so I put the last one aside.",
-      "restarted": "Nothing fits that together with {{what}}, so I searched for it on its own."
-    },
-    "faq": {
-      "bot": "I am Drevo's automatic assistant, not a person. I search the cars listed on Drevo right now. For anything else, a person from our team can help.",
-      "tradein": "A trade-in value depends on the car itself, so a person has to look at it. Message our team and we will reach out.",
-      "viewing": "Open any car and tap \"Book a Viewing\" to pick a time with the seller.",
-      "loan": "Every car shows a monthly estimate (90% loan over 7 years). The bank decides the real rate and approval. Ask the seller about financing from the car's page.",
-      "nego": "The price is agreed with the seller. Open the car and message them on WhatsApp or chat.",
-      "where": "The cars are with sellers all over Malaysia, and each car shows its state. Tell me a state, like \"in Selangor\".",
-      "warranty": "Warranty and inspection depend on each seller. Ask the seller from the car's page, or message our team."
     }
   },
   "locationGate": {
