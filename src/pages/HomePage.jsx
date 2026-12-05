@@ -328,7 +328,8 @@ const HomePage = () => {
         )}
       </Helmet>
 
-      <Header look={look} />
+      {/* The photo banner ("Showroom search") sits under a see-through header. */}
+      <Header look={look} overHero={layout.find((r) => r.id === "hero")?.variant === "b"} />
       <GoogleOneTapSlot />
       {tradeInOpen && (
         <Suspense fallback={null}>
