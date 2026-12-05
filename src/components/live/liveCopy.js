@@ -2,7 +2,7 @@
 // language switch, separate from the app's: the seller reads their dashboard
 // in one language and may present to the live audience in the other.
 // Numbers and maths never change with the language, only the words.
-import { eirToFlat } from '../../utils/financing';
+import { eirToFlat } from '../../utils/financing.js';
 
 const en = {
   liveSyncFailed: 'Your page is not showing you as Live. Sign in again after this live.',
