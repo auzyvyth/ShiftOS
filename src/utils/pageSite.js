@@ -17,6 +17,9 @@ import { malaysiaDate } from './myDay.js';
 export const SITE_VERSION = 1;
 // PAGE-DARK (owner, 2026-11-29): the seller's ONE Light | Dark switch for the public page. Light = default, not written.
 export const PAGE_MODES = ['light', 'dark'];
+// RECON-PAGE (owner 2026-12-04): the seller's Page style, picked in Settings > Your page. 'standard' is the default and is
+// never written; 'recon' turns on the recon hero, ruled sections and the recon stock list. The DB check ignores unknown keys.
+export const PAGE_STYLES = ['standard', 'recon', 'profile'];
 export const SITE_SECTIONS = ['models', 'cars', 'promos', 'delivery', 'calculator', 'handover', 'steps', 'book', 'faq'];
 // How much of the row a section takes on a wide screen (owner, 2026-11-25: "everything is too
 // wide"): a half section sits beside the next half one; a full one has its own row.
@@ -154,7 +157,7 @@ export function cleanSite(raw) {
   const rankTitle = clean(r.rankTitle, RANK_TITLE_MAX);
   const best = clean(r.best, BEST_MAX);
   return {
-    v: SITE_VERSION, ...(r.mode === 'dark' ? { mode: 'dark' } : {}), order, off, promos, notes, delivery: { base: clean(d.base, TOWN_MAX), items },
+    v: SITE_VERSION, ...(r.mode === 'dark' ? { mode: 'dark' } : {}), ...(r.style === 'recon' || r.style === 'profile' ? { style: r.style } : {}), order, off, promos, notes, delivery: { base: clean(d.base, TOWN_MAX), items },
     handover: lines(r.handover, LIST_MAX), steps: lines(r.steps, LIST_MAX), faq, ranks,
     rankTitle: hasNumberRun(rankTitle) ? '' : rankTitle, best: hasNumberRun(best) ? '' : best,
   };

@@ -13,7 +13,7 @@ const VIEWS = {
   desktop: { w: 1366, h: 768, maxW: 10000 },
 };
 
-export default function PagePreviewFrame({ slug, view = 'phone', url, cut, frame }) {
+export default function PagePreviewFrame({ slug, view = 'phone', url, cut, frame, passive = false, reloadKey = '' }) {
   const { t } = useTranslation();
   const v = VIEWS[view] || VIEWS.phone;
   const boxRef = useRef(null);
@@ -38,12 +38,12 @@ export default function PagePreviewFrame({ slug, view = 'phone', url, cut, frame
     };
     window.addEventListener('message', on);
     return () => window.removeEventListener('message', on);
-  }, [view, slug]);
+  }, [view, slug, reloadKey]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || passive) return;
     frameRef.current?.contentWindow?.postMessage({ type: 'xd-hero-preview', url: url || null, cut: !!cut, frame }, window.location.origin);
-  }, [ready, url, cut, frame]);
+  }, [ready, url, cut, frame, passive]);
 
   const w = Math.min(boxW || v.maxW, v.maxW);
   const scale = w / v.w;
@@ -53,7 +53,7 @@ export default function PagePreviewFrame({ slug, view = 'phone', url, cut, frame
         style={{ position: 'relative', width: w, height: v.h * scale, overflow: 'hidden', borderRadius: view === 'phone' ? 22 : 12,
           background: '#fff', boxShadow: '0 0 0 1px rgba(255,255,255,.12)' }}>
         {slug && boxW > 0 && (
-          <iframe key={`${view}-${slug}`} ref={frameRef} title={t("pageFrame.yourPage")} src={`/s/${encodeURIComponent(slug)}?heroPreview=1`} tabIndex={-1}
+          <iframe key={`${view}-${slug}-${reloadKey}`} ref={frameRef} title={t("pageFrame.yourPage")} src={`/s/${encodeURIComponent(slug)}?heroPreview=1`} tabIndex={-1}
             style={{ width: v.w, height: v.h, border: 0, transform: `scale(${scale})`, transformOrigin: '0 0', pointerEvents: 'none', display: 'block' }} />
         )}
         {(!ready || !slug) && (

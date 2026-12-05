@@ -35,7 +35,9 @@ import StepsBlock from '../components/agent/site/StepsBlock';
 import FaqBlock from '../components/agent/site/FaqBlock';
 import BookBlock from '../components/agent/site/BookBlock';
 import { heroFrame, heroFrameFor, HERO_DESK_MIN_W, withHeroFrame, heroImageUrl, heroPersonStyle, heroCarCandidates, heroCarStyle } from '../utils/heroFrame';
-import { withSampleSite, cleanSite, visibleSections, activePromos, flowRows, SECTION_SPAN, rankMonth } from '../utils/pageSite';
+import ReconHero from '../components/agent/site/ReconHero';
+import ProfileLayout from '../components/agent/site/ProfileLayout';
+import { cleanSite, visibleSections, activePromos, flowRows, SECTION_SPAN, rankMonth } from '../utils/pageSite';
 import { hasStoredSession } from '../utils/panelCache';
 import ErrorScreen from '../components/ErrorScreen';
 import LeadAlertsStep from '../components/onboarding/LeadAlertsStep';
@@ -44,6 +46,8 @@ import { pageAccent, paletteVars } from '../utils/pageAccent';
 import { aboutFacts } from '../utils/agentAbout';
 import { applyCarOrder, brandFromParam, orderedBrands, brandName } from '../utils/liveMaths';
 import { publicPrice, HIDDEN_PRICE_CARD } from '../utils/hiddenPrice';
+import { splitRecon, reconLedger, reconSubline } from '../utils/reconPage';
+import { reconCopy } from '../config/reconPageCopy';
 
 // Seller-only, so buyers never download it.
 const LivePresenter = lazy(() => import('../components/live/LivePresenter'));
@@ -219,6 +223,45 @@ function AgentCarCard({ car, num, onClick, refSlug }) {
           </div>
           <span className="ap-st"><i style={{ background: car.status === 'reserved' ? '#b45309' : '#15803d' }} />{car.status === 'reserved' ? 'Reserved' : 'Available'}</span>
         </div>
+      </div>
+    </Link>
+  );
+}
+
+// RECON-PAGE P0 (owner 2026-12-04): a recon car on a Premium page is a ruled "ledger" row, not a boxed card.
+// Photo square, three ruled cells (grade, mileage, origin), price. Every cell is what the seller typed; a
+// missing one reads "Not stated", never a guess. The claim line sits once above the list (ReconSection).
+function ReconCarCard({ car, num, onClick, refSlug, copy }) {
+  const imgs = Array.isArray(car.images) ? car.images.filter(Boolean) : [];
+  const L = reconLedger(car);
+  const none = <span className="rc-none">{copy.notStated}</span>;
+  return (
+    <Link to={`/showroom/${car.slug || car.id}${refSlug ? `?ref=${encodeURIComponent(refSlug)}` : ''}`} {...carWarmProps(car)} onClick={onClick} className="rc-row">
+      <div className="rc-ph">
+        {imgs[0]
+          ? <img src={cdnImg(imgs[0], 640, 72)} srcSet={cdnSrcSet(imgs[0], [360, 480, 640], 72)}
+              sizes="(max-width: 640px) 92vw, 380px" decoding="async"
+              alt={[car.year, car.brand, car.model].filter(Boolean).join(' ')} loading="lazy" />
+          : <span className="ap-nophoto">No photo</span>}
+        <span className="rc-no">#{num}</span>
+      </div>
+      <p className="rc-name">{[car.year, car.brand, car.model, car.variant].filter(Boolean).join(' ')}{reconSubline(car) && <span>{reconSubline(car)}</span>}</p>
+      <div className="rc-led">
+        <div className="rc-g"><span>{copy.colGrade}</span><b>{L.grade || none}</b>{L.interior && <i>{copy.interior} {L.interior}</i>}</div>
+        <div><span>{copy.colMileage}</span><b>{L.mileage ? <>{fmt(L.mileage)}<small> km</small></> : none}</b></div>
+        <div><span>{copy.colOrigin}</span><b>{L.origin || none}</b></div>
+      </div>
+      <div className="rc-pr">
+        <div>
+          <b>{publicPrice(car) ? <><small>RM</small>{fmt(car.selling_price)}</> : HIDDEN_PRICE_CARD}</b>
+          <MonthlyLine price={publicPrice(car)} from={false} />
+        </div>
+        <span className={`rc-st${car.status === 'reserved' ? ' wait' : ''}`}>
+          {car.status === 'reserved'
+            ? <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" /><path d="M8 5v3.4l2.2 1.3" /></svg>
+            : <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" /></svg>}
+          {car.status === 'reserved' ? copy.reserved : copy.available}
+        </span>
       </div>
     </Link>
   );
@@ -443,10 +486,10 @@ export default function SalesmanProfilePage() {
 
       const [ownedRes, assignedRes, featuredRes, soldStatsRes, dealerRes] = await Promise.all([
         publicClient.from('public_car_listings')
-          .select('id,slug,year,brand,model,variant,selling_price,images,mileage,transmission,colour,dealer_id,docs_verified,condition,state,status,is_model_card,engine_cc,body_type')
+          .select('id,slug,year,brand,model,variant,selling_price,images,mileage,transmission,colour,dealer_id,docs_verified,condition,state,status,is_model_card,engine_cc,body_type,is_recon,auction_grade,interior_grade,import_country')
           .eq('dealer_id', p.id).in('status', ['available', 'reserved']).order('created_at', { ascending: false }),
         publicClient.from('public_car_listings')
-          .select('id,slug,year,brand,model,variant,selling_price,images,mileage,transmission,colour,dealer_id,docs_verified,condition,state,status,is_model_card,engine_cc,body_type')
+          .select('id,slug,year,brand,model,variant,selling_price,images,mileage,transmission,colour,dealer_id,docs_verified,condition,state,status,is_model_card,engine_cc,body_type,is_recon,auction_grade,interior_grade,import_country')
           .eq('assigned_to', p.id).in('status', ['available', 'reserved']).order('created_at', { ascending: false }),
         // Linked salesmen feature dealer cars via salesman_listings (car stays
         // owned by the dealer, assigned_to null) — the two queries above miss
@@ -700,7 +743,6 @@ export default function SalesmanProfilePage() {
   // never be told what the seller hasn't filled in.
   // Ordered by what actually earns them a buyer — a car first, decoration after.
   const isOwner = !heroPreviewMode && !!viewerId && !!profile && viewerId === profile.id;
-  const [showSamples, setShowSamples] = useState(true);
   // LIVE-ORDER: the seller arranged their "#N" numbers in the Live presenter. The
   // page (and so the presenter, the Live now card and every viewer's page) takes
   // the new order at once; the account saves it. A failed save puts it back.
@@ -830,6 +872,16 @@ export default function SalesmanProfilePage() {
   const bodyTypes = Object.entries(listings.reduce((m, c) => { if (c.body_type) m[c.body_type] = (m[c.body_type] || 0) + 1; return m; }, {})).sort((a, b) => b[1] - a[1]);
   const pickedBody = bodyTab && bodyTypes.some(([t]) => t === bodyTab) ? bodyTab : '';
   const shownListings = pickedBody ? byBrand.filter((c) => c.body_type === pickedBody) : byBrand;
+  // RECON-PAGE P0: on a Premium page recon cars leave the boxed grid and sit in their own ruled list below it.
+  // RECON-STYLE (owner, 2026-12-04): the ruled list, the photo hero and the full-width rows are the seller's
+  // pick in Settings > Your page > Page style (page_site.style). Standard = the page as it was.
+  // PROFILE-STYLE: the social-profile layout. It also turns the Recon rules on (stock first, ledger rows).
+  const profileOn = !profile?.page_basic && cleanSite(siteRaw).style === 'profile';
+  const reconOn = !profile?.page_basic && (cleanSite(siteRaw).style === 'recon' || profileOn);
+  const reconSplit = reconOn ? splitRecon(shownListings) : { recon: [], other: shownListings };
+  const reconCars = reconSplit.recon;
+  const plainCars = reconSplit.other;
+  const rcCopy = reconCopy('en');
   const showBrandTabs = !lockedBrand && pageBrands.length > 1;
   // All brands on show: one block per brand, in the seller's order.
   const brandBlocks = !pickedBrand && pageBrands.length > 1
@@ -907,7 +959,7 @@ export default function SalesmanProfilePage() {
   ].filter(Boolean);
 
   // PAGE-DARK (owner, 2026-11-29): the seller's Light | Dark switch (page_site.mode); a Lite page is never themed.
-  const pageMode = cleanSite(siteRaw).mode === 'dark' ? 'dark' : 'light';
+  const pageMode = cleanSite(siteRaw).mode === 'dark' || profileOn ? 'dark' : 'light';
   const pro = pageAccent(profile, pageMode);
   // ── Main-column sections. A Lite page keeps its order (recently sold, map,
   // reviews). A Premium page reads like a person after the cars (PAGE-PRO 2):
@@ -966,15 +1018,7 @@ export default function SalesmanProfilePage() {
   );
   // Owner-only samples: the seller looking at their own page sees example rows in the empty
   // sections (never saved, never shown to a buyer). "Hide samples" turns them off for this visit.
-  const sampleModels = [...new Set(listings.filter((c) => c.is_model_card).map((c) => [c.brand, c.model].filter(Boolean).join(' ')))];
-  const sampled = isOwner && pro && showSamples ? withSampleSite(siteRaw, { models: sampleModels }) : null;
-  const site = sampled ? sampled.site : cleanSite(siteRaw);
-  const sampleNote = sampled && sampled.filled.length > 0 && (
-    <div className="ap-sample-note" role="note">
-      <span><b>Sample sections, only you see them.</b> Buyers see a section only once you fill it in Settings &gt; Your page.</span>
-      <button type="button" onClick={() => setShowSamples(false)}>Hide samples</button>
-    </div>
-  );
+  const site = cleanSite(siteRaw); // owner-only sample sections removed (owner, 2026-12-05)
   const facts = aboutFacts(about);
   // PAGE-SITE 3: the seller's own rankings (labelled: Drevo cannot check them) and best sellers.
   const ranks = pro ? site.ranks : [];
@@ -1097,7 +1141,16 @@ export default function SalesmanProfilePage() {
       shareCopied={shareCopied} onShare={sharePage}
     />
   ) : null;
-  const heroPro = heroShowroom || (pro && heroCard ? (
+  const reconHeroCars = reconOn ? reconCars.filter((c) => Array.isArray(c.images) && c.images.some(Boolean)) : [];
+  const heroRecon = pro && reconOn && !profileOn && reconHeroCars.length ? (
+    <ReconHero
+      profile={profile} cars={reconHeroCars} topButtons={topButtons} waHref={waHref} waIcon={WA_ICON} firstName={firstName}
+      isVerified={isVerified} place={tidyPlace(locationCity, locationState)} role={profile.job_title || sellerKind}
+      nameHead={nameHead} nameTail={nameTail} stats={stats} replyLabel={replyLabel} socials={socials} socialIcons={SOCIAL_ICONS}
+      refSlug={profile?.slug || slug} copy={rcCopy}
+    />
+  ) : null;
+  const heroPro = heroRecon || heroShowroom || (pro && heroCard ? (
     <header className="aph aph--card">
       {/* The card's top band (owner, 2026-11-26: "looks like Lite", white-on-white buttons): the seller's
           cover photo, else their page colour. Both are already set in Settings (cover + Page colour). */}
@@ -1204,10 +1257,31 @@ export default function SalesmanProfilePage() {
   ));
 
   // The cars grid and the calculator, as values so a Premium page can order them (PAGE-SITE 2).
+  const reconBlock = reconCars.length > 0 && (
+    <section className="rc" aria-label={rcCopy.stockTitle} id="ap-recon">
+      <p className="rc-eyebrow">{rcCopy.stockEyebrow} <span>{reconCars.length}</span></p>
+      <h3 className="rc-title">{rcCopy.stockTitle}</h3>
+      <p className="rc-sub">{rcCopy.claim(firstName)}</p>
+      <div className="rc-list">
+        {reconCars.map((car) => (
+          <ReconCarCard key={car.id} car={car} num={numById.get(car.id)} copy={rcCopy} refSlug={profile?.slug || slug} onClick={() => trackCardClick(car)} />
+        ))}
+      </div>
+      {waHref && (
+        <div className="rc-cta">
+          <p>{rcCopy.ctaLine}</p>
+          <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{WA_ICON}<span>{rcCopy.ctaButton}</span></a>
+        </div>
+      )}
+    </section>
+  );
   const carsSec = (
     <>
+              {/* RECON-STYLE: the recon stock comes FIRST on a Recon page, then any other cars under it. */}
+              {reconOn && reconBlock}
+              {(!reconOn || plainCars.length > 0) && <>
               <div className="ap-sec" id="ap-cars">
-                <h2>{lockedBrand ? `${lockedBrand} cars` : profile.seller_type === 'new_car' ? 'New cars' : 'Cars for sale'}{shownListings.length > 0 && <> <span>{shownListings.length}</span></>}</h2>
+                <h2>{lockedBrand ? `${lockedBrand} cars` : profile.seller_type === 'new_car' ? 'New cars' : (reconOn ? 'Other cars' : 'Cars for sale')}{(reconOn ? plainCars.length : shownListings.length) > 0 && <> <span>{reconOn ? plainCars.length : shownListings.length}</span></>}</h2>
                 {shownListings.length > 1 && (
                   <div className="ap-seg" role="group" aria-label="Sort cars">
                     <button aria-pressed={sortBy === 'newest'} onClick={() => setSortBy('newest')}>Newest</button>
@@ -1240,7 +1314,7 @@ export default function SalesmanProfilePage() {
                   ))}
                 </div>
               ) : brandBlocks ? (
-                brandBlocks.map((g) => (
+                brandBlocks.map((g) => ({ ...g, cars: !profile?.page_basic ? g.cars.filter((c) => !reconCars.some((r) => r.id === c.id)) : g.cars })).filter((g) => g.cars.length > 0).map((g) => (
                   <section key={g.brand} className="ap-bblock" aria-label={`${g.brand} cars`}>
                     <h3 className="ap-bhead">{g.brand} <span>{g.cars.length}</span></h3>
                     <div className="ap-grid">
@@ -1250,17 +1324,19 @@ export default function SalesmanProfilePage() {
                     </div>
                   </section>
                 ))
-              ) : shownListings.length > 0 ? (
+              ) : plainCars.length > 0 ? (
                 <div className="ap-grid">
-                  {shownListings.map((car) => (
+                  {plainCars.map((car) => (
                     <AgentCarCard key={car.id} car={car} num={numById.get(car.id)} refSlug={profile?.slug || slug} onClick={() => trackCardClick(car)} />
                   ))}
                 </div>
-              ) : (
+              ) : shownListings.length > 0 ? null : (
                 <div className="ap-card" style={{ padding: '40px 20px', textAlign: 'center', fontSize: 14, color: '#6b7280' }}>
                   No cars for sale right now.
                 </div>
               )}
+              </>}
+              {!reconOn && reconBlock}
     </>
   );
   const calcSec = (
@@ -1312,18 +1388,20 @@ export default function SalesmanProfilePage() {
   // The page reads as rows (owner, 2026-11-25: "everything is too wide"): models + cars take a
   // row each, the other sections go two to a row on a wide screen. The fixed sections after
   // the seller's own (About, Why me, Track record, Find me) join the same flow.
+  // RECON-STYLE: a different page, not the advisor page re-skinned. Model picker, promos, delivery, buying
+  // steps and the visit pass belong to new-car advisors, so a Recon page leaves them out.
+  const reconIds = ['cars', 'calculator', 'handover', 'faq'];
   const flowItems = [
-    ...siteIds.map((id) => ({ id, span: SECTION_SPAN[id], node: siteNodes[id] })),
+    ...(reconOn ? reconIds.filter((id) => siteIds.includes(id)) : siteIds).map((id) => ({ id, span: SECTION_SPAN[id], node: siteNodes[id] })),
     ...(pro ? [
-      aboutSec && { id: 'about', span: 'half', node: <React.Fragment key="about">{aboutSec}</React.Fragment> },
-      whySec && { id: 'why', span: 'half', node: <React.Fragment key="why">{whySec}</React.Fragment> },
-      { id: 'track', span: 'half', node: <React.Fragment key="track">{trackSec}</React.Fragment> },
-      mapLocationStr && { id: 'find', span: 'half', node: <React.Fragment key="find">{mapSec}</React.Fragment> },
+      aboutSec && { id: 'about', span: reconOn ? 'full' : 'half', node: <React.Fragment key="about">{aboutSec}</React.Fragment> },
+      whySec && { id: 'why', span: reconOn ? 'full' : 'half', node: <React.Fragment key="why">{whySec}</React.Fragment> },
+      { id: 'track', span: reconOn ? 'full' : 'half', node: <React.Fragment key="track">{trackSec}</React.Fragment> },
+      mapLocationStr && { id: 'find', span: reconOn ? 'full' : 'half', node: <React.Fragment key="find">{mapSec}</React.Fragment> },
     ] : []).filter(Boolean),
   ];
   const siteBody = (
     <>
-      {sampleNote}
       {flowRows(flowItems).map((row) => (
         <div key={row.map((x) => x.id).join('+')} className={`ps-row${row.length === 2 ? ' ps-row--2' : row[0].span === 'half' ? ' ps-row--half' : ''}`}>
           {row.map((x) => x.node)}
@@ -1746,7 +1824,7 @@ export default function SalesmanProfilePage() {
       {/* PAGE-PRO (2026-11-01): a Premium page gets its own look, a Lite page
           keeps the standard one (owner: "glow up Premium", Lite unchanged).
           The seller's colour comes from pageAccent (src/utils/pageAccent.js). */}
-      <div className={pro ? 'ap ap--pro' : 'ap'} data-mode={pro ? pageMode : undefined} style={pro ? paletteVars(pro) : undefined}>
+      <div className={pro ? `ap ap--pro${reconOn ? ' ap--recon' : ''}${profileOn ? ' ap--profile' : ''}` : 'ap'} data-mode={pro ? pageMode : undefined} style={pro ? paletteVars(pro) : undefined}>
         {/* The strip below is FIXED, so it sat on top of the page's own Back / Share / Dashboard /
             Live presentation buttons (owner, 2026-11-27: "they are gone"). This spacer, the strip's
             own height, moves the page down while the strip shows. */}
@@ -1777,7 +1855,18 @@ export default function SalesmanProfilePage() {
               marketplace's warm wave bands (colour lives here and nowhere else). */}
           {pro && <SiteStyle />}
           {pro && <PageLook dark={pageMode === 'dark'} />}
-          {pro ? heroPro : <div className="ap-cover">
+          {profileOn && pro && (
+            <ProfileLayout
+              profile={profile} cars={shownListings} numById={numById} refSlug={profile?.slug || slug} topButtons={topButtons}
+              waHref={waHref} waIcon={WA_ICON} firstName={firstName} isVerified={isVerified}
+              handle={agentNickname(seoProfile)} role={profile.job_title || sellerKind} place={tidyPlace(locationCity, locationState)}
+              stats={stats} replyLabel={replyLabel} socials={socials} socialIcons={SOCIAL_ICONS}
+              claim={reconCars.length > 0 ? rcCopy.heroClaim(firstName) : null} loading={loading && listings.length === 0}
+              listSec={<>{carsSec}</>} calcSec={calcOk ? calcSec : null} soldSec={trackSec}
+              aboutSec={<>{aboutSec}{whySec}{siteIds.includes('handover') && siteNodes.handover}{siteIds.includes('faq') && siteNodes.faq}{mapLocationStr && mapSec}</>}
+            />
+          )}
+          {profileOn && pro ? null : pro ? heroPro : <div className="ap-cover">
             {profile.cover_url ? (
               <img src={cdnImg(profile.cover_url, 1280, 72)} srcSet={cdnSrcSet(profile.cover_url, [640, 960, 1280], 72)} sizes="100vw" alt="" style={{ objectPosition: coverObjectPosition(profile.cover_url) }} />
             ) : (
@@ -1790,9 +1879,9 @@ export default function SalesmanProfilePage() {
             {topButtons}
           </div>}
 
-          {hasPromos && !site.off.includes('promos') && <PromoTicker site={site} />}
+          {hasPromos && !profileOn && !site.off.includes('promos') && <PromoTicker site={site} />}
 
-          <div className="ap-cols">
+          {!(profileOn && pro) && <div className="ap-cols">
             {!pro && <div className="ap-left">
               <div className="ap-card ap-id">
                 <div className="ap-av">
@@ -1937,7 +2026,7 @@ export default function SalesmanProfilePage() {
               {pro ? siteBody : <>{carsSec}{calcSec}</>}
               {!pro && <>{soldSec}{mapSec}{reviewsSec}</>}
             </div>
-          </div>
+          </div>}
 
           {/* Buyer safety — Drevo takes no payment for any car — beside the way
               to flag this agent (report_seller). */}

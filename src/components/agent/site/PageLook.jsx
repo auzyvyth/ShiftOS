@@ -282,8 +282,52 @@ export default function PageLook({ dark = false }) {
       .ap--pro .pc-link { background: var(--on-ink); color: var(--ink-inv); border-radius: var(--r-btn); font-family: var(--wide); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
       .ap--pro .pc-fine, .ap--pro .pc-fine[style] { color: var(--t3); }
       .ap--pro .pc-none { color: var(--t1); }
+      /* ---------- Recon stock (RECON-PAGE P0): a ruled ledger, no boxes. Photos are the only shaped objects, square corners. ---------- */
+      .ap--pro .rc { margin-top: 64px; }
+      .ap--pro .rc-eyebrow { font-family: var(--wide); font-size: 10.5px; font-weight: 400; letter-spacing: .16em; text-transform: uppercase; color: var(--t3); margin: 0; }
+      .ap--pro .rc-eyebrow span { color: var(--t2); margin-left: 6px; }
+      .ap--pro .rc-title { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(34px, 6vw, 56px); line-height: .95; letter-spacing: .02em; text-transform: uppercase; color: var(--t1); margin: 12px 0 10px; }
+      .ap--pro .rc-sub { font-size: 14px; line-height: 1.5; color: var(--t2); margin: 0; max-width: 560px; }
+      .ap--pro .rc-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px 0; margin-top: 32px; }
+      @media (min-width: 720px) { .ap--pro .rc-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 52px 40px; } }
+      @media (min-width: 1000px) { .ap--pro .rc-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      .ap--pro .rc-row { display: block; color: inherit; text-decoration: none; min-width: 0; }
+      .ap--pro .rc-ph { position: relative; aspect-ratio: 4 / 3; background: var(--k2); border-radius: 0; overflow: hidden; }
+      .ap--pro .rc-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .ap--pro .rc-no { position: absolute; left: 0; top: 0; padding: 5px 9px; font-family: var(--bold); font-weight: 700; font-size: 11px; background: var(--ink); color: var(--on-ink); }
+      .ap--pro .rc-name { font-family: var(--bold); font-weight: 700; font-size: 15px; line-height: 1.3; color: var(--t1); margin: 14px 0 0; }
+      .ap--pro .rc-name span { display: block; margin-top: 2px; font-weight: 500; font-size: 12.5px; color: var(--t3); }
+      .ap--pro .rc-led { display: grid; grid-template-columns: 1fr 1.35fr 1fr; margin-top: 14px; border-top: 1px solid var(--line2); border-bottom: 1px solid var(--line); }
+      .ap--pro .rc-led > div { padding: 11px 0 12px 14px; border-left: 1px solid var(--line); min-width: 0; }
+      .ap--pro .rc-led > div:first-child { padding-left: 0; border-left: 0; }
+      .ap--pro .rc-led > div > span:first-child { display: block; font-family: var(--bold); font-weight: 700; font-size: 10px; line-height: 1; letter-spacing: .16em; text-transform: uppercase; color: var(--t3); }
+      .ap--pro .rc-led b { display: block; white-space: nowrap; margin-top: 7px; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 28px; line-height: 1; letter-spacing: .02em; color: var(--t1); font-variant-numeric: tabular-nums; }
+      .ap--pro .rc-led .rc-g b { font-size: 44px; margin-top: 4px; }
+      .ap--pro .rc-led > div:last-child b { font-family: var(--bold); font-weight: 700; font-size: 16px; letter-spacing: 0; margin-top: 11px; }
+      .ap--pro .rc-led small { font-family: var(--bold); font-weight: 700; font-size: 12px; letter-spacing: .02em; color: var(--t2); }
+      .ap--pro .rc-led i { display: block; font-style: normal; font-family: var(--bold); font-weight: 700; font-size: 12px; letter-spacing: .02em; color: var(--t2); margin-top: 4px; }
+      .ap--pro .rc-led b:has(.rc-none) { margin-top: 11px !important; }
+      .ap--pro .rc-led .rc-none { font-family: var(--bold); font-weight: 500; font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--t3); margin: 0; }
+      .ap--pro .rc-pr { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 12px; min-height: 44px; }
+      .ap--pro .rc-pr b { font-family: var(--bold); font-weight: 800; font-size: 22px; line-height: 1; color: var(--t1); font-variant-numeric: tabular-nums; }
+      .ap--pro .rc-pr b small { font-size: 12px; font-weight: 700; margin-right: 3px; color: var(--t3); }
+      .ap--pro .rc-st { font-family: var(--bold); font-weight: 700; font-size: 12.5px; display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; color: #15803d; }
+      .ap--pro .rc-st.wait { color: var(--t2); }
+      .ap--pro .rc-st svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
+      .ap--pro[data-mode="dark"] .rc-st:not(.wait) { color: #4ade80; }
+      .ap--pro .rc-row:hover .rc-name { text-decoration: underline; text-underline-offset: 3px; }
+      .ap--pro .rc-cta { margin-top: 64px; padding-top: 28px; border-top: 1px solid var(--line2); display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between; }
+      .ap--pro .rc-cta p { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(28px, 4.4vw, 40px); line-height: 1; letter-spacing: .02em; text-transform: uppercase; color: var(--t1); margin: 0; }
+      .ap--pro .rc-cta .ap-btn { flex: 0 0 auto; padding: 0 22px; }
       /* Apple's continuous corners where the browser can draw them (corner-shape), round corners elsewhere.
          A squircle reads smaller than a circle arc of the same radius, so the radius grows with it. */
+      /* RECON-STYLE (owner, 2026-12-04): the bottom of a Recon page reads as ruled rows, one under the other,
+         set apart by a hairline and a larger heading, not as boxes side by side. Only under .ap--recon. */
+      .ap--recon .ps-row { display: block !important; }
+      .ap--recon .ps-row > * { padding-top: 40px; margin-top: 40px; border-top: 1px solid var(--line2); }
+      .ap--recon .ps-row:first-child > *:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+      .ap--recon .ps-row > * + * { margin-top: 40px; }
+      .ap--recon .ps-row h2, .ap--recon .ps-row h3 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; letter-spacing: .02em; }
       @supports (corner-shape: squircle) {
         .ap.ap--pro { --r-card: 26px; --r-btn: 20px; --r-chip: 15px; }
         .ap--pro .ap-card, .ap--pro .ps-card, .ap--pro .ap-car, .ap--pro .ap-ph, .ap--pro .ap-live-ph, .ap--pro .ap-ov, .ap--pro .ap-facts li,
@@ -294,6 +338,27 @@ export default function PageLook({ dark = false }) {
         .ap--pro .ps-help-r, .ap--pro .pc, .ap--pro .pc-tabs, .ap--pro .pc-tabs button, .ap--pro .pc-car, .ap--pro .pc-n, .ap--pro .pc-seg,
         .ap--pro .pc-seg button, .ap--pro .pc-out, .ap--pro .pc-link, .ap--pro .cfg-sq { corner-shape: squircle; }
       }
+      /* RECON-STYLE: square corners, no boxes, no squircle: a ruled ledger, not the advisor's rounded cards.
+         Sits after the squircle block so it wins. Circles (social icons, dots) keep their own 50%. */
+      .ap.ap--pro.ap--recon { --r-card: 0px; --r-btn: 0px; --r-chip: 0px; }
+      .ap--recon, .ap--recon * { corner-shape: round !important; }
+      .ap--recon .ap-card, .ap--recon .ps-card, .ap--recon .ap-car, .ap--recon .ap-ph, .ap--recon .ap-ov,
+      .ap--recon .ap-btn, .ap--recon .ps-wa, .ap--recon .ps-ghost, .ap--recon .ap-seg, .ap--recon .ap-brands button,
+      .ap--recon .pc, .ap--recon .pc-car, .ap--recon .pc-out, .ap--recon .pc-link, .ap--recon .pc-seg, .ap--recon .pc-seg button,
+      .ap--recon .pc-tabs, .ap--recon .pc-tabs button, .ap--recon .ap-facts li, .ap--recon .ps-help-r, .ap--recon .aph-chips span { border-radius: 0 !important; }
+      .ap--recon .ap-card, .ap--recon .ap-car { border: 0; border-top: 1px solid var(--line2); background: transparent; }
+      .ap--recon .ap-grid { display: block; }
+      .ap--recon .ap-grid > * { display: block; }
+      .ap--recon .ap-sec h2, .ap--recon .ap-bhead { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(30px, 5vw, 44px); letter-spacing: .02em; text-transform: uppercase; }
+      /* PROFILE-STYLE: Recon's square look, softened a little (owner, 2026-12-05: "rounded a little, not too much"). */
+      .ap.ap--pro.ap--profile { --r-card: 12px; --r-btn: 10px; --r-chip: 8px; }
+      .ap--profile .ap-card, .ap--profile .ps-card, .ap--profile .ap-car, .ap--profile .ap-ph, .ap--profile .ap-ov,
+      .ap--profile .pc, .ap--profile .pc-car, .ap--profile .pc-out, .ap--profile .ps-help-r { border-radius: 12px !important; }
+      .ap--profile .ap-btn, .ap--profile .ps-wa, .ap--profile .ps-ghost, .ap--profile .pc-link, .ap--profile .pc-seg,
+      .ap--profile .pc-seg button, .ap--profile .pc-tabs, .ap--profile .pc-tabs button, .ap--profile .ap-seg, .ap--profile .ap-brands button,
+      .ap--profile .ap-facts li, .ap--profile .aph-chips span { border-radius: 10px !important; }
+      .ap--pro .ap-sticky .ap-mini { border-radius: 50% !important; }
+      .ap--recon .pc { border: 0; border-top: 1px solid var(--line2); padding-top: 28px; }
     `}</style>
   );
 }
