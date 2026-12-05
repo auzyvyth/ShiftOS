@@ -19,23 +19,7 @@ const num = (v) => {
   return Number.isFinite(n) ? n : 0;
 };
 
-export default function CalculatorInline({ tenant, featured }) {
-  const first = (featured || []).find((c) => Number(c.selling_price) > 0);
-  // null = not typed yet: follow the newest car's price (the cars may arrive after this mounts).
-  const [typed, setTyped] = useState(null);
-  const price = typed ?? (first ? String(Math.round(first.selling_price)) : "");
-  const [deposit, setDeposit] = useState(10);
-  const [years, setYears] = useState(7);
-  const [rate, setRate] = useState(String(DEFAULT_EIR));
-
-  const p = num(price);
-  const r = Math.min(num(rate), 30);
-  const loan = Math.max(0, p * (1 - deposit / 100));
-  const monthly = p > 0 ? monthlyPayment(loan, r, years * 12) : 0;
-
-  return (
-    <section className="sec-pad" style={{ ...secB, "--sf-accent": accentOf(tenant) }}>
-      <style>{`
+const CIN_CSS = `
         .cin { display: grid; gap: 28px; }
         @media (min-width: 900px) { .cin { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: start; } }
         .cin-card { background: var(--sf-card, #111113); border: 1px solid var(--sf-border, rgba(255,255,255,0.07)); border-radius: 12px; padding: 24px; }
@@ -56,7 +40,74 @@ export default function CalculatorInline({ tenant, featured }) {
         .cin-loan { font-size: 13px; color: var(--sf-muted, rgba(255,255,255,0.62)); font-variant-numeric: tabular-nums; }
         .cin-fine { margin: 14px 0 0; font-size: 12px; line-height: 1.6; color: var(--sf-muted, rgba(255,255,255,0.55)); }
         .cin-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; font-size: 14px; font-weight: 600; color: var(--sf-accent-text, #F87171); text-decoration: none; }
-      `}</style>
+      `;
+
+// The calculator card alone, shared with the Finance section (phase D).
+export function LoanCard({ featured }) {
+  const first = (featured || []).find((c) => Number(c.selling_price) > 0);
+  // null = not typed yet: follow the newest car's price (the cars may arrive after this mounts).
+  const [typed, setTyped] = useState(null);
+  const price = typed ?? (first ? String(Math.round(first.selling_price)) : "");
+  const [deposit, setDeposit] = useState(10);
+  const [years, setYears] = useState(7);
+  const [rate, setRate] = useState(String(DEFAULT_EIR));
+
+  const p = num(price);
+  const r = Math.min(num(rate), 30);
+  const loan = Math.max(0, p * (1 - deposit / 100));
+  const monthly = p > 0 ? monthlyPayment(loan, r, years * 12) : 0;
+
+  return (
+    <>
+      <style>{CIN_CSS}</style>
+      <div className="cin-card">
+        <div className="cin-grid">
+          <label>
+            <span className="cin-l">Car price (RM)</span>
+            <input className="cin-in" inputMode="numeric" value={price} placeholder="e.g. 80000"
+              onChange={(e) => setTyped(e.target.value.replace(/[^\d]/g, "").slice(0, 8))} />
+          </label>
+          <label>
+            <span className="cin-l">Interest rate (% EIR a year)</span>
+            <input className="cin-in" inputMode="decimal" value={rate}
+              onChange={(e) => setRate(e.target.value.replace(/[^\d.]/g, "").slice(0, 5))} />
+          </label>
+          <div>
+            <span className="cin-l">Deposit</span>
+            <div className="cin-seg" role="group" aria-label="Deposit">
+              {DEPOSITS.map((d) => (
+                <button key={d} type="button" aria-pressed={deposit === d} onClick={() => setDeposit(d)}>{d === 0 ? "None" : `${d}%`}</button>
+              ))}
+            </div>
+          </div>
+          <div>
+            <span className="cin-l">Years</span>
+            <div className="cin-seg" role="group" aria-label="Years">
+              {YEARS.map((y) => (
+                <button key={y} type="button" aria-pressed={years === y} onClick={() => setYears(y)}>{y}</button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="cin-out" aria-live="polite">
+          <div>
+            <span className="cin-l">Estimated monthly</span>
+            <div className="cin-big">{monthly > 0 ? rm(monthly) : "RM -"}<small>/month</small></div>
+          </div>
+          {p > 0 && <div className="cin-loan">Loan {rm(loan)} over {years * 12} months at {r}% EIR</div>}
+        </div>
+        <p className="cin-fine">
+          An estimate only, on the reducing balance (EIR). Insurance, fees and any rebate are not included.
+          The bank decides the rate, the amount and whether to approve the loan.
+        </p>
+      </div>
+    </>
+  );
+}
+
+export default function CalculatorInline({ tenant, featured }) {
+  return (
+    <section className="sec-pad" style={{ ...secB, "--sf-accent": accentOf(tenant) }}>
       <div style={wrap}>
         <FadeIn>
           <div className="cin">
@@ -70,47 +121,7 @@ export default function CalculatorInline({ tenant, featured }) {
                 <Calculator size={15} /> Full calculator with repayment table <ArrowRight size={14} />
               </Link>
             </div>
-            <div className="cin-card">
-              <div className="cin-grid">
-                <label>
-                  <span className="cin-l">Car price (RM)</span>
-                  <input className="cin-in" inputMode="numeric" value={price} placeholder="e.g. 80000"
-                    onChange={(e) => setTyped(e.target.value.replace(/[^\d]/g, "").slice(0, 8))} />
-                </label>
-                <label>
-                  <span className="cin-l">Interest rate (% EIR a year)</span>
-                  <input className="cin-in" inputMode="decimal" value={rate}
-                    onChange={(e) => setRate(e.target.value.replace(/[^\d.]/g, "").slice(0, 5))} />
-                </label>
-                <div>
-                  <span className="cin-l">Deposit</span>
-                  <div className="cin-seg" role="group" aria-label="Deposit">
-                    {DEPOSITS.map((d) => (
-                      <button key={d} type="button" aria-pressed={deposit === d} onClick={() => setDeposit(d)}>{d === 0 ? "None" : `${d}%`}</button>
-                    ))}
-                  </div>
-                </div>
-                <div>
-                  <span className="cin-l">Years</span>
-                  <div className="cin-seg" role="group" aria-label="Years">
-                    {YEARS.map((y) => (
-                      <button key={y} type="button" aria-pressed={years === y} onClick={() => setYears(y)}>{y}</button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <div className="cin-out" aria-live="polite">
-                <div>
-                  <span className="cin-l">Estimated monthly</span>
-                  <div className="cin-big">{monthly > 0 ? rm(monthly) : "RM -"}<small>/month</small></div>
-                </div>
-                {p > 0 && <div className="cin-loan">Loan {rm(loan)} over {years * 12} months at {r}% EIR</div>}
-              </div>
-              <p className="cin-fine">
-                An estimate only, on the reducing balance (EIR). Insurance, fees and any rebate are not included.
-                The bank decides the rate, the amount and whether to approve the loan.
-              </p>
-            </div>
+            <LoanCard featured={featured} />
           </div>
         </FadeIn>
       </div>

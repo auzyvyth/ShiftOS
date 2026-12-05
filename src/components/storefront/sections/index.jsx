@@ -16,6 +16,7 @@ import HotDeals from "./HotDeals";
 import Inventory from "./Inventory";
 import HowItWorks from "./HowItWorks";
 import Contact from "./Contact";
+import ContactPanel from "./ContactPanel"; // Get in touch B: eager too, it carries id="contact"
 
 const About = lazy(() => import("./About"));
 const Reviews = lazy(() => import("./Reviews"));
@@ -51,6 +52,14 @@ const Browse = lazy(() => import("./Browse"));
 const RecentlySold = lazy(() => import("./RecentlySold"));
 // Phase C (behind DB_PHASE_C): the dealer's handover photos, "Happy customers".
 const Deliveries = lazy(() => import("./Deliveries"));
+// Phase D (2026-12-05, migration 20261206a): the sections a dealership site is expected to have.
+const ShopBy = lazy(() => import("./ShopBy"));
+const Included = lazy(() => import("./Included"));
+const TradeIn = lazy(() => import("./TradeIn"));
+const Finance = lazy(() => import("./Finance"));
+const Team = lazy(() => import("./Team"));
+const Faq = lazy(() => import("./Faq"));
+const Visit = lazy(() => import("./Visit"));
 
 const Hero = ({ siteName, preview, tenant }) => <HeroCarousel compact siteName={siteName} tenantOverride={preview ? tenant : null} />;
 // Banner C "Full screen" has two backgrounds (look option heroBg, storefrontLayout.js): a wall
@@ -75,7 +84,14 @@ export const SECTION_VERSIONS = {
   how: { a: HowItWorks, b: HowTimeline, c: HowRow },
   testimonials: { a: Testimonials, b: TestimonialsCards },
   calculator: { a: CalculatorCta, b: CalculatorInline },
-  contact: { a: Contact },
+  shop: { a: ShopBy },
+  included: { a: Included },
+  tradein: { a: TradeIn },
+  finance: { a: Finance },
+  team: { a: Team },
+  faq: { a: Faq },
+  visit: { a: Visit },
+  contact: { a: Contact, b: ContactPanel },
 };
 
 // What cleanLayout may keep, as plain data (the editor reads it without this file).

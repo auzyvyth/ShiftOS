@@ -43,6 +43,10 @@ export const VERSION_INFO = {
     a: { name: "Link", note: "A card that sends buyers to the loan calculator page." },
     b: { name: "Inline", note: "The calculator on your page: price, deposit, years and rate give a monthly estimate." },
   },
+  contact: {
+    a: { name: "Buttons and cards", note: "WhatsApp, browse, trade-in and loan buttons, then your phone, address and hours in cards." },
+    b: { name: "Panel", note: "One panel in your darkest colour: your words, one WhatsApp button, small links, your phone. Address and hours show here only when Visit us is off." },
+  },
   reviews: {
     a: { name: "Simple", note: "Buyer reviews in one column." },
     b: { name: "Side by side", note: "Heading on the left, buyer reviews on the right." },
@@ -58,7 +62,8 @@ export const VERSION_OPTIONS = {
       cars: "Your three newest cars as a wall under your name." } } },
 };
 
-const ONLY_A = ["strip", "video", "hot_deals", "contact", "brands", "browse", "sold", "deliveries"];
+const ONLY_A = ["strip", "video", "hot_deals", "brands", "browse", "sold", "deliveries",
+  "shop", "included", "tradein", "finance", "team", "faq", "visit"];
 
 export const AVAILABLE_VERSIONS = {
   ...Object.fromEntries(ONLY_A.map((id) => [id, ["a"]])),

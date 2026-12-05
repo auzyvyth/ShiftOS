@@ -6,6 +6,34 @@ import { storefrontCta } from "../../../utils/storefrontCopy";
 import { FadeIn } from "./ui";
 import { wrap, secA, primaryBtn } from "./shared";
 
+// Shared with version B (ContactPanel.jsx): the dealer's OWN WhatsApp (their storefront, CDP-3's
+// one exception) and the enquiry row a tap leaves.
+export function contactWaHref(ctaCtx, tenant, siteName) {
+  return (
+    buildWaUrl(
+      ctaCtx.type !== "loading" ? ctaCtx : { type: "listing", profile: null, ref: null },
+      tenant?.whatsapp_number,
+      ctaCtx.type === "salesman"
+        ? `Hi, I need help finding a car — via ${ctaCtx.ref}`
+        : `Hi ${siteName}, I need help finding a car`,
+    ) || "#"
+  );
+}
+export function logHomeEnquiry(tenant) {
+  supabase
+    .from("whatsapp_enquiries")
+    .insert({
+      dealer_id: tenant?.id || null,
+      listing_id: null,
+      buyer_name: null,
+      buyer_phone: null,
+      buyer_message: `General enquiry from homepage CTA`,
+      source: "homepage_cta",
+      status: "new",
+    })
+    .then(() => {});
+}
+
 // "Get in Touch": WhatsApp, browse, trade-in, loan check, then the contact cards and socials.
 export default function Contact({ tenant, siteName, carsBase, ctaCtx, onTradeIn, onLoanCheck }) {
   const ctaData = storefrontCta(tenant?.storefront_cta);
@@ -13,30 +41,8 @@ export default function Contact({ tenant, siteName, carsBase, ctaCtx, onTradeIn,
   const ctaSubtitle = ctaData.subtitle;
   const ctaPrimaryLabel = ctaData.primary_label;
   const ctaSecondaryLabel = ctaData.secondary_label;
-  const waHref =
-    buildWaUrl(
-      ctaCtx.type !== "loading"
-        ? ctaCtx
-        : { type: "listing", profile: null, ref: null },
-      tenant?.whatsapp_number,
-      ctaCtx.type === "salesman"
-        ? `Hi, I need help finding a car — via ${ctaCtx.ref}`
-        : `Hi ${siteName}, I need help finding a car`,
-    ) || "#";
-  const logEnquiry = () => {
-    supabase
-      .from("whatsapp_enquiries")
-      .insert({
-        dealer_id: tenant?.id || null,
-        listing_id: null,
-        buyer_name: null,
-        buyer_phone: null,
-        buyer_message: `General enquiry from homepage CTA`,
-        source: "homepage_cta",
-        status: "new",
-      })
-      .then(() => {});
-  };
+  const waHref = contactWaHref(ctaCtx, tenant, siteName);
+  const logEnquiry = () => logHomeEnquiry(tenant);
   const contactItems = [
     tenant?.phone && {
       icon: Phone,

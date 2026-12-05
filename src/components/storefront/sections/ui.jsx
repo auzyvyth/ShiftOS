@@ -296,6 +296,30 @@ const CSS = `
         .contact-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-top:36px; }
         .contact-socials { display:flex; gap:10px; justify-content:center; margin-top:28px; }
 
+        /* Phase D sections (2026-12-05): the white page's six shades. Tint band = --sf-bg2 (paler),
+           card = white on a hairline (--sf-border, light), icon well = --sf-tint (pale), the colour
+           as a word = --sf-accent-text (dark), buttons = --sf-accent (main). Text stays near-black. */
+        /* Car card prices on the home page: the dealer's colour as a word (one solid shade), not the marketplace crimson. */
+        .sc-price.xd-crimson-text { background: var(--sf-price, var(--xd-crimson)); -webkit-background-clip: text; background-clip: text; }
+        .sfd-tint { background: var(--sf-bg2, #0F0F11); }
+        .sfd-plain { background: var(--sf-bg, #0C0C0E); }
+        .sfd-head { max-width: 680px; margin: 0 0 36px; }
+        .sfd-head.c { margin: 0 auto 36px; text-align: center; }
+        .sfd-head.c .sfv-eyebrow { justify-content: center; }
+        .sfd-card { background: var(--sf-card, #111113); border: 1px solid var(--sf-border, rgba(255,255,255,0.08)); border-radius: 14px; }
+        .sfd-well { flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+          background: var(--sf-tint, rgba(255,255,255,0.06)); color: var(--sf-accent-text, #F87171); }
+        .sfd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px;
+          border-radius: 10px; border: 1px solid var(--sf-accent, #DC2626); background: var(--sf-accent, #DC2626); color: var(--sf-on-accent, #fff);
+          font: 600 15px 'Outfit', sans-serif; text-decoration: none; cursor: pointer; transition: background .2s, border-color .2s; }
+        .sfd-btn:hover { background: var(--sf-accent-hover, #B91C1C); border-color: var(--sf-accent-hover, #B91C1C); }
+        .sfd-btn2 { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px;
+          border-radius: 10px; border: 1px solid var(--sf-border, rgba(255,255,255,0.14)); background: var(--sf-card, transparent);
+          color: var(--sf-text, #F0F0F0); font: 600 15px 'Outfit', sans-serif; text-decoration: none; cursor: pointer; }
+        .sfd-btn2:hover { border-color: var(--sf-accent, #DC2626); }
+        .sfd-word { color: var(--sf-accent-text, #F87171); }
+        @media (max-width: 480px) { .sfd-btn, .sfd-btn2 { width: 100%; } .sfd-head { margin-bottom: 28px; } }
+
         /* Section padding */
         .sec-pad { padding: 72px 0; }
 
