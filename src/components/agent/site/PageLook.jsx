@@ -338,6 +338,19 @@ export default function PageLook({ dark = false }) {
         .ap--pro .ps-help-r, .ap--pro .pc, .ap--pro .pc-tabs, .ap--pro .pc-tabs button, .ap--pro .pc-car, .ap--pro .pc-n, .ap--pro .pc-seg,
         .ap--pro .pc-seg button, .ap--pro .pc-out, .ap--pro .pc-link, .ap--pro .cfg-sq { corner-shape: squircle; }
       }
+      /* RECON-STYLE: square corners, no boxes, no squircle: a ruled ledger, not the advisor's rounded cards.
+         Sits after the squircle block so it wins. Circles (social icons, dots) keep their own 50%. */
+      .ap.ap--pro.ap--recon { --r-card: 0px; --r-btn: 0px; --r-chip: 0px; }
+      .ap--recon, .ap--recon * { corner-shape: round !important; }
+      .ap--recon .ap-card, .ap--recon .ps-card, .ap--recon .ap-car, .ap--recon .ap-ph, .ap--recon .ap-ov,
+      .ap--recon .ap-btn, .ap--recon .ps-wa, .ap--recon .ps-ghost, .ap--recon .ap-seg, .ap--recon .ap-brands button,
+      .ap--recon .pc, .ap--recon .pc-car, .ap--recon .pc-out, .ap--recon .pc-link, .ap--recon .pc-seg, .ap--recon .pc-seg button,
+      .ap--recon .pc-tabs, .ap--recon .pc-tabs button, .ap--recon .ap-facts li, .ap--recon .ps-help-r, .ap--recon .aph-chips span { border-radius: 0 !important; }
+      .ap--recon .ap-card, .ap--recon .ap-car { border: 0; border-top: 1px solid var(--line2); background: transparent; }
+      .ap--recon .ap-grid { display: block; }
+      .ap--recon .ap-grid > * { display: block; }
+      .ap--recon .ap-sec h2, .ap--recon .ap-bhead { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(30px, 5vw, 44px); letter-spacing: .02em; text-transform: uppercase; }
+      .ap--recon .pc { border: 0; border-top: 1px solid var(--line2); padding-top: 28px; }
     `}</style>
   );
 }

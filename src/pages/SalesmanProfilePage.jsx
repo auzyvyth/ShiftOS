@@ -1263,10 +1263,31 @@ export default function SalesmanProfilePage() {
   ));
 
   // The cars grid and the calculator, as values so a Premium page can order them (PAGE-SITE 2).
+  const reconBlock = reconCars.length > 0 && (
+    <section className="rc" aria-label={rcCopy.stockTitle} id="ap-recon">
+      <p className="rc-eyebrow">{rcCopy.stockEyebrow} <span>{reconCars.length}</span></p>
+      <h3 className="rc-title">{rcCopy.stockTitle}</h3>
+      <p className="rc-sub">{rcCopy.claim(firstName)}</p>
+      <div className="rc-list">
+        {reconCars.map((car) => (
+          <ReconCarCard key={car.id} car={car} num={numById.get(car.id)} copy={rcCopy} refSlug={profile?.slug || slug} onClick={() => trackCardClick(car)} />
+        ))}
+      </div>
+      {waHref && (
+        <div className="rc-cta">
+          <p>{rcCopy.ctaLine}</p>
+          <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{WA_ICON}<span>{rcCopy.ctaButton}</span></a>
+        </div>
+      )}
+    </section>
+  );
   const carsSec = (
     <>
+              {/* RECON-STYLE: the recon stock comes FIRST on a Recon page, then any other cars under it. */}
+              {reconOn && reconBlock}
+              {(!reconOn || plainCars.length > 0) && <>
               <div className="ap-sec" id="ap-cars">
-                <h2>{lockedBrand ? `${lockedBrand} cars` : profile.seller_type === 'new_car' ? 'New cars' : 'Cars for sale'}{shownListings.length > 0 && <> <span>{shownListings.length}</span></>}</h2>
+                <h2>{lockedBrand ? `${lockedBrand} cars` : profile.seller_type === 'new_car' ? 'New cars' : (reconOn ? 'Other cars' : 'Cars for sale')}{(reconOn ? plainCars.length : shownListings.length) > 0 && <> <span>{reconOn ? plainCars.length : shownListings.length}</span></>}</h2>
                 {shownListings.length > 1 && (
                   <div className="ap-seg" role="group" aria-label="Sort cars">
                     <button aria-pressed={sortBy === 'newest'} onClick={() => setSortBy('newest')}>Newest</button>
@@ -1320,24 +1341,8 @@ export default function SalesmanProfilePage() {
                   No cars for sale right now.
                 </div>
               )}
-              {reconCars.length > 0 && (
-                <section className="rc" aria-label={rcCopy.stockTitle} id="ap-recon">
-                  <p className="rc-eyebrow">{rcCopy.stockEyebrow} <span>{reconCars.length}</span></p>
-                  <h3 className="rc-title">{rcCopy.stockTitle}</h3>
-                  <p className="rc-sub">{rcCopy.claim(firstName)}</p>
-                  <div className="rc-list">
-                    {reconCars.map((car) => (
-                      <ReconCarCard key={car.id} car={car} num={numById.get(car.id)} copy={rcCopy} refSlug={profile?.slug || slug} onClick={() => trackCardClick(car)} />
-                    ))}
-                  </div>
-                  {waHref && (
-                    <div className="rc-cta">
-                      <p>{rcCopy.ctaLine}</p>
-                      <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{WA_ICON}<span>{rcCopy.ctaButton}</span></a>
-                    </div>
-                  )}
-                </section>
-              )}
+              </>}
+              {!reconOn && reconBlock}
     </>
   );
   const calcSec = (
@@ -1389,8 +1394,11 @@ export default function SalesmanProfilePage() {
   // The page reads as rows (owner, 2026-11-25: "everything is too wide"): models + cars take a
   // row each, the other sections go two to a row on a wide screen. The fixed sections after
   // the seller's own (About, Why me, Track record, Find me) join the same flow.
+  // RECON-STYLE: a different page, not the advisor page re-skinned. Model picker, promos, delivery, buying
+  // steps and the visit pass belong to new-car advisors, so a Recon page leaves them out.
+  const reconIds = ['cars', 'calculator', 'handover', 'faq'];
   const flowItems = [
-    ...siteIds.map((id) => ({ id, span: SECTION_SPAN[id], node: siteNodes[id] })),
+    ...(reconOn ? reconIds.filter((id) => siteIds.includes(id)) : siteIds).map((id) => ({ id, span: SECTION_SPAN[id], node: siteNodes[id] })),
     ...(pro ? [
       aboutSec && { id: 'about', span: reconOn ? 'full' : 'half', node: <React.Fragment key="about">{aboutSec}</React.Fragment> },
       whySec && { id: 'why', span: reconOn ? 'full' : 'half', node: <React.Fragment key="why">{whySec}</React.Fragment> },
