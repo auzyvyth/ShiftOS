@@ -135,6 +135,14 @@ function CompareBarGate() {
   return show ? <Suspense fallback={null}><CompareBar /></Suspense> : null;
 }
 
+// The car assistant (ASK-2): marketplace home and /showroom only, never a dealer storefront.
+const AskBot = lazy(() => import("./components/askbot/AskBot"));
+function AskBotGate() {
+  const { pathname } = useLocation();
+  if (isSubdomain() || !(pathname === "/" || pathname === "/showroom")) return null;
+  return <Suspense fallback={null}><AskBot /></Suspense>;
+}
+
 // "/marketplace" used to be its own page with no subdomain awareness — hitting
 // it on a dealer's subdomain leaked the full unscoped multi-dealer marketplace
 // instead of that dealer's storefront. The marketplace now lives at "/" only
@@ -191,6 +199,7 @@ function App() {
       <UsageConsentHost />
       <SurveyHost />
       <CompareBarGate />
+      <AskBotGate />
       <ConsentBanner />
       <InstallPrompt />
       {/* "Online now" for the platform console; presence only, no DB writes */}

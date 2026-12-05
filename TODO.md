@@ -71,6 +71,10 @@
 > with `target: production`), not just that `git status` says clean.
 
 ## ASK-1: "Describe the car you want" on /showroom, no AI (owner, 2026-12-05, was IDEA-55) - on the session branch, NOT on staging
+**ASK-2 (owner, same day): the search bar was REPLACED by a floating assistant** (smiley + sparkle button on `/` and `/showroom`,
+nudge line 2 s every 30 s, chat that types 3 s then answers; `src/components/askbot/`, brain `src/utils/askBot.js`). The bar
+(`AskCar.jsx`, `?ask=`) is gone. Open: owner to confirm the "Automatic" label and that nudges stop once the chat was opened.
+
 Built: a sentence ("family of 7, black, 300hp", "kereta MPV bawah 300k hitam automatik") becomes filters on the device. Reader + matcher `src/utils/askCar.js`
 (`npm run test:askcar`, 130+ asserts), screen `src/components/listing/AskCar.jsx`, `?ask=` in `CarListingPage.jsx` (marketplace only; the normal chips + grid hide while it is on).
 Reads: ONE lean index of the live stock per visit (`INDEX_FIELDS`, no photos, kept 5 min, loads on first focus, never on a plain page view) + the cards on screen + one

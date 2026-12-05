@@ -83,7 +83,9 @@ const STOP = new Set(('a an the i me my we us you your want wants need needs loo
   'year tahun model pearl metallic dark light solid type kind sort then but not no only just about around ' +
   'something anything sports mpv suv sedan hatchback coupe pickup under below over above up ' +
   'first time driver grab reliable fast sporty cool comfortable comfy strong powerful great value worth daily commute work long trip ' +
-  'kids kid children wife husband parents ride drive driving').split(/\s+/));
+  'kids kid children wife husband parents ride drive driving ' +
+  'do does what which how there here it its got ok okay yes yeah can could would show tell let know looking ' +
+  'apa ada tak tiada mana macam mana berapa boleh tunjuk bagi kat ni tu').split(/\s+/));
 
 /* ── Small helpers ──────────────────────────────────────────────── */
 const spaceOut = (w, start, len) => w.slice(0, start) + ' ' + w.slice(start + len);
