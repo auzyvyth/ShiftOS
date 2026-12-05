@@ -2,7 +2,7 @@
 // Run: npm run test:financing
 import {
   monthlyPayment, loanTotals, amortize, principalForPayment, monthsForPayment,
-  flatToEir, calcMonthly, DEFAULT_EIR, HIGH_VALUE_THRESHOLD,
+  flatToEir, eirToFlat, calcMonthly, DEFAULT_EIR, HIGH_VALUE_THRESHOLD,
 } from '../src/utils/financing.js';
 
 let pass = 0, fail = 0;
@@ -51,6 +51,17 @@ is('unreachable instalment -> null', monthsForPayment(200000, 6, 900), null);
 // Zero rate falls back to plain division, never NaN.
 near('0% instalment', monthlyPayment(12000, 0, 12), 1000);
 is('bad input -> 0', monthlyPayment(0, 6, 84), 0);
+
+// eirToFlat is the inverse of flatToEir (seeds the Live presenter's first flat rate).
+near('flat 3.5% -> EIR -> flat', eirToFlat(flatToEir(3.5, 84), 84), 3.5, 0.001);
+near('flat 2.25% over 9y round trip', eirToFlat(flatToEir(2.25, 108), 108), 2.25, 0.001);
+{
+  // The seeded first rate (rounded to 2 dp) quotes the same monthly as the default EIR, within RM1.
+  const seed = Math.round(eirToFlat(DEFAULT_EIR, 84) * 100) / 100;
+  const viaFlat = monthlyPayment(90000, flatToEir(seed, 84), 84);
+  near('seed flat gives the default EIR instalment', viaFlat, monthlyPayment(90000, DEFAULT_EIR, 84), 1);
+}
+is('no rate = no flat', eirToFlat(0, 84), 0);
 
 console.log(`financing: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
