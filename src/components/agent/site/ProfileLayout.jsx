@@ -29,7 +29,11 @@ export default function ProfileLayout({
   const tabs = [
     ['grid', 'Cars'], ['list', 'List'], calcSec && ['calc', 'Calculator'], ['sold', 'Sold'], ['about', 'About'],
   ].filter(Boolean);
-  const [tab, setTab] = useState('grid');
+  // 'all' = the page as a visitor who taps nothing sees it: the grid, then the other sections stacked under it.
+  // An icon shows only that section; tapping it again goes back to 'all'.
+  const [tab, setTab] = useState('all');
+  const pick = (k) => setTab((cur) => (cur === k ? 'all' : k));
+  const show = (k) => tab === 'all' || tab === k;
   const cells = [
     ...stats.map((st) => ({ k: st.key, n: st.n, suffix: st.suffix, l: st.l })),
     replyLabel && { k: 'reply', n: replyLabel, l: 'Replies' },
@@ -70,11 +74,11 @@ export default function ProfileLayout({
       </div>
       <div className="pf-tabs" role="tablist">
         {tabs.map(([k, label]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} aria-label={label} onClick={() => setTab(k)}><Ico k={k} /></button>
+          <button key={k} type="button" role="tab" aria-selected={tab === k} title={label} aria-label={label} onClick={() => pick(k)}><Ico k={k} /></button>
         ))}
       </div>
       <div className="pf-body">
-        {tab === 'grid' && (
+        {show('grid') && (
           cars.length === 0
             ? <p className="pf-empty">{loading ? 'Loading cars...' : 'No cars for sale right now.'}</p>
             : (
@@ -97,9 +101,9 @@ export default function ProfileLayout({
             )
         )}
         {tab === 'list' && <div className="pf-sec">{listSec}</div>}
-        {tab === 'calc' && <div className="pf-sec">{calcSec}</div>}
-        {tab === 'sold' && <div className="pf-sec">{soldSec}</div>}
-        {tab === 'about' && <div className="pf-sec">{aboutSec}</div>}
+        {calcSec && show('calc') && <div className="pf-sec">{calcSec}</div>}
+        {show('sold') && <div className="pf-sec">{soldSec}</div>}
+        {show('about') && <div className="pf-sec">{aboutSec}</div>}
       </div>
     </div>
   );
@@ -141,7 +145,8 @@ const CSS = `
 .pf-n, .pf-g { position: absolute; z-index: 1; top: 5px; font-style: normal; font-size: 10px; font-weight: 800; padding: 2px 5px; background: rgba(0,0,0,.6); color: #fff; }
 .pf-n { left: 5px; }
 .pf-g { right: 5px; }
-.pf-sec { padding: 20px 16px 8px; }
+.pf-sec { padding: 28px 16px 8px; }
+.pf-sec + .pf-sec { border-top: 1px solid var(--line, rgba(255,255,255,.14)); margin-top: 28px; }
 .pf-empty { padding: 48px 16px; text-align: center; font-size: 14px; color: var(--t2, rgba(255,255,255,.6)); }
 @media (min-width: 900px) { .pf-cover { height: 220px; } .pf-av { width: 112px; height: 112px; } .pf-id h1 { font-size: 26px; } .pf-tile b { font-size: 15px; } }
 `;
