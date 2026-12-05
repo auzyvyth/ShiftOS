@@ -264,7 +264,8 @@ assert.equal(bIds.indexOf("browse"), bIds.indexOf("cars") - 1, "browse bar just 
 assert.equal(bIds.indexOf("sold"), bIds.indexOf("reviews") + 1, "recently sold after the reviews");
 assert.deepEqual(bIds.filter((id) => !PHASE_B_IDS.includes(id)), SECTIONS.map((x) => x.id).filter((id) => !PHASE_B_IDS.includes(id) && !PHASE_C_IDS.includes(id)), "the old sections keep their order");
 // A layout saved before the flip (13 sections) gets the three new ones, switched on, in place.
-const oldSaved = toSaved(moveSection(toggleSection(defaultLayout(), "why"), "about", -1));
+const allOn = defaultLayout().filter((r) => !PHASE_B_IDS.includes(r.id)).map((r) => ({ ...r, on: true }));
+const oldSaved = toSaved(moveSection(toggleSection(allOn, "why"), "about", -1));
 const opened = B.cleanLayout(oldSaved);
 assert.equal(opened.length, bIds.length);
 for (const id of PHASE_B_IDS) assert.ok(B.sectionOn(opened, id), `${id} comes back on`);
@@ -300,7 +301,7 @@ assert.equal(cIds.indexOf("deliveries"), cIds.indexOf("sold") + 1, "Happy custom
 assert.deepEqual(cIds.filter((id) => id !== "deliveries"), bIds, "phase B order kept");
 for (const id of [...PHASE_B_IDS, ...PHASE_C_IDS]) assert.ok(cIds.includes(id), `both open: ${id} exists`);
 // A layout saved under phase B gets "deliveries", on, in place; the dealer's offs survive.
-const bLayout = B.toSaved(B.toggleSection(B.defaultLayout(), "brands"));
+const bLayout = B.toSaved(B.toggleSection(B.defaultLayout().map((r) => ({ ...r, on: true })), "brands"));
 const cOpened = C.cleanLayout(bLayout);
 assert.equal(cOpened.length, cIds.length);
 assert.ok(C.sectionOn(cOpened, "deliveries"), "deliveries comes back on");

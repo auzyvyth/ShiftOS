@@ -43,6 +43,7 @@ const HowRow = lazy(() => import("./HowRow"));
 const ReviewsSplit = lazy(() => import("./ReviewsSplit"));
 const ReviewsFramed = lazy(() => import("./ReviewsFramed"));
 const CalculatorInline = lazy(() => import("./CalculatorInline"));
+const TestimonialsCards = lazy(() => import("./TestimonialsCards"));
 // Phase B (behind DB_PHASE_B, storefrontLayout.js): listed here always, drawn only once the
 // layout has them, so with the gate closed none of these files is ever downloaded.
 const Brands = lazy(() => import("./Brands"));
@@ -72,7 +73,7 @@ export const SECTION_VERSIONS = {
   why: { a: WhyUs, b: WhyUsSplit, c: WhyUsNumbered },
   stats: { a: Stats, b: StatsBig, c: StatsBand },
   how: { a: HowItWorks, b: HowTimeline, c: HowRow },
-  testimonials: { a: Testimonials },
+  testimonials: { a: Testimonials, b: TestimonialsCards },
   calculator: { a: CalculatorCta, b: CalculatorInline },
   contact: { a: Contact },
 };
