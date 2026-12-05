@@ -26,14 +26,16 @@ export const BORDER_STEP = 1.25; // card border vs the card, so every card has a
 
 // The Light theme: a soft grey page with white cards on a solid border (the dealer-site
 // reference the owner shared, 2026-11-20). Fixed values, no picking.
+// 2026-12-05: warmed to the owner's primary dealer look (the Collection and Why us bands,
+// #F4F2F0 with white cards), so every section of the home page sits in the same palette.
 export const LIGHT = {
-  bg: "#F3F5F9",     // the page
+  bg: "#F4F2F0",     // the page (warm grey, the same as the Collection band)
   bg2: "#FFFFFF",    // alternate section band
   card: "#FFFFFF",
-  border: "#D5DAE3", // solid, never a white-alpha line (that vanished on a light page)
-  text: "#111827",
-  muted: "#4B5563",
-  waText: "#15803D", // WhatsApp green as a word
+  border: "#D9D5CF", // solid, never a white-alpha line (that vanished on a light page)
+  text: "#14151A",
+  muted: "#4F535C",
+  waText: "#13773A", // WhatsApp green as a word (a shade darker on the warm page)
   badText: "#B91C1C", // error red as a word
 };
 

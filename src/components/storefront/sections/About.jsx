@@ -10,7 +10,7 @@ export default function About({ tenant, siteName }) {
           <div style={wrap}>
             <FadeIn>
               <div style={{ marginBottom: "24px", textAlign: "center" }}>
-                <p className="sec-eyebrow">About {siteName}</p>
+                <p className="sec-eyebrow" style={{ justifyContent: "center" }}>About {siteName}</p>
                 <h2 className="sec-title">Get to know us</h2>
               </div>
               <p

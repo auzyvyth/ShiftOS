@@ -218,7 +218,11 @@ const HomePage = () => {
   // The dealer's colours (stage 4, storefrontTheme.js): CSS variables on :root, so the trade-in
   // and loan pop-ups (portalled to <body>) follow them too; "" for no theme = the page as before.
   // With no accent picked, the accent is the brand colour from Settings (as accentOf).
-  const theme = draftLayout ? draftThemeVal : themeOf(tenant?.storefront_layout);
+  // The home page is always in the owner's primary look (2026-12-05: "apply the design to the
+  // overall page"): the Light palette, with the dealer's accent. Dark / Light still picks the
+  // colours of /cars and the car pages until those are redesigned too.
+  const savedTheme = draftLayout ? draftThemeVal : themeOf(tenant?.storefront_layout);
+  const theme = { ...(savedTheme || {}), mode: "light" };
   const themeVars = themeCss(theme, accentTheme(chosenPageColor(tenant) || PAGE_COLOR_DEFAULT).accent);
 
   // The look options (storefrontLayout.js OPTIONS: banner C's background, ...), every key present.
