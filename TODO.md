@@ -3285,6 +3285,10 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-55 (owner, 2026-12-05): "Ask for a car" search that understands plain sentences ("7 seater, black, 300hp") and returns real listings.**
+  Why: buyers describe a need, not filters. The data mostly exists: `car_listings` has `seats`, `horsepower`, `colour`, `body_type`, `engine_cc`, `fuel_type`, price. Gaps to check first: `seats` / `horsepower` are not in the public view's `CAR_FIELDS` (`src/config/marketplaceConfig.js:52`) and are often blank on older cars.
+  Shape (not built): the AI only turns the sentence into filters (a tool call over the existing whitelists), the DATABASE returns the cars, the buyer sees real cards. Never free-text answers about cars, never an invented spec.
+  Blocked by owner's hard rule (AI trust boundary, 2026-08-23): the AI must not message a buyer as the seller. So the safe versions are (A) a search box on `/showroom`, or (B) a draft inside the seller's inbox ("these 3 of your cars match") that the seller sends. An auto-reply bot is NOT allowed unless the owner reverses that rule. Cap per IP/day (cost + abuse), no buyer phone/IC into the prompt (`redact_for_ai`). Not scheduled until the owner picks A or B.
 - **IDEA-54: a seller with hundreds of units, cars AND motorbikes (owner 2026-12-04, from a real prospect).**
   Why: a recon seller can hold 600+ cars and 200+ bikes in a PDF stock list. Three gaps, none built: (1) no motorbike support at all
   (no vehicle type, brands, specs, filters or marketplace tab); (2) Premium caps live cars at 30 (`plan_config.listing_cap`), dealer plans
