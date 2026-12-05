@@ -1595,6 +1595,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-adjust { padding: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .lp-adjhead { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
         .lp-adjhead .lp-adjtabs { flex: 1; min-width: 0; }
+        /* Four tabs (Financing, Rebates, Colours, Look) must fit a phone: tighter, and they scroll as a last resort. */
+        .lp-adjhead .lp-adjtabs { overflow-x: auto; scrollbar-width: none; }
+        .lp-adjhead .lp-adjtabs::-webkit-scrollbar { display: none; }
+        .lp:not(.lp-desk) .lp-adjhead .lp-adjtabs button { flex: 1 0 auto; padding: 0 7px; font-size: 12px; }
         /* Settings pop-up: over the whole stage, top bar included, so the live's
            X cannot be hit while it is open. */
         .lp-modal { position: absolute; inset: 0; z-index: 6; display: flex; align-items: flex-start; justify-content: center; padding: 12px; background: rgba(15,17,21,.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); overflow-y: auto; }
