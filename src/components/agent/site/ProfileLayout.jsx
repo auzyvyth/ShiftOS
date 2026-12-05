@@ -6,7 +6,7 @@ import { publicPrice, HIDDEN_PRICE_CARD } from '../../../utils/hiddenPrice';
 import { isReconCar, reconLedger } from '../../../utils/reconPage';
 
 // PROFILE-STYLE (owner, 2026-12-05): the page laid out like a social-media profile (cover, round photo on it,
-// name + handle, a stats row, bio, one button, icon tabs, a 3-column photo grid with the price on each tile).
+// name + handle, a stats row, bio, one button, icon tabs, a 2-column photo grid with the price on each tile).
 // LAYOUT only: no other app's logo, name or colours. Dark. Every number is one we hold (cars for sale, sold,
 // measured reply time); never followers or likes. Car grade / mileage are the seller's claim, so the page
 // keeps the "as stated" line, and the List tab keeps the full auction-sheet rows.
@@ -131,22 +131,23 @@ const CSS = `
 .pf-bio { margin: 0; font-size: 14px; line-height: 1.5; color: var(--t1, #fff); white-space: pre-line; }
 .pf-act { display: flex; gap: 8px; align-items: center; }
 .pf-act .ap-btn { flex: 1; min-width: 0; justify-content: center; padding: 0 12px; }
-.pf-ico { width: 44px; height: 44px; flex: none; border-radius: 12px; display: grid; place-items: center; color: var(--t1, #fff); background: rgba(255,255,255,.08); }
+.pf-ico { width: 44px; height: 44px; flex: none; border-radius: 10px; display: grid; place-items: center; color: var(--t1, #fff); background: rgba(255,255,255,.08); }
 .pf-ico svg { width: 19px; height: 19px; }
 .pf-claim { margin: 0; font-size: 11.5px; color: var(--t3, rgba(255,255,255,.5)); }
 .pf-tabs { display: flex; border-bottom: 1px solid var(--line, rgba(255,255,255,.14)); position: sticky; top: 0; z-index: 5; background: var(--k0, #0a0a0b); }
 .pf-tabs button { flex: 1; height: 48px; border: 0; background: transparent; color: var(--t3, rgba(255,255,255,.5)); display: grid; place-items: center; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .pf-tabs button[aria-selected="true"] { color: var(--t1, #fff); border-bottom-color: var(--t1, #fff); }
-.pf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
-.pf-tile { position: relative; display: block; aspect-ratio: 3 / 4; background: #15171c; overflow: hidden; color: #fff; text-decoration: none; }
+.pf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px 12px 0; }
+.pf-tile { position: relative; display: block; aspect-ratio: 4 / 3; background: #15171c; overflow: hidden; border-radius: 10px; color: #fff; text-decoration: none; }
 .pf-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pf-tile::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,0) 45%); }
-.pf-tile b { position: absolute; left: 6px; bottom: 5px; z-index: 1; font-size: 13px; font-weight: 800; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
-.pf-n, .pf-g { position: absolute; z-index: 1; top: 5px; font-style: normal; font-size: 10px; font-weight: 800; padding: 2px 5px; background: rgba(0,0,0,.6); color: #fff; }
+.pf-tile b { position: absolute; left: 6px; bottom: 5px; z-index: 1; font-size: 15px; font-weight: 800; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.pf-n, .pf-g { position: absolute; z-index: 1; top: 5px; font-style: normal; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: rgba(0,0,0,.6); color: #fff; }
 .pf-n { left: 5px; }
 .pf-g { right: 5px; }
 .pf-sec { padding: 28px 16px 8px; }
 .pf-sec + .pf-sec { border-top: 1px solid var(--line, rgba(255,255,255,.14)); margin-top: 28px; }
 .pf-empty { padding: 48px 16px; text-align: center; font-size: 14px; color: var(--t2, rgba(255,255,255,.6)); }
+@media (min-width: 640px) { .pf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 900px) { .pf-cover { height: 220px; } .pf-av { width: 112px; height: 112px; } .pf-id h1 { font-size: 26px; } .pf-tile b { font-size: 15px; } }
 `;

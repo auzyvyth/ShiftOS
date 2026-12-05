@@ -350,6 +350,13 @@ export default function PageLook({ dark = false }) {
       .ap--recon .ap-grid { display: block; }
       .ap--recon .ap-grid > * { display: block; }
       .ap--recon .ap-sec h2, .ap--recon .ap-bhead { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(30px, 5vw, 44px); letter-spacing: .02em; text-transform: uppercase; }
+      /* PROFILE-STYLE: Recon's square look, softened a little (owner, 2026-12-05: "rounded a little, not too much"). */
+      .ap.ap--pro.ap--profile { --r-card: 12px; --r-btn: 10px; --r-chip: 8px; }
+      .ap--profile .ap-card, .ap--profile .ps-card, .ap--profile .ap-car, .ap--profile .ap-ph, .ap--profile .ap-ov,
+      .ap--profile .pc, .ap--profile .pc-car, .ap--profile .pc-out, .ap--profile .ps-help-r { border-radius: 12px !important; }
+      .ap--profile .ap-btn, .ap--profile .ps-wa, .ap--profile .ps-ghost, .ap--profile .pc-link, .ap--profile .pc-seg,
+      .ap--profile .pc-seg button, .ap--profile .pc-tabs, .ap--profile .pc-tabs button, .ap--profile .ap-seg, .ap--profile .ap-brands button,
+      .ap--profile .ap-facts li, .ap--profile .aph-chips span { border-radius: 10px !important; }
       .ap--pro .ap-sticky .ap-mini { border-radius: 50% !important; }
       .ap--recon .pc { border: 0; border-top: 1px solid var(--line2); padding-top: 28px; }
     `}</style>
