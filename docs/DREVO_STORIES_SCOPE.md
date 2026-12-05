@@ -1,5 +1,10 @@
 # Drevo Stories: scope (IDEA-55, 2026-12-05) - NOT BUILT, scope only
 
+**Owner call 2026-12-05: DEALERS ONLY. No sole salesman (Lite / Premium) gets stories.** So the inspection and cost records
+(`stock_units.appraisal`, `car_costs`) exist for every story, which removes the solo-seller problem noted in section 3. Wherever
+this file says "seller" read "dealer". The public page lives on the dealer's own site (`<sub>.drevo.my/stories/<slug>`), not on `/s/:slug`.
+Page mockup (sample data): `docs/mockups/drevo-stories/index.html` (`?theme=light` for the Light theme).
+
 A finished deal becomes a public case-study page, but ONLY when four gates pass and the buyer has said yes.
 No gate passed = no page, not even a draft shown to anyone but the seller.
 
@@ -33,7 +38,7 @@ Token rule (CLAUDE.md "A share token is a PASSWORD"): the buyer functions are SE
 | Why this car | the seller's own paragraph (G2) | yes | - |
 | Inspection | `stock_units.appraisal` (8 areas, `AppraisalChecklist.jsx`), dealer cars only today | area + grade | internal notes |
 | Preparation | cost rows by TYPE and month (`car_costs`) | "Tyres replaced, Oct" | any amount |
-| Handover | `post_sale_tasks` steps marked done (`postSaleSteps.js`) | step names + done | fees paid, loan settlement figures |
+| Handover | `post_sale_tasks` steps marked done (`postSaleSteps.js`) | insurance, Puspakom B5, JPJ transfer, road tax, geran, handover | fees paid. `loan_settlement` and `puspakom_b7` are NEVER listed: B7 only exists on financed cars, so showing it would reveal the buyer's loan |
 | Delivery | story photos + month | with G4(b) for faces | plate (needs the blur tool from IDEA-47) |
 | Buyer's words | buyer-typed sentence from the consent page | only if G4(c) | - |
 | Financing | NOT in v1 | - | everything (bank, amount, rate, approval) |
@@ -52,7 +57,7 @@ New database objects, ONE migration (after midnight, nobody live, queued like th
 - RLS on, no anon table grants. Anon gets EXECUTE only on `get_story`, `get_seller_stories` and the two token functions; everything else revoked from `public` and `anon`, checked with `has_function_privilege`. `get_advisors` (security) after the migration.
 
 Web:
-- Route `/s/:slug/stories/:storySlug` (the seller's own page, so the link, `?ref=` attribution and the seller's name stay together). Marketplace-wide `/stories` hub is later.
+- Route `/stories/:storySlug` on the dealer's own subdomain (dealer sites only), with a "Stories" section on the dealer home page later and a marketplace-wide `/stories` hub later. It reads the dealer's theme (`--sf-*` variables via `sv()`), Dark default or Light.
 - Crawler entry in `api/og.js` (bots never run the SPA), words in `src/config/storiesCopy.js`, sitemap entry in `api/sitemap.js`. No new file in `api/` (Vercel function limit, CLAUDE.md).
 - Structured data: Article only. NOT Review/Rating schema: a seller publishing reviews of themselves is not eligible and risks a penalty.
 - Internal links out: the seller's page and the `/used-cars/:brand/:model` hub (`modelHubs.js`).
@@ -71,8 +76,8 @@ Web:
 
 ## 6. Owner calls needed before slice 1
 
-1. Who gets it: Premium only (recommended: it is page-building, and Lite is "get found"), or every seller?
-2. Dealers' cars first (they have inspection + cost records) or solo sellers first (they are the live users)? See the check in section 3.
+1. DECIDED: dealers only, no sole salesman.
+2. DECIDED with it: dealer cars carry the inspection + cost records. Note the dealer dashboard still has no live users (DASH-TEST), so the first real story needs one onboarded dealer.
 3. The numbers in the gate table: 3 photos, 200 characters, 2 backed sections.
 4. Buyer-tick only (recommended) or also "agreed in person" by the seller.
 5. AI: v1 has none (the page is record facts + the seller's paragraph + the buyer's sentence). A "help me write my paragraph" button can come later through `ai-proxy`, never writing results or repairs.
