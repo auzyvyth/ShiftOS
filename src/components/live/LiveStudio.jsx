@@ -199,6 +199,17 @@ export default function LiveStudio(p) {
       ))}
     </div>
   );
+  // COLOUR-1: the colour dots beside the variant chips; the picked colour's extra shows as a chip.
+  const colourDots = (p.colours && !p.ansMsg) ? (
+    <div className="ls-cols" role="radiogroup" aria-label={s.colourH}>
+      {p.colours.list.map((r) => (
+        <button key={r.colour} type="button" role="radio" aria-checked={r.colour === p.colours.picked} title={r.colour}
+          aria-label={`${r.colour}${r.extra > 0 ? `, + RM ${fmt(r.extra)}` : ''}`}
+          className={`ls-cd${r.colour === p.colours.picked ? ' on' : ''}`} style={{ background: r.swatch }} onClick={() => p.colours.pick(r.colour)} />
+      ))}
+      {p.colours.picked && <span className="ls-cx"><b>{p.colours.picked}</b>{p.colours.plus > 0 ? <em>{p.colours.plusText}</em> : null}</span>}
+    </div>
+  ) : null;
   const tiles = !p.ansMsg && tenures.map((y) => (
     <button key={y} type="button" className={`ls-tile${y === p.pickYears ? ' hot' : ''}`} onClick={() => p.onYears(y)}>
       {y === p.pickYears && <span className="ls-badge">{s.selected}</span>}
@@ -425,6 +436,16 @@ export default function LiveStudio(p) {
         </div>
         {depInput}
       </>)}
+      {p.colours && !p.ansMsg && (<>
+        <div className="ls-h">{s.colourH}</div>
+        <div className="ls-colrow">
+          {p.colours.list.map((r) => (
+            <button key={r.colour} type="button" className={`ls-colbtn${r.colour === p.colours.picked ? ' on' : ''}`} onClick={() => p.colours.pick(r.colour)}>
+              <i style={{ background: r.swatch }} /><span>{r.colour}</span>{r.extra > 0 && <small>+{fmt(r.extra)}</small>}
+            </button>
+          ))}
+        </div>
+      </>)}
       {p.price > 0 && (
         <div className="ls-rebrow">
           <button type="button" className="ls-tg" onClick={() => { if (rebOn) { p.onRebate(''); setRebOpen(false); } else setRebOpen(true); }}>
@@ -523,6 +544,7 @@ export default function LiveStudio(p) {
     <div className="ls-lbl">{p.ansMsg ? '' : s.commitment(p.pickYears)}</div>
     <div className="ls-big">{big2}</div>
     {varChips}
+    {colourDots}
     <div className="ls-tiles">{tiles}</div>
   </>);
 
@@ -780,6 +802,10 @@ const CSS = `
 .ls-desk .ls-lbl { left: 57px; top: 320px; font-size: 13.5px; letter-spacing: .11em; }
 .ls-desk .ls-big { left: 48px; top: 341px; right: 30px; }
 .ls-desk .ls-big .rm { font-size: 24px; } .ls-desk .ls-big .n { font-size: 56px; } .ls-desk .ls-big small { font-size: 19px; }
+.ls-desk .ls-cols { left: 372px; top: 383px; width: 348px; justify-content: flex-end; flex-wrap: nowrap; gap: 6px; margin-top: 0; }
+.ls-desk .ls-cd { width: 20px; height: 20px; }
+.ls-desk .ls-cx { font-size: 11.5px; white-space: nowrap; margin-left: 4px; }
+.ls-pstage .ls-cols { left: 20px; top: 424px; width: 350px; margin-top: 0; }
 .ls-desk .ls-vars { left: 400px; top: 344px; width: 320px; justify-content: flex-end; }
 .ls-desk .ls-tiles { left: 29px; top: 418px; width: 642px; height: 60px; }
 .ls-desk .ls-dep { left: 29px; top: 496px; width: 698px; height: 50px; }
@@ -828,6 +854,16 @@ const CSS = `
 .ls-in-dep { margin-top: 8px; }
 .ls-in-sm input { font-size: max(16px, 14px); }
 .ls-rebrow { margin-top: 8px; }
+.ls-cols { position: absolute; z-index: 3; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.ls-cd { width: 24px; height: 24px; padding: 0 !important; border-radius: 50%; border: 2px solid rgba(255,255,255,.28) !important; flex: none; }
+.ls-cd.on { border-color: #fff !important; box-shadow: 0 0 0 2px rgba(255,60,50,.9), 0 0 12px rgba(255,60,50,.6); }
+.ls-cx { font-size: 12.5px; color: #d5d9e3; display: inline-flex; gap: 6px; align-items: center; }
+.ls-cx em { font-style: normal; font-weight: 800; color: #ffd24a; }
+.ls-colrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.ls-colbtn { height: 32px; padding: 0 10px !important; display: inline-flex !important; align-items: center; gap: 7px; border-radius: 9px; background: linear-gradient(#1c212c, #161a23) !important; border: 1.5px solid rgba(255,255,255,.12) !important; font-size: 12px; font-weight: 700; color: #d5d9e3; }
+.ls-colbtn i { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35); flex: none; }
+.ls-colbtn small { font-size: 11px; font-weight: 800; color: #ffd24a; }
+.ls-colbtn.on { border-color: #ff6a63 !important; box-shadow: 0 0 8px rgba(255,60,50,.55); color: #fff; }
 .ls-tg { width: 100%; height: 38px; display: flex !important; align-items: center; gap: 12px; padding: 0 10px !important; border-radius: 10px; background: #171b24 !important; font-size: 12.5px; font-weight: 500; text-align: left; }
 .ls-tg.card { height: 46px; margin-top: 8px; }
 .ls-tg > span { flex: 1; }
