@@ -60,7 +60,8 @@ Applied state of migrations is NOT in git: check the live DB (`to_regclass`, `pg
 
 ## Edge functions and API
 
-- `supabase/functions/` has 19 folders. `send-signup-reminder` was missing from CLAUDE.md's function list (added there 2026-11-29).
+- MARKETING-1 (2026-12-05, QUEUED, not deployed): `zernio-marketing` posts Drevo's own Threads messages to sellers (brand advisors + recon sellers). Rules: `_shared/marketingRules.js`, `npm run test:marketing`. Drafts in Zernio, owner approves, ramp 3/5/7/10 a day, links only in the first comment (`?src=threads&c=<lane>`). Never touches `zernio-post` (cars to Facebook + TikTok); `zernio-post` now lists posts per network so Threads posts never crowd its 100-post page.
+- `supabase/functions/` has 20 folders. `send-signup-reminder` was missing from CLAUDE.md's function list (added there 2026-11-29).
   Deployed vs repo drift: still run `get_edge_function` before editing any.
 - `api/` holds exactly 15 files, the Vercel function ceiling. Never add one (CLAUDE.md "Deployment pipeline"): add a `kind` to `api/card.js`.
 

@@ -4304,6 +4304,16 @@ until these are done:**
 
 ---
 
+### MARKETING-1 — Drevo's own Threads, through Zernio (owner, 2026-12-05) — SUPERSEDES THREADS-1's Meta-app setup
+One Threads account (`drevo.my`), connected in Zernio 2026-12-05 (Default profile). Two lanes on it: brand sales advisors, recon sellers.
+Function `zernio-marketing` + rules `_shared/marketingRules.js` are written, tested (`npm run test:marketing`), NOT deployed.
+- [ ] Owner: say "deploy" -> I diff the live `zernio-marketing` (new) and `zernio-post` (v10 matches the repo; its `listMine` now reads per network), deploy both. Edge deploys are live at once.
+- [ ] Week 1 drafts (3 a day, lanes alternate), owner approves, `approve` schedules them.
+- [ ] Console Work > Marketing tab (`MarketingQueueTab.jsx`, mock-data screenshots first), then per-lane results (replies, visits with `src=threads&c=`).
+- [ ] Owner: the Facebook Page `Drevo.my` dropped out of Zernio around the Threads connect; car posts to Facebook fail until it is reconnected (skipped for now, owner 2026-12-05).
+- [ ] Owner decision: add one line to CLAUDE.md that marketing posts are a separate path from the "never auto-post cars" rule.
+- [ ] Retire `tools/threads/` (direct Meta API + public queue.json) once this works.
+
 ### THREADS-1 — Threads auto-posting: AI drafts, owner approves, posts on schedule (started 2026-10-31)
 
 Runbook: `tools/threads/README.md`. Script: `tools/threads/threads.mjs` (official

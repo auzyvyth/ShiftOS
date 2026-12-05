@@ -27,6 +27,7 @@
     "test:postauth": "node tests/postAuthRoute.test.mjs",
     "test:site": "node tests/site.test.mjs",
     "test:postcaption": "node tests/postCaption.test.mjs",
+    "test:marketing": "node tests/marketingRules.test.mjs",
     "test:carpnl": "node tests/carPnl.test.mjs",
     "test:ownermoney": "node tests/ownerMoney.test.mjs",
     "test:isworse": "node tests/isWorse.test.mjs",
