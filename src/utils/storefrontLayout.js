@@ -75,7 +75,12 @@ export const SECTIONS = ALL_SECTIONS.filter((s) => !CLOSED_IDS.includes(s.id));
 const BY_ID = Object.fromEntries(SECTIONS.map((s, i) => [s.id, { ...s, index: i }]));
 export const sectionInfo = (id) => BY_ID[id] || null;
 
-export const defaultLayout = () => SECTIONS.map((s) => ({ id: s.id, on: true, variant: "a" }));
+// The version a section starts on. Every section is "a" except the top banner: a new dealer's
+// first site opens on "Showroom search" (hero b), the look the owner chose as the primary one
+// (2026-12-05). A saved layout keeps whatever version it holds; only "nothing saved" gets this.
+export const DEFAULT_VARIANT = { hero: "b" };
+const startVariant = (id) => DEFAULT_VARIANT[id] || "a";
+export const defaultLayout = () => SECTIONS.map((s) => ({ id: s.id, on: true, variant: startVariant(s.id) }));
 
 // available: { [id]: ["a", ...] } = the versions the page can draw today. A saved
 // version that does not exist (yet, or any more) falls back to "a". Leave it out only
@@ -108,7 +113,7 @@ export function cleanLayout(saved, available) {
       const k = out.findIndex((r) => r.id === SECTIONS[i].id);
       if (k !== -1) { at = k + 1; break; }
     }
-    out.splice(at, 0, { id: s.id, on: true, variant: "a" });
+    out.splice(at, 0, { id: s.id, on: true, variant: startVariant(s.id) });
   }
   const first = out.filter((r) => BY_ID[r.id].pin === "first");
   const last = out.filter((r) => BY_ID[r.id].pin === "last");
@@ -292,8 +297,8 @@ export function draftOptions(param) {
 // sets it. Not saved by name: the editor works out which preset (if any) the current choice
 // matches (presetOf), so it can never go stale.
 export const PRESETS = [
-  { id: "original", name: "Original", note: "The usual Drevo dealer site.", font: "modern",
-    variants: {} },
+  { id: "original", name: "Original", note: "The usual Drevo dealer site: your words over a photo, a search from your own cars.", font: "modern",
+    variants: { hero: "b" } },
   { id: "showroom", name: "Showroom", note: "A wall of your cars up top, bold capital headings.", font: "bold",
     variants: { hero: "c", about: "b", reviews: "c", why: "c", stats: "b", how: "c" } },
   { id: "boutique", name: "Boutique", note: "Your slides, then your newest car shown large; serif headings.", font: "classic",

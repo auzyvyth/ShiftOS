@@ -24,7 +24,7 @@ const Stats = lazy(() => import("./Stats"));
 const Testimonials = lazy(() => import("./Testimonials"));
 const CalculatorCta = lazy(() => import("./CalculatorCta"));
 // Versions B and C: only the one a dealer picked is ever downloaded.
-const HeroSplit = lazy(() => import("./HeroSplit"));
+const HeroShowroom = lazy(() => import("./HeroShowroom"));
 const HeroMosaic = lazy(() => import("./HeroMosaic"));
 const HeroPhoto = lazy(() => import("./HeroPhoto"));
 const InventoryRail = lazy(() => import("./InventoryRail"));
@@ -58,7 +58,7 @@ const Hero = ({ siteName, preview, tenant }) => <HeroCarousel compact siteName={
 const HeroFull = (props) => (props.look?.heroBg === "photo" ? <HeroPhoto {...props} /> : <HeroMosaic {...props} />);
 
 export const SECTION_VERSIONS = {
-  hero: { a: Hero, b: HeroSplit, c: HeroFull },
+  hero: { a: Hero, b: HeroShowroom, c: HeroFull },
   strip: { a: DealerStrip },
   brands: { a: Brands },
   video: { a: HeroVideo },

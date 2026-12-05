@@ -57,12 +57,13 @@ assert.equal(sectionOn(null, "how"), true, "nothing saved = shown");
 
 // Versions: only one the page can draw is taken.
 const av = { hero: ["a", "b", "c"], cars: ["a", "b", "c"] };
-const withB = setVariant(defaultLayout(), "hero", "b", av);
-assert.equal(withB.find((r) => r.id === "hero").variant, "b");
+const withB = setVariant(defaultLayout(), "hero", "c", av);
+assert.equal(defaultLayout().find((r) => r.id === "hero").variant, "b", "a new dealer starts on Showroom search");
+assert.equal(withB.find((r) => r.id === "hero").variant, "c");
 assert.deepEqual(setVariant(defaultLayout(), "about", "b", av), defaultLayout(), "about has no version b");
 assert.deepEqual(setVariant(defaultLayout(), "hero", "z", av), defaultLayout(), "unknown letter ignored");
-assert.equal(fromDraftParam(draftParam(withB), av).find((r) => r.id === "hero").variant, "b", "preview link carries the version");
-assert.equal(cleanLayout(toSaved(withB), av).find((r) => r.id === "hero").variant, "b", "saved version survives the cleaner");
+assert.equal(fromDraftParam(draftParam(withB), av).find((r) => r.id === "hero").variant, "c", "preview link carries the version");
+assert.equal(cleanLayout(toSaved(withB), av).find((r) => r.id === "hero").variant, "c", "saved version survives the cleaner");
 assert.ok(!isDefaultLayout(withB), "a version change is not the default layout");
 
 // Saved shape + default check.
@@ -207,7 +208,7 @@ for (let i = 0; i < 50; i++) {
   assert.ok(FONTS[next.font]);
   look = next;
 }
-const stuck = shuffleLook(defaultLayout(), "modern", AV, () => 0); // always the first choice = "a" + modern
+const stuck = shuffleLook(defaultLayout().map((r) => ({ ...r, variant: "a" })), "modern", AV, () => 0); // always the first choice = "a" + modern
 assert.notEqual(stuck.font, "modern", "even an unlucky draw changes the look");
 
 // Every section with versions has a name for each; the editor list and the page agree.
