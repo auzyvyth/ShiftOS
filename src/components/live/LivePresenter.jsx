@@ -21,6 +21,8 @@ import {
 import { NCD_TIERS, motorPremium, insuranceRegion, ncdLabel } from '../../utils/motorInsurance';
 import { ACCENT_PRESETS, DEFAULT_ACCENT, accentTheme, initialLiveAccent, saveLiveAccent } from '../../utils/liveAccent';
 import { useNewCarInfo, useNewCarInfos, useNewCarVariant, pickNewCarVariant, preloadNewCarInfos } from '../newcar/NewCarListingInfo';
+import { useModelColours } from '../../hooks/useModelColours';
+import { coloursFor, colourExtra, colourKey, swatchFor, loadColourExtras, saveColourExtras } from '../../utils/modelColours';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { setLiveOpen } from '../../lib/onlinePresence';
 import { cdnImg, imgFallback, isSeeThroughPhoto } from '../../utils/img';
@@ -581,8 +583,20 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // Also read while Adjust > Rebates is open: it lists one box per variant.
   const needInfos = mode === 'budget' || (adjustOpen && adjustTab === 'rebates');
   const cardInfos = useNewCarInfos(needInfos ? listings.filter((c) => c.is_model_card).map((c) => c.id) : []);
+  // COLOUR-1 (owner, 2026-12-05): a model card's colour palette. Our table (new_car_colours) is the
+  // default; the seller can type their own extra per colour (Adjust > Colours), kept on the device like a
+  // rebate. The pick is for THIS live only. The colour's extra is added to the car's price, so the loan,
+  // monthly and insurance estimate all follow it. No rows for a model = no palette.
+  const [colourPick, setColourPick] = useState({});
+  const [colourExtras, setColourExtras] = useState(() => (embedded ? {} : loadColourExtras()));
+  useEffect(() => { if (!embedded) saveColourExtras(colourExtras); }, [colourExtras, embedded]);
+  const colourRows = useModelColours(!basic && car?.is_model_card ? car.brand : null, car?.model);
+  const palette = !basic && car?.is_model_card && variant ? coloursFor(colourRows, variant.variant) : [];
+  const pickedColour = palette.find((r) => r.colour === colourPick[car?.id]) || null;
+  const colourPlus = pickedColour ? colourExtra(pickedColour, colourExtras) : 0;
   const shown = car && variant
-    ? { ...car, _variantId: variant.model_id, selling_price: variant.price, variant: variant.variant, transmission: variant.transmission || car.transmission }
+    ? { ...car, _variantId: variant.model_id, selling_price: (Number(variant.price) || 0) + colourPlus, variant: variant.variant, transmission: variant.transmission || car.transmission,
+        _colour: pickedColour?.colour || null, _colourPlus: colourPlus }
     : car;
   // One rebate box per car, and per VARIANT on a model card (rebateKey).
   const rk = rebateKey(shown);
@@ -638,18 +652,22 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // Insurance for a car: typed figure first, else the tariff estimate off the
   // price before rebate (the car's value) and its engine cc (a model card's
   // cc is on the picked variant). null = no cc (EV / not filled): tap to type.
-  const insFor = (c, value, cc, variantId) => {
+  const insFor = (c, value, cc, variantId, listed) => {
     const typed = insTyped[insKey(c, variantId)];
     // A typed figure is the premium BEFORE NCD (owner, 2026-10-31: the NCD row
     // must never disappear). The seller cannot know a viewer's NCD before the
     // live, so the viewer's pick takes it off the typed figure too.
     if (typed !== undefined && typed !== '') return Math.round(Math.max(0, Number(typed) || 0) * (1 - (Number(ncd) || 0) / 100));
+    // A premium published on the dealer's price list for this variant (new_car_models.specs.insurance_est,
+    // before NCD) beats our tariff estimate; the seller's typed figure still beats both.
+    const fixed = Number(listed);
+    if (fixed > 0) return Math.round(fixed * (1 - (Number(ncd) || 0) / 100));
     const est = motorPremium({ sumInsured: value, cc, ncd, region: insuranceRegion(c?.state) });
     return est ? est.total : null;
   };
   const insK = insKey(car, variant?.model_id);
   const insIsTyped = (insTyped[insK] ?? '') !== '';
-  const ins = insFor(car, price, variant?.specs?.engine_cc ?? car?.engine_cc, variant?.model_id);
+  const ins = insFor(car, price, variant?.specs?.engine_cc ?? car?.engine_cc, variant?.model_id, variant?.specs?.insurance_est);
   const insAmt = ins || 0;
 
   // Brands present (list order) and the ones shown (never none).
@@ -976,12 +994,12 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     if (!vs.length) return [{ ...c, _n: i + 1 }];
     return vs.map((v) => ({
       ...c, _n: i + 1, _variantId: v.model_id, selling_price: v.price, variant: v.variant,
-      engine_cc: v.specs?.engine_cc ?? c.engine_cc,
+      engine_cc: v.specs?.engine_cc ?? c.engine_cc, _insEst: v.specs?.insurance_est,
     }));
   });
   const budgetOpts = {
     maxMonthly, deposit: bDown, years: budgetYears, rate, basis, rebates, rateOf,
-    extraFor: (c) => insFor(c, Number(c.selling_price) || 0, c.engine_cc, c._variantId) || 0,
+    extraFor: (c) => insFor(c, Number(c.selling_price) || 0, c.engine_cc, c._variantId, c._insEst) || 0,
     // The same tenure rows the Cars screen offers this car, so the row and the
     // car it opens show the same monthly.
     yearsFor: (c) => { const ok = tenuresFor(TENURES, c); return ok.filter((y) => y <= budgetYears).pop() ?? ok[0] ?? 0; },
@@ -1684,6 +1702,14 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-res { border-top: 1px solid #EFEEEC; padding-top: 2px; }
         .lp-res h3 { font-size: clamp(11px, 2.8cqw, 13px); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #374151; margin: 8px 0 2px; }
         .lp-vchips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; }
+        .lp-pal { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-width: 0; }
+        .lp-pal-dots { display: flex; flex-wrap: wrap; gap: 8px; }
+        .lp-dot { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid #d1d5db; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(255,255,255,.55); }
+        .lp-dot.lp-on { border-color: #0f1115; outline: 3px solid var(--lp-a); outline-offset: 2px; }
+        .lp-pal-lbl { font-size: clamp(12px, 3.4cqw, 15px); font-weight: 600; color: #4b5563; min-width: 0; overflow-wrap: anywhere; }
+        .lp-pal-lbl b { color: #0f1115; font-weight: 800; }
+        .lp-pal-lbl em { font-style: normal; font-weight: 800; color: var(--lp-a); font-variant-numeric: tabular-nums; }
+        .lp-desk .lp-ans > .lp-pal { justify-content: center; }
         .lp-vchips button { min-height: 30px; padding: 3px 10px; border-radius: 8px; border: 1.5px solid #E5E7EB; background: #fff; color: #111827; font: inherit; font-size: clamp(12px, 3.4cqw, 15px); font-weight: 700; line-height: 1.15; cursor: pointer; }
         .lp-vchips button[aria-pressed="true"] { background: var(--lp-a); border-color: var(--lp-a); color: #fff; }
         .lp-vchips button:disabled { border: 1px dashed rgba(0,0,0,.18); background: transparent; color: #9ca3af; text-decoration: line-through; font-weight: 600; cursor: default; }
@@ -2019,6 +2045,27 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                   ))}
                 </div>
               )}
+              {palette.length > 0 && (
+                <div className="lp-pal" role="radiogroup" aria-label={t.carColourPick}>
+                  <div className="lp-pal-dots">
+                    {palette.map((r) => {
+                      const on = pickedColour?.colour === r.colour;
+                      const x = colourExtra(r, colourExtras);
+                      return (
+                        <button key={r.colour} type="button" role="radio" aria-checked={on} className={on ? 'lp-dot lp-on' : 'lp-dot'}
+                          aria-label={`${r.colour}, ${x > 0 ? t.carColourPlus(fmt(x)) : t.carColourStd}`} title={r.colour}
+                          style={{ background: swatchFor(r.colour, r.hex) }}
+                          onClick={() => setColourPick((m) => ({ ...m, [car.id]: on ? undefined : r.colour }))} />
+                      );
+                    })}
+                  </div>
+                  <span className="lp-pal-lbl">
+                    {pickedColour
+                      ? <><b>{pickedColour.colour}</b>{' · '}{colourPlus > 0 ? <em>{t.carColourPlus(fmt(colourPlus))}</em> : t.carColourStd}</>
+                      : t.carColourPick}
+                  </span>
+                </div>
+              )}
               {!financeable ? (price > 0 && rebate >= price ? <p className="lp-ans-msg">{t.rebateCovers}</p> : null)
                 : noLoan ? <p className="lp-ans-msg">{t.depositCovers}</p>
                 : !tenures.length ? <p className="lp-ans-msg">{t.tooOld(MAX_CAR_AGE_AT_END)}</p> : (<>
@@ -2063,7 +2110,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
             <div className="lp-brkwrap">
               <table className="lp-brk">
                 <tbody>
-                  <tr><td>{t.price}</td><td>{price > 0 ? <Money n={price} /> : t.onRequest}</td></tr>
+                  <tr><td>{t.price}</td><td>{price > 0 ? <Money n={price - colourPlus} /> : t.onRequest}</td></tr>
+                  {pickedColour && colourPlus > 0 && (
+                    <tr><td>{t.carColourRow(pickedColour.colour)}</td><td>+ <Money n={colourPlus} /></td></tr>
+                  )}
                   {/* Insurance is typed in place too, and the figure stays on this
                       device until changed (per variant on a model card). */}
                   {price > 0 && (
@@ -2446,6 +2496,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                 <button type="button" aria-pressed={adjustTab === 'rebates'} onClick={() => setAdjustTab('rebates')}>
                   {t.adjRebates}{rebateCount > 0 ? ` · ${rebateCount}` : ''}
                 </button>
+                {palette.length > 0 && (
+                  <button type="button" aria-pressed={adjustTab === 'colours'} onClick={() => setAdjustTab('colours')}>{t.adjColours}</button>
+                )}
                 <button type="button" aria-pressed={adjustTab === 'look'} onClick={() => setAdjustTab('look')}>{t.adjLook}</button>
               </div>
               )}
@@ -2523,6 +2576,35 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                   </>);
                 })()}
                 <p className="lp-hint">{t.rebateModelNote}</p>
+              </div>
+            )}
+
+            {!basic && adjustTab === 'colours' && (
+              <div className="lp-wide lp-rebs">
+                <p className="lp-rebs-h"><b>{t.adjColours}</b>{t.coloursHint}</p>
+                <p className="lp-rebcar">{[car?.brand, car?.model, variant?.variant].filter(Boolean).join(' ')}</p>
+                {palette.length === 0 && <p className="lp-hint">{t.coloursNone}</p>}
+                {palette.map((r) => {
+                  const k = colourKey(r);
+                  const v = colourExtras[k] ?? '';
+                  return (
+                    <div className="lp-reb" key={k}>
+                      <label className="lp-reb-car" htmlFor={`lp-col-${k}`}>
+                        <b>{r.colour}</b>
+                        <small>{t.coloursOurs(Number(r.surcharge) > 0 ? `+ RM ${fmt(Number(r.surcharge))}` : t.carColourStd)}</small>
+                      </label>
+                      <span className={String(v) !== '' ? 'lp-reb-in lp-on' : 'lp-reb-in'}>
+                        <span>+ RM</span>
+                        <input id={`lp-col-${k}`} type="text" inputMode="numeric" placeholder={String(Math.round(Number(r.surcharge) || 0))} value={v}
+                          onChange={(e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 5); setColourExtras((m) => ({ ...m, [k]: d })); }} />
+                      </span>
+                      {String(v) !== ''
+                        ? <button type="button" className="lp-reb-x" onClick={() => setColourExtras((m) => { const n = { ...m }; delete n[k]; return n; })}
+                            aria-label={`${t.clear} ${r.colour}`}><X size={15} /></button>
+                        : <span className="lp-reb-x" aria-hidden="true" />}
+                    </div>
+                  );
+                })}
               </div>
             )}
 

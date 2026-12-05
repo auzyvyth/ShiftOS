@@ -40,6 +40,7 @@
     "test:agentseo": "node tests/agentSeo.test.mjs",
     "test:agenttrust": "node tests/agentTrust.test.mjs",
     "test:live": "node tests/liveMaths.test.mjs",
+    "test:colours": "node tests/modelColours.test.mjs",
     "test:pagebudget": "node tests/pageBudget.test.mjs",
     "test:pagecalc": "node tests/pageCalc.test.mjs",
     "test:herophoto": "node tests/heroPhoto.test.mjs",
