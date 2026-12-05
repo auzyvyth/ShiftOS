@@ -3295,7 +3295,8 @@ Background (from the idea):
   generated pages as thin / scaled content, so a story needs real photos + a seller-written line each, no template filler; (2) needs sellers with a sale AND
   the habit of filling the records (dealer dashboard still has no live users; Premium sellers do, but they rarely log inspection or prep); (3) a crawler entry
   in `api/og.js` + sitemap for every new public page. Cheaper first slice to test demand: one "Sold story" card per won deal on the seller's `/s/:slug` page (car,
-  month, 3 photos, one seller line, consent ticked). Not scheduled until the owner picks a slice.
+  month, 3 photos, one seller line, consent ticked).
+  **Scoped 2026-12-05 (owner agreed the four rules as hard gates, buyer must tick yes): `docs/DREVO_STORIES_SCOPE.md`. Not built. Waiting on the owner calls in its section 6.**
 - **IDEA-54: a seller with hundreds of units, cars AND motorbikes (owner 2026-12-04, from a real prospect).**
   Why: a recon seller can hold 600+ cars and 200+ bikes in a PDF stock list. Three gaps, none built: (1) no motorbike support at all
   (no vehicle type, brands, specs, filters or marketplace tab); (2) Premium caps live cars at 30 (`plan_config.listing_cap`), dealer plans
