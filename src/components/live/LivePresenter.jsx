@@ -16,7 +16,7 @@ import {
 import {
   LIVE_COPY, initialLiveLang, saveLiveLang, initialLiveCta, saveLiveCta, ctaLine, CTA_MAX,
   initialLiveOffer, saveLiveOffer, OFFER_MAX, initialLiveInsFigures, saveLiveInsFigures, initialLiveCarRates, saveLiveCarRates, initialLiveBio, saveLiveBio, initialLiveDark, saveLiveDark, initialLiveRebates, saveLiveRebates,
-  initialLiveRate, saveLiveRate, LIVE_RATE_LOCAL_KEY,
+  initialLiveRate, saveLiveRate, flatNoticeDue, markFlatNoticeSeen, LIVE_RATE_LOCAL_KEY,
 } from './liveCopy';
 import { NCD_TIERS, motorPremium, insuranceRegion, ncdLabel } from '../../utils/motorInsurance';
 import { ACCENT_PRESETS, DEFAULT_ACCENT, accentTheme, initialLiveAccent, saveLiveAccent } from '../../utils/liveAccent';
@@ -339,6 +339,19 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     if (a.carId) setCarRates((m) => ({ ...m, [a.carId]: { ...m[a.carId], b: 'flat' } }));
     else setRate(a.group, { basis: 'flat' });
   };
+  // FLAT-ONCE: told once per device that interest is flat now; the rate typed here goes to every model.
+  const [flatNotice, setFlatNotice] = useState(() => !embedded && flatNoticeDue());
+  const [flatDraft, setFlatDraft] = useState(() => (rates.std.basis === 'flat' ? rates.std.eir : ''));
+  const closeFlatNotice = (apply) => {
+    if (apply) {
+      const n = Math.round(Number(flatDraft) * 100) / 100;
+      if (!(n > 0 && n <= RATE_MAX)) return;
+      setRates({ std: { eir: String(n), basis: 'flat' }, local: { eir: String(n), basis: 'flat' } });
+      setCarRates({});
+    }
+    markFlatNoticeSeen();
+    setFlatNotice(false);
+  };
   const rateOf = (c) => {
     const own = carRates[c?.id];
     if (own && Number(own.r) > 0) return { rate: Number(own.r), basis: own.b === 'flat' ? 'flat' : 'eir', own: true };
@@ -455,6 +468,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   useModalHistory(!embedded && !!rebateAsk, undoRebate);
   // Back = leave the rate as typed (the inline warning still shows).
   useModalHistory(!embedded && !!rateAsk, () => setRateAsk(null));
+  useModalHistory(!embedded && flatNotice, () => closeFlatNotice(false));
   useModalHistory(!embedded && pickOpen, () => setPickOpen(false));
   // Back closes the Settings pop-up, never the live.
   useModalHistory(!embedded && adjustOpen, () => setAdjustOpen(false));
@@ -770,6 +784,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         else if (e.key === 'ArrowLeft') stepPhoto(-1);
         return;
       }
+      if (flatNotice) { if (e.key === 'Escape') closeFlatNotice(false); return; }
       if (rateAsk) { if (e.key === 'Escape') setRateAsk(null); return; }
       if (rebateAsk) { if (e.key === 'Escape') undoRebate(); return; }
       if (confirmEnd) { if (e.key === 'Escape') setConfirmEnd(false); return; }
@@ -785,7 +800,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [go, goTo, typedNo, pickOpen, onClose, report, mode, embedded, photoFull, stepPhoto, confirmEnd, rebateAsk, rateAsk, adjustOpen, budgetSetOpen, basic]);
+  }, [go, goTo, typedNo, pickOpen, onClose, report, mode, embedded, photoFull, stepPhoto, confirmEnd, rebateAsk, rateAsk, flatNotice, adjustOpen, budgetSetOpen, basic]);
   // A typed number nobody confirmed clears itself.
   useEffect(() => {
     if (!typedNo) return undefined;
@@ -1623,6 +1638,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-confirm-btns { display: flex; gap: 8px; }
         .lp-confirm-btns button { flex: 1; height: 44px; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
         .lp-confirm-keep { border: none; background: var(--lp-a); color: #fff; }
+        .lp-flat-in { display: block; margin: 0 0 14px; }
+        .lp-flat-in span { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 700; color: #4b5563; }
+        .lp-flat-in input { width: 100%; height: 44px; border-radius: 10px; border: 1.5px solid #d1d5db; padding: 0 12px; font-weight: 700; }
         .lp-confirm-end { border: 1.5px solid #d1d5db; background: #fff; color: #0f1115; }
         .lp-brk tr.lp-tap, .lp-brk td.lp-tap { cursor: pointer; }
         .lp-cellin { font-size: max(16px, 1em) !important; box-sizing: border-box; width: 100%; min-width: 0; max-width: 7.5em; height: 1.9em; padding: 0 6px; border: 2px solid var(--lp-a); border-radius: 6px; background: #fff; color: #0f1115; font: inherit; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
@@ -2674,6 +2692,24 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
             <div className="lp-confirm-btns">
               <button type="button" className="lp-confirm-end" onClick={() => { setConfirmEnd(false); finish(); }}>{t.endYes}</button>
               <button type="button" className="lp-confirm-keep" autoFocus onClick={() => setConfirmEnd(false)}>{t.endKeep}</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {flatNotice && (
+        <div className="lp-confirm" role="dialog" aria-modal="true" aria-labelledby="lp-flat-h">
+          <div className="lp-confirm-card">
+            <h2 id="lp-flat-h">{t.flatNoticeTitle}</h2>
+            <p>{t.flatNoticeBody}</p>
+            <label className="lp-flat-in">
+              <span>{t.flatNoticeField}</span>
+              <input type="text" inputMode="decimal" value={flatDraft}
+                onChange={(e) => setFlatDraft(e.target.value.replace(/[^\d.]/g, '').slice(0, 5))}
+                onKeyDown={(e) => { if (e.key === 'Enter') closeFlatNotice(true); }} />
+            </label>
+            <div className="lp-confirm-btns">
+              <button type="button" className="lp-confirm-end" onClick={() => closeFlatNotice(false)}>{t.flatNoticeKeep}</button>
+              <button type="button" className="lp-confirm-keep" onClick={() => closeFlatNotice(true)}>{t.flatNoticeApply}</button>
             </div>
           </div>
         </div>
