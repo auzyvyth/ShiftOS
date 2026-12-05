@@ -24,6 +24,14 @@ export const splitSentences = (title) => {
   return m ? [m[1], m[2]] : [String(title || "").trim(), ""];
 };
 
+// Short reasons sit as small centred cards, three across (two on a phone). Once any reason runs
+// long (owner, 2026-12-05: a 60-word paragraph in a phone half-column "looks goofy"), the cards
+// become rows like How it works: one per row, icon on the left, text left-aligned. One rule, words
+// counted, so the dealer's own text picks the shape and nobody has to set it.
+export const WHY_LONG_WORDS = 16;
+const words = (t) => String(t || "").trim().split(/\s+/).filter(Boolean).length;
+export const whyIsLong = (items) => (items || []).some((b) => words(b?.desc) > WHY_LONG_WORDS || words(b?.title) > 5);
+
 export default function WhyUsSplit({ tenant, siteName }) {
   const why = storefrontWhy(tenant?.storefront_why, tenant?.site_name || tenant?.dealership);
   const [photo, setPhoto] = useState(null);
@@ -34,9 +42,10 @@ export default function WhyUsSplit({ tenant, siteName }) {
   }, [tenant?.id]);
   if (!why?.items?.length) return null;
   const [one, two] = splitSentences(why.title);
+  const long = whyIsLong(why.items);
 
   return (
-    <section className={`wyc${photo ? " has-photo" : ""}`} style={{ "--sf-accent": accentOf(tenant) }}>
+    <section className={`wyc${photo ? " has-photo" : ""}${long ? " is-long" : ""}`} style={{ "--sf-accent": accentOf(tenant) }}>
       <style>{`
         .wyc { position: relative; overflow: hidden; background: #F4F2F0; color: #14151A; }
         .wyc-photo { position: absolute; top: 0; right: 0; bottom: 0; width: 52%; }
@@ -58,13 +67,21 @@ export default function WhyUsSplit({ tenant, siteName }) {
         .wyc-btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 26px; border-radius: 999px; text-decoration: none;
           background: var(--sf-accent); color: var(--sf-on-accent, #fff); font-weight: 700; font-size: 15px; }
         .wyc-btn:focus-visible { outline: 2px solid #14151A; outline-offset: 2px; }
+        /* Long reasons: one row each, icon left (two across only on a wide page with no photo). */
+        .wyc.is-long .wyc-grid { grid-template-columns: 1fr; gap: 12px; }
+        .wyc.is-long:not(.has-photo) .wyc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .wyc.is-long .wyc-card { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; text-align: left; padding: 20px; }
+        .wyc.is-long .wyc-ico { grid-row: span 2; margin: 2px 0 0; }
+        .wyc.is-long .wyc-t { margin: 0 0 6px; }
+        .wyc.is-long .wyc-d { font-size: 14px; line-height: 1.6; }
         @media (max-width: 900px) {
+          .wyc.is-long:not(.has-photo) .wyc-grid { grid-template-columns: 1fr; }
           .wyc-photo { position: relative; width: 100%; height: 240px; }
           .wyc-photo::after { background: linear-gradient(180deg, rgba(244,242,240,0) 60%, #F4F2F0 100%); }
           .wyc.has-photo .wyc-copy { max-width: none; }
           .wyc-in { padding: 40px 20px 56px; }
         }
-        @media (max-width: 560px) { .wyc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wyc-eyebrow::before, .wyc-eyebrow::after { width: 24px; } }
+        @media (max-width: 560px) { .wyc:not(.is-long) .wyc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wyc.is-long .wyc-card { padding: 16px; column-gap: 14px; } .wyc-eyebrow::before, .wyc-eyebrow::after { width: 24px; } }
       `}</style>
       {photo && <div className="wyc-photo"><img src={cdnImg(photo, 1200, 70)} alt="" loading="lazy" /></div>}
       <div className="wyc-in">
