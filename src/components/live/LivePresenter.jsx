@@ -16,11 +16,13 @@ import {
 import {
   LIVE_COPY, initialLiveLang, saveLiveLang, initialLiveCta, saveLiveCta, ctaLine, CTA_MAX,
   initialLiveOffer, saveLiveOffer, OFFER_MAX, initialLiveInsFigures, saveLiveInsFigures, initialLiveCarRates, saveLiveCarRates, initialLiveBio, saveLiveBio, initialLiveDark, saveLiveDark, initialLiveRebates, saveLiveRebates,
-  initialLiveRate, saveLiveRate, LIVE_RATE_LOCAL_KEY,
+  initialLiveRate, saveLiveRate, flatNoticeDue, markFlatNoticeSeen, LIVE_RATE_LOCAL_KEY,
 } from './liveCopy';
 import { NCD_TIERS, motorPremium, insuranceRegion, ncdLabel } from '../../utils/motorInsurance';
 import { ACCENT_PRESETS, DEFAULT_ACCENT, accentTheme, initialLiveAccent, saveLiveAccent } from '../../utils/liveAccent';
 import { useNewCarInfo, useNewCarInfos, useNewCarVariant, pickNewCarVariant, preloadNewCarInfos } from '../newcar/NewCarListingInfo';
+import { useModelColours } from '../../hooks/useModelColours';
+import { coloursFor, colourExtra, colourKey, swatchFor, loadColourExtras, saveColourExtras } from '../../utils/modelColours';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { setLiveOpen } from '../../lib/onlinePresence';
 import { cdnImg, imgFallback, isSeeThroughPhoto } from '../../utils/img';
@@ -318,6 +320,38 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // changed) wins over its group's; the basis it was typed in goes with it.
   const [carRates, setCarRates] = useState(() => (embedded ? {} : initialLiveCarRates()));
   const [rateEdit, setRateEdit] = useState(false);
+  // A typed rate that looks flat (under 4% "EIR") asks ONCE, when the seller
+  // finishes typing (leaves the box / Enter), never per keystroke, and once
+  // per value. `{ group } | { carId }` says which rate it is, plus `rate`.
+  const [rateAsk, setRateAsk] = useState(null);
+  const rateAsked = useRef(new Set());
+  const askIfFlat = (target, rateValue, rateBasis) => {
+    if (embedded || rateWarning(rateValue, rateBasis, DEFAULT_TENURE) !== 'looksFlat') return;
+    const key = `${target.group || target.carId}:${Number(rateValue)}`;
+    if (rateAsked.current.has(key)) return;
+    rateAsked.current.add(key);
+    setRateAsk({ ...target, rate: Number(rateValue) });
+  };
+  const answerRateAsk = (isFlat) => {
+    const a = rateAsk;
+    setRateAsk(null);
+    if (!a || !isFlat) return;
+    if (a.carId) setCarRates((m) => ({ ...m, [a.carId]: { ...m[a.carId], b: 'flat' } }));
+    else setRate(a.group, { basis: 'flat' });
+  };
+  // FLAT-ONCE: told once per device that interest is flat now; the rate typed here goes to every model.
+  const [flatNotice, setFlatNotice] = useState(() => !embedded && flatNoticeDue());
+  const [flatDraft, setFlatDraft] = useState(() => (rates.std.basis === 'flat' ? rates.std.eir : ''));
+  const closeFlatNotice = (apply) => {
+    if (apply) {
+      const n = Math.round(Number(flatDraft) * 100) / 100;
+      if (!(n > 0 && n <= RATE_MAX)) return;
+      setRates({ std: { eir: String(n), basis: 'flat' }, local: { eir: String(n), basis: 'flat' } });
+      setCarRates({});
+    }
+    markFlatNoticeSeen();
+    setFlatNotice(false);
+  };
   const rateOf = (c) => {
     const own = carRates[c?.id];
     if (own && Number(own.r) > 0) return { rate: Number(own.r), basis: own.b === 'flat' ? 'flat' : 'eir', own: true };
@@ -432,6 +466,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     });
   };
   useModalHistory(!embedded && !!rebateAsk, undoRebate);
+  // Back = leave the rate as typed (the inline warning still shows).
+  useModalHistory(!embedded && !!rateAsk, () => setRateAsk(null));
+  useModalHistory(!embedded && flatNotice, () => closeFlatNotice(false));
   useModalHistory(!embedded && pickOpen, () => setPickOpen(false));
   // Back closes the Settings pop-up, never the live.
   useModalHistory(!embedded && adjustOpen, () => setAdjustOpen(false));
@@ -560,8 +597,20 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // Also read while Adjust > Rebates is open: it lists one box per variant.
   const needInfos = mode === 'budget' || (adjustOpen && adjustTab === 'rebates');
   const cardInfos = useNewCarInfos(needInfos ? listings.filter((c) => c.is_model_card).map((c) => c.id) : []);
+  // COLOUR-1 (owner, 2026-12-05): a model card's colour palette. Our table (new_car_colours) is the
+  // default; the seller can type their own extra per colour (Adjust > Colours), kept on the device like a
+  // rebate. The pick is for THIS live only. The colour's extra is added to the car's price, so the loan,
+  // monthly and insurance estimate all follow it. No rows for a model = no palette.
+  const [colourPick, setColourPick] = useState({});
+  const [colourExtras, setColourExtras] = useState(() => (embedded ? {} : loadColourExtras()));
+  useEffect(() => { if (!embedded) saveColourExtras(colourExtras); }, [colourExtras, embedded]);
+  const colourRows = useModelColours(!basic && car?.is_model_card ? car.brand : null, car?.model);
+  const palette = !basic && car?.is_model_card && variant ? coloursFor(colourRows, variant.variant) : [];
+  const pickedColour = palette.find((r) => r.colour === colourPick[car?.id]) || null;
+  const colourPlus = pickedColour ? colourExtra(pickedColour, colourExtras) : 0;
   const shown = car && variant
-    ? { ...car, _variantId: variant.model_id, selling_price: variant.price, variant: variant.variant, transmission: variant.transmission || car.transmission }
+    ? { ...car, _variantId: variant.model_id, selling_price: (Number(variant.price) || 0) + colourPlus, variant: variant.variant, transmission: variant.transmission || car.transmission,
+        _colour: pickedColour?.colour || null, _colourPlus: colourPlus }
     : car;
   // One rebate box per car, and per VARIANT on a model card (rebateKey).
   const rk = rebateKey(shown);
@@ -617,18 +666,22 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // Insurance for a car: typed figure first, else the tariff estimate off the
   // price before rebate (the car's value) and its engine cc (a model card's
   // cc is on the picked variant). null = no cc (EV / not filled): tap to type.
-  const insFor = (c, value, cc, variantId) => {
+  const insFor = (c, value, cc, variantId, listed) => {
     const typed = insTyped[insKey(c, variantId)];
     // A typed figure is the premium BEFORE NCD (owner, 2026-10-31: the NCD row
     // must never disappear). The seller cannot know a viewer's NCD before the
     // live, so the viewer's pick takes it off the typed figure too.
     if (typed !== undefined && typed !== '') return Math.round(Math.max(0, Number(typed) || 0) * (1 - (Number(ncd) || 0) / 100));
+    // A premium published on the dealer's price list for this variant (new_car_models.specs.insurance_est,
+    // before NCD) beats our tariff estimate; the seller's typed figure still beats both.
+    const fixed = Number(listed);
+    if (fixed > 0) return Math.round(fixed * (1 - (Number(ncd) || 0) / 100));
     const est = motorPremium({ sumInsured: value, cc, ncd, region: insuranceRegion(c?.state) });
     return est ? est.total : null;
   };
   const insK = insKey(car, variant?.model_id);
   const insIsTyped = (insTyped[insK] ?? '') !== '';
-  const ins = insFor(car, price, variant?.specs?.engine_cc ?? car?.engine_cc, variant?.model_id);
+  const ins = insFor(car, price, variant?.specs?.engine_cc ?? car?.engine_cc, variant?.model_id, variant?.specs?.insurance_est);
   const insAmt = ins || 0;
 
   // Brands present (list order) and the ones shown (never none).
@@ -731,6 +784,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         else if (e.key === 'ArrowLeft') stepPhoto(-1);
         return;
       }
+      if (flatNotice) { if (e.key === 'Escape') closeFlatNotice(false); return; }
+      if (rateAsk) { if (e.key === 'Escape') setRateAsk(null); return; }
       if (rebateAsk) { if (e.key === 'Escape') undoRebate(); return; }
       if (confirmEnd) { if (e.key === 'Escape') setConfirmEnd(false); return; }
       // Type a number, then Enter: the car viewers asked for by its #N.
@@ -745,7 +800,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [go, goTo, typedNo, pickOpen, onClose, report, mode, embedded, photoFull, stepPhoto, confirmEnd, rebateAsk, adjustOpen, budgetSetOpen, basic]);
+  }, [go, goTo, typedNo, pickOpen, onClose, report, mode, embedded, photoFull, stepPhoto, confirmEnd, rebateAsk, rateAsk, flatNotice, adjustOpen, budgetSetOpen, basic]);
   // A typed number nobody confirmed clears itself.
   useEffect(() => {
     if (!typedNo) return undefined;
@@ -954,12 +1009,12 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     if (!vs.length) return [{ ...c, _n: i + 1 }];
     return vs.map((v) => ({
       ...c, _n: i + 1, _variantId: v.model_id, selling_price: v.price, variant: v.variant,
-      engine_cc: v.specs?.engine_cc ?? c.engine_cc,
+      engine_cc: v.specs?.engine_cc ?? c.engine_cc, _insEst: v.specs?.insurance_est,
     }));
   });
   const budgetOpts = {
     maxMonthly, deposit: bDown, years: budgetYears, rate, basis, rebates, rateOf,
-    extraFor: (c) => insFor(c, Number(c.selling_price) || 0, c.engine_cc, c._variantId) || 0,
+    extraFor: (c) => insFor(c, Number(c.selling_price) || 0, c.engine_cc, c._variantId, c._insEst) || 0,
     // The same tenure rows the Cars screen offers this car, so the row and the
     // car it opens show the same monthly.
     yearsFor: (c) => { const ok = tenuresFor(TENURES, c); return ok.filter((y) => y <= budgetYears).pop() ?? ok[0] ?? 0; },
@@ -1034,7 +1089,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         <div className="lp-rate-row">
           <span className="lp-rate-in">
             <input id={`${idPrefix}-${g}`} type="number" inputMode="decimal" step="0.01" min="0" max={RATE_MAX}
-              value={r.eir} onChange={(e) => setRate(g, { eir: clampRateInput(e.target.value) })} />
+              value={r.eir} onChange={(e) => setRate(g, { eir: clampRateInput(e.target.value) })}
+              onBlur={() => askIfFlat({ group: g }, r.eir, r.basis)}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
             <span>%</span>
           </span>
           <div className="lp-seg" role="group" aria-label={t.rateQuoted}>
@@ -1254,6 +1311,12 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       onRebate={(v) => { const d = String(v).replace(/\D/g, '').slice(0, 6); setRebates((r) => ({ ...r, [rk]: d })); }}
       variants={variants}
       pickVariant={chooseVariant}
+      colours={palette.length > 0 ? {
+        list: palette.map((r) => ({ colour: r.colour, swatch: swatchFor(r.colour, r.hex), extra: colourExtra(r, colourExtras) })),
+        picked: pickedColour?.colour || null, plus: colourPlus,
+        pick: (name) => setColourPick((m) => ({ ...m, [car.id]: pickedColour?.colour === name ? undefined : name })),
+        plusText: t.carColourPlus(fmt(colourPlus)), stdText: t.carColourStd,
+      } : null}
       nextVariant={() => { const i = variants.findIndex((v) => v.model_id === variant?.model_id); const nx = variants[(i + 1) % variants.length]; if (nx) chooseVariant(nx.model_id); }}
       onList={canPick ? () => setPickOpen(true) : null}
       canNext={listings.length > 1} onNext={() => go(1)} onPrev={() => go(-1)}
@@ -1553,6 +1616,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-adjust { padding: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .lp-adjhead { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
         .lp-adjhead .lp-adjtabs { flex: 1; min-width: 0; }
+        /* Four tabs (Financing, Rebates, Colours, Look) must fit a phone: tighter, and they scroll as a last resort. */
+        .lp-adjhead .lp-adjtabs { overflow-x: auto; scrollbar-width: none; }
+        .lp-adjhead .lp-adjtabs::-webkit-scrollbar { display: none; }
+        .lp:not(.lp-desk) .lp-adjhead .lp-adjtabs button { flex: 1 0 auto; padding: 0 7px; font-size: 12px; }
         /* Settings pop-up: over the whole stage, top bar included, so the live's
            X cannot be hit while it is open. */
         .lp-modal { position: absolute; inset: 0; z-index: 6; display: flex; align-items: flex-start; justify-content: center; padding: 12px; background: rgba(15,17,21,.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); overflow-y: auto; }
@@ -1571,6 +1638,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-confirm-btns { display: flex; gap: 8px; }
         .lp-confirm-btns button { flex: 1; height: 44px; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
         .lp-confirm-keep { border: none; background: var(--lp-a); color: #fff; }
+        .lp-flat-in { display: block; margin: 0 0 14px; }
+        .lp-flat-in span { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 700; color: #4b5563; }
+        .lp-flat-in input { width: 100%; height: 44px; border-radius: 10px; border: 1.5px solid #d1d5db; padding: 0 12px; font-weight: 700; }
         .lp-confirm-end { border: 1.5px solid #d1d5db; background: #fff; color: #0f1115; }
         .lp-brk tr.lp-tap, .lp-brk td.lp-tap { cursor: pointer; }
         .lp-cellin { font-size: max(16px, 1em) !important; box-sizing: border-box; width: 100%; min-width: 0; max-width: 7.5em; height: 1.9em; padding: 0 6px; border: 2px solid var(--lp-a); border-radius: 6px; background: #fff; color: #0f1115; font: inherit; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
@@ -1660,6 +1730,14 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-res { border-top: 1px solid #EFEEEC; padding-top: 2px; }
         .lp-res h3 { font-size: clamp(11px, 2.8cqw, 13px); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #374151; margin: 8px 0 2px; }
         .lp-vchips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 10px; }
+        .lp-pal { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-width: 0; }
+        .lp-pal-dots { display: flex; flex-wrap: wrap; gap: 8px; }
+        .lp-dot { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid #d1d5db; cursor: pointer; box-shadow: inset 0 0 0 2px rgba(255,255,255,.55); }
+        .lp-dot.lp-on { border-color: #0f1115; outline: 3px solid var(--lp-a); outline-offset: 2px; }
+        .lp-pal-lbl { font-size: clamp(12px, 3.4cqw, 15px); font-weight: 600; color: #4b5563; min-width: 0; overflow-wrap: anywhere; }
+        .lp-pal-lbl b { color: #0f1115; font-weight: 800; }
+        .lp-pal-lbl em { font-style: normal; font-weight: 800; color: var(--lp-a); font-variant-numeric: tabular-nums; }
+        .lp-desk .lp-ans > .lp-pal { justify-content: center; }
         .lp-vchips button { min-height: 30px; padding: 3px 10px; border-radius: 8px; border: 1.5px solid #E5E7EB; background: #fff; color: #111827; font: inherit; font-size: clamp(12px, 3.4cqw, 15px); font-weight: 700; line-height: 1.15; cursor: pointer; }
         .lp-vchips button[aria-pressed="true"] { background: var(--lp-a); border-color: var(--lp-a); color: #fff; }
         .lp-vchips button:disabled { border: 1px dashed rgba(0,0,0,.18); background: transparent; color: #9ca3af; text-decoration: line-through; font-weight: 600; cursor: default; }
@@ -1995,6 +2073,27 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                   ))}
                 </div>
               )}
+              {palette.length > 0 && (
+                <div className="lp-pal" role="radiogroup" aria-label={t.carColourPick}>
+                  <div className="lp-pal-dots">
+                    {palette.map((r) => {
+                      const on = pickedColour?.colour === r.colour;
+                      const x = colourExtra(r, colourExtras);
+                      return (
+                        <button key={r.colour} type="button" role="radio" aria-checked={on} className={on ? 'lp-dot lp-on' : 'lp-dot'}
+                          aria-label={`${r.colour}, ${x > 0 ? t.carColourPlus(fmt(x)) : t.carColourStd}`} title={r.colour}
+                          style={{ background: swatchFor(r.colour, r.hex) }}
+                          onClick={() => setColourPick((m) => ({ ...m, [car.id]: on ? undefined : r.colour }))} />
+                      );
+                    })}
+                  </div>
+                  <span className="lp-pal-lbl">
+                    {pickedColour
+                      ? <><b>{pickedColour.colour}</b>{' · '}{colourPlus > 0 ? <em>{t.carColourPlus(fmt(colourPlus))}</em> : t.carColourStd}</>
+                      : t.carColourPick}
+                  </span>
+                </div>
+              )}
               {!financeable ? (price > 0 && rebate >= price ? <p className="lp-ans-msg">{t.rebateCovers}</p> : null)
                 : noLoan ? <p className="lp-ans-msg">{t.depositCovers}</p>
                 : !tenures.length ? <p className="lp-ans-msg">{t.tooOld(MAX_CAR_AGE_AT_END)}</p> : (<>
@@ -2039,7 +2138,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
             <div className="lp-brkwrap">
               <table className="lp-brk">
                 <tbody>
-                  <tr><td>{t.price}</td><td>{price > 0 ? <Money n={price} /> : t.onRequest}</td></tr>
+                  <tr><td>{t.price}</td><td>{price > 0 ? <Money n={price - colourPlus} /> : t.onRequest}</td></tr>
+                  {pickedColour && colourPlus > 0 && (
+                    <tr><td>{t.carColourRow(pickedColour.colour)}</td><td>+ <Money n={colourPlus} /></td></tr>
+                  )}
                   {/* Insurance is typed in place too, and the figure stays on this
                       device until changed (per variant on a model card). */}
                   {price > 0 && (
@@ -2109,7 +2211,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                             placeholder={fmtRate(rates[rateGroup].eir)} aria-label={t.rateEdit}
                             value={carRates[car.id]?.r ?? ''}
                             onChange={(e) => typeCarRate(e.target.value)}
-                            onBlur={() => setRateEdit(false)}
+                            onBlur={() => { setRateEdit(false); if (ownRate) askIfFlat({ carId: car.id }, rate, basis); }}
                             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur(); }} />
                         </td>
                       ) : (
@@ -2422,6 +2524,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                 <button type="button" aria-pressed={adjustTab === 'rebates'} onClick={() => setAdjustTab('rebates')}>
                   {t.adjRebates}{rebateCount > 0 ? ` · ${rebateCount}` : ''}
                 </button>
+                {palette.length > 0 && (
+                  <button type="button" aria-pressed={adjustTab === 'colours'} onClick={() => setAdjustTab('colours')}>{t.adjColours}</button>
+                )}
                 <button type="button" aria-pressed={adjustTab === 'look'} onClick={() => setAdjustTab('look')}>{t.adjLook}</button>
               </div>
               )}
@@ -2502,6 +2607,35 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
               </div>
             )}
 
+            {!basic && adjustTab === 'colours' && (
+              <div className="lp-wide lp-rebs">
+                <p className="lp-rebs-h"><b>{t.adjColours}</b>{t.coloursHint}</p>
+                <p className="lp-rebcar">{[car?.brand, car?.model, variant?.variant].filter(Boolean).join(' ')}</p>
+                {palette.length === 0 && <p className="lp-hint">{t.coloursNone}</p>}
+                {palette.map((r) => {
+                  const k = colourKey(r);
+                  const v = colourExtras[k] ?? '';
+                  return (
+                    <div className="lp-reb" key={k}>
+                      <label className="lp-reb-car" htmlFor={`lp-col-${k}`}>
+                        <b>{r.colour}</b>
+                        <small>{t.coloursOurs(Number(r.surcharge) > 0 ? `+ RM ${fmt(Number(r.surcharge))}` : t.carColourStd)}</small>
+                      </label>
+                      <span className={String(v) !== '' ? 'lp-reb-in lp-on' : 'lp-reb-in'}>
+                        <span>+ RM</span>
+                        <input id={`lp-col-${k}`} type="text" inputMode="numeric" placeholder={String(Math.round(Number(r.surcharge) || 0))} value={v}
+                          onChange={(e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 5); setColourExtras((m) => ({ ...m, [k]: d })); }} />
+                      </span>
+                      {String(v) !== ''
+                        ? <button type="button" className="lp-reb-x" onClick={() => setColourExtras((m) => { const n = { ...m }; delete n[k]; return n; })}
+                            aria-label={`${t.clear} ${r.colour}`}><X size={15} /></button>
+                        : <span className="lp-reb-x" aria-hidden="true" />}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
             {!basic && adjustTab === 'look' && (<>
               <div className="lp-colours" role="group" aria-label={t.colour}>
                 <span>{t.colour}</span>
@@ -2558,6 +2692,38 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
             <div className="lp-confirm-btns">
               <button type="button" className="lp-confirm-end" onClick={() => { setConfirmEnd(false); finish(); }}>{t.endYes}</button>
               <button type="button" className="lp-confirm-keep" autoFocus onClick={() => setConfirmEnd(false)}>{t.endKeep}</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {flatNotice && (
+        <div className="lp-confirm" role="dialog" aria-modal="true" aria-labelledby="lp-flat-h">
+          <div className="lp-confirm-card">
+            <h2 id="lp-flat-h">{t.flatNoticeTitle}</h2>
+            <p>{t.flatNoticeBody}</p>
+            <label className="lp-flat-in">
+              <span>{t.flatNoticeField}</span>
+              <input type="text" inputMode="decimal" value={flatDraft}
+                onChange={(e) => setFlatDraft(e.target.value.replace(/[^\d.]/g, '').slice(0, 5))}
+                onKeyDown={(e) => { if (e.key === 'Enter') closeFlatNotice(true); }} />
+            </label>
+            <div className="lp-confirm-btns">
+              <button type="button" className="lp-confirm-end" onClick={() => closeFlatNotice(false)}>{t.flatNoticeKeep}</button>
+              <button type="button" className="lp-confirm-keep" onClick={() => closeFlatNotice(true)}>{t.flatNoticeApply}</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {rateAsk && (
+        <div className="lp-confirm" role="alertdialog" aria-modal="true" aria-labelledby="lp-rate-ask-h"
+          onClick={(e) => { if (e.target === e.currentTarget) setRateAsk(null); }}>
+          <div className="lp-confirm-card">
+            {/* No autoFocus: the Enter that closed the rate box would press it too. */}
+            <h2 id="lp-rate-ask-h">{t.rateAskTitle(fmtRate(rateAsk.rate))}</h2>
+            <p>{t.rateAskBody(fmtRate(rateAsk.rate), fmtRate(eirForTenure(rateAsk.rate, 'flat', DEFAULT_TENURE)), DEFAULT_TENURE)}</p>
+            <div className="lp-confirm-btns">
+              <button type="button" className="lp-confirm-end" onClick={() => answerRateAsk(false)}>{t.rateAskEir}</button>
+              <button type="button" className="lp-confirm-keep" onClick={() => answerRateAsk(true)}>{t.rateAskFlat}</button>
             </div>
           </div>
         </div>

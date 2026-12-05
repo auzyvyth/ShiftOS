@@ -2,6 +2,7 @@
 // language switch, separate from the app's: the seller reads their dashboard
 // in one language and may present to the live audience in the other.
 // Numbers and maths never change with the language, only the words.
+import { eirToFlat } from '../../utils/financing.js';
 
 const en = {
   liveSyncFailed: 'Your page is not showing you as Live. Sign in again after this live.',
@@ -125,6 +126,23 @@ const en = {
   rebateAskAll: 'That takes the price to RM 0, so there is no monthly to show.',
   rebateAskKeep: 'Yes, keep it',
   rebateAskChange: 'Change it',
+  carColourPick: 'Pick a colour',
+  carColourStd: 'standard colour',
+  carColourPlus: (n) => `+ RM ${n}`,
+  carColourRow: (name) => `Colour: ${name}`,
+  adjColours: 'Colours',
+  coloursHint: 'The extra each colour costs. Leave a box empty to use our price. Kept on this device.',
+  coloursNone: 'No colours listed for this car.',
+  coloursOurs: (x) => `Ours: ${x}`,
+  rateAskTitle: (r) => `Is ${r}% a flat rate?`,
+  rateAskBody: (r, e, y) => `${r}% is too low for an EIR, and brochure rates like this are usually flat. As a flat rate it is about ${e}% EIR over ${y} years, so the monthly goes up.`,
+  flatNoticeTitle: 'Interest has been changed to flat to prevent confusion',
+  flatNoticeBody: 'Type your flat rate below. It applies to every model.',
+  flatNoticeField: 'Flat rate (% per year)',
+  flatNoticeApply: 'Apply to all models',
+  flatNoticeKeep: 'Keep for now',
+  rateAskFlat: 'Yes, it is flat',
+  rateAskEir: 'No, it is EIR',
   tenureCap: (y, age) => `Banks usually finance a used car until it is ${age} years old, so up to ${y} years here.`,
   tooOld: (age) => `Banks rarely give a car loan once a car is near ${age} years old.`,
   looksFlat: 'This looks like a flat (brochure) rate.',
@@ -352,6 +370,23 @@ const ms = {
   rebateAskAll: 'Harga jadi RM 0, jadi tiada bayaran bulanan untuk dipaparkan.',
   rebateAskKeep: 'Ya, kekalkan',
   rebateAskChange: 'Tukar',
+  carColourPick: 'Pilih warna',
+  carColourStd: 'warna standard',
+  carColourPlus: (n) => `+ RM ${n}`,
+  carColourRow: (name) => `Warna: ${name}`,
+  adjColours: 'Warna',
+  coloursHint: 'Harga tambahan setiap warna. Kosongkan untuk guna harga kami. Disimpan pada peranti ini.',
+  coloursNone: 'Tiada warna disenaraikan untuk kereta ini.',
+  coloursOurs: (x) => `Kami: ${x}`,
+  rateAskTitle: (r) => `Adakah ${r}% kadar flat?`,
+  rateAskBody: (r, e, y) => `${r}% terlalu rendah untuk EIR, dan kadar brosur begini biasanya flat. Sebagai kadar flat, ia kira-kira ${e}% EIR untuk ${y} tahun, jadi bulanan akan naik.`,
+  flatNoticeTitle: 'Faedah telah ditukar kepada flat untuk elak kekeliruan',
+  flatNoticeBody: 'Taip kadar flat anda di bawah. Ia terpakai untuk semua model.',
+  flatNoticeField: 'Kadar flat (% setahun)',
+  flatNoticeApply: 'Guna untuk semua model',
+  flatNoticeKeep: 'Kekalkan dahulu',
+  rateAskFlat: 'Ya, flat',
+  rateAskEir: 'Tidak, EIR',
   tenureCap: (y, age) => `Bank biasanya membiayai kereta terpakai sehingga umurnya ${age} tahun, jadi maksimum ${y} tahun di sini.`,
   tooOld: (age) => `Bank jarang memberi pinjaman kereta yang hampir berumur ${age} tahun.`,
   looksFlat: 'Kadar ini nampak seperti kadar flat (brosur).',
@@ -591,7 +626,11 @@ export const LIVE_CAR_RATE_KEY = 'xd_live_carrate';
 export function initialLiveCarRates() {
   try {
     const m = JSON.parse(window.localStorage.getItem(LIVE_CAR_RATE_KEY) || 'null');
-    return m && typeof m === 'object' && !Array.isArray(m) ? m : {};
+    if (!(m && typeof m === 'object' && !Array.isArray(m))) return {};
+    if (!flatNoticeDue()) return m;
+    // One-off: a car rate typed as EIR becomes the same rate as flat.
+    return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, v?.b === 'flat' || !(Number(v?.r) > 0) ? v
+      : { ...v, r: Math.round(eirToFlat(Number(v.r), 84) * 100) / 100, b: 'flat' }]));
   } catch { return {}; }
 }
 
@@ -609,13 +648,32 @@ export function saveLiveCarRates(rates) {
 export const LIVE_RATE_KEY = 'xd_live_rate';
 export const LIVE_RATE_LOCAL_KEY = 'xd_live_rate_local';
 
+// Nothing saved yet = FLAT first (owner, 2026-12-05): brochures and bank sheets
+// quote a flat rate, so a seller types the number they were given, and an advisor
+// who knows it is an EIR switches it. The first number is the flat equal of the
+// default EIR over 7 years, so the first monthly is the same as before. A saved
+// rate keeps whatever basis the seller chose.
+const flatSeed = (eirFallback) => ({
+  eir: String(Math.round(eirToFlat(eirFallback, 84) * 100) / 100), basis: 'flat',
+});
+// FLAT-ONCE (owner, 2026-12-05): every device switches to flat once and is told so in a pop-up
+// (which also lets the seller type their own flat rate for every model). Until that pop-up is
+// closed, a saved EIR rate is read as its flat equivalent (same monthly).
+export const LIVE_FLAT_SEEN_KEY = 'xd_live_flat_v1';
+export function flatNoticeDue() {
+  try { return !window.localStorage.getItem(LIVE_FLAT_SEEN_KEY); } catch { return false; }
+}
+export function markFlatNoticeSeen() {
+  try { window.localStorage.setItem(LIVE_FLAT_SEEN_KEY, '1'); } catch { /* storage blocked */ }
+}
 export function initialLiveRate(fallback, max, key = LIVE_RATE_KEY) {
   try {
     const v = JSON.parse(window.localStorage.getItem(key) || 'null');
     const n = Number(v?.eir);
-    if (!(n > 0 && n <= max)) return { eir: String(fallback), basis: 'eir' };
+    if (!(n > 0 && n <= max)) return flatSeed(fallback);
+    if (v.basis !== 'flat' && flatNoticeDue()) return flatSeed(n);
     return { eir: String(n), basis: v.basis === 'flat' ? 'flat' : 'eir' };
-  } catch { return { eir: String(fallback), basis: 'eir' }; }
+  } catch { return flatSeed(fallback); }
 }
 
 export function saveLiveRate(eir, basis, key = LIVE_RATE_KEY) {
@@ -637,7 +695,7 @@ export const STUDIO_COPY = {
     title: 'Drevo Live', live: 'LIVE', connected: 'Connected',
     control: 'Control', budget: 'Budget', scenes: 'Scenes', stage: 'Stage', carTab: 'Car', docsTab: 'Docs', close: 'Close', carList: 'Cars', budgetSet: 'Budget settings', rebateWord: 'REBATE', onScreen: 'Show on screen', prevVehicle: 'Back', controller: 'Controller', fullStage: 'Full stage',
     selectVehicle: 'Select Vehicle', tapVariant: 'tap to change variant', newCar: 'New', usedCar: 'Used', reconCar: 'Recon',
-    loanTenure: 'Loan Tenure', deposit: 'Deposit', typeDeposit: 'Or type a deposit', variantH: 'Variant',
+    loanTenure: 'Loan Tenure', deposit: 'Deposit', typeDeposit: 'Or type a deposit', variantH: 'Variant', colourH: 'Colour',
     rebatePromo: 'Rebate / Promotion', nextVehicle: 'Switch to Next Vehicle',
     showSpecs: 'Show Specifications', hideSpecs: 'Hide Specifications', showPromo: 'Show Promotion', hidePromo: 'Hide Promotion',
     quickScenes: 'Quick Scenes',
@@ -671,7 +729,7 @@ export const STUDIO_COPY = {
     title: 'Drevo Live', live: 'LIVE', connected: 'Bersambung',
     control: 'Kawalan', budget: 'Bajet', scenes: 'Babak', stage: 'Pentas', carTab: 'Kereta', docsTab: 'Dokumen', close: 'Tutup', carList: 'Senarai', budgetSet: 'Tetapan bajet', rebateWord: 'REBAT', onScreen: 'Tunjuk di skrin', prevVehicle: 'Kembali', controller: 'Kawalan', fullStage: 'Skrin penuh',
     selectVehicle: 'Pilih Kereta', tapVariant: 'tekan untuk tukar varian', newCar: 'Baru', usedCar: 'Terpakai', reconCar: 'Recon',
-    loanTenure: 'Tempoh Pinjaman', deposit: 'Deposit', typeDeposit: 'Atau taip deposit', variantH: 'Varian',
+    loanTenure: 'Tempoh Pinjaman', deposit: 'Deposit', typeDeposit: 'Atau taip deposit', variantH: 'Varian', colourH: 'Warna',
     rebatePromo: 'Rebat / Promosi', nextVehicle: 'Tukar ke Kereta Seterusnya',
     showSpecs: 'Tunjuk Spesifikasi', hideSpecs: 'Tutup Spesifikasi', showPromo: 'Tunjuk Promosi', hidePromo: 'Tutup Promosi',
     quickScenes: 'Babak Pantas',
