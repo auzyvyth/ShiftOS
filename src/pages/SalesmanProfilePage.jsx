@@ -36,7 +36,7 @@ import FaqBlock from '../components/agent/site/FaqBlock';
 import BookBlock from '../components/agent/site/BookBlock';
 import { heroFrame, heroFrameFor, HERO_DESK_MIN_W, withHeroFrame, heroImageUrl, heroPersonStyle, heroCarCandidates, heroCarStyle } from '../utils/heroFrame';
 import ReconHero from '../components/agent/site/ReconHero';
-import { withSampleSite, cleanSite, visibleSections, activePromos, flowRows, SECTION_SPAN, rankMonth } from '../utils/pageSite';
+import { cleanSite, visibleSections, activePromos, flowRows, SECTION_SPAN, rankMonth } from '../utils/pageSite';
 import { hasStoredSession } from '../utils/panelCache';
 import ErrorScreen from '../components/ErrorScreen';
 import LeadAlertsStep from '../components/onboarding/LeadAlertsStep';
@@ -742,7 +742,6 @@ export default function SalesmanProfilePage() {
   // never be told what the seller hasn't filled in.
   // Ordered by what actually earns them a buyer — a car first, decoration after.
   const isOwner = !heroPreviewMode && !!viewerId && !!profile && viewerId === profile.id;
-  const [showSamples, setShowSamples] = useState(true);
   // LIVE-ORDER: the seller arranged their "#N" numbers in the Live presenter. The
   // page (and so the presenter, the Live now card and every viewer's page) takes
   // the new order at once; the account saves it. A failed save puts it back.
@@ -1016,15 +1015,7 @@ export default function SalesmanProfilePage() {
   );
   // Owner-only samples: the seller looking at their own page sees example rows in the empty
   // sections (never saved, never shown to a buyer). "Hide samples" turns them off for this visit.
-  const sampleModels = [...new Set(listings.filter((c) => c.is_model_card).map((c) => [c.brand, c.model].filter(Boolean).join(' ')))];
-  const sampled = isOwner && pro && showSamples ? withSampleSite(siteRaw, { models: sampleModels }) : null;
-  const site = sampled ? sampled.site : cleanSite(siteRaw);
-  const sampleNote = sampled && sampled.filled.length > 0 && (
-    <div className="ap-sample-note" role="note">
-      <span><b>Sample sections, only you see them.</b> Buyers see a section only once you fill it in Settings &gt; Your page.</span>
-      <button type="button" onClick={() => setShowSamples(false)}>Hide samples</button>
-    </div>
-  );
+  const site = cleanSite(siteRaw); // owner-only sample sections removed (owner, 2026-12-05)
   const facts = aboutFacts(about);
   // PAGE-SITE 3: the seller's own rankings (labelled: Drevo cannot check them) and best sellers.
   const ranks = pro ? site.ranks : [];
@@ -1408,7 +1399,6 @@ export default function SalesmanProfilePage() {
   ];
   const siteBody = (
     <>
-      {sampleNote}
       {flowRows(flowItems).map((row) => (
         <div key={row.map((x) => x.id).join('+')} className={`ps-row${row.length === 2 ? ' ps-row--2' : row[0].span === 'half' ? ' ps-row--half' : ''}`}>
           {row.map((x) => x.node)}

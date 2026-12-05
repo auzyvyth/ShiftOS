@@ -100,12 +100,12 @@ const CSS = `
 .rh-dots button { width: 44px; height: 28px; border: 0; background: transparent; padding: 0; display: grid; place-items: center; cursor: pointer; }
 .rh-dots i { display: block; width: 20px; height: 3px; background: rgba(255,255,255,.35); }
 .rh-dots button[aria-pressed="true"] i { background: #fff; }
-.rh-in { padding: 22px 20px 30px; display: grid; gap: 18px; max-width: 1120px; margin: 0 auto; }
+.rh-in { padding: 22px 20px 30px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; max-width: 1120px; margin: 0 auto; }
 .rh-who { display: flex; gap: 16px; align-items: center; min-width: 0; }
 .rh-pf { width: 104px; height: 104px; flex: none; border-radius: 4px; object-fit: cover; background: #222; }
 .rh-mono { display: grid; place-items: center; background: var(--ink, #dc2626); color: var(--on-ink, #fff); font: 400 48px/1 'Bebas Neue', sans-serif; }
 .rh-id { min-width: 0; }
-.rh .rh-name { margin: 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(40px, 10vw, 64px); line-height: .92; letter-spacing: .02em; text-transform: uppercase; color: #fff; overflow-wrap: anywhere; }
+.rh .rh-name { margin: 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(32px, 9vw, 64px); line-height: .92; letter-spacing: .02em; text-transform: uppercase; color: #fff; overflow-wrap: anywhere; }
 .rh-role { margin: 6px 0 0; font-size: 13px; font-weight: 500; color: rgba(255,255,255,.65); }
 .rh-vf { margin: 10px 0 0; display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
 .rh-vf svg { flex: none; }
@@ -116,8 +116,8 @@ const CSS = `
 .rh-stats b { display: block; margin-top: 7px; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 34px; line-height: 1; letter-spacing: .02em; }
 .rh-stats b.rh-small { font-family: var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-weight: 700; font-size: 15px; line-height: 1.2; letter-spacing: 0; margin-top: 10px; }
 .rh-stats small { font-family: var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-size: 12px; font-weight: 700; opacity: .7; margin-left: 2px; }
-.rh-act { display: flex; gap: 8px; align-items: center; max-width: 520px; }
-.rh-act .ap-btn { flex: 1; min-width: 0; justify-content: center; padding: 0 12px; }
+.rh-act { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; max-width: 520px; }
+.rh-act .ap-btn { flex: 1 1 100%; min-width: 0; justify-content: center; padding: 0 12px; }
 .rh-ico { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
 .rh-ico svg { width: 18px; height: 18px; }
 .rh-claim { margin: 0; font-size: 12px; font-weight: 500; color: rgba(255,255,255,.5); }

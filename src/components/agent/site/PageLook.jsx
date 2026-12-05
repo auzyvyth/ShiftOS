@@ -350,6 +350,7 @@ export default function PageLook({ dark = false }) {
       .ap--recon .ap-grid { display: block; }
       .ap--recon .ap-grid > * { display: block; }
       .ap--recon .ap-sec h2, .ap--recon .ap-bhead { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(30px, 5vw, 44px); letter-spacing: .02em; text-transform: uppercase; }
+      .ap--pro .ap-sticky .ap-mini { border-radius: 50% !important; }
       .ap--recon .pc { border: 0; border-top: 1px solid var(--line2); padding-top: 28px; }
     `}</style>
   );
