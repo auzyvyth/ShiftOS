@@ -62,7 +62,8 @@ eq(hubCarFilter({ models: [{ pairs: [{ brand: 'A"b', model: 'c,d' }] }] }), 'and
 
 // ── copy: every number comes from the data ──
 const c = hubCopy(toyota, alphard);
-eq(c.h1, 'Used Toyota Alphard for sale', 'h1');
+eq(c.h1, 'Used Toyota Alphard for Sale in Malaysia', 'h1');
+eq(c.listName, 'Toyota Alphard listings', 'listName');
 ok(c.title.startsWith('Used Toyota Alphard for Sale in Malaysia'), 'title');
 ok(c.intro.includes('3 Toyota Alphard cars') && c.intro.includes('RM 193,000 to RM 295,000'), 'intro quotes real count + range');
 ok(c.faqs[0].a.includes('asking prices'), 'price FAQ says asking price, not a promise');
