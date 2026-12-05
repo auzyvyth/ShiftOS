@@ -70,6 +70,19 @@
 > And before building: confirm what prod actually serves (Vercel deployment
 > with `target: production`), not just that `git status` says clean.
 
+## ASK-1: "Describe the car you want" on /showroom, no AI (owner, 2026-12-05, was IDEA-55) - on the session branch, NOT on staging
+Built: a sentence ("family of 7, black, 300hp", "kereta MPV bawah 300k hitam automatik") becomes filters on the device. Reader + matcher `src/utils/askCar.js`
+(`npm run test:askcar`, 130+ asserts), screen `src/components/listing/AskCar.jsx`, `?ask=` in `CarListingPage.jsx` (marketplace only; the normal chips + grid hide while it is on).
+Reads: ONE lean index of the live stock per visit (`INDEX_FIELDS`, no photos, kept 5 min, loads on first focus, never on a plain page view) + the cards on screen + one
+`select id` per feature word ("sunroof"). No migration: `seats` and `horsepower` were already on `public_car_listings`. No server code, no key, no new table.
+Rules: it only SELECTS cars; a blank seller field is a "may match" (never a fail; a sedan with no seat count is never a 7 seater); every applied filter is a chip the buyer can remove;
+words it did not use are shown; a word nobody mentions is dropped with a note; zero sure matches shows "try without X (n cars)". Logged as `search_run` with `surface: 'ask'`
+(`cleanSearchText`, so no phone / IC / email is stored).
+- [ ] Data gap that limits it: of 332 live cars only 153 have `seats` and 155 `horsepower` (colour 186, engine 174). Next: ask sellers to fill them (or the form could require them), then watch the "may match" share fall.
+- [ ] Owner call: the old top search box and this bar do the same job. Test a week, then merge them (one box that reads sentences) or keep two.
+- [ ] Not built on purpose: any AI reply, any message sent to a buyer (AI trust boundary, 2026-08-23). A seller-inbox "these 3 cars match" draft (human sends) is the next safe step.
+- [ ] Known limits: 1,500-car index cap; a lone number like 350 is a text term; "5 seater" means exactly 5, "7 seater" means 6+; colour / state / brand words are English + common Malay only.
+
 ## ANOMALY-ALERT: clearer ops alert (owner, 2026-11-30) - APPLIED 2026-11-30 ~11:45 MYT ("apply it now", nobody live)
 `20261130a` rewrote `trg_notify_activity_anomaly`: plain headline, dealer, who did it, when, what it means, one alert per dealer per burst. Probed in a rolled-back
 transaction with a fake `notify_ops`: purge of a missing dealer, system delete of a live dealer's lead, a person's delete, a >15% price cut all read correctly.
@@ -3285,10 +3298,6 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
-- **IDEA-55 (owner, 2026-12-05): "Ask for a car" search that understands plain sentences ("7 seater, black, 300hp") and returns real listings.**
-  Why: buyers describe a need, not filters. The data mostly exists: `car_listings` has `seats`, `horsepower`, `colour`, `body_type`, `engine_cc`, `fuel_type`, price. Gaps to check first: `seats` / `horsepower` are not in the public view's `CAR_FIELDS` (`src/config/marketplaceConfig.js:52`) and are often blank on older cars.
-  Shape (not built): the AI only turns the sentence into filters (a tool call over the existing whitelists), the DATABASE returns the cars, the buyer sees real cards. Never free-text answers about cars, never an invented spec.
-  Blocked by owner's hard rule (AI trust boundary, 2026-08-23): the AI must not message a buyer as the seller. So the safe versions are (A) a search box on `/showroom`, or (B) a draft inside the seller's inbox ("these 3 of your cars match") that the seller sends. An auto-reply bot is NOT allowed unless the owner reverses that rule. Cap per IP/day (cost + abuse), no buyer phone/IC into the prompt (`redact_for_ai`). Not scheduled until the owner picks A or B.
 - **IDEA-54: a seller with hundreds of units, cars AND motorbikes (owner 2026-12-04, from a real prospect).**
   Why: a recon seller can hold 600+ cars and 200+ bikes in a PDF stock list. Three gaps, none built: (1) no motorbike support at all
   (no vehicle type, brands, specs, filters or marketplace tab); (2) Premium caps live cars at 30 (`plan_config.listing_cap`), dealer plans

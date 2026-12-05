@@ -35,6 +35,7 @@ import PriceAlertButton from '../components/PriceAlertButton';
 import ShowroomCard, { ShowroomCardSkeleton } from '../components/ShowroomCard';
 import NewBrandRow from '../components/marketplace/NewBrandRow';
 import FiltersPanel, { filterTheme } from '../components/listing/FiltersPanel';
+import AskCar from '../components/listing/AskCar';
 import { useAutoLoadMore } from '../hooks/useAutoLoadMore';
 import { storefront as SF } from '../theme/tokens';
 import { StorefrontError } from '../components/ErrorScreen';
@@ -195,6 +196,10 @@ export default function CarListingPage() {
   const yearFrom    = san.year(searchParams.get('year_from')||'');
   const yearTo      = san.year(searchParams.get('year_to')||'');
   const q           = san.q(searchParams.get('q')||'');
+  // "Ask for a car" (IDEA-55): a sentence in ?ask=. While it is on, the normal chips + grid hide
+  // (they would answer a different question). Marketplace only; never on a dealer storefront.
+  const ask         = isMarketplace ? (searchParams.get('ask') || '').slice(0, 200) : '';
+  const setAsk      = (text) => { const n = new URLSearchParams(searchParams); if (text) n.set('ask', text); else n.delete('ask'); n.delete('page'); setSearchParams(n); };
   const condition   = san.condition(searchParams.get('condition')||'');
   const mileageMax  = san.mileage(searchParams.get('mileage_max')||'');
   const hotDeals    = searchParams.get('hot_deals') === 'true';
@@ -749,10 +754,30 @@ export default function CarListingPage() {
           </div>
         </div>
 
+        {isMarketplace && (
+          <AskCar
+            ask={ask} setAsk={setAsk} T={T} dark={dark}
+            cardFields={CAR_FIELDS} dealerJoin={DEALER_JOIN} big={cardSize === 'big'}
+            gridClass={`cl-grid sc-grid${cardSize === 'big' ? ' sc-grid-big' : ''}`}
+            renderCard={(car, i) => {
+              const inCompare = isInCompare(car.id);
+              const compareFull = compareIds.length >= 4 && !inCompare;
+              return (
+                <ShowroomCard
+                  key={car.id} car={car} ctaContext={ctaCtx} dark={dark} priceMode={priceMode} size={cardSize}
+                  inCompare={inCompare} compareFull={compareFull}
+                  onCompare={() => { inCompare ? removeFromCompare(car.id) : addToCompare(car.id); }}
+                  priority={i === 0}
+                />
+              );
+            }}
+          />
+        )}
+
         {/* ── Chips: the quick picks scroll; on phone + tablet the red Filters button is PINNED on the
             right edge (owner, 2026-12-02: "in mobile the button goes on the right"). It sits outside the
             scroller, so it never scrolls off-screen. Desktop has no button: the sidebar is open on the left. ── */}
-        <div style={{ maxWidth:'1380px', margin:'0 auto', padding:'12px 16px 0' }}>
+        <div style={{ maxWidth:'1380px', margin:'0 auto', padding:'12px 16px 0', display: ask ? 'none' : undefined }}>
           <div style={{ display:'flex', alignItems:'center', gap:'6px' }}>
           <div className="cl-chips-scroll" style={{ flex:1, minWidth:0, display:'flex', alignItems:'center', gap:'6px', overflowX:'auto', padding:'2px 2px 4px', scrollbarWidth:'none' }}>
             <button type="button" aria-pressed={hotDeals} onClick={()=>setParam('hot_deals',hotDeals?'':'true')} style={chip(hotDeals)}>
@@ -779,7 +804,7 @@ export default function CarListingPage() {
         </div>
 
         {/* ── Main content ── */}
-        <div style={{ maxWidth:'1380px', margin:'0 auto', padding:'16px 16px 80px' }}>
+        <div style={{ maxWidth:'1380px', margin:'0 auto', padding:'16px 16px 80px', display: ask ? 'none' : undefined }}>
 
           {/* AI summary teaser — shows whenever a text search is active. Not built yet; this
               just sets the expectation instead of staying silent. Grey, no tint. */}
