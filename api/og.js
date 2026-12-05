@@ -272,7 +272,7 @@ function buildHubHtml(hubs, brand, model, cars) {
     ? {
         "@context": "https://schema.org",
         "@type": "ItemList",
-        name: copy.h1,
+        name: copy.listName,
         numberOfItems: cars.length,
         itemListElement: cars.map((c, i) => ({
           "@type": "ListItem", position: i + 1, url: carHref(c),
@@ -285,7 +285,7 @@ function buildHubHtml(hubs, brand, model, cars) {
     <h1>${esc(copy.h1)}</h1>
     <p>${esc(copy.intro)}</p>
     ${photos ? `<div>\n      ${photos}\n    </div>` : ""}
-    ${brand ? `<h2>${esc(copy.h1.replace(/^Used /, "").replace(/ for sale$/, ""))} listings</h2>\n    <ul>\n      ${carItems}\n    </ul>` : ""}
+    ${brand ? `<h2>${esc(copy.listName)}</h2>\n    <ul>\n      ${carItems}\n    </ul>` : ""}
     ${model && model.byYear.length > 1 ? `<h2>${esc(brand.brand)} ${esc(model.model)} asking prices by year</h2>\n    <ul>${model.byYear.map((y) => `<li>${esc(yearLine(y))}</li>`).join("")}</ul>` : ""}
     ${model && HUB_GUIDES[model.path] ? `<p>Buyer's guide: <a href="${SITE_URL}${HUB_GUIDES[model.path].path}">${esc(HUB_GUIDES[model.path].title)}</a></p>` : ""}
     ${nav}
