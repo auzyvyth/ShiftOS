@@ -3285,6 +3285,7 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-55 (owner, 2026-12-05): a header for the Recon mini page.** Floated mid-chat, not yet specified: a slim top bar (seller name or photo, section links, WhatsApp) that stays while scrolling. Open question: the page already has a section strip (Cars / Calculator / Handover / FAQ) and a bottom WhatsApp bar, so a header must replace one of them, not add a third. Recon style only (`page_site.style`), Standard unchanged.
 - **IDEA-54: a seller with hundreds of units, cars AND motorbikes (owner 2026-12-04, from a real prospect).**
   Why: a recon seller can hold 600+ cars and 200+ bikes in a PDF stock list. Three gaps, none built: (1) no motorbike support at all
   (no vehicle type, brands, specs, filters or marketplace tab); (2) Premium caps live cars at 30 (`plan_config.listing_cap`), dealer plans
