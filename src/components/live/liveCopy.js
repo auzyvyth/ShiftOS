@@ -2,6 +2,7 @@
 // language switch, separate from the app's: the seller reads their dashboard
 // in one language and may present to the live audience in the other.
 // Numbers and maths never change with the language, only the words.
+import { eirToFlat } from '../../utils/financing';
 
 const en = {
   liveSyncFailed: 'Your page is not showing you as Live. Sign in again after this live.',
@@ -617,13 +618,21 @@ export function saveLiveCarRates(rates) {
 export const LIVE_RATE_KEY = 'xd_live_rate';
 export const LIVE_RATE_LOCAL_KEY = 'xd_live_rate_local';
 
+// Nothing saved yet = FLAT first (owner, 2026-12-05): brochures and bank sheets
+// quote a flat rate, so a seller types the number they were given, and an advisor
+// who knows it is an EIR switches it. The first number is the flat equal of the
+// default EIR over 7 years, so the first monthly is the same as before. A saved
+// rate keeps whatever basis the seller chose.
+const flatSeed = (eirFallback) => ({
+  eir: String(Math.round(eirToFlat(eirFallback, 84) * 100) / 100), basis: 'flat',
+});
 export function initialLiveRate(fallback, max, key = LIVE_RATE_KEY) {
   try {
     const v = JSON.parse(window.localStorage.getItem(key) || 'null');
     const n = Number(v?.eir);
-    if (!(n > 0 && n <= max)) return { eir: String(fallback), basis: 'eir' };
+    if (!(n > 0 && n <= max)) return flatSeed(fallback);
     return { eir: String(n), basis: v.basis === 'flat' ? 'flat' : 'eir' };
-  } catch { return { eir: String(fallback), basis: 'eir' }; }
+  } catch { return flatSeed(fallback); }
 }
 
 export function saveLiveRate(eir, basis, key = LIVE_RATE_KEY) {

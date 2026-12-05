@@ -125,6 +125,16 @@ export function flatToEir(flatPct, months) {
   return ((lo + hi) / 2) * 1200;
 }
 
+// The inverse of flatToEir: the flat rate a bank would quote that gives the same
+// instalment as `eirPct` over `months`. Used only to seed the Live presenter's
+// first rate as a flat figure (the way brochures say it) without changing the monthly.
+export function eirToFlat(eirPct, months) {
+  const n = Math.round(Number(months) || 0);
+  if (!(Number(eirPct) > 0) || n <= 0) return 0;
+  const perRinggit = monthlyPayment(1, eirPct, n); // instalment on RM 1
+  return ((perRinggit * n - 1) / (n / 12)) * 100;
+}
+
 // The one-line estimate shown next to a price across the marketplace and CRM:
 // 90% loan, 7 years, DEFAULT_EIR. Rounded RM, or null without a price. No
 // upper limit (owner, 2026-10-25): a RM800k car gets a monthly like any other.
