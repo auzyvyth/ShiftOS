@@ -99,7 +99,7 @@ export const sectionInfo = (id) => BY_ID[id] || null;
 // The banner already has the search and the real numbers, so the stock strip, the brand tiles,
 // the second search bar and "By the numbers" start OFF (they said the same thing twice).
 // A saved layout keeps whatever it holds; a section added after it was saved still comes back on.
-export const DEFAULT_VARIANT = { hero: "b", cars: "b", why: "b", testimonials: "b", contact: "b" };
+export const DEFAULT_VARIANT = { hero: "b", cars: "b", why: "b", testimonials: "b" };
 // Off by default: they repeat something newer (the banner's search and numbers, Shop by budget,
 // the Finance section, the FAQ).
 export const DEFAULT_OFF = ["strip", "brands", "browse", "stats", "how", "calculator"];
@@ -326,18 +326,18 @@ export function draftOptions(param) {
 // matches (presetOf), so it can never go stale.
 export const PRESETS = [
   { id: "original", name: "Original", note: "The usual Drevo dealer site: your words over a photo, a search from your own cars.", font: "modern",
-    variants: { hero: "b", cars: "b", why: "b", testimonials: "b", contact: "b" } },
+    variants: { hero: "b", cars: "b", why: "b", testimonials: "b" } },
   { id: "showroom", name: "Showroom", note: "A wall of your cars up top, bold capital headings.", font: "bold",
-    variants: { hero: "c", about: "b", reviews: "c", why: "c", stats: "b", how: "c", contact: "b" } },
+    variants: { hero: "c", about: "b", reviews: "c", why: "c", stats: "b", how: "c" } },
   { id: "boutique", name: "Boutique", note: "Your slides, then your newest car shown large; serif headings.", font: "classic",
-    variants: { hero: "a", cars: "c", about: "c", reviews: "c", why: "b", stats: "b", how: "b", contact: "b" } },
+    variants: { hero: "a", cars: "c", about: "c", reviews: "c", why: "b", stats: "b", how: "b" } },
   { id: "quick", name: "Quick browse", note: "Search first and a swipe row of cars: a short page.", font: "sharp",
-    variants: { hero: "b", cars: "b", about: "c", reviews: "b", why: "c", stats: "c", how: "c", contact: "b" } },
+    variants: { hero: "b", cars: "b", about: "c", reviews: "b", why: "c", stats: "c", how: "c" } },
   // Phase A (owner's reference, 2026-11-20): light grey page, white cards, dark bands, a
   // full-screen photo up top under the info-bar header.
   { id: "showroom_light", name: "Showroom Light", note: "Light page, info bar on top, one big photo, the calculator on the page.",
     font: "modern", mode: "light", options: { header: "showroom", heroBg: "photo" },
-    variants: { hero: "c", about: "b", reviews: "c", stats: "b", how: "c", calculator: "b", contact: "b" } },
+    variants: { hero: "c", about: "b", reviews: "c", stats: "b", how: "c", calculator: "b" } },
 ];
 const PRESET_BY_ID = Object.fromEntries(PRESETS.map((p) => [p.id, p]));
 
