@@ -1307,6 +1307,15 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       car={shown} carInfo={car?.is_model_card ? carInfo : null} variant={variant} extras={extras}
       n={idx + 1} images={images} imgIdx={imgIdx}
       price={price} rebate={rebate} net={net} financeable={financeable}
+      working={canLoan && totals && price > 0 ? {
+        cells: [
+          ['price', <>RM {fmt(price - colourPlus)}</>],
+          [insIsTyped ? 'insTyped' : 'ins', ins > 0 ? <>RM {fmt(ins)}</> : '-'],
+          ['interest', <>RM {fmt(totals.totalInterest)}</>],
+          ['total', <>RM {fmt(picked.down + totals.totalRepayment)}</>],
+        ],
+        how: t.totalPayHow(pickYears * 12),
+      } : null}
       ansMsg={!financeable ? (price > 0 ? (rebate >= price ? t.rebateCovers : null) : t.onRequest)
         : noLoan ? t.depositCovers : !tenures.length ? t.tooOld(MAX_CAR_AGE_AT_END) : null}
       big={<RollingNumber value={answer} snapKey={car?.id} />} answer={answer}
