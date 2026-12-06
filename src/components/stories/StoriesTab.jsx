@@ -1,6 +1,6 @@
 // Dealer dashboard > Leads / CRM > Stories (Drevo Stories, STORIES-1, dealers only).
 // One row per won deal of the last 18 months; "Make a story" opens the editor (StoryEditor.jsx).
-// Everything goes through the dealer_story_* database functions (migration 20261206a), which allow the
+// Everything goes through the dealer_story_* database functions (migration 20261206b), which allow the
 // owner, or a manager/admin with the Storefront switch on (_storefront_editor). Light dashboard look
 // (premiumLight): white card on a shadow, grey rows, one red button per row at most.
 import { useCallback, useEffect, useState } from "react";
