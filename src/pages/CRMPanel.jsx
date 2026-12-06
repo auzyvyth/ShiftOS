@@ -906,14 +906,15 @@ const CRM_CSS = `
 `;
 
 // ─── CRMPanel (exported) ──────────────────────────────────────────────────────
-const CRM_TABS = ['leads', 'bookings', 'outreach', 'hp'];
+const CRM_TABS = ['leads', 'bookings', 'outreach', 'hp', 'stories'];
 
 // initialTab / openLeadId come from the URL (/dashboard/crm?sub=bookings,
 // ?lead=<id>) so an Overview alert opens the exact sub-tab or lead.
 // `hpBoard` = the HP Board (bank loan submissions), a pill here since 2026-11-16 (it was its own menu item
 // beside this one). The dashboard passes it only when the role may see it (`tab_hp`), else null.
-export default function CRMPanel({ userId, listings = [], salesmen = [], initialTab = null, openLeadId = null, onTabChange, onOpenDoc, hpBoard = null }) {
-  const startTab = openLeadId ? 'leads' : (CRM_TABS.includes(initialTab) && (initialTab !== 'hp' || hpBoard) ? initialTab : 'leads');
+export default function CRMPanel({ userId, listings = [], salesmen = [], initialTab = null, openLeadId = null, onTabChange, onOpenDoc, hpBoard = null, stories = null }) {
+  // `stories` = Drevo Stories (StoriesTab), passed only to those who may edit the storefront (owner, or staff with the switch).
+  const startTab = openLeadId ? 'leads' : (CRM_TABS.includes(initialTab) && (initialTab !== 'hp' || hpBoard) && (initialTab !== 'stories' || stories) ? initialTab : 'leads');
   const [crmTab, setCrmTabState] = useState(startTab);
   // On a phone the pill row scrolls sideways: keep the open pill in view (HP Board sat off-screen).
   const tabsRef = useRef(null);
@@ -942,11 +943,17 @@ export default function CRMPanel({ userId, listings = [], salesmen = [], initial
             HP Board
           </button>
         )}
+        {stories && (
+          <button className={`crm-tab${crmTab === 'stories' ? ' active' : ''}`} onClick={() => setCrmTab('stories')}>
+            Stories
+          </button>
+        )}
       </div>
       {crmTab === 'leads'    && <LeadsPage dealerId={userId} openLeadId={openLeadId} onOpenDoc={onOpenDoc} />}
       {crmTab === 'bookings' && <BookingsTab userId={userId} listings={listings} salesmen={salesmen} />}
       {crmTab === 'outreach' && <OutreachHub dealerId={userId} theme="plight" />}
       {crmTab === 'hp'       && hpBoard}
+      {crmTab === 'stories'  && stories}
     </div>
   );
 }

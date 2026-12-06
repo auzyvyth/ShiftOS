@@ -300,6 +300,23 @@ export default async function handler(req) {
   // Filter out any rows with no slug
   cars = cars.filter((c) => c.slug);
 
+  // Drevo Stories on a dealer's own site: /stories and each published story (only ones the buyer agreed to;
+  // get_dealer_stories already drops withdrawn, undone and private ones). A failure leaves them out.
+  if (subdomain) {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_dealer_stories`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_subdomain: subdomain }),
+      });
+      const stories = res.ok ? await res.json().catch(() => []) : [];
+      if (Array.isArray(stories) && stories.length) {
+        staticRoutes.push({ path: "/stories", changefreq: "weekly", priority: "0.6" });
+        for (const st of stories) if (st?.slug) staticRoutes.push({ path: `/stories/${st.slug}`, changefreq: "monthly", priority: "0.6" });
+      }
+    } catch { /* leave stories out */ }
+  }
+
   return new Response(buildSitemap(baseUrl, staticRoutes, cars, !!subdomain, agents), {
     status: 200,
     headers: {

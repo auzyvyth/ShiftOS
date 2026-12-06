@@ -46,6 +46,8 @@ import NotFoundPage from "./pages/NotFoundPage";
 // pulled the listing-form + drag-drop library onto the public landing page and
 // jammed first paint. Sibling CarDetailPage is already lazy for the same reason.
 const CarListingPage  = lazy(() => import("./pages/CarListingPage"));
+const StoryPage       = lazy(() => import("./pages/StoryPage"));
+const StoryConsentPage = lazy(() => import("./pages/StoryConsentPage"));
 const UsedCarsHubPage = lazy(() => import("./pages/UsedCarsHubPage"));
 const NewCarModelPage = lazy(() => import("./pages/NewCarModelPage"));
 const BrandLoanPage = lazy(() => import("./pages/BrandLoanPage"));
@@ -220,6 +222,9 @@ function App() {
           <Route path="/new-cars/:brand/:model" element={<NewCarModelPage />} />
           <Route path="/cars" element={<CarListingPage />} />
           <Route path="/cars/:slug" element={<CarDetailPage />} />
+          <Route path="/stories" element={<StoryPage />} />
+          <Route path="/stories/:slug" element={<StoryPage />} />
+          <Route path="/your-story" element={<StoryConsentPage />} />
           <Route path="/calculator" element={<CalculatorPage />} />
           <Route path="/kalkulator-loan/:brand" element={<BrandLoanPage />} />
           <Route path="/compare" element={<ComparePage />} />

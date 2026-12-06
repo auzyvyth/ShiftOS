@@ -51,6 +51,7 @@ const CarForm          = React.lazy(() => import("../components/CarForm"));
 const AddCarForm       = React.lazy(() => import("../components/AddCarForm"));
 import VerifyBadgePrompt from "../components/kyc/VerifyBadgePrompt";
 const CRMPanel         = React.lazy(() => import("./CRMPanel"));
+const StoriesTab       = React.lazy(() => import("../components/stories/StoriesTab"));
 const HeroSlidesPage   = React.lazy(() => import("./xdrive/HeroSlidesPage"));
 const LayoutEditor     = React.lazy(() => import("./dashboard/storefront/LayoutEditor"));
 // Storefront > Delivery photos: only once migration 20261121b is applied (DB_PHASE_C).
@@ -2467,6 +2468,11 @@ export default function DashboardPage() {
               hpBoard={tabAllowed('hp') ? (
                 <Suspense fallback={<div style={{ padding: 32, textAlign: 'center', color: '#6b7280', fontSize: 13 }}>Loading...</div>}>
                   <HPBoard dealerId={getDealerIdFromProfile(profile)} />
+                </Suspense>
+              ) : null}
+              stories={tabAllowed('storefront') ? (
+                <Suspense fallback={<div style={{ padding: 32, textAlign: 'center', color: '#6b7280', fontSize: 13 }}>Loading...</div>}>
+                  <StoriesTab />
                 </Suspense>
               ) : null}
             />
