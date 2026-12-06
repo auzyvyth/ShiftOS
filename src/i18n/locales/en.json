@@ -3285,6 +3285,19 @@
     "light": "Light",
     "dark": "Dark"
   },
+  "avatarCrop": {
+    "title": "Adjust your photo",
+    "hint": "Your photo is shown as a circle. Drag it to move, and zoom until your face sits inside the circle.",
+    "cancel": "Cancel",
+    "use": "Use this photo",
+    "saving": "Saving...",
+    "zoom": "Zoom",
+    "smaller": "Smaller",
+    "bigger": "Bigger",
+    "onPage": "This is how it shows on your page, in chat and on your cards.",
+    "small": "This photo is small, so it may look blurry. A bigger photo looks sharper.",
+    "failed": "Couldn't use this photo. Try another one."
+  },
   "heroPhoto": {
     "yourPhotoOnYourPage": "Your photo on your page",
     "theBigPhotoOfYou": "The big photo of you at the top of your page, the first thing buyers see. Stand in good light, waist up, against a plain wall. Your phone removes the background; nothing is uploaded until you save.",
