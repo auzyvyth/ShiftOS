@@ -1011,7 +1011,8 @@
       "zipSaved_other": "Saved {{count}} photos as zip",
       "zipFailed": "Couldn't build zip",
       "copyThisLink": "Copy this link",
-      "listingLiveTelegram": "Your listing is now live on Drevo!"
+      "listingLiveTelegram": "Your listing is now live on Drevo!",
+      "carSoldNoBooking": "This car is sold. Link another car to this buyer before booking a viewing."
     },
     "locked": {
       "leadsTitle": "Leads locked",
@@ -1463,7 +1464,8 @@
       "deleteListingBusy": "The server is busy right now. Nothing was changed, try again in a minute.",
       "saveContacted": "Could not save that as contacted",
       "setReminder": "Couldn't set the reminder. Try again.",
-      "network": "Network error"
+      "network": "Network error",
+      "carSoldNoBooking": "This car is sold. Link another car to this buyer before booking a viewing."
     },
     "rt": {
       "newEnquiry": "New enquiry!",

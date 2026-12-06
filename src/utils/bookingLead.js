@@ -15,6 +15,20 @@
 
 import { normalizePhone } from '../lib/phone.js';
 
+// A viewing can't be booked on a car that is gone. Sold = sold to someone;
+// archived = the seller deleted it. (The public booking form is stricter: it
+// takes 'available' only, car_listing_bookable in the DB.)
+const UNBOOKABLE = new Set(['sold', 'archived']);
+export const isCarBookable = (car) => !car || !UNBOOKABLE.has(car.status);
+
+// Reads the car's status fresh: the lead objects the panels hold do not all
+// carry it (Lite's lead select has no status). True = OK to book (or no car).
+export async function canBookCar(client, carId) {
+  if (!carId) return true;
+  const { data } = await client.from('car_listings').select('status').eq('id', carId).maybeSingle();
+  return isCarBookable(data);
+}
+
 const ORDER = ['new', 'contacted', 'viewing_booked', 'test_drive', 'negotiating', 'deposit_taken', 'won', 'closed_won'];
 const LOST = new Set(['lost', 'closed_lost']);
 

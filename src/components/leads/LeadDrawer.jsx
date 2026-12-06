@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '../../supabaseClient';
+import { canBookCar } from '../../utils/bookingLead.js';
 import LeadSourceBadge from './LeadSourceBadge';
 import PostSaleChecklist from '../postsale/PostSaleChecklist';
 import ChatSheet from '../chat/ChatSheet';
@@ -327,6 +328,10 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
   const handleAddAppt = async () => {
     const apptAt = localInputToIso(apptForm.appointment_date);
     if (!apptAt) return;
+    if (!(await canBookCar(supabase, lead.car_listing?.id || lead.car_listing_id))) {
+      toast.error('This car is sold. Link another car to this buyer before booking a viewing.');
+      return;
+    }
     setApptSaving(true);
     const { data, error } = await supabase.from('appointments').insert({
       dealer_id: lead.dealer_id,

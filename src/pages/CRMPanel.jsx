@@ -9,7 +9,7 @@ import { liveChannel } from "../lib/liveChannel";
 import PhoneInput from '../components/ui/PhoneInput';
 import { isValidMyPhone, MY_PHONE_ERROR } from '../lib/phone';
 import { localInputToIso } from "../utils/myDay";
-import { upsertLeadFromBooking } from "../utils/bookingLead";
+import { upsertLeadFromBooking, isCarBookable } from "../utils/bookingLead";
 import { premiumLight as PL } from "../theme/tokens";
 
 // ─── Shared style tokens (mirror DashboardPage) ────────────────────────────────
@@ -704,7 +704,7 @@ function BookingsTab({ userId, listings, salesmen }) {
                   className={lInputCls}
                 >
                   <option value="">Select listing...</option>
-                  {listings.map((l) => (
+                  {listings.filter(isCarBookable).map((l) => (
                     <option key={l.id} value={l.id}>
                       {l.brand} {l.model} {l.year}
                     </option>

@@ -1001,7 +1001,8 @@
       "zipSaved_other": "{{count}} gambar disimpan sebagai zip",
       "zipFailed": "Tak dapat bina fail zip",
       "copyThisLink": "Salin pautan ini",
-      "listingLiveTelegram": "Listing anda kini live di Drevo!"
+      "listingLiveTelegram": "Listing anda kini live di Drevo!",
+      "carSoldNoBooking": "Kereta ini sudah dijual. Pautkan kereta lain kepada pembeli ini sebelum menempah tontonan."
     },
     "locked": {
       "leadsTitle": "Lead dikunci",
@@ -1452,7 +1453,8 @@
       "deleteListingBusy": "Server sibuk sekarang. Tiada apa berubah, cuba lagi sebentar.",
       "saveContacted": "Tak dapat simpan sebagai dah dihubungi",
       "setReminder": "Tak dapat set reminder. Cuba lagi.",
-      "network": "Masalah rangkaian"
+      "network": "Masalah rangkaian",
+      "carSoldNoBooking": "Kereta ini sudah dijual. Pautkan kereta lain kepada pembeli ini sebelum menempah tontonan."
     },
     "rt": {
       "newEnquiry": "Ada pertanyaan baru!",

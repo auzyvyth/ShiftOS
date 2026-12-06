@@ -18,6 +18,7 @@ import { useTrackedRect } from "../hooks/useTrackedRect";
 import { isWonDealBlock, offerUndoSale, relistCar, reopenWonLeads } from "../utils/undoSale";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../supabaseClient";
+import { canBookCar } from "../utils/bookingLead.js";
 import { readHandoffTokens, clearHandoffTokens } from "../lib/authHandoff";
 import { routeForRole } from "../hooks/useRoleRedirect";
 import { isPremiumSalesman } from "../utils/salesmanPlan";
@@ -2940,6 +2941,7 @@ export default function SalesmanLite() {
     if (!lead || !sellerBookingDate) return;
     const dt = new Date(sellerBookingDate);
     if (isNaN(dt.getTime())) { toast.error(t("salesmanLite.toast.pickValidDateTime")); return; }
+    if (!(await canBookCar(supabase, lead.car_listing_id))) { toast.error(t("salesmanLite.toast.carSoldNoBooking")); return; }
     setSellerBookingSaving(true);
     // Move the lead into the booking stage (writes leads.stage + activity).
     await updateLeadStage(lead.id, "viewing_booked");

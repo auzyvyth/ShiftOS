@@ -15,6 +15,7 @@ import MyNewModels from "../components/newcar/MyNewModels";
 import { claimStoredInvite } from "../utils/invite";
 import { isWonDealBlock, offerUndoSale, relistCar, reopenWonLeads } from "../utils/undoSale";
 import { supabase } from "../supabaseClient";
+import { canBookCar } from "../utils/bookingLead.js";
 import { getDealerIdFromProfile } from "../hooks/useProfile";
 import { routeForRole } from "../hooks/useRoleRedirect";
 import useHandover from "../hooks/useHandover";
@@ -2605,7 +2606,8 @@ export default function SalesmanPremium() {
  if (!lead ||!sellerBookingDate) return;
  const dt = new Date(sellerBookingDate);
  if (isNaN(dt.getTime())) { toast.error(t("salesmanPremium.errors.pickDate")); return; }
- setSellerBookingSaving(true);
+ if (!(await canBookCar(supabase, lead.car_listing_id))) { toast.error(t("salesmanPremium.errors.carSoldNoBooking")); return; }
+    setSellerBookingSaving(true);
  await updateLeadStage(lead.id, "viewing_booked");
  const remindAt = new Date(dt.getTime() - 60 * 60 * 1000).toISOString();
  const { data: apptRow, error: apptErr } = await supabase
