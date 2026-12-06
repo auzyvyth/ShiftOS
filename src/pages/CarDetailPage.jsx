@@ -75,6 +75,8 @@ import useTenant, { isSubdomain, getStorefrontUrl } from "../hooks/useTenant";
 import { geranStatusLabel } from "../utils/trustDocs";
 import { trackEvent, getSlugFromURL } from "../utils/analytics";
 import { apiUrl } from "../utils/apiUrl";
+import { newWaRef, enquiryCarLink, waEnquiryMessage, leadPathFor, WA_REF_RE } from "../utils/enquiryLink";
+import { ROUTE_PROFILE_COLUMNS, isSellerRole } from "../hooks/useRoleRedirect";
 import { sellerWaUrl, hasWhatsApp, hasPhone } from "../utils/sellerWhatsApp";
 import { useMarketplaceTracking } from "../hooks/useMarketplaceTracking";
 import { calcMonthly } from "../utils/financing";
@@ -1236,6 +1238,30 @@ export default function CarDetailPage() {
     return () => { active = false; };
   }, []);
 
+  // WA-LINK-1: a seller tapping "Found on Drevo: ...?e=<ref>" in a buyer's WhatsApp lands here.
+  // Signed in as the seller of that lead -> open it in their CRM, marked contacted. Anyone else
+  // (the buyer, a stranger, signed out) stays on the car: the function returns nothing for them.
+  const waRefParam = (() => {
+    const v = new URLSearchParams(window.location.search).get("e");
+    return v && WA_REF_RE.test(v) ? v : null;
+  })();
+  const waRefDone = useRef(false);
+  useEffect(() => {
+    if (!waRefParam || !currentUserId || waRefDone.current) return;
+    waRefDone.current = true;
+    (async () => {
+      const { data: prof } = await supabase.from("profiles").select(ROUTE_PROFILE_COLUMNS).eq("id", currentUserId).maybeSingle();
+      if (!prof || !isSellerRole(prof.role) || prof.role === "buyer") return;
+      const { data, error } = await supabase.rpc("open_enquiry_ref", { p_ref: waRefParam });
+      if (error) { console.error("[open_enquiry_ref]", error.message); return; }
+      const row = Array.isArray(data) ? data[0] : data;
+      const path = row?.lead_id ? leadPathFor(prof, row.lead_id) : null;
+      if (!path) return;
+      toast.success(row.moved ? t("cdp.waLinkMarked") : t("cdp.waLinkOpened"));
+      navigate(path, { replace: true });
+    })();
+  }, [waRefParam, currentUserId]); // eslint-disable-line react-hooks/exhaustive-deps
+
   /* booking */
   const [form, setForm] = useState({
     name: "",
@@ -1884,7 +1910,16 @@ export default function CarDetailPage() {
     const enqPhone = isValidMyPhone(enquiryForm.phone) ? enquiryForm.phone : "";
     // Open WhatsApp immediately — must happen synchronously in the click handler
     // before any await, otherwise popup blockers will intercept window.open.
-    const message = `Hi, I'm ${enquiryForm.name}. I'm interested in the ${car.brand} ${car.model}${(newCarVariant?.variant || car.variant) ? " " + (newCarVariant?.variant || car.variant) : ""}${priceHidden ? "" : ` listed at RM ${shownPrice?.toLocaleString()}`}.`;
+    // WA-LINK-1: the message ends with "Found on Drevo: <car link>?e=<ref>", so the seller sees
+    // where the buyer came from, and tapping it (signed in) opens this lead and marks it contacted.
+    const waRef = newWaRef();
+    const message = waEnquiryMessage({
+      name: enquiryForm.name,
+      car,
+      variant: newCarVariant?.variant || car.variant,
+      priceText: priceHidden ? "" : `RM ${shownPrice?.toLocaleString()}`,
+      link: enquiryCarLink(car, waRef),
+    });
     // A targeted enquiry ("Chat with <agent>") must reach THAT agent, not the
     // dealer's main line that buildWaUrl would otherwise prefer. Neither number
     // is in the page (CDP-3): /api/wa resolves it for this car on tap, the
@@ -1938,6 +1973,7 @@ export default function CarDetailPage() {
         // row and resolved DB-side by enquiry_to_lead -> resolve_lead_salesman.
         refSlug: target?.slug || getRef() || car.salesman_slug || null,
         token: enquiryToken,
+        waRef,
       }),
     }).catch((err) => console.error("[handleEnquirySubmit] fetch error:", err));
     setEnquiryToken(null);

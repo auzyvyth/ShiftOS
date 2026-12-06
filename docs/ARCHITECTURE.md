@@ -115,6 +115,8 @@ flowchart TD
 
   W & E & BK & CH & FM --> R --> L
   MAN --> L
+  E -.->|"message ends Found on Drevo + car link ?e=ref;<br/>the seller taps it signed in"| OE{{"open_enquiry_ref()<br/>opens the lead in their CRM,<br/>new → contacted"}}
+  OE --> L
 
   L -->|dealer-side win at a price<br/>close_deal_at_price| G{{"over the dealer's<br/>discount limit?"}}
   G -->|yes| PA[("deal_price_approvals<br/>pending → dealer / manager<br/>decide_deal_price")]

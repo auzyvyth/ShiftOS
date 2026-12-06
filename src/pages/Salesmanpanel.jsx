@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useLeadParam } from "../hooks/useLeadParam";
 import { useModalHistory } from '../hooks/useModalHistory';
 import { suggestCommission } from "../utils/commission";
 import { createPortal } from "react-dom";
@@ -476,6 +477,10 @@ export default function SalesmanPanel() {
 
  // CRM pipeline state
  const [drawerLeadId, setDrawerLeadId] = useState(null);
+ // WA-LINK-1: ?lead= from the Drevo link in WhatsApp. Kept in a ref too: the hook takes it off the
+ // address at once, and the Premium hand-over below runs only after the profile loads.
+ const pendingLeadRef = useRef(null);
+ useLeadParam((id) => { pendingLeadRef.current = id; setActiveTab("leads"); setDrawerLeadId(id); });
  useModalHistory(!!drawerLeadId, () => setDrawerLeadId(null));
  const [drawerHandoverOpen, setDrawerHandoverOpen] = useState(false);
  const [dealSheetBusyId, setDealSheetBusyId] = useState(null);
@@ -727,7 +732,9 @@ export default function SalesmanPanel() {
  // LINKED-PREMIUM: a device that opted in (/salesman?linked=1 or /salesman-premium?linked=1)
  // gets the new Premium panel; it stays opted in until ?linked=0.
  if (linkedPremiumOptedIn() && isPremiumSalesman(profileData)) {
- navigate('/salesman-premium', { replace: true });
+ // Carry a ?lead= (the Drevo link in WhatsApp) over to the Premium panel.
+ const leadQ = pendingLeadRef.current;
+ navigate(leadQ ? `/salesman-premium/leads?lead=${encodeURIComponent(leadQ)}` : '/salesman-premium', { replace: true });
  return;
  }
 
