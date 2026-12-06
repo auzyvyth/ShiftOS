@@ -70,7 +70,15 @@
 > And before building: confirm what prod actually serves (Vercel deployment
 > with `target: production`), not just that `git status` says clean.
 
-## STORIES-1: Drevo Stories, a won deal becomes a page on the dealer's own site (owner, 2026-12-05/06, was an idea) - built, on staging, migration QUEUED
+## CRM-FLOW-1: make a lead move 1-2-3 (owner, 2026-12-06) - NEXT, audit done, nothing built
+Full findings + fix order: `docs/CRM_FLOW_AUDIT.md`. Owner asked the next agent to work on it. One item per session.
+- [ ] #7 Missed follow-ups: on "This week" + today's agenda, plus a reminder push (48 of 48 follow-up dates overdue, nothing reads them)
+- [ ] #2 + #3 Booking a viewing / typing a deposit moves the stage (DB trigger, not per client)
+- [ ] #1 Lead panel (`LeadDrawer.jsx`) in real order: appointments, trade-in, deal, deposit, loan, handover
+- [ ] #5 + #4 One loan record for dealer + salesman; Won needs deposit + approved loan or cash (migration; owner calls listed in the doc)
+- [ ] #6 Drop the lead-panel JPJ box; the handover step is the one record
+
+## STORIES-1: Drevo Stories, a won deal becomes a page on the dealer's own site (owner, 2026-12-05/06, was an idea) - built, on staging, migration APPLIED 2026-12-06
 **Dealers only.** `<sub>.drevo.my/stories/<slug>` + `/stories`. Scope + rules: `docs/DREVO_STORIES_SCOPE.md`; mockup `docs/mockups/drevo-stories/`.
 Four hard gates (DB re-checks on publish, `dealer_story_publish`): real won deal on a sold car; 3+ usable photos + 200+ chars of the dealer's own words (no phone,
 price or claim, not copied from their other stories); 2+ record-backed sections (inspection grades / repair costs / handover steps); the BUYER said yes on their
