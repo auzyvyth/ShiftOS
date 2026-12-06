@@ -5082,6 +5082,7 @@
     "errBrand": "Pilih jenama yang anda jual",
     "errExists": "Akaun dengan e-mel ini sudah wujud. Sila log masuk.",
     "errName": "Nama penuh diperlukan",
+    "errSession": "Log masuk anda telah tamat, tiada apa yang hilang. Membawa anda log masuk semula...",
     "errPhotoRead": "Gambar itu tidak dapat dibaca. Cuba yang lain.",
     "errPhotoType": "Sila pilih gambar (JPG atau PNG).",
     "errPwMismatch": "Kata laluan tidak sepadan.",

@@ -455,6 +455,28 @@ export default function SalesmanOnboarding() {
   // one place is the step-by-step "Get verified" flow in the panel's Profile
   // settings (src/components/kyc/GetVerifiedFlow.jsx). Full name is still
   // saved here (it's their display identity, low-sensitivity).
+  // The save below runs as whoever the browser is logged in as RIGHT NOW. If the login was
+  // lost since the page opened (email-confirm round trip, in-app browser, cleared storage),
+  // the request goes out anonymous and the database answers "row-level security" (seen
+  // 2026-12-06: five 401s in a row for one real signup). Check first, try one quiet
+  // refresh, else send them to sign in again with a plain message.
+  const ensureLogin = async () => {
+    let { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      const r = await supabase.auth.refreshSession();
+      session = r.data?.session || null;
+    }
+    if (!session || session.user?.is_anonymous || (userId && session.user.id !== userId)) {
+      const e = new Error('login_lost');
+      e.loginLost = true;
+      throw e;
+    }
+  };
+  const onLoginLost = () => {
+    setErr(t('signup.errSession'));
+    setTimeout(() => navigate('/login', { replace: true }), 2500);
+  };
+
   const skipIdentity = async () => {
     setErr('');
     if (!form.fullName.trim()) { setErr(t('signup.errName')); return; }
@@ -462,6 +484,7 @@ export default function SalesmanOnboarding() {
     setLoading(true);
     try {
       if (userId) {
+        await ensureLogin();
         const { error } = await supabase.from('profiles').upsert({
           id: userId,
           full_name: form.fullName.trim(),
@@ -473,7 +496,8 @@ export default function SalesmanOnboarding() {
       }
       setStep(3);
     } catch (e) {
-      setErr(e.message);
+      if (e.loginLost || /row-level security/i.test(e.message || '')) onLoginLost();
+      else setErr(e.message);
     } finally {
       setLoading(false);
     }
@@ -524,6 +548,7 @@ export default function SalesmanOnboarding() {
     }
     setLoading(true);
     try {
+      await ensureLogin();
       const { error } = await supabase.from('profiles').upsert({
         id: userId,
         email: userEmail,
@@ -598,7 +623,8 @@ export default function SalesmanOnboarding() {
     } catch (e) {
       // Someone took the handle between the check and this save: back to the
       // handle step with a plain message, never the raw constraint name.
-      if (/profiles_slug_unique/.test(e.message || '')) {
+      if (e.loginLost || /row-level security/i.test(e.message || '')) onLoginLost();
+      else if (/profiles_slug_unique/.test(e.message || '')) {
         setSlugTaken(true); setSlugCheckedFor(form.slug); setStep(4);
         setErr(t('signup.errTaken'));
       } else setErr(e.message);
