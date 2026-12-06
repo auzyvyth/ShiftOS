@@ -3300,6 +3300,19 @@
     "light": "Terang",
     "dark": "Gelap"
   },
+  "avatarCrop": {
+    "title": "Laraskan gambar anda",
+    "hint": "Gambar anda dipaparkan sebagai bulatan. Seret untuk alih, dan zum sehingga muka anda berada dalam bulatan.",
+    "cancel": "Batal",
+    "use": "Guna gambar ini",
+    "saving": "Menyimpan...",
+    "zoom": "Zum",
+    "smaller": "Lebih kecil",
+    "bigger": "Lebih besar",
+    "onPage": "Beginilah ia dipaparkan di page anda, dalam chat dan pada kad anda.",
+    "small": "Gambar ini kecil, jadi mungkin kelihatan kabur. Gambar yang lebih besar lebih jelas.",
+    "failed": "Gambar ini tidak dapat digunakan. Cuba yang lain."
+  },
   "heroPhoto": {
     "yourPhotoOnYourPage": "Gambar anda pada page anda",
     "theBigPhotoOfYou": "Gambar besar anda di atas page, perkara pertama yang pembeli nampak. Berdiri di tempat cerah, dari pinggang ke atas, di depan dinding kosong. Telefon anda buang latar belakang; tiada apa dimuat naik sehingga anda simpan.",

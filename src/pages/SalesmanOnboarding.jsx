@@ -19,7 +19,7 @@ import { SALESMAN_PREMIUM_FEATURES } from '../utils/plans';
 import { isInAppBrowser, GOOGLE_IN_APP_MESSAGE } from '../utils/installPrompt';
 import PhoneInput from '../components/ui/PhoneInput';
 import { toPlus60, isValidMyPhone } from '../lib/phone';
-import { compressImageFile } from '../utils/compressImage';
+import AvatarCropper from '../components/premium/AvatarCropper';
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700&display=swap');
@@ -188,6 +188,7 @@ export default function SalesmanOnboarding() {
   const [showPw, setShowPw] = useState(false);
   // Optional profile photo, picked on the last step and uploaded only when the page is created.
   const [avatarBlob, setAvatarBlob] = useState(null);
+  const [avatarCrop, setAvatarCrop] = useState(null); // the picked File while the cropper is open
   const [avatarPreview, setAvatarPreview] = useState('');
   const avatarInput = useRef(null);
   const [form, setForm] = useState({
@@ -509,11 +510,12 @@ export default function SalesmanOnboarding() {
     if (!file) return;
     if (!file.type.startsWith('image/')) { setErr(t('signup.errPhotoType')); return; }
     setErr('');
-    try {
-      const blob = await compressImageFile(file, { maxDim: 800 });
-      setAvatarBlob(blob);
-      setAvatarPreview((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(blob); });
-    } catch { setErr(t('signup.errPhotoRead')); }
+    setAvatarCrop(file); // AVATAR-SQUARE: the cropper opens first; the square is kept when they accept it
+  };
+  const acceptAvatar = (blob) => {
+    setAvatarBlob(blob);
+    setAvatarPreview((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(blob); });
+    setAvatarCrop(null);
   };
 
   const checkSlug = async (slug) => {
@@ -952,6 +954,7 @@ export default function SalesmanOnboarding() {
                     </button>
                   </div>
                   <input ref={avatarInput} type="file" accept="image/*" onChange={pickAvatar} style={{ display: 'none' }} />
+                  {avatarCrop && <AvatarCropper file={avatarCrop} theme="light" onApply={acceptAvatar} onCancel={() => setAvatarCrop(null)} />}
                 </div>
                 {/* Public: this is the page header, the Google title and the advisor
                     list. People typed their HOME here (owner, 2026-10-23), so it
