@@ -15,8 +15,7 @@ import HeroVideo from "./HeroVideo";
 import HotDeals from "./HotDeals";
 import Inventory from "./Inventory";
 import HowItWorks from "./HowItWorks";
-import Contact from "./Contact";
-import ContactPanel from "./ContactPanel"; // Get in touch B: eager too, it carries id="contact"
+import ContactPanel from "./ContactPanel"; // Get in touch: eager, it carries id="contact"
 
 const About = lazy(() => import("./About"));
 const Reviews = lazy(() => import("./Reviews"));
@@ -91,7 +90,7 @@ export const SECTION_VERSIONS = {
   team: { a: Team },
   faq: { a: Faq },
   visit: { a: Visit },
-  contact: { a: Contact, b: ContactPanel },
+  contact: { a: ContactPanel, b: ContactPanel }, // one look; a saved "b" (staging, 2026-12-05) draws it too
 };
 
 // What cleanLayout may keep, as plain data (the editor reads it without this file).

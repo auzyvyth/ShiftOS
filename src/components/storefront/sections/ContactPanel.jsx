@@ -1,15 +1,45 @@
-// "Get in touch", version B "Panel" (owner, 2026-12-05: "the bottom section needs a redesign").
-// Version A stacked four equal buttons over four cards. B is ONE decision: a deep panel in the
+// "Get in touch" (owner, 2026-12-05: "the bottom section needs a redesign"; 2026-12-06: the old
+// "Buttons and cards" look is gone, every site gets this one, saved "a" and "b" alike). It was four
+// equal buttons over four cards. This is ONE decision: a deep panel in the
 // darkest shade of the dealer's colour (--sf-deep) with the dealer's own title and line
 // (storefront_cta), ONE WhatsApp button, then quiet text links (browse, trade-in, loan) and the
 // phone. Address and hours show here only when the Visit us section is off (ctx.visitOn), so the
 // page never says them twice. Keeps id="contact" (header links scroll to it).
 import { Link } from "react-router-dom";
-import { MessageCircle, ArrowRight, Phone, MapPin, Clock, Facebook, Instagram, Music2 } from "lucide-react";
+import { MessageCircle, ArrowRight, Phone, Mail, MapPin, Clock, Facebook, Instagram, Music2 } from "lucide-react";
+import { supabase } from "../../../supabaseClient";
+import { buildWaUrl } from "../../../hooks/useCTAContext";
 import { storefrontCta } from "../../../utils/storefrontCopy";
-import { contactWaHref, logHomeEnquiry } from "./Contact";
 import { FadeIn } from "./ui";
 import { wrap, accentOf } from "./shared";
+
+// The dealer's OWN WhatsApp (their storefront, CDP-3's one exception) and the enquiry row a tap leaves.
+function contactWaHref(ctaCtx, tenant, siteName) {
+  return (
+    buildWaUrl(
+      ctaCtx.type !== "loading" ? ctaCtx : { type: "listing", profile: null, ref: null },
+      tenant?.whatsapp_number,
+      ctaCtx.type === "salesman"
+        ? `Hi, I need help finding a car — via ${ctaCtx.ref}`
+        : `Hi ${siteName}, I need help finding a car`,
+    ) || "#"
+  );
+}
+function logHomeEnquiry(tenant) {
+  supabase
+    .from("whatsapp_enquiries")
+    .insert({
+      dealer_id: tenant?.id || null,
+      listing_id: null,
+      buyer_name: null,
+      buyer_phone: null,
+      buyer_message: `General enquiry from homepage CTA`,
+      source: "homepage_cta",
+      status: "new",
+    })
+    .then(() => {});
+}
+
 
 export default function ContactPanel({ tenant, siteName, carsBase, ctaCtx, onTradeIn, onLoanCheck, visitOn }) {
   const cta = storefrontCta(tenant?.storefront_cta);
@@ -24,6 +54,7 @@ export default function ContactPanel({ tenant, siteName, carsBase, ctaCtx, onTra
   ].filter(Boolean);
   const facts = [
     tel && { icon: Phone, label: tenant.phone, href: `tel:${tel}` },
+    tenant?.email && { icon: Mail, label: tenant.email, href: `mailto:${tenant.email}` },
     addr && { icon: MapPin, label: addr, href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr)}`, ext: true },
     hours && { icon: Clock, label: hours },
   ].filter(Boolean);
@@ -54,7 +85,7 @@ export default function ContactPanel({ tenant, siteName, carsBase, ctaCtx, onTra
         .cp-link:hover { text-decoration-color: #fff; }
         .cp-side { display: grid; gap: 14px; }
         .cp-f { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.55; color: rgba(255,255,255,0.88);
-          text-decoration: none; white-space: pre-line; }
+          text-decoration: none; white-space: pre-line; overflow-wrap: anywhere; }
         .cp-f svg { flex-shrink: 0; margin-top: 3px; opacity: .8; }
         .cp-soc { display: flex; gap: 10px; margin-top: 6px; }
         .cp-soc a { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff;
