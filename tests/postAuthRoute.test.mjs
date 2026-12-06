@@ -68,6 +68,12 @@ is('premium rep mid-signup keeps premium tier',
    r({ role: 'salesman', plan: 'salesman_full', onboarding_complete: false }), { url: '/salesman-onboarding/premium', hard: false });
 is('premium hint from signup metadata wins over lite plan',
    r({ role: 'salesman', plan: 'salesman_lite', onboarding_complete: false }, { premiumHint: true }), { url: '/salesman-onboarding/premium', hard: false });
+is('plain /login (no hint passed) still reads the chosen tier from the session',
+   r({ role: 'salesman', plan: 'salesman_lite', onboarding_complete: false },
+     { session: { ...session, user: { user_metadata: { tier: 'premium' } } } }), { url: '/salesman-onboarding/premium', hard: false });
+is('a lite signup with metadata tier lite stays lite',
+   r({ role: 'salesman', plan: 'salesman_lite', onboarding_complete: false },
+     { session: { ...session, user: { user_metadata: { tier: 'lite' } } } }), { url: '/salesman-onboarding/lite', hard: false });
 is('dealer with subdomain on a preview stays on the preview',
    r({ role: 'dealer', subdomain: 'acme' }), { url: '/dashboard', hard: false });
 
