@@ -100,7 +100,11 @@ export function resolvePostAuthRoute(profile, { session = null, buyerHome = "/ac
     // they picked; without it the wizard defaults to Lite and silently
     // downgrades a Premium signup.
     if (profile.onboarding_complete === false) {
-      const premium = premiumHint || profile.plan === "salesman_full";
+      // The tier they chose at signup travels on the account (user_metadata). Read it
+      // here too: /login, password reset and the setup page never passed premiumHint,
+      // so a Premium signup that signed in again was walked through the LITE wizard and
+      // saved as Lite (seen 2026-12-06).
+      const premium = premiumHint || session?.user?.user_metadata?.tier === "premium" || profile.plan === "salesman_full";
       return { url: `/salesman-onboarding/${premium ? "premium" : "lite"}`, hard: false };
     }
     const home = routeForProfile(profile); // /salesman, /salesman-premium or /salesman-lite
