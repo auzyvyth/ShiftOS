@@ -9,6 +9,7 @@ import { liveChannel } from "../lib/liveChannel";
 import PhoneInput from '../components/ui/PhoneInput';
 import { isValidMyPhone, MY_PHONE_ERROR } from '../lib/phone';
 import { localInputToIso } from "../utils/myDay";
+import { upsertLeadFromBooking } from "../utils/bookingLead";
 import { premiumLight as PL } from "../theme/tokens";
 
 // ─── Shared style tokens (mirror DashboardPage) ────────────────────────────────
@@ -233,10 +234,23 @@ function BookingsTab({ userId, listings, salesmen }) {
     }
   };
 
+  // A confirmed viewing is a pipeline lead: create it, or move the buyer's
+  // existing lead to "Viewing booked" (src/utils/bookingLead.js). The booking
+  // itself is already saved, so a lead failure only warns.
+  const syncLead = async (b) => {
+    const r = await upsertLeadFromBooking(supabase, b, userId);
+    if (r.error) { console.error("[BookingsTab] lead:", r.error); toast.error("Booking confirmed, but it could not be added to Leads."); return; }
+    if (r.leadId && r.leadId !== b.lead_id) setBookings((p) => p.map((a) => (a.id === b.id ? { ...a, lead_id: r.leadId } : a)));
+    if (r.action === "created") toast.success("Added to Leads at Viewing booked");
+    else if (r.action === "moved") toast.success("Lead moved to Viewing booked");
+  };
+
   const updateStatus = async (id, status) => {
     const { error } = await supabase.from("appointments").update({ status }).eq("id", id);
     if (error) { toast.error("Could not update the booking. Try again."); return; }
+    const booking = bookings.find((b) => b.id === id);
     setBookings((p) => p.map((b) => (b.id === id ? { ...b, status } : b)));
+    if (status === "confirmed" && booking) await syncLead(booking);
   };
 
   const StatusBadge = ({ status }) => {
@@ -303,11 +317,13 @@ function BookingsTab({ userId, listings, salesmen }) {
   const doReschedule = async (b) => {
     if (!rescheduleDate) return;
     const newDate = new Date(rescheduleDate);
-    await supabase.from("appointments").update({ appointment_date: newDate.toISOString(), status: "confirmed", remind_at: null }).eq("id", b.id);
+    const { error } = await supabase.from("appointments").update({ appointment_date: newDate.toISOString(), status: "confirmed", remind_at: null }).eq("id", b.id);
+    if (error) { toast.error("Could not reschedule. Try again."); return; }
     setBookings(p => p.map(a => a.id === b.id ? { ...a, appointment_date: newDate.toISOString(), status: "confirmed" } : a));
     setRescheduleAptId(null);
     setRescheduleDate("");
     toast.success("Rescheduled ✓");
+    await syncLead(b);
   };
 
   const renderBookingRow = (b) => {

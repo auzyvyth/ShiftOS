@@ -87,7 +87,7 @@ serve(async (req) => {
 
     const { data: thread } = await db
       .from("chat_threads")
-      .select("buyer_label, listing:listing_id(brand, model, year, variant, mileage, transmission, colour, selling_price)")
+      .select("listing:listing_id(brand, model, year, variant, mileage, transmission, colour, selling_price)")
       .eq("id", threadId).single();
 
     // REDACTED VIEW ONLY. chat_messages_ai has no `body` column.
@@ -139,8 +139,10 @@ serve(async (req) => {
       ? `The salesman asks: "${question || "What should I do with this one?"}"`
       : `Draft the salesman's next reply.`;
 
+    // The buyer's name / email (chat_threads.buyer_label) is deliberately NOT
+    // sent: the privacy policy says the AI sees chat text with contact details
+    // removed, and a name is personal data the draft does not need.
     const prompt = `Car being discussed: ${carLine}
-Buyer shows as: ${thread?.buyer_label || "a guest"}
 
 Conversation so far:
 ${transcript}

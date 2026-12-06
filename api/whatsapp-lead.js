@@ -12,6 +12,7 @@
 // optional: a script called the RPC straight from /rest/v1.
 
 import { createClient } from '@supabase/supabase-js';
+import { opsAlert } from '../lib/opsAlert.js';
 import { verifyTurnstile, clientIp } from '../lib/turnstile.js';
 import { applyCors } from '../lib/cors.js';
 import { normalizePhone, isValidMyPhone } from '../src/lib/phone.js';
@@ -87,6 +88,9 @@ export default async function handler(req, res) {
     // rate_limited (DB flood cap) and other RPC errors are non-fatal to the UX —
     // the chat is already open. Log and return a soft failure.
     console.error('[api/whatsapp-lead]', error.message);
+    // The buyer never sees this, so the owner must: a lost lead was silent.
+    await opsAlert(supabase, 'err:lead_whatsapp',
+      `WhatsApp lead NOT saved\n${/rate_limited/.test(error.message) ? 'Seller hit the 40 leads/hour cap' : 'Database error'}: ${error.message}\nDealer ${realDealerId}`);
     return res.status(200).json({ success: false, softError: error.message });
   }
 
