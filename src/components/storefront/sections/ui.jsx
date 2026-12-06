@@ -184,9 +184,18 @@ const CSS = `
         .sec-eyebrow::before, .sfv-eyebrow::before {
           content: ''; display: inline-block; flex-shrink: 0; width: 44px; height: 2px; background: var(--sf-accent, #DC2626);
         }
+        /* The mark before every section label: two short slanted bars, a racing stripe (owner,
+           2026-12-06: "automotive, premium, trusted without trying too hard"). One rule for every
+           eyebrow class; ":root" lifts it over the line each section file draws for itself. */
+        :root .sec-eyebrow::before, :root .sfv-eyebrow::before,
+        :root .icl-eyebrow::before, :root .icl-eyebrow::after, :root .wyc-eyebrow::before, :root .wyc-eyebrow::after {
+          content: ''; display: inline-block; flex-shrink: 0; width: 26px; height: 9px; transform: skewX(-24deg);
+          background: linear-gradient(90deg, var(--sf-accent, #DC2626) 0 38%, transparent 38% 62%, var(--sf-accent, #DC2626) 62% 100%);
+        }
         .sec-eyebrow.red, .sec-eyebrow.green { color: var(--sf-accent-text, #DC2626); }
         .sec-eyebrow.red::before, .sec-eyebrow.green::before { background: var(--sf-accent, #DC2626); }
-        @media (max-width: 480px) { .sec-eyebrow::before, .sfv-eyebrow::before { width: 24px; } }
+        @media (max-width: 480px) { :root .sec-eyebrow::before, :root .sfv-eyebrow::before,
+          :root .icl-eyebrow::before, :root .icl-eyebrow::after, :root .wyc-eyebrow::before, :root .wyc-eyebrow::after { width: 22px; } }
 
         /* Heading font: the dealer's pick (storefrontLayout.js FONTS). HomePage sets the --sf-head-*
            values only for a pick other than Modern, so each fallback here IS the Modern look. */
@@ -301,20 +310,31 @@ const CSS = `
            as a word = --sf-accent-text (dark), buttons = --sf-accent (main). Text stays near-black. */
         /* Car card prices on the home page: the dealer's colour as a word (one solid shade), not the marketplace crimson. */
         .sc-price.xd-crimson-text { background: var(--sf-price, var(--xd-crimson)); -webkit-background-clip: text; background-clip: text; }
-        .sfd-tint { background: var(--sf-bg2, #0F0F11); }
+        /* Tinted band: faint slanted speed lines in the top right corner, fading out. */
+        .sfd-tint { background: var(--sf-bg2, #0F0F11); position: relative; overflow: hidden; }
+        .sfd-tint::before { content: ''; position: absolute; top: 0; right: 0; width: min(560px, 70%); height: 100%; pointer-events: none;
+          background: repeating-linear-gradient(115deg, transparent 0 22px, var(--sf-border, rgba(255,255,255,0.06)) 22px 23px);
+          -webkit-mask-image: radial-gradient(120% 90% at 100% 0%, #000 0%, transparent 62%); mask-image: radial-gradient(120% 90% at 100% 0%, #000 0%, transparent 62%); }
+        .sfd-tint > * { position: relative; }
         .sfd-plain { background: var(--sf-bg, #0C0C0E); }
         .sfd-head { max-width: 680px; margin: 0 0 36px; }
         .sfd-head.c { margin: 0 auto 36px; text-align: center; }
         .sfd-head.c .sfv-eyebrow { justify-content: center; }
-        .sfd-card { background: var(--sf-card, #111113); border: 1px solid var(--sf-border, rgba(255,255,255,0.08)); border-radius: 14px; }
-        .sfd-well { flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+        .sfd-card { background: var(--sf-card, #111113); border: 1px solid var(--sf-border, rgba(255,255,255,0.08)); border-radius: 10px; }
+        /* A card that is a link: a line in the accent runs along its bottom edge on hover. */
+        a.sfd-card { position: relative; overflow: hidden; }
+        a.sfd-card::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--sf-accent, #DC2626);
+          transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+        a.sfd-card:hover::after, a.sfd-card:focus-visible::after { transform: scaleX(1); }
+        @media (prefers-reduced-motion: reduce) { a.sfd-card::after { transition: none; } }
+        .sfd-well { flex-shrink: 0; width: 44px; height: 44px; border-radius: 8px; display: grid; place-items: center;
           background: var(--sf-tint, rgba(255,255,255,0.06)); color: var(--sf-accent-text, #F87171); }
         .sfd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px;
-          border-radius: 10px; border: 1px solid var(--sf-accent, #DC2626); background: var(--sf-accent, #DC2626); color: var(--sf-on-accent, #fff);
+          border-radius: 8px; border: 1px solid var(--sf-accent, #DC2626); background: var(--sf-accent, #DC2626); color: var(--sf-on-accent, #fff);
           font: 600 15px 'Outfit', sans-serif; text-decoration: none; cursor: pointer; transition: background .2s, border-color .2s; }
         .sfd-btn:hover { background: var(--sf-accent-hover, #B91C1C); border-color: var(--sf-accent-hover, #B91C1C); }
         .sfd-btn2 { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px;
-          border-radius: 10px; border: 1px solid var(--sf-border, rgba(255,255,255,0.14)); background: var(--sf-card, transparent);
+          border-radius: 8px; border: 1px solid var(--sf-border, rgba(255,255,255,0.14)); background: var(--sf-card, transparent);
           color: var(--sf-text, #F0F0F0); font: 600 15px 'Outfit', sans-serif; text-decoration: none; cursor: pointer; }
         .sfd-btn2:hover { border-color: var(--sf-accent, #DC2626); }
         .sfd-word { color: var(--sf-accent-text, #F87171); }

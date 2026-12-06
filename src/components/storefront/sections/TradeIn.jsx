@@ -20,8 +20,10 @@ export default function TradeIn({ tenant, onTradeIn }) {
         @media (min-width: 900px) { .ti { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; } }
         .ti-steps { display: grid; gap: 12px; }
         .ti-s { display: flex; gap: 16px; align-items: flex-start; padding: 18px 20px; }
-        .ti-n { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
-          background: var(--sf-tint, rgba(255,255,255,0.06)); color: var(--sf-accent-text, #F87171); font-weight: 800; font-size: 15px; }
+        /* Step numbers as large figures in the accent, like a spec sheet (an outline was tried:
+           the heavy font's digits overlap themselves). */
+        .ti-n { flex-shrink: 0; min-width: 48px; padding-top: 2px; font: 700 32px/1 'Outfit', sans-serif; letter-spacing: -.02em;
+          color: var(--sf-accent, #DC2626); font-variant-numeric: tabular-nums; }
         .ti-t { font-size: 16px; font-weight: 700; color: var(--sf-text, #F0F0F0); margin: 6px 0 4px; }
         .ti-d { font-size: 14px; line-height: 1.55; color: var(--sf-muted, rgba(255,255,255,0.62)); margin: 0; }
       `}</style>
@@ -40,7 +42,7 @@ export default function TradeIn({ tenant, onTradeIn }) {
           <div className="ti-steps">
             {STEPS.map((s, i) => (
               <div key={s.t} className="sfd-card ti-s">
-                <span className="ti-n">{i + 1}</span>
+                <span className="ti-n" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
                 <div>
                   <p className="ti-t">{s.t}</p>
                   <p className="ti-d">{s.d}</p>
