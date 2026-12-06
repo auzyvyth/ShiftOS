@@ -3331,7 +3331,7 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
-- **IDEA-55: automatic dealer workflow, not a manual DMS (owner 2026-12-06, from the Chew Used Car pilot plan).**
+- **IDEA-56: automatic dealer workflow, not a manual DMS (owner 2026-12-06, from the Chew Used Car pilot plan).**
   Why: the dealer dashboard records work staff still do by hand. Idea = Drevo does the repeat work around a sale (enquiry intake,
   answers from live stock, viewing booking, handover checklist chasing, ad content) and a person only does the human parts.
   Most pieces already exist: `ai-proxy`, `chat-assist`, `scheduled_nudges` + `fire_due_nudges()`, `create_lead_from_whatsapp`,
