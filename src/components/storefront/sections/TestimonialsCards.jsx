@@ -25,7 +25,7 @@ export default function TestimonialsCards({ tenant }) {
   return (
     <section className="tsc" style={{ "--sf-accent": accentOf(tenant) }}>
       <style>{`
-        .tsc { background: radial-gradient(ellipse at 70% 0%, #24262C 0%, #121317 60%); color: #fff; padding: 72px 0; }
+        .tsc { background: var(--sf-deep, radial-gradient(ellipse at 70% 0%, #24262C 0%, #121317 60%)); color: #fff; padding: 72px 0; }
         .tsc-wrap { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
         .tsc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 0 0 32px; }
         .tsc-eyebrow { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; font-size: 12px; font-weight: 700;

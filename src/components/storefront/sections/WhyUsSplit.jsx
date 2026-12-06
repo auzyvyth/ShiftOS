@@ -47,23 +47,23 @@ export default function WhyUsSplit({ tenant, siteName }) {
   return (
     <section className={`wyc${photo ? " has-photo" : ""}${long ? " is-long" : ""}`} style={{ "--sf-accent": accentOf(tenant) }}>
       <style>{`
-        .wyc { position: relative; overflow: hidden; background: #F4F2F0; color: #14151A; }
+        .wyc { position: relative; overflow: hidden; background: var(--sf-bg2, #F4F2F0); color: var(--sf-text, #14151A); }
         .wyc-photo { position: absolute; top: 0; right: 0; bottom: 0; width: 52%; }
         .wyc-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-        .wyc-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #F4F2F0 0%, rgba(244,242,240,0) 30%); }
+        .wyc-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--sf-bg2, #F4F2F0) 0%, transparent 30%); }
         .wyc-in { position: relative; max-width: 1280px; margin: 0 auto; padding: 72px 20px; }
         .wyc.has-photo .wyc-copy { max-width: 46%; }
         .wyc-eyebrow { display: inline-flex; align-items: center; gap: 14px; margin: 0 0 12px; font-size: 12px; font-weight: 700;
-          letter-spacing: 0.22em; text-transform: uppercase; color: color-mix(in srgb, var(--sf-accent) 72%, #000); }
+          letter-spacing: 0.22em; text-transform: uppercase; color: var(--sf-accent-text, color-mix(in srgb, var(--sf-accent) 72%, #000)); }
         .wyc-eyebrow::before, .wyc-eyebrow::after { content: ""; width: 44px; height: 2px; background: var(--sf-accent); }
         .wyc-title { font-family: var(--sf-font-head, 'Outfit', sans-serif); font-weight: var(--sf-head-weight, 800); text-transform: var(--sf-head-case, none);
           font-size: calc(clamp(1.9rem, 3.8vw, 3rem) * var(--sf-head-scale, 1)); letter-spacing: var(--sf-head-track, -0.025em); line-height: 1.1; margin: 0 0 28px; }
-        .wyc-title span { display: block; color: color-mix(in srgb, var(--sf-accent) 72%, #000); }
+        .wyc-title span { display: block; color: var(--sf-accent-text, color-mix(in srgb, var(--sf-accent) 72%, #000)); }
         .wyc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 28px; }
-        .wyc-card { background: #fff; border: 1px solid #E6E3DF; border-radius: 10px; padding: 18px 14px; text-align: center; }
-        .wyc-ico { color: color-mix(in srgb, var(--sf-accent) 80%, #000); margin: 0 auto 10px; display: block; }
+        .wyc-card { background: var(--sf-card, #fff); border: 1px solid var(--sf-border, #E6E3DF); border-radius: 10px; padding: 18px 14px; text-align: center; }
+        .wyc-ico { color: var(--sf-accent-text, color-mix(in srgb, var(--sf-accent) 80%, #000)); margin: 0 auto 10px; display: block; }
         .wyc-t { font-size: 15px; font-weight: 700; margin: 0 0 4px; overflow-wrap: anywhere; }
-        .wyc-d { font-size: 13px; line-height: 1.45; color: #5F6470; margin: 0; overflow-wrap: anywhere; }
+        .wyc-d { font-size: 13px; line-height: 1.45; color: var(--sf-muted, #5F6470); margin: 0; overflow-wrap: anywhere; }
         .wyc-btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 26px; border-radius: 999px; text-decoration: none;
           background: var(--sf-accent); color: var(--sf-on-accent, #fff); font-weight: 700; font-size: 15px; }
         .wyc-btn:focus-visible { outline: 2px solid #14151A; outline-offset: 2px; }
@@ -77,7 +77,7 @@ export default function WhyUsSplit({ tenant, siteName }) {
         @media (max-width: 900px) {
           .wyc.is-long:not(.has-photo) .wyc-grid { grid-template-columns: 1fr; }
           .wyc-photo { position: relative; width: 100%; height: 240px; }
-          .wyc-photo::after { background: linear-gradient(180deg, rgba(244,242,240,0) 60%, #F4F2F0 100%); }
+          .wyc-photo::after { background: linear-gradient(180deg, transparent 60%, var(--sf-bg2, #F4F2F0) 100%); }
           .wyc.has-photo .wyc-copy { max-width: none; }
           .wyc-in { padding: 40px 20px 56px; }
         }

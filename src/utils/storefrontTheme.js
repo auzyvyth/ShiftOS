@@ -136,6 +136,63 @@ export function resolveTheme(theme, fallbackAccent = "#DC2626") {
   return { ...base, ...LIGHT, accentText };
 }
 
+// ── The white home page: ONE colour in six shades (owner, 2026-12-05) ──────────────────────
+// "Every page white; the accent in 6 shades of the same colour, bright to pale to paler."
+// Body text stays near-black (pale accent text failed contrast; the owner agreed). Roles:
+//   paler   tint bands (every other section)        ~4% of the colour on white
+//   pale    card / table fill, icon wells             ~10%
+//   light   hairline outlines and dividers            darkened until it shows as a line on white
+//   main    buttons, active state                     darkened until white text on it reads
+//   dark    the colour as a WORD (eyebrows, prices)   >= 4.5:1 on white, paler and pale
+//   darkest footer and the deep band, white text      >= 7:1 under white text
+// Pure; tested in tests/storefrontTheme.test.mjs for many accents.
+export const SHADE_NAMES = ["paler", "pale", "light", "main", "dark", "darkest"];
+export function shadeScale(accentHex) {
+  let main = hexToRgb(accentTheme(cleanHex(accentHex) || "#DC2626").accent);
+  if (contrast(WHITE, main) < TEXT_MIN) main = stepUntil(main, BLACK, (c) => contrast(WHITE, c) >= TEXT_MIN) || BLACK;
+  const paler = mix(WHITE, main, 0.04);
+  const pale = mix(WHITE, main, 0.1);
+  const light = stepUntil(mix(WHITE, main, 0.22), main, (c) => contrast(c, WHITE) >= BORDER_STEP && contrast(c, paler) >= 1.15, 0.03) || main;
+  const readsOn = (c) => [WHITE, paler, pale].every((sur) => contrast(c, sur) >= TEXT_MIN);
+  const dark = readsOn(main) ? mix(main, BLACK, 0.12) : stepUntil(main, BLACK, readsOn, 0.03) || BLACK;
+  const darkest = stepUntil(mix(main, BLACK, 0.55), BLACK, (c) => contrast(WHITE, c) >= 7, 0.03) || BLACK;
+  return Object.fromEntries([["paler", paler], ["pale", pale], ["light", light], ["main", main], ["dark", dark], ["darkest", darkest]]
+    .map(([k, v]) => [k, toHex(v)]));
+}
+
+// The white page's variables from the scale. Near-black text, white cards, tint bands.
+const WHITE_TEXT = "#121317";
+const WHITE_MUTED = "#4A4E57";
+function whiteVars(theme, fallbackAccent) {
+  const t = cleanTheme(theme) || {};
+  const sh = shadeScale(t.accent || fallbackAccent || "#DC2626");
+  const rgb = hexToRgb(sh.main);
+  return {
+    "--sf-bg": "#FFFFFF", "--sf-bg2": sh.paler, "--sf-card": "#FFFFFF", "--sf-border": sh.light,
+    "--sf-text": WHITE_TEXT, "--sf-muted": WHITE_MUTED, "--sf-wa-text": LIGHT.waText, "--sf-bad": LIGHT.badText,
+    "--sf-tint": sh.pale, "--sf-deep": sh.darkest, "--sf-price": sh.dark,
+    "--sf-accent": sh.main, "--sf-theme-accent": sh.main, "--sf-on-accent": "#FFFFFF",
+    "--sf-accent-rgb": rgb.join(","), "--sf-accent-hover": sh.dark, "--sf-accent-text": sh.dark,
+  };
+}
+// Deep band on the white page (footer, About B, anything with `sf-band`): the darkest shade,
+// white text, the colour as a word lightened until it reads there.
+function whiteBandVars(theme, fallbackAccent) {
+  const t = cleanTheme(theme) || {};
+  const sh = shadeScale(t.accent || fallbackAccent || "#DC2626");
+  const deep = hexToRgb(sh.darkest);
+  const word = stepUntil(hexToRgb(sh.main), WHITE, (c) => contrast(c, deep) >= TEXT_MIN, 0.04) || WHITE;
+  const muted = stepUntil(mix(deep, WHITE, 0.55), WHITE, (c) => contrast(c, deep) >= TEXT_MIN, 0.04) || WHITE;
+  return {
+    "--sf-bg": sh.darkest, "--sf-bg2": sh.darkest, "--sf-card": toHex(mix(deep, WHITE, 0.06)),
+    "--sf-border": toHex(mix(deep, WHITE, 0.18)), "--sf-text": "#F7F7F8", "--sf-muted": toHex(muted),
+    "--sf-wa-text": "#4ADE80", "--sf-bad": "#FCA5A5",
+    "--sf-accent-text": toHex(word), "--sf-price": toHex(word),
+  };
+}
+export const whiteBand = whiteBandVars;
+export const whitePage = whiteVars;
+
 // The CSS variables, as an object (tests, the editor). Dark sets only the accent variables, so
 // a dark site with a picked accent keeps today's surfaces exactly.
 export function themeVars(theme, fallbackAccent) {
@@ -175,7 +232,16 @@ export function bandVars(theme, fallbackAccent) {
 
 // ... and as one style sheet for the page: the variables on :root (so pop-ups portalled to
 // <body> read them too), the page ground and the dark bands. "" = no theme = nothing written.
-export function themeCss(theme, fallbackAccent) {
+export function themeCss(theme, fallbackAccent, opts = {}) {
+  // The dealer home page is always white (owner, 2026-12-05): opts.white draws the six-shade page
+  // whatever Dark/Light says (that setting still drives /cars).
+  if (opts.white) {
+    const v = whiteVars(theme, fallbackAccent);
+    const band = whiteBandVars(theme, fallbackAccent);
+    return `:root{${Object.entries(v).map(([k, val]) => `${k}:${val}`).join(";")}}` +
+      `html body{background:#FFFFFF !important;color:${v["--sf-text"]}}` +
+      `.sf-band{${Object.entries(band).map(([k, val]) => `${k}:${val}`).join(";")};color:#F7F7F8}`;
+  }
   const v = themeVars(theme, fallbackAccent);
   if (!v) return "";
   const vars = `:root{${Object.entries(v).map(([k, val]) => `${k}:${val}`).join(";")}}`;

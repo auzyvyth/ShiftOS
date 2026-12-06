@@ -8,6 +8,7 @@
 // in the link (HomePage.jsx reads ?layout=, buyers keep the saved one).
 // Stage 4: "Your look" on top: four named looks (presets), Shuffle, the heading font and the
 // site's theme (Dark or Light) and accent colour (storefrontTheme.js).
+import { includedLines, cleanFaq } from "../../../utils/storefrontContent";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { ChevronUp, ChevronDown, ExternalLink, Lock, Shuffle, Pipette } from "lucide-react";
 import { supabase } from "../../../supabaseClient";
@@ -30,7 +31,7 @@ const SectionPreview = lazy(() => import("./SectionPreview"));
 const HEADER_PREVIEW_ID = "__header";
 const FOOTER_PREVIEW_ID = "__footer"; // same value as SectionPreview.jsx (kept here so the editor does not load that file up front)
 
-const COLS = "subdomain, site_name, dealership, about_text, storefront_why, storefront_how, storefront_testimonials, hero_video_enabled, hero_video_url, brand_color";
+const COLS = "subdomain, site_name, dealership, about_text, storefront_why, storefront_how, storefront_testimonials, hero_video_enabled, hero_video_url, brand_color, storefront_included, storefront_faq, location, city, state, business_hours";
 
 // Sections that will draw nothing today because the dealer has not written them yet.
 // Car-driven ones (hot deals, numbers) are not guessed here.
@@ -45,6 +46,10 @@ function emptyNow(row) {
     why: !storefrontWhy(row.storefront_why, row.site_name),
     how: !storefrontHow(row.storefront_how),
     testimonials: testimonials.length === 0,
+    // Phase D: the dealer's own words from Storefront > Content, and the address from Settings.
+    included: includedLines(row.storefront_included).length === 0,
+    faq: cleanFaq(row.storefront_faq).length === 0,
+    visit: ![row.location, row.city, row.state, row.business_hours].some((v) => String(v || "").trim()),
   };
 }
 
@@ -55,6 +60,9 @@ const EMPTY_HINT = {
   why: "Empty on your site now: write your reasons in Settings",
   how: "Empty on your site now: write your steps in Settings",
   testimonials: "Empty on your site now: add one in Settings",
+  included: "Empty on your site now: tick what you give in Storefront > Content",
+  faq: "Empty on your site now: write your answers in Storefront > Content",
+  visit: "Empty on your site now: fill your address or hours in Settings",
 };
 
 const card = { background: PL.card, borderRadius: PL.radius.card, boxShadow: PL.shadow, padding: 20, minWidth: 0 };
