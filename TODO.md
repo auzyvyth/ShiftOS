@@ -77,7 +77,7 @@ price or claim, not copied from their other stories); 2+ record-backed sections 
 own one-time link (`/your-story#<token>`, ticks off by default, face photos + quote separate, take-down any time). Screens: Leads / CRM > **Stories** pill
 (`src/components/stories/StoriesTab.jsx`, `StoryEditor.jsx`), buyer page `src/pages/StoryConsentPage.jsx`, public page `src/pages/StoryPage.jsx` (+ `api/og.js`,
 `api/sitemap.js`). Rules: `src/utils/storyRules.js` = the SQL (`npm run test:storyrules`).
-- [ ] **Apply migration `20261206b_dealer_stories.sql` after midnight (00:00-09:00 MYT, nobody live).** Until then the Stories pill says "not switched on yet".
+- [x] Migration `20261206b_dealer_stories.sql` APPLIED 2026-12-06 ~09:45 MYT on the owner's "apply it now" (nobody live). Probed as anon: dealer functions refused, a wrong buyer link reads nothing, tables unreadable. Security advisor: nothing new beyond the intended public reads.
   Then probe as anon in a rolled-back transaction, check `has_function_privilege`, run `get_advisors` (security).
 - [ ] Owner test on staging: make a story on a won deal, send the link, answer as the buyer, publish, open `/stories/<slug>?tenant=<sub>`.
 - Owner calls taken as the recommended defaults (2026-12-06), change any: 3 photos / 200 characters / 2 record sections; only the buyer's own tick counts
