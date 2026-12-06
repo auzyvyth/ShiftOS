@@ -91,6 +91,12 @@ own one-time link (`/your-story#<token>`, ticks off by default, face photos + qu
   (no "agreed in person" box for the dealer); no AI draft in v1.
 - Not built: a "Stories" section on the storefront home page (needs a new section id, so a `storefront_layout_ok` migration); BM copy on the buyer page.
 
+## ASK-5: assistant failure log in the console (owner, 2026-12-06)
+Built, on staging with this commit. Migration `20261206d_assistant_failures.sql` QUEUED (needs the 00:00-09:00 MYT window, nobody live): until it runs the Assistant tab says it is not switched on and the bot logs nothing (harmless).
+- [ ] After the migration: probe as anon (cannot read the table, can only call `log_assistant_failure`) and as a guest buyer (cannot call the three console functions), then run get_advisors (security).
+- [ ] Owner call: add one line about the assistant log to the Privacy page (message text kept 90 days, masked, no account).
+- [ ] Use it: after a week read the "Fails again and again" and "Words it keeps skipping" boxes, fix the reading in `askNlu.js` / `askCar.js`, mark rows handled.
+
 ## ASK-1: "Describe the car you want" on /showroom, no AI (owner, 2026-12-05, was IDEA-55) - on the session branch, NOT on staging
 **ASK-2 (owner, same day): the search bar was REPLACED by a floating assistant** (smiley + sparkle button on `/` and `/showroom`,
 nudge line 2 s every 30 s, chat that types 3 s then answers; `src/components/askbot/`, brain `src/utils/askBot.js`). The bar

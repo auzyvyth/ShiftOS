@@ -3,10 +3,12 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Smile, Sparkles, X, SendHorizontal, MessageCircle } from 'lucide-react';
-import { supabase } from '../../supabaseClient';
+import { supabase, publicClient } from '../../supabaseClient';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import useVisualViewport from '../../hooks/useVisualViewport';
-import { trackEvent } from '../../utils/analytics';
+import { trackEvent, getOrCreateSessionId } from '../../utils/analytics';
+import { hasConsent } from '../../utils/consent';
+import { classifyTurn, failureRow } from '../../utils/askBotFailures';
 import { cleanSearchText } from '../../utils/searchTracking';
 import { cdnImg } from '../../utils/img';
 import { calcMonthly } from '../../utils/financing';
@@ -28,6 +30,17 @@ const TYPING_MS = 3000;
 const PER_REPLY = 4;
 const MAX_MESSAGES = 60;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// ASK-5: a turn the bot failed (could not read it, no car fits, skipped words, wanted a person, crashed)
+// is sent with the buyer's message and the bot's reply to the console (Marketplace > Assistant).
+// Masked in the browser and again in the database; follows the analytics consent; never blocks the chat.
+function logFailure(userText, failure, reply) {
+  if (!failure || !userText || !hasConsent('analytics')) return;
+  try {
+    const row = failureRow({ session: getOrCreateSessionId(), kind: failure.kind, detail: failure.detail, userText, reply,
+      page: window.location.pathname === '/' ? 'home' : 'showroom' });
+    Promise.resolve(publicClient.rpc('log_assistant_failure', row)).catch(() => {});
+  } catch { /* logging must never break the chat */ }
+}
 let uid = 0;
 const mid = () => `${Date.now().toString(36)}-${(uid += 1)}`;
 
@@ -167,13 +180,16 @@ export default function AskBotPanel({ onClose, phone, bottom, right }) {
   }, [t]); // eslint-disable-line
 
   // One turn: the buyer's words appear, "typing" for ~3 s, then the answer.
-  const turn = async (userText, work) => {
+  const turn = async (userText, work, onError) => {
     if (busy) return;
     if (userText) setMessages((m) => [...m, { id: mid(), from: 'me', text: userText }]);
     setBusy(true);
     const started = Date.now();
     let reply;
-    try { reply = await work(); } catch { reply = { msg: { id: mid(), from: 'bot', text: t('askbot.r.error'), actions: [humanAction] } }; }
+    try { reply = await work(); } catch (e) {
+      reply = { msg: { id: mid(), from: 'bot', text: t('askbot.r.error'), actions: [humanAction] } };
+      onError?.(reply.msg, e);
+    }
     await sleep(Math.max(0, TYPING_MS - (Date.now() - started)));
     setMessages((m) => [...m, reply.msg].slice(-MAX_MESSAGES));
     if (reply.nextQueue) setQueue(reply.nextQueue);
@@ -193,8 +209,10 @@ export default function AskBotPanel({ onClose, phone, bottom, right }) {
         results: r.result.matches.length + r.result.maybes.length, sort: r.memory.sort || 'newest',
       } });
     }
-    return compose(r);
-  });
+    const out = await compose(r);
+    logFailure(text, classifyTurn(r), out.msg);
+    return out;
+  }, (msg, e) => logFailure(text, { kind: 'error', detail: { message: String(e?.message || e).slice(0, 120) } }, msg));
 
   // "Show more" / "Show those": the next cars from the last answer, no new search.
   const showQueue = async (which) => {

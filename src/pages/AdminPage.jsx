@@ -29,6 +29,7 @@ import ActivityLogTab from "../components/platform/ActivityLogTab";
 import SessionsTab from "../components/platform/SessionsTab";
 import PostureTab from "../components/platform/PostureTab";
 import AlertsTab from "../components/platform/AlertsTab";
+import AssistantTab from "../components/platform/AssistantTab";
 import HoneypotPanel from "../components/platform/HoneypotPanel";
 import ReportsTab from "../components/platform/ReportsTab";
 import ProspectsTab from "../components/platform/ProspectsTab";
@@ -268,7 +269,7 @@ const TAB_SECTION = {
   home: "work", review: "work", social: "work", reports: "work",
   accounts: "people", waitlist: "people", prospects: "people", sensus: "people",
   marketplace: "marketplace", funnel: "marketplace", traffic: "marketplace", engagement: "marketplace", featureuse: "marketplace", surveys: "marketplace",
-  buyers: "marketplace", newcars: "marketplace", broadcast: "marketplace", platform: "marketplace",
+  buyers: "marketplace", assistant: "marketplace", newcars: "marketplace", broadcast: "marketplace", platform: "marketplace",
   billing: "money",
   activity: "safety", sessions: "safety", posture: "safety", errors: "safety", alerts: "safety", tripwire: "safety",
 };
@@ -916,6 +917,8 @@ export default function AdminPage() {
       // Seller survey pop-up the owner fires (SURVEY-1, IDEA-51): questions, who gets it, answers by plan.
       { id: "surveys",     label: "Surveys" },
       { id: "buyers",      label: "Buyers" },
+      // Where the marketplace assistant failed a buyer: their message beside its reply (ASK-5).
+      { id: "assistant",   label: "Assistant" },
       // Official new-car prices (NEWCAR-1): the one table every new-car
       // advisor's page and the public model pages read.
       { id: "newcars",     label: "New car prices" },
@@ -1427,6 +1430,8 @@ export default function AdminPage() {
             <EngagementTab />
           ) : activeTab === "buyers" ? (
             <BuyersTab />
+          ) : activeTab === "assistant" ? (
+            <AssistantTab />
           ) : activeTab === "newcars" ? (
             <NewCarPricesTab />
           ) : activeTab === "broadcast" ? (
