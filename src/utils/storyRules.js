@@ -1,4 +1,4 @@
-// Drevo Stories (IDEA-55, dealers only, owner 2026-12-05): a won deal becomes a public case-study page on
+// Drevo Stories (STORIES-1, dealers only, owner 2026-12-05): a won deal becomes a public case-study page on
 // the dealer's own site, ONLY when all four gates pass. This is the ONE rules file for the browser; the
 // database repeats every rule in migration 20261206a (dealer_story_gate, _story_words_problem) and
 // `npm run test:storyrules` checks both say the same. Scope: docs/DREVO_STORIES_SCOPE.md.

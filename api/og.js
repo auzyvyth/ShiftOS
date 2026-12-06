@@ -1154,7 +1154,7 @@ export default async function handler(req) {
 }
 
 
-// Drevo Stories (IDEA-55): the crawler copy of <sub>.drevo.my/stories/<slug>, from the same frozen snapshot
+// Drevo Stories (STORIES-1): the crawler copy of <sub>.drevo.my/stories/<slug>, from the same frozen snapshot
 // the page reads (get_dealer_story). Never a buyer name, phone, price, loan or plate: the snapshot has none.
 const storyImg = (path) => (path ? `${SUPABASE_URL}/storage/v1/object/public/car-images/${path.split("/").map(encodeURIComponent).join("/")}` : "");
 function buildStoryHtml(s, dealer, base) {

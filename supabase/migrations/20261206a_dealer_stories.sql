@@ -1,4 +1,4 @@
--- Drevo Stories (IDEA-55, owner 2026-12-05: dealers only). A won deal becomes a public case-study page on the
+-- Drevo Stories (STORIES-1, owner 2026-12-05: dealers only). A won deal becomes a public case-study page on the
 -- dealer's own site, only when all four gates pass and the BUYER ticked yes on their own link.
 -- Rules mirror src/utils/storyRules.js (npm run test:storyrules). Scope: docs/DREVO_STORIES_SCOPE.md.
 -- Every read and write goes through SECURITY DEFINER functions below; the tables have RLS on and no policy,

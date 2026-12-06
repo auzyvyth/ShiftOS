@@ -1,4 +1,4 @@
-# Drevo Stories: scope (IDEA-55, 2026-12-05) - NOT BUILT, scope only
+# Drevo Stories: scope (STORIES-1, 2026-12-05) - NOT BUILT, scope only
 
 **Owner call 2026-12-05: DEALERS ONLY. No sole salesman (Lite / Premium) gets stories.** So the inspection and cost records
 (`stock_units.appraisal`, `car_costs`) exist for every story, which removes the solo-seller problem noted in section 3. Wherever

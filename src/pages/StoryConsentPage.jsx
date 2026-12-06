@@ -1,4 +1,4 @@
-// Drevo Stories (IDEA-55): the BUYER's page, drevo.my/your-story#<token>. The dealer sends this link on
+// Drevo Stories (STORIES-1): the BUYER's page, drevo.my/your-story#<token>. The dealer sends this link on
 // WhatsApp; the buyer sees the story exactly as it would appear and decides: publish or not, photos with
 // them in it, and a sentence in their own words. Every tick starts OFF. They can change or take it back
 // any time on the same link. The token rides in the #hash (never sent to a server log or analytics) and is
@@ -109,7 +109,7 @@ export default function StoryConsentPage() {
               Below is exactly what people would see. It is up to you. Nothing is shown unless you say yes, and you can take it down any time on this same link.
             </p>
             <div style={{ ...card, fontSize: 14, lineHeight: 1.6 }}>
-              <b>Never shown:</b> your name, phone number, IC, address, the price you paid, your loan or bank, or your number plate.
+              <b>Never written on the page:</b> your name, phone number, IC, address, the price you paid, your loan or bank, or your number plate. Check the photos below: if your number plate can be read, ask the dealer to cover it before you say yes.
             </div>
             <div style={card}>
               <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 2 }}>

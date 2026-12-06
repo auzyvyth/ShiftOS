@@ -1,4 +1,4 @@
-// The story editor (Drevo Stories, IDEA-55): a full-screen pop-up over the dealer dashboard.
+// The story editor (Drevo Stories, STORIES-1): a full-screen pop-up over the dealer dashboard.
 // Top: the four checks, live. Then photos, the dealer's own words, what the records say (read-only,
 // repairs can be hidden), the buyer's permission (a one-time link the dealer sends on WhatsApp, a person
 // presses send), and Publish. The database re-runs every check on publish (dealer_story_publish), so the
@@ -277,7 +277,7 @@ export default function StoryEditor({ storyId, onClose, onChanged }) {
             </div>
 
             <div style={card}>
-              <H sub={`At least 3, at most ${STORY_MAX_PHOTOS}. The car, the workshop, the detailing, the handover. Tick "shows the buyer" on any photo with the buyer in it: those show only if the buyer allows it.`}>
+              <H sub={`At least 3, at most ${STORY_MAX_PHOTOS}. The car, the workshop, the detailing, the handover. Cover or crop the number plate first. Tick "shows the buyer" on any photo with the buyer in it: those show only if the buyer allows it.`}>
                 Photos <span style={{ color: PL.textMuted, fontWeight: 500 }}>{photos.length}/{STORY_MAX_PHOTOS}</span>
               </H>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", gap: 10 }}>

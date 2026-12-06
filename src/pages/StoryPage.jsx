@@ -1,4 +1,4 @@
-// Drevo Stories (IDEA-55): the public page on a dealer's own site, <sub>.drevo.my/stories/<slug>,
+// Drevo Stories (STORIES-1): the public page on a dealer's own site, <sub>.drevo.my/stories/<slug>,
 // and the list at /stories. Reads ONLY get_dealer_story / get_dealer_stories (the frozen snapshot built at
 // publish; never a buyer name, phone, price, loan or plate). A story whose buyer took it back, whose deal
 // was undone, or whose dealer went private reads as not found. Crawlers get the same words from api/og.js.

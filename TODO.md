@@ -70,6 +70,20 @@
 > And before building: confirm what prod actually serves (Vercel deployment
 > with `target: production`), not just that `git status` says clean.
 
+## STORIES-1: Drevo Stories, a won deal becomes a page on the dealer's own site (owner, 2026-12-05/06, was an idea) - built, on staging, migration QUEUED
+**Dealers only.** `<sub>.drevo.my/stories/<slug>` + `/stories`. Scope + rules: `docs/DREVO_STORIES_SCOPE.md`; mockup `docs/mockups/drevo-stories/`.
+Four hard gates (DB re-checks on publish, `dealer_story_publish`): real won deal on a sold car; 3+ usable photos + 200+ chars of the dealer's own words (no phone,
+price or claim, not copied from their other stories); 2+ record-backed sections (inspection grades / repair costs / handover steps); the BUYER said yes on their
+own one-time link (`/your-story#<token>`, ticks off by default, face photos + quote separate, take-down any time). Screens: Leads / CRM > **Stories** pill
+(`src/components/stories/StoriesTab.jsx`, `StoryEditor.jsx`), buyer page `src/pages/StoryConsentPage.jsx`, public page `src/pages/StoryPage.jsx` (+ `api/og.js`,
+`api/sitemap.js`). Rules: `src/utils/storyRules.js` = the SQL (`npm run test:storyrules`).
+- [ ] **Apply migration `20261206a_dealer_stories.sql` after midnight (00:00-09:00 MYT, nobody live).** Until then the Stories pill says "not switched on yet".
+  Then probe as anon in a rolled-back transaction, check `has_function_privilege`, run `get_advisors` (security).
+- [ ] Owner test on staging: make a story on a won deal, send the link, answer as the buyer, publish, open `/stories/<slug>?tenant=<sub>`.
+- Owner calls taken as the recommended defaults (2026-12-06), change any: 3 photos / 200 characters / 2 record sections; only the buyer's own tick counts
+  (no "agreed in person" box for the dealer); no AI draft in v1.
+- Not built: a "Stories" section on the storefront home page (needs a new section id, so a `storefront_layout_ok` migration); BM copy on the buyer page.
+
 ## ASK-1: "Describe the car you want" on /showroom, no AI (owner, 2026-12-05, was IDEA-55) - on the session branch, NOT on staging
 **ASK-2 (owner, same day): the search bar was REPLACED by a floating assistant** (smiley + sparkle button on `/` and `/showroom`,
 nudge line 2 s every 30 s, chat that types 3 s then answers; `src/components/askbot/`, brain `src/utils/askBot.js`). The bar
@@ -3304,18 +3318,6 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
-- **IDEA-55: "Drevo Stories", a finished deal becomes a draft case-study page (owner, 2026-12-05, pasted from another AI chat).**
-  Idea: when a deal is delivered, Drevo drafts a public page from the records already kept (the car, why it was picked, inspection and prep, delivery,
-  outcome); the seller edits and approves, then it is published and indexable. Goal: real work becomes trust + SEO ("recon Camry Penang", "how to buy a recon car").
-  Why it may fit: most data already exists (`leads` + `lead_activities`, `post_sale_tasks`, `stock_units.appraisal`, `car_costs`, handover photo wall IDEA-47,
-  storefront "Happy customers" `Deliveries.jsx`), so build on those, NOT a new events table up front. Never public: buyer name / phone / IC / address / financing
-  figures / price paid / plate. Buyer consent tick (PDPA s.6, delete in one tap, same shape as `20261121b`) before any photo or quote. Never state an inspection
-  result, repair or warranty the records do not hold (same rule as TRUST-11 and the article copy rule). Risks to weigh first: (1) Google treats many near-identical
-  generated pages as thin / scaled content, so a story needs real photos + a seller-written line each, no template filler; (2) needs sellers with a sale AND
-  the habit of filling the records (dealer dashboard still has no live users; Premium sellers do, but they rarely log inspection or prep); (3) a crawler entry
-  in `api/og.js` + sitemap for every new public page. Cheaper first slice to test demand: one "Sold story" card per won deal on the seller's `/s/:slug` page (car,
-  month, 3 photos, one seller line, consent ticked).
-  **Scoped 2026-12-05 (owner agreed the four rules as hard gates, buyer must tick yes): `docs/DREVO_STORIES_SCOPE.md`. Not built. Owner 2026-12-05: DEALERS ONLY; page mockup in `docs/mockups/drevo-stories/`. Waiting on the rest of the owner calls in section 6.**
 - **IDEA-54: a seller with hundreds of units, cars AND motorbikes (owner 2026-12-04, from a real prospect).**
   Why: a recon seller can hold 600+ cars and 200+ bikes in a PDF stock list. Three gaps, none built: (1) no motorbike support at all
   (no vehicle type, brands, specs, filters or marketplace tab); (2) Premium caps live cars at 30 (`plan_config.listing_cap`), dealer plans

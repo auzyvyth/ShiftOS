@@ -1,4 +1,4 @@
-// Drevo Stories (IDEA-55): the browser rules (src/utils/storyRules.js) and the database
+// Drevo Stories (STORIES-1): the browser rules (src/utils/storyRules.js) and the database
 // (migration 20261206a_dealer_stories.sql) must say the same, or the editor lets a dealer type
 // something the save then refuses, or shows a story as ready when the publish will refuse it.
 // The expected values below were read from the SQL functions on a local Postgres 16 (2026-12-06).

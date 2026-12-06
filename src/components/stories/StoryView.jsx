@@ -1,4 +1,4 @@
-// Drevo Stories (IDEA-55): the ONE layout of a story, used by the public page on the dealer's site
+// Drevo Stories (STORIES-1): the ONE layout of a story, used by the public page on the dealer's site
 // (StoryPage.jsx), the buyer's consent page (StoryConsentPage.jsx) and the dealer's preview (StoryEditor.jsx).
 // It draws only what the snapshot holds (built by the database, _story_build): a section with no record
 // behind it is not drawn. Never a buyer name, phone, price, loan or plate: the snapshot has none.
@@ -63,8 +63,10 @@ const CSS = `
 .sty-face{position:relative}
 @media(min-width:760px){
   .sty-facts{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .sty-gal{grid-template-columns:2fr 1fr 1fr}
-  .sty-gal img:first-child{grid-column:1;grid-row:1/3;aspect-ratio:auto;min-height:340px}
+  .sty-gal{grid-template-columns:repeat(var(--st-n,2),minmax(0,1fr))}
+  .sty-gal img:first-child{aspect-ratio:21/9}
+  .sty-gal.many{grid-template-columns:2fr 1fr 1fr}
+  .sty-gal.many img:first-child{grid-column:1;grid-row:1/3;aspect-ratio:auto;min-height:340px}
   .sty-grid,.sty-steps{grid-template-columns:1fr 1fr}
 }`;
 
@@ -101,7 +103,7 @@ export default function StoryView({ story, theme = "site", after = null, showFac
           {facts.map(([k, v]) => <div key={k}><b>{k}</b><span>{v}</span></div>)}
         </div>
         {photos.length > 0 && (
-          <div className="sty-gal">
+          <div className={`sty-gal${photos.length >= 5 ? " many" : ""}`} style={{ "--st-n": Math.max(1, photos.length - 1) }}>
             {photos.map((p, i) => (
               <img key={p.path} src={storyPhotoUrl(p.path, i === 0 ? 1400 : 700)} alt={`${carTitle(car)}, photo ${i + 1}${showFaceTags && p.shows_buyer ? " (shows you)" : ""}`}
                 loading={i === 0 ? "eager" : "lazy"} decoding="async"

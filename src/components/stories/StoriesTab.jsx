@@ -1,4 +1,4 @@
-// Dealer dashboard > Leads / CRM > Stories (Drevo Stories, IDEA-55, dealers only).
+// Dealer dashboard > Leads / CRM > Stories (Drevo Stories, STORIES-1, dealers only).
 // One row per won deal of the last 18 months; "Make a story" opens the editor (StoryEditor.jsx).
 // Everything goes through the dealer_story_* database functions (migration 20261206a), which allow the
 // owner, or a manager/admin with the Storefront switch on (_storefront_editor). Light dashboard look
@@ -89,9 +89,10 @@ export default function StoriesTab() {
                   <span style={{ display: "block", fontSize: 12.5, color: PL.textMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {[d.buyer_name, d.sold_at && `sold ${monthLabel(String(d.sold_at).slice(0, 7))}`].filter(Boolean).join(" · ")}
                   </span>
+                  <span style={{ display: "block", fontSize: 12.5, fontWeight: 700, color: st.tone, marginTop: 2 }}>
+                    {starting === d.lead_id ? "Opening..." : st.word}
+                  </span>
                 </span>
-                <span style={{ fontSize: 12.5, fontWeight: 700, color: st.tone, background: PL.card, borderRadius: 999, padding: "4px 10px", whiteSpace: "nowrap", flexShrink: 0 }}
-                  className="sty-status">{starting === d.lead_id ? "Opening..." : st.word}</span>
                 <ChevronRight size={16} color={PL.textMuted} style={{ flexShrink: 0 }} />
               </button>
             );
