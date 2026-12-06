@@ -153,7 +153,12 @@ const HDR_CSS = `
      top of the page with white words, the solid bar back once the page scrolls or the menu opens.
      The colours are set here as variables so every word in the bar turns white on either theme. */
   .hdr-root.hdr-over { background: transparent; border-bottom-color: rgba(255,255,255,0.12); box-shadow: none;
-    --sf-bg: transparent; --sf-text: #ffffff; --sf-muted: rgba(255,255,255,0.82); --sf-border: rgba(255,255,255,0.22); }
+    --sf-bg: transparent; --sf-text: #ffffff; --sf-muted: rgba(255,255,255,0.82); --sf-border: rgba(255,255,255,0.22);
+    /* The card colour too: on the white home page it is white, which made the EN | BM switch and the
+       menu button white boxes with white words on them (owner, 2026-12-06). Glass on the photo. */
+    --sf-card: rgba(0,0,0,0.22); }
+  .hdr-root.hdr-over .hdr-lang, .hdr-root.hdr-over .hdr-burger { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .hdr-root.hdr-over .hdr-lang-btn.on { background: rgba(255,255,255,0.92); color: #121317; }
   .hdr-root.hdr-over .hdr-wa { background: rgba(0,0,0,0.15); border: 1.5px solid rgba(255,255,255,0.75); border-radius: 999px; padding: 9px 18px; }
   .hdr-root.hdr-over .hdr-wa:hover { background: rgba(255,255,255,0.12); }
 
