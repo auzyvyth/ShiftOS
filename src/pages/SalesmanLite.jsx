@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useLeadParam } from "../hooks/useLeadParam";
 import { useModalHistory } from '../hooks/useModalHistory';
 import { createPortal } from "react-dom";
 import { Helmet } from "react-helmet";
@@ -863,6 +864,7 @@ export default function SalesmanLite() {
   const [lostPromptId, setLostPromptId] = useState(null);
   const [lostSavingId, setLostSavingId] = useState(null);
   const [drawerLeadId, setDrawerLeadId] = useState(null);
+  useLeadParam(setDrawerLeadId); // WA-LINK-1: ?lead= from the Drevo link in WhatsApp
   // When the drawer opens, auto-expand the activity timeline for that lead.
   useEffect(() => {
     setExpandedActivityLeadId(drawerLeadId || null);

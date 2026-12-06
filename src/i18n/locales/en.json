@@ -5197,6 +5197,8 @@
     "phoneNumber": "Phone number",
     "yourState": "Your state",
     "couldnTReachTheSeller": "Couldn't reach the seller right now. Try WhatsApp instead.",
+    "waLinkMarked": "Lead opened from WhatsApp and marked as contacted.",
+    "waLinkOpened": "Lead opened from WhatsApp.",
     "thisDealerHasnTAdded": "This dealer hasn't added a WhatsApp number yet. We've saved your enquiry instead.",
     "tooManyBookingsPleaseWait": "Too many bookings. Please wait a moment and try again.",
     "someDetailsAreMissingCheck": "Some details are missing. Check the highlighted fields.",
