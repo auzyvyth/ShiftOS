@@ -5063,6 +5063,7 @@
     "errBrand": "Pick the brand you sell",
     "errExists": "An account with this email already exists. Please log in instead.",
     "errName": "Full name is required",
+    "errSession": "Your login expired, so nothing was lost. Taking you to sign in again...",
     "errPhotoRead": "That photo could not be read. Try another one.",
     "errPhotoType": "Please pick a photo (JPG or PNG).",
     "errPwMismatch": "Passwords do not match.",
