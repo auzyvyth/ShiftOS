@@ -3331,6 +3331,14 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-55: automatic dealer workflow, not a manual DMS (owner 2026-12-06, from the Chew Used Car pilot plan).**
+  Why: the dealer dashboard records work staff still do by hand. Idea = Drevo does the repeat work around a sale (enquiry intake,
+  answers from live stock, viewing booking, handover checklist chasing, ad content) and a person only does the human parts.
+  Most pieces already exist: `ai-proxy`, `chat-assist`, `scheduled_nudges` + `fire_due_nudges()`, `create_lead_from_whatsapp`,
+  `post_sale_tasks` + `trg_sync_customer_expiry`, `get_booking_slots`, `zernio-post`, `docs/DREVO_ACTION_PLAN.md`.
+  Blocked on: (1) owner rule "AI drafts, a human sends" (CLAUDE.md) vs any instant auto-reply, (2) discovery at the dealer (no real numbers yet),
+  (3) buyer data to an overseas model needs the PDPA s.129 steps, (4) WhatsApp Cloud API needs Meta opt-in (we use human `wa.me` today).
+  Rename `dealership_id` in the pilot doc to our `dealer_id`; do not add a second tenant key.
 - **IDEA-54: a seller with hundreds of units, cars AND motorbikes (owner 2026-12-04, from a real prospect).**
   Why: a recon seller can hold 600+ cars and 200+ bikes in a PDF stock list. Three gaps, none built: (1) no motorbike support at all
   (no vehicle type, brands, specs, filters or marketplace tab); (2) Premium caps live cars at 30 (`plan_config.listing_cap`), dealer plans
