@@ -8,7 +8,6 @@ import { useSeeThrough, useFirstSeeThrough } from '../utils/seeThrough';
 import { useHeroCarClip } from '../components/agent/useHeroCarClip';
 import { coverObjectPosition } from '../utils/coverFocus';
 import CarRing, { useRingCars, ringCarsFor } from '../components/agent/site/CarRing';
-import ShowroomHero from '../components/agent/site/ShowroomHero';
 import { withTimeout } from '../config/marketplaceConfig';
 import { carWarmProps } from '../utils/carPrefetch';
 import ReviewsSection from '../components/reviews/ReviewsSection';
@@ -25,22 +24,11 @@ import { sellerWaUrl, hasWhatsApp } from '../utils/sellerWhatsApp';
 import { starterTodoKeys } from '../components/onboarding/StarterTasks';
 import PageCalculator from '../components/agent/PageCalculator';
 import PageNav from '../components/agent/PageNav';
-import SiteStyle from '../components/agent/site/SiteStyle';
-import PageLook from '../components/agent/site/PageLook';
 import PromoBoard, { PromoTicker } from '../components/agent/site/PromoBoard';
-import ModelPicker from '../components/agent/site/ModelPicker';
-import DeliveryBlock from '../components/agent/site/DeliveryBlock';
-import HandoverBlock from '../components/agent/site/HandoverBlock';
-import StepsBlock from '../components/agent/site/StepsBlock';
-import FaqBlock from '../components/agent/site/FaqBlock';
-import BookBlock from '../components/agent/site/BookBlock';
 import { heroFrame, heroFrameFor, HERO_DESK_MIN_W, withHeroFrame, heroImageUrl, heroPersonStyle, heroCarCandidates, heroCarStyle } from '../utils/heroFrame';
-import ReconHero from '../components/agent/site/ReconHero';
-import ProfileLayout from '../components/agent/site/ProfileLayout';
 import { cleanSite, visibleSections, activePromos, flowRows, SECTION_SPAN, rankMonth } from '../utils/pageSite';
 import { hasStoredSession } from '../utils/panelCache';
 import ErrorScreen from '../components/ErrorScreen';
-import LeadAlertsStep from '../components/onboarding/LeadAlertsStep';
 import { usePushNotifications } from '../hooks/usePushNotifications';
 import { pageAccent, paletteVars } from '../utils/pageAccent';
 import { aboutFacts } from '../utils/agentAbout';
@@ -51,6 +39,49 @@ import { reconCopy } from '../config/reconPageCopy';
 
 // Seller-only, so buyers never download it.
 const LivePresenter = lazy(() => import('../components/live/LivePresenter'));
+const LOOK_WAIT_MS = 4000;
+
+// PAGE-FAST (owner, 2026-12-07: "it shows the first layer, then the 2nd, then the 3rd"): the parts only SOME
+// pages draw are their own downloads. A Lite page never fetches them; a Premium page fetches the ones it shows
+// while its data loads, and the page is only drawn once they are in (see `lookReady`), so nothing pops in.
+// Not React.lazy: a lazy part suspends for a tick even when already downloaded, which is the flash this removes.
+const CHUNK_LOADERS = {
+  ShowroomHero: () => import('../components/agent/site/ShowroomHero'),
+  ReconHero: () => import('../components/agent/site/ReconHero'),
+  ProfileLayout: () => import('../components/agent/site/ProfileLayout'),
+  ModelPicker: () => import('../components/agent/site/ModelPicker'),
+  DeliveryBlock: () => import('../components/agent/site/DeliveryBlock'),
+  HandoverBlock: () => import('../components/agent/site/HandoverBlock'),
+  StepsBlock: () => import('../components/agent/site/StepsBlock'),
+  FaqBlock: () => import('../components/agent/site/FaqBlock'),
+  BookBlock: () => import('../components/agent/site/BookBlock'),
+  LeadAlertsStep: () => import('../components/onboarding/LeadAlertsStep'),
+  SiteStyle: () => import('../components/agent/site/SiteStyle'),
+  PageLook: () => import('../components/agent/site/PageLook'),
+};
+const C = {};               // name -> component, once downloaded
+const chunkWait = {};       // name -> Promise
+function loadChunk(name) {
+  if (!chunkWait[name]) {
+    chunkWait[name] = CHUNK_LOADERS[name]().then((m) => { C[name] = m.default; }, () => { delete chunkWait[name]; });
+  }
+  return chunkWait[name];
+}
+// The Premium page's sections: fetched as soon as the page is known to be Premium.
+const PRO_CHUNKS = ['SiteStyle', 'PageLook', 'ModelPicker', 'DeliveryBlock', 'HandoverBlock', 'StepsBlock', 'FaqBlock', 'BookBlock'];
+// True once every named part is downloaded (re-renders when the last one lands).
+function useChunks(names) {
+  const key = names.join(',');
+  const [, bump] = useState(0);
+  const ready = names.every((n) => C[n]);
+  useEffect(() => {
+    if (!key || ready) return undefined;
+    let off = false;
+    Promise.all(key.split(',').map(loadChunk)).then(() => { if (!off) bump((n) => n + 1); });
+    return () => { off = true; };
+  }, [key, ready]);
+  return ready;
+}
 
 const fmt = (n) => Number(n).toLocaleString('en-MY');
 
@@ -117,7 +148,11 @@ function readAgentCache(slug) {
     if (!raw) return null;
     const c = JSON.parse(raw);
     if (!c?.profile || Date.now() - (c.at || 0) > AGENT_CACHE_TTL) return null;
-    return { profile: c.profile, dealer: c.dealer || null, listings: c.listings || [], soldCount: c.soldCount || 0 };
+    // PAGE-FAST: the seller's look (page_site + hero link) rides along, so a repeat visit draws the right
+    // look on its first frame. `look` is false for a copy saved before this (then the page waits for it).
+    const look = 'site' in c && 'hero' in c;
+    return { profile: c.profile, dealer: c.dealer || null, listings: c.listings || [], soldCount: c.soldCount || 0,
+      look, site: look ? c.site : null, hero: look ? c.hero : null };
   } catch { return null; }
 }
 function writeAgentCache(slug, data) {
@@ -318,6 +353,13 @@ export default function SalesmanProfilePage() {
   const [dealer, setDealer] = useState(seed?.dealer || null);
   const [listings, setListings] = useState(seed?.listings || []);
   const [soldCount, setSoldCount] = useState(seed?.soldCount || 0);
+  // The seller's look: PAGE-SITE 2 (style, dark mode, sections, promos: get_agent_site) and PAGE-HERO (hero
+  // photo link, which also carries the hero layout: get_agent_hero). Fetched IN PARALLEL with the profile
+  // (PAGE-FAST, 2026-12-07; they used to wait for it, so the page drew the default look first). *Done = the
+  // answer is in (or failed), so the page may be drawn.
+  const [siteRaw, setSiteRaw] = useState(seed?.look ? seed.site : null);
+  const [heroUrl, setHeroUrl] = useState(seed?.look ? seed.hero : null);
+  const [lookDone, setLookDone] = useState(!!seed?.look);
   // True until the CARS are in. The page itself renders as soon as the agent
   // is known; only the car grid waits (skeleton cards, never "No cars").
   const [loading, setLoading] = useState(!seed);
@@ -441,9 +483,31 @@ export default function SalesmanProfilePage() {
     const c = readAgentCache(slug);
     if (c && c.profile?.slug !== profile?.slug) {
       setProfile(c.profile); setDealer(c.dealer); setListings(c.listings); setSoldCount(c.soldCount); setLoading(false);
+      setSiteRaw(c.look ? c.site : null); setHeroUrl(c.look ? c.hero : null); setLookDone(!!c.look);
     } else if (!c && profile && profile.slug !== slug) {
       setProfile(null); setDealer(null); setListings([]); setSoldCount(0); setLoading(true);
+      setSiteRaw(null); setHeroUrl(null); setLookDone(false);
     }
+
+    // The look, started NOW (it only needs the slug), not after the profile: undefined = the read failed
+    // (keep what is on screen), null = nothing set. A Lite page gets nothing from either.
+    const siteP = withTimeout(publicClient.rpc('get_agent_site', { p_slug: slug }), 8000)
+      .then((r) => (r?.error ? undefined : (r?.data && typeof r.data === 'object' ? r.data : null)), () => undefined);
+    const heroP = withTimeout(publicClient.rpc('get_agent_hero', { p_slug: slug }), 8000)
+      .then((r) => (r?.error ? undefined : (typeof r?.data === 'string' ? r.data : null)), () => undefined);
+    // Pinned cars and the seller's #N order also need only the slug: asked now too, not one after another
+    // after the cars (each wait used to add a round trip to the first paint).
+    const pinsP = withTimeout(publicClient.rpc('get_agent_pins', { p_slug: slug }), 6000)
+      .then((r) => (!r?.error && Array.isArray(r?.data) ? r.data : []), () => []);
+    const orderP = withTimeout(publicClient.rpc('get_agent_car_order', { p_slug: slug }), 6000)
+      .then((r) => (!r?.error && Array.isArray(r?.data) ? r.data : []), () => []);
+    const lookP = Promise.all([siteP, heroP]).then(([site, hero]) => {
+      if (cancelled) return null;
+      if (site !== undefined) setSiteRaw(site);
+      if (hero !== undefined) setHeroUrl(hero);
+      setLookDone(true);
+      return { site, hero };
+    });
 
     // Look up the agent, retrying on transient RPC failures. A mobile tab woken
     // from the background re-mounts this page and fires the RPC while the
@@ -522,8 +586,7 @@ export default function SalesmanProfilePage() {
       // them. Its own call: a slow or missing function just leaves the usual order.
       if (!p.page_basic) {
         try {
-          const pr = await withTimeout(publicClient.rpc('get_agent_pins', { p_slug: slug }), 6000);
-          const pins = !pr?.error && Array.isArray(pr?.data) ? pr.data : [];
+          const pins = await pinsP;
           if (pins.length) {
             const rank = (id) => { const i = pins.indexOf(id); return i === -1 ? 999 : i; };
             lst.sort((a, b) => rank(a.id) - rank(b.id)); // stable: everything else keeps its order
@@ -535,9 +598,9 @@ export default function SalesmanProfilePage() {
       // Live presenter), applied last. Its own call: a slow or missing function
       // just leaves the order above.
       try {
-        const or = await withTimeout(publicClient.rpc('get_agent_car_order', { p_slug: slug }), 6000);
-        if (!or?.error && Array.isArray(or?.data) && or.data.length) {
-          const sorted = applyCarOrder(lst, or.data);
+        const order = await orderP;
+        if (order.length) {
+          const sorted = applyCarOrder(lst, order);
           lst.splice(0, lst.length, ...sorted);
         }
       } catch { /* keep the order above */ }
@@ -549,7 +612,14 @@ export default function SalesmanProfilePage() {
       setLoading(false);
       // A failed car read must not overwrite a good copy with an empty list.
       if (!ownedRes.error && !assignedRes.error) {
-        writeAgentCache(slug, { profile: p, dealer: dealerRes.data || null, listings: lst, soldCount: sold });
+        const look = await lookP;
+        if (cancelled) return;
+        // Only a look that really loaded is kept; a failed read keeps the old copy's look.
+        const prev = readAgentCache(slug);
+        const site = look && look.site !== undefined ? look.site : (prev?.look ? prev.site : undefined);
+        const hero = look && look.hero !== undefined ? look.hero : (prev?.look ? prev.hero : undefined);
+        writeAgentCache(slug, { profile: p, dealer: dealerRes.data || null, listings: lst, soldCount: sold,
+          ...(site !== undefined && hero !== undefined ? { site, hero } : {}) });
       }
     }
     load();
@@ -581,33 +651,16 @@ export default function SalesmanProfilePage() {
   const [nickname, setNickname] = useState('');
   // PAGE-HERO: the seller's hero photo, its own call (like get_agent_about) so a
   // missing function before tonight's migration just leaves the profile photo.
-  const [heroUrl, setHeroUrl] = useState(null);
-  useEffect(() => {
-    if (!slug || !profile?.id || profile.page_basic) { setHeroUrl(null); return undefined; }
-    let off = false;
-    withTimeout(publicClient.rpc('get_agent_hero', { p_slug: slug }), 8000)
-      .then((r) => { if (!off) setHeroUrl(!r?.error && typeof r?.data === 'string' ? r.data : null); })
-      .catch(() => { if (!off) setHeroUrl(null); });
-    return () => { off = true; };
-  }, [slug, profile?.id, profile?.page_basic]);
+  // (heroUrl is loaded with the profile, in the main load effect.)
   // PAGE-SITE 2: the seller's promos, delivery towns and section order (get_agent_site),
   // its own call like get_agent_hero: before the migration is applied, or when the
   // database is slow, the page simply shows its default sections.
-  const [siteRaw, setSiteRaw] = useState(null);
   // The model picker's "Work out my instalment": the calculator opens on THAT model at THAT variant's price.
   const [calcFocus, setCalcFocus] = useState(null);
   const openCalc = (pick) => {
     setCalcFocus({ ...pick, n: Date.now() });
     setTimeout(() => document.getElementById('ap-calc')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   };
-  useEffect(() => {
-    if (!slug || !profile?.id || profile.page_basic) { setSiteRaw(null); return undefined; }
-    let off = false;
-    withTimeout(publicClient.rpc('get_agent_site', { p_slug: slug }), 8000)
-      .then((r) => { if (!off) setSiteRaw(!r?.error && r?.data && typeof r.data === 'object' ? r.data : null); })
-      .catch(() => { if (!off) setSiteRaw(null); });
-    return () => { off = true; };
-  }, [slug, profile?.id, profile?.page_basic]);
   // PAGE-SITE 3: the seller's handover photos (each with a recorded buyer consent), own call too.
   const [handoverPhotos, setHandoverPhotos] = useState([]);
   useEffect(() => {
@@ -639,7 +692,7 @@ export default function SalesmanProfilePage() {
     window.parent.postMessage({ type: 'xd-hero-preview-ready' }, window.location.origin);
     return () => window.removeEventListener('message', on);
   }, []);
-  const heroUrlShown = heroOverride ? heroOverride.url : heroUrl;
+  const heroUrlShown = heroOverride ? heroOverride.url : (profile?.page_basic ? null : heroUrl); // a Lite page has no hero
   // PAGE-HERO 2: size, position and which car (or none) ride on the hero URL (src/utils/heroFrame.js).
   // HERO-DESK: desktop has its own size / position / car size (phone's when never set).
   const [heroDesk, setHeroDesk] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(`(min-width: ${HERO_DESK_MIN_W}px)`).matches);
@@ -657,7 +710,34 @@ export default function SalesmanProfilePage() {
   const heroCutState = heroOverride ? heroOverride.cut : heroCutChecked;
   const ringAll = useRingCars(profile && !profile.page_basic && (heroFrameSet.layout === 'card' || heroFrameSet.layout === 'showroom') ? listings : null);
   const ringCars = useMemo(() => (ringAll ? ringCarsFor(ringAll, heroFrameSet.ringBrand) : null), [ringAll, heroFrameSet.ringBrand]);
-  const heroCarUrl = useFirstSeeThrough(heroCutState === true ? heroCarCandidates(listings, heroFrameSet) : []);
+  const heroCarPick = useFirstSeeThrough(heroCutState === true ? heroCarCandidates(listings, heroFrameSet) : [], true);
+  const heroCarUrl = heroCarPick.hit;
+  // PAGE-FAST: the page is drawn ONCE, in the seller's chosen look. Until the look (site + hero link), the
+  // photo checks it depends on and its parts are in, the loader stays up; at most LOOK_WAIT_MS, then the
+  // page draws with whatever has arrived (a slow database must never hide the page). A repeat visit has
+  // all of it on the device and draws at once. A Lite page has no look to wait for.
+  const isPro = !!profile && !profile.page_basic;
+  const styleNow = isPro ? cleanSite(siteRaw).style : null;
+  const proChunks = !isPro ? [] : [
+    ...PRO_CHUNKS,
+    ...(styleNow === 'profile' ? ['ProfileLayout'] : []),
+    ...(styleNow === 'recon' ? ['ReconHero'] : []),
+    ...(styleNow !== 'profile' && heroFrameSet.layout === 'showroom' ? ['ShowroomHero'] : []),
+  ];
+  const chunksReady = useChunks(proChunks);
+  const [lookTimedOut, setLookTimedOut] = useState(false);
+  useEffect(() => {
+    setLookTimedOut(false);
+    const t = setTimeout(() => setLookTimedOut(true), LOOK_WAIT_MS);
+    return () => clearTimeout(t);
+  }, [slug]);
+  const ringNeeded = heroFrameSet.layout === 'card' || heroFrameSet.layout === 'showroom';
+  const lookReady = !profile || !isPro || lookTimedOut || (
+    lookDone && chunksReady && !loading
+    && (heroCutState !== null || !heroImgUrl)
+    && (!ringNeeded || ringAll !== null)
+    && heroCarPick.done
+  );
   // HERO-CLIP: the seller's photo ends at the car's tyres (nothing of them shows under the car).
   const heroMeRef = useRef(null);
   const heroCarRef = useRef(null);
@@ -757,7 +837,7 @@ export default function SalesmanProfilePage() {
       setListings(before);
       return false;
     }
-    writeAgentCache(slug, { profile, dealer, listings: next, soldCount });
+    writeAgentCache(slug, { profile, dealer, listings: next, soldCount, ...(lookDone ? { site: siteRaw, hero: heroUrl } : {}) });
     return true;
   };
   // PUSH-ONBOARD (owner, 2026-10-31): sellers mostly use Live, and viewers
@@ -776,6 +856,8 @@ export default function SalesmanProfilePage() {
     if (listings.length > 0) {
       if (alertsNeeded()) {
         try { localStorage.setItem('xd_live_alerts_day', todayMy()); } catch { /* private mode */ }
+        await loadChunk('LeadAlertsStep');
+        if (!C.LeadAlertsStep) { startPresenting(); return; } // the ask could not download: never block the live
         setAlertsGate(true);
         return;
       }
@@ -876,6 +958,7 @@ export default function SalesmanProfilePage() {
   // RECON-STYLE (owner, 2026-12-04): the ruled list, the photo hero and the full-width rows are the seller's
   // pick in Settings > Your page > Page style (page_site.style). Standard = the page as it was.
   // PROFILE-STYLE: the social-profile layout. It also turns the Recon rules on (stock first, ledger rows).
+  const siteLive = profile?.page_basic ? null : siteRaw; // a Lite page is never styled
   const profileOn = !profile?.page_basic && cleanSite(siteRaw).style === 'profile';
   const reconOn = !profile?.page_basic && (cleanSite(siteRaw).style === 'recon' || profileOn);
   const reconSplit = reconOn ? splitRecon(shownListings) : { recon: [], other: shownListings };
@@ -912,7 +995,7 @@ export default function SalesmanProfilePage() {
     />
   );
 
-  if ((!profile && !notFound) || !viewerReady) return <ShowroomLoader slug={slug} />;
+  if ((!profile && !notFound) || !viewerReady || !lookReady) return <ShowroomLoader slug={slug} />;
 
   if (notFound) return (
     <ErrorScreen
@@ -959,7 +1042,7 @@ export default function SalesmanProfilePage() {
   ].filter(Boolean);
 
   // PAGE-DARK (owner, 2026-11-29): the seller's Light | Dark switch (page_site.mode); a Lite page is never themed.
-  const pageMode = cleanSite(siteRaw).mode === 'dark' || profileOn ? 'dark' : 'light';
+  const pageMode = cleanSite(siteLive).mode === 'dark' || profileOn ? 'dark' : 'light';
   const pro = pageAccent(profile, pageMode);
   // ── Main-column sections. A Lite page keeps its order (recently sold, map,
   // reviews). A Premium page reads like a person after the cars (PAGE-PRO 2):
@@ -1018,7 +1101,7 @@ export default function SalesmanProfilePage() {
   );
   // Owner-only samples: the seller looking at their own page sees example rows in the empty
   // sections (never saved, never shown to a buyer). "Hide samples" turns them off for this visit.
-  const site = cleanSite(siteRaw); // owner-only sample sections removed (owner, 2026-12-05)
+  const site = cleanSite(siteLive); // owner-only sample sections removed (owner, 2026-12-05)
   const facts = aboutFacts(about);
   // PAGE-SITE 3: the seller's own rankings (labelled: Drevo cannot check them) and best sellers.
   const ranks = pro ? site.ranks : [];
@@ -1131,8 +1214,8 @@ export default function SalesmanProfilePage() {
   // business card: a small round photo beside the name, then the same words, numbers and WhatsApp.
   const heroCard = heroFrameSet.layout === 'card';
   const cardPhoto = profile.avatar_url || heroImg;
-  const heroShowroom = pro && heroFrameSet.layout === 'showroom' && ringCars?.length ? (
-    <ShowroomHero
+  const heroShowroom = pro && heroFrameSet.layout === 'showroom' && ringCars?.length && C.ShowroomHero ? (
+    <C.ShowroomHero
       profile={profile} cars={ringCars} topButtons={topButtons} waHref={waHref} waIcon={WA_ICON} firstName={firstName}
       sellerKind={sellerKind} isVerified={isVerified} soldCount={soldCount} forSale={(lockedBrand ? shownListings : listings).length}
       reviews={hasReviews ? reviewSummary : null} replyLabel={replyLabel} place={tidyPlace(locationCity, locationState)}
@@ -1142,8 +1225,8 @@ export default function SalesmanProfilePage() {
     />
   ) : null;
   const reconHeroCars = reconOn ? reconCars.filter((c) => Array.isArray(c.images) && c.images.some(Boolean)) : [];
-  const heroRecon = pro && reconOn && !profileOn && reconHeroCars.length ? (
-    <ReconHero
+  const heroRecon = pro && reconOn && !profileOn && reconHeroCars.length && C.ReconHero ? (
+    <C.ReconHero
       profile={profile} cars={reconHeroCars} topButtons={topButtons} waHref={waHref} waIcon={WA_ICON} firstName={firstName}
       isVerified={isVerified} place={tidyPlace(locationCity, locationState)} role={profile.job_title || sellerKind}
       nameHead={nameHead} nameTail={nameTail} stats={stats} replyLabel={replyLabel} socials={socials} socialIcons={SOCIAL_ICONS}
@@ -1375,14 +1458,14 @@ export default function SalesmanProfilePage() {
   const siteWaUrl = (text) => sellerWaUrl({ slug: profile.slug, text });
   const siteNodes = {
     promos: <PromoBoard key="promos" site={site} firstName={firstName} hasWa={hasWa} waUrlFor={siteWaUrl} onWhatsApp={siteWa} />,
-    models: <ModelPicker key="models" cars={modelCars} site={site} firstName={firstName} hasWa={hasWa} waUrlFor={siteWaUrl} onWhatsApp={siteWa} onCalc={calcOk && !site.off.includes('calculator') ? openCalc : null} />,
+    models: C.ModelPicker && <C.ModelPicker key="models" cars={modelCars} site={site} firstName={firstName} hasWa={hasWa} waUrlFor={siteWaUrl} onWhatsApp={siteWa} onCalc={calcOk && !site.off.includes('calculator') ? openCalc : null} />,
     cars: <React.Fragment key="cars">{carsSec}</React.Fragment>,
     calculator: <React.Fragment key="calculator">{calcSec}</React.Fragment>,
-    delivery: <DeliveryBlock key="delivery" delivery={site.delivery} firstName={firstName} hasWa={hasWa} waUrlFor={siteWaUrl} onWhatsApp={siteWa} />,
-    handover: <HandoverBlock key="handover" items={site.handover} photos={handoverPhotos} soldCount={soldCount} firstName={firstName} />,
-    steps: <StepsBlock key="steps" steps={site.steps} firstName={firstName} />,
-    book: <BookBlock key="book" cars={modelCars} firstName={firstName} slug={profile.slug || slug} place={mapLocationStr} avatar={profile.avatar_url || null} />,
-    faq: <FaqBlock key="faq" faq={site.faq} firstName={firstName} />,
+    delivery: C.DeliveryBlock && <C.DeliveryBlock key="delivery" delivery={site.delivery} firstName={firstName} hasWa={hasWa} waUrlFor={siteWaUrl} onWhatsApp={siteWa} />,
+    handover: C.HandoverBlock && <C.HandoverBlock key="handover" items={site.handover} photos={handoverPhotos} soldCount={soldCount} firstName={firstName} />,
+    steps: C.StepsBlock && <C.StepsBlock key="steps" steps={site.steps} firstName={firstName} />,
+    book: C.BookBlock && <C.BookBlock key="book" cars={modelCars} firstName={firstName} slug={profile.slug || slug} place={mapLocationStr} avatar={profile.avatar_url || null} />,
+    faq: C.FaqBlock && <C.FaqBlock key="faq" faq={site.faq} firstName={firstName} />,
   };
   const siteIds = pro ? visibleSections(site, { models: hasModels, cars: true, calculator: calcOk, photos: handoverPhotos.length > 0, book: modelCars.some((c) => c.status === 'available' && c.dealer_id) }) : [];
   // The page reads as rows (owner, 2026-11-25: "everything is too wide"): models + cars take a
@@ -1853,10 +1936,10 @@ export default function SalesmanProfilePage() {
         <div className="ap-shell">
           {/* Cover: the agent's own photo, else the sky-to-sand fallback with the
               marketplace's warm wave bands (colour lives here and nowhere else). */}
-          {pro && <SiteStyle />}
-          {pro && <PageLook dark={pageMode === 'dark'} />}
-          {profileOn && pro && (
-            <ProfileLayout
+          {pro && C.SiteStyle && <C.SiteStyle />}
+          {pro && C.PageLook && <C.PageLook dark={pageMode === 'dark'} />}
+          {profileOn && pro && C.ProfileLayout && (
+            <C.ProfileLayout
               profile={profile} cars={shownListings} numById={numById} refSlug={profile?.slug || slug} topButtons={topButtons}
               waHref={waHref} waIcon={WA_ICON} firstName={firstName} isVerified={isVerified}
               handle={agentNickname(seoProfile)} role={profile.job_title || sellerKind} place={tidyPlace(locationCity, locationState)}
@@ -2050,8 +2133,8 @@ export default function SalesmanProfilePage() {
         )}
       </div>
 
-      {alertsGate && (
-        <LeadAlertsStep
+      {alertsGate && C.LeadAlertsStep && (
+        <C.LeadAlertsStep
           userId={viewerId}
           eyebrow="Before you go live"
           intro="Viewers WhatsApp you, chat and book viewings during the live and after it. Turn on alerts so every one reaches you, even with this page closed."
