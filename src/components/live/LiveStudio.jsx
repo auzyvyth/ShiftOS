@@ -572,7 +572,7 @@ export default function LiveStudio(p) {
               {carScreen(big)}
               {p.working && !p.ansMsg && (
                 <div className="ls-wk" aria-label={p.working.how}>
-                  {p.working.cells.map(([k, v]) => <span key={k}><small>{s.wk[k]}</small><b>{v}</b></span>)}
+                  {p.working.cells.map(([k, v]) => <span key={k} className={`k-${k}`}><small>{s.wk[k]}</small><b>{v}</b></span>)}
                 </div>
               )}
               {p.financeable && (
@@ -626,7 +626,7 @@ export default function LiveStudio(p) {
             {carScreen(big)}
             {p.working && !p.ansMsg && (
               <div className="ls-wk" aria-label={p.working.how}>
-                {p.working.cells.map(([k, v]) => <span key={k}><small>{s.wk[k]}</small><b>{v}</b></span>)}
+                {p.working.cells.map(([k, v]) => <span key={k} className={`k-${k}`}><small>{s.wk[k]}</small><b>{v}</b></span>)}
               </div>
             )}
             {p.financeable && (
@@ -823,17 +823,20 @@ const CSS = `
 .ls-desk .ls-cx { font-size: 11.5px; white-space: nowrap; margin-left: 4px; }
 .ls-pstage .ls-cols { left: 20px; top: 424px; width: 350px; margin-top: 0; }
 .ls-desk .ls-vars { left: 400px; top: 344px; width: 320px; justify-content: flex-end; }
-.ls-wk { position: absolute; display: flex; border-radius: 12px; background: rgba(8,10,16,.55); border: 1px solid rgba(255,255,255,.1); }
-.ls-wk span { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 10px; line-height: 1.15; border-left: 1px solid rgba(255,255,255,.12); }
-.ls-wk span:first-child { border-left: 0; }
-.ls-wk small { font-size: 9px; letter-spacing: .03em; color: #aeb4c2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ls-wk b { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.ls-desk .ls-wk { left: 29px; top: 483px; width: 698px; height: 34px; }
-.ls-pstage .ls-wk { left: 20px; top: 716px; width: 350px; height: 40px; }
-.ls-pstage .ls-wk span { padding: 0 6px; } .ls-pstage .ls-wk small { font-size: 8px; } .ls-pstage .ls-wk b { font-size: 12px; }
-.ls-desk .ls-tiles { left: 29px; top: 418px; width: 642px; height: 60px; }
-.ls-desk .ls-dep { left: 29px; top: 524px; width: 698px; height: 42px; }
-.ls-desk .ls-book { top: 573px; }
+.ls-wk { position: absolute; display: flex; gap: 8px; }
+.ls-wk span { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 6px; line-height: 1.15; border-radius: 12px; border: 1.5px solid; }
+.ls-wk small { font-size: 11px; font-weight: 600; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ls-wk b { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ls-wk .k-price { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.3); } .ls-wk .k-price small { color: #d6dae4; } .ls-wk .k-price b { color: #fff; }
+.ls-wk .k-ins, .ls-wk .k-insTyped { background: rgba(56,189,248,.16); border-color: rgba(56,189,248,.6); } .ls-wk .k-ins small, .ls-wk .k-insTyped small { color: #a5e0fb; } .ls-wk .k-ins b, .ls-wk .k-insTyped b { color: #7dd3fc; }
+.ls-wk .k-interest { background: rgba(251,191,36,.15); border-color: rgba(251,191,36,.6); } .ls-wk .k-interest small { color: #fde39a; } .ls-wk .k-interest b { color: #fcd34d; }
+.ls-wk .k-total { background: rgba(52,211,153,.18); border-color: rgba(52,211,153,.65); } .ls-wk .k-total small { color: #a7f0d3; } .ls-wk .k-total b { color: #6ee7b7; }
+.ls-desk .ls-wk { left: 29px; top: 470px; width: 698px; height: 56px; }
+.ls-pstage .ls-wk { left: 20px; top: 664px; width: 350px; height: 88px; flex-wrap: wrap; gap: 6px; }
+.ls-pstage .ls-wk span { flex: 0 0 calc(50% - 3px); height: 41px; } .ls-pstage .ls-wk small { font-size: 10px; } .ls-pstage .ls-wk b { font-size: 18px; }
+.ls-desk .ls-tiles { left: 29px; top: 410px; width: 642px; height: 52px; }
+.ls-desk .ls-dep { left: 29px; top: 530px; width: 698px; height: 36px; }
+.ls-desk .ls-book { top: 570px; }
 .ls-desk .ls-ov { left: 12px; top: 64px; width: 725px; height: 470px; }
 .ls-desk .ls-bscr { left: 0; top: 56px; width: 749px; height: 554px; padding: 8px 30px; }
 .ls-panel { position: absolute; left: 773px; top: 10px; width: 296px; height: 618px; border-radius: 20px; border: 1.5px solid rgba(255,255,255,.14); background: linear-gradient(#10141c, #0b0e15); overflow: hidden; display: flex; flex-direction: column; }
@@ -933,19 +936,19 @@ const CSS = `
 .ls-pstage .ls-hrv { left: 20px; top: 88px; }
 .ls-pstage .ls-tagl { left: 22px; top: 160px; font-size: 12px; letter-spacing: .42em; }
 .ls-pstage .ls-uline { left: 22px; top: 184px; width: 44px; }
-.ls-pstage .ls-slash { left: 10px; top: 528px; width: 7px; height: 78px; }
-.ls-pstage .ls-lbl { left: 28px; top: 516px; font-size: 12px; letter-spacing: .1em; }
-.ls-pstage .ls-big { left: 26px; top: 532px; }
-.ls-pstage .ls-big .rm { font-size: 22px; } .ls-pstage .ls-big .n { font-size: 66px; } .ls-pstage .ls-big small { font-size: 17px; }
+.ls-pstage .ls-slash { left: 10px; top: 508px; width: 7px; height: 78px; }
+.ls-pstage .ls-lbl { left: 28px; top: 498px; font-size: 12px; letter-spacing: .1em; }
+.ls-pstage .ls-big { left: 26px; top: 514px; }
+.ls-pstage .ls-big .rm { font-size: 22px; } .ls-pstage .ls-big .n { font-size: 58px; } .ls-pstage .ls-big small { font-size: 17px; }
 .ls-pstage .ls-vars { left: 20px; top: 462px; width: 350px; flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
 .ls-pstage .ls-vars::-webkit-scrollbar { display: none; }
-.ls-pstage .ls-tiles { left: 20px; top: 646px; width: 350px; height: 62px; gap: 7px; }
+.ls-pstage .ls-tiles { left: 20px; top: 598px; width: 350px; height: 56px; gap: 7px; }
 .ls-pstage .ls-tile .y { font-size: 11px; } .ls-pstage .ls-tile .p { font-size: 19px; } .ls-pstage .ls-tile .p s { font-size: 12px; }
 .ls-pstage .ls-badge { font-size: 9px; height: 18px; top: -10px; }
-.ls-pstage .ls-dep { left: 20px; top: 762px; width: 350px; height: 44px; gap: 12px; padding: 0 12px; }
+.ls-pstage .ls-dep { left: 20px; top: 760px; width: 350px; height: 42px; gap: 12px; padding: 0 12px; }
 .ls-pstage .ls-pfs { position: absolute; left: 24px; right: 16px; top: 812px; display: flex; justify-content: space-between; }
 .ls-pstage .ls-ft { font-size: 9.5px; gap: 7px; }
-.ls-pstage .ls-book { top: 824px; font-size: 13px; }
+.ls-pstage .ls-book { top: 816px; font-size: 13px; }
 .ls-pstage .ls-book::before, .ls-pstage .ls-book::after { width: 60px; }
 .ls-pstage .ls-book small { display: none; }
 .ls-pstage .ls-ov { left: 14px; top: 100px; width: 362px; max-height: 690px; padding: 22px 20px; }
