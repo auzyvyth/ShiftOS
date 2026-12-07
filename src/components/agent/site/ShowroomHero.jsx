@@ -51,8 +51,8 @@ const CSS = `
 .sr .sr-title b.long { font-size: clamp(36px, 10vw, 48px); }
 .sr-title em { display: block; margin-top: 16px; font-style: normal; font-size: 14px; color: rgba(255,255,255,.65); }
 .sr-ghost { position: absolute; z-index: 0; left: 0; right: 0; top: 70px; text-align: center; font: italic 900 clamp(110px, 38vw, 190px)/1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.05); white-space: nowrap; overflow: hidden; pointer-events: none; user-select: none; }
-/* Phone: the car's front edge sits 95px in from the left and its tyres 65px above the stage's bottom (owner's marks, 2026-11-29). */
-.sr-car { position: absolute; z-index: 2; left: 95px; right: 14px; top: 50px; bottom: 65px; display: flex; align-items: flex-end; justify-content: center; animation: sr-in .5s ease both; }
+/* Phone: the car is centred between the two arrows (38px each, 10px in), tyres 65px above the stage's bottom (owner, 2026-12-07: it sat under the Next arrow). */
+.sr-car { position: absolute; z-index: 2; left: 54px; right: 54px; top: 50px; bottom: 65px; display: flex; align-items: flex-end; justify-content: center; animation: sr-in .5s ease both; }
 .sr-car svg, .sr-car img { width: 100%; height: 100%; display: block; overflow: hidden; filter: drop-shadow(0 26px 24px rgba(0,0,0,.6)); }
 .sr-car img { object-fit: contain; object-position: 50% 100%; }
 @keyframes sr-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
