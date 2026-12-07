@@ -152,7 +152,7 @@ function readAgentCache(slug) {
     // look on its first frame. `look` is false for a copy saved before this (then the page waits for it).
     const look = 'site' in c && 'hero' in c;
     return { profile: c.profile, dealer: c.dealer || null, listings: c.listings || [], soldCount: c.soldCount || 0,
-      look, site: look ? c.site : null, hero: look ? c.hero : null };
+      reviews: c.reviews && typeof c.reviews.count === 'number' ? c.reviews : null, look, site: look ? c.site : null, hero: look ? c.hero : null };
   } catch { return null; }
 }
 function writeAgentCache(slug, data) {
@@ -410,7 +410,9 @@ export default function SalesmanProfilePage() {
   const [bodyTab, setBodyTab] = useState(''); // SHOWROOM-HERO: the hero's body-type tabs filter the cars grid
   // Review tally handed up by ReviewsSection (onSummary) for the stats row, so
   // the page does not query reviews a second time.
-  const [reviewSummary, setReviewSummary] = useState(null);
+  // The review tally for the number tiles. Loaded WITH the cars (PAGE-FAST): it used to arrive later from the
+  // reviews list at the bottom, so a tile changed from "Cars sold" to the rating after the page was drawn.
+  const [reviewSummary, setReviewSummary] = useState(seed?.reviews || null);
 
   // Detect the arrival platform (Instagram/Facebook/TikTok/WhatsApp… via the
   // in-app browser UA or referrer) and stash it so every footprint we log below
@@ -483,9 +485,11 @@ export default function SalesmanProfilePage() {
     const c = readAgentCache(slug);
     if (c && c.profile?.slug !== profile?.slug) {
       setProfile(c.profile); setDealer(c.dealer); setListings(c.listings); setSoldCount(c.soldCount); setLoading(false);
+      setReviewSummary(c.reviews || null);
       setSiteRaw(c.look ? c.site : null); setHeroUrl(c.look ? c.hero : null); setLookDone(!!c.look);
     } else if (!c && profile && profile.slug !== slug) {
       setProfile(null); setDealer(null); setListings([]); setSoldCount(0); setLoading(true);
+      setReviewSummary(null);
       setSiteRaw(null); setHeroUrl(null); setLookDone(false);
     }
 
@@ -548,7 +552,7 @@ export default function SalesmanProfilePage() {
         });
       }
 
-      const [ownedRes, assignedRes, featuredRes, soldStatsRes, dealerRes] = await Promise.all([
+      const [ownedRes, assignedRes, featuredRes, soldStatsRes, dealerRes, reviewRes] = await Promise.all([
         publicClient.from('public_car_listings')
           .select('id,slug,year,brand,model,variant,selling_price,images,mileage,transmission,colour,dealer_id,docs_verified,condition,state,status,is_model_card,engine_cc,body_type,is_recon,auction_grade,interior_grade,import_country')
           .eq('dealer_id', p.id).in('status', ['available', 'reserved']).order('created_at', { ascending: false }),
@@ -571,9 +575,18 @@ export default function SalesmanProfilePage() {
         p.dealer_id
           ? publicClient.rpc('get_dealer_profile_by_id', { p_dealer_id: p.dealer_id }).maybeSingle()
           : Promise.resolve({ data: null }),
+        // The same rows ReviewsSection lists (visible reviews of this seller), ratings only.
+        withTimeout(publicClient.from('reviews').select('rating').eq('dealer_id', p.id).eq('status', 'visible'), 8000)
+          .catch(() => ({ error: true })),
       ]);
       if (cancelled) return;
       setDealer(dealerRes.data || null);
+      let reviews = null;
+      if (!reviewRes?.error && Array.isArray(reviewRes?.data)) {
+        const n = reviewRes.data.length;
+        reviews = { count: n, avg: n ? reviewRes.data.reduce((a, r) => a + (Number(r.rating) || 0), 0) / n : 0 };
+        setReviewSummary(reviews);
+      }
 
       const seen = new Set();
       const lst = [...(ownedRes.data || []), ...(assignedRes.data || []), ...(featuredRes.data || [])].filter(c => {
@@ -619,6 +632,7 @@ export default function SalesmanProfilePage() {
         const site = look && look.site !== undefined ? look.site : (prev?.look ? prev.site : undefined);
         const hero = look && look.hero !== undefined ? look.hero : (prev?.look ? prev.hero : undefined);
         writeAgentCache(slug, { profile: p, dealer: dealerRes.data || null, listings: lst, soldCount: sold,
+          reviews: reviews || prev?.reviews || null,
           ...(site !== undefined && hero !== undefined ? { site, hero } : {}) });
       }
     }
@@ -837,7 +851,7 @@ export default function SalesmanProfilePage() {
       setListings(before);
       return false;
     }
-    writeAgentCache(slug, { profile, dealer, listings: next, soldCount, ...(lookDone ? { site: siteRaw, hero: heroUrl } : {}) });
+    writeAgentCache(slug, { profile, dealer, listings: next, soldCount, reviews: reviewSummary, ...(lookDone ? { site: siteRaw, hero: heroUrl } : {}) });
     return true;
   };
   // PUSH-ONBOARD (owner, 2026-10-31): sellers mostly use Live, and viewers
