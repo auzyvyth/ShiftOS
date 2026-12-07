@@ -270,6 +270,10 @@ export default function PageLook({ dark = false }) {
       .ap--pro .pc-seg { background: transparent; border: 1px solid var(--line); border-radius: var(--r-chip); }
       .ap--pro .pc-seg button { color: var(--t2); border-radius: var(--r-chip); }
       .ap--pro .pc-seg button[aria-checked="true"] { background: var(--ink); color: var(--on-ink); box-shadow: none; }
+      /* Variant pills follow the loan-length switch: outlined at rest, the seller's colour when picked (also in dark mode) */
+      .ap--pro .pc-vars button { background: transparent; border: 1px solid var(--line); border-radius: var(--r-chip); color: var(--t1); }
+      .ap--pro .pc-vars button[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--on-ink); box-shadow: none; }
+      .ap--recon .pc-vars button { border-radius: 0; }
       /* The answer is the black band */
       .ap--pro .pc-out { background: var(--ink); color: var(--on-ink); border-radius: var(--r-card); }
       .ap--pro .pc-out .pc-k { color: rgba(var(--on-rgb), .92) !important; text-shadow: var(--ap-shadow, none); }
