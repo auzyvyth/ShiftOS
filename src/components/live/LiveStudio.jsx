@@ -61,13 +61,17 @@ const twoLines = (txt) => {
 const titleSize = (name, base, room) => Math.max(26, Math.min(base, room / (Math.max(3, name.length) * 0.62 * 1.3)));
 
 // The car's spot on each board (board pixels): centred over the floor shadow, standing on it.
+// Phone: the stage is wider than 390 on a wide screen, so the car area follows it (it was fixed at 370
+// and the car sat left of centre). The variants + colours block takes its height off the bottom.
+const phoneCarArea = (pw, optH) => ({ x: 15, y: 205, w: pw - 30, h: Math.max(130, 466 - (optH ? optH + 6 : 0) - 205 + (optH ? 0 : 0)) });
+const deskCarArea = (optH) => ({ x: 236, y: 30, w: 500, h: Math.max(190, 292 - Math.max(0, (optH || 0) - 60)) });
 const CAR_AREA = { desk: { x: 236, y: 30, w: 500, h: 292 }, phone: { x: 15, y: 245, w: 370, h: 222 } };
 
 // A cut-out's file has uneven empty margins, so drawn whole the car sat left of centre (owner,
 // 2026-11-29). Like the Premium page's StageCar, read where the car really is (seeThroughBox),
 // then crop to that outline and fit it into CAR_AREA: centred, bottom on the floor. A photo with
 // a background, or one whose outline cannot be read, keeps the plain picture (`fallback`).
-function HeroCar({ src, desk, alt, fallback }) {
+function HeroCar({ src, desk, alt, fallback, area }) {
   const [box, setBox] = useState(undefined);
   useEffect(() => {
     let off = false;
@@ -77,7 +81,7 @@ function HeroCar({ src, desk, alt, fallback }) {
   }, [src]);
   if (box === undefined) return null;
   if (!box) return fallback;
-  const a = desk ? CAR_AREA.desk : CAR_AREA.phone;
+  const a = area || (desk ? CAR_AREA.desk : CAR_AREA.phone);
   const ar = (box.w * box.ar) / box.h;
   const w = ar > a.w / a.h ? a.w : a.h * ar;
   const h = w / ar;
@@ -104,6 +108,8 @@ export default function LiveStudio(p) {
   const titleRef = useRef(null);
   const badgeRef = useRef(null);
   const [scale, setScale] = useState(1);
+  const [optH, setOptH] = useState(0); // phone: height of the variants + colours block under the car
+  const optRef = useRef(null);
   const [pw, setPw] = useState(390); // phone stage width in stage units: wider than 390 when the screen is
   const [titleW, setTitleW] = useState(0);
   const [badgeW, setBadgeW] = useState(0);
@@ -129,6 +135,16 @@ export default function LiveStudio(p) {
     window.addEventListener('resize', fit);
     return () => { ro?.disconnect(); window.removeEventListener('resize', fit); };
   }, [desk, sheet]);
+
+  useLayoutEffect(() => {
+    const el = optRef.current;
+    if (!el) { setOptH(0); return undefined; }
+    const m = () => setOptH(el.offsetHeight);
+    m();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(m) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  });
 
   const setScreen = (m) => { setScene(null); p.setMode(m); };
   // A scene is shown over the car; on a phone the panel closes so the stage is full size.
@@ -229,7 +245,7 @@ export default function LiveStudio(p) {
   const heroImg = img ? (
     <img key={img} className={`ls-hero${cut ? '' : ' ls-photo'}`} src={heroSrc} alt={carLabel(c)} decoding="async" onError={imgFallback(img)} />
   ) : null;
-  const hero = img && cut ? <HeroCar key={img} src={img} desk={desk} alt={carLabel(c)} fallback={heroImg} /> : heroImg;
+  const hero = img && cut ? <HeroCar key={img} src={img} desk={desk} alt={carLabel(c)} fallback={heroImg} area={desk ? deskCarArea(optH) : phoneCarArea(pw, optH)} /> : heroImg;
   const contactPill = p.showContact && p.contact ? (
     <div className="ls-contact"><small>{p.t.contactMe}</small>{p.contact.name && <b>{p.contact.name}</b>}{p.contact.phone && <span>{p.contact.phone}</span>}</div>
   ) : null;
@@ -581,8 +597,7 @@ export default function LiveStudio(p) {
     <div className="ls-slash" />
     <div className="ls-lbl">{p.ansMsg ? '' : s.commitment(p.pickYears)}</div>
     <div className="ls-big">{big2}</div>
-    {varChips}
-    {colourDots}
+    {(varChips || colourDots) && <div className="ls-opts" ref={optRef}>{colourDots}{varChips}</div>}
     <div className="ls-tiles">{tiles}</div>
   </>);
 
@@ -855,11 +870,12 @@ const CSS = `
 .ls-desk .ls-lbl { left: 57px; top: 320px; font-size: 13.5px; letter-spacing: .11em; }
 .ls-desk .ls-big { left: 48px; top: 341px; right: 30px; }
 .ls-desk .ls-big .rm { font-size: 24px; } .ls-desk .ls-big .n { font-size: 56px; } .ls-desk .ls-big small { font-size: 19px; }
-.ls-desk .ls-cols { left: 372px; top: 383px; width: 348px; justify-content: flex-end; flex-wrap: nowrap; gap: 6px; margin-top: 0; }
 .ls-desk .ls-cd { width: 20px; height: 20px; }
 .ls-desk .ls-cx { font-size: 11.5px; white-space: nowrap; margin-left: 4px; }
 .ls-pstage .ls-cols { left: 20px; top: 424px; width: calc(var(--pw) - 40px); margin-top: 0; }
-.ls-desk .ls-vars { left: 400px; top: 344px; width: 320px; justify-content: flex-end; }
+.ls-desk .ls-opts { position: absolute; left: 440px; width: 285px; top: 402px; transform: translateY(-100%); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; z-index: 3; }
+.ls-desk .ls-opts .ls-cols, .ls-desk .ls-opts .ls-vars { position: static; width: auto; margin: 0; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.ls-desk .ls-opts .ls-vc { height: 28px; padding: 0 11px !important; font-size: 12px; border-radius: 14px; }
 .ls-ratebox { display: flex; gap: 8px; align-items: center; margin-top: 5px; }
 .ls-ratebox .ls-in { flex: 1; margin-top: 0; } .ls-in-rate input { padding: 0 30px 0 12px; } .ls-in-rate .pc { left: auto; right: 12px; }
 .ls-sw2 { display: flex; border-radius: 10px; background: #171b24; padding: 3px; gap: 3px; }
@@ -987,8 +1003,10 @@ const CSS = `
 .ls-pstage .ls-lbl { left: 28px; top: 498px; font-size: 12px; letter-spacing: .1em; }
 .ls-pstage .ls-big { left: 26px; top: 514px; }
 .ls-pstage .ls-big .rm { font-size: 22px; } .ls-pstage .ls-big .n { font-size: 58px; } .ls-pstage .ls-big small { font-size: 17px; }
-.ls-pstage .ls-vars { left: 20px; top: 462px; width: calc(var(--pw) - 40px); flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
-.ls-pstage .ls-vars::-webkit-scrollbar { display: none; }
+.ls-pstage .ls-opts { position: absolute; left: 20px; right: 20px; bottom: 350px; display: flex; flex-direction: column; gap: 8px; z-index: 3; }
+.ls-pstage .ls-opts .ls-cols, .ls-pstage .ls-opts .ls-vars { position: static; width: auto; margin: 0; flex-wrap: wrap; gap: 6px; padding: 0; overflow: visible; }
+.ls-pstage .ls-opts .ls-vc { height: 28px; padding: 0 11px !important; font-size: 12px; border-radius: 14px; }
+.ls-pstage .ls-opts .ls-cd { width: 22px; height: 22px; }
 .ls-pstage .ls-tiles { left: 20px; top: 598px; width: calc(var(--pw) - 40px); height: 56px; gap: 7px; }
 .ls-pstage .ls-tile .y { font-size: 11px; } .ls-pstage .ls-tile .p { font-size: 19px; } .ls-pstage .ls-tile .p s { font-size: 12px; }
 .ls-pstage .ls-badge { font-size: 9px; height: 18px; top: -10px; }
