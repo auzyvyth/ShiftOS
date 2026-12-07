@@ -7,6 +7,7 @@ import { NEW_CAR_BRANDS, PRICE_ZONES, rm, fmtDate, groupByModel, newModelPath, i
 import { compressListingPhoto, photoExt } from "../../utils/compressImage";
 import { frameCutout } from "../../utils/cutoutFrame";
 import { cdnImg } from "../../utils/img";
+import { cleanColourImages, colourPhotoFor, colourSlug, matchColourFile, modelColourNames } from "../../utils/colourPhotos";
 
 // NEWCAR-1: the one place official new-car prices are typed in.
 //
@@ -197,6 +198,116 @@ function ModelPhotos({ brand, model, images, onChange }) {
   );
 }
 
+// IDEA-55: one photo per COLOUR of a model, same angle for every colour (front three-quarter, facing left).
+// A viewer who picks a colour on the Live presenter or an advisor's page sees that photo. Colours are the
+// brand's own list (new_car_models.specs.colours), so a name can never be mistyped. Files can be added one
+// tile at a time, or several at once: a file whose name has the colour in it ("x70 jet grey.png") goes to
+// that colour. Needs the model's normal photos first (the media row) and migration 20261208a.
+function ColourPhotos({ brand, model, colours, map, hasRow, onChange }) {
+  const oneRef = useRef(null);
+  const manyRef = useRef(null);
+  const [pickFor, setPickFor] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [bad, setBad] = useState(false);
+  if (!colours.length) return null;
+
+  const save = async (next) => {
+    const { data, error: e } = await supabase.from("new_car_model_media")
+      .update({ colour_images: next }).eq("brand", brand).eq("model", model).select("model");
+    if (e) throw new Error(/colour_images/.test(e.message || "") ? "The database is not ready for colour photos yet (migration 20261208a)." : "Couldn't save. Try again.");
+    if (!data || !data.length) throw new Error("Add this model's normal photos first, above.");
+    onChange(next);
+  };
+  const run = async (fn, okText) => {
+    setBusy(true); setMsg(""); setBad(false);
+    try { await fn(); if (okText) setMsg(okText); }
+    catch (e) { setBad(true); setMsg(e.message || "Something went wrong."); }
+    setBusy(false);
+  };
+  const put = async (assign) => {          // assign = [[colour, file], ...]
+    const { data: { user } } = await supabase.auth.getUser();
+    const next = { ...map };
+    for (const [colour, file] of assign) {
+      const url = await uploadModelPhoto(file, user.id);
+      for (const k of Object.keys(next)) if (colourSlug(k) === colourSlug(colour)) delete next[k];
+      next[colour] = url;
+    }
+    await save(next);
+  };
+  const onOne = (file) => { if (file && pickFor) run(() => put([[pickFor, file]]), `${pickFor} saved.`); };
+  const onMany = (files) => {
+    const list = Array.from(files || []);
+    const assign = []; const skipped = [];
+    for (const f of list) {
+      const c = matchColourFile(f.name, colours);
+      if (c && !assign.some(([x]) => x === c)) assign.push([c, f]); else skipped.push(f.name);
+    }
+    if (!assign.length) { setBad(true); setMsg("No file name had a colour in it. Name them like \"x70 jet grey.png\", or use the tile of each colour."); return; }
+    run(() => put(assign), `${assign.length} colour${assign.length === 1 ? "" : "s"} saved` + (skipped.length ? `. Not matched: ${skipped.join(", ")}` : "."));
+  };
+  const remove = (colour) => run(() => {
+    const next = { ...map };
+    for (const k of Object.keys(next)) if (colourSlug(k) === colourSlug(colour)) delete next[k];
+    return save(next);
+  });
+
+  const have = colours.filter((c) => colourPhotoFor(map, c)).length;
+  const tile = { position: "relative", width: 96, flexShrink: 0 };
+  const box = { position: "relative", width: "100%", aspectRatio: "4 / 3", borderRadius: 7, overflow: "hidden", background: "#111827" };
+  return (
+    <div style={{ padding: "10px 14px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 8 }}>
+        <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "#6b7280" }}>
+          Colour photos {have}/{colours.length}
+        </p>
+        <button type="button" disabled={busy || !hasRow} onClick={() => manyRef.current?.click()}
+          style={{ padding: "5px 10px", borderRadius: 7, fontSize: 11, fontWeight: 600, cursor: busy || !hasRow ? "default" : "pointer", fontFamily: "inherit", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", color: "#cbd5e1", opacity: hasRow ? 1 : 0.5 }}>
+          {busy ? "Saving..." : "Add several at once"}
+        </button>
+      </div>
+      <div style={{ display: "flex", gap: 8, overflowX: "auto" }}>
+        {colours.map((c) => {
+          const u = colourPhotoFor(map, c);
+          return (
+            <div key={c} style={tile}>
+              <div style={box}>
+                {u ? (
+                  <>
+                    <img src={cdnImg(u, 200, 60)} alt={c} style={{ width: "100%", height: "100%", objectFit: "contain", background: "#e5e7eb", display: "block" }} />
+                    <button type="button" aria-label={`Remove ${c} photo`} disabled={busy} onClick={() => remove(c)}
+                      style={{ position: "absolute", top: 3, right: 3, width: 18, height: 18, borderRadius: 999, border: "none", padding: 0, cursor: "pointer", background: "rgba(0,0,0,0.6)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                      <X size={11} />
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" disabled={busy || !hasRow} onClick={() => { setPickFor(c); oneRef.current?.click(); }}
+                    style={{ width: "100%", height: "100%", border: "1.5px dashed rgba(255,255,255,0.18)", borderRadius: 7, background: "transparent", color: "#9ca3af", cursor: hasRow ? "pointer" : "default", fontFamily: "inherit", fontSize: 11, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3 }}>
+                    <ImagePlus size={15} />
+                    Add
+                  </button>
+                )}
+              </div>
+              <p style={{ margin: "4px 0 0", fontSize: 11, color: u ? "#e2e8f0" : "#6b7280", lineHeight: 1.25, wordBreak: "break-word" }}>{c}</p>
+              {u && (
+                <button type="button" disabled={busy} onClick={() => { setPickFor(c); oneRef.current?.click(); }}
+                  style={{ marginTop: 2, padding: 0, border: "none", background: "none", color: "#f87171", fontSize: 11, cursor: "pointer", fontFamily: "inherit" }}>Replace</button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <input ref={oneRef} type="file" accept="image/*" hidden onChange={(e) => { onOne(e.target.files?.[0]); e.target.value = ""; }} />
+      <input ref={manyRef} type="file" accept="image/*" multiple hidden onChange={(e) => { onMany(e.target.files); e.target.value = ""; }} />
+      <p style={{ margin: "6px 0 0", fontSize: 11, color: msg ? (bad ? "#f87171" : "#34d399") : "#6b7280" }}>
+        {msg || (hasRow
+          ? "Same angle for every colour: front three-quarter, facing left. Each photo is put on the shared frame. A colour with no photo keeps the model's normal photo."
+          : "Add the model's normal photos first (above), then the colours.")}
+      </p>
+    </div>
+  );
+}
+
 // Full-screen look at one model photo, with Replace / Make cover / Remove.
 // Portalled + scroll lock + Back closes it (overlay rules 1, 2, 5).
 function PhotoViewer({ title, images, at, busy, err, onStep, onClose, onReplace, onCover, onRemove }) {
@@ -273,6 +384,7 @@ export default function NewCarPricesTab() {
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
   const [media, setMedia] = useState({}); // "brand|model" -> images
+  const [colourMap, setColourMap] = useState({}); // "brand|model" -> { colour: url }
   const [fitting, setFitting] = useState(null); // null | "a/b" progress | result line
   const fitAll = async () => {
     if (fitting && fitting.startsWith("Fitting")) return;
@@ -293,6 +405,9 @@ export default function NewCarPricesTab() {
     else setRows(data || []);
     const { data: m } = await supabase.from("new_car_model_media").select("brand, model, images");
     setMedia(Object.fromEntries((m || []).map((r) => [`${r.brand}|${r.model}`, r.images || []])));
+    // Separate read: before migration 20261208a the column is missing and this errors; the photos above must not.
+    const { data: cm } = await supabase.from("new_car_model_media").select("brand, model, colour_images");
+    setColourMap(Object.fromEntries((cm || []).map((r) => [`${r.brand}|${r.model}`, cleanColourImages(r.colour_images)])));
     setLoading(false);
   }, []);
 
@@ -467,6 +582,9 @@ export default function NewCarPricesTab() {
               </div>
               <ModelPhotos brand={brand} model={g.model} images={media[`${brand}|${g.model}`] || []}
                 onChange={(next) => setMedia((m) => ({ ...m, [`${brand}|${g.model}`]: next }))} />
+              <ColourPhotos brand={brand} model={g.model} colours={modelColourNames(g.variants)}
+                map={colourMap[`${brand}|${g.model}`] || {}} hasRow={(media[`${brand}|${g.model}`] || []).length > 0}
+                onChange={(next) => setColourMap((m) => ({ ...m, [`${brand}|${g.model}`]: next }))} />
               <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, fontVariantNumeric: "tabular-nums" }}>
                   <thead>

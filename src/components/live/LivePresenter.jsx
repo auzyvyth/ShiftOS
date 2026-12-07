@@ -22,6 +22,8 @@ import { NCD_TIERS, motorPremium, insuranceRegion, ncdLabel } from '../../utils/
 import { ACCENT_PRESETS, DEFAULT_ACCENT, accentTheme, initialLiveAccent, saveLiveAccent } from '../../utils/liveAccent';
 import { useNewCarInfo, useNewCarInfos, useNewCarVariant, pickNewCarVariant, preloadNewCarInfos } from '../newcar/NewCarListingInfo';
 import { useModelColours } from '../../hooks/useModelColours';
+import { useColourPhotos } from '../../hooks/useColourPhotos';
+import { colourPhotoFor } from '../../utils/colourPhotos';
 import { coloursFor, colourExtra, colourKey, swatchFor, loadColourExtras, saveColourExtras } from '../../utils/modelColours';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { setLiveOpen } from '../../lib/onlinePresence';
@@ -636,7 +638,13 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   const [colourExtras, setColourExtras] = useState(() => (embedded ? {} : loadColourExtras()));
   useEffect(() => { if (!embedded) saveColourExtras(colourExtras); }, [colourExtras, embedded]);
   const colourRows = useModelColours(!basic && car?.is_model_card ? car.brand : null, car?.model);
-  const palette = !basic && car?.is_model_card && variant ? coloursFor(colourRows, variant.variant) : [];
+  // IDEA-55: the console's per-colour photos. A model with colour photos but no palette rows still gets its
+  // colour dots (extra RM 0); a pick swaps the photo for that colour, same angle, so only the paint changes.
+  const colourPhotos = useColourPhotos(!basic && car?.is_model_card ? car.brand : null, car?.model);
+  const tableColours = !basic && car?.is_model_card && variant ? coloursFor(colourRows, variant.variant) : [];
+  const palette = tableColours.length || basic || !car?.is_model_card || !variant
+    ? tableColours
+    : Object.keys(colourPhotos).map((colour, i) => ({ brand: car.brand, model: car.model, colour, surcharge: 0, applies_to: null, hex: null, sort_order: i, is_active: true }));
   const pickedColour = palette.find((r) => r.colour === colourPick[car?.id]) || null;
   const colourPlus = pickedColour ? colourExtra(pickedColour, colourExtras) : 0;
   const shown = car && variant
@@ -654,7 +662,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // out ("AV dapat 360 camera"). A strip on the photo: no extra height.
   const extras = !basic && variants.length > 1 && variant ? variantExtras(variants, variant) : null;
   const extrasOver = extras?.over ? variantChips[variants.findIndex((v) => v.variant === extras.over)] || extras.over : null;
-  const images = Array.isArray(car?.images) ? car.images.filter(Boolean) : [];
+  const ownImages = Array.isArray(car?.images) ? car.images.filter(Boolean) : [];
+  const colourImg = pickedColour ? colourPhotoFor(colourPhotos, pickedColour.colour) : null;
+  const images = colourImg ? [colourImg, ...ownImages.filter((u) => u !== colourImg)] : ownImages;
+  useEffect(() => { setImgIdx(0); }, [colourImg]);
   const nImages = images.length;
   const stepPhoto = useCallback((d) => {
     if (nImages > 1) setImgIdx((i) => (i + d + nImages) % nImages);

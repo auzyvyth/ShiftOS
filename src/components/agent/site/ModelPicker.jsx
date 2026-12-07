@@ -6,6 +6,8 @@ import { pageCalc } from '../../../utils/pageCalc';
 import { modelNote, modelRm as rm } from '../../../utils/modelPick';
 import { groupBrands, fromPrice, variantLine, stageTag, orderSpecs } from '../../../utils/configurator';
 import { LOGOS } from '../../../config/brandLogos';
+import { useColourPhotos } from '../../../hooks/useColourPhotos';
+import { colourPhotoFor } from '../../../utils/colourPhotos';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useNewCarInfo, useNewCarVariant, useNewCarInfos, specRows } from '../../newcar/NewCarListingInfo';
 import ModelHelper from './ModelHelper';
@@ -71,6 +73,9 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
   const photos = Array.isArray(car.images) ? car.images.filter(Boolean) : [];
   const colours = Array.isArray(current?.specs?.colours) ? current.specs.colours.filter((x) => typeof x === 'string' && x.trim()) : [];
   const colour = colours.includes(colourPick) ? colourPick : null;
+  // IDEA-55: the colour's own photo (same angle), when the console has one; else the model's normal photo.
+  const colourPhotos = useColourPhotos(car.brand, car.model);
+  const colourSrc = colour ? colourPhotoFor(colourPhotos, colour) : null;
   const price = Number(current?.price) || Number(car.selling_price) || 0;
   const calc = price > 0 ? pageCalc({ ...car, selling_price: price }, { depositPct: 0.1, years: 7 }) : null;
   const info = current ? { ...(raw || {}), ...current, specs: current.specs || {} } : raw;
@@ -85,7 +90,7 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
       <div className="cfg-stage">
         <span className="cfg-mark" aria-hidden="true" style={{ '--n': Math.max(4, String(car.model || '').length) }}>{car.model}</span>
         {tag && <span className="cfg-tag">{tag}</span>}
-        <StageCar key={`${car.id}:${shot}`} src={photos[shot]} alt={name} />
+        <StageCar key={`${car.id}:${colourSrc || shot}`} src={colourSrc || photos[shot]} alt={name} />
         <span className="cfg-floor" aria-hidden="true" />
         {photos.length > 1 && (
           <div className="cfg-shots" role="group" aria-label="Photos">
@@ -117,7 +122,7 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
                   onClick={() => setColourPick(c === colour ? null : c)}><i style={{ background: colourSwatch(c) }} /></button>
               ))}
             </div>
-            <p className="cfg-fine">Colours offered for this variant, from the brand's list. The photo shows one colour.</p>
+            <p className="cfg-fine">{colourSrc ? 'Colours offered for this variant, from the brand\'s list.' : 'Colours offered for this variant, from the brand\'s list. The photo shows one colour.'}</p>
           </div>
         )}
 
