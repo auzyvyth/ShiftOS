@@ -26,6 +26,7 @@ import { coloursFor, colourExtra, colourKey, swatchFor, loadColourExtras, saveCo
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { setLiveOpen } from '../../lib/onlinePresence';
 import { cdnImg, imgFallback, isSeeThroughPhoto } from '../../utils/img';
+import { seeThroughBox } from '../../utils/seeThrough';
 import { SITE_URL } from '../../config/site';
 import { runInviteShare } from '../referral/InviteStrip';
 import LiveStudio from './LiveStudio';
@@ -134,6 +135,29 @@ const preload = (u) => {
   preloaded.set(u, im);
   if (preloaded.size > PRELOAD_MAX) preloaded.delete(preloaded.keys().next().value);
 };
+
+
+// LIVE-FIT (owner, 2026-12-06: "every car image is very small"): a see-through photo carries its own
+// empty margin, so drawn whole the car filled about half the box. Cut-outs are cropped to the car's
+// outline and fitted to the box with a margin on every side (CSS .lp-fit), so the car is one size
+// whatever the file's empty space is. A photo with a background keeps the plain contain fit.
+function PhotoFit({ src, alt, onError }) {
+  const [box, setBox] = useState(null);
+  useEffect(() => {
+    let off = false;
+    setBox(null);
+    if (isSeeThroughPhoto(src)) seeThroughBox(src).then((b) => { if (!off) setBox(b || null); }, () => {});
+    return () => { off = true; };
+  }, [src]);
+  const url = photoUrl(src);
+  if (!box) return <img key={src} src={url} alt={alt} decoding="async" onError={onError} />;
+  return (
+    <span className="lp-fit" style={{ '--car-ar': ((box.w * box.ar) / box.h).toFixed(4) }}>
+      <img key={src} src={url} alt={alt} decoding="async" onError={onError}
+        style={{ width: `${(100 / box.w).toFixed(3)}%`, height: `${(100 / box.h).toFixed(3)}%`, left: `${(-box.x / box.w * 100).toFixed(3)}%`, top: `${(-box.y / box.h * 100).toFixed(3)}%` }} />
+    </span>
+  );
+}
 
 const Money = ({ n }) => <><span className="lp-rm">RM</span>{fmt(n)}</>;
 
@@ -1449,6 +1473,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         /* The drift only zooms OUT of the frame: a stock photo that fills its box (Honda HR-V)
            lost its grille at the edge. It now drifts 1.00 -> 0.97 inside the box, never past it. */
         .lp-photo img { animation: lp-drift 9s cubic-bezier(.25,.1,.25,1) both; transform-origin: 50% 55%; }
+        /* LIVE-FIT: a cut-out cropped to the car's outline, centred with 8% each side and 10% top and bottom. */
+        .lp-photo { container-type: size; }
+        .lp-photo .lp-fit { position: absolute; left: 50%; top: 50%; translate: -50% -50%; aspect-ratio: var(--car-ar); width: min(84cqw, calc(80cqh * var(--car-ar))); overflow: hidden; animation: lp-drift 9s cubic-bezier(.25,.1,.25,1) both; transform-origin: 50% 55%; }
+        .lp-photo .lp-fit img { position: absolute; inset: auto; max-width: none; padding: 0; animation: none; object-fit: fill; }
         @keyframes lp-drift { from { transform: scale(1); } to { transform: scale(.97); } }
         /* A new car slides in from the side the seller went (one move, ~0.45s),
            and its #N pops once. */
@@ -1461,7 +1489,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-sheet .lp-num { animation: lp-pop .5s cubic-bezier(.34,1.4,.64,1) .12s both; }
         @keyframes lp-pop { from { transform: scale(.6); } to { transform: scale(1); } }
         @media (prefers-reduced-motion: reduce) {
-          .lp-photo img, .lp-sheet, .lp-sheet .lp-num, .lp-picksheet { animation: none; }
+          .lp-photo img, .lp-photo .lp-fit, .lp-sheet, .lp-sheet .lp-num, .lp-picksheet { animation: none; }
         }
         .lp-expand { position: absolute; top: 6px; right: 6px; z-index: 2; width: 32px; height: 32px; border: none; border-radius: 8px; background: rgba(15,17,21,.55); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
         .lp-dots { position: absolute; z-index: 2; bottom: 6px; left: 0; right: 0; display: flex; justify-content: center; gap: 4px; pointer-events: none; }
@@ -2067,8 +2095,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
               {images[imgIdx]
                 // Keyed by photo: a new tap shows the new photo (or the blank
                 // frame while it lands), never the old one under the new dot.
-                ? <img key={images[imgIdx]} src={photoUrl(images[imgIdx])} alt={carLabel(shown)}
-                    decoding="async" onError={imgFallback(images[imgIdx])} />
+                ? <PhotoFit key={images[imgIdx]} src={images[imgIdx]} alt={carLabel(shown)} onError={imgFallback(images[imgIdx])} />
                 : <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9ca3af', fontSize: 13 }}>{t.noPhoto}</div>}
               {images.length > 1 && (
                 <>
