@@ -47,9 +47,11 @@ const AGENT_REASONS = ['wrong_info', 'scam_suspicious', 'offensive', 'other'];
 const ERROR_CODES = ['rate_limited', 'already_reported', 'not_signed_in', 'listing_not_found'];
 const AGENT_ERROR_CODES = [...ERROR_CODES, 'seller_not_found', 'cannot_report_self'];
 
-export default function ReportListingButton({ listingId, sellerId, th, variant = 'link' }) {
+export default function ReportListingButton({ listingId, sellerId, th, variant = 'link', lng }) {
   const isAgent = !listingId && !!sellerId;
-  const { t } = useTranslation();
+  // `lng` pins the words to the page's own language (the agent page is English
+  // while the app default is Malay); without it the button follows the app.
+  const { t } = useTranslation(undefined, lng ? { lng } : undefined);
   const noun = isAgent ? t('rp.nounAgent') : t('rp.nounListing');
   const errorText = (code) => (isAgent && ['already_reported', 'not_signed_in', 'seller_not_found', 'cannot_report_self'].includes(code) ? t(`rp.errAgent.${code}`) : t(`rp.err.${code}`));
   const errorCodes = isAgent ? AGENT_ERROR_CODES : ERROR_CODES;
@@ -134,7 +136,7 @@ export default function ReportListingButton({ listingId, sellerId, th, variant =
           onClick={(e) => { e.stopPropagation(); setOpen(true); }}
           style={{
             display: 'inline-flex', alignItems: 'center', gap: 6,
-            background: 'none', border: 'none', padding: '8px 4px',
+            background: 'none', border: 'none', padding: '8px 4px', minHeight: 44,
             color: th?.textMuted || '#64748b', fontSize: 12, fontWeight: 500,
             cursor: 'pointer', fontFamily: 'var(--xd-font-body)',
           }}
