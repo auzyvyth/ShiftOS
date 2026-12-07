@@ -722,7 +722,7 @@ export const STUDIO_COPY = {
     monthlyBudgetBtn: 'Monthly budget', takeHomeBtn: 'Take-home pay', takeHomeMonth: 'Take-home pay a month',
     commitLbl: 'Monthly commitments (PTPTN, loans, cards)', loanYears: 'Loan years', list: 'List', viewer: 'Viewer', viewerPh: '@viewer', nextViewer: 'Next viewer',
     typeAmount: 'Type an amount', fitAlmost: (f, n) => `${f} fit · ${n} almost`,
-    feet: [['Audience Screen', 'Large & Clear Display'], ['Salesman Controller', 'Control Everything'], ['Seamless Live', 'Engage Your Audience']], tagline: 'Drive Your Sales Further',
+    feet: [['Audience Screen', 'Large & Clear Display'], ['Salesman Controller', 'Control Everything'], ['Seamless Live', 'Engage Your Audience']], tagline: 'Drive Your Sales Further', themeLight: 'Switch to light', themeDark: 'Switch to dark',
     gearbox: 'gearbox', engine: 'engine', drive: 'drive',
   },
   ms: {
@@ -756,7 +756,7 @@ export const STUDIO_COPY = {
     monthlyBudgetBtn: 'Bajet bulanan', takeHomeBtn: 'Gaji bersih', takeHomeMonth: 'Gaji bersih sebulan',
     commitLbl: 'Komitmen bulanan (PTPTN, pinjaman, kad)', loanYears: 'Tahun pinjaman', list: 'Senarai', viewer: 'Penonton', viewerPh: '@penonton', nextViewer: 'Seterusnya',
     typeAmount: 'Taip jumlah', fitAlmost: (f, n) => `${f} muat · ${n} hampir`,
-    feet: [['Skrin Penonton', 'Besar & Jelas'], ['Kawalan Jurujual', 'Kawal Semua'], ['Live Lancar', 'Tarik Penonton']], tagline: 'Pacu Jualan Anda',
+    feet: [['Skrin Penonton', 'Besar & Jelas'], ['Kawalan Jurujual', 'Kawal Semua'], ['Live Lancar', 'Tarik Penonton']], tagline: 'Pacu Jualan Anda', themeLight: 'Tukar ke cerah', themeDark: 'Tukar ke gelap',
     gearbox: 'gearbox', engine: 'enjin', drive: 'pacuan',
   },
 };

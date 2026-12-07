@@ -17,6 +17,8 @@ const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('en-MY');
 const pct = (down, net) => (net > 0 ? Math.round((down / net) * 100) : 0);
 
 const I = {
+  sun: <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>,
+  moon: <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 14.5A8.5 8.5 0 119.5 4 6.7 6.7 0 0020 14.5z" /></svg>,
   pen: <svg className="ls-pen" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z" /><path d="M13.5 6.5l4 4" /></svg>,
   wallet: (s = 32) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round"><path d="M4 8h14a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V8z" /><path d="M4 8l9-4 2 4" /><circle cx="16.5" cy="14" r="1.1" fill="#fff" /></svg>,
   shield: (s = 26) => <svg width={s} height={s * 1.2} viewBox="0 0 24 28" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinejoin="round"><path d="M12 2l9 3v8c0 6-5 10-9 12-4-2-9-6-9-12V5z" /><path d="M8 13l3 3 5-6" /></svg>,
@@ -587,6 +589,8 @@ export default function LiveStudio(p) {
     );
   })();
   // Car | Budget | Docs: the same three screens as Classic's top bar.
+  const [light, setLight] = useState(() => { try { return localStorage.getItem('xd_live_studio_light') === '1'; } catch { return false; } });
+  const toggleLight = () => setLight((v) => { const n = !v; try { localStorage.setItem('xd_live_studio_light', n ? '1' : '0'); } catch { /* private mode */ } return n; });
   const seg = (cls) => (
     <div className={cls}>
       {[['cars', s.carTab], ['budget', s.budget], ['docs', s.docsTab]].map(([k, l]) => (
@@ -596,6 +600,7 @@ export default function LiveStudio(p) {
   );
   const acts = (
     <span className="acts">
+      <button type="button" className="ls-th" onClick={toggleLight} aria-label={light ? s.themeDark : s.themeLight} aria-pressed={light}>{light ? I.moon : I.sun}</button>
       <button type="button" onClick={p.onLang} aria-label={p.t.langLabel}>{p.lang === 'ms' ? 'BM' : 'EN'}</button>
       <button type="button" data-adjust-open="" onClick={p.onAdjust} aria-label={p.t.adjust}>{I.cog}</button>
       {p.onExit && <button type="button" onClick={p.onExit} aria-label={p.t.exit}>{I.x}</button>}
@@ -619,7 +624,7 @@ export default function LiveStudio(p) {
   // ---------- desktop: the 1080x718 board ----------
   if (desk) {
     return (
-      <div className="ls ls-desk keep-alpha" ref={wrapRef}>
+      <div className={`ls ls-desk keep-alpha${light ? ' ls-light' : ''}`} ref={wrapRef}>
         <style>{CSS}</style>
         <div className="ls-board" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
           <div className="ls-card">
@@ -639,9 +644,7 @@ export default function LiveStudio(p) {
               {carScreen(big)}
               {p.working && !p.ansMsg && (
                 <div className="ls-wk" aria-label={p.working.how}>
-                  {p.working.cells.map(([k, v]) => (p.fin?.ins && (k === 'ins' || k === 'insTyped')
-                    ? <span key={k} className={`k-${k} ed`}><small>{s.wk[k]}</small><b><EditNum value={p.fin.ins.text} placeholder={fmt(Number(p.fin.ins.placeholder) || 0)} onChange={p.fin.ins.onChange} label={s.insH} /></b></span>
-                    : <span key={k} className={`k-${k}`}><small>{s.wk[k]}</small><b>{v}</b></span>))}
+                  {p.working.cells.map(([k, v]) => <span key={k} className={`k-${k}`}><small>{s.wk[k]}</small><b>{v}</b></span>)}
                 </div>
               )}
               {p.financeable && (
@@ -649,8 +652,7 @@ export default function LiveStudio(p) {
                   <span className="w">{I.wallet(32)}</span>
                   <span className="dl"><small>{s.estDeposit}</small><b>{depLabel}</b></span>
                   <i className="vr" />
-                  <span className="da ed"><EditNum value={p.customDown} placeholder={fmt(p.picked.down)} onChange={p.onTypeDeposit} onBlur={p.onCloseDeposit} label={s.typeDeposit} /></span>
-                  {p.price > 0 && (<><i className="vr" /><span className="rb ed"><small>{s.rebatePromo}</small><EditNum value={p.rebateText} placeholder="0" onChange={p.onRebate} onFocus={p.onRebateFocus} onBlur={p.onRebateBlur} label={s.rebatePromo} /></span></>)}
+                  <span className="da"><small>RM</small>{fmt(p.picked.down)}</span>
                   {featureEls.length > 0 && <i className="vr" />}
                   <span className="fs">{featureEls}</span>
                 </div>
@@ -681,7 +683,7 @@ export default function LiveStudio(p) {
 
   // ---------- phone: ONE stage, controls slide up under it ----------
   return (
-    <div className="ls ls-phone ls-mctl keep-alpha">
+    <div className={`ls ls-phone ls-mctl keep-alpha${light ? ' ls-light' : ''}`}>
       <style>{CSS}</style>
       <div className="ls-ptop"><i className="mk" />{seg('ls-seg')}{acts}</div>
       <div className="ls-parea" ref={wrapRef}>
@@ -747,6 +749,84 @@ const CSS = `
 .ls-carcrop { position: absolute; overflow: hidden; pointer-events: none; filter: drop-shadow(0 18px 18px rgba(0,0,0,.35)); animation: ls-in .35s ease-out both; }
 .ls-carcrop img { position: absolute; max-width: none; background: transparent !important; }
 .ls-hero.ls-photo { object-fit: cover; border-radius: 18px; filter: none; -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 60%, transparent 100%); mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 60%, transparent 100%); }
+/* ---------- LIGHT theme (owner, 2026-12-07): same layout, white stage, ink words. Only colours change. ---------- */
+.ls-light { background: #eef0f4; color: #0f1115; }
+.ls-light .ls-board { background: #e3e6ec; }
+.ls-light .ls-desk .ls-card, .ls-light.ls-desk .ls-card { background: linear-gradient(180deg, #ffffff 0%, #f6f7fa 45%, #eceef3 100%); border-color: rgba(15,17,21,.12); }
+.ls-light .ls-pstage { background: linear-gradient(180deg, #ffffff 0, #f4f5f8 45%, #e9ebf0 100%); }
+.ls-light .ls-spot { background: radial-gradient(ellipse at 52% 52%, rgba(120,135,170,.22) 0, rgba(120,135,170,.08) 42%, transparent 70%); }
+.ls-light .ls-floor { background: radial-gradient(ellipse at center, rgba(0,0,0,.28) 0, transparent 70%); }
+.ls-light .ls-hero, .ls-light .ls-carcrop { filter: drop-shadow(0 16px 16px rgba(0,0,0,.22)); }
+.ls-light .ls-sub, .ls-light .ls-logo, .ls-light .ls-lbl, .ls-light .ls-big small, .ls-light .ls-eyb { color: #4b5160; }
+.ls-light .ls-n, .ls-light .ls-live, .ls-light .ls-live i { color: #fff; }
+.ls-light .ls-hrv, .ls-light .ls-big, .ls-light .ls-bbig, .ls-light .ls-brow .nm b { color: #0f1115; }
+.ls-light .ls-big .rm, .ls-light .ls-bbig .rm { color: #3b4150; }
+.ls-light .ls-vc, .ls-light .ls-tile, .ls-light .ls-brow { background: #fff !important; border-color: rgba(15,17,21,.16) !important; color: #2a2f3a; box-shadow: 0 1px 3px rgba(15,17,21,.08); }
+.ls-light .ls-vc.on { background: linear-gradient(#e0150f, #a80e0a) !important; border-color: #ff6a63 !important; color: #fff; }
+.ls-light .ls-tile .y { color: #4b5160; } .ls-light .ls-tile .p { color: #0f1115; }
+.ls-light .ls-tile.hot { background: linear-gradient(#e5231b, #b3120d) !important; border-color: #b3120d !important; }
+.ls-light .ls-tile.hot .y, .ls-light .ls-tile.hot .p { color: #fff; }
+.ls-light .ls-wk .k-price { background: #fff; border-color: rgba(15,17,21,.28); } .ls-light .ls-wk .k-price small { color: #4b5160; } .ls-light .ls-wk .k-price b { color: #0f1115; }
+.ls-light .ls-wk .k-ins, .ls-light .ls-wk .k-insTyped { background: #e4f4fd; border-color: #1d8ec9; } .ls-light .ls-wk .k-ins small, .ls-light .ls-wk .k-insTyped small { color: #17678f; } .ls-light .ls-wk .k-ins b, .ls-light .ls-wk .k-insTyped b { color: #0b6a9c; }
+.ls-light .ls-wk .k-interest { background: #fdf3d4; border-color: #c98a06; } .ls-light .ls-wk .k-interest small { color: #8a5d03; } .ls-light .ls-wk .k-interest b { color: #9a6700; }
+.ls-light .ls-wk .k-total { background: #dcf5ea; border-color: #129a68; } .ls-light .ls-wk .k-total small { color: #0d6e4a; } .ls-light .ls-wk .k-total b { color: #0a7a52; }
+.ls-light .ls-dep { background: #fff; border-color: rgba(15,17,21,.16); }
+.ls-light .ls-dep .dl small, .ls-light .ls-book small, .ls-light .ls-ft { color: #4b5160; }
+.ls-light .ls-dep .vr { background: rgba(15,17,21,.18); }
+.ls-light .ls-dep .w svg { stroke: #0f1115; } .ls-light .ls-dep .w svg circle { fill: #0f1115; }
+.ls-light .ls-book::before, .ls-light .ls-book::after { background: linear-gradient(90deg, transparent, rgba(15,17,21,.3)); }
+.ls-light .ls-ov, .ls-light .ls-bscr { background: #fff; border-color: rgba(15,17,21,.14); }
+.ls-light .ls-bscr { background: linear-gradient(180deg, #ffffff 0, #f4f5f8 100%); }
+.ls-light .ls-ov small, .ls-light .ls-ov .row span:first-child, .ls-light .ls-ov th, .ls-light .ls-ov .note, .ls-light .ls-bk, .ls-light .ls-bnote, .ls-light .ls-mute, .ls-light .ls-eh, .ls-light .ls-bset, .ls-light .ls-bempty { color: #4b5160; }
+.ls-light .ls-ov .row, .ls-light .ls-ov td, .ls-light .ls-ov th { border-color: rgba(15,17,21,.1); }
+.ls-light .ls-ov .g { background: #f4f5f8; border-color: rgba(15,17,21,.1); } .ls-light .ls-ov .g span { color: #3b4150; }
+.ls-light .ls-ov li, .ls-light .ls-priv, .ls-light .ls-bcom { background: #eef0f4; color: #3b4150; }
+.ls-light .ls-bset b, .ls-light .ls-bsub, .ls-light .ls-lad { color: #2a2f3a; } .ls-light .ls-lad.on { color: #0f1115; }
+.ls-light .ls-ain, .ls-light .ls-bcom input { color: #0f1115; border-bottom-color: rgba(15,17,21,.35); }
+.ls-light .ls-bkind button { background: #eef0f4 !important; color: #3b4150 !important; } .ls-light .ls-bkind button.on { background: linear-gradient(#e0150f, #a80e0a) !important; color: #fff !important; }
+.ls-light .ls-brow .lg, .ls-light .ls-best .lg { background: #eef0f4; } .ls-light .bn { background: #e3e6ec; color: #2a2f3a; }
+.ls-light .ls-brow .nm > span:not(.ls-dsr), .ls-light .ls-brow .mo > span { color: #4b5160; }
+.ls-light .ls-cols .ls-cx, .ls-light .ls-cx { color: #2a2f3a; }
+.ls-light .ls-cd { border-color: rgba(15,17,21,.3) !important; }
+.ls-light .ls-cd.on { border-color: #0f1115 !important; }
+.ls-light .ls-look { color: #2a2f3a; background: rgba(15,17,21,.06); border-color: rgba(15,17,21,.16); } .ls-light .ls-look:hover { background: rgba(15,17,21,.12); }
+/* controller (desktop panel + phone sheet) */
+.ls-light .ls-panel { background: linear-gradient(#ffffff, #f4f5f8); border-color: rgba(15,17,21,.14); }
+.ls-light .ls-head .conn { background: #dcf5ea; border-color: #129a68; color: #0a7a52; }
+.ls-light .ls-head .acts button:hover { background: rgba(15,17,21,.08); }
+.ls-light .ls-tabs, .ls-light .ls-seg, .ls-light .ls-veh, .ls-light .ls-in, .ls-light .ls-sw2, .ls-light .ls-ncd button, .ls-light .ls-tg, .ls-light .ls-sc, .ls-light .ls-bcom { background: #eef0f4 !important; }
+.ls-light .ls-tabs button, .ls-light .ls-seg button { color: #4b5160 !important; } .ls-light .ls-tabs button.on { background: #fff; color: #0f1115; box-shadow: 0 1px 3px rgba(15,17,21,.12); }
+.ls-light .ls-veh .tx span, .ls-light .ls-in > span, .ls-light .ls-ncd span, .ls-light .ls-qh, .ls-light .ls-sc b { color: #5a6070; }
+.ls-light .ls-in input { color: #0f1115; } .ls-light .ls-in input::placeholder { color: #8a909e; }
+.ls-light .ls-box, .ls-light .ls-chip, .ls-light .ls-colbtn { background: #fff !important; border-color: rgba(15,17,21,.16) !important; color: #2a2f3a; box-shadow: 0 1px 3px rgba(15,17,21,.08); }
+.ls-light .ls-box.on, .ls-light .ls-chip.on { background: linear-gradient(#e0150f, #a80e0a) !important; color: #fff; }
+.ls-light .ls-colbtn.on { color: #0f1115; } .ls-light .ls-colbtn i { border-color: rgba(15,17,21,.3); }
+.ls-light .ls-sw2 button, .ls-light .ls-ncd button { color: #3b4150; } .ls-light .ls-sw2 button.on, .ls-light .ls-ncd button.on { background: #e11b14; color: #fff; }
+.ls-light .ls-btn.out { border-color: rgba(15,17,21,.4) !important; color: #0f1115; }
+.ls-light .ls-q { color: #2a2f3a; } .ls-light .ls-q .t { border-color: rgba(15,17,21,.14); }
+.ls-light .ls-warn { color: #9a6700; }
+.ls-light .sw.off { background: #b8bdc9; }
+.ls-light .ls-foot { background: linear-gradient(#ffffff, #eceef3); border-top-color: rgba(15,17,21,.1); }
+.ls-light .ls-foot .f { color: #3b4150; } .ls-light .ls-foot .f b { color: #0f1115; } .ls-light .ls-foot .tagl { color: #2a2f3a; } .ls-light .ls-foot .v { background: rgba(15,17,21,.16); }
+.ls-light .ls-foot svg, .ls-light .ls-dep svg:not(.ls-pen) { color: #0f1115; }
+/* phone chrome */
+.ls-light.ls-mctl, .ls-light .ls-ptop { background: #eef0f4; border-bottom-color: rgba(15,17,21,.1); }
+.ls-light .ls-nav { background: linear-gradient(#ffffff, #eceef3); border-top-color: rgba(15,17,21,.1); }
+.ls-light .ls-nav button { color: #5a6070 !important; } .ls-light .ls-nav button.on { color: #0f1115 !important; }
+.ls-light .ls-nav button:first-child { background: #fff !important; color: #0f1115 !important; box-shadow: 0 1px 3px rgba(15,17,21,.12); }
+.ls-light .ls-nav button.go { color: #fff !important; }
+.ls-light .ls-sheet { background: #fff; border-top-color: rgba(15,17,21,.14); box-shadow: 0 -10px 30px rgba(15,17,21,.18); }
+.ls-light .ls-shx, .ls-light .ls-ovx { background: #e3e6ec !important; }
+.ls-light .ls-ed .ls-pen { opacity: .6; }
+.ls-light .ls-wk span.ed:focus-within, .ls-light .ls-dep .da.ed:focus-within, .ls-light .ls-dep .rb.ed:focus-within { box-shadow: 0 0 0 3px rgba(15,17,21,.12); }
+.ls-light .ls-dep .da.ed { border-color: rgba(15,17,21,.4); }
+.ls-light .ls-dep .rb.ed { color: #8a5d03; border-color: #c98a06; } .ls-light .ls-dep .rb.ed small { color: #8a5d03; }
+.ls-light .acts svg, .ls-light .ls-foot .f svg, .ls-light .ls-look svg, .ls-light .ls-th svg { filter: invert(1) brightness(.2); }
+.ls-light .ls-ncd button.on { background: #e11b14 !important; color: #fff; }
+.ls-light .ls-badge, .ls-light .ls-tile.hot .y { color: #fff; }
+.ls-light .ls-head > b { color: #0f1115; }
+.ls-light .ls-hrv, .ls-light .ls-big, .ls-light .ls-bbig, .ls-light .ls-big *, .ls-light .ls-bbig * { text-shadow: none !important; }
+.ls-th { color: inherit; }
 @keyframes ls-in { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
 .ls-pill { position: absolute; height: 28px; border-radius: 14px; display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; padding: 0 12px; }
 .ls-live { background: #d3150f; box-shadow: 0 0 14px rgba(220,30,20,.45); left: 29px; top: 16px; }
