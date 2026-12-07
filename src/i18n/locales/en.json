@@ -2443,6 +2443,23 @@
       "btnNotReceived": "Not received",
       "settle": "Settle with the dealer on WhatsApp",
       "chaseMsg": "Hi, I have not received the commission for {{car}} yet. Can we settle it?"
+    },
+    "drevoLeads": {
+      "title": "Buyers from Drevo",
+      "sub": "Came in through Drevo in {{month}}. Leads you added yourself are not counted.",
+      "buyers_one": "buyer this month",
+      "buyers_other": "buyers this month",
+      "won_one": "{{count}} already bought",
+      "won_other": "{{count}} already bought",
+      "compare": "{{month}} by this date: {{n}} · all of {{month}}: {{total}}",
+      "askedAbout": "What they asked about",
+      "none": "No buyer yet this month. Share your page link to bring them in.",
+      "ch": {
+        "whatsapp": "WhatsApp",
+        "chat": "Chat",
+        "enquiry": "Enquiry form",
+        "find_me": "Find me"
+      }
     }
   },
   "availability": {

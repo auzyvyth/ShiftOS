@@ -15,6 +15,8 @@ import SalesHistorySheet from "./SalesHistorySheet";
 import StatSkeleton from "../../components/ui/StatSkeleton";
 import SilentCarCard from "../../components/coach/SilentCarCard";
 import InviteStrip from "../../components/referral/InviteStrip";
+import DrevoLeadsCard from "../../components/crm/DrevoLeadsCard";
+import { drevoLeadsSummary } from "../../utils/drevoLeads";
 
 // Dashboard tab (Salesman Premium). Rebuilt 2026-10-25 (SIMPLE-2) in the
 // `premiumDark` palette: each fact is shown ONCE. It used to show follow-ups
@@ -36,7 +38,7 @@ export default function DashboardTab({
  setShowAddForm, setInboxSubTab,
  saveGoal, triggerGlow, switchTab, handleThisWeekContacted,
  onVisitMinipage, starterHidden, starterTasksReady, onStarterDismiss, onEditBio, onEditPhoto, onVerify,
- silentPick, onShareTour,
+ silentPick, onShareTour, variantNames,
 }) {
  const { t, i18n } = useTranslation();
  const dateLocale = i18n.language?.startsWith("ms") ? "ms-MY" : "en-MY";
@@ -427,6 +429,13 @@ export default function DashboardTab({
  </section>
  );
 
+ // LEADPROOF-1: buyers who reached this seller through a Drevo page this month.
+ const drevoSummary = React.useMemo(() => drevoLeadsSummary(leads, Date.now(), variantNames || {}), [leads, variantNames]);
+ const drevoCard = (
+ <DrevoLeadsCard summary={drevoSummary} ready={leadsReady} isMobile={isMobile}
+ onOpen={() => switchTab("leads")} style={{ gridArea: "drevo", ...card }} />
+ );
+
  const sold = (
  <button type="button" className="pd-press" onClick={() => switchTab(handoverActive > 0 ? "handover" : "customers")}
  style={{ gridArea: "sold", ...card, display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", border: "none", color: P.text, cursor: "pointer", fontFamily: "inherit" }}>
@@ -451,9 +460,9 @@ export default function DashboardTab({
  @media (min-width: 1100px) { .pd-stats { gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
  .pd-col, .pd-pair { display: contents; }
  .pd-grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr);
- grid-template-areas: "hero" "today" "stats" "traffic" "calls" "page" "cars" "sold"; align-items: start; }
+ grid-template-areas: "hero" "today" "stats" "drevo" "traffic" "calls" "page" "cars" "sold"; align-items: start; }
  @media (min-width: 768px) { .pd-grid { gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr));
- grid-template-areas: "hero hero" "stats stats" "traffic traffic" "today calls" "page cars" "sold sold"; } }
+ grid-template-areas: "hero hero" "stats stats" "drevo drevo" "traffic traffic" "today calls" "page cars" "sold sold"; } }
  /* Wide screen: two INDEPENDENT columns. In one shared grid the tall Today
  card stretched the greeting and number rows beside it into big gaps. */
  @media (min-width: 1240px) {
@@ -529,6 +538,7 @@ export default function DashboardTab({
  </div>
  <div className="pd-col">
  {today}
+ {drevoCard}
  {yourPage}
  {sold}
  </div>
