@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { storefrontWhy, storefrontHow, storefrontCta, hasHowItWorks, STOREFRONT_CTA_DEFAULT } from "../src/utils/storefrontCopy.js";
+import { defaultLayout } from "../src/utils/storefrontLayout.js";
 
 // Nothing written = section hidden, never a default.
 assert.equal(storefrontWhy(null, "Acme"), null);
@@ -17,7 +18,10 @@ assert.equal(storefrontWhy({ title: " Our promise ", items: [{ title: "A" }] }, 
 
 const how = storefrontHow({ title: "", steps: [{ title: "Visit" }] });
 assert.equal(how.title, "How it works");
-assert.equal(hasHowItWorks({ storefront_how: { steps: [{ title: "Visit" }] } }), true);
+// "How it works" starts OFF for a dealer with no saved layout (DEFAULT_OFF, 2026-12-05); it shows once switched on.
+assert.equal(hasHowItWorks({ storefront_how: { steps: [{ title: "Visit" }] } }), false);
+const howOn = defaultLayout().map((r) => (r.id === "how" ? { ...r, on: true } : r));
+assert.equal(hasHowItWorks({ storefront_how: { steps: [{ title: "Visit" }] }, storefront_layout: howOn }), true);
 
 // CTA: each blank field falls back alone; no first-person words.
 assert.deepEqual(storefrontCta(null), STOREFRONT_CTA_DEFAULT);
