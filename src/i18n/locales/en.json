@@ -6583,5 +6583,19 @@
       "where": "The cars are with sellers all over Malaysia, and each car shows its state. Tell me a state, like \"in Selangor\".",
       "warranty": "Warranty and inspection depend on each seller. Ask the seller from the car's page, or message our team."
     }
+  },
+  "locationGate": {
+    "title": "Where do you sell?",
+    "body": "Buyers look for a seller near them. Pick your state and town so Drevo shows you to the right buyers.",
+    "bodyAdvisor": "Buyers look for an advisor near them. Your state also sets which price list your cars show. Pick your state and town.",
+    "state": "State",
+    "city": "Town",
+    "pickState": "Pick your state",
+    "pickCity": "Pick your town",
+    "stateFirst": "Pick a state first",
+    "save": "Save",
+    "saving": "Saving...",
+    "saveError": "Could not save. Check your connection and try again.",
+    "note": "You can change it later in Settings."
   }
 }

@@ -6588,5 +6588,19 @@
       "where": "Kereta ada dengan penjual di seluruh Malaysia, dan setiap kereta tunjuk negerinya. Beritahu saya negeri, contohnya \"di Selangor\".",
       "warranty": "Waranti dan pemeriksaan bergantung pada setiap penjual. Tanya penjual dari halaman kereta, atau mesej pasukan kami."
     }
+  },
+  "locationGate": {
+    "title": "Anda menjual di mana?",
+    "body": "Pembeli mencari penjual yang dekat dengan mereka. Pilih negeri dan bandar anda supaya Drevo tunjukkan anda kepada pembeli yang betul.",
+    "bodyAdvisor": "Pembeli mencari penasihat jualan yang dekat dengan mereka. Negeri anda juga menentukan senarai harga yang dipaparkan pada kereta anda. Pilih negeri dan bandar anda.",
+    "state": "Negeri",
+    "city": "Bandar",
+    "pickState": "Pilih negeri anda",
+    "pickCity": "Pilih bandar anda",
+    "stateFirst": "Pilih negeri dahulu",
+    "save": "Simpan",
+    "saving": "Menyimpan...",
+    "saveError": "Tidak dapat simpan. Semak sambungan anda dan cuba lagi.",
+    "note": "Anda boleh tukar kemudian di Tetapan."
   }
 }

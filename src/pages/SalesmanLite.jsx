@@ -144,6 +144,7 @@ import { refreshListingFromNotice } from "../utils/listingNotice";
 import AvailabilityEditor from "../components/AvailabilityEditor";
 import ProfileLoadError from "../components/ProfileLoadError";
 import AppLoader from "../components/AppLoader";
+import LocationGate, { needsLocation } from "../components/onboarding/LocationGate";
 import { isAuthRejected, recoverRejectedSession } from "../utils/sessionRecovery";
 const LoanPosterSheet = React.lazy(() => import("../components/poster/LoanPosterSheet"));
 // The add/edit form (with photo drag-and-drop and the chassis decoder) loads
@@ -6599,6 +6600,8 @@ export default function SalesmanLite() {
           {shareTourCar && activeTab === "listings" && (
             <ShareTour carId={shareTourCar} mode="copy" lang={i18n.language} onClose={() => setShareTourCar(null)} />
           )}
+          {/* LOCATION-GATE: no state or town = this pop-up until both are picked. */}
+          {needsLocation(profile) && <LocationGate profile={profile} onSaved={(p) => setProfile((prev) => ({ ...prev, ...p }))} />}
           <SuspendedBanner />
           {/* Premium lapsed: one line saying so, and how many cars it hid. */}
           {activeTab !== "settings" && (
