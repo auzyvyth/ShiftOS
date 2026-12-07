@@ -17,6 +17,7 @@ const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('en-MY');
 const pct = (down, net) => (net > 0 ? Math.round((down / net) * 100) : 0);
 
 const I = {
+  pen: <svg className="ls-pen" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z" /><path d="M13.5 6.5l4 4" /></svg>,
   wallet: (s = 32) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round"><path d="M4 8h14a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V8z" /><path d="M4 8l9-4 2 4" /><circle cx="16.5" cy="14" r="1.1" fill="#fff" /></svg>,
   shield: (s = 26) => <svg width={s} height={s * 1.2} viewBox="0 0 24 28" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinejoin="round"><path d="M12 2l9 3v8c0 6-5 10-9 12-4-2-9-6-9-12V5z" /><path d="M8 13l3 3 5-6" /></svg>,
   gear: (s = 26) => <svg width={s} height={s * 1.2} viewBox="0 0 24 28" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="6" r="3.3" /><path d="M7 20v-6a2 2 0 012-2h6a2 2 0 012 2v6M3 22h18M10 19h9" /></svg>,
@@ -63,6 +64,20 @@ const titleSize = (name, base, room) => Math.max(26, Math.min(base, room / (Math
 // The car's spot on each board (board pixels): centred over the floor shadow, standing on it.
 // Phone: the stage is wider than 390 on a wide screen, so the car area follows it (it was fixed at 370
 // and the car sat left of centre). The variants + colours block takes its height off the bottom.
+// A figure the seller can tap and retype in place: shows the live number, a pencil says "adjustable".
+function EditNum({ value, placeholder, onChange, onBlur, onFocus, label, unit = 'RM' }) {
+  const shown = value === '' || value == null ? '' : fmt(Number(value));
+  const ph = placeholder == null ? '0' : String(placeholder);
+  return (
+    <label className={`ls-ed${shown ? ' typed' : ''}`}>
+      <em>{unit}</em>
+      <input type="text" inputMode="numeric" aria-label={label} value={shown} placeholder={ph}
+        style={{ width: `${Math.max(2, (shown || ph).length) * 0.62 + 0.3}em` }} onFocus={onFocus} onBlur={onBlur}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))} />
+      {I.pen}
+    </label>
+  );
+}
 const phoneCarArea = (pw, optH) => ({ x: 15, y: 205, w: pw - 30, h: Math.max(130, 466 - (optH ? optH + 6 : 0) - 205 + (optH ? 0 : 0)) });
 const deskCarArea = (optH) => ({ x: 236, y: 30, w: 500, h: Math.max(190, 292 - Math.max(0, (optH || 0) - 60)) });
 const CAR_AREA = { desk: { x: 236, y: 30, w: 500, h: 292 }, phone: { x: 15, y: 245, w: 370, h: 222 } };
@@ -624,7 +639,9 @@ export default function LiveStudio(p) {
               {carScreen(big)}
               {p.working && !p.ansMsg && (
                 <div className="ls-wk" aria-label={p.working.how}>
-                  {p.working.cells.map(([k, v]) => <span key={k} className={`k-${k}`}><small>{s.wk[k]}</small><b>{v}</b></span>)}
+                  {p.working.cells.map(([k, v]) => (p.fin?.ins && (k === 'ins' || k === 'insTyped')
+                    ? <span key={k} className={`k-${k} ed`}><small>{s.wk[k]}</small><b><EditNum value={p.fin.ins.text} placeholder={fmt(Number(p.fin.ins.placeholder) || 0)} onChange={p.fin.ins.onChange} label={s.insH} /></b></span>
+                    : <span key={k} className={`k-${k}`}><small>{s.wk[k]}</small><b>{v}</b></span>))}
                 </div>
               )}
               {p.financeable && (
@@ -632,7 +649,8 @@ export default function LiveStudio(p) {
                   <span className="w">{I.wallet(32)}</span>
                   <span className="dl"><small>{s.estDeposit}</small><b>{depLabel}</b></span>
                   <i className="vr" />
-                  <span className="da"><small>RM</small>{fmt(p.picked.down)}</span>
+                  <span className="da ed"><EditNum value={p.customDown} placeholder={fmt(p.picked.down)} onChange={p.onTypeDeposit} onBlur={p.onCloseDeposit} label={s.typeDeposit} /></span>
+                  {p.price > 0 && (<><i className="vr" /><span className="rb ed"><small>{s.rebatePromo}</small><EditNum value={p.rebateText} placeholder="0" onChange={p.onRebate} onFocus={p.onRebateFocus} onBlur={p.onRebateBlur} label={s.rebatePromo} /></span></>)}
                   {featureEls.length > 0 && <i className="vr" />}
                   <span className="fs">{featureEls}</span>
                 </div>
@@ -678,7 +696,9 @@ export default function LiveStudio(p) {
             {carScreen(big)}
             {p.working && !p.ansMsg && (
               <div className="ls-wk" aria-label={p.working.how}>
-                {p.working.cells.map(([k, v]) => <span key={k} className={`k-${k}`}><small>{s.wk[k]}</small><b>{v}</b></span>)}
+                {p.working.cells.map(([k, v]) => (p.fin?.ins && (k === 'ins' || k === 'insTyped')
+                    ? <span key={k} className={`k-${k} ed`}><small>{s.wk[k]}</small><b><EditNum value={p.fin.ins.text} placeholder={fmt(Number(p.fin.ins.placeholder) || 0)} onChange={p.fin.ins.onChange} label={s.insH} /></b></span>
+                    : <span key={k} className={`k-${k}`}><small>{s.wk[k]}</small><b>{v}</b></span>))}
               </div>
             )}
             {p.financeable && (
@@ -686,7 +706,8 @@ export default function LiveStudio(p) {
                 <span className="w">{I.wallet(26)}</span>
                 <span className="dl"><small>{s.estDeposit}</small><b>{depLabel}</b></span>
                 <i className="vr" />
-                <span className="da"><small>RM</small>{fmt(p.picked.down)}</span>
+                <span className="da ed"><EditNum value={p.customDown} placeholder={fmt(p.picked.down)} onChange={p.onTypeDeposit} onBlur={p.onCloseDeposit} label={s.typeDeposit} /></span>
+                {p.price > 0 && (<><i className="vr" /><span className="rb ed"><small>{s.rebatePromo}</small><EditNum value={p.rebateText} placeholder="0" onChange={p.onRebate} onFocus={p.onRebateFocus} onBlur={p.onRebateBlur} label={s.rebatePromo} /></span></>)}
               </div>
             )}
             {!(p.working && !p.ansMsg) && <div className="ls-pfs">{featureEls}</div>}
@@ -1011,6 +1032,28 @@ const CSS = `
 .ls-pstage .ls-tile .y { font-size: 11px; } .ls-pstage .ls-tile .p { font-size: 19px; } .ls-pstage .ls-tile .p s { font-size: 12px; }
 .ls-pstage .ls-badge { font-size: 9px; height: 18px; top: -10px; }
 .ls-pstage .ls-dep { left: 20px; top: 760px; width: calc(var(--pw) - 40px); height: 42px; gap: 12px; padding: 0 12px; }
+/* Adjustable figures: dashed edge + pencil, tap and retype in place. */
+.ls-ed { display: inline-flex; align-items: center; gap: 4px; cursor: text; }
+.ls-ed em { font-style: normal; font-size: .72em; font-weight: 800; opacity: .85; }
+.ls-ed input { min-width: 1.6em; max-width: 100%; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; padding: 0; text-align: center; font-variant-numeric: tabular-nums; }
+.ls-ed input::placeholder { color: inherit; opacity: 1; }
+.ls-ed .ls-pen { flex: none; opacity: .75; }
+.ls-ed:focus-within .ls-pen { opacity: 0; width: 0; }
+.ls-wk span.ed { border-style: dashed; cursor: text; }
+.ls-wk span.ed:focus-within { border-style: solid; box-shadow: 0 0 0 3px rgba(255,255,255,.18); }
+.ls-dep .da.ed, .ls-dep .rb.ed { border: 1.5px dashed rgba(255,255,255,.4); border-radius: 10px; padding: 0 10px; height: 100%; max-height: 30px; display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.ls-dep .da.ed .ls-ed, .ls-dep .rb.ed .ls-ed { font-size: 18px; font-weight: 800; gap: 5px; }
+.ls-dep .rb.ed { color: #fde68a; border-color: rgba(251,191,36,.65); }
+.ls-dep .rb.ed small { font-size: 9px; letter-spacing: .03em; color: #fde39a; font-weight: 700; white-space: nowrap; }
+.ls-dep .da.ed:focus-within, .ls-dep .rb.ed:focus-within { border-style: solid; box-shadow: 0 0 0 3px rgba(255,255,255,.16); }
+.ls-pstage .ls-dep .w, .ls-pstage .ls-dep .dl small { display: none; }
+.ls-pstage .ls-dep { gap: 8px; padding: 0 8px; }
+.ls-pstage .ls-dep .dl b { font-size: 15px; }
+.ls-pstage .ls-dep .rb.ed { flex-direction: column; gap: 0; padding: 2px 8px; max-height: 36px; line-height: 1.05; min-width: 0; }
+.ls-pstage .ls-dep .rb.ed small { font-size: 8.5px; }
+.ls-pstage .ls-dep .da.ed, .ls-pstage .ls-dep .rb.ed { max-height: 36px; }
+.ls-pstage .ls-dep .da.ed .ls-ed, .ls-pstage .ls-dep .rb.ed .ls-ed { font-size: 16px; }
+
 .ls-pstage .ls-pfs { position: absolute; left: 24px; right: 16px; top: 812px; display: flex; justify-content: space-between; }
 .ls-pstage .ls-ft { font-size: 9.5px; gap: 7px; }
 .ls-pstage .ls-book { top: 816px; font-size: 13px; }
