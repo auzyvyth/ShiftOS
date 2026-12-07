@@ -442,6 +442,38 @@ export default function LiveStudio(p) {
         </div>
         {depInput}
       </>)}
+      {p.financeable && !p.ansMsg && p.fin?.rate && (<>
+        <div className="ls-h">{s.rateH}</div>
+        <div className="ls-ratebox">
+          <label className="ls-in ls-in-sm ls-in-rate">
+            <input type="text" inputMode="decimal" placeholder={p.fin.rate.placeholder} aria-label={s.rateH} value={p.fin.rate.text}
+              onChange={(e) => p.fin.rate.onChange(e.target.value)} onBlur={p.fin.rate.onBlur}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+            <span className="pc">%</span>
+          </label>
+          <div className="ls-sw2" role="group" aria-label={s.rateH}>
+            {[['eir', 'EIR'], ['flat', p.fin.rate.flat]].map(([k, l]) => (
+              <button key={k} type="button" className={p.fin.rate.basis === k ? 'on' : ''} aria-pressed={p.fin.rate.basis === k} onClick={() => p.fin.rate.setBasis(k)}>{l}</button>
+            ))}
+          </div>
+        </div>
+        {p.fin.rate.warn && <div className="ls-warn">{p.fin.rate.warn}</div>}
+      </>)}
+      {p.financeable && !p.ansMsg && p.fin?.ins && (<>
+        <div className="ls-h">{s.insH}</div>
+        <label className={`ls-in ls-in-sm${p.fin.ins.typed ? ' on' : ''}`}>
+          <span>RM</span>
+          <input type="text" inputMode="numeric" placeholder={p.fin.ins.placeholder} aria-label={s.insH} value={p.fin.ins.text} onChange={(e) => p.fin.ins.onChange(e.target.value)} />
+        </label>
+        {p.fin.ncd && (
+          <div className="ls-ncd" role="group" aria-label="NCD">
+            <span>NCD</span>
+            {p.fin.ncd.tiers.map(([v, l]) => (
+              <button key={v} type="button" className={Number(p.fin.ncd.value) === v ? 'on' : ''} aria-pressed={Number(p.fin.ncd.value) === v} onClick={() => p.fin.ncd.set(v)}>{l}</button>
+            ))}
+          </div>
+        )}
+      </>)}
       {p.colours && !p.ansMsg && (<>
         <div className="ls-h">{s.colourH}</div>
         <div className="ls-colrow">
@@ -828,6 +860,16 @@ const CSS = `
 .ls-desk .ls-cx { font-size: 11.5px; white-space: nowrap; margin-left: 4px; }
 .ls-pstage .ls-cols { left: 20px; top: 424px; width: calc(var(--pw) - 40px); margin-top: 0; }
 .ls-desk .ls-vars { left: 400px; top: 344px; width: 320px; justify-content: flex-end; }
+.ls-ratebox { display: flex; gap: 8px; align-items: center; margin-top: 5px; }
+.ls-ratebox .ls-in { flex: 1; margin-top: 0; } .ls-in-rate input { padding: 0 30px 0 12px; } .ls-in-rate .pc { left: auto; right: 12px; }
+.ls-sw2 { display: flex; border-radius: 10px; background: #171b24; padding: 3px; gap: 3px; }
+.ls-sw2 button { height: 28px; padding: 0 12px; border-radius: 8px; font-size: 12px; font-weight: 800; color: #aeb4c2; }
+.ls-sw2 button.on { background: #e11b14; color: #fff; }
+.ls-warn { margin-top: 5px; font-size: 11px; line-height: 1.3; color: #fcd34d; }
+.ls-ncd { display: flex; gap: 4px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+.ls-ncd span { font-size: 11px; font-weight: 800; color: #8e95a5; margin-right: 2px; }
+.ls-ncd button { height: 28px; padding: 0 9px; border-radius: 8px; background: #171b24; font-size: 12px; font-weight: 700; color: #cfd3de; }
+.ls-ncd button.on { background: #e11b14; color: #fff; }
 .ls-wk { position: absolute; display: flex; gap: 8px; }
 .ls-wk span { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 6px; line-height: 1.15; border-radius: 12px; border: 1.5px solid; }
 .ls-wk small { font-size: 11px; font-weight: 600; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }

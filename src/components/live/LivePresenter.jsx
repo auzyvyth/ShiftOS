@@ -1316,6 +1316,15 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         ],
         how: t.totalPayHow(pickYears * 12),
       } : null}
+      fin={{
+        rate: { text: carRates[car?.id]?.r ?? '', placeholder: fmtRate(rates[rateGroup].eir), basis, eff: fmtRate(rate), own: ownRate,
+          onChange: typeCarRate, onBlur: () => { if (ownRate) askIfFlat({ carId: car.id }, rate, basis); },
+          setBasis: (b) => setCarRates((m) => ({ ...m, [car.id]: { r: m[car.id]?.r || String(rate), b } })),
+          warn: rateWarn === 'looksFlat' ? t.looksFlat : rateWarn ? t.aboveCap(eirCap(pickYears)) : null, flat: t.flat },
+        ins: price > 0 ? { text: insTyped[insK] ?? '', placeholder: ins > 0 ? String(Math.round(ins)) : '0', typed: insIsTyped,
+          onChange: (v) => { const d = String(v).replace(/\D/g, '').slice(0, 6); setInsTyped((m) => ({ ...m, [insK]: d })); } } : null,
+        ncd: price > 0 ? { value: ncd, set: setNcd, tiers: NCD_TIERS.map((v) => [v, ncdLabel(v)]) } : null,
+      }}
       ansMsg={!financeable ? (price > 0 ? (rebate >= price ? t.rebateCovers : null) : t.onRequest)
         : noLoan ? t.depositCovers : !tenures.length ? t.tooOld(MAX_CAR_AGE_AT_END) : null}
       big={<RollingNumber value={answer} snapKey={car?.id} />} answer={answer}
