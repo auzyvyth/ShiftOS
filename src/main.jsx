@@ -65,7 +65,13 @@ function isBenignClipboardError(msg = '') {
 // airplane mode, a tab whose code had never been saved on that phone). So
 // offline we wait, and reload the moment the connection is back.
 let reloadWhenOnline = false;
+// A reload THIS page already started is still healing, not a used-up guard. Vite's
+// preloadError (below) reloads first, then the import resolves undefined and the
+// boundary sees "reading 'default'" a moment later: without this it logged every
+// stale tab after a release as a crash (2026-12-07, drevo.my/ at 17:20 KL).
+let reloadStarted = false;
 function reloadOnceForChunk() {
+  if (reloadStarted) return true;
   if (navigator.onLine === false) {
     if (!reloadWhenOnline) {
       reloadWhenOnline = true;
@@ -77,6 +83,7 @@ function reloadOnceForChunk() {
   const last = Number(sessionStorage.getItem(KEY) || 0);
   if (Date.now() - last < 10000) return false;
   sessionStorage.setItem(KEY, String(Date.now()));
+  reloadStarted = true;
   hardReload();
   return true;
 }
