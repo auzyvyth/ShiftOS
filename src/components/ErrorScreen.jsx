@@ -217,7 +217,7 @@ function Action({ a, primary }) {
   return <button type="button" onClick={a.onClick} className={cls}>{a.label}</button>;
 }
 
-export default function ErrorScreen({ variant = "load", eyebrow, title, body, actions = [], brand }) {
+export default function ErrorScreen({ variant = "load", eyebrow, title, body, actions = [], brand, detail }) {
   const { Art, label } = SCENES[variant] || SCENES.load;
   return (
     <div className="es-root">
@@ -234,6 +234,7 @@ export default function ErrorScreen({ variant = "load", eyebrow, title, body, ac
             {eyebrow && <p className="es-eyebrow">{eyebrow}</p>}
             <h1 className="es-title">{title}</h1>
             {body && <p className="es-body">{body}</p>}
+            {detail && <p style={{ margin: '14px 0 0', fontFamily: 'ui-monospace, monospace', fontSize: 11, lineHeight: 1.4, color: '#6b7280', wordBreak: 'break-word' }}>{detail}</p>}
           </div>
           {actions.length > 0 && (
             <div className="es-actions">
