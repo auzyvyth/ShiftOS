@@ -4364,6 +4364,36 @@ until these are done:**
 
 ---
 
+### MARKETING-1 — Drevo's own Threads, through Zernio (owner, 2026-12-05) — SUPERSEDES THREADS-1's Meta-app setup
+STATE at end of 2026-12-05 session (read this first):
+- Threads account `drevo.my` is connected in the owner's Zernio workspace (Default profile). Facebook Page `Drevo.my` DROPPED OUT of Zernio the same day
+  (cause unknown); car posts to Facebook fail until reconnected (owner: skip for now). TikTok is still connected. A card is on file (3rd account = about US$6/mo).
+- `zernio-marketing` edge function is DEPLOYED (v1, verify_jwt, superadmin only, owner said "do now" at 09:27 MYT, nobody live). Rules: `supabase/functions/_shared/marketingRules.js`,
+  test `npm run test:marketing`. The deployed copy of the rules file has its comments stripped; logic is identical.
+- 21 week-1 drafts (Sun 6 - Sat 12 Dec, 08:15 / 12:45 / 20:45 MYT, advisors + recon lanes alternate) sit as Zernio DRAFTS tagged `mk` (+ `mk-advisors` / `mk-recon`), planned
+  time in each post's `metadata.at` (Zernio shows a draft's date as "created now"; always read `metadata.at`). Review page: https://claude.ai/artifact/9zTuoZSVWXoz7xiEniBp2c
+  (private to the owner). The owner asked to see them and approved ONE test post only.
+- POSTED: #1 https://www.threads.com/@drevo.my/post/DgjHi-9jTO_ and #3 https://www.threads.com/@drevo.my/post/DgjSn7SCg8H (2026-12-05). The other 19 week-1 drafts were
+  SCHEDULED on the owner's "make a schedule and auto post every day" (2026-12-05): Sun 6 - Sat 12 Dec at 09:15 / 12:45 / 21:00 MYT (research: Buffer 2.5M posts, weekday
+  mornings 9-11 strongest; 21:00 kept for sellers after showroom hours). Sessions reach Zernio directly: env `ZERNIO_API_KEY` (a separate key, strip `< >`), zernio.com allowed.
+  Scheduled tasks: one-off check of the first link comment (Sun 6 Dec 13:20 MYT) + every Friday 09:41 MYT: draft next week, owner approves, then schedule.
+- The function could NOT be called from a session (needs the owner's console login), so `draft` / `approve` through it are UNTESTED. The drafts were made straight in Zernio with the same
+  rules; `approve` = `PUT /posts/{id}` with `{isDraft:false, scheduledFor}`, publish now = `{isDraft:false, publishNow:true}` (worked for #1).
+- Not yet tested: the first-comment link (`platformSpecificData.firstComment`) - draft #2 / #8 carry one; try one when the owner agrees.
+Next, in order:
+- [ ] Ask the owner: approve the other 20 drafts (all, or edits first)? Then schedule at their `metadata.at`. Ramp: 3/day week 1, 5 week 2, 7 week 3, 10 from week 4 (only if replies + profile visits grow).
+- [ ] Draft week 2 (5 a day) from what worked; read Zernio analytics (`/v1/analytics`) per post first. Keep the two lanes; posts in Malay with English where sellers use it; no emojis.
+- [ ] Console Work > Marketing tab (`src/components/platform/MarketingQueueTab.jsx`, nav entry in `AdminPage.jsx` next to Social): list / edit / approve / cancel / takedown through `zernio-marketing`,
+  results per lane (replies, visits with `src=threads&c=`). Mock-data screenshots (phone + desktop) before it counts as done.
+- [ ] Redeploy `zernio-post` (repo fix: `listMine` reads Facebook + TikTok separately, so Threads posts never fill its 100-post page; matters at ~100 Threads posts, about 5 weeks).
+  Run `get_edge_function` first: the live `_shared/postCaption.js` is the OLD short version, the repo's is newer; deploy both together after a diff.
+- [ ] Owner: reconnect the Facebook Page in Zernio when ready (costs one more account).
+- [ ] Owner: add one line to CLAUDE.md that marketing posts are a separate path from the "never auto-post cars" rule (SOCIAL-1). Not done: owner call.
+- [ ] Retire `tools/threads/` (direct Meta API + public queue.json) once the Zernio path is proven; update THREADS-1 below.
+Rules that bite: never "XDrive"; no phone number; no "verified / inspected / official / guaranteed"; no competitor names; no "was RM49"; no loan-approval promise; no link in a post body
+(first comment only, `/for-salesmen` or `/plans`, `?src=threads&c=<lane>`); no invented stats, no fake personas or testimonials; no team-size claims. Never post through a browser.
+Owner replies to comments himself; Claude can draft replies. AI drafts, a HUMAN approves, every week.
+
 ### THREADS-1 — Threads auto-posting: AI drafts, owner approves, posts on schedule (started 2026-10-31)
 
 Runbook: `tools/threads/README.md`. Script: `tools/threads/threads.mjs` (official

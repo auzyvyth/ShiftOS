@@ -54,7 +54,7 @@ flowchart TB
     MAIL[Resend email]
     AI[Anthropic AI]
     GOV[data.gov.my<br/>JPJ registrations]
-    ZN[Zernio<br/>Drevo's own Facebook Page + TikTok]
+    ZN[Zernio<br/>Drevo's own Facebook Page + TikTok + Threads]
   end
 
   B --> MK & MP & SF
@@ -73,6 +73,7 @@ flowchart TB
   CRON --> EF & DB
   EF --> PUSH & TG & MAIL & AI
   EF -->|zernio-post superadmin only SOCIAL-1| ZN
+  EF -->|zernio-marketing superadmin only MARKETING-1| ZN
   CRON -->|weekly| GOV
 ```
 
