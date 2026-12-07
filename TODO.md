@@ -70,6 +70,52 @@
 > And before building: confirm what prod actually serves (Vercel deployment
 > with `target: production`), not just that `git status` says clean.
 
+## CRM-FLOW-1: make a lead move 1-2-3 (owner, 2026-12-06) - NEXT, audit done, nothing built
+Full findings + fix order: `docs/CRM_FLOW_AUDIT.md`. Owner asked the next agent to work on it. One item per session.
+- [ ] #7 Missed follow-ups: on "This week" + today's agenda, plus a reminder push (48 of 48 follow-up dates overdue, nothing reads them)
+- [ ] #2 + #3 Booking a viewing / typing a deposit moves the stage (DB trigger, not per client)
+- [ ] #5 + #4 One loan record for dealer + salesman; Won needs deposit + approved loan or cash (migration; owner calls listed in the doc)
+- [ ] #6 Drop the lead-panel JPJ box; the handover step is the one record
+
+## STORIES-1: Drevo Stories, a won deal becomes a page on the dealer's own site (owner, 2026-12-05/06, was an idea) - built, on staging, migration APPLIED 2026-12-06
+**Dealers only.** `<sub>.drevo.my/stories/<slug>` + `/stories`. Scope + rules: `docs/DREVO_STORIES_SCOPE.md`; mockup `docs/mockups/drevo-stories/`.
+Four hard gates (DB re-checks on publish, `dealer_story_publish`): real won deal on a sold car; 3+ usable photos + 200+ chars of the dealer's own words (no phone,
+price or claim, not copied from their other stories); 2+ record-backed sections (inspection grades / repair costs / handover steps); the BUYER said yes on their
+own one-time link (`/your-story#<token>`, ticks off by default, face photos + quote separate, take-down any time). Screens: Leads / CRM > **Stories** pill
+(`src/components/stories/StoriesTab.jsx`, `StoryEditor.jsx`), buyer page `src/pages/StoryConsentPage.jsx`, public page `src/pages/StoryPage.jsx` (+ `api/og.js`,
+`api/sitemap.js`). Rules: `src/utils/storyRules.js` = the SQL (`npm run test:storyrules`).
+- [x] Migration `20261206b_dealer_stories.sql` APPLIED 2026-12-06 ~09:45 MYT on the owner's "apply it now" (nobody live). Probed as anon: dealer functions refused, a wrong buyer link reads nothing, tables unreadable. Security advisor: nothing new beyond the intended public reads.
+  Then probe as anon in a rolled-back transaction, check `has_function_privilege`, run `get_advisors` (security).
+- [ ] Owner test on staging: make a story on a won deal, send the link, answer as the buyer, publish, open `/stories/<slug>?tenant=<sub>`.
+- Owner calls taken as the recommended defaults (2026-12-06), change any: 3 photos / 200 characters / 2 record sections; only the buyer's own tick counts
+  (no "agreed in person" box for the dealer); no AI draft in v1.
+- Not built: a "Stories" section on the storefront home page (needs a new section id, so a `storefront_layout_ok` migration); BM copy on the buyer page.
+
+## ASK-5: assistant failure log in the console (owner, 2026-12-06)
+Built, on staging with this commit. Migration `20261206d_assistant_failures.sql` QUEUED (needs the 00:00-09:00 MYT window, nobody live): until it runs the Assistant tab says it is not switched on and the bot logs nothing (harmless).
+- [ ] After the migration: probe as anon (cannot read the table, can only call `log_assistant_failure`) and as a guest buyer (cannot call the three console functions), then run get_advisors (security).
+- [ ] Owner call: add one line about the assistant log to the Privacy page (message text kept 90 days, masked, no account).
+- [ ] Use it: after a week read the "Fails again and again" and "Words it keeps skipping" boxes, fix the reading in `askNlu.js` / `askCar.js`, mark rows handled.
+
+## ASK-1: "Describe the car you want" on /showroom, no AI (owner, 2026-12-05, was IDEA-55) - on the session branch, NOT on staging
+**ASK-2 (owner, same day): the search bar was REPLACED by a floating assistant** (smiley + sparkle button on `/` and `/showroom`,
+nudge line 2 s every 30 s, chat that types 3 s then answers; `src/components/askbot/`, brain `src/utils/askBot.js`). The bar
+(`AskCar.jsx`, `?ask=`) is gone. Open: owner to confirm the "Automatic" label and that nudges stop once the chat was opened.
+**ASK-3 (owner, same day: "read every word and understand it"):** `src/utils/askNlu.js` = the understanding step (see docs/FEATURES.md).
+Known limits: "Honda City or Toyota Vios" keeps one model; no memory across visits; a long story with several requests reads as one.
+
+Built: a sentence ("family of 7, black, 300hp", "kereta MPV bawah 300k hitam automatik") becomes filters on the device. Reader + matcher `src/utils/askCar.js`
+(`npm run test:askcar`, 130+ asserts), screen `src/components/listing/AskCar.jsx`, `?ask=` in `CarListingPage.jsx` (marketplace only; the normal chips + grid hide while it is on).
+Reads: ONE lean index of the live stock per visit (`INDEX_FIELDS`, no photos, kept 5 min, loads on first focus, never on a plain page view) + the cards on screen + one
+`select id` per feature word ("sunroof"). No migration: `seats` and `horsepower` were already on `public_car_listings`. No server code, no key, no new table.
+Rules: it only SELECTS cars; a blank seller field is a "may match" (never a fail; a sedan with no seat count is never a 7 seater); every applied filter is a chip the buyer can remove;
+words it did not use are shown; a word nobody mentions is dropped with a note; zero sure matches shows "try without X (n cars)". Logged as `search_run` with `surface: 'ask'`
+(`cleanSearchText`, so no phone / IC / email is stored).
+- [ ] Data gap that limits it: of 332 live cars only 153 have `seats` and 155 `horsepower` (colour 186, engine 174). Next: ask sellers to fill them (or the form could require them), then watch the "may match" share fall.
+- [ ] Owner call: the old top search box and this bar do the same job. Test a week, then merge them (one box that reads sentences) or keep two.
+- [ ] Not built on purpose: any AI reply, any message sent to a buyer (AI trust boundary, 2026-08-23). A seller-inbox "these 3 cars match" draft (human sends) is the next safe step.
+- [ ] Known limits: 1,500-car index cap; a lone number like 350 is a text term; "5 seater" means exactly 5, "7 seater" means 6+; colour / state / brand words are English + common Malay only.
+
 ## ANOMALY-ALERT: clearer ops alert (owner, 2026-11-30) - APPLIED 2026-11-30 ~11:45 MYT ("apply it now", nobody live)
 `20261130a` rewrote `trg_notify_activity_anomaly`: plain headline, dealer, who did it, when, what it means, one alert per dealer per burst. Probed in a rolled-back
 transaction with a fake `notify_ops`: purge of a missing dealer, system delete of a live dealer's lead, a person's delete, a >15% price cut all read correctly.
@@ -3285,6 +3331,15 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-56: automatic dealer workflow, not a manual DMS (owner 2026-12-06, from the Chew Used Car pilot plan).**
+  Why: the dealer dashboard records work staff still do by hand. Idea = Drevo does the repeat work around a sale (enquiry intake,
+  answers from live stock, viewing booking, handover checklist chasing, ad content) and a person only does the human parts.
+  Most pieces already exist: `ai-proxy`, `chat-assist`, `scheduled_nudges` + `fire_due_nudges()`, `create_lead_from_whatsapp`,
+  `post_sale_tasks` + `trg_sync_customer_expiry`, `get_booking_slots`, `zernio-post`, `docs/DREVO_ACTION_PLAN.md`.
+  Blocked on: (1) owner rule "AI drafts, a human sends" (CLAUDE.md) vs any instant auto-reply, (2) discovery at the dealer (no real numbers yet),
+  (3) buyer data to an overseas model needs the PDPA s.129 steps, (4) WhatsApp Cloud API needs Meta opt-in (we use human `wa.me` today).
+  Rename `dealership_id` in the pilot doc to our `dealer_id`; do not add a second tenant key.
+- **IDEA-55 (owner, 2026-12-05): a header for the Recon mini page.** Floated mid-chat, not yet specified: a slim top bar (seller name or photo, section links, WhatsApp) that stays while scrolling. Open question: the page already has a section strip (Cars / Calculator / Handover / FAQ) and a bottom WhatsApp bar, so a header must replace one of them, not add a third. Recon style only (`page_site.style`), Standard unchanged. **Follow-up (owner, 2026-12-05): copy the layout of a social-media profile (TikTok: cover, round photo on it, name + handle, stats row, bio, one button, tab icons, 3-column photo grid with a number on each tile, bottom bar) for the page; probably a third page style instead of a header.** Layout pattern only: no TikTok logo, name or colours; stats stay measured (cars for sale, sold, reply time), never followers.
 - **IDEA-54: a seller with hundreds of units, cars AND motorbikes (owner 2026-12-04, from a real prospect).**
   Why: a recon seller can hold 600+ cars and 200+ bikes in a PDF stock list. Three gaps, none built: (1) no motorbike support at all
   (no vehicle type, brands, specs, filters or marketplace tab); (2) Premium caps live cars at 30 (`plan_config.listing_cap`), dealer plans
@@ -4309,6 +4364,36 @@ until these are done:**
 ## Dev tasks
 
 ---
+
+### MARKETING-1 — Drevo's own Threads, through Zernio (owner, 2026-12-05) — SUPERSEDES THREADS-1's Meta-app setup
+STATE at end of 2026-12-05 session (read this first):
+- Threads account `drevo.my` is connected in the owner's Zernio workspace (Default profile). Facebook Page `Drevo.my` DROPPED OUT of Zernio the same day
+  (cause unknown); car posts to Facebook fail until reconnected (owner: skip for now). TikTok is still connected. A card is on file (3rd account = about US$6/mo).
+- `zernio-marketing` edge function is DEPLOYED (v1, verify_jwt, superadmin only, owner said "do now" at 09:27 MYT, nobody live). Rules: `supabase/functions/_shared/marketingRules.js`,
+  test `npm run test:marketing`. The deployed copy of the rules file has its comments stripped; logic is identical.
+- 21 week-1 drafts (Sun 6 - Sat 12 Dec, 08:15 / 12:45 / 20:45 MYT, advisors + recon lanes alternate) sit as Zernio DRAFTS tagged `mk` (+ `mk-advisors` / `mk-recon`), planned
+  time in each post's `metadata.at` (Zernio shows a draft's date as "created now"; always read `metadata.at`). Review page: https://claude.ai/artifact/9zTuoZSVWXoz7xiEniBp2c
+  (private to the owner). The owner asked to see them and approved ONE test post only.
+- POSTED: #1 https://www.threads.com/@drevo.my/post/DgjHi-9jTO_ and #3 https://www.threads.com/@drevo.my/post/DgjSn7SCg8H (2026-12-05). The other 19 week-1 drafts were
+  SCHEDULED on the owner's "make a schedule and auto post every day" (2026-12-05): Sun 6 - Sat 12 Dec at 09:15 / 12:45 / 21:00 MYT (research: Buffer 2.5M posts, weekday
+  mornings 9-11 strongest; 21:00 kept for sellers after showroom hours). Sessions reach Zernio directly: env `ZERNIO_API_KEY` (a separate key, strip `< >`), zernio.com allowed.
+  Scheduled tasks: one-off check of the first link comment (Sun 6 Dec 13:20 MYT) + every Friday 09:41 MYT: draft next week, owner approves, then schedule.
+- The function could NOT be called from a session (needs the owner's console login), so `draft` / `approve` through it are UNTESTED. The drafts were made straight in Zernio with the same
+  rules; `approve` = `PUT /posts/{id}` with `{isDraft:false, scheduledFor}`, publish now = `{isDraft:false, publishNow:true}` (worked for #1).
+- Not yet tested: the first-comment link (`platformSpecificData.firstComment`) - draft #2 / #8 carry one; try one when the owner agrees.
+Next, in order:
+- [ ] Ask the owner: approve the other 20 drafts (all, or edits first)? Then schedule at their `metadata.at`. Ramp: 3/day week 1, 5 week 2, 7 week 3, 10 from week 4 (only if replies + profile visits grow).
+- [ ] Draft week 2 (5 a day) from what worked; read Zernio analytics (`/v1/analytics`) per post first. Keep the two lanes; posts in Malay with English where sellers use it; no emojis.
+- [ ] Console Work > Marketing tab (`src/components/platform/MarketingQueueTab.jsx`, nav entry in `AdminPage.jsx` next to Social): list / edit / approve / cancel / takedown through `zernio-marketing`,
+  results per lane (replies, visits with `src=threads&c=`). Mock-data screenshots (phone + desktop) before it counts as done.
+- [ ] Redeploy `zernio-post` (repo fix: `listMine` reads Facebook + TikTok separately, so Threads posts never fill its 100-post page; matters at ~100 Threads posts, about 5 weeks).
+  Run `get_edge_function` first: the live `_shared/postCaption.js` is the OLD short version, the repo's is newer; deploy both together after a diff.
+- [ ] Owner: reconnect the Facebook Page in Zernio when ready (costs one more account).
+- [ ] Owner: add one line to CLAUDE.md that marketing posts are a separate path from the "never auto-post cars" rule (SOCIAL-1). Not done: owner call.
+- [ ] Retire `tools/threads/` (direct Meta API + public queue.json) once the Zernio path is proven; update THREADS-1 below.
+Rules that bite: never "XDrive"; no phone number; no "verified / inspected / official / guaranteed"; no competitor names; no "was RM49"; no loan-approval promise; no link in a post body
+(first comment only, `/for-salesmen` or `/plans`, `?src=threads&c=<lane>`); no invented stats, no fake personas or testimonials; no team-size claims. Never post through a browser.
+Owner replies to comments himself; Claude can draft replies. AI drafts, a HUMAN approves, every week.
 
 ### THREADS-1 — Threads auto-posting: AI drafts, owner approves, posts on schedule (started 2026-10-31)
 

@@ -1,16 +1,16 @@
 import { FadeIn } from "./ui";
-import { wrap, secB } from "./shared";
+import { wrap, secA } from "./shared";
 
 // The dealer's own About text; hidden when they wrote none.
 export default function About({ tenant, siteName }) {
   return (
     <>
       {tenant?.about_text && (
-        <section className="sec-pad" style={secB}>
+        <section className="sec-pad" style={secA}>
           <div style={wrap}>
             <FadeIn>
               <div style={{ marginBottom: "24px", textAlign: "center" }}>
-                <p className="sec-eyebrow">About {siteName}</p>
+                <p className="sec-eyebrow" style={{ justifyContent: "center" }}>About {siteName}</p>
                 <h2 className="sec-title">Get to know us</h2>
               </div>
               <p

@@ -359,6 +359,14 @@ the long reasoning still goes in TODO.md. **Two new rules from it:** (1) every s
 `src/i18n/locales/en.json` and `ms.json` (LANG-1); (2) a pop-up that shows itself to a seller sets the page scroll lock and stays off
 public pages, so intros wait for it and a Live is never covered.
 
+## Drevo Stories (STORIES-1, owner 2026-12-06) — a won deal becomes a page, only with the buyer's yes
+Dealers only: `<sub>.drevo.my/stories/<slug>`, made in Leads / CRM > Stories (`src/components/stories/`). Four gates, re-checked by
+`dealer_story_publish` (never trust the screen): won deal + sold car; 3+ usable photos + 200+ chars of the dealer's own words (no phone,
+price or claim, not copied); 2+ record-backed sections; the buyer said yes on `/your-story#<token>`. Rules: `src/utils/storyRules.js`
+= the SQL (`npm run test:storyrules`). The public page reads ONLY the snapshot frozen at publish (`_story_build`): never add a buyer
+name, phone, price, loan, plate, cost amount or the loan / B7 steps to it. The token is a password (hashed, argument only, never a column).
+A photo marked "shows the buyer" counts and shows only after the buyer's face tick. Full scope: `docs/DREVO_STORIES_SCOPE.md`.
+
 ## System map — `docs/ARCHITECTURE.md`
 The one drawing of the whole system (Mermaid): surfaces, the lead-to-sale flow,
 notifications, scheduled jobs, sign-in routing, deploy path. Read it first in a new
@@ -389,7 +397,9 @@ still says "21 pages") — do not update it; it is pending removal.
   `sections/versions.js` (data, the editor reads it) + `sections/index.jsx` (components). `?layout=` on the
   site = the editor's unsaved preview (noindex). Below-the-fold sections load lazily; `#how-it-works` and
   `#contact` stay eager so header links can scroll to them.
-  **Stage 3 (2026-11-20): versions.** Top banner A Slides (HeroCarousel) / B Split (`HeroSplit.jsx`) / C Showroom
+  **New-dealer default (2026-12-05, `docs/FEATURES.md` DEALER-DEFAULT):** nothing saved = banner B "Showroom search" (`HeroShowroom.jsx`,
+  replaced Split), cars B "Collection", why B "Cards and photo", testimonials B "Dark cards"; strip/brands/browse/stats start off.
+  **Stage 3 (2026-11-20): versions.** Top banner A Slides (HeroCarousel) / B Showroom search (`HeroShowroom.jsx`) / C Showroom
   wall (`HeroMosaic.jsx`); cars A Grid / B Rail / C Spotlight (`Inventory*.jsx`, all built from `carsParts.jsx`,
   always ShowroomCard). Versions B/C are lazy, so only the picked one downloads. Banner/spotlight words are the
   dealer's own (hero_title / hero_subtitle) or facts from the car row (`heroParts.js`), never a claim. Saving keeps

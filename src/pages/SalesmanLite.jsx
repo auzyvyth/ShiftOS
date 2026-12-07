@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useLeadParam } from "../hooks/useLeadParam";
 import { useModalHistory } from '../hooks/useModalHistory';
 import { createPortal } from "react-dom";
 import { Helmet } from "react-helmet";
@@ -17,6 +18,7 @@ import { useTrackedRect } from "../hooks/useTrackedRect";
 import { isWonDealBlock, offerUndoSale, relistCar, reopenWonLeads } from "../utils/undoSale";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../supabaseClient";
+import { canBookCar } from "../utils/bookingLead.js";
 import { readHandoffTokens, clearHandoffTokens } from "../lib/authHandoff";
 import { routeForRole } from "../hooks/useRoleRedirect";
 import { isPremiumSalesman } from "../utils/salesmanPlan";
@@ -25,6 +27,7 @@ import PhoneInput from "../components/ui/PhoneInput";
 import NicknameField from "./../components/profile/NicknameField";
 import { cdnImg } from "../utils/img";
 import { compressImageFile } from "../utils/compressImage";
+import AvatarCropper from "../components/premium/AvatarCropper";
 import { copyListingCaption } from "../utils/copyListingCaption";
 import { SITE_URL } from "../config/site";
 import { usePersistentState } from "../hooks/usePersistentState";
@@ -863,6 +866,7 @@ export default function SalesmanLite() {
   const [lostPromptId, setLostPromptId] = useState(null);
   const [lostSavingId, setLostSavingId] = useState(null);
   const [drawerLeadId, setDrawerLeadId] = useState(null);
+  useLeadParam(setDrawerLeadId); // WA-LINK-1: ?lead= from the Drevo link in WhatsApp
   // When the drawer opens, auto-expand the activity timeline for that lead.
   useEffect(() => {
     setExpandedActivityLeadId(drawerLeadId || null);
@@ -1027,6 +1031,7 @@ export default function SalesmanLite() {
   // bleeds across salesmen sharing a device. Profile fetch repopulates it.
   const [avatarUrl, setAvatarUrl] = useState("");
   const [avatarUploading, setAvatarUploading] = useState(false);
+  const [avatarCrop, setAvatarCrop] = useState(null); // the picked File while the cropper is open
   const avatarInputRef = useRef(null);
   const [coverUrl, setCoverUrl] = useState("");
   const [coverUploading, setCoverUploading] = useState(false);
@@ -2938,6 +2943,7 @@ export default function SalesmanLite() {
     if (!lead || !sellerBookingDate) return;
     const dt = new Date(sellerBookingDate);
     if (isNaN(dt.getTime())) { toast.error(t("salesmanLite.toast.pickValidDateTime")); return; }
+    if (!(await canBookCar(supabase, lead.car_listing_id))) { toast.error(t("salesmanLite.toast.carSoldNoBooking")); return; }
     setSellerBookingSaving(true);
     // Move the lead into the booking stage (writes leads.stage + activity).
     await updateLeadStage(lead.id, "viewing_booked");
@@ -4814,12 +4820,17 @@ export default function SalesmanLite() {
     // stored value could carry an extra 0 (+60011…), which is an invalid number
     // and breaks WhatsApp links + enquiries.
 
-    const handleAvatarUpload = async (e) => {
+    // AVATAR-SQUARE: picking a photo opens the cropper first (a square, shown in a circle); nothing
+    // uploads until the seller taps "Use this photo".
+    const handleAvatarUpload = (e) => {
       const file = e.target.files?.[0];
+      e.target.value = "";
       if (!file) return;
       if (!file.type.startsWith("image/")) { toast.error(t("salesmanLite.toast.selectImageFile")); return; }
+      setAvatarCrop(file);
+    };
+    const saveAvatarBlob = async (compressed) => {
       setAvatarUploading(true);
-      const compressed = await compressImageFile(file, { maxDim: 800 });
       const path = `${userId}/avatar.jpg`;
       const { error: upErr } = await supabase.storage
         .from("avatars")
@@ -4847,6 +4858,7 @@ export default function SalesmanLite() {
       setAvatarUrl(bustedUrl);
       if (userId) localStorage.setItem(`salesman_lite_avatar_${userId}`, bustedUrl);
       setProfile((p) => ({ ...p, avatar_url: bustedUrl }));
+      setAvatarCrop(null);
       toast.success(t("salesmanLite.toast.profilePhotoUpdated"));
     };
 
@@ -5070,6 +5082,7 @@ export default function SalesmanLite() {
               )}
             </button>
             <input ref={avatarInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleAvatarUpload} />
+            {avatarCrop && <AvatarCropper file={avatarCrop} busy={avatarUploading} onApply={saveAvatarBlob} onCancel={() => setAvatarCrop(null)} />}
             <div style={{ minWidth: 0 }}>
               <p style={{ margin: 0, fontSize: 14, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{profile?.full_name || profile?.slug || t("salesmanLite.settings.yourName")}</p>
               <p style={{ ...hint, margin: "3px 0 10px" }}>{t("salesmanLite.settings.photoSubtext")}</p>

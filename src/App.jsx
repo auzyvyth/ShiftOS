@@ -46,6 +46,8 @@ import NotFoundPage from "./pages/NotFoundPage";
 // pulled the listing-form + drag-drop library onto the public landing page and
 // jammed first paint. Sibling CarDetailPage is already lazy for the same reason.
 const CarListingPage  = lazy(() => import("./pages/CarListingPage"));
+const StoryPage       = lazy(() => import("./pages/StoryPage"));
+const StoryConsentPage = lazy(() => import("./pages/StoryConsentPage"));
 const UsedCarsHubPage = lazy(() => import("./pages/UsedCarsHubPage"));
 const NewCarModelPage = lazy(() => import("./pages/NewCarModelPage"));
 const BrandLoanPage = lazy(() => import("./pages/BrandLoanPage"));
@@ -135,6 +137,14 @@ function CompareBarGate() {
   return show ? <Suspense fallback={null}><CompareBar /></Suspense> : null;
 }
 
+// The car assistant (ASK-2): marketplace home and /showroom only, never a dealer storefront.
+const AskBot = lazy(() => import("./components/askbot/AskBot"));
+function AskBotGate() {
+  const { pathname } = useLocation();
+  if (isSubdomain() || !(pathname === "/" || pathname === "/showroom")) return null;
+  return <Suspense fallback={null}><AskBot /></Suspense>;
+}
+
 // "/marketplace" used to be its own page with no subdomain awareness — hitting
 // it on a dealer's subdomain leaked the full unscoped multi-dealer marketplace
 // instead of that dealer's storefront. The marketplace now lives at "/" only
@@ -191,6 +201,7 @@ function App() {
       <UsageConsentHost />
       <SurveyHost />
       <CompareBarGate />
+      <AskBotGate />
       <ConsentBanner />
       <InstallPrompt />
       {/* "Online now" for the platform console; presence only, no DB writes */}
@@ -211,6 +222,9 @@ function App() {
           <Route path="/new-cars/:brand/:model" element={<NewCarModelPage />} />
           <Route path="/cars" element={<CarListingPage />} />
           <Route path="/cars/:slug" element={<CarDetailPage />} />
+          <Route path="/stories" element={<StoryPage />} />
+          <Route path="/stories/:slug" element={<StoryPage />} />
+          <Route path="/your-story" element={<StoryConsentPage />} />
           <Route path="/calculator" element={<CalculatorPage />} />
           <Route path="/kalkulator-loan/:brand" element={<BrandLoanPage />} />
           <Route path="/compare" element={<ComparePage />} />

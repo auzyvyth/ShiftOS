@@ -9,6 +9,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { applyCors } from '../lib/cors.js';
+import { opsAlert } from '../lib/opsAlert.js';
 import { normalizePhone, isValidMyPhone } from '../src/lib/phone.js';
 
 const SUPABASE_URL = 'https://lemdkdizdlcirhbzqlos.supabase.co';
@@ -130,6 +131,9 @@ export default async function handler(req, res) {
     });
     if (leadErr) {
       console.error('[api/booking] lead:', leadErr.message);
+      // The booking still saves; only its pipeline lead is missing. Say so.
+      await opsAlert(supabase, 'err:lead_booking',
+        `Booking saved WITHOUT a lead\n${leadErr.message}\nDealer ${listing.dealer_id}`);
     } else {
       leadId = leadResult || null;
     }

@@ -23,7 +23,10 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { carId, name, phone, state, refSlug, token, kind, subdomain, tradeIn, loan } = req.body || {};
+  const { carId, name, phone, state, refSlug, token, kind, subdomain, tradeIn, loan, waRef } = req.body || {};
+  // WA-LINK-1: the random ref at the end of the buyer's WhatsApp message ("Found on Drevo: ...?e=<ref>").
+  // Anything not shaped like one is dropped, never a reason to refuse the enquiry.
+  const cleanWaRef = typeof waRef === 'string' && /^[A-Za-z0-9]{10,24}$/.test(waRef) ? waRef : null;
   // A trade-in from a dealer's own site has no car: the dealer comes from the
   // subdomain, the phone is required (the dealer must call back with an offer).
   const isTradeIn = kind === 'trade_in';
@@ -129,7 +132,7 @@ export default async function handler(req, res) {
   const enquiryNote = isTradeIn ? tradeInNote(trade.car)
     : isLoan ? loanEnquiryNote(loanCheck.answers, loanCar)
     : `Enquiry about listing`;
-  const { data: enqRow, error: enqErr } = await supabase.from('whatsapp_enquiries').insert({
+  const enqInsert = {
     dealer_id: listing.dealer_id,
     salesman_id: salesmanId,
     listing_id: isTradeIn ? null : isLoan ? loanCar?.id || null : carId,
@@ -141,7 +144,15 @@ export default async function handler(req, res) {
     ref_slug: fromStorefront ? null : refSlug || null,
     source: isTradeIn ? 'trade_in' : isLoan ? 'loan_check' : 'storefront',
     status: 'new',
-  }).select('id').single();
+  };
+  if (cleanWaRef && !fromStorefront) enqInsert.wa_ref = cleanWaRef;
+  let { data: enqRow, error: enqErr } = await supabase.from('whatsapp_enquiries').insert(enqInsert).select('id').single();
+  // Until migration 20261206c adds wa_ref, the insert refuses the unknown column: save the
+  // enquiry without it (the seller's link then just opens the car). Never lose the lead.
+  if (enqErr && enqInsert.wa_ref && (enqErr.code === '42703' || enqErr.code === 'PGRST204')) {
+    delete enqInsert.wa_ref;
+    ({ data: enqRow, error: enqErr } = await supabase.from('whatsapp_enquiries').insert(enqInsert).select('id').single());
+  }
 
   if (enqErr) {
     console.error('[api/enquiry]', enqErr.message);

@@ -28,6 +28,7 @@ import { dealerSchema } from "../src/utils/dealerSchema.js";
 import { OG_IMAGES } from "../src/config/ogImages.js";
 import { carSeoCopy, CAR_SEO_DEFAULT_LANG } from "../src/config/carSeoCopy.js";
 import { dealerShareImage } from "../src/utils/dealerShareImage.js";
+import { SOURCE_WORDS, carTitle as storyCar, monthLabel as storyMonth, storyHeadline } from "../src/utils/storyRules.js";
 import { HIDDEN_PRICE_SHORT } from "../src/utils/hiddenPrice.js";
 
 export const config = { runtime: "edge" };
@@ -272,7 +273,7 @@ function buildHubHtml(hubs, brand, model, cars) {
     ? {
         "@context": "https://schema.org",
         "@type": "ItemList",
-        name: copy.h1,
+        name: copy.listName,
         numberOfItems: cars.length,
         itemListElement: cars.map((c, i) => ({
           "@type": "ListItem", position: i + 1, url: carHref(c),
@@ -285,7 +286,7 @@ function buildHubHtml(hubs, brand, model, cars) {
     <h1>${esc(copy.h1)}</h1>
     <p>${esc(copy.intro)}</p>
     ${photos ? `<div>\n      ${photos}\n    </div>` : ""}
-    ${brand ? `<h2>${esc(copy.h1.replace(/^Used /, "").replace(/ for sale$/, ""))} listings</h2>\n    <ul>\n      ${carItems}\n    </ul>` : ""}
+    ${brand ? `<h2>${esc(copy.listName)}</h2>\n    <ul>\n      ${carItems}\n    </ul>` : ""}
     ${model && model.byYear.length > 1 ? `<h2>${esc(brand.brand)} ${esc(model.model)} asking prices by year</h2>\n    <ul>${model.byYear.map((y) => `<li>${esc(yearLine(y))}</li>`).join("")}</ul>` : ""}
     ${model && HUB_GUIDES[model.path] ? `<p>Buyer's guide: <a href="${SITE_URL}${HUB_GUIDES[model.path].path}">${esc(HUB_GUIDES[model.path].title)}</a></p>` : ""}
     ${nav}
@@ -1152,6 +1153,41 @@ export default async function handler(req) {
   }
 }
 
+
+// Drevo Stories (STORIES-1): the crawler copy of <sub>.drevo.my/stories/<slug>, from the same frozen snapshot
+// the page reads (get_dealer_story). Never a buyer name, phone, price, loan or plate: the snapshot has none.
+const storyImg = (path) => (path ? `${SUPABASE_URL}/storage/v1/object/public/car-images/${path.split("/").map(encodeURIComponent).join("/")}` : "");
+function buildStoryHtml(s, dealer, base) {
+  const name = dealer?.site_name || dealer?.dealership || "The dealership";
+  const head = storyHeadline(s);
+  const canonical = `${base}/stories/${s.slug}`;
+  const desc = `How ${name} prepared and delivered a ${storyCar(s.car)}${s.place ? ` in ${s.place}` : ""}: inspection, preparation and handover, published with the buyer's agreement.`;
+  const img = storyImg(s.photos?.[0]?.path);
+  const src = SOURCE_WORDS[s.enquiry?.source];
+  const li = (arr, f) => arr.map((x) => `<li>${f(x)}</li>`).join("");
+  const body = `  <main>
+    <h1>${esc(head)}</h1>
+    <p>${esc([s.delivered_month && `Delivered ${storyMonth(s.delivered_month)}`, s.place, src && `Enquiry by ${src}`].filter(Boolean).join(" · "))}</p>
+    ${s.text ? `<h2>Why this car</h2><p>${esc(s.text)}</p>${s.signed_by ? `<p>${esc(s.signed_by)}, ${esc(name)}</p>` : ""}` : ""}
+    ${s.inspection?.length ? `<h2>Inspection record</h2><p>${esc(name)}'s own grading. Drevo has not inspected this car.</p><ul>${li(s.inspection, (a) => `${esc(a.label)}: ${esc(a.grade)}`)}</ul>` : ""}
+    ${s.preparation?.length ? `<h2>Preparation</h2><ul>${li(s.preparation, (r) => `${esc(r.label)} (${esc(storyMonth(r.month))})`)}</ul>` : ""}
+    ${s.handover?.length ? `<h2>Paperwork and handover</h2><ol>${li(s.handover, (h) => esc(h.label))}</ol>` : ""}
+    ${s.quote ? `<h2>In the buyer's words</h2><blockquote>${esc(s.quote)}</blockquote>` : ""}
+    ${(s.photos || []).map((p, i) => `<img src="${esc(storyImg(p.path))}" alt="${esc(`${storyCar(s.car)}, photo ${i + 1}`)}" />`).join("")}
+    <p><a href="${esc(base)}/cars">See the cars for sale at ${esc(name)}</a> · <a href="${esc(base)}/stories">More stories</a></p>
+  </main>`;
+  const ld = { "@context": "https://schema.org", "@type": "Article", headline: head, description: desc, datePublished: s.published_at,
+    image: img ? [img] : undefined, mainEntityOfPage: canonical, author: { "@type": "Organization", name }, publisher: { "@type": "Organization", name } };
+  return htmlShell({ title: `${head} | ${name}`, siteName: name, description: desc, canonical, image: img || OG_IMAGES.marketplace, jsonLd: [ld], body, ogType: "article" });
+}
+function buildStoriesHtml(list, dealer, base) {
+  const name = dealer?.site_name || dealer?.dealership || "The dealership";
+  const body = `  <main><h1>Delivered stories | ${esc(name)}</h1>
+    <ul>${list.map((x) => `<li><a href="${esc(base)}/stories/${esc(x.slug)}">${esc(storyCar(x.car))}</a>${x.delivered_month ? `, delivered ${esc(storyMonth(x.delivered_month))}` : ""}</li>`).join("")}</ul></main>`;
+  return htmlShell({ title: `Stories | ${name}`, siteName: name, description: `Cars ${name} prepared and delivered, each published with the buyer's agreement.`,
+    canonical: `${base}/stories`, robots: list.length ? undefined : "noindex, follow", body });
+}
+
 async function render(req) {
   const url = new URL(req.url);
   const pathname = (url.searchParams.get("path") || url.pathname).replace(/\/+$/, "") || "/";
@@ -1198,6 +1234,24 @@ async function render(req) {
   // A single Find me post: buyer-typed and short-lived, never indexed.
   if (pathname.startsWith("/find-me/")) {
     return html(htmlShell({ title: "Wanted car | Drevo", description: FIND_ME_COPY.description, canonical: `${SITE_URL}${pathname}`, robots: "noindex, follow", body: "  <main><h1>Wanted car</h1></main>" }));
+  }
+
+  // Drevo Stories: the buyer's consent page is private; a dealer's stories are public on its own site only.
+  if (pathname === "/your-story") {
+    return html(htmlShell({ title: "Your car's story", description: "A private page for one buyer.", canonical: `${SITE_URL}/your-story`, robots: "noindex, nofollow", body: "  <main></main>" }), 200, "no-store");
+  }
+  const storyMatch = pathname.match(/^\/stories(?:\/([a-z0-9-]{3,120}))?$/);
+  if (storyMatch) {
+    if (!subdomain) return new Response("Not found", { status: 404 });
+    const dealer = await getDealerBySubdomain(subdomain);
+    if (!dealer) return new Response("Not found", { status: 404 });
+    if (storyMatch[1]) {
+      const [s] = await sbRpc("get_dealer_story", { p_subdomain: subdomain, p_slug: storyMatch[1] });
+      if (!s || !s.slug) return new Response("Not found", { status: 404 });
+      return html(buildStoryHtml(s, dealer, `https://${subdomain}.${ROOT_DOMAIN}`));
+    }
+    const list = await sbRpc("get_dealer_stories", { p_subdomain: subdomain });
+    return html(buildStoriesHtml(Array.isArray(list) ? list : [], dealer, `https://${subdomain}.${ROOT_DOMAIN}`));
   }
 
   // 2. Article pages

@@ -218,8 +218,11 @@ const HomePage = () => {
   // The dealer's colours (stage 4, storefrontTheme.js): CSS variables on :root, so the trade-in
   // and loan pop-ups (portalled to <body>) follow them too; "" for no theme = the page as before.
   // With no accent picked, the accent is the brand colour from Settings (as accentOf).
-  const theme = draftLayout ? draftThemeVal : themeOf(tenant?.storefront_layout);
-  const themeVars = themeCss(theme, accentTheme(chosenPageColor(tenant) || PAGE_COLOR_DEFAULT).accent);
+  // The home page is always WHITE (owner, 2026-12-05: "every page white, the accent in 6 shades of
+  // the same colour"): storefrontTheme.js themeCss({ white }) builds the six shades from the dealer's
+  // accent (or brand colour). Dark / Light still picks the colours of /cars and the car pages.
+  const savedTheme = draftLayout ? draftThemeVal : themeOf(tenant?.storefront_layout);
+  const themeVars = themeCss(savedTheme, accentTheme(chosenPageColor(tenant) || PAGE_COLOR_DEFAULT).accent, { white: true });
 
   // The look options (storefrontLayout.js OPTIONS: banner C's background, ...), every key present.
   const look = draftLayout ? draftOpts : cleanOptions(tenant?.storefront_layout);
@@ -229,6 +232,8 @@ const HomePage = () => {
     look,
     // The Browse bar (phase B) is on: the cars section drops its own body-type chips.
     browseOn: sectionOn(layout, "browse"),
+    // Visit us (phase D) is on: Get in touch B leaves out the address and hours it already shows.
+    visitOn: sectionOn(layout, "visit"),
     tenant, siteName, carsBase, ctaCtx, stock, soldCount, soldDisplay, featured, hotDeals, loading,
     compare: { compareIds, addToCompare, removeFromCompare, isInCompare },
     onTradeIn: () => setTradeInOpen(true),
@@ -328,7 +333,8 @@ const HomePage = () => {
         )}
       </Helmet>
 
-      <Header look={look} />
+      {/* The photo banner ("Showroom search") sits under a see-through header. */}
+      <Header look={look} overHero={layout.find((r) => r.id === "hero")?.variant === "b"} />
       <GoogleOneTapSlot />
       {tradeInOpen && (
         <Suspense fallback={null}>

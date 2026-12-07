@@ -45,37 +45,66 @@ export const PHASE_C_IDS = ["deliveries"];
 // The dashboard asks this before showing the upload panel (same gate, one place).
 export const DELIVERIES_OPEN = PHASE_C_OPEN;
 
-// Default order = the page as it was before layouts existed (phase B sections slot in where
-// a buyer would look for them: brands under the strip, the browse bar just above the cars,
-// recently sold after the reviews; phase C: Happy customers right after Recently sold).
+// ── Stage 4 phase D (2026-12-05) ─────────────────────────────────────────────
+// Seven sections a dealership site is expected to have (shop by budget, what you get, trade-in,
+// finance, team, FAQ, visit us). Migration 20261206a_storefront_phase_d.sql (APPLIED 2026-12-05)
+// taught storefront_layout_ok the ids, so the gate is open; tests build a copy with it closed
+// (__SF_PHASE_D_TEST = false) to compare the older migrations.
+export const DB_PHASE_D = true;
+const PHASE_D_OPEN = globalThis.__SF_PHASE_D_TEST === false ? false : DB_PHASE_D;
+export const PHASE_D_IDS = ["shop", "included", "tradein", "finance", "team", "faq", "visit"];
+
+// Default order (owner, 2026-12-05, "the whole page reorganised"): what a buyer asks in turn.
+// Banner + search, shop by budget, the cars, what comes with every car, trade-in, finance,
+// why us + about, proof (reviews, sold, handover photos, testimonials), the people, the FAQ,
+// then where to find us and Get in touch. Older sections that repeat a newer one sit near the
+// end and start OFF (DEFAULT_OFF). A saved layout keeps its own order; a section it does not
+// know slots in after its nearest neighbour in this list.
 // pin: "first" / "last" = cannot move. locked = always on (the page needs it to sell).
 // shows: when the section appears at all, whatever the layout says (the editor says so).
 const ALL_SECTIONS = [
   { id: "hero", label: "Top banner", pin: "first", locked: true, shows: "Always" },
   { id: "strip", label: "Stock count and quick buttons", shows: "Always" },
   { id: "brands", label: "Brands you stock", shows: "When your cars for sale are of at least 2 brands" },
+  { id: "shop", label: "Shop by budget and type", shows: "When you have at least 2 cars for sale (budgets and body types picked from your cars)" },
   { id: "video", label: "Your video", shows: "When a video is switched on in Settings" },
   { id: "hot_deals", label: "Hot deals", shows: "When a car is priced at least 3% under its original price" },
   { id: "browse", label: "Browse bar", shows: "When you have a car for sale (brand, model, price and body type picked from your cars)" },
   { id: "cars", label: "Your cars", locked: true, shows: "Always" },
+  { id: "included", label: "What you get with every car", shows: "When you ticked at least one item in Storefront > Content" },
+  { id: "tradein", label: "Trade-in", shows: "Always (asks for the buyer's car details, never shows a price)" },
+  { id: "finance", label: "Finance", shows: "Always (a monthly estimate; the bank decides)" },
+  { id: "why", label: "Why choose us", shows: "When you wrote at least one reason in Settings" },
   { id: "about", label: "About us", shows: "When you wrote About text in Settings" },
   { id: "reviews", label: "Buyer reviews", shows: "Always (asks buyers to leave the first one)" },
   { id: "sold", label: "Recently sold", shows: "When you sold a car in the last 12 months (car and month only, never the price or the buyer)" },
   { id: "deliveries", label: "Happy customers", shows: "When you added a delivery photo in Storefront > Delivery photos (car and month only, every photo with the buyer's consent)" },
-  { id: "why", label: "Why choose us", shows: "When you wrote at least one reason in Settings" },
-  { id: "stats", label: "By the numbers", shows: "When at least one number is above zero" },
-  { id: "how", label: "How it works", shows: "When you wrote at least one step in Settings" },
   { id: "testimonials", label: "Testimonials", shows: "When you typed a testimonial in Settings" },
+  { id: "team", label: "Meet the team", shows: "When a salesman on your team has a name and a page" },
+  { id: "faq", label: "Questions buyers ask", shows: "When you wrote at least one answer in Storefront > Content" },
+  { id: "how", label: "How it works", shows: "When you wrote at least one step in Settings" },
+  { id: "stats", label: "By the numbers", shows: "When at least one number is above zero" },
   { id: "calculator", label: "Loan calculator", shows: "Always" },
+  { id: "visit", label: "Visit us", shows: "When your address or opening hours are filled in Settings" },
   { id: "contact", label: "Get in touch", pin: "last", locked: true, shows: "Always" },
 ];
-const CLOSED_IDS = [...(PHASE_B_OPEN ? [] : PHASE_B_IDS), ...(PHASE_C_OPEN ? [] : PHASE_C_IDS)];
+const CLOSED_IDS = [...(PHASE_B_OPEN ? [] : PHASE_B_IDS), ...(PHASE_C_OPEN ? [] : PHASE_C_IDS), ...(PHASE_D_OPEN ? [] : PHASE_D_IDS)];
 export const SECTIONS = ALL_SECTIONS.filter((s) => !CLOSED_IDS.includes(s.id));
 
 const BY_ID = Object.fromEntries(SECTIONS.map((s, i) => [s.id, { ...s, index: i }]));
 export const sectionInfo = (id) => BY_ID[id] || null;
 
-export const defaultLayout = () => SECTIONS.map((s) => ({ id: s.id, on: true, variant: "a" }));
+// A new dealer's first site (nothing saved) = the owner's primary look (2026-12-05): banner
+// "Showroom search", cars "Collection", Why us "Cards and photo", testimonials "Dark cards".
+// The banner already has the search and the real numbers, so the stock strip, the brand tiles,
+// the second search bar and "By the numbers" start OFF (they said the same thing twice).
+// A saved layout keeps whatever it holds; a section added after it was saved still comes back on.
+export const DEFAULT_VARIANT = { hero: "b", cars: "b", why: "b", testimonials: "b" };
+// Off by default: they repeat something newer (the banner's search and numbers, Shop by budget,
+// the Finance section, the FAQ).
+export const DEFAULT_OFF = ["strip", "brands", "browse", "stats", "how", "calculator"];
+const startVariant = (id) => DEFAULT_VARIANT[id] || "a";
+export const defaultLayout = () => SECTIONS.map((s) => ({ id: s.id, on: s.locked || !DEFAULT_OFF.includes(s.id), variant: startVariant(s.id) }));
 
 // available: { [id]: ["a", ...] } = the versions the page can draw today. A saved
 // version that does not exist (yet, or any more) falls back to "a". Leave it out only
@@ -84,6 +113,10 @@ export function cleanLayout(saved, available) {
   const rows = saved && typeof saved === "object" && saved.v === LAYOUT_VERSION && Array.isArray(saved.sections)
     ? saved.sections
     : [];
+  // Nothing saved (or junk): the new-dealer default, minus any version the page cannot draw.
+  if (!rows.length) {
+    return defaultLayout().map((r) => ({ ...r, variant: !available || (available[r.id] || ["a"]).includes(r.variant) ? r.variant : "a" }));
+  }
   const out = [];
   const seen = new Set();
   for (const r of rows) {
@@ -108,7 +141,7 @@ export function cleanLayout(saved, available) {
       const k = out.findIndex((r) => r.id === SECTIONS[i].id);
       if (k !== -1) { at = k + 1; break; }
     }
-    out.splice(at, 0, { id: s.id, on: true, variant: "a" });
+    out.splice(at, 0, { id: s.id, on: true, variant: startVariant(s.id) });
   }
   const first = out.filter((r) => BY_ID[r.id].pin === "first");
   const last = out.filter((r) => BY_ID[r.id].pin === "last");
@@ -292,8 +325,8 @@ export function draftOptions(param) {
 // sets it. Not saved by name: the editor works out which preset (if any) the current choice
 // matches (presetOf), so it can never go stale.
 export const PRESETS = [
-  { id: "original", name: "Original", note: "The usual Drevo dealer site.", font: "modern",
-    variants: {} },
+  { id: "original", name: "Original", note: "The usual Drevo dealer site: your words over a photo, a search from your own cars.", font: "modern",
+    variants: { hero: "b", cars: "b", why: "b", testimonials: "b" } },
   { id: "showroom", name: "Showroom", note: "A wall of your cars up top, bold capital headings.", font: "bold",
     variants: { hero: "c", about: "b", reviews: "c", why: "c", stats: "b", how: "c" } },
   { id: "boutique", name: "Boutique", note: "Your slides, then your newest car shown large; serif headings.", font: "classic",

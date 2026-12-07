@@ -3,6 +3,7 @@ import { Clock, Check } from "lucide-react";
 import { premiumLight } from "../../theme/tokens";
 import { getListingAge } from "./shared";
 import { AGEING_DAYS } from "../../utils/carPnl";
+import { isChunkLoadError, hardReload } from "../../utils/chunkReload";
 
 // Small pieces shared by more than one dashboard tab.
 // premiumLight (owner, 2026-11-09): one grey pill; the days turn red past AGEING_DAYS (60). Counts from the listing date, which is the stock date for a car made on the dashboard (auto_create_stock_unit).
@@ -49,19 +50,22 @@ export class TabErrorBoundary extends Component {
   render() {
     if (this.state.error) {
       const msg = this.state.error?.message || '';
-      if (
-        msg.includes('Failed to fetch dynamically imported module') ||
-        msg.includes('Importing a module script failed') ||
-        msg.includes('error loading dynamically imported module')
-      ) {
-        window.location.reload();
-        return null;
+      // Code from an older release: reload ONCE (a 10s guard stops a loop), else show the screen
+      // and let Retry do a fresh reload, since re-rendering a failed file cannot recover.
+      if (isChunkLoadError(msg)) {
+        const KEY = 'tab-chunk-reload-ts';
+        const last = Number(sessionStorage.getItem(KEY) || 0);
+        if (Date.now() - last > 10000) {
+          sessionStorage.setItem(KEY, String(Date.now()));
+          hardReload();
+          return null;
+        }
       }
       return (
         <div className="flex flex-col items-center justify-center h-64 gap-3 text-center">
           <p className="text-red-400 text-sm font-medium">This tab ran into an error.</p>
           <p className="text-gray-500 text-xs">{this.state.error?.message || "Unknown error"}</p>
-          <button onClick={() => this.setState({ error: null })} className="text-xs px-3 py-1.5 bg-gray-800 text-gray-300 rounded-lg hover:bg-gray-700">Retry</button>
+          <button onClick={() => (isChunkLoadError(msg) ? hardReload() : this.setState({ error: null }))} className="text-xs px-3 py-1.5 bg-gray-800 text-gray-300 rounded-lg hover:bg-gray-700">Retry</button>
         </div>
       );
     }

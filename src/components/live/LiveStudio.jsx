@@ -17,6 +17,9 @@ const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('en-MY');
 const pct = (down, net) => (net > 0 ? Math.round((down / net) * 100) : 0);
 
 const I = {
+  sun: <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>,
+  moon: <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 14.5A8.5 8.5 0 119.5 4 6.7 6.7 0 0020 14.5z" /></svg>,
+  pen: <svg className="ls-pen" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z" /><path d="M13.5 6.5l4 4" /></svg>,
   wallet: (s = 32) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round"><path d="M4 8h14a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V8z" /><path d="M4 8l9-4 2 4" /><circle cx="16.5" cy="14" r="1.1" fill="#fff" /></svg>,
   shield: (s = 26) => <svg width={s} height={s * 1.2} viewBox="0 0 24 28" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinejoin="round"><path d="M12 2l9 3v8c0 6-5 10-9 12-4-2-9-6-9-12V5z" /><path d="M8 13l3 3 5-6" /></svg>,
   gear: (s = 26) => <svg width={s} height={s * 1.2} viewBox="0 0 24 28" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="6" r="3.3" /><path d="M7 20v-6a2 2 0 012-2h6a2 2 0 012 2v6M3 22h18M10 19h9" /></svg>,
@@ -61,13 +64,31 @@ const twoLines = (txt) => {
 const titleSize = (name, base, room) => Math.max(26, Math.min(base, room / (Math.max(3, name.length) * 0.62 * 1.3)));
 
 // The car's spot on each board (board pixels): centred over the floor shadow, standing on it.
+// Phone: the stage is wider than 390 on a wide screen, so the car area follows it (it was fixed at 370
+// and the car sat left of centre). The variants + colours block takes its height off the bottom.
+// A figure the seller can tap and retype in place: shows the live number, a pencil says "adjustable".
+function EditNum({ value, placeholder, onChange, onBlur, onFocus, label, unit = 'RM' }) {
+  const shown = value === '' || value == null ? '' : fmt(Number(value));
+  const ph = placeholder == null ? '0' : String(placeholder);
+  return (
+    <label className={`ls-ed${shown ? ' typed' : ''}`}>
+      <em>{unit}</em>
+      <input type="text" inputMode="numeric" aria-label={label} value={shown} placeholder={ph}
+        style={{ width: `${Math.max(2, (shown || ph).length) * 0.62 + 0.3}em` }} onFocus={onFocus} onBlur={onBlur}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))} />
+      {I.pen}
+    </label>
+  );
+}
+const phoneCarArea = (pw, optH) => ({ x: 15, y: 205, w: pw - 30, h: Math.max(130, 466 - (optH ? optH + 6 : 0) - 205 + (optH ? 0 : 0)) });
+const deskCarArea = (optH) => ({ x: 236, y: 30, w: 500, h: Math.max(190, 292 - Math.max(0, (optH || 0) - 60)) });
 const CAR_AREA = { desk: { x: 236, y: 30, w: 500, h: 292 }, phone: { x: 15, y: 245, w: 370, h: 222 } };
 
 // A cut-out's file has uneven empty margins, so drawn whole the car sat left of centre (owner,
 // 2026-11-29). Like the Premium page's StageCar, read where the car really is (seeThroughBox),
 // then crop to that outline and fit it into CAR_AREA: centred, bottom on the floor. A photo with
 // a background, or one whose outline cannot be read, keeps the plain picture (`fallback`).
-function HeroCar({ src, desk, alt, fallback }) {
+function HeroCar({ src, desk, alt, fallback, area }) {
   const [box, setBox] = useState(undefined);
   useEffect(() => {
     let off = false;
@@ -77,7 +98,7 @@ function HeroCar({ src, desk, alt, fallback }) {
   }, [src]);
   if (box === undefined) return null;
   if (!box) return fallback;
-  const a = desk ? CAR_AREA.desk : CAR_AREA.phone;
+  const a = area || (desk ? CAR_AREA.desk : CAR_AREA.phone);
   const ar = (box.w * box.ar) / box.h;
   const w = ar > a.w / a.h ? a.w : a.h * ar;
   const h = w / ar;
@@ -104,6 +125,9 @@ export default function LiveStudio(p) {
   const titleRef = useRef(null);
   const badgeRef = useRef(null);
   const [scale, setScale] = useState(1);
+  const [optH, setOptH] = useState(0); // phone: height of the variants + colours block under the car
+  const optRef = useRef(null);
+  const [pw, setPw] = useState(390); // phone stage width in stage units: wider than 390 when the screen is
   const [titleW, setTitleW] = useState(0);
   const [badgeW, setBadgeW] = useState(0);
   const desk = p.desk;
@@ -116,7 +140,11 @@ export default function LiveStudio(p) {
     if (!el) return undefined;
     const fit = () => {
       const w = el.clientWidth; const h = el.clientHeight;
-      setScale(desk ? Math.min(w / 1080, h / 718) : Math.min(w / 390, h / 844));
+      if (desk) { setScale(Math.min(w / 1080, h / 718)); return; }
+      // Phone: the height sets the size; the stage then grows SIDEWAYS to fill the width (owner, 2026-12-07: empty strips each side).
+      const sc = Math.min(w / 390, h / 844);
+      setScale(sc);
+      setPw(Math.round(Math.min(560, w / sc)));
     };
     fit();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
@@ -124,6 +152,16 @@ export default function LiveStudio(p) {
     window.addEventListener('resize', fit);
     return () => { ro?.disconnect(); window.removeEventListener('resize', fit); };
   }, [desk, sheet]);
+
+  useLayoutEffect(() => {
+    const el = optRef.current;
+    if (!el) { setOptH(0); return undefined; }
+    const m = () => setOptH(el.offsetHeight);
+    m();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(m) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  });
 
   const setScreen = (m) => { setScene(null); p.setMode(m); };
   // A scene is shown over the car; on a phone the panel closes so the stage is full size.
@@ -224,7 +262,7 @@ export default function LiveStudio(p) {
   const heroImg = img ? (
     <img key={img} className={`ls-hero${cut ? '' : ' ls-photo'}`} src={heroSrc} alt={carLabel(c)} decoding="async" onError={imgFallback(img)} />
   ) : null;
-  const hero = img && cut ? <HeroCar key={img} src={img} desk={desk} alt={carLabel(c)} fallback={heroImg} /> : heroImg;
+  const hero = img && cut ? <HeroCar key={img} src={img} desk={desk} alt={carLabel(c)} fallback={heroImg} area={desk ? deskCarArea(optH) : phoneCarArea(pw, optH)} /> : heroImg;
   const contactPill = p.showContact && p.contact ? (
     <div className="ls-contact"><small>{p.t.contactMe}</small>{p.contact.name && <b>{p.contact.name}</b>}{p.contact.phone && <span>{p.contact.phone}</span>}</div>
   ) : null;
@@ -437,6 +475,38 @@ export default function LiveStudio(p) {
         </div>
         {depInput}
       </>)}
+      {p.financeable && !p.ansMsg && p.fin?.rate && (<>
+        <div className="ls-h">{s.rateH}</div>
+        <div className="ls-ratebox">
+          <label className="ls-in ls-in-sm ls-in-rate">
+            <input type="text" inputMode="decimal" placeholder={p.fin.rate.placeholder} aria-label={s.rateH} value={p.fin.rate.text}
+              onChange={(e) => p.fin.rate.onChange(e.target.value)} onBlur={p.fin.rate.onBlur}
+              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+            <span className="pc">%</span>
+          </label>
+          <div className="ls-sw2" role="group" aria-label={s.rateH}>
+            {[['eir', 'EIR'], ['flat', p.fin.rate.flat]].map(([k, l]) => (
+              <button key={k} type="button" className={p.fin.rate.basis === k ? 'on' : ''} aria-pressed={p.fin.rate.basis === k} onClick={() => p.fin.rate.setBasis(k)}>{l}</button>
+            ))}
+          </div>
+        </div>
+        {p.fin.rate.warn && <div className="ls-warn">{p.fin.rate.warn}</div>}
+      </>)}
+      {p.financeable && !p.ansMsg && p.fin?.ins && (<>
+        <div className="ls-h">{s.insH}</div>
+        <label className={`ls-in ls-in-sm${p.fin.ins.typed ? ' on' : ''}`}>
+          <span>RM</span>
+          <input type="text" inputMode="numeric" placeholder={p.fin.ins.placeholder} aria-label={s.insH} value={p.fin.ins.text} onChange={(e) => p.fin.ins.onChange(e.target.value)} />
+        </label>
+        {p.fin.ncd && (
+          <div className="ls-ncd" role="group" aria-label="NCD">
+            <span>NCD</span>
+            {p.fin.ncd.tiers.map(([v, l]) => (
+              <button key={v} type="button" className={Number(p.fin.ncd.value) === v ? 'on' : ''} aria-pressed={Number(p.fin.ncd.value) === v} onClick={() => p.fin.ncd.set(v)}>{l}</button>
+            ))}
+          </div>
+        )}
+      </>)}
       {p.colours && !p.ansMsg && (<>
         <div className="ls-h">{s.colourH}</div>
         <div className="ls-colrow">
@@ -519,6 +589,8 @@ export default function LiveStudio(p) {
     );
   })();
   // Car | Budget | Docs: the same three screens as Classic's top bar.
+  const [light, setLight] = useState(() => { try { return localStorage.getItem('xd_live_studio_light') === '1'; } catch { return false; } });
+  const toggleLight = () => setLight((v) => { const n = !v; try { localStorage.setItem('xd_live_studio_light', n ? '1' : '0'); } catch { /* private mode */ } return n; });
   const seg = (cls) => (
     <div className={cls}>
       {[['cars', s.carTab], ['budget', s.budget], ['docs', s.docsTab]].map(([k, l]) => (
@@ -528,6 +600,7 @@ export default function LiveStudio(p) {
   );
   const acts = (
     <span className="acts">
+      <button type="button" className="ls-th" onClick={toggleLight} aria-label={light ? s.themeDark : s.themeLight} aria-pressed={light}>{light ? I.moon : I.sun}</button>
       <button type="button" onClick={p.onLang} aria-label={p.t.langLabel}>{p.lang === 'ms' ? 'BM' : 'EN'}</button>
       <button type="button" data-adjust-open="" onClick={p.onAdjust} aria-label={p.t.adjust}>{I.cog}</button>
       {p.onExit && <button type="button" onClick={p.onExit} aria-label={p.t.exit}>{I.x}</button>}
@@ -544,15 +617,14 @@ export default function LiveStudio(p) {
     <div className="ls-slash" />
     <div className="ls-lbl">{p.ansMsg ? '' : s.commitment(p.pickYears)}</div>
     <div className="ls-big">{big2}</div>
-    {varChips}
-    {colourDots}
+    {(varChips || colourDots) && <div className="ls-opts" ref={optRef}>{colourDots}{varChips}</div>}
     <div className="ls-tiles">{tiles}</div>
   </>);
 
   // ---------- desktop: the 1080x718 board ----------
   if (desk) {
     return (
-      <div className="ls ls-desk keep-alpha" ref={wrapRef}>
+      <div className={`ls ls-desk keep-alpha${light ? ' ls-light' : ''}`} ref={wrapRef}>
         <style>{CSS}</style>
         <div className="ls-board" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
           <div className="ls-card">
@@ -570,6 +642,11 @@ export default function LiveStudio(p) {
               <div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div>
             ) : (<>
               {carScreen(big)}
+              {p.working && !p.ansMsg && (
+                <div className="ls-wk" aria-label={p.working.how}>
+                  {p.working.cells.map(([k, v]) => <span key={k} className={`k-${k}`}><small>{s.wk[k]}</small><b>{v}</b></span>)}
+                </div>
+              )}
               {p.financeable && (
                 <div className="ls-dep">
                   <span className="w">{I.wallet(32)}</span>
@@ -606,28 +683,36 @@ export default function LiveStudio(p) {
 
   // ---------- phone: ONE stage, controls slide up under it ----------
   return (
-    <div className="ls ls-phone ls-mctl keep-alpha">
+    <div className={`ls ls-phone ls-mctl keep-alpha${light ? ' ls-light' : ''}`}>
       <style>{CSS}</style>
       <div className="ls-ptop"><i className="mk" />{seg('ls-seg')}{acts}</div>
       <div className="ls-parea" ref={wrapRef}>
-        <div className="ls-pstage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
+        <div className="ls-pstage" style={{ width: pw, '--pw': `${pw}px`, transform: `translate(-50%, -50%) scale(${scale})` }}>
           {!isB && (<><div className="ls-spot" /><div className="ls-floor" />{hero}</>)}
           <div className="ls-pill ls-live"><i />{s.live}</div>
-          {!contactPill && <div className="ls-logo" style={{ left: 290, top: 18, fontSize: 15 }}><b />DREVO</div>}
+          {!contactPill && <div className="ls-logo" style={{ right: 16, top: 18, fontSize: 15 }}><b />DREVO</div>}
           {contactPill}
           {isB ? (
             <div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div>
           ) : (<>
             {carScreen(big)}
+            {p.working && !p.ansMsg && (
+              <div className="ls-wk" aria-label={p.working.how}>
+                {p.working.cells.map(([k, v]) => (p.fin?.ins && (k === 'ins' || k === 'insTyped')
+                    ? <span key={k} className={`k-${k} ed`}><small>{s.wk[k]}</small><b><EditNum value={p.fin.ins.text} placeholder={fmt(Number(p.fin.ins.placeholder) || 0)} onChange={p.fin.ins.onChange} label={s.insH} /></b></span>
+                    : <span key={k} className={`k-${k}`}><small>{s.wk[k]}</small><b>{v}</b></span>))}
+              </div>
+            )}
             {p.financeable && (
               <div className="ls-dep">
                 <span className="w">{I.wallet(26)}</span>
                 <span className="dl"><small>{s.estDeposit}</small><b>{depLabel}</b></span>
                 <i className="vr" />
-                <span className="da"><small>RM</small>{fmt(p.picked.down)}</span>
+                <span className="da ed"><EditNum value={p.customDown} placeholder={fmt(p.picked.down)} onChange={p.onTypeDeposit} onBlur={p.onCloseDeposit} label={s.typeDeposit} /></span>
+                {p.price > 0 && (<><i className="vr" /><span className="rb ed"><small>{s.rebatePromo}</small><EditNum value={p.rebateText} placeholder="0" onChange={p.onRebate} onFocus={p.onRebateFocus} onBlur={p.onRebateBlur} label={s.rebatePromo} /></span></>)}
               </div>
             )}
-            <div className="ls-pfs">{featureEls}</div>
+            {!(p.working && !p.ansMsg) && <div className="ls-pfs">{featureEls}</div>}
             {ctaLine}
             {overlay}
           </>)}
@@ -664,6 +749,84 @@ const CSS = `
 .ls-carcrop { position: absolute; overflow: hidden; pointer-events: none; filter: drop-shadow(0 18px 18px rgba(0,0,0,.35)); animation: ls-in .35s ease-out both; }
 .ls-carcrop img { position: absolute; max-width: none; background: transparent !important; }
 .ls-hero.ls-photo { object-fit: cover; border-radius: 18px; filter: none; -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 60%, transparent 100%); mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 60%, transparent 100%); }
+/* ---------- LIGHT theme (owner, 2026-12-07): same layout, white stage, ink words. Only colours change. ---------- */
+.ls-light { background: #eef0f4; color: #0f1115; }
+.ls-light .ls-board { background: #e3e6ec; }
+.ls-light .ls-desk .ls-card, .ls-light.ls-desk .ls-card { background: linear-gradient(180deg, #ffffff 0%, #f6f7fa 45%, #eceef3 100%); border-color: rgba(15,17,21,.12); }
+.ls-light .ls-pstage { background: linear-gradient(180deg, #ffffff 0, #f4f5f8 45%, #e9ebf0 100%); }
+.ls-light .ls-spot { background: radial-gradient(ellipse at 52% 52%, rgba(120,135,170,.22) 0, rgba(120,135,170,.08) 42%, transparent 70%); }
+.ls-light .ls-floor { background: radial-gradient(ellipse at center, rgba(0,0,0,.28) 0, transparent 70%); }
+.ls-light .ls-hero, .ls-light .ls-carcrop { filter: drop-shadow(0 16px 16px rgba(0,0,0,.22)); }
+.ls-light .ls-sub, .ls-light .ls-logo, .ls-light .ls-lbl, .ls-light .ls-big small, .ls-light .ls-eyb { color: #4b5160; }
+.ls-light .ls-n, .ls-light .ls-live, .ls-light .ls-live i { color: #fff; }
+.ls-light .ls-hrv, .ls-light .ls-big, .ls-light .ls-bbig, .ls-light .ls-brow .nm b { color: #0f1115; }
+.ls-light .ls-big .rm, .ls-light .ls-bbig .rm { color: #3b4150; }
+.ls-light .ls-vc, .ls-light .ls-tile, .ls-light .ls-brow { background: #fff !important; border-color: rgba(15,17,21,.16) !important; color: #2a2f3a; box-shadow: 0 1px 3px rgba(15,17,21,.08); }
+.ls-light .ls-vc.on { background: linear-gradient(#e0150f, #a80e0a) !important; border-color: #ff6a63 !important; color: #fff; }
+.ls-light .ls-tile .y { color: #4b5160; } .ls-light .ls-tile .p { color: #0f1115; }
+.ls-light .ls-tile.hot { background: linear-gradient(#e5231b, #b3120d) !important; border-color: #b3120d !important; }
+.ls-light .ls-tile.hot .y, .ls-light .ls-tile.hot .p { color: #fff; }
+.ls-light .ls-wk .k-price { background: #fff; border-color: rgba(15,17,21,.28); } .ls-light .ls-wk .k-price small { color: #4b5160; } .ls-light .ls-wk .k-price b { color: #0f1115; }
+.ls-light .ls-wk .k-ins, .ls-light .ls-wk .k-insTyped { background: #e4f4fd; border-color: #1d8ec9; } .ls-light .ls-wk .k-ins small, .ls-light .ls-wk .k-insTyped small { color: #17678f; } .ls-light .ls-wk .k-ins b, .ls-light .ls-wk .k-insTyped b { color: #0b6a9c; }
+.ls-light .ls-wk .k-interest { background: #fdf3d4; border-color: #c98a06; } .ls-light .ls-wk .k-interest small { color: #8a5d03; } .ls-light .ls-wk .k-interest b { color: #9a6700; }
+.ls-light .ls-wk .k-total { background: #dcf5ea; border-color: #129a68; } .ls-light .ls-wk .k-total small { color: #0d6e4a; } .ls-light .ls-wk .k-total b { color: #0a7a52; }
+.ls-light .ls-dep { background: #fff; border-color: rgba(15,17,21,.16); }
+.ls-light .ls-dep .dl small, .ls-light .ls-book small, .ls-light .ls-ft { color: #4b5160; }
+.ls-light .ls-dep .vr { background: rgba(15,17,21,.18); }
+.ls-light .ls-dep .w svg { stroke: #0f1115; } .ls-light .ls-dep .w svg circle { fill: #0f1115; }
+.ls-light .ls-book::before, .ls-light .ls-book::after { background: linear-gradient(90deg, transparent, rgba(15,17,21,.3)); }
+.ls-light .ls-ov, .ls-light .ls-bscr { background: #fff; border-color: rgba(15,17,21,.14); }
+.ls-light .ls-bscr { background: linear-gradient(180deg, #ffffff 0, #f4f5f8 100%); }
+.ls-light .ls-ov small, .ls-light .ls-ov .row span:first-child, .ls-light .ls-ov th, .ls-light .ls-ov .note, .ls-light .ls-bk, .ls-light .ls-bnote, .ls-light .ls-mute, .ls-light .ls-eh, .ls-light .ls-bset, .ls-light .ls-bempty { color: #4b5160; }
+.ls-light .ls-ov .row, .ls-light .ls-ov td, .ls-light .ls-ov th { border-color: rgba(15,17,21,.1); }
+.ls-light .ls-ov .g { background: #f4f5f8; border-color: rgba(15,17,21,.1); } .ls-light .ls-ov .g span { color: #3b4150; }
+.ls-light .ls-ov li, .ls-light .ls-priv, .ls-light .ls-bcom { background: #eef0f4; color: #3b4150; }
+.ls-light .ls-bset b, .ls-light .ls-bsub, .ls-light .ls-lad { color: #2a2f3a; } .ls-light .ls-lad.on { color: #0f1115; }
+.ls-light .ls-ain, .ls-light .ls-bcom input { color: #0f1115; border-bottom-color: rgba(15,17,21,.35); }
+.ls-light .ls-bkind button { background: #eef0f4 !important; color: #3b4150 !important; } .ls-light .ls-bkind button.on { background: linear-gradient(#e0150f, #a80e0a) !important; color: #fff !important; }
+.ls-light .ls-brow .lg, .ls-light .ls-best .lg { background: #eef0f4; } .ls-light .bn { background: #e3e6ec; color: #2a2f3a; }
+.ls-light .ls-brow .nm > span:not(.ls-dsr), .ls-light .ls-brow .mo > span { color: #4b5160; }
+.ls-light .ls-cols .ls-cx, .ls-light .ls-cx { color: #2a2f3a; }
+.ls-light .ls-cd { border-color: rgba(15,17,21,.3) !important; }
+.ls-light .ls-cd.on { border-color: #0f1115 !important; }
+.ls-light .ls-look { color: #2a2f3a; background: rgba(15,17,21,.06); border-color: rgba(15,17,21,.16); } .ls-light .ls-look:hover { background: rgba(15,17,21,.12); }
+/* controller (desktop panel + phone sheet) */
+.ls-light .ls-panel { background: linear-gradient(#ffffff, #f4f5f8); border-color: rgba(15,17,21,.14); }
+.ls-light .ls-head .conn { background: #dcf5ea; border-color: #129a68; color: #0a7a52; }
+.ls-light .ls-head .acts button:hover { background: rgba(15,17,21,.08); }
+.ls-light .ls-tabs, .ls-light .ls-seg, .ls-light .ls-veh, .ls-light .ls-in, .ls-light .ls-sw2, .ls-light .ls-ncd button, .ls-light .ls-tg, .ls-light .ls-sc, .ls-light .ls-bcom { background: #eef0f4 !important; }
+.ls-light .ls-tabs button, .ls-light .ls-seg button { color: #4b5160 !important; } .ls-light .ls-tabs button.on { background: #fff; color: #0f1115; box-shadow: 0 1px 3px rgba(15,17,21,.12); }
+.ls-light .ls-veh .tx span, .ls-light .ls-in > span, .ls-light .ls-ncd span, .ls-light .ls-qh, .ls-light .ls-sc b { color: #5a6070; }
+.ls-light .ls-in input { color: #0f1115; } .ls-light .ls-in input::placeholder { color: #8a909e; }
+.ls-light .ls-box, .ls-light .ls-chip, .ls-light .ls-colbtn { background: #fff !important; border-color: rgba(15,17,21,.16) !important; color: #2a2f3a; box-shadow: 0 1px 3px rgba(15,17,21,.08); }
+.ls-light .ls-box.on, .ls-light .ls-chip.on { background: linear-gradient(#e0150f, #a80e0a) !important; color: #fff; }
+.ls-light .ls-colbtn.on { color: #0f1115; } .ls-light .ls-colbtn i { border-color: rgba(15,17,21,.3); }
+.ls-light .ls-sw2 button, .ls-light .ls-ncd button { color: #3b4150; } .ls-light .ls-sw2 button.on, .ls-light .ls-ncd button.on { background: #e11b14; color: #fff; }
+.ls-light .ls-btn.out { border-color: rgba(15,17,21,.4) !important; color: #0f1115; }
+.ls-light .ls-q { color: #2a2f3a; } .ls-light .ls-q .t { border-color: rgba(15,17,21,.14); }
+.ls-light .ls-warn { color: #9a6700; }
+.ls-light .sw.off { background: #b8bdc9; }
+.ls-light .ls-foot { background: linear-gradient(#ffffff, #eceef3); border-top-color: rgba(15,17,21,.1); }
+.ls-light .ls-foot .f { color: #3b4150; } .ls-light .ls-foot .f b { color: #0f1115; } .ls-light .ls-foot .tagl { color: #2a2f3a; } .ls-light .ls-foot .v { background: rgba(15,17,21,.16); }
+.ls-light .ls-foot svg, .ls-light .ls-dep svg:not(.ls-pen) { color: #0f1115; }
+/* phone chrome */
+.ls-light.ls-mctl, .ls-light .ls-ptop { background: #eef0f4; border-bottom-color: rgba(15,17,21,.1); }
+.ls-light .ls-nav { background: linear-gradient(#ffffff, #eceef3); border-top-color: rgba(15,17,21,.1); }
+.ls-light .ls-nav button { color: #5a6070 !important; } .ls-light .ls-nav button.on { color: #0f1115 !important; }
+.ls-light .ls-nav button:first-child { background: #fff !important; color: #0f1115 !important; box-shadow: 0 1px 3px rgba(15,17,21,.12); }
+.ls-light .ls-nav button.go { color: #fff !important; }
+.ls-light .ls-sheet { background: #fff; border-top-color: rgba(15,17,21,.14); box-shadow: 0 -10px 30px rgba(15,17,21,.18); }
+.ls-light .ls-shx, .ls-light .ls-ovx { background: #e3e6ec !important; }
+.ls-light .ls-ed .ls-pen { opacity: .6; }
+.ls-light .ls-wk span.ed:focus-within, .ls-light .ls-dep .da.ed:focus-within, .ls-light .ls-dep .rb.ed:focus-within { box-shadow: 0 0 0 3px rgba(15,17,21,.12); }
+.ls-light .ls-dep .da.ed { border-color: rgba(15,17,21,.4); }
+.ls-light .ls-dep .rb.ed { color: #8a5d03; border-color: #c98a06; } .ls-light .ls-dep .rb.ed small { color: #8a5d03; }
+.ls-light .acts svg, .ls-light .ls-foot .f svg, .ls-light .ls-look svg, .ls-light .ls-th svg { filter: invert(1) brightness(.2); }
+.ls-light .ls-ncd button.on { background: #e11b14 !important; color: #fff; }
+.ls-light .ls-badge, .ls-light .ls-tile.hot .y { color: #fff; }
+.ls-light .ls-head > b { color: #0f1115; }
+.ls-light .ls-hrv, .ls-light .ls-big, .ls-light .ls-bbig, .ls-light .ls-big *, .ls-light .ls-bbig * { text-shadow: none !important; }
+.ls-th { color: inherit; }
 @keyframes ls-in { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: none; } }
 .ls-pill { position: absolute; height: 28px; border-radius: 14px; display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; padding: 0 12px; }
 .ls-live { background: #d3150f; box-shadow: 0 0 14px rgba(220,30,20,.45); left: 29px; top: 16px; }
@@ -808,14 +971,36 @@ const CSS = `
 .ls-desk .ls-lbl { left: 57px; top: 320px; font-size: 13.5px; letter-spacing: .11em; }
 .ls-desk .ls-big { left: 48px; top: 341px; right: 30px; }
 .ls-desk .ls-big .rm { font-size: 24px; } .ls-desk .ls-big .n { font-size: 56px; } .ls-desk .ls-big small { font-size: 19px; }
-.ls-desk .ls-cols { left: 372px; top: 383px; width: 348px; justify-content: flex-end; flex-wrap: nowrap; gap: 6px; margin-top: 0; }
 .ls-desk .ls-cd { width: 20px; height: 20px; }
 .ls-desk .ls-cx { font-size: 11.5px; white-space: nowrap; margin-left: 4px; }
-.ls-pstage .ls-cols { left: 20px; top: 424px; width: 350px; margin-top: 0; }
-.ls-desk .ls-vars { left: 400px; top: 344px; width: 320px; justify-content: flex-end; }
-.ls-desk .ls-tiles { left: 29px; top: 418px; width: 642px; height: 60px; }
-.ls-desk .ls-dep { left: 29px; top: 496px; width: 698px; height: 50px; }
-.ls-desk .ls-book { top: 565px; }
+.ls-pstage .ls-cols { left: 20px; top: 424px; width: calc(var(--pw) - 40px); margin-top: 0; }
+.ls-desk .ls-opts { position: absolute; left: 440px; width: 285px; top: 402px; transform: translateY(-100%); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; z-index: 3; }
+.ls-desk .ls-opts .ls-cols, .ls-desk .ls-opts .ls-vars { position: static; width: auto; margin: 0; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.ls-desk .ls-opts .ls-vc { height: 28px; padding: 0 11px !important; font-size: 12px; border-radius: 14px; }
+.ls-ratebox { display: flex; gap: 8px; align-items: center; margin-top: 5px; }
+.ls-ratebox .ls-in { flex: 1; margin-top: 0; } .ls-in-rate input { padding: 0 30px 0 12px; } .ls-in-rate .pc { left: auto; right: 12px; }
+.ls-sw2 { display: flex; border-radius: 10px; background: #171b24; padding: 3px; gap: 3px; }
+.ls-sw2 button { height: 28px; padding: 0 12px; border-radius: 8px; font-size: 12px; font-weight: 800; color: #aeb4c2; }
+.ls-sw2 button.on { background: #e11b14; color: #fff; }
+.ls-warn { margin-top: 5px; font-size: 11px; line-height: 1.3; color: #fcd34d; }
+.ls-ncd { display: flex; gap: 4px; align-items: center; margin-top: 6px; flex-wrap: wrap; }
+.ls-ncd span { font-size: 11px; font-weight: 800; color: #8e95a5; margin-right: 2px; }
+.ls-ncd button { height: 28px; padding: 0 9px; border-radius: 8px; background: #171b24; font-size: 12px; font-weight: 700; color: #cfd3de; }
+.ls-ncd button.on { background: #e11b14; color: #fff; }
+.ls-wk { position: absolute; display: flex; gap: 8px; }
+.ls-wk span { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 6px; line-height: 1.15; border-radius: 12px; border: 1.5px solid; }
+.ls-wk small { font-size: 11px; font-weight: 600; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.ls-wk b { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ls-wk .k-price { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.3); } .ls-wk .k-price small { color: #d6dae4; } .ls-wk .k-price b { color: #fff; }
+.ls-wk .k-ins, .ls-wk .k-insTyped { background: rgba(56,189,248,.16); border-color: rgba(56,189,248,.6); } .ls-wk .k-ins small, .ls-wk .k-insTyped small { color: #a5e0fb; } .ls-wk .k-ins b, .ls-wk .k-insTyped b { color: #7dd3fc; }
+.ls-wk .k-interest { background: rgba(251,191,36,.15); border-color: rgba(251,191,36,.6); } .ls-wk .k-interest small { color: #fde39a; } .ls-wk .k-interest b { color: #fcd34d; }
+.ls-wk .k-total { background: rgba(52,211,153,.18); border-color: rgba(52,211,153,.65); } .ls-wk .k-total small { color: #a7f0d3; } .ls-wk .k-total b { color: #6ee7b7; }
+.ls-desk .ls-wk { left: 29px; top: 470px; width: 698px; height: 56px; }
+.ls-pstage .ls-wk { left: 20px; top: 664px; width: calc(var(--pw) - 40px); height: 88px; flex-wrap: wrap; gap: 6px; }
+.ls-pstage .ls-wk span { flex: 0 0 calc(50% - 3px); height: 41px; } .ls-pstage .ls-wk small { font-size: 10px; } .ls-pstage .ls-wk b { font-size: 18px; }
+.ls-desk .ls-tiles { left: 29px; top: 410px; width: 642px; height: 52px; }
+.ls-desk .ls-dep { left: 29px; top: 530px; width: 698px; height: 36px; }
+.ls-desk .ls-book { top: 570px; }
 .ls-desk .ls-ov { left: 12px; top: 64px; width: 725px; height: 470px; }
 .ls-desk .ls-bscr { left: 0; top: 56px; width: 749px; height: 554px; padding: 8px 30px; }
 .ls-panel { position: absolute; left: 773px; top: 10px; width: 296px; height: 618px; border-radius: 20px; border: 1.5px solid rgba(255,255,255,.14); background: linear-gradient(#10141c, #0b0e15); overflow: hidden; display: flex; flex-direction: column; }
@@ -904,37 +1089,61 @@ const CSS = `
 .ls-foot .ls-logo.big b { width: 15px; height: 28px; }
 .ls-foot .tagl { position: absolute; left: 902px; top: 51px; font-size: 12px; color: #e8eaf0; font-weight: 500; }
 /* ---------- phone ---------- */
-.ls-pstage { position: absolute; left: 50%; top: 50%; width: 390px; height: 844px; overflow: hidden; background: linear-gradient(180deg, #1b2030 0, #10141d 45%, #0a0d14 100%); }
+.ls-pstage { --pw: 390px; position: absolute; left: 50%; top: 50%; width: 390px; height: 844px; overflow: hidden; background: linear-gradient(180deg, #1b2030 0, #10141d 45%, #0a0d14 100%); }
 .ls-pstage .ls-live { left: 16px; top: 16px; height: 26px; font-size: 12px; }
-.ls-pstage .ls-spot { left: -40px; top: 130px; width: 470px; height: 420px; }
-.ls-pstage .ls-floor { left: 50px; top: 440px; width: 300px; height: 36px; }
-.ls-pstage .ls-hero { left: -28px; top: 178px; width: 446px; height: 335px; }
-.ls-pstage .ls-hero.ls-photo { left: 20px; top: 220px; width: 350px; height: 250px; }
+.ls-pstage .ls-spot { left: calc((var(--pw) - 470px) / 2); top: 130px; width: 470px; height: 420px; }
+.ls-pstage .ls-floor { left: calc((var(--pw) - 300px) / 2); top: 440px; width: 300px; height: 36px; }
+.ls-pstage .ls-hero { left: calc((var(--pw) - 446px) / 2); top: 178px; width: 446px; height: 335px; }
+.ls-pstage .ls-hero.ls-photo { left: 20px; top: 220px; width: calc(var(--pw) - 40px); height: 250px; }
 .ls-pstage .ls-contact { left: 16px; top: 52px; }
 .ls-pstage .ls-brand { left: 22px; top: 62px; font-size: 13px; }
 .ls-pstage .ls-hrv { left: 20px; top: 88px; }
 .ls-pstage .ls-tagl { left: 22px; top: 160px; font-size: 12px; letter-spacing: .42em; }
 .ls-pstage .ls-uline { left: 22px; top: 184px; width: 44px; }
-.ls-pstage .ls-slash { left: 10px; top: 528px; width: 7px; height: 78px; }
-.ls-pstage .ls-lbl { left: 28px; top: 516px; font-size: 12px; letter-spacing: .1em; }
-.ls-pstage .ls-big { left: 26px; top: 532px; }
-.ls-pstage .ls-big .rm { font-size: 22px; } .ls-pstage .ls-big .n { font-size: 66px; } .ls-pstage .ls-big small { font-size: 17px; }
-.ls-pstage .ls-vars { left: 20px; top: 462px; width: 350px; flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
-.ls-pstage .ls-vars::-webkit-scrollbar { display: none; }
-.ls-pstage .ls-tiles { left: 20px; top: 646px; width: 350px; height: 62px; gap: 7px; }
+.ls-pstage .ls-slash { left: 10px; top: 508px; width: 7px; height: 78px; }
+.ls-pstage .ls-lbl { left: 28px; top: 498px; font-size: 12px; letter-spacing: .1em; }
+.ls-pstage .ls-big { left: 26px; top: 514px; }
+.ls-pstage .ls-big .rm { font-size: 22px; } .ls-pstage .ls-big .n { font-size: 58px; } .ls-pstage .ls-big small { font-size: 17px; }
+.ls-pstage .ls-opts { position: absolute; left: 20px; right: 20px; bottom: 350px; display: flex; flex-direction: column; gap: 8px; z-index: 3; }
+.ls-pstage .ls-opts .ls-cols, .ls-pstage .ls-opts .ls-vars { position: static; width: auto; margin: 0; flex-wrap: wrap; gap: 6px; padding: 0; overflow: visible; }
+.ls-pstage .ls-opts .ls-vc { height: 28px; padding: 0 11px !important; font-size: 12px; border-radius: 14px; }
+.ls-pstage .ls-opts .ls-cd { width: 22px; height: 22px; }
+.ls-pstage .ls-tiles { left: 20px; top: 598px; width: calc(var(--pw) - 40px); height: 56px; gap: 7px; }
 .ls-pstage .ls-tile .y { font-size: 11px; } .ls-pstage .ls-tile .p { font-size: 19px; } .ls-pstage .ls-tile .p s { font-size: 12px; }
 .ls-pstage .ls-badge { font-size: 9px; height: 18px; top: -10px; }
-.ls-pstage .ls-dep { left: 20px; top: 722px; width: 350px; height: 50px; gap: 12px; padding: 0 12px; }
-.ls-pstage .ls-pfs { position: absolute; left: 24px; right: 16px; top: 782px; display: flex; justify-content: space-between; }
+.ls-pstage .ls-dep { left: 20px; top: 760px; width: calc(var(--pw) - 40px); height: 42px; gap: 12px; padding: 0 12px; }
+/* Adjustable figures: dashed edge + pencil, tap and retype in place. */
+.ls-ed { display: inline-flex; align-items: center; gap: 4px; cursor: text; }
+.ls-ed em { font-style: normal; font-size: .72em; font-weight: 800; opacity: .85; }
+.ls-ed input { min-width: 1.6em; max-width: 100%; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; padding: 0; text-align: center; font-variant-numeric: tabular-nums; }
+.ls-ed input::placeholder { color: inherit; opacity: 1; }
+.ls-ed .ls-pen { flex: none; opacity: .75; }
+.ls-ed:focus-within .ls-pen { opacity: 0; width: 0; }
+.ls-wk span.ed { border-style: dashed; cursor: text; }
+.ls-wk span.ed:focus-within { border-style: solid; box-shadow: 0 0 0 3px rgba(255,255,255,.18); }
+.ls-dep .da.ed, .ls-dep .rb.ed { border: 1.5px dashed rgba(255,255,255,.4); border-radius: 10px; padding: 0 10px; height: 100%; max-height: 30px; display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.ls-dep .da.ed .ls-ed, .ls-dep .rb.ed .ls-ed { font-size: 18px; font-weight: 800; gap: 5px; }
+.ls-dep .rb.ed { color: #fde68a; border-color: rgba(251,191,36,.65); }
+.ls-dep .rb.ed small { font-size: 9px; letter-spacing: .03em; color: #fde39a; font-weight: 700; white-space: nowrap; }
+.ls-dep .da.ed:focus-within, .ls-dep .rb.ed:focus-within { border-style: solid; box-shadow: 0 0 0 3px rgba(255,255,255,.16); }
+.ls-pstage .ls-dep .w, .ls-pstage .ls-dep .dl small { display: none; }
+.ls-pstage .ls-dep { gap: 8px; padding: 0 8px; }
+.ls-pstage .ls-dep .dl b { font-size: 15px; }
+.ls-pstage .ls-dep .rb.ed { flex-direction: column; gap: 0; padding: 2px 8px; max-height: 36px; line-height: 1.05; min-width: 0; }
+.ls-pstage .ls-dep .rb.ed small { font-size: 8.5px; }
+.ls-pstage .ls-dep .da.ed, .ls-pstage .ls-dep .rb.ed { max-height: 36px; }
+.ls-pstage .ls-dep .da.ed .ls-ed, .ls-pstage .ls-dep .rb.ed .ls-ed { font-size: 16px; }
+
+.ls-pstage .ls-pfs { position: absolute; left: 24px; right: 16px; top: 812px; display: flex; justify-content: space-between; }
 .ls-pstage .ls-ft { font-size: 9.5px; gap: 7px; }
 .ls-pstage .ls-book { top: 816px; font-size: 13px; }
 .ls-pstage .ls-book::before, .ls-pstage .ls-book::after { width: 60px; }
 .ls-pstage .ls-book small { display: none; }
-.ls-pstage .ls-ov { left: 14px; top: 100px; width: 362px; max-height: 690px; padding: 22px 20px; }
+.ls-pstage .ls-ov { left: 14px; top: 100px; width: calc(var(--pw) - 28px); max-height: 690px; padding: 22px 20px; }
 .ls-pstage .ls-ov h2 { font-size: 26px; } .ls-pstage .ls-ov .row { font-size: 14px; gap: 20px; }
 .ls-pstage .ls-ov table { font-size: 12px; } .ls-pstage .ls-ov th { font-size: 9px; } .ls-pstage .ls-ov td { padding: 12px 2px; }
 .ls-pstage .ls-ov .gift { flex-direction: column; }
-.ls-pstage .ls-bscr { left: 0; top: 56px; width: 390px; height: 788px; padding: 6px 20px; }
+.ls-pstage .ls-bscr { left: 0; top: 56px; width: var(--pw); height: 788px; padding: 6px 20px; }
 .ls-pstage .ls-bbig { font-size: 52px; } .ls-pstage .ls-bset { position: static; text-align: left; margin-top: 6px; }
 .ls-pstage .ls-bcols { grid-template-columns: 1fr; gap: 4px; }
 .ls-pstage .ls-rv { grid-template-columns: 1fr; }

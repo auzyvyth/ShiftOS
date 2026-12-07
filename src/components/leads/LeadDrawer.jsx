@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '../../supabaseClient';
+import { canBookCar } from '../../utils/bookingLead.js';
 import LeadSourceBadge from './LeadSourceBadge';
 import PostSaleChecklist from '../postsale/PostSaleChecklist';
 import ChatSheet from '../chat/ChatSheet';
@@ -327,6 +328,10 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
   const handleAddAppt = async () => {
     const apptAt = localInputToIso(apptForm.appointment_date);
     if (!apptAt) return;
+    if (!(await canBookCar(supabase, lead.car_listing?.id || lead.car_listing_id))) {
+      toast.error('This car is sold. Link another car to this buyer before booking a viewing.');
+      return;
+    }
     setApptSaving(true);
     const { data, error } = await supabase.from('appointments').insert({
       dealer_id: lead.dealer_id,
@@ -1398,22 +1403,289 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
                 style={{ ...w.inp, resize: 'vertical', minHeight: 72 }} className="ld-inp" />
             </div>
 
-            {/* ── Handover process (won deals) — buyer sees this live ── */}
-            {['won','closed_won'].includes(lead.stage) && (
-              <div style={w.section}>
-                <button onClick={() => setShowHandover(v => !v)}
-                  style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}>
-                  <span style={{ ...w.label, margin: 0, display: 'flex', alignItems: 'center', gap: 7 }}><Package style={{ width: 13, height: 13 }} /> Handover process</span>
-                  {showHandover ? <ChevronUp style={{ width: 15, height: 15, color: '#9ca3af' }} /> : <ChevronDown style={{ width: 15, height: 15, color: '#9ca3af' }} />}
+            {/* ── Appointments ── */}
+            <div style={w.section}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                <p style={{ ...w.label, margin: 0 }}>Appointments</p>
+                <button onClick={() => setShowAddAppt(s => !s)}
+                  style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 600, color: '#dc2626', background: '#f5f6f8', border: 'none', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}>
+                  <Plus style={{ width: 11, height: 11 }} />{showAddAppt ? 'Cancel' : 'Schedule'}
                 </button>
-                {showHandover && (
-                  <div style={{ marginTop: 12 }}>
-                    <p style={{ margin: '0 0 10px', fontSize: 11, color: '#047857' }}>Update steps — the buyer sees this live on their account.</p>
-                    <PostSaleChecklist lead={lead} />
+              </div>
+
+              {showAddAppt && (
+                <div style={{ background: '#fff', border: 'none', borderRadius: 14, padding: 14, marginBottom: 12, boxShadow: '0 1px 2px rgba(17,24,39,0.06), 0 4px 14px rgba(17,24,39,0.08)' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
+                    <div>
+                      <p style={w.label}>Date & Time</p>
+                      <input type="datetime-local" value={apptForm.appointment_date}
+                        onChange={e => setApptForm(p => ({ ...p, appointment_date: e.target.value }))}
+                        style={{ ...w.inp, colorScheme: 'light' }} className="ld-inp" />
+                    </div>
+                    <div>
+                      <p style={w.label}>Type</p>
+                      <select value={apptForm.booking_type} onChange={e => setApptForm(p => ({ ...p, booking_type: e.target.value }))}
+                        style={{ ...w.inp, appearance: 'none' }} className="ld-inp">
+                        <option value="viewing">Viewing</option>
+                        <option value="test_drive">Test Drive</option>
+                        <option value="handover">Handover</option>
+                        <option value="other">Other</option>
+                      </select>
+                    </div>
                   </div>
+                  <input value={apptForm.notes} onChange={e => setApptForm(p => ({ ...p, notes: e.target.value }))}
+                    placeholder="Notes (optional)" style={{ ...w.inp, marginBottom: 8 }} className="ld-inp" />
+                  <button onClick={handleAddAppt} disabled={apptSaving || !apptForm.appointment_date}
+                    style={{ fontSize: 12, fontWeight: 600, color: 'white', background: '#111827', border: 'none', borderRadius: 6, padding: '7px 16px', cursor: 'pointer', opacity: (!apptForm.appointment_date || apptSaving) ? 0.5 : 1 }}>
+                    {apptSaving ? 'Saving…' : 'Confirm Appointment'}
+                  </button>
+                </div>
+              )}
+
+              {apptLoading ? (
+                <p style={{ fontSize: 12, color: '#9ca3af' }}>Loading…</p>
+              ) : apptRows.length === 0 ? (
+                <p style={{ fontSize: 12, color: '#9ca3af' }}>No appointments scheduled.</p>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                  {apptRows.map(a => {
+                    const dt = new Date(a.appointment_date);
+                    const isPast = dt < new Date();
+                    const isCancelled = a.status === 'cancelled';
+                    const typeLabel = { viewing: 'Viewing', test_drive: 'Test Drive', handover: 'Handover', other: 'Other' }[a.booking_type] || a.booking_type;
+                    return (
+                      <div key={a.id} style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, padding: '8px 10px', background: isCancelled ? '#fafafa' : isPast ? '#f9fafb' : 'rgba(17,24,39,0.06)', border: `1px solid ${isCancelled ? '#f3f4f6' : isPast ? '#e5e7eb' : 'rgba(17,24,39,0.06)'}`, borderRadius: 7, opacity: isCancelled ? 0.5 : 1 }}>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                            <span style={{ fontSize: 12, fontWeight: 600, color: '#111827' }}>
+                              {dt.toLocaleDateString('en-MY', { day: '2-digit', month: 'short', year: 'numeric' })}{' '}
+                              <span style={{ color: '#6b7280' }}>{dt.toLocaleTimeString('en-MY', { hour: '2-digit', minute: '2-digit' })}</span>
+                            </span>
+                            <span style={{ fontSize: 10, fontWeight: 600, color: '#dc2626', background: '#f5f6f8', border: 'none', borderRadius: 4, padding: '1px 6px' }}>{typeLabel}</span>
+                            {isCancelled && <span style={{ fontSize: 10, color: '#9ca3af' }}>Cancelled</span>}
+                          </div>
+                          {a.notes && <p style={{ fontSize: 11, color: '#6b7280', margin: '4px 0 0' }}>{a.notes}</p>}
+                        </div>
+                        {!isCancelled && (
+                          <button onClick={() => handleCancelAppt(a.id)} style={{ fontSize: 10, color: '#9ca3af', background: 'none', border: 'none', cursor: 'pointer', padding: '2px 4px', flexShrink: 0 }}>✕</button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div style={w.divider} />
+
+            {/* ── Trade-In ── */}
+            <div style={w.section}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: tradeIn ? 10 : 0 }}>
+                <p style={{ ...w.label, margin: 0 }}>Trade-In Vehicle</p>
+                <button onClick={() => setTradeInOpen(o => !o)} style={{ fontSize: 11, color: '#6b7280', background: 'none', border: 'none', borderRadius: 6, padding: '3px 10px', cursor: 'pointer' }}>
+                  {tradeInOpen ? 'Collapse' : tradeIn ? 'Edit' : '+ Add'}
+                </button>
+              </div>
+              {tradeIn && !tradeInOpen && (
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: '#111827' }}>{[tradeIn.year, tradeIn.brand, tradeIn.model].filter(Boolean).join(' ') || 'Vehicle'}</span>
+                  {tradeIn.plate_number && <span style={{ fontSize: 11, fontWeight: 700, color: '#374151', background: '#f5f6f8', border: 'none', borderRadius: 4, padding: '1px 6px' }}>{tradeIn.plate_number.toUpperCase()}</span>}
+                  {tradeIn.agreed_price && <span style={{ fontSize: 12, fontWeight: 700, color: '#dc2626' }}>RM {Number(tradeIn.agreed_price).toLocaleString()} agreed</span>}
+                </div>
+              )}
+              {tradeInOpen && (
+                <div style={{ marginTop: 10 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    <input value={tiForm.plate_number} onChange={e => setTiForm(f => ({ ...f, plate_number: e.target.value }))} placeholder="Plate no." style={w.inp} className="ld-inp" />
+                    <select value={tiForm.condition} onChange={e => setTiForm(f => ({ ...f, condition: e.target.value }))} style={{ ...w.inp, appearance: 'none' }} className="ld-inp">
+                      <option value="excellent">Excellent</option>
+                      <option value="good">Good</option>
+                      <option value="fair">Fair</option>
+                      <option value="poor">Poor</option>
+                    </select>
+                    <input value={tiForm.brand} onChange={e => setTiForm(f => ({ ...f, brand: e.target.value }))} placeholder="Brand" style={w.inp} className="ld-inp" />
+                    <input value={tiForm.model} onChange={e => setTiForm(f => ({ ...f, model: e.target.value }))} placeholder="Model" style={w.inp} className="ld-inp" />
+                    <input type="number" value={tiForm.year} onChange={e => setTiForm(f => ({ ...f, year: e.target.value }))} placeholder="Year" style={w.inp} className="ld-inp" />
+                    <input type="number" value={tiForm.mileage} onChange={e => setTiForm(f => ({ ...f, mileage: e.target.value }))} placeholder="Mileage (km)" style={w.inp} className="ld-inp" />
+                    <input type="number" value={tiForm.valuation} onChange={e => setTiForm(f => ({ ...f, valuation: e.target.value }))} placeholder="Valuation (RM)" style={w.inp} className="ld-inp" />
+                    <input type="number" value={tiForm.agreed_price} onChange={e => setTiForm(f => ({ ...f, agreed_price: e.target.value }))} placeholder="Agreed price (RM)" style={w.inp} className="ld-inp" />
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                    <button onClick={() => setTradeInOpen(false)} style={{ flex: 1, padding: '8px', borderRadius: 10, background: '#f5f6f8', border: 'none', color: '#4b5563', fontWeight: 600, fontSize: 12, cursor: 'pointer' }}>Cancel</button>
+                    <button onClick={saveTradeIn} disabled={tiSaving} style={{ flex: 1, padding: '8px', borderRadius: 6, background: '#dc2626', border: 'none', color: 'white', fontSize: 12, fontWeight: 600, cursor: 'pointer', opacity: tiSaving ? 0.6 : 1 }}>
+                      {tiSaving ? 'Saving…' : 'Save Trade-In'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* ── Add-ons & Deal Sheet ── */}
+            <div style={w.section}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+                <p style={{ ...w.label, margin: 0 }}>Add-ons & Deal</p>
+                {!addonsLoading && dealAddons.length > 0 && (
+                  <span style={{ fontSize: 12, fontWeight: 700, color: '#dc2626' }}>RM {dealAddons.reduce((s, a) => s + Number(a.sold_price), 0).toLocaleString()}</span>
                 )}
               </div>
-            )}
+              {addonsLoading ? <p style={{ fontSize: 12, color: '#9ca3af' }}>Loading…</p> : (
+                <>
+                  {dealAddons.map(a => (
+                    <div key={a.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '8px 10px', marginBottom: 4, background: '#fff', border: 'none', borderRadius: 7 }}>
+                      <span style={{ fontSize: 13, color: '#374151', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.dealer_products?.name || '—'}</span>
+                      <span style={{ fontSize: 12, fontWeight: 600, color: '#dc2626', flexShrink: 0 }}>RM {Number(a.sold_price).toLocaleString()}</span>
+                      <button onClick={() => handleRemoveAddon(a.id)} style={{ color: '#d1d5db', background: 'none', border: 'none', cursor: 'pointer', padding: 2, flexShrink: 0, display: 'flex' }}>
+                        <X style={{ width: 13, height: 13 }} />
+                      </button>
+                    </div>
+                  ))}
+                  {!showAttach ? (
+                    <button onClick={() => { setShowAttach(true); setAddonForm({ product_id: '', sold_price: '', notes: '' }); }}
+                      style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: '#dc2626', background: '#f5f6f8', border: 'none', borderRadius: 7, padding: '7px 12px', cursor: 'pointer', width: '100%', justifyContent: 'center', fontWeight: 600, marginBottom: car ? 8 : 0 }}>
+                      <Plus style={{ width: 12, height: 12 }} />Add Add-on
+                    </button>
+                  ) : (
+                    <div style={{ background: '#f5f6f8', border: 'none', borderRadius: 12, padding: 12, marginBottom: car ? 8 : 0 }}>
+                      {catalogueProducts.length === 0 ? (
+                        <p style={{ fontSize: 12, color: '#9ca3af', marginBottom: 8 }}>No active products configured. Add them in Services & Add-ons.</p>
+                      ) : (
+                        <>
+                          <select value={addonForm.product_id} onChange={e => { const sel = catalogueProducts.find(p => p.id === e.target.value); setAddonForm(f => ({ ...f, product_id: e.target.value, sold_price: sel ? String(sel.selling_price) : f.sold_price })); }}
+                            style={{ ...w.inp, marginBottom: 6, appearance: 'none' }} className="ld-inp">
+                            <option value="">— Select product —</option>
+                            {catalogueProducts.map(p => <option key={p.id} value={p.id}>{p.name} — RM {Number(p.selling_price).toLocaleString()}</option>)}
+                          </select>
+                          <input type="number" value={addonForm.sold_price} onChange={e => setAddonForm(f => ({ ...f, sold_price: e.target.value }))}
+                            placeholder="Sold price (RM)" style={{ ...w.inp, marginBottom: 6 }} className="ld-inp" min="0" />
+                        </>
+                      )}
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <button onClick={() => setShowAttach(false)} style={{ flex: 1, padding: '7px', borderRadius: 10, background: '#f5f6f8', border: 'none', color: '#4b5563', fontWeight: 600, fontSize: 12, cursor: 'pointer' }}>Cancel</button>
+                        {catalogueProducts.length > 0 && (
+                          <button onClick={handleAttachAddon} disabled={attachSaving || !addonForm.product_id || !addonForm.sold_price}
+                            style={{ flex: 1, padding: '7px', borderRadius: 7, background: '#dc2626', border: 'none', color: 'white', fontSize: 12, fontWeight: 600, cursor: 'pointer', opacity: (!addonForm.product_id || !addonForm.sold_price || attachSaving) ? 0.5 : 1 }}>
+                            {attachSaving ? 'Adding…' : 'Add'}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                  {/* ── Inline deal calculator ── */}
+                  {car && carPriceNum > 0 && (
+                    <div style={{ margin: '8px 0', padding: '14px', background: '#f5f6f8', border: 'none', borderRadius: 12 }}>
+                      <p style={{ fontSize: 10, fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 10 }}>Financing & On-Road Calculator</p>
+
+                      {/* Car price read-only */}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 10px', background: '#f5f6f8', borderRadius: 7, border: 'none', marginBottom: 10 }}>
+                        <span style={{ fontSize: 12, color: '#6b7280' }}>Car Price</span>
+                        <span style={{ fontSize: 13, fontWeight: 700, color: '#111827' }}>RM {carPriceNum.toLocaleString()}</span>
+                      </div>
+
+                      {/* HP inputs */}
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
+                        <div>
+                          <p style={{ fontSize: 10, color: '#9ca3af', marginBottom: 3 }}>Down Payment %</p>
+                          <input type="number" value={calcState.dpPct} min="0" max="50"
+                            onChange={e => setCalcState(s => ({ ...s, dpPct: Number(e.target.value) }))}
+                            style={{ ...w.inp, padding: '7px 10px', fontSize: 12 }} className="ld-inp" />
+                        </div>
+                        <div>
+                          <p style={{ fontSize: 10, color: '#9ca3af', marginBottom: 3 }}>Tenure (years)</p>
+                          <select value={calcState.loanTerm} onChange={e => setCalcState(s => ({ ...s, loanTerm: Number(e.target.value) }))}
+                            style={{ ...w.inp, padding: '7px 10px', fontSize: 12, appearance: 'none' }} className="ld-inp">
+                            {[3, 5, 7, 9].map(y => <option key={y} value={y}>{y} years</option>)}
+                          </select>
+                        </div>
+                        <div>
+                          <p style={{ fontSize: 10, color: '#9ca3af', marginBottom: 3 }}>Interest % EIR</p>
+                          <input type="number" step="0.1" value={calcState.intRate}
+                            onChange={e => setCalcState(s => ({ ...s, intRate: Number(e.target.value) }))}
+                            style={{ ...w.inp, padding: '7px 10px', fontSize: 12 }} className="ld-inp" />
+                        </div>
+                        <div>
+                          <p style={{ fontSize: 10, color: '#9ca3af', marginBottom: 3 }}>Engine CC</p>
+                          <input type="number" placeholder="e.g. 1500" value={calcState.engineCc}
+                            onChange={e => setCalcState(s => ({ ...s, engineCc: e.target.value }))}
+                            style={{ ...w.inp, padding: '7px 10px', fontSize: 12 }} className="ld-inp" />
+                        </div>
+                      </div>
+
+                      {/* NCD (insurance estimate, motorInsurance.js) */}
+                      <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 12 }}>
+                        <span style={{ fontSize: 10, color: '#9ca3af', alignSelf: 'center', marginRight: 2 }}>NCD</span>
+                        {NCD_TIERS.map(n => (
+                          <button key={n} onClick={() => setCalcState(s => ({ ...s, insNcd: n }))}
+                            style={{ padding: '3px 8px', borderRadius: 5, fontSize: 10, fontWeight: 600, cursor: 'pointer', border: 'none', background: calcState.insNcd === n ? '#111827' : '#f5f6f8', color: calcState.insNcd === n ? '#fff' : '#6b7280' }}>
+                            {n === 38.33 ? '38%' : `${n}%`}
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* Results */}
+                      <div style={{ background: '#f5f6f8', border: 'none', borderRadius: 8, padding: '10px 12px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, paddingBottom: 8, borderBottom: '1px solid rgba(17,24,39,0.06)' }}>
+                          <span style={{ fontSize: 12, color: '#6b7280' }}>Monthly Instalment (est., EIR)</span>
+                          <span style={{ fontSize: 15, fontWeight: 800, color: '#4b5563' }}>RM {Math.round(dealMonthly).toLocaleString()}/mo</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                          <span style={{ fontSize: 11, color: '#9ca3af' }}>Loan Amount ({calcState.dpPct}% down)</span>
+                          <span style={{ fontSize: 11, color: '#374151', fontWeight: 600 }}>RM {Math.round(dealLoanAmt).toLocaleString()}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                          <span style={{ fontSize: 11, color: '#9ca3af' }}>Road Tax (annual)</span>
+                          <span style={{ fontSize: 11, color: '#374151', fontWeight: 600 }}>{dealRoadTax ? `RM ${dealRoadTax.toLocaleString()}` : <span style={{ color: '#d1d5db' }}>Enter CC</span>}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                          <span style={{ fontSize: 11, color: '#9ca3af' }}>Insurance est. (NCD {calcState.insNcd}%)</span>
+                          <span style={{ fontSize: 11, color: '#374151', fontWeight: 600 }}>{dealInsCalc ? `RM ${dealInsCalc.total.toLocaleString()}` : <span style={{ color: '#d1d5db' }}>Enter CC</span>}</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                          <span style={{ fontSize: 11, color: '#9ca3af' }}>Puspakom</span>
+                          <span style={{ fontSize: 11, color: '#374151', fontWeight: 600 }}>RM 150</span>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8, borderTop: '1px solid rgba(17,24,39,0.06)' }}>
+                          <span style={{ fontSize: 12, fontWeight: 700, color: '#111827' }}>On-Road Total</span>
+                          <span style={{ fontSize: 13, fontWeight: 800, color: '#dc2626' }}>RM {dealOnRoad.toLocaleString()}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {car && (
+                    !dealLink ? (
+                      <button onClick={handleGenerateDealLink} disabled={generatingLink}
+                        style={{ display: 'flex', alignItems: 'center', gap: 7, width: '100%', padding: '9px 14px', borderRadius: 8, background: '#f5f6f8', border: 'none', color: '#111827', fontSize: 12, fontWeight: 600, cursor: 'pointer', justifyContent: 'center', opacity: generatingLink ? 0.6 : 1 }}>
+                        <Presentation style={{ width: 13, height: 13 }} />{generatingLink ? 'Generating…' : 'Generate Deal Sheet'}
+                      </button>
+                    ) : (
+                      <div style={{ background: '#f5f6f8', border: 'none', borderRadius: 12, padding: 12 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                            <Presentation style={{ width: 12, height: 12, color: '#4338ca' }} />
+                            <span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>Deal Sheet ready</span>
+                          </div>
+                          {minsLeft !== null && <span style={{ fontSize: 10, color: '#9ca3af' }}>Valid 7 days</span>}
+                        </div>
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <button onClick={() => { navigator.clipboard.writeText(dealLink); setDealLinkCopied(true); setTimeout(() => setDealLinkCopied(false), 2000); }}
+                            style={{ flex: 1, padding: '7px', borderRadius: 6, background: '#f5f6f8', border: 'none', color: dealLinkCopied ? '#047857' : '#6b7280', fontSize: 11, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
+                            <Copy style={{ width: 11, height: 11 }} />{dealLinkCopied ? 'Copied!' : 'Copy Link'}
+                          </button>
+                          <button onClick={() => window.open(dealLink, '_blank')}
+                            style={{ flex: 1, padding: '7px', borderRadius: 6, background: '#f5f6f8', border: 'none', color: '#111827', fontSize: 11, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
+                            <ExternalLink style={{ width: 11, height: 11 }} />Open
+                          </button>
+                          <button onClick={handleGenerateDealLink} disabled={generatingLink}
+                            style={{ padding: '7px 10px', borderRadius: 6, background: '#f5f6f8', border: 'none', color: '#9ca3af', fontSize: 11, cursor: 'pointer', opacity: generatingLink ? 0.5 : 1 }}>
+                            Regenerate
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  )}
+                </>
+              )}
+            </div>
 
             {/* ── Deposit / Booking Fee ── */}
             {(['deposit_taken','won','closed_won'].includes(lead.stage) || depositAmount !== '') && (
@@ -1769,214 +2041,22 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
               </div>
             )}
 
-            {/* ── Add-ons & Deal Sheet ── */}
-            <div style={w.section}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                <p style={{ ...w.label, margin: 0 }}>Add-ons & Deal</p>
-                {!addonsLoading && dealAddons.length > 0 && (
-                  <span style={{ fontSize: 12, fontWeight: 700, color: '#dc2626' }}>RM {dealAddons.reduce((s, a) => s + Number(a.sold_price), 0).toLocaleString()}</span>
+            {/* ── Handover process (won deals) — buyer sees this live ── */}
+            {['won','closed_won'].includes(lead.stage) && (
+              <div style={w.section}>
+                <button onClick={() => setShowHandover(v => !v)}
+                  style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'inherit' }}>
+                  <span style={{ ...w.label, margin: 0, display: 'flex', alignItems: 'center', gap: 7 }}><Package style={{ width: 13, height: 13 }} /> Handover process</span>
+                  {showHandover ? <ChevronUp style={{ width: 15, height: 15, color: '#9ca3af' }} /> : <ChevronDown style={{ width: 15, height: 15, color: '#9ca3af' }} />}
+                </button>
+                {showHandover && (
+                  <div style={{ marginTop: 12 }}>
+                    <p style={{ margin: '0 0 10px', fontSize: 11, color: '#047857' }}>Update steps — the buyer sees this live on their account.</p>
+                    <PostSaleChecklist lead={lead} />
+                  </div>
                 )}
               </div>
-              {addonsLoading ? <p style={{ fontSize: 12, color: '#9ca3af' }}>Loading…</p> : (
-                <>
-                  {dealAddons.map(a => (
-                    <div key={a.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '8px 10px', marginBottom: 4, background: '#fff', border: 'none', borderRadius: 7 }}>
-                      <span style={{ fontSize: 13, color: '#374151', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{a.dealer_products?.name || '—'}</span>
-                      <span style={{ fontSize: 12, fontWeight: 600, color: '#dc2626', flexShrink: 0 }}>RM {Number(a.sold_price).toLocaleString()}</span>
-                      <button onClick={() => handleRemoveAddon(a.id)} style={{ color: '#d1d5db', background: 'none', border: 'none', cursor: 'pointer', padding: 2, flexShrink: 0, display: 'flex' }}>
-                        <X style={{ width: 13, height: 13 }} />
-                      </button>
-                    </div>
-                  ))}
-                  {!showAttach ? (
-                    <button onClick={() => { setShowAttach(true); setAddonForm({ product_id: '', sold_price: '', notes: '' }); }}
-                      style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: '#dc2626', background: '#f5f6f8', border: 'none', borderRadius: 7, padding: '7px 12px', cursor: 'pointer', width: '100%', justifyContent: 'center', fontWeight: 600, marginBottom: car ? 8 : 0 }}>
-                      <Plus style={{ width: 12, height: 12 }} />Add Add-on
-                    </button>
-                  ) : (
-                    <div style={{ background: '#f5f6f8', border: 'none', borderRadius: 12, padding: 12, marginBottom: car ? 8 : 0 }}>
-                      {catalogueProducts.length === 0 ? (
-                        <p style={{ fontSize: 12, color: '#9ca3af', marginBottom: 8 }}>No active products configured. Add them in Services & Add-ons.</p>
-                      ) : (
-                        <>
-                          <select value={addonForm.product_id} onChange={e => { const sel = catalogueProducts.find(p => p.id === e.target.value); setAddonForm(f => ({ ...f, product_id: e.target.value, sold_price: sel ? String(sel.selling_price) : f.sold_price })); }}
-                            style={{ ...w.inp, marginBottom: 6, appearance: 'none' }} className="ld-inp">
-                            <option value="">— Select product —</option>
-                            {catalogueProducts.map(p => <option key={p.id} value={p.id}>{p.name} — RM {Number(p.selling_price).toLocaleString()}</option>)}
-                          </select>
-                          <input type="number" value={addonForm.sold_price} onChange={e => setAddonForm(f => ({ ...f, sold_price: e.target.value }))}
-                            placeholder="Sold price (RM)" style={{ ...w.inp, marginBottom: 6 }} className="ld-inp" min="0" />
-                        </>
-                      )}
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <button onClick={() => setShowAttach(false)} style={{ flex: 1, padding: '7px', borderRadius: 10, background: '#f5f6f8', border: 'none', color: '#4b5563', fontWeight: 600, fontSize: 12, cursor: 'pointer' }}>Cancel</button>
-                        {catalogueProducts.length > 0 && (
-                          <button onClick={handleAttachAddon} disabled={attachSaving || !addonForm.product_id || !addonForm.sold_price}
-                            style={{ flex: 1, padding: '7px', borderRadius: 7, background: '#dc2626', border: 'none', color: 'white', fontSize: 12, fontWeight: 600, cursor: 'pointer', opacity: (!addonForm.product_id || !addonForm.sold_price || attachSaving) ? 0.5 : 1 }}>
-                            {attachSaving ? 'Adding…' : 'Add'}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                  {/* ── Inline deal calculator ── */}
-                  {car && carPriceNum > 0 && (
-                    <div style={{ margin: '8px 0', padding: '14px', background: '#f5f6f8', border: 'none', borderRadius: 12 }}>
-                      <p style={{ fontSize: 10, fontWeight: 700, color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 10 }}>Financing & On-Road Calculator</p>
-
-                      {/* Car price read-only */}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 10px', background: '#f5f6f8', borderRadius: 7, border: 'none', marginBottom: 10 }}>
-                        <span style={{ fontSize: 12, color: '#6b7280' }}>Car Price</span>
-                        <span style={{ fontSize: 13, fontWeight: 700, color: '#111827' }}>RM {carPriceNum.toLocaleString()}</span>
-                      </div>
-
-                      {/* HP inputs */}
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
-                        <div>
-                          <p style={{ fontSize: 10, color: '#9ca3af', marginBottom: 3 }}>Down Payment %</p>
-                          <input type="number" value={calcState.dpPct} min="0" max="50"
-                            onChange={e => setCalcState(s => ({ ...s, dpPct: Number(e.target.value) }))}
-                            style={{ ...w.inp, padding: '7px 10px', fontSize: 12 }} className="ld-inp" />
-                        </div>
-                        <div>
-                          <p style={{ fontSize: 10, color: '#9ca3af', marginBottom: 3 }}>Tenure (years)</p>
-                          <select value={calcState.loanTerm} onChange={e => setCalcState(s => ({ ...s, loanTerm: Number(e.target.value) }))}
-                            style={{ ...w.inp, padding: '7px 10px', fontSize: 12, appearance: 'none' }} className="ld-inp">
-                            {[3, 5, 7, 9].map(y => <option key={y} value={y}>{y} years</option>)}
-                          </select>
-                        </div>
-                        <div>
-                          <p style={{ fontSize: 10, color: '#9ca3af', marginBottom: 3 }}>Interest % EIR</p>
-                          <input type="number" step="0.1" value={calcState.intRate}
-                            onChange={e => setCalcState(s => ({ ...s, intRate: Number(e.target.value) }))}
-                            style={{ ...w.inp, padding: '7px 10px', fontSize: 12 }} className="ld-inp" />
-                        </div>
-                        <div>
-                          <p style={{ fontSize: 10, color: '#9ca3af', marginBottom: 3 }}>Engine CC</p>
-                          <input type="number" placeholder="e.g. 1500" value={calcState.engineCc}
-                            onChange={e => setCalcState(s => ({ ...s, engineCc: e.target.value }))}
-                            style={{ ...w.inp, padding: '7px 10px', fontSize: 12 }} className="ld-inp" />
-                        </div>
-                      </div>
-
-                      {/* NCD (insurance estimate, motorInsurance.js) */}
-                      <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 12 }}>
-                        <span style={{ fontSize: 10, color: '#9ca3af', alignSelf: 'center', marginRight: 2 }}>NCD</span>
-                        {NCD_TIERS.map(n => (
-                          <button key={n} onClick={() => setCalcState(s => ({ ...s, insNcd: n }))}
-                            style={{ padding: '3px 8px', borderRadius: 5, fontSize: 10, fontWeight: 600, cursor: 'pointer', border: 'none', background: calcState.insNcd === n ? '#111827' : '#f5f6f8', color: calcState.insNcd === n ? '#fff' : '#6b7280' }}>
-                            {n === 38.33 ? '38%' : `${n}%`}
-                          </button>
-                        ))}
-                      </div>
-
-                      {/* Results */}
-                      <div style={{ background: '#f5f6f8', border: 'none', borderRadius: 8, padding: '10px 12px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, paddingBottom: 8, borderBottom: '1px solid rgba(17,24,39,0.06)' }}>
-                          <span style={{ fontSize: 12, color: '#6b7280' }}>Monthly Instalment (est., EIR)</span>
-                          <span style={{ fontSize: 15, fontWeight: 800, color: '#4b5563' }}>RM {Math.round(dealMonthly).toLocaleString()}/mo</span>
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                          <span style={{ fontSize: 11, color: '#9ca3af' }}>Loan Amount ({calcState.dpPct}% down)</span>
-                          <span style={{ fontSize: 11, color: '#374151', fontWeight: 600 }}>RM {Math.round(dealLoanAmt).toLocaleString()}</span>
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                          <span style={{ fontSize: 11, color: '#9ca3af' }}>Road Tax (annual)</span>
-                          <span style={{ fontSize: 11, color: '#374151', fontWeight: 600 }}>{dealRoadTax ? `RM ${dealRoadTax.toLocaleString()}` : <span style={{ color: '#d1d5db' }}>Enter CC</span>}</span>
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                          <span style={{ fontSize: 11, color: '#9ca3af' }}>Insurance est. (NCD {calcState.insNcd}%)</span>
-                          <span style={{ fontSize: 11, color: '#374151', fontWeight: 600 }}>{dealInsCalc ? `RM ${dealInsCalc.total.toLocaleString()}` : <span style={{ color: '#d1d5db' }}>Enter CC</span>}</span>
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
-                          <span style={{ fontSize: 11, color: '#9ca3af' }}>Puspakom</span>
-                          <span style={{ fontSize: 11, color: '#374151', fontWeight: 600 }}>RM 150</span>
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 8, borderTop: '1px solid rgba(17,24,39,0.06)' }}>
-                          <span style={{ fontSize: 12, fontWeight: 700, color: '#111827' }}>On-Road Total</span>
-                          <span style={{ fontSize: 13, fontWeight: 800, color: '#dc2626' }}>RM {dealOnRoad.toLocaleString()}</span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {car && (
-                    !dealLink ? (
-                      <button onClick={handleGenerateDealLink} disabled={generatingLink}
-                        style={{ display: 'flex', alignItems: 'center', gap: 7, width: '100%', padding: '9px 14px', borderRadius: 8, background: '#f5f6f8', border: 'none', color: '#111827', fontSize: 12, fontWeight: 600, cursor: 'pointer', justifyContent: 'center', opacity: generatingLink ? 0.6 : 1 }}>
-                        <Presentation style={{ width: 13, height: 13 }} />{generatingLink ? 'Generating…' : 'Generate Deal Sheet'}
-                      </button>
-                    ) : (
-                      <div style={{ background: '#f5f6f8', border: 'none', borderRadius: 12, padding: 12 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                            <Presentation style={{ width: 12, height: 12, color: '#4338ca' }} />
-                            <span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>Deal Sheet ready</span>
-                          </div>
-                          {minsLeft !== null && <span style={{ fontSize: 10, color: '#9ca3af' }}>Valid 7 days</span>}
-                        </div>
-                        <div style={{ display: 'flex', gap: 6 }}>
-                          <button onClick={() => { navigator.clipboard.writeText(dealLink); setDealLinkCopied(true); setTimeout(() => setDealLinkCopied(false), 2000); }}
-                            style={{ flex: 1, padding: '7px', borderRadius: 6, background: '#f5f6f8', border: 'none', color: dealLinkCopied ? '#047857' : '#6b7280', fontSize: 11, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
-                            <Copy style={{ width: 11, height: 11 }} />{dealLinkCopied ? 'Copied!' : 'Copy Link'}
-                          </button>
-                          <button onClick={() => window.open(dealLink, '_blank')}
-                            style={{ flex: 1, padding: '7px', borderRadius: 6, background: '#f5f6f8', border: 'none', color: '#111827', fontSize: 11, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
-                            <ExternalLink style={{ width: 11, height: 11 }} />Open
-                          </button>
-                          <button onClick={handleGenerateDealLink} disabled={generatingLink}
-                            style={{ padding: '7px 10px', borderRadius: 6, background: '#f5f6f8', border: 'none', color: '#9ca3af', fontSize: 11, cursor: 'pointer', opacity: generatingLink ? 0.5 : 1 }}>
-                            Regenerate
-                          </button>
-                        </div>
-                      </div>
-                    )
-                  )}
-                </>
-              )}
-            </div>
-
-            {/* ── Trade-In ── */}
-            <div style={w.section}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: tradeIn ? 10 : 0 }}>
-                <p style={{ ...w.label, margin: 0 }}>Trade-In Vehicle</p>
-                <button onClick={() => setTradeInOpen(o => !o)} style={{ fontSize: 11, color: '#6b7280', background: 'none', border: 'none', borderRadius: 6, padding: '3px 10px', cursor: 'pointer' }}>
-                  {tradeInOpen ? 'Collapse' : tradeIn ? 'Edit' : '+ Add'}
-                </button>
-              </div>
-              {tradeIn && !tradeInOpen && (
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
-                  <span style={{ fontSize: 12, fontWeight: 600, color: '#111827' }}>{[tradeIn.year, tradeIn.brand, tradeIn.model].filter(Boolean).join(' ') || 'Vehicle'}</span>
-                  {tradeIn.plate_number && <span style={{ fontSize: 11, fontWeight: 700, color: '#374151', background: '#f5f6f8', border: 'none', borderRadius: 4, padding: '1px 6px' }}>{tradeIn.plate_number.toUpperCase()}</span>}
-                  {tradeIn.agreed_price && <span style={{ fontSize: 12, fontWeight: 700, color: '#dc2626' }}>RM {Number(tradeIn.agreed_price).toLocaleString()} agreed</span>}
-                </div>
-              )}
-              {tradeInOpen && (
-                <div style={{ marginTop: 10 }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                    <input value={tiForm.plate_number} onChange={e => setTiForm(f => ({ ...f, plate_number: e.target.value }))} placeholder="Plate no." style={w.inp} className="ld-inp" />
-                    <select value={tiForm.condition} onChange={e => setTiForm(f => ({ ...f, condition: e.target.value }))} style={{ ...w.inp, appearance: 'none' }} className="ld-inp">
-                      <option value="excellent">Excellent</option>
-                      <option value="good">Good</option>
-                      <option value="fair">Fair</option>
-                      <option value="poor">Poor</option>
-                    </select>
-                    <input value={tiForm.brand} onChange={e => setTiForm(f => ({ ...f, brand: e.target.value }))} placeholder="Brand" style={w.inp} className="ld-inp" />
-                    <input value={tiForm.model} onChange={e => setTiForm(f => ({ ...f, model: e.target.value }))} placeholder="Model" style={w.inp} className="ld-inp" />
-                    <input type="number" value={tiForm.year} onChange={e => setTiForm(f => ({ ...f, year: e.target.value }))} placeholder="Year" style={w.inp} className="ld-inp" />
-                    <input type="number" value={tiForm.mileage} onChange={e => setTiForm(f => ({ ...f, mileage: e.target.value }))} placeholder="Mileage (km)" style={w.inp} className="ld-inp" />
-                    <input type="number" value={tiForm.valuation} onChange={e => setTiForm(f => ({ ...f, valuation: e.target.value }))} placeholder="Valuation (RM)" style={w.inp} className="ld-inp" />
-                    <input type="number" value={tiForm.agreed_price} onChange={e => setTiForm(f => ({ ...f, agreed_price: e.target.value }))} placeholder="Agreed price (RM)" style={w.inp} className="ld-inp" />
-                  </div>
-                  <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-                    <button onClick={() => setTradeInOpen(false)} style={{ flex: 1, padding: '8px', borderRadius: 10, background: '#f5f6f8', border: 'none', color: '#4b5563', fontWeight: 600, fontSize: 12, cursor: 'pointer' }}>Cancel</button>
-                    <button onClick={saveTradeIn} disabled={tiSaving} style={{ flex: 1, padding: '8px', borderRadius: 6, background: '#dc2626', border: 'none', color: 'white', fontSize: 12, fontWeight: 600, cursor: 'pointer', opacity: tiSaving ? 0.6 : 1 }}>
-                      {tiSaving ? 'Saving…' : 'Save Trade-In'}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+            )}
 
             {/* ── Quick Messages ── */}
             <div style={w.section}>
@@ -2041,81 +2121,6 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
                   <FileText style={{ width: 12, height: 12 }} />{logging ? 'Logging…' : 'Log Activity'}
                 </button>
               </div>
-            </div>
-
-            <div style={w.divider} />
-
-            {/* ── Appointments ── */}
-            <div style={w.section}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                <p style={{ ...w.label, margin: 0 }}>Appointments</p>
-                <button onClick={() => setShowAddAppt(s => !s)}
-                  style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 600, color: '#dc2626', background: '#f5f6f8', border: 'none', borderRadius: 6, padding: '4px 10px', cursor: 'pointer' }}>
-                  <Plus style={{ width: 11, height: 11 }} />{showAddAppt ? 'Cancel' : 'Schedule'}
-                </button>
-              </div>
-
-              {showAddAppt && (
-                <div style={{ background: '#fff', border: 'none', borderRadius: 14, padding: 14, marginBottom: 12, boxShadow: '0 1px 2px rgba(17,24,39,0.06), 0 4px 14px rgba(17,24,39,0.08)' }}>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
-                    <div>
-                      <p style={w.label}>Date & Time</p>
-                      <input type="datetime-local" value={apptForm.appointment_date}
-                        onChange={e => setApptForm(p => ({ ...p, appointment_date: e.target.value }))}
-                        style={{ ...w.inp, colorScheme: 'light' }} className="ld-inp" />
-                    </div>
-                    <div>
-                      <p style={w.label}>Type</p>
-                      <select value={apptForm.booking_type} onChange={e => setApptForm(p => ({ ...p, booking_type: e.target.value }))}
-                        style={{ ...w.inp, appearance: 'none' }} className="ld-inp">
-                        <option value="viewing">Viewing</option>
-                        <option value="test_drive">Test Drive</option>
-                        <option value="handover">Handover</option>
-                        <option value="other">Other</option>
-                      </select>
-                    </div>
-                  </div>
-                  <input value={apptForm.notes} onChange={e => setApptForm(p => ({ ...p, notes: e.target.value }))}
-                    placeholder="Notes (optional)" style={{ ...w.inp, marginBottom: 8 }} className="ld-inp" />
-                  <button onClick={handleAddAppt} disabled={apptSaving || !apptForm.appointment_date}
-                    style={{ fontSize: 12, fontWeight: 600, color: 'white', background: '#111827', border: 'none', borderRadius: 6, padding: '7px 16px', cursor: 'pointer', opacity: (!apptForm.appointment_date || apptSaving) ? 0.5 : 1 }}>
-                    {apptSaving ? 'Saving…' : 'Confirm Appointment'}
-                  </button>
-                </div>
-              )}
-
-              {apptLoading ? (
-                <p style={{ fontSize: 12, color: '#9ca3af' }}>Loading…</p>
-              ) : apptRows.length === 0 ? (
-                <p style={{ fontSize: 12, color: '#9ca3af' }}>No appointments scheduled.</p>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {apptRows.map(a => {
-                    const dt = new Date(a.appointment_date);
-                    const isPast = dt < new Date();
-                    const isCancelled = a.status === 'cancelled';
-                    const typeLabel = { viewing: 'Viewing', test_drive: 'Test Drive', handover: 'Handover', other: 'Other' }[a.booking_type] || a.booking_type;
-                    return (
-                      <div key={a.id} style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8, padding: '8px 10px', background: isCancelled ? '#fafafa' : isPast ? '#f9fafb' : 'rgba(17,24,39,0.06)', border: `1px solid ${isCancelled ? '#f3f4f6' : isPast ? '#e5e7eb' : 'rgba(17,24,39,0.06)'}`, borderRadius: 7, opacity: isCancelled ? 0.5 : 1 }}>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                            <span style={{ fontSize: 12, fontWeight: 600, color: '#111827' }}>
-                              {dt.toLocaleDateString('en-MY', { day: '2-digit', month: 'short', year: 'numeric' })}{' '}
-                              <span style={{ color: '#6b7280' }}>{dt.toLocaleTimeString('en-MY', { hour: '2-digit', minute: '2-digit' })}</span>
-                            </span>
-                            <span style={{ fontSize: 10, fontWeight: 600, color: '#dc2626', background: '#f5f6f8', border: 'none', borderRadius: 4, padding: '1px 6px' }}>{typeLabel}</span>
-                            {isCancelled && <span style={{ fontSize: 10, color: '#9ca3af' }}>Cancelled</span>}
-                          </div>
-                          {a.notes && <p style={{ fontSize: 11, color: '#6b7280', margin: '4px 0 0' }}>{a.notes}</p>}
-                        </div>
-                        {!isCancelled && (
-                          <button onClick={() => handleCancelAppt(a.id)} style={{ fontSize: 10, color: '#9ca3af', background: 'none', border: 'none', cursor: 'pointer', padding: '2px 4px', flexShrink: 0 }}>✕</button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
             </div>
 
             <div style={w.divider} />

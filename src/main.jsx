@@ -17,6 +17,7 @@ import { adoptServerSeed } from '@/utils/serverSeed';
 import { captureRef } from '@/utils/refTracking';
 import { startEngagementWatch } from '@/utils/analytics';
 import '@/index.css';
+import { isChunkLoadError, hardReload } from './utils/chunkReload';
 
 // Before any page reads the saved car list (see src/utils/serverSeed.js).
 adoptServerSeed();
@@ -44,29 +45,6 @@ const queryClient = new QueryClient({
 // longer exist on the server (the request then returns index.html → a "Failed
 // to load module script" / MIME error). Auto-reload once so the client picks up
 // the fresh build instead of white-screening.
-function isChunkLoadError(msg = '') {
-  if (
-    msg.includes('Failed to fetch dynamically imported module') ||
-    msg.includes('Importing a module script failed') ||
-    msg.includes('error loading dynamically imported module') ||
-    msg.includes('Failed to load module script') ||
-    msg.includes('dynamically imported module') ||
-    // Safari/WebKit's wording for the exact same stale-chunk failure (this is
-    // what iOS Mail's in-app browser throws — it does NOT match any of the
-    // Chrome/Firefox strings above, so it fell through to the OOPS screen
-    // instead of self-healing). This is React.lazy() choking on an import()
-    // that didn't resolve to a real module.
-    msg.includes("Cannot read properties of undefined (reading 'default')")
-  ) return true;
-  // Backup layer: catch wording variants we haven't seen yet without needing a
-  // new patch every time a browser phrases this differently. Still scoped to
-  // the same failure family (a dynamic import/module chunk that didn't load
-  // cleanly) — not a blanket catch-all for unrelated crashes.
-  return /\b(chunk|module script|dynamically imported)\b/i.test(msg) ||
-    /Unexpected token ['"<]/.test(msg) ||
-    /Cannot read propert(y|ies) of undefined \(reading '(default|then)'\)/.test(msg);
-}
-
 // Benign clipboard rejections: the Clipboard API throws NotAllowedError when a
 // copy fires while the document isn't focused (tab switch, mid-gesture) or the
 // permission is denied. Nothing broke, nothing to fix — it's pure ops noise, so
@@ -77,21 +55,6 @@ function isBenignClipboardError(msg = '') {
     msg.includes('Document is not focused') ||
     (msg.includes('clipboard') && msg.includes('not allowed'))
   );
-}
-
-// Cache-busting reload. A plain location.reload() is not enough in aggressively
-// caching in-app webviews (Facebook/Instagram): they re-serve the stale
-// index.html from cache, which still references the missing chunk hash, so the
-// page crashes again. Appending a changing query param forces the webview to
-// bypass its HTTP cache for the document request.
-function hardReload() {
-  try {
-    const url = new URL(window.location.href);
-    url.searchParams.set('_r', Date.now().toString());
-    window.location.replace(url.toString());
-  } catch {
-    window.location.reload();
-  }
 }
 
 // One-shot guard: never reload more than once per short window, so a chunk that
@@ -108,20 +71,21 @@ function reloadOnceForChunk() {
       reloadWhenOnline = true;
       window.addEventListener('online', () => { reloadWhenOnline = false; reloadOnceForChunk(); }, { once: true });
     }
-    return;
+    return true;
   }
   const KEY = 'chunk-reload-ts';
   const last = Number(sessionStorage.getItem(KEY) || 0);
-  if (Date.now() - last < 10000) return;
+  if (Date.now() - last < 10000) return false;
   sessionStorage.setItem(KEY, String(Date.now()));
   hardReload();
+  return true;
 }
 
 // Branded fallback with a working recovery action. The previous bare-text
 // fallback was a dead end when the auto-reload guard had already fired (the
 // user just saw "Something went wrong" with no way forward). The button does a
 // cache-busting reload that ignores the 10s guard.
-function ErrorFallback({ resetError }) {
+function ErrorFallback({ resetError, error }) {
   // Offline, the usual cause is a screen whose code was never saved on this
   // device. Reload cannot fix that without a connection, so offer the way back
   // to the screen they came from (already loaded) instead.
@@ -144,6 +108,7 @@ function ErrorFallback({ resetError }) {
       eyebrow="Page error"
       title="Well, that broke down"
       body="Something went wrong on this page. Our mechanics have been told. A quick reload usually gets it running again."
+      detail={`${String(error?.message || error || 'unknown').slice(0, 160)} · ${window.location.pathname}`}
       actions={[
         { label: 'Reload the page', onClick: hardReload },
         { label: 'Take me home', href: '/' },
@@ -251,11 +216,13 @@ captureInvite();
 i18nReady.then(() => {
   ReactDOM.createRoot(document.getElementById('root')).render(
     <Sentry.ErrorBoundary
-      fallback={({ resetError }) => <ErrorFallback resetError={resetError} />}
+      fallback={({ resetError, error }) => <ErrorFallback resetError={resetError} error={error} />}
       onError={(error) => {
         // Lazy-route failures are caught here (not as unhandledrejection), so the
         // reload must be triggered from the boundary too.
-        if (isChunkLoadError(error?.message)) { reloadOnceForChunk(); return; }
+        // A chunk error the reload guard has already used up is NOT healing: log it too,
+        // or the fallback shows with nothing in error_logs (2026-12-07, /dashboard on staging).
+        if (isChunkLoadError(error?.message) && reloadOnceForChunk()) return;
         logError(error, { code: 'react_error_boundary', context: 'Sentry.ErrorBoundary' });
       }}
     >

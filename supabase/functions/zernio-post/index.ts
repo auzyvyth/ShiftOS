@@ -161,10 +161,17 @@ serve(async (req) => {
 
     // This login's posts of the last 30 days, newest first.
     const listMine = async () => {
-      const r = await zernio("GET", "/posts?limit=100&fields=content,platforms,status,tags,scheduledFor,createdAt,metadata");
-      if (!r.ok) throw new Error("zernio_posts_" + r.status);
+      // One read per network we post cars to, never "all posts": the Threads marketing posts
+      // (zernio-marketing, up to 10 a day) would fill a single 100-post page within a week and push
+      // the car posts out of the daily limit and the once-per-car check. A car goes to both
+      // networks, so the two lists are merged by post id.
+      const pages = await Promise.all(PUBLISH_PLATFORMS.map((pf) =>
+        zernio("GET", `/posts?limit=100&platform=${pf}&fields=content,platforms,status,tags,scheduledFor,createdAt,metadata`)));
+      if (pages.some((p) => !p.ok)) throw new Error("zernio_posts_" + (pages.find((p) => !p.ok)?.status ?? 0));
+      const byId = new Map<string, any>();
+      for (const p of pages) for (const post of p.data?.posts || []) byId.set(String(post._id), post);
       const since = Date.now() - RECENT_DAYS * 86400000;
-      return (r.data?.posts || [])
+      return [...byId.values()]
         .filter((p: any) => isMine(p, tag, slug) && new Date(p.scheduledFor || p.createdAt || 0).getTime() >= since)
         .map(row)
         .sort((a: any, b: any) => String(b.when).localeCompare(String(a.when)))

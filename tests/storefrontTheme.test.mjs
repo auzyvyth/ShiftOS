@@ -94,8 +94,8 @@ for (let i = 0; i < 2000; i++) {
 
 // ── The style sheet ──
 const css = themeCss({ mode: "light", accent: "#15803D" });
-assert.match(css, /^:root\{--sf-bg:#F3F5F9;/);
-assert.ok(css.includes("html body{background:#F3F5F9 !important"), "the page ground follows the theme");
+assert.match(css, /^:root\{--sf-bg:#F4F2F0;/);
+assert.ok(css.includes("html body{background:#F4F2F0 !important"), "the page ground follows the theme");
 assert.ok(!/[<>]/.test(css), "nothing that could close the style tag");
 for (const k of ["--sf-bg", "--sf-bg2", "--sf-card", "--sf-border", "--sf-text", "--sf-muted", "--sf-accent", "--sf-on-accent", "--sf-accent-text"]) {
   assert.ok(k in themeVars({ mode: "light" }), `${k} set`);
@@ -122,3 +122,27 @@ for (const acc of ["#DC2626", "#FACC15", "#1E3A8A", "#16A34A", "#000000", "#FFFF
 }
 assert.ok(bandVars({ mode: "light" }), "Light with no accent and no fallback still works");
 console.log("storefrontTheme bands: all passed");
+
+// ── The white home page: six shades of one colour (owner, 2026-12-05) ──
+{
+  const { shadeScale, SHADE_NAMES, whitePage, whiteBand, themeCss: css, contrast: cr } = await import("../src/utils/storefrontTheme.js");
+  for (const a of ["#DC2626", "#F4C430", "#FFFF00", "#2563EB", "#16A34A", "#7C3AED", "#111111", "#FFFFFF", "#0EA5E9", "#C0A062", null]) {
+    const sh = shadeScale(a);
+    assert.deepEqual(Object.keys(sh), SHADE_NAMES, "six named shades");
+    for (const v of Object.values(sh)) assert.match(v, /^#[0-9A-F]{6}$/);
+    assert.ok(cr("#FFFFFF", sh.main) >= 4.5, `${a}: white on the button reads`);
+    for (const sur of ["#FFFFFF", sh.paler, sh.pale]) assert.ok(cr(sh.dark, sur) >= 4.5, `${a}: the colour as a word reads on ${sur}`);
+    assert.ok(cr(sh.light, "#FFFFFF") >= 1.25, `${a}: the hairline shows on white`);
+    assert.ok(cr("#FFFFFF", sh.darkest) >= 7, `${a}: white text on the footer`);
+    const v = whitePage({ accent: a });
+    for (const sur of ["#FFFFFF", v["--sf-bg2"], v["--sf-tint"]]) {
+      assert.ok(cr(v["--sf-text"], sur) >= 4.5 && cr(v["--sf-muted"], sur) >= 4.5, `${a}: body text reads on ${sur}`);
+    }
+    const b = whiteBand({ accent: a });
+    assert.ok(cr(b["--sf-text"], b["--sf-bg"]) >= 4.5 && cr(b["--sf-muted"], b["--sf-bg"]) >= 4.5, `${a}: footer text reads`);
+    assert.ok(cr(b["--sf-accent-text"], b["--sf-bg"]) >= 4.5, `${a}: the colour as a word reads on the footer`);
+  }
+  assert.match(css(null, "#DC2626", { white: true }), /html body\{background:#FFFFFF/, "the home page is white even with no theme saved");
+  assert.match(css({ mode: "dark" }, "#DC2626", { white: true }), /--sf-bg:#FFFFFF/, "white wins over a saved Dark on the home page");
+  console.log("storefrontTheme white page: all passed");
+}

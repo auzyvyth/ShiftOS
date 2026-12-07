@@ -6,7 +6,7 @@ import {
   DEFAULT_FONT, FONTS, FONT_IDS, cleanFont, fontCss, fontSheet, draftFont,
   PRESETS, applyPreset, presetOf, shuffleLook,
   OPTIONS, OPTION_IDS, defaultOptions, cleanOptions, draftOptions,
-  DB_PHASE_B, PHASE_B_IDS, DB_PHASE_C, PHASE_C_IDS, DELIVERIES_OPEN,
+  DB_PHASE_B, PHASE_B_IDS, DB_PHASE_C, PHASE_C_IDS, DELIVERIES_OPEN, DB_PHASE_D, PHASE_D_IDS,
 } from "../src/utils/storefrontLayout.js";
 import { AVAILABLE_VERSIONS, VERSION_INFO, VERSION_OPTIONS } from "../src/components/storefront/sections/versions.js";
 
@@ -26,7 +26,8 @@ const saved = { v: 1, sections: [
 const c = cleanLayout(saved);
 assert.equal(c.length, SECTIONS.length, "always every section");
 assert.deepEqual(ids(c).filter((id) => ["hero", "cars", "strip", "contact"].includes(id)), ["hero", "cars", "strip", "contact"], "dealer order kept");
-assert.equal(ids(c).indexOf("about"), ids(c).indexOf("cars") + 1, "a missing section returns after its nearest default neighbour that is present");
+const afterCars = SECTIONS[SECTIONS.findIndex((x) => x.id === "cars") + 1].id; // "included" since phase D
+assert.equal(ids(c).indexOf(afterCars), ids(c).indexOf("cars") + 1, "a missing section returns after its nearest default neighbour that is present");
 assert.equal(c.find((r) => r.id === "strip").on, false, "off kept");
 assert.equal(c.find((r) => r.id === "cars").on, true, "cars can never be switched off");
 const beforeVideo = SECTIONS[SECTIONS.findIndex((x) => x.id === "video") - 1].id; // strip, or brands once phase B is on
@@ -48,21 +49,23 @@ assert.equal(cleanLayout({ v: 1, sections: [{ id: "about", on: true, variant: "q
 let l = defaultLayout();
 assert.deepEqual(moveSection(l, "hero", 1), l);
 assert.deepEqual(moveSection(l, "strip", -1), l, "nothing passes the banner");
-assert.deepEqual(moveSection(l, "calculator", 1), l, "nothing passes Get in touch");
+assert.deepEqual(moveSection(l, SECTIONS.at(-2).id, 1), l, "nothing passes Get in touch");
 l = moveSection(l, "about", -1);
 assert.equal(ids(l).indexOf("about"), DEFAULT.indexOf("about") - 1);
 assert.deepEqual(toggleSection(defaultLayout(), "cars"), defaultLayout(), "cars cannot be toggled");
-assert.equal(sectionOn(toggleSection(defaultLayout(), "how"), "how"), false);
-assert.equal(sectionOn(null, "how"), true, "nothing saved = shown");
+assert.equal(sectionOn(toggleSection(defaultLayout(), "about"), "about"), false);
+assert.equal(sectionOn(null, "about"), true, "nothing saved = shown");
+assert.equal(sectionOn(null, "how"), false, "nothing saved = the default: How it works starts off (the FAQ replaced it)");
 
 // Versions: only one the page can draw is taken.
 const av = { hero: ["a", "b", "c"], cars: ["a", "b", "c"] };
-const withB = setVariant(defaultLayout(), "hero", "b", av);
-assert.equal(withB.find((r) => r.id === "hero").variant, "b");
+const withB = setVariant(defaultLayout(), "hero", "c", av);
+assert.equal(defaultLayout().find((r) => r.id === "hero").variant, "b", "a new dealer starts on Showroom search");
+assert.equal(withB.find((r) => r.id === "hero").variant, "c");
 assert.deepEqual(setVariant(defaultLayout(), "about", "b", av), defaultLayout(), "about has no version b");
 assert.deepEqual(setVariant(defaultLayout(), "hero", "z", av), defaultLayout(), "unknown letter ignored");
-assert.equal(fromDraftParam(draftParam(withB), av).find((r) => r.id === "hero").variant, "b", "preview link carries the version");
-assert.equal(cleanLayout(toSaved(withB), av).find((r) => r.id === "hero").variant, "b", "saved version survives the cleaner");
+assert.equal(fromDraftParam(draftParam(withB), av).find((r) => r.id === "hero").variant, "c", "preview link carries the version");
+assert.equal(cleanLayout(toSaved(withB), av).find((r) => r.id === "hero").variant, "c", "saved version survives the cleaner");
 assert.ok(!isDefaultLayout(withB), "a version change is not the default layout");
 
 // Saved shape + default check.
@@ -207,7 +210,7 @@ for (let i = 0; i < 50; i++) {
   assert.ok(FONTS[next.font]);
   look = next;
 }
-const stuck = shuffleLook(defaultLayout(), "modern", AV, () => 0); // always the first choice = "a" + modern
+const stuck = shuffleLook(defaultLayout().map((r) => ({ ...r, variant: "a" })), "modern", AV, () => 0); // always the first choice = "a" + modern
 assert.notEqual(stuck.font, "modern", "even an unlucky draw changes the look");
 
 // Every section with versions has a name for each; the editor list and the page agree.
@@ -232,7 +235,12 @@ const listIn = (fn, after) => [...fn.slice(fn.indexOf(after) + after.length).spl
 const fnLive = sqlOf("20261120a_analytics_event_types.sql", "alter table public.profiles add column if not exists storefront_layout");
 const fnB = sqlOf("20261121a_storefront_phase_b.sql");
 const fnC = sqlOf("20261121b_storefront_delivery_gallery.sql");
-const fn = DB_PHASE_C && DB_PHASE_B ? fnC : DB_PHASE_B ? fnB : fnLive;
+const fnD = sqlOf("20261206a_storefront_phase_d.sql");
+// Phase D (20261206a, APPLIED 2026-12-05) is live; the B/C copies below close it to compare the older files.
+assert.ok(DB_PHASE_D && DB_PHASE_C && DB_PHASE_B, "phase D is applied on top of B and C");
+const fn = fnD;
+assert.ok(SECTIONS.length <= 30, "20261206a caps a layout at 30 sections");
+for (const id of PHASE_D_IDS) assert.ok(SECTIONS.some((x) => x.id === id), `phase D: ${id} exists`);
 assert.ok(!DB_PHASE_C || DB_PHASE_B, "phase C needs phase B: 20261121b lists the phase B ids, so both gates open together");
 const list = (after) => listIn(fn, after);
 assert.deepEqual(list("s->>'id', '') not in (").sort(), SECTIONS.map((x) => x.id).sort(), "SQL section list = JS");
@@ -249,9 +257,11 @@ if (!DB_PHASE_C) {
 // ── Stage 4 phase B, gate OPEN: a second copy of the rules, as they will be after 20261121a ──
 globalThis.__SF_PHASE_B_TEST = true;
 globalThis.__SF_PHASE_C_TEST = false; // phase B only, even when the real gate C is open
+globalThis.__SF_PHASE_D_TEST = false;
 const B = await import("../src/utils/storefrontLayout.js?phaseB");
 delete globalThis.__SF_PHASE_B_TEST;
 delete globalThis.__SF_PHASE_C_TEST;
+delete globalThis.__SF_PHASE_D_TEST;
 const bIds = B.SECTIONS.map((x) => x.id);
 assert.deepEqual(listIn(fnB, "s->>'id', '') not in (").sort(), [...bIds].sort(), "20261121a lists every section the open gate has");
 assert.deepEqual(listIn(fnB, "s->>'variant', '') not in (").sort(), [...VARIANTS].sort(), "20261121a versions = JS");
@@ -261,9 +271,10 @@ assert.ok(bIds.length <= 20, "the DB caps a layout at 20 sections");
 assert.equal(bIds.indexOf("brands"), bIds.indexOf("strip") + 1, "brands right under the strip");
 assert.equal(bIds.indexOf("browse"), bIds.indexOf("cars") - 1, "browse bar just above the cars");
 assert.equal(bIds.indexOf("sold"), bIds.indexOf("reviews") + 1, "recently sold after the reviews");
-assert.deepEqual(bIds.filter((id) => !PHASE_B_IDS.includes(id)), SECTIONS.map((x) => x.id).filter((id) => !PHASE_B_IDS.includes(id) && !PHASE_C_IDS.includes(id)), "the old sections keep their order");
+assert.deepEqual(bIds.filter((id) => !PHASE_B_IDS.includes(id)), SECTIONS.map((x) => x.id).filter((id) => !PHASE_B_IDS.includes(id) && !PHASE_C_IDS.includes(id) && !PHASE_D_IDS.includes(id)), "the old sections keep their order");
 // A layout saved before the flip (13 sections) gets the three new ones, switched on, in place.
-const oldSaved = toSaved(moveSection(toggleSection(defaultLayout(), "why"), "about", -1));
+const allOn = defaultLayout().filter((r) => !PHASE_B_IDS.includes(r.id)).map((r) => ({ ...r, on: true }));
+const oldSaved = toSaved(moveSection(toggleSection(allOn, "why"), "about", -1));
 const opened = B.cleanLayout(oldSaved);
 assert.equal(opened.length, bIds.length);
 for (const id of PHASE_B_IDS) assert.ok(B.sectionOn(opened, id), `${id} comes back on`);
@@ -287,9 +298,11 @@ assert.ok(!/jsonb_object_keys\(p\)/.test(fn) || fn.includes("'font'"), "DB check
 // ── Stage 4 phase C, both gates OPEN: the rules as they will be after 20261121b ──
 globalThis.__SF_PHASE_B_TEST = true;
 globalThis.__SF_PHASE_C_TEST = true;
+globalThis.__SF_PHASE_D_TEST = false;
 const C = await import("../src/utils/storefrontLayout.js?phaseC");
 delete globalThis.__SF_PHASE_B_TEST;
 delete globalThis.__SF_PHASE_C_TEST;
+delete globalThis.__SF_PHASE_D_TEST;
 const cIds = C.SECTIONS.map((x) => x.id);
 assert.deepEqual(listIn(fnC, "s->>'id', '') not in (").sort(), [...cIds].sort(), "20261121b lists every section both open gates have");
 assert.deepEqual(listIn(fnC, "s->>'variant', '') not in (").sort(), [...VARIANTS].sort(), "20261121b versions = JS");
@@ -299,7 +312,7 @@ assert.equal(cIds.indexOf("deliveries"), cIds.indexOf("sold") + 1, "Happy custom
 assert.deepEqual(cIds.filter((id) => id !== "deliveries"), bIds, "phase B order kept");
 for (const id of [...PHASE_B_IDS, ...PHASE_C_IDS]) assert.ok(cIds.includes(id), `both open: ${id} exists`);
 // A layout saved under phase B gets "deliveries", on, in place; the dealer's offs survive.
-const bLayout = B.toSaved(B.toggleSection(B.defaultLayout(), "brands"));
+const bLayout = B.toSaved(B.toggleSection(B.defaultLayout().map((r) => ({ ...r, on: true })), "brands"));
 const cOpened = C.cleanLayout(bLayout);
 assert.equal(cOpened.length, cIds.length);
 assert.ok(C.sectionOn(cOpened, "deliveries"), "deliveries comes back on");

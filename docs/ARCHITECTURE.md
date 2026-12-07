@@ -23,7 +23,7 @@ flowchart TB
   subgraph Screens["Screens (one React app, src/)"]
     MK["XDrive marketplace<br/>xdrive.my /, /showroom, /cars/:slug,<br/>/used-cars, /new-cars/:brand,<br/>/new-cars/:brand/:model, /find-me,<br/>/kalkulator-loan/:brand"]
     MP["Seller mini page<br/>/s/:slug"]
-    SF["Dealer storefront<br/>sub.xdrive.my<br/>(section order: dashboard Storefront, Layout;<br/>handover photos: Storefront, Delivery photos)"]
+    SF["Dealer storefront<br/>sub.xdrive.my<br/>(section order: dashboard Storefront, Layout;<br/>handover photos: Storefront, Delivery photos;<br/>/stories = Drevo Stories, made in Leads/CRM, Stories,<br/>live only after the buyer says yes on /your-story)"]
     LITE["Salesman Lite<br/>/salesman-lite"]
     PREM["Salesman Premium<br/>/salesman-premium"]
     DASH["Dealer dashboard<br/>/dashboard (owner, manager, admin) + /accountant /fi"]
@@ -54,7 +54,7 @@ flowchart TB
     MAIL[Resend email]
     AI[Anthropic AI]
     GOV[data.gov.my<br/>JPJ registrations]
-    ZN[Zernio<br/>Drevo's own Facebook Page + TikTok]
+    ZN[Zernio<br/>Drevo's own Facebook Page + TikTok + Threads]
   end
 
   B --> MK & MP & SF
@@ -73,6 +73,7 @@ flowchart TB
   CRON --> EF & DB
   EF --> PUSH & TG & MAIL & AI
   EF -->|zernio-post superadmin only SOCIAL-1| ZN
+  EF -->|zernio-marketing superadmin only MARKETING-1| ZN
   CRON -->|weekly| GOV
 ```
 
@@ -115,6 +116,8 @@ flowchart TD
 
   W & E & BK & CH & FM --> R --> L
   MAN --> L
+  E -.->|"message ends Found on Drevo + car link ?e=ref;<br/>the seller taps it signed in"| OE{{"open_enquiry_ref()<br/>opens the lead in their CRM,<br/>new → contacted"}}
+  OE --> L
 
   L -->|dealer-side win at a price<br/>close_deal_at_price| G{{"over the dealer's<br/>discount limit?"}}
   G -->|yes| PA[("deal_price_approvals<br/>pending → dealer / manager<br/>decide_deal_price")]

@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { AreaChart, Area, ResponsiveContainer, Tooltip as RTooltip, XAxis } from "recharts";
 import { Helmet } from "react-helmet";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useLeadParam } from "../hooks/useLeadParam";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import ReferralCard from "../components/referral/ReferralCard";
@@ -14,6 +15,7 @@ import MyNewModels from "../components/newcar/MyNewModels";
 import { claimStoredInvite } from "../utils/invite";
 import { isWonDealBlock, offerUndoSale, relistCar, reopenWonLeads } from "../utils/undoSale";
 import { supabase } from "../supabaseClient";
+import { canBookCar } from "../utils/bookingLead.js";
 import { getDealerIdFromProfile } from "../hooks/useProfile";
 import { routeForRole } from "../hooks/useRoleRedirect";
 import useHandover from "../hooks/useHandover";
@@ -41,6 +43,7 @@ import NicknameField from "../components/profile/NicknameField";
 import { readHandoffTokens, clearHandoffTokens } from "../lib/authHandoff";
 import { compressImageFile } from "../utils/compressImage";
 import CoverAdjuster from "../components/premium/CoverAdjuster";
+import AvatarCropper from "../components/premium/AvatarCropper";
 import { chosenPageColor, pagePalette, cleanHex, PAGE_COLOR_DEFAULT } from "../utils/pageAccent";
 import PremiumLookNews from "../components/news/PremiumLookNews";
 import { seedBrandCards } from "../utils/seedBrandCards";
@@ -595,6 +598,7 @@ export default function SalesmanPremium() {
  const [waModalLead, setWaModalLead] = useState(null);
  const [waModalMsg, setWaModalMessage] = useState("");
  const [drawerLeadId, setDrawerLeadId] = useState(null);
+ useLeadParam(setDrawerLeadId); // WA-LINK-1: ?lead= from the Drevo link in WhatsApp
  // Deal add-ons — attach a product from the salesman's own catalogue
  // (Listings > Add-ons, dealer_products) to this lead as a paid upsell,
  // tracked in deal_products. Distinct from included_services on a car
@@ -831,6 +835,7 @@ export default function SalesmanPremium() {
  const [tagInput, setTagInput] = useState("");
  const [avatarUrl, setAvatarUrl] = useState("");
  const [avatarUploading, setAvatarUploading] = useState(false);
+ const [avatarCrop, setAvatarCrop] = useState(null); // the picked File while the cropper is open
  const avatarInputRef = useRef(null);
  const [coverUrl, setCoverUrl] = useState("");
  const [coverUploading, setCoverUploading] = useState(false);
@@ -2603,7 +2608,8 @@ export default function SalesmanPremium() {
  if (!lead ||!sellerBookingDate) return;
  const dt = new Date(sellerBookingDate);
  if (isNaN(dt.getTime())) { toast.error(t("salesmanPremium.errors.pickDate")); return; }
- setSellerBookingSaving(true);
+ if (!(await canBookCar(supabase, lead.car_listing_id))) { toast.error(t("salesmanPremium.errors.carSoldNoBooking")); return; }
+    setSellerBookingSaving(true);
  await updateLeadStage(lead.id, "viewing_booked");
  const remindAt = new Date(dt.getTime() - 60 * 60 * 1000).toISOString();
  const { data: apptRow, error: apptErr } = await supabase
@@ -5614,12 +5620,17 @@ export default function SalesmanPremium() {
  };
 
 
- const handleAvatarUpload = async (e) => {
+ // AVATAR-SQUARE: picking a photo opens the cropper first (a square, shown in a circle); nothing
+ // uploads until the seller taps "Use this photo".
+ const handleAvatarUpload = (e) => {
  const file = e.target.files?.[0];
+ e.target.value = "";
  if (!file) return;
  if (!file.type.startsWith("image/")) { toast.error(t("salesmanPremium.settings.selectImage")); return; }
+ setAvatarCrop(file);
+ };
+ const saveAvatarBlob = async (compressed) => {
  setAvatarUploading(true);
- const compressed = await compressImageFile(file, { maxDim: 800 });
  const path = `${userId}/avatar.jpg`;
  const { error: upErr } = await supabase.storage.from("avatars").upload(path, compressed, { upsert: true, contentType: "image/jpeg" });
  if (upErr) { toast.error(t("salesmanPremium.settings.uploadFailed", { msg: upErr.message })); setAvatarUploading(false); return; }
@@ -5637,6 +5648,7 @@ export default function SalesmanPremium() {
  }
  setAvatarUrl(bustedUrl);
  setProfile((p) => ({ ...p, avatar_url: bustedUrl }));
+ setAvatarCrop(null);
  toast.success(t("salesmanPremium.settings.photoUpdated"));
  };
 
@@ -5916,6 +5928,7 @@ export default function SalesmanPremium() {
  {avatarUploading && <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.55)" }}>{spinner(16)}</span>}
  </button>
  <input ref={avatarInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleAvatarUpload} />
+ {avatarCrop && <AvatarCropper file={avatarCrop} busy={avatarUploading} onApply={saveAvatarBlob} onCancel={() => setAvatarCrop(null)} />}
  <div style={{ minWidth: 0, marginTop: 44 }}>
  <button type="button" onClick={() => avatarInputRef.current?.click()} disabled={avatarUploading} style={{ ...softBtn, padding: "7px 12px", fontSize: 12 }}>
  {avatarUploading ? t("salesmanPremium.settings.uploading") : t("salesmanPremium.settings.changePhoto")}

@@ -149,6 +149,19 @@ const HDR_CSS = `
   }
   .hdr-wa:hover { background: #1ea952; transform: translateY(-1px); }
 
+  /* ── Over the photo banner (home page, banner "Showroom search", overHero): see-through at the
+     top of the page with white words, the solid bar back once the page scrolls or the menu opens.
+     The colours are set here as variables so every word in the bar turns white on either theme. */
+  .hdr-root.hdr-over { background: transparent; border-bottom-color: rgba(255,255,255,0.12); box-shadow: none;
+    --sf-bg: transparent; --sf-text: #ffffff; --sf-muted: rgba(255,255,255,0.82); --sf-border: rgba(255,255,255,0.22);
+    /* The card colour too: on the white home page it is white, which made the EN | BM switch and the
+       menu button white boxes with white words on them (owner, 2026-12-06). Glass on the photo. */
+    --sf-card: rgba(0,0,0,0.22); }
+  .hdr-root.hdr-over .hdr-lang, .hdr-root.hdr-over .hdr-burger { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .hdr-root.hdr-over .hdr-lang-btn.on { background: rgba(255,255,255,0.92); color: #121317; }
+  .hdr-root.hdr-over .hdr-wa { background: rgba(0,0,0,0.15); border: 1.5px solid rgba(255,255,255,0.75); border-radius: 999px; padding: 9px 18px; }
+  .hdr-root.hdr-over .hdr-wa:hover { background: rgba(255,255,255,0.12); }
+
   /* ── Sign in / account — plain text link, red underline-on-hover, matches
      MarketplaceHeader's .mh-signin ── */
   .hdr-signin {
@@ -306,7 +319,8 @@ function topBarParts(p) {
 
 // look = the home page's look options (draft-aware); other dealer pages read the saved ones.
 // tenantOverride: the dashboard's header preview (a dealer row, drawn in a frame): no sign-in lookup, no hide on scroll.
-export default function Header({ look, tenantOverride = null } = {}) {
+// overHero: the page starts with a photo banner (HomePage, banner "Showroom search"): see-through at the top.
+export default function Header({ look, tenantOverride = null, overHero = false } = {}) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [authUser, setAuthUser] = useState(null);
@@ -434,7 +448,7 @@ export default function Header({ look, tenantOverride = null } = {}) {
       {barCss && <style>{barCss}</style>}
       {bar && <div className="hdr-tb-space" aria-hidden />}
 
-      <header className={`hdr-root${centred ? " hdr-centred" : ""}${scrolled ? " scrolled" : ""}${headerVisible ? "" : " hidden"}${mobileOpen ? " menu-open" : ""}`}>
+      <header className={`hdr-root${centred ? " hdr-centred" : ""}${overHero && !scrolled && !mobileOpen ? " hdr-over" : ""}${scrolled ? " scrolled" : ""}${headerVisible ? "" : " hidden"}${mobileOpen ? " menu-open" : ""}`}>
         {bar && (
           <div className="hdr-topbar">
             <div className="hdr-topbar-in">

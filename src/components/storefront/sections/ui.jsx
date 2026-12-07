@@ -173,47 +173,37 @@ const CSS = `
         }
         .view-all-link:hover { color: var(--sf-accent-text, #C4A265); }
 
-        /* Section label */
-        .sec-eyebrow {
-          font-size: 10px;
-          font-weight: 700;
-          text-transform: uppercase;
-          letter-spacing: 0.18em;
-          color: var(--sf-accent-text, #C4A265);
-          margin-bottom: 10px;
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-        .sec-eyebrow::before {
-          content: '';
-          display: inline-block;
-          width: 20px;
-          height: 1px;
-          background: var(--sf-accent-text, #C4A265);
-          opacity: 0.6;
-          flex-shrink: 0;
-        }
-        .sec-eyebrow.red {
+        /* Section label + heading: the owner's primary dealer look (2026-12-05), one style for
+           every section of the home page (the Collection / Why us / reviews bands use the same):
+           spaced capitals in the accent as a word, a short accent line before it, a heavy title. */
+        .sec-eyebrow, .sfv-eyebrow {
+          display: flex; align-items: center; gap: 14px; margin: 0 0 12px;
+          font-size: 12px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase;
           color: var(--sf-accent-text, #DC2626);
         }
-        .sec-eyebrow.red::before {
-          background: var(--sf-accent-text, #DC2626);
+        .sec-eyebrow::before, .sfv-eyebrow::before {
+          content: ''; display: inline-block; flex-shrink: 0; width: 44px; height: 2px; background: var(--sf-accent, #DC2626);
         }
-        .sec-eyebrow.green {
-          color: var(--sf-accent-text, #4ade80);
+        /* The mark before every section label: two short slanted bars, a racing stripe (owner,
+           2026-12-06: "automotive, premium, trusted without trying too hard"). One rule for every
+           eyebrow class; ":root" lifts it over the line each section file draws for itself. */
+        :root .sec-eyebrow::before, :root .sfv-eyebrow::before,
+        :root .icl-eyebrow::before, :root .icl-eyebrow::after, :root .wyc-eyebrow::before, :root .wyc-eyebrow::after {
+          content: ''; display: inline-block; flex-shrink: 0; width: 26px; height: 9px; transform: skewX(-24deg);
+          background: linear-gradient(90deg, var(--sf-accent, #DC2626) 0 38%, transparent 38% 62%, var(--sf-accent, #DC2626) 62% 100%);
         }
-        .sec-eyebrow.green::before {
-          background: var(--sf-accent-text, #4ade80);
-        }
+        .sec-eyebrow.red, .sec-eyebrow.green { color: var(--sf-accent-text, #DC2626); }
+        .sec-eyebrow.red::before, .sec-eyebrow.green::before { background: var(--sf-accent, #DC2626); }
+        @media (max-width: 480px) { :root .sec-eyebrow::before, :root .sfv-eyebrow::before,
+          :root .icl-eyebrow::before, :root .icl-eyebrow::after, :root .wyc-eyebrow::before, :root .wyc-eyebrow::after { width: 22px; } }
 
         /* Heading font: the dealer's pick (storefrontLayout.js FONTS). HomePage sets the --sf-head-*
            values only for a pick other than Modern, so each fallback here IS the Modern look. */
         .sec-title {
           font-family: var(--sf-font-head, 'Outfit', sans-serif);
           color: var(--sf-text, #F0F0F0);
-          font-size: calc(clamp(1.5rem, 4vw, 2.4rem) * var(--sf-head-scale, 1));
-          font-weight: var(--sf-head-weight, 700);
+          font-size: calc(clamp(1.9rem, 3.8vw, 3rem) * var(--sf-head-scale, 1));
+          font-weight: var(--sf-head-weight, 800);
           text-transform: var(--sf-head-case, none);
           letter-spacing: var(--sf-head-track, -0.025em);
           margin: 0;
@@ -223,9 +213,6 @@ const CSS = `
         /* Versions B and C of the lower sections (STOREFRONT-2 stage 4): one type and spacing
            scale for all of them, and the dealer's colour (--sf-accent, shared.js accentOf) as
            the only accent, used as a fill or a line, never as text on the dark page. */
-        .sfv-eyebrow { display:flex; align-items:center; gap:10px; margin:0 0 12px; font-size:11px; font-weight:700;
-          letter-spacing:.16em; text-transform:uppercase; color:var(--sf-muted, rgba(255,255,255,0.55)); }
-        .sfv-eyebrow::before { content:''; width:20px; height:2px; border-radius:2px; flex-shrink:0; background:var(--sf-accent, #DC2626); }
         .sfv-head { margin-bottom:40px; }
         .sfv-t { font-size:18px; font-weight:600; letter-spacing:-.01em; color:var(--sf-text, #F0F0F0); margin:0 0 6px; }
         .sfv-d { font-size:15px; line-height:1.7; color:var(--sf-muted, rgba(255,255,255,0.62)); margin:0; }
@@ -317,6 +304,41 @@ const CSS = `
         /* Contact section grid */
         .contact-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-top:36px; }
         .contact-socials { display:flex; gap:10px; justify-content:center; margin-top:28px; }
+
+        /* Phase D sections (2026-12-05): the white page's six shades. Tint band = --sf-bg2 (paler),
+           card = white on a hairline (--sf-border, light), icon well = --sf-tint (pale), the colour
+           as a word = --sf-accent-text (dark), buttons = --sf-accent (main). Text stays near-black. */
+        /* Car card prices on the home page: the dealer's colour as a word (one solid shade), not the marketplace crimson. */
+        .sc-price.xd-crimson-text { background: var(--sf-price, var(--xd-crimson)); -webkit-background-clip: text; background-clip: text; }
+        /* Tinted band: faint slanted speed lines in the top right corner, fading out. */
+        .sfd-tint { background: var(--sf-bg2, #0F0F11); position: relative; overflow: hidden; }
+        .sfd-tint::before { content: ''; position: absolute; top: 0; right: 0; width: min(560px, 70%); height: 100%; pointer-events: none;
+          background: repeating-linear-gradient(115deg, transparent 0 22px, var(--sf-border, rgba(255,255,255,0.06)) 22px 23px);
+          -webkit-mask-image: radial-gradient(120% 90% at 100% 0%, #000 0%, transparent 62%); mask-image: radial-gradient(120% 90% at 100% 0%, #000 0%, transparent 62%); }
+        .sfd-tint > * { position: relative; }
+        .sfd-plain { background: var(--sf-bg, #0C0C0E); }
+        .sfd-head { max-width: 680px; margin: 0 0 36px; }
+        .sfd-head.c { margin: 0 auto 36px; text-align: center; }
+        .sfd-head.c .sfv-eyebrow { justify-content: center; }
+        .sfd-card { background: var(--sf-card, #111113); border: 1px solid var(--sf-border, rgba(255,255,255,0.08)); border-radius: 10px; }
+        /* A card that is a link: a line in the accent runs along its bottom edge on hover. */
+        a.sfd-card { position: relative; overflow: hidden; }
+        a.sfd-card::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--sf-accent, #DC2626);
+          transform: scaleX(0); transform-origin: left; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+        a.sfd-card:hover::after, a.sfd-card:focus-visible::after { transform: scaleX(1); }
+        @media (prefers-reduced-motion: reduce) { a.sfd-card::after { transition: none; } }
+        .sfd-well { flex-shrink: 0; width: 44px; height: 44px; border-radius: 8px; display: grid; place-items: center;
+          background: var(--sf-tint, rgba(255,255,255,0.06)); color: var(--sf-accent-text, #F87171); }
+        .sfd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 24px;
+          border-radius: 8px; border: 1px solid var(--sf-accent, #DC2626); background: var(--sf-accent, #DC2626); color: var(--sf-on-accent, #fff);
+          font: 600 15px 'Outfit', sans-serif; text-decoration: none; cursor: pointer; transition: background .2s, border-color .2s; }
+        .sfd-btn:hover { background: var(--sf-accent-hover, #B91C1C); border-color: var(--sf-accent-hover, #B91C1C); }
+        .sfd-btn2 { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px;
+          border-radius: 8px; border: 1px solid var(--sf-border, rgba(255,255,255,0.14)); background: var(--sf-card, transparent);
+          color: var(--sf-text, #F0F0F0); font: 600 15px 'Outfit', sans-serif; text-decoration: none; cursor: pointer; }
+        .sfd-btn2:hover { border-color: var(--sf-accent, #DC2626); }
+        .sfd-word { color: var(--sf-accent-text, #F87171); }
+        @media (max-width: 480px) { .sfd-btn, .sfd-btn2 { width: 100%; } .sfd-head { margin-bottom: 28px; } }
 
         /* Section padding */
         .sec-pad { padding: 72px 0; }

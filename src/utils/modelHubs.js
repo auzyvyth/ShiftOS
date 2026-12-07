@@ -177,6 +177,7 @@ export function hubCopy(brand, model) {
       title: "Used Cars for Sale in Malaysia by Brand & Model | Drevo",
       description: "Browse used and recon cars for sale on Drevo by brand and model. Kereta terpakai dijual — compare asking prices and contact sellers directly.",
       h1: "Used cars by brand and model",
+      listName: "Brands and models",
       intro: "Every brand and model with cars for sale on Drevo right now.",
       faqs: [],
     };
@@ -226,8 +227,10 @@ export function hubCopy(brand, model) {
 
   return {
     title: `Used${recon} ${name} for Sale in Malaysia | Drevo`,
-    description: `${h.count} used ${name} ${carWord} for sale${price}${yearsTxt ? `, ${yearsTxt}` : ""}. ${name} terpakai dijual di ${listStates(h.states)}. Compare asking prices and contact sellers directly on Drevo.`,
-    h1: `Used ${name} for sale`,
+    description: `${h.count} used${recon ? " and recon" : ""} ${name} ${carWord} for sale in Malaysia${price}${yearsTxt ? `, ${yearsTxt}` : ""}. ${name} terpakai dijual di ${listStates(h.states)}. Compare asking prices and contact sellers directly on Drevo.`,
+    // Same words a buyer types ("... for sale Malaysia"); "Recon" only when a live car is recon.
+    h1: `Used${recon} ${name} for Sale in Malaysia`,
+    listName: `${name} listings`,
     intro: `${h.count} ${name} ${carWord} for sale on Drevo${price}${yearsTxt ? ` (${yearsTxt})` : ""}, in ${listStates(h.states)}.`,
     faqs,
   };

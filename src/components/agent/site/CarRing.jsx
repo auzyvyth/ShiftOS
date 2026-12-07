@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { isSeeThroughPhoto, cdnImg } from '../../../utils/img';
-import { seeThroughBox } from '../../../utils/seeThrough';
+import { seeThroughBox, knownSeeThroughBox } from '../../../utils/seeThrough';
 import { ChevronLeft, ChevronRight, Leaf } from 'lucide-react';
 import { modelFacts, ecoKind, rm as formatRm } from '../../../utils/newCars';
 import { fromPrice } from '../../../utils/configurator';
@@ -43,9 +43,29 @@ export function useRingCars(listings) {
     return out.slice(0, MAX_CARS);
   }, [listings]);
   const key = cands.map((c) => c.urls.join(',')).join('|');
-  const [cars, setCars] = useState(null);
+  // PAGE-FAST: when this device already checked every photo, the answer is there on the first render.
+  const known = () => {
+    const out = [];
+    for (const c of cands) {
+      let hit = null;
+      for (const u of c.urls) {
+        const b = knownSeeThroughBox(u);
+        if (b === undefined) return undefined;
+        if (b) { hit = { id: c.id, brand: c.brand, model: c.model, url: u, box: b, card: c.card, price: c.price }; break; }
+      }
+      if (hit) out.push(hit);
+    }
+    return out;
+  };
+  // The answer is kept WITH the car list it was for: when the list changes, the old answer is not handed
+  // out for even one render (the page waits on this before drawing the hero).
+  const [res, setRes] = useState(() => ({ key, cars: listings ? known() ?? null : null }));
+  const setCars = (v) => setRes({ key, cars: v });
+  const nowKnown = res.key === key ? res.cars : (listings ? known() ?? null : null);
   useEffect(() => {
     let off = false;
+    const k = listings ? known() : undefined;
+    if (k !== undefined) { setCars(k); return undefined; }
     (async () => {
       const found = await Promise.all(cands.map(async (c) => {
         for (const u of c.urls) {
@@ -58,7 +78,7 @@ export function useRingCars(listings) {
     })();
     return () => { off = true; };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-  return cars; // null while checking
+  return nowKnown; // null while checking
 }
 
 // Brands that have cut-out cars, most cars first: [{ brand, key, count }].

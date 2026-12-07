@@ -5,6 +5,7 @@ import { cdnImg } from '../../utils/img';
 import { carLabel } from '../../utils/liveMaths';
 import { pageCalc, calcYears, fitYears, calcMessage } from '../../utils/pageCalc';
 import BudgetFinder from './BudgetFinder';
+import { useNewCarInfo, useNewCarVariant } from '../newcar/NewCarListingInfo';
 
 // The Premium page's one money block (PAGE-SITE, 2026-11-25). Two tabs:
 //   Pick a car     - one car, the buyer's deposit + years, the monthly (pageCalc.js)
@@ -84,9 +85,15 @@ export default function PageCalculator({ listings, firstName, hasWa, waUrlFor, o
 
   const picked = cars.find((x) => x.car.id === pickedId) || cars[0] || null;
   const baseCar = picked?.car || null;
-  const car = baseCar && override && override.carId === baseCar.id
-    ? { ...baseCar, selling_price: override.price, ...(override.variant ? { variant: override.variant } : {}) }
-    : baseCar;
+  // A new-car model card prices per VARIANT. The pick lives in the shared store (useNewCarVariant), so the
+  // variant picked in "Pick your model" above is the one shown here, and a pill tapped here moves it there too.
+  const variantInfo = useNewCarInfo(baseCar?.is_model_card ? baseCar.id : null);
+  const { variants, current: curVariant, choose: chooseVariant } = useNewCarVariant(baseCar?.id, variantInfo);
+  const car = baseCar && baseCar.is_model_card && curVariant
+    ? { ...baseCar, selling_price: Number(curVariant.price) || baseCar.selling_price, variant: curVariant.variant || baseCar.variant }
+    : baseCar && override && override.carId === baseCar.id
+      ? { ...baseCar, selling_price: override.price, ...(override.variant ? { variant: override.variant } : {}) }
+      : baseCar;
   const yearsOffered = car ? calcYears(car) : [];
   const yearsNow = car ? fitYears(car, years) : null;
   const calcRaw = car ? pageCalc(car, { depositPct, years: yearsNow || years }) : null;
@@ -144,6 +151,13 @@ export default function PageCalculator({ listings, firstName, hasWa, waUrlFor, o
         .pc-seg { display: flex; margin-top: 10px; padding: 4px; border-radius: 12px; background: #E7E5DE; }
         .pc-seg button { flex: 1 1 0; min-width: 0; height: 40px; border: none; border-radius: 9px; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: #4b5563; cursor: pointer; }
         .pc-seg button[aria-checked="true"] { background: #0f1115; color: #fff; box-shadow: 0 2px 6px rgba(15,17,21,.25); }
+        /* Variant pills (model cards only): wrap, never scroll; the picked one filled in ink like the loan length. */
+        .pc-vars { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .pc-vars button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; max-width: 100%; padding: 7px 12px; border: none; border-radius: 10px;
+          background: #E7E5DE; font: inherit; color: #0f1115; cursor: pointer; text-align: left; }
+        .pc-vars button[aria-checked="true"] { background: #0f1115; color: #fff; box-shadow: 0 2px 6px rgba(15,17,21,.25); }
+        .pc-vn { font-size: 13.5px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+        .pc-vp { font-size: 12px; font-weight: 500; opacity: .72; font-variant-numeric: tabular-nums; }
         .pc-ctl { display: flex; flex-direction: column; gap: 16px; }
         .pc-out { background: #0f1115; color: #fff; border-radius: 18px; padding: 20px 18px 18px; position: relative; overflow: hidden; }
         .pc-k { margin: 0; font-size: 13.5px; font-weight: 500; color: rgba(255,255,255,.62); }
@@ -170,6 +184,9 @@ export default function PageCalculator({ listings, firstName, hasWa, waUrlFor, o
           .pc-cp { font-size: 12px; margin-top: 2px; }
           .pc-grid { gap: 10px; }
           .pc-ctl { gap: 8px; }
+          .pc-vars { margin-top: 6px; }
+          .pc-vars button { padding: 6px 10px; }
+          .pc-vn { font-size: 12.5px; } .pc-vp { font-size: 11px; }
           .pc-field { padding: 8px 12px 8px; }
           .pc-ticks { display: none; }
           .pc-fh b { font-size: 14px; }
@@ -236,6 +253,23 @@ export default function PageCalculator({ listings, firstName, hasWa, waUrlFor, o
 
           <div className="pc-grid">
             <div className="pc-ctl">
+              {baseCar?.is_model_card && variants.length > 1 && (
+                <div className="pc-field">
+                  <div className="pc-fh">
+                    <span className="pc-lbl">Variant</span>
+                    <b>{variants.length} to choose from</b>
+                  </div>
+                  <div className="pc-vars" role="radiogroup" aria-label="Variant">
+                    {variants.map((v) => (
+                      <button key={v.model_id} type="button" role="radio" aria-checked={v.model_id === curVariant?.model_id}
+                        onClick={() => { chooseVariant(v.model_id); setOverride(null); }}>
+                        <span className="pc-vn">{v.variant}</span>
+                        <span className="pc-vp">RM {rm(v.price)}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className="pc-field">
                 <div className="pc-fh">
                   <span className="pc-lbl">Deposit</span>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drevo Stories - page mockup (sample data)</title>
+<style>
+/* MOCKUP of a dealer-site story page (<sub>.drevo.my/stories/<slug>). Sample data, placeholder photos.
+   Tokens = the dealer site's own: dark #0C0C0E / #0F0F11 / card #111113, accent #DC2626, Bebas + Outfit.
+   ?theme=light uses the fixed Light palette of storefrontTheme.js (LIGHT). */
+@font-face{font-family:Outfit;font-weight:400 600;src:url(../../../api/_fonts/outfit-latin-500-normal.woff) format("woff")}
+@font-face{font-family:Outfit;font-weight:700 900;src:url(../../../api/_fonts/outfit-latin-700-normal.woff) format("woff")}
+@font-face{font-family:"Bebas Neue";src:url(../../../api/_fonts/bebas-neue-latin-400-normal.woff) format("woff")}
+:root{--bg:#0C0C0E;--bg2:#0F0F11;--card:#111113;--line:rgba(255,255,255,.09);--text:#F0F0F0;--muted:#9AA0AA;--accent:#DC2626;--on-accent:#fff;--ph1:#1b1d22;--ph2:#262932;--ph-t:#6b7280;--good:#6ee7b7;--fair:#fcd34d}
+body.light{--bg:#F3F5F9;--bg2:#FFFFFF;--card:#FFFFFF;--line:#D5DAE3;--text:#111827;--muted:#4B5563;--ph1:#e4e8ef;--ph2:#d3d9e3;--ph-t:#6b7280;--good:#15803D;--fair:#92400E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.6 Outfit,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.mock{background:#000;color:#fff;font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-align:center;padding:6px 10px}
+.hdr{background:var(--bg2);border-bottom:1px solid var(--line)}
+.hdr .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.brand{font:400 24px/1 "Bebas Neue";letter-spacing:.04em;text-decoration:none;white-space:nowrap}
+.nav{display:flex;gap:22px;align-items:center;font-size:14px;font-weight:600}
+.nav a{text-decoration:none;color:var(--muted)}
+.nav a.on{color:var(--text)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:14px;padding:11px 22px;border-radius:4px;text-decoration:none;border:0}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.crumb{font-size:12px;color:var(--muted);padding:18px 0 0}
+.crumb a{text-decoration:none}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+h1{font:400 clamp(38px,7vw,72px)/.95 "Bebas Neue";letter-spacing:.02em;margin:10px 0 14px}
+h2{font:400 clamp(26px,3.4vw,38px)/1 "Bebas Neue";letter-spacing:.02em;margin:0 0 6px}
+.lead{font-size:17px;color:var(--muted);max-width:60ch;margin:0}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:26px 0 0}
+.facts div{background:var(--card);padding:14px 16px}
+.facts b{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:2px}
+.facts span{font-weight:700;font-size:16px}
+.ph{position:relative;border-radius:4px;background:linear-gradient(135deg,var(--ph1),var(--ph2));color:var(--ph-t);display:flex;align-items:flex-end;padding:10px 12px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;overflow:hidden}
+.gal{display:grid;gap:8px;margin-top:26px;grid-template-columns:1fr 1fr}
+.gal .ph:first-child{grid-column:1/-1;aspect-ratio:16/9}
+.gal .ph{aspect-ratio:4/3}
+section.blk{padding:44px 0;border-top:1px solid var(--line)}
+section.blk.alt{background:var(--bg2)}
+.sub{color:var(--muted);font-size:14px;margin:0 0 20px;max-width:62ch}
+.prose{max-width:62ch;font-size:16px}
+.prose p{margin:0 0 14px}
+.sig{font-size:13px;color:var(--muted)}
+.grid2{display:grid;gap:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px 14px;font-size:15px}
+.row small{color:var(--muted);font-size:12px;white-space:nowrap}
+.g{font-weight:700;font-size:13px;white-space:nowrap}
+.g.good{color:var(--good)}.g.fair{color:var(--fair)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{display:flex;gap:12px;align-items:baseline;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px 14px}
+.steps .n{font:400 22px/1 "Bebas Neue";color:var(--muted);min-width:22px}
+.steps small{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.quote{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:22px;max-width:62ch}
+.quote p{font-size:19px;line-height:1.5;margin:0 0 12px;font-weight:500}
+.note{font-size:12.5px;color:var(--muted);margin-top:14px;max-width:70ch}
+.cta{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:24px}
+.cta h2{margin:0}
+.cta p{margin:0;color:var(--muted)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.more{display:grid;gap:8px;margin-top:6px}
+.more a{display:flex;justify-content:space-between;gap:10px;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:12px 14px;font-weight:600}
+.more a small{color:var(--muted);font-weight:400}
+.ftr{background:var(--bg2);border-top:1px solid var(--line);padding:26px 0;color:var(--muted);font-size:13px}
+@media(min-width:760px){
+ .facts{grid-template-columns:repeat(4,1fr)}
+ .gal{grid-template-columns:2fr 1fr 1fr;grid-template-rows:auto auto}
+ .gal .ph:first-child{grid-column:1;grid-row:1/3;aspect-ratio:auto;min-height:340px}
+ .grid2{grid-template-columns:1fr 1fr}
+ .steps{grid-template-columns:1fr 1fr}
+ .cta{grid-template-columns:1fr auto;align-items:center}
+ .more{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:560px){.nav a:not(.btn){display:none}.hdr .wrap{height:54px}}
+</style>
+</head>
+<body>
+<div class="mock">Mockup - sample dealer, sample data, placeholder photos</div>
+
+<header class="hdr"><div class="wrap">
+  <a class="brand" href="#">Hartono Motors</a>
+  <nav class="nav"><a href="#">Cars</a><a class="on" href="#">Stories</a><a href="#">About</a><a class="btn" href="#">Browse cars</a></nav>
+</div></header>
+
+<main>
+<div class="wrap">
+  <div class="crumb"><a href="#">Home</a> / <a href="#">Stories</a> / Toyota Camry 2.5V</div>
+  <div style="padding:14px 0 6px">
+    <div class="eyebrow">Delivered October 2026 &middot; Georgetown, Penang</div>
+    <h1>Toyota Camry 2.5V,<br>from first message to the keys in 11 days</h1>
+    <p class="lead">A recon Camry for a family that wanted more rear legroom. This is how the dealership found it, prepared it and handed it over.</p>
+  </div>
+
+  <div class="facts">
+    <div><b>Car</b><span>2022 Toyota Camry 2.5V</span></div>
+    <div><b>Type</b><span>Recon, automatic</span></div>
+    <div><b>Enquiry</b><span>WhatsApp, Sep 2026</span></div>
+    <div><b>Enquiry to delivery</b><span>11 days</span></div>
+  </div>
+
+  <div class="gal">
+    <div class="ph">Dealer photo: car at the lot</div>
+    <div class="ph">Dealer photo: interior</div>
+    <div class="ph">Dealer photo: workshop</div>
+    <div class="ph">Dealer photo: detailing</div>
+    <div class="ph">Dealer photo: handover</div>
+  </div>
+</div>
+
+<section class="blk" style="margin-top:44px"><div class="wrap">
+  <h2>Why this car</h2>
+  <p class="sub">Written by Hartono Motors.</p>
+  <div class="prose">
+    <p>The buyer messaged us in September. Five people in the family, a budget that ruled out a new Camry, and the last sedan had been too tight in the back. We showed three cars. The Camry won on rear legroom and a full service record from the Japanese auction sheet.</p>
+    <p>We did not hide the two things that were not perfect: the tyres had about half their life left and the front brake pads were close to the wear limit. Both were replaced before delivery, and the buyer saw the old parts.</p>
+    <p class="sig">Siti Hartono, Sales Manager</p>
+  </div>
+</div></section>
+
+<section class="blk alt"><div class="wrap">
+  <h2>Inspection record</h2>
+  <p class="sub">The dealership's own grading of eight areas before the car was put on sale. Drevo has not inspected this car or checked these grades.</p>
+  <div class="grid2">
+    <div class="row">Exterior, body and paint <span class="g good">Good</span></div>
+    <div class="row">Interior and upholstery <span class="g good">Good</span></div>
+    <div class="row">Engine <span class="g good">Good</span></div>
+    <div class="row">Transmission <span class="g good">Good</span></div>
+    <div class="row">Suspension and brakes <span class="g fair">Fair</span></div>
+    <div class="row">Electrical and aircon <span class="g good">Good</span></div>
+    <div class="row">Tyres <span class="g fair">Fair</span></div>
+    <div class="row">Documents <span class="g good">Good</span></div>
+  </div>
+</div></section>
+
+<section class="blk"><div class="wrap">
+  <h2>Preparation</h2>
+  <p class="sub">What the workshop did before delivery. Dates only, no costs.</p>
+  <div class="grid2">
+    <div class="row">Front brake pads replaced <small>Oct 2026</small></div>
+    <div class="row">Two tyres replaced <small>Oct 2026</small></div>
+    <div class="row">Full service: oil and filters <small>Oct 2026</small></div>
+    <div class="row">Interior detail and polish <small>Oct 2026</small></div>
+  </div>
+</div></section>
+
+<section class="blk alt"><div class="wrap">
+  <h2>Paperwork and handover</h2>
+  <p class="sub">The steps the dealership ticked off in its handover checklist.</p>
+  <ol class="steps">
+    <li><span class="n">1</span>Insurance cover note<small>Oct 2026</small></li>
+    <li><span class="n">2</span>Puspakom B5 inspection<small>Oct 2026</small></li>
+    <li><span class="n">3</span>JPJ ownership transfer<small>Oct 2026</small></li>
+    <li><span class="n">4</span>Road tax in the buyer's name<small>Oct 2026</small></li>
+    <li><span class="n">5</span>New geran collected<small>Oct 2026</small></li>
+    <li><span class="n">6</span>Vehicle handover<small>Oct 2026</small></li>
+  </ol>
+</div></section>
+
+<section class="blk"><div class="wrap">
+  <h2>In the buyer's words</h2>
+  <p class="sub">Typed by the buyer on their own link. Shown only because they chose to.</p>
+  <div class="quote">
+    <p>They told me about the brakes and tyres before I asked, and showed me the old parts. Handover was done in one afternoon.</p>
+    <div class="sig">Buyer, Penang</div>
+  </div>
+  <p class="note">This story was published with the buyer's agreement and can be taken down at any time. The buyer's name, contact details, address, price paid and any loan details are never shown. Inspection grades and workshop notes are the dealership's own record.</p>
+</div></section>
+
+<section class="blk alt"><div class="wrap">
+  <div class="cta">
+    <div>
+      <h2>Looking for a similar car?</h2>
+      <p>See what Hartono Motors has in stock now.</p>
+    </div>
+    <div class="btns"><a class="btn" href="#">Browse cars</a><a class="btn ghost" href="#">WhatsApp the dealer</a></div>
+  </div>
+  <div class="more">
+    <a href="#">Used Toyota Camry for sale <small>model page</small></a>
+    <a href="#">Hartono Motors <small>all cars</small></a>
+    <a href="#">More stories <small>from this dealer</small></a>
+  </div>
+</div></section>
+</main>
+
+<footer class="ftr"><div class="wrap">Hartono Motors, Georgetown, Penang. Sample dealership for this mockup.</div></footer>
+<script>if(/theme=light/.test(location.search))document.body.classList.add('light')</script>
+</body>
+</html>
