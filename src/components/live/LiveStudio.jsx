@@ -104,6 +104,7 @@ export default function LiveStudio(p) {
   const titleRef = useRef(null);
   const badgeRef = useRef(null);
   const [scale, setScale] = useState(1);
+  const [pw, setPw] = useState(390); // phone stage width in stage units: wider than 390 when the screen is
   const [titleW, setTitleW] = useState(0);
   const [badgeW, setBadgeW] = useState(0);
   const desk = p.desk;
@@ -116,7 +117,11 @@ export default function LiveStudio(p) {
     if (!el) return undefined;
     const fit = () => {
       const w = el.clientWidth; const h = el.clientHeight;
-      setScale(desk ? Math.min(w / 1080, h / 718) : Math.min(w / 390, h / 844));
+      if (desk) { setScale(Math.min(w / 1080, h / 718)); return; }
+      // Phone: the height sets the size; the stage then grows SIDEWAYS to fill the width (owner, 2026-12-07: empty strips each side).
+      const sc = Math.min(w / 390, h / 844);
+      setScale(sc);
+      setPw(Math.round(Math.min(560, w / sc)));
     };
     fit();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
@@ -615,10 +620,10 @@ export default function LiveStudio(p) {
       <style>{CSS}</style>
       <div className="ls-ptop"><i className="mk" />{seg('ls-seg')}{acts}</div>
       <div className="ls-parea" ref={wrapRef}>
-        <div className="ls-pstage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
+        <div className="ls-pstage" style={{ width: pw, '--pw': `${pw}px`, transform: `translate(-50%, -50%) scale(${scale})` }}>
           {!isB && (<><div className="ls-spot" /><div className="ls-floor" />{hero}</>)}
           <div className="ls-pill ls-live"><i />{s.live}</div>
-          {!contactPill && <div className="ls-logo" style={{ left: 290, top: 18, fontSize: 15 }}><b />DREVO</div>}
+          {!contactPill && <div className="ls-logo" style={{ right: 16, top: 18, fontSize: 15 }}><b />DREVO</div>}
           {contactPill}
           {isB ? (
             <div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div>
@@ -821,7 +826,7 @@ const CSS = `
 .ls-desk .ls-cols { left: 372px; top: 383px; width: 348px; justify-content: flex-end; flex-wrap: nowrap; gap: 6px; margin-top: 0; }
 .ls-desk .ls-cd { width: 20px; height: 20px; }
 .ls-desk .ls-cx { font-size: 11.5px; white-space: nowrap; margin-left: 4px; }
-.ls-pstage .ls-cols { left: 20px; top: 424px; width: 350px; margin-top: 0; }
+.ls-pstage .ls-cols { left: 20px; top: 424px; width: calc(var(--pw) - 40px); margin-top: 0; }
 .ls-desk .ls-vars { left: 400px; top: 344px; width: 320px; justify-content: flex-end; }
 .ls-wk { position: absolute; display: flex; gap: 8px; }
 .ls-wk span { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 0 6px; line-height: 1.15; border-radius: 12px; border: 1.5px solid; }
@@ -832,7 +837,7 @@ const CSS = `
 .ls-wk .k-interest { background: rgba(251,191,36,.15); border-color: rgba(251,191,36,.6); } .ls-wk .k-interest small { color: #fde39a; } .ls-wk .k-interest b { color: #fcd34d; }
 .ls-wk .k-total { background: rgba(52,211,153,.18); border-color: rgba(52,211,153,.65); } .ls-wk .k-total small { color: #a7f0d3; } .ls-wk .k-total b { color: #6ee7b7; }
 .ls-desk .ls-wk { left: 29px; top: 470px; width: 698px; height: 56px; }
-.ls-pstage .ls-wk { left: 20px; top: 664px; width: 350px; height: 88px; flex-wrap: wrap; gap: 6px; }
+.ls-pstage .ls-wk { left: 20px; top: 664px; width: calc(var(--pw) - 40px); height: 88px; flex-wrap: wrap; gap: 6px; }
 .ls-pstage .ls-wk span { flex: 0 0 calc(50% - 3px); height: 41px; } .ls-pstage .ls-wk small { font-size: 10px; } .ls-pstage .ls-wk b { font-size: 18px; }
 .ls-desk .ls-tiles { left: 29px; top: 410px; width: 642px; height: 52px; }
 .ls-desk .ls-dep { left: 29px; top: 530px; width: 698px; height: 36px; }
@@ -925,12 +930,12 @@ const CSS = `
 .ls-foot .ls-logo.big b { width: 15px; height: 28px; }
 .ls-foot .tagl { position: absolute; left: 902px; top: 51px; font-size: 12px; color: #e8eaf0; font-weight: 500; }
 /* ---------- phone ---------- */
-.ls-pstage { position: absolute; left: 50%; top: 50%; width: 390px; height: 844px; overflow: hidden; background: linear-gradient(180deg, #1b2030 0, #10141d 45%, #0a0d14 100%); }
+.ls-pstage { --pw: 390px; position: absolute; left: 50%; top: 50%; width: 390px; height: 844px; overflow: hidden; background: linear-gradient(180deg, #1b2030 0, #10141d 45%, #0a0d14 100%); }
 .ls-pstage .ls-live { left: 16px; top: 16px; height: 26px; font-size: 12px; }
-.ls-pstage .ls-spot { left: -40px; top: 130px; width: 470px; height: 420px; }
-.ls-pstage .ls-floor { left: 50px; top: 440px; width: 300px; height: 36px; }
-.ls-pstage .ls-hero { left: -28px; top: 178px; width: 446px; height: 335px; }
-.ls-pstage .ls-hero.ls-photo { left: 20px; top: 220px; width: 350px; height: 250px; }
+.ls-pstage .ls-spot { left: calc((var(--pw) - 470px) / 2); top: 130px; width: 470px; height: 420px; }
+.ls-pstage .ls-floor { left: calc((var(--pw) - 300px) / 2); top: 440px; width: 300px; height: 36px; }
+.ls-pstage .ls-hero { left: calc((var(--pw) - 446px) / 2); top: 178px; width: 446px; height: 335px; }
+.ls-pstage .ls-hero.ls-photo { left: 20px; top: 220px; width: calc(var(--pw) - 40px); height: 250px; }
 .ls-pstage .ls-contact { left: 16px; top: 52px; }
 .ls-pstage .ls-brand { left: 22px; top: 62px; font-size: 13px; }
 .ls-pstage .ls-hrv { left: 20px; top: 88px; }
@@ -940,22 +945,22 @@ const CSS = `
 .ls-pstage .ls-lbl { left: 28px; top: 498px; font-size: 12px; letter-spacing: .1em; }
 .ls-pstage .ls-big { left: 26px; top: 514px; }
 .ls-pstage .ls-big .rm { font-size: 22px; } .ls-pstage .ls-big .n { font-size: 58px; } .ls-pstage .ls-big small { font-size: 17px; }
-.ls-pstage .ls-vars { left: 20px; top: 462px; width: 350px; flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
+.ls-pstage .ls-vars { left: 20px; top: 462px; width: calc(var(--pw) - 40px); flex-wrap: nowrap; overflow-x: auto; padding: 4px 2px; scrollbar-width: none; }
 .ls-pstage .ls-vars::-webkit-scrollbar { display: none; }
-.ls-pstage .ls-tiles { left: 20px; top: 598px; width: 350px; height: 56px; gap: 7px; }
+.ls-pstage .ls-tiles { left: 20px; top: 598px; width: calc(var(--pw) - 40px); height: 56px; gap: 7px; }
 .ls-pstage .ls-tile .y { font-size: 11px; } .ls-pstage .ls-tile .p { font-size: 19px; } .ls-pstage .ls-tile .p s { font-size: 12px; }
 .ls-pstage .ls-badge { font-size: 9px; height: 18px; top: -10px; }
-.ls-pstage .ls-dep { left: 20px; top: 760px; width: 350px; height: 42px; gap: 12px; padding: 0 12px; }
+.ls-pstage .ls-dep { left: 20px; top: 760px; width: calc(var(--pw) - 40px); height: 42px; gap: 12px; padding: 0 12px; }
 .ls-pstage .ls-pfs { position: absolute; left: 24px; right: 16px; top: 812px; display: flex; justify-content: space-between; }
 .ls-pstage .ls-ft { font-size: 9.5px; gap: 7px; }
 .ls-pstage .ls-book { top: 816px; font-size: 13px; }
 .ls-pstage .ls-book::before, .ls-pstage .ls-book::after { width: 60px; }
 .ls-pstage .ls-book small { display: none; }
-.ls-pstage .ls-ov { left: 14px; top: 100px; width: 362px; max-height: 690px; padding: 22px 20px; }
+.ls-pstage .ls-ov { left: 14px; top: 100px; width: calc(var(--pw) - 28px); max-height: 690px; padding: 22px 20px; }
 .ls-pstage .ls-ov h2 { font-size: 26px; } .ls-pstage .ls-ov .row { font-size: 14px; gap: 20px; }
 .ls-pstage .ls-ov table { font-size: 12px; } .ls-pstage .ls-ov th { font-size: 9px; } .ls-pstage .ls-ov td { padding: 12px 2px; }
 .ls-pstage .ls-ov .gift { flex-direction: column; }
-.ls-pstage .ls-bscr { left: 0; top: 56px; width: 390px; height: 788px; padding: 6px 20px; }
+.ls-pstage .ls-bscr { left: 0; top: 56px; width: var(--pw); height: 788px; padding: 6px 20px; }
 .ls-pstage .ls-bbig { font-size: 52px; } .ls-pstage .ls-bset { position: static; text-align: left; margin-top: 6px; }
 .ls-pstage .ls-bcols { grid-template-columns: 1fr; gap: 4px; }
 .ls-pstage .ls-rv { grid-template-columns: 1fr; }
