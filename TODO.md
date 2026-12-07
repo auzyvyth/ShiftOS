@@ -3285,6 +3285,12 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-55: picking a colour changes the car photo (owner 2026-12-07, asked for by a real Proton advisor prospect, Azrul).**
+  Why: the configurator and the Live presenter change only the swatch + words (CONFIG-1); he said everything else is complete and this is
+  what he wants. A test recolour of the black X70 cut-out looked fake (only highlights tint), and an AI repaint redraws the car (rule: never).
+  The honest build is one REAL photo per colour per model, uploaded in console > New car prices (today one photo set per model,
+  `new_car_model_media`), swapped by the swatch in `ModelPicker.jsx` and `LivePresenter.jsx`. Blocked on: the photos themselves (own shots or
+  the brand's written permission, Copyright Act 1987 s.36) and an owner go-ahead. Do NOT promise him a date.
 - **IDEA-54: a seller with hundreds of units, cars AND motorbikes (owner 2026-12-04, from a real prospect).**
   Why: a recon seller can hold 600+ cars and 200+ bikes in a PDF stock list. Three gaps, none built: (1) no motorbike support at all
   (no vehicle type, brands, specs, filters or marketplace tab); (2) Premium caps live cars at 30 (`plan_config.listing_cap`), dealer plans
