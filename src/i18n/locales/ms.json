@@ -2432,6 +2432,23 @@
       "btnNotReceived": "Belum terima",
       "settle": "Selesaikan dengan pengedar di WhatsApp",
       "chaseMsg": "Hi, saya belum terima komisen untuk {{car}} lagi. Boleh kita selesaikan?"
+    },
+    "drevoLeads": {
+      "title": "Pembeli dari Drevo",
+      "sub": "Masuk melalui Drevo pada {{month}}. Lead yang anda tambah sendiri tidak dikira.",
+      "buyers_one": "pembeli bulan ini",
+      "buyers_other": "pembeli bulan ini",
+      "won_one": "{{count}} sudah beli",
+      "won_other": "{{count}} sudah beli",
+      "compare": "{{month}} setakat tarikh ini: {{n}} · sepanjang {{month}}: {{total}}",
+      "askedAbout": "Kereta yang ditanya",
+      "none": "Belum ada pembeli bulan ini. Kongsi link halaman anda untuk menarik mereka.",
+      "ch": {
+        "whatsapp": "WhatsApp",
+        "chat": "Chat",
+        "enquiry": "Borang pertanyaan",
+        "find_me": "Cari untuk saya"
+      }
     }
   },
   "availability": {
