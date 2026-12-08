@@ -27,6 +27,7 @@ import { useModalHistory } from '../../hooks/useModalHistory';
 import { setLiveOpen } from '../../lib/onlinePresence';
 import { cdnImg, imgFallback, isSeeThroughPhoto } from '../../utils/img';
 import { seeThroughBox } from '../../utils/seeThrough';
+import { carSizeK } from '../../utils/carSize';
 import { SITE_URL } from '../../config/site';
 import { runInviteShare } from '../referral/InviteStrip';
 import LiveStudio from './LiveStudio';
@@ -141,6 +142,11 @@ const preload = (u) => {
 // empty margin, so drawn whole the car filled about half the box. Cut-outs are cropped to the car's
 // outline and fitted to the box with a margin on every side (CSS .lp-fit), so the car is one size
 // whatever the file's empty space is. A photo with a background keeps the plain contain fit.
+// CAR-SIZE (2026-12-08): same AREA, not same width, so a long low car (S70 RS) is not drawn small.
+const carVars = (box) => {
+  const ar = (box.w * box.ar) / box.h;
+  return { '--car-ar': ar.toFixed(4), '--car-k': carSizeK(ar).toFixed(4) };
+};
 function PhotoFit({ src, alt, onError }) {
   const [box, setBox] = useState(null);
   useEffect(() => {
@@ -152,7 +158,7 @@ function PhotoFit({ src, alt, onError }) {
   const url = photoUrl(src);
   if (!box) return <img key={src} src={url} alt={alt} decoding="async" onError={onError} />;
   return (
-    <span className="lp-fit" style={{ '--car-ar': ((box.w * box.ar) / box.h).toFixed(4) }}>
+    <span className="lp-fit" style={carVars(box)}>
       <img key={src} src={url} alt={alt} decoding="async" onError={onError}
         style={{ width: `${(100 / box.w).toFixed(3)}%`, height: `${(100 / box.h).toFixed(3)}%`, left: `${(-box.x / box.w * 100).toFixed(3)}%`, top: `${(-box.y / box.h * 100).toFixed(3)}%` }} />
     </span>
@@ -1486,7 +1492,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-photo img { animation: lp-drift 9s cubic-bezier(.25,.1,.25,1) both; transform-origin: 50% 55%; }
         /* LIVE-FIT: a cut-out cropped to the car's outline, centred with 8% each side and 10% top and bottom. */
         .lp-photo { container-type: size; }
-        .lp-photo .lp-fit { position: absolute; left: 50%; top: 50%; translate: -50% -50%; aspect-ratio: var(--car-ar); width: min(84cqw, calc(80cqh * var(--car-ar))); overflow: hidden; animation: lp-drift 9s cubic-bezier(.25,.1,.25,1) both; transform-origin: 50% 55%; }
+        .lp-photo .lp-fit { position: absolute; left: 50%; top: 50%; translate: -50% -50%; aspect-ratio: var(--car-ar); width: min(calc(84cqw * var(--car-k, 1)), calc(80cqh * var(--car-ar))); overflow: hidden; animation: lp-drift 9s cubic-bezier(.25,.1,.25,1) both; transform-origin: 50% 55%; }
         .lp-photo .lp-fit img { position: absolute; inset: auto; max-width: none; padding: 0; animation: none; object-fit: fill; }
         @keyframes lp-drift { from { transform: scale(1); } to { transform: scale(.97); } }
         /* A new car slides in from the side the seller went (one move, ~0.45s),

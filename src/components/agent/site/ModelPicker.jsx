@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { cdnImg } from '../../../utils/img';
 import { seeThroughBox } from '../../../utils/seeThrough';
+import { carSizeK } from '../../../utils/carSize';
 import { colourSwatch } from '../../../utils/newCars';
 import { pageCalc } from '../../../utils/pageCalc';
 import { modelNote, modelRm as rm } from '../../../utils/modelPick';
@@ -43,7 +44,7 @@ function Photo({ src, alt, w, q, className, eager, raw }) {
 // STAGE-FIT (owner, 2026-11-26: "why's the HR-V so large"): a cut-out is cropped to the car's own
 // outline (seeThroughBox) and stood on the floor shadow at one size (CSS .cfg-fit), so how much empty
 // space the photo file has never changes the car's size or makes it float. A photo with a background
-// keeps the old centred look.
+// keeps the old centred look. CAR-SIZE (2026-12-08): same area, not same width (src/utils/carSize.js).
 function StageCar({ src, alt }) {
   const [box, setBox] = useState(undefined); // undefined = checking, null = not a cut-out
   useEffect(() => {
@@ -57,7 +58,7 @@ function StageCar({ src, alt }) {
   if (box === undefined) return <div className="cfg-car cfg-car--wait">{direct && <img src={measured(src)} alt="" crossOrigin="anonymous" decoding="async" style={{ display: 'none' }} />}</div>;
   if (!box) return <div className="cfg-car"><Photo src={src} alt={alt} w={1280} q={80} eager raw /></div>;
   return (
-    <div className="cfg-fit" style={{ '--car-ar': ((box.w * box.ar) / box.h).toFixed(4) }}>
+    <div className="cfg-fit" style={{ '--car-ar': ((box.w * box.ar) / box.h).toFixed(4), '--car-k': carSizeK((box.w * box.ar) / box.h).toFixed(4) }}>
       <span className="cfg-crop">
         <img src={direct ? measured(src) : cdnImg(src, 1280, 80)} alt={alt} crossOrigin={direct ? 'anonymous' : undefined} decoding="async"
           style={{ width: `${(100 / box.w).toFixed(3)}%`, height: `${(100 / box.h).toFixed(3)}%`, left: `${(-box.x / box.w * 100).toFixed(3)}%`, top: `${(-box.y / box.h * 100).toFixed(3)}%` }} />
@@ -370,7 +371,7 @@ function ConfigStyle() {
       .cfg-car img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 22px 24px rgba(0,0,0,.22)); }
       /* A cut-out: the car's own outline, ONE width (or less when tall), tyres on the floor shadow. */
       .cfg-stage { container-type: size; }
-      .cfg-fit { position: absolute; z-index: 1; left: 50%; bottom: calc(13% + 13px); translate: -50% 0; width: min(78cqw, calc(60cqh * var(--car-ar)));
+      .cfg-fit { position: absolute; z-index: 1; left: 50%; bottom: calc(13% + 13px); translate: -50% 0; width: min(calc(78cqw * var(--car-k, 1)), calc(60cqh * var(--car-ar)));
         aspect-ratio: var(--car-ar); animation: cfg-in .5s cubic-bezier(.2,.7,.2,1) both; }
       .cfg-crop { position: absolute; inset: 0; overflow: hidden; filter: drop-shadow(0 22px 24px rgba(0,0,0,.22)); }
       .cfg-crop img { position: absolute; max-width: none; pointer-events: none; }

@@ -39,21 +39,33 @@ const lbl = { display: "block", margin: "0 0 4px", fontSize: 10, fontWeight: 700
 const MAX_MODEL_PHOTOS = 12;
 
 // FRAME-1: a cut-out is redrawn onto the one shared frame before upload (cutoutFrame.js), so
-// every model shows at the same size on every surface. "-fit" in the name = already framed.
+// every model shows at the same size on every surface. "-fit2" in the name = framed with the current
+// rule (CAR-SIZE, 2026-12-08: same area, not same width); "-fit" = the old same-width rule, re-framed
+// by "Same size for all cut-outs". Change the frame rule again = bump this tag.
+const FIT_TAG = "-fit2";
+const isFramedNow = (u) => new RegExp(`${FIT_TAG}\\.(png|webp)$`, "i").test(u.split(/[?#]/)[0]);
 async function uploadModelPhoto(file, userId) {
   const framed = await frameCutout(file);
   const small = framed ? framed : await compressListingPhoto(file);
   // Storage lets a user write only under their own id folder.
-  const path = `${userId}/new-car-models/${Date.now()}-${Math.random().toString(36).slice(2)}${framed ? "-fit" : ""}.${photoExt(small)}`;
+  const path = `${userId}/new-car-models/${Date.now()}-${Math.random().toString(36).slice(2)}${framed ? FIT_TAG : ""}.${photoExt(small)}`;
   const { error: e } = await supabase.storage.from("car-images").upload(path, small, { contentType: small.type || "image/jpeg", cacheControl: "31536000" });
   if (e) throw e;
   return supabase.storage.from("car-images").getPublicUrl(path).data.publicUrl;
 }
 
-// The photos uploaded before FRAME-1: fetch each see-through one, frame it, upload the copy and
-// swap it in (an UPDATE of the media row, so new_car_media_sync moves every card on it).
+// Photos not on the current frame (uploaded before FRAME-1, or framed with the old same-width rule):
+// fetch each see-through one, frame it, upload the copy and swap it in (an UPDATE of the media row, so
+// new_car_media_sync moves every card on it; the colour photos in new_car_colours too).
 // A photo with a background, or one the browser cannot fetch, is left as it is.
-async function frameExistingPhotos(media, onProgress) {
+async function reframe(u, userId) {
+  const res = await fetch(u, { mode: "cors", cache: "no-store" });
+  if (!res.ok) throw new Error("fetch");
+  const framed = await frameCutout(await res.blob());
+  if (!framed) return null;
+  return uploadModelPhoto(new File([framed], "photo", { type: framed.type }), userId);
+}
+async function frameExistingPhotos(media, colours, onProgress) {
   const { data: { user } } = await supabase.auth.getUser();
   let done = 0, skipped = 0, failed = 0;
   const next = {};
@@ -65,14 +77,11 @@ async function frameExistingPhotos(media, onProgress) {
     const out = [];
     for (const u of imgs) {
       const plain = u.split(/[?#]/)[0];
-      if (!/\.(png|webp)$/i.test(plain) || /-fit\.(png|webp)$/i.test(plain)) { out.push(u); continue; }
+      if (!/\.(png|webp)$/i.test(plain) || isFramedNow(u)) { out.push(u); continue; }
       try {
-        const res = await fetch(u, { mode: "cors", cache: "no-store" });
-        if (!res.ok) throw new Error("fetch");
-        const blob = await res.blob();
-        const framed = await frameCutout(blob);
-        if (!framed) { skipped++; out.push(u); continue; }
-        out.push(await uploadModelPhoto(new File([framed], "photo", { type: framed.type }), user.id));
+        const url = await reframe(u, user.id);
+        if (!url) { skipped++; out.push(u); continue; }
+        out.push(url);
         changed = true;
         done++;
       } catch {
@@ -87,7 +96,25 @@ async function frameExistingPhotos(media, onProgress) {
     }
     onProgress?.(k + 1, keys.length);
   }
-  return { done, skipped, failed, next };
+  // The colour photos (COLOUR-PHOTO): one row per colour.
+  const nextColours = {};
+  for (const [key, rows] of Object.entries(colours || {})) {
+    for (const r of rows) {
+      if (!r.image_url || isFramedNow(r.image_url)) continue;
+      try {
+        const url = await reframe(r.image_url, user.id);
+        if (!url) { skipped++; continue; }
+        const { data, error } = await supabase.from("new_car_colours").update({ image_url: url })
+          .eq("brand", r.brand).eq("model", r.model).eq("colour", r.colour).select("colour");
+        if (error || !data?.length) { failed++; continue; }
+        (nextColours[key] ||= {})[r.colour] = url;
+        done++;
+      } catch {
+        failed++;
+      }
+    }
+  }
+  return { done, skipped, failed, next, nextColours };
 }
 
 // One model's photos. The first is the cover the cards and the signup picker show;
@@ -372,8 +399,9 @@ export default function NewCarPricesTab() {
   const fitAll = async () => {
     if (fitting && fitting.startsWith("Fitting")) return;
     setFitting("Fitting 0/" + Object.keys(media).length);
-    const r = await frameExistingPhotos(media, (a, b) => setFitting(`Fitting ${a}/${b}`));
+    const r = await frameExistingPhotos(media, colours, (a, b) => setFitting(`Fitting ${a}/${b}`));
     setMedia((m) => ({ ...m, ...r.next }));
+    setColours((c) => Object.fromEntries(Object.entries(c).map(([k, rows]) => [k, rows.map((row) => (r.nextColours[k]?.[row.colour] ? { ...row, image_url: r.nextColours[k][row.colour] } : row))])));
     setFitting(`${r.done} photo${r.done === 1 ? "" : "s"} put on the shared frame` + (r.failed ? `, ${r.failed} could not be read (upload them again)` : "") + ".");
   };
 

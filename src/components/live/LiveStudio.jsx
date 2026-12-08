@@ -4,6 +4,7 @@ import { carLabel, dsrOf, SALARY_SHARE, DSR_TIGHT, shortVariantNames } from '../
 import { cdnImg, imgFallback, isSeeThroughPhoto } from '../../utils/img';
 import { specRows as newCarSpecRows } from '../newcar/NewCarListingInfo';
 import { seeThroughBox } from '../../utils/seeThrough';
+import { carSizeK } from '../../utils/carSize';
 
 // "Drevo Live" studio (LIVE-STUDIO, owner 2026-11-29): the owner's mockup
 // (docs/mockups/live-presenter-redesign) built for real, as an OPTIONAL stage style.
@@ -121,7 +122,8 @@ function HeroCar({ src, desk, alt, fallback, area }) {
   if (!box) return fallback;
   const a = area || (desk ? CAR_AREA.desk : CAR_AREA.phone);
   const ar = (box.w * box.ar) / box.h;
-  const w = ar > a.w / a.h ? a.w : a.h * ar;
+  // CAR-SIZE (2026-12-08): same AREA, not same width (src/utils/carSize.js), so a long low car is not small.
+  const w = Math.min(a.w * carSizeK(ar), a.h * ar);
   const h = w / ar;
   return (
     <span className="ls-carcrop" style={{ left: a.x + (a.w - w) / 2, top: a.y + a.h - h, width: w, height: h }}>
