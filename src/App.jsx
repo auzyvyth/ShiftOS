@@ -1,4 +1,6 @@
-import React, { lazy, Suspense } from "react";
+import React, { Suspense } from "react";
+// Every route loads through lazyRetry: a failed code download is retried before the error screen (src/utils/lazyRetry.js).
+import { lazyRetry as lazy } from "./utils/lazyRetry";
 import { Route, Routes, BrowserRouter as Router, useLocation, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 import { useTranslation } from "react-i18next";
