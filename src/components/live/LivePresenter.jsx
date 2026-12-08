@@ -654,8 +654,17 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // out ("AV dapat 360 camera"). A strip on the photo: no extra height.
   const extras = !basic && variants.length > 1 && variant ? variantExtras(variants, variant) : null;
   const extrasOver = extras?.over ? variantChips[variants.findIndex((v) => v.variant === extras.over)] || extras.over : null;
-  const images = Array.isArray(car?.images) ? car.images.filter(Boolean) : [];
+  // COLOUR-PHOTO (owner, 2026-12-08): a picked colour with its own photo (console > New car prices)
+  // goes first, so both stage looks (Classic + Drevo Live) show the car in that colour. No photo for
+  // that colour = the model's photos as before. Premium only: the palette is empty on the basic presenter.
+  const colourImg = pickedColour?.image_url || null;
+  const carImages = Array.isArray(car?.images) ? car.images.filter(Boolean) : [];
+  const images = colourImg ? [colourImg, ...carImages.filter((u) => u !== colourImg)] : carImages;
   const nImages = images.length;
+  useEffect(() => { if (colourImg) setImgIdx(0); }, [colourImg]);
+  // Every colour photo of the car on screen, ahead of the taps.
+  const colourPhotos = palette.map((r) => r.image_url).filter(Boolean).join(' ');
+  useEffect(() => { if (colourPhotos) colourPhotos.split(' ').forEach(preload); }, [colourPhotos]);
   const stepPhoto = useCallback((d) => {
     if (nImages > 1) setImgIdx((i) => (i + d + nImages) % nImages);
   }, [nImages]);

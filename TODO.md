@@ -70,6 +70,14 @@
 > And before building: confirm what prod actually serves (Vercel deployment
 > with `target: production`), not just that `git status` says clean.
 
+## COLOUR-PHOTO: a photo per colour in the console + Premium Live (owner, 2026-12-08) - built, on the session branch
+- [ ] Apply `20261208a_new_car_colour_photo.sql` after midnight MYT with nobody live (adds `new_car_colours.image_url`). Until then
+  the console "Colours" slots are locked and Live shows no colour photos. Verify: `select column_name from information_schema.columns
+  where table_name='new_car_colours' and column_name='image_url'`.
+- [ ] Owner: upload the Proton colour cut-outs into the slots (console > New car prices > Proton). S70 RS has no colour list in
+  `specs` (no rows yet); Persona is discontinued and was skipped.
+- [ ] Proton colour extra cost is recorded as 0 (none known). If a colour costs more, set `surcharge` on its row.
+
 ## CRM-FLOW-1: make a lead move 1-2-3 (owner, 2026-12-06) - NEXT, audit done, nothing built
 Full findings + fix order: `docs/CRM_FLOW_AUDIT.md`. Owner asked the next agent to work on it. One item per session.
 - [ ] #7 Missed follow-ups: on "This week" + today's agenda, plus a reminder push (48 of 48 follow-up dates overdue, nothing reads them)
