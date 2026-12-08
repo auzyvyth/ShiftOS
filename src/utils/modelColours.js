@@ -16,6 +16,13 @@ export function coloursFor(rows, variantName) {
     .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
 }
 
+// Live (owner, 2026-12-08): when ANY colour of the model has its own photo, drop the colours that have none,
+// since picking one could only show the cover photo (another colour). No photos at all = every colour stays.
+export function withPhotoOnly(rows) {
+  const list = Array.isArray(rows) ? rows : [];
+  return list.some((r) => r && r.image_url) ? list.filter((r) => r && r.image_url) : list;
+}
+
 export const colourKey = (r) => `${r.brand}|${r.model}|${r.colour}`;
 
 // The extra for a colour: the seller's typed number when there is one, else ours.

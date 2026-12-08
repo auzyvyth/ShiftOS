@@ -1,5 +1,5 @@
 // Colour rules for a model's palette. Run: npm run test:colours
-import { coloursFor, colourExtra, colourKey, swatchFor, colourPhoto, colourDot, withColourPhoto } from '../src/utils/modelColours.js';
+import { coloursFor, colourExtra, colourKey, swatchFor, colourPhoto, colourDot, withColourPhoto, withPhotoOnly } from '../src/utils/modelColours.js';
 let pass = 0, fail = 0;
 const is = (name, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) pass++; else { fail++; console.log(`FAIL ${name} - got ${JSON.stringify(got)} want ${JSON.stringify(want)}`); } };
 
@@ -43,5 +43,9 @@ is('table hex wins', colourDot(photoRows, 'Ruby Red', '#000000'), '#9b1c24');
 is('bad hex keeps the guess', colourDot(photoRows, 'Snow White', '#f4f4f2'), '#f4f4f2');
 is('colour photo goes first', withColourPhoto(['a', P, 'b'], P), [P, 'a', 'b']);
 is('no photo keeps the gallery', withColourPhoto(['a', null, 'b'], null), ['a', 'b']);
+const mixed = [{ colour: 'Marble Cream', image_url: 'm' }, { colour: 'Moonstone White', image_url: null }, { colour: 'Jade Green', image_url: 'j' }];
+is('photo-less colour dropped when others have photos', withPhotoOnly(mixed).map((r) => r.colour), ['Marble Cream', 'Jade Green']);
+is('no photos at all keeps every colour', withPhotoOnly([{ colour: 'A' }, { colour: 'B' }]).map((r) => r.colour), ['A', 'B']);
+is('empty stays empty', withPhotoOnly(null), []);
 console.log(`colours: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

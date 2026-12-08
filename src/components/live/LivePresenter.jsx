@@ -22,7 +22,7 @@ import { NCD_TIERS, motorPremium, insuranceRegion, ncdLabel } from '../../utils/
 import { ACCENT_PRESETS, DEFAULT_ACCENT, accentTheme, initialLiveAccent, saveLiveAccent } from '../../utils/liveAccent';
 import { useNewCarInfo, useNewCarInfos, useNewCarVariant, pickNewCarVariant, preloadNewCarInfos } from '../newcar/NewCarListingInfo';
 import { useModelColours } from '../../hooks/useModelColours';
-import { coloursFor, colourExtra, colourKey, swatchFor, loadColourExtras, saveColourExtras } from '../../utils/modelColours';
+import { coloursFor, withPhotoOnly, colourExtra, colourKey, swatchFor, loadColourExtras, saveColourExtras } from '../../utils/modelColours';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { setLiveOpen } from '../../lib/onlinePresence';
 import { cdnImg, imgFallback, isSeeThroughPhoto } from '../../utils/img';
@@ -636,7 +636,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   const [colourExtras, setColourExtras] = useState(() => (embedded ? {} : loadColourExtras()));
   useEffect(() => { if (!embedded) saveColourExtras(colourExtras); }, [colourExtras, embedded]);
   const colourRows = useModelColours(!basic && car?.is_model_card ? car.brand : null, car?.model);
-  const palette = !basic && car?.is_model_card && variant ? coloursFor(colourRows, variant.variant) : [];
+  // A colour with no photo is left out when the model has photos for others (owner, 2026-12-08): picking
+  // it showed the model's cover photo, which is another colour (e.MAS 5 Moonstone White showed Marble Cream).
+  const palette = !basic && car?.is_model_card && variant ? withPhotoOnly(coloursFor(colourRows, variant.variant)) : [];
   const pickedColour = palette.find((r) => r.colour === colourPick[car?.id]) || null;
   const colourPlus = pickedColour ? colourExtra(pickedColour, colourExtras) : 0;
   const shown = car && variant
@@ -1800,10 +1802,13 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-pal-lbl { font-size: clamp(12px, 3.4cqw, 15px); font-weight: 600; color: #4b5563; min-width: 0; overflow-wrap: anywhere; }
         .lp-pal-lbl b { color: #0f1115; font-weight: 800; }
         .lp-pal-lbl em { font-style: normal; font-weight: 800; color: var(--lp-a); font-variant-numeric: tabular-nums; }
-        .lp-desk .lp-ans > .lp-pal { justify-content: center; }
-        /* The dots stay put (owner, 2026-12-08): the colour's name sits on its own line under them, so a long
-           name never pushes the centred dots left. */
-        .lp-desk .lp-ans > .lp-pal .lp-pal-lbl { flex-basis: 100%; text-align: center; }
+        /* Desktop: the colours sit in the empty strip LEFT of the centred answer (owner, 2026-12-08: as their own
+           row they pushed Total + Interest below the screen). Out of the flow, so they add no height; the dots
+           are a fixed grid with the name under them, so a long name never moves a dot. */
+        .lp-desk .lp-ans { position: relative; }
+        .lp-desk .lp-ans > .lp-pal { position: absolute; top: 0; right: calc(100% + 14px); width: 26%; flex-direction: column; align-items: flex-start; gap: 8px; }
+        .lp-desk .lp-ans > .lp-pal .lp-pal-dots { display: grid; grid-template-columns: repeat(3, 30px); gap: 10px; }
+        .lp-desk .lp-ans > .lp-pal .lp-pal-lbl { font-size: 13px; line-height: 1.3; }
         .lp-vchips button { min-height: 30px; padding: 3px 10px; border-radius: 8px; border: 1.5px solid #E5E7EB; background: #fff; color: #111827; font: inherit; font-size: clamp(12px, 3.4cqw, 15px); font-weight: 700; line-height: 1.15; cursor: pointer; }
         .lp-vchips button[aria-pressed="true"] { background: var(--lp-a); border-color: var(--lp-a); color: #fff; }
         .lp-vchips button:disabled { border: 1px dashed rgba(0,0,0,.18); background: transparent; color: #9ca3af; text-decoration: line-through; font-weight: 600; cursor: default; }
