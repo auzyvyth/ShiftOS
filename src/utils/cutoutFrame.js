@@ -4,19 +4,23 @@
 // empty margin; drawn as they came, one car was big and the next small ("looks ganjil").
 //
 // The frame: a 4:3 canvas (cards crop to 4:3, so nothing is cut off), the car cropped to its own
-// outline, scaled to the SAME width (or less when it would be too tall), centred, tyres standing
-// on the same floor line. Only see-through photos are touched: a photo with a background is
-// returned as it was (null).
+// outline, scaled to the SAME AREA (CAR-SIZE, src/utils/carSize.js: a long car wider, a tall car
+// narrower; it was the same width, which made low cars look small), centred, tyres standing on the
+// same floor line. Only see-through photos are touched: a photo with a background is returned as it
+// was (null).
+
+import { carSizeK } from './carSize.js';
 
 export const FRAME_W = 1200;
 export const FRAME_H = 900;
-export const CAR_MAX_W = 0.86;   // of the frame width
+export const CAR_MAX_W = 0.94;   // of the frame width, for the longest car shape (REF_AR); was 0.86
 export const CAR_MAX_H = 0.62;   // of the frame height (a tall SUV gives way, never overflows)
 export const FLOOR = 0.82;       // the tyres' line, from the top
 
 // box = the car's opaque box in source pixels {x, y, w, h}. Returns where to draw it on the frame.
 export function frameRect(box) {
-  const s = Math.min((FRAME_W * CAR_MAX_W) / box.w, (FRAME_H * CAR_MAX_H) / box.h);
+  const k = carSizeK(box.w / box.h);
+  const s = Math.min((FRAME_W * CAR_MAX_W * k) / box.w, (FRAME_H * CAR_MAX_H) / box.h);
   const w = box.w * s;
   const h = box.h * s;
   return { x: (FRAME_W - w) / 2, y: FRAME_H * FLOOR - h, w, h, scale: s };

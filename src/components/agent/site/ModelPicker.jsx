@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { cdnImg } from '../../../utils/img';
 import { seeThroughBox } from '../../../utils/seeThrough';
+import { carSizeK } from '../../../utils/carSize';
 import { colourSwatch } from '../../../utils/newCars';
 import { pageCalc } from '../../../utils/pageCalc';
 import { modelNote, modelRm as rm } from '../../../utils/modelPick';
@@ -8,6 +9,8 @@ import { groupBrands, fromPrice, variantLine, stageTag, orderSpecs } from '../..
 import { LOGOS } from '../../../config/brandLogos';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useNewCarInfo, useNewCarVariant, useNewCarInfos, specRows } from '../../newcar/NewCarListingInfo';
+import { useModelColours } from '../../../hooks/useModelColours';
+import { colourDot, colourPhoto, withColourPhoto } from '../../../utils/modelColours';
 import ModelHelper from './ModelHelper';
 
 // The vehicle configurator on a Premium advisor page (CONFIG-1, owner 2026-11-26: a manufacturer's
@@ -15,8 +18,9 @@ import ModelHelper from './ModelHelper';
 // (price, colour, variant, specs, ask). Same data the car page uses: the seller's model cards and the
 // brand price list through useNewCarInfo / useNewCarVariant, so a price here is the price there, and
 // a variant picked here is the one the car page shows. Rules in src/utils/configurator.js.
-// Honest by design: one photo set per MODEL is all we hold, so a colour changes the swatch, its name
-// and the words of the ask, never the photo, and the panel says so. Colours only show where the brand
+// Honest by design: a colour with its own photo (console > New car prices, new_car_colours.image_url) puts
+// that photo first on the stage (COLOUR-PHOTO, owner 2026-12-08); a colour without one changes only the
+// swatch, its name and the words of the ask, and the panel says so. Colours only show where the brand
 // list names them (Proton, Perodua, BYD today). Prices are the brand's list price for the seller's zone.
 
 const carName = (c) => [c?.brand, c?.model].filter(Boolean).join(' ');
@@ -40,7 +44,7 @@ function Photo({ src, alt, w, q, className, eager, raw }) {
 // STAGE-FIT (owner, 2026-11-26: "why's the HR-V so large"): a cut-out is cropped to the car's own
 // outline (seeThroughBox) and stood on the floor shadow at one size (CSS .cfg-fit), so how much empty
 // space the photo file has never changes the car's size or makes it float. A photo with a background
-// keeps the old centred look.
+// keeps the old centred look. CAR-SIZE (2026-12-08): same area, not same width (src/utils/carSize.js).
 function StageCar({ src, alt }) {
   const [box, setBox] = useState(undefined); // undefined = checking, null = not a cut-out
   useEffect(() => {
@@ -54,7 +58,7 @@ function StageCar({ src, alt }) {
   if (box === undefined) return <div className="cfg-car cfg-car--wait">{direct && <img src={measured(src)} alt="" crossOrigin="anonymous" decoding="async" style={{ display: 'none' }} />}</div>;
   if (!box) return <div className="cfg-car"><Photo src={src} alt={alt} w={1280} q={80} eager raw /></div>;
   return (
-    <div className="cfg-fit" style={{ '--car-ar': ((box.w * box.ar) / box.h).toFixed(4) }}>
+    <div className="cfg-fit" style={{ '--car-ar': ((box.w * box.ar) / box.h).toFixed(4), '--car-k': carSizeK((box.w * box.ar) / box.h).toFixed(4) }}>
       <span className="cfg-crop">
         <img src={direct ? measured(src) : cdnImg(src, 1280, 80)} alt={alt} crossOrigin={direct ? 'anonymous' : undefined} decoding="async"
           style={{ width: `${(100 / box.w).toFixed(3)}%`, height: `${(100 / box.h).toFixed(3)}%`, left: `${(-box.x / box.w * 100).toFixed(3)}%`, top: `${(-box.y / box.h * 100).toFixed(3)}%` }} />
@@ -68,9 +72,15 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
   const { variants, current, choose } = useNewCarVariant(car.id, raw);
   const [colourPick, setColourPick] = useState(null);
   const [shot, setShot] = useState(0);
-  const photos = Array.isArray(car.images) ? car.images.filter(Boolean) : [];
   const colours = Array.isArray(current?.specs?.colours) ? current.specs.colours.filter((x) => typeof x === 'string' && x.trim()) : [];
   const colour = colours.includes(colourPick) ? colourPick : null;
+  const colourRows = useModelColours(colours.length ? car.brand : null, car.model);
+  const colourImg = colourPhoto(colourRows, colour);
+  const photos = withColourPhoto(car.images, colourImg);
+  const anyColourPhoto = colours.some((c) => colourPhoto(colourRows, c));
+  // A new colour photo goes first, so the stage jumps back to it.
+  useEffect(() => { if (colourImg) setShot(0); }, [colourImg]);
+  const at = Math.max(0, Math.min(shot, photos.length - 1));
   const price = Number(current?.price) || Number(car.selling_price) || 0;
   const calc = price > 0 ? pageCalc({ ...car, selling_price: price }, { depositPct: 0.1, years: 7 }) : null;
   const info = current ? { ...(raw || {}), ...current, specs: current.specs || {} } : raw;
@@ -85,12 +95,12 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
       <div className="cfg-stage">
         <span className="cfg-mark" aria-hidden="true" style={{ '--n': Math.max(4, String(car.model || '').length) }}>{car.model}</span>
         {tag && <span className="cfg-tag">{tag}</span>}
-        <StageCar key={`${car.id}:${shot}`} src={photos[shot]} alt={name} />
+        <StageCar key={`${car.id}:${photos[at]}`} src={photos[at]} alt={name} />
         <span className="cfg-floor" aria-hidden="true" />
         {photos.length > 1 && (
           <div className="cfg-shots" role="group" aria-label="Photos">
             {photos.slice(0, 6).map((u, i) => (
-              <button key={u} type="button" aria-pressed={i === shot} aria-label={`Photo ${i + 1} of ${photos.length}`} onClick={() => setShot(i)}>
+              <button key={u} type="button" aria-pressed={i === at} aria-label={`Photo ${i + 1} of ${photos.length}`} onClick={() => setShot(i)}>
                 <Photo src={u} alt="" w={160} q={60} />
               </button>
             ))}
@@ -114,10 +124,11 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
             <div className="cfg-cols" role="radiogroup" aria-label="Colour">
               {colours.map((c) => (
                 <button key={c} type="button" role="radio" aria-checked={c === colour} aria-label={c} title={c} className="cfg-col"
-                  onClick={() => setColourPick(c === colour ? null : c)}><i style={{ background: colourSwatch(c) }} /></button>
+                  onClick={() => setColourPick(c === colour ? null : c)}><i style={{ background: colourDot(colourRows, c, colourSwatch(c)) }} /></button>
               ))}
             </div>
-            <p className="cfg-fine">Colours offered for this variant, from the brand's list. The photo shows one colour.</p>
+            <p className="cfg-fine">Colours offered for this variant, from the brand's list.{' '}
+              {colourImg ? `The photo shows ${colour}.` : colour && anyColourPhoto ? `No photo of ${colour} yet.` : anyColourPhoto ? 'Tap a colour to see it.' : 'The photo shows one colour.'}</p>
           </div>
         )}
 
@@ -360,7 +371,7 @@ function ConfigStyle() {
       .cfg-car img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 22px 24px rgba(0,0,0,.22)); }
       /* A cut-out: the car's own outline, ONE width (or less when tall), tyres on the floor shadow. */
       .cfg-stage { container-type: size; }
-      .cfg-fit { position: absolute; z-index: 1; left: 50%; bottom: calc(13% + 13px); translate: -50% 0; width: min(78cqw, calc(60cqh * var(--car-ar)));
+      .cfg-fit { position: absolute; z-index: 1; left: 50%; bottom: calc(13% + 13px); translate: -50% 0; width: min(calc(78cqw * var(--car-k, 1)), calc(60cqh * var(--car-ar)));
         aspect-ratio: var(--car-ar); animation: cfg-in .5s cubic-bezier(.2,.7,.2,1) both; }
       .cfg-crop { position: absolute; inset: 0; overflow: hidden; filter: drop-shadow(0 22px 24px rgba(0,0,0,.22)); }
       .cfg-crop img { position: absolute; max-width: none; pointer-events: none; }

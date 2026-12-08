@@ -2432,6 +2432,23 @@
       "btnNotReceived": "Belum terima",
       "settle": "Selesaikan dengan pengedar di WhatsApp",
       "chaseMsg": "Hi, saya belum terima komisen untuk {{car}} lagi. Boleh kita selesaikan?"
+    },
+    "drevoLeads": {
+      "title": "Pembeli dari Drevo",
+      "sub": "Masuk melalui Drevo pada {{month}}. Lead yang anda tambah sendiri tidak dikira.",
+      "buyers_one": "pembeli bulan ini",
+      "buyers_other": "pembeli bulan ini",
+      "won_one": "{{count}} sudah beli",
+      "won_other": "{{count}} sudah beli",
+      "compare": "{{month}} setakat tarikh ini: {{n}} · sepanjang {{month}}: {{total}}",
+      "askedAbout": "Kereta yang ditanya",
+      "none": "Belum ada pembeli bulan ini. Kongsi link halaman anda untuk menarik mereka.",
+      "ch": {
+        "whatsapp": "WhatsApp",
+        "chat": "Chat",
+        "enquiry": "Borang pertanyaan",
+        "find_me": "Cari untuk saya"
+      }
     }
   },
   "availability": {
@@ -4104,6 +4121,8 @@
     "thisSeller": "Seller ini",
     "salesAdvisor": "penasihat jualan",
     "verifiedByDrevo": "Disahkan oleh Drevo",
+    "colour": "Warna",
+    "chooseColour": "Pilih satu",
     "coloursForThisVariant": "Warna untuk varian ini:",
     "howBuyingNewWorks": "Cara membeli kereta baru",
     "newBrand": "{{brand}} Baru",
@@ -6571,5 +6590,19 @@
       "where": "Kereta ada dengan penjual di seluruh Malaysia, dan setiap kereta tunjuk negerinya. Beritahu saya negeri, contohnya \"di Selangor\".",
       "warranty": "Waranti dan pemeriksaan bergantung pada setiap penjual. Tanya penjual dari halaman kereta, atau mesej pasukan kami."
     }
+  },
+  "locationGate": {
+    "title": "Di mana showroom anda?",
+    "body": "Pilih negeri dan bandar showroom atau pusat jualan tempat anda menjual, bukan rumah anda. Pembeli yang berdekatan akan jumpa anda.",
+    "bodyAdvisor": "Pilih negeri dan bandar showroom atau cawangan tempat anda menjual, bukan rumah anda. Pembeli yang berdekatan akan jumpa anda, dan negeri menentukan senarai harga yang dipaparkan pada kereta anda.",
+    "state": "Negeri showroom",
+    "city": "Bandar showroom",
+    "pickState": "Pilih negeri",
+    "pickCity": "Pilih bandar",
+    "stateFirst": "Pilih negeri dahulu",
+    "save": "Simpan",
+    "saving": "Menyimpan...",
+    "saveError": "Tidak dapat simpan. Semak sambungan anda dan cuba lagi.",
+    "note": "Anda boleh tukar kemudian di Tetapan."
   }
 }

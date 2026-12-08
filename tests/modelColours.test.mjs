@@ -1,5 +1,5 @@
 // Colour rules for a model's palette. Run: npm run test:colours
-import { coloursFor, colourExtra, colourKey, swatchFor } from '../src/utils/modelColours.js';
+import { coloursFor, colourExtra, colourKey, swatchFor, colourPhoto, colourDot, withColourPhoto, withPhotoOnly } from '../src/utils/modelColours.js';
 let pass = 0, fail = 0;
 const is = (name, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) pass++; else { fail++; console.log(`FAIL ${name} - got ${JSON.stringify(got)} want ${JSON.stringify(want)}`); } };
 
@@ -32,5 +32,20 @@ is('exact hex wins', swatchFor('Platinum White Pearl', '#ffffff'), '#ffffff');
 is('white word', swatchFor('Platinum White Pearl'), '#f1f1ee');
 is('red word', swatchFor('Blazing Red Pearl'), '#b3131b');
 is('unknown name still draws something', typeof swatchFor('Zorp'), 'string');
+// COLOUR-PHOTO on the buyer pages: photo + hex looked up by name.
+const P = 'https://x/s70-red.webp';
+const photoRows = [{ ...B, colour: 'Ruby Red', hex: '#9b1c24', image_url: P }, { ...B, colour: 'Snow White', hex: 'bad', image_url: null }];
+is('name match ignores case and spaces', colourPhoto(photoRows, '  ruby  RED '), P);
+is('no photo = null', colourPhoto(photoRows, 'Snow White'), null);
+is('unknown colour = null', colourPhoto(photoRows, 'Jade Green'), null);
+is('no rows = null', colourPhoto(null, 'Ruby Red'), null);
+is('table hex wins', colourDot(photoRows, 'Ruby Red', '#000000'), '#9b1c24');
+is('bad hex keeps the guess', colourDot(photoRows, 'Snow White', '#f4f4f2'), '#f4f4f2');
+is('colour photo goes first', withColourPhoto(['a', P, 'b'], P), [P, 'a', 'b']);
+is('no photo keeps the gallery', withColourPhoto(['a', null, 'b'], null), ['a', 'b']);
+const mixed = [{ colour: 'Marble Cream', image_url: 'm' }, { colour: 'Moonstone White', image_url: null }, { colour: 'Jade Green', image_url: 'j' }];
+is('photo-less colour dropped when others have photos', withPhotoOnly(mixed).map((r) => r.colour), ['Marble Cream', 'Jade Green']);
+is('no photos at all keeps every colour', withPhotoOnly([{ colour: 'A' }, { colour: 'B' }]).map((r) => r.colour), ['A', 'B']);
+is('empty stays empty', withPhotoOnly(null), []);
 console.log(`colours: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

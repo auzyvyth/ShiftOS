@@ -22,11 +22,12 @@ import { NCD_TIERS, motorPremium, insuranceRegion, ncdLabel } from '../../utils/
 import { ACCENT_PRESETS, DEFAULT_ACCENT, accentTheme, initialLiveAccent, saveLiveAccent } from '../../utils/liveAccent';
 import { useNewCarInfo, useNewCarInfos, useNewCarVariant, pickNewCarVariant, preloadNewCarInfos } from '../newcar/NewCarListingInfo';
 import { useModelColours } from '../../hooks/useModelColours';
-import { coloursFor, colourExtra, colourKey, swatchFor, loadColourExtras, saveColourExtras } from '../../utils/modelColours';
+import { coloursFor, withPhotoOnly, colourExtra, colourKey, swatchFor, loadColourExtras, saveColourExtras } from '../../utils/modelColours';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { setLiveOpen } from '../../lib/onlinePresence';
 import { cdnImg, imgFallback, isSeeThroughPhoto } from '../../utils/img';
 import { seeThroughBox } from '../../utils/seeThrough';
+import { carSizeK } from '../../utils/carSize';
 import { SITE_URL } from '../../config/site';
 import { runInviteShare } from '../referral/InviteStrip';
 import LiveStudio from './LiveStudio';
@@ -141,6 +142,11 @@ const preload = (u) => {
 // empty margin, so drawn whole the car filled about half the box. Cut-outs are cropped to the car's
 // outline and fitted to the box with a margin on every side (CSS .lp-fit), so the car is one size
 // whatever the file's empty space is. A photo with a background keeps the plain contain fit.
+// CAR-SIZE (2026-12-08): same AREA, not same width, so a long low car (S70 RS) is not drawn small.
+const carVars = (box) => {
+  const ar = (box.w * box.ar) / box.h;
+  return { '--car-ar': ar.toFixed(4), '--car-k': carSizeK(ar).toFixed(4) };
+};
 function PhotoFit({ src, alt, onError }) {
   const [box, setBox] = useState(null);
   useEffect(() => {
@@ -152,7 +158,7 @@ function PhotoFit({ src, alt, onError }) {
   const url = photoUrl(src);
   if (!box) return <img key={src} src={url} alt={alt} decoding="async" onError={onError} />;
   return (
-    <span className="lp-fit" style={{ '--car-ar': ((box.w * box.ar) / box.h).toFixed(4) }}>
+    <span className="lp-fit" style={carVars(box)}>
       <img key={src} src={url} alt={alt} decoding="async" onError={onError}
         style={{ width: `${(100 / box.w).toFixed(3)}%`, height: `${(100 / box.h).toFixed(3)}%`, left: `${(-box.x / box.w * 100).toFixed(3)}%`, top: `${(-box.y / box.h * 100).toFixed(3)}%` }} />
     </span>
@@ -636,7 +642,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   const [colourExtras, setColourExtras] = useState(() => (embedded ? {} : loadColourExtras()));
   useEffect(() => { if (!embedded) saveColourExtras(colourExtras); }, [colourExtras, embedded]);
   const colourRows = useModelColours(!basic && car?.is_model_card ? car.brand : null, car?.model);
-  const palette = !basic && car?.is_model_card && variant ? coloursFor(colourRows, variant.variant) : [];
+  // A colour with no photo is left out when the model has photos for others (owner, 2026-12-08): picking
+  // it showed the model's cover photo, which is another colour (e.MAS 5 Moonstone White showed Marble Cream).
+  const palette = !basic && car?.is_model_card && variant ? withPhotoOnly(coloursFor(colourRows, variant.variant)) : [];
   const pickedColour = palette.find((r) => r.colour === colourPick[car?.id]) || null;
   const colourPlus = pickedColour ? colourExtra(pickedColour, colourExtras) : 0;
   const shown = car && variant
@@ -654,8 +662,17 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // out ("AV dapat 360 camera"). A strip on the photo: no extra height.
   const extras = !basic && variants.length > 1 && variant ? variantExtras(variants, variant) : null;
   const extrasOver = extras?.over ? variantChips[variants.findIndex((v) => v.variant === extras.over)] || extras.over : null;
-  const images = Array.isArray(car?.images) ? car.images.filter(Boolean) : [];
+  // COLOUR-PHOTO (owner, 2026-12-08): a picked colour with its own photo (console > New car prices)
+  // goes first, so both stage looks (Classic + Drevo Live) show the car in that colour. No photo for
+  // that colour = the model's photos as before. Premium only: the palette is empty on the basic presenter.
+  const colourImg = pickedColour?.image_url || null;
+  const carImages = Array.isArray(car?.images) ? car.images.filter(Boolean) : [];
+  const images = colourImg ? [colourImg, ...carImages.filter((u) => u !== colourImg)] : carImages;
   const nImages = images.length;
+  useEffect(() => { if (colourImg) setImgIdx(0); }, [colourImg]);
+  // Every colour photo of the car on screen, ahead of the taps.
+  const colourPhotos = palette.map((r) => r.image_url).filter(Boolean).join(' ');
+  useEffect(() => { if (colourPhotos) colourPhotos.split(' ').forEach(preload); }, [colourPhotos]);
   const stepPhoto = useCallback((d) => {
     if (nImages > 1) setImgIdx((i) => (i + d + nImages) % nImages);
   }, [nImages]);
@@ -1475,7 +1492,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-photo img { animation: lp-drift 9s cubic-bezier(.25,.1,.25,1) both; transform-origin: 50% 55%; }
         /* LIVE-FIT: a cut-out cropped to the car's outline, centred with 8% each side and 10% top and bottom. */
         .lp-photo { container-type: size; }
-        .lp-photo .lp-fit { position: absolute; left: 50%; top: 50%; translate: -50% -50%; aspect-ratio: var(--car-ar); width: min(84cqw, calc(80cqh * var(--car-ar))); overflow: hidden; animation: lp-drift 9s cubic-bezier(.25,.1,.25,1) both; transform-origin: 50% 55%; }
+        .lp-photo .lp-fit { position: absolute; left: 50%; top: 50%; translate: -50% -50%; aspect-ratio: var(--car-ar); width: min(calc(84cqw * var(--car-k, 1)), calc(80cqh * var(--car-ar))); overflow: hidden; animation: lp-drift 9s cubic-bezier(.25,.1,.25,1) both; transform-origin: 50% 55%; }
         .lp-photo .lp-fit img { position: absolute; inset: auto; max-width: none; padding: 0; animation: none; object-fit: fill; }
         @keyframes lp-drift { from { transform: scale(1); } to { transform: scale(.97); } }
         /* A new car slides in from the side the seller went (one move, ~0.45s),
@@ -1791,7 +1808,15 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-pal-lbl { font-size: clamp(12px, 3.4cqw, 15px); font-weight: 600; color: #4b5563; min-width: 0; overflow-wrap: anywhere; }
         .lp-pal-lbl b { color: #0f1115; font-weight: 800; }
         .lp-pal-lbl em { font-style: normal; font-weight: 800; color: var(--lp-a); font-variant-numeric: tabular-nums; }
-        .lp-desk .lp-ans > .lp-pal { justify-content: center; }
+        /* Desktop: the colours sit in the empty space RIGHT of the big monthly (owner, 2026-12-08: as their own
+           row they pushed Total + Interest below the screen). Out of the flow, so they add no height; top is left
+           at auto (where the row would have been) and nudged down level with the price. One row of dots, the
+           name under them, so a long name never moves a dot. */
+        .lp-desk .lp-ans { position: relative; }
+        .lp-desk .lp-ans > .lp-pal { position: absolute; left: 79%; width: 48%; margin-top: 62px; flex-direction: column; align-items: flex-start; gap: 6px; }
+        .lp-desk .lp-ans > .lp-pal .lp-pal-dots { gap: 7px; }
+        .lp-desk .lp-ans > .lp-pal .lp-dot { width: 26px; height: 26px; }
+        .lp-desk .lp-ans > .lp-pal .lp-pal-lbl { font-size: 13px; line-height: 1.3; }
         .lp-vchips button { min-height: 30px; padding: 3px 10px; border-radius: 8px; border: 1.5px solid #E5E7EB; background: #fff; color: #111827; font: inherit; font-size: clamp(12px, 3.4cqw, 15px); font-weight: 700; line-height: 1.15; cursor: pointer; }
         .lp-vchips button[aria-pressed="true"] { background: var(--lp-a); border-color: var(--lp-a); color: #fff; }
         .lp-vchips button:disabled { border: 1px dashed rgba(0,0,0,.18); background: transparent; color: #9ca3af; text-decoration: line-through; font-weight: 600; cursor: default; }

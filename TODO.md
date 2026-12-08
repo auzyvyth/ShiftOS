@@ -70,6 +70,14 @@
 > And before building: confirm what prod actually serves (Vercel deployment
 > with `target: production`), not just that `git status` says clean.
 
+## COLOUR-PHOTO: a photo per colour in the console + Premium Live (owner, 2026-12-08) - built, on the session branch
+- [ ] Apply `20261208a_new_car_colour_photo.sql` after midnight MYT with nobody live (adds `new_car_colours.image_url`). Until then
+  the console "Colours" slots are locked and Live shows no colour photos. Verify: `select column_name from information_schema.columns
+  where table_name='new_car_colours' and column_name='image_url'`.
+- [ ] Owner: upload the Proton colour cut-outs into the slots (console > New car prices > Proton). S70 RS has no colour list in
+  `specs` (no rows yet); Persona is discontinued and was skipped.
+- [ ] Proton colour extra cost is recorded as 0 (none known). If a colour costs more, set `surcharge` on its row.
+
 ## CRM-FLOW-1: make a lead move 1-2-3 (owner, 2026-12-06) - NEXT, audit done, nothing built
 Full findings + fix order: `docs/CRM_FLOW_AUDIT.md`. Owner asked the next agent to work on it. One item per session.
 - [ ] #7 Missed follow-ups: on "This week" + today's agenda, plus a reminder push (48 of 48 follow-up dates overdue, nothing reads them)
@@ -3331,6 +3339,7 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-57: Drevo as lead source for new-car advisors, "own Proton search" (owner 2026-12-07, pasted strategy write-up).** Pitch: sell RM35 as "Drevo brings you customers", not "a CRM". Most of the spine EXISTS: `/new-cars/:brand` (BRAND-HUB), `/new-cars/:brand/:model` (NEWCAR-PAGE: variant + colour, monthly, advisors list), the pick rides into the lead (NEWCAR-PICK), advisor pages `/s/:slug`, per-seller views/taps. Do NOT build the write-up's second URL tree (`/proton/saga/...`): it would duplicate the hubs and split ranking. Gap (2) BUILT 2026-12-07 as LEADPROOF-1 (docs/FEATURES.md), Premium only, on the session branch. Real gaps: (1) a STATE filter on a model's advisor list + `/new-cars/:brand/:model/:state` pages, only where 2+ advisors with a live card sit in that state (never an empty page); (2) "leads from Drevo this month" proof on the advisor's dashboard, by source page; (3) a monthly per-advisor report push. Supply on 2026-12-07: Proton 10 advisors (all with a live card; KL / Penang / Selangor + unset), Perodua 2, Jaecoo 2, Honda 1, Toyota 1 (no card). Variant pages + "paid placement" not advised: variants are chips on the model page (thin duplicate pages), and pay-to-rank breaks the "sort by Near, never filter" rule. Not scheduled.
 - **IDEA-56: automatic dealer workflow, not a manual DMS (owner 2026-12-06, from the Chew Used Car pilot plan).**
   Why: the dealer dashboard records work staff still do by hand. Idea = Drevo does the repeat work around a sale (enquiry intake,
   answers from live stock, viewing booking, handover checklist chasing, ad content) and a person only does the human parts.

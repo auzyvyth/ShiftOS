@@ -2443,6 +2443,23 @@
       "btnNotReceived": "Not received",
       "settle": "Settle with the dealer on WhatsApp",
       "chaseMsg": "Hi, I have not received the commission for {{car}} yet. Can we settle it?"
+    },
+    "drevoLeads": {
+      "title": "Buyers from Drevo",
+      "sub": "Came in through Drevo in {{month}}. Leads you added yourself are not counted.",
+      "buyers_one": "buyer this month",
+      "buyers_other": "buyers this month",
+      "won_one": "{{count}} already bought",
+      "won_other": "{{count}} already bought",
+      "compare": "{{month}} by this date: {{n}} · all of {{month}}: {{total}}",
+      "askedAbout": "What they asked about",
+      "none": "No buyer yet this month. Share your page link to bring them in.",
+      "ch": {
+        "whatsapp": "WhatsApp",
+        "chat": "Chat",
+        "enquiry": "Enquiry form",
+        "find_me": "Find me"
+      }
     }
   },
   "availability": {
@@ -4087,6 +4104,8 @@
     "thisSeller": "This seller",
     "salesAdvisor": "sales advisor",
     "verifiedByDrevo": "Verified by Drevo",
+    "colour": "Colour",
+    "chooseColour": "Choose one",
     "coloursForThisVariant": "Colours for this variant:",
     "howBuyingNewWorks": "How buying new works",
     "newBrand": "New {{brand}}",
@@ -6566,5 +6585,19 @@
       "where": "The cars are with sellers all over Malaysia, and each car shows its state. Tell me a state, like \"in Selangor\".",
       "warranty": "Warranty and inspection depend on each seller. Ask the seller from the car's page, or message our team."
     }
+  },
+  "locationGate": {
+    "title": "Where is your dealership?",
+    "body": "Pick the state and town of the dealership or showroom you sell from, not your home. Buyers near it will find you.",
+    "bodyAdvisor": "Pick the state and town of the dealership or branch you sell from, not your home. Buyers near it will find you, and the state sets which price list your cars show.",
+    "state": "Dealership state",
+    "city": "Dealership town",
+    "pickState": "Pick the state",
+    "pickCity": "Pick the town",
+    "stateFirst": "Pick a state first",
+    "save": "Save",
+    "saving": "Saving...",
+    "saveError": "Could not save. Check your connection and try again.",
+    "note": "You can change it later in Settings."
   }
 }

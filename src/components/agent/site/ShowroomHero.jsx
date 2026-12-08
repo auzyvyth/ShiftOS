@@ -45,12 +45,14 @@ const CSS = `
 .sr-stage { position: relative; order: 1; height: clamp(300px, 80vw, 360px); margin: 6px -18px 18px; }
 .sr-title { position: absolute; z-index: 1; left: 18px; top: 6px; max-width: 70%; pointer-events: none; }
 .sr-title span { display: flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: .38em; font-weight: 700; font-style: italic; text-transform: uppercase; color: rgba(255,255,255,.85); }
-.sr-title span img { width: 30px; height: auto; letter-spacing: 0; }
+.sr-title span img { height: 40px; width: auto; max-width: 96px; object-fit: contain; letter-spacing: 0; }
 .sr .sr-title b { display: block; margin-top: 2px; color: #fff; font: italic 900 clamp(48px, 15vw, 72px)/.92 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.03em; overflow-wrap: anywhere; text-shadow: 0 6px 30px rgba(0,0,0,.45); }
+/* A long model name (City Hatchback) is set smaller so it never breaks mid-word under the car. */
+.sr .sr-title b.long { font-size: clamp(36px, 10vw, 48px); }
 .sr-title em { display: block; margin-top: 16px; font-style: normal; font-size: 14px; color: rgba(255,255,255,.65); }
 .sr-ghost { position: absolute; z-index: 0; left: 0; right: 0; top: 70px; text-align: center; font: italic 900 clamp(110px, 38vw, 190px)/1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.05); white-space: nowrap; overflow: hidden; pointer-events: none; user-select: none; }
-/* Phone: the car's front edge sits 95px in from the left and its tyres 65px above the stage's bottom (owner's marks, 2026-11-29). */
-.sr-car { position: absolute; z-index: 2; left: 95px; right: 14px; top: 50px; bottom: 65px; display: flex; align-items: flex-end; justify-content: center; animation: sr-in .5s ease both; }
+/* Phone: the car is centred between the two arrows (38px each, 10px in), tyres 65px above the stage's bottom (owner, 2026-12-07: it sat under the Next arrow). */
+.sr-car { position: absolute; z-index: 2; left: 54px; right: 54px; top: 50px; bottom: 65px; display: flex; align-items: flex-end; justify-content: center; animation: sr-in .5s ease both; }
 .sr-car svg, .sr-car img { width: 100%; height: 100%; display: block; overflow: hidden; filter: drop-shadow(0 26px 24px rgba(0,0,0,.6)); }
 .sr-car img { object-fit: contain; object-position: 50% 100%; }
 @keyframes sr-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
@@ -77,7 +79,7 @@ const CSS = `
 .sr-tabs button[aria-pressed="true"] { color: #fff; font-weight: 600; }
 .sr-tabs button[aria-pressed="true"]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--ap-a, #dc2626); }
 @media (min-width: 900px) {
-  .sr-in { grid-template-columns: minmax(0, 500px) minmax(0, 1fr); column-gap: 24px; padding: 84px 54px 0; min-height: 560px; align-items: center; }
+  .sr-in { grid-template-columns: minmax(0, 500px) minmax(0, 1fr); column-gap: 24px; padding: 52px 54px 0; min-height: 480px; align-items: center; }
   .sr-av { width: 128px; height: 128px; } .sr-av > i { font-size: 52px; } .sr-av svg { width: 34px; height: 34px; }
   .sr-id { gap: 22px; }
   .sr .sr-name { font-size: clamp(46px, 4.4vw, 64px); }
@@ -90,22 +92,23 @@ const CSS = `
   .sr-text { display: block; grid-column: 1; grid-row: 1; }
   .sr-tiles, .sr-meta, .sr-cta { order: 0; }
   .sr-tiles { margin-top: 30px; }
-  .sr-stage { order: 0; grid-column: 2; grid-row: 1; height: 540px; margin: 0; }
-  .sr-title { left: 4px; top: 14px; } .sr-title em { margin-top: 36px; font-size: 15px; } .sr-title span { font-size: 18px; } .sr-title span img { width: 42px; }
+  .sr-stage { order: 0; grid-column: 2; grid-row: 1; height: 480px; margin: 0; }
+  .sr-title { left: 4px; top: 14px; } .sr-title em { margin-top: 36px; font-size: 15px; } .sr-title span { font-size: 18px; } .sr-title span img { height: 60px; max-width: 140px; }
   .sr .sr-title b { font-size: clamp(84px, 8vw, 124px); }
-  .sr-ghost { top: 150px; font-size: clamp(180px, 17vw, 280px); }
-  .sr-car { inset: 110px 100px 96px 240px; }
-  .sr-floor { bottom: 90px; left: 24%; right: 4%; }
+  .sr .sr-title b.long { font-size: clamp(52px, 4.6vw, 72px); }
+  .sr-ghost { top: 120px; font-size: clamp(180px, 17vw, 280px); }
+  .sr-car { inset: 78px 20px 82px 170px; }
+  .sr-floor { bottom: 76px; left: 24%; right: 4%; }
   .sr-arrow { top: 50%; width: 52px; height: 52px; } .sr-arrow.p { left: 0; } .sr-arrow.n { right: -44px; }
-  .sr-dots { bottom: 104px; }
+  .sr-dots { bottom: 60px; }
   .sr-price { left: 4px; bottom: 6px; } .sr-price small { font-size: 19px; } .sr-price b { font-size: 52px; }
   .sr-facts { display: flex; position: absolute; z-index: 3; right: 6px; bottom: 8px; }
   .sr-facts div { padding: 0 30px; text-align: center; border-left: 1px solid rgba(255,255,255,.1); }
   .sr-facts div:first-child { border-left: 0; }
   .sr-facts b { display: block; font-size: 18px; font-weight: 600; }
   .sr-facts span { display: block; margin-top: 6px; font-size: 16px; color: rgba(255,255,255,.62); }
-  .sr-trust { margin: 24px 54px 0; grid-auto-flow: column; grid-auto-columns: 1fr; }
-  .sr-ti { padding: 20px 28px; border-left: 1px solid rgba(255,255,255,.1); }
+  .sr-trust { margin: 14px 54px 0; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .sr-ti { padding: 15px 28px; border-left: 1px solid rgba(255,255,255,.1); }
   .sr-ti:first-child { border-left: 0; }
   .sr-ti svg { width: 38px; height: 38px; } .sr-ti b { font-size: 17px; } .sr-ti small { font-size: 14px; }
   .sr-tabs { margin: 36px 54px 0; padding: 0; } .sr-tabs button { flex: 1; justify-content: center; font-size: 16px; }
@@ -181,7 +184,7 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
             <div className="sr-ghost" aria-hidden="true">{car.model}</div>
             <div className="sr-title" key={`t${car.id}`}>
               <span>{logo && <img src={logo} alt="" />}{car.brand}</span>
-              <b>{car.model}</b>
+              <b className={String(car.model || '').length > 9 ? 'long' : undefined}>{car.model}</b>
               {line && <em>{line}</em>}
             </div>
             <div className="sr-floor" aria-hidden="true" />
