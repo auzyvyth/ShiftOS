@@ -40,7 +40,7 @@ def shrink(k):
     return g
 
 
-def fill_holes(a, max_frac=0.005):
+def fill_holes(a, max_frac=0.005, zone=None):
     """Make see-through spots fully enclosed by the car solid again (gaps between wheel spokes).
     Refuses (changes nothing) when the enclosed area is over max_frac of the car: then a real
     opening may be enclosed, so look at it by hand. Returns (alpha, list of (x, y, px))."""
@@ -49,6 +49,7 @@ def fill_holes(a, max_frac=0.005):
     img = Image.fromarray(np.pad(solid, 1).astype(np.uint8) * 255, 'L').copy()   # copy: floodfill silently does nothing on an array-backed image
     ImageDraw.floodfill(img, (0, 0), 128)                  # everything reachable from outside
     hole = np.asarray(img)[1:-1, 1:-1] == 0
+    if zone is not None: hole &= zone                     # wheels only, never the roof rail
     n = int(hole.sum())
     if not n:
         return a, []
@@ -100,18 +101,22 @@ def cut(photo, mask_path, out_path, roof_rails=False, holes=False, harden=False)
 
     filled = []
     if holes:
-        a, filled = fill_holes(a)
+        # wheels only: the bottom 45% of the car. Higher up, tiny gaps along the roof rail are
+        # also "enclosed", and filling them painted flat grey patches on the rail (e.MAS 7 teal)
+        rows = np.where(a.max(1) > 0.5)[0]
+        zone = np.zeros_like(a, bool); zone[int(rows[0] + 0.55 * (rows[-1] - rows[0])):, :] = True
+        a, filled = fill_holes(a, zone=zone)
         # half see-through spots enclosed by the car (a spoke gap the model was unsure of):
         # same flood fill with a much lower bar for "car", plus anything deep inside the car
         from PIL import ImageDraw
         img = Image.fromarray(np.pad(a > 0.9, 1).astype(np.uint8) * 255, 'L').copy()
         ImageDraw.floodfill(img, (0, 0), 128)
-        enclosed = np.asarray(img)[1:-1, 1:-1] == 0
+        enclosed = (np.asarray(img)[1:-1, 1:-1] == 0) & zone
         if enclosed.sum() > (a > 0.5).sum() * 0.005:
             print('  half see-through enclosed area too big (%d px): not filled' % enclosed.sum())
             enclosed[:] = False
-        inner = (((blur(a, 30) > 0.9) | grow(grow(enclosed))) & (a < 0.98)) | enclosed
-        changed = inner | ((a == 1.0) & (m < 0.5))           # pixels we made solid
+        inner = ((((blur(a, 30) > 0.9) | grow(grow(enclosed))) & (a < 0.98)) | enclosed) & zone
+        changed = inner | ((a == 1.0) & (m < 0.5) & zone)           # pixels we made solid
         a = np.where(inner, 1.0, a)
         # the photo shows the light floor through those gaps: paint them, and the thin light
         # rim round them, the colour of the wheel's other gaps (mid grey brake disc)

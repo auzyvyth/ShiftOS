@@ -6,7 +6,8 @@ The owner rejected the first attempt (a quick pass with the app's own ISNet mode
 was cut off and the edges were messy. Everything below exists because of something that went wrong.
 
 Done since: e.MAS 5 (5 colours, needed step 5 for cream), e.MAS 7 PHEV (6 colours, side view, needed
-`--fill-holes`, and `--harden` on silver + white). Still to do: e.MAS 7, Persona (check `new_car_models` for the current list).
+`--fill-holes`, and `--harden` on silver + white), e.MAS 7 (6 colours, no options needed). Persona is
+discontinued, so the Proton set is complete. A new model: check `new_car_models` for the current list.
 
 ## Rules before you start
 
@@ -78,7 +79,9 @@ do not send it as finished.
   5. Crops to the car.
   Options: `--fill-holes` makes gaps fully enclosed by the car solid and paints them the colour
   of the wheel's other gaps (it prints each filled spot: they should all be in a wheel), and
-  refuses if the enclosed area is too big. `--harden` narrows a soft edge.
+  refuses if the enclosed area is too big. It only works in the bottom 45% of the car: higher up,
+  tiny gaps along the roof rail also count as "enclosed", and filling them painted flat grey
+  patches on the rail. Use it only when the red sheet shows red inside a wheel. `--harden` narrows a soft edge.
 - `check.py`: `sheet.png` shows every cut-out on light, dark and red. `zoom.png` shows close-ups
   on green (rear corner, roof, grille corner, both tyres).
 - `consensus.py`: lines every colour up on the top of the car (always clean), takes the
@@ -119,7 +122,9 @@ do not send it as finished.
 8. **Holes in the wheels** (e.MAS 7 PHEV, side view): two spoke gaps of the rear wheel went
    see-through on every colour, because Proton's photo shows the white floor through them.
    On the red sheet they are red spots inside the wheel. Use `--fill-holes`, then zoom into
-   both wheels on red: no red inside, and no white outline round the painted gaps.
+   both wheels on red: no red inside, and no white outline round the painted gaps. Do NOT use
+   it when the wheels are already solid (e.MAS 7): it has nothing to do there, and before the
+   bottom-45% limit it put grey patches on the roof rail. Look at the roof at 4x on dark after.
 9. **Soft edge on light cars against a light page** (e.MAS 7 PHEV white and silver, rear end):
    the edge fades over 12-18 px against 6-10 on darker colours. Use `--harden` on those colours
    only. Small dark dots that sit at the same spot on EVERY colour (spoiler tip, a sensor by the
