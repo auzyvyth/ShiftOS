@@ -12,6 +12,7 @@
     "lint:warn": "eslint .",
     "start-server": "node server/index.js",
     "test:tour": "node tests/tourPlacement.test.mjs",
+    "test:lazyretry": "node tests/lazyRetry.test.mjs",
     "test:formfocus": "node tests/formFocus.test.mjs",
     "test:dealerschema": "node tests/dealerSchema.test.mjs",
     "test:tradein": "node tests/tradeIn.test.mjs",
