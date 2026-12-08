@@ -79,6 +79,15 @@ const TRACKING_PARAM = /^(utm_\w+|ref|fbclid|gclid|ttclid|igshid|mc_\w+)$/;
 const CRAWLER = /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|telegram|slack|discord|embedly|preview|perplexity|gpt|claude|anthropic|cohere|ia_archiver|google-inspectiontool|googleother|meta-external/i;
 
 function shellRewrite(req, url) {
+  // Crawlers on `/` (2026-12-08): vercel.json's crawler rewrite to api/og never fires for `/`, because
+  // Vercel serves the static index.html before it reads rewrites. So Googlebot got the bare app for the
+  // home page (marketplace AND every dealer storefront) and had to run it; when its renderer held old
+  // code it rendered the error screen (error_logs "reading 'default'", Googlebot, drevo.my/). Send them
+  // to the same crawler page every other route already gets. Other paths have no static file, so the
+  // vercel.json rule reaches them.
+  if (url.pathname === '/' && req.method === 'GET' && CRAWLER.test(req.headers.get('user-agent') || '')) {
+    return new Response(null, { headers: { 'x-middleware-rewrite': new URL('/api/og?path=/', url).toString() } });
+  }
   const page = SHELL_PAGES[url.pathname];
   if (!page || req.method !== 'GET') return null;
   if (storefrontSubdomain(url.hostname)) return null;

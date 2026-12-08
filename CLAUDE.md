@@ -2009,7 +2009,11 @@ catalogue, and the full page (banner, bio, social links, job title, specialisati
   colour, variant rows with what each adds, specs, the seller's note, Ask + Instalment). Same data and variant store as the
   car page (`useNewCarInfo`/`useNewCarVariant`), no second catalogue. We hold ONE photo set per model: a colour changes the
   swatch, its name and the WhatsApp text, never the photo, and the panel says so. Colours only where `new_car_models.specs.colours`
-  has them (Proton, Perodua, BYD; none for Honda, Toyota, Jaecoo). Never add per-colour or AI images to fill the gap.
+  has them (Proton, Perodua, BYD; none for Honda, Toyota, Jaecoo). Never add AI images to fill the gap.
+  **Exception, the Live presenter (COLOUR-PHOTO, owner 2026-12-08):** `new_car_colours.image_url` (migration `20261208a`, QUEUED) =
+  one real photo per colour, uploaded in console > New car prices > "Colours" (a dashed slot per colour). Premium Live (Classic and
+  Drevo Live) puts that photo first when the seller taps the colour; no photo = the model's photos as before. Proton's colour rows
+  were added 2026-12-08 from the spec sheets (extra cost 0 = none recorded, not checked). The configurator above still uses one set.
   **PAGE-SITE 3 (owner, 2026-11-26, the ORGANISATION of a Proton advisor's site, never his words or photos):** new sections
   `handover` (the seller's own handover-day checklist + their handover photo wall), `steps` (their buying stops), `book` (a REAL
   booking through `api/booking.js` with a "visit pass" preview: pending in Bookings, never "booked" before the server says yes,

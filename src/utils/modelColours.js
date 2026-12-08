@@ -16,6 +16,13 @@ export function coloursFor(rows, variantName) {
     .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0));
 }
 
+// Live (owner, 2026-12-08): when ANY colour of the model has its own photo, drop the colours that have none,
+// since picking one could only show the cover photo (another colour). No photos at all = every colour stays.
+export function withPhotoOnly(rows) {
+  const list = Array.isArray(rows) ? rows : [];
+  return list.some((r) => r && r.image_url) ? list.filter((r) => r && r.image_url) : list;
+}
+
 export const colourKey = (r) => `${r.brand}|${r.model}|${r.colour}`;
 
 // The extra for a colour: the seller's typed number when there is one, else ours.
@@ -60,4 +67,26 @@ export function saveColourExtras(map) {
     const keep = Object.fromEntries(Object.entries(map || {}).filter(([, v]) => String(v).trim() !== ''));
     window.localStorage.setItem(COLOUR_EXTRAS_KEY, JSON.stringify(keep));
   } catch { /* storage blocked */ }
+}
+
+// COLOUR-PHOTO on the buyer pages (owner, 2026-12-08): the model picker on a Premium page, the car page
+// and /new-cars/:brand/:model show the colours named on the brand's spec sheet; the photo and exact hex
+// come from new_car_colours, matched by NAME (case and spaces ignored). One lookup, used by all three.
+const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+export function colourRow(rows, name) {
+  const n = norm(name);
+  if (!n || !Array.isArray(rows)) return null;
+  return rows.find((r) => r && r.is_active !== false && norm(r.colour) === n) || null;
+}
+// The table's exact hex when it has one, else the caller's drawn guess.
+export function colourDot(rows, name, guess) {
+  const hex = colourRow(rows, name)?.hex;
+  return typeof hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : guess;
+}
+// The colour's photo, or null.
+export const colourPhoto = (rows, name) => colourRow(rows, name)?.image_url || null;
+// The gallery with the picked colour's photo first (the same rule as Live). No photo = unchanged.
+export function withColourPhoto(images, photo) {
+  const list = Array.isArray(images) ? images.filter(Boolean) : [];
+  return photo ? [photo, ...list.filter((u) => u !== photo)] : list;
 }

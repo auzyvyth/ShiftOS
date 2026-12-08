@@ -7,6 +7,7 @@ import { NEW_CAR_BRANDS, PRICE_ZONES, rm, fmtDate, groupByModel, newModelPath, i
 import { compressListingPhoto, photoExt } from "../../utils/compressImage";
 import { frameCutout } from "../../utils/cutoutFrame";
 import { cdnImg } from "../../utils/img";
+import { swatchFor } from "../../utils/modelColours";
 
 // NEWCAR-1: the one place official new-car prices are typed in.
 //
@@ -38,21 +39,33 @@ const lbl = { display: "block", margin: "0 0 4px", fontSize: 10, fontWeight: 700
 const MAX_MODEL_PHOTOS = 12;
 
 // FRAME-1: a cut-out is redrawn onto the one shared frame before upload (cutoutFrame.js), so
-// every model shows at the same size on every surface. "-fit" in the name = already framed.
+// every model shows at the same size on every surface. "-fit2" in the name = framed with the current
+// rule (CAR-SIZE, 2026-12-08: same area, not same width); "-fit" = the old same-width rule, re-framed
+// by "Same size for all cut-outs". Change the frame rule again = bump this tag.
+const FIT_TAG = "-fit2";
+const isFramedNow = (u) => new RegExp(`${FIT_TAG}\\.(png|webp)$`, "i").test(u.split(/[?#]/)[0]);
 async function uploadModelPhoto(file, userId) {
   const framed = await frameCutout(file);
   const small = framed ? framed : await compressListingPhoto(file);
   // Storage lets a user write only under their own id folder.
-  const path = `${userId}/new-car-models/${Date.now()}-${Math.random().toString(36).slice(2)}${framed ? "-fit" : ""}.${photoExt(small)}`;
+  const path = `${userId}/new-car-models/${Date.now()}-${Math.random().toString(36).slice(2)}${framed ? FIT_TAG : ""}.${photoExt(small)}`;
   const { error: e } = await supabase.storage.from("car-images").upload(path, small, { contentType: small.type || "image/jpeg", cacheControl: "31536000" });
   if (e) throw e;
   return supabase.storage.from("car-images").getPublicUrl(path).data.publicUrl;
 }
 
-// The photos uploaded before FRAME-1: fetch each see-through one, frame it, upload the copy and
-// swap it in (an UPDATE of the media row, so new_car_media_sync moves every card on it).
+// Photos not on the current frame (uploaded before FRAME-1, or framed with the old same-width rule):
+// fetch each see-through one, frame it, upload the copy and swap it in (an UPDATE of the media row, so
+// new_car_media_sync moves every card on it; the colour photos in new_car_colours too).
 // A photo with a background, or one the browser cannot fetch, is left as it is.
-async function frameExistingPhotos(media, onProgress) {
+async function reframe(u, userId) {
+  const res = await fetch(u, { mode: "cors", cache: "no-store" });
+  if (!res.ok) throw new Error("fetch");
+  const framed = await frameCutout(await res.blob());
+  if (!framed) return null;
+  return uploadModelPhoto(new File([framed], "photo", { type: framed.type }), userId);
+}
+async function frameExistingPhotos(media, colours, onProgress) {
   const { data: { user } } = await supabase.auth.getUser();
   let done = 0, skipped = 0, failed = 0;
   const next = {};
@@ -64,14 +77,11 @@ async function frameExistingPhotos(media, onProgress) {
     const out = [];
     for (const u of imgs) {
       const plain = u.split(/[?#]/)[0];
-      if (!/\.(png|webp)$/i.test(plain) || /-fit\.(png|webp)$/i.test(plain)) { out.push(u); continue; }
+      if (!/\.(png|webp)$/i.test(plain) || isFramedNow(u)) { out.push(u); continue; }
       try {
-        const res = await fetch(u, { mode: "cors", cache: "no-store" });
-        if (!res.ok) throw new Error("fetch");
-        const blob = await res.blob();
-        const framed = await frameCutout(blob);
-        if (!framed) { skipped++; out.push(u); continue; }
-        out.push(await uploadModelPhoto(new File([framed], "photo", { type: framed.type }), user.id));
+        const url = await reframe(u, user.id);
+        if (!url) { skipped++; out.push(u); continue; }
+        out.push(url);
         changed = true;
         done++;
       } catch {
@@ -86,7 +96,25 @@ async function frameExistingPhotos(media, onProgress) {
     }
     onProgress?.(k + 1, keys.length);
   }
-  return { done, skipped, failed, next };
+  // The colour photos (COLOUR-PHOTO): one row per colour.
+  const nextColours = {};
+  for (const [key, rows] of Object.entries(colours || {})) {
+    for (const r of rows) {
+      if (!r.image_url || isFramedNow(r.image_url)) continue;
+      try {
+        const url = await reframe(r.image_url, user.id);
+        if (!url) { skipped++; continue; }
+        const { data, error } = await supabase.from("new_car_colours").update({ image_url: url })
+          .eq("brand", r.brand).eq("model", r.model).eq("colour", r.colour).select("colour");
+        if (error || !data?.length) { failed++; continue; }
+        (nextColours[key] ||= {})[r.colour] = url;
+        done++;
+      } catch {
+        failed++;
+      }
+    }
+  }
+  return { done, skipped, failed, next, nextColours };
 }
 
 // One model's photos. The first is the cover the cards and the signup picker show;
@@ -197,6 +225,98 @@ function ModelPhotos({ brand, model, images, onChange }) {
   );
 }
 
+// COLOUR-PHOTO (owner, 2026-12-08): one slot per colour of the model (new_car_colours), a dashed
+// placeholder until a photo is added. The Live presenter (Premium, both looks) shows that photo when
+// the seller taps the colour. A cut-out is framed like the model photos (FRAME-1), so every colour
+// stands at the same size. Needs migration 20261208a (image_url); before it the slots are shown
+// but locked, with the reason under them.
+function ModelColours({ brand, model, rows, photoReady, onChange }) {
+  const fileRef = useRef(null);
+  const [target, setTarget] = useState(null);
+  const [busy, setBusy] = useState(null); // colour being saved
+  const [err, setErr] = useState("");
+  if (!rows.length) {
+    return (
+      <p style={{ margin: 0, padding: "8px 14px", fontSize: 11, color: "#6b7280", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+        Colours: none listed for this model yet.
+      </p>
+    );
+  }
+  const saveUrl = async (colour, url) => {
+    const { data, error: e } = await supabase.from("new_car_colours").update({ image_url: url })
+      .eq("brand", brand).eq("model", model).eq("colour", colour).select("colour");
+    if (e || !data?.length) throw e || new Error("not saved");
+    onChange(colour, url);
+  };
+  const upload = async (file) => {
+    const colour = target;
+    if (!file || !colour) return;
+    setBusy(colour);
+    setErr("");
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      await saveUrl(colour, await uploadModelPhoto(file, user.id));
+    } catch {
+      setErr(`The ${colour} photo did not save. Try again.`);
+    }
+    setBusy(null);
+  };
+  const remove = async (colour) => {
+    setBusy(colour);
+    setErr("");
+    try { await saveUrl(colour, null); } catch { setErr(`Couldn't remove the ${colour} photo. Try again.`); }
+    setBusy(null);
+  };
+  const missing = rows.filter((r) => !r.image_url).length;
+  const slot = { position: "relative", width: 96, aspectRatio: "4 / 3", borderRadius: 7, overflow: "hidden", flexShrink: 0, padding: 0, fontFamily: "inherit" };
+  return (
+    <div style={{ padding: "8px 14px 10px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+      <p style={{ ...lbl, margin: "0 0 6px" }}>Colours ({rows.length - missing}/{rows.length} with a photo)</p>
+      <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 2 }}>
+        {rows.map((r) => {
+          const dot = <span style={{ width: 10, height: 10, marginTop: 1, borderRadius: 999, flexShrink: 0, background: swatchFor(r.colour, r.hex), boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.25)" }} />;
+          const saving = busy === r.colour;
+          return (
+            <div key={r.colour} style={{ width: 96, flexShrink: 0 }}>
+              <div style={{ position: "relative" }}>
+                <button type="button" disabled={!photoReady || !!busy}
+                  title={photoReady ? (r.image_url ? `Replace the ${r.colour} photo` : `Add a ${r.colour} photo`) : "Colour photos switch on after tonight's database update"}
+                  onClick={() => { setTarget(r.colour); fileRef.current?.click(); }}
+                  style={{ ...slot, display: "flex", alignItems: "center", justifyContent: "center", cursor: photoReady ? "pointer" : "not-allowed",
+                    background: r.image_url ? "#3a3f47" : "transparent",
+                    border: r.image_url ? "none" : "1.5px dashed rgba(255,255,255,0.18)", color: "#9ca3af", fontSize: 11, flexDirection: "column", gap: 3, opacity: photoReady ? 1 : 0.55 }}>
+                  {r.image_url
+                    ? <img src={cdnImg(r.image_url, 200, 70)} alt={r.colour} style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }} />
+                    : (<><ImagePlus size={14} />{saving ? "Saving..." : "Add photo"}</>)}
+                  {r.image_url && saving && <span style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.55)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}>Saving...</span>}
+                </button>
+                {r.image_url && photoReady && !busy && (
+                  <button type="button" aria-label={`Remove the ${r.colour} photo`} onClick={() => remove(r.colour)}
+                    style={{ position: "absolute", top: 3, right: 3, width: 18, height: 18, borderRadius: 999, border: "none", padding: 0, cursor: "pointer", background: "rgba(0,0,0,0.6)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <X size={11} />
+                  </button>
+                )}
+              </div>
+              <p style={{ margin: "4px 0 0", display: "flex", alignItems: "flex-start", gap: 5, fontSize: 11, color: "#cbd5e1", lineHeight: 1.25 }}>
+                {dot}<span style={{ minWidth: 0 }}>{r.colour}</span>
+              </p>
+              {Array.isArray(r.applies_to) && r.applies_to.length > 0 && (
+                <p style={{ margin: "1px 0 0 15px", fontSize: 10, color: "#6b7280", lineHeight: 1.25 }}>{r.applies_to.join(", ")} only</p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
+      <p style={{ margin: "6px 0 0", fontSize: 11, color: err ? "#f87171" : "#6b7280" }}>
+        {err || (photoReady
+          ? "Tap a slot to add or replace that colour's photo (a see-through cut-out works best). Premium sellers see it in Live when they tap the colour."
+          : "Colour photos switch on after tonight's database update.")}
+      </p>
+    </div>
+  );
+}
+
 // Full-screen look at one model photo, with Replace / Make cover / Remove.
 // Portalled + scroll lock + Back closes it (overlay rules 1, 2, 5).
 function PhotoViewer({ title, images, at, busy, err, onStep, onClose, onReplace, onCover, onRemove }) {
@@ -273,12 +393,15 @@ export default function NewCarPricesTab() {
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
   const [media, setMedia] = useState({}); // "brand|model" -> images
+  const [colours, setColours] = useState({}); // "brand|model" -> new_car_colours rows
+  const [colourPhotoReady, setColourPhotoReady] = useState(false); // image_url column exists (20261208a)
   const [fitting, setFitting] = useState(null); // null | "a/b" progress | result line
   const fitAll = async () => {
     if (fitting && fitting.startsWith("Fitting")) return;
     setFitting("Fitting 0/" + Object.keys(media).length);
-    const r = await frameExistingPhotos(media, (a, b) => setFitting(`Fitting ${a}/${b}`));
+    const r = await frameExistingPhotos(media, colours, (a, b) => setFitting(`Fitting ${a}/${b}`));
     setMedia((m) => ({ ...m, ...r.next }));
+    setColours((c) => Object.fromEntries(Object.entries(c).map(([k, rows]) => [k, rows.map((row) => (r.nextColours[k]?.[row.colour] ? { ...row, image_url: r.nextColours[k][row.colour] } : row))])));
     setFitting(`${r.done} photo${r.done === 1 ? "" : "s"} put on the shared frame` + (r.failed ? `, ${r.failed} could not be read (upload them again)` : "") + ".");
   };
 
@@ -293,6 +416,13 @@ export default function NewCarPricesTab() {
     else setRows(data || []);
     const { data: m } = await supabase.from("new_car_model_media").select("brand, model, images");
     setMedia(Object.fromEntries((m || []).map((r) => [`${r.brand}|${r.model}`, r.images || []])));
+    const CC = "brand, model, colour, hex, applies_to, sort_order, is_active";
+    let cr = await supabase.from("new_car_colours").select(`${CC}, image_url`).order("sort_order");
+    setColourPhotoReady(!cr.error);
+    if (cr.error) cr = await supabase.from("new_car_colours").select(CC).order("sort_order");
+    const byModel = {};
+    (cr.data || []).filter((r) => r.is_active !== false).forEach((r) => { (byModel[`${r.brand}|${r.model}`] ||= []).push(r); });
+    setColours(byModel);
     setLoading(false);
   }, []);
 
@@ -467,6 +597,8 @@ export default function NewCarPricesTab() {
               </div>
               <ModelPhotos brand={brand} model={g.model} images={media[`${brand}|${g.model}`] || []}
                 onChange={(next) => setMedia((m) => ({ ...m, [`${brand}|${g.model}`]: next }))} />
+              <ModelColours brand={brand} model={g.model} rows={colours[`${brand}|${g.model}`] || []} photoReady={colourPhotoReady}
+                onChange={(colour, url) => setColours((c) => ({ ...c, [`${brand}|${g.model}`]: (c[`${brand}|${g.model}`] || []).map((r) => (r.colour === colour ? { ...r, image_url: url } : r)) }))} />
               <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12, fontVariantNumeric: "tabular-nums" }}>
                   <thead>

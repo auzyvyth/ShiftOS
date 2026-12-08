@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import { Car, Zap, ShieldCheck, MessageSquare, ChevronRight } from "lucide-react";
@@ -15,6 +15,8 @@ import { trackEvent } from "../utils/analytics";
 import { sanitizeState } from "../config/marketplaceConfig";
 import { SITE_URL } from "../config/site";
 import { cdnImg } from "../utils/img";
+import { useModelColours } from "../hooks/useModelColours";
+import { colourDot, colourPhoto, withColourPhoto } from "../utils/modelColours";
 import { monthlyPayment, DEFAULT_EIR, DEFAULT_LOAN_RATIO, DEFAULT_TENURE_YEARS } from "../utils/financing";
 import { LOCAL_NEW_EIR, isLocalNew, variantExtras } from "../utils/liveMaths";
 import { calcRoadTaxEst, calcInsuranceAnnual, estAnnualFuel } from "../utils/ownership";
@@ -112,6 +114,18 @@ export default function NewCarModelPage() {
   const picked = variants.find((v) => v.model_id === pickedId) || priced[0] || variants[0] || null;
   const paints = Array.isArray(picked?.specs?.colours) ? picked.specs.colours : [];
   const paint = paints.includes(colour) ? colour : paints[0] || null;
+  // COLOUR-PHOTO (owner, 2026-12-08): a colour the buyer TAPPED that has its own photo (console > New car
+  // prices) goes first in the gallery. The first colour is only pre-selected for the words, so an untouched
+  // page keeps the model's cover photo (no swap after load).
+  const colourRows = useModelColours(paints.length ? brand : null, model);
+  const colourImg = colour && paint === colour ? colourPhoto(colourRows, paint) : null;
+  const gallery = withColourPhoto(photos, colourImg);
+  const stripRef = useRef(null);
+  useEffect(() => {
+    if (!colourImg) return;
+    stripRef.current?.scrollTo({ left: 0 });
+    setPhotoIdx(0);
+  }, [colourImg]);
 
   // Advisors in the buyer's state first, then the chosen zone; the RPC already ranks verified +
   // fastest measured reply at the top within each group.
@@ -202,13 +216,13 @@ export default function NewCarModelPage() {
               {/* Photos */}
               <section className="ncm-gal-wrap">
                 <div className="ncm-gal">
-                  {photos.length ? (
-                    <div className="ncm-strip" onScroll={(e) => {
+                  {gallery.length ? (
+                    <div className="ncm-strip" ref={stripRef} onScroll={(e) => {
                       const el = e.currentTarget;
                       setPhotoIdx(Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
                     }}>
-                      {photos.map((src, i) => (
-                        <img key={src} src={cdnImg(src, 960, 75)} alt={`${modelDisplayName(brand, model)}${i ? ` photo ${i + 1}` : ""}`}
+                      {gallery.map((src, i) => (
+                        <img key={src} src={cdnImg(src, 960, 75)} alt={`${modelDisplayName(brand, model)}${!i && colourImg ? ` in ${paint}` : i ? ` photo ${i + 1}` : ""}`}
                           loading={i ? "lazy" : "eager"} decoding="async" />
                       ))}
                     </div>
@@ -216,13 +230,13 @@ export default function NewCarModelPage() {
                     <div className="ncm-nophoto"><Car size={56} strokeWidth={1.3} /></div>
                   )}
                   <span className="ncm-tag">Official price</span>
-                  {photos.length > 1 && <span className="ncm-cnt">{photoIdx + 1} / {photos.length}</span>}
+                  {gallery.length > 1 && <span className="ncm-cnt">{photoIdx + 1} / {gallery.length}</span>}
                 </div>
                 {paints.length > 0 && (
                   <div className="ncm-paints" role="group" aria-label="Colour">
                     {paints.map((p) => (
                       <button key={p} type="button" aria-pressed={p === paint} title={p} aria-label={p}
-                        onClick={() => setColour(p)} style={{ background: colourSwatch(p) }} />
+                        onClick={() => setColour(p)} style={{ background: colourDot(colourRows, p, colourSwatch(p)) }} />
                     ))}
                     <span>{paint}</span>
                   </div>

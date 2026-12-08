@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, Suspense } from "react";
 import { useVariantNames } from "../hooks/useVariantNames";
+import LocationGate, { needsLocation } from "../components/onboarding/LocationGate";
 import { colourSwatch, PRICE_ZONES, zoneForState } from "../utils/newCars";
 import { useModalHistory } from '../hooks/useModalHistory';
 import { createPortal } from "react-dom";
@@ -7436,6 +7437,8 @@ export default function SalesmanPremium() {
  and the salesman panel both showed this, Lite and Premium showed nothing,
  so a suspended seller lost the marketplace with a working dashboard and
  no explanation (A5). */}
+ {/* LOCATION-GATE: no state or town = this pop-up until both are picked. */}
+ {needsLocation(profile) && <LocationGate profile={profile} onSaved={(p) => setProfile((prev) => ({ ...prev, ...p }))} />}
  <SuspendedBanner />
  <Helmet>
  <meta name="robots" content="noindex, nofollow" />
@@ -7819,6 +7822,7 @@ export default function SalesmanPremium() {
  starterTasksReady={listingsLoaded && !profile?.starter_tasks?.dismissed}
  onStarterDismiss={dismissStarterTasks}
  silentPick={silentPick} onShareTour={startShareTour}
+ variantNames={pickedVariantNames}
  onEditBio={() => {
  openSettings("profile");
  setTimeout(() => document.getElementById("sp-bio-field")?.scrollIntoView({ behavior: "smooth", block: "center" }), 200);

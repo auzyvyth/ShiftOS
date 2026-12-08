@@ -53,7 +53,9 @@ import { getCategoryCfg } from "../utils/serviceCategories";
 import { getChassisCode } from "../utils/chassisCodes";
 import { maskVin } from "../utils/maskVin";
 import DamageMap from "../components/DamageMap";
-import NewCarListingInfo, { useNewCarInfo, useNewCarVariant, VariantChips } from "../components/newcar/NewCarListingInfo";
+import NewCarListingInfo, { useNewCarInfo, useNewCarVariant, VariantChips, ColourChips } from "../components/newcar/NewCarListingInfo";
+import { useModelColours } from "../hooks/useModelColours";
+import { colourPhoto, withColourPhoto } from "../utils/modelColours";
 import { newModelPath } from "../utils/newCars";
 import { SITE_URL } from "../config/site";
 import { getEmbedUrl } from "../utils/videoEmbed";
@@ -1162,6 +1164,13 @@ export default function CarDetailPage() {
   // the enquiry follow the variant the buyer picks under the price (VariantChips).
   const { variants: newCarVariants, current: newCarVariant, choose: chooseNewCarVariant } = useNewCarVariant(car?.condition === 'new' ? car?.id : null, newCarInfo);
   const newCarShown = newCarVariant ? { ...newCarInfo, ...newCarVariant } : newCarInfo;
+  // COLOUR-PHOTO (owner, 2026-12-08): the colours of the picked variant as dots under the variant chips;
+  // a tapped colour with its own photo (console > New car prices) goes first in the gallery.
+  const newCarColours = (Array.isArray(newCarShown?.specs?.colours) ? newCarShown.specs.colours : []).filter((x) => typeof x === 'string' && x.trim());
+  const [colourPick, setColourPick] = useState(null);
+  const pickedColour = newCarColours.includes(colourPick) ? colourPick : null;
+  const colourRows = useModelColours(newCarColours.length ? car?.brand : null, car?.model);
+  const colourImg = colourPhoto(colourRows, pickedColour);
   // null = the seller hid the price (hiddenPrice.js): every price spot shows the label.
   const shownPrice = car?.hide_price ? null : (newCarVariant?.price ?? car?.selling_price);
   const priceHidden = !(Number(shownPrice) > 0);
@@ -1204,6 +1213,8 @@ export default function CarDetailPage() {
 
   /* gallery */
   const [activeIdx, setActiveIdx] = useState(0);
+  // A tapped colour's photo is put first: show it.
+  useEffect(() => { if (colourImg) setActiveIdx(0); }, [colourImg]);
   const [slideDir, setSlideDir] = useState("next");
   const [slideKey, setSlideKey] = useState(0);
   const [imgLoaded, setImgLoaded] = useState(false);
@@ -2121,7 +2132,8 @@ export default function CarDetailPage() {
     );
   }
 
-  const images = car.images?.length ? car.images : ["/placeholder-car.jpg"];
+  const ownImages = withColourPhoto(car.images, colourImg);
+  const images = ownImages.length ? ownImages : ["/placeholder-car.jpg"];
   // Resized WebP for the on-page gallery (full-res is kept for the lightbox zoom).
   const disp = (u, w = 1280) => cdnImg(u, w, 72);
   const heroPreload = images[0] && images[0] !== "/placeholder-car.jpg"
@@ -2758,6 +2770,7 @@ export default function CarDetailPage() {
             )}
           </div>
           <VariantChips variants={newCarVariants} current={newCarVariant} onPick={chooseNewCarVariant} th={th} />
+          <ColourChips colours={newCarColours} picked={pickedColour} onPick={setColourPick} colourRows={colourRows} th={th} />
           <div style={{ marginTop:8 }}><MarketPriceTag car={car} isXdrive={isXdrive} th={th} /></div>
           {[car.city, car.state].filter(Boolean).length > 0 && (
             <p style={{ fontSize:13, color: th.textSec, margin:'10px 0 0', display:'flex', alignItems:'center', gap:5 }}>
@@ -3291,6 +3304,7 @@ export default function CarDetailPage() {
               </div>
             </div>
             <VariantChips variants={newCarVariants} current={newCarVariant} onPick={chooseNewCarVariant} th={th} />
+          <ColourChips colours={newCarColours} picked={pickedColour} onPick={setColourPick} colourRows={colourRows} th={th} />
 
             {/* The six facts a buyer checks first, big, on one strip. The full
                 list is "Car details" below. */}

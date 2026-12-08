@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BadgeCheck } from "lucide-react";
 import { publicClient } from "../../supabaseClient";
-import { priceBasis, payWarning, rm } from "../../utils/newCars";
+import { priceBasis, payWarning, rm, colourSwatch } from "../../utils/newCars";
+import { colourDot } from "../../utils/modelColours";
 import { useTranslation } from 'react-i18next';
 
 // NEWCAR-1: what the car page shows under a new-car advisor's CARD
@@ -192,6 +193,34 @@ export function pickNewCarVariant(listingId, modelId) {
   pickSubs.forEach((f) => f());
 }
 
+// The colour dots, under the variant chips on the car page (COLOUR-PHOTO, owner 2026-12-08). Names come
+// from the picked variant's spec sheet; dot colour and photo from new_car_colours (colourRows). The page
+// puts the picked colour's photo first. No colours = nothing.
+export function ColourChips({ colours, picked, onPick, colourRows, th }) {
+  const { t: tr } = useTranslation();
+  if (!Array.isArray(colours) || colours.length === 0) return null;
+  return (
+    <div style={{ margin: "10px 0 4px" }}>
+      <p style={{ margin: "0 0 8px", fontSize: 12, color: th.textSec }}>
+        {tr("newCarInfo.colour")}: <strong style={{ color: th.text, fontWeight: 600 }}>{picked || tr("newCarInfo.chooseColour")}</strong>
+      </p>
+      <div role="radiogroup" aria-label={tr("newCarInfo.colour")} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        {colours.map((c) => {
+          const on = c === picked;
+          return (
+            <button key={c} type="button" role="radio" aria-checked={on} aria-label={c} title={c} onClick={() => onPick(on ? null : c)}
+              style={{ width: 34, height: 34, padding: 3, borderRadius: 999, cursor: "pointer", background: "none",
+                border: `2px solid ${on ? "#dc2626" : "transparent"}` }}>
+              <i style={{ display: "block", width: "100%", height: "100%", borderRadius: 999, background: colourDot(colourRows, c, colourSwatch(c)),
+                boxShadow: `inset 0 0 0 1px ${th.border}` }} />
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 // The variant switch, under the PRICE on the car page (owner, 2026-10-17): it
 // sat in this panel below the description, so a buyer saw the cheapest price
 // with no variant name and nothing to tap. One picker only; this panel's specs
@@ -229,7 +258,6 @@ export default function NewCarListingInfo({ listingId, sellerName, th }) {
   const specs = specRows(info);
   const safety = list(info.specs?.safety);
   const equipment = list(info.specs?.features);
-  const colours = list(info.specs?.colours);
   const srcHost = sourceHost(info.specs?.spec_source);
   const checked = info.specs?.specs_checked
     ? new Date(info.specs.specs_checked).toLocaleDateString("en-MY", { day: "numeric", month: "short", year: "numeric" })
@@ -280,11 +308,6 @@ export default function NewCarListingInfo({ listingId, sellerName, th }) {
           </div>
         </React.Fragment>
       ))}
-      {colours.length > 0 && (
-        <p style={{ margin: "16px 0 0", fontSize: 13, color: th.textSec, lineHeight: 1.6 }}>
-          <strong style={{ color: th.text, fontWeight: 600 }}>{tr("newCarInfo.coloursForThisVariant")}</strong> {colours.join(", ")}
-        </p>
-      )}
       {(specs.length > 0 || safety.length > 0) && (
         <p style={{ margin: "10px 0 0", fontSize: 12, color: th.textMuted, lineHeight: 1.6 }}>
           {tr("newCarInfo.specsAsPublished", { source: srcHost ? tr("newCarInfo.specsSource", { host: srcHost, checked: checked ? tr("newCarInfo.specsChecked", { date: checked }) : "" }) : "" })}

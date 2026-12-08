@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { isSeeThroughPhoto, cdnImg } from '../../../utils/img';
 import { seeThroughBox, knownSeeThroughBox } from '../../../utils/seeThrough';
+import { carSizeK } from '../../../utils/carSize';
 import { ChevronLeft, ChevronRight, Leaf } from 'lucide-react';
 import { modelFacts, ecoKind, rm as formatRm } from '../../../utils/newCars';
 import { fromPrice } from '../../../utils/configurator';
@@ -11,7 +12,8 @@ import { useNewCarInfos } from '../../newcar/NewCarListingInfo';
 // round a turntable, THREE on show at a time, the front one named at the top centre.
 // - Only real cut-outs (corners see-through, any of a car's first 4 photos): a photo with a background
 //   turning reads as a broken box.
-// - Every car is cropped to its own outline (seeThroughBox) and drawn at the SAME width, standing on
+// - Every car is cropped to its own outline (seeThroughBox) and drawn at the SAME AREA (carSize.js; it was
+//   the same width, which made long low cars look small), standing on
 //   the SAME floor line, so the tyres land on one spot whatever empty margin the photo had (owner).
 // - Movement is one continuous angle: a car's slot offset k maps to a point on the circle (sin for
 //   across, cos for depth), so every car travels the same arc. A car grows as it reaches the front
@@ -115,7 +117,7 @@ const CSS = `
 .cring-stage { position: relative; margin-top: 10px; height: calc(var(--car-w) * var(--ratio, .5) + var(--under, 26px)); }
 .cring-floor { position: absolute; left: 50%; bottom: 0; width: 100%; height: calc(var(--under, 26px) * 2.6); translate: -50% 0; border-radius: 50%; pointer-events: none;
   background: radial-gradient(closest-side, rgba(255,255,255,.10), rgba(255,255,255,.03) 55%, rgba(255,255,255,0)); }
-.cring-car { position: absolute; left: 50%; bottom: var(--under, 26px); width: var(--car-w); padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; will-change: transform, opacity; -webkit-tap-highlight-color: transparent; filter: brightness(var(--lit, 1)); }
+.cring-car { position: absolute; left: 50%; bottom: var(--under, 26px); width: calc(var(--car-w) * var(--k, 1)); padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; will-change: transform, opacity; -webkit-tap-highlight-color: transparent; filter: brightness(var(--lit, 1)); }
 .cring-crop { position: relative; display: block; width: 100%; overflow: hidden; }
 .cring-crop img { position: absolute; max-width: none; pointer-events: none; }
 /* One contact shadow under every car, at the shared floor line: the tyres land on it. */
@@ -252,7 +254,9 @@ export default function CarRing({ cars, small = false }) {
   const step = (d) => turnTo(Math.round(rot.current) + d);
   const explore = () => { window.dispatchEvent(new CustomEvent('ap-pick-model', { detail: { id: car.id } })); };
   // Height of the tallest car per unit of width, so the stage fits the cars and nothing more.
-  const ratio = Math.max(0.3, ...cars.map((c) => c.box.h / Math.max(0.01, c.box.w * c.box.ar)));
+  // CAR-SIZE (2026-12-08): each car is drawn at carSizeK of the full width (same area, not same width).
+  const carK = (b) => carSizeK((b.w * b.ar) / Math.max(0.0001, b.h));
+  const ratio = Math.max(0.3, ...cars.map((c) => (carK(c.box) * c.box.h) / Math.max(0.01, c.box.w * c.box.ar)));
   return (
     <div className={`cring keep-alpha${small ? ' cring--sm' : ''}`} onPointerEnter={() => { hover.current = true; }} onPointerLeave={() => { hover.current = false; }}>
       <style>{CSS}</style>
@@ -266,7 +270,7 @@ export default function CarRing({ cars, small = false }) {
         const b = c.box;
         return (
           <button key={c.id} type="button" ref={(el) => { itemRefs.current[i] = el; }} className="cring-car"
-            onClick={() => bring(i)} aria-label={`${c.brand} ${c.model}`} tabIndex={i === front ? 0 : -1}>
+            onClick={() => bring(i)} aria-label={`${c.brand} ${c.model}`} tabIndex={i === front ? 0 : -1} style={{ '--k': carK(b).toFixed(4) }}>
             <span className="cring-shadow" aria-hidden="true" />
             {/* The crop: a box the shape of the car itself; the photo inside is moved and sized so
                 only the car shows. Its bottom edge IS the tyres, on the shared floor line. */}
