@@ -8,6 +8,8 @@ import { groupBrands, fromPrice, variantLine, stageTag, orderSpecs } from '../..
 import { LOGOS } from '../../../config/brandLogos';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useNewCarInfo, useNewCarVariant, useNewCarInfos, specRows } from '../../newcar/NewCarListingInfo';
+import { useModelColours } from '../../../hooks/useModelColours';
+import { colourDot, colourPhoto, withColourPhoto } from '../../../utils/modelColours';
 import ModelHelper from './ModelHelper';
 
 // The vehicle configurator on a Premium advisor page (CONFIG-1, owner 2026-11-26: a manufacturer's
@@ -15,8 +17,9 @@ import ModelHelper from './ModelHelper';
 // (price, colour, variant, specs, ask). Same data the car page uses: the seller's model cards and the
 // brand price list through useNewCarInfo / useNewCarVariant, so a price here is the price there, and
 // a variant picked here is the one the car page shows. Rules in src/utils/configurator.js.
-// Honest by design: one photo set per MODEL is all we hold, so a colour changes the swatch, its name
-// and the words of the ask, never the photo, and the panel says so. Colours only show where the brand
+// Honest by design: a colour with its own photo (console > New car prices, new_car_colours.image_url) puts
+// that photo first on the stage (COLOUR-PHOTO, owner 2026-12-08); a colour without one changes only the
+// swatch, its name and the words of the ask, and the panel says so. Colours only show where the brand
 // list names them (Proton, Perodua, BYD today). Prices are the brand's list price for the seller's zone.
 
 const carName = (c) => [c?.brand, c?.model].filter(Boolean).join(' ');
@@ -68,9 +71,15 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
   const { variants, current, choose } = useNewCarVariant(car.id, raw);
   const [colourPick, setColourPick] = useState(null);
   const [shot, setShot] = useState(0);
-  const photos = Array.isArray(car.images) ? car.images.filter(Boolean) : [];
   const colours = Array.isArray(current?.specs?.colours) ? current.specs.colours.filter((x) => typeof x === 'string' && x.trim()) : [];
   const colour = colours.includes(colourPick) ? colourPick : null;
+  const colourRows = useModelColours(colours.length ? car.brand : null, car.model);
+  const colourImg = colourPhoto(colourRows, colour);
+  const photos = withColourPhoto(car.images, colourImg);
+  const anyColourPhoto = colours.some((c) => colourPhoto(colourRows, c));
+  // A new colour photo goes first, so the stage jumps back to it.
+  useEffect(() => { if (colourImg) setShot(0); }, [colourImg]);
+  const at = Math.max(0, Math.min(shot, photos.length - 1));
   const price = Number(current?.price) || Number(car.selling_price) || 0;
   const calc = price > 0 ? pageCalc({ ...car, selling_price: price }, { depositPct: 0.1, years: 7 }) : null;
   const info = current ? { ...(raw || {}), ...current, specs: current.specs || {} } : raw;
@@ -85,12 +94,12 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
       <div className="cfg-stage">
         <span className="cfg-mark" aria-hidden="true" style={{ '--n': Math.max(4, String(car.model || '').length) }}>{car.model}</span>
         {tag && <span className="cfg-tag">{tag}</span>}
-        <StageCar key={`${car.id}:${shot}`} src={photos[shot]} alt={name} />
+        <StageCar key={`${car.id}:${photos[at]}`} src={photos[at]} alt={name} />
         <span className="cfg-floor" aria-hidden="true" />
         {photos.length > 1 && (
           <div className="cfg-shots" role="group" aria-label="Photos">
             {photos.slice(0, 6).map((u, i) => (
-              <button key={u} type="button" aria-pressed={i === shot} aria-label={`Photo ${i + 1} of ${photos.length}`} onClick={() => setShot(i)}>
+              <button key={u} type="button" aria-pressed={i === at} aria-label={`Photo ${i + 1} of ${photos.length}`} onClick={() => setShot(i)}>
                 <Photo src={u} alt="" w={160} q={60} />
               </button>
             ))}
@@ -114,10 +123,11 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
             <div className="cfg-cols" role="radiogroup" aria-label="Colour">
               {colours.map((c) => (
                 <button key={c} type="button" role="radio" aria-checked={c === colour} aria-label={c} title={c} className="cfg-col"
-                  onClick={() => setColourPick(c === colour ? null : c)}><i style={{ background: colourSwatch(c) }} /></button>
+                  onClick={() => setColourPick(c === colour ? null : c)}><i style={{ background: colourDot(colourRows, c, colourSwatch(c)) }} /></button>
               ))}
             </div>
-            <p className="cfg-fine">Colours offered for this variant, from the brand's list. The photo shows one colour.</p>
+            <p className="cfg-fine">Colours offered for this variant, from the brand's list.{' '}
+              {colourImg ? `The photo shows ${colour}.` : colour && anyColourPhoto ? `No photo of ${colour} yet.` : anyColourPhoto ? 'Tap a colour to see it.' : 'The photo shows one colour.'}</p>
           </div>
         )}
 

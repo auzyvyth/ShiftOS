@@ -61,3 +61,25 @@ export function saveColourExtras(map) {
     window.localStorage.setItem(COLOUR_EXTRAS_KEY, JSON.stringify(keep));
   } catch { /* storage blocked */ }
 }
+
+// COLOUR-PHOTO on the buyer pages (owner, 2026-12-08): the model picker on a Premium page, the car page
+// and /new-cars/:brand/:model show the colours named on the brand's spec sheet; the photo and exact hex
+// come from new_car_colours, matched by NAME (case and spaces ignored). One lookup, used by all three.
+const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+export function colourRow(rows, name) {
+  const n = norm(name);
+  if (!n || !Array.isArray(rows)) return null;
+  return rows.find((r) => r && r.is_active !== false && norm(r.colour) === n) || null;
+}
+// The table's exact hex when it has one, else the caller's drawn guess.
+export function colourDot(rows, name, guess) {
+  const hex = colourRow(rows, name)?.hex;
+  return typeof hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : guess;
+}
+// The colour's photo, or null.
+export const colourPhoto = (rows, name) => colourRow(rows, name)?.image_url || null;
+// The gallery with the picked colour's photo first (the same rule as Live). No photo = unchanged.
+export function withColourPhoto(images, photo) {
+  const list = Array.isArray(images) ? images.filter(Boolean) : [];
+  return photo ? [photo, ...list.filter((u) => u !== photo)] : list;
+}

@@ -4104,6 +4104,8 @@
     "thisSeller": "This seller",
     "salesAdvisor": "sales advisor",
     "verifiedByDrevo": "Verified by Drevo",
+    "colour": "Colour",
+    "chooseColour": "Choose one",
     "coloursForThisVariant": "Colours for this variant:",
     "howBuyingNewWorks": "How buying new works",
     "newBrand": "New {{brand}}",
