@@ -5,7 +5,8 @@ How the Proton colour photos for Console > Marketplace > New car prices were cut
 The owner rejected the first attempt (a quick pass with the app's own ISNet model): one tyre
 was cut off and the edges were messy. Everything below exists because of something that went wrong.
 
-Done since: e.MAS 5 (5 colours, needed step 5 for cream). Still to do: e.MAS 7, e.MAS 7 PHEV, Persona (check `new_car_models` for the current list).
+Done since: e.MAS 5 (5 colours, needed step 5 for cream), e.MAS 7 PHEV (6 colours, side view, needed
+`--fill-holes`, and `--harden` on silver + white). Still to do: e.MAS 7, Persona (check `new_car_models` for the current list).
 
 ## Rules before you start
 
@@ -41,7 +42,10 @@ mkdir -p $S/models && curl -L -o $S/models/birefnet.onnx \
 # 1. masks: ONE photo per process (a batch run was killed for lack of memory)
 for f in $S/emas/*; do python3 -I $T/mask.py --model $S/models/birefnet.onnx --out $S/emas_mask "$f"; done
 
-# 2. cut-outs (add --roof-rails ONLY for a car with roof rails, see below)
+# 2. cut-outs. Options, each only when step 3 shows the problem (see below):
+#    --fill-holes  see-through gaps between wheel spokes (side views)
+#    --harden      soft edge on a white or silver car against a light page
+#    --roof-rails  sky between roof rails (never on a red car)
 python3 -I $T/cutout.py --masks $S/emas_mask --out $S/final $S/emas/*
 
 # 3. proof sheets, then LOOK at both pictures (Read tool)
@@ -70,7 +74,11 @@ do not send it as finished.
   2. Near-transparent and near-solid alpha are clamped to clean 0 / 1.
   3. Edge pixels still contain some backdrop colour (a grey or sky halo on a dark page).
      It estimates the local backdrop colour from nearby background pixels and removes it.
-  4. Crops to the car.
+  4. Always: removes loose specks not joined to the car (it prints how many pixels).
+  5. Crops to the car.
+  Options: `--fill-holes` makes gaps fully enclosed by the car solid and paints them the colour
+  of the wheel's other gaps (it prints each filled spot: they should all be in a wheel), and
+  refuses if the enclosed area is too big. `--harden` narrows a soft edge.
 - `check.py`: `sheet.png` shows every cut-out on light, dark and red. `zoom.png` shows close-ups
   on green (rear corner, roof, grille corner, both tyres).
 - `consensus.py`: lines every colour up on the top of the car (always clean), takes the
@@ -108,7 +116,15 @@ do not send it as finished.
    beside the tyres and under the bumper, and the car looks too low. Fix it with
    `consensus.py` (step 5 below). All colours of one model are the same render, so the cleaner
    colours show the true outline.
-8. **Windows**: through the glass you see what Proton rendered (sometimes a beige interior or
+8. **Holes in the wheels** (e.MAS 7 PHEV, side view): two spoke gaps of the rear wheel went
+   see-through on every colour, because Proton's photo shows the white floor through them.
+   On the red sheet they are red spots inside the wheel. Use `--fill-holes`, then zoom into
+   both wheels on red: no red inside, and no white outline round the painted gaps.
+9. **Soft edge on light cars against a light page** (e.MAS 7 PHEV white and silver, rear end):
+   the edge fades over 12-18 px against 6-10 on darker colours. Use `--harden` on those colours
+   only. Small dark dots that sit at the same spot on EVERY colour (spoiler tip, a sensor by the
+   tail lamp or headlight) are parts of the car: leave them.
+10. **Windows**: through the glass you see what Proton rendered (sometimes a beige interior or
    backdrop). It is part of the car photo. Leave it.
 
 Small photos (the X90 set was ~650 px wide) give small cut-outs. Say so to the owner; do not upscale.
