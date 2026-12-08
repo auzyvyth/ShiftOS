@@ -2010,7 +2010,7 @@ catalogue, and the full page (banner, bio, social links, job title, specialisati
   car page (`useNewCarInfo`/`useNewCarVariant`), no second catalogue. We hold ONE photo set per model: a colour changes the
   swatch, its name and the WhatsApp text, never the photo, and the panel says so. Colours only where `new_car_models.specs.colours`
   has them (Proton, Perodua, BYD; none for Honda, Toyota, Jaecoo). Never add AI images to fill the gap.
-  **Exception, the Live presenter (COLOUR-PHOTO, owner 2026-12-08):** `new_car_colours.image_url` (migration `20261208a`, QUEUED) =
+  **Exception, the Live presenter (COLOUR-PHOTO, owner 2026-12-08):** `new_car_colours.image_url` (migration `20261208a`, APPLIED 2026-12-08) =
   one real photo per colour, uploaded in console > New car prices > "Colours" (a dashed slot per colour). Premium Live (Classic and
   Drevo Live) puts that photo first when the seller taps the colour; no photo = the model's photos as before. Proton's colour rows
   were added 2026-12-08 from the spec sheets (extra cost 0 = none recorded, not checked). The configurator above still uses one set.
