@@ -1802,12 +1802,14 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-pal-lbl { font-size: clamp(12px, 3.4cqw, 15px); font-weight: 600; color: #4b5563; min-width: 0; overflow-wrap: anywhere; }
         .lp-pal-lbl b { color: #0f1115; font-weight: 800; }
         .lp-pal-lbl em { font-style: normal; font-weight: 800; color: var(--lp-a); font-variant-numeric: tabular-nums; }
-        /* Desktop: the colours sit in the empty strip LEFT of the centred answer (owner, 2026-12-08: as their own
-           row they pushed Total + Interest below the screen). Out of the flow, so they add no height; the dots
-           are a fixed grid with the name under them, so a long name never moves a dot. */
+        /* Desktop: the colours sit in the empty space RIGHT of the big monthly (owner, 2026-12-08: as their own
+           row they pushed Total + Interest below the screen). Out of the flow, so they add no height; top is left
+           at auto (where the row would have been) and nudged down level with the price. One row of dots, the
+           name under them, so a long name never moves a dot. */
         .lp-desk .lp-ans { position: relative; }
-        .lp-desk .lp-ans > .lp-pal { position: absolute; top: 0; right: calc(100% + 14px); width: 26%; flex-direction: column; align-items: flex-start; gap: 8px; }
-        .lp-desk .lp-ans > .lp-pal .lp-pal-dots { display: grid; grid-template-columns: repeat(3, 30px); gap: 10px; }
+        .lp-desk .lp-ans > .lp-pal { position: absolute; left: 79%; width: 48%; margin-top: 62px; flex-direction: column; align-items: flex-start; gap: 6px; }
+        .lp-desk .lp-ans > .lp-pal .lp-pal-dots { gap: 7px; }
+        .lp-desk .lp-ans > .lp-pal .lp-dot { width: 26px; height: 26px; }
         .lp-desk .lp-ans > .lp-pal .lp-pal-lbl { font-size: 13px; line-height: 1.3; }
         .lp-vchips button { min-height: 30px; padding: 3px 10px; border-radius: 8px; border: 1.5px solid #E5E7EB; background: #fff; color: #111827; font: inherit; font-size: clamp(12px, 3.4cqw, 15px); font-weight: 700; line-height: 1.15; cursor: pointer; }
         .lp-vchips button[aria-pressed="true"] { background: var(--lp-a); border-color: var(--lp-a); color: #fff; }
