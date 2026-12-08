@@ -83,15 +83,19 @@ function EditNum({ value, placeholder, onChange, onBlur, onFocus, label, unit = 
 }
 const phoneCarArea = (pw, optH) => ({ x: 15, y: 205, w: pw - 30, h: Math.max(130, 466 - (optH ? optH + 6 : 0) - 205 + (optH ? 0 : 0)) });
 // titleW = the model name's drawn width: a long name (E.MAS 7 PHEV) pushes the car right so it never
-// sits on the name (owner, 2026-12-08), never past x 340 so the car stays big.
+// sits on the name (owner, 2026-12-08), never past x 285. The name only MOVES the car, never sizes it:
+// every car is sized on DESK_CAR_W (CAR-SIZE 2, owner 2026-12-08: an "S70" drawn on 500px next to an
+// "S70 RS" on 396px looked 70% bigger, just for its shorter name).
+const DESK_CAR_X_MAX = 285;
+const DESK_CAR_W = 736 - DESK_CAR_X_MAX;
 const deskCarArea = (optH, titleW = 0) => {
-  const x = Math.round(Math.min(340, Math.max(236, 37 + titleW + 18)));
+  const x = Math.round(Math.min(DESK_CAR_X_MAX, Math.max(236, 37 + titleW + 18)));
   return { x, y: 30, w: 736 - x, h: Math.max(190, 292 - Math.max(0, (optH || 0) - 60)) };
 };
 // Desktop model name (owner, 2026-12-08: "E.MAS 7 PHEV overlaps the car by half"): it has to fit left of
 // the car, so a long name breaks onto two lines (twoLines) when that keeps it bigger than one line would.
 // Returns the lines, the font size and the drawn width (estimate, same 0.62em x 1.3 stretch as titleSize).
-const DESK_NAME_ROOM = 285;
+const DESK_NAME_ROOM = DESK_CAR_X_MAX - 37 - 18; // the name ends where the car may start (230)
 function deskTitle(name) {
   const em = 0.62 * 1.3;
   const one = Math.min(62, DESK_NAME_ROOM / (Math.max(3, name.length) * em));
@@ -123,7 +127,9 @@ function HeroCar({ src, desk, alt, fallback, area }) {
   const a = area || (desk ? CAR_AREA.desk : CAR_AREA.phone);
   const ar = (box.w * box.ar) / box.h;
   // CAR-SIZE (2026-12-08): same AREA, not same width (src/utils/carSize.js), so a long low car is not small.
-  const w = Math.min(a.w * carSizeK(ar), a.h * ar);
+  // On desktop the size comes from one fixed width, not this car's area (CAR-SIZE 2).
+  const base = desk ? Math.min(a.w, DESK_CAR_W) : a.w;
+  const w = Math.min(base * carSizeK(ar), a.h * ar);
   const h = w / ar;
   return (
     <span className="ls-carcrop" style={{ left: a.x + (a.w - w) / 2, top: a.y + a.h - h, width: w, height: h }}>
