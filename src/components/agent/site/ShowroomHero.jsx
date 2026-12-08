@@ -45,7 +45,7 @@ const CSS = `
 .sr-stage { position: relative; order: 1; height: clamp(300px, 80vw, 360px); margin: 6px -18px 18px; }
 .sr-title { position: absolute; z-index: 1; left: 18px; top: 6px; max-width: 70%; pointer-events: none; }
 .sr-title span { display: flex; align-items: center; gap: 10px; font-size: 13px; letter-spacing: .38em; font-weight: 700; font-style: italic; text-transform: uppercase; color: rgba(255,255,255,.85); }
-.sr-title span img { width: 30px; height: auto; letter-spacing: 0; }
+.sr-title span img { height: 40px; width: auto; max-width: 96px; object-fit: contain; letter-spacing: 0; }
 .sr .sr-title b { display: block; margin-top: 2px; color: #fff; font: italic 900 clamp(48px, 15vw, 72px)/.92 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.03em; overflow-wrap: anywhere; text-shadow: 0 6px 30px rgba(0,0,0,.45); }
 /* A long model name (City Hatchback) is set smaller so it never breaks mid-word under the car. */
 .sr .sr-title b.long { font-size: clamp(36px, 10vw, 48px); }
@@ -93,7 +93,7 @@ const CSS = `
   .sr-tiles, .sr-meta, .sr-cta { order: 0; }
   .sr-tiles { margin-top: 30px; }
   .sr-stage { order: 0; grid-column: 2; grid-row: 1; height: 480px; margin: 0; }
-  .sr-title { left: 4px; top: 14px; } .sr-title em { margin-top: 36px; font-size: 15px; } .sr-title span { font-size: 18px; } .sr-title span img { width: 42px; }
+  .sr-title { left: 4px; top: 14px; } .sr-title em { margin-top: 36px; font-size: 15px; } .sr-title span { font-size: 18px; } .sr-title span img { height: 60px; max-width: 140px; }
   .sr .sr-title b { font-size: clamp(84px, 8vw, 124px); }
   .sr .sr-title b.long { font-size: clamp(52px, 4.6vw, 72px); }
   .sr-ghost { top: 120px; font-size: clamp(180px, 17vw, 280px); }
