@@ -81,7 +81,28 @@ function EditNum({ value, placeholder, onChange, onBlur, onFocus, label, unit = 
   );
 }
 const phoneCarArea = (pw, optH) => ({ x: 15, y: 205, w: pw - 30, h: Math.max(130, 466 - (optH ? optH + 6 : 0) - 205 + (optH ? 0 : 0)) });
-const deskCarArea = (optH) => ({ x: 236, y: 30, w: 500, h: Math.max(190, 292 - Math.max(0, (optH || 0) - 60)) });
+// titleW = the model name's drawn width: a long name (E.MAS 7 PHEV) pushes the car right so it never
+// sits on the name (owner, 2026-12-08), never past x 340 so the car stays big.
+const deskCarArea = (optH, titleW = 0) => {
+  const x = Math.round(Math.min(340, Math.max(236, 37 + titleW + 18)));
+  return { x, y: 30, w: 736 - x, h: Math.max(190, 292 - Math.max(0, (optH || 0) - 60)) };
+};
+// Desktop model name (owner, 2026-12-08: "E.MAS 7 PHEV overlaps the car by half"): it has to fit left of
+// the car, so a long name breaks onto two lines (twoLines) when that keeps it bigger than one line would.
+// Returns the lines, the font size and the drawn width (estimate, same 0.62em x 1.3 stretch as titleSize).
+const DESK_NAME_ROOM = 285;
+function deskTitle(name) {
+  const em = 0.62 * 1.3;
+  const one = Math.min(62, DESK_NAME_ROOM / (Math.max(3, name.length) * em));
+  const two = /\s/.test(name.trim()) ? twoLines(name) : null;
+  const twoLen = two ? Math.max(two[0].length, two[1].length) : 0;
+  const twoSize = two ? Math.min(38, DESK_NAME_ROOM / (Math.max(3, twoLen) * em)) : 0;
+  if (one >= 40 || twoSize <= one) {
+    const size = Math.max(26, one);
+    return { lines: [name], size, w: name.length * em * size };
+  }
+  return { lines: two, size: twoSize, w: twoLen * em * twoSize };
+}
 const CAR_AREA = { desk: { x: 236, y: 30, w: 500, h: 292 }, phone: { x: 15, y: 245, w: 370, h: 222 } };
 
 // A cut-out's file has uneven empty margins, so drawn whole the car sat left of centre (owner,
@@ -203,7 +224,10 @@ export default function LiveStudio(p) {
 
   // The rebate is THE sale (owner, 2026-11-29): a bright sticker beside the model name.
   // Measured so it sits right after the (stretched) title, or under it when the name is long.
-  const tSize = titleSize(model, desk ? 62 : 56, desk ? 560 : 330);
+  const dTitle = desk ? deskTitle(model) : null;
+  const tSize = desk ? dTitle.size : titleSize(model, 56, 330);
+  // Two lines push the variant line, its red underline and the rebate sticker down by the extra height.
+  const tDrop = dTitle && dTitle.lines.length > 1 ? Math.max(0, Math.round(100 + 2 * tSize + 12 - 175)) : 0;
   const showReb = p.rebate > 0 && !p.ansMsg;
   useLayoutEffect(() => {
     setTitleW(titleRef.current ? titleRef.current.offsetWidth : 0);
@@ -213,14 +237,16 @@ export default function LiveStudio(p) {
   const besideX = T.x + titleW * 1.3 + tSize * 0.16 + 16;
   const fitsBeside = besideX + badgeW <= T.max;
   // Desktop: always in the empty space under the name, left of the car (owner, 2026-11-29).
-  const badgeStyle = desk ? { left: T.x + 4, top: 238 } : fitsBeside ? { left: besideX, top: T.y + tSize / 2 - 26 } : { left: T.x, top: T.under };
+  const badgeStyle = desk ? { left: T.x + 4, top: 238 + tDrop } : fitsBeside ? { left: besideX, top: T.y + tSize / 2 - 26 } : { left: T.x, top: T.under };
   const rebBadge = showReb && (
     <div key={p.rebate} ref={badgeRef} className="ls-rbadge" style={badgeStyle}>
       <small>{s.rebateWord}</small><b><s>RM</s>{fmt(p.rebate)}</b>
     </div>
   );
   const title = (
-    <div className="ls-hrv" style={{ fontSize: tSize }}><span ref={titleRef}>{model}</span></div>
+    <div className="ls-hrv" style={{ fontSize: tSize }}><span ref={titleRef} className={dTitle && dTitle.lines.length > 1 ? 'ls-hrv2' : undefined}>
+      {dTitle && dTitle.lines.length > 1 ? dTitle.lines.map((l) => <span key={l}>{l}</span>) : model}
+    </span></div>
   );
 
   // ---------- audience: the parts both layouts share ----------
@@ -231,7 +257,7 @@ export default function LiveStudio(p) {
   // next one up?", the seller taps, and the number rolls (owner, 2026-11-29). The picked one glows.
   const varNames = p.variants.length > 1 ? shortVariantNames(p.variants.map((v) => v.variant)) : [];
   const varChips = varNames.length > 0 && !p.ansMsg && (
-    <div className="ls-vars" role="group" aria-label={s.variantH}>
+    <div className="ls-vars" role="group" aria-label={s.variantH} style={{ '--vcols': Math.min(3, p.variants.length) }}>
       {p.variants.map((v, i) => (
         <button key={v.model_id} type="button" className={`ls-vc${v.model_id === p.variant?.model_id ? ' on' : ''}`} aria-pressed={v.model_id === p.variant?.model_id}
           onClick={() => p.pickVariant(v.model_id)}>{varNames[i] || v.variant}</button>
@@ -246,7 +272,9 @@ export default function LiveStudio(p) {
           aria-label={`${r.colour}${r.extra > 0 ? `, + RM ${fmt(r.extra)}` : ''}`}
           className={`ls-cd${r.colour === p.colours.picked ? ' on' : ''}`} style={{ background: r.swatch }} onClick={() => p.colours.pick(r.colour)} />
       ))}
-      {p.colours.picked && <span className="ls-cx"><b>{p.colours.picked}</b>{p.colours.plus > 0 ? <em>{p.colours.plusText}</em> : null}</span>}
+      {/* The name sits in a slot of its own, always there, so the dots never move when a colour is
+          picked or its name is long (owner, 2026-12-08). */}
+      <span className="ls-cx">{p.colours.picked && <><b>{p.colours.picked}</b>{p.colours.plus > 0 ? <em>{p.colours.plusText}</em> : null}</>}</span>
     </div>
   ) : null;
   const tiles = !p.ansMsg && tenures.map((y) => (
@@ -262,7 +290,11 @@ export default function LiveStudio(p) {
   const heroImg = img ? (
     <img key={img} className={`ls-hero${cut ? '' : ' ls-photo'}`} src={heroSrc} alt={carLabel(c)} decoding="async" onError={imgFallback(img)} />
   ) : null;
-  const hero = img && cut ? <HeroCar key={img} src={img} desk={desk} alt={carLabel(c)} fallback={heroImg} area={desk ? deskCarArea(optH) : phoneCarArea(pw, optH)} /> : heroImg;
+  const tagW = variantLine ? String(variantLine).length * 14 * (0.62 + 0.42) : 0;
+  const carArea = desk ? deskCarArea(optH, Math.max(dTitle?.w || 0, tagW)) : phoneCarArea(pw, optH);
+  const hero = img && cut ? <HeroCar key={img} src={img} desk={desk} alt={carLabel(c)} fallback={heroImg} area={carArea} /> : heroImg;
+  // Desktop: the floor shadow follows the car when a long name moved it right (was 250..720).
+  const floorStyle = desk && carArea.x > 236 ? { left: carArea.x + 14, width: carArea.w - 30 } : undefined;
   const contactPill = p.showContact && p.contact ? (
     <div className="ls-contact"><small>{p.t.contactMe}</small>{p.contact.name && <b>{p.contact.name}</b>}{p.contact.phone && <span>{p.contact.phone}</span>}</div>
   ) : null;
@@ -612,8 +644,8 @@ export default function LiveStudio(p) {
     <div className="ls-sub ls-brand"><span className="ls-n">#{p.n}</span>{brandLine}</div>
     {title}
     {rebBadge}
-    {variantLine && <div className="ls-sub ls-tagl">{variantLine}</div>}
-    <div className="ls-uline" />
+    {variantLine && <div className="ls-sub ls-tagl" style={tDrop ? { top: 175 + tDrop } : undefined}>{variantLine}</div>}
+    <div className="ls-uline" style={tDrop ? { top: 206 + tDrop } : undefined} />
     <div className="ls-slash" />
     <div className="ls-lbl">{p.ansMsg ? '' : s.commitment(p.pickYears)}</div>
     <div className="ls-big">{big2}</div>
@@ -629,7 +661,7 @@ export default function LiveStudio(p) {
         <div className="ls-board" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
           <div className="ls-card">
             {!isB && (<>
-              <div className="ls-spot" /><div className="ls-floor" />
+              <div className="ls-spot" /><div className="ls-floor" style={floorStyle} />
               {hero}
             </>)}
             <div className="ls-pill ls-live"><i />{s.live}</div>
@@ -688,7 +720,7 @@ export default function LiveStudio(p) {
       <div className="ls-ptop"><i className="mk" />{seg('ls-seg')}{acts}</div>
       <div className="ls-parea" ref={wrapRef}>
         <div className="ls-pstage" style={{ width: pw, '--pw': `${pw}px`, transform: `translate(-50%, -50%) scale(${scale})` }}>
-          {!isB && (<><div className="ls-spot" /><div className="ls-floor" />{hero}</>)}
+          {!isB && (<><div className="ls-spot" /><div className="ls-floor" style={floorStyle} />{hero}</>)}
           <div className="ls-pill ls-live"><i />{s.live}</div>
           {!contactPill && <div className="ls-logo" style={{ right: 16, top: 18, fontSize: 15 }}><b />DREVO</div>}
           {contactPill}
@@ -965,6 +997,7 @@ const CSS = `
 .ls-desk .ls-contact { left: 116px; top: 16px; height: 28px; }
 .ls-desk .ls-brand { left: 37px; top: 70px; }
 .ls-desk .ls-hrv { left: 37px; top: 100px; }
+.ls-hrv2 { display: inline-block; } .ls-hrv2 > span { display: block; }
 .ls-desk .ls-tagl { left: 37px; top: 175px; font-size: 14px; letter-spacing: .42em; }
 .ls-desk .ls-uline { left: 37px; top: 206px; width: 52px; }
 .ls-desk .ls-slash { left: 7px; top: 322px; width: 9px; height: 92px; }
@@ -977,6 +1010,13 @@ const CSS = `
 .ls-desk .ls-opts { position: absolute; left: 440px; width: 285px; top: 402px; transform: translateY(-100%); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; z-index: 3; }
 .ls-desk .ls-opts .ls-cols, .ls-desk .ls-opts .ls-vars { position: static; width: auto; margin: 0; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .ls-desk .ls-opts .ls-vc { height: 28px; padding: 0 11px !important; font-size: 12px; border-radius: 14px; }
+/* Variants: 3 a row, so 6 is two rows (owner, 2026-12-08: the S70's six stacked three deep). A long name
+   wraps inside its pill. The block reaches further left (it was 440..725) so three pills fit. */
+.ls-desk .ls-opts { left: 380px; width: 345px; }
+.ls-desk .ls-opts .ls-vars { display: grid; grid-template-columns: repeat(var(--vcols, 3), minmax(0, 112px)); justify-content: end; }
+.ls-desk .ls-opts .ls-vc { height: auto; min-height: 28px; padding: 4px 8px !important; white-space: normal; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.ls-desk .ls-opts .ls-cols { flex-wrap: nowrap; }
+.ls-desk .ls-opts .ls-cx { width: 118px; flex: none; white-space: normal; line-height: 1.15; flex-direction: column; align-items: flex-start; gap: 1px; }
 .ls-ratebox { display: flex; gap: 8px; align-items: center; margin-top: 5px; }
 .ls-ratebox .ls-in { flex: 1; margin-top: 0; } .ls-in-rate input { padding: 0 30px 0 12px; } .ls-in-rate .pc { left: auto; right: 12px; }
 .ls-sw2 { display: flex; border-radius: 10px; background: #171b24; padding: 3px; gap: 3px; }
@@ -1107,6 +1147,10 @@ const CSS = `
 .ls-pstage .ls-opts { position: absolute; left: 20px; right: 20px; bottom: 350px; display: flex; flex-direction: column; gap: 8px; z-index: 3; }
 .ls-pstage .ls-opts .ls-cols, .ls-pstage .ls-opts .ls-vars { position: static; width: auto; margin: 0; flex-wrap: wrap; gap: 6px; padding: 0; overflow: visible; }
 .ls-pstage .ls-opts .ls-vc { height: 28px; padding: 0 11px !important; font-size: 12px; border-radius: 14px; }
+.ls-pstage .ls-opts .ls-vars { display: grid; grid-template-columns: repeat(var(--vcols, 3), minmax(0, 1fr)); }
+.ls-pstage .ls-opts .ls-vc { height: auto; min-height: 28px; padding: 4px 8px !important; white-space: normal; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.ls-pstage .ls-opts .ls-cols { flex-wrap: nowrap; }
+.ls-pstage .ls-opts .ls-cx { flex: 1 1 auto; min-width: 0; white-space: normal; line-height: 1.15; }
 .ls-pstage .ls-opts .ls-cd { width: 22px; height: 22px; }
 .ls-pstage .ls-tiles { left: 20px; top: 598px; width: calc(var(--pw) - 40px); height: 56px; gap: 7px; }
 .ls-pstage .ls-tile .y { font-size: 11px; } .ls-pstage .ls-tile .p { font-size: 19px; } .ls-pstage .ls-tile .p s { font-size: 12px; }

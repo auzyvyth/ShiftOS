@@ -1801,6 +1801,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-pal-lbl b { color: #0f1115; font-weight: 800; }
         .lp-pal-lbl em { font-style: normal; font-weight: 800; color: var(--lp-a); font-variant-numeric: tabular-nums; }
         .lp-desk .lp-ans > .lp-pal { justify-content: center; }
+        /* The dots stay put (owner, 2026-12-08): the colour's name sits on its own line under them, so a long
+           name never pushes the centred dots left. */
+        .lp-desk .lp-ans > .lp-pal .lp-pal-lbl { flex-basis: 100%; text-align: center; }
         .lp-vchips button { min-height: 30px; padding: 3px 10px; border-radius: 8px; border: 1.5px solid #E5E7EB; background: #fff; color: #111827; font: inherit; font-size: clamp(12px, 3.4cqw, 15px); font-weight: 700; line-height: 1.15; cursor: pointer; }
         .lp-vchips button[aria-pressed="true"] { background: var(--lp-a); border-color: var(--lp-a); color: #fff; }
         .lp-vchips button:disabled { border: 1px dashed rgba(0,0,0,.18); background: transparent; color: #9ca3af; text-decoration: line-through; font-weight: 600; cursor: default; }
