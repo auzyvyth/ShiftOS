@@ -5,7 +5,7 @@ How the Proton colour photos for Console > Marketplace > New car prices were cut
 The owner rejected the first attempt (a quick pass with the app's own ISNet model): one tyre
 was cut off and the edges were messy. Everything below exists because of something that went wrong.
 
-Still to do: e.MAS 5, e.MAS 7, e.MAS 7 PHEV, Persona (check `new_car_models` for the current list).
+Done since: e.MAS 5 (5 colours, needed step 5 for cream). Still to do: e.MAS 7, e.MAS 7 PHEV, Persona (check `new_car_models` for the current list).
 
 ## Rules before you start
 
@@ -49,6 +49,11 @@ python3 -I $T/check.py --out $S/check $S/final/emas5-*.png
 
 # 4. only if step 3 shows a bump on the bonnet (see below)
 python3 -I $T/fix_bump.py $S/final/x50-white.png X0 X1 Y0 Y1
+
+# 5. only if one colour kept black floor shadow at the bottom (see below).
+#    --clean = the colours whose bottom you checked and trust. About 30 s per car.
+python3 -I $T/consensus.py --ref emas5-grey --clean emas5-grey,emas5-rose,emas5-green \
+  --out $S/final_trimmed $S/final/emas5-*.png
 ```
 
 `cutout.py` prints each result's size and `TOUCHES PHOTO EDGE` if the car runs off the
@@ -68,6 +73,11 @@ do not send it as finished.
   4. Crops to the car.
 - `check.py`: `sheet.png` shows every cut-out on light, dark and red. `zoom.png` shows close-ups
   on green (rear corner, roof, grille corner, both tyres).
+- `consensus.py`: lines every colour up on the top of the car (always clean), takes the
+  median outline of the colours you trust, and trims only the lower part of each car to it.
+  It removes pixels and never adds any. After it, look at the bottoms side by side: an edge all
+  the clean colours share is real car (on the e.MAS 5, the small step beside the front tyre is
+  the tyre's inner edge), not shadow.
 - `fix_bump.py`: traces the top edge of the car across a strip, fits a smooth curve, and cuts only
   what sticks up above it.
 
@@ -93,7 +103,12 @@ do not send it as finished.
 6. **Shadow under the bumper**: a little of the car's own contact shadow can stay (kept on the
    white S70 RS on purpose: removing it bit into the bumper). Floor shadow spreading past the
    car is not acceptable.
-7. **Windows**: through the glass you see what Proton rendered (sometimes a beige interior or
+7. **Black floor shadow stuck to tyres and bumper** (e.MAS 5 cream). When the floor under the
+   car is pure black, the model cannot see where the tyre ends, so it keeps a soft black blob
+   beside the tyres and under the bumper, and the car looks too low. Fix it with
+   `consensus.py` (step 5 below). All colours of one model are the same render, so the cleaner
+   colours show the true outline.
+8. **Windows**: through the glass you see what Proton rendered (sometimes a beige interior or
    backdrop). It is part of the car photo. Leave it.
 
 Small photos (the X90 set was ~650 px wide) give small cut-outs. Say so to the owner; do not upscale.
