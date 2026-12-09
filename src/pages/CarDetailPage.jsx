@@ -89,6 +89,7 @@ import BuyerChat, { openContactSheet } from "../components/chat/BuyerChat";
 import MarketplaceFooter from "../components/MarketplaceFooter";
 import MarketplaceHeader from "../components/MarketplaceHeader";
 import { cdnImg, cdnSrcSet, isSeeThroughPhoto } from "../utils/img";
+import { markedPhotoUrl, markedSrcSet } from "../utils/photoMark";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n/config";
@@ -1677,9 +1678,10 @@ export default function CarDetailPage() {
       const img = new Image();
       // cdnImg/cdnSrcSet are module imports; `disp` only exists on the loaded
       // render path, so it must not be reached from here.
-      const ss = cdnSrcSet(imgs[i], HERO_WIDTHS, 72);
+      // PHOTO-MARK: the branded copy when the car gets one, same URLs as the <img>.
+      const ss = markedSrcSet(car, imgs[i], HERO_WIDTHS, { base: '' }) || cdnSrcSet(imgs[i], HERO_WIDTHS, 72);
       if (ss) { img.sizes = HERO_SIZES; img.srcset = ss; }
-      img.src = cdnImg(imgs[i], 1280, 72);
+      img.src = markedPhotoUrl(car, imgs[i], 1280, { base: '' }) || cdnImg(imgs[i], 1280, 72);
     });
   }, [activeIdx, car]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -2107,9 +2109,13 @@ export default function CarDetailPage() {
   const ownImages = withColourPhoto(car.images, colourImg);
   const images = ownImages.length ? ownImages : ["/placeholder-car.jpg"];
   // Resized WebP for the on-page gallery (full-res is kept for the lightbox zoom).
-  const disp = (u, w = 1280) => cdnImg(u, w, 72);
+  // PHOTO-MARK (owner, 2026-12-09): buyers see the dealer's logo top left + a
+  // faint Drevo mark (src/utils/photoMark.js). Same origin, so staging and dealer
+  // sites draw their own. A photo that cannot be branded falls back to the resizer.
+  const disp = (u, w = 1280) => markedPhotoUrl(car, u, w, { base: '' }) || cdnImg(u, w, 72);
+  const heroSet = (u) => markedSrcSet(car, u, HERO_WIDTHS, { base: '' }) || cdnSrcSet(u, HERO_WIDTHS, 72);
   const heroPreload = images[0] && images[0] !== "/placeholder-car.jpg"
-    ? { href: disp(images[0], 1280), srcSet: cdnSrcSet(images[0], HERO_WIDTHS, 72) }
+    ? { href: disp(images[0], 1280), srcSet: heroSet(images[0]) }
     : null;
   const onImgErr = (orig) => (e) => {
     if (orig && !e.currentTarget.dataset.fb && e.currentTarget.src !== orig) {
@@ -2318,7 +2324,7 @@ export default function CarDetailPage() {
               })
             : "";
           const origin = typeof window !== 'undefined' ? window.location.origin : 'https://drevo.my';
-          const img = car?.images?.[0] || `${origin}/og-marketplace.jpg`;
+          const img = markedPhotoUrl(car, car?.images?.[0], 1200, { jpg: true }) || car?.images?.[0] || `${origin}/og-marketplace.jpg`;
           // SEO-1 (owner, 2026-12-09): every car's real address is the marketplace,
           // storefront dealers included; must match carCanonical in api/og.js.
           const url = car ? `${SITE_URL}/showroom/${car.slug}` : origin;
@@ -2681,7 +2687,7 @@ export default function CarDetailPage() {
           {!imgLoaded && <div className="cdp-img-shimmer" />}
           <img key={slideKey} className={`cdp-main-img cdp-slide-${slideDir}`}
             src={disp(images[activeIdx], 1280)}
-            srcSet={cdnSrcSet(images[activeIdx], HERO_WIDTHS, 72)}
+            srcSet={heroSet(images[activeIdx])}
             sizes={HERO_SIZES}
             alt={carTitle} fetchPriority="high" decoding="async"
             style={{ width:'100%', height:'100%', objectFit: isSeeThroughPhoto(images[activeIdx]) ? 'contain' : 'cover' }}
@@ -3181,7 +3187,7 @@ export default function CarDetailPage() {
               >
                 <img
                   src={disp(src, i === 0 ? 1280 : 640)}
-                  srcSet={i === 0 ? cdnSrcSet(src, HERO_WIDTHS, 72) : undefined}
+                  srcSet={i === 0 ? heroSet(src) : undefined}
                   sizes={i === 0 ? "(max-width: 900px) 100vw, 60vw" : undefined}
                   alt={i === 0 ? carTitle : `${carTitle} photo ${i + 1}`}
                   style={isSeeThroughPhoto(src) ? { background: '#fff', objectFit: 'contain' } : undefined}
