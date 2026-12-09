@@ -243,45 +243,16 @@ export default async function handler(req) {
     // public_car_listings has no updated_at; alias created_at so lastmod works.
     const select = "slug,brand,model,year,updated_at:created_at,images";
 
-    if (subdomain) {
-      // Tenant subdomain — only their listings. Resolved via the existing
-      // anon-executable RPC; the direct profiles read this replaced returned
-      // nothing under the anon key, so every tenant sitemap was empty.
-      const res = await fetch(
-        `${SUPABASE_URL}/rest/v1/rpc/get_dealer_id_by_subdomain?p_subdomain=${encodeURIComponent(subdomain)}`,
-        { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } },
-      );
-      const dealerId = await res.json().catch(() => null);
-      if (dealerId && typeof dealerId === "string") {
-        cars = await fetchJson(
-          `${SUPABASE_URL}/rest/v1/public_car_listings?dealer_id=eq.${encodeURIComponent(dealerId)}&status=eq.available&select=${select}&limit=1000`,
-        );
-      }
-    } else {
-      // Root domain — only listings whose dealer has NO subdomain of their own.
-      // Dealers with a subdomain canonicalize to their own site (see
-      // CarDetailPage.jsx), so including them here would create duplicate
-      // canonical URLs.
-      //
-      // This runs on the ANON key, and anon has no SELECT policy on profiles —
-      // a direct `profiles?subdomain=not.is.null` read silently returned zero
-      // rows, so the exclusion never actually applied. Both profile lookups go
-      // through SECURITY DEFINER RPCs that expose only these columns.
-      let subdomainDealerIds = [];
-      try {
-        const subDealers = await fetchJson(
-          `${SUPABASE_URL}/rest/v1/rpc/get_subdomain_dealer_ids`,
-        );
-        subdomainDealerIds = subDealers.map((d) => d.id).filter(Boolean);
-      } catch (_) {}
-      const excludeFilter =
-        subdomainDealerIds.length > 0
-          ? `&dealer_id=not.in.(${subdomainDealerIds.join(",")})`
-          : "";
+    // SEO-1 (owner, 2026-12-09): every car's canonical is drevo.my/showroom/<slug>,
+    // storefront dealers included (api/og.js carCanonical, CarDetailPage). So
+    // the root sitemap lists ALL live cars, and a storefront's sitemap lists
+    // none: its /cars/<slug> pages point at the marketplace, and a sitemap
+    // must only list canonical addresses.
+    if (!subdomain) {
       cars = await fetchJson(
         // Model cards are left out: near-identical pages, one per advisor; the
         // /new-cars/:brand/:model page is the one that should rank.
-        `${SUPABASE_URL}/rest/v1/public_car_listings?status=eq.available&is_model_card=eq.false&select=${select}${excludeFilter}&order=created_at.desc&limit=5000`,
+        `${SUPABASE_URL}/rest/v1/public_car_listings?status=eq.available&is_model_card=eq.false&select=${select}&order=created_at.desc&limit=5000`,
       );
     }
   } catch (_) {}
