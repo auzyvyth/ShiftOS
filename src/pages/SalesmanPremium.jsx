@@ -7796,7 +7796,7 @@ export default function SalesmanPremium() {
  />}
  {/* Paid-through date, from 7 days out. Dashboard only, one line, closes
      until tomorrow (owner: "make it not annoying"). */}
- {activeTab === "dashboard" && !isLinked && <PremiumDueBanner profile={profile} />}
+ {activeTab === "dashboard" && !isLinked && <PremiumDueBanner profile={profile} listings={myListings} />}
 
  {activeTab === "dashboard" && (
  <Suspense fallback={<TabLoadingFallback />}>

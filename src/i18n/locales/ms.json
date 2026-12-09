@@ -2939,7 +2939,10 @@
     "endedLocked_other": "Premium anda tamat pada {{date}}. {{count}} kereta disembunyikan daripada pembeli sehingga anda memperbaharui.",
     "lockedTitle": "Dikunci",
     "lockedBody": "Disembunyikan daripada pembeli. Lite memaparkan {{cap}} kereta; perbaharui Premium untuk memaparkannya semula.",
-    "lockedCta": "Perbaharui Premium"
+    "lockedCta": "Perbaharui Premium",
+    "lossCars_one": "Pada {{date}}, 1 daripada {{live}} kereta aktif anda akan disembunyikan daripada pembeli. Lite tunjuk {{cap}} sahaja. Sambung dan ia kekal.",
+    "lossCars_other": "Pada {{date}}, {{count}} daripada {{live}} kereta aktif anda akan disembunyikan daripada pembeli. Lite tunjuk {{cap}} sahaja. Sambung dan semuanya kekal.",
+    "lossTools": "Bila tamat, anda hilang peringatan temujanji dan tab Prestasi. Sambung dan tiada apa berubah."
   },
   "feedback": {
     "tabs": {

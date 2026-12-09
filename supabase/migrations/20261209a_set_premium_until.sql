@@ -183,4 +183,67 @@ begin
 end;
 $function$;
 
+-- Renewal push 3 days before (owner, 2026-12-09: "make them feel they're losing
+-- value"). Same schedule and dedupe as before; the BODY now says what this
+-- seller really loses: the number of cars the lapse will hide (same ranking as
+-- _apply_premium_lapse and carsHiddenOnLite in PremiumStatusBanner.jsx), else
+-- the Premium tools. No invented numbers. The push opens the Premium dashboard,
+-- where the banner shows the QR already open in the last 3 days.
+create or replace function public.sweep_premium_lapses()
+returns void
+language plpgsql
+security definer
+set search_path to 'pg_catalog', 'public'
+as $function$
+declare
+  r     record;
+  v_cap int := (select listing_cap from plan_config where plan = 'salesman_lite');
+begin
+  insert into salesman_notifications (salesman_id, type, title, body)
+  select p.id, 'premium_ending',
+         'Your Premium ends in ' ||
+           greatest(1, ceil(extract(epoch from (p.plan_expires_at - now())) / 86400))::int ||
+           case when p.plan_expires_at - now() <= interval '1 day' then ' day' else ' days' end,
+         case when h.n > 0
+           then h.n || ' of your cars ' || case when h.n = 1 then 'goes' else 'go' end
+                || ' hidden from buyers when it ends (Lite shows ' || v_cap || '). Renew now and '
+                || case when h.n = 1 then 'it stays' else 'they stay' end || ' up. Your QR is on your dashboard.'
+           else 'When it ends you lose booking reminders and the Performance tab. Renew now: your QR is on your dashboard.'
+         end
+    from profiles p
+    cross join lateral (
+      select count(*)::int as n from (
+        select c.status,
+               row_number() over (order by (c.status = 'reserved') desc, c.created_at desc) as rn
+          from car_listings c
+         where c.dealer_id = p.id
+           and c.status not in ('sold', 'archived', 'unpublished', 'private')
+           and c.new_car_model_id is null
+      ) ranked
+      where ranked.rn > v_cap and ranked.status in ('available', 'active')
+    ) h
+   where p.role = 'salesman' and p.plan::text = 'salesman_full'
+     and p.dealer_id is null and coalesce(p.is_active, true)
+     and p.payment_status is distinct from 'received'
+     and p.plan_expires_at > now()
+     and p.plan_expires_at <= now() + interval '3 days'
+     and not exists (
+       select 1 from salesman_notifications n
+        where n.salesman_id = p.id and n.type = 'premium_ending'
+          and n.created_at > p.plan_expires_at - interval '4 days');
+
+  for r in
+    select p.id, p.plan_expires_at from profiles p
+     where p.role = 'salesman' and p.plan::text = 'salesman_full'
+       and p.dealer_id is null and coalesce(p.is_active, true)
+       and coalesce(p.account_status, '') <> 'deleted'
+       and p.payment_status is distinct from 'received'
+       and p.plan_expires_at is not null
+       and p.plan_expires_at <= now()
+  loop
+    perform public._apply_premium_lapse(r.id, r.plan_expires_at);
+  end loop;
+end;
+$function$;
+
 commit;

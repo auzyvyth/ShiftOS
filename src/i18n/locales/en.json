@@ -2922,7 +2922,10 @@
     "endedLocked_other": "Your Premium ended on {{date}}. {{count}} cars are hidden from buyers until you renew.",
     "lockedTitle": "Locked",
     "lockedBody": "Hidden from buyers. Lite shows {{cap}} cars; renew Premium to bring this one back.",
-    "lockedCta": "Renew Premium"
+    "lockedCta": "Renew Premium",
+    "lossCars_one": "On {{date}}, 1 of your {{live}} live cars goes hidden from buyers. Lite shows {{cap}}. Renew and it stays up.",
+    "lossCars_other": "On {{date}}, {{count}} of your {{live}} live cars go hidden from buyers. Lite shows {{cap}}. Renew and they stay up.",
+    "lossTools": "When it ends you lose booking reminders and the Performance tab. Renew and nothing changes."
   },
   "feedback": {
     "tabs": {
