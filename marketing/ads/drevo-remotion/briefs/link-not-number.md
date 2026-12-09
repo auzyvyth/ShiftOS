@@ -103,3 +103,11 @@ Stills of the 5 key moments in BM and EN (contact sheet in `final/`), with the p
 - TikTok caption zone (below ~1440): the Contact tap happens with the camera moved in (button at
   ~y 1250), and the chat's message sits above the keyboard (~y 1100). Fine print fades while zoomed.
 - Ad is 18.9 s.
+
+## Round 8: sound (2026-12-09)
+- Owner: the synth music read as "AI slop", so the ad ships EFFECTS ONLY (`link-fx-<lang>.wav`) and a song from TikTok's
+  Commercial Music Library is added when posting. Never rip a TikTok song into the file.
+- Owner: the "malas" trumpet and the whooshes hurt the ears and ran past their moment. Now soft wooden mallets
+  (`mallet`, `soft_down`, `soft_up`, `soft_tap` in score.py). No whooshes. Every sound starts ON its beat, never before:
+  the let-down plays 3.0-3.6 s (number ringed) and is silent before the link arrives at 4.4 s.
+- Cue list: `make-audio-link.cjs`, read from `src/link/timeline.json`, so sound cannot drift off the picture.

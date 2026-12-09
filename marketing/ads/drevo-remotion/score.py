@@ -293,6 +293,35 @@ def ini_dia(big=True):
     sp = sparkle(); out[: len(sp)] += sp[: len(out)] * (1.0 if big else 0.6)
     return out
 
+def mallet(n, d=0.55, g=1.0):
+    """A soft wooden mallet note (marimba-like): a warm sine, a quiet 4th partial, short decay."""
+    tt = t_(d); f = midi(n)
+    y = np.sin(2 * np.pi * f * tt) * np.exp(-tt * 7) + 0.22 * np.sin(2 * np.pi * f * 3.98 * tt) * np.exp(-tt * 22)
+    return y * np.minimum(1, tt / 0.006) * 0.32 * g
+
+def soft_down():
+    """The gentle let-down: two mallet notes falling ('uh-oh'), about half a second."""
+    out = np.zeros(int(0.62 * SR))
+    a = mallet(67, 0.3); out[: len(a)] += a
+    b = mallet(62, 0.45); i = int(0.17 * SR); out[i:i + len(b)] += b[: len(out) - i]
+    return out
+
+def soft_up(big=False):
+    """The answer: mallet notes stepping up, warm; the big one settles on a soft chord."""
+    run = [72, 76, 79, 84] if big else [72, 76, 79]
+    out = np.zeros(int((1.3 if big else 0.6) * SR))
+    for k, n in enumerate(run):
+        m = mallet(n, 0.45); i = int(k * 0.075 * SR); out[i:i + len(m)] += m[: len(out) - i]
+    if big:
+        i = int(len(run) * 0.075 * SR)
+        for n in (72, 76, 79):
+            m = mallet(n, 0.9, 0.55); out[i:i + len(m)] += m[: len(out) - i]
+    return out
+
+def soft_tap():
+    tt = t_(0.04)
+    return np.sin(2 * np.pi * 1300 * tt) * np.exp(-tt * 140) * 0.3
+
 for e in DATA["ev"]:
     t, ty, g, pan = e["t"], e["type"], e.get("g", 1.0), e.get("pan", 0.0)
     if ty == "click": add(fx, click(), t, 0.55, pan, 0.1)
@@ -312,6 +341,9 @@ for e in DATA["ev"]:
     elif ty == "shutter": add(fx, click(), t, 0.8); add(fx, click(), t + 0.07, 0.6)
     elif ty == "sparkle": add(fx, sparkle(), t, 1, 0.2, 0.4)
     elif ty == "strike": add(fx, whoosh(0.28, 1500, 9000), t, 0.6, -0.2)
+    elif ty == "softdown": add(fx, soft_down(), t, 1.0 * g, -0.1, 0.2)
+    elif ty == "softup": add(fx, soft_up(e.get("big", False)), t, 1.0 * g, 0.1, 0.25)
+    elif ty == "tap": add(fx, soft_tap(), t, 1.0 * g, 0, 0.05)
     elif ty == "malas": add(fx, malas([(63, 0.42), (62, 0.42), (61, 1.0)]), t, 1.1 * g, -0.1, 0.25)
     elif ty == "meh": add(fx, malas([(62, 0.7)], -3.0), t, 1.0 * g, -0.2, 0.25)
     elif ty == "inidia": add(fx, ini_dia(e.get("big", True)), t, 1.0 * g, 0.1, 0.45)

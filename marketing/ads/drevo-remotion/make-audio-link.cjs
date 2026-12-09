@@ -18,41 +18,31 @@ fs.mkdirSync('public/audio', { recursive: true });
 for (const lang of ['ms', 'en']) {
   const ev = [];
   const e = (t, type, x = {}) => ev.push({ t: +t.toFixed(3), type, ...x });
-  for (const [k, n] of Object.entries(W[lang])) for (let i = 0; i < n; i++) e(headAt[k] + i * 0.065, 'pop', { g: 0.6 });
-  e(0, 'impact', { g: 0.6 });                                      // the opening line hits
-  e(S.thread.at, 'whoosh'); e(S.thread.at + 0.15, 'pop', { g: 0.8 }); // the phone rises
-  // the number: it arrives, and the line about it gets the let-down sound
-  e(B.r1, 'ding', { g: 0.8 });
-  e(B.hA + 0.45, 'malas');
-  // the link arrives: the first taste of "this is it"
-  e(B.r2, 'inidia', { big: false });
-  // the question: in on Seller 1 (meh), out, in on the Drevo reply (ini dia), out
-  e(B.in1, 'whoosh'); e(B.in1 + 0.3, 'meh');
-  e(B.out1, 'whoosh');
-  e(B.in2, 'whoosh'); e(B.in2 + 0.3, 'inidia', { big: false });
-  e(B.out2, 'whoosh');
-  // the answer: the number dims, the link is ringed, the big "ini dia", then the tap
-  e(B.pick, 'inidia', { big: true });
-  e(B.tapPrev, 'click'); e(B.tapPrev + 0.02, 'tick');
-  e(B.swap, 'whoosh');                                              // the car page opens
-  e(B.zoom, 'whoosh');                                              // camera moves down to Contact
-  e(B.tapContact, 'click'); e(B.tapContact + 0.02, 'tick');
-  e(B.sheet, 'swish');                                              // the contact sheet slides up
-  e(B.ringWa, 'tick'); e(B.ringWa + 0.02, 'pop', { g: 0.6 });
-  e(B.tapWa, 'click'); e(B.tapWa + 0.02, 'tick');
-  e(B.chat, 'swish');                                               // the chat slides up
-  e(B.ringMsg, 'win');                                              // the message is already written
-  // the red card: strike, hit, one pop per line
-  e(S.card.at - 0.04, 'strike'); e(S.card.at, 'impact', { g: 0.55 }); e(S.card.at + 0.1, 'pop', { g: 1 }); e(S.card.at + 0.4, 'pop', { g: 1 });
-  e(S.card.end, 'swish');
-  // the end card: logo, then the CTA build pops
-  e(S.cta.at, 'impact'); e(S.cta.at + 0.05, 'pop', { g: 0.8 }); e(S.cta.at + 1.1, 'pop', { g: 0.8 }); e(S.cta.at + 1.5, 'pop', { g: 0.6 });
+  for (const [k, n] of Object.entries(W[lang])) for (let i = 0; i < n; i++) e(headAt[k] + i * 0.065, 'pop', { g: 0.3 });
+  // Soft and only on the moment (owner, 2026-12-09: no whooshes, nothing lazy-and-long, nothing early).
+  e(0, 'impact', { g: 0.35 });                                     // the opening line lands
+  e(S.thread.at + 0.15, 'pop', { g: 0.45 });                       // the phone settles
+  e(B.r1, 'ding', { g: 0.35 });                                    // Seller 1's number arrives
+  e(B.hA, 'softdown');                                             // the number is ringed: "uh-oh", over in ~0.6 s
+  e(B.r2, 'softup');                                               // the link arrives
+  e(B.in1 + 0.25, 'softdown', { g: 0.8 });                         // camera has settled on Seller 1
+  e(B.in2 + 0.25, 'softup', { g: 0.9 });                           // camera has settled on the Drevo reply
+  e(B.pick, 'softup', { big: true });                              // the link wins
+  e(B.tapPrev, 'tap');
+  e(B.swap, 'pop', { g: 0.35 });                                   // the car page opens
+  e(B.tapContact, 'tap');
+  e(B.sheet, 'pop', { g: 0.35 });                                  // the contact sheet is up
+  e(B.tapWa, 'tap');
+  e(B.chat, 'pop', { g: 0.35 });                                   // the chat is up
+  e(B.ringMsg, 'softup', { big: true, g: 0.85 });                  // the message is already written
+  e(S.card.at, 'impact', { g: 0.3 }); e(S.card.at + 0.1, 'pop', { g: 0.5 }); e(S.card.at + 0.4, 'pop', { g: 0.5 });
+  e(S.cta.at, 'impact', { g: 0.3 }); e(S.cta.at + 1.1, 'pop', { g: 0.45 }); e(S.cta.at + 1.5, 'pop', { g: 0.4 });
   const base = {
     dur: TL.dur, ev: ev.sort((a, b) => a.t - b.t),
     silence: [S.cta.at - 0.35, S.cta.at], cta: S.cta.at,
     breath: [B.r1, B.r2],
     dull: [[B.r1, B.r2], [B.in1, B.out1 + 0.25]],                   // the number parts: thin, empty music
-    risers: [[B.ringMsg, S.card.at - B.ringMsg], [S.cta.at - 1.65, 1.3]],
+    risers: [],
     ducks: [[S.card.at, S.card.end]],
     arps: [[B.pick, S.card.at - 0.05]],                             // once the link wins: bright and busy
   };
