@@ -55,3 +55,13 @@ the reply-2 avatar border. The page recording keeps its real colours. Measure wi
 
 ## Next step after your OK
 Stills of the 5 key moments in BM and EN (contact sheet in `final/`), with the palette check.
+
+## Changes after the owner's OK (2026-12-09)
+- Car is the **Alphard** (the owner's own premiummotors listing, 2025 Alphard Z, RM295,000): real
+  ShowroomCard via `harness/link.jsx` + `harness/link.cjs`, real link preview from `api/card.js`.
+- **The thread copies the Threads app's reply screen** (owner: "almost exactly the same so people
+  recognise it"): dark, app bar, avatar line, community tag, icon row. Made-up people, made-up
+  community, no Threads logo or Meta name. This breaks 60/30/10 in the first 5 s (black ~35%): owner's call.
+- **The chat after "WhatsApp seller"** is a plain drawn chat screen with the app's real pre-filled
+  text. No WhatsApp logo, green or name in its chrome (Meta brand rules: no implied endorsement).
+- Added the 3.75 s CTA (Drevo Lite, free, up to 10 cars, `planConfig.js`).

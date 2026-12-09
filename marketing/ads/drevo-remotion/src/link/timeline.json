@@ -1,0 +1,8 @@
+{
+  "card": 0.75,
+  "scenes": [
+    ["thread", 0, 10.6, false],
+    ["cta", 10.6, 3.75, false]
+  ],
+  "dur": 14.35
+}
