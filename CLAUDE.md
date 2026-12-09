@@ -354,8 +354,8 @@ folder holds both ads' source and is the template; reuse it. The finished MP4s a
 
 ## Voice — `docs/VOICE.md` (owner, 2026-12-09: "it sounds like a bot")
 Every word a buyer or seller reads (assistant, push, pop-ups, WhatsApp drafts, emails) follows `docs/VOICE.md`, calibrated
-on the owner's own chats: honorific or no pronoun (never `anda`), `ya` as the softener, short forms, English mixed in the way
-sellers talk, answer first then a question. Read it before writing copy. Never paste a customer's chat into the repo.
+on the owner's own chats: no pronoun in Malay (no gender is collected: never `anda` / `tuan`), never mix Malay and
+English in one line, `ya` as the softener, short forms, answer first then a question. Read it before writing copy. Never paste a customer's chat into the repo.
 
 ## Feature index — `docs/FEATURES.md` (added 2026-11-29)
 One table per area of what shipped 22-29 Nov 2026 (Assistant, surveys, posters, costs, chassis rule, signup wizard, LANG-1,

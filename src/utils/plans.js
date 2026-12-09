@@ -43,18 +43,18 @@ import { LITE_POSTERS_PER_MONTH } from './loanPoster.js';
 // feature here until it ships for sellers.
 export const SALESMAN_PREMIUM_FEATURE_LINES = [
   { group: 'live', en: 'Full Live presentation: Budget + Viewer, Docs, totals, salary guide', ms: 'Live presentation penuh: Bajet + Penonton, Dokumen, jumlah bayaran, panduan gaji' },
-  { group: 'dash', en: 'Assistant: bookings to confirm, buyers waiting and quiet cars in one feed', ms: 'Pembantu: booking nak disahkan, pembeli menunggu dan kereta senyap dalam satu feed' },
-  { group: 'dash', en: '"This week" call list + drafted follow-ups', ms: 'Senarai call "Minggu ini" + mesej follow up siap ditulis' },
-  { group: 'dash', en: 'Follow-up reminders + call log', ms: 'Reminder follow up + log panggilan' },
-  { group: 'leads', en: 'WhatsApp all your quiet leads in one go', ms: 'WhatsApp semua lead yang senyap sekali gus' },
-  { group: 'calc', en: 'Loan desk: affordability check + bank comparison', ms: 'Loan desk: semak kemampuan + banding bank' },
-  { group: 'leads', en: 'Handover checklist + customer list', ms: 'Senarai semak handover + senarai customer' },
+  { group: 'dash', en: 'Assistant: bookings to confirm, buyers waiting and quiet cars in one feed', ms: 'Pembantu: tempahan nak disahkan, pembeli menunggu dan kereta senyap dalam satu senarai' },
+  { group: 'dash', en: '"This week" call list + drafted follow-ups', ms: 'Senarai "Minggu ini" untuk dihubungi + mesej susulan siap ditulis' },
+  { group: 'dash', en: 'Follow-up reminders + call log', ms: 'Peringatan susulan + log panggilan' },
+  { group: 'leads', en: 'WhatsApp all your quiet leads in one go', ms: 'WhatsApp semua pembeli yang senyap sekali gus' },
+  { group: 'calc', en: 'Loan desk: affordability check + bank comparison', ms: 'Meja pinjaman: semak kemampuan + banding bank' },
+  { group: 'leads', en: 'Handover checklist + customer list', ms: 'Senarai semak serahan + senarai pelanggan' },
   { group: 'more', en: 'TikTok poster studio for every car', ms: 'Studio poster TikTok untuk setiap kereta' },
   { group: 'dash', en: 'Commission tracking', ms: 'Jejak komisen' },
-  { group: 'dash', en: 'Performance: close rate + where deals are lost', ms: 'Performance: close rate + di mana deal terlepas' },
-  { group: 'more', en: 'Telegram booking reminders', ms: 'Reminder booking di Telegram' },
-  { group: 'more', en: 'Services and add-ons catalogue', ms: 'Katalog servis dan add-on' },
-  { group: 'more', en: 'Customise your page: bio + social links', ms: 'Ubah suai page anda: bio + link media sosial' },
+  { group: 'dash', en: 'Performance: close rate + where deals are lost', ms: 'Prestasi: kadar jualan + di mana jualan terlepas' },
+  { group: 'more', en: 'Telegram booking reminders', ms: 'Peringatan tempahan di Telegram' },
+  { group: 'more', en: 'Services and add-ons catalogue', ms: 'Katalog servis dan tambahan' },
+  { group: 'more', en: 'Customise your page: bio + social links', ms: 'Ubah suai halaman: bio + pautan media sosial' },
 ];
 export const SALESMAN_PREMIUM_FEATURES = SALESMAN_PREMIUM_FEATURE_LINES.map((l) => l.en);
 export const SALESMAN_PREMIUM_FEATURES_MS = SALESMAN_PREMIUM_FEATURE_LINES.map((l) => l.ms);

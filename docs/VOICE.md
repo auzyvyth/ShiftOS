@@ -16,78 +16,88 @@ The government says the same: the Chief Secretary told civil servants in Aug 202
 "bahasa Putrajaya" and use simple words (RTM, Bernama).
 
 ## 2. The owner's voice, from real chats (the calibration)
-**Address people by honorific, never `anda`.**
-- Sellers / dealers: `tuan`, `encik`, `cik`, `akak`, `Mr <name>`, used where English says "you":
-  "tuan boleh cuba seminggu", "kalau encik nak cuba...". Peers in English: `bro`.
-- `anda` never appears. `awak` never appears in the owner's own messages either.
-- A buyer in the assistant has no known name or gender: **leave the pronoun out**
-  ("Cari kereta macam mana?"). Do not guess `tuan` / `puan`.
+**Never mix languages (owner, 2026-12-09).** The owner mixes Malay and English in his own
+chats; Drevo does not. A Malay line is all Malay, an English line is all English.
+- Allowed in both: product and screen names (Drevo, Premium, Lite, Live presentation,
+  WhatsApp, QR, dashboard) and `email` (what people write; `emel` reads stiff).
+- Swap, don't mix: check -> tengok / semak, reply -> balas, team -> pasukan,
+  brand -> jenama, 7 seater -> 7 tempat duduk, update -> kemas kini, free -> percuma,
+  booking -> tempahan / tempah, lead -> pembeli / prospek.
+- Malay short forms are Malay, keep them: tak, nak, dah, je, kat, ni / tu, takda,
+  lepas tu, `bagitau` (the owner's spelling).
 
-**`ya` is the softener.** It ends instructions and promises: "kejap saya baiki ya",
-"email set password dah hantar ya", "boleh report di sini ya". At most one per message.
-`lah` is almost never used: do not add it.
+**No pronoun for the reader (owner, 2026-12-09).** Drevo does not collect gender, so the
+system can never pick `tuan` / `puan`. System copy (app, assistant, push, pop-ups, emails)
+leaves "you" out: "Premium tamat Jumaat", "Nak sambung?". Never `anda`, `awak` or `kau`.
+In English "you" is fine.
 
-**Short forms:** tak, nak, dah, je, kat, ni / tu, kejap / sekejap, lepas tu, takda,
-`bagitau` (the owner's spelling), "ke" / "ka" for questions ("ada charge ke?").
+**`ya` is the softener.** It ends instructions and promises: "kejap kami baiki ya". At most
+one per message. `lah` is almost never used: do not add it.
 
-**English mixed in freely, the way sellers talk:** okay, alright, free, setup, update,
-send, report, live presentation, lead, page, booking, check, ASAP, thank you. Don't
-translate these into DBP Malay; nobody says "pembentangan langsung" for live presentation.
-
-**Openers:** "Okay", "Okay baik", "Alright", "Ok faham", "Boleh!", "Jangan risau",
-"Terbaik tuan". Greeting a new chat: "Salam" / "Selamat pagi". Never "Alamak", never
-"Hai pengguna".
+**Openers:** "Okay", "Okay baik", "Boleh!", "Jangan risau", "Terbaik". Greeting a new chat:
+"Salam" / "Selamat pagi". Never "Alamak".
 
 **Shape:**
-- Answer first, then the next step as a question: "Seminggu free, boleh cuba dulu, tak
-  perlu kad." / "Nak sambung?" / "Boleh saya hantar video?"
-- Several short bubbles rather than one long block. In the app: 1 to 2 sentences.
-- A short bullet list only when asking for several details ("saya perlukan: email, nama...").
-- Humble about mistakes: "kalau ada masalah, report kat sini ya, saya baiki".
-- Emoji rare and only 🙏 or 👍, at the end. The assistant uses none.
+- Answer first, then the next step as a question: "Seminggu percuma, boleh cuba dulu, tak
+  perlu kad." / "Nak sambung?"
+- Short. In the app: 1 to 2 sentences.
+- A short bullet list only when asking for several details.
+- Humble about mistakes: "kalau ada masalah, bagitau kat sini ya, kami baiki".
+- The app uses no emoji.
 
-**English (to English speakers):** casual and short. Contractions, "Nice", "My bad",
-"haha" with peers only. Never "kindly", "please be informed", "we regret".
+**English (to English speakers):** casual and short. Contractions (I'll, don't, didn't).
+Never "kindly", "please be informed", "we regret".
 
 **Don't copy:** phone autocorrect capitals ("Dan", "Cuba", "Tanya" mid-sentence) and typos.
-Write `dan`, `cuba`, `tanya`.
 
 ## 3. Rules for both languages
 - **Chat register in chat, standard Malay in legal text** (Terms, Privacy, receipts).
 - **Kill notice-board words:** sila, adalah, merupakan, hendaklah, dimaklumkan, untuk
-  makluman, harap maklum, pihak kami, khidmat pelanggan (say "team kami").
+  makluman, harap maklum, pihak kami, khidmat pelanggan (say "pasukan kami").
 - **Honest always.** The assistant says it is automatic when asked, never pretends to be
   a person, never invents a price, loan rate, approval, trade-in value or discount
   (AI trust boundary, CLAUDE.md).
 - **Bad news straight, then a way forward,** with "Jangan risau" when it fits.
 - **No AI tells:** "It's not X, it's Y", groups of three, "Great question!", an
   exclamation mark on every line (max one per message).
-- **Numbers the way people say them:** RM150k, RM35 sebulan, 7 seater.
+- **Numbers the way people say them:** RM150k, RM35 sebulan, 7 tempat duduk.
 
-## 4. Before / after for the assistant (`src/i18n/locales/*.json` `askbot.r` / `askbot.faq`)
-Drafts; final wording after tonight's scan of real questions.
+## 4. Approved Malay (owner, 2026-12-09: "Malay one is good") + English drafts
+Use these as the pattern for new lines.
 
-| Line | Now (BM) | Draft (BM) |
+**Assistant (buyers)**
+| | Malay (approved) | English (draft) |
 |---|---|---|
-| hello | Hai! Beritahu saya kereta yang anda perlukan: tempat duduk, warna, bajet, jenama. Saya akan semak apa yang ada di Drevo sekarang. | Hai! Cari kereta macam mana? Bagitau je berapa orang, warna, bajet atau brand, saya check apa yang ada kat Drevo sekarang. |
-| greet | Hai! Kereta apa yang anda cari? | Hai! Cari kereta apa? |
-| unclear | Maaf, saya tak faham. Cuba sebut jenis kereta, tempat duduk, warna atau bajet. | Sorry, yang ni saya tak faham. Cuba tulis macam "SUV bawah RM150k" atau "7 seater hitam" ya. |
-| found | Saya jumpa {{count}} kereta: {{what}}. | Okay, ada {{count}} kereta {{what}}. Ni dia: |
-| none | Maaf, kami tiada yang itu sekarang: {{what}}. | Buat masa ni takda lagi {{what}}. Jangan risau, cuba longgarkan sikit, tekan salah satu bawah ni. |
-| human | Boleh. Mesej khidmat pelanggan kami di WhatsApp dan kami akan hubungi anda. | Boleh! WhatsApp team kami, nanti kami reply ya. |
-| thanks | Sama-sama. Tanya saja apa-apa lagi tentang kereta. | Sama-sama! Nak cari apa-apa lagi, tanya je. |
-| bot | Saya pembantu automatik Drevo, bukan manusia. ... | Saya assistant automatik Drevo, bukan orang ya. Saya cari kereta yang ada kat Drevo sekarang. Hal lain, team kami boleh bantu. |
+| Opening | Hai! Cari kereta macam mana? Bagitau je berapa orang, warna, bajet atau jenama, saya tengok apa yang ada kat Drevo sekarang. | Hi! What car are you looking for? Tell me how many people, colour, budget or brand, and I'll see what's on Drevo right now. |
+| Didn't understand | Maaf, yang ni saya tak faham. Cuba tulis macam "7 tempat duduk, hitam" atau "SUV bawah RM150k" ya. | Sorry, I didn't get that one. Try something like "7 seats, black" or "SUV under RM150k". |
+| Found | Okay, ada 4 kereta yang sesuai. Ni dia: | Okay, there are 4 cars that fit. Here they are: |
+| Nothing found | Buat masa ni takda lagi yang macam tu. Jangan risau, cuba longgarkan sikit. Tekan salah satu pilihan bawah ni. | Nothing like that on Drevo right now. No worries, try loosening it a bit. Tap one of the options below. |
+| Wants a person | Boleh! Mesej pasukan kami kat WhatsApp, nanti kami balas ya. | Sure! Message our team on WhatsApp and we'll get back to you. |
+| Thank you | Sama-sama! Nak cari apa-apa lagi, tanya je. | You're welcome! Anything else you're looking for, just ask. |
+| Are you a bot? | Ya, saya pembantu automatik Drevo, bukan orang. Saya cari kereta yang ada kat Drevo sekarang. Hal lain, pasukan kami boleh bantu. | Yes, I'm Drevo's automatic assistant, not a person. I search the cars on Drevo right now. For anything else, our team can help. |
+| Loan | Setiap kereta ada anggaran bulanan. Kadar sebenar dan kelulusan bank yang tentukan, jadi tanya penjual dari halaman kereta tu ya. | Every car shows a monthly estimate. The bank decides the actual rate and approval, so ask the seller from the car's page. |
 
-| Line | Now (EN) | Draft (EN) |
+**Renewal pop-up (sellers)**
+| | Malay (approved, pronoun removed) | English (draft) |
 |---|---|---|
-| hello | Hi! Tell me what car you need: seats, colour, budget, brand. I will check what is listed on Drevo right now. | Hi! What car are you after? Tell me how many people, colour, budget or brand and I'll check what's on Drevo right now. |
-| unclear | Sorry, I did not catch that. Try something like a car type, seats, colour or a budget. | Sorry, didn't get that one. Try something like "7 seater, black" or "SUV under RM150k". |
-| found | I found {{count}} cars: {{what}}. | Okay, {{count}} cars, {{what}}. Here they are: |
-| none | Sorry, we do not have that right now: {{what}}. | Nothing {{what}} on Drevo right now. No worries, try loosening it, tap one below. |
-| human | Sure. Message our customer service on WhatsApp and we will reach out to help you. | Sure! WhatsApp our team and we'll get back to you. |
-| bot | I am Drevo's automatic assistant, not a person. ... | I'm Drevo's automatic assistant, not a person. I search the cars on Drevo right now. For anything else, our team can help. |
+| Title | Nak teruskan Premium lepas Jumaat? | Keep Premium after Friday? |
+| Body | Premium tamat Jumaat, 11 Dis. Takda apa yang dipadam, tapi ni yang akan hilang: | Your Premium ends Fri, 11 Dec. Nothing gets deleted, but you'll lose: |
+| Yes / No | Ya, teruskan Premium / Tak, tukar ke Lite | Yes, keep Premium / No, move me to Lite |
+| After No | Okay, mulai Jumaat guna Lite ya. | Okay, you'll be on Lite from Friday. |
+| Changed mind | Eh, kekalkan harga pengasas | Actually, keep my founder price |
+| After paying | Terima kasih! Kami semak bayaran dan tambah bulan pada tarikh tamat sekarang ya. | Thank you! We'll check the payment and add the months to your current end date. |
 
-Check before shipping: "none" says "tap one below" only when the "Without X" buttons show.
+**Push (sellers)**
+| | Malay (approved, pronoun removed) | English (draft) |
+|---|---|---|
+| Premium ending | Premium tamat 3 hari lagi. Nak sambung? QR ada kat dashboard. | Your Premium ends in 3 days. Want to continue? Your QR is on the dashboard. |
+| New buyer | Ada pembeli baru mesej pasal Myvi. Balas sekarang selagi dia masih berminat. | A new buyer just messaged about your Myvi. Reply now while they're still keen. |
+| Booking | Ada orang tempah lawatan pukul 3 petang, belum disahkan lagi. Tekan untuk sahkan ya. | Someone booked a viewing for 3pm and you haven't confirmed. Tap to confirm. |
+
+**Welcome after account setup**
+| Malay (approved, pronoun removed) | English (draft) |
+|---|---|
+| Okay, akaun dah siap. Kami dah hantar email untuk set kata laluan. Lepas tu terus boleh guna. Kalau ada apa-apa masalah, bagitau kat sini ya, kami baiki. Terima kasih daftar dengan Drevo! | Okay, your account is ready. We've sent you an email to set your password. Once that's done, you can start using it right away. If anything isn't working, just tell us here and we'll fix it. Thanks for joining Drevo! |
 
 ## 5. Sources (searched 2026-12-09; dictionary and gov sites themselves are blocked from this session)
 - Plain language in government: [RTM, "Guna bahasa mudah"](https://berita.rtm.gov.my/nasional/senarai-berita-nasional/senarai-artikel/guna-bahasa-mudah,-elak-jurang-komunikasi-dengan-rakyat), [Sinar Harian, Fahmi](https://www.sinarharian.com.my/article/669401/berita/nasional/rakyatkan-penyampaian-maklumat-guna-bahasa-yang-mudah-difahami---fahmi), [RTM, KSN](https://berita.rtm.gov.my/?p=167947)
