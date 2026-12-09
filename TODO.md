@@ -3343,6 +3343,15 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-58: "Explore by brand" cards on the marketplace home (owner 2026-12-09, from Carlist's paid hero slots).** Carlist sells its hero to
+  brands (Mercedes, Porsche); ours would feature brands by OUR supply: one card per new-car brand with a live advisor count, linking to the
+  existing `/new-cars/:brand` hub (BRAND-HUB), plus SEO per brand + model. Owner sent a mockup (6 cards, brand art, "18 Sales Advisors").
+  Constraints found: (1) brand logos + slogans ("It's in the Drive", "The Power of Dreams"...) and brand-style car art imply an official tie-in
+  and are the brands' marks; use our `new_car_model_media` photos + the logo files we already show, never slogans or AI cars; (2) counts must be
+  measured (live 2026-12-09: Proton 11, Perodua 6, Honda 4, Toyota 3, Jaecoo 2, BYD 0 -> BYD hidden, never "10"); (3) "Verified / Trusted advisors"
+  is a claim we do not check (only `is_verified`); (4) overlaps the hero's New pill (`NewCarPicker`) and `/showroom`'s `NewBrandRow`: must
+  replace or reuse one, not add a third brand picker; (5) mockup is blue/purple, design system is red. SEO pages per brand/model already exist
+  (`docs/BRAND_SEO_KEYWORDS.md`); the gap is the home-page link into them. Not scheduled.
 - **IDEA-57: Drevo as lead source for new-car advisors, "own Proton search" (owner 2026-12-07, pasted strategy write-up).** Pitch: sell RM35 as "Drevo brings you customers", not "a CRM". Most of the spine EXISTS: `/new-cars/:brand` (BRAND-HUB), `/new-cars/:brand/:model` (NEWCAR-PAGE: variant + colour, monthly, advisors list), the pick rides into the lead (NEWCAR-PICK), advisor pages `/s/:slug`, per-seller views/taps. Do NOT build the write-up's second URL tree (`/proton/saga/...`): it would duplicate the hubs and split ranking. Gap (2) BUILT 2026-12-07 as LEADPROOF-1 (docs/FEATURES.md), Premium only, on the session branch. Real gaps: (1) a STATE filter on a model's advisor list + `/new-cars/:brand/:model/:state` pages, only where 2+ advisors with a live card sit in that state (never an empty page); (2) "leads from Drevo this month" proof on the advisor's dashboard, by source page; (3) a monthly per-advisor report push. Supply on 2026-12-07: Proton 10 advisors (all with a live card; KL / Penang / Selangor + unset), Perodua 2, Jaecoo 2, Honda 1, Toyota 1 (no card). Variant pages + "paid placement" not advised: variants are chips on the model page (thin duplicate pages), and pay-to-rank breaks the "sort by Near, never filter" rule. Not scheduled.
 - **IDEA-56: automatic dealer workflow, not a manual DMS (owner 2026-12-06, from the Chew Used Car pilot plan).**
   Why: the dealer dashboard records work staff still do by hand. Idea = Drevo does the repeat work around a sale (enquiry intake,
