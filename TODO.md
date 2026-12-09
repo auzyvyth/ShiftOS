@@ -149,6 +149,7 @@ Order agreed 2026-11-26. Details live in the items named; this is the queue.
   with a policy probe as anon. Advisor also lists: 3 SECURITY DEFINER views (`public_car_listings`, `seller_public_stats`, `public_dealer_profiles`: by design,
   they are the public read path), 2 functions with a mutable search_path (FIXED 2026-11-30, `20261130b`),
   15 tables with RLS and no policy (service-role only, intended). Needs the DDL window (00:00-09:00 MYT) and nobody live.
+- [ ] 2b. Dependabot (2026-12-09): the 1 critical was `cross-spawn` in the ad video tool (`marketing/ads/drevo-remotion`), fixed in its lockfile (7.1.2), clears on GitHub after the next release. Left: 6 high there (Remotion 4.0.540 -> 4.0.549, render one ad to check before shipping) and 1 high in the website's build tools (`tar`). The website bundle itself had no critical.
 - [ ] 3. HONEYPOT-1 tripwire (infrastructure migration `20261127a` APPLIED 2026-11-28 02:1x MYT, anon has no access; still to do: create the decoys with the two builder functions, set the env var for the web paths): decoy database objects + decoy web paths that no screen uses.
   Any touch = log + `notify_ops` alert (phone + Telegram). Alarm, NOT an IP block on the
   database: buyers talk to Supabase directly and Malaysian carriers share one IP across many
