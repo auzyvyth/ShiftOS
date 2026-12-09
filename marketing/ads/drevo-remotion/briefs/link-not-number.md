@@ -86,3 +86,10 @@ Stills of the 5 key moments in BM and EN (contact sheet in `final/`), with the p
 - 11.6-13.4 s red card "Jangan bagi nombor. / Bagi pautan."; then the Drevo wordmark + Lite offer.
 - Refused from the review: "DREVO PREMIUM" on the end card (the free page is Lite; Premium is RM35, so
   "percuma" next to Premium misleads), and 85-90% width (TikTok's right rail: readable box is x 60-900).
+
+## Round 6 (owner, 2026-12-09): all three posts on one screen + the question
+- No scroll: the buyer's ask, Seller 1's number and premiummotors' car link sit on one screen
+  (Threads-style avatar column, compact link card).
+- Beats: number reply ringed (dashed) under "Takda orang rajin simpan nombor", then all three held
+  under "Kalau jadi pembeli, nak tekan yang mana?" (2 s), then the number reply dims, the car link is
+  ringed red and tapped. Ad is 18.45 s.

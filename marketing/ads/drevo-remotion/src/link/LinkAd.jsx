@@ -34,7 +34,8 @@ const COPY = {
     hB: ['Dia nampak kereta,', '*terus WhatsApp.*'],
     hC: ['Nombor dah ada', '*dalam WhatsApp dia.*'],
     card: ['Jangan bagi nombor.', 'Bagi pautan.'],
-    post: ['Ada tak yang jual ', 'Alphard bawah RM300k', '? Tahun 2023 ke atas. Kalau ada, komen ya.'],
+    post: ['Ada tak yang jual ', 'Alphard bawah RM300k', '? Tahun 2023 ke atas.'],
+    hQ: ['Kalau jadi pembeli,', '*nak tekan yang mana?*'],
     replyTitle: 'Balas', views: '32 tontonan', community: 'Kereta Malaysia',
     r1: 'Ada bro. Boleh wasap ya.', r2: 'Ada. Ni unit dia:',
     og: '2025 Toyota Alphard Z dijual di Kuala Lumpur — RM 295,000 | Drevo',
@@ -49,7 +50,8 @@ const COPY = {
     hB: ['They see the car,', '*tap WhatsApp.*'],
     hC: ["Your number's already", '*in their WhatsApp.*'],
     card: ['Stop giving your number.', 'Give your link.'],
-    post: ['Anyone selling an ', 'Alphard under RM300k', '? 2023 or newer. Comment if you have one.'],
+    post: ['Anyone selling an ', 'Alphard under RM300k', '? 2023 or newer.'],
+    hQ: ['If you were the buyer,', '*which would you tap?*'],
     replyTitle: 'Reply', views: '32 views', community: 'Cars Malaysia',
     r1: 'Got one bro. WhatsApp me ya.', r2: 'Got one. Here it is:',
     og: '2025 Toyota Alphard Z dijual di Kuala Lumpur — RM 295,000 | Drevo',
@@ -65,30 +67,15 @@ const BOX = { x: 60, w: 840, top: 452, bottom: 1366 }; BOX.h = BOX.bottom - BOX.
 
 // Times inside the thread scene (it starts at 2.0 s in the ad).
 const T = {
-  r1: 0.45, typing: 0.95, hA: 1.1,
-  r2: 3.0, scroll: 3.0, preview: 3.15, ringPrev: 3.7, tapPrev: 4.45, hB: 3.25,
-  swap: 4.8, pan: 5.6, tapContact: 6.45, sheet: 6.6, ringWa: 6.95, tapWa: 7.55,
-  chat: 7.85, hC: 7.9, ringMsg: 8.4,
+  r1: 0.5, hA: 1.0, r2: 2.4, hQ: 3.0, pick: 5.0, tapPrev: 5.7, hB: 5.3,
+  swap: 6.1, pan: 6.9, tapContact: 7.75, sheet: 7.9, ringWa: 8.25, tapWa: 8.85,
+  chat: 9.15, hC: 9.2, ringMsg: 9.7,
 };
 
 const TH = { bg: '#101010', ink: '#F3F5F7', mute: '#777777', line: '#333638', blue: '#4D8EFF', chip: '#1E1E1E' };
 const ICON = { width: 46, height: 46, strokeWidth: 1.8, color: TH.ink };
 
 const useIn = (at) => { const f = useCurrentFrame(); const p = at <= 0 ? 1 : pop(f, at); return { opacity: Math.min(1, p * 1.4), transform: `translateY(${(1 - p) * 60}px)` }; };
-
-const Face = ({ letter, red }) => (
-  <div style={{ flexShrink: 0, width: 88, height: 88, borderRadius: 44, background: red ? RED : '#3A3D40', color: '#fff',
-    display: 'flex', alignItems: 'center', justifyContent: 'center', font: `700 40px ${FONT}` }}>{letter}</div>
-);
-
-const Who = ({ letter, red, handle, ago, extra }) => (
-  <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
-    <Face letter={letter} red={red} />
-    <div style={{ font: `600 36px ${FONT}`, color: TH.ink, display: 'flex', alignItems: 'center', gap: 10, whiteSpace: 'nowrap' }}>
-      {handle}{extra}<span style={{ color: TH.mute, fontWeight: 500, marginLeft: 6 }}>{ago}</span>
-    </div>
-  </div>
-);
 
 const Cursor = ({ x, y, at, from = { dx: 160, dy: 260 } }) => {
   const f = useCurrentFrame(); const t = f / FPS;
@@ -114,86 +101,94 @@ const Ring = ({ x, y, w, h, at, r = 26 }) => {
   return <div style={{ position: 'absolute', left: x - 8, top: y - 8, width: w + 16, height: h + 16, borderRadius: r, border: `6px solid ${RED}`, opacity: p, transform: `scale(${1.08 - 0.08 * p})`, boxShadow: '0 0 40px rgba(220,38,38,.45)' }} />;
 };
 
-// The number Seller 1 asks the buyer to type, typed one digit at a time.
-const Typing = ({ at }) => {
-  const f = useCurrentFrame(); const t = f / FPS;
-  const st = useIn(at);
-  const n = Math.max(0, Math.min(10, Math.floor((t - at - 0.2) / 0.13) + 1));
-  let shown = ''; let k = 0;
-  for (const ch of NUMBER) { if (ch === ' ') { if (k < n) shown += ' '; continue; } shown += k < n ? ch : '_'; k++; }
-  return (
-    <div style={{ ...st, marginTop: 22, display: 'inline-flex', alignItems: 'center', gap: 20, padding: '16px 28px', borderRadius: 22, background: TH.chip }}>
-      <span style={{ font: `700 50px ${FONT}`, letterSpacing: 4, color: TH.ink, fontVariantNumeric: 'tabular-nums' }}>{shown}</span>
-      <span style={{ font: `700 30px ${FONT}`, color: n >= 10 ? RED2 : TH.mute, fontVariantNumeric: 'tabular-nums' }}>{n}/10</span>
+const HEAD = 104;
+
+// One Threads-style item: avatar column (with the thread line), name + time, then the content.
+const Item = ({ letter, red, handle, ago, extra, line, children, style }) => (
+  <div style={{ display: 'flex', gap: 22, ...style }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <div style={{ flexShrink: 0, width: 66, height: 66, borderRadius: 33, background: red ? RED : '#3A3D40', color: '#fff',
+        display: 'flex', alignItems: 'center', justifyContent: 'center', font: `700 32px ${FONT}` }}>{letter}</div>
+      {line && <div style={{ width: 3, flex: 1, marginTop: 10, background: TH.line, borderRadius: 2 }} />}
     </div>
-  );
-};
+    <div style={{ flex: 1, minWidth: 0, paddingBottom: 20 }}>
+      <div style={{ font: `600 32px ${FONT}`, color: TH.ink, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
+        {handle}{extra}<span style={{ color: TH.mute, fontWeight: 500, marginLeft: 6 }}>{ago}</span>
+      </div>
+      {children}
+    </div>
+  </div>
+);
 
-const HEAD = 110;
-const PREV_IMG = 330;
+const BODY = { font: `500 37px/1.28 ${FONT}`, color: TH.ink, marginTop: 4 };
 
-// The thread: only what tells the story (the ask, the number, the car link), big.
+// The thread: the buyer's ask, the number reply and the link reply, all on one screen (no scroll),
+// then the question "which would you tap?", the number reply dims and the link is tapped.
 const Thread = ({ lang }) => {
   const C = COPY[lang];
   const f = useCurrentFrame(); const t = f / FPS;
-  const r2Ref = React.useRef(null); const prevRef = React.useRef(null);
-  const [geo, setGeo] = React.useState({ r2: 900, prev: 1200, prevH: 450 });
+  const prevRef = React.useRef(null); const r1Ref = React.useRef(null); const panelRef = React.useRef(null);
+  const [geo, setGeo] = React.useState({ x: 0, y: 0, w: 0, h: 0, r1y: 0, r1h: 0 });
   React.useLayoutEffect(() => {
-    if (r2Ref.current && prevRef.current) {
-      const g = { r2: r2Ref.current.offsetTop, prev: prevRef.current.offsetTop, prevH: prevRef.current.offsetHeight };
-      if (g.r2 !== geo.r2 || g.prev !== geo.prev || g.prevH !== geo.prevH) setGeo(g);
-    }
+    // Measured against the panel on screen (offsetTop is thrown off by the transformed parents).
+    const el = prevRef.current; const r1 = r1Ref.current; const pn = panelRef.current; if (!el || !r1 || !pn) return;
+    const P = pn.getBoundingClientRect(); const z = P.width / BOX.w || 1; const E = el.getBoundingClientRect(); const R1 = r1.getBoundingClientRect();
+    const g = { x: Math.round((E.left - P.left) / z), y: Math.round((E.top - P.top) / z), w: Math.round(E.width / z), h: Math.round(E.height / z), r1y: Math.round((R1.top - P.top) / z), r1h: Math.round(R1.height / z) };
+    if (Object.keys(g).some((k) => g[k] !== geo[k])) setGeo(g);
   });
-  const target = Math.max(0, geo.prev + geo.prevH - (BOX.h - HEAD - 50));
-  const scroll = lerp(f, sec(T.scroll), sec(T.scroll + 0.7), 0, target, easeIO);
   const enter = pop(f, 0);
   const leave = lerp(f, sec(T.swap), sec(T.swap + 0.35), 0, 1);
   const hl = interpolate(t, [0.35, 0.8], [0, 100], { ...clamp, easing: ease });
-  const inner = { left: BOX.x + 40, top: BOX.top + HEAD + 24 - scroll };
-  const prevBox = { x: inner.left, y: inner.top + geo.prev, w: BOX.w - 80, h: geo.prevH };
+  const dim = interpolate(t, [T.pick, T.pick + 0.3], [1, 0.3], clamp);
+  const numRing = interpolate(t, [T.hA, T.hA + 0.3, T.pick, T.pick + 0.3], [0, 1, 1, 0], clamp);
+  const prev = { x: BOX.x + geo.x, y: BOX.top + geo.y, w: geo.w, h: geo.h };
   return (
     <>
-      <div style={{ position: 'absolute', left: BOX.x, width: BOX.w, top: BOX.top, height: BOX.h, borderRadius: 44, overflow: 'hidden', background: TH.bg,
+      <div ref={panelRef} style={{ position: 'absolute', left: BOX.x, width: BOX.w, top: BOX.top, height: BOX.h, borderRadius: 44, overflow: 'hidden', background: TH.bg,
         boxShadow: '0 60px 120px rgba(11,12,15,0.35), 0 14px 30px rgba(11,12,15,0.2)', fontFamily: FONT,
         opacity: Math.min(1, enter * 1.4) * (1 - leave), transform: `translateY(${(1 - enter) * 80}px) scale(${1 - leave * 0.06})`, filter: leave > 0.01 ? `blur(${leave * 12}px)` : 'none' }}>
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: HEAD, zIndex: 2, background: TH.bg, display: 'flex', alignItems: 'center', gap: 28, padding: '0 38px' }}>
-          <ArrowLeft width={46} height={46} color={TH.ink} strokeWidth={2} />
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: HEAD, display: 'flex', alignItems: 'center', gap: 26, padding: '0 36px', borderBottom: `1px solid ${TH.line}` }}>
+          <ArrowLeft width={42} height={42} color={TH.ink} strokeWidth={2} />
           <div style={{ flex: 1 }}>
-            <div style={{ font: `700 42px/1.1 ${FONT}`, color: TH.ink }}>{C.replyTitle}</div>
-            <div style={{ font: `500 27px ${FONT}`, color: TH.mute }}>{C.views}</div>
+            <div style={{ font: `700 38px/1.1 ${FONT}`, color: TH.ink }}>{C.replyTitle}</div>
+            <div style={{ font: `500 25px ${FONT}`, color: TH.mute }}>{C.views}</div>
           </div>
-          <Bell width={44} height={44} color={TH.ink} strokeWidth={1.8} />
+          <Bell width={40} height={40} color={TH.ink} strokeWidth={1.8} />
         </div>
-        <div style={{ position: 'absolute', left: 40, right: 40, top: HEAD + 24, transform: `translateY(${-scroll}px)` }}>
-          <Who letter="H" handle="hafiz.cari.kereta" ago={C.ago[0]} extra={<><ChevronRight width={28} height={28} color={TH.mute} /><span style={{ color: TH.blue }}>{C.community}</span></>} />
-          <div style={{ font: `500 44px/1.32 ${FONT}`, color: TH.ink, marginTop: 18 }}>
-            {C.post[0]}
-            <span style={{ fontWeight: 700, backgroundImage: 'linear-gradient(rgba(220,38,38,.55), rgba(220,38,38,.55))', backgroundRepeat: 'no-repeat', backgroundSize: `${hl}% 100%`, borderRadius: 8, padding: '0 4px' }}>{C.post[1]}</span>
-            {C.post[2]}
-          </div>
-          <div style={{ display: 'flex', gap: 50, marginTop: 20 }}>{[Heart, MessageCircle, Repeat2, Send, Bookmark].map((I, i) => <I key={i} {...ICON} />)}</div>
-          <div style={{ height: 2, background: TH.line, margin: '24px 0 22px' }} />
-          <div style={useIn(T.r1)}>
-            <Who letter="S" handle="seller.satu" ago={C.ago[1]} />
-            <div style={{ font: `500 44px/1.32 ${FONT}`, color: TH.ink, marginTop: 16 }}>{C.r1} <b>{NUMBER}</b></div>
-          </div>
-          <Typing at={T.typing} />
-          <div style={{ height: 2, background: TH.line, margin: '28px 0 22px' }} />
-          <div ref={r2Ref} style={useIn(T.r2)}>
-            <Who letter="P" red handle="premiummotors" ago={C.ago[2]} />
-            <div style={{ font: `500 44px/1.32 ${FONT}`, color: TH.ink, marginTop: 16 }}>{C.r2}<br /><span style={{ color: TH.blue, overflowWrap: 'anywhere', fontSize: 38 }}>{LINK}</span></div>
-          </div>
-          <div ref={prevRef} style={{ ...useIn(T.preview), marginTop: 20, borderRadius: 24, overflow: 'hidden', border: `1px solid ${TH.line}`, background: TH.chip }}>
-            <Img src={staticFile('photos/alphard-2025.jpg')} style={{ width: '100%', height: PREV_IMG, objectFit: 'cover', display: 'block' }} />
-            <div style={{ padding: '18px 24px 20px' }}>
-              <div style={{ font: `500 27px ${FONT}`, color: TH.mute }}>drevo.my</div>
-              <div style={{ font: `600 33px/1.28 ${FONT}`, color: TH.ink, marginTop: 4 }}>{C.og}</div>
+        <div style={{ position: 'absolute', left: 36, right: 36, top: HEAD + 18 }}>
+          <Item letter="H" handle="hafiz.cari.kereta" ago={C.ago[0]} extra={<><ChevronRight width={26} height={26} color={TH.mute} /><span style={{ color: TH.blue }}>{C.community}</span></>}>
+            <div style={BODY}>
+              {C.post[0]}
+              <span style={{ fontWeight: 700, backgroundImage: 'linear-gradient(rgba(220,38,38,.6), rgba(220,38,38,.6))', backgroundRepeat: 'no-repeat', backgroundSize: `${hl}% 100%`, borderRadius: 8, padding: '0 4px' }}>{C.post[1]}</span>
+              {C.post[2]}
             </div>
+            <div style={{ display: 'flex', gap: 44, marginTop: 14 }}>{[Heart, MessageCircle, Repeat2, Send, Bookmark].map((I, i) => <I key={i} width={36} height={36} strokeWidth={1.8} color={TH.ink} />)}</div>
+          </Item>
+          <div style={{ height: 1, background: TH.line, margin: '0 0 22px' }} />
+          <div ref={r1Ref} style={{ ...useIn(T.r1), opacity: useIn(T.r1).opacity * dim }}>
+            <Item letter="S" handle="seller.satu" ago={C.ago[1]}>
+              <div style={BODY}>{C.r1}<br /><b style={{ fontSize: 46, letterSpacing: 1 }}>{NUMBER}</b></div>
+            </Item>
+          </div>
+          <div style={{ height: 1, background: TH.line, margin: '0 0 22px', opacity: dim }} />
+          <div style={useIn(T.r2)}>
+            <Item letter="P" red handle="premiummotors" ago={C.ago[2]}>
+              <div style={BODY}>{C.r2}<br /><span style={{ color: TH.blue, overflowWrap: 'anywhere', fontSize: 32 }}>{LINK}</span></div>
+              <div ref={prevRef} style={{ marginTop: 14, display: 'flex', borderRadius: 20, overflow: 'hidden', border: `1px solid ${TH.line}`, background: TH.chip }}>
+                <Img src={staticFile('photos/alphard-2025.jpg')} style={{ width: 230, height: 150, objectFit: 'cover', display: 'block', flexShrink: 0 }} />
+                <div style={{ padding: '16px 20px', minWidth: 0 }}>
+                  <div style={{ font: `500 24px ${FONT}`, color: TH.mute }}>drevo.my</div>
+                  <div style={{ font: `600 26px/1.28 ${FONT}`, color: TH.ink, marginTop: 4, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{C.og}</div>
+                </div>
+              </div>
+            </Item>
           </div>
         </div>
       </div>
-      {t < T.swap && <Ring {...prevBox} at={T.ringPrev} r={30} />}
-      {t < T.swap + 0.1 && <Cursor x={prevBox.x + prevBox.w / 2} y={prevBox.y + PREV_IMG / 2} at={T.tapPrev} />}
+      {/* the number the buyer would have to type, ringed while "nobody will save it" is on screen */}
+      {numRing > 0 && geo.r1h > 0 && <div style={{ position: 'absolute', left: BOX.x + 18, top: BOX.top + geo.r1y - 12, width: BOX.w - 36, height: geo.r1h - 4, borderRadius: 26, border: '5px dashed rgba(243,245,247,.75)', opacity: numRing * (1 - leave) }} />}
+      {t < T.swap && geo.w > 0 && <Ring {...prev} at={T.pick} r={24} />}
+      {t < T.swap + 0.1 && geo.w > 0 && <Cursor x={prev.x + 115} y={prev.y + 75} at={T.tapPrev} from={{ dx: 90, dy: 130 }} />}
     </>
   );
 };
@@ -264,7 +259,8 @@ const ThreadScene = ({ lang }) => {
   const C = COPY[lang];
   return (
     <>
-      <Headline lines={C.hA} at={T.hA} top={216} size={92} out={T.hB - 0.3} />
+      <Headline lines={C.hA} at={T.hA} top={216} size={92} out={T.hQ - 0.3} />
+      <Headline lines={C.hQ} at={T.hQ} top={216} size={lang === 'en' ? 84 : 88} out={T.hB - 0.3} />
       <Headline lines={C.hB} at={T.hB} top={216} size={lang === 'en' ? 92 : 88} out={T.hC - 0.35} />
       <Headline lines={C.hC} at={T.hC} top={216} size={lang === 'en' ? 84 : 88} />
       <Thread lang={lang} />
