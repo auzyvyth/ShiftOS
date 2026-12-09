@@ -76,3 +76,13 @@ Stills of the 5 key moments in BM and EN (contact sheet in `final/`), with the p
 - BM headlines: "customer" -> "pembeli", "link" -> "pautan", end card "Pautan sendiri, percuma." (no `anda`, no "page").
 - End-card tag line is this ad's own: "Tag kawan yang jual kereta" / "Tag a friend who sells cars" (the shared one said "Tag kawan SA anda").
 - Thread characters (buyer, Seller 1, premiummotors) keep chat Malay: they are people, not Drevo's system voice.
+
+## Round 5 (owner, 2026-12-09, after an outside review): restructure, 17.15 s
+- 0-2 s big type only: "Ramai cari kereta. / Siapa dapat pembeli?" ("buyer" refused: VOICE no-mix).
+- 2-6.8 s thread, close-up, text cut to the story; the ask highlighted; owner's line over the number:
+  "Takda orang rajin / simpan nombor." Drevo reply + car preview ringed, tapped.
+- 6.8-11.6 s live car page as a close-up (camera pans to Contact), WhatsApp ringed, chat slides up;
+  "Nombor dah ada / dalam WhatsApp dia." (true: the chat stays in the buyer's WhatsApp list).
+- 11.6-13.4 s red card "Jangan bagi nombor. / Bagi pautan."; then the Drevo wordmark + Lite offer.
+- Refused from the review: "DREVO PREMIUM" on the end card (the free page is Lite; Premium is RM35, so
+  "percuma" next to Premium misleads), and 85-90% width (TikTok's right rail: readable box is x 60-900).
