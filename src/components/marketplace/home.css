@@ -134,7 +134,8 @@
   .hh-car { left: auto; right: 4%; top: 40px; width: 52%; max-width: 760px; }
   .hh-car img { filter: drop-shadow(0 18px 22px rgba(0,0,0,.45)); }
 
-  .hh-search { max-width: 960px; margin: -110px auto 0; padding: 0 24px; }
+  /* Search card 50px higher (owner, 2026-12-09). */
+  .hh-search { max-width: 960px; margin: -160px auto 0; padding: 0 24px; }
   .hh-tabs { gap: 10px; padding: 12px 12px 0; border-radius: 22px 22px 0 0; }
   .hh-tab { height: 42px; padding: 0 18px; gap: 8px; font-size: 15px; }
   .hh-tab svg { width: 20px; height: 20px; }
@@ -173,4 +174,10 @@
   .hm-guide b { font-size: 17px; }
   .hm-guide small { font-size: 13px; gap: 6px; }
   .hm-guide small svg { width: 14px; height: 14px; }
+}
+
+/* Laptop and wider: a bigger hero car (owner, 2026-12-09: "on my laptop the hero car is a
+   little too small"). Not below 1200px: there it would cover the headline. */
+@media (min-width: 1200px) {
+  .hh-car { right: 1%; top: 6px; width: 62%; max-width: 900px; }
 }
