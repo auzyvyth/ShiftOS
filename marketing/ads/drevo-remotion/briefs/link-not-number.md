@@ -1,0 +1,57 @@
+# Brief: "Give your link, not your number" (draft script, waiting for the owner's OK)
+
+Step 3 of the process: words only. One scene, as asked (owner, 2026-12-09). Idea: TODO.md IDEA-58.
+
+## The idea in one line
+A buyer asks for a Vellfire in a post. Two sellers reply. Seller 1 leaves a phone number. Seller 2
+leaves a Drevo link. Only one of the two replies gets the buyer to the car in one tap.
+
+## What the product really does (checked 2026-12-09)
+| Claim in the ad | True? | Where |
+|---|---|---|
+| The link opens the seller's page with their stock | Yes | `/s/:slug`, `src/pages/SalesmanProfilePage.jsx` |
+| The link shows a preview card (photo, name, cars for sale) when pasted | Yes | `api/card.js?kind=agent`, URL from `agentShareImage()` |
+| The WhatsApp button on a car already has the message written | Yes: "Hi, I'm interested in the 2019 Toyota Vellfire ... (RM ...). <link>" | `src/components/ShowroomCard.jsx:223-226` |
+| Your number is not shown on the page | Yes (CDP-3, every button goes through `/api/wa`) | `src/utils/sellerWhatsApp.js:15` |
+| "The buyer has to save your number" | **NO.** WhatsApp can message an unsaved number. Never say it. | |
+
+Flag: that prefilled message is **English only**. In the BM cut the buyer's sent message would read
+in English. Either accept it (it is what the app really sends), or fix the prefill to follow the
+page language before the ad runs. Decide before stills.
+
+## Scene (one scene, about 9 s, 1080x1920)
+
+Look: a comment-thread layout **in Drevo's own style**, not a copy of Threads. White page, black text,
+round avatars, thin grey reply line. **No Threads logo, no Threads icons, no Meta name** (`DESIGN.md`
+section 7: never draw a third-party app's interface or logo; Meta's trade dress counts). It reads as
+"a social post" without being theirs.
+
+People are made up. The screenshot's real seller (name, photo, phone number) is NOT used.
+
+| Time | Picture | Text on screen (BM / EN) | Sound |
+|---|---|---|---|
+| 0.0 s | Post already on screen (hook at frame 0): avatar `@hafiz.cari.kereta`, post text. Headline above it. | Headline: **"Siapa dapat customer ni?"** / **"Who gets this buyer?"** (line 2 red). Post: "Cari Vellfire bawah RM200k. Ada?" / "Looking for a Vellfire under RM200k. Anyone?" | pop per word |
+| 1.2 s | Reply 1 drops in (Rise): `@seller.satu`, "Ada bro. Boleh wasap ya. 012-345 6789" (fake number) | | pop |
+| 2.4 s | A thumb hovers over the number. Small counter appears beside it, digits tick up 1-10 in grey: the work the buyer has to do. | Label under it: "Buka WhatsApp. Taip 10 nombor. Tanya ada stok apa." / "Open WhatsApp. Type 10 digits. Ask what's in stock." | key ticks (10) |
+| 4.0 s | Reply 2 drops in: `@aiman.drevo`, "Ada 3 unit, tengok sini:" + the **real link preview card** (captured from `api/card.js`, sample seller) | | pop + ding |
+| 5.0 s | Tap on the preview card. The card grows into the real seller page (recorded in the harness, sample data), scrolled to a Vellfire. | | click + tick, whoosh |
+| 6.3 s | Tap the car's WhatsApp button. A plain white message bubble (ours, not WhatsApp's UI) rises with the prefilled text already in it. Ring on the text. | Label: "Mesej dah siap. Tekan hantar." / "Message already written. Just send." | click, chime |
+| 7.6 s | Hold. Headline swaps (word exit, word pop). | **"Jangan bagi nombor. *Bagi link.*"** / **"Stop giving your number. *Give your link.*"** | riser into it, impact |
+| 9.0 s | End | Fine print at y ~1380: "Contoh data." / "Sample data." | |
+
+Colour: the thread is white (60%), black text and avatars (10%), red on headline line 2, the ring and
+the reply-2 avatar border. The page recording keeps its real colours. Measure with `tools/palette.py`.
+
+## Pushback
+1. **One scene has no offer.** It sells the idea, not Drevo: nothing says what Drevo is or what it costs.
+   Suggest a 3 s CTA end card after it (reuse `Cta`): "Buat page anda di drevo.my" + "Percuma" (Lite is
+   free and gets the page + prefilled WhatsApp). Your call.
+2. **The 10-digit counter is the strongest beat**, but it must not imply "you must save the number"
+   (false). The label says "type 10 digits", which is true.
+3. **Vellfire under RM200k**: picked because it's believable for a used Vellfire. The sample listing in
+   the recording must match that price, or the ad contradicts itself.
+4. If the clip is posted on Threads itself, it looks like a real thread at first glance. That's the
+   point, but keep the fine print "Contoh data" visible so nobody reads it as a real seller's thread.
+
+## Next step after your OK
+Stills of the 5 key moments in BM and EN (contact sheet in `final/`), with the palette check.
