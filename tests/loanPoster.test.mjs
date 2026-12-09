@@ -1,6 +1,6 @@
 // npm run test:poster
 import assert from 'node:assert/strict';
-import { loanPosterNumbers, defaultDeposit, posterChips, posterSubtitle, posterTitle } from '../src/utils/loanPoster.js';
+import { loanPosterNumbers, defaultDeposit, posterChips, posterSubtitle, posterTitle, extrasLine } from '../src/utils/loanPoster.js';
 import { monthlyPayment, flatToEir } from '../src/utils/financing.js';
 
 let n = 0;
@@ -47,6 +47,34 @@ t('defaults and chips', () => {
   assert.deepEqual(posterChips({}), []);
   assert.equal(posterSubtitle({ year: 2022, condition: 'recon' }), 'TAHUN 2022 · RECOND');
   assert.equal(posterTitle({ brand: 'Toyota', model: 'Alphard', variant: '2.5 SC' }), 'TOYOTA ALPHARD 2.5 SC');
+});
+
+t('rebate + insurance: loan = price - rebate + insurance - deposit (Live presenter rule)', () => {
+  const r = loanPosterNumbers({ price: 84800, rebate: 3000, insurance: 2840, deposit: 8500, rate: 6.5 });
+  assert.equal(r.ok, true);
+  assert.equal(r.loan, 84800 - 3000 + 2840 - 8500);
+  assert.equal(r.rows[0].monthly, Math.round(monthlyPayment(r.loan, 6.5, 108)));
+});
+
+t('blank rebate + insurance = the poster as before', () => {
+  const a = loanPosterNumbers({ price: 84800, deposit: 8500, rate: 6.5 });
+  const b = loanPosterNumbers({ price: 84800, deposit: 8500, rate: 6.5, rebate: '', insurance: '' });
+  assert.deepEqual(a.rows, b.rows);
+  assert.equal(b.loan, 76300);
+  assert.equal(extrasLine(b, 'en'), '');
+});
+
+t('impossible rebate / insurance / deposit mean no poster', () => {
+  assert.equal(loanPosterNumbers({ price: 50000, rebate: 50000, deposit: 0, rate: 6 }).error, 'rebate');
+  assert.equal(loanPosterNumbers({ price: 50000, insurance: 20000, deposit: 5000, rate: 6 }).error, 'insurance');
+  // the deposit is checked against what is left after the rebate
+  assert.equal(loanPosterNumbers({ price: 50000, rebate: 10000, deposit: 40000, rate: 6 }).error, 'deposit');
+});
+
+t('extras line names each part on its own, both languages', () => {
+  const r = loanPosterNumbers({ price: 84800, rebate: 3000, insurance: 2840, deposit: 8500, rate: 6.5 });
+  assert.equal(extrasLine(r, 'en'), '- RM 3,000 rebate · Insurance RM 2,840 in the loan');
+  assert.equal(extrasLine(r, 'ms'), '- RM 3,000 rebat · Insurans RM 2,840 dalam loan');
 });
 
 console.log(`\n${n} passed`);

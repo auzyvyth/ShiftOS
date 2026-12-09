@@ -3458,7 +3458,7 @@
   "loanNews": {
     "eyebrow": "Free on Lite",
     "title": "Did you know?",
-    "body": "Your car can be a loan poster, with the price and the monthly instalment worked out for you, ready to post or send to a buyer. Free for {{n}} cars every month.",
+    "body": "Your car can be a loan poster, with the price and the monthly instalment worked out for you. Add a rebate or insurance if you have them. Free for {{n}} cars every month.",
     "show": "Show me",
     "later": "Maybe later",
     "close": "Close"
@@ -4248,7 +4248,11 @@
     "andYourPageLink": ", and your page link",
     "needsPhotos": "Needs {{n}} photos",
     "firstTimeDownload": "; the first time downloads a {{mb}} MB tool once.",
-    "freeUsed": "{{n}} free posters used this month"
+    "freeUsed": "{{n}} free posters used this month",
+    "rebateOptional": "Rebate (optional)",
+    "rebateHint": "Money off the price. Shown as its own line.",
+    "insuranceOptional": "Insurance (optional)",
+    "insuranceHint": "Added to the loan. Shown as its own line."
   },
   "motionPoster": {
     "movingPoster": "Moving poster",

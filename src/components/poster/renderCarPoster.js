@@ -96,7 +96,11 @@ const previewMark = (ctx, k, W, H, word) => {
 const money = (n) => `RM ${fmtRM(n)}`;
 const termsLine = (c, numbers) => {
   const main = numbers.rows[0];
-  return c.terms(fmtRM(numbers.deposit), main.years, fmtPct(numbers.rate), numbers.basis);
+  // optional rebate + insurance first, each its own words (loanPoster.js rules)
+  const extras = [];
+  if (numbers.rebate > 0) extras.push(`- RM ${fmtRM(numbers.rebate)} ${c.rebate}`);
+  if (numbers.insurance > 0) extras.push(c.insurance(fmtRM(numbers.insurance)));
+  return [...extras, c.terms(fmtRM(numbers.deposit), main.years, fmtPct(numbers.rate), numbers.basis)].join(' · ');
 };
 
 // ───────────────────────── Showroom 1080x1350 ─────────────────────────
@@ -208,6 +212,13 @@ function drawShowroom(ctx, k, o) {
     const f = k.fit(money(numbers.price), pw - 50, 56, 800, 30);
     k.text(f.str, x, PY + 66, { size: f.size, weight: 800, color: pal.plateText });
   });
+  // optional rebate: a tag on the right of the cash plate's label row (never a crossed-out price)
+  if (numbers.rebate > 0) {
+    const tag = `- RM ${fmtRM(numbers.rebate)} ${c.rebate}`.toUpperCase();
+    const tw = k.measure(tag, 19, 800, FAMILY, 2) + 40, tx = 36 + pw + sk - tw;
+    k.poly([[tx + 8, PY - 24], [tx + tw + 8, PY - 24], [tx + tw, PY], [tx, PY]], '#ffffff');
+    k.text(tag, tx + 22, PY - 5, { size: 19, weight: 800, spacing: 2, color: pal.bg });
+  }
   plate(36 + pw + 30, c.fromMonth, (x) => {
     const mo = fmtRM(numbers.rows[0].monthly);
     k.text('RM', x, PY + 66, { size: 40, weight: 800, color: pal.plateText });
