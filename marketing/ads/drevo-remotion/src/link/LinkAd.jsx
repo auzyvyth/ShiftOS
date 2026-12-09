@@ -69,14 +69,8 @@ const PHONE = { x: 60, y: 452, w: 840, h: 1260, bezel: 14 };
 const SCR = { x: PHONE.x + PHONE.bezel, y: PHONE.y + PHONE.bezel, w: PHONE.w - 2 * PHONE.bezel, h: PHONE.h - 2 * PHONE.bezel };
 const K = SCR.w / 390;
 
-// Times inside the thread scene (it starts at 2.0 s in the ad).
-const T = {
-  r1: 0.5, hA: 1.0, r2: 2.4, hQ: 3.0,
-  in1: 3.2, out1: 4.2, in2: 4.5, out2: 5.5,      // camera: in on Seller 1, out, in on the Drevo reply, out
-  pick: 5.8, hB: 6.0, tapPrev: 6.45, swap: 6.8,
-  zoom: 7.4, tapContact: 8.2, sheet: 8.35, ringWa: 8.7, tapWa: 9.3,
-  chat: 9.6, hC: 9.65, ringMsg: 10.15,
-};
+// Times inside the thread scene, in the ONE timing file the sound reads too (make-audio-link.cjs).
+const T = TIMING.beats;
 
 const TH = { bg: '#101010', ink: '#F3F5F7', mute: '#777777', line: '#333638', blue: '#4D8EFF', chip: '#1E1E1E' };
 const ICON = { width: 46, height: 46, strokeWidth: 1.8, color: TH.ink };

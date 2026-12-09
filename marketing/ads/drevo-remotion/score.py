@@ -253,6 +253,46 @@ def sparkle():
         out[i:i + len(b)] += b
     return out
 
+
+def malas(notes, last_bend=-4.0, g=1.0):
+    """The lazy, let-down sound: muted brass notes that sag in pitch, a 'yeow' vowel sweep on each,
+    the last one dragging down. Original (our notes, our synth)."""
+    parts = []
+    for k, (n, d) in enumerate(notes):
+        tt = t_(d)
+        last = k == len(notes) - 1
+        bend = (last_bend if last else -0.6) * np.clip(tt / d, 0, 1) ** (0.7 if last else 1.5)
+        vib = (0.25 if last else 0.1) * np.sin(2 * np.pi * 5.5 * tt) * np.clip(tt / 0.25, 0, 1)
+        f = midi(n + bend + vib)
+        ph = np.cumsum(f) / SR
+        y = sum(((-1) ** (h + 1)) * np.sin(2 * np.pi * h * ph) / h for h in range(1, 12))
+        # vowel sweep: a moving band-pass, high -> low ("ee-ow")
+        out = np.zeros_like(y); seg = 1024
+        for i in range(0, len(y), seg):
+            c = 2200 - 1500 * min(1, (i / SR) / (d * 0.7))
+            out[i:i + seg] = band(y[i:i + seg], c * 0.5, c * 1.4)
+        e = np.minimum(1, tt / 0.04) * np.minimum(1, (d - tt) / 0.08)
+        parts.append(out * e * 0.5)
+    gap = int(0.04 * SR)
+    total = sum(len(p) + gap for p in parts)
+    res = np.zeros(total); i = 0
+    for p in parts:
+        res[i:i + len(p)] += p; i += len(p) + gap
+    return res * g
+
+def ini_dia(big=True):
+    """'Oh, this is what I need': a bright rising run into a ringing major chord, with sparkle."""
+    run = [72, 76, 79, 84, 88] if big else [76, 79, 84]
+    out = np.zeros(int((1.6 if big else 1.0) * SR))
+    for k, n in enumerate(run):
+        b = bell([midi(n), midi(n) * 2, midi(n) * 3], 0.9 if big else 0.6, 0.16)
+        i = int(k * 0.055 * SR); out[i:i + len(b)] += b[: len(out) - i]
+    if big:
+        ch = bell([midi(72), midi(76), midi(79), midi(84)], 1.2, 0.12)
+        i = int(len(run) * 0.055 * SR); out[i:i + len(ch)] += ch[: len(out) - i]
+    sp = sparkle(); out[: len(sp)] += sp[: len(out)] * (1.0 if big else 0.6)
+    return out
+
 for e in DATA["ev"]:
     t, ty, g, pan = e["t"], e["type"], e.get("g", 1.0), e.get("pan", 0.0)
     if ty == "click": add(fx, click(), t, 0.55, pan, 0.1)
@@ -272,6 +312,9 @@ for e in DATA["ev"]:
     elif ty == "shutter": add(fx, click(), t, 0.8); add(fx, click(), t + 0.07, 0.6)
     elif ty == "sparkle": add(fx, sparkle(), t, 1, 0.2, 0.4)
     elif ty == "strike": add(fx, whoosh(0.28, 1500, 9000), t, 0.6, -0.2)
+    elif ty == "malas": add(fx, malas([(63, 0.42), (62, 0.42), (61, 1.0)]), t, 1.1 * g, -0.1, 0.25)
+    elif ty == "meh": add(fx, malas([(62, 0.7)], -3.0), t, 1.0 * g, -0.2, 0.25)
+    elif ty == "inidia": add(fx, ini_dia(e.get("big", True)), t, 1.0 * g, 0.1, 0.45)
 
 # ---------------- reverb send (FFT convolution with a decaying noise tail) ----------------
 ir_n = int(1.6 * SR)
@@ -296,6 +339,14 @@ for a, b in [tuple(x) for x in DATA.get("ducks", [])]:
     i0, i1 = int(a * SR), min(N, int(b * SR)); r = int(0.12 * SR)
     pump[i0:i1] = np.minimum(pump[i0:i1], 0.45)
     pump[i1:i1 + r] = np.minimum(pump[i1:i1 + r], np.linspace(0.45, 1, len(pump[i1:i1 + r])))
+# "dull" stretches: the music thins right down so a let-down sound sits alone (link ad)
+for a, b in [tuple(x) for x in DATA.get("dull", [])]:
+    i0, i1 = int(a * SR), min(N, int(b * SR)); r = int(0.15 * SR)
+    pump[i0:i1] = np.minimum(pump[i0:i1], 0.22)
+    pump[max(0, i0 - r):i0] = np.minimum(pump[max(0, i0 - r):i0], np.linspace(1, 0.22, len(pump[max(0, i0 - r):i0])))
+    pump[i1:i1 + r] = np.minimum(pump[i1:i1 + r], np.linspace(0.22, 1, len(pump[i1:i1 + r])))
+if DATA.get("fxOnly"):
+    music[:] = 0
 mix = music * pump[:, None] * 0.8 + fx * 1.0 + wet * 0.6
 # silence before the CTA: let only the fx tails ring
 s0, s1 = int(SILENCE[0] * SR), int(SILENCE[1] * SR)
