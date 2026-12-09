@@ -30,6 +30,7 @@ const ARTICLES = [
   ["/articles/cara-kira-komisen-salesman-kereta", "How car salesman commission is calculated in Malaysia (percent-of-gross, flat, and tiered)."],
   ["/articles/cara-kira-loan-kereta-excel", "How to work out a car loan instalment in Excel or Google Sheets (PMT, flat rate to EIR with RATE), with a free template."],
   ["/articles/template-excel-rekod-prospek-salesman-kereta", "Free Excel prospect / lead tracker for car salesmen: columns, stages, follow-up routine and PDPA basics."],
+  ["/articles/cara-ambil-gambar-kereta-untuk-jual", "How to photograph a car for a sale listing with a phone: the 12 shots buyers look for, light and location, what may and may not be edited, and background removal."],
   ["/articles/cara-buat-sales-agreement-kereta-terpakai", "How to write a used car sales agreement (Sales Agreement / Perjanjian Jual Beli) in Malaysia."],
   ["/articles/apa-itu-puspakom-b5-b7", "What Puspakom B5 and B7 inspections are, when each is required, and current fees."],
   ["/articles/cara-pindah-milik-kereta-mysikap", "How to transfer car ownership (pindah milik) via JPJ MySikap, step by step."],

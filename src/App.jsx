@@ -120,6 +120,7 @@ const AktaSewaBeli2026Article = lazy(() => import("./pages/articles/AktaSewaBeli
 const FlatRateVsEirArticle = lazy(() => import("./pages/articles/FlatRateVsEirArticle"));
 const KiraLoanKeretaExcelArticle = lazy(() => import("./pages/articles/KiraLoanKeretaExcelArticle"));
 const TemplateProspekSalesmanArticle = lazy(() => import("./pages/articles/TemplateProspekSalesmanArticle"));
+const GambarKeretaJualanArticle = lazy(() => import("./pages/articles/GambarKeretaJualanArticle"));
 const HargaAlphardReconArticle = lazy(() => import("./pages/articles/HargaAlphardReconArticle"));
 const HargaHarrierReconArticle = lazy(() => import("./pages/articles/HargaHarrierReconArticle"));
 
@@ -259,6 +260,7 @@ function App() {
           <Route path="/articles/car-loan-malaysia-flat-rate-vs-eir" element={<FlatRateVsEirArticle />} />
           <Route path="/articles/cara-kira-loan-kereta-excel" element={<KiraLoanKeretaExcelArticle />} />
           <Route path="/articles/template-excel-rekod-prospek-salesman-kereta" element={<TemplateProspekSalesmanArticle />} />
+          <Route path="/articles/cara-ambil-gambar-kereta-untuk-jual" element={<GambarKeretaJualanArticle />} />
 
           {/* Auth */}
           <Route path="/style-guide" element={<StyleGuidePage />} />

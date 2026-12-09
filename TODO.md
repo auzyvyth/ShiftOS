@@ -632,7 +632,7 @@ Google's own line that AI Overviews need no special optimisation.
   phone everywhere. Never buy links, PBNs, link swaps or press-release blasts.
   Claude's half: one Organization schema with that same name/address/phone, and make
   the loan calculator a tool worth linking to.
-- [ ] **SEO-6 (Claude): seller-side keywords before buyer keywords.** A competitor
+- [ ] **SEO-6 (Claude): seller-side keywords before buyer keywords.** [2026-12-09: Photo angle built, `GambarKeretaJualanArticle.jsx` ("cara ambil gambar kereta untuk jual"); Follow-up angle = the existing `TemplateProspekSalesmanArticle.jsx` upgraded (3 more situations + FAQ), NOT a second article (would compete with it). Next: `/for-salesmen` copy + `KomisenSalesmanArticle` + `JadiSalesmanKeretaArticle`; submit the new URL in Search Console (SEO-0, owner).] A competitor
   write-up the owner pasted (2026-10-31, AI-generated, no real positions) said nobody
   leads salesman-tool searches yet ("aplikasi salesman kereta", "kira loan kereta",
   "komisen salesman", selling on TikTok Live), while "kereta terpakai" is Mudah/Carlist

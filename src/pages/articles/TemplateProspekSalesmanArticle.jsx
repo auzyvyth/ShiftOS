@@ -22,7 +22,7 @@ const ARTICLE = {
   description:
     'Template Excel percuma untuk rekod prospek dan lead pelanggan kereta: lajur yang perlu ada, stage dari Baru hingga Menang, follow up yang jadi merah bila sampai masa, contoh mesej WhatsApp, dan cara simpan data pelanggan ikut PDPA.',
   datePublished: '2026-10-28',
-  dateModified: '2026-10-28',
+  dateModified: '2026-12-09',
   readMins: 8,
 };
 
@@ -41,6 +41,10 @@ const FAQS = [
   {
     q: 'Bila patut follow up pembeli kereta?',
     a: 'Balas mesej pertama secepat mungkin, kemudian tetapkan tarikh follow up seterusnya setiap kali anda hubungi dia. Setiap follow up patut ada sebab: gambar tambahan, slot test drive, atau jawapan kepada soalan dia. Kalau dia minta berhenti, berhenti.',
+  },
+  {
+    q: 'Berapa kali patut follow up seorang pembeli?',
+    a: 'Tiada nombor ajaib. Follow up selagi ada sebab baru (gambar, slot test drive, jawapan kepada soalan dia) dan selagi dia tak minta berhenti. Bila dia kata tak berminat atau tak balas selepas beberapa percubaan yang ada sebab, tanda Kalah dan teruskan dengan orang lain.',
   },
   {
     q: 'Salesman kena ikut PDPA ke bila simpan nombor pelanggan?',
@@ -104,6 +108,8 @@ const STAGES = [
 const MESSAGES = [
   ['Selepas viewing', 'Salam [nama], terima kasih datang tengok [kereta] tadi. Ada apa-apa soalan yang saya boleh jawab?'],
   ['Pembeli senyap 3 hari', 'Salam [nama], [kereta] yang awak tanya hari tu masih ada. Nak saya hantar gambar bahagian dalam?'],
+  ['Pembeli tanya harga lepas tu senyap', 'Salam [nama], harga [kereta] yang saya bagi tu masih sama. Kalau nak, saya boleh tunjuk berapa monthly untuk beberapa jenis deposit. Awak nak yang mana?'],
+  ['Pembeli kata nak fikir dulu', 'Takpe [nama], ambil masa. Saya tanya sikit sahaja: yang awak masih fikir tu pasal harga, loan atau kereta? Boleh saya bantu jawab.'],
   ['Selepas test drive', 'Salam [nama], macam mana rasa pandu [kereta] semalam? Kalau nak, saya boleh semak dengan bank berapa monthly yang sesuai untuk awak.'],
 ];
 
@@ -303,7 +309,7 @@ export default function TemplateProspekSalesmanArticle() {
                 Excel cuma tahu apa yang anda taip. Setiap lead dari WhatsApp, chat dan booking kena dipindah tangan, dan tiada siapa ingatkan anda bila baris jadi merah kalau anda tak buka fail itu.
               </p>
               <p style={P}>
-                Dalam <Link to="/for-salesmen" style={{ ...LINK, fontWeight: 600 }}>app untuk salesman kereta</Link> kami, setiap pembeli yang hubungi anda masuk sendiri ke senarai lead dengan stage, dan telefon anda dapat alert, percuma. Premium tambah reminder follow up, log panggilan dan senarai "Minggu ini" siapa perlu di-call. Nak kira monthly untuk pembeli pula? Baca <Link to="/articles/cara-kira-loan-kereta-excel" style={LINK}>cara kira loan kereta guna Excel</Link>.
+                Dalam <Link to="/for-salesmen" style={{ ...LINK, fontWeight: 600 }}>app untuk salesman kereta</Link> kami, setiap pembeli yang hubungi anda masuk sendiri ke senarai lead dengan stage, dan telefon anda dapat alert, percuma. Premium tambah reminder follow up, log panggilan dan senarai "Minggu ini": satu senarai siapa patut anda hubungi hari ini, dengan mesej sudah dirangka. Anda baca dan tekan hantar sendiri; tiada mesej dihantar tanpa anda. Nak kira monthly untuk pembeli pula? Baca <Link to="/articles/cara-kira-loan-kereta-excel" style={LINK}>cara kira loan kereta guna Excel</Link>.
               </p>
             </section>
 
