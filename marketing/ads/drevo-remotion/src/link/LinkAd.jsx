@@ -8,7 +8,7 @@
 import React from 'react';
 import { AbsoluteFill, Sequence, Img, Audio, staticFile, useCurrentFrame, interpolate } from 'remotion';
 import { FPS, sec, pop, clamp, ease, easeIO, lerp } from '../lib';
-import { Heart, MessageCircle, Repeat2, Send, Bookmark, ArrowLeft, Bell, ChevronRight } from 'lucide-react';
+import { Heart, MessageCircle, Repeat2, Send, Bookmark, ArrowLeft, Bell, ChevronRight, ChevronDown, MoreHorizontal, Image as ImgIcon, Maximize2, User } from 'lucide-react';
 import { Ambient, Headline, Fine, FONT, RED, RED2, INK, MUTED } from '../ui';
 import { Cta } from '../scenes/Features';
 import TIMING from './timeline.json';
@@ -37,7 +37,7 @@ const COPY = {
     card: ['Jangan bagi nombor.', 'Bagi pautan.'],
     post: ['Ada tak yang jual ', 'Alphard bawah RM300k', '? Tahun 2023 ke atas.'],
     hQ: ['Kalau jadi pembeli,', '*nak tekan yang mana?*'],
-    replyTitle: 'Balas', views: '32 tontonan', community: 'Kereta Malaysia',
+    replyTitle: 'Balas', views: '32 tontonan', community: 'Kereta Malaysia', member: 'Ahli Kereta Malaysia', top: 'Teratas', activity: 'Lihat aktiviti', replyTo: 'Balas kepada amir.autocars...',
     r1: 'Ada bro. Boleh wasap ya.', r2: 'Ada. Ni unit dia:',
     og: '2025 Toyota Alphard Z dijual di Kuala Lumpur — RM 295,000 | Drevo',
     ago: ['2j', '2j', 'baru'],
@@ -53,7 +53,7 @@ const COPY = {
     card: ['Stop giving your number.', 'Give your link.'],
     post: ['Anyone selling an ', 'Alphard under RM300k', '? 2023 or newer.'],
     hQ: ['If you were the buyer,', '*which would you tap?*'],
-    replyTitle: 'Reply', views: '32 views', community: 'Cars Malaysia',
+    replyTitle: 'Reply', views: '32 views', community: 'Cars Malaysia', member: 'Cars Malaysia member', top: 'Top', activity: 'View activity', replyTo: 'Reply to amir.autocars...',
     r1: 'Got one bro. WhatsApp me ya.', r2: 'Got one. Here it is:',
     og: '2025 Toyota Alphard Z dijual di Kuala Lumpur — RM 295,000 | Drevo',
     ago: ['2h', '1h', 'now'],
@@ -114,21 +114,6 @@ const StatusBar = ({ dark }) => (
   </div>
 );
 
-// One Threads-style item: avatar column, name + time, then the content.
-const Item = ({ letter, red, handle, ago, extra, children }) => (
-  <div style={{ display: 'flex', gap: 22 }}>
-    <div style={{ flexShrink: 0, width: 72, height: 72, borderRadius: 36, background: red ? RED : '#3A3D40', color: '#fff',
-      display: 'flex', alignItems: 'center', justifyContent: 'center', font: `700 34px ${FONT}` }}>{letter}</div>
-    <div style={{ flex: 1, minWidth: 0, paddingBottom: 24 }}>
-      <div style={{ font: `600 33px ${FONT}`, color: TH.ink, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
-        {handle}{extra}<span style={{ color: TH.mute, fontWeight: 500, marginLeft: 6 }}>{ago}</span>
-      </div>
-      {children}
-    </div>
-  </div>
-);
-const BODY = { font: `500 40px/1.28 ${FONT}`, color: TH.ink, marginTop: 4 };
-
 // The camera over the whole phone: p' = (p - f) * s + t. Keyframes are eased between.
 const ID = { s: 1, fx: 540, fy: 960, tx: 540, ty: 960 };
 const camAt = (t, keys) => {
@@ -139,9 +124,38 @@ const camAt = (t, keys) => {
   }
   return keys[keys.length - 1][1];
 };
-const zoomOn = (r, s, ty = 900) => r ? { s, fx: r.x + r.w / 2, fy: r.y + r.h / 2, tx: 480, ty } : ID;
+// Centred on the frame and never wider than it, so an outline never leaves the picture.
+const zoomOn = (r, s, ty = 900) => r ? { s: Math.min(s, 1020 / (r.w + 16)), fx: r.x + r.w / 2, fy: r.y + r.h / 2, tx: 540, ty } : ID;
 
-// The thread screen: the ask, the number reply and the link reply, all at once.
+// The thread screen, laid out like the owner's real screenshot of a reply page (2026-12-09), with our own
+// names: no app name, no logo, a made-up community. Sizes are the screenshot's pixels x U.
+const U = SCR.w / 960;
+const TF = 'Inter, system-ui, sans-serif';
+const px = (n) => Math.round(n * U);
+const Av = ({ size, src, red, letter }) => (
+  <div style={{ flexShrink: 0, width: px(size), height: px(size), borderRadius: '50%', overflow: 'hidden', background: red ? RED : '#2A2C2F',
+    display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', font: `700 ${px(size * 0.42)}px ${TF}` }}>
+    {src ? <Img src={staticFile(src)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : letter || <User width={px(size * 0.55)} height={px(size * 0.55)} color="#8A8D91" strokeWidth={1.6} />}
+  </div>
+);
+const Name = ({ handle, ago, extra }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: px(10), font: `600 ${px(33)}px ${TF}`, color: TH.ink, whiteSpace: 'nowrap' }}>
+    {handle}{extra}<span style={{ color: TH.mute, fontWeight: 400 }}>{ago}</span>
+  </div>
+);
+const Dots = () => <MoreHorizontal width={px(40)} height={px(40)} color={TH.mute} strokeWidth={2} style={{ position: 'absolute', right: px(30), top: px(6) }} />;
+const Actions = ({ counts = [], gap = 60 }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: px(gap), marginTop: px(26) }}>
+    {[Heart, MessageCircle, Repeat2, Send, Bookmark].map((I, i) => (
+      <span key={i} style={{ display: 'inline-flex', alignItems: 'center', gap: px(10), font: `400 ${px(30)}px ${TF}`, color: TH.ink }}>
+        <I width={px(44)} height={px(44)} strokeWidth={1.7} color={TH.ink} />{counts[i] || null}
+      </span>
+    ))}
+  </div>
+);
+const TBODY = { font: `400 ${px(35)}px/1.48 ${TF}`, color: TH.ink };
+
+// The ask, the number reply and the link reply, all on one screen.
 const ThreadScreen = ({ C, t, setGeo, geo }) => {
   const r1Ref = React.useRef(null); const r2Ref = React.useRef(null); const pvRef = React.useRef(null); const rootRef = React.useRef(null);
   React.useLayoutEffect(() => {
@@ -155,44 +169,77 @@ const ThreadScreen = ({ C, t, setGeo, geo }) => {
   const dim = interpolate(t, [T.pick, T.pick + 0.3], [1, 0.3], clamp);
   const in1 = useIn(T.r1); const in2 = useIn(T.r2);
   return (
-    <div ref={rootRef} style={{ position: 'absolute', inset: 0, background: TH.bg }}>
+    <div ref={rootRef} style={{ position: 'absolute', inset: 0, background: TH.bg, fontFamily: TF }}>
       <StatusBar dark />
-      <div style={{ position: 'absolute', left: 0, right: 0, top: STATUS, height: HEAD, display: 'flex', alignItems: 'center', gap: 26, padding: '0 36px', borderBottom: `1px solid ${TH.line}` }}>
-        <ArrowLeft width={44} height={44} color={TH.ink} strokeWidth={2} />
-        <div style={{ flex: 1 }}>
-          <div style={{ font: `700 40px/1.1 ${FONT}`, color: TH.ink }}>{C.replyTitle}</div>
-          <div style={{ font: `500 26px ${FONT}`, color: TH.mute }}>{C.views}</div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: STATUS, height: px(150), display: 'flex', alignItems: 'center', padding: `0 ${px(45)}px 0 ${px(52)}px` }}>
+        <ArrowLeft width={px(48)} height={px(48)} color={TH.ink} strokeWidth={2} />
+        <div style={{ flex: 1, marginLeft: px(52) }}>
+          <div style={{ font: `700 ${px(46)}px/1.1 ${TF}`, color: TH.ink }}>{C.replyTitle}</div>
+          <div style={{ font: `400 ${px(27)}px ${TF}`, color: TH.mute, marginTop: px(4) }}>{C.views}</div>
         </div>
-        <Bell width={42} height={42} color={TH.ink} strokeWidth={1.8} />
+        <Bell width={px(50)} height={px(50)} color={TH.ink} strokeWidth={1.8} />
       </div>
-      <div style={{ position: 'absolute', left: 34, right: 34, top: STATUS + HEAD + 26 }}>
-        <Item letter="H" handle="hafiz.cari.kereta" ago={C.ago[0]} extra={<><ChevronRight width={26} height={26} color={TH.mute} /><span style={{ color: TH.blue }}>{C.community}</span></>}>
-          <div style={BODY}>
-            {C.post[0]}
-            <span style={{ fontWeight: 700, backgroundImage: 'linear-gradient(rgba(220,38,38,.6), rgba(220,38,38,.6))', backgroundRepeat: 'no-repeat', backgroundSize: `${hl}% 100%`, borderRadius: 8, padding: '0 4px' }}>{C.post[1]}</span>
-            {C.post[2]}
+      <div style={{ position: 'absolute', left: 0, right: 0, top: STATUS + px(160) }}>
+        <div style={{ position: 'relative', display: 'flex', gap: px(32), padding: `0 0 0 ${px(30)}px` }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <Av size={108} />
+            <div style={{ width: px(3), flex: 1, background: TH.line, marginTop: px(14), borderRadius: 2 }} />
           </div>
-          <div style={{ display: 'flex', gap: 46, marginTop: 16 }}>{[Heart, MessageCircle, Repeat2, Send, Bookmark].map((I, i) => <I key={i} width={38} height={38} strokeWidth={1.8} color={TH.ink} />)}</div>
-        </Item>
-        <div style={{ height: 1, background: TH.line, margin: '0 0 24px' }} />
-        <div ref={r1Ref} style={{ ...in1, opacity: in1.opacity * dim }}>
-          <Item letter="S" handle="seller.satu" ago={C.ago[1]}>
-            <div style={BODY}>{C.r1}<br /><b style={{ fontSize: 50, letterSpacing: 1 }}>{NUMBER}</b></div>
-          </Item>
+          <div style={{ flex: 1, minWidth: 0, paddingRight: px(60), paddingBottom: px(20) }}>
+            <Name handle="hafiz.cari.kereta" ago={C.ago[0]} extra={<><ChevronRight width={px(28)} height={px(28)} color={TH.mute} strokeWidth={2.2} />
+              <svg width={px(30)} height={px(24)} viewBox="0 0 30 24"><circle cx="7" cy="12" r="6" fill={TH.blue} /><circle cx="20" cy="6" r="5" fill={TH.blue} /><circle cx="20" cy="18" r="5" fill={TH.blue} /></svg>
+              <span style={{ color: TH.blue, fontWeight: 500 }}>{C.community}</span></>} />
+            <div style={{ ...TBODY, marginTop: px(8) }}>
+              {C.post[0]}
+              <span style={{ fontWeight: 600, backgroundImage: 'linear-gradient(rgba(220,38,38,.65), rgba(220,38,38,.65))', backgroundRepeat: 'no-repeat', backgroundSize: `${hl}% 100%`, borderRadius: 6, padding: '0 4px' }}>{C.post[1]}</span>
+              {C.post[2]}
+            </div>
+            <Actions counts={[null, 7, null, 1]} gap={50} />
+          </div>
+          <Dots />
         </div>
-        <div style={{ height: 1, background: TH.line, margin: '4px 0 28px', opacity: dim }} />
-        <div ref={r2Ref} style={in2}>
-          <Item letter="P" red handle="premiummotors" ago={C.ago[2]}>
-            <div style={BODY}>{C.r2}<br /><span style={{ color: TH.blue, overflowWrap: 'anywhere', fontSize: 34 }}>{LINK}</span></div>
-            <div ref={pvRef} style={{ marginTop: 16, borderRadius: 22, overflow: 'hidden', border: `1px solid ${TH.line}`, background: TH.chip }}>
-              <Img src={staticFile('photos/alphard-2025.jpg')} style={{ width: '100%', height: 210, objectFit: 'cover', display: 'block' }} />
-              <div style={{ padding: '16px 22px 18px' }}>
-                <div style={{ font: `500 25px ${FONT}`, color: TH.mute }}>drevo.my</div>
-                <div style={{ font: `600 29px/1.26 ${FONT}`, color: TH.ink, marginTop: 4 }}>{C.og}</div>
+        <div ref={r1Ref} style={{ ...in1, opacity: in1.opacity * dim, position: 'relative', padding: `${px(14)}px ${px(30)}px ${px(10)}px` }}>
+          <div style={{ display: 'flex', gap: px(32), alignItems: 'center' }}>
+            <Av size={108} src="photos/civic-fl5-2025.jpg" />
+            <div>
+              <Name handle="amir.autocars" ago={C.ago[1]} />
+              <div style={{ font: `400 ${px(28)}px ${TF}`, color: TH.mute, marginTop: px(6) }}>{C.member}</div>
+            </div>
+          </div>
+          <Dots />
+          <div style={{ ...TBODY, marginTop: px(22) }}>{C.r1}<br />{NUMBER}</div>
+          <Actions counts={[1, 1]} gap={46} />
+        </div>
+        <div style={{ height: 1, background: TH.line, margin: `${px(26)}px ${px(30)}px 0`, opacity: dim }} />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: px(108), padding: `0 ${px(30)}px`, opacity: dim }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: px(10), font: `600 ${px(33)}px ${TF}`, color: TH.ink }}>{C.top}<ChevronDown width={px(32)} height={px(32)} color={TH.mute} /></span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: px(8), font: `400 ${px(33)}px ${TF}`, color: TH.mute }}>{C.activity}<ChevronRight width={px(30)} height={px(30)} color={TH.mute} /></span>
+        </div>
+        <div style={{ height: 1, background: TH.line, opacity: dim }} />
+        <div ref={r2Ref} style={{ ...in2, position: 'relative', display: 'flex', gap: px(30), padding: `${px(36)}px ${px(30)}px ${px(14)}px` }}>
+          <Av size={70} red letter="P" />
+          <div style={{ flex: 1, minWidth: 0, paddingRight: px(10) }}>
+            <Name handle="premiummotors" ago={C.ago[2]} />
+            <div style={{ font: `400 ${px(28)}px ${TF}`, color: TH.mute, marginTop: px(4) }}>{C.member}</div>
+            <div style={{ ...TBODY, marginTop: px(10) }}>{C.r2}</div>
+            <div ref={pvRef} style={{ marginTop: px(16), display: 'flex', borderRadius: px(22), overflow: 'hidden', border: `1px solid ${TH.line}`, background: TH.chip }}>
+              <Img src={staticFile('photos/alphard-2025.jpg')} style={{ width: '42%', height: px(200), objectFit: 'cover', display: 'block', flexShrink: 0 }} />
+              <div style={{ flex: 1, minWidth: 0, padding: `${px(14)}px ${px(20)}px`, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                <div style={{ font: `400 ${px(26)}px ${TF}`, color: TH.mute }}>drevo.my</div>
+                <div style={{ font: `500 ${px(29)}px/1.28 ${TF}`, color: TH.ink, marginTop: px(4) }}>{C.og}</div>
               </div>
             </div>
-          </Item>
+          </div>
+          <Dots />
         </div>
+      </div>
+      <div style={{ position: 'absolute', left: px(20), right: px(20), bottom: px(24), height: px(110), borderRadius: px(59), background: '#1E1E1E',
+        display: 'flex', alignItems: 'center', gap: px(26), padding: `0 ${px(36)}px 0 ${px(28)}px` }}>
+        <Av size={62} red letter="D" />
+        <span style={{ flex: 1, minWidth: 0, font: `400 ${px(34)}px ${TF}`, color: TH.mute, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{C.replyTo}</span>
+        <ImgIcon width={px(48)} height={px(48)} color={TH.ink} strokeWidth={1.7} />
+        <span style={{ font: `700 ${px(26)}px ${TF}`, color: TH.ink, border: `${px(3)}px solid ${TH.ink}`, borderRadius: px(8), padding: `${px(2)}px ${px(6)}px` }}>GIF</span>
+        <Maximize2 width={px(44)} height={px(44)} color={TH.ink} strokeWidth={1.7} />
       </div>
     </div>
   );
