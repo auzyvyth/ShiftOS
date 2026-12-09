@@ -1,8 +1,9 @@
 // "Give your link, not your number" (briefs/link-not-number.md). One scene + the CTA card.
-// The thread is drawn in Drevo's own look (no Threads logo or icons). The car card is the REAL
-// ShowroomCard (harness/link.jsx -> public/real/link-card-<lang>.png), the link preview is the REAL
-// api/card.js picture of premiummotors (the owner's own account), and the chat's text is the exact
-// message the card's WhatsApp button pre-fills (src/link/rects.json, read off the button's link).
+// The thread is drawn in a Threads-like dark layout (no Threads logo, name or Meta mark, made-up people).
+// Seller 2 links the CAR. Its preview = the car's real share picture + og:title. The car page and the
+// Contact sheet are screenshots of the LIVE page (drevo.my/showroom/toyota-alphard-2025-2893, the
+// owner's own listing), and the chat's text is the message the page's WhatsApp button builds
+// (waEnquiryMessage + enquiryCarLink, src/utils/enquiryLink.js; the ?e= code is a sample of its format).
 // The chat screen is OUR drawing of "a chat": no WhatsApp logo, name in its chrome, or green.
 import React from 'react';
 import { AbsoluteFill, Sequence, Img, Audio, staticFile, useCurrentFrame, interpolate } from 'remotion';
@@ -10,7 +11,6 @@ import { FPS, sec, pop, clamp, ease, easeIO, lerp } from '../lib';
 import { Heart, MessageCircle, Repeat2, Send, Bookmark, ArrowLeft, Bell, ChevronRight } from 'lucide-react';
 import { Ambient, Headline, Fine, FONT, RED, RED2, INK, MUTED } from '../ui';
 import { Cta } from '../scenes/Features';
-import RECTS from './rects.json';
 import TIMING from './timeline.json';
 
 export const L_TL = TIMING.scenes;
@@ -18,6 +18,11 @@ export const L_DUR = TIMING.dur;
 
 // The number is fake on purpose (never a real person's line).
 const NUMBER = '012 000 0123';
+const SLUG = 'toyota-alphard-2025-2893';
+const LINK = `drevo.my/showroom/${SLUG}`;
+const MSG = `Hi, I'm interested in the Toyota Alphard Z listed at RM 295,000.\n\nFound on Drevo: https://${LINK}?e=7Kq2xP9mVb3T`;
+// Where the live page's buttons sit, in its 390x844 CSS px (captured with Playwright, both languages).
+const BTN = { contact: { x: 110, y: 807.5 }, wa: { x: 195, y: 642 } };
 
 const COPY = {
   ms: {
@@ -28,10 +33,11 @@ const COPY = {
     replyTitle: 'Balas', views: '32 tontonan', community: 'Kereta Malaysia', member: 'Ahli Kereta Malaysia',
     r1: `Hi. Ada. Boleh wasap ya. ${NUMBER}`,
     steps: 'Buka WhatsApp. Taip 10 nombor. Tanya ada stok apa.',
-    r2: 'Ada 2 unit. Tengok sini, terus WhatsApp:',
+    r2: 'Ada. Ni unit dia, WhatsApp terus dari situ:',
+    og: '2025 Toyota Alphard Z dijual di Kuala Lumpur — RM 295,000 | Drevo',
     ago: ['2h', '2h', 'baru'],
     online: 'dalam talian', composer: ['Mesej dah siap.', 'Tekan hantar.'],
-    fine: 'Thread contoh. Kad kereta, page dan mesej sebenar dari Drevo.',
+    fine: 'Thread contoh. Page kereta dan mesej sebenar dari Drevo.',
     cta: { cta1: 'Buat link anda', cta2: 'percuma.', cta3: 'Drevo Lite: page sendiri, sampai 10 kereta. Tak perlu kad kredit.' },
   },
   en: {
@@ -42,10 +48,11 @@ const COPY = {
     replyTitle: 'Reply', views: '32 views', community: 'Cars Malaysia', member: 'Cars Malaysia member',
     r1: `Got one bro. WhatsApp me ya. ${NUMBER}`,
     steps: "Open WhatsApp. Type 10 digits. Ask what's in stock.",
-    r2: 'Got 2. Have a look, WhatsApp straight from there:',
+    r2: 'Got one. Here it is, WhatsApp me straight from there:',
+    og: '2025 Toyota Alphard Z dijual di Kuala Lumpur — RM 295,000 | Drevo',
     ago: ['2h', '1h', 'now'],
     online: 'online', composer: ['Message already written.', 'Just send.'],
-    fine: "Sample thread. The car card, page and message are Drevo's real ones.",
+    fine: "Sample thread. The car page and message are Drevo's real ones.",
     cta: { cta1: 'Get your link', cta2: 'free.', cta3: 'Drevo Lite: your own page, up to 10 cars. No credit card needed.' },
   },
 };
@@ -131,11 +138,13 @@ const Typing = ({ at, text }) => {
   );
 };
 
-const PREVIEW_W = 640; const PREVIEW_H = Math.round(PREVIEW_W * 630 / 1200);
+const PREVIEW_W = 640; const PREVIEW_IMG = Math.round(PREVIEW_W / 1.91); const PREVIEW_H = PREVIEW_IMG + 132;
 const TAP_PREVIEW = 5.0;   // tap the link preview
-const SWAP = 5.35;         // thread leaves, the car card comes up
-const TAP_WA = 6.75;       // tap "WhatsApp" on the real card
-const CHAT = 7.05;         // the chat opens with the message written
+const SWAP = 5.35;         // thread leaves, the live car page comes up
+const TAP_CONTACT = 6.55;  // tap "Contact"
+const SHEET = 6.7;         // the contact sheet slides up
+const TAP_WA = 7.65;       // tap "WhatsApp premiummotors"
+const CHAT = 7.95;         // the chat opens with the message written
 
 const Cursor = ({ x, y, at, from = { dx: 160, dy: 260 } }) => {
   const f = useCurrentFrame(); const t = f / FPS;
@@ -155,7 +164,7 @@ const Cursor = ({ x, y, at, from = { dx: 160, dy: 260 } }) => {
 
 const PANEL_H = 960;          // the screen is fixed; it scrolls when the Drevo reply lands
 const SCROLL = 3.4;           // when it scrolls
-const SCROLL_PX = 470;
+const SCROLL_PX = 650;
 const PREVIEW_TOP_IN = 936;   // the preview's top inside the scroller (checked on a still)
 
 const Thread = ({ lang }) => {
@@ -186,10 +195,14 @@ const Thread = ({ lang }) => {
           <Typing at={1.9} text={C.steps} />
           <div style={{ height: 2, background: TH.line, margin: '34px 0 26px' }} />
           <TReply at={3.6} letter="P" red handle="premiummotors" ago={C.ago[2]} member={C.member}>
-            {C.r2}<br /><span style={{ color: TH.blue }}>drevo.my/s/premiummotors</span>
+            {C.r2}<br /><span style={{ color: TH.blue, overflowWrap: 'anywhere' }}>{LINK}</span>
           </TReply>
-          <div style={{ ...useIn(3.75), marginTop: 18, width: PREVIEW_W, height: PREVIEW_H, borderRadius: 22, overflow: 'hidden', border: `1px solid ${TH.line}` }}>
-            <Img src={staticFile('real/agent-card.jpg')} style={{ width: '100%', height: '100%' }} />
+          <div style={{ ...useIn(3.75), marginTop: 18, width: PREVIEW_W, height: PREVIEW_H, borderRadius: 22, overflow: 'hidden', border: `1px solid ${TH.line}`, background: TH.chip }}>
+            <Img src={staticFile('photos/alphard-2025.jpg')} style={{ width: '100%', height: PREVIEW_IMG, objectFit: 'cover', display: 'block' }} />
+            <div style={{ padding: '16px 22px' }}>
+              <div style={{ font: `500 24px ${FONT}`, color: TH.mute }}>drevo.my</div>
+              <div style={{ font: `600 29px/1.3 ${FONT}`, color: TH.ink, marginTop: 4, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{C.og}</div>
+            </div>
           </div>
         </div>
       </div>
@@ -198,27 +211,36 @@ const Thread = ({ lang }) => {
   );
 };
 
-// The real car card, then the chat it opens.
-const CardAndChat = ({ lang }) => {
+// The live car page in a phone, Contact -> the sheet -> WhatsApp, then the chat it opens.
+const SCR_W = 436; const SCR_H = Math.round(SCR_W * 844 / 390); const BEZEL = 12;
+const PageAndChat = ({ lang }) => {
   const C = COPY[lang];
-  const R = RECTS[lang];
   const f = useCurrentFrame(); const t = f / FPS;
-  const crop = R.card;
-  const W = 700; const k = W / crop.w; const H = crop.h * k;
-  const left = 540 - W / 2; const top = 450;
+  const k = SCR_W / 390;
+  const left = 540 - SCR_W / 2 - BEZEL; const top = 424;
   const p = pop(f, SWAP);
   const chat = pop(f, CHAT);
+  const sheet = interpolate(t, [SHEET, SHEET + 0.25], [0, 1], { ...clamp, easing: ease });
   const ringP = interpolate(t, [CHAT + 0.6, CHAT + 0.95], [0, 1], { ...clamp, easing: ease });
-  const wa = { x: left + (R.wa.x - crop.x + R.wa.w / 2) * k, y: top + (R.wa.y - crop.y + R.wa.h / 2) * k };
+  const at = (b) => ({ x: left + BEZEL + b.x * k, y: top + BEZEL + b.y * k });
   if (t < SWAP - 0.05) return null;
+  const shot = { position: 'absolute', inset: 0, width: '100%', height: '100%' };
   return (
     <>
-      <div style={{ position: 'absolute', left, top, width: W, height: H, borderRadius: 22 * k, overflow: 'hidden',
+      <div style={{ position: 'absolute', left, top, padding: BEZEL, borderRadius: 56, background: 'linear-gradient(160deg,#1b1d22,#0b0c0f)',
         opacity: Math.min(1, p * 1.4) * (1 - Math.min(1, chat)), transform: `translateY(${(1 - p) * 90}px) scale(${(0.94 + 0.06 * Math.min(1, p)) * (1 - Math.min(1, chat) * 0.05)})`,
         boxShadow: '0 50px 110px rgba(11,12,15,0.30), 0 14px 30px rgba(11,12,15,0.18)' }}>
-        <Img src={staticFile(`real/link-card-${lang}.png`)} style={{ position: 'absolute', width: 390 * k, height: 844 * k, left: -crop.x * k, top: -crop.y * k }} />
+        <div style={{ position: 'relative', width: SCR_W, height: SCR_H, borderRadius: 46, overflow: 'hidden', background: '#fff' }}>
+          <Img src={staticFile(`real/car-page-${lang}.jpg`)} style={shot} />
+          {/* the real sheet capture: its dimmed page fades in, the sheet itself slides up */}
+          <Img src={staticFile(`real/car-sheet-${lang}.jpg`)} style={{ ...shot, opacity: sheet, clipPath: 'inset(0 0 38% 0)' }} />
+          <div style={{ ...shot, overflow: 'hidden', clipPath: 'inset(62% 0 0 0)' }}>
+            <Img src={staticFile(`real/car-sheet-${lang}.jpg`)} style={{ ...shot, opacity: sheet > 0 ? 1 : 0, transform: `translateY(${(1 - sheet) * 40}%)` }} />
+          </div>
+        </div>
       </div>
-      {t < CHAT && <Cursor x={wa.x} y={wa.y} at={TAP_WA} from={{ dx: 120, dy: 200 }} />}
+      {t < SHEET && <Cursor {...at(BTN.contact)} at={TAP_CONTACT} from={{ dx: 160, dy: -220 }} />}
+      {t >= SHEET && t < CHAT && <Cursor {...at(BTN.wa)} at={TAP_WA} from={{ dx: 120, dy: 200 }} />}
       {/* the chat: a plain drawn messenger screen (ours, no third-party look), the composer already filled */}
       {t >= CHAT - 0.02 && (
         <div style={{ position: 'absolute', left: 150, width: 640, top: 470, opacity: Math.min(1, chat * 1.4), transform: `translateY(${(1 - chat) * 120}px) scale(${0.94 + 0.06 * Math.min(1, chat)})` }}>
@@ -234,8 +256,8 @@ const CardAndChat = ({ lang }) => {
               </div>
               <div style={{ position: 'absolute', left: 40, right: 40, top: 290, textAlign: 'center', font: `700 44px/1.2 ${FONT}`, letterSpacing: -1, color: INK, opacity: ringP, transform: `translateY(${(1 - ringP) * 30}px)` }}>{C.composer[0]}<br />{C.composer[1]}</div>
               <div style={{ position: 'absolute', left: 22, right: 22, bottom: 26, display: 'flex', alignItems: 'flex-end', gap: 16 }}>
-                <div style={{ position: 'relative', flex: 1, minWidth: 0, overflowWrap: 'anywhere', background: '#fff', borderRadius: 32, padding: '22px 26px', font: `500 30px/1.36 ${FONT}`, color: INK, boxShadow: '0 4px 14px rgba(11,12,15,0.06)' }}>
-                  {R.text}
+                <div style={{ position: 'relative', flex: 1, minWidth: 0, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', background: '#fff', borderRadius: 32, padding: '22px 26px', font: `500 30px/1.36 ${FONT}`, color: INK, boxShadow: '0 4px 14px rgba(11,12,15,0.06)' }}>
+                  {MSG}
                   <div style={{ position: 'absolute', inset: -8, borderRadius: 38, border: `5px solid ${RED}`, opacity: ringP, transform: `scale(${1.08 - 0.08 * ringP})`, boxShadow: '0 0 40px rgba(220,38,38,.4)' }} />
                 </div>
                 <div style={{ flexShrink: 0, width: 84, height: 84, borderRadius: 42, background: INK, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -255,10 +277,10 @@ const ThreadScene = ({ lang }) => {
   return (
     <>
       <Headline lines={C.h1} instant top={216} size={96} out={4.75} />
-      <Headline lines={C.h2} at={5.0} top={216} size={lang === 'en' ? 92 : 88} out={8.4} />
-      <Headline lines={C.h3} at={8.75} top={216} size={lang === 'en' ? 80 : 88} />
+      <Headline lines={C.h2} at={5.0} top={216} size={lang === 'en' ? 92 : 88} out={9.35} />
+      <Headline lines={C.h3} at={9.7} top={216} size={lang === 'en' ? 80 : 88} />
       <Thread lang={lang} />
-      <CardAndChat lang={lang} />
+      <PageAndChat lang={lang} />
       <Fine text={C.fine} top={1400} />
     </>
   );

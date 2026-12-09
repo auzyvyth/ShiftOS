@@ -65,3 +65,9 @@ Stills of the 5 key moments in BM and EN (contact sheet in `final/`), with the p
 - **The chat after "WhatsApp seller"** is a plain drawn chat screen with the app's real pre-filled
   text. No WhatsApp logo, green or name in its chrome (Meta brand rules: no implied endorsement).
 - Added the 3.75 s CTA (Drevo Lite, free, up to 10 cars, `planConfig.js`).
+
+## Round 3 (owner, 2026-12-09): link the CAR, not the page
+- Seller 2's reply links `drevo.my/showroom/toyota-alphard-2025-2893`; its preview is the car's own photo + og:title (what Threads shows for that link).
+- The tap opens the LIVE car page (captured from drevo.my, both languages), then Contact, the real "Contact the seller" sheet, WhatsApp.
+- The chat shows the message the car page builds since WA-NOFORM (no name form): "Hi, I'm interested in the Toyota Alphard Z listed at RM 295,000. Found on Drevo: <link>?e=<code>". The code is a sample of the real format.
+- Scene is 11.6 s, ad 15.35 s. Open: the live page's Contact button and sheet are in English in the BM cut (that is the app today). The prefilled message is English in both cuts.
