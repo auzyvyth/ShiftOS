@@ -53,6 +53,7 @@ import MotionPosterGuide from "../components/news/MotionPosterGuide";
 import HeroPhotoCard from "../components/premium/HeroPhotoCard";
 import PageSiteCard from "../components/premium/PageSiteCard";
 import PageColorPicker from "../components/premium/PageColorPicker";
+import PhotoLogoCard from "../components/premium/PhotoLogoCard";
 import { ABOUT_LANGUAGES, ABOUT_LIMITS, aboutPayload, aboutForm as toAboutForm } from "../utils/agentAbout";
 import { COVER_FOCUS_DEFAULT, coverFocusY, coverObjectPosition, withCoverFocus } from "../utils/coverFocus";
 import VerifyIdentity from "../components/kyc/VerifyIdentity";
@@ -5949,6 +5950,8 @@ export default function SalesmanPremium() {
  <PageColorPicker value={chosenPageColor(profile)} saving={pageColorSaving} onSave={savePageColor} />
  <p style={hint}>{t("salesmanPremium.settings.pageColor.hint", { defaultValue: "Pick any colour. Your buttons, picked options and calculator follow it; lighter and darker shades and the text colour are worked out for you." })}</p>
  </div>
+ {/* PHOTO-MARK 2: the seller's logo top left on each car's first photo (car page + shares). Own query and save. */}
+ <PhotoLogoCard userId={userId} samplePhoto={(myListings || []).find((l) => l?.images?.[0] && !l.is_model_card)?.images?.[0]} />
  <div style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
  <div>
  <label style={lbl}>{t("salesmanPremium.settings.fullName")}</label>

@@ -66,15 +66,36 @@ async function getCar(slug) {
 
 // The dealer's storefront logo. get_dealer_profile_by_id answers for dealer
 // accounts only, and a salesman has no logo, so they get the centre mark alone.
+// Whose logo goes on the photo: ONE database answer, get_photo_brand(slug) (migration
+// 20261209a): a dealer's storefront logo on a dealer car, a Premium salesman's own logo on
+// their car, nothing for Lite / lapsed / model cards. Until that migration is applied the
+// function is missing (404), and we fall back to the dealer-only rule it replaces.
+async function rpc(name, body) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+    method: 'POST',
+    headers: { ...sbHeaders, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(5000),
+  });
+  return res;
+}
+
 async function getLogoUrl(car) {
-  if (!car?.dealer_id || car.seller_role === 'salesman') return null;
+  if (!car?.slug) return null;
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_dealer_profile_by_id`, {
-      method: 'POST',
-      headers: { ...sbHeaders, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_dealer_id: car.dealer_id }),
-      signal: AbortSignal.timeout(5000),
-    });
+    const res = await rpc('get_photo_brand', { p_slug: car.slug });
+    if (res.ok) {
+      const url = await res.json();
+      return typeof url === 'string' && url ? url : null;
+    }
+    if (res.status !== 404) return null;
+  } catch {
+    return null;
+  }
+  // Fallback (function not applied yet): dealer cars only, as before.
+  if (!car.dealer_id || car.seller_role === 'salesman') return null;
+  try {
+    const res = await rpc('get_dealer_profile_by_id', { p_dealer_id: car.dealer_id });
     if (!res.ok) return null;
     const rows = await res.json();
     const row = Array.isArray(rows) ? rows[0] : rows;
