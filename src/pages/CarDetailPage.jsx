@@ -72,7 +72,7 @@ import Turnstile from "../components/Turnstile";
 import LegalModal from "../components/LegalModal";
 import { useCTAContext, buildWaUrl } from "../hooks/useCTAContext";
 import { captureRef, getRef } from "../utils/refTracking";
-import { loadBuyerDetails, saveBuyerDetails } from "../utils/consent";
+import { loadBuyerDetails } from "../utils/consent";
 import useTenant, { isSubdomain, getStorefrontUrl } from "../hooks/useTenant";
 import { geranStatusLabel } from "../utils/trustDocs";
 import { trackEvent, getSlugFromURL } from "../utils/analytics";
@@ -1304,20 +1304,11 @@ export default function CarDetailPage() {
   const [legalDoc, setLegalDoc] = useState(null);
   const bookingRef = useRef(null);
 
-  /* enquiry modal */
-  const [showEnquiryModal, setShowEnquiryModal] = useState(false);
-  const [enquiryForm, setEnquiryForm] = useState({ name: "", phone: "", state: "" });
-  // Back closes the enquiry form; a half-typed one asks first.
-  useModalHistory(showEnquiryModal, () => setShowEnquiryModal(false), {
-    isDirty: () => !!(enquiryForm.name.trim() || enquiryForm.phone.trim()),
-  });
+  /* WhatsApp enquiry: NO form (owner, 2026-12-09). The tap opens WhatsApp with the message
+     written; the lead is recorded in the background with whatever the device already knows
+     (a name saved from an earlier booking, else none). The seller fills the rest in from the
+     chat. The Turnstile proof-of-human runs invisibly on the page, so the token is ready. */
   const [enquiryToken, setEnquiryToken] = useState(null);
-  const [enquirySubmitting, setEnquirySubmitting] = useState(false);
-  // Who this enquiry is aimed at. null = the listing's default contact (dealer,
-  // else the listing's agent). Set to { phone, slug, name } by the salesman
-  // card's "Chat with X" button so the buyer reaches THAT rep and the lead is
-  // attributed to them via ref_slug (resolve_lead_salesman rule 2).
-  const [enquiryTarget, setEnquiryTarget] = useState(null);
   // Call button is async now (number is fetched on tap, never shipped with the
   // page) — guard against double-taps while the request is in flight.
   const [callLoading, setCallLoading] = useState(false);
@@ -1835,20 +1826,7 @@ export default function CarDetailPage() {
   }
 
   function handleWhatsApp(target) {
-    // Most call sites are onClick={handleWhatsApp}, so the first arg is a
-    // MouseEvent — only treat it as a target when it actually names a rep.
-    setEnquiryTarget(target && typeof target === "object" && target.slug ? target : null);
-    // Prefill from device-remembered details (preferences consent tier; returns
-    // null when not granted) first, then fall back to the signed-in buyer's
-    // saved account details so a logged-in buyer never retypes — even on a
-    // fresh device. Only fills empty gaps; never overwrites what's typed.
-    const saved = loadBuyerDetails() || {};
-    setEnquiryForm((p) => ({
-      name: p.name || saved.name || buyerProfile?.full_name || "",
-      phone: p.phone || saved.phone || buyerProfile?.phone || "",
-      state: p.state || saved.state || "",
-    }));
-    setShowEnquiryModal(true);
+    handleEnquirySubmit(target && typeof target === "object" && target.slug ? target : null);
   }
 
   function handleBookingClick() {
@@ -1912,20 +1890,21 @@ export default function CarDetailPage() {
     }
   }
 
-  function handleEnquirySubmit() {
+  function handleEnquirySubmit(picked) {
     // The page paints before the seller lookup lands, so an early tap on an
-    // agent's car opened the form with no target; route it to the agent now.
-    const target = enquiryTarget || repTargetFor(salesmanProfile);
-    // Optional number: one that cannot be real is dropped, never a reason to stop
-    // the buyer reaching WhatsApp (which carries their real number anyway).
-    const enqPhone = isValidMyPhone(enquiryForm.phone) ? enquiryForm.phone : "";
+    // agent's car has no target; route it to the agent now.
+    const target = picked || repTargetFor(salesmanProfile);
+    // What this device already knows (saved by an earlier booking, with consent). Never asked here.
+    const saved = loadBuyerDetails() || {};
+    const enqName = (saved.name || buyerProfile?.full_name || "").trim();
+    const enqPhone = isValidMyPhone(saved.phone || buyerProfile?.phone || "") ? (saved.phone || buyerProfile?.phone) : "";
     // Open WhatsApp immediately — must happen synchronously in the click handler
     // before any await, otherwise popup blockers will intercept window.open.
     // WA-LINK-1: the message ends with "Found on Drevo: <car link>?e=<ref>", so the seller sees
     // where the buyer came from, and tapping it (signed in) opens this lead and marks it contacted.
     const waRef = newWaRef();
     const message = waEnquiryMessage({
-      name: enquiryForm.name,
+      name: enqName,
       car,
       variant: newCarVariant?.variant || car.variant,
       priceText: priceHidden ? "" : `RM ${shownPrice?.toLocaleString()}`,
@@ -1954,10 +1933,6 @@ export default function CarDetailPage() {
     } else {
       toast.error(t('cdp.thisDealerHasnTAdded'));
     }
-    // Remember on this device for next time (no-ops without preferences consent).
-    saveBuyerDetails({ name: enquiryForm.name, phone: enqPhone, state: enquiryForm.state });
-    setShowEnquiryModal(false);
-    setEnquiryForm({ name: "", phone: "", state: "" });
 
     // Fire analytics + backend record non-blocking after WhatsApp is already open
     trackEvent(supabase, "whatsapp_click", {
@@ -1976,9 +1951,9 @@ export default function CarDetailPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         carId: car.id,
-        name: enquiryForm.name,
+        name: enqName,
         phone: enqPhone,
-        state: enquiryForm.state || null,
+        state: saved.state || null,
         // The targeted agent wins over the ?ref= that brought the buyer here —
         // they tapped that rep's own button. The slug is stored on the enquiry
         // row and resolved DB-side by enquiry_to_lead -> resolve_lead_salesman.
@@ -1988,7 +1963,6 @@ export default function CarDetailPage() {
       }),
     }).catch((err) => console.error("[handleEnquirySubmit] fetch error:", err));
     setEnquiryToken(null);
-    setEnquiryTarget(null);
   }
 
   async function handleBook(e) {
@@ -4133,70 +4107,8 @@ export default function CarDetailPage() {
         </div>
       )}
 
-      {/* ── enquiry modal ── */}
-      {showEnquiryModal && (
-        <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
-          onClick={e => { if (e.target === e.currentTarget) setShowEnquiryModal(false); }}>
-          <div style={{ background: th.card, border: `1px solid ${th.border}`, borderRadius: '20px' }} className="p-6 w-full max-w-sm">
-            <h3 className="font-semibold text-lg mb-1" style={{ color: th.text }}>
-              {enquiryTarget?.name ? i18n.t('cdp.contactName', { name: enquiryTarget.name }) : i18n.t('cdp.contactDealer')}
-            </h3>
-            <p className="text-sm mb-4" style={{ color: th.textMuted }}>
-              {enquiryTarget?.name
-                ? i18n.t('cdp.enterDetailsNamed', { name: enquiryTarget.name })
-                : i18n.t('cdp.enterDetails')}
-            </p>
-            <input
-              placeholder={t('cdp.yourName')}
-              aria-label={t('cdp.yourName')}
-              value={enquiryForm.name}
-              onChange={e => setEnquiryForm(p => ({ ...p, name: e.target.value }))}
-              onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('cdp-enq-phone')?.focus(); } }}
-              onFocus={() => setFocused('enq_name')} onBlur={() => setFocused(null)}
-              style={inputStyle(focusedField === 'enq_name', th)}
-            />
-            <PhoneInput
-              id="cdp-enq-phone"
-              placeholder={i18n.t('cdp.phoneOptional')}
-              aria-label={t('cdp.phoneNumber')}
-              value={enquiryForm.phone}
-              onChange={v => setEnquiryForm(p => ({ ...p, phone: v }))}
-              onKeyDown={e => { if (e.key === 'Enter' && enquiryForm.name) { e.preventDefault(); handleEnquirySubmit(); } }}
-              onFocus={() => setFocused('enq_phone')} onBlur={() => setFocused(null)}
-              style={inputStyle(focusedField === 'enq_phone', th)}
-              prefixStyle={{ padding: '0 4px 0 0' }}
-              inputStyle={{ padding: 0 }}
-            />
-            <select
-              value={enquiryForm.state}
-              aria-label={t('cdp.yourState')}
-              onChange={e => setEnquiryForm(p => ({ ...p, state: e.target.value }))}
-              onFocus={() => setFocused('enq_state')} onBlur={() => setFocused(null)}
-              style={{ ...inputStyle(focusedField === 'enq_state', th), cursor: 'pointer', marginBottom: 16 }}
-            >
-              <option value="" style={{ background: th.card, color: th.text }}>Your state (optional)</option>
-              {['Johor','Kedah','Kelantan','Kuala Lumpur','Labuan','Melaka','Negeri Sembilan','Pahang','Penang','Perak','Perlis','Putrajaya','Sabah','Sarawak','Selangor','Terengganu'].map(s => (
-                <option key={s} value={s} style={{ background: th.card, color: th.text }}>{s}</option>
-              ))}
-            </select>
-            <Turnstile onToken={setEnquiryToken} action="enquiry" className="cdp-enq-turnstile" />
-            <p style={{ fontSize: 11, color: th.textMuted, lineHeight: 1.5, marginTop: 8 }}>
-              {t('cdp.byContinuingYouAgreeTo')} <button type="button" onClick={() => setLegalDoc('privacy')} style={{ background: 'none', border: 'none', padding: 0, color: '#dc2626', textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>{t('cdp.privacyPolicy')}</button> {t('cdp.andToBeingContactedAbout')}
-            </p>
-            <button
-              onClick={handleEnquirySubmit}
-              disabled={!enquiryForm.name || enquirySubmitting}
-              className="w-full bg-green-600 hover:bg-green-500 disabled:opacity-50 text-white font-semibold py-3 rounded-lg text-sm"
-              style={{ borderTop: '2px solid #16a34a', letterSpacing: '0.02em', marginTop: 4 }}
-            >
-              {enquirySubmitting ? i18n.t('cdp.openingWa') : i18n.t('cdp.continueWa')}
-            </button>
-            <button onClick={() => setShowEnquiryModal(false)} className="w-full mt-2 text-sm py-2" style={{ color: th.textMuted }}>
-              {t('cdp.cancel')}
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Proof-of-human for the WhatsApp enquiry: invisible unless Cloudflare wants a challenge. */}
+      {car && <Turnstile onToken={setEnquiryToken} action="enquiry" className="cdp-enq-turnstile" />}
 
       {/* ── booking modal ── */}
       {showBookingModal && (

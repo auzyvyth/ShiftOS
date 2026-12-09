@@ -48,11 +48,10 @@ export default async function handler(req, res) {
   }
   const fromStorefront = isTradeIn || isLoan;
 
-  // Phone is OPTIONAL (the car-detail modal labels it so). Name is the only hard
-  // requirement — the buyer has already been sent to WhatsApp, where the seller
-  // gets their number from the chat. Requiring phone here silently 400'd every
-  // name-only enquiry, so those leads never reached the pipeline.
-  if (!fromStorefront && (!carId || !name?.trim())) {
+  // Name and phone are both OPTIONAL for a car enquiry (owner, 2026-12-09): the car page's
+  // WhatsApp button opens WhatsApp at once, with no form. The buyer is already in the seller's
+  // chat, where the seller gets their name and number; the lead records the car and the source.
+  if (!fromStorefront && !carId) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
 
@@ -136,7 +135,7 @@ export default async function handler(req, res) {
     dealer_id: listing.dealer_id,
     salesman_id: salesmanId,
     listing_id: isTradeIn ? null : isLoan ? loanCar?.id || null : carId,
-    buyer_name: name.trim().substring(0, 100),
+    buyer_name: (name || '').trim().substring(0, 100) || 'WhatsApp buyer',
     buyer_phone: phoneClean || null,
     buyer_state: state || null,
     // The trigger enquiry_to_lead copies this onto the lead as its note.
