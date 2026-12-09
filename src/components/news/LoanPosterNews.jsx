@@ -1,0 +1,104 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useModalHistory } from '../../hooks/useModalHistory';
+import { markNewsSeen, seenOnDevice } from './newsSeen';
+import { DEFAULT_EIR } from '../../utils/financing';
+import { defaultDeposit, loanPosterNumbers, LITE_POSTERS_PER_MONTH } from '../../utils/loanPoster';
+import { renderLoanPoster } from '../poster/renderLoanPoster';
+
+// NEWS-3 (owner, 2026-12-09): the once-per-account Loan poster pop-up, built like
+// the Moving poster one (NEWS-2). LITE ONLY: Premium already gets the 4-step Loan
+// poster intro on Listings (POSTER_INTRO), a second nudge there would repeat it.
+// The picture is the seller's OWN car drawn as the poster (watermarked preview,
+// free, nothing claimed), so there is no stock image to keep up to date.
+// One news pop-up per visit: it waits until the Moving poster news was already
+// seen when this visit began. `?news=loan` forces it, for testing.
+
+const SEEN_KEY = 'news_loan_poster_lite';
+const MOTION_SEEN_KEY = 'news_motion_poster_lite';
+
+export default function LoanPosterNews({ userId, profile, car, blocked, onShowMe, onOpenChange }) {
+  const { t, i18n } = useTranslation();
+  const forced = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('news') === 'loan';
+  const seen = !!profile?.starter_tasks?.[SEEN_KEY];
+  // Decided once, from the first profile load: if the Moving poster news was still
+  // unseen then, this visit is its visit, not ours.
+  const motionPending = useRef(null);
+  if (profile && motionPending.current === null) {
+    motionPending.current = !profile.starter_tasks?.[MOTION_SEEN_KEY] && !seenOnDevice(userId, MOTION_SEEN_KEY);
+  }
+  const [open, setOpen] = useState(false);
+  const [done, setDone] = useState(false);
+  const [drawn, setDrawn] = useState(false);
+  const canvasRef = useRef(null);
+  const want = !!userId && !!profile && !!car && !blocked
+    && (forced || (!seen && !done && !seenOnDevice(userId, SEEN_KEY) && motionPending.current === false));
+
+  useEffect(() => {
+    if (!want || open || done) return undefined;
+    const id = setTimeout(() => setOpen(true), 1200);
+    return () => clearTimeout(id);
+  }, [want, open, done]);
+
+  const markSeen = () => {
+    if (forced || seen) return;
+    markNewsSeen(userId, SEEN_KEY, profile?.starter_tasks);
+  };
+  useEffect(() => { onOpenChange?.(open); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Seen the moment it opens (same rule as NEWS-1/2: a quick close must not bring it back).
+  useEffect(() => { if (open) markSeen(); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!open) return undefined;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = ''; };
+  }, [open]);
+
+  const lang = String(i18n?.language || 'en').startsWith('ms') ? 'ms' : 'en';
+  // The seller's own car as the poster, same numbers the sheet starts with.
+  useEffect(() => {
+    if (!open || !canvasRef.current || !car) return;
+    const price = car.selling_price || car.price;
+    const numbers = loanPosterNumbers({ price, deposit: defaultDeposit(price), rate: DEFAULT_EIR, basis: 'eir' });
+    if (!numbers.ok) return;
+    renderLoanPoster(canvasRef.current, { car, seller: profile, numbers, lang, preview: true, dpr: 1 })
+      .then(() => setDrawn(true))
+      .catch(() => setDrawn(false));
+  }, [open, car, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const close = () => { markSeen(); setOpen(false); setDone(true); };
+  useModalHistory(open, close);
+
+  if (!open) return null;
+  const btn = { display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', width: '100%', minHeight: 48, borderRadius: 12, border: 'none', fontFamily: 'inherit', fontSize: 15, fontWeight: 700, cursor: 'pointer', color: '#fff' };
+  const ghost = { ...btn, marginTop: 4, minHeight: 44, background: 'transparent', color: 'rgba(244,245,247,.6)', fontWeight: 600, fontSize: 14 };
+
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-labelledby="loan-news-title" onClick={close}
+      style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(5,6,8,.72)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, fontFamily: 'var(--xd-font-body)' }}>
+      <div onClick={(e) => e.stopPropagation()}
+        style={{ position: 'relative', width: 'min(400px, 100%)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', background: '#111318', color: '#f4f5f7', borderRadius: 20, boxShadow: '0 24px 60px rgba(0,0,0,.5)' }}>
+        <button type="button" onClick={close} aria-label={t('loanNews.close')}
+          style={{ position: 'absolute', top: 10, right: 10, zIndex: 1, width: 44, height: 44, borderRadius: '50%', border: 'none', background: 'rgba(0,0,0,.55)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
+          <X size={18} />
+        </button>
+        <div style={{ background: '#08090b', height: 'min(46dvh, 420px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px 0' }}>
+          <canvas ref={canvasRef} className={drawn ? 'mo-pop' : undefined}
+            style={{ height: '100%', width: 'auto', maxWidth: '100%', aspectRatio: '4 / 5', borderRadius: 10, opacity: drawn ? 1 : 0, transition: 'opacity .3s', boxShadow: '0 12px 32px rgba(0,0,0,.5)' }} />
+        </div>
+        <div style={{ padding: '18px 20px 16px' }}>
+          <p style={{ margin: 0, fontSize: 11, letterSpacing: '.18em', textTransform: 'uppercase', color: 'rgba(244,245,247,.6)' }}>{t('loanNews.eyebrow')}</p>
+          <h2 id="loan-news-title" style={{ margin: '6px 44px 8px 0', fontFamily: "'Bebas Neue', sans-serif", fontWeight: 400, fontSize: 34, lineHeight: 1 }}>{t('loanNews.title')}</h2>
+          <p style={{ margin: '0 0 14px', fontSize: 14.5, lineHeight: 1.5, color: 'rgba(244,245,247,.8)' }}>
+            {t('loanNews.body', { n: LITE_POSTERS_PER_MONTH })}
+          </p>
+          <button type="button" className="lk-red" style={btn} onClick={() => { close(); onShowMe?.(); }}>{t('loanNews.show')}</button>
+          <button type="button" onClick={close} style={ghost}>{t('loanNews.later')}</button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
