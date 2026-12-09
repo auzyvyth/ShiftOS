@@ -11,15 +11,22 @@ import { renderLoanPoster } from '../poster/renderLoanPoster';
 // NEWS-3 (owner, 2026-12-09): the once-per-account Loan poster pop-up, built like
 // the Moving poster one (NEWS-2). LITE ONLY: Premium already gets the 4-step Loan
 // poster intro on Listings (POSTER_INTRO), a second nudge there would repeat it.
-// The picture is the seller's OWN car drawn as the poster (watermarked preview,
-// free, nothing claimed), so there is no stock image to keep up to date.
+// The picture is a FIXED example (owner, 2026-12-09): a Snow White Proton S70 RS
+// Sportline at its Peninsular list price, drawn by the real poster code with the
+// seller's own name, so it shows exactly what they will get. The photo is a copy
+// of the console's S70 RS "Snow White" colour photo (new_car_colours), kept in
+// public/news so the pop-up never waits on the database. Watermarked preview.
 // One news pop-up per visit: it waits until the Moving poster news was already
 // seen when this visit began. `?news=loan` forces it, for testing.
 
 const SEEN_KEY = 'news_loan_poster_lite';
 const MOTION_SEEN_KEY = 'news_motion_poster_lite';
+const EXAMPLE_CAR = {
+  id: 'example-s70rs', brand: 'Proton', model: 'S70 RS', variant: '1.5TD Sportline', year: 2026,
+  condition: 'new', selling_price: 84800, images: ['/news/loan-poster-s70rs-white.webp'],
+};
 
-export default function LoanPosterNews({ userId, profile, car, blocked, onShowMe, onOpenChange }) {
+export default function LoanPosterNews({ userId, profile, hasCar, blocked, onShowMe, onOpenChange }) {
   const { t, i18n } = useTranslation();
   const forced = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('news') === 'loan';
   const seen = !!profile?.starter_tasks?.[SEEN_KEY];
@@ -33,7 +40,7 @@ export default function LoanPosterNews({ userId, profile, car, blocked, onShowMe
   const [done, setDone] = useState(false);
   const [drawn, setDrawn] = useState(false);
   const canvasRef = useRef(null);
-  const want = !!userId && !!profile && !!car && !blocked
+  const want = !!userId && !!profile && !!hasCar && !blocked
     && (forced || (!seen && !done && !seenOnDevice(userId, SEEN_KEY) && motionPending.current === false));
 
   useEffect(() => {
@@ -57,16 +64,17 @@ export default function LoanPosterNews({ userId, profile, car, blocked, onShowMe
   }, [open]);
 
   const lang = String(i18n?.language || 'en').startsWith('ms') ? 'ms' : 'en';
-  // The seller's own car as the poster, same numbers the sheet starts with.
+  // The example car as the poster, with the numbers the sheet starts with.
   useEffect(() => {
-    if (!open || !canvasRef.current || !car) return;
-    const price = car.selling_price || car.price;
+    if (!open || !canvasRef.current) return;
+    const car = EXAMPLE_CAR;
+    const price = car.selling_price;
     const numbers = loanPosterNumbers({ price, deposit: defaultDeposit(price), rate: DEFAULT_EIR, basis: 'eir' });
     if (!numbers.ok) return;
     renderLoanPoster(canvasRef.current, { car, seller: profile, numbers, lang, preview: true, dpr: 1 })
       .then(() => setDrawn(true))
       .catch(() => setDrawn(false));
-  }, [open, car, lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const close = () => { markSeen(); setOpen(false); setDone(true); };
   useModalHistory(open, close);
