@@ -1291,7 +1291,21 @@
           "promise": "Your promise can't include a phone number."
         }
       },
-      "telegramConnectedMsg": "Telegram connected! You'll get appointment + booking reminders here."
+      "telegramConnectedMsg": "Telegram connected! You'll get appointment + booking reminders here.",
+      "photoLogo": {
+        "title": "Logo on your car photos",
+        "slot": "Your logo",
+        "sample": "Your car photo",
+        "upload": "Upload logo",
+        "change": "Change logo",
+        "remove": "Remove",
+        "uploading": "Saving...",
+        "notImage": "Pick an image file.",
+        "saved": "Saved. New shares show it straight away; a car page already opened today can take up to a day.",
+        "removed": "Removed. Your photos show the Drevo mark only.",
+        "failed": "Could not save your logo. Try again.",
+        "hint": "Shows small, top left, on the first photo of each car, on your car pages and when a car is shared on WhatsApp or Facebook. A PNG with a see-through background looks best. Your saved photos stay clean."
+      }
     },
     "sold": {
       "subtitle": "Every buyer after the win: handover, renewals and aftercare.",

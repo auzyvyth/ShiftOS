@@ -1280,7 +1280,21 @@
           "promise": "Janji anda tidak boleh ada nombor telefon."
         }
       },
-      "telegramConnectedMsg": "Telegram disambung! Anda akan terima peringatan temujanji + tempahan di sini."
+      "telegramConnectedMsg": "Telegram disambung! Anda akan terima peringatan temujanji + tempahan di sini.",
+      "photoLogo": {
+        "title": "Logo pada gambar kereta anda",
+        "slot": "Logo anda",
+        "sample": "Gambar kereta anda",
+        "upload": "Muat naik logo",
+        "change": "Tukar logo",
+        "remove": "Buang",
+        "uploading": "Menyimpan...",
+        "notImage": "Pilih fail gambar.",
+        "saved": "Disimpan. Kongsian baharu terus menunjukkannya; halaman kereta yang sudah dibuka hari ini boleh ambil masa sehingga sehari.",
+        "removed": "Dibuang. Gambar anda hanya menunjukkan tanda Drevo.",
+        "failed": "Logo tidak dapat disimpan. Cuba lagi.",
+        "hint": "Dipaparkan kecil, di kiri atas, pada gambar pertama setiap kereta, di halaman kereta anda dan bila kereta dikongsi di WhatsApp atau Facebook. PNG dengan latar belakang lutsinar paling cantik. Gambar asal anda kekal bersih."
+      }
     },
     "sold": {
       "subtitle": "Setiap buyer selepas deal: handover, pembaharuan dan servis selepas jualan.",

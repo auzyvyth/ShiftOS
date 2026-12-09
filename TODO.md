@@ -256,6 +256,10 @@ Live DB: `20261127a` and `20261127b` APPLIED 2026-11-28 00:2x MYT (probed in rol
 - [ ] Accountant GP is the sale-time GP (no holding/transfer/admin/warranty): make it read carPnl (one engine).
 - [ ] `stock_units` has three unused chassis columns (`chassis_number`, `vin`, `vin_number`): retire.
 
+## PHOTO-MARK 2: logo on car photos (owner, 2026-12-09) - on the session branch `ccr-315f8575-fy8f9u`, NOT on staging
+- [ ] Migration `20261209a_photo_brand.sql` QUEUED (after midnight, nobody live): `get_photo_brand(slug)` = dealer storefront logo on a dealer car, a Premium seller's own `logo_url` on their car, nothing for Lite / lapsed / model cards. Until it runs, `/api/photo-mark` falls back to dealer-only (no seller logos yet). Verify afterwards: `select has_function_privilege('anon','get_photo_brand(text)','execute')` and `select get_photo_brand('<a dealer car slug>')`.
+- [ ] The vyth dealer's storefront logo is a desktop screenshot, not a logo: replace it before this goes live, or every vyth car's first photo shows it.
+
 ## SIGNUP-1128: sole-seller signup redo (owner, 2026-11-28) - on the session branch, NOT on staging
 - [ ] `src/pages/SalesmanOnboarding.jsx` restyled light, 5 steps (the review/"Activate account" step is gone: "Create my page" is on the page step), no payment wording; the brand box is removed, the page username IS the public name; `dealership` now saves the username, not the legal name.
 - [ ] Migration `20261128b_public_seller_name.sql` QUEUED (after midnight, nobody live): public readers (`get_salesman_by_slug`, `get_salesman_by_id`, `get_new_model_advisors`) return the username in `full_name` for a solo seller (dealer_id null), so the page, Google title, share card and advisor list stop showing the legal name. Verify afterwards with `get_salesman_by_slug('sirhonda')`.
