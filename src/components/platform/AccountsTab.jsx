@@ -549,6 +549,11 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
   // reward. Logs no payment, so it never counts toward an invite reward; the
   // reason is kept in premium_date_changes and listed under the payments.
   const [endDate, setEndDate] = useState({ id: null, date: "", reason: "" });
+  // Any-length payment (owner, 2026-12-09: "however long I set it to, use
+  // months"), e.g. RM650 for 24 months. ONE payment row, so a long deal never
+  // counts as several payments toward an invite reward. 1..120 months, checked
+  // again in record_subscription_payment (migration 20261209a).
+  const [customPay, setCustomPay] = useState({ id: null, amount: "", months: "" });
   const setPremiumUntil = (a) => {
     const { date, reason } = endDate;
     return run(a.id, "Setting end date", async () => {
@@ -995,6 +1000,32 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
                 </>
               )}
             </div>
+            {accountKind(open) === "solo" && (() => {
+              const mine = customPay.id === open.id ? customPay : { id: open.id, amount: "", months: "" };
+              const amt = Number(mine.amount);
+              const mo = Number(mine.months);
+              const ok = mine.amount !== "" && amt >= 0 && Number.isInteger(mo) && mo >= 1 && mo <= 120 && busy !== open.id;
+              const log = () => {
+                if (!window.confirm(`Log RM${amt} for ${mo} month${mo === 1 ? "" : "s"} for ${open.full_name || open.slug || "this seller"}? Premium moves forward ${mo} month${mo === 1 ? "" : "s"}.`)) return;
+                markPaid(open, { amount: amt, months: mo, note: `custom ${mo}m` });
+                setCustomPay({ id: null, amount: "", months: "" });
+              };
+              return (
+                <div style={{ display: "flex", gap: 7, marginTop: 8, flexWrap: "wrap", alignItems: "center", fontSize: 12.5 }}>
+                  <span style={{ color: "#6b7280" }}>Log</span>
+                  <span style={{ color: "#6b7280" }}>RM</span>
+                  <input type="number" inputMode="decimal" min="0" step="1" className="adm-input" placeholder="650"
+                    value={mine.amount} onChange={e => setCustomPay({ ...mine, amount: e.target.value })} style={{ width: 80 }} />
+                  <span style={{ color: "#6b7280" }}>for</span>
+                  <input type="number" inputMode="numeric" min="1" max="120" step="1" className="adm-input" placeholder="24"
+                    value={mine.months} onChange={e => setCustomPay({ ...mine, months: e.target.value })} style={{ width: 64 }} />
+                  <span style={{ color: "#6b7280" }}>months</span>
+                  <button disabled={!ok} onClick={log} style={btn("good", !ok)}>
+                    {busyText("Logging payment", "Log payment", "Logging...")}
+                  </button>
+                </div>
+              );
+            })()}
             {result?.id === open.id && /payment|trial|free month|end date/i.test(result.text) && <ResultNote result={result} />}
 
             {accountKind(open) === "solo" && billing?.id === open.id && billing.payments !== null && (

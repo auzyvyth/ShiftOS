@@ -14,6 +14,13 @@
 --   * Writes NO payment row, so it never earns an inviter a referral reward.
 --   * Leaves subscription_status / payment_status alone: a grace is not a payment.
 --   * Every call adds a premium_date_changes row (old end, new end, reason, who).
+--
+-- Also (owner, 2026-12-09: "make it however long I set it to, use months"):
+-- record_subscription_payment and grant_premium_months took 1..12 months, so a
+-- 2-year deal (RM650 / 24 months) could not be logged as ONE payment. Logging it
+-- as two would count as two paid payments and could pay the inviter a referral
+-- month. Now 1..120 months (120 = 10 years, only to catch a typo). Bodies are
+-- otherwise unchanged from the live versions read 2026-12-09.
 begin;
 
 create table if not exists public.premium_date_changes (
@@ -83,5 +90,97 @@ $function$;
 
 revoke all on function public.set_premium_until(uuid, date, text) from public, anon;
 grant execute on function public.set_premium_until(uuid, date, text) to authenticated;
+
+create or replace function public.record_subscription_payment(p_user uuid, p_amount numeric default null::numeric, p_months integer default 1, p_paid_on date default null::date, p_note text default null::text)
+returns subscription_payments
+language plpgsql
+security definer
+set search_path to 'public', 'pg_temp'
+as $function$
+declare
+  target public.profiles%rowtype;
+  v_plan text;
+  pay    public.subscription_payments%rowtype;
+  solo   boolean;
+begin
+  if not is_superadmin() then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  if p_months is null or p_months < 1 or p_months > 120 then
+    raise exception 'months must be 1 to 120' using errcode = '22023';
+  end if;
+  select * into target from public.profiles where id = p_user for update;
+  if not found then raise exception 'account not found' using errcode = 'P0002'; end if;
+
+  solo   := target.role = 'salesman' and target.dealer_id is null;
+  v_plan := case when target.role = 'salesman' then 'salesman_full'
+                 else coalesce(target.plan::text, 'dealer_starter') end;
+
+  insert into public.subscription_payments
+    (user_id, plan, amount_myr, months, paid_on, note, recorded_by)
+  values (
+    p_user, v_plan,
+    coalesce(p_amount, (select price_myr from public.plan_config where plan = v_plan) * p_months, 0),
+    p_months,
+    coalesce(p_paid_on, (now() at time zone 'Asia/Kuala_Lumpur')::date),
+    nullif(trim(coalesce(p_note, '')), ''),
+    auth.uid()
+  ) returning * into pay;
+
+  if solo then
+    -- Paid THROUGH a date, not paid forever: payment_status goes back to
+    -- NULL so is_salesman_premium() runs on plan_expires_at alone.
+    update public.profiles
+       set plan = 'salesman_full',
+           plan_expires_at = greatest(now(), coalesce(plan_expires_at, now()))
+                             + make_interval(months => p_months),
+           payment_status = null,
+           subscription_status = 'active'
+     where id = p_user;
+  else
+    update public.profiles
+       set payment_status = 'received', subscription_status = 'active'
+     where id = p_user;
+  end if;
+
+  perform public.grant_referral_reward(p_user, pay.id);
+  return pay;
+end;
+$function$;
+
+create or replace function public.grant_premium_months(p_user uuid, p_months integer default 1)
+returns timestamptz
+language plpgsql
+security definer
+set search_path to 'public', 'pg_temp'
+as $function$
+declare
+  target public.profiles%rowtype;
+  v_end  timestamptz;
+begin
+  if not is_superadmin() then
+    raise exception 'not allowed' using errcode = '42501';
+  end if;
+  if p_months is null or p_months < 1 or p_months > 120 then
+    raise exception 'months must be 1 to 120' using errcode = '22023';
+  end if;
+  select * into target from public.profiles where id = p_user for update;
+  if not found then raise exception 'account not found' using errcode = 'P0002'; end if;
+  if not (target.role = 'salesman' and target.dealer_id is null) then
+    raise exception 'only a standalone seller has Premium time' using errcode = '22023';
+  end if;
+
+  update public.profiles
+     set plan = 'salesman_full',
+         plan_expires_at = greatest(now(), coalesce(plan_expires_at, now()))
+                           + make_interval(months => p_months),
+         payment_status = null,
+         subscription_status = 'active'
+   where id = p_user
+  returning plan_expires_at into v_end;
+
+  return v_end;
+end;
+$function$;
 
 commit;
