@@ -6951,9 +6951,9 @@ export default function SalesmanLite() {
       <MotionPosterNews userId={userId} profile={profile} isPremium={false} onOpenChange={setPosterNewsOpen}
         blocked={tourOpen || activeTab !== "listings" || lookNewsOpen || loanNewsOpen} />
       {/* NEWS-3: the Loan poster news (Lite only; Premium has its own intro). Shown on Listings with
-          the seller's first priced car drawn as the poster, a visit AFTER the Moving poster news. */}
+          an example S70 RS drawn as the poster, a visit AFTER the Moving poster news. */}
       <LoanPosterNews userId={userId} profile={profile}
-        car={myListings.find((c) => !["sold", "archived", "private"].includes(c.status) && Number(c.selling_price || c.price) > 0) || null}
+        hasCar={myListings.some((c) => !["sold", "archived", "private"].includes(c.status))}
         onShowMe={() => setLoanGuide(true)} onOpenChange={setLoanNewsOpen}
         blocked={tourOpen || activeTab !== "listings" || lookNewsOpen || posterNewsOpen || !!posterCar} />
       {loanGuide && activeTab === "listings" && <MotionPosterGuide kind="loan" onClose={() => setLoanGuide(false)} />}
