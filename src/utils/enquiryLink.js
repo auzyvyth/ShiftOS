@@ -23,7 +23,9 @@ export function enquiryCarLink(car, ref) {
 }
 
 export function waEnquiryMessage({ name, car, variant, priceText, link }) {
-  const head = `Hi, I'm ${name}. I'm interested in the ${car.brand} ${car.model}${variant ? ` ${variant}` : ""}${priceText ? ` listed at ${priceText}` : ""}.`;
+  // No name since the form went (WA-NOFORM, 2026-12-09): never "Hi, I'm ." with a blank.
+  const who = String(name || "").trim();
+  const head = `${who ? `Hi, I'm ${who}. I'm` : "Hi, I'm"} interested in the ${car.brand} ${car.model}${variant ? ` ${variant}` : ""}${priceText ? ` listed at ${priceText}` : ""}.`;
   return link ? `${head}\n\nFound on Drevo: ${link}` : head;
 }
 
