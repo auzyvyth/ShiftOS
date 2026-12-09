@@ -5,3 +5,5 @@ public/real/
 public/audio/
 public/fonts/*.woff
 harness/*.woff
+# Finished/mockup videos never go in this public repo (they live on ccr-b7b37fd0-l5oo8c)
+final/*.mp4
