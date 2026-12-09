@@ -6,14 +6,18 @@ import { useModalHistory } from '../../hooks/useModalHistory';
 import { markNewsSeen, seenOnDevice } from './newsSeen';
 import { DEFAULT_EIR } from '../../utils/financing';
 import { defaultDeposit, loanPosterNumbers, LITE_POSTERS_PER_MONTH } from '../../utils/loanPoster';
-import { renderLoanPoster } from '../poster/renderLoanPoster';
+import { renderPoster } from '../poster/renderCarPoster';
+import { loadImg } from '../../utils/posterImage';
+import { SITE_URL } from '../../config/site';
 
 // NEWS-3 (owner, 2026-12-09): the once-per-account Loan poster pop-up, built like
 // the Moving poster one (NEWS-2). LITE ONLY: Premium already gets the 4-step Loan
 // poster intro on Listings (POSTER_INTRO), a second nudge there would repeat it.
 // The picture is a FIXED example (owner, 2026-12-09): a Snow White Proton S70 RS
-// Sportline at its Peninsular list price, drawn by the real poster code with the
-// seller's own name, so it shows exactly what they will get. The photo is a copy
+// Sportline at its Peninsular list price, drawn in the SHOWROOM design (owner, 2026-12-09;
+// free on Lite with the Carbon colours, LITE_STYLES) by the real poster code with the
+// seller's own name. The photo is already a cut-out, so it is passed as `cutout`: the
+// car stands on the glow with its shadow, as a seller's own cut-out would. so it shows exactly what they will get. The photo is a copy
 // of the console's S70 RS "Snow White" colour photo (new_car_colours), kept in
 // public/news so the pop-up never waits on the database. Watermarked preview.
 // One news pop-up per visit: it waits until the Moving poster news was already
@@ -71,7 +75,12 @@ export default function LoanPosterNews({ userId, profile, hasCar, blocked, onSho
     const price = car.selling_price;
     const numbers = loanPosterNumbers({ price, deposit: defaultDeposit(price), rate: DEFAULT_EIR, basis: 'eir' });
     if (!numbers.ok) return;
-    renderLoanPoster(canvasRef.current, { car, seller: profile, numbers, lang, preview: true, dpr: 1 })
+    const pageUrl = profile?.slug ? `${SITE_URL}/s/${profile.slug}` : null;
+    loadImg(car.images[0])
+      .then((cutout) => renderPoster(canvasRef.current, {
+        style: 'showroom', palette: 'carbon', ribbon: 'none', cutout: cutout || null,
+        car, seller: profile, numbers, lang, pageUrl, preview: true, dpr: 1,
+      }))
       .then(() => setDrawn(true))
       .catch(() => setDrawn(false));
   }, [open, lang]); // eslint-disable-line react-hooks/exhaustive-deps
