@@ -122,6 +122,13 @@ export const ARTICLES = [
     category: 'Salesman',
     readMins: 8,
   },
+  {
+    slug: 'cara-ambil-gambar-kereta-untuk-jual',
+    title: 'Cara Ambil Gambar Kereta untuk Iklan Jualan: 12 Shot, Cahaya dan Edit',
+    description: 'Senarai gambar yang pembeli cari, cahaya dan tempat dengan telefon sahaja, apa yang boleh dan tak boleh diedit, dan cara buang background kereta.',
+    category: 'Salesman',
+    readMins: 7,
+  },
 ];
 
 // Categories a car BUYER reads. Dealer and salesman guides stay off the buyer home.
