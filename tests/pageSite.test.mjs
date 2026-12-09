@@ -9,6 +9,15 @@ const is = (name, got, want) => {
 };
 const T = '2026-11-25';
 
+{
+  const { advisorStartSite, ADVISOR_ORDER } = await import('../src/utils/pageSite.js');
+  const a = cleanSite(advisorStartSite());
+  is('advisor start: order kept', a.order, ADVISOR_ORDER);
+  is('advisor start: hero kept', a.heroStart, 'showroom');
+  is('advisor order has every section', [...ADVISOR_ORDER].sort(), [...SITE_SECTIONS].sort());
+  is('heroStart junk dropped', 'heroStart' in cleanSite({ heroStart: 'neon' }), false);
+  is('heroStart absent by default', 'heroStart' in cleanSite(null), false);
+}
 is('garbage cleans to the default', cleanSite('x'), cleanSite(null));
 // RECON-PAGE: the Page style. Standard is the default and is never written; only 'recon' is kept.
 is('style recon is kept', cleanSite({ style: 'recon' }).style, 'recon');

@@ -352,6 +352,11 @@ black, hard-cut red chapter card at every topic change, real app footage only, R
 folder holds both ads' source and is the template; reuse it. The finished MP4s are NOT in main/staging
 (66 MB in a public repo's history): they live on branch `ccr-b7b37fd0-l5oo8c`, `final/`. New rules go into those files, not here.
 
+## Voice — `docs/VOICE.md` (owner, 2026-12-09: "it sounds like a bot")
+Every word a buyer or seller reads (assistant, push, pop-ups, WhatsApp drafts, emails) follows `docs/VOICE.md`, calibrated
+on the owner's own chats: no pronoun in Malay (no gender is collected: never `anda` / `tuan`), never mix Malay and
+English in one line, `ya` as the softener, short forms, answer first then a question. Read it before writing copy. Never paste a customer's chat into the repo.
+
 ## Feature index — `docs/FEATURES.md` (added 2026-11-29)
 One table per area of what shipped 22-29 Nov 2026 (Assistant, surveys, posters, costs, chassis rule, signup wizard, LANG-1,
 PAGE-DARK...) with the files and the one rule that bites. **When you ship or change a feature, add or edit its row in the same commit**;
@@ -1624,9 +1629,9 @@ Buyers message sellers inside ShiftOS (not WhatsApp). Built 2026-08-23.
   row inside the chooser, not another button. `CarDetailPage` has TWO CTA blocks
   (mobile card and desktop sidebar) and both pass the same props — change one,
   change the other or the layouts drift. WhatsApp is handed in as `onWhatsApp`
-  and closes the sheet before it runs (overlay rule 3); it opens the enquiry
-  modal, and the real `wa.me` deep link still fires synchronously inside
-  `handleEnquirySubmit`, so nothing here is exposed to a popup blocker.
+  and closes the sheet before it runs (overlay rule 3). Since 2026-12-09 there is NO
+  enquiry form (WA-NOFORM, docs/FEATURES.md): the WhatsApp link opens synchronously
+  inside `handleEnquirySubmit`, so nothing here is exposed to a popup blocker.
 
 ### "Find me" posts (FINDME-1) — a chat can hang off a POST, not a car
 Buyers post the car they want; approved sellers answer "I have it". Migration

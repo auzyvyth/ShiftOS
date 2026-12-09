@@ -25,7 +25,7 @@ import { starterTodoKeys } from '../components/onboarding/StarterTasks';
 import PageCalculator from '../components/agent/PageCalculator';
 import PageNav from '../components/agent/PageNav';
 import PromoBoard, { PromoTicker } from '../components/agent/site/PromoBoard';
-import { heroFrame, heroFrameFor, HERO_DESK_MIN_W, withHeroFrame, heroImageUrl, heroPersonStyle, heroCarCandidates, heroCarStyle } from '../utils/heroFrame';
+import { heroFrame, heroFrameFor, withStartLayout, HERO_DESK_MIN_W, withHeroFrame, heroImageUrl, heroPersonStyle, heroCarCandidates, heroCarStyle } from '../utils/heroFrame';
 import { cleanSite, visibleSections, activePromos, flowRows, SECTION_SPAN, rankMonth } from '../utils/pageSite';
 import { hasStoredSession } from '../utils/panelCache';
 import ErrorScreen from '../components/ErrorScreen';
@@ -718,7 +718,8 @@ export default function SalesmanProfilePage() {
     mq.addEventListener?.('change', on);
     return () => mq.removeEventListener?.('change', on);
   }, []);
-  const heroFrameSet = heroFrameFor(heroFrame(heroUrlShown), heroDesk);
+  // ADVISOR-START: a new brand advisor's page starts on the layout stamped at signup (page_site.heroStart).
+  const heroFrameSet = heroFrameFor(withStartLayout(heroFrame(heroUrlShown), cleanSite(siteRaw).heroStart), heroDesk);
   const heroImgUrl = heroUrlShown ? heroImageUrl(heroUrlShown) : (profile?.avatar_url || null);
   const heroCutChecked = useSeeThrough(profile && !profile.page_basic && !heroOverride ? heroImgUrl : null);
   const heroCutState = heroOverride ? heroOverride.cut : heroCutChecked;

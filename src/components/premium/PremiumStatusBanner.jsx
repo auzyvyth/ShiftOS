@@ -1,14 +1,19 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import PremiumPayBox from "./PremiumPayBox";
+import RenewSheet from "./RenewSheet";
+import { PLAN_CONFIG } from "../../utils/planConfig";
 
 // Two quiet one-line banners around a standalone seller's paid-through date
 // (profiles.plan_expires_at). Owner, 2026-10-19: "payment due banner, make it
 // not annoying". So: one line, no modal, no colour until the last 3 days, and
 // the close button hides it until tomorrow. The DB sends two pushes on top of
 // this (sweep_premium_lapses: 3 days before, and on the day it ends).
-//   PremiumDueBanner   - on Premium, from 7 days before the date.
+//   PremiumDueBanner   - on Premium, from 7 days before the date. In the LAST 3
+//                        days its Renew opens the renewal pop-up (RenewSheet),
+//                        which also opens by itself once a day, and never again
+//                        for this end date after the seller says No.
 //   PremiumEndedBanner - on Lite, after the date, while cars are locked or for
 //                        14 days after it ended.
 // Dark seller-panel surface.
@@ -40,6 +45,24 @@ function datedSolo(profile) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+// How many of a seller's cars go hidden when Premium ends. MIRRORS the DB's
+// _apply_premium_lapse: cars that count toward the cap (not sold / archived /
+// unpublished / private, not a new-car model card), reserved first then newest;
+// every available/active car past the Lite cap is hidden. Change one, change
+// the other, or the banner promises a number the lapse does not do.
+export function carsHiddenOnLite(listings, cap = PLAN_CONFIG.salesman_lite?.listingCap ?? 10) {
+  if (!Array.isArray(listings)) return { live: 0, hidden: 0, cap };
+  const counted = listings
+    .filter((c) => !["sold", "archived", "unpublished", "private"].includes(c.status) && !c.new_car_model_id)
+    .sort((a, b) => (b.status === "reserved") - (a.status === "reserved")
+      || new Date(b.created_at || 0) - new Date(a.created_at || 0));
+  const hidden = counted.slice(cap).filter((c) => c.status === "available" || c.status === "active").length;
+  // "of your N live cars" counts only cars the cap applies to (a new-car model
+  // card is never hidden, so it is not part of the sentence).
+  const live = counted.filter((c) => c.status === "available" || c.status === "active").length;
+  return { live, hidden, cap };
+}
+
 const shell = {
   display: "flex", alignItems: "center", gap: 10, margin: "0 0 12px", padding: "8px 12px",
   borderRadius: 10, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)",
@@ -54,39 +77,65 @@ const closeBtn = {
   cursor: "pointer", flexShrink: 0,
 };
 
-export function PremiumDueBanner({ profile }) {
+// The renewal pop-up opens by itself at most once a day, and never again for
+// this end date once the seller answered No (owner, 2026-12-09: "only pop up
+// when it's 3 days from expiry").
+const renewSeenKey = (id) => `xd_renew_seen_${id}`;
+const renewNoKey = (id, end) => `xd_renew_no_${id}_${end.toISOString().slice(0, 10)}`;
+function readLS(k) { try { return localStorage.getItem(k); } catch { return null; } }
+function writeLS(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } }
+
+export function PremiumDueBanner({ profile, listings }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [sheet, setSheet] = useState(false);
   const [hidden, hide] = useDismissedToday(`xd_premium_due_${profile?.id}`);
   const end = datedSolo(profile);
-  if (!end || hidden) return null;
-  const left = end.getTime() - Date.now();
+  const left = end ? end.getTime() - Date.now() : 0;
+  const soon = !!end && left > 0 && left <= 3 * DAY;
+
+  useEffect(() => {
+    if (!soon || !profile?.id) return;
+    if (readLS(renewNoKey(profile.id, end))) return;
+    if (readLS(renewSeenKey(profile.id)) === todayKey()) return;
+    writeLS(renewSeenKey(profile.id), todayKey());
+    setSheet(true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [soon, profile?.id, end?.getTime()]);
+
+  if (!end) return null;
   if (left <= 0 || left > 7 * DAY) return null;
 
   const days = Math.max(1, Math.ceil(left / DAY));
-  const soon = days <= 3;
   const date = fmtDate(end, i18n.language);
+  const { hidden: toHide, cap } = carsHiddenOnLite(listings);
+  const renewSheet = soon && (
+    <RenewSheet open={sheet} onClose={() => setSheet(false)} profile={profile} end={end} daysLeft={days}
+      carsHidden={toHide} cap={cap} onDeclined={() => writeLS(renewNoKey(profile.id, end), "1")} />
+  );
+  if (hidden) return renewSheet || null;
   return (
     <div style={{ margin: "0 0 12px" }}>
       <div style={{ ...shell, margin: 0 }}>
-        {soon && <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#f59e0b", flexShrink: 0 }} />}
+        {soon && <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#dc2626", flexShrink: 0 }} />}
         <p style={textStyle}>
           {soon
             ? t("premiumLapse.dueSoon", { count: days, date })
             : t("premiumLapse.paidUntil", { date })}
         </p>
-        <button type="button" style={linkBtn} onClick={() => setOpen((o) => !o)}>
+        <button type="button" style={linkBtn} onClick={() => (soon ? setSheet(true) : setOpen(!open))}>
           {open ? t("premiumLapse.hide") : t("premiumLapse.renew")}
         </button>
         <button type="button" style={closeBtn} onClick={hide} aria-label={t("premiumLapse.close")}>
           <X size={14} />
         </button>
       </div>
-      {open && (
+      {open && !soon && (
         <div style={{ marginTop: 8, padding: 14, borderRadius: 10, background: "#0d1117", border: "1px solid rgba(255,255,255,0.07)" }}>
           <PremiumPayBox profile={profile} />
         </div>
       )}
+      {renewSheet}
     </div>
   );
 }

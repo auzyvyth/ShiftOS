@@ -215,6 +215,14 @@ Rules must be re-checked on Apple / Google / Meta / TikTok pages before building
 - [ ] READY-11 Security review of the current Supabase security advisor results (see INFRA-6 and
   SECURITY-NOW item 2; include views added since INFRA-6). Warnings are not proof of a hole. Do first.
 
+## BRAND-FEATURE: brand cards on the marketplace home (owner, 2026-12-09, was IDEA-58)
+Built, on staging: "Explore Your Favourite Brand" under the hero search + quick filters (`docs/FEATURES.md` BRAND-FEATURE).
+- [ ] Owner checks it on staging, then release after midnight.
+- [ ] Replace the AI-made Toyota photos in console > New car prices (the card uses the Camry one; every Toyota model page uses them too).
+- [ ] Owner call: drop the hero's "New" brand picker (`NewCarPicker`) now that the cards exist? Two brand pickers on one page.
+- [ ] Perodua "from RM 22,000" is the cheapest advisor card price; check it against Perodua's list.
+- [ ] Proton + Honda photos are MIRRORED (badges read backwards up close); swap for left-facing catalogue photos if uploaded.
+
 ## PRICE-HIDE: dealer can hide a car's price (owner, 2026-12-02)
 Built: `hide_price` on `car_listings`; `public_car_listings` returns no price / "was" price / hot deal / captions for a
 hidden car, so the price never leaves the database. Public pages show "Contact seller for price" (`src/utils/hiddenPrice.js`).
@@ -255,6 +263,10 @@ Live DB: `20261127a` and `20261127b` APPLIED 2026-11-28 00:2x MYT (probed in rol
 - [ ] Next DMS step: stock status ladder (in transit, in repair, ready...) + movement history.
 - [ ] Accountant GP is the sale-time GP (no holding/transfer/admin/warranty): make it read carPnl (one engine).
 - [ ] `stock_units` has three unused chassis columns (`chassis_number`, `vin`, `vin_number`): retire.
+
+## PHOTO-MARK 2: logo on car photos (owner, 2026-12-09) - on the session branch `ccr-315f8575-fy8f9u`, NOT on staging
+- [ ] Migration `20261209a_photo_brand.sql` QUEUED (after midnight, nobody live): `get_photo_brand(slug)` = dealer storefront logo on a dealer car, a Premium seller's own `logo_url` on their car, nothing for Lite / lapsed / model cards. Until it runs, `/api/photo-mark` falls back to dealer-only (no seller logos yet). Verify afterwards: `select has_function_privilege('anon','get_photo_brand(text)','execute')` and `select get_photo_brand('<a dealer car slug>')`.
+- [ ] The vyth dealer's storefront logo is a desktop screenshot, not a logo: replace it before this goes live, or every vyth car's first photo shows it.
 
 ## SIGNUP-1128: sole-seller signup redo (owner, 2026-11-28) - on the session branch, NOT on staging
 - [ ] `src/pages/SalesmanOnboarding.jsx` restyled light, 5 steps (the review/"Activate account" step is gone: "Create my page" is on the page step), no payment wording; the brand box is removed, the page username IS the public name; `dealership` now saves the username, not the legal name.
@@ -632,7 +644,7 @@ Google's own line that AI Overviews need no special optimisation.
   phone everywhere. Never buy links, PBNs, link swaps or press-release blasts.
   Claude's half: one Organization schema with that same name/address/phone, and make
   the loan calculator a tool worth linking to.
-- [ ] **SEO-6 (Claude): seller-side keywords before buyer keywords.** A competitor
+- [ ] **SEO-6 (Claude): seller-side keywords before buyer keywords.** [2026-12-09: Photo angle built, `GambarKeretaJualanArticle.jsx` ("cara ambil gambar kereta untuk jual"); Follow-up angle = the existing `TemplateProspekSalesmanArticle.jsx` upgraded (3 more situations + FAQ), NOT a second article (would compete with it). Next: `/for-salesmen` copy + `KomisenSalesmanArticle` + `JadiSalesmanKeretaArticle`; submit the new URL in Search Console (SEO-0, owner).] A competitor
   write-up the owner pasted (2026-10-31, AI-generated, no real positions) said nobody
   leads salesman-tool searches yet ("aplikasi salesman kereta", "kira loan kereta",
   "komisen salesman", selling on TikTok Live), while "kereta terpakai" is Mudah/Carlist

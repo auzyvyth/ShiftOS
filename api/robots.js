@@ -18,9 +18,17 @@ const INTERNAL_PATHS = [
   "/api/wa",
 ];
 
-// AI search / answer crawlers, named so they are allowed on purpose, not only by
-// falling through to "*". Same private paths stay closed to them.
-const AI_BOTS = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User", "Google-Extended"];
+// AI SEARCH / answer crawlers: they send buyers to a car (they cite the page),
+// so they are allowed on purpose, not only by falling through to "*". Same
+// private paths stay closed to them.
+const AI_SEARCH_BOTS = ["OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User"];
+
+// AI TRAINING crawlers: they copy the listings into a model and send nobody
+// back (BOTS-1, owner 2026-12-09). Shut out of the whole site. Google-Extended
+// is only Google's AI-training switch: blocking it does NOT touch Google Search
+// (that is Googlebot, above). robots.txt is a request; a scraper that ignores it
+// meets the Vercel firewall's bot challenge instead.
+const AI_TRAINING_BOTS = ["GPTBot", "ClaudeBot", "Google-Extended", "CCBot", "Applebot-Extended", "Bytespider", "Meta-ExternalAgent"];
 
 export default function handler(req, res) {
   const host = (req.headers.host ?? ROOT_DOMAIN).split(":")[0];
@@ -30,7 +38,8 @@ export default function handler(req, res) {
 
   const disallowLines = INTERNAL_PATHS.map((p) => `Disallow: ${p}`).join("\n");
 
-  const aiBlocks = AI_BOTS.map((b) => `User-agent: ${b}\nAllow: /\n${disallowLines}\n`).join("\n");
+  const aiBlocks = AI_SEARCH_BOTS.map((b) => `User-agent: ${b}\nAllow: /\n${disallowLines}\n`).join("\n");
+  const trainingBlocks = AI_TRAINING_BOTS.map((b) => `User-agent: ${b}\nDisallow: /\n`).join("\n");
 
   const body = `User-agent: Googlebot
 Allow: /
@@ -41,6 +50,7 @@ Allow: /
 ${disallowLines}
 
 ${aiBlocks}
+${trainingBlocks}
 User-agent: *
 ${disallowLines}
 

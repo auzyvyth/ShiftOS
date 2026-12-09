@@ -26,6 +26,7 @@ import { hubPath as brandHubPath, hubModels as brandHubModels, hubGroups as bran
 import { SITE_URL, ROOT_DOMAIN, storefrontSubdomain } from "../src/config/site.js";
 import { dealerSchema } from "../src/utils/dealerSchema.js";
 import { OG_IMAGES } from "../src/config/ogImages.js";
+import { markedPhotoUrl } from "../src/utils/photoMark.js";
 import { carSeoCopy, CAR_SEO_DEFAULT_LANG } from "../src/config/carSeoCopy.js";
 import { dealerShareImage } from "../src/utils/dealerShareImage.js";
 import { SOURCE_WORDS, carTitle as storyCar, monthLabel as storyMonth, storyHeadline } from "../src/utils/storyRules.js";
@@ -166,32 +167,19 @@ async function getDealerBySubdomain(subdomain) {
   return dealer?.id ? dealer : null;
 }
 
-// The one address a car lives at, matching CarDetailPage's canonical: a
-// dealer with a storefront owns its cars at <sub>.xdrive.my/cars/<slug>,
-// everyone else at drevo.my/showroom/<slug>. It used to be "whatever URL
-// the crawler came in on", so /cars/<slug>, www. and every storefront each
-// claimed to be the real page.
-function carCanonical(car, seller) {
-  const sub = seller?.kind !== "agent" ? seller?.subdomain : null;
-  return sub && /^[a-z0-9-]{1,63}$/.test(sub)
-    ? `https://${sub}.${ROOT_DOMAIN}/cars/${encodeURIComponent(car.slug)}`
-    : `${SITE_URL}/showroom/${encodeURIComponent(car.slug)}`;
+// The one address a car lives at, matching CarDetailPage's canonical:
+// drevo.my/showroom/<slug>, for EVERY seller, storefront dealers included
+// (SEO-1, owner 2026-12-09). Storefront cars used to canonicalise to
+// <sub>.drevo.my/cars/<slug>; Google treats each subdomain as a new site, so
+// 164 of 187 live cars built up a brand-new subdomain instead of drevo.my.
+// The storefront still SHOWS its cars at /cars/<slug>; it just no longer
+// claims to be their real page.
+function carCanonical(car) {
+  return `${SITE_URL}/showroom/${encodeURIComponent(car.slug)}`;
 }
-
-// dealer_id -> subdomain for every storefront dealer, so list pages link each
-// car at its canonical address instead of /showroom/<slug> (which only
-// canonicalises away and shows up as an "alternate page" in Search Console).
-// Public data, same for every request, so a short module cache is safe.
-let subsCache = { at: 0, map: new Map() };
-async function loadSubdomains() {
-  if (Date.now() - subsCache.at < 300000) return subsCache.map;
-  const rows = await sbRpc("get_subdomain_dealer_ids", {});
-  subsCache = { at: Date.now(), map: new Map(rows.filter((r) => r?.id && r.subdomain).map((r) => [r.id, r.subdomain])) };
-  return subsCache.map;
-}
-// Same rule as carCanonical, for list rows (which carry dealer_id, not a seller).
+// Same rule, for list rows.
 function carHref(c) {
-  return carCanonical(c, { subdomain: subsCache.map.get(c.dealer_id) });
+  return carCanonical(c);
 }
 
 async function getRecentListings(dealerId, limit = 48) {
@@ -628,7 +616,9 @@ function buildCarHtml(car, dealer, canonical, baseUrl, carBase, crumbs = null, h
     // "dijual di <state>" / "for sale in <state>": the words a buyer types.
     title: C.title({ name, state: (car.state || "").trim(), price: priceFormatted }),
     description: C.description({ name, price: Number(car.selling_price) > 0 ? priceFormatted : C.enquireText, specs, feats, location, hidden: !(Number(car.selling_price) > 0) }),
-    canonical: canonicalTo || canonical, ogUrl: canonical, image,
+    // PHOTO-MARK: the share preview shows the dealer's logo + the faint Drevo mark
+    // (src/utils/photoMark.js); the page's own <img>s stay the original photos.
+    canonical: canonicalTo || canonical, ogUrl: canonical, image: markedPhotoUrl(car, car.images?.[0], 1200, { jpg: true }) || image,
     extraHead: `\n  <meta property="og:locale" content="${C.ogLocale}" />\n  <meta property="og:locale:alternate" content="${E.ogLocale}" />`,
     jsonLd: [
       buildCarSchema(car, dealer, canonical, feats, chassis, L),
@@ -1201,8 +1191,6 @@ async function render(req) {
     return new Response(null, { status: 302, headers: { Location: `${baseUrl}${pathname}` } });
   }
 
-  await loadSubdomains();
-
   const html = (h, status = 200, cache = "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400") =>
     new Response(h, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": cache } });
 
@@ -1216,7 +1204,7 @@ async function render(req) {
     // that lists them all, and takes no used-car hub breadcrumb.
     if (car.is_model_card) {
       const dealer = await getSellerData(car);
-      return html(buildCarHtml(car, dealer, carCanonical(car, dealer), baseUrl, carBase, null, null, `${SITE_URL}${newModelPath(car.brand, car.model)}`));
+      return html(buildCarHtml(car, dealer, carCanonical(car), baseUrl, carBase, null, null, `${SITE_URL}${newModelPath(car.brand, car.model)}`));
     }
     const [dealer, hubs] = await Promise.all([getSellerData(car), subdomain ? [] : getHubs()]);
     // Link the car up to its brand/model hub when that hub exists (it only
@@ -1228,7 +1216,7 @@ async function render(req) {
       hubSlugOf(cm.matched ? cm.model : car.model),
     );
     const crumbs = hubBrand ? hubCrumbs(hubBrand, hubModel) : null;
-    return html(buildCarHtml(car, dealer, carCanonical(car, dealer), baseUrl, carBase, crumbs, hubModel));
+    return html(buildCarHtml(car, dealer, carCanonical(car), baseUrl, carBase, crumbs, hubModel));
   }
 
   // A single Find me post: buyer-typed and short-lived, never indexed.

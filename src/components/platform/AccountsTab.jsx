@@ -317,15 +317,20 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
   // bootstrap select so a missing column can never blank the whole table.
   const [billing, setBilling] = useState(null);
   const loadBilling = async (id) => {
-    const [p, pays] = await Promise.all([
+    const [p, pays, dates] = await Promise.all([
       supabase.from("profiles").select("plan_expires_at, referred_by, referred_at").eq("id", id).maybeSingle(),
       supabase.from("subscription_payments").select("id, amount_myr, months, paid_on, note, voided_at").eq("user_id", id)
+        .order("created_at", { ascending: false }).limit(12),
+      // Hand-set end dates (set_premium_until, migration 20261209a). Missing
+      // table = migration not applied yet: show nothing, never an error.
+      supabase.from("premium_date_changes").select("id, old_until, new_until, reason, created_at").eq("user_id", id)
         .order("created_at", { ascending: false }).limit(12),
     ]);
     setBilling(b => (b?.id === id || !b ? {
       id,
       profile: p.error ? null : p.data,
       payments: pays.error ? null : (pays.data || []),
+      dateChanges: dates.error ? [] : (dates.data || []),
     } : b));
   };
   useEffect(() => {
@@ -537,6 +542,34 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
       await loadBilling(a.id);
       return r;
     }, "Free month added. Premium moved forward one month, no payment logged.");
+  };
+
+  // Put Premium's end on a chosen day, with a reason (set_premium_until,
+  // migration 20261209a). For a grace before a promised payment or a referral
+  // reward. Logs no payment, so it never counts toward an invite reward; the
+  // reason is kept in premium_date_changes and listed under the payments.
+  const [endDate, setEndDate] = useState({ id: null, date: "", reason: "" });
+  // Any-length payment (owner, 2026-12-09: "however long I set it to, use
+  // months"), e.g. RM650 for 24 months. ONE payment row, so a long deal never
+  // counts as several payments toward an invite reward. 1..120 months, checked
+  // again in record_subscription_payment (migration 20261209a).
+  const [customPay, setCustomPay] = useState({ id: null, amount: "", months: "" });
+  const setPremiumUntil = (a) => {
+    const { date, reason } = endDate;
+    return run(a.id, "Setting end date", async () => {
+      const r = await supabase.rpc("set_premium_until", { p_user: a.id, p_until: date, p_reason: reason.trim() });
+      if (r.error) {
+        return r.error.code === "PGRST202"
+          ? { error: { message: "Set end date is not switched on yet: migration 20261209a still has to be applied." } }
+          : r;
+      }
+      const { data } = await supabase.from("profiles")
+        .select("plan, plan_expires_at, payment_status, subscription_status").eq("id", a.id).maybeSingle();
+      if (data) onPatch(a.id, data);
+      await loadBilling(a.id);
+      setEndDate({ id: null, date: "", reason: "" });
+      return r;
+    }, `End date set. Premium now runs to the end of ${fmtDate(date)}, no payment logged.`);
   };
 
   // Undo a payment logged by mistake or refunded (void_subscription_payment,
@@ -829,7 +862,7 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
               )}
             </div>
             )}
-            {result?.id === open.id && !/payment|trial/i.test(result.text) && <ResultNote result={result} />}
+            {result?.id === open.id && !/payment|trial|end date/i.test(result.text) && <ResultNote result={result} />}
 
             <SectionTitle>Activity</SectionTitle>
             {(() => {
@@ -967,11 +1000,69 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
                 </>
               )}
             </div>
-            {result?.id === open.id && /payment|trial|free month/i.test(result.text) && <ResultNote result={result} />}
+            {accountKind(open) === "solo" && (() => {
+              const mine = customPay.id === open.id ? customPay : { id: open.id, amount: "", months: "" };
+              const amt = Number(mine.amount);
+              const mo = Number(mine.months);
+              const ok = mine.amount !== "" && amt >= 0 && Number.isInteger(mo) && mo >= 1 && mo <= 120 && busy !== open.id;
+              const log = () => {
+                if (!window.confirm(`Log RM${amt} for ${mo} month${mo === 1 ? "" : "s"} for ${open.full_name || open.slug || "this seller"}? Premium moves forward ${mo} month${mo === 1 ? "" : "s"}.`)) return;
+                markPaid(open, { amount: amt, months: mo, note: `custom ${mo}m` });
+                setCustomPay({ id: null, amount: "", months: "" });
+              };
+              return (
+                <div style={{ display: "flex", gap: 7, marginTop: 8, flexWrap: "wrap", alignItems: "center", fontSize: 12.5 }}>
+                  <span style={{ color: "#6b7280" }}>Log</span>
+                  <span style={{ color: "#6b7280" }}>RM</span>
+                  <input type="number" inputMode="decimal" min="0" step="1" className="adm-input" placeholder="650"
+                    value={mine.amount} onChange={e => setCustomPay({ ...mine, amount: e.target.value })} style={{ width: 80 }} />
+                  <span style={{ color: "#6b7280" }}>for</span>
+                  <input type="number" inputMode="numeric" min="1" max="120" step="1" className="adm-input" placeholder="24"
+                    value={mine.months} onChange={e => setCustomPay({ ...mine, months: e.target.value })} style={{ width: 64 }} />
+                  <span style={{ color: "#6b7280" }}>months</span>
+                  <button disabled={!ok} onClick={log} style={btn("good", !ok)}>
+                    {busyText("Logging payment", "Log payment", "Logging...")}
+                  </button>
+                </div>
+              );
+            })()}
+            {result?.id === open.id && /payment|trial|free month|end date/i.test(result.text) && <ResultNote result={result} />}
 
             {accountKind(open) === "solo" && billing?.id === open.id && billing.payments !== null && (
               <>
                 <Field label="Premium paid until" value={billing.profile?.plan_expires_at ? fmtDate(billing.profile.plan_expires_at) : "No end date"} />
+                {(() => {
+                  const mine = endDate.id === open.id ? endDate : { id: open.id, date: "", reason: "" };
+                  const today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); // Malaysia date
+                  const ready = !!mine.date && mine.reason.trim().length >= 3 && busy !== open.id;
+                  return (
+                    <div style={{ padding: "8px 0", borderBottom: "1px solid rgba(255,255,255,0.03)" }}>
+                      <div style={{ fontSize: 12.5, color: "#6b7280", marginBottom: 6 }}>Set end date (no payment)</div>
+                      <div style={{ display: "flex", gap: 7, flexWrap: "wrap", alignItems: "center" }}>
+                        <input type="date" className="adm-input" min={today} value={mine.date}
+                          onChange={e => setEndDate({ ...mine, date: e.target.value })} />
+                        <input type="text" className="adm-input" maxLength={200} placeholder="Reason, e.g. grace: pays 15 Dec"
+                          value={mine.reason} onChange={e => setEndDate({ ...mine, reason: e.target.value })}
+                          style={{ flex: "1 1 180px", minWidth: 0 }} />
+                        <button disabled={!ready} onClick={() => setPremiumUntil(open)} style={btn(undefined, !ready)}>
+                          {busyText("Setting end date", "Set", "Saving...")}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })()}
+                {billing.dateChanges?.length > 0 && (
+                  <Field label="Date changes" value={
+                    <span style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                      {billing.dateChanges.map(c => (
+                        <span key={c.id}>
+                          {fmtDate(c.created_at)}: {c.old_until ? fmtDate(c.old_until) : "none"} → {fmtDate(c.new_until)}
+                          <span style={{ color: "#6b7280" }}> · {c.reason}</span>
+                        </span>
+                      ))}
+                    </span>
+                  } />
+                )}
                 <Field label="Invited by" value={
                   billing.profile?.referred_by ? (
                     <button onClick={() => setOpenId(billing.profile.referred_by)}
