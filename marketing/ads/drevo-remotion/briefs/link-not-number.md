@@ -93,3 +93,13 @@ Stills of the 5 key moments in BM and EN (contact sheet in `final/`), with the p
 - Beats: number reply ringed (dashed) under "Takda orang rajin simpan nombor", then all three held
   under "Kalau jadi pembeli, nak tekan yang mana?" (2 s), then the number reply dims, the car link is
   ringed red and tapped. Ad is 18.45 s.
+
+## Round 7 (owner, 2026-12-09): a full-height phone + camera moves
+- One phone (840x1260, to y 1712, status bar + island) holds all three screens: thread -> live car page
+  (re-captured at the screen's 390x592 shape) -> chat with a keyboard open.
+- Question beat: camera in on Seller 1 (dashed outline) ~1 s, out, in on the Drevo reply ~1 s, out,
+  then the number reply dims and the car link is tapped. A white band under the headline hides the
+  phone top while zoomed.
+- TikTok caption zone (below ~1440): the Contact tap happens with the camera moved in (button at
+  ~y 1250), and the chat's message sits above the keyboard (~y 1100). Fine print fades while zoomed.
+- Ad is 18.9 s.

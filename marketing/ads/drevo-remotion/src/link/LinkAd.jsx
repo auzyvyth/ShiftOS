@@ -22,9 +22,10 @@ const SLUG = 'toyota-alphard-2025-2893';
 const LINK = `drevo.my/showroom/${SLUG}`;
 const MSG = `Hi, I'm interested in the Toyota Alphard Z listed at RM 295,000.\n\nFound on Drevo: https://${LINK}?e=7Kq2xP9mVb3T`;
 // Where the live page's buttons sit, in its 390x844 CSS px (captured with Playwright, both languages).
-// Captured at a 390x560 viewport so the phone can be shown big; the bottom bar and the sheet are fixed
-// to the bottom in the app, so a shorter screen shows exactly this.
-const BTN = { contact: { ms: { x: 120, y: 523.5 }, en: { x: 110, y: 523.5 } }, wa: { x: 195, y: 358 } };
+// Captured at a 390x592 viewport = the phone screen's shape (812x1232). The page's bottom bar and the
+// contact sheet are fixed to the bottom in the app, so this is what a phone of that shape shows.
+const BTN = { contact: { ms: { x: 120, y: 555.5 }, en: { x: 110, y: 555.5 } }, wa: { x: 17, y: 356.5, w: 356, h: 67.5 } };
+const SHEET_TOP = 46; // % of the screen where the real sheet starts
 
 
 const COPY = {
@@ -62,14 +63,19 @@ const COPY = {
   },
 };
 
-// Every screen is a close-up card in the readable box (x 60-900, DESIGN.md s2), from under the headline to 1366.
-const BOX = { x: 60, w: 840, top: 452, bottom: 1366 }; BOX.h = BOX.bottom - BOX.top;
+// One phone, as tall as the owner marked (to y 1712). What a viewer must read or see tapped is kept above
+// TikTok's caption (y ~1440): the camera moves in for the Contact tap, and the chat has its keyboard open.
+const PHONE = { x: 60, y: 452, w: 840, h: 1260, bezel: 14 };
+const SCR = { x: PHONE.x + PHONE.bezel, y: PHONE.y + PHONE.bezel, w: PHONE.w - 2 * PHONE.bezel, h: PHONE.h - 2 * PHONE.bezel };
+const K = SCR.w / 390;
 
 // Times inside the thread scene (it starts at 2.0 s in the ad).
 const T = {
-  r1: 0.5, hA: 1.0, r2: 2.4, hQ: 3.0, pick: 5.0, tapPrev: 5.7, hB: 5.3,
-  swap: 6.1, pan: 6.9, tapContact: 7.75, sheet: 7.9, ringWa: 8.25, tapWa: 8.85,
-  chat: 9.15, hC: 9.2, ringMsg: 9.7,
+  r1: 0.5, hA: 1.0, r2: 2.4, hQ: 3.0,
+  in1: 3.2, out1: 4.2, in2: 4.5, out2: 5.5,      // camera: in on Seller 1, out, in on the Drevo reply, out
+  pick: 5.8, hB: 6.0, tapPrev: 6.45, swap: 6.8,
+  zoom: 7.4, tapContact: 8.2, sheet: 8.35, ringWa: 8.7, tapWa: 9.3,
+  chat: 9.6, hC: 9.65, ringMsg: 10.15,
 };
 
 const TH = { bg: '#101010', ink: '#F3F5F7', mute: '#777777', line: '#333638', blue: '#4D8EFF', chip: '#1E1E1E' };
@@ -101,154 +107,202 @@ const Ring = ({ x, y, w, h, at, r = 26 }) => {
   return <div style={{ position: 'absolute', left: x - 8, top: y - 8, width: w + 16, height: h + 16, borderRadius: r, border: `6px solid ${RED}`, opacity: p, transform: `scale(${1.08 - 0.08 * p})`, boxShadow: '0 0 40px rgba(220,38,38,.45)' }} />;
 };
 
-const HEAD = 104;
+const STATUS = 58; const HEAD = 104;
 
-// One Threads-style item: avatar column (with the thread line), name + time, then the content.
-const Item = ({ letter, red, handle, ago, extra, line, children, style }) => (
-  <div style={{ display: 'flex', gap: 22, ...style }}>
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-      <div style={{ flexShrink: 0, width: 66, height: 66, borderRadius: 33, background: red ? RED : '#3A3D40', color: '#fff',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', font: `700 32px ${FONT}` }}>{letter}</div>
-      {line && <div style={{ width: 3, flex: 1, marginTop: 10, background: TH.line, borderRadius: 2 }} />}
-    </div>
-    <div style={{ flex: 1, minWidth: 0, paddingBottom: 20 }}>
-      <div style={{ font: `600 32px ${FONT}`, color: TH.ink, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
+const StatusBar = ({ dark }) => (
+  <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: STATUS, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 44px 0',
+    font: `600 26px ${FONT}`, color: dark ? TH.ink : INK, zIndex: 3 }}>
+    <span>9:41</span>
+    <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}>
+      <span style={{ width: 30, height: 16, display: 'inline-flex', alignItems: 'flex-end', gap: 3 }}>{[6, 9, 12, 16].map((h) => <i key={h} style={{ width: 5, height: h, background: 'currentColor', borderRadius: 1 }} />)}</span>
+      <span style={{ width: 38, height: 18, border: '2px solid currentColor', borderRadius: 5, padding: 2 }}><i style={{ display: 'block', width: '75%', height: '100%', background: 'currentColor', borderRadius: 2 }} /></span>
+    </span>
+  </div>
+);
+
+// One Threads-style item: avatar column, name + time, then the content.
+const Item = ({ letter, red, handle, ago, extra, children }) => (
+  <div style={{ display: 'flex', gap: 22 }}>
+    <div style={{ flexShrink: 0, width: 72, height: 72, borderRadius: 36, background: red ? RED : '#3A3D40', color: '#fff',
+      display: 'flex', alignItems: 'center', justifyContent: 'center', font: `700 34px ${FONT}` }}>{letter}</div>
+    <div style={{ flex: 1, minWidth: 0, paddingBottom: 24 }}>
+      <div style={{ font: `600 33px ${FONT}`, color: TH.ink, display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
         {handle}{extra}<span style={{ color: TH.mute, fontWeight: 500, marginLeft: 6 }}>{ago}</span>
       </div>
       {children}
     </div>
   </div>
 );
+const BODY = { font: `500 40px/1.28 ${FONT}`, color: TH.ink, marginTop: 4 };
 
-const BODY = { font: `500 37px/1.28 ${FONT}`, color: TH.ink, marginTop: 4 };
+// The camera over the whole phone: p' = (p - f) * s + t. Keyframes are eased between.
+const ID = { s: 1, fx: 540, fy: 960, tx: 540, ty: 960 };
+const camAt = (t, keys) => {
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [t1, b] = keys[i]; const [t0, a] = keys[i - 1];
+    if (t <= t1) { const u = easeIO(Math.min(1, Math.max(0, (t - t0) / (t1 - t0 || 1)))); const o = {}; for (const k in a) o[k] = a[k] + (b[k] - a[k]) * u; return o; }
+  }
+  return keys[keys.length - 1][1];
+};
+const zoomOn = (r, s, ty = 900) => r ? { s, fx: r.x + r.w / 2, fy: r.y + r.h / 2, tx: 480, ty } : ID;
 
-// The thread: the buyer's ask, the number reply and the link reply, all on one screen (no scroll),
-// then the question "which would you tap?", the number reply dims and the link is tapped.
-const Thread = ({ lang }) => {
-  const C = COPY[lang];
-  const f = useCurrentFrame(); const t = f / FPS;
-  const prevRef = React.useRef(null); const r1Ref = React.useRef(null); const panelRef = React.useRef(null);
-  const [geo, setGeo] = React.useState({ x: 0, y: 0, w: 0, h: 0, r1y: 0, r1h: 0 });
+// The thread screen: the ask, the number reply and the link reply, all at once.
+const ThreadScreen = ({ C, t, setGeo, geo }) => {
+  const r1Ref = React.useRef(null); const r2Ref = React.useRef(null); const pvRef = React.useRef(null); const rootRef = React.useRef(null);
   React.useLayoutEffect(() => {
-    // Measured against the panel on screen (offsetTop is thrown off by the transformed parents).
-    const el = prevRef.current; const r1 = r1Ref.current; const pn = panelRef.current; if (!el || !r1 || !pn) return;
-    const P = pn.getBoundingClientRect(); const z = P.width / BOX.w || 1; const E = el.getBoundingClientRect(); const R1 = r1.getBoundingClientRect();
-    const g = { x: Math.round((E.left - P.left) / z), y: Math.round((E.top - P.top) / z), w: Math.round(E.width / z), h: Math.round(E.height / z), r1y: Math.round((R1.top - P.top) / z), r1h: Math.round(R1.height / z) };
-    if (Object.keys(g).some((k) => g[k] !== geo[k])) setGeo(g);
+    const root = rootRef.current; if (!root || !r1Ref.current || !r2Ref.current || !pvRef.current) return;
+    const P = root.getBoundingClientRect(); const z = P.width / SCR.w || 1;
+    const rel = (el) => { const E = el.getBoundingClientRect(); return { x: Math.round(SCR.x + (E.left - P.left) / z), y: Math.round(SCR.y + (E.top - P.top) / z), w: Math.round(E.width / z), h: Math.round(E.height / z) }; };
+    const g = { r1: rel(r1Ref.current), r2: rel(r2Ref.current), pv: rel(pvRef.current) };
+    if (JSON.stringify(g) !== JSON.stringify(geo)) setGeo(g);
   });
-  const enter = pop(f, 0);
-  const leave = lerp(f, sec(T.swap), sec(T.swap + 0.35), 0, 1);
   const hl = interpolate(t, [0.35, 0.8], [0, 100], { ...clamp, easing: ease });
   const dim = interpolate(t, [T.pick, T.pick + 0.3], [1, 0.3], clamp);
-  const numRing = interpolate(t, [T.hA, T.hA + 0.3, T.pick, T.pick + 0.3], [0, 1, 1, 0], clamp);
-  const prev = { x: BOX.x + geo.x, y: BOX.top + geo.y, w: geo.w, h: geo.h };
+  const in1 = useIn(T.r1); const in2 = useIn(T.r2);
   return (
-    <>
-      <div ref={panelRef} style={{ position: 'absolute', left: BOX.x, width: BOX.w, top: BOX.top, height: BOX.h, borderRadius: 44, overflow: 'hidden', background: TH.bg,
-        boxShadow: '0 60px 120px rgba(11,12,15,0.35), 0 14px 30px rgba(11,12,15,0.2)', fontFamily: FONT,
-        opacity: Math.min(1, enter * 1.4) * (1 - leave), transform: `translateY(${(1 - enter) * 80}px) scale(${1 - leave * 0.06})`, filter: leave > 0.01 ? `blur(${leave * 12}px)` : 'none' }}>
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: HEAD, display: 'flex', alignItems: 'center', gap: 26, padding: '0 36px', borderBottom: `1px solid ${TH.line}` }}>
-          <ArrowLeft width={42} height={42} color={TH.ink} strokeWidth={2} />
-          <div style={{ flex: 1 }}>
-            <div style={{ font: `700 38px/1.1 ${FONT}`, color: TH.ink }}>{C.replyTitle}</div>
-            <div style={{ font: `500 25px ${FONT}`, color: TH.mute }}>{C.views}</div>
-          </div>
-          <Bell width={40} height={40} color={TH.ink} strokeWidth={1.8} />
+    <div ref={rootRef} style={{ position: 'absolute', inset: 0, background: TH.bg }}>
+      <StatusBar dark />
+      <div style={{ position: 'absolute', left: 0, right: 0, top: STATUS, height: HEAD, display: 'flex', alignItems: 'center', gap: 26, padding: '0 36px', borderBottom: `1px solid ${TH.line}` }}>
+        <ArrowLeft width={44} height={44} color={TH.ink} strokeWidth={2} />
+        <div style={{ flex: 1 }}>
+          <div style={{ font: `700 40px/1.1 ${FONT}`, color: TH.ink }}>{C.replyTitle}</div>
+          <div style={{ font: `500 26px ${FONT}`, color: TH.mute }}>{C.views}</div>
         </div>
-        <div style={{ position: 'absolute', left: 36, right: 36, top: HEAD + 18 }}>
-          <Item letter="H" handle="hafiz.cari.kereta" ago={C.ago[0]} extra={<><ChevronRight width={26} height={26} color={TH.mute} /><span style={{ color: TH.blue }}>{C.community}</span></>}>
-            <div style={BODY}>
-              {C.post[0]}
-              <span style={{ fontWeight: 700, backgroundImage: 'linear-gradient(rgba(220,38,38,.6), rgba(220,38,38,.6))', backgroundRepeat: 'no-repeat', backgroundSize: `${hl}% 100%`, borderRadius: 8, padding: '0 4px' }}>{C.post[1]}</span>
-              {C.post[2]}
-            </div>
-            <div style={{ display: 'flex', gap: 44, marginTop: 14 }}>{[Heart, MessageCircle, Repeat2, Send, Bookmark].map((I, i) => <I key={i} width={36} height={36} strokeWidth={1.8} color={TH.ink} />)}</div>
+        <Bell width={42} height={42} color={TH.ink} strokeWidth={1.8} />
+      </div>
+      <div style={{ position: 'absolute', left: 34, right: 34, top: STATUS + HEAD + 26 }}>
+        <Item letter="H" handle="hafiz.cari.kereta" ago={C.ago[0]} extra={<><ChevronRight width={26} height={26} color={TH.mute} /><span style={{ color: TH.blue }}>{C.community}</span></>}>
+          <div style={BODY}>
+            {C.post[0]}
+            <span style={{ fontWeight: 700, backgroundImage: 'linear-gradient(rgba(220,38,38,.6), rgba(220,38,38,.6))', backgroundRepeat: 'no-repeat', backgroundSize: `${hl}% 100%`, borderRadius: 8, padding: '0 4px' }}>{C.post[1]}</span>
+            {C.post[2]}
+          </div>
+          <div style={{ display: 'flex', gap: 46, marginTop: 16 }}>{[Heart, MessageCircle, Repeat2, Send, Bookmark].map((I, i) => <I key={i} width={38} height={38} strokeWidth={1.8} color={TH.ink} />)}</div>
+        </Item>
+        <div style={{ height: 1, background: TH.line, margin: '0 0 24px' }} />
+        <div ref={r1Ref} style={{ ...in1, opacity: in1.opacity * dim }}>
+          <Item letter="S" handle="seller.satu" ago={C.ago[1]}>
+            <div style={BODY}>{C.r1}<br /><b style={{ fontSize: 50, letterSpacing: 1 }}>{NUMBER}</b></div>
           </Item>
-          <div style={{ height: 1, background: TH.line, margin: '0 0 22px' }} />
-          <div ref={r1Ref} style={{ ...useIn(T.r1), opacity: useIn(T.r1).opacity * dim }}>
-            <Item letter="S" handle="seller.satu" ago={C.ago[1]}>
-              <div style={BODY}>{C.r1}<br /><b style={{ fontSize: 46, letterSpacing: 1 }}>{NUMBER}</b></div>
-            </Item>
-          </div>
-          <div style={{ height: 1, background: TH.line, margin: '0 0 22px', opacity: dim }} />
-          <div style={useIn(T.r2)}>
-            <Item letter="P" red handle="premiummotors" ago={C.ago[2]}>
-              <div style={BODY}>{C.r2}<br /><span style={{ color: TH.blue, overflowWrap: 'anywhere', fontSize: 32 }}>{LINK}</span></div>
-              <div ref={prevRef} style={{ marginTop: 14, display: 'flex', borderRadius: 20, overflow: 'hidden', border: `1px solid ${TH.line}`, background: TH.chip }}>
-                <Img src={staticFile('photos/alphard-2025.jpg')} style={{ width: 230, height: 150, objectFit: 'cover', display: 'block', flexShrink: 0 }} />
-                <div style={{ padding: '16px 20px', minWidth: 0 }}>
-                  <div style={{ font: `500 24px ${FONT}`, color: TH.mute }}>drevo.my</div>
-                  <div style={{ font: `600 26px/1.28 ${FONT}`, color: TH.ink, marginTop: 4, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{C.og}</div>
-                </div>
+        </div>
+        <div style={{ height: 1, background: TH.line, margin: '4px 0 28px', opacity: dim }} />
+        <div ref={r2Ref} style={in2}>
+          <Item letter="P" red handle="premiummotors" ago={C.ago[2]}>
+            <div style={BODY}>{C.r2}<br /><span style={{ color: TH.blue, overflowWrap: 'anywhere', fontSize: 34 }}>{LINK}</span></div>
+            <div ref={pvRef} style={{ marginTop: 16, borderRadius: 22, overflow: 'hidden', border: `1px solid ${TH.line}`, background: TH.chip }}>
+              <Img src={staticFile('photos/alphard-2025.jpg')} style={{ width: '100%', height: 210, objectFit: 'cover', display: 'block' }} />
+              <div style={{ padding: '16px 22px 18px' }}>
+                <div style={{ font: `500 25px ${FONT}`, color: TH.mute }}>drevo.my</div>
+                <div style={{ font: `600 29px/1.26 ${FONT}`, color: TH.ink, marginTop: 4 }}>{C.og}</div>
               </div>
-            </Item>
-          </div>
+            </div>
+          </Item>
         </div>
       </div>
-      {/* the number the buyer would have to type, ringed while "nobody will save it" is on screen */}
-      {numRing > 0 && geo.r1h > 0 && <div style={{ position: 'absolute', left: BOX.x + 18, top: BOX.top + geo.r1y - 12, width: BOX.w - 36, height: geo.r1h - 4, borderRadius: 26, border: '5px dashed rgba(243,245,247,.75)', opacity: numRing * (1 - leave) }} />}
-      {t < T.swap && geo.w > 0 && <Ring {...prev} at={T.pick} r={24} />}
-      {t < T.swap + 0.1 && geo.w > 0 && <Cursor x={prev.x + 115} y={prev.y + 75} at={T.tapPrev} from={{ dx: 90, dy: 130 }} />}
-    </>
+    </div>
   );
 };
 
-// The live car page as a close-up: the top (photo, price) first, then the camera moves down to Contact,
-// the real sheet slides up, WhatsApp is ringed and tapped, and the chat slides up in the same card.
-const K = BOX.w / 390;                        // the 390x560 capture, at the card's width
-const PAGE_H = 560 * K; const PAN = PAGE_H - BOX.h;
-const PageAndChat = ({ lang }) => {
+// A phone keyboard (a generic one, ours), open under the chat so the message sits mid-screen.
+const KEYROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+const Keyboard = () => (
+  <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 470, background: '#D4D7DD', padding: '22px 10px 0' }}>
+    {KEYROWS.map((row, i) => (
+      <div key={row} style={{ display: 'flex', justifyContent: 'center', gap: 10, marginBottom: 16, padding: `0 ${i * 30}px` }}>
+        {row.split('').map((c) => <div key={c} style={{ flex: 1, maxWidth: 70, height: 84, borderRadius: 12, background: '#fff', boxShadow: '0 2px 0 rgba(0,0,0,.25)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: `400 38px ${FONT}`, color: INK }}>{c}</div>)}
+      </div>
+    ))}
+    <div style={{ display: 'flex', gap: 10, padding: '0 10px' }}>
+      <div style={{ width: 140, height: 84, borderRadius: 12, background: '#ABB0BA' }} />
+      <div style={{ flex: 1, height: 84, borderRadius: 12, background: '#fff', boxShadow: '0 2px 0 rgba(0,0,0,.25)' }} />
+      <div style={{ width: 140, height: 84, borderRadius: 12, background: '#ABB0BA' }} />
+    </div>
+  </div>
+);
+
+// The chat: a plain drawn messenger screen (ours, no third-party look), the message already written.
+const ChatScreen = ({ C, ringP }) => (
+  <div style={{ position: 'absolute', inset: 0, background: '#F4F4F5' }}>
+    <StatusBar />
+    <div style={{ position: 'absolute', left: 0, right: 0, top: STATUS, display: 'flex', alignItems: 'center', gap: 22, padding: '14px 34px 22px', background: '#fff', borderBottom: '1px solid rgba(11,12,15,0.06)' }}>
+      <svg width="40" height="40" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke={INK} strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <div style={{ width: 80, height: 80, borderRadius: 40, background: RED, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', font: `700 38px ${FONT}` }}>P</div>
+      <div>
+        <div style={{ font: `700 38px ${FONT}`, color: INK }}>premiummotors</div>
+        <div style={{ font: `500 27px ${FONT}`, color: MUTED }}>{C.online}</div>
+      </div>
+    </div>
+    <div style={{ position: 'absolute', left: 40, right: 40, top: 200, textAlign: 'center', font: `700 50px/1.18 ${FONT}`, letterSpacing: -1.5, color: INK, opacity: ringP, transform: `translateY(${(1 - ringP) * 30}px)` }}>{C.composer[0]}<br />{C.composer[1]}</div>
+    <div style={{ position: 'absolute', left: 26, right: 26, bottom: 470 + 22, display: 'flex', alignItems: 'flex-end', gap: 18 }}>
+      <div style={{ position: 'relative', flex: 1, minWidth: 0, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', background: '#fff', borderRadius: 34, padding: '24px 30px', font: `500 34px/1.36 ${FONT}`, color: INK, boxShadow: '0 4px 14px rgba(11,12,15,0.08)' }}>
+        {MSG}
+        <div style={{ position: 'absolute', inset: -9, borderRadius: 40, border: `6px solid ${RED}`, opacity: ringP, transform: `scale(${1.06 - 0.06 * ringP})`, boxShadow: '0 0 40px rgba(220,38,38,.4)' }} />
+      </div>
+      <div style={{ flexShrink: 0, width: 96, height: 96, borderRadius: 48, background: INK, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <svg width="46" height="46" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z" fill="#fff" /></svg>
+      </div>
+    </div>
+    <Keyboard />
+  </div>
+);
+
+// The whole demo: one phone, three screens (thread -> live car page -> chat), one camera.
+const PhoneDemo = ({ lang }) => {
   const C = COPY[lang];
   const f = useCurrentFrame(); const t = f / FPS;
-  const p = pop(f, T.swap);
-  const pan = lerp(f, sec(T.pan), sec(T.pan + 0.6), 0, PAN, easeIO);
-  const chat = interpolate(t, [T.chat, T.chat + 0.35], [0, 1], { ...clamp, easing: ease });
+  const [geo, setGeo] = React.useState(null);
+  const enter = pop(f, 0);
+  const page = interpolate(t, [T.swap, T.swap + 0.3], [0, 1], { ...clamp, easing: ease });
   const sheet = interpolate(t, [T.sheet, T.sheet + 0.25], [0, 1], { ...clamp, easing: ease });
+  const chat = interpolate(t, [T.chat, T.chat + 0.35], [0, 1], { ...clamp, easing: ease });
   const ringP = interpolate(t, [T.ringMsg, T.ringMsg + 0.35], [0, 1], { ...clamp, easing: ease });
-  if (t < T.swap - 0.05) return null;
-  const at = (b) => ({ x: BOX.x + b.x * K, y: BOX.top + b.y * K - pan });
-  const shot = { position: 'absolute', left: 0, top: 0, width: BOX.w, height: PAGE_H };
-  const wa = { x: BOX.x + 17 * K, y: BOX.top + 324.5 * K - pan, w: 356 * K, h: 67.5 * K };
+  const pt = (x, y) => ({ x: SCR.x + x * K, y: SCR.y + y * K });
+  const contact = pt(BTN.contact[lang].x, BTN.contact[lang].y);
+  const wa = { ...pt(BTN.wa.x, BTN.wa.y), w: BTN.wa.w * K, h: BTN.wa.h * K };
+  const C_ZOOM = { s: 1.15, fx: 480, fy: contact.y, tx: 480, ty: 1250 };
+  const cam = camAt(t, [
+    [0, ID], [T.in1, ID], [T.in1 + 0.25, zoomOn(geo && geo.r1, 1.45)], [T.out1, zoomOn(geo && geo.r1, 1.45)], [T.out1 + 0.25, ID],
+    [T.in2, ID], [T.in2 + 0.25, zoomOn(geo && geo.r2, 1.2, 1060)], [T.out2, zoomOn(geo && geo.r2, 1.2, 1060)], [T.out2 + 0.25, ID],
+    [T.zoom, ID], [T.zoom + 0.5, C_ZOOM], [T.chat, C_ZOOM], [T.chat + 0.35, ID],
+  ]);
+  const ring1 = interpolate(t, [T.hA, T.hA + 0.3, T.out1, T.out1 + 0.25], [0, 1, 1, 0], clamp);
+  const ring2 = interpolate(t, [T.in2, T.in2 + 0.3, T.out2, T.out2 + 0.25], [0, 1, 1, 0], clamp);
+  const phoneTop = (PHONE.y - cam.fy) * cam.s + cam.ty;
+  const mask = Math.min(1, Math.max(0, (470 - phoneTop) / 60));
+  const box = (r, pad, style) => r && <div style={{ position: 'absolute', left: r.x - pad, top: r.y - pad, width: r.w + pad * 2, height: r.h + pad * 2, borderRadius: 26, ...style }} />;
   return (
     <>
-      <div style={{ position: 'absolute', left: BOX.x, top: BOX.top, width: BOX.w, height: BOX.h, borderRadius: 44, overflow: 'hidden', background: '#fff', fontFamily: FONT,
-        opacity: Math.min(1, p * 1.4), transform: `translateY(${(1 - p) * 90}px) scale(${0.94 + 0.06 * Math.min(1, p)})`,
-        boxShadow: '0 50px 110px rgba(11,12,15,0.30), 0 14px 30px rgba(11,12,15,0.18)' }}>
-        <div style={{ position: 'absolute', left: 0, top: -pan, width: BOX.w, height: PAGE_H }}>
-          <Img src={staticFile(`real/car-page-${lang}.jpg`)} style={shot} />
-          {/* the real sheet capture: its dimmed page fades in, the sheet itself (bottom 57%) slides up */}
-          <Img src={staticFile(`real/car-sheet-${lang}.jpg`)} style={{ ...shot, opacity: sheet, clipPath: 'inset(0 0 57% 0)' }} />
-          <div style={{ ...shot, clipPath: 'inset(43% 0 0 0)' }}>
-            <Img src={staticFile(`real/car-sheet-${lang}.jpg`)} style={{ ...shot, opacity: sheet > 0 ? 1 : 0, transform: `translateY(${(1 - sheet) * 57}%)` }} />
+      <div style={{ position: 'absolute', inset: 0, transformOrigin: '0 0', transform: `translate(${cam.tx - cam.fx * cam.s}px, ${cam.ty - cam.fy * cam.s}px) scale(${cam.s})` }}>
+        <div style={{ position: 'absolute', left: PHONE.x, top: PHONE.y, width: PHONE.w, height: PHONE.h, padding: PHONE.bezel, borderRadius: 78,
+          background: 'linear-gradient(160deg,#2a2d33,#0b0c0f)', boxShadow: '0 60px 120px rgba(11,12,15,0.35), 0 14px 30px rgba(11,12,15,0.2), inset 0 0 0 2px rgba(255,255,255,.08)',
+          opacity: Math.min(1, enter * 1.4), transform: `translateY(${(1 - enter) * 90}px)` }}>
+          <div style={{ position: 'relative', width: SCR.w, height: SCR.h, borderRadius: 64, overflow: 'hidden', background: TH.bg, fontFamily: FONT }}>
+            {page < 1 && <ThreadScreen C={C} t={t} geo={geo} setGeo={setGeo} />}
+            {page > 0 && (
+              <div style={{ position: 'absolute', inset: 0, opacity: page, transform: `scale(${0.96 + 0.04 * page})` }}>
+                <Img src={staticFile(`real/car-page-${lang}.jpg`)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+                <Img src={staticFile(`real/car-sheet-${lang}.jpg`)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: sheet, clipPath: `inset(0 0 ${100 - SHEET_TOP}% 0)` }} />
+                <div style={{ position: 'absolute', inset: 0, clipPath: `inset(${SHEET_TOP}% 0 0 0)` }}>
+                  <Img src={staticFile(`real/car-sheet-${lang}.jpg`)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: sheet > 0 ? 1 : 0, transform: `translateY(${(1 - sheet) * (100 - SHEET_TOP)}%)` }} />
+                </div>
+              </div>
+            )}
+            {chat > 0 && <div style={{ position: 'absolute', inset: 0, transform: `translateY(${(1 - chat) * 100}%)` }}><ChatScreen C={C} ringP={ringP} /></div>}
+            <div style={{ position: 'absolute', left: '50%', top: 16, width: 190, height: 52, marginLeft: -95, borderRadius: 26, background: '#000', zIndex: 5 }} />
           </div>
         </div>
-        {/* the chat: a plain drawn messenger screen (ours, no third-party look), the composer already filled */}
-        {chat > 0 && (
-          <div style={{ position: 'absolute', inset: 0, background: '#F4F4F5', transform: `translateY(${(1 - chat) * 100}%)` }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 22, padding: '30px 34px 24px', background: '#fff', borderBottom: '1px solid rgba(11,12,15,0.06)' }}>
-              <svg width="40" height="40" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke={INK} strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              <div style={{ width: 84, height: 84, borderRadius: 42, background: RED, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', font: `700 40px ${FONT}` }}>P</div>
-              <div>
-                <div style={{ font: `700 38px ${FONT}`, color: INK }}>premiummotors</div>
-                <div style={{ font: `500 28px ${FONT}`, color: MUTED }}>{C.online}</div>
-              </div>
-            </div>
-            <div style={{ position: 'absolute', left: 40, right: 40, top: 220, textAlign: 'center', font: `700 56px/1.2 ${FONT}`, letterSpacing: -1.5, color: INK, opacity: ringP, transform: `translateY(${(1 - ringP) * 30}px)` }}>{C.composer[0]}<br />{C.composer[1]}</div>
-            <div style={{ position: 'absolute', left: 30, right: 30, bottom: 34, display: 'flex', alignItems: 'flex-end', gap: 20 }}>
-              <div style={{ position: 'relative', flex: 1, minWidth: 0, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', background: '#fff', borderRadius: 36, padding: '28px 32px', font: `500 36px/1.38 ${FONT}`, color: INK, boxShadow: '0 4px 14px rgba(11,12,15,0.06)' }}>
-                {MSG}
-                <div style={{ position: 'absolute', inset: -9, borderRadius: 42, border: `6px solid ${RED}`, opacity: ringP, transform: `scale(${1.06 - 0.06 * ringP})`, boxShadow: '0 0 40px rgba(220,38,38,.4)' }} />
-              </div>
-              <div style={{ flexShrink: 0, width: 100, height: 100, borderRadius: 50, background: INK, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <svg width="48" height="48" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2-7z" fill="#fff" /></svg>
-              </div>
-            </div>
-          </div>
-        )}
+        {geo && t < T.swap && ring1 > 0 && box(geo.r1, 14, { border: '5px dashed rgba(243,245,247,.85)', opacity: ring1 })}
+        {geo && t < T.swap && ring2 > 0 && box(geo.r2, 14, { border: '5px dashed rgba(243,245,247,.85)', opacity: ring2 })}
+        {geo && t < T.swap && <Ring {...geo.pv} at={T.pick} r={26} />}
+        {geo && t < T.swap + 0.1 && <Cursor x={geo.pv.x + geo.pv.w / 2} y={geo.pv.y + 105} at={T.tapPrev} from={{ dx: 90, dy: 130 }} />}
+        {t >= T.swap && t < T.sheet && <Cursor {...contact} at={T.tapContact} from={{ dx: 160, dy: -200 }} />}
+        {t >= T.sheet && t < T.chat && <Ring {...wa} at={T.ringWa} r={30} />}
+        {t >= T.sheet && t < T.chat && <Cursor x={wa.x + wa.w / 2} y={wa.y + wa.h / 2} at={T.tapWa} from={{ dx: 140, dy: 200 }} />}
       </div>
-      {t < T.sheet && <Cursor {...at(BTN.contact[lang])} at={T.tapContact} from={{ dx: 180, dy: -240 }} />}
-      {t >= T.sheet && t < T.chat && <Ring {...wa} at={T.ringWa} r={34} />}
-      {t >= T.sheet && t < T.chat && <Cursor x={wa.x + wa.w / 2} y={wa.y + wa.h / 2} at={T.tapWa} from={{ dx: 140, dy: 220 }} />}
+      {/* the headline band: the phone slides under it when the camera moves in */}
+      <div style={{ opacity: Math.max(0, 1 - (cam.s - 1) * 8) }}><Fine text={C.fine} top={1734} /></div>
+      {mask > 0 && <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 480, opacity: mask, background: 'linear-gradient(180deg, #fff 0%, #fff 86%, rgba(255,255,255,0) 100%)' }} />}
     </>
   );
 };
@@ -259,13 +313,11 @@ const ThreadScene = ({ lang }) => {
   const C = COPY[lang];
   return (
     <>
+      <PhoneDemo lang={lang} />
       <Headline lines={C.hA} at={T.hA} top={216} size={92} out={T.hQ - 0.3} />
       <Headline lines={C.hQ} at={T.hQ} top={216} size={lang === 'en' ? 84 : 88} out={T.hB - 0.3} />
       <Headline lines={C.hB} at={T.hB} top={216} size={lang === 'en' ? 92 : 88} out={T.hC - 0.35} />
       <Headline lines={C.hC} at={T.hC} top={216} size={lang === 'en' ? 84 : 88} />
-      <Thread lang={lang} />
-      <PageAndChat lang={lang} />
-      <Fine text={C.fine} top={BOX.bottom + 30} />
     </>
   );
 };
