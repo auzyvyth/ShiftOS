@@ -963,9 +963,7 @@ function useCarSchema(listing, dealer) {
           }
         : undefined,
       image: listing.images ?? undefined,
-      url: dealer?.subdomain
-        ? getStorefrontUrl(dealer.subdomain, `/cars/${listing.slug}`)
-        : `https://drevo.my/showroom/${listing.slug}`,
+      url: `${SITE_URL}/showroom/${listing.slug}`, // SEO-1: same address as the canonical
       offers: {
         "@type": "Offer",
         price: Number(listing.selling_price) > 0 && !listing.hide_price ? listing.selling_price : undefined,
@@ -2321,11 +2319,9 @@ export default function CarDetailPage() {
             : "";
           const origin = typeof window !== 'undefined' ? window.location.origin : 'https://drevo.my';
           const img = car?.images?.[0] || `${origin}/og-marketplace.jpg`;
-          const url = car
-            ? (dealer?.subdomain
-                ? getStorefrontUrl(dealer.subdomain, `/cars/${car.slug}`)
-                : `https://drevo.my/showroom/${car.slug}`)
-            : origin;
+          // SEO-1 (owner, 2026-12-09): every car's real address is the marketplace,
+          // storefront dealers included; must match carCanonical in api/og.js.
+          const url = car ? `${SITE_URL}/showroom/${car.slug}` : origin;
           // react-helmet can't traverse a Fragment child (dev invariant crash,
           // tags dropped) — return a flat keyed array instead.
           return [
