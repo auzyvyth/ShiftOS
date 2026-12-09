@@ -22,7 +22,9 @@ const SLUG = 'toyota-alphard-2025-2893';
 const LINK = `drevo.my/showroom/${SLUG}`;
 const MSG = `Hi, I'm interested in the Toyota Alphard Z listed at RM 295,000.\n\nFound on Drevo: https://${LINK}?e=7Kq2xP9mVb3T`;
 // Where the live page's buttons sit, in its 390x844 CSS px (captured with Playwright, both languages).
-const BTN = { contact: { x: 110, y: 807.5 }, wa: { x: 195, y: 642 } };
+// Captured at a 390x560 viewport so the phone can be shown big; the bottom bar and the sheet are fixed
+// to the bottom in the app, so a shorter screen shows exactly this.
+const BTN = { contact: { ms: { x: 120, y: 523.5 }, en: { x: 110, y: 523.5 } }, wa: { x: 195, y: 358 } };
 
 const COPY = {
   ms: {
@@ -57,7 +59,9 @@ const COPY = {
   },
 };
 
-const PANEL = { x: 60, w: 840, top: 430 };
+// One layout grid: every mockup starts 36px under the headline and ends at the same line (1366).
+const MOCK_TOP = 452; const MOCK_BOTTOM = 1366;
+const PANEL = { x: 60, w: 840, top: MOCK_TOP };
 
 const Avatar = ({ letter, img, red }) => (
   <div style={{ flexShrink: 0, width: 72, height: 72, borderRadius: 36, overflow: 'hidden', background: red ? RED : '#E4E4E7',
@@ -162,9 +166,9 @@ const Cursor = ({ x, y, at, from = { dx: 160, dy: 260 } }) => {
   );
 };
 
-const PANEL_H = 960;          // the screen is fixed; it scrolls when the Drevo reply lands
+const PANEL_H = MOCK_BOTTOM - MOCK_TOP;          // the screen is fixed; it scrolls when the Drevo reply lands
 const SCROLL = 3.4;           // when it scrolls
-const SCROLL_PX = 650;
+const SCROLL_PX = 690;
 const PREVIEW_TOP_IN = 936;   // the preview's top inside the scroller (checked on a still)
 
 const Thread = ({ lang }) => {
@@ -211,15 +215,15 @@ const Thread = ({ lang }) => {
   );
 };
 
-// The live car page in a phone, Contact -> the sheet -> WhatsApp, then the chat it opens.
-const SCR_W = 436; const SCR_H = Math.round(SCR_W * 844 / 390); const BEZEL = 12;
+// The live car page in ONE phone: Contact -> the sheet -> WhatsApp, then the chat slides up inside it.
+const BEZEL = 12; const SCR_H = MOCK_BOTTOM - MOCK_TOP - BEZEL * 2; const SCR_W = Math.round(SCR_H * 390 / 560);
 const PageAndChat = ({ lang }) => {
   const C = COPY[lang];
   const f = useCurrentFrame(); const t = f / FPS;
   const k = SCR_W / 390;
-  const left = 540 - SCR_W / 2 - BEZEL; const top = 424;
+  const left = 540 - SCR_W / 2 - BEZEL; const top = MOCK_TOP;
   const p = pop(f, SWAP);
-  const chat = pop(f, CHAT);
+  const chat = interpolate(t, [CHAT, CHAT + 0.35], [0, 1], { ...clamp, easing: ease });
   const sheet = interpolate(t, [SHEET, SHEET + 0.25], [0, 1], { ...clamp, easing: ease });
   const ringP = interpolate(t, [CHAT + 0.6, CHAT + 0.95], [0, 1], { ...clamp, easing: ease });
   const at = (b) => ({ x: left + BEZEL + b.x * k, y: top + BEZEL + b.y * k });
@@ -227,26 +231,20 @@ const PageAndChat = ({ lang }) => {
   const shot = { position: 'absolute', inset: 0, width: '100%', height: '100%' };
   return (
     <>
-      <div style={{ position: 'absolute', left, top, padding: BEZEL, borderRadius: 56, background: 'linear-gradient(160deg,#1b1d22,#0b0c0f)',
-        opacity: Math.min(1, p * 1.4) * (1 - Math.min(1, chat)), transform: `translateY(${(1 - p) * 90}px) scale(${(0.94 + 0.06 * Math.min(1, p)) * (1 - Math.min(1, chat) * 0.05)})`,
+      <div style={{ position: 'absolute', left, top, padding: BEZEL, borderRadius: 60, background: 'linear-gradient(160deg,#1b1d22,#0b0c0f)',
+        opacity: Math.min(1, p * 1.4), transform: `translateY(${(1 - p) * 90}px) scale(${0.94 + 0.06 * Math.min(1, p)})`,
         boxShadow: '0 50px 110px rgba(11,12,15,0.30), 0 14px 30px rgba(11,12,15,0.18)' }}>
-        <div style={{ position: 'relative', width: SCR_W, height: SCR_H, borderRadius: 46, overflow: 'hidden', background: '#fff' }}>
+        <div style={{ position: 'relative', width: SCR_W, height: SCR_H, borderRadius: 48, overflow: 'hidden', background: '#fff', fontFamily: FONT }}>
           <Img src={staticFile(`real/car-page-${lang}.jpg`)} style={shot} />
-          {/* the real sheet capture: its dimmed page fades in, the sheet itself slides up */}
-          <Img src={staticFile(`real/car-sheet-${lang}.jpg`)} style={{ ...shot, opacity: sheet, clipPath: 'inset(0 0 38% 0)' }} />
-          <div style={{ ...shot, overflow: 'hidden', clipPath: 'inset(62% 0 0 0)' }}>
-            <Img src={staticFile(`real/car-sheet-${lang}.jpg`)} style={{ ...shot, opacity: sheet > 0 ? 1 : 0, transform: `translateY(${(1 - sheet) * 40}%)` }} />
+          {/* the real sheet capture: its dimmed page fades in, the sheet itself (bottom 57%) slides up */}
+          <Img src={staticFile(`real/car-sheet-${lang}.jpg`)} style={{ ...shot, opacity: sheet, clipPath: 'inset(0 0 57% 0)' }} />
+          <div style={{ ...shot, clipPath: 'inset(43% 0 0 0)' }}>
+            <Img src={staticFile(`real/car-sheet-${lang}.jpg`)} style={{ ...shot, opacity: sheet > 0 ? 1 : 0, transform: `translateY(${(1 - sheet) * 57}%)` }} />
           </div>
-        </div>
-      </div>
-      {t < SHEET && <Cursor {...at(BTN.contact)} at={TAP_CONTACT} from={{ dx: 160, dy: -220 }} />}
-      {t >= SHEET && t < CHAT && <Cursor {...at(BTN.wa)} at={TAP_WA} from={{ dx: 120, dy: 200 }} />}
-      {/* the chat: a plain drawn messenger screen (ours, no third-party look), the composer already filled */}
-      {t >= CHAT - 0.02 && (
-        <div style={{ position: 'absolute', left: 150, width: 640, top: 470, opacity: Math.min(1, chat * 1.4), transform: `translateY(${(1 - chat) * 120}px) scale(${0.94 + 0.06 * Math.min(1, chat)})` }}>
-          <div style={{ padding: 14, borderRadius: 64, background: 'linear-gradient(160deg,#1b1d22,#0b0c0f)', boxShadow: '0 60px 120px rgba(11,12,15,0.3)' }}>
-            <div style={{ position: 'relative', height: 860, borderRadius: 52, overflow: 'hidden', background: '#F4F4F5', fontFamily: FONT }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 18, padding: '54px 28px 22px', background: '#fff', borderBottom: '1px solid rgba(11,12,15,0.06)' }}>
+          {/* the chat: a plain drawn messenger screen (ours, no third-party look), the composer already filled */}
+          {chat > 0 && (
+            <div style={{ ...shot, background: '#F4F4F5', transform: `translateY(${(1 - chat) * 100}%)` }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 18, padding: '30px 28px 22px', background: '#fff', borderBottom: '1px solid rgba(11,12,15,0.06)' }}>
                 <svg width="34" height="34" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke={INK} strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 <Avatar letter="P" red />
                 <div>
@@ -254,9 +252,9 @@ const PageAndChat = ({ lang }) => {
                   <div style={{ font: `500 24px ${FONT}`, color: MUTED }}>{C.online}</div>
                 </div>
               </div>
-              <div style={{ position: 'absolute', left: 40, right: 40, top: 290, textAlign: 'center', font: `700 44px/1.2 ${FONT}`, letterSpacing: -1, color: INK, opacity: ringP, transform: `translateY(${(1 - ringP) * 30}px)` }}>{C.composer[0]}<br />{C.composer[1]}</div>
-              <div style={{ position: 'absolute', left: 22, right: 22, bottom: 26, display: 'flex', alignItems: 'flex-end', gap: 16 }}>
-                <div style={{ position: 'relative', flex: 1, minWidth: 0, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', background: '#fff', borderRadius: 32, padding: '22px 26px', font: `500 30px/1.36 ${FONT}`, color: INK, boxShadow: '0 4px 14px rgba(11,12,15,0.06)' }}>
+              <div style={{ position: 'absolute', left: 40, right: 40, top: 250, textAlign: 'center', font: `700 46px/1.2 ${FONT}`, letterSpacing: -1, color: INK, opacity: ringP, transform: `translateY(${(1 - ringP) * 30}px)` }}>{C.composer[0]}<br />{C.composer[1]}</div>
+              <div style={{ position: 'absolute', left: 24, right: 24, bottom: 30, display: 'flex', alignItems: 'flex-end', gap: 16 }}>
+                <div style={{ position: 'relative', flex: 1, minWidth: 0, overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', background: '#fff', borderRadius: 32, padding: '24px 28px', font: `500 30px/1.38 ${FONT}`, color: INK, boxShadow: '0 4px 14px rgba(11,12,15,0.06)' }}>
                   {MSG}
                   <div style={{ position: 'absolute', inset: -8, borderRadius: 38, border: `5px solid ${RED}`, opacity: ringP, transform: `scale(${1.08 - 0.08 * ringP})`, boxShadow: '0 0 40px rgba(220,38,38,.4)' }} />
                 </div>
@@ -265,9 +263,11 @@ const PageAndChat = ({ lang }) => {
                 </div>
               </div>
             </div>
-          </div>
+          )}
         </div>
-      )}
+      </div>
+      {t < SHEET && <Cursor {...at(BTN.contact[lang])} at={TAP_CONTACT} from={{ dx: 160, dy: -220 }} />}
+      {t >= SHEET && t < CHAT && <Cursor {...at(BTN.wa)} at={TAP_WA} from={{ dx: 120, dy: 200 }} />}
     </>
   );
 };
@@ -281,7 +281,7 @@ const ThreadScene = ({ lang }) => {
       <Headline lines={C.h3} at={9.7} top={216} size={lang === 'en' ? 80 : 88} />
       <Thread lang={lang} />
       <PageAndChat lang={lang} />
-      <Fine text={C.fine} top={1400} />
+      <Fine text={C.fine} top={MOCK_BOTTOM + 30} />
     </>
   );
 };
