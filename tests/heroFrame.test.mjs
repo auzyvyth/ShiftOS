@@ -1,21 +1,21 @@
 import { opaqueBox } from '../src/utils/seeThrough.js';
-import { heroFrame, withHeroFrame, heroImageUrl, heroPersonStyle, heroCarCandidates, heroFrameFor } from '../src/utils/heroFrame.js';
+import { heroFrame, withHeroFrame, heroImageUrl, heroPersonStyle, heroCarCandidates, heroFrameFor, withStartLayout } from '../src/utils/heroFrame.js';
 let pass = 0, fail = 0;
 const eq = (name, a, b) => { const ok = JSON.stringify(a) === JSON.stringify(b); ok ? pass++ : fail++; if (!ok) console.log('FAIL', name, JSON.stringify(a), '!=', JSON.stringify(b)); };
 const U = 'https://x.supabase.co/storage/v1/object/public/avatars/u/hero.webp?t=123';
 const ID = '673d0772-871c-4586-bc67-98f4382503a7';
-eq('plain url = defaults', heroFrame(U), { size: 100, x: 0, y: 0, car: 'auto', carSize: 100, layout: 'stage', ringBrand: '', desk: null });
+eq('plain url = defaults', heroFrame(U), { size: 100, x: 0, y: 0, car: 'auto', carSize: 100, layout: 'stage', layoutSet: false, ringBrand: '', desk: null });
 eq('defaults write nothing', withHeroFrame(U, {}), U);
 const w = withHeroFrame(U, { size: 130, x: -12, y: 8, car: ID });
-eq('round trip', heroFrame(w), { size: 130, x: -12, y: 8, car: ID, carSize: 100, layout: 'stage', ringBrand: '', desk: null });
+eq('round trip', heroFrame(w), { size: 130, x: -12, y: 8, car: ID, carSize: 100, layout: 'stage', layoutSet: false, ringBrand: '', desk: null });
 eq('car size round trip', heroFrame(withHeroFrame(U, { carSize: 75 })).carSize, 75);
 eq('car size clamped', heroFrame(withHeroFrame(U, { carSize: 9 })).carSize, 50);
 eq('keeps t=', w.includes('t=123'), true);
-eq('clamped', heroFrame(withHeroFrame(U, { size: 999, x: -999, y: 999 })), { size: 160, x: -40, y: 40, car: 'auto', carSize: 100, layout: 'stage', ringBrand: '', desk: null });
+eq('clamped', heroFrame(withHeroFrame(U, { size: 999, x: -999, y: 999 })), { size: 160, x: -40, y: 40, car: 'auto', carSize: 100, layout: 'stage', layoutSet: false, ringBrand: '', desk: null });
 eq('none', heroFrame(withHeroFrame(U, { car: 'none' })).car, 'none');
 eq('junk car ignored', heroFrame(U + '&hc=<script>').car, 'auto');
 eq('image url strips keys', heroImageUrl(w), U);
-eq('rewrite replaces', heroFrame(withHeroFrame(w, { size: 100, x: 0, y: 0, car: 'auto', carSize: 100, layout: 'stage', ringBrand: '', desk: null })), heroFrame(U));
+eq('rewrite replaces', heroFrame(withHeroFrame(w, { size: 100, x: 0, y: 0, car: 'auto', carSize: 100, layout: 'stage', layoutSet: false, ringBrand: '', desk: null })), heroFrame(U));
 eq('no style at default', heroPersonStyle(heroFrame(U), true), undefined);
 eq('cut style', heroPersonStyle({ size: 120, x: 10, y: -5 }, true).transform, 'translate(10%, -5%) scale(1.2)');
 const cars = [{ id: 'a', images: ['a.png'] }, { id: ID, images: ['b.png'] }];
@@ -60,5 +60,15 @@ eq('image url drops layout', heroImageUrl(withHeroFrame(U, { layout: 'card' })),
   eq('opaque box', opaqueBox(d, w, h), { x: 0.25, y: 0.5, w: 0.5, h: 0.5 });
   eq('empty box', opaqueBox(new Uint8ClampedArray(64), 4, 4), null);
 }
+// ADVISOR-START: a page's starting layout shows until the seller picks one; their pick always wins.
+eq('start: none picked -> showroom', withStartLayout(heroFrame(U), 'showroom').layout, 'showroom');
+eq('start: no start -> stage', withStartLayout(heroFrame(U), undefined).layout, 'stage');
+eq('start: junk start ignored', withStartLayout(heroFrame(U), 'neon').layout, 'stage');
+eq('start: picked card wins', withStartLayout(heroFrame(U + '&hl=card'), 'showroom').layout, 'card');
+eq('start: picked Big photo wins', withStartLayout(heroFrame(U + '&hl=stage'), 'showroom').layout, 'stage');
+eq('stage pick is written', heroFrame(withHeroFrame(U, { layout: 'stage', layoutSet: true })).layoutSet, true);
+eq('stage default not written', withHeroFrame(U, { layout: 'stage' }), U);
+eq('start layout saved as a pick', heroFrame(withHeroFrame(U, withStartLayout(heroFrame(U), 'showroom'))).layout, 'showroom');
+eq('image url drops hl=stage', heroImageUrl(U + '&hl=stage'), U);
 console.log(`heroFrame: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

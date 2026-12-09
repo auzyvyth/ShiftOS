@@ -88,6 +88,14 @@ const addDays = (ymd, n) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 864000
 // Today in Malaysia, as YYYY-MM-DD (the end date is a Malaysian calendar day).
 export const myToday = (now = new Date()) => malaysiaDate(now);
 
+// ADVISOR-START (owner, 2026-12-09): a NEW Premium signup who sells one of the brands (NEW_CAR_BRANDS) starts on the
+// owner's own page look (airymotors): the Showroom hero and this section order. Stamped ONCE at signup
+// (SalesmanOnboarding.jsx, `advisorStartSite`), never applied to an existing page. `heroStart` is only the hero
+// layout to use while the hero link has not recorded a pick (`hl=`); the seller's own pick always wins.
+export const ADVISOR_ORDER = ['models', 'cars', 'promos', 'delivery', 'book', 'calculator', 'handover', 'steps', 'faq'];
+export const HERO_STARTS = ['showroom', 'card'];
+export const advisorStartSite = () => ({ v: SITE_VERSION, order: [...ADVISOR_ORDER], heroStart: 'showroom' });
+
 export const EMPTY_SITE = { v: SITE_VERSION, order: [...SITE_SECTIONS], off: [], promos: [], notes: [], delivery: { base: '', items: [] },
   handover: [], steps: [], faq: [], ranks: [], rankTitle: '', best: '' };
 
@@ -157,7 +165,8 @@ export function cleanSite(raw) {
   const rankTitle = clean(r.rankTitle, RANK_TITLE_MAX);
   const best = clean(r.best, BEST_MAX);
   return {
-    v: SITE_VERSION, ...(r.mode === 'dark' ? { mode: 'dark' } : {}), ...(r.style === 'recon' || r.style === 'profile' ? { style: r.style } : {}), order, off, promos, notes, delivery: { base: clean(d.base, TOWN_MAX), items },
+    v: SITE_VERSION, ...(r.mode === 'dark' ? { mode: 'dark' } : {}), ...(r.style === 'recon' || r.style === 'profile' ? { style: r.style } : {}),
+    ...(HERO_STARTS.includes(r.heroStart) ? { heroStart: r.heroStart } : {}), order, off, promos, notes, delivery: { base: clean(d.base, TOWN_MAX), items },
     handover: lines(r.handover, LIST_MAX), steps: lines(r.steps, LIST_MAX), faq, ranks,
     rankTitle: hasNumberRun(rankTitle) ? '' : rankTitle, best: hasNumberRun(best) ? '' : best,
   };

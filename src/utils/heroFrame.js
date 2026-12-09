@@ -24,7 +24,7 @@ const clampInt = (v, lo, hi, def) => {
 
 // Any URL -> { size, x, y, car }. car: 'auto' | 'none' | <listing id>.
 export function heroFrame(url) {
-  const out = { size: HERO_SIZE.def, x: HERO_SHIFT.def, y: HERO_SHIFT.def, car: 'auto', carSize: HERO_CAR_SIZE.def, layout: 'stage', ringBrand: '', desk: null };
+  const out = { size: HERO_SIZE.def, x: HERO_SHIFT.def, y: HERO_SHIFT.def, car: 'auto', carSize: HERO_CAR_SIZE.def, layout: 'stage', layoutSet: false, ringBrand: '', desk: null };
   const q = String(url || '').split('#')[0].split('?')[1];
   if (!q) return out;
   const p = new URLSearchParams(q);
@@ -39,8 +39,7 @@ export function heroFrame(url) {
   if (p.has('hs')) out.size = clampInt(p.get('hs'), HERO_SIZE.min, HERO_SIZE.max, HERO_SIZE.def);
   if (p.has('hx')) out.x = clampInt(p.get('hx'), HERO_SHIFT.min, HERO_SHIFT.max, HERO_SHIFT.def);
   if (p.has('hy')) out.y = clampInt(p.get('hy'), HERO_SHIFT.min, HERO_SHIFT.max, HERO_SHIFT.def);
-  if (p.get('hl') === 'card') out.layout = 'card';
-  if (p.get('hl') === 'showroom') out.layout = 'showroom';
+  if (['stage', 'card', 'showroom'].includes(p.get('hl'))) { out.layout = p.get('hl'); out.layoutSet = true; }
   out.ringBrand = cleanBrand(p.get('hb'));
   if (p.has('hk')) out.carSize = clampInt(p.get('hk'), HERO_CAR_SIZE.min, HERO_CAR_SIZE.max, HERO_CAR_SIZE.def);
   const c = p.get('hc');
@@ -64,7 +63,9 @@ export function withHeroFrame(url, frame) {
   if (y !== 0) p.set('hy', String(y));
   const k = clampInt(f.carSize, HERO_CAR_SIZE.min, HERO_CAR_SIZE.max, HERO_CAR_SIZE.def);
   if (k !== HERO_CAR_SIZE.def) p.set('hk', String(k));
-  if (f.layout === 'card' || f.layout === 'showroom') p.set('hl', f.layout);
+  // ADVISOR-START: a picked layout is always written, 'stage' too, so a page that STARTS on another
+  // layout (page_site.heroStart) keeps the seller's Big photo pick. heroImageUrl passes layoutSet false.
+  if (f.layout === 'card' || f.layout === 'showroom' || (f.layout === 'stage' && f.layoutSet)) p.set('hl', f.layout);
   if (cleanBrand(f.ringBrand)) p.set('hb', cleanBrand(f.ringBrand));
   if (f.car === 'none' || UUID.test(f.car || '')) p.set('hc', f.car);
   if (f.desk) { // all four, so their presence alone says "desktop is separate"
@@ -79,6 +80,14 @@ export function withHeroFrame(url, frame) {
 
 // The image's own URL (without the frame keys), for loading the file.
 export const heroImageUrl = (url) => withHeroFrame(url, { size: HERO_SIZE.def, x: 0, y: 0, car: 'auto', carSize: HERO_CAR_SIZE.def, layout: 'stage', ringBrand: '', desk: null });
+
+// ADVISOR-START: the layout shown. The hero link's own pick wins; with none, the page's starting
+// layout (page_site.heroStart, stamped at signup); else the Big photo.
+export function withStartLayout(frame, heroStart) {
+  const f = frame || heroFrame('');
+  if (f.layoutSet || (heroStart !== 'showroom' && heroStart !== 'card')) return f;
+  return { ...f, layout: heroStart };
+}
 
 // The numbers one screen uses: desktop's own set when it has one, else the phone's.
 export function heroFrameFor(frame, desktop) {

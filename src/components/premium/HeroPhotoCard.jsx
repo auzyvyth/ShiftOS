@@ -6,7 +6,8 @@ import { cutOutBackground, cutoutErrorText, isCutoutModelSaved, CUTOUT_MODEL_BYT
 import { prepareCutout, preparePlain, heroExt, heroErrorText } from '../../utils/heroPhoto';
 import { isSeeThroughPhoto, cdnImg } from '../../utils/img';
 import { checkSeeThrough } from '../../utils/seeThrough';
-import { heroFrame, heroFrameFor, withHeroFrame, heroImageUrl, HERO_SIZE, HERO_SHIFT, HERO_CAR_SIZE } from '../../utils/heroFrame';
+import { heroFrame, heroFrameFor, withStartLayout, withHeroFrame, heroImageUrl, HERO_SIZE, HERO_SHIFT, HERO_CAR_SIZE } from '../../utils/heroFrame';
+import { cleanSite } from '../../utils/pageSite';
 import DragSlider from '../studio/DragSlider';
 import PagePreviewFrame from './PagePreviewFrame';
 import { useRingCars, ringBrands, ringCarsFor } from '../agent/site/CarRing';
@@ -42,6 +43,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
   const [avatar, setAvatar] = useState(null);         // the round profile photo (the business card uses it)
   const [cover, setCover] = useState(null);           // the cover photo (the business card's top band)
   const [slug, setSlug] = useState(null);             // the page the preview frame shows
+  const [heroStart, setHeroStart] = useState(null);   // ADVISOR-START: the layout a new advisor's page starts on
 
   useEffect(() => {
     let off = false;
@@ -59,11 +61,13 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
   useEffect(() => {
     let off = false;
     isCutoutModelSaved().then((v) => { if (!off) setModelSaved(!!v); }).catch(() => {});
-    supabase.from('profiles').select('hero_url, avatar_url, cover_url, slug').eq('id', userId).maybeSingle().then(({ data, error: e }) => {
+    supabase.from('profiles').select('hero_url, avatar_url, cover_url, slug, page_site').eq('id', userId).maybeSingle().then(({ data, error: e }) => {
       if (off) return;
       if (e) { setNotReady(true); setSaved(null); return; }
       setSaved(data?.hero_url || null);
-      setFrame(heroFrame(data?.hero_url));
+      const start = cleanSite(data?.page_site).heroStart || null;
+      setHeroStart(start);
+      setFrame(withStartLayout(heroFrame(data?.hero_url), start));
       setAvatar(data?.avatar_url || null);
       setCover(data?.cover_url || null);
       setSlug(data?.slug || null);
@@ -141,7 +145,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
   };
 
   // Only the size / position / car changed: same file, new settings on its URL.
-  const savedFrame = heroFrame(saved);
+  const savedFrame = withStartLayout(heroFrame(saved), heroStart);
   const frameDirty = !!saved && !preview && JSON.stringify(savedFrame) !== JSON.stringify(frame);
   const saveFrame = async () => {
     setError(null);
@@ -196,7 +200,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
         {[['stage', 'Big photo', 'You on the dark band, a car in front'], ['card', 'Business card', 'Your cars spin on top, round photo'], ['showroom', 'Showroom', 'One of your cars big, its price and facts']].map(([k, t, d]) => {
           const on = frame.layout === k;
           return (
-            <button key={k} type="button" role="radio" aria-checked={on} onClick={() => setFrame((f) => ({ ...f, layout: k }))}
+            <button key={k} type="button" role="radio" aria-checked={on} onClick={() => setFrame((f) => ({ ...f, layout: k, layoutSet: true }))}
               disabled={k !== 'stage' && !saved && !preview}
               style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 12, border: 'none', fontFamily: 'inherit', cursor: 'pointer',
                 background: on ? PD.text : PD.hover, color: on ? (PD.canvas || '#0b0c0f') : PD.text, opacity: k !== 'stage' && !saved && !preview ? 0.5 : 1 }}>
