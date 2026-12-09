@@ -352,6 +352,11 @@ black, hard-cut red chapter card at every topic change, real app footage only, R
 folder holds both ads' source and is the template; reuse it. The finished MP4s are NOT in main/staging
 (66 MB in a public repo's history): they live on branch `ccr-b7b37fd0-l5oo8c`, `final/`. New rules go into those files, not here.
 
+## Voice — `docs/VOICE.md` (owner, 2026-12-09: "it sounds like a bot")
+Every word a buyer or seller reads (assistant, push, pop-ups, WhatsApp drafts, emails) follows `docs/VOICE.md`, calibrated
+on the owner's own chats: honorific or no pronoun (never `anda`), `ya` as the softener, short forms, English mixed in the way
+sellers talk, answer first then a question. Read it before writing copy. Never paste a customer's chat into the repo.
+
 ## Feature index — `docs/FEATURES.md` (added 2026-11-29)
 One table per area of what shipped 22-29 Nov 2026 (Assistant, surveys, posters, costs, chassis rule, signup wizard, LANG-1,
 PAGE-DARK...) with the files and the one rule that bites. **When you ship or change a feature, add or edit its row in the same commit**;
