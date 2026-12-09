@@ -5937,6 +5937,23 @@
       "trustBudget": "Know your budget",
       "trustBudgetSub": "Quick monthly estimate",
       "guides": "Car guides & articles"
+    },
+    "feat": {
+      "pill": "Drevo featured",
+      "h": "Explore Your Favourite Brand",
+      "sub": "Find new cars from Malaysia's top brands, and talk to a sales advisor directly.",
+      "from": "From {{price}}",
+      "advisors_one": "Sales Advisor",
+      "advisors_other": "Sales Advisors",
+      "models_one": "Model",
+      "models_other": "Models",
+      "explore": "Explore {{brand}}",
+      "b1t": "Compare Easily",
+      "b1d": "Every model and variant in one place",
+      "b2t": "Official Prices",
+      "b2d": "As set by each brand",
+      "b3t": "Enquire Instantly",
+      "b3d": "Get in touch directly"
     }
   },
   "adv": {

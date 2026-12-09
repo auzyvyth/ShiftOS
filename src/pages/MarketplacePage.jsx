@@ -12,7 +12,7 @@ import ShowroomCard, { ShowroomCardSkeleton } from '@/components/ShowroomCard';
 import MarketplaceHeader from '../components/MarketplaceHeader';
 import GoogleOneTapSlot from '../components/GoogleOneTapSlot';
 import { useCTAContext } from '../hooks/useCTAContext';
-import { supabase, publicClient } from '../supabaseClient';
+import { supabase, publicClient, SUPABASE_URL } from '../supabaseClient';
 import { trackEvent } from '../utils/analytics';
 import { visitSource } from '../utils/refTracking';
 import { chassisSearch } from '../utils/chassisCodes';
@@ -26,6 +26,8 @@ import '../components/marketplace/home.css';
 import { useViewProgress } from '../hooks/useViewProgress';
 import { clearCarProgress } from '../utils/viewProgress';
 import NewCarPicker, { NEW_CAR_PICKER_CSS } from '../components/marketplace/NewCarPicker';
+import BrandFeature from '../components/marketplace/BrandFeature';
+import { brandFeatureCards } from '../utils/brandFeature';
 import { liveNewCarBrands } from '../utils/newCars';
 import SkeletonCard from '../components/ui/SkeletonCard';
 import useMarketplaceStats from '../hooks/useMarketplaceStats';
@@ -203,6 +205,8 @@ export default function MarketplacePage() {
   // loaded, and the New tab only renders once it has a brand (an entry point
   // over an empty view is a dead end).
   const [newBrands, setNewBrands] = useState([]);
+  // "Explore your favourite brand" cards (BRAND-FEATURE), counted from the SAME read.
+  const [featureCards, setFeatureCards] = useState([]);
 
   useEffect(() => {
     // On a failed or timed-out read, fill the row from the device's saved copy
@@ -224,12 +228,16 @@ export default function MarketplacePage() {
     // Three short columns over the live model cards; the picker groups them.
     withTimeout(
       publicClient.from('public_car_listings')
-        .select('brand,model,selling_price,images')
+        .select('brand,model,selling_price,images,dealer_id,assigned_to')
         .in('status', ['available', 'reserved'])
         .eq('is_model_card', true)
         .limit(500),
     )
-      .then(({ data, error: err }) => { if (!err) setNewBrands(liveNewCarBrands(data)); })
+      .then(({ data, error: err }) => {
+        if (err) return;
+        setNewBrands(liveNewCarBrands(data));
+        setFeatureCards(brandFeatureCards(data, SUPABASE_URL));
+      })
       .catch(() => {});
   }, []);
 
@@ -968,6 +976,11 @@ export default function MarketplacePage() {
             <PopularModels />
           </div>
         </section>
+
+        {/* Brand cards (BRAND-FEATURE, owner 2026-12-09): right under the search + quick filters,
+            above the car rows, so a new-car buyer sees them without scrolling past used stock and
+            each brand hub gets a link from the home page. Hidden until a brand has a live advisor. */}
+        <BrandFeature cards={featureCards} />
 
         {/* No seam accent here any more. That red line existed only to soften the
             hard cut where a near-black hero met the light body — with the fold

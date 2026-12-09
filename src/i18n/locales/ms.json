@@ -5946,6 +5946,23 @@
       "trustBudget": "Ketahui Bajet Anda",
       "trustBudgetSub": "Anggaran ansuran mudah",
       "guides": "Panduan & Artikel Automotif"
+    },
+    "feat": {
+      "pill": "Pilihan Drevo",
+      "h": "Terokai Jenama Kegemaran Anda",
+      "sub": "Cari kereta baharu dari jenama utama Malaysia, dan berbual terus dengan penasihat jualan.",
+      "from": "Dari {{price}}",
+      "advisors_one": "Penasihat Jualan",
+      "advisors_other": "Penasihat Jualan",
+      "models_one": "Model",
+      "models_other": "Model",
+      "explore": "Terokai {{brand}}",
+      "b1t": "Banding Dengan Mudah",
+      "b1d": "Semua model dan varian di satu tempat",
+      "b2t": "Harga Rasmi",
+      "b2d": "Seperti ditetapkan oleh setiap jenama",
+      "b3t": "Tanya Serta-merta",
+      "b3d": "Hubungi terus"
     }
   },
   "adv": {
