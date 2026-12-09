@@ -26,10 +26,10 @@ const BTN = { contact: { x: 110, y: 807.5 }, wa: { x: 195, y: 642 } };
 
 const COPY = {
   ms: {
-    h1: ['Siapa dapat', '*customer ni?*'],
+    h1: ['Siapa dapat', '*pembeli ni?*'],
     h2: ['Dia nampak kereta,', '*terus WhatsApp.*'],
-    h3: ['Jangan bagi nombor.', '*Bagi link.*'],
-    post: 'Ada tak yang jual Alphard? Cari bawah RM300k, tahun 2023 ke atas. Kalau ada komen.',
+    h3: ['Jangan bagi nombor.', '*Bagi pautan.*'],
+    post: 'Ada tak yang jual Alphard? Cari bawah RM300k, tahun 2023 ke atas. Kalau ada, komen ya.',
     replyTitle: 'Balas', views: '32 tontonan', community: 'Kereta Malaysia', member: 'Ahli Kereta Malaysia',
     r1: `Hi. Ada. Boleh wasap ya. ${NUMBER}`,
     steps: 'Buka WhatsApp. Taip 10 nombor. Tanya ada stok apa.',
@@ -37,8 +37,8 @@ const COPY = {
     og: '2025 Toyota Alphard Z dijual di Kuala Lumpur — RM 295,000 | Drevo',
     ago: ['2h', '2h', 'baru'],
     online: 'dalam talian', composer: ['Mesej dah siap.', 'Tekan hantar.'],
-    fine: 'Thread contoh. Page kereta dan mesej sebenar dari Drevo.',
-    cta: { cta1: 'Buat link anda', cta2: 'percuma.', cta3: 'Drevo Lite: page sendiri, sampai 10 kereta. Tak perlu kad kredit.' },
+    fine: 'Thread contoh. Halaman kereta dan mesej ni betul-betul dari Drevo.',
+    cta: { cta1: 'Pautan sendiri,', cta2: 'percuma.', cta3: 'Drevo Lite: halaman sendiri, sampai 10 kereta. Tak perlu kad kredit.', tag: 'Tag kawan yang jual kereta' },
   },
   en: {
     h1: ['Who gets', '*this buyer?*'],
@@ -52,8 +52,8 @@ const COPY = {
     og: '2025 Toyota Alphard Z dijual di Kuala Lumpur — RM 295,000 | Drevo',
     ago: ['2h', '1h', 'now'],
     online: 'online', composer: ['Message already written.', 'Just send.'],
-    fine: "Sample thread. The car page and message are Drevo's real ones.",
-    cta: { cta1: 'Get your link', cta2: 'free.', cta3: 'Drevo Lite: your own page, up to 10 cars. No credit card needed.' },
+    fine: "Sample thread. The car page and message are really from Drevo.",
+    cta: { cta1: 'Get your link,', cta2: 'free.', cta3: 'Drevo Lite: your own page, up to 10 cars. No credit card needed.', tag: 'Tag a friend who sells cars' },
   },
 };
 

@@ -71,3 +71,8 @@ Stills of the 5 key moments in BM and EN (contact sheet in `final/`), with the p
 - The tap opens the LIVE car page (captured from drevo.my, both languages), then Contact, the real "Contact the seller" sheet, WhatsApp.
 - The chat shows the message the car page builds since WA-NOFORM (no name form): "Hi, I'm interested in the Toyota Alphard Z listed at RM 295,000. Found on Drevo: <link>?e=<code>". The code is a sample of the real format.
 - Scene is 11.6 s, ad 15.35 s. Open: the live page's Contact button and sheet are in English in the BM cut (that is the app today). The prefilled message is English in both cuts.
+
+## Round 4: copy checked against docs/VOICE.md (on staging)
+- BM headlines: "customer" -> "pembeli", "link" -> "pautan", end card "Pautan sendiri, percuma." (no `anda`, no "page").
+- End-card tag line is this ad's own: "Tag kawan yang jual kereta" / "Tag a friend who sells cars" (the shared one said "Tag kawan SA anda").
+- Thread characters (buyer, Seller 1, premiummotors) keep chat Malay: they are people, not Drevo's system voice.
