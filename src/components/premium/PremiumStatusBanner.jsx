@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import PremiumPayBox from "./PremiumPayBox";
+import RenewSheet from "./RenewSheet";
 import { PLAN_CONFIG } from "../../utils/planConfig";
 
 // Two quiet one-line banners around a standalone seller's paid-through date
@@ -9,7 +10,10 @@ import { PLAN_CONFIG } from "../../utils/planConfig";
 // not annoying". So: one line, no modal, no colour until the last 3 days, and
 // the close button hides it until tomorrow. The DB sends two pushes on top of
 // this (sweep_premium_lapses: 3 days before, and on the day it ends).
-//   PremiumDueBanner   - on Premium, from 7 days before the date.
+//   PremiumDueBanner   - on Premium, from 7 days before the date. In the LAST 3
+//                        days its Renew opens the renewal pop-up (RenewSheet),
+//                        which also opens by itself once a day, and never again
+//                        for this end date after the seller says No.
 //   PremiumEndedBanner - on Lite, after the date, while cars are locked or for
 //                        14 days after it ended.
 // Dark seller-panel surface.
@@ -73,49 +77,65 @@ const closeBtn = {
   cursor: "pointer", flexShrink: 0,
 };
 
+// The renewal pop-up opens by itself at most once a day, and never again for
+// this end date once the seller answered No (owner, 2026-12-09: "only pop up
+// when it's 3 days from expiry").
+const renewSeenKey = (id) => `xd_renew_seen_${id}`;
+const renewNoKey = (id, end) => `xd_renew_no_${id}_${end.toISOString().slice(0, 10)}`;
+function readLS(k) { try { return localStorage.getItem(k); } catch { return null; } }
+function writeLS(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } }
+
 export function PremiumDueBanner({ profile, listings }) {
   const { t, i18n } = useTranslation();
-  // null = not touched yet: in the last 3 days the QR starts OPEN (owner,
-  // 2026-12-09: "show my QR"), before that it starts closed.
-  const [openPick, setOpen] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [sheet, setSheet] = useState(false);
   const [hidden, hide] = useDismissedToday(`xd_premium_due_${profile?.id}`);
   const end = datedSolo(profile);
-  if (!end || hidden) return null;
-  const left = end.getTime() - Date.now();
+  const left = end ? end.getTime() - Date.now() : 0;
+  const soon = !!end && left > 0 && left <= 3 * DAY;
+
+  useEffect(() => {
+    if (!soon || !profile?.id) return;
+    if (readLS(renewNoKey(profile.id, end))) return;
+    if (readLS(renewSeenKey(profile.id)) === todayKey()) return;
+    writeLS(renewSeenKey(profile.id), todayKey());
+    setSheet(true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [soon, profile?.id, end?.getTime()]);
+
+  if (!end) return null;
   if (left <= 0 || left > 7 * DAY) return null;
 
   const days = Math.max(1, Math.ceil(left / DAY));
-  const soon = days <= 3;
-  const open = openPick ?? soon;
   const date = fmtDate(end, i18n.language);
-  // What they lose, only what is TRUE for them: the cars the lapse will hide,
-  // else the Premium tools. No invented numbers (no leads, views or money).
-  const { live, hidden: toHide, cap } = carsHiddenOnLite(listings);
-  const loss = !soon ? ""
-    : toHide > 0 ? t("premiumLapse.lossCars", { count: toHide, live, cap, date })
-    : t("premiumLapse.lossTools");
+  const { hidden: toHide, cap } = carsHiddenOnLite(listings);
+  const renewSheet = soon && (
+    <RenewSheet open={sheet} onClose={() => setSheet(false)} profile={profile} end={end} daysLeft={days}
+      carsHidden={toHide} cap={cap} onDeclined={() => writeLS(renewNoKey(profile.id, end), "1")} />
+  );
+  if (hidden) return renewSheet || null;
   return (
     <div style={{ margin: "0 0 12px" }}>
       <div style={{ ...shell, margin: 0 }}>
-        {soon && <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#f59e0b", flexShrink: 0 }} />}
+        {soon && <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#dc2626", flexShrink: 0 }} />}
         <p style={textStyle}>
           {soon
             ? t("premiumLapse.dueSoon", { count: days, date })
             : t("premiumLapse.paidUntil", { date })}
         </p>
-        <button type="button" style={linkBtn} onClick={() => setOpen(!open)}>
+        <button type="button" style={linkBtn} onClick={() => (soon ? setSheet(true) : setOpen(!open))}>
           {open ? t("premiumLapse.hide") : t("premiumLapse.renew")}
         </button>
         <button type="button" style={closeBtn} onClick={hide} aria-label={t("premiumLapse.close")}>
           <X size={14} />
         </button>
       </div>
-      {open && (
+      {open && !soon && (
         <div style={{ marginTop: 8, padding: 14, borderRadius: 10, background: "#0d1117", border: "1px solid rgba(255,255,255,0.07)" }}>
-          {loss && <p style={{ margin: "0 0 10px", fontSize: 13, color: "#fca5a5", fontWeight: 600, lineHeight: 1.5 }}>{loss}</p>}
           <PremiumPayBox profile={profile} />
         </div>
       )}
+      {renewSheet}
     </div>
   );
 }

@@ -41,7 +41,7 @@ import { LITE_POSTERS_PER_MONTH } from './loanPoster.js';
 // insurance) is the first Premium line.
 // No AI line (owner, 2026-10-28: "we don't have that yet"). Do not list an AI
 // feature here until it ships for sellers.
-const SALESMAN_PREMIUM_FEATURE_LINES = [
+export const SALESMAN_PREMIUM_FEATURE_LINES = [
   { group: 'live', en: 'Full Live presentation: Budget + Viewer, Docs, totals, salary guide', ms: 'Live presentation penuh: Bajet + Penonton, Dokumen, jumlah bayaran, panduan gaji' },
   { group: 'dash', en: 'Assistant: bookings to confirm, buyers waiting and quiet cars in one feed', ms: 'Pembantu: booking nak disahkan, pembeli menunggu dan kereta senyap dalam satu feed' },
   { group: 'dash', en: '"This week" call list + drafted follow-ups', ms: 'Senarai call "Minggu ini" + mesej follow up siap ditulis' },

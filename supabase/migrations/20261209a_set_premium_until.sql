@@ -246,4 +246,27 @@ begin
 end;
 $function$;
 
+-- Founding spots for the renewal pop-up (RenewSheet, owner 2026-12-09): the red
+-- bars show how many of the 10 founder spots are taken. COUNTS ONLY: who paid
+-- never leaves the database. A founder = a standalone seller with at least one
+-- payment that was not voided. 10 = PLAN_CONFIG.salesman_full.foundingSpots.
+-- Signed-in users only (a seller is signed in when the pop-up shows).
+create or replace function public.premium_founding_spots()
+returns table (taken integer, spots_left integer)
+language sql
+stable
+security definer
+set search_path to 'public', 'pg_temp'
+as $function$
+  with f as (
+    select count(distinct sp.user_id)::int as n
+    from subscription_payments sp
+    join profiles p on p.id = sp.user_id
+    where sp.voided_at is null and p.role = 'salesman' and p.dealer_id is null
+  )
+  select least(n, 10), greatest(10 - n, 0) from f;
+$function$;
+revoke all on function public.premium_founding_spots() from public, anon;
+grant execute on function public.premium_founding_spots() to authenticated;
+
 commit;

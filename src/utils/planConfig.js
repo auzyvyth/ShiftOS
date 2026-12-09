@@ -14,14 +14,24 @@ export const PLAN_CONFIG = {
     label: 'Salesman Premium',
     // What a seller is CHARGED today: the founding price (owner, 2026-11-03).
     price: 35,
-    // The price after the founding spots are gone. Shown as the FUTURE price
-    // ("then RM49"), never as a struck-through "was" price: nobody has paid it,
-    // and a fake reference price is a misleading price indication (Trade
-    // Descriptions Act 2011 s.14). Founders keep `price` while they stay subscribed.
+    // The STANDARD price, and the price after the founding spots are gone.
+    // Founders keep `price` while they stay subscribed. The renewal pop-up
+    // (RenewSheet, owner 2026-12-09: "use the standard price but cut it out")
+    // shows it crossed out next to the founder price, ALWAYS labelled
+    // "standard", never "was". Unverified risk: a crossed-out price nobody has
+    // paid can be a misleading price indication (Trade Descriptions Act 2011
+    // s.14); it goes away once sellers really pay RM49.
     listPrice: 49,
     foundingSpots: 10,
     // Paid once a year (owner, 2026-11-03): about two months free at the founding price.
     yearlyPrice: 390,
+    // Renewal plans (owner, 2026-12-09). Founding: RM35 x 6 = RM210 for 6 months.
+    // After the founding spots are gone: 6 months RM264 (RM44/mo), 1 year RM490
+    // (2 months free) so paying upfront still saves something. Pure rules:
+    // src/utils/renewPlans.js (npm run test:renewplans).
+    sixMonthPrice: 210,
+    standardSixMonthPrice: 264,
+    standardYearlyPrice: 490,
     // "Done for you" (owner, 2026-11-03): Premium plus the owner setting the seller up by
     // hand. Not a separate plan in the DB: it is a Premium payment of this amount.
     doneForYouPrice: 99,
