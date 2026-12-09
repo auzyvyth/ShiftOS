@@ -1629,9 +1629,9 @@ Buyers message sellers inside ShiftOS (not WhatsApp). Built 2026-08-23.
   row inside the chooser, not another button. `CarDetailPage` has TWO CTA blocks
   (mobile card and desktop sidebar) and both pass the same props — change one,
   change the other or the layouts drift. WhatsApp is handed in as `onWhatsApp`
-  and closes the sheet before it runs (overlay rule 3); it opens the enquiry
-  modal, and the real `wa.me` deep link still fires synchronously inside
-  `handleEnquirySubmit`, so nothing here is exposed to a popup blocker.
+  and closes the sheet before it runs (overlay rule 3). Since 2026-12-09 there is NO
+  enquiry form (WA-NOFORM, docs/FEATURES.md): the WhatsApp link opens synchronously
+  inside `handleEnquirySubmit`, so nothing here is exposed to a popup blocker.
 
 ### "Find me" posts (FINDME-1) — a chat can hang off a POST, not a car
 Buyers post the car they want; approved sellers answer "I have it". Migration
