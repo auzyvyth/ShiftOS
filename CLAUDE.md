@@ -2599,8 +2599,12 @@ and mini-page link. Built in answer to SA Studio X (IDEA-18).
   Image loading shared with the calculator's quotation poster: `src/utils/posterImage.js`.
 - A flat rate is converted PER TENURE (`eirForTenure`); never feed it raw. A missing or
   impossible number = no poster, never a guess.
-- No "full loan" line and no insurance folded into the loan (owner can revisit): a
-  no-deposit figure is how prices get inflated on paper.
+- No "full loan" line: a no-deposit figure is how prices get inflated on paper.
+- **Rebate + insurance are OPTIONAL boxes (owner, 2026-12-09, for new-car advisors).** Same rule as Live:
+  loan = price - rebate + insurance - deposit (`loanPosterNumbers`), each printed as ITS OWN line, never a
+  crossed-out price; blank = the poster as before. The rebate starts from Live's saved one for that car
+  (`xd_live_rebates`, read only); Live's insurance box is NOT shared (it is the premium before NCD).
+  The Moving poster does not take them yet.
 - Quota is server side: `claim_loan_poster(listing)` (migrations `20261016b`, `20261018b`, `20261102a`). Lite = 4 CARS a
   month (Malaysia time); the same car again that month is free. Premium + dealer-linked =
   unlimited via `salesman_has_full_page`. It refuses a car the seller cannot sell. The

@@ -9,6 +9,7 @@ import { defaultDeposit, loanPosterNumbers, LITE_POSTERS_PER_MONTH } from '../..
 import { renderPoster } from '../poster/renderCarPoster';
 import { loadImg } from '../../utils/posterImage';
 import { SITE_URL } from '../../config/site';
+import { motorPremium } from '../../utils/motorInsurance';
 
 // NEWS-3 (owner, 2026-12-09): the once-per-account Loan poster pop-up, built like
 // the Moving poster one (NEWS-2). LITE ONLY: Premium already gets the 4-step Loan
@@ -27,8 +28,13 @@ const SEEN_KEY = 'news_loan_poster_lite';
 const MOTION_SEEN_KEY = 'news_motion_poster_lite';
 const EXAMPLE_CAR = {
   id: 'example-s70rs', brand: 'Proton', model: 'S70 RS', variant: '1.5TD Sportline', year: 2026,
-  condition: 'new', selling_price: 84800, images: ['/news/loan-poster-s70rs-white.webp'],
+  condition: 'new', selling_price: 84800, images: ['/news/loan-poster-s70rs-white.webp'], engine_cc: 1499,
 };
+// The optional lines, shown on the example so sellers see they exist. The rebate is an
+// EXAMPLE figure (no promo is stored anywhere); the insurance is the app's one formula
+// (motorInsurance.js) for this car in the Peninsular with no NCD, not a typed guess.
+const EXAMPLE_REBATE = 2000;
+const exampleInsurance = (car) => motorPremium({ sumInsured: car.selling_price, cc: car.engine_cc, ncd: 0, region: 'west' })?.total || 0;
 
 export default function LoanPosterNews({ userId, profile, hasCar, blocked, onShowMe, onOpenChange }) {
   const { t, i18n } = useTranslation();
@@ -73,7 +79,10 @@ export default function LoanPosterNews({ userId, profile, hasCar, blocked, onSho
     if (!open || !canvasRef.current) return;
     const car = EXAMPLE_CAR;
     const price = car.selling_price;
-    const numbers = loanPosterNumbers({ price, deposit: defaultDeposit(price), rate: DEFAULT_EIR, basis: 'eir' });
+    const numbers = loanPosterNumbers({
+      price, rebate: EXAMPLE_REBATE, insurance: exampleInsurance(car),
+      deposit: defaultDeposit(price - EXAMPLE_REBATE), rate: DEFAULT_EIR, basis: 'eir',
+    });
     if (!numbers.ok) return;
     const pageUrl = profile?.slug ? `${SITE_URL}/s/${profile.slug}` : null;
     loadImg(car.images[0])
