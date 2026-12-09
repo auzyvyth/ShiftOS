@@ -26,6 +26,7 @@ import { hubPath as brandHubPath, hubModels as brandHubModels, hubGroups as bran
 import { SITE_URL, ROOT_DOMAIN, storefrontSubdomain } from "../src/config/site.js";
 import { dealerSchema } from "../src/utils/dealerSchema.js";
 import { OG_IMAGES } from "../src/config/ogImages.js";
+import { markedPhotoUrl } from "../src/utils/photoMark.js";
 import { carSeoCopy, CAR_SEO_DEFAULT_LANG } from "../src/config/carSeoCopy.js";
 import { dealerShareImage } from "../src/utils/dealerShareImage.js";
 import { SOURCE_WORDS, carTitle as storyCar, monthLabel as storyMonth, storyHeadline } from "../src/utils/storyRules.js";
@@ -615,7 +616,9 @@ function buildCarHtml(car, dealer, canonical, baseUrl, carBase, crumbs = null, h
     // "dijual di <state>" / "for sale in <state>": the words a buyer types.
     title: C.title({ name, state: (car.state || "").trim(), price: priceFormatted }),
     description: C.description({ name, price: Number(car.selling_price) > 0 ? priceFormatted : C.enquireText, specs, feats, location, hidden: !(Number(car.selling_price) > 0) }),
-    canonical: canonicalTo || canonical, ogUrl: canonical, image,
+    // PHOTO-MARK: the share preview shows the dealer's logo + the faint Drevo mark
+    // (src/utils/photoMark.js); the page's own <img>s stay the original photos.
+    canonical: canonicalTo || canonical, ogUrl: canonical, image: markedPhotoUrl(car, car.images?.[0], 1200, { jpg: true }) || image,
     extraHead: `\n  <meta property="og:locale" content="${C.ogLocale}" />\n  <meta property="og:locale:alternate" content="${E.ogLocale}" />`,
     jsonLd: [
       buildCarSchema(car, dealer, canonical, feats, chassis, L),

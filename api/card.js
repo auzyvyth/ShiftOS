@@ -7,11 +7,13 @@
 //   /api/agent-card?slug=   -> kind=agent   (link preview of a seller's page)
 //   /api/dealer-card?sub=   -> kind=dealer  (link preview of a dealer storefront)
 //   /api/post-photo?car=&i= -> kind=post    (watermarked photo for Drevo's own social posts)
+//   /api/photo-mark?car=&i=&w= -> kind=mark (car-page photo with the dealer logo + faint Drevo mark)
 // Each is imported only when asked for, so a request loads one set of fonts and images.
 const KINDS = {
   agent: () => import('./_cards/agent.js'),
   dealer: () => import('./_cards/dealer.js'),
   post: () => import('./_cards/post.js'),
+  mark: () => import('./_cards/mark.js'),
 };
 
 export default async function handler(req, res) {
