@@ -256,8 +256,8 @@ const PhoneDemo = ({ lang }) => {
   const wa = { ...pt(BTN.wa.x, BTN.wa.y), w: BTN.wa.w * K, h: BTN.wa.h * K };
   const C_ZOOM = { s: 1.15, fx: 480, fy: contact.y, tx: 480, ty: 1250 };
   const cam = camAt(t, [
-    [0, ID], [T.in1, ID], [T.in1 + 0.25, zoomOn(geo && geo.r1, 1.45)], [T.out1, zoomOn(geo && geo.r1, 1.45)], [T.out1 + 0.25, ID],
-    [T.in2, ID], [T.in2 + 0.25, zoomOn(geo && geo.r2, 1.2, 1060)], [T.out2, zoomOn(geo && geo.r2, 1.2, 1060)], [T.out2 + 0.25, ID],
+    [0, ID], [T.in1, ID], [T.in1 + 0.35, zoomOn(geo && geo.r1, 1.45)], [T.out1, zoomOn(geo && geo.r1, 1.45)], [T.out1 + 0.35, ID],
+    [T.in2, ID], [T.in2 + 0.35, zoomOn(geo && geo.r2, 1.2, 1060)], [T.out2, zoomOn(geo && geo.r2, 1.2, 1060)], [T.out2 + 0.35, ID],
     [T.zoom, ID], [T.zoom + 0.5, C_ZOOM], [T.chat, C_ZOOM], [T.chat + 0.35, ID],
   ]);
   const ring1 = interpolate(t, [T.hA, T.hA + 0.3, T.out1, T.out1 + 0.25], [0, 1, 1, 0], clamp);

@@ -25,8 +25,8 @@ for (const lang of ['ms', 'en']) {
   e(B.r1, 'ding', { g: 0.35 });                                    // Seller 1's number arrives
   e(B.hA, 'softdown');                                             // the number is ringed: "uh-oh", over in ~0.6 s
   e(B.r2, 'softup');                                               // the link arrives
-  e(B.in1 + 0.25, 'softdown', { g: 0.8 });                         // camera has settled on Seller 1
-  e(B.in2 + 0.25, 'softup', { g: 0.9 });                           // camera has settled on the Drevo reply
+  e(B.in1 + 0.35, 'softdown', { g: 0.8 });                         // camera has settled on Seller 1
+  e(B.in2 + 0.35, 'softup', { g: 0.9 });                           // camera has settled on the Drevo reply
   e(B.pick, 'softup', { big: true });                              // the link wins
   e(B.tapPrev, 'tap');
   e(B.swap, 'pop', { g: 0.35 });                                   // the car page opens
