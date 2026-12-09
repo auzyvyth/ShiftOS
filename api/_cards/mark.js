@@ -80,6 +80,8 @@ async function rpc(name, body) {
   return res;
 }
 
+const LOGO_ONLY_ON_FIRST = true;
+
 async function getLogoUrl(car) {
   if (!car?.slug) return null;
   try {
@@ -181,7 +183,9 @@ export default async function handler(req, res) {
     res.status(404).send('not found');
     return;
   }
-  const [photo, logoUrl] = await Promise.all([fetchBuf(url, OWN_PHOTO), getLogoUrl(car)]);
+  // The faint Drevo mark goes on every photo; the dealer / seller logo ONLY on the first
+  // (owner, 2026-12-09: "when people land they don't want to see 5 logos in the same section").
+  const [photo, logoUrl] = await Promise.all([fetchBuf(url, OWN_PHOTO), i === 0 || !LOGO_ONLY_ON_FIRST ? getLogoUrl(car) : null]);
   if (!photo) {
     res.status(404).send('not found');
     return;

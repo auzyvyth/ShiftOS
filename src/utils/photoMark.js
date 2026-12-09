@@ -9,8 +9,9 @@
 //
 // ONE rule, shared by the car page (CarDetailPage.jsx) and the crawler page
 // (api/og.js, the WhatsApp / Facebook preview): change it here, both follow.
-// Not used on listing cards or thumbnails (owner's pick: car page + shares only),
-// and only on the car's first photo (MARK_FIRST_ONLY).
+// Not used on listing cards or thumbnails (owner's pick: car page + shares only).
+// The faint Drevo mark goes on EVERY photo; the dealer / seller logo only on the
+// first one (api/_cards/mark.js, LOGO_ONLY_ON_FIRST).
 import { SITE_URL } from "../config/site.js";
 
 // Widths the endpoint draws. Anything else is snapped up to the next one, so the
@@ -39,17 +40,10 @@ function fingerprint(s) {
 // The photo's position in the car's OWN photo list, or -1 when it cannot be
 // branded: new-car catalogue cards (stock photos, owner 2026-12-09: keep clean),
 // a photo not in our bucket, a car with no slug, or past the 20th photo.
-// ONLY the primary (first) photo is branded (owner, 2026-12-09: "when people land
-// they don't want to see 5 logos in the same section"). The desktop gallery shows
-// five photos at once; the other four stay clean. Same in the phone slider and the
-// full-screen view, so the rule is simply "photo 1".
-export const MARK_FIRST_ONLY = true;
-
 export function markIndex(car, url) {
   if (!car || !car.slug || car.is_model_card) return -1;
   if (typeof url !== "string" || !OWN_PHOTO.test(url)) return -1;
   const i = Array.isArray(car.images) ? car.images.indexOf(url) : -1;
-  if (MARK_FIRST_ONLY && i !== 0) return -1;
   return i >= 0 && i < MARK_MAX_PHOTOS ? i : -1;
 }
 
