@@ -3476,6 +3476,14 @@
     "couldnTStartYourFree": "Couldn't start your free trial. Try again.",
     "duitnowPaymentQr": "DuitNow payment QR"
   },
+  "loanNews": {
+    "eyebrow": "Free on Lite",
+    "title": "Did you know?",
+    "body": "Your car can be a loan poster: the monthly instalment for 9, 7 and 5 years, worked out for you, ready to post or send to a buyer. Free for {{n}} cars every month.",
+    "show": "Show me",
+    "later": "Maybe later",
+    "close": "Close"
+  },
   "lookNews": {
     "couldnTStartYourFree": "Couldn't start your free trial. Try again.",
     "close": "Close"

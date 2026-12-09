@@ -3493,6 +3493,14 @@
     "couldnTStartYourFree": "Tak dapat mulakan percubaan percuma anda. Cuba lagi.",
     "duitnowPaymentQr": "QR bayaran DuitNow"
   },
+  "loanNews": {
+    "eyebrow": "Percuma dalam Lite",
+    "title": "Tahukah anda?",
+    "body": "Kereta anda boleh jadi poster loan: ansuran bulanan untuk 9, 7 dan 5 tahun, siap dikira, sedia untuk dipost atau dihantar kepada pembeli. Percuma untuk {{n}} kereta setiap bulan.",
+    "show": "Tunjukkan saya",
+    "later": "Nanti dulu",
+    "close": "Tutup"
+  },
   "lookNews": {
     "couldnTStartYourFree": "Tak dapat mulakan percubaan percuma anda. Cuba lagi.",
     "close": "Tutup"

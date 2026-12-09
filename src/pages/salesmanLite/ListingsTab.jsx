@@ -327,7 +327,7 @@ export default function ListingsTab({
                     )}
 
                     <div style={{ position: "relative", flexShrink: 0 }}>
-                      <button onClick={(e) => { e.stopPropagation(); setActionMenuCarId(actionMenuCarId === car.id ? null : car.id); setConfirmDeleteId(null); }}
+                      <button data-tour-id="lst-more" onClick={(e) => { e.stopPropagation(); setActionMenuCarId(actionMenuCarId === car.id ? null : car.id); setConfirmDeleteId(null); }}
                         title={t("salesmanLite.lt.moreActions")} aria-label={t("salesmanLite.lt.moreActions")}
                         style={{ width: 36, height: 36, borderRadius: P.radius.row, background: P.raised, border: "none", color: P.textSec, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, letterSpacing: 1 }}>
                         ···
@@ -338,7 +338,7 @@ export default function ListingsTab({
                             <>
                               <button onClick={() => { onBrief(car); setActionMenuCarId(null); }} style={menuItem}><FileText size={13} /> {t("salesmanLite.lt.brief")}</button>
                               {/* Loan poster: free on Lite for 4 cars a month (claim_loan_poster). */}
-                              <button onClick={() => { onPoster(car); setActionMenuCarId(null); }} style={menuItem}><Calculator size={13} /> {t("salesmanLite.lt.loanPoster")}</button>
+                              <button data-tour-id="lst-poster" onClick={() => { onPoster(car); setActionMenuCarId(null); }} style={menuItem}><Calculator size={13} /> {t("salesmanLite.lt.loanPoster")}</button>
                               {/* Moving poster (IDEA-29) is Premium: shown locked, the tap goes to the one upgrade screen. */}
                               <button className="lk-prem-in" onClick={() => { setActionMenuCarId(null); onPremium(); }} style={{ ...menuItem, color: P.text }}>
                                 <Play size={13} />

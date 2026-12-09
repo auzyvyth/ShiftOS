@@ -8,11 +8,19 @@ import { useModalHistory } from '../../hooks/useModalHistory';
 // from the screen: the furthest target that exists wins, so closing the menu or
 // the sheet steps back by itself. The ring ignores taps: the seller taps the
 // real button.
-const STEPS = [
-  { target: '[data-tour-id="motion-download"]', n: 3 },
-  { target: '[data-tour-id="lst-motion"]', n: 2 },
-  { target: '[data-tour-id="lst-more"]', n: 1 },
-];
+// kind="loan" (NEWS-3, Lite) walks the Loan poster the same way; one engine for both.
+const STEPS_BY_KIND = {
+  motion: [
+    { target: '[data-tour-id="motion-download"]', n: 3 },
+    { target: '[data-tour-id="lst-motion"]', n: 2 },
+    { target: '[data-tour-id="lst-more"]', n: 1 },
+  ],
+  loan: [
+    { target: '[data-tour-id="poster-download"]', n: 3 },
+    { target: '[data-tour-id="lst-poster"]', n: 2 },
+    { target: '[data-tour-id="lst-more"]', n: 1 },
+  ],
+};
 
 const COPY = {
   en: {
@@ -20,18 +28,23 @@ const COPY = {
     1: ['Tap ···', 'Pick a car, then tap the three dots.'],
     2: ['Open it', 'Tap Moving poster.'],
     3: ['Get your video', 'Pick a design, check the price and deposit, then tap Download video.'],
+    loan2: ['Open it', 'Tap Loan poster.'],
+    loan3: ['Get your poster', 'Check the price and deposit, then tap Download.'],
   },
   ms: {
     of: (n) => `Langkah ${n} daripada 3`, skip: 'Langkau', done: 'Faham',
     1: ['Tekan ···', 'Pilih kereta, kemudian tekan tiga titik.'],
     2: ['Buka', 'Tekan Poster bergerak.'],
     3: ['Dapatkan video', 'Pilih design, semak harga dan deposit, kemudian tekan Download video.'],
+    loan2: ['Buka', 'Tekan Poster loan.'],
+    loan3: ['Dapatkan poster', 'Semak harga dan deposit, kemudian tekan Download.'],
   },
 };
 
 const NAV_H = 76; // phone bottom nav + a gap
 
-export default function MotionPosterGuide({ onClose }) {
+export default function MotionPosterGuide({ onClose, kind = 'motion' }) {
+  const STEPS = STEPS_BY_KIND[kind] || STEPS_BY_KIND.motion;
   const [cardH, setCardH] = useState(170);
   const cardRef = useRef(null);
   const scrolled = useRef(0);
@@ -57,7 +70,7 @@ export default function MotionPosterGuide({ onClose }) {
     pick();
     const id = setInterval(pick, 150);
     return () => clearInterval(id);
-  }, []);
+  }, [STEPS]);
   const rect = useTrackedRect(cur?.target || null);
   const spot = rect && cur ? { n: cur.n, ...rect } : null;
   // Back closes the walkthrough (it used to walk past it).
@@ -69,7 +82,7 @@ export default function MotionPosterGuide({ onClose }) {
   });
 
   if (!spot) return null;
-  const [head, body] = c[spot.n];
+  const [head, body] = (kind === 'loan' && c[`loan${spot.n}`]) || c[spot.n];
   const below = spot.top + spot.height + 14;
   const top = below + cardH <= window.innerHeight - NAV_H ? below : Math.max(8, spot.top - cardH - 14);
   const width = Math.min(340, window.innerWidth - 24);

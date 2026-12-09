@@ -10,6 +10,8 @@ import MyNewModels from "../components/newcar/MyNewModels";
 import PremiumUpgradeCard from "../components/premium/PremiumUpgradeCard";
 import PremiumLookNews from "../components/news/PremiumLookNews";
 import MotionPosterNews from "../components/news/MotionPosterNews";
+import LoanPosterNews from "../components/news/LoanPosterNews";
+import MotionPosterGuide from "../components/news/MotionPosterGuide";
 import { seedBrandCards } from "../utils/seedBrandCards";
 import ChangePasswordCard from "../components/account/ChangePasswordCard";
 import { claimStoredInvite } from "../utils/invite";
@@ -1132,6 +1134,8 @@ export default function SalesmanLite() {
   const [listingsLoaded, setListingsLoaded] = useState(false);
   const [lookNewsOpen, setLookNewsOpen] = useState(false);
   const [posterNewsOpen, setPosterNewsOpen] = useState(false);
+  const [loanNewsOpen, setLoanNewsOpen] = useState(false); // NEWS-3
+  const [loanGuide, setLoanGuide] = useState(false);
   // BRAND-SEED (owner, 2026-12-03): a brand advisor's page fills with that brand's model cards on the
   // first open, however the account was made (utils/seedBrandCards). Runs once per account.
   useEffect(() => {
@@ -6943,9 +6947,16 @@ export default function SalesmanLite() {
       {/* One at a time, each on its own tab (owner, 2026-12-03): the new look on the Dashboard, the
           Moving poster on Listings, never during the tour or while the other is open. */}
       <PremiumLookNews userId={userId} profile={profile} isPremium={false} onPremiumScreen={goPremium} onOpenChange={setLookNewsOpen}
-        blocked={tourOpen || activeTab !== "dashboard" || posterNewsOpen} />
+        blocked={tourOpen || activeTab !== "dashboard" || posterNewsOpen || loanNewsOpen} />
       <MotionPosterNews userId={userId} profile={profile} isPremium={false} onOpenChange={setPosterNewsOpen}
-        blocked={tourOpen || activeTab !== "listings" || lookNewsOpen} />
+        blocked={tourOpen || activeTab !== "listings" || lookNewsOpen || loanNewsOpen} />
+      {/* NEWS-3: the Loan poster news (Lite only; Premium has its own intro). Shown on Listings with
+          the seller's first priced car drawn as the poster, a visit AFTER the Moving poster news. */}
+      <LoanPosterNews userId={userId} profile={profile}
+        car={myListings.find((c) => !["sold", "archived", "private"].includes(c.status) && Number(c.selling_price || c.price) > 0) || null}
+        onShowMe={() => setLoanGuide(true)} onOpenChange={setLoanNewsOpen}
+        blocked={tourOpen || activeTab !== "listings" || lookNewsOpen || posterNewsOpen || !!posterCar} />
+      {loanGuide && activeTab === "listings" && <MotionPosterGuide kind="loan" onClose={() => setLoanGuide(false)} />}
 
       {/* Telegram setup nudge modal */}
       {telegramSetupModal && (
