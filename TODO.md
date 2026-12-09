@@ -3348,6 +3348,10 @@ Background (from the idea):
   Blocked on: (1) owner rule "AI drafts, a human sends" (CLAUDE.md) vs any instant auto-reply, (2) discovery at the dealer (no real numbers yet),
   (3) buyer data to an overseas model needs the PDPA s.129 steps, (4) WhatsApp Cloud API needs Meta opt-in (we use human `wa.me` today).
   Rename `dealership_id` in the pilot doc to our `dealer_id`; do not add a second tenant key.
+  Follow-up (owner 2026-12-09): looked at DeepSeek Harness (`dsh`, MIT, developer preview, breaking changes promised). It is a LOCAL
+  agent app (web UI on 127.0.0.1) for one operator, not a server part for a multi-dealer DMS. Fit = an internal tool for the owner at
+  most; the dealer automation stays in the DB (triggers, cron, `ai-proxy`). Never run community plugins on a machine holding a
+  Supabase service-role key or buyer data.
 - **IDEA-55 (owner, 2026-12-05): a header for the Recon mini page.** Floated mid-chat, not yet specified: a slim top bar (seller name or photo, section links, WhatsApp) that stays while scrolling. Open question: the page already has a section strip (Cars / Calculator / Handover / FAQ) and a bottom WhatsApp bar, so a header must replace one of them, not add a third. Recon style only (`page_site.style`), Standard unchanged. **Follow-up (owner, 2026-12-05): copy the layout of a social-media profile (TikTok: cover, round photo on it, name + handle, stats row, bio, one button, tab icons, 3-column photo grid with a number on each tile, bottom bar) for the page; probably a third page style instead of a header.** Layout pattern only: no TikTok logo, name or colours; stats stay measured (cars for sale, sold, reply time), never followers.
 - **IDEA-54: a seller with hundreds of units, cars AND motorbikes (owner 2026-12-04, from a real prospect).**
   Why: a recon seller can hold 600+ cars and 200+ bikes in a PDF stock list. Three gaps, none built: (1) no motorbike support at all
