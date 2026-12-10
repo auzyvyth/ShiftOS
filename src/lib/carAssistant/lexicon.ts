@@ -7,7 +7,7 @@ import type { Priority, Slot } from './types.ts';
 const W = (s: string): RegExp => new RegExp(`(?:^|\\s)(?:${s})(?=\\s|$|[,.!?])`, 'g');
 
 /** Words that turn the phrase after them around: "tak nak kereta besar", "no SUVs". */
-export const NEGATOR = '(?:nothing\\s+from|none\\s+from|no\\s+more|hate|dislike|prefer\\s+not|tak\\s+minat|benci|not|no|never|without|except|excluding|avoid|anything\\s+but|other\\s+than|do\\s+not\\s+want|do\\s+not\\s+like|do\\s+not\\s+need|(?:would\\s+)?rather\\s+not(?:\\s+(?:have|get|buy|go\\s+for))?|do\\s+not\\s+want\\s+to\\s+(?:have|get|buy)|tak\\s+nak|tak\\s+mahu|tidak\\s+mahu|tak\\s+suka|bukan|jangan|tanpa|selain|kecuali|tak\\s+perlu)';
+export const NEGATOR = '(?:nothing\\s+from|none\\s+from|no\\s+more|hate|dislike|prefer\\s+not|tak\\s+minat|benci|not|no|never|without|except|excluding|avoid|anything\\s+but|other\\s+than|do\\s+not\\s+want|do\\s+not\\s+like|do\\s+not\\s+need|(?:would\\s+)?rather\\s+not(?:\\s+(?:have|get|buy|go\\s+for))?|do\\s+not\\s+want\\s+to\\s+(?:have|get|buy)|tak\\s+nak|tak\\s+mahu|tidak\\s+mahu|tak\\s+suka|bukan|jangan|tanpa|selain|kecuali|tak\\s+perlu|tak|tidak)';
 
 /**
  * What the buyer cares about. A phrase that already carries its own "not" ("does not drink

@@ -99,12 +99,13 @@ own one-time link (`/your-story#<token>`, ticks off by default, face photos + qu
   (no "agreed in person" box for the dealer); no AI draft in v1.
 - Not built: a "Stories" section on the storefront home page (needs a new section id, so a `storefront_layout_ok` migration); BM copy on the buyer page.
 
-## ASK-6: assistant reads "RM1,500" wrong (found 2026-12-10) - NEXT, nothing built
-- [ ] The comma inside a number is read as a list comma: "Auto sedan, RM1,500 a month" (our OWN example card) became
-      "rm1" + "RM500/month" and found nothing. Fix in `src/lib/carAssistant/normalize.ts`: join digit,ddd before anything
-      splits on commas. Add test cases with comma prices, "1.5k", "rm150k" to `npm run test:carassistant`.
-- [ ] Malay replies start with "Noted," (mixes languages, against docs/VOICE.md); "none fits" replies are four lines, make it one.
-- Then: read console > Marketplace > Assistant failures weekly, each one becomes a test + fix. AI parsing only on the owner's go.
+## ASK-6: assistant reading fixes (found 2026-12-10) - fixes DONE on the session branch, not on staging yet
+Done 2026-12-10: comma numbers ("RM1,500", "RM150,000", "rm1,500/bln") join before anything splits on commas; the Malay short "x" and
+"xmau / xnk / xsuka / xminat / xperlu / xpayah / xleh" (plus bare "tak") now NEGATE the next word ("nak kereta x merah" = not red, was red);
+the "nothing fits" reply is one line; Malay replies no longer start with "Noted,". 17 new cases in `npm run test:carassistant` (740 messages).
+- [ ] Malay copy still says `anda` / `saya` and "Maksud anda..." (`src/lib/carAssistant/copy.ts`, Malay block): `docs/VOICE.md` says no pronoun in Malay. A whole-file rewrite, owner call on when.
+- [ ] Tonight (owner): Claude desktop fires natural Malay messages at the live assistant. They only show in Console > Marketplace > Assistant once `20261206d` is applied (ASK-5).
+- Then: read console > Marketplace > Assistant failures weekly, each one becomes a test + fix. AI parsing only on the owner's go (decided 2026-12-10: not now; no API key is set up, none needed yet).
 
 ## ASK-5: assistant failure log in the console (owner, 2026-12-06)
 Built, on staging with this commit. Migration `20261206d_assistant_failures.sql` QUEUED (needs the 00:00-09:00 MYT window, nobody live): until it runs the Assistant tab says it is not switched on and the bot logs nothing (harmless).

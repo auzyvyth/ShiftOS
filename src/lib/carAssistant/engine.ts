@@ -105,15 +105,15 @@ function present(s: ConversationState, ctx: Context, out: Outcome, pre: string[]
   } else {
     decision = 'none';
     s.shown = 0;
-    lines.push(say(s, 'none.intro'));
+    // ONE line (ASK-6): the nearest-cars header when cars follow, else what rules it out, else the cheapest, else the plain "nothing".
     const top = out.blockers[0];
     const c = top ? s.constraints.find((x) => x.id === top.id) : undefined;
-    if (top && c && out.applied.length > 1) lines.push(say(s, 'none.blocker', { label: labelOf(c, s.lang), n: top.count }));
-    if (out.closestPrice != null) lines.push(say(s, 'none.closestPrice', { p: fmt(out.closestPrice) }));
     if (out.nearest && c) {
       lines.push(say(s, 'none.nearest', { label: labelOf(c, s.lang) }));
       cars = out.nearest.ids;
-    }
+    } else if (top && c && out.applied.length > 1) lines.push(say(s, 'none.blocker', { label: labelOf(c, s.lang), n: top.count }));
+    else if (out.closestPrice != null) lines.push(say(s, 'none.closestPrice', { p: fmt(out.closestPrice) }));
+    else lines.push(say(s, 'none.intro'));
     for (const b of out.blockers.slice(0, 2)) {
       const bc = s.constraints.find((x) => x.id === b.id);
       if (bc && out.applied.length > 1) actions.push({ kind: 'without', id: b.id, label: act(s, 'without', { label: labelOf(bc, s.lang), n: b.count }) });

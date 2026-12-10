@@ -25,11 +25,13 @@ const SHORT: Record<string, string> = {
   ac: 'aircond', aircon: 'aircond', approx: 'about', btw: 'by the way', idk: 'i do not know',
   // Malay / Manglish
   nk: 'nak', x: 'tak', tk: 'tak', xnak: 'tak nak', taknak: 'tak nak', xde: 'tak ada', takde: 'tak ada', tade: 'tak ada',
-  sy: 'saya', sye: 'saya', aq: 'aku', ak: 'aku', utk: 'untuk', ut: 'untuk', dgn: 'dengan', dg: 'dengan', yg: 'yang',
+  bln: 'bulan', sy: 'saya', sye: 'saya', aq: 'aku', ak: 'aku', utk: 'untuk', ut: 'untuk', dgn: 'dengan', dg: 'dengan', yg: 'yang',
   brp: 'berapa', bape: 'berapa', mcm: 'macam', camne: 'macam mana', cmne: 'macam mana', kete: 'kereta', keta: 'kereta',
   krete: 'kereta', kreta: 'kereta', org: 'orang', orng: 'orang', sbb: 'sebab', bole: 'boleh', blh: 'boleh', ade: 'ada',
   dlm: 'dalam', bwh: 'bawah', lg: 'lagi', lgi: 'lagi', tgk: 'tengok', tngk: 'tengok', jgn: 'jangan', bkn: 'bukan',
   bini: 'isteri', laki: 'suami', bapak: 'ayah', abah: 'ayah', mau: 'mahu', mo: 'mahu', kat: 'kat', tkpe: 'takpe',
+  xmau: 'tak mahu', xmahu: 'tak mahu', xsuka: 'tak suka', xnk: 'tak nak', xminat: 'tak minat', xperlu: 'tak perlu', xpayah: 'tak payah',
+  xleh: 'tak boleh', xboleh: 'tak boleh', xmampu: 'tak mampu', tp: 'tapi', tpi: 'tapi', dh: 'dah', xla: 'tak', xlah: 'tak',
   xkisah: 'tak kisah', takkisah: 'tak kisah', xpe: 'takpe', ok: 'ok', okey: 'okay',
 };
 
@@ -46,11 +48,16 @@ export function normalize(raw: unknown): string {
   let s = ` ${String(raw == null ? '' : raw).toLowerCase().slice(0, 240)} `;
   s = s.replace(/[“”]/g, '"').replace(/[‘’`]/g, "'");
   for (const [re, to] of CONTRACTIONS) s = s.replace(re, to as string);
+  // "RM1,500" and "150,000" are ONE number, not a list: join them before anything splits on commas (ASK-6).
+  // Only a comma followed by exactly three digits counts, so "3,4 kids" and "red, 300hp" stay lists.
+  s = s.replace(/(\d),(?=\d{3}(?!\d))/g, '$1').replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
+  // "rm 1 500" / "rm1 500" typed with a space is rare and ambiguous, so it is left alone.
   s = s.replace(/(\d)\s*(?:-|\s)?\s*seaters?\b/g, '$1 seater');                      // "7seater", "7-seater"
   s = s.replace(/\b(\d{1,2})(ppl|pax|org|orang|people|persons)\b/g, '$1 $2');           // "8ppl", "7org"
   s = s.replace(/\b(\d+(?:\.\d+)?)\s*k\s*(?:\/|per|a)\s*(?:month|mth|bulan)\b/g, (_m, n: string) => `${Math.round(parseFloat(n) * 1000)} month`);
   s = s.replace(/\b([a-z]+)2\b/g, (m, w: string) => (w === 'anak' || w === 'budak' || w === 'kids' ? `2 ${w}` : m)); // BM plural "anak2"
   s = s.replace(/\b(\d+)\s*(?:rb|ribu)\b/g, '$1k');
+  s = s.replace(/(\d)\s*\/\s*(month|mth|bulan|bln|sebulan)\b/g, '$1 $2');                  // "1500/bulan", "rm1500/bln"
   const toks = s.split(/(\s+|[,.;!?])/);
   const words = (from: number, dir: 1 | -1): string => {
     for (let j = from + dir; j >= 0 && j < toks.length; j += dir) { const x = toks[j]; if (x && !/^\s+$/.test(x) && !/^[,.;!?]$/.test(x)) return x; }

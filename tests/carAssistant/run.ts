@@ -290,6 +290,28 @@ const R: [string, string | null, string[]][] = [
 ];
 for (const [m, i, e] of R) expectMsg(m, i, e, { state: withResults() });
 
+// ── ASK-6: numbers with commas, and the short "x" Malay people type for "no" ──
+// RM1,500 is one number; "x merah" is "not red". (Found 2026-12-10: "Auto sedan, RM1,500 a month" read as "rm1" + RM500.)
+for (const [m, i, e] of [
+  ['Auto sedan, RM1,500 a month', 'SEARCH_VEHICLE', ['tx=Auto', 'body=Sedan']],
+  ['kereta bawah RM150,000', 'BUDGET_SEARCH', ['price<=150000']],
+  ['kereta rm 80,000 ke bawah', 'BUDGET_SEARCH', ['price<=80000']],
+  ['budget rm1,500 sebulan', 'BUDGET_SEARCH', ['no-brand']],
+  ['rm1,500/bln', 'BUDGET_SEARCH', ['no-brand']],
+  ['under RM90,000', 'BUDGET_SEARCH', ['price<=90000']],
+  ['rm150k', 'BUDGET_SEARCH', ['price<=150000']],
+  ['3,4 kids red, 300hp', null, ['colour=Red']],
+  ['nak kereta x merah', null, ['colour!Red']],
+  ['x nak toyota', null, ['brand!Toyota']],
+  ['xnak honda', null, ['brand!Honda']],
+  ['xmau hybrid', null, ['fuel!Hybrid']],
+  ['nak mpv x diesel', 'SEARCH_VEHICLE', ['body=MPV', 'fuel!Diesel']],
+  ['x suka hitam', null, ['colour!Black']],
+  ['tak nak putih', null, ['colour!White']],
+  ['nak suv tp x mahal', 'SEARCH_VEHICLE', ['body=SUV', 'p:cheap']],
+  ['x manual, auto je', null, ['tx!Manual']],
+] as [string, string | null, string[]][]) expectMsg(m, i, e);
+
 // ── Generated messages ───────────────────────────────────────────────
 const BRANDS = ['Toyota', 'Honda', 'Proton', 'Perodua', 'Nissan', 'BMW', 'Mazda', 'Kia', 'Mitsubishi', 'Hyundai'];
 for (const b of BRANDS) {
