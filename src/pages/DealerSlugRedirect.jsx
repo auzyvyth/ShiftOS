@@ -16,13 +16,27 @@ export default function DealerSlugRedirect() {
     const redirect = async () => {
       let sub = null;
       try {
-        // Look up dealer by subdomain
-        const { data } = await supabase
-          .from('public_dealer_profiles')
-          .select('subdomain')
-          .eq('subdomain', dealerSlug)
-          .maybeSingle();
-        sub = data?.subdomain || null;
+        // Look up dealer by subdomain, then by page name (slug): a dealer's page name
+        // can differ from its subdomain (slug "sentimas", subdomain "chew"), so
+        // drevo.my/<page name> used to 404. Only a plain name is looked up.
+        const key = String(dealerSlug || '').toLowerCase();
+        if (/^[a-z0-9-]{1,63}$/.test(key)) {
+          const { data: bySub } = await supabase
+            .from('public_dealer_profiles')
+            .select('subdomain')
+            .eq('subdomain', key)
+            .maybeSingle();
+          sub = bySub?.subdomain || null;
+          if (!sub) {
+            const { data: bySlug } = await supabase
+              .from('public_dealer_profiles')
+              .select('subdomain')
+              .eq('slug', key)
+              .not('subdomain', 'is', null)
+              .limit(1);
+            sub = bySlug?.[0]?.subdomain || null;
+          }
+        }
       } catch (e) {
         sub = null;
       }

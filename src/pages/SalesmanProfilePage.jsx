@@ -16,6 +16,7 @@ import { trackEvent } from '../utils/analytics';
 import { captureRef, setRef } from '../utils/refTracking';
 import { agentPageTitle, agentPageDescription, agentShareImage, agentCardVersion, agentNickname } from '../utils/agentSeo';
 import { SITE_URL } from '../config/site';
+import { getStorefrontUrl } from '../hooks/useTenant';
 import { useAgentTrust } from '../hooks/useAgentTrust';
 import { replyTimeLabel, docsCheckedLine, termsLines, soldMonthLabel } from '../utils/agentTrust';
 import ReportListingButton from '../components/ReportListingButton';
@@ -2021,7 +2022,7 @@ export default function SalesmanProfilePage() {
                   <p className="ap-works">
                     Works at{' '}
                     {dealer.subdomain
-                      ? <a href={`https://${dealer.subdomain}.drevo.my`}>{dealer.dealership}</a>
+                      ? <a href={getStorefrontUrl(dealer.subdomain)}>{dealer.dealership}</a>
                       : <b>{dealer.dealership}</b>}
                   </p>
                 )}
