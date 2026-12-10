@@ -1014,17 +1014,19 @@ changes, not after every commit. Session/feature branches (`claude/*`, `ccr-*`,
 local (main) → staging branch → production (main on GitHub)
 ```
 - **local main**: all development happens here, commits stay local until staged
-- **staging**: `git push origin main:staging --force` → triggers Vercel preview URL
+- **staging**: merge `origin/staging` INTO your branch, then a plain `git push origin HEAD:staging` (a fast-forward, NEVER `--force`) → triggers Vercel preview URL
 - **Test staging on its FIXED address, `shift-os-git-staging-shift-os.vercel.app`** (`STAGING_HOST`,
   `src/config/site.js`), never the per-push `shift-<random>-shift-os.vercel.app`: sign-in needs
   Cloudflare Turnstile, which only runs on hostnames listed on the widget (error 110200 otherwise),
   and only the fixed one can be listed once (owner, 2026-11-12).
-- **Before EVERY force-push to staging, `git fetch origin staging` and run
-  `git log --oneline HEAD..origin/staging`.** Any commit listed is someone else's
-  unshipped work (another session builds on the same staging) and a force-push deletes it
-  from the only place it lives. Put your commits ON TOP of it instead. On 2026-10-21 a push
-  wiped two Live presenter fixes from another session; they were recovered from the local
-  object store only because the fetch had happened minutes earlier.
+- **NEVER force-push staging (owner, 2026-12-10).** Staging is one branch every session builds on, and a force-push
+  deletes whatever another session put there (2026-10-21: two Live fixes wiped; 2026-12-09: the poster fix `695f7854`
+  never reached staging or main and was found a day later). The routine: `git fetch origin staging`, read
+  `git log --oneline HEAD..origin/staging` (that is someone else's work), `git merge origin/staging` into your branch, fix
+  conflicts by keeping BOTH sides, then `git push origin HEAD:staging`. A rejected push means staging moved: fetch and merge
+  again, never `--force`. Only the release manager (`docs/RELEASE_MANAGER.md`) pushes staging when one is running; other
+  sessions push their own branch and say "ready for staging". Before saying "deployed", check
+  `git branch -r --contains <your commit>` lists `origin/staging`.
 - **production**: NEVER push to origin/main directly — always via temp branch → PR → merge
 - NEVER deploy to production without explicit user instruction ("push to prod" / "go live")
 - Every feature or fix must go to staging first and be confirmed before production
@@ -1032,7 +1034,7 @@ local (main) → staging branch → production (main on GitHub)
 ## Git workflow (web session — proxy restriction)
 This session's git proxy blocks direct push to origin/main. Use this workflow every time:
 1. Commit to local main
-2. `git push origin main:staging --force` → user reviews on Vercel preview
+2. Merge `origin/staging` into your branch, then `git push origin HEAD:staging` (no `--force`, see above) → user reviews on Vercel preview
 3. When user says to push to prod:
    a. `git checkout -b temp/<name> && git push -u origin temp/<name>`
    b. Create PR via mcp__github__create_pull_request (base: main)
@@ -2597,8 +2599,12 @@ and mini-page link. Built in answer to SA Studio X (IDEA-18).
   Image loading shared with the calculator's quotation poster: `src/utils/posterImage.js`.
 - A flat rate is converted PER TENURE (`eirForTenure`); never feed it raw. A missing or
   impossible number = no poster, never a guess.
-- No "full loan" line and no insurance folded into the loan (owner can revisit): a
-  no-deposit figure is how prices get inflated on paper.
+- No "full loan" line: a no-deposit figure is how prices get inflated on paper.
+- **Rebate + insurance are OPTIONAL boxes (owner, 2026-12-09, for new-car advisors).** Same rule as Live:
+  loan = price - rebate + insurance - deposit (`loanPosterNumbers`), each printed as ITS OWN line, never a
+  crossed-out price; blank = the poster as before. The rebate starts from Live's saved one for that car
+  (`xd_live_rebates`, read only); Live's insurance box is NOT shared (it is the premium before NCD).
+  The Moving poster does not take them yet.
 - Quota is server side: `claim_loan_poster(listing)` (migrations `20261016b`, `20261018b`, `20261102a`). Lite = 4 CARS a
   month (Malaysia time); the same car again that month is free. Premium + dealer-linked =
   unlimited via `salesman_has_full_page`. It refuses a car the seller cannot sell. The

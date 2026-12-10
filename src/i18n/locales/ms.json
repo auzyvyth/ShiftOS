@@ -339,7 +339,7 @@
       "openMinipage": "Lihat halaman mini anda",
       "openMinipageTitle": "Buka halaman mini anda dalam tab baharu",
       "openMarketplace": "Lihat marketplace Drevo",
-      "loanCalculator": "Kalkulator loan",
+      "loanCalculator": "Kalkulator (Live)",
       "openMarketplaceTitle": "Buka marketplace Drevo dalam tab baharu",
       "copy": "Salin",
       "share": "Kongsi",
@@ -2007,7 +2007,7 @@
       "viewMini": "Lihat mini page anda",
       "openMarketTitle": "Buka marketplace Drevo di tab baru",
       "viewMarket": "Lihat marketplace Drevo",
-      "loanCalculator": "Kalkulator loan",
+      "loanCalculator": "Kalkulator (Live)",
       "share": "Kongsi",
       "shareVisits": "lawatan dari link yang dikongsi",
       "brandLinks": "Link satu jenama",
@@ -3493,6 +3493,14 @@
     "couldnTStartYourFree": "Tak dapat mulakan percubaan percuma anda. Cuba lagi.",
     "duitnowPaymentQr": "QR bayaran DuitNow"
   },
+  "loanNews": {
+    "eyebrow": "Percuma dalam Lite",
+    "title": "Tahukah anda?",
+    "body": "Kereta anda boleh jadi poster loan, dengan harga dan ansuran bulanan siap dikira. Tambah rebat atau insurans jika ada. Percuma untuk {{n}} kereta setiap bulan.",
+    "show": "Tunjukkan saya",
+    "later": "Nanti dulu",
+    "close": "Tutup"
+  },
   "lookNews": {
     "couldnTStartYourFree": "Tak dapat mulakan percubaan percuma anda. Cuba lagi.",
     "close": "Tutup"
@@ -4278,7 +4286,11 @@
     "andYourPageLink": ", dan pautan page anda",
     "needsPhotos": "Perlu {{n}} gambar",
     "firstTimeDownload": "; kali pertama ia muat turun alat {{mb}} MB sekali sahaja.",
-    "freeUsed": "{{n}} poster percuma digunakan bulan ini"
+    "freeUsed": "{{n}} poster percuma digunakan bulan ini",
+    "rebateOptional": "Rebat (pilihan)",
+    "rebateHint": "Potongan harga. Ditunjuk dalam baris sendiri.",
+    "insuranceOptional": "Insurans (pilihan)",
+    "insuranceHint": "Dimasukkan dalam loan. Ditunjuk dalam baris sendiri."
   },
   "motionPoster": {
     "movingPoster": "Poster bergerak",

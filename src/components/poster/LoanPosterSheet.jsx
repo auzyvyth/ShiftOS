@@ -29,6 +29,7 @@ import {
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { premiumDark as P } from '../../theme/tokens';
 import { useTranslation } from 'react-i18next';
+import { savedRebates } from '../../utils/liveMaths';
 
 const LANG_KEY = 'xd_poster_lang';
 const readLang = () => { try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ms'; } catch { return 'ms'; } };
@@ -52,6 +53,12 @@ const PREMIUM = {
   fieldBorder: 'transparent', radius: P.radius.row, sheetRadius: P.radius.card,
 };
 
+// The Live presenter's saved rebate for this car (xd_live_rebates, same meaning: money off the
+// price), so an advisor who set it before a live does not type it again. Read only: the poster
+// never changes what Live saved. Its insurance box is NOT shared: there it is the premium before NCD.
+const liveRebateFor = (car) => {
+  try { return savedRebates(JSON.parse(localStorage.getItem('xd_live_rebates') || 'null'))[car?.id] || ''; } catch { return ''; }
+};
 const STYLE_KEY = 'xd_poster_style';
 const readStyle = () => { try { const v = localStorage.getItem(STYLE_KEY); return POSTER_STYLES.some((x) => x.id === v) ? v : 'kiraan'; } catch { return 'kiraan'; } };
 
@@ -68,6 +75,8 @@ export default function LoanPosterSheet({ car, seller, onClose, onUpgrade, onDow
   const [price, setPrice] = useState(() => String(car?.selling_price || car?.price || ''));
   const [deposit, setDeposit] = useState(() => String(defaultDeposit(car?.selling_price || car?.price)));
   const [rate, setRate] = useState(String(DEFAULT_EIR));
+  const [rebate, setRebate] = useState(() => liveRebateFor(car)); // optional
+  const [insurance, setInsurance] = useState(''); // optional, financed in the loan
   const [basis, setBasis] = useState('eir');
   const [lang, setLang] = useState(readLang);
   const [style, setStyle] = useState(readStyle);
@@ -82,7 +91,7 @@ export default function LoanPosterSheet({ car, seller, onClose, onUpgrade, onDow
   const [limitHit, setLimitHit] = useState(false);
   const previewRef = useRef(null);
 
-  const numbers = useMemo(() => loanPosterNumbers({ price, deposit, rate, basis }), [price, deposit, rate, basis]);
+  const numbers = useMemo(() => loanPosterNumbers({ price, deposit, rate, basis, rebate, insurance }), [price, deposit, rate, basis, rebate, insurance]);
   const nPhotos = photosOf(car).length;
   const ribbons = useMemo(() => ribbonsFor(car), [car]);
   const unlimited = quota ? !!quota.unlimited : null;
@@ -210,7 +219,8 @@ export default function LoanPosterSheet({ car, seller, onClose, onUpgrade, onDow
   );
 
   const pctChip = (pct) => {
-    const p = Number(String(price).replace(/[^0-9.]/g, '')) || 0;
+    // % of the price AFTER the rebate (Live presenter rule)
+    const p = Math.max(0, (Number(String(price).replace(/[^0-9.]/g, '')) || 0) - (Number(String(rebate).replace(/[^0-9.]/g, '')) || 0));
     const value = Math.round((p * pct) / 100 / 100) * 100;
     const active = p > 0 && Number(String(deposit).replace(/[^0-9.]/g, '')) === value;
     return (
@@ -350,6 +360,11 @@ export default function LoanPosterSheet({ car, seller, onClose, onUpgrade, onDow
             )}
             <div data-tour-id="poster-numbers" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {field('Car price', price, setPrice)}
+            {/* Optional (owner, 2026-12-09: new-car advisors quote both). Blank = not on the poster. */}
+            <div style={{ display: 'flex', gap: 10 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>{field(t('loanPoster.rebateOptional'), rebate, setRebate, { hint: t('loanPoster.rebateHint') })}</div>
+              <div style={{ flex: 1, minWidth: 0 }}>{field(t('loanPoster.insuranceOptional'), insurance, setInsurance, { hint: t('loanPoster.insuranceHint') })}</div>
+            </div>
             <div>
               {field('Deposit', deposit, setDeposit)}
               <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>{[10, 15, 20].map(pctChip)}</div>

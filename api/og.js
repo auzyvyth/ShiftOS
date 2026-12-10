@@ -1365,7 +1365,17 @@ async function render(req) {
   // page instead of the generic site banner.
   const salesmanMatch = pathname.match(/^\/s\/([^/]+)$/);
   if (salesmanMatch) {
-    const s = await getSalesmanData(decodeURIComponent(salesmanMatch[1]));
+    const rawSlug = decodeURIComponent(salesmanMatch[1]);
+    const s = await getSalesmanData(rawSlug);
+    if (!s) {
+      // A renamed page (2026-12-10): the old link is a permanent move to the new name, so Google and
+      // WhatsApp follow it too. resolve_seller_slug is case-blind and reads the old-names list.
+      const [cur] = await sbRpc("resolve_seller_slug", { p_slug: rawSlug });
+      if (typeof cur === "string" && cur && cur !== rawSlug) {
+        const q = url.search;
+        return new Response(null, { status: 301, headers: { Location: `${SITE_URL}/s/${encodeURIComponent(cur)}${q}` } });
+      }
+    }
     // Unknown / deleted agent slug → a real 404, NOT the generic fallback page.
     // Returning 200 for a non-existent /s/<slug> makes Google flag it "Soft 404".
     // Same hard-404 contract as the car-detail branch above.

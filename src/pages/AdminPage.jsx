@@ -1427,7 +1427,7 @@ export default function AdminPage() {
           ) : activeTab === "traffic" ? (
             <TrafficTab />
           ) : activeTab === "engagement" ? (
-            <EngagementTab />
+            <EngagementTab accounts={accounts} accountStats={accountStats} />
           ) : activeTab === "buyers" ? (
             <BuyersTab />
           ) : activeTab === "assistant" ? (

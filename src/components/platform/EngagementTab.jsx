@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { platformClient as supabase } from "../../lib/platformClient";
 import InfoHint from "../ui/InfoHint";
+import ActivityLadder from "./ActivityLadder";
 
 // Drevo Ops — app engagement, as opposed to FunnelTab's marketplace-buyer
 // traffic. Reads the superadmin-guarded RPC get_platform_engagement so no
@@ -63,7 +64,7 @@ function Section({ title, hint, children }) {
   );
 }
 
-export default function EngagementTab() {
+export default function EngagementTab({ accounts = [], accountStats = {} }) {
   const [range, setRange] = useState("30");
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState(null);
@@ -92,7 +93,6 @@ export default function EngagementTab() {
   const push = data?.push || {};
   const pwa = data?.pwa || {};
   const ops = data?.ops || {};
-  const activePct = ops.total_accounts > 0 ? Math.round((ops.active_in_range / ops.total_accounts) * 100) : null;
   const pushPct = ops.total_accounts > 0 ? Math.round((push.total_users / ops.total_accounts) * 100) : null;
 
   return (
@@ -114,18 +114,14 @@ export default function EngagementTab() {
         </div>
       </div>
 
+      <ActivityLadder accounts={accounts} accountStats={accountStats} />
+
       {loading ? (
         <div style={{ textAlign: "center", padding: 80, color: "#4b5563" }}>Loading engagement…</div>
       ) : err ? (
         <div style={{ textAlign: "center", padding: 60, color: "#f87171", fontSize: 13 }}>Error: {err}</div>
       ) : (
         <>
-          <Section title="Active accounts" hint="Dealers, salesmen and staff who signed in during the selected range, out of every non-buyer account on the platform. Buyer accounts are covered separately in the Buyers tab.">
-            <StatTile label="Active in range" value={num(ops.active_in_range)} cur={ops.active_in_range} prev={ops.prev_active}
-              sub={activePct != null ? `${activePct}% of ${num(ops.total_accounts)} accounts` : null} accent="#4ade80" />
-            <StatTile label="Total operator accounts" value={num(ops.total_accounts)} accent="#93c5fd" />
-          </Section>
-
           <Section title="Push notifications" hint="Devices subscribed to web push (send-push edge function). A dealer or salesman with the app open on two phones counts as two devices but one user.">
             <StatTile label="Subscribed users" value={num(push.total_users)}
               sub={pushPct != null ? `${pushPct}% of ${num(ops.total_accounts)} accounts` : null} accent="#c084fc" />

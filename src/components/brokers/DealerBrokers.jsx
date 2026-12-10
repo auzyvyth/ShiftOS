@@ -92,7 +92,7 @@ export function DealerBrokers({ dealerId }) {
   });
 
   const invite = () => run(async () => {
-    const res = await api.inviteBroker(slug.trim(), Number(inviteComm) || 0);
+    const res = await api.inviteBroker(slug.trim().toLowerCase(), Number(inviteComm) || 0);
     if (!res.ok) { toast.error(api.brokerError(res.reason)); return; }
     toast.success('Invitation sent.');
     setSlug('');

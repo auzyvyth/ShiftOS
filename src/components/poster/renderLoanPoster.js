@@ -120,8 +120,18 @@ export async function renderLoanPoster(canvas, { car, seller, numbers, lang = 'm
   // Price, then the working on one line.
   let y = PH_H + 72;
   text(c.price.toUpperCase(), P, y - 6, { size: 18, weight: 700, color: FAINT, spacing: 2 });
-  text(`RM ${fmtRM(numbers.price)}`, P, y + 62, { size: 70, weight: 800 });
-  const working = `${c.deposit} RM ${fmtRM(numbers.deposit)}   ·   ${c.loan} RM ${fmtRM(numbers.loan)}   ·   ${fmtPct(numbers.rate)} ${numbers.basis === 'flat' ? 'flat' : 'EIR'}`;
+  const priceStr = `RM ${fmtRM(numbers.price)}`;
+  text(priceStr, P, y + 62, { size: 70, weight: 800 });
+  // optional rebate beside the price, as its own "- RM x" (never a crossed-out price)
+  if (numbers.rebate > 0) {
+    text(`- RM ${fmtRM(numbers.rebate)} ${c.rebate}`, P + measure(priceStr, 70, 800) + 24, y + 58, { size: 32, weight: 700, color: SOFT });
+  }
+  const working = [
+    numbers.insurance > 0 ? c.insurance(fmtRM(numbers.insurance)) : null,
+    `${c.deposit} RM ${fmtRM(numbers.deposit)}`,
+    `${c.loan} RM ${fmtRM(numbers.loan)}`,
+    `${fmtPct(numbers.rate)} ${numbers.basis === 'flat' ? 'flat' : 'EIR'}`,
+  ].filter(Boolean).join('   ·   ');
   const wk = fit(working, CW, 25, 500, 18);
   text(wk.str, P, y + 108, { size: wk.size, weight: 500, color: SOFT });
   y += 140;
