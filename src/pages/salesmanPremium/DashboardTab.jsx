@@ -459,9 +459,9 @@ export default function DashboardTab({
  @media (min-width: 1100px) { .pd-stats { gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); } }
  .pd-col, .pd-pair { display: contents; }
  .pd-grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr);
- grid-template-areas: "hero" "today" "stats" "drevo" "traffic" "calls" "page" "cars" "sold"; align-items: start; }
+ grid-template-areas: "hero" "page" "today" "stats" "drevo" "traffic" "calls" "cars" "sold"; align-items: start; }
  @media (min-width: 768px) { .pd-grid { gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr));
- grid-template-areas: "hero hero" "stats stats" "drevo drevo" "traffic traffic" "today calls" "page cars" "sold sold"; } }
+ grid-template-areas: "hero hero" "page today" "stats stats" "drevo drevo" "traffic traffic" "calls cars" "sold sold"; } }
  /* Wide screen: two INDEPENDENT columns. In one shared grid the tall Today
  card stretched the greeting and number rows beside it into big gaps. */
  @media (min-width: 1240px) {
@@ -525,9 +525,9 @@ export default function DashboardTab({
  </div>
  </div>
  <div className="pd-col">
+ {yourPage}
  {today}
  {drevoCard}
- {yourPage}
  {sold}
  </div>
  </div>

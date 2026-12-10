@@ -97,7 +97,7 @@ export default function DashboardTab({
     </div>
   );
   const stats = (
-    <div className="ld-stats" style={{ order: 2, minWidth: 0 }}>
+    <div className="ld-stats" style={{ order: 3, minWidth: 0 }}>
       {tile(t("salesmanLite.kpi.pipeline"), numbers.pipeline, t("salesmanLite.dash.closedMonth", { n: numbers.closedMonth }), leadsReady)}
       {tile(t("salesmanLite.kpi.liveListings"), numbers.live, null, leadsReady)}
       {tile(t("salesmanLite.dash.views"), numbers.views, t("salesmanLite.dash.days30"), statsReady)}
@@ -144,7 +144,7 @@ export default function DashboardTab({
     </a>
   );
   const yourPage = pageUrl && (
-    <section style={{ order: 3, ...card, display: "flex", flexDirection: "column", gap: 12 }}>
+    <section style={{ order: 2, ...card, display: "flex", flexDirection: "column", gap: 12 }}>
       <h2 style={h2}>{t("salesmanLite.dash.yourPage")}</h2>
       <div style={{ display: "flex", gap: 8 }}>
         {/* Tapping the pill copies the link (the old "Copy" button). */}
