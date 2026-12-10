@@ -1120,8 +1120,16 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
               <input className="adm-input" defaultValue={accountKind(open) === "dealer" ? (open.subdomain || "") : (open.slug || "")}
                 onBlur={e => {
                   const field = accountKind(open) === "dealer" ? "subdomain" : "slug";
-                  const next = e.target.value.trim() || null;
-                  if (next !== (open[field] || null)) saveField(open, field, next);
+                  let next = e.target.value.trim() || null;
+                  // A seller's page name is lowercase everywhere else; mixed case (ProtonBaginda) made
+                  // /s/protonbaginda a not-found. Dealers' subdomains are untouched.
+                  if (field === "slug" && next) next = next.toLowerCase();
+                  if (next === (open[field] || null)) { e.target.value = next || ""; return; }
+                  if (field === "slug" && open.slug && !window.confirm(
+                    `Change this seller's page link from /s/${open.slug} to /s/${next || "(none)"}?\n\nThe old link will keep redirecting to the new one. Links with ?ref= still credit this seller. Bio links and printed QR codes should still be updated.`)) {
+                    e.target.value = open.slug; return;
+                  }
+                  saveField(open, field, next);
                 }}
                 style={{ width: 190, textAlign: "right" }} />
             </div>

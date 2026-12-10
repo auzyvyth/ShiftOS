@@ -538,7 +538,21 @@ export default function SalesmanProfilePage() {
         return;
       }
 
-      if (!p) { clearAgentCache(slug); setNotFound(true); setLoading(false); return; }
+      if (!p) {
+        // RENAMED LINK (2026-12-10): an old /s/<name> someone saved, or the same name in another case, still
+        // lands on the seller. resolve_seller_slug answers with the current page name; a missing function
+        // (migration not applied yet) or a failed call falls through to the not-found page as before.
+        try {
+          const { data: cur } = await withTimeout(publicClient.rpc('resolve_seller_slug', { p_slug: slug }), 8000);
+          if (cancelled) return;
+          if (typeof cur === 'string' && cur && cur !== slug) {
+            clearAgentCache(slug);
+            navigate(`/s/${encodeURIComponent(cur)}${window.location.search}${window.location.hash}`, { replace: true });
+            return;
+          }
+        } catch { /* keep the not-found verdict */ }
+        clearAgentCache(slug); setNotFound(true); setLoading(false); return;
+      }
       setProfile(p);
 
       // Log the mini-page visit (footprint). Keyed on the agent's slug so it
