@@ -10,7 +10,6 @@ import { ROOT_DOMAIN, SITE_URL } from "../../config/site";
 import ShareMenu from "../../components/ShareMenu";
 import ChannelBreakdown from "../../components/ChannelBreakdown";
 import StarterTasks from "../../components/onboarding/StarterTasks";
-import SilentCarCard from "../../components/coach/SilentCarCard";
 import InviteStrip from "../../components/referral/InviteStrip";
 import StatSkeleton from "../../components/ui/StatSkeleton";
 
@@ -40,7 +39,6 @@ export default function DashboardTab({
   chatUnread, onChat, onServices,
   onPremium,
   showStarter, listingCount, bioLinkSeen, onAddListing, onDismissStarter,
-  showSilent, silentPick, onShowMe,
 }) {
   const { t, i18n } = useTranslation();
   const n = (v) => Number(v || 0).toLocaleString("en-MY");
@@ -70,13 +68,21 @@ export default function DashboardTab({
           </p>
         )}
       </div>
-      {staleCount > 0 && (
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 10, flexShrink: 0 }}>
+            {staleCount > 0 && (
         <button type="button" className="ld-press" onClick={onStaleClick}
           style={{ flexShrink: 0, height: 44, padding: "0 18px", display: "inline-flex", alignItems: "center", gap: 8, borderRadius: P.radius.pill, background: P.text, color: P.card, border: "none", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
           <Bell size={14} strokeWidth={2.5} />
           {staleCount} {t("salesmanLite.kpi.overdue")}
         </button>
       )}
+      {profile?.slug && (
+        <a href={`/s/${profile.slug}?live=1`} target="_blank" rel="noopener noreferrer" className="lk-red"
+          style={{ flexShrink: 0, height: 44, padding: "0 20px", display: "inline-flex", alignItems: "center", gap: 8, borderRadius: P.radius.pill, color: P.onAccent, fontSize: 14, fontWeight: 600, textDecoration: "none", fontFamily: "inherit" }}>
+          <Calculator size={15} /> {t("salesmanLite.dash.loanCalculator")}
+        </a>
+      )}
+      </div>
     </section>
   );
 
@@ -91,7 +97,7 @@ export default function DashboardTab({
     </div>
   );
   const stats = (
-    <div className="ld-stats" style={{ order: 2, minWidth: 0 }}>
+    <div className="ld-stats" style={{ order: 3, minWidth: 0 }}>
       {tile(t("salesmanLite.kpi.pipeline"), numbers.pipeline, t("salesmanLite.dash.closedMonth", { n: numbers.closedMonth }), leadsReady)}
       {tile(t("salesmanLite.kpi.liveListings"), numbers.live, null, leadsReady)}
       {tile(t("salesmanLite.dash.views"), numbers.views, t("salesmanLite.dash.days30"), statsReady)}
@@ -138,7 +144,7 @@ export default function DashboardTab({
     </a>
   );
   const yourPage = pageUrl && (
-    <section style={{ order: 3, ...card, display: "flex", flexDirection: "column", gap: 12 }}>
+    <section style={{ order: 2, ...card, display: "flex", flexDirection: "column", gap: 12 }}>
       <h2 style={h2}>{t("salesmanLite.dash.yourPage")}</h2>
       <div style={{ display: "flex", gap: 8 }}>
         {/* Tapping the pill copies the link (the old "Copy" button). */}
@@ -172,12 +178,6 @@ export default function DashboardTab({
         title: t("salesmanLite.dash.openMinipageTitle"),
         icon: <ExternalLink size={15} color={P.textSec} style={{ flexShrink: 0 }} />,
         label: t("salesmanLite.dash.openMinipage"),
-      })}
-      {/* Loan calculator = the Live presentation, opened straight away (?live=1). */}
-      {linkRow("calc", {
-        href: `/s/${profile.slug}?live=1`,
-        icon: <Calculator size={15} color={P.textSec} style={{ flexShrink: 0 }} />,
-        label: t("salesmanLite.dash.loanCalculator"),
       })}
       {linkRow("market", {
         href: "/",
@@ -300,15 +300,6 @@ export default function DashboardTab({
           onAddListing={onAddListing}
           onVisitMinipage={onOpenMinipage}
           onDismiss={onDismissStarter}
-        />
-      )}
-
-      {/* COACH-1: the car nobody has seen for 2+ days, and "Show me how". */}
-      {showSilent && (
-        <SilentCarCard
-          pick={silentPick} lang={i18n.language}
-          colors={{ card: P.card, radius: P.radius.card, text: P.text, sub: P.textSec, accent: P.accent, onAccent: P.onAccent }}
-          onShowMe={onShowMe}
         />
       )}
 

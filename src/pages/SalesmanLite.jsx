@@ -70,6 +70,8 @@ import ChatSheet from "../components/chat/ChatSheet";
 import PushPromptStrip, { PANEL_THEME } from "../components/chat/PushPromptStrip";
 import NotificationPanel from "../components/notifications/NotificationPanel";
 import { starterTasksAllDone, hasBioLinkVisit } from "../components/onboarding/StarterTasks";
+import SilentCarCard from "../components/coach/SilentCarCard";
+import { setFirstRunBusy } from "../utils/firstRunGate";
 import { markStarterTask } from "../utils/starterTasks";
 import { useChatThreads } from "../hooks/useChat";
 import { hasUnreadRejection } from "../utils/listingReview";
@@ -3352,9 +3354,6 @@ export default function SalesmanLite() {
         bioLinkSeen={hasBioLinkVisit(minipageStats.byChannel)}
         onAddListing={() => { switchTab("listings"); setTimeout(openAddListing, 100); }}
         onDismissStarter={dismissStarterTasks}
-        showSilent={trafficReady}
-        silentPick={silentPick}
-        onShowMe={startShareTour}
       />
     );
   };
@@ -3365,6 +3364,15 @@ export default function SalesmanLite() {
     // Drawing lives in src/pages/salesmanLite/ListingsTab.jsx (premiumDark,
     // 2026-11-01). The add form and every handler stay here, unchanged.
     return (
+      <>
+      {/* COACH-1: the silent car lives here, on the tab about cars (owner, 2026-12-10). */}
+      {trafficReady && !showAddForm && silentPick && (
+      <SilentCarCard
+        pick={silentPick} lang={i18n.language}
+        colors={{ card: PD.card, radius: PD.radius.card, text: PD.text, sub: PD.textSec, accent: PD.accent, onAccent: PD.onAccent }}
+        onShowMe={startShareTour}
+      />
+      )}
       <ListingsTab
         isMobile={isMobile}
         profile={profile}
@@ -3434,6 +3442,7 @@ export default function SalesmanLite() {
         downloadListingImages={downloadListingImages}
         handleDeleteListing={handleDeleteListing}
       />
+      </>
     );
   };
 
@@ -5764,6 +5773,15 @@ export default function SalesmanLite() {
   // closing the app mid-tour recorded nothing, so it replayed on every launch
   // (2026-10-18). The grace keeps an instant reload or redirect from using it up.
   const tourOpen = tourStep !== null;
+  // ONE ASK AT A TIME (2026-12-10): while the tour is open the install card, the approved
+  // banner, Get verified and the push strip all wait (src/utils/firstRunGate.js).
+  useEffect(() => {
+    setFirstRunBusy(tourOpen);
+    return () => setFirstRunBusy(false);
+  }, [tourOpen]);
+  // The setup checklist is on screen: Get verified and the silent-car coach wait for it.
+  const starterOnScreen = activeTab === "dashboard" && listingsLoaded && !starterHidden && !profile?.starter_tasks?.dismissed
+    && !starterTasksAllDone({ profile, listingCount: myListings.length, noBio: true, bioLinkSeen: hasBioLinkVisit(minipageStats.byChannel) });
   useEffect(() => {
     if (!tourOpen || !userId) return;
     const timer = setTimeout(() => {
@@ -6613,9 +6631,10 @@ export default function SalesmanLite() {
           {/* Not on Settings: Profile there opens with the full Get verified
               flow, and two identical asks on one screen is the clutter this
               card exists to remove. */}
-          {activeTab !== "settings" && <SellerIdCard
+          {activeTab !== "settings" && !tourOpen && <SellerIdCard
             profile={profile}
             t={t}
+            inviteInChecklist={starterOnScreen}
             onUploadId={() => { setSettingsNav("profile"); switchTab("settings"); }}
           />}
           {/* The "you're approved" moment used to have no announcement at all —
@@ -6624,10 +6643,12 @@ export default function SalesmanLite() {
               This reads the account_approved notification decide_user_approval
               now inserts and stays up until the seller dismisses it, not just
               for a few seconds. */}
-          <AccountApprovedBanner
-            notification={notifications.find((n) => n.type === "account_approved" && !n.is_read)}
-            onDismiss={(id) => markNotifsSeen([id])}
-          />
+          {!tourOpen && (
+            <AccountApprovedBanner
+              notification={notifications.find((n) => n.type === "account_approved" && !n.is_read)}
+              onDismiss={(id) => markNotifsSeen([id])}
+            />
+          )}
 
           {/* Push had no proactive ask anywhere outside a chat thread, so the
               only way a seller ever turned it on was finding PushToggle in
@@ -6640,7 +6661,7 @@ export default function SalesmanLite() {
           {/* Not on the chat tab — SellerInbox mounts its own copy above the
               thread list, and two identical asks on one screen is worse than
               none. */}
-          {activeTab !== "chat" && (
+          {activeTab !== "chat" && !tourOpen && (
             <PushPromptStrip t={PANEL_THEME} audience="seller_home" boxed required />
           )}
 
