@@ -222,6 +222,20 @@ flowchart TD
   PA["/platform has its OWN sign-in<br/>(platformClient)"] --> PC[Platform console]
 ```
 
+**Signing UP (SIGNUP-1, 2026-12-10): everyone starts as a buyer.** A sign-up that does not say what it is
+(Google on /login, One Tap) is a `buyer` (`handle_new_user`). A buyer becomes a salesman in the salesman
+wizard (approval goes to pending, the panel stays open) and a dealer ONLY through `become_dealer(phone)`,
+called at the dealer wizard's phone step; the dealer door is `/shiftos` and the wizard's "Is this for a
+dealership?" screen, never `/plans`. An unfinished dealer is sent back to the wizard by DashboardPage.
+
+```mermaid
+flowchart TD
+  G["Google / One Tap / email<br/>no type"] --> B[buyer]
+  B -->|salesman wizard| SL["salesman<br/>approval pending, panel open"]
+  B -->|"/shiftos -> dealer wizard -><br/>become_dealer(phone)"| DL["dealer<br/>pending, off until submitted"]
+  E["dealer email sign-up<br/>(account_type dealer)"] --> DL
+```
+
 Data scoping: every dealer-side read/write uses `getDealerIdFromProfile(profile)`,
 which must match the database's `get_my_dealer_id()`. RLS enforces it server side.
 
