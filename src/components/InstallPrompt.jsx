@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { matchesPathPrefix } from '../utils/routeMatch';
+import { useFirstRunBusy } from '../utils/firstRunGate';
 import {
   getDeferredPrompt,
   isInAppBrowser,
@@ -116,14 +117,17 @@ export default function InstallPrompt() {
     if (onAppRoute) logPwaInstallIfStandalone();
   }, [onAppRoute]);
 
+  // A first-run tour is open: wait for it to close, then run the normal delay.
+  const tourBusy = useFirstRunBusy();
+
   useEffect(() => {
-    if (!eligible || !audience || !mode) { setVisible(false); return undefined; }
+    if (!eligible || !audience || !mode || tourBusy) { setVisible(false); return undefined; }
     const t = setTimeout(
       () => setVisible(true),
       audience === 'buyer' ? BUYER_REVEAL_DELAY_MS : REVEAL_DELAY_MS,
     );
     return () => clearTimeout(t);
-  }, [eligible, audience, mode]);
+  }, [eligible, audience, mode, tourBusy]);
 
   if (!visible || !mode) return null;
 
