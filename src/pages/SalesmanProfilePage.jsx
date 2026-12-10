@@ -36,6 +36,7 @@ import { applyCarOrder, brandFromParam, orderedBrands, brandName } from '../util
 import { publicPrice, HIDDEN_PRICE_CARD } from '../utils/hiddenPrice';
 import { splitRecon, reconLedger, reconSubline } from '../utils/reconPage';
 import { reconCopy } from '../config/reconPageCopy';
+import FitName from '../components/ui/FitName';
 
 // Seller-only, so buyers never download it.
 const LivePresenter = lazy(() => import('../components/live/LivePresenter'));
@@ -1281,12 +1282,12 @@ export default function SalesmanProfilePage() {
             : <div className="aph-bc-ph aph-mono" aria-hidden="true">{initial}</div>}
           <div className="aph-bc-id">
             <div className="aph-name-row">
-              <h1 className="aph-name">
+              <FitName className="aph-name" text={profile.full_name}>
                 {nameHead}
                 <span className="ap-last">{nameTail}{isVerified && (
                   <svg viewBox="0 0 24 24" role="img" aria-label="Verified by Drevo"><circle cx="12" cy="12" r="10" fill="#fff" /><path d="M7.5 12.5l3 3 6-6.5" stroke="#0f1115" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 )}</span>
-              </h1>
+              </FitName>
               {/* Business card: Share sits on the right, level with the middle of the photo on a phone (owner, 2026-11-26);
                   on desktop it sits next to the name (owner, 2026-11-27). */}
               <button className="ap-share aph-bc-share" onClick={sharePage} aria-label={shareCopied ? "Link copied" : "Share this page"} title={shareCopied ? "Link copied" : "Share this page"}>
@@ -1333,12 +1334,12 @@ export default function SalesmanProfilePage() {
             {(locationCity || locationState) && <span className="aph-locchip"><MapPin size={12} style={{ flexShrink: 0 }} /><i className="aph-loc">{tidyPlace(locationCity, locationState)}</i></span>}
             {isVerified && <span><ShieldCheck size={12} />ID verified by Drevo</span>}
           </div>
-          <h1 className="aph-name">
+          <FitName className="aph-name" text={profile.full_name}>
             {nameHead}
             <span className="ap-last">{nameTail}{isVerified && (
               <svg viewBox="0 0 24 24" role="img" aria-label="Verified by Drevo"><circle cx="12" cy="12" r="10" fill="#fff" /><path d="M7.5 12.5l3 3 6-6.5" stroke="#0f1115" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
             )}</span>
-          </h1>
+          </FitName>
           {(agentNickname(seoProfile) || profile.job_title) && (
             <p className="aph-role">{[agentNickname(seoProfile) && `@${agentNickname(seoProfile)}`, profile.job_title].filter(Boolean).join(' · ')}</p>
           )}
@@ -1567,7 +1568,7 @@ export default function SalesmanProfilePage() {
         .ap-eb { font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #6b7280; }
         .ap-id .ap-eb { margin-top: 16px; display: flex; align-items: center; gap: 8px; }
         .ap-id .ap-eb i { width: 16px; height: 2px; background: #dc2626; display: inline-block; flex-shrink: 0; }
-        .ap h1 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(40px, 11vw, 52px); line-height: .92; letter-spacing: .015em; margin-top: 8px; color: #0f1115; overflow-wrap: anywhere; }
+        .ap h1 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(40px, 11vw, 52px); line-height: .92; letter-spacing: .015em; margin-top: 8px; color: #0f1115; overflow-wrap: normal; }
         .ap-last { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
         .ap h1 svg { width: 22px; height: 22px; flex-shrink: 0; margin-top: -4px; }
         .ap-role { font-size: 14px; color: #4b5563; margin-top: 8px; }
@@ -2000,7 +2001,7 @@ export default function SalesmanProfilePage() {
                   {profile.avatar_url ? <img src={cdnImg(profile.avatar_url, 240, 80)} alt={profile.full_name} /> : <div>{initial}</div>}
                 </div>
                 {eyebrow && <p className="ap-eb"><i />{eyebrow}</p>}
-                <h1>
+                <FitName text={profile.full_name}>
                   {/* The tick rides with the LAST word (nowrap) so it never drops
                       onto a line of its own. is_verified is granted by a person
                       (verified_by); nothing else may be called verified. */}
@@ -2011,7 +2012,7 @@ export default function SalesmanProfilePage() {
                       <svg viewBox="0 0 24 24" role="img" aria-label="Verified by Drevo"><circle cx="12" cy="12" r="10" fill="#111827" /><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     )}
                   </span>
-                </h1>
+                </FitName>
                 {agentNickname(seoProfile) && <p className="ap-nick">@{agentNickname(seoProfile)}</p>}
                 {profile.job_title && <p className="ap-role">{profile.job_title}</p>}
                 {malayLine && <p className="ap-my">{malayLine}</p>}

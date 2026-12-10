@@ -99,11 +99,19 @@ own one-time link (`/your-story#<token>`, ticks off by default, face photos + qu
   (no "agreed in person" box for the dealer); no AI draft in v1.
 - Not built: a "Stories" section on the storefront home page (needs a new section id, so a `storefront_layout_ok` migration); BM copy on the buyer page.
 
+## ASK-6: assistant reading fixes (found 2026-12-10) - DONE, on staging; in production after the 2026-12-10 release
+Done 2026-12-10: comma numbers ("RM1,500", "RM150,000", "rm1,500/bln") join before anything splits on commas; the Malay short "x" and
+"xmau / xnk / xsuka / xminat / xperlu / xpayah / xleh" (plus bare "tak") now NEGATE the next word ("nak kereta x merah" = not red, was red);
+the "nothing fits" reply is one line; Malay replies no longer start with "Noted,". 17 new cases in `npm run test:carassistant` (740 messages).
+- [ ] Malay copy still says `anda` / `saya` and "Maksud anda..." (`src/lib/carAssistant/copy.ts`, Malay block): `docs/VOICE.md` says no pronoun in Malay. A whole-file rewrite, owner call on when.
+- [ ] Owner: Claude desktop fires natural Malay messages at the live assistant; they show in Console > Marketplace > Assistant (the log is live).
+- Then: read console > Marketplace > Assistant failures weekly, each one becomes a test + fix. AI parsing only on the owner's go (decided 2026-12-10: not now; no API key is set up, none needed yet).
+
 ## ASK-5: assistant failure log in the console (owner, 2026-12-06)
-Built, on staging with this commit. Migration `20261206d_assistant_failures.sql` QUEUED (needs the 00:00-09:00 MYT window, nobody live): until it runs the Assistant tab says it is not switched on and the bot logs nothing (harmless).
-- [ ] After the migration: probe as anon (cannot read the table, can only call `log_assistant_failure`) and as a guest buyer (cannot call the three console functions), then run get_advisors (security).
+APPLIED 2026-12-07 (bundled in `release_1207_premium_grant_wa_ref_assistant_failures`), live and recording (4 rows on 2026-12-10). Probed 2026-12-10: anon cannot read the
+table or call the three console functions; they check `is_superadmin()` inside, so a guest buyer cannot read them either. Only `log_assistant_failure` is public, by design.
 - [ ] Owner call: add one line about the assistant log to the Privacy page (message text kept 90 days, masked, no account).
-- [ ] Use it: after a week read the "Fails again and again" and "Words it keeps skipping" boxes, fix the reading in `askNlu.js` / `askCar.js`, mark rows handled.
+- [ ] Use it: after a week read the "Fails again and again" and "Words it keeps skipping" boxes, fix the reading in `src/lib/carAssistant/`, mark rows handled.
 
 ## ASK-1: "Describe the car you want" on /showroom, no AI (owner, 2026-12-05, was IDEA-55) - on the session branch, NOT on staging
 **ASK-2 (owner, same day): the search bar was REPLACED by a floating assistant** (smiley + sparkle button on `/` and `/showroom`,
@@ -111,6 +119,8 @@ nudge line 2 s every 30 s, chat that types 3 s then answers; `src/components/ask
 (`AskCar.jsx`, `?ask=`) is gone. Open: owner to confirm the "Automatic" label and that nudges stop once the chat was opened.
 **ASK-3 (owner, same day: "read every word and understand it"):** `src/utils/askNlu.js` = the understanding step (see docs/FEATURES.md).
 Known limits: "Honda City or Toyota Vios" keeps one model; no memory across visits; a long story with several requests reads as one.
+**ASK-4 (2026-12-05): engine rebuilt in TypeScript, `src/lib/carAssistant/` (docs/CAR_ASSISTANT.md).** Old `askBot.js` / `askNlu.js` deleted.
+Open: owner to test the 5-message family conversation on staging; tune `RANK_WEIGHTS` (search.ts) once real chats are seen; "City or Vios" still keeps one model.
 
 Built: a sentence ("family of 7, black, 300hp", "kereta MPV bawah 300k hitam automatik") becomes filters on the device. Reader + matcher `src/utils/askCar.js`
 (`npm run test:askcar`, 130+ asserts), screen `src/components/listing/AskCar.jsx`, `?ask=` in `CarListingPage.jsx` (marketplace only; the normal chips + grid hide while it is on).
@@ -3351,12 +3361,20 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
-- **IDEA-59: "Display mode" for the iPad that stands beside a car (owner 2026-12-10).** Most dealerships put an iPad next to the car for walk-ins.
+- **IDEA-60: "Display mode" for the iPad that stands beside a car (owner 2026-12-10).** Most dealerships put an iPad next to the car for walk-ins.
   Idea = one link that opens a bare full-screen page for ONE car (photos, price, specs, monthly figure, QR-free contact via `sellerWaUrl`),
   no header, no menu, no sign-in, nothing a visitor can tap out of; optional rotate through the lot. Why: the buyer-facing car page
   (`CarDetailPage.jsx`) has the whole site around it. Constraints: iPad Safari kiosk (Guided Access / home-screen app), screen must stay awake,
   must survive a flaky connection (saved copy like `LIVE_CARS_CACHE_KEY`), never show cost, phone number or buyer data (CDP-3), and needs
   a plain way to leave that only staff know. Not started; first answer is whether the existing car page in the installed app is enough.
+- **IDEA-58: Pro = per-car, per-platform views (owner, 2026-12-10).** On each listing in the Pro tier, show where its views came from
+  (Facebook, Instagram, TikTok, WhatsApp, Google, direct...) and which platform gains or gets nothing, so a seller can decide where to post.
+  The data already exists: `get_salesman_channel_breakdown` returns views + enquiries per car AND channel and Premium loads it into
+  `channelMap` (`SalesmanPremium.jsx:1688`), but Premium only shows it summed across all cars (`salesmanPremium/AnalyticsTab.jsx:180`);
+  only the old linked panel shows one car (`Salesmanpanel.jsx:4015`). Not plan-gated today. Limits: TikTok and Instagram captions carry no
+  clickable car link, so their views arrive through the bio link (the 24h `share_src` carry-over, `refTracking.js`) and mean "this platform",
+  not "this post"; views need the buyer's analytics consent so they undercount; auto-post links need `?src=<network>`. Do not take
+  today's summed view away from Premium.
 - **IDEA-57: Drevo as lead source for new-car advisors, "own Proton search" (owner 2026-12-07, pasted strategy write-up).** Pitch: sell RM35 as "Drevo brings you customers", not "a CRM". Most of the spine EXISTS: `/new-cars/:brand` (BRAND-HUB), `/new-cars/:brand/:model` (NEWCAR-PAGE: variant + colour, monthly, advisors list), the pick rides into the lead (NEWCAR-PICK), advisor pages `/s/:slug`, per-seller views/taps. Do NOT build the write-up's second URL tree (`/proton/saga/...`): it would duplicate the hubs and split ranking. Gap (2) BUILT 2026-12-07 as LEADPROOF-1 (docs/FEATURES.md), Premium only, on the session branch. Real gaps: (1) a STATE filter on a model's advisor list + `/new-cars/:brand/:model/:state` pages, only where 2+ advisors with a live card sit in that state (never an empty page); (2) "leads from Drevo this month" proof on the advisor's dashboard, by source page; (3) a monthly per-advisor report push. Supply on 2026-12-07: Proton 10 advisors (all with a live card; KL / Penang / Selangor + unset), Perodua 2, Jaecoo 2, Honda 1, Toyota 1 (no card). Variant pages + "paid placement" not advised: variants are chips on the model page (thin duplicate pages), and pay-to-rank breaks the "sort by Near, never filter" rule. Not scheduled.
 - **IDEA-56: automatic dealer workflow, not a manual DMS (owner 2026-12-06, from the Chew Used Car pilot plan).**
   Why: the dealer dashboard records work staff still do by hand. Idea = Drevo does the repeat work around a sale (enquiry intake,

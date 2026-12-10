@@ -187,6 +187,33 @@ async function freshFirstRun(adminClient: any, userId: string): Promise<void> {
   }
 }
 
+// An existing login the console may turn into a seller: an untouched buyer.
+// reason: "seller" (already a seller/dealer/staff), "active" (a buyer who has
+// used Drevo), "deleted", or "taken" (no profile row to judge by).
+async function emptyBuyerShell(adminClient: any, email: string): Promise<{ id: string | null; reason: string }> {
+  // Case-insensitive EXACT match. ilike treats _ and % as wildcards, so "ali_b@x.com" would also
+  // match "alixb@x.com" and the console would set a password on the wrong person's login.
+  // Escape them, then check the address again before touching anything.
+  const want = email.trim().toLowerCase();
+  const pattern = want.replace(/[\\%_]/g, (c) => "\\" + c);
+  const { data: p } = await adminClient.from("profiles")
+    .select("id, email, role, onboarding_complete, account_status")
+    .ilike("email", pattern).maybeSingle();
+  if (!p || String(p.email || "").trim().toLowerCase() !== want) return { id: null, reason: "taken" };
+  if (p.role !== "buyer") return { id: null, reason: "seller" };
+  if (p.account_status === "deleted") return { id: null, reason: "deleted" };
+  if (p.onboarding_complete) return { id: null, reason: "active" };
+  const used = [
+    ["chat_threads", "buyer_id"], ["saved_cars", "user_id"], ["find_me_posts", "buyer_id"],
+    ["reviews", "buyer_id"], ["listing_comments", "author_id"], ["car_listings", "dealer_id"],
+  ];
+  for (const [table, col] of used) {
+    const { count, error } = await adminClient.from(table).select("id", { count: "exact", head: true }).eq(col, p.id);
+    if (error || (count ?? 0) > 0) return { id: null, reason: "active" };
+  }
+  return { id: p.id, reason: "empty" };
+}
+
 // The set-password page lives on drevo.my. A staging preview gets links back
 // to itself so the flow can be tested before it ships; a dealer subdomain does
 // not (the salesman panel is on drevo.my).
@@ -408,16 +435,54 @@ serve(async (req) => {
       },
     });
 
+    let newUserId: string;
+    let tookOver = false;
     if (createErr) {
-      if (createErr.message?.toLowerCase().includes("already registered") ||
-          createErr.message?.toLowerCase().includes("already exists")) {
-        return json({ error: "email_taken" }, 409);
+      // Supabase says "A user with this email address has already been registered"
+      // (code email_exists); the old "already registered" test never matched it.
+      const m = createErr.message?.toLowerCase() ?? "";
+      if ((createErr as any).code === "email_exists" || /already (been )?registered|already exists/.test(m)) {
+        // TAKEOVER (owner, 2026-12-08): sellers often tap "Sign in with Google"
+        // on Drevo before the owner sets them up, which leaves an empty BUYER
+        // account holding their email, and the console could not set them up
+        // at all. The platform console (standalone page only) turns such an
+        // account into the seller instead. "Empty" = buyer, never finished
+        // signup, not deleted, and nothing a buyer leaves behind (chats,
+        // saved cars, Find me posts, reviews, questions, cars). Anything else
+        // is still refused, with who holds the email.
+        const shell = isSuperCaller && !effectiveDealerId
+          ? await emptyBuyerShell(adminClient, email)
+          : { id: null, reason: "taken" };
+        if (!shell.id) return json({ error: "email_taken", holder: shell.reason }, 409);
+        // The LOGIN must hold this exact address too (profiles.email can drift from auth).
+        const { data: shellAuth } = await adminClient.auth.admin.getUserById(shell.id);
+        if (String(shellAuth?.user?.email || "").trim().toLowerCase() !== email.trim().toLowerCase()) {
+          return json({ error: "email_taken", holder: "taken" }, 409);
+        }
+        const { error: pwErr } = await adminClient.auth.admin.updateUserById(shell.id, {
+          password: tempPassword,
+          email_confirm: true,
+          user_metadata: {
+            full_name,
+            role: "salesman",
+            plan,
+            account_type: "salesman",
+            tier: plan === "salesman_full" ? "premium" : "lite",
+          },
+        });
+        if (pwErr) {
+          console.error("takeover updateUser error:", pwErr);
+          return json({ error: pwErr.message }, 500);
+        }
+        newUserId = shell.id;
+        tookOver = true;
+      } else {
+        console.error("createUser error:", createErr);
+        return json({ error: createErr.message }, 500);
       }
-      console.error("createUser error:", createErr);
-      return json({ error: createErr.message }, 500);
+    } else {
+      newUserId = created.user.id;
     }
-
-    const newUserId = created.user.id;
 
     // ── Update the auto-created profile ─────────────────────────────────────
     // handle_new_user trigger may not have fired yet; retry with a short wait
@@ -445,6 +510,7 @@ serve(async (req) => {
           ...standaloneFields,
           ...freeMonth,
           is_active: true,
+          ...(tookOver ? { approval_status: "approved", onboarding_tour_done: false, starter_tasks: {} } : {}),
           // Dealer-created salesmen are fully provisioned here (tier, name, slug,
           // dealership all set by the dealer), so they must NOT be sent through the
           // self-serve tier-picker onboarding on first login. Mark them onboarded;
@@ -458,6 +524,11 @@ serve(async (req) => {
         break;
       }
       // Profile row might not exist yet if trigger is slow
+    }
+
+    if (!profileUpdated && tookOver) {
+      // The buyer row exists, so an insert would collide; never delete their login.
+      return json({ error: "profile_creation_failed" }, 500);
     }
 
     if (!profileUpdated) {
@@ -539,6 +610,7 @@ serve(async (req) => {
       user_id: newUserId,
       temp_password: isManagerCaller ? undefined : tempPassword,
       email_sent: emailSent,
+      took_over: tookOver,
       profile: finalProfile,
     });
   } catch (e) {

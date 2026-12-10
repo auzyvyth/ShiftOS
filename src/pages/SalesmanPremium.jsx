@@ -1254,6 +1254,7 @@ export default function SalesmanPremium() {
  if (profile) {
  setSettingsForm({
  full_name: profile.full_name || "",
+ dealership: profile.dealership || "",
  nickname: profile.nickname || "",
  job_title: profile.job_title || "",
  whatsapp_number: profile.whatsapp_number || "",
@@ -5740,14 +5741,22 @@ export default function SalesmanPremium() {
  deposit_terms: settingsForm.deposit_terms.trim() || null,
  processing_fee: String(settingsForm.processing_fee).trim() === "" ? null : (Number(settingsForm.processing_fee) || 0),
  };
- const { error: saveErr } = await supabase.from("profiles").update({ full_name: settingsForm.full_name, whatsapp_number: phone, ...rest }).eq("id", userId);
+ // Business name (profiles.dealership): sent only when it changed, because the DB caps changes at two
+ // (enforce_dealership_change_cap) and an unchanged value must never cost the seller a change.
+ const biz = (settingsForm.dealership || "").replace(/\s+/g, " ").trim().slice(0, 60);
+ const bizBefore = (profile?.dealership || "").replace(/\s+/g, " ").trim();
+ if (!isLinked && biz !== bizBefore) rest.dealership = biz || null;
+ const { error: saveErr } = await supabase.from("profiles").update({ full_name: settingsForm.full_name.trim(), whatsapp_number: phone, ...rest }).eq("id", userId);
  setSettingsSaving(false);
  if (saveErr) {
  console.error("handleSave profile update:", saveErr);
- toast.error(t("salesmanPremium.settings.saveFailed", { msg: saveErr.message }));
+ toast.error(/dealership_name_change_limit/.test(saveErr.message || "")
+ ? t("salesmanPremium.settings.bizNameLimit")
+ : t("salesmanPremium.settings.saveFailed", { msg: saveErr.message }));
  return;
  }
- setProfile((p) => ({ ...p, full_name: settingsForm.full_name, whatsapp_number: phone, ...rest }));
+ setProfile((p) => ({ ...p, full_name: settingsForm.full_name.trim(), whatsapp_number: phone, ...rest,
+ ...("dealership" in rest ? { dealership_change_count: (p?.dealership_change_count || 0) + 1 } : {}) }));
  setSettingsForm((p) => ({ ...p, whatsapp_number: phone, specializations }));
  setTagInput("");
  if (aboutRow) {
@@ -5880,6 +5889,33 @@ export default function SalesmanPremium() {
  <div style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 560 }}>
  {nav === "profile" && (
  <>
+ {/* Names first (owner, 2026-12-10): the name, business name and social name are what a seller
+     comes here to change, so they sit at the top with their own Save. */}
+ <div style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
+ <div>
+ <label style={lbl}>{t("salesmanPremium.settings.fullName")}</label>
+ <input value={settingsForm.full_name} onChange={(e) => setSettingsForm((p) => ({ ...p, full_name: e.target.value }))} placeholder={t("salesmanPremium.settings.fullNamePh")} maxLength={60} style={inputStyle} />
+ <p style={hint}>{t("salesmanPremium.settings.fullNameHint")}</p>
+ </div>
+ {/* Business name = profiles.dealership: after the name in the tab title + Google (agentSeo.js agentBusiness).
+     The DB allows two changes (enforce_dealership_change_cap); at the cap the box is read-only. */}
+ {!isLinked && (() => {
+ const used = profile?.dealership_change_count || 0;
+ const locked = used >= 2;
+ return (
+ <div>
+ <label style={lbl}>{t("salesmanPremium.settings.bizName")}</label>
+ <input value={settingsForm.dealership || ""} disabled={locked} onChange={(e) => setSettingsForm((p) => ({ ...p, dealership: e.target.value }))} placeholder={t("salesmanPremium.settings.bizNamePh")} maxLength={60} style={{ ...inputStyle, ...(locked ? { opacity: 0.6, cursor: "not-allowed" } : {}) }} />
+ <p style={hint}>{t("salesmanPremium.settings.bizNameHint")} {locked ? t("salesmanPremium.settings.bizNameLocked") : t("salesmanPremium.settings.bizNameLeft", { n: 2 - used })}</p>
+ </div>
+ );
+ })()}
+ {/* NICKNAME-1: the social media name, saved on its own button (own query), so the main save below can never fail because of it. */}
+ <NicknameField userId={userId} value={settingsForm.nickname} savedValue={profile?.nickname || ""}
+ onChange={(v) => setSettingsForm((p) => ({ ...p, nickname: v }))}
+ onSaved={(v) => { setProfile((p) => ({ ...p, nickname: v })); setSettingsForm((p) => ({ ...p, nickname: v })); }} />
+ {saveBtn}
+ </div>
  {/* The ONE place a seller is asked for ID (owner, 2026-10-12), step by
      step: Get verified -> IC number -> MyKad photos. Same component as Lite. */}
  <VerifyIdentity
@@ -5953,14 +5989,6 @@ export default function SalesmanPremium() {
  {/* PHOTO-MARK 2: the seller's logo top left on each car's first photo (car page + shares). Own query and save. */}
  <PhotoLogoCard userId={userId} samplePhoto={(myListings || []).find((l) => l?.images?.[0] && !l.is_model_card)?.images?.[0]} />
  <div style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
- <div>
- <label style={lbl}>{t("salesmanPremium.settings.fullName")}</label>
- <input value={settingsForm.full_name} onChange={(e) => setSettingsForm((p) => ({ ...p, full_name: e.target.value }))} placeholder={t("salesmanPremium.settings.fullNamePh")} style={inputStyle} />
- </div>
- {/* NICKNAME-1: the social media name, saved on its own button (own query), so the main save below can never fail because of it. */}
- <NicknameField userId={userId} value={settingsForm.nickname} savedValue={profile?.nickname || ""}
- onChange={(v) => setSettingsForm((p) => ({ ...p, nickname: v }))}
- onSaved={(v) => { setProfile((p) => ({ ...p, nickname: v })); setSettingsForm((p) => ({ ...p, nickname: v })); }} />
  <div>
  <label style={lbl}>{t("salesmanPremium.settings.jobTitle")}</label>
  <input value={settingsForm.job_title} onChange={(e) => setSettingsForm((p) => ({ ...p, job_title: e.target.value }))} placeholder={t("salesmanPremium.settings.jobTitlePh")} maxLength={60} style={inputStyle} />
