@@ -204,7 +204,8 @@ export default function AskBotPanel({ onClose, phone, bottom, right }) {
           .abp-in { animation: abpIn 260ms cubic-bezier(.22,1,.36,1) both }
           @keyframes abpIn { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
           @media (prefers-reduced-motion: reduce) { .abp-dots span, .abp-in { animation: none } }
-          .abp-tile { background: #0f1115; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0 }
+          /* Icon tiles in two shades of Drevo's crimson (owner, 2026-12-10: the black tiles had nothing of the theme). */
+          .abp-tile { background: linear-gradient(140deg, #de1c3e 0%, #ac082d 100%); color: #fff; box-shadow: 0 6px 14px -6px rgba(172,8,45,.55); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0 }
           .abp-chip { border: none; font: inherit; font-size: 13.5px; font-weight: 600; border-radius: 10px; padding: 9px 13px; min-height: 38px; background: #fff; color: #111827; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; text-align: left; text-decoration: none;
             box-shadow: 0 0 0 1px rgba(15,23,42,.06), 0 4px 12px -6px rgba(15,23,42,.22); transition: transform .15s ease, box-shadow .15s ease }
           .abp-chip.plus { padding-left: 10px }
