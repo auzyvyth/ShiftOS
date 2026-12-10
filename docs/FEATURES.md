@@ -108,9 +108,9 @@ NOT on the live DB: `seller_surveys` (20261129c). Not checked one by one: the re
 
 | What | Where | The one rule |
 |---|---|---|
-| Old page names remembered | `profile_slug_history`, `trg_record_slug_change` (migration `20261210a`, QUEUED, not applied) | Sellers only. No policy, no grant: only definer functions touch it. |
+| Old page names remembered | `profile_slug_history`, `trg_record_slug_change` (migration `20261210a`, APPLIED 2026-12-10) | Sellers only. No policy, no grant: only definer functions touch it. |
 | Old link -> new link | `resolve_seller_slug(p_slug)`; `SalesmanProfilePage.jsx` (`if (!p)` branch, keeps `?query#hash`), `api/og.js` (301 for crawlers) | Live page wins, case-blind; then the old-names list. Returns a public page name only. |
 | `?ref=` still credits the seller | `resolve_lead_salesman` (same signature, one extra fallback) | Do not make a second resolver. |
 | Console slug box | `AccountsTab.jsx` "Public slug" | Lowercases, asks before changing, says the old link keeps redirecting. |
 
-Until `20261210a` is applied the page and og.js ask for a function that does not exist, get nothing back and show not-found as before. A freed old name can be taken by a new seller: the live seller then wins.
+Also `trg_a0_lowercase_seller_slug`: a seller's slug is lowercased on every write (the broker-invite box lowercases too). The old mixed-case `ProtonBaginda` row stays until its slug is written again; every lookup is case-blind. The page and og.js redirect only after the code release (the DB side is live). A freed old name can be taken by a new seller: the live seller then wins.

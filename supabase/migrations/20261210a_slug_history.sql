@@ -15,16 +15,16 @@
 --     use it to redirect.
 --   * resolve_lead_salesman: same signature, one new step: a ref that is an old slug (or differs
 --     only by case) still finds the seller. Everything else in it is unchanged.
+--   * trg_a0_lowercase_seller_slug: a seller's slug is lowercased on every write, from any client.
 --   * Seeds the one rename already made (found in analytics_events, the visits it logged).
 --
--- Apply after midnight Malaysia time with nobody live (CLAUDE.md). Then probe as anon:
+-- APPLIED 2026-12-10 08:33 UTC (16:33 MYT) on the owner's "apply it now", nobody live. Probed: old link, case-only
+-- and unknown names resolve as below; anon cannot read or write the table. Probe again with:
 --   select resolve_seller_slug('protonhznseremban');   -- ProtonBaginda
 --   select resolve_seller_slug('protonbaginda');       -- ProtonBaginda (case only)
 --   select resolve_seller_slug('nobody-here');         -- null
 -- and has_function_privilege('anon', 'resolve_seller_slug(text)', 'execute') = true,
 --     has_table_privilege('anon', 'profile_slug_history', 'select') = false.
-
-begin;
 
 create table if not exists public.profile_slug_history (
   old_slug   text primary key check (old_slug = lower(old_slug) and btrim(old_slug) <> ''),
@@ -61,8 +61,29 @@ end;
 $$;
 revoke all on function public.record_slug_change() from public, anon, authenticated;
 
-drop trigger if exists trg_record_slug_change on public.profiles;
-create trigger trg_record_slug_change
+-- Every seller page name is lowercase, whatever wrote it (owner, 2026-12-10: "make sure every input is
+-- lower letters"). The console box had saved "ProtonBaginda"; the lookup is exact, so /s/protonbaginda
+-- was not found. Existing mixed-case rows are left as they are until their slug is written again.
+create or replace function public.lowercase_seller_slug()
+returns trigger
+language plpgsql
+set search_path to 'public', 'pg_temp'
+as $$
+begin
+  if new.role = 'salesman' and new.slug is not null then
+    new.slug := lower(btrim(new.slug));
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.lowercase_seller_slug() from public, anon, authenticated;
+
+create or replace trigger trg_a0_lowercase_seller_slug
+  before insert or update of slug on public.profiles
+  for each row
+  execute function public.lowercase_seller_slug();
+
+create or replace trigger trg_record_slug_change
   after update of slug on public.profiles
   for each row
   when (old.slug is distinct from new.slug)
@@ -160,7 +181,5 @@ select 'protonhznseremban', p.id from public.profiles p
 where p.id = 'eda7749e-8fe5-44bd-8398-dbe341bd56c4' and p.role = 'salesman'
   and lower(p.slug) <> 'protonhznseremban'
 on conflict (old_slug) do nothing;
-
-commit;
 
 -- After applying: select oid::regprocedure from pg_proc where proname = 'resolve_lead_salesman';  -- exactly one row
