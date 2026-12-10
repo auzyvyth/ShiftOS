@@ -191,10 +191,15 @@ async function freshFirstRun(adminClient: any, userId: string): Promise<void> {
 // reason: "seller" (already a seller/dealer/staff), "active" (a buyer who has
 // used Drevo), "deleted", or "taken" (no profile row to judge by).
 async function emptyBuyerShell(adminClient: any, email: string): Promise<{ id: string | null; reason: string }> {
+  // Case-insensitive EXACT match. ilike treats _ and % as wildcards, so "ali_b@x.com" would also
+  // match "alixb@x.com" and the console would set a password on the wrong person's login.
+  // Escape them, then check the address again before touching anything.
+  const want = email.trim().toLowerCase();
+  const pattern = want.replace(/[\\%_]/g, (c) => "\\" + c);
   const { data: p } = await adminClient.from("profiles")
-    .select("id, role, onboarding_complete, account_status")
-    .ilike("email", email.trim()).maybeSingle();
-  if (!p) return { id: null, reason: "taken" };
+    .select("id, email, role, onboarding_complete, account_status")
+    .ilike("email", pattern).maybeSingle();
+  if (!p || String(p.email || "").trim().toLowerCase() !== want) return { id: null, reason: "taken" };
   if (p.role !== "buyer") return { id: null, reason: "seller" };
   if (p.account_status === "deleted") return { id: null, reason: "deleted" };
   if (p.onboarding_complete) return { id: null, reason: "active" };
@@ -449,6 +454,11 @@ serve(async (req) => {
           ? await emptyBuyerShell(adminClient, email)
           : { id: null, reason: "taken" };
         if (!shell.id) return json({ error: "email_taken", holder: shell.reason }, 409);
+        // The LOGIN must hold this exact address too (profiles.email can drift from auth).
+        const { data: shellAuth } = await adminClient.auth.admin.getUserById(shell.id);
+        if (String(shellAuth?.user?.email || "").trim().toLowerCase() !== email.trim().toLowerCase()) {
+          return json({ error: "email_taken", holder: "taken" }, 409);
+        }
         const { error: pwErr } = await adminClient.auth.admin.updateUserById(shell.id, {
           password: tempPassword,
           email_confirm: true,
