@@ -4,6 +4,7 @@ import { ShieldCheck } from 'lucide-react';
 import { cdnImg, cdnSrcSet } from '../../../utils/img';
 import { publicPrice, HIDDEN_PRICE_CARD } from '../../../utils/hiddenPrice';
 import { isReconCar, reconLedger } from '../../../utils/reconPage';
+import FitName from '../../ui/FitName';
 
 // PROFILE-STYLE (owner, 2026-12-05): the page laid out like a social-media profile (cover, round photo on it,
 // name + handle, a stats row, bio, one button, icon tabs, a 2-column photo grid with the price on each tile).
@@ -52,7 +53,7 @@ export default function ProfileLayout({
             ? <img className="pf-av" src={cdnImg(profile.avatar_url, 360, 80)} alt={profile.full_name} />
             : <div className="pf-av pf-mono" aria-hidden="true">{initial}</div>}
           <div className="pf-id">
-            <h1>{profile.full_name}{isVerified && <ShieldCheck size={18} aria-label="ID verified by Drevo" />}</h1>
+            <FitName text={profile.full_name}>{profile.full_name}{isVerified && <ShieldCheck size={18} aria-label="ID verified by Drevo" />}</FitName>
             <p>{[handle && `@${handle}`, role, place].filter(Boolean).join(' · ')}</p>
           </div>
         </div>
@@ -120,7 +121,7 @@ const CSS = `
 .pf-av { width: 92px; height: 92px; flex: none; border-radius: 50%; object-fit: cover; border: 4px solid var(--k0, #0a0a0b); background: #222; }
 .pf-mono { display: grid; place-items: center; background: var(--ink, #dc2626); color: var(--on-ink, #fff); font: 400 40px/1 'Bebas Neue', sans-serif; }
 .pf-id { min-width: 0; padding-bottom: 6px; }
-.pf-id h1 { margin: 0; display: flex; align-items: center; gap: 6px; font-family: var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-weight: 800; font-size: 22px; line-height: 1.15; overflow-wrap: anywhere; }
+.pf-id h1 { margin: 0; display: flex; align-items: center; gap: 6px; font-family: var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-weight: 800; font-size: 22px; line-height: 1.15; overflow-wrap: normal; }
 .pf-id h1 svg { flex: none; color: var(--ink, #fff); }
 .pf-id p { margin: 3px 0 0; font-size: 13px; font-weight: 500; color: var(--t2, rgba(255,255,255,.65)); }
 .pf-stats { display: flex; gap: 22px; }
