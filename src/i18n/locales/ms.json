@@ -1190,8 +1190,8 @@
       "coverHint": "Dipaparkan sebagai banner di atas page awam anda",
       "changeCover": "Tukar foto cover",
       "addCover": "Tambah foto cover",
-      "fullName": "Nama Penuh",
-      "fullNamePh": "Nama penuh anda",
+      "fullName": "Nama di page",
+      "fullNamePh": "cth. Shafril",
       "jobTitle": "Jawatan",
       "jobTitlePh": "cth. Senior Sales Advisor",
       "jobTitleHint": "Dipaparkan bawah nama anda di page awam. Biar kosong untuk sembunyi.",
@@ -1294,7 +1294,14 @@
         "removed": "Dibuang. Gambar anda hanya menunjukkan tanda Drevo.",
         "failed": "Logo tidak dapat disimpan. Cuba lagi.",
         "hint": "Dipaparkan kecil, di kiri atas, pada gambar pertama setiap kereta, di halaman kereta anda dan bila kereta dikongsi di WhatsApp atau Facebook. PNG dengan latar belakang lutsinar paling cantik. Gambar asal anda kekal bersih."
-      }
+      },
+      "fullNameHint": "Keluar besar di atas page, pada gambar bila link dikongsi, dan paling depan di tab browser.",
+      "bizName": "Nama bisnes",
+      "bizNamePh": "cth. Proton Baginda",
+      "bizNameHint": "Keluar selepas nama di tab browser dan di Google. Biar kosong kalau tak nak.",
+      "bizNameLeft": "Boleh tukar {{n}} kali lagi.",
+      "bizNameLocked": "Dah tukar dua kali, jadi dah dikunci. Minta support Drevo tukarkan.",
+      "bizNameLimit": "Nama bisnes cuma boleh tukar dua kali. Minta support Drevo tukarkan."
     },
     "sold": {
       "subtitle": "Setiap buyer selepas deal: handover, pembaharuan dan servis selepas jualan.",

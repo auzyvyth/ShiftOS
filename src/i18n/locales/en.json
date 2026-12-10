@@ -1201,8 +1201,8 @@
       "coverHint": "Shown as the banner at the top of your public page",
       "changeCover": "Change cover photo",
       "addCover": "Add a cover photo",
-      "fullName": "Full Name",
-      "fullNamePh": "Your full name",
+      "fullName": "Name on your page",
+      "fullNamePh": "e.g. Shafril",
       "jobTitle": "Job Title",
       "jobTitlePh": "e.g. Senior Sales Advisor",
       "jobTitleHint": "Shown under your name on your public page. Leave blank to hide.",
@@ -1305,7 +1305,14 @@
         "removed": "Removed. Your photos show the Drevo mark only.",
         "failed": "Could not save your logo. Try again.",
         "hint": "Shows small, top left, on the first photo of each car, on your car pages and when a car is shared on WhatsApp or Facebook. A PNG with a see-through background looks best. Your saved photos stay clean."
-      }
+      },
+      "fullNameHint": "Shown big at the top of your page, on the picture when your link is shared, and first in the browser tab.",
+      "bizName": "Business name",
+      "bizNamePh": "e.g. Proton Baginda",
+      "bizNameHint": "Shown after your name in the browser tab and on Google. Leave blank to hide.",
+      "bizNameLeft": "You can change this {{n}} more time(s).",
+      "bizNameLocked": "Already changed twice, so it is locked. Ask Drevo support to change it.",
+      "bizNameLimit": "The business name can only be changed twice. Ask Drevo support to change it."
     },
     "sold": {
       "subtitle": "Every buyer after the win: handover, renewals and aftercare.",

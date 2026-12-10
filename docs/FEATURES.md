@@ -104,3 +104,5 @@ Exists on the live DB: `car_costs` (20261127b), `agent_handover_photos` (2026112
 (20261123a), `get_agent_about`, `get_public_doc_leftovers()` (20261126a), `car_variants` (20261122a), `page_site` column (20261125b), a chassis index (20261127a).
 NOT on the live DB: `seller_surveys` (20261129c). Not checked one by one: the rest (`20261122b`, `20261124a-c`, `20261125a`, `20261126b`,
 `20261128a`, `20261128b_public_seller_name`, `20261129a`, `20261129b`). Check each before calling it live or queued; the repo cannot tell you.
+
+| NAME-SETTINGS (2026-12-10) | Premium Settings > Public profile: "Name on your page" (`full_name`, the big name, share picture, first in the tab title) and "Business name" (`profiles.dealership`, after the name in the tab title + Google), `SalesmanPremium.jsx` | The business name is sent only when it changed: the DB allows two changes (`enforce_dealership_change_cap`), at the cap the box is read-only. The page link (slug) stays locked. |
