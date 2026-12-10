@@ -99,19 +99,19 @@ own one-time link (`/your-story#<token>`, ticks off by default, face photos + qu
   (no "agreed in person" box for the dealer); no AI draft in v1.
 - Not built: a "Stories" section on the storefront home page (needs a new section id, so a `storefront_layout_ok` migration); BM copy on the buyer page.
 
-## ASK-6: assistant reading fixes (found 2026-12-10) - fixes DONE on the session branch, not on staging yet
+## ASK-6: assistant reading fixes (found 2026-12-10) - DONE, on staging; in production after the 2026-12-10 release
 Done 2026-12-10: comma numbers ("RM1,500", "RM150,000", "rm1,500/bln") join before anything splits on commas; the Malay short "x" and
 "xmau / xnk / xsuka / xminat / xperlu / xpayah / xleh" (plus bare "tak") now NEGATE the next word ("nak kereta x merah" = not red, was red);
 the "nothing fits" reply is one line; Malay replies no longer start with "Noted,". 17 new cases in `npm run test:carassistant` (740 messages).
 - [ ] Malay copy still says `anda` / `saya` and "Maksud anda..." (`src/lib/carAssistant/copy.ts`, Malay block): `docs/VOICE.md` says no pronoun in Malay. A whole-file rewrite, owner call on when.
-- [ ] Tonight (owner): Claude desktop fires natural Malay messages at the live assistant. They only show in Console > Marketplace > Assistant once `20261206d` is applied (ASK-5).
+- [ ] Owner: Claude desktop fires natural Malay messages at the live assistant; they show in Console > Marketplace > Assistant (the log is live).
 - Then: read console > Marketplace > Assistant failures weekly, each one becomes a test + fix. AI parsing only on the owner's go (decided 2026-12-10: not now; no API key is set up, none needed yet).
 
 ## ASK-5: assistant failure log in the console (owner, 2026-12-06)
-Built, on staging with this commit. Migration `20261206d_assistant_failures.sql` QUEUED (needs the 00:00-09:00 MYT window, nobody live): until it runs the Assistant tab says it is not switched on and the bot logs nothing (harmless).
-- [ ] After the migration: probe as anon (cannot read the table, can only call `log_assistant_failure`) and as a guest buyer (cannot call the three console functions), then run get_advisors (security).
+APPLIED 2026-12-07 (bundled in `release_1207_premium_grant_wa_ref_assistant_failures`), live and recording (4 rows on 2026-12-10). Probed 2026-12-10: anon cannot read the
+table or call the three console functions; they check `is_superadmin()` inside, so a guest buyer cannot read them either. Only `log_assistant_failure` is public, by design.
 - [ ] Owner call: add one line about the assistant log to the Privacy page (message text kept 90 days, masked, no account).
-- [ ] Use it: after a week read the "Fails again and again" and "Words it keeps skipping" boxes, fix the reading in `askNlu.js` / `askCar.js`, mark rows handled.
+- [ ] Use it: after a week read the "Fails again and again" and "Words it keeps skipping" boxes, fix the reading in `src/lib/carAssistant/`, mark rows handled.
 
 ## ASK-1: "Describe the car you want" on /showroom, no AI (owner, 2026-12-05, was IDEA-55) - on the session branch, NOT on staging
 **ASK-2 (owner, same day): the search bar was REPLACED by a floating assistant** (smiley + sparkle button on `/` and `/showroom`,
