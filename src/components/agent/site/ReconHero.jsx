@@ -4,6 +4,7 @@ import { ShieldCheck } from 'lucide-react';
 import { cdnImg, cdnSrcSet } from '../../../utils/img';
 import { publicPrice, HIDDEN_PRICE_CARD } from '../../../utils/hiddenPrice';
 import { reconLedger, reconSubline } from '../../../utils/reconPage';
+import useFitText from '../../../hooks/useFitText';
 
 // RECON-HERO (owner, 2026-12-04): the Premium page's hero in "Recon" page style. The SELLER is the trust
 // source, so their photo, name and (only when Drevo verified them) the verified line lead; the car photo is
@@ -18,6 +19,7 @@ export default function ReconHero({
   nameHead, nameTail, stats, replyLabel, socials, socialIcons, refSlug, copy,
 }) {
   const [i, setI] = useState(0);
+  const nameRef = useFitText(`${nameHead || ''}${nameTail || ''}`);
   const list = (cars || []).slice(0, 5);
   const idx = Math.min(i, Math.max(0, list.length - 1));
   const car = list[idx];
@@ -62,7 +64,7 @@ export default function ReconHero({
             ? <img className="rh-pf" src={cdnImg(photo, 360, 80)} alt={profile.full_name} />
             : <div className="rh-pf rh-mono" aria-hidden="true">{initial}</div>}
           <div className="rh-id">
-            <h1 className="rh-name">{nameHead}{nameTail}</h1>
+            <h1 className="rh-name" ref={nameRef}>{nameHead}{nameTail}</h1>
             {(role || place) && <p className="rh-role">{[role, place].filter(Boolean).join(' · ')}</p>}
             {isVerified && <p className="rh-vf"><ShieldCheck size={16} />ID verified by Drevo</p>}
           </div>
@@ -105,7 +107,7 @@ const CSS = `
 .rh-pf { width: 104px; height: 104px; flex: none; border-radius: 4px; object-fit: cover; background: #222; }
 .rh-mono { display: grid; place-items: center; background: var(--ink, #dc2626); color: var(--on-ink, #fff); font: 400 48px/1 'Bebas Neue', sans-serif; }
 .rh-id { min-width: 0; }
-.rh .rh-name { margin: 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(32px, 9vw, 64px); line-height: .92; letter-spacing: .02em; text-transform: uppercase; color: #fff; overflow-wrap: anywhere; }
+.rh .rh-name { margin: 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(32px, 9vw, 64px); line-height: .92; letter-spacing: .02em; text-transform: uppercase; color: #fff; overflow-wrap: normal; }
 .rh-role { margin: 6px 0 0; font-size: 13px; font-weight: 500; color: rgba(255,255,255,.65); }
 .rh-vf { margin: 10px 0 0; display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
 .rh-vf svg { flex: none; }

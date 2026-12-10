@@ -44,6 +44,19 @@ export function classifyTurn(r) {
   }
 }
 
+// ASK-4 engine (src/lib/carAssistant): same rules, read from its TurnResult
+// ({ decision, understanding, state, reply }). The "none" reply's cars are the closest ones.
+export function classifyEngineTurn(r) {
+  if (!r || !r.decision) return null;
+  return classifyTurn({
+    intent: r.decision,
+    parsed: { ignored: r.understanding?.ignored || [] },
+    memory: { constraints: r.state?.constraints || [] },
+    result: { matches: r.state?.results || [], maybes: [] },
+    closest: r.decision === 'none' ? (r.reply?.cars || []).map((id) => ({ id })) : [],
+  });
+}
+
 // The row the browser sends. A bot reply is its text plus its extra lines, as the buyer read them.
 export function failureRow({ session, kind, detail, userText, reply, page }) {
   const bot = [reply?.text, ...(reply?.lines || [])].filter(Boolean).join(' ');

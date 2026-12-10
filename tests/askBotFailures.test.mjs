@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { classifyTurn, failureRow, maskText, FAILURE_KINDS } from '../src/utils/askBotFailures.js';
+import { classifyTurn, classifyEngineTurn, failureRow, maskText, FAILURE_KINDS } from '../src/utils/askBotFailures.js';
 
 const mem = (kinds = []) => ({ constraints: kinds.map((k) => ({ kind: k })) });
 let n = 0; const ok = (name, fn) => { fn(); n += 1; };
@@ -36,5 +36,17 @@ ok('masking hides phone, IC, email, link', () => {
 ok('row carries the message and the reply as read', () => {
   const row = failureRow({ session: 's1', kind: 'unclear', detail: { filters: [] }, userText: 'sum bullshit', reply: { text: 'Sorry, I did not catch that.', lines: ['Try a budget.'] }, page: '/' });
   assert.equal(row.p_user, 'sum bullshit'); assert.equal(row.p_bot, 'Sorry, I did not catch that. Try a budget.'); assert.equal(row.p_kind, 'unclear');
+});
+ok('ASK-4 engine turns map onto the same kinds', () => {
+  const st = (constraints = [], results = []) => ({ constraints, results });
+  assert.equal(classifyEngineTurn(null), null);
+  assert.equal(classifyEngineTurn({ decision: 'greet', state: st(), understanding: { ignored: [] }, reply: { cars: [] } }), null);
+  assert.equal(classifyEngineTurn({ decision: 'unclear', state: st(), understanding: null, reply: { cars: [] } }).kind, 'unclear');
+  assert.equal(classifyEngineTurn({ decision: 'human', state: st(), understanding: { ignored: [] }, reply: { cars: [] } }).kind, 'asked_human');
+  const none = classifyEngineTurn({ decision: 'none', state: st([{ kind: 'brand' }]), understanding: { ignored: [] }, reply: { cars: ['a', 'b'] } });
+  assert.equal(none.kind, 'no_match'); assert.deepEqual(none.detail.closest, ['a', 'b']); assert.deepEqual(none.detail.filters, ['brand']);
+  assert.equal(classifyEngineTurn({ decision: 'results', state: st([], ['x']), understanding: { ignored: [] }, reply: { cars: ['x'] } }), null);
+  const skip = classifyEngineTurn({ decision: 'results', state: st([], ['x', 'y']), understanding: { ignored: ['zzz'] }, reply: { cars: ['x'] } });
+  assert.equal(skip.kind, 'ignored_words'); assert.equal(skip.detail.results, 2);
 });
 console.log(`askBotFailures: ${n} groups passed`);

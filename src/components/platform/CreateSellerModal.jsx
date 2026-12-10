@@ -36,6 +36,10 @@ function slugify(s) {
 
 const ERRORS = {
   email_taken: "That email already has an account. Find it in Accounts instead.",
+  // An empty buyer account is turned into the seller by the server; these say why it was not.
+  "email_taken:seller": "That email is already a seller or dealer account. Find it in Accounts instead.",
+  "email_taken:active": "That email is a buyer who has used Drevo (chats, saved cars or posts). Use another email, or ask them.",
+  "email_taken:deleted": "That email belongs to a deleted account. Restore it in Accounts, or use another email.",
   // The server also answers invalid_input for a plan, how-they-sell or brand value it does not
   // accept (a stale deploy refused the new Jaecoo brand, 2026-11-24), so do not blame name/email.
   invalid_input: "The server refused one of the answers (name, email, plan, how they sell or brand). Check them and try again.",
@@ -107,10 +111,12 @@ export default function CreateSellerModal({ onClose, onCreated }) {
     setBusy(false);
     // functions.invoke puts a non-2xx body on error.context; read the code out of it.
     let code = data?.error;
+    let holder = data?.holder;
     if (e && !code) {
-      try { code = (await e.context?.json())?.error; } catch { /* keep generic */ }
+      try { const b = await e.context?.json(); code = b?.error; holder = b?.holder; } catch { /* keep generic */ }
       code = code || e.message;
     }
+    if (code === "email_taken" && holder && ERRORS[`email_taken:${holder}`]) code = `email_taken:${holder}`;
     if (code || !data?.user_id) { setError(ERRORS[code] || `Could not create the account: ${code || "no reply"}`); return; }
     // Auto-tag: every account made here is one the owner set up by hand (shows under Your notes).
     // Best effort: a failed tag never undoes a made account.
@@ -147,7 +153,12 @@ export default function CreateSellerModal({ onClose, onCreated }) {
         style={{ width: "min(460px, 100%)", maxHeight: "calc(100dvh - 32px)", overflowY: "auto", background: "#0b0f16", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 14, padding: 20 }}>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 12, marginBottom: 14 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#f1f5f9" }}>{created ? "Account created" : "Set up a seller's page"}</p>
+            <p style={{ margin: 0, fontSize: 16, fontWeight: 700, color: "#f1f5f9" }}>{created ? (created.took_over ? "Account ready" : "Account created") : "Set up a seller's page"}</p>
+            {created?.took_over && (
+              <p style={{ margin: "4px 0 0", fontSize: 12, color: "#9ca3af", lineHeight: 1.5 }}>
+                They had signed in once as a buyer and never used it, so that account is now their seller account. Google sign-in still works for them.
+              </p>
+            )}
             <p style={{ margin: "4px 0 0", fontSize: 12, color: "#6b7280", lineHeight: 1.5 }}>
               {created
                 ? `${created.plan === "salesman_full" ? `Premium, ${created.trial_days === 30 ? "1 month" : "7 days"} free started.` : "Lite."} Nothing has been emailed yet.`

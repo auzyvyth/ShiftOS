@@ -5,6 +5,7 @@ import { LOGOS } from '../../../config/brandLogos';
 import { fromPrice } from '../../../utils/configurator';
 import { modelFacts, rm as formatRm } from '../../../utils/newCars';
 import { useNewCarInfos } from '../../newcar/NewCarListingInfo';
+import useFitText from '../../../hooks/useFitText';
 
 // SHOWROOM-HERO (owner, 2026-11-29): the Premium page's third hero layout (`hl=showroom`).
 // A dark band: the seller's chips, the model's name huge, ONE cut-out car on a floor, price + three facts.
@@ -26,7 +27,7 @@ const CSS = `
 .sr-av { position: relative; flex: none; width: 92px; height: 92px; }
 .sr-av > img, .sr-av > i { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font: italic 900 38px/1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-style: italic; background: #15171c; color: #fff; box-shadow: 0 0 0 3px #0a0b0f, 0 0 0 5px var(--ap-a, #dc2626), 0 14px 30px rgba(0,0,0,.5); }
 .sr-av svg { position: absolute; right: -2px; bottom: 2px; width: 28px; height: 28px; padding: 4px; border-radius: 50%; background: #fff; color: #0f1115; box-shadow: 0 0 0 3px #0a0b0f; }
-.sr .sr-name { margin: 0; color: #fff; font: italic 900 clamp(34px, 9.5vw, 46px)/1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.sr .sr-name { margin: 0; color: #fff; font: italic 900 clamp(34px, 9.5vw, 46px)/1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.02em; overflow-wrap: normal; }
 .sr-role { margin: 6px 0 0; font-size: 14px; font-weight: 500; letter-spacing: .02em; color: rgba(255,255,255,.65); }
 .sr-tiles { order: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
 .sr-tile { min-width: 0; padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); }
@@ -142,6 +143,8 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
   ].filter(Boolean), [isVerified, replyLabel, soldCount, hasRating, reviews]);
 
   const initial = (profile.full_name || 'A')[0].toUpperCase();
+  // One word stays on one line and shrinks; two or more wrap at spaces, at most 2 lines (useFitText).
+  const nameRef = useFitText(profile.full_name);
   return (
     <header className="aph sr">
       <style>{CSS}</style>
@@ -157,7 +160,7 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
               {isVerified && <ShieldCheck aria-label="Verified by Drevo" />}
             </span>
             <div style={{ minWidth: 0 }}>
-              <h1 className="sr-name">{profile.full_name}</h1>
+              <h1 className="sr-name" ref={nameRef}>{profile.full_name}</h1>
               {role && <p className="sr-role">{role}</p>}
             </div>
           </div>
