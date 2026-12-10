@@ -70,6 +70,7 @@ import ChatSheet from "../components/chat/ChatSheet";
 import PushPromptStrip, { PANEL_THEME } from "../components/chat/PushPromptStrip";
 import NotificationPanel from "../components/notifications/NotificationPanel";
 import { starterTasksAllDone, hasBioLinkVisit } from "../components/onboarding/StarterTasks";
+import SilentCarCard from "../components/coach/SilentCarCard";
 import { setFirstRunBusy } from "../utils/firstRunGate";
 import { markStarterTask } from "../utils/starterTasks";
 import { useChatThreads } from "../hooks/useChat";
@@ -3353,9 +3354,6 @@ export default function SalesmanLite() {
         bioLinkSeen={hasBioLinkVisit(minipageStats.byChannel)}
         onAddListing={() => { switchTab("listings"); setTimeout(openAddListing, 100); }}
         onDismissStarter={dismissStarterTasks}
-        showSilent={trafficReady && !starterOnScreen}
-        silentPick={silentPick}
-        onShowMe={startShareTour}
       />
     );
   };
@@ -3366,6 +3364,15 @@ export default function SalesmanLite() {
     // Drawing lives in src/pages/salesmanLite/ListingsTab.jsx (premiumDark,
     // 2026-11-01). The add form and every handler stay here, unchanged.
     return (
+      <>
+      {/* COACH-1: the silent car lives here, on the tab about cars (owner, 2026-12-10). */}
+      {trafficReady && !showAddForm && silentPick && (
+      <SilentCarCard
+        pick={silentPick} lang={i18n.language}
+        colors={{ card: PD.card, radius: PD.radius.card, text: PD.text, sub: PD.textSec, accent: PD.accent, onAccent: PD.onAccent }}
+        onShowMe={startShareTour}
+      />
+      )}
       <ListingsTab
         isMobile={isMobile}
         profile={profile}
@@ -3435,6 +3442,7 @@ export default function SalesmanLite() {
         downloadListingImages={downloadListingImages}
         handleDeleteListing={handleDeleteListing}
       />
+      </>
     );
   };
 

@@ -212,6 +212,7 @@ const LEAD_SELECT = "*, car_listings(id, slug, brand, model, year, variant, sell
 import ChannelBreakdown from "../components/ChannelBreakdown";
 import { getPageCars, refreshPageCars, subscribePageCars, myRegistrations as myBrokerRegs, shortDate as brokerDate, money as brokerMoney, removeFromPage as removeBrokerCar, applyPageCar as applyBrokerPageCar, brokerError, confirmReceived as confirmBrokerReceived } from "../lib/brokerApi";
 import ShareMenu from "../components/ShareMenu";
+import SilentCarCard from "../components/coach/SilentCarCard";
 import { panel as C, panelType as T, panelRadius as R, panelStageHue, withAlpha, premiumDark as PD } from "../theme/tokens";
 // Static, unlike SellerInbox/ChatSheet above: this is a one-line strip that has
 // to render on first paint, and it pulls no chat code with it.
@@ -7824,7 +7825,6 @@ export default function SalesmanPremium() {
  onVisitMinipage={openMyMinipage} starterHidden={starterHidden}
  starterTasksReady={listingsLoaded && !profile?.starter_tasks?.dismissed}
  onStarterDismiss={dismissStarterTasks}
- silentPick={silentPick} onShareTour={startShareTour}
  variantNames={pickedVariantNames}
  onEditBio={() => {
  openSettings("profile");
@@ -7856,6 +7856,13 @@ export default function SalesmanPremium() {
     </Suspense>
    ) : (
     <Suspense fallback={<TabLoadingFallback />}>
+     {trafficReady && !showAddForm && silentPick && (
+      <SilentCarCard
+       pick={silentPick} lang={i18n.language}
+       colors={{ card: PD.card, radius: PD.radius.card, text: PD.text, sub: PD.textSec, accent: PD.accent, onAccent: PD.onAccent }}
+       onShowMe={startShareTour}
+      />
+     )}
      <ListingsTab
       myListings={myListings} carStatsMap={carStatsMap} filterStatus={filterStatus} sortBy={sortBy}
       listingCopied={listingCopied} showAddForm={showAddForm}

@@ -13,7 +13,6 @@ import ThisWeek from "../../components/crm/ThisWeek";
 import StarterTasks, { hasBioLinkVisit } from "../../components/onboarding/StarterTasks";
 import SalesHistorySheet from "./SalesHistorySheet";
 import StatSkeleton from "../../components/ui/StatSkeleton";
-import SilentCarCard from "../../components/coach/SilentCarCard";
 import InviteStrip from "../../components/referral/InviteStrip";
 import DrevoLeadsCard from "../../components/crm/DrevoLeadsCard";
 import { drevoLeadsSummary } from "../../utils/drevoLeads";
@@ -38,7 +37,7 @@ export default function DashboardTab({
  setShowAddForm, setInboxSubTab,
  saveGoal, triggerGlow, switchTab, handleThisWeekContacted,
  onVisitMinipage, starterHidden, starterTasksReady, onStarterDismiss, onEditBio, onEditPhoto, onVerify,
- silentPick, onShareTour, variantNames,
+ variantNames,
 }) {
  const { t, i18n } = useTranslation();
  const dateLocale = i18n.language?.startsWith("ms") ? "ms-MY" : "en-MY";
@@ -184,12 +183,20 @@ export default function DashboardTab({
  : leadsReady ? personalizedLine : <StatSkeleton width="70%" height={16} />}
  </p>
  </div>
- {!startingOut && staleLeads.length > 0 && (
+ <div style={{ display: "flex", flexWrap: "wrap", gap: 10, flexShrink: 0 }}>
+  {!startingOut && staleLeads.length > 0 && (
  <button type="button" className="pd-press" onClick={scrollToCalls}
  style={{ flexShrink: 0, height: 44, padding: "0 20px", borderRadius: P.radius.pill, background: P.text, color: P.card, border: "none", fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
  {t("salesmanPremium.dash.openCallList")}
  </button>
  )}
+ {profile?.slug && (
+ <a href={`/s/${profile.slug}?live=1`} target="_blank" rel="noopener noreferrer" className="lk-red"
+          style={{ flexShrink: 0, height: 44, padding: "0 20px", display: "inline-flex", alignItems: "center", gap: 8, borderRadius: P.radius.pill, color: P.onAccent, fontSize: 14, fontWeight: 600, textDecoration: "none", fontFamily: "inherit" }}>
+          <Calculator size={15} /> {t("salesmanPremium.dash.loanCalculator")}
+        </a>
+ )}
+ </div>
  </section>
  );
 
@@ -241,14 +248,6 @@ export default function DashboardTab({
  </div>
  </div>
  )}
- {/* Loan calculator, one tap from home: opens the Live presentation
- (?live=1, SalesmanProfilePage), the calculator sellers use on camera. */}
- <a href={`/s/${profile.slug}?live=1`} target="_blank" rel="noopener noreferrer" className="pd-press"
- style={{ height: 44, display: "flex", alignItems: "center", gap: 10, padding: "0 16px", borderRadius: P.radius.pill, border: `1px solid ${P.line}`, color: P.text, fontSize: 14, fontWeight: 500, textDecoration: "none" }}>
- <Calculator size={15} color={P.textSec} />
- <span style={{ flex: 1 }}>{t("salesmanPremium.dash.loanCalculator")}</span>
- <ChevronRight size={14} color={P.textMuted} />
- </a>
  </section>
  );
 
@@ -490,17 +489,6 @@ export default function DashboardTab({
  onVerify={onVerify}
  onEditBio={onEditBio}
  onDismiss={onStarterDismiss}
- />
- )}
-
- {/* COACH-1: the car nobody has seen for 2+ days, and "Show me how".
-     Only once the traffic numbers have loaded: before that every car reads
-     as unseen, and that alarm would be false. */}
- {trafficReady && (
- <SilentCarCard
- pick={silentPick} lang={i18n.language}
- colors={{ card: P.card, radius: P.radius.card, text: P.text, sub: P.textSec, accent: P.accent, onAccent: P.onAccent }}
- onShowMe={onShareTour}
  />
  )}
 
