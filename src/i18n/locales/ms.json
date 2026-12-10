@@ -6525,7 +6525,16 @@
       "hello": "Hai! Beritahu saya kereta yang anda perlukan: tempat duduk, warna, bajet, jenama. Saya akan semak apa yang ada di Drevo sekarang.",
       "cardsFailed": "Gambar tak dapat dimuatkan. Cuba lagi sebentar.",
       "error": "Maaf, stok tak dapat dibaca sekarang. Cuba lagi, atau cakap dengan orang."
-    }
+    },
+    "hi": "Hai!",
+    "q": "Nak cari kereta macam mana?",
+    "lead": "Beritahu bajet, berapa orang, atau jenama. Saya semak kereta yang ada di Drevo sekarang.",
+    "egSub": {
+      "1": "Ikut tempat duduk",
+      "2": "Ikut harga",
+      "3": "Ikut ansuran"
+    },
+    "loanNote": "Ansuran anggaran: deposit {{d}}%, {{y}} tahun, {{r}}%. Bank yang tentukan."
   },
   "locationGate": {
     "title": "Di mana showroom anda?",

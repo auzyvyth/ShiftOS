@@ -6520,7 +6520,16 @@
       "hello": "Hi! Tell me what car you need: seats, colour, budget, brand. I will check what is listed on Drevo right now.",
       "cardsFailed": "I could not load the photos. Try again in a moment.",
       "error": "Sorry, I could not read the stock just now. Try again, or talk to a person."
-    }
+    },
+    "hi": "Hi!",
+    "q": "What car are you looking for?",
+    "lead": "Tell me your budget, how many people, or the brand. I check the cars on Drevo right now.",
+    "egSub": {
+      "1": "By seats",
+      "2": "By price",
+      "3": "By monthly"
+    },
+    "loanNote": "Estimated monthly: {{d}}% down, {{y}} years, {{r}}%. The bank decides."
   },
   "locationGate": {
     "title": "Where is your dealership?",
