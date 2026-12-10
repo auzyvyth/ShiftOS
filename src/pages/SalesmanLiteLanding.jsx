@@ -19,6 +19,7 @@ import PricingCards from "../components/pricing/PricingCards";
 import { salesmanPricingCards, PRICING_FEATURES_LABEL } from "../utils/plans";
 import LiveDemo from "../components/salesmanLanding/LiveDemo";
 import PosterDemo from "../components/salesmanLanding/PosterDemo";
+import { ANGLE_MOCKS } from "../components/salesmanLanding/AngleMocks";
 import { ROOT_DOMAIN } from "../config/site";
 import { PLAN_CONFIG, OPS_WHATSAPP } from "../utils/planConfig";
 import { isInAppBrowser } from "../utils/installPrompt";
@@ -68,7 +69,9 @@ const PREMIUM_SIGNUP = "/salesman-onboarding/premium";
 const LITE_SIGNUP = "/salesman-onboarding/lite";
 
 // Index-matched to copy.short.pains.
-const PAIN_ICONS = [Calculator, Repeat, Clock];
+const PAIN_ICONS = [Clock, Calculator, Repeat];
+// Pain-first blocks (2026-12-10): where each one signs up, index-matched to copy.short.angles.items.
+const ANGLE_SIGNUP = { page: LITE_SIGNUP, followup: PREMIUM_SIGNUP, live: LITE_SIGNUP };
 const FINAL_TRUST_ICONS = [Wallet, ShieldCheck, Share2];
 // Hero: index-matched to copy.short.offer.parts and to the screenshots in
 // public/for-salesmen (hero-<key>-<lang>.webp, the real app on sample data).
@@ -251,6 +254,28 @@ export default function SalesmanLiteLanding() {
               })}
             </motion.div>
             <p className="sll-pain-fix">{s.painFix}</p>
+          </div>
+        </section>
+
+        {/* ── Pain-first blocks (owner, 2026-12-10): the seller's own chore as the
+            headline, the feature as the way out. One per main feature. ── */}
+        <section className="sll-section sll-angles">
+          <div className="sll-wrap">
+            {s.angles.items.map((a, i) => {
+              const Mock = ANGLE_MOCKS[a.key];
+              return (
+                <motion.div key={a.key} className={`sll-feat sll-angle${i % 2 ? " sll-feat-flip" : ""}`} variants={fadeUp} {...reveal}>
+                  <div className="sll-feat-copy">
+                    <h2 className="sll-h2 sll-feat-h">{a.title}</h2>
+                    {a.body.map((para) => <p key={para} className="sll-feat-line">{para}</p>)}
+                    <p className="sll-angle-tag">{a.tag}</p>
+                    {cta(ANGLE_SIGNUP[a.key], "sll-btn sll-btn-red", a.cta, `angle_${a.key}`, 17)}
+                  </div>
+                  <div className="sll-feat-pic"><Mock copy={s.angles.mock} /></div>
+                </motion.div>
+              );
+            })}
+            <p className="sll-angles-close">{s.angles.close}</p>
           </div>
         </section>
 
@@ -503,6 +528,44 @@ const CSS = `
   .sll-chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .sll-chips li { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #1f2733; background: #f5f5f4; border: 1px solid #eceaea; border-radius: 999px; padding: 7px 13px; }
   .sll-chips svg { color: #dc2626; flex-shrink: 0; }
+
+
+  /* Pain-first blocks: the picture is a labelled sample drawn in markup */
+  .sll-angle .sll-feat-line { margin-bottom: 12px; }
+  .sll-angle-tag { font-size: 13px; font-weight: 700; color: #6b7280; margin: 4px 0 18px; }
+  .sll-angles-close { text-align: center; font-size: clamp(17px, 2.2vw, 22px); font-weight: 700; line-height: 1.35; color: #0a0a0a; max-width: 560px; margin: 24px auto 0; }
+  .sll-mock { margin: 0; width: 100%; max-width: 360px; border: 1px solid #e5e7eb; border-radius: 22px; padding: 14px; background: #fff; box-shadow: 0 24px 60px rgba(10,10,10,0.10); }
+  .sll-mock-sample { font-size: 11.5px; color: #9ca3af; text-align: center; margin: 12px 0 0; }
+  .sll-mock-bar { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #6b7280; background: #f3f4f6; padding: 6px 12px; border-radius: 20px; margin-bottom: 12px; }
+  .sll-mock-bar strong { color: #0a0a0a; }
+  .sll-mock-cars { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .sll-mock-car { background: #fafafa; border-radius: 12px; padding: 8px; font-size: 12px; font-weight: 700; }
+  .sll-mock-thumb { height: 54px; border-radius: 8px; background: linear-gradient(135deg,#e5e7eb,#d1d5db); margin-bottom: 6px; }
+  .sll-mock-review { background: #fafafa; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .sll-mock-review p { font-size: 13px; line-height: 1.4; color: #1f2733; margin: 4px 0 0; }
+  .sll-mock-stars { display: inline-flex; gap: 2px; color: #f5a623; }
+  .sll-mock-sold { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 12px; background: #f5f6f8; }
+  .sll-mock-sold b { font-size: 12px; color: #0a0a0a; background: #fff; border-radius: 999px; padding: 3px 10px; }
+  .sll-mock-head { font-size: 14px; font-weight: 800; padding: 2px 4px 10px; }
+  .sll-mock-today ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .sll-mock-row { display: flex; align-items: center; gap: 10px; background: #f5f6f8; border-radius: 12px; padding: 10px; }
+  .sll-mock-av { width: 32px; height: 32px; border-radius: 50%; background: #0a0a0a; color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .sll-mock-who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .sll-mock-who b { font-size: 13.5px; }
+  .sll-mock-who small { font-size: 11.5px; color: #6b7280; }
+  .sll-mock-why { font-size: 11.5px; font-weight: 700; color: #4b5563; text-align: right; max-width: 42%; line-height: 1.25; }
+  .sll-mock-why.is-hot { color: #dc2626; }
+  .sll-mock-comment { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: #1f2733; background: #f5f6f8; border-radius: 14px 14px 14px 4px; padding: 9px 12px; margin-bottom: 12px; width: fit-content; max-width: 100%; }
+  .sll-mock-calc { border: 1px solid #eceaea; border-radius: 16px; padding: 14px; }
+  .sll-mock-calc-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 700; }
+  .sll-mock-calc-top b { font-size: 16px; font-weight: 800; }
+  .sll-mock-calc-sub { font-size: 12px; color: #6b7280; margin: 4px 0 12px; }
+  .sll-mock-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sll-mock-tile { background: #f5f6f8; border-radius: 12px; padding: 10px 6px; text-align: center; }
+  .sll-mock-tile b { display: block; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .sll-mock-tile small { font-size: 11px; color: #6b7280; }
+  .sll-mock-tile:first-child b { color: #dc2626; }
+  .sll-mock-note { font-size: 11px; color: #9ca3af; margin: 10px 0 0; }
 
   /* Last-updated stamp (FAQ) */
   .sll-updated { font-size: 12.5px; color: #9ca3af; margin: 0 0 28px; }
