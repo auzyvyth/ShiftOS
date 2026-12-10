@@ -24,12 +24,12 @@ export default function ShareTour({ carId, mode = 'share', lang, onClose }) {
   const copy = coachCopy(lang).tour;
   const [found, setFound] = useState(false);
   const [step, setStep] = useState(1);
+  const sel = `[data-share-car="${carId}"]`;
   const targetRef = useRef(null);
   const tracked = useTrackedRect(found ? sel : null);
   const rect = tracked && { ...tracked, vw: window.innerWidth, vh: window.innerHeight };
   const bubbleRef = useRef(null);
   const [bubble, setBubble] = useState({ w: 340, h: 110 });
-  const sel = `[data-share-car="${carId}"]`;
 
   useModalHistory(true, onClose);
 
