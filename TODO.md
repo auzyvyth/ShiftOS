@@ -3351,6 +3351,12 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-59: "Display mode" for the iPad that stands beside a car (owner 2026-12-10).** Most dealerships put an iPad next to the car for walk-ins.
+  Idea = one link that opens a bare full-screen page for ONE car (photos, price, specs, monthly figure, QR-free contact via `sellerWaUrl`),
+  no header, no menu, no sign-in, nothing a visitor can tap out of; optional rotate through the lot. Why: the buyer-facing car page
+  (`CarDetailPage.jsx`) has the whole site around it. Constraints: iPad Safari kiosk (Guided Access / home-screen app), screen must stay awake,
+  must survive a flaky connection (saved copy like `LIVE_CARS_CACHE_KEY`), never show cost, phone number or buyer data (CDP-3), and needs
+  a plain way to leave that only staff know. Not started; first answer is whether the existing car page in the installed app is enough.
 - **IDEA-57: Drevo as lead source for new-car advisors, "own Proton search" (owner 2026-12-07, pasted strategy write-up).** Pitch: sell RM35 as "Drevo brings you customers", not "a CRM". Most of the spine EXISTS: `/new-cars/:brand` (BRAND-HUB), `/new-cars/:brand/:model` (NEWCAR-PAGE: variant + colour, monthly, advisors list), the pick rides into the lead (NEWCAR-PICK), advisor pages `/s/:slug`, per-seller views/taps. Do NOT build the write-up's second URL tree (`/proton/saga/...`): it would duplicate the hubs and split ranking. Gap (2) BUILT 2026-12-07 as LEADPROOF-1 (docs/FEATURES.md), Premium only, on the session branch. Real gaps: (1) a STATE filter on a model's advisor list + `/new-cars/:brand/:model/:state` pages, only where 2+ advisors with a live card sit in that state (never an empty page); (2) "leads from Drevo this month" proof on the advisor's dashboard, by source page; (3) a monthly per-advisor report push. Supply on 2026-12-07: Proton 10 advisors (all with a live card; KL / Penang / Selangor + unset), Perodua 2, Jaecoo 2, Honda 1, Toyota 1 (no card). Variant pages + "paid placement" not advised: variants are chips on the model page (thin duplicate pages), and pay-to-rank breaks the "sort by Near, never filter" rule. Not scheduled.
 - **IDEA-56: automatic dealer workflow, not a manual DMS (owner 2026-12-06, from the Chew Used Car pilot plan).**
   Why: the dealer dashboard records work staff still do by hand. Idea = Drevo does the repeat work around a sale (enquiry intake,
