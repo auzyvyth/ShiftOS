@@ -59,7 +59,9 @@ function sinceLabel(str) {
 
 function kindLabel(a) {
   const k = accountKind(a);
-  if (k === "dealer") return PLAN_CONFIG[a.plan]?.label || "Dealer";
+  // A dealer picks the plan inside signup, so one who stopped part-way has plan = null.
+  // Say that, instead of a bare "Dealer" that reads like a missing label.
+  if (k === "dealer") return PLAN_CONFIG[a.plan]?.label || (a.plan ? `Dealer · ${a.plan}` : "Dealer · no plan chosen yet");
   if (k === "linked") return "Salesman · under a dealer";
   return a.plan === "salesman_full" ? "Salesman Premium" : "Salesman Lite";
 }

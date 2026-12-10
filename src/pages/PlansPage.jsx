@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import MarketplaceHeader from '../components/MarketplaceHeader';
 import MarketplaceFooter from '../components/MarketplaceFooter';
 import PricingCards from '../components/pricing/PricingCards';
-import { dealerPricingCards, salesmanPricingCards, PRICING_FEATURES_LABEL } from '../utils/plans';
+import { salesmanPricingCards, PRICING_FEATURES_LABEL } from '../utils/plans';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../supabaseClient';
 import { ensureBuyerProfile } from '../lib/buyerAuth';
@@ -66,8 +66,6 @@ export default function PlansPage() {
   const gutter = 'clamp(20px, 4vw, 48px)';
 
   // Light page (owner, 2026-11-03): the same PricingCards as /for-salesmen.
-  // Dealer cards have no featured card: the seller plans are where the money is now.
-  const dealerCards = dealerPricingCards(lang);
 
   const section = (title, blurb, cards) => (
     <section style={{ marginBottom: 56 }}>
@@ -106,11 +104,13 @@ export default function PlansPage() {
           salesmanPricingCards(lang, { withPro: true }),
         )}
 
-        {section(
-          t('pl.dealerTitle'),
-          t('pl.dealerBlurb'),
-          dealerCards,
-        )}
+        {/* SIGNUP-1 (owner, 2026-12-10): dealer plans are NOT offered here any more.
+            A buyer or a would-be salesman picked a dealer card by mistake and got a
+            company system. The dealer door is /shiftos only. */}
+        <p style={{ textAlign: 'center', fontSize: 14, color: '#6b7280', margin: '-24px 0 40px' }}>
+          {t('pl.dealerLine')}{' '}
+          <Link to="/shiftos" style={{ color: '#111827', fontWeight: 600 }}>{t('pl.dealerLink')}</Link>
+        </p>
 
         <div style={{
           borderTop: '1px solid #ececef', paddingTop: 24, marginTop: 8,

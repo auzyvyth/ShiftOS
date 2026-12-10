@@ -5,7 +5,8 @@
 
 import { Ratelimit } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';
-import { storefrontSubdomain } from './src/config/site.js';
+import { storefrontSubdomain, SITE_URL } from './src/config/site.js';
+import { isDrevoOnlyPath, isPageRequest, mainPathForUnknown } from './src/config/storefrontRoutes.js';
 
 const PROTECTED = new Set([
   '/api/enquiry',
@@ -169,6 +170,52 @@ function reportDecoy(req, pathname) {
     .catch(() => send(base5).catch(() => {}));
 }
 
+// SUBDOMAIN-1 (owner, 2026-12-11): a dealer subdomain serves only the dealer's own pages. Rules and the
+// page list live in src/config/storefrontRoutes.js. "Is this subdomain a live dealer?" is one read of the
+// public dealer view (subdomain column only), kept in this edge instance for a few minutes. Any failure
+// lets the page through as before (fail open): a slow database must never take a dealer's site down.
+const DEALER_TTL_FOUND = 5 * 60 * 1000;
+const DEALER_TTL_MISSING = 60 * 1000;
+const dealerCache = new Map();
+
+async function dealerExists(sub) {
+  const hit = dealerCache.get(sub);
+  if (hit && hit.until > Date.now()) return hit.found;
+  const key = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+  if (!key || !/^[a-z0-9-]{1,63}$/.test(sub)) return true;
+  const base = process.env.VITE_SUPABASE_URL || 'https://lemdkdizdlcirhbzqlos.supabase.co';
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 1500);
+    const r = await fetch(`${base}/rest/v1/public_dealer_profiles?select=subdomain&subdomain=eq.${sub}&limit=1`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      signal: ctl.signal,
+    });
+    clearTimeout(timer);
+    if (!r.ok) return true;
+    const rows = await r.json();
+    const found = Array.isArray(rows) && rows.length > 0;
+    dealerCache.set(sub, { found, until: Date.now() + (found ? DEALER_TTL_FOUND : DEALER_TTL_MISSING) });
+    if (dealerCache.size > 500) dealerCache.clear();
+    return found;
+  } catch {
+    return true;
+  }
+}
+
+function toMain(path, url) {
+  // 302 while the page list settles: a 301 is kept by browsers, so a wrong entry would stick.
+  return new Response(null, { status: 302, headers: { Location: `${SITE_URL}${path}${url.search}`, 'Cache-Control': 'no-store' } });
+}
+
+async function subdomainRedirect(req, url) {
+  const sub = storefrontSubdomain(url.hostname);
+  if (!sub || !isPageRequest(req.method, url.pathname)) return null;
+  if (isDrevoOnlyPath(url.pathname)) return toMain(url.pathname, url);
+  if (!(await dealerExists(sub))) return toMain(mainPathForUnknown(url.pathname), url);
+  return null;
+}
+
 export default async function middleware(req, event) {
   const url = new URL(req.url);
   const { pathname } = url;
@@ -179,6 +226,9 @@ export default async function middleware(req, event) {
     else await sent;
     return new Response('Not Found', { status: 404, headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' } });
   }
+
+  const moved = await subdomainRedirect(req, url);
+  if (moved) return moved;
 
   const shell = shellRewrite(req, url);
   if (shell) return shell;
