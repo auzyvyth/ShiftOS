@@ -5890,8 +5890,9 @@ export default function SalesmanPremium() {
  <div style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 560 }}>
  {nav === "profile" && (
  <>
- {/* Names first (owner, 2026-12-10): the name, business name and social name are what a seller
-     comes here to change, so they sit at the top with their own Save. */}
+ {/* One identity card (owner, 2026-12-10): who you are, in the order a buyer reads it. Names, then job
+     title, bio, specialisations and About me, all with ONE Save (they were a second card far below the
+     page design cards). After it: ID check, then photos, then how the page looks and its sections. */}
  <div style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
  <div>
  <label style={lbl}>{t("salesmanPremium.settings.fullName")}</label>
@@ -5915,81 +5916,6 @@ export default function SalesmanPremium() {
  <NicknameField userId={userId} value={settingsForm.nickname} savedValue={profile?.nickname || ""}
  onChange={(v) => setSettingsForm((p) => ({ ...p, nickname: v }))}
  onSaved={(v) => { setProfile((p) => ({ ...p, nickname: v })); setSettingsForm((p) => ({ ...p, nickname: v })); }} />
- {saveBtn}
- </div>
- {/* The ONE place a seller is asked for ID (owner, 2026-10-12), step by
-     step: Get verified -> IC number -> MyKad photos. Same component as Lite. */}
- <VerifyIdentity
- theme="premium"
- profile={profile}
- userId={profile?.id}
- onIcSaved={() => setProfile((p) => ({ ...p, ic_hash: "set", ic_verified_at: new Date().toISOString() }))}
- onSubmitted={() => setProfile((p) => ({ ...p, kyc_submitted_at: new Date().toISOString() }))}
- />
- {/* Photo + cover as ONE card, laid out the way the public page shows them
-     (banner, photo over its corner). They were two cards, and the photo card
-     repeated the name typed in the field below and had two buttons for the
-     same upload. */}
- <div id="sp-photo-field" style={{ ...card, padding: 0, overflow: "hidden", position: "relative" }}>
- <button
- type="button"
- onClick={() => !coverUploading && coverInputRef.current?.click()}
- aria-label={coverUrl ? t("salesmanPremium.settings.changeCover") : t("salesmanPremium.settings.addCover")}
- style={{ position: "relative", display: "block", width: "100%", height: 116, padding: 0, border: "none", cursor: coverUploading ? "default" : "pointer", background: coverUrl ? `${coverObjectPosition(coverUrl)} / cover no-repeat url(${coverUrl})` : `linear-gradient(135deg, ${PD.hover} 0%, ${PD.raised} 60%, ${PD.card} 100%)` }}
- >
- <span style={{ position: "absolute", right: 12, top: 12, display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 11px", borderRadius: PD.radius.pill, background: "rgba(0,0,0,0.55)", color: "#fff", fontSize: 11, fontWeight: 600 }}>
- {coverUploading ? spinner(11) : (coverUrl ? t("salesmanPremium.settings.changeCover") : t("salesmanPremium.settings.addCover"))}
- </span>
- </button>
- <input ref={coverInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleCoverUpload} />
- {/* Re-frame the saved cover without uploading it again (BANNER-FOCUS). A
-     sibling of the cover button, not inside it: a button in a button is invalid. */}
- {coverUrl && !coverUploading && (
- <button type="button" onClick={() => setCoverAdjust({ src: coverUrl, y: coverFocusY(coverUrl) })}
- style={{ position: "absolute", left: 12, top: 12, display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 11px", borderRadius: PD.radius.pill, background: "rgba(0,0,0,0.55)", border: "none", color: "#fff", fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
- <Move size={11} /> {t("salesmanPremium.settings.coverAdjust.adjust", { defaultValue: "Adjust position" })}
- </button>
- )}
- {coverAdjust && (
- <CoverAdjuster src={coverAdjust.src} initialY={coverAdjust.y} busy={coverUploading} onApply={applyCover} onCancel={closeCoverAdjust} />
- )}
- <div style={{ position: "relative", display: "flex", alignItems: "flex-start", gap: 14, padding: "0 18px 16px", marginTop: -34 }}>
- <button
- type="button"
- onClick={() => avatarInputRef.current?.click()}
- disabled={avatarUploading}
- aria-label={t("salesmanPremium.settings.changePhoto")}
- style={{ position: "relative", flexShrink: 0, width: 76, height: 76, padding: 0, borderRadius: "50%", border: `3px solid ${PD.card}`, background: PD.hover, overflow: "hidden", cursor: "pointer" }}
- >
- {avatarUrl
- ? <img src={avatarUrl} alt={t("salesmanPremium.settings.profileAlt")} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
- : <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: "100%", fontSize: 28, fontWeight: 700, color: PD.text }}>{initials}</span>}
- {avatarUploading && <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.55)" }}>{spinner(16)}</span>}
- </button>
- <input ref={avatarInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleAvatarUpload} />
- {avatarCrop && <AvatarCropper file={avatarCrop} busy={avatarUploading} onApply={saveAvatarBlob} onCancel={() => setAvatarCrop(null)} />}
- <div style={{ minWidth: 0, marginTop: 44 }}>
- <button type="button" onClick={() => avatarInputRef.current?.click()} disabled={avatarUploading} style={{ ...softBtn, padding: "7px 12px", fontSize: 12 }}>
- {avatarUploading ? t("salesmanPremium.settings.uploading") : t("salesmanPremium.settings.changePhoto")}
- </button>
- <p style={{ ...hint, margin: "6px 0 0" }}>{t("salesmanPremium.settings.photoHint")}</p>
- </div>
- </div>
- </div>
- {/* PAGE-HERO: the big photo at the top of the public page (cut out on the phone). */}
- <HeroPhotoCard userId={userId} accent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).accent} onAccent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).on} />
- {/* PAGE-SITE 2: promos, delivery towns and section order on the public page. */}
- <PageSiteCard userId={userId} slug={profile?.slug} accent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).accent} onAccent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).on} />
- {/* PAGE-COLOR: the page's ONE colour (buttons, picked chips, calculator, booking pass); shades and
-     the text colour on it are worked out (pageAccent.js pagePalette). The DB default gold = "not chosen". */}
- <div style={card}>
- <label style={lbl}>{t("salesmanPremium.settings.pageColor.title", { defaultValue: "Page colour" })}</label>
- <PageColorPicker value={chosenPageColor(profile)} saving={pageColorSaving} onSave={savePageColor} />
- <p style={hint}>{t("salesmanPremium.settings.pageColor.hint", { defaultValue: "Pick any colour. Your buttons, picked options and calculator follow it; lighter and darker shades and the text colour are worked out for you." })}</p>
- </div>
- {/* PHOTO-MARK 2: the seller's logo top left on each car's first photo (car page + shares). Own query and save. */}
- <PhotoLogoCard userId={userId} samplePhoto={(myListings || []).find((l) => l?.images?.[0] && !l.is_model_card)?.images?.[0]} />
- <div style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
  <div>
  <label style={lbl}>{t("salesmanPremium.settings.jobTitle")}</label>
  <input value={settingsForm.job_title} onChange={(e) => setSettingsForm((p) => ({ ...p, job_title: e.target.value }))} placeholder={t("salesmanPremium.settings.jobTitlePh")} maxLength={60} style={inputStyle} />
@@ -6069,7 +5995,80 @@ export default function SalesmanPremium() {
  <p style={hint}>{t("salesmanPremium.settings.about.hint")}</p>
  </div>
  </div>
+ {saveBtn}
  </div>
+ {/* The ONE place a seller is asked for ID (owner, 2026-10-12), step by
+     step: Get verified -> IC number -> MyKad photos. Same component as Lite. */}
+ <VerifyIdentity
+ theme="premium"
+ profile={profile}
+ userId={profile?.id}
+ onIcSaved={() => setProfile((p) => ({ ...p, ic_hash: "set", ic_verified_at: new Date().toISOString() }))}
+ onSubmitted={() => setProfile((p) => ({ ...p, kyc_submitted_at: new Date().toISOString() }))}
+ />
+ {/* Photo + cover as ONE card, laid out the way the public page shows them
+     (banner, photo over its corner). They were two cards, and the photo card
+     repeated the name typed in the field below and had two buttons for the
+     same upload. */}
+ <div id="sp-photo-field" style={{ ...card, padding: 0, overflow: "hidden", position: "relative" }}>
+ <button
+ type="button"
+ onClick={() => !coverUploading && coverInputRef.current?.click()}
+ aria-label={coverUrl ? t("salesmanPremium.settings.changeCover") : t("salesmanPremium.settings.addCover")}
+ style={{ position: "relative", display: "block", width: "100%", height: 116, padding: 0, border: "none", cursor: coverUploading ? "default" : "pointer", background: coverUrl ? `${coverObjectPosition(coverUrl)} / cover no-repeat url(${coverUrl})` : `linear-gradient(135deg, ${PD.hover} 0%, ${PD.raised} 60%, ${PD.card} 100%)` }}
+ >
+ <span style={{ position: "absolute", right: 12, top: 12, display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 11px", borderRadius: PD.radius.pill, background: "rgba(0,0,0,0.55)", color: "#fff", fontSize: 11, fontWeight: 600 }}>
+ {coverUploading ? spinner(11) : (coverUrl ? t("salesmanPremium.settings.changeCover") : t("salesmanPremium.settings.addCover"))}
+ </span>
+ </button>
+ <input ref={coverInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleCoverUpload} />
+ {/* Re-frame the saved cover without uploading it again (BANNER-FOCUS). A
+     sibling of the cover button, not inside it: a button in a button is invalid. */}
+ {coverUrl && !coverUploading && (
+ <button type="button" onClick={() => setCoverAdjust({ src: coverUrl, y: coverFocusY(coverUrl) })}
+ style={{ position: "absolute", left: 12, top: 12, display: "inline-flex", alignItems: "center", gap: 6, padding: "6px 11px", borderRadius: PD.radius.pill, background: "rgba(0,0,0,0.55)", border: "none", color: "#fff", fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
+ <Move size={11} /> {t("salesmanPremium.settings.coverAdjust.adjust", { defaultValue: "Adjust position" })}
+ </button>
+ )}
+ {coverAdjust && (
+ <CoverAdjuster src={coverAdjust.src} initialY={coverAdjust.y} busy={coverUploading} onApply={applyCover} onCancel={closeCoverAdjust} />
+ )}
+ <div style={{ position: "relative", display: "flex", alignItems: "flex-start", gap: 14, padding: "0 18px 16px", marginTop: -34 }}>
+ <button
+ type="button"
+ onClick={() => avatarInputRef.current?.click()}
+ disabled={avatarUploading}
+ aria-label={t("salesmanPremium.settings.changePhoto")}
+ style={{ position: "relative", flexShrink: 0, width: 76, height: 76, padding: 0, borderRadius: "50%", border: `3px solid ${PD.card}`, background: PD.hover, overflow: "hidden", cursor: "pointer" }}
+ >
+ {avatarUrl
+ ? <img src={avatarUrl} alt={t("salesmanPremium.settings.profileAlt")} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+ : <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: "100%", fontSize: 28, fontWeight: 700, color: PD.text }}>{initials}</span>}
+ {avatarUploading && <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.55)" }}>{spinner(16)}</span>}
+ </button>
+ <input ref={avatarInputRef} type="file" accept="image/*" style={{ display: "none" }} onChange={handleAvatarUpload} />
+ {avatarCrop && <AvatarCropper file={avatarCrop} busy={avatarUploading} onApply={saveAvatarBlob} onCancel={() => setAvatarCrop(null)} />}
+ <div style={{ minWidth: 0, marginTop: 44 }}>
+ <button type="button" onClick={() => avatarInputRef.current?.click()} disabled={avatarUploading} style={{ ...softBtn, padding: "7px 12px", fontSize: 12 }}>
+ {avatarUploading ? t("salesmanPremium.settings.uploading") : t("salesmanPremium.settings.changePhoto")}
+ </button>
+ <p style={{ ...hint, margin: "6px 0 0" }}>{t("salesmanPremium.settings.photoHint")}</p>
+ </div>
+ </div>
+ </div>
+ {/* PAGE-HERO: the big photo at the top of the public page (cut out on the phone). */}
+ <HeroPhotoCard userId={userId} accent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).accent} onAccent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).on} />
+ {/* PHOTO-MARK 2: the seller's logo top left on each car's first photo (car page + shares). Own query and save. */}
+ <PhotoLogoCard userId={userId} samplePhoto={(myListings || []).find((l) => l?.images?.[0] && !l.is_model_card)?.images?.[0]} />
+ {/* PAGE-COLOR: the page's ONE colour (buttons, picked chips, calculator, booking pass); shades and
+     the text colour on it are worked out (pageAccent.js pagePalette). The DB default gold = "not chosen". */}
+ <div style={card}>
+ <label style={lbl}>{t("salesmanPremium.settings.pageColor.title", { defaultValue: "Page colour" })}</label>
+ <PageColorPicker value={chosenPageColor(profile)} saving={pageColorSaving} onSave={savePageColor} />
+ <p style={hint}>{t("salesmanPremium.settings.pageColor.hint", { defaultValue: "Pick any colour. Your buttons, picked options and calculator follow it; lighter and darker shades and the text colour are worked out for you." })}</p>
+ </div>
+ {/* PAGE-SITE 2: promos, delivery towns and section order on the public page. */}
+ <PageSiteCard userId={userId} slug={profile?.slug} accent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).accent} onAccent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).on} />
  {/* Live Google result preview — reads the unsaved form, so the effect of
  a name or bio edit shows before saving. Same code as api/og.js. It also
  shows the page link (… › s › slug), which is why the read-only "Username"
