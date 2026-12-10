@@ -418,6 +418,13 @@ export default function DashboardPage() {
 
       if (p) {
         if (redirectByRole(p.role)) return;
+        // SIGNUP-1 (owner, 2026-12-10): an unfinished dealer signup stays in the wizard.
+        // It used to get the whole dashboard behind a banner, and one listed a car with
+        // no phone number on file. Same rule as postAuthRoute: a subdomain = finished.
+        if (["dealer", "owner"].includes(p.role) && p.onboarding_complete === false && !p.subdomain) {
+          navigate("/dealer-onboarding", { replace: true });
+          return;
+        }
         if (!["dealer", "admin", "manager", "owner"].includes(p.role)) {
           navigate("/login");
           return;

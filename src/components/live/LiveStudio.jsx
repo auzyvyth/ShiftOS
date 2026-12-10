@@ -643,7 +643,7 @@ export default function LiveStudio(p) {
       <button type="button" className="ls-th" onClick={toggleLight} aria-label={light ? s.themeDark : s.themeLight} aria-pressed={light}>{light ? I.moon : I.sun}</button>
       <button type="button" onClick={p.onLang} aria-label={p.t.langLabel}>{p.lang === 'ms' ? 'BM' : 'EN'}</button>
       <button type="button" data-adjust-open="" onClick={p.onAdjust} aria-label={p.t.adjust}>{I.cog}</button>
-      {p.onExit && <button type="button" onClick={p.onExit} aria-label={p.t.exit}>{I.x}</button>}
+      {p.onExit && <button type="button" className="ls-x" onClick={p.onExit} aria-label={p.t.exit} title={p.t.exit}>{I.x}</button>}
     </span>
   );
 
@@ -702,7 +702,7 @@ export default function LiveStudio(p) {
             </>)}
           </div>
           <div className="ls-panel">
-            <div className="ls-head"><i className="mk" /><b>{s.title}</b><span className="conn">{I.conn}{s.connected}</span>{acts}</div>
+            <div className="ls-head"><i className="mk" /><b>{s.title}</b><span className="conn">{I.conn}<em>{s.connected}</em></span>{acts}</div>
             {seg('ls-tabs')}
             <div className="ls-pbody">{isB ? budgetTab : controlTab}</div>
           </div>
@@ -1059,6 +1059,13 @@ const CSS = `
 .ls-head .acts { margin-left: auto; display: flex; gap: 4px; }
 .ls-head .acts button { height: 26px; min-width: 26px; padding: 0 4px; border-radius: 8px; display: grid; place-items: center; font-size: 11px; font-weight: 800; }
 .ls-head .acts button:hover { background: rgba(255,255,255,.08); }
+/* Close: its own 44px red key, apart from the other icons (iPad: a 26px bare icon was missed, owner 2026-12-10) */
+.ls .acts .ls-x { width: 44px; height: 44px; min-width: 44px; margin-left: 8px; border-radius: 12px; background: rgba(225,27,20,.2); border: 1px solid rgba(225,27,20,.65); touch-action: manipulation; }
+.ls .acts .ls-x:hover, .ls .acts .ls-x:active { background: #e11b14; }
+.ls .acts .ls-x svg { width: 20px; height: 20px; }
+.ls-head .conn em { display: none; font-style: normal; }
+.ls-head { padding-top: 8px; }
+.ls-head .acts { align-items: center; }
 .ls-tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 14px 15px 0; padding: 0; border-radius: 10px; background: #191d27; flex: none; }
 .ls-tabs button { height: 33px; font-weight: 600 !important; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #a9afbd; font-weight: 500; position: relative; }
 .ls-tabs button.on { background: #252a36; color: #fff; font-weight: 600; }
@@ -1239,6 +1246,7 @@ const CSS = `
 .ls-seg button { flex: 1; min-width: 0; height: 32px; border-radius: 9px; font-size: 13px; font-weight: 700; color: #a9afbd !important; white-space: nowrap; }
 .ls-seg button.on { background: linear-gradient(#e0150f, #a80e0a) !important; color: #fff !important; }
 .ls-ptop .acts { display: flex; gap: 2px; flex: none; }
+.ls-ptop .acts .ls-x { height: 40px; min-width: 40px; width: 40px; margin-left: 4px; }
 .ls-ptop .acts button { height: 36px; min-width: 34px; border-radius: 9px; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
 /* Phone controls: a panel that slides up UNDER the stage; the stage shrinks above it. */
 .ls-sheet { flex: none; height: 52%; display: flex; flex-direction: column; background: #0d1018; border-top: 1px solid rgba(255,255,255,.12); border-radius: 18px 18px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.5); animation: ls-up .22s ease-out both; }
