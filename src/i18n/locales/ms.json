@@ -6491,6 +6491,7 @@
     "ctaBtn": "Lihat Semua Kereta"
   },
   "askbot": {
+    "noPrice": "Tanya harga pada penjual",
     "open": "Tanya pembantu kereta",
     "close": "Tutup pembantu",
     "title": "Pembantu Drevo",

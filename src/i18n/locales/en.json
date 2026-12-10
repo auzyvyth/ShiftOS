@@ -6486,6 +6486,7 @@
     "ctaBtn": "See all cars"
   },
   "askbot": {
+    "noPrice": "Ask the seller for the price",
     "open": "Ask the car assistant",
     "close": "Close the assistant",
     "title": "Drevo Assistant",

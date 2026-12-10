@@ -273,7 +273,10 @@ export default function AskBotPanel({ onClose, phone, bottom, right }) {
                         <span style={{ display: 'block', fontSize: 13.5, fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.cars.length > 1 && <span style={{ color: '#6b7280', fontWeight: 600 }}>{ci + 1}. </span>}{c.title}</span>
                         {c.variant && <span style={{ display: 'block', fontSize: 12, color: '#6b7280', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.variant}</span>}
                         <span style={{ display: 'block', fontSize: 14, fontWeight: 800, color: '#c0102f', fontVariantNumeric: 'tabular-nums' }}>
-                          RM {Number(c.price || 0).toLocaleString('en-MY')}
+                          {Number(c.price) > 0
+                            ? `RM ${Number(c.price).toLocaleString('en-MY')}`
+                            /* a listing with no price must never read "RM 0" */
+                            : <span style={{ fontSize: 12.5, fontWeight: 700 }}>{t('askbot.noPrice')}</span>}
                           {monthly && <span style={{ fontSize: 11.5, fontWeight: 600, color: '#6b7280', marginLeft: 6 }}>{t('askbot.monthly', { m: monthly.toLocaleString('en-MY') })}</span>}
                         </span>
                         <span style={{ display: 'block', fontSize: 11.5, color: '#6b7280', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
