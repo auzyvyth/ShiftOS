@@ -3361,6 +3361,14 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-58: Pro = per-car, per-platform views (owner, 2026-12-10).** On each listing in the Pro tier, show where its views came from
+  (Facebook, Instagram, TikTok, WhatsApp, Google, direct...) and which platform gains or gets nothing, so a seller can decide where to post.
+  The data already exists: `get_salesman_channel_breakdown` returns views + enquiries per car AND channel and Premium loads it into
+  `channelMap` (`SalesmanPremium.jsx:1688`), but Premium only shows it summed across all cars (`salesmanPremium/AnalyticsTab.jsx:180`);
+  only the old linked panel shows one car (`Salesmanpanel.jsx:4015`). Not plan-gated today. Limits: TikTok and Instagram captions carry no
+  clickable car link, so their views arrive through the bio link (the 24h `share_src` carry-over, `refTracking.js`) and mean "this platform",
+  not "this post"; views need the buyer's analytics consent so they undercount; auto-post links need `?src=<network>`. Do not take
+  today's summed view away from Premium.
 - **IDEA-57: Drevo as lead source for new-car advisors, "own Proton search" (owner 2026-12-07, pasted strategy write-up).** Pitch: sell RM35 as "Drevo brings you customers", not "a CRM". Most of the spine EXISTS: `/new-cars/:brand` (BRAND-HUB), `/new-cars/:brand/:model` (NEWCAR-PAGE: variant + colour, monthly, advisors list), the pick rides into the lead (NEWCAR-PICK), advisor pages `/s/:slug`, per-seller views/taps. Do NOT build the write-up's second URL tree (`/proton/saga/...`): it would duplicate the hubs and split ranking. Gap (2) BUILT 2026-12-07 as LEADPROOF-1 (docs/FEATURES.md), Premium only, on the session branch. Real gaps: (1) a STATE filter on a model's advisor list + `/new-cars/:brand/:model/:state` pages, only where 2+ advisors with a live card sit in that state (never an empty page); (2) "leads from Drevo this month" proof on the advisor's dashboard, by source page; (3) a monthly per-advisor report push. Supply on 2026-12-07: Proton 10 advisors (all with a live card; KL / Penang / Selangor + unset), Perodua 2, Jaecoo 2, Honda 1, Toyota 1 (no card). Variant pages + "paid placement" not advised: variants are chips on the model page (thin duplicate pages), and pay-to-rank breaks the "sort by Near, never filter" rule. Not scheduled.
 - **IDEA-56: automatic dealer workflow, not a manual DMS (owner 2026-12-06, from the Chew Used Car pilot plan).**
   Why: the dealer dashboard records work staff still do by hand. Idea = Drevo does the repeat work around a sale (enquiry intake,
