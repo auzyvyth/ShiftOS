@@ -5,6 +5,7 @@ import { cdnImg, cdnSrcSet } from '../../../utils/img';
 import { publicPrice, HIDDEN_PRICE_CARD } from '../../../utils/hiddenPrice';
 import { reconLedger, reconSubline } from '../../../utils/reconPage';
 import useFitText from '../../../hooks/useFitText';
+import { coverObjectPosition } from '../../../utils/coverFocus';
 
 // RECON-HERO (owner, 2026-12-04): the Premium page's hero in "Recon" page style. The SELLER is the trust
 // source, so their photo, name and (only when Drevo verified them) the verified line lead; the car photo is
@@ -20,13 +21,16 @@ export default function ReconHero({
 }) {
   const [i, setI] = useState(0);
   const nameRef = useFitText(`${nameHead || ''}${nameTail || ''}`);
-  const list = (cars || []).slice(0, 5);
+  // RECON-TOP: `cars` is the slide list from reconTopSlides (reconPage.js): the seller's ticked cars, and their
+  // cover photo first when they switched it on. A cover slide has no car caption, only the slide count.
+  const list = cars || [];
   const idx = Math.min(i, Math.max(0, list.length - 1));
   const car = list[idx];
   if (!car) return null;
-  const img = (Array.isArray(car.images) ? car.images : []).filter(Boolean)[0];
-  const L = reconLedger(car);
-  const price = publicPrice(car);
+  const isCover = !!car.cover;
+  const img = isCover ? car.url : (Array.isArray(car.images) ? car.images : []).filter(Boolean)[0];
+  const L = isCover ? {} : reconLedger(car);
+  const price = isCover ? null : publicPrice(car);
   const facts = [
     L.grade && `${copy.colGrade} ${L.grade}${L.interior ? ` / ${L.interior}` : ''}`,
     L.mileage && `${fmt(L.mileage)} km`,
@@ -43,17 +47,24 @@ export default function ReconHero({
     <header className="rh">
       <style>{CSS}</style>
       <div className="rh-band">
-        {img && <img src={cdnImg(img, 1600, 72)} srcSet={cdnSrcSet(img, [800, 1200, 1600], 72)} sizes="100vw" alt={[car.year, car.brand, car.model].filter(Boolean).join(' ')} fetchPriority="high" decoding="async" />}
+        {img && <img src={cdnImg(img, 1600, 72)} srcSet={cdnSrcSet(img, [800, 1200, 1600], 72)} sizes="100vw"
+          alt={isCover ? (profile.dealership || profile.full_name || '') : [car.year, car.brand, car.model].filter(Boolean).join(' ')}
+          style={isCover ? { objectPosition: coverObjectPosition(img) } : undefined} fetchPriority="high" decoding="async" />}
         {topButtons}
-        <Link className="rh-cap" to={`/showroom/${car.slug || car.id}${refSlug ? `?ref=${encodeURIComponent(refSlug)}` : ''}`}>
-          <span className="rh-eb">{copy.featured}{list.length > 1 ? ` · ${idx + 1} / ${list.length}` : ''}</span>
-          <b>{[car.year, car.brand, car.model, car.variant].filter(Boolean).join(' ')}</b>
-          <span className="rh-fact">{[reconSubline(car), facts].filter(Boolean).join(' · ')}</span>
-        </Link>
+        {isCover ? (
+          // No name on the cover: the seller's name, role and town sit right under the photo already.
+          list.length > 1 ? <div className="rh-cap"><span className="rh-eb">{`${idx + 1} / ${list.length}`}</span></div> : null
+        ) : (
+          <Link className="rh-cap" to={`/showroom/${car.slug || car.id}${refSlug ? `?ref=${encodeURIComponent(refSlug)}` : ''}`}>
+            <span className="rh-eb">{copy.featured}{list.length > 1 ? ` · ${idx + 1} / ${list.length}` : ''}</span>
+            <b>{[car.year, car.brand, car.model, car.variant].filter(Boolean).join(' ')}</b>
+            <span className="rh-fact">{[reconSubline(car), facts].filter(Boolean).join(' · ')}</span>
+          </Link>
+        )}
         {list.length > 1 && (
           <div className="rh-dots" role="group" aria-label="Featured cars">
             {list.map((c, k) => (
-              <button key={c.id} type="button" aria-label={`Car ${k + 1}`} aria-pressed={k === idx} onClick={() => setI(k)}><i /></button>
+              <button key={c.id} type="button" aria-label={c.cover ? 'Cover photo' : `Car ${k + 1}`} aria-pressed={k === idx} onClick={() => setI(k)}><i /></button>
             ))}
           </div>
         )}

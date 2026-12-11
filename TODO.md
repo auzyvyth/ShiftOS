@@ -159,6 +159,7 @@ Order agreed 2026-11-26. Details live in the items named; this is the queue.
   with a policy probe as anon. Advisor also lists: 3 SECURITY DEFINER views (`public_car_listings`, `seller_public_stats`, `public_dealer_profiles`: by design,
   they are the public read path), 2 functions with a mutable search_path (FIXED 2026-11-30, `20261130b`),
   15 tables with RLS and no policy (service-role only, intended). Needs the DDL window (00:00-09:00 MYT) and nobody live.
+- [ ] 2b. Dependabot (2026-12-09): the 1 critical was `cross-spawn` in the ad video tool (`marketing/ads/drevo-remotion`), fixed in its lockfile (7.1.2), clears on GitHub after the next release. Left: 6 high there (Remotion 4.0.540 -> 4.0.549, render one ad to check before shipping) and 1 high in the website's build tools (`tar`). The website bundle itself had no critical.
 - [ ] 3. HONEYPOT-1 tripwire (infrastructure migration `20261127a` APPLIED 2026-11-28 02:1x MYT, anon has no access; still to do: create the decoys with the two builder functions, set the env var for the web paths): decoy database objects + decoy web paths that no screen uses.
   Any touch = log + `notify_ops` alert (phone + Telegram). Alarm, NOT an IP block on the
   database: buyers talk to Supabase directly and Malaysian carriers share one IP across many
@@ -3361,6 +3362,13 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-61: "This car is quiet. Want me to post it?" for the Pro plan (owner 2026-12-11), an add-on to IDEA-34 (Pro + post to socials).**
+  The app spots an underperforming listing and asks the seller whether to post it to their own socials, asks a few follow-up questions
+  (which photos, what to say, which networks), shows the finished post, and posts on the seller's yes. Notes: detection needs no AI, the
+  rules already exist (`pickSilentCar` / `carNextStep`, `src/utils/carCoach.js`, COACH-1); the AI only drafts the caption. The seller must
+  preview and press Post on EVERY post (TikTok requires a human to preview and consent; no auto-post path, same rule as SOCIAL-1). Caption
+  rules from `_shared/postCaption.js` (no invented price or claim). Blocked by: per-seller social connect (not built), the Pro tier and its
+  price (Zernio charges per connected account), revenue.
 - **IDEA-60: "Display mode" for the iPad that stands beside a car (owner 2026-12-10).** Most dealerships put an iPad next to the car for walk-ins.
   Idea = one link that opens a bare full-screen page for ONE car (photos, price, specs, monthly figure, QR-free contact via `sellerWaUrl`),
   no header, no menu, no sign-in, nothing a visitor can tap out of; optional rotate through the lot. Why: the buyer-facing car page
@@ -3385,6 +3393,10 @@ Background (from the idea):
   Blocked on: (1) owner rule "AI drafts, a human sends" (CLAUDE.md) vs any instant auto-reply, (2) discovery at the dealer (no real numbers yet),
   (3) buyer data to an overseas model needs the PDPA s.129 steps, (4) WhatsApp Cloud API needs Meta opt-in (we use human `wa.me` today).
   Rename `dealership_id` in the pilot doc to our `dealer_id`; do not add a second tenant key.
+  Follow-up (owner 2026-12-09): looked at DeepSeek Harness (`dsh`, MIT, developer preview, breaking changes promised). It is a LOCAL
+  agent app (web UI on 127.0.0.1) for one operator, not a server part for a multi-dealer DMS. Fit = an internal tool for the owner at
+  most; the dealer automation stays in the DB (triggers, cron, `ai-proxy`). Never run community plugins on a machine holding a
+  Supabase service-role key or buyer data.
 - **IDEA-55 (owner, 2026-12-05): a header for the Recon mini page.** Floated mid-chat, not yet specified: a slim top bar (seller name or photo, section links, WhatsApp) that stays while scrolling. Open question: the page already has a section strip (Cars / Calculator / Handover / FAQ) and a bottom WhatsApp bar, so a header must replace one of them, not add a third. Recon style only (`page_site.style`), Standard unchanged. **Follow-up (owner, 2026-12-05): copy the layout of a social-media profile (TikTok: cover, round photo on it, name + handle, stats row, bio, one button, tab icons, 3-column photo grid with a number on each tile, bottom bar) for the page; probably a third page style instead of a header.** Layout pattern only: no TikTok logo, name or colours; stats stay measured (cars for sale, sold, reply time), never followers.
 - **IDEA-54: a seller with hundreds of units, cars AND motorbikes (owner 2026-12-04, from a real prospect).**
   Why: a recon seller can hold 600+ cars and 200+ bikes in a PDF stock list. Three gaps, none built: (1) no motorbike support at all

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLeadParam } from "../hooks/useLeadParam";
+import { usePosterParam } from "../hooks/usePosterParam";
 import { useModalHistory } from '../hooks/useModalHistory';
 import { createPortal } from "react-dom";
 import { Helmet } from "react-helmet";
@@ -1291,6 +1292,7 @@ export default function SalesmanLite() {
   // listing action overflow menu
   const [actionMenuCarId, setActionMenuCarId] = useState(null);
   const [posterCar, setPosterCar] = useState(null); // Loan poster sheet target (4 free cars a month)
+  usePosterParam(myListings, setPosterCar); // IDEA-62: ?poster= from the Live report
 
   // "Delete" ARCHIVES the car (status='archived'), never a hard DELETE: that
   // unlinked the car from every lead and chat and passed the 8s limit on a

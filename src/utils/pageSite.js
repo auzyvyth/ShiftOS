@@ -13,8 +13,11 @@
 // No phone number can be typed into any field (CDP-3): a run of 7+ digits is refused.
 
 import { malaysiaDate } from './myDay.js';
+import { NEW_CAR_BRANDS } from './newCars.js';
 
 export const SITE_VERSION = 1;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const HERO_HIDE_MAX = 100;
 // PAGE-DARK (owner, 2026-11-29): the seller's ONE Light | Dark switch for the public page. Light = default, not written.
 export const PAGE_MODES = ['light', 'dark'];
 // RECON-PAGE (owner 2026-12-04): the seller's Page style, picked in Settings > Your page. 'standard' is the default and is
@@ -95,6 +98,15 @@ export const myToday = (now = new Date()) => malaysiaDate(now);
 export const ADVISOR_ORDER = ['models', 'cars', 'promos', 'delivery', 'book', 'calculator', 'handover', 'steps', 'faq'];
 export const HERO_STARTS = ['showroom', 'card'];
 export const advisorStartSite = () => ({ v: SITE_VERSION, order: [...ADVISOR_ORDER], heroStart: 'showroom' });
+// START-LOOK (owner, 2026-12-11): every NEW Premium page starts on a finished look. A brand advisor gets the Showroom
+// (above). Everyone else (broker, used, recon, private) gets the Recon style: their own car photo big at the top and
+// their recon + used cars as one ruled list (USED-RECON, reconPage.js). It needs only ordinary car photos; the Business
+// card's ring and the Showroom need see-through ones, which a used-car seller does not have (faridcepromas: an empty
+// band). Stamped once, never over a saved look (src/lib/startLook.js and the create-salesman edge function, which
+// keeps a copy of both looks).
+const isAdvisorBrand = (b) => NEW_CAR_BRANDS.includes(b);
+export const stockStartSite = () => ({ v: SITE_VERSION, style: 'recon' });
+export const startSiteFor = (newCarBrand) => (isAdvisorBrand(newCarBrand) ? advisorStartSite() : stockStartSite());
 
 export const EMPTY_SITE = { v: SITE_VERSION, order: [...SITE_SECTIONS], off: [], promos: [], notes: [], delivery: { base: '', items: [] },
   handover: [], steps: [], faq: [], ranks: [], rankTitle: '', best: '' };
@@ -162,11 +174,16 @@ export function cleanSite(raw) {
     if (ranks.length >= RANK_MAX) break;
   }
   ranks.sort((a, b) => a.m.localeCompare(b.m));
+  // RECON-TOP (owner, 2026-12-11): the Recon top's photos. heroHide = cars the seller unticked (a hide list, so a
+  // car listed later shows by itself); heroCover = the cover photo as the first slide. Ids only, never a URL.
+  const heroHide = (Array.isArray(r.heroHide) ? r.heroHide : [])
+    .filter((id, i, a) => typeof id === 'string' && UUID.test(id) && a.indexOf(id) === i).slice(0, HERO_HIDE_MAX);
   const rankTitle = clean(r.rankTitle, RANK_TITLE_MAX);
   const best = clean(r.best, BEST_MAX);
   return {
     v: SITE_VERSION, ...(r.mode === 'dark' ? { mode: 'dark' } : {}), ...(r.style === 'recon' || r.style === 'profile' ? { style: r.style } : {}),
-    ...(HERO_STARTS.includes(r.heroStart) ? { heroStart: r.heroStart } : {}), order, off, promos, notes, delivery: { base: clean(d.base, TOWN_MAX), items },
+    ...(HERO_STARTS.includes(r.heroStart) ? { heroStart: r.heroStart } : {}),
+    ...(heroHide.length ? { heroHide } : {}), ...(r.heroCover === true ? { heroCover: true } : {}), order, off, promos, notes, delivery: { base: clean(d.base, TOWN_MAX), items },
     handover: lines(r.handover, LIST_MAX), steps: lines(r.steps, LIST_MAX), faq, ranks,
     rankTitle: hasNumberRun(rankTitle) ? '' : rankTitle, best: hasNumberRun(best) ? '' : best,
   };

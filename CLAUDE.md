@@ -345,7 +345,7 @@ Project ID: lemdkdizdlcirhbzqlos
 
 ## Marketing videos (ads) — use the `drevo-ad` skill
 Any ad or promo video: load `.claude/skills/drevo-ad/SKILL.md`. It points at the docs in
-`marketing/ads/drevo-remotion/`: `STYLE.md` (owner's rules on one page: 60% white / 30% red / 10%
+`marketing/ads/drevo-remotion/`: `MOTION_DESIGN.md` (newest, 2026-11-25: one continuous shot, white world, hook on frame 0, tuned sounds on a beat grid), `STYLE.md` (owner's rules on one page: 60% white / 30% red / 10%
 black, hard-cut red chapter card at every topic change, real app footage only, Remotion), `LESSONS.md`
 (mistakes per ad + the approval steps: script -> stills -> first 5 s -> full render), `DESIGN.md`
 (look, safe area, components), `AnimationStyle.md` (motion + sound) and `README.md` (commands). That
@@ -1923,7 +1923,7 @@ feature list lives in the page sections, not the cards). /plans is a LIGHT page 
 `PlanCard` is only the onboarding PlanPickerModal's. No "AI coming" paid card:
 selling a feature that does not exist is a CPA 1999 s.10 risk.
 Two more real offers sit beside it (owner, 2026-11-03): **yearly RM390** (`yearlyPrice`, 12 months)
-and **Done for you RM99/month** (`doneForYouPrice`: Premium + the owner sets up the page, the first
+and **Done for you RM99 ONE-TIME setup, then Premium at RM35/month** (owner, 2026-12-11; the card had said RM99/month) (`doneForYouPrice`: Premium + the owner sets up the page, the first
 `doneForYouCars` cars and their posters BY HAND). Neither is a DB plan: both are Premium payments,
 logged with the console's extra buttons (`markPaid(a, {amount, months, note})`, AccountsTab.jsx,
 note `yearly` / `done_for_you`), and both are bought on WhatsApp (`OPS_WHATSAPP`, planConfig.js, the

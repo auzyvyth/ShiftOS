@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { NEW_CAR_BRANDS } from '../utils/newCars';
-import { advisorStartSite } from '../utils/pageSite';
+import { applyStartLook } from '../lib/startLook';
 import LeadAlertsStep from '../components/onboarding/LeadAlertsStep';
 import { loadStarterModels } from '../utils/seedBrandCards';
 import { useStarterModels } from '../components/newcar/StarterModelPicker';
@@ -603,15 +603,10 @@ export default function SalesmanOnboarding() {
           }
         } catch { /* added later from Settings */ }
       }
-      // ADVISOR-START (owner, 2026-12-09): a Premium signup who sells one of the brands starts on the
-      // owner's page look (Showroom hero + section order, pageSite.js `advisorStartSite`). Only when the
-      // page has no saved look yet, so a resumed signup never overwrites what the seller set. Never blocks.
-      if (tier === 'premium' && form.sells.includes('new_car') && NEW_CAR_BRANDS.includes(form.newCarBrand)) {
-        try {
-          const { data: cur } = await supabase.from('profiles').select('page_site').eq('id', userId).maybeSingle();
-          if (cur && !cur.page_site) await supabase.rpc('set_my_page_site', { p_site: advisorStartSite() });
-        } catch { /* the default look shows instead */ }
-      }
+      // START-LOOK (owner, 2026-12-11; was ADVISOR-START): a Premium signup starts on a finished look, the Showroom
+      // for a brand advisor and the Business card for everyone else (src/lib/startLook.js). Only when the page has
+      // no saved look yet, so a resumed signup never overwrites what the seller set. Never blocks.
+      if (tier === 'premium') await applyStartLook(userId);
       // NEWCAR-2 / NEWCAR-3: every model of the chosen brand becomes a card now
       // that state/city are saved (the price is per area), so nobody fills their
       // page by hand. Models with no photos or no price for the area are skipped

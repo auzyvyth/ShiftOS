@@ -9,6 +9,7 @@ import {
 } from '../../utils/financing';
 import {
   salaryGuide, eirForTenure, fmtRate, liveReport, SALARY_SHARE, maxMonthlyFromPay, budgetMatches, budgetAll,
+  liveFocus, focusNextStep,
   netPrice, rebateNeedsAsk, rebateKey, carLabel, isLocalNew, LOCAL_NEW_EIR, savedRebates, clampRateInput, RATE_MAX, tenuresFor, maxTenureYears, depositToFit, rateWarning, eirCap, MAX_CAR_AGE_AT_END,
   tightCapFromPay, shortVariantNames, variantExtras, dsrOf, DSR_TIGHT, revealPick, viewerHandle, HANDLE_MAX,
   brandName, orderedBrands, brandGroups, walkOrder, moveBrandIds, moveCarIds,
@@ -239,7 +240,7 @@ const fmtPhone = (raw) => {
 // salary guide, offer, variant extras, the car list, colour and comment line
 // are Premium. The upsell is in Settings and the
 // report, never on the stage (viewers see the stage).
-export default function LivePresenter({ listings, slug, sellerId, sellerName, sellerPhone, onClose, embedded = false, officialNew = false, initialLang, basic = false, canInvite = false, onReorder }) {
+export default function LivePresenter({ listings, slug, sellerId, sellerName, sellerPhone, onClose, embedded = false, officialNew = false, initialLang, basic = false, canInvite = false, onReorder, panelPath = null }) {
   // "Online now" in the console counts this tab as live (src/lib/onlinePresence.js).
   // Not for the embedded demo on the marketing page, which is not a real live.
   useEffect(() => {
@@ -653,6 +654,48 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     : car;
   // One rebate box per car, and per VARIANT on a model card (rebateKey).
   const rk = rebateKey(shown);
+
+  // IDEA-62: what the live was really about, for the report. Time each car is
+  // on the Cars screen, and the variant / colour chips tapped while it is up.
+  // In memory only, for this live; never saved, never sent anywhere.
+  const screenMs = useRef(new Map());
+  const chipPicks = useRef(new Map());
+  const onScreen = useRef({ id: null, since: 0 });
+  const flushScreen = useCallback(() => {
+    const cur = onScreen.current;
+    if (cur.id) screenMs.current.set(cur.id, (screenMs.current.get(cur.id) || 0) + (Date.now() - cur.since));
+    onScreen.current = { id: cur.id, since: Date.now() };
+  }, []);
+  const screenCarId = !embedded && !report && mode === 'cars' && !document.hidden ? (car?.id || null) : null;
+  useEffect(() => {
+    flushScreen();
+    onScreen.current = { id: screenCarId, since: Date.now() };
+  }, [screenCarId, flushScreen]);
+  useEffect(() => {
+    if (embedded) return undefined;
+    // A hidden tab is not on stream: stop the clock while it is away.
+    const onVis = () => { flushScreen(); if (document.hidden) onScreen.current = { id: null, since: Date.now() }; else if (screenCarId) onScreen.current = { id: screenCarId, since: Date.now() }; };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, [embedded, screenCarId, flushScreen]);
+  const countPick = (id, key) => {
+    const row = chipPicks.current.get(id) || { variants: 0, colours: 0 };
+    chipPicks.current.set(id, { ...row, [key]: row[key] + 1 });
+  };
+  const lastVariant = useRef({ car: null, v: null });
+  useEffect(() => {
+    const prev = lastVariant.current;
+    const v = variant?.model_id || null;
+    if (car?.id && prev.car === car.id && prev.v && v && prev.v !== v) countPick(car.id, 'variants');
+    lastVariant.current = { car: car?.id || null, v };
+  }, [car?.id, variant?.model_id]);
+  const pickedColourName = colourPick[car?.id] || null;
+  const lastColour = useRef({ car: null, c: null });
+  useEffect(() => {
+    const prev = lastColour.current;
+    if (car?.id && prev.car === car.id && pickedColourName && prev.c !== pickedColourName) countPick(car.id, 'colours');
+    lastColour.current = { car: car?.id || null, c: pickedColourName };
+  }, [car?.id, pickedColourName]);
   const phoneText = fmtPhone(sellerPhone);
   const contact = !embedded && (sellerName || phoneText)
     ? { name: (sellerName || '').trim(), phone: phoneText } : null;
@@ -789,9 +832,11 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   const finish = useCallback(async () => {
     const endedAt = new Date();
     if (endedAt - startedAt.current < REPORT_MIN_MS || !slug) { onClose(); return; }
+    flushScreen();
+    onScreen.current = { id: null, since: Date.now() };
     setReport({ loading: true });
     const since = startedAt.current.toISOString();
-    const [ev, ld] = await Promise.all([
+    const [ev, ld, pq] = await Promise.all([
       supabase.from('analytics_events')
         .select('event_type,session_id,car_id,metadata')
         .eq('salesman_slug', slug)
@@ -802,16 +847,22 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         ? supabase.from('leads').select('id', { count: 'exact', head: true })
           .eq('salesman_id', sellerId).gte('created_at', since)
         : Promise.resolve({ error: true }),
-    ]).catch(() => [{ error: true }, { error: true }]);
+      // Loan posters made this month (loan_poster_quota counts every plan).
+      supabase.rpc('loan_poster_quota'),
+    ]).catch(() => [{ error: true }, { error: true }, { error: true }]);
+    const events = ev.error ? [] : ev.data;
+    const focus = liveFocus({ screenMs: screenMs.current, picks: chipPicks.current, events, listings });
     setReport({
       ...liveReport({
-        events: ev.error ? [] : ev.data,
+        events,
         newLeads: ld.error ? undefined : ld.count,
         listings, startedAt: startedAt.current, endedAt,
       }),
       eventsFailed: !!ev.error,
+      focus,
+      focusStep: focus ? focusNextStep({ postersThisMonth: pq && !pq.error && pq.data ? Number(pq.data.used) : null, canPoster: !!panelPath }) : null,
     });
-  }, [slug, sellerId, listings, onClose]);
+  }, [slug, sellerId, listings, onClose, flushScreen, panelPath]);
 
   // Overlay rules 1+2: portalled, body scroll locked while open.
   useEffect(() => {
@@ -2077,7 +2128,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         </div>
       </div>
 
-      {report ? <LiveReport report={report} onDone={onClose} t={t} slug={slug} basic={basic} lang={lang} canInvite={canInvite} /> : (<>
+      {report ? <LiveReport report={report} onDone={onClose} t={t} slug={slug} basic={basic} lang={lang} canInvite={canInvite} panelPath={panelPath} /> : (<>
       <div className="lp-body" onTouchStart={mode === 'cars' ? onTouchStart : undefined} onTouchEnd={mode === 'cars' ? onTouchEnd : undefined}>
         <div className="lp-fit" ref={fitRef}>
         {mode === 'cars' ? (
@@ -2982,8 +3033,13 @@ function BudgetReveal({ reveal, on, amount, viewer, queue, onViewer, onViewerDon
 
 // After the live. Counts only: this can still be on the stream, so no buyer
 // name, phone or message ever renders here.
-function LiveReport({ report, onDone, t, slug, basic, lang, canInvite }) {
+function LiveReport({ report, onDone, t, slug, basic, lang, canInvite, panelPath }) {
   const [copied, setCopied] = useState(false);
+  const [carCopied, setCarCopied] = useState(false);
+  const fc = report.focus;
+  // The car's own page, credited to this seller (?ref) and counted as a share.
+  const carLink = fc?.slug ? `${SITE_URL}/showroom/${fc.slug}?ref=${slug}&src=share` : null;
+  const copyCar = () => { if (carLink) navigator.clipboard?.writeText(carLink).then(() => setCarCopied(true), () => {}); };
   const copyLink = () => {
     navigator.clipboard?.writeText(`${SITE_URL}/s/${slug}`).then(() => setCopied(true), () => {});
   };
@@ -3000,11 +3056,34 @@ function LiveReport({ report, onDone, t, slug, basic, lang, canInvite }) {
         <div className="lp-card lp-tile"><b>{report.eventsFailed ? '-' : n(report.whatsappTaps)}</b><span>{t.waTaps}</span></div>
         <div className="lp-card lp-tile"><b>{n(report.newLeads)}</b><span>{t.newLeads}</span></div>
       </div>
-      {report.topCar && (
+      {/* Same car as "most shown" below: that card already carries its taps. */}
+      {report.topCar && report.topCar.n !== fc?.n && (
         <div className="lp-card lp-tile">
           <span>{t.mostTapped}</span>
           <b style={{ fontSize: 22 }}>#{report.topCar.n} {report.topCar.name}</b>
           <span>{t.topTaps(report.topCar.taps)}</span>
+        </div>
+      )}
+      {/* IDEA-62: the car this live was about (most time on screen), with the
+          buyer taps on it, then ONE next step: a tool not used yet (a loan
+          poster if none this month), else its link to post. */}
+      {fc && (
+        <div className="lp-card lp-tile">
+          <span>{t.mostShown}</span>
+          <b style={{ fontSize: 22 }}>#{fc.n} {fc.name}</b>
+          <span>{t.shownFacts(fc)}</span>
+          <span>{fc.pageTaps + fc.waTaps > 0 ? t.shownBuyers(fc.pageTaps, fc.waTaps) : t.shownNoTaps}</span>
+          {report.focusStep === 'poster' && panelPath ? (
+            <>
+              <span>{t.shownPoster}</span>
+              <a className="lp-copy lp-copy-a" href={`${panelPath}?poster=${fc.id}`} style={{ alignSelf: 'flex-start' }}>{t.shownPosterBtn}</a>
+            </>
+          ) : carLink ? (
+            <>
+              <span>{t.shownShare}</span>
+              <button type="button" className="lp-copy" onClick={copyCar} style={{ alignSelf: 'flex-start' }}>{carCopied ? t.bioCopied : t.shownShareBtn}</button>
+            </>
+          ) : null}
         </div>
       )}
       {/* Where the viewers came from. None from TikTok/IG = the bio link is

@@ -16,6 +16,7 @@ import { trackEvent } from '../utils/analytics';
 import { captureRef, setRef } from '../utils/refTracking';
 import { agentPageTitle, agentPageDescription, agentShareImage, agentCardVersion, agentNickname } from '../utils/agentSeo';
 import { SITE_URL } from '../config/site';
+import { getStorefrontUrl } from '../hooks/useTenant';
 import { useAgentTrust } from '../hooks/useAgentTrust';
 import { replyTimeLabel, docsCheckedLine, termsLines, soldMonthLabel } from '../utils/agentTrust';
 import ReportListingButton from '../components/ReportListingButton';
@@ -34,7 +35,7 @@ import { pageAccent, paletteVars } from '../utils/pageAccent';
 import { aboutFacts } from '../utils/agentAbout';
 import { applyCarOrder, brandFromParam, orderedBrands, brandName } from '../utils/liveMaths';
 import { publicPrice, HIDDEN_PRICE_CARD } from '../utils/hiddenPrice';
-import { splitRecon, reconLedger, reconSubline } from '../utils/reconPage';
+import { splitRecon, reconLedger, reconSubline, isReconCar, stockHeadingKeys, reconTopSlides } from '../utils/reconPage';
 import { reconCopy } from '../config/reconPageCopy';
 import FitName from '../components/ui/FitName';
 
@@ -271,6 +272,8 @@ function ReconCarCard({ car, num, onClick, refSlug, copy }) {
   const imgs = Array.isArray(car.images) ? car.images.filter(Boolean) : [];
   const L = reconLedger(car);
   const none = <span className="rc-none">{copy.notStated}</span>;
+  // A used car has no auction grade and no import origin: a dash, never "not stated" (that reads as hidden).
+  const na = isReconCar(car) ? none : <span className="rc-none">{copy.notApplicable}</span>;
   return (
     <Link to={`/showroom/${car.slug || car.id}${refSlug ? `?ref=${encodeURIComponent(refSlug)}` : ''}`} {...carWarmProps(car)} onClick={onClick} className="rc-row">
       <div className="rc-ph">
@@ -283,9 +286,9 @@ function ReconCarCard({ car, num, onClick, refSlug, copy }) {
       </div>
       <p className="rc-name">{[car.year, car.brand, car.model, car.variant].filter(Boolean).join(' ')}{reconSubline(car) && <span>{reconSubline(car)}</span>}</p>
       <div className="rc-led">
-        <div className="rc-g"><span>{copy.colGrade}</span><b>{L.grade || none}</b>{L.interior && <i>{copy.interior} {L.interior}</i>}</div>
+        <div className="rc-g"><span>{copy.colGrade}</span><b>{L.grade || na}</b>{L.interior && <i>{copy.interior} {L.interior}</i>}</div>
         <div><span>{copy.colMileage}</span><b>{L.mileage ? <>{fmt(L.mileage)}<small> km</small></> : none}</b></div>
-        <div><span>{copy.colOrigin}</span><b>{L.origin || none}</b></div>
+        <div><span>{copy.colOrigin}</span><b>{L.origin || na}</b></div>
       </div>
       <div className="rc-pr">
         <div>
@@ -995,6 +998,7 @@ export default function SalesmanProfilePage() {
   const reconCars = reconSplit.recon;
   const plainCars = reconSplit.other;
   const rcCopy = reconCopy('en');
+  const rcHead = stockHeadingKeys(reconCars);
   const showBrandTabs = !lockedBrand && pageBrands.length > 1;
   // All brands on show: one block per brand, in the seller's order.
   const brandBlocks = !pickedBrand && pageBrands.length > 1
@@ -1254,7 +1258,8 @@ export default function SalesmanProfilePage() {
       shareCopied={shareCopied} onShare={sharePage}
     />
   ) : null;
-  const reconHeroCars = reconOn ? reconCars.filter((c) => Array.isArray(c.images) && c.images.some(Boolean)) : [];
+  // RECON-TOP: the seller's ticked cars (Settings > Page style), their cover first when switched on.
+  const reconHeroCars = reconOn ? reconTopSlides(reconCars, { hide: site.heroHide, cover: site.heroCover, coverUrl: profile.cover_url }) : [];
   const heroRecon = pro && reconOn && !profileOn && reconHeroCars.length && C.ReconHero ? (
     <C.ReconHero
       profile={profile} cars={reconHeroCars} topButtons={topButtons} waHref={waHref} waIcon={WA_ICON} firstName={firstName}
@@ -1371,9 +1376,9 @@ export default function SalesmanProfilePage() {
 
   // The cars grid and the calculator, as values so a Premium page can order them (PAGE-SITE 2).
   const reconBlock = reconCars.length > 0 && (
-    <section className="rc" aria-label={rcCopy.stockTitle} id="ap-recon">
-      <p className="rc-eyebrow">{rcCopy.stockEyebrow} <span>{reconCars.length}</span></p>
-      <h3 className="rc-title">{rcCopy.stockTitle}</h3>
+    <section className="rc" aria-label={rcCopy[rcHead.title]} id="ap-recon">
+      <p className="rc-eyebrow">{rcCopy[rcHead.eyebrow]} <span>{reconCars.length}</span></p>
+      <h3 className="rc-title">{rcCopy[rcHead.title]}</h3>
       <p className="rc-sub">{rcCopy.claim(firstName)}</p>
       <div className="rc-list">
         {reconCars.map((car) => (
@@ -1390,7 +1395,7 @@ export default function SalesmanProfilePage() {
   );
   const carsSec = (
     <>
-              {/* RECON-STYLE: the recon stock comes FIRST on a Recon page, then any other cars under it. */}
+              {/* RECON-STYLE: the stock (recon + used, USED-RECON) comes FIRST on a Recon page, then any other cars under it. */}
               {reconOn && reconBlock}
               {(!reconOn || plainCars.length > 0) && <>
               <div className="ap-sec" id="ap-cars">
@@ -2021,7 +2026,7 @@ export default function SalesmanProfilePage() {
                   <p className="ap-works">
                     Works at{' '}
                     {dealer.subdomain
-                      ? <a href={`https://${dealer.subdomain}.drevo.my`}>{dealer.dealership}</a>
+                      ? <a href={getStorefrontUrl(dealer.subdomain)}>{dealer.dealership}</a>
                       : <b>{dealer.dealership}</b>}
                   </p>
                 )}
@@ -2183,7 +2188,10 @@ export default function SalesmanProfilePage() {
             // comes from salesman_has_full_page, so trials and dealer-linked reps get it all.
             basic={!!profile?.page_basic}
             // IDEA-32: only a standalone seller can invite (claim_referral).
-            canInvite={!profile?.dealer_id} />
+            canInvite={!profile?.dealer_id}
+            // IDEA-62: the report's "Make its loan poster" opens the seller's own panel.
+            // Standalone sellers only (the linked panel has no ?poster= yet).
+            panelPath={isOwner && !profile?.dealer_id ? (profile?.page_basic ? "/salesman-lite/listings" : "/salesman-premium/listings") : null} />
         </Suspense>
       )}
     </>

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n/config";
@@ -9,7 +9,7 @@ import { supabase } from "../supabaseClient";
 import { trackPageView } from "../utils/analytics";
 import {
   ArrowRight, Check, MessageCircle, Wallet, ChevronDown, Share2, ShieldCheck,
-  X as XIcon, ExternalLink, Languages, Calculator, Repeat, Clock, LayoutDashboard, Users,
+  X as XIcon, Languages, Calculator, Repeat, Clock,
 } from "lucide-react";
 import MarketplaceHeader from "../components/MarketplaceHeader";
 import MarketplaceFooter from "../components/MarketplaceFooter";
@@ -18,8 +18,8 @@ import PageVideo from "../components/salesmanLanding/PageVideo";
 import PricingCards from "../components/pricing/PricingCards";
 import { salesmanPricingCards, PRICING_FEATURES_LABEL } from "../utils/plans";
 import LiveDemo from "../components/salesmanLanding/LiveDemo";
-import PosterDemo from "../components/salesmanLanding/PosterDemo";
-import { ROOT_DOMAIN } from "../config/site";
+import { HeroReel, FeatureReels } from "../components/salesmanLanding/Reels";
+import { ANGLE_MOCKS } from "../components/salesmanLanding/AngleMocks";
 import { PLAN_CONFIG, OPS_WHATSAPP } from "../utils/planConfig";
 import { isInAppBrowser } from "../utils/installPrompt";
 import { trackEvent } from "../utils/analytics";
@@ -68,20 +68,13 @@ const PREMIUM_SIGNUP = "/salesman-onboarding/premium";
 const LITE_SIGNUP = "/salesman-onboarding/lite";
 
 // Index-matched to copy.short.pains.
-const PAIN_ICONS = [Calculator, Repeat, Clock];
+const PAIN_ICONS = [Clock, Calculator, Repeat];
+// Pain-first blocks (2026-12-10): where each one signs up, index-matched to copy.short.angles.items.
+const ANGLE_SIGNUP = { page: LITE_SIGNUP, followup: PREMIUM_SIGNUP, live: LITE_SIGNUP };
 const FINAL_TRUST_ICONS = [Wallet, ShieldCheck, Share2];
-// Hero: index-matched to copy.short.offer.parts and to the screenshots in
-// public/for-salesmen (hero-<key>-<lang>.webp, the real app on sample data).
-const HERO_ICONS = [Calculator, LayoutDashboard, Users];
-const HERO_SHOTS = ["calc", "dash", "leads"];
-function Chips({ items }) {
-  return (
-    <ul className="sll-chips">
-      {items.map((x) => <li key={x}><Check size={14} /> {x}</li>)}
-    </ul>
-  );
-}
-
+// FAQ: the first few show, the rest open behind one button (all stay in the
+// FAQPage JSON-LD for search). Audit 2026-12-11: 22 open rows was a wall.
+const FAQ_SHOWN = 8;
 function Faq({ q, a }) {
   const [open, setOpen] = useState(false);
   return (
@@ -123,6 +116,24 @@ export default function SalesmanLiteLanding() {
 
   useEffect(() => trackPageView(supabase, "/for-salesmen", "landing_page_view"), []);
 
+  const [faqAll, setFaqAll] = useState(false);
+  const heroRef = useRef(null);
+  const pricingRef = useRef(null);
+  const finalRef = useRef(null);
+  const [sticky, setSticky] = useState(false);
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return undefined;
+    const seen = new Map();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => seen.set(e.target, e.isIntersecting));
+      const hero = seen.get(heroRef.current);
+      const end = seen.get(pricingRef.current) || seen.get(finalRef.current);
+      setSticky(hero === false && !end);
+    });
+    [heroRef, pricingRef, finalRef].forEach((r) => r.current && io.observe(r.current));
+    return () => io.disconnect();
+  }, []);
+
   return (
     <>
       <Helmet>
@@ -152,71 +163,44 @@ export default function SalesmanLiteLanding() {
       <MarketplaceHeader hideAnnouncement />
 
       <main className="sll" lang={t.htmlLang}>
-        {/* ── Hero (owner, 2026-10-28): laid out like a product-box ad. The
-            three parts, a real screen of each, the price and how it is billed,
-            so nobody reads the product as "a calculator". ── */}
-        <section className="sll-hero">
+        {/* ── Hero (owner, 2026-12-11): the seller's own mess first (WhatsApp,
+            Excel, a calculator), then the fix, with the tools flying into one
+            app beside it (Reels.jsx). On a phone the animation sits right under
+            the headline so it plays on the first screen. ── */}
+        <section className="sll-hero" ref={heroRef}>
           <div className="sll-wrap sll-langbar">
             <button type="button" className="sll-lang" onClick={switchLang} lang={t.switchTo}>
               <Languages size={14} /> {t.switchLabel}
             </button>
           </div>
           <div className="sll-wrap sll-hero-inner">
-            <span className="sll-tag">{s.offer.tag}</span>
-            {/* "untuk salesman kereta" sits INSIDE the h1: the big words carry no
-                search term, and the h1 is what search engines weigh most. */}
+            {/* "untuk salesman kereta" sits INSIDE the h1: it is the search term. */}
             <h1 className="sll-h1">
-              {s.offer.h1a}<br /><span className="sll-red">{s.offer.h1b}</span>
               <span className="sll-sub">{s.offer.sub}</span>
+              {s.offer.h1a} <span className="sll-red">{s.offer.h1b}</span>
             </h1>
-            <p className="sll-lead">{s.offer.line}</p>
-
-            <ol className="sll-parts">
-              {s.offer.parts.map((part, i) => {
-                const Icon = HERO_ICONS[i];
-                return (
-                  <li key={part.title} className="sll-part">
-                    <span className="sll-part-ic"><Icon size={22} /><span className="sll-part-n">{i + 1}</span></span>
-                    <span className="sll-part-copy">
-                      <strong>{part.title}</strong>
-                      <span>{part.line}</span>
-                    </span>
-                  </li>
-                );
-              })}
-            </ol>
-
-            <div className="sll-devices">
-              {HERO_SHOTS.map((k, i) => (
-                <figure key={k} className={`sll-device sll-device-${i}`}>
-                  <img src={`/for-salesmen/hero-${k}-${lang}.webp`} alt={s.offer.parts[i].alt}
-                    width={600} height={1068} decoding="async" fetchPriority={i === 1 ? "high" : "auto"} />
-                </figure>
-              ))}
-              <div className="sll-sticker" aria-label={`${s.offer.priceKicker} ${s.offer.price}${s.offer.per}, ${s.offer.priceNote}`}>
-                <span className="sll-sticker-k">{s.offer.priceKicker}</span>
-                <span className="sll-sticker-p">{s.offer.price}<small>{s.offer.per}</small></span>
-                <span className="sll-sticker-n">{s.offer.priceNote}</span>
+            <div className="sll-hero-reel"><HeroReel copy={s.reels} /></div>
+            <div className="sll-hero-body">
+              <p className="sll-lead">{s.offer.lead}</p>
+              <div className="sll-hero-cta">
+                <div className="sll-hero-btns">
+                  {cta(PREMIUM_SIGNUP, "sll-btn sll-btn-red sll-btn-lg", s.offer.cta, "hero")}
+                  <a href="#try" className="sll-hero-try">{s.offer.tryLink}</a>
+                </div>
+                <p className="sll-hero-bill">{inApp ? t.inApp.note : s.offer.note}</p>
+                {!inApp && <Link to={LITE_SIGNUP} className="sll-hero-lite">{s.offer.liteLink}</Link>}
               </div>
-            </div>
-            <p className="sll-shots-note">{s.offer.shotsNote}</p>
-
-            <ul className="sll-badges">
-              {s.offer.badges.map((x) => (
-                <li key={x}><span className="sll-badge-ic"><Check size={15} /></span>{x}</li>
-              ))}
-            </ul>
-
-            <div className="sll-hero-cta">
-              {cta(PREMIUM_SIGNUP, "sll-btn sll-btn-red sll-btn-lg", s.offer.cta, "hero")}
-              <p className="sll-hero-bill">{inApp ? t.inApp.note : s.offer.billing}</p>
-              {!inApp && <Link to={LITE_SIGNUP} className="sll-hero-lite">{s.offer.liteLink}</Link>}
+              <ul className="sll-badges">
+                {s.offer.badges.map((x) => (
+                  <li key={x}><span className="sll-badge-ic"><Check size={13} /></span>{x}</li>
+                ))}
+              </ul>
             </div>
           </div>
         </section>
 
         {/* ── Try it: the real Live presentation, real cars (LiveDemo.jsx) ── */}
-        <section className="sll-section sll-try">
+        <section className="sll-section sll-try" id="try">
           <div className="sll-wrap sll-try-inner">
             <div>
               <p className="sll-kicker">{s.offer.tryKicker}</p>
@@ -238,71 +222,54 @@ export default function SalesmanLiteLanding() {
         {/* ── Pain: three short lines, then the fix ── */}
         <section className="sll-section sll-section-alt">
           <div className="sll-wrap">
-            <p className="sll-kicker">{s.painKicker}</p>
+            <h2 className="sll-h2">{s.painKicker}</h2>
             <motion.div className="sll-pains" variants={staggerParent} {...reveal}>
               {s.pains.map((line, i) => {
                 const Icon = PAIN_ICONS[i] || XIcon;
                 return (
-                  <motion.div key={line} className="sll-pain" variants={fadeUp}>
+                  // Key by position, never by the words: a language switch gave new keys, the new cards
+                  // mounted "hidden" after the one-shot reveal had fired, and the section went blank.
+                  <motion.div key={i} className="sll-pain" variants={fadeUp}>
                     <div className="sll-pain-ic"><Icon size={18} /></div>
-                    <p>{line}</p>
+                    <div>
+                      <p>{line}</p>
+                      <p className="sll-pain-fix"><Check size={15} /> {s.painFixes[i]}</p>
+                    </div>
                   </motion.div>
                 );
               })}
             </motion.div>
-            <p className="sll-pain-fix">{s.painFix}</p>
           </div>
         </section>
 
-        {/* ── What you get: a real picture beside one line each ── */}
-        <section className="sll-section">
+        {/* ── Pain-first blocks (owner, 2026-12-10): the seller's own chore as the
+            headline, the feature as the way out. One per main feature. ── */}
+        <section className="sll-section sll-angles">
           <div className="sll-wrap">
-            <p className="sll-kicker">{s.getKicker}</p>
-
-            <motion.div className="sll-feat" variants={fadeUp} {...reveal}>
-              <div className="sll-feat-copy">
-                <h2 className="sll-h2 sll-feat-h">{s.poster.title}</h2>
-                <p className="sll-feat-line">{s.poster.line}</p>
-                <Chips items={s.poster.chips} />
-              </div>
-              <div className="sll-feat-pic">
-                <PosterDemo copy={s.poster} lang={lang} role={t.showcase.phoneRole} />
-              </div>
-            </motion.div>
-
-            <motion.div className="sll-feat sll-feat-flip" variants={fadeUp} {...reveal}>
-              <div className="sll-feat-copy">
-                <h2 className="sll-h2 sll-feat-h">{s.page.title}</h2>
-                <p className="sll-feat-line">{s.page.line}</p>
-                <Chips items={s.page.chips} />
-                <Link to={EXAMPLE_PAGE.path} className="sll-example">
-                  {t.showcase.example} <strong>{EXAMPLE_PAGE.label}</strong> <ExternalLink size={14} />
-                </Link>
-              </div>
-              <figure className="sll-phone sll-feat-pic" aria-label={t.showcase.phoneAria}>
-                <div className="sll-phone-top">
-                  <span className="sll-phone-url">{ROOT_DOMAIN}/s/<strong>ahmad</strong></span>
-                </div>
-                <div className="sll-phone-hero">
-                  <div className="sll-phone-avatar">A</div>
-                  <div>
-                    <div className="sll-phone-name">Ahmad · {t.showcase.phoneRole}</div>
-                    <div className="sll-phone-sub">{t.showcase.phoneArea}</div>
+            {s.angles.items.map((a, i) => {
+              const Mock = ANGLE_MOCKS[a.key];
+              return (
+                <motion.div key={a.key} className={`sll-feat sll-angle${i % 2 ? " sll-feat-flip" : ""}`} variants={fadeUp} {...reveal}>
+                  <div className="sll-feat-copy">
+                    <h2 className="sll-h2 sll-feat-h">{a.title}</h2>
+                    {a.body.map((para) => <p key={para} className="sll-feat-line">{para}</p>)}
+                    <p className="sll-angle-tag">{a.tag}</p>
+                    {cta(ANGLE_SIGNUP[a.key], "sll-btn sll-btn-red", a.cta, `angle_${a.key}`, 17)}
                   </div>
-                </div>
-                {t.showcase.cars.map((c) => (
-                  <div key={c.name} className="sll-phone-car">
-                    <div className="sll-phone-thumb" />
-                    <div className="sll-phone-carinfo">
-                      <div className="sll-phone-cn">{c.name}</div>
-                      <div className="sll-phone-cp">{c.price} <span>· {c.tag}</span></div>
-                    </div>
-                    <div className="sll-phone-wa"><MessageCircle size={14} /></div>
-                  </div>
-                ))}
-                <figcaption className="sll-phone-cap">{t.showcase.caption}</figcaption>
-              </figure>
-            </motion.div>
+                  <div className="sll-feat-pic"><Mock copy={s.angles.mock} /></div>
+                </motion.div>
+              );
+            })}
+            <p className="sll-angles-close">{s.angles.close}</p>
+          </div>
+        </section>
+
+        {/* ── The three features sellers use most, shown working (Reels.jsx) ── */}
+        <section className="sll-section sll-section-alt sll-reels">
+          <div className="sll-wrap">
+            <p className="sll-kicker">{s.reels.kicker}</p>
+            <h2 className="sll-h2">{s.reels.title}</h2>
+            <FeatureReels copy={s.reels} />
           </div>
         </section>
 
@@ -313,10 +280,10 @@ export default function SalesmanLiteLanding() {
         <PageVideo copy={t.pageVideo} examplePath={EXAMPLE_PAGE.path} exampleLabel={EXAMPLE_PAGE.label} />
 
         {/* ── How it works (inverted) ── */}
-        <section className="sll-dark" id="how">
+        <section className="sll-section sll-how" id="how">
           <div className="sll-wrap">
-            <p className="sll-kicker sll-kicker-light">{t.how.kicker}</p>
-            <h2 className="sll-h2 sll-h2-light">{t.how.title}</h2>
+            <p className="sll-kicker">{t.how.kicker}</p>
+            <h2 className="sll-h2">{t.how.title}</h2>
             <motion.div className="sll-steps" variants={staggerParent} {...reveal}>
               {t.how.steps.map((st) => (
                 <motion.div key={st.n} className="sll-step" variants={fadeUp}>
@@ -326,14 +293,14 @@ export default function SalesmanLiteLanding() {
                 </motion.div>
               ))}
             </motion.div>
-            <div className="sll-dark-cta">
+            <div className="sll-how-cta">
               {cta(LITE_SIGNUP, "sll-btn sll-btn-red", t.liveCta, "live", 17)}
             </div>
           </div>
         </section>
 
         {/* ── Plans: Premium first, then Lite, then how paying works ── */}
-        <section className="sll-section sll-section-alt" id="pricing">
+        <section className="sll-section sll-section-alt" id="pricing" ref={pricingRef}>
           <div className="sll-wrap">
             <p className="sll-kicker">{s.plansKicker}</p>
             <h2 className="sll-h2">{s.plansTitle}</h2>
@@ -364,13 +331,19 @@ export default function SalesmanLiteLanding() {
             <h2 className="sll-h2" style={{ marginBottom: 8 }}>{t.faq.title}</h2>
             <p className="sll-updated">{t.faq.reviewed} {t.faq.reviewedLabel}.</p>
             <div className="sll-faqs">
-              {t.faq.items.map((f) => <Faq key={f.q} {...f} />)}
+              {(faqAll ? t.faq.items : t.faq.items.slice(0, FAQ_SHOWN)).map((f) => <Faq key={f.q} {...f} />)}
             </div>
+            {t.faq.items.length > FAQ_SHOWN && (
+              <button type="button" className="sll-faq-more" onClick={() => setFaqAll((v) => !v)} aria-expanded={faqAll}>
+                {faqAll ? t.faq.less : t.faq.more.replace("{n}", t.faq.items.length - FAQ_SHOWN)}
+                <ChevronDown size={16} style={{ transform: faqAll ? "rotate(180deg)" : "none" }} />
+              </button>
+            )}
           </div>
         </motion.section>
 
         {/* ── Final CTA ── */}
-        <motion.section className="sll-final" variants={fadeUp} {...reveal}>
+        <motion.section className="sll-final" ref={finalRef} variants={fadeUp} {...reveal}>
           <div className="sll-wrap">
             <h2 className="sll-final-h">
               {t.final.titleLines[0]}<br />{t.final.titleLines[1]}
@@ -389,6 +362,12 @@ export default function SalesmanLiteLanding() {
           </div>
         </motion.section>
       </main>
+
+      {/* Phone only: one red button once the hero's has scrolled away, gone
+          again at the pricing and the final call (they have their own). */}
+      <div className={`sll-sticky${sticky ? " is-on" : ""}`} aria-hidden={!sticky}>
+        {cta(PREMIUM_SIGNUP, "sll-btn sll-btn-red sll-sticky-btn", s.offer.sticky, "sticky", 17)}
+      </div>
 
       <MarketplaceFooter />
     </>
@@ -411,46 +390,34 @@ const CSS = `
   .sll-lang:hover { border-color: #0a0a0a; color: #0a0a0a; }
   .sll-lang svg { flex-shrink: 0; }
 
-  /* Hero: product-box layout */
-  .sll-hero { padding: 20px 0 56px; border-bottom: 1px solid #eceaea; background: linear-gradient(#fff 55%, #f5f5f4); overflow: hidden; }
-  .sll-hero-inner { display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .sll-tag { display: inline-block; background: #dc2626; color: #fff; font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; padding: 8px 20px; border-radius: 999px; margin-bottom: 14px; }
-  .sll-h1 { font-size: clamp(46px, 8vw, 88px); font-weight: 900; line-height: 0.95; letter-spacing: -0.035em; text-transform: uppercase; margin: 0; }
-  .sll-sub { display: block; line-height: 1.3; color: #0a0a0a; font-size: clamp(14px, 2.2vw, 22px); font-weight: 800; letter-spacing: 0.32em; text-transform: uppercase; margin: 12px 0 14px; padding-left: 0.32em; }
-  .sll-lead { font-size: clamp(15px, 2vw, 18px); line-height: 1.55; color: #374151; max-width: 640px; margin: 0 0 28px; }
-  .sll-parts { list-style: none; padding: 0; margin: 0 0 30px; display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 940px; }
-  .sll-part { display: flex; align-items: flex-start; gap: 14px; text-align: left; padding: 0 22px; }
-  .sll-part + .sll-part { border-left: 1px solid #e5e7eb; }
-  .sll-part-ic { position: relative; width: 50px; height: 50px; border-radius: 13px; background: #0a0a0a; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .sll-part-n { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; background: #dc2626; color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
-  .sll-part-copy strong { display: block; font-size: 18px; font-weight: 800; line-height: 1.2; color: #0a0a0a; }
-  .sll-part-copy span { display: block; font-size: 14px; line-height: 1.4; color: #4b5563; margin-top: 3px; }
-
-  /* Three real screens in phone frames; the middle one sits in front */
-  .sll-devices { position: relative; display: flex; justify-content: center; align-items: flex-end; width: 100%; max-width: 880px; padding: 10px 0 0; }
-  .sll-device { margin: 0; flex: 0 0 auto; width: 250px; border-radius: 34px; padding: 9px; background: #0a0a0a; box-shadow: 0 28px 60px rgba(10,10,10,0.22); }
-  .sll-device img { display: block; width: 100%; height: auto; border-radius: 26px; }
-  .sll-device-0, .sll-device-2 { transform: scale(0.88); transform-origin: bottom center; z-index: 1; }
-  .sll-device-0 { margin-right: -34px; }
-  .sll-device-2 { margin-left: -34px; }
-  .sll-device-1 { z-index: 2; width: 270px; }
-  .sll-sticker { position: absolute; right: 0; bottom: 40px; z-index: 3; display: flex; flex-direction: column; align-items: center; background: #dc2626; color: #fff; padding: 14px 22px 12px; border-radius: 16px; transform: rotate(-6deg); box-shadow: 0 16px 36px rgba(220,38,38,0.35); line-height: 1; }
-  .sll-sticker-k { font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.9; }
-  .sll-sticker-p { font-size: 44px; font-weight: 900; letter-spacing: -0.03em; margin: 6px 0 4px; }
-  .sll-sticker-p small { font-size: 16px; font-weight: 700; letter-spacing: 0; }
-  .sll-sticker-n { font-size: 12.5px; font-weight: 700; }
-  .sll-shots-note { font-size: 12px; color: #9ca3af; margin: 14px 0 22px; }
-
-  .sll-badges { list-style: none; padding: 0; margin: 0 0 26px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 24px; }
-  .sll-badges li { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #1f2733; }
-  .sll-badge-ic { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #0a0a0a; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .sll-hero-cta { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  /* Hero (2026-12-11): headline, the "tools fly into one app" reel, then the
+     line, the button and the facts. Phone: stacked, reel under the headline.
+     Desktop: words left, reel right. */
+  .sll-hero { padding: 20px 0 56px; border-bottom: 1px solid #eceaea; background: radial-gradient(90% 70% at 75% 30%, #fff, #f6f6f5 70%); overflow: hidden; }
+  .sll-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "h1" "reel" "body"; text-align: left; }
+  .sll-h1 { grid-area: h1; font-size: clamp(34px, 5.4vw, 60px); font-weight: 900; line-height: 1.02; letter-spacing: -0.03em; margin: 0; text-wrap: balance; }
+  .sll-h1 .sll-red { display: block; margin-top: 6px; }
+  .sll-sub { display: block; color: #dc2626; font-size: 13px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; margin: 0 0 16px; line-height: 1.3; }
+  .sll-hero-reel { grid-area: reel; min-width: 0; margin: 18px 0 6px; }
+  .sll-hero-body { grid-area: body; min-width: 0; }
+  .sll-lead { font-size: clamp(16px, 1.6vw, 19px); line-height: 1.55; color: #374151; max-width: 540px; margin: 0 0 24px; }
+  .sll-hero-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .sll-hero-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+  .sll-hero-try { font-size: 15px; font-weight: 700; color: #0a0a0a; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #d1d5db; }
+  .sll-hero-try:hover { text-decoration-color: #0a0a0a; }
   .sll-hero-bill { font-size: 13.5px; color: #4b5563; margin: 4px 0 0; max-width: 460px; line-height: 1.5; }
   .sll-hero-lite { font-size: 14px; font-weight: 600; color: #374151; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #d1d5db; }
   .sll-hero-lite:hover { color: #0a0a0a; text-decoration-color: #0a0a0a; }
-  /* Stacked hero (owner, 2026-11-28): the three screens come straight after the intro line, the
-     1-2-3 list under them. Order only; the two-column laptop layout places by grid areas and ignores it. */
-  .sll-parts, .sll-badges, .sll-hero-cta { order: 2; }
+  .sll-badges { list-style: none; padding: 0; margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+  .sll-badges li { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; color: #1f2733; }
+  .sll-badge-ic { width: 20px; height: 20px; border-radius: 50%; background: #0a0a0a; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  @media (min-width: 900px) {
+    .sll-hero { padding: 14px 0 64px; }
+    .sll-hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 520px); grid-template-rows: auto 1fr; grid-template-areas: "h1 reel" "body reel"; column-gap: 48px; align-items: start; }
+    .sll-h1 { align-self: end; padding-top: 36px; }
+    .sll-hero-body { padding-top: 22px; }
+    .sll-hero-reel { margin: 0; align-self: center; }
+  }
 
   /* Try it: the interactive presenter, under the hero */
   .sll-try-inner { display: grid; grid-template-columns: 1fr minmax(320px, 400px); gap: 56px; align-items: center; }
@@ -476,19 +443,23 @@ const CSS = `
 
   /* Sections */
   .sll-section { padding: 74px 0; }
+  .sll-section + .sll-section:not(.sll-section-alt):not(.sll-how) { border-top: 1px solid #eceaea; }
   .sll-section-alt { background: #fafafa; border-top: 1px solid #eceaea; border-bottom: 1px solid #eceaea; }
   .sll-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #dc2626; margin: 0 0 12px; }
   .sll-kicker-light { color: #f87171; }
-  .sll-h2 { font-size: clamp(28px, 4.5vw, 44px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; margin: 0 0 40px; }
+  /* One H2 size and one section padding for the whole page (audit 2026-12-11). */
+  .sll-h2 { font-size: clamp(28px, 3.6vw, 38px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; margin: 0 0 36px; }
   .sll-h2-light { color: #fff; }
 
 
-  /* Pain: three short cards, then the fix */
-  .sll-pains { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 30px; }
-  .sll-pain { display: flex; align-items: flex-start; gap: 14px; background: #fff; border: 1px solid #eceaea; border-radius: 14px; padding: 20px; }
+  /* Pain: three cards, each with its own way out */
+  .sll-pains { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .sll-pain { display: flex; align-items: flex-start; gap: 14px; background: #fff; border-radius: 16px; padding: 20px;
+    box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 14px 30px -20px rgba(16,24,40,0.25); }
   .sll-pain p { font-size: 16px; line-height: 1.45; color: #1f2733; margin: 0; }
-  .sll-pain-ic { width: 38px; height: 38px; border-radius: 10px; background: #fef2f2; color: #dc2626; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .sll-pain-fix { font-size: clamp(22px, 3vw, 30px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
+  .sll-pain-ic { width: 38px; height: 38px; border-radius: 10px; background: #f3f4f6; color: #dc2626; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .sll .sll-pain-fix { display: flex; gap: 7px; align-items: flex-start; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f0f0f0; font-size: 15px; font-weight: 700; color: #0a0a0a; }
+  .sll-pain-fix svg { color: #15803d; flex-shrink: 0; margin-top: 3px; }
 
   /* What you get: copy | real picture, alternating */
   .sll-feat { display: grid; grid-template-columns: 1fr 380px; gap: 56px; align-items: center; padding: 28px 0 44px; }
@@ -500,43 +471,78 @@ const CSS = `
   .sll-feat-pic { justify-self: center; width: 100%; }
   .sll-feat-h { margin-bottom: 14px; }
   .sll-feat-line { font-size: 18px; line-height: 1.5; color: #4b5563; margin: 0 0 20px; max-width: 520px; }
-  .sll-chips { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .sll-chips li { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: #1f2733; background: #f5f5f4; border: 1px solid #eceaea; border-radius: 999px; padding: 7px 13px; }
-  .sll-chips svg { color: #dc2626; flex-shrink: 0; }
+
+
+  /* Pain-first blocks: the picture is a labelled sample drawn in markup */
+  /* Each block is a card in the Premium pricing card's recipe (PricingCards .pc-feat):
+     a smudge of red fading from the top edge, a faint red border, a soft coloured
+     shadow and a hairline highlight on the top edge. */
+  .sll-angles { background: #fff; }
+  .sll-angles .sll-feat.sll-angle { position: relative; padding: 40px 44px; margin: 0 0 28px; border: 1px solid rgba(220,38,38,0.28); border-radius: 24px;
+    background: radial-gradient(ellipse 60% 230px at 50% 0, rgba(220,38,38,0.09), rgba(220,38,38,0) 70%), #fff;
+    box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 24px 48px -24px rgba(220,38,38,0.28); }
+  .sll-angles .sll-feat.sll-angle::before { content: ""; position: absolute; top: -1px; left: 22%; right: 22%; height: 1px; background: linear-gradient(90deg, transparent, rgba(220,38,38,0.7), transparent); }
+  .sll-angles .sll-feat.sll-angle + .sll-feat { border-top: 1px solid rgba(220,38,38,0.28); padding-top: 40px; }
+  .sll-angles .sll-mock { background: #fff; border-color: #eceaea; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 12px 28px -16px rgba(16,24,40,0.18); }
+  .sll-angle .sll-feat-line { margin-bottom: 12px; }
+  .sll-angle-tag { font-size: 13px; font-weight: 700; color: #6b7280; margin: 4px 0 18px; }
+  .sll-angles-close { text-align: center; font-size: clamp(17px, 2.2vw, 22px); font-weight: 700; line-height: 1.35; color: #0a0a0a; max-width: 560px; margin: 24px auto 0; }
+  .sll-mock { margin: 0; width: 100%; max-width: 360px; border: 1px solid #e5e7eb; border-radius: 22px; padding: 14px; background: #fff; box-shadow: 0 24px 60px rgba(10,10,10,0.10); }
+  .sll-mock-sample { font-size: 11.5px; color: #9ca3af; text-align: center; margin: 12px 0 0; }
+  .sll-mock-bar { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #6b7280; background: #f3f4f6; padding: 6px 12px; border-radius: 20px; margin-bottom: 12px; }
+  .sll-mock-bar strong { color: #0a0a0a; }
+  .sll-mock-cars { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .sll-mock-car { background: #fafafa; border-radius: 12px; padding: 8px; font-size: 12px; font-weight: 700; }
+  .sll-mock-thumb { height: 54px; border-radius: 8px; background: linear-gradient(135deg,#e5e7eb,#d1d5db); margin-bottom: 6px; }
+  .sll-mock-review { background: #fafafa; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .sll-mock-review p { font-size: 13px; line-height: 1.4; color: #1f2733; margin: 4px 0 0; }
+  .sll-mock-stars { display: inline-flex; gap: 2px; color: #f5a623; }
+  .sll-mock-sold { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 12px; background: #f5f6f8; }
+  .sll-mock-sold b { font-size: 12px; color: #0a0a0a; background: #fff; border-radius: 999px; padding: 3px 10px; }
+  .sll-mock-head { font-size: 14px; font-weight: 800; padding: 2px 4px 10px; }
+  .sll-mock-today ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .sll-mock-row { display: flex; align-items: center; gap: 10px; background: #f5f6f8; border-radius: 12px; padding: 10px; }
+  .sll-mock-av { width: 32px; height: 32px; border-radius: 50%; background: #0a0a0a; color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .sll-mock-who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .sll-mock-who b { font-size: 13.5px; }
+  .sll-mock-who small { font-size: 11.5px; color: #6b7280; }
+  .sll-mock-why { font-size: 11.5px; font-weight: 700; color: #4b5563; text-align: right; max-width: 42%; line-height: 1.25; }
+  .sll-mock-why.is-hot { color: #dc2626; }
+  .sll-mock-comment { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: #1f2733; background: #f5f6f8; border-radius: 14px 14px 14px 4px; padding: 9px 12px; margin-bottom: 12px; width: fit-content; max-width: 100%; }
+  .sll-mock-calc { border: 1px solid #eceaea; border-radius: 16px; padding: 14px; }
+  .sll-mock-calc-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 700; }
+  .sll-mock-calc-top b { font-size: 16px; font-weight: 800; }
+  .sll-mock-calc-sub { font-size: 12px; color: #6b7280; margin: 4px 0 12px; }
+  .sll-mock-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .sll-mock-tile { background: #f5f6f8; border-radius: 12px; padding: 10px 6px; text-align: center; }
+  .sll-mock-tile b { display: block; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sll-mock-tile small { font-size: 11px; color: #6b7280; }
+  .sll-mock-tile:first-child b { color: #dc2626; }
+  .sll-mock-note { font-size: 11px; color: #9ca3af; margin: 10px 0 0; }
 
   /* Last-updated stamp (FAQ) */
   .sll-updated { font-size: 12.5px; color: #9ca3af; margin: 0 0 28px; }
 
 
-  .sll-example { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 20px; font-size: 15px; font-weight: 600; color: #0a0a0a; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #d1d5db; }
-  .sll-example:hover { text-decoration-color: #0a0a0a; }
-  .sll-example strong { font-weight: 800; }
-  .sll-phone { margin: 0; max-width: 360px; border: 1px solid #e5e7eb; border-radius: 22px; padding: 14px; background: #fff; box-shadow: 0 24px 60px rgba(10,10,10,0.10); }
-  .sll-phone-top { text-align: center; padding: 4px 0 12px; }
-  .sll-phone-url { font-size: 12px; color: #9ca3af; background: #f3f4f6; padding: 5px 12px; border-radius: 20px; }
-  .sll-phone-url strong { color: #0a0a0a; }
-  .sll-phone-hero { display: flex; align-items: center; gap: 11px; padding: 6px 4px 14px; border-bottom: 1px solid #f0f0f0; margin-bottom: 10px; }
-  .sll-phone-avatar { width: 40px; height: 40px; border-radius: 50%; background: #dc2626; color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .sll-phone-name { font-size: 14px; font-weight: 700; color: #0a0a0a; }
-  .sll-phone-sub { font-size: 11px; color: #9ca3af; }
-  .sll-phone-car { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 12px; }
-  .sll-phone-car:hover { background: #fafafa; }
-  .sll-phone-thumb { width: 52px; height: 40px; border-radius: 8px; background: linear-gradient(135deg,#e5e7eb,#d1d5db); flex-shrink: 0; }
-  .sll-phone-carinfo { flex: 1; min-width: 0; }
-  .sll-phone-cn { font-size: 12px; font-weight: 700; color: #0a0a0a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sll-phone-cp { font-size: 12px; font-weight: 700; color: #dc2626; }
-  .sll-phone-cp span { color: #9ca3af; font-weight: 500; }
-  .sll-phone-cap { font-size: 12px; color: #9ca3af; text-align: center; padding: 10px 0 2px; }
-  .sll-phone-wa { width: 30px; height: 30px; border-radius: 8px; background: #25D366; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-
-  /* Dark how-it-works */
-  .sll-dark { background: #0a0a0a; color: #fff; padding: 74px 0; }
+  /* How it works: light, between the dark-free tour and the grey pricing */
+  .sll-how { background: #fff; }
   .sll-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
   .sll-step { border-top: 2px solid #dc2626; padding-top: 20px; }
   .sll-step-n { font-size: 15px; font-weight: 800; color: #dc2626; letter-spacing: 0.04em; }
-  .sll-step-t { font-size: 20px; font-weight: 700; margin: 12px 0 8px; color: #fff; }
-  .sll-step-b { font-size: 14px; line-height: 1.6; color: rgba(255,255,255,0.6); margin: 0; }
-  .sll-dark-cta { margin-top: 44px; }
+  .sll-step-t { font-size: 20px; font-weight: 700; margin: 12px 0 8px; color: #0a0a0a; }
+  .sll-step-b { font-size: 15px; line-height: 1.6; color: #4b5563; margin: 0; }
+  .sll-how-cta { margin-top: 40px; }
+
+  /* Phone sticky button (shown by the page once the hero is gone) */
+  .sll-sticky { display: none; }
+  @media (max-width: 767px) {
+    .sll-sticky { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      background: rgba(255,255,255,0.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 -10px 30px -18px rgba(16,24,40,0.45);
+      transform: translateY(110%); transition: transform .3s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+    .sll-sticky.is-on { transform: none; pointer-events: auto; }
+    .sll-sticky-btn { display: flex; justify-content: center; width: 100%; box-sizing: border-box; padding: 14px 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sll-sticky { transition: none; } }
 
 
 
@@ -556,14 +562,16 @@ const CSS = `
   .sll-pay-line { display: block; font-size: 14px; line-height: 1.45; color: #4b5563; }
 
   /* FAQ */
-  .sll-faq-sec { background: #fafafa; border-top: 1px solid #eceaea; }
+  .sll-faq-sec { background: #fff; }
   .sll-faqs { border-top: 1px solid #e5e7eb; }
   .sll-faq { border-bottom: 1px solid #e5e7eb; }
   .sll-faq-q { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; background: none; border: none; cursor: pointer; font-family: inherit; text-align: left; font-size: 16px; font-weight: 700; color: #0a0a0a; padding: 20px 2px; }
   .sll-faq-a { font-size: 14.5px; line-height: 1.7; color: #4b5563; margin: 0 2px 20px; max-width: 660px; }
+  .sll-faq-more { margin-top: 18px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid #d1d5db; background: #fff; font-family: inherit; font-size: 14px; font-weight: 700; color: #0a0a0a; cursor: pointer; }
+  .sll-faq-more:hover { border-color: #0a0a0a; }
 
   /* Final CTA */
-  .sll-final { background: #0a0a0a; color: #fff; padding: 88px 0; text-align: center; }
+  .sll-final { background: #0a0a0a; color: #fff; padding: 74px 0; text-align: center; }
   .sll-final-h { font-size: clamp(30px, 5vw, 52px); font-weight: 900; letter-spacing: -0.03em; line-height: 1.02; margin: 0 0 16px; color: #fff; }
   .sll-final-p { font-size: 16px; color: rgba(255,255,255,0.6); margin: 0 0 30px; }
   .sll-final-alt { margin: 16px 0 0; font-size: 14px; }
@@ -571,77 +579,25 @@ const CSS = `
   .sll-final-alt a:hover { color: #fff; }
   .sll-final .sll-microtrust { color: rgba(255,255,255,0.5); justify-content: center; }
 
-  /* Laptops and 1080p monitors (Chromebooks: ~1366x650 after the browser bar).
-     The centred ad layout is ~1300px tall, so the price and the button sat two
-     screens down. Here the hero goes two columns: words + button left, the
-     three phones + price sticker right, all inside one screen. */
-  @media (min-width: 1024px) and (max-height: 1000px) {
-    .sll-hero { padding: 8px 0 36px; }
-    .sll-langbar { margin-bottom: 0; }
-    .sll-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 540px); column-gap: 36px; align-items: start; text-align: left;
-      grid-template-areas: "tag dev" "h1 dev" "sub dev" "lead dev" "parts dev" "cta dev" "badges note"; }
-    .sll-tag { grid-area: tag; justify-self: start; font-size: 12px; padding: 6px 16px; margin-bottom: 10px; }
-    .sll-h1 { grid-area: h1; font-size: clamp(44px, 4.6vw, 62px); white-space: nowrap; }
-    .sll-sub { grid-area: sub; font-size: 15px; letter-spacing: 0.26em; padding-left: 0; margin: 8px 0 10px; }
-    .sll-lead { grid-area: lead; font-size: 15px; margin: 0 0 16px; max-width: 520px; }
-    .sll-parts { grid-area: parts; grid-template-columns: 1fr; gap: 10px; margin: 0 0 18px; max-width: 520px; }
-    .sll-part { padding: 0; gap: 12px; }
-    .sll-part + .sll-part { border-left: 0; }
-    .sll-part-ic { width: 38px; height: 38px; border-radius: 11px; }
-    .sll-part-ic svg { width: 18px; height: 18px; }
-    .sll-part-n { width: 18px; height: 18px; font-size: 10px; top: -6px; right: -6px; }
-    .sll-part-copy strong { font-size: 15px; }
-    .sll-part-copy span { font-size: 13px; margin-top: 1px; }
-    .sll-devices { grid-area: dev; align-self: center; padding: 0; }
-    .sll-device { width: 178px; border-radius: 26px; padding: 6px; }
-    .sll-device img { border-radius: 20px; }
-    .sll-device-1 { width: 196px; }
-    .sll-device-0 { margin-right: -26px; }
-    .sll-device-2 { margin-left: -26px; }
-    .sll-sticker { right: -10px; bottom: 18px; padding: 10px 16px 9px; }
-    .sll-sticker-p { font-size: 32px; }
-    .sll-sticker-p small { font-size: 13px; }
-    .sll-shots-note { grid-area: note; margin: 8px 0 0; text-align: center; }
-    .sll-badges { grid-area: badges; justify-content: flex-start; gap: 6px 16px; margin: 12px 0 0; }
-    .sll-badges li { font-size: 12.5px; }
-    .sll-badge-ic { width: 20px; height: 20px; }
-    .sll-badge-ic svg { width: 12px; height: 12px; }
-    .sll-hero-cta { grid-area: cta; align-items: flex-start; gap: 6px; }
-    .sll-hero-cta .sll-btn-lg { font-size: 15px; padding: 13px 26px; }
-    .sll-hero-bill { font-size: 12.5px; margin: 2px 0 0; text-align: left; }
-    .sll-hero-lite { font-size: 13px; }
-    .sll-section, .sll-dark { padding: 56px 0; }
-    .sll-h2 { font-size: clamp(26px, 3.4vw, 38px); margin-bottom: 28px; }
-  }
-
   @media (max-width: 860px) {
+    .sll-mock { padding: 12px; }
+    .sll-mock-calc { padding: 12px 10px; }
+    .sll-mock-tiles { gap: 6px; }
+    .sll-mock-tile { padding: 9px 2px; }
+    .sll-mock-tile b { font-size: 13px; }
+    .sll-angles .sll-feat.sll-angle { padding: 24px 20px; margin-bottom: 20px; border-radius: 20px; background: radial-gradient(ellipse 80% 180px at 50% 0, rgba(220,38,38,0.09), rgba(220,38,38,0) 70%), #fff; }
     .sll-pay-steps { grid-template-columns: 1fr; gap: 16px; }
+    .sll-section, .sll-final { padding: 56px 0; }
     .sll-steps, .sll-pains, .sll-feat, .sll-feat-flip, .sll-try-inner { grid-template-columns: 1fr; }
-    .sll-parts { grid-template-columns: 1fr; gap: 14px; max-width: 420px; margin-bottom: 24px; }
-    .sll-part { padding: 0; }
-    .sll-part + .sll-part { border-left: 0; }
-    .sll-part-ic { width: 44px; height: 44px; }
-    .sll-part-copy strong { font-size: 16px; }
-    .sll-device { width: 37%; border-radius: 22px; padding: 5px; }
-    .sll-device img { border-radius: 18px; }
-    .sll-device-1 { width: 42%; }
-    .sll-device-0 { margin-right: -6%; }
-    .sll-device-2 { margin-left: -6%; }
-    .sll-sticker { right: -4px; bottom: -6px; padding: 9px 13px 8px; border-radius: 12px; }
-    .sll-sticker-p { font-size: 28px; }
-    .sll-sticker-p small { font-size: 12px; }
-    .sll-sticker-k, .sll-sticker-n { font-size: 10.5px; }
-    .sll-shots-note { margin: 18px 0 26px; }
-    .sll-lead { margin-bottom: 12px; }
+    .sll-lead { margin-bottom: 18px; }
     .sll-try-inner { gap: 28px; }
     .sll-feat { gap: 28px; padding: 8px 0 36px; }
     .sll-feat + .sll-feat { padding-top: 36px; }
     .sll-feat-flip .sll-feat-copy, .sll-feat-flip .sll-feat-pic { order: 0; }
     .sll-feat-line { font-size: 16px; }
     .sll-hero { padding: 12px 0 44px; }
-    .sll-langbar { margin-bottom: 24px; }
+    .sll-langbar { margin-bottom: 14px; }
     .sll-hero-mock { max-width: 400px; width: 100%; margin: 0 auto; }
-    .sll-phone { max-width: 340px; margin: 0 auto; }
     /* Three items in one wrapped inline row read as clanky on narrow screens
        (a checkmark stranding itself on the next line from its own text) —
        one clean item per line instead. */
