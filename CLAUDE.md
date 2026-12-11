@@ -1923,7 +1923,7 @@ feature list lives in the page sections, not the cards). /plans is a LIGHT page 
 `PlanCard` is only the onboarding PlanPickerModal's. No "AI coming" paid card:
 selling a feature that does not exist is a CPA 1999 s.10 risk.
 Two more real offers sit beside it (owner, 2026-11-03): **yearly RM390** (`yearlyPrice`, 12 months)
-and **Done for you RM99/month** (`doneForYouPrice`: Premium + the owner sets up the page, the first
+and **Done for you RM99 ONE-TIME setup, then Premium at RM35/month** (owner, 2026-12-11; the card had said RM99/month) (`doneForYouPrice`: Premium + the owner sets up the page, the first
 `doneForYouCars` cars and their posters BY HAND). Neither is a DB plan: both are Premium payments,
 logged with the console's extra buttons (`markPaid(a, {amount, months, note})`, AccountsTab.jsx,
 note `yearly` / `done_for_you`), and both are bought on WhatsApp (`OPS_WHATSAPP`, planConfig.js, the
