@@ -10,6 +10,7 @@ import {
 } from '../../utils/pageSite';
 import HandoverPhotosCard from './HandoverPhotosCard';
 import PagePreviewFrame from './PagePreviewFrame';
+import ReconTopPicker from './ReconTopPicker';
 import { useTranslation } from 'react-i18next';
 
 // Premium Settings > "Your page sections" (PAGE-SITE 2). The seller types their
@@ -62,10 +63,10 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
   // section's fields, so a seller moved a section, saw nothing happen on the page, and left. Only the
   // layout is written: it goes onto the SAVED value, so a half-typed promo below is never sent with it.
   const saveLayout = async (patch) => {
-    const before = { order: draft.order, off: draft.off, mode: draft.mode, style: draft.style };
+    const before = { order: draft.order, off: draft.off, mode: draft.mode, style: draft.style, heroHide: draft.heroHide, heroCover: draft.heroCover };
     setDraft((d) => ({ ...d, ...patch }));
     setLayoutMsg({ kind: 'busy', text: t("pageSite.saving") });
-    const next = cleanSite({ ...saved, order: draft.order, off: draft.off, mode: draft.mode, style: draft.style, ...patch });
+    const next = cleanSite({ ...saved, order: draft.order, off: draft.off, mode: draft.mode, style: draft.style, heroHide: draft.heroHide, heroCover: draft.heroCover, ...patch });
     // One save at a time, in tap order, so a slow answer can never put an older layout back.
     const run = layoutQueue.current.then(() => supabase.rpc('set_my_page_site', { p_site: next }));
     layoutQueue.current = run.catch(() => {});
@@ -153,12 +154,15 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
             );
           })}
         </div>
+        {draft.style === 'recon' && (
+          <ReconTopPicker userId={userId} hide={draft.heroHide || []} cover={!!draft.heroCover} onSave={(patch) => { setShowStyle(true); saveLayout(patch); }} />
+        )}
         <button type="button" onClick={() => setShowStyle((v) => !v)} style={{ ...soft, marginTop: 12 }}>
           {showStyle ? t("pageSite.hidePreview", { defaultValue: "Hide preview" }) : t("pageSite.showPreview", { defaultValue: "Preview your page" })}
         </button>
         {showStyle && slug && (
           <div style={{ marginTop: 12 }}>
-            <PagePreviewFrame slug={slug} view="phone" passive reloadKey={saved?.style || 'standard'} />
+            <PagePreviewFrame slug={slug} view="phone" passive reloadKey={JSON.stringify([saved?.style || 'standard', saved?.heroHide || [], !!saved?.heroCover])} />
             <p style={{ ...hint, marginBottom: 0 }}>{t("pageSite.previewNote", { defaultValue: "Recon shows once you have a recon car with a photo. Open your page to see it full size." })}</p>
           </div>
         )}

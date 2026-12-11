@@ -3338,7 +3338,17 @@
     "hidePreview": "Sembunyi pratonton",
     "previewNote": "Recon muncul bila ada kereta recon atau terpakai dengan gambar. Buka page untuk lihat saiz penuh.",
     "light": "Terang",
-    "dark": "Gelap"
+    "dark": "Gelap",
+    "topPhotos": "Gambar atas",
+    "topPhotosHint": "Tanda kereta yang bergilir di atas page. Paling banyak {{n}} ditunjuk.",
+    "topCover": "Mula dengan gambar kulit",
+    "topCoverHint": "Gambar kulit keluar dulu, dengan nama, lepas tu kereta.",
+    "topCoverNone": "Letak gambar kulit di atas dulu untuk guna ni.",
+    "topLoading": "Sedang muat kereta...",
+    "topNoCars": "Belum ada kereta recon atau terpakai dengan gambar. Yang pertama akan keluar di sini.",
+    "topNoneTicked": "Tiada yang ditanda, jadi semua kereta ditunjuk. Atas tanpa gambar akan sembunyikan rupa Recon.",
+    "topOverCap": "{{n}} pertama yang ditanda ditunjuk, ikut nombor kereta (#). Tukar nombor di Live > Susun.",
+    "topOrder": "Ikut nombor kereta (#). Tukar nombor di Live > Susun."
   },
   "avatarCrop": {
     "title": "Laraskan gambar anda",

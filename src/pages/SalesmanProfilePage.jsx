@@ -35,7 +35,7 @@ import { pageAccent, paletteVars } from '../utils/pageAccent';
 import { aboutFacts } from '../utils/agentAbout';
 import { applyCarOrder, brandFromParam, orderedBrands, brandName } from '../utils/liveMaths';
 import { publicPrice, HIDDEN_PRICE_CARD } from '../utils/hiddenPrice';
-import { splitRecon, reconLedger, reconSubline, isReconCar, stockHeadingKeys } from '../utils/reconPage';
+import { splitRecon, reconLedger, reconSubline, isReconCar, stockHeadingKeys, reconTopSlides } from '../utils/reconPage';
 import { reconCopy } from '../config/reconPageCopy';
 import FitName from '../components/ui/FitName';
 
@@ -1258,7 +1258,8 @@ export default function SalesmanProfilePage() {
       shareCopied={shareCopied} onShare={sharePage}
     />
   ) : null;
-  const reconHeroCars = reconOn ? reconCars.filter((c) => Array.isArray(c.images) && c.images.some(Boolean)) : [];
+  // RECON-TOP: the seller's ticked cars (Settings > Page style), their cover first when switched on.
+  const reconHeroCars = reconOn ? reconTopSlides(reconCars, { hide: site.heroHide, cover: site.heroCover, coverUrl: profile.cover_url }) : [];
   const heroRecon = pro && reconOn && !profileOn && reconHeroCars.length && C.ReconHero ? (
     <C.ReconHero
       profile={profile} cars={reconHeroCars} topButtons={topButtons} waHref={waHref} waIcon={WA_ICON} firstName={firstName}

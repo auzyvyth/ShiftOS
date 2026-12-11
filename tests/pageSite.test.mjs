@@ -25,6 +25,11 @@ const T = '2026-11-25';
   is('start look: unknown brand = recon style', startSiteFor('Ferrari').style, 'recon');
   is('start look: non-advisor keeps the default order', cleanSite(startSiteFor(null)).order, cleanSite(null).order);
   is('start look: recon survives cleaning', cleanSite(startSiteFor('')).style, 'recon');
+  const U = '11111111-2222-4333-8444-555555555555';
+  is('heroHide keeps ids', cleanSite({ heroHide: [U, U, 'nope', 5] }).heroHide, [U]);
+  is('heroHide empty not written', 'heroHide' in cleanSite({ heroHide: [] }), false);
+  is('heroCover only true', cleanSite({ heroCover: 'yes' }).heroCover, undefined);
+  is('heroCover true kept', cleanSite({ heroCover: true }).heroCover, true);
   is('start look: advisor is not recon style', 'style' in cleanSite(startSiteFor('Proton')), false);
 }
 is('garbage cleans to the default', cleanSite('x'), cleanSite(null));

@@ -3321,7 +3321,17 @@
     "hidePreview": "Hide preview",
     "previewNote": "Recon shows once you have a recon or used car with a photo. Open your page to see it full size.",
     "light": "Light",
-    "dark": "Dark"
+    "dark": "Dark",
+    "topPhotos": "Top photos",
+    "topPhotosHint": "Tick the cars that slide at the top of your page. Up to {{n}} show.",
+    "topCover": "Start with my cover photo",
+    "topCoverHint": "Your cover shows first, with your name, then the cars.",
+    "topCoverNone": "Add a cover photo above to use this.",
+    "topLoading": "Loading your cars...",
+    "topNoCars": "No recon or used car with a photo yet. Your first one shows here.",
+    "topNoneTicked": "Nothing ticked, so every car shows. A top with no photo would hide the Recon look.",
+    "topOverCap": "The first {{n}} ticked show, in your car numbers (#). Change the numbers in Live > Arrange.",
+    "topOrder": "They show in your car numbers (#). Change the numbers in Live > Arrange."
   },
   "avatarCrop": {
     "title": "Adjust your photo",

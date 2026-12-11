@@ -1,5 +1,5 @@
 // RECON-PAGE P0 rules. Run: npm run test:reconpage
-import { isReconCar, isUsedCar, isStockCar, stockHeadingKeys, splitRecon, reconLedger, showReconLedger, reconSubline } from '../src/utils/reconPage.js';
+import { reconTopSlides, RECON_TOP_CARS, isReconCar, isUsedCar, isStockCar, stockHeadingKeys, splitRecon, reconLedger, showReconLedger, reconSubline } from '../src/utils/reconPage.js';
 import { reconCopy, RECON_COPY } from '../src/config/reconPageCopy.js';
 
 let pass = 0, fail = 0;
@@ -53,5 +53,18 @@ eq('no authority words in defaults', /verified|certified|authori[sz]ed|official|
 eq('subline', reconSubline({ colour: 'White', engine_cc: 2487, state: 'Selangor' }), 'White \u00b7 2.5L \u00b7 Selangor');
 eq('subline skips missing', reconSubline({ state: 'Johor' }), 'Johor');
 
+// RECON-TOP
+{
+  const car = (id, img = true) => ({ id, images: img ? ['x.jpg'] : [] });
+  const cars = [car('a'), car('b'), car('c', false), car('d')];
+  eq('top: cars with a photo, page order', reconTopSlides(cars).map((x) => x.id), ['a', 'b', 'd']);
+  eq('top: unticked car leaves', reconTopSlides(cars, { hide: ['b'] }).map((x) => x.id), ['a', 'd']);
+  eq('top: cover first when on', reconTopSlides(cars, { cover: true, coverUrl: 'c.jpg' }).map((x) => x.id), ['cover', 'a', 'b', 'd']);
+  eq('top: cover switch without a cover photo does nothing', reconTopSlides(cars, { cover: true }).map((x) => x.id), ['a', 'b', 'd']);
+  eq('top: all unticked + no cover = all cars, never empty', reconTopSlides(cars, { hide: ['a', 'b', 'd'] }).map((x) => x.id), ['a', 'b', 'd']);
+  eq('top: all unticked + cover = cover only', reconTopSlides(cars, { hide: ['a', 'b', 'd'], cover: true, coverUrl: 'c.jpg' }).map((x) => x.id), ['cover']);
+  eq('top: capped', reconTopSlides(Array.from({ length: 9 }, (_, k) => car(`c${k}`))).length, RECON_TOP_CARS);
+  eq('top: no cars', reconTopSlides([]), []);
+}
 console.log(`reconPage: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

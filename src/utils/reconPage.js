@@ -57,3 +57,16 @@ export function reconSubline(car) {
   const litre = Number.isFinite(cc) && cc >= 600 ? `${(Math.round(cc / 100) / 10).toFixed(1)}L` : null;
   return [clean(car?.colour, 20), litre, clean(car?.state, 24)].filter(Boolean).join(' \u00b7 ');
 }
+
+// RECON-TOP (owner, 2026-12-11): what the Recon top shows. The seller unticks cars (hide = ids) and may put their
+// cover photo first. Cars keep the page's order (the seller's #N). At most RECON_TOP_CARS cars. Never empty when
+// there is a car: if every car is unticked and no cover, all cars show (an empty top would drop the whole look).
+export const RECON_TOP_CARS = 5;
+export function reconTopSlides(cars, { hide = [], coverUrl = null, cover = false } = {}) {
+  const withPhoto = (cars || []).filter((c) => Array.isArray(c?.images) && c.images.some(Boolean));
+  const hidden = new Set(hide || []);
+  const picked = withPhoto.filter((c) => !hidden.has(c.id));
+  const coverOn = !!(cover && coverUrl);
+  const list = (picked.length || coverOn ? picked : withPhoto).slice(0, RECON_TOP_CARS);
+  return [...(coverOn ? [{ id: 'cover', cover: true, url: coverUrl }] : []), ...list];
+}
