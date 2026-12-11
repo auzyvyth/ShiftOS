@@ -1372,7 +1372,10 @@ async function render(req) {
       // WhatsApp follow it too. resolve_seller_slug is case-blind and reads the old-names list.
       const [cur] = await sbRpc("resolve_seller_slug", { p_slug: rawSlug });
       if (typeof cur === "string" && cur && cur !== rawSlug) {
-        const q = url.search;
+        // The rewrite to this function adds ?path=<original path>; drop it so the address stays clean.
+        const keep = new URLSearchParams(url.search);
+        keep.delete("path");
+        const q = keep.toString() ? `?${keep.toString()}` : "";
         return new Response(null, { status: 301, headers: { Location: `${SITE_URL}/s/${encodeURIComponent(cur)}${q}` } });
       }
     }
