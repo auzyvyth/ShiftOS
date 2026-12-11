@@ -531,6 +531,16 @@ const CSS = `
 
 
   /* Pain-first blocks: the picture is a labelled sample drawn in markup */
+  /* Each block is a card in the Premium pricing card's recipe (PricingCards .pc-feat):
+     a smudge of red fading from the top edge, a faint red border, a soft coloured
+     shadow and a hairline highlight on the top edge. */
+  .sll-angles { background: #fafafa; border-bottom: 1px solid #eceaea; }
+  .sll-angles .sll-feat.sll-angle { position: relative; padding: 40px 44px; margin: 0 0 28px; border: 1px solid rgba(220,38,38,0.28); border-radius: 24px;
+    background: radial-gradient(ellipse 60% 230px at 50% 0, rgba(220,38,38,0.09), rgba(220,38,38,0) 70%), #fff;
+    box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 24px 48px -24px rgba(220,38,38,0.28); }
+  .sll-angles .sll-feat.sll-angle::before { content: ""; position: absolute; top: -1px; left: 22%; right: 22%; height: 1px; background: linear-gradient(90deg, transparent, rgba(220,38,38,0.7), transparent); }
+  .sll-angles .sll-feat.sll-angle + .sll-feat { border-top: 1px solid rgba(220,38,38,0.28); padding-top: 40px; }
+  .sll-angles .sll-mock { background: #fff; border-color: #eceaea; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 12px 28px -16px rgba(16,24,40,0.18); }
   .sll-angle .sll-feat-line { margin-bottom: 12px; }
   .sll-angle-tag { font-size: 13px; font-weight: 700; color: #6b7280; margin: 4px 0 18px; }
   .sll-angles-close { text-align: center; font-size: clamp(17px, 2.2vw, 22px); font-weight: 700; line-height: 1.35; color: #0a0a0a; max-width: 560px; margin: 24px auto 0; }
@@ -562,7 +572,7 @@ const CSS = `
   .sll-mock-calc-sub { font-size: 12px; color: #6b7280; margin: 4px 0 12px; }
   .sll-mock-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .sll-mock-tile { background: #f5f6f8; border-radius: 12px; padding: 10px 6px; text-align: center; }
-  .sll-mock-tile b { display: block; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .sll-mock-tile b { display: block; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .sll-mock-tile small { font-size: 11px; color: #6b7280; }
   .sll-mock-tile:first-child b { color: #dc2626; }
   .sll-mock-note { font-size: 11px; color: #9ca3af; margin: 10px 0 0; }
@@ -678,6 +688,12 @@ const CSS = `
   }
 
   @media (max-width: 860px) {
+    .sll-mock { padding: 12px; }
+    .sll-mock-calc { padding: 12px 10px; }
+    .sll-mock-tiles { gap: 6px; }
+    .sll-mock-tile { padding: 9px 2px; }
+    .sll-mock-tile b { font-size: 13px; }
+    .sll-angles .sll-feat.sll-angle { padding: 24px 20px; margin-bottom: 20px; border-radius: 20px; background: radial-gradient(ellipse 80% 180px at 50% 0, rgba(220,38,38,0.09), rgba(220,38,38,0) 70%), #fff; }
     .sll-pay-steps { grid-template-columns: 1fr; gap: 16px; }
     .sll-steps, .sll-pains, .sll-feat, .sll-feat-flip, .sll-try-inner { grid-template-columns: 1fr; }
     .sll-parts { grid-template-columns: 1fr; gap: 14px; max-width: 420px; margin-bottom: 24px; }
