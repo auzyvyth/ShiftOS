@@ -199,6 +199,8 @@ const LoanDesk = React.lazy(loadLoanDesk);
 const loadLoanCheck = () => import("../components/loans/LoanCheck");
 const LoanCheck = React.lazy(loadLoanCheck);
 import { loanCheckCopy } from "../components/loans/loanCheckCopy";
+import { LoanCardBlock, LoanLinkPanel } from "../components/loans/LoanLinkBlocks";
+import { loanLinkState, loanUrgencyRank, matchesLoanFilter, LOAN_FILTERS } from "../utils/loanLinkState";
 // Tab code downloaded in the background once the first screen is up, most-used
 // first, one file at a time (src/utils/warmChunks.js). Same loaders as the
 // React.lazy calls above, so a warmed tab opens with no spinner, and offline.
@@ -685,6 +687,8 @@ export default function SalesmanPremium() {
  const [expandedActivityLeadId, setExpandedActivityLeadId] = useState(null);
  const [activitiesLoadingId, setActivitiesLoadingId] = useState(null);
  const [leadSearch, setLeadSearch] = useState("");
+ // LOANCHECK-1 v2: leads filtered by their loan check state (loanLinkState.js).
+ const [loanFilter, setLoanFilter] = useState("all");
  const [logCallLeadId, setLogCallLeadId] = useState(null);
  const [callOutcome, setCallOutcome] = useState("answered");
  const [callNote, setCallNote] = useState("");
@@ -1517,6 +1521,11 @@ export default function SalesmanPremium() {
  setNotifications((p) => [payload.new, ...p]);
  // An approved / rejected car moves tab now, not on the next reload.
  refreshListingFromNotice(supabase, payload.new, setMyListings);
+ // A buyer finished the loan check link: bring the result onto the lead now.
+ if (payload.new.type === "loan_check_done" && payload.new.ref_id) {
+ supabase.from("loan_checks").select("*").eq("lead_id", payload.new.ref_id).maybeSingle()
+ .then(({ data }) => { if (data) setLoanChecks((p) => [data, ...p.filter((c) => c.id !== data.id)]); });
+ }
  },
  )
  .on(
@@ -2408,6 +2417,11 @@ export default function SalesmanPremium() {
  case "broker_lead":
  switchTab("leads");
  break;
+ // LOANCHECK-1 v2: ref_id is the lead. Open its panel, where the result is.
+ case "loan_check_done":
+ switchTab("leads");
+ setDrawerLeadId(n.ref_id);
+ break;
  // ref_id is the customer: open the Sold tab's Customers pill on that buyer.
  case "expiry_reminder":
  navigate(`/salesman-premium/customers?c=${n.ref_id}`);
@@ -3218,7 +3232,7 @@ export default function SalesmanPremium() {
  // A raw "how many leads am I working" count doesn't tell you WHICH ones need
  // action, so the nav badge uses this instead of leads.length.
  const leadsNeedingFollowUp = buildThisWeek({
- leads, customers, nudges: dueNudges, packages: servicePackages, repName: profile?.full_name,
+ leads, customers, nudges: dueNudges, packages: servicePackages, loanChecks, repName: profile?.full_name,
  }).filter((i) => i.leadId).length;
 
  // ASSIST-1: the Assistant feed. Premium on its own account only (a linked salesman's cars and
@@ -3521,6 +3535,11 @@ export default function SalesmanPremium() {
  );
  })
  : leads;
+ // LOANCHECK-1 v2: a loan filter shows matching leads from EVERY stage, so a
+ // "Ready" buyer is never hidden behind the stage pill that is open.
+ const loanStates = new Map(searchedLeads.map((l) => [l.id, loanLinkState(checkByLead.get(l.id), l)]));
+ const loanFiltered = loanFilter === "all" ? null : searchedLeads.filter((l) => matchesLoanFilter(loanStates.get(l.id), loanFilter));
+ const anyLoan = searchedLeads.some((l) => loanStates.get(l.id));
 
  // pre-compute heat scores once
  const heatMap = new Map(searchedLeads.map((l) => [l.id, getHeatScore(l)]));
@@ -3752,24 +3771,13 @@ export default function SalesmanPremium() {
  );
  })()}
 
- {/* Loan check (IDEA-23): only once one exists; starting one lives in the
-     lead panel and the Loans tab, so the 3-button row stays as it is. */}
- {!isWonLead && checkByLead.get(lead.id) && (() => {
- const ck = checkByLead.get(lead.id);
- const fg = ck.outcome === "ready" ? PD.up : ck.outcome === "hold" ? PD.accentText : PD.textSec;
- return (
- <button
- onClick={() => { const ds = lead.car_listings ? null : dealerSaleFor(lead); openLoanCheck(ds?.car && !ds.car._label ? { ...lead, car_listings: ds.car } : lead); }}
- style={{ width: "100%", display: "flex", alignItems: "center", gap: 8, textAlign: "left", background: PD.raised, border: "none", borderRadius: PD.radius.row, padding: "9px 12px", marginBottom: 12, cursor: "pointer", fontFamily: "inherit" }}
- >
- <span aria-hidden="true" style={{ width: 7, height: 7, borderRadius: "50%", background: fg, flexShrink: 0 }} />
- <span style={{ flex: 1, minWidth: 0, fontSize: 11, color: fg, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
- {ck.outcome === "fix" ? lc.card.fix(ck.fix_count) : lc.card[ck.outcome]} <span style={{ color: PD.textMuted }}>· {lc.checked(timeAgo(ck.updated_at))}</span>
- </span>
- <ChevronRight size={13} color={PD.textMuted} style={{ flexShrink: 0 }} />
- </button>
- );
- })()}
+ {/* Loan check (IDEA-23, LOANCHECK-1 v2): state, urgency, DSR and the next
+     step, once a check or a link exists (LoanLinkBlocks.jsx). Starting one
+     lives in the lead panel, so the 3-button row stays as it is. */}
+ {!isWonLead && checkByLead.get(lead.id) && (
+ <LoanCardBlock check={checkByLead.get(lead.id)} lead={lead} lc={lc} PD={PD} timeAgo={timeAgo}
+ onOpen={() => setDrawerLeadId(lead.id)} />
+ )}
  </div>
 
  {/* ACTIONS — exactly 3 buttons */}
@@ -3896,6 +3904,23 @@ export default function SalesmanPremium() {
  )}
  </div>
 
+ {/* LOANCHECK-1 v2: loan check filter, only once a lead has one. */}
+ {anyLoan && (
+ <div role="group" aria-label={lc.link.filterLabel} style={{ display: "flex", alignItems: "center", gap: 6, overflowX: "auto", scrollbarWidth: "none", marginBottom: 12 }}>
+ <span style={{ flexShrink: 0, fontSize: 10, color: PD.textMuted, textTransform: "uppercase", letterSpacing: "0.1em", marginRight: 2 }}>{lc.link.filterLabel}</span>
+ {LOAN_FILTERS.map((f) => {
+ const on = loanFilter === f;
+ const n = f === "all" ? null : searchedLeads.filter((l) => matchesLoanFilter(loanStates.get(l.id), f)).length;
+ return (
+ <button key={f} type="button" aria-pressed={on} onClick={() => setLoanFilter(f)}
+ style={{ flexShrink: 0, fontSize: 11.5, fontWeight: on ? 700 : 500, padding: "6px 12px", borderRadius: 99, border: "none", cursor: "pointer", fontFamily: "inherit", background: on ? PD.text : PD.card, color: on ? PD.card : PD.textSec }}>
+ {lc.link.filters[f]}{n ? ` ${n}` : ""}
+ </button>
+ );
+ })}
+ </div>
+ )}
+
  {isMobile? (
  <>
  {/* Mobile: pill filter row */}
@@ -3961,9 +3986,8 @@ export default function SalesmanPremium() {
 
  {/* Mobile: vertical card list for selected stage */}
  {(() => {
- const stageLeads = searchedLeads
- .filter((l) => l.stage === activeLeadStage)
- .sort((a, b) => (heatMap.get(b.id)?.score?? 0) - (heatMap.get(a.id)?.score?? 0));
+ const stageLeads = (loanFiltered || searchedLeads.filter((l) => l.stage === activeLeadStage))
+ .sort((a, b) => loanUrgencyRank(loanStates.get(a.id)) - loanUrgencyRank(loanStates.get(b.id)) || (heatMap.get(b.id)?.score?? 0) - (heatMap.get(a.id)?.score?? 0));
  if (stageLeads.length === 0) {
  return (
  <div style={{
@@ -4080,9 +4104,8 @@ export default function SalesmanPremium() {
 
  {/* Cards for the selected stage */}
  {(() => {
- const stageLeads = searchedLeads
- .filter((l) => l.stage === activeLeadStage)
- .sort((a, b) => (heatMap.get(b.id)?.score?? 0) - (heatMap.get(a.id)?.score?? 0));
+ const stageLeads = (loanFiltered || searchedLeads.filter((l) => l.stage === activeLeadStage))
+ .sort((a, b) => loanUrgencyRank(loanStates.get(a.id)) - loanUrgencyRank(loanStates.get(b.id)) || (heatMap.get(b.id)?.score?? 0) - (heatMap.get(a.id)?.score?? 0));
  return (
  <div style={{ flex: 1, minWidth: 0 }}>
  {stageLeads.length === 0 ? (
@@ -4466,93 +4489,11 @@ export default function SalesmanPremium() {
  </div>
 
  {/* scrollable body */}
- <div style={{ flex: 1, overflowY: "auto", padding: "16px 20px", display: "flex", flexDirection: "column", gap: 14, WebkitOverflowScrolling: "touch" }}>
+ <div style={{ flex: 1, overflowY: "auto", padding: "16px 20px", display: "flex", flexDirection: "column", gap: 22, WebkitOverflowScrolling: "touch" }}>
 
- {/* THE CAR — the first thing a salesman needs and the thing this panel
-     used to reduce to a single grey line under the buyer's name. */}
- <div>
- <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
- <p style={{ margin: 0, fontSize: 10, color: PD.textMuted, textTransform: "uppercase", letterSpacing: "0.1em" }}>{t("salesmanPremium.drawer.car")}</p>
- <button onClick={() => setLinkCarLeadId(pl.id)} style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 4, fontSize: 11, padding: "3px 9px", borderRadius: 99, background: PD.raised, border: "none", color: PD.text, cursor: "pointer", fontFamily: "inherit" }}>
- {plCar ? t("salesmanPremium.drawer.change") : <><Plus size={11} /> {t("salesmanPremium.linkCar.title")}</>}
- </button>
- </div>
- {plCar ? (
- <div style={{ display: "flex", gap: 11, padding: 10, borderRadius: PD.radius.row, background: PD.raised, border: "none" }}>
- {plCarImg ? (
- <img src={plCarImg} alt="" style={{ width: 78, height: 58, objectFit: "cover", borderRadius: 10, flexShrink: 0, background: PD.raised }} />
- ) : (
- <div style={{ width: 78, height: 58, borderRadius: 10, flexShrink: 0, background: PD.raised, display: "flex", alignItems: "center", justifyContent: "center" }}>
- <Car size={18} color={PD.textMuted} />
- </div>
- )}
- <div style={{ flex: 1, minWidth: 0 }}>
- <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
- {plCarName}{plCar.variant ? ` ${plCar.variant}` : ""}
- </p>
- {plCarPrice && <p style={{ margin: "2px 0 0", fontSize: 15, fontWeight: 700, color: PD.text }}>{plCarPrice}</p>}
- <p style={{ margin: "3px 0 0", fontSize: 11, color: PD.textMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
- {[dSale ? `Dealer's car · ${dSale.reg?.dealer_name || dSale.car._dealerName || "dealer"}` : null, plCar.mileage ? `${Number(plCar.mileage).toLocaleString("en-MY")} km` : null, plCar.transmission, plCar.colour].filter(Boolean).join(" · ") || t("salesmanPremium.drawer.noSpecs")}
- </p>
- </div>
- </div>
- ) : (
- <p style={{ margin: 0, padding: "12px 10px", borderRadius: PD.radius.row, background: PD.raised, border: "none", fontSize: 12, color: PD.textMuted, textAlign: "center" }}>
- {t("salesmanPremium.drawer.noCarYet")}
- </p>
- )}
- {/* BROKER-2: this buyer is registered on a dealer's car (shown above as the car). This block is
-     the SALE: the hold, what you earn, and where a Won stands with the dealer. The dealer approves. */}
- {(() => {
- const reg = dSale?.reg || brokerRegForLead(pl);
- if (!reg) return null;
- const holding = reg.status === "registered" && new Date(reg.hold_until) > new Date();
- const claimed = reg.status === "registered" && !!reg.sale_claimed_at;
- const disputed = reg.status === "registered" && !claimed && !!reg.claim_disputed_at;
- const earn = Number(reg.status === "sold" ? reg.commission_amount : reg.commission_agreed) || 0;
- let headline; let tone = PD.textSec;
- if (reg.status === "sold") { headline = reg.paid_at ? t("salesmanPremium.ds.approvedPaid") : t("salesmanPremium.ds.approvedOwed", { amount: brokerMoney(earn) }); tone = PD.up; }
- else if (claimed) { headline = t("salesmanPremium.ds.waitingApprove", { dealer: reg.dealer_name }); tone = PD.text; }
- else if (disputed) { headline = t("salesmanPremium.ds.notConfirmed", { dealer: reg.dealer_name }); tone = PD.accentText; }
- else if (holding) { headline = t("salesmanPremium.ds.heldUntil", { date: brokerDate(reg.hold_until) }); tone = PD.up; }
- else headline = t("salesmanPremium.ds.holdEnded", { date: brokerDate(reg.hold_until) });
- return (
- <div style={{ marginTop: 8, padding: "10px 11px", borderRadius: PD.radius.row, background: PD.raised }}>
- <p style={{ margin: 0, fontSize: 10, color: PD.textMuted, textTransform: "uppercase", letterSpacing: "0.1em" }}>{t("salesmanPremium.ds.title")}</p>
- <p style={{ margin: "3px 0 0", fontSize: 13, fontWeight: 600, color: tone }}>{headline}</p>
- {reg.status !== "sold" && (
- <p style={{ margin: "3px 0 0", fontSize: 11.5, color: PD.textMuted, lineHeight: 1.45 }}>
- {earn > 0 ? t("salesmanPremium.ds.earn", { amount: brokerMoney(earn) }) + " " : ""}{claimed ? t("salesmanPremium.ds.told") : t("salesmanPremium.ds.markWon")}
- </p>
- )}
- </div>
- );
- })()}
- </div>
-
- {/* LOAN CHECK (IDEA-23): what to fix before any bank sees the file. */}
- {(() => {
- const ck = checkByLead.get(pl.id);
- const fg = !ck ? PD.text : ck.outcome === "ready" ? PD.up : ck.outcome === "hold" ? PD.accentText : PD.textSec;
- return (
- <button
- onClick={() => { close(); openLoanCheck(dSale?.car && !dSale.car._label ? { ...pl, car_listings: dSale.car } : pl); }}
- style={{ display: "flex", alignItems: "center", gap: 9, padding: "10px 11px", borderRadius: PD.radius.row, background: PD.raised, border: "none", width: "100%", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}
- >
- <Banknote size={13} color={PD.textMuted} style={{ flexShrink: 0 }} />
- <span style={{ flex: 1, minWidth: 0 }}>
- <span style={{ display: "block", fontSize: 12.5, fontWeight: 600, color: fg }}>
- {!ck ? lc.start : ck.outcome === "fix" ? lc.card.fix(ck.fix_count) : lc.card[ck.outcome]}
- </span>
- <span style={{ display: "block", fontSize: 11, color: PD.textMuted, marginTop: 1 }}>
- {ck ? lc.checked(timeAgo(ck.updated_at)) : lc.newCheckHint}
- </span>
- </span>
- <ChevronRight size={13} color={PD.textMuted} style={{ flexShrink: 0 }} />
- </button>
- );
- })()}
-
+ {/* ORDER (LOANCHECK-1 v2 reorganisation, owner 2026-12-11 "it's messy"):
+     who they are and how to reach them, the car, the loan, the next touch,
+     then tools, add-ons and the lost/delete zone last. */}
  {/* CONTACT + STATUS — everything the card shows, which this panel did not. */}
  <div>
  <p style={{ margin: "0 0 6px", fontSize: 10, color: PD.textMuted, textTransform: "uppercase", letterSpacing: "0.1em" }}>{t("salesmanPremium.drawer.contact")}</p>
@@ -4659,6 +4600,96 @@ export default function SalesmanPremium() {
  </div>
  </div>
 
+ {/* THE CAR — the first thing a salesman needs and the thing this panel
+     used to reduce to a single grey line under the buyer's name. */}
+ <div>
+ <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
+ <p style={{ margin: 0, fontSize: 10, color: PD.textMuted, textTransform: "uppercase", letterSpacing: "0.1em" }}>{t("salesmanPremium.drawer.car")}</p>
+ <button onClick={() => setLinkCarLeadId(pl.id)} style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 4, fontSize: 11, padding: "3px 9px", borderRadius: 99, background: PD.raised, border: "none", color: PD.text, cursor: "pointer", fontFamily: "inherit" }}>
+ {plCar ? t("salesmanPremium.drawer.change") : <><Plus size={11} /> {t("salesmanPremium.linkCar.title")}</>}
+ </button>
+ </div>
+ {plCar ? (
+ <div style={{ display: "flex", gap: 11, padding: 10, borderRadius: PD.radius.row, background: PD.raised, border: "none" }}>
+ {plCarImg ? (
+ <img src={plCarImg} alt="" style={{ width: 78, height: 58, objectFit: "cover", borderRadius: 10, flexShrink: 0, background: PD.raised }} />
+ ) : (
+ <div style={{ width: 78, height: 58, borderRadius: 10, flexShrink: 0, background: PD.raised, display: "flex", alignItems: "center", justifyContent: "center" }}>
+ <Car size={18} color={PD.textMuted} />
+ </div>
+ )}
+ <div style={{ flex: 1, minWidth: 0 }}>
+ <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+ {plCarName}{plCar.variant ? ` ${plCar.variant}` : ""}
+ </p>
+ {plCarPrice && <p style={{ margin: "2px 0 0", fontSize: 15, fontWeight: 700, color: PD.text }}>{plCarPrice}</p>}
+ <p style={{ margin: "3px 0 0", fontSize: 11, color: PD.textMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+ {[dSale ? `Dealer's car · ${dSale.reg?.dealer_name || dSale.car._dealerName || "dealer"}` : null, plCar.mileage ? `${Number(plCar.mileage).toLocaleString("en-MY")} km` : null, plCar.transmission, plCar.colour].filter(Boolean).join(" · ") || t("salesmanPremium.drawer.noSpecs")}
+ </p>
+ </div>
+ </div>
+ ) : (
+ <p style={{ margin: 0, padding: "12px 10px", borderRadius: PD.radius.row, background: PD.raised, border: "none", fontSize: 12, color: PD.textMuted, textAlign: "center" }}>
+ {t("salesmanPremium.drawer.noCarYet")}
+ </p>
+ )}
+ {/* BROKER-2: this buyer is registered on a dealer's car (shown above as the car). This block is
+     the SALE: the hold, what you earn, and where a Won stands with the dealer. The dealer approves. */}
+ {(() => {
+ const reg = dSale?.reg || brokerRegForLead(pl);
+ if (!reg) return null;
+ const holding = reg.status === "registered" && new Date(reg.hold_until) > new Date();
+ const claimed = reg.status === "registered" && !!reg.sale_claimed_at;
+ const disputed = reg.status === "registered" && !claimed && !!reg.claim_disputed_at;
+ const earn = Number(reg.status === "sold" ? reg.commission_amount : reg.commission_agreed) || 0;
+ let headline; let tone = PD.textSec;
+ if (reg.status === "sold") { headline = reg.paid_at ? t("salesmanPremium.ds.approvedPaid") : t("salesmanPremium.ds.approvedOwed", { amount: brokerMoney(earn) }); tone = PD.up; }
+ else if (claimed) { headline = t("salesmanPremium.ds.waitingApprove", { dealer: reg.dealer_name }); tone = PD.text; }
+ else if (disputed) { headline = t("salesmanPremium.ds.notConfirmed", { dealer: reg.dealer_name }); tone = PD.accentText; }
+ else if (holding) { headline = t("salesmanPremium.ds.heldUntil", { date: brokerDate(reg.hold_until) }); tone = PD.up; }
+ else headline = t("salesmanPremium.ds.holdEnded", { date: brokerDate(reg.hold_until) });
+ return (
+ <div style={{ marginTop: 8, padding: "10px 11px", borderRadius: PD.radius.row, background: PD.raised }}>
+ <p style={{ margin: 0, fontSize: 10, color: PD.textMuted, textTransform: "uppercase", letterSpacing: "0.1em" }}>{t("salesmanPremium.ds.title")}</p>
+ <p style={{ margin: "3px 0 0", fontSize: 13, fontWeight: 600, color: tone }}>{headline}</p>
+ {reg.status !== "sold" && (
+ <p style={{ margin: "3px 0 0", fontSize: 11.5, color: PD.textMuted, lineHeight: 1.45 }}>
+ {earn > 0 ? t("salesmanPremium.ds.earn", { amount: brokerMoney(earn) }) + " " : ""}{claimed ? t("salesmanPremium.ds.told") : t("salesmanPremium.ds.markWon")}
+ </p>
+ )}
+ </div>
+ );
+ })()}
+ </div>
+
+ {/* LOAN CHECK (IDEA-23, LOANCHECK-1 v2): send the buyer the link, see how far
+     they got, the result, documents and consent, all here (LoanLinkBlocks.jsx). */}
+ <div>
+ <p style={{ margin: "0 0 8px", fontSize: 10, color: PD.textMuted, textTransform: "uppercase", letterSpacing: "0.1em" }}>{lc.link.title}</p>
+ <LoanLinkPanel
+ lead={pl} check={checkByLead.get(pl.id) || null} lc={lc} PD={PD} timeAgo={timeAgo} dateLocale={dateLocale}
+ sellerName={profile?.full_name || ""}
+ carLabel={plCarName ? `${plCarName}${plCar?.variant ? ` ${plCar.variant}` : ""}` : ""}
+ carPrice={plCar?.selling_price || null}
+ onRowChange={(row) => setLoanChecks((p) => [row, ...p.filter((c) => c.id !== row.id)])}
+ onInPerson={() => { close(); openLoanCheck(dSale?.car && !dSale.car._label ? { ...pl, car_listings: dSale.car } : pl); }}
+ onStartApplication={(row) => { close(); setApplyFrom({ check: row, lead: pl }); switchTab("loans"); }}
+ />
+ </div>
+
+ {/* FOLLOW UP: the next touch (call log, follow-up date) and the notes. */}
+ <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+ <p style={{ margin: "0 0 8px", fontSize: 10, color: PD.textMuted, textTransform: "uppercase", letterSpacing: "0.1em" }}>{t("salesmanPremium.drawer.followUp")}</p>
+ {/* Tool row 1 */}
+ <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+ <button onClick={() => { setLogCallLeadId(pl.id); setCallOutcome("answered"); setCallNote(""); }} style={{ fontSize: 12, padding: "7px 12px", borderRadius: 99, background: PD.raised, border: "none", color: PD.textSec, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit" }}>
+ <PhoneCall size={12} />{t("salesmanPremium.drawer.logCall")}
+ </button>
+ <button onClick={() => { setFollowUpModalLead(pl); setFollowUpDate(pl.follow_up_at? pl.follow_up_at.slice(0,10) : ""); }} style={{ fontSize: 12, padding: "7px 12px", borderRadius: 99, background: PD.raised, border: "none", color: pl.follow_up_at? PD.text : PD.textSec, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit" }}>
+ <Clock size={12} />{t("salesmanPremium.followUpModal.set")}
+ </button>
+ </div>
+
  {/* Notes */}
  <div>
  <p style={{ margin: "0 0 6px", fontSize: 10, color: PD.textMuted, textTransform: "uppercase", letterSpacing: "0.1em" }}>{t("salesmanPremium.drawer.notes")}</p>
@@ -4681,19 +4712,11 @@ export default function SalesmanPremium() {
  )}
  </div>
 
- {/* Tool row 1 */}
- <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
- <button onClick={() => switchTab("loans")} style={{ fontSize: 12, padding: "7px 12px", borderRadius: 99, background: PD.raised, border: "none", color: PD.textSec, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit" }}>
- <DollarSign size={12} />{t("salesmanPremium.drawer.loanCalc")}
- </button>
- <button onClick={() => { setLogCallLeadId(pl.id); setCallOutcome("answered"); setCallNote(""); }} style={{ fontSize: 12, padding: "7px 12px", borderRadius: 99, background: PD.raised, border: "none", color: PD.textSec, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit" }}>
- <PhoneCall size={12} />{t("salesmanPremium.drawer.logCall")}
- </button>
- <button onClick={() => { setFollowUpModalLead(pl); setFollowUpDate(pl.follow_up_at? pl.follow_up_at.slice(0,10) : ""); }} style={{ fontSize: 12, padding: "7px 12px", borderRadius: 99, background: PD.raised, border: "none", color: pl.follow_up_at? PD.text : PD.textSec, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit" }}>
- <Clock size={12} />{t("salesmanPremium.followUpModal.set")}
- </button>
  </div>
 
+ {/* TOOLS: history, objection scripts, re-score and the AI reply draft. */}
+ <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+ <p style={{ margin: "0 0 8px", fontSize: 10, color: PD.textMuted, textTransform: "uppercase", letterSpacing: "0.1em" }}>{t("salesmanPremium.drawer.tools")}</p>
  {/* Tool row 2 */}
  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
  {["negotiating","viewing_booked","test_drive","contacted"].includes(pbStage) && <button onClick={() => { setExpandedActivityLeadId(null); setPlaybookLeadId(playbookLeadId === pl.id? null : pl.id); }} style={{ fontSize: 12, padding: "7px 12px", borderRadius: 99, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit", borderRadius: 99, background: playbookLeadId === pl.id? PD.text : PD.raised, border: "none", color: playbookLeadId === pl.id? PD.card : PD.textSec }}>{t("salesmanPremium.drawer.scripts")}
@@ -4761,7 +4784,7 @@ export default function SalesmanPremium() {
 
  {/* AI WA Reply */}
  {isPremium && pl.buyer_name && pl.phone && (
- <div style={{marginTop:12,borderTop:`1px solid ${PD.line}`,paddingTop:12}}>
+ <div>
  <p style={{margin:"0 0 6px",fontSize:11,fontWeight:600,color:PD.textMuted,textTransform:"uppercase",letterSpacing:"0.06em"}}>{t("salesmanPremium.drawer.aiWaReply")}</p>
  {!aiWaReplies[pl.id]? (
  <button onClick={() => generateAiWaReply(pl)} disabled={waReplyLoading[pl.id]} style={{fontSize:11,padding:"6px 12px",borderRadius: 99,background:PD.raised,border:"none",color:PD.textSec,cursor:"pointer"}}>
@@ -4779,6 +4802,8 @@ export default function SalesmanPremium() {
  )}
  </div>
  )}
+
+ </div>
 
  {/* Divider */}
  <div style={{ borderTop: `1px solid ${PD.line}` }} />
@@ -7838,6 +7863,7 @@ export default function SalesmanPremium() {
  {activeTab === "dashboard" && (
  <Suspense fallback={<TabLoadingFallback />}>
  <DashboardTab
+ loanChecks={loanChecks}
  leads={leads} appointments={appointments} myListings={myListings} carStatsMap={carStatsMap}
  enquiries={enquiries} staleLeads={staleLeads} isReturning={isReturning}
  goal={goal} goalEditing={goalEditing} goalDraft={goalDraft} showPrevMonth={showPrevMonth}
@@ -8784,6 +8810,7 @@ export default function SalesmanPremium() {
  listings={myListings}
  userId={userId}
  dealerId={profile?.dealer_id || null}
+ sellerName={profile?.full_name || ""}
  onSaved={onLoanCheckSaved}
  onClose={() => setLoanCheck(null)}
  onApply={(row) => {

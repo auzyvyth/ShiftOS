@@ -66,7 +66,7 @@ function initialAnswers(existing, car) {
 
 // onApply(savedCheck): the "Start the bank application" step. The page opens
 // the application with this check's answers (LoanDesk ApplyFromCheck).
-export default function LoanCheck({ lead = null, listings = [], userId, dealerId = null, existing = null, onClose, onSaved, onApply = null }) {
+export default function LoanCheck({ lead = null, listings = [], userId, dealerId = null, existing = null, onClose, onSaved, onApply = null, sellerName = "" }) {
   const { i18n } = useTranslation();
   const t = loanCheckCopy(i18n.language);
   const vv = useVisualViewport();
@@ -107,8 +107,8 @@ export default function LoanCheck({ lead = null, listings = [], userId, dealerId
     name: greetName(buyer),
     car: car ? [car.brand, car.model].filter(Boolean).join(" ") : a.car_name,
     docs,
-    askCcris: a.ccris !== "clean" || a.late !== "none",
-    monthly: result.monthly, years: result.years, deposit: result.deposit,
+    flags: result.flags,
+    seller: sellerName,
   });
 
   const phone = String(lead?.phone || "").replace(/\D/g, "");
@@ -126,12 +126,25 @@ export default function LoanCheck({ lead = null, listings = [], userId, dealerId
       answers: { ...a, car_name: car ? carName : a.car_name || null },
       outcome: result.outcome,
       fix_count: result.fixCount,
+      // Shown on the lead card and panel (loanLinkState.js), same as a link check.
+      monthly: Math.round(result.monthly || 0) || null,
+      dsr: result.dsr == null ? null : Math.round(result.dsr * 1000) / 1000,
+      band: result.band || null,
+      docs,
       ...(sent ? { sent_at: new Date().toISOString() } : {}),
     };
     const q = row?.id
       ? supabase.from("loan_checks").update(payload).eq("id", row.id).select("*").maybeSingle()
       : supabase.from("loan_checks").insert(payload).select("*").maybeSingle();
-    const { data, error } = await q;
+    let { data, error } = await q;
+    // Until migration 20261212a adds monthly / dsr / band / docs, the write refuses
+    // them: save without them, never lose the check.
+    if (error && (error.code === "42703" || error.code === "PGRST204")) {
+      for (const k of ["monthly", "dsr", "band", "docs"]) delete payload[k];
+      ({ data, error } = await (row?.id
+        ? supabase.from("loan_checks").update(payload).eq("id", row.id).select("*").maybeSingle()
+        : supabase.from("loan_checks").insert(payload).select("*").maybeSingle()));
+    }
     setSaving(false);
     if (error || !data) {
       console.error("saveLoanCheck:", error);

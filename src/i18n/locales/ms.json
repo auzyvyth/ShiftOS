@@ -1779,7 +1779,9 @@
       "attach": "Lampirkan",
       "whyLost": "Kenapa terlepas?",
       "deleteThisLead": "Padam lead ni?",
-      "markLost": "Tanda terlepas"
+      "markLost": "Tanda terlepas",
+      "followUp": "Susulan",
+      "tools": "Alatan"
     },
     "source": {
       "enquiry": "Pertanyaan",
@@ -2917,7 +2919,10 @@
         "owned": "dimiliki {{n}} thn",
         "carAge": "kereta {{year}} · {{n}} thn",
         "tradeUp": "Sedia trade-up · {{reasons}}",
-        "carSold": "Kereta dijual kepada pembeli lain"
+        "carSold": "Kereta dijual kepada pembeli lain",
+        "loanDone": "Dah siap semakan loan, belum dihubungi",
+        "loanStopped": "Berhenti separuh jalan semakan loan",
+        "loanReadyIdle": "Semakan loan sedia, belum mohon bank"
       }
     },
     "followUpRow": {

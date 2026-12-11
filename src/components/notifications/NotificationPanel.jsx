@@ -35,6 +35,7 @@ import { useTranslation } from 'react-i18next';
 //   like_first          -> car_listings.id
 //   like_digest         -> car_listings.id (the most recently saved car)
 //   expiry_reminder     -> customers.id (insurance / road tax due, expiry-reminders cron)
+//   loan_check_done     -> leads.id (the buyer finished the loan check link, loan_check_link_submit)
 // broadcast / platform_broadcast carry no ref_id and go nowhere — they are the
 // message, so they render as plain rows with no affordance.
 export const NOTIF_TARGETS = {
@@ -53,6 +54,7 @@ export const NOTIF_TARGETS = {
   broker_sale: "View commission",
   broker_paid: "View commission",
   broker_lead: "View lead",
+  loan_check_done: "View lead",
 };
 
 export const notifTargetLabel = (n) =>

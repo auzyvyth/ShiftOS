@@ -277,6 +277,7 @@ New since the last map: `docs/FEATURES.md` indexes the 22-29 Nov features (Assis
 | Loan / instalment numbers | `src/utils/financing.js` (the only formula) |
 | Why do two dealer screens show different numbers? | Section 8 below + `docs/DEALER_NUMBERS_AUDIT.md`; car profit = `src/utils/carPnl.js` |
 | What to fix before a loan goes to a bank (Premium) | `loan_checks` (one row per lead), `src/utils/loanReadiness.js`, `src/components/loans/LoanCheck.jsx` |
+| The buyer fills the loan check from a link (LOANCHECK-1 v2) | public page `/semak-loan/:token` (`src/pages/LoanCheckLinkPage.jsx`), `loan_check_link_create / _get / _progress / _submit` (token hashed), saved by `api/enquiry.js` `kind: loan_link`; lead card + panel `src/components/loans/LoanLinkBlocks.jsx`, rules `src/utils/loanLinkState.js`; push `loan_check_done`; 12-month purge in cron job 18 (migration `20261212a`) |
 | What a buyer can see about a seller | `get_salesman_by_slug`, `sellerWaUrl` (`src/utils/sellerWhatsApp.js`) |
 | What a Premium page shows beyond the cars (promos, handover day, buying steps, FAQ, rankings) | `profiles.page_site` via `set_my_page_site` / `get_agent_site` (`src/utils/pageSite.js`, migration `20261125b`, queued); handover photos `agent_handover_photos` via `get_agent_handover_photos` (consent stamped by the DB, migration `20261126a`, queued); a page booking goes through `api/booking.js` like a car page, on the seller's Availability (`get_booking_slots`, `src/utils/pageBooking.js`) |
 | Plans and caps | `plan_config`, `enforce_listing_cap`, `src/utils/planConfig.js` |

@@ -1790,7 +1790,9 @@
       "attach": "Attach",
       "whyLost": "Why lost?",
       "deleteThisLead": "Delete this lead?",
-      "markLost": "Mark as lost"
+      "markLost": "Mark as lost",
+      "followUp": "Follow up",
+      "tools": "Tools"
     },
     "source": {
       "enquiry": "Enquiry",
@@ -2900,7 +2902,10 @@
         "owned": "owned {{n}}y",
         "carAge": "{{year}} car · {{n}} yrs",
         "tradeUp": "Trade-up ready · {{reasons}}",
-        "carSold": "Car sold to another buyer"
+        "carSold": "Car sold to another buyer",
+        "loanDone": "Finished the loan check, not contacted since",
+        "loanStopped": "Stopped the loan check part-way",
+        "loanReadyIdle": "Loan check ready, no bank application yet"
       }
     },
     "followUpRow": {

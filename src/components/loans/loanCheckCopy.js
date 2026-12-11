@@ -1,3 +1,5 @@
+import { linkCopy } from './loanLinkCopy.js';
+
 // Every word of the Loan check (IDEA-23), English and Malay. The salesman's
 // screen follows the app language; the buyer's WhatsApp has its own EN/BM
 // switch, because the buyer may read a different language from the seller.
@@ -115,6 +117,63 @@ const en = {
   newCheck: 'New loan check',
   newCheckHint: 'A buyer asking about a loan? Check first, before any bank sees the file.',
   checked: (when) => `checked ${when}`,
+  // LOANCHECK-1 v2: the link the buyer fills in, and what it shows on the lead.
+  link: {
+    title: 'Loan check',
+    send: 'Send loan check link',
+    sendHint: 'The buyer answers on their own phone, about a minute. You get a push when they finish.',
+    resend: 'Send a new link',
+    resendNote: 'A new link replaces the old one.',
+    making: 'Making the link...',
+    failed: 'Could not make the link. Try again.',
+    noCar: 'Link a car to this lead first. The check needs the price.',
+    tooMany: 'Too many links today. Try again tomorrow.',
+    copy: 'Copy link',
+    copied: 'Link copied',
+    whatsapp: 'Send on WhatsApp',
+    msgLang: 'Message in',
+    inPerson: 'Fill it in with the buyer',
+    state: {
+      ready: 'Ready for one bank', fix: (n) => `Fix ${n} first`, hold: 'Hold', stopped: 'Stopped before the end',
+      waiting: 'Link sent', expired: 'Link expired',
+    },
+    urgency: { now: 'Follow up now', today: 'Today' },
+    band: { comfortable: 'comfortable', tight: 'borderline', heavy: 'too high' },
+    dsrShort: 'of pay to loans',
+    meta: {
+      done: (w) => `Finished ${w}`, checked: (w) => `Checked ${w}`, sent: (w) => `Sent ${w}, not opened`,
+      opened: (w) => `Opened ${w}`, filling: () => 'Filling it in now', expired: (w) => `Sent ${w}, never finished`,
+      stopped: (w, step) => `Stopped ${w}${step ? ` at ${step}` : ''}`,
+    },
+    step: { opened: 'the start', consent: 'consent', pay: 'income', record: 'credit record', car: 'financing', result: 'the result' },
+    next: {
+      startApplication: 'Next: start the bank application', requestDocs: 'Next: ask for the documents',
+      holdAdvise: 'Next: tell them what to sort out first', followBank: 'Next: follow up with the bank',
+      nudgeFinish: 'Next: remind them to finish', wait: 'Next: wait for them to finish', resend: 'Next: send a new link',
+    },
+    filters: { all: 'All', ready: 'Ready', fix: 'Fix first', hold: 'Hold', stopped: 'Stopped', waiting: 'Waiting' },
+    filterLabel: 'Loan check',
+    tone: { red: 'Blocks the loan', amber: 'Fix first', info: 'Good to know' },
+    noIssues: 'Nothing blocking',
+    timeline: { sent: 'Link sent', opened: 'Opened', consent: 'Gave consent', done: 'Finished' },
+    monthly: 'Monthly, about',
+    dsr: 'All loans vs pay',
+    answers: 'Their answers',
+    pay: 'Take-home pay',
+    commit: 'Paying each month',
+    depositYears: (dep, y) => `${dep}% down, ${y} years`,
+    docs: (have, n) => `Documents, ${have} of ${n} in`,
+    consent: 'Consent',
+    consentGiven: (d) => `PDPA consent given ${d}`,
+    marketingYes: 'OK to message about other cars',
+    marketingNo: 'Do not message about other cars',
+    deleteOn: (d) => `Deleted on ${d}`,
+    requestDocs: 'Request documents on WhatsApp',
+    startApp: 'Start bank application',
+    edit: 'Edit answers',
+    linkMsg: (name, seller, url) => `Hello${name ? ` ${name}` : ''}, this is ${seller || 'your sales advisor'}. Before your car loan application is submitted to a bank, please complete this short eligibility check. It takes about one minute and does not require your IC or payslips:\n\n${url}`,
+    linkMsgMs: (name, seller, url) => `Salam sejahtera${name ? ` ${name}` : ''}, saya ${seller || 'penasihat jualan anda'}. Sebelum permohonan pinjaman kereta anda dihantar kepada bank, sila lengkapkan semakan kelayakan ringkas ini. Ia mengambil masa kira-kira satu minit dan tidak memerlukan kad pengenalan atau slip gaji:\n\n${url}`,
+  },
 };
 
 const ms = {
@@ -226,48 +285,99 @@ const ms = {
   newCheck: 'Semakan loan baru',
   newCheckHint: 'Pembeli tanya pasal loan? Semak dulu, sebelum bank tengok fail.',
   checked: (when) => `disemak ${when}`,
+  link: {
+    title: 'Semakan loan',
+    send: 'Hantar pautan semakan loan',
+    sendHint: 'Pembeli jawab sendiri di telefon, lebih kurang seminit. Notifikasi masuk bila dah siap.',
+    resend: 'Hantar pautan baru',
+    resendNote: 'Pautan baru ganti pautan lama.',
+    making: 'Sedang buat pautan...',
+    failed: 'Tak dapat buat pautan. Cuba lagi.',
+    noCar: 'Pautkan kereta pada lead ni dulu. Semakan perlukan harga.',
+    tooMany: 'Terlalu banyak pautan hari ni. Cuba esok.',
+    copy: 'Salin pautan',
+    copied: 'Pautan disalin',
+    whatsapp: 'Hantar di WhatsApp',
+    msgLang: 'Bahasa mesej',
+    inPerson: 'Isi bersama pembeli',
+    state: {
+      ready: 'Sedia untuk satu bank', fix: (n) => `Betulkan ${n} dulu`, hold: 'Tangguh', stopped: 'Berhenti separuh jalan',
+      waiting: 'Pautan dihantar', expired: 'Pautan tamat tempoh',
+    },
+    urgency: { now: 'Hubungi sekarang', today: 'Hari ni' },
+    band: { comfortable: 'selesa', tight: 'hampir had', heavy: 'terlalu tinggi' },
+    dsrShort: 'gaji untuk loan',
+    meta: {
+      done: (w) => `Siap ${w}`, checked: (w) => `Disemak ${w}`, sent: (w) => `Dihantar ${w}, belum dibuka`,
+      opened: (w) => `Dibuka ${w}`, filling: () => 'Sedang diisi', expired: (w) => `Dihantar ${w}, tak pernah siap`,
+      stopped: (w, step) => `Berhenti ${w}${step ? ` di ${step}` : ''}`,
+    },
+    step: { opened: 'permulaan', consent: 'persetujuan', pay: 'pendapatan', record: 'rekod kredit', car: 'pembiayaan', result: 'keputusan' },
+    next: {
+      startApplication: 'Seterusnya: mula permohonan bank', requestDocs: 'Seterusnya: minta dokumen',
+      holdAdvise: 'Seterusnya: terangkan apa perlu diselesaikan dulu', followBank: 'Seterusnya: susul dengan bank',
+      nudgeFinish: 'Seterusnya: ingatkan untuk habiskan', wait: 'Seterusnya: tunggu sampai siap', resend: 'Seterusnya: hantar pautan baru',
+    },
+    filters: { all: 'Semua', ready: 'Sedia', fix: 'Betulkan dulu', hold: 'Tangguh', stopped: 'Berhenti', waiting: 'Menunggu' },
+    filterLabel: 'Semakan loan',
+    tone: { red: 'Halang loan', amber: 'Betulkan dulu', info: 'Untuk makluman' },
+    noIssues: 'Tiada halangan',
+    timeline: { sent: 'Pautan dihantar', opened: 'Dibuka', consent: 'Beri persetujuan', done: 'Siap' },
+    monthly: 'Bulanan, lebih kurang',
+    dsr: 'Semua loan berbanding gaji',
+    answers: 'Jawapan pembeli',
+    pay: 'Gaji bersih',
+    commit: 'Bayaran bulanan sedia ada',
+    depositYears: (dep, y) => `Deposit ${dep}%, ${y} tahun`,
+    docs: (have, n) => `Dokumen, ${have} daripada ${n} diterima`,
+    consent: 'Persetujuan',
+    consentGiven: (d) => `Persetujuan PDPA diberi ${d}`,
+    marketingYes: 'Boleh dihubungi pasal kereta lain',
+    marketingNo: 'Jangan hubungi pasal kereta lain',
+    deleteOn: (d) => `Dipadam pada ${d}`,
+    requestDocs: 'Minta dokumen di WhatsApp',
+    startApp: 'Mula permohonan bank',
+    edit: 'Ubah jawapan',
+    linkMsg: (name, seller, url) => `Hello${name ? ` ${name}` : ''}, this is ${seller || 'your sales advisor'}. Before your car loan application is submitted to a bank, please complete this short eligibility check. It takes about one minute and does not require your IC or payslips:\n\n${url}`,
+    linkMsgMs: (name, seller, url) => `Salam sejahtera${name ? ` ${name}` : ''}, saya ${seller || 'penasihat jualan anda'}. Sebelum permohonan pinjaman kereta anda dihantar kepada bank, sila lengkapkan semakan kelayakan ringkas ini. Ia mengambil masa kira-kira satu minit dan tidak memerlukan kad pengenalan atau slip gaji:\n\n${url}`,
+  },
 };
 
 export const LOAN_CHECK_COPY = { en, ms };
 export const loanCheckCopy = (lang) => (String(lang || '').startsWith('ms') ? ms : en);
 
-// The buyer's WhatsApp, in the language the salesman picks for THIS buyer.
-// Lists what to bring; asks for a CCRIS check when the record is not known
-// clean. Quotes only arithmetic on what was typed, and says the bank decides.
-const MSG_DOCS = {
-  en: {
-    ic: 'IC (front & back)', payslips: 'Last 3 payslips', epf: 'Latest EPF statement', ssm: 'SSM certificate',
-    formB: 'Form B + LHDN receipt', gigStatement: 'Earnings statement from the app (Grab/Foodpanda)',
-    bank3: 'Bank statements, last 3 months', bank6: 'Bank statements, last 6 months',
-    offerLetter: 'Offer letter / job confirmation letter', guarantor: 'Guarantor: IC + last 3 payslips',
-    ccrisReport: 'Your own CCRIS report (free: eccris.bnm.gov.my) and CTOS',
-  },
-  ms: {
-    ic: 'IC (depan & belakang)', payslips: 'Slip gaji 3 bulan terkini', epf: 'Penyata KWSP terkini', ssm: 'Sijil SSM',
-    formB: 'Borang B + resit LHDN', gigStatement: 'Penyata pendapatan dari app (Grab/Foodpanda)',
-    bank3: 'Penyata bank 3 bulan terkini', bank6: 'Penyata bank 6 bulan terkini',
-    offerLetter: 'Surat tawaran kerja / surat pengesahan jawatan', guarantor: 'Penjamin: IC + slip gaji 3 bulan terkini',
-    ccrisReport: 'Laporan CCRIS sendiri (percuma: eccris.bnm.gov.my) dan CTOS',
-  },
-};
-
-export function buyerMessage(lang, { name, car, docs = [], askCcris, monthly, years, deposit }) {
+// The buyer's WhatsApp asking for documents, in the language picked for THIS
+// buyer (a link check: the language they answered in). FORMAL, like the buyer
+// page (loanLinkCopy.js): it goes to buyers, not to our users. It lists every
+// issue to sort out and only the documents not yet received. No figures at all:
+// no income, no instalment, no rate. The bank decides.
+export function buyerMessage(lang, { name, car, docs = [], flags = [], seller = '' }) {
   const L = lang === 'en' ? 'en' : 'ms';
-  const list = docs.map((d, i) => `${i + 1}. ${MSG_DOCS[L][d] || d}`).join('\n');
+  const c = linkCopy(L, seller);
   const who = String(name || '').trim();
-  const est = monthly > 0;
+  const issues = flags.filter((f) => f.tone !== 'info' && c.flags[f.key]).map((f, i) => {
+    const p = { ...(f.params || {}), dep: Math.round(Number(f.params?.deposit) || 0).toLocaleString('en-MY') };
+    const [title, fix] = c.flags[f.key];
+    return `${i + 1}. ${typeof title === 'function' ? title(p) : title}: ${typeof fix === 'function' ? fix(p) : fix}`;
+  }).join('\n');
+  const list = docs.map((d, i) => `${i + 1}. ${c.docs[d] || d}`).join('\n');
+  const carText = String(car || '').trim();
   if (L === 'en') {
     return [
-      `Hi${who ? ` ${who}` : ''}, for ${car || 'the car'} you are looking at, here is what the bank needs for the loan. Please get it all ready so we send it to the bank in one go:`,
-      list,
-      askCcris ? 'Before we apply, please check your CCRIS and CTOS first. If there is any late payment, tell me and we sort it out first.' : null,
-      est ? `Monthly estimate: ${rm(monthly)} (${years} years, ${rm(deposit)} deposit). The bank makes the loan decision.` : 'The bank makes the loan decision.',
+      `Hello${who ? ` ${who}` : ''},`,
+      `Thank you for completing the loan eligibility check${carText ? ` for the ${carText}` : ''}.`,
+      issues ? `Before your application is submitted to a bank, please attend to the following:\n${issues}` : null,
+      list ? `Please prepare the following documents:\n${list}` : null,
+      'Loan approval is determined solely by the financing institution.',
+      seller || null,
     ].filter(Boolean).join('\n\n');
   }
   return [
-    `Salam${who ? ` ${who}` : ''}, untuk ${car || 'kereta'} yang anda minat, ini dokumen yang bank perlukan untuk loan. Sediakan semua sekali, supaya kita hantar ke bank sekali jalan:`,
-    list,
-    askCcris ? 'Sebelum kita apply, tolong semak CCRIS dan CTOS dulu. Kalau ada bayaran lewat, beritahu saya, kita selesaikan dulu.' : null,
-    est ? `Anggaran bulanan: ${rm(monthly)} (${years} tahun, deposit ${rm(deposit)}). Keputusan loan dibuat oleh bank.` : 'Keputusan loan dibuat oleh bank.',
+    `Salam sejahtera${who ? ` ${who}` : ''},`,
+    `Terima kasih kerana melengkapkan semakan kelayakan pinjaman${carText ? ` bagi ${carText}` : ''}.`,
+    issues ? `Sebelum permohonan anda dihantar kepada bank, sila beri perhatian kepada perkara berikut:\n${issues}` : null,
+    list ? `Sila sediakan dokumen berikut:\n${list}` : null,
+    'Kelulusan pinjaman ditentukan sepenuhnya oleh institusi pembiayaan.',
+    seller || null,
   ].filter(Boolean).join('\n\n');
 }

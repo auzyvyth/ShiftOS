@@ -133,3 +133,16 @@ NOT on the live DB: `seller_surveys` (20261129c). Not checked one by one: the re
 | Console slug box | `AccountsTab.jsx` "Public slug" | Lowercases, asks before changing, says the old link keeps redirecting. |
 
 Also `trg_a0_lowercase_seller_slug`: a seller's slug is lowercased on every write (the broker-invite box lowercases too). The old mixed-case `ProtonBaginda` row stays until its slug is written again; every lookup is case-blind. The page and og.js redirect only after the code release (the DB side is live). A freed old name can be taken by a new seller: the live seller then wins.
+
+## LOANCHECK-1 v2: the buyer answers the loan check from a link (owner, 2026-12-11)
+
+Status: STAGING, migration `20261212a_loan_check_link.sql` QUEUED (a seller was live at the time).
+
+| Key | What | Code | Rule that bites |
+|---|---|---|---|
+| Buyer page | `/semak-loan/:token`: seller face + car, required PDPA consent, optional marketing consent, 3 steps, result (instalment, DSR gauge, issues, documents), EN/BM | `src/pages/LoanCheckLinkPage.jsx`, copy `src/components/loans/loanLinkCopy.js` | FORMAL copy ("anda"), the one exception to `docs/VOICE.md`. The token is a password: hashed, argument only. `api/og.js` serves a generic preview, never looks up the token. |
+| Saving the result | `api/enquiry.js` `kind: 'loan_link'` re-works the result on the DB car price, then `loan_check_link_submit` (server key only) saves it and pushes `loan_check_done` | `src/utils/loanLinkSubmit.js` (`npm run test:loanlink`) | Never trust the browser's result. No new `api/` file. Push text has no income figure. |
+| Lead card loan block | state dot, urgency tag (Follow up now / Today), DSR % + gauge + band, last move, next step; filter chips All / Ready / Fix first / Hold / Stopped / Waiting; urgent loan leads sort first | `LoanCardBlock` in `src/components/loans/LoanLinkBlocks.jsx`, rules `src/utils/loanLinkState.js` | DSR + readiness only, never an approval %: there is no bank-outcome data to base one on. A loan filter shows leads from every stage. |
+| Lead side panel | reorganised: Contact, Car, Loan check (send link, timeline, result, answers, document ticks, consent record, formal document request, start application), Follow up, Tools, Add-ons, Lost/Delete | `LoanLinkPanel`, SalesmanPremium.jsx `LEAD DETAIL SIDEBAR` | The document request lists only documents not yet ticked, every issue, in the buyer's language, no figures (`buyerMessage`). |
+| This week | `loan_done` (finished, not contacted since, rank 0), `loan_stopped` (opened, stopped 2h+), `loan_ready_idle` (ready 3 days, no application) | `src/utils/thisWeek.js` | Contacting them (`last_contacted_at`) clears `loan_done`. |
+| Consent + retention | consent time, version, marketing yes/no; deleted 12 months after completion (`purge_expired_loan_checks`, cron job 18) | migration `20261212a` | Link and consent columns are written only by the functions (`trg_loan_checks_link_guard`). |
