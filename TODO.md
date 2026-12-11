@@ -3362,6 +3362,15 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-62: "What video to post this week" for Premium advisors (owner 2026-12-11).** Trigger: `hakimperodua` (Premium trial
+  2026-11-11 to 2026-12-11) stopped signing in on 2026-11-14 and makes his own videos with Claude instead. Idea: find what video
+  content works for other car salesmen and hand Premium sellers the idea. Data check 2026-12-11: 18 standalone Premium trials in 60
+  days produced 2 leads in total; Hakim had 0 leads, 0 WhatsApp taps, 9 page views. The value gap is BUYERS, not features.
+  Advice given: (1) do it by hand first. The owner (or a session) collects 3 working formats a week and WhatsApps them to trial users,
+  and we measure who posts. (2) Only then build it: a weekly "This week's video" card in Premium, a script filled from the seller's
+  OWN car rows (price, monthly via `financing.js`, `variantExtras`), ending in their bio link (BIOLINK-1). Constraints: no scraping
+  TikTok (against its terms, and it breaks); never repost or copy someone else's video (copyright); quote the format, not their
+  words; no invented numbers in a script (AI rule). Not scheduled.
 - **IDEA-61: "This car is quiet. Want me to post it?" for the Pro plan (owner 2026-12-11), an add-on to IDEA-34 (Pro + post to socials).**
   The app spots an underperforming listing and asks the seller whether to post it to their own socials, asks a few follow-up questions
   (which photos, what to say, which networks), shows the finished post, and posts on the seller's yes. Notes: detection needs no AI, the
