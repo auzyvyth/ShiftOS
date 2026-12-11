@@ -9,9 +9,12 @@ import React, { useEffect, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { copyFor } from "./assistantCopy";
+import { premiumDark as PD } from "../../theme/tokens";
 import { pickPeek, readPeekSeen, markPeekSeen } from "./assistantRules";
 import { isCovered, firstVisible } from "../../utils/tourCover";
 
+// One step lighter than the dashboard's rows (PD.raised #181b21), so it lifts off the cards under it.
+const BG = "#262a32";
 const SHOW_AFTER = 1200;
 const STAY = 9000;
 const BTN = ['[data-tour-id="assistant-btn"]'];
@@ -98,22 +101,22 @@ export default function AssistantPeek({ cards, uid, lang, blocked, onOpen }) {
         role="status"
         style={{ position: "fixed", top: pos.top, right: pos.right, zIndex: 9000, width: "max-content", maxWidth: "min(290px, calc(100vw - 16px))" }}
       >
-        <span aria-hidden style={{ position: "absolute", top: -6, right: pos.arrow, width: 14, height: 14, background: "#f7f8fa", transform: "rotate(45deg)", borderRadius: 3 }} />
-        <div style={{ position: "relative", display: "flex", alignItems: "flex-start", gap: 10, background: "#f7f8fa", color: "#0f1115", borderRadius: 16, padding: "11px 8px 11px 13px", boxShadow: "0 12px 32px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.25)", fontFamily: "var(--xd-font-body)" }}>
+        <span aria-hidden style={{ position: "absolute", top: -6, right: pos.arrow, width: 14, height: 14, background: BG, transform: "rotate(45deg)", borderRadius: 3, boxShadow: "inset 1px 1px 0 rgba(255,255,255,0.10)" }} />
+        <div style={{ position: "relative", display: "flex", alignItems: "flex-start", gap: 10, background: BG, color: PD.text, borderRadius: 16, padding: "11px 8px 11px 13px", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.10), 0 16px 40px rgba(0,0,0,.7), 0 2px 8px rgba(0,0,0,.5)", fontFamily: "var(--xd-font-body)" }}>
           <span className="asp-dot" aria-hidden style={{ flex: "none", width: 8, height: 8, borderRadius: 8, background: "#dc2626", marginTop: 6 }} />
           <button
             onClick={() => { done(shown.id); onOpen(); }}
-            style={{ all: "unset", cursor: "pointer", flex: 1, minWidth: 0, font: "600 14px/1.35 var(--xd-font-body)", color: "#0f1115" }}
+            style={{ all: "unset", cursor: "pointer", flex: 1, minWidth: 0, font: "600 14px/1.35 var(--xd-font-body)", color: PD.text }}
           >
             {text}
-            <span style={{ display: "block", marginTop: 4, font: "600 12.5px/1 var(--xd-font-body)", color: "#dc2626" }}>
+            <span style={{ display: "block", marginTop: 4, font: "600 12.5px/1 var(--xd-font-body)", color: PD.accentText }}>
               {c.peek.open}{shown.extra > 0 ? ` · ${c.peek.extra(shown.extra)}` : ""}
             </span>
           </button>
           <button
             aria-label={c.peek.dismiss}
             onClick={() => done(shown.id)}
-            style={{ all: "unset", cursor: "pointer", flex: "none", width: 28, height: 28, display: "grid", placeItems: "center", borderRadius: 8, color: "#6b7280" }}
+            style={{ all: "unset", cursor: "pointer", flex: "none", width: 28, height: 28, display: "grid", placeItems: "center", borderRadius: 8, color: PD.textMuted }}
           >
             <X size={15} />
           </button>
