@@ -11,7 +11,7 @@ import useAuthCaptcha from '../hooks/useAuthCaptcha';
 import { advanceOnEnter } from '../utils/onboardingKeys';
 import { isInAppBrowser, GOOGLE_IN_APP_MESSAGE } from '../utils/installPrompt';
 import PhoneInput from '../components/ui/PhoneInput';
-import { toPlus60, isValidMyPhone } from '../lib/phone';
+import { toPlus60, isValidMyPhone, MY_PHONE_ERROR } from '../lib/phone';
 
 // Same design system CSS as SalesmanOnboarding (eo- prefix)
 const CSS = `
@@ -236,6 +236,38 @@ export default function DealerOnboarding() {
   const [subChecking, setSubChecking] = useState(false);
 
   const [showPw, setShowPw] = useState(false);
+  // SIGNUP-1: "is this really a dealership?" asked once per tab before the Terms.
+  const [bizOk, setBizOk] = useState(() => {
+    try { return sessionStorage.getItem('ob_biz_ok') === '1'; } catch { return false; }
+  });
+  const confirmBusiness = () => {
+    try { sessionStorage.setItem('ob_biz_ok', '1'); } catch { /* ignore */ }
+    setBizOk(true);
+  };
+
+  // The ONE step that makes this login a dealer (DB: become_dealer, migration
+  // 20261210c). It checks it is the caller's own account, still a buyer, not a
+  // guest, and a Malaysian mobile number, then saves the phone straight away.
+  const savePhone = async () => {
+    setErr('');
+    setLoading(true);
+    try {
+      const { error } = await supabase.rpc('become_dealer', { p_phone: toPlus60(form.phone) });
+      // Until 20261210c is applied the function does not exist and the account is
+      // already a dealer (old default), so the old flow carries on.
+      if (error && error.code !== 'PGRST202') throw error;
+      setStep(4);
+    } catch (e) {
+      const m = String(e?.message || '');
+      if (m.includes('invalid_phone')) setErr(MY_PHONE_ERROR);
+      else if (m.includes('not_a_buyer')) setErr('This login is already a salesman account. Use a different email for your dealership.');
+      else if (m.includes('guest_account')) setErr('Sign in with Google or an email account first.');
+      else if (m.includes('account_locked')) setErr('This account is suspended or deleted. Message us on WhatsApp and we will sort it out.');
+      else setErr(m || 'Could not save your number. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
   const [form, setForm] = useState({
     email: '', password: '', confirmPassword: '',
     fullName: '', icNumber: '',
@@ -410,7 +442,8 @@ export default function DealerOnboarding() {
         const { error } = await supabase.from('profiles').upsert({
           id: userId,
           full_name: form.fullName.trim(),
-          role: 'dealer',
+          // No role here (SIGNUP-1): a Google account starts as a buyer, and only
+          // become_dealer (the phone step) may turn it into a dealer.
           onboarding_complete: false,
         }, { onConflict: 'id' });
         if (error) throw error;
@@ -566,7 +599,19 @@ export default function DealerOnboarding() {
               </div>
             </div>
 
-            {step === 0 && (
+            {step === 0 && !bizOk && (
+              <>
+                <p className="eo-eyebrow">BEFORE YOU START</p>
+                <div className="eo-heading">Is this for a dealership?</div>
+                <p className="eo-sub">DrevoOS is the system a dealership runs on: staff accounts, stock and costs, handover and documents. It is not a personal page.</p>
+                <p className="eo-sub" style={{ marginTop: -12 }}>You will need the owner's IC and mobile number. Every dealership is reviewed before it goes live.</p>
+                <button className="eo-btn" onClick={confirmBusiness}>YES, REGISTER MY DEALERSHIP</button>
+                <button className="eo-ghost" onClick={() => navigate('/for-salesmen')}>I SELL CARS MYSELF</button>
+                <button className="eo-ghost" onClick={() => navigate('/')}>I'M BUYING A CAR</button>
+              </>
+            )}
+
+            {step === 0 && bizOk && (
               <>
                 <p className="eo-eyebrow">PDPA 2010 — REQUIRED</p>
                 <div className="eo-heading">Terms &amp; Conditions</div>
@@ -684,9 +729,9 @@ export default function DealerOnboarding() {
                 <p className="eo-hint">Malaysian numbers only (+60).</p>
                 {err && <div className="eo-error">{err}</div>}
                 <button className="eo-btn"
-                  onClick={() => { setErr(''); setStep(4); }}
-                  disabled={!isValidMyPhone(form.phone, { mobileOnly: true })}>
-                  CONTINUE
+                  onClick={savePhone}
+                  disabled={loading || !isValidMyPhone(form.phone, { mobileOnly: true })}>
+                  {loading ? 'SAVING...' : 'CONTINUE'}
                 </button>
               </>
             )}

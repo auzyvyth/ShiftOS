@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../supabaseClient';
+import { applyStartLook, userIdOf } from '../../lib/startLook';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { markNewsSeen, seenOnDevice, isNewAccount } from './newsSeen';
 
@@ -106,6 +107,7 @@ export default function PremiumLookNews({ userId, profile, isPremium, blocked, o
     const { data, error } = await supabase.rpc('start_premium_trial');
     setBusy(false);
     if (error) { toast.error(t("lookNews.couldnTStartYourFree")); return; }
+    if (data === 'ok') await applyStartLook(userIdOf(await supabase.auth.getUser())); // START-LOOK: a new Premium page starts on a finished look
     if (data === 'ok' || data === 'already_premium') { window.location.href = '/salesman-premium'; return; }
     setOffer((o) => ({ ...o, trial_available: false }));
     toast.error(data === 'used' ? 'Your free trial has already been used.' : "This account can't start a free trial.");
