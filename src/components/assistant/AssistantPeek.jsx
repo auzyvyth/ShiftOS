@@ -78,9 +78,14 @@ export default function AssistantPeek({ cards, uid, lang, blocked, onOpen }) {
       const btn = firstVisible(BTN);
       if (!btn || isCovered(btn) || document.body.style.overflow === "hidden") { setShown(null); return; }
       const r = btn.getBoundingClientRect();
-      const right = Math.max(8, window.innerWidth - r.right - 4);
+      // A FIXED width kept inside the screen, then the arrow points at the icon wherever it sits:
+      // anchoring to the icon's right edge pushed the bubble off the left on a header with three
+      // buttons (owner's phone, 2026-12-11).
+      const vw = window.innerWidth;
+      const width = Math.min(300, vw - 16);
       const centre = r.left + r.width / 2;
-      setPos({ top: r.bottom + 10, right, arrow: Math.max(10, window.innerWidth - right - centre - 7) });
+      const left = Math.min(Math.max(8, centre + 34 - width), vw - 8 - width);
+      setPos({ top: r.bottom + 10, left, width, arrow: Math.min(Math.max(14, centre - left - 7), width - 28) });
     };
     place();
     const iv = setInterval(place, 700);
@@ -99,9 +104,9 @@ export default function AssistantPeek({ cards, uid, lang, blocked, onOpen }) {
       <div
         className="asp"
         role="status"
-        style={{ position: "fixed", top: pos.top, right: pos.right, zIndex: 9000, width: "max-content", maxWidth: "min(290px, calc(100vw - 16px))" }}
+        style={{ position: "fixed", top: pos.top, left: pos.left, width: pos.width, zIndex: 9000 }}
       >
-        <span aria-hidden style={{ position: "absolute", top: -6, right: pos.arrow, width: 14, height: 14, background: BG, transform: "rotate(45deg)", borderRadius: 3, boxShadow: "inset 1px 1px 0 rgba(255,255,255,0.10)" }} />
+        <span aria-hidden style={{ position: "absolute", top: -6, left: pos.arrow, width: 14, height: 14, background: BG, transform: "rotate(45deg)", borderRadius: 3, boxShadow: "inset 1px 1px 0 rgba(255,255,255,0.10)" }} />
         <div style={{ position: "relative", display: "flex", alignItems: "flex-start", gap: 10, background: BG, color: PD.text, borderRadius: 16, padding: "11px 8px 11px 13px", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.10), 0 16px 40px rgba(0,0,0,.7), 0 2px 8px rgba(0,0,0,.5)", fontFamily: "var(--xd-font-body)" }}>
           <span className="asp-dot" aria-hidden style={{ flex: "none", width: 8, height: 8, borderRadius: 8, background: "#dc2626", marginTop: 6 }} />
           <button
