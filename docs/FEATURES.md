@@ -136,7 +136,7 @@ Also `trg_a0_lowercase_seller_slug`: a seller's slug is lowercased on every writ
 
 ## LOANCHECK-1 v2: the buyer answers the loan check from a link (owner, 2026-12-11)
 
-Status: STAGING. Migration `20261212a_loan_check_link.sql` APPLIED 2026-12-11 (owner: "apply it now"); `20261212b_loan_link_variant.sql` (variant price) QUEUED.
+Status: STAGING. Migration `20261212a_loan_check_link.sql` APPLIED 2026-12-11 (owner: "apply it now"); `20261212b_loan_link_variant.sql` (variant price) APPLIED 2026-12-11 17:3x UTC, nobody live.
 
 | Key | What | Code | Rule that bites |
 |---|---|---|---|
