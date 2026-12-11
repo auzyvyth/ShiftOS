@@ -3361,6 +3361,21 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-62: After a live, tell the seller which car the live was really about, then point them at a tool they have not used (owner 2026-12-11).**
+  The Live presenter (`src/components/live/LivePresenter.jsx`) records, per car, the time on screen and the taps on variant and colour chips. The
+  end-of-live report (already built, `liveMaths.js`) then names the top car ("#3 Proton X50 was on screen 14 min, Flora Green picked 6 times")
+  and offers one next step for it: make a loan poster, share it, post it. It suggests ONLY a tool the seller has not used yet (loan poster if
+  `loan_poster_uses` has none, etc.). All plans: it is code, no AI. Caveats: screen time measures the SELLER's choices, not buyer demand (viewers'
+  "#3" comments on TikTok cannot be read), so word it as "most shown", never "most wanted"; mix in the real buyer signal we do have (page
+  visits and WhatsApp taps by `car_id` during the live window). Counts only, never a viewer name (the screen may still be on stream). Lite's
+  4 posters a month still apply.
+- **IDEA-61: "This car is quiet. Want me to post it?" for the Pro plan (owner 2026-12-11), an add-on to IDEA-34 (Pro + post to socials).**
+  The app spots an underperforming listing and asks the seller whether to post it to their own socials, asks a few follow-up questions
+  (which photos, what to say, which networks), shows the finished post, and posts on the seller's yes. Notes: detection needs no AI, the
+  rules already exist (`pickSilentCar` / `carNextStep`, `src/utils/carCoach.js`, COACH-1); the AI only drafts the caption. The seller must
+  preview and press Post on EVERY post (TikTok requires a human to preview and consent; no auto-post path, same rule as SOCIAL-1). Caption
+  rules from `_shared/postCaption.js` (no invented price or claim). Blocked by: per-seller social connect (not built), the Pro tier and its
+  price (Zernio charges per connected account), revenue.
 - **IDEA-60: "Display mode" for the iPad that stands beside a car (owner 2026-12-10).** Most dealerships put an iPad next to the car for walk-ins.
   Idea = one link that opens a bare full-screen page for ONE car (photos, price, specs, monthly figure, QR-free contact via `sellerWaUrl`),
   no header, no menu, no sign-in, nothing a visitor can tap out of; optional rotate through the lot. Why: the buyer-facing car page
