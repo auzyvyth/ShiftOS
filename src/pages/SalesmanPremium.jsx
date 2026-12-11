@@ -37,6 +37,7 @@ import SuspendedBanner from "../components/SuspendedBanner";
 import { PremiumDueBanner } from "../components/premium/PremiumStatusBanner";
 import SellerIdCard from "../components/kyc/SellerIdCard";
 import WonVariantPick from "../components/newcar/WonVariantPick";
+import { isModelCard, VariantSheet, LeadVariantField } from "../components/newcar/LeadVariantPick";
 import WhoBoughtSheet, { CarSoldLine } from "../components/sold/WhoBoughtSheet";
 import CarPickerSheet from "../components/leads/CarPickerSheet";
 import { carSoldToOther, openLeadsOnCar, CAR_SOLD_REASON, offerAnotherCarMessage } from "../utils/carBuyers";
@@ -702,6 +703,9 @@ export default function SalesmanPremium() {
  const [deleteConfirmText, setDeleteConfirmText] = useState("");
  const [deleting, setDeleting] = useState(false);
  const [linkCarLeadId, setLinkCarLeadId] = useState(null);
+ // LEAD-VARIANT: a model card picked for a lead waits here for its variant.
+ const [variantPick, setVariantPick] = useState(null);
+ const [variantSaving, setVariantSaving] = useState(null);
  // "link" = attach a car; "offer" = SOLD-1 offer another car, then a WhatsApp draft.
  const [linkCarMode, setLinkCarMode] = useState("link");
  // BROKER-2: a broker (standalone seller working a dealer's stock). brokerCars = the dealer cars
@@ -1021,7 +1025,7 @@ export default function SalesmanPremium() {
  showAddLead || waModalLead || bookingDetailId || notifOpen ||
  testDriveConfirm || broadcastCar || aiCaptionCar ||
  confirmBookingApt || sellerBookingLead || mobileNavOpen ||
- drawerLeadId || linkCarLeadId || logoutConfirmOpen || followUpModalLead ||
+ drawerLeadId || linkCarLeadId || variantPick || logoutConfirmOpen || followUpModalLead ||
  deleteConfirmOpen
  );
  useEffect(() => {
@@ -2275,7 +2279,7 @@ export default function SalesmanPremium() {
  // names it at once, then ONE save runs. It used to wait for the save before
  // anything changed; on a slow DB the seller tapped 9 times, and that pile of
  // writes on one lead made the next win time out.
- const handleLinkCar = async (leadId, carId) => {
+ const handleLinkCar = async (leadId, carId, variantId = null) => {
  if (linkSaving.current.has(leadId)) return;
  const before = leads.find((l) => l.id === leadId);
  const car = myListings.find((c) => c.id === carId);
@@ -2284,7 +2288,7 @@ export default function SalesmanPremium() {
  variant: car.variant, selling_price: car.selling_price, images: car.images,
  mileage: car.mileage, transmission: car.transmission, colour: car.colour, status: car.status, sold_at: car.sold_at }
  : null;
- setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, car_listing_id: carId, car_listings: embed || l.car_listings } : l)));
+ setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, car_listing_id: carId, new_car_model_id: variantId, car_listings: embed || l.car_listings } : l)));
  toast.success(t("carPicker.linkedToast", {
  car: car ? [car.year, car.brand, car.model].filter(Boolean).join(" ") : "",
  name: before?.buyer_name || t("salesmanPremium.common.thisLead"),
@@ -2292,13 +2296,27 @@ export default function SalesmanPremium() {
  linkSaving.current.add(leadId);
  const { error: linkErr } = await supabase
  .from("leads")
- .update({ car_listing_id: carId, updated_at: new Date().toISOString() })
+ .update({ car_listing_id: carId, new_car_model_id: variantId, updated_at: new Date().toISOString() })
  .eq("id", leadId);
  linkSaving.current.delete(leadId);
  if (linkErr) {
  console.error("handleLinkCar:", linkErr);
- if (before) setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, car_listing_id: before.car_listing_id, car_listings: before.car_listings } : l)));
+ if (before) setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, car_listing_id: before.car_listing_id, new_car_model_id: before.new_car_model_id, car_listings: before.car_listings } : l)));
  toast.error(t("carPicker.linkFailed"));
+ }
+ };
+
+ // LEAD-VARIANT: the variant of a model card, picked in the side panel.
+ const handleSetVariant = async (leadId, variantId) => {
+ const before = leads.find((l) => l.id === leadId);
+ setVariantSaving(leadId);
+ setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, new_car_model_id: variantId } : l)));
+ const { data, error } = await supabase.from("leads").update({ new_car_model_id: variantId, updated_at: new Date().toISOString() }).eq("id", leadId).select("id");
+ setVariantSaving(null);
+ if (error || !data?.length) {
+ console.error("handleSetVariant:", error);
+ setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, new_car_model_id: before?.new_car_model_id ?? null } : l)));
+ toast.error(t("salesmanPremium.variant.saveFailed"));
  }
  };
 
@@ -4327,12 +4345,38 @@ export default function SalesmanPremium() {
  const leadId = linkCarLeadId;
  setLinkCarLeadId(null);
  setLinkCarMode("link");
+ if (isModelCard(car)) { setVariantPick({ leadId, car, offer, target }); return; }
  handleLinkCar(leadId, car.id);
  if (offer && target) openOfferMessage(target, car);
  }}
  />
  );
  })()}
+
+ {/* LEAD-VARIANT: a model card covers every variant; the lead must say which
+     one (required) so the loan check prices the right car. */}
+ {variantPick && (
+ <VariantSheet
+ car={variantPick.car}
+ buyerName={variantPick.target?.buyer_name || t("salesmanPremium.common.thisLead")}
+ PD={PD}
+ labels={{
+ title: t("salesmanPremium.variant.title"),
+ sub: (car, name) => t("salesmanPremium.variant.sub", { car, name }),
+ loading: t("salesmanPremium.variant.loading"),
+ choose: t("salesmanPremium.variant.choose"),
+ confirm: t("salesmanPremium.variant.confirm"),
+ close: t("salesmanPremium.variant.close"),
+ }}
+ onClose={() => setVariantPick(null)}
+ onDone={(variantId) => {
+ const vp = variantPick;
+ setVariantPick(null);
+ handleLinkCar(vp.leadId, vp.car.id, variantId);
+ if (vp.offer && vp.target) openOfferMessage(vp.target, vp.car);
+ }}
+ />
+ )}
 
  {/* BROKER-2: a dealer car picked for a lead = register that buyer with the dealer (the
      buyer's consent is ticked there). The car is never linked to the lead itself: a broker
@@ -4445,6 +4489,8 @@ export default function SalesmanPremium() {
  const plCarName = plCar ? (plCar._label || [plCar.year, plCar.brand, plCar.model].filter(Boolean).join(" ")) : null;
  const plCarPrice = plCar?.selling_price? `RM ${Number(plCar.selling_price).toLocaleString("en-MY")}` : null;
  const plCarImg = Array.isArray(plCar?.images)? plCar.images.find(Boolean) || null : null;
+ // LEAD-VARIANT: the linked car is a new-car model card (one card, every variant).
+ const plModelCard = !dSale && pl.car_listing_id ? isModelCard(myListings.find((c) => c.id === pl.car_listing_id)) : false;
  const plHeat = getHeatScore(pl);
  const plHeatKey = pl.ai_score || leadScores[pl.id]?.score || plHeat.label;
  const plHeatColor = plHeatKey === "hot" ? PD.accentText : plHeatKey === "warm" ? PD.text : PD.textMuted;
@@ -4620,9 +4666,9 @@ export default function SalesmanPremium() {
  )}
  <div style={{ flex: 1, minWidth: 0 }}>
  <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
- {plCarName}{plCar.variant ? ` ${plCar.variant}` : ""}
+ {plCarName}{plCar.variant && !plModelCard ? ` ${plCar.variant}` : ""}
  </p>
- {plCarPrice && <p style={{ margin: "2px 0 0", fontSize: 15, fontWeight: 700, color: PD.text }}>{plCarPrice}</p>}
+ {plCarPrice && <p style={{ margin: "2px 0 0", fontSize: 15, fontWeight: 700, color: PD.text }}>{plModelCard ? t("salesmanPremium.variant.from", { price: plCarPrice }) : plCarPrice}</p>}
  <p style={{ margin: "3px 0 0", fontSize: 11, color: PD.textMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
  {[dSale ? `Dealer's car · ${dSale.reg?.dealer_name || dSale.car._dealerName || "dealer"}` : null, plCar.mileage ? `${Number(plCar.mileage).toLocaleString("en-MY")} km` : null, plCar.transmission, plCar.colour].filter(Boolean).join(" · ") || t("salesmanPremium.drawer.noSpecs")}
  </p>
@@ -4632,6 +4678,13 @@ export default function SalesmanPremium() {
  <p style={{ margin: 0, padding: "12px 10px", borderRadius: PD.radius.row, background: PD.raised, border: "none", fontSize: 12, color: PD.textMuted, textAlign: "center" }}>
  {t("salesmanPremium.drawer.noCarYet")}
  </p>
+ )}
+ {plModelCard && (
+ <LeadVariantField
+ listingId={pl.car_listing_id} value={pl.new_car_model_id} PD={PD} saving={variantSaving === pl.id}
+ onChange={(id) => handleSetVariant(pl.id, id)}
+ labels={{ variant: t("salesmanPremium.variant.label"), change: t("salesmanPremium.drawer.change"), needed: t("salesmanPremium.variant.needed") }}
+ />
  )}
  {/* BROKER-2: this buyer is registered on a dealer's car (shown above as the car). This block is
      the SALE: the hold, what you earn, and where a Won stands with the dealer. The dealer approves. */}
@@ -4669,8 +4722,9 @@ export default function SalesmanPremium() {
  <LoanLinkPanel
  lead={pl} check={checkByLead.get(pl.id) || null} lc={lc} PD={PD} timeAgo={timeAgo} dateLocale={dateLocale}
  sellerName={profile?.full_name || ""}
- carLabel={plCarName ? `${plCarName}${plCar?.variant ? ` ${plCar.variant}` : ""}` : ""}
+ carLabel={plCarName ? `${plCarName}${plCar?.variant && !plModelCard ? ` ${plCar.variant}` : ""}` : ""}
  carPrice={plCar?.selling_price || null}
+ variantCardId={plModelCard ? pl.car_listing_id : null}
  onRowChange={(row) => setLoanChecks((p) => [row, ...p.filter((c) => c.id !== row.id)])}
  onInPerson={() => { close(); openLoanCheck(dSale?.car && !dSale.car._label ? { ...pl, car_listings: dSale.car } : pl); }}
  onStartApplication={(row) => { close(); setApplyFrom({ check: row, lead: pl }); switchTab("loans"); }}

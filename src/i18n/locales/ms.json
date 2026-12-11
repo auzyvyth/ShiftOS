@@ -2472,6 +2472,18 @@
         "enquiry": "Borang pertanyaan",
         "find_me": "Cari untuk saya"
       }
+    },
+    "variant": {
+      "title": "Varian yang mana?",
+      "sub": "{{car}} untuk {{name}}. Perlu supaya semakan loan guna harga yang betul.",
+      "loading": "Memuatkan varian...",
+      "choose": "Pilih varian",
+      "confirm": "Pautkan varian ni",
+      "close": "Tutup",
+      "label": "Varian",
+      "needed": "Pilih varian. Semakan loan perlukan harganya.",
+      "saveFailed": "Tak dapat simpan varian. Cuba lagi.",
+      "from": "Dari {{price}}"
     }
   },
   "availability": {

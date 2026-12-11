@@ -2483,6 +2483,18 @@
         "enquiry": "Enquiry form",
         "find_me": "Find me"
       }
+    },
+    "variant": {
+      "title": "Which variant?",
+      "sub": "{{car}} for {{name}}. Needed so the loan check uses the right price.",
+      "loading": "Loading the variants...",
+      "choose": "Choose a variant",
+      "confirm": "Link this variant",
+      "close": "Close",
+      "label": "Variant",
+      "needed": "Pick the variant. The loan check needs its price.",
+      "saveFailed": "Couldn't save the variant. Try again.",
+      "from": "From {{price}}"
     }
   },
   "availability": {

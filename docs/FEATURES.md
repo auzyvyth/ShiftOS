@@ -136,7 +136,7 @@ Also `trg_a0_lowercase_seller_slug`: a seller's slug is lowercased on every writ
 
 ## LOANCHECK-1 v2: the buyer answers the loan check from a link (owner, 2026-12-11)
 
-Status: STAGING, migration `20261212a_loan_check_link.sql` QUEUED (a seller was live at the time).
+Status: STAGING. Migration `20261212a_loan_check_link.sql` APPLIED 2026-12-11 (owner: "apply it now"); `20261212b_loan_link_variant.sql` (variant price) QUEUED.
 
 | Key | What | Code | Rule that bites |
 |---|---|---|---|
@@ -146,3 +146,4 @@ Status: STAGING, migration `20261212a_loan_check_link.sql` QUEUED (a seller was 
 | Lead side panel | reorganised: Contact, Car, Loan check (send link, timeline, result, answers, document ticks, consent record, formal document request, start application), Follow up, Tools, Add-ons, Lost/Delete | `LoanLinkPanel`, SalesmanPremium.jsx `LEAD DETAIL SIDEBAR` | The document request lists only documents not yet ticked, every issue, in the buyer's language, no figures (`buyerMessage`). |
 | This week | `loan_done` (finished, not contacted since, rank 0), `loan_stopped` (opened, stopped 2h+), `loan_ready_idle` (ready 3 days, no application) | `src/utils/thisWeek.js` | Contacting them (`last_contacted_at`) clears `loan_done`. |
 | Consent + retention | consent time, version, marketing yes/no; deleted 12 months after completion (`purge_expired_loan_checks`, cron job 18) | migration `20261212a` | Link and consent columns are written only by the functions (`trg_loan_checks_link_guard`). |
+| Variant on a new-car lead (2026-12-12) | a lead on a model card (one card, every variant) must name the variant: picking the card for a lead asks "Which variant?" (no default ticked), and the panel shows the variant under the car, or the list marked as needed. The car card then reads "From RM x". | `src/components/newcar/LeadVariantPick.jsx` (`VariantSheet`, `LeadVariantField`, `useCardVariants`), `leads.new_car_model_id` | Only where the price list has 2+ priced variants. Send link is blocked until picked, and `loan_check_link_create` refuses with `pick_variant` (20261212b); the link price is that variant's for the seller's zone. The Won confirm starts on the same pick. |

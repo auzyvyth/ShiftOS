@@ -1,0 +1,140 @@
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { X, Loader2 } from "lucide-react";
+import { useModalHistory } from "../../hooks/useModalHistory";
+import useVisualViewport from "../../hooks/useVisualViewport";
+import { useNewCarInfo } from "./NewCarListingInfo";
+import { rm } from "../../utils/newCars";
+
+// LEAD-VARIANT (owner, 2026-12-12): a lead on a new-car MODEL card (one card
+// covers every variant) must say which variant the buyer wants, so the loan
+// check prices the right car. Required, but only where the price list
+// (new_car_models) has 2+ priced variants for that model: a used car, or a
+// model with one variant, never asks. Saved on leads.new_car_model_id, the
+// same column the Won confirm (WonVariantPick) and new_car_unit_on_won use,
+// so the win starts on what was picked here. loan_check_link_create checks it
+// again on the server ('pick_variant').
+
+// True for a model card (not a sold unit). `car` is a myListings row.
+export const isModelCard = (car) => !!(car?.new_car_model_id && !car?.new_car_unit);
+
+// { loading, variants, needs, model, picked } for one model card.
+export function useCardVariants(listingId, value) {
+  const info = useNewCarInfo(listingId || null);
+  const variants = Array.isArray(info?.variants) ? info.variants.filter((v) => v.price != null) : [];
+  return {
+    loading: !!listingId && !info,
+    variants,
+    model: info?.model || "",
+    needs: variants.length >= 2,
+    picked: variants.find((v) => v.model_id === value) || null,
+  };
+}
+
+// The list itself: one row per variant, cheapest first, the price for the
+// seller's zone. No default is ticked: "required" means the seller chooses.
+export function VariantRows({ variants, value, onChange, PD, disabled }) {
+  return (
+    <div role="radiogroup" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      {variants.map((v) => {
+        const on = v.model_id === value;
+        return (
+          <button key={v.model_id} type="button" role="radio" aria-checked={on} disabled={disabled}
+            onClick={() => onChange(v.model_id)}
+            style={{
+              display: "flex", alignItems: "center", gap: 10, width: "100%", textAlign: "left",
+              padding: "11px 12px", borderRadius: PD.radius.row, border: "none", cursor: disabled ? "default" : "pointer",
+              fontFamily: "inherit", background: on ? PD.text : PD.raised, color: on ? PD.card : PD.text,
+            }}>
+            <span style={{ width: 16, height: 16, borderRadius: 8, flexShrink: 0, boxSizing: "border-box",
+              border: `2px solid ${on ? PD.card : PD.textMuted}`, background: on ? PD.card : "transparent",
+              boxShadow: on ? `inset 0 0 0 3px ${PD.text}` : "none" }} />
+            <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{v.variant}</span>
+            <span style={{ fontSize: 13, fontWeight: 700, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>{rm(v.price)}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// After a model card is picked for a lead: "Which variant?" Nothing is linked
+// until a variant is chosen (closing = no change). A model with under 2 priced
+// variants never shows the list: it links straight away.
+export function VariantSheet({ car, buyerName, PD, labels, onDone, onClose }) {
+  const vv = useVisualViewport();
+  const [value, setValue] = useState(null);
+  const { loading, variants, needs, model } = useCardVariants(car.id, value);
+  useModalHistory(true, onClose);
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, []);
+  useEffect(() => {
+    if (!loading && !needs) onDone(variants[0]?.model_id || null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, needs]);
+  // The price list never answered (a card not public yet, or offline): link the
+  // car anyway; the side panel asks for the variant once the list loads.
+  useEffect(() => {
+    if (!loading) return undefined;
+    const id = setTimeout(() => onDone(null), 8000);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading]);
+  const name = [car.year, car.brand, car.model].filter(Boolean).join(" ") || model;
+  return createPortal(
+    <div onClick={onClose} style={{ position: "fixed", left: 0, right: 0, top: vv.offsetTop, height: vv.height, zIndex: 1100, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+      <div onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={labels.title}
+        style={{ width: "100%", maxWidth: 480, maxHeight: Math.max(260, vv.height - 24), display: "flex", flexDirection: "column", background: PD.card, borderRadius: `${PD.radius.card}px ${PD.radius.card}px 0 0`, overflow: "hidden", fontFamily: "inherit" }}>
+        <div style={{ display: "flex", alignItems: "flex-start", gap: 10, padding: "16px 16px 12px", flexShrink: 0 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <p style={{ margin: 0, fontSize: 16, fontWeight: 700, color: PD.text }}>{labels.title}</p>
+            <p style={{ margin: "2px 0 0", fontSize: 12.5, color: PD.textSec, lineHeight: 1.45 }}>{labels.sub(name, buyerName)}</p>
+          </div>
+          <button onClick={onClose} aria-label={labels.close} style={{ background: PD.raised, border: "none", cursor: "pointer", color: PD.textSec, borderRadius: 99, padding: 7, display: "flex" }}><X size={16} /></button>
+        </div>
+        <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "0 16px 12px" }}>
+          {loading || !needs
+            ? <p style={{ margin: "8px 0 16px", display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: PD.textMuted }}><Loader2 size={14} className="animate-spin" /> {labels.loading}</p>
+            : <VariantRows variants={variants} value={value} onChange={setValue} PD={PD} />}
+        </div>
+        <div style={{ padding: "10px 16px calc(14px + env(safe-area-inset-bottom))", flexShrink: 0 }}>
+          <button type="button" disabled={!value} onClick={() => onDone(value)} className={value ? "lk-red" : undefined}
+            style={{ width: "100%", padding: "12px 14px", borderRadius: 99, border: "none", fontSize: 14, fontWeight: 700, fontFamily: "inherit",
+              cursor: value ? "pointer" : "default", background: value ? PD.accent : PD.raised, color: value ? PD.onAccent : PD.textMuted }}>
+            {value ? labels.confirm : labels.choose}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+// In the lead's side panel, under the car. Picked: one line + Change. Not
+// picked: the list, marked as needed. Renders nothing for a used car or a
+// model with one variant.
+export function LeadVariantField({ listingId, value, onChange, PD, labels, saving }) {
+  const { variants, needs, picked } = useCardVariants(listingId, value);
+  const [open, setOpen] = useState(false);
+  if (!needs) return null;
+  if (picked && !open) {
+    return (
+      <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", borderRadius: PD.radius.row, background: PD.raised }}>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: "block", fontSize: 10, color: PD.textMuted, textTransform: "uppercase", letterSpacing: "0.1em" }}>{labels.variant}</span>
+          <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{picked.variant} · {rm(picked.price)}</span>
+        </span>
+        <button type="button" onClick={() => setOpen(true)} style={{ fontSize: 11, padding: "4px 10px", borderRadius: 99, background: PD.hover, border: "none", color: PD.text, cursor: "pointer", fontFamily: "inherit" }}>{labels.change}</button>
+      </div>
+    );
+  }
+  return (
+    <div style={{ marginTop: 8 }}>
+      <p style={{ margin: "0 0 6px", fontSize: 12, fontWeight: 600, color: picked ? PD.textSec : PD.accentText }}>{picked ? labels.variant : labels.needed}</p>
+      <VariantRows variants={variants} value={value} disabled={saving} PD={PD}
+        onChange={(id) => { setOpen(false); if (id !== value) onChange(id); }} />
+    </div>
+  );
+}

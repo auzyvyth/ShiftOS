@@ -5,6 +5,7 @@ import { supabase } from "../../supabaseClient";
 import { loanLinkState, docsMissing } from "../../utils/loanLinkState";
 import { assessReadiness, QUESTIONS, isSalaried } from "../../utils/loanReadiness";
 import { buyerMessage } from "./loanCheckCopy";
+import { useCardVariants } from "../newcar/LeadVariantPick";
 
 /*
  * LOANCHECK-1 v2 (2026-12-11), Salesman Premium, premiumDark only.
@@ -90,8 +91,14 @@ export function LoanCardBlock({ check, lead, lc, PD, timeAgo, onOpen }) {
 
 const ANSWER_KEYS = [...QUESTIONS.income.map((q) => q.key), ...QUESTIONS.credit.map((q) => q.key)];
 
-export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, sellerName, carLabel, carPrice, onRowChange, onInPerson, onStartApplication }) {
+export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, sellerName, carLabel: baseLabel, carPrice: basePrice, variantCardId, onRowChange, onInPerson, onStartApplication }) {
   const L = lc.link;
+  // LEAD-VARIANT: on a new-car model card the price is the picked variant's
+  // (seller's zone), never the card's "from" price. No pick = no link.
+  const vr = useCardVariants(variantCardId || null, lead.new_car_model_id);
+  const needVariant = !!variantCardId && vr.needs && !vr.picked;
+  const carLabel = vr.picked && baseLabel ? `${baseLabel.replace(/\s+$/, "")} ${vr.picked.variant}`.trim() : baseLabel;
+  const carPrice = vr.picked ? vr.picked.price : basePrice;
   const st = loanLinkState(check, lead);
   const [token, setToken] = useState(null);
   const [making, setMaking] = useState(false);
@@ -115,7 +122,7 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
   };
 
   const makeLink = async () => {
-    if (making) return;
+    if (making || needVariant) return;
     setMaking(true);
     const { data, error } = await supabase.rpc("loan_check_link_create", {
       p_lead_id: lead.id, p_car_label: carLabel || null, p_price: Number(carPrice) || null,
@@ -123,7 +130,7 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
     setMaking(false);
     if (error || !data) {
       const m = error?.message || "";
-      toast.error(m.includes("no_car") ? L.noCar : m.includes("too_many") ? L.tooMany : L.failed);
+      toast.error(m.includes("pick_variant") ? L.pickVariant : m.includes("no_car") ? L.noCar : m.includes("too_many") ? L.tooMany : L.failed);
       return;
     }
     setToken(data);
@@ -175,10 +182,10 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
     <>
       {!token && (
         <div style={row}>
-          <button onClick={makeLink} disabled={making} className={st ? undefined : "lk-red"} style={{ ...pillBtn(!st), width: "100%", opacity: making ? 0.6 : 1 }}>
+          <button onClick={makeLink} disabled={making || needVariant} className={st || needVariant ? undefined : "lk-red"} style={{ ...pillBtn(!st && !needVariant), width: "100%", opacity: making || needVariant ? 0.6 : 1, cursor: needVariant ? "default" : "pointer" }}>
             {making ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />} {making ? L.making : st ? L.resend : L.send}
           </button>
-          <p style={{ margin: "8px 0 0", fontSize: 11.5, color: PD.textMuted, lineHeight: 1.5 }}>{st ? L.resendNote : L.sendHint}</p>
+          <p style={{ margin: "8px 0 0", fontSize: 11.5, color: needVariant ? PD.accentText : PD.textMuted, lineHeight: 1.5 }}>{needVariant ? L.pickVariant : st ? L.resendNote : L.sendHint}</p>
         </div>
       )}
       {token && (
