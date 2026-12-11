@@ -35,7 +35,7 @@ import { pageAccent, paletteVars } from '../utils/pageAccent';
 import { aboutFacts } from '../utils/agentAbout';
 import { applyCarOrder, brandFromParam, orderedBrands, brandName } from '../utils/liveMaths';
 import { publicPrice, HIDDEN_PRICE_CARD } from '../utils/hiddenPrice';
-import { splitRecon, reconLedger, reconSubline } from '../utils/reconPage';
+import { splitRecon, reconLedger, reconSubline, isReconCar, stockHeadingKeys } from '../utils/reconPage';
 import { reconCopy } from '../config/reconPageCopy';
 import FitName from '../components/ui/FitName';
 
@@ -272,6 +272,8 @@ function ReconCarCard({ car, num, onClick, refSlug, copy }) {
   const imgs = Array.isArray(car.images) ? car.images.filter(Boolean) : [];
   const L = reconLedger(car);
   const none = <span className="rc-none">{copy.notStated}</span>;
+  // A used car has no auction grade and no import origin: a dash, never "not stated" (that reads as hidden).
+  const na = isReconCar(car) ? none : <span className="rc-none">{copy.notApplicable}</span>;
   return (
     <Link to={`/showroom/${car.slug || car.id}${refSlug ? `?ref=${encodeURIComponent(refSlug)}` : ''}`} {...carWarmProps(car)} onClick={onClick} className="rc-row">
       <div className="rc-ph">
@@ -284,9 +286,9 @@ function ReconCarCard({ car, num, onClick, refSlug, copy }) {
       </div>
       <p className="rc-name">{[car.year, car.brand, car.model, car.variant].filter(Boolean).join(' ')}{reconSubline(car) && <span>{reconSubline(car)}</span>}</p>
       <div className="rc-led">
-        <div className="rc-g"><span>{copy.colGrade}</span><b>{L.grade || none}</b>{L.interior && <i>{copy.interior} {L.interior}</i>}</div>
+        <div className="rc-g"><span>{copy.colGrade}</span><b>{L.grade || na}</b>{L.interior && <i>{copy.interior} {L.interior}</i>}</div>
         <div><span>{copy.colMileage}</span><b>{L.mileage ? <>{fmt(L.mileage)}<small> km</small></> : none}</b></div>
-        <div><span>{copy.colOrigin}</span><b>{L.origin || none}</b></div>
+        <div><span>{copy.colOrigin}</span><b>{L.origin || na}</b></div>
       </div>
       <div className="rc-pr">
         <div>
@@ -996,6 +998,7 @@ export default function SalesmanProfilePage() {
   const reconCars = reconSplit.recon;
   const plainCars = reconSplit.other;
   const rcCopy = reconCopy('en');
+  const rcHead = stockHeadingKeys(reconCars);
   const showBrandTabs = !lockedBrand && pageBrands.length > 1;
   // All brands on show: one block per brand, in the seller's order.
   const brandBlocks = !pickedBrand && pageBrands.length > 1
@@ -1372,9 +1375,9 @@ export default function SalesmanProfilePage() {
 
   // The cars grid and the calculator, as values so a Premium page can order them (PAGE-SITE 2).
   const reconBlock = reconCars.length > 0 && (
-    <section className="rc" aria-label={rcCopy.stockTitle} id="ap-recon">
-      <p className="rc-eyebrow">{rcCopy.stockEyebrow} <span>{reconCars.length}</span></p>
-      <h3 className="rc-title">{rcCopy.stockTitle}</h3>
+    <section className="rc" aria-label={rcCopy[rcHead.title]} id="ap-recon">
+      <p className="rc-eyebrow">{rcCopy[rcHead.eyebrow]} <span>{reconCars.length}</span></p>
+      <h3 className="rc-title">{rcCopy[rcHead.title]}</h3>
       <p className="rc-sub">{rcCopy.claim(firstName)}</p>
       <div className="rc-list">
         {reconCars.map((car) => (
@@ -1391,7 +1394,7 @@ export default function SalesmanProfilePage() {
   );
   const carsSec = (
     <>
-              {/* RECON-STYLE: the recon stock comes FIRST on a Recon page, then any other cars under it. */}
+              {/* RECON-STYLE: the stock (recon + used, USED-RECON) comes FIRST on a Recon page, then any other cars under it. */}
               {reconOn && reconBlock}
               {(!reconOn || plainCars.length > 0) && <>
               <div className="ap-sec" id="ap-cars">

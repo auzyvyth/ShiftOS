@@ -21,10 +21,11 @@ const T = '2026-11-25';
   const { startSiteFor } = await import('../src/utils/pageSite.js');
   is('start look: Proton advisor = showroom', startSiteFor('Proton').heroStart, 'showroom');
   is('start look: advisor gets the advisor order', cleanSite(startSiteFor('Perodua')).order, ADVISOR_ORDER);
-  is('start look: no brand = business card', startSiteFor(null).heroStart, 'card');
-  is('start look: unknown brand = business card', startSiteFor('Ferrari').heroStart, 'card');
-  is('start look: card keeps the default order', cleanSite(startSiteFor(null)).order, cleanSite(null).order);
-  is('start look: card survives cleaning', cleanSite(startSiteFor('')).heroStart, 'card');
+  is('start look: no brand = recon style', startSiteFor(null).style, 'recon');
+  is('start look: unknown brand = recon style', startSiteFor('Ferrari').style, 'recon');
+  is('start look: non-advisor keeps the default order', cleanSite(startSiteFor(null)).order, cleanSite(null).order);
+  is('start look: recon survives cleaning', cleanSite(startSiteFor('')).style, 'recon');
+  is('start look: advisor is not recon style', 'style' in cleanSite(startSiteFor('Proton')), false);
 }
 is('garbage cleans to the default', cleanSite('x'), cleanSite(null));
 // RECON-PAGE: the Page style. Standard is the default and is never written; only 'recon' is kept.

@@ -97,14 +97,14 @@ export const ADVISOR_ORDER = ['models', 'cars', 'promos', 'delivery', 'book', 'c
 export const HERO_STARTS = ['showroom', 'card'];
 export const advisorStartSite = () => ({ v: SITE_VERSION, order: [...ADVISOR_ORDER], heroStart: 'showroom' });
 // START-LOOK (owner, 2026-12-11): every NEW Premium page starts on a finished look. A brand advisor gets the Showroom
-// (above); everyone else (broker, used, recon, private) gets the Business card: their round photo + the ring of their
-// see-through cars, which needs nothing a new seller does not already have (the Showroom falls back to Big photo
-// without a see-through car, and Big photo is one big initial letter until they cut out a photo of themselves).
-// Default section order; only the hero start differs. Stamped once, never over a saved look (src/lib/startLook.js and
-// the create-salesman edge function, which keeps a copy of both looks).
+// (above). Everyone else (broker, used, recon, private) gets the Recon style: their own car photo big at the top and
+// their recon + used cars as one ruled list (USED-RECON, reconPage.js). It needs only ordinary car photos; the Business
+// card's ring and the Showroom need see-through ones, which a used-car seller does not have (faridcepromas: an empty
+// band). Stamped once, never over a saved look (src/lib/startLook.js and the create-salesman edge function, which
+// keeps a copy of both looks).
 const isAdvisorBrand = (b) => NEW_CAR_BRANDS.includes(b);
-export const cardStartSite = () => ({ v: SITE_VERSION, heroStart: 'card' });
-export const startSiteFor = (newCarBrand) => (isAdvisorBrand(newCarBrand) ? advisorStartSite() : cardStartSite());
+export const stockStartSite = () => ({ v: SITE_VERSION, style: 'recon' });
+export const startSiteFor = (newCarBrand) => (isAdvisorBrand(newCarBrand) ? advisorStartSite() : stockStartSite());
 
 export const EMPTY_SITE = { v: SITE_VERSION, order: [...SITE_SECTIONS], off: [], promos: [], notes: [], delivery: { base: '', items: [] },
   handover: [], steps: [], faq: [], ranks: [], rankTitle: '', best: '' };

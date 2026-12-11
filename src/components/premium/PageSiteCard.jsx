@@ -143,7 +143,7 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
       {/* RECON-STYLE (owner, 2026-12-04): Standard | Recon. Saves on tap; the preview is the real page. */}
       <div style={card}>
         <p style={h}>{t("pageSite.pageStyle", { defaultValue: "Page style" })}</p>
-        <p style={hint}>{t("pageSite.pageStyleHint", { defaultValue: "Recon puts your own car photo at the top, shows your name and number proof first, and lists recon cars as a ruled sheet with grade, mileage and origin." })}</p>
+        <p style={hint}>{t("pageSite.pageStyleHint", { defaultValue: "Recon puts your own car photo at the top, shows your name and number proof first, and lists your recon and used cars as one ruled sheet with grade, mileage and origin." })}</p>
         <div role="radiogroup" aria-label={t("pageSite.pageStyle", { defaultValue: "Page style" })} style={{ display: 'flex', gap: 4, padding: 4, background: PD.raised, borderRadius: PD.radius.pill, maxWidth: 360 }}>
           {[['standard', t("pageSite.styleStandard", { defaultValue: "Standard" })], ['recon', t("pageSite.styleRecon", { defaultValue: "Recon" })], ['profile', t("pageSite.styleProfile", { defaultValue: "Profile" })]].map(([m, label]) => {
             const picked = (draft.style === 'recon' || draft.style === 'profile' ? draft.style : 'standard') === m;

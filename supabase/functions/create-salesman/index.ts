@@ -559,12 +559,12 @@ serve(async (req) => {
 
     // START-LOOK (owner, 2026-12-11): the page starts on a finished look, the same one a self-signup gets
     // (src/utils/pageSite.js startSiteFor): a brand advisor = the Showroom + the advisor section order,
-    // everyone else = the Business card. Only when nothing is saved (a takeover keeps any look). A Lite page
+    // everyone else = the Recon style (their own car photo on top, recon + used cars as one list). Only when nothing is saved (a takeover keeps any look). A Lite page
     // ignores it until the seller goes Premium. Never fails the account.
     try {
       const start = newCarBrand && NEW_CAR_BRANDS.includes(newCarBrand)
         ? { v: 1, order: ["models", "cars", "promos", "delivery", "book", "calculator", "handover", "steps", "faq"], heroStart: "showroom" }
-        : { v: 1, heroStart: "card" };
+        : { v: 1, style: "recon" };
       await adminClient.from("profiles").update({ page_site: start }).eq("id", newUserId).is("page_site", null);
     } catch (e) {
       console.error("[create-salesman] start look failed:", e);

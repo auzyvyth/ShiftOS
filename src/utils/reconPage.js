@@ -8,11 +8,31 @@ export function isReconCar(car) {
 
 const clean = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
-// Splits a list into recon cars and the rest, keeping each list's order.
+// USED-RECON (owner, 2026-12-11: "recon and used car is basically the same, tie them together"): a used car is any
+// pre-owned car that is not recon. A new car, and a brand advisor's model card, is neither.
+export function isUsedCar(car) {
+  if (!car || isReconCar(car)) return false;
+  if (car.is_model_card || car.new_car_model_id) return false;
+  return String(car.condition || '').toLowerCase() !== 'new';
+}
+
+// One stock group on a Recon page: recon AND used cars.
+export const isStockCar = (car) => isReconCar(car) || isUsedCar(car);
+
+// Splits a list into the stock group (recon + used) and the rest (new cars, model cards), keeping each list's order.
 export function splitRecon(cars) {
   const recon = [], other = [];
-  for (const c of cars || []) (isReconCar(c) ? recon : other).push(c);
+  for (const c of cars || []) (isStockCar(c) ? recon : other).push(c);
   return { recon, other };
+}
+
+// The stock group's heading follows what is in it: only recon keeps the auction-sheet title; any used car in it
+// says what both are. Keys into RECON_COPY.
+export function stockHeadingKeys(cars) {
+  const list = cars || [];
+  const recon = list.some(isReconCar), used = list.some(isUsedCar);
+  if (recon && !used) return { eyebrow: 'stockEyebrow', title: 'stockTitle' };
+  return { eyebrow: recon ? 'stockEyebrowMixed' : 'stockEyebrowUsed', title: 'stockTitleUsed' };
 }
 
 // The three ledger cells of one car. A missing value is null, never a guess.

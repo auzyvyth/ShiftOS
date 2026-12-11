@@ -1,5 +1,5 @@
 // RECON-PAGE P0 rules. Run: npm run test:reconpage
-import { isReconCar, splitRecon, reconLedger, showReconLedger, reconSubline } from '../src/utils/reconPage.js';
+import { isReconCar, isUsedCar, isStockCar, stockHeadingKeys, splitRecon, reconLedger, showReconLedger, reconSubline } from '../src/utils/reconPage.js';
 import { reconCopy, RECON_COPY } from '../src/config/reconPageCopy.js';
 
 let pass = 0, fail = 0;
@@ -13,9 +13,21 @@ eq('condition recon', isReconCar({ condition: 'Recon' }), true);
 eq('used is not recon', isReconCar({ condition: 'used', is_recon: false }), false);
 eq('null car', isReconCar(null), false);
 
-const s = splitRecon([{ id: 1, is_recon: true }, { id: 2 }, { id: 3, condition: 'recon' }]);
-eq('split recon', s.recon.map((c) => c.id), [1, 3]);
-eq('split other', s.other.map((c) => c.id), [2]);
+const s = splitRecon([{ id: 1, is_recon: true }, { id: 2, condition: 'new' }, { id: 3, condition: 'recon' }, { id: 4, condition: 'used' }, { id: 5, is_model_card: true }, { id: 6, new_car_model_id: 'x' }]);
+eq('split stock = recon + used', s.recon.map((c) => c.id), [1, 3, 4]);
+eq('split other = new + model cards', s.other.map((c) => c.id), [2, 5, 6]);
+// USED-RECON: recon and used are one stock group.
+eq('used is used', isUsedCar({ condition: 'used' }), true);
+eq('blank condition counts as used', isUsedCar({}), true);
+eq('recon is not used', isUsedCar({ condition: 'recon' }), false);
+eq('new is not used', isUsedCar({ condition: 'new' }), false);
+eq('model card is not used', isUsedCar({ is_model_card: true }), false);
+eq('stock: used', isStockCar({ condition: 'used' }), true);
+eq('stock: new', isStockCar({ condition: 'new' }), false);
+eq('heading: only recon keeps auction title', stockHeadingKeys([{ condition: 'recon' }]), { eyebrow: 'stockEyebrow', title: 'stockTitle' });
+eq('heading: only used', stockHeadingKeys([{ condition: 'used' }]), { eyebrow: 'stockEyebrowUsed', title: 'stockTitleUsed' });
+eq('heading: mixed', stockHeadingKeys([{ condition: 'used' }, { is_recon: true }]), { eyebrow: 'stockEyebrowMixed', title: 'stockTitleUsed' });
+for (const k of ['stockEyebrowUsed', 'stockEyebrowMixed', 'stockTitleUsed', 'notApplicable']) for (const l of ['en', 'ms']) eq(`copy ${l} ${k}`, typeof RECON_COPY[l][k], 'string');
 eq('split empty', splitRecon(undefined), { recon: [], other: [] });
 
 eq('ledger full', reconLedger({ auction_grade: ' 4.5 ', interior_grade: 'B', mileage: '38200.4', import_country: 'Japan' }),
