@@ -57,7 +57,7 @@ export const LANG_KEY = "xd_for_salesmen_lang";
 export const CANON = "https://drevo.my/for-salesmen";
 // Bump when the copy changes: it feeds dateModified (webpageLd) and the
 // "last reviewed" line, a freshness signal search and AI answers both read.
-export const REVIEWED_ISO = "2026-10-30";
+export const REVIEWED_ISO = "2026-12-10";
 // Drevo's own example Salesman Premium page, linked so agents and crawlers can
 // see the product rather than a mock-up. Must stay an active account with cars.
 export const EXAMPLE_PAGE = { url: "https://drevo.my/s/premiummotors", path: "/s/premiummotors", label: "drevo.my/s/premiummotors" };
@@ -278,13 +278,67 @@ const EN = {
   // compare, features) are what the crawler render reads (api/og.js); the
   // SPA no longer prints them.
   short: {
-    painKicker: "Sound familiar?",
+    painKicker: "Has this happened to you?",
     pains: [
-      "Working out the loan by hand every time a buyer asks.",
-      "Retyping the instalment poster for every car.",
-      "A viewer wants a different deposit, and the live waits while you redo it.",
+      "A buyer messaged on WhatsApp last night. By morning, the reply is forgotten.",
+      "A viewer asks, \"What's the monthly with an RM5k deposit?\" The calculator is still opening and the viewer has moved on.",
+      "Testimonial screenshots go out one by one, and the next buyer asks the same question.",
     ],
-    painFix: "Now: one tap, every number ready.",
+    painFix: "The fix for each is below.",
+    // Owner's pain-first angles (2026-12-10): one block per main feature, the
+    // seller's own chore as the headline, the feature as the way out. Words in
+    // the owner's voice (docs/VOICE.md). Mockups are labelled samples.
+    angles: {
+      items: [
+        {
+          key: "page",
+          title: "Tired of sending testimonial screenshots one by one?",
+          body: [
+            "One link is enough. Your cars, buyer reviews and sold cars are all in one place. Put it in your TikTok bio, or send it to anyone who asks.",
+            "A sold car shows only the car and the month. The price and the buyer's name are never shown.",
+          ],
+          tag: "Reviews and sold cars: Premium",
+          cta: "Make your page free",
+        },
+        {
+          key: "followup",
+          title: "A buyer has messaged. You remember only tomorrow.",
+          body: [
+            "Buyers from WhatsApp, chat and bookings arrive in one place. Each morning, the list of people to contact today is ready. Anyone silent for a week is marked red.",
+            "Past buyers are kept too. When their road tax or insurance is nearly due, you get a reminder. Your next sale may come from someone who already trusts you.",
+          ],
+          tag: "Premium",
+          cta: "Try Premium free for 7 days",
+        },
+        {
+          key: "live",
+          title: "A viewer asks, \"How much a month?\" Don't keep them waiting.",
+          body: [
+            "Change the deposit and every instalment is recalculated at once. When a viewer mentions their salary, the cars that fit appear straight away (Premium). There is no need to retype a poster for each car.",
+            `Want to post a loan calculation image? It comes with your own name on it. Lite includes ${LITE_POSTERS} cars a month, free.`,
+          ],
+          tag: "Estimates only. The bank decides.",
+          cta: "Go live free",
+        },
+      ],
+      close: "Free for a week, no card needed. If anything doesn't work, tell us on WhatsApp and we'll fix it.",
+      mock: {
+        sample: "Sample, not a real seller",
+        review: "Easy to deal with. The car was as shown.",
+        sold: "Sold",
+        today: "Today",
+        rows: [
+          { who: "Aiman", car: "Myvi", why: "Not replied yet" },
+          { who: "Siti", car: "Saga", why: "Silent 8 days", hot: true },
+          { who: "Kumar", car: "Vios", why: "Insurance due in 12 days" },
+        ],
+        comment: "Deposit RM5k, how much a month?",
+        carName: "Sample car",
+        loan: "Loan",
+        years: "years",
+        note: "Estimate at 6.5% EIR. The bank decides.",
+      },
+    },
     getKicker: "What you get, free",
     poster: {
       title: "A loan poster in seconds.",
@@ -631,13 +685,64 @@ const MS = {
   },
 
   short: {
-    painKicker: "Bunyi macam anda?",
+    painKicker: "Pernah jadi begini?",
     pains: [
-      "Kira loan manual setiap kali customer tanya.",
-      "Taip semula poster ansuran untuk setiap kereta.",
-      "Penonton minta deposit lain, live tunggu anda kira semula.",
+      "Pembeli hantar mesej di WhatsApp malam tadi. Pagi ini terlupa balas.",
+      "Penonton tanya, \"Deposit RM5k, berapa sebulan?\" Kalkulator masih dibuka, penonton sudah pergi.",
+      "Gambar testimoni dihantar satu demi satu, dan pembeli seterusnya tanya soalan yang sama.",
     ],
-    painFix: "Sekarang: satu tap, semua nombor siap.",
+    painFix: "Penyelesaiannya ada di bawah.",
+    angles: {
+      items: [
+        {
+          key: "page",
+          title: "Penat hantar gambar testimoni satu demi satu?",
+          body: [
+            "Cukup satu link. Semua kereta, ulasan pembeli dan kereta yang sudah terjual ada di situ. Letak di bio TikTok, atau hantar kepada sesiapa yang tanya.",
+            "Kereta terjual hanya tunjuk kereta dan bulan jualan. Harga dan nama pembeli tidak pernah ditunjuk.",
+          ],
+          tag: "Ulasan dan kereta terjual: Premium",
+          cta: "Buat page percuma",
+        },
+        {
+          key: "followup",
+          title: "Pembeli sudah hantar mesej. Esok baru teringat untuk balas.",
+          body: [
+            "Pembeli daripada WhatsApp, chat dan tempahan masuk ke satu tempat. Setiap pagi, senarai orang untuk dihubungi sudah siap. Pembeli yang senyap seminggu ditandakan merah.",
+            "Pembeli lama turut ada. Bila road tax atau insurans hampir tamat, ada peringatan. Jualan seterusnya mungkin datang daripada pelanggan yang sudah percaya.",
+          ],
+          tag: "Premium",
+          cta: "Cuba Premium percuma 7 hari",
+        },
+        {
+          key: "live",
+          title: "Penonton tanya, \"Berapa sebulan?\" Jangan biar dia tunggu.",
+          body: [
+            "Tukar deposit, semua ansuran dikira semula serta-merta. Bila penonton sebut gaji, kereta yang sesuai terus nampak (Premium). Poster tidak perlu ditaip semula untuk setiap kereta.",
+            `Mahu post gambar kiraan loan? Siap dengan nama sendiri. Lite beri ${LITE_POSTERS} kereta sebulan, percuma.`,
+          ],
+          tag: "Anggaran sahaja. Bank yang tentukan.",
+          cta: "Mula live percuma",
+        },
+      ],
+      close: "Percuma seminggu, tanpa kad. Kalau ada yang tidak jalan, beritahu di WhatsApp dan kami baiki.",
+      mock: {
+        sample: "Contoh, bukan seller sebenar",
+        review: "Senang berurusan. Kereta sama seperti gambar.",
+        sold: "Terjual",
+        today: "Hari ini",
+        rows: [
+          { who: "Aiman", car: "Myvi", why: "Belum dibalas" },
+          { who: "Siti", car: "Saga", why: "Senyap 8 hari", hot: true },
+          { who: "Kumar", car: "Vios", why: "Insurans tamat 12 hari lagi" },
+        ],
+        comment: "Deposit RM5k, berapa sebulan?",
+        carName: "Contoh kereta",
+        loan: "Loan",
+        years: "tahun",
+        note: "Anggaran pada 6.5% EIR. Bank yang tentukan.",
+      },
+    },
     getKicker: "Apa anda dapat, percuma",
     poster: {
       title: "Poster loan dalam beberapa saat.",

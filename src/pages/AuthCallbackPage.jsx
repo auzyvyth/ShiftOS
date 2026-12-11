@@ -105,10 +105,13 @@ export default function AuthCallbackPage() {
         const meta = session.user?.user_metadata || {};
         const obAcct = meta.account_type || sessionStorage.getItem('ob_account_type');
         const obPlan = meta.tier || sessionStorage.getItem('ob_plan_slug');
+        // SIGNUP-1: a new Google account is a BUYER now (handle_new_user), so a
+        // buyer who came here from a seller signup counts too, or a Google
+        // salesman/dealer signup would land on /account.
         const unonboardedStub =
-          profile.onboarding_complete === false &&
+          profile.onboarding_complete !== true &&
           !profile.subdomain &&
-          ['dealer', 'owner', 'salesman'].includes(profile.role);
+          ['dealer', 'owner', 'salesman', 'buyer'].includes(profile.role);
         if (unonboardedStub && (obAcct === 'salesman' || obAcct === 'dealer')) {
           sessionStorage.removeItem('ob_plan_slug');
           sessionStorage.removeItem('ob_account_type');
