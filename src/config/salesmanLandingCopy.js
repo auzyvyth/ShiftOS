@@ -69,7 +69,7 @@ export const SEO_KEYWORDS = [
   "car loan calculator Malaysia", "car salesman CRM Malaysia", "TikTok live car salesman",
   // Independent agents' tool searches (owner, 2026-10-30). Kept word for word,
   // typo included ("untk"): the FAQ answers carry the readable versions.
-  "create free car catalog link", "web page untk ejen kereta", "used car dms free Malaysia",
+  "create free car catalog link", "web page untk ejen kereta",
   "aplikasi urus stok kereta secondhand", "cara buat digital showroom recon car",
   "free online inventory tracker for car salesmen", "cheaper alternative to Mudah for car agents",
   "free vehicle listing page for solo agents", "how to share car stock without listing fees",
@@ -401,8 +401,8 @@ const EN = {
       // New copy says Drevo (BRAND-1). No claims about Mudah's prices.
       { q: "What is the best free inventory app for independent car dealers in Malaysia?",
         a: `For a solo agent or a small independent dealer, Drevo Salesman Lite is a free online inventory tracker for car salesmen. Add up to ${LITE_CAP} cars with photos, price and specs, mark each one available, reserved or sold, and every car shows on your own page and the Drevo marketplace. It costs RM0 with no time limit. Premium raises the cap to ${PREMIUM_CAP} cars.` },
-      { q: "Is there a free used car dealer management system with no trial limit?",
-        a: `Yes, for solo agents. Drevo Salesman Lite is a free used car DMS for Malaysia with no trial and no end date, up to ${LITE_CAP} cars: your stock, a page that shows it, and a lead list for every buyer who contacts you. It is not a full dealership system with stock costing and team accounts; dealerships have their own plans.` },
+      { q: "Is there a free app for car salesmen with no trial limit?",
+        a: `Yes. Drevo Salesman Lite is free with no trial and no end date, up to ${LITE_CAP} cars: a page of your own with your cars, a place on the Drevo marketplace, and a lead list for every buyer who contacts you. It is a selling tool for one salesman, not a dealer management system: there is no stock costing and no team accounts. Dealerships use DrevoOS, which has its own plans.` },
       { q: "How do I create a custom landing page for my used car inventory?",
         a: "Sign up for Drevo Salesman Lite and add your cars. You get a ready page with a link ending in /s/yourname: every car with photos, price and a contact button. That is your free car catalog link for your TikTok or Instagram bio, WhatsApp and Facebook groups. It is an ad-free personal car showroom link: only your cars, no ads and no other agents' cars. It works the same as a digital showroom for recon cars. No website, hosting or design work." },
       { q: "How do I share car stock without listing fees?",
@@ -745,8 +745,8 @@ const MS = {
       // Same seven questions as the English list, in the searcher's own BM.
       { q: "Apa aplikasi urus stok kereta secondhand percuma untuk ejen bebas?",
         a: `Untuk ejen solo atau dealer kecil, Drevo Salesman Lite ialah aplikasi urus stok kereta secondhand yang percuma. Masukkan sampai ${LITE_CAP} kereta dengan gambar, harga dan spec, tanda setiap satu available, reserved atau sold, dan setiap kereta keluar di page anda sendiri dan marketplace Drevo. RM0, tiada had masa. Premium naikkan had ke ${PREMIUM_CAP} kereta.` },
-      { q: "Ada sistem DMS kereta terpakai percuma tanpa had trial?",
-        a: `Ada, untuk ejen solo. Drevo Salesman Lite ialah DMS kereta terpakai percuma di Malaysia, tiada trial dan tiada tarikh tamat, sampai ${LITE_CAP} kereta: stok anda, page yang tunjuk stok tu, dan senarai lead untuk setiap pembeli yang hubungi anda. Ia bukan sistem penuh untuk dealership (tiada kos stok atau akaun team); dealership ada pelan sendiri.` },
+      { q: "Ada app percuma untuk salesman kereta tanpa had trial?",
+        a: `Ada. Drevo Salesman Lite percuma, tiada trial dan tiada tarikh tamat, sampai ${LITE_CAP} kereta: page sendiri dengan kereta anda, tempat di marketplace Drevo, dan senarai lead untuk setiap pembeli yang hubungi anda. Ia alat menjual untuk seorang salesman, bukan sistem pengurusan dealer: tiada kos stok dan tiada akaun team. Dealership guna DrevoOS, yang ada pelan sendiri.` },
       { q: "Cara buat digital showroom recon car atau web page untuk ejen kereta?",
         a: "Daftar Drevo Salesman Lite dan masukkan kereta anda. Anda terus dapat page siap dengan link yang berakhir /s/namaanda: setiap kereta dengan gambar, harga dan butang contact. Itulah digital showroom anda, untuk recon car atau kereta terpakai, dan link katalog kereta percuma untuk bio TikTok, Instagram, WhatsApp dan group Facebook. Page ni hanya ada kereta anda: tiada iklan dan tiada kereta ejen lain. Tak perlu website, hosting atau design." },
       { q: "Macam mana nak share stok kereta tanpa bayar listing?",

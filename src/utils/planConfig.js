@@ -34,6 +34,7 @@ export const PLAN_CONFIG = {
     standardYearlyPrice: 490,
     // "Done for you" (owner, 2026-11-03): Premium plus the owner setting the seller up by
     // hand. Not a separate plan in the DB: it is a Premium payment of this amount.
+    // ONE-TIME setup fee (owner, 2026-12-11), then Premium at `price` a month like anyone else.
     doneForYouPrice: 99,
     doneForYouCars: 10,
     // Pro = auto-post to Facebook / Instagram / TikTok (IDEA-34). PLACEHOLDER price (owner, 2026-11-28): the

@@ -243,7 +243,9 @@ export default function SalesmanLiteLanding() {
               {s.pains.map((line, i) => {
                 const Icon = PAIN_ICONS[i] || XIcon;
                 return (
-                  <motion.div key={line} className="sll-pain" variants={fadeUp}>
+                  // Key by position, never by the words: a language switch gave new keys, the new cards
+                  // mounted "hidden" after the one-shot reveal had fired, and the section went blank.
+                  <motion.div key={i} className="sll-pain" variants={fadeUp}>
                     <div className="sll-pain-ic"><Icon size={18} /></div>
                     <p>{line}</p>
                   </motion.div>
