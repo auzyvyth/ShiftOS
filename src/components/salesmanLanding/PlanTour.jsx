@@ -43,10 +43,14 @@ const SHOTS = {
 const PLAN_ORDER = {
   lite: { keys: ["liteLeads"], to: "/salesman-onboarding/lite" },
   premium: {
-    keys: ["dashboard", "assistant", "listings", "chat", "premiumLeads", "inbox", "sold", "analytics", "loans", "outreach"],
+    keys: ["dashboard", "assistant", "premiumLeads", "chat", "listings", "inbox", "sold", "analytics", "loans", "outreach"],
     to: "/salesman-onboarding/premium",
   },
 };
+
+// The first few tabs show; the rest open behind one button (audit 2026-12-11:
+// ten screenshots were a third of the whole page).
+const SHOWN = 4;
 
 const DESKTOP_MQ = "(min-width: 861px)";
 const MOBILE_X = 11;
@@ -110,6 +114,7 @@ export default function PlanTour({ copy, lang = "ms", ctaHref, ctaLabel, onCtaCl
   const [plan, setPlan] = useState("premium");
   const [geo, setGeo] = useState({ w: 0, h: 0, d: "", pads: [] });
   const [lit, setLit] = useState(0);
+  const [all, setAll] = useState(false);
   const flowRef = useRef(null);
   const secRefs = useRef([]);
   const shotRefs = useRef([]);
@@ -119,7 +124,8 @@ export default function PlanTour({ copy, lang = "ms", ctaHref, ctaLabel, onCtaCl
   const cfg = {
     ...copy.plans[plan],
     to: order.to,
-    sections: order.keys.map((key) => ({
+    hidden: Math.max(0, order.keys.length - SHOWN),
+    sections: (all ? order.keys : order.keys.slice(0, SHOWN)).map((key) => ({
       key, img: `/for-salesmen/tour-${SHOTS[key]}-${lang}.webp`, w: SHOT_W, h: SHOT_H, ...copy.sections[key],
     })),
   };
@@ -167,7 +173,7 @@ export default function PlanTour({ copy, lang = "ms", ctaHref, ctaLabel, onCtaCl
     const ro = new ResizeObserver(measure);
     if (flowRef.current) ro.observe(flowRef.current);
     return () => ro.disconnect();
-  }, [measure, plan]);
+  }, [measure, plan, all]);
 
   const { scrollYProgress } = useScroll({ target: flowRef, offset: ["start 70%", "end 70%"] });
   const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 });
@@ -199,7 +205,7 @@ export default function PlanTour({ copy, lang = "ms", ctaHref, ctaLabel, onCtaCl
               type="button"
               className={`pt-toggle-btn${plan === k ? " is-on" : ""}`}
               aria-pressed={plan === k}
-              onClick={() => { setPlan(k); setLit(0); }}
+              onClick={() => { setPlan(k); setLit(0); setAll(false); }}
             >
               {p.label} <span>{p.price}</span>
             </button>
@@ -208,7 +214,7 @@ export default function PlanTour({ copy, lang = "ms", ctaHref, ctaLabel, onCtaCl
         {plan === "premium" && (
           <p className="pt-plus">
             {copy.plus}{" "}
-            <button type="button" onClick={() => setPlan("lite")}>{copy.seeLite}</button>
+            <button type="button" onClick={() => { setPlan("lite"); setAll(false); }}>{copy.seeLite}</button>
           </p>
         )}
       </div>
@@ -247,6 +253,13 @@ export default function PlanTour({ copy, lang = "ms", ctaHref, ctaLabel, onCtaCl
                 </article>
               ))}
 
+              {cfg.hidden > 0 && (
+                <div className="pt-more-row">
+                  <button type="button" className="pt-more" onClick={() => setAll((v) => !v)} aria-expanded={all}>
+                    {all ? copy.less : copy.more.replace("{n}", cfg.hidden)}
+                  </button>
+                </div>
+              )}
               <div className="pt-end">
                 {ctaHref
                   ? <a href={ctaHref} target="_blank" rel="noopener noreferrer" className="pt-cta" onClick={onCtaClick}>{ctaLabel}</a>
@@ -261,10 +274,10 @@ export default function PlanTour({ copy, lang = "ms", ctaHref, ctaLabel, onCtaCl
 }
 
 const CSS = `
-  .pt { background: #0a0a0a; color: #fff; padding: 72px 0 48px; }
+  .pt { background: #0a0a0a; color: #fff; padding: 74px 0 56px; }
   .pt-wrap { max-width: 1080px; margin: 0 auto; padding: 0 22px; }
   .pt-kicker { text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #f87171; margin: 0 0 12px; }
-  .pt-h2 { text-align: center; font-size: clamp(28px, 4.5vw, 44px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; margin: 0 0 28px; color: #fff; }
+  .pt-h2 { text-align: center; font-size: clamp(28px, 3.6vw, 38px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; margin: 0 0 28px; color: #fff; }
   .pt-toggle { display: flex; width: max-content; max-width: 100%; margin: 0 auto; padding: 4px; gap: 4px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); }
   .pt-toggle-btn { font-family: inherit; font-size: 15px; font-weight: 700; color: rgba(255,255,255,0.6); background: none; border: none; border-radius: 9px; padding: 12px 28px; min-height: 44px; cursor: pointer; transition: background .15s, color .15s; }
   .pt-toggle-btn span { font-size: 12px; font-weight: 600; margin-left: 6px; color: rgba(255,255,255,0.4); }
@@ -295,12 +308,16 @@ const CSS = `
   .pt-shot-empty { aspect-ratio: 4 / 5; border-radius: 12px; border: 1.5px dashed rgba(255,255,255,0.18); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 13px; color: rgba(255,255,255,0.4); }
   .pt-shot-empty span { font-size: 16px; font-weight: 700; color: rgba(255,255,255,0.7); }
 
-  .pt-end { position: relative; z-index: 1; display: flex; justify-content: center; padding: 40px 0 24px; }
+  .pt-end { position: relative; z-index: 1; display: flex; justify-content: center; padding: 28px 0 8px; }
+  .pt-more-row { position: relative; z-index: 1; display: flex; justify-content: center; padding-top: 24px; }
+  .pt-more { min-height: 44px; padding: 10px 20px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.25); background: transparent; color: #fff; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .pt-more:hover { border-color: #fff; }
   .pt-cta { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: #fff; background: #dc2626; padding: 16px 32px; border-radius: 10px; text-decoration: none; transition: background .15s, transform .15s; }
   .pt-cta:hover { background: #b91c1c; transform: translateY(-1px); }
 
   @media (max-width: 860px) {
-    .pt { padding: 48px 0 32px; }
+    .pt { padding: 56px 0 40px; }
+    .pt-more-row { justify-content: flex-start; }
     .pt-flow { padding-left: 32px; padding-top: 32px; }
     .pt-sec { grid-template-columns: 1fr; gap: 28px; padding: 32px 0; }
     .pt-sec-flip .pt-copy, .pt-sec-flip .pt-shot { order: 0; }
