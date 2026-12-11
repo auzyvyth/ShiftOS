@@ -35,6 +35,7 @@ import { useTranslation } from 'react-i18next';
 //   like_first          -> car_listings.id
 //   like_digest         -> car_listings.id (the most recently saved car)
 //   expiry_reminder     -> customers.id (insurance / road tax due, expiry-reminders cron)
+//   follow_up_due       -> leads.id (the seller's own follow-up date, CRM-FLOW-1 #7)
 // broadcast / platform_broadcast carry no ref_id and go nowhere — they are the
 // message, so they render as plain rows with no affordance.
 export const NOTIF_TARGETS = {
@@ -49,6 +50,7 @@ export const NOTIF_TARGETS = {
   like_first: "View likes",
   like_digest: "View likes",
   expiry_reminder: "View buyer",
+  follow_up_due: "View lead",
   // BROKER-2: handled in SalesmanPremium openNotif (Analytics commission card / Leads).
   broker_sale: "View commission",
   broker_paid: "View commission",

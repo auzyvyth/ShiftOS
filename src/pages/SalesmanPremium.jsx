@@ -2408,6 +2408,13 @@ export default function SalesmanPremium() {
  case "broker_lead":
  switchTab("leads");
  break;
+ // CRM-FLOW-1 #7: a follow-up date came due. ref_id = the lead.
+ case "follow_up_due": {
+ const fl = leads.find((l) => l.id === n.ref_id);
+ switchTab("leads");
+ if (fl) { setActiveLeadStage(fl.stage); triggerGlow([fl.id]); }
+ break;
+ }
  // ref_id is the customer: open the Sold tab's Customers pill on that buyer.
  case "expiry_reminder":
  navigate(`/salesman-premium/customers?c=${n.ref_id}`);

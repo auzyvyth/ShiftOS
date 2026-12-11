@@ -2087,7 +2087,9 @@
       "topCars": "Top cars",
       "allInAnalytics": "All in Analytics",
       "carMeta": "{{views}} views · {{taps}} taps",
-      "moreMissed": "+{{n}} more missed bookings"
+      "moreMissed": "+{{n}} more missed bookings",
+      "missedFu": "Missed follow-up",
+      "moreMissedFu": "+{{n}} more missed follow-ups"
     },
     "lst": {
       "noImages": "No images on this listing",
@@ -2900,7 +2902,9 @@
         "owned": "owned {{n}}y",
         "carAge": "{{year}} car · {{n}} yrs",
         "tradeUp": "Trade-up ready · {{reasons}}",
-        "carSold": "Car sold to another buyer"
+        "carSold": "Car sold to another buyer",
+        "followUpToday": "Follow-up due today",
+        "followUpMissed": "Follow-up missed · due {{when}}"
       }
     },
     "followUpRow": {

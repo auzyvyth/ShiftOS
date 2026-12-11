@@ -186,6 +186,7 @@ new to the database except a booking's Confirm (`appointments.status`); Keep it 
 | 15 jpj-refresh-parse | Mon 02:20 | loads it into `reg_car_month`; alerts you on failure |
 | 16 ask-viewing-outcomes | hourly :17, 01-13 | asks sellers how a past viewing went |
 | 17 notify-seller-unread | every 15 min | email sellers about unseen leads |
+| follow-up-due-push | :00/:15/:30/:45 | `notify_follow_ups_due()` (QUEUED, migration `20261211b`): a push + bell row (`follow_up_due`, ref = lead) to the seller when a follow-up date they set comes due with no contact since; only dates due in the last 35 min, one per lead per date |
 | like-digest | 04:00 daily | one push per seller: how many buyers saved their cars since the last digest (the first save on a car pushes at once, `notify_seller_on_like`) |
 | team-health-daily | 01:00 daily | `notify_team_health()`: one push per dealer when a linked salesman went inactive (14d+), never started, or has leads with no follow-up; repeats an issue at most weekly (`team_health_alerts`) |
 | ops-daily-checkup | 23:30 UTC daily (07:30 MYT) | `ops_daily_checkup()` (QUEUED, migration `20261128b`): one Telegram + phone push to the owner via `notify_ops`: failed jobs, failed server calls, app errors, DB memory hit + slowest query, new sign-ups / cars / leads, cars awaiting review. Counts only |
