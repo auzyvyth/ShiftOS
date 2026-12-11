@@ -3361,14 +3361,6 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
-- **IDEA-62: After a live, tell the seller which car the live was really about, then point them at a tool they have not used (owner 2026-12-11).**
-  The Live presenter (`src/components/live/LivePresenter.jsx`) records, per car, the time on screen and the taps on variant and colour chips. The
-  end-of-live report (already built, `liveMaths.js`) then names the top car ("#3 Proton X50 was on screen 14 min, Flora Green picked 6 times")
-  and offers one next step for it: make a loan poster, share it, post it. It suggests ONLY a tool the seller has not used yet (loan poster if
-  `loan_poster_uses` has none, etc.). All plans: it is code, no AI. Caveats: screen time measures the SELLER's choices, not buyer demand (viewers'
-  "#3" comments on TikTok cannot be read), so word it as "most shown", never "most wanted"; mix in the real buyer signal we do have (page
-  visits and WhatsApp taps by `car_id` during the live window). Counts only, never a viewer name (the screen may still be on stream). Lite's
-  4 posters a month still apply.
 - **IDEA-61: "This car is quiet. Want me to post it?" for the Pro plan (owner 2026-12-11), an add-on to IDEA-34 (Pro + post to socials).**
   The app spots an underperforming listing and asks the seller whether to post it to their own socials, asks a few follow-up questions
   (which photos, what to say, which networks), shows the finished post, and posts on the seller's yes. Notes: detection needs no AI, the

@@ -2188,7 +2188,10 @@ export default function SalesmanProfilePage() {
             // comes from salesman_has_full_page, so trials and dealer-linked reps get it all.
             basic={!!profile?.page_basic}
             // IDEA-32: only a standalone seller can invite (claim_referral).
-            canInvite={!profile?.dealer_id} />
+            canInvite={!profile?.dealer_id}
+            // IDEA-62: the report's "Make its loan poster" opens the seller's own panel.
+            // Standalone sellers only (the linked panel has no ?poster= yet).
+            panelPath={isOwner && !profile?.dealer_id ? (profile?.page_basic ? "/salesman-lite/listings" : "/salesman-premium/listings") : null} />
         </Suspense>
       )}
     </>

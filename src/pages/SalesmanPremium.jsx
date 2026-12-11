@@ -8,6 +8,7 @@ import { AreaChart, Area, ResponsiveContainer, Tooltip as RTooltip, XAxis } from
 import { Helmet } from "react-helmet";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useLeadParam } from "../hooks/useLeadParam";
+import { usePosterParam } from "../hooks/usePosterParam";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import ReferralCard from "../components/referral/ReferralCard";
@@ -602,6 +603,7 @@ export default function SalesmanPremium() {
  const [waModalMsg, setWaModalMessage] = useState("");
  const [drawerLeadId, setDrawerLeadId] = useState(null);
  useLeadParam(setDrawerLeadId); // WA-LINK-1: ?lead= from the Drevo link in WhatsApp
+ usePosterParam(myListings, setPosterCar); // IDEA-62: ?poster= from the Live report
  // Deal add-ons — attach a product from the salesman's own catalogue
  // (Listings > Add-ons, dealer_products) to this lead as a paid upsell,
  // tracked in deal_products. Distinct from included_services on a car

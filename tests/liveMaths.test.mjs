@@ -3,7 +3,8 @@
 import { salaryGuide, eirForTenure, liveReport, fmtRate, SALARY_SHARE, maxMonthlyFromPay, budgetMatches, budgetAll, netPrice, rebateNeedsAsk, rebateKey, carLabel,
   maxTenureYears, tenuresFor, savedRebates, myMonth, monthEnd, clampRateInput, depositToFit, rateWarning, eirCap, isLocalNew, LOCAL_NEW_EIR,
   dsrOf, DSR_TIGHT, tightCapFromPay, priceForMonthly, shortVariantNames, variantExtras, revealPick, viewerHandle, LADDER_MAX, HANDLE_MAX,
-  orderedBrands, brandGroups, walkOrder, moveBrand, moveBrandIds, moveCarIds, applyCarOrder, brandKey, brandFromParam } from '../src/utils/liveMaths.js';
+  orderedBrands, brandGroups, walkOrder, moveBrand, moveBrandIds, moveCarIds, applyCarOrder, brandKey, brandFromParam,
+  liveFocus, focusNextStep, FOCUS_MIN_MS } from '../src/utils/liveMaths.js';
 import { monthlyPayment } from '../src/utils/financing.js';
 import { motorPremium, insuranceRegion, NCD_TIERS, ncdLabel } from '../src/utils/motorInsurance.js';
 import { accentTheme, hexToRgb, contrastWithWhite, ACCENT_PRESETS, DEFAULT_ACCENT } from '../src/utils/liveAccent.js';
@@ -343,5 +344,28 @@ is('brand key: two words', brandKey(' Mercedes Benz '), 'mercedes-benz');
 is('brand link: finds the brand', brandFromParam(brl2, 'PROTON'), 'Proton');
 is('brand link: unknown = whole page', brandFromParam(brl2, 'bmw'), null);
 is('brand link: empty = whole page', brandFromParam(brl2, ''), null);
+
+// IDEA-62: the most-shown car after a live
+const fl = [
+  { id: 'a', year: 2023, brand: 'Proton', model: 'X50', slug: 'x50-a' },
+  { id: 'b', year: 2022, brand: 'Perodua', model: 'Myvi', slug: 'myvi-b' },
+];
+const fev = [
+  { event_type: 'minipage_card_click', car_id: 'b' }, { event_type: 'minipage_card_click', car_id: 'b' },
+  { event_type: 'whatsapp_click', car_id: 'b' }, { event_type: 'minipage_card_click', car_id: 'a' },
+  { event_type: 'minipage_view', car_id: null },
+];
+const fo = liveFocus({ screenMs: new Map([['a', 5 * 60000], ['b', 14 * 60000 + 20000]]), picks: { b: { variants: 3, colours: 2 } }, events: fev, listings: fl });
+is('focus: longest on screen wins', [fo.id, fo.n, fo.minutes], ['b', 2, 14]);
+is('focus: buyer taps on that car only', [fo.pageTaps, fo.waTaps], [2, 1]);
+is('focus: chip picks carried', [fo.variantPicks, fo.colourPicks], [3, 2]);
+is('focus: slug for the share link', fo.slug, 'myvi-b');
+is('focus: under a minute = none', liveFocus({ screenMs: { a: FOCUS_MIN_MS - 1 }, listings: fl }), null);
+is('focus: car no longer listed = none', liveFocus({ screenMs: { zz: 600000 }, listings: fl }), null);
+is('focus: nothing tracked = none', liveFocus({ screenMs: null, listings: fl }), null);
+is('next: no poster this month = poster', focusNextStep({ postersThisMonth: 0, canPoster: true }), 'poster');
+is('next: posters made = share', focusNextStep({ postersThisMonth: 2, canPoster: true }), 'share');
+is('next: unknown count = share', focusNextStep({ postersThisMonth: null, canPoster: true }), 'share');
+is('next: no panel = share', focusNextStep({ postersThisMonth: 0, canPoster: false }), 'share');
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

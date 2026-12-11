@@ -406,6 +406,53 @@ export function liveReport({ events, newLeads, listings, startedAt, endedAt }) {
   };
 }
 
+// IDEA-62 (owner, 2026-12-11): the car the live was really about. Ranked by
+// time ON SCREEN (the seller's own choice, so the report says "most shown",
+// never "most wanted"), then the real buyer signal from the same window: page
+// taps and WhatsApp taps on that car (by car_id), plus the variant / colour
+// chips tapped while it was up. Counts only, never a viewer name.
+// screenMs: Map|object car id -> ms on screen. picks: Map|object car id ->
+// { variants, colours }. Needs a minute on screen, or there is no focus.
+export const FOCUS_MIN_MS = 60 * 1000;
+const entriesOf = (m) => (m instanceof Map ? [...m.entries()] : Object.entries(m || {}));
+export function liveFocus({ screenMs, picks, events, listings }) {
+  const list = listings || [];
+  let best = null;
+  for (const [id, ms] of entriesOf(screenMs)) {
+    const n = list.findIndex((c) => c.id === id);
+    if (n < 0 || !(ms >= FOCUS_MIN_MS)) continue;
+    if (!best || ms > best.ms) best = { id, ms, n: n + 1 };
+  }
+  if (!best) return null;
+  const car = list[best.n - 1];
+  const pk = (picks instanceof Map ? picks.get(best.id) : (picks || {})[best.id]) || {};
+  let pageTaps = 0;
+  let waTaps = 0;
+  for (const e of Array.isArray(events) ? events : []) {
+    if (e.car_id !== best.id) continue;
+    if (e.event_type === 'minipage_card_click') pageTaps += 1;
+    else if (e.event_type === 'whatsapp_click') waTaps += 1;
+  }
+  return {
+    id: best.id,
+    n: best.n,
+    slug: car.slug || null,
+    name: carLabel(car),
+    minutes: Math.max(1, Math.round(best.ms / 60000)),
+    variantPicks: pk.variants || 0,
+    colourPicks: pk.colours || 0,
+    pageTaps,
+    waTaps,
+  };
+}
+
+// The one next step offered for that car: a tool the seller has not used yet
+// beats sharing. 'poster' = no loan poster made this month and the seller has
+// a panel that can open one; else 'share' (copy the car's link to post).
+export function focusNextStep({ postersThisMonth, canPoster }) {
+  return canPoster && postersThisMonth === 0 ? 'poster' : 'share';
+}
+
 // Variant chips on camera: drop the words every variant starts with ("1.3"
 // on every Saga), so four chips fit one row on a phone. The full name stays
 // in the title and everywhere else (carLabel). Never empties a name.
