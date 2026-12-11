@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "../../supabaseClient";
+import { applyStartLook, userIdOf } from "../../lib/startLook";
 import { SALESMAN_PREMIUM_FEATURES } from "../../utils/plans";
 import { PLAN_CONFIG } from "../../utils/planConfig";
 import PremiumPayBox, { PREMIUM_PRICE } from "./PremiumPayBox";
@@ -42,6 +43,7 @@ export default function PremiumUpgradeCard({ profile, cars, onRefer }) {
     setStarting(false);
     if (error) { toast.error(t("premiumCard.trialFailed")); return; }
     if (data === "ok" || data === "already_premium") {
+      if (data === "ok") await applyStartLook(userIdOf(await supabase.auth.getUser())); // START-LOOK: a new Premium page starts on a finished look
       // Full load: the Premium panel re-reads the profile and its gates.
       window.location.href = "/salesman-premium";
       return;

@@ -13,6 +13,7 @@
 // No phone number can be typed into any field (CDP-3): a run of 7+ digits is refused.
 
 import { malaysiaDate } from './myDay.js';
+import { NEW_CAR_BRANDS } from './newCars.js';
 
 export const SITE_VERSION = 1;
 // PAGE-DARK (owner, 2026-11-29): the seller's ONE Light | Dark switch for the public page. Light = default, not written.
@@ -95,6 +96,15 @@ export const myToday = (now = new Date()) => malaysiaDate(now);
 export const ADVISOR_ORDER = ['models', 'cars', 'promos', 'delivery', 'book', 'calculator', 'handover', 'steps', 'faq'];
 export const HERO_STARTS = ['showroom', 'card'];
 export const advisorStartSite = () => ({ v: SITE_VERSION, order: [...ADVISOR_ORDER], heroStart: 'showroom' });
+// START-LOOK (owner, 2026-12-11): every NEW Premium page starts on a finished look. A brand advisor gets the Showroom
+// (above); everyone else (broker, used, recon, private) gets the Business card: their round photo + the ring of their
+// see-through cars, which needs nothing a new seller does not already have (the Showroom falls back to Big photo
+// without a see-through car, and Big photo is one big initial letter until they cut out a photo of themselves).
+// Default section order; only the hero start differs. Stamped once, never over a saved look (src/lib/startLook.js and
+// the create-salesman edge function, which keeps a copy of both looks).
+const isAdvisorBrand = (b) => NEW_CAR_BRANDS.includes(b);
+export const cardStartSite = () => ({ v: SITE_VERSION, heroStart: 'card' });
+export const startSiteFor = (newCarBrand) => (isAdvisorBrand(newCarBrand) ? advisorStartSite() : cardStartSite());
 
 export const EMPTY_SITE = { v: SITE_VERSION, order: [...SITE_SECTIONS], off: [], promos: [], notes: [], delivery: { base: '', items: [] },
   handover: [], steps: [], faq: [], ranks: [], rankTitle: '', best: '' };

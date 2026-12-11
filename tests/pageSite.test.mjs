@@ -17,6 +17,14 @@ const T = '2026-11-25';
   is('advisor order has every section', [...ADVISOR_ORDER].sort(), [...SITE_SECTIONS].sort());
   is('heroStart junk dropped', 'heroStart' in cleanSite({ heroStart: 'neon' }), false);
   is('heroStart absent by default', 'heroStart' in cleanSite(null), false);
+  // START-LOOK: advisors start on the Showroom, everyone else on the Business card.
+  const { startSiteFor } = await import('../src/utils/pageSite.js');
+  is('start look: Proton advisor = showroom', startSiteFor('Proton').heroStart, 'showroom');
+  is('start look: advisor gets the advisor order', cleanSite(startSiteFor('Perodua')).order, ADVISOR_ORDER);
+  is('start look: no brand = business card', startSiteFor(null).heroStart, 'card');
+  is('start look: unknown brand = business card', startSiteFor('Ferrari').heroStart, 'card');
+  is('start look: card keeps the default order', cleanSite(startSiteFor(null)).order, cleanSite(null).order);
+  is('start look: card survives cleaning', cleanSite(startSiteFor('')).heroStart, 'card');
 }
 is('garbage cleans to the default', cleanSite('x'), cleanSite(null));
 // RECON-PAGE: the Page style. Standard is the default and is never written; only 'recon' is kept.
