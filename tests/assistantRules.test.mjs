@@ -3,7 +3,7 @@
 // Guards the Assistant feed's rules (src/components/assistant/assistantRules.js): what lands in
 // "Needs you" vs "Worth a look" vs "Done", and that Keep / Snooze are remembered, expire, and undo.
 import {
-  buildAssistantCards, quietCar, unquietCar, cleanStore, readStore, writeStore, isQuiet, KEEP_DAYS, SNOOZE_DAYS, NEEDS_MAX,
+  buildAssistantCards, pickPeek, hasQuietDot, readPeekSeen, markPeekSeen, quietCar, unquietCar, cleanStore, readStore, writeStore, isQuiet, KEEP_DAYS, SNOOZE_DAYS, NEEDS_MAX,
 } from '../src/components/assistant/assistantRules.js';
 
 let pass = 0;
@@ -69,6 +69,28 @@ writeStore('u1', sn, mem);
 eq(readStore('u1', now, mem).quiet.c2.kind, 'snooze', 'round-trips through storage');
 eq(readStore('u2', now, mem), { quiet: {}, done: [] }, 'one account never reads another');
 eq(readStore('', now, mem), { quiet: {}, done: [] }, 'no user id = empty');
+
+// The peek bubble: one message, most urgent first, once per day each
+const cardsWith = (o) => buildAssistantCards({ ...base, ...o });
+eq(pickPeek(cardsWith({})), null, 'nothing to say = no bubble');
+eq(pickPeek(cardsWith({ appointments: [appt()], silentPick: silent() }))?.kind, 'booking', 'a booking beats a silent car');
+eq(pickPeek(cardsWith({ notifications: [notif()], silentPick: silent() }))?.kind, 'enquiry', 'a waiting buyer beats a silent car');
+eq(pickPeek(cardsWith({ appointments: [appt()], notifications: [notif()] }))?.extra, 1, 'the bubble says how many more wait');
+eq(pickPeek(cardsWith({ silentPick: silent() }))?.kind, 'silent', 'silent car when nobody waits');
+eq(pickPeek(cardsWith({ leadsToChase: 3 }))?.n, 3, 'leads to chase last');
+const seenB = { 'appt:a1': '2026-11-28' };
+eq(pickPeek(cardsWith({ appointments: [appt()], silentPick: silent() }), seenB, now)?.kind, 'silent', 'a booking already shown today steps aside');
+eq(pickPeek(cardsWith({ appointments: [appt()] }), { 'appt:a1': '2026-11-27' }, now)?.kind, 'booking', 'shown yesterday = shows again today');
+eq(pickPeek(cardsWith({ appointments: [appt(), appt({ id: 'a2' })] }), seenB, now)?.card?.apptId, 'a2', 'a NEW booking shows at once');
+eq(pickPeek(cardsWith({ silentPick: silent() }), { 'silent:c1': '2026-11-28' }, now), null, 'silent car once a day');
+eq(hasQuietDot(cardsWith({ silentPick: silent() })), true, 'a silent car puts a dot on the icon');
+eq(hasQuietDot(cardsWith({ appointments: [appt()], silentPick: silent() })), false, 'no dot when the red count shows');
+eq(hasQuietDot(cardsWith({})), false, 'no dot on an empty feed');
+const pm = (() => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; } }; })();
+markPeekSeen('u1', {}, 'appt:a1', now, pm);
+eq(readPeekSeen('u1', now, pm), { 'appt:a1': '2026-11-28' }, 'seen is remembered today');
+eq(readPeekSeen('u1', new Date(now.getTime() + DAY), pm), {}, 'and forgotten tomorrow');
+eq(readPeekSeen('u2', now, pm), {}, 'per account');
 
 if (fails.length) { console.error(`FAIL ${fails.length}\n` + fails.join('\n')); process.exit(1); }
 console.log(`assistant rules: ${pass} checks passed`);

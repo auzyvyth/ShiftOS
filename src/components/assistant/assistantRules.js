@@ -107,3 +107,46 @@ export function buildAssistantCards({ appointments = [], notifications = [], sil
 }
 
 export { COACH };
+
+// The PEEK (owner, 2026-12-11: "the icon just sits there empty, nobody opens it"): ONE short speech
+// bubble under the header icon with the most urgent thing in the feed, so the seller hears it without
+// opening anything. Order: a booking waiting for a yes, then a buyer waiting for a reply, then the
+// silent car, then leads to chase. Each message shows at most ONCE per Malaysia day on this device
+// (`xd_assistant_peek_<uid>`): a new booking or a new buyer is a new message and shows at once.
+export const peekKey = (uid) => `xd_assistant_peek_${uid}`;
+
+export function pickPeek(cards, seen = {}, now = new Date()) {
+  if (!cards) return null;
+  const today = mytDay(now);
+  const fresh = (id) => seen?.[id] !== today;
+  const need = (cards.needs || []).find((c) => fresh(c.id));
+  if (need) return { id: need.id, kind: need.kind, card: need, extra: Math.max(0, (cards.badge || 0) - 1) };
+  const silent = (cards.worth || []).find((c) => c.kind === 'silent');
+  if (silent && fresh(silent.id)) return { id: silent.id, kind: 'silent', card: silent };
+  const brief = (cards.worth || []).find((c) => c.kind === 'brief');
+  const leads = brief?.rows?.find((r) => r.key === 'leads')?.n || 0;
+  const id = `leads:${today}`;
+  if (leads > 0 && fresh(id)) return { id, kind: 'leads', n: leads };
+  return null;
+}
+
+// Something worth opening that is not counted in the red badge (the silent car, leads to chase):
+// the icon carries a plain dot so it never looks empty while the feed has something in it.
+export const hasQuietDot = (cards) => !!cards && !(cards.badge > 0) && (cards.worth || []).length > 0;
+
+export function readPeekSeen(uid, now = new Date(), storage = globalThis.localStorage) {
+  if (!uid) return {};
+  try {
+    const raw = JSON.parse(storage?.getItem(peekKey(uid)) || '{}');
+    const today = mytDay(now);
+    const out = {};
+    for (const [k, v] of Object.entries(raw && typeof raw === 'object' ? raw : {})) if (v === today) out[k] = v;
+    return out;
+  } catch { return {}; }
+}
+
+export function markPeekSeen(uid, seen, id, now = new Date(), storage = globalThis.localStorage) {
+  const next = { ...seen, [id]: mytDay(now) };
+  try { if (uid) storage?.setItem(peekKey(uid), JSON.stringify(next)); } catch { /* it will just show again */ }
+  return next;
+}

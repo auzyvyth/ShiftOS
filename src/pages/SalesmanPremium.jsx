@@ -170,7 +170,8 @@ import ThisWeek from "../components/crm/ThisWeek";
 import LeadDates from "../components/crm/LeadDates";
 import { viewingFor, fmtDay, fmtTime } from "../utils/leadDates";
 import { buildThisWeek, waLink as weekWaLink } from "../utils/thisWeek";
-import { buildAssistantCards, readStore as readAssistantStore, writeStore as writeAssistantStore, quietCar, unquietCar, addDone } from "../components/assistant/assistantRules";
+import AssistantPeek from "../components/assistant/AssistantPeek";
+import { buildAssistantCards, hasQuietDot, readStore as readAssistantStore, writeStore as writeAssistantStore, quietCar, unquietCar, addDone } from "../components/assistant/assistantRules";
 import { copyFor as assistantCopyFor, carName as assistantCarName } from "../components/assistant/assistantCopy";
 import NotificationPanel from "../components/notifications/NotificationPanel";
 import SoldCustomers, { ComingUp } from "./salesmanPremium/SoldCustomers";
@@ -3278,6 +3279,9 @@ export default function SalesmanPremium() {
  <span style={{ position: "absolute", top: -5, right: -5, minWidth: 16, height: 16, borderRadius: 8, background: "#dc2626", color: "#fff", fontSize: 10.5, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 4px" }}>
  {assistantCards.badge > 9 ? "9+" : assistantCards.badge}
  </span>
+ )}
+ {hasQuietDot(assistantCards) && (
+ <span aria-hidden style={{ position: "absolute", top: -3, right: -3, width: 9, height: 9, borderRadius: 9, background: "#dc2626", boxShadow: "0 0 0 2px #08090c" }} />
  )}
  </button>
  );
@@ -8831,6 +8835,11 @@ export default function SalesmanPremium() {
  onDownloaded={() => { if (tourMode === "poster") dismissTour(); }}
  bottomInset={tourMode === "poster" ? TOUR_BAR_H + 40 : 0} />
  </Suspense>
+ )}
+ {showAssistant && assistantCards && (
+ <AssistantPeek cards={assistantCards} uid={profile?.id} lang={i18n.language}
+ blocked={anyOverlayOpen || assistantOpen || notifOpen || mobileNavOpen || !headerVisible || tourStep !== null || !!posterCar}
+ onOpen={() => setAssistantOpen(true)} />
  )}
  {assistantOpen && assistantCards && (
  <Suspense fallback={null}>
