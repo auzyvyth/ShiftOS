@@ -23,7 +23,7 @@ import StatSkeleton from "../ui/StatSkeleton";
 const PREVIEW = 4;
 const initials = (name = "") => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
 
-export default function ThisWeek({ leads = [], customers = [], nudges = [], packages = [], repName = "", onContacted, style, loading = false }) {
+export default function ThisWeek({ leads = [], customers = [], nudges = [], packages = [], loanChecks = [], repName = "", onContacted, style, loading = false }) {
   const [showAll, setShowAll] = useState(false);
   // The card folds to its header — a rep who has already worked the list today
   // shouldn't have to scroll past it to reach the rest of the dashboard.
@@ -34,13 +34,13 @@ export default function ThisWeek({ leads = [], customers = [], nudges = [], pack
 
   const items = useMemo(
     () => buildThisWeek({
-      leads, customers, nudges, packages, repName,
+      leads, customers, nudges, packages, loanChecks, repName,
       locale: lang?.startsWith("ms") ? "ms-MY" : "en-MY",
       tr: (id, vars, english) => t(`crm.thisWeek.why.${id}`, { ...vars, defaultValue: english }),
     }),
     // t changes identity with the language; lang is the real dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [leads, customers, nudges, packages, repName, lang],
+    [leads, customers, nudges, packages, loanChecks, repName, lang],
   );
   const open = items.filter((i) => !done.has(i.id));
   const shown = showAll ? open : open.slice(0, PREVIEW);
@@ -96,7 +96,7 @@ export default function ThisWeek({ leads = [], customers = [], nudges = [], pack
 
           <div style={{ display: "flex", flexDirection: "column" }}>
             {shown.map((item) => {
-              const urgent = item.kind === "never_replied";
+              const urgent = item.kind === "never_replied" || item.kind === "loan_done";
               const canSend = !!waLink(item.phone, item.message);
               return (
                 <div key={item.id}

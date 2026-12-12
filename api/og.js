@@ -1127,7 +1127,7 @@ const APP_ONLY = [
   "/login", "/buyer-login", "/buyer-signup", "/signup", "/register", "/waitlist",
   "/unsubscribe", "/reset-password", "/choose-plan", "/salesman-setup", "/mindmap",
   "/style-guide", "/auth", "/onboarding", "/salesman-onboarding", "/dealer-onboarding",
-  "/loan", "/deal", "/account", "/dashboard", "/salesman", "/salesman-lite",
+  "/loan", "/semak-loan", "/deal", "/account", "/dashboard", "/salesman", "/salesman-lite",
   "/salesman-premium", "/manager", "/accountant", "/fi", "/admin", "/accounts", "/platform",
 ];
 
@@ -1392,6 +1392,20 @@ async function render(req) {
     // The agent page is a marketplace address (sitemap lists it on root only);
     // self-canonicalising on www. or a dealer subdomain split it into copies.
     return html(buildSalesmanHtml(s, cars, `${SITE_URL}/s/${encodeURIComponent(s.slug)}`, SITE_URL, soldCount));
+  }
+
+  // 4c. LOANCHECK-1 v2: the buyer's loan check link. The WhatsApp preview names the
+  // check only: no seller, car or buyer is looked up from the token here, so a
+  // crawler fetch never touches the row (and never marks the link "opened").
+  if (pathname.startsWith("/semak-loan/")) {
+    return html(htmlShell({
+      lang: "ms",
+      title: "Semakan kelayakan pinjaman kereta | Drevo",
+      description: "Semakan ringkas sebelum permohonan pinjaman kereta anda dihantar kepada bank. Car loan eligibility check.",
+      canonical: `${baseUrl}${pathname}`,
+      robots: "noindex, nofollow",
+      body: "  <main><h1>Semakan kelayakan pinjaman kereta</h1><p>Car loan eligibility check.</p></main>",
+    }));
   }
 
   // 5. App screens that exist in the SPA but are not content (sign-in, setup,

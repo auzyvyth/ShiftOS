@@ -1779,7 +1779,9 @@
       "attach": "Lampirkan",
       "whyLost": "Kenapa terlepas?",
       "deleteThisLead": "Padam lead ni?",
-      "markLost": "Tanda terlepas"
+      "markLost": "Tanda terlepas",
+      "followUp": "Susulan",
+      "tools": "Alatan"
     },
     "source": {
       "enquiry": "Pertanyaan",
@@ -2470,6 +2472,25 @@
         "enquiry": "Borang pertanyaan",
         "find_me": "Cari untuk saya"
       }
+    },
+    "variant": {
+      "title": "Varian yang mana?",
+      "sub": "{{car}} untuk {{name}}. Perlu supaya semakan loan guna harga yang betul.",
+      "loading": "Memuatkan varian...",
+      "choose": "Pilih varian",
+      "confirm": "Pautkan varian ni",
+      "close": "Tutup",
+      "label": "Varian",
+      "needed": "Pilih varian. Semakan loan perlukan harganya.",
+      "saveFailed": "Tak dapat simpan varian. Cuba lagi.",
+      "from": "Dari {{price}}",
+      "change": "Tukar varian",
+      "rebate": "Rebat",
+      "rebateHint": "Biar kosong kalau tiada. Semakan loan pembeli guna harga selepas rebat.",
+      "rebateAfter": "Semakan loan pembeli guna {{price}}",
+      "rebateTooBig": "Rebat mesti kurang daripada harga.",
+      "rebateUseLive": "Guna {{price}} dari Live",
+      "rebateSaveFailed": "Rebat tak dapat disimpan. Cuba lagi."
     }
   },
   "availability": {
@@ -2917,7 +2938,10 @@
         "owned": "dimiliki {{n}} thn",
         "carAge": "kereta {{year}} · {{n}} thn",
         "tradeUp": "Sedia trade-up · {{reasons}}",
-        "carSold": "Kereta dijual kepada pembeli lain"
+        "carSold": "Kereta dijual kepada pembeli lain",
+        "loanDone": "Dah siap semakan loan, belum dihubungi",
+        "loanStopped": "Berhenti separuh jalan semakan loan",
+        "loanReadyIdle": "Semakan loan sedia, belum mohon bank"
       }
     },
     "followUpRow": {

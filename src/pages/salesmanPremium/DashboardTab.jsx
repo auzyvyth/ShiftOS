@@ -28,6 +28,7 @@ import { drevoLeadsSummary } from "../../utils/drevoLeads";
 // The 7-day traffic chart stayed (owner, 2026-10-25: "it's valuable").
 // Mockup: https://claude.ai/artifact/98gAj72cBKupiYBkxWTNLc
 export default function DashboardTab({
+ loanChecks = [],
  leads, appointments, myListings, carStatsMap, enquiries, staleLeads, isReturning,
  goal, goalEditing, goalDraft, showPrevMonth, customers, dueNudges, profile, servicePackages,
  handoverActive, handoverNext,
@@ -517,7 +518,7 @@ export default function DashboardTab({
  {/* The one call list (src/utils/thisWeek.js). The "Open call list"
  button in the greeting scrolls here. */}
  <div id="sp-call-list" style={{ gridArea: "calls", minWidth: 0, scrollMarginTop: 72 }}>
- <ThisWeek leads={leads} customers={customers} nudges={dueNudges} packages={servicePackages}
+ <ThisWeek leads={leads} customers={customers} nudges={dueNudges} packages={servicePackages} loanChecks={loanChecks}
  repName={profile?.full_name} onContacted={handleThisWeekContacted} loading={!leadsReady}
  style={{ ...card, border: "none", marginBottom: 0 }} />
  </div>

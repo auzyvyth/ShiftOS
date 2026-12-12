@@ -14,6 +14,7 @@ import { applyCors } from '../lib/cors.js';
 import { normalizePhone, isValidMyPhone } from '../src/lib/phone.js';
 import { checkTradeIn, tradeInNote } from '../src/utils/tradeIn.js';
 import { checkLoanEnquiry, loanEnquiryNote, toLoanCar } from '../src/utils/loanEnquiry.js';
+import { cleanLinkAnswers, linkAnswersComplete, linkResult } from '../src/utils/loanLinkSubmit.js';
 
 const SUPABASE_URL = 'https://lemdkdizdlcirhbzqlos.supabase.co';
 
@@ -24,6 +25,13 @@ export default async function handler(req, res) {
   }
 
   const { carId, name, phone, state, refSlug, token, kind, subdomain, tradeIn, loan, waRef } = req.body || {};
+
+  // LOANCHECK-1 v2: the buyer finished the loan check link (/semak-loan/:token).
+  // The link token picks the lead; the result is worked out HERE on the car's
+  // price from the database (loan_check_link_get), never taken from the browser,
+  // and saved by loan_check_link_submit (service role only), which also tells
+  // the salesman. No lead or enquiry row is created: the lead already exists.
+  if (kind === 'loan_link') return loanLink(req, res);
   // WA-LINK-1: the random ref at the end of the buyer's WhatsApp message ("Found on Drevo: ...?e=<ref>").
   // Anything not shaped like one is dropped, never a reason to refuse the enquiry.
   const cleanWaRef = typeof waRef === 'string' && /^[A-Za-z0-9]{10,24}$/.test(waRef) ? waRef : null;
@@ -184,5 +192,46 @@ export default async function handler(req, res) {
   // whatsapp_enquiries (dedups by phone + resolves the salesman). Do NOT insert a
   // lead here too — that produced a duplicate lead per enquiry.
 
+  return res.status(200).json({ success: true });
+}
+
+async function loanLink(req, res) {
+  const { linkToken, answers, lang, marketing, token } = req.body || {};
+  if (typeof linkToken !== 'string' || !/^[A-Za-z0-9_-]{20,64}$/.test(linkToken)) {
+    return res.status(400).json({ error: 'Invalid link' });
+  }
+  const clean = cleanLinkAnswers(answers);
+  if (!linkAnswersComplete(clean)) return res.status(400).json({ error: 'Missing required fields' });
+
+  const check = await verifyTurnstile(token, clientIp(req));
+  if (!check.ok) return res.status(403).json({ error: 'captcha_failed', reason: check.reason });
+
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceKey) {
+    console.error('[api/enquiry] SUPABASE_SERVICE_ROLE_KEY not set');
+    return res.status(500).json({ error: 'Failed to record' });
+  }
+  const supabase = createClient(process.env.VITE_SUPABASE_URL || SUPABASE_URL, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
+
+  const { data: info, error: getErr } = await supabase.rpc('loan_check_link_get', { p_token: linkToken });
+  if (getErr || !info || info.status !== 'open') return res.status(410).json({ error: 'Link not open' });
+
+  const r = linkResult(clean, { price: info.car?.price });
+  const { error } = await supabase.rpc('loan_check_link_submit', {
+    p_token: linkToken,
+    p_answers: r.answers,
+    p_outcome: r.outcome,
+    p_fix_count: r.fixCount,
+    p_monthly: r.monthly,
+    p_dsr: r.dsr,
+    p_band: r.band,
+    p_docs: r.docs,
+    p_lang: lang === 'en' ? 'en' : 'ms',
+    p_marketing: marketing === true,
+  });
+  if (error) {
+    console.error('[api/enquiry] loan_link:', error.message);
+    return res.status(error.message?.includes('link_not_open') ? 410 : 500).json({ error: 'Failed to record' });
+  }
   return res.status(200).json({ success: true });
 }

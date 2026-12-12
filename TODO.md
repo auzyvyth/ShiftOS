@@ -3327,7 +3327,10 @@ panel, Loans tab (walk-in), status row on the lead card. Tested in a headless ph
 - `20261025d_loan_checks.sql` APPLIED 2026-10-25 18:24 MYT on the owner's "apply now", nobody
   live. Verified: anon cannot read it, a salesman writes only their own rows and own leads, one
   check per lead.
-- [ ] v2: buyer fills it + uploads documents from a link (storage bucket + PDPA consent).
+- [x] v2 (2026-12-11): buyer fills it from a link (`/semak-loan/:token`), PDPA consent, result on the lead card + panel,
+  push, This week rows, 12-month purge. Migration `20261212a_loan_check_link.sql`. Not built: document UPLOAD by the buyer
+  (needs a private bucket + its own PDPA review); dealer dashboard view of loan checks (owner held it); a funnel
+  count of links sent / opened / finished (columns exist, no screen yet).
 - [ ] v3: one bank at a time in LoanDesk, decline reasons logged; counts say which bank fits.
 - Lite: a locked "Loan check before the bank: Premium" button in the lead panel opens the
   upgrade screen (owner, 2026-10-25).
