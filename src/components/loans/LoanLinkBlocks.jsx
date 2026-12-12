@@ -92,7 +92,7 @@ export function LoanCardBlock({ check, lead, lc, PD, timeAgo, onOpen }) {
 
 const ANSWER_KEYS = [...QUESTIONS.income.map((q) => q.key), ...QUESTIONS.credit.map((q) => q.key)];
 
-export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, sellerName, carLabel: baseLabel, carPrice: basePrice, variantCardId, onReprice, onRowChange, onInPerson, onStartApplication }) {
+export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, sellerName, carLabel: baseLabel, carPrice: basePrice, variantCardId, onReprice, onRowChange, onInPerson, onStartApplication, applyLabel = null, appWord = null }) {
   const L = lc.link;
   // LEAD-VARIANT: on a new-car model card the price is the picked variant's
   // (seller's zone), never the card's "from" price. No pick = no link.
@@ -258,7 +258,7 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
           <Dot st={st} PD={PD} />
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: stateTone(st, PD) }}>{stateWord(st, L)}</span>
-            <span style={{ display: "block", fontSize: 11, color: PD.textMuted, marginTop: 2 }}>{metaLine(st, L, timeAgo)} · {L.next[st.next]}</span>
+            <span style={{ display: "block", fontSize: 11, color: PD.textMuted, marginTop: 2 }}>{metaLine(st, L, timeAgo)} · {appWord || L.next[st.next]}</span>
           </span>
           <UrgencyTag urgency={st.urgency} L={L} PD={PD} />
         </div>
@@ -369,12 +369,18 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
           )}
 
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {phone && missing.length > 0 && (
-              <button className="lk-red" onClick={() => openWa(docMsg)} style={pillBtn(true)}><MessageCircle size={13} /> {L.requestDocs}</button>
-            )}
-            {check.outcome !== "hold" && (
-              <button onClick={() => onStartApplication(check)} style={pillBtn(!phone || missing.length === 0)}><Banknote size={13} /> {L.startApp}</button>
-            )}
+            {/* Already sent to a bank: the application is the one action (red),
+                and it opens that application, not a blank form. */}
+            {applyLabel ? (
+              <button className="lk-red" onClick={() => onStartApplication(check)} style={pillBtn(true)}><Banknote size={13} /> {applyLabel}</button>
+            ) : (<>
+              {phone && missing.length > 0 && (
+                <button className="lk-red" onClick={() => openWa(docMsg)} style={pillBtn(true)}><MessageCircle size={13} /> {L.requestDocs}</button>
+              )}
+              {check.outcome !== "hold" && (
+                <button onClick={() => onStartApplication(check)} style={pillBtn(!phone || missing.length === 0)}><Banknote size={13} /> {L.startApp}</button>
+              )}
+            </>)}
           </div>
         </>
       )}

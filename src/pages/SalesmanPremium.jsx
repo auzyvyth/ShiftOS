@@ -1103,6 +1103,15 @@ export default function SalesmanPremium() {
  const [applyFrom, setApplyFrom] = useState(null);
  // The application to unfold on the Loans tab ({ id, at }; a check already sent to a bank opens it).
  const [loanFocusId, setLoanFocusId] = useState(null);
+ // A check already sent to a bank opens that application (its banks and
+ // documents), never a blank second one. Shared by the lead drawer's button
+ // and the loan check sheet, so the two cannot drift.
+ const appForCheck = (row) => (row ? applicationForCheck(row, loanApplications) : null);
+ const applyOrOpen = (row, lead) => {
+ const sent = appForCheck(row);
+ if (sent) { setApplyFrom(null); setLoanFocusId({ id: sent.id, at: Date.now() }); } else setApplyFrom({ check: row, lead });
+ switchTab("loans");
+ };
  const onLoanCheckSaved = (row) => {
  setLoanChecks((p) => [row, ...p.filter((c) => c.id !== row.id)]);
  // Edited from the application screen: keep that screen on the new answers.
@@ -4528,6 +4537,8 @@ export default function SalesmanPremium() {
  const dSale = pl.car_listings ? null : dealerSaleFor(pl);
  const plCar = pl.car_listings || dSale?.car || null;
  const plCarName = plCar ? (plCar._label || [plCar.year, plCar.brand, plCar.model].filter(Boolean).join(" ")) : null;
+ // The bank application this lead's loan check already became, if any.
+ const plApp = appForCheck(checkByLead.get(pl.id));
  const plCarPrice = plCar?.selling_price? `RM ${Number(plCar.selling_price).toLocaleString("en-MY")}` : null;
  const plCarImg = Array.isArray(plCar?.images)? plCar.images.find(Boolean) || null : null;
  // LEAD-VARIANT: the linked car is a new-car model card (one card, every variant).
@@ -4788,7 +4799,9 @@ export default function SalesmanPremium() {
  onReprice={(price) => repriceLeadCheck(pl.id, price)}
  onRowChange={(row) => setLoanChecks((p) => [row, ...p.filter((c) => c.id !== row.id)])}
  onInPerson={() => { close(); openLoanCheck(dSale?.car && !dSale.car._label ? { ...pl, car_listings: dSale.car } : pl); }}
- onStartApplication={(row) => { close(); setApplyFrom({ check: row, lead: pl }); switchTab("loans"); }}
+ applyLabel={plApp ? lc.openApp : null}
+ appWord={plApp ? lc.appPill[["Approved", "Declined"].includes(plApp.status) ? plApp.status : "open"] : null}
+ onStartApplication={(row) => { close(); applyOrOpen(row, pl); }}
  />
  </div>
 
@@ -8936,9 +8949,7 @@ export default function SalesmanPremium() {
  const lead = loanCheck.lead || (row.lead_id ? leads.find((l) => l.id === row.lead_id) : null) || null;
  setLoanCheck(null);
  // Already sent to a bank: open that application, never start a second one.
- const sent = applicationForCheck(row, loanApplications);
- if (sent) { setApplyFrom(null); setLoanFocusId({ id: sent.id, at: Date.now() }); } else setApplyFrom({ check: row, lead });
- switchTab("loans");
+ applyOrOpen(row, lead);
  }}
  />
  </Suspense>
