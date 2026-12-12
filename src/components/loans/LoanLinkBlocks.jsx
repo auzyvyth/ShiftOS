@@ -5,7 +5,7 @@ import { supabase } from "../../supabaseClient";
 import { loanLinkState, docsMissing } from "../../utils/loanLinkState";
 import { assessReadiness, QUESTIONS, isSalaried } from "../../utils/loanReadiness";
 import { buyerMessage } from "./loanCheckCopy";
-import { useCardVariants } from "../newcar/LeadVariantPick";
+import { useCardVariants, RebateAskSheet } from "../newcar/LeadVariantPick";
 import { netOfRebate } from "../../utils/loanLinkSubmit";
 
 /*
@@ -92,7 +92,7 @@ export function LoanCardBlock({ check, lead, lc, PD, timeAgo, onOpen }) {
 
 const ANSWER_KEYS = [...QUESTIONS.income.map((q) => q.key), ...QUESTIONS.credit.map((q) => q.key)];
 
-export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, sellerName, carLabel: baseLabel, carPrice: basePrice, variantCardId, onReprice, onRowChange, onInPerson, onStartApplication, applyLabel = null, appWord = null }) {
+export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, sellerName, carLabel: baseLabel, carPrice: basePrice, variantCardId, onReprice, onSaveRebate, onRowChange, onInPerson, onStartApplication, applyLabel = null, appWord = null }) {
   const L = lc.link;
   // LEAD-VARIANT: on a new-car model card the price is the picked variant's
   // (seller's zone), never the card's "from" price. No pick = no link.
@@ -141,12 +141,26 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
   // ONE tap: make the link and open WhatsApp with the message. The WhatsApp tab
   // is opened INSIDE the tap and pointed at wa.me once the link exists: a tab
   // opened after the wait is blocked by the browser. No phone = link only.
-  const makeLink = async () => {
+  // LEAD-REBATE: a new-car lead with no rebate is asked once before sending
+  // ("Kereta ni ada rebat?"). "No rebate" holds for this panel only.
+  const [askRebate, setAskRebate] = useState(false);
+  const [noRebate, setNoRebate] = useState(false);
+  const listPrice = !variantCardId ? null : vr.picked ? vr.picked.price : !vr.needs && vr.variants.length === 1 ? vr.variants[0].price : null;
+  const shouldAskRebate = !!onSaveRebate && listPrice > 0 && !lead.car_rebate && !noRebate;
+
+  const makeLink = async (opts = {}) => {
     if (making || needVariant) return;
     if (hasResult && !confirmReplace) { setConfirmReplace(true); return; }
+    if (shouldAskRebate && !opts.rebateAnswered) { setAskRebate(true); return; }
+    setAskRebate(false);
     setConfirmReplace(false);
+    // Opened inside the tap (popup blockers), filled once the link exists.
     const win = phone ? window.open("", "_blank") : null;
     setMaking(true);
+    if (opts.rebate) {
+      const saved = await onSaveRebate(opts.rebate, listPrice);
+      if (!saved) { setMaking(false); win?.close(); return; }
+    }
     const { data, error } = await supabase.rpc("loan_check_link_create", {
       p_lead_id: lead.id, p_car_label: carLabel || null, p_price: Number(carPrice) || null,
     });
@@ -208,6 +222,13 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
   // below it (a finished check needs the result first, a new link rarely).
   const sendBlock = (
     <>
+      {askRebate && (
+        <RebateAskSheet listingId={variantCardId} variantId={lead.new_car_model_id} carLabel={carLabel} price={listPrice} PD={PD}
+          labels={{ title: L.rebateAskTitle, sub: L.rebateAskSub, save: L.rebateAskSave, none: L.rebateAskNone, tooBig: L.rebateAskTooBig, after: L.rebateAskAfter, close: L.close }}
+          onClose={() => setAskRebate(false)}
+          onNone={() => { setNoRebate(true); makeLink({ rebateAnswered: true }); }}
+          onSend={(n) => makeLink({ rebateAnswered: true, rebate: n })} />
+      )}
       {!token && (
         <div style={row}>
           {!needVariant && !confirmReplace && <div style={{ marginBottom: 8 }}>{langSwitch}</div>}
@@ -215,7 +236,7 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
             <>
               <p style={{ margin: "0 0 8px", fontSize: 12.5, color: PD.text, lineHeight: 1.5 }}>{L.resendConfirm(firstName)}</p>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                <button onClick={makeLink} disabled={making} style={pillBtn(true)}>
+                <button onClick={() => makeLink()} disabled={making} style={pillBtn(true)}>
                   {making ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />} {making ? L.making : L.resend}
                 </button>
                 <button onClick={() => setConfirmReplace(false)} style={pillBtn(false)}>{L.cancel}</button>
@@ -223,7 +244,7 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
             </>
           ) : (
             <>
-              <button onClick={makeLink} disabled={making || needVariant} className={st || needVariant ? undefined : "lk-red"} style={{ ...pillBtn(!st && !needVariant), width: "100%", opacity: making || needVariant ? 0.6 : 1, cursor: needVariant ? "default" : "pointer" }}>
+              <button onClick={() => makeLink()} disabled={making || needVariant} className={st || needVariant ? undefined : "lk-red"} style={{ ...pillBtn(!st && !needVariant), width: "100%", opacity: making || needVariant ? 0.6 : 1, cursor: needVariant ? "default" : "pointer" }}>
                 {making ? <Loader2 size={13} className="animate-spin" /> : phone ? <MessageCircle size={13} /> : <Send size={13} />} {making ? L.making : st ? L.resend : phone ? L.send : L.create}
               </button>
               <p style={{ margin: "8px 0 0", fontSize: 11.5, color: needVariant ? PD.accentText : PD.textMuted, lineHeight: 1.5 }}>{needVariant ? L.pickVariant : st ? L.resendNote : L.sendHint}</p>

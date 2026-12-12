@@ -2365,9 +2365,10 @@ export default function SalesmanPremium() {
  console.error("handleSetRebate:", error);
  setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, car_rebate: before?.car_rebate ?? null } : l)));
  toast.error(t("salesmanPremium.variant.rebateSaveFailed"));
- return;
+ return false;
  }
  if (price) repriceLeadCheck(leadId, netOfRebate(price, rebate));
+ return true;
  };
 
  // SOLD-1 "Offer another car": a WhatsApp draft naming the sold car and the new
@@ -4787,6 +4788,7 @@ export default function SalesmanPremium() {
  carPrice={plCar?.selling_price || null}
  variantCardId={plModelCard ? pl.car_listing_id : null}
  onReprice={(price) => repriceLeadCheck(pl.id, price)}
+ onSaveRebate={plModelCard ? (rebate, price) => handleSetRebate(pl.id, rebate, price) : null}
  onRowChange={(row) => setLoanChecks((p) => [row, ...p.filter((c) => c.id !== row.id)])}
  onInPerson={() => { close(); openLoanCheck(dSale?.car && !dSale.car._label ? { ...pl, car_listings: dSale.car } : pl); }}
  applyLabel={plApp ? lc.openApp : null}

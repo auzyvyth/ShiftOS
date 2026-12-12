@@ -213,3 +213,54 @@ export function LeadRebateField({ listingId, variantId, value, onSave, PD, label
     </div>
   );
 }
+
+// LEAD-REBATE (owner, 2026-12-12): before a loan check link goes out on a
+// new-car lead with no rebate, ask once. "No rebate" carries on; a typed rebate
+// is saved on the lead first, so the buyer's form already uses price minus it.
+// The Live presenter's rebate for this car / variant (this device) is prefilled.
+export function RebateAskSheet({ listingId, variantId, carLabel, price, PD, labels, onSend, onNone, onClose }) {
+  const vv = useVisualViewport();
+  const live = liveRebateFor(listingId, variantId);
+  const [text, setText] = useState(live ? String(live) : "");
+  useModalHistory(true, onClose);
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, []);
+  const n = Math.round(Number(String(text).replace(/\D/g, "")) || 0);
+  const tooBig = n >= price;
+  const ok = n > 0 && !tooBig;
+  return createPortal(
+    <div onClick={onClose} style={{ position: "fixed", left: 0, right: 0, top: vv.offsetTop, height: vv.height, zIndex: 1100, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+      <div onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={labels.title}
+        style={{ width: "100%", maxWidth: 480, background: PD.card, borderRadius: `${PD.radius.card}px ${PD.radius.card}px 0 0`, fontFamily: "inherit", padding: "16px 16px calc(14px + env(safe-area-inset-bottom))" }}>
+        <div style={{ display: "flex", alignItems: "flex-start", gap: 10, marginBottom: 12 }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <p style={{ margin: 0, fontSize: 16, fontWeight: 700, color: PD.text }}>{labels.title}</p>
+            <p style={{ margin: "2px 0 0", fontSize: 12.5, color: PD.textSec, lineHeight: 1.45 }}>{labels.sub(carLabel, rm(price))}</p>
+          </div>
+          <button onClick={onClose} aria-label={labels.close} style={{ background: PD.raised, border: "none", cursor: "pointer", color: PD.textSec, borderRadius: 99, padding: 7, display: "flex" }}><X size={16} /></button>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 12px", borderRadius: PD.radius.row, background: PD.raised }}>
+          <span style={{ fontSize: 13, color: PD.textMuted }}>RM</span>
+          <input inputMode="numeric" value={text} placeholder="0" aria-label={labels.title}
+            onChange={(e) => setText(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            style={{ flex: 1, minWidth: 0, padding: "12px 0", border: "none", outline: "none", background: "transparent", color: PD.text, fontSize: 15, fontWeight: 600, fontFamily: "inherit", fontVariantNumeric: "tabular-nums" }} />
+        </div>
+        <p style={{ margin: "6px 0 12px", fontSize: 11.5, color: tooBig && n > 0 ? PD.accentText : PD.textMuted, minHeight: 16 }}>
+          {n > 0 ? (tooBig ? labels.tooBig : labels.after(rm(price - n))) : ""}
+        </p>
+        <button type="button" disabled={!ok} onClick={() => onSend(n)} className={ok ? "lk-red" : undefined}
+          style={{ width: "100%", padding: "12px 14px", borderRadius: 99, border: "none", fontSize: 14, fontWeight: 700, fontFamily: "inherit",
+            background: ok ? PD.accent : PD.raised, color: ok ? "#fff" : PD.textMuted, cursor: ok ? "pointer" : "default" }}>
+          {labels.save}
+        </button>
+        <button type="button" onClick={onNone}
+          style={{ width: "100%", marginTop: 8, padding: "12px 14px", borderRadius: 99, border: "none", fontSize: 14, fontWeight: 600, fontFamily: "inherit", background: PD.raised, color: PD.text, cursor: "pointer" }}>
+          {labels.none}
+        </button>
+      </div>
+    </div>,
+    document.body,
+  );
+}
