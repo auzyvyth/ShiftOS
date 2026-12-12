@@ -40,7 +40,7 @@ export function VariantRows({ variants, value, onChange, PD, disabled }) {
         const on = v.model_id === value;
         return (
           <button key={v.model_id} type="button" role="radio" aria-checked={on} disabled={disabled}
-            onClick={() => onChange(v.model_id)}
+            onClick={() => onChange(v.model_id, v)}
             style={{
               display: "flex", alignItems: "center", gap: 10, width: "100%", textAlign: "left",
               padding: "11px 12px", borderRadius: PD.radius.row, border: "none", cursor: disabled ? "default" : "pointer",
@@ -71,7 +71,7 @@ export function VariantSheet({ car, buyerName, PD, labels, onDone, onClose }) {
     return () => { document.body.style.overflow = ""; };
   }, []);
   useEffect(() => {
-    if (!loading && !needs) onDone(variants[0]?.model_id || null);
+    if (!loading && !needs) onDone(variants[0]?.model_id || null, variants[0] || null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, needs]);
   // The price list never answered (a card not public yet, or offline): link the
@@ -100,7 +100,7 @@ export function VariantSheet({ car, buyerName, PD, labels, onDone, onClose }) {
             : <VariantRows variants={variants} value={value} onChange={setValue} PD={PD} />}
         </div>
         <div style={{ padding: "10px 16px calc(14px + env(safe-area-inset-bottom))", flexShrink: 0 }}>
-          <button type="button" disabled={!value} onClick={() => onDone(value)} className={value ? "lk-red" : undefined}
+          <button type="button" disabled={!value} onClick={() => onDone(value, variants.find((v) => v.model_id === value) || null)} className={value ? "lk-red" : undefined}
             style={{ width: "100%", padding: "12px 14px", borderRadius: 99, border: "none", fontSize: 14, fontWeight: 700, fontFamily: "inherit",
               cursor: value ? "pointer" : "default", background: value ? PD.accent : PD.raised, color: value ? PD.onAccent : PD.textMuted }}>
             {value ? labels.confirm : labels.choose}
@@ -112,29 +112,44 @@ export function VariantSheet({ car, buyerName, PD, labels, onDone, onClose }) {
   );
 }
 
-// In the lead's side panel, under the car. Picked: one line + Change. Not
-// picked: the list, marked as needed. Renders nothing for a used car or a
-// model with one variant.
+// The car card's name + price on a model card: the picked variant and ITS
+// price; before a pick, the model and "From RM x" (the card's lowest).
+export function ModelCarText({ listingId, value, name, fromPrice, fromLabel, PD }) {
+  const { picked } = useCardVariants(listingId, value);
+  return (
+    <>
+      <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        {name}{picked ? ` ${picked.variant}` : ""}
+      </p>
+      {(picked || fromPrice) && (
+        <p style={{ margin: "2px 0 0", fontSize: 15, fontWeight: 700, color: PD.text }}>
+          {picked ? rm(picked.price) : fromLabel(fromPrice)}
+        </p>
+      )}
+    </>
+  );
+}
+
+// In the lead's side panel, under the car. Picked: a small "Change variant"
+// (the car card above already says which, at its price). Not picked: the
+// list, marked as needed. Renders nothing for a used car or a one-variant model.
 export function LeadVariantField({ listingId, value, onChange, PD, labels, saving }) {
   const { variants, needs, picked } = useCardVariants(listingId, value);
   const [open, setOpen] = useState(false);
   if (!needs) return null;
   if (picked && !open) {
     return (
-      <div style={{ marginTop: 8, display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", borderRadius: PD.radius.row, background: PD.raised }}>
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", fontSize: 10, color: PD.textMuted, textTransform: "uppercase", letterSpacing: "0.1em" }}>{labels.variant}</span>
-          <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{picked.variant} · {rm(picked.price)}</span>
-        </span>
-        <button type="button" onClick={() => setOpen(true)} style={{ fontSize: 11, padding: "4px 10px", borderRadius: 99, background: PD.hover, border: "none", color: PD.text, cursor: "pointer", fontFamily: "inherit" }}>{labels.change}</button>
-      </div>
+      <button type="button" onClick={() => setOpen(true)} disabled={saving}
+        style={{ marginTop: 8, fontSize: 11.5, padding: "5px 11px", borderRadius: 99, background: PD.raised, border: "none", color: PD.text, cursor: "pointer", fontFamily: "inherit" }}>
+        {labels.change}
+      </button>
     );
   }
   return (
     <div style={{ marginTop: 8 }}>
       <p style={{ margin: "0 0 6px", fontSize: 12, fontWeight: 600, color: picked ? PD.textSec : PD.accentText }}>{picked ? labels.variant : labels.needed}</p>
       <VariantRows variants={variants} value={value} disabled={saving} PD={PD}
-        onChange={(id) => { setOpen(false); if (id !== value) onChange(id); }} />
+        onChange={(id, v) => { setOpen(false); if (id !== value) onChange(id, v); }} />
     </div>
   );
 }

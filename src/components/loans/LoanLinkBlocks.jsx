@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, MessageCircle, Send, Banknote, Pencil, ShieldCheck, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "../../supabaseClient";
@@ -91,7 +91,7 @@ export function LoanCardBlock({ check, lead, lc, PD, timeAgo, onOpen }) {
 
 const ANSWER_KEYS = [...QUESTIONS.income.map((q) => q.key), ...QUESTIONS.credit.map((q) => q.key)];
 
-export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, sellerName, carLabel: baseLabel, carPrice: basePrice, variantCardId, onRowChange, onInPerson, onStartApplication }) {
+export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, sellerName, carLabel: baseLabel, carPrice: basePrice, variantCardId, onReprice, onRowChange, onInPerson, onStartApplication }) {
   const L = lc.link;
   // LEAD-VARIANT: on a new-car model card the price is the picked variant's
   // (seller's zone), never the card's "from" price. No pick = no link.
@@ -108,6 +108,17 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
   const firstName = String(lead.buyer_name || "").trim().split(/\s+/)[0] || "";
   const url = token ? `${window.location.origin}/semak-loan/${token}` : "";
   const hasResult = !!check?.outcome;
+  // LEAD-VARIANT: a check finished on another price (the variant was picked or
+  // changed afterwards) is re-worked on the picked variant's price, once.
+  const repriced = useRef(null);
+  const newPrice = vr.picked?.price;
+  useEffect(() => {
+    if (!hasResult || !newPrice || !onReprice || Number(check?.answers?.price) === Number(newPrice)) return;
+    const key = `${check.id}:${newPrice}`;
+    if (repriced.current === key) return;
+    repriced.current = key;
+    onReprice(newPrice);
+  }, [hasResult, newPrice, check?.id, check?.answers?.price, onReprice]);
   const answers = useMemo(() => check?.answers || {}, [check?.answers]);
   const result = useMemo(() => (hasResult ? assessReadiness({ ...answers, eir: answers.eir || 6.5 }) : null), [hasResult, answers]);
   const docs = check?.docs?.length ? check.docs : [];

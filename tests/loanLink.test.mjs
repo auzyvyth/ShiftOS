@@ -1,7 +1,7 @@
 // Loan check link (LOANCHECK-1 v2): card state + answer cleaning.
 // Run: npm run test:loanlink
 import { loanLinkState, loanUrgencyRank, matchesLoanFilter, docsMissing } from '../src/utils/loanLinkState.js';
-import { cleanLinkAnswers, linkAnswersComplete, linkResult } from '../src/utils/loanLinkSubmit.js';
+import { cleanLinkAnswers, linkAnswersComplete, linkResult, repriceCheck } from '../src/utils/loanLinkSubmit.js';
 import { buildThisWeek } from '../src/utils/thisWeek.js';
 
 let pass = 0, fail = 0;
@@ -84,6 +84,20 @@ const wk = buildThisWeek({
   ],
 });
 is('this week: loan rows', wk.map((i) => [i.leadId, i.kind]), [['L1', 'loan_done'], ['L2', 'loan_stopped']]);
+
+// LEAD-VARIANT: a dearer variant picked after the check raises the instalment
+// and the DSR on the same answers; an in-person rate is kept.
+{
+  const base = { pay: 4000, commit: 600, earn: 'salary', job: 'gt12', confirmed: 'confirmed', late: 'none', ccris: 'clean', history: 'yes', guarantor: 'maybe', dep: 10, years: 7 };
+  const lo = linkResult(base, { price: 38990 });
+  const hi = repriceCheck(lo.answers, 49990);
+  is('reprice: price saved in answers', hi.answers.price, 49990);
+  is('reprice: dearer car costs more a month', hi.monthly > lo.monthly, true);
+  is('reprice: dearer car raises the DSR', hi.dsr > lo.dsr, true);
+  is('reprice: same price = same result', repriceCheck(lo.answers, 38990).monthly, lo.monthly);
+  is('reprice: keeps an in-person rate', repriceCheck({ ...base, price: 50000, eir: 3.1 }, 50000).answers.eir, 3.1);
+  is('reprice: columns to save', Object.keys(hi).sort(), ['answers', 'band', 'docs', 'dsr', 'fix_count', 'monthly', 'outcome']);
+}
 
 console.log(`loanLink: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

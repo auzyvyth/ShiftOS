@@ -2483,7 +2483,8 @@
       "label": "Varian",
       "needed": "Pilih varian. Semakan loan perlukan harganya.",
       "saveFailed": "Tak dapat simpan varian. Cuba lagi.",
-      "from": "Dari {{price}}"
+      "from": "Dari {{price}}",
+      "change": "Tukar varian"
     }
   },
   "availability": {

@@ -2494,7 +2494,8 @@
       "label": "Variant",
       "needed": "Pick the variant. The loan check needs its price.",
       "saveFailed": "Couldn't save the variant. Try again.",
-      "from": "From {{price}}"
+      "from": "From {{price}}",
+      "change": "Change variant"
     }
   },
   "availability": {

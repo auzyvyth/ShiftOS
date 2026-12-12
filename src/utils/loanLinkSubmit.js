@@ -39,7 +39,18 @@ export const linkAnswersComplete = (a) =>
 
 // The result, on the car's price from the database. `car` = { price, label }.
 export function linkResult(answers, car = {}) {
-  const a = { ...answers, price: Number(car.price) || 0, eir: DEFAULT_EIR };
+  return resultOn({ ...answers, price: Number(car.price) || 0, eir: DEFAULT_EIR });
+}
+
+// LEAD-VARIANT: the seller picked (or changed) the variant AFTER the check was
+// done. Same answers, the new car price; keeps the check's own rate (an
+// in-person check may have typed one). Returns the loan_checks columns to save.
+export function repriceCheck(answers, price) {
+  const r = resultOn({ ...answers, price: Number(price) || 0, eir: Number(answers?.eir) || DEFAULT_EIR });
+  return { answers: r.answers, outcome: r.outcome, fix_count: r.fixCount, monthly: r.monthly, dsr: r.dsr, band: r.band, docs: r.docs };
+}
+
+function resultOn(a) {
   const r = assessReadiness(a);
   return {
     answers: a,
