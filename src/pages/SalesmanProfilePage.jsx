@@ -101,10 +101,14 @@ const SETUP_TODO = {
 const setupDismissKey = (uid) => `sp_setup_dismissed_${uid}`;
 
 // Light-surface tokens (DESIGN.md) for the shared components on this page.
+// textMuted is #55606e, not #6b7280: on the #F7F6F2 page grey-500 reads
+// under 4.5:1 at 10-13px. The sign-in button is the page's neutral white key,
+// never a tinted red box (it outshone the cars).
 const LIGHT_REVIEW_TH = {
-  text: '#111827', textSec: '#4b5563', textMuted: '#6b7280',
+  text: '#111827', textSec: '#4b5563', textMuted: '#55606e',
   border: 'rgba(0,0,0,0.08)', borderSec: 'rgba(0,0,0,0.06)',
   card: '#ffffff', inputBg: '#ffffff',
+  signInBtn: { background: '#fff', color: '#111827', border: '1px solid rgba(0,0,0,0.12)', minHeight: 44 },
 };
 // The report sheet is a modal over a dimmed page, so its card must be opaque.
 const LIGHT_SHEET_TH = { ...LIGHT_REVIEW_TH, card2: '#F0EEE8', inputBorder: 'rgba(0,0,0,0.12)' };
@@ -1532,6 +1536,9 @@ export default function SalesmanProfilePage() {
   return (
     <>
       <Helmet>
+        {/* The page's words are English; the app's default language is Malay,
+            which marked the whole page lang="ms". The one Malay line says so itself. */}
+        <html lang="en" />
         {/* Same title as the crawler render (api/og.js buildSalesmanHtml), name
             first so a search for the agent's name matches the title. */}
         <title>{pageTitle}</title>
@@ -1553,7 +1560,7 @@ export default function SalesmanProfilePage() {
       {/* Light, per DESIGN.md and docs/mockups/agent-page-light.html (MINI-LIGHT-1).
           Classes are ap- prefixed: this <style> is global while mounted. */}
       <style>{`
-        .ap { min-height: 100vh; background: #F7F6F2; color: #111827; font-family: var(--xd-font-body); -webkit-font-smoothing: antialiased; overflow-x: hidden; overflow-x: clip; }
+        .ap { display: flow-root; min-height: 100vh; background: #F7F6F2; color: #111827; font-family: var(--xd-font-body); -webkit-font-smoothing: antialiased; overflow-x: hidden; overflow-x: clip; }
         .ap *, .ap *::before, .ap *::after { box-sizing: border-box; margin: 0; padding: 0; }
         .ap a { color: inherit; }
                 .ap-shell { max-width: 1360px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
@@ -1564,6 +1571,9 @@ export default function SalesmanProfilePage() {
         .ap-cover > svg.ap-waves { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 70%; }
         .ap-back { position: absolute; top: 12px; left: 12px; z-index: 2; width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(255,255,255,.94); color: #0f1115; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 1px 3px rgba(15,23,42,.16); }
         .ap-share { position: absolute; top: 12px; left: 56px; z-index: 2; height: 36px; padding: 0 12px; border-radius: 18px; border: none; background: rgba(255,255,255,.94); color: #0f1115; display: flex; align-items: center; gap: 6px; font: 600 13px/1 var(--xd-font-body); cursor: pointer; box-shadow: 0 1px 3px rgba(15,23,42,.16); }
+        /* Back + Share stay 36px to the eye but take a 44px tap (smallest phones). */
+        .ap-back::after, .ap-share::after { content: ''; position: absolute; inset: -4px; }
+        .ap input:focus-visible, .ap textarea:focus-visible, .ap select:focus-visible { outline: 2px solid #111827 !important; outline-offset: 2px !important; }
         .ap-owner { position: absolute; top: 12px; right: 12px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
         .ap-card { background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.05); border: 1px solid rgba(0,0,0,.06); }
         .ap-id { padding: 20px; margin-top: -44px; position: relative; }
@@ -1577,7 +1587,7 @@ export default function SalesmanProfilePage() {
         .ap-last { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
         .ap h1 svg { width: 22px; height: 22px; flex-shrink: 0; margin-top: -4px; }
         .ap-role { font-size: 14px; color: #4b5563; margin-top: 8px; }
-        .ap-my { font-size: 13px; color: #6b7280; margin-top: 2px; font-style: italic; }
+        .ap-my { font-size: 13px; color: #55606e; margin-top: 2px; font-style: italic; }
         .ap-nick { font-size: 15px; font-weight: 600; color: #374151; margin: 2px 0 0; letter-spacing: 0.01em; }
         .ap-works { font-size: 13px; color: #4b5563; margin-top: 6px; }
         .ap-works a { font-weight: 600; color: #111827; text-decoration: underline; text-underline-offset: 3px; }
@@ -1587,8 +1597,8 @@ export default function SalesmanProfilePage() {
         .ap-stats div { padding: 12px 0 10px; text-align: center; }
         .ap-stats div + div { border-left: 1px solid rgba(0,0,0,.06); }
         .ap-n { font-family: 'Bebas Neue', sans-serif; font-size: 32px; line-height: 1; color: #0f1115; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
-        .ap-n small { font-size: 18px; color: #9ca3af; }
-        .ap-l { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #6b7280; margin-top: 4px; }
+        .ap-n small { font-size: 18px; color: #6b7280; }
+        .ap-l { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #55606e; margin-top: 4px; }
         .ap-cta { display: flex; gap: 8px; align-items: center; }
         .ap-btn { flex: 1; min-width: 0; height: 48px; border-radius: 10px; background: #dc2626; color: #fff !important; font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; white-space: nowrap; overflow: hidden; box-shadow: 0 1px 2px rgba(220,38,38,.25), inset 0 -1px 0 rgba(0,0,0,.12); transition: background .15s; }
         .ap-btn:hover { background: #b91c1c; }
@@ -1610,9 +1620,9 @@ export default function SalesmanProfilePage() {
         .ap-term span + span { color: #111827; text-align: right; }
         .ap-sec { display: flex; justify-content: space-between; align-items: flex-end; margin: 40px 0 16px; gap: 12px; }
         .ap h2 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(28px, 3vw, 40px); line-height: .95; letter-spacing: .015em; color: #0f1115; }
-        .ap h2 span { color: #9ca3af; }
+        .ap h2 span { color: #6b7280; }
         .ap-seg { display: flex; border: 1px solid rgba(0,0,0,.12); border-radius: 8px; overflow: hidden; background: #fff; flex-shrink: 0; }
-        .ap-seg button { font-size: 12px; font-weight: 600; padding: 7px 12px; border: none; background: none; color: #4b5563; cursor: pointer; font-family: inherit; }
+        .ap-seg button { font-size: 12px; font-weight: 600; padding: 7px 12px; min-height: 40px; border: none; background: none; color: #4b5563; cursor: pointer; font-family: inherit; }
         .ap-seg button[aria-pressed="true"] { background: #0f1115; color: #fff; }
         .ap-docs { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #4b5563; margin: -6px 0 16px; }
         /* CARDS-SMALL (owner, 2026-11-23): two across on a phone, three from 640px. */
@@ -1677,8 +1687,8 @@ export default function SalesmanProfilePage() {
         .ap-ml b { font-size: 14px; font-weight: 600; color: #111827; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .ap-ml span { font-size: 13px; font-weight: 600; color: #111827; text-decoration: underline; text-underline-offset: 3px; flex-shrink: 0; }
         .ap-safe { text-align: center; padding: 40px 0 8px; max-width: 520px; margin: 0 auto; }
-        .ap-safe p { font-size: 13px; color: #6b7280; line-height: 1.6; }
-        .ap-foot { text-align: center; font-size: 12px; color: #6b7280; padding: 24px 0 110px; }
+        .ap-safe p { font-size: 13px; color: #55606e; line-height: 1.6; }
+        .ap-foot { text-align: center; font-size: 12px; color: #55606e; padding: 24px 0 110px; }
         .ap-foot a { color: #111827; font-weight: 600; text-decoration: none; }
         .ap-sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(255,255,255,.98); border-top: 1px solid rgba(0,0,0,.06); box-shadow: 0 -8px 24px rgba(15,23,42,.06); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; gap: 12px; align-items: center; }
         .ap-sticky .ap-mini { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; overflow: hidden; background: linear-gradient(145deg, #3a3f4a, #15171c); color: #fff; font-family: 'Bebas Neue', sans-serif; font-size: 18px; display: flex; align-items: center; justify-content: center; }
@@ -2020,7 +2030,7 @@ export default function SalesmanProfilePage() {
                 </FitName>
                 {agentNickname(seoProfile) && <p className="ap-nick">@{agentNickname(seoProfile)}</p>}
                 {profile.job_title && <p className="ap-role">{profile.job_title}</p>}
-                {malayLine && <p className="ap-my">{malayLine}</p>}
+                {malayLine && <p className="ap-my" lang="ms">{malayLine}</p>}
                 {/* Backed by a real business: name it and link its storefront. */}
                 {dealer?.dealership && (
                   <p className="ap-works">
@@ -2150,7 +2160,7 @@ export default function SalesmanProfilePage() {
               to flag this agent (report_seller). */}
           <div className="ap-safe">
             <p>Drevo never collects payment for a car. See the car and its geran before you pay any deposit, and get the deposit terms in writing.</p>
-            <ReportListingButton sellerId={profile.id} th={LIGHT_SHEET_TH} />
+            <ReportListingButton sellerId={profile.id} th={LIGHT_SHEET_TH} lng="en" />
           </div>
           <p className="ap-foot">{profile.full_name} sells through <a href="https://drevo.my">Drevo</a> · <Link to="/showroom">Browse all used cars</Link>
             {/* Basic (Lite) page: the free page carries the invite to make one. */}
