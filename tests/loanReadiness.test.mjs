@@ -59,5 +59,28 @@ is('clean record: guarantor not asked for', docsFor({ ...clean, guarantor: 'yes'
 is('unanswered: blank credit step', unanswered({}, 'credit'), ['late', 'ccris', 'history', 'guarantor']);
 is('unanswered: probation skipped for business', unanswered({ earn: 'business', job: 'gt12' }, 'income'), []);
 
+// 10% legal floor (Hire Purchase Act s.31(1)): no 0% option, an old 0% check reads as 10%.
+import { DEPOSIT_OPTIONS, yearsForAnswers } from '../src/utils/loanReadiness.js';
+is('no 0% deposit offered', DEPOSIT_OPTIONS.includes(0), false);
+is('old 0% check is worked out at 10%', assessReadiness({ ...clean, dep: 0 }).deposit, 8980);
+
+// A maker's rebate comes off a NEW car's price before the deposit; never on a used car.
+const nw = assessReadiness({ ...clean, car_new: true, rebate: '5000' });
+is('rebate: price after rebate', [nw.listPrice, nw.rebate, nw.price], [89800, 5000, 84800]);
+is('rebate: deposit is 10% of the lower price', nw.deposit, 8480);
+is('rebate: loan', nw.loan, 84800 - 8480);
+is('rebate ignored on a used car', assessReadiness({ ...clean, car_new: false, rebate: '5000' }).rebate, 0);
+is('rebate as big as the price is ignored', assessReadiness({ ...clean, car_new: true, rebate: '89800' }).rebate, 0);
+
+// Loan length follows the car's age (liveMaths.maxTenureYears, 15 years at the end).
+const Y = new Date().getFullYear();
+is('new car: 5/7/9', yearsForAnswers({ car_new: true, car_year: Y }), [5, 7, 9]);
+is('8-year-old used car: up to 7', yearsForAnswers({ car_year: Y - 8 }), [5, 7]);
+is('8-year-old car asked for 9 years is worked out at 7', assessReadiness({ ...clean, car_year: Y - 8, years: 9 }).years, 7);
+is('14-year-old car: 1 year only', yearsForAnswers({ car_year: Y - 14 }), [1]);
+const old = assessReadiness({ ...clean, car_year: Y - 16 });
+is('16-year-old car: too old, hold', [keys(old).includes('carTooOld'), old.outcome], [true, 'hold']);
+is('no car year: no limit', yearsForAnswers({}), [5, 7, 9]);
+
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

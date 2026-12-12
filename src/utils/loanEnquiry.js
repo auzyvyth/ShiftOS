@@ -19,7 +19,8 @@ import { pageRate } from './pageBudget.js';
 
 export const PAY_MIN = 500;
 export const PAY_MAX = 200000;
-export const LOAN_DEPOSITS = [0, 10, 20, 30];
+// No 0%: Hire Purchase Act s.31(1) sets a 10% minimum deposit (loanReadiness MIN_DEPOSIT).
+export const LOAN_DEPOSITS = [10, 20, 30];
 export const LOAN_YEARS = [5, 7, 9];
 
 // What the buyer is asked, in screen order. A shorter list than the salesman's:
@@ -107,6 +108,7 @@ export const FLAG_COPY = {
   dsrHeavy: { title: (p) => `Loans would take ${p.pct}% of your pay`, fix: (p) => `A deposit of about ${rm(p.deposit)} brings it to a level most banks accept, or look at a cheaper car.` },
   dsrMaxed: { title: (p) => `Loans would take ${p.pct}% of your pay`, fix: () => 'Your other loans already use most of your pay. A guarantor, or clearing a loan first.' },
   dsrTight: { title: (p) => `${p.pct}% of your pay goes to loans`, fix: () => 'Inside most banks’ range, but tight. A bigger deposit or a longer term eases it.' },
+  carTooOld: { title: () => 'Too old for most bank loans', fix: () => 'Banks usually stop when the car would be about 15 years old at the end of the loan. Ask about a newer car.' },
 };
 
 // No car picked: the dealer's cars whose instalment fits the 35% comfort rule
