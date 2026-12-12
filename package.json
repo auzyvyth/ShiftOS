@@ -70,7 +70,7 @@
     "test:specs": "node tests/specsPipeline.test.mjs",
     "specs:next": "node tools/specs/next.mjs",
     "test:accountstate": "node tests/accountState.test.mjs",
-    "test:realtimeidle": "node tests/realtimeIdle.test.mjs",
+    "test:realtimeidle": "node tests/realtimeIdle.test.mjs && node tests/rtCatchup.scenario.mjs",
     "test:livechannel": "node tests/liveChannel.test.mjs",
     "test:loancheck": "node tests/loanReadiness.test.mjs",
     "test:loanlink": "node tests/loanLink.test.mjs",

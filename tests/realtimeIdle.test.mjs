@@ -1,5 +1,5 @@
 // IO-6: hidden-tab realtime pause + replay. Run: npm run test:realtimeidle
-import { parseFilter, replayEvent, timeColumnFor, KNOWN_TIME_COLUMNS, _resetTimeColumnCache } from '../src/lib/realtimeIdle.js';
+import { parseFilter, replayEvent, timeColumnFor, KNOWN_TIME_COLUMNS, _resetTimeColumnCache, catchUpKind, SHORT_AWAY_MS } from '../src/lib/realtimeIdle.js';
 
 let pass = 0, fail = 0;
 const is = (name, got, want) => {
@@ -37,6 +37,14 @@ await timeColumnFor(fake(['created_at']), 'mystery');
 is('col: remembered, no second probe', probes, []);
 is('col: unknown with no column caches null', [await timeColumnFor(fake([]), 'ghost'), await timeColumnFor(fake([]), 'ghost')], [null, null]);
 is('col: map is complete for listener tables', ['appointments','car_listings','chat_messages','chat_threads','dealer_notifications','lead_activities','leads','profiles','salesman_notifications','stock_units','whatsapp_enquiries'].every((t) => KNOWN_TIME_COLUMNS[t]), true);
+
+// RT-CATCHUP: when a return to the page catches up.
+const t0 = Date.parse('2026-12-12T10:00:00Z');
+is('catchup: socket dropped = full', catchUpKind({ pausedAt: t0, hiddenAt: t0 - 1000, now: t0 + 5000 }), 'full');
+is('catchup: phone froze, timer never ran, 30s away = live', catchUpKind({ pausedAt: null, hiddenAt: t0, now: t0 + 30000 }), 'live');
+is('catchup: exactly the threshold = live', catchUpKind({ pausedAt: null, hiddenAt: t0, now: t0 + SHORT_AWAY_MS }), 'live');
+is('catchup: a 3s glance away = nothing', catchUpKind({ pausedAt: null, hiddenAt: t0, now: t0 + 3000 }), null);
+is('catchup: never hidden = nothing', catchUpKind({ pausedAt: null, hiddenAt: null, now: t0 }), null);
 
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

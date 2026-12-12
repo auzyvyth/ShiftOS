@@ -17,9 +17,18 @@
 // Missed DELETEs are not replayed (leads are soft-deleted, an UPDATE). Events
 // before the disconnect were delivered live, so `since` is the disconnect time.
 
-import { liveBindings } from './liveChannel.js';
+// RT-CATCHUP (2026-12-12, owner: "the lead card does not update until I refresh"):
+// a PHONE freezes a page in the background, so the 2-minute timer above often
+// never runs, and the OS may close the socket: what changed while the seller
+// looked away was lost until a reload (a buyer finished the loan check, the
+// card stayed on "Sent"). Now ANY return after SHORT_AWAY_MS also catches up
+// the liveChannel lists, since the moment the page was hidden. A row that came
+// live as well is handed over once (`claimInsert`, liveChannel.js).
+
+import { liveBindings, liveTopic, claimInsert } from './liveChannel.js';
 
 const HIDDEN_MS = 2 * 60 * 1000;
+export const SHORT_AWAY_MS = 10 * 1000;
 const SKEW_MS = 5 * 1000;
 const REPLAY_LIMIT = 200;
 const REJOIN_WAIT_MS = 1500;
@@ -84,6 +93,15 @@ export async function timeColumnFor(client, table) {
 // Test hook.
 export function _resetTimeColumnCache() { timeColumnCache.clear(); }
 
+// Catch up after a hide? 'full' = the socket was dropped on purpose (every
+// listener replays); 'live' = a shorter look-away (liveChannel lists only:
+// their new rows are deduped by claimInsert, legacy postgres_changes ones are not).
+export function catchUpKind({ pausedAt, hiddenAt, now }) {
+  if (pausedAt != null) return 'full';
+  if (hiddenAt != null && now - hiddenAt >= SHORT_AWAY_MS) return 'live';
+  return null;
+}
+
 async function replayBinding(client, binding, since) {
   const f = binding?.filter || {};
   if (!f.table || (f.schema && f.schema !== 'public')) return;
@@ -99,6 +117,7 @@ async function replayBinding(client, binding, since) {
   for (const row of data) {
     const eventType = replayEvent(row, since, f.event);
     if (!eventType) continue;
+    if (eventType === 'INSERT' && binding.topic && !claimInsert(client, binding.topic, row.id)) continue;
     try {
       binding.callback({
         schema: 'public', table: f.table, commit_timestamp: row[col], eventType,
@@ -108,15 +127,18 @@ async function replayBinding(client, binding, since) {
   }
 }
 
-function replayMissed(client, since) {
-  const channels = client.realtime?.getChannels?.() || [];
+// `since` for plain postgres_changes listeners (null = skip them), `liveSince`
+// for liveChannel lists: from the moment the page was HIDDEN, because a frozen
+// phone may have lost the socket long before the 2-minute timer ran.
+function replayMissed(client, since, liveSince = since) {
+  const channels = since == null ? [] : (client.realtime?.getChannels?.() || []);
   channels.forEach((ch) => {
     (ch.bindings?.postgres_changes || []).forEach((b) => { replayBinding(client, b, since); });
   });
   // IO-2: screens on liveChannel listen by Broadcast; their bindings live in
   // its registry, in the same { filter, callback } shape replayBinding reads.
   liveBindings(client).forEach((b) => {
-    replayBinding(client, { filter: { schema: 'public', table: b.table, filter: b.filter, event: b.event }, callback: b.callback }, since);
+    replayBinding(client, { filter: { schema: 'public', table: b.table, filter: b.filter, event: b.event }, topic: liveTopic(b.table, b.filter), callback: b.callback }, liveSince);
   });
 }
 
@@ -128,9 +150,11 @@ export function installRealtimeIdle(client) {
   installed.add(client);
   let hideTimer = null;
   let pausedAt = null;
+  let hiddenAt = null;
 
   const onVisibility = () => {
     if (document.visibilityState === 'hidden') {
+      if (hiddenAt == null) hiddenAt = Date.now();
       clearTimeout(hideTimer);
       hideTimer = setTimeout(() => {
         if (!client.realtime.getChannels().length) return;
@@ -140,13 +164,24 @@ export function installRealtimeIdle(client) {
       return;
     }
     clearTimeout(hideTimer);
-    if (pausedAt == null) return;
-    const since = pausedAt - SKEW_MS;
+    const kind = catchUpKind({ pausedAt, hiddenAt, now: Date.now() });
+    const since = pausedAt != null ? pausedAt - SKEW_MS : null;
+    const liveSince = (hiddenAt ?? pausedAt) - SKEW_MS;
+    hiddenAt = null;
     pausedAt = null;
+    if (!kind) return;
+    if (kind === 'live') {
+      if (!liveBindings(client).length) return;
+      // The phone may have closed the socket while frozen: reopen it now rather
+      // than wait on the client's own retry timer.
+      if (client.realtime.isConnected && !client.realtime.isConnected()) client.realtime.connect();
+      setTimeout(() => replayMissed(client, null, liveSince), REJOIN_WAIT_MS);
+      return;
+    }
     client.realtime.connect();
     // After the channels have rejoined, so a change made while they were
     // rejoining lands in the replay instead of falling between the two.
-    setTimeout(() => replayMissed(client, since), REJOIN_WAIT_MS);
+    setTimeout(() => replayMissed(client, since, liveSince), REJOIN_WAIT_MS);
   };
   document.addEventListener('visibilitychange', onVisibility);
 }

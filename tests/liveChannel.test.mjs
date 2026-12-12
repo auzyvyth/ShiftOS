@@ -1,7 +1,7 @@
 // IO-2 live updates by Broadcast: topics, delivery through an RLS re-read,
 // shared channels, cleanup, and the postgres_changes fallback.
 // Run: npm run test:livechannel
-import { liveChannel, liveTopic, parseLiveFilter, wantsOp, liveBindings, isRefusal } from '../src/lib/liveChannel.js';
+import { liveChannel, liveTopic, parseLiveFilter, wantsOp, liveBindings, isRefusal, claimInsert } from '../src/lib/liveChannel.js';
 
 let pass = 0, fail = 0;
 const is = (name, got, want) => {
@@ -157,6 +157,19 @@ is('op: INSERT only', [wantsOp('INSERT', 'INSERT'), wantsOp('INSERT', 'UPDATE')]
   is('no fallback: screen not left waiting', subscribed, 1);
   c.status('rt:leads:salesman_id:u2', 'SUBSCRIBED');
   is('no fallback: rejoin does not re-fire', subscribed, 1);
+}
+
+// RT-CATCHUP: a new row reaches each list once, live or by catch-up.
+{
+  const c1 = {}; const c2 = {};
+  const tN = 'rt:salesman_notifications:salesman_id:u1';
+  const t0 = Date.parse('2026-12-12T10:00:00Z');
+  is('claim: first time', claimInsert(c1, tN, 'n1', t0), true);
+  is('claim: same row again (catch-up after live) is dropped', claimInsert(c1, tN, 'n1', t0 + 1000), false);
+  is('claim: another list on another filter still gets it', claimInsert(c1, 'rt:salesman_notifications:dealer_id:d1', 'n1', t0), true);
+  is('claim: another client is separate', claimInsert(c2, tN, 'n1', t0), true);
+  is('claim: after 30 min it is new again', claimInsert(c1, tN, 'n1', t0 + 31 * 60 * 1000), true);
+  is('claim: no id is never dropped', [claimInsert(c1, tN, null, t0), claimInsert(c1, tN, null, t0)], [true, true]);
 }
 
 console.log(`liveChannel: ${pass} passed, ${fail} failed`);
