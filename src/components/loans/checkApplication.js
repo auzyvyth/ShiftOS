@@ -9,7 +9,8 @@ export function applicationForCheck(check, applications = []) {
   if (!check) return null;
   const made = check.created_at ? Date.parse(check.created_at) : 0;
   const hits = applications.filter((a) => {
-    if (check.lead_id) return a.lead_id === check.lead_id;
+    // Same lead, unless the buyer moved to another car (a new case for the bank).
+    if (check.lead_id) return a.lead_id === check.lead_id && !(check.listing_id && a.listing_id && check.listing_id !== a.listing_id);
     if (a.lead_id) return false;
     const name = norm(check.buyer_name);
     if (!name || norm(a.buyer_name) !== name) return false;
