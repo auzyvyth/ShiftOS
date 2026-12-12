@@ -125,15 +125,25 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
   const received = check?.docs_received || [];
   const missing = docsMissing(docs, received);
   const fmtDate = (v) => (v ? new Date(v).toLocaleDateString(dateLocale, { day: "numeric", month: "short", year: "numeric" }) : "");
-  const linkMsg = (lang) => (lang === "en" ? L.linkMsg : L.linkMsgMs)(firstName, sellerName, url);
+  const linkMsg = (lang, link = url) => (lang === "en" ? L.linkMsg : L.linkMsgMs)(firstName, sellerName, link, carLabel);
+  const waUrl = (text) => `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+  // A finished check is replaced only after the seller says so (it clears the
+  // buyer's answers and result: migration 20261212d).
+  const [confirmReplace, setConfirmReplace] = useState(false);
 
   const reload = async () => {
     const { data } = await supabase.from("loan_checks").select("*").eq("lead_id", lead.id).maybeSingle();
     if (data) onRowChange(data);
   };
 
+  // ONE tap: make the link and open WhatsApp with the message. The WhatsApp tab
+  // is opened INSIDE the tap and pointed at wa.me once the link exists: a tab
+  // opened after the wait is blocked by the browser. No phone = link only.
   const makeLink = async () => {
     if (making || needVariant) return;
+    if (hasResult && !confirmReplace) { setConfirmReplace(true); return; }
+    setConfirmReplace(false);
+    const win = phone ? window.open("", "_blank") : null;
     setMaking(true);
     const { data, error } = await supabase.rpc("loan_check_link_create", {
       p_lead_id: lead.id, p_car_label: carLabel || null, p_price: Number(carPrice) || null,
@@ -141,17 +151,22 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
     setMaking(false);
     if (error || !data) {
       const m = error?.message || "";
+      win?.close();
       toast.error(m.includes("pick_variant") ? L.pickVariant : m.includes("no_car") ? L.noCar : m.includes("too_many") ? L.tooMany : L.failed);
       return;
     }
     setToken(data);
+    if (win) {
+      win.opener = null;
+      win.location.href = waUrl(linkMsg(msgLang, `${window.location.origin}/semak-loan/${data}`));
+    }
     reload();
   };
 
   const copyLink = async () => {
     try { await navigator.clipboard.writeText(linkMsg(msgLang)); toast.success(L.copied); } catch { /* clipboard blocked */ }
   };
-  const openWa = (text) => window.open(`https://wa.me/${phone}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+  const openWa = (text) => window.open(waUrl(text), "_blank", "noopener,noreferrer");
 
   const toggleDoc = async (d) => {
     if (!check?.id || savingDoc) return;
@@ -193,10 +208,25 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
     <>
       {!token && (
         <div style={row}>
-          <button onClick={makeLink} disabled={making || needVariant} className={st || needVariant ? undefined : "lk-red"} style={{ ...pillBtn(!st && !needVariant), width: "100%", opacity: making || needVariant ? 0.6 : 1, cursor: needVariant ? "default" : "pointer" }}>
-            {making ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />} {making ? L.making : st ? L.resend : L.send}
-          </button>
-          <p style={{ margin: "8px 0 0", fontSize: 11.5, color: needVariant ? PD.accentText : PD.textMuted, lineHeight: 1.5 }}>{needVariant ? L.pickVariant : st ? L.resendNote : L.sendHint}</p>
+          {!needVariant && !confirmReplace && <div style={{ marginBottom: 8 }}>{langSwitch}</div>}
+          {confirmReplace ? (
+            <>
+              <p style={{ margin: "0 0 8px", fontSize: 12.5, color: PD.text, lineHeight: 1.5 }}>{L.resendConfirm(firstName)}</p>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <button onClick={makeLink} disabled={making} style={pillBtn(true)}>
+                  {making ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />} {making ? L.making : L.resend}
+                </button>
+                <button onClick={() => setConfirmReplace(false)} style={pillBtn(false)}>{L.cancel}</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <button onClick={makeLink} disabled={making || needVariant} className={st || needVariant ? undefined : "lk-red"} style={{ ...pillBtn(!st && !needVariant), width: "100%", opacity: making || needVariant ? 0.6 : 1, cursor: needVariant ? "default" : "pointer" }}>
+                {making ? <Loader2 size={13} className="animate-spin" /> : phone ? <MessageCircle size={13} /> : <Send size={13} />} {making ? L.making : st ? L.resend : phone ? L.send : L.create}
+              </button>
+              <p style={{ margin: "8px 0 0", fontSize: 11.5, color: needVariant ? PD.accentText : PD.textMuted, lineHeight: 1.5 }}>{needVariant ? L.pickVariant : st ? L.resendNote : L.sendHint}</p>
+            </>
+          )}
         </div>
       )}
       {token && (
@@ -204,7 +234,7 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
           <p style={{ margin: 0, fontSize: 12, color: PD.textSec, wordBreak: "break-all" }}>{url}</p>
           {langSwitch}
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {phone && <button className="lk-red" onClick={() => openWa(linkMsg(msgLang))} style={pillBtn(true)}><MessageCircle size={13} /> {L.whatsapp}</button>}
+            {phone && <button onClick={() => openWa(linkMsg(msgLang))} style={pillBtn(false)}><MessageCircle size={13} /> {L.whatsappAgain}</button>}
             <button onClick={copyLink} style={pillBtn(false)}><Copy size={13} /> {L.copy}</button>
           </div>
         </div>

@@ -120,7 +120,9 @@ const en = {
   // LOANCHECK-1 v2: the link the buyer fills in, and what it shows on the lead.
   link: {
     title: 'Loan check',
-    send: 'Send loan check link',
+    send: 'Send loan check on WhatsApp',
+    create: 'Create loan check link',
+    resendConfirm: (name) => `This clears ${name || 'this buyer'}'s current result and answers. Send a new link?`,
     sendHint: 'The buyer answers on their own phone, about a minute. You get a push when they finish.',
     resend: 'Send a new link',
     resendNote: 'A new link replaces the old one.',
@@ -129,9 +131,11 @@ const en = {
     noCar: 'Link a car to this lead first. The check needs the price.',
     pickVariant: 'Pick the variant under the car first. The check needs its price.',
     tooMany: 'Too many links today. Try again tomorrow.',
-    copy: 'Copy link',
-    copied: 'Link copied',
+    copy: 'Copy message',
+    copied: 'Message copied',
     whatsapp: 'Send on WhatsApp',
+    whatsappAgain: 'Open WhatsApp again',
+    cancel: 'Cancel',
     msgLang: 'Message in',
     inPerson: 'Fill it in with the buyer',
     state: {
@@ -139,7 +143,7 @@ const en = {
       waiting: 'Link sent', expired: 'Link expired',
     },
     urgency: { now: 'Follow up now', today: 'Today' },
-    band: { comfortable: 'comfortable', tight: 'borderline', heavy: 'too high' },
+    band: { comfortable: 'comfortable', tight: 'tight', heavy: 'too high' },
     dsrShort: 'of pay to loans',
     meta: {
       done: (w) => `Finished ${w}`, checked: (w) => `Checked ${w}`, sent: (w) => `Sent ${w}, not opened`,
@@ -172,8 +176,8 @@ const en = {
     requestDocs: 'Request documents on WhatsApp',
     startApp: 'Start bank application',
     edit: 'Edit answers',
-    linkMsg: (name, seller, url) => `Hello${name ? ` ${name}` : ''}, this is ${seller || 'your sales advisor'}. Before your car loan application is submitted to a bank, please complete this short eligibility check. It takes about one minute and does not require your IC or payslips:\n\n${url}`,
-    linkMsgMs: (name, seller, url) => `Salam sejahtera${name ? ` ${name}` : ''}, saya ${seller || 'penasihat jualan anda'}. Sebelum permohonan pinjaman kereta anda dihantar kepada bank, sila lengkapkan semakan kelayakan ringkas ini. Ia mengambil masa kira-kira satu minit dan tidak memerlukan kad pengenalan atau slip gaji:\n\n${url}`,
+    linkMsg: (name, seller, url, car) => `Hello${name ? ` ${name}` : ''}, this is ${seller || 'your sales advisor'}. For the ${car || 'car'} you asked about, please complete this short loan eligibility check. It takes about one minute and does not require your IC or payslips:\n\n${url}`,
+    linkMsgMs: (name, seller, url, car) => `Salam sejahtera${name ? ` ${name}` : ''}, saya ${seller || 'penasihat jualan anda'}. Untuk ${car || 'kereta'} yang anda tanya, sila lengkapkan semakan kelayakan pinjaman ringkas ini. Ia mengambil masa kira-kira satu minit dan tidak memerlukan kad pengenalan atau slip gaji:\n\n${url}`,
   },
 };
 
@@ -288,7 +292,9 @@ const ms = {
   checked: (when) => `disemak ${when}`,
   link: {
     title: 'Semakan loan',
-    send: 'Hantar pautan semakan loan',
+    send: 'Hantar semakan loan di WhatsApp',
+    create: 'Buat pautan semakan loan',
+    resendConfirm: (name) => `Keputusan dan jawapan ${name || 'pembeli ni'} sekarang akan dipadam. Hantar pautan baru?`,
     sendHint: 'Pembeli jawab sendiri di telefon, lebih kurang seminit. Notifikasi masuk bila dah siap.',
     resend: 'Hantar pautan baru',
     resendNote: 'Pautan baru ganti pautan lama.',
@@ -297,9 +303,11 @@ const ms = {
     noCar: 'Pautkan kereta pada lead ni dulu. Semakan perlukan harga.',
     pickVariant: 'Pilih varian di bawah kereta dulu. Semakan perlukan harganya.',
     tooMany: 'Terlalu banyak pautan hari ni. Cuba esok.',
-    copy: 'Salin pautan',
-    copied: 'Pautan disalin',
+    copy: 'Salin mesej',
+    copied: 'Mesej disalin',
     whatsapp: 'Hantar di WhatsApp',
+    whatsappAgain: 'Buka WhatsApp semula',
+    cancel: 'Batal',
     msgLang: 'Bahasa mesej',
     inPerson: 'Isi bersama pembeli',
     state: {
@@ -307,7 +315,7 @@ const ms = {
       waiting: 'Pautan dihantar', expired: 'Pautan tamat tempoh',
     },
     urgency: { now: 'Hubungi sekarang', today: 'Hari ni' },
-    band: { comfortable: 'selesa', tight: 'hampir had', heavy: 'terlalu tinggi' },
+    band: { comfortable: 'selesa', tight: 'ketat', heavy: 'terlalu tinggi' },
     dsrShort: 'gaji untuk loan',
     meta: {
       done: (w) => `Siap ${w}`, checked: (w) => `Disemak ${w}`, sent: (w) => `Dihantar ${w}, belum dibuka`,
@@ -340,8 +348,8 @@ const ms = {
     requestDocs: 'Minta dokumen di WhatsApp',
     startApp: 'Mula permohonan bank',
     edit: 'Ubah jawapan',
-    linkMsg: (name, seller, url) => `Hello${name ? ` ${name}` : ''}, this is ${seller || 'your sales advisor'}. Before your car loan application is submitted to a bank, please complete this short eligibility check. It takes about one minute and does not require your IC or payslips:\n\n${url}`,
-    linkMsgMs: (name, seller, url) => `Salam sejahtera${name ? ` ${name}` : ''}, saya ${seller || 'penasihat jualan anda'}. Sebelum permohonan pinjaman kereta anda dihantar kepada bank, sila lengkapkan semakan kelayakan ringkas ini. Ia mengambil masa kira-kira satu minit dan tidak memerlukan kad pengenalan atau slip gaji:\n\n${url}`,
+    linkMsg: (name, seller, url, car) => `Hello${name ? ` ${name}` : ''}, this is ${seller || 'your sales advisor'}. For the ${car || 'car'} you asked about, please complete this short loan eligibility check. It takes about one minute and does not require your IC or payslips:\n\n${url}`,
+    linkMsgMs: (name, seller, url, car) => `Salam sejahtera${name ? ` ${name}` : ''}, saya ${seller || 'penasihat jualan anda'}. Untuk ${car || 'kereta'} yang anda tanya, sila lengkapkan semakan kelayakan pinjaman ringkas ini. Ia mengambil masa kira-kira satu minit dan tidak memerlukan kad pengenalan atau slip gaji:\n\n${url}`,
   },
 };
 

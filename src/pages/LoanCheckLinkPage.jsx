@@ -6,6 +6,7 @@ import { publicClient } from "../supabaseClient";
 import Turnstile from "../components/Turnstile";
 import { apiUrl } from "../utils/apiUrl";
 import { cdnImg } from "../utils/img";
+import { sellerWaUrl } from "../utils/sellerWhatsApp";
 import { linkCopy } from "../components/loans/loanLinkCopy";
 import { cleanLinkAnswers, linkResult, LINK_STEPS } from "../utils/loanLinkSubmit";
 import { DEPOSIT_OPTIONS, YEAR_OPTIONS, isSalaried } from "../utils/loanReadiness";
@@ -126,6 +127,20 @@ export default function LoanCheckLinkPage() {
     </div>
   );
 
+  // After sending (or on a finished link): reply to the seller while still keen.
+  // Through /api/wa by the seller's page name: the number never reaches this page.
+  const waBtn = () => {
+    const sl = info?.seller;
+    const href = sl?.slug && sl?.has_whatsapp ? sellerWaUrl({ slug: sl.slug, text: t.waText }) : null;
+    if (!href) return null;
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer"
+        style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", marginTop: 22, minHeight: 52, padding: "12px 22px", borderRadius: 14, background: C.red, color: "#fff", fontSize: 16, fontWeight: 700, textDecoration: "none" }}>
+        {t.waSeller}
+      </a>
+    );
+  };
+
   if (!info) return shell(<p style={{ color: C.sec, display: "flex", gap: 8, alignItems: "center", marginTop: 40 }}><Loader2 size={16} className="animate-spin" /> {t.loading}</p>);
   if (info.status !== "open" && screen !== "sent") {
     const done = info.status === "done";
@@ -133,6 +148,7 @@ export default function LoanCheckLinkPage() {
       <div style={{ marginTop: 40, textAlign: "center" }}>
         <h1 style={{ fontSize: 22, fontWeight: 700, margin: "0 0 10px" }}>{done ? t.doneTitle : t.badTitle}</h1>
         <p style={{ fontSize: 15, color: C.sec, lineHeight: 1.6, margin: 0 }}>{done ? t.doneBody : t.badBody}</p>
+        {done && waBtn()}
       </div>,
     );
   }
@@ -210,6 +226,7 @@ export default function LoanCheckLinkPage() {
         <span style={{ display: "inline-flex", width: 56, height: 56, borderRadius: 28, background: "#DCFCE7", alignItems: "center", justifyContent: "center", marginBottom: 16 }}><Check size={28} color="#166534" /></span>
         <h1 style={{ fontSize: 22, fontWeight: 700, margin: "0 0 10px" }}>{t.sentTitle}</h1>
         <p style={{ fontSize: 15, color: C.sec, lineHeight: 1.6, margin: 0 }}>{t.sentBody}</p>
+        {waBtn()}
       </div>,
     );
   }
