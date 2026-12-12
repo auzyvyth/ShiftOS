@@ -37,8 +37,8 @@ import SuspendedBanner from "../components/SuspendedBanner";
 import { PremiumDueBanner } from "../components/premium/PremiumStatusBanner";
 import SellerIdCard from "../components/kyc/SellerIdCard";
 import WonVariantPick from "../components/newcar/WonVariantPick";
-import { isModelCard, VariantSheet, LeadVariantField, ModelCarText } from "../components/newcar/LeadVariantPick";
-import { repriceCheck } from "../utils/loanLinkSubmit";
+import { isModelCard, VariantSheet, LeadVariantField, LeadRebateField, ModelCarText } from "../components/newcar/LeadVariantPick";
+import { repriceCheck, netOfRebate } from "../utils/loanLinkSubmit";
 import WhoBoughtSheet, { CarSoldLine } from "../components/sold/WhoBoughtSheet";
 import CarPickerSheet from "../components/leads/CarPickerSheet";
 import { carSoldToOther, openLeadsOnCar, CAR_SOLD_REASON, offerAnotherCarMessage } from "../utils/carBuyers";
@@ -707,6 +707,7 @@ export default function SalesmanPremium() {
  // LEAD-VARIANT: a model card picked for a lead waits here for its variant.
  const [variantPick, setVariantPick] = useState(null);
  const [variantSaving, setVariantSaving] = useState(null);
+ const [rebateSaving, setRebateSaving] = useState(null);
  // "link" = attach a car; "offer" = SOLD-1 offer another car, then a WhatsApp draft.
  const [linkCarMode, setLinkCarMode] = useState("link");
  // BROKER-2: a broker (standalone seller working a dealer's stock). brokerCars = the dealer cars
@@ -2289,7 +2290,7 @@ export default function SalesmanPremium() {
  variant: car.variant, selling_price: car.selling_price, images: car.images,
  mileage: car.mileage, transmission: car.transmission, colour: car.colour, status: car.status, sold_at: car.sold_at }
  : null;
- setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, car_listing_id: carId, new_car_model_id: variantId, car_listings: embed || l.car_listings } : l)));
+ setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, car_listing_id: carId, new_car_model_id: variantId, car_rebate: null, car_listings: embed || l.car_listings } : l)));
  toast.success(t("carPicker.linkedToast", {
  car: car ? [car.year, car.brand, car.model].filter(Boolean).join(" ") : "",
  name: before?.buyer_name || t("salesmanPremium.common.thisLead"),
@@ -2297,12 +2298,12 @@ export default function SalesmanPremium() {
  linkSaving.current.add(leadId);
  const { error: linkErr } = await supabase
  .from("leads")
- .update({ car_listing_id: carId, new_car_model_id: variantId, updated_at: new Date().toISOString() })
+ .update({ car_listing_id: carId, new_car_model_id: variantId, ...(before?.car_rebate ? { car_rebate: null } : {}), updated_at: new Date().toISOString() })
  .eq("id", leadId);
  linkSaving.current.delete(leadId);
  if (linkErr) {
  console.error("handleLinkCar:", linkErr);
- if (before) setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, car_listing_id: before.car_listing_id, new_car_model_id: before.new_car_model_id, car_listings: before.car_listings } : l)));
+ if (before) setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, car_listing_id: before.car_listing_id, new_car_model_id: before.new_car_model_id, car_rebate: before.car_rebate ?? null, car_listings: before.car_listings } : l)));
  toast.error(t("carPicker.linkFailed"));
  return;
  }
@@ -2326,16 +2327,35 @@ export default function SalesmanPremium() {
  const handleSetVariant = async (leadId, variantId, variant) => {
  const before = leads.find((l) => l.id === leadId);
  setVariantSaving(leadId);
- setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, new_car_model_id: variantId } : l)));
- const { data, error } = await supabase.from("leads").update({ new_car_model_id: variantId, updated_at: new Date().toISOString() }).eq("id", leadId).select("id");
+ // A rebate belongs to one variant: a new variant starts with none.
+ setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, new_car_model_id: variantId, car_rebate: null } : l)));
+ const { data, error } = await supabase.from("leads").update({ new_car_model_id: variantId, ...(before?.car_rebate ? { car_rebate: null } : {}), updated_at: new Date().toISOString() }).eq("id", leadId).select("id");
  setVariantSaving(null);
  if (error || !data?.length) {
  console.error("handleSetVariant:", error);
- setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, new_car_model_id: before?.new_car_model_id ?? null } : l)));
+ setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, new_car_model_id: before?.new_car_model_id ?? null, car_rebate: before?.car_rebate ?? null } : l)));
  toast.error(t("salesmanPremium.variant.saveFailed"));
  return;
  }
  if (variant?.price) repriceLeadCheck(leadId, variant.price);
+ };
+
+ // LEAD-REBATE: the rebate on this deal (side panel, under the variant). The
+ // buyer's loan check works on price minus rebate; a finished check is
+ // re-worked on the new figure.
+ const handleSetRebate = async (leadId, rebate, price) => {
+ const before = leads.find((l) => l.id === leadId);
+ setRebateSaving(leadId);
+ setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, car_rebate: rebate } : l)));
+ const { data, error } = await supabase.from("leads").update({ car_rebate: rebate, updated_at: new Date().toISOString() }).eq("id", leadId).select("id");
+ setRebateSaving(null);
+ if (error || !data?.length) {
+ console.error("handleSetRebate:", error);
+ setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, car_rebate: before?.car_rebate ?? null } : l)));
+ toast.error(t("salesmanPremium.variant.rebateSaveFailed"));
+ return;
+ }
+ if (price) repriceLeadCheck(leadId, netOfRebate(price, rebate));
  };
 
  // SOLD-1 "Offer another car": a WhatsApp draft naming the sold car and the new
@@ -4709,6 +4729,18 @@ export default function SalesmanPremium() {
  listingId={pl.car_listing_id} value={pl.new_car_model_id} PD={PD} saving={variantSaving === pl.id}
  onChange={(id, v) => handleSetVariant(pl.id, id, v)}
  labels={{ variant: t("salesmanPremium.variant.label"), change: t("salesmanPremium.variant.change"), needed: t("salesmanPremium.variant.needed") }}
+ />
+ )}
+ {plModelCard && (
+ <LeadRebateField
+ listingId={pl.car_listing_id} variantId={pl.new_car_model_id} value={pl.car_rebate} PD={PD} saving={rebateSaving === pl.id}
+ onSave={(rebate, price) => handleSetRebate(pl.id, rebate, price)}
+ labels={{
+ title: t("salesmanPremium.variant.rebate"), hint: t("salesmanPremium.variant.rebateHint"),
+ tooBig: t("salesmanPremium.variant.rebateTooBig"),
+ after: (price) => t("salesmanPremium.variant.rebateAfter", { price }),
+ useLive: (price) => t("salesmanPremium.variant.rebateUseLive", { price }),
+ }}
  />
  )}
  {/* BROKER-2: this buyer is registered on a dealer's car (shown above as the car). This block is

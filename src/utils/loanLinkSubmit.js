@@ -42,6 +42,21 @@ export function linkResult(answers, car = {}) {
   return resultOn({ ...answers, price: Number(car.price) || 0, eir: DEFAULT_EIR });
 }
 
+// LEAD-REBATE (owner, 2026-12-12): the rebate the seller typed on the lead
+// comes off the price before the loan is worked out (deposit % included, the
+// Live presenter rule). Same rule as _loan_link_car in SQL: only a whole
+// positive rebate below the price counts; anything else = no rebate.
+export const MAX_REBATE = 500000;
+export function cleanRebate(v) {
+  const n = Math.round(Number(String(v ?? '').replace(/[^0-9.]/g, '')) || 0);
+  return n > 0 && n <= MAX_REBATE ? n : null;
+}
+export function netOfRebate(price, rebate) {
+  const p = Number(price) || 0;
+  const r = cleanRebate(rebate) || 0;
+  return r > 0 && r < p ? p - r : p;
+}
+
 // LEAD-VARIANT: the seller picked (or changed) the variant AFTER the check was
 // done. Same answers, the new car price; keeps the check's own rate (an
 // in-person check may have typed one). Returns the loan_checks columns to save.

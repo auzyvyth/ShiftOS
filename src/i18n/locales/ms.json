@@ -2484,7 +2484,13 @@
       "needed": "Pilih varian. Semakan loan perlukan harganya.",
       "saveFailed": "Tak dapat simpan varian. Cuba lagi.",
       "from": "Dari {{price}}",
-      "change": "Tukar varian"
+      "change": "Tukar varian",
+      "rebate": "Rebat",
+      "rebateHint": "Biar kosong kalau tiada. Semakan loan pembeli guna harga selepas rebat.",
+      "rebateAfter": "Semakan loan pembeli guna {{price}}",
+      "rebateTooBig": "Rebat mesti kurang daripada harga.",
+      "rebateUseLive": "Guna {{price}} dari Live",
+      "rebateSaveFailed": "Rebat tak dapat disimpan. Cuba lagi."
     }
   },
   "availability": {

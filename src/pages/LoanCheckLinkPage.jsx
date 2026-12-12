@@ -82,7 +82,11 @@ export default function LoanCheckLinkPage() {
 
   const sellerName = info?.seller?.name || "";
   const t = useMemo(() => linkCopy(lang, sellerName), [lang, sellerName]);
+  // The server sends the price AFTER the seller's rebate (LEAD-REBATE); the
+  // rebate and the list price come along only to be shown.
   const price = Number(info?.car?.price) || 0;
+  const rebate = Number(info?.car?.rebate) || 0;
+  const listPrice = Number(info?.car?.list_price) || 0;
   const answers = useMemo(() => cleanLinkAnswers(a), [a]);
   const r = useMemo(() => linkResult(answers, { price }), [answers, price]);
   const set = (k, v) => setA((p) => ({ ...p, [k]: v }));
@@ -254,6 +258,7 @@ export default function LoanCheckLinkPage() {
               <p style={{ margin: 0, fontSize: 12, color: C.muted, textTransform: "uppercase", letterSpacing: "0.06em" }}>{t.theCar}</p>
               <p style={{ margin: "2px 0 0", fontSize: 15, fontWeight: 600 }}>{car.label}</p>
               {price > 0 && <p style={{ margin: "2px 0 0", fontSize: 15, fontWeight: 700 }}>RM {fmt(price)}</p>}
+              {price > 0 && rebate > 0 && listPrice > 0 && <p style={{ margin: "2px 0 0", fontSize: 12.5, color: C.sec }}>{t.rebateLine(`RM ${fmt(rebate)}`, `RM ${fmt(listPrice)}`)}</p>}
             </div>
           </div>
         )}
@@ -293,6 +298,13 @@ export default function LoanCheckLinkPage() {
     return shell(
       <>
         {steps}
+        {rebate > 0 && listPrice > 0 && (
+          <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 14, marginBottom: 18 }}>
+            <p style={{ margin: 0, fontSize: 13, color: C.sec }}>{t.afterRebate}</p>
+            <p style={{ margin: "2px 0 0", fontSize: 18, fontWeight: 700 }}>RM {fmt(price)}</p>
+            <p style={{ margin: "2px 0 0", fontSize: 12.5, color: C.sec }}>{t.rebateLine(`RM ${fmt(rebate)}`, `RM ${fmt(listPrice)}`)}</p>
+          </div>
+        )}
         {chips("dep", DEPOSIT_OPTIONS.map((p) => [p, `${p}% · RM ${fmt((price * p) / 100)}`]))}
         {chips("years", YEAR_OPTIONS.map((y) => [y, t.yrs(y)]))}
         <div style={{ background: C.card, border: `1px solid ${C.line}`, borderRadius: 14, padding: 14 }}>

@@ -1,7 +1,7 @@
 // Loan check link (LOANCHECK-1 v2): card state + answer cleaning.
 // Run: npm run test:loanlink
 import { loanLinkState, loanUrgencyRank, matchesLoanFilter, docsMissing } from '../src/utils/loanLinkState.js';
-import { cleanLinkAnswers, linkAnswersComplete, linkResult, repriceCheck } from '../src/utils/loanLinkSubmit.js';
+import { cleanLinkAnswers, linkAnswersComplete, linkResult, repriceCheck, cleanRebate, netOfRebate } from '../src/utils/loanLinkSubmit.js';
 import { buildThisWeek } from '../src/utils/thisWeek.js';
 
 let pass = 0, fail = 0;
@@ -94,7 +94,14 @@ is('this week: loan rows', wk.map((i) => [i.leadId, i.kind]), [['L1', 'loan_done
   is('reprice: price saved in answers', hi.answers.price, 49990);
   is('reprice: dearer car costs more a month', hi.monthly > lo.monthly, true);
   is('reprice: dearer car raises the DSR', hi.dsr > lo.dsr, true);
-  is('reprice: same price = same result', repriceCheck(lo.answers, 38990).monthly, lo.monthly);
+  is('rebate: none', netOfRebate(49990, null), 49990);
+is('rebate: typed text', netOfRebate(49990, 'RM 3,000'), 46990);
+is('rebate: at or above price ignored', netOfRebate(49990, 49990), 49990);
+is('rebate: zero ignored', cleanRebate('0'), null);
+is('rebate: too big refused', cleanRebate(600000), null);
+is('rebate: rounds', cleanRebate('2500.6'), 2501);
+is('rebate: lowers the monthly', repriceCheck(lo.answers, netOfRebate(49990, 3000)).monthly < hi.monthly, true);
+is('reprice: same price = same result', repriceCheck(lo.answers, 38990).monthly, lo.monthly);
   is('reprice: keeps an in-person rate', repriceCheck({ ...base, price: 50000, eir: 3.1 }, 50000).answers.eir, 3.1);
   is('reprice: columns to save', Object.keys(hi).sort(), ['answers', 'band', 'docs', 'dsr', 'fix_count', 'monthly', 'outcome']);
 }

@@ -2495,7 +2495,13 @@
       "needed": "Pick the variant. The loan check needs its price.",
       "saveFailed": "Couldn't save the variant. Try again.",
       "from": "From {{price}}",
-      "change": "Change variant"
+      "change": "Change variant",
+      "rebate": "Rebate",
+      "rebateHint": "Leave empty if none. The buyer's loan check uses the price after it.",
+      "rebateAfter": "Buyer's loan check uses {{price}}",
+      "rebateTooBig": "The rebate must be less than the price.",
+      "rebateUseLive": "Use {{price}} from Live",
+      "rebateSaveFailed": "Couldn't save the rebate. Try again."
     }
   },
   "availability": {

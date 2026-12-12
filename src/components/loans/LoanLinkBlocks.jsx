@@ -6,6 +6,7 @@ import { loanLinkState, docsMissing } from "../../utils/loanLinkState";
 import { assessReadiness, QUESTIONS, isSalaried } from "../../utils/loanReadiness";
 import { buyerMessage } from "./loanCheckCopy";
 import { useCardVariants } from "../newcar/LeadVariantPick";
+import { netOfRebate } from "../../utils/loanLinkSubmit";
 
 /*
  * LOANCHECK-1 v2 (2026-12-11), Salesman Premium, premiumDark only.
@@ -98,7 +99,8 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
   const vr = useCardVariants(variantCardId || null, lead.new_car_model_id);
   const needVariant = !!variantCardId && vr.needs && !vr.picked;
   const carLabel = vr.picked && baseLabel ? `${baseLabel.replace(/\s+$/, "")} ${vr.picked.variant}`.trim() : baseLabel;
-  const carPrice = vr.picked ? vr.picked.price : basePrice;
+  // LEAD-REBATE: the rebate on the lead comes off first (same rule as the server).
+  const carPrice = netOfRebate(vr.picked ? vr.picked.price : basePrice, lead.car_rebate);
   const st = loanLinkState(check, lead);
   const [token, setToken] = useState(null);
   const [making, setMaking] = useState(false);
@@ -111,7 +113,7 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
   // LEAD-VARIANT: a check finished on another price (the variant was picked or
   // changed afterwards) is re-worked on the picked variant's price, once.
   const repriced = useRef(null);
-  const newPrice = vr.picked?.price;
+  const newPrice = vr.picked ? netOfRebate(vr.picked.price, lead.car_rebate) : null;
   useEffect(() => {
     if (!hasResult || !newPrice || !onReprice || Number(check?.answers?.price) === Number(newPrice)) return;
     const key = `${check.id}:${newPrice}`;

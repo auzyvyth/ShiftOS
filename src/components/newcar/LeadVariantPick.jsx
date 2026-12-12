@@ -153,3 +153,63 @@ export function LeadVariantField({ listingId, value, onChange, PD, labels, savin
     </div>
   );
 }
+
+// LEAD-REBATE (owner, 2026-12-12): the rebate on this deal, typed by the seller
+// under the variant. Saved on leads.car_rebate; the buyer's loan form and its
+// result use price minus rebate (_loan_link_car). Empty = no rebate. If the
+// Live presenter has a rebate for this car / variant on this device
+// (xd_live_rebates, keyed like rebateKey), it is offered as one tap, never
+// saved by itself.
+const liveRebateFor = (listingId, variantId) => {
+  try {
+    const saved = JSON.parse(localStorage.getItem("xd_live_rebates") || "null");
+    const r = saved?.rebates || {};
+    const n = Number(r[variantId ? `${listingId}:${variantId}` : listingId]);
+    return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+  } catch { return null; }
+};
+
+export function LeadRebateField({ listingId, variantId, value, onSave, PD, labels, saving }) {
+  const { variants, needs, picked, loading } = useCardVariants(listingId, variantId);
+  // The price the rebate comes off: the picked variant, or the only one.
+  const price = picked ? picked.price : !needs && variants.length === 1 ? variants[0].price : 0;
+  const [text, setText] = useState(value ? String(value) : "");
+  useEffect(() => { setText(value ? String(value) : ""); }, [value]);
+  const live = !value ? liveRebateFor(listingId, variantId) : null;
+  const n = Math.round(Number(String(text).replace(/\D/g, "")) || 0);
+  const tooBig = price > 0 && n >= price;
+  const commit = (v) => {
+    const next = Math.round(Number(String(v).replace(/\D/g, "")) || 0);
+    if (price > 0 && next >= price) return;
+    if ((next || null) !== (Number(value) || null)) onSave(next > 0 ? next : null, price);
+  };
+  if (loading || !(price > 0)) return null; // pick the variant first
+  return (
+    <div style={{ marginTop: 10 }}>
+      <label style={{ display: "block", margin: "0 0 6px", fontSize: 12, fontWeight: 600, color: PD.textSec }}>
+        {labels.title}
+      </label>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 12px", borderRadius: PD.radius.row, background: PD.raised }}>
+        <span style={{ fontSize: 13, color: PD.textMuted }}>RM</span>
+        <input inputMode="numeric" value={text} disabled={saving} placeholder="0"
+          onChange={(e) => setText(e.target.value.replace(/\D/g, "").slice(0, 6))}
+          onBlur={() => commit(text)}
+          onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+          aria-label={labels.title}
+          style={{ flex: 1, minWidth: 0, padding: "11px 0", border: "none", outline: "none", background: "transparent", color: PD.text, fontSize: 14, fontWeight: 600, fontFamily: "inherit", fontVariantNumeric: "tabular-nums" }} />
+        {saving && <Loader2 size={14} className="animate-spin" color={PD.textMuted} />}
+      </div>
+      {tooBig
+        ? <p style={{ margin: "5px 0 0", fontSize: 11.5, color: PD.accentText }}>{labels.tooBig}</p>
+        : n > 0 && price > 0
+          ? <p style={{ margin: "5px 0 0", fontSize: 11.5, color: PD.textMuted }}>{labels.after(rm(price - n))}</p>
+          : <p style={{ margin: "5px 0 0", fontSize: 11.5, color: PD.textMuted }}>{labels.hint}</p>}
+      {live && !text && (
+        <button type="button" onClick={() => { setText(String(live)); commit(live); }} disabled={saving}
+          style={{ marginTop: 6, fontSize: 11.5, padding: "5px 11px", borderRadius: 99, background: PD.raised, border: "none", color: PD.text, cursor: "pointer", fontFamily: "inherit" }}>
+          {labels.useLive(rm(live))}
+        </button>
+      )}
+    </div>
+  );
+}
