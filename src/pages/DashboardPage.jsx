@@ -87,6 +87,7 @@ import { color, border, radius, font } from "../theme/tokens";
 import { getListingGaps } from "../utils/listingCompleteness";
 import { useDealerSnapshot } from '../hooks/useDealerSnapshot';
 import AiManagerCard from './dashboard/AiManagerCard';
+import { AI_FEATURES_ENABLED } from '../utils/aiFeatureFlag';
 import { usePersistentState } from '../hooks/usePersistentState';
 import { premiumLight, premiumLight as PL } from '../theme/tokens';
 import { useCarMoney } from '../hooks/useCarMoney';
@@ -1909,7 +1910,7 @@ export default function DashboardPage() {
           {/* ── Overview Tab ── */}
           {activeTab === "overview" && userId && (
             <div className="space-y-4">
-              {profile?.plan !== "dealer_starter" && tabAllowed("ai_manager") && (
+              {AI_FEATURES_ENABLED && profile?.plan !== "dealer_starter" && tabAllowed("ai_manager") && (
                 <AiManagerCard
                   open={aiOpen}
                   onToggle={() => setAiOpen(o => !o)}

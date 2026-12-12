@@ -454,18 +454,7 @@ export default function ChatThread({
         </div>
       )}
 
-      {/* No Anthropic API credits loaded yet — every AI call would just fail.
-          Show the same slot as a plain "coming soon" note instead of a live
-          bar or an upgrade pitch for a feature that doesn't work yet. */}
-      {!AI_FEATURES_ENABLED && aiAssist && (
-        <div style={{ display:'flex', alignItems:'center', gap:9, borderTop:`1px solid ${t.border}`, background:t.panel, padding:'9px 12px', flexShrink:0 }}>
-          <Sparkles size={12} style={{ color:t.sub, flexShrink:0 }} />
-          <p style={{ margin:0, fontSize:11.5, lineHeight:1.5, color:t.sub }}>
-            {tr("chatThread.aiDraftingBuyerQA")}
-          </p>
-        </div>
-      )}
-
+      {/* No AI credits yet: the slot shows nothing until AI_FEATURES_ENABLED is on. */}
       {AI_FEATURES_ENABLED && aiAssist && (
         <div style={{ borderTop:`1px solid ${t.border}`, background:t.panel, padding:'9px 10px', flexShrink:0 }}>
           {aiAnswer && (

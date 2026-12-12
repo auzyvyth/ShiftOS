@@ -4831,7 +4831,7 @@ export default function SalesmanPremium() {
  <button onClick={() => { setPlaybookLeadId(null); if (expandedActivityLeadId === pl.id) setExpandedActivityLeadId(null); else fetchLeadActivities(pl.id); }} style={{ fontSize: 12, padding: "7px 12px", borderRadius: 99, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit", borderRadius: 99, background: expandedActivityLeadId === pl.id? PD.text : PD.raised, border: "none", color: expandedActivityLeadId === pl.id? PD.card : PD.textSec }}>
  <History size={12} />{t("salesmanPremium.drawer.history")}
  </button>
- {isPremium && (
+ {AI_FEATURES_ENABLED && isPremium && (
  <button onClick={() => rescoreLead(pl)} style={{fontSize:12,padding:"7px 12px",borderRadius: 99,background:PD.raised,border:"none",color:PD.textSec,cursor:"pointer",display:"flex",alignItems:"center",gap:6,fontFamily:"inherit"}}>
  {leadScores[pl.id]?.loading? t("salesmanPremium.drawer.scoring") : t("salesmanPremium.drawer.rescore")}
  </button>
@@ -4889,8 +4889,8 @@ export default function SalesmanPremium() {
  </div>
  )}
 
- {/* AI WA Reply */}
- {isPremium && pl.buyer_name && pl.phone && (
+ {/* AI WA Reply: hidden until AI is switched on (aiFeatureFlag.js) */}
+ {AI_FEATURES_ENABLED && isPremium && pl.buyer_name && pl.phone && (
  <div>
  <p style={{margin:"0 0 6px",fontSize:11,fontWeight:600,color:PD.textMuted,textTransform:"uppercase",letterSpacing:"0.06em"}}>{t("salesmanPremium.drawer.aiWaReply")}</p>
  {!aiWaReplies[pl.id]? (
@@ -8196,12 +8196,12 @@ export default function SalesmanPremium() {
  color: listingCopied[selectedCar.id] === "wa" ? PD.up : PD.text, bg: PD.raised, border: PD.raised,
  onClick: () => handleListingCopy(selectedCar, "wa"),
  },
- {
+ ...(AI_FEATURES_ENABLED ? [ {
  key: "ai",
  label: (<><Sparkles size={13} style={{ flexShrink: 0 }} />{t("salesmanPremium.carActions.aiCaption")}{AI_FEATURES_ENABLED ? "" : ` ${t("salesmanPremium.carActions.soon")}`}</>),
  color: PD.text, bg: PD.raised, border: PD.raised,
  onClick: () => { if (AI_FEATURES_ENABLED) generateAiCaptions(selectedCar); setAiCaptionCar(selectedCar); setSelectedCar(null); },
- },
+ }] : []),
  {
  key: "broadcast",
  label: (<><Bell size={13} style={{ flexShrink: 0 }} />{t("salesmanPremium.carActions.broadcast")}</>),
