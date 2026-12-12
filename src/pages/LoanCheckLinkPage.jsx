@@ -44,6 +44,8 @@ const EMPTY = { dep: 10, years: 7, pay: "", commit: "" };
 
 export default function LoanCheckLinkPage() {
   const { token } = useParams();
+  // NEWS-4: the seller trying the link on themselves (their practice lead).
+  const practice = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("practice") === "1";
   const [info, setInfo] = useState(null); // { status, seller, car, lang }
   const [lang, setLang] = useState("ms");
   const [screen, setScreen] = useState("intro");
@@ -125,6 +127,12 @@ export default function LoanCheckLinkPage() {
             ))}
           </div>
         </header>
+        {practice && (
+          <p role="note" style={{ margin: "0 20px 12px", padding: "10px 12px", borderRadius: 12, background: "#E8F0FE", color: "#1E3A8A", fontSize: 13, lineHeight: 1.45 }}>
+            <strong>{lang === "en" ? "Step 5 of 5 · practice" : "Langkah 5 daripada 5 · latihan"}</strong><br />
+            {lang === "en" ? "You're the buyer now. Answer like a buyer would, then go back to Drevo and watch your lead card." : "Kali ni jadi pembeli. Jawab macam pembeli, kemudian kembali ke Drevo dan tengok kad lead."}
+          </p>
+        )}
         <main style={{ flex: 1, padding: "0 20px 24px" }}>{children}</main>
         {bar}
       </div>

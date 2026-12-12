@@ -92,7 +92,7 @@ export function LoanCardBlock({ check, lead, lc, PD, timeAgo, onOpen }) {
 
 const ANSWER_KEYS = [...QUESTIONS.income.map((q) => q.key), ...QUESTIONS.credit.map((q) => q.key)];
 
-export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, sellerName, carLabel: baseLabel, carPrice: basePrice, variantCardId, onReprice, onSaveRebate, onRowChange, onInPerson, onStartApplication, applyLabel = null, appWord = null }) {
+export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, sellerName, carLabel: baseLabel, carPrice: basePrice, variantCardId, onReprice, onSaveRebate, onRowChange, onInPerson, onStartApplication, applyLabel = null, appWord = null, practice = false, onLinkMade = null }) {
   const L = lc.link;
   // LEAD-VARIANT: on a new-car model card the price is the picked variant's
   // (seller's zone), never the card's "from" price. No pick = no link.
@@ -108,7 +108,9 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
   const [savingDoc, setSavingDoc] = useState(null);
   const phone = waNumber(lead.phone);
   const firstName = String(lead.buyer_name || "").trim().split(/\s+/)[0] || "";
-  const url = token ? `${window.location.origin}/semak-loan/${token}` : "";
+  // NEWS-4: the seller's practice lead marks the buyer page "practice" (?practice=1).
+  const linkFor = (t) => `${window.location.origin}/semak-loan/${t}${practice ? "?practice=1" : ""}`;
+  const url = token ? linkFor(token) : "";
   const hasResult = !!check?.outcome;
   // LEAD-VARIANT: a check finished on another price (the variant was picked or
   // changed afterwards) is re-worked on the picked variant's price, once.
@@ -174,8 +176,9 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
     setToken(data);
     if (win) {
       win.opener = null;
-      win.location.href = waUrl(linkMsg(msgLang, `${window.location.origin}/semak-loan/${data}`));
+      win.location.href = waUrl(linkMsg(msgLang, linkFor(data)));
     }
+    onLinkMade?.(linkFor(data));
     reload();
   };
 
@@ -244,7 +247,7 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
             </>
           ) : (
             <>
-              <button onClick={() => makeLink()} disabled={making || needVariant} className={st || needVariant ? undefined : "lk-red"} style={{ ...pillBtn(!st && !needVariant), width: "100%", opacity: making || needVariant ? 0.6 : 1, cursor: needVariant ? "default" : "pointer" }}>
+              <button data-tour-id="loan-send" onClick={() => makeLink()} disabled={making || needVariant} className={st || needVariant ? undefined : "lk-red"} style={{ ...pillBtn(!st && !needVariant), width: "100%", opacity: making || needVariant ? 0.6 : 1, cursor: needVariant ? "default" : "pointer" }}>
                 {making ? <Loader2 size={13} className="animate-spin" /> : phone ? <MessageCircle size={13} /> : <Send size={13} />} {making ? L.making : st ? L.resend : phone ? L.send : L.create}
               </button>
               <p style={{ margin: "8px 0 0", fontSize: 11.5, color: needVariant ? PD.accentText : PD.textMuted, lineHeight: 1.5 }}>{needVariant ? L.pickVariant : st ? L.resendNote : L.sendHint}</p>

@@ -52,6 +52,7 @@ import { chosenPageColor, pagePalette, cleanHex, PAGE_COLOR_DEFAULT } from "../u
 import PremiumLookNews from "../components/news/PremiumLookNews";
 import { seedBrandCards } from "../utils/seedBrandCards";
 import MotionPosterNews from "../components/news/MotionPosterNews";
+import LoanCheckNews from "../components/news/LoanCheckNews";
 import MotionPosterGuide from "../components/news/MotionPosterGuide";
 import HeroPhotoCard from "../components/premium/HeroPhotoCard";
 import PageSiteCard from "../components/premium/PageSiteCard";
@@ -804,6 +805,10 @@ export default function SalesmanPremium() {
  const [listingsLoaded, setListingsLoaded] = useState(false);
  const [lookNewsOpen, setLookNewsOpen] = useState(false);
  const [posterNewsOpen, setPosterNewsOpen] = useState(false);
+ // NEWS-4: the Loan check link pop-up + walkthrough, and its practice lead.
+ const [loanNewsOpen, setLoanNewsOpen] = useState(false);
+ const [practiceLeadId, setPracticeLeadId] = useState(null);
+ const [practiceUrl, setPracticeUrl] = useState(null);
  const [starterHidden, setStarterHidden] = useState(false);
 
  // Same bug Lite had (LITE-STARTER-1): starterHidden was component state with
@@ -4821,6 +4826,8 @@ export default function SalesmanPremium() {
  applyLabel={plApp ? lc.openApp : null}
  appWord={plApp ? lc.appPill[["Approved", "Declined"].includes(plApp.status) ? plApp.status : "open"] : null}
  onStartApplication={(row) => { close(); applyOrOpen(row, pl); }}
+ practice={pl.id === practiceLeadId}
+ onLinkMade={pl.id === practiceLeadId ? setPracticeUrl : null}
  />
  </div>
 
@@ -7044,7 +7051,32 @@ export default function SalesmanPremium() {
  // moment the screen is clear and never "uses up" its one showing behind a pop-up.
  const introBlocked = anyOverlayOpen || !!(showAddForm || editListing || posterCar || studioCar || motionCar || shareTourCar || selectedCar || wonPrompt);
  // A news pop-up on screen holds every intro back too (they queue, never stack).
- const newsOpen = lookNewsOpen || posterNewsOpen;
+ const newsOpen = lookNewsOpen || posterNewsOpen || loanNewsOpen;
+
+ // NEWS-4: the practice lead is the seller themselves (own name + number) on
+ // one of their used cars; it is deleted with its check when the walkthrough ends.
+ const createPracticeLead = async ({ name, phone, carId }) => {
+   const { data, error } = await supabase.from("leads").insert({
+     salesman_id: userId, dealer_id: getDealerIdFromProfile(profile),
+     buyer_name: name, phone: normalizePhone(phone) || phone, car_listing_id: carId,
+     stage: "new", lead_source: "manual", is_deleted: false,
+   }).select(LEAD_SELECT).single();
+   if (error || !data) { console.error("createPracticeLead:", error); toast.error(t("salesmanPremium.errors.createLead")); return null; }
+   setLeads((p) => (p.some((l) => l.id === data.id) ? p : [data, ...p]));
+   return data;
+ };
+ const removePracticeLead = async (leadId) => {
+   if (!leadId) return;
+   setPracticeUrl(null);
+   setLeads((p) => p.filter((l) => l.id !== leadId));
+   setLoanChecks((p) => p.filter((c) => c.lead_id !== leadId));
+   setNotifications((p) => p.filter((n) => n.ref_id !== leadId));
+   if (drawerLeadId === leadId) setDrawerLeadId(null);
+   await supabase.from("loan_checks").delete().eq("lead_id", leadId);
+   await supabase.from("salesman_notifications").delete().eq("ref_id", leadId).eq("salesman_id", userId);
+   const { error } = await supabase.from("leads").update({ is_deleted: true }).eq("id", leadId);
+   if (error) console.error("removePracticeLead:", error);
+ };
  useEffect(() => {
  if (loading || !userId || !profile || tourStep !== null) return;
  if (!TAB_INTRO_TABS.includes(activeTab)) return;
@@ -7795,6 +7827,7 @@ export default function SalesmanPremium() {
  {isMobile && (
  <button
  onClick={() => setMobileNavOpen(true)}
+ data-tour-id="nav-menu"
  aria-label={t("salesmanPremium.nav.openNav")}
  style={{
  background: "rgba(255,255,255,0.04)",
@@ -8002,7 +8035,7 @@ export default function SalesmanPremium() {
  <Suspense fallback={<TabLoadingFallback />}>
  <DashboardTab
  loanChecks={loanChecks}
- leads={leads} appointments={appointments} myListings={myListings} carStatsMap={carStatsMap}
+ leads={practiceLeadId ? leads.filter((l) => l.id !== practiceLeadId) : leads} appointments={appointments} myListings={myListings} carStatsMap={carStatsMap}
  enquiries={enquiries} staleLeads={staleLeads} isReturning={isReturning}
  goal={goal} goalEditing={goalEditing} goalDraft={goalDraft} showPrevMonth={showPrevMonth}
  customers={customers} dueNudges={dueNudges} profile={profile}
@@ -8247,10 +8280,17 @@ export default function SalesmanPremium() {
  {/* One at a time, each on its own tab (owner, 2026-12-03): the new look waits for the Dashboard, the
  Moving poster for Listings, both wait for any tour/intro or pop-up, and the intros wait for them. */}
  <PremiumLookNews userId={userId} profile={profile} isPremium onOpenChange={setLookNewsOpen}
- blocked={tourStep !== null || activeTab !== "dashboard" || introBlocked || posterNewsOpen || !!firstSale} />
+ blocked={tourStep !== null || activeTab !== "dashboard" || introBlocked || posterNewsOpen || loanNewsOpen || !!firstSale} />
  {/* NEWS-2: Moving poster pop-up + its walkthrough. */}
  <MotionPosterNews userId={userId} profile={profile} isPremium onShowMe={showMotionPoster} onOpenChange={setPosterNewsOpen}
- blocked={tourStep !== null || activeTab !== "listings" || introBlocked || lookNewsOpen} />
+ blocked={tourStep !== null || activeTab !== "listings" || introBlocked || lookNewsOpen || loanNewsOpen} />
+ <LoanCheckNews userId={userId} profile={profile} isPremium={isPremium} isLinked={isLinked} isMobile={isMobile}
+ activeTab={activeTab} mobileNavOpen={mobileNavOpen} leadsReady={!loading} leads={leads} loanChecks={loanChecks}
+ myListings={myListings} drawerLeadId={drawerLeadId} practiceUrl={practiceUrl}
+ onOpenChange={setLoanNewsOpen} onPracticeLead={setPracticeLeadId}
+ createPracticeLead={createPracticeLead} removePracticeLead={removePracticeLead}
+ openLead={(id) => { switchTab("leads"); setDrawerLeadId(id); }} goLeads={() => switchTab("leads")}
+ blocked={tourStep !== null || !profile?.onboarding_tour_done || activeTab !== "dashboard" || introBlocked || lookNewsOpen || posterNewsOpen || !!firstSale} />
  {posterGuide && activeTab === "listings" && <MotionPosterGuide onClose={() => setPosterGuide(false)} />}
 
  {/* ── Log out confirm ── all three logout buttons (mobile nav drawer,
