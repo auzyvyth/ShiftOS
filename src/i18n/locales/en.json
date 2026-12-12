@@ -2103,7 +2103,9 @@
       "topCars": "Top cars",
       "allInAnalytics": "All in Analytics",
       "carMeta": "{{views}} views · {{taps}} taps",
-      "moreMissed": "+{{n}} more missed bookings"
+      "moreMissed": "+{{n}} more missed bookings",
+      "missedFu": "Missed follow-up",
+      "moreMissedFu": "+{{n}} more missed follow-ups"
     },
     "lst": {
       "noImages": "No images on this listing",
@@ -2938,7 +2940,9 @@
         "carSold": "Car sold to another buyer",
         "loanDone": "Finished the loan check, not contacted since",
         "loanStopped": "Stopped the loan check part-way",
-        "loanReadyIdle": "Loan check ready, no bank application yet"
+        "loanReadyIdle": "Loan check ready, no bank application yet",
+        "followUpToday": "Follow-up due today",
+        "followUpMissed": "Follow-up missed · due {{when}}"
       }
     },
     "followUpRow": {

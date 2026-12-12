@@ -271,6 +271,22 @@ export function lastTouch(lead) {
   return { at: lead?.updated_at || lead?.created_at || null, label: 'Last activity', contacted: false };
 }
 
+/**
+ * CRM-FLOW-1 #7: the follow-up date the seller set has passed and nobody has
+ * contacted the buyer SINCE it. A call after the date means the promise was
+ * kept, so it stops counting (it used to stay "due" forever: 12 of the 48 live
+ * overdue dates on 2026-12-11 had already been kept). The ONE rule: the
+ * pipeline badge (below), "This week" and the dashboard's Today card read it.
+ */
+export function followUpLapsed(lead, now = Date.now()) {
+  if (!lead?.follow_up_at) return false;
+  const stage = canonicalStage(lead.stage);
+  if (stage === 'won' || stage === 'lost') return false;
+  const due = new Date(lead.follow_up_at).getTime();
+  if (!(due <= now)) return false;
+  return !lead.last_contacted_at || new Date(lead.last_contacted_at).getTime() < due;
+}
+
 export function followUpStatus(lead, now = Date.now()) {
   if (!lead) return NOT_DUE;
   const stage = canonicalStage(lead.stage);
@@ -288,7 +304,7 @@ export function followUpStatus(lead, now = Date.now()) {
   const pastWindow = Boolean(lastTouch) && sinceHours >= windowHours;
 
   const followUpAt = lead.follow_up_at ? new Date(lead.follow_up_at).getTime() : null;
-  const reminderDue = followUpAt !== null && followUpAt <= now;
+  const reminderDue = followUpLapsed(lead, now);
 
   const make = (reason, overdueHours) => ({
     due: true,

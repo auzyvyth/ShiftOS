@@ -2092,7 +2092,9 @@
       "topCars": "Kereta teratas",
       "allInAnalytics": "Semua dalam Analitik",
       "carMeta": "{{views}} tontonan · {{taps}} tekan",
-      "moreMissed": "+{{n}} lagi tempahan terlepas"
+      "moreMissed": "+{{n}} lagi tempahan terlepas",
+      "missedFu": "Follow-up terlepas",
+      "moreMissedFu": "+{{n}} lagi follow-up terlepas"
     },
     "lst": {
       "noImages": "Tiada gambar pada listing ni",
@@ -2955,7 +2957,9 @@
         "carSold": "Kereta dijual kepada pembeli lain",
         "loanDone": "Dah siap semakan loan, belum dihubungi",
         "loanStopped": "Berhenti separuh jalan semakan loan",
-        "loanReadyIdle": "Semakan loan sedia, belum mohon bank"
+        "loanReadyIdle": "Semakan loan sedia, belum mohon bank",
+        "followUpToday": "Follow-up hari ni",
+        "followUpMissed": "Follow-up terlepas · patut {{when}}"
       }
     },
     "followUpRow": {

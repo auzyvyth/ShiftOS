@@ -40,6 +40,10 @@ export const usablePhone = (raw) => {
   return d.length >= 9 ? d : null;
 };
 
+// CRM-FLOW-1 #7: ONE rule for "a follow-up the seller set and missed".
+export { followUpLapsed as missedFollowUp } from "../lib/leadsHelpers.js";
+import { followUpLapsed as missedFollowUp } from "../lib/leadsHelpers.js";
+
 export const waLink = (phone, message) => {
   const d = usablePhone(phone);
   if (!d) return null;
@@ -91,6 +95,21 @@ export function buildThisWeek({ leads = [], customers = [], nudges = [], package
         message: `Hi ${who}, ${signoff(me)}.${car ? ` You asked about the ${car}.` : ""} Sorry for the slow reply — is it still something you are looking at? Happy to answer any questions.`,
       });
       continue;
+    }
+
+    // Their own follow-up date passed and nobody contacted the buyer since: a
+    // promise the seller made, so it ranks with their reminders.
+    if (missedFollowUp(l)) {
+      const late = daysAgo(l.follow_up_at);
+      items.push({
+        id: `lead-fu-${l.id}`, kind: "follow_up", rank: 1, age: late,
+        leadId: l.id, name: l.buyer_name || "Unknown buyer", phone: l.phone,
+        why: late < 1
+          ? W("followUpToday", {}, "Follow-up due today")
+          : W("followUpMissed", { when: localDay(l.follow_up_at), n: round(late) }, `Follow-up missed · due ${new Date(l.follow_up_at).toLocaleDateString("en-MY", { day: "numeric", month: "short" })}`),
+        sub: car,
+        message: `Hi ${who}, ${signoff(me)}. Following up as promised${car ? ` on the ${car}` : ""}. Is it still something you are looking at? Happy to answer any questions.`,
+      });
     }
 
     // Going quiet — an open lead nobody has touched in a while.
@@ -240,6 +259,7 @@ export function buildThisWeek({ leads = [], customers = [], nudges = [], package
 export const KIND_LABEL = {
   never_replied: "Never replied",
   reminder: "Your reminders",
+  follow_up: "Missed follow-ups",
   going_quiet: "Going quiet",
   car_sold: "Car sold, offer another",
   renewal: "Renewals due",
