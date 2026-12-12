@@ -6,6 +6,12 @@
 -- 2. The buyer page gets the seller's public page name (slug) + whether they
 --    have WhatsApp, for a "WhatsApp <seller>" button that goes through /api/wa
 --    (the number itself never reaches the page, CDP-3).
+-- 3. An in-person check (the seller types the answers) had no delete date, so
+--    it was never purged. It now gets 12 months from the last time its answers
+--    changed, like a link check. Existing rows get 12 months from today.
+-- 4. The "loan check done" push follows the seller's own BM/EN switch
+--    (auth user_metadata.lang, set by useLanguageAccountSync); none = Malay,
+--    the app's default. Display only, never trusted for access.
 
 begin;
 
@@ -94,5 +100,93 @@ revoke all on function public.loan_check_link_create(uuid, text, numeric) from p
 grant execute on function public.loan_check_link_create(uuid, text, numeric) to authenticated;
 revoke all on function public.loan_check_link_get(text) from public;
 grant execute on function public.loan_check_link_get(text) to anon, authenticated, service_role;
+
+create or replace function public.loan_checks_link_guard()
+returns trigger language plpgsql set search_path = public as $$
+begin
+  if coalesce(current_setting('app.loan_link', true), '') = '1' then
+    return new;
+  end if;
+  if tg_op = 'INSERT' then
+    new.source := 'in_person';
+    new.link_token_hash := null; new.link_car := null; new.link_sent_at := null;
+    new.opened_at := null; new.consent_at := null; new.consent_version := null;
+    new.marketing_consent := null; new.started_at := null; new.last_seen_at := null;
+    new.last_step := null; new.completed_at := null; new.buyer_lang := null;
+    new.delete_after := now() + interval '12 months';
+  else
+    new.source := old.source;
+    new.link_token_hash := old.link_token_hash; new.link_car := old.link_car; new.link_sent_at := old.link_sent_at;
+    new.opened_at := old.opened_at; new.consent_at := old.consent_at; new.consent_version := old.consent_version;
+    new.marketing_consent := old.marketing_consent; new.started_at := old.started_at; new.last_seen_at := old.last_seen_at;
+    new.last_step := old.last_step; new.completed_at := old.completed_at; new.buyer_lang := old.buyer_lang;
+    new.delete_after := case
+      when old.source = 'in_person' and new.answers is distinct from old.answers then now() + interval '12 months'
+      when old.source = 'in_person' then coalesce(old.delete_after, now() + interval '12 months')
+      else old.delete_after end;
+  end if;
+  if new.outcome is null and new.source <> 'link' then
+    raise exception 'outcome_required';
+  end if;
+  return new;
+end $$;
+
+-- Existing in-person checks: 12 months from today (the guard is bypassed for this one write).
+select set_config('app.loan_link', '1', true);
+update public.loan_checks set delete_after = now() + interval '12 months'
+  where source = 'in_person' and delete_after is null;
+select set_config('app.loan_link', '', true);
+
+create or replace function public.loan_check_link_submit(
+  p_token text, p_answers jsonb, p_outcome text, p_fix_count integer, p_monthly integer,
+  p_dsr numeric, p_band text, p_docs text[], p_lang text, p_marketing boolean)
+returns void language plpgsql security definer set search_path = public, extensions as $$
+declare r record; v_en boolean; v_name text; v_n integer;
+begin
+  perform set_config('app.loan_link', '1', true);
+  update public.loan_checks set
+    answers = coalesce(p_answers, '{}'::jsonb), outcome = p_outcome, fix_count = greatest(coalesce(p_fix_count, 0), 0),
+    monthly = p_monthly, dsr = p_dsr, band = p_band, docs = p_docs, docs_received = '{}',
+    buyer_lang = case when p_lang in ('en', 'ms') then p_lang else buyer_lang end,
+    marketing_consent = coalesce(p_marketing, marketing_consent, false),
+    opened_at = coalesce(opened_at, now()), consent_at = coalesce(consent_at, now()),
+    consent_version = coalesce(consent_version, '2026-12-11'),
+    started_at = coalesce(started_at, now()), last_seen_at = now(), last_step = 'result',
+    completed_at = now(), delete_after = now() + interval '12 months'
+  where link_token_hash = encode(extensions.digest(p_token, 'sha256'), 'hex')
+    and completed_at is null and link_sent_at > now() - interval '30 days'
+  returning salesman_id, lead_id, buyer_name into r;
+  if not found then raise exception 'link_not_open'; end if;
+
+  -- The seller's own language switch; nothing set = Malay (the app default).
+  select coalesce(u.raw_user_meta_data->>'lang', '') = 'en' into v_en from auth.users u where u.id = r.salesman_id;
+  v_en := coalesce(v_en, false);
+  v_name := nullif(btrim(r.buyer_name), '');
+  v_n := greatest(coalesce(p_fix_count, 1), 1);
+
+  -- No income figure in the push: the title says who, the body what to do.
+  insert into public.salesman_notifications (salesman_id, type, title, body, ref_id)
+  values (r.salesman_id, 'loan_check_done',
+    case when v_en then 'Loan check done: ' || coalesce(v_name, 'your buyer')
+         else 'Semakan loan siap: ' || coalesce(v_name, 'pembeli') end,
+    case when v_en then
+      case p_outcome
+        when 'ready' then 'Nothing blocking. Ask for the documents and start the bank application.'
+        when 'hold' then 'Not ready for a bank yet. Open the lead to see why.'
+        else 'Fix ' || v_n || ' thing' || case when v_n = 1 then '' else 's' end || ' before applying. Open the lead to see what.'
+      end
+    else
+      case p_outcome
+        when 'ready' then 'Tiada halangan. Minta dokumen dan mula permohonan bank.'
+        when 'hold' then 'Belum sedia untuk bank lagi. Buka lead untuk tengok sebab.'
+        else v_n || ' perkara perlu dibetulkan dulu sebelum mohon. Buka lead untuk tengok.'
+      end
+    end,
+    r.lead_id);
+end $$;
+
+revoke all on function public.loan_check_link_submit(text, jsonb, text, integer, integer, numeric, text, text[], text, boolean) from public, anon, authenticated;
+grant execute on function public.loan_check_link_submit(text, jsonb, text, integer, integer, numeric, text, text[], text, boolean) to service_role;
+revoke all on function public.loan_checks_link_guard() from public, anon, authenticated;
 
 commit;
