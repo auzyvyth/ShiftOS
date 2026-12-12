@@ -49,6 +49,7 @@ export const KNOWN_TIME_COLUMNS = {
   dealer_notifications: 'created_at',
   lead_activities: 'created_at',
   leads: 'updated_at',
+  loan_checks: 'updated_at',
   profiles: 'created_at',
   salesman_notifications: 'created_at',
   stock_units: 'updated_at',

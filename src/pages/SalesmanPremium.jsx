@@ -1546,6 +1546,25 @@ export default function SalesmanPremium() {
  }
  },
  )
+ // RT-LOANCHECK: a loan check link moves on the lead card as the buyer goes
+ // (opened, each step, done), not on the next reload. Trigger
+ // trg_rt_loan_checks (migration 20261213a) announces the change.
+ .on(
+ "postgres_changes",
+ {
+ event: "*",
+ schema: "public",
+ table: "loan_checks",
+ filter: `salesman_id=eq.${uid}`,
+ },
+ (payload) => {
+ if (payload.eventType === "DELETE") {
+ setLoanChecks((p) => p.filter((c) => c.id !== payload.old.id));
+ return;
+ }
+ if (payload.new?.id) setLoanChecks((p) => [payload.new, ...p.filter((c) => c.id !== payload.new.id)]);
+ },
+ )
  .on(
  "postgres_changes",
  {

@@ -36,7 +36,7 @@ probes = [];
 await timeColumnFor(fake(['created_at']), 'mystery');
 is('col: remembered, no second probe', probes, []);
 is('col: unknown with no column caches null', [await timeColumnFor(fake([]), 'ghost'), await timeColumnFor(fake([]), 'ghost')], [null, null]);
-is('col: map is complete for listener tables', ['appointments','car_listings','chat_messages','chat_threads','dealer_notifications','lead_activities','leads','profiles','salesman_notifications','stock_units','whatsapp_enquiries'].every((t) => KNOWN_TIME_COLUMNS[t]), true);
+is('col: map is complete for listener tables', ['appointments','car_listings','chat_messages','chat_threads','dealer_notifications','lead_activities','leads','loan_checks','profiles','salesman_notifications','stock_units','whatsapp_enquiries'].every((t) => KNOWN_TIME_COLUMNS[t]), true);
 
 // RT-CATCHUP: when a return to the page catches up.
 const t0 = Date.parse('2026-12-12T10:00:00Z');
