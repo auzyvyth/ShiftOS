@@ -169,8 +169,8 @@ import { callClaude } from "../lib/callClaude";
 const loadOutreachHub = () => import("../components/crm/OutreachHub");
 const OutreachHub = React.lazy(loadOutreachHub);
 import ThisWeek from "../components/crm/ThisWeek";
-import LeadDates from "../components/crm/LeadDates";
-import { viewingFor, fmtDay, fmtTime } from "../utils/leadDates";
+import LeadNextStep from "../components/crm/LeadNextStep";
+import { viewingFor, fmtDay, fmtDayYear, fmtTime } from "../utils/leadDates";
 import { buildThisWeek, waLink as weekWaLink } from "../utils/thisWeek";
 import AssistantPeek from "../components/assistant/AssistantPeek";
 import { buildAssistantCards, hasQuietDot, readStore as readAssistantStore, writeStore as writeAssistantStore, quietCar, unquietCar, addDone } from "../components/assistant/assistantRules";
@@ -4471,13 +4471,13 @@ export default function SalesmanPremium() {
  };
  return (
  <div onClick={closeFollowUp} style={{ position: "fixed", inset: 0, zIndex: 1100, background: "rgba(0,0,0,0.6)", backdropFilter: "blur(3px)", display: "flex", alignItems: isMobile ? "flex-end" : "center", justifyContent: "center", padding: isMobile ? 0 : 20 }}>
- <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 460, background: "#0d1117", border: "1px solid rgba(255,255,255,0.1)", borderRadius: isMobile ? "16px 16px 0 0" : 14, padding: "18px 18px 24px", boxSizing: "border-box" }}>
- <p style={{ margin: "0 0 3px", fontSize: 14, fontWeight: 700, color: "#f1f5f9" }}>{t("salesmanPremium.followUpModal.title")}</p>
- <p style={{ margin: "0 0 16px", fontSize: 11.5, color: "#6b7280", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+ <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 460, background: PD.card, border: "none", borderRadius: isMobile ? "22px 22px 0 0" : PD.radius.card, padding: "18px 18px 24px", boxSizing: "border-box" }}>
+ <p style={{ margin: "0 0 3px", fontSize: 14, fontWeight: 700, color: PD.text }}>{t("salesmanPremium.followUpModal.title")}</p>
+ <p style={{ margin: "0 0 16px", fontSize: 11.5, color: PD.textMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
  {fl.buyer_name || t("salesmanPremium.common.thisLead")}
  </p>
 
- <p style={{ margin: "0 0 8px", fontSize: 10, fontWeight: 700, color: "#6b7280", textTransform: "uppercase", letterSpacing: "0.1em" }}>{t("salesmanPremium.followUpModal.remindOn")}</p>
+ <p style={{ margin: "0 0 8px", fontSize: 10, fontWeight: 700, color: PD.textMuted, textTransform: "uppercase", letterSpacing: "0.1em" }}>{t("salesmanPremium.followUpModal.remindOn")}</p>
  <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
  {[
  { label: t("salesmanPremium.followUpModal.tomorrow"), days: 1 },
@@ -4488,7 +4488,7 @@ export default function SalesmanPremium() {
  const val = localDay(days);
  const on = followUpDate === val;
  return (
- <button key={label} onClick={() => setFollowUpDate(val)} style={{ fontSize: 12, padding: "6px 12px", borderRadius: 99, cursor: "pointer", fontFamily: "inherit", background: on ? "rgba(251,191,36,0.15)" : "rgba(255,255,255,0.04)", border: `1px solid ${on ? "rgba(251,191,36,0.4)" : "rgba(255,255,255,0.08)"}`, color: on ? "#fbbf24" : "#6b7280", fontWeight: on ? 600 : 400 }}>
+ <button key={label} onClick={() => setFollowUpDate(val)} style={{ fontSize: 12, padding: "6px 12px", borderRadius: 99, cursor: "pointer", fontFamily: "inherit", background: on ? PD.text : PD.raised, border: "none", color: on ? PD.card : PD.textSec, fontWeight: 600 }}>
  {label}
  </button>
  );
@@ -4499,26 +4499,26 @@ export default function SalesmanPremium() {
  type="date"
  value={followUpDate}
  onChange={(e) => setFollowUpDate(e.target.value)}
- style={{ width: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 9, color: "#e5e7eb", fontSize: 13, padding: "10px 12px", outline: "none", fontFamily: "inherit", boxSizing: "border-box", marginBottom: followUpDate ? 6 : 14 }}
+ style={{ width: "100%", background: PD.raised, border: "none", colorScheme: "dark", borderRadius: PD.radius.row, color: PD.text, fontSize: 13, padding: "10px 12px", outline: "none", fontFamily: "inherit", boxSizing: "border-box", marginBottom: followUpDate ? 6 : 14 }}
  />
  {/* A native date input renders in the browser's locale and can show
      mm/dd/yyyy. Echo it back in Malaysian dd/mm/yyyy so a reminder is
      never set a month out because the field was read the US way. */}
  {followUpDate && (
- <p style={{ margin: "0 0 14px", fontSize: 11, color: "#9ca3af" }}>
- {t("salesmanPremium.followUpModal.setFor")} <span style={{ color: "#e5e7eb", fontWeight: 600 }}>{followUpDate.split("-").reverse().join("/")}</span>
+ <p style={{ margin: "0 0 14px", fontSize: 11, color: PD.textSec }}>
+ {t("salesmanPremium.followUpModal.setFor")} <span style={{ color: PD.text, fontWeight: 600 }}>{followUpDate.split("-").reverse().join("/")}</span>
  </p>
  )}
 
  <div style={{ display: "flex", gap: 8 }}>
  {fl.follow_up_at && (
- <button onClick={() => saveFollowUp(fl.id, null)} disabled={followUpSaving} style={{ flex: 1, padding: "11px 0", borderRadius: 10, background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)", color: "#f87171", fontSize: 13, fontWeight: 600, cursor: followUpSaving ? "not-allowed" : "pointer", fontFamily: "inherit", opacity: followUpSaving ? 0.5 : 1 }}>{t("salesmanPremium.common.clear")}</button>
+ <button onClick={() => saveFollowUp(fl.id, null)} disabled={followUpSaving} style={{ flex: 1, padding: "11px 0", borderRadius: 99, background: PD.raised, border: "none", color: PD.accentText, fontSize: 13, fontWeight: 600, cursor: followUpSaving ? "not-allowed" : "pointer", fontFamily: "inherit", opacity: followUpSaving ? 0.5 : 1 }}>{t("salesmanPremium.common.clear")}</button>
  )}
- <button onClick={closeFollowUp} style={{ flex: 1, padding: "11px 0", borderRadius: 10, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#6b7280", fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{t("salesmanPremium.common.cancel")}</button>
+ <button onClick={closeFollowUp} style={{ flex: 1, padding: "11px 0", borderRadius: 99, background: PD.raised, border: "none", color: PD.textSec, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>{t("salesmanPremium.common.cancel")}</button>
  <button className="lk-red"
  onClick={() => followUpDate && saveFollowUp(fl.id, followUpDate)}
  disabled={!followUpDate || followUpSaving}
- style={{ flex: 2, padding: "11px 0", borderRadius: 10, border: "none", color: "#fff", fontSize: 13, fontWeight: 700, cursor: (!followUpDate || followUpSaving) ? "not-allowed" : "pointer", fontFamily: "inherit", opacity: (!followUpDate || followUpSaving) ? 0.5 : 1 }}
+ style={{ flex: 2, padding: "11px 0", borderRadius: 99, border: "none", color: "#fff", fontSize: 13, fontWeight: 700, cursor: (!followUpDate || followUpSaving) ? "not-allowed" : "pointer", fontFamily: "inherit", opacity: (!followUpDate || followUpSaving) ? 0.5 : 1 }}
  >
  {followUpSaving ? t("salesmanPremium.common.saving") : t("salesmanPremium.followUpModal.set")}
  </button>
@@ -4574,7 +4574,14 @@ export default function SalesmanPremium() {
  <div style={{ width: 36, height: 36, borderRadius: "50%", background: PD.raised, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 13, fontWeight: 700, color: PD.text }}>{plInitials}</div>
  <div style={{ minWidth: 0 }}>
  <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{pl.buyer_name || "—"}</p>
- <p style={{ margin: "1px 0 0", fontSize: 11, color: PD.textMuted, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{plCarName || pl.phone || t("salesmanPremium.drawer.noCarLinked")}</p>
+ {/* One line: when it came in, from where, last move (the three date boxes and
+     the source/activity row used to say this across two rows). */}
+ <p style={{ margin: "1px 0 0", fontSize: 11, color: PD.textMuted, lineHeight: 1.4 }}>
+ {[pl.created_at ? t("salesmanPremium.drawer.next.added", { when: fmtDayYear(pl.created_at, dateLocale) }) : null,
+ pl.lead_source ? t(`salesmanPremium.source.${pl.lead_source}`, { defaultValue: String(pl.lead_source).replace(/_/g, " ") }) : null,
+ pl.updated_at ? `${lastTouch(pl).contacted ? t("salesmanPremium.leads.lastContact") : t("salesmanPremium.leads.lastActivity")} ${timeAgo(lastTouch(pl).at)}` : null,
+ ].filter(Boolean).join(" · ")}
+ </p>
  </div>
  </div>
  <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
@@ -4592,31 +4599,35 @@ export default function SalesmanPremium() {
  {/* ORDER (LOANCHECK-1 v2 reorganisation, owner 2026-12-11 "it's messy"):
      who they are and how to reach them, the car, the loan, the next touch,
      then tools, add-ons and the lost/delete zone last. */}
- {/* CONTACT + STATUS — everything the card shows, which this panel did not. */}
- <div>
- <p style={{ margin: "0 0 6px", fontSize: 10, color: PD.textMuted, textTransform: "uppercase", letterSpacing: "0.1em" }}>{t("salesmanPremium.drawer.contact")}</p>
- <div style={{ display: "flex", flexDirection: "column", gap: 1, borderRadius: PD.radius.row, overflow: "hidden", border: "none" }}>
- {/* The in-app conversation, when there is one. For a guest buyer this is
-     the ONLY way to reach them, so it sits above the phone row. */}
+ {/* CONTACT (owner 2026-12-12 redesign): the ways to reach them as buttons
+     (WhatsApp the one red), then the number with its edit. The source, last
+     activity and "Added" moved to the header line; the loan badge lives in
+     the Loan card. */}
+ <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+ {(() => {
+ const okPhone = pl.phone && isValidMyPhone(pl.phone);
+ const waNum = okPhone ? (() => { const dg = String(pl.phone).replace(/\D/g, ""); return dg.startsWith("6") ? dg : "6" + dg; })() : null;
+ const act = { flex: 1, minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, height: 42, borderRadius: 99, border: "none", fontSize: 13, fontWeight: 600, textDecoration: "none", cursor: "pointer", fontFamily: "inherit" };
+ if (!okPhone && !plThread) return null;
+ return (
+ <div style={{ display: "flex", gap: 8 }}>
+ {okPhone && <a className="lk-red" href={`https://wa.me/${waNum}`} target="_blank" rel="noopener noreferrer" style={{ ...act, color: PD.onAccent }}><MessageCircle size={14} /> WhatsApp</a>}
+ {okPhone && <a href={`tel:${pl.phone}`} style={{ ...act, background: PD.raised, color: PD.text }}><Phone size={13} /> {t("salesmanPremium.drawer.next.call")}</a>}
  {plThread && (
- <button
- onClick={() => setChatSheet({ threadId: plThread.id, buyerName: pl.buyer_name || t("salesmanPremium.common.buyer"), carLabel: plCarName })}
- style={{ display: "flex", alignItems: "center", gap: 9, padding: "9px 11px", background: PD.raised, border: "none", width: "100%", textAlign: "left", cursor: "pointer", fontFamily: "inherit" }}
- >
- <MessageSquare size={12} color={PD.textMuted} style={{ flexShrink: 0 }} />
- <span style={{ flex: 1, minWidth: 0, fontSize: 12.5, color: PD.text }}>{t("salesmanPremium.drawer.inAppChat")}</span>
+ <button onClick={() => setChatSheet({ threadId: plThread.id, buyerName: pl.buyer_name || t("salesmanPremium.common.buyer"), carLabel: plCarName })}
+ style={{ ...act, background: PD.raised, color: PD.text }}>
+ <MessageSquare size={13} /> {t("salesmanPremium.drawer.next.chat")}
  {plThread.seller_unread > 0 && (
- <span style={{ flexShrink: 0, minWidth: 17, height: 17, borderRadius: 99, background: PD.accent, color: "#fff", fontSize: 10, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "0 5px" }}>
- {plThread.seller_unread}
- </span>
+ <span style={{ minWidth: 17, height: 17, borderRadius: 99, background: PD.accent, color: "#fff", fontSize: 10, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "0 5px" }}>{plThread.seller_unread}</span>
  )}
- <ChevronRight size={13} color={PD.textMuted} style={{ flexShrink: 0 }} />
  </button>
  )}
-
+ </div>
+ );
+ })()}
+ <div style={{ display: "flex", flexDirection: "column", gap: 1, borderRadius: PD.radius.row, overflow: "hidden" }}>
  {/* Phone. Always present, because the row that matters most is the EMPTY
-     one: a chat lead arrives with no number, and until this existed the
-     only way to add one was to delete the lead and retype it by hand. */}
+     one: a chat lead arrives with no number. */}
  <div style={{ display: "flex", alignItems: "center", gap: 9, padding: "9px 11px", background: PD.raised }}>
  <Phone size={12} color={PD.textMuted} style={{ flexShrink: 0 }} />
  {editPhoneLeadId === pl.id? (
@@ -4650,12 +4661,6 @@ export default function SalesmanPremium() {
  {!isValidMyPhone(pl.phone) && (
  <span style={{ flexShrink: 0, fontSize: 11, color: PD.accent }}>{t("salesmanPremium.drawer.phoneLooksWrong")}</span>
  )}
- {isValidMyPhone(pl.phone) && (
- <a href={`https://wa.me/${(() => { const dg = String(pl.phone).replace(/\D/g, ""); return dg.startsWith("6") ? dg : "6" + dg; })()}`} target="_blank" rel="noopener noreferrer"
- style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0, fontSize: 11, padding: "3px 8px", borderRadius: 99, background: PD.raised, border: "none", color: PD.up, textDecoration: "none" }}>
- <MessageCircle size={10} /> WhatsApp
- </a>
- )}
  </>
  ) : (
  <button onClick={() => { setEditPhoneLeadId(pl.id); setEditPhoneVal(""); }}
@@ -4670,32 +4675,17 @@ export default function SalesmanPremium() {
  <a href={`mailto:${pl.buyer_email}`} style={{ flex: 1, minWidth: 0, fontSize: 12.5, color: PD.text, textDecoration: "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{pl.buyer_email}</a>
  </div>
  )}
- <LeadDates lead={pl} appointments={appointments} locale={dateLocale} t={t} PD={PD} />
- <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 11px", background: PD.raised, flexWrap: "wrap" }}>
- {pl.lead_source && (
- <span style={{ fontSize: 10, fontWeight: 600, padding: "2px 8px", borderRadius: 99, background: PD.raised, color: PD.textSec, textTransform: "capitalize" }}>
- {t(`salesmanPremium.source.${pl.lead_source}`, { defaultValue: String(pl.lead_source).replace(/_/g, " ") })}
- </span>
- )}
- {/* Same loan badge as the pipeline card - kept in step by trg_sync_lead_loan. */}
- {pl.loan_status && pl.loan_status !== "none" && (() => {
- const ls = {
- approved: { bg: PD.raised, bd: PD.raised, fg: PD.up, label: t("salesmanPremium.drawer.loanApproved") },
- rejected: { bg: PD.raised, bd: PD.raised, fg: PD.accentText, label: t("salesmanPremium.drawer.loanDeclined") },
- cancelled: { bg: PD.raised, bd: PD.raised, fg: PD.textMuted, label: t("salesmanPremium.drawer.loanCancelled") },
- }[pl.loan_status] || { bg: PD.raised, bd: PD.raised, fg: PD.textSec, label: t("salesmanPremium.drawer.loanSubmitted") };
- return (
- <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 99, background: PD.raised, color: ls.fg }}>
- <Banknote size={10} /> {ls.label}
- {pl.loan_bank ? ` · ${pl.loan_bank}` : ""}
- </span>
- );
- })()}
- {pl.updated_at && (
- <span style={{ marginLeft: "auto", fontSize: 10.5, color: PD.textMuted }}>{lastTouch(pl).contacted ? t("salesmanPremium.leads.lastContact") : t("salesmanPremium.leads.lastActivity")} {timeAgo(lastTouch(pl).at)}</span>
- )}
  </div>
  </div>
+
+ {/* NEXT STEP: viewing + follow-up as buttons, then Log call (LeadNextStep.jsx). */}
+ <div>
+ <p style={{ margin: "0 0 8px", fontSize: 10, color: PD.textMuted, textTransform: "uppercase", letterSpacing: "0.1em" }}>{t("salesmanPremium.drawer.next.title")}</p>
+ <LeadNextStep lead={pl} appointments={appointments} locale={dateLocale} t={t} PD={PD}
+ onBook={() => { setSellerBookingDate(defaultBookingSlot()); setSellerBookingLead(pl); }}
+ onOpenViewing={() => { close(); switchTab("enquiries"); }}
+ onRemind={() => { setFollowUpModalLead(pl); setFollowUpDate(pl.follow_up_at ? pl.follow_up_at.slice(0, 10) : ""); }}
+ onLogCall={() => { setLogCallLeadId(pl.id); setCallOutcome("answered"); setCallNote(""); }} />
  </div>
 
  {/* THE CAR — the first thing a salesman needs and the thing this panel
@@ -4805,19 +4795,8 @@ export default function SalesmanPremium() {
  />
  </div>
 
- {/* FOLLOW UP: the next touch (call log, follow-up date) and the notes. */}
+ {/* NOTES (Log call + Set reminder moved up to Next step, 2026-12-12). */}
  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
- <p style={{ margin: "0 0 8px", fontSize: 10, color: PD.textMuted, textTransform: "uppercase", letterSpacing: "0.1em" }}>{t("salesmanPremium.drawer.followUp")}</p>
- {/* Tool row 1 */}
- <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
- <button onClick={() => { setLogCallLeadId(pl.id); setCallOutcome("answered"); setCallNote(""); }} style={{ fontSize: 12, padding: "7px 12px", borderRadius: 99, background: PD.raised, border: "none", color: PD.textSec, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit" }}>
- <PhoneCall size={12} />{t("salesmanPremium.drawer.logCall")}
- </button>
- <button onClick={() => { setFollowUpModalLead(pl); setFollowUpDate(pl.follow_up_at? pl.follow_up_at.slice(0,10) : ""); }} style={{ fontSize: 12, padding: "7px 12px", borderRadius: 99, background: PD.raised, border: "none", color: pl.follow_up_at? PD.text : PD.textSec, cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit" }}>
- <Clock size={12} />{t("salesmanPremium.followUpModal.set")}
- </button>
- </div>
-
  {/* Notes */}
  <div>
  <p style={{ margin: "0 0 6px", fontSize: 10, color: PD.textMuted, textTransform: "uppercase", letterSpacing: "0.1em" }}>{t("salesmanPremium.drawer.notes")}</p>

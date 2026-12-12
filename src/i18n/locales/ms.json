@@ -1781,7 +1781,21 @@
       "deleteThisLead": "Padam lead ni?",
       "markLost": "Tanda terlepas",
       "followUp": "Susulan",
-      "tools": "Alatan"
+      "tools": "Alatan",
+      "next": {
+        "title": "Langkah seterusnya",
+        "added": "Masuk {{when}}",
+        "call": "Call",
+        "chat": "Chat",
+        "viewing": "Viewing",
+        "notBooked": "Belum book",
+        "book": "Book viewing",
+        "followUp": "Follow-up",
+        "followDue": "Follow-up · dah sampai",
+        "noReminder": "Tiada peringatan",
+        "remind": "Ingatkan saya",
+        "change": "Tukar"
+      }
     },
     "source": {
       "enquiry": "Pertanyaan",

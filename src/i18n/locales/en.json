@@ -1792,7 +1792,21 @@
       "deleteThisLead": "Delete this lead?",
       "markLost": "Mark as lost",
       "followUp": "Follow up",
-      "tools": "Tools"
+      "tools": "Tools",
+      "next": {
+        "title": "Next step",
+        "added": "Added {{when}}",
+        "call": "Call",
+        "chat": "Chat",
+        "viewing": "Viewing",
+        "notBooked": "Not booked",
+        "book": "Book viewing",
+        "followUp": "Follow-up",
+        "followDue": "Follow-up · due",
+        "noReminder": "No reminder",
+        "remind": "Remind me",
+        "change": "Change"
+      }
     },
     "source": {
       "enquiry": "Enquiry",
