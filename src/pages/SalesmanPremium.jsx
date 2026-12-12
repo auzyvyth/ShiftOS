@@ -194,6 +194,7 @@ import { AI_FEATURES_ENABLED } from "../utils/aiFeatureFlag";
 import { markStarterTask } from "../utils/starterTasks";
 import { starterTasksAllDone, hasBioLinkVisit } from "../components/onboarding/StarterTasks";
 const ServicesAddonsTab = React.lazy(() => import("../components/salesman/ServicesAddonsTab"));
+import { applicationForCheck } from "../components/loans/checkApplication";
 const loadLoanDesk = () => import("../components/loans/LoanDesk");
 const LoanDesk = React.lazy(loadLoanDesk);
 const loadLoanCheck = () => import("../components/loans/LoanCheck");
@@ -1090,6 +1091,8 @@ export default function SalesmanPremium() {
  // A check the seller chose to send to a bank: the Loans tab opens its
  // application with the check's answers (LoanDesk ApplyFromCheck).
  const [applyFrom, setApplyFrom] = useState(null);
+ // The application to unfold on the Loans tab ({ id, at }; a check already sent to a bank opens it).
+ const [loanFocusId, setLoanFocusId] = useState(null);
  const onLoanCheckSaved = (row) => {
  setLoanChecks((p) => [row, ...p.filter((c) => c.id !== row.id)]);
  // Edited from the application screen: keep that screen on the new answers.
@@ -6770,6 +6773,8 @@ export default function SalesmanPremium() {
  onOpenCheck={(ck, lead) => setLoanCheck({ lead: lead || null, existing: ck })}
  applyFrom={applyFrom}
  onApplyDone={() => setApplyFrom(null)}
+ focusAppId={loanFocusId}
+ onFocusApp={(id) => setLoanFocusId({ id, at: Date.now() })}
  />
  </Suspense>
  );
@@ -8786,11 +8791,14 @@ export default function SalesmanPremium() {
  dealerId={profile?.dealer_id || null}
  onSaved={onLoanCheckSaved}
  onClose={() => setLoanCheck(null)}
+ applyLabel={loanCheck.existing && applicationForCheck(loanCheck.existing, loanApplications) ? lc.openApp : null}
  onApply={(row) => {
  // closeAndRun: the check closes before the application opens.
  const lead = loanCheck.lead || (row.lead_id ? leads.find((l) => l.id === row.lead_id) : null) || null;
  setLoanCheck(null);
- setApplyFrom({ check: row, lead });
+ // Already sent to a bank: open that application, never start a second one.
+ const sent = applicationForCheck(row, loanApplications);
+ if (sent) { setApplyFrom(null); setLoanFocusId({ id: sent.id, at: Date.now() }); } else setApplyFrom({ check: row, lead });
  switchTab("loans");
  }}
  />

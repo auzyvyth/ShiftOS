@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Check, ChevronRight, Plus, Copy, Loader2, Share2, Eye,
@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { BANK_RATES, RATE_BASIS, rateLabel, monthlyPayment } from "../../utils/financing";
 import { assessReadiness } from "../../utils/loanReadiness";
 import { loanCheckCopy } from "./loanCheckCopy";
+import { applicationForCheck } from "./checkApplication";
 import PhoneInput from "../ui/PhoneInput";
 import { isValidMyPhone } from "../../lib/phone";
 import { premiumDark as PD, panelType as T, panelRadius as R, withAlpha } from "../../theme/tokens";
@@ -481,9 +482,16 @@ function ApplyFromCheck({ check, lead, userId, dealerId, onCreated, onCancel, on
 
 /* ── One saved case ──────────────────────────────────────────────────────── */
 
-function ApplicationCard({ app, onChange, onLeadSync }) {
+function ApplicationCard({ app, onChange, onLeadSync, focus = 0 }) {
   const { t: tr } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!focus);
+  const rootRef = useRef(null);
+  // Opened from its loan check (focus = tap time): unfold it and bring it on screen.
+  useEffect(() => {
+    if (!focus) return;
+    setOpen(true);
+    rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [focus]);
   const [addingBank, setAddingBank] = useState(false);
   const [decide, setDecide] = useState(null);   // { idx, status, reason }
   const [sharing, setSharing] = useState(false);
@@ -551,7 +559,7 @@ function ApplicationCard({ app, onChange, onLeadSync }) {
   };
 
   return (
-    <div style={{ background: C.fillSubtle, border: `1px solid ${C.border}`, borderRadius: R.lg, padding: 14, marginBottom: 10 }}>
+    <div ref={rootRef} style={{ background: C.fillSubtle, border: `1px solid ${C.border}`, borderRadius: R.lg, padding: 14, marginBottom: 10, scrollMarginTop: 80 }}>
       <button onClick={() => setOpen((v) => !v)} style={{
         display: "flex", alignItems: "flex-start", gap: 10, width: "100%", textAlign: "left",
         background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", padding: 0,
@@ -715,6 +723,7 @@ const OUTCOME_HUE = { ready: C.successText, fix: C.text, hold: C.dangerText };
 export default function LoanDesk({
   userId, dealerId, leads = [], applications = [], setApplications, onLeadSync,
   checks = [], onNewCheck, onOpenCheck, applyFrom = null, onApplyDone,
+  focusAppId = null, onFocusApp,
 }) {
   const { t: tr, i18n } = useTranslation();
   const lc = loanCheckCopy(i18n.language);
@@ -757,17 +766,26 @@ export default function LoanDesk({
             </div>
             {checks.slice(0, 5).map((ck) => {
               const lead = ck.lead_id ? leads.find((l) => l.id === ck.lead_id) : null;
+              // Already sent to a bank: the row opens that application, not the check again.
+              const app = applicationForCheck(ck, applications);
+              const appStatus = app ? (app.status || rollUp(app.banks)) : null;
               return (
-                <button key={ck.id} onClick={() => onOpenCheck?.(ck, lead)} style={{
+                <button key={ck.id} onClick={() => (app ? onFocusApp?.(app.id) : onOpenCheck?.(ck, lead))} style={{
                   display: "flex", alignItems: "center", gap: 9, padding: "10px 12px", borderRadius: R.md,
                   background: C.fill, border: "none", width: "100%", textAlign: "left", cursor: "pointer", fontFamily: "inherit",
                 }}>
                   <span style={{ flex: 1, minWidth: 0, fontSize: T.size.base, color: C.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {[ck.buyer_name || lc.walkIn, ck.answers?.car_name].filter(Boolean).join(" · ")}
                   </span>
-                  <span style={{ fontSize: T.size.sm, fontWeight: T.weight.semibold, color: OUTCOME_HUE[ck.outcome] || C.textSec, flexShrink: 0 }}>
-                    {ck.outcome === "fix" ? lc.pill.fix : lc.pill[ck.outcome]}
-                  </span>
+                  {app ? (
+                    <span style={{ fontSize: T.size.sm, fontWeight: T.weight.semibold, color: appStatus === "Approved" ? C.successText : appStatus === "Declined" ? C.dangerText : C.textSec, flexShrink: 0 }}>
+                      {lc.appPill[appStatus] || lc.appPill.open}
+                    </span>
+                  ) : (
+                    <span style={{ fontSize: T.size.sm, fontWeight: T.weight.semibold, color: OUTCOME_HUE[ck.outcome] || C.textSec, flexShrink: 0 }}>
+                      {ck.outcome === "fix" ? lc.pill.fix : lc.pill[ck.outcome]}
+                    </span>
+                  )}
                   <ChevronRight size={14} color={C.textMuted} style={{ flexShrink: 0 }} />
                 </button>
               );
@@ -783,7 +801,7 @@ export default function LoanDesk({
               {tr("loanDesk.noApplicationsYetOpenA")}{lc.apply}{tr("loanDesk.whenTheFileIsReady")}
             </p>
           ) : applications.map((a) => (
-            <ApplicationCard key={a.id} app={a} onLeadSync={onLeadSync}
+            <ApplicationCard key={a.id} app={a} onLeadSync={onLeadSync} focus={focusAppId?.id === a.id ? focusAppId.at : 0}
               onChange={(next) => setApplications((p) => p.map((x) => (x.id === next.id ? next : x)))} />
           ))}
         </>

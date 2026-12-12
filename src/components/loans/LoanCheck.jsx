@@ -66,7 +66,7 @@ function initialAnswers(existing, car) {
 
 // onApply(savedCheck): the "Start the bank application" step. The page opens
 // the application with this check's answers (LoanDesk ApplyFromCheck).
-export default function LoanCheck({ lead = null, listings = [], userId, dealerId = null, existing = null, onClose, onSaved, onApply = null }) {
+export default function LoanCheck({ lead = null, listings = [], userId, dealerId = null, existing = null, onClose, onSaved, onApply = null, applyLabel = null }) {
   const { i18n } = useTranslation();
   const t = loanCheckCopy(i18n.language);
   const vv = useVisualViewport();
@@ -347,7 +347,7 @@ export default function LoanCheck({ lead = null, listings = [], userId, dealerId
             marginTop: 6, display: "flex", alignItems: "center", gap: 8, minHeight: 48, padding: "0 16px", borderRadius: 999,
             background: C.fill, border: 0, color: C.text, fontSize: 15, fontWeight: 600, fontFamily: "inherit", cursor: "pointer",
           }}>
-            <span style={{ flex: 1, textAlign: "left" }}>{t.apply}</span>
+            <span style={{ flex: 1, textAlign: "left" }}>{applyLabel || t.apply}</span>
             <ChevronRight size={16} color={C.textSec} />
           </button>
         )}

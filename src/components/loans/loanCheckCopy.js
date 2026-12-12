@@ -85,6 +85,9 @@ const en = {
   },
   // Opens the bank application with this check's answers filled in (LoanDesk).
   apply: 'Start the bank application',
+  // A check already sent to a bank opens its application (checkApplication.js).
+  openApp: 'Open the bank application',
+  appPill: { open: 'Sent to bank', Approved: 'Approved', Declined: 'Declined' },
   bringTitle: 'What to bring',
   bringIntro: 'Built from their answers, hard-case papers included, so nobody chases documents after a bank says no.',
   docs: {
@@ -196,6 +199,8 @@ const ms = {
     body: 'Setiap permohonan kekal dalam CCRIS pembeli 12 bulan, dan bank seterusnya nampak. Hantar ke satu, tunggu jawapan, baru yang seterusnya.',
   },
   apply: 'Mula permohonan bank',
+  openApp: 'Buka permohonan bank',
+  appPill: { open: 'Dah hantar ke bank', Approved: 'Lulus', Declined: 'Ditolak' },
   bringTitle: 'Dokumen dibawa',
   bringIntro: 'Dibina dari jawapan mereka, termasuk dokumen kes susah, supaya tiada siapa kejar dokumen selepas bank tolak.',
   docs: {
