@@ -3402,6 +3402,15 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-64: "Compare SA offers" on the model page, the landing page for "which SA gives the most?" ads (owner 2026-12-13).**
+  Ad angle: "Same Proton price everywhere. Pick the SA with the best offer." Today the ad has nowhere to land: the model page
+  (`/new-cars/:brand/:model`) lists advisors but no offers. The data ALREADY exists: each SA's "Promos of the month"
+  (`profiles.page_site.promos`, model + text + end date, `src/utils/pageSite.js activePromos`), but it shows only on their own
+  `/s/:slug`. Build: (1) show each SA's live promo for THAT model in their row on the model page + a "Has an offer" chip; still
+  sorted by Near, never ranked "best" (offers are free text, cannot be compared fairly); label "offer by the SA, confirm with them";
+  (2) nudge SAs to fill it (2026-12-13: 1 of 18 new-car sellers has a promo): dashboard line + one push "buyers compare offers on the
+  X70 page, yours is empty"; (3) later: "Ask every SA for their best offer" = a Find me post for a NEW model (FINDME-1 reused), SAs
+  reply in chat. Ads only for Proton + Perodua (8-10 / 5-6 SAs per model on 2026-12-13). Related: IDEA-57, IDEA-48. Not scheduled.
 - **IDEA-63: Meta ads setup as a service for dealers and sellers (owner 2026-12-13).** The owner is learning Meta Ads Manager
   hands-on (first run: the Loan check 30 s ad, `marketing/ads/drevo-ad-dsr30/`, about RM30 on WhatsApp Status or Stories) so he can
   set up and run ads for business owners. Possible later: a paid add-on, or Drevo-made ad videos from a seller's own cars. Blocked on:
