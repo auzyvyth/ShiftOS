@@ -70,6 +70,18 @@
 > And before building: confirm what prod actually serves (Vercel deployment
 > with `target: production`), not just that `git status` says clean.
 
+## AUTH-EMAIL-1: sign-up / reset emails link to drevo.my, and a redesign (owner, 2026-12-13) - NOT started
+Buyers see `lemdkdizdlcirhbzqlos.supabase.co` in the button link of Supabase's auth emails. Free fix (not the paid
+Supabase custom domain): template buttons link to our own page with `{{ .TokenHash }}`.
+- [ ] Confirm signup: no code needed, `/auth/confirm` (`AuthConfirmPage.jsx`) already does verifyOtp. Template link =
+  `https://drevo.my/auth/confirm?token_hash={{ .TokenHash }}&type=email`.
+- [ ] Reset password: code first. `AuthConfirmPage` has no recovery branch (it would sign in and skip the new-password form)
+  and `ResetPasswordPage.jsx` does not read `token_hash`. Spend the token only on the button press (mail scanners open
+  links), like `SalesmanSetup.jsx:64`. Staging click-through of both emails before the templates change; sign-in has
+  taken prod down before (MOBILE-1).
+- [ ] Redesign both templates (`email-templates/`, owner: "looks bad"), mockup first; drop the grey "ShiftOS" tag.
+  Also check the Supabase-only templates (Magic Link, Change Email Address with `{{ .Token }}`, Invite, Reauthentication).
+
 ## COLOUR-PHOTO: a photo per colour in the console + Premium Live (owner, 2026-12-08) - built, on the session branch
 - [ ] Apply `20261208a_new_car_colour_photo.sql` after midnight MYT with nobody live (adds `new_car_colours.image_url`). Until then
   the console "Colours" slots are locked and Live shows no colour photos. Verify: `select column_name from information_schema.columns
