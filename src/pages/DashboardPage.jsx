@@ -87,6 +87,7 @@ import { color, border, radius, font } from "../theme/tokens";
 import { getListingGaps } from "../utils/listingCompleteness";
 import { useDealerSnapshot } from '../hooks/useDealerSnapshot';
 import AiManagerCard from './dashboard/AiManagerCard';
+import { AI_FEATURES_ENABLED } from '../utils/aiFeatureFlag';
 import { usePersistentState } from '../hooks/usePersistentState';
 import { premiumLight, premiumLight as PL } from '../theme/tokens';
 import { useCarMoney } from '../hooks/useCarMoney';
@@ -1688,7 +1689,7 @@ export default function DashboardPage() {
                 <span style={{ fontSize: 10, fontWeight: 700, color: '#111827', background: '#F1F3F5', borderRadius: 4, padding: '1px 5px' }}>{planCfg.label}</span>
               </div>
               {nextPlanCfg && (
-                <a href="mailto:support@xdrive.my?subject=Upgrade Plan" style={{ display: 'block', textAlign: 'center', marginTop: 6, fontSize: 10, fontWeight: 600, color: '#DC2626', textDecoration: 'none' }}>
+                <a href="mailto:support@drevo.my?subject=Upgrade Plan" style={{ display: 'block', textAlign: 'center', marginTop: 6, fontSize: 10, fontWeight: 600, color: '#DC2626', textDecoration: 'none' }}>
                   Upgrade to {nextPlanCfg.label}
                 </a>
               )}
@@ -1909,7 +1910,7 @@ export default function DashboardPage() {
           {/* ── Overview Tab ── */}
           {activeTab === "overview" && userId && (
             <div className="space-y-4">
-              {profile?.plan !== "dealer_starter" && tabAllowed("ai_manager") && (
+              {AI_FEATURES_ENABLED && profile?.plan !== "dealer_starter" && tabAllowed("ai_manager") && (
                 <AiManagerCard
                   open={aiOpen}
                   onToggle={() => setAiOpen(o => !o)}

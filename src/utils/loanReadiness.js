@@ -12,7 +12,7 @@
 // Run: npm run test:loancheck
 
 import { monthlyPayment } from './financing.js';
-import { DSR_TIGHT, SALARY_SHARE, dsrOf, tightCapFromPay, depositToFit, carLabel } from './liveMaths.js';
+import { DSR_TIGHT, SALARY_SHARE, dsrOf, tightCapFromPay, depositToFit, carLabel, maxTenureYears, tenuresFor } from './liveMaths.js';
 
 // Every answer, with the option keys the screen offers. Order = screen order.
 // Credit record comes first: it is what gets most files declined (the SA's answer).
@@ -30,15 +30,34 @@ export const QUESTIONS = {
   ],
 };
 
-export const DEPOSIT_OPTIONS = [0, 10, 20, 30];
-export const YEAR_OPTIONS = [5, 7, 9];
-
-export const isSalaried = (a) => a?.earn === 'salary' || a?.earn === 'commission';
-
 const num = (v) => {
   const n = Number(String(v ?? '').replace(/[^0-9.]/g, ''));
   return Number.isFinite(n) ? n : 0;
 };
+
+// 10% is the legal floor: Hire Purchase Act 1967 s.31(1) makes the financier
+// collect at least a tenth of the cash price, and KPDN has fined "zero down
+// payment" offers. A 0% option modelled a loan no bank may sign (owner, 2026-12-12).
+export const MIN_DEPOSIT = 10;
+export const DEPOSIT_OPTIONS = [10, 20, 30];
+export const YEAR_OPTIONS = [5, 7, 9];
+
+// The car the check is about, as saved in the answers (car_year, car_new):
+// banks shorten the loan as a used car ages (liveMaths.maxTenureYears).
+export const carOfAnswers = (a = {}) => ({ year: a.car_year, condition: a.car_new ? 'new' : 'used' });
+// The loan lengths to offer for this car. [] = too old for a bank loan.
+export const yearsForAnswers = (a = {}) => tenuresFor(YEAR_OPTIONS, carOfAnswers(a));
+
+// A maker's rebate is a discount on a NEW car: it comes off the price before the
+// deposit and the loan are worked out. It is never the deposit. Used cars have none.
+export const rebateOf = (a = {}) => {
+  const price = num(a.price);
+  const r = a.car_new ? num(a.rebate) : 0;
+  return r > 0 && r < price ? r : 0;
+};
+
+export const isSalaried = (a) => a?.earn === 'salary' || a?.earn === 'commission';
+
 
 // A question the buyer has not answered counts as "not known", which is itself
 // a gap: the screen only lets the salesman move on, it never guesses.
@@ -54,12 +73,19 @@ export function unanswered(answers, step) {
 // for "your cars that fit this pay".
 export function assessReadiness(answers = {}, { listings = [] } = {}) {
   const a = answers;
-  const price = num(a.price);
+  // `price` from here on is what the buyer pays: list price less any new-car rebate.
+  const listPrice = num(a.price);
+  const rebate = rebateOf(a);
+  const price = listPrice - rebate;
   const net = num(a.pay);
   const commit = num(a.commit);
   const eir = num(a.eir);
-  const years = Number(a.years) || 7;
-  const depPct = Number(a.dep) || 0;
+  // Never under the legal 10% (an old check saved 0%), never longer than a bank
+  // lends on a car this age.
+  const depPct = Math.max(MIN_DEPOSIT, Number(a.dep) || MIN_DEPOSIT);
+  const maxYears = maxTenureYears(carOfAnswers(a));
+  const asked = Number(a.years) || 7;
+  const years = maxYears > 0 ? Math.min(asked, maxYears) : asked;
   const months = years * 12;
 
   const deposit = Math.round((price * depPct) / 100);
@@ -73,6 +99,7 @@ export function assessReadiness(answers = {}, { listings = [] } = {}) {
   // tone: red = do not apply yet, amber = fix first, info = know this, nothing to fix.
   const flags = [];
   const add = (key, tone, params = {}) => flags.push({ key, tone, params });
+  if (maxYears < 1) add('carTooOld', 'red');
   if (a.late === 'many') add('lateMany', 'red');
   if (a.late === 'some') add('lateSome', 'amber');
   if (a.late === 'unsure') add('lateUnsure', 'amber');
@@ -110,7 +137,7 @@ export function assessReadiness(answers = {}, { listings = [] } = {}) {
       .slice(0, 4)
     : [];
 
-  return { price, deposit, loan, monthly, years, eir, dsr, band, depositNeeded, flags, outcome, fixCount: amber + red, fitCars };
+  return { listPrice, rebate, price, deposit, loan, monthly, years, maxYears, eir, dsr, band, depositNeeded, flags, outcome, fixCount: amber + red, fitCars };
 }
 
 // What the buyer brings, built from the answers so the hard-case papers are

@@ -9,7 +9,7 @@ import useVisualViewport from "../../hooks/useVisualViewport";
 import { premiumDark as PD, withAlpha } from "../../theme/tokens";
 import { DEFAULT_EIR } from "../../utils/financing";
 import { carLabel, eirForTenure, isLocalNew, LOCAL_NEW_EIR, RATE_MAX, clampRateInput } from "../../utils/liveMaths";
-import { QUESTIONS, DEPOSIT_OPTIONS, YEAR_OPTIONS, assessReadiness, docsFor, unanswered } from "../../utils/loanReadiness";
+import { QUESTIONS, DEPOSIT_OPTIONS, MIN_DEPOSIT, YEAR_OPTIONS, assessReadiness, docsFor, unanswered, yearsForAnswers } from "../../utils/loanReadiness";
 import { initialLiveRate, LIVE_RATE_LOCAL_KEY } from "../live/liveCopy";
 import { loanCheckCopy, buyerMessage } from "./loanCheckCopy";
 
@@ -54,19 +54,31 @@ const greetName = (full) => {
 };
 
 const priceOf = (car) => (car?.selling_price ? String(Math.round(Number(car.selling_price))) : "");
+// What the rules need to know about the car: its age (loan length) and whether
+// it is new (only a new car has a maker's rebate). Saved in the answers.
+const carFacts = (car) => (car ? { car_year: Number(car.year) || null, car_new: car.condition === "new" } : {});
 
 function initialAnswers(existing, car) {
-  if (existing?.answers) return { ...existing.answers };
+  if (existing?.answers) {
+    // An old check may hold 0% (no longer offered) or no car facts yet.
+    const prev = existing.answers;
+    return { ...carFacts(car), ...prev, dep: Math.max(MIN_DEPOSIT, Number(prev.dep) || MIN_DEPOSIT) };
+  }
+  return { price: priceOf(car), dep: MIN_DEPOSIT, years: 7, eir: defaultEir(car), pay: "", commit: "", ...carFacts(car) };
+}
+
+// The starting rate for a car: new Proton/Perodua start on their own rate, the
+// rest on the standard one (the Live presenter's saved rates, liveMaths.js).
+function defaultEir(car) {
   const rate = isLocalNew(car)
     ? initialLiveRate(LOCAL_NEW_EIR, RATE_MAX, LIVE_RATE_LOCAL_KEY)
     : initialLiveRate(DEFAULT_EIR, RATE_MAX);
-  const eir = rate.basis === "flat" ? Math.round(eirForTenure(Number(rate.eir), "flat", 7) * 100) / 100 : Number(rate.eir);
-  return { price: priceOf(car), dep: 10, years: 7, eir: String(eir), pay: "", commit: "" };
+  return String(rate.basis === "flat" ? Math.round(eirForTenure(Number(rate.eir), "flat", 7) * 100) / 100 : Number(rate.eir));
 }
 
 // onApply(savedCheck): the "Start the bank application" step. The page opens
 // the application with this check's answers (LoanDesk ApplyFromCheck).
-export default function LoanCheck({ lead = null, listings = [], userId, dealerId = null, existing = null, onClose, onSaved, onApply = null }) {
+export default function LoanCheck({ lead = null, listings = [], userId, dealerId = null, existing = null, onClose, onSaved, onApply = null, applyLabel = null, sellerName = "" }) {
   const { i18n } = useTranslation();
   const t = loanCheckCopy(i18n.language);
   const vv = useVisualViewport();
@@ -99,6 +111,7 @@ export default function LoanCheck({ lead = null, listings = [], userId, dealerId
   useEffect(() => { scroller.current?.scrollTo?.(0, 0); }, [step, tab]);
 
   const result = useMemo(() => assessReadiness(a, { listings }), [a, listings]);
+  const yearOptions = yearsForAnswers(a);
   const docs = useMemo(() => docsFor(a, result), [a, result]);
   const missing = step === "credit" || step === "income" ? unanswered(a, step) : [];
   const carName = car ? carLabel(car) : (a.car_name || "");
@@ -107,8 +120,8 @@ export default function LoanCheck({ lead = null, listings = [], userId, dealerId
     name: greetName(buyer),
     car: car ? [car.brand, car.model].filter(Boolean).join(" ") : a.car_name,
     docs,
-    askCcris: a.ccris !== "clean" || a.late !== "none",
-    monthly: result.monthly, years: result.years, deposit: result.deposit,
+    flags: result.flags,
+    seller: sellerName,
   });
 
   const phone = String(lead?.phone || "").replace(/\D/g, "");
@@ -126,12 +139,25 @@ export default function LoanCheck({ lead = null, listings = [], userId, dealerId
       answers: { ...a, car_name: car ? carName : a.car_name || null },
       outcome: result.outcome,
       fix_count: result.fixCount,
+      // Shown on the lead card and panel (loanLinkState.js), same as a link check.
+      monthly: Math.round(result.monthly || 0) || null,
+      dsr: result.dsr == null ? null : Math.round(result.dsr * 1000) / 1000,
+      band: result.band || null,
+      docs,
       ...(sent ? { sent_at: new Date().toISOString() } : {}),
     };
     const q = row?.id
       ? supabase.from("loan_checks").update(payload).eq("id", row.id).select("*").maybeSingle()
       : supabase.from("loan_checks").insert(payload).select("*").maybeSingle();
-    const { data, error } = await q;
+    let { data, error } = await q;
+    // Until migration 20261212a adds monthly / dsr / band / docs, the write refuses
+    // them: save without them, never lose the check.
+    if (error && (error.code === "42703" || error.code === "PGRST204")) {
+      for (const k of ["monthly", "dsr", "band", "docs"]) delete payload[k];
+      ({ data, error } = await (row?.id
+        ? supabase.from("loan_checks").update(payload).eq("id", row.id).select("*").maybeSingle()
+        : supabase.from("loan_checks").insert(payload).select("*").maybeSingle()));
+    }
     setSaving(false);
     if (error || !data) {
       console.error("saveLoanCheck:", error);
@@ -258,7 +284,19 @@ export default function LoanCheck({ lead = null, listings = [], userId, dealerId
           const id = e.target.value;
           setCarId(id);
           const c = (listings || []).find((x) => x.id === id);
-          if (c) set("price", priceOf(c));
+          if (c) {
+            dirty.current = true;
+            setA((p) => {
+              const next = { ...p, price: priceOf(c), ...carFacts(c) };
+              // A rate nobody typed follows the car (new Proton/Perodua vs the rest).
+              if (String(p.eir) === defaultEir(car)) next.eir = defaultEir(c);
+              if (!next.car_new) next.rebate = "";
+              // Keep the loan length inside what a bank gives on this car.
+              const ok = yearsForAnswers(next);
+              if (ok.length && !ok.includes(Number(next.years))) next.years = ok[ok.length - 1];
+              return next;
+            });
+          }
         }} style={{
           height: 48, borderRadius: 12, border: `1px solid ${C.borderStrong}`, background: C.surface, color: C.text,
           fontSize: 15, fontFamily: "inherit", padding: "0 12px", outline: "none",
@@ -271,18 +309,37 @@ export default function LoanCheck({ lead = null, listings = [], userId, dealerId
         </select>
       </label>
       {money({ label: t.price, value: a.price, onChange: (v) => set("price", v) })}
+      {/* New cars only: the maker's rebate comes off the price before the deposit. */}
+      {a.car_new && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          {money({ label: t.rebate, value: a.rebate, onChange: (v) => set("rebate", v) })}
+          <p style={{ margin: 0, fontSize: 13, color: C.textMuted, lineHeight: 1.45 }}>
+            {result.rebate > 0 ? `${t.afterRebate(result.price)}. ` : ""}{t.rebateHint}
+          </p>
+        </div>
+      )}
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div style={{ fontSize: 15, fontWeight: 600, color: C.text }}>{t.deposit}</div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {DEPOSIT_OPTIONS.map((d) => chip({ key: d, on: Number(a.dep) === d, onClick: () => set("dep", d), children: d ? `${d}%` : t.depNone }))}
+          {DEPOSIT_OPTIONS.map((d) => chip({ key: d, on: Number(a.dep) === d, onClick: () => set("dep", d), children: result.price > 0 ? `${d}% · RM ${rm((result.price * d) / 100)}` : `${d}%` }))}
         </div>
+        <p style={{ margin: 0, fontSize: 13, color: C.textMuted }}>{t.depLaw}</p>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        <div style={{ fontSize: 15, fontWeight: 600, color: C.text }}>{t.term}</div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {YEAR_OPTIONS.map((y) => chip({ key: y, on: Number(a.years) === y, onClick: () => set("years", y), children: t.years(y) }))}
+      {yearOptions.length > 0 && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ fontSize: 15, fontWeight: 600, color: C.text }}>{t.term}</div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {yearOptions.map((y) => chip({ key: y, on: result.years === y, onClick: () => set("years", y), children: t.years(y) }))}
+          </div>
+          {result.maxYears < Math.max(...YEAR_OPTIONS) && <p style={{ margin: 0, fontSize: 13, color: C.textMuted }}>{t.termCapped(result.maxYears)}</p>}
         </div>
-      </div>
+      )}
+      {yearOptions.length === 0 && (
+        <div style={{ ...card, padding: 14, display: "flex", flexDirection: "column", gap: 4 }}>
+          <span style={{ fontSize: 15, fontWeight: 600, color: C.dangerText }}>{t.flags.carTooOld.title()}</span>
+          <span style={{ fontSize: 13, color: C.textSec, lineHeight: 1.45 }}>{t.flags.carTooOld.fix()}</span>
+        </div>
+      )}
       {money({ label: t.rate, value: a.eir, prefix: "%", mode: "decimal", onChange: (v) => set("eir", clampRateInput(v)) })}
       <div style={{ ...card, display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: 14 }}>
         <span style={{ fontSize: 14, color: C.textSec }}>{t.monthlyAbout}</span>
@@ -307,6 +364,7 @@ export default function LoanCheck({ lead = null, listings = [], userId, dealerId
           <span style={{ fontSize: 12, color: C.textMuted }}>{t.monthlyAbout}</span>
           <span style={{ fontSize: 22, fontWeight: 700, color: C.text, fontVariantNumeric: "tabular-nums" }}>RM {rm(result.monthly)}</span>
           <span style={{ fontSize: 12, color: C.textSec }}>{t.termLine(result.years, result.deposit, result.eir)}</span>
+          {result.rebate > 0 && <span style={{ fontSize: 12, color: C.textSec }}>{t.afterRebate(result.price)}</span>}
         </div>
         <div style={{ ...card, padding: 14, display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
           <span style={{ fontSize: 12, color: C.textMuted }}>{t.dsrLabel}</span>
@@ -347,7 +405,7 @@ export default function LoanCheck({ lead = null, listings = [], userId, dealerId
             marginTop: 6, display: "flex", alignItems: "center", gap: 8, minHeight: 48, padding: "0 16px", borderRadius: 999,
             background: C.fill, border: 0, color: C.text, fontSize: 15, fontWeight: 600, fontFamily: "inherit", cursor: "pointer",
           }}>
-            <span style={{ flex: 1, textAlign: "left" }}>{t.apply}</span>
+            <span style={{ flex: 1, textAlign: "left" }}>{applyLabel || t.apply}</span>
             <ChevronRight size={16} color={C.textSec} />
           </button>
         )}

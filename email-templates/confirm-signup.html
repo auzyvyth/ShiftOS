@@ -1,143 +1,52 @@
 <!--
-  Drevo / ShiftOS — Supabase "Confirm signup" email template.
+  Drevo: Supabase "Confirm signup" email template. Design spec: docs/EMAIL_DESIGN.md (do not restyle here).
 
-  WHERE TO PASTE:
-    Supabase Dashboard -> Authentication -> Email Templates -> "Confirm signup"
-    Subject:  Confirm your Drevo account
-    Paste the markup below this comment block into the message body.
+  WHERE TO PASTE: Supabase Dashboard -> Authentication -> Email Templates -> "Confirm signup"
+    Subject:  Confirm your Drevo email
+    Paste everything BELOW this comment into the message body (Source / HTML view).
 
-  Supabase Go-template variables available here:
-    {{ .ConfirmationURL }}  — the confirm link (button + fallback)
-    {{ .Email }}            — the recipient's email
-    {{ .SiteURL }}          — your site URL
-
-  NOTES
-   - Design is dark-on-brand (#080C14). All styles are inlined and laid out with
-     tables so it survives Gmail/Outlook/Apple Mail. No web fonts, no images —
-     the "X" mark is a styled table cell so nothing breaks if images are blocked.
-   - For deliverability (no "via supabase.io", lands in inbox not spam), also set
-     custom SMTP under Authentication -> SMTP Settings (e.g. Resend, from
-     no-reply@xdrive.my).
+  Supabase variables used: {{ .ConfirmationURL }} (button + backup link), {{ .Email }}.
+  Pictures load from https://drevo.my/drevo-logo-white.png and https://drevo.my/email/hero.jpg:
+  paste only after a production release that contains public/email/hero.jpg.
 -->
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0;padding:0;background:#05070C;">
-  <tr>
-    <td align="center" style="padding:0;">
-
-      <!-- Hidden preheader: the grey preview line shown in the inbox list -->
-      <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">
-        One tap to confirm your email and start listing cars on Drevo.
-      </div>
-
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#05070C;">
-        <tr>
-          <td align="center" style="padding:40px 16px;">
-
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#0F1520;border:1px solid rgba(255,255,255,0.08);border-radius:18px;overflow:hidden;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-
-              <!-- Brand bar -->
-              <tr>
-                <td style="padding:26px 34px;border-bottom:1px solid rgba(255,255,255,0.06);">
-                  <table role="presentation" cellpadding="0" cellspacing="0">
-                    <tr>
-                      <td style="vertical-align:middle;">
-                        <span style="display:inline-block;width:32px;height:32px;background:#dc2626;border-radius:8px;text-align:center;line-height:32px;color:#ffffff;font-size:18px;font-weight:800;">X</span>
-                      </td>
-                      <td style="vertical-align:middle;padding-left:11px;">
-                        <span style="color:#F5F6F8;font-size:19px;font-weight:700;letter-spacing:-0.01em;">Drevo</span>
-                        <span style="color:#6b7280;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;padding-left:8px;">ShiftOS</span>
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-
-              <!-- Hero -->
-              <tr>
-                <td style="padding:40px 34px 6px 34px;">
-                  <p style="margin:0 0 12px 0;color:#dc2626;font-size:11px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;">One last step</p>
-                  <h1 style="margin:0 0 14px 0;color:#F5F6F8;font-size:26px;font-weight:800;letter-spacing:-0.02em;line-height:1.2;">Confirm your email</h1>
-                  <p style="margin:0;color:#9ca3af;font-size:15px;line-height:1.7;">
-                    Welcome to Drevo. Confirm the email address for
-                    <span style="color:#e5e7eb;font-weight:600;">{{ .Email }}</span>
-                    to activate your account and start listing cars.
-                  </p>
-                </td>
-              </tr>
-
-              <!-- CTA button (bulletproof: table + inner padding) -->
-              <tr>
-                <td align="center" style="padding:28px 34px 10px 34px;">
-                  <table role="presentation" cellpadding="0" cellspacing="0">
-                    <tr>
-                      <td align="center" style="border-radius:10px;background:#dc2626;box-shadow:0 8px 24px rgba(220,38,38,0.35);">
-                        <a href="{{ .ConfirmationURL }}" target="_blank"
-                           style="display:inline-block;padding:16px 46px;color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;border-radius:10px;letter-spacing:0.01em;">
-                          Confirm my account
-                        </a>
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-
-              <!-- Expiry note -->
-              <tr>
-                <td align="center" style="padding:2px 34px 22px 34px;">
-                  <p style="margin:0;color:#6b7280;font-size:12px;line-height:1.6;">This link expires in 5 minutes and can only be used once.</p>
-                </td>
-              </tr>
-
-              <!-- "What's next" strip -->
-              <tr>
-                <td style="padding:0 34px;">
-                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;">
-                    <tr>
-                      <td style="padding:16px 18px;">
-                        <p style="margin:0 0 4px 0;color:#e5e7eb;font-size:13px;font-weight:600;">What happens next</p>
-                        <p style="margin:0;color:#9ca3af;font-size:13px;line-height:1.7;">
-                          You'll finish a quick setup — your name, contact and public page — then your storefront goes live on drevo.my.
-                        </p>
-                      </td>
-                    </tr>
-                  </table>
-                </td>
-              </tr>
-
-              <!-- Fallback link -->
-              <tr>
-                <td style="padding:22px 34px 30px 34px;">
-                  <p style="margin:0 0 6px 0;color:#6b7280;font-size:12px;line-height:1.6;">
-                    Button not working? Open this link on <span style="color:#9ca3af;font-weight:600;">this device</span> — it signs you straight in, so don't forward it to anyone:
-                  </p>
-                  <p style="margin:0;word-break:break-all;">
-                    <a href="{{ .ConfirmationURL }}" target="_blank" style="color:#f87171;font-size:12px;text-decoration:underline;">{{ .ConfirmationURL }}</a>
-                  </p>
-                </td>
-              </tr>
-
-              <!-- Footer -->
-              <tr>
-                <td style="padding:20px 34px 28px 34px;border-top:1px solid rgba(255,255,255,0.06);">
-                  <p style="margin:0 0 6px 0;color:#4b5563;font-size:12px;line-height:1.6;">
-                    You're receiving this because someone signed up for Drevo with this email. If that wasn't you, you can safely ignore it — no account is created until it's confirmed.
-                  </p>
-                  <p style="margin:10px 0 0 0;color:#374151;font-size:11px;">
-                    &copy; Drevo &middot; Quality used cars in Malaysia
-                  </p>
-                </td>
-              </tr>
-
-            </table>
-
-            <!-- Sub-footer outside the card -->
-            <p style="margin:18px 0 0 0;color:#2f3743;font-size:11px;font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-              Drevo &middot; drevo.my
-            </p>
-
-          </td>
-        </tr>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"><title>One tap and you&rsquo;re in</title></head>
+<body style="margin:0;padding:0;background:#000000;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#000000;">Confirm your email to finish setting up your Drevo account.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#000000;">
+<tr><td align="center" style="padding:48px 16px 40px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
+    <tr><td align="center" style="padding:0 4px 28px;">
+      <img src="https://drevo.my/drevo-logo-white.png" width="96" height="17" alt="Drevo" style="display:block;margin:0 auto;border:0;width:96px;height:17px;">
+    </td></tr>
+    <tr><td style="background:#0a0a0a;border:1px solid #1f1f1f;border-radius:16px;padding:0;">
+      <img src="https://drevo.my/email/hero.jpg" width="478" alt="" style="display:block;border:0;width:100%;max-width:478px;height:auto;border-radius:15px 15px 0 0;">
+      <div style="padding:4px 32px 32px;text-align:center;">
+      <p style="margin:0 0 14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:#71717a;">Confirm your email</p>
+      <h1 style="margin:0 0 14px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif;font-size:28px;line-height:1.15;font-weight:600;letter-spacing:-0.02em;color:#fafafa;">One tap and you&rsquo;re in</h1>
+      <p style="margin:0 0 28px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.65;color:#a1a1aa;">Confirm <span style="color:#fafafa;">{{ .Email }}</span> to finish setting up your Drevo account. Then add your name and contact, and your page goes live on drevo.my.</p>
+      <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr>
+        <td style="border-radius:12px;background:#fafafa;box-shadow:0 1px 0 rgba(255,255,255,.4) inset;">
+          <a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:13px 24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;color:#0a0a0a;text-decoration:none;border-radius:12px;">Confirm email &rarr;</a>
+        </td></tr></table>
+      <p style="margin:16px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#71717a;">This link works once.</p>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:32px 0 0;">
+        <tr><td style="border-top:1px solid #1f1f1f;padding:24px 0 0;">
+          <p style="margin:0 0 6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif;font-size:13px;font-weight:600;color:#e4e4e7;">Didn&rsquo;t sign up?</p>
+          <p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#71717a;">Ignore this email. The account stays locked until someone presses the button.</p>
+        </td></tr>
+        <tr><td style="padding:20px 0 0;">
+          <p style="margin:0 0 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif;font-size:12px;color:#52525b;">Button not working? Paste this into your browser:</p>
+          <p style="margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.6;word-break:break-all;"><a href="{{ .ConfirmationURL }}" style="color:#a1a1aa;text-decoration:underline;">{{ .ConfirmationURL }}</a></p>
+        </td></tr>
       </table>
-
-    </td>
-  </tr>
-</table>
+      </div>
+    </td></tr>
+    <tr><td style="padding:24px 4px 0;text-align:center;">
+      <p style="margin:0 0 6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:#52525b;">You got this because someone signed up for Drevo with this email.</p>
+      <p style="margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:0.04em;color:#3f3f46;"><a href="https://drevo.my" style="color:#52525b;text-decoration:none;">DREVO.MY</a> &middot; USED CARS, MALAYSIA</p>
+    </td></tr>
+  </table>
+</td></tr></table>
+</body></html>

@@ -357,6 +357,12 @@ Every word a buyer or seller reads (assistant, push, pop-ups, WhatsApp drafts, e
 on the owner's own chats: no pronoun in Malay (no gender is collected: never `anda` / `tuan`), never mix Malay and
 English in one line, `ya` as the softener, short forms, answer first then a question. Read it before writing copy. Never paste a customer's chat into the repo.
 
+## Emails — `docs/EMAIL_DESIGN.md` (owner, 2026-12-13: "keep that design from now on")
+Every email Drevo sends (Supabase auth templates AND edge-function emails) uses ONE look: Resend-style dark card, the
+matte-gloss hero picture (`public/email/hero.jpg`: red squircle, chrome D, grain; source `tools/email-hero/`), one white
+button, tables + inline styles only. Copy the skeleton from that file, never restyle per email. Reference emails:
+`email-templates/confirm-signup.html`, `email-templates/reset-password.html`. Inventory + what is still old: its sections 8-9.
+
 ## Feature index — `docs/FEATURES.md` (added 2026-11-29)
 One table per area of what shipped 22-29 Nov 2026 (Assistant, surveys, posters, costs, chassis rule, signup wizard, LANG-1,
 PAGE-DARK...) with the files and the one rule that bites. **When you ship or change a feature, add or edit its row in the same commit**;

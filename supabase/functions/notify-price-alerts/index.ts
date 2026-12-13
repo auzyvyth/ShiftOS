@@ -8,7 +8,7 @@
  *
  * Secrets needed (set via `supabase secrets set`):
  *   RESEND_API_KEY   — your Resend API key
- *   SITE_URL         — https://xdrive.my  (no trailing slash)
+ *   SITE_URL         — https://drevo.my  (no trailing slash)
  *
  * NOTE: this function existed on Supabase for months without ever being
  * committed to the repo (see CLAUDE.md "Edge functions" section). This is
@@ -134,7 +134,7 @@ function buildEmailHtml(cars: Record<string, unknown>[], alert: Record<string, u
 <body style="font-family:'Outfit',Arial,sans-serif;background:#f9fafb;margin:0;padding:32px 16px;">
   <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb;">
     <div style="background:#111827;padding:20px 24px;">
-      <span style="color:#dc2626;font-size:20px;font-weight:800;letter-spacing:-0.03em;">XDrive</span>
+      <span style="color:#dc2626;font-size:20px;font-weight:800;letter-spacing:-0.03em;">Drevo</span>
       <span style="color:#6b7280;font-size:13px;margin-left:8px;">Price Alert</span>
     </div>
     <div style="padding:24px;">
@@ -153,7 +153,7 @@ function buildEmailHtml(cars: Record<string, unknown>[], alert: Record<string, u
     </div>
     <div style="padding:16px 24px;border-top:1px solid #f3f4f6;text-align:center;">
       <p style="font-size:11px;color:#9ca3af;margin:0;">
-        You're receiving this because you saved a search on XDrive.<br/>
+        You're receiving this because you saved a search on Drevo.<br/>
         <a href="${SITE_URL}/account" style="color:#9ca3af;">Manage your alerts</a>${unsubUrl ? ` &middot; <a href="${unsubUrl}" style="color:#9ca3af;">Unsubscribe</a>` : ''}
       </p>
     </div>
@@ -170,7 +170,7 @@ async function sendEmail(to: string, subject: string, html: string): Promise<voi
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      from: 'XDrive Alerts <alerts@xdrive.my>',
+      from: 'Drevo Alerts <alerts@drevo.my>',
       to,
       subject,
       html,
@@ -245,7 +245,7 @@ Deno.serve(async (req) => {
 
     for (const [email, buckets] of emailBuckets) {
       const allMatches = [...new Map(buckets.flatMap(b => b.matches).map(c => [c.id, c])).values()];
-      const subject = `${allMatches.length} new car${allMatches.length > 1 ? 's' : ''} match your XDrive alert`;
+      const subject = `${allMatches.length} new car${allMatches.length > 1 ? 's' : ''} match your Drevo alert`;
       const primaryAlert = buckets[0].alert;
 
       try {

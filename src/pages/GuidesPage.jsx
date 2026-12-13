@@ -197,7 +197,7 @@ function FAQPage() {
                 {g.ui.whatsappUs}{' '}
                 <a href="https://wa.me/601111521742" style={{ color: '#dc2626', fontWeight: 600 }}>+60 11-1152 1742</a>
                 {' '}{g.ui.orEmail}{' '}
-                <a href="mailto:hello@xdrive.my" style={{ color: '#dc2626', fontWeight: 600 }}>hello@xdrive.my</a>
+                <a href="mailto:hello@drevo.my" style={{ color: '#dc2626', fontWeight: 600 }}>hello@drevo.my</a>
               </p>
             </div>
           </div>

@@ -49,7 +49,7 @@ export function authErrorMessage(error, fallback = "Something went wrong. Please
     case "email_address_invalid":
       return "That email address doesn't look right. Check it and try again.";
     case "user_banned":
-      return "This account has been suspended. Contact support@xdrive.my.";
+      return "This account has been suspended. Contact support@drevo.my.";
     case "weak_password":
       return error.message || "That password is too weak.";
     case "same_password":

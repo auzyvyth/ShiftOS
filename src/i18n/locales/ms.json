@@ -1545,6 +1545,8 @@
       "srcManual": "Manual",
       "addonTitle": "Deal ni ada add-on berbayar",
       "addonBadge": "Add-on",
+      "practiceBadge": "Latihan",
+      "practiceTitle": "Lead latihan: kali ni jadi pembeli sendiri. Hilang sendiri lepas 7 hari.",
       "picked": "Mahu",
       "loanOk": "Loan lulus",
       "loanNo": "Loan ditolak",
@@ -1779,7 +1781,23 @@
       "attach": "Lampirkan",
       "whyLost": "Kenapa terlepas?",
       "deleteThisLead": "Padam lead ni?",
-      "markLost": "Tanda terlepas"
+      "markLost": "Tanda terlepas",
+      "followUp": "Susulan",
+      "tools": "Alatan",
+      "next": {
+        "title": "Langkah seterusnya",
+        "added": "Masuk {{when}}",
+        "call": "Call",
+        "chat": "Chat",
+        "viewing": "Viewing",
+        "notBooked": "Belum book",
+        "book": "Book viewing",
+        "followUp": "Follow-up",
+        "followDue": "Follow-up · dah sampai",
+        "noReminder": "Tiada peringatan",
+        "remind": "Ingatkan saya",
+        "change": "Tukar"
+      }
     },
     "source": {
       "enquiry": "Pertanyaan",
@@ -2076,7 +2094,9 @@
       "topCars": "Kereta teratas",
       "allInAnalytics": "Semua dalam Analitik",
       "carMeta": "{{views}} tontonan · {{taps}} tekan",
-      "moreMissed": "+{{n}} lagi tempahan terlepas"
+      "moreMissed": "+{{n}} lagi tempahan terlepas",
+      "missedFu": "Follow-up terlepas",
+      "moreMissedFu": "+{{n}} lagi follow-up terlepas"
     },
     "lst": {
       "noImages": "Tiada gambar pada listing ni",
@@ -2470,6 +2490,25 @@
         "enquiry": "Borang pertanyaan",
         "find_me": "Cari untuk saya"
       }
+    },
+    "variant": {
+      "title": "Varian yang mana?",
+      "sub": "{{car}} untuk {{name}}. Perlu supaya semakan loan guna harga yang betul.",
+      "loading": "Memuatkan varian...",
+      "choose": "Pilih varian",
+      "confirm": "Pautkan varian ni",
+      "close": "Tutup",
+      "label": "Varian",
+      "needed": "Pilih varian. Semakan loan perlukan harganya.",
+      "saveFailed": "Tak dapat simpan varian. Cuba lagi.",
+      "from": "Dari {{price}}",
+      "change": "Tukar varian",
+      "rebate": "Rebat",
+      "rebateHint": "Biar kosong kalau tiada. Semakan loan pembeli guna harga selepas rebat.",
+      "rebateAfter": "Semakan loan pembeli guna {{price}}",
+      "rebateTooBig": "Rebat mesti kurang daripada harga.",
+      "rebateUseLive": "Guna {{price}} dari Live",
+      "rebateSaveFailed": "Rebat tak dapat disimpan. Cuba lagi."
     }
   },
   "availability": {
@@ -2917,7 +2956,12 @@
         "owned": "dimiliki {{n}} thn",
         "carAge": "kereta {{year}} · {{n}} thn",
         "tradeUp": "Sedia trade-up · {{reasons}}",
-        "carSold": "Kereta dijual kepada pembeli lain"
+        "carSold": "Kereta dijual kepada pembeli lain",
+        "loanDone": "Dah siap semakan loan, belum dihubungi",
+        "loanStopped": "Berhenti separuh jalan semakan loan",
+        "loanReadyIdle": "Semakan loan sedia, belum mohon bank",
+        "followUpToday": "Follow-up hari ni",
+        "followUpMissed": "Follow-up terlepas · patut {{when}}"
       }
     },
     "followUpRow": {
@@ -3072,6 +3116,10 @@
     "copyLink": "Salin pautan",
     "copiedIg": "Pautan disalin — tampal dalam bio atau story Instagram anda",
     "copiedTt": "Pautan disalin — tampal dalam bio atau kapsyen TikTok anda",
+    "instagramImage": "Instagram — kongsi gambar",
+    "tiktokImage": "TikTok — kongsi gambar",
+    "imageSavedIg": "Gambar disimpan dan kapsyen disalin — muat naik di Instagram",
+    "imageSavedTt": "Gambar disimpan dan kapsyen disalin — muat naik di TikTok",
     "copied": "Pautan disalin"
   },
   "carPopup": {

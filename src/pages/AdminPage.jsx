@@ -34,6 +34,7 @@ import HoneypotPanel from "../components/platform/HoneypotPanel";
 import ReportsTab from "../components/platform/ReportsTab";
 import ProspectsTab from "../components/platform/ProspectsTab";
 import FeatureUseTab from "../components/platform/FeatureUseTab";
+import PopupsTab from "../components/platform/PopupsTab";
 import SellerSurveysTab from "../components/platform/SellerSurveysTab";
 import SensusDemosTab from "../components/platform/SensusDemosTab";
 import ListingReviewModal, { listingFlags, relTime } from "../components/platform/ListingReviewModal";
@@ -268,7 +269,7 @@ function BillingTab({ dealers, salesmen, dealerStats }) {
 const TAB_SECTION = {
   home: "work", review: "work", social: "work", reports: "work",
   accounts: "people", waitlist: "people", prospects: "people", sensus: "people",
-  marketplace: "marketplace", funnel: "marketplace", traffic: "marketplace", engagement: "marketplace", featureuse: "marketplace", surveys: "marketplace",
+  marketplace: "marketplace", funnel: "marketplace", traffic: "marketplace", engagement: "marketplace", featureuse: "marketplace", popups: "marketplace", surveys: "marketplace",
   buyers: "marketplace", assistant: "marketplace", newcars: "marketplace", broadcast: "marketplace", platform: "marketplace",
   billing: "money",
   activity: "safety", sessions: "safety", posture: "safety", errors: "safety", alerts: "safety", tripwire: "safety",
@@ -914,6 +915,8 @@ export default function AdminPage() {
       { id: "engagement",  label: "Engagement" },
       // Which seller features get used (USAGE-1): counts only, sellers who said yes.
       { id: "featureuse",  label: "Feature use" },
+      // How far sellers get through a feature pop-up, and where they stop (NEWS-FUNNEL).
+      { id: "popups",      label: "Pop-ups" },
       // Seller survey pop-up the owner fires (SURVEY-1, IDEA-51): questions, who gets it, answers by plan.
       { id: "surveys",     label: "Surveys" },
       { id: "buyers",      label: "Buyers" },
@@ -1872,6 +1875,8 @@ export default function AdminPage() {
             <SensusDemosTab />
           ) : activeTab === "featureuse" ? (
             <FeatureUseTab />
+          ) : activeTab === "popups" ? (
+            <PopupsTab />
           ) : activeTab === "surveys" ? (
             <SellerSurveysTab />
           ) : activeTab === "prospects" ? (

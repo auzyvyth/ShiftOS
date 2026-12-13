@@ -13,7 +13,7 @@
  *  - Quotes `body_ai`, NEVER `body`. Anything leaving the app goes through the
  *    same redaction as the AI paths, so a phone number cannot land in an inbox.
  *  - Every email carries a working unsubscribe link. An unread-nag with no
- *    opt-out is what gets alerts@xdrive.my marked as spam, which would take the
+ *    opt-out is what gets alerts@drevo.my marked as spam, which would take the
  *    price alerts down with it.
  *  - GRACE_MIN: a reply is only "unread" if it has been sitting a while. Without
  *    it we email someone who is still looking at the conversation.
@@ -73,7 +73,7 @@ function buildHtml(
 
   const genericBody = verified ? '' : `
       <p style="margin:0 0 16px;font:400 14px system-ui,sans-serif;color:#374151;line-height:1.6">
-        Someone replied to a conversation you started on XDrive. Sign in to view it.
+        Someone replied to a conversation you started on Drevo. Sign in to view it.
       </p>`;
 
   const signupBlock = verified ? '' : `
@@ -83,7 +83,7 @@ function buildHtml(
         to keep every chat and saved car in one place.
       </p>`;
 
-  const headline = verified ? `${esc(sellerName)} sent you a message` : 'You have a new message on XDrive';
+  const headline = verified ? `${esc(sellerName)} sent you a message` : 'You have a new message on Drevo';
 
   return `<!doctype html><html><body style="margin:0;background:#f9fafb;padding:24px 12px">
   <table role="presentation" style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:22px">
@@ -101,7 +101,7 @@ function buildHtml(
       </p>
       ${signupBlock}
       <p style="margin:22px 0 0;font:400 11px system-ui,sans-serif;color:#9ca3af;line-height:1.6">
-        You are getting this because you asked us to tell you when a seller replies on XDrive.
+        You are getting this because you asked us to tell you when a seller replies on Drevo.
         <a href="${unsubUrl}" style="color:#9ca3af">Turn these emails off</a>.
       </p>
     </td></tr>
@@ -112,7 +112,7 @@ async function sendEmail(to: string, subject: string, html: string) {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: 'XDrive <alerts@xdrive.my>', to, subject, html }),
+    body: JSON.stringify({ from: 'Drevo <alerts@drevo.my>', to, subject, html }),
   });
   if (!res.ok) throw new Error(`resend ${res.status}: ${await res.text()}`);
 }
@@ -214,9 +214,9 @@ Deno.serve(async (req) => {
       const verified = !!buyer.email;
       const headline = items[0].seller;
       const subject = !verified
-        ? 'You have a new message on XDrive'
+        ? 'You have a new message on Drevo'
         : list.length > 1
-          ? `${headline} and others replied on XDrive`
+          ? `${headline} and others replied on Drevo`
           : `${headline} sent you a message`;
       const unsubUrl = `${SITE_URL}/unsubscribe?t=${buyer.notify_unsub_token}`;
       const to = buyer.email || buyer.notify_email;

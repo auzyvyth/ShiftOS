@@ -1058,7 +1058,7 @@ export default function SettingsTab({ profile, onProfileUpdate, jumpTo, onOpenSe
             )}
           </div>
           {nextPlanCfg && (
-            <a href="mailto:support@xdrive.my?subject=Upgrade to Plan" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', background: '#f5f6f8', border: 'none', borderRadius: 8, textDecoration: 'none' }}>
+            <a href="mailto:support@drevo.my?subject=Upgrade to Plan" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', background: '#f5f6f8', border: 'none', borderRadius: 8, textDecoration: 'none' }}>
               <span style={{ fontSize: 13, color: '#dc2626', fontWeight: 600 }}>Upgrade to {nextPlanCfg.label}</span>
               <span style={{ fontSize: 13, color: '#6b7280' }}>RM {nextPlanCfg.price.toLocaleString()}/mo →</span>
             </a>

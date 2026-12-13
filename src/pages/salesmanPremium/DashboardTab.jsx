@@ -8,6 +8,7 @@ import { orderedBrands, brandKey } from "../../utils/liveMaths";
 import { premiumDark as P } from "../../theme/tokens";
 import { ROOT_DOMAIN, SITE_URL } from "../../config/site";
 import ShareMenu from "../../components/ShareMenu";
+import { agentShareImage } from "../../utils/agentSeo";
 import { shareVisits } from "../../utils/detectChannel";
 import ThisWeek from "../../components/crm/ThisWeek";
 import StarterTasks, { hasBioLinkVisit } from "../../components/onboarding/StarterTasks";
@@ -16,6 +17,7 @@ import StatSkeleton from "../../components/ui/StatSkeleton";
 import InviteStrip from "../../components/referral/InviteStrip";
 import DrevoLeadsCard from "../../components/crm/DrevoLeadsCard";
 import { drevoLeadsSummary } from "../../utils/drevoLeads";
+import { missedFollowUp } from "../../utils/thisWeek";
 
 // Dashboard tab (Salesman Premium). Rebuilt 2026-10-25 (SIMPLE-2) in the
 // `premiumDark` palette: each fact is shown ONCE. It used to show follow-ups
@@ -28,6 +30,7 @@ import { drevoLeadsSummary } from "../../utils/drevoLeads";
 // The 7-day traffic chart stayed (owner, 2026-10-25: "it's valuable").
 // Mockup: https://claude.ai/artifact/98gAj72cBKupiYBkxWTNLc
 export default function DashboardTab({
+ loanChecks = [],
  leads, appointments, myListings, carStatsMap, enquiries, staleLeads, isReturning,
  goal, goalEditing, goalDraft, showPrevMonth, customers, dueNudges, profile, servicePackages,
  handoverActive, handoverNext,
@@ -81,6 +84,13 @@ export default function DashboardTab({
  const dayAppts = openAppts.filter((a) => apptDay(a) === pickedDay)
  .sort((a, b) => new Date(a.appointment_date) - new Date(b.appointment_date));
  const dayFollowUps = openLeads.filter((l) => fuKey(l.follow_up_at) === pickedDay);
+ // CRM-FLOW-1 #7: a follow-up from an earlier day with no contact since
+ // (missedFollowUp, utils/thisWeek.js). Today's view only, at most 3, oldest
+ // promise first; the rest are on "This week".
+ const allMissedFu = pickedDay !== todayKey ? [] : openLeads
+ .filter((l) => { const k = fuKey(l.follow_up_at); return k && k < todayKey && missedFollowUp(l); })
+ .sort((a, b) => new Date(a.follow_up_at) - new Date(b.follow_up_at));
+ const missedFu = allMissedFu.slice(0, 3);
  const carOf = (row) => row.car_listings ? `${row.car_listings.brand} ${row.car_listings.model}` : t("salesmanPremium.dash.noCar");
  // Appointments aren't joined to leads, so match by phone; fall back to the
  // Inbox bookings when there's no lead yet (an unconfirmed booking).
@@ -217,6 +227,7 @@ export default function DashboardTab({
  <ShareMenu
  baseUrl={pageUrl}
  refSlug={profile.slug}
+ imageUrl={agentShareImage(profile, '')}
  waCaption={(url) => `Check out my car listings on Drevo:\n${url}`}
  dark
  label={t("salesmanPremium.dash.share")}
@@ -263,7 +274,7 @@ export default function DashboardTab({
  );
  const timeOf = (a) => a.appointment_date ? new Date(a.appointment_date).toLocaleTimeString(dateLocale, { hour: "numeric", minute: "2-digit" }) : "—";
  const shortDate = (a) => a.appointment_date ? new Date(a.appointment_date).toLocaleDateString(dateLocale, { day: "numeric", month: "short" }) : "—";
- const agendaEmpty = missedAppts.length === 0 && dayAppts.length === 0 && dayFollowUps.length === 0;
+ const agendaEmpty = missedFu.length === 0 && missedAppts.length === 0 && dayAppts.length === 0 && dayFollowUps.length === 0;
 
  const today = (
  <section style={{ gridArea: "today", ...card, display: "flex", flexDirection: "column", gap: 14 }}>
@@ -286,6 +297,10 @@ export default function DashboardTab({
  </div>
  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
  {missedAppts.map((a) => agendaRow(`m${a.id}`, () => goToLeadForAppt(a), shortDate(a), a.buyer_name || "—", `${t("salesmanPremium.dash.missedAppt")} · ${carOf(a)}`, "missed"))}
+ {missedFu.map((l) => agendaRow(`mf${l.id}`, () => goToLead(l), new Date(l.follow_up_at).toLocaleDateString(dateLocale, { day: "numeric", month: "short" }), l.buyer_name || "—", `${t("salesmanPremium.dash.missedFu")} · ${carOf(l)}`, "missed"))}
+ {allMissedFu.length > missedFu.length && (
+ <span style={{ padding: "2px 2px", fontSize: 13, color: P.textSec }}>{t("salesmanPremium.dash.moreMissedFu", { n: allMissedFu.length - missedFu.length })}</span>
+ )}
  {dayAppts.map((a) => agendaRow(`a${a.id}`, () => goToLeadForAppt(a), timeOf(a), a.buyer_name || "—", `${t("salesmanPremium.stages.test_drive")} · ${carOf(a)}`))}
  {dayFollowUps.map((l) => agendaRow(`f${l.id}`, () => goToLead(l), l.follow_up_at?.length > 10 ? new Date(l.follow_up_at).toLocaleTimeString(dateLocale, { hour: "numeric", minute: "2-digit" }) : "", l.buyer_name || "—", `${t("salesmanPremium.dash.scheduledFu")} · ${carOf(l)}`))}
  {allMissed.length > missedAppts.length && (
@@ -517,7 +532,7 @@ export default function DashboardTab({
  {/* The one call list (src/utils/thisWeek.js). The "Open call list"
  button in the greeting scrolls here. */}
  <div id="sp-call-list" style={{ gridArea: "calls", minWidth: 0, scrollMarginTop: 72 }}>
- <ThisWeek leads={leads} customers={customers} nudges={dueNudges} packages={servicePackages}
+ <ThisWeek leads={leads} customers={customers} nudges={dueNudges} packages={servicePackages} loanChecks={loanChecks}
  repName={profile?.full_name} onContacted={handleThisWeekContacted} loading={!leadsReady}
  style={{ ...card, border: "none", marginBottom: 0 }} />
  </div>

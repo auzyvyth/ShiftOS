@@ -31,6 +31,10 @@ system can never pick `tuan` / `puan`. System copy (app, assistant, push, pop-up
 leaves "you" out: "Premium tamat Jumaat", "Nak sambung?". Never `anda`, `awak` or `kau`.
 In English "you" is fine.
 
+**One exception: the buyer's loan check (owner, 2026-12-11).** `/semak-loan/:token`, its link message and the
+document request (`loanLinkCopy.js`, `buyerMessage`) are formal Malay with `anda`: "it is something serious, it will be
+sent to many people, not just our users". Do not carry that tone into any other screen.
+
 **`ya` is the softener.** It ends instructions and promises: "kejap kami baiki ya". At most
 one per message. `lah` is almost never used: do not add it.
 

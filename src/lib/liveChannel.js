@@ -64,6 +64,27 @@ export function liveBindings(client) {
   return [...registry].filter((b) => b.client === client);
 }
 
+// RT-CATCHUP (2026-12-12): a new row is handed to the screens ONCE, whether it
+// arrives live or in realtimeIdle's catch-up after the phone slept. Both paths
+// call claimInsert first; the second caller gets false and drops it, so a row
+// that came both ways never toasts twice or sits twice in a list. Only INSERTs:
+// an UPDATE handed over twice is harmless (screens merge it into the row).
+const CLAIM_MS = 30 * 60 * 1000;
+const claimed = new WeakMap(); // client -> Map(`${topic}|${id}` -> time)
+// `topic` = liveTopic(table, filter): the same row can reach two lists on two
+// filters (leads by seller, leads by dealer), and each list must still get it.
+export function claimInsert(client, topic, id, now = Date.now()) {
+  if (!client || id == null) return true;
+  if (!claimed.has(client)) claimed.set(client, new Map());
+  const m = claimed.get(client);
+  if (m.size > 500) m.forEach((t, k) => { if (now - t > CLAIM_MS) m.delete(k); });
+  const key = `${topic}|${id}`;
+  const at = m.get(key);
+  if (at != null && now - at <= CLAIM_MS) return false;
+  m.set(key, now);
+  return true;
+}
+
 // One real channel per client + topic, shared by every screen listening to it
 // (supabase-js allows one channel per topic, and two screens often watch the
 // same rows: the nav badge and the inbox).
@@ -80,6 +101,8 @@ async function deliver(client, entry, msg) {
   if (!op || id == null) return;
   const hearers = [...entry.bindings].filter((b) => wantsOp(b.event, op));
   if (!hearers.length) return;
+  // Claimed before the re-read, so a catch-up running at the same moment sees it.
+  if (op === 'INSERT' && !claimInsert(client, entry.topic, id)) return;
   const base = { schema: 'public', table: entry.table, commit_timestamp: new Date().toISOString(), eventType: op, errors: null };
   if (op === 'DELETE') {
     hearers.forEach((b) => { try { b.callback({ ...base, new: {}, old: { id } }); } catch (e) { console.error('liveChannel:', e); } });
@@ -100,6 +123,7 @@ function startLegacy(client, entry) {
   let ch = client.channel(`legacy:${entry.topic}`);
   ch = ch.on('postgres_changes', { event: '*', schema: 'public', table: entry.table, ...(entry.filter ? { filter: entry.filter } : {}) },
     (payload) => {
+      if (payload?.eventType === 'INSERT' && !claimInsert(client, entry.topic, payload?.new?.id)) return;
       [...entry.bindings].forEach((b) => {
         if (!wantsOp(b.event, payload.eventType)) return;
         try { b.callback(payload); } catch (e) { console.error('liveChannel:', e); }

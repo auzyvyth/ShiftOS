@@ -1,0 +1,71 @@
+<!DOCTYPE html><html><head><style>
+html,body{margin:0;background:#0a0a0a}
+.hero{position:relative;width:480px;height:228px;overflow:hidden;background:#0a0a0a}
+.glow{position:absolute;inset:0;background:
+  radial-gradient(60% 70% at 50% 0%, rgba(255,255,255,.09), rgba(255,255,255,0) 70%),
+  radial-gradient(28% 46% at 50% 47%, rgba(220,38,38,.22), rgba(220,38,38,0) 75%)}
+.grain{position:absolute;inset:0;opacity:.085}
+.fade{position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(rgba(10,10,10,0),#0a0a0a)}
+.tile{position:absolute;left:50%;top:50%;width:112px;height:112px;margin:-62px 0 0 -56px;
+  filter:drop-shadow(0 22px 26px rgba(0,0,0,.75)) drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+</style></head><body>
+<div class="hero" id="hero">
+  <div class="glow"></div>
+  <svg class="grain" width="480" height="228"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+  <svg class="tile" viewBox="0 0 112 112" width="112" height="112">
+    <defs>
+      <path id="sq" d=""/>
+      <clipPath id="clip"><use href="#sq"/></clipPath>
+      <linearGradient id="red" x1="0.15" y1="0" x2="0.85" y2="1">
+        <stop offset="0" stop-color="#f2423a"/><stop offset=".35" stop-color="#e8221c"/>
+        <stop offset=".75" stop-color="#b30f0c"/><stop offset="1" stop-color="#7d0807"/>
+      </linearGradient>
+      <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".17"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/>
+        <stop offset=".85" stop-color="#000" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".45"/>
+      </linearGradient>
+      <filter id="n2"><feTurbulence type="fractalNoise" baseFrequency="1.5" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+      <linearGradient id="chrome" x1="0" y1="0" x2="0.35" y2="1">
+        <stop offset="0" stop-color="#ffffff"/><stop offset=".25" stop-color="#e4e4e6"/>
+        <stop offset=".47" stop-color="#8a8a8e"/><stop offset=".53" stop-color="#55555a"/>
+        <stop offset=".62" stop-color="#9a9a9e"/><stop offset=".82" stop-color="#f4f4f5"/>
+        <stop offset="1" stop-color="#b8b8bc"/>
+      </linearGradient>
+      <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity=".6"/>
+      </linearGradient>
+    </defs>
+    <g clip-path="url(#clip)">
+      <use href="#sq" fill="url(#red)"/>
+      <rect width="112" height="112" filter="url(#n2)" opacity=".13"/>
+      <use href="#sq" fill="url(#sheen)"/>
+    </g>
+    <use href="#sq" fill="none" stroke="url(#rim)" stroke-width="2" clip-path="url(#clip)"/>
+    <g transform="translate(16 16) scale(.8)">
+      <g transform="translate(5 3) scale(.9)">
+        <g transform="translate(0 2.6)" fill="#3a0000" opacity=".55">
+          <path d="M18 14 H35 L27 86 H10 Z"/><path d="M44 14 H56 C80 14 92 31 92 50 C92 70 78 86 56 86 H36 L38.5 69 H56 C68 69 75 61 75 50 C75 40 68 31 56 31 H42 Z"/>
+        </g>
+        <g fill="url(#chrome)" stroke="url(#edge)" stroke-width=".9" stroke-linejoin="round">
+          <path d="M18 14 H35 L27 86 H10 Z"/><path d="M44 14 H56 C80 14 92 31 92 50 C92 70 78 86 56 86 H36 L38.5 69 H56 C68 69 75 61 75 50 C75 40 68 31 56 31 H42 Z"/>
+        </g>
+      </g>
+    </g>
+  </svg>
+  <div class="fade"></div>
+</div>
+<script>
+// Superellipse (squircle), n = 5, filling the 112px tile.
+const n = 5, a = 56, c = 56, pts = [];
+for (let i = 0; i <= 360; i++) {
+  const t = i * Math.PI / 180, ct = Math.cos(t), st = Math.sin(t);
+  const x = c + a * Math.sign(ct) * Math.pow(Math.abs(ct), 2 / n);
+  const y = c + a * Math.sign(st) * Math.pow(Math.abs(st), 2 / n);
+  pts.push((i ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2));
+}
+document.getElementById('sq').setAttribute('d', pts.join(' ') + ' Z');
+</script>
+</body></html>
