@@ -435,7 +435,7 @@ function ConfigStyle() {
         .cfg-rail { grid-auto-columns: 200px; }
       }
       @media (max-width: 999px) { .cfg-stage { aspect-ratio: 4 / 3; } }
-      @supports (corner-shape: squircle) { .cfg-rail, .cfg-build, .cfg-shots button, .cfg-col, .cfg-col i, .cfg-skel, .cfg-v { corner-shape: squircle; } }
+      @supports (corner-shape: squircle) { .cfg-rail, .cfg-railwrap, .cfg-build, .cfg-shots button, .cfg-col, .cfg-col i, .cfg-skel, .cfg-v { corner-shape: squircle; } }
       @media (prefers-reduced-motion: reduce) { .cfg-car { animation: none; } .cfg-skel { animation: none; } .cfg * { transition: none !important; } }
 
       /* ---------- GLOSS (owner, 2026-12-13): the hero's finish, in the page's Light or Dark ----------
@@ -472,10 +472,15 @@ function ConfigStyle() {
       .ap.ap--pro .cfg .ps-wa:active { background: linear-gradient(0deg, rgba(255,255,255,.14) 0%, rgba(0,0,0,.1) 100%), var(--ink-3, var(--ink)) !important; }
       .ap.ap--pro .cfg .ps-ghost { position: relative; background: var(--gl-surf2); border-color: transparent; }
       .ap.ap--pro .cfg .ps-ghost:hover { background: var(--gl-hover); }
-      .ap.ap--pro .cfg .ps-wa::before, .ap.ap--pro .cfg .ps-ghost::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+      .ap.ap--pro .cfg .ps-wa::before, .ap.ap--pro .cfg .ps-ghost::before { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; padding: 1px; pointer-events: none;
         -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
       .ap.ap--pro .cfg .ps-wa::before { background: linear-gradient(180deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,.08) 45%, rgba(255,255,255,0) 70%, rgba(255,255,255,.14) 100%); }
       .ap.ap--pro .cfg .ps-ghost::before { background: var(--gl-rim); }
+      /* The two buttons are one pair (owner, 2026-12-13: the red one was taller, tighter and on another line height):
+         same box, same type, the shiny edge is the only border. PageLook gives .ps-wa an auto height for long names elsewhere. */
+      .ap.ap--pro .cfg .cfg-act > :is(.ps-wa, .ps-ghost) { box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+        height: 52px !important; min-height: 52px; padding: 0 12px !important; border: 0 !important; font-size: 12.5px !important;
+        line-height: 1.25 !important; letter-spacing: .08em !important; }
 
       /* "Not sure which model?" */
       .ap.ap--pro .cfg .ps-help { border: none; background: var(--gl-surf); box-shadow: var(--gl-shadow); }

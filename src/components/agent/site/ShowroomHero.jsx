@@ -34,7 +34,7 @@ const CSS = `
 .ap .aph.sr::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .07; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 180px 180px; }
 .sr-wrap { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; }
 /* The shiny rim: a 1px gradient ring drawn over any matte surface, whatever its fill. The element must be positioned. */
-.sr .sh::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+.sr .sh::before { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; padding: 1px; pointer-events: none;
   background: linear-gradient(160deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.10) 30%, rgba(255,255,255,.04) 60%, rgba(255,255,255,.30) 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
@@ -79,7 +79,7 @@ const CSS = `
 .ap .aph.sr .ap-share { display: none; }
 /* Back / Share over the band: matte with the same rim. */
 .ap--pro .aph.sr .ap-back, .ap--pro .aph.sr .ap-share { background: rgba(14,14,16,.6) !important; border-color: transparent !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 6px 18px rgba(0,0,0,.5) !important; }
-.ap--pro .aph.sr .ap-back::before, .ap--pro .aph.sr .ap-share::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+.ap--pro .aph.sr .ap-back::before, .ap--pro .aph.sr .ap-share::before { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; padding: 1px; pointer-events: none;
   background: linear-gradient(160deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.10) 30%, rgba(255,255,255,.04) 60%, rgba(255,255,255,.30) 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
