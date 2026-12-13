@@ -53,7 +53,7 @@ const LIGHT={w1:1,b4:1,b11:1};
 // TIMELINE — every caption is bound to the shot (and action) it describes
 // =====================================================================
 const BEAT=0.6; // 100 bpm; scene boundaries land on the beat grid
-const T={whip0:2.28,whip1:2.82,nodes:[2.76,4.2],turn:5.7,reveal:5.7,rise:6.9,ch1:7.5};
+const T={whip0:2.28,whip1:2.82,nodes:[2.76,4.2],turn:5.4,reveal:5.4,rise:6.9,ch1:7.5};
 const K=300/720,TOP=34;
 const SHOTS_DEF=[
  {clip:'w1',a:0,b:1.4,cap:'Hantar satu pautan. *Pembeli semak sendiri.',fine:'Contoh data. Keputusan loan dibuat oleh bank.'},
@@ -75,7 +75,7 @@ const snapB=t=>Math.ceil((t-1e-6)/BEAT)*BEAT;
 // pre-phone captions
 CAPS.push([0,2.3,'Mesej banyak. *Siapa boleh beli?']);
 CAPS.push([2.82,4.15,'Video naik, *mesej masuk']);
-CAPS.push([4.2,5.6,'Tapi loan *tak lepas.',{size:42}]);
+CAPS.push([4.2,5.25,'Tapi loan *tak lepas.',{size:42}]);
 let tt=T.ch1,fineCur=null,fineStart=tt,lastTarget=BASE;
 function pushKey(t,target,w,z){KEYS.push({t,target,w,z});lastTarget=target}
 function padLast(pad){const L=SHOTS[SHOTS.length-1];if(!L)return;const end=L.t1;L.t1+=pad;for(const c of CAPS)if(Math.abs(c[1]-end)<1e-6)c[1]+=pad}

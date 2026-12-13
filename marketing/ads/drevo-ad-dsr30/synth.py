@@ -250,39 +250,39 @@ hook_pad = pad_chord([66, 71, 73, 74], S['prob'] + .5, att=.35, rel=1.2, cut=180
 add(MUS, hook_pad, 0, g=.4)
 add(MUS, filt(sub(35, S['prob'] + .4, .16), 'lowpass', 200), 0)
 
-add(SFX, riser(1.12, .8), 2.0, g=.3)                        # pressure under the flood, peaks at the whip
+add(SFX, riser(1.0, .8), S['prob'] - .95, g=.3)                        # pressure under the flood, peaks at the whip
 
 # ---- PROBLEM: pulse on the beat grid, ticking 8ths, dark pad; builds to the pull-back
 P0, P1 = S['prob'] + .35, S['turn']
-pad1 = pad_chord([47, 54, 61, 62], 3.0, att=.8, rel=1.0, cut=1100, hp=120)
-pad2 = pad_chord([43, 50, 59, 61], 2.9, att=.6, rel=1.4, cut=1300, hp=120)
-add(MUS, pad1, P0 - .3, g=.38); add(MUS, pad2, P0 + 2.7, g=.38)
+pad1 = pad_chord([47, 54, 61, 62], P1 - P0 - .2, att=.6, rel=.5, cut=1100, hp=120)
+add(MUS, pad1, P0 - .3, g=.38)
 k0 = int(np.ceil(P0 / BEAT))
-for k in range(k0, int(8.4 / BEAT) + 1):
-    tb = k * BEAT; prog = (tb - P0) / (8.4 - P0)
+STAMP = [c['t'] for c in C if c['type'] == 'stamp'][0]
+for k in range(k0, int((STAMP + .1) / BEAT) + 1):
+    tb = k * BEAT; prog = (tb - P0) / (STAMP - P0)
     add(MUS, kick(.55 + .3 * prog, tight=True), tb, g=.6)            # heartbeat
     add(MUS, shaker(.35 + .4 * prog), tb + BEAT / 2, pan=.25, g=.85)   # clock tick
     add(MUS, shaker(.2 + .25 * prog), tb, pan=-.25, g=.6)
     for h in (0, .5):                                                  # bass pulse in 8ths
-        add(MUS, bass(35 + (0 if tb < 6.0 else -4), BEAT / 2 - .04, .36 + .2 * prog, body=.28, lp=200), tb + h * BEAT)
+        add(MUS, bass(35 + (0 if tb < STAMP - 1 else -4), BEAT / 2 - .04, .36 + .2 * prog, body=.28, lp=200), tb + h * BEAT)
 
 # ---- TURN: everything drops, one soft chord, then the riser and a breath
-add(MUS, ep_note(59, 2.2, .55), S['turn'] + .02, g=.8); add(MUS, ep_note(66, 2.2, .45), S['turn'] + .05, g=.68)
-add(VERB, ep_note(59, 2.2, .55), S['turn'] + .02, g=.4)
-add(MUS, pad_chord([47, 54, 59, 62], 2.6, att=1.2, rel=.6, cut=1000, hp=110), S['turn'], g=.45)
-add(MUS, ep_note(57, 1.6, .5), S['turn2'] + .02, g=.76); add(MUS, ep_note(64, 1.6, .45), S['turn2'] + .05, g=.64)
-add(VERB, ep_note(64, 1.6, .5), S['turn2'] + .05, g=.4)
-rz = riser(R - .15 - S['turn2'], 1.0); add(SFX, rz, S['turn2'], g=.42)
+# 30 s cut: after the stamp, one low chord, then a riser and a short silence into the logo
+add(MUS, ep_note(59, 1.2, .5), STAMP + .3, g=.6); add(VERB, ep_note(59, 1.2, .5), STAMP + .3, g=.35)
+rz = riser(R - .15 - (STAMP + .3), 1.0); add(SFX, rz, STAMP + .3, g=.42)
 
 # ---- REVEAL + GROOVE (bars from the reveal), CTA, FINAL
 nbars = int(np.ceil((LOGO - R) / BAR))
+SHOTS = D['tl']['SHOTS']
+SEC2 = [s[0] for s in SHOTS if s[3] == 'b11'][0] - .3   # result: arpeggio comes in
+SEC3 = [s[0] for s in SHOTS if s[3] == 'q1'][0] - .3    # seller list: fullest groove
 def chord_at(bar): return PROG[bar % 4]
 for b in range(nbars):
     tb = R + b * BAR
     if tb >= LOGO - 1e-6: break
     up, bass_m = chord_at(b)
     cta = tb >= CTA - 1e-6
-    sec = 0 if b == 0 else 1 if tb < CH[1] - 1e-6 else 2 if tb < CH[2] - 1e-6 else 3
+    sec = 0 if b == 0 else 1 if tb < SEC2 - 1e-6 else 2 if tb < SEC3 - 1e-6 else 3
     if cta: up, bass_m = GMAJ9
     # pad (whole bar, overlapping release)
     lift = [0, 0, 5, 12][min(sec, 3)]
@@ -324,7 +324,7 @@ for b in range(nbars):
             add(MUS, pluck(m, .5 if i % 2 else .62), tb + i * BEAT / 2, pan=-.3 + .6 * (i % 2), g=.26)
             add(DLY, pluck(m, .5), tb + i * BEAT / 2, g=.16)
 # chapter pickups: reverse swell into each chapter downbeat + soft bell
-for i, tc in enumerate(CH):  # noqa
+for i, tc in enumerate([SEC3 + .3]):  # one swell into the seller list
     sw = whoosh(.75, 600, 6000, 4000, peak=.92, v=.5, pan0=.5, pan1=-.3)
     add(SFX, sw, tc - .68, g=.5)
     add(SFX, bell([74, 78, 81][i] + 12, .9, .5), tc, pan=0, g=.22); add(VERB, bell([74, 78, 81][i] + 12, .9, .5), tc, g=.3)
@@ -417,7 +417,7 @@ for b in range(nbars):
         for bt in (0, 2.5):
             i0 = int((tb + bt * BEAT) * SR); seg = np.arange(N - i0) / SR
             duck[i0:] = np.minimum(duck[i0:], 1 - .22 * np.exp(-seg / .11)) if len(seg) else duck[i0:]
-for tt_ in (R, LOGO, 8.4):
+for tt_ in (R, LOGO, STAMP):
     i0 = int(tt_ * SR); seg = np.arange(N - i0) / SR; duck[i0:] = np.minimum(duck[i0:], 1 - .45 * np.exp(-seg / .5))
 MUS *= duck[:, None]
 # CTA: low-pass sweep on the music bus while the phone recedes, reopening on the logo
