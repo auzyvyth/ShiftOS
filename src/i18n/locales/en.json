@@ -6601,7 +6601,8 @@
       "2": "By price",
       "3": "By monthly"
     },
-    "loanNote": "Estimated monthly: {{d}}% down, {{y}} years, {{r}}%. The bank decides."
+    "loanNote": "Estimated monthly: {{d}}% down, {{y}} years, {{r}}%. The bank decides.",
+    "loanNoteMixed": "Estimated monthly: {{d}}% down, {{y}} years, {{rl}}% for a new Proton or Perodua, {{r}}% for other cars. The bank decides."
   },
   "locationGate": {
     "title": "Where is your dealership?",

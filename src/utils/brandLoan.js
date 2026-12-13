@@ -9,8 +9,8 @@
 // the sitemap. Every number comes from the rows or from financing.js; nothing
 // here invents a price, a rebate or an approval.
 
-import { monthlyPayment, flatToEir, DEFAULT_EIR } from "./financing.js";
-import { LOCAL_NEW_EIR, isLocalNew, variantExtras, salaryGuide, SALARY_SHARE } from "./liveMaths.js";
+import { monthlyPayment, flatToEir, defaultEir } from "./financing.js";
+import { variantExtras, salaryGuide, SALARY_SHARE } from "./liveMaths.js";
 import { calcRoadTaxEst, calcInsuranceAnnual, estAnnualFuel } from "./ownership.js";
 import { LIVE_COPY } from "../components/live/liveCopy.js";
 import { NEW_CAR_BRANDS, slugPart, newModelPath, modelDisplayName } from "./newCars.js";
@@ -27,7 +27,7 @@ export const loanBrandFromSlug = (s) =>
   NEW_CAR_BRANDS.find((b) => slugPart(b) === String(s || "").toLowerCase()) || null;
 
 // Same rate the model page and the Live presenter use for a new car.
-export const loanRate = (brand) => (isLocalNew({ condition: "new", brand }) ? LOCAL_NEW_EIR : DEFAULT_EIR);
+export const loanRate = (brand) => defaultEir({ condition: "new", brand }); // RATE-ONE: the one rule
 
 export function loanMonthly(price, { depositPct = LOAN_DEPOSIT_PCT, years = 7, rate } = {}) {
   const p = Number(price) || 0;

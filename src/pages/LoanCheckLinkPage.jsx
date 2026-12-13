@@ -90,7 +90,9 @@ export default function LoanCheckLinkPage() {
   const rebate = Number(info?.car?.rebate) || 0;
   const listPrice = Number(info?.car?.list_price) || 0;
   const answers = useMemo(() => cleanLinkAnswers(a), [a]);
-  const r = useMemo(() => linkResult(answers, { price }), [answers, price]);
+  const carBrand = info?.car?.brand || "";
+  const carCondition = info?.car?.condition || "";
+  const r = useMemo(() => linkResult(answers, { price, brand: carBrand, condition: carCondition }), [answers, price, carBrand, carCondition]);
   const set = (k, v) => setA((p) => ({ ...p, [k]: v }));
   const go = (s) => { setScreen(s); if (LINK_STEPS.includes(s) || s === "result") stamp(s); window.scrollTo?.(0, 0); };
 

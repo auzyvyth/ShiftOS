@@ -353,6 +353,8 @@ const generateQuotationImage = async ({ dealer, salesman, sellerPageUrl, carDeta
 
 const FinancingCalculator = ({
   initialPrice = 85000, engineCc = null, bodyType = null,
+  // RATE-ONE: where the rate starts (defaultEir(car) from a car's page; DEFAULT_EIR with no car). The buyer can still change it.
+  initialRate = DEFAULT_EIR,
   carName: carNameProp = '', carYear: carYearProp = '', carColor: carColorProp = '', carImage = null, light = false,
   // Seller context for the poster's "prepared by" / dealership header. Pass explicit
   // dealer/salesman (even null, meaning "known to have no seller") when the page
@@ -371,7 +373,8 @@ const FinancingCalculator = ({
   const [dpPct,     setDpPct]     = useState(10);
   const [loanTerm,  setLoanTerm]  = useState(7);
   // An EIR (HP (Amendment) Act 2026): interest on the reducing balance.
-  const [intRate,   setIntRate]   = useState(DEFAULT_EIR);
+  const [intRate,   setIntRate]   = useState(initialRate);
+  useEffect(() => { setIntRate(initialRate); }, [initialRate]);
 
   // Road tax inputs
   const [rtCc,   setRtCc]   = useState(engineCc ? String(engineCc) : '');
@@ -425,7 +428,7 @@ const FinancingCalculator = ({
     ? n.toLocaleString('en-MY', { minimumFractionDigits: d, maximumFractionDigits: d })
     : '—';
 
-  const reset = () => { setCarPrice(initialPrice); setDpPct(10); setLoanTerm(7); setIntRate(DEFAULT_EIR); setRtCc(engineCc ? String(engineCc) : ''); setRtBody(bodyType || 'Sedan'); setInsSum(initialPrice); setInsNcd(55); };
+  const reset = () => { setCarPrice(initialPrice); setDpPct(10); setLoanTerm(7); setIntRate(initialRate); setRtCc(engineCc ? String(engineCc) : ''); setRtBody(bodyType || 'Sedan'); setInsSum(initialPrice); setInsNcd(55); };
 
   // Light vs dark palette
   const c = light ? {
@@ -687,7 +690,7 @@ const FinancingCalculator = ({
                     suffix={t('fc.perAnnum')}
                     value={intRate || ''}
                     onChange={e => setIntRate(parseFloat(e.target.value))}
-                    placeholder={String(DEFAULT_EIR)}
+                    placeholder={String(initialRate)}
                   />
                 </div>
 

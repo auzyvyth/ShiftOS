@@ -13,7 +13,7 @@ import LeadSourceBadge from './LeadSourceBadge';
 import PostSaleChecklist from '../postsale/PostSaleChecklist';
 import ChatSheet from '../chat/ChatSheet';
 import { useLeadActivities } from '../../hooks/useLeadActivities';
-import { DEFAULT_EIR, loanTotals, RATE_BASIS } from '../../utils/financing';
+import { defaultEir, loanTotals, RATE_BASIS } from '../../utils/financing';
 import { NCD_TIERS, motorPremium, insuranceRegion } from '../../utils/motorInsurance';
 import {
   formatWhatsAppURL, calcInstalment, getLeadAgeDays, ageTextColor,
@@ -188,7 +188,8 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
   const [generatingLink, setGeneratingLink] = useState(false);
   const [dealLinkCopied, setDealLinkCopied] = useState(false);
   const [minsLeft, setMinsLeft]             = useState(null);
-  const [calcState, setCalcState]           = useState({ dpPct: 10, loanTerm: 7, intRate: DEFAULT_EIR, engineCc: '', insNcd: 55 });
+  // RATE-ONE: the rate starts where this car's does everywhere else (4.8% new Proton/Perodua, else 6.5%); still editable.
+  const [calcState, setCalcState]           = useState(() => ({ dpPct: 10, loanTerm: 7, intRate: defaultEir(initialLead?.car_listing), engineCc: '', insNcd: 55 }));
 
   // HP / Financing state
   const [hpRows, setHpRows]     = useState([]);
@@ -650,7 +651,7 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
   const ageCls   = ageTextColor(days);
   const car      = lead.car_listing;
   const carLabel = car ? `${car.year || ''} ${car.brand || ''} ${car.model || ''}`.trim() : null;
-  const instalment = car?.selling_price ? calcInstalment(car.selling_price) : null;
+  const instalment = car?.selling_price ? calcInstalment(car.selling_price, car) : null;
   const carThumb   = car?.images?.[0] || null;
   const initials   = getInitials(lead.buyer_name);
   const avatarBg   = '#374151';

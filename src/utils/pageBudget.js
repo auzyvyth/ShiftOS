@@ -6,8 +6,8 @@
 // Defaults, not seller settings (owner, 2026-10-23): the seller's own rates live
 // on their device (Live), which a buyer's browser cannot read. New Proton and
 // Perodua at 4.8% EIR, every other car at DEFAULT_EIR, reducing balance.
-import { budgetMatches, maxMonthlyFromPay, tenuresFor, isLocalNew, LOCAL_NEW_EIR, SALARY_SHARE, carLabel } from './liveMaths.js';
-import { DEFAULT_EIR, RATE_BASIS } from './financing.js';
+import { budgetMatches, maxMonthlyFromPay, tenuresFor, SALARY_SHARE, carLabel } from './liveMaths.js';
+import { defaultEir, RATE_BASIS } from './financing.js';
 
 export const PAGE_TENURES = [5, 7, 9];
 export const PAGE_DEPOSITS = [0, 0.1, 0.2];
@@ -15,7 +15,7 @@ export const MONTHLY_PRESETS = [700, 900, 1200];
 export const PAY_PRESETS = [3000, 4000, 5000];
 export const salaryPct = Math.round(SALARY_SHARE * 100);
 
-export const pageRate = (car) => (isLocalNew(car) ? LOCAL_NEW_EIR : DEFAULT_EIR);
+export const pageRate = defaultEir; // RATE-ONE: the same starting rate as every other screen
 
 // cars: the page's `listings` array; #N = position in it, the same number the
 // cards and the live use. Every priced car counts, whatever its price (owner,

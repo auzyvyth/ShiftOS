@@ -35,6 +35,7 @@ const Field = ({ label, value, onChange, placeholder, styles }) => (
 // quick self-check warrants.
 export default function AffordabilityCheck({
   carPrice,
+  car,
   carName,
   isLight = false,
   onTalkToSeller,
@@ -54,7 +55,7 @@ export default function AffordabilityCheck({
 
   // The SAME estimate already printed next to the price on this page
   // (calcMonthly, financing.js) — never a second loan formula here.
-  const monthlyInstallment = calcMonthly(carPrice);
+  const monthlyInstallment = calcMonthly(carPrice, car);
 
   const result = monthlyInstallment
     ? computeAffordability({ netIncome: num(income), existingCommitments: num(commitments), monthlyInstallment })

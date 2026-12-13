@@ -149,7 +149,7 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
   const hasGrade      = auctionGrade || interiorGrade;
 
   const formattedPrice   = price ? 'RM ' + price.toLocaleString('en-MY') : hiddenPriceCard(i18n.language);
-  const monthly          = calcMonthly(price);
+  const monthly          = calcMonthly(price, car);
   const formattedMileage = mileage ? Number(mileage).toLocaleString('en-MY') + ' km' : null;
   const normalTx =
     ['Auto', 'Automatic', 'AT'].includes(transmission) ? 'Auto' :

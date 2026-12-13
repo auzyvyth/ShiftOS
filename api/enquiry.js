@@ -216,7 +216,7 @@ async function loanLink(req, res) {
   const { data: info, error: getErr } = await supabase.rpc('loan_check_link_get', { p_token: linkToken });
   if (getErr || !info || info.status !== 'open') return res.status(410).json({ error: 'Link not open' });
 
-  const r = linkResult(clean, { price: info.car?.price });
+  const r = linkResult(clean, { price: info.car?.price, brand: info.car?.brand, condition: info.car?.condition });
   const { error } = await supabase.rpc('loan_check_link_submit', {
     p_token: linkToken,
     p_answers: r.answers,

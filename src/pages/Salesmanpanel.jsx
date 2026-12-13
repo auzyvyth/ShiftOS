@@ -28,7 +28,7 @@ import ShareMenu from "../components/ShareMenu";
 import ChannelBreakdown from "../components/ChannelBreakdown";
 import { toast } from "sonner";
 import { generateDealSheet } from "../utils/dealSheet";
-import { BANK_RATES, DEFAULT_EIR, loanTotals, RATE_BASIS, calcMonthly, rateLabel } from "../utils/financing";
+import { BANK_RATES, DEFAULT_EIR, defaultEir, loanTotals, RATE_BASIS, calcMonthly, rateLabel } from "../utils/financing";
 import { maskIC } from "../utils/maskIC";
 import { mergePendingTag } from "../utils/pendingTag";
 import {
@@ -124,7 +124,7 @@ const PANEL_CACHE_KEY = "spanel";
 // One column list for every read of a pipeline lead, so a lead fetched on its
 // own (claimed from the pool, assigned by the dealer) has the same shape as the
 // ones loaded with the page.
-const LEAD_SELECT = "*, car_listings(brand, model, year, variant, selling_price, commission_amount, images, vin_number, vin, plate_number, mileage, colour, transmission, fuel_type, body_type, slug, status)";
+const LEAD_SELECT = "*, car_listings(brand, model, year, variant, selling_price, commission_amount, images, vin_number, vin, plate_number, mileage, colour, transmission, fuel_type, body_type, slug, status, condition)";
 
 // Every loan_applications column the Loans tab reads (table + status edit).
 const LOAN_APP_SELECT = "id, buyer_name, buyer_phone, car_model, loan_amount, banks, status, created_at";
@@ -3251,7 +3251,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  const sp = car.selling_price || 0;
  const op = car.original_price || null;
  const saving = op && op > sp? op - sp : 0;
- const monthly = calcMonthly(sp);
+ const monthly = calcMonthly(sp, car);
  const stats = carStatsMap[car.id]?? {};
  const views = stats.views || 0;
  const enqs = stats.enquiries || 0;
@@ -3640,7 +3640,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  )}
  {monthly > 0 && (
  <p style={{ fontSize: 12, color: "#6b7280", marginTop: 4 }}>Est. RM {monthly.toLocaleString()}/mo · 90% loan · 7yr ·
- {DEFAULT_EIR}% EIR
+ {defaultEir(car)}% EIR
  </p>
  )}
  </div>
@@ -6093,7 +6093,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  <div style={{ borderTop: "1px solid rgba(255,255,255,0.05)", paddingTop: 12 }}>
  <p style={{ margin: "0 0 6px", fontSize: 11, fontWeight: 600, color: "#6b7280", textTransform: "uppercase", letterSpacing: "0.06em" }}>Deal Sheet</p>
  {!dealSheetLink || dealSheetBusyId === pl.id ? (
- <button onClick={() => { if (plCar) { setDsConfig({ dpPct: 10, tenureYears: 7, eir: DEFAULT_EIR, roadTax: '', insurance: '', puspakom: '', note: '' }); setDealSheetConfigLead(pl); } }} disabled={dealSheetBusyId === pl.id || !plCar} style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12, fontWeight: 600, padding: "9px 14px", borderRadius: 8, background: "rgba(96,165,250,0.1)", border: "1px solid rgba(96,165,250,0.25)", color: "#93c5fd", cursor: plCar ? "pointer" : "not-allowed", opacity: (dealSheetBusyId === pl.id || !plCar) ? 0.55 : 1, fontFamily: "inherit" }}>
+ <button onClick={() => { if (plCar) { setDsConfig({ dpPct: 10, tenureYears: 7, eir: defaultEir(plCar), roadTax: '', insurance: '', puspakom: '', note: '' }); setDealSheetConfigLead(pl); } }} disabled={dealSheetBusyId === pl.id || !plCar} style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 12, fontWeight: 600, padding: "9px 14px", borderRadius: 8, background: "rgba(96,165,250,0.1)", border: "1px solid rgba(96,165,250,0.25)", color: "#93c5fd", cursor: plCar ? "pointer" : "not-allowed", opacity: (dealSheetBusyId === pl.id || !plCar) ? 0.55 : 1, fontFamily: "inherit" }}>
  <FileText size={13} />
  {dealSheetBusyId === pl.id ? "Generating…" : plCar ? "Customise & Generate" : "Link a car first"}
  </button>

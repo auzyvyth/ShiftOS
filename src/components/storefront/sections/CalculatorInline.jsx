@@ -1,13 +1,13 @@
 // Loan calculator, version B "Inline" (STOREFRONT-2 stage 4): the calculator on the page
 // itself, so a buyer gets a monthly figure without leaving. Price, deposit, years and the rate
-// as an EIR (reducing balance). The maths is financing.js ONLY (monthlyPayment, DEFAULT_EIR,
+// as an EIR (reducing balance). The maths is financing.js ONLY (monthlyPayment, defaultEir,
 // MAX_TENURE_YEARS): no flat rate here (HP-EIR, the law changed on 1 June 2026). The price
 // starts at the dealer's newest car's price (a fact from the row), else empty. Fine print:
 // an estimate, the bank decides. Never worded as an approval.
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Calculator, ArrowRight } from "lucide-react";
-import { monthlyPayment, DEFAULT_EIR, MAX_TENURE_YEARS } from "../../../utils/financing";
+import { monthlyPayment, defaultEir, MAX_TENURE_YEARS } from "../../../utils/financing";
 import { FadeIn } from "./ui";
 import { wrap, secB, accentOf } from "./shared";
 import { rm } from "./heroParts";
@@ -50,7 +50,9 @@ export function LoanCard({ featured }) {
   const price = typed ?? (first ? String(Math.round(first.selling_price)) : "");
   const [deposit, setDeposit] = useState(10);
   const [years, setYears] = useState(7);
-  const [rate, setRate] = useState(String(DEFAULT_EIR));
+  // RATE-ONE: like the price, the rate follows the newest car (its starting rate) until the buyer types one.
+  const [typedRate, setRate] = useState(null);
+  const rate = typedRate ?? String(defaultEir(first));
 
   const p = num(price);
   const r = Math.min(num(rate), 30);

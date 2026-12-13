@@ -1,6 +1,7 @@
 // Premium page calculator. Run: npm run test:pagecalc
 import { pageCalc, fitYears, calcYears, calcMessage } from '../src/utils/pageCalc.js';
 import { pageBudget } from '../src/utils/pageBudget.js';
+import { calcMonthly } from '../src/utils/financing.js';
 
 let pass = 0, fail = 0;
 const is = (name, got, want) => {
@@ -15,6 +16,12 @@ is('deposit is the % of price', c.deposit, 3899);
 is('loan = price - deposit', c.loan, 35091);
 is('new Proton rate', c.rate, 4.8);
 is('total interest is positive', c.totalInterest > 0, true);
+
+// RATE-ONE: the car card's one-line monthly (calcMonthly: 90% loan, 7 years) = this calculator at 10% down, 7 years.
+// Before, the card said RM 521 and the calculator RM 493 for the same new Saga.
+is('card monthly = page calculator (new Saga, 10% down, 7y)', calcMonthly(38990, saga), Math.round(pageCalc(saga, { depositPct: 0.1, years: 7, nowYear: 2026 }).monthly));
+const usedX = { ...saga, condition: 'used', year: 2022, selling_price: 32000 };
+is('card monthly = page calculator (used car)', calcMonthly(32000, usedX), Math.round(pageCalc(usedX, { depositPct: 0.1, years: 7, nowYear: 2026 }).monthly));
 
 // Agrees with the finder row for the same car.
 const row = pageBudget([saga], { amount: 900, depositPct: 0.1, nowYear: 2026 }).fits[0];

@@ -60,7 +60,7 @@ export const WHATSAPP_TEMPLATES = [
   {
     label: 'Financing Reminder',
     message: (lead, car) => {
-      const monthly = car?.selling_price ? calcInstalment(car.selling_price) : null;
+      const monthly = car?.selling_price ? calcInstalment(car.selling_price, car) : null;
       return `Hi ${lead.buyer_name || 'there'}, I can help arrange financing for the ${car ? `${car.brand} ${car.model}` : 'car'}. Monthly est. from RM ${monthly ? monthly.toLocaleString() : '---'}. Interested?`;
     },
   },
@@ -92,7 +92,7 @@ export const DEFAULT_WA_TEMPLATES = [
 ];
 
 export function renderWaTemplate(str, lead, car) {
-  const monthly = car?.selling_price ? calcInstalment(car.selling_price) : null;
+  const monthly = car?.selling_price ? calcInstalment(car.selling_price, car) : null;
   const map = {
     '{{name}}':     lead?.buyer_name || 'there',
     '{{car}}':      car ? `${car.brand} ${car.model}` : 'car',
@@ -159,8 +159,8 @@ export function formatWhatsAppURL(phone) {
  * (src/utils/financing.js, reducing balance / EIR) — this used to be its own
  * flat-rate copy. 0 when there is no honest estimate, as before.
  */
-export function calcInstalment(price) {
-  return calcMonthly(price) ?? 0;
+export function calcInstalment(price, car) {
+  return calcMonthly(price, car) ?? 0;
 }
 
 /**

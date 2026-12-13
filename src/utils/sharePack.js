@@ -29,7 +29,7 @@ export function buildShareUrl(car, dealer = {}) {
 // The shared facts every platform draws from. Each value is pre-formatted and
 // null-safe so the platform templates below stay dumb.
 function facts(car) {
-  const monthly = car.loan_eligible !== false ? calcMonthly(car.selling_price) : null;
+  const monthly = car.loan_eligible !== false ? calcMonthly(car.selling_price, car) : null;
   return {
     title: buildTitle(car),
     price: car.selling_price ? fmtRM(car.selling_price) : null,

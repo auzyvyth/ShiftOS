@@ -12,7 +12,7 @@
 //   a general question -> pay / affordability -> the search (ask a question, or show cars).
 import { priceForMonthly } from '../../utils/askCar.js';
 import type { Constraint, Row } from '../../utils/askCar.js';
-import { calcMonthly } from '../../utils/financing.js';
+import { calcMonthly, defaultEir } from '../../utils/financing.js';
 import { maxMonthlyFromPay } from '../../utils/liveMaths.js';
 import { understand } from './understand.ts';
 import {
@@ -206,15 +206,16 @@ function affordCar(s: ConversationState, ctx: Context, id: string, u: Understand
   const price = r ? Number(r.selling_price) : NaN;
   if (!r || !Number.isFinite(price) || price <= 0) return done(s, reply([say(s, 'details.none')]), 'affordability', u);
   s.selectedId = id;
-  const m = calcMonthly(price);
+  const m = calcMonthly(price, r);
   if (!m) return done(s, reply([say(s, 'details.none')]), 'affordability', u);
+  const rate = defaultEir(r); // RATE-ONE: the sentence quotes the rate the maths used
   const pay = u.salary ?? s.pay;
   if (pay) {
     s.pay = pay;
-    return done(s, reply([say(s, 'afford.car', { car: carName(r), price: fmt(price), m: fmt(m), pay: fmt(pay), pct: Math.round((m / pay) * 100) })], { cars: [id] }), 'affordability', u);
+    return done(s, reply([say(s, 'afford.car', { car: carName(r), price: fmt(price), m: fmt(m), pay: fmt(pay), pct: Math.round((m / pay) * 100), r: rate })], { cars: [id] }), 'affordability', u);
   }
   s.pending = { type: 'salary' };
-  return done(s, reply([say(s, 'afford.carNoPay', { car: carName(r), price: fmt(price), m: fmt(m) })], { cars: [id] }), 'affordability', u);
+  return done(s, reply([say(s, 'afford.carNoPay', { car: carName(r), price: fmt(price), m: fmt(m), r: rate })], { cars: [id] }), 'affordability', u);
 }
 
 /** Salary -> a budget the buyer confirms before it is searched. */

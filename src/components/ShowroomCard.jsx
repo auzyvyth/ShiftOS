@@ -11,7 +11,7 @@ import { trackEvent } from '../utils/analytics';
 import { cardTitle, cardPlace } from '../utils/cardTitle';
 import { useSavedCars } from '../hooks/useSavedCars';
 import { publicPrice, hiddenPriceShort, hiddenPriceCard } from '../utils/hiddenPrice';
-import { calcMonthly, DEFAULT_LOAN_RATIO, DEFAULT_TENURE_YEARS, DEFAULT_EIR } from '../utils/financing';
+import { calcMonthly, DEFAULT_LOAN_RATIO, DEFAULT_TENURE_YEARS, defaultEir } from '../utils/financing';
 import { isSubdomain } from '../hooks/useTenant';
 import { sellerWaUrl } from '../utils/sellerWhatsApp';
 import { getRef } from '../utils/refTracking';
@@ -182,7 +182,7 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
   // stays on the car page; on a grid it made every card a different shape and case.
   const { name: cardName, variant: cardVariant } = cardTitle(car);
   const place      = cardPlace(car);
-  const monthly    = calcMonthly(price);
+  const monthly    = calcMonthly(price, car);
   // 'monthly' = the browse grid's Monthly switch (src/utils/priceMode.js): the
   // instalment becomes the big number and the price moves to the small line.
   const showMonthly = priceMode === 'monthly' && !!monthly;
@@ -217,7 +217,7 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
   // ?ref= that brought the buyer, and logs the tap like the page's budget finder does.
   const bigMain = showMonthly ? t('card.perMonth', { n: monthly.toLocaleString('en-MY') }) : priceText;
   const bigSub = showMonthly
-    ? `${fromPrefix}RM ${price.toLocaleString('en-MY')} · ${t('card.loanBasis', { pct: Math.round((1 - DEFAULT_LOAN_RATIO) * 100), yrs: DEFAULT_TENURE_YEARS, rate: DEFAULT_EIR })}`
+    ? `${fromPrefix}RM ${price.toLocaleString('en-MY')} · ${t('card.loanBasis', { pct: Math.round((1 - DEFAULT_LOAN_RATIO) * 100), yrs: DEFAULT_TENURE_YEARS, rate: defaultEir(car) })}`
     : monthly ? t(car.is_model_card ? 'card.fromMonthly' : 'card.estMonthly', { n: monthly.toLocaleString('en-MY') }) : '';
   const chips = [...specParts, condLabel].filter(Boolean);
   const waHref = big && !isSold ? sellerWaUrl({
@@ -337,7 +337,7 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
         ) : showMonthly ? (
           <>
             <div className="sc-price xd-crimson-text">{t('card.perMonth', { n: monthly.toLocaleString('en-MY') })}</div>
-            <div className="sc-sub">{fromPrefix}RM {price.toLocaleString('en-MY')} · {t('card.loanBasis', { pct: Math.round((1 - DEFAULT_LOAN_RATIO) * 100), yrs: DEFAULT_TENURE_YEARS, rate: DEFAULT_EIR })}</div>
+            <div className="sc-sub">{fromPrefix}RM {price.toLocaleString('en-MY')} · {t('card.loanBasis', { pct: Math.round((1 - DEFAULT_LOAN_RATIO) * 100), yrs: DEFAULT_TENURE_YEARS, rate: defaultEir(car) })}</div>
           </>
         ) : (
           <>

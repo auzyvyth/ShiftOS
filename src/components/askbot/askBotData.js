@@ -8,7 +8,7 @@ import { buildVocab, indexRow, INDEX_FIELDS } from '../../utils/askCar';
 
 const LIVE = ['available', 'reserved'];
 const INDEX_TTL = 5 * 60 * 1000;
-const CARD_FIELDS = 'id,slug,listing_title,brand,model,variant,year,selling_price,mileage,state,images';
+const CARD_FIELDS = 'id,slug,listing_title,brand,model,variant,year,selling_price,mileage,state,images,condition';
 
 let indexCache = null;
 let indexInflight = null;
@@ -67,6 +67,7 @@ export async function loadCards(ids) {
     (data || []).forEach((c) => cardCache.set(c.id, {
       id: c.id, slug: c.slug, title: c.listing_title || `${c.year || ''} ${c.brand || ''} ${c.model || ''}`.trim(),
       variant: c.variant || '', price: c.selling_price, mileage: c.mileage, state: c.state,
+      brand: c.brand, condition: c.condition, // RATE-ONE: the card's monthly starts at this car's rate
       img: Array.isArray(c.images) ? c.images[0] || null : null,
     }));
   }

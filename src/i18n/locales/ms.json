@@ -6606,7 +6606,8 @@
       "2": "Ikut harga",
       "3": "Ikut ansuran"
     },
-    "loanNote": "Ansuran anggaran: deposit {{d}}%, {{y}} tahun, {{r}}%. Bank yang tentukan."
+    "loanNote": "Ansuran anggaran: deposit {{d}}%, {{y}} tahun, {{r}}%. Bank yang tentukan.",
+    "loanNoteMixed": "Ansuran anggaran: deposit {{d}}%, {{y}} tahun, {{rl}}% untuk Proton atau Perodua baharu, {{r}}% untuk kereta lain. Bank yang tentukan."
   },
   "locationGate": {
     "title": "Di mana showroom anda?",

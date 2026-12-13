@@ -17,8 +17,8 @@ import { SITE_URL } from "../config/site";
 import { cdnImg } from "../utils/img";
 import { useModelColours } from "../hooks/useModelColours";
 import { colourDot, colourPhoto, withColourPhoto } from "../utils/modelColours";
-import { monthlyPayment, DEFAULT_EIR, DEFAULT_LOAN_RATIO, DEFAULT_TENURE_YEARS } from "../utils/financing";
-import { LOCAL_NEW_EIR, isLocalNew, variantExtras } from "../utils/liveMaths";
+import { monthlyPayment, defaultEir, DEFAULT_LOAN_RATIO, DEFAULT_TENURE_YEARS } from "../utils/financing";
+import { variantExtras } from "../utils/liveMaths";
 import { calcRoadTaxEst, calcInsuranceAnnual, estAnnualFuel } from "../utils/ownership";
 import {
   PRICE_ZONES, rm, fmtDate, brandFromSlug, modelRows, newModelCopy, newModelPath, payWarning, zoneForState, modelDisplayName,
@@ -155,7 +155,7 @@ export default function NewCarModelPage() {
 
   // The monthly: 10% down, 7 years, the new Proton/Perodua rate where it applies (the Live
   // presenter and the page budget finder use the same rates), else the standard one.
-  const rate = isLocalNew({ condition: "new", brand }) ? LOCAL_NEW_EIR : DEFAULT_EIR;
+  const rate = defaultEir({ condition: "new", brand }); // RATE-ONE
   const monthlyOf = (p) => (p ? Math.round(monthlyPayment(p * DEFAULT_LOAN_RATIO, rate, DEFAULT_TENURE_YEARS * 12)) : null);
   const price = picked?.price ?? null;
   const monthly = monthlyOf(price);

@@ -125,9 +125,9 @@ const ownerChip = {
 };
 
 // Same one-line estimate as the marketplace cards (calcMonthly: 90% loan,
-// 7 years, DEFAULT_EIR). null above the high-value threshold -> not shown.
-function MonthlyLine({ price, from = false }) {
-  const m = calcMonthly(Number(price));
+// 7 years, the car's starting rate, RATE-ONE). null without a price -> not shown.
+function MonthlyLine({ price, from = false, car }) {
+  const m = calcMonthly(Number(price), car);
   if (!m) return null;
   return (
     <span className="ap-mo">{from ? 'from' : 'est.'} <b>RM {fmt(m)}/mo</b></span>
@@ -260,7 +260,7 @@ function AgentCarCard({ car, num, onClick, refSlug }) {
           <div>
             {/* A new-car card (is_model_card) is priced at its cheapest variant. */}
             <b>{publicPrice(car) ? `${car.is_model_card ? 'From ' : ''}RM ${fmt(car.selling_price)}` : HIDDEN_PRICE_CARD}</b>
-            <MonthlyLine price={publicPrice(car)} from={!!car.is_model_card} />
+            <MonthlyLine price={publicPrice(car)} from={!!car.is_model_card} car={car} />
           </div>
           <span className="ap-st"><i style={{ background: car.status === 'reserved' ? '#b45309' : '#15803d' }} />{car.status === 'reserved' ? 'Reserved' : 'Available'}</span>
         </div>
@@ -297,7 +297,7 @@ function ReconCarCard({ car, num, onClick, refSlug, copy }) {
       <div className="rc-pr">
         <div>
           <b>{publicPrice(car) ? <><small>RM</small>{fmt(car.selling_price)}</> : HIDDEN_PRICE_CARD}</b>
-          <MonthlyLine price={publicPrice(car)} from={false} />
+          <MonthlyLine price={publicPrice(car)} from={false} car={car} />
         </div>
         <span className={`rc-st${car.status === 'reserved' ? ' wait' : ''}`}>
           {car.status === 'reserved'
@@ -2140,7 +2140,7 @@ export default function SalesmanProfilePage() {
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <p className="ap-cn">{[liveCar.year, liveCar.brand, liveCar.model, liveCar.variant].filter(Boolean).join(' ')}</p>
                         {liveCar.selling_price > 0 && <p style={{ fontSize: 18, fontWeight: 800, color: '#0f1115', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>RM {fmt(liveCar.selling_price)}</p>}
-                        <MonthlyLine price={liveCar.selling_price} />
+                        <MonthlyLine price={liveCar.selling_price} car={liveCar} />
                       </div>
                     </Link>
                     {liveWaHref && (

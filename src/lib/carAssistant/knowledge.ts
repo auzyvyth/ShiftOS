@@ -52,10 +52,10 @@ export const TOPICS: Topic[] = [
   // ── Money ───────────────────────────────────────────────────────────
   { key: 'loan', intent: 'AFFORDABILITY', mode: 'ask',
     re: /\b(loan|financing|finance|hire\s+purchase|bank\s+approval|lulus\s+loan|pinjaman|full\s+loan|blacklist|ctos|ccris|downpayment|down\s+payment|deposit\s+berapa|how\s+much\s+deposit)\b/,
-    en: ['The monthly on each card is an estimate: 90% loan over 7 years at 6.5% a year on the reducing balance (EIR). Your bank sets the real rate, deposit and approval.',
+    en: ['The monthly on each card is an estimate: 90% loan over 7 years at 6.5% a year on the reducing balance (EIR), 4.8% for a new Proton or Perodua. Your bank sets the real rate, deposit and approval.',
       'Car loans in Malaysia run up to 9 years. Since the Hire-Purchase (Amendment) Act 2026, new agreements quote the rate on the reducing balance, not the old flat rate.',
       'Tell me your take-home pay and I will show what fits (the guide most banks start from: instalment around 35% of take-home pay).'],
-    ms: ['Bayaran bulanan pada setiap kad ialah anggaran: pinjaman 90% selama 7 tahun pada 6.5% setahun atas baki berkurangan (EIR). Bank anda tetapkan kadar sebenar, deposit dan kelulusan.',
+    ms: ['Bayaran bulanan pada setiap kad ialah anggaran: pinjaman 90% selama 7 tahun pada 6.5% setahun atas baki berkurangan (EIR), 4.8% untuk Proton atau Perodua baharu. Bank anda tetapkan kadar sebenar, deposit dan kelulusan.',
       'Pinjaman kereta di Malaysia sehingga 9 tahun. Sejak Akta Sewa Beli (Pindaan) 2026, perjanjian baharu guna kadar atas baki berkurangan, bukan kadar rata lama.',
       'Beritahu gaji bersih anda dan saya tunjuk apa yang muat (panduan biasa bank: ansuran sekitar 35% gaji bersih).'] },
   { key: 'eir', intent: 'GENERAL_AUTOMOTIVE_QUESTION', mode: 'define',

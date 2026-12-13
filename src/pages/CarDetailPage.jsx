@@ -81,7 +81,7 @@ import { newWaRef, enquiryCarLink, waEnquiryMessage, leadPathFor, WA_REF_RE } fr
 import { ROUTE_PROFILE_COLUMNS, isSellerRole } from "../hooks/useRoleRedirect";
 import { sellerWaUrl, hasWhatsApp, hasPhone } from "../utils/sellerWhatsApp";
 import { useMarketplaceTracking } from "../hooks/useMarketplaceTracking";
-import { calcMonthly } from "../utils/financing";
+import { calcMonthly, defaultEir } from "../utils/financing";
 import { hiddenPriceText, hiddenPriceShort, hiddenPriceCard } from "../utils/hiddenPrice";
 import { estimateRoadTax } from "../utils/roadTax";
 import SellerFeedback from "../components/feedback/SellerFeedback";
@@ -2734,10 +2734,11 @@ export default function CarDetailPage() {
             </div>
           )}
           <div style={{ display:'flex', alignItems:'center', gap:10, marginTop:8, flexWrap:'wrap' }}>
-            {calcMonthly(shownPrice) ? <MonthlyLink amount={calcMonthly(shownPrice)} th={th} onOpen={() => setCalcOpen(true)} /> : null}
+            {calcMonthly(shownPrice, car) ? <MonthlyLink amount={calcMonthly(shownPrice, car)} th={th} onOpen={() => setCalcOpen(true)} /> : null}
             {!isOwnListing && !priceHidden && (
               <AffordabilityCheck
                 carPrice={shownPrice}
+                car={car}
                 carName={`${car.brand} ${nameplate}`}
                 isLight={isXdrive}
                 onTalkToSeller={enquiryClick}
@@ -3263,10 +3264,11 @@ export default function CarDetailPage() {
                   </div>
                 )}
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 10, marginTop: 8, flexWrap: "wrap" }}>
-                  {calcMonthly(shownPrice) ? <MonthlyLink amount={calcMonthly(shownPrice)} th={th} onOpen={() => setCalcOpen(true)} /> : null}
+                  {calcMonthly(shownPrice, car) ? <MonthlyLink amount={calcMonthly(shownPrice, car)} th={th} onOpen={() => setCalcOpen(true)} /> : null}
                   {!isOwnListing && !priceHidden && (
                     <AffordabilityCheck
                       carPrice={shownPrice}
+                      car={car}
                       carName={carTitle}
                       isLight={isXdrive}
                       onTalkToSeller={enquiryClick}
@@ -3970,6 +3972,7 @@ export default function CarDetailPage() {
               <div style={{ maxHeight: '80vh', overflowY: 'auto', padding: '20px 24px' }}>
                 <FinancingCalculator
                   initialPrice={shownPrice}
+                  initialRate={defaultEir(car)}
                   engineCc={car.engine_cc}
                   bodyType={car.body_type}
                   carName={carTitle}

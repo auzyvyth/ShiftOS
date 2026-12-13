@@ -7,9 +7,8 @@ import {
   MapPin, PlayCircle, X, ZoomIn,
 } from "lucide-react";
 import { DOC_TYPES } from "../utils/docTypes";
-import { DEFAULT_EIR } from "../utils/financing";
 import { getCategoryCfg } from "../utils/serviceCategories";
-import { calcMonthly } from "../utils/financing";
+import { calcMonthly, defaultEir } from "../utils/financing";
 import { isHttpUrl } from "../utils/newCars";
 import { panel, panelType as T, panelRadius, premiumDark as P, withAlpha } from "../theme/tokens";
 
@@ -96,7 +95,7 @@ export default function CarDetailPopup({
   const sp = car.selling_price || 0;
   const op = car.original_price || null;
   const saving = op && op > sp ? op - sp : 0;
-  const monthly = calcMonthly(sp);
+  const monthly = calcMonthly(sp, car);
   const stats = carStatsMap[car.id] ?? {};
   const views = stats.views || 0;
   const enqs = stats.enquiries || 0;
@@ -246,7 +245,7 @@ export default function CarDetailPopup({
                   </div>
                 )}
                 {monthly > 0 && (
-                  <p style={{ fontSize: T.size.sm, color: C.textMuted, marginTop: 4 }}>{t("carPopup.estMonthly", { amount: monthly.toLocaleString(), rate: DEFAULT_EIR })}</p>
+                  <p style={{ fontSize: T.size.sm, color: C.textMuted, marginTop: 4 }}>{t("carPopup.estMonthly", { amount: monthly.toLocaleString(), rate: defaultEir(car) })}</p>
                 )}
               </div>
 
