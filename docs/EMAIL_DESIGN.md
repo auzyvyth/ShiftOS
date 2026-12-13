@@ -245,10 +245,10 @@ The repo file starts with a comment block saying where it goes and the subject; 
 |---|---|---|---|---|
 | Confirm signup | Confirm your Drevo email | `{{ .ConfirmationURL }}` `{{ .Email }}` `{{ .TokenHash }}` `{{ .SiteURL }}` | `email-templates/confirm-signup.html` | New design, in repo, not pasted yet |
 | Reset Password | Reset your Drevo password | same | `email-templates/reset-password.html` | New design, in repo, not pasted yet |
-| Invite user | - | same | - | Old, owner to send the code |
-| Magic Link | - | same | - | Old, owner to send the code |
-| Change Email Address | - | same + `{{ .NewEmail }}`, and `{{ .Token }}` (the 6-digit code guest buyers type in chat: keep it) | - | Old, owner to send the code |
-| Reauthentication | - | `{{ .Token }}` only | - | Old, owner to send the code |
+| Invite user | - | - | - | Not used: staff invites and salesman setup emails are sent by the `invites` / `create-salesman` edge functions through Resend (section 9). Leave as is |
+| Magic Link | Your Drevo sign-in link | `{{ .ConfirmationURL }}` `{{ .Email }}` | `email-templates/magic-link.html` | New design, approved 2026-12-13 (`signInWithOtp`: LoginPage, BuyerAuthPage) |
+| Change Email Address | - | - | - | Not used since the chat email prompt saves `profiles.notify_email` instead of changing the login email (`BuyerEmailPrompt.jsx`). Leave as is |
+| Reauthentication | - | - | - | Not used (nothing calls it). Leave as is |
 
 A code email (`{{ .Token }}`) shows the code in place of the button: MONO 32px, `letter-spacing:0.3em`, Heading
 colour, centred, no link. LINK_NOTE says how long it works.
