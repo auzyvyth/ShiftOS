@@ -449,8 +449,8 @@ def limiter(x, ceil_db=-1.3, look=.003, rel=.08):
 meter = pyln.Meter(SR)
 mix /= np.max(np.abs(mix)) + 1e-9
 L = meter.integrated_loudness(mix); mix *= 10 ** ((-14.0 - L) / 20)
-mix = limiter(mix, -1.3)
-L2 = meter.integrated_loudness(mix); mix *= 10 ** ((-14.0 - L2) / 20); mix = limiter(mix, -1.3)
+mix = limiter(mix, -1.5)
+L2 = meter.integrated_loudness(mix); mix *= 10 ** ((-14.0 - L2) / 20); mix = limiter(mix, -1.5)
 # fade the last 60 ms to silence (clean loop point)
 f = int(.06 * SR); mix[-f:] *= np.linspace(1, 0, f)[:, None]
 from scipy.io import wavfile

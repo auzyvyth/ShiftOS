@@ -20,7 +20,7 @@ the seller's content brings.
 | 10.5–13.5 | `b4`: buyer types pay and commitments | Kira-kira **seminit** / Tanpa IC **atau slip gaji** |
 | 13.5–17.8 | `b11`: zoom RM 836, then DSR 26% "Dalam had" | Anggaran **RM 836 sebulan** / DSR 26%. **Dalam had.** |
 | 17.8–24.6 | `q1` (new): seller's lead list, Sedia / Betulkan dulu / Tangguh, scroll to Tangguh 71%, tap "Sedia 2" | Siapa sedia, **siapa belum** / Nampak kualiti **pembeli yang masuk** / Layan yang sedia. **Jimat masa.** |
-| 24.6–30 | CTA | Bukan semua mesej **pembeli.** / Tapis dulu. **Baru layan.** → Drevo, Jualan lebih tersusun, RM35 / bulan, 7 hari percuma, drevo.my |
+| 24.6–31.2 | CTA (lines held 1.2 s longer, owner 2026-12-13) | Bukan semua mesej **pembeli.** / Tapis dulu. **Baru layan.** → Drevo, Jualan lebih tersusun, RM35 / bulan, 7 hari percuma, drevo.my |
 
 Fine print over every number (7.5–24.6 s): "Contoh data. Keputusan loan dibuat oleh bank."
 

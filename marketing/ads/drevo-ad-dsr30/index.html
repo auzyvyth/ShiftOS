@@ -102,7 +102,7 @@ if(fineCur)FINES.push([fineStart,tt,fineCur]);
 // chapter shots preview the next shot's first frame
 SHOTS.forEach((S,i)=>{if(S.kind==='chap'){const N=SHOTS[i+1];S.clip=N.clip;S.a=N.a;S.b=N.a}});
 const CTA0=snapB(tt);if(CTA0-tt>1e-4)padLast(CTA0-tt);if(FINES.length)FINES[FINES.length-1][1]=CTA0;
-const LOGO_T=CTA0+1.8,END=LOGO_T+3.6;window.END=END;
+const LOGO_T=CTA0+3.0,END=LOGO_T+3.6;window.END=END;
 // merge contiguous identical captions (no re-reveal of the same line)
 CAPS.sort((a,b)=>a[0]-b[0]);for(let i=CAPS.length-1;i>0;i--)if(CAPS[i][2]===CAPS[i-1][2]&&Math.abs(CAPS[i][0]-CAPS[i-1][1])<.02){CAPS[i-1][1]=CAPS[i][1];CAPS.splice(i,1)}
 KEYS.sort((a,b)=>a.t-b.t);
