@@ -27,6 +27,19 @@ export function practiceName(fullName, lang = 'ms') {
   return first ? `${first} (${tag})` : (lang === 'en' ? 'Practice' : 'Latihan');
 }
 
+// The practice lead STAYS in Leads after the walkthrough (owner, 2026-12-13: it shows
+// what the pipeline is for). The device remembers which leads are practice
+// ({ leadId: createdAtMs }, key xd_practice_leads_<uid>): they wear a Practice pill,
+// stay out of the Dashboard and Analytics numbers, and are deleted after 7 days.
+export const PRACTICE_DAYS = 7;
+export function expiredPractice(reg, now = Date.now()) {
+  return Object.entries(reg || {})
+    .filter(([, at]) => !(Number(at) > now - PRACTICE_DAYS * 86400000))
+    .map(([id]) => id);
+}
+// Sending the practice link moves the lead New -> Contacted, like a real first message.
+export const practiceStageAfterSend = (stage) => (stage === 'new' ? 'contacted' : null);
+
 // Does the intro pop-up open by itself? Standalone Premium only, never once
 // finished, never twice on one Malaysian day after "Later", not for a seller
 // who has already sent a real link (they know it), and only with a car to

@@ -1,5 +1,5 @@
 // NEWS-4 Loan check link pop-up rules. Run: npm run test:loancheck-news
-import { myDay, practiceCar, practiceName, shouldOffer, guideStep, STEP_NO } from '../src/utils/loanCheckNews.js';
+import { myDay, practiceCar, practiceName, shouldOffer, guideStep, STEP_NO, expiredPractice, practiceStageAfterSend } from '../src/utils/loanCheckNews.js';
 
 let pass = 0, fail = 0;
 const is = (name, got, want) => {
@@ -65,6 +65,15 @@ is('real: sent after choosing = finished', r({ openLeadId: 'B1', check: { link_s
 is('real: off Leads', r({ activeTab: 'dashboard' }), 'leads');
 
 is('numbers: buyer page is 5', [STEP_NO.leads, STEP_NO.practice, STEP_NO.send, STEP_NO.answer], [1, 2, 3, 4]);
+
+// Practice lead kept after the walkthrough.
+const now = Date.parse('2026-12-20T00:00:00Z');
+const day = 86400000;
+is('practice: 8 days old is cleared, 2 days old stays', expiredPractice({ A: now - 8 * day, B: now - 2 * day }, now), ['A']);
+is('practice: a broken date is cleared', expiredPractice({ C: 'x' }, now), ['C']);
+is('practice: nothing saved', expiredPractice(null, now), []);
+is('practice: send moves New to Contacted', practiceStageAfterSend('new'), 'contacted');
+is('practice: a lead already moved on stays put', practiceStageAfterSend('viewing_booked'), null);
 
 console.log(`loanCheckNews: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

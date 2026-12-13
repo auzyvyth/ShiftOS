@@ -15,7 +15,9 @@ import { NEWS_ID, SEEN_KEY, STEP_TOTAL, STEP_NO, myDay, practiceCar, practiceNam
 // - The intro comes back every visit until finished; "Later" holds for the day.
 // - Each step is read from the screen and the data (guideStep), so closing a
 //   panel steps back by itself; progress survives a reload (device storage).
-// - The practice lead and its check are deleted when it ends, finished or skipped.
+// - The practice lead STAYS in Leads when it ends, finished or skipped (owner, 2026-12-13:
+//   it shows what the pipeline is for); sending its link moves it New -> Contacted.
+//   SalesmanPremium keeps it out of the numbers and deletes it after 7 days.
 // - `?news=loancheck` forces the intro (testing).
 // Mockup: claude.ai/artifact/KerGryVcM1ZDeAsW7WYtse
 
@@ -32,18 +34,19 @@ const COPY = {
     practiceTitle: 'Make a practice lead',
     practiceBody: "You're the buyer this time. We filled in your own name and number, so the link comes to you.",
     name: 'Buyer name', phone: 'WhatsApp number (yours)', car: 'Car (one of your used cars)',
-    practiceNote: "Marked as practice: it's deleted when you finish or skip.",
+    practiceNote: 'Marked as practice: it stays in Leads for 7 days, then goes by itself. Delete it any time.',
     create: 'Create practice lead', creating: 'Creating...', real: 'Send to a real buyer instead',
     needPhone: 'Add your WhatsApp number so the link can come to you.',
     pick: ['Pick a buyer', "Open a buyer's card, then send the loan check from there."],
     openLead: ['Open your practice lead', 'It is in your Leads list.'], openLeadBtn: 'Open practice lead',
     send: ['Send it', 'Tap Send loan check on WhatsApp. WhatsApp opens with the message ready, to your own number.'],
     answer: ['Open your link', "It's waiting in your WhatsApp. Open it and answer like a buyer would."],
+    moved: 'Your lead moved from New to Contacted. Every buyer moves along these stages until they buy.',
     openHere: 'Open the link here',
     notOpened: 'Sent. Not opened yet.', opened: 'Opened. Answering now...',
     doneEyebrow: "That's it", doneTitle: 'Your answers just landed',
     doneBody: "This is what you'll see when a real buyer answers: a notification, their DSR on the lead card, and what to fix before the bank.",
-    doneNote: 'Your practice lead and its answers are deleted when you close this.',
+    doneNote: 'Your practice lead stays in Leads for 7 days so you can try moving it along the stages. Delete it any time.',
     doneReal: 'Send one to a real buyer', doneOk: 'Done',
     sentReal: "Sent. You'll see their answers on the card as they go.",
   },
@@ -59,18 +62,19 @@ const COPY = {
     practiceTitle: 'Buat lead latihan',
     practiceBody: 'Kali ni jadi pembeli. Nama dan nombor sendiri dah diisi, jadi pautan sampai ke telefon sendiri.',
     name: 'Nama pembeli', phone: 'Nombor WhatsApp (sendiri)', car: 'Kereta (salah satu kereta terpakai)',
-    practiceNote: 'Ditanda sebagai latihan: dipadam bila siap atau langkau.',
+    practiceNote: 'Ditanda sebagai latihan: kekal dalam Lead 7 hari, lepas tu hilang sendiri. Boleh padam bila-bila.',
     create: 'Buat lead latihan', creating: 'Sedang buat...', real: 'Hantar kepada pembeli sebenar',
     needPhone: 'Masukkan nombor WhatsApp supaya pautan sampai ke telefon sendiri.',
     pick: ['Pilih pembeli', 'Buka kad pembeli, kemudian hantar semakan loan dari situ.'],
     openLead: ['Buka lead latihan', 'Ada dalam senarai Lead.'], openLeadBtn: 'Buka lead latihan',
     send: ['Hantar', 'Tekan Hantar semakan loan di WhatsApp. WhatsApp terbuka dengan mesej siap, ke nombor sendiri.'],
     answer: ['Buka pautan', 'Pautan dah ada dalam WhatsApp. Buka dan jawab macam pembeli.'],
+    moved: 'Lead dah beralih dari Baru ke Dihubungi. Setiap pembeli bergerak ikut peringkat ni sampai beli.',
     openHere: 'Buka pautan di sini',
     notOpened: 'Dah hantar. Belum dibuka.', opened: 'Dah dibuka. Sedang jawab...',
     doneEyebrow: 'Dah siap', doneTitle: 'Jawapan dah masuk',
     doneBody: 'Ni yang nampak bila pembeli sebenar jawab: notifikasi, DSR pada kad lead, dan apa yang perlu dibaiki sebelum ke bank.',
-    doneNote: 'Lead latihan dan jawapannya dipadam bila tutup ni.',
+    doneNote: 'Lead latihan kekal dalam Lead 7 hari, boleh cuba gerakkan ikut peringkat. Boleh padam bila-bila.',
     doneReal: 'Hantar kepada pembeli sebenar', doneOk: 'Siap',
     sentReal: 'Dah hantar. Jawapan pembeli keluar pada kad bila mereka isi.',
   },
@@ -99,7 +103,7 @@ function useScrollLock(on) {
 export default function LoanCheckNews({
   userId, profile, isPremium, isLinked, isMobile, activeTab, mobileNavOpen, blocked, leadsReady,
   leads = [], loanChecks = [], myListings = [], drawerLeadId, practiceUrl,
-  onOpenChange, onPracticeLead, createPracticeLead, removePracticeLead, openLead, goLeads,
+  onOpenChange, onPracticeLead, onPracticeSent, createPracticeLead, openLead, goLeads,
 }) {
   const { i18n } = useTranslation();
   const lang = String(i18n?.language || 'ms').startsWith('en') ? 'en' : 'ms';
@@ -141,7 +145,7 @@ export default function LoanCheckNews({
   // Practice steps read off the check, which moves live as the seller answers.
   useEffect(() => {
     if (prog?.mode !== 'practice' || !check) return;
-    if (check.link_sent_at) log('sent');
+    if (check.link_sent_at) { log('sent'); onPracticeSent?.(prog.leadId); }
     if (check.opened_at) log('opened');
     if (check.completed_at || check.outcome) log('answered');
   }, [prog?.mode, check?.link_sent_at, check?.opened_at, check?.completed_at, check?.outcome]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -155,18 +159,15 @@ export default function LoanCheckNews({
     setProg(null);
     setDoneThisVisit(true);
     markNewsSeen(userId, SEEN_KEY, profile?.starter_tasks);
-    if (id) await removePracticeLead?.(id);
     if (toLeads) goLeads?.();
   };
   const later = async () => {
-    const id = prog?.mode === 'practice' ? prog.leadId : null;
     if (prog) log('skipped', { value: step || 'unknown' });
     else log('later', { count: true });
     writeJson(laterKey(userId), myDay());
     setIntro(false);
     setProg(null);
     setDoneThisVisit(true);
-    if (id) await removePracticeLead?.(id);
   };
   const start = (mode) => {
     log(mode === 'real' ? 'real' : 'tried');
@@ -356,6 +357,7 @@ function Guide({ c, step, isMobile, mobileNavOpen, check, practiceUrl, onSkip, o
             <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: check?.opened_at ? '#22c55e' : 'rgba(244,245,247,.35)' }} />{progress}
           </p>
         )}
+        {step === 'answer' && <p style={{ margin: '0 0 10px', fontSize: 13, lineHeight: 1.45, color: 'rgba(244,245,247,.75)' }}>{c.moved}</p>}
         {step === 'openLead' && <button type="button" className="lk-red" style={{ ...btn, minHeight: 44, fontSize: 14, marginBottom: 6 }} onClick={onOpenLead}>{c.openLeadBtn}</button>}
         {step === 'answer' && practiceUrl && (
           <a href={practiceUrl} target="_blank" rel="noopener noreferrer" className="lk-red" style={{ ...btn, minHeight: 44, fontSize: 14, marginBottom: 6, textDecoration: 'none' }}>{c.openHere}</a>
