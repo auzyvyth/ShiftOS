@@ -1257,6 +1257,7 @@ export default function SalesmanProfilePage() {
       profile={profile} cars={ringCars} topButtons={topButtons} waHref={waHref} waIcon={WA_ICON} firstName={firstName}
       sellerKind={sellerKind} isVerified={isVerified} soldCount={soldCount} forSale={(lockedBrand ? shownListings : listings).length}
       reviews={hasReviews ? reviewSummary : null} replyLabel={replyLabel} place={tidyPlace(locationCity, locationState)}
+      socials={socials} socialIcons={SOCIAL_ICONS}
       types={bodyTypes} pickedType={pickedBody}
       onPickType={(t) => { setBodyTab(t); requestAnimationFrame(() => document.getElementById('ap-cars')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}
       shareCopied={shareCopied} onShare={sharePage}
