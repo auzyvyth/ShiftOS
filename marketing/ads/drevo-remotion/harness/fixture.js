@@ -15,5 +15,27 @@ export const LISTINGS = [
   car('5676687b-0534-4953-bec3-08b8534d3354', 'land-rover-defender-2023-5676', 2023, 'Land Rover', 'Defender', '90', 270000, 2000, 10000, 'Pickup', 'Black', 'Auto', 'defender-90-2023.jpg'),
 ];
 
+// Ad v4 Live chapter: white Proton S70 RS only (owner ask 2026-12). Demo stock, prices from the
+// live S70 RS listings (RM 80,800 new). Photo = the repo's white S70 RS cut-out.
+const s70 = (id, year, variant, price, mileage, cond) => ({
+  ...car(id, `proton-s70-rs-${year}-${id.slice(0, 4)}`, year, 'Proton', 'S70 RS', variant, price, 1477, mileage, 'Sedan', 'White', 'Auto', 's70rs-white.webp'),
+  condition: cond, state: 'Negeri Sembilan', city: 'Seremban',
+});
+// Kereta tab stays on #1 (white S70 RS); the Bajet tab ranks the whole Proton range.
+// Prices = airymotors' live Proton listings (read 2026-12-12). Photos = repo cut-outs.
+const pn = (id, model, variant, price, img) => ({
+  ...car(id, `proton-${model.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-2026-${id.slice(0, 4)}`, 2026, 'Proton', model, variant, price, null, 0, 'Sedan', null, 'Auto', img),
+  condition: 'new', state: 'Kuala Lumpur', city: 'Kuala Lumpur',
+});
+export const S70 = [
+  s70('a1570e50-0000-4000-8000-000000000001', 2026, '1.5TD Premium', 80800, 0, 'new'),
+  pn('b2000000-0000-4000-8000-000000000002', 'Saga', null, 38990, 'proton-saga.png'),
+  pn('b3000000-0000-4000-8000-000000000003', 'S70', null, 59800, 'proton-s70.png'),
+  pn('b4000000-0000-4000-8000-000000000004', 'X50', null, 89800, 'proton-x50.png'),
+  pn('b5000000-0000-4000-8000-000000000005', 'e.MAS 7', null, 103800, 'proton-emas7.png'),
+  pn('b6000000-0000-4000-8000-000000000006', 'X70', null, 106800, 'proton-x70.png'),
+  pn('b7000000-0000-4000-8000-000000000007', 'X90', null, 106800, 'proton-x90.png'),
+];
+
 // No model cards here, so the new-car lookups find nothing.
 export function infoFor() { return null; }
