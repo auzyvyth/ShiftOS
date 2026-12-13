@@ -169,7 +169,10 @@ function BrandView({ s, brand, models }) {
 
   return (
     <>
-      <Banner brand={brand} title={brand} sub="Explore the models and compare offers." photo={brandPhoto(brand) || hero?.photo} flip={!!FEATURE_PHOTOS[brand]?.flip} back="/deals" />
+      <Banner brand={brand} title={brand} sub="Explore the models and compare offers." photo={brandPhoto(brand) || hero?.photo} flip={!!FEATURE_PHOTOS[brand]?.flip} back="/deals"
+        cars={models.slice().sort((a, b) => b.count - a.count).filter((m) => isFramed(m.photo)).map((m) => ({
+          photo: m.photo, to: dealsPath(brand, m.model), label: `${modelDisplayName(brand, m.model).replace(`${brand} `, "")} · ${m.count} offer${m.count === 1 ? "" : "s"}`,
+        }))} />
       <div className="dl-cover"><div className="dl-wrap">
         <div className="dl-stats">
           <div><BadgePercent size={26} strokeWidth={1.5} /><span><b>{deals.length}</b><small>Active offers</small></span></div>
@@ -365,7 +368,7 @@ const brandPhoto = (brand) => {
   const pick = FEATURE_PHOTOS[brand];
   return pick ? pick.url || `${SUPABASE_URL}/storage/v1/object/public/car-images/${pick.path}` : null;
 };
-function Banner({ brand, title, sub, photo, flip, back, big }) {
+function Banner({ brand, title, sub, photo, flip, back, big, cars }) {
   const word = (FEATURE_THEMES[brand] || DEFAULT_THEME).wordmark && LOGOS[brand];
   return (
     <section className={`dl-ban${big ? " big" : ""}`}>
@@ -378,11 +381,33 @@ function Banner({ brand, title, sub, photo, flip, back, big }) {
           <h1 className="dl-ban-h">{title}</h1>
           <p className="dl-ban-sub">{sub}</p>
         </div>
-        {photo && isSeeThroughPhoto(photo) && (
+        {cars?.length > 1 ? <BannerCars cars={cars} /> : photo && isSeeThroughPhoto(photo) && (
           <img className={`dl-ban-car${isFramed(photo) ? " dl-cut" : ""}`} src={cdnImg(photo, 900, 80)} alt="" style={flip ? { transform: "scaleX(-1)" } : undefined} />
         )}
       </div>
     </section>
+  );
+}
+
+// Brand banner: the brand's models take turns, each slides out to the left as the next slides in from
+// the right. Only framed cut-outs (isFramed), so every car stands on the same floor at the same size.
+// Waits while the tab is hidden; under reduced motion the cars crossfade instead of sliding.
+const ROT_MS = 2600;
+function BannerCars({ cars }) {
+  const [at, setAt] = useState({ i: 0, prev: null });
+  const n = cars.length;
+  useEffect(() => {
+    const t = setInterval(() => { if (!document.hidden) setAt((a) => ({ i: (a.i + 1) % n, prev: a.i })); }, ROT_MS);
+    return () => clearInterval(t);
+  }, [n]);
+  const cur = cars[at.i] || cars[0];
+  return (
+    <div className="dl-ban-car dl-cut dl-rot">
+      {cars.map((c, k) => (
+        <img key={c.photo} className={`dl-cut${k === at.i ? " dl-rot-in" : k === at.prev ? " dl-rot-out" : ""}`} src={cdnImg(c.photo, 900, 80)} alt="" aria-hidden={k !== at.i} />
+      ))}
+      <Link key={at.i} to={cur.to} className="dl-rot-tag">{cur.label} <ChevronRight size={14} /></Link>
+    </div>
   );
 }
 
@@ -486,7 +511,12 @@ const CSS = `
   }
   @keyframes dlBanBack { to { transform: scale(.93) translateY(18px); opacity: .45; } }
   @keyframes dlBanDim { to { background-color: rgba(8,12,20,.45); } }
-  @media (prefers-reduced-motion: reduce) { .dl-ban-in, .dl-ban::after { animation: none; } .dl-ban { transition: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .dl-ban-in, .dl-ban::after, .dl-rot-tag { animation: none; } .dl-ban { transition: none; }
+    .dl-rot img.dl-rot-in { animation: dlFadeIn .6s ease both; } .dl-rot img.dl-rot-out { animation: dlFadeOut .6s ease both; }
+  }
+  @keyframes dlFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes dlFadeOut { from { opacity: 1; } to { opacity: 0; } }
   .dl-ban { isolation: isolate; overflow: hidden; color: #fff; background: #1d2a3a url(/deals/banner-kl-v1.jpg) 64% 30% / cover no-repeat; }
   .dl-ban::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8,12,20,.66) 0%, rgba(8,12,20,.38) 42%, rgba(8,12,20,.12) 68%, rgba(8,12,20,.42) 100%); }
   .dl-ban-in { display: flex; flex-direction: column; padding-top: 54px; padding-bottom: 24px; }
@@ -505,6 +535,13 @@ const CSS = `
   .dl-ban-sub { margin: 0; font-size: 13px; line-height: 1.35; opacity: .9; }
   .dl-ban-car { display: block; position: relative; z-index: 1; align-self: center; width: min(100%, 460px); max-width: none; height: auto; margin-top: 10px; filter: drop-shadow(0 12px 10px rgba(0,0,0,.35)); }
   .dl-ban-car:not(.dl-cut) { aspect-ratio: 4 / 3; object-fit: contain; }
+  .dl-rot img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .dl-rot img.dl-rot-in { animation: dlRotIn .8s cubic-bezier(.2,.7,.2,1) both; }
+  .dl-rot img.dl-rot-out { animation: dlRotOut .8s cubic-bezier(.5,0,.75,0) both; }
+  @keyframes dlRotIn { from { transform: translateX(70%); opacity: 0; } 35% { opacity: 1; } to { transform: none; opacity: 1; } }
+  @keyframes dlRotOut { from { transform: none; opacity: 1; } 70% { opacity: 1; } to { transform: translateX(-80%); opacity: 0; } }
+  .dl-rot-tag { position: absolute; z-index: 2; top: 2%; right: 2%; display: inline-flex; align-items: center; gap: 2px; height: 26px; padding: 0 8px 0 11px; border-radius: 999px; background: rgba(255,255,255,.92); color: #0f1115; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.18); animation: dlTagIn .5s .3s ease both; }
+  @keyframes dlTagIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
   /* Brand page */
   .dl-stats { position: relative; z-index: 4; margin-top: -14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 16px; background: #f2f4f7; padding: 10px 0; }
