@@ -2080,9 +2080,11 @@ stock photos or the seller's own** (owner, 2026-10-23): marketplace grid + body-
 `get_marketplace_stats`. Filtering on `stock_photos` let every card with the seller's own
 photo through, and the main grid filtered nothing, so ten Proton advisors were ten identical
 Sagas. New cars are reached ONLY through the hero's New pill (`/new-cars/:brand/:model`) and
-the advisor's mini page; `CONDITION_OPTIONS` has no 'new'. The flag drops when the seller
-changes the card's photos; a client can never set it (`trg_new_car_stock_photos`). A console photo
-change re-syncs every card still on stock photos. Only models with photos are offered.
+the advisor's mini page; `CONDITION_OPTIONS` has no 'new'. **A model card ALWAYS shows the
+console's photos (MODEL-PHOTOS, owner 2026-12-13: "standardize everything").** NewCarForm has no upload;
+`trg_new_car_stock_photos` keeps a card on stock photos and puts back any other write to its images
+(migration `20261213d`, QUEUED), and a console photo change re-syncs every card. Sold units and
+used/recon cars keep the seller's own photos. Only models with photos are offered.
 Photos must be ones the owner took or has the brand's written permission to use
 (Copyright Act 1987 s.36). Settings > New cars is otherwise a brand picker + READ-ONLY
 price list. `seller_hidden_models` is no longer written. Rebates are NOT stored on the server: promos expire (the ones in the owner's 2026-10-08

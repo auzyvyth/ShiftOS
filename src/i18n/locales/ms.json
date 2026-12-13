@@ -4167,7 +4167,7 @@
     "noPriceYet": "Belum ada harga",
     "photos": "Gambar",
     "yourPhotosOfThisCar": "Gambar anda untuk kereta ini",
-    "drevoSPhotosOfThis": "Gambar Drevo untuk model ini sudah diisi. Tambah gambar anda sendiri dan ia akan menggantikannya: gambar sebenar daripada anda dapat lebih banyak balasan.",
+    "drevoSPhotosOfThis": "Gambar Drevo untuk model ni. Semua kad penjual guna gambar yang sama.",
     "useYourOwnTheCar": "Guna gambar anda sendiri: kereta di showroom anda, serahan kepada pelanggan, test drive. Gambar sebenar daripada anda dapat lebih banyak balasan berbanding gambar brosur.",
     "cover": "Muka depan",
     "removePhoto": "Buang gambar",
@@ -4194,13 +4194,14 @@
       "noPrice": "Belum ada harga rasmi untuk kawasan anda. Drevo akan tambah tidak lama lagi.",
       "wrongBrand": "Model ini bukan dari jenama dalam profil anda. Tukar jenama di Tetapan > Kereta baru.",
       "unavailable": "Model ini baru dikeluarkan dari senarai harga. Pilih model lain.",
-      "noPhotos": "Drevo belum ada gambar untuk model ini. Tekan Guna gambar sendiri dan tambah gambar anda.",
+      "noPhotos": "Drevo belum ada gambar untuk model ni, jadi belum boleh letak pada page.",
       "already": "Model ini sudah ada di page anda.",
       "cap": "Anda sudah capai had kereta aktif untuk plan anda. Tandakan kereta yang dah terjual sebagai Sold, atau naik taraf ke Premium untuk senarai lebih banyak.",
       "plan": "Plan anda sudah tamat, jadi kereta baru tidak boleh dinaikkan sekarang. Aktifkan plan anda untuk tambah lagi.",
       "signIn": "Anda telah log keluar. Log masuk semula dan cuba lagi.",
       "generic": "Tidak dapat simpan. Semak sambungan anda dan cuba lagi."
-    }
+    },
+    "loadingPhotos": "Sedang muat gambar..."
   },
   "newCarInfo": {
     "variant": "Varian",
