@@ -4,6 +4,8 @@
 // src/components/news/LoanCheckNews.jsx.
 
 export const SEEN_KEY = 'news_loan_check_link';
+// Its key in starter_tasks.news_log (NEWS-FUNNEL) and in the console's Pop-ups tab.
+export const NEWS_ID = 'loan_check_link';
 export const STEP_TOTAL = 5;
 
 // The Malaysian day (UTC+8, no daylight saving): "Later" holds until it changes.

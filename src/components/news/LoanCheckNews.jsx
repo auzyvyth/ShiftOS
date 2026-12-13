@@ -5,8 +5,8 @@ import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { useTrackedRect } from '../../hooks/useTrackedRect';
 import { useModalHistory } from '../../hooks/useModalHistory';
-import { markNewsSeen, seenOnDevice } from './newsSeen';
-import { SEEN_KEY, STEP_TOTAL, STEP_NO, myDay, practiceCar, practiceName, shouldOffer, guideStep } from '../../utils/loanCheckNews';
+import { markNewsSeen, seenOnDevice, logNewsStep } from './newsSeen';
+import { NEWS_ID, SEEN_KEY, STEP_TOTAL, STEP_NO, myDay, practiceCar, practiceName, shouldOffer, guideStep } from '../../utils/loanCheckNews';
 
 // NEWS-4 (owner, 2026-12-13): "Meet Loan check link". Standalone Premium only.
 // The seller tries the link on THEMSELVES: a practice lead with their own name
@@ -109,6 +109,8 @@ export default function LoanCheckNews({
   const [intro, setIntro] = useState(false);
   const [doneThisVisit, setDoneThisVisit] = useState(false);
   const setProg = (v) => { setProgState(v); if (userId) writeJson(progKey(userId), v); };
+  // NEWS-FUNNEL: where sellers get to (console > Pop-ups). Rules: utils/newsFunnel.js.
+  const log = (step, opts) => logNewsStep(userId, NEWS_ID, step, opts);
   useEffect(() => { if (userId && prog == null) setProgState(readJson(progKey(userId))); }, [userId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const seen = !!profile?.starter_tasks?.[SEEN_KEY] || seenOnDevice(userId, SEEN_KEY);
@@ -121,9 +123,9 @@ export default function LoanCheckNews({
 
   useEffect(() => {
     if (!offer || intro || blocked) return undefined;
-    const id = setTimeout(() => setIntro(true), 1200);
+    const id = setTimeout(() => { setIntro(true); log('shown'); }, 1200);
     return () => clearTimeout(id);
-  }, [offer, intro, blocked]);
+  }, [offer, intro, blocked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The practice lead was deleted by hand: back to making one.
   const lead = prog?.mode === 'practice' && prog.leadId ? leads.find((l) => l.id === prog.leadId) || null : null;
@@ -136,11 +138,20 @@ export default function LoanCheckNews({
   const check = prog?.mode === 'practice' ? checkOf(prog.leadId) : checkOf(drawerLeadId);
   const step = prog ? guideStep({ mode: prog.mode, activeTab, lead, check, openLeadId: drawerLeadId, startedAt: prog.startedAt }) : null;
 
+  // Practice steps read off the check, which moves live as the seller answers.
+  useEffect(() => {
+    if (prog?.mode !== 'practice' || !check) return;
+    if (check.link_sent_at) log('sent');
+    if (check.opened_at) log('opened');
+    if (check.completed_at || check.outcome) log('answered');
+  }, [prog?.mode, check?.link_sent_at, check?.opened_at, check?.completed_at, check?.outcome]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const active = intro || !!prog;
   useEffect(() => { onOpenChange?.(active); }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finish = async ({ toLeads = false } = {}) => {
     const id = prog?.mode === 'practice' ? prog.leadId : null;
+    if (id) log('done_choice', { value: toLeads ? 'real_buyer' : 'done' });
     setProg(null);
     setDoneThisVisit(true);
     markNewsSeen(userId, SEEN_KEY, profile?.starter_tasks);
@@ -149,17 +160,23 @@ export default function LoanCheckNews({
   };
   const later = async () => {
     const id = prog?.mode === 'practice' ? prog.leadId : null;
+    if (prog) log('skipped', { value: step || 'unknown' });
+    else log('later', { count: true });
     writeJson(laterKey(userId), myDay());
     setIntro(false);
     setProg(null);
     setDoneThisVisit(true);
     if (id) await removePracticeLead?.(id);
   };
-  const start = (mode) => { setIntro(false); setProg({ mode, leadId: null, startedAt: Date.now() }); };
+  const start = (mode) => {
+    log(mode === 'real' ? 'real' : 'tried');
+    setIntro(false); setProg({ mode, leadId: null, startedAt: Date.now() });
+  };
 
   // A real buyer's link went out: that's the walkthrough done.
   useEffect(() => {
     if (step !== 'sentReal') return;
+    log('real_sent');
     toast.success(c.sentReal);
     finish();
   }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -173,6 +190,7 @@ export default function LoanCheckNews({
       onCreate={async (v) => {
         const made = await createPracticeLead?.(v);
         if (!made) return false;
+        log('lead');
         setProg({ ...prog, leadId: made.id });
         openLead?.(made.id);
         return true;
