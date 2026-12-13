@@ -79,7 +79,9 @@ Supabase custom domain): template buttons link to our own page with `{{ .TokenHa
   and `ResetPasswordPage.jsx` does not read `token_hash`. Spend the token only on the button press (mail scanners open
   links), like `SalesmanSetup.jsx:64`. Staging click-through of both emails before the templates change; sign-in has
   taken prod down before (MOBILE-1).
-- [ ] Redesign both templates (`email-templates/`, owner: "looks bad"), mockup first; drop the grey "ShiftOS" tag.
+- [x] Redesign both templates: DONE 2026-12-13, owner approved the look ("keep that design from now on"), spec
+  `docs/EMAIL_DESIGN.md`. Owner pastes them into Supabase only after a PRODUCTION release that has `public/email/hero.jpg`.
+- [ ] Convert the other emails to it (owner sends the Supabase-only template codes; edge-function list in EMAIL_DESIGN.md s.9).
   Also check the Supabase-only templates (Magic Link, Change Email Address with `{{ .Token }}`, Invite, Reauthentication).
 
 ## COLOUR-PHOTO: a photo per colour in the console + Premium Live (owner, 2026-12-08) - built, on the session branch
