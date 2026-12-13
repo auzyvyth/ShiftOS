@@ -389,24 +389,29 @@ function Banner({ brand, title, sub, photo, flip, back, big, cars }) {
   );
 }
 
-// Brand banner: the brand's models take turns, each slides out to the left as the next slides in from
-// the right. Only framed cut-outs (isFramed), so every car stands on the same floor at the same size.
+// Brand banner: the brand's models ride one belt. Every tick each car moves one slot left at the same
+// speed (no car waits, then darts), the front one slides out and the next takes the front. Phone and
+// tablet show the front car only; desktop (900px+) also shows the next two, smaller, queued behind it.
+// slot = where a car sits relative to the front (0); -1 = leaving, 1 and 2 = next up. The car that wraps
+// from -1 to the back of the queue jumps without sliding (.dl-wrap-jump), fading in where it lands.
+// Only framed cut-outs (isFramed), so every car stands on the same floor at the same size.
 // Waits while the tab is hidden; under reduced motion the cars crossfade instead of sliding.
 const ROT_MS = 2600;
 function BannerCars({ cars }) {
-  const [at, setAt] = useState({ i: 0, prev: null });
+  const [i, setI] = useState(0);
   const n = cars.length;
   useEffect(() => {
-    const t = setInterval(() => { if (!document.hidden) setAt((a) => ({ i: (a.i + 1) % n, prev: a.i })); }, ROT_MS);
+    const t = setInterval(() => { if (!document.hidden) setI((v) => (v + 1) % n); }, ROT_MS);
     return () => clearInterval(t);
   }, [n]);
-  const cur = cars[at.i] || cars[0];
+  const cur = cars[i] || cars[0];
   return (
     <div className="dl-ban-car dl-cut dl-rot">
-      {cars.map((c, k) => (
-        <img key={c.photo} className={`dl-cut${k === at.i ? " dl-rot-in" : k === at.prev ? " dl-rot-out" : ""}`} src={cdnImg(c.photo, 900, 80)} alt="" aria-hidden={k !== at.i} />
-      ))}
-      <Link key={at.i} to={cur.to} className="dl-rot-tag">{cur.label} <ChevronRight size={14} /></Link>
+      {cars.map((c, k) => {
+        const slot = ((k - i + 1) % n + n) % n - 1;
+        return <img key={c.photo} data-slot={Math.min(slot, 3)} className={`dl-cut${slot === n - 2 && n > 2 ? " dl-wrap-jump" : ""}`} src={cdnImg(c.photo, 900, 80)} alt="" aria-hidden={slot !== 0} />;
+      })}
+      <Link key={i} to={cur.to} className="dl-rot-tag">{cur.label} <ChevronRight size={14} /></Link>
     </div>
   );
 }
@@ -513,10 +518,8 @@ const CSS = `
   @keyframes dlBanDim { to { background-color: rgba(8,12,20,.45); } }
   @media (prefers-reduced-motion: reduce) {
     .dl-ban-in, .dl-ban::after, .dl-rot-tag { animation: none; } .dl-ban { transition: none; }
-    .dl-rot img.dl-rot-in { animation: dlFadeIn .6s ease both; } .dl-rot img.dl-rot-out { animation: dlFadeOut .6s ease both; }
+    .dl-rot img { transition: opacity .6s ease !important; }
   }
-  @keyframes dlFadeIn { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes dlFadeOut { from { opacity: 1; } to { opacity: 0; } }
   .dl-ban { isolation: isolate; overflow: hidden; color: #fff; background: #1d2a3a url(/deals/banner-kl-v1.jpg) 64% 30% / cover no-repeat; }
   .dl-ban::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8,12,20,.66) 0%, rgba(8,12,20,.38) 42%, rgba(8,12,20,.12) 68%, rgba(8,12,20,.42) 100%); }
   .dl-ban-in { display: flex; flex-direction: column; padding-top: 54px; padding-bottom: 24px; }
@@ -535,12 +538,11 @@ const CSS = `
   .dl-ban-sub { margin: 0; font-size: 13px; line-height: 1.35; opacity: .9; }
   .dl-ban-car { display: block; position: relative; z-index: 1; align-self: center; width: min(100%, 460px); max-width: none; height: auto; margin-top: 10px; filter: drop-shadow(0 12px 10px rgba(0,0,0,.35)); }
   .dl-ban-car:not(.dl-cut) { aspect-ratio: 4 / 3; object-fit: contain; }
-  .dl-rot img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
-  .dl-rot img.dl-rot-in { animation: dlRotIn .8s cubic-bezier(.2,.7,.2,1) both; }
-  .dl-rot img.dl-rot-out { animation: dlRotOut .8s cubic-bezier(.5,0,.75,0) both; }
-  @keyframes dlRotIn { from { transform: translateX(70%); opacity: 0; } 35% { opacity: 1; } to { transform: none; opacity: 1; } }
-  @keyframes dlRotOut { from { transform: none; opacity: 1; } 70% { opacity: 1; } to { transform: translateX(-80%); opacity: 0; } }
-  .dl-rot-tag { position: absolute; z-index: 2; top: 2%; right: 2%; display: inline-flex; align-items: center; gap: 2px; height: 26px; padding: 0 8px 0 11px; border-radius: 999px; background: rgba(255,255,255,.92); color: #0f1115; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.18); animation: dlTagIn .5s .3s ease both; }
+  .dl-rot img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform: translateX(105%); transform-origin: 0 94%; transition: transform .85s cubic-bezier(.45,0,.2,1), opacity .85s ease, filter .85s ease; }
+  .dl-rot img[data-slot="0"] { z-index: 3; opacity: 1; transform: none; }
+  .dl-rot img[data-slot="-1"] { transform: translateX(-105%); }
+  .dl-rot img.dl-wrap-jump { transition: opacity .85s ease; }
+  .dl-rot-tag { position: absolute; z-index: 2; top: 2%; right: 2%; display: inline-flex; align-items: center; gap: 2px; height: 26px; padding: 0 8px 0 11px; border-radius: 999px; background: rgba(255,255,255,.92); color: #0f1115; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.18); animation: dlTagIn .4s .25s ease both; }
   @keyframes dlTagIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
   /* Brand page */
@@ -684,12 +686,17 @@ const CSS = `
     .dl-pm-img { height: 96px; }
     .dl-promo { max-width: 50%; }
     .dl-ban-in { min-height: 220px; padding-top: 56px; padding-bottom: 22px; }
-    .dl-ban-t { flex: 0 1 54%; }
+    .dl-ban-t { flex: 0 1 44%; }
     .dl-ban-h { font-size: 48px; }
     .dl-ban-t .bf2-emb { width: 56px; height: 56px; }
     .dl-ban-t .bf2-emb img { max-width: 40px; max-height: 34px; }
     .dl-ban-t .bf2-word { height: 22px; }
     .dl-ban-car { position: absolute; right: 20.2%; bottom: 14px; width: 28.2%; margin: 0; }
+    .dl-ban-car.dl-rot { left: 44%; right: auto; width: 27%; }
+    .dl-rot img[data-slot="1"] { z-index: 2; opacity: 1; transform: translateX(93%) scale(.7); filter: brightness(.82) saturate(.85); }
+    .dl-rot img[data-slot="2"] { z-index: 1; opacity: 1; transform: translateX(158%) scale(.5); filter: brightness(.68) saturate(.75); }
+    .dl-rot img[data-slot="3"] { transform: translateX(205%) scale(.4); }
+    .dl-rot img[data-slot="-1"] { transform: translateX(-60%) scale(1.05); }
     .dl-back { left: 20px; }
     .dl-stats { max-width: 50%; }
     .dl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: auto; }
