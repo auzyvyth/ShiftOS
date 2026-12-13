@@ -170,7 +170,7 @@ function BrandView({ s, brand, models }) {
   return (
     <>
       <Banner brand={brand} title={brand} sub="Explore the models and compare offers." photo={brandPhoto(brand) || hero?.photo} flip={!!FEATURE_PHOTOS[brand]?.flip} back="/deals" />
-      <div className="dl-wrap">
+      <div className="dl-cover"><div className="dl-wrap">
         <div className="dl-stats">
           <div><BadgePercent size={26} strokeWidth={1.5} /><span><b>{deals.length}</b><small>Active offers</small></span></div>
           <div><Zap size={24} strokeWidth={1.5} /><span><b>{shortDate(latest)}</b><small>Latest offer</small></span></div>
@@ -216,7 +216,7 @@ function BrandView({ s, brand, models }) {
           <ShieldCheck size={30} strokeWidth={1.5} />
           <p>Compare offers from {brand} sales advisors. <b>Each offer is written by the advisor.</b> No obligation to buy.</p>
         </div>
-      </div>
+      </div></div>
     </>
   );
 }
@@ -248,7 +248,7 @@ function ModelView({ s, brand, model }) {
   return (
     <>
       <Banner brand={brand} title={modelDisplayName(brand, model)} sub={`${all.length} active offer${all.length === 1 ? "" : "s"}`} photo={photo} back={dealsPath(brand)} big />
-      <div className="dl-wrap">
+      <div className="dl-cover"><div className="dl-wrap">
         <div className="dl-chips" role="group" aria-label="Sort">
           {SORTS.map(({ key, label, Icon }) => (
             <button key={key} type="button" aria-pressed={sort === key} onClick={() => setSort(key)}>
@@ -279,7 +279,7 @@ function ModelView({ s, brand, model }) {
           </div>
         </div>
         <Link to={newModelPath(brand, model)} className="dl-seeall">See every advisor who sells the {model} <ChevronRight size={16} /></Link>
-      </div>
+      </div></div>
       {filterOpen && <FilterSheet need={need} setNeed={setNeed} onClose={() => setFilterOpen(false)} />}
     </>
   );
@@ -474,7 +474,20 @@ const CSS = `
   .dl-cut { aspect-ratio: 1080 / 612; object-fit: cover; object-position: 50% 56.25%; }
 
   /* Banner. Phone: logo + heading on top, the whole car below them. 600px+: side by side. */
-  .dl-ban { position: relative; isolation: isolate; overflow: hidden; color: #fff; background: #1d2a3a url(/deals/banner-kl-v1.jpg) 64% 30% / cover no-repeat; }
+  /* The banner stays put under the header (it follows the header's measured height, --mh-h, as the
+     header hides and returns) and the page slides up over it on a white sheet. Where the browser can
+     tie an animation to scrolling, the banner also sinks back and dims as it is covered. */
+  .dl-ban { position: sticky; top: var(--mh-h, 64px); z-index: 0; transition: top .28s ease; }
+  .dl-cover { position: relative; z-index: 1; margin-top: -18px; padding-top: 14px; background: #fff; border-radius: 22px 22px 0 0; box-shadow: 0 -12px 28px rgba(8,12,20,.16); }
+  .dl-cover .dl-stats { margin-top: 0; }
+  @supports (animation-timeline: scroll()) {
+    .dl-ban-in { animation: dlBanBack linear both; animation-timeline: scroll(root); animation-range: 0 320px; transform-origin: 50% 0; }
+    .dl-ban::after { animation: dlBanDim linear both; animation-timeline: scroll(root); animation-range: 0 320px; }
+  }
+  @keyframes dlBanBack { to { transform: scale(.93) translateY(18px); opacity: .45; } }
+  @keyframes dlBanDim { to { background-color: rgba(8,12,20,.45); } }
+  @media (prefers-reduced-motion: reduce) { .dl-ban-in, .dl-ban::after { animation: none; } .dl-ban { transition: none; } }
+  .dl-ban { isolation: isolate; overflow: hidden; color: #fff; background: #1d2a3a url(/deals/banner-kl-v1.jpg) 64% 30% / cover no-repeat; }
   .dl-ban::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8,12,20,.66) 0%, rgba(8,12,20,.38) 42%, rgba(8,12,20,.12) 68%, rgba(8,12,20,.42) 100%); }
   .dl-ban-in { display: flex; flex-direction: column; padding-top: 54px; padding-bottom: 24px; }
   .dl-back { position: absolute; top: 10px; left: 10px; z-index: 3; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: inherit; background: rgba(255,255,255,.16); }
