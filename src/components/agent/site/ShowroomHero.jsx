@@ -47,7 +47,9 @@ const CSS = `
   box-shadow: 0 0 22px rgba(var(--ap-rgb, 220,38,38), .35), 0 14px 30px rgba(0,0,0,.5); }
 .sr-av > img, .sr-av > i { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font: italic 900 38px/1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-style: italic; background: #15171c; color: #fff; box-shadow: 0 0 0 3px #000; }
 /* Gloss on the big words: white at the top falling to silver. Padding keeps the italic's last letter inside the paint. */
-.sr .sr-name, .sr .sr-title b, .sr-price b, .sr-tile b { background: linear-gradient(180deg, #fff 30%, #a8a8b0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .08em; }
+.sr .sr-name, .sr .sr-title b, .sr-price b, .sr-tile b { background: linear-gradient(180deg, #fff 30%, #a8a8b0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .16em; }
+/* background-clip:text only paints inside the box: a tight line-height cut the tail of g/y and the italic's last letter. */
+.sr .sr-title b, .sr-price b { padding-bottom: .14em; margin-bottom: -.14em; width: fit-content; max-width: 100%; box-sizing: border-box; }
 .sr .sr-name { margin: 0; font: italic 900 clamp(34px, 9.5vw, 46px)/1.04 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.02em; overflow-wrap: normal; }
 .sr .sr-name svg { display: inline-block; width: .5em; height: .5em; margin-left: .14em; vertical-align: .12em; }
 .sr-role { margin: 6px 0 0; font-size: 14px; font-weight: 500; letter-spacing: .02em; color: rgba(255,255,255,.65); }
@@ -85,6 +87,8 @@ const CSS = `
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
 /* The stage: brand + model top left, the car across the middle on its own reflection, price and the arrows on one row at the foot. */
 .sr-stage { position: relative; order: 2; height: clamp(330px, 88vw, 370px); margin: 10px -18px 0; }
+.sr-stage.has-line { height: clamp(370px, 98vw, 410px); }
+.sr-stage.has-line .sr-car, .sr-stage.has-line .sr-refl { top: 128px; }
 .sr-glow { position: absolute; z-index: 0; left: -12%; right: -12%; bottom: 30px; height: 210px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(var(--ap-rgb, 220,38,38), .32), rgba(var(--ap-rgb, 220,38,38), 0)); }
 .sr-title { position: absolute; z-index: 1; left: 18px; top: 6px; max-width: 72%; pointer-events: none; }
 .sr-title span { display: block; font-size: 12px; letter-spacing: .38em; font-weight: 700; font-style: italic; text-transform: uppercase; color: rgba(255,255,255,.78); }
@@ -125,7 +129,17 @@ const CSS = `
 .sr-tabs button em { font-style: normal; font-size: 12px; color: rgba(255,255,255,.55); }
 .sr-tabs button[aria-pressed="true"] { color: #fff; font-weight: 600; }
 .sr-tabs button[aria-pressed="true"]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--ap-a, #dc2626); }
-@media (min-width: 900px) {
+@media (min-width: 600px) and (max-width: 1099px) {
+  .sr-in { padding: 60px 36px 0; }
+  .sr-stage { height: 470px; margin: 16px -36px 0; }
+  .sr-stage.has-line { height: 510px; }
+  .sr-title { left: 36px; } .sr-count { right: 36px; }
+  .sr-car, .sr-refl { left: 8%; right: 8%; top: 110px; bottom: 120px; }
+  .sr-stage.has-line .sr-car, .sr-stage.has-line .sr-refl { top: 150px; }
+  .sr-seg { left: 36px; right: 36px; } .sr-price { left: 36px; } .sr-arrow.p { right: 92px; } .sr-arrow.n { right: 36px; }
+  .sr-tabs { padding: 0 36px; }
+}
+@media (min-width: 1100px) {
   .ap .aph.sr { background: radial-gradient(820px 540px at 70% 52%, #2c2c31 0%, #16161a 46%, #070708 80%, #000 100%), #000; }
   .sr-in { grid-template-columns: minmax(0, 500px) minmax(0, 1fr); column-gap: 24px; padding: 52px 54px 0; min-height: 480px; align-items: center; }
   .sr-av { width: 128px; height: 128px; } .sr-av > i { font-size: 52px; }
@@ -139,24 +153,26 @@ const CSS = `
   .sr-text { display: block; grid-column: 1; grid-row: 1; }
   .sr-tiles, .sr-meta, .sr-cta { order: 0; }
   .sr-tiles { margin-top: 28px; }
-  .sr-stage { order: 0; grid-column: 2; grid-row: 1; height: 480px; margin: 0; }
+  .sr-stage, .sr-stage.has-line { order: 0; grid-column: 2; grid-row: 1; height: 480px; margin: 0; }
   .sr-glow { left: 8%; right: -14%; bottom: 10px; height: 320px; }
   .sr-title { left: 4px; top: 14px; } .sr-title em { margin-top: 22px; height: 30px; padding: 0 13px; border-radius: 15px; font-size: 14px; } .sr-title span { font-size: 18px; }
   .sr .sr-title b { font-size: clamp(84px, 8vw, 124px); }
   .sr .sr-title b.long { font-size: clamp(52px, 4.6vw, 72px); }
   .sr-count { top: 22px; right: 0; font-size: 14px; }
-  .sr-car, .sr-refl { inset: 78px 20px 82px 170px; }
+  .sr-car, .sr-refl, .sr-stage.has-line .sr-car, .sr-stage.has-line .sr-refl { inset: 78px 20px 82px 170px; }
   .sr-floor { bottom: 72px; left: 26%; right: 6%; }
   .sr-arrow { bottom: auto; top: 50%; width: 52px; height: 52px; } .sr-arrow.p { left: 0; right: auto; } .sr-arrow.n { right: -44px; }
   .sr-seg { left: 34%; right: 10%; bottom: 74px; }
   .sr-price { left: 4px; bottom: 6px; } .sr-price small { font-size: 19px; } .sr-price b { font-size: 52px; }
-  .sr-facts { display: flex; position: absolute; z-index: 3; right: 6px; bottom: 8px; }
+  .sr-facts { display: none; position: absolute; z-index: 3; right: 6px; bottom: 8px; }
   .sr-facts div { padding: 0 30px; text-align: center; border-left: 1px solid rgba(255,255,255,.1); }
   .sr-facts div:first-child { border-left: 0; }
   .sr-facts b { display: block; font-size: 18px; font-weight: 600; }
   .sr-facts span { display: block; margin-top: 6px; font-size: 16px; color: rgba(255,255,255,.62); }
   .sr-tabs { margin: 36px 54px 0; padding: 0; } .sr-tabs button { flex: 1; justify-content: center; font-size: 16px; }
 }
+/* Three spec facts beside the price only where both fit (they overlapped "RM 89,800" on a narrow desktop). */
+@media (min-width: 1360px) { .sr-facts { display: flex; } }
 `;
 
 export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon, firstName, sellerKind, isVerified, soldCount, forSale, reviews, replyLabel, place, socials, socialIcons, types, pickedType, onPickType, shareCopied, onShare }) {
@@ -239,7 +255,7 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
           </div>
         </div>
         {car && (
-          <div className="sr-stage keep-alpha">
+          <div className={`sr-stage keep-alpha${line ? ' has-line' : ''}`}>
             <div className="sr-glow" aria-hidden="true" />
             <div className="sr-title" key={`t${car.id}`}>
               <span>{car.brand}</span>
