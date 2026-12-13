@@ -6,7 +6,7 @@
 // Defaults, not seller settings (owner, 2026-10-23): the seller's own rates live
 // on their device (Live), which a buyer's browser cannot read. New Proton and
 // Perodua at 4.8% EIR, every other car at DEFAULT_EIR, reducing balance.
-import { budgetMatches, maxMonthlyFromPay, tenuresFor, SALARY_SHARE, carLabel } from './liveMaths.js';
+import { budgetMatches, maxMonthlyFromPay, tenuresFor, SALARY_SHARE } from './liveMaths.js';
 import { defaultEir, RATE_BASIS } from './financing.js';
 
 export const PAGE_TENURES = [5, 7, 9];
@@ -41,15 +41,13 @@ export function pageBudget(cars, { mode = 'monthly', amount, depositPct = 0.1, n
 
 const rm = (v) => `RM ${Math.round(Number(v) || 0).toLocaleString('en-MY')}`;
 
-// The WhatsApp text a tap sends. Facts the BUYER chose, nothing promised: no
-// approval, no rate, no instalment quoted back as an offer.
-export function budgetMessage({ firstName, car, mode, amount, depositPct }) {
-  const name = carLabel(car);
-  const price = Number(car?.selling_price) || 0;
+// Facts the BUYER chose, nothing promised: no approval, no rate, no instalment quoted back as an
+// offer. The page puts the listing block (the car, price, Listing ID, link) above it (WA-LINK-2).
+export function budgetMessage({ mode, amount, depositPct }) {
   const budget = mode === 'pay'
     ? `My take-home pay is about ${rm(amount)} a month`
     : `My budget is about ${rm(amount)} a month`;
   const pct = Math.round((Number(depositPct) || 0) * 100);
   const dep = pct > 0 ? `, with a ${pct}% deposit` : ', with no deposit';
-  return `Hi ${firstName}, I saw the ${name}${price ? ` (${rm(price)})` : ''} on your page.\n${budget}${dep}.\nCan we work something out?`;
+  return `${budget}${dep}. Can we work something out?`;
 }

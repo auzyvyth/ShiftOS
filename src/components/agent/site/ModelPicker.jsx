@@ -93,7 +93,8 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
   const vname = current?.variant || car.variant || '';
   const tag = stageTag(current, raw);
   const loading = !raw;
-  const ask = `Hi ${firstName}, I'm looking at the ${[name, vname].filter(Boolean).join(' ')}${colour ? ` in ${colour}` : ''}${price ? ` (${rm(price)})` : ''}.\nCan you tell me the price, any promo and the stock?`;
+  // WA-LINK-2: the page puts the listing block (name, variant, colour, price, link) above this.
+  const ask = 'Can you tell me the price, any promo and the stock?';
   return (
     <div className="cfg-build gl-rim keep-alpha">
       <div className="cfg-stage">
@@ -175,7 +176,7 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
 
         <div className="cfg-act">
           {hasWa && (
-            <a className="ps-wa" href={waUrlFor(ask, car)} target="_blank" rel="noopener noreferrer" onClick={() => onWhatsApp?.('model', car)}>
+            <a className="ps-wa" href={waUrlFor(ask, car, { variant: vname, colour, price })} target="_blank" rel="noopener noreferrer" onClick={() => onWhatsApp?.('model', car)}>
               Ask price and stock
             </a>
           )}

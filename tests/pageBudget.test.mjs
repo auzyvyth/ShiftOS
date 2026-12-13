@@ -34,8 +34,8 @@ const fixed = budgetMatches(cars, { maxMonthly: 900, deposit: 5000, years: 9, ra
 is('Live presenter fixed deposit unchanged', fixed.fits.length > 0, true);
 
 is('message carries the buyer\'s choices',
-  budgetMessage({ firstName: 'Yazeed', car: cars[1], mode: 'monthly', amount: 900, depositPct: 0.1 }),
-  'Hi Yazeed, I saw the 2026 Proton X50 (RM 89,800) on your page.\nMy budget is about RM 900 a month, with a 10% deposit.\nCan we work something out?');
+  budgetMessage({ mode: 'monthly', amount: 900, depositPct: 0.1 }),
+  'My budget is about RM 900 a month, with a 10% deposit. Can we work something out?');
 
 console.log(`pageBudget: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

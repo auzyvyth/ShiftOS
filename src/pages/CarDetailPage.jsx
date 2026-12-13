@@ -1904,6 +1904,7 @@ export default function CarDetailPage() {
     // where the buyer came from, and tapping it (signed in) opens this lead and marks it contacted.
     const waRef = newWaRef();
     const message = waEnquiryMessage({
+      to: target?.name,
       name: enqName,
       car,
       variant: newCarVariant?.variant || car.variant,

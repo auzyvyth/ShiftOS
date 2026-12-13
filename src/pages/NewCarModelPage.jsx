@@ -10,6 +10,7 @@ import ContactGate from "../components/ContactGate";
 import NotFoundPage from "./NotFoundPage";
 import { isSubdomain } from "../hooks/useTenant";
 import { sellerWaUrl } from "../utils/sellerWhatsApp";
+import { listingMessage, sellerCarLink, sellerPageLink } from "../utils/drevoLink";
 import { replyTimeLabel } from "../utils/agentTrust";
 import { trackEvent } from "../utils/analytics";
 import { sanitizeState } from "../config/marketplaceConfig";
@@ -176,7 +177,13 @@ export default function NewCarModelPage() {
     ? sellerWaUrl({
       slug: a.slug,
       car: a.card_id || undefined,
-      text: `Hi ${(a.full_name || "").split(" ")[0]}, I saw you on Drevo. I'm interested in the new ${pickName}${paint ? ` in ${paint}` : ""}.`,
+      // WA-LINK-2: the one listing template (src/utils/drevoLink.js): this advisor's card for the model.
+      text: listingMessage({
+        to: (a.full_name || "").split(" ")[0],
+        car: { id: a.card_id || undefined, brand, model },
+        variant: picked?.variant, colour: paint, price,
+        link: a.card_id ? sellerCarLink({ id: a.card_id }, a.slug) : sellerPageLink(a.slug),
+      }),
     })
     : null);
   const tapWa = (a) => {

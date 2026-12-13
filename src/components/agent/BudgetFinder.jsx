@@ -21,7 +21,7 @@ const rm = (v) => Math.round(Number(v) || 0).toLocaleString('en-MY');
 // `bare`: no card, no drop-down head, always open. The calculator section
 // (PageCalculator) hosts it as its "Fit my budget" tab so the page has ONE
 // money block, not two.
-export default function BudgetFinder({ listings, firstName, hasWa, waUrlFor, onWhatsApp, bare = false }) {
+export default function BudgetFinder({ listings, hasWa, waUrlFor, onWhatsApp, bare = false }) {
   const [openState, setOpen] = useState(false);
   const open = bare || openState;
   const [mode, setMode] = useState('monthly');
@@ -39,7 +39,7 @@ export default function BudgetFinder({ listings, firstName, hasWa, waUrlFor, onW
 
   const pickMode = (m) => { setMode(m); setAmount(''); };
   const linkFor = (car) => {
-    if (hasWa) return waUrlFor(budgetMessage({ firstName, car, mode, amount, depositPct }), car);
+    if (hasWa) return waUrlFor(budgetMessage({ mode, amount, depositPct }), car);
     return null;
   };
 

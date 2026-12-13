@@ -14,6 +14,7 @@ import { publicPrice, hiddenPriceShort, hiddenPriceCard } from '../utils/hiddenP
 import { calcMonthly, DEFAULT_LOAN_RATIO, DEFAULT_TENURE_YEARS, defaultEir } from '../utils/financing';
 import { isSubdomain } from '../hooks/useTenant';
 import { sellerWaUrl } from '../utils/sellerWhatsApp';
+import { listingMessage, sellerCarLink } from '../utils/drevoLink';
 import { getRef } from '../utils/refTracking';
 
 // The WhatsApp mark, for the big card's button (lucide has none). Green on a neutral key:
@@ -222,7 +223,8 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
   const chips = [...specParts, condLabel].filter(Boolean);
   const waHref = big && !isSold ? sellerWaUrl({
     car: car.id, slug: getRef() || undefined,
-    text: `Hi, I'm interested in the ${[year, brand, model, variant].filter(Boolean).join(' ')}${price ? ` (${priceText})` : ''}. ${typeof window !== 'undefined' ? window.location.origin + carHref : ''}`,
+    // WA-LINK-2: the one listing template (src/utils/drevoLink.js), link always on drevo.my.
+    text: listingMessage({ car, priceText: price ? priceText : '', link: sellerCarLink(car, getRef() || undefined) }),
   }) : null;
   const onWa = (e) => {
     e.stopPropagation();

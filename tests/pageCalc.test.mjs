@@ -38,8 +38,9 @@ is('deposit is capped at 50%', pageCalc(saga, { depositPct: 0.9, years: 7, nowYe
 is('negative deposit is 0', pageCalc(saga, { depositPct: -1, years: 7, nowYear: 2026 }).deposit, 0);
 is('model card says "from"', pageCalc({ ...saga, is_model_card: true }, { nowYear: 2026 }).from, true);
 
-const msg = calcMessage({ firstName: 'Fedaus', car: saga, depositPct: 0.1, years: 7 });
-is('message names the car', msg.includes('2026 Proton Saga'), true);
+// WA-LINK-2: the page puts the car (listing block) above; this is only what the buyer picked.
+const msg = calcMessage({ depositPct: 0.1, years: 7 });
+is('message carries the buyer\'s picks', msg, 'I am looking at 10% deposit over 7 years. Can you tell me more?');
 is('message promises nothing', /approv|guarantee|rate|RM\s?\d+\s*(a|per)\s*month/i.test(msg), false);
 
 console.log(`${pass} passed, ${fail} failed`);

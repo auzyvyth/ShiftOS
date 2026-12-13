@@ -6,7 +6,7 @@
 // An estimate, never an approval: the bank sets its own rate and decides the
 // loan. Rates are the page's defaults, not the seller's private ones.
 import { loanTotals } from './financing.js';
-import { tenuresFor, carLabel } from './liveMaths.js';
+import { tenuresFor } from './liveMaths.js';
 import { PAGE_TENURES, PAGE_DEPOSITS, pageRate } from './pageBudget.js';
 
 export { PAGE_DEPOSITS, pageRate };
@@ -35,12 +35,10 @@ export function pageCalc(car, { depositPct = 0.1, years = 7, nowYear } = {}) {
   return { price, deposit, loan, years: y, rate, monthly, totalRepayment, totalInterest, from: !!car.is_model_card };
 }
 
-const rm = (v) => `RM ${Math.round(Number(v) || 0).toLocaleString('en-MY')}`;
-
-// The WhatsApp text a tap sends: what the BUYER picked, nothing promised.
-export function calcMessage({ firstName, car, depositPct, years }) {
-  const price = Number(car?.selling_price) || 0;
+// What the BUYER picked, nothing promised. The page puts the listing block (the car, its price,
+// Listing ID and link, src/utils/drevoLink.js) above it (WA-LINK-2).
+export function calcMessage({ depositPct, years }) {
   const pct = Math.round((Number(depositPct) || 0) * 100);
   const dep = pct > 0 ? `${pct}% deposit` : 'no deposit';
-  return `Hi ${firstName}, I saw the ${carLabel(car)}${price ? ` (${rm(price)})` : ''} on your page.\nI am looking at ${dep} over ${years} years.\nCan you tell me more?`;
+  return `I am looking at ${dep} over ${years} years. Can you tell me more?`;
 }
