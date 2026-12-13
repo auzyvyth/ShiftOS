@@ -53,7 +53,7 @@ const LIGHT={w1:1,b4:1,b11:1};
 // TIMELINE — every caption is bound to the shot (and action) it describes
 // =====================================================================
 const BEAT=0.6; // 100 bpm; scene boundaries land on the beat grid
-const T={whip0:2.28,whip1:2.82,nodes:[2.76,4.2],turn:5.4,reveal:5.4,rise:6.9,ch1:7.5};
+const T={whip0:2.28,whip1:2.82,nodes:[2.6,4.2],turn:5.4,reveal:5.4,rise:6.9,ch1:7.5};
 const K=300/720,TOP=34;
 const SHOTS_DEF=[
  {clip:'w1',a:0,b:1.4,cap:'Hantar satu pautan. *Pembeli semak sendiri.',fine:'Contoh data. Keputusan loan dibuat oleh bank.'},
@@ -206,7 +206,7 @@ function stamp(cx,cy,s,k,al){x.save();x.globalAlpha=al;x.translate(cx,cy+s*.14);
  x.fillStyle=RED;x.font=F(900,s*.13);x.textAlign='center';x.textBaseline='middle';x.letterSpacing='1px';x.fillText('DITOLAK',0,1);x.restore()}
 function curvePt(a,b,p){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2+(b[1]>a[1]?-150:150);return[(1-p)**2*a[0]+2*(1-p)*p*mx+p*p*b[0],(1-p)**2*a[1]+2*(1-p)*p*my+p*p*b[1]]}
 function problemScene(t){const wp=quintIO(pr(t,T.whip0,T.whip1)),oy=980*(1-wp);const c=pcam(t);
- const out=pr(t,T.turn-.32,T.turn+.1),oe=cubicIn(out);if(out>=1)return;
+ const out=pr(t,T.turn-.42,T.turn-.04),oe=cubicIn(out);if(out>=1)return;
  // stamp impact shake (damped sinusoid)
  const ts=t-(T.nodes[1]+.08),sh=ts>0?5*Math.exp(-ts*11)*Math.sin(ts*58):0;
  x.save();x.globalAlpha=1-oe;if(oe>0)x.filter=`blur(${oe*12}px)`;

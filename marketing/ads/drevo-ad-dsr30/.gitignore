@@ -7,3 +7,4 @@ cues.json
 *.png
 !img/*.png
 *.log
+out/
