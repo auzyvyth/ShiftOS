@@ -3402,6 +3402,10 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-63: Meta ads setup as a service for dealers and sellers (owner 2026-12-13).** The owner is learning Meta Ads Manager
+  hands-on (first run: the Loan check 30 s ad, `marketing/ads/drevo-ad-dsr30/`, about RM30 on WhatsApp Status or Stories) so he can
+  set up and run ads for business owners. Possible later: a paid add-on, or Drevo-made ad videos from a seller's own cars. Blocked on:
+  real results from the owner's own test first; no claims about reach or leads until there are numbers.
 - **IDEA-62: "What video to post this week" for Premium advisors (owner 2026-12-11).** Trigger: `hakimperodua` (Premium trial
   2026-11-11 to 2026-12-11) stopped signing in on 2026-11-14 and makes his own videos with Claude instead. Idea: find what video
   content works for other car salesmen and hand Premium sellers the idea. Data check 2026-12-11: 18 standalone Premium trials in 60
