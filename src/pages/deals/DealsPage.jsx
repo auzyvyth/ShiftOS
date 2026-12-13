@@ -37,6 +37,11 @@ const SHORT_REPLY = {
 };
 const shortDate = (d) => (d ? new Date(d).toLocaleDateString("en-MY", { day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" }) : "-");
 const giftCount = (d) => (d.gifts || []).length + (d.other ? 1 : 0);
+// Console cut-outs are redrawn onto ONE 1200x900 frame (FRAME-1, "-fit" files): the car stands on the
+// floor line at 82% down, spans 7-93% across, and its roof is never above 20% down (measured on every
+// Proton cut-out, 2026-12-13). `.dl-cut` shows only the 5-95% x 18-86% window of that frame: the whole
+// car, without the empty band above it, never stretched. Any other photo keeps object-fit: contain.
+const isFramed = (url) => /-fit\d*\.(webp|png)$/i.test(String(url || "").split(/[?#]/)[0]);
 const dealsPath = (brand, model) => `/deals${brand ? `/${slugPart(brand)}` : ""}${model ? `/${slugPart(model)}` : ""}`;
 
 export default function DealsPage() {
@@ -192,7 +197,7 @@ function BrandView({ s, brand, models }) {
           {list.map((m, i) => (
             <Link key={m.model} to={dealsPath(brand, m.model)} className={`dl-mc${i === 0 && sort === "offers" ? " on" : ""}`}>
               <span className="dl-mc-badge">{m.count} offer{m.count === 1 ? "" : "s"}</span>
-              <span className="dl-mc-img">{m.photo && <img src={cdnImg(m.photo, 480, 75)} alt="" loading="lazy" />}</span>
+              <span className="dl-mc-img">{m.photo && <img className={isFramed(m.photo) ? "dl-cut" : undefined} src={cdnImg(m.photo, 480, 75)} alt="" loading="lazy" />}</span>
               <b>{modelDisplayName(brand, m.model).replace(`${brand} `, "")}</b>
               <span className="dl-mc-f">
                 <small>{m.from ? <>from <b>{rm(m.from)}</b></> : "Ask for price"}</small>
@@ -366,19 +371,16 @@ function Banner({ brand, title, sub, photo, flip, back, big }) {
     <section className={`dl-ban${big ? " big" : ""}`}>
       <div className="dl-wrap dl-ban-in">
         <Link to={back} className="dl-back" aria-label="Back"><ChevronLeft size={22} /></Link>
-        <span className="dl-ban-t">
-          <span className="dl-ban-brand">
-            {word ? <img className="bf2-word" src={LOGOS[brand]} alt={brand} /> : (
-              <>
-                <span className="bf2-emb">{LOGOS[brand] && <img src={LOGOS[brand]} alt="" />}</span>
-                {title !== brand && <small>{brand.toUpperCase()}</small>}
-              </>
-            )}
-          </span>
-          <b>{title}</b>
-          <small>{sub}</small>
-        </span>
-        {photo && isSeeThroughPhoto(photo) && <img className="dl-ban-car" src={cdnImg(photo, 800, 80)} alt="" style={flip ? { transform: "scaleX(-1)" } : undefined} />}
+        <div className={`dl-ban-t${word ? " word" : title !== brand ? " kick" : ""}`}>
+          {word ? <img className="bf2-word dl-ban-mark" src={LOGOS[brand]} alt={brand} />
+            : <span className="bf2-emb dl-ban-mark">{LOGOS[brand] && <img src={LOGOS[brand]} alt="" />}</span>}
+          {title !== brand && !word && <small className="dl-ban-kick">{brand.toUpperCase()}</small>}
+          <h1 className="dl-ban-h">{title}</h1>
+          <p className="dl-ban-sub">{sub}</p>
+        </div>
+        {photo && isSeeThroughPhoto(photo) && (
+          <img className={`dl-ban-car${isFramed(photo) ? " dl-cut" : ""}`} src={cdnImg(photo, 900, 80)} alt="" style={flip ? { transform: "scaleX(-1)" } : undefined} />
+        )}
       </div>
     </section>
   );
@@ -469,50 +471,59 @@ const CSS = `
   .dl-promo-car { position: absolute; right: -40px; bottom: 6px; width: 58%; max-width: 420px; z-index: 1; filter: drop-shadow(0 14px 14px rgba(0,0,0,.45)); }
 
   /* Banner (screens 2 + 3) */
-  .dl-ban { position: relative; isolation: isolate; overflow: hidden; color: #fff; background: #1d2a3a url(/deals/banner-kl-v1.jpg) center 62% / cover no-repeat; }
-  .dl-ban::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(8,12,20,.72) 0%, rgba(8,12,20,.42) 45%, rgba(8,12,20,.05) 75%), linear-gradient(180deg, transparent 60%, rgba(8,12,20,.35)); }
-  .dl-ban-in { display: flex; align-items: center; min-height: 172px; padding-top: 50px; padding-bottom: 22px; }
-  .dl-ban.big .dl-ban-in { min-height: 180px; }
+  .dl-cut { aspect-ratio: 1080 / 612; object-fit: cover; object-position: 50% 56.25%; }
+
+  /* Banner. Phone: logo + heading on top, the whole car below them. 600px+: side by side. */
+  .dl-ban { position: relative; isolation: isolate; overflow: hidden; color: #fff; background: #1d2a3a url(/deals/banner-kl-v1.jpg) 64% 30% / cover no-repeat; }
+  .dl-ban::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8,12,20,.66) 0%, rgba(8,12,20,.38) 42%, rgba(8,12,20,.12) 68%, rgba(8,12,20,.42) 100%); }
+  .dl-ban-in { display: flex; flex-direction: column; padding-top: 54px; padding-bottom: 24px; }
   .dl-back { position: absolute; top: 10px; left: 10px; z-index: 3; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: inherit; background: rgba(255,255,255,.16); }
-  .dl-ban-t { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 6px; max-width: 54%; }
-  .dl-ban-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
-  .dl-ban-brand .bf2-emb { width: 46px; height: 46px; }
-  .dl-ban-brand .bf2-emb img { max-width: 32px; max-height: 28px; }
-  .dl-ban-brand small { font-size: 12px; font-weight: 800; letter-spacing: .14em; opacity: .92; }
-  .dl-ban-brand .bf2-word { height: 22px; }
-  .dl-ban-t b { font-size: 32px; line-height: 1; font-weight: 900; letter-spacing: -.01em; }
-  .dl-ban-t > small { font-size: 13.5px; line-height: 1.35; opacity: .9; }
-  .dl-ban-car { position: absolute; right: -34px; bottom: -6px; width: 68%; height: auto; max-height: 100%; object-fit: contain; object-position: right bottom; z-index: 1; filter: drop-shadow(0 14px 12px rgba(0,0,0,.35)); }
+  .dl-ban-t { position: relative; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 3px; align-items: center; }
+  .dl-ban-mark { grid-column: 1; grid-row: 1 / span 2; }
+  .dl-ban-t.kick .dl-ban-mark { grid-row: 1 / span 3; }
+  .dl-ban-t .bf2-emb { width: 48px; height: 48px; }
+  .dl-ban-t .bf2-emb img { max-width: 34px; max-height: 29px; }
+  .dl-ban-t .bf2-word { height: 20px; width: auto; }
+  .dl-ban-kick, .dl-ban-h, .dl-ban-sub { grid-column: 2; }
+  .dl-ban-t.word .dl-ban-mark { grid-row: 1; grid-column: 1 / -1; margin-bottom: 6px; }
+  .dl-ban-t.word .dl-ban-h, .dl-ban-t.word .dl-ban-sub { grid-column: 1 / -1; }
+  .dl-ban-kick { font-size: 11.5px; font-weight: 800; letter-spacing: .14em; opacity: .92; }
+  .dl-ban-h { margin: 0; font-size: clamp(26px, 7.4vw, 32px); line-height: 1; font-weight: 900; letter-spacing: -.01em; overflow-wrap: anywhere; }
+  .dl-ban-sub { margin: 0; font-size: 13px; line-height: 1.35; opacity: .9; }
+  .dl-ban-car { display: block; position: relative; z-index: 1; align-self: center; width: min(100%, 460px); max-width: none; height: auto; margin-top: 10px; filter: drop-shadow(0 12px 10px rgba(0,0,0,.35)); }
+  .dl-ban-car:not(.dl-cut) { aspect-ratio: 4 / 3; object-fit: contain; }
 
   /* Brand page */
-  .dl-stats { position: relative; z-index: 4; margin-top: -14px; display: grid; grid-template-columns: 1fr 1fr 1.15fr; border-radius: 16px; background: #f2f4f7; padding: 12px 2px; }
-  .dl-stats > * { display: flex; align-items: center; gap: 7px; padding: 0 8px; min-width: 0; }
+  .dl-stats { position: relative; z-index: 4; margin-top: -14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 16px; background: #f2f4f7; padding: 10px 0; }
+  .dl-stats > * { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 0 6px; min-width: 0; }
   .dl-stats > * + * { border-left: 1px solid rgba(15,23,42,.1); }
-  .dl-stats span { display: flex; flex-direction: column; min-width: 0; }
-  .dl-stats b { font-size: 14.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
-  .dl-stats small { font-size: 11.5px; color: #4b5260; white-space: nowrap; }
-  .dl-stats svg { flex-shrink: 0; }
+  .dl-stats span { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; }
+  .dl-stats b { font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; max-width: 100%; }
+  .dl-stats small { font-size: 11px; color: #4b5260; white-space: nowrap; }
+  .dl-stats > * > svg { flex-shrink: 0; width: 20px; height: 20px; }
   .dl-stat-pick { position: relative; cursor: pointer; }
   .dl-stat-pick select { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
   .dl-sec-h2 { margin-top: 26px; }
   .dl-sortsel { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.12); font-size: 14px; font-weight: 600; cursor: pointer; }
   .dl-sortsel select { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
-  .dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .dl-mc { position: relative; display: flex; flex-direction: column; border-radius: 16px; background: linear-gradient(180deg, #f5f6f8, #fff 70%); box-shadow: 0 2px 12px rgba(15,23,42,.06), 0 0 0 1px rgba(15,23,42,.05); padding: 12px 12px 12px; text-decoration: none; color: inherit; }
+  .dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 10px; }
+  .dl-mc { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 16px; overflow: hidden; background: linear-gradient(180deg, #f5f6f8, #fff 70%); box-shadow: 0 2px 12px rgba(15,23,42,.06), 0 0 0 1px rgba(15,23,42,.05); padding: 0 0 10px; text-decoration: none; color: inherit; }
   .dl-mc.on { box-shadow: 0 0 0 2px #e5232f; background: linear-gradient(180deg, #fff, #fff4f5 80%); }
-  .dl-mc-badge { position: absolute; top: 8px; left: 8px; z-index: 2; height: 28px; padding: 0 10px; border-radius: 999px; background: rgba(255,255,255,.92); box-shadow: 0 1px 4px rgba(15,23,42,.08); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; }
+  .dl-mc-badge { position: absolute; top: 8px; left: 8px; z-index: 2; height: 26px; padding: 0 9px; border-radius: 999px; background: rgba(255,255,255,.92); box-shadow: 0 1px 4px rgba(15,23,42,.08); font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; }
   .dl-mc.on .dl-mc-badge { background: #e5232f; color: #fff; }
-  .dl-mc-img { height: 92px; display: flex; align-items: center; justify-content: center; margin: 14px 0 8px; }
-  .dl-mc-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
-  .dl-mc > b { font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
-  .dl-mc-f { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; }
+  .dl-mc-img { display: block; padding: 34px 2px 0; }
+  .dl-mc-img img { display: block; width: 100%; height: auto; }
+  .dl-mc-img img:not(.dl-cut) { aspect-ratio: 1080 / 612; object-fit: contain; }
+  .dl-mc > b { padding: 4px 10px 0; font-size: clamp(18px, 5vw, 21px); line-height: 1.15; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; }
+  .dl-mc-f { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; padding: 6px 10px 0; }
   .dl-mc-f small { display: flex; flex-direction: column; font-size: 12px; line-height: 1.25; color: #4b5260; min-width: 0; }
   .dl-mc-f small b { font-size: 14px; font-weight: 700; color: #0f1115; white-space: nowrap; }
   .dl-mc-f i { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgba(15,23,42,.12); display: inline-flex; align-items: center; justify-content: center; }
-  .dl-ask { border-radius: 16px; background: linear-gradient(180deg, #eef1fb, #f6f7fc); padding: 16px 14px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
-  .dl-ask b { font-size: 16px; font-weight: 800; }
-  .dl-ask > span { font-size: 13px; line-height: 1.4; color: #374151; }
-  .dl-ask-btn { white-space: nowrap; margin-top: 6px; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 14px; border-radius: 999px; background: #0f1115; color: #fff; text-decoration: none; font-size: 13px; font-weight: 700; }
+  .dl-ask { min-width: 0; border-radius: 16px; background: linear-gradient(180deg, #eef1fb, #f6f7fc); padding: 12px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 5px; }
+  .dl-ask > svg { width: 28px; height: 28px; }
+  .dl-ask b { font-size: 15px; line-height: 1.2; font-weight: 800; }
+  .dl-ask > span { font-size: 12.5px; line-height: 1.35; color: #374151; }
+  .dl-ask-btn { white-space: nowrap; margin-top: 4px; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 14px; border-radius: 999px; background: #0f1115; color: #fff; text-decoration: none; font-size: 13px; font-weight: 700; }
   .dl-trust { margin-top: 16px; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: #f2f4f7; }
   .dl-trust svg { color: #16a34a; flex-shrink: 0; }
   .dl-trust p { margin: 0; font-size: 13.5px; line-height: 1.4; color: #2b3038; }
@@ -592,6 +603,28 @@ const CSS = `
   @media (max-width: 360px) {
     .dl-reb strong { font-size: 32px; }
   }
+  @media (min-width: 600px) {
+    .dl-ban { background-position: center 62%; }
+    .dl-ban::after { background: linear-gradient(90deg, rgba(8,12,20,.72) 0%, rgba(8,12,20,.42) 45%, rgba(8,12,20,.05) 75%), linear-gradient(180deg, transparent 60%, rgba(8,12,20,.35)); }
+    .dl-ban-in { flex-direction: row; align-items: center; gap: 16px; padding-top: 50px; }
+    .dl-ban-t { flex: 1 1 0; min-width: 0; column-gap: 10px; row-gap: 6px; }
+    .dl-ban-mark { grid-row: 1; }
+    .dl-ban-t.kick .dl-ban-mark { grid-row: 1; }
+    .dl-ban-kick { grid-row: 1; }
+    .dl-ban-h, .dl-ban-sub { grid-column: 1 / -1; }
+    .dl-ban-h { margin-top: 4px; font-size: 36px; }
+    .dl-ban-sub { font-size: 13.5px; }
+    .dl-ban-car { flex: 0 1 50%; width: 50%; margin: 0 -8px 0 0; }
+    .dl-stats { padding: 12px 2px; }
+    .dl-stats { grid-template-columns: 1fr 1fr 1.15fr; }
+    .dl-stats > * { flex-direction: row; text-align: left; gap: 7px; padding: 0 8px; }
+    .dl-stats span { align-items: flex-start; }
+    .dl-stats b { font-size: 14.5px; }
+    .dl-stats small { font-size: 11.5px; }
+    .dl-stats > * > svg { width: 24px; height: 24px; }
+    .dl-stats > :first-child > svg { width: 26px; height: 26px; }
+    .dl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  }
   @media (min-width: 900px) {
     .dl-wrap { padding-left: 32px; padding-right: 32px; }
     .dl-bf { padding-top: 40px; }
@@ -600,14 +633,27 @@ const CSS = `
     .dl-pm { flex-basis: 160px; }
     .dl-pm-img { height: 96px; }
     .dl-promo { max-width: 50%; }
-    .dl-ban-in { min-height: 220px; padding-top: 56px; }
-    .dl-ban-t b { font-size: 48px; }
-    .dl-ban-brand .bf2-emb { width: 56px; height: 56px; }
-    .dl-ban-brand .bf2-emb img { max-width: 40px; max-height: 34px; }
-    .dl-ban-car { right: 2%; bottom: -14px; width: 46%; max-width: 680px; max-height: 118%; }
+    .dl-ban-in { min-height: 220px; padding-top: 56px; padding-bottom: 22px; }
+    .dl-ban-t { flex: 0 1 54%; }
+    .dl-ban-h { font-size: 48px; }
+    .dl-ban-t .bf2-emb { width: 56px; height: 56px; }
+    .dl-ban-t .bf2-emb img { max-width: 40px; max-height: 34px; }
+    .dl-ban-t .bf2-word { height: 22px; }
+    .dl-ban-car { position: absolute; right: 20.2%; bottom: 14px; width: 28.2%; margin: 0; }
     .dl-back { left: 20px; }
     .dl-stats { max-width: 50%; }
-    .dl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .dl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: auto; }
+    .dl-mc { padding: 12px; }
+    .dl-mc-badge { height: 28px; padding: 0 10px; font-size: 13px; }
+    .dl-mc-img { display: flex; align-items: center; justify-content: center; height: 92px; margin: 14px 0 8px; padding: 0; }
+    .dl-mc-img img, .dl-mc-img img:not(.dl-cut) { width: auto; max-width: 100%; max-height: 100%; aspect-ratio: auto; object-fit: contain; }
+    .dl-mc > b { padding: 0; font-size: 21px; line-height: inherit; }
+    .dl-mc-f { margin-top: 4px; padding: 0; }
+    .dl-ask { padding: 16px 14px; gap: 6px; justify-content: flex-start; }
+    .dl-ask-btn { margin-top: 6px; }
+    .dl-ask > svg { width: 34px; height: 34px; }
+    .dl-ask b { font-size: 16px; line-height: inherit; }
+    .dl-ask > span { font-size: 13px; line-height: 1.4; }
     .dl-trust { max-width: 50%; }
     .dl-chips { margin: 20px 0 0; padding: 4px 2px 6px; }
     .dl-offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
