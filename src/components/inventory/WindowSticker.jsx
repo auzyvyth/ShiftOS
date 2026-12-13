@@ -10,7 +10,7 @@ import { X, Printer } from 'lucide-react';
 import { premiumLight as PL } from '../../theme/tokens';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { SITE_URL } from '../../config/site';
-import { calcMonthly, DEFAULT_EIR } from '../../utils/financing';
+import { calcMonthly, defaultEir } from '../../utils/financing';
 import { cdnImg } from '../../utils/img';
 
 const tags = (raw) => (!raw ? [] : Array.isArray(raw) ? raw.filter(Boolean) : String(raw).split(/,|\n/).map(s => s.trim()).filter(Boolean));
@@ -55,7 +55,7 @@ export function WindowStickerSheet({ car, dealerName, scans, onClose }) {
   if (!open) return null;
 
   const price = Number(car.selling_price || car.price) || 0;
-  const monthly = price ? calcMonthly(price) : null;
+  const monthly = price ? calcMonthly(price, car) : null;
   const photo = Array.isArray(car.images) && car.images[0] ? cdnImg(car.images[0], 1200, 80) : null;
   const title = [car.year, car.brand, car.model].filter(Boolean).join(' ');
   const feats = tags(car.features).slice(0, 12);
@@ -153,7 +153,7 @@ export function WindowStickerSheet({ car, dealerName, scans, onClose }) {
 
           {monthly ? (
             <p style={{ margin: '24px 0 0', fontSize: 10, color: '#6b7280', lineHeight: 1.45 }}>
-              *Estimate only: 90% loan over 7 years at {DEFAULT_EIR}% a year (effective rate, reducing balance).
+              *Estimate only: 90% loan over 7 years at {defaultEir(car)}% a year (effective rate, reducing balance).
               Insurance and fees not included. The bank decides the loan and the rate.
             </p>
           ) : null}

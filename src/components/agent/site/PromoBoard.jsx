@@ -48,7 +48,7 @@ export default function PromoBoard({ site, firstName, hasWa, waUrlFor, waIcon, o
               <div className="ps-end">
                 <span className="ps-pill">{left <= 3 ? <b>{untilLabel(p.until, today)}</b> : untilLabel(p.until, today)}</span>
                 {hasWa && (
-                  <a className="ps-ask" href={waUrlFor(`Hi ${firstName}, I saw this on your page: ${promoLine(p)} (${untilLabel(p.until, today).toLowerCase()}).\nIs it still available? Can you tell me more?`)}
+                  <a className="ps-ask" href={waUrlFor('', null, { ask: 'promo', lines: [promoLine(p), untilLabel(p.until, today)] })}
                     target="_blank" rel="noopener noreferrer" onClick={() => onWhatsApp?.('promo', p)}>
                     Ask about this
                   </a>

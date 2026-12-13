@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { markNewsSeen, seenOnDevice } from './newsSeen';
-import { DEFAULT_EIR } from '../../utils/financing';
+import { defaultEir } from '../../utils/financing';
 import { defaultDeposit, loanPosterNumbers, LITE_POSTERS_PER_MONTH } from '../../utils/loanPoster';
 import { renderPoster } from '../poster/renderCarPoster';
 import { loadImg } from '../../utils/posterImage';
@@ -81,7 +81,7 @@ export default function LoanPosterNews({ userId, profile, hasCar, blocked, onSho
     const price = car.selling_price;
     const numbers = loanPosterNumbers({
       price, rebate: EXAMPLE_REBATE, insurance: exampleInsurance(car),
-      deposit: defaultDeposit(price - EXAMPLE_REBATE), rate: DEFAULT_EIR, basis: 'eir',
+      deposit: defaultDeposit(price - EXAMPLE_REBATE), rate: defaultEir(car), basis: 'eir', // RATE-ONE: what the real poster maker starts at
     });
     if (!numbers.ok) return;
     const pageUrl = profile?.slug ? `${SITE_URL}/s/${profile.slug}` : null;

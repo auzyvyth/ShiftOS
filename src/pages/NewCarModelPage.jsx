@@ -10,6 +10,8 @@ import ContactGate from "../components/ContactGate";
 import NotFoundPage from "./NotFoundPage";
 import { isSubdomain } from "../hooks/useTenant";
 import { sellerWaUrl } from "../utils/sellerWhatsApp";
+import { listingMessage, sellerCarLink, sellerPageLink } from "../utils/drevoLink";
+import i18n from "../i18n/config";
 import { replyTimeLabel } from "../utils/agentTrust";
 import { trackEvent } from "../utils/analytics";
 import { sanitizeState } from "../config/marketplaceConfig";
@@ -17,8 +19,8 @@ import { SITE_URL } from "../config/site";
 import { cdnImg } from "../utils/img";
 import { useModelColours } from "../hooks/useModelColours";
 import { colourDot, colourPhoto, withColourPhoto } from "../utils/modelColours";
-import { monthlyPayment, DEFAULT_EIR, DEFAULT_LOAN_RATIO, DEFAULT_TENURE_YEARS } from "../utils/financing";
-import { LOCAL_NEW_EIR, isLocalNew, variantExtras } from "../utils/liveMaths";
+import { monthlyPayment, defaultEir, DEFAULT_LOAN_RATIO, DEFAULT_TENURE_YEARS } from "../utils/financing";
+import { variantExtras } from "../utils/liveMaths";
 import { calcRoadTaxEst, calcInsuranceAnnual, estAnnualFuel } from "../utils/ownership";
 import {
   PRICE_ZONES, rm, fmtDate, brandFromSlug, modelRows, newModelCopy, newModelPath, payWarning, zoneForState, modelDisplayName,
@@ -155,7 +157,7 @@ export default function NewCarModelPage() {
 
   // The monthly: 10% down, 7 years, the new Proton/Perodua rate where it applies (the Live
   // presenter and the page budget finder use the same rates), else the standard one.
-  const rate = isLocalNew({ condition: "new", brand }) ? LOCAL_NEW_EIR : DEFAULT_EIR;
+  const rate = defaultEir({ condition: "new", brand }); // RATE-ONE
   const monthlyOf = (p) => (p ? Math.round(monthlyPayment(p * DEFAULT_LOAN_RATIO, rate, DEFAULT_TENURE_YEARS * 12)) : null);
   const price = picked?.price ?? null;
   const monthly = monthlyOf(price);
@@ -176,7 +178,13 @@ export default function NewCarModelPage() {
     ? sellerWaUrl({
       slug: a.slug,
       car: a.card_id || undefined,
-      text: `Hi ${(a.full_name || "").split(" ")[0]}, I saw you on Drevo. I'm interested in the new ${pickName}${paint ? ` in ${paint}` : ""}.`,
+      // WA-LINK-2: the one listing template (src/utils/drevoLink.js): this advisor's card for the model.
+      text: listingMessage({
+        to: (a.full_name || "").split(" ")[0],
+        car: { id: a.card_id || undefined, brand, model, condition: "new", is_model_card: true },
+        variant: picked?.variant, colour: paint, price, lang: i18n.language,
+        link: a.card_id ? sellerCarLink({ id: a.card_id }, a.slug) : sellerPageLink(a.slug),
+      }),
     })
     : null);
   const tapWa = (a) => {

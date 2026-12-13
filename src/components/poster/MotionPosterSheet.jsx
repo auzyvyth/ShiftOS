@@ -12,7 +12,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Download, X } from 'lucide-react';
-import { DEFAULT_EIR } from '../../utils/financing';
+import { defaultEir } from '../../utils/financing';
 import { defaultDeposit, fmtRM, loanPosterNumbers, POSTER_COPY, POSTER_ERRORS, posterTitle } from '../../utils/loanPoster';
 import { fetchDataUrl, loadImg } from '../../utils/posterImage';
 import { useModalHistory } from '../../hooks/useModalHistory';
@@ -60,7 +60,7 @@ export default function MotionPosterSheet({ car, seller, onClose }) {
   const [lang, setLang] = useState(readLang);
   const [price, setPrice] = useState(() => String(car?.selling_price || car?.price || ''));
   const [deposit, setDeposit] = useState(() => String(defaultDeposit(car?.selling_price || car?.price)));
-  const [rate, setRate] = useState(String(DEFAULT_EIR));
+  const [rate, setRate] = useState(() => String(defaultEir(car))); // RATE-ONE: this car's starting rate
   const [headline, setHeadline] = useState(() => POSTER_COPY[readLang()].kicker);
   const [offer, setOffer] = useState('');
   const [name, setName] = useState(() => String(seller?.full_name || '').trim());

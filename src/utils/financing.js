@@ -16,6 +16,18 @@
 // default works out to over 7 years (6.44%), so buyers see the same honest
 // instalment as before the law changed, now computed the lawful way.
 export const DEFAULT_EIR = 6.5;
+// New Proton and Perodua cars start on their own rate (owner, 2026-10-22: 4.8% EIR is what their loans
+// usually run at). Used Protons and every other car keep DEFAULT_EIR: a used Saga at 4.8% would quote a
+// monthly lower than banks give.
+export const LOCAL_BRANDS = ['proton', 'perodua'];
+export const LOCAL_NEW_EIR = 4.8;
+export const isLocalNew = (c) => c?.condition === 'new'
+  && LOCAL_BRANDS.includes(String(c?.brand || '').trim().toLowerCase());
+// RATE-ONE (owner, 2026-12-13: "standardize everything"): THE starting rate for a car, everywhere a monthly
+// is shown or a calculator opens (cards, car page, Premium page, Live, posters, deal sheets). Each
+// calculator stays adjustable; this is only where it starts. Never write `DEFAULT_EIR` as a car's rate:
+// call this with the car (it needs `condition` + `brand`). No car = DEFAULT_EIR.
+export const defaultEir = (car) => (isLocalNew(car) ? LOCAL_NEW_EIR : DEFAULT_EIR);
 export const DEFAULT_LOAN_RATIO = 0.9;
 export const DEFAULT_TENURE_YEARS = 7;
 // Hire Purchase Act caps consumer vehicle loans at 9 years.
@@ -136,9 +148,11 @@ export function eirToFlat(eirPct, months) {
 }
 
 // The one-line estimate shown next to a price across the marketplace and CRM:
-// 90% loan, 7 years, DEFAULT_EIR. Rounded RM, or null without a price. No
+// 90% loan, 7 years, the car's starting rate (defaultEir). Rounded RM, or null without a price. No
 // upper limit (owner, 2026-10-25): a RM800k car gets a monthly like any other.
-export const calcMonthly = (price) => {
+// Pass the car whenever there is one, or a new Proton quotes at 6.5% here and 4.8% in its calculator.
+// Only a budget -> price conversion over MANY cars (filters, askCar) calls it without one.
+export const calcMonthly = (price, car) => {
   if (!price || price <= 0) return null;
-  return Math.round(monthlyPayment(price * DEFAULT_LOAN_RATIO, DEFAULT_EIR, DEFAULT_TENURE_YEARS * 12));
+  return Math.round(monthlyPayment(price * DEFAULT_LOAN_RATIO, defaultEir(car), DEFAULT_TENURE_YEARS * 12));
 };

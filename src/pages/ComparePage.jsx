@@ -481,7 +481,7 @@ export default function ComparePage() {
               {cars.map(car => {
                 const img = car.images?.[0];
                 const pct = hotDealPct(car);
-                const monthly = calcMonthly(car.selling_price);
+                const monthly = calcMonthly(car.selling_price, car);
                 const isVerdict = verdict?.car.id === car.id;
                 return (
                   <div key={car.id} style={{ minWidth: 0 }}>
@@ -641,7 +641,7 @@ export default function ComparePage() {
               // show:  row-level gate independent of the diff toggle
               const ROWS = [
                 { sec: t('cmp.sec.pricing'), label: t('cmp.row.asking'), get: c => c.selling_price, fmt: v => fmtAsk(v), dir: 'low' },
-                { sec: t('cmp.sec.pricing'), label: t('cmp.row.monthly'), get: c => calcMonthly(c.selling_price), fmt: m => m ? `RM ${m.toLocaleString()}` : '—' },
+                { sec: t('cmp.sec.pricing'), label: t('cmp.row.monthly'), get: c => calcMonthly(c.selling_price, c), fmt: m => m ? `RM ${m.toLocaleString()}` : '—' },
                 {
                   sec: t('cmp.sec.pricing'), label: t('cmp.row.market'),
                   show: () => cars.some(c => c.market_avg_price),

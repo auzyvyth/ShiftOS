@@ -11,7 +11,7 @@ import { hasConsent } from '../../utils/consent';
 import { classifyEngineTurn, failureRow } from '../../utils/askBotFailures';
 import { cleanSearchText } from '../../utils/searchTracking';
 import { cdnImg } from '../../utils/img';
-import { calcMonthly, DEFAULT_LOAN_RATIO, DEFAULT_TENURE_YEARS, DEFAULT_EIR } from '../../utils/financing';
+import { calcMonthly, DEFAULT_LOAN_RATIO, DEFAULT_TENURE_YEARS, DEFAULT_EIR, LOCAL_NEW_EIR, isLocalNew } from '../../utils/financing';
 import { OPS_WHATSAPP } from '../../utils/planConfig';
 import { handleMessage, handleAction, termsNeeded, initialState } from '../../lib/carAssistant/engine.ts';
 import { loadIndex, loadTerms, loadCards } from './askBotData';
@@ -315,7 +315,7 @@ export default function AskBotPanel({ onClose, phone, bottom, right }) {
                   {/* The marketplace card look: photo on top, number, name, variant + km + state, crimson price, monthly. */}
                   <div className={`abp-rail${phone ? ' ph' : ''}`}>
                     {m.cars.map((c, ci) => {
-                      const monthly = calcMonthly(c.price);
+                      const monthly = calcMonthly(c.price, c);
                       const facts = [c.variant, c.mileage != null ? `${Number(c.mileage).toLocaleString('en-MY')} km` : null, c.state].filter(Boolean).join(' · ');
                       return (
                         <Link key={c.id} to={`/showroom/${c.slug}`} className="abp-sc">
@@ -336,9 +336,16 @@ export default function AskBotPanel({ onClose, phone, bottom, right }) {
                       );
                     })}
                   </div>
-                  {m.cars.some((c) => calcMonthly(c.price)) && (
-                    <div style={{ fontSize: 13, color: '#6b7280' }}>{t('askbot.loanNote', { d: Math.round((1 - DEFAULT_LOAN_RATIO) * 100), y: DEFAULT_TENURE_YEARS, r: DEFAULT_EIR })}</div>
-                  )}
+                  {m.cars.some((c) => calcMonthly(c.price, c)) && (() => {
+                    // One rate when every card shares it; both when a new Proton/Perodua sits beside other cars (RATE-ONE).
+                    const priced = m.cars.filter((c) => calcMonthly(c.price, c));
+                    const local = priced.some((c) => isLocalNew(c));
+                    const other = priced.some((c) => !isLocalNew(c));
+                    const d = Math.round((1 - DEFAULT_LOAN_RATIO) * 100);
+                    return <div style={{ fontSize: 13, color: '#6b7280' }}>{local && other
+                      ? t('askbot.loanNoteMixed', { d, y: DEFAULT_TENURE_YEARS, rl: LOCAL_NEW_EIR, r: DEFAULT_EIR })
+                      : t('askbot.loanNote', { d, y: DEFAULT_TENURE_YEARS, r: local ? LOCAL_NEW_EIR : DEFAULT_EIR })}</div>;
+                  })()}
                 </>
               )}
               {/* Quick replies only on the latest message, so old ones cannot rerun a stale search. */}

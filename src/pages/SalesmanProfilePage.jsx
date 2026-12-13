@@ -22,6 +22,7 @@ import { replyTimeLabel, docsCheckedLine, termsLines, soldMonthLabel } from '../
 import ReportListingButton from '../components/ReportListingButton';
 import { calcMonthly } from '../utils/financing';
 import { sellerWaUrl, hasWhatsApp } from '../utils/sellerWhatsApp';
+import { sellerPageMessage } from '../utils/drevoLink';
 import { starterTodoKeys } from '../components/onboarding/StarterTasks';
 import PageCalculator from '../components/agent/PageCalculator';
 import PageNav from '../components/agent/PageNav';
@@ -125,9 +126,9 @@ const ownerChip = {
 };
 
 // Same one-line estimate as the marketplace cards (calcMonthly: 90% loan,
-// 7 years, DEFAULT_EIR). null above the high-value threshold -> not shown.
-function MonthlyLine({ price, from = false }) {
-  const m = calcMonthly(Number(price));
+// 7 years, the car's starting rate, RATE-ONE). null without a price -> not shown.
+function MonthlyLine({ price, from = false, car }) {
+  const m = calcMonthly(Number(price), car);
   if (!m) return null;
   return (
     <span className="ap-mo">{from ? 'from' : 'est.'} <b>RM {fmt(m)}/mo</b></span>
@@ -260,7 +261,7 @@ function AgentCarCard({ car, num, onClick, refSlug }) {
           <div>
             {/* A new-car card (is_model_card) is priced at its cheapest variant. */}
             <b>{publicPrice(car) ? `${car.is_model_card ? 'From ' : ''}RM ${fmt(car.selling_price)}` : HIDDEN_PRICE_CARD}</b>
-            <MonthlyLine price={publicPrice(car)} from={!!car.is_model_card} />
+            <MonthlyLine price={publicPrice(car)} from={!!car.is_model_card} car={car} />
           </div>
           <span className="ap-st"><i style={{ background: car.status === 'reserved' ? '#b45309' : '#15803d' }} />{car.status === 'reserved' ? 'Reserved' : 'Available'}</span>
         </div>
@@ -297,7 +298,7 @@ function ReconCarCard({ car, num, onClick, refSlug, copy }) {
       <div className="rc-pr">
         <div>
           <b>{publicPrice(car) ? <><small>RM</small>{fmt(car.selling_price)}</> : HIDDEN_PRICE_CARD}</b>
-          <MonthlyLine price={publicPrice(car)} from={false} />
+          <MonthlyLine price={publicPrice(car)} from={false} car={car} />
         </div>
         <span className={`rc-st${car.status === 'reserved' ? ' wait' : ''}`}>
           {car.status === 'reserved'
@@ -826,8 +827,12 @@ export default function SalesmanProfilePage() {
   // The number is never in this page (CDP-3): /api/wa resolves it on tap.
   const hasWa = hasWhatsApp(profile) && !!profile?.slug;
   const firstName = (profile?.full_name || 'Agent').split(' ')[0];
-  const waMessage = `Hi ${firstName}, I came across your listings on DrevoOS and would like to know more.`;
-  const waHref = hasWa ? sellerWaUrl({ slug: profile.slug, text: waMessage }) : null;
+  // WA-LINK-2: every WhatsApp from this page uses the one template (src/utils/drevoLink.js).
+  // pageWaUrl(note, car, { ask, ... }): with a car, the car card + `note` (what the buyer picked)
+  // + Drevo's ref; without one, the question, any `lines`, this page's link. Pass the car when
+  // there is one, and the `ask` that says why the buyer is messaging.
+  const pageWaUrl = (note, car, opts) => sellerWaUrl({ slug: profile.slug, text: sellerPageMessage(note, { to: firstName, slug: profile.slug, car, ...opts }) });
+  const waHref = hasWa ? pageWaUrl('') : null;
   const isVerified = !!(profile?.is_verified);
 
   // The car the seller is showing on their live right now, if any. Numbers are
@@ -837,8 +842,7 @@ export default function SalesmanProfilePage() {
   const liveCar = liveIdx >= 0 ? listings[liveIdx] : null;
   // Slug only: the viewer is messaging THIS agent about the car on their live.
   const liveWaHref = hasWa && liveCar
-    ? sellerWaUrl({ slug: profile.slug,
-        text: `Hi ${firstName}, I'm watching your live. Interested in #${liveIdx + 1}, the ${[liveCar.year, liveCar.brand, liveCar.model].filter(Boolean).join(' ')}.` })
+    ? pageWaUrl('', liveCar, { ask: 'live', n: liveIdx + 1, source: 'live' })
     : null;
   const trackLiveWhatsApp = () => {
     if (!liveCar) return;
@@ -1257,6 +1261,7 @@ export default function SalesmanProfilePage() {
       profile={profile} cars={ringCars} topButtons={topButtons} waHref={waHref} waIcon={WA_ICON} firstName={firstName}
       sellerKind={sellerKind} isVerified={isVerified} soldCount={soldCount} forSale={(lockedBrand ? shownListings : listings).length}
       reviews={hasReviews ? reviewSummary : null} replyLabel={replyLabel} place={tidyPlace(locationCity, locationState)}
+      socials={socials} socialIcons={SOCIAL_ICONS}
       types={bodyTypes} pickedType={pickedBody}
       onPickType={(t) => { setBodyTab(t); requestAnimationFrame(() => document.getElementById('ap-cars')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); }}
       shareCopied={shareCopied} onShare={sharePage}
@@ -1453,7 +1458,7 @@ export default function SalesmanProfilePage() {
                   ))}
                 </div>
               ) : shownListings.length > 0 ? null : (
-                <div className="ap-card" style={{ padding: '40px 20px', textAlign: 'center', fontSize: 14, color: '#6b7280' }}>
+                <div className="ap-card ap-empty" style={{ padding: '40px 20px', textAlign: 'center', fontSize: 14, color: '#6b7280' }}>
                   No cars for sale right now.
                 </div>
               )}
@@ -1472,7 +1477,7 @@ export default function SalesmanProfilePage() {
                     firstName={firstName}
                     hasWa={hasWa}
                     focus={calcFocus}
-                    waUrlFor={(text) => sellerWaUrl({ slug: profile.slug, text })}
+                    waUrlFor={pageWaUrl}
                     onWhatsApp={(car) => trackEvent(supabase, 'whatsapp_click', {
                       car_id: car.id,
                       dealer_id: car.dealer_id || profile?.dealer_id || profile?.id || null,
@@ -1494,7 +1499,7 @@ export default function SalesmanProfilePage() {
     salesman_slug: slug,
     metadata: { source: `page_${source}` },
   });
-  const siteWaUrl = (text) => sellerWaUrl({ slug: profile.slug, text });
+  const siteWaUrl = pageWaUrl;
   const siteNodes = {
     promos: <PromoBoard key="promos" site={site} firstName={firstName} hasWa={hasWa} waUrlFor={siteWaUrl} onWhatsApp={siteWa} />,
     models: C.ModelPicker && <C.ModelPicker key="models" cars={modelCars} site={site} firstName={firstName} hasWa={hasWa} waUrlFor={siteWaUrl} onWhatsApp={siteWa} onCalc={calcOk && !site.off.includes('calculator') ? openCalc : null} />,
@@ -2139,7 +2144,7 @@ export default function SalesmanProfilePage() {
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <p className="ap-cn">{[liveCar.year, liveCar.brand, liveCar.model, liveCar.variant].filter(Boolean).join(' ')}</p>
                         {liveCar.selling_price > 0 && <p style={{ fontSize: 18, fontWeight: 800, color: '#0f1115', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>RM {fmt(liveCar.selling_price)}</p>}
-                        <MonthlyLine price={liveCar.selling_price} />
+                        <MonthlyLine price={liveCar.selling_price} car={liveCar} />
                       </div>
                     </Link>
                     {liveWaHref && (

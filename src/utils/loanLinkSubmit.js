@@ -5,7 +5,7 @@
 // Run: npm run test:loanlink
 
 import { QUESTIONS, DEPOSIT_OPTIONS, YEAR_OPTIONS, assessReadiness, docsFor, unanswered, isSalaried } from './loanReadiness.js';
-import { DEFAULT_EIR } from './financing.js';
+import { DEFAULT_EIR, defaultEir } from './financing.js';
 
 export const LINK_STEPS = ['pay', 'record', 'car'];
 const MAX_MONEY = 1e6;
@@ -37,9 +37,11 @@ export function cleanLinkAnswers(raw = {}) {
 export const linkAnswersComplete = (a) =>
   a.pay >= 500 && unanswered(a, 'credit').length === 0 && unanswered(a, 'income').length === 0;
 
-// The result, on the car's price from the database. `car` = { price, label }.
+// The result, on the car's price from the database. `car` = { price, label, brand?, condition? }.
+// RATE-ONE: the car's own starting rate (defaultEir); brand + condition come from loan_check_link_get
+// (migration 20261213c). Without them (an older saved car) it is DEFAULT_EIR, as before.
 export function linkResult(answers, car = {}) {
-  return resultOn({ ...answers, price: Number(car.price) || 0, eir: DEFAULT_EIR });
+  return resultOn({ ...answers, price: Number(car.price) || 0, eir: defaultEir(car) });
 }
 
 // LEAD-REBATE (owner, 2026-12-12): the rebate the seller typed on the lead

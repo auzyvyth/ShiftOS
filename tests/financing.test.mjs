@@ -3,6 +3,7 @@
 import {
   monthlyPayment, loanTotals, amortize, principalForPayment, monthsForPayment,
   flatToEir, eirToFlat, calcMonthly, DEFAULT_EIR, HIGH_VALUE_THRESHOLD,
+  defaultEir, LOCAL_NEW_EIR,
 } from '../src/utils/financing.js';
 
 let pass = 0, fail = 0;
@@ -62,6 +63,17 @@ near('flat 2.25% over 9y round trip', eirToFlat(flatToEir(2.25, 108), 108), 2.25
   near('seed flat gives the default EIR instalment', viaFlat, monthlyPayment(90000, DEFAULT_EIR, 84), 1);
 }
 is('no rate = no flat', eirToFlat(0, 84), 0);
+
+// RATE-ONE (owner, 2026-12-13): ONE starting rate per car, everywhere.
+is('new Proton starts at the local new rate', defaultEir({ condition: 'new', brand: 'Proton' }), LOCAL_NEW_EIR);
+is('new Perodua, any case + spaces', defaultEir({ condition: 'new', brand: '  PERODUA ' }), LOCAL_NEW_EIR);
+is('used Proton keeps the standard rate', defaultEir({ condition: 'used', brand: 'Proton' }), DEFAULT_EIR);
+is('recon Proton keeps the standard rate', defaultEir({ condition: 'recon', brand: 'Proton' }), DEFAULT_EIR);
+is('new Honda keeps the standard rate', defaultEir({ condition: 'new', brand: 'Honda' }), DEFAULT_EIR);
+is('no car = standard rate', defaultEir(undefined), DEFAULT_EIR);
+is('new Saga card monthly is on 4.8%', calcMonthly(38990, { condition: 'new', brand: 'Proton' }), Math.round(monthlyPayment(38990 * 0.9, 4.8, 84)));
+is('no car = the old one-line estimate', calcMonthly(100000), Math.round(monthlyPayment(90000, DEFAULT_EIR, 84)));
+is('used car unchanged by RATE-ONE', calcMonthly(50000, { condition: 'used', brand: 'Proton' }), calcMonthly(50000));
 
 console.log(`financing: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

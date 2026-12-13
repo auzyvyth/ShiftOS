@@ -1,5 +1,5 @@
 import { supabase } from '../supabaseClient';
-import { loanTotals, DEFAULT_EIR, RATE_BASIS } from './financing';
+import { loanTotals, DEFAULT_EIR, defaultEir, RATE_BASIS } from './financing';
 
 // Default hire-purchase assumptions when no custom financing is provided:
 // 10% down, 7 years, DEFAULT_EIR (reducing balance, HP (Amendment) Act 2026).
@@ -92,7 +92,8 @@ export async function generateDealSheet({ lead, car, dealer, salesman = null, ad
     note: note || null,
     addons: addonsList,
     financing_calc: computeFinancing(carPrice, {
-      dpPct: financing.dpPct, tenureYears: financing.tenureYears, eir: financing.eir,
+      // RATE-ONE: no rate typed = this car's starting rate, not a flat 6.5%
+      dpPct: financing.dpPct, tenureYears: financing.tenureYears, eir: financing.eir ?? defaultEir(car),
     }),
     fees,
     car_price: carPrice,

@@ -1,12 +1,12 @@
 // "Sedang dijual di Drevo" strip + monthly calculator for the buying-guide articles.
 // Real cars only (useLiveCars); fewer than 2 = the whole block hides, never a made-up car.
-// Maths: financing.js only (EIR on the reducing balance, DEFAULT_EIR). Always an estimate:
+// Maths: financing.js only (EIR on the reducing balance, the car's starting rate: defaultEir, RATE-ONE). Always an estimate:
 // the bank decides. No rebate, promo or approval wording.
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import useLiveCars from './useLiveCars';
 import { useKit } from './ArticleKit';
-import { loanTotals, DEFAULT_EIR } from '../../utils/financing';
+import { loanTotals, defaultEir } from '../../utils/financing';
 import { cdnImg } from '../../utils/img';
 
 const DEPOSITS = [0, 10, 20, 30];
@@ -21,18 +21,20 @@ export default function ArticleCarsCalc({ condition = 'recon', eyebrow = 'Sedang
   const [yrs, setYrs] = useState(7);
   const show = cars.length >= 2;
   const car = cars[Math.min(pick, cars.length - 1)];
+  // Every car here has the block's condition (useLiveCars filters on it), so a "new" block of Protons starts at 4.8%.
+  const rate = defaultEir(car ? { brand: car.brand, condition } : null);
 
   const out = useMemo(() => {
     if (!car) return null;
     const loan = car.price * (1 - dep / 100);
-    return { loan, ...loanTotals(loan, DEFAULT_EIR, yrs * 12) };
-  }, [car, dep, yrs]);
+    return { loan, ...loanTotals(loan, rate, yrs * 12) };
+  }, [car, dep, yrs, rate]);
 
   useEffect(() => { markCalc(show); return () => markCalc(false); }, [show, markCalc]);
   useEffect(() => {
     if (!show || !car || !out) { setCalc(null); return; }
-    setCalc({ name: `${car.year ? `${car.year} ` : ''}${car.brand} ${car.model}`, monthlyFmt: Math.round(out.monthly).toLocaleString('en-MY'), note: `${dep}% deposit, ${yrs} tahun, ${DEFAULT_EIR}% EIR` });
-  }, [show, car, out, dep, yrs, setCalc]);
+    setCalc({ name: `${car.year ? `${car.year} ` : ''}${car.brand} ${car.model}`, monthlyFmt: Math.round(out.monthly).toLocaleString('en-MY'), note: `${dep}% deposit, ${yrs} tahun, ${rate}% EIR` });
+  }, [show, car, out, dep, yrs, rate, setCalc]);
 
   if (!show) return null;
   return (
@@ -71,7 +73,7 @@ export default function ArticleCarsCalc({ condition = 'recon', eyebrow = 'Sedang
           <span>Pinjaman {rm(out.loan)}</span><span>Jumlah faedah {rm(out.totalInterest)}</span>
         </div>
         <div style={{ fontSize: 12, lineHeight: 1.5, color: '#6b7280', marginTop: 12 }}>
-          Contoh pada kadar {DEFAULT_EIR}% EIR, baki berkurangan. Anggaran sahaja, bank yang menentukan kadar dan kelulusan.
+          Contoh pada kadar {rate}% EIR, baki berkurangan. Anggaran sahaja, bank yang menentukan kadar dan kelulusan.
         </div>
       </div>
     </div>

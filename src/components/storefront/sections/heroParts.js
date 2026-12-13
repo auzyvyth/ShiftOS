@@ -18,7 +18,7 @@ export const carName = (car) => {
 export const rm = (n) => `RM ${Math.round(Number(n) || 0).toLocaleString("en-MY")}`;
 export const carPrice = (car) => (publicPrice(car) ? rm(car.selling_price) : HIDDEN_PRICE_CARD);
 export const carMonthly = (car) => {
-  const m = calcMonthly(publicPrice(car) || 0);
+  const m = calcMonthly(publicPrice(car) || 0, car);
   return m ? `est. ${rm(m)}/mo` : "";
 };
 // The cars a banner may show: priced, with a photo, newest first (the page's own order).

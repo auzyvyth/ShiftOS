@@ -38,6 +38,24 @@ export default function PageLook({ dark = false }) {
         --r-card: 16px; --r-btn: 12px; --r-chip: 9px; --ap-bg: var(--k0); --ap-surf: var(--k1);
         background: var(--k0); color: var(--t1); }
       .ap--pro * { scrollbar-color: #c8c8cc transparent; }
+      /* GLOSS (owner, 2026-12-13: "matte gloss finish but the borders are shiny", the hero's finish carried down the page).
+         ONE recipe, as tokens, so Light and Dark each get their own version and every section reads the same ones:
+         --gl-surf card, --gl-surf2 a control inside it, --gl-shadow the card's lift, --gl-rim the shiny edge (a gradient
+         drawn as a 1px ring, see .gl-rim), --gl-text glossy big type, --gl-btn the sheen laid over a button's own colour. */
+      .ap.ap--pro { --gl-surf: #ffffff; --gl-surf2: #f4f5f7; --gl-hover: #eef0f3;
+        --gl-shadow: 0 1px 2px rgba(10,10,11,.05), 0 22px 46px -24px rgba(10,10,11,.30);
+        --gl-shadow-hi: 0 1px 2px rgba(10,10,11,.06), 0 30px 56px -24px rgba(10,10,11,.40);
+        --gl-rim: linear-gradient(160deg, #ffffff 0%, rgba(10,10,11,.08) 34%, rgba(10,10,11,.07) 70%, rgba(10,10,11,.16) 100%);
+        --gl-text: linear-gradient(180deg, #4a4e57 0%, #0a0a0b 58%, #23262c 100%);
+        --gl-btn: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.05) 50%, rgba(0,0,0,.12) 100%);
+        --gl-btn-shadow: inset 0 1px 0 rgba(255,255,255,.34), 0 12px 26px -12px rgba(var(--ap-rgb, 220,38,38), .6);
+        --gl-stage: radial-gradient(ellipse 72% 58% at 50% 40%, #ffffff 0%, #f2f3f5 52%, #e2e4e9 100%);
+        --gl-glow: rgba(var(--ap-rgb, 220,38,38), .16); --gl-refl: .16;
+        --gl-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); --gl-grain-o: .035; }
+      .ap--pro .gl-rim { position: relative; }
+      .ap--pro .gl-rim::before, .ap.ap--pro:not(.ap--recon) :is(.ap-car, .ap-empty, .ap-seg, .ap-brands button)::before { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; padding: 1px; pointer-events: none; z-index: 3;
+        background: var(--gl-rim); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
 
 
       /* ---------- DARK (PAGE-DARK, owner 2026-11-29): the seller's one Light | Dark switch ----------
@@ -47,6 +65,13 @@ export default function PageLook({ dark = false }) {
         /* a faint light from the top in the seller's own colour, so the page is not one flat plane */
         background: radial-gradient(900px 460px at 50% -120px, rgba(var(--ap-rgb, 220,38,38), .16), rgba(var(--ap-rgb, 220,38,38), 0) 72%), var(--k0); }
       .ap--pro[data-mode="dark"] * { scrollbar-color: #3a3d44 transparent; }
+      .ap.ap--pro[data-mode="dark"] { --gl-surf: linear-gradient(180deg, #15171b 0%, #0f1013 100%); --gl-surf2: #1a1c21; --gl-hover: #1f2227;
+        --gl-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 26px 52px -22px rgba(0,0,0,.85);
+        --gl-shadow-hi: inset 0 1px 0 rgba(255,255,255,.08), 0 32px 60px -20px rgba(0,0,0,.95);
+        --gl-rim: linear-gradient(160deg, rgba(255,255,255,.42) 0%, rgba(255,255,255,.09) 28%, rgba(255,255,255,.04) 62%, rgba(255,255,255,.16) 100%);
+        --gl-text: linear-gradient(180deg, #ffffff 30%, #a8a8b0 100%);
+        --gl-stage: radial-gradient(ellipse 72% 58% at 50% 40%, #2a2d33 0%, #17191d 55%, #0c0d10 100%);
+        --gl-glow: rgba(var(--ap-rgb, 220,38,38), .30); --gl-refl: .26; --gl-grain-o: .07; }
       .ap--pro[data-mode="dark"] .aph { --k0: #0a0a0b; --k1: #111113; --k2: #18181b; --line: rgba(255,255,255,.12); --line2: rgba(255,255,255,.22);
         --t1: #ffffff; --t2: rgba(255,255,255,.72); --t3: rgba(255,255,255,.5); }
       .ap--pro[data-mode="dark"] .pn { background: rgba(11,12,14,.82); }
@@ -58,7 +83,6 @@ export default function PageLook({ dark = false }) {
       .ap--pro[data-mode="dark"] .pc-range::-moz-range-track { background: rgba(255,255,255,.16); }
       .ap--pro[data-mode="dark"] .cfg { --c-line: rgba(255,255,255,.1); --c-line2: rgba(255,255,255,.2); --c-t1: #f4f5f7; --c-t2: rgba(244,245,247,.7); --c-t3: rgba(244,245,247,.48); }
       .ap--pro[data-mode="dark"] .cfg-shots button { background: var(--k1); }
-      .ap--pro[data-mode="dark"] .cfg-mark { background: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.05) 80%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke-color: color-mix(in srgb, color-mix(in srgb, rgb(var(--ap-rgb, 220,38,38)) 55%, #fff) 80%, transparent); }
       .ap--pro[data-mode="dark"] .bk-f em, .ap--pro[data-mode="dark"] .bk-ok em { color: #f87171; }
       /* Depth by tone (three layers: page, card, control), never by border alone */
       .ap--pro[data-mode="dark"] .ap-card, .ap--pro[data-mode="dark"] .ps-card, .ap--pro[data-mode="dark"] .ap-car, .ap--pro[data-mode="dark"] .pc,
@@ -323,6 +347,51 @@ export default function PageLook({ dark = false }) {
       .ap--pro .rc-cta { margin-top: 64px; padding-top: 28px; border-top: 1px solid var(--line2); display: flex; flex-wrap: wrap; gap: 16px 28px; align-items: center; justify-content: space-between; }
       .ap--pro .rc-cta p { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(28px, 4.4vw, 40px); line-height: 1; letter-spacing: .02em; text-transform: uppercase; color: var(--t1); margin: 0; }
       .ap--pro .rc-cta .ap-btn { flex: 0 0 auto; padding: 0 22px; }
+      /* ---------- GLOSS, section 3: Cars for sale (owner, 2026-12-13) ----------
+         The car card is the model picker's card: matte surface, a lift, the shiny 1px edge (the rim rule above). The photo sits
+         in a studio well with a glow in the seller's colour where the car stands. Never on a Recon page: its cars are ruled rows. */
+      .ap.ap--pro:not(.ap--recon) :is(.ap-car, .ap-empty) { position: relative; border: 0; background: var(--gl-surf); box-shadow: var(--gl-shadow); }
+      .ap.ap--pro:not(.ap--recon) .ap-car { transition: transform .22s ease, box-shadow .22s ease; }
+      @media (hover: hover) { .ap.ap--pro:not(.ap--recon) .ap-car:not(.ap-skel):hover { transform: translateY(-3px); box-shadow: var(--gl-shadow-hi); } }
+      .ap.ap--pro:not(.ap--recon) .ap-car .ap-ph { margin: 6px 6px 0; border-radius: calc(var(--r-card) - 6px);
+        /* a cut-out is saved with its tyres on 82% of the frame (FLOOR, src/utils/cutoutFrame.js): the contact shadow and the glow stand there */
+        background: radial-gradient(ellipse 36% 4.5% at 50% 82%, rgba(0,0,0,.24), rgba(0,0,0,0) 72%),
+          radial-gradient(ellipse 46% 16% at 50% 83%, var(--gl-glow), rgba(0,0,0,0) 72%), var(--gl-stage); }
+      /* A cut-out car stands on the studio well itself: the site-wide white box behind see-through photos (index.css) is
+         switched off here only. A photo with its own background covers the well, as before. */
+      .ap.ap--pro:not(.ap--recon) .ap-car .ap-ph img { background: transparent; }
+      /* grain under the photo: shows on a cut-out car, hidden behind a full photo */
+      .ap.ap--pro:not(.ap--recon) .ap-car .ap-ph::before { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: var(--gl-grain); opacity: var(--gl-grain-o); }
+      /* the number + condition and the photo count: a dark glass chip with a lit top edge */
+      .ap.ap--pro:not(.ap--recon) .ap-car .ap-ov { border-radius: 8px; background: rgba(10,10,11,.62); -webkit-backdrop-filter: blur(8px) saturate(1.3); backdrop-filter: blur(8px) saturate(1.3);
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 4px 10px -4px rgba(0,0,0,.4); letter-spacing: .02em; }
+      /* Cards in a row line up: the price block sits on the bottom whether the name takes one line or two */
+      .ap.ap--pro:not(.ap--recon) .ap-car { display: flex; flex-direction: column; }
+      .ap.ap--pro:not(.ap--recon) .ap-car .ap-ph { flex-shrink: 0; }
+      .ap.ap--pro:not(.ap--recon) .ap-car .ap-cb { flex: 1; display: flex; flex-direction: column; padding: 12px 14px 14px; }
+      .ap.ap--pro:not(.ap--recon) .ap-car .ap-pr { margin-top: auto; }
+      .ap.ap--pro:not(.ap--recon) .ap-car .ap-cs { margin-bottom: 10px; }
+      /* Specs stay on ONE line (a wrapped line started with a stray dot); the last fact is cut with "..." if it has to be */
+      .ap.ap--pro:not(.ap--recon) .ap-car .ap-cs { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+      .ap.ap--pro:not(.ap--recon) .ap-car .ap-cs span { flex-shrink: 0; }
+      .ap.ap--pro:not(.ap--recon) .ap-car .ap-cs span:last-child { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+      .ap.ap--pro:not(.ap--recon) .ap-car .ap-pr > div > b { background: var(--gl-text); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+      .ap.ap--pro:not(.ap--recon) .ap-car .ap-st i { box-shadow: 0 0 0 3px rgba(21,128,61,.16); }
+      .ap.ap--pro:not(.ap--recon) .ap-skel .ap-cb i { background: var(--gl-hover); }
+      .ap.ap--pro:not(.ap--recon) .ap-empty { color: var(--t2) !important; }
+      @media (max-width: 639px) {
+        .ap.ap--pro:not(.ap--recon) .ap-car .ap-ph { margin: 5px 5px 0; border-radius: calc(var(--r-card) - 5px); }
+        .ap.ap--pro:not(.ap--recon) .ap-car .ap-cb { padding: 10px 11px 12px; }
+      }
+      /* Sort switch + brand tabs: a matte key with the shiny edge; the picked one is the seller's colour with the sheen */
+      .ap.ap--pro:not(.ap--recon) .ap-seg { position: relative; display: flex; gap: 2px; padding: 4px; border: 0; background: var(--gl-surf); box-shadow: var(--gl-shadow); overflow: visible; }
+      .ap.ap--pro:not(.ap--recon) .ap-seg button { min-height: 36px; padding: 0 14px; border-radius: calc(var(--r-chip) - 3px); color: var(--t2); background: transparent; }
+      .ap.ap--pro:not(.ap--recon) .ap-seg button:not([aria-pressed="true"]):hover { background: var(--gl-hover); color: var(--t1); }
+      .ap.ap--pro:not(.ap--recon) .ap-seg button[aria-pressed="true"] { background: var(--gl-btn), var(--ink); color: var(--on-ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 6px 14px -8px rgba(var(--ap-rgb, 220,38,38), .7); }
+      .ap.ap--pro:not(.ap--recon) .ap-brands { padding: 4px 2px 10px; margin-bottom: 10px; }
+      .ap.ap--pro:not(.ap--recon) .ap-brands button { position: relative; border: 0; background: var(--gl-surf) !important; box-shadow: 0 1px 2px rgba(10,10,11,.06), 0 10px 20px -14px rgba(10,10,11,.35); }
+      .ap.ap--pro:not(.ap--recon) .ap-brands button[aria-pressed="true"] { background: var(--gl-btn), var(--ink) !important; color: var(--on-ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 8px 18px -10px rgba(var(--ap-rgb, 220,38,38), .7); }
+      .ap.ap--pro:not(.ap--recon) .ap-brands button[aria-pressed="true"]::before { opacity: .5; }
       /* Apple's continuous corners where the browser can draw them (corner-shape), round corners elsewhere.
          A squircle reads smaller than a circle arc of the same radius, so the radius grows with it. */
       /* RECON-STYLE (owner, 2026-12-04): the bottom of a Recon page reads as ruled rows, one under the other,

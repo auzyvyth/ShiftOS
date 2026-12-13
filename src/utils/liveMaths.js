@@ -169,10 +169,8 @@ export function netPrice(car, rebates) {
 // EIR is what their loans usually run at). Used Protons and every other car
 // keep the standard rate: a used Saga at 4.8% would quote a monthly lower than
 // banks give. The seller can change both in Adjust.
-export const LOCAL_BRANDS = ['proton', 'perodua'];
-export const LOCAL_NEW_EIR = 4.8;
-export const isLocalNew = (c) => c?.condition === 'new'
-  && LOCAL_BRANDS.includes(String(c?.brand || '').trim().toLowerCase());
+// The rule itself lives in financing.js (defaultEir, RATE-ONE); re-exported here for the screens that import it from here.
+export { LOCAL_BRANDS, LOCAL_NEW_EIR, isLocalNew } from './financing.js';
 
 export const carLabel = (c) => [c?.year, c?.brand, c?.model, c?.variant].filter(Boolean).join(' ');
 

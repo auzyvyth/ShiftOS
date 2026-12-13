@@ -6,8 +6,8 @@
 // Defaults, not seller settings (owner, 2026-10-23): the seller's own rates live
 // on their device (Live), which a buyer's browser cannot read. New Proton and
 // Perodua at 4.8% EIR, every other car at DEFAULT_EIR, reducing balance.
-import { budgetMatches, maxMonthlyFromPay, tenuresFor, isLocalNew, LOCAL_NEW_EIR, SALARY_SHARE, carLabel } from './liveMaths.js';
-import { DEFAULT_EIR, RATE_BASIS } from './financing.js';
+import { budgetMatches, maxMonthlyFromPay, tenuresFor, SALARY_SHARE } from './liveMaths.js';
+import { defaultEir, RATE_BASIS } from './financing.js';
 
 export const PAGE_TENURES = [5, 7, 9];
 export const PAGE_DEPOSITS = [0, 0.1, 0.2];
@@ -15,7 +15,7 @@ export const MONTHLY_PRESETS = [700, 900, 1200];
 export const PAY_PRESETS = [3000, 4000, 5000];
 export const salaryPct = Math.round(SALARY_SHARE * 100);
 
-export const pageRate = (car) => (isLocalNew(car) ? LOCAL_NEW_EIR : DEFAULT_EIR);
+export const pageRate = defaultEir; // RATE-ONE: the same starting rate as every other screen
 
 // cars: the page's `listings` array; #N = position in it, the same number the
 // cards and the live use. Every priced car counts, whatever its price (owner,
@@ -39,17 +39,13 @@ export function pageBudget(cars, { mode = 'monthly', amount, depositPct = 0.1, n
   return { maxMonthly, fits, above };
 }
 
-const rm = (v) => `RM ${Math.round(Number(v) || 0).toLocaleString('en-MY')}`;
-
-// The WhatsApp text a tap sends. Facts the BUYER chose, nothing promised: no
-// approval, no rate, no instalment quoted back as an offer.
-export function budgetMessage({ firstName, car, mode, amount, depositPct }) {
-  const name = carLabel(car);
-  const price = Number(car?.selling_price) || 0;
-  const budget = mode === 'pay'
-    ? `My take-home pay is about ${rm(amount)} a month`
-    : `My budget is about ${rm(amount)} a month`;
+// Facts the BUYER chose, nothing promised: no approval, no rate, no instalment quoted back as an
+// offer. The page puts the listing block (the car, price, Listing ID, link) above it (WA-LINK-2).
+export function budgetMessage({ mode, amount, depositPct }) {
+  const amt = `RM${Math.round(Number(amount) || 0).toLocaleString('en-MY')}`;
   const pct = Math.round((Number(depositPct) || 0) * 100);
-  const dep = pct > 0 ? `, with a ${pct}% deposit` : ', with no deposit';
-  return `Hi ${firstName}, I saw the ${name}${price ? ` (${rm(price)})` : ''} on your page.\n${budget}${dep}.\nCan we work something out?`;
+  const dep = pct > 0 ? `, with ${pct}% down` : ', with no deposit';
+  return mode === 'pay'
+    ? `My take-home pay is about ${amt} a month${dep}.`
+    : `My budget is about ${amt} a month${dep}.`;
 }

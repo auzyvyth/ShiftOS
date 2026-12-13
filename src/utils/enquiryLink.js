@@ -4,6 +4,7 @@
 // (open_enquiry_ref, migration 20261206c). The buyer, or anyone else, just sees the car.
 // The ref is random and says nothing about the buyer.
 import { SITE_URL } from "../config/site";
+import { listingMessage } from "./drevoLink";
 import { routeForProfile } from "../hooks/useRoleRedirect";
 import { isPremiumSalesman, linkedPremiumOptedIn } from "./salesmanPlan";
 
@@ -22,11 +23,10 @@ export function enquiryCarLink(car, ref) {
   return `${SITE_URL}/showroom/${car.slug || car.id}${ref ? `?e=${ref}` : ""}`;
 }
 
-export function waEnquiryMessage({ name, car, variant, priceText, link }) {
-  // No name since the form went (WA-NOFORM, 2026-12-09): never "Hi, I'm ." with a blank.
-  const who = String(name || "").trim();
-  const head = `${who ? `Hi, I'm ${who}. I'm` : "Hi, I'm"} interested in the ${car.brand} ${car.model}${variant ? ` ${variant}` : ""}${priceText ? ` listed at ${priceText}` : ""}.`;
-  return link ? `${head}\n\nFound on Drevo: ${link}` : head;
+export function waEnquiryMessage({ to, name, car, variant, price, hidePrice, link, lang }) {
+  // WA-LINK-2: the one listing template (src/utils/drevoLink.js). `to` = the seller's first name,
+  // `name` = the buyer's, only when this device already knows it (no form since WA-NOFORM).
+  return listingMessage({ to, from: name, car, variant, price, hidePrice, link, source: "site", lang });
 }
 
 const DASHBOARD_ROLES = ["dealer", "owner", "manager", "admin"];

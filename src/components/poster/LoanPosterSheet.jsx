@@ -14,7 +14,7 @@ import { X, Download, Share2, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '../../supabaseClient';
 import { SITE_URL } from '../../config/site';
-import { DEFAULT_EIR } from '../../utils/financing';
+import { defaultEir } from '../../utils/financing';
 import {
   loanPosterNumbers, defaultDeposit, posterTitle,
   POSTER_ERRORS, LITE_POSTERS_PER_MONTH,
@@ -74,7 +74,7 @@ export default function LoanPosterSheet({ car, seller, onClose, onUpgrade, onDow
   const S = theme === 'premium' ? PREMIUM : BASE;
   const [price, setPrice] = useState(() => String(car?.selling_price || car?.price || ''));
   const [deposit, setDeposit] = useState(() => String(defaultDeposit(car?.selling_price || car?.price)));
-  const [rate, setRate] = useState(String(DEFAULT_EIR));
+  const [rate, setRate] = useState(() => String(defaultEir(car))); // RATE-ONE: this car's starting rate
   const [rebate, setRebate] = useState(() => liveRebateFor(car)); // optional
   const [insurance, setInsurance] = useState(''); // optional, financed in the loan
   const [basis, setBasis] = useState('eir');

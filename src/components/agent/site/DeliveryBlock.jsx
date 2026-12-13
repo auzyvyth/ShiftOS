@@ -29,7 +29,7 @@ export default function DeliveryBlock({ delivery, firstName, hasWa, waUrlFor, on
         </div>
         {hasWa && (
           <div>
-            <a className="ps-wa" href={waUrlFor(`Hi ${firstName}, can you deliver a car to ${it.town}? (${deliveryLine(it)} from ${base}.)\nPlease tell me more.`)}
+            <a className="ps-wa" href={waUrlFor(`can you deliver a car to ${it.town}?`, null, { lines: [`${deliveryLine(it)} from ${base}`] })}
               target="_blank" rel="noopener noreferrer" onClick={() => onWhatsApp?.('delivery', it)}>
               Ask {firstName} about {it.town}
             </a>

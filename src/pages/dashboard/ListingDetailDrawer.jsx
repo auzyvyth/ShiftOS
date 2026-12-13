@@ -9,7 +9,7 @@ import OwnerCarPanel from "../../components/inventory/OwnerCarPanel";
 import CarDetailsPanel, { CarSheetTabs } from "../../components/inventory/CarDetailsPanel";
 import CarAnalyticsPanel from "../../components/inventory/CarAnalyticsPanel";
 import { color, border } from "../../theme/tokens";
-import { calcMonthly, DEFAULT_EIR } from "../../utils/financing";
+import { calcMonthly, defaultEir } from "../../utils/financing";
 import { Trash2, X, DollarSign, Clock, Copy, Check, UserPlus, Tag, ChevronRight, CheckCircle2, Pencil, Clipboard, Save, Shield, ChevronLeft, Calculator, Printer, Film, ShieldCheck, Plus } from "lucide-react";
 const FinancingCalculator = React.lazy(() => import("../../components/FinancingCalculator"));
 
@@ -39,7 +39,7 @@ export default function ListingDetailDrawer({
   }, []);
   const images = Array.isArray(listing.images) && listing.images.length > 0 ? listing.images : ['/placeholder-car.jpg'];
   const sp = listing.selling_price || listing.price || 0;
-  const monthly = calcMonthly(sp);
+  const monthly = calcMonthly(sp, listing);
   const isSold   = listing.status === 'sold';
   const age      = getListingAge(listing.created_at);
   const sCfg = ({ available: { dot: '#047857' }, reserved: { dot: '#6b7280' }, sold: { dot: '#9ca3af' } })[listing.status || 'available'] || { dot: '#047857' };
@@ -112,7 +112,7 @@ export default function ListingDetailDrawer({
               <CarDetailsPanel
                 listing={listing} images={images} imgIdx={imgIdx} setImgIdx={setImgIdx}
                 onOpenLightbox={() => setLbOpen(true)} isMobile={isMobile}
-                monthlyText={monthly ? `Est. RM ${monthly.toLocaleString()}/mo · 90% loan · 7yr · ${DEFAULT_EIR}% EIR` : null}
+                monthlyText={monthly ? `Est. RM ${monthly.toLocaleString()}/mo · 90% loan · 7yr · ${defaultEir(listing)}% EIR` : null}
               />
               )}
             </div>
@@ -324,6 +324,7 @@ export default function ListingDetailDrawer({
             <div style={{ overflowY: 'auto', flex: 1, padding: '16px 20px' }}>
               <FinancingCalculator
                 initialPrice={listing.selling_price || listing.price}
+                initialRate={defaultEir(listing)}
                 engineCc={listing.engine_cc}
                 bodyType={listing.body_type}
                 carName={`${listing.brand} ${listing.model}${listing.variant ? ` ${listing.variant}` : ''}`}
