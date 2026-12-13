@@ -22,6 +22,7 @@ import { replyTimeLabel, docsCheckedLine, termsLines, soldMonthLabel } from '../
 import ReportListingButton from '../components/ReportListingButton';
 import { calcMonthly } from '../utils/financing';
 import { sellerWaUrl, hasWhatsApp } from '../utils/sellerWhatsApp';
+import { sellerPageMessage } from '../utils/drevoLink';
 import { starterTodoKeys } from '../components/onboarding/StarterTasks';
 import PageCalculator from '../components/agent/PageCalculator';
 import PageNav from '../components/agent/PageNav';
@@ -826,8 +827,11 @@ export default function SalesmanProfilePage() {
   // The number is never in this page (CDP-3): /api/wa resolves it on tap.
   const hasWa = hasWhatsApp(profile) && !!profile?.slug;
   const firstName = (profile?.full_name || 'Agent').split(' ')[0];
-  const waMessage = `Hi ${firstName}, I came across your listings on DrevoOS and would like to know more.`;
-  const waHref = hasWa ? sellerWaUrl({ slug: profile.slug, text: waMessage }) : null;
+  // WA-LINK-2: every WhatsApp from this page ends with "Found on Drevo: <link>", the car the
+  // message is about or else this page (src/utils/drevoLink.js). Pass the car when there is one.
+  const pageWaUrl = (text, car) => sellerWaUrl({ slug: profile.slug, text: sellerPageMessage(text, { slug: profile.slug, car }) });
+  const waMessage = `Hi ${firstName}, I came across your page and would like to know more.`;
+  const waHref = hasWa ? pageWaUrl(waMessage) : null;
   const isVerified = !!(profile?.is_verified);
 
   // The car the seller is showing on their live right now, if any. Numbers are
@@ -837,8 +841,7 @@ export default function SalesmanProfilePage() {
   const liveCar = liveIdx >= 0 ? listings[liveIdx] : null;
   // Slug only: the viewer is messaging THIS agent about the car on their live.
   const liveWaHref = hasWa && liveCar
-    ? sellerWaUrl({ slug: profile.slug,
-        text: `Hi ${firstName}, I'm watching your live. Interested in #${liveIdx + 1}, the ${[liveCar.year, liveCar.brand, liveCar.model].filter(Boolean).join(' ')}.` })
+    ? pageWaUrl(`Hi ${firstName}, I'm watching your live. Interested in #${liveIdx + 1}, the ${[liveCar.year, liveCar.brand, liveCar.model].filter(Boolean).join(' ')}.`, liveCar)
     : null;
   const trackLiveWhatsApp = () => {
     if (!liveCar) return;
@@ -1473,7 +1476,7 @@ export default function SalesmanProfilePage() {
                     firstName={firstName}
                     hasWa={hasWa}
                     focus={calcFocus}
-                    waUrlFor={(text) => sellerWaUrl({ slug: profile.slug, text })}
+                    waUrlFor={pageWaUrl}
                     onWhatsApp={(car) => trackEvent(supabase, 'whatsapp_click', {
                       car_id: car.id,
                       dealer_id: car.dealer_id || profile?.dealer_id || profile?.id || null,
@@ -1495,7 +1498,7 @@ export default function SalesmanProfilePage() {
     salesman_slug: slug,
     metadata: { source: `page_${source}` },
   });
-  const siteWaUrl = (text) => sellerWaUrl({ slug: profile.slug, text });
+  const siteWaUrl = pageWaUrl;
   const siteNodes = {
     promos: <PromoBoard key="promos" site={site} firstName={firstName} hasWa={hasWa} waUrlFor={siteWaUrl} onWhatsApp={siteWa} />,
     models: C.ModelPicker && <C.ModelPicker key="models" cars={modelCars} site={site} firstName={firstName} hasWa={hasWa} waUrlFor={siteWaUrl} onWhatsApp={siteWa} onCalc={calcOk && !site.off.includes('calculator') ? openCalc : null} />,

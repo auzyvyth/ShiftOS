@@ -98,7 +98,7 @@ export default function PageCalculator({ listings, firstName, hasWa, waUrlFor, o
   const yearsNow = car ? fitYears(car, years) : null;
   const calcRaw = car ? pageCalc(car, { depositPct, years: yearsNow || years }) : null;
   const calc = calcRaw && car !== baseCar ? { ...calcRaw, from: false } : calcRaw;
-  const href = car && hasWa ? waUrlFor(calcMessage({ firstName, car, depositPct, years: yearsNow })) : null;
+  const href = car && hasWa ? waUrlFor(calcMessage({ firstName, car, depositPct, years: yearsNow }), car) : null;
 
   if (!cars.length) return null;
 

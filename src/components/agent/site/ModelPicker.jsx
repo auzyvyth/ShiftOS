@@ -175,7 +175,7 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
 
         <div className="cfg-act">
           {hasWa && (
-            <a className="ps-wa" href={waUrlFor(ask)} target="_blank" rel="noopener noreferrer" onClick={() => onWhatsApp?.('model', car)}>
+            <a className="ps-wa" href={waUrlFor(ask, car)} target="_blank" rel="noopener noreferrer" onClick={() => onWhatsApp?.('model', car)}>
               Ask price and stock
             </a>
           )}

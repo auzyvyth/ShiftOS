@@ -39,7 +39,7 @@ export default function BudgetFinder({ listings, firstName, hasWa, waUrlFor, onW
 
   const pickMode = (m) => { setMode(m); setAmount(''); };
   const linkFor = (car) => {
-    if (hasWa) return waUrlFor(budgetMessage({ firstName, car, mode, amount, depositPct }));
+    if (hasWa) return waUrlFor(budgetMessage({ firstName, car, mode, amount, depositPct }), car);
     return null;
   };
 

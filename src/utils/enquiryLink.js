@@ -4,6 +4,7 @@
 // (open_enquiry_ref, migration 20261206c). The buyer, or anyone else, just sees the car.
 // The ref is random and says nothing about the buyer.
 import { SITE_URL } from "../config/site";
+import { withDrevoLink } from "./drevoLink";
 import { routeForProfile } from "../hooks/useRoleRedirect";
 import { isPremiumSalesman, linkedPremiumOptedIn } from "./salesmanPlan";
 
@@ -26,7 +27,7 @@ export function waEnquiryMessage({ name, car, variant, priceText, link }) {
   // No name since the form went (WA-NOFORM, 2026-12-09): never "Hi, I'm ." with a blank.
   const who = String(name || "").trim();
   const head = `${who ? `Hi, I'm ${who}. I'm` : "Hi, I'm"} interested in the ${car.brand} ${car.model}${variant ? ` ${variant}` : ""}${priceText ? ` listed at ${priceText}` : ""}.`;
-  return link ? `${head}\n\nFound on Drevo: ${link}` : head;
+  return withDrevoLink(head, link);
 }
 
 const DASHBOARD_ROLES = ["dealer", "owner", "manager", "admin"];
