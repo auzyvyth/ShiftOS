@@ -279,7 +279,25 @@ top of each function before touching it.
 
 ---
 
-## 10. Before an email counts as done
+## 10. How to convert one email (the routine)
+
+1. Get the current code: the owner pastes a Supabase template in chat; for an edge function, read the repo file AND
+   `get_edge_function` (they drift).
+2. Keep what it does: every `{{ .Variable }}`, link, code and rule. Only the look and the words change. Words follow
+   `docs/VOICE.md`: short, plain, no invented promises (the first draft said "no account is created", which was false).
+3. Copy the section 4 skeleton and fill the slots. Need something it lacks (a code, a list)? Use section 5, or the
+   code variant in section 8. Never a new colour or component.
+4. Screenshots: `node tools/email-hero/shot.cjs <file.html> <scratchpad dir>` (phone 375 + desktop 1280, sample data,
+   pictures from `public/`). It warns about an unfilled variable or a picture that did not load. Look at both, then
+   send them with SendUserFile and say the data is sample data. Iterate until the owner approves.
+5. Save to `email-templates/<name>.html` with the header comment the two existing files have (where to paste,
+   subject, variables, "paste only after the hero is live"). Copy the approved phone shot to `docs/mockups/email/`
+   as a JPEG (~75 KB, not the PNG).
+6. Update the section 8 / 9 table, commit, merge `origin/staging` and push `HEAD:staging` (never force).
+
+---
+
+## 11. Before an email counts as done
 
 - [ ] Built from the skeleton; no new colours, fonts or components outside this file
 - [ ] Phone (375px) and desktop screenshots sent to the owner (sample data, said so)
