@@ -53,6 +53,7 @@ import PremiumLookNews from "../components/news/PremiumLookNews";
 import { seedBrandCards } from "../utils/seedBrandCards";
 import MotionPosterNews from "../components/news/MotionPosterNews";
 import LoanCheckNews from "../components/news/LoanCheckNews";
+import { expiredPractice, practiceStageAfterSend } from "../utils/loanCheckNews";
 import MotionPosterGuide from "../components/news/MotionPosterGuide";
 import HeroPhotoCard from "../components/premium/HeroPhotoCard";
 import PageSiteCard from "../components/premium/PageSiteCard";
@@ -809,6 +810,22 @@ export default function SalesmanPremium() {
  const [loanNewsOpen, setLoanNewsOpen] = useState(false);
  const [practiceLeadId, setPracticeLeadId] = useState(null);
  const [practiceUrl, setPracticeUrl] = useState(null);
+ // The practice lead stays in Leads after the walkthrough (owner, 2026-12-13). This device
+ // remembers which leads are practice ({ id: createdAtMs }): Practice pill, out of the
+ // Dashboard + Analytics numbers, deleted after 7 days (rules: utils/loanCheckNews.js).
+ const practiceKey = userId ? `xd_practice_leads_${userId}` : null;
+ const [practiceReg, setPracticeRegState] = useState({});
+ useEffect(() => {
+ if (!practiceKey) return;
+ try { setPracticeRegState(JSON.parse(localStorage.getItem(practiceKey) || "{}") || {}); } catch { setPracticeRegState({}); }
+ }, [practiceKey]);
+ const setPracticeReg = (fn) => setPracticeRegState((prev) => {
+ const next = fn(prev);
+ try { if (practiceKey) localStorage.setItem(practiceKey, JSON.stringify(next)); } catch { /* storage blocked */ }
+ return next;
+ });
+ const practiceIds = useMemo(() => new Set(Object.keys(practiceReg)), [practiceReg]);
+ const statsLeads = useMemo(() => (practiceIds.size ? leads.filter((l) => !practiceIds.has(l.id)) : leads), [leads, practiceIds]);
  const [starterHidden, setStarterHidden] = useState(false);
 
  // Same bug Lite had (LITE-STARTER-1): starterHidden was component state with
@@ -3709,7 +3726,7 @@ export default function SalesmanPremium() {
  // two reasons that actually describe this pipeline.
  const followUp = followUpStatus(lead);
  const followUpOverdue = followUp.due;
- const initials = (lead.buyer_name || "?").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase();
+ const initials = ((lead.buyer_name || "").split(/\s+/).filter((w) => /^\p{L}/u.test(w)).map((w) => w[0]).slice(0, 2).join("") || "?").toUpperCase();
  // ONE heat pill: the AI score when there is one, else the rule-based heat.
  // The card used to show both, side by side, and they could disagree.
  const heatKey = lead.ai_score || leadScores[lead.id]?.score || heat.label;
@@ -3740,6 +3757,9 @@ export default function SalesmanPremium() {
  {lead.buyer_name || "—"}
  </p>
  <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
+ {practiceIds.has(lead.id) && (
+ <span title={t("salesmanPremium.leads.practiceTitle")} style={{ ...pill, color: PD.accentText }}>{t("salesmanPremium.leads.practiceBadge")}</span>
+ )}
  {leadIdsWithAddons.has(lead.id) && (
  <span title={t("salesmanPremium.leads.addonTitle")} style={{ ...pill, color: PD.textSec }}>
  <Package size={9} /> {t("salesmanPremium.leads.addonBadge")}
@@ -4826,7 +4846,7 @@ export default function SalesmanPremium() {
  applyLabel={plApp ? lc.openApp : null}
  appWord={plApp ? lc.appPill[["Approved", "Declined"].includes(plApp.status) ? plApp.status : "open"] : null}
  onStartApplication={(row) => { close(); applyOrOpen(row, pl); }}
- practice={pl.id === practiceLeadId}
+ practice={practiceIds.has(pl.id)}
  onLinkMade={pl.id === practiceLeadId ? setPracticeUrl : null}
  />
  </div>
@@ -7063,10 +7083,12 @@ export default function SalesmanPremium() {
    }).select(LEAD_SELECT).single();
    if (error || !data) { console.error("createPracticeLead:", error); toast.error(t("salesmanPremium.errors.createLead")); return null; }
    setLeads((p) => (p.some((l) => l.id === data.id) ? p : [data, ...p]));
+   setPracticeReg((r) => ({ ...r, [data.id]: Date.now() }));
    return data;
  };
  const removePracticeLead = async (leadId) => {
    if (!leadId) return;
+   setPracticeReg((r) => { const n = { ...r }; delete n[leadId]; return n; });
    setPracticeUrl(null);
    setLeads((p) => p.filter((l) => l.id !== leadId));
    setLoanChecks((p) => p.filter((c) => c.lead_id !== leadId));
@@ -7076,6 +7098,23 @@ export default function SalesmanPremium() {
    await supabase.from("salesman_notifications").delete().eq("ref_id", leadId).eq("salesman_id", userId);
    const { error } = await supabase.from("leads").update({ is_deleted: true }).eq("id", leadId);
    if (error) console.error("removePracticeLead:", error);
+ };
+ // Practice leads older than 7 days go; ones deleted by hand leave the list.
+ useEffect(() => {
+ // Only once the leads have really loaded: before that every practice lead looks "gone".
+ if (loading || leadsLoading || !practiceIds.size) return;
+ const old = new Set(expiredPractice(practiceReg));
+ old.forEach((id) => { if (leads.some((l) => l.id === id)) removePracticeLead(id); });
+ const gone = [...practiceIds].filter((id) => !old.has(id) && !leads.some((l) => l.id === id));
+ if (old.size || gone.length) setPracticeReg((r) => { const n = { ...r }; [...old, ...gone].forEach((id) => delete n[id]); return n; });
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ }, [loading, leadsLoading, leads, practiceReg]);
+ // Sending the practice link moves it New -> Contacted, the way a first message would.
+ const onPracticeSent = (leadId) => {
+ const next = practiceStageAfterSend(leads.find((l) => l.id === leadId)?.stage);
+ if (!next) return;
+ updateLeadStage(leadId, next);
+ setActiveLeadStage(next); // follow the lead, so the seller sees where it went
  };
  useEffect(() => {
  if (loading || !userId || !profile || tourStep !== null) return;
@@ -8035,7 +8074,7 @@ export default function SalesmanPremium() {
  <Suspense fallback={<TabLoadingFallback />}>
  <DashboardTab
  loanChecks={loanChecks}
- leads={practiceLeadId ? leads.filter((l) => l.id !== practiceLeadId) : leads} appointments={appointments} myListings={myListings} carStatsMap={carStatsMap}
+ leads={statsLeads} appointments={appointments} myListings={myListings} carStatsMap={carStatsMap}
  enquiries={enquiries} staleLeads={staleLeads} isReturning={isReturning}
  goal={goal} goalEditing={goalEditing} goalDraft={goalDraft} showPrevMonth={showPrevMonth}
  customers={customers} dueNudges={dueNudges} profile={profile}
@@ -8176,7 +8215,7 @@ export default function SalesmanPremium() {
  carStatsMap={carStatsMap} enquiries={enquiries} thisMonthSales={thisMonthSales}
  commission={canSeeCommission ? commission : null} soldCount={soldCount} myListings={myListings}
  channelMap={channelMap} commissionDetails={canSeeCommission ? commissionDetails : []} isMobile={isMobile}
- leads={leads} onOpenTab={switchTab} minipageStats={minipageStats}
+ leads={statsLeads} onOpenTab={switchTab} minipageStats={minipageStats}
  brokerRegs={isBroker ? brokerRegs : []}
  onBrokerReceived={handleBrokerReceived}
  onAddListing={() => { switchTab("listings"); setTimeout(() => setShowAddForm(true), 100); }}
@@ -8285,10 +8324,10 @@ export default function SalesmanPremium() {
  <MotionPosterNews userId={userId} profile={profile} isPremium onShowMe={showMotionPoster} onOpenChange={setPosterNewsOpen}
  blocked={tourStep !== null || activeTab !== "listings" || introBlocked || lookNewsOpen || loanNewsOpen} />
  <LoanCheckNews userId={userId} profile={profile} isPremium={isPremium} isLinked={isLinked} isMobile={isMobile}
- activeTab={activeTab} mobileNavOpen={mobileNavOpen} leadsReady={!loading} leads={leads} loanChecks={loanChecks}
+ activeTab={activeTab} mobileNavOpen={mobileNavOpen} leadsReady={!loading && !leadsLoading} leads={leads} loanChecks={loanChecks}
  myListings={myListings} drawerLeadId={drawerLeadId} practiceUrl={practiceUrl}
- onOpenChange={setLoanNewsOpen} onPracticeLead={setPracticeLeadId}
- createPracticeLead={createPracticeLead} removePracticeLead={removePracticeLead}
+ onOpenChange={setLoanNewsOpen} onPracticeLead={setPracticeLeadId} onPracticeSent={onPracticeSent}
+ createPracticeLead={createPracticeLead}
  openLead={(id) => { switchTab("leads"); setDrawerLeadId(id); }} goLeads={() => switchTab("leads")}
  blocked={tourStep !== null || !profile?.onboarding_tour_done || activeTab !== "dashboard" || introBlocked || lookNewsOpen || posterNewsOpen || !!firstSale} />
  {posterGuide && activeTab === "listings" && <MotionPosterGuide onClose={() => setPosterGuide(false)} />}

@@ -35,7 +35,7 @@ eq(isPageRequest('GET', '/api/wa'), false, 'never an API call');
 
 // Every route in App.jsx is sorted: Drevo-only, or kept on purpose. A new route fails here until placed.
 const KEEP = new Set(['', 'cars', 'stories', 'your-story', 'calculator', 'compare', 'account', 'saved', 'auth', 'reset-password',
-  'unsubscribe', 'loan', 'deal', 'showroom', 'new-cars', 'used-cars', ':dealerSlug', '*']);
+  'unsubscribe', 'loan', 'semak-loan', 'deal', 'showroom', 'new-cars', 'used-cars', ':dealerSlug', '*']);
 const app = fs.readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
 const segs = new Set([...app.matchAll(/<Route path="([^"]+)"/g)].map((m) => m[1].split('/')[1] ?? m[1]));
 for (const s of segs) {

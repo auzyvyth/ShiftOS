@@ -1556,6 +1556,8 @@
       "srcManual": "Manual",
       "addonTitle": "This deal has a paid add-on attached",
       "addonBadge": "Add-on",
+      "practiceBadge": "Practice",
+      "practiceTitle": "Your practice lead: you are the buyer. It goes by itself after 7 days.",
       "picked": "Wants",
       "loanOk": "Loan ok",
       "loanNo": "Loan no",
