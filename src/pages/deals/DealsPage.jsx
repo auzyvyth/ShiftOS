@@ -411,9 +411,8 @@ function BannerCars({ cars }) {
         const slot = ((k - i + 1) % n + n) % n - 1;
         return <img key={c.photo} data-slot={Math.min(slot, 3)} className={`dl-cut${slot === n - 2 && n > 2 ? " dl-wrap-jump" : ""}`} src={cdnImg(c.photo, 900, 80)} alt="" aria-hidden={slot !== 0} />;
       })}
-      <Link key={i} to={cur.to} className={`dl-rot-tag${cur.from ? " has-price" : ""}`}>
-        <span>{cur.label}{cur.from ? <b>from {rm(cur.from)}</b> : null}</span><ChevronRight size={14} />
-      </Link>
+      <Link key={i} to={cur.to} className="dl-rot-tag">{cur.label} <ChevronRight size={14} /></Link>
+      {cur.from ? <span key={`p${i}`} className="dl-rot-price">from <b>{rm(cur.from)}</b></span> : null}
     </div>
   );
 }
@@ -519,7 +518,7 @@ const CSS = `
   @keyframes dlBanBack { to { transform: scale(.93) translateY(18px); opacity: .45; } }
   @keyframes dlBanDim { to { background-color: rgba(8,12,20,.45); } }
   @media (prefers-reduced-motion: reduce) {
-    .dl-ban-in, .dl-ban::after, .dl-rot-tag { animation: none; } .dl-ban { transition: none; }
+    .dl-ban-in, .dl-ban::after, .dl-rot-tag, .dl-rot-price { animation: none; } .dl-ban { transition: none; }
     .dl-rot img { transition: opacity .6s ease !important; }
   }
   .dl-ban { isolation: isolate; overflow: hidden; color: #fff; background: #1d2a3a url(/deals/banner-kl-v1.jpg) 64% 30% / cover no-repeat; }
@@ -545,9 +544,8 @@ const CSS = `
   .dl-rot img[data-slot="-1"] { transform: translateX(-105%); }
   .dl-rot img.dl-wrap-jump { transition: opacity .85s ease; }
   .dl-rot-tag { position: absolute; z-index: 2; top: 2%; right: 2%; display: inline-flex; align-items: center; gap: 2px; height: 26px; padding: 0 8px 0 11px; border-radius: 999px; background: rgba(255,255,255,.92); color: #0f1115; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.18); animation: dlTagIn .4s .25s ease both; }
-  .dl-rot-tag > span { display: flex; flex-direction: column; line-height: 1.15; }
-  .dl-rot-tag.has-price { height: auto; padding: 5px 8px 6px 12px; border-radius: 12px; font-size: 11px; font-weight: 600; color: #4b5563; }
-  .dl-rot-tag b { color: #0f1115; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .dl-rot-price { position: absolute; z-index: 4; left: 0; bottom: 2%; display: inline-flex; align-items: baseline; gap: 5px; padding: 6px 11px 7px; border-radius: 10px; background: rgba(8,12,20,.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: rgba(255,255,255,.78); font-size: 12px; font-weight: 600; white-space: nowrap; pointer-events: none; animation: dlTagIn .4s .25s ease both; }
+  .dl-rot-price b { color: #fff; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
   @keyframes dlTagIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
   /* Brand page */
