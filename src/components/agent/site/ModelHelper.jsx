@@ -31,7 +31,7 @@ export default function ModelHelper({ cars, infos, firstName, hasWa, waUrlFor, o
   const cur = Math.min(step, questions.length - 1);
   const said = questions.filter((q) => a[q.id]).map((q) => `${q.q.replace(/\?$/, '')}: ${q.options.find((o) => o.id === a[q.id])?.label}`);
   return (
-    <div className="ps-card ps-help" id="ap-model-help">
+    <div className="ps-card ps-help gl-rim" id="ap-model-help">
       <div className="ps-help-l">
       <div className="ps-help-h">
         <p className="ps-lbl">Not sure which model?</p>

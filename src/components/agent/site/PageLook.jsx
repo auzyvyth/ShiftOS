@@ -38,6 +38,23 @@ export default function PageLook({ dark = false }) {
         --r-card: 16px; --r-btn: 12px; --r-chip: 9px; --ap-bg: var(--k0); --ap-surf: var(--k1);
         background: var(--k0); color: var(--t1); }
       .ap--pro * { scrollbar-color: #c8c8cc transparent; }
+      /* GLOSS (owner, 2026-12-13: "matte gloss finish but the borders are shiny", the hero's finish carried down the page).
+         ONE recipe, as tokens, so Light and Dark each get their own version and every section reads the same ones:
+         --gl-surf card, --gl-surf2 a control inside it, --gl-shadow the card's lift, --gl-rim the shiny edge (a gradient
+         drawn as a 1px ring, see .gl-rim), --gl-text glossy big type, --gl-btn the sheen laid over a button's own colour. */
+      .ap.ap--pro { --gl-surf: #ffffff; --gl-surf2: #f4f5f7; --gl-hover: #eef0f3;
+        --gl-shadow: 0 1px 2px rgba(10,10,11,.05), 0 22px 46px -24px rgba(10,10,11,.30);
+        --gl-rim: linear-gradient(160deg, #ffffff 0%, rgba(10,10,11,.08) 34%, rgba(10,10,11,.07) 70%, rgba(10,10,11,.16) 100%);
+        --gl-text: linear-gradient(180deg, #4a4e57 0%, #0a0a0b 58%, #23262c 100%);
+        --gl-btn: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.05) 50%, rgba(0,0,0,.12) 100%);
+        --gl-btn-shadow: inset 0 1px 0 rgba(255,255,255,.34), 0 12px 26px -12px rgba(var(--ap-rgb, 220,38,38), .6);
+        --gl-stage: radial-gradient(ellipse 72% 58% at 50% 40%, #ffffff 0%, #f2f3f5 52%, #e2e4e9 100%);
+        --gl-glow: rgba(var(--ap-rgb, 220,38,38), .16); --gl-refl: .16;
+        --gl-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); --gl-grain-o: .035; }
+      .ap--pro .gl-rim { position: relative; }
+      .ap--pro .gl-rim::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 3;
+        background: var(--gl-rim); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
 
 
       /* ---------- DARK (PAGE-DARK, owner 2026-11-29): the seller's one Light | Dark switch ----------
@@ -47,6 +64,12 @@ export default function PageLook({ dark = false }) {
         /* a faint light from the top in the seller's own colour, so the page is not one flat plane */
         background: radial-gradient(900px 460px at 50% -120px, rgba(var(--ap-rgb, 220,38,38), .16), rgba(var(--ap-rgb, 220,38,38), 0) 72%), var(--k0); }
       .ap--pro[data-mode="dark"] * { scrollbar-color: #3a3d44 transparent; }
+      .ap.ap--pro[data-mode="dark"] { --gl-surf: linear-gradient(180deg, #15171b 0%, #0f1013 100%); --gl-surf2: #1a1c21; --gl-hover: #1f2227;
+        --gl-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 26px 52px -22px rgba(0,0,0,.85);
+        --gl-rim: linear-gradient(160deg, rgba(255,255,255,.42) 0%, rgba(255,255,255,.09) 28%, rgba(255,255,255,.04) 62%, rgba(255,255,255,.16) 100%);
+        --gl-text: linear-gradient(180deg, #ffffff 30%, #a8a8b0 100%);
+        --gl-stage: radial-gradient(ellipse 72% 58% at 50% 40%, #2a2d33 0%, #17191d 55%, #0c0d10 100%);
+        --gl-glow: rgba(var(--ap-rgb, 220,38,38), .30); --gl-refl: .26; --gl-grain-o: .07; }
       .ap--pro[data-mode="dark"] .aph { --k0: #0a0a0b; --k1: #111113; --k2: #18181b; --line: rgba(255,255,255,.12); --line2: rgba(255,255,255,.22);
         --t1: #ffffff; --t2: rgba(255,255,255,.72); --t3: rgba(255,255,255,.5); }
       .ap--pro[data-mode="dark"] .pn { background: rgba(11,12,14,.82); }
@@ -58,7 +81,6 @@ export default function PageLook({ dark = false }) {
       .ap--pro[data-mode="dark"] .pc-range::-moz-range-track { background: rgba(255,255,255,.16); }
       .ap--pro[data-mode="dark"] .cfg { --c-line: rgba(255,255,255,.1); --c-line2: rgba(255,255,255,.2); --c-t1: #f4f5f7; --c-t2: rgba(244,245,247,.7); --c-t3: rgba(244,245,247,.48); }
       .ap--pro[data-mode="dark"] .cfg-shots button { background: var(--k1); }
-      .ap--pro[data-mode="dark"] .cfg-mark { background: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.05) 80%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke-color: color-mix(in srgb, color-mix(in srgb, rgb(var(--ap-rgb, 220,38,38)) 55%, #fff) 80%, transparent); }
       .ap--pro[data-mode="dark"] .bk-f em, .ap--pro[data-mode="dark"] .bk-ok em { color: #f87171; }
       /* Depth by tone (three layers: page, card, control), never by border alone */
       .ap--pro[data-mode="dark"] .ap-card, .ap--pro[data-mode="dark"] .ps-card, .ap--pro[data-mode="dark"] .ap-car, .ap--pro[data-mode="dark"] .pc,

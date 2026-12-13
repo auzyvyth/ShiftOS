@@ -57,11 +57,15 @@ function StageCar({ src, alt }) {
   // While the outline is being read, the same file is already downloading (one fetch, not two in a row).
   if (box === undefined) return <div className="cfg-car cfg-car--wait">{direct && <img src={measured(src)} alt="" crossOrigin="anonymous" decoding="async" style={{ display: 'none' }} />}</div>;
   if (!box) return <div className="cfg-car"><Photo src={src} alt={alt} w={1280} q={80} eager raw /></div>;
+  const crop = { width: `${(100 / box.w).toFixed(3)}%`, height: `${(100 / box.h).toFixed(3)}%`, left: `${(-box.x / box.w * 100).toFixed(3)}%`, top: `${(-box.y / box.h * 100).toFixed(3)}%` };
   return (
     <div className="cfg-fit" style={{ '--car-ar': ((box.w * box.ar) / box.h).toFixed(4), '--car-k': carSizeK((box.w * box.ar) / box.h).toFixed(4) }}>
       <span className="cfg-crop">
-        <img src={direct ? measured(src) : cdnImg(src, 1280, 80)} alt={alt} crossOrigin={direct ? 'anonymous' : undefined} decoding="async"
-          style={{ width: `${(100 / box.w).toFixed(3)}%`, height: `${(100 / box.h).toFixed(3)}%`, left: `${(-box.x / box.w * 100).toFixed(3)}%`, top: `${(-box.y / box.h * 100).toFixed(3)}%` }} />
+        <img src={direct ? measured(src) : cdnImg(src, 1280, 80)} alt={alt} crossOrigin={direct ? 'anonymous' : undefined} decoding="async" style={crop} />
+      </span>
+      {/* GLOSS: the same picture mirrored under the tyres, fading out, like a showroom floor (same file, no extra download) */}
+      <span className="cfg-crop cfg-refl" aria-hidden="true">
+        <img src={direct ? measured(src) : cdnImg(src, 1280, 80)} alt="" crossOrigin={direct ? 'anonymous' : undefined} decoding="async" style={crop} />
       </span>
     </div>
   );
@@ -91,9 +95,8 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
   const loading = !raw;
   const ask = `Hi ${firstName}, I'm looking at the ${[name, vname].filter(Boolean).join(' ')}${colour ? ` in ${colour}` : ''}${price ? ` (${rm(price)})` : ''}.\nCan you tell me the price, any promo and the stock?`;
   return (
-    <div className="cfg-build keep-alpha">
+    <div className="cfg-build gl-rim keep-alpha">
       <div className="cfg-stage">
-        <span className="cfg-mark" aria-hidden="true" style={{ '--n': Math.max(4, String(car.model || '').length) }}>{car.model}</span>
         {tag && <span className="cfg-tag">{tag}</span>}
         <StageCar key={`${car.id}:${photos[at]}`} src={photos[at]} alt={name} />
         <span className="cfg-floor" aria-hidden="true" />
@@ -214,7 +217,7 @@ function ScrollRail({ label, children }) {
     el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: calm ? 'auto' : 'smooth' });
   };
   return (
-    <div className="cfg-railwrap">
+    <div className="cfg-railwrap gl-rim">
       <div ref={ref} onScroll={measure} className="cfg-rail keep-alpha" role="group" aria-label={label}>{children}</div>
       {edge.l && <button type="button" className="cfg-arrow is-prev" onClick={() => go(-1)} aria-label="Scroll models left"><ChevronLeft size={18} /></button>}
       {edge.r && <button type="button" className="cfg-arrow is-next" onClick={() => go(1)} aria-label="Scroll models right"><ChevronRight size={18} /></button>}
@@ -361,11 +364,6 @@ function ConfigStyle() {
       .cfg-build { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--c-line); border-radius: var(--c-rc); overflow: clip; }
       .cfg-stage { position: relative; overflow: hidden; min-height: 260px; aspect-ratio: 16 / 11; display: flex; align-items: center; justify-content: center;
         background: radial-gradient(ellipse 75% 60% at 50% 40%, #ffffff 0%, #f1f1f3 55%, #e5e5e8 100%); }
-      .cfg-mark { position: absolute; left: 50%; top: 27%; translate: -50% -50%; white-space: nowrap; pointer-events: none; font-family: var(--c-head);
-        font-weight: 400; text-transform: uppercase; font-size: min(30cqw, calc(88cqw / (var(--n, 8) * .54))); line-height: 1; max-width: 94cqw; letter-spacing: .02em;
-        /* outlined in the seller's colour, filled with a fade that dies away toward the car's feet */
-        color: transparent; background: linear-gradient(180deg, rgba(10,10,11,.14) 0%, rgba(10,10,11,.03) 80%); -webkit-background-clip: text; background-clip: text;
-        -webkit-text-stroke: 1.5px rgba(var(--ap-rgb, 220,38,38), .42); paint-order: stroke fill; }
       .cfg-tag { position: absolute; left: 16px; top: 16px; z-index: 2; color: var(--c-t2); }
       .cfg-car { position: relative; z-index: 1; width: 88%; height: 78%; display: flex; align-items: center; justify-content: center; animation: cfg-in .5s cubic-bezier(.2,.7,.2,1) both; }
       .cfg-car img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 22px 24px rgba(0,0,0,.22)); }
@@ -439,6 +437,52 @@ function ConfigStyle() {
       @media (max-width: 999px) { .cfg-stage { aspect-ratio: 4 / 3; } }
       @supports (corner-shape: squircle) { .cfg-rail, .cfg-build, .cfg-shots button, .cfg-col, .cfg-col i, .cfg-skel, .cfg-v { corner-shape: squircle; } }
       @media (prefers-reduced-motion: reduce) { .cfg-car { animation: none; } .cfg-skel { animation: none; } .cfg * { transition: none !important; } }
+
+      /* ---------- GLOSS (owner, 2026-12-13): the hero's finish, in the page's Light or Dark ----------
+         Every colour here is a --gl-* token from PageLook, so Light gets a white gloss and Dark the black matte gloss.
+         .ap.ap--pro .cfg out-ranks PageLook's own Light/Dark rules for these elements. */
+      .ap.ap--pro .cfg .cfg-railwrap { border-radius: var(--c-rc); box-shadow: var(--gl-shadow); }
+      .ap.ap--pro .cfg .cfg-rail { border: none; background: var(--gl-surf); }
+      .ap.ap--pro .cfg .cfg-arrow { z-index: 4; background: linear-gradient(180deg, #ffffff 0%, #e6e7eb 100%); }
+      .ap.ap--pro .cfg .cfg-rail button:not([aria-pressed="true"]):hover, .ap.ap--pro .cfg .cfg-brands button:not([aria-pressed="true"]):hover,
+      .ap.ap--pro .cfg .cfg-v:not([aria-checked="true"]):hover { background: var(--gl-hover); }
+      /* Picked = the seller's colour with the sheen on top, never a flat slab */
+      .ap.ap--pro .cfg .cfg-rail button[aria-pressed="true"], .ap.ap--pro .cfg .cfg-brands button[aria-pressed="true"], .ap.ap--pro .cfg .cfg-v[aria-checked="true"] {
+        background: var(--gl-btn), var(--c-ink); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
+      .ap.ap--pro .cfg .cfg-v[aria-checked="true"] { box-shadow: var(--gl-btn-shadow); }
+      .ap.ap--pro .cfg .cfg-rail button[aria-pressed="true"] .cfg-rail-ph { background: radial-gradient(ellipse 70% 60% at 50% 45%, rgba(255,255,255,.26), rgba(255,255,255,0) 72%); }
+
+      .ap.ap--pro .cfg .cfg-build { border: none; background: var(--gl-surf); box-shadow: var(--gl-shadow); }
+      /* The stage: a studio sweep, a glow in the seller's colour where the car stands, a fine grain */
+      .ap.ap--pro .cfg .cfg-stage { background: radial-gradient(ellipse 46% 20% at 50% 84%, var(--gl-glow), rgba(0,0,0,0) 72%), var(--gl-stage); }
+      .ap.ap--pro .cfg .cfg-stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: var(--gl-grain); opacity: var(--gl-grain-o); }
+      .ap.ap--pro .cfg .cfg-refl { top: 100%; bottom: auto; height: 100%; filter: none; transform: scaleY(-1); opacity: var(--gl-refl);
+        -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,0) 46%); mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,0) 46%); }
+      .ap.ap--pro .cfg .cfg-shots button { background: var(--gl-surf2); border-color: var(--c-line); }
+      .ap.ap--pro .cfg .cfg-shots button[aria-pressed="true"] { border-color: var(--c-ink); box-shadow: 0 0 0 3px rgba(var(--ap-rgb, 220,38,38), .16); }
+
+      /* Big type in the build panel shines like the hero's */
+      .ap.ap--pro .cfg .cfg-name, .ap.ap--pro .cfg .cfg-rm { background: var(--gl-text); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+      .ap.ap--pro .cfg .cfg-col i { box-shadow: inset 0 0 0 1px rgba(10,10,11,.18), inset 0 10px 12px -8px rgba(255,255,255,.6); }
+      .ap.ap--pro .cfg .cfg-col[aria-checked="true"] { border-color: var(--c-ink); box-shadow: 0 0 0 3px rgba(var(--ap-rgb, 220,38,38), .16); }
+
+      /* Buttons: the hero's glossy key, and a matte twin with a shiny edge */
+      .ap.ap--pro .cfg .ps-wa { position: relative; background: var(--gl-btn), var(--ink) !important; box-shadow: var(--gl-btn-shadow) !important; }
+      .ap.ap--pro .cfg .ps-wa:hover { background: var(--gl-btn), var(--ink-2, var(--ink)) !important; }
+      .ap.ap--pro .cfg .ps-wa:active { background: linear-gradient(0deg, rgba(255,255,255,.14) 0%, rgba(0,0,0,.1) 100%), var(--ink-3, var(--ink)) !important; }
+      .ap.ap--pro .cfg .ps-ghost { position: relative; background: var(--gl-surf2); border-color: transparent; }
+      .ap.ap--pro .cfg .ps-ghost:hover { background: var(--gl-hover); }
+      .ap.ap--pro .cfg .ps-wa::before, .ap.ap--pro .cfg .ps-ghost::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
+      .ap.ap--pro .cfg .ps-wa::before { background: linear-gradient(180deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,.08) 45%, rgba(255,255,255,0) 70%, rgba(255,255,255,.14) 100%); }
+      .ap.ap--pro .cfg .ps-ghost::before { background: var(--gl-rim); }
+
+      /* "Not sure which model?" */
+      .ap.ap--pro .cfg .ps-help { border: none; background: var(--gl-surf); box-shadow: var(--gl-shadow); }
+      .ap.ap--pro .cfg .ps-help-r { border: none !important; background: var(--gl-surf2); }
+      .ap.ap--pro .cfg .ps-q-o button, .ap.ap--pro .cfg .ps-steps button { background: var(--gl-surf2); border-color: var(--c-line); }
+      .ap.ap--pro .cfg .ps-q-o button:not([aria-checked="true"]):hover, .ap.ap--pro .cfg .ps-steps button:hover:not(:disabled) { background: var(--gl-hover); }
+      .ap.ap--pro .cfg .ps-q-o button[aria-checked="true"] { background: var(--gl-btn), var(--ink); border-color: transparent; color: var(--on-ink); box-shadow: var(--gl-btn-shadow); }
     `}</style>
   );
 }
