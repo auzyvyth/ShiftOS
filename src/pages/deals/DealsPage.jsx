@@ -354,16 +354,16 @@ function FilterSheet({ need, setNeed, onClose }) {
 }
 
 /* ---------------------------------------------------------------- shared pieces */
-// The marketplace brand card's look, as a banner: the brand's colour, its emblem in a white circle.
+// Banner (owner, 2026-12-13): the owner's city photo, pre-blurred (public/deals/banner-kl-v1.jpg; a new
+// picture = a new filename), the brand emblem + name on the left, the car cut-out on the right.
 const brandPhoto = (brand) => {
   const pick = FEATURE_PHOTOS[brand];
   return pick ? pick.url || `${SUPABASE_URL}/storage/v1/object/public/car-images/${pick.path}` : null;
 };
 function Banner({ brand, title, sub, photo, flip, back, big }) {
-  const theme = FEATURE_THEMES[brand] || DEFAULT_THEME;
-  const word = theme.wordmark && LOGOS[brand];
+  const word = (FEATURE_THEMES[brand] || DEFAULT_THEME).wordmark && LOGOS[brand];
   return (
-    <section className={`dl-ban${big ? " big" : ""}${theme.light ? " light" : ""}`} style={{ "--bf2-bg": theme.bg }}>
+    <section className={`dl-ban${big ? " big" : ""}`}>
       <div className="dl-wrap dl-ban-in">
         <Link to={back} className="dl-back" aria-label="Back"><ChevronLeft size={22} /></Link>
         <span className="dl-ban-t">
@@ -469,15 +469,11 @@ const CSS = `
   .dl-promo-car { position: absolute; right: -40px; bottom: 6px; width: 58%; max-width: 420px; z-index: 1; filter: drop-shadow(0 14px 14px rgba(0,0,0,.45)); }
 
   /* Banner (screens 2 + 3) */
-  .dl-ban { position: relative; isolation: isolate; overflow: hidden; color: #fff; }
-  .dl-ban::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--bf2-bg); }
-  .dl-ban::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 70% 60% at 85% 20%, rgba(255,255,255,.22), transparent 60%), linear-gradient(180deg, transparent 55%, rgba(0,0,0,.30)); }
-  .dl-ban.light { color: #0f172a; }
-  .dl-ban.light::after { background: radial-gradient(ellipse 70% 60% at 85% 15%, rgba(255,255,255,.9), transparent 60%), linear-gradient(180deg, transparent 60%, rgba(15,23,42,.08)); }
+  .dl-ban { position: relative; isolation: isolate; overflow: hidden; color: #fff; background: #1d2a3a url(/deals/banner-kl-v1.jpg) center 62% / cover no-repeat; }
+  .dl-ban::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(8,12,20,.72) 0%, rgba(8,12,20,.42) 45%, rgba(8,12,20,.05) 75%), linear-gradient(180deg, transparent 60%, rgba(8,12,20,.35)); }
   .dl-ban-in { display: flex; align-items: center; min-height: 172px; padding-top: 50px; padding-bottom: 22px; }
   .dl-ban.big .dl-ban-in { min-height: 180px; }
   .dl-back { position: absolute; top: 10px; left: 10px; z-index: 3; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: inherit; background: rgba(255,255,255,.16); }
-  .dl-ban.light .dl-back { background: rgba(15,23,42,.08); }
   .dl-ban-t { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 6px; max-width: 54%; }
   .dl-ban-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
   .dl-ban-brand .bf2-emb { width: 46px; height: 46px; }
