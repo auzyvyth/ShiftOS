@@ -94,7 +94,7 @@ Supabase custom domain): template buttons link to our own page with `{{ .TokenHa
 
 ## CRM-FLOW-1: make a lead move 1-2-3 (owner, 2026-12-06) - NEXT, audit done, nothing built
 Full findings + fix order: `docs/CRM_FLOW_AUDIT.md`. Owner asked the next agent to work on it. One item per session.
-- [ ] #7 follow-ups: screens DONE 2026-12-11 (FOLLOWUP-1, docs/FEATURES.md). LEFT: apply `20261211b_follow_up_due_push.sql` after midnight MYT, nobody live, then run its two verify lines + `get_advisors` (security).
+- [x] #7 follow-ups: DONE 2026-12-13 (FOLLOWUP-1, docs/FEATURES.md): `20261211b_follow_up_due_push.sql` applied in release #660, verified (anon cannot run it, cron `follow-up-due-push` on :00/:15/:30/:45), get_advisors clean.
 - [ ] #2 + #3 Booking a viewing / typing a deposit moves the stage (DB trigger, not per client)
 - [ ] #5 + #4 One loan record for dealer + salesman; Won needs deposit + approved loan or cash (migration; owner calls listed in the doc)
 - [ ] #6 Drop the lead-panel JPJ box; the handover step is the one record
