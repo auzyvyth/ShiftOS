@@ -1454,7 +1454,7 @@ export default function SalesmanProfilePage() {
                   ))}
                 </div>
               ) : shownListings.length > 0 ? null : (
-                <div className="ap-card" style={{ padding: '40px 20px', textAlign: 'center', fontSize: 14, color: '#6b7280' }}>
+                <div className="ap-card ap-empty" style={{ padding: '40px 20px', textAlign: 'center', fontSize: 14, color: '#6b7280' }}>
                   No cars for sale right now.
                 </div>
               )}
