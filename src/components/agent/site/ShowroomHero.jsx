@@ -5,6 +5,7 @@ import { fromPrice } from '../../../utils/configurator';
 import { modelFacts, rm as formatRm } from '../../../utils/newCars';
 import { useNewCarInfos } from '../../newcar/NewCarListingInfo';
 import useFitText from '../../../hooks/useFitText';
+import { carSizeK } from '../../../utils/carSize';
 
 // SHOWROOM-HERO (owner, 2026-11-29): the Premium page's third hero layout (`hl=showroom`).
 // A dark band: the seller's chips, the model's name huge, ONE cut-out car on a floor, price + three facts.
@@ -25,20 +26,26 @@ function replyShort(label) {
 const pad2 = (x) => String(x).padStart(2, '0');
 
 const CSS = `
-/* Full bleed: the band runs edge to edge of the screen, its content keeps the page's width.
+/* The band runs edge to edge of the screen but its CONTENT sits in the page's own column (.ap-shell), so the
+   photo, name, car and price line up with every section below it at every width (they were 2-126px off).
+   Only the paint is full bleed: ::before (colour) and ::after (grain) reach out to the screen edges.
    MATTE-GLOSS (owner, 2026-12-13): matte black with a film grain, a graphite pool of light behind the car, the seller's
    colour glowing under it (no white beams: owner, "the lights are a little over, keep the purple ones"), and every
    control a matte surface with a thin shiny rim (.sh). */
-.ap .aph.sr { position: relative; width: 100vw; margin: 0 0 0 calc(50% - 50vw); border-radius: 0; overflow: clip; color: #fff; isolation: isolate;
-  background: radial-gradient(560px 400px at 50% 420px, #2c2c31 0%, #16161a 46%, #070708 80%, #000 100%), #000; }
-.ap .aph.sr::after { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .07; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 180px 180px; }
-.sr-wrap { position: relative; z-index: 1; max-width: 1400px; margin: 0 auto; }
+.ap .aph.sr { position: relative; margin: 0; border-radius: 0; overflow: visible; overflow-y: clip; color: #fff; isolation: isolate; background: none; }
+.ap .aph.sr::before, .ap .aph.sr::after { content: ''; position: absolute; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw); pointer-events: none; }
+.ap .aph.sr::before { z-index: -1; background: radial-gradient(560px 400px at 50% 420px, #2c2c31 0%, #16161a 46%, #070708 80%, #000 100%), #000; }
+.ap .aph.sr::after { z-index: 0; opacity: .07; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 180px 180px; }
+.sr-wrap { position: relative; z-index: 1; }
+/* Back sits on the column edge, over the photo's left edge. */
+.ap .aph.sr .ap-back { left: 0; }
+.ap .aph.sr .ap-owner { right: 0; }
 /* The shiny rim: a 1px gradient ring drawn over any matte surface, whatever its fill. The element must be positioned. */
 .sr .sh::before { content: ''; position: absolute; inset: 0; border-radius: inherit; corner-shape: inherit; padding: 1px; pointer-events: none;
   background: linear-gradient(160deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.10) 30%, rgba(255,255,255,.04) 60%, rgba(255,255,255,.30) 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
-.sr-in { display: grid; grid-template-columns: minmax(0, 1fr); padding: 60px 18px 0; }
+.sr-in { display: grid; grid-template-columns: minmax(0, 1fr); padding: 60px 0 0; container-type: inline-size; }
 .sr-text { display: contents; }
 .sr-id { order: 0; display: flex; align-items: center; gap: 16px; }
 /* Photo in a polished ring: white catching the light, the seller's colour, graphite, and a soft glow in their colour. */
@@ -46,8 +53,11 @@ const CSS = `
   background: linear-gradient(150deg, #fff 0%, var(--ap-a, #dc2626) 38%, #2a2a2e 64%, var(--ap-a, #dc2626) 100%);
   box-shadow: 0 0 22px rgba(var(--ap-rgb, 220,38,38), .35), 0 14px 30px rgba(0,0,0,.5); }
 .sr-av > img, .sr-av > i { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font: italic 900 38px/1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-style: italic; background: #15171c; color: #fff; box-shadow: 0 0 0 3px #000; }
-/* Gloss on the big words: white at the top falling to silver. Padding keeps the italic's last letter inside the paint. */
-.sr .sr-name, .sr .sr-title b, .sr-price b, .sr-tile b { background: linear-gradient(180deg, #fff 30%, #a8a8b0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .08em; }
+/* Gloss on the big words: white at the top falling to silver. background-clip:text only paints inside the box, so
+   the box gets room for the italic's last letter (right) and for g / y tails (bottom); the bottom room is taken back
+   with a negative margin, so nothing below moves. */
+.sr .sr-name, .sr .sr-title b, .sr-price b, .sr-tile b { background: linear-gradient(180deg, #fff 30%, #a8a8b0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .16em; }
+.sr .sr-title b, .sr-price b { padding-bottom: .14em; margin-bottom: -.14em; width: fit-content; max-width: 100%; box-sizing: border-box; }
 .sr .sr-name { margin: 0; font: italic 900 clamp(34px, 9.5vw, 46px)/1.04 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.02em; overflow-wrap: normal; }
 .sr .sr-name svg { display: inline-block; width: .5em; height: .5em; margin-left: .14em; vertical-align: .12em; }
 .sr-role { margin: 6px 0 0; font-size: 14px; font-weight: 500; letter-spacing: .02em; color: rgba(255,255,255,.65); }
@@ -63,6 +73,13 @@ const CSS = `
 .sr-tile b { display: block; font: italic 900 20px/1.15 var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-tile b i { font-size: 13px; font-weight: 600; }
 .sr-tile small { display: block; margin-top: 3px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* All four numbers in a narrow column ("REPLY TI..." on a small phone): two rows of two, nothing cut. The column is
+   .sr-text on desktop and .sr-in on a phone (.sr-text has no box there). */
+@container (max-width: 435px) {
+  .sr-tiles:has(.sr-tile:nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sr-tiles:has(.sr-tile:nth-child(4)) .sr-tile:nth-child(3) { border-left: 0; }
+  .sr-tiles:has(.sr-tile:nth-child(4)) .sr-tile:nth-child(n+3) { border-top: 1px solid rgba(255,255,255,.08); }
+}
 .sr-meta { order: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 4px; font-size: 14px; color: rgba(255,255,255,.62); }
 .sr-meta span { display: inline-flex; align-items: center; gap: 8px; }
 .sr-meta svg { width: 18px; height: 18px; flex: none; }
@@ -83,80 +100,122 @@ const CSS = `
   background: linear-gradient(160deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,.10) 30%, rgba(255,255,255,.04) 60%, rgba(255,255,255,.30) 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
-/* The stage: brand + model top left, the car across the middle on its own reflection, price and the arrows on one row at the foot. */
-.sr-stage { position: relative; order: 2; height: clamp(330px, 88vw, 370px); margin: 10px -18px 0; }
+/* The stage. Phone + tablet: one column in normal flow, so a long model name or the engine chip pushes the car down
+   instead of hiding under it: brand + model, the car on its reflection, the progress bar, then price + arrows.
+   CAR SIZE: --car-w is the width a long car (carSize.js REF_AR) gets; every car is drawn at the same AREA as that
+   (carSizeK, the rule the ring and the model picker use), so an SUV and a long sedan read as the same size. The car
+   box is --car-w / 2.136 tall: room for the squarest car we show (a hatchback, ~1.75) at that same area. Inside the
+   box the full width is read back from its height (100cqh * 2.136), so it is right in both layouts. */
+.sr-stage { position: relative; order: 2; margin-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr); --car-w: min(86vw, 580px); }
 .sr-glow { position: absolute; z-index: 0; left: -12%; right: -12%; bottom: 30px; height: 210px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(var(--ap-rgb, 220,38,38), .32), rgba(var(--ap-rgb, 220,38,38), 0)); }
-.sr-title { position: absolute; z-index: 1; left: 18px; top: 6px; max-width: 72%; pointer-events: none; }
+.sr-title { grid-row: 1; position: relative; z-index: 1; max-width: calc(100% - 72px); pointer-events: none; }
 .sr-title span { display: block; font-size: 12px; letter-spacing: .38em; font-weight: 700; font-style: italic; text-transform: uppercase; color: rgba(255,255,255,.78); }
 .sr .sr-title b { display: block; margin-top: 4px; font: italic 900 clamp(48px, 15vw, 72px)/.95 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.03em; overflow-wrap: anywhere; filter: drop-shadow(0 6px 24px rgba(0,0,0,.45)); }
-/* A long model name (City Hatchback) is set smaller so it never breaks mid-word under the car. */
+/* A long model name (City Hatchback) is set smaller so it never breaks mid-word. */
 .sr .sr-title b.long { font-size: clamp(36px, 10vw, 48px); }
-.sr-title em { position: relative; display: inline-flex; align-items: center; height: 26px; margin-top: 10px; padding: 0 11px; border-radius: 13px; font-style: normal; font-size: 12px; font-weight: 500; letter-spacing: .02em; color: #e4e4e7; background: rgba(255,255,255,.04); white-space: nowrap; }
-.sr-count { position: absolute; z-index: 3; top: 10px; right: 18px; font-size: 12px; font-weight: 500; letter-spacing: .06em; color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; }
+.sr-title em { position: relative; z-index: 3; display: inline-flex; align-items: center; height: 26px; margin-top: 10px; padding: 0 11px; border-radius: 13px; font-style: normal; font-size: 12px; font-weight: 500; letter-spacing: .02em; color: #e4e4e7; background: rgba(24,24,27,.85); white-space: nowrap; }
+.sr-count { position: absolute; z-index: 3; top: 4px; right: 0; font-size: 12px; font-weight: 500; letter-spacing: .06em; color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; }
 .sr-count b { color: #fff; font-weight: 600; }
-.sr-car, .sr-refl { position: absolute; left: 18px; right: 18px; top: 86px; bottom: 118px; display: flex; align-items: flex-end; justify-content: center; }
+.sr-car, .sr-refl { grid-row: 2; grid-column: 1; position: relative; height: calc(var(--car-w) / 2.136); margin-top: 14px; container-type: size; display: flex; align-items: flex-end; justify-content: center; }
 .sr-car { z-index: 2; animation: sr-in .5s ease both; }
-.sr-car svg, .sr-car img, .sr-refl svg, .sr-refl img { width: 100%; height: 100%; display: block; overflow: hidden; }
+/* Under the engine chip the car can sit closer: the chip is short, the name's g / y tails are not. */
+.sr-title:has(em) ~ .sr-car, .sr-title:has(em) ~ .sr-refl { margin-top: 6px; }
+.sr-car svg, .sr-refl svg { flex: none; display: block; overflow: hidden; aspect-ratio: var(--ar, 2); height: auto;
+  width: min(calc(var(--k, 1) * min(100cqw, 100cqh * 2.136)), calc(100cqh * var(--ar, 2))); }
+.sr-car img, .sr-refl img { width: 100%; height: 100%; display: block; object-fit: contain; object-position: 50% 100%; }
 .sr-car svg, .sr-car img { filter: drop-shadow(0 18px 18px rgba(0,0,0,.55)); }
-.sr-car img, .sr-refl img { object-fit: contain; object-position: 50% 100%; }
 /* The floor reflection: the same cut-out flipped under the tyres, fading out within a third of its height. */
 .sr-refl { z-index: 1; pointer-events: none; transform: translateY(100%) scaleY(-1); opacity: .26; animation: sr-fade .5s ease both;
   -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,0) 30%); mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,0) 30%); }
 @keyframes sr-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 @keyframes sr-fade { from { opacity: 0; } to { opacity: .26; } }
 @media (prefers-reduced-motion: reduce) { .sr-car, .sr-refl { animation: none; } }
-.sr-floor { position: absolute; z-index: 1; left: 12%; right: 10%; bottom: 108px; height: 22px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.85), rgba(0,0,0,0)); }
+.sr-floor { grid-row: 2; grid-column: 1; position: relative; z-index: 1; align-self: end; height: 22px; margin: 0 10% -11px 12%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.85), rgba(0,0,0,0)); }
 .sr-arrow { position: absolute; z-index: 3; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(14,14,16,.72); color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
-.sr-arrow.p { right: 70px; } .sr-arrow.n { right: 18px; }
+.sr-arrow.p { right: 52px; } .sr-arrow.n { right: 0; }
 .sr-arrow.n { background: linear-gradient(180deg, #fff 0%, #d6d6db 100%); color: #0a0a0b; box-shadow: inset 0 -2px 4px rgba(0,0,0,.12), 0 6px 20px rgba(255,255,255,.12); }
 .sr-arrow.n::before { display: none; }
 /* Progress bar in place of dots: one segment per model, the shown one lit. Each segment is a real button. */
-.sr-seg { position: absolute; z-index: 3; left: 18px; right: 18px; bottom: 74px; display: flex; gap: 4px; }
+.sr-seg { grid-row: 3; position: relative; z-index: 3; margin-top: 24px; display: flex; gap: 4px; }
 .sr-seg button { position: relative; flex: 1; min-width: 0; height: 20px; padding: 0; border: 0; background: none; cursor: pointer; }
 .sr-seg button::after { content: ''; position: absolute; left: 0; right: 0; top: 9px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.18); }
 .sr-seg button[aria-current="true"]::after { background: #fff; box-shadow: 0 0 8px rgba(255,255,255,.6); }
-.sr-price { position: absolute; z-index: 3; left: 18px; bottom: 12px; }
+.sr-price { grid-row: 4; position: relative; z-index: 3; justify-self: start; max-width: calc(100% - 112px); margin: 8px 0 12px; }
+.sr-car + .sr-price { margin-top: 32px; }
 .sr-price small { display: block; font-size: 13px; font-style: italic; color: rgba(255,255,255,.62); }
-.sr-price b { display: block; font: italic 900 clamp(28px, 8vw, 36px)/1.1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-variant-numeric: tabular-nums; }
+.sr-price b { display: block; font: italic 900 clamp(28px, 8vw, 36px)/1.1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sr-facts { display: none; }
-.sr-tabs { display: flex; margin: 18px 0 0; padding: 0 18px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid rgba(255,255,255,.1); }
+.sr-tabs { display: flex; margin: 18px 0 0; padding: 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid rgba(255,255,255,.1); }
 .sr-tabs::-webkit-scrollbar { display: none; }
 .sr-tabs button { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; height: 50px; padding: 0 16px; border: 0; background: transparent; color: rgba(255,255,255,.85); font: 500 14px inherit; font-family: inherit; cursor: pointer; position: relative; }
 .sr-tabs button em { font-style: normal; font-size: 12px; color: rgba(255,255,255,.55); }
 .sr-tabs button[aria-pressed="true"] { color: #fff; font-weight: 600; }
 .sr-tabs button[aria-pressed="true"]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--ap-a, #dc2626); }
-@media (min-width: 900px) {
-  .ap .aph.sr { background: radial-gradient(820px 540px at 70% 52%, #2c2c31 0%, #16161a 46%, #070708 80%, #000 100%), #000; }
-  .sr-in { grid-template-columns: minmax(0, 500px) minmax(0, 1fr); column-gap: 24px; padding: 52px 54px 0; min-height: 480px; align-items: center; }
-  .sr-av { width: 128px; height: 128px; } .sr-av > i { font-size: 52px; }
+/* Tablet, and "desktop site" on a phone (~980px): still one column, every part a step up, and the stats + buttons
+   capped so they do not stretch across a wide screen. */
+@media (min-width: 600px) {
+  .sr-tiles, .sr-cta { max-width: 560px; }
+  .sr-sl { display: inline; } .sr-save { width: auto; padding: 0 22px; }
+  .sr-title span { font-size: 14px; }
+  .sr .sr-title b { font-size: clamp(72px, 9vw, 88px); }
+  .sr .sr-title b.long { font-size: clamp(48px, 6vw, 60px); }
+  .sr-title em { height: 28px; padding: 0 12px; border-radius: 14px; font-size: 13px; }
+  .sr-count { font-size: 13px; }
+  .sr-price { max-width: calc(100% - 124px); }
+  .sr-price small { font-size: 15px; } .sr-price b { font-size: 44px; }
+  .sr-arrow { width: 48px; height: 48px; bottom: 14px; } .sr-arrow.p { right: 58px; }
+}
+@media (min-width: 768px) {
+  .sr-av { width: 112px; height: 112px; } .sr-av > i { font-size: 46px; }
+  .sr-id { gap: 20px; }
+  .sr .sr-name { font-size: clamp(46px, 5.6vw, 56px); }
+  .sr-role { font-size: 15px; }
+}
+/* Desktop: the seller on the left, the stage on the right. The car is centred in the stage with the big name behind
+   it; the progress bar under the car; price, spec facts and arrows on one row at the foot. The stage's height follows
+   its width (container units of .sr-in), so the car keeps the same share of the screen from 1024px to a wide monitor. */
+@media (min-width: 1024px) {
+  .ap .aph.sr::before { background: radial-gradient(820px 540px at 70% 52%, #2c2c31 0%, #16161a 46%, #070708 80%, #000 100%), #000; }
+  .sr-in { container-type: inline-size; grid-template-columns: clamp(380px, 34vw, 500px) minmax(0, 1fr); column-gap: 32px; padding: 52px 0 0; align-items: center; }
+  .sr-av { width: clamp(104px, 9vw, 128px); height: clamp(104px, 9vw, 128px); } .sr-av > i { font-size: clamp(42px, 3.6vw, 52px); }
   .sr-id { gap: 22px; }
   .sr .sr-name { font-size: clamp(46px, 4.4vw, 64px); }
-  .sr-role { font-size: 15px; }
+  .sr-tiles, .sr-cta { max-width: none; }
   .sr-tile { padding: 14px 18px; } .sr-tile b { font-size: 22px; }
   .sr-meta { margin-top: 22px; font-size: 15px; }
   .sr-cta { margin-top: 28px; } .sr-cta .ap-btn { font-size: 18px; height: 58px; max-width: 320px; } .sr-save { height: 58px; font-size: 18px; }
-  .sr-sl { display: inline; } .sr-save { width: auto; padding: 0 22px; }
-  .sr-text { display: block; grid-column: 1; grid-row: 1; }
+  .sr-text { display: block; grid-column: 1; grid-row: 1; container-type: inline-size; }
   .sr-tiles, .sr-meta, .sr-cta { order: 0; }
   .sr-tiles { margin-top: 28px; }
-  .sr-stage { order: 0; grid-column: 2; grid-row: 1; height: 480px; margin: 0; }
-  .sr-glow { left: 8%; right: -14%; bottom: 10px; height: 320px; }
-  .sr-title { left: 4px; top: 14px; } .sr-title em { margin-top: 22px; height: 30px; padding: 0 13px; border-radius: 15px; font-size: 14px; } .sr-title span { font-size: 18px; }
+  .sr-stage { display: block; order: 0; grid-column: 2; grid-row: 1; margin: 0;
+    --car-w: min((100cqw - clamp(380px, 34vw, 500px) - 32px) * .84, 46vw, 720px);
+    height: calc(var(--car-w) / 2.136 + 210px); }
+  .sr-glow { left: 12%; right: -4%; bottom: 60px; height: 320px; }
+  /* No z-index on the title: the name goes behind the car (the look), the engine chip stays in front of it. */
+  .sr-title { position: absolute; z-index: auto; left: 0; top: 14px; max-width: calc(100% - 90px); }
+  .sr-title span, .sr .sr-title b { position: relative; z-index: 1; }
+  .sr-title span { font-size: 18px; }
+  .sr-title em { margin-top: 22px; height: 30px; padding: 0 13px; border-radius: 15px; font-size: 14px; }
   .sr .sr-title b { font-size: clamp(84px, 8vw, 124px); }
   .sr .sr-title b.long { font-size: clamp(52px, 4.6vw, 72px); }
   .sr-count { top: 22px; right: 0; font-size: 14px; }
-  .sr-car, .sr-refl { inset: 78px 20px 82px 170px; }
-  .sr-floor { bottom: 72px; left: 26%; right: 6%; }
-  .sr-arrow { bottom: auto; top: 50%; width: 52px; height: 52px; } .sr-arrow.p { left: 0; right: auto; } .sr-arrow.n { right: -44px; }
-  .sr-seg { left: 34%; right: 10%; bottom: 74px; }
-  .sr-price { left: 4px; bottom: 6px; } .sr-price small { font-size: 19px; } .sr-price b { font-size: 52px; }
-  .sr-facts { display: flex; position: absolute; z-index: 3; right: 6px; bottom: 8px; }
-  .sr-facts div { padding: 0 30px; text-align: center; border-left: 1px solid rgba(255,255,255,.1); }
+  /* The car box: 78px from the top (under the brand line, over the name), 132px from the bottom (bar + price row),
+     and 16% in from the left so the engine chip under the name keeps its corner. */
+  .sr-car, .sr-refl { position: absolute; top: 78px; bottom: 132px; left: 16%; right: 0; height: auto; margin: 0; }
+  .sr-floor { position: absolute; bottom: 121px; left: 28%; right: 8%; margin: 0; }
+  .sr-seg { position: absolute; left: 0; right: 0; bottom: 96px; margin: 0; }
+  .sr-price { position: absolute; left: 0; bottom: 6px; margin: 0; max-width: none; }
+  .sr-price small { font-size: 19px; } .sr-price b { font-size: clamp(40px, 3.4vw, 52px); }
+  .sr-arrow { width: 52px; height: 52px; bottom: 16px; } .sr-arrow.p { right: 62px; }
+  .sr-facts { position: absolute; z-index: 3; right: 138px; bottom: 16px; }
+  .sr-facts div { padding: 0 20px; text-align: center; border-left: 1px solid rgba(255,255,255,.1); }
   .sr-facts div:first-child { border-left: 0; }
-  .sr-facts b { display: block; font-size: 18px; font-weight: 600; }
-  .sr-facts span { display: block; margin-top: 6px; font-size: 16px; color: rgba(255,255,255,.62); }
-  .sr-tabs { margin: 36px 54px 0; padding: 0; } .sr-tabs button { flex: 1; justify-content: center; font-size: 16px; }
+  .sr-facts b { display: block; font-size: 17px; font-weight: 600; }
+  .sr-facts span { display: block; margin-top: 4px; font-size: 14px; color: rgba(255,255,255,.62); }
+  .sr-tabs { margin: 36px 0 0; } .sr-tabs button { flex: 1; justify-content: center; font-size: 16px; }
 }
+/* The three spec facts sit between the price and the arrows only where all three fit on one row. */
+@media (min-width: 1366px) { .sr-facts { display: flex; } }
 `;
 
 export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon, firstName, sellerKind, isVerified, soldCount, forSale, reviews, replyLabel, place, socials, socialIcons, types, pickedType, onPickType, shareCopied, onShare }) {
@@ -192,6 +251,9 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
   const initial = (profile.full_name || 'A')[0].toUpperCase();
   // One word stays on one line and shrinks; two or more wrap at spaces, at most 2 lines (useFitText).
   const nameRef = useFitText(profile.full_name);
+  // CAR-SIZE: the car's own shape (width / height of its outline) and its share of the full width (same area rule).
+  const carAr = car?.box ? (car.box.w * car.box.ar) / Math.max(0.0001, car.box.h) : 2;
+  const carVars = { '--ar': carAr.toFixed(4), '--k': carSizeK(carAr).toFixed(4) };
   // The car art, drawn twice: the car, and its reflection on the floor (hidden from screen readers).
   const art = (c, shown) => (c.box
     ? (
@@ -250,8 +312,8 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
             <div className="sr-floor" aria-hidden="true" />
             {/* The photo is cropped to the car's own outline (the same box the Car ring uses), so the box's front edge and
                 tyre line ARE the car's: the insets put them exactly where the design wants them. */}
-            <div className="sr-refl" key={`r${car.id}`}>{art(car, false)}</div>
-            <div className="sr-car" key={car.id}>{art(car, true)}</div>
+            <div className="sr-refl" key={`r${car.id}`} style={carVars}>{art(car, false)}</div>
+            <div className="sr-car" key={car.id} style={carVars}>{art(car, true)}</div>
             {n > 1 && (
               <>
                 <div className="sr-seg">{list.map((c, i) => <button key={c.id} type="button" aria-label={`${c.brand} ${c.model}`} aria-current={i === at} onClick={() => setIdx(i)} />)}</div>
