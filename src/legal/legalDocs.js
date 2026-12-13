@@ -11,7 +11,7 @@ export const LEGAL_META = {
   operator: "ShiftOS (operated by Airy, sole proprietor)",
   brand: "ShiftOS / drevo.my",
   website: "https://drevo.my",
-  email: "legal@xdrive.my",
+  email: "legal@drevo.my",
   effectiveDate: "13 November 2026",
   // Privacy Policy last changed (fuller provider list, buyer data, BM version).
   privacyUpdated: "13 November 2026",
@@ -29,7 +29,7 @@ export const TERMS = {
       "To access the dealer dashboard you must register and provide accurate, complete information. You agree to: provide truthful registration information including your name, IC number, and business details; maintain the security of your login credentials and not share them with unauthorised persons; notify us immediately of any unauthorised access; ensure your use complies with all applicable Malaysian laws and regulations. We reserve the right to suspend or terminate accounts that provide false information or violate these Terms.",
     ] },
     { h: "3. SUBSCRIPTION PLANS AND PAYMENT", p: [
-      "Salesman Lite: Free (limited features, subject to fair use). Salesman Premium: RM 35/month. Dealer Starter: RM 299/month. Dealer Growth: RM 599/month. Dealer Pro: RM 1,199/month. Dealer Group: RM 2,999/month. All prices are in MYR and exclusive of applicable taxes. New dealer accounts receive a 14-day free trial with full platform access. No payment information is required during the trial. Subscriptions are billed monthly in advance. You may cancel at any time by contacting legal@xdrive.my. Cancellation takes effect at the end of the current billing period. No refunds for partial months. If you pay twice or pay by mistake, we refund the extra payment in full: email legal@xdrive.my within 30 days of paying. Data remains accessible for 30 days after cancellation before deletion.",
+      "Salesman Lite: Free (limited features, subject to fair use). Salesman Premium: RM 35/month. Dealer Starter: RM 299/month. Dealer Growth: RM 599/month. Dealer Pro: RM 1,199/month. Dealer Group: RM 2,999/month. All prices are in MYR and exclusive of applicable taxes. New dealer accounts receive a 14-day free trial with full platform access. No payment information is required during the trial. Subscriptions are billed monthly in advance. You may cancel at any time by contacting legal@drevo.my. Cancellation takes effect at the end of the current billing period. No refunds for partial months. If you pay twice or pay by mistake, we refund the extra payment in full: email legal@drevo.my within 30 days of paying. Data remains accessible for 30 days after cancellation before deletion.",
     ] },
     { h: "4. ACCEPTABLE USE", p: [
       "You agree not to: upload fraudulent, stolen, or non-existent vehicle listings; misrepresent vehicle condition, mileage, ownership history, or specifications; collect or process customer data without appropriate consent; violate any applicable Malaysian law including the Road Transport Act 1987, Consumer Protection Act 1999, or PDPA 2010; attempt to circumvent, reverse engineer, or compromise the Platform's security; use the Platform to harass, defraud, or deceive any person; upload defamatory, obscene, or intellectual-property-infringing content. Violation may result in immediate account suspension without refund.",
@@ -61,7 +61,7 @@ export const TERMS = {
       "We may update these Terms from time to time with at least 14 days notice of material changes via in-app notification or email. Continued use after the effective date constitutes acceptance.",
     ] },
     { h: "13. CONTACT", p: [
-      "For questions regarding these Terms: Email: legal@xdrive.my · Website: https://drevo.my",
+      "For questions regarding these Terms: Email: legal@drevo.my · Website: https://drevo.my",
     ] },
   ],
 };
@@ -76,7 +76,7 @@ export const PRIVACY = {
     "This Privacy Policy explains how ShiftOS collects, uses, stores and protects personal data on the ShiftOS platform and the drevo.my marketplace, under the Personal Data Protection Act 2010 (PDPA) of Malaysia. A Bahasa Malaysia version is on the same page.",
   sections: [
     { h: "1. WHO WE ARE", p: [
-      "ShiftOS (operated by Airy, sole proprietor) runs the ShiftOS seller platform and the drevo.my car marketplace in Malaysia. For any privacy question, or to use your rights below, email legal@xdrive.my.",
+      "ShiftOS (operated by Airy, sole proprietor) runs the ShiftOS seller platform and the drevo.my car marketplace in Malaysia. For any privacy question, or to use your rights below, email legal@drevo.my.",
     ] },
     { h: "2. DATA WE COLLECT", p: [
       "Dealer and salesman accounts: full name, email address, phone number, IC (MyKad) number and IC photos for identity checks, dealership name, business registration number where you have one, business address, profile photo, subdomain, payment records, and platform usage data.",
@@ -104,19 +104,19 @@ export const PRIVACY = {
       "If a breach of personal data is likely to cause significant harm, we will tell the people affected and the Personal Data Protection Commissioner without undue delay, as the PDPA (as amended) requires. If the data was added by a seller, we will tell that seller too so they can meet their own obligations.",
     ] },
     { h: "9. YOUR RIGHTS", p: [
-      "You can: see the personal data we hold about you; correct it; take a copy in a common file format to another service (data portability); withdraw consent where consent is the basis; ask us to delete it, subject to legal obligations; and object to uses beyond what we told you. Dealers, independent salesmen and signed-in buyers can delete their account themselves in Settings. Anyone else can email legal@xdrive.my. We reply within 21 days.",
+      "You can: see the personal data we hold about you; correct it; take a copy in a common file format to another service (data portability); withdraw consent where consent is the basis; ask us to delete it, subject to legal obligations; and object to uses beyond what we told you. Dealers, independent salesmen and signed-in buyers can delete their account themselves in Settings. Anyone else can email legal@drevo.my. We reply within 21 days.",
     ] },
     { h: "10. COOKIES AND DEVICE STORAGE", p: [
       "We do not use advertising cookies. We store a few things on your device: your login session, your cookie choice, your language, cars you saved, and, if you ask us to, your name and phone for your next enquiry. Seller dashboards keep a copy of their data on the device so they open quickly; it is cleared when you log out. Our own page-view and button counts run only if you allow \"Analytics\" in Cookie settings (link in the site footer). Vercel's visit counter does not use cookies or identify you.",
     ] },
     { h: "11. CHILDREN", p: [
-      "Drevo is for adults. Buyer accounts require you to confirm you are 18 or older, and seller accounts require an IC. We do not knowingly collect data from anyone under 18; if you think we have, email legal@xdrive.my and we will delete it.",
+      "Drevo is for adults. Buyer accounts require you to confirm you are 18 or older, and seller accounts require an IC. We do not knowingly collect data from anyone under 18; if you think we have, email legal@drevo.my and we will delete it.",
     ] },
     { h: "12. CHANGES TO THIS POLICY", p: [
       "We will tell registered sellers about material changes by in-app notice or email at least 14 days before they take effect. The date at the top shows the latest version.",
     ] },
     { h: "13. CONTACT", p: [
-      "Questions, requests or complaints: legal@xdrive.my · https://drevo.my",
+      "Questions, requests or complaints: legal@drevo.my · https://drevo.my",
     ] },
   ],
 };
@@ -127,7 +127,7 @@ export const PRIVACY_MS = {
     "Polisi Privasi ini menerangkan cara ShiftOS mengumpul, menggunakan, menyimpan dan melindungi data peribadi di platform ShiftOS dan pasaran drevo.my, di bawah Akta Perlindungan Data Peribadi 2010 (PDPA) Malaysia. Versi Bahasa Inggeris ada di halaman yang sama.",
   sections: [
     { h: "1. SIAPA KAMI", p: [
-      "ShiftOS (dikendalikan oleh Airy, pemilik tunggal) mengendalikan platform penjual ShiftOS dan pasaran kereta drevo.my di Malaysia. Untuk sebarang soalan privasi, atau untuk menggunakan hak anda di bawah, e-mel legal@xdrive.my.",
+      "ShiftOS (dikendalikan oleh Airy, pemilik tunggal) mengendalikan platform penjual ShiftOS dan pasaran kereta drevo.my di Malaysia. Untuk sebarang soalan privasi, atau untuk menggunakan hak anda di bawah, e-mel legal@drevo.my.",
     ] },
     { h: "2. DATA YANG KAMI KUMPUL", p: [
       "Akaun pengedar dan jurujual: nama penuh, alamat e-mel, nombor telefon, nombor IC (MyKad) dan gambar IC untuk semakan identiti, nama syarikat, nombor pendaftaran perniagaan jika ada, alamat perniagaan, gambar profil, subdomain, rekod bayaran, dan data penggunaan platform.",
@@ -155,19 +155,19 @@ export const PRIVACY_MS = {
       "Jika berlaku pelanggaran data peribadi yang mungkin menyebabkan kemudaratan ketara, kami akan memaklumkan orang yang terjejas dan Pesuruhjaya Perlindungan Data Peribadi tanpa kelewatan yang tidak wajar, seperti yang dikehendaki oleh PDPA (sebagaimana dipinda). Jika data itu ditambah oleh penjual, kami akan memaklumkan penjual itu juga supaya mereka boleh memenuhi kewajipan mereka sendiri.",
     ] },
     { h: "9. HAK ANDA", p: [
-      "Anda boleh: melihat data peribadi anda yang kami simpan; membetulkannya; mengambil salinan dalam format fail biasa untuk dibawa ke perkhidmatan lain (kemudahalihan data); menarik balik persetujuan jika persetujuan ialah asasnya; meminta kami memadamnya, tertakluk kepada kewajipan undang-undang; dan membantah penggunaan di luar apa yang kami maklumkan. Pengedar, jurujual bebas dan pembeli yang log masuk boleh memadam akaun sendiri di Tetapan. Orang lain boleh e-mel legal@xdrive.my. Kami membalas dalam masa 21 hari.",
+      "Anda boleh: melihat data peribadi anda yang kami simpan; membetulkannya; mengambil salinan dalam format fail biasa untuk dibawa ke perkhidmatan lain (kemudahalihan data); menarik balik persetujuan jika persetujuan ialah asasnya; meminta kami memadamnya, tertakluk kepada kewajipan undang-undang; dan membantah penggunaan di luar apa yang kami maklumkan. Pengedar, jurujual bebas dan pembeli yang log masuk boleh memadam akaun sendiri di Tetapan. Orang lain boleh e-mel legal@drevo.my. Kami membalas dalam masa 21 hari.",
     ] },
     { h: "10. KUKI DAN STORAN PERANTI", p: [
       "Kami tidak menggunakan kuki pengiklanan. Kami menyimpan beberapa perkara pada peranti anda: sesi log masuk, pilihan kuki anda, bahasa anda, kereta yang anda simpan, dan, jika anda minta, nama dan telefon anda untuk pertanyaan seterusnya. Papan pemuka penjual menyimpan salinan data mereka pada peranti supaya cepat dibuka; ia dipadam apabila anda log keluar. Kiraan paparan halaman dan butang kami sendiri hanya berjalan jika anda membenarkan \"Analytics\" dalam Cookie settings (pautan di bahagian bawah laman). Pengira lawatan Vercel tidak menggunakan kuki dan tidak mengenal pasti anda.",
     ] },
     { h: "11. KANAK-KANAK", p: [
-      "Drevo untuk orang dewasa. Akaun pembeli memerlukan anda mengesahkan umur 18 tahun ke atas, dan akaun penjual memerlukan IC. Kami tidak sengaja mengumpul data daripada sesiapa di bawah 18 tahun; jika anda fikir kami telah berbuat demikian, e-mel legal@xdrive.my dan kami akan memadamnya.",
+      "Drevo untuk orang dewasa. Akaun pembeli memerlukan anda mengesahkan umur 18 tahun ke atas, dan akaun penjual memerlukan IC. Kami tidak sengaja mengumpul data daripada sesiapa di bawah 18 tahun; jika anda fikir kami telah berbuat demikian, e-mel legal@drevo.my dan kami akan memadamnya.",
     ] },
     { h: "12. PERUBAHAN POLISI INI", p: [
       "Kami akan memaklumkan penjual berdaftar tentang perubahan penting melalui notis dalam aplikasi atau e-mel sekurang-kurangnya 14 hari sebelum ia berkuat kuasa. Tarikh di bahagian atas menunjukkan versi terkini.",
     ] },
     { h: "13. HUBUNGI KAMI", p: [
-      "Soalan, permintaan atau aduan: legal@xdrive.my · https://drevo.my",
+      "Soalan, permintaan atau aduan: legal@drevo.my · https://drevo.my",
     ] },
   ],
 };
@@ -205,7 +205,7 @@ export const DPA = {
       "This DPA is governed by the laws of Malaysia. Any disputes shall be subject to the jurisdiction of the Malaysian courts.",
     ] },
     { h: "10. CONTACT FOR DATA PROTECTION MATTERS", p: [
-      "For any data protection queries or to exercise rights under this DPA, contact ShiftOS at legal@xdrive.my.",
+      "For any data protection queries or to exercise rights under this DPA, contact ShiftOS at legal@drevo.my.",
     ] },
   ],
 };

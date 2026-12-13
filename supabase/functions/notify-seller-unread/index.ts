@@ -94,13 +94,13 @@ function buildHtml(name: string, items: Note[], openUrl: string, unsubUrl: strin
       </p>
       <table role="presentation" style="width:100%;border-collapse:collapse">${rows}</table>
       <p style="margin:20px 0 0">
-        <a href="${openUrl}" style="display:inline-block;padding:11px 20px;border-radius:9px;background:#dc2626;color:#fff;font:700 14px system-ui,sans-serif;text-decoration:none">Open ShiftOS to reply</a>
+        <a href="${openUrl}" style="display:inline-block;padding:11px 20px;border-radius:9px;background:#dc2626;color:#fff;font:700 14px system-ui,sans-serif;text-decoration:none">Open DrevoOS to reply</a>
       </p>
       <p style="margin:18px 0 0;font:400 12px system-ui,sans-serif;color:#6b7280;line-height:1.6">
         Tip: turn on notifications in the app so these reach your phone straight away.
       </p>
       <p style="margin:22px 0 0;font:400 11px system-ui,sans-serif;color:#9ca3af;line-height:1.6">
-        You're getting this because a lead on your ShiftOS account went unseen.
+        You're getting this because a lead on your DrevoOS account went unseen.
         <a href="${unsubUrl}" style="color:#9ca3af">Turn these emails off</a>.
       </p>
     </td></tr>
@@ -122,7 +122,7 @@ async function sendEmail(to: string, subject: string, html: string) {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: 'ShiftOS <alerts@xdrive.my>', to, subject, html }),
+    body: JSON.stringify({ from: 'DrevoOS <alerts@drevo.my>', to, subject, html }),
   });
   if (!res.ok) throw new Error(`resend ${res.status}: ${await res.text()}`);
 }
@@ -237,7 +237,7 @@ Deno.serve(async (req) => {
       const name = p.full_name || p.dealership || 'there';
       const subject = list.length === 1
         ? `${LABEL[list[0].type] ?? 'Lead'}: ${list[0].title}`.slice(0, 120)
-        : `${list.length} buyers are waiting on ShiftOS`;
+        : `${list.length} buyers are waiting on DrevoOS`;
       try {
         await sendEmail(p.email, subject, buildHtml(name, list, openUrl, unsubUrl));
         sent++;

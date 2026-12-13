@@ -1688,7 +1688,7 @@ export default function DashboardPage() {
                 <span style={{ fontSize: 10, fontWeight: 700, color: '#111827', background: '#F1F3F5', borderRadius: 4, padding: '1px 5px' }}>{planCfg.label}</span>
               </div>
               {nextPlanCfg && (
-                <a href="mailto:support@xdrive.my?subject=Upgrade Plan" style={{ display: 'block', textAlign: 'center', marginTop: 6, fontSize: 10, fontWeight: 600, color: '#DC2626', textDecoration: 'none' }}>
+                <a href="mailto:support@drevo.my?subject=Upgrade Plan" style={{ display: 'block', textAlign: 'center', marginTop: 6, fontSize: 10, fontWeight: 600, color: '#DC2626', textDecoration: 'none' }}>
                   Upgrade to {nextPlanCfg.label}
                 </a>
               )}

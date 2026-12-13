@@ -9,7 +9,7 @@ export const MARKETPLACE_FALLBACK = {
   // line was a claim we could not back (CPA 1999 s.10). The live text is the
   // marketplace_settings row (console > Marketplace > Settings); this is its fallback.
   brand_tagline:        'Used, recon and new cars from dealers and agents across Malaysia.',
-  support_email:        'hello@xdrive.my',
+  support_email:        'hello@drevo.my',
   support_whatsapp:     '601111521742',
   support_phone:        '+60 11-1152 1742',
   social_instagram:     'https://instagram.com/xdrive.my',

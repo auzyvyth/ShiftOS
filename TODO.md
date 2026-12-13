@@ -579,7 +579,9 @@ for another year.
   XDrive -> Drevo in copy. The 8 browser-called edge functions were redeployed with drevo.my
   CORS on 2026-11-04 (deployed code kept as-is). Still open: owner does Search Console
   Change of Address + submits https://drevo.my/sitemap.xml, Supabase Site URL + redirect
-  URLs, Google OAuth origins; emails still @xdrive.my; edge-function email links still
+  URLs, Google OAuth origins; emails moved to @drevo.my 2026-12-13 (code, legal, DB support_email,
+  notify-chat-unread v7 / notify-seller-unread v4 / notify-price-alerts v25 send from alerts@drevo.my; owner: Supabase
+  SMTP sender + Site URL, RESEND_FROM_EMAIL + SITE_URL secrets, inbound forwarding); edge-function email links still
   say xdrive.my (they 301); logo files (AI-search thread).
   DONE 2026-11-02: Vercel DNS zone on, Resend records added (DKIM, rsend, send, DMARC), owner did Supabase redirect URLs, Turnstile, Google origins, Resend. `https://drevo.my` added to `ID_TOKEN_ORIGINS` default.
   Owner, before testing on drevo.my (done, kept for reference): Supabase Auth > URL Configuration, add
