@@ -186,6 +186,7 @@ new to the database except a booking's Confirm (`appointments.status`); Keep it 
 | 15 jpj-refresh-parse | Mon 02:20 | loads it into `reg_car_month`; alerts you on failure |
 | 16 ask-viewing-outcomes | hourly :17, 01-13 | asks sellers how a past viewing went |
 | 17 notify-seller-unread | every 15 min | email sellers about unseen leads |
+| follow-up-due-push | :00/:15/:30/:45 | `notify_follow_ups_due()` (QUEUED, migration `20261211b`): a push + bell row (`follow_up_due`, ref = lead) to the seller when a follow-up date they set comes due with no contact since; only dates due in the last 35 min, one per lead per date |
 | like-digest | 04:00 daily | one push per seller: how many buyers saved their cars since the last digest (the first save on a car pushes at once, `notify_seller_on_like`) |
 | team-health-daily | 01:00 daily | `notify_team_health()`: one push per dealer when a linked salesman went inactive (14d+), never started, or has leads with no follow-up; repeats an issue at most weekly (`team_health_alerts`) |
 | ops-daily-checkup | 23:30 UTC daily (07:30 MYT) | `ops_daily_checkup()` (QUEUED, migration `20261128b`): one Telegram + phone push to the owner via `notify_ops`: failed jobs, failed server calls, app errors, DB memory hit + slowest query, new sign-ups / cars / leads, cars awaiting review. Counts only |
@@ -277,6 +278,7 @@ New since the last map: `docs/FEATURES.md` indexes the 22-29 Nov features (Assis
 | Loan / instalment numbers | `src/utils/financing.js` (the only formula) |
 | Why do two dealer screens show different numbers? | Section 8 below + `docs/DEALER_NUMBERS_AUDIT.md`; car profit = `src/utils/carPnl.js` |
 | What to fix before a loan goes to a bank (Premium) | `loan_checks` (one row per lead), `src/utils/loanReadiness.js`, `src/components/loans/LoanCheck.jsx` |
+| The buyer fills the loan check from a link (LOANCHECK-1 v2) | public page `/semak-loan/:token` (`src/pages/LoanCheckLinkPage.jsx`), `loan_check_link_create / _get / _progress / _submit` (token hashed), saved by `api/enquiry.js` `kind: loan_link`; lead card + panel `src/components/loans/LoanLinkBlocks.jsx`, rules `src/utils/loanLinkState.js`; push `loan_check_done`; 12-month purge in cron job 18 (migration `20261212a`) |
 | What a buyer can see about a seller | `get_salesman_by_slug`, `sellerWaUrl` (`src/utils/sellerWhatsApp.js`) |
 | What a Premium page shows beyond the cars (promos, handover day, buying steps, FAQ, rankings) | `profiles.page_site` via `set_my_page_site` / `get_agent_site` (`src/utils/pageSite.js`, migration `20261125b`, queued); handover photos `agent_handover_photos` via `get_agent_handover_photos` (consent stamped by the DB, migration `20261126a`, queued); a page booking goes through `api/booking.js` like a car page, on the seller's Availability (`get_booking_slots`, `src/utils/pageBooking.js`) |
 | Plans and caps | `plan_config`, `enforce_listing_cap`, `src/utils/planConfig.js` |

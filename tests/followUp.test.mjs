@@ -11,7 +11,7 @@
 // The first block is the regression that matters. If someone "optimises" this
 // helper back onto updated_at, that test is what fails.
 import {
-  followUpStatus, isLeadStale, compareFollowUp, followUpHoursFor, FOLLOW_UP_REASON,
+  followUpStatus, followUpLapsed, isLeadStale, compareFollowUp, followUpHoursFor, FOLLOW_UP_REASON,
 } from '../src/lib/leadsHelpers.js';
 
 let pass = 0;
@@ -68,17 +68,27 @@ const hoursAhead = (h) => new Date(NOW + h * 3600000).toISOString();
 
 // --- an explicit reminder --------------------------------------------------
 {
-  // Contacted an hour ago, so the stage window is nowhere near up, but the rep
-  // promised to call back at a time that has now passed.
+  // Contacted 5h ago, so the stage window (48h) is nowhere near up, but the rep
+  // promised to call back 3h ago and has not.
   const lead = {
     stage: 'negotiating',
     created_at: hoursAgo(300),
-    last_contacted_at: hoursAgo(1),
+    last_contacted_at: hoursAgo(5),
     follow_up_at: hoursAgo(3),
   };
   const s = followUpStatus(lead, NOW);
   ok(s.due, 'a lapsed reminder fires even when the stage window has not run out');
   eq(s.reason, 'reminder_due', 'and it is reported as the reminder, not as quiet');
+
+  // CRM-FLOW-1 #7: a call AFTER the date keeps the promise. It used to stay
+  // "due" forever (12 of 48 live overdue dates on 2026-12-11 were kept).
+  const kept = { ...lead, last_contacted_at: hoursAgo(1) };
+  eq(followUpStatus(kept, NOW).due, false, 'a contact after the follow-up date clears it');
+  eq(followUpLapsed(kept, NOW), false, 'followUpLapsed agrees: kept');
+  eq(followUpLapsed(lead, NOW), true, 'followUpLapsed: missed when the last contact was before the date');
+  eq(followUpLapsed({ ...lead, last_contacted_at: null }, NOW), true, 'followUpLapsed: missed when never contacted');
+  eq(followUpLapsed({ ...lead, stage: 'closed_won' }, NOW), false, 'followUpLapsed: a won lead never lapses');
+  eq(followUpLapsed({ ...lead, follow_up_at: null }, NOW), false, 'followUpLapsed: no date, nothing to miss');
 
   const future = { ...lead, follow_up_at: hoursAhead(5) };
   eq(followUpStatus(future, NOW).due, false, 'a reminder set for later does not fire early');
@@ -116,7 +126,7 @@ for (const stage of ['won', 'closed_won', 'lost', 'closed_lost']) {
 // --- ranking ---------------------------------------------------------------
 {
   const never = { stage: 'new', created_at: hoursAgo(50), last_contacted_at: null };
-  const reminder = { stage: 'negotiating', created_at: hoursAgo(50), last_contacted_at: hoursAgo(1), follow_up_at: hoursAgo(1) };
+  const reminder = { stage: 'negotiating', created_at: hoursAgo(50), last_contacted_at: hoursAgo(2), follow_up_at: hoursAgo(1) };
   const quiet = { stage: 'contacted', created_at: hoursAgo(300), last_contacted_at: hoursAgo(30) };
 
   const sorted = [quiet, reminder, never].sort((a, b) => compareFollowUp(a, b, NOW));

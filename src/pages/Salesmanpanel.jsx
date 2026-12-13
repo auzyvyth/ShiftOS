@@ -116,6 +116,7 @@ import AppLoader from "../components/AppLoader";
 import { CarSoldLine } from "../components/sold/WhoBoughtSheet";
 import { isOpenLead, offerAnotherCarMessage, CAR_SOLD_REASON } from "../utils/carBuyers";
 import { SITE_URL, loginUrl } from "../config/site";
+import { AI_FEATURES_ENABLED } from "../utils/aiFeatureFlag";
 
 // Cache namespace for this panel (keys look like `spanel_leads_<uid>`).
 const PANEL_CACHE_KEY = "spanel";
@@ -1006,7 +1007,7 @@ export default function SalesmanPanel() {
  // redactLeadsForCache in ../utils/panelCache.
  writeCache(`${PANEL_CACHE_KEY}_leads_${userId}`, redactLeadsForCache(rows));
  setLeadsLoading(false);
- if (rows.length === 0) return;
+ if (rows.length === 0 || !AI_FEATURES_ENABLED) return;
  // AI lead scoring — cached per session keyed on a signature of the leads'
  // ids + updated_at, so re-mounts/tab-switches don't re-hit the AI proxy. The
  // score only changes when a lead changes, which bumps updated_at -> new sig.
@@ -4815,6 +4816,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  }}
  >Broadcast
  </button>
+ {AI_FEATURES_ENABLED && (
  <button
  onClick={() => generateAiCaptions(car)}
  style={{
@@ -4829,6 +4831,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  }}
  >AI Caption
  </button>
+ )}
  {Array.isArray(car.images) && car.images.length > 0 && (
  <button
  onClick={() => downloadListingImages(car)}
@@ -6016,7 +6019,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  <button onClick={() => { setFollowUpModalLead(pl); setFollowUpDate(pl.follow_up_at? pl.follow_up_at.slice(0,10) : ""); }} style={{ fontSize: 12, padding: "7px 12px", borderRadius: 7, background: pl.follow_up_at? "rgba(251,191,36,0.12)" : "rgba(255,255,255,0.04)", border: pl.follow_up_at? "1px solid rgba(251,191,36,0.3)" : "1px solid rgba(255,255,255,0.08)", color: pl.follow_up_at? "#fbbf24" : "#9ca3af", cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit" }}>
  <Clock size={12} />Set reminder
  </button>
- {isPremium && (
+ {AI_FEATURES_ENABLED && isPremium && (
  <button onClick={() => rescoreLead(pl)} style={{ fontSize: 12, padding: "7px 12px", borderRadius: 7, background: "rgba(220,38,38,0.1)", border: "1px solid rgba(220,38,38,0.2)", color: "#fca5a5", cursor: "pointer", display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit" }}>
  {leadScores[pl.id]?.loading? "Scoring..." : "Re-score"}
  </button>
@@ -6111,7 +6114,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  </div>
 
  {/* AI WA Reply in drawer */}
- {isPremium && pl.buyer_name && pl.phone && (
+ {AI_FEATURES_ENABLED && isPremium && pl.buyer_name && pl.phone && (
  <div style={{ borderTop: "1px solid rgba(255,255,255,0.05)", paddingTop: 12 }}>
  <p style={{ margin: "0 0 6px", fontSize: 11, fontWeight: 600, color: "#6b7280", textTransform: "uppercase", letterSpacing: "0.06em" }}>AI WA Reply</p>
  {!aiWaReplies[pl.id]? (
@@ -6205,7 +6208,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  <button onClick={() => { const ph = (enq.buyer_phone).replace(/\D/g, ""); const msg = encodeURIComponent(`Hi ${enq.buyer_name || ""}! Thank you for your enquiry on the ${car ? `${car.brand} ${car.model}` : "kereta"}. I'm here to help — when would be a good time to chat?`); window.open(`https://wa.me/${ph.startsWith("6") ? ph : "6" + ph}?text=${msg}`, "_blank", "noopener,noreferrer"); }} style={{ fontSize: 11, fontWeight: 600, padding: "6px 10px", borderRadius: 7, background: "rgba(37,211,102,0.10)", border: "1px solid rgba(37,211,102,0.25)", color: "#4ade80", cursor: "pointer", display: "flex", alignItems: "center", gap: 5 }}><MessageCircle size={12} /> WA Reply</button>
  )}
  <button onClick={() => setOpenTemplateId(openTemplateId === enq.id ? null : enq.id)} style={{ fontSize: 11, padding: "6px 10px", borderRadius: 7, background: openTemplateId === enq.id ? "rgba(167,139,250,0.15)" : "rgba(255,255,255,0.05)", border: `1px solid ${openTemplateId === enq.id ? "rgba(167,139,250,0.4)" : "rgba(255,255,255,0.08)"}`, color: openTemplateId === enq.id ? "#c084fc" : "#6b7280", cursor: "pointer" }}>Templates</button>
- <button onClick={() => { setOpenAiReplyId(enq.id); generateAiReply(enq); }} style={{ fontSize: 11, padding: "6px 10px", borderRadius: 7, background: "rgba(168,85,247,0.1)", border: "1px solid rgba(168,85,247,0.25)", color: "#c084fc", cursor: "pointer" }}>AI Reply</button>
+ {AI_FEATURES_ENABLED && <button onClick={() => { setOpenAiReplyId(enq.id); generateAiReply(enq); }} style={{ fontSize: 11, padding: "6px 10px", borderRadius: 7, background: "rgba(168,85,247,0.1)", border: "1px solid rgba(168,85,247,0.25)", color: "#c084fc", cursor: "pointer" }}>AI Reply</button>}
  {enq.status === "new" && (
  <button onClick={async () => { await supabase.from("whatsapp_enquiries").update({ status: "responded" }).eq("id", enq.id); setEnquiries(p => p.map(e => e.id === enq.id ? { ...e, status: "responded" } : e)); }} style={{ fontSize: 11, padding: "6px 10px", borderRadius: 7, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "#6b7280", cursor: "pointer" }}>Mark Responded</button>
  )}

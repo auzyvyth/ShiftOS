@@ -15,6 +15,7 @@ import VerifyBadgePrompt from "../../components/kyc/VerifyBadgePrompt";
 import CarNextStep from "../../components/coach/CarNextStep";
 import { premiumDark as P } from "../../theme/tokens";
 import { ListingFormModal, tp } from "./shared";
+import { AI_FEATURES_ENABLED } from "../../utils/aiFeatureFlag";
 
 // Lazy-load JSZip from CDN once, only when a salesman actually downloads photos.
 let _jszipPromise = null;
@@ -529,9 +530,11 @@ export default function ListingsTab({
  <button onClick={() => { openBroadcast(car); setActionMenuCarId(null); }} style={menuItem}>
  <Megaphone size={13} /> {t("salesmanPremium.carActions.broadcast")}
  </button>
+ {AI_FEATURES_ENABLED && (
  <button onClick={() => { generateAiCaptions(car); setActionMenuCarId(null); }} style={menuItem}>
  <Sparkles size={13} /> {t("salesmanPremium.carActions.aiCaption")}
  </button>
+ )}
  {openLoanPoster && (
  <button data-tour-id="lst-poster" onClick={() => { openLoanPoster(car); setActionMenuCarId(null); }} style={menuItem}>
  <Calculator size={13} /> {t("salesmanPremium.lst.loanPoster")}

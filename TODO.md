@@ -80,7 +80,7 @@
 
 ## CRM-FLOW-1: make a lead move 1-2-3 (owner, 2026-12-06) - NEXT, audit done, nothing built
 Full findings + fix order: `docs/CRM_FLOW_AUDIT.md`. Owner asked the next agent to work on it. One item per session.
-- [ ] #7 Missed follow-ups: on "This week" + today's agenda, plus a reminder push (48 of 48 follow-up dates overdue, nothing reads them)
+- [ ] #7 follow-ups: screens DONE 2026-12-11 (FOLLOWUP-1, docs/FEATURES.md). LEFT: apply `20261211b_follow_up_due_push.sql` after midnight MYT, nobody live, then run its two verify lines + `get_advisors` (security).
 - [ ] #2 + #3 Booking a viewing / typing a deposit moves the stage (DB trigger, not per client)
 - [ ] #5 + #4 One loan record for dealer + salesman; Won needs deposit + approved loan or cash (migration; owner calls listed in the doc)
 - [ ] #6 Drop the lead-panel JPJ box; the handover step is the one record
@@ -145,6 +145,26 @@ Full state, conventions and the order of work: `docs/I18N_HANDOVER.md` (read it 
 - [ ] Owner calls: URL scheme for English SEO (`/en/...`?); reword or remove five unverified claims ("Inspected pre-owned", "Graded, verified imports", "Answers enquiries 24/7", "Verified Docs", dealer hero "Verified Listing"); separate Malay fields for the console-edited footer text.
 - [ ] Rule for every piece: text must survive long Malay (handover convention 8). Test in a browser at 375 + 1440 with a 50-character unbroken string.
 
+## DOMAIN-DROP: let xdrive.my expire (owner, 2026-12-11) - planned, nothing built
+Owner's call: do not renew xdrive.my. It collides with BMW's xDrive, and every month we keep it more old links point at it.
+**Hard rule: the domain must NOT lapse while any step marked BEFORE is open.** Whoever buys it later would otherwise
+be treated as us. Find out the expiry date first (owner) and plan the steps back from it.
+- [ ] 0. Owner: note the xdrive.my expiry date here: ______
+- [ ] 1. Owner: add drevo.my as a sending domain in Resend, add its DNS records, wait for "verified". Blocks step 2.
+- [ ] 2. BEFORE. Code: every sender and contact address on drevo.my. Senders: `notify-chat-unread`, `notify-seller-unread`,
+  `notify-price-alerts` (`alerts@xdrive.my`). Push contact fallback: `send-push`, `send-push-warm-leads` (only the contact
+  email; never touch the VAPID keys). Also `email-templates/`, `src/legal/legalDocs.js`, `public/llms.txt`. Edge functions:
+  diff the deployed version against the repo first (CLAUDE.md "Edge functions").
+- [ ] 3. BEFORE. Code: remove xdrive.my and its subdomains from every list of trusted origins/hosts: `supabase/functions/_shared/cors.ts`
+  (then redeploy every function that imports it), `lib/cors.js`, `server/index.js`, `OWN_DOMAINS` in `src/config/site.js`, and
+  the xdrive.my `redirects` in `vercel.json`. Grep for `xdrive` once more after; update CLAUDE.md lines that say "keep it renewed".
+- [ ] 4. BEFORE. Owner, in dashboards: remove xdrive.my from Supabase Auth allowed redirect URLs, Google Cloud allowed JavaScript
+  origins (+ `ID_TOKEN_ORIGINS` if listed), Vercel project domains, Cloudflare Turnstile hostnames.
+- [ ] 5. Owner: one message to sellers: "We're Drevo now. Only trust drevo.my, ignore anything from xdrive.my." Ask anyone with an
+  old xdrive.my link in their bio to swap it.
+- [ ] 6. Let it expire. Then grep the repo for `xdrive.my` and clean leftovers (copy only, no keys/routes renamed).
+Steps 2-3 ship through staging and the after-midnight release like any change.
+
 ## SECURITY-NOW: read every session (owner, 2026-11-26) - security first
 Order agreed 2026-11-26. Details live in the items named; this is the queue.
 - [ ] 1. SEC-3 finish: migration `20261126a` APPLIED 2026-11-27 00:47 MYT (verified: admin sees the 23 public
@@ -183,6 +203,7 @@ Order agreed 2026-11-26. Details live in the items named; this is the queue.
   for the platform session (`platformClient`; the existing enrol lives in dealer Settings and uses the main client), (3) owner enrols an authenticator
   app that locks with the phone's fingerprint, then (4) a migration makes `is_superadmin()` require the second step, tested on staging with a way
   back in. A true passkey (fingerprint without an app) is NOT a Supabase factor, so it would be our own server check: later, bigger, needs a staging click-through.
+- [ ] 3c. DOMAIN-DROP (owner, 2026-12-11): xdrive.my will NOT be renewed. The code must stop treating it as ours BEFORE it lapses. See DOMAIN-DROP below.
 - [ ] 4. SEC-A5 waitlist lookup via the server key, revoke from anon (see AUDIT-1021).
 - [ ] 5. SEC-9 login lock-out by email: key on IP as well (see SEC).
 - [ ] 6. Owner: revoke the old Anthropic + remove.bg keys at the provider (removed from Vercel 2026-10-28).
@@ -3329,7 +3350,10 @@ panel, Loans tab (walk-in), status row on the lead card. Tested in a headless ph
 - `20261025d_loan_checks.sql` APPLIED 2026-10-25 18:24 MYT on the owner's "apply now", nobody
   live. Verified: anon cannot read it, a salesman writes only their own rows and own leads, one
   check per lead.
-- [ ] v2: buyer fills it + uploads documents from a link (storage bucket + PDPA consent).
+- [x] v2 (2026-12-11): buyer fills it from a link (`/semak-loan/:token`), PDPA consent, result on the lead card + panel,
+  push, This week rows, 12-month purge. Migration `20261212a_loan_check_link.sql`. Not built: document UPLOAD by the buyer
+  (needs a private bucket + its own PDPA review); dealer dashboard view of loan checks (owner held it); a funnel
+  count of links sent / opened / finished (columns exist, no screen yet).
 - [ ] v3: one bank at a time in LoanDesk, decline reasons logged; counts say which bank fits.
 - Lite: a locked "Loan check before the bank: Premium" button in the lead panel opens the
   upgrade screen (owner, 2026-10-25).
