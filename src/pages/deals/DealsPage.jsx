@@ -482,7 +482,7 @@ const CSS = `
   .dl-ban-brand .bf2-word { height: 22px; }
   .dl-ban-t b { font-size: 32px; line-height: 1; font-weight: 900; letter-spacing: -.01em; }
   .dl-ban-t > small { font-size: 13.5px; line-height: 1.35; opacity: .9; }
-  .dl-ban-car { position: absolute; right: -10px; bottom: 10px; height: 64%; width: auto; max-width: 52%; object-fit: contain; z-index: 1; filter: drop-shadow(0 14px 12px rgba(0,0,0,.35)); }
+  .dl-ban-car { position: absolute; right: -34px; bottom: -6px; width: 68%; height: auto; max-height: 100%; object-fit: contain; object-position: right bottom; z-index: 1; filter: drop-shadow(0 14px 12px rgba(0,0,0,.35)); }
 
   /* Brand page */
   .dl-stats { position: relative; z-index: 4; margin-top: -14px; display: grid; grid-template-columns: 1fr 1fr 1.15fr; border-radius: 16px; background: #f2f4f7; padding: 12px 2px; }
@@ -604,7 +604,7 @@ const CSS = `
     .dl-ban-t b { font-size: 48px; }
     .dl-ban-brand .bf2-emb { width: 56px; height: 56px; }
     .dl-ban-brand .bf2-emb img { max-width: 40px; max-height: 34px; }
-    .dl-ban-car { right: 40px; height: 82%; }
+    .dl-ban-car { right: 2%; bottom: -14px; width: 46%; max-width: 680px; max-height: 118%; }
     .dl-back { left: 20px; }
     .dl-stats { max-width: 50%; }
     .dl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
