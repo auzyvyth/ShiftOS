@@ -1,0 +1,8 @@
+f/
+frames/
+qa*/
+*.npy
+score.wav
+cues.json
+*.png
+!img/*.png
