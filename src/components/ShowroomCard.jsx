@@ -224,7 +224,7 @@ export default function ShowroomCard({ car, ctaContext, inCompare = false, compa
   const waHref = big && !isSold ? sellerWaUrl({
     car: car.id, slug: getRef() || undefined,
     // WA-LINK-2: the one listing template (src/utils/drevoLink.js), link always on drevo.my.
-    text: listingMessage({ car, priceText: price ? priceText : '', link: sellerCarLink(car, getRef() || undefined) }),
+    text: listingMessage({ car, price, hidePrice: !price, link: sellerCarLink(car, getRef() || undefined), lang: i18n.language }),
   }) : null;
   const onWa = (e) => {
     e.stopPropagation();

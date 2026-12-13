@@ -35,7 +35,7 @@ is('Live presenter fixed deposit unchanged', fixed.fits.length > 0, true);
 
 is('message carries the buyer\'s choices',
   budgetMessage({ mode: 'monthly', amount: 900, depositPct: 0.1 }),
-  'My budget is about RM 900 a month, with a 10% deposit. Can we work something out?');
+  'My budget is about RM900 a month, with 10% down.');
 
 console.log(`pageBudget: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

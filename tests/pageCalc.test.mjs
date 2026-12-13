@@ -40,7 +40,7 @@ is('model card says "from"', pageCalc({ ...saga, is_model_card: true }, { nowYea
 
 // WA-LINK-2: the page puts the car (listing block) above; this is only what the buyer picked.
 const msg = calcMessage({ depositPct: 0.1, years: 7 });
-is('message carries the buyer\'s picks', msg, 'I am looking at 10% deposit over 7 years. Can you tell me more?');
+is('message carries the buyer\'s picks', msg, "I'm looking at 10% down over 7 years.");
 is('message promises nothing', /approv|guarantee|rate|RM\s?\d+\s*(a|per)\s*month/i.test(msg), false);
 
 console.log(`${pass} passed, ${fail} failed`);

@@ -1908,8 +1908,10 @@ export default function CarDetailPage() {
       name: enqName,
       car,
       variant: newCarVariant?.variant || car.variant,
-      priceText: priceHidden ? "" : `RM ${shownPrice?.toLocaleString()}`,
+      price: shownPrice,
+      hidePrice: priceHidden,
       link: enquiryCarLink(car, waRef),
+      lang: i18n.language,
     });
     // A targeted enquiry ("Chat with <agent>") must reach THAT agent, not the
     // dealer's main line that buildWaUrl would otherwise prefer. Neither number

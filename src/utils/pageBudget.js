@@ -39,15 +39,13 @@ export function pageBudget(cars, { mode = 'monthly', amount, depositPct = 0.1, n
   return { maxMonthly, fits, above };
 }
 
-const rm = (v) => `RM ${Math.round(Number(v) || 0).toLocaleString('en-MY')}`;
-
 // Facts the BUYER chose, nothing promised: no approval, no rate, no instalment quoted back as an
 // offer. The page puts the listing block (the car, price, Listing ID, link) above it (WA-LINK-2).
 export function budgetMessage({ mode, amount, depositPct }) {
-  const budget = mode === 'pay'
-    ? `My take-home pay is about ${rm(amount)} a month`
-    : `My budget is about ${rm(amount)} a month`;
+  const amt = `RM${Math.round(Number(amount) || 0).toLocaleString('en-MY')}`;
   const pct = Math.round((Number(depositPct) || 0) * 100);
-  const dep = pct > 0 ? `, with a ${pct}% deposit` : ', with no deposit';
-  return `${budget}${dep}. Can we work something out?`;
+  const dep = pct > 0 ? `, with ${pct}% down` : ', with no deposit';
+  return mode === 'pay'
+    ? `My take-home pay is about ${amt} a month${dep}.`
+    : `My budget is about ${amt} a month${dep}.`;
 }

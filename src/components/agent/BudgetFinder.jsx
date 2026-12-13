@@ -39,7 +39,7 @@ export default function BudgetFinder({ listings, hasWa, waUrlFor, onWhatsApp, ba
 
   const pickMode = (m) => { setMode(m); setAmount(''); };
   const linkFor = (car) => {
-    if (hasWa) return waUrlFor(budgetMessage({ mode, amount, depositPct }), car);
+    if (hasWa) return waUrlFor(budgetMessage({ mode, amount, depositPct }), car, { ask: 'budget' });
     return null;
   };
 

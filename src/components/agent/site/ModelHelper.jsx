@@ -79,7 +79,7 @@ export default function ModelHelper({ cars, infos, firstName, hasWa, waUrlFor, o
             <div className="ps-btns" style={{ marginTop: 12 }}>
               <button type="button" className="ps-ghost" onClick={() => onShow(res.pick.id)}>See this model</button>
               {hasWa && (
-                <a className="ps-wa" href={waUrlFor(`I answered the model questions on your page${said.length ? ` (${said.join('; ').toLowerCase()})` : ''} and it pointed me to this one. Can you tell me more?`, cars.find((c) => c.id === res.pick.id), { variant: '' })}
+                <a className="ps-wa" href={waUrlFor(said.length ? `My answers: ${said.join('; ').toLowerCase()}.` : '', cars.find((c) => c.id === res.pick.id), { ask: 'helper', variant: '' })}
                   target="_blank" rel="noopener noreferrer" onClick={() => onWhatsApp?.('model_helper', cars.find((c) => c.id === res.pick.id))}>
                   Ask {firstName} about it
                 </a>

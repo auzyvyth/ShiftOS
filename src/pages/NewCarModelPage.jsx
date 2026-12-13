@@ -11,6 +11,7 @@ import NotFoundPage from "./NotFoundPage";
 import { isSubdomain } from "../hooks/useTenant";
 import { sellerWaUrl } from "../utils/sellerWhatsApp";
 import { listingMessage, sellerCarLink, sellerPageLink } from "../utils/drevoLink";
+import i18n from "../i18n/config";
 import { replyTimeLabel } from "../utils/agentTrust";
 import { trackEvent } from "../utils/analytics";
 import { sanitizeState } from "../config/marketplaceConfig";
@@ -180,8 +181,8 @@ export default function NewCarModelPage() {
       // WA-LINK-2: the one listing template (src/utils/drevoLink.js): this advisor's card for the model.
       text: listingMessage({
         to: (a.full_name || "").split(" ")[0],
-        car: { id: a.card_id || undefined, brand, model },
-        variant: picked?.variant, colour: paint, price,
+        car: { id: a.card_id || undefined, brand, model, condition: "new", is_model_card: true },
+        variant: picked?.variant, colour: paint, price, lang: i18n.language,
         link: a.card_id ? sellerCarLink({ id: a.card_id }, a.slug) : sellerPageLink(a.slug),
       }),
     })

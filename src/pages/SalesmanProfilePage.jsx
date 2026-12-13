@@ -22,7 +22,7 @@ import { replyTimeLabel, docsCheckedLine, termsLines, soldMonthLabel } from '../
 import ReportListingButton from '../components/ReportListingButton';
 import { calcMonthly } from '../utils/financing';
 import { sellerWaUrl, hasWhatsApp } from '../utils/sellerWhatsApp';
-import { sellerPageMessage, pageHello } from '../utils/drevoLink';
+import { sellerPageMessage } from '../utils/drevoLink';
 import { starterTodoKeys } from '../components/onboarding/StarterTasks';
 import PageCalculator from '../components/agent/PageCalculator';
 import PageNav from '../components/agent/PageNav';
@@ -827,11 +827,12 @@ export default function SalesmanProfilePage() {
   // The number is never in this page (CDP-3): /api/wa resolves it on tap.
   const hasWa = hasWhatsApp(profile) && !!profile?.slug;
   const firstName = (profile?.full_name || 'Agent').split(' ')[0];
-  // WA-LINK-2: every WhatsApp from this page uses the one listing template (src/utils/drevoLink.js).
-  // With a car: the listing block (name, price, Listing ID, link), then `text` = what the buyer
-  // picked. Without one: `text`, then this page's link. Pass the car whenever there is one.
-  const pageWaUrl = (text, car, opts) => sellerWaUrl({ slug: profile.slug, text: sellerPageMessage(text, { to: firstName, slug: profile.slug, car, ...opts }) });
-  const waHref = hasWa ? sellerWaUrl({ slug: profile.slug, text: pageHello({ to: firstName, slug: profile.slug }) }) : null;
+  // WA-LINK-2: every WhatsApp from this page uses the one template (src/utils/drevoLink.js).
+  // pageWaUrl(note, car, { ask, ... }): with a car, the car card + `note` (what the buyer picked)
+  // + Drevo's ref; without one, the question, any `lines`, this page's link. Pass the car when
+  // there is one, and the `ask` that says why the buyer is messaging.
+  const pageWaUrl = (note, car, opts) => sellerWaUrl({ slug: profile.slug, text: sellerPageMessage(note, { to: firstName, slug: profile.slug, car, ...opts }) });
+  const waHref = hasWa ? pageWaUrl('') : null;
   const isVerified = !!(profile?.is_verified);
 
   // The car the seller is showing on their live right now, if any. Numbers are
@@ -841,7 +842,7 @@ export default function SalesmanProfilePage() {
   const liveCar = liveIdx >= 0 ? listings[liveIdx] : null;
   // Slug only: the viewer is messaging THIS agent about the car on their live.
   const liveWaHref = hasWa && liveCar
-    ? pageWaUrl(`I'm watching your live and asking about #${liveIdx + 1}.`, liveCar)
+    ? pageWaUrl('', liveCar, { ask: 'live', n: liveIdx + 1, source: 'live' })
     : null;
   const trackLiveWhatsApp = () => {
     if (!liveCar) return;

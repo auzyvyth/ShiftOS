@@ -39,6 +39,5 @@ export function pageCalc(car, { depositPct = 0.1, years = 7, nowYear } = {}) {
 // Listing ID and link, src/utils/drevoLink.js) above it (WA-LINK-2).
 export function calcMessage({ depositPct, years }) {
   const pct = Math.round((Number(depositPct) || 0) * 100);
-  const dep = pct > 0 ? `${pct}% deposit` : 'no deposit';
-  return `I am looking at ${dep} over ${years} years. Can you tell me more?`;
+  return pct > 0 ? `I'm looking at ${pct}% down over ${years} years.` : `I'm looking at no deposit, over ${years} years.`;
 }
