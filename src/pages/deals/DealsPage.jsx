@@ -1,0 +1,620 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import { Link, Navigate, useParams } from "react-router-dom";
+import { Helmet } from "react-helmet";
+import {
+  ChevronRight, ChevronDown, ChevronLeft, ArrowRight, Tag, BadgePercent, Zap, MapPin, Trophy,
+  CalendarDays, SlidersHorizontal, Clock, Info, Check, ShieldCheck, X,
+} from "lucide-react";
+import MarketplaceHeader from "../../components/MarketplaceHeader";
+import MarketplaceFooter from "../../components/MarketplaceFooter";
+import { OfferIcon, GIFTS, giftLabel, giftShort } from "../../components/offers/offerIcons";
+import { LOGOS } from "../../config/brandLogos";
+import { BrandCard, BRAND_CARD_CSS } from "../../components/marketplace/BrandFeature";
+import { featureSpans, FEATURE_PHOTOS, FEATURE_THEMES, DEFAULT_THEME } from "../../utils/brandFeature";
+import { SUPABASE_URL } from "../../supabaseClient";
+import { MY_STATES } from "../../utils/locations";
+import { rm, fmtDate, brandFromSlug, slugPart, modelDisplayName, payWarning, newModelPath, readBuyerState, saveBuyerState } from "../../utils/newCars";
+import { replyTimeLabel } from "../../utils/agentTrust";
+import { sellerWaUrl } from "../../utils/sellerWhatsApp";
+import { cdnImg, isSeeThroughPhoto } from "../../utils/img";
+import { useModalHistory } from "../../hooks/useModalHistory";
+import { useDeals, dealBrands, dealModels, dealBrandCards, dealTopModels } from "./useDeals";
+
+// /deals, /deals/:brand, /deals/:brand/:model -- OFFERS-1 (IDEA-64, owner 2026-12-13), laid out
+// 1:1 on the owner's three reference screens with three changes he agreed: our wordmark (the
+// shared MarketplaceHeader), our own cut-out car photos on drawn backgrounds (never AI or brand
+// press photos), and no claim we cannot back ("best deal", "real offers", "Top Deal", distances
+// in km: we hold a town, not a location). An offer = ONE Premium seller x ONE model: an extra
+// rebate (a number, so sorting by it is fair), gifts from the fixed list (offerIcons.jsx), one
+// line in their words, an end date. "8 offers" on a model = 8 sellers with a live offer on it.
+// No phone numbers (CDP-3): WhatsApp goes through /api/wa.
+// Short reply-time words for the offer card, from the one measured label (agentTrust.js).
+const SHORT_REPLY = {
+  "Usually replies within 5 minutes": "Replies in ~5 min", "Usually replies within 15 minutes": "Replies in ~15 min",
+  "Usually replies within an hour": "Replies in ~1 hour", "Usually replies within a few hours": "Replies in a few hours",
+  "Usually replies within a day": "Replies in ~1 day",
+};
+const shortDate = (d) => (d ? new Date(d).toLocaleDateString("en-MY", { day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" }) : "-");
+const giftCount = (d) => (d.gifts || []).length + (d.other ? 1 : 0);
+const dealsPath = (brand, model) => `/deals${brand ? `/${slugPart(brand)}` : ""}${model ? `/${slugPart(model)}` : ""}`;
+
+export default function DealsPage() {
+  const { brand: bSlug, model: mSlug } = useParams();
+  const s = useDeals();
+  const brands = useMemo(() => dealBrands(s?.deals), [s]);
+  const brand = bSlug ? brandFromSlug(bSlug) : null;
+  const models = useMemo(() => (brand ? dealModels(s, brand) : []), [s, brand]);
+  const model = mSlug ? models.find((m) => slugPart(m.model) === mSlug)?.model || null : null;
+  const view = mSlug ? "model" : bSlug ? "brand" : "home";
+
+  useEffect(() => { window.scrollTo(0, 0); }, [view, bSlug, mSlug]);
+
+  if (bSlug && !brand) return <Navigate to="/deals" replace />;
+
+  const title = view === "model" && model ? `${modelDisplayName(brand, model)} offers from sales advisors`
+    : view === "brand" && brand ? `${brand} offers from sales advisors` : "Drevo Deals: compare new car offers";
+
+  return (
+    <>
+      <Helmet>
+        <title>{`${title} | Drevo`}</title>
+        <meta name="description" content="Same car, same price. Compare what each sales advisor adds on top: rebates, tint, dashcam, free service." />
+      </Helmet>
+      <MarketplaceHeader />
+      <main className="dl keep-alpha">
+        {!s ? <Skeleton /> : view === "home" ? (
+          <HomeView s={s} brands={brands} />
+        ) : view === "brand" ? (
+          <BrandView s={s} brand={brand} models={models} />
+        ) : model ? (
+          <ModelView s={s} brand={brand} model={model} />
+        ) : (
+          <NoOffers brand={brand} modelSlug={mSlug} />
+        )}
+      </main>
+      <MarketplaceFooter />
+      <style>{BRAND_CARD_CSS + CSS}</style>
+    </>
+  );
+}
+
+/* ---------------------------------------------------------------- Home (screen 1) */
+// The top is the marketplace's brand strip (BrandCard, one shared card): one card per brand with
+// offers, its count of offers and models, the official "from" price, and a button into that brand.
+function HomeView({ s, brands }) {
+  const cards = useMemo(() => dealBrandCards(s), [s]);
+  const models = useMemo(() => dealTopModels(s).slice(0, 8), [s]);
+  const spans = featureSpans(cards.length);
+  const top = models[0];
+  const plural = (n, w) => `${w}${n === 1 ? "" : "s"}`;
+
+  if (!brands.length) return <EmptyAll />;
+  return (
+    <>
+      <section className="bf2 dl-bf">
+        <div className="bf2-in">
+          <span className="bf2-pill"><Tag size={15} strokeWidth={2.2} aria-hidden="true" />Drevo Deals</span>
+          <h1 className="bf2-h">Same car. Same price. <em>Different deals.</em></h1>
+          <p className="bf2-sub">Pick a brand, then compare what each sales advisor adds on top.</p>
+          <div className="bf2-grid">
+            {cards.map((c, i) => (
+              <BrandCard
+                key={c.brand}
+                c={c}
+                to={dealsPath(c.brand)}
+                span={spans[i]}
+                fromLabel={c.from ? `from ${rm(c.from)}` : null}
+                stats={[{ num: c.offers, label: plural(c.offers, "offer") }, { num: c.models, label: plural(c.models, "model") }]}
+                cta={`See ${c.brand} deals`}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="dl-wrap dl-sec">
+        <div className="dl-sec-h"><h2>Popular models</h2></div>
+        <div className="dl-pop">
+          {models.map((m, i) => (
+            <Link key={`${m.brand}|${m.model}`} to={dealsPath(m.brand, m.model)} className={`dl-pm${i === 0 ? " on" : ""}`}>
+              <span className="dl-pm-img">{m.photo && <img src={cdnImg(m.photo, 360, 75)} alt="" loading="lazy" />}</span>
+              <span className="dl-pm-b">
+                <b>{modelDisplayName(m.brand, m.model)}</b>
+                <small>{m.count} {plural(m.count, "offer")} <ChevronRight size={16} /></small>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {top && (
+        <section className="dl-wrap dl-sec">
+          <Link to={dealsPath(top.brand, top.model)} className="dl-promo">
+            <CityBackdrop />
+            <span className="dl-promo-t">
+              <b>Compare offers on the <em>{modelDisplayName(top.brand, top.model)}</em></b>
+              <span>{top.count} sales advisor{top.count === 1 ? " has" : "s have"} an offer on it. Pick yours, then WhatsApp them.</span>
+              <span className="dl-promo-btn">Browse {top.model} deals <ArrowRight size={16} /></span>
+            </span>
+            {top.photo && <img className="dl-promo-car" src={cdnImg(top.photo, 700, 80)} alt="" />}
+          </Link>
+        </section>
+      )}
+    </>
+  );
+}
+
+/* ---------------------------------------------------------------- Brand (screen 2) */
+const MODEL_SORTS = [
+  { key: "offers", label: "Most offers" },
+  { key: "price", label: "Lowest price" },
+  { key: "name", label: "A to Z" },
+];
+
+function BrandView({ s, brand, models }) {
+  const [sort, setSort] = useState("offers");
+  const [state, setState] = useState(() => readBuyerState(MY_STATES));
+  const deals = (s.deals || []).filter((d) => d.brand === brand);
+  const latest = deals.map((d) => d.saved_at).filter(Boolean).sort().pop();
+  const hero = models.slice().sort((a, b) => b.count - a.count)[0];
+  const list = models.slice().sort((a, b) => (sort === "price" ? (a.from ?? Infinity) - (b.from ?? Infinity)
+    : sort === "name" ? a.model.localeCompare(b.model) : b.count - a.count));
+  const pickState = (v) => { setState(v); saveBuyerState(v); };
+
+  return (
+    <>
+      <Banner brand={brand} title={brand} sub="Explore the models and compare offers." photo={brandPhoto(brand) || hero?.photo} flip={!!FEATURE_PHOTOS[brand]?.flip} back="/deals" />
+      <div className="dl-wrap">
+        <div className="dl-stats">
+          <div><BadgePercent size={26} strokeWidth={1.5} /><span><b>{deals.length}</b><small>Active offers</small></span></div>
+          <div><Zap size={24} strokeWidth={1.5} /><span><b>{shortDate(latest)}</b><small>Latest offer</small></span></div>
+          <label className="dl-stat-pick">
+            <MapPin size={24} strokeWidth={1.5} />
+            <span><b>{state || "Any state"} <ChevronDown size={14} /></b><small>Your location</small></span>
+            <select aria-label="Your state" value={state} onChange={(e) => pickState(e.target.value)}>
+              <option value="">Any state</option>
+              {MY_STATES.map((st) => <option key={st} value={st}>{st}</option>)}
+            </select>
+          </label>
+        </div>
+
+        <div className="dl-sec-h dl-sec-h2">
+          <h2>{brand} models</h2>
+          <label className="dl-sortsel">
+            {MODEL_SORTS.find((x) => x.key === sort).label} <ChevronDown size={16} />
+            <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value)}>
+              {MODEL_SORTS.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="dl-grid">
+          {list.map((m, i) => (
+            <Link key={m.model} to={dealsPath(brand, m.model)} className={`dl-mc${i === 0 && sort === "offers" ? " on" : ""}`}>
+              <span className="dl-mc-badge">{m.count} offer{m.count === 1 ? "" : "s"}</span>
+              <span className="dl-mc-img">{m.photo && <img src={cdnImg(m.photo, 480, 75)} alt="" loading="lazy" />}</span>
+              <b>{modelDisplayName(brand, m.model).replace(`${brand} `, "")}</b>
+              <span className="dl-mc-f">
+                <small>{m.from ? <>from <b>{rm(m.from)}</b></> : "Ask for price"}</small>
+                <i><ChevronRight size={18} /></i>
+              </span>
+            </Link>
+          ))}
+          <div className="dl-ask">
+            <Tag size={34} strokeWidth={1.4} />
+            <b>Can't find what you want?</b>
+            <span>Tell us the car you want and sales advisors reply to you.</span>
+            <Link to="/find-me" className="dl-ask-btn"><SparkGlyph /> Ask advisors <ArrowRight size={16} /></Link>
+          </div>
+        </div>
+        <div className="dl-trust">
+          <ShieldCheck size={30} strokeWidth={1.5} />
+          <p>Compare offers from {brand} sales advisors. <b>Each offer is written by the advisor.</b> No obligation to buy.</p>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ---------------------------------------------------------------- Model (screen 3) */
+const SORTS = [
+  { key: "rebate", label: "Highest rebate", Icon: Trophy },
+  { key: "near", label: "Nearest", Icon: MapPin },
+  { key: "ending", label: "Ending soon", Icon: CalendarDays },
+];
+
+function ModelView({ s, brand, model }) {
+  const [sort, setSort] = useState("rebate");
+  const [need, setNeed] = useState([]); // gifts the buyer insists on
+  const [filterOpen, setFilterOpen] = useState(false);
+  const buyerState = readBuyerState(MY_STATES);
+  const all = (s.deals || []).filter((d) => d.brand === brand && d.model === model);
+  const photo = s.photos.get(`${brand}|${model}`);
+  const list = useMemo(() => {
+    const rows = all.filter((d) => need.every((g) => (d.gifts || []).includes(g)));
+    const reb = (d) => Number(d.rebate) || 0;
+    const near = (d) => (buyerState && d.state === buyerState ? 0 : 1);
+    return rows.slice().sort((a, b) => (sort === "near" ? near(a) - near(b) || reb(b) - reb(a)
+      : sort === "ending" ? String(a.until).localeCompare(String(b.until)) || reb(b) - reb(a)
+      : reb(b) - reb(a) || giftCount(b) - giftCount(a)));
+  }, [all, need, sort, buyerState]);
+  const topRebate = sort === "rebate" && list.length > 1 && (Number(list[0]?.rebate) || 0) > (Number(list[1]?.rebate) || 0);
+
+  return (
+    <>
+      <Banner brand={brand} title={modelDisplayName(brand, model)} sub={`${all.length} active offer${all.length === 1 ? "" : "s"}`} photo={photo} back={dealsPath(brand)} big />
+      <div className="dl-wrap">
+        <div className="dl-chips" role="group" aria-label="Sort">
+          {SORTS.map(({ key, label, Icon }) => (
+            <button key={key} type="button" aria-pressed={sort === key} onClick={() => setSort(key)}>
+              <Icon size={18} strokeWidth={1.7} /> {label} <ChevronDown size={15} />
+            </button>
+          ))}
+          <button type="button" className={`dl-chip-f${need.length ? " on" : ""}`} aria-label="Filter by gift" onClick={() => setFilterOpen(true)}>
+            <SlidersHorizontal size={19} strokeWidth={1.7} />{need.length > 0 && <i>{need.length}</i>}
+          </button>
+        </div>
+        {sort === "near" && !buyerState && <p className="dl-note">Pick your state on the {brand} page to sort by nearest.</p>}
+        {list.length === 0 ? (
+          <div className="dl-card dl-none">
+            <p>No offer has all of: {need.map((g) => giftLabel(g)).join(", ")}.</p>
+            <button type="button" onClick={() => setNeed([])}>Clear the filter</button>
+          </div>
+        ) : (
+          <div className="dl-offers">
+            {list.map((d, i) => <OfferCard key={d.slug} d={d} brand={brand} model={model} first={i === 0} top={i === 0 && topRebate} />)}
+          </div>
+        )}
+        <div className="dl-remind">
+          <Info size={26} strokeWidth={1.6} className="dl-remind-i" />
+          <div>
+            <b>Important reminders</b>
+            <p><Check size={15} strokeWidth={2.2} /> Offers are written by the advisors themselves. Confirm the offer in writing before you pay anything.</p>
+            <p><Check size={15} strokeWidth={2.2} /> {payWarning(brand)}</p>
+          </div>
+        </div>
+        <Link to={newModelPath(brand, model)} className="dl-seeall">See every advisor who sells the {model} <ChevronRight size={16} /></Link>
+      </div>
+      {filterOpen && <FilterSheet need={need} setNeed={setNeed} onClose={() => setFilterOpen(false)} />}
+    </>
+  );
+}
+
+function OfferCard({ d, brand, model, first, top }) {
+  const reply = replyTimeLabel({ median_minutes: d.reply_median_minutes, samples: d.reply_samples });
+  const where = [d.city, d.state].filter(Boolean).join(", ");
+  const rebate = Number(d.rebate) > 0 ? Number(d.rebate) : null;
+  const items = (d.gifts || []).map((k) => ({ k, t: giftShort(k) }));
+  const first1 = (d.full_name || "").split(" ")[0];
+  const wa = d.has_whatsapp ? sellerWaUrl({
+    slug: d.slug, car: d.card_id || undefined,
+    text: `Hi ${first1}, I saw your offer on Drevo for the ${brand} ${model}${rebate ? ` (${rm(rebate)} extra rebate)` : ""}. Is it still on?`,
+  }) : null;
+  return (
+    <article className={`dl-card dl-o${top ? " top" : ""}`}>
+      {top && <span className="dl-ribbon"><Trophy size={15} strokeWidth={2} /> Highest rebate</span>}
+      <div className="dl-o-l">
+        <Link to={d.card_slug ? `/showroom/${d.card_slug}` : `/s/${d.slug}`} className="dl-who">
+          {d.avatar_url ? <img src={d.avatar_url} alt="" className="dl-av" /> : <span className="dl-av dl-av-i">{(d.full_name || "A")[0].toUpperCase()}</span>}
+          <span className="dl-who-t">
+            <b>{d.full_name}{d.is_verified && <span className="dl-tick" aria-label="Verified"><Check size={10} strokeWidth={3.4} /></span>}</b>
+            <small className="dl-where"><MapPin size={14} strokeWidth={1.7} /> <span>{where || "Location not set"}</span></small>
+            {reply && <small className="dl-rep"><Zap size={14} strokeWidth={1.8} /> {SHORT_REPLY[reply] || reply}</small>}
+          </span>
+        </Link>
+        <div className="dl-reb">
+          {rebate ? <><span className="dl-reb-rm">RM</span><strong>{Math.round(rebate).toLocaleString("en-MY")}</strong><span className="dl-reb-l">extra<br />rebate</span></>
+            : <span className="dl-reb-none">No extra rebate</span>}
+        </div>
+      </div>
+      <div className="dl-o-r">
+        {items.length > 0 && (
+          <ul className="dl-gifts">
+            {items.map((it) => (
+              <li key={it.k + it.t}><span className="dl-gi"><OfferIcon name={it.k} size={24} /></span><span>{it.t}</span></li>
+            ))}
+          </ul>
+        )}
+        {d.other && <p className="dl-other"><OfferIcon name="other" size={16} /> {d.other}</p>}
+        <span className="dl-ends"><Clock size={15} strokeWidth={1.8} /> Offer ends {fmtDate(d.until)}</span>
+        {wa && (
+          <a className={`dl-wa${first ? " solid" : ""}`} href={wa} target="_blank" rel="noopener noreferrer">
+            <WaGlyph /> <span>WhatsApp {first1}</span> <ArrowRight size={16} />
+          </a>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function FilterSheet({ need, setNeed, onClose }) {
+  useModalHistory(true, onClose);
+  useEffect(() => { document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = ""; }; }, []);
+  const toggle = (k) => setNeed((n) => (n.includes(k) ? n.filter((x) => x !== k) : [...n, k]));
+  return createPortal(
+    <div className="dl-sheet-bg" onClick={onClose} role="presentation">
+      <div className="dl-sheet" role="dialog" aria-modal="true" aria-label="Filter by gift" onClick={(e) => e.stopPropagation()}>
+        <div className="dl-sheet-h"><b>Must include</b><button type="button" aria-label="Close" onClick={onClose}><X size={20} /></button></div>
+        <div className="dl-sheet-g">
+          {GIFTS.map((g) => (
+            <button key={g.key} type="button" aria-pressed={need.includes(g.key)} onClick={() => toggle(g.key)}>
+              <OfferIcon name={g.key} size={24} /> {g.en}
+            </button>
+          ))}
+        </div>
+        <div className="dl-sheet-f">
+          <button type="button" onClick={() => setNeed([])}>Clear</button>
+          <button type="button" className="go" onClick={onClose}>Show offers</button>
+        </div>
+      </div>
+      <style>{CSS}</style>
+    </div>,
+    document.body,
+  );
+}
+
+/* ---------------------------------------------------------------- shared pieces */
+// The marketplace brand card's look, as a banner: the brand's colour, its emblem in a white circle.
+const brandPhoto = (brand) => {
+  const pick = FEATURE_PHOTOS[brand];
+  return pick ? pick.url || `${SUPABASE_URL}/storage/v1/object/public/car-images/${pick.path}` : null;
+};
+function Banner({ brand, title, sub, photo, flip, back, big }) {
+  const theme = FEATURE_THEMES[brand] || DEFAULT_THEME;
+  const word = theme.wordmark && LOGOS[brand];
+  return (
+    <section className={`dl-ban${big ? " big" : ""}${theme.light ? " light" : ""}`} style={{ "--bf2-bg": theme.bg }}>
+      <div className="dl-wrap dl-ban-in">
+        <Link to={back} className="dl-back" aria-label="Back"><ChevronLeft size={22} /></Link>
+        <span className="dl-ban-t">
+          <span className="dl-ban-brand">
+            {word ? <img className="bf2-word" src={LOGOS[brand]} alt={brand} /> : (
+              <>
+                <span className="bf2-emb">{LOGOS[brand] && <img src={LOGOS[brand]} alt="" />}</span>
+                {title !== brand && <small>{brand.toUpperCase()}</small>}
+              </>
+            )}
+          </span>
+          <b>{title}</b>
+          <small>{sub}</small>
+        </span>
+        {photo && isSeeThroughPhoto(photo) && <img className="dl-ban-car" src={cdnImg(photo, 800, 80)} alt="" style={flip ? { transform: "scaleX(-1)" } : undefined} />}
+      </div>
+    </section>
+  );
+}
+
+function NoOffers({ brand, modelSlug }) {
+  return (
+    <div className="dl-wrap dl-empty">
+      <h1>No offers on this model yet</h1>
+      <p>None of the {brand} sales advisors has posted an offer on it. You can still message the advisors who sell it.</p>
+      <Link to={newModelPath(brand, modelSlug)}>See the advisors <ChevronRight size={16} /></Link>
+      <Link to={dealsPath(brand)}>Other {brand} deals <ChevronRight size={16} /></Link>
+    </div>
+  );
+}
+
+function EmptyAll() {
+  return (
+    <div className="dl-wrap dl-empty">
+      <h1>No offers yet</h1>
+      <p>Sales advisors have not posted any offers yet. Browse new cars and message an advisor directly.</p>
+      <Link to="/new-cars/proton">New Proton cars <ChevronRight size={16} /></Link>
+    </div>
+  );
+}
+
+function Skeleton() {
+  return <div className="dl-wrap"><div className="dl-sk" style={{ height: 260 }} /><div className="dl-sk" style={{ height: 120, marginTop: 14 }} /><div className="dl-sk" style={{ height: 180, marginTop: 14 }} /></div>;
+}
+
+// A drawn dusk skyline (no photo) behind the promo card.
+function CityBackdrop() {
+  return (
+    <svg className="dl-city" viewBox="0 0 400 200" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="dldusk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#141922" /><stop offset=".6" stopColor="#262e3b" /><stop offset="1" stopColor="#3a4352" /></linearGradient>
+      </defs>
+      <rect width="400" height="200" fill="url(#dldusk)" />
+      <g fill="#ffffff" opacity=".07">
+        <rect x="180" y="70" width="22" height="130" /><rect x="206" y="96" width="18" height="104" /><rect x="228" y="52" width="26" height="148" />
+        <rect x="258" y="84" width="20" height="116" /><rect x="282" y="34" width="14" height="166" /><rect x="288" y="18" width="2" height="18" />
+        <rect x="300" y="78" width="24" height="122" /><rect x="328" y="102" width="20" height="98" /><rect x="352" y="60" width="26" height="140" /><rect x="382" y="90" width="18" height="110" />
+      </g>
+      <rect y="170" width="400" height="30" fill="#0e1218" opacity=".55" />
+    </svg>
+  );
+}
+function SparkGlyph() {
+  return <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8l1.7 4.6 4.6 1.7-4.6 1.7L12 16.4l-1.7-4.6-4.6-1.7 4.6-1.7L12 3.8Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /><path d="M18.2 15.6l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6.6-1.6Z" fill="currentColor" /></svg>;
+}
+function WaGlyph() {
+  return <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.7" d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.3 20.7l4.4-1.1A8.8 8.8 0 1 0 12 3.2Z" /><path fill="currentColor" d="M8.9 7.6c.2 0 .4 0 .6.4l.8 1.8c.1.2.1.4 0 .6l-.5.7c-.1.2-.1.3 0 .5.5.9 1.3 1.7 2.3 2.2.2.1.3.1.5-.1l.6-.7c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.3.6-.1.9-.9 1.7-1.9 1.7-2.6-.1-5.8-3-6-5.8 0-1.2.7-2.1 1-2.3.1-.2.3-.3.5-.3Z" /></svg>;
+}
+
+const CSS = `
+  .dl { background: #fff; min-height: 100vh; font-family: var(--xd-font-body, 'Outfit', system-ui); color: #0f1115; padding-bottom: 40px; overflow-x: clip; }
+  .dl-wrap { max-width: 1180px; margin: 0 auto; padding-left: 18px; padding-right: 18px; position: relative; }
+  .dl-sk { background: #eef0f3; border-radius: 18px; animation: dlp 1.2s ease-in-out infinite alternate; }
+  @keyframes dlp { to { opacity: .55; } }
+
+  /* Home: the marketplace brand strip (BrandCard) */
+  .dl-bf { border-top: 0; padding-top: 26px; }
+  .dl-bf .bf2-in { max-width: 1180px; }
+  .dl-bf .bf2-h em { font-style: normal; color: #dc2626; }
+
+  /* Sections */
+  .dl-sec { margin-top: 30px; }
+  .dl-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .dl-sec-h h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .dl-sec-h a { display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 600; color: #0f1115; text-decoration: none; }
+  .dl-pop { display: flex; gap: 12px; overflow-x: auto; margin: 0 -18px; padding: 4px 18px 10px; scrollbar-width: none; scroll-snap-type: x mandatory; }
+  .dl-pop::-webkit-scrollbar { display: none; }
+  .dl-pm { scroll-snap-align: start; flex: 0 0 116px; border-radius: 14px; background: #fff; box-shadow: 0 2px 10px rgba(15,23,42,.07), 0 0 0 1px rgba(15,23,42,.05); text-decoration: none; color: inherit; overflow: hidden; display: flex; flex-direction: column; }
+  .dl-pm.on { box-shadow: 0 0 0 2px #e5232f; background: linear-gradient(180deg, #fff 60%, #fff1f2); }
+  .dl-pm-img { height: 70px; background: #f3f4f6; display: flex; align-items: center; justify-content: center; padding: 6px; }
+  .dl-pm.on .dl-pm-img { background: #fff; }
+  .dl-pm-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .dl-pm-b { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .dl-pm-b b { font-size: 14px; font-weight: 800; }
+  .dl-pm-b small { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #374151; }
+  .dl-promo { position: relative; display: flex; min-height: 176px; border-radius: 18px; overflow: hidden; text-decoration: none; color: #fff; isolation: isolate; }
+  .dl-city { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  .dl-promo-t { position: relative; z-index: 2; padding: 22px 20px; max-width: 64%; display: flex; flex-direction: column; gap: 8px; }
+  .dl-promo-t b { font-size: 22px; line-height: 1.12; font-weight: 800; letter-spacing: -.02em; }
+  .dl-promo-t b em { font-style: normal; color: #ff3b47; }
+  .dl-promo-t > span { font-size: 13px; line-height: 1.4; color: rgba(255,255,255,.86); }
+  .dl-promo-btn { margin-top: 6px; align-self: flex-start; display: inline-flex !important; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 999px; background: #fff; color: #0f1115 !important; font-size: 13.5px !important; font-weight: 700; }
+  .dl-promo-car { position: absolute; right: -40px; bottom: 6px; width: 58%; max-width: 420px; z-index: 1; filter: drop-shadow(0 14px 14px rgba(0,0,0,.45)); }
+
+  /* Banner (screens 2 + 3) */
+  .dl-ban { position: relative; isolation: isolate; overflow: hidden; color: #fff; }
+  .dl-ban::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--bf2-bg); }
+  .dl-ban::after { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 70% 60% at 85% 20%, rgba(255,255,255,.22), transparent 60%), linear-gradient(180deg, transparent 55%, rgba(0,0,0,.30)); }
+  .dl-ban.light { color: #0f172a; }
+  .dl-ban.light::after { background: radial-gradient(ellipse 70% 60% at 85% 15%, rgba(255,255,255,.9), transparent 60%), linear-gradient(180deg, transparent 60%, rgba(15,23,42,.08)); }
+  .dl-ban-in { display: flex; align-items: center; min-height: 172px; padding-top: 50px; padding-bottom: 22px; }
+  .dl-ban.big .dl-ban-in { min-height: 180px; }
+  .dl-back { position: absolute; top: 10px; left: 10px; z-index: 3; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: inherit; background: rgba(255,255,255,.16); }
+  .dl-ban.light .dl-back { background: rgba(15,23,42,.08); }
+  .dl-ban-t { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 6px; max-width: 54%; }
+  .dl-ban-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .dl-ban-brand .bf2-emb { width: 46px; height: 46px; }
+  .dl-ban-brand .bf2-emb img { max-width: 32px; max-height: 28px; }
+  .dl-ban-brand small { font-size: 12px; font-weight: 800; letter-spacing: .14em; opacity: .92; }
+  .dl-ban-brand .bf2-word { height: 22px; }
+  .dl-ban-t b { font-size: 32px; line-height: 1; font-weight: 900; letter-spacing: -.01em; }
+  .dl-ban-t > small { font-size: 13.5px; line-height: 1.35; opacity: .9; }
+  .dl-ban-car { position: absolute; right: -10px; bottom: 10px; height: 64%; width: auto; max-width: 52%; object-fit: contain; z-index: 1; filter: drop-shadow(0 14px 12px rgba(0,0,0,.35)); }
+
+  /* Brand page */
+  .dl-stats { position: relative; z-index: 4; margin-top: -14px; display: grid; grid-template-columns: 1fr 1fr 1.15fr; border-radius: 16px; background: #f2f4f7; padding: 12px 2px; }
+  .dl-stats > * { display: flex; align-items: center; gap: 7px; padding: 0 8px; min-width: 0; }
+  .dl-stats > * + * { border-left: 1px solid rgba(15,23,42,.1); }
+  .dl-stats span { display: flex; flex-direction: column; min-width: 0; }
+  .dl-stats b { font-size: 14.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+  .dl-stats small { font-size: 11.5px; color: #4b5260; white-space: nowrap; }
+  .dl-stats svg { flex-shrink: 0; }
+  .dl-stat-pick { position: relative; cursor: pointer; }
+  .dl-stat-pick select { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+  .dl-sec-h2 { margin-top: 26px; }
+  .dl-sortsel { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.12); font-size: 14px; font-weight: 600; cursor: pointer; }
+  .dl-sortsel select { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+  .dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .dl-mc { position: relative; display: flex; flex-direction: column; border-radius: 16px; background: linear-gradient(180deg, #f5f6f8, #fff 70%); box-shadow: 0 2px 12px rgba(15,23,42,.06), 0 0 0 1px rgba(15,23,42,.05); padding: 12px 12px 12px; text-decoration: none; color: inherit; }
+  .dl-mc.on { box-shadow: 0 0 0 2px #e5232f; background: linear-gradient(180deg, #fff, #fff4f5 80%); }
+  .dl-mc-badge { position: absolute; top: 8px; left: 8px; z-index: 2; height: 28px; padding: 0 10px; border-radius: 999px; background: rgba(255,255,255,.92); box-shadow: 0 1px 4px rgba(15,23,42,.08); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; }
+  .dl-mc.on .dl-mc-badge { background: #e5232f; color: #fff; }
+  .dl-mc-img { height: 92px; display: flex; align-items: center; justify-content: center; margin: 14px 0 8px; }
+  .dl-mc-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .dl-mc > b { font-size: 21px; font-weight: 800; letter-spacing: -.02em; }
+  .dl-mc-f { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; }
+  .dl-mc-f small { display: flex; flex-direction: column; font-size: 12px; line-height: 1.25; color: #4b5260; min-width: 0; }
+  .dl-mc-f small b { font-size: 14px; font-weight: 700; color: #0f1115; white-space: nowrap; }
+  .dl-mc-f i { width: 32px; height: 32px; flex-shrink: 0; border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgba(15,23,42,.12); display: inline-flex; align-items: center; justify-content: center; }
+  .dl-ask { border-radius: 16px; background: linear-gradient(180deg, #eef1fb, #f6f7fc); padding: 16px 14px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; }
+  .dl-ask b { font-size: 16px; font-weight: 800; }
+  .dl-ask > span { font-size: 13px; line-height: 1.4; color: #374151; }
+  .dl-ask-btn { white-space: nowrap; margin-top: 6px; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 14px; border-radius: 999px; background: #0f1115; color: #fff; text-decoration: none; font-size: 13px; font-weight: 700; }
+  .dl-trust { margin-top: 16px; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: #f2f4f7; }
+  .dl-trust svg { color: #16a34a; flex-shrink: 0; }
+  .dl-trust p { margin: 0; font-size: 13.5px; line-height: 1.4; color: #2b3038; }
+
+  /* Model page */
+  .dl-chips { display: flex; gap: 8px; overflow-x: auto; margin: 16px -18px 0; padding: 4px 18px 6px; scrollbar-width: none; }
+  .dl-chips::-webkit-scrollbar { display: none; }
+  .dl-chips button { flex-shrink: 0; height: 42px; padding: 0 13px; border-radius: 999px; border: 0; background: #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.14); font: inherit; font-size: 14.5px; font-weight: 600; color: #0f1115; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+  .dl-chips button[aria-pressed="true"] { color: #e5232f; box-shadow: 0 0 0 1.5px #e5232f; background: #fff7f7; }
+  .dl-chip-f { width: 42px; justify-content: center; padding: 0 !important; position: relative; }
+  .dl-chip-f.on { color: #e5232f; box-shadow: 0 0 0 1.5px #e5232f !important; }
+  .dl-chip-f i { position: absolute; top: -3px; right: -3px; width: 18px; height: 18px; border-radius: 50%; background: #e5232f; color: #fff; font-style: normal; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+  .dl-note { margin: 8px 0 0; font-size: 12.5px; color: #6b7280; }
+  .dl-offers { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
+  .dl-card { background: #fff; border-radius: 16px; box-shadow: 0 2px 14px rgba(15,23,42,.07), 0 0 0 1px rgba(15,23,42,.06); }
+  .dl-o { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 0; padding: 14px 10px 12px 12px; }
+  .dl-o.top { box-shadow: 0 0 0 1.5px #e5232f, 0 10px 26px rgba(229,35,47,.12); padding-top: 38px; }
+  .dl-ribbon { position: absolute; top: -1px; left: -1px; height: 28px; padding: 0 12px 0 10px; border-radius: 16px 0 12px 0; background: #e5232f; color: #fff; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+  .dl-o-l { padding-right: 8px; border-right: 1px solid rgba(15,23,42,.08); display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-width: 0; }
+  .dl-who { display: flex; gap: 8px; text-decoration: none; color: inherit; min-width: 0; }
+  .dl-av { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+  .dl-av-i { display: inline-flex; align-items: center; justify-content: center; background: #2f3a4a; color: #fff; font-weight: 800; font-size: 18px; }
+  .dl-who-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .dl-who-t b { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 4px; line-height: 1.2; white-space: nowrap; overflow: hidden; }
+  .dl-tick { width: 16px; height: 16px; border-radius: 50%; background: #1d6ff2; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .dl-who-t small { display: flex; align-items: center; gap: 3px; font-size: 12px; color: #4b5260; line-height: 1.25; white-space: nowrap; min-width: 0; }
+  .dl-where span { overflow: hidden; text-overflow: ellipsis; }
+  .dl-who-t small svg { flex-shrink: 0; }
+  .dl-rep { color: #2b3038 !important; }
+  .dl-rep svg { color: #16a34a; }
+  .dl-reb { display: flex; align-items: center; gap: 3px; color: #e5232f; white-space: nowrap; }
+  .dl-reb-rm { font-size: 16px; font-weight: 800; align-self: center; }
+  .dl-reb strong { font-size: 33px; line-height: .95; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .dl-reb-l { font-size: 12.5px; line-height: 1.05; font-weight: 700; color: #0f1115; margin-left: 2px; }
+  .dl-reb-none { font-size: 14px; font-weight: 600; color: #9ca3af; }
+  .dl-o-r { padding-left: 8px; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+  .dl-gifts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 0; }
+  .dl-gifts li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; font-size: 10.5px; line-height: 1.15; letter-spacing: -.01em; color: #2b3038; min-width: 0; word-break: keep-all; }
+  .dl-gi { width: 36px; height: 36px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(15,23,42,.12); display: inline-flex; align-items: center; justify-content: center; color: #1f2430; }
+  .dl-ends { align-self: stretch; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 30px; border-radius: 999px; background: #f2f4f7; font-size: 12px; color: #2b3038; white-space: nowrap; }
+  .dl-other { margin: 0; display: flex; gap: 6px; align-items: flex-start; font-size: 12px; line-height: 1.3; color: #2b3038; }
+  .dl-other svg { flex-shrink: 0; }
+  .dl-o.top .dl-ends { background: #fff0f1; }
+  .dl-wa { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 42px; padding: 0 8px; border-radius: 12px; text-decoration: none; font-size: 13px; font-weight: 700; color: #0f1115; box-shadow: 0 0 0 1.4px #1f2430; white-space: nowrap; min-width: 0; }
+  .dl-wa span { overflow: hidden; text-overflow: ellipsis; }
+  .dl-wa svg { flex-shrink: 0; }
+  .dl-wa.solid { background: #e5232f; color: #fff; box-shadow: 0 6px 16px rgba(229,35,47,.35); }
+  .dl-none { padding: 18px; font-size: 14px; color: #374151; margin-top: 16px; }
+  .dl-none p { margin: 0 0 10px; }
+  .dl-none button { border: 0; background: #0f1115; color: #fff; height: 38px; padding: 0 14px; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
+  .dl-remind { margin-top: 16px; display: flex; gap: 12px; padding: 14px 16px; border-radius: 16px; background: #eef2fd; }
+  .dl-remind-i { color: #1d4ed8; flex-shrink: 0; }
+  .dl-remind b { display: block; font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+  .dl-remind p { margin: 4px 0 0; display: flex; gap: 6px; font-size: 13px; line-height: 1.4; color: #2b3038; }
+  .dl-remind p svg { flex-shrink: 0; margin-top: 2px; }
+  .dl-seeall { margin-top: 12px; display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; font-weight: 600; color: #0f1115; }
+
+  /* Filter sheet */
+  .dl-sheet-bg { position: fixed; inset: 0; z-index: 1000; background: rgba(15,17,21,.45); display: flex; align-items: flex-end; justify-content: center; }
+  .dl-sheet { width: 100%; max-width: 520px; background: #fff; border-radius: 20px 20px 0 0; padding: 16px 18px calc(16px + env(safe-area-inset-bottom)); font-family: var(--xd-font-body, 'Outfit', system-ui); }
+  .dl-sheet-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .dl-sheet-h b { font-size: 17px; }
+  .dl-sheet-h button { border: 0; background: #f2f4f7; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .dl-sheet-g { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dl-sheet-g button { height: 50px; border: 0; border-radius: 12px; background: #f5f6f8; font: inherit; font-size: 14px; font-weight: 600; color: #0f1115; display: flex; align-items: center; gap: 10px; padding: 0 12px; cursor: pointer; text-align: left; }
+  .dl-sheet-g button[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 2px #e5232f; }
+  .dl-sheet-f { display: flex; gap: 10px; margin-top: 14px; }
+  .dl-sheet-f button { flex: 1; height: 48px; border: 0; border-radius: 12px; background: #f2f4f7; font: inherit; font-weight: 700; cursor: pointer; }
+  .dl-sheet-f .go { background: #e5232f; color: #fff; }
+
+  .dl-empty { padding-top: 40px; padding-bottom: 40px; }
+  .dl-empty h1 { font-size: 24px; margin: 0 0 8px; }
+  .dl-empty p { color: #4b5260; margin: 0 0 14px; }
+  .dl-empty a { display: flex; align-items: center; gap: 4px; font-weight: 700; color: #0f1115; margin-top: 8px; }
+
+  @media (max-width: 899px) { .dl-offers { margin-left: -6px; margin-right: -6px; } }
+  @media (max-width: 360px) {
+    .dl-reb strong { font-size: 32px; }
+  }
+  @media (min-width: 900px) {
+    .dl-wrap { padding-left: 32px; padding-right: 32px; }
+    .dl-bf { padding-top: 40px; }
+    .dl-bf .bf2-in { padding: 0 32px; }
+    .dl-pop { flex-wrap: wrap; overflow: visible; margin: 0; padding: 4px 2px 10px; }
+    .dl-pm { flex-basis: 160px; }
+    .dl-pm-img { height: 96px; }
+    .dl-promo { max-width: 50%; }
+    .dl-ban-in { min-height: 220px; padding-top: 56px; }
+    .dl-ban-t b { font-size: 48px; }
+    .dl-ban-brand .bf2-emb { width: 56px; height: 56px; }
+    .dl-ban-brand .bf2-emb img { max-width: 40px; max-height: 34px; }
+    .dl-ban-car { right: 40px; height: 82%; }
+    .dl-back { left: 20px; }
+    .dl-stats { max-width: 50%; }
+    .dl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .dl-trust { max-width: 50%; }
+    .dl-chips { margin: 20px 0 0; padding: 4px 2px 6px; }
+    .dl-offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dl-remind { max-width: 50%; }
+  }
+`;

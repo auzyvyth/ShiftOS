@@ -120,15 +120,17 @@ export function OfferIcon({ name, size = 22, className = "" }) {
 
 // The fixed list a seller picks from, in the order a buyer reads them. en + ms.
 export const GIFTS = [
-  { key: "tint", en: "Tinted glass", ms: "Cermin tinted" },
-  { key: "dashcam", en: "Dashcam", ms: "Dashcam" },
-  { key: "fuel", en: "Full tank", ms: "Tangki penuh" },
-  { key: "service", en: "Free service (labour)", ms: "Servis percuma (upah)" },
-  { key: "coating", en: "Coating", ms: "Coating" },
-  { key: "cover", en: "Car cover", ms: "Car cover" },
-  { key: "mats", en: "Floor mats", ms: "Karpet kereta" },
-  { key: "insurance", en: "Insurance help", ms: "Bantuan insurans" },
-  { key: "roadtax", en: "Road tax", ms: "Cukai jalan" },
-  { key: "warranty", en: "Extended warranty", ms: "Waranti lanjutan" },
+  { key: "tint", en: "Tinted glass", short: "Tinted Glass", ms: "Cermin tinted" },
+  { key: "dashcam", en: "Dashcam", short: "Dashcam", ms: "Dashcam" },
+  { key: "fuel", en: "Full tank", short: "Full Tank", ms: "Tangki penuh" },
+  { key: "service", en: "Free service (labour)", short: "Free Service", ms: "Servis percuma (upah)" },
+  { key: "coating", en: "Coating", short: "Coating", ms: "Coating" },
+  { key: "cover", en: "Car cover", short: "Car Cover", ms: "Car cover" },
+  { key: "mats", en: "Floor mats", short: "Floor Mats", ms: "Karpet kereta" },
+  { key: "insurance", en: "Insurance help", short: "Insurance", ms: "Bantuan insurans" },
+  { key: "roadtax", en: "Road tax", short: "Road Tax", ms: "Cukai jalan" },
+  { key: "warranty", en: "Extended warranty", short: "Warranty", ms: "Waranti lanjutan" },
 ];
 export const giftLabel = (key, lang = "en") => (GIFTS.find((g) => g.key === key) || {})[lang === "ms" ? "ms" : "en"] || key;
+// Two words at most, for the icon grid on an offer card.
+export const giftShort = (key) => (GIFTS.find((g) => g.key === key) || {}).short || key;
