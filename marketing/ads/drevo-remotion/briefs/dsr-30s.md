@@ -16,7 +16,7 @@ the seller's content brings.
 | 2.4–4.2 | Chat icon, 99+ | Video naik, **mesej masuk** |
 | 4.2–5.7 | DITOLAK stamp (the one dark beat) | Tapi loan **tak lepas.** |
 | 5.7–7.5 | Logo hit, phone rises | Semakan loan. **Tapis dulu.** |
-| 7.5–10.5 | `w1`: the link sent on WhatsApp, zoom on the message | Hantar satu link. **Pembeli semak sendiri.** |
+| 7.5–10.5 | `w1`: the pautan (link) sent on WhatsApp, zoom on the message | Hantar satu pautan. **Pembeli semak sendiri.** |
 | 10.5–13.5 | `b4`: buyer types pay and commitments | Kira-kira **seminit** / Tanpa IC **atau slip gaji** |
 | 13.5–17.8 | `b11`: zoom RM 836, then DSR 26% "Dalam had" | Anggaran **RM 836 sebulan** / DSR 26%. **Dalam had.** |
 | 17.8–24.6 | `q1` (new): seller's lead list, Sedia / Betulkan dulu / Tangguh, scroll to Tangguh 71%, tap "Sedia 2" | Siapa sedia, **siapa belum** / Nampak kualiti **pembeli yang masuk** / Layan yang sedia. **Jimat masa.** |
