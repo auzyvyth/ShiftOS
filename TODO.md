@@ -94,7 +94,7 @@ Supabase custom domain): template buttons link to our own page with `{{ .TokenHa
 
 ## CRM-FLOW-1: make a lead move 1-2-3 (owner, 2026-12-06) - NEXT, audit done, nothing built
 Full findings + fix order: `docs/CRM_FLOW_AUDIT.md`. Owner asked the next agent to work on it. One item per session.
-- [ ] #7 follow-ups: screens DONE 2026-12-11 (FOLLOWUP-1, docs/FEATURES.md). LEFT: apply `20261211b_follow_up_due_push.sql` after midnight MYT, nobody live, then run its two verify lines + `get_advisors` (security).
+- [x] #7 follow-ups: DONE 2026-12-13 (FOLLOWUP-1, docs/FEATURES.md): `20261211b_follow_up_due_push.sql` applied in release #660, verified (anon cannot run it, cron `follow-up-due-push` on :00/:15/:30/:45), get_advisors clean.
 - [ ] #2 + #3 Booking a viewing / typing a deposit moves the stage (DB trigger, not per client)
 - [ ] #5 + #4 One loan record for dealer + salesman; Won needs deposit + approved loan or cash (migration; owner calls listed in the doc)
 - [ ] #6 Drop the lead-panel JPJ box; the handover step is the one record
@@ -3402,6 +3402,10 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-63: Meta ads setup as a service for dealers and sellers (owner 2026-12-13).** The owner is learning Meta Ads Manager
+  hands-on (first run: the Loan check 30 s ad, `marketing/ads/drevo-ad-dsr30/`, about RM30 on WhatsApp Status or Stories) so he can
+  set up and run ads for business owners. Possible later: a paid add-on, or Drevo-made ad videos from a seller's own cars. Blocked on:
+  real results from the owner's own test first; no claims about reach or leads until there are numbers.
 - **IDEA-62: "What video to post this week" for Premium advisors (owner 2026-12-11).** Trigger: `hakimperodua` (Premium trial
   2026-11-11 to 2026-12-11) stopped signing in on 2026-11-14 and makes his own videos with Claude instead. Idea: find what video
   content works for other car salesmen and hand Premium sellers the idea. Data check 2026-12-11: 18 standalone Premium trials in 60
