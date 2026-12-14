@@ -15,10 +15,11 @@
 //   - Brand, body type, etc. come in already cleaned by the marketplaceConfig sanitisers
 //     (readFilters). Never re-declare a whitelist here.
 import {
-  sanitizeBrand, sanitizeBodyType, sanitizeTransmission, sanitizeFinancing, sanitizeState,
+  sanitizeBrand, sanitizeBodyTypes, sanitizeTransmission, sanitizeFinancing, sanitizeState,
   sanitizeYear, sanitizeQ, sanitizeCondition, sanitizeMileageMax, sanitizeFuelType,
   sanitizeColour, sanitizeSellerType, sanitizeStr, sanitizePrice,
 } from '../config/marketplaceConfig.js';
+import { BODY_TYPES } from '../config/marketplaceConfig.js';
 import { modelFilter, canonicalModel } from './modelKey.js';
 import { chassisSearch } from './chassisCodes.js';
 
@@ -37,7 +38,7 @@ export function readFilters(params, priceSteps) {
     brand:        sanitizeBrand(get('brand')),
     model:        sanitizeStr(get('model')),
     variant:      sanitizeStr(get('variant')),
-    bodyType:     sanitizeBodyType(get('body_type')),
+    bodyType:     sanitizeBodyTypes(get('body_type')), // a list: ['SUV', 'MPV'], or null
     transmission: sanitizeTransmission(get('transmission')),
     state:        sanitizeState(get('state')),
     minPrice:     sanitizePrice(get('min_price'), priceSteps),
@@ -53,6 +54,14 @@ export function readFilters(params, priceSteps) {
     colour:       sanitizeColour(get('colour')),
     sellerType:   sanitizeSellerType(get('seller_type')),
   };
+}
+
+// Tap a body type on or off. `current` is the cleaned list (or the panel draft's 'SUV,MPV' text);
+// the answer is the URL value: types in BODY_TYPES order, '' when none is left.
+export function toggleBodyType(current, bt) {
+  const list = Array.isArray(current) ? current : String(current || '').split(',').filter(Boolean);
+  const next = list.includes(bt) ? list.filter((x) => x !== bt) : [...list, bt];
+  return BODY_TYPES.filter((b) => next.includes(b)).join(',');
 }
 
 // Which cars the page may show at all: live, the tenant's own on a dealer site, and no
@@ -131,9 +140,10 @@ export const FILTERS = [
   { key: 'variant', on: (f) => !!f.variant,
     db: (q, f) => q.ilike('variant', `%${f.variant}%`),
     row: (c, f) => ilike(c.variant, `%${f.variant}%`) },
-  { key: 'bodyType', on: (f) => !!f.bodyType,
-    db: (q, f) => q.eq('body_type', f.bodyType),
-    row: (c, f) => c.body_type === f.bodyType },
+  // A LIST (multi-pick). One type stays an eq, so a one-type link sends the same query as before.
+  { key: 'bodyType', on: (f) => !!f.bodyType?.length,
+    db: (q, f) => (f.bodyType.length === 1 ? q.eq('body_type', f.bodyType[0]) : q.in('body_type', f.bodyType)),
+    row: (c, f) => c.body_type != null && f.bodyType.includes(c.body_type) },
   { key: 'state', on: (f) => !!f.state,
     db: (q, f) => q.eq('state', f.state),
     row: (c, f) => c.state === f.state },

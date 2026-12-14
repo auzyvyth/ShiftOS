@@ -7,7 +7,7 @@
 // `npm run test:showroomfilters`.
 import assert from 'node:assert/strict';
 import {
-  readFilters, applyScope, applySearch, applyFilters, matches, countWhere, facetCounts, ilike, TX_VALUES,
+  readFilters, applyScope, applySearch, applyFilters, matches, countWhere, facetCounts, ilike, TX_VALUES, toggleBodyType,
 } from '../src/utils/showroomFilters.js';
 import { modelFilter } from '../src/utils/modelKey.js';
 import { chassisSearch } from '../src/utils/chassisCodes.js';
@@ -139,7 +139,7 @@ const OPTIONS = {
   brand: ['', 'Toyota', 'Daihatsu', 'Honda', 'Porsche', 'Proton', 'Perodua'],
   model: ['', 'Alphard', 'Move', 'Move Canbus', 'CR-V', 'City', '911', 'Unlisted Thing', 'Vios'],
   variant: ['', 'SC', 'g'],
-  bodyType: ['', 'Sedan', 'MPV', 'SUV', 'Hatchback', 'Coupe'],
+  bodyType: [null, ['Sedan'], ['MPV'], ['SUV'], ['Hatchback'], ['Coupe'], ['SUV', 'MPV'], ['Sedan', 'Hatchback', 'Coupe']],
   state: ['', 'Selangor', 'Johor', 'Penang'],
   minPrice: [0, 50000, 100000, 200000],
   maxPrice: [0, 60000, 150000, 300000, 1000000],
@@ -169,7 +169,9 @@ for (const isMarketplace of [true, false]) {
   for (let i = 0; i < 1500; i++) {
     const f = randomFilters(0.35);
     f.q = pick(['', '', 'alphard', 'g82 white', 'bucket seats', 'x50, (proton)']);
-    const old = LEGACY(recorder(), { ...f, isMarketplace, tenantId: 'd1' }).calls;
+    // The old page took ONE body type; a multi-pick is new, so it is checked in section 4 instead.
+    if (f.bodyType?.length > 1) f.bodyType = f.bodyType.slice(0, 1);
+    const old = LEGACY(recorder(), { ...f, bodyType: f.bodyType?.[0] || '', isMarketplace, tenantId: 'd1' }).calls;
     let nq = applyScope(recorder(), { isMarketplace, dealerId: 'd1' });
     nq = applySearch(nq, f.q);
     nq = applyFilters(nq, f, { isMarketplace });
@@ -198,7 +200,7 @@ for (let i = 0; i < 800; i++) {
   const f = randomFilters(0.3);
   const fc = facetCounts(ROWS, f, { isMarketplace });
   assert.equal(fc.total, countWhere(ROWS, f, { isMarketplace }));
-  for (const [k, n] of Object.entries(fc.bodyType)) assert.equal(n, countWhere(ROWS, { ...f, bodyType: k }, { isMarketplace }), 'body ' + k);
+  for (const [k, n] of Object.entries(fc.bodyType)) assert.equal(n, countWhere(ROWS, { ...f, bodyType: [k] }, { isMarketplace }), 'body ' + k);
   for (const [k, n] of Object.entries(fc.brand)) assert.equal(n, countWhere(ROWS, { ...f, brand: k, model: '', variant: '' }, { isMarketplace }), 'brand ' + k);
   for (const [k, n] of Object.entries(fc.transmission)) assert.equal(n, countWhere(ROWS, { ...f, transmission: k }, { isMarketplace }), 'tx ' + k);
   for (const [k, n] of Object.entries(fc.condition)) assert.equal(n, countWhere(ROWS, { ...f, condition: k }, { isMarketplace }), 'cond ' + k);
@@ -219,13 +221,19 @@ assert.deepEqual(ids({ brand: 'Toyota', model: 'Alphard' }), ['ALPHARD 2.5L', 'A
 assert.deepEqual(ids({ brand: 'Daihatsu', model: 'Move' }), ['Move'], '"Move" leaves "Move Canbus" out');
 assert.deepEqual(ids({ brand: 'Daihatsu', model: 'Move Canbus' }), ['Move Canbus', 'MOVE CANBUS X']);
 assert.deepEqual(ids({ brand: 'Honda', model: 'CR-V' }), ['CRV 1.5', 'CR-V'], 'CRV spelled without the dash');
-assert.deepEqual(ids({ transmission: 'Auto', bodyType: 'MPV' }), ['ALPHARD 2.5L', 'Alphard', 'alphard', 'Vellfire 2.5'], 'Auto/Automatic/AT');
+assert.deepEqual(ids({ transmission: 'Auto', bodyType: ['MPV'] }), ['ALPHARD 2.5L', 'Alphard', 'alphard', 'Vellfire 2.5'], 'Auto/Automatic/AT');
 assert.ok(!ids({ maxPrice: 300000 }).includes('alphard'), 'no price = out of any price filter');
 assert.deepEqual(ids({ sellerType: 'private' }), ['CR-V']);
 assert.deepEqual(ids({ sellerType: 'agent' }), ['City', null], 'agent = salesman not private, NULL type too');
 assert.ok(!ids({ sellerType: 'dealer' }).includes('Myvi'), 'NULL seller_role is not a dealer (SQL neq)');
 assert.equal(ids({ sellerType: 'private' }, { isMarketplace: false }).length, ROWS.length, 'seller filter is marketplace only');
 assert.ok(ids({ colour: 'White' }).includes('ALPHARD 2.5L') && ids({ colour: 'White' }).includes('X50'), 'colour is a case-insensitive contains');
+
+// Body type multi-pick: SUV or MPV, never a car with no body type; two types = one IN call.
+assert.deepEqual(ids({ bodyType: ['SUV', 'MPV'], brand: 'Honda' }), ['CRV 1.5', 'CR-V']);
+assert.ok(!ids({ bodyType: ['Sedan', 'SUV', 'MPV', 'Hatchback', 'Coupe'] }).includes('City'), 'NULL body type is in no list');
+assert.deepEqual(applyFilters(recorder(), { bodyType: ['SUV', 'MPV'] }, M).calls, [['in', 'body_type', ['SUV', 'MPV']]]);
+assert.deepEqual(applyFilters(recorder(), { bodyType: ['SUV'] }, M).calls, [['eq', 'body_type', 'SUV']], 'one type = the old eq');
 
 // Porsche "992 GT3" resolves to 911 for grouping, but the 911 filter does not match it: the
 // model count must follow the FILTER (1), not the grouping (2), or it promises a missing car.
@@ -243,7 +251,11 @@ assert.equal(facetCounts(ROWS, { maxPrice: 300000 }, M).noPrice, 1);
 const STEPS = [{ value: '', label: 'Any' }, { value: '100000', label: 'RM 100k' }, { value: '300000', label: 'RM 300k' }];
 const rf = readFilters(new URLSearchParams('brand=Toyota&body_type=MPV&max_price=300000&min_price=123&transmission=Auto&hot_deals=true&year_from=1800&model=Al%25phard&q=al_ph%25ard&seller_type=hacker'), STEPS);
 assert.equal(rf.brand, 'Toyota');
-assert.equal(rf.bodyType, 'MPV');
+assert.deepEqual(rf.bodyType, ['MPV'], 'one type is a list of one');
+const bt = (v) => readFilters(new URLSearchParams('body_type=' + encodeURIComponent(v)), STEPS).bodyType;
+assert.deepEqual(bt('MPV,SUV,MPV,Spaceship'), ['SUV', 'MPV'], 'unknown + repeats dropped, BODY_TYPES order');
+assert.equal(bt('Spaceship'), null, 'nothing valid = no filter');
+assert.equal(bt(''), null);
 assert.equal(rf.maxPrice, 300000);
 assert.equal(rf.minPrice, null, 'a price that is not a step is dropped');
 assert.equal(rf.transmission, 'Auto');
@@ -253,5 +265,9 @@ assert.equal(rf.model, 'Alphard', 'LIKE wildcards stripped');
 assert.equal(rf.q, 'alphard');
 assert.equal(rf.sellerType, null);
 assert.deepEqual(Object.keys(TX_VALUES), ['Auto', 'Manual']);
+assert.equal(toggleBodyType(null, 'MPV'), 'MPV');
+assert.equal(toggleBodyType(['MPV'], 'SUV'), 'SUV,MPV', 'kept in BODY_TYPES order');
+assert.equal(toggleBodyType('SUV,MPV', 'SUV'), 'MPV', 'the panel draft text works too');
+assert.equal(toggleBodyType(['MPV'], 'MPV'), '', 'last one off = no filter');
 
 console.log(`showroomFilters: ${golden} golden queries, ${parity} parity checks, facets + named cases OK`);

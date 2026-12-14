@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef, useLayoutEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useLayoutEffect, useMemo, lazy, Suspense } from 'react';
 import { useModalHistory } from '../hooks/useModalHistory';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
@@ -15,10 +15,12 @@ import { useCardSize } from '../utils/cardSize';
 import { trackEvent } from '../utils/analytics';
 import { visitSource } from '../utils/refTracking';
 import { cleanSearchText, activeFilterKeys, searchKey } from '../utils/searchTracking';
-import { readFilters, applyScope, applySearch, applyFilters } from '../utils/showroomFilters';
+import { readFilters, applyScope, applySearch, applyFilters, toggleBodyType } from '../utils/showroomFilters';
 import { useMarketplaceTracking } from '../hooks/useMarketplaceTracking';
 import useTenant, { isSubdomain, getSubdomain, getStorefrontUrl } from '../hooks/useTenant';
-import { PRICE_STEPS } from '../components/PriceDrumPicker';
+// The showroom takes the FINE price steps (every RM5k / 10k / 50k): the wheel picks from them.
+// PRICE_STEPS stays the short list for dealer-site budget buttons, and each of its steps is a fine one.
+import { PRICE_STEPS_FINE as PRICE_STEPS } from '../utils/priceSteps';
 import {
   BODY_TYPES, FINANCING_TYPES,
   MILEAGE_OPTIONS as MILEAGE_OPTS, CONDITION_OPTIONS as CONDITION_OPTS,
@@ -186,7 +188,11 @@ export default function CarListingPage() {
   /* ── Parse URL params ── */
   // Every filter, read and cleaned ONCE (src/utils/showroomFilters.js). The same object builds
   // the grid's query below and, from Session 2, the live counts.
-  const filters = readFilters(searchParams, PRICE_STEPS);
+  // Read once per LINK, not per render: bodyType is a list, and a new list each render would count
+  // as a new filter in the fetch's dependencies and reload the grid without end (caught 2026-12-14
+  // by a request count in the Session 2 screenshot run: ~45 reloads a second).
+  const searchKey = searchParams.toString();
+  const filters = useMemo(() => readFilters(new URLSearchParams(searchKey), PRICE_STEPS), [searchKey]);
   const { brand, bodyType, transmission, state, minPrice, maxPrice, financing, yearFrom, yearTo, q,
     condition, mileageMax, hotDeals, fuelType, colour, sellerType, model, variant } = filters;
   const sort        = ['newest','price_asc','price_desc','year_desc','year_asc','mileage_asc'].includes(searchParams.get('sort')) ? searchParams.get('sort') : 'newest';
@@ -439,7 +445,8 @@ export default function CarListingPage() {
     brand      && { key:'brand',       label:brand },
     model      && { key:'model',       label:model },
     variant    && { key:'variant',     label:t('lst.chip.variant', { v: variant }) },
-    bodyType   && { key:'body_type',   label:valLabel('body', bodyType) },
+    // One chip per picked body type, so "x" on SUV keeps MPV.
+    ...(bodyType || []).map(bt => ({ key:`body_type:${bt}`, label:valLabel('body', bt) })),
     transmission && { key:'transmission', label:valLabel('trans', transmission) },
     state      && { key:'state',       label:state },
     (minPrice||maxPrice) && { key:'price_range', label: priceRangeLabel(minPrice, maxPrice, t) },
@@ -460,13 +467,14 @@ export default function CarListingPage() {
   const removeChip = key => {
     if (key==='price_range') { const n=new URLSearchParams(searchParams); n.delete('min_price'); n.delete('max_price'); n.delete('page'); setSearchParams(n,{replace:true}); }
     else if (key==='hot_deals') setParam('hot_deals','');
+    else if (key.startsWith('body_type:')) setParam('body_type', toggleBodyType(bodyType, key.slice(10)));
     else if (key==='brand') { const n=new URLSearchParams(searchParams); n.delete('brand'); n.delete('model'); n.delete('variant'); n.delete('page'); setSearchParams(n,{replace:true}); }
     else if (key==='model') { const n=new URLSearchParams(searchParams); n.delete('model'); n.delete('variant'); n.delete('page'); setSearchParams(n,{replace:true}); }
     else setParam(key,'');
   };
 
   const filtersProps = { isMarketplace, draft, setDraftParam, priceMode, setPriceMode };
-  const fpVars = filterTheme(dark);
+  const fpVars = filterTheme(dark, brandAccent);
   // Each opening starts the panel fresh (main screen, not a brand list left open last time).
   const [drawerSeq, setDrawerSeq] = useState(0);
   useEffect(() => { if (drawerOpen) setDrawerSeq((n) => n + 1); }, [drawerOpen]);
@@ -486,7 +494,7 @@ export default function CarListingPage() {
           if (condition==='recon') parts.push(t('lst.title.recon'));
           if (brand) parts.push(brand);
           if (model) parts.push(model);
-          if (bodyType) parts.push(t('lst.title.plural', { bt: valLabel('body', bodyType) }));
+          if (bodyType) parts.push(bodyType.map(bt => t('lst.title.plural', { bt: valLabel('body', bt) })).join(' & '));
           const carType = parts.length ? parts.join(' ')+' ' : '';
           const loc = state ? t('lst.title.inState', { state }) : t('lst.title.inMy');
           return t('lst.title.base', { type: carType, loc });
@@ -654,8 +662,8 @@ export default function CarListingPage() {
               </div>
               {isMarketplace && (
                 <PriceAlertButton
-                  hasFilters={!!hasFilters}
-                  filters={{ keyword:q||null, brand:brand||null, model:model||null, variant:variant||null, bodyType:bodyType||null, state:state||null, condition:condition||null, maxPrice:maxPrice||null, minYear:yearFrom||null, maxYear:yearTo||null }}
+                  hasFilters={!!hasFilters && !(bodyType?.length > 1)}
+                  filters={{ keyword:q||null, brand:brand||null, model:model||null, variant:variant||null, bodyType:bodyType?.[0]||null, state:state||null, condition:condition||null, maxPrice:maxPrice||null, minYear:yearFrom||null, maxYear:yearTo||null }}
                 />
               )}
             </div>
@@ -672,7 +680,7 @@ export default function CarListingPage() {
               <Flame size={13} color={hotDeals ? 'currentColor' : '#ea580c'}/> {t('lst.hotDeals')}
             </button>
             {BODY_TYPES.map(bt=>(
-              <button key={bt} type="button" aria-pressed={bodyType===bt} onClick={()=>setParam('body_type',bodyType===bt?'':bt)} style={chip(bodyType===bt)}>
+              <button key={bt} type="button" aria-pressed={!!bodyType?.includes(bt)} onClick={()=>setParam('body_type',toggleBodyType(bodyType,bt))} style={chip(!!bodyType?.includes(bt))}>
                 {valLabel('body', bt)}
               </button>
             ))}
@@ -820,7 +828,7 @@ export default function CarListingPage() {
                   </button>
                 )}
               </div>
-              <FiltersPanel {...filtersProps}/>
+              <FiltersPanel {...filtersProps} wide/>
               <div style={{ position:'sticky', bottom:0, background:'var(--fp-pg)', padding:'10px 0 12px', margin:'0 -2px' }}>
                 <button type="button" onClick={applyDraft} disabled={!draftDirty} className={draftDirty ? accentClass : undefined}
                   style={{ width:'100%', ...(draftDirty ? (accentFill || { background:'var(--xd-crimson)', color:'#fff', boxShadow:'var(--xd-crimson-shadow)' }) : { background:'var(--fp-row)', color:'var(--fp-muted)' }), border:'none', fontSize:'15px', fontWeight:'800', borderRadius:'14px', padding:'13px', cursor: draftDirty ? 'pointer' : 'default', fontFamily:"'Outfit',sans-serif", display:'flex', alignItems:'center', justifyContent:'center', gap:'8px' }}>
