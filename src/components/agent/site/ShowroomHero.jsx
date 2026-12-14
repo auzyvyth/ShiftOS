@@ -249,13 +249,17 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
   const role = profile.job_title || sellerKind;
   const hasRating = reviews && reviews.count > 0;
   const reply = replyShort(replyLabel);
-  // Measured only, and only what exists: a new seller sees "For sale" alone until the rest is earned
-  // (reply time after 5 answered chats, cars sold after a closed deal on Drevo, rating after a review).
+  // Every tile always shows, even at 0 (owner, 2026-12-14: a missing tile makes the page look empty).
+  // Numbers are still measured, never typed: 0 means none counted yet. Reply time stays hidden until
+  // 5 answered chats (a made-up time would be worse than none). With no reviews the tile reads
+  // "0 Reviews", never "0.0/5", which would look like a terrible rating.
   const tiles = [
     { k: 'fs', v: forSale, l: 'For sale', t: 'Cars on this page right now' },
     reply && { k: 'rp', v: reply, l: 'Reply time', t: 'Measured on chat' },
-    soldCount > 0 && { k: 'sd', v: soldCount, l: soldCount === 1 ? 'Car sold' : 'Cars sold', t: 'Counted from closed deals on Drevo' },
-    hasRating && { k: 'rv', v: <>{reviews.avg.toFixed(1)}<i>/5</i></>, l: `${reviews.count} ${reviews.count === 1 ? 'review' : 'reviews'}`, t: 'From buyer reviews' },
+    { k: 'sd', v: soldCount || 0, l: soldCount === 1 ? 'Car sold' : 'Cars sold', t: 'Counted from closed deals on Drevo' },
+    hasRating
+      ? { k: 'rv', v: <>{reviews.avg.toFixed(1)}<i>/5</i></>, l: `${reviews.count} ${reviews.count === 1 ? 'review' : 'reviews'}`, t: 'From buyer reviews' }
+      : { k: 'rv', v: 0, l: 'Reviews', t: 'From buyer reviews' },
   ].filter(Boolean);
   const soc = Array.isArray(socials) ? socials.filter((so) => socialIcons?.[so.key]) : [];
 
