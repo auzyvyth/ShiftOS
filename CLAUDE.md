@@ -475,8 +475,9 @@ still says "21 pages") — do not update it; it is pending removal.
   desktop LEFT sidebar (moved from the right 2026-12-02), Filters button pinned right on phone + tablet; Carlist's grouped layout). It edits a DRAFT and the list loads ONCE on Search (owner:
   no work per tap, so no live count on the button). Monthly budget = a max price on the cards' loan
   (`maxPriceForMonthly`, snapped to the fine wheel steps). Hot deals live in the chip row only.
-  **Session 2 (2026-12-14, docs/FEATURES.md FILTERS-S2):** "What you need" first (body type tiles, pick several; price
-  min + max as two wheels on a phone, a two-handle slider on desktop; transmission), then "Narrow it down". Body type is a
+  **Session 2 (2026-12-14, docs/FEATURES.md FILTERS-S2):** sections in CARLIST'S ORDER (owner, same day: brand > model >
+  variant, condition, location, price, year & mileage, body type, fuel, transmission, seller, colour, payment), every section
+  the same card, no fold. Body type tiles pick several; price min + max = two wheels on a phone, a two-handle slider on desktop. Body type is a
   LIST (`body_type=SUV,MPV`, `sanitizeBodyTypes`, `toggleBodyType`), in the chip row too. The showroom's prices are the FINE
   steps (`src/utils/priceSteps.js`); `PRICE_STEPS` stays short for dealer-site budget buttons (every short step is a fine
   one, `npm run test:pricesteps`). CarListingPage reads the filters in a `useMemo` on the link: a new list per render

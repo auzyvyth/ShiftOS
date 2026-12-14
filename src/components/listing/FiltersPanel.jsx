@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { valLabel } from '../../utils/valLabel';
-import { ChevronRight, ChevronLeft, Search } from 'lucide-react';
+import { ChevronRight, ChevronLeft, Search, CarFront, BadgeCheck, MapPin, Tag, CalendarDays, Fuel, UserRound, Palette, Wallet } from 'lucide-react';
 import { CAR_DATA } from '../../data/carData';
 import { MY_STATES } from '../../utils/locations';
 import { LOGOS } from '../../config/brandLogos';
@@ -67,7 +67,7 @@ const S = {
   card: { background: 'var(--fp-card)', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 0 0 1px var(--fp-line), 0 1px 2px rgba(28,25,20,0.04)' },
   pad: { padding: '16px' },
   head: { display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' },
-  title: { flex: 1, margin: 0, fontSize: '12px', fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', lineHeight: 1, color: 'var(--fp-text)' },
+  title: { flex: 1, minWidth: 0, margin: 0, fontSize: '12px', fontWeight: 600, letterSpacing: '0.18em', textTransform: 'uppercase', lineHeight: 1.2, color: 'var(--fp-text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   row: { width: '100%', display: 'flex', alignItems: 'center', gap: '12px', padding: '13px 16px', minHeight: '50px', background: 'none', border: 'none', color: 'var(--fp-text)', fontSize: '15px', textAlign: 'left', cursor: 'pointer', fontFamily: 'inherit' },
   k: { color: 'var(--fp-muted)', width: '64px', flexShrink: 0, fontSize: '13.5px', overflowWrap: 'anywhere' },
   sub: { fontSize: '12px', fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--fp-muted)', margin: '0 2px 8px' },
@@ -84,14 +84,15 @@ const chip = (on) => ({
 });
 const line = { borderTop: '1px solid var(--fp-line)' };
 
-function Seg({ options, value, onPick }) {
+// `dense` = the 300px desktop sidebar: a touch smaller so "Automatic" is not cut off.
+function Seg({ options, value, onPick, dense }) {
   return (
     <div role="group" style={{ display: 'flex', gap: '2px', padding: '3px', borderRadius: '12px', background: 'var(--fp-row)' }}>
       {options.map(([v, label]) => {
         const on = (value || '') === v;
         return (
           <button key={v || 'any'} type="button" aria-pressed={on} onClick={() => onPick(v)}
-            style={{ flex: 1, minWidth: 0, minHeight: '42px', padding: '0 6px', borderRadius: '9px', border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: '14px', fontWeight: on ? 600 : 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', background: on ? 'var(--fp-ink)' : 'transparent', color: on ? 'var(--fp-ink-text)' : 'var(--fp-text)', transition: 'background-color 120ms var(--xd-ease-out), color 120ms var(--xd-ease-out)' }}>
+            style={{ flex: 1, minWidth: 0, minHeight: '42px', padding: dense ? '0 3px' : '0 6px', borderRadius: '9px', border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: dense ? '13px' : '14px', fontWeight: on ? 600 : 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', background: on ? 'var(--fp-ink)' : 'transparent', color: on ? 'var(--fp-ink-text)' : 'var(--fp-text)', transition: 'background-color 120ms var(--xd-ease-out), color 120ms var(--xd-ease-out)' }}>
             {label}
           </button>
         );
@@ -112,7 +113,8 @@ function SecHead({ icon, title, summary, on }) {
 
 const ICON = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, style: { color: 'var(--fp-text)', flexShrink: 0 } };
 const IconBody = () => <svg {...ICON} viewBox="0 0 24 18" strokeWidth={1.8}><path d="M1.5 15.5V13l3.5-1 3-3.5h7l3 3.5 3.5 1v2.5" /><circle cx="6.5" cy="15.5" r="1.9" /><circle cx="17.5" cy="15.5" r="1.9" /></svg>;
-const IconPrice = () => <svg {...ICON}><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z" /><circle cx="7.5" cy="7.5" r="1.5" /></svg>;
+// Lucide icons drawn at the same size, stroke and colour as the hand-drawn ones above.
+const LI = { size: 19, strokeWidth: 1.9, 'aria-hidden': true, style: { color: 'var(--fp-text)', flexShrink: 0 } };
 const IconGear = () => <svg {...ICON}><circle cx="6" cy="5" r="2" /><circle cx="12" cy="5" r="2" /><circle cx="18" cy="5" r="2" /><path d="M6 7v12M12 7v12M18 7v5H6" /></svg>;
 
 // Side views of each body type, drawn for this panel (one 64x31 box, wheels + ground line shared).
@@ -375,8 +377,6 @@ export default function FiltersPanel({ isMarketplace, draft, setDraftParam, pric
     if (view === 'main') { m.el.scrollTop = m.top; scrollMem.current = null; } else m.el.scrollTop = 0;
   }, [view]);
   const budget = priceMode === 'monthly' ? 'monthly' : 'price';
-  const moreCount = ['fuel_type', 'colour', 'seller_type', 'financing'].filter((k) => d[k]).length;
-  const [moreOpen, setMoreOpen] = useState(moreCount > 0);
   const models = CAR_DATA[d.brand] || [];
   const minV = Number(d.min_price) || 0;
   const maxV = Number(d.max_price) || 0;
@@ -435,27 +435,63 @@ export default function FiltersPanel({ isMarketplace, draft, setDraftParam, pric
       : maxV ? t('lst.f.upTo', { p: priceStepLabel(maxV) }) : t('lst.f.any');
   const bodySum = !bodies.length ? t('lst.f.any') : bodies.length > 2 ? t('lst.f.picked', { n: bodies.length }) : bodies.map((b) => valLabel('body', b)).join(', ');
   const txLabel = d.transmission === 'Auto' ? t('lst.f.automatic') : d.transmission === 'Manual' ? t('lst.f.manual') : t('lst.f.any');
+  const condLabel = (v) => (v === 'recon' ? t('lst.f.recon') : v === 'used' ? t('lst.f.used') : v ? (CONDITION_OPTIONS.find((c) => c.value === v)?.label || v) : t('lst.f.any'));
+  const yrs = d.year_from && d.year_to ? `${d.year_from}–${d.year_to}` : d.year_from ? `${d.year_from}+` : d.year_to ? `≤ ${d.year_to}` : '';
+  const km = d.mileage_max ? t('lst.f.underKm', { k: Number(d.mileage_max) / 1000 }) : '';
+  const ymSum = [yrs, km].filter(Boolean).join(' · ');
+  const sellerLabel = d.seller_type ? t(SELLER_TYPES.find((x) => x.value === d.seller_type)?.key || 'lst.f.any') : t('lst.f.any');
+  const payLabel = d.financing === 'cash' ? t('lst.f.cashOnly') : d.financing ? t('lst.f.loan') : t('lst.f.any');
   const pct = (p) => p / LAST;
 
   return (
     <div ref={rootRef} style={{ color: 'var(--fp-text)' }}>
       <style>{SLIDER_CSS}</style>
 
-      <div style={S.group}><h2 style={S.groupH}>{t('lst.f.whatYouNeed')}</h2><span style={S.rule} /></div>
-
-      <section style={{ ...S.sec, ...S.card, ...S.pad }}>
-        <SecHead icon={<IconBody />} title={t('lst.f.bodyType')} summary={bodySum} on={bodies.length > 0} />
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: wide ? '8px' : '10px' }}>
-          {BODY_TYPES.map((b) => (
-            <BodyTile key={b} type={b} compact={wide} on={bodies.includes(b)} onPick={() => setDraftParam('body_type', toggleBodyType(d.body_type, b))} />
-          ))}
+      {/* Carlist's order (owner, 2026-12-14, from their recording): brand > model > variant first,
+          then condition, location, price, year & mileage, body type, fuel, transmission, seller,
+          colour, payment. Every section is the same card: icon, title, what is picked. */}
+      <section style={{ ...S.sec, ...S.card }}>
+        <div style={{ padding: '16px 16px 2px' }}>
+          <SecHead icon={<CarFront {...LI} />} title={t('lst.f.brandModelVariant')} summary={null} />
         </div>
+        <button type="button" style={{ ...S.row, ...line }} onClick={() => openView('brand')}>
+          <span style={S.k}>{t('lst.f.brand')}</span>
+          {d.brand && <Logo brand={d.brand} />}
+          <span style={val(!!d.brand)}>{d.brand || t('lst.f.anyBrand')}</span>{chevron}
+        </button>
+        <button type="button" style={{ ...S.row, ...line, opacity: d.brand && models.length ? 1 : 0.45, cursor: d.brand && models.length ? 'pointer' : 'default' }}
+          disabled={!d.brand || !models.length} onClick={() => openView('model')}>
+          <span style={S.k}>{t('lst.f.model')}</span>
+          <span style={val(!!d.model)}>{d.model || (d.brand ? t('lst.f.anyModel') : t('lst.f.pickBrand'))}</span>{chevron}
+        </button>
+        {d.model && (
+          <div style={{ ...S.row, ...line, cursor: 'default' }}>
+            <span style={S.k}>{t('lst.f.variant')}</span>
+            <input value={d.variant || ''} onChange={(e) => setDraftParam('variant', e.target.value)} placeholder={t('lst.f.variantPh')}
+              style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', color: 'var(--fp-text)', fontSize: '16px', fontWeight: 600, fontFamily: 'inherit', padding: 0 }} />
+          </div>
+        )}
       </section>
 
       <section style={{ ...S.sec, ...S.card, ...S.pad }}>
-        <SecHead icon={<IconPrice />} title={t('lst.f.price')} summary={budget === 'price' ? priceSum : (maxV ? t('lst.f.upTo', { p: priceStepLabel(maxV) }) : t('lst.f.any'))} on={!!(minV || maxV)} />
+        <SecHead icon={<BadgeCheck {...LI} />} title={t('lst.f.condition')} summary={condLabel(d.condition)} on={!!d.condition} />
+        <Seg dense={wide} options={[['', t('lst.f.any')], ...CONDITION_OPTIONS.map((c) => [c.value, condLabel(c.value)])]}
+          value={d.condition} onPick={(v) => setDraftParam('condition', v)} />
+      </section>
+
+      <section style={{ ...S.sec, ...S.card }}>
+        <div style={{ padding: '16px 16px 2px' }}>
+          <SecHead icon={<MapPin {...LI} />} title={t('lst.f.location')} summary={null} />
+        </div>
+        <button type="button" style={{ ...S.row, ...line }} onClick={() => openView('state')}>
+          <span style={val(!!d.state)}>{d.state || t('lst.f.allMalaysia')}</span>{chevron}
+        </button>
+      </section>
+
+      <section style={{ ...S.sec, ...S.card, ...S.pad }}>
+        <SecHead icon={<Tag {...LI} />} title={t('lst.f.price')} summary={budget === 'price' ? priceSum : (maxV ? t('lst.f.upTo', { p: priceStepLabel(maxV) }) : t('lst.f.any'))} on={!!(minV || maxV)} />
         <div style={{ marginBottom: '14px' }}>
-          <Seg options={[['price', t('lst.f.price')], ['monthly', t('lst.f.monthly')]]} value={budget} onPick={(v) => setPriceMode?.(v)} />
+          <Seg dense={wide} options={[['price', t('lst.f.price')], ['monthly', t('lst.f.monthly')]]} value={budget} onPick={(v) => setPriceMode?.(v)} />
         </div>
         {budget === 'monthly' ? (
           <>
@@ -496,105 +532,64 @@ export default function FiltersPanel({ isMarketplace, draft, setDraftParam, pric
           </p>
         )}
       </section>
+      <section style={{ ...S.sec, ...S.card, ...S.pad }}>
+        <SecHead icon={<CalendarDays {...LI} />} title={t('lst.f.yearMileage')} summary={ymSum || t('lst.f.any')} on={!!ymSum} />
+        <div style={{ display: 'flex', gap: '8px' }}>{yearSel('year_from', t('lst.f.from'))}{yearSel('year_to', t('lst.f.to'))}</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px', marginTop: '10px' }}>
+          {MILEAGE_OPTIONS.map((o) => {
+            const on = d.mileage_max === o.value;
+            return <button key={o.value} type="button" aria-pressed={on} style={chip(on)} onClick={() => setDraftParam('mileage_max', on ? '' : o.value)}>{t('lst.f.underKm', { k: Number(o.value) / 1000 })}</button>;
+          })}
+        </div>
+      </section>
+
+      <section style={{ ...S.sec, ...S.card, ...S.pad }}>
+        <SecHead icon={<IconBody />} title={t('lst.f.bodyType')} summary={bodySum} on={bodies.length > 0} />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: wide ? '8px' : '10px' }}>
+          {BODY_TYPES.map((b) => (
+            <BodyTile key={b} type={b} compact={wide} on={bodies.includes(b)} onPick={() => setDraftParam('body_type', toggleBodyType(d.body_type, b))} />
+          ))}
+        </div>
+      </section>
+
+      <section style={{ ...S.sec, ...S.card, ...S.pad }}>
+        <SecHead icon={<Fuel {...LI} />} title={t('lst.f.fuel')} summary={d.fuel_type ? valLabel('fuel', d.fuel_type) : t('lst.f.any')} on={!!d.fuel_type} />
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px' }}>
+          {FUEL_TYPES.map((f) => <button key={f} type="button" aria-pressed={d.fuel_type === f} style={chip(d.fuel_type === f)} onClick={() => setDraftParam('fuel_type', d.fuel_type === f ? '' : f)}>{valLabel('fuel', f)}</button>)}
+        </div>
+      </section>
 
       <section style={{ ...S.sec, ...S.card, ...S.pad }}>
         <SecHead icon={<IconGear />} title={t('lst.f.transmission')} summary={txLabel} on={!!d.transmission} />
-        <Seg options={[['', t('lst.f.any')], ['Auto', t('lst.f.automatic')], ['Manual', t('lst.f.manual')]]} value={d.transmission} onPick={(v) => setDraftParam('transmission', v)} />
+        <Seg dense={wide} options={[['', t('lst.f.any')], ['Auto', t('lst.f.automatic')], ['Manual', t('lst.f.manual')]]} value={d.transmission} onPick={(v) => setDraftParam('transmission', v)} />
       </section>
 
-      <div style={{ ...S.group, marginTop: '20px' }}><h2 style={S.groupH}>{t('lst.f.narrowDown')}</h2><span style={S.rule} /></div>
+      {isMarketplace && (
+        <section style={{ ...S.sec, ...S.card, ...S.pad }}>
+          <SecHead icon={<UserRound {...LI} />} title={t('lst.f.seller')} summary={sellerLabel} on={!!d.seller_type} />
+          <Seg dense={wide} options={[['', t('lst.f.any')], ...SELLER_TYPES.map((x) => [x.value, t(x.key)])]} value={d.seller_type} onPick={(v) => setDraftParam('seller_type', v)} />
+        </section>
+      )}
 
-      <div style={S.sec}>
-        <p style={S.sub}>{t('lst.f.car')}</p>
-        <div style={S.card}>
-          <button type="button" style={S.row} onClick={() => openView('brand')}>
-            <span style={S.k}>{t('lst.f.brand')}</span>
-            {d.brand && <Logo brand={d.brand} />}
-            <span style={val(!!d.brand)}>{d.brand || t('lst.f.anyBrand')}</span>{chevron}
-          </button>
-          <button type="button" style={{ ...S.row, ...line, opacity: d.brand && models.length ? 1 : 0.45, cursor: d.brand && models.length ? 'pointer' : 'default' }}
-            disabled={!d.brand || !models.length} onClick={() => openView('model')}>
-            <span style={S.k}>{t('lst.f.model')}</span>
-            <span style={val(!!d.model)}>{d.model || (d.brand ? t('lst.f.anyModel') : t('lst.f.pickBrand'))}</span>{chevron}
-          </button>
-          {d.model && (
-            <div style={{ ...S.row, ...line, cursor: 'default' }}>
-              <span style={S.k}>{t('lst.f.variant')}</span>
-              <input value={d.variant || ''} onChange={(e) => setDraftParam('variant', e.target.value)} placeholder={t('lst.f.variantPh')}
-                style={{ flex: 1, minWidth: 0, border: 'none', outline: 'none', background: 'transparent', color: 'var(--fp-text)', fontSize: '16px', fontWeight: 600, fontFamily: 'inherit', padding: 0 }} />
-            </div>
-          )}
+      <section style={{ ...S.sec, ...S.card, ...S.pad }}>
+        <SecHead icon={<Palette {...LI} />} title={t('lst.f.colour')} summary={d.colour ? valLabel('colour', d.colour) : t('lst.f.any')} on={!!d.colour} />
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+          {COLOUR_SWATCHES.filter((c) => COLOURS.includes(c.label)).map((c) => {
+            const on = d.colour === c.label;
+            return (
+              <button key={c.label} type="button" aria-label={valLabel('colour', c.label)} aria-pressed={on} title={valLabel('colour', c.label)}
+                onClick={() => setDraftParam('colour', on ? '' : c.label)}
+                style={{ width: '30px', height: '30px', borderRadius: '999px', border: 'none', cursor: 'pointer', background: c.hex, boxShadow: on ? '0 0 0 2px var(--fp-card), 0 0 0 4px var(--fp-ink)' : 'inset 0 0 0 1px rgba(0,0,0,0.18)' }} />
+            );
+          })}
         </div>
-      </div>
+      </section>
 
-      <div style={S.sec}>
-        <p style={S.sub}>{t('lst.f.condition')}</p>
-        <div style={{ ...S.card, padding: '6px' }}>
-          <Seg options={[['', t('lst.f.any')], ...CONDITION_OPTIONS.map((c) => [c.value, c.value === 'recon' ? t('lst.f.recon') : c.value === 'used' ? t('lst.f.used') : c.label])]}
-            value={d.condition} onPick={(v) => setDraftParam('condition', v)} />
-        </div>
-      </div>
-
-      <div style={S.sec}>
-        <p style={S.sub}>{t('lst.f.yearMileage')}</p>
-        <div style={{ ...S.card, ...S.pad }}>
-          <div style={{ display: 'flex', gap: '8px' }}>{yearSel('year_from', t('lst.f.from'))}{yearSel('year_to', t('lst.f.to'))}</div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px', marginTop: '10px' }}>
-            {MILEAGE_OPTIONS.map((o) => {
-              const on = d.mileage_max === o.value;
-              return <button key={o.value} type="button" aria-pressed={on} style={chip(on)} onClick={() => setDraftParam('mileage_max', on ? '' : o.value)}>{t('lst.f.underKm', { k: Number(o.value) / 1000 })}</button>;
-            })}
-          </div>
-        </div>
-      </div>
-
-      <div style={S.sec}>
-        <p style={S.sub}>{t('lst.f.location')}</p>
-        <div style={S.card}>
-          <button type="button" style={S.row} onClick={() => openView('state')}>
-            <span style={val(!!d.state)}>{d.state || t('lst.f.allMalaysia')}</span>{chevron}
-          </button>
-        </div>
-      </div>
-
-      <div style={S.sec}>
-        <div style={S.card}>
-          <button type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)} style={{ ...S.row, fontWeight: 600 }}>
-            <span style={{ flex: 1 }}>{moreCount ? t('lst.f.moreCount', { n: moreCount }) : t('lst.f.more')}</span>
-            <span style={{ fontSize: '13px', fontWeight: 400, color: 'var(--fp-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{moreOpen ? t('lst.f.hide') : t('lst.f.moreHint2')}</span>
-            <ChevronRight size={17} style={{ color: 'var(--fp-muted)', flexShrink: 0, transform: moreOpen ? 'rotate(90deg)' : 'none', transition: 'transform 160ms var(--xd-ease-out)' }} />
-          </button>
-          {moreOpen && (
-            <div style={{ ...line, padding: '16px' }}>
-              <p style={S.sub}>{t('lst.f.fuel')}</p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px', marginBottom: '16px' }}>
-                {FUEL_TYPES.map((f) => <button key={f} type="button" aria-pressed={d.fuel_type === f} style={chip(d.fuel_type === f)} onClick={() => setDraftParam('fuel_type', d.fuel_type === f ? '' : f)}>{valLabel('fuel', f)}</button>)}
-              </div>
-              <p style={S.sub}>{t('lst.f.colour')}{d.colour ? `: ${valLabel('colour', d.colour)}` : ''}</p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginBottom: '16px' }}>
-                {COLOUR_SWATCHES.filter((c) => COLOURS.includes(c.label)).map((c) => {
-                  const on = d.colour === c.label;
-                  return (
-                    <button key={c.label} type="button" aria-label={valLabel('colour', c.label)} aria-pressed={on} title={valLabel('colour', c.label)}
-                      onClick={() => setDraftParam('colour', on ? '' : c.label)}
-                      style={{ width: '28px', height: '28px', borderRadius: '999px', border: 'none', cursor: 'pointer', background: c.hex, boxShadow: on ? '0 0 0 2px var(--fp-card), 0 0 0 4px var(--fp-ink)' : 'inset 0 0 0 1px rgba(0,0,0,0.18)' }} />
-                  );
-                })}
-              </div>
-              {isMarketplace && (
-                <>
-                  <p style={S.sub}>{t('lst.f.seller')}</p>
-                  <div style={{ marginBottom: '16px' }}>
-                    <Seg options={[['', t('lst.f.any')], ...SELLER_TYPES.map((s) => [s.value, t(s.key)])]} value={d.seller_type} onPick={(v) => setDraftParam('seller_type', v)} />
-                  </div>
-                </>
-              )}
-              <p style={S.sub}>{t('lst.f.payment')}</p>
-              <Seg options={[['', t('lst.f.any')], ...FINANCING_TYPES.map((f) => [f.value, f.value === 'cash' ? t('lst.f.cashOnly') : t('lst.f.loan')])]} value={d.financing} onPick={(v) => setDraftParam('financing', v)} />
-            </div>
-          )}
-        </div>
-      </div>
+      <section style={{ ...S.sec, ...S.card, ...S.pad }}>
+        <SecHead icon={<Wallet {...LI} />} title={t('lst.f.payment')} summary={payLabel} on={!!d.financing} />
+        <Seg dense={wide} options={[['', t('lst.f.any')], ...FINANCING_TYPES.map((f) => [f.value, f.value === 'cash' ? t('lst.f.cashOnly') : t('lst.f.loan')])]} value={d.financing} onPick={(v) => setDraftParam('financing', v)} />
+      </section>
     </div>
   );
 }
+

@@ -5854,7 +5854,8 @@
       "priceFrom": "Dari {{p}}",
       "priceRange": "{{a}} – {{b}}",
       "moreHint2": "Bahan api, warna, penjual, bayaran",
-      "picked": "{{n}} dipilih"
+      "picked": "{{n}} dipilih",
+      "brandModelVariant": "Jenama, model & varian"
     },
     "title": {
       "hot": "Kereta Hot Deal di Malaysia — Harga Terbaik | Drevo",

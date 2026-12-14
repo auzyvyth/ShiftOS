@@ -5843,7 +5843,8 @@
       "priceFrom": "From {{p}}",
       "priceRange": "{{a}} – {{b}}",
       "moreHint2": "Fuel, colour, seller, payment",
-      "picked": "{{n}} picked"
+      "picked": "{{n}} picked",
+      "brandModelVariant": "Brand, model & variant"
     },
     "title": {
       "hot": "Hot Deal Cars in Malaysia — Best Prices | Drevo",
