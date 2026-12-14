@@ -8,6 +8,8 @@ import {
 } from "lucide-react";
 // Both forms load when they open, not with the Listings tab.
 import { PRIVATE_CAR_LIMIT, privateCount } from "../../utils/privateCars";
+import { listingCapState } from "../../utils/listingCap";
+import ListingCapNote, { capFullButton } from "../../components/listing/ListingCapNote";
 const CarForm = React.lazy(() => import("../../components/CarForm"));
 // Auto-post TEST rig (ZERNIO-1): the sheet loads when it opens, and the menu item only
 // exists for logins the edge function `zernio-post` allows.
@@ -161,6 +163,11 @@ export default function ListingsTab({
  const menuRule = <div style={{ height: 1, background: P.line }} />;
  const dotOf = (st) => (st === "available" ? P.up : st === "reserved" ? P.textSec : P.textMuted);
 
+ // At the plan's limit "Add car" is greyed and says why (LISTING-RULES 2026-12-14). A salesman under a
+ // dealer adds the DEALER's cars, so their own count says nothing: no lock there.
+ const capState = profile?.dealer_id ? null : listingCapState(profile, myListings);
+ const capBlocked = !!capState?.full && !showAddForm;
+
  return (
  <div>
  {/* The badge is unearnable if nobody finds the upload step, and Settings is
@@ -175,14 +182,17 @@ export default function ListingsTab({
  <p style={{ margin: 0, fontSize: 18, fontWeight: 700, color: P.text, letterSpacing: "-0.01em" }}>
  {t("salesmanPremium.lst.title", { n: myListings.length })}
  </p>
- <button className="lk-red"
+ <button className={capBlocked ? undefined : "lk-red"}
  data-tour-id="lst-full"
- onClick={() => setShowAddForm(true)}
- style={{ height: 40, padding: "0 16px", borderRadius: P.radius.pill, border: "none", color: P.onAccent, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 6 }}
+ aria-disabled={capBlocked || undefined}
+ onClick={capBlocked ? () => toast(t("listingCap.full", { used: capState.used, cap: capState.cap })) : () => setShowAddForm(true)}
+ style={{ height: 40, padding: "0 16px", borderRadius: P.radius.pill, border: "none", color: P.onAccent, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 6, ...(capBlocked ? capFullButton(P) : {}) }}
  >
  <Plus size={14} /> {t("salesmanPremium.lst.addCar")}
  </button>
  </div>
+
+ <ListingCapNote state={capBlocked ? capState : null} colors={{ sub: P.textSec, text: P.text }} />
 
  <ListingFormModal
  open={showAddForm}

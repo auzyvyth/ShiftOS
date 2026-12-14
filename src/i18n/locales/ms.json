@@ -5541,7 +5541,8 @@
         "diesel": "Diesel",
         "hybrid": "Hibrid",
         "electric": "Elektrik",
-        "mildhybrid": "Hibrid ringan"
+        "mildhybrid": "Hibrid ringan",
+        "pluginhybrid": "Hibrid plug-in"
       },
       "trans": {
         "auto": "Auto",
@@ -6675,5 +6676,10 @@
     "done": "Selesai",
     "keepFounder": "Eh, kekalkan harga pengasas",
     "keepPremium": "Eh, teruskan Premium"
+  },
+  "listingCap": {
+    "full": "{{used}} daripada {{cap}} kereta sudah live. Tanda satu terjual atau sorok satu untuk tambah kereta baru ya.",
+    "fullLite": "Atau naik ke Premium untuk sampai {{premiumCap}} kereta.",
+    "goPremium": "Naik ke Premium"
   }
 }

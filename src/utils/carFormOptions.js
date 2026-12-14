@@ -3,7 +3,8 @@
 // offer different choices for the same field.
 export const CONDITIONS = ["used", "recon", "new"];
 export const BODY_TYPES = ["Sedan", "SUV", "MPV", "Hatchback", "Coupe", "Pickup"];
-export const FUEL_TYPES = ["Petrol", "Diesel", "Hybrid", "Electric"];
+// "Plug-in hybrid" added 2026-12-14: 12 new-car cards already carried it and the form could not show it.
+export const FUEL_TYPES = ["Petrol", "Diesel", "Hybrid", "Plug-in hybrid", "Electric"];
 export const TRANSMISSIONS = ["Auto", "Manual"];
 export const CC_PRESETS = [660, 1000, 1300, 1500, 1600, 1800, 2000, 2500, 3000, 3500];
 
@@ -40,3 +41,67 @@ export const CONDITION_COPY = {
   recon: { label: "Recon", hint: "Imported used, first registration here" },
   new:   { label: "New",   hint: "Never registered" },
 };
+
+// A dealer's own word for how good the car is (AddCarForm). Kept APART from `condition`
+// (used / recon / new), which is what buyers filter on: "Good" in `condition` made the car
+// vanish from the Used and Recon filters (LISTING-RULES, 2026-12-14). Column `condition_grade`.
+export const CONDITION_GRADES = ["Excellent", "Good", "Fair", "Needs work"];
+
+// The `condition_grade` column arrives with migration 20261214a (QUEUED). Until it is applied the
+// dealer form neither shows nor sends the grade, because an unknown column fails the whole save.
+// FLIP TO true IN THE SAME RELEASE AS 20261214a (staging reads the production database).
+export const DB_LISTING_RULES = false;
+
+// ── One cleaner per fixed field (LISTING-RULES, 2026-12-14) ───────────────────────────
+// The database holds only the words above (check constraints + `normalize_listing_values`
+// trigger, migration 20261214a). These are the SAME rules in JS, so every way in (the car
+// form, the dealer form, the stock import, the spec lookup, an old row opened for edit)
+// hands the database a word it accepts. Something we cannot read becomes null, so the
+// seller picks it: guessing "Auto" would mislabel a manual car. Tests: npm run test:listingvalues
+const low = (v) => (v == null ? "" : String(v).trim().toLowerCase());
+
+export function normTransmission(v) {
+  const s = low(v);
+  if (!s) return null;
+  if (/manual|^m$|^mt$|\d\s*-?\s*mt\b|^\d-?speed\s+m/.test(s)) return "Manual";
+  if (/auto|cvt|dct|dsg|^a$|^at$|\d\s*-?\s*at\b|amt|tiptronic|steptronic|e-?cvt|speed|single|1-speed|direct drive|reduction/.test(s)) return "Auto";
+  return null;
+}
+
+export function normCondition(v, isRecon = false) {
+  const s = low(v);
+  if (s === "new") return "new";
+  if (s.startsWith("recon")) return "recon";
+  if (s === "used") return "used";
+  // A grade ("Good"), a typo or nothing: the recon flag is the only fact we have.
+  return isRecon ? "recon" : (s ? "used" : null);
+}
+
+export function normConditionGrade(v) {
+  const s = low(v);
+  return CONDITION_GRADES.find((g) => g.toLowerCase() === s) || null;
+}
+
+export function normFuel(v) {
+  const s = low(v);
+  if (!s) return null;
+  if (/plug|phev/.test(s)) return "Plug-in hybrid";
+  if (/hybrid|hev/.test(s)) return "Hybrid";
+  if (/electric|^ev$|^bev$|electricity/.test(s)) return "Electric";
+  if (/diesel/.test(s)) return "Diesel";
+  if (/petrol|gasoline|^gas$|benzin/.test(s)) return "Petrol";
+  return null;
+}
+
+export function normBodyType(v) {
+  const s = low(v);
+  if (!s) return null;
+  const hit = BODY_TYPES.find((b) => b.toLowerCase() === s);
+  if (hit) return hit;
+  if (/convertible|cabrio|roadster|sports/.test(s)) return "Coupe";
+  if (/pick-?up|truck/.test(s)) return "Pickup";
+  if (/minivan|van|people/.test(s)) return "MPV";
+  if (/hatch/.test(s)) return "Hatchback";
+  if (/suv|crossover/.test(s)) return "SUV";
+  return null; // "Wagon" and anything else: the seller picks
+}

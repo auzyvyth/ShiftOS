@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import { BODY_TYPES, FUEL_TYPES, TRANSMISSIONS, CONDITIONS, CONDITION_COPY, CONDITION_GRADES, DB_LISTING_RULES } from "../utils/carFormOptions";
 import {
   Car, Banknote, ClipboardCheck, Camera, ArrowRight, ArrowLeft, Check,
   X, Upload, AlertTriangle, Globe, Lock, Plus, Trash2, Info,
@@ -43,9 +44,10 @@ const MAKES = [
   "Hyundai", "Kia", "BMW", "Mercedes-Benz", "Audi", "Volkswagen", "Lexus",
   "Subaru", "Suzuki", "Ford", "Volvo", "Other",
 ];
-const BODY_TYPES = ["Sedan", "SUV", "Hatchback", "MPV", "Pickup", "Coupe", "Wagon", "Other"];
 const SOURCES = ["Auction", "Direct Owner", "Trade-in", "Consignment", "Repossession", "Import", "Other"];
-const CONDITIONS = ["Excellent", "Good", "Fair", "Needs work"];
+// LISTING-RULES (2026-12-14): the same fixed words as CarForm. "Wagon" / "Other" body types and the
+// "Good" grade written into `condition` made dealer cars vanish from the buyer filters.
+const CONDITION_CHOICES = CONDITIONS.map((v) => ({ value: v, label: CONDITION_COPY[v]?.label || v }));
 
 const STEPS = [
   { id: 1, label: "Identity", Icon: Car },
@@ -61,13 +63,13 @@ const blankForm = {
   // Identity
   plate_number: "", vin_number: "", brand: "", model: "", variant: "",
   year: "", engine_cc: "", transmission: "Auto", fuel_type: "Petrol",
-  colour: "", mileage: "", body_type: "Sedan", is_recon: false,
+  colour: "", mileage: "", body_type: "Sedan", condition: "used",
   // Procurement
   purchase_price: "", purchase_date: new Date().toISOString().slice(0, 10),
   purchase_source: "Auction", encumbrance_status: "unknown",
   loan_settlement_amount: "", seller_contact: "",
   // Condition & pricing
-  recon_cost: "", condition: "Good", condition_notes: "", appraisal: null,
+  recon_cost: "", condition_grade: "Good", condition_notes: "", appraisal: null,
   b5_done: false, puspakom_b5_date: "",
   asking_price: "", min_price: "", commission_amount: "",
   warranty_months: "",
@@ -111,7 +113,7 @@ function FText({ k, ph, type = "text" }) {
 }
 function FSelect({ k, options }) {
   const { form, setVal, errors } = React.useContext(FormCtx);
-  return <select style={errors[k] ? { ...INP, ...BAD_INP } : INP} value={form[k]} aria-invalid={errors[k] ? true : undefined} onChange={(e) => setVal(k, e.target.value)}>{options.map((o) => <option key={o} value={o}>{o}</option>)}</select>;
+  return <select style={errors[k] ? { ...INP, ...BAD_INP } : INP} value={form[k]} aria-invalid={errors[k] ? true : undefined} onChange={(e) => setVal(k, e.target.value)}>{options.map((o) => { const { value, label } = typeof o === "object" ? o : { value: o, label: o }; return <option key={value} value={value}>{label}</option>; })}</select>;
 }
 
 // mode: 'marketplace' | 'internal' | undefined
@@ -507,8 +509,9 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
         transmission: form.transmission, fuel_type: form.fuel_type,
         body_type: form.body_type, colour: form.colour || null,
         mileage: num(form.mileage), plate_number: form.plate_number || null,
-        vin_number: form.vin_number || null, is_recon: form.is_recon,
+        vin_number: form.vin_number || null, is_recon: form.condition === "recon",
         condition: form.condition,
+        ...(DB_LISTING_RULES ? { condition_grade: form.condition_grade } : {}),
         selling_price: num(form.asking_price) > 0 ? num(form.asking_price) : null,
         base_price: num(form.purchase_price),
         purchase_price: num(form.purchase_price),
@@ -662,15 +665,12 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
           <Field label="Variant"><FText k="variant" ph="1.5 TC-P" /></Field>
           <Field fieldKey="year" label="Year" required hint={yearBad ? `Between ${YEAR_MIN} and ${YEAR_MAX}` : null}><FText k="year" ph="2020" type="number" /></Field>
           <Field fieldKey="engine_cc" label="Engine CC" required hint={ccBad ? `0 to ${CC_MAX.toLocaleString()} cc` : decoded ? "Auto-filled from model — edit if needed" : "Used to estimate road tax"}><FText k="engine_cc" ph="1498" type="number" /></Field>
-          <Field label="Transmission"><FSelect k="transmission" options={["Auto", "Manual"]} /></Field>
-          <Field label="Fuel"><FSelect k="fuel_type" options={["Petrol", "Diesel", "Hybrid", "Electric"]} /></Field>
+          <Field label="Transmission"><FSelect k="transmission" options={TRANSMISSIONS} /></Field>
+          <Field label="Fuel"><FSelect k="fuel_type" options={FUEL_TYPES} /></Field>
           <Field label="Colour"><FText k="colour" ph="White" /></Field>
           <Field fieldKey="mileage" label="Mileage (km)" required hint={mileageBad ? `0 to ${MILEAGE_MAX.toLocaleString()} km` : null}><FText k="mileage" ph="45000" type="number" /></Field>
           <Field label="Body type"><FSelect k="body_type" options={BODY_TYPES} /></Field>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, alignSelf: "end", paddingBottom: 10 }}>
-            <input type="checkbox" id="recon" checked={form.is_recon} onChange={(e) => setVal("is_recon", e.target.checked)} />
-            <label htmlFor="recon" style={{ fontSize: 13, color: color.ink }}>Recond / imported unit</label>
-          </div>
+          <Field label="Used, recon or new"><FSelect k="condition" options={CONDITION_CHOICES} /></Field>
         </div>
       )}
 
@@ -699,7 +699,7 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24, alignItems: "start" }} className="addcar-pricing">
           <div style={{ display: "grid", gap: 16 }}>
             <Field fieldKey="recon_cost" label="Recon estimate (RM)" required hint={form.appraisal ? `Appraisal: ${summarizeAppraisal(form.appraisal)} — set recon accordingly` : "Refine later via recon job cards"}><FText k="recon_cost" ph="2500" type="number" /></Field>
-            <Field label="Condition"><FSelect k="condition" options={CONDITIONS} /></Field>
+            {DB_LISTING_RULES && <Field label="Condition grade"><FSelect k="condition_grade" options={CONDITION_GRADES} /></Field>}
             <Field label="Condition notes">
               <textarea style={{ ...INP, minHeight: 64, resize: "vertical" }} value={form.condition_notes}
                 placeholder="Front bumper scratch, needs respray…" onChange={(e) => setVal("condition_notes", e.target.value)} />

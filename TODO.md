@@ -179,6 +179,23 @@ be treated as us. Find out the expiry date first (owner) and plan the steps back
 - [ ] 6. Let it expire. Then grep the repo for `xdrive.my` and clean leftovers (copy only, no keys/routes renamed).
 Steps 2-3 ship through staging and the after-midnight release like any change.
 
+## LISTING-RULES: fixed words for car fields + listing rules closed (owner, 2026-12-14) - built, branch `claude/listing-rules-1214`, migration QUEUED
+Owner: "make auto, manual, recon, new requirements, not much variance" + "make sure every security is patched".
+- [x] One cleaner per fixed field (transmission Auto/Manual, condition used/recon/new, fuel 5 words, body 6 words):
+  `src/utils/carFormOptions.js` (`norm*`), used by CarForm (edit load + spec fill), AddCarForm, the stock import and
+  `api/car-specs.js`. `npm run test:listingvalues` covers every spelling found live (11 transmission spellings, "Good", "Recond").
+- [x] AddCarForm: "Used, recon or new" replaces the recon tick box; the dealer's Excellent/Good/Fair/Needs work grade moves to
+  its own column `condition_grade` (shown only once `DB_LISTING_RULES` is true). Its own "Wagon"/"Other" body list is gone.
+- [x] Buyer fuel filter = the form's list (had "Mild Hybrid", which no car can hold; missed "Plug-in hybrid", 12 cars).
+- [x] "Add car" is greyed with one line saying why when a solo seller is at their plan's limit (Lite + Premium Listings;
+  `src/utils/listingCap.js` mirrors the DB cap, `npm run test:listingcap`; `ListingCapNote.jsx`). Not on the dealer dashboard.
+- [ ] Apply `supabase/migrations/20261214a_listing_rules.sql` after midnight with nobody live, then flip `DB_LISTING_RULES`
+  to true in `carFormOptions.js` IN THE SAME RELEASE (staging reads the production database). The migration cleans every row,
+  adds the checks, and tightens the listing review + plan limit rules (details in the file). Tested on a local Postgres copy:
+  12 scenarios + a bad status refused + over-limit refused + Undo sale still passes. After applying: `get_advisors` security,
+  re-run the value count (`select transmission, count(*) from car_listings group by 1`), and one real Add car on staging.
+- [ ] Not done: the car-spec lookup has no per-seller daily limit (low risk: only signed-in sellers can call it).
+
 ## SECURITY-NOW: read every session (owner, 2026-11-26) - security first
 Order agreed 2026-11-26. Details live in the items named; this is the queue.
 - [ ] 1. SEC-3 finish: migration `20261126a` APPLIED 2026-11-27 00:47 MYT (verified: admin sees the 23 public
@@ -193,6 +210,8 @@ Order agreed 2026-11-26. Details live in the items named; this is the queue.
   with a policy probe as anon. Advisor also lists: 3 SECURITY DEFINER views (`public_car_listings`, `seller_public_stats`, `public_dealer_profiles`: by design,
   they are the public read path), 2 functions with a mutable search_path (FIXED 2026-11-30, `20261130b`),
   15 tables with RLS and no policy (service-role only, intended). Needs the DDL window (00:00-09:00 MYT) and nobody live.
+- [ ] 1b. LISTING-RULES migration `20261214a` (2026-12-14): closes two gaps in how a seller's car goes live and how the plan
+  limit is counted, found in the car form audit. QUEUED, apply in the next night slot (see LISTING-RULES above).
 - [ ] 2b. Dependabot (2026-12-09): the 1 critical was `cross-spawn` in the ad video tool (`marketing/ads/drevo-remotion`), fixed in its lockfile (7.1.2), clears on GitHub after the next release. Left: 6 high there (Remotion 4.0.540 -> 4.0.549, render one ad to check before shipping) and 1 high in the website's build tools (`tar`). The website bundle itself had no critical.
 - [ ] 3. HONEYPOT-1 tripwire (infrastructure migration `20261127a` APPLIED 2026-11-28 02:1x MYT, anon has no access; still to do: create the decoys with the two builder functions, set the env var for the web paths): decoy database objects + decoy web paths that no screen uses.
   Any touch = log + `notify_ops` alert (phone + Telegram). Alarm, NOT an IP block on the
@@ -3402,6 +3421,13 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-64: Send documents inside chat, view-only (owner 2026-12-14).** A one-tap "Send documents" button in the in-app chat:
+  the buyer sees the seller's documents (geran, inspection report...) only inside that chat, with no download. Copies that can be
+  kept move to WhatsApp only once both sides agree the deal is going ahead, and the two people share their numbers themselves.
+  Constraints found 2026-12-14: a web page cannot stop a screenshot or a phone camera (Android's app wrapper can block screenshots;
+  iOS can only detect them), so the real protection is a watermark with the buyer's name + date on every page, short-lived links,
+  a view log, and blurring IC / address numbers before sending. Documents live in the private `car-docs` bucket; the chat has no
+  file messages yet. PDPA: the buyer only ever sees what the seller chose to send.
 - **IDEA-63: Meta ads setup as a service for dealers and sellers (owner 2026-12-13).** The owner is learning Meta Ads Manager
   hands-on (first run: the Loan check 30 s ad, `marketing/ads/drevo-ad-dsr30/`, about RM30 on WhatsApp Status or Stories) so he can
   set up and run ads for business owners. Possible later: a paid add-on, or Drevo-made ad videos from a seller's own cars. Blocked on:

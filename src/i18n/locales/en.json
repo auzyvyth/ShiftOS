@@ -5530,7 +5530,8 @@
         "diesel": "Diesel",
         "hybrid": "Hybrid",
         "electric": "Electric",
-        "mildhybrid": "Mild Hybrid"
+        "mildhybrid": "Mild Hybrid",
+        "pluginhybrid": "Plug-in hybrid"
       },
       "trans": {
         "auto": "Auto",
@@ -6670,5 +6671,10 @@
     "done": "Done",
     "keepFounder": "Actually, keep my founder price",
     "keepPremium": "Actually, keep Premium"
+  },
+  "listingCap": {
+    "full": "{{used}} of {{cap}} cars are live. Mark one sold or hide one to add another.",
+    "fullLite": "Or go Premium for up to {{premiumCap}} cars.",
+    "goPremium": "Go Premium"
   }
 }
