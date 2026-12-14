@@ -5,6 +5,7 @@ import { HUB_BASE, HUB_LIVE, HUB_ROW_COLS, buildHubs } from "../src/utils/modelH
 import { newModelPath } from "../src/utils/newCars.js";
 import { loanPath } from "../src/utils/brandLoan.js";
 import { hubPath } from "../src/utils/brandHub.js";
+import { dealsSitemapPaths } from "../src/config/dealsCopy.js";
 export const config = { runtime: "edge" };
 
 import { ROOT_DOMAIN, storefrontSubdomain } from "../src/config/site.js";
@@ -234,6 +235,11 @@ export default async function handler(req) {
         // BRAND-HUB: /new-cars/:brand, the page that should rank for "<brand> price Malaysia".
         staticRoutes.push({ path: hubPath(r.brand), changefreq: "daily", priority: "0.9" });
       }
+    } catch (_) {}
+    // OFFERS-1: Drevo Deals, only pages that have an offer behind them (get_deals is public and has no phone numbers).
+    try {
+      const dealRows = await fetchJson(`${SUPABASE_URL}/rest/v1/rpc/get_deals`);
+      for (const path of dealsSitemapPaths(Array.isArray(dealRows) ? dealRows : [])) staticRoutes.push({ path, changefreq: "daily", priority: path === "/deals" ? "0.8" : "0.7" });
     } catch (_) {}
   }
 
