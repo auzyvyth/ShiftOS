@@ -106,7 +106,7 @@ const CSS = `
    (carSizeK, the rule the ring and the model picker use), so an SUV and a long sedan read as the same size. The car
    box is --car-w / 2.136 tall: room for the squarest car we show (a hatchback, ~1.75) at that same area. Inside the
    box the full width is read back from its height (100cqh * 2.136), so it is right in both layouts. */
-.sr-stage { position: relative; order: 2; margin-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr); --car-w: min(86vw, 580px); }
+.sr-stage { position: relative; order: 2; margin-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr); --car-w: min(86vw, 580px); --nm: clamp(48px, 15vw, 72px); --sp: 16px; --ch: 26px; }
 .sr-glow { position: absolute; z-index: 0; left: -12%; right: -12%; bottom: 30px; height: 210px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(var(--ap-rgb, 220,38,38), .32), rgba(var(--ap-rgb, 220,38,38), 0)); }
 .sr-title { grid-row: 1; position: relative; z-index: 1; max-width: calc(100% - 72px); pointer-events: none; }
 .sr-title span { display: block; font-size: 12px; letter-spacing: .38em; font-weight: 700; font-style: italic; text-transform: uppercase; color: rgba(255,255,255,.78); }
@@ -118,8 +118,6 @@ const CSS = `
 .sr-count b { color: #fff; font-weight: 600; }
 .sr-car, .sr-refl { grid-row: 2; grid-column: 1; position: relative; height: calc(var(--car-w) / 2.136); margin-top: 14px; container-type: size; display: flex; align-items: flex-end; justify-content: center; }
 .sr-car { z-index: 2; animation: sr-in .5s ease both; }
-/* Under the engine chip the car can sit closer: the chip is short, the name's g / y tails are not. */
-.sr-title:has(em) ~ .sr-car, .sr-title:has(em) ~ .sr-refl { margin-top: 6px; }
 .sr-car svg, .sr-refl svg { flex: none; display: block; overflow: hidden; aspect-ratio: var(--ar, 2); height: auto;
   width: min(calc(var(--k, 1) * min(100cqw, 100cqh * 2.136)), calc(100cqh * var(--ar, 2))); }
 .sr-car img, .sr-refl img { width: 100%; height: 100%; display: block; object-fit: contain; object-position: 50% 100%; }
@@ -129,7 +127,8 @@ const CSS = `
   -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,0) 30%); mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,0) 30%); }
 @keyframes sr-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 @keyframes sr-fade { from { opacity: 0; } to { opacity: .26; } }
-@media (prefers-reduced-motion: reduce) { .sr-car, .sr-refl { animation: none; } }
+.sr-title, .sr-price { animation: sr-in .5s ease both; }
+@media (prefers-reduced-motion: reduce) { .sr-car, .sr-refl, .sr-title, .sr-price { animation: none; } }
 .sr-floor { grid-row: 2; grid-column: 1; position: relative; z-index: 1; align-self: end; height: 22px; margin: 0 10% -11px 12%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.85), rgba(0,0,0,0)); }
 .sr-arrow { position: absolute; z-index: 3; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(14,14,16,.72); color: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
 .sr-arrow.p { right: 52px; } .sr-arrow.n { right: 0; }
@@ -151,11 +150,23 @@ const CSS = `
 .sr-tabs button em { font-style: normal; font-size: 12px; color: rgba(255,255,255,.55); }
 .sr-tabs button[aria-pressed="true"] { color: #fff; font-weight: 600; }
 .sr-tabs button[aria-pressed="true"]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--ap-a, #dc2626); }
+/* STATIC SLOTS (owner, 2026-12-14: "nothing goes up and down, it only slides sideways"): paging to another model must not
+   move the price, the bar or the location row. So on a phone / tablet the title is three FIXED rows (brand, name, engine
+   chip) whether or not the model has a chip, the name is one line (useFitText shrinks it, never wraps), the gap above the
+   car is one number, and the price slot is always there. The desktop stage is already absolute + fixed height. */
+@media (max-width: 1023.98px) {
+  .sr-title { display: grid; grid-template-rows: var(--sp) calc(var(--nm) * .95 + 4px) calc(var(--ch) + 10px); align-content: start; justify-items: start; }
+  .sr-title span { height: var(--sp); line-height: var(--sp); }
+  .sr .sr-title b { align-self: center; overflow-wrap: normal; }
+  .sr-title em { align-self: start; }
+  .sr-car, .sr-refl { margin-top: 6px; }
+}
 /* Tablet, and "desktop site" on a phone (~980px): still one column, every part a step up, and the stats + buttons
    capped so they do not stretch across a wide screen. */
 @media (min-width: 600px) {
   .sr-tiles, .sr-cta { max-width: 560px; }
   .sr-sl { display: inline; } .sr-save { width: auto; padding: 0 22px; }
+  .sr-stage { --nm: clamp(72px, 9vw, 88px); --sp: 18px; --ch: 28px; }
   .sr-title span { font-size: 14px; }
   .sr .sr-title b { font-size: clamp(72px, 9vw, 88px); }
   .sr .sr-title b.long { font-size: clamp(48px, 6vw, 60px); }
@@ -251,6 +262,8 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
   const initial = (profile.full_name || 'A')[0].toUpperCase();
   // One word stays on one line and shrinks; two or more wrap at spaces, at most 2 lines (useFitText).
   const nameRef = useFitText(profile.full_name);
+  // The model name is ONE line: it shrinks to fit, it never wraps, so the rows under it never move between models.
+  const modelRef = useFitText(`${car?.id}:${car?.model}`, { maxLines: 1.2, min: 24 } /* 1.2: the gradient text's .14em padding is not a second line */);
   // CAR-SIZE: the car's own shape (width / height of its outline) and its share of the full width (same area rule).
   const carAr = car?.box ? (car.box.w * car.box.ar) / Math.max(0.0001, car.box.h) : 2;
   const carVars = { '--ar': carAr.toFixed(4), '--k': carSizeK(carAr).toFixed(4) };
@@ -305,7 +318,7 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
             <div className="sr-glow" aria-hidden="true" />
             <div className="sr-title" key={`t${car.id}`}>
               <span>{car.brand}</span>
-              <b className={String(car.model || '').length > 9 ? 'long' : undefined}>{car.model}</b>
+              <b ref={modelRef} className={String(car.model || '').length > 9 ? 'long' : undefined}>{car.model}</b>
               {line && <em className="sh">{line}</em>}
             </div>
             {n > 1 && <span className="sr-count" aria-label={`Model ${at + 1} of ${n}`}><b>{pad2(at + 1)}</b> / {pad2(n)}</span>}
@@ -321,7 +334,8 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
                 <button type="button" className="sr-arrow n" onClick={() => step(1)} aria-label="Next model"><ChevronRight size={22} /></button>
               </>
             )}
-            {price > 0 && <div className="sr-price"><small>From</small><b>{formatRm(price)}</b></div>}
+            {/* Always drawn (hidden when there is no price) so the slot keeps its height and nothing below it jumps. */}
+            <div className="sr-price" key={`p${car.id}`} aria-hidden={price > 0 ? undefined : 'true'} style={price > 0 ? undefined : { visibility: 'hidden' }}><small>From</small><b>{price > 0 ? formatRm(price) : 'RM 0'}</b></div>
             {facts.length > 0 && <div className="sr-facts">{facts.map((f) => <div key={f.label}><b>{f.value}</b><span>{f.label}</span></div>)}</div>}
           </div>
         )}
