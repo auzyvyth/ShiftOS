@@ -563,23 +563,24 @@ function DepositTerms({ amount, seller, th, isXdrive }) {
   );
 }
 
-/* Seller rating, shown next to the name rather than three sections down the page
-   — the buyer decides who they are dealing with at the price block, not after
-   scrolling past Running Costs. Below the floor the count is shown WITHOUT an
-   average: "5.0 from 1 review" is a single opinion formatted as a statistic. */
+/* Seller rating: the FIRST row of the seller card's facts (owner, 2026-12-14: "add ratings, if no
+   ratings do not show"). Not drawn at all with 0 reviews. Below the floor the count is shown WITHOUT an
+   average: "5.0 from 1 review" is a single opinion formatted as a statistic. Taps down to the reviews. */
 function SellerRating({ summary, floor, anchorId, th }) {
-  if (!summary || summary.count === 0) return null;
+  if (!summary || !(summary.count > 0)) return null;
   const { count, avg } = summary;
-  const label = `${count} review${count === 1 ? '' : 's'}`;
+  const label = i18n.t('cdp.reviews', { count });
+  const showAvg = count >= floor && Number.isFinite(avg);
   return (
-    <a href={`#${anchorId}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, marginTop: 3, textDecoration: 'none' }}>
-      {count >= floor && (
+    <a href={`#${anchorId}`} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: 5, color: th.text, textDecoration: 'none' }}>
+      {showAvg && (
         <>
-          <Star size={11} fill="#f59e0b" style={{ color: '#f59e0b', flexShrink: 0 }} strokeWidth={2} />
-          <span style={{ fontSize: 11, fontWeight: 700, color: th.text }}>{avg.toFixed(1)}</span>
+          <Star size={13} fill="#f59e0b" style={{ color: '#f59e0b', flexShrink: 0 }} strokeWidth={2} aria-hidden="true" />
+          <span style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{avg.toFixed(1)}</span>
+          <span aria-hidden="true" style={{ color: th.textMuted, fontWeight: 400 }}>·</span>
         </>
       )}
-      <span style={{ fontSize: 11, color: th.textSec, borderBottom: `1px dotted ${th.textMuted}` }}>{label}</span>
+      <span style={{ fontWeight: showAvg ? 400 : 600, color: showAvg ? th.textSec : th.text, borderBottom: `1px dotted ${th.textMuted}` }}>{label}</span>
     </a>
   );
 }
@@ -597,8 +598,11 @@ function hasDealerIdentity(dealer) {
 // for example the location"). Every row is a fact we hold: location and hours are what the seller typed,
 // the counts are measured. Cars sold shows even at 0; a row with no data behind it is not drawn. Used by
 // BOTH the mobile card and the desktop sidebar, so the two cannot drift.
-function SellerFacts({ rows, th }) {
-  const list = (rows || []).filter((r) => r && r.value !== null && r.value !== undefined && r.value !== '');
+function SellerFacts({ rows, th, review, reviewFloor, reviewAnchor }) {
+  const rated = review && review.count > 0
+    ? [{ key: 'rating', label: i18n.t('cdp.factRating'), value: <SellerRating summary={review} floor={reviewFloor} anchorId={reviewAnchor} th={th} /> }]
+    : [];
+  const list = [...rated, ...(rows || [])].filter((r) => r && r.value !== null && r.value !== undefined && r.value !== '');
   if (!list.length) return null;
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr)', columnGap: 14, rowGap: 7, marginTop: 14, fontSize: 12.5 }}>
@@ -2937,7 +2941,6 @@ export default function CarDetailPage() {
                   <div style={{ flex:1, minWidth:0 }}>
                     <p style={{ fontSize:13, color: th.text, fontWeight:600, marginBottom:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{displayName}</p>
                     {isAgent && salesmanProfile?.job_title && <p style={{ fontSize:12, color: th.textSec, margin:'0 0 1px' }}>{salesmanProfile.job_title}</p>}
-                    <SellerRating summary={reviewSummary} floor={REVIEW_FLOOR} anchorId="reviews-m" th={th} />
                     <p style={{ fontSize:11, color: th.textSec }}>
                       <SellerTypeLine isAgent={isAgent} sellerType={car.seller_type} salesmanProfile={salesmanProfile} dealer={dealer} th={th} isXdrive={isXdrive} anchorId="dealer-identity-m" />
                     </p>
@@ -2949,7 +2952,7 @@ export default function CarDetailPage() {
                 </div>
               );
             })()}
-            <SellerFacts rows={sellerFactRows} th={th} />
+            <SellerFacts rows={sellerFactRows} th={th} review={reviewSummary} reviewFloor={REVIEW_FLOOR} reviewAnchor="reviews-m" />
             <div style={{ height:1, background: th.border, margin:'14px 0' }} />
             <div>
               <PriceIncludes car={car} seller={seller} th={th} />
@@ -3940,7 +3943,6 @@ export default function CarDetailPage() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p style={{ fontSize: 13.5, color: th.text, fontWeight: 600, margin: '0 0 1px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{displayName}</p>
                     {isAgent && salesmanProfile?.job_title && <p style={{ fontSize: 12, color: th.textSec, margin: '0 0 1px' }}>{salesmanProfile.job_title}</p>}
-                    <SellerRating summary={reviewSummary} floor={REVIEW_FLOOR} anchorId="reviews-d" th={th} />
                     <p style={{ fontSize: 12, color: th.textSec, margin: 0 }}>
                       <SellerTypeLine isAgent={isAgent} sellerType={car.seller_type} salesmanProfile={salesmanProfile} dealer={dealer} th={th} isXdrive={isXdrive} anchorId="dealer-identity-d" />
                     </p>
@@ -3958,7 +3960,7 @@ export default function CarDetailPage() {
                 </div>
               );
             })()}
-            <SellerFacts rows={sellerFactRows} th={th} />
+            <SellerFacts rows={sellerFactRows} th={th} review={reviewSummary} reviewFloor={REVIEW_FLOOR} reviewAnchor="reviews-d" />
             <div style={{ height: 1, background: th.border, margin: '18px 0' }} />
             {/* CTA BUTTONS — one red primary; Contact is the outlined second. */}
             {!isOwnListing && (

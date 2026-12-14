@@ -24,7 +24,7 @@ import { PRICE_STEPS_FINE as PRICE_STEPS } from '../utils/priceSteps';
 import {
   BODY_TYPES, FINANCING_TYPES,
   MILEAGE_OPTIONS as MILEAGE_OPTS, CONDITION_OPTIONS as CONDITION_OPTS,
-  sanitizeBrand, sanitizeBodyType, sanitizeTransmission, sanitizeFinancing,
+  sanitizeBrand, sanitizeBodyType, sanitizeBodyTypes, sanitizeTransmission, sanitizeFinancing,
   sanitizeState, sanitizeYear, sanitizeQ, sanitizeCondition, sanitizeMileageMax,
   sanitizeFuelType, sanitizeColour, sanitizeSellerType, sanitizeStr,
   LIVE_CARS_CACHE_KEY, readLiveCarsFallback, withTimeout,
@@ -191,8 +191,10 @@ export default function CarListingPage() {
   // Read once per LINK, not per render: bodyType is a list, and a new list each render would count
   // as a new filter in the fetch's dependencies and reload the grid without end (caught 2026-12-14
   // by a request count in the Session 2 screenshot run: ~45 reloads a second).
-  const searchKey = searchParams.toString();
-  const filters = useMemo(() => readFilters(new URLSearchParams(searchKey), PRICE_STEPS), [searchKey]);
+  // `linkKey`, not `searchKey`: that name is the search-tracking helper imported above, and a local
+  // string under the same name would turn any later searchKey(...) call in here into a crash.
+  const linkKey = searchParams.toString();
+  const filters = useMemo(() => readFilters(new URLSearchParams(linkKey), PRICE_STEPS), [linkKey]);
   const { brand, bodyType, transmission, state, minPrice, maxPrice, financing, yearFrom, yearTo, q,
     condition, mileageMax, hotDeals, fuelType, colour, sellerType, model, variant } = filters;
   const sort        = ['newest','price_asc','price_desc','year_desc','year_asc','mileage_asc'].includes(searchParams.get('sort')) ? searchParams.get('sort') : 'newest';
@@ -317,9 +319,17 @@ export default function CarListingPage() {
   // until the user hits Search. Committed filters live in the URL (drive the
   // fetch, chips, share links). This stops every colour/brand tap from loading.
   const PANEL_KEYS = ['hot_deals','brand','model','variant','min_price','max_price','year_from','year_to','body_type','transmission','condition','fuel_type','mileage_max','state','financing','colour','seller_type'];
-  const draftFromParams = () => { const o = {}; PANEL_KEYS.forEach(k => { const v = searchParams.get(k); if (v) o[k] = v; }); return o; };
+  // The panel only ever sees values the grid would use: a link with `max_price=123` or `body_type=SUV,Foo`
+  // used to put the raw text in the draft, so the sheet said "Up to RM 0.123k" while the grid ignored it.
+  const panelVal = (k) => {
+    const v = searchParams.get(k) || '';
+    if (k === 'min_price' || k === 'max_price') return String(san.price(v) || '');
+    if (k === 'body_type') return (sanitizeBodyTypes(v) || []).join(',');
+    return v;
+  };
+  const draftFromParams = () => { const o = {}; PANEL_KEYS.forEach(k => { const v = panelVal(k); if (v) o[k] = v; }); return o; };
   const [draft, setDraft] = useState(draftFromParams);
-  const committedSig = PANEL_KEYS.map(k => searchParams.get(k) || '').join('|');
+  const committedSig = PANEL_KEYS.map(panelVal).join('|');
   // Resync the draft whenever committed (URL) filters change — apply, chip
   // removal, reset, or back/forward navigation.
   useEffect(() => { setDraft(draftFromParams()); }, [committedSig]); // eslint-disable-line
