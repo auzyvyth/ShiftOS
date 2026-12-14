@@ -27,6 +27,7 @@ import { useViewProgress } from '../hooks/useViewProgress';
 import { clearCarProgress } from '../utils/viewProgress';
 import NewCarPicker, { NEW_CAR_PICKER_CSS } from '../components/marketplace/NewCarPicker';
 import BrandFeature from '../components/marketplace/BrandFeature';
+import HeroCar, { HERO_BELT_CSS } from '../components/marketplace/HeroCarBelt';
 import { brandFeatureCards } from '../utils/brandFeature';
 import { liveNewCarBrands } from '../utils/newCars';
 import SkeletonCard from '../components/ui/SkeletonCard';
@@ -820,6 +821,7 @@ export default function MarketplacePage() {
           .mp-agent-trust   { justify-content:flex-start; }
         }
         ${NEW_CAR_PICKER_CSS}
+        ${HERO_BELT_CSS}
       `}</style>
 
       <MarketplaceHeader />
@@ -848,9 +850,7 @@ export default function MarketplacePage() {
             <h1 className="hh-h1">{t('mkt.h1a')}<span>{t('mkt.h1b')}</span></h1>
             <p className="hh-sub">{t('mkt.home.sub')}</p>
             <p className="hh-sub2">{t('mkt.home.sub2')}</p>
-            <div className="hh-car" aria-hidden="true">
-              <img src={HERO_CAR} alt="" width="1904" height="958" fetchPriority="high" decoding="async" />
-            </div>
+            <HeroCar hero={{ brand: 'Jaecoo', src: HERO_CAR }} cards={featureCards} />
           </div>
         </section>
 

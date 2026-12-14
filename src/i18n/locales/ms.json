@@ -5930,6 +5930,7 @@
     "h1b": "DI SELURUH MALAYSIA",
     "sub": "Baharu · Terpakai · Recon",
     "condition": "Keadaan kereta",
+    "hero": { "seeOffers": "Lihat tawaran" },
     "usedRecon": "Terpakai & Recon",
     "new": "Baharu",
     "findMe": "Carikan untuk saya",
