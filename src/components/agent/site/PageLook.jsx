@@ -238,6 +238,12 @@ export default function PageLook({ dark = false }) {
       .ap.ap--pro .ps-pm, .ap.ap--pro .ps-reb strong { background: var(--gl-text); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
       .ap.ap--pro .ps-reb span, .ap.ap--pro .ps-reb em { color: var(--t1); }
       .ap.ap--pro .ps-gi { background: var(--gl-surf2); box-shadow: var(--gl-shadow); }
+      /* Wide screens: the type grows with the card and the gifts sit in tiles that fill the column (SiteStyle sets the layout). */
+      @media (min-width: 1000px) {
+        .ap--pro .ps-pm { font-size: 48px; }
+        .ap--pro .ps-gifts li { background: rgba(10,10,11,.045); }
+        .ap--pro[data-mode="dark"] .ps-gifts li { background: rgba(255,255,255,.055); }
+      }
       .ap--pro .ps-pt, .ap--pro .ps-fine, .ap--pro .ps-pp small { color: var(--t2); }
       .ap--pro .ps-pill { border-radius: var(--r-chip); background: transparent; border: 1px solid var(--line); color: var(--t2); }
       .ap--pro .ps-pill b { color: var(--t1); }

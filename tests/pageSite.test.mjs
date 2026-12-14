@@ -155,6 +155,15 @@ is('isModelCard: null is safe', isModelCard(null), false);
   is('promoCar: no cars is safe', promoCar({ model: 'Myvi' }, undefined), null);
 }
 
+// giftSize: big for 1-3 gifts, then smaller step by step, never below 40 or above 84
+{
+  const { giftSize } = await import('../src/utils/pageSite.js');
+  const sizes = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 25].map(giftSize);
+  is('giftSize: 1-3 gifts are the biggest', [sizes[1], sizes[2], sizes[3]], [84, 84, 84]);
+  is('giftSize: shrinks every step from 3 to 10', sizes.slice(3, 11).every((v, k, a) => k === 0 || v < a[k - 1]), true);
+  is('giftSize: floor is 40', [sizes[10], sizes[11]], [40, 40]);
+}
+
 console.log(`pageSite: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
 

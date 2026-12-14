@@ -21,7 +21,7 @@ const plainImg = (src, alt) => <img src={isModelPhoto(src) ? src : cdnImg(src, 1
 // outline (seeThroughBox) and stood on the floor shadow at one size (CSS .cfg-fit), so how much empty
 // space the photo file has never changes the car's size or makes it float. A photo with a background
 // keeps the old centred look (`plain` draws it). CAR-SIZE (2026-12-08): same area, not same width (src/utils/carSize.js).
-export default function StageCar({ src, alt, plain = plainImg }) {
+export default function StageCar({ src, alt, plain = plainImg, instant = false }) {
   const [box, setBox] = useState(undefined); // undefined = checking, null = not a cut-out
   useEffect(() => {
     let off = false;
@@ -34,6 +34,8 @@ export default function StageCar({ src, alt, plain = plainImg }) {
   }, [src]);
   const direct = isModelPhoto(src);
   // While the outline is being read, the same file is already downloading (one fetch, not two in a row).
+  // `instant` (the Promos card): draw the plain car at once instead of an empty stage while the outline is read.
+  if (box === undefined && instant) return <div className="cfg-car">{plain(src, alt)}</div>;
   if (box === undefined) return <div className="cfg-car cfg-car--wait">{direct && <img src={measured(src)} alt="" crossOrigin="anonymous" decoding="async" style={{ display: 'none' }} />}</div>;
   if (!box) return <div className="cfg-car">{plain(src, alt)}</div>;
   const crop = { width: `${(100 / box.w).toFixed(3)}%`, height: `${(100 / box.h).toFixed(3)}%`, left: `${(-box.x / box.w * 100).toFixed(3)}%`, top: `${(-box.y / box.h * 100).toFixed(3)}%` };
