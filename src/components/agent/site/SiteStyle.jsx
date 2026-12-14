@@ -57,8 +57,8 @@ export default function SiteStyle() {
       .ps-reb em { font-style: normal; font-size: 13px; line-height: 1.05; font-weight: 700; margin-left: 3px; }
       .ps-pp { font-size: 15px; font-weight: 700; color: var(--ps-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
       .ps-pp small { margin-right: 5px; font-size: 12px; font-weight: 400; color: var(--ps-mute); }
-      .ps-gifts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 8px; }
-      .ps-gifts li { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 66px; font-size: 11.5px; line-height: 1.15; font-weight: 600; text-align: center; color: #374151; }
+      .ps-gifts { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 12px 6px; }
+      .ps-gifts li { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; font-size: 11.5px; line-height: 1.15; font-weight: 600; text-align: center; color: #374151; }
       .ps-gi { width: 42px; height: 42px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(15,23,42,.12); display: inline-flex; align-items: center; justify-content: center; color: #1f2430; }
       .ps-pt { font-size: 14px; color: #374151; line-height: 1.45; overflow-wrap: anywhere; }
       .ps-end { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
@@ -66,14 +66,18 @@ export default function SiteStyle() {
       .ps-pill b { color: var(--ps-a); }
       .ps-ask { font-size: 13px; font-weight: 600; color: var(--ps-ink); text-decoration: underline; text-underline-offset: 3px; background: none; border: none; padding: 6px 0; cursor: pointer; font-family: inherit; }
       /* The car fills the right side. A phone stacks it under the words, full width. */
-      .ps-pcar { min-width: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 18px; background: radial-gradient(ellipse 70% 55% at 50% 45%, #ffffff 0%, #f1f1f3 55%, #e6e6e9 100%); }
-      .ps-pcar img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 10px rgba(0,0,0,.22)); }
-      .ps-pcut { aspect-ratio: 1080 / 612; object-fit: cover; object-position: 50% 56.25%; }
-      .ps-pfit, .ps-pshot { aspect-ratio: 4 / 3; object-fit: contain; }
-      .ps-pshot { filter: none !important; }
+      /* The car stage = the Models section's (ModelPicker .cfg-*): the car stands on a floor shadow that sits BEHIND its tyres */
+      .ps-pcar { position: relative; container-type: size; min-width: 0; overflow: hidden; width: 100%; aspect-ratio: 16 / 10; border-radius: 18px; background: radial-gradient(ellipse 75% 60% at 50% 40%, #ffffff 0%, #f1f1f3 55%, #e5e5e8 100%); }
+      .ps-pcar .cfg-fit { position: absolute; z-index: 1; left: 50%; bottom: calc(13% + 13px); translate: -50% 0; width: min(calc(78cqw * var(--car-k, 1)), calc(60cqh * var(--car-ar))); aspect-ratio: var(--car-ar); }
+      .ps-pcar .cfg-crop { position: absolute; inset: 0; overflow: hidden; filter: drop-shadow(0 22px 24px rgba(0,0,0,.22)); }
+      .ps-pcar .cfg-crop img { position: absolute; max-width: none; pointer-events: none; }
+      .ps-pcar .cfg-car { position: relative; z-index: 1; width: 88%; height: 78%; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+      .ps-pcar .cfg-car img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 22px 24px rgba(0,0,0,.22)); }
+      .ps-pcar .cfg-car--wait { opacity: 0; }
+      .ps-pcar .cfg-floor { position: absolute; left: 12%; right: 12%; bottom: 13%; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.28), rgba(0,0,0,0)); }
       @media (min-width: 760px) {
-        .ps-promo-row.has-car { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px; }
-        .ps-pcar { order: 0; align-self: stretch; min-height: 260px; }
+        .ps-promo-row.has-car { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+        .ps-pcar { order: 0; align-self: stretch; aspect-ratio: auto; min-height: 320px; }
       }
 
       /* Model picker */

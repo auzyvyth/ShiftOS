@@ -231,10 +231,10 @@ export default function PageLook({ dark = false }) {
       .ap--pro .ps-reb strong { font-family: var(--bold); font-weight: 700; }
       .ap--pro .ps-pk, .ap--pro .ps-gifts li { color: var(--t2); }
       .ap--pro .ps-gi { color: var(--t1); --oi-a: var(--ap-t, var(--ap-a)); }
-      .ap.ap--pro .ps-pcar { position: relative; border-radius: calc(var(--r-card) - 6px);
-        background: radial-gradient(ellipse 36% 4.5% at 50% 82%, rgba(0,0,0,.24), rgba(0,0,0,0) 72%), radial-gradient(ellipse 46% 16% at 50% 83%, var(--gl-glow), rgba(0,0,0,0) 72%), var(--gl-stage); }
-      .ap.ap--pro .ps-pcar::before { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: var(--gl-grain); opacity: var(--gl-grain-o); }
-      .ap.ap--pro .ps-pcar img { background: transparent; filter: none; position: relative; }
+      .ap.ap--pro .ps-pcar { border-radius: calc(var(--r-card) - 6px); background: radial-gradient(ellipse 46% 20% at 50% 84%, var(--gl-glow), rgba(0,0,0,0) 72%), var(--gl-stage); }
+      .ap.ap--pro .ps-pcar::after { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: var(--gl-grain); opacity: var(--gl-grain-o); }
+      .ap.ap--pro .ps-pcar .cfg-refl { top: 100%; bottom: auto; height: 100%; filter: none; transform: scaleY(-1); opacity: var(--gl-refl);
+        -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,0) 46%); mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,0) 46%); }
       .ap.ap--pro .ps-pm, .ap.ap--pro .ps-reb strong { background: var(--gl-text); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
       .ap.ap--pro .ps-reb span, .ap.ap--pro .ps-reb em { color: var(--t1); }
       .ap.ap--pro .ps-gi { background: var(--gl-surf2); box-shadow: var(--gl-shadow); }

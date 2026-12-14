@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { activePromos, promoLine, untilLabel, daysLeft, myToday, promoCar } from '../../../utils/pageSite';
 import { OfferIcon, giftShort, giftLabel } from '../../offers/offerIcons';
-import { cdnImg, isSeeThroughPhoto } from '../../../utils/img';
+import StageCar from './StageCar';
 
 // "Promos of the month" on a Premium page (PAGE-SITE 2). The seller types each
 // promo with an END DATE; it disappears by itself after that day (pageSite.js).
@@ -13,8 +13,7 @@ import { cdnImg, isSeeThroughPhoto } from '../../../utils/img';
 // The row is the page's matte-gloss car card (PageLook GLOSS tokens, .gl-rim). With 2+ promos they are slides on a
 // scroll-snap track that moves by itself every 5 s (never under reduced motion, never while hovered, touched, focused,
 // hidden or off screen); dots and swipe work at any time.
-// The console's cut-outs are framed on one 1200x900 canvas ("-fit" files): show the car's window of it.
-const isFramed = (url) => /-fit\d*\.(webp|png)$/i.test(String(url || '').split(/[?#]/)[0]);
+// The car stands exactly as it does in the Models section (StageCar: cropped to its outline, tyres on the floor shadow).
 
 export function PromoTicker({ site }) {
   const promos = useMemo(() => activePromos(site), [site]);
@@ -129,7 +128,8 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
               </div>
               {photo && (
                 <div className="ps-pcar keep-alpha" aria-hidden="true">
-                  <img className={isFramed(photo) ? 'ps-pcut' : isSeeThroughPhoto(photo) ? 'ps-pfit' : 'ps-pshot'} src={cdnImg(photo, 900, 80)} alt="" loading="lazy" decoding="async" />
+                  <StageCar key={photo} src={photo} alt="" />
+                  <span className="cfg-floor" aria-hidden="true" />
                 </div>
               )}
             </article>
