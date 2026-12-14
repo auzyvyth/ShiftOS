@@ -70,6 +70,21 @@
 > And before building: confirm what prod actually serves (Vercel deployment
 > with `target: production`), not just that `git status` says clean.
 
+## OFFERS-1: Drevo Deals, advisors' offers on the official price (owner, 2026-12-13/14, was IDEA-64) - BUILT, on staging; migration APPLIED 2026-12-14 ~12:10 MYT
+- **Done and on staging:** offer editor in the card's ··· menu + card line (`OfferSheet.jsx`, `ListingsTab.jsx`), Premium-only nudge pop-up (`OfferNudge.jsx`), `get_deals()` + `_page_site_ok` (migration `20261214b`, applied, `has_function_privilege` checked, `get_advisors` nothing new), `/deals`, `/deals/:brand`, `/deals/:brand/:model` (compact card + details pop-up), crawler pages + sitemap (`api/og.js`, `api/sitemap.js`, `src/config/dealsCopy.js`), hero "Deals" tab beside "Baharu" (`HeroDealsTab.jsx`, only while an offer exists). Row in `docs/FEATURES.md`.
+- **Before production:** the owner reviews staging first. The pop-up tells sellers Deals is launching, so `/deals` and the pop-up ship in the SAME release. Database is shared, so the migration is already live; only the code waits. Check on staging with a signed-out tab: `/deals` shows the test offer, the Deals tab opens it, `curl -A Googlebot <staging>/deals/perodua/myvi` returns the Perodua Myvi page.
+- **NEXT (owner asked for all of these in the list, 2026-12-14):**
+  1. "Compare N offers" link on `src/pages/NewCarModelPage.jsx`, replacing the per-advisor offer boxes from commit `6563a2a` (links to `/deals/:brand/:model`).
+  2. More placements, each shown only while offers exist: header link labelled "Offers" (the header already has "Hot deals" = used-car price drops, so not "Deals"), brand hub banner (`BrandHubPage.jsx`), a line on the model-card detail page (`CarDetailPage.jsx`), footer link, loan calculator `/kalkulator-loan/:brand`, advisor mini page `/s/:slug` "Current offers", `/showroom` brand banner.
+  3. Offer counts inside `get_marketplace_stats()` (ONE migration, after midnight MYT with nobody live) so the hero tab, header and footer stop making their own `get_deals` read (`HeroDealsTab.jsx` does a light one after idle today).
+  4. Seller "Share my offer" button next to Loan poster (copies `/deals/<brand>/<model>`), and an optional push the day before an offer ends.
+  5. Paperwork: screen + table entry in `docs/ARCHITECTURE.md`.
+  6. Owner data fixes in the console: BYD Atto 3 model photo is a picture of a beetle; Toyota cut-out needs reframing; Honda, Toyota and Jaecoo cut-outs are not the framed "-fit" kind, so cars differ in size on /deals.
+  7. Same latent bug as the one fixed in `isModelCard`: `src/pages/SalesmanPremium.jsx:6257` reads `l.is_model_card` on the advisor's own listings (a `car_listings` row has no such column; only the public view does). Use `isModelCard()` from `src/utils/pageSite.js`.
+  8. Gift list lives in four places (`offerIcons.jsx`, `pageSite.js`, `dealsCopy.js`, and the arrays inside `_page_site_ok` + `get_deals`); a new gift = change all four (tests compare the first three).
+- Rules for Deals words: never "best deal", "real offers" or "Top Deal"; use "Highest rebate"; no km; an offer is the seller's own claim ("confirm with the SA"); Malay follows `docs/VOICE.md`.
+- Later, from the old idea: "Ask every SA for their best offer" = a Find me post for a NEW model (FINDME-1 reused). Ads only for Proton + Perodua at first (8-10 / 5-6 SAs per model on 2026-12-13). Related: IDEA-57, IDEA-48.
+
 ## PAGE-GLOSS: Premium page matte-gloss, section by section (owner, 2026-12-13) - sections 1-3 IN PRODUCTION (#662, 2026-12-13 ~18:45 MYT, owner said "ship now", nobody live)
 - Done: hero, Pick your model, Cars for sale (rows MATTE-GLOSS in `docs/FEATURES.md`). RATE-ONE (one starting loan rate) and WA-LINK-2 (one buyer WhatsApp template) went out in the same release.
 - NEXT, same recipe (`--gl-*` tokens in `PageLook.jsx`, never a section's own copy): the calculator ("Work out your monthly", `PageCalculator.jsx`), Book a viewing, Track record, then the hidden sections (promos, delivery, handover, steps, FAQ, About, Why, Find me) checked with mock data.
@@ -3427,15 +3442,6 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
-- **IDEA-64: "Compare SA offers" on the model page, the landing page for "which SA gives the most?" ads (owner 2026-12-13).**
-  Ad angle: "Same Proton price everywhere. Pick the SA with the best offer." Today the ad has nowhere to land: the model page
-  (`/new-cars/:brand/:model`) lists advisors but no offers. The data ALREADY exists: each SA's "Promos of the month"
-  (`profiles.page_site.promos`, model + text + end date, `src/utils/pageSite.js activePromos`), but it shows only on their own
-  `/s/:slug`. Build: (1) show each SA's live promo for THAT model in their row on the model page + a "Has an offer" chip; still
-  sorted by Near, never ranked "best" (offers are free text, cannot be compared fairly); label "offer by the SA, confirm with them";
-  (2) nudge SAs to fill it (2026-12-13: 1 of 18 new-car sellers has a promo): dashboard line + one push "buyers compare offers on the
-  X70 page, yours is empty"; (3) later: "Ask every SA for their best offer" = a Find me post for a NEW model (FINDME-1 reused), SAs
-  reply in chat. Ads only for Proton + Perodua (8-10 / 5-6 SAs per model on 2026-12-13). Related: IDEA-57, IDEA-48. Not scheduled.
 - **IDEA-65: Send documents inside chat, view-only (owner 2026-12-14).** A one-tap "Send documents" button in the in-app chat:
   the buyer sees the seller's documents (geran, inspection report...) only inside that chat, with no download. Copies that can be
   kept move to WhatsApp only once both sides agree the deal is going ahead, and the two people share their numbers themselves.
