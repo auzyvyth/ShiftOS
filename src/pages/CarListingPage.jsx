@@ -15,7 +15,7 @@ import { useCardSize } from '../utils/cardSize';
 import { trackEvent } from '../utils/analytics';
 import { visitSource } from '../utils/refTracking';
 import { cleanSearchText, activeFilterKeys, searchKey } from '../utils/searchTracking';
-import { chassisSearch } from '../utils/chassisCodes';
+import { readFilters, applyScope, applySearch, applyFilters } from '../utils/showroomFilters';
 import { useMarketplaceTracking } from '../hooks/useMarketplaceTracking';
 import useTenant, { isSubdomain, getSubdomain, getStorefrontUrl } from '../hooks/useTenant';
 import { PRICE_STEPS } from '../components/PriceDrumPicker';
@@ -29,7 +29,6 @@ import {
 } from '../config/marketplaceConfig';
 import { readCache, writeCache } from '../utils/localCache';
 import StaleListingsNotice from '../components/StaleListingsNotice';
-import { modelFilter } from '../utils/modelKey';
 import SearchAutocomplete from '../components/SearchAutocomplete';
 import PriceAlertButton from '../components/PriceAlertButton';
 import ShowroomCard, { ShowroomCardSkeleton } from '../components/ShowroomCard';
@@ -185,24 +184,11 @@ export default function CarListingPage() {
   const [cardSize, setCardSize] = useCardSize();
 
   /* ── Parse URL params ── */
-  const brand       = san.brand(searchParams.get('brand')||'');
-  const bodyType    = san.bodyType(searchParams.get('body_type')||'');
-  const transmission = san.tx(searchParams.get('transmission')||'');
-  const state       = san.state(searchParams.get('state')||'');
-  const minPrice    = san.price(searchParams.get('min_price')||'');
-  const maxPrice    = san.price(searchParams.get('max_price')||'');
-  const financing   = san.financing(searchParams.get('financing')||'');
-  const yearFrom    = san.year(searchParams.get('year_from')||'');
-  const yearTo      = san.year(searchParams.get('year_to')||'');
-  const q           = san.q(searchParams.get('q')||'');
-  const condition   = san.condition(searchParams.get('condition')||'');
-  const mileageMax  = san.mileage(searchParams.get('mileage_max')||'');
-  const hotDeals    = searchParams.get('hot_deals') === 'true';
-  const fuelType    = san.fuelType(searchParams.get('fuel_type')||'');
-  const colour      = san.colour(searchParams.get('colour')||'');
-  const sellerType  = san.seller(searchParams.get('seller_type')||'');
-  const model       = san.str(searchParams.get('model')||'');
-  const variant     = san.str(searchParams.get('variant')||'');
+  // Every filter, read and cleaned ONCE (src/utils/showroomFilters.js). The same object builds
+  // the grid's query below and, from Session 2, the live counts.
+  const filters = readFilters(searchParams, PRICE_STEPS);
+  const { brand, bodyType, transmission, state, minPrice, maxPrice, financing, yearFrom, yearTo, q,
+    condition, mileageMax, hotDeals, fuelType, colour, sellerType, model, variant } = filters;
   const sort        = ['newest','price_asc','price_desc','year_desc','year_asc','mileage_asc'].includes(searchParams.get('sort')) ? searchParams.get('sort') : 'newest';
   // Which batch of 50 is loaded. Kept with the filters it belongs to, so a new filter starts
   // at batch 1 in the same render (no fetch of batch 3 of the old search). Old ?page= links
@@ -375,86 +361,13 @@ export default function CarListingPage() {
       // never sent (2026-10-12, signed-in seller searching "Ferrari").
       let query = publicClient
         .from('public_car_listings')
-        .select(`${CAR_FIELDS}, ${DEALER_JOIN}`, more ? undefined : { count:'exact' })
-        .in('status', ['available', 'reserved']);
-
-      if (!isMarketplace && tenant?.id) query = query.eq('dealer_id', tenant.id);
-      // New-car model cards stay out of the grid, stock photos or the advisor's
-      // own (owner, 2026-10-23): one per advisor per model, so the grid filled with
-      // copies. They show on the advisor's mini page and /new-cars/:brand/:model.
-      if (isMarketplace) query = query.eq('is_model_card', false);
-
-      if (q) {
-        q.trim().split(/\s+/).filter(Boolean).slice(0,6).forEach(t => {
-          // Strip LIKE wildcards (% _ \) AND PostgREST filter delimiters ( , ( ) )
-          // so a search token can't corrupt the .or() filter tree below.
-          const s = t.replace(/[%_\\(),]/g,'');
-          if (!s) return;
-          // Search name + free-text spec fields so feature queries ("bucket
-          // seats", "sunroof") match, plus chassis-code expansion ("g82" → M4).
-          const parts = [
-            `brand.ilike.%${s}%`, `model.ilike.%${s}%`, `variant.ilike.%${s}%`,
-            `options.ilike.%${s}%`, `features.ilike.%${s}%`, `specs.ilike.%${s}%`,
-          ];
-          const cc = chassisSearch(s);
-          if (cc) {
-            const ors = cc.models.flatMap(m => [`model.ilike.%${m}%`, `variant.ilike.%${m}%`]);
-            parts.push(`and(brand.ilike.%${cc.brand}%,or(${ors.join(',')}))`);
-          }
-          query = query.or(parts.join(','));
-        });
-      }
-      if (brand)        query = query.eq('brand', brand);
-      if (model) {
-        // car_listings.model is free text, so one car is stored under several
-        // spellings — 12 rows "ALPHARD 2.5L" and 5 rows "Alphard" live right
-        // now. An exact .ilike matched one group and hid the other, so a buyer
-        // filtering for an Alphard saw 5 of the 17 on the site. Resolve to the
-        // canonical model and match its spellings, excluding longer siblings
-        // ("Move" must not pull in "Move Canbus"). Falls back to the old exact
-        // match when the value does not resolve, so an unknown model still
-        // filters rather than returning everything.
-        const mf = modelFilter(brand, model);
-        if (mf) {
-          query = query.or(mf.like.map((pat) => `model.ilike.${pat}`).join(','));
-          for (const pat of mf.notLike) query = query.not('model', 'ilike', pat);
-        } else {
-          query = query.ilike('model', model);
-        }
-      }
-      if (variant)      query = query.ilike('variant', `%${variant}%`);
-      if (bodyType)     query = query.eq('body_type', bodyType);
-      if (state)        query = query.eq('state', state);
-      if (minPrice)     query = query.gte('selling_price', minPrice);
-      if (maxPrice)     query = query.lte('selling_price', maxPrice);
-      if (financing)    query = query.eq('financing_type', financing);
-      if (yearFrom)     query = query.gte('year', yearFrom);
-      if (yearTo)       query = query.lte('year', yearTo);
-      if (mileageMax)   query = query.lte('mileage', mileageMax);
-      // One definition, shared with the marketplace grid, the hero row and
-      // get_marketplace_stats — see migration 20260831h.
-      if (hotDeals)     query = query.eq('is_hot_deal', true);
-      if (condition)    query = query.eq('condition', condition);
-      if (transmission) query = query.in('transmission', transmission==='Auto' ? ['Auto','Automatic','AT'] : ['Manual','MT']);
-      if (fuelType)     query = query.eq('fuel_type', fuelType);
-      if (colour)       query = query.ilike('colour', `%${colour}%`);
-      // seller_role is a real column on public_car_listings. This used to filter
-      // the EMBEDDED profile (`profiles!dealer_id.role`), which could not work:
-      // the embed is aliased `dealer:` in DEALER_JOIN, anon cannot read profiles
-      // at all (so the embed is null for every logged-out buyer), and a
-      // non-inner embedded filter does not restrict top-level rows anyway — so
-      // picking Dealer or Agent either errored or quietly returned everything.
-      // Mirror ShowroomCard's badge rule exactly: role !== 'salesman' is
-      // "Dealer"; role === 'salesman' splits on seller_type into "Private
-      // Seller" vs "Agent" (broker, or seller_type not set yet — treat null
-      // as agent so pre-existing standalone sellers keep matching "Agent").
-      if (isMarketplace && sellerType === 'agent') {
-        query = query.eq('seller_role', 'salesman').or('seller_type.neq.private,seller_type.is.null');
-      } else if (isMarketplace && sellerType === 'private') {
-        query = query.eq('seller_role', 'salesman').eq('seller_type', 'private');
-      } else if (isMarketplace && sellerType === 'dealer') {
-        query = query.neq('seller_role', 'salesman');
-      }
+        .select(`${CAR_FIELDS}, ${DEALER_JOIN}`, more ? undefined : { count:'exact' });
+      // Which cars the page may show (live, this dealer's own on a subdomain, no new-car model
+      // cards on the marketplace), the search words, then every filter: ONE definition each in
+      // src/utils/showroomFilters.js, shared with the live counts so they can never disagree.
+      query = applyScope(query, { isMarketplace, dealerId: tenant?.id });
+      query = applySearch(query, q);
+      query = applyFilters(query, filters, { isMarketplace });
 
       if (sort==='price_asc')    query = query.order('selling_price', { ascending:true });
       else if (sort==='price_desc')  query = query.order('selling_price', { ascending:false });
