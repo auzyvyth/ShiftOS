@@ -58,8 +58,9 @@ const BODY_LOOKUP = {};
 for (const [label, words] of Object.entries(BODY_WORDS)) for (const w of words) BODY_LOOKUP[w] = label;
 
 const FUEL_WORDS = [
-  ['mild hybrid', ['Mild Hybrid']], ['mhev', ['Mild Hybrid']],
-  ['hybrid', ['Hybrid', 'Mild Hybrid']], ['hev', ['Hybrid', 'Mild Hybrid']], ['phev', ['Hybrid']],
+  ['plug-in hybrid', ['Plug-in hybrid']], ['plug in hybrid', ['Plug-in hybrid']], ['phev', ['Plug-in hybrid']],
+  ['mild hybrid', ['Hybrid']], ['mhev', ['Hybrid']],
+  ['hybrid', ['Hybrid', 'Plug-in hybrid']], ['hev', ['Hybrid']],
   ['petrol', ['Petrol']], ['gasoline', ['Petrol']], ['diesel', ['Diesel']],
   ['electric', ['Electric']], ['elektrik', ['Electric']], ['evs', ['Electric']], ['ev', ['Electric']],
 ];

@@ -25,6 +25,7 @@ import { PRICE_ZONES, rm as newRm, brandFromSlug, modelRows, newModelCopy, model
 import { hubPath as brandHubPath, hubModels as brandHubModels, hubGroups as brandHubGroups, hubFaqs as brandHubFaqs, hubCopy as brandHubCopy, hubJsonLd as brandHubJsonLd } from "../src/utils/brandHub.js";
 import { SITE_URL, ROOT_DOMAIN, storefrontSubdomain } from "../src/config/site.js";
 import { dealerSchema } from "../src/utils/dealerSchema.js";
+import { DEALS_BASE, DEALS_REMINDER, giftName, offersOf, resolveDealsPath, indexCopy as dealsIndexCopy, brandCopy as dealsBrandCopy, modelCopy as dealsModelCopy, fmtDate as dealsDate } from "../src/config/dealsCopy.js";
 import { OG_IMAGES } from "../src/config/ogImages.js";
 import { markedPhotoUrl } from "../src/utils/photoMark.js";
 import { carSeoCopy, CAR_SEO_DEFAULT_LANG } from "../src/config/carSeoCopy.js";
@@ -321,6 +322,52 @@ function buildNewModelHtml(brand, rows, advisors) {
     <p><a href="${SITE_URL}/showroom">Browse used cars</a></p>
   </main>`;
   return htmlShell({ title: copy.title, description: copy.description, canonical, body });
+}
+
+// OFFERS-1: /deals, /deals/:brand, /deals/:brand/:model. Same words as DealsPage (src/config/dealsCopy.js). An offer is the
+// advisor's own claim, so every page says so. The rows come from get_deals(): public names, no phone number.
+function buildDealsHtml(hit) {
+  const { brand, model, groups, grp } = hit;
+  const own = (r) => `<a href="${SITE_URL}/s/${encodeURIComponent(r.slug)}">${esc(r.full_name || r.slug)}</a>`;
+  let copy, canonical, main;
+  if (model) {
+    const offers = hit.offers;
+    copy = dealsModelCopy(brand, model, offers);
+    canonical = `${SITE_URL}${grp.models.find((m) => m.model === model).path}`;
+    const items = offers.map((o) => {
+      const gifts = (o.gifts || []).map(giftName).filter(Boolean);
+      const where = [o.city, o.state].filter(Boolean).join(", ");
+      return `<li><h3>${own(o)}${o.is_verified ? " (verified)" : ""}</h3>${where ? `<p>${esc(where)}</p>` : ""}${Number(o.rebate) > 0 ? `<p>Extra rebate: ${esc(newRm(o.rebate))}</p>` : ""}${gifts.length ? `<p>Gifts: ${esc(gifts.join(", "))}</p>` : ""}${o.other ? `<p>${esc(o.other)}</p>` : ""}<p>Offer ends ${esc(dealsDate(o.until))}</p></li>`;
+    }).join("");
+    main = `<main>
+    <h1>${esc(copy.h1)}</h1>
+    <p>${esc(copy.intro)}</p>
+    <ul>${items}</ul>
+    <p>${esc(DEALS_REMINDER)}</p>
+    <p><a href="${SITE_URL}${newModelPath(brand, model)}">${esc(modelDisplayName(brand, model))} official prices</a> · <a href="${SITE_URL}${grp.path}">All ${esc(brand)} offers</a> · <a href="${SITE_URL}${DEALS_BASE}">Drevo Deals</a></p>
+  </main>`;
+  } else if (brand) {
+    copy = dealsBrandCopy(brand, grp);
+    canonical = `${SITE_URL}${grp.path}`;
+    main = `<main>
+    <h1>${esc(copy.h1)}</h1>
+    <p>${esc(copy.intro)}</p>
+    <ul>${grp.models.map((m) => `<li><a href="${SITE_URL}${m.path}">${esc(modelDisplayName(brand, m.model))}</a>: ${m.count === 1 ? "1 offer" : `${m.count} offers`}</li>`).join("")}</ul>
+    <p>${esc(DEALS_REMINDER)}</p>
+    <p><a href="${SITE_URL}${brandHubPath(brand)}">New ${esc(brand)} prices</a> · <a href="${SITE_URL}${DEALS_BASE}">Drevo Deals</a></p>
+  </main>`;
+  } else {
+    copy = dealsIndexCopy(groups);
+    canonical = `${SITE_URL}${DEALS_BASE}`;
+    main = `<main>
+    <h1>${esc(copy.h1)}</h1>
+    <p>${esc(copy.intro)}</p>
+    ${groups.map((g) => `<h2><a href="${SITE_URL}${g.path}">${esc(g.brand)} offers</a></h2><ul>${g.models.map((m) => `<li><a href="${SITE_URL}${m.path}">${esc(modelDisplayName(g.brand, m.model))}</a>: ${m.count === 1 ? "1 offer" : `${m.count} offers`}</li>`).join("")}</ul>`).join("")}
+    <p>${esc(DEALS_REMINDER)}</p>
+  </main>`;
+  }
+  // /deals with nothing on it yet stays out of the index until the first offer.
+  return htmlShell({ title: copy.title, description: copy.description, canonical, body: `  ${main}`, ...(groups.length ? {} : { robots: "noindex, follow" }) });
 }
 
 // BRAND-HUB: /new-cars/:brand. Same copy as BrandHubPage (brandHub.js). Prices, photos and links only.
@@ -1346,6 +1393,18 @@ async function render(req) {
     if (!ncRows.length) return new Response("Not found", { status: 404 });
     const advisors = await sbRpc("get_new_model_advisors", { p_brand: ncBrand, p_model: ncRows[0].model });
     return html(buildNewModelHtml(ncBrand, ncRows, advisors.filter((a) => a && a.slug)));
+  }
+
+  // OFFERS-1: Drevo Deals. A brand or model with no offer is a 404 for a bot (the buyer's page says "no offers yet").
+  const dealsMatch = pathname.match(/^\/deals(?:\/([^/]+))?(?:\/([^/]+))?$/);
+  if (dealsMatch) {
+    if (subdomain) return new Response("Not found", { status: 404 });
+    const dealRows = await sbRpc("get_deals", {});
+    const hit = resolveDealsPath(dealsMatch[1], dealsMatch[2], dealRows);
+    if (!hit) return new Response("Not found", { status: 404 });
+    if (hit.model) hit.offers = offersOf(dealRows, hit.brand, hit.model);
+    // Offers end on a date: a short cache, so an ended offer does not sit on a bot's copy for long.
+    return html(buildDealsHtml(hit), 200, "public, max-age=300, s-maxage=900, stale-while-revalidate=3600");
   }
 
   // 4b3. LOAN-SEO brand loan calculators -- marketplace only, 404 for a brand with no prices.

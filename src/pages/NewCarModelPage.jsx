@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet";
-import { Car, Zap, ShieldCheck, MessageSquare, ChevronRight } from "lucide-react";
+import { Car, Zap, ShieldCheck, MessageSquare, ChevronRight, Gift } from "lucide-react";
 import { MY_STATES } from "../utils/locations";
 import { supabase, publicClient } from "../supabaseClient";
 import MarketplaceHeader from "../components/MarketplaceHeader";
@@ -53,6 +53,7 @@ export default function NewCarModelPage() {
   const [advisors, setAdvisors] = useState(null);
   const [advError, setAdvError] = useState(false);
   const [showAll, setShowAll] = useState(false);
+  const [offersOnly, setOffersOnly] = useState(false); // OFFERS-1: "With an offer" switch
   const [photoIdx, setPhotoIdx] = useState(0);
   const [pickedId, setPickedId] = useState(null);
   const [colour, setColour] = useState(null);
@@ -137,6 +138,16 @@ export default function NewCarModelPage() {
     return list.map((a, i) => [a, i]).sort((x, y) => rank(x[0]) - rank(y[0]) || x[1] - y[1]).map(([a]) => a);
   }, [advisors, zone, buyerState]);
   const nearCount = buyerState ? sorted.filter((a) => a.state === buyerState).length : 0;
+  // OFFERS-1 (IDEA-64): each advisor's own offer for THIS model (typed by them, with an end date).
+  // Never ranked "best": offers are free text. Advisors with one go first inside each Near group.
+  const offerCount = sorted.filter((a) => a.offer_text).length;
+  const shown = useMemo(() => {
+    const near = (a) => (buyerState && a.state === buyerState ? 0 : a.price_zone === zone ? 1 : 2);
+    const withFirst = sorted.map((a, i) => [a, i])
+      .sort((x, y) => near(x[0]) - near(y[0]) || (x[0].offer_text ? 0 : 1) - (y[0].offer_text ? 0 : 1) || x[1] - y[1])
+      .map(([a]) => a);
+    return offersOnly ? withFirst.filter((a) => a.offer_text) : (offerCount ? withFirst : sorted);
+  }, [sorted, offersOnly, offerCount, buyerState, zone]);
   const stateChips = useMemo(() => {
     const seen = [...new Set((advisors || []).map((a) => a.state).filter(Boolean))];
     return [...new Set([buyerState, ...seen].filter(Boolean))].slice(0, 4);
@@ -193,7 +204,7 @@ export default function NewCarModelPage() {
       metadata: { source: "new_model_page", model: `${modelDisplayName(brand, model)}`, variant: picked?.variant || null, colour: paint },
     });
   };
-  const list = showAll ? sorted : sorted.slice(0, SHOWN);
+  const list = showAll ? shown : shown.slice(0, SHOWN);
 
   return (
     <>
@@ -273,7 +284,7 @@ export default function NewCarModelPage() {
                         {PRICE_ZONES.map((z) => <option key={z.key} value={z.key}>{z.label}</option>)}
                       </select>
                     </label>
-                    {" "}· Same price at every advisor
+                    {" "}· Same price at every advisor{offerCount > 0 ? ", offers differ" : ""}
                   </div>
                 </div>
                 {facts.length > 0 && (
@@ -300,6 +311,12 @@ export default function NewCarModelPage() {
                     </label>
                   </div>
                 )}
+                {offerCount > 0 && (
+                  <div className="ncm-offsw" role="group" aria-label="Offers">
+                    <button type="button" aria-pressed={!offersOnly} onClick={() => setOffersOnly(false)}>All <b>{sorted.length}</b></button>
+                    <button type="button" aria-pressed={offersOnly} onClick={() => setOffersOnly(true)}><Gift size={14} /> With an offer <b>{offerCount}</b></button>
+                  </div>
+                )}
                 {buyerState && sorted.length > 0 && nearCount === 0 && <p className="ncm-note">None in {buyerState} yet. These advisors can still help.</p>}
                 {advisors === null ? (
                   <p className="ncm-note">Loading advisors...</p>
@@ -321,6 +338,7 @@ export default function NewCarModelPage() {
                         };
                         return (
                           <div key={a.slug} className="ncm-card ncm-a">
+                            <div className="ncm-a-row">
                             <Link to={to} onClick={openCard} className="ncm-a-top">
                               {a.avatar_url
                                 ? <img src={a.avatar_url} alt="" className="ncm-av" loading="lazy" />
@@ -338,13 +356,26 @@ export default function NewCarModelPage() {
                                 <WaMark /> <span>WhatsApp</span>
                               </button>
                             )}
+                            </div>
+                            {offerCount > 0 && (a.offer_text ? (
+                              <div className="ncm-off">
+                                <Gift size={16} className="ncm-off-i" aria-hidden="true" />
+                                <span className="ncm-off-t">
+                                  <b>{a.offer_text}</b>
+                                  <small>{a.offer_price ? <>Their price <strong>{rm(a.offer_price)}</strong> · </> : null}Until {fmtDate(a.offer_until)}</small>
+                                </span>
+                              </div>
+                            ) : (
+                              <p className="ncm-off-none">No offer listed this month</p>
+                            ))}
                           </div>
                         );
                       })}
                     </div>
-                    {sorted.length > SHOWN && !showAll && (
-                      <button type="button" className="ncm-more" onClick={() => setShowAll(true)}>See all {sorted.length} <ChevronRight size={14} /></button>
+                    {shown.length > SHOWN && !showAll && (
+                      <button type="button" className="ncm-more" onClick={() => setShowAll(true)}>See all {shown.length} <ChevronRight size={14} /></button>
                     )}
+                    {offerCount > 0 && <p className="ncm-note">Offers are typed by each advisor and end on the date shown. Confirm the offer with them before you pay anything.</p>}
                   </>
                 )}
                 <Link to="/find-me" className="ncm-ask"><MessageSquare size={16} /> Ask several advisors at once <small>· they reply to you</small></Link>
@@ -415,7 +446,7 @@ export default function NewCarModelPage() {
         )}
         {sorted.length > 0 && (
           <div className="ncm-sticky">
-            <a href="#advisors"><WaMark /> Ask an advisor · {sorted.length} sell{sorted.length === 1 ? "s" : ""} it</a>
+            <a href="#advisors"><WaMark /> {offerCount > 0 ? `Compare ${offerCount} offer${offerCount === 1 ? "" : "s"} · ${sorted.length} advisors` : `Ask an advisor · ${sorted.length} sell${sorted.length === 1 ? "s" : ""} it`}</a>
           </div>
         )}
       </main>
@@ -505,7 +536,20 @@ const CSS = `
   .ncm-states button, .ncm-states-more { position: relative; height: 36px; padding: 0 13px; border-radius: 999px; border: 0; background: #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.09); font: inherit; font-size: 13px; font-weight: 700; color: #111827; cursor: pointer; display: inline-flex; align-items: center; }
   .ncm-states button[aria-pressed="true"], .ncm-states-more.on { background: #0f1115; color: #fff; box-shadow: none; }
   .ncm-alist { display: flex; flex-direction: column; gap: 10px; }
-  .ncm-a { padding: 12px 14px; display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .ncm-a { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .ncm-a-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .ncm-off { display: flex; align-items: flex-start; gap: 10px; background: #F4F3EF; border-radius: 12px; padding: 10px 12px; }
+  .ncm-off-i { color: #de1c3e; flex-shrink: 0; margin-top: 1px; }
+  .ncm-off-t { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .ncm-off-t b { font-size: 14px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+  .ncm-off-t small { font-size: 12px; color: #6b7280; }
+  .ncm-off-t strong { color: #111827; font-variant-numeric: tabular-nums; }
+  .ncm-off-none { margin: 0; font-size: 12px; color: #9ca3af; padding-left: 2px; }
+  .ncm-offsw { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: #EDEBE5; margin-bottom: 10px; }
+  .ncm-offsw button { height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 13px; font-weight: 700; color: #4b5563; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .ncm-offsw button b { font-variant-numeric: tabular-nums; color: #9ca3af; }
+  .ncm-offsw button[aria-pressed="true"] { background: #fff; color: #111827; box-shadow: 0 1px 3px rgba(15,23,42,.1); }
+  .ncm-offsw button[aria-pressed="true"] b { color: #de1c3e; }
   .ncm-a-top { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
   .ncm-av { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #EDEAE3; }
   .ncm-av-i { display: inline-flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; background: #334155; font-size: 18px; }

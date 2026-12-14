@@ -2306,6 +2306,11 @@ export default function CarDetailPage() {
   return (
     <>
       <Helmet>
+        {/* Browser auto-translate rewrites the page text behind React's back; the next update then
+            throws "insertBefore ... not a child of this node" and the error screen shows (2026-12-14,
+            seller 4swad on this page). Opted out here only; other pages keep one-tap translate. */}
+        <html translate="no" />
+        <meta name="google" content="notranslate" />
         <title>
           {car
             ? seo.spaTitle({ name: `${car.year} ${car.brand} ${car.model}${chassisSuffix}`, site: siteName })

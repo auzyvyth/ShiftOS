@@ -53,6 +53,12 @@ export const PRICE_MAX = 2000000;
 export const KM_MAX = 3000;
 export const MIN_MAX = 2880;
 export const PROMO_DAYS_MAX = 120; // an end date further out than this is refused
+// OFFERS-1 (owner 2026-12-14): a promo may also carry a rebate in RM and gifts picked from ONE fixed list, so Drevo Deals can
+// compare advisors on the same car. GIFT_KEYS must equal GIFTS in components/offers/offerIcons.jsx and the list in
+// `_page_site_ok` (migration 20261214a); `npm run test:pagesite` checks the first, the migration is the second.
+export const GIFT_KEYS = ['tint', 'dashcam', 'fuel', 'service', 'coating', 'cover', 'mats', 'insurance', 'roadtax', 'warranty'];
+export const REBATE_MAX = 100000;
+export const BRAND_MAX = 30;
 // PAGE-SITE 3 (owner, 2026-11-26, after a Proton advisor's site): handover checklist, buying steps,
 // FAQ, labelled rankings, best sellers. (Booking times are the seller's Availability, src/utils/pageBooking.js.) All the seller's own words.
 export const LIST_MAX = 8;        // handover lines, buying steps
@@ -125,7 +131,11 @@ export function cleanSite(raw) {
     const until = isDate(p?.until) ? p.until : '';
     const price = Math.round(Number(p?.price));
     if (!model || !until) continue;
-    promos.push({ model, text, until, ...(price > 0 && price <= PRICE_MAX ? { price } : {}) });
+    const brand = clean(p?.brand, BRAND_MAX);
+    const rebate = Math.round(Number(p?.rebate));
+    const gifts = (Array.isArray(p?.gifts) ? p.gifts : []).filter((g, i, a) => GIFT_KEYS.includes(g) && a.indexOf(g) === i);
+    promos.push({ model, ...(brand && !hasNumberRun(brand) ? { brand } : {}), text, until, ...(price > 0 && price <= PRICE_MAX ? { price } : {}),
+      ...(rebate > 0 && rebate <= REBATE_MAX ? { rebate } : {}), ...(gifts.length ? { gifts } : {}) });
     if (promos.length >= PROMO_MAX) break;
   }
   const notes = [];
@@ -227,6 +237,22 @@ export function promoProblem(p, today = myToday()) {
   if (p?.price !== '' && p?.price != null && !(price > 0 && price <= PRICE_MAX)) return 'The price looks wrong.';
   return '';
 }
+// OFFERS-1: the offer sheet's check. An offer needs at least ONE thing (rebate, a gift or a line), and an end date.
+export function offerProblem(o, today = myToday()) {
+  const rebate = o?.rebate;
+  if (rebate !== '' && rebate != null && !(Number(rebate) >= 1 && Number(rebate) <= REBATE_MAX && Number.isInteger(Number(rebate)))) return `Rebate is RM 1 to RM ${REBATE_MAX.toLocaleString('en-MY')}.`;
+  const hasRebate = rebate !== '' && rebate != null;
+  if (!hasRebate && !(o?.gifts || []).length && !clean(o?.text, TEXT_MAX)) return 'Add a rebate, a gift or a line.';
+  return promoProblem({ model: o?.model || 'x', text: o?.text, until: o?.until }, today);
+}
+// The seller's offer for one model (case-insensitive), still running, or null.
+export const findOffer = (site, model, today = myToday()) => {
+  const m = clean(model, MODEL_MAX).toLowerCase();
+  return (site?.promos || []).find((p) => p.until >= today && p.model.toLowerCase() === m) || null;
+};
+// "RM 3,000 rebate + 3 gifts" for the car card.
+export const offerSummary = (p) => [p?.rebate ? `RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate` : '',
+  (p?.gifts || []).length ? `${p.gifts.length} gift${p.gifts.length > 1 ? 's' : ''}` : '', p?.text && !p?.rebate && !(p?.gifts || []).length ? p.text : ''].filter(Boolean).join(' + ');
 export function noteProblem(x) {
   if (!clean(x?.model, MODEL_MAX)) return 'Pick or type the model.';
   if (!clean(x?.text, NOTE_MAX)) return 'Write your note.';
@@ -258,7 +284,8 @@ export function untilLabel(until, today = myToday()) {
 }
 
 // One line the ticker scrolls and the WhatsApp message repeats.
-export const promoLine = (p) => [p.model, p.text, p.price ? `from RM ${Math.round(p.price).toLocaleString('en-MY')}` : ''].filter(Boolean).join(' · ');
+export const promoLine = (p) => [p.model, p.rebate ? `RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate` : '', (p.gifts || []).length ? `${p.gifts.length} gift${p.gifts.length > 1 ? 's' : ''}` : '',
+  p.text, p.price ? `from RM ${Math.round(p.price).toLocaleString('en-MY')}` : ''].filter(Boolean).join(' · ');
 
 // "38 km · about 45 min" (the seller's estimate).
 export const deliveryLine = (it) => `${it.km} km${it.min ? ` · about ${it.min >= 90 ? `${Math.floor(it.min / 60)} h ${it.min % 60 ? `${it.min % 60} min` : ''}`.trim() : `${it.min} min`}` : ''}`;
@@ -339,4 +366,11 @@ export function withSampleSite(site, { models = [], today = myToday() } = {}) {
   }
   if (!s.best && m.length) { out.best = m.slice(0, 2).join(', '); filled.push('best'); }
   return { site: out, filled };
+}
+
+// A new-car MODEL card = a listing made from a catalogue model, not a single unit. The advisor's own
+// listings come from the car_listings TABLE, which has no `is_model_card` column (only the public view
+// computes it), so test the two real columns. Matches the view's own rule.
+export function isModelCard(c) {
+  return !!c && !!c.new_car_model_id && !c.new_car_unit;
 }

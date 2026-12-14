@@ -47,7 +47,7 @@ export default function Step2Preview({ rows: initial, usage, hitCap, onBack, onN
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <button
-            onClick={() => setRows(r => r.map(row => ({ ...row, condition: 'Recon' })))}
+            onClick={() => setRows(r => r.map(row => ({ ...row, condition: 'recon' })))}
             className="text-xs font-bold px-2.5 py-1 rounded-full transition-colors"
             style={{ background: '#f5f6f8', color: '#b91c1c', border: 'none' }}
             onMouseEnter={e => { e.currentTarget.style.background = '#eceef1'; }}

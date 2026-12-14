@@ -77,12 +77,6 @@ export default function DashboardTab({
           {staleCount} {t("salesmanLite.kpi.overdue")}
         </button>
       )}
-      {profile?.slug && (
-        <a href={`/s/${profile.slug}?live=1`} target="_blank" rel="noopener noreferrer" className="lk-red"
-          style={{ flexShrink: 0, height: 44, padding: "0 20px", display: "inline-flex", alignItems: "center", gap: 8, borderRadius: P.radius.pill, color: P.onAccent, fontSize: 14, fontWeight: 600, textDecoration: "none", fontFamily: "inherit" }}>
-          <Calculator size={15} /> {t("salesmanLite.dash.loanCalculator")}
-        </a>
-      )}
       </div>
     </section>
   );
@@ -101,6 +95,18 @@ export default function DashboardTab({
     <div className="ld-stats" style={{ order: 3, minWidth: 0 }}>
       {tile(t("salesmanLite.kpi.pipeline"), numbers.pipeline, t("salesmanLite.dash.closedMonth", { n: numbers.closedMonth }), leadsReady)}
       {tile(t("salesmanLite.kpi.liveListings"), numbers.live, null, leadsReady)}
+      {tile(t("salesmanLite.dash.views"), numbers.views, t("salesmanLite.dash.days30"), statsReady)}
+      {tile(t("salesmanLite.dash.tapsShort"), numbers.taps, numbers.cvr !== null && numbers.cvr !== undefined ? `${t("salesmanLite.dash.cvr")} ${numbers.cvr}%` : t("salesmanLite.dash.days30"), statsReady)}
+    </div>
+  );
+
+  // Starting out = no buyer yet, but a seller with cars and real views is not empty (owner, 2026-12-14:
+  // a customer with 27 cars saw a bare page). Show only the two traffic tiles and the per-car list;
+  // pipeline / live-count tiles would just be zeros, so they stay hidden until a buyer arrives.
+  const hasTraffic = (Number(numbers.views) || 0) > 0 || (Number(numbers.taps) || 0) > 0;
+  const showTrafficOnly = startingOut && (listingCount || 0) > 0 && statsReady && hasTraffic;
+  const trafficTiles = showTrafficOnly && (
+    <div className="ld-stats" style={{ order: 3, minWidth: 0 }}>
       {tile(t("salesmanLite.dash.views"), numbers.views, t("salesmanLite.dash.days30"), statsReady)}
       {tile(t("salesmanLite.dash.tapsShort"), numbers.taps, numbers.cvr !== null && numbers.cvr !== undefined ? `${t("salesmanLite.dash.cvr")} ${numbers.cvr}%` : t("salesmanLite.dash.days30"), statsReady)}
     </div>
@@ -145,7 +151,7 @@ export default function DashboardTab({
     </a>
   );
   const yourPage = pageUrl && (
-    <section style={{ order: 2, ...card, display: "flex", flexDirection: "column", gap: 12 }}>
+    <section className="ld-top" style={{ ...card, display: "flex", flexDirection: "column", gap: 12 }}>
       <h2 style={h2}>{t("salesmanLite.dash.yourPage")}</h2>
       <div style={{ display: "flex", gap: 8 }}>
         {/* Tapping the pill copies the link (the old "Copy" button). */}
@@ -167,6 +173,11 @@ export default function DashboardTab({
         />
         </span>
       </div>
+      {/* LIVE-1: the calculator lives with the page link, at the top of the tab (owner, 2026-12-14: Lite sellers could not find it). */}
+      <a href={`/s/${profile.slug}?live=1`} target="_blank" rel="noopener noreferrer" className="lk-red"
+          style={{ width: "100%", height: 44, padding: "0 20px", display: "flex", justifyContent: "center", alignItems: "center", gap: 8, borderRadius: P.radius.pill, color: P.onAccent, fontSize: 14, fontWeight: 600, textDecoration: "none", fontFamily: "inherit" }}>
+          <Calculator size={15} /> {t("salesmanLite.dash.loanCalculator")}
+        </a>
       {statsReady && (
         <p style={{ margin: 0, fontSize: 13, color: P.textSec }}>
           <span style={{ fontWeight: 600, color: P.text, fontVariantNumeric: "tabular-nums" }}>{n(numbers.visits)}</span> {t("salesmanLite.dash.pageVisits")}
@@ -226,7 +237,7 @@ export default function DashboardTab({
 
   // ── Per-car traffic: top 5 by conversion; every car is on the Listings tab ─
   const topCars = [...listingStats].sort((a, b) => (b.cvr ?? -1) - (a.cvr ?? -1)).slice(0, 5);
-  const cars = !startingOut && statsReady && topCars.length > 0 && (
+  const cars = (!startingOut || showTrafficOnly) && statsReady && topCars.length > 0 && (
     <section style={{ order: 6, ...card }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
         <h2 style={h2}>{t("salesmanLite.dash.myPerformance")}</h2>
@@ -283,12 +294,16 @@ export default function DashboardTab({
         .ld-stats { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .ld-grid { display: flex; flex-direction: column; gap: 12px; }
         .ld-col { display: contents; }
+        @media (min-width: 900px) { .ld-top { max-width: 50%; } }
         @media (min-width: 900px) {
           .ld-stats { gap: 16px; }
           .ld-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
           .ld-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
         }
       `}</style>
+
+      {/* Halaman anda (link, Share, Live calculator) is the first thing on the tab. */}
+      {yourPage}
 
       {/* Setup list stays first while it is not done (INTRO-1). Lite = 2 tasks. */}
       {showStarter && (
@@ -314,7 +329,8 @@ export default function DashboardTab({
       {startingOut ? (
         <>
           {greeting}
-          {yourPage}
+          {trafficTiles}
+          {cars}
           <p style={{ order: 9, margin: "4px 2px 0", fontSize: 13, color: P.textMuted, lineHeight: 1.55 }}>
             {t("salesmanLite.dash.startingOutNote")}
           </p>
@@ -328,7 +344,6 @@ export default function DashboardTab({
             {cars}
           </div>
           <div className="ld-col">
-            {yourPage}
             {shortcuts}
             {upsells}
           </div>

@@ -9,6 +9,7 @@ import Step1Upload from "../components/ImportStockPage/Step1Upload";
 import Step2Preview from "../components/ImportStockPage/Step2Preview";
 import Step3Import from "../components/ImportStockPage/Step3Import";
 import { isChassisDupError, chassisDupMessage } from "../utils/chassisDup";
+import { normTransmission, normFuel, normCondition, normConditionGrade, DB_LISTING_RULES } from "../utils/carFormOptions";
 
 const AI_PROXY = import.meta.env.VITE_API_URL
   ? `${import.meta.env.VITE_API_URL}/ai/messages`
@@ -428,7 +429,11 @@ export default function ImportStockPage() {
         const model = sanitizeText(r.model, 60);
         const variant = sanitizeText(r.variant, 120);
         const year = clampInt(r.year, 1980, YEAR_MAX);
-        const condition = sanitizeText(r.condition, 30);
+        // LISTING-RULES (2026-12-14): the AI reads whatever the file says ("Recond", "Good", "CVT");
+        // only the fixed words reach the database. A grade ("Good") is kept apart from used/recon/new.
+        const rawCondition = sanitizeText(r.condition, 30);
+        const rawRecon = /recon/i.test(rawCondition || '');
+        const condition = normCondition(rawCondition, rawRecon);
         const img = validImageUrl(r.image_url);
         const slugBase = [year, brand, model, variant]
           .filter(Boolean).join('-')
@@ -441,12 +446,13 @@ export default function ImportStockPage() {
           selling_price:  clampInt(r.price, 1, 20000000),
           mileage:        clampInt(r.mileage, 0, 1500000),
           colour:         sanitizeText(r.color, 60),
-          transmission:   sanitizeText(r.transmission, 20),
-          fuel_type:      sanitizeText(r.fuel_type, 20),
+          transmission:   normTransmission(sanitizeText(r.transmission, 30)),
+          fuel_type:      normFuel(sanitizeText(r.fuel_type, 30)),
           engine_cc:      clampInt(r.engine_cc, 0, 12000),
           condition,
+          ...(DB_LISTING_RULES && normConditionGrade(rawCondition) ? { condition_grade: normConditionGrade(rawCondition) } : {}),
           state:          sanitizeText(r.state, 40),
-          is_recon:       (condition || '').toLowerCase() === 'recon',
+          is_recon:       condition === 'recon',
           auction_grade:  sanitizeText(r.auction_grade, 10),
           interior_grade: sanitizeText(r.interior_grade, 10),
           import_country:    sanitizeText(r.import_country, 40),

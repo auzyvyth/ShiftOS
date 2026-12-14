@@ -1,13 +1,15 @@
-import React from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { supabase } from "../../supabaseClient";
 import { toast } from "sonner";
 import {
  Calculator, Car, Check, ChevronDown, Download,
- Film, Play, Share2, Megaphone, Pencil, Pin, Plus, Sparkles, Trash2,
+ Film, Play, Share2, Megaphone, Pencil, Pin, Plus, Sparkles, Tag, Trash2,
 } from "lucide-react";
 // Both forms load when they open, not with the Listings tab.
 import { PRIVATE_CAR_LIMIT, privateCount } from "../../utils/privateCars";
+import { listingCapState } from "../../utils/listingCap";
+import ListingCapNote, { capFullButton } from "../../components/listing/ListingCapNote";
 const CarForm = React.lazy(() => import("../../components/CarForm"));
 // Auto-post TEST rig (ZERNIO-1): the sheet loads when it opens, and the menu item only
 // exists for logins the edge function `zernio-post` allows.
@@ -16,6 +18,10 @@ import CarNextStep from "../../components/coach/CarNextStep";
 import { premiumDark as P } from "../../theme/tokens";
 import { ListingFormModal, tp } from "./shared";
 import { AI_FEATURES_ENABLED } from "../../utils/aiFeatureFlag";
+// OFFERS-1: the seller's offer for a new-car model card (rebate + gifts), edited in a sheet that loads when it opens.
+import { useMyOffers } from "../../hooks/useMyOffers";
+import { findOffer, offerSummary, isModelCard } from "../../utils/pageSite";
+const OfferSheet = React.lazy(() => import("../../components/offers/OfferSheet"));
 
 // Lazy-load JSZip from CDN once, only when a salesman actually downloads photos.
 let _jszipPromise = null;
@@ -100,6 +106,10 @@ export default function ListingsTab({
 }) {
  const { t, i18n } = useTranslation();
  const dateLocale = i18n.language?.startsWith("ms") ? "ms-MY" : "en-MY";
+ // OFFERS-1: only a standalone Premium seller edits offers (a linked salesman has no page of their own).
+ const offersOn = !profile?.dealer_id;
+ const { site: offerSite } = useMyOffers(offersOn ? profile?.id : null);
+ const [offerCar, setOfferCar] = useState(null);
  const statusLabel = (st) => t(`salesmanPremium.lst.status.${st}`, { defaultValue: st });
  const enriched = myListings.map((car) => {
  const stats = carStatsMap[car.id] ?? {};
@@ -161,6 +171,11 @@ export default function ListingsTab({
  const menuRule = <div style={{ height: 1, background: P.line }} />;
  const dotOf = (st) => (st === "available" ? P.up : st === "reserved" ? P.textSec : P.textMuted);
 
+ // At the plan's limit "Add car" is greyed and says why (LISTING-RULES 2026-12-14). A salesman under a
+ // dealer adds the DEALER's cars, so their own count says nothing: no lock there.
+ const capState = profile?.dealer_id ? null : listingCapState(profile, myListings);
+ const capBlocked = !!capState?.full && !showAddForm;
+
  return (
  <div>
  {/* The badge is unearnable if nobody finds the upload step, and Settings is
@@ -175,14 +190,17 @@ export default function ListingsTab({
  <p style={{ margin: 0, fontSize: 18, fontWeight: 700, color: P.text, letterSpacing: "-0.01em" }}>
  {t("salesmanPremium.lst.title", { n: myListings.length })}
  </p>
- <button className="lk-red"
+ <button className={capBlocked ? undefined : "lk-red"}
  data-tour-id="lst-full"
- onClick={() => setShowAddForm(true)}
- style={{ height: 40, padding: "0 16px", borderRadius: P.radius.pill, border: "none", color: P.onAccent, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 6 }}
+ aria-disabled={capBlocked || undefined}
+ onClick={capBlocked ? () => toast(t("listingCap.full", { used: capState.used, cap: capState.cap })) : () => setShowAddForm(true)}
+ style={{ height: 40, padding: "0 16px", borderRadius: P.radius.pill, border: "none", color: P.onAccent, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 6, ...(capBlocked ? capFullButton(P) : {}) }}
  >
  <Plus size={14} /> {t("salesmanPremium.lst.addCar")}
  </button>
  </div>
+
+ <ListingCapNote state={capBlocked ? capState : null} colors={{ sub: P.textSec, text: P.text }} />
 
  <ListingFormModal
  open={showAddForm}
@@ -479,6 +497,24 @@ export default function ListingsTab({
  </div>
  )}
 
+ {/* Offer for Drevo Deals (OFFERS-1): new-car model cards only. The line is visible on the card, so the
+     seller never has to open the menu to find it. */}
+ {offersOn && isModelCard(car) && !isSold && !isRejected && !isPending && offerSite && (() => {
+ const o = findOffer(offerSite, car.model);
+ return (
+ <button type="button" onClick={() => setOfferCar(car)} data-tour-id="lst-offer"
+ style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, width: "100%", marginBottom: 10, padding: "9px 12px", borderRadius: P.radius.row, border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 12.5, textAlign: "left", background: P.raised, color: o ? P.text : P.textSec }}>
+ <span style={{ display: "flex", alignItems: "center", gap: 7, minWidth: 0 }}>
+ <Tag size={13} style={{ flexShrink: 0 }} />
+ <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontWeight: o ? 600 : 500 }}>
+ {o ? t("offers.cardOffer", { what: offerSummary(o) }) : t("offers.cardAdd")}
+ </span>
+ </span>
+ {o && <span style={{ flexShrink: 0, color: P.textMuted }}>{t("offers.cardEnds", { date: new Date(`${o.until}T00:00:00Z`).toLocaleDateString(dateLocale, { day: "numeric", month: "short", timeZone: "UTC" }) })}</span>}
+ </button>
+ );
+ })()}
+
  {/* Next step: what happened to this car + the one thing to do (COACH-1).
      It replaced the quality bar, whose first fix it also covers. */}
  <CarNextStep
@@ -535,6 +571,11 @@ export default function ListingsTab({
  <Sparkles size={13} /> {t("salesmanPremium.carActions.aiCaption")}
  </button>
  )}
+ {offersOn && isModelCard(car) && (
+ <button onClick={() => { setOfferCar(car); setActionMenuCarId(null); }} style={{ ...menuItem, whiteSpace: "nowrap" }}>
+ <Tag size={13} /> {t("offers.menu")}
+ </button>
+ )}
  {openLoanPoster && (
  <button data-tour-id="lst-poster" onClick={() => { openLoanPoster(car); setActionMenuCarId(null); }} style={menuItem}>
  <Calculator size={13} /> {t("salesmanPremium.lst.loanPoster")}
@@ -581,6 +622,11 @@ export default function ListingsTab({
  );
  })}
  </div>
+ )}
+ {offerCar && (
+ <React.Suspense fallback={null}>
+ <OfferSheet car={offerCar} userId={profile?.id} onClose={() => setOfferCar(null)} />
+ </React.Suspense>
  )}
  </div>
  );

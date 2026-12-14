@@ -246,14 +246,14 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
         <p style={hint}>{t("pageSite.whereYouDeliverFromAnd")}</p>
         <input aria-label={t("pageSite.deliveringFrom")} placeholder={t("pageSite.deliveringFromEGKuala")} maxLength={40} value={draft.delivery.base} onChange={(e) => set({ delivery: { ...draft.delivery, base: e.target.value } })} style={{ ...input, marginBottom: 10 }} />
         <div style={{ display: 'grid', gap: 10 }}>
-          {draft.delivery.items.map((t, i) => {
-            const pr = deliveryProblem(t);
+          {draft.delivery.items.map((town, i) => {
+            const pr = deliveryProblem(town);
             return (
               <div key={i} style={row}>
-                <input aria-label={t("pageSite.town")} placeholder={t("pageSite.townEGMarang")} maxLength={40} value={t.town || ''} onChange={(e) => setTown(i, { town: e.target.value })} style={input} />
+                <input aria-label={t("pageSite.town")} placeholder={t("pageSite.townEGMarang")} maxLength={40} value={town.town || ''} onChange={(e) => setTown(i, { town: e.target.value })} style={input} />
                 <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 8 }}>
-                  <input aria-label={t("pageSite.distanceInKm")} placeholder={t("pageSite.distanceKm")} inputMode="numeric" value={t.km ?? ''} onChange={(e) => setTown(i, { km: e.target.value.replace(/\D/g, '').slice(0, 4) })} style={input} />
-                  <input aria-label={t("pageSite.driveTimeInMinutes")} placeholder={t("pageSite.minutes")} inputMode="numeric" value={t.min ?? ''} onChange={(e) => setTown(i, { min: e.target.value.replace(/\D/g, '').slice(0, 4) })} style={input} />
+                  <input aria-label={t("pageSite.distanceInKm")} placeholder={t("pageSite.distanceKm")} inputMode="numeric" value={town.km ?? ''} onChange={(e) => setTown(i, { km: e.target.value.replace(/\D/g, '').slice(0, 4) })} style={input} />
+                  <input aria-label={t("pageSite.driveTimeInMinutes")} placeholder={t("pageSite.minutes")} inputMode="numeric" value={town.min ?? ''} onChange={(e) => setTown(i, { min: e.target.value.replace(/\D/g, '').slice(0, 4) })} style={input} />
                 </div>
                 {pr && <p style={{ margin: 0, fontSize: 12, color: PD.accentText }}>{pr}</p>}
                 <button type="button" onClick={() => set({ delivery: { ...draft.delivery, items: draft.delivery.items.filter((_, j) => j !== i) } })} style={{ ...soft, justifySelf: 'start', minHeight: 36 }}><Trash2 size={14} /> {t("pageSite.remove")}</button>

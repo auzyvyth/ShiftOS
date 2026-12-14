@@ -70,6 +70,27 @@
 > And before building: confirm what prod actually serves (Vercel deployment
 > with `target: production`), not just that `git status` says clean.
 
+## OFFERS-1: Drevo Deals, advisors' offers on the official price (owner, 2026-12-13/14, was IDEA-64) - BUILT, on staging; migration APPLIED 2026-12-14 ~12:10 MYT
+- **Done and on staging:** offer editor in the card's ··· menu + card line (`OfferSheet.jsx`, `ListingsTab.jsx`), Premium-only nudge pop-up (`OfferNudge.jsx`), `get_deals()` + `_page_site_ok` (migration `20261214b`, applied, `has_function_privilege` checked, `get_advisors` nothing new), `/deals`, `/deals/:brand`, `/deals/:brand/:model` (compact card + details pop-up), crawler pages + sitemap (`api/og.js`, `api/sitemap.js`, `src/config/dealsCopy.js`), hero "Deals" tab beside "Baharu" (`HeroDealsTab.jsx`, only while an offer exists). Row in `docs/FEATURES.md`.
+- **Before production:** the owner reviews staging first. The pop-up tells sellers Deals is launching, so `/deals` and the pop-up ship in the SAME release. Database is shared, so the migration is already live; only the code waits. Check on staging with a signed-out tab: `/deals` shows the test offer, the Deals tab opens it, `curl -A Googlebot <staging>/deals/perodua/myvi` returns the Perodua Myvi page.
+- **NEXT (owner asked for all of these in the list, 2026-12-14):**
+  1. "Compare N offers" link on `src/pages/NewCarModelPage.jsx`, replacing the per-advisor offer boxes from commit `6563a2a` (links to `/deals/:brand/:model`).
+  2. More placements, each shown only while offers exist: header link labelled "Offers" (the header already has "Hot deals" = used-car price drops, so not "Deals"), brand hub banner (`BrandHubPage.jsx`), a line on the model-card detail page (`CarDetailPage.jsx`), footer link, loan calculator `/kalkulator-loan/:brand`, advisor mini page `/s/:slug` "Current offers", `/showroom` brand banner.
+  3. Offer counts inside `get_marketplace_stats()` (ONE migration, after midnight MYT with nobody live) so the hero tab, header and footer stop making their own `get_deals` read (`HeroDealsTab.jsx` does a light one after idle today).
+  4. Seller "Share my offer" button next to Loan poster (copies `/deals/<brand>/<model>`), and an optional push the day before an offer ends.
+  5. Paperwork: screen + table entry in `docs/ARCHITECTURE.md`.
+  6. Owner data fixes in the console: BYD Atto 3 model photo is a picture of a beetle; Toyota cut-out needs reframing; Honda, Toyota and Jaecoo cut-outs are not the framed "-fit" kind, so cars differ in size on /deals.
+  7. Same latent bug as the one fixed in `isModelCard`: `src/pages/SalesmanPremium.jsx:6257` reads `l.is_model_card` on the advisor's own listings (a `car_listings` row has no such column; only the public view does). Use `isModelCard()` from `src/utils/pageSite.js`.
+  8. Gift list lives in four places (`offerIcons.jsx`, `pageSite.js`, `dealsCopy.js`, and the arrays inside `_page_site_ok` + `get_deals`); a new gift = change all four (tests compare the first three).
+- Rules for Deals words: never "best deal", "real offers" or "Top Deal"; use "Highest rebate"; no km; an offer is the seller's own claim ("confirm with the SA"); Malay follows `docs/VOICE.md`.
+- Later, from the old idea: "Ask every SA for their best offer" = a Find me post for a NEW model (FINDME-1 reused). Ads only for Proton + Perodua at first (8-10 / 5-6 SAs per model on 2026-12-13). Related: IDEA-57, IDEA-48.
+
+## PAGE-GLOSS: Premium page matte-gloss, section by section (owner, 2026-12-13) - sections 1-3 IN PRODUCTION (#662, 2026-12-13 ~18:45 MYT, owner said "ship now", nobody live)
+- Done: hero, Pick your model, Cars for sale (rows MATTE-GLOSS in `docs/FEATURES.md`). RATE-ONE (one starting loan rate) and WA-LINK-2 (one buyer WhatsApp template) went out in the same release.
+- NEXT, same recipe (`--gl-*` tokens in `PageLook.jsx`, never a section's own copy): the calculator ("Work out your monthly", `PageCalculator.jsx`), Book a viewing, Track record, then the hidden sections (promos, delivery, handover, steps, FAQ, About, Why, Find me) checked with mock data.
+- **APPLIED 2026-12-13 ~18:50 MYT (owner: "apply it now", nobody live): `20261213c_loan_link_car_rate_facts.sql`** (adds the car's brand + condition, public facts only, to `_loan_link_car` / `loan_check_link_get`). Checked after: one copy of each function, grants unchanged (`loan_check_link_get` anon + authenticated + service_role, `_loan_link_car` service_role only), the new keys come back, security advisor shows nothing new. The buyer's loan-check link now starts a new Proton or Perodua at 4.8%.
+- Open for the owner: show the DRV- ref on each Lite / Premium listing card and make it searchable; the Malay WhatsApp lines (`COPY.ms` in `src/utils/drevoLink.js`) are drafts in the VOICE style, read them; the S70 RS photo needs a cut-out (Console > New car prices).
+
 ## AUTH-EMAIL-1: sign-up / reset emails link to drevo.my, and a redesign (owner, 2026-12-13) - NOT started
 Buyers see `lemdkdizdlcirhbzqlos.supabase.co` in the button link of Supabase's auth emails. Free fix (not the paid
 Supabase custom domain): template buttons link to our own page with `{{ .TokenHash }}`.
@@ -179,6 +200,23 @@ be treated as us. Find out the expiry date first (owner) and plan the steps back
 - [ ] 6. Let it expire. Then grep the repo for `xdrive.my` and clean leftovers (copy only, no keys/routes renamed).
 Steps 2-3 ship through staging and the after-midnight release like any change.
 
+## LISTING-RULES: fixed words for car fields + listing rules closed (owner, 2026-12-14) - built, branch `claude/listing-rules-1214`, migration APPLIED 2026-12-14
+Owner: "make auto, manual, recon, new requirements, not much variance" + "make sure every security is patched".
+- [x] One cleaner per fixed field (transmission Auto/Manual, condition used/recon/new, fuel 5 words, body 6 words):
+  `src/utils/carFormOptions.js` (`norm*`), used by CarForm (edit load + spec fill), AddCarForm, the stock import and
+  `api/car-specs.js`. `npm run test:listingvalues` covers every spelling found live (11 transmission spellings, "Good", "Recond").
+- [x] AddCarForm: "Used, recon or new" replaces the recon tick box; the dealer's Excellent/Good/Fair/Needs work grade moves to
+  its own column `condition_grade` (shown only once `DB_LISTING_RULES` is true). Its own "Wagon"/"Other" body list is gone.
+- [x] Buyer fuel filter = the form's list (had "Mild Hybrid", which no car can hold; missed "Plug-in hybrid", 12 cars).
+- [x] "Add car" is greyed with one line saying why when a solo seller is at their plan's limit (Lite + Premium Listings;
+  `src/utils/listingCap.js` mirrors the DB cap, `npm run test:listingcap`; `ListingCapNote.jsx`). Not on the dealer dashboard.
+- [x] Migration `20261214a` APPLIED 2026-12-14 ~11:30 MYT (owner's "apply it now", nobody live) and `DB_LISTING_RULES`
+  flipped to true on staging. Live after: transmission Auto 480 / Manual 33, condition recon 286 / new 216 / used 11,
+  2 grades moved to `condition_grade`, every check VALIDATED, `get_advisors` security: nothing new from it.
+- [ ] Owner: one real Add car on staging (seller Listings + dealer Inventory > Add car), then ship `DB_LISTING_RULES` to
+  production. Until main has it, the live dealer form does not send the grade (harmless: the DB still cleans every save).
+- [ ] Not done: the car-spec lookup has no per-seller daily limit (low risk: only signed-in sellers can call it).
+
 ## SECURITY-NOW: read every session (owner, 2026-11-26) - security first
 Order agreed 2026-11-26. Details live in the items named; this is the queue.
 - [ ] 1. SEC-3 finish: migration `20261126a` APPLIED 2026-11-27 00:47 MYT (verified: admin sees the 23 public
@@ -193,6 +231,8 @@ Order agreed 2026-11-26. Details live in the items named; this is the queue.
   with a policy probe as anon. Advisor also lists: 3 SECURITY DEFINER views (`public_car_listings`, `seller_public_stats`, `public_dealer_profiles`: by design,
   they are the public read path), 2 functions with a mutable search_path (FIXED 2026-11-30, `20261130b`),
   15 tables with RLS and no policy (service-role only, intended). Needs the DDL window (00:00-09:00 MYT) and nobody live.
+- [x] 1b. LISTING-RULES migration `20261214a` (2026-12-14): closes two gaps in how a seller's car goes live and how the plan
+  limit is counted, found in the car form audit. APPLIED 2026-12-14 (see LISTING-RULES above).
 - [ ] 2b. Dependabot (2026-12-09): the 1 critical was `cross-spawn` in the ad video tool (`marketing/ads/drevo-remotion`), fixed in its lockfile (7.1.2), clears on GitHub after the next release. Left: 6 high there (Remotion 4.0.540 -> 4.0.549, render one ad to check before shipping) and 1 high in the website's build tools (`tar`). The website bundle itself had no critical.
 - [ ] 3. HONEYPOT-1 tripwire (infrastructure migration `20261127a` APPLIED 2026-11-28 02:1x MYT, anon has no access; still to do: create the decoys with the two builder functions, set the env var for the web paths): decoy database objects + decoy web paths that no screen uses.
   Any touch = log + `notify_ops` alert (phone + Telegram). Alarm, NOT an IP block on the
@@ -3402,6 +3442,13 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
+- **IDEA-65: Send documents inside chat, view-only (owner 2026-12-14).** A one-tap "Send documents" button in the in-app chat:
+  the buyer sees the seller's documents (geran, inspection report...) only inside that chat, with no download. Copies that can be
+  kept move to WhatsApp only once both sides agree the deal is going ahead, and the two people share their numbers themselves.
+  Constraints found 2026-12-14: a web page cannot stop a screenshot or a phone camera (Android's app wrapper can block screenshots;
+  iOS can only detect them), so the real protection is a watermark with the buyer's name + date on every page, short-lived links,
+  a view log, and blurring IC / address numbers before sending. Documents live in the private `car-docs` bucket; the chat has no
+  file messages yet. PDPA: the buyer only ever sees what the seller chose to send.
 - **IDEA-63: Meta ads setup as a service for dealers and sellers (owner 2026-12-13).** The owner is learning Meta Ads Manager
   hands-on (first run: the Loan check 30 s ad, `marketing/ads/drevo-ad-dsr30/`, about RM30 on WhatsApp Status or Stories) so he can
   set up and run ads for business owners. Possible later: a paid add-on, or Drevo-made ad videos from a seller's own cars. Blocked on:

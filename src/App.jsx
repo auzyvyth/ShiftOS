@@ -52,6 +52,7 @@ const StoryPage       = lazy(() => import("./pages/StoryPage"));
 const StoryConsentPage = lazy(() => import("./pages/StoryConsentPage"));
 const UsedCarsHubPage = lazy(() => import("./pages/UsedCarsHubPage"));
 const NewCarModelPage = lazy(() => import("./pages/NewCarModelPage"));
+const DealsPage = lazy(() => import("./pages/deals/DealsPage"));
 const BrandLoanPage = lazy(() => import("./pages/BrandLoanPage"));
 const BrandHubPage = lazy(() => import("./pages/BrandHubPage"));
 
@@ -224,6 +225,9 @@ function App() {
           <Route path="/used-cars/:brand/:model" element={<UsedCarsHubPage />} />
           <Route path="/new-cars/:brand" element={<BrandHubPage />} />
           <Route path="/new-cars/:brand/:model" element={<NewCarModelPage />} />
+          <Route path="/deals" element={<DealsPage />} />
+          <Route path="/deals/:brand" element={<DealsPage />} />
+          <Route path="/deals/:brand/:model" element={<DealsPage />} />
           <Route path="/cars" element={<CarListingPage />} />
           <Route path="/cars/:slug" element={<CarDetailPage />} />
           <Route path="/stories" element={<StoryPage />} />

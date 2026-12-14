@@ -4167,7 +4167,7 @@
     "noPriceYet": "Belum ada harga",
     "photos": "Gambar",
     "yourPhotosOfThisCar": "Gambar anda untuk kereta ini",
-    "drevoSPhotosOfThis": "Gambar Drevo untuk model ini sudah diisi. Tambah gambar anda sendiri dan ia akan menggantikannya: gambar sebenar daripada anda dapat lebih banyak balasan.",
+    "drevoSPhotosOfThis": "Gambar Drevo untuk model ni. Semua kad penjual guna gambar yang sama.",
     "useYourOwnTheCar": "Guna gambar anda sendiri: kereta di showroom anda, serahan kepada pelanggan, test drive. Gambar sebenar daripada anda dapat lebih banyak balasan berbanding gambar brosur.",
     "cover": "Muka depan",
     "removePhoto": "Buang gambar",
@@ -4194,13 +4194,14 @@
       "noPrice": "Belum ada harga rasmi untuk kawasan anda. Drevo akan tambah tidak lama lagi.",
       "wrongBrand": "Model ini bukan dari jenama dalam profil anda. Tukar jenama di Tetapan > Kereta baru.",
       "unavailable": "Model ini baru dikeluarkan dari senarai harga. Pilih model lain.",
-      "noPhotos": "Drevo belum ada gambar untuk model ini. Tekan Guna gambar sendiri dan tambah gambar anda.",
+      "noPhotos": "Drevo belum ada gambar untuk model ni, jadi belum boleh letak pada page.",
       "already": "Model ini sudah ada di page anda.",
       "cap": "Anda sudah capai had kereta aktif untuk plan anda. Tandakan kereta yang dah terjual sebagai Sold, atau naik taraf ke Premium untuk senarai lebih banyak.",
       "plan": "Plan anda sudah tamat, jadi kereta baru tidak boleh dinaikkan sekarang. Aktifkan plan anda untuk tambah lagi.",
       "signIn": "Anda telah log keluar. Log masuk semula dan cuba lagi.",
       "generic": "Tidak dapat simpan. Semak sambungan anda dan cuba lagi."
-    }
+    },
+    "loadingPhotos": "Sedang muat gambar..."
   },
   "newCarInfo": {
     "variant": "Varian",
@@ -5541,7 +5542,8 @@
         "diesel": "Diesel",
         "hybrid": "Hibrid",
         "electric": "Elektrik",
-        "mildhybrid": "Hibrid ringan"
+        "mildhybrid": "Hibrid ringan",
+        "pluginhybrid": "Hibrid plug-in"
       },
       "trans": {
         "auto": "Auto",
@@ -5928,6 +5930,7 @@
     "h1b": "DI SELURUH MALAYSIA",
     "sub": "Baharu · Terpakai · Recon",
     "condition": "Keadaan kereta",
+    "hero": { "deals": "Deals" },
     "usedRecon": "Terpakai & Recon",
     "new": "Baharu",
     "findMe": "Carikan untuk saya",
@@ -6675,5 +6678,43 @@
     "done": "Selesai",
     "keepFounder": "Eh, kekalkan harga pengasas",
     "keepPremium": "Eh, teruskan Premium"
+  },
+  "listingCap": {
+    "full": "{{used}} daripada {{cap}} kereta sudah live. Tanda satu terjual atau sorok satu untuk tambah kereta baru ya.",
+    "fullLite": "Atau naik ke Premium untuk sampai {{premiumCap}} kereta.",
+    "goPremium": "Naik ke Premium"
+  },
+  "offers": {
+    "title": "Tawaran untuk {{model}}",
+    "sub": "Pembeli bandingkan tawaran ni kat Drevo Deals dengan penasihat lain. Hilang sendiri lepas hari terakhir.",
+    "rebateLabel": "Rebat (RM potong dari harga rasmi)",
+    "rebatePh": "cth. 3000",
+    "giftsLabel": "Hadiah yang ditambah",
+    "otherLabel": "Lain-lain (satu baris, tak wajib)",
+    "otherPh": "cth. Naik taraf filem 3M percuma",
+    "untilLabel": "Hari terakhir tawaran",
+    "save": "Simpan tawaran",
+    "saving": "Menyimpan...",
+    "remove": "Buang",
+    "close": "Tutup",
+    "loading": "Memuatkan...",
+    "saved": "Tawaran disimpan",
+    "removed": "Tawaran dibuang",
+    "fine": "Ni tawaran sendiri. Pembeli diminta sahkan dengan penasihat.",
+    "tooMany": "Terlalu banyak promosi. Buang satu kat Tetapan dulu ya.",
+    "pRebate": "Rebat RM 1 hingga RM {{max}}.",
+    "pNothing": "Masukkan rebat, hadiah atau satu baris.",
+    "pDate": "Pilih hari terakhir tawaran.",
+    "pPast": "Tarikh tu dah lepas.",
+    "pFar": "Tawaran boleh jalan paling lama {{days}} hari. Tambah yang baru bila diperbaharui.",
+    "pPhone": "Jangan taip nombor telefon kat sini.",
+    "menu": "Tawaran untuk Drevo Deals",
+    "cardAdd": "Tambah tawaran",
+    "cardOffer": "Tawaran: {{what}}",
+    "cardEnds": "Tamat {{date}}",
+    "nudgeTitle": "Mahu lebih ramai pembeli menemui tawaran?",
+    "nudgeBody": "Drevo akan melancarkan Drevo Deals, satu halaman untuk pembeli membandingkan tawaran setiap penasihat bagi kereta yang sama. Masukkan rebat dan hadiah supaya tawaran turut disenaraikan. Proses ini mengambil masa kira-kira seminit.",
+    "nudgeCta": "Tambah tawaran",
+    "nudgeLater": "Bukan sekarang"
   }
 }
