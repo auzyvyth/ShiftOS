@@ -3,7 +3,7 @@
 -- function read on 2026-12-14 plus the three checks marked OFFERS-1; nothing else changed. The gift list must equal
 -- GIFT_KEYS in src/utils/pageSite.js and GIFTS in src/components/offers/offerIcons.jsx.
 -- Part 2 (below): get_deals(), the public read behind /deals. ONE migration so the API freezes once.
--- QUEUED, not applied: DDL only after midnight Malaysia time (16:05 UTC) with nobody live (seller_live_state).
+-- APPLIED 2026-12-14 ~12:15 MYT on the owner's request (nobody live: seller_live_state = 0). ONE migration. Checks after: one overload each, anon + authenticated can run get_deals, anon cannot run _page_site_ok, get_advisors (security) shows nothing new for these two.
 -- Safe before the app ships: existing pages have no rebate / gifts / brand, so every saved value still passes.
 -- After it: `select oid::regprocedure from pg_proc where proname = '_page_site_ok';` must return ONE row.
 
