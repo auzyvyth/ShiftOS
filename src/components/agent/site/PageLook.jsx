@@ -36,13 +36,15 @@ export default function PageLook({ dark = false }) {
         --t1: #0a0a0b; --t2: rgba(10,10,11,.66); --t3: rgba(10,10,11,.48); --ink: var(--ap-a, #dc2626); --ink-2: var(--ap-b2, #b91c1c); --ink-3: var(--ap-b3, #991b1b); --on-ink: var(--ap-on, #ffffff); --on-rgb: var(--ap-on-rgb, 255,255,255); --ink-inv: var(--ap-inv, #dc2626);
         --wide: 'Inter', var(--xd-font-body); --head: 'Bebas Neue', var(--xd-font-body); --bold: var(--xd-font-body);
         --r-card: 16px; --r-btn: 12px; --r-chip: 9px; --ap-bg: var(--k0); --ap-surf: var(--k1);
-        background: var(--k0); color: var(--t1); }
+        /* LIGHT GRADIENTS (owner, 2026-12-14: Dark had them, Light was flat): the same faint light from the top in the seller's colour as Dark,
+           over a soft sheet that falls from near-white to the page grey. */
+        background: radial-gradient(900px 460px at 50% -120px, rgba(var(--ap-rgb, 220,38,38), .11), rgba(var(--ap-rgb, 220,38,38), 0) 72%), linear-gradient(180deg, #f4f5f8 0, var(--k0) 680px), var(--k0); color: var(--t1); }
       .ap--pro * { scrollbar-color: #c8c8cc transparent; }
       /* GLOSS (owner, 2026-12-13: "matte gloss finish but the borders are shiny", the hero's finish carried down the page).
          ONE recipe, as tokens, so Light and Dark each get their own version and every section reads the same ones:
          --gl-surf card, --gl-surf2 a control inside it, --gl-shadow the card's lift, --gl-rim the shiny edge (a gradient
          drawn as a 1px ring, see .gl-rim), --gl-text glossy big type, --gl-btn the sheen laid over a button's own colour. */
-      .ap.ap--pro { --gl-surf: #ffffff; --gl-surf2: #f4f5f7; --gl-hover: #eef0f3;
+      .ap.ap--pro { --gl-surf: linear-gradient(180deg, #ffffff 0%, #f3f4f7 100%); --gl-surf2: #f4f5f7; --gl-hover: #eef0f3;
         --gl-shadow: 0 1px 2px rgba(10,10,11,.05), 0 22px 46px -24px rgba(10,10,11,.30);
         --gl-shadow-hi: 0 1px 2px rgba(10,10,11,.06), 0 30px 56px -24px rgba(10,10,11,.40);
         --gl-rim: linear-gradient(160deg, #ffffff 0%, rgba(10,10,11,.08) 34%, rgba(10,10,11,.07) 70%, rgba(10,10,11,.16) 100%);
