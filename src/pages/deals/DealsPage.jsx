@@ -238,7 +238,11 @@ function ModelView({ s, brand, model }) {
   const [filterOpen, setFilterOpen] = useState(false);
   const buyerState = readBuyerState(MY_STATES);
   const all = (s.deals || []).filter((d) => d.brand === brand && d.model === model);
-  const photo = s.photos.get(`${brand}|${model}`);
+  // The catalogue's first photo can be a plain photo (S70 RS has no cut-out there); the banner only shows a
+  // cut-out, so fall back to the brand card's picked cut-out when it is this same model.
+  const catPhoto = s.photos.get(`${brand}|${model}`);
+  const usePick = !isSeeThroughPhoto(catPhoto) && FEATURE_PHOTOS[brand]?.model === model;
+  const photo = usePick ? brandPhoto(brand) : catPhoto;
   const list = useMemo(() => {
     const rows = all.filter((d) => need.every((g) => (d.gifts || []).includes(g)));
     const reb = (d) => Number(d.rebate) || 0;
@@ -251,7 +255,7 @@ function ModelView({ s, brand, model }) {
 
   return (
     <>
-      <Banner brand={brand} title={modelDisplayName(brand, model)} sub={`${all.length} active offer${all.length === 1 ? "" : "s"}`} photo={photo} back={dealsPath(brand)} big />
+      <Banner brand={brand} title={modelDisplayName(brand, model)} sub={`${all.length} active offer${all.length === 1 ? "" : "s"}`} photo={photo} flip={usePick && !!FEATURE_PHOTOS[brand]?.flip} back={dealsPath(brand)} big />
       <div className="dl-cover"><div className="dl-wrap">
         <div className="dl-chips" role="group" aria-label="Sort">
           {SORTS.map(({ key, label, Icon }) => (
@@ -812,17 +816,17 @@ const CSS = `
     .dl-pm { flex-basis: 160px; }
     .dl-pm-img { height: 96px; }
     .dl-promo { max-width: 50%; }
-    .dl-ban-in { min-height: 220px; padding-top: 56px; padding-bottom: 22px; }
+    .dl-ban-in { min-height: 290px; padding-top: 56px; padding-bottom: 22px; }
     .dl-ban-t { flex: 0 1 44%; }
     .dl-ban-h { font-size: 48px; }
     .dl-ban-t .bf2-emb { width: 56px; height: 56px; }
     .dl-ban-t .bf2-emb img { max-width: 40px; max-height: 34px; }
     .dl-ban-t .bf2-word { height: 22px; }
-    .dl-ban-car { position: absolute; right: 20.2%; bottom: 14px; width: 28.2%; margin: 0; }
-    .dl-ban-car.dl-rot { left: 44%; right: auto; width: 27%; }
-    .dl-rot img[data-slot="1"] { z-index: 2; opacity: 1; transform: translateX(93%) scale(.7); filter: brightness(.82) saturate(.85); }
-    .dl-rot img[data-slot="2"] { z-index: 1; opacity: 1; transform: translateX(158%) scale(.5); filter: brightness(.68) saturate(.75); }
-    .dl-rot img[data-slot="3"] { transform: translateX(205%) scale(.4); }
+    .dl-ban-car { position: absolute; right: 6%; bottom: 10px; width: 44%; margin: 0; }
+    .dl-ban-car.dl-rot { left: 42%; right: auto; width: 34%; }
+    .dl-rot img[data-slot="1"] { z-index: 2; opacity: 1; transform: translateX(80%) scale(.62); filter: brightness(.82) saturate(.85); }
+    .dl-rot img[data-slot="2"] { z-index: 1; opacity: 1; transform: translateX(130%) scale(.42); filter: brightness(.68) saturate(.75); }
+    .dl-rot img[data-slot="3"] { transform: translateX(165%) scale(.34); }
     .dl-rot img[data-slot="-1"] { transform: translateX(-60%) scale(1.05); }
     .dl-back { left: 20px; }
     .dl-stats { max-width: 50%; }
