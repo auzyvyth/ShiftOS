@@ -76,7 +76,7 @@ export default function SiteStyle() {
       .ps-pcar .cfg-car--wait { opacity: 0; }
       .ps-pcar .cfg-floor { position: absolute; left: 12%; right: 12%; bottom: 13%; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.28), rgba(0,0,0,0)); }
       @media (min-width: 760px) {
-        .ps-promo-row.has-car { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+        .ps-promo-row.has-car { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; }
         .ps-pcar { order: 0; align-self: stretch; aspect-ratio: auto; min-height: 320px; }
       }
 

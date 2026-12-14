@@ -26,7 +26,7 @@ export const PAGE_STYLES = ['standard', 'recon', 'profile'];
 export const SITE_SECTIONS = ['models', 'cars', 'promos', 'delivery', 'calculator', 'handover', 'steps', 'book', 'faq'];
 // How much of the row a section takes on a wide screen (owner, 2026-11-25: "everything is too
 // wide"): a half section sits beside the next half one; a full one has its own row.
-export const SECTION_SPAN = { models: 'full', cars: 'full', promos: 'half', delivery: 'half', calculator: 'full', handover: 'full', steps: 'full', book: 'full', faq: 'half' };
+export const SECTION_SPAN = { models: 'full', cars: 'full', promos: 'full', delivery: 'half', calculator: 'full', handover: 'full', steps: 'full', book: 'full', faq: 'half' };
 export const SECTION_LABEL = {
   promos: 'Promos of the month',
   models: 'Pick a model',

@@ -27,7 +27,10 @@ export default function StageCar({ src, alt, plain = plainImg }) {
     let off = false;
     setBox(undefined);
     seeThroughBox(src).then((b) => { if (!off) setBox(b || null); }, () => { if (!off) setBox(null); });
-    return () => { off = true; };
+    // A slow or stuck outline check must never leave the stage empty (a phone showed the floor and no car):
+    // after 4 s the car is drawn plainly, and a late answer still upgrades it to the standing fit.
+    const t = setTimeout(() => { if (!off) setBox((b) => (b === undefined ? null : b)); }, 4000);
+    return () => { off = true; clearTimeout(t); };
   }, [src]);
   const direct = isModelPhoto(src);
   // While the outline is being read, the same file is already downloading (one fetch, not two in a row).
