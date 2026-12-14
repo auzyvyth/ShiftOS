@@ -28,7 +28,7 @@ export default function HeroDealsTab() {
   }, []);
   if (!has) return null;
   return (
-    <Link to="/deals" className="hh-tab" aria-pressed="false" style={{ textDecoration: 'none' }}>
+    <Link to="/deals" className="hh-tab hh-tab--deals">
       <Tag aria-hidden="true" /> {t('mkt.hero.deals')}
     </Link>
   );
