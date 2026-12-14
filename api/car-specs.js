@@ -3,6 +3,7 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { applyCors } from '../lib/cors.js';
+import { normTransmission, normFuel, normBodyType } from '../src/utils/carFormOptions.js';
 
 const SUPABASE_URL = 'https://lemdkdizdlcirhbzqlos.supabase.co';
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
@@ -48,9 +49,11 @@ function normalise(raw) {
 
   return {
     engine_cc:        raw.displacement ? Math.round(raw.displacement * 1000) : null,
-    transmission:     transMap[raw.transmission] || raw.transmission || null,
-    fuel_type:        fuelMap[raw.fuel_type] || raw.fuel_type || null,
-    body_type:        bodyType,
+    // Only the form's own words leave here (LISTING-RULES 2026-12-14): an unknown answer is
+    // null, so the seller picks, instead of "Wagon" or a raw upstream code reaching a listing.
+    transmission:     normTransmission(transMap[raw.transmission] || raw.transmission),
+    fuel_type:        normFuel(fuelMap[raw.fuel_type] || raw.fuel_type),
+    body_type:        normBodyType(bodyType),
     horsepower:       raw.horsepower || null,
     doors:            raw.doors || null,
     seats:            raw.seats || null,

@@ -27,6 +27,7 @@ import { useViewProgress } from '../hooks/useViewProgress';
 import { clearCarProgress } from '../utils/viewProgress';
 import NewCarPicker, { NEW_CAR_PICKER_CSS } from '../components/marketplace/NewCarPicker';
 import BrandFeature from '../components/marketplace/BrandFeature';
+import HeroDealsTab from '../components/marketplace/HeroDealsTab';
 import { brandFeatureCards } from '../utils/brandFeature';
 import { liveNewCarBrands } from '../utils/newCars';
 import SkeletonCard from '../components/ui/SkeletonCard';
@@ -867,6 +868,7 @@ export default function MarketplacePage() {
                 <CarFront aria-hidden="true" /> {t('mkt.new')}
               </button>
             )}
+            <HeroDealsTab />
           </div>
           {heroTab === 'new' && newBrands.length > 0 ? (
             <div className="hh-card hh-card--new"><NewCarPicker brands={newBrands} /></div>

@@ -17,56 +17,25 @@ export default function BrandFeature({ cards }) {
   const rm = (n) => `RM ${Number(n).toLocaleString('en-MY')}`;
   return (
     <section className="bf2 keep-alpha" aria-labelledby="bf2-h">
-      <style>{CSS}</style>
+      <style>{BRAND_CARD_CSS}</style>
       <div className="bf2-in">
         <span className="bf2-pill"><Star size={15} fill="currentColor" aria-hidden="true" />{t('mkt.feat.pill')}</span>
         <h2 className="bf2-h" id="bf2-h">{t('mkt.feat.h')}</h2>
         <p className="bf2-sub">{t('mkt.feat.sub')}</p>
         <div className="bf2-grid">
           {cards.map((c, i) => (
-            <Link
+            <BrandCard
               key={c.brand}
+              c={c}
               to={hubPath(c.brand)}
-              className={`bf2-card${c.theme.light ? ' bf2-card--light' : ''}${spans[i] >= 3 ? ' bf2-card--wide' : ''}`}
-              style={{ '--bf2-bg': c.theme.bg, '--bf2-span': spans[i] }}
-            >
-              <div className="bf2-brand">
-                {c.theme.wordmark && LOGOS[c.brand] ? (
-                  <img className="bf2-word" src={LOGOS[c.brand]} alt={c.brand} />
-                ) : (
-                  <>
-                    <span className="bf2-emb">{LOGOS[c.brand] && <img src={LOGOS[c.brand]} alt="" />}</span>
-                    <div>
-                      <div className="bf2-name">{c.brand}</div>
-                      {c.from && <div className="bf2-from">{t('mkt.feat.from', { price: rm(c.from) })}</div>}
-                    </div>
-                  </>
-                )}
-              </div>
-              {c.theme.wordmark && c.from && <div className="bf2-from bf2-from--under">{t('mkt.feat.from', { price: rm(c.from) })}</div>}
-              {c.photo && (
-                <img
-                  className="bf2-car"
-                  src={c.photo}
-                  alt={c.photoModel ? `${c.brand} ${c.photoModel}` : c.brand}
-                  loading="lazy"
-                  decoding="async"
-                  style={c.flip ? { transform: 'scaleX(-1)' } : undefined}
-                />
-              )}
-              <div className="bf2-stats">
-                <div>
-                  <div className="bf2-num">{c.advisors}</div>
-                  <div className="bf2-lbl">{t('mkt.feat.advisors', { count: c.advisors })}</div>
-                </div>
-                <span className="bf2-sep" aria-hidden="true" />
-                <div className="bf2-pm">
-                  <div><div className="bf2-num">{c.models}</div><div className="bf2-lbl">{t('mkt.feat.models', { count: c.models })}</div></div>
-                  <ChevronRight size={16} aria-hidden="true" />
-                </div>
-              </div>
-              <div className="bf2-btn">{t('mkt.feat.explore', { brand: c.brand })}<ArrowRight size={18} aria-hidden="true" /></div>
-            </Link>
+              span={spans[i]}
+              fromLabel={c.from ? t('mkt.feat.from', { price: rm(c.from) }) : null}
+              stats={[
+                { num: c.advisors, label: t('mkt.feat.advisors', { count: c.advisors }) },
+                { num: c.models, label: t('mkt.feat.models', { count: c.models }) },
+              ]}
+              cta={t('mkt.feat.explore', { brand: c.brand })}
+            />
           ))}
         </div>
         <div className="bf2-bar">
@@ -80,7 +49,56 @@ export default function BrandFeature({ cards }) {
   );
 }
 
-const CSS = `
+// One brand card. Shared by the marketplace home (above) and /deals, so the two never drift:
+// c = { brand, photo, photoModel, flip, theme }, span = grid columns of 6, two stats, one button.
+export function BrandCard({ c, to, span = 2, fromLabel, stats, cta }) {
+  return (
+    <Link
+      to={to}
+      className={`bf2-card${c.theme.light ? ' bf2-card--light' : ''}${span >= 3 ? ' bf2-card--wide' : ''}`}
+      style={{ '--bf2-bg': c.theme.bg, '--bf2-span': span }}
+    >
+      <div className="bf2-brand">
+        {c.theme.wordmark && LOGOS[c.brand] ? (
+          <img className="bf2-word" src={LOGOS[c.brand]} alt={c.brand} />
+        ) : (
+          <>
+            <span className="bf2-emb">{LOGOS[c.brand] && <img src={LOGOS[c.brand]} alt="" />}</span>
+            <div>
+              <div className="bf2-name">{c.brand}</div>
+              {fromLabel && <div className="bf2-from">{fromLabel}</div>}
+            </div>
+          </>
+        )}
+      </div>
+      {c.theme.wordmark && fromLabel && <div className="bf2-from bf2-from--under">{fromLabel}</div>}
+      {c.photo && (
+        <img
+          className="bf2-car"
+          src={c.photo}
+          alt={c.photoModel ? `${c.brand} ${c.photoModel}` : c.brand}
+          loading="lazy"
+          decoding="async"
+          style={c.flip ? { transform: 'scaleX(-1)' } : undefined}
+        />
+      )}
+      <div className="bf2-stats">
+        <div>
+          <div className="bf2-num">{stats[0].num}</div>
+          <div className="bf2-lbl">{stats[0].label}</div>
+        </div>
+        <span className="bf2-sep" aria-hidden="true" />
+        <div className="bf2-pm">
+          <div><div className="bf2-num">{stats[1].num}</div><div className="bf2-lbl">{stats[1].label}</div></div>
+          <ChevronRight size={16} aria-hidden="true" />
+        </div>
+      </div>
+      <div className="bf2-btn">{cta}<ArrowRight size={18} aria-hidden="true" /></div>
+    </Link>
+  );
+}
+
+export const BRAND_CARD_CSS = `
 .bf2{background:#f4f6fa;padding:40px 0 44px;border-top:1px solid rgba(0,0,0,.06);font-family:var(--xd-font-body)}
 .bf2-in{max-width:1360px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
 .bf2-pill{display:inline-flex;align-items:center;gap:7px;background:#dc2626;color:#fff;font-weight:700;font-size:13px;letter-spacing:.03em;padding:7px 16px;border-radius:999px;text-transform:uppercase}

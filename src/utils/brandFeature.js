@@ -27,7 +27,7 @@ export const FEATURE_THEMES = {
   Jaecoo: { bg: "linear-gradient(135deg,#1e293b 0%,#334155 50%,#64748b 100%)", wordmark: true },
   BYD: { bg: "linear-gradient(135deg,#0c2d5a 0%,#1e40af 50%,#60a5fa 100%)", wordmark: true },
 };
-const DEFAULT_THEME = { bg: "linear-gradient(135deg,#1f2937 0%,#374151 50%,#6b7280 100%)" };
+export const DEFAULT_THEME = { bg: "linear-gradient(135deg,#1f2937 0%,#374151 50%,#6b7280 100%)" };
 
 export function brandFeatureCards(rows, storageBase = "") {
   const by = new Map();

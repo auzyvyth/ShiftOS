@@ -120,8 +120,9 @@ assert.equal(testRow(by(P("grey"), "colour"), { colour: "Gunmetal Gray" }), PASS
 assert.equal(testRow(by(P("grey"), "colour"), { colour: "" }), UNKNOWN);
 assert.deepEqual(by(P("suv or mpv"), "body").values, ["SUV", "MPV"]);
 assert.deepEqual(by(P("pick up"), "body").values, ["Pickup"]);
-assert.deepEqual(by(P("hybrid"), "fuel").values, ["Hybrid", "Mild Hybrid"]);
-assert.deepEqual(by(P("mild hybrid"), "fuel").values, ["Mild Hybrid"]);
+assert.deepEqual(by(P("hybrid"), "fuel").values, ["Hybrid", "Plug-in hybrid"]);
+assert.deepEqual(by(P("mild hybrid"), "fuel").values, ["Hybrid"]);
+assert.deepEqual(by(P("phev"), "fuel").values, ["Plug-in hybrid"]);
 assert.deepEqual(by(P("EV"), "fuel").values, ["Electric"]);
 assert.equal(by(P("diesel"), "fuel").values[0], "Diesel");
 assert.equal(by(P("automatik"), "tx").value, "Auto");

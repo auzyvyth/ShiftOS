@@ -181,3 +181,17 @@
 @media (min-width: 1200px) {
   .hh-car { right: 1%; top: 6px; width: 62%; max-width: 900px; }
 }
+
+/* Deals tab (hero): a glossy dark pill with a slow sheen, so it reads as a link to somewhere, not a mode
+   switch (the red pill is the selected mode). The sheen is one soft sweep every few seconds. */
+.hh-tab.hh-tab--deals { position: relative; overflow: hidden; isolation: isolate; color: #fff; text-decoration: none;
+  background: linear-gradient(180deg, #3a3f49 0%, #1c1f26 52%, #0f1115 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(0,0,0,.5), 0 6px 14px -6px rgba(15,17,21,.55); }
+.hh-tab.hh-tab--deals svg { color: #ff5a64; }
+.hh-tab.hh-tab--deals::after { content: ""; position: absolute; z-index: -1; top: -20%; bottom: -20%; left: 0; width: 38%;
+  background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.38) 50%, rgba(255,255,255,0) 100%);
+  transform: translateX(-140%) skewX(-18deg); animation: hhDealsSheen 4.8s ease-in-out 1.2s infinite; pointer-events: none; }
+@keyframes hhDealsSheen { 0%, 62% { transform: translateX(-140%) skewX(-18deg); } 100% { transform: translateX(420%) skewX(-18deg); } }
+.hh-tab.hh-tab--deals:focus-visible { outline: 2px solid #e5232f; outline-offset: 2px; }
+@media (hover: hover) { .hh-tab.hh-tab--deals:hover { background: linear-gradient(180deg, #454b57 0%, #23272f 52%, #14161b 100%); } }
+@media (prefers-reduced-motion: reduce) { .hh-tab.hh-tab--deals::after { animation: none; display: none; } }

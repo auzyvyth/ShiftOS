@@ -53,7 +53,7 @@ import { seedFromForm, formHasShoot, mergeShootImages } from "../utils/shotPlan"
 const ShootFlow = React.lazy(() => import("./shoot/ShootFlow"));
 import { buildCopyText, buildListingFacts } from "../utils/listingCopy";
 import { CAR_DATA } from "../data/carData";
-import { CONDITIONS, BODY_TYPES, FUEL_TYPES, CC_PRESETS } from "../utils/carFormOptions";
+import { CONDITIONS, BODY_TYPES, FUEL_TYPES, CC_PRESETS, normTransmission, normFuel, normBodyType, normCondition } from "../utils/carFormOptions";
 import QuickCarFlow from "./carform/QuickCarFlow";
 import NewCarForm from "./newcar/NewCarForm";
 import CarKindChooser from "./newcar/CarKindChooser";
@@ -1103,15 +1103,12 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
         model: listing.model || "",
         variant: listing.variant || "",
         year: String(listing.year || ""),
-        bodyType: listing.body_type || "",
-        fuelType: listing.fuel_type || "",
-        transmission: listing.transmission || "Auto",
-        // AddCarForm writes its stock condition ("Good"/"Excellent"…) into this
-        // column; the marketplace domain is used/recon/new, so normalize anything
-        // else from the recon flag (this is what gets written back on save).
-        condition: ["used", "recon", "new"].includes(listing.condition)
-          ? listing.condition
-          : listing.is_recon ? "recon" : "used",
+        // An old row may hold a word the form cannot show ("CVT", "Good", "Wagon"); clean it on
+        // load so the pills show it and the save writes the clean word (LISTING-RULES 2026-12-14).
+        bodyType: normBodyType(listing.body_type) || "",
+        fuelType: normFuel(listing.fuel_type) || "",
+        transmission: listing.transmission ? (normTransmission(listing.transmission) || "") : "Auto",
+        condition: normCondition(listing.condition, listing.is_recon) || "used",
         engineCc: listing.engine_cc ? String(listing.engine_cc) : "",
         horsepower: listing.horsepower ? String(listing.horsepower) : "",
         cylinders: listing.cylinders ? String(listing.cylinders) : "",
@@ -1241,9 +1238,11 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       setForm((f) => ({
         ...f,
         ...(spec.engine_cc   ? { engineCc:    String(spec.engine_cc)  } : {}),
-        ...(spec.transmission ? { transmission: spec.transmission      } : {}),
-        ...(spec.fuel_type   ? { fuelType:    spec.fuel_type           } : {}),
-        ...(spec.body_type   ? { bodyType:    spec.body_type           } : {}),
+        // The spec lookup can answer words the form does not offer ("Wagon", "CVT"): only the
+        // cleaned word goes in, or nothing (LISTING-RULES 2026-12-14).
+        ...(normTransmission(spec.transmission) ? { transmission: normTransmission(spec.transmission) } : {}),
+        ...(normFuel(spec.fuel_type)            ? { fuelType:     normFuel(spec.fuel_type)            } : {}),
+        ...(normBodyType(spec.body_type)        ? { bodyType:     normBodyType(spec.body_type)        } : {}),
         ...(spec.horsepower       ? { horsepower:     String(spec.horsepower)       } : {}),
         ...(spec.cylinders        ? { cylinders:      String(spec.cylinders)        } : {}),
         ...(spec.doors            ? { doors:          String(spec.doors)            } : {}),

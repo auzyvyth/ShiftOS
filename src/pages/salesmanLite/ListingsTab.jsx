@@ -1,5 +1,8 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
+import { listingCapState } from "../../utils/listingCap";
+import ListingCapNote, { capFullButton } from "../../components/listing/ListingCapNote";
 import {
   Calculator, Car, Check, ChevronDown, ClipboardPen, Download, FileText,
   Film, Link as LinkIcon, Lock, Pencil, Play, Plus, Send, Trash2,
@@ -90,6 +93,9 @@ export default function ListingsTab({
   const dotOf = (st) => (st === "available" ? P.up : st === "reserved" ? P.textSec : P.textMuted);
   const eyebrow = (color) => ({ margin: "0 0 4px", fontSize: 11, fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color });
   const liveCount = myListings.filter((c) => c.status === "available").length;
+  // At the plan's limit "Add car" is greyed and says why (LISTING-RULES 2026-12-14).
+  const capState = listingCapState(profile, myListings);
+  const capBlocked = capState.full && !showAddForm;
 
   return (
     <div style={{ color: P.text }}>
@@ -98,11 +104,14 @@ export default function ListingsTab({
         <p style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: "-0.01em" }}>
           {t("salesmanLite.listings.title")} <span style={{ color: P.textMuted, fontWeight: 500 }}>{myListings.length}</span>
         </p>
-        <button onClick={onToggleAdd} className={showAddForm ? undefined : "lk-red"}
-          style={{ height: 40, padding: "0 16px", borderRadius: P.radius.pill, background: showAddForm ? P.raised : undefined, border: "none", color: showAddForm ? P.text : P.onAccent, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+        <button onClick={capBlocked ? () => toast(t("listingCap.full", { used: capState.used, cap: capState.cap })) : onToggleAdd}
+          className={showAddForm || capBlocked ? undefined : "lk-red"} aria-disabled={capBlocked || undefined}
+          style={{ height: 40, padding: "0 16px", borderRadius: P.radius.pill, background: showAddForm ? P.raised : undefined, border: "none", color: showAddForm ? P.text : P.onAccent, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 6, flexShrink: 0, ...(capBlocked ? capFullButton(P) : {}) }}>
           {!showAddForm && <Plus size={14} />} {showAddForm ? t("salesmanLite.listings.cancel") : t("salesmanLite.listings.addListing")}
         </button>
       </div>
+
+      <ListingCapNote state={capBlocked ? capState : null} onPremium={onPremium} colors={{ sub: P.textSec, text: P.text }} />
 
       {/* Page link: one quiet row (it used to be a green strip with the domain typed in). */}
       {!showAddForm && profile?.slug && liveCount > 0 && (
