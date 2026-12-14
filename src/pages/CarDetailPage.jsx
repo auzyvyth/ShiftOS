@@ -59,7 +59,7 @@ import { colourPhoto, withColourPhoto } from "../utils/modelColours";
 import { newModelPath } from "../utils/newCars";
 import { SITE_URL } from "../config/site";
 import { getEmbedUrl } from "../utils/videoEmbed";
-import { supabase } from "../supabaseClient";
+import { supabase, publicClient } from "../supabaseClient";
 import FinancingCalculator from "../components/FinancingCalculator";
 import AffordabilityCheck from "../components/AffordabilityCheck";
 import { isTitleRepeat } from "../utils/cardTitle";
@@ -95,7 +95,7 @@ import { useTranslation } from "react-i18next";
 import i18n from "../i18n/config";
 import { valLabel } from "../utils/valLabel";
 import { carSeoCopy } from "../config/carSeoCopy";
-import { DEPOSIT_POLICY_COPY } from "../utils/agentTrust";
+import { DEPOSIT_POLICY_COPY, replyTimeLabel } from "../utils/agentTrust";
 import PhoneInput from "../components/ui/PhoneInput";
 import { toLocalDigits, isValidMyPhone, MY_PHONE_ERROR } from "../lib/phone";
 
@@ -591,6 +591,25 @@ function hasDealerIdentity(dealer) {
   if (!dealer) return false;
   return !!(dealer.is_verified || dealer.ssm_number || dealer.location || dealer.city ||
     dealer.business_hours || hasPhone(dealer) || dealer.stat_years > 0);
+}
+
+// Facts under the seller's name on the car page (owner, 2026-12-14: "put more details in the seller card,
+// for example the location"). Every row is a fact we hold: location and hours are what the seller typed,
+// the counts are measured. Cars sold shows even at 0; a row with no data behind it is not drawn. Used by
+// BOTH the mobile card and the desktop sidebar, so the two cannot drift.
+function SellerFacts({ rows, th }) {
+  const list = (rows || []).filter((r) => r && r.value !== null && r.value !== undefined && r.value !== '');
+  if (!list.length) return null;
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr)', columnGap: 14, rowGap: 7, marginTop: 14, fontSize: 12.5 }}>
+      {list.map((r) => (
+        <React.Fragment key={r.key}>
+          <span style={{ color: th.textMuted }}>{r.label}</span>
+          <span style={{ color: th.text, fontWeight: 600, textAlign: 'right', overflowWrap: 'anywhere' }}>{r.value}</span>
+        </React.Fragment>
+      ))}
+    </div>
+  );
 }
 
 // The line under the seller's name. The mobile card and the desktop sidebar
@@ -1209,6 +1228,26 @@ export default function CarDetailPage() {
     </>
   );
   const [salesmanProfile, setSalesmanProfile] = useState(null);
+  // Measured seller facts for the seller card: cars sold (seller_public_stats) and reply time. Each is
+  // independent; a failed read leaves it null and that row is simply not drawn, never a guess or a false 0.
+  const [sellerStats, setSellerStats] = useState({ sold: null, reply: null });
+  const statsSellerId = car?.dealer_id;
+  useEffect(() => {
+    setSellerStats({ sold: null, reply: null });
+    if (!statsSellerId) return undefined;
+    let alive = true;
+    Promise.all([
+      publicClient.from('seller_public_stats').select('sold_count').eq('seller_id', statsSellerId).maybeSingle(),
+      supabase.rpc('get_agent_reply_time', { p_salesman_id: statsSellerId }).maybeSingle(),
+    ]).then(([sold, reply]) => {
+      if (!alive) return;
+      setSellerStats({
+        sold: sold.error ? null : (Number(sold.data?.sold_count) || 0),
+        reply: reply.error ? null : reply.data,
+      });
+    }).catch(() => { /* show nothing rather than guess */ });
+    return () => { alive = false; };
+  }, [statsSellerId]);
 
   /* gallery */
   const [activeIdx, setActiveIdx] = useState(0);
@@ -2212,6 +2251,14 @@ export default function CarDetailPage() {
   // `dealer` is null on 9 of the live listings. Anything reading seller terms off
   // `dealer` alone was reading nothing and falling back to defaults.
   const seller = dealer || salesmanProfile || null;
+  const sellerTown = [seller?.city, seller?.state].filter(Boolean).join(', ') || [car?.city, car?.state].filter(Boolean).join(', ');
+  const sellerFactRows = [
+    { key: 'loc', label: 'Location', value: sellerTown },
+    { key: 'hrs', label: 'Hours', value: seller?.business_hours },
+    { key: 'for', label: 'Cars for sale', value: sellerCars.length > 0 && sellerCars.length < 40 ? sellerCars.length + 1 : null },
+    { key: 'sold', label: 'Cars sold', value: sellerStats.sold },
+    { key: 'rep', label: 'Replies', value: replyTimeLabel(sellerStats.reply)?.replace('Usually replies ', '') || null },
+  ];
 
   // Review tally, lifted out of SellerFeedback so it can sit beside the seller's
   // name. Below REVIEW_FLOOR the average is withheld: an average of one review is
@@ -2902,6 +2949,7 @@ export default function CarDetailPage() {
                 </div>
               );
             })()}
+            <SellerFacts rows={sellerFactRows} th={th} />
             <div style={{ height:1, background: th.border, margin:'14px 0' }} />
             <div>
               <PriceIncludes car={car} seller={seller} th={th} />
@@ -3910,6 +3958,7 @@ export default function CarDetailPage() {
                 </div>
               );
             })()}
+            <SellerFacts rows={sellerFactRows} th={th} />
             <div style={{ height: 1, background: th.border, margin: '18px 0' }} />
             {/* CTA BUTTONS — one red primary; Contact is the outlined second. */}
             {!isOwnListing && (
