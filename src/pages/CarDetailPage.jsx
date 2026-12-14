@@ -59,7 +59,7 @@ import { colourPhoto, withColourPhoto } from "../utils/modelColours";
 import { newModelPath } from "../utils/newCars";
 import { SITE_URL } from "../config/site";
 import { getEmbedUrl } from "../utils/videoEmbed";
-import { supabase } from "../supabaseClient";
+import { supabase, publicClient } from "../supabaseClient";
 import FinancingCalculator from "../components/FinancingCalculator";
 import AffordabilityCheck from "../components/AffordabilityCheck";
 import { isTitleRepeat } from "../utils/cardTitle";
@@ -95,7 +95,7 @@ import { useTranslation } from "react-i18next";
 import i18n from "../i18n/config";
 import { valLabel } from "../utils/valLabel";
 import { carSeoCopy } from "../config/carSeoCopy";
-import { DEPOSIT_POLICY_COPY } from "../utils/agentTrust";
+import { DEPOSIT_POLICY_COPY, replyTimeLabel } from "../utils/agentTrust";
 import PhoneInput from "../components/ui/PhoneInput";
 import { toLocalDigits, isValidMyPhone, MY_PHONE_ERROR } from "../lib/phone";
 
@@ -563,23 +563,24 @@ function DepositTerms({ amount, seller, th, isXdrive }) {
   );
 }
 
-/* Seller rating, shown next to the name rather than three sections down the page
-   — the buyer decides who they are dealing with at the price block, not after
-   scrolling past Running Costs. Below the floor the count is shown WITHOUT an
-   average: "5.0 from 1 review" is a single opinion formatted as a statistic. */
+/* Seller rating: the FIRST row of the seller card's facts (owner, 2026-12-14: "add ratings, if no
+   ratings do not show"). Not drawn at all with 0 reviews. Below the floor the count is shown WITHOUT an
+   average: "5.0 from 1 review" is a single opinion formatted as a statistic. Taps down to the reviews. */
 function SellerRating({ summary, floor, anchorId, th }) {
-  if (!summary || summary.count === 0) return null;
+  if (!summary || !(summary.count > 0)) return null;
   const { count, avg } = summary;
-  const label = `${count} review${count === 1 ? '' : 's'}`;
+  const label = i18n.t('cdp.reviews', { count });
+  const showAvg = count >= floor && Number.isFinite(avg);
   return (
-    <a href={`#${anchorId}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, marginTop: 3, textDecoration: 'none' }}>
-      {count >= floor && (
+    <a href={`#${anchorId}`} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end', gap: 5, color: th.text, textDecoration: 'none' }}>
+      {showAvg && (
         <>
-          <Star size={11} fill="#f59e0b" style={{ color: '#f59e0b', flexShrink: 0 }} strokeWidth={2} />
-          <span style={{ fontSize: 11, fontWeight: 700, color: th.text }}>{avg.toFixed(1)}</span>
+          <Star size={13} fill="#f59e0b" style={{ color: '#f59e0b', flexShrink: 0 }} strokeWidth={2} aria-hidden="true" />
+          <span style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{avg.toFixed(1)}</span>
+          <span aria-hidden="true" style={{ color: th.textMuted, fontWeight: 400 }}>·</span>
         </>
       )}
-      <span style={{ fontSize: 11, color: th.textSec, borderBottom: `1px dotted ${th.textMuted}` }}>{label}</span>
+      <span style={{ fontWeight: showAvg ? 400 : 600, color: showAvg ? th.textSec : th.text, borderBottom: `1px dotted ${th.textMuted}` }}>{label}</span>
     </a>
   );
 }
@@ -591,6 +592,28 @@ function hasDealerIdentity(dealer) {
   if (!dealer) return false;
   return !!(dealer.is_verified || dealer.ssm_number || dealer.location || dealer.city ||
     dealer.business_hours || hasPhone(dealer) || dealer.stat_years > 0);
+}
+
+// Facts under the seller's name on the car page (owner, 2026-12-14: "put more details in the seller card,
+// for example the location"). Every row is a fact we hold: location and hours are what the seller typed,
+// the counts are measured. Cars sold shows even at 0; a row with no data behind it is not drawn. Used by
+// BOTH the mobile card and the desktop sidebar, so the two cannot drift.
+function SellerFacts({ rows, th, review, reviewFloor, reviewAnchor }) {
+  const rated = review && review.count > 0
+    ? [{ key: 'rating', label: i18n.t('cdp.factRating'), value: <SellerRating summary={review} floor={reviewFloor} anchorId={reviewAnchor} th={th} /> }]
+    : [];
+  const list = [...rated, ...(rows || [])].filter((r) => r && r.value !== null && r.value !== undefined && r.value !== '');
+  if (!list.length) return null;
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'auto minmax(0, 1fr)', columnGap: 14, rowGap: 7, marginTop: 14, fontSize: 12.5 }}>
+      {list.map((r) => (
+        <React.Fragment key={r.key}>
+          <span style={{ color: th.textMuted }}>{r.label}</span>
+          <span style={{ color: th.text, fontWeight: 600, textAlign: 'right', overflowWrap: 'anywhere' }}>{r.value}</span>
+        </React.Fragment>
+      ))}
+    </div>
+  );
 }
 
 // The line under the seller's name. The mobile card and the desktop sidebar
@@ -1209,6 +1232,26 @@ export default function CarDetailPage() {
     </>
   );
   const [salesmanProfile, setSalesmanProfile] = useState(null);
+  // Measured seller facts for the seller card: cars sold (seller_public_stats) and reply time. Each is
+  // independent; a failed read leaves it null and that row is simply not drawn, never a guess or a false 0.
+  const [sellerStats, setSellerStats] = useState({ sold: null, reply: null });
+  const statsSellerId = car?.dealer_id;
+  useEffect(() => {
+    setSellerStats({ sold: null, reply: null });
+    if (!statsSellerId) return undefined;
+    let alive = true;
+    Promise.all([
+      publicClient.from('seller_public_stats').select('sold_count').eq('seller_id', statsSellerId).maybeSingle(),
+      supabase.rpc('get_agent_reply_time', { p_salesman_id: statsSellerId }).maybeSingle(),
+    ]).then(([sold, reply]) => {
+      if (!alive) return;
+      setSellerStats({
+        sold: sold.error ? null : (Number(sold.data?.sold_count) || 0),
+        reply: reply.error ? null : reply.data,
+      });
+    }).catch(() => { /* show nothing rather than guess */ });
+    return () => { alive = false; };
+  }, [statsSellerId]);
 
   /* gallery */
   const [activeIdx, setActiveIdx] = useState(0);
@@ -2212,6 +2255,14 @@ export default function CarDetailPage() {
   // `dealer` is null on 9 of the live listings. Anything reading seller terms off
   // `dealer` alone was reading nothing and falling back to defaults.
   const seller = dealer || salesmanProfile || null;
+  const sellerTown = [seller?.city, seller?.state].filter(Boolean).join(', ') || [car?.city, car?.state].filter(Boolean).join(', ');
+  const sellerFactRows = [
+    { key: 'loc', label: 'Location', value: sellerTown },
+    { key: 'hrs', label: 'Hours', value: seller?.business_hours },
+    { key: 'for', label: 'Cars for sale', value: sellerCars.length > 0 && sellerCars.length < 40 ? sellerCars.length + 1 : null },
+    { key: 'sold', label: 'Cars sold', value: sellerStats.sold },
+    { key: 'rep', label: 'Replies', value: replyTimeLabel(sellerStats.reply)?.replace('Usually replies ', '') || null },
+  ];
 
   // Review tally, lifted out of SellerFeedback so it can sit beside the seller's
   // name. Below REVIEW_FLOOR the average is withheld: an average of one review is
@@ -2791,6 +2842,57 @@ export default function CarDetailPage() {
           <p style={{ fontSize:14, color: th.textSec, lineHeight:1.85, marginBottom:28, whiteSpace:'pre-wrap' }}>
             {stripMd(car.specs) || `${car.year} ${car.brand} ${car.model}, ${fmt(car.mileage)} km, ${valLabel('trans', car.transmission)}, ${valLabel('fuel', car.fuel_type)}, ${valLabel('colour', car.colour)}.`}
           </p>
+          {/* FOR SALE BY — the seller, right under "About this car" (owner, 2026-12-14: "below the About this car
+              section"). It sat after the specs + tabs, and on a NEW car the variants and buying steps
+              (NewCarListingInfo) pushed it far down. Book / Contact are not repeated: the bottom bar is
+              always on screen. */}
+          <div style={{ marginBottom:32 }}>
+            <h2 className="cdp-d-h2" style={{ color: th.text }}>{t('cdp.forSaleBy')}</h2>
+            <div style={{ background: th.card, border:`1px solid ${th.border}`, borderRadius:14, padding:'20px' }}>
+              {/* Dealer row */}
+              {(() => {
+                const isAgent = car.seller_role === 'salesman' || !!salesmanProfile;
+                const displayName = isAgent ? (salesmanProfile?.full_name || i18n.t('cdp.agentWord')) : (dealer ? dealerName : i18n.t('cdp.sellerWord'));
+                const avatarSrc = isAgent ? salesmanProfile?.avatar_url : (dealer?.avatar_url || dealer?.site_logo_url);
+                return (
+                  <div style={{ display:'flex', alignItems:'center', gap:10 }}>
+                    {avatarSrc
+                      ? <img src={avatarSrc} alt={displayName} style={{ width:32, height:32, borderRadius:'50%', objectFit:'cover', flexShrink:0 }} />
+                      : <div style={{ width:32, height:32, borderRadius:'50%', background: isAgent ? '#1d4ed8' : '#111e2e', flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center', fontSize:12, fontWeight:700, color:'#fff', border:'1px solid rgba(255,255,255,0.08)' }}>
+                          {displayName[0]?.toUpperCase()}
+                        </div>
+                    }
+                    <div style={{ flex:1, minWidth:0 }}>
+                      <p style={{ fontSize:13, color: th.text, fontWeight:600, marginBottom:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{displayName}</p>
+                      {isAgent && salesmanProfile?.job_title && <p style={{ fontSize:12, color: th.textSec, margin:'0 0 1px' }}>{salesmanProfile.job_title}</p>}
+                      <p style={{ fontSize:11, color: th.textSec }}>
+                        <SellerTypeLine isAgent={isAgent} sellerType={car.seller_type} salesmanProfile={salesmanProfile} dealer={dealer} th={th} isXdrive={isXdrive} anchorId="dealer-identity-m" />
+                      </p>
+                    </div>
+                    <div style={{ textAlign:'right' }}>
+                      {listedDays !== null && <p style={{ fontSize:11, color: th.textMuted }}>{i18n.t('cdp.daysAgo', { count: listedDays })}</p>}
+                      {viewCount > 0 && <p style={{ fontSize:11, color: th.textMuted, display:'flex', alignItems:'center', gap:3 }}><Eye size={10} /> {viewCount}</p>}
+                    </div>
+                  </div>
+                );
+              })()}
+              <SellerFacts rows={sellerFactRows} th={th} review={reviewSummary} reviewFloor={REVIEW_FLOOR} reviewAnchor="reviews-m" />
+              <div style={{ height:1, background: th.border, margin:'14px 0' }} />
+              <div>
+                <PriceIncludes car={car} seller={seller} th={th} />
+                <DepositTerms amount={car.deposit_amount} seller={seller} th={th} isXdrive={isXdrive} />
+              </div>
+              {/* Tertiary actions — quiet text links, not more buttons */}
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:18, marginTop:14, flexWrap:'wrap' }}>
+                {sellerPageUrl && !isSubdomain() && (
+                  <a href={sellerPageUrl} target="_blank" rel="noopener noreferrer"
+                    style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:12, fontWeight:600, color: th.textSec, textDecoration:'none', fontFamily:"var(--xd-font-body)", borderBottom:`1px solid ${th.border}`, paddingBottom:2 }}>
+                    <ExternalLink size={13} /> {sellerPageLabel}
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
           <CarDetailsList rows={detailRows} th={th} />
           {/* SHOOT-1: tyres sit with the car's specs, right under Car details. */}
           <TyresCard tyres={car.tyres} th={th} />
@@ -3098,54 +3200,6 @@ export default function CarDetailPage() {
           {/* Reviews + Q&A, one section (mobile) */}
           <SellerFeedback dealerId={car.dealer_id} listingId={car.id} sellerName={dealerName} th={th} anchorId="reviews-m" onSummary={handleReviewSummary} />
 
-          {/* FOR SALE BY — the seller, said once, after the car (owner,
-              2026-11-03). Book / Contact are not repeated: the bottom bar is
-              always on screen. */}
-          <h2 className="cdp-d-h2" style={{ color: th.text, marginTop:40 }}>{t('cdp.forSaleBy')}</h2>
-          <div style={{ background: th.card, border:`1px solid ${th.border}`, borderRadius:14, padding:'20px' }}>
-            {/* Dealer row */}
-            {(() => {
-              const isAgent = car.seller_role === 'salesman' || !!salesmanProfile;
-              const displayName = isAgent ? (salesmanProfile?.full_name || i18n.t('cdp.agentWord')) : (dealer ? dealerName : i18n.t('cdp.sellerWord'));
-              const avatarSrc = isAgent ? salesmanProfile?.avatar_url : (dealer?.avatar_url || dealer?.site_logo_url);
-              return (
-                <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-                  {avatarSrc
-                    ? <img src={avatarSrc} alt={displayName} style={{ width:32, height:32, borderRadius:'50%', objectFit:'cover', flexShrink:0 }} />
-                    : <div style={{ width:32, height:32, borderRadius:'50%', background: isAgent ? '#1d4ed8' : '#111e2e', flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center', fontSize:12, fontWeight:700, color:'#fff', border:'1px solid rgba(255,255,255,0.08)' }}>
-                        {displayName[0]?.toUpperCase()}
-                      </div>
-                  }
-                  <div style={{ flex:1, minWidth:0 }}>
-                    <p style={{ fontSize:13, color: th.text, fontWeight:600, marginBottom:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{displayName}</p>
-                    {isAgent && salesmanProfile?.job_title && <p style={{ fontSize:12, color: th.textSec, margin:'0 0 1px' }}>{salesmanProfile.job_title}</p>}
-                    <SellerRating summary={reviewSummary} floor={REVIEW_FLOOR} anchorId="reviews-m" th={th} />
-                    <p style={{ fontSize:11, color: th.textSec }}>
-                      <SellerTypeLine isAgent={isAgent} sellerType={car.seller_type} salesmanProfile={salesmanProfile} dealer={dealer} th={th} isXdrive={isXdrive} anchorId="dealer-identity-m" />
-                    </p>
-                  </div>
-                  <div style={{ textAlign:'right' }}>
-                    {listedDays !== null && <p style={{ fontSize:11, color: th.textMuted }}>{i18n.t('cdp.daysAgo', { count: listedDays })}</p>}
-                    {viewCount > 0 && <p style={{ fontSize:11, color: th.textMuted, display:'flex', alignItems:'center', gap:3 }}><Eye size={10} /> {viewCount}</p>}
-                  </div>
-                </div>
-              );
-            })()}
-            <div style={{ height:1, background: th.border, margin:'14px 0' }} />
-            <div>
-              <PriceIncludes car={car} seller={seller} th={th} />
-              <DepositTerms amount={car.deposit_amount} seller={seller} th={th} isXdrive={isXdrive} />
-            </div>
-            {/* Tertiary actions — quiet text links, not more buttons */}
-            <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:18, marginTop:14, flexWrap:'wrap' }}>
-              {sellerPageUrl && !isSubdomain() && (
-                <a href={sellerPageUrl} target="_blank" rel="noopener noreferrer"
-                  style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:12, fontWeight:600, color: th.textSec, textDecoration:'none', fontFamily:"var(--xd-font-body)", borderBottom:`1px solid ${th.border}`, paddingBottom:2 }}>
-                  <ExternalLink size={13} /> {sellerPageLabel}
-                </a>
-              )}
-            </div>
-          </div>
           <DealerIdentity dealer={dealer} dealerName={dealerName} th={th} isXdrive={isXdrive} anchorId="dealer-identity-m" onCall={handleCall} />
 
           {/* Report lives down here, not beside the price — rare action. */}
@@ -3890,7 +3944,6 @@ export default function CarDetailPage() {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <p style={{ fontSize: 13.5, color: th.text, fontWeight: 600, margin: '0 0 1px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{displayName}</p>
                     {isAgent && salesmanProfile?.job_title && <p style={{ fontSize: 12, color: th.textSec, margin: '0 0 1px' }}>{salesmanProfile.job_title}</p>}
-                    <SellerRating summary={reviewSummary} floor={REVIEW_FLOOR} anchorId="reviews-d" th={th} />
                     <p style={{ fontSize: 12, color: th.textSec, margin: 0 }}>
                       <SellerTypeLine isAgent={isAgent} sellerType={car.seller_type} salesmanProfile={salesmanProfile} dealer={dealer} th={th} isXdrive={isXdrive} anchorId="dealer-identity-d" />
                     </p>
@@ -3908,6 +3961,7 @@ export default function CarDetailPage() {
                 </div>
               );
             })()}
+            <SellerFacts rows={sellerFactRows} th={th} review={reviewSummary} reviewFloor={REVIEW_FLOOR} reviewAnchor="reviews-d" />
             <div style={{ height: 1, background: th.border, margin: '18px 0' }} />
             {/* CTA BUTTONS — one red primary; Contact is the outlined second. */}
             {!isOwnListing && (

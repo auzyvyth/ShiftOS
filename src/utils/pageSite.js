@@ -26,7 +26,7 @@ export const PAGE_STYLES = ['standard', 'recon', 'profile'];
 export const SITE_SECTIONS = ['models', 'cars', 'promos', 'delivery', 'calculator', 'handover', 'steps', 'book', 'faq'];
 // How much of the row a section takes on a wide screen (owner, 2026-11-25: "everything is too
 // wide"): a half section sits beside the next half one; a full one has its own row.
-export const SECTION_SPAN = { models: 'full', cars: 'full', promos: 'half', delivery: 'half', calculator: 'full', handover: 'full', steps: 'full', book: 'full', faq: 'half' };
+export const SECTION_SPAN = { models: 'full', cars: 'full', promos: 'full', delivery: 'half', calculator: 'full', handover: 'full', steps: 'full', book: 'full', faq: 'half' };
 export const SECTION_LABEL = {
   promos: 'Promos of the month',
   models: 'Pick a model',
@@ -249,6 +249,16 @@ export function offerProblem(o, today = myToday()) {
 export const findOffer = (site, model, today = myToday()) => {
   const m = clean(model, MODEL_MAX).toLowerCase();
   return (site?.promos || []).find((p) => p.until >= today && p.model.toLowerCase() === m) || null;
+};
+// The seller's own model card a promo is about (case-insensitive model, and brand when the promo has one), or null.
+// The page reads the public view, which has `is_model_card`. A promo typed by hand for a model with no card has no
+// car: the board then shows its words without a picture.
+export const promoCar = (p, cars) => {
+  const m = clean(p?.model, MODEL_MAX).toLowerCase();
+  if (!m) return null;
+  const b = clean(p?.brand, BRAND_MAX).toLowerCase();
+  return (cars || []).find((c) => c?.is_model_card && String(c.model || '').trim().toLowerCase() === m
+    && (!b || String(c.brand || '').trim().toLowerCase() === b) && Array.isArray(c.images) && c.images[0]) || null;
 };
 // "RM 3,000 rebate + 3 gifts" for the car card.
 export const offerSummary = (p) => [p?.rebate ? `RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate` : '',

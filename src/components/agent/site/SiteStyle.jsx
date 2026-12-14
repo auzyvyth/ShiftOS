@@ -39,16 +39,46 @@ export default function SiteStyle() {
       @media (prefers-reduced-motion: reduce) { .ps-tick { overflow-x: auto; } .ps-tick-track { animation: none; } }
 
       /* Promo board */
-      .ps-promo-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: center; padding: 14px 16px; }
-      .ps-promo-row + .ps-promo-row { border-top: 1px solid var(--ps-line); }
-      .ps-pm { font-size: 16px; font-weight: 700; color: var(--ps-ink); overflow-wrap: anywhere; }
-      .ps-pt { grid-column: 1; font-size: 14px; color: #374151; line-height: 1.45; overflow-wrap: anywhere; }
-      .ps-pp { text-align: right; font-size: 17px; font-weight: 700; color: var(--ps-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
-      .ps-pp small { display: block; font-size: 11.5px; font-weight: 400; color: var(--ps-mute); }
-      .ps-end { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      /* The promos are slides: one card wide, they snap, the strip moves by itself (PromoBoard.jsx). */
+      .ps-promos { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding: 6px 0 46px; margin: 0 0 -30px; }
+      .ps-promos::-webkit-scrollbar { display: none; }
+      .ps-promo-row { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 16px; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(10,10,11,.05), 0 22px 46px -24px rgba(10,10,11,.30); --oi-a: var(--ap-a, #dc2626); }
+      .ps-dots { position: relative; display: flex; justify-content: center; gap: 7px; margin-top: 0; }
+      .ps-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: rgba(15,17,21,.22); cursor: pointer; transition: width .25s ease, background-color .25s ease; }
+      .ps-dots button[aria-current="true"] { width: 24px; background: var(--ps-a); }
+      .ps-pbody p { margin: 0; }
+      .ps-pcar { order: -1; }
+      .ps-pbody { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+      .ps-pk { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ps-mute); margin-bottom: -6px; }
+      .ps-pm { font-size: 22px; line-height: 1.1; font-weight: 700; color: var(--ps-ink); overflow-wrap: anywhere; }
+      .ps-reb { display: flex; align-items: center; gap: 5px; color: var(--ps-ink); white-space: nowrap; }
+      .ps-reb span { font-size: 17px; font-weight: 800; }
+      .ps-reb strong { font-size: 40px; line-height: .95; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+      .ps-reb em { font-style: normal; font-size: 13px; line-height: 1.05; font-weight: 700; margin-left: 3px; }
+      .ps-pp { font-size: 15px; font-weight: 700; color: var(--ps-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .ps-pp small { margin-right: 5px; font-size: 12px; font-weight: 400; color: var(--ps-mute); }
+      .ps-gifts { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)); gap: 12px 6px; }
+      .ps-gifts li { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; font-size: 11.5px; line-height: 1.15; font-weight: 600; text-align: center; color: #374151; }
+      .ps-gi { width: 42px; height: 42px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(15,23,42,.12); display: inline-flex; align-items: center; justify-content: center; color: #1f2430; }
+      .ps-pt { font-size: 14px; color: #374151; line-height: 1.45; overflow-wrap: anywhere; }
+      .ps-end { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
       .ps-pill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: #f1f2f4; font-size: 12px; font-weight: 500; color: #374151; }
       .ps-pill b { color: var(--ps-a); }
       .ps-ask { font-size: 13px; font-weight: 600; color: var(--ps-ink); text-decoration: underline; text-underline-offset: 3px; background: none; border: none; padding: 6px 0; cursor: pointer; font-family: inherit; }
+      /* The car fills the right side. A phone stacks it under the words, full width. */
+      /* The car stage = the Models section's (ModelPicker .cfg-*): the car stands on a floor shadow that sits BEHIND its tyres */
+      .ps-pcar { position: relative; container-type: size; min-width: 0; overflow: hidden; width: 100%; aspect-ratio: 16 / 10; border-radius: 18px; background: radial-gradient(ellipse 75% 60% at 50% 40%, #ffffff 0%, #f1f1f3 55%, #e5e5e8 100%); }
+      .ps-pcar .cfg-fit { position: absolute; z-index: 1; left: 50%; bottom: calc(13% + 13px); translate: -50% 0; width: min(calc(78cqw * var(--car-k, 1)), calc(60cqh * var(--car-ar))); aspect-ratio: var(--car-ar); }
+      .ps-pcar .cfg-crop { position: absolute; inset: 0; overflow: hidden; filter: drop-shadow(0 22px 24px rgba(0,0,0,.22)); }
+      .ps-pcar .cfg-crop img { position: absolute; max-width: none; pointer-events: none; }
+      .ps-pcar .cfg-car { position: relative; z-index: 1; width: 88%; height: 78%; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+      .ps-pcar .cfg-car img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 22px 24px rgba(0,0,0,.22)); }
+      .ps-pcar .cfg-car--wait { opacity: 0; }
+      .ps-pcar .cfg-floor { position: absolute; left: 12%; right: 12%; bottom: 13%; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.28), rgba(0,0,0,0)); }
+      @media (min-width: 760px) {
+        .ps-promo-row.has-car { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; }
+        .ps-pcar { order: 0; align-self: stretch; aspect-ratio: auto; min-height: 320px; }
+      }
 
       /* Model picker */
       .ps-model { display: grid; grid-template-columns: minmax(0, 1fr); }
