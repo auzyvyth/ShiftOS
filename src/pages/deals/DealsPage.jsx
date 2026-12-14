@@ -19,6 +19,7 @@ import { replyTimeLabel } from "../../utils/agentTrust";
 import { sellerWaUrl } from "../../utils/sellerWhatsApp";
 import { cdnImg, isSeeThroughPhoto } from "../../utils/img";
 import { useModalHistory } from "../../hooks/useModalHistory";
+import { malaysiaDate } from "../../utils/myDay";
 import { useDeals, dealBrands, dealModels, dealBrandCards, dealTopModels } from "./useDeals";
 
 // /deals, /deals/:brand, /deals/:brand/:model -- OFFERS-1 (IDEA-64, owner 2026-12-13), laid out
@@ -288,50 +289,124 @@ function ModelView({ s, brand, model }) {
   );
 }
 
-function OfferCard({ d, brand, model, first, top }) {
+function daysLeft(until) {
+  const end = new Date(`${until}T00:00:00+08:00`).getTime();
+  const now = new Date(`${malaysiaDate()}T00:00:00+08:00`).getTime();
+  return Math.round((end - now) / 86400000);
+}
+function leftLabel(until) {
+  const n = daysLeft(until);
+  if (!Number.isFinite(n)) return "";
+  if (n <= 0) return "Ends today";
+  return n === 1 ? "1 day left" : `${n} days left`;
+}
+
+// What the buyer reads about one advisor's offer. Shared by the card and the details pop-up.
+function useOfferFacts(d, brand, model) {
   const reply = replyTimeLabel({ median_minutes: d.reply_median_minutes, samples: d.reply_samples });
-  const where = [d.city, d.state].filter(Boolean).join(", ");
   const rebate = Number(d.rebate) > 0 ? Number(d.rebate) : null;
-  const items = (d.gifts || []).map((k) => ({ k, t: giftShort(k) }));
   const first1 = (d.full_name || "").split(" ")[0];
   const wa = d.has_whatsapp ? sellerWaUrl({
     slug: d.slug, car: d.card_id || undefined,
     text: `Hi ${first1}, I saw your offer on Drevo for the ${brand} ${model}${rebate ? ` (${rm(rebate)} extra rebate)` : ""}. Is it still on?`,
   }) : null;
+  return { reply, rebate, first1, wa, where: [d.city, d.state].filter(Boolean).join(", ") };
+}
+
+function WhoBlock({ d, where, reply }) {
   return (
-    <article className={`dl-card dl-o${top ? " top" : ""}`}>
-      {top && <span className="dl-ribbon"><Trophy size={15} strokeWidth={2} /> Highest rebate</span>}
-      <div className="dl-o-l">
-        <Link to={d.card_slug ? `/showroom/${d.card_slug}` : `/s/${d.slug}`} className="dl-who">
-          {d.avatar_url ? <img src={d.avatar_url} alt="" className="dl-av" /> : <span className="dl-av dl-av-i">{(d.full_name || "A")[0].toUpperCase()}</span>}
-          <span className="dl-who-t">
-            <b>{d.full_name}{d.is_verified && <span className="dl-tick" aria-label="Verified"><Check size={10} strokeWidth={3.4} /></span>}</b>
-            <small className="dl-where"><MapPin size={14} strokeWidth={1.7} /> <span>{where || "Location not set"}</span></small>
-            {reply && <small className="dl-rep"><Zap size={14} strokeWidth={1.8} /> {SHORT_REPLY[reply] || reply}</small>}
-          </span>
-        </Link>
+    <>
+      {d.avatar_url ? <img src={d.avatar_url} alt="" className="dl-av" /> : <span className="dl-av dl-av-i">{(d.full_name || "A")[0].toUpperCase()}</span>}
+      <span className="dl-who-t">
+        <b>{d.full_name}{d.is_verified && <span className="dl-tick" aria-label="Verified"><Check size={10} strokeWidth={3.4} /></span>}</b>
+        <small className="dl-where"><MapPin size={14} strokeWidth={1.7} /> <span>{where || "Location not set"}</span></small>
+        {reply && <small className="dl-rep"><Zap size={14} strokeWidth={1.8} /> {SHORT_REPLY[reply] || reply}</small>}
+      </span>
+    </>
+  );
+}
+
+const CARD_GIFTS = 3; // icons shown on the card; the rest are "+N more" and live in the details
+
+function OfferCard({ d, brand, model, first, top }) {
+  const [open, setOpen] = useState(false);
+  const { reply, rebate, first1, wa, where } = useOfferFacts(d, brand, model);
+  const gifts = d.gifts || [];
+  const more = gifts.length - CARD_GIFTS;
+  const left = leftLabel(d.until);
+  const openIt = (e) => {
+    if (e.target.closest && e.target.closest("a")) return; // WhatsApp keeps its own tap
+    setOpen(true);
+  };
+  return (
+    <>
+      <article
+        className={`dl-card dl-o${top ? " top" : ""}`}
+        role="button" tabIndex={0} aria-label={`Offer details, ${d.full_name}`}
+        onClick={openIt}
+        onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); setOpen(true); } }}
+      >
+        {top && <span className="dl-ribbon"><Trophy size={15} strokeWidth={2} /> Highest rebate</span>}
+        <div className="dl-who"><WhoBlock d={d} where={where} reply={reply} /><ChevronRight size={20} className="dl-chev" aria-hidden="true" /></div>
         <div className="dl-reb">
           {rebate ? <><span className="dl-reb-rm">RM</span><strong>{Math.round(rebate).toLocaleString("en-MY")}</strong><span className="dl-reb-l">extra<br />rebate</span></>
             : <span className="dl-reb-none">No extra rebate</span>}
         </div>
-      </div>
-      <div className="dl-o-r">
-        {items.length > 0 && (
-          <ul className="dl-gifts">
-            {items.map((it) => (
-              <li key={it.k + it.t}><span className="dl-gi"><OfferIcon name={it.k} size={24} /></span><span>{it.t}</span></li>
-            ))}
-          </ul>
+        {(gifts.length > 0 || d.other) && (
+          <div className="dl-gr">
+            {gifts.slice(0, CARD_GIFTS).map((k) => <span key={k} className="dl-gi" title={giftLabel(k)}><OfferIcon name={k} size={22} /></span>)}
+            {more > 0 && <span className="dl-more">+{more} more</span>}
+            {gifts.length === 0 && d.other && <span className="dl-more">{d.other.length > 34 ? `${d.other.slice(0, 33)}…` : d.other}</span>}
+          </div>
         )}
-        {d.other && <p className="dl-other"><OfferIcon name="other" size={16} /> {d.other}</p>}
-        <span className="dl-ends"><Clock size={15} strokeWidth={1.8} /> Offer ends {fmtDate(d.until)}</span>
+        <div className="dl-meta"><span><Clock size={15} strokeWidth={1.8} /> Offer ends {fmtDate(d.until)}</span>{left && <b>{left}</b>}</div>
         {wa && (
           <a className={`dl-wa${first ? " solid" : ""}`} href={wa} target="_blank" rel="noopener noreferrer">
             <WaGlyph /> <span>WhatsApp {first1}</span> <ArrowRight size={16} />
           </a>
         )}
+      </article>
+      {open && <OfferDetails d={d} brand={brand} model={model} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function OfferDetails({ d, brand, model, onClose }) {
+  useModalHistory(true, onClose);
+  useEffect(() => { document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = ""; }; }, []);
+  const { reply, rebate, first1, wa, where } = useOfferFacts(d, brand, model);
+  const gifts = d.gifts || [];
+  const left = leftLabel(d.until);
+  return createPortal(
+    <div className="dl-sheet-bg dl-det-bg" onClick={onClose} role="presentation">
+      <div className="dl-sheet dl-det" role="dialog" aria-modal="true" aria-label={`Offer from ${d.full_name}`} onClick={(e) => e.stopPropagation()}>
+        <span className="dl-grab" aria-hidden="true" />
+        <div className="dl-det-h">
+          <div className="dl-who"><WhoBlock d={d} where={where} reply={reply} /></div>
+          <button type="button" aria-label="Close" onClick={onClose}><X size={20} /></button>
+        </div>
+        {rebate && <div className="dl-det-reb"><strong>{rm(rebate)}</strong><span>extra rebate</span></div>}
+        {gifts.length > 0 && (
+          <>
+            <h3 className="dl-det-t">Gifts included ({gifts.length})</h3>
+            <ul className="dl-det-g">
+              {gifts.map((k) => <li key={k}><span className="dl-gi"><OfferIcon name={k} size={22} /></span><span>{giftLabel(k)}</span></li>)}
+            </ul>
+          </>
+        )}
+        {d.other && (<><h3 className="dl-det-t">Also from the advisor</h3><p className="dl-det-o"><OfferIcon name="other" size={16} /> {d.other}</p></>)}
+        <div className="dl-det-row"><span>Offer ends</span><b>{fmtDate(d.until)}{left ? ` · ${left}` : ""}</b></div>
+        <p className="dl-det-n">Offers are written by the advisor, not by Drevo. Confirm the offer in writing before you pay anything.</p>
+        {wa && (
+          <a className="dl-wa solid" href={wa} target="_blank" rel="noopener noreferrer">
+            <WaGlyph /> <span>WhatsApp {first1}</span> <ArrowRight size={16} />
+          </a>
+        )}
+        <Link to={d.card_slug ? `/showroom/${d.card_slug}` : `/s/${d.slug}`} className="dl-det-link" onClick={onClose}>View the car</Link>
       </div>
-    </article>
+      <style>{CSS}</style>
+    </div>,
+    document.body,
   );
 }
 
@@ -617,38 +692,64 @@ const CSS = `
   .dl-note { margin: 8px 0 0; font-size: 12.5px; color: #6b7280; }
   .dl-offers { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
   .dl-card { background: #fff; border-radius: 16px; box-shadow: 0 2px 14px rgba(15,23,42,.07), 0 0 0 1px rgba(15,23,42,.06); }
-  .dl-o { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 0; padding: 14px 10px 12px 12px; }
-  .dl-o.top { box-shadow: 0 0 0 1.5px #e5232f, 0 10px 26px rgba(229,35,47,.12); padding-top: 38px; }
-  .dl-ribbon { position: absolute; top: -1px; left: -1px; height: 28px; padding: 0 12px 0 10px; border-radius: 16px 0 12px 0; background: #e5232f; color: #fff; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
-  .dl-o-l { padding-right: 8px; border-right: 1px solid rgba(15,23,42,.08); display: flex; flex-direction: column; justify-content: space-between; gap: 10px; min-width: 0; }
-  .dl-who { display: flex; gap: 8px; text-decoration: none; color: inherit; min-width: 0; }
-  .dl-av { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
+  .dl-o { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .dl-o:focus-visible { outline: 2px solid #e5232f; outline-offset: 2px; }
+  .dl-o.top { box-shadow: 0 0 0 1.5px #e5232f, 0 10px 26px rgba(229,35,47,.12); padding-top: 42px; }
+  .dl-ribbon { position: absolute; top: -1px; left: -1px; height: 28px; padding: 0 12px 0 10px; border-radius: 16px 0 12px 0; background: #e5232f; color: #fff; font-size: 13.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+  .dl-who { display: flex; gap: 10px; align-items: center; color: inherit; min-width: 0; }
+  .dl-chev { margin-left: auto; color: #9aa0aa; flex-shrink: 0; }
+  .dl-av { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
   .dl-av-i { display: inline-flex; align-items: center; justify-content: center; background: #2f3a4a; color: #fff; font-weight: 800; font-size: 18px; }
   .dl-who-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-  .dl-who-t b { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 4px; line-height: 1.2; white-space: nowrap; overflow: hidden; }
+  .dl-who-t b { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 5px; line-height: 1.2; min-width: 0; }
   .dl-tick { width: 16px; height: 16px; border-radius: 50%; background: #1d6ff2; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .dl-who-t small { display: flex; align-items: center; gap: 3px; font-size: 12px; color: #4b5260; line-height: 1.25; white-space: nowrap; min-width: 0; }
-  .dl-where span { overflow: hidden; text-overflow: ellipsis; }
+  .dl-who-t small { display: flex; align-items: center; gap: 4px; font-size: 12.5px; color: #4b5260; line-height: 1.25; min-width: 0; }
+  .dl-where span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dl-who-t small svg { flex-shrink: 0; }
   .dl-rep { color: #2b3038 !important; }
   .dl-rep svg { color: #16a34a; }
-  .dl-reb { display: flex; align-items: center; gap: 3px; color: #e5232f; white-space: nowrap; }
-  .dl-reb-rm { font-size: 16px; font-weight: 800; align-self: center; }
-  .dl-reb strong { font-size: 33px; line-height: .95; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-  .dl-reb-l { font-size: 12.5px; line-height: 1.05; font-weight: 700; color: #0f1115; margin-left: 2px; }
+  .dl-reb { display: flex; align-items: center; gap: 4px; color: #e5232f; white-space: nowrap; }
+  .dl-reb-rm { font-size: 17px; font-weight: 800; align-self: center; }
+  .dl-reb strong { font-size: 38px; line-height: .95; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .dl-reb-l { font-size: 13px; line-height: 1.05; font-weight: 700; color: #0f1115; margin-left: 3px; }
   .dl-reb-none { font-size: 14px; font-weight: 600; color: #9ca3af; }
-  .dl-o-r { padding-left: 8px; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
-  .dl-gifts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 0; }
-  .dl-gifts li { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; font-size: 10.5px; line-height: 1.15; letter-spacing: -.01em; color: #2b3038; min-width: 0; word-break: keep-all; }
-  .dl-gi { width: 36px; height: 36px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(15,23,42,.12); display: inline-flex; align-items: center; justify-content: center; color: #1f2430; }
-  .dl-ends { align-self: stretch; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 30px; border-radius: 999px; background: #f2f4f7; font-size: 12px; color: #2b3038; white-space: nowrap; }
-  .dl-other { margin: 0; display: flex; gap: 6px; align-items: flex-start; font-size: 12px; line-height: 1.3; color: #2b3038; }
-  .dl-other svg { flex-shrink: 0; }
-  .dl-o.top .dl-ends { background: #fff0f1; }
-  .dl-wa { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 42px; padding: 0 8px; border-radius: 12px; text-decoration: none; font-size: 13px; font-weight: 700; color: #0f1115; box-shadow: 0 0 0 1.4px #1f2430; white-space: nowrap; min-width: 0; }
+  .dl-gr { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .dl-gi { width: 38px; height: 38px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(15,23,42,.12); display: inline-flex; align-items: center; justify-content: center; color: #1f2430; flex-shrink: 0; }
+  .dl-more { height: 34px; padding: 0 12px; border-radius: 999px; background: #f2f4f7; font-size: 13px; font-weight: 700; color: #2b3038; display: inline-flex; align-items: center; max-width: 100%; }
+  .dl-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: #4b5260; }
+  .dl-meta span { display: inline-flex; align-items: center; gap: 5px; }
+  .dl-meta b { font-weight: 700; color: #2b3038; white-space: nowrap; }
+  .dl-o.top .dl-meta b { color: #e5232f; }
+  .dl-wa { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 12px; border-radius: 14px; text-decoration: none; font-size: 14.5px; font-weight: 700; color: #0f1115; box-shadow: 0 0 0 1.4px #1f2430; white-space: nowrap; min-width: 0; }
   .dl-wa span { overflow: hidden; text-overflow: ellipsis; }
   .dl-wa svg { flex-shrink: 0; }
   .dl-wa.solid { background: #e5232f; color: #fff; box-shadow: 0 6px 16px rgba(229,35,47,.35); }
+  /* Details pop-up */
+  .dl-det { max-height: 92vh; overflow-y: auto; position: relative; color: #0f1115; }
+  .dl-grab { display: block; width: 42px; height: 5px; border-radius: 3px; background: #d5d8de; margin: -4px auto 12px; }
+  .dl-det-h { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .dl-det-h .dl-who { flex: 1; min-width: 0; }
+  .dl-det-h button { border: 0; background: #f2f4f7; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .dl-det-reb { display: flex; align-items: baseline; gap: 8px; background: #fff0f1; border-radius: 16px; padding: 14px 16px; margin-bottom: 16px; color: #e5232f; }
+  .dl-det-reb strong { font-size: 34px; font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .dl-det-reb span { font-size: 14px; font-weight: 700; color: #0f1115; }
+  .dl-det-t { margin: 0 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6b7280; }
+  .dl-det-g { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .dl-det-g li { display: flex; align-items: center; gap: 10px; background: #f5f6f8; border-radius: 14px; padding: 8px 10px; font-size: 14px; font-weight: 600; line-height: 1.15; color: #0f1115; min-width: 0; }
+  .dl-det-g .dl-gi { width: 34px; height: 34px; }
+  .dl-det-o { margin: 0 0 16px; display: flex; gap: 8px; align-items: flex-start; background: #f5f6f8; border-radius: 14px; padding: 11px 12px; font-size: 14px; line-height: 1.35; color: #0f1115; }
+  .dl-det-o svg { flex-shrink: 0; margin-top: 2px; }
+  .dl-det-row { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid rgba(15,23,42,.08); font-size: 14px; color: #4b5260; }
+  .dl-det-row b { color: #0f1115; text-align: right; }
+  .dl-det-n { margin: 4px 0 14px; font-size: 12.5px; line-height: 1.4; color: #6b7280; }
+  .dl-det .dl-wa { width: 100%; height: 50px; }
+  .dl-det-link { display: block; text-align: center; margin-top: 10px; font-size: 13.5px; font-weight: 600; color: #6b7280; text-decoration: none; }
+  @media (min-width: 900px) {
+    .dl-det-bg { align-items: center; }
+    .dl-det { max-width: 560px; border-radius: 22px; padding: 22px; }
+    .dl-grab { display: none; }
+    .dl-det-g { grid-template-columns: 1fr 1fr 1fr; }
+  }
   .dl-none { padding: 18px; font-size: 14px; color: #374151; margin-top: 16px; }
   .dl-none p { margin: 0 0 10px; }
   .dl-none button { border: 0; background: #0f1115; color: #fff; height: 38px; padding: 0 14px; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; }
