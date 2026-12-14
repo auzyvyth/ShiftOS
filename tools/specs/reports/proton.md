@@ -4,7 +4,10 @@ Batch: `tools/specs/data/2026-12-14-batch-01.json` (schema 3.0). 12 generations,
 Source of every figure: Proton's own owner's manuals on `cms-assets.proton.com` (Technical Data pages), named per trim in the batch.
 Trim NAMES come from Proton's site feed, the manuals, or launch headlines; where they differ it is said in the trim's notes.
 
-## What this batch does NOT change
+## Update: hand rows corrected (2026-12-14, later commit)
+Saga 2019+ cc 1332, Persona 2016+ cc 1597, X90 177 PS, and S70 (from 2023), X90, X50 (from 2025), X70 (from 2026) split so the 2026 facelifts show 1499 cc 4-cyl 181 PS. X90 2026 PS is 181 because that is what the same engine gives in the X70 manual; sources disagree (178 vs 181).
+
+## What this batch did NOT change (before that fix)
 The CarForm prefill still reads the hand-curated Proton rows in `src/utils/carSpecs.js`. Every new row overlaps one of them, so
 `npm run specs:build` leaves the form as it was (the trims sit in the catalogue until the form reads it).
 
