@@ -219,15 +219,23 @@ export default function PageLook({ dark = false }) {
       .ap--pro .ps-tick { color: var(--t1); background: transparent; border-radius: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
       .ap--pro .ps-tick-it { color: var(--t1); font-family: var(--wide); font-size: 11px; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; }
       .ap--pro .ps-tick-it i { border-radius: var(--r-chip); background: var(--ap-a); }
-      .ap--pro .ps-promos { display: block; border-top: 1px solid var(--line); }
-      .ap--pro .ps-promos .ps-promo-row, .ap--pro .ps-promo-row { background: transparent; border: none; border-bottom: 1px solid var(--line); border-radius: 0; padding: 16px 0; }
+      /* The promo is the car card: matte surface, a lift, the shiny 1px edge (.gl-rim on the element), the car in a studio well. */
+      .ap.ap--pro .ps-promo-row { background: var(--gl-surf); border: 0; box-shadow: var(--gl-shadow); border-radius: var(--r-card); padding: 6px; }
+      .ap.ap--pro .ps-pbody { padding: 12px 12px 10px; }
+      .ap.ap--pro .ps-dots button { background: var(--line2); border-radius: var(--r-chip); }
+      .ap.ap--pro .ps-dots button[aria-current="true"] { background: var(--gl-btn), var(--ink); }
       .ap--pro .ps-pm, .ap--pro .ps-pp, .ap--pro .ps-reb { color: var(--t1); }
       .ap--pro .ps-pm { font-family: var(--head); font-weight: 400; text-transform: uppercase; letter-spacing: .02em; font-size: 28px; }
       .ap--pro .ps-reb strong { font-family: var(--bold); font-weight: 700; }
       .ap--pro .ps-pk, .ap--pro .ps-gifts li { color: var(--t2); }
-      .ap--pro .ps-gi { background: var(--k1); box-shadow: 0 0 0 1px var(--line) inset; color: var(--t1); --oi-a: var(--ap-t, var(--ap-a)); }
-      .ap--pro .ps-pcar { background: radial-gradient(ellipse 70% 55% at 50% 45%, #ffffff 0%, #f1f1f3 55%, #e6e6e9 100%); border-radius: var(--r-card); }
-      .ap--pro[data-mode="dark"] .ps-pcar { background: radial-gradient(ellipse 70% 55% at 50% 38%, #24272d 0%, #17191d 55%, #0f1114 100%); }
+      .ap--pro .ps-gi { color: var(--t1); --oi-a: var(--ap-t, var(--ap-a)); }
+      .ap.ap--pro .ps-pcar { position: relative; border-radius: calc(var(--r-card) - 6px);
+        background: radial-gradient(ellipse 36% 4.5% at 50% 82%, rgba(0,0,0,.24), rgba(0,0,0,0) 72%), radial-gradient(ellipse 46% 16% at 50% 83%, var(--gl-glow), rgba(0,0,0,0) 72%), var(--gl-stage); }
+      .ap.ap--pro .ps-pcar::before { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: var(--gl-grain); opacity: var(--gl-grain-o); }
+      .ap.ap--pro .ps-pcar img { background: transparent; filter: none; position: relative; }
+      .ap.ap--pro .ps-pm, .ap.ap--pro .ps-reb strong { background: var(--gl-text); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+      .ap.ap--pro .ps-reb span, .ap.ap--pro .ps-reb em { color: var(--t1); }
+      .ap.ap--pro .ps-gi { background: var(--gl-surf2); box-shadow: var(--gl-shadow); }
       .ap--pro .ps-pt, .ap--pro .ps-fine, .ap--pro .ps-pp small { color: var(--t2); }
       .ap--pro .ps-pill { border-radius: var(--r-chip); background: transparent; border: 1px solid var(--line); color: var(--t2); }
       .ap--pro .ps-pill b { color: var(--t1); }

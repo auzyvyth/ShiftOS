@@ -39,8 +39,13 @@ export default function SiteStyle() {
       @media (prefers-reduced-motion: reduce) { .ps-tick { overflow-x: auto; } .ps-tick-track { animation: none; } }
 
       /* Promo board */
-      .ps-promo-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 16px; --oi-a: var(--ap-a, #dc2626); }
-      .ps-promo-row + .ps-promo-row { border-top: 1px solid var(--ps-line); }
+      /* The promos are slides: one card wide, they snap, the strip moves by itself (PromoBoard.jsx). */
+      .ps-promos { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding: 6px 16px 46px; margin: 0 -16px -30px; }
+      .ps-promos::-webkit-scrollbar { display: none; }
+      .ps-promo-row { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 16px; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(10,10,11,.05), 0 22px 46px -24px rgba(10,10,11,.30); --oi-a: var(--ap-a, #dc2626); }
+      .ps-dots { position: relative; display: flex; justify-content: center; gap: 7px; margin-top: 0; }
+      .ps-dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: rgba(15,17,21,.22); cursor: pointer; transition: width .25s ease, background-color .25s ease; }
+      .ps-dots button[aria-current="true"] { width: 24px; background: var(--ps-a); }
       .ps-pbody p { margin: 0; }
       .ps-pcar { order: -1; }
       .ps-pbody { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
@@ -68,7 +73,7 @@ export default function SiteStyle() {
       .ps-pshot { filter: none !important; }
       @media (min-width: 760px) {
         .ps-promo-row.has-car { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px; }
-        .ps-pcar { order: 0; align-self: stretch; min-height: 240px; }
+        .ps-pcar { order: 0; align-self: stretch; min-height: 260px; }
       }
 
       /* Model picker */

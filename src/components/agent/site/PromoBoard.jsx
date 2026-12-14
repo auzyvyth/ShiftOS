@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { activePromos, promoLine, untilLabel, daysLeft, myToday, promoCar } from '../../../utils/pageSite';
 import { OfferIcon, giftShort, giftLabel } from '../../offers/offerIcons';
 import { cdnImg, isSeeThroughPhoto } from '../../../utils/img';
@@ -10,6 +10,9 @@ import { cdnImg, isSeeThroughPhoto } from '../../../utils/img';
 // "official": it is the seller's own offer, and the fine print says to confirm.
 // Each row shows what the offer gives (the rebate, and every gift as its Drevo Deals icon) and the CAR
 // on the right, from the seller's own model card (promoCar). No card = no picture, the row stays one column.
+// The row is the page's matte-gloss car card (PageLook GLOSS tokens, .gl-rim). With 2+ promos they are slides on a
+// scroll-snap track that moves by itself every 5 s (never under reduced motion, never while hovered, touched, focused,
+// hidden or off screen); dots and swipe work at any time.
 // The console's cut-outs are framed on one 1200x900 canvas ("-fit" files): show the car's window of it.
 const isFramed = (url) => /-fit\d*\.(webp|png)$/i.test(String(url || '').split(/[?#]/)[0]);
 
@@ -29,9 +32,55 @@ export function PromoTicker({ site }) {
   );
 }
 
+const AUTO_MS = 5000;
+const HOLD_MS = 9000; // after a touch, key or dot tap the strip stays put this long
+
 export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waIcon, onWhatsApp }) {
   const promos = useMemo(() => activePromos(site), [site]);
-  if (!promos.length) return null;
+  const n = promos.length;
+  const track = useRef(null);
+  const idxRef = useRef(0);
+  const hold = useRef({ until: 0, hover: false, seen: true });
+  const [idx, setIdx] = useState(0);
+
+  const goTo = (k) => {
+    const el = track.current, slide = el?.children[k];
+    if (!slide) return;
+    el.scrollTo({ left: slide.offsetLeft - el.offsetLeft, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  const hush = () => { hold.current.until = Date.now() + HOLD_MS; };
+
+  // Which slide is showing, read from the scroll position (swipe, dots and auto all end up here).
+  useEffect(() => {
+    const el = track.current;
+    if (!el || n < 2) return undefined;
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const step = el.children[1].offsetLeft - el.children[0].offsetLeft || el.clientWidth;
+      const k = Math.max(0, Math.min(n - 1, Math.round(el.scrollLeft / step)));
+      idxRef.current = k; setIdx(k);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(read); };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => { el.removeEventListener('scroll', onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, [n]);
+
+  // Move on by itself.
+  useEffect(() => {
+    if (n < 2 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const el = track.current;
+    const io = typeof IntersectionObserver !== 'undefined' && el ? new IntersectionObserver(([e]) => { hold.current.seen = e.isIntersecting; }, { threshold: 0.3 }) : null;
+    if (io) io.observe(el);
+    const t = setInterval(() => {
+      const h = hold.current;
+      if (document.hidden || h.hover || !h.seen || Date.now() < h.until) return;
+      goTo((idxRef.current + 1) % n);
+    }, AUTO_MS);
+    return () => { clearInterval(t); if (io) io.disconnect(); };
+  }, [n]);
+
+  if (!n) return null;
   const today = myToday();
   return (
     <section className="ps" id="ap-promos" aria-label="Promos this month">
@@ -41,14 +90,18 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
           <p>Set by {firstName}. Each one disappears on its last day.</p>
         </div>
       </div>
-      <div className="ps-promos">
+      <div className="ps-promos" ref={track}
+        onPointerEnter={(e) => { if (e.pointerType === 'mouse') hold.current.hover = true; }}
+        onPointerLeave={() => { hold.current.hover = false; }}
+        onPointerDown={hush} onKeyDown={hush} onFocus={hush}>
         {promos.map((p, i) => {
           const left = daysLeft(p.until, today);
           const car = promoCar(p, cars);
           const photo = car?.images?.[0] || null;
           const gifts = p.gifts || [];
           return (
-            <article className={`ps-promo-row${photo ? ' has-car' : ''}`} key={`${p.model}-${i}`}>
+            <article className={`ps-promo-row gl-rim${photo ? ' has-car' : ''}`} key={`${p.model}-${i}`}
+              aria-roledescription={n > 1 ? 'slide' : undefined} aria-label={n > 1 ? `${i + 1} of ${n}` : undefined}>
               <div className="ps-pbody">
                 {p.brand && <small className="ps-pk">{p.brand}</small>}
                 <p className="ps-pm">{p.model}</p>
@@ -83,6 +136,14 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
           );
         })}
       </div>
+      {n > 1 && (
+        <div className="ps-dots" role="group" aria-label="Choose a promo">
+          {promos.map((p, i) => (
+            <button key={`${p.model}-${i}`} type="button" aria-label={`${p.model}, ${i + 1} of ${n}`} aria-current={i === idx ? 'true' : undefined}
+              onClick={() => { hush(); goTo(i); }} />
+          ))}
+        </div>
+      )}
       <p className="ps-fine">Offers are {firstName}'s own and can change. Ask to confirm the price and what is included before you decide.</p>
     </section>
   );
