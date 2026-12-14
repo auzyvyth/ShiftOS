@@ -357,6 +357,23 @@ export default function FiltersPanel({ isMarketplace, draft, setDraftParam, pric
   const { t } = useTranslation();
   const d = draft;
   const [view, setView] = useState('main');
+  // A list (brand, model, location) replaces the whole panel, so coming back used to land at
+  // the TOP of the sheet, far above "Narrow it down" (owner's recording, 2026-12-14). Remember
+  // where the panel's own scroller was, show the list from its top, and put the buyer back.
+  // Only an element with its own overflow scroller is touched, never the page itself.
+  const rootRef = useRef(null);
+  const scrollMem = useRef(null);
+  const openView = (v) => {
+    let el = rootRef.current?.parentElement;
+    while (el && !/(auto|scroll)/.test(getComputedStyle(el).overflowY)) el = el.parentElement;
+    scrollMem.current = el ? { el, top: el.scrollTop } : null;
+    setView(v);
+  };
+  useLayoutEffect(() => {
+    const m = scrollMem.current;
+    if (!m) return;
+    if (view === 'main') { m.el.scrollTop = m.top; scrollMem.current = null; } else m.el.scrollTop = 0;
+  }, [view]);
   const budget = priceMode === 'monthly' ? 'monthly' : 'price';
   const moreCount = ['fuel_type', 'colour', 'seller_type', 'financing'].filter((k) => d[k]).length;
   const [moreOpen, setMoreOpen] = useState(moreCount > 0);
@@ -421,7 +438,7 @@ export default function FiltersPanel({ isMarketplace, draft, setDraftParam, pric
   const pct = (p) => p / LAST;
 
   return (
-    <div style={{ color: 'var(--fp-text)' }}>
+    <div ref={rootRef} style={{ color: 'var(--fp-text)' }}>
       <style>{SLIDER_CSS}</style>
 
       <div style={S.group}><h2 style={S.groupH}>{t('lst.f.whatYouNeed')}</h2><span style={S.rule} /></div>
@@ -490,13 +507,13 @@ export default function FiltersPanel({ isMarketplace, draft, setDraftParam, pric
       <div style={S.sec}>
         <p style={S.sub}>{t('lst.f.car')}</p>
         <div style={S.card}>
-          <button type="button" style={S.row} onClick={() => setView('brand')}>
+          <button type="button" style={S.row} onClick={() => openView('brand')}>
             <span style={S.k}>{t('lst.f.brand')}</span>
             {d.brand && <Logo brand={d.brand} />}
             <span style={val(!!d.brand)}>{d.brand || t('lst.f.anyBrand')}</span>{chevron}
           </button>
           <button type="button" style={{ ...S.row, ...line, opacity: d.brand && models.length ? 1 : 0.45, cursor: d.brand && models.length ? 'pointer' : 'default' }}
-            disabled={!d.brand || !models.length} onClick={() => setView('model')}>
+            disabled={!d.brand || !models.length} onClick={() => openView('model')}>
             <span style={S.k}>{t('lst.f.model')}</span>
             <span style={val(!!d.model)}>{d.model || (d.brand ? t('lst.f.anyModel') : t('lst.f.pickBrand'))}</span>{chevron}
           </button>
@@ -534,7 +551,7 @@ export default function FiltersPanel({ isMarketplace, draft, setDraftParam, pric
       <div style={S.sec}>
         <p style={S.sub}>{t('lst.f.location')}</p>
         <div style={S.card}>
-          <button type="button" style={S.row} onClick={() => setView('state')}>
+          <button type="button" style={S.row} onClick={() => openView('state')}>
             <span style={val(!!d.state)}>{d.state || t('lst.f.allMalaysia')}</span>{chevron}
           </button>
         </div>
