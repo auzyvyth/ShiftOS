@@ -70,6 +70,12 @@
 > And before building: confirm what prod actually serves (Vercel deployment
 > with `target: production`), not just that `git status` says clean.
 
+## PAGE-GLOSS: Premium page matte-gloss, section by section (owner, 2026-12-13) - sections 1-3 IN PRODUCTION (#662, 2026-12-13 ~18:45 MYT, owner said "ship now", nobody live)
+- Done: hero, Pick your model, Cars for sale (rows MATTE-GLOSS in `docs/FEATURES.md`). RATE-ONE (one starting loan rate) and WA-LINK-2 (one buyer WhatsApp template) went out in the same release.
+- NEXT, same recipe (`--gl-*` tokens in `PageLook.jsx`, never a section's own copy): the calculator ("Work out your monthly", `PageCalculator.jsx`), Book a viewing, Track record, then the hidden sections (promos, delivery, handover, steps, FAQ, About, Why, Find me) checked with mock data.
+- **APPLIED 2026-12-13 ~18:50 MYT (owner: "apply it now", nobody live): `20261213c_loan_link_car_rate_facts.sql`** (adds the car's brand + condition, public facts only, to `_loan_link_car` / `loan_check_link_get`). Checked after: one copy of each function, grants unchanged (`loan_check_link_get` anon + authenticated + service_role, `_loan_link_car` service_role only), the new keys come back, security advisor shows nothing new. The buyer's loan-check link now starts a new Proton or Perodua at 4.8%.
+- Open for the owner: show the DRV- ref on each Lite / Premium listing card and make it searchable; the Malay WhatsApp lines (`COPY.ms` in `src/utils/drevoLink.js`) are drafts in the VOICE style, read them; the S70 RS photo needs a cut-out (Console > New car prices).
+
 ## AUTH-EMAIL-1: sign-up / reset emails link to drevo.my, and a redesign (owner, 2026-12-13) - NOT started
 Buyers see `lemdkdizdlcirhbzqlos.supabase.co` in the button link of Supabase's auth emails. Free fix (not the paid
 Supabase custom domain): template buttons link to our own page with `{{ .TokenHash }}`.
@@ -3421,7 +3427,16 @@ Background (from the idea):
     Preview + v1 scope (2026-10-25): https://claude.ai/artifact/UwjkMD6Sccyg3PDQ9WixFH
 
 ## 💡 Ideas (unrefined — capture only, not scheduled)
-- **IDEA-64: Send documents inside chat, view-only (owner 2026-12-14).** A one-tap "Send documents" button in the in-app chat:
+- **IDEA-64: "Compare SA offers" on the model page, the landing page for "which SA gives the most?" ads (owner 2026-12-13).**
+  Ad angle: "Same Proton price everywhere. Pick the SA with the best offer." Today the ad has nowhere to land: the model page
+  (`/new-cars/:brand/:model`) lists advisors but no offers. The data ALREADY exists: each SA's "Promos of the month"
+  (`profiles.page_site.promos`, model + text + end date, `src/utils/pageSite.js activePromos`), but it shows only on their own
+  `/s/:slug`. Build: (1) show each SA's live promo for THAT model in their row on the model page + a "Has an offer" chip; still
+  sorted by Near, never ranked "best" (offers are free text, cannot be compared fairly); label "offer by the SA, confirm with them";
+  (2) nudge SAs to fill it (2026-12-13: 1 of 18 new-car sellers has a promo): dashboard line + one push "buyers compare offers on the
+  X70 page, yours is empty"; (3) later: "Ask every SA for their best offer" = a Find me post for a NEW model (FINDME-1 reused), SAs
+  reply in chat. Ads only for Proton + Perodua (8-10 / 5-6 SAs per model on 2026-12-13). Related: IDEA-57, IDEA-48. Not scheduled.
+- **IDEA-65: Send documents inside chat, view-only (owner 2026-12-14).** A one-tap "Send documents" button in the in-app chat:
   the buyer sees the seller's documents (geran, inspection report...) only inside that chat, with no download. Copies that can be
   kept move to WhatsApp only once both sides agree the deal is going ahead, and the two people share their numbers themselves.
   Constraints found 2026-12-14: a web page cannot stop a screenshot or a phone camera (Android's app wrapper can block screenshots;

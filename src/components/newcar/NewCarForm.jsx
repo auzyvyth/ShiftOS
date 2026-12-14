@@ -1,9 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, ChevronLeft, ImagePlus, Info, X } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { ChevronLeft, Info } from "lucide-react";
 import { supabase } from "../../supabaseClient";
 import { getDealerIdFromProfile } from "../../hooks/useProfile";
 import { groupByModel, rm, priceBasis } from "../../utils/newCars";
-import { compressListingPhoto, photoExt } from "../../utils/compressImage";
 import { useTranslation } from 'react-i18next';
 
 // NEWCAR-1: the add-car form for a new-car advisor (Proton / Perodua / Toyota / BYD / Honda).
@@ -14,17 +13,16 @@ import { useTranslation } from 'react-i18next';
 // same card, copy tools and performance stats as a used car. What the advisor
 // does NOT type: brand, model, variant, price. The DB trigger new_car_card_fill
 // copies them from new_car_models, priced for the advisor's zone, and re-prices
-// the card whenever the console price changes. The advisor adds what only they
-// have: their own photos (brochure images belong to the brand), colour, words.
+// the card whenever the console price changes. The advisor adds colour and words.
+// PHOTOS = the console's, always (owner, 2026-12-13: "standardize everything"):
+// new_car_model_media is the one photo set per model, the card follows it
+// (new_car_media_sync), and this form never uploads or changes a card's photos.
 //
 // One card per MODEL (owner, 2026-10-17; it was one per variant): the seller
 // picks "e.MAS 7", the card shows "from" the cheapest variant, and the buyer
 // switches Prime / Premium / Premium Plus on the car page. The DB anchors the
 // card on the cheapest variant for the seller's zone (new_car_card_fill,
 // 20261017c), so the form just sends the model's cheapest priced variant.
-
-const MAX_PHOTOS = 20;
-const BUCKET = "car-images";
 
 const themes = {
   light: { fg: "#111827", sub: "#6b7280", line: "#e5e7eb", card: "#fff", soft: "#f9fafb", input: "#fff", on: "rgba(220,38,38,0.06)", onLine: "#dc2626" },
@@ -58,14 +56,11 @@ export default function NewCarForm({ profile, listing, onCreate, onUpdate, onUse
   const [taken, setTaken] = useState(new Set());
   const [loadErr, setLoadErr] = useState("");
   const [model, setModel] = useState(editing ? listing.model : "");
-  const [photos, setPhotos] = useState(editing ? (listing.images || []).filter(Boolean) : []); // urls
-  const [uploading, setUploading] = useState(0);
   const [colour, setColour] = useState(editing ? listing.colour || "" : "");
   const [desc, setDesc] = useState(editing ? listing.description || "" : "");
   const [saving, setSaving] = useState(false);
   const [editLoaded, setEditLoaded] = useState(!editing);
   const [error, setError] = useState("");
-  const fileRef = useRef(null);
 
   useEffect(() => {
     if (!brand || editing) return;
@@ -92,11 +87,10 @@ export default function NewCarForm({ profile, listing, onCreate, onUpdate, onUse
   useEffect(() => {
     if (!editing) return;
     let alive = true;
-    supabase.from("car_listings").select("images, colour, description").eq("id", listing.id).maybeSingle()
+    supabase.from("car_listings").select("colour, description").eq("id", listing.id).maybeSingle()
       .then(({ data }) => {
         if (!alive || !data) return;
         setEditLoaded(true);
-        setPhotos((data.images || []).filter(Boolean));
         setColour(data.colour || "");
         setDesc(data.description || "");
       });
@@ -112,48 +106,30 @@ export default function NewCarForm({ profile, listing, onCreate, onUpdate, onUse
   const cheapest = (vs) => vs.filter((v) => v.price != null).sort((a, b) => a.price - b.price)[0] || null;
   const chosen = model && !takenModels.has(model) ? cheapest(variants) : null;
 
-  const addFiles = async (files) => {
-    const list = Array.from(files || []).slice(0, MAX_PHOTOS - photos.length);
-    if (!list.length || !profile?.id) return;
-    setError("");
-    setUploading((n) => n + list.length);
-    await Promise.all(list.map(async (file) => {
-      try {
-        const small = await compressListingPhoto(file);
-        const path = `${profile.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${photoExt(small)}`;
-        const { error: e } = await supabase.storage.from(BUCKET).upload(path, small, { upsert: true, contentType: small.type || "image/jpeg", cacheControl: "31536000" });
-        if (e) throw e;
-        const url = supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-        setPhotos((p) => [...p, url]);
-      } catch {
-        setError("A photo failed to upload. Add it again.");
-      } finally {
-        setUploading((n) => n - 1);
-      }
-    }));
-  };
-
   // The platform's photos for this model (new_car_model_media, set in the console).
-  // Used when the advisor adds none of their own, so a card never needs an upload.
-  const [stock, setStock] = useState([]);
+  // Every card shows these, new or edited (null = still loading).
+  const photoBrand = editing ? listing.brand : brand;
+  const photoModel = editing ? listing.model : model;
+  const [stock, setStock] = useState(null);
   useEffect(() => {
-    if (editing || !brand || !model) { setStock([]); return undefined; }
+    if (!photoBrand || !photoModel) { setStock(null); return undefined; }
     let alive = true;
-    supabase.from("new_car_model_media").select("images").eq("brand", brand).eq("model", model).maybeSingle()
+    setStock(null);
+    supabase.from("new_car_model_media").select("images").eq("brand", photoBrand).eq("model", photoModel).maybeSingle()
       .then(({ data }) => { if (alive) setStock((data?.images || []).filter(Boolean)); });
     return () => { alive = false; };
-  }, [brand, model, editing]);
-  const useStock = !editing && photos.length === 0 && stock.length > 0;
+  }, [photoBrand, photoModel]);
+  const hasStock = !!stock?.length;
 
-  const canSave = (editing ? editLoaded : chosen?.price != null) && (photos.length > 0 || useStock) && uploading === 0 && !saving;
+  const canSave = (editing ? editLoaded : chosen?.price != null && hasStock) && !saving;
 
   const save = async () => {
     if (!canSave) return;
     setSaving(true);
     setError("");
-    const fields = { images: photos, colour: colour.trim() || null, description: desc.trim() || null };
+    const fields = { colour: colour.trim() || null, description: desc.trim() || null };
     try {
-      if (useStock) {
+      if (!editing) {
         // new_car_add_cards is the only thing allowed to mark a card as stock-photo
         // (it follows later console photo changes). It makes the card; we add the words.
         const { data: res, error: re } = await supabase.rpc("new_car_add_cards", { p_models: [model] });
@@ -172,24 +148,6 @@ export default function NewCarForm({ profile, listing, onCreate, onUpdate, onUse
         const { data, error: e } = await supabase.from("car_listings").update(fields).eq("id", listing.id).select("*").single();
         if (e) throw e;
         onUpdate?.(data);
-      } else {
-        // brand / model / variant / price are overwritten by new_car_card_fill;
-        // they are sent only because the columns are NOT NULL in the payload check.
-        const { data, error: e } = await supabase.from("car_listings").insert([{
-          ...fields,
-          dealer_id: getDealerIdFromProfile(profile),
-          assigned_to: profile.id,
-          new_car_model_id: chosen.model_id,
-          brand, model: chosen.model, variant: chosen.variant,
-          selling_price: chosen.price,
-          condition: "new",
-          state: profile.state || null,
-          city: profile.city || null,
-          // Salesmen's listings are reviewed, the same as the used-car form.
-          status: profile.role === "salesman" ? "pending_approval" : "available",
-        }]).select("*").single();
-        if (e) throw e;
-        onCreate?.(data);
       }
     } catch (e) {
       setError(saveError(e));
@@ -275,44 +233,23 @@ export default function NewCarForm({ profile, listing, onCreate, onUpdate, onUse
         )}
       </div>
 
-      {/* 2. Their own photos. Required: a card without one is the "no photo" problem. */}
+      {/* 2. Photos: the console's, view only (one photo set per model for every seller). */}
       {(editing || chosen) && (
         <div style={{ ...box, padding: 14 }}>
-          <p style={h}>{useStock ? t("newCarForm.photos") : t("newCarForm.yourPhotosOfThisCar")}</p>
+          <p style={h}>{t("newCarForm.photos")}</p>
           <p style={{ ...sub, marginBottom: 10 }}>
-            {useStock
-              ? t("newCarForm.drevoSPhotosOfThis")
-              : t("newCarForm.useYourOwnTheCar")}
+            {stock === null ? t("newCarForm.loadingPhotos") : hasStock ? t("newCarForm.drevoSPhotosOfThis") : t("newCarForm.err.noPhotos")}
           </p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(86px, 1fr))", gap: 8 }}>
-            {useStock && stock.slice(0, 6).map((u, i) => (
-              <div key={u} style={{ position: "relative", aspectRatio: "4 / 3", borderRadius: 8, overflow: "hidden", background: th.soft }}>
-                <img src={u} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                {i === 0 && <span style={{ position: "absolute", left: 4, bottom: 4, fontSize: 10, fontWeight: 700, padding: "2px 6px", borderRadius: 6, background: "rgba(0,0,0,0.6)", color: "#fff" }}>{t("newCarForm.cover")}</span>}
-              </div>
-            ))}
-            {photos.map((u, i) => (
-              <div key={u} style={{ position: "relative", aspectRatio: "4 / 3", borderRadius: 8, overflow: "hidden", background: th.soft }}>
-                <img src={u} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                {i === 0 && <span style={{ position: "absolute", left: 4, bottom: 4, fontSize: 10, fontWeight: 700, padding: "2px 6px", borderRadius: 6, background: "rgba(0,0,0,0.6)", color: "#fff" }}>{t("newCarForm.cover")}</span>}
-                <button type="button" aria-label={t("newCarForm.removePhoto")} onClick={() => setPhotos((p) => p.filter((x) => x !== u))}
-                  style={{ position: "absolute", top: 4, right: 4, width: 24, height: 24, borderRadius: 12, border: "none", background: "rgba(0,0,0,0.6)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
-                  <X size={13} />
-                </button>
-              </div>
-            ))}
-            {Array.from({ length: uploading }).map((_, i) => (
-              <div key={`u${i}`} style={{ aspectRatio: "4 / 3", borderRadius: 8, background: th.soft, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, color: th.sub }}>{t("newCarForm.uploading")}</div>
-            ))}
-            {photos.length + uploading < MAX_PHOTOS && (
-              <button type="button" onClick={() => fileRef.current?.click()}
-                style={{ aspectRatio: "4 / 3", borderRadius: 8, border: `1.5px dashed ${photos.length || useStock ? th.line : "#dc2626"}`, background: "transparent", color: photos.length || useStock ? th.sub : "#dc2626", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, cursor: "pointer", fontFamily: "inherit", fontSize: 11.5, fontWeight: 600 }}>
-                {photos.length ? <ImagePlus size={18} /> : <Camera size={18} />}
-                {photos.length ? t("newCarForm.addMore") : useStock ? t("newCarForm.useMyOwn") : t("newCarForm.addYourPhoto")}
-              </button>
-            )}
-          </div>
-          <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
+          {hasStock && (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(86px, 1fr))", gap: 8 }}>
+              {stock.slice(0, 6).map((u, i) => (
+                <div key={u} style={{ position: "relative", aspectRatio: "4 / 3", borderRadius: 8, overflow: "hidden", background: th.soft }}>
+                  <img src={u} alt="" loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  {i === 0 && <span style={{ position: "absolute", left: 4, bottom: 4, fontSize: 10, fontWeight: 700, padding: "2px 6px", borderRadius: 6, background: "rgba(0,0,0,0.6)", color: "#fff" }}>{t("newCarForm.cover")}</span>}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -345,7 +282,7 @@ export default function NewCarForm({ profile, listing, onCreate, onUpdate, onUse
       {(editing || chosen) && (
         <button type="button" onClick={save} disabled={!canSave}
           style={{ height: 46, borderRadius: 12, border: "none", background: canSave ? "#dc2626" : th.soft, color: canSave ? "#fff" : th.sub, fontSize: 15, fontWeight: 700, cursor: canSave ? "pointer" : "default", fontFamily: "inherit" }}>
-          {saving ? t("newCarForm.saving") : editing ? t("newCarForm.saveChanges") : photos.length || useStock ? t("newCarForm.putItOnMyPage") : t("newCarForm.addAPhotoToContinue")}
+          {saving ? t("newCarForm.saving") : editing ? t("newCarForm.saveChanges") : t("newCarForm.putItOnMyPage")}
         </button>
       )}
 
