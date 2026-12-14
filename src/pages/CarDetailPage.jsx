@@ -2868,6 +2868,56 @@ export default function CarDetailPage() {
             );
           })()}
           {car.condition === 'new' && <NewCarListingInfo listingId={car.id} sellerName={salesmanProfile?.full_name} th={th} />}
+          {/* FOR SALE BY — the seller, said once, right after the specs (owner,
+              2026-12-14: buyers who scroll past the specs should see who is selling;
+              it sat below the reviews before). Book / Contact are not repeated:
+              the bottom bar is always on screen. */}
+          <h2 className="cdp-d-h2" style={{ color: th.text, marginTop:40 }}>{t('cdp.forSaleBy')}</h2>
+          <div style={{ background: th.card, border:`1px solid ${th.border}`, borderRadius:14, padding:'20px' }}>
+            {/* Dealer row */}
+            {(() => {
+              const isAgent = car.seller_role === 'salesman' || !!salesmanProfile;
+              const displayName = isAgent ? (salesmanProfile?.full_name || i18n.t('cdp.agentWord')) : (dealer ? dealerName : i18n.t('cdp.sellerWord'));
+              const avatarSrc = isAgent ? salesmanProfile?.avatar_url : (dealer?.avatar_url || dealer?.site_logo_url);
+              return (
+                <div style={{ display:'flex', alignItems:'center', gap:10 }}>
+                  {avatarSrc
+                    ? <img src={avatarSrc} alt={displayName} style={{ width:32, height:32, borderRadius:'50%', objectFit:'cover', flexShrink:0 }} />
+                    : <div style={{ width:32, height:32, borderRadius:'50%', background: isAgent ? '#1d4ed8' : '#111e2e', flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center', fontSize:12, fontWeight:700, color:'#fff', border:'1px solid rgba(255,255,255,0.08)' }}>
+                        {displayName[0]?.toUpperCase()}
+                      </div>
+                  }
+                  <div style={{ flex:1, minWidth:0 }}>
+                    <p style={{ fontSize:13, color: th.text, fontWeight:600, marginBottom:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{displayName}</p>
+                    {isAgent && salesmanProfile?.job_title && <p style={{ fontSize:12, color: th.textSec, margin:'0 0 1px' }}>{salesmanProfile.job_title}</p>}
+                    <SellerRating summary={reviewSummary} floor={REVIEW_FLOOR} anchorId="reviews-m" th={th} />
+                    <p style={{ fontSize:11, color: th.textSec }}>
+                      <SellerTypeLine isAgent={isAgent} sellerType={car.seller_type} salesmanProfile={salesmanProfile} dealer={dealer} th={th} isXdrive={isXdrive} anchorId="dealer-identity-m" />
+                    </p>
+                  </div>
+                  <div style={{ textAlign:'right' }}>
+                    {listedDays !== null && <p style={{ fontSize:11, color: th.textMuted }}>{i18n.t('cdp.daysAgo', { count: listedDays })}</p>}
+                    {viewCount > 0 && <p style={{ fontSize:11, color: th.textMuted, display:'flex', alignItems:'center', gap:3 }}><Eye size={10} /> {viewCount}</p>}
+                  </div>
+                </div>
+              );
+            })()}
+            <div style={{ height:1, background: th.border, margin:'14px 0' }} />
+            <div>
+              <PriceIncludes car={car} seller={seller} th={th} />
+              <DepositTerms amount={car.deposit_amount} seller={seller} th={th} isXdrive={isXdrive} />
+            </div>
+            {/* Tertiary actions — quiet text links, not more buttons */}
+            <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:18, marginTop:14, flexWrap:'wrap' }}>
+              {sellerPageUrl && !isSubdomain() && (
+                <a href={sellerPageUrl} target="_blank" rel="noopener noreferrer"
+                  style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:12, fontWeight:600, color: th.textSec, textDecoration:'none', fontFamily:"var(--xd-font-body)", borderBottom:`1px solid ${th.border}`, paddingBottom:2 }}>
+                  <ExternalLink size={13} /> {sellerPageLabel}
+                </a>
+              )}
+            </div>
+          </div>
+
           {/* Video */}
           {car.video_url && getEmbedUrl(car.video_url) && (
             <div style={{ marginTop:32, paddingTop:28, borderTop:`1px solid ${th.border}` }}>
@@ -3098,54 +3148,6 @@ export default function CarDetailPage() {
           {/* Reviews + Q&A, one section (mobile) */}
           <SellerFeedback dealerId={car.dealer_id} listingId={car.id} sellerName={dealerName} th={th} anchorId="reviews-m" onSummary={handleReviewSummary} />
 
-          {/* FOR SALE BY — the seller, said once, after the car (owner,
-              2026-11-03). Book / Contact are not repeated: the bottom bar is
-              always on screen. */}
-          <h2 className="cdp-d-h2" style={{ color: th.text, marginTop:40 }}>{t('cdp.forSaleBy')}</h2>
-          <div style={{ background: th.card, border:`1px solid ${th.border}`, borderRadius:14, padding:'20px' }}>
-            {/* Dealer row */}
-            {(() => {
-              const isAgent = car.seller_role === 'salesman' || !!salesmanProfile;
-              const displayName = isAgent ? (salesmanProfile?.full_name || i18n.t('cdp.agentWord')) : (dealer ? dealerName : i18n.t('cdp.sellerWord'));
-              const avatarSrc = isAgent ? salesmanProfile?.avatar_url : (dealer?.avatar_url || dealer?.site_logo_url);
-              return (
-                <div style={{ display:'flex', alignItems:'center', gap:10 }}>
-                  {avatarSrc
-                    ? <img src={avatarSrc} alt={displayName} style={{ width:32, height:32, borderRadius:'50%', objectFit:'cover', flexShrink:0 }} />
-                    : <div style={{ width:32, height:32, borderRadius:'50%', background: isAgent ? '#1d4ed8' : '#111e2e', flexShrink:0, display:'flex', alignItems:'center', justifyContent:'center', fontSize:12, fontWeight:700, color:'#fff', border:'1px solid rgba(255,255,255,0.08)' }}>
-                        {displayName[0]?.toUpperCase()}
-                      </div>
-                  }
-                  <div style={{ flex:1, minWidth:0 }}>
-                    <p style={{ fontSize:13, color: th.text, fontWeight:600, marginBottom:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{displayName}</p>
-                    {isAgent && salesmanProfile?.job_title && <p style={{ fontSize:12, color: th.textSec, margin:'0 0 1px' }}>{salesmanProfile.job_title}</p>}
-                    <SellerRating summary={reviewSummary} floor={REVIEW_FLOOR} anchorId="reviews-m" th={th} />
-                    <p style={{ fontSize:11, color: th.textSec }}>
-                      <SellerTypeLine isAgent={isAgent} sellerType={car.seller_type} salesmanProfile={salesmanProfile} dealer={dealer} th={th} isXdrive={isXdrive} anchorId="dealer-identity-m" />
-                    </p>
-                  </div>
-                  <div style={{ textAlign:'right' }}>
-                    {listedDays !== null && <p style={{ fontSize:11, color: th.textMuted }}>{i18n.t('cdp.daysAgo', { count: listedDays })}</p>}
-                    {viewCount > 0 && <p style={{ fontSize:11, color: th.textMuted, display:'flex', alignItems:'center', gap:3 }}><Eye size={10} /> {viewCount}</p>}
-                  </div>
-                </div>
-              );
-            })()}
-            <div style={{ height:1, background: th.border, margin:'14px 0' }} />
-            <div>
-              <PriceIncludes car={car} seller={seller} th={th} />
-              <DepositTerms amount={car.deposit_amount} seller={seller} th={th} isXdrive={isXdrive} />
-            </div>
-            {/* Tertiary actions — quiet text links, not more buttons */}
-            <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:18, marginTop:14, flexWrap:'wrap' }}>
-              {sellerPageUrl && !isSubdomain() && (
-                <a href={sellerPageUrl} target="_blank" rel="noopener noreferrer"
-                  style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:12, fontWeight:600, color: th.textSec, textDecoration:'none', fontFamily:"var(--xd-font-body)", borderBottom:`1px solid ${th.border}`, paddingBottom:2 }}>
-                  <ExternalLink size={13} /> {sellerPageLabel}
-                </a>
-              )}
-            </div>
-          </div>
           <DealerIdentity dealer={dealer} dealerName={dealerName} th={th} isXdrive={isXdrive} anchorId="dealer-identity-m" onCall={handleCall} />
 
           {/* Report lives down here, not beside the price — rare action. */}
