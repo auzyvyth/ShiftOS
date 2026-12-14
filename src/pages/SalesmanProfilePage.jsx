@@ -1501,7 +1501,7 @@ export default function SalesmanProfilePage() {
   });
   const siteWaUrl = pageWaUrl;
   const siteNodes = {
-    promos: <PromoBoard key="promos" site={site} firstName={firstName} hasWa={hasWa} waUrlFor={siteWaUrl} onWhatsApp={siteWa} />,
+    promos: <PromoBoard key="promos" site={site} cars={modelCars} firstName={firstName} hasWa={hasWa} waUrlFor={siteWaUrl} onWhatsApp={siteWa} />,
     models: C.ModelPicker && <C.ModelPicker key="models" cars={modelCars} site={site} firstName={firstName} hasWa={hasWa} waUrlFor={siteWaUrl} onWhatsApp={siteWa} onCalc={calcOk && !site.off.includes('calculator') ? openCalc : null} />,
     cars: <React.Fragment key="cars">{carsSec}</React.Fragment>,
     calculator: <React.Fragment key="calculator">{calcSec}</React.Fragment>,

@@ -140,6 +140,21 @@ is('isModelCard: a single unit is not a model card', isModelCard({ new_car_model
 is('isModelCard: a used car is not', isModelCard({ new_car_model_id: null, new_car_unit: false }), false);
 is('isModelCard: null is safe', isModelCard(null), false);
 
+{
+  // The promo board's picture: the seller's own model card for that model (brand too when the promo names one).
+  const { promoCar } = await import('../src/utils/pageSite.js');
+  const cars = [
+    { id: 'a', brand: 'Perodua', model: 'Myvi', is_model_card: true, images: ['https://x/myvi.webp'] },
+    { id: 'b', brand: 'Perodua', model: 'Axia', is_model_card: false, images: ['https://x/axia.jpg'] },
+    { id: 'c', brand: 'Proton', model: 'Saga', is_model_card: true, images: [] },
+  ];
+  is('promoCar: matches the card, any case', promoCar({ model: ' myvi ' }, cars)?.id, 'a');
+  is('promoCar: brand must agree', promoCar({ model: 'Myvi', brand: 'Proton' }, cars), null);
+  is('promoCar: a used car is never the picture', promoCar({ model: 'Axia' }, cars), null);
+  is('promoCar: a card with no photo gives none', promoCar({ model: 'Saga' }, cars), null);
+  is('promoCar: no cars is safe', promoCar({ model: 'Myvi' }, undefined), null);
+}
+
 console.log(`pageSite: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
 

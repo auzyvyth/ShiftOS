@@ -221,7 +221,13 @@ export default function PageLook({ dark = false }) {
       .ap--pro .ps-tick-it i { border-radius: var(--r-chip); background: var(--ap-a); }
       .ap--pro .ps-promos { display: block; border-top: 1px solid var(--line); }
       .ap--pro .ps-promos .ps-promo-row, .ap--pro .ps-promo-row { background: transparent; border: none; border-bottom: 1px solid var(--line); border-radius: 0; padding: 16px 0; }
-      .ap--pro .ps-pm, .ap--pro .ps-pp { color: var(--t1); }
+      .ap--pro .ps-pm, .ap--pro .ps-pp, .ap--pro .ps-reb { color: var(--t1); }
+      .ap--pro .ps-pm { font-family: var(--head); font-weight: 400; text-transform: uppercase; letter-spacing: .02em; font-size: 28px; }
+      .ap--pro .ps-reb strong { font-family: var(--bold); font-weight: 700; }
+      .ap--pro .ps-pk, .ap--pro .ps-gifts li { color: var(--t2); }
+      .ap--pro .ps-gi { background: var(--k1); box-shadow: 0 0 0 1px var(--line) inset; color: var(--t1); --oi-a: var(--ap-t, var(--ap-a)); }
+      .ap--pro .ps-pcar { background: radial-gradient(ellipse 70% 55% at 50% 45%, #ffffff 0%, #f1f1f3 55%, #e6e6e9 100%); border-radius: var(--r-card); }
+      .ap--pro[data-mode="dark"] .ps-pcar { background: radial-gradient(ellipse 70% 55% at 50% 38%, #24272d 0%, #17191d 55%, #0f1114 100%); }
       .ap--pro .ps-pt, .ap--pro .ps-fine, .ap--pro .ps-pp small { color: var(--t2); }
       .ap--pro .ps-pill { border-radius: var(--r-chip); background: transparent; border: 1px solid var(--line); color: var(--t2); }
       .ap--pro .ps-pill b { color: var(--t1); }

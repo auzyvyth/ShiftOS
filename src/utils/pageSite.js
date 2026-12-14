@@ -250,6 +250,16 @@ export const findOffer = (site, model, today = myToday()) => {
   const m = clean(model, MODEL_MAX).toLowerCase();
   return (site?.promos || []).find((p) => p.until >= today && p.model.toLowerCase() === m) || null;
 };
+// The seller's own model card a promo is about (case-insensitive model, and brand when the promo has one), or null.
+// The page reads the public view, which has `is_model_card`. A promo typed by hand for a model with no card has no
+// car: the board then shows its words without a picture.
+export const promoCar = (p, cars) => {
+  const m = clean(p?.model, MODEL_MAX).toLowerCase();
+  if (!m) return null;
+  const b = clean(p?.brand, BRAND_MAX).toLowerCase();
+  return (cars || []).find((c) => c?.is_model_card && String(c.model || '').trim().toLowerCase() === m
+    && (!b || String(c.brand || '').trim().toLowerCase() === b) && Array.isArray(c.images) && c.images[0]) || null;
+};
 // "RM 3,000 rebate + 3 gifts" for the car card.
 export const offerSummary = (p) => [p?.rebate ? `RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate` : '',
   (p?.gifts || []).length ? `${p.gifts.length} gift${p.gifts.length > 1 ? 's' : ''}` : '', p?.text && !p?.rebate && !(p?.gifts || []).length ? p.text : ''].filter(Boolean).join(' + ');
