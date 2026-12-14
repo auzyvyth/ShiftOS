@@ -70,9 +70,8 @@
 > And before building: confirm what prod actually serves (Vercel deployment
 > with `target: production`), not just that `git status` says clean.
 
-## OFFERS-1: Drevo Deals, advisors' offers on the official price (owner, 2026-12-13/14, was IDEA-64) - BUILT, on staging; migration APPLIED 2026-12-14 ~12:10 MYT
+## OFFERS-1: Drevo Deals, advisors' offers on the official price (owner, 2026-12-13/14, was IDEA-64) - IN PRODUCTION (#663, 2026-12-14 ~16:25 MYT, owner said "ship now" once nobody was live; migrations 20261214b + 20261213d applied)
 - **Done and on staging:** offer editor in the card's ··· menu + card line (`OfferSheet.jsx`, `ListingsTab.jsx`), Premium-only nudge pop-up (`OfferNudge.jsx`), `get_deals()` + `_page_site_ok` (migration `20261214b`, applied, `has_function_privilege` checked, `get_advisors` nothing new), `/deals`, `/deals/:brand`, `/deals/:brand/:model` (compact card + details pop-up), crawler pages + sitemap (`api/og.js`, `api/sitemap.js`, `src/config/dealsCopy.js`), hero "Deals" tab beside "Baharu" (`HeroDealsTab.jsx`, only while an offer exists). Row in `docs/FEATURES.md`.
-- **Before production:** the owner reviews staging first. The pop-up tells sellers Deals is launching, so `/deals` and the pop-up ship in the SAME release. Database is shared, so the migration is already live; only the code waits. Check on staging with a signed-out tab: `/deals` shows the test offer, the Deals tab opens it, `curl -A Googlebot <staging>/deals/perodua/myvi` returns the Perodua Myvi page.
 - **NEXT (owner asked for all of these in the list, 2026-12-14):**
   1. "Compare N offers" link on `src/pages/NewCarModelPage.jsx`, replacing the per-advisor offer boxes from commit `6563a2a` (links to `/deals/:brand/:model`).
   2. More placements, each shown only while offers exist: header link labelled "Offers" (the header already has "Hot deals" = used-car price drops, so not "Deals"), brand hub banner (`BrandHubPage.jsx`), a line on the model-card detail page (`CarDetailPage.jsx`), footer link, loan calculator `/kalkulator-loan/:brand`, advisor mini page `/s/:slug` "Current offers", `/showroom` brand banner.

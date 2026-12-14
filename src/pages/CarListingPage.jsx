@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef, useLayoutEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useLayoutEffect, useMemo, lazy, Suspense } from 'react';
 import { useModalHistory } from '../hooks/useModalHistory';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
@@ -15,10 +15,12 @@ import { useCardSize } from '../utils/cardSize';
 import { trackEvent } from '../utils/analytics';
 import { visitSource } from '../utils/refTracking';
 import { cleanSearchText, activeFilterKeys, searchKey } from '../utils/searchTracking';
-import { chassisSearch } from '../utils/chassisCodes';
+import { readFilters, applyScope, applySearch, applyFilters, toggleBodyType } from '../utils/showroomFilters';
 import { useMarketplaceTracking } from '../hooks/useMarketplaceTracking';
 import useTenant, { isSubdomain, getSubdomain, getStorefrontUrl } from '../hooks/useTenant';
-import { PRICE_STEPS } from '../components/PriceDrumPicker';
+// The showroom takes the FINE price steps (every RM5k / 10k / 50k): the wheel picks from them.
+// PRICE_STEPS stays the short list for dealer-site budget buttons, and each of its steps is a fine one.
+import { PRICE_STEPS_FINE as PRICE_STEPS } from '../utils/priceSteps';
 import {
   BODY_TYPES, FINANCING_TYPES,
   MILEAGE_OPTIONS as MILEAGE_OPTS, CONDITION_OPTIONS as CONDITION_OPTS,
@@ -29,7 +31,6 @@ import {
 } from '../config/marketplaceConfig';
 import { readCache, writeCache } from '../utils/localCache';
 import StaleListingsNotice from '../components/StaleListingsNotice';
-import { modelFilter } from '../utils/modelKey';
 import SearchAutocomplete from '../components/SearchAutocomplete';
 import PriceAlertButton from '../components/PriceAlertButton';
 import ShowroomCard, { ShowroomCardSkeleton } from '../components/ShowroomCard';
@@ -185,24 +186,15 @@ export default function CarListingPage() {
   const [cardSize, setCardSize] = useCardSize();
 
   /* ── Parse URL params ── */
-  const brand       = san.brand(searchParams.get('brand')||'');
-  const bodyType    = san.bodyType(searchParams.get('body_type')||'');
-  const transmission = san.tx(searchParams.get('transmission')||'');
-  const state       = san.state(searchParams.get('state')||'');
-  const minPrice    = san.price(searchParams.get('min_price')||'');
-  const maxPrice    = san.price(searchParams.get('max_price')||'');
-  const financing   = san.financing(searchParams.get('financing')||'');
-  const yearFrom    = san.year(searchParams.get('year_from')||'');
-  const yearTo      = san.year(searchParams.get('year_to')||'');
-  const q           = san.q(searchParams.get('q')||'');
-  const condition   = san.condition(searchParams.get('condition')||'');
-  const mileageMax  = san.mileage(searchParams.get('mileage_max')||'');
-  const hotDeals    = searchParams.get('hot_deals') === 'true';
-  const fuelType    = san.fuelType(searchParams.get('fuel_type')||'');
-  const colour      = san.colour(searchParams.get('colour')||'');
-  const sellerType  = san.seller(searchParams.get('seller_type')||'');
-  const model       = san.str(searchParams.get('model')||'');
-  const variant     = san.str(searchParams.get('variant')||'');
+  // Every filter, read and cleaned ONCE (src/utils/showroomFilters.js). The same object builds
+  // the grid's query below and, from Session 2, the live counts.
+  // Read once per LINK, not per render: bodyType is a list, and a new list each render would count
+  // as a new filter in the fetch's dependencies and reload the grid without end (caught 2026-12-14
+  // by a request count in the Session 2 screenshot run: ~45 reloads a second).
+  const searchKey = searchParams.toString();
+  const filters = useMemo(() => readFilters(new URLSearchParams(searchKey), PRICE_STEPS), [searchKey]);
+  const { brand, bodyType, transmission, state, minPrice, maxPrice, financing, yearFrom, yearTo, q,
+    condition, mileageMax, hotDeals, fuelType, colour, sellerType, model, variant } = filters;
   const sort        = ['newest','price_asc','price_desc','year_desc','year_asc','mileage_asc'].includes(searchParams.get('sort')) ? searchParams.get('sort') : 'newest';
   // Which batch of 50 is loaded. Kept with the filters it belongs to, so a new filter starts
   // at batch 1 in the same render (no fetch of batch 3 of the old search). Old ?page= links
@@ -375,86 +367,13 @@ export default function CarListingPage() {
       // never sent (2026-10-12, signed-in seller searching "Ferrari").
       let query = publicClient
         .from('public_car_listings')
-        .select(`${CAR_FIELDS}, ${DEALER_JOIN}`, more ? undefined : { count:'exact' })
-        .in('status', ['available', 'reserved']);
-
-      if (!isMarketplace && tenant?.id) query = query.eq('dealer_id', tenant.id);
-      // New-car model cards stay out of the grid, stock photos or the advisor's
-      // own (owner, 2026-10-23): one per advisor per model, so the grid filled with
-      // copies. They show on the advisor's mini page and /new-cars/:brand/:model.
-      if (isMarketplace) query = query.eq('is_model_card', false);
-
-      if (q) {
-        q.trim().split(/\s+/).filter(Boolean).slice(0,6).forEach(t => {
-          // Strip LIKE wildcards (% _ \) AND PostgREST filter delimiters ( , ( ) )
-          // so a search token can't corrupt the .or() filter tree below.
-          const s = t.replace(/[%_\\(),]/g,'');
-          if (!s) return;
-          // Search name + free-text spec fields so feature queries ("bucket
-          // seats", "sunroof") match, plus chassis-code expansion ("g82" → M4).
-          const parts = [
-            `brand.ilike.%${s}%`, `model.ilike.%${s}%`, `variant.ilike.%${s}%`,
-            `options.ilike.%${s}%`, `features.ilike.%${s}%`, `specs.ilike.%${s}%`,
-          ];
-          const cc = chassisSearch(s);
-          if (cc) {
-            const ors = cc.models.flatMap(m => [`model.ilike.%${m}%`, `variant.ilike.%${m}%`]);
-            parts.push(`and(brand.ilike.%${cc.brand}%,or(${ors.join(',')}))`);
-          }
-          query = query.or(parts.join(','));
-        });
-      }
-      if (brand)        query = query.eq('brand', brand);
-      if (model) {
-        // car_listings.model is free text, so one car is stored under several
-        // spellings — 12 rows "ALPHARD 2.5L" and 5 rows "Alphard" live right
-        // now. An exact .ilike matched one group and hid the other, so a buyer
-        // filtering for an Alphard saw 5 of the 17 on the site. Resolve to the
-        // canonical model and match its spellings, excluding longer siblings
-        // ("Move" must not pull in "Move Canbus"). Falls back to the old exact
-        // match when the value does not resolve, so an unknown model still
-        // filters rather than returning everything.
-        const mf = modelFilter(brand, model);
-        if (mf) {
-          query = query.or(mf.like.map((pat) => `model.ilike.${pat}`).join(','));
-          for (const pat of mf.notLike) query = query.not('model', 'ilike', pat);
-        } else {
-          query = query.ilike('model', model);
-        }
-      }
-      if (variant)      query = query.ilike('variant', `%${variant}%`);
-      if (bodyType)     query = query.eq('body_type', bodyType);
-      if (state)        query = query.eq('state', state);
-      if (minPrice)     query = query.gte('selling_price', minPrice);
-      if (maxPrice)     query = query.lte('selling_price', maxPrice);
-      if (financing)    query = query.eq('financing_type', financing);
-      if (yearFrom)     query = query.gte('year', yearFrom);
-      if (yearTo)       query = query.lte('year', yearTo);
-      if (mileageMax)   query = query.lte('mileage', mileageMax);
-      // One definition, shared with the marketplace grid, the hero row and
-      // get_marketplace_stats — see migration 20260831h.
-      if (hotDeals)     query = query.eq('is_hot_deal', true);
-      if (condition)    query = query.eq('condition', condition);
-      if (transmission) query = query.in('transmission', transmission==='Auto' ? ['Auto','Automatic','AT'] : ['Manual','MT']);
-      if (fuelType)     query = query.eq('fuel_type', fuelType);
-      if (colour)       query = query.ilike('colour', `%${colour}%`);
-      // seller_role is a real column on public_car_listings. This used to filter
-      // the EMBEDDED profile (`profiles!dealer_id.role`), which could not work:
-      // the embed is aliased `dealer:` in DEALER_JOIN, anon cannot read profiles
-      // at all (so the embed is null for every logged-out buyer), and a
-      // non-inner embedded filter does not restrict top-level rows anyway — so
-      // picking Dealer or Agent either errored or quietly returned everything.
-      // Mirror ShowroomCard's badge rule exactly: role !== 'salesman' is
-      // "Dealer"; role === 'salesman' splits on seller_type into "Private
-      // Seller" vs "Agent" (broker, or seller_type not set yet — treat null
-      // as agent so pre-existing standalone sellers keep matching "Agent").
-      if (isMarketplace && sellerType === 'agent') {
-        query = query.eq('seller_role', 'salesman').or('seller_type.neq.private,seller_type.is.null');
-      } else if (isMarketplace && sellerType === 'private') {
-        query = query.eq('seller_role', 'salesman').eq('seller_type', 'private');
-      } else if (isMarketplace && sellerType === 'dealer') {
-        query = query.neq('seller_role', 'salesman');
-      }
+        .select(`${CAR_FIELDS}, ${DEALER_JOIN}`, more ? undefined : { count:'exact' });
+      // Which cars the page may show (live, this dealer's own on a subdomain, no new-car model
+      // cards on the marketplace), the search words, then every filter: ONE definition each in
+      // src/utils/showroomFilters.js, shared with the live counts so they can never disagree.
+      query = applyScope(query, { isMarketplace, dealerId: tenant?.id });
+      query = applySearch(query, q);
+      query = applyFilters(query, filters, { isMarketplace });
 
       if (sort==='price_asc')    query = query.order('selling_price', { ascending:true });
       else if (sort==='price_desc')  query = query.order('selling_price', { ascending:false });
@@ -526,7 +445,8 @@ export default function CarListingPage() {
     brand      && { key:'brand',       label:brand },
     model      && { key:'model',       label:model },
     variant    && { key:'variant',     label:t('lst.chip.variant', { v: variant }) },
-    bodyType   && { key:'body_type',   label:valLabel('body', bodyType) },
+    // One chip per picked body type, so "x" on SUV keeps MPV.
+    ...(bodyType || []).map(bt => ({ key:`body_type:${bt}`, label:valLabel('body', bt) })),
     transmission && { key:'transmission', label:valLabel('trans', transmission) },
     state      && { key:'state',       label:state },
     (minPrice||maxPrice) && { key:'price_range', label: priceRangeLabel(minPrice, maxPrice, t) },
@@ -547,13 +467,14 @@ export default function CarListingPage() {
   const removeChip = key => {
     if (key==='price_range') { const n=new URLSearchParams(searchParams); n.delete('min_price'); n.delete('max_price'); n.delete('page'); setSearchParams(n,{replace:true}); }
     else if (key==='hot_deals') setParam('hot_deals','');
+    else if (key.startsWith('body_type:')) setParam('body_type', toggleBodyType(bodyType, key.slice(10)));
     else if (key==='brand') { const n=new URLSearchParams(searchParams); n.delete('brand'); n.delete('model'); n.delete('variant'); n.delete('page'); setSearchParams(n,{replace:true}); }
     else if (key==='model') { const n=new URLSearchParams(searchParams); n.delete('model'); n.delete('variant'); n.delete('page'); setSearchParams(n,{replace:true}); }
     else setParam(key,'');
   };
 
   const filtersProps = { isMarketplace, draft, setDraftParam, priceMode, setPriceMode };
-  const fpVars = filterTheme(dark);
+  const fpVars = filterTheme(dark, brandAccent);
   // Each opening starts the panel fresh (main screen, not a brand list left open last time).
   const [drawerSeq, setDrawerSeq] = useState(0);
   useEffect(() => { if (drawerOpen) setDrawerSeq((n) => n + 1); }, [drawerOpen]);
@@ -573,7 +494,7 @@ export default function CarListingPage() {
           if (condition==='recon') parts.push(t('lst.title.recon'));
           if (brand) parts.push(brand);
           if (model) parts.push(model);
-          if (bodyType) parts.push(t('lst.title.plural', { bt: valLabel('body', bodyType) }));
+          if (bodyType) parts.push(bodyType.map(bt => t('lst.title.plural', { bt: valLabel('body', bt) })).join(' & '));
           const carType = parts.length ? parts.join(' ')+' ' : '';
           const loc = state ? t('lst.title.inState', { state }) : t('lst.title.inMy');
           return t('lst.title.base', { type: carType, loc });
@@ -741,8 +662,8 @@ export default function CarListingPage() {
               </div>
               {isMarketplace && (
                 <PriceAlertButton
-                  hasFilters={!!hasFilters}
-                  filters={{ keyword:q||null, brand:brand||null, model:model||null, variant:variant||null, bodyType:bodyType||null, state:state||null, condition:condition||null, maxPrice:maxPrice||null, minYear:yearFrom||null, maxYear:yearTo||null }}
+                  hasFilters={!!hasFilters && !(bodyType?.length > 1)}
+                  filters={{ keyword:q||null, brand:brand||null, model:model||null, variant:variant||null, bodyType:bodyType?.[0]||null, state:state||null, condition:condition||null, maxPrice:maxPrice||null, minYear:yearFrom||null, maxYear:yearTo||null }}
                 />
               )}
             </div>
@@ -759,7 +680,7 @@ export default function CarListingPage() {
               <Flame size={13} color={hotDeals ? 'currentColor' : '#ea580c'}/> {t('lst.hotDeals')}
             </button>
             {BODY_TYPES.map(bt=>(
-              <button key={bt} type="button" aria-pressed={bodyType===bt} onClick={()=>setParam('body_type',bodyType===bt?'':bt)} style={chip(bodyType===bt)}>
+              <button key={bt} type="button" aria-pressed={!!bodyType?.includes(bt)} onClick={()=>setParam('body_type',toggleBodyType(bodyType,bt))} style={chip(!!bodyType?.includes(bt))}>
                 {valLabel('body', bt)}
               </button>
             ))}
@@ -907,7 +828,7 @@ export default function CarListingPage() {
                   </button>
                 )}
               </div>
-              <FiltersPanel {...filtersProps}/>
+              <FiltersPanel {...filtersProps} wide/>
               <div style={{ position:'sticky', bottom:0, background:'var(--fp-pg)', padding:'10px 0 12px', margin:'0 -2px' }}>
                 <button type="button" onClick={applyDraft} disabled={!draftDirty} className={draftDirty ? accentClass : undefined}
                   style={{ width:'100%', ...(draftDirty ? (accentFill || { background:'var(--xd-crimson)', color:'#fff', boxShadow:'var(--xd-crimson-shadow)' }) : { background:'var(--fp-row)', color:'var(--fp-muted)' }), border:'none', fontSize:'15px', fontWeight:'800', borderRadius:'14px', padding:'13px', cursor: draftDirty ? 'pointer' : 'default', fontFamily:"'Outfit',sans-serif", display:'flex', alignItems:'center', justifyContent:'center', gap:'8px' }}>
