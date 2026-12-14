@@ -1,6 +1,6 @@
 -- LISTING-RULES (owner, 2026-12-14): fixed words for the car fields buyers filter on, and the
 -- listing rules closed so every way of saving a car goes through them.
--- QUEUED: apply after midnight MYT with nobody live (CLAUDE.md "DB migrations"). ONE migration.
+-- APPLIED 2026-12-14 ~11:30 MYT on the owner's "apply it now" (nobody live). ONE migration.
 --
 -- What it does, in plain words:
 --   1. Two new columns: `condition_grade` (the dealer's Excellent / Good / Fair / Needs work,

@@ -179,7 +179,7 @@ be treated as us. Find out the expiry date first (owner) and plan the steps back
 - [ ] 6. Let it expire. Then grep the repo for `xdrive.my` and clean leftovers (copy only, no keys/routes renamed).
 Steps 2-3 ship through staging and the after-midnight release like any change.
 
-## LISTING-RULES: fixed words for car fields + listing rules closed (owner, 2026-12-14) - built, branch `claude/listing-rules-1214`, migration QUEUED
+## LISTING-RULES: fixed words for car fields + listing rules closed (owner, 2026-12-14) - built, branch `claude/listing-rules-1214`, migration APPLIED 2026-12-14
 Owner: "make auto, manual, recon, new requirements, not much variance" + "make sure every security is patched".
 - [x] One cleaner per fixed field (transmission Auto/Manual, condition used/recon/new, fuel 5 words, body 6 words):
   `src/utils/carFormOptions.js` (`norm*`), used by CarForm (edit load + spec fill), AddCarForm, the stock import and
@@ -189,11 +189,11 @@ Owner: "make auto, manual, recon, new requirements, not much variance" + "make s
 - [x] Buyer fuel filter = the form's list (had "Mild Hybrid", which no car can hold; missed "Plug-in hybrid", 12 cars).
 - [x] "Add car" is greyed with one line saying why when a solo seller is at their plan's limit (Lite + Premium Listings;
   `src/utils/listingCap.js` mirrors the DB cap, `npm run test:listingcap`; `ListingCapNote.jsx`). Not on the dealer dashboard.
-- [ ] Apply `supabase/migrations/20261214a_listing_rules.sql` after midnight with nobody live, then flip `DB_LISTING_RULES`
-  to true in `carFormOptions.js` IN THE SAME RELEASE (staging reads the production database). The migration cleans every row,
-  adds the checks, and tightens the listing review + plan limit rules (details in the file). Tested on a local Postgres copy:
-  12 scenarios + a bad status refused + over-limit refused + Undo sale still passes. After applying: `get_advisors` security,
-  re-run the value count (`select transmission, count(*) from car_listings group by 1`), and one real Add car on staging.
+- [x] Migration `20261214a` APPLIED 2026-12-14 ~11:30 MYT (owner's "apply it now", nobody live) and `DB_LISTING_RULES`
+  flipped to true on staging. Live after: transmission Auto 480 / Manual 33, condition recon 286 / new 216 / used 11,
+  2 grades moved to `condition_grade`, every check VALIDATED, `get_advisors` security: nothing new from it.
+- [ ] Owner: one real Add car on staging (seller Listings + dealer Inventory > Add car), then ship `DB_LISTING_RULES` to
+  production. Until main has it, the live dealer form does not send the grade (harmless: the DB still cleans every save).
 - [ ] Not done: the car-spec lookup has no per-seller daily limit (low risk: only signed-in sellers can call it).
 
 ## SECURITY-NOW: read every session (owner, 2026-11-26) - security first
@@ -210,8 +210,8 @@ Order agreed 2026-11-26. Details live in the items named; this is the queue.
   with a policy probe as anon. Advisor also lists: 3 SECURITY DEFINER views (`public_car_listings`, `seller_public_stats`, `public_dealer_profiles`: by design,
   they are the public read path), 2 functions with a mutable search_path (FIXED 2026-11-30, `20261130b`),
   15 tables with RLS and no policy (service-role only, intended). Needs the DDL window (00:00-09:00 MYT) and nobody live.
-- [ ] 1b. LISTING-RULES migration `20261214a` (2026-12-14): closes two gaps in how a seller's car goes live and how the plan
-  limit is counted, found in the car form audit. QUEUED, apply in the next night slot (see LISTING-RULES above).
+- [x] 1b. LISTING-RULES migration `20261214a` (2026-12-14): closes two gaps in how a seller's car goes live and how the plan
+  limit is counted, found in the car form audit. APPLIED 2026-12-14 (see LISTING-RULES above).
 - [ ] 2b. Dependabot (2026-12-09): the 1 critical was `cross-spawn` in the ad video tool (`marketing/ads/drevo-remotion`), fixed in its lockfile (7.1.2), clears on GitHub after the next release. Left: 6 high there (Remotion 4.0.540 -> 4.0.549, render one ad to check before shipping) and 1 high in the website's build tools (`tar`). The website bundle itself had no critical.
 - [ ] 3. HONEYPOT-1 tripwire (infrastructure migration `20261127a` APPLIED 2026-11-28 02:1x MYT, anon has no access; still to do: create the decoys with the two builder functions, set the env var for the web paths): decoy database objects + decoy web paths that no screen uses.
   Any touch = log + `notify_ops` alert (phone + Telegram). Alarm, NOT an IP block on the

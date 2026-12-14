@@ -47,10 +47,9 @@ export const CONDITION_COPY = {
 // vanish from the Used and Recon filters (LISTING-RULES, 2026-12-14). Column `condition_grade`.
 export const CONDITION_GRADES = ["Excellent", "Good", "Fair", "Needs work"];
 
-// The `condition_grade` column arrives with migration 20261214a (QUEUED). Until it is applied the
-// dealer form neither shows nor sends the grade, because an unknown column fails the whole save.
-// FLIP TO true IN THE SAME RELEASE AS 20261214a (staging reads the production database).
-export const DB_LISTING_RULES = false;
+// The `condition_grade` column arrived with migration 20261214a (APPLIED 2026-12-14 11:3x MYT, owner's
+// "apply it now"). With it on, the dealer form shows and sends the grade; false only hides the field.
+export const DB_LISTING_RULES = true;
 
 // ── One cleaner per fixed field (LISTING-RULES, 2026-12-14) ───────────────────────────
 // The database holds only the words above (check constraints + `normalize_listing_values`
