@@ -49,6 +49,8 @@ export default function SiteStyle() {
       .ps-pbody p { margin: 0; }
       .ps-pcar { order: -1; }
       .ps-pbody { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+      .ps-ph, .ps-pf { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+      .ps-pf { align-self: stretch; }
       .ps-pk { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ps-mute); margin-bottom: -6px; }
       .ps-pm { font-size: 22px; line-height: 1.1; font-weight: 700; color: var(--ps-ink); overflow-wrap: anywhere; }
       .ps-reb { display: flex; align-items: center; gap: 5px; color: var(--ps-ink); white-space: nowrap; }
@@ -77,7 +79,17 @@ export default function SiteStyle() {
       .ps-pcar .cfg-floor { position: absolute; left: 12%; right: 12%; bottom: 13%; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.28), rgba(0,0,0,0)); }
       /* Wide screens: the gift icons grow when there are few of them (giftSize in pageSite.js sets --gs) so the card is never empty. */
       @media (min-width: 1000px) {
-        .ps-gifts { grid-template-columns: repeat(auto-fill, minmax(calc(var(--gs, 42px) + 30px), 1fr)); gap: 16px 8px; }
+        .ps-promo-row.has-car { align-items: stretch; min-height: 440px; }
+        .ps-pbody { align-self: stretch; justify-content: space-between; gap: 22px; padding: 14px 10px 6px; }
+        .ps-pm { font-size: 40px; }
+        .ps-reb strong { font-size: 60px; }
+        .ps-reb span { font-size: 22px; }
+        .ps-reb em { font-size: 15px; }
+        .ps-pp { font-size: 17px; }
+        .ps-pt { font-size: 15.5px; }
+        .ps-gifts { grid-template-columns: repeat(auto-fill, minmax(calc(var(--gs, 42px) + 34px), 1fr)); gap: 12px; }
+        .ps-gifts--few { grid-template-columns: repeat(var(--gn, 3), minmax(0, 1fr)); }
+        .ps-gifts li { padding: 18px 8px 14px; border-radius: 14px; background: rgba(15,17,21,.045); justify-content: center; }
         .ps-gi { width: var(--gs, 42px); height: var(--gs, 42px); }
         .ps-gi svg { width: calc(var(--gs, 42px) * .52); height: calc(var(--gs, 42px) * .52); }
         .ps-gifts li { gap: 8px; font-size: clamp(11.5px, calc(var(--gs, 42px) * .19), 16px); }

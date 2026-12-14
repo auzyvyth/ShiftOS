@@ -102,19 +102,22 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
             <article className={`ps-promo-row gl-rim${photo ? ' has-car' : ''}`} key={`${p.model}-${i}`}
               aria-roledescription={n > 1 ? 'slide' : undefined} aria-label={n > 1 ? `${i + 1} of ${n}` : undefined}>
               <div className="ps-pbody">
-                {p.brand && <small className="ps-pk">{p.brand}</small>}
-                <p className="ps-pm">{p.model}</p>
-                {p.rebate ? (
-                  <p className="ps-reb"><span>RM</span><strong>{Math.round(p.rebate).toLocaleString('en-MY')}</strong><em>extra<br />rebate</em></p>
-                ) : null}
-                {p.price ? <p className="ps-pp"><small>from</small>RM {Math.round(p.price).toLocaleString('en-MY')}</p> : null}
+                <div className="ps-ph">
+                  {p.brand && <small className="ps-pk">{p.brand}</small>}
+                  <p className="ps-pm">{p.model}</p>
+                  {p.rebate ? (
+                    <p className="ps-reb"><span>RM</span><strong>{Math.round(p.rebate).toLocaleString('en-MY')}</strong><em>extra<br />rebate</em></p>
+                  ) : null}
+                  {p.price ? <p className="ps-pp"><small>from</small>RM {Math.round(p.price).toLocaleString('en-MY')}</p> : null}
+                </div>
                 {gifts.length > 0 && (
-                  <ul className="ps-gifts" aria-label="Included" style={{ '--gs': `${giftSize(gifts.length)}px` }}>
+                  <ul className={`ps-gifts${gifts.length <= 3 ? ' ps-gifts--few' : ''}`} aria-label="Included" style={{ '--gs': `${giftSize(gifts.length)}px`, '--gn': gifts.length }}>
                     {gifts.map((k) => (
                       <li key={k} title={giftLabel(k)}><span className="ps-gi"><OfferIcon name={k} size={22} /></span><span>{giftShort(k)}</span></li>
                     ))}
                   </ul>
                 )}
+                <div className="ps-pf">
                 {p.text && <p className="ps-pt">{p.text}</p>}
                 <div className="ps-end">
                   <span className="ps-pill">{left <= 3 ? <b>{untilLabel(p.until, today)}</b> : untilLabel(p.until, today)}</span>
@@ -124,6 +127,7 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
                       Ask about this
                     </a>
                   )}
+                </div>
                 </div>
               </div>
               {photo && (
