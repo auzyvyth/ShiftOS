@@ -367,3 +367,10 @@ export function withSampleSite(site, { models = [], today = myToday() } = {}) {
   if (!s.best && m.length) { out.best = m.slice(0, 2).join(', '); filled.push('best'); }
   return { site: out, filled };
 }
+
+// A new-car MODEL card = a listing made from a catalogue model, not a single unit. The advisor's own
+// listings come from the car_listings TABLE, which has no `is_model_card` column (only the public view
+// computes it), so test the two real columns. Matches the view's own rule.
+export function isModelCard(c) {
+  return !!c && !!c.new_car_model_id && !c.new_car_unit;
+}

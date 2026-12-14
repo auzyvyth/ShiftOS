@@ -1,6 +1,6 @@
 // Premium page sections: rules + cleaning. Run: npm run test:pagesite
 import { daySlots, bookDays, slotMs } from '../src/utils/pageBooking.js';
-import { flowRows, cleanSite, noteProblem, promoProblem, deliveryProblem, activePromos, untilLabel, promoLine, deliveryLine, visibleSections, SITE_SECTIONS, PROMO_MAX, lineProblem, faqProblem, rankProblem, slotLabel } from '../src/utils/pageSite.js';
+import { flowRows, cleanSite, noteProblem, promoProblem, deliveryProblem, activePromos, untilLabel, promoLine, deliveryLine, visibleSections, SITE_SECTIONS, PROMO_MAX, lineProblem, faqProblem, rankProblem, slotLabel, isModelCard } from '../src/utils/pageSite.js';
 
 let pass = 0, fail = 0;
 const is = (name, got, want) => {
@@ -132,6 +132,13 @@ is('new sections show only with content', visibleSections(cleanSite({ steps: [{ 
   is('offerSummary shows the line only when nothing else', offerSummary({ text: 'Free film' }), 'Free film');
   is('promoLine carries rebate and gifts', promoLine({ model: 'X50', rebate: 3000, gifts: ['tint'] }), 'X50 · RM 3,000 rebate · 1 gift');
 }
+
+// isModelCard: the advisor's own listings come from the table, which has no is_model_card column
+is('isModelCard: model card', isModelCard({ new_car_model_id: 'm1', new_car_unit: false }), true);
+is('isModelCard: unit flag missing', isModelCard({ new_car_model_id: 'm1' }), true);
+is('isModelCard: a single unit is not a model card', isModelCard({ new_car_model_id: 'm1', new_car_unit: true }), false);
+is('isModelCard: a used car is not', isModelCard({ new_car_model_id: null, new_car_unit: false }), false);
+is('isModelCard: null is safe', isModelCard(null), false);
 
 console.log(`pageSite: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

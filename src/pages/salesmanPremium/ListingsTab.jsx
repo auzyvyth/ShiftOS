@@ -20,7 +20,7 @@ import { ListingFormModal, tp } from "./shared";
 import { AI_FEATURES_ENABLED } from "../../utils/aiFeatureFlag";
 // OFFERS-1: the seller's offer for a new-car model card (rebate + gifts), edited in a sheet that loads when it opens.
 import { useMyOffers } from "../../hooks/useMyOffers";
-import { findOffer, offerSummary } from "../../utils/pageSite";
+import { findOffer, offerSummary, isModelCard } from "../../utils/pageSite";
 const OfferSheet = React.lazy(() => import("../../components/offers/OfferSheet"));
 
 // Lazy-load JSZip from CDN once, only when a salesman actually downloads photos.
@@ -499,7 +499,7 @@ export default function ListingsTab({
 
  {/* Offer for Drevo Deals (OFFERS-1): new-car model cards only. The line is visible on the card, so the
      seller never has to open the menu to find it. */}
- {offersOn && car.is_model_card && !isSold && !isRejected && !isPending && offerSite && (() => {
+ {offersOn && isModelCard(car) && !isSold && !isRejected && !isPending && offerSite && (() => {
  const o = findOffer(offerSite, car.model);
  return (
  <button type="button" onClick={() => setOfferCar(car)} data-tour-id="lst-offer"
@@ -571,7 +571,7 @@ export default function ListingsTab({
  <Sparkles size={13} /> {t("salesmanPremium.carActions.aiCaption")}
  </button>
  )}
- {offersOn && car.is_model_card && (
+ {offersOn && isModelCard(car) && (
  <button onClick={() => { setOfferCar(car); setActionMenuCarId(null); }} style={{ ...menuItem, whiteSpace: "nowrap" }}>
  <Tag size={13} /> {t("offers.menu")}
  </button>

@@ -10,7 +10,7 @@ import { Tag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { useMyOffers } from '../../hooks/useMyOffers';
-import { activePromos, findOffer, myToday } from '../../utils/pageSite';
+import { activePromos, findOffer, isModelCard, myToday } from '../../utils/pageSite';
 import { premiumDark as P } from '../../theme/tokens';
 
 const KEY = 'xd_offer_nudge';
@@ -30,7 +30,7 @@ export default function OfferNudge({ userId, listings, blocked }) {
   // The live new-car model cards that still have no offer. Show only when the seller has NO live offer at all.
   const missing = useMemo(() => {
     if (!site) return [];
-    const cards = (listings || []).filter((c) => c?.is_model_card && c.model && !NOT_LIVE.includes(c.status));
+    const cards = (listings || []).filter((c) => isModelCard(c) && c.model && !NOT_LIVE.includes(c.status));
     if (!cards.length || activePromos(site).length) return [];
     return cards.filter((c) => !findOffer(site, c.model));
   }, [site, listings]);
