@@ -67,14 +67,21 @@ export default function SiteStyle() {
       .ps-ask { font-size: 13px; font-weight: 600; color: var(--ps-ink); text-decoration: underline; text-underline-offset: 3px; background: none; border: none; padding: 6px 0; cursor: pointer; font-family: inherit; }
       /* The car fills the right side. A phone stacks it under the words, full width. */
       /* The car stage = the Models section's (ModelPicker .cfg-*): the car stands on a floor shadow that sits BEHIND its tyres */
-      .ps-pcar { position: relative; container-type: size; min-width: 0; overflow: hidden; width: 100%; aspect-ratio: 16 / 10; border-radius: 18px; background: radial-gradient(ellipse 75% 60% at 50% 40%, #ffffff 0%, #f1f1f3 55%, #e5e5e8 100%); }
-      .ps-pcar .cfg-fit { position: absolute; z-index: 1; left: 50%; bottom: calc(13% + 13px); translate: -50% 0; width: min(calc(78cqw * var(--car-k, 1)), calc(60cqh * var(--car-ar))); aspect-ratio: var(--car-ar); }
+      .ps-pcar { position: relative; min-width: 0; overflow: hidden; width: 100%; aspect-ratio: 16 / 10; border-radius: 18px; background: radial-gradient(ellipse 75% 60% at 50% 40%, #ffffff 0%, #f1f1f3 55%, #e5e5e8 100%); }
+      .ps-pcar .cfg-fit { position: absolute; z-index: 1; left: 50%; bottom: calc(13% + 13px); translate: -50% 0; width: min(calc(82% * var(--car-k, 1)), 94%); aspect-ratio: var(--car-ar); }
       .ps-pcar .cfg-crop { position: absolute; inset: 0; overflow: hidden; filter: drop-shadow(0 22px 24px rgba(0,0,0,.22)); }
       .ps-pcar .cfg-crop img { position: absolute; max-width: none; pointer-events: none; }
       .ps-pcar .cfg-car { position: relative; z-index: 1; width: 88%; height: 78%; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
       .ps-pcar .cfg-car img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 22px 24px rgba(0,0,0,.22)); }
       .ps-pcar .cfg-car--wait { opacity: 0; }
       .ps-pcar .cfg-floor { position: absolute; left: 12%; right: 12%; bottom: 13%; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.28), rgba(0,0,0,0)); }
+      /* Wide screens: the gift icons grow when there are few of them (giftSize in pageSite.js sets --gs) so the card is never empty. */
+      @media (min-width: 1000px) {
+        .ps-gifts { grid-template-columns: repeat(auto-fill, minmax(calc(var(--gs, 42px) + 30px), 1fr)); gap: 16px 8px; }
+        .ps-gi { width: var(--gs, 42px); height: var(--gs, 42px); }
+        .ps-gi svg { width: calc(var(--gs, 42px) * .52); height: calc(var(--gs, 42px) * .52); }
+        .ps-gifts li { gap: 8px; font-size: clamp(11.5px, calc(var(--gs, 42px) * .19), 16px); }
+      }
       @media (min-width: 760px) {
         .ps-promo-row.has-car { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; }
         .ps-pcar { order: 0; align-self: stretch; aspect-ratio: auto; min-height: 320px; }

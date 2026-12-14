@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { activePromos, promoLine, untilLabel, daysLeft, myToday, promoCar } from '../../../utils/pageSite';
+import { activePromos, promoLine, untilLabel, daysLeft, myToday, promoCar, giftSize } from '../../../utils/pageSite';
 import { OfferIcon, giftShort, giftLabel } from '../../offers/offerIcons';
 import StageCar from './StageCar';
 
@@ -109,7 +109,7 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
                 ) : null}
                 {p.price ? <p className="ps-pp"><small>from</small>RM {Math.round(p.price).toLocaleString('en-MY')}</p> : null}
                 {gifts.length > 0 && (
-                  <ul className="ps-gifts" aria-label="Included">
+                  <ul className="ps-gifts" aria-label="Included" style={{ '--gs': `${giftSize(gifts.length)}px` }}>
                     {gifts.map((k) => (
                       <li key={k} title={giftLabel(k)}><span className="ps-gi"><OfferIcon name={k} size={22} /></span><span>{giftShort(k)}</span></li>
                     ))}
@@ -128,7 +128,7 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
               </div>
               {photo && (
                 <div className="ps-pcar keep-alpha" aria-hidden="true">
-                  <StageCar key={photo} src={photo} alt="" />
+                  <StageCar key={photo} src={photo} alt="" instant />
                   <span className="cfg-floor" aria-hidden="true" />
                 </div>
               )}

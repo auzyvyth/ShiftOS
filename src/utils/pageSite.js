@@ -253,6 +253,12 @@ export const findOffer = (site, model, today = myToday()) => {
 // The seller's own model card a promo is about (case-insensitive model, and brand when the promo has one), or null.
 // The page reads the public view, which has `is_model_card`. A promo typed by hand for a model with no card has no
 // car: the board then shows its words without a picture.
+// How big a promo's gift icons are on a wide screen (owner, 2026-12-14: "2 or 3 free gifts, make the icons bigger,
+// more than that, smaller, gradually"): 84px up to 3 gifts, easing down to 40px at 10, so the card never looks empty.
+export const giftSize = (n) => {
+  const c = Math.max(0, Math.min(10, Math.floor(Number(n) || 0)));
+  return c <= 3 ? 84 : Math.round(40 + 44 * Math.pow((10 - c) / 7, 1.3));
+};
 export const promoCar = (p, cars) => {
   const m = clean(p?.model, MODEL_MAX).toLowerCase();
   if (!m) return null;
