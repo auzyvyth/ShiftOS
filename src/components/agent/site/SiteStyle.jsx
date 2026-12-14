@@ -40,7 +40,7 @@ export default function SiteStyle() {
 
       /* Promo board */
       /* The promos are slides: one card wide, they snap, the strip moves by itself (PromoBoard.jsx). */
-      .ps-promos { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding: 6px 0 46px; margin: 0 0 -30px; }
+      .ps-promos { display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; padding: 6px 0 46px; margin: 0 0 -30px; }
       .ps-promos::-webkit-scrollbar { display: none; }
       .ps-promo-row { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: center; padding: 14px 16px; border-radius: 16px; background: #fff; box-shadow: 0 1px 2px rgba(10,10,11,.05), 0 22px 46px -24px rgba(10,10,11,.30); --oi-a: var(--ap-a, #dc2626); }
       .ps-dots { position: relative; display: flex; justify-content: center; gap: 7px; margin-top: 0; }
@@ -79,6 +79,7 @@ export default function SiteStyle() {
       .ps-pcar .cfg-floor { position: absolute; left: 12%; right: 12%; bottom: 13%; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.28), rgba(0,0,0,0)); }
       /* Wide screens: the gift icons grow when there are few of them (giftSize in pageSite.js sets --gs) so the card is never empty. */
       @media (min-width: 1000px) {
+        .ps-promos { align-items: stretch; }
         .ps-promo-row.has-car { align-items: stretch; min-height: 440px; }
         .ps-pbody { align-self: stretch; justify-content: space-between; gap: 22px; padding: 14px 10px 6px; }
         .ps-pm { font-size: 40px; }
