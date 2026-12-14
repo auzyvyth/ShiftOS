@@ -6705,9 +6705,9 @@
     "cardAdd": "Tambah tawaran",
     "cardOffer": "Tawaran: {{what}}",
     "cardEnds": "Tamat {{date}}",
-    "nudgeTitle": "Nak lebih ramai pembeli jumpa?",
-    "nudgeBody": "Drevo akan lancar Drevo Deals, satu halaman untuk pembeli banding tawaran setiap penasihat bagi kereta yang sama. Masukkan rebat dan hadiah supaya tawaran ada kat situ. Seminit je.",
-    "nudgeCta": "Tambah tawaran saya",
-    "nudgeLater": "Lain kali"
+    "nudgeTitle": "Mahu lebih ramai pembeli menemui tawaran?",
+    "nudgeBody": "Drevo akan melancarkan Drevo Deals, satu halaman untuk pembeli membandingkan tawaran setiap penasihat bagi kereta yang sama. Masukkan rebat dan hadiah supaya tawaran turut disenaraikan. Proses ini mengambil masa kira-kira seminit.",
+    "nudgeCta": "Tambah tawaran",
+    "nudgeLater": "Bukan sekarang"
   }
 }

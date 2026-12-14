@@ -6700,9 +6700,9 @@
     "cardAdd": "Add an offer",
     "cardOffer": "Offer: {{what}}",
     "cardEnds": "Ends {{date}}",
-    "nudgeTitle": "Want more buyers to find you?",
-    "nudgeBody": "Drevo is launching Drevo Deals: one page where buyers compare each advisor's offer on the same car. Add your rebate and gifts so yours is on it. It takes a minute.",
-    "nudgeCta": "Add my offer",
+    "nudgeTitle": "Want more buyers to find your offers?",
+    "nudgeBody": "Drevo is launching Drevo Deals, a single page where buyers compare each advisor's offer on the same car. Add your rebate and gifts to be included. It takes about a minute.",
+    "nudgeCta": "Add an offer",
     "nudgeLater": "Not now"
   }
 }

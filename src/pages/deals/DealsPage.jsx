@@ -68,10 +68,10 @@ export default function DealsPage() {
       </Helmet>
       <MarketplaceHeader />
       <main className="dl keep-alpha">
-        {!s ? <Skeleton /> : view === "home" ? (
+        {!s ? <Skeleton /> : s.error ? <LoadError /> : view === "home" ? (
           <HomeView s={s} brands={brands} />
         ) : view === "brand" ? (
-          <BrandView s={s} brand={brand} models={models} />
+          models.length ? <BrandView s={s} brand={brand} models={models} /> : <NoBrandOffers brand={brand} />
         ) : model ? (
           <ModelView s={s} brand={brand} model={model} />
         ) : (
@@ -424,6 +424,29 @@ function NoOffers({ brand, modelSlug }) {
       <p>None of the {brand} sales advisors has posted an offer on it. You can still message the advisors who sell it.</p>
       <Link to={newModelPath(brand, modelSlug)}>See the advisors <ChevronRight size={16} /></Link>
       <Link to={dealsPath(brand)}>Other {brand} deals <ChevronRight size={16} /></Link>
+    </div>
+  );
+}
+
+// A brand nobody has posted an offer for yet: say so, never a banner over an empty grid.
+function NoBrandOffers({ brand }) {
+  return (
+    <div className="dl-wrap dl-empty">
+      <h1>No offers for {brand} yet</h1>
+      <p>None of the {brand} sales advisors has posted an offer yet. You can still browse the cars and message an advisor directly.</p>
+      <Link to={`/new-cars/${slugPart(brand)}`}>See new {brand} cars <ChevronRight size={16} /></Link>
+      <Link to="/deals">Offers on other brands <ChevronRight size={16} /></Link>
+    </div>
+  );
+}
+
+// The read failed (not the same as "no offers"): say that, and let the buyer try again.
+function LoadError() {
+  return (
+    <div className="dl-wrap dl-empty">
+      <h1>We could not load the offers</h1>
+      <p>This is on our side. Check your connection and try again.</p>
+      <a href="/deals" onClick={(e) => { e.preventDefault(); window.location.reload(); }}>Try again <ChevronRight size={16} /></a>
     </div>
   );
 }
