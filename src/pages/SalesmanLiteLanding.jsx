@@ -6,6 +6,7 @@ import { getChosenLang, normalizeLang } from "../i18n/langPrefs";
 import { Helmet } from "react-helmet";
 import { motion, useReducedMotion } from "framer-motion";
 import { supabase } from "../supabaseClient";
+import useSellerProof from "../hooks/useSellerProof";
 import { trackPageView } from "../utils/analytics";
 import {
   ArrowRight, Check, MessageCircle, Wallet, ChevronDown, Share2, ShieldCheck,
@@ -117,6 +118,7 @@ export default function SalesmanLiteLanding() {
   useEffect(() => trackPageView(supabase, "/for-salesmen", "landing_page_view"), []);
 
   const [faqAll, setFaqAll] = useState(false);
+  const proof = useSellerProof(); // SELLER-PROOF: live counts, null until loaded
   const heroRef = useRef(null);
   const pricingRef = useRef(null);
   const finalRef = useRef(null);
@@ -195,6 +197,12 @@ export default function SalesmanLiteLanding() {
                   <li key={x}><span className="sll-badge-ic"><Check size={13} /></span>{x}</li>
                 ))}
               </ul>
+              {proof && proof.sellers >= 5 && (
+                <p className="sll-proof">
+                  <strong>{proof.sellers}</strong> {s.offer.proofSellers}
+                  {proof.paying >= 2 && <> · <strong>{proof.paying}</strong> {s.offer.proofPaying}</>}
+                </p>
+              )}
             </div>
           </div>
         </section>
@@ -408,6 +416,8 @@ const CSS = `
   .sll-hero-bill { font-size: 13.5px; color: #4b5563; margin: 4px 0 0; max-width: 460px; line-height: 1.5; }
   .sll-hero-lite { font-size: 14px; font-weight: 600; color: #374151; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #d1d5db; }
   .sll-hero-lite:hover { color: #0a0a0a; text-decoration-color: #0a0a0a; }
+  .sll-proof { margin: 14px 0 0; font-size: 14px; color: #4b5563; }
+  .sll-proof strong { color: #0a0a0a; font-weight: 800; font-variant-numeric: tabular-nums; }
   .sll-badges { list-style: none; padding: 0; margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
   .sll-badges li { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; color: #1f2733; }
   .sll-badge-ic { width: 20px; height: 20px; border-radius: 50%; background: #0a0a0a; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }

@@ -57,7 +57,7 @@ export const LANG_KEY = "xd_for_salesmen_lang";
 export const CANON = "https://drevo.my/for-salesmen";
 // Bump when the copy changes: it feeds dateModified (webpageLd) and the
 // "last reviewed" line, a freshness signal search and AI answers both read.
-export const REVIEWED_ISO = "2026-12-10";
+export const REVIEWED_ISO = "2026-12-14";
 // Drevo's own example Salesman Premium page, linked so agents and crawlers can
 // see the product rather than a mock-up. Must stay an active account with cars.
 export const EXAMPLE_PAGE = { url: "https://drevo.my/s/premiummotors", path: "/s/premiummotors", label: "drevo.my/s/premiummotors" };
@@ -93,7 +93,7 @@ const EN = {
   heroEyebrow: "For car salesmen who sell on TikTok, Facebook and WhatsApp",
   heroH1Lines: ["Car loan calculator and lead CRM", "for car salesmen"],
   heroIntro:
-    "One app in three parts. A car loan calculator for your lives: the monthly over 9, 7 and 5 years for every car, deposit changed in one tap. A dashboard that says who to call today. And a lead CRM where every buyer from WhatsApp, chat and bookings lands with a stage. It replaces the Excel loan sheet and the prospect list.",
+    "Your live ends, the buyers don't. Drevo puts every buyer who chats, books or taps WhatsApp on your Drevo page into one list: who to call today, who has gone quiet. Plus a car loan calculator for your lives, the monthly over 9, 7 and 5 years for every car with the deposit changed in one tap. It replaces the Excel loan sheet and the prospect list.",
   liveCta: "Go live free",
   premiumCta: "Try Premium free for 7 days",
   liteCta: "Start free on Lite",
@@ -457,6 +457,8 @@ const EN = {
         { title: "Dashboard", line: "Who to call today, page visits and WhatsApp taps.", alt: "Premium dashboard: leads waiting for follow-up, today's bookings, lead and WhatsApp tap counts" },
         { title: "Leads", line: "Every buyer has a stage, never lost in your chats.", alt: "Lead pipeline: buyers sorted by stage, each with the car, price and a WhatsApp button" },
       ],
+      proofSellers: "salesmen use Drevo",
+      proofPaying: "pay for Premium",
       shotsNote: "Real app screens, sample data.",
       badges: ["No credit card", "No contract", "Nothing charged automatically", `Up to ${PREMIUM_CAP} cars`],
       priceKicker: "Premium",
@@ -602,7 +604,7 @@ const MS = {
   heroEyebrow: "Untuk salesman kereta yang jual di TikTok, Facebook dan WhatsApp",
   heroH1Lines: ["Kalkulator loan kereta dan CRM lead", "untuk salesman kereta"],
   heroIntro:
-    "Satu app, tiga bahagian. Kalkulator loan kereta untuk live: monthly 9, 7 dan 5 tahun untuk setiap kereta, tukar deposit dengan satu tap. Dashboard yang tunjuk siapa perlu di-call hari ni. Dan CRM lead: setiap pembeli dari WhatsApp, chat dan booking masuk dengan stage. Ganti sheet Excel kira loan dan senarai prospek anda.",
+    "Live habis, pembeli masih ada. Drevo kumpul setiap pembeli yang chat, tempah atau tap WhatsApp di page Drevo jadi satu senarai: siapa nak di-call hari ni, siapa dah senyap. Ada juga kalkulator loan kereta untuk live, ansuran bulanan 9, 7 dan 5 tahun untuk setiap kereta, deposit tukar dengan satu tap. Ganti sheet Excel kira loan dan senarai prospek.",
   liveCta: "Mula live percuma",
   premiumCta: "Cuba Premium percuma 7 hari",
   liteCta: "Mula percuma dengan Lite",
@@ -943,6 +945,8 @@ const MS = {
         { title: "Dashboard", line: "Siapa perlu di-call hari ni, lawatan page dan tap WhatsApp.", alt: "Dashboard Premium: lead yang tunggu follow-up, booking hari ini, bilangan lead dan tap WhatsApp" },
         { title: "Leads", line: "Setiap pembeli ada stage, tak hilang dalam chat.", alt: "Pipeline lead: pembeli disusun ikut stage, setiap satu dengan kereta, harga dan butang WhatsApp" },
       ],
+      proofSellers: "salesman guna Drevo",
+      proofPaying: "bayar Premium",
       shotsNote: "Skrin app sebenar, data contoh.",
       badges: ["Tak perlu kad kredit", "Tiada kontrak", "Tiada caj automatik", `Sampai ${PREMIUM_CAP} kereta`],
       priceKicker: "Premium",
