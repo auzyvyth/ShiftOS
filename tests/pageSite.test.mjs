@@ -106,6 +106,33 @@ is('rank ok', rankProblem({ m: '2026-09', n: 1 }, new Date('2026-11-26T05:00:00Z
 is('line / faq problems', [lineProblem({ t: '' }), faqProblem({ q: 'x', a: '' }), lineProblem({ t: 'ok', d: '+60 12 345 6789' })], ['Type the title.', 'Type your answer.', "Don't type a phone number here."]);
 is('new sections show only with content', visibleSections(cleanSite({ steps: [{ t: 'Test drive' }] }), { book: true }), ['steps', 'book']);
 
+// OFFERS-1: rebate + gifts on a promo, the offer sheet's check, and the gift list staying in step with the icons file.
+{
+  const { GIFT_KEYS, REBATE_MAX, offerProblem, findOffer, offerSummary } = await import('../src/utils/pageSite.js');
+  const { readFileSync } = await import('node:fs');
+  const icons = readFileSync(new URL('../src/components/offers/offerIcons.jsx', import.meta.url), 'utf8');
+  const giftBlock = icons.slice(icons.indexOf('export const GIFTS'), icons.indexOf('export const giftLabel'));
+  is('GIFT_KEYS equals the GIFTS list in offerIcons.jsx', [...giftBlock.matchAll(/key: "(\w+)"/g)].map((m) => m[1]), GIFT_KEYS);
+  const kept = cleanSite({ promos: [{ model: 'X50', brand: 'Proton', until: '2026-12-31', rebate: '3000.4', gifts: ['tint', 'tint', 'bogus', 'dashcam'], text: 'Free film' }] }).promos[0];
+  is('offer keeps rebate, brand and valid gifts once', kept, { model: 'X50', brand: 'Proton', text: 'Free film', until: '2026-12-31', rebate: 3000, gifts: ['tint', 'dashcam'] });
+  is('rebate over the cap is dropped', 'rebate' in cleanSite({ promos: [{ model: 'X50', until: '2026-12-31', rebate: REBATE_MAX + 1 }] }).promos[0], false);
+  is('negative rebate is dropped', 'rebate' in cleanSite({ promos: [{ model: 'X50', until: '2026-12-31', rebate: -5 }] }).promos[0], false);
+  is('gifts that are not an array are dropped', 'gifts' in cleanSite({ promos: [{ model: 'X50', until: '2026-12-31', gifts: 'tint' }] }).promos[0], false);
+  is('a phone number in the brand is dropped', 'brand' in cleanSite({ promos: [{ model: 'X50', brand: '0123456789', until: '2026-12-31' }] }).promos[0], false);
+  is('offer ok with a rebate only', offerProblem({ rebate: '3000', until: '2026-11-30' }, T), '');
+  is('offer ok with a gift only', offerProblem({ gifts: ['tint'], until: '2026-11-30' }, T), '');
+  is('offer with nothing in it refused', offerProblem({ until: '2026-11-30' }, T), 'Add a rebate, a gift or a line.');
+  is('offer rebate 0 refused', offerProblem({ rebate: '0', gifts: ['tint'], until: '2026-11-30' }, T).startsWith('Rebate is'), true);
+  is('offer needs an end date', offerProblem({ rebate: '500' }, T), 'Pick the last day of the promo.');
+  is('offer line with a phone number refused', offerProblem({ text: 'call 012 345 6789', until: '2026-11-30' }, T), "Don't type a phone number here.");
+  const site = cleanSite({ promos: [{ model: 'X50', until: '2026-12-01', rebate: 500 }, { model: 'X70', until: '2026-11-01' }] });
+  is('findOffer is case-insensitive', findOffer(site, ' x50 ', T)?.rebate, 500);
+  is('findOffer ignores an ended offer', findOffer(site, 'X70', T), null);
+  is('offerSummary', offerSummary({ rebate: 3000, gifts: ['tint', 'dashcam', 'fuel'] }), 'RM 3,000 rebate + 3 gifts');
+  is('offerSummary shows the line only when nothing else', offerSummary({ text: 'Free film' }), 'Free film');
+  is('promoLine carries rebate and gifts', promoLine({ model: 'X50', rebate: 3000, gifts: ['tint'] }), 'X50 · RM 3,000 rebate · 1 gift');
+}
+
 console.log(`pageSite: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
 
