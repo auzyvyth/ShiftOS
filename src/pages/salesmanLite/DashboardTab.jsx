@@ -100,6 +100,18 @@ export default function DashboardTab({
     </div>
   );
 
+  // Starting out = no buyer yet, but a seller with cars and real views is not empty (owner, 2026-12-14:
+  // a customer with 27 cars saw a bare page). Show only the two traffic tiles and the per-car list;
+  // pipeline / live-count tiles would just be zeros, so they stay hidden until a buyer arrives.
+  const hasTraffic = (Number(numbers.views) || 0) > 0 || (Number(numbers.taps) || 0) > 0;
+  const showTrafficOnly = startingOut && (listingCount || 0) > 0 && statsReady && hasTraffic;
+  const trafficTiles = showTrafficOnly && (
+    <div className="ld-stats" style={{ order: 3, minWidth: 0 }}>
+      {tile(t("salesmanLite.dash.views"), numbers.views, t("salesmanLite.dash.days30"), statsReady)}
+      {tile(t("salesmanLite.dash.tapsShort"), numbers.taps, numbers.cvr !== null && numbers.cvr !== undefined ? `${t("salesmanLite.dash.cvr")} ${numbers.cvr}%` : t("salesmanLite.dash.days30"), statsReady)}
+    </div>
+  );
+
   // ── Today's agenda (hidden when there is nothing, like before) ────────────
   const agendaRow = (key, onClick, lead, title, line, missed) => (
     <button key={key} type="button" className="ld-press" onClick={onClick}
@@ -225,7 +237,7 @@ export default function DashboardTab({
 
   // ── Per-car traffic: top 5 by conversion; every car is on the Listings tab ─
   const topCars = [...listingStats].sort((a, b) => (b.cvr ?? -1) - (a.cvr ?? -1)).slice(0, 5);
-  const cars = !startingOut && statsReady && topCars.length > 0 && (
+  const cars = (!startingOut || showTrafficOnly) && statsReady && topCars.length > 0 && (
     <section style={{ order: 6, ...card }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
         <h2 style={h2}>{t("salesmanLite.dash.myPerformance")}</h2>
@@ -317,6 +329,8 @@ export default function DashboardTab({
       {startingOut ? (
         <>
           {greeting}
+          {trafficTiles}
+          {cars}
           <p style={{ order: 9, margin: "4px 2px 0", fontSize: 13, color: P.textMuted, lineHeight: 1.55 }}>
             {t("salesmanLite.dash.startingOutNote")}
           </p>
