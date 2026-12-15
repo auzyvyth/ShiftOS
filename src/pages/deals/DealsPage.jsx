@@ -405,7 +405,7 @@ function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFul
           <div className="dl-gr">
             {gifts.slice(0, CARD_GIFTS).map((k) => <span key={k} className="dl-gi" title={giftLabel(k)}><OfferIcon name={k} size={22} /></span>)}
             {more > 0 && <span className="dl-more">+{more} more</span>}
-            {gifts.length === 0 && d.other && <span className="dl-more">{d.other.length > 34 ? `${d.other.slice(0, 33)}…` : d.other}</span>}
+            {d.other && <span className="dl-more" title={d.other} style={{ display: "inline-flex", alignItems: "center", gap: 4, minWidth: 0 }}><OfferIcon name="other" size={16} />{d.other.length > 34 ? `${d.other.slice(0, 33)}…` : d.other}</span>}
           </div>
         )}
         <div className="dl-meta"><span><Clock size={15} strokeWidth={1.8} /> Offer ends {fmtDate(d.until)}</span>{left && <b>{left}</b>}</div>

@@ -121,7 +121,7 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
                   </ul>
                 )}
                 <div className="ps-pf">
-                {p.text && <p className="ps-pt">{p.text}</p>}
+                {p.text && <p className="ps-pt" style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}><span style={{ flexShrink: 0 }}><OfferIcon name="other" size={16} /></span><span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{p.text}</span></p>}
                 <div className="ps-end">
                   <span className="ps-pill">{left <= 3 ? <b>{untilLabel(p.until, today, i18n.language)}</b> : untilLabel(p.until, today, i18n.language)}</span>
                   {hasWa && (

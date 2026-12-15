@@ -16,7 +16,7 @@ import { supabase } from '../../supabaseClient';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { useMyOffers, refreshOffers } from '../../hooks/useMyOffers';
 import { cdnImg } from '../../utils/img';
-import { GIFTS, giftLabel } from './offerIcons';
+import { GIFTS, giftLabel, OfferIcon } from './offerIcons';
 import { defaultOfferUntil as defaultUntil, cleanSite, activePromos, findOffer, isModelCard, myToday, offerProblem, siteErrorText, PROMO_MAX, PROMO_DAYS_MAX, REBATE_MAX, TEXT_MAX } from '../../utils/pageSite';
 import { premiumDark as P } from '../../theme/tokens';
 
@@ -191,7 +191,7 @@ export default function OfferWizard({ userId, listings, blocked }) {
                 </div>
               </div>
               <div>
-                <p style={lab}>{t('offers.otherLabel')}</p>
+                <p style={{ ...lab, display: 'flex', alignItems: 'center', gap: 6 }}><OfferIcon name="other" size={16} />{t('offers.otherLabel')}</p>
                 <input aria-label={t('offers.otherLabel')} placeholder={t('offers.otherPh')} maxLength={TEXT_MAX} value={form.text} onChange={(e) => set({ text: e.target.value })} style={field} />
               </div>
               <div style={{ display: 'grid', gap: 8, position: 'sticky', bottom: -22, margin: '0 -22px', padding: '12px 22px 4px', background: `linear-gradient(180deg, rgba(17,19,24,0) 0%, ${P.card} 12%)` }}>
