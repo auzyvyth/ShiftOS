@@ -14,7 +14,8 @@ export const BRANDS = [
   'Bentley','Rolls Royce','Alfa Romeo',
 ];
 // Brands surfaced in the filter <select> dropdowns (curated, common-first).
-export const BRAND_OPTIONS = ['Perodua','Proton','Honda','Toyota','Mazda','BMW','Mercedes-Benz','Hyundai','Nissan','Mitsubishi','Kia','Volvo','Lexus','Subaru','Volkswagen','Audi','Suzuki','Daihatsu'];
+// Porsche, MINI and Land Rover added 2026-12-14: 7 live cars of those brands could not be picked here.
+export const BRAND_OPTIONS = ['Perodua','Proton','Honda','Toyota','Mazda','BMW','Mercedes-Benz','Hyundai','Nissan','Mitsubishi','Kia','Volvo','Lexus','Subaru','Volkswagen','Audi','Porsche','MINI','Land Rover','Suzuki','Daihatsu'];
 export const BODY_TYPES = ['Sedan','SUV','MPV','Hatchback','Coupe','Pickup'];
 export const TRANSMISSIONS = ['Auto','Manual'];
 export const FINANCING_TYPES = [
@@ -87,6 +88,15 @@ export function dedupe(arr) {
 
 export function sanitizeBrand(val)       { return BRANDS.includes(val) ? val : null; }
 export function sanitizeBodyType(val)    { return BODY_TYPES.includes(val) ? val : null; }
+// Several body types in one link (`body_type=SUV,MPV`, the filter sheet's multi-pick). Unknown
+// names are dropped, repeats too, and the result is in BODY_TYPES order so one search has one link.
+// Returns null when nothing valid is left, so `!bodyTypes` still means "no body type filter".
+export function sanitizeBodyTypes(val) {
+  if (!val || typeof val !== 'string') return null;
+  const asked = val.split(',').map((s) => s.trim());
+  const out = BODY_TYPES.filter((b) => asked.includes(b));
+  return out.length ? out : null;
+}
 export function sanitizeTransmission(val){ return TRANSMISSIONS.includes(val) ? val : null; }
 export function sanitizeFinancing(val)   { return FINANCING_TYPES.map(f => f.value).includes(val) ? val : null; }
 export function sanitizeState(val)       { return MY_STATES.includes(val) ? val : null; }

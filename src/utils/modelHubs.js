@@ -86,11 +86,12 @@ function conditionCounts(live) {
 }
 
 // One line per year for copy: "2024: RM 274,000 to RM 287,000 (4 cars, 3,000 to 17,612 km)".
-export function yearLine(y) {
-  const price = y.minPrice == null ? "contact the seller for the price" : span(y.minPrice, y.maxPrice, rm);
+export function yearLine(y, lang = "en") {
+  const ms = lang === "ms";
+  const price = y.minPrice == null ? (ms ? "hubungi penjual untuk harga" : "contact the seller for the price") : span(y.minPrice, y.maxPrice, rm);
   const n = (v) => Math.round(v).toLocaleString("en-MY");
   const kms = y.minKm == null ? "" : `, ${span(y.minKm, y.maxKm, n)} km`;
-  return `${y.year}: ${price} (${y.count} ${y.count === 1 ? "car" : "cars"}${kms})`;
+  return `${y.year}: ${price} (${ms ? `${y.count} kereta` : `${y.count} ${y.count === 1 ? "car" : "cars"}`}${kms})`;
 }
 
 function summarise(rows) {
@@ -164,14 +165,15 @@ export function findHub(hubs, brandSlug, modelSlug) {
   return { brand, model };
 }
 
-function listStates(states) {
+function listStates(states, lang = "en") {
   if (!states.length) return "Malaysia";
   if (states.length <= 3) return states.join(", ");
-  return `${states.slice(0, 3).join(", ")} and ${states.length - 3} more`;
+  return `${states.slice(0, 3).join(", ")} ${lang === "ms" ? "dan" : "and"} ${states.length - 3} ${lang === "ms" ? "lagi" : "more"}`;
 }
 
 // Page copy for a hub. `brand` is a buildHubs() brand entry; `model` optional.
-export function hubCopy(brand, model) {
+export function hubCopy(brand, model, lang = "ms") {
+  if (lang === "ms") return hubCopyMs(brand, model);
   if (!brand) {
     return {
       title: "Used Cars for Sale in Malaysia by Brand & Model | Drevo",
@@ -236,9 +238,49 @@ export function hubCopy(brand, model) {
   };
 }
 
+// Malay first (I18N-7): the same facts as hubCopy "en", in Malay. Numbers come from the rows only.
+function hubCopyMs(brand, model) {
+  if (!brand) {
+    return {
+      title: "Kereta Terpakai Dijual di Malaysia ikut Jenama & Model | Drevo",
+      description: "Layari kereta terpakai dan recon dijual di Drevo ikut jenama dan model. Banding harga mintaan dan hubungi penjual terus. Used cars for sale in Malaysia.",
+      h1: "Kereta terpakai ikut jenama dan model",
+      listName: "Jenama dan model",
+      intro: "Setiap jenama dan model yang ada kereta dijual di Drevo sekarang.",
+      faqs: [],
+    };
+  }
+  const h = model || brand;
+  const name = model ? `${brand.brand} ${model.model}` : brand.brand;
+  const price = h.minPrice == null ? "" : h.minPrice === h.maxPrice ? ` pada ${rm(h.minPrice)}` : ` dari ${rm(h.minPrice)} hingga ${rm(h.maxPrice)}`;
+  const yearsTxt = h.minYear == null ? "" : h.minYear === h.maxYear ? `${h.minYear}` : `${h.minYear}–${h.maxYear}`;
+  const states = listStates(h.states, "ms");
+  const faqs = [
+    { q: `Berapa harga ${name} terpakai di Drevo?`,
+      a: `${h.count} ${name} terpakai disenaraikan di Drevo sekarang${price}${h.avgPrice && h.count > 1 ? `, purata ${rm(h.avgPrice)}` : ""}. Ini harga mintaan yang ditetapkan setiap penjual, jadi sahkan harga akhir dengan penjual.` },
+  ];
+  if (yearsTxt) faqs.push({ q: `Tahun mana ${name} yang dijual?`, a: `Senarai di Drevo merangkumi model ${name} tahun ${yearsTxt}.` });
+  if (model && h.byYear.length > 1) faqs.push({ q: `Berapa harga ${name} terpakai ikut tahun model?`, a: `Harga mintaan di Drevo sekarang: ${h.byYear.map((y) => yearLine(y, "ms")).join("; ")}.` });
+  const conds = Object.entries(h.conditions).sort((a, b) => b[1] - a[1]);
+  const CM = { used: "terpakai", recon: "recon", new: "baharu" };
+  if (conds.length) faqs.push({ q: `Adakah ${name} ini recon atau terpakai?`, a: `Daripada ${h.count} yang disenaraikan, ${conds.map(([c, n]) => `${n} ${CM[c] || c}`).join(", ")}, seperti yang dinyatakan setiap penjual. Minta laporan lelongan atau rekod servis daripada penjual sebelum bayar deposit.` });
+  faqs.push({ q: `Di mana ${name} dijual?`, a: `Kereta disenaraikan di ${states}.` });
+  if (!model && brand.models.length) faqs.push({ q: `Model ${brand.brand} apa yang dijual di Drevo?`, a: brand.models.map((m) => `${m.model} (${m.count})`).join(", ") + "." });
+  if (h.sold > 0) faqs.push({ q: `Pernahkah ${name} dijual melalui Drevo?`, a: `Pernah. ${h.sold} ${name} telah dijual melalui Drevo.` });
+  const recon = (h.conditions.recon || 0) > 0 ? " & Recon" : "";
+  return {
+    title: `${name} Terpakai${recon} Dijual di Malaysia | Drevo`,
+    description: `${h.count} ${name} terpakai${recon ? " dan recon" : ""} dijual di Malaysia${price}${yearsTxt ? `, ${yearsTxt}` : ""}. ${name} terpakai dijual di ${states}. Banding harga mintaan dan hubungi penjual terus di Drevo.`,
+    h1: `${name} terpakai${recon} dijual di Malaysia`,
+    listName: `Senarai ${name}`,
+    intro: `${h.count} kereta ${name} dijual di Drevo${price}${yearsTxt ? ` (${yearsTxt})` : ""}, di ${states}.`,
+    faqs,
+  };
+}
+
 // Breadcrumb trail: [{ name, path }]
-export function hubCrumbs(brand, model) {
-  const c = [{ name: "Home", path: "/" }, { name: "Used cars", path: HUB_BASE }];
+export function hubCrumbs(brand, model, lang = "en") {
+  const c = lang === "ms" ? [{ name: "Laman utama", path: "/" }, { name: "Kereta terpakai", path: HUB_BASE }] : [{ name: "Home", path: "/" }, { name: "Used cars", path: HUB_BASE }];
   if (brand) c.push({ name: brand.brand, path: brand.path });
   if (model) c.push({ name: model.model, path: model.path });
   return c;

@@ -11,18 +11,18 @@ assert.equal(modelDisplayName("Honda", "City"), "Honda City");
 assert.equal(aliasOf("Jaecoo", "J7"), null);
 assert.equal(aliasOf("Honda", "Omoda C9"), null);
 
-const c9 = newModelCopy("Jaecoo", "Omoda C9", rows);
+const c9 = newModelCopy("Jaecoo", "Omoda C9", rows, "en");
 assert.equal(c9.title, "New Omoda C9 price in Malaysia | Drevo");
 assert.equal(c9.h1, "New Omoda C9");
 assert.ok(c9.intro.startsWith("Omoda and Jaecoo are sold together in Malaysia (Omoda | Jaecoo)."));
 assert.ok(c9.description.includes("RM"));
 
-const j7 = newModelCopy("Jaecoo", "J7", rows);
+const j7 = newModelCopy("Jaecoo", "J7", rows, "en");
 assert.equal(j7.title, "New Jaecoo J7 price in Malaysia | Drevo");
 assert.ok(!j7.intro.includes("Omoda"));
 
 // Other brands are unchanged.
-assert.equal(newModelCopy("Honda", "City", rows).title, "New Honda City price in Malaysia | Drevo");
+assert.equal(newModelCopy("Honda", "City", rows, "en").title, "New Honda City price in Malaysia | Drevo");
 // The leaf on the banner: electrified models only, read from the spec sheet.
 assert.equal(ecoKind({ battery_kwh: 60, range_km: 410 }), "EV");
 assert.equal(ecoKind({ range_km: 345 }), "EV");
@@ -31,3 +31,6 @@ assert.equal(ecoKind({ engine: "1.5L 4-cyl", ev_range_km: 83, battery_kwh: 18.4 
 assert.equal(ecoKind({ engine: "1.3L 4-cyl", power_ps: 95 }), null);
 assert.equal(ecoKind(null), null);
 console.log("newCarCopy ok");
+
+assert.equal(newModelCopy("Honda", "City", rows).title, "Harga Honda City Baharu di Malaysia | Drevo");
+assert.ok(newModelCopy("Jaecoo", "Omoda C9", rows).intro.startsWith("Omoda dan Jaecoo dijual bersama"));

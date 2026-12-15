@@ -11,12 +11,16 @@ import { useMarketplaceTracking } from "../hooks/useMarketplaceTracking";
 import { SITE_URL } from "../config/site";
 import { brandFromSlug, NEW_CAR_BRANDS } from "../utils/newCars";
 import { rmLoan, loanPath } from "../utils/brandLoan";
+import { useTranslation } from "react-i18next";
+import { carSeoLang } from "../config/carSeoCopy";
 import { hubPath, hubModels, hubGroups, hubFaqs, hubCopy, hubJsonLd } from "../utils/brandHub";
 
 // BRAND-HUB: /new-cars/:brand. All words and numbers come from src/utils/brandHub.js
 // (shared with api/og.js). Photos are ours: new_car_model_media.
 export default function BrandHubPage() {
   useMarketplaceTracking();
+  const { t, i18n } = useTranslation();
+  const lang = carSeoLang(i18n.language) === "ms" ? "ms" : "en";
   const { brand: bSlug } = useParams();
   const brand = brandFromSlug(bSlug);
   const [rows, setRows] = useState(null);
@@ -42,9 +46,9 @@ export default function BrandHubPage() {
   }, [brand]);
 
   const models = useMemo(() => (brand && rows ? hubModels(brand, rows, media) : []), [brand, rows, media]);
-  const groups = useMemo(() => hubGroups(brand, models), [brand, models]);
-  const faqs = useMemo(() => hubFaqs(brand, models), [brand, models]);
-  const copy = useMemo(() => (models.length ? hubCopy(brand, models) : null), [brand, models]);
+  const groups = useMemo(() => hubGroups(brand, models, lang), [brand, models, lang]);
+  const faqs = useMemo(() => hubFaqs(brand, models, new Date(), lang), [brand, models, lang]);
+  const copy = useMemo(() => (models.length ? hubCopy(brand, models, new Date(), lang) : null), [brand, models, lang]);
 
   if (!brand || isSubdomain()) return <NotFoundPage />;
   if (rows && !models.length) return <NotFoundPage />;
@@ -56,7 +60,9 @@ export default function BrandHubPage() {
           <title>{copy.title}</title>
           <meta name="description" content={copy.description} />
           <link rel="canonical" href={`${SITE_URL}${hubPath(brand)}`} />
-          {hubJsonLd(brand, models, faqs, SITE_URL).map((o, i) => (
+          <html lang={lang} />
+          <meta property="og:locale" content={lang === "ms" ? "ms_MY" : "en_MY"} />
+          {hubJsonLd(brand, models, faqs, SITE_URL, lang).map((o, i) => (
             <script key={i} type="application/ld+json">{JSON.stringify(o)}</script>
           ))}
         </Helmet>
@@ -65,26 +71,26 @@ export default function BrandHubPage() {
       <MarketplaceHeader />
       <main className="bh">
         <div className="bh-wrap">
-          <p className="bh-crumb"><Link to="/">Drevo</Link> <ChevronRight size={12} /> <b>New {brand}</b></p>
-          <h1 className="bh-h1">{copy ? copy.h1 : `New ${brand} price in Malaysia`}</h1>
+          <p className="bh-crumb"><Link to="/">Drevo</Link> <ChevronRight size={12} /> <b>{t("bh.crumbNew", { brand })}</b></p>
+          <h1 className="bh-h1">{copy ? copy.h1 : t("bh.fallbackH1", { brand })}</h1>
           {copy && <p className="bh-lead">{copy.intro}</p>}
-          {failed && <p className="bh-msg">Couldn't load the models right now. Please refresh to try again.</p>}
-          {!rows && !failed && <p className="bh-msg">Loading...</p>}
+          {failed && <p className="bh-msg">{t("bh.loadFail")}</p>}
+          {!rows && !failed && <p className="bh-msg">{t("bh.loading")}</p>}
 
           {models.length > 0 && (
             <>
-              <h2 className="bh-h2">All {brand} models</h2>
+              <h2 className="bh-h2">{t("bh.all", { brand })}</h2>
               <ul className="bh-grid">
                 {models.map((m) => <ModelCard key={m.model} m={m} />)}
               </ul>
-              <p className="bh-note">Prices are official, for Peninsular Malaysia, on the road without insurance. Sabah, Sarawak, Labuan and Langkawi are shown on each model page.</p>
+              <p className="bh-note">{t("bh.note")}</p>
 
               {groups.map((g) => (
                 <section key={g.key} className="bh-sec">
                   <h2 className="bh-h2">{g.h2}</h2>
                   <p className="bh-p">{g.text}</p>
                   <ul className="bh-links">
-                    {g.ms.map((m) => <li key={m.model}><Link to={m.path}>{m.name}</Link> <span>from {rmLoan(m.from)}</span></li>)}
+                    {g.ms.map((m) => <li key={m.model}><Link to={m.path}>{m.name}</Link> <span>{t("bh.from", { price: rmLoan(m.from) })}</span></li>)}
                   </ul>
                 </section>
               ))}
@@ -96,16 +102,16 @@ export default function BrandHubPage() {
               </section>
 
               <section className="bh-sec">
-                <h2 className="bh-h2">{brand} questions</h2>
+                <h2 className="bh-h2">{t("bh.questions", { brand })}</h2>
                 {faqs.map((f) => (
                   <details key={f.q} className="bh-faq"><summary>{f.q}</summary><p>{f.a}</p></details>
                 ))}
               </section>
 
-              <nav className="bh-sec" aria-label="Other brands">
-                <h2 className="bh-h2">Other new car brands</h2>
+              <nav className="bh-sec" aria-label={t("bh.othersAria")}>
+                <h2 className="bh-h2">{t("bh.others")}</h2>
                 <ul className="bh-links">
-                  {NEW_CAR_BRANDS.filter((b) => b !== brand).map((b) => <li key={b}><Link to={hubPath(b)}>New {b}</Link></li>)}
+                  {NEW_CAR_BRANDS.filter((b) => b !== brand).map((b) => <li key={b}><Link to={hubPath(b)}>{t("bh.newB", { brand: b })}</Link></li>)}
                 </ul>
               </nav>
             </>
@@ -118,6 +124,7 @@ export default function BrandHubPage() {
 }
 
 function ModelCard({ m }) {
+  const { t } = useTranslation();
   return (
     <li className="bh-card">
       <Link to={m.path} className="bh-card-a">
@@ -125,8 +132,8 @@ function ModelCard({ m }) {
           {m.photo ? <img src={m.photo} alt={m.name} loading="lazy" width="400" height="225" /> : <span className="bh-noimg" aria-hidden="true" />}
         </span>
         <span className="bh-name">{m.name}</span>
-        <span className="bh-price">from {rmLoan(m.from)}</span>
-        <span className="bh-meta">{m.nVariants} {m.nVariants === 1 ? "variant" : "variants"}{m.fuels.length ? ` · ${m.fuels.join(" / ")}` : ""}{m.seats ? ` · ${m.seats} seats` : ""}</span>
+        <span className="bh-price">{t("bh.from", { price: rmLoan(m.from) })}</span>
+        <span className="bh-meta">{t("bh.variants", { count: m.nVariants })}{m.fuels.length ? ` · ${m.fuels.join(" / ")}` : ""}{m.seats ? ` · ${t("bh.seats", { n: m.seats })}` : ""}</span>
       </Link>
     </li>
   );

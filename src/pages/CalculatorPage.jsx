@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useMarketplaceTracking } from '../hooks/useMarketplaceTracking';
 import { Helmet } from 'react-helmet';
-import { CALC_META } from '../config/calculatorCopy';
+import { calcMeta } from '../config/calculatorCopy';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import MarketplaceHeader from '@/components/MarketplaceHeader';
@@ -18,7 +18,8 @@ const CalculatorPage = () => {
   const [initialPrice,   setInitialPrice]   = useState(85000);
   const [engineCcParam,  setEngineCcParam]  = useState(null);
   const [bodyTypeParam,  setBodyTypeParam]  = useState(null);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const meta = calcMeta(i18n.language);
   const sub = isSubdomain(); // subdomain storefront = dark theme
   // On a dealer subdomain, quotations should be branded to that dealer; on the
   // root public page there is no seller yet, so the PDF falls back to Drevo.my
@@ -37,8 +38,11 @@ const CalculatorPage = () => {
   return (
     <>
       <Helmet>
-        <title>{CALC_META.title}</title>
-        <meta name="description" content={CALC_META.description} />
+        <html lang={calcMeta(i18n.language) === calcMeta('en') ? 'en' : 'ms'} />
+        <title>{meta.title}</title>
+        <meta name="description" content={meta.description} />
+        <meta property="og:title" content={meta.title} />
+        <meta property="og:description" content={meta.description} />
         <link rel="canonical" href="https://drevo.my/calculator" />
       </Helmet>
 

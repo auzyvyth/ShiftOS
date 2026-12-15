@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
 
 // "How buying works" (PAGE-SITE 3): the seller's OWN stops from first visit to handover
 // (page_site.steps). One row of numbered stops; tapping one opens what happens there.
 // No promise is added by Drevo: the words are the seller's, and the page says the bank decides.
 export default function StepsBlock({ steps, firstName }) {
+  const { t } = useTranslation();
   const list = steps || [];
   const [at, setAt] = useState(0);
   // The booking form can sit above or below (the seller orders the sections), so the last stop's
@@ -19,15 +21,15 @@ export default function StepsBlock({ steps, firstName }) {
   const s = list[Math.min(at, list.length - 1)];
   const n = list.length;
   return (
-    <section className="ps sb" id="ap-steps" aria-label="How buying works">
+    <section className="ps sb" id="ap-steps" aria-label={t('ap.steps.aria')}>
       <div className="ps-head">
         <div>
-          <p className="sb-eb">How buying works</p>
-          <h2>{n} {n === 1 ? 'stop' : 'stops'}, <span>one person to call</span></h2>
-          <p>Tap each stop to see what happens, from the test drive to the day you drive home.</p>
+          <p className="sb-eb">{t('ap.steps.aria')}</p>
+          <h2>{t('ap.steps.h', { count: n })}, <span>{t('ap.steps.hSpan')}</span></h2>
+          <p>{t('ap.steps.sub')}</p>
         </div>
       </div>
-      <div className="sb-rail" role="tablist" aria-label="Buying steps">
+      <div className="sb-rail" role="tablist" aria-label={t('ap.steps.rail')}>
         {list.map((x, i) => (
           <button key={i} type="button" role="tab" id={`sb-t${i}`} aria-controls="sb-panel" aria-selected={i === at} onClick={() => setAt(i)}>
             <em>{String(i + 1).padStart(2, '0')}</em>
@@ -36,17 +38,17 @@ export default function StepsBlock({ steps, firstName }) {
         ))}
       </div>
       <div className="sb-panel" id="sb-panel" role="tabpanel" aria-labelledby={`sb-t${at}`}>
-        <p className="sb-k">Stop {at + 1} of {n}</p>
+        <p className="sb-k">{t('ap.steps.k', { at: at + 1, n })}</p>
         <h3>{s.t}</h3>
         {s.d && <p className="sb-d">{s.d}</p>}
         <div className="sb-nav">
-          <button type="button" disabled={at === 0} onClick={() => setAt(at - 1)}>Back</button>
+          <button type="button" disabled={at === 0} onClick={() => setAt(at - 1)}>{t('ap.back')}</button>
           {at >= n - 1 && hasBook
-            ? <button type="button" onClick={goBook}>Book now</button>
-            : <button type="button" disabled={at >= n - 1} onClick={() => setAt(at + 1)}>Next stop</button>}
+            ? <button type="button" onClick={goBook}>{t('ap.steps.bookNow')}</button>
+            : <button type="button" disabled={at >= n - 1} onClick={() => setAt(at + 1)}>{t('ap.steps.next')}</button>}
         </div>
       </div>
-      <p className="ps-fine">{firstName}'s own process. Loan approval is always the bank's decision.</p>
+      <p className="ps-fine">{t('ap.steps.fine', { name: firstName })}</p>
       <style>{`
         .sb-eb { margin: 0 0 8px; font-family: var(--wide, inherit); font-size: 10.5px; font-weight: 400; letter-spacing: .16em; text-transform: uppercase; color: var(--t3, #6b7280); }
         .sb-rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(112px, 1fr); gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 12px; padding-bottom: 2px; }

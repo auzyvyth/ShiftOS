@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 // and useLanguageAccountSync copies it to the account.
 export default function LanguageToggle({ className = "", onChange }) {
   const { i18n } = useTranslation();
-  const current = (i18n.resolvedLanguage || i18n.language || "ms").toLowerCase().startsWith("en") ? "en" : "ms";
+  const current = (i18n.language || i18n.resolvedLanguage || "ms").toLowerCase().startsWith("en") ? "en" : "ms";
   const pick = (lng) => {
     if (lng === current) return;
     i18n.changeLanguage(lng);

@@ -26,6 +26,8 @@ import { SECTION_VERSIONS, AVAILABLE_VERSIONS, SECTION_FALLBACK } from "../compo
 import { cleanLayout, fromDraftParam, cleanFont, draftFont, fontCss, fontSheet, cleanOptions, draftOptions, sectionOn } from "../utils/storefrontLayout";
 import { themeOf, draftTheme, themeCss } from "../utils/storefrontTheme";
 import { chosenPageColor, PAGE_COLOR_DEFAULT } from "../utils/pageAccent";
+import { useTranslation } from "react-i18next";
+import { listingSeoCopy, listingSeoLang } from "../config/listingSeoCopy";
 import { accentTheme } from "../utils/liveAccent";
 import { STOREFRONT_CAR_FIELDS } from "../utils/storefrontStock";
 import { OG_IMAGES } from "../config/ogImages";
@@ -44,6 +46,9 @@ const isHotDeal = (c) => {
 
 // ── HomePage ──────────────────────────────────────────────────────────────────
 const HomePage = () => {
+  const { t, i18n } = useTranslation();
+  const seoLang = listingSeoLang(i18n.language);
+  const seo = listingSeoCopy(seoLang);
   const { siteName, profile } = useSiteProfile();
   const { tenant, loading: tenantLoading, error: tenantError } = useTenant();
   const [tradeInOpen, setTradeInOpen] = useState(false);
@@ -251,10 +256,11 @@ const HomePage = () => {
           rel="preconnect"
           href="https://lemdkdizdlcirhbzqlos.supabase.co"
         />
+        <html lang={seoLang} />
         <title>
           {profile
-            ? `${profile.site_name || profile.dealership} — Used Cars in Malaysia`
-            : "Drevo — Used & Recon Cars for Sale in Malaysia"}
+            ? seo.dealer.title(profile.site_name || profile.dealership)
+            : t("sf.titleDefault")}
         </title>
         <meta
           name="robots"
@@ -264,16 +270,16 @@ const HomePage = () => {
           name="description"
           content={
             profile
-              ? `Browse used cars from ${profile.site_name || profile.dealership}. Find your perfect car today.`
-              : "Used, recon and new cars for sale in Malaysia, with asking prices, photos and seller details from local dealers and agents on Drevo."
+              ? seo.dealer.desc(profile.site_name || profile.dealership)
+              : seo.pages["/"].desc
           }
         />
         <meta
           property="og:title"
           content={
             profile
-              ? `${profile.site_name || profile.dealership} — Used Cars`
-              : "Drevo — Used & Recon Cars for Sale in Malaysia"
+              ? seo.dealer.title(profile.site_name || profile.dealership)
+              : t("sf.titleDefault")
           }
         />
         <meta

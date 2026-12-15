@@ -1,6 +1,6 @@
 // Premium page sections: rules + cleaning. Run: npm run test:pagesite
 import { daySlots, bookDays, slotMs } from '../src/utils/pageBooking.js';
-import { flowRows, cleanSite, noteProblem, promoProblem, deliveryProblem, activePromos, untilLabel, promoLine, deliveryLine, visibleSections, SITE_SECTIONS, PROMO_MAX, lineProblem, faqProblem, rankProblem, slotLabel, isModelCard } from '../src/utils/pageSite.js';
+import { flowRows, cleanSite, noteProblem, promoProblem, deliveryProblem, activePromos, untilLabel, promoLine, deliveryLine, visibleSections, SITE_SECTIONS, PROMO_MAX, lineProblem, faqProblem, rankProblem, slotLabel, isModelCard, defaultOfferUntil, PROMO_DAYS_MAX, DB_PROMO_CAP_40 } from '../src/utils/pageSite.js';
 
 let pass = 0, fail = 0;
 const is = (name, got, want) => {
@@ -140,6 +140,46 @@ is('isModelCard: a single unit is not a model card', isModelCard({ new_car_model
 is('isModelCard: a used car is not', isModelCard({ new_car_model_id: null, new_car_unit: false }), false);
 is('isModelCard: null is safe', isModelCard(null), false);
 
+{
+  // The promo board's picture: the seller's own model card for that model (brand too when the promo names one).
+  const { promoCar } = await import('../src/utils/pageSite.js');
+  const cars = [
+    { id: 'a', brand: 'Perodua', model: 'Myvi', is_model_card: true, images: ['https://x/myvi.webp'] },
+    { id: 'b', brand: 'Perodua', model: 'Axia', is_model_card: false, images: ['https://x/axia.jpg'] },
+    { id: 'c', brand: 'Proton', model: 'Saga', is_model_card: true, images: [] },
+  ];
+  is('promoCar: matches the card, any case', promoCar({ model: ' myvi ' }, cars)?.id, 'a');
+  is('promoCar: brand must agree', promoCar({ model: 'Myvi', brand: 'Proton' }, cars), null);
+  is('promoCar: a used car is never the picture', promoCar({ model: 'Axia' }, cars), null);
+  is('promoCar: a card with no photo gives none', promoCar({ model: 'Saga' }, cars), null);
+  is('promoCar: no cars is safe', promoCar({ model: 'Myvi' }, undefined), null);
+}
+
+// giftSize: big for 1-3 gifts, then smaller step by step, never below 40 or above 84
+{
+  const { giftSize } = await import('../src/utils/pageSite.js');
+  const sizes = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 25].map(giftSize);
+  is('giftSize: 1-3 gifts are the biggest', [sizes[1], sizes[2], sizes[3]], [84, 84, 84]);
+  is('giftSize: shrinks every step from 3 to 10', sizes.slice(3, 11).every((v, k, a) => k === 0 || v < a[k - 1]), true);
+  is('giftSize: floor is 40', [sizes[10], sizes[11]], [40, 40]);
+}
+
+// BRAND-DEALS-WIZARD: the pre-filled end date is the month end, or next month's when under 7 days remain, never past the limit.
+is('wizard date mid month', defaultOfferUntil('2026-12-15'), '2026-12-31');
+is('wizard date near month end', defaultOfferUntil('2026-12-25'), '2027-01-31');
+is('wizard date feb', defaultOfferUntil('2026-02-01'), '2026-02-28');
+is('wizard date leap feb', defaultOfferUntil('2028-02-10'), '2028-02-29');
+for (const d of ['2026-12-31', '2026-01-30', '2026-06-24']) {
+  const u = defaultOfferUntil(d);
+  is('wizard date inside limit ' + d, u >= d && (Date.parse(u) - Date.parse(d)) / 86400000 <= PROMO_DAYS_MAX, true);
+}
+import { readFileSync } from 'node:fs';
+{
+  const mig = (n) => (readFileSync(new URL(`../supabase/migrations/${n}`, import.meta.url), 'utf8').match(/jsonb_array_length\(p->'promos'\) > (\d+)/) || [])[1];
+  is('promo cap: closed gate = applied SQL (12)', Number(mig('20261214b_page_site_offers.sql')), 12);
+  is('promo cap: queued SQL = 40', Number(mig('20261215a_promo_cap_40.sql')), 40);
+  is('promo cap: gate matches PROMO_MAX', PROMO_MAX, DB_PROMO_CAP_40 ? 40 : 12);
+}
 console.log(`pageSite: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
 
@@ -150,3 +190,4 @@ process.exit(fail ? 1 : 0);
   assert.ok(!("mode" in cleanSite({ mode: "light" })) && !("mode" in cleanSite({ mode: "neon" })) && !("mode" in cleanSite(null)));
   console.log("pageSite mode ok");
 }
+

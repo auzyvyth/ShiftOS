@@ -6,6 +6,7 @@
 // phone. Address and hours show here only when the Visit us section is off (ctx.visitOn), so the
 // page never says them twice. Keeps id="contact" (header links scroll to it).
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { MessageCircle, ArrowRight, Phone, Mail, MapPin, Clock, Facebook, Instagram, Music2 } from "lucide-react";
 import { supabase } from "../../../supabaseClient";
 import { buildWaUrl } from "../../../hooks/useCTAContext";
@@ -42,6 +43,7 @@ function logHomeEnquiry(tenant) {
 
 
 export default function ContactPanel({ tenant, siteName, carsBase, ctaCtx, onTradeIn, onLoanCheck, visitOn }) {
+  const { t } = useTranslation();
   const cta = storefrontCta(tenant?.storefront_cta);
   const waHref = contactWaHref(ctaCtx, tenant, siteName);
   const tel = tenant?.phone ? String(tenant.phone).replace(/[^\d+]/g, "") : "";
@@ -98,7 +100,7 @@ export default function ContactPanel({ tenant, siteName, carsBase, ctaCtx, onTra
         <FadeIn>
           <div className="cp">
             <div>
-              <p className="cp-eb">Get in touch</p>
+              <p className="cp-eb">{t("sf.contact.eyebrow")}</p>
               <h2 className="cp-t">{cta.title}</h2>
               <p className="cp-s">{cta.subtitle}</p>
               <a className="cp-wa" href={waHref} target="_blank" rel="noopener noreferrer" onClick={() => logHomeEnquiry(tenant)}>
@@ -106,8 +108,8 @@ export default function ContactPanel({ tenant, siteName, carsBase, ctaCtx, onTra
               </a>
               <div className="cp-links">
                 <Link className="cp-link" to={carsBase}>{cta.primary_label} <ArrowRight size={15} /></Link>
-                {tenant?.subdomain && onTradeIn && <button type="button" className="cp-link" onClick={onTradeIn}>Trade in my car</button>}
-                {tenant?.subdomain && onLoanCheck && <button type="button" className="cp-link" onClick={onLoanCheck}>Check my loan</button>}
+                {tenant?.subdomain && onTradeIn && <button type="button" className="cp-link" onClick={onTradeIn}>{t("sf.contact.tradeIn")}</button>}
+                {tenant?.subdomain && onLoanCheck && <button type="button" className="cp-link" onClick={onLoanCheck}>{t("sf.contact.loan")}</button>}
               </div>
             </div>
             {(facts.length > 0 || socials.length > 0) && (
