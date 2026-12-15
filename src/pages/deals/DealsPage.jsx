@@ -244,7 +244,12 @@ function ModelView({ s, brand, model }) {
   const [sort, setSort] = useState("rebate");
   const [need, setNeed] = useState([]); // gifts the buyer insists on
   const [filterOpen, setFilterOpen] = useState(false);
-  const [view, setView] = useState("compare");
+  // The buyer picks who to compare (owner, 2026-12-15): cards first, a "Compare" tick on each card,
+  // and the table opens only on their tap, with only the offers they picked (2..MAX_COMPARE).
+  const [picked, setPicked] = useState([]);
+  const [cmpOpen, setCmpOpen] = useState(false);
+  const togglePick = (slug) => setPicked((p) => (p.includes(slug) ? p.filter((x) => x !== slug)
+    : p.length >= MAX_COMPARE ? p : [...p, slug]));
   const from = s.from.get(`${brand}|${model}`) || null;
   const buyerState = readBuyerState(MY_STATES);
   const all = (s.deals || []).filter((d) => d.brand === brand && d.model === model);
@@ -285,19 +290,13 @@ function ModelView({ s, brand, model }) {
           </div>
         ) : (
           <>
-            {list.length > 1 && (
-              <div className="dl-view" role="group" aria-label="View">
-                <button type="button" aria-pressed={view === "compare"} onClick={() => setView("compare")}>Compare side by side</button>
-                <button type="button" aria-pressed={view === "cards"} onClick={() => setView("cards")}>Offer cards</button>
-              </div>
-            )}
-            {list.length > 1 && view === "compare" ? (
-              <CompareTable list={list} brand={brand} model={model} from={from} top={topRebate} />
-            ) : (
-              <div className="dl-offers">
-                {list.map((d, i) => <OfferCard key={d.slug} d={d} brand={brand} model={model} from={from} first={i === 0} top={i === 0 && topRebate} />)}
-              </div>
-            )}
+            {all.length > 1 && <p className="dl-note">Tap Compare on 2 to {MAX_COMPARE} offers to see them side by side.</p>}
+            <div className="dl-offers">
+              {list.map((d, i) => (
+                <OfferCard key={d.slug} d={d} brand={brand} model={model} from={from} first={i === 0} top={i === 0 && topRebate}
+                  canPick={all.length > 1} picked={picked.includes(d.slug)} pickFull={picked.length >= MAX_COMPARE} onPick={() => togglePick(d.slug)} />
+              ))}
+            </div>
           </>
         )}
         <div className="dl-remind">
@@ -309,7 +308,20 @@ function ModelView({ s, brand, model }) {
           </div>
         </div>
         <Link to={newModelPath(brand, model)} className="dl-seeall">See every advisor who sells the {model} <ChevronRight size={16} /></Link>
+        {picked.length > 0 && <div className="dl-cbar-space" aria-hidden="true" />}
       </div></div>
+      {picked.length > 0 && !cmpOpen && createPortal(
+        <div className="dl-cbar" role="region" aria-label="Compare">
+          <span className="dl-cbar-t">{picked.length < 2 ? "Pick 1 more to compare" : `${picked.length} offers picked`}</span>
+          <button type="button" className="dl-cbar-x" onClick={() => setPicked([])}>Clear</button>
+          <button type="button" className="dl-cbar-go" disabled={picked.length < 2} onClick={() => setCmpOpen(true)}>Compare <ArrowRight size={16} /></button>
+        </div>, document.body)}
+      {cmpOpen && (
+        <CompareSheet list={all.filter((d) => picked.includes(d.slug)).sort((a, b) => (Number(b.rebate) || 0) - (Number(a.rebate) || 0))}
+          brand={brand} model={model} from={from}
+          onRemove={(slug) => { const next = picked.filter((x) => x !== slug); setPicked(next); if (next.length < 2) setCmpOpen(false); }}
+          onClose={() => setCmpOpen(false)} />
+      )}
       {filterOpen && <FilterSheet need={need} setNeed={setNeed} onClose={() => setFilterOpen(false)} />}
     </>
   );
@@ -354,26 +366,34 @@ function WhoBlock({ d, where, reply }) {
 
 const CARD_GIFTS = 3; // icons shown on the card; the rest are "+N more" and live in the details
 
-function OfferCard({ d, brand, model, from, first, top }) {
+function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFull, onPick }) {
   const [open, setOpen] = useState(false);
   const { reply, rebate, first1, wa, where } = useOfferFacts(d, brand, model);
   const gifts = d.gifts || [];
   const more = gifts.length - CARD_GIFTS;
   const left = leftLabel(d.until);
   const openIt = (e) => {
-    if (e.target.closest && e.target.closest("a")) return; // WhatsApp keeps its own tap
+    if (e.target.closest && e.target.closest("a, .dl-pick")) return; // WhatsApp + Compare keep their own tap
     setOpen(true);
   };
   return (
     <>
       <article
-        className={`dl-card dl-o${top ? " top" : ""}`}
+        className={`dl-card dl-o${top ? " top" : ""}${picked ? " picked" : ""}`}
         role="button" tabIndex={0} aria-label={`Offer details, ${d.full_name}`}
         onClick={openIt}
         onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); setOpen(true); } }}
       >
         {top && <span className="dl-ribbon"><Trophy size={15} strokeWidth={2} /> Highest rebate</span>}
-        <div className="dl-who"><WhoBlock d={d} where={where} reply={reply} /><ChevronRight size={20} className="dl-chev" aria-hidden="true" /></div>
+        <div className="dl-who"><WhoBlock d={d} where={where} reply={reply} />
+          {canPick ? (
+            <button type="button" className="dl-pick" aria-pressed={!!picked} disabled={!picked && pickFull}
+              title={!picked && pickFull ? `Up to ${MAX_COMPARE} offers` : undefined}
+              onClick={(e) => { e.stopPropagation(); onPick(); }}>
+              {picked ? <Check size={15} strokeWidth={2.6} /> : <span className="dl-pick-box" aria-hidden="true" />} Compare
+            </button>
+          ) : <ChevronRight size={20} className="dl-chev" aria-hidden="true" />}
+        </div>
         <div className="dl-reb">
           {rebate ? <><span className="dl-reb-rm">RM</span><strong>{Math.round(rebate).toLocaleString("en-MY")}</strong><span className="dl-reb-l">extra<br />rebate</span></>
             : <span className="dl-reb-none">No extra rebate</span>}
@@ -403,8 +423,30 @@ function OfferCard({ d, brand, model, from, first, top }) {
 // One column per advisor, one row per thing the buyer weighs (owner, 2026-12-15: "compare advisors").
 // Every cell is a fact from the offer row; a gift no advisor gives has no row. Tapping a name opens the
 // same details pop-up as the card. On a phone the label column stays put and the advisors scroll.
-function CompareTable({ list, brand, model, from, top }) {
+const MAX_COMPARE = 4;
+
+function CompareSheet({ list, brand, model, from, onRemove, onClose }) {
+  useModalHistory(true, onClose);
+  useEffect(() => { document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = ""; }; }, []);
+  return createPortal(
+    <div className="dl-sheet-bg dl-cmp-bg" onClick={onClose} role="presentation">
+      <div className="dl-sheet dl-cmp-sheet" role="dialog" aria-modal="true" aria-label="Compare offers" onClick={(e) => e.stopPropagation()}>
+        <span className="dl-grab" aria-hidden="true" />
+        <div className="dl-cmp-h">
+          <b>Compare {list.length} offers</b>
+          <small>{modelDisplayName(brand, model)}</small>
+          <button type="button" aria-label="Close" onClick={onClose}><X size={20} /></button>
+        </div>
+        <CompareTable list={list} brand={brand} model={model} from={from} onRemove={onRemove} />
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+function CompareTable({ list, brand, model, from, onRemove }) {
   const [open, setOpen] = useState(null);
+  const top = list.length > 1 && (Number(list[0]?.rebate) || 0) > (Number(list[1]?.rebate) || 0);
   const gifts = GIFTS.filter((g) => list.some((d) => (d.gifts || []).includes(g.key)));
   const anyOther = list.some((d) => d.other);
   const anyAfter = list.some((d) => afterRebate(from, d));
@@ -420,11 +462,12 @@ function CompareTable({ list, brand, model, from, top }) {
                 const where = [d.city, d.state].filter(Boolean).join(", ");
                 return (
                   <th key={d.slug} scope="col" className={d.slug === best ? "best" : undefined}>
-                    {d.slug === best && <span className="dl-cmp-best"><Trophy size={12} strokeWidth={2.2} /> Highest rebate</span>}
+                    <button type="button" className="dl-cmp-rm" aria-label={`Remove ${d.full_name}`} onClick={() => onRemove(d.slug)}><X size={14} /></button>
                     <button type="button" className="dl-cmp-who" onClick={() => setOpen(d)} aria-label={`Offer details, ${d.full_name}`}>
                       {d.avatar_url ? <img src={d.avatar_url} alt="" className="dl-av" /> : <span className="dl-av dl-av-i">{(d.full_name || "A")[0].toUpperCase()}</span>}
                       <b>{d.full_name}{d.is_verified && <span className="dl-tick" aria-label="Verified"><Check size={9} strokeWidth={3.4} /></span>}</b>
                       <small>{where || "Location not set"}</small>
+                      {d.slug === best && <span className="dl-cmp-best"><Trophy size={12} strokeWidth={2.2} /> Highest rebate</span>}
                     </button>
                   </th>
                 );
@@ -813,9 +856,25 @@ const CSS = `
   .dl-offers { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
   .dl-after { margin: -4px 0 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 13px; color: #4b5260; }
   .dl-after b { color: #0f1115; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .dl-view { display: inline-flex; gap: 4px; margin-top: 14px; padding: 4px; border-radius: 12px; background: #eceef1; }
-  .dl-view button { height: 34px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 13.5px; font-weight: 700; color: #4b5260; cursor: pointer; }
-  .dl-view button[aria-pressed="true"] { background: #fff; color: #0f1115; box-shadow: 0 1px 4px rgba(15,23,42,.12); }
+  .dl-pick { margin-left: auto; flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 0; border-radius: 10px; background: #f2f4f7; color: #2b3038; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .dl-pick-box { width: 15px; height: 15px; border-radius: 4px; box-shadow: inset 0 0 0 1.6px #9aa0aa; }
+  .dl-pick[aria-pressed="true"] { background: #0f1115; color: #fff; }
+  .dl-pick:disabled { opacity: .45; cursor: default; }
+  .dl-o.picked { box-shadow: 0 0 0 2px #0f1115, 0 10px 26px rgba(15,23,42,.12); }
+  .dl-cbar { position: fixed; z-index: 900; left: 0; right: 0; margin: 0 auto; bottom: calc(14px + env(safe-area-inset-bottom)); width: min(calc(100% - 24px), 520px); display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 16px; border-radius: 16px; background: #0f1115; color: #fff; box-shadow: 0 12px 32px rgba(15,23,42,.35); font-family: var(--xd-font-body, 'Outfit', system-ui); animation: dlTagIn .25s ease both; }
+  .dl-cbar-space { height: 84px; }
+  .dl-cbar-t { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; }
+  .dl-cbar-x { border: 0; background: none; color: rgba(255,255,255,.7); font: inherit; font-size: 13.5px; font-weight: 600; padding: 0 6px; height: 40px; cursor: pointer; }
+  .dl-cbar-go { display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 16px; border: 0; border-radius: 12px; background: #e5232f; color: #fff; font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+  .dl-cbar-go:disabled { background: rgba(255,255,255,.14); color: rgba(255,255,255,.55); cursor: default; }
+  .dl-cmp-sheet { max-width: 880px; max-height: 92vh; overflow-y: auto; color: #0f1115; padding-left: 12px; padding-right: 12px; }
+  .dl-cmp-h { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; margin: 0 4px 10px; }
+  .dl-cmp-h b { font-size: 18px; font-weight: 800; }
+  .dl-cmp-h small { grid-row: 2; font-size: 13px; color: #6b7280; }
+  .dl-cmp-h button { grid-row: 1 / span 2; grid-column: 2; border: 0; background: #f2f4f7; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .dl-cmp-sheet .dl-cmp { margin-top: 0; box-shadow: 0 0 0 1px rgba(15,23,42,.08); width: auto; }
+  .dl-cmp thead th { position: relative; }
+  .dl-cmp-rm { position: absolute; top: 6px; right: 6px; width: 24px; height: 24px; border: 0; border-radius: 50%; background: #f2f4f7; color: #4b5260; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .dl-cmp { margin-top: 12px; overflow-x: auto; border-radius: 16px; background: #fff; box-shadow: 0 2px 14px rgba(15,23,42,.07), 0 0 0 1px rgba(15,23,42,.06); -webkit-overflow-scrolling: touch; }
   .dl-cmp:focus-visible { outline: 2px solid #e5232f; outline-offset: 2px; }
   .dl-cmp table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13.5px; color: #1f2430; }
@@ -825,8 +884,7 @@ const CSS = `
   .dl-cmp .dl-cmp-l svg { vertical-align: -3px; margin-right: 3px; color: #1f2430; }
   .dl-cmp .dl-cmp-l small, .dl-cmp td small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 500; color: #6b7280; }
   .dl-cmp thead th { vertical-align: top; padding-top: 16px; }
-  .dl-cmp thead th.best { padding-top: 30px; position: relative; }
-  .dl-cmp-best { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; background: #e5232f; color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .dl-cmp-best { margin-top: 4px; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; background: #e5232f; color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; }
   .dl-cmp-who { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
   .dl-cmp-who .dl-av { width: 40px; height: 40px; }
   .dl-cmp-who b { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: #0f1115; max-width: 100%; overflow-wrap: anywhere; }
@@ -1001,9 +1059,10 @@ const CSS = `
     .dl-trust { max-width: 50%; }
     .dl-chips { margin: 20px 0 0; padding: 4px 2px 6px; }
     .dl-offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .dl-cmp { width: fit-content; max-width: 100%; }
-    .dl-cmp th, .dl-cmp td { min-width: 190px; }
-    .dl-cmp .dl-cmp-l { min-width: 150px; max-width: 170px; }
+    .dl-cmp-bg { align-items: center; }
+    .dl-cmp-sheet { border-radius: 22px; padding: 22px; width: auto; max-width: min(1000px, calc(100vw - 64px)); }
+    .dl-cmp th, .dl-cmp td { min-width: 180px; }
+    .dl-cmp .dl-cmp-l { min-width: 140px; max-width: 160px; }
     .dl-remind { max-width: 50%; }
   }
 `;
