@@ -6,11 +6,13 @@ import { useTranslation } from 'react-i18next';
 import { useTrackedRect } from '../../hooks/useTrackedRect';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { markNewsSeen, seenOnDevice, logNewsStep } from './newsSeen';
-import { NEWS_ID, SEEN_KEY, STEP_TOTAL, STEP_NO, myDay, practiceCar, practiceName, shouldOffer, guideStep } from '../../utils/loanCheckNews';
+import { NEWS_ID, SEEN_KEY, STEP_TOTAL, STEP_NO, myDay, practiceCar, practiceCars, isPracticeModel, defaultVariant, practiceName, shouldOffer, guideStep } from '../../utils/loanCheckNews';
+import { useCardVariants } from '../newcar/LeadVariantPick';
 
 // NEWS-4 (owner, 2026-12-13): "Meet Loan check link". Standalone Premium only.
 // The seller tries the link on THEMSELVES: a practice lead with their own name
-// and number on one of their used cars, they send it, open it, answer as the
+// and number on one of their cars (a used car, or a new-car model card with one
+// variant picked, owner 2026-12-16), they send it, open it, answer as the
 // buyer, and watch the result land on the card. Rules: utils/loanCheckNews.js.
 // - The intro comes back every visit until finished; "Later" holds for the day.
 // - Each step is read from the screen and the data (guideStep), so closing a
@@ -33,7 +35,8 @@ const COPY = {
     leadsMenu: ['Open the menu', 'Tap the menu, then Leads.'],
     practiceTitle: 'Make a practice lead',
     practiceBody: "You're the buyer this time. We filled in your own name and number, so the link comes to you.",
-    name: 'Buyer name', phone: 'WhatsApp number (yours)', car: 'Car (one of your used cars)',
+    name: 'Buyer name', phone: 'WhatsApp number (yours)', car: 'Car (one of yours)',
+    variant: 'Variant', from: 'From', variantsLoading: 'Loading the variants...',
     practiceNote: 'Marked as practice: it stays in Leads for 7 days, then goes by itself. Delete it any time.',
     create: 'Create practice lead', creating: 'Creating...', real: 'Send to a real buyer instead',
     needPhone: 'Add your WhatsApp number so the link can come to you.',
@@ -61,7 +64,8 @@ const COPY = {
     leadsMenu: ['Buka menu', 'Tekan menu, kemudian Lead.'],
     practiceTitle: 'Buat lead latihan',
     practiceBody: 'Kali ni jadi pembeli. Nama dan nombor sendiri dah diisi, jadi pautan sampai ke telefon sendiri.',
-    name: 'Nama pembeli', phone: 'Nombor WhatsApp (sendiri)', car: 'Kereta (salah satu kereta terpakai)',
+    name: 'Nama pembeli', phone: 'Nombor WhatsApp (sendiri)', car: 'Kereta (salah satu kereta sendiri)',
+    variant: 'Varian', from: 'Dari', variantsLoading: 'Sedang muat varian...',
     practiceNote: 'Ditanda sebagai latihan: kekal dalam Lead 7 hari, lepas tu hilang sendiri. Boleh padam bila-bila.',
     create: 'Buat lead latihan', creating: 'Sedang buat...', real: 'Hantar kepada pembeli sebenar',
     needPhone: 'Masukkan nombor WhatsApp supaya pautan sampai ke telefon sendiri.',
@@ -103,7 +107,7 @@ function useScrollLock(on) {
 export default function LoanCheckNews({
   userId, profile, isPremium, isLinked, isMobile, activeTab, mobileNavOpen, blocked, leadsReady,
   leads = [], loanChecks = [], myListings = [], drawerLeadId, practiceUrl,
-  onOpenChange, onPracticeLead, onPracticeSent, createPracticeLead, openLead, goLeads,
+    onOpenChange, onPendingChange, onPracticeLead, onPracticeSent, createPracticeLead, openLead, goLeads,
 }) {
   const { i18n } = useTranslation();
   const lang = String(i18n?.language || 'ms').startsWith('en') ? 'en' : 'ms';
@@ -150,8 +154,13 @@ export default function LoanCheckNews({
     if (check.completed_at || check.outcome) log('answered');
   }, [prog?.mode, check?.link_sent_at, check?.opened_at, check?.completed_at, check?.outcome]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const active = intro || !!prog;
+    const active = intro || !!prog;
   useEffect(() => { onOpenChange?.(active); }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
+  // POPUP-ORDER (owner, 2026-12-16): loan check goes first on the Dashboard. While it wants to open on this
+  // visit (its short delay, or waiting for the Dashboard), brand deals and the other Dashboard news hold back.
+  const pending = offer && !active;
+  useEffect(() => { onPendingChange?.(pending); }, [pending]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onPendingChange?.(false), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finish = async ({ toLeads = false } = {}) => {
     const id = prog?.mode === 'practice' ? prog.leadId : null;
@@ -255,8 +264,9 @@ function Example({ c }) {
 function PracticeSheet({ c, lang, profile, listings, defaultCar, onSkip, onReal, onCreate }) {
   useScrollLock(true);
   useModalHistory(true, onSkip);
+  // Used cars first, then new-car model cards (utils/loanCheckNews.js practiceCars).
   const cars = useMemo(() => {
-    const ok = (listings || []).filter((x) => x && !x.is_model_card && !x.new_car_unit && x.condition !== 'new' && Number(x.selling_price) > 0 && !['sold', 'archived', 'rejected'].includes(x.status));
+    const ok = practiceCars(listings);
     const first = ok.filter((x) => x.id === defaultCar?.id);
     return [...first, ...ok.filter((x) => x.id !== defaultCar?.id)].slice(0, 3);
   }, [listings, defaultCar]);
@@ -264,14 +274,36 @@ function PracticeSheet({ c, lang, profile, listings, defaultCar, onSkip, onReal,
   const [phone, setPhone] = useState(profile?.whatsapp_number || profile?.phone || '');
   const [carId, setCarId] = useState(defaultCar?.id || cars[0]?.id || null);
   const [busy, setBusy] = useState(false);
+  // A model card: the practice lead is on ONE variant (its price is what the link
+  // shows). Starts on the cheapest; the seller can pick another.
+  const picked = cars.find((x) => x.id === carId) || null;
+  const isModel = isPracticeModel(picked);
+  const [variantId, setVariantId] = useState(null);
+  const vr = useCardVariants(isModel ? carId : null, variantId);
+  useEffect(() => {
+    if (!isModel || vr.loading) return;
+    if (!vr.variants.some((v) => v.model_id === variantId)) setVariantId(defaultVariant(vr.variants)?.model_id || null);
+  }, [isModel, carId, vr.loading, vr.variants.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The price list never answered: go on without a variant after 8s (the lead
+  // panel asks for one then, like any lead on a model card).
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    setSlow(false);
+    if (!isModel) return undefined;
+    const id = setTimeout(() => setSlow(true), 8000);
+    return () => clearTimeout(id);
+  }, [isModel, carId]);
+  const waiting = isModel && vr.loading && !slow;
   const label = (x) => [x.year, x.brand, x.model, x.variant].filter(Boolean).join(' ');
+  const rm = (n) => `RM ${Math.round(Number(n)).toLocaleString('en-MY')}`;
   const create = async () => {
-    if (busy || !carId) return;
+    if (busy || !carId || waiting) return;
     if (String(phone).replace(/\D/g, '').length < 9) { toast.error(c.needPhone); return; }
     setBusy(true);
-    const ok = await onCreate({ name: name.trim() || practiceName(profile?.full_name, lang), phone, carId });
+    const ok = await onCreate({ name: name.trim() || practiceName(profile?.full_name, lang), phone, carId, variantId: isModel ? variantId : null });
     if (!ok) setBusy(false);
   };
+  const chip = (on) => ({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 44, padding: '0 12px', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit', fontSize: 13.5, fontWeight: 600, textAlign: 'left', border: on ? '2px solid #dc2626' : '1px solid #2a2f38', background: on ? '#181b21' : 'transparent', color: '#f4f5f7' });
   return createPortal(
     <div role="dialog" aria-modal="true" aria-labelledby="lc-practice-title" onClick={onSkip}
       style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(5,6,8,.7)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', fontFamily: 'var(--xd-font-body)' }}>
@@ -293,16 +325,29 @@ function PracticeSheet({ c, lang, profile, listings, defaultCar, onSkip, onReal,
           <span style={{ fontSize: 12, color: 'rgba(244,245,247,.6)' }}>{c.car}</span>
           {cars.map((x) => (
             <label key={x.id} style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 56, padding: '0 12px', borderRadius: 12, cursor: 'pointer', border: carId === x.id ? '2px solid #dc2626' : '1px solid #2a2f38', background: carId === x.id ? '#181b21' : 'transparent' }}>
-              <input type="radio" name="lc-practice-car" checked={carId === x.id} onChange={() => setCarId(x.id)} style={{ accentColor: '#dc2626', width: 18, height: 18 }} />
+              <input type="radio" name="lc-practice-car" checked={carId === x.id} onChange={() => { setCarId(x.id); setVariantId(null); }} style={{ accentColor: '#dc2626', width: 18, height: 18 }} />
               <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                 <span style={{ fontSize: 14, fontWeight: 600 }}>{label(x)}</span>
-                <span style={{ fontSize: 12, color: 'rgba(244,245,247,.6)' }}>RM {Math.round(Number(x.selling_price)).toLocaleString('en-MY')}</span>
+                <span style={{ fontSize: 12, color: 'rgba(244,245,247,.6)' }}>{isPracticeModel(x) ? `${c.from} ` : ''}{rm(x.selling_price)}</span>
               </span>
             </label>
           ))}
         </div>
+        {isModel && (waiting || vr.variants.length > 1) && (
+          <div role="radiogroup" aria-label={c.variant} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <span style={{ fontSize: 12, color: 'rgba(244,245,247,.6)' }}>{c.variant}</span>
+            {waiting
+              ? <span style={{ fontSize: 13, color: 'rgba(244,245,247,.6)' }}>{c.variantsLoading}</span>
+              : vr.variants.map((v) => (
+                <button key={v.model_id} type="button" role="radio" aria-checked={variantId === v.model_id} onClick={() => setVariantId(v.model_id)} style={chip(variantId === v.model_id)}>
+                  <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.variant}</span>
+                  <span style={{ flexShrink: 0, fontVariantNumeric: 'tabular-nums' }}>{rm(v.price)}</span>
+                </button>
+              ))}
+          </div>
+        )}
         <p style={{ margin: 0, fontSize: 12, lineHeight: 1.45, color: 'rgba(244,245,247,.55)' }}>{c.practiceNote}</p>
-        <button type="button" className="lk-red" style={{ ...btn, opacity: busy ? 0.7 : 1 }} disabled={busy} onClick={create}>{busy ? c.creating : c.create}</button>
+        <button type="button" className="lk-red" style={{ ...btn, opacity: busy || waiting ? 0.7 : 1 }} disabled={busy || waiting} onClick={create}>{busy ? c.creating : c.create}</button>
         <button type="button" style={{ ...ghost, color: 'rgba(244,245,247,.75)' }} onClick={onReal}>{c.real}</button>
       </div>
     </div>,

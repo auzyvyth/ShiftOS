@@ -1,5 +1,5 @@
 // NEWS-4 Loan check link pop-up rules. Run: npm run test:loancheck-news
-import { myDay, practiceCar, practiceName, shouldOffer, guideStep, STEP_NO, expiredPractice, practiceStageAfterSend } from '../src/utils/loanCheckNews.js';
+import { myDay, practiceCar, practiceCars, isPracticeModel, defaultVariant, practiceName, shouldOffer, guideStep, STEP_NO, expiredPractice, practiceStageAfterSend } from '../src/utils/loanCheckNews.js';
 
 let pass = 0, fail = 0;
 const is = (name, got, want) => {
@@ -24,6 +24,25 @@ is('car: a used, priced, available car', practiceCar(cars)?.id, 'myvi');
 is('car: reserved when nothing is available', practiceCar(cars.filter((c) => c.id !== 'myvi'))?.id, 'resv');
 is('car: none usable = null', practiceCar(cars.slice(0, 5)), null);
 is('car: recon counts as used', practiceCar([{ id: 'r', condition: 'recon', selling_price: 1, status: 'available' }])?.id, 'r');
+
+// POPUP-ORDER (owner, 2026-12-16): a new-car MODEL card counts when there is no used car.
+const cards = [
+  { id: 'm-sold', condition: 'new', new_car_model_id: 'x', selling_price: 70000, status: 'sold' },
+  { id: 'm-free', condition: 'new', new_car_model_id: 'x', selling_price: 0, status: 'available' },
+  { id: 'm-priv', condition: 'new', new_car_model_id: 'x', selling_price: 70000, status: 'private' },
+  { id: 'm-unit', condition: 'new', new_car_model_id: 'x', new_car_unit: true, selling_price: 70000, status: 'available' },
+  { id: 'm-resv', condition: 'new', new_car_model_id: 'x', selling_price: 70000, status: 'reserved' },
+  { id: 's70', condition: 'new', new_car_model_id: 'y', selling_price: 73800, status: 'available' },
+];
+is('model card: used only = old behaviour unchanged', practiceCar([...cards, ...cars])?.id, 'myvi');
+is('model card: picked when no used car', practiceCar(cards)?.id, 's70');
+is('model card: reserved when nothing available', practiceCar(cards.filter((c) => c.id !== 's70'))?.id, 'm-resv');
+is('model card: sold, unpriced, private and units never', practiceCar(cards.slice(0, 4)), null);
+is('model card: the 19 advisors case (only model cards) has a car', !!practiceCar([cards[5]]), true);
+is('cars: used first, then model cards', practiceCars([cards[5], ...cars]).map((c) => c.id), ['myvi', 'resv', 's70']);
+is('isPracticeModel', [isPracticeModel(cards[5]), isPracticeModel(cars[6]), isPracticeModel(cards[3])], [true, false, false]);
+is('variant: cheapest priced', defaultVariant([{ model_id: 'a', price: 80000 }, { model_id: 'b', price: 0 }, { model_id: 'c', price: 73800 }])?.model_id, 'c');
+is('variant: none', defaultVariant([]), null);
 
 // Name.
 is('name: ms', practiceName('Hafiz Ahmad', 'ms'), 'Hafiz (latihan)');
