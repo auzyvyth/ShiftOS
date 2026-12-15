@@ -806,7 +806,14 @@ export default function SalesmanPremium() {
  // once all three are done, so it does not need a persisted dismissal.
  const [listingsLoaded, setListingsLoaded] = useState(false);
  const [lookNewsOpen, setLookNewsOpen] = useState(false);
- const [posterNewsOpen, setPosterNewsOpen] = useState(false);
+  const [posterNewsOpen, setPosterNewsOpen] = useState(false);
+ // POPUP-ORDER (owner, 2026-12-16): the Dashboard's pop-ups go loan check, then brand deals, then the rest.
+ // "Pending" = it wants to open on this visit but has not yet (its short delay, or it waits for another).
+ const [loanNewsPending, setLoanNewsPending] = useState(false);
+ const [offerWizOpen, setOfferWizOpen] = useState(false);
+ const [offerWizPending, setOfferWizPending] = useState(false);
+ // Loan check or brand deals showed on this visit: the lesser Dashboard pop-ups (the new look) wait for another visit.
+ const [bigNewsThisVisit, setBigNewsThisVisit] = useState(false);
  // NEWS-4: the Loan check link pop-up + walkthrough, and its practice lead.
  const [loanNewsOpen, setLoanNewsOpen] = useState(false);
  const [practiceLeadId, setPracticeLeadId] = useState(null);
@@ -7072,15 +7079,22 @@ export default function SalesmanPremium() {
  // moment the screen is clear and never "uses up" its one showing behind a pop-up.
  const introBlocked = anyOverlayOpen || !!(showAddForm || editListing || posterCar || studioCar || motionCar || shareTourCar || selectedCar || wonPrompt);
  // A news pop-up on screen holds every intro back too (they queue, never stack).
- const newsOpen = lookNewsOpen || posterNewsOpen || loanNewsOpen;
+  const newsOpen = lookNewsOpen || posterNewsOpen || loanNewsOpen || offerWizOpen;
+ // Dashboard only: loan check or brand deals is about to open (the Assistant intro waits for them).
+  // Loan check opens only once the welcome tour is done: before that it holds nothing back.
+ const loanFirst = loanNewsPending && !!profile?.onboarding_tour_done;
+ const dashNewsWaiting = loanFirst || offerWizPending;
+ useEffect(() => { if (loanNewsOpen || offerWizOpen) setBigNewsThisVisit(true); }, [loanNewsOpen, offerWizOpen]);
 
  // NEWS-4: the practice lead is the seller themselves (own name + number) on
  // one of their used cars; it is deleted with its check when the walkthrough ends.
- const createPracticeLead = async ({ name, phone, carId }) => {
+  const createPracticeLead = async ({ name, phone, carId, variantId = null }) => {
    const { data, error } = await supabase.from("leads").insert({
      salesman_id: userId, dealer_id: getDealerIdFromProfile(profile),
      buyer_name: name, phone: normalizePhone(phone) || phone, car_listing_id: carId,
-     stage: "new", lead_source: "manual", is_deleted: false,
+          stage: "new", lead_source: "manual", is_deleted: false,
+     // A model card's practice lead is on one variant, so the link is priced on it (POPUP-ORDER).
+     ...(variantId ? { new_car_model_id: variantId } : {}),
    }).select(LEAD_SELECT).single();
    if (error || !data) { console.error("createPracticeLead:", error); toast.error(t("salesmanPremium.errors.createLead")); return null; }
    setLeads((p) => (p.some((l) => l.id === data.id) ? p : [data, ...p]));
@@ -7472,7 +7486,7 @@ export default function SalesmanPremium() {
  if (!showAssistant || loading || !userId || !profile || tourStep !== null || activeTab !== "dashboard") return;
  if (!profile.onboarding_tour_done && !tourSeenThisSession(userId)) return;
  if (profile.starter_tasks?.intro_assistant || introSeenThisSession(userId, "assistant")) return;
- if (introBlocked || newsOpen || assistantOpen) return;
+  if (introBlocked || newsOpen || dashNewsWaiting || assistantOpen) return;
  const timer = setInterval(() => {
  const el = firstVisible(ASSISTANT_INTRO[0].targets);
  if (!el || isCovered(el)) return;
@@ -7485,7 +7499,7 @@ export default function SalesmanPremium() {
  }, 700);
  return () => clearInterval(timer);
  // eslint-disable-next-line react-hooks/exhaustive-deps
- }, [showAssistant, loading, userId, profile?.onboarding_tour_done, profile?.starter_tasks, tourStep, activeTab, introBlocked, newsOpen, assistantOpen]);
+  }, [showAssistant, loading, userId, profile?.onboarding_tour_done, profile?.starter_tasks, tourStep, activeTab, introBlocked, newsOpen, dashNewsWaiting, assistantOpen]);
  // Tapping the ringed button opens the feed: that is the whole intro, so it ends (and counts as seen).
  useEffect(() => {
  if (tourMode === "assistant" && assistantOpen) dismissTour();
@@ -8335,19 +8349,22 @@ export default function SalesmanPremium() {
  {renderFirstSale()}
  {/* NEWS-1: the once-only "Premium has a new look" pop-up. */}
  {/* One at a time, each on its own tab (owner, 2026-12-03): the new look waits for the Dashboard, the
- Moving poster for Listings, both wait for any tour/intro or pop-up, and the intros wait for them. */}
+  Moving poster for Listings, both wait for any tour/intro or pop-up, and the intros wait for them.
+ POPUP-ORDER (owner, 2026-12-16): on the Dashboard loan check goes first, brand deals second (OfferWizard,
+ below), and the new look only on a visit where neither of them showed or wants to. */}
  <PremiumLookNews userId={userId} profile={profile} isPremium onOpenChange={setLookNewsOpen}
- blocked={tourStep !== null || activeTab !== "dashboard" || introBlocked || posterNewsOpen || loanNewsOpen || !!firstSale} />
+ blocked={tourStep !== null || activeTab !== "dashboard" || introBlocked || posterNewsOpen || loanNewsOpen || !!firstSale
+ || loanFirst || offerWizOpen || offerWizPending || bigNewsThisVisit} />
  {/* NEWS-2: Moving poster pop-up + its walkthrough. */}
  <MotionPosterNews userId={userId} profile={profile} isPremium onShowMe={showMotionPoster} onOpenChange={setPosterNewsOpen}
- blocked={tourStep !== null || activeTab !== "listings" || introBlocked || lookNewsOpen || loanNewsOpen} />
+  blocked={tourStep !== null || activeTab !== "listings" || introBlocked || lookNewsOpen || loanNewsOpen || offerWizOpen} />
  <LoanCheckNews userId={userId} profile={profile} isPremium={isPremium} isLinked={isLinked} isMobile={isMobile}
  activeTab={activeTab} mobileNavOpen={mobileNavOpen} leadsReady={!loading && !leadsLoading} leads={leads} loanChecks={loanChecks}
  myListings={myListings} drawerLeadId={drawerLeadId} practiceUrl={practiceUrl}
- onOpenChange={setLoanNewsOpen} onPracticeLead={setPracticeLeadId} onPracticeSent={onPracticeSent}
+  onOpenChange={setLoanNewsOpen} onPendingChange={setLoanNewsPending} onPracticeLead={setPracticeLeadId} onPracticeSent={onPracticeSent}
  createPracticeLead={createPracticeLead}
  openLead={(id) => { switchTab("leads"); setDrawerLeadId(id); }} goLeads={() => switchTab("leads")}
- blocked={tourStep !== null || !profile?.onboarding_tour_done || activeTab !== "dashboard" || introBlocked || lookNewsOpen || posterNewsOpen || !!firstSale} />
+  blocked={tourStep !== null || !profile?.onboarding_tour_done || activeTab !== "dashboard" || introBlocked || lookNewsOpen || posterNewsOpen || offerWizOpen || !!firstSale} />
  {posterGuide && activeTab === "listings" && <MotionPosterGuide onClose={() => setPosterGuide(false)} />}
 
  {/* ── Log out confirm ── all three logout buttons (mobile nav drawer,
@@ -9089,8 +9106,11 @@ export default function SalesmanPremium() {
  )}
  {isPremium && !isLinked && (
  <Suspense fallback={null}>
- <OfferWizard userId={profile?.id} listings={myListings}
- blocked={activeTab !== "dashboard" || anyOverlayOpen || assistantOpen || !!posterCar || !!motionCar || !!studioCar || tourStep !== null || notifOpen || mobileNavOpen || showAddForm || !!editListing || !!selectedCar || !!wonPrompt || !!shareTourCar} />
+  {/* POPUP-ORDER (owner, 2026-12-16): brand deals comes AFTER loan check (finished, set aside or not
+ offered), never in the same moment, and before the other Dashboard news. */}
+ <OfferWizard userId={profile?.id} listings={myListings} onOpenChange={setOfferWizOpen} onPendingChange={setOfferWizPending}
+ blocked={activeTab !== "dashboard" || anyOverlayOpen || assistantOpen || !!posterCar || !!motionCar || !!studioCar || tourStep !== null || notifOpen || mobileNavOpen || showAddForm || !!editListing || !!selectedCar || !!wonPrompt || !!shareTourCar
+ || loanNewsOpen || loanFirst || lookNewsOpen || posterNewsOpen || !!firstSale} />
  </Suspense>
  )}
  {motionCar && (

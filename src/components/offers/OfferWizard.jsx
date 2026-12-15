@@ -16,6 +16,8 @@ import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../supabaseClient';
 import { useModalHistory } from '../../hooks/useModalHistory';
+import { logNewsStep } from '../news/newsSeen';
+import { NEWS_ID } from '../../utils/offerWizardNews';
 import { useMyOffers, refreshOffers } from '../../hooks/useMyOffers';
 import { cdnImg } from '../../utils/img';
 import { GIFTS, giftLabel, OfferIcon } from './offerIcons';
@@ -36,7 +38,11 @@ const problemKey = (m) => (m.startsWith('Rebate is') ? 'offers.pRebate' : ({
 const read = () => { try { return sessionStorage.getItem(SEEN) === '1'; } catch { return false; } };
 const mark = () => { try { sessionStorage.setItem(SEEN, '1'); } catch { /* it may show again this visit */ } };
 
-export default function OfferWizard({ userId, listings, blocked }) {
+// POPUP-ORDER + NEWS-FUNNEL (owner, 2026-12-16): the parent hears when the wizard is open (onOpenChange) and when it
+// wants to open on this visit but has not yet (onPendingChange), so the Dashboard pop-ups queue: loan check, then this,
+// then the rest. Each step a seller reaches is stamped on starter_tasks.news_log.brand_deals for Console > Pop-ups
+// (stages: utils/newsFunnel.js). Stamps and counts only.
+export default function OfferWizard({ userId, listings, blocked, onOpenChange, onPendingChange }) {
   const { t, i18n } = useTranslation();
   const lang = String(i18n.language || 'ms').startsWith('en') ? 'en' : 'ms';
   const { site } = useMyOffers(userId);
@@ -61,13 +67,26 @@ export default function OfferWizard({ userId, listings, blocked }) {
     const all = cards.filter((c) => !findOffer(site, c.model, today));
     return { list: all.slice(0, room), held: Math.max(0, all.length - room) };
   }, [site, listings, today]);
-  const held = missing.held || 0;
+    const held = missing.held || 0;
+  const log = (step, opts) => logNewsStep(userId, NEWS_ID, step, opts);
+  // Pending: there are model cards and it has not opened on this visit. Counted before the offers load too
+  // (the list is empty until then), so the lesser pop-ups never slip in first.
+  const [triedThisVisit, setTried] = useState(read);
+  const hasCards = useMemo(() => (listings || []).some((c) => isModelCard(c) && c.model && !NOT_LIVE.includes(c.status)), [listings]);
+    // Offers that never load (offline) stop holding the others back after 10s.
+  const [siteSlow, setSiteSlow] = useState(false);
+  useEffect(() => { if (site) return undefined; const id = setTimeout(() => setSiteSlow(true), 10000); return () => clearTimeout(id); }, [site]);
+  const pending = !open && !triedThisVisit && (site ? missing.list.length > 0 : hasCards && !siteSlow);
+  useEffect(() => { onPendingChange?.(pending); }, [pending]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { onOpenChange?.(open); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { onPendingChange?.(false); onOpenChange?.(false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const shouldShow = missing.list.length > 0 && !blocked;
   useEffect(() => {
     if (!shouldShow || open || read()) return undefined;
     const id = setTimeout(() => {
-      mark();
+            mark(); setTried(true);
+      log('shown');
       setQueue(missing.list); setI(-1); setSaved(0); setErr('');
       setForm({ rebate: '', gifts: [], text: '', until: defaultUntil(today) });
       setOpen(true);
@@ -82,8 +101,14 @@ export default function OfferWizard({ userId, listings, blocked }) {
     return () => { clearTimeout(id); window.removeEventListener('resize', measure); };
   }, [open, i, err, form?.gifts?.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const close = () => setOpen(false);
-  useModalHistory(open, close);
+    const close = () => setOpen(false);
+  // Closed with X or Back before the end: "Later" on the first screen, "skipped" once they had started.
+  const dismiss = () => {
+    if (i === -1) log('later', { count: true });
+    else if (i < queue.length) log('skipped', { value: 'model' });
+    close();
+  };
+  useModalHistory(open, dismiss);
   useEffect(() => {
     if (!open) return undefined;
     document.body.style.overflow = 'hidden';
@@ -91,8 +116,9 @@ export default function OfferWizard({ userId, listings, blocked }) {
   }, [open]);
 
   // The success moment closes itself (only when something was saved; a run of skips keeps its button).
-  useEffect(() => {
+    useEffect(() => {
     if (!open || saved === 0 || i < queue.length || queue.length === 0) return undefined;
+    log('finished');
     const id = setTimeout(() => { toast.success(t('offers.saved')); setOpen(false); }, 2600);
     return () => clearTimeout(id);
   }, [open, saved, i, queue.length]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -121,8 +147,10 @@ export default function OfferWizard({ userId, listings, blocked }) {
       }));
       const { error: e2 } = await supabase.rpc('set_my_page_site', { p_site: cleanSite({ ...latest, promos: [...rest, ...rows] }) });
       if (e2) throw e2;
-      refreshOffers();
+            refreshOffers();
       setSaved((n) => n + cars.length);
+      log('posted');
+      log('saves', { count: true });
       return true;
     } catch (e) {
       setErr(siteErrorText(e));
@@ -185,7 +213,7 @@ export default function OfferWizard({ userId, listings, blocked }) {
               <span key={k} className="ow-dash" style={{ flex: 1, height: 4, borderRadius: 2, background: k < cur ? WHITE : 'rgba(255,255,255,0.18)' }} />
             ))}
           </div>
-          <button type="button" onClick={close} aria-label={t('offers.close')} style={roundBtn}><X size={17} /></button>
+          <button type="button" onClick={dismiss} aria-label={t('offers.close')} style={roundBtn}><X size={17} /></button>
         </div>
 
         <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
@@ -279,7 +307,7 @@ export default function OfferWizard({ userId, listings, blocked }) {
 
         <div style={{ display: 'grid', gap: 10, padding: '10px 20px max(18px, env(safe-area-inset-bottom))' }}>
           {car && <p role="status" style={{ margin: 0, minHeight: 18, textAlign: 'center', fontSize: 13, fontWeight: 600, color: P.accentText }}>{err}</p>}
-          {i === -1 && <button type="button" onClick={() => setI(0)} style={pill}>{t('ow.start')}</button>}
+          {i === -1 && <button type="button" onClick={() => { log('started'); setI(0); }} style={pill}>{t('ow.start')}</button>}
           {car && (
             <>
               <button type="button" onClick={onSaveNext} disabled={busy} style={pill}>{busy ? t('offers.saving') : (remaining > 1 ? t('ow.saveNext') : t('ow.saveDone'))}</button>
