@@ -6,6 +6,8 @@ import { getChosenLang, normalizeLang } from "../i18n/langPrefs";
 import { Helmet } from "react-helmet";
 import { motion, useReducedMotion } from "framer-motion";
 import { supabase } from "../supabaseClient";
+import { roundSellers, roundCars } from "../utils/sellerProof";
+import useSellerProof from "../hooks/useSellerProof";
 import { trackPageView } from "../utils/analytics";
 import {
   ArrowRight, Check, MessageCircle, Wallet, ChevronDown, Share2, ShieldCheck,
@@ -88,6 +90,33 @@ function Faq({ q, a }) {
   );
 }
 
+// SELLER-PROOF band number: rolls 0 -> end once, when it is first on screen. Reduced motion or
+// no IntersectionObserver = the final number at once. Counts only; the words come from the copy file.
+function ProofCount({ end, reduce, plus = false }) {
+  const ref = useRef(null);
+  const [val, setVal] = useState(reduce ? end : 0);
+  useEffect(() => {
+    if (reduce || typeof IntersectionObserver === "undefined") { setVal(end); return undefined; }
+    const el = ref.current;
+    if (!el) return undefined;
+    let raf = 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const t0 = performance.now();
+      const tick = (now) => {
+        const p = Math.min((now - t0) / 1400, 1);
+        setVal(Math.round(end * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [end, reduce]);
+  return <b className="sll-proof-n" ref={ref}>{val}{plus ? '+' : ''}</b>;
+}
+
 export default function SalesmanLiteLanding() {
   const reduceMotion = useReducedMotion();
   const { i18n: i18nHook } = useTranslation();
@@ -117,6 +146,7 @@ export default function SalesmanLiteLanding() {
   useEffect(() => trackPageView(supabase, "/for-salesmen", "landing_page_view"), []);
 
   const [faqAll, setFaqAll] = useState(false);
+  const proof = useSellerProof(); // SELLER-PROOF: live counts, null until loaded
   const heroRef = useRef(null);
   const pricingRef = useRef(null);
   const finalRef = useRef(null);
@@ -198,6 +228,32 @@ export default function SalesmanLiteLanding() {
             </div>
           </div>
         </section>
+
+        {/* ── Proof band (owner, 2026-12-14): the real counts, in a red band under the hero.
+            Numbers roll up when the band scrolls into view, or at once if it is already there
+            on landing. Hidden until the counts load and while there are under 5 sellers. ── */}
+        {roundSellers(proof?.sellers) != null && (
+          <section className="sll-proof" aria-label={`${roundSellers(proof.sellers)}+ ${s.offer.proofSellers}`}>
+            <div className="sll-wrap sll-proof-in">
+              <div className="sll-proof-item">
+                <ProofCount end={roundSellers(proof.sellers)} plus reduce={reduceMotion} />
+                <span className="sll-proof-lbl">{s.offer.proofSellers}</span>
+              </div>
+              {roundCars(proof.cars) != null && (
+                <div className="sll-proof-item">
+                  <ProofCount end={roundCars(proof.cars)} plus reduce={reduceMotion} />
+                  <span className="sll-proof-lbl">{s.offer.proofCars}</span>
+                </div>
+              )}
+              {proof.paying >= 2 && (
+                <div className="sll-proof-item">
+                  <ProofCount end={proof.paying} reduce={reduceMotion} />
+                  <span className="sll-proof-lbl">{s.offer.proofPaying}</span>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
 
         {/* ── Try it: the real Live presentation, real cars (LiveDemo.jsx) ── */}
         <section className="sll-section sll-try" id="try">
@@ -408,6 +464,12 @@ const CSS = `
   .sll-hero-bill { font-size: 13.5px; color: #4b5563; margin: 4px 0 0; max-width: 460px; line-height: 1.5; }
   .sll-hero-lite { font-size: 14px; font-weight: 600; color: #374151; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #d1d5db; }
   .sll-hero-lite:hover { color: #0a0a0a; text-decoration-color: #0a0a0a; }
+  .sll-proof { background: #dc2626; color: #fff; }
+  .sll-proof-in { display: flex; justify-content: center; gap: 12px 56px; padding-top: 22px; padding-bottom: 22px; }
+  .sll-proof-item { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; flex: 1 1 0; max-width: 320px; }
+  .sll-proof-n { font-size: clamp(40px, 11vw, 64px); font-weight: 900; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .sll-proof-lbl { margin-top: 6px; font-size: 14px; font-weight: 700; color: #fff; line-height: 1.25; }
+  @media (min-width: 900px) { .sll-proof-in { padding-top: 30px; padding-bottom: 30px; } .sll-proof-lbl { font-size: 16px; } }
   .sll-badges { list-style: none; padding: 0; margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
   .sll-badges li { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; color: #1f2733; }
   .sll-badge-ic { width: 20px; height: 20px; border-radius: 50%; background: #0a0a0a; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }

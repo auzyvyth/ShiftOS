@@ -35,11 +35,16 @@ export function agentLocation(p) {
 // is what buyers search ("Proton Selayang"). "Sales advisor" is the seller's own
 // claim (nothing checks brand employment), so never "official" or "authorised".
 // Any used/recon car, or two brands, keeps the plain "Car Agent".
-export function agentRole(cars) {
+export function agentRole(cars, lang = "ms") {
   const list = Array.isArray(cars) ? cars : [];
-  if (!list.length || list.some((c) => c?.condition !== "new")) return null;
-  const brands = new Set(list.map((c) => clean(c?.brand)).filter(Boolean));
-  return brands.size === 1 ? `${[...brands][0]} Sales Advisor` : null;
+  const brandRole = (() => {
+    if (!list.length || list.some((c) => c?.condition !== "new")) return null;
+    const brands = new Set(list.map((c) => clean(c?.brand)).filter(Boolean));
+    return brands.size === 1 ? [...brands][0] : null;
+  })();
+  // "Sales Advisor" is what Malaysian buyers type ("Proton Sales Advisor"), so it stays in Malay too.
+  if (brandRole) return `${brandRole} Sales Advisor`;
+  return null;
 }
 
 // The business name the agent trades under, when it is not just their own name
@@ -50,12 +55,18 @@ export function agentBusiness(p) {
   return biz && key(biz) !== key(agentName(p)) ? biz : "";
 }
 
-export function agentPageTitle(p, cars) {
+// Malay first (owner, 2026-12-02): `lang` is "ms" (default) or "en". The crawler page and the
+// SPA both call these, so Google and the visitor read the same words.
+const isEn = (lang) => String(lang || "").toLowerCase().startsWith("en");
+
+export function agentPageTitle(p, cars, lang = "ms") {
+  const en = isEn(lang);
   const loc = agentLocation(p);
   const biz = agentBusiness(p);
   const nick = agentNickname(p);
-  const role = agentRole(cars) || "Car Agent";
-  const tail = (withLoc) => ` — ${role}${withLoc && loc ? ` in ${loc}` : ""} | Drevo`;
+  const role = agentRole(cars, lang) || (en ? "Car Agent" : "Ejen Kereta");
+  const at = en ? "in" : "di";
+  const tail = (withLoc) => ` — ${role}${withLoc && loc ? ` ${at} ${loc}` : ""} | Drevo`;
   const base = `${agentName(p)}${biz ? ` (${biz})` : ""}${tail(true)}`;
   if (!nick) return base;
   // The nickname is what a buyer who knows the seller by their TikTok name types, so it stays and the
@@ -70,15 +81,20 @@ export function agentPageTitle(p, cars) {
 
 // The agent's own bio, else a sentence built only from facts we hold.
 // `bio` only — `about_text` is the DEALER's "About us", never the agent's.
-export function agentPageDescription(p, carCount = 0, carList) {
+export function agentPageDescription(p, carCount = 0, carList, lang = "ms") {
+  const en = isEn(lang);
   const bio = clean(p?.bio);
   if (bio) return bio.length > DESC_LIMIT ? `${bio.slice(0, DESC_LIMIT - 3).trimEnd()}...` : bio;
   const loc = agentLocation(p);
-  const cars = carCount > 0
-    ? ` Browse ${carCount} ${carCount === 1 ? "car" : "cars"} for sale and message them directly.`
-    : "";
-  const role = agentRole(carList);
-  return `${agentName(p)}${agentNickname(p) ? ` (@${agentNickname(p)})` : ""} is a ${role ? `${role.replace(/Sales Advisor$/, "sales advisor")}` : "car sales agent"}${loc ? ` in ${loc}` : ""} on Drevo.${cars}`;
+  const nick = agentNickname(p) ? ` (@${agentNickname(p)})` : "";
+  const role = agentRole(carList, lang);
+  if (en) {
+    const cars = carCount > 0 ? ` Browse ${carCount} ${carCount === 1 ? "car" : "cars"} for sale and message them directly.` : "";
+    return `${agentName(p)}${nick} is a ${role ? role.replace(/Sales Advisor$/, "sales advisor") : "car sales agent"}${loc ? ` in ${loc}` : ""} on Drevo.${cars}`;
+  }
+  const who = role ? role.replace(/Sales Advisor$/, "sales advisor") : "ejen jualan kereta";
+  const cars = carCount > 0 ? ` Layari ${carCount} kereta dijual di Drevo dan mesej terus kepada mereka.` : " Di Drevo.";
+  return `${agentName(p)}${nick}, ${who}${loc ? ` di ${loc}` : ""}.${cars}`;
 }
 
 // Plain-English problems with how the result will read, worst first. Each is
@@ -87,12 +103,12 @@ export function agentSeoIssues(p) {
   const issues = [];
   const name = clean(p?.full_name);
   const bio = clean(p?.bio);
-  if (!name) issues.push({ key: "name", text: "Add your name. Without it Google shows your username instead." });
-  else if (name === name.toLowerCase() && /[a-z]/.test(name)) issues.push({ key: "name", text: "Your name is all lowercase. Capitalise it the way you write it, e.g. \"Ali Hassan\"." });
-  else if (name === name.toUpperCase() && /[A-Z]{3}/.test(name)) issues.push({ key: "name", text: "Your name is in capitals, which reads like shouting in a search result. Write it as \"Ali Hassan\"." });
+  if (!name) issues.push({ key: "name", kind: "missing", text: "Add your name. Without it Google shows your username instead." });
+  else if (name === name.toLowerCase() && /[a-z]/.test(name)) issues.push({ key: "name", kind: "lower", text: "Your name is all lowercase. Capitalise it the way you write it, e.g. \"Ali Hassan\"." });
+  else if (name === name.toUpperCase() && /[A-Z]{3}/.test(name)) issues.push({ key: "name", kind: "caps", text: "Your name is in capitals, which reads like shouting in a search result. Write it as \"Ali Hassan\"." });
   if (!clean(p?.nickname)) issues.push({ key: "nickname", text: "Add your social media name (the one you use on TikTok or Facebook). Buyers who know you by it can then find your page." });
-  if (!bio) issues.push({ key: "bio", text: "Add a bio. It is the grey text under your name on Google, and the words in it are what buyers search for (car models, area)." });
-  else if (bio.length > DESC_LIMIT) issues.push({ key: "bio", text: `Google shows about the first ${DESC_LIMIT} characters of your bio. Put the cars you sell and your area first.` });
+  if (!bio) issues.push({ key: "bio", kind: "missing", text: "Add a bio. It is the grey text under your name on Google, and the words in it are what buyers search for (car models, area)." });
+  else if (bio.length > DESC_LIMIT) issues.push({ key: "bio", kind: "long", text: `Google shows about the first ${DESC_LIMIT} characters of your bio. Put the cars you sell and your area first.` });
   if (!agentLocation(p)) issues.push({ key: "location", text: "Add your city and state (Contact & Location). Buyers search \"car agent <area>\"." });
   else if (agentPageTitle(p).length > TITLE_LIMIT) issues.push({ key: "title", text: "Your title is long enough that Google will cut the end off. A shorter city name helps, e.g. \"Kuala Lumpur\" instead of \"Wilayah Persekutuan Kuala Lumpur\"." });
   return issues;
@@ -114,3 +130,31 @@ export function agentShareImage(p, siteUrl) {
   if (!p?.slug) return null;
   return `${siteUrl}/api/agent-card?slug=${encodeURIComponent(p.slug)}&v=${agentCardVersion(p)}`;
 }
+
+// The words of the crawler render's body (api/og.js buildSalesmanHtml), BM + EN. Seller-typed text (name, bio,
+// job title, specialisations, dealership) always passes through untouched.
+const BODY = {
+  ms: {
+    htmlLang: "ms", ogLocale: "ms_MY",
+    defaultJob: "Ejen Jualan Kereta",
+    at: "di",
+    specialises: (list) => `Pakar dalam: ${list}.`,
+    sold: (n) => `${n} kereta telah dijual di Drevo.`,
+    carsFrom: (name) => `Kereta dijual oleh ${name}`,
+    soon: "Senarai baharu akan datang.",
+    browse: "Layari semua kereta terpakai di drevo.my",
+    madeWith: "Halaman ini dibuat dengan Drevo. Salesman kereta boleh buat halaman sendiri secara percuma.",
+  },
+  en: {
+    htmlLang: "en", ogLocale: "en_MY",
+    defaultJob: "Car Sales Agent",
+    at: "at",
+    specialises: (list) => `Specialises in: ${list}.`,
+    sold: (n) => `${n} car${n === 1 ? "" : "s"} sold on Drevo.`,
+    carsFrom: (name) => `Cars for sale from ${name}`,
+    soon: "New listings coming soon.",
+    browse: "Browse all used cars on drevo.my",
+    madeWith: "This page is made with Drevo. Car salesmen can make their own page for free.",
+  },
+};
+export const agentBodyCopy = (lang) => BODY[isEn(lang) ? "en" : "ms"];

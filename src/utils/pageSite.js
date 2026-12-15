@@ -26,7 +26,7 @@ export const PAGE_STYLES = ['standard', 'recon', 'profile'];
 export const SITE_SECTIONS = ['models', 'cars', 'promos', 'delivery', 'calculator', 'handover', 'steps', 'book', 'faq'];
 // How much of the row a section takes on a wide screen (owner, 2026-11-25: "everything is too
 // wide"): a half section sits beside the next half one; a full one has its own row.
-export const SECTION_SPAN = { models: 'full', cars: 'full', promos: 'half', delivery: 'half', calculator: 'full', handover: 'full', steps: 'full', book: 'full', faq: 'half' };
+export const SECTION_SPAN = { models: 'full', cars: 'full', promos: 'full', delivery: 'half', calculator: 'full', handover: 'full', steps: 'full', book: 'full', faq: 'half' };
 export const SECTION_LABEL = {
   promos: 'Promos of the month',
   models: 'Pick a model',
@@ -42,7 +42,12 @@ export const SECTION_LABEL = {
 // The page background is NOT the seller's pick any more (owner, 2026-11-26: the black look of the
 // reference he sent; a seller-chosen colour fights black-and-white). page_site.ground is ignored.
 
-export const PROMO_MAX = 12;
+// Offers per page: migration 20261215b (limit 50) was APPLIED to the live DB on 2026-12-16 00:47 MYT, so DB_PROMO_CAP_50 is open.
+// 20261215a (limit 40) was never applied and is superseded. Never open a flag before its migration runs, or the app would send
+// more offers than the DB accepts. npm run test:pagesite compares the gates with the SQL files.
+export const DB_PROMO_CAP_40 = false;
+export const DB_PROMO_CAP_50 = true;
+export const PROMO_MAX = DB_PROMO_CAP_50 ? 50 : DB_PROMO_CAP_40 ? 40 : 12;
 export const DELIVERY_MAX = 12;
 export const MODEL_MAX = 40;
 export const NOTE_MAX = 160;   // the seller's own line about a model
@@ -250,6 +255,22 @@ export const findOffer = (site, model, today = myToday()) => {
   const m = clean(model, MODEL_MAX).toLowerCase();
   return (site?.promos || []).find((p) => p.until >= today && p.model.toLowerCase() === m) || null;
 };
+// The seller's own model card a promo is about (case-insensitive model, and brand when the promo has one), or null.
+// The page reads the public view, which has `is_model_card`. A promo typed by hand for a model with no card has no
+// car: the board then shows its words without a picture.
+// How big a promo's gift icons are on a wide screen (owner, 2026-12-14: "2 or 3 free gifts, make the icons bigger,
+// more than that, smaller, gradually"): 84px up to 3 gifts, easing down to 40px at 10, so the card never looks empty.
+export const giftSize = (n) => {
+  const c = Math.max(0, Math.min(10, Math.floor(Number(n) || 0)));
+  return c <= 3 ? 84 : Math.round(40 + 44 * Math.pow((10 - c) / 7, 1.3));
+};
+export const promoCar = (p, cars) => {
+  const m = clean(p?.model, MODEL_MAX).toLowerCase();
+  if (!m) return null;
+  const b = clean(p?.brand, BRAND_MAX).toLowerCase();
+  return (cars || []).find((c) => c?.is_model_card && String(c.model || '').trim().toLowerCase() === m
+    && (!b || String(c.brand || '').trim().toLowerCase() === b) && Array.isArray(c.images) && c.images[0]) || null;
+};
 // "RM 3,000 rebate + 3 gifts" for the car card.
 export const offerSummary = (p) => [p?.rebate ? `RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate` : '',
   (p?.gifts || []).length ? `${p.gifts.length} gift${p.gifts.length > 1 ? 's' : ''}` : '', p?.text && !p?.rebate && !(p?.gifts || []).length ? p.text : ''].filter(Boolean).join(' + ');
@@ -275,20 +296,30 @@ export const activePromos = (site, today = myToday()) =>
 export const daysLeft = (until, today = myToday()) => Math.round((Date.parse(`${until}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
 
 // "Ends today" / "Ends tomorrow" / "Ends 30 Nov".
-export function untilLabel(until, today = myToday()) {
+// Malay first on the public page (owner, 2026-12-02): `lang` is 'ms' or 'en'; the Settings editor passes nothing (English).
+const MONTHS_MS = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'];
+const isMs = (lang) => String(lang || '').startsWith('ms');
+export function untilLabel(until, today = myToday(), lang = 'en') {
   const n = daysLeft(until, today);
-  if (n <= 0) return 'Ends today';
-  if (n === 1) return 'Ends tomorrow';
+  const ms = isMs(lang);
+  if (n <= 0) return ms ? 'Tamat hari ini' : 'Ends today';
+  if (n === 1) return ms ? 'Tamat esok' : 'Ends tomorrow';
   const d = new Date(`${until}T00:00:00Z`);
-  return `Ends ${d.getUTCDate()} ${d.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' })}`;
+  const mon = ms ? MONTHS_MS[d.getUTCMonth()] : d.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' });
+  return `${ms ? 'Tamat' : 'Ends'} ${d.getUTCDate()} ${mon}`;
 }
 
 // One line the ticker scrolls and the WhatsApp message repeats.
-export const promoLine = (p) => [p.model, p.rebate ? `RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate` : '', (p.gifts || []).length ? `${p.gifts.length} gift${p.gifts.length > 1 ? 's' : ''}` : '',
-  p.text, p.price ? `from RM ${Math.round(p.price).toLocaleString('en-MY')}` : ''].filter(Boolean).join(' · ');
+export const promoLine = (p, lang = 'en') => {
+  const ms = isMs(lang);
+  return [p.model,
+    p.rebate ? (ms ? `rebat RM ${Math.round(p.rebate).toLocaleString('en-MY')}` : `RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate`) : '',
+    (p.gifts || []).length ? (ms ? `${p.gifts.length} hadiah` : `${p.gifts.length} gift${p.gifts.length > 1 ? 's' : ''}`) : '',
+    p.text, p.price ? `${ms ? 'dari' : 'from'} RM ${Math.round(p.price).toLocaleString('en-MY')}` : ''].filter(Boolean).join(' · ');
+};
 
 // "38 km · about 45 min" (the seller's estimate).
-export const deliveryLine = (it) => `${it.km} km${it.min ? ` · about ${it.min >= 90 ? `${Math.floor(it.min / 60)} h ${it.min % 60 ? `${it.min % 60} min` : ''}`.trim() : `${it.min} min`}` : ''}`;
+export const deliveryLine = (it, lang = 'en') => `${it.km} km${it.min ? ` · ${isMs(lang) ? 'kira-kira' : 'about'} ${it.min >= 90 ? `${Math.floor(it.min / 60)} ${isMs(lang) ? 'j' : 'h'} ${it.min % 60 ? `${it.min % 60} min` : ''}`.trim() : `${it.min} min`}` : ''}`;
 
 // The sections to show, in the seller's order, minus the ones they switched off and the ones with nothing to show.
 export function visibleSections(site, has, today = myToday()) {
@@ -374,3 +405,15 @@ export function withSampleSite(site, { models = [], today = myToday() } = {}) {
 export function isModelCard(c) {
   return !!c && !!c.new_car_model_id && !c.new_car_unit;
 }
+
+// BRAND-DEALS-WIZARD: the end date the wizard pre-fills (an offer must have one). Last day of this month, or of next
+// month when fewer than 7 days of this one remain. Always inside PROMO_DAYS_MAX.
+const lastOfMonth = (ymd, plus = 0) => {
+  const [y, m] = ymd.split('-').map(Number);
+  return new Date(Date.UTC(y, m + plus, 0)).toISOString().slice(0, 10);
+};
+export const defaultOfferUntil = (today) => {
+  const end = lastOfMonth(today);
+  const left = Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
+  return left < 7 ? lastOfMonth(today, 1) : end;
+};

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import SellerProofLine from '../components/SellerProofLine';
 import { Link, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import MarketplaceHeader from '../components/MarketplaceHeader';
@@ -96,6 +97,7 @@ export default function PlansPage() {
           <p style={{ fontSize: 16, color: '#6b7280', marginTop: 14, lineHeight: 1.6 }}>
             {t('pl.sub')}
           </p>
+          <SellerProofLine style={{ fontSize: 14, fontWeight: 700, color: '#111827', marginTop: 10 }} />
         </header>
 
         {section(

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
@@ -27,8 +28,9 @@ export default function ProfileLayout({
   profile, cars, numById, refSlug, topButtons, waHref, waIcon, firstName, isVerified, handle, role, place,
   stats, replyLabel, socials, socialIcons, claim, listSec, calcSec, soldSec, aboutSec, loading,
 }) {
+  const { t } = useTranslation();
   const tabs = [
-    ['grid', 'Cars'], ['list', 'List'], calcSec && ['calc', 'Calculator'], ['sold', 'Sold'], ['about', 'About'],
+    ['grid', t('apx.tCars')], ['list', t('apx.tList')], calcSec && ['calc', t('apx.tCalc')], ['sold', t('apx.tSold')], ['about', t('apx.tAbout')],
   ].filter(Boolean);
   // 'all' = the page as a visitor who taps nothing sees it: the grid, then the other sections stacked under it.
   // An icon shows only that section; tapping it again goes back to 'all'.
@@ -37,7 +39,7 @@ export default function ProfileLayout({
   const show = (k) => tab === 'all' || tab === k;
   const cells = [
     ...stats.map((st) => ({ k: st.key, n: st.n, suffix: st.suffix, l: st.l })),
-    replyLabel && { k: 'reply', n: replyLabel, l: 'Replies' },
+    replyLabel && { k: 'reply', n: replyLabel, l: t('apx.replies') },
   ].filter(Boolean).slice(0, 3);
   const initial = (profile.full_name || 'A')[0].toUpperCase();
   return (
@@ -53,7 +55,7 @@ export default function ProfileLayout({
             ? <img className="pf-av" src={cdnImg(profile.avatar_url, 360, 80)} alt={profile.full_name} />
             : <div className="pf-av pf-mono" aria-hidden="true">{initial}</div>}
           <div className="pf-id">
-            <FitName text={profile.full_name}>{profile.full_name}{isVerified && <ShieldCheck size={18} aria-label="ID verified by Drevo" />}</FitName>
+            <FitName text={profile.full_name}>{profile.full_name}{isVerified && <ShieldCheck size={18} aria-label={t("apx.idVerified")} />}</FitName>
             <p>{[handle && `@${handle}`, role, place].filter(Boolean).join(' · ')}</p>
           </div>
         </div>
@@ -81,7 +83,7 @@ export default function ProfileLayout({
       <div className="pf-body">
         {show('grid') && (
           cars.length === 0
-            ? <p className="pf-empty">{loading ? 'Loading cars...' : 'No cars for sale right now.'}</p>
+            ? <p className="pf-empty">{loading ? t('apx.loadingCars') : t('apx.noCars')}</p>
             : (
               <div className="pf-grid">
                 {cars.map((car) => {

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
@@ -19,6 +20,7 @@ export default function ReconHero({
   profile, cars, topButtons, waHref, waIcon, firstName, isVerified, place, role,
   nameHead, nameTail, stats, replyLabel, socials, socialIcons, refSlug, copy,
 }) {
+  const { t } = useTranslation();
   const [i, setI] = useState(0);
   const nameRef = useFitText(`${nameHead || ''}${nameTail || ''}`);
   // RECON-TOP: `cars` is the slide list from reconTopSlides (reconPage.js): the seller's ticked cars, and their
@@ -39,7 +41,7 @@ export default function ReconHero({
   ].filter(Boolean).join(' · ');
   const cells = [
     ...stats.map((st) => ({ k: st.key, n: st.n, suffix: st.suffix, l: st.l })),
-    replyLabel && { k: 'reply', n: replyLabel, small: true, l: 'Measured on chat' },
+    replyLabel && { k: 'reply', n: replyLabel, small: true, l: t('apx.measured') },
   ].filter(Boolean).slice(0, 4);
   const initial = (profile.full_name || 'A')[0].toUpperCase();
   const photo = profile.avatar_url;
@@ -62,9 +64,9 @@ export default function ReconHero({
           </Link>
         )}
         {list.length > 1 && (
-          <div className="rh-dots" role="group" aria-label="Featured cars">
+          <div className="rh-dots" role="group" aria-label={t("apx.featured")}>
             {list.map((c, k) => (
-              <button key={c.id} type="button" aria-label={c.cover ? 'Cover photo' : `Car ${k + 1}`} aria-pressed={k === idx} onClick={() => setI(k)}><i /></button>
+              <button key={c.id} type="button" aria-label={c.cover ? t('apx.cover') : t('apx.carN', { n: k + 1 })} aria-pressed={k === idx} onClick={() => setI(k)}><i /></button>
             ))}
           </div>
         )}
@@ -77,7 +79,7 @@ export default function ReconHero({
           <div className="rh-id">
             <h1 className="rh-name" ref={nameRef}>{nameHead}{nameTail}</h1>
             {(role || place) && <p className="rh-role">{[role, place].filter(Boolean).join(' · ')}</p>}
-            {isVerified && <p className="rh-vf"><ShieldCheck size={16} />ID verified by Drevo</p>}
+            {isVerified && <p className="rh-vf"><ShieldCheck size={16} />{t('apx.idVerified')}</p>}
           </div>
         </div>
         {cells.length > 0 && (

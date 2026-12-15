@@ -43,13 +43,14 @@ export const aboutForm = (row) => ({
 });
 
 // The facts line under "About me" on the page. Only what the seller filled in.
-export function aboutFacts(about) {
+export function aboutFacts(about, lang = "en") {
+  const ms = String(lang || "").startsWith("ms");
   if (!about) return [];
   const out = [];
   const y = Number(about.years_selling);
-  if (Number.isInteger(y) && y > 0) out.push({ key: "years", text: `${y} ${y === 1 ? "year" : "years"} selling cars` });
+  if (Number.isInteger(y) && y > 0) out.push({ key: "years", text: ms ? `${y} tahun menjual kereta` : `${y} ${y === 1 ? "year" : "years"} selling cars` });
   const langs = (about.languages || []).map((k) => ABOUT_LANGUAGES.find((l) => l.key === k)?.label).filter(Boolean);
-  if (langs.length) out.push({ key: "languages", text: `Speaks ${langs.join(", ")}` });
-  if (about.areas_covered) out.push({ key: "areas", text: `Covers ${about.areas_covered}` });
+  if (langs.length) out.push({ key: "languages", text: ms ? `Bertutur dalam ${langs.join(", ")}` : `Speaks ${langs.join(", ")}` });
+  if (about.areas_covered) out.push({ key: "areas", text: ms ? `Meliputi ${about.areas_covered}` : `Covers ${about.areas_covered}` });
   return out;
 }

@@ -6,6 +6,7 @@
 // Defaults, not seller settings (owner, 2026-10-23): the seller's own rates live
 // on their device (Live), which a buyer's browser cannot read. New Proton and
 // Perodua at 4.8% EIR, every other car at DEFAULT_EIR, reducing balance.
+import { useTranslation } from 'react-i18next';
 import { budgetMatches, maxMonthlyFromPay, tenuresFor, SALARY_SHARE } from './liveMaths.js';
 import { defaultEir, RATE_BASIS } from './financing.js';
 
@@ -41,9 +42,13 @@ export function pageBudget(cars, { mode = 'monthly', amount, depositPct = 0.1, n
 
 // Facts the BUYER chose, nothing promised: no approval, no rate, no instalment quoted back as an
 // offer. The page puts the listing block (the car, price, Listing ID, link) above it (WA-LINK-2).
-export function budgetMessage({ mode, amount, depositPct }) {
+export function budgetMessage({ mode, amount, depositPct }, lang = 'en') {
   const amt = `RM${Math.round(Number(amount) || 0).toLocaleString('en-MY')}`;
   const pct = Math.round((Number(depositPct) || 0) * 100);
+  if (lang === 'ms') {
+    const d = pct > 0 ? `, dengan deposit ${pct}%` : ', tanpa deposit';
+    return mode === 'pay' ? `Gaji bersih saya sekitar ${amt} sebulan${d}.` : `Bajet saya sekitar ${amt} sebulan${d}.`;
+  }
   const dep = pct > 0 ? `, with ${pct}% down` : ', with no deposit';
   return mode === 'pay'
     ? `My take-home pay is about ${amt} a month${dep}.`

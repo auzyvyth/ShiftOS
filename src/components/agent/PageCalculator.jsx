@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -19,6 +20,8 @@ const rm = (v) => Math.round(Number(v) || 0).toLocaleString('en-MY');
 const DEPOSIT_MAX = 50; // percent, the most pageCalc takes
 
 export default function PageCalculator({ listings, firstName, hasWa, waUrlFor, onWhatsApp, focus }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language === 'en' ? 'en' : 'ms';
   const cars = useMemo(
     () => (listings || []).map((c, i) => ({ car: c, n: i + 1 })).filter((x) => Number(x.car.selling_price) > 0),
     [listings],
@@ -98,7 +101,7 @@ export default function PageCalculator({ listings, firstName, hasWa, waUrlFor, o
   const yearsNow = car ? fitYears(car, years) : null;
   const calcRaw = car ? pageCalc(car, { depositPct, years: yearsNow || years }) : null;
   const calc = calcRaw && car !== baseCar ? { ...calcRaw, from: false } : calcRaw;
-  const href = car && hasWa ? waUrlFor(calcMessage({ depositPct, years: yearsNow }), car, { ask: 'loan' }) : null;
+  const href = car && hasWa ? waUrlFor(calcMessage({ depositPct, years: yearsNow }, lang), car, { ask: 'loan' }) : null;
 
   if (!cars.length) return null;
 
@@ -106,11 +109,11 @@ export default function PageCalculator({ listings, firstName, hasWa, waUrlFor, o
     <div id="ap-calc" className="pc-wrap" style={{ containerType: 'inline-size', scrollMarginTop: 72 }}>
     <div className="ps-head">
       <div>
-        <h2>Work out <span>your monthly</span></h2>
-        <p>Before you talk to the bank. Pick a car, set the deposit and years, see the instalment.</p>
+        <h2>{t('apc.h')} <span>{t('apc.hSpan')}</span></h2>
+        <p>{t('apc.sub')}</p>
       </div>
     </div>
-    <section className="pc ap-card" aria-label="Monthly instalment calculator">
+    <section className="pc ap-card" aria-label={t("apc.aria")}>
       <style>{`
         .pc { padding: 20px 16px 18px; margin: 0 0 24px; scroll-margin-top: 72px; overflow: hidden; }
         .pc-tabs { display: flex; gap: 4px; padding: 4px; background: #F1F0EC; border-radius: 12px; margin-bottom: 16px; }
@@ -213,9 +216,9 @@ export default function PageCalculator({ listings, firstName, hasWa, waUrlFor, o
         }
       `}</style>
 
-      <div className="pc-tabs" role="group" aria-label="Calculator mode">
-        <button type="button" aria-pressed={tab === 'car'} onClick={() => setTab('car')}>Pick a car</button>
-        <button type="button" aria-pressed={tab === 'budget'} onClick={() => setTab('budget')}>Fit my budget</button>
+      <div className="pc-tabs" role="group" aria-label={t("apc.mode")}>
+        <button type="button" aria-pressed={tab === 'car'} onClick={() => setTab('car')}>{t('apc.pickCar')}</button>
+        <button type="button" aria-pressed={tab === 'budget'} onClick={() => setTab('budget')}>{t('apc.fit')}</button>
       </div>
 
       {tab === 'budget' ? (
@@ -230,9 +233,9 @@ export default function PageCalculator({ listings, firstName, hasWa, waUrlFor, o
       ) : (
         <>
           <div className="pc-pickw">
-          <button type="button" className={`pc-arr pc-arr--l${arrows.l ? ' pc-arr--on' : ''}`} aria-label="Earlier cars" onClick={() => nudge(-1)}><ChevronLeft size={20} /></button>
-          <button type="button" className={`pc-arr pc-arr--r${arrows.r ? ' pc-arr--on' : ''}`} aria-label="More cars" onClick={() => nudge(1)}><ChevronRight size={20} /></button>
-          <div className="pc-pick" role="group" aria-label="Pick a car" ref={pickRef} onScroll={checkArrows}>
+          <button type="button" className={`pc-arr pc-arr--l${arrows.l ? ' pc-arr--on' : ''}`} aria-label={t("apc.earlier")} onClick={() => nudge(-1)}><ChevronLeft size={20} /></button>
+          <button type="button" className={`pc-arr pc-arr--r${arrows.r ? ' pc-arr--on' : ''}`} aria-label={t("apc.more")} onClick={() => nudge(1)}><ChevronRight size={20} /></button>
+          <div className="pc-pick" role="group" aria-label={t("apc.pickCar")} ref={pickRef} onScroll={checkArrows}>
             {cars.map(({ car: c, n }) => {
               const img = Array.isArray(c.images) ? c.images[0] : null;
               return (
@@ -243,7 +246,7 @@ export default function PageCalculator({ listings, firstName, hasWa, waUrlFor, o
                   </span>
                   <span className="pc-ct">
                     <span className="pc-cn">{carLabel(c)}</span>
-                    <span className="pc-cp">{c.is_model_card ? 'From ' : ''}RM {rm(c.selling_price)}</span>
+                    <span className="pc-cp">{c.is_model_card ? `${t('apc.from')} ` : ''}RM {rm(c.selling_price)}</span>
                   </span>
                 </button>
               );
@@ -256,10 +259,10 @@ export default function PageCalculator({ listings, firstName, hasWa, waUrlFor, o
               {baseCar?.is_model_card && variants.length > 1 && (
                 <div className="pc-field">
                   <div className="pc-fh">
-                    <span className="pc-lbl">Variant</span>
-                    <b>{variants.length} to choose from</b>
+                    <span className="pc-lbl">{t("apc.variant")}</span>
+                    <b>{t("apc.choose", { n: variants.length })}</b>
                   </div>
-                  <div className="pc-vars" role="radiogroup" aria-label="Variant">
+                  <div className="pc-vars" role="radiogroup" aria-label={t("apc.variant")}>
                     {variants.map((v) => (
                       <button key={v.model_id} type="button" role="radio" aria-checked={v.model_id === curVariant?.model_id}
                         onClick={() => { chooseVariant(v.model_id); setOverride(null); }}>
@@ -272,32 +275,32 @@ export default function PageCalculator({ listings, firstName, hasWa, waUrlFor, o
               )}
               <div className="pc-field">
                 <div className="pc-fh">
-                  <span className="pc-lbl">Deposit</span>
-                  <b>{depositPct === 0 ? 'No deposit' : `${Math.round(depositPct * 100)}% · RM ${rm(calc ? calc.deposit : 0)}`}</b>
+                  <span className="pc-lbl">{t("apc.deposit")}</span>
+                  <b>{depositPct === 0 ? t('apc.noDeposit') : `${Math.round(depositPct * 100)}% · RM ${rm(calc ? calc.deposit : 0)}`}</b>
                 </div>
                 <input
                   type="range" className="pc-range" min={0} max={DEPOSIT_MAX} step={5}
                   value={Math.round(depositPct * 100)}
                   onChange={(e) => setDepositPct(Number(e.target.value) / 100)}
                   style={{ '--pc-fill': `${(Math.round(depositPct * 100) / DEPOSIT_MAX) * 100}%` }}
-                  aria-label="Deposit percentage"
-                  aria-valuetext={depositPct === 0 ? 'No deposit' : `${Math.round(depositPct * 100)} percent`}
+                  aria-label={t("apc.depositPct")}
+                  aria-valuetext={depositPct === 0 ? t('apc.noDeposit') : t('apc.percent', { n: Math.round(depositPct * 100) })}
                 />
                 <div className="pc-ticks" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span></div>
               </div>
               <div className="pc-field">
                 <div className="pc-fh">
-                  <span className="pc-lbl">Loan length</span>
-                  <b>{yearsNow ? `${yearsNow} years · ${yearsNow * 12} months` : ''}</b>
+                  <span className="pc-lbl">{t("apc.length")}</span>
+                  <b>{yearsNow ? t('apc.yearsMonths', { y: yearsNow, m: yearsNow * 12 }) : ''}</b>
                 </div>
-                <div className="pc-seg" role="radiogroup" aria-label="Loan years">
+                <div className="pc-seg" role="radiogroup" aria-label={t("apc.loanYears")}>
                   {yearsOffered.map((y) => (
-                    <button key={y} type="button" role="radio" aria-checked={yearsNow === y} onClick={() => setYears(y)}>{y} yrs</button>
+                    <button key={y} type="button" role="radio" aria-checked={yearsNow === y} onClick={() => setYears(y)}>{t('apc.yrs', { n: y })}</button>
                   ))}
                 </div>
               </div>
               {car && yearsOffered.length > 0 && yearsOffered[yearsOffered.length - 1] < 9 && (
-                <p className="pc-fine" style={{ margin: 0 }}>Banks usually shorten the loan on an older car, so only the years this car can have are shown.</p>
+                <p className="pc-fine" style={{ margin: 0 }}>{t('apc.older')}</p>
               )}
             </div>
 
@@ -305,24 +308,24 @@ export default function PageCalculator({ listings, firstName, hasWa, waUrlFor, o
               {calc ? (
                 <>
                   <p className="pc-k">{carLabel(car)}</p>
-                  <p className="pc-big">RM {rm(calc.monthly)}<small>/ month</small></p>
-                  <p className="pc-sum">{calc.years} years · {calc.rate}% EIR · {depositPct === 0 ? 'no deposit' : `${Math.round(depositPct * 100)}% deposit`}</p>
+                  <p className="pc-big">RM {rm(calc.monthly)}<small>{t('apc.perMonth')}</small></p>
+                  <p className="pc-sum">{t('apc.years', { n: calc.years })} · {calc.rate}% EIR · {depositPct === 0 ? t('apc.noDepositL') : t('apc.depositN', { n: Math.round(depositPct * 100) })}</p>
                   <dl className="pc-rows">
-                    <div><dt>{calc.from ? 'Price from' : 'Price'}</dt><dd>RM {rm(calc.price)}</dd></div>
-                    <div><dt>Deposit</dt><dd>RM {rm(calc.deposit)}</dd></div>
-                    <div><dt>Loan</dt><dd>RM {rm(calc.loan)}</dd></div>
-                    <div><dt>Total interest</dt><dd>RM {rm(calc.totalInterest)}</dd></div>
+                    <div><dt>{calc.from ? t('apc.priceFrom') : t('apc.price')}</dt><dd>RM {rm(calc.price)}</dd></div>
+                    <div><dt>{t('apc.deposit')}</dt><dd>RM {rm(calc.deposit)}</dd></div>
+                    <div><dt>{t('apc.loan')}</dt><dd>RM {rm(calc.loan)}</dd></div>
+                    <div><dt>{t('apc.interest')}</dt><dd>RM {rm(calc.totalInterest)}</dd></div>
                   </dl>
                   {href ? (
                     <a href={href} target="_blank" rel="noopener noreferrer" className="ap-btn" onClick={() => onWhatsApp?.(car)}>
-                      <span>Ask {firstName} about this car</span>
+                      <span>{t('apc.ask', { name: firstName })}</span>
                     </a>
                   ) : (
-                    <Link to={`/showroom/${car.slug || car.id}`} className="pc-link">View this car</Link>
+                    <Link to={`/showroom/${car.slug || car.id}`} className="pc-link">{t('apc.viewCar')}</Link>
                   )}
                 </>
               ) : (
-                <p className="pc-none">This car is too old for a bank loan on these terms. Ask {firstName} about cash or another car.</p>
+                <p className="pc-none">{t('apc.tooOld', { name: firstName })}</p>
               )}
             </div>
           </div>
@@ -330,7 +333,7 @@ export default function PageCalculator({ listings, firstName, hasWa, waUrlFor, o
       )}
 
       <p className="pc-fine">
-        An estimate on the reducing balance, not an approval. Each bank sets its own rate and decides your loan. Final price and deposit are agreed with the seller.
+        {t('apc.fine')}
       </p>
     </section>
     </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Star, LogIn, Trash2, Pencil, Send } from 'lucide-react';
 import { supabase } from '../../supabaseClient';
@@ -21,7 +22,9 @@ const Stars = ({ value, size = 14, color = '#f59e0b', emptyColor = 'rgba(148,163
   </span>
 );
 
-export default function ReviewsSection({ dealerId, listingId, sellerName = 'this seller', th, isXdrive, anchorId, onSummary }) {
+export default function ReviewsSection({ dealerId, listingId, sellerName, th, isXdrive, anchorId, onSummary }) {
+  const { t } = useTranslation();
+  sellerName = sellerName || t('rv.thisSeller');
   const [session, setSession] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [loaded, setLoaded] = useState(false);
@@ -115,7 +118,7 @@ export default function ReviewsSection({ dealerId, listingId, sellerName = 'this
   return (
     <div id={anchorId} style={{ marginTop: 32, paddingTop: 28, borderTop: `1px solid ${th.border}` }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 4, flexWrap: 'wrap' }}>
-        <p style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.18em', color: th.textMuted, fontWeight: 700, margin: 0 }}>Seller Reviews</p>
+        <p style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.18em', color: th.textMuted, fontWeight: 700, margin: 0 }}>{t('rv.title')}</p>
         {count > 0 && (
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
             <span style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: '1.5rem', color: th.text, lineHeight: 1 }}>{avg.toFixed(1)}</span>
@@ -129,25 +132,25 @@ export default function ReviewsSection({ dealerId, listingId, sellerName = 'this
         <div style={{ marginBottom: count > 0 ? 20 : 0 }}>
           {!uid ? (
             <button onClick={signIn} style={{ ...btnStyle, ...(th.signInBtn || { background: 'rgba(var(--sf-accent-rgb, 220,38,38),0.1)', color: 'var(--sf-accent-text, #dc2626)', border: '1px solid rgba(var(--sf-accent-rgb, 220,38,38),0.25)' }) }}>
-              <LogIn size={14} /> Sign in to write a review
+              <LogIn size={14} /> {t('rv.signIn')}
             </button>
           ) : myReview ? (
             <div style={{ background: th.card, border: `1px solid ${th.border}`, borderRadius: 12, padding: '14px 16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: th.text }}>Your review</span>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: th.text }}>{t('rv.yours')}</span>
                   <Stars value={myReview.rating} size={13} color={accent} />
                 </div>
                 <div style={{ display: 'flex', gap: 6 }}>
-                  <button onClick={() => setEditing(true)} title="Edit" style={{ background: 'none', border: 'none', cursor: 'pointer', color: th.textSec, display: 'flex', padding: 4 }}><Pencil size={14} /></button>
-                  <button onClick={remove} title="Delete" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', display: 'flex', padding: 4 }}><Trash2 size={14} /></button>
+                  <button onClick={() => setEditing(true)} title={t("rv.edit")} style={{ background: 'none', border: 'none', cursor: 'pointer', color: th.textSec, display: 'flex', padding: 4 }}><Pencil size={14} /></button>
+                  <button onClick={remove} title={t("rv.delete")} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', display: 'flex', padding: 4 }}><Trash2 size={14} /></button>
                 </div>
               </div>
               {myReview.body && <p style={{ fontSize: 13, color: th.textSec, lineHeight: 1.7, margin: 0 }}>{myReview.body}</p>}
             </div>
           ) : (
             <button onClick={() => setEditing(true)} style={{ ...btnStyle, background: accent, color: '#1a1206' }}>
-              <Star size={14} fill="#1a1206" /> Write a review
+              <Star size={14} fill="#1a1206" /> {t('rv.write')}
             </button>
           )}
         </div>
@@ -159,7 +162,7 @@ export default function ReviewsSection({ dealerId, listingId, sellerName = 'this
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginBottom: 12 }}>
             {[1, 2, 3, 4, 5].map(n => (
               <button key={n} onClick={() => setRating(n)} onMouseEnter={() => setHoverRating(n)} onMouseLeave={() => setHoverRating(0)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, display: 'flex' }} aria-label={`${n} star${n > 1 ? 's' : ''}`}>
+                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, display: 'flex' }} aria-label={t('rv.stars', { count: n })}>
                 <Star size={26} fill={n <= (hoverRating || rating) ? accent : 'none'} style={{ color: n <= (hoverRating || rating) ? accent : 'rgba(148,163,184,0.5)' }} strokeWidth={2} />
               </button>
             ))}
@@ -167,20 +170,20 @@ export default function ReviewsSection({ dealerId, listingId, sellerName = 'this
           <input
             value={name}
             onChange={e => setName(e.target.value)}
-            placeholder="Your name"
+            placeholder={t("rv.yourName")}
             style={{ width: '100%', boxSizing: 'border-box', background: th.inputBg, border: `1px solid ${th.border}`, borderRadius: 9, color: th.text, fontSize: 13, padding: '9px 12px', marginBottom: 10, outline: 'none', fontFamily: "system-ui,sans-serif" }}
           />
           <textarea
             value={body}
             onChange={e => setBody(e.target.value)}
-            placeholder={`Share your experience with ${sellerName}…`}
+            placeholder={t('rv.share', { name: sellerName })}
             rows={3}
             style={{ width: '100%', boxSizing: 'border-box', background: th.inputBg, border: `1px solid ${th.border}`, borderRadius: 9, color: th.text, fontSize: 13, padding: '9px 12px', marginBottom: 12, outline: 'none', resize: 'vertical', fontFamily: "system-ui,sans-serif" }}
           />
           <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-            <button onClick={() => setEditing(false)} style={{ ...btnStyle, background: 'none', color: th.textSec, border: `1px solid ${th.border}` }}>Cancel</button>
+            <button onClick={() => setEditing(false)} style={{ ...btnStyle, background: 'none', color: th.textSec, border: `1px solid ${th.border}` }}>{t('rv.cancel')}</button>
             <button onClick={submit} disabled={!rating || saving} style={{ ...btnStyle, background: rating ? accent : 'rgba(148,163,184,0.3)', color: '#1a1206', cursor: rating && !saving ? 'pointer' : 'not-allowed', opacity: saving ? 0.6 : 1 }}>
-              <Send size={13} /> {saving ? 'Posting…' : myReview ? 'Update review' : 'Post review'}
+              <Send size={13} /> {saving ? t('rv.posting') : myReview ? t('rv.update') : t('rv.post')}
             </button>
           </div>
         </div>
@@ -188,7 +191,7 @@ export default function ReviewsSection({ dealerId, listingId, sellerName = 'this
 
       {/* List */}
       {loaded && count === 0 && !editing && (
-        <p style={{ fontSize: 13, color: th.textMuted, margin: '4px 0 0' }}>No reviews yet. Be the first to review {sellerName}.</p>
+        <p style={{ fontSize: 13, color: th.textMuted, margin: '4px 0 0' }}>{t('rv.none', { name: sellerName })}</p>
       )}
       {count > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -196,7 +199,7 @@ export default function ReviewsSection({ dealerId, listingId, sellerName = 'this
             <div key={r.id} style={{ borderTop: `1px solid ${th.borderSec || th.border}`, paddingTop: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: th.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.reviewer_name || 'Buyer'}</span>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: th.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.reviewer_name || t('rv.buyer')}</span>
                   <Stars value={r.rating} size={12} color={accent} />
                 </div>
                 <span style={{ fontSize: 11, color: th.textMuted, flexShrink: 0 }}>{fmtDate(r.created_at)}</span>
