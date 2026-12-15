@@ -38,6 +38,14 @@ const SHORT_REPLY = {
 };
 const shortDate = (d) => (d ? new Date(d).toLocaleDateString("en-MY", { day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" }) : "-");
 const giftCount = (d) => (d.gifts || []).length + (d.other ? 1 : 0);
+// "About RM x after rebate" = the model's cheapest Peninsular official price minus the advisor's extra
+// rebate. Only for an advisor on the Peninsular price list: Sabah, Sarawak, Labuan and Langkawi have
+// their own prices and we only hold Peninsular here, so they show no figure rather than a wrong one.
+const otherZone = (d) => /sabah|sarawak|labuan/i.test(d.state || "") || /langkawi/i.test(d.city || "");
+const afterRebate = (from, d) => {
+  const r = Number(d.rebate) || 0;
+  return from > 0 && r > 0 && r < from && !otherZone(d) ? from - r : null;
+};
 // Console cut-outs are redrawn onto ONE 1200x900 frame (FRAME-1, "-fit" files): the car stands on the
 // floor line at 82% down, spans 7-93% across, and its roof is never above 20% down (measured on every
 // Proton cut-out, 2026-12-13). `.dl-cut` shows only the 5-95% x 18-86% window of that frame: the whole
@@ -236,6 +244,8 @@ function ModelView({ s, brand, model }) {
   const [sort, setSort] = useState("rebate");
   const [need, setNeed] = useState([]); // gifts the buyer insists on
   const [filterOpen, setFilterOpen] = useState(false);
+  const [view, setView] = useState("compare");
+  const from = s.from.get(`${brand}|${model}`) || null;
   const buyerState = readBuyerState(MY_STATES);
   const all = (s.deals || []).filter((d) => d.brand === brand && d.model === model);
   // The catalogue's first photo can be a plain photo (S70 RS has no cut-out there); the banner only shows a
@@ -274,9 +284,21 @@ function ModelView({ s, brand, model }) {
             <button type="button" onClick={() => setNeed([])}>Clear the filter</button>
           </div>
         ) : (
-          <div className="dl-offers">
-            {list.map((d, i) => <OfferCard key={d.slug} d={d} brand={brand} model={model} first={i === 0} top={i === 0 && topRebate} />)}
-          </div>
+          <>
+            {list.length > 1 && (
+              <div className="dl-view" role="group" aria-label="View">
+                <button type="button" aria-pressed={view === "compare"} onClick={() => setView("compare")}>Compare side by side</button>
+                <button type="button" aria-pressed={view === "cards"} onClick={() => setView("cards")}>Offer cards</button>
+              </div>
+            )}
+            {list.length > 1 && view === "compare" ? (
+              <CompareTable list={list} brand={brand} model={model} from={from} top={topRebate} />
+            ) : (
+              <div className="dl-offers">
+                {list.map((d, i) => <OfferCard key={d.slug} d={d} brand={brand} model={model} from={from} first={i === 0} top={i === 0 && topRebate} />)}
+              </div>
+            )}
+          </>
         )}
         <div className="dl-remind">
           <Info size={26} strokeWidth={1.6} className="dl-remind-i" />
@@ -332,7 +354,7 @@ function WhoBlock({ d, where, reply }) {
 
 const CARD_GIFTS = 3; // icons shown on the card; the rest are "+N more" and live in the details
 
-function OfferCard({ d, brand, model, first, top }) {
+function OfferCard({ d, brand, model, from, first, top }) {
   const [open, setOpen] = useState(false);
   const { reply, rebate, first1, wa, where } = useOfferFacts(d, brand, model);
   const gifts = d.gifts || [];
@@ -356,6 +378,9 @@ function OfferCard({ d, brand, model, first, top }) {
           {rebate ? <><span className="dl-reb-rm">RM</span><strong>{Math.round(rebate).toLocaleString("en-MY")}</strong><span className="dl-reb-l">extra<br />rebate</span></>
             : <span className="dl-reb-none">No extra rebate</span>}
         </div>
+        {afterRebate(from, d) && (
+          <p className="dl-after">From {rm(from)} <ArrowRight size={13} /> <b>about {rm(afterRebate(from, d))}</b> after rebate</p>
+        )}
         {(gifts.length > 0 || d.other) && (
           <div className="dl-gr">
             {gifts.slice(0, CARD_GIFTS).map((k) => <span key={k} className="dl-gi" title={giftLabel(k)}><OfferIcon name={k} size={22} /></span>)}
@@ -373,6 +398,95 @@ function OfferCard({ d, brand, model, first, top }) {
       {open && <OfferDetails d={d} brand={brand} model={model} onClose={() => setOpen(false)} />}
     </>
   );
+}
+
+// One column per advisor, one row per thing the buyer weighs (owner, 2026-12-15: "compare advisors").
+// Every cell is a fact from the offer row; a gift no advisor gives has no row. Tapping a name opens the
+// same details pop-up as the card. On a phone the label column stays put and the advisors scroll.
+function CompareTable({ list, brand, model, from, top }) {
+  const [open, setOpen] = useState(null);
+  const gifts = GIFTS.filter((g) => list.some((d) => (d.gifts || []).includes(g.key)));
+  const anyOther = list.some((d) => d.other);
+  const anyAfter = list.some((d) => afterRebate(from, d));
+  const best = top ? list[0].slug : null;
+  return (
+    <>
+      <div className="dl-cmp" role="region" aria-label="Compare offers" tabIndex={0}>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" className="dl-cmp-l"><span className="sr">Advisor</span></th>
+              {list.map((d) => {
+                const where = [d.city, d.state].filter(Boolean).join(", ");
+                return (
+                  <th key={d.slug} scope="col" className={d.slug === best ? "best" : undefined}>
+                    {d.slug === best && <span className="dl-cmp-best"><Trophy size={12} strokeWidth={2.2} /> Highest rebate</span>}
+                    <button type="button" className="dl-cmp-who" onClick={() => setOpen(d)} aria-label={`Offer details, ${d.full_name}`}>
+                      {d.avatar_url ? <img src={d.avatar_url} alt="" className="dl-av" /> : <span className="dl-av dl-av-i">{(d.full_name || "A")[0].toUpperCase()}</span>}
+                      <b>{d.full_name}{d.is_verified && <span className="dl-tick" aria-label="Verified"><Check size={9} strokeWidth={3.4} /></span>}</b>
+                      <small>{where || "Location not set"}</small>
+                    </button>
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="dl-cmp-reb">
+              <th scope="row" className="dl-cmp-l">Extra rebate</th>
+              {list.map((d) => <td key={d.slug}>{Number(d.rebate) > 0 ? <b>{rm(Number(d.rebate))}</b> : <span className="dl-cmp-no">None</span>}</td>)}
+            </tr>
+            {anyAfter && (
+              <tr>
+                <th scope="row" className="dl-cmp-l">After rebate<small>from {rm(from)}</small></th>
+                {list.map((d) => {
+                  const a = afterRebate(from, d);
+                  return <td key={d.slug}>{a ? <b>about {rm(a)}</b> : <span className="dl-cmp-no">{otherZone(d) ? "Ask (own price list)" : "-"}</span>}</td>;
+                })}
+              </tr>
+            )}
+            {gifts.map((g) => (
+              <tr key={g.key}>
+                <th scope="row" className="dl-cmp-l"><OfferIcon name={g.key} size={16} /> {g.short}</th>
+                {list.map((d) => <td key={d.slug}>{(d.gifts || []).includes(g.key)
+                  ? <Check size={18} strokeWidth={2.6} className="dl-cmp-yes" aria-label="Yes" />
+                  : <span className="dl-cmp-no" aria-label="No">-</span>}</td>)}
+              </tr>
+            ))}
+            {anyOther && (
+              <tr>
+                <th scope="row" className="dl-cmp-l">Also</th>
+                {list.map((d) => <td key={d.slug} className="dl-cmp-txt">{d.other || <span className="dl-cmp-no">-</span>}</td>)}
+              </tr>
+            )}
+            <tr>
+              <th scope="row" className="dl-cmp-l">Replies</th>
+              {list.map((d) => {
+                const r = replyTimeLabel({ median_minutes: d.reply_median_minutes, samples: d.reply_samples });
+                return <td key={d.slug}>{r ? (SHORT_REPLY[r] || r).replace(/^Replies in /, "") : <span className="dl-cmp-no">Not enough chats yet</span>}</td>;
+              })}
+            </tr>
+            <tr>
+              <th scope="row" className="dl-cmp-l">Offer ends</th>
+              {list.map((d) => <td key={d.slug}>{fmtDate(d.until)}{leftLabel(d.until) && <small>{leftLabel(d.until)}</small>}</td>)}
+            </tr>
+            <tr className="dl-cmp-act">
+              <th scope="row" className="dl-cmp-l"><span className="sr">Contact</span></th>
+              {list.map((d, i) => <td key={d.slug}><CompareWa d={d} brand={brand} model={model} solid={i === 0} /></td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      {anyAfter && <p className="dl-note">After rebate = the cheapest variant's official Peninsular price, on the road without insurance, minus the advisor's extra rebate. Confirm the final price with the advisor.</p>}
+      {open && <OfferDetails d={open} brand={brand} model={model} onClose={() => setOpen(null)} />}
+    </>
+  );
+}
+
+function CompareWa({ d, brand, model, solid }) {
+  const { first1, wa } = useOfferFacts(d, brand, model);
+  if (!wa) return <span className="dl-cmp-no">-</span>;
+  return <a className={`dl-wa dl-cmp-wa${solid ? " solid" : ""}`} href={wa} target="_blank" rel="noopener noreferrer"><WaGlyph /> <span>{first1}</span></a>;
 }
 
 function OfferDetails({ d, brand, model, onClose }) {
@@ -697,6 +811,41 @@ const CSS = `
   .dl-chip-f i { position: absolute; top: -3px; right: -3px; width: 18px; height: 18px; border-radius: 50%; background: #e5232f; color: #fff; font-style: normal; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
   .dl-note { margin: 8px 0 0; font-size: 12.5px; color: #6b7280; }
   .dl-offers { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
+  .dl-after { margin: -4px 0 0; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 13px; color: #4b5260; }
+  .dl-after b { color: #0f1115; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .dl-view { display: inline-flex; gap: 4px; margin-top: 14px; padding: 4px; border-radius: 12px; background: #eceef1; }
+  .dl-view button { height: 34px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 13.5px; font-weight: 700; color: #4b5260; cursor: pointer; }
+  .dl-view button[aria-pressed="true"] { background: #fff; color: #0f1115; box-shadow: 0 1px 4px rgba(15,23,42,.12); }
+  .dl-cmp { margin-top: 12px; overflow-x: auto; border-radius: 16px; background: #fff; box-shadow: 0 2px 14px rgba(15,23,42,.07), 0 0 0 1px rgba(15,23,42,.06); -webkit-overflow-scrolling: touch; }
+  .dl-cmp:focus-visible { outline: 2px solid #e5232f; outline-offset: 2px; }
+  .dl-cmp table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13.5px; color: #1f2430; }
+  .dl-cmp th, .dl-cmp td { padding: 11px 12px; text-align: center; vertical-align: middle; border-bottom: 1px solid rgba(17,24,39,.06); min-width: 148px; }
+  .dl-cmp tbody tr:last-child > * { border-bottom: 0; }
+  .dl-cmp .dl-cmp-l { position: sticky; left: 0; z-index: 1; min-width: 112px; max-width: 128px; text-align: left; font-weight: 600; color: #4b5260; background: #fff; box-shadow: 1px 0 0 rgba(17,24,39,.06); }
+  .dl-cmp .dl-cmp-l svg { vertical-align: -3px; margin-right: 3px; color: #1f2430; }
+  .dl-cmp .dl-cmp-l small, .dl-cmp td small { display: block; margin-top: 2px; font-size: 11.5px; font-weight: 500; color: #6b7280; }
+  .dl-cmp thead th { vertical-align: top; padding-top: 16px; }
+  .dl-cmp thead th.best { padding-top: 30px; position: relative; }
+  .dl-cmp-best { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; background: #e5232f; color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .dl-cmp-who { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+  .dl-cmp-who .dl-av { width: 40px; height: 40px; }
+  .dl-cmp-who b { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: #0f1115; max-width: 100%; overflow-wrap: anywhere; }
+  .dl-cmp-who .dl-tick { width: 14px; height: 14px; }
+  .dl-cmp-who small { font-size: 11.5px; font-weight: 500; color: #6b7280; line-height: 1.25; }
+  .dl-cmp-reb td b { font-size: 20px; font-weight: 800; color: #e5232f; font-variant-numeric: tabular-nums; }
+  .dl-cmp td b { font-weight: 800; color: #0f1115; font-variant-numeric: tabular-nums; }
+  .dl-cmp-yes { display: block; margin: 0 auto; color: #16a34a; }
+  .dl-cmp .dl-cmp-l svg { display: inline-block; }
+  @media (max-width: 599px) {
+    .dl-cmp th, .dl-cmp td { min-width: 124px; padding: 10px 8px; }
+    .dl-cmp .dl-cmp-l { min-width: 84px; max-width: 96px; font-size: 12.5px; }
+    .dl-cmp-reb td b { font-size: 18px; }
+  }
+  .dl-cmp-no { color: #9ca3af; font-weight: 500; }
+  .dl-cmp-txt { font-size: 12.5px; line-height: 1.35; }
+  .dl-cmp-act td { padding-top: 12px; padding-bottom: 14px; }
+  .dl-cmp-wa { height: 40px; width: 100%; font-size: 13.5px; border-radius: 12px; }
+  .dl-cmp .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .dl-card { background: #fff; border-radius: 16px; box-shadow: 0 2px 14px rgba(15,23,42,.07), 0 0 0 1px rgba(15,23,42,.06); }
   .dl-o { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 16px 16px 14px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .dl-o:focus-visible { outline: 2px solid #e5232f; outline-offset: 2px; }
@@ -824,8 +973,12 @@ const CSS = `
     .dl-ban-t .bf2-emb { width: 56px; height: 56px; }
     .dl-ban-t .bf2-emb img { max-width: 40px; max-height: 34px; }
     .dl-ban-t .bf2-word { height: 22px; }
-    .dl-ban-car { position: absolute; right: 2%; bottom: 4px; width: 54%; margin: 0; }
-    .dl-ban-car.dl-rot { left: 40%; right: auto; width: 39%; }
+    /* Sized by the banner's HEIGHT, never its width: a width % grew taller than the 320px banner on
+       every screen 1280px+ and cut the roof off (owner, 2026-12-15). Width follows from the photo's shape. */
+    .dl-ban-car { position: absolute; right: 2%; bottom: 4px; height: calc(100% - 14px); width: auto; max-width: 56%; margin: 0; }
+    .dl-ban-car.dl-cut { aspect-ratio: 1080 / 612; }
+    .dl-ban-car:not(.dl-cut) { aspect-ratio: 4 / 3; }
+    .dl-ban-car.dl-rot { left: 40%; right: auto; max-width: 42%; }
     .dl-rot-price { bottom: 12%; }
     .dl-rot img[data-slot="1"] { z-index: 2; opacity: 1; transform: translateX(78%) scale(.6); filter: brightness(.82) saturate(.85); }
     .dl-rot img[data-slot="2"] { z-index: 1; opacity: 1; transform: translateX(120%) scale(.38); filter: brightness(.68) saturate(.75); }
@@ -848,6 +1001,9 @@ const CSS = `
     .dl-trust { max-width: 50%; }
     .dl-chips { margin: 20px 0 0; padding: 4px 2px 6px; }
     .dl-offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dl-cmp { width: fit-content; max-width: 100%; }
+    .dl-cmp th, .dl-cmp td { min-width: 190px; }
+    .dl-cmp .dl-cmp-l { min-width: 150px; max-width: 170px; }
     .dl-remind { max-width: 50%; }
   }
 `;
