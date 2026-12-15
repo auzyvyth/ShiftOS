@@ -15,11 +15,11 @@ const WHITE = '#fff';
 const MUTE = 'rgba(255,255,255,0.62)';
 
 const COPY = {
-  hook: ['Pembeli banding tawaran.', '*Siapa ada kat senarai?*'],
+  hook: ['Pembeli scroll, tak jumpa', '*tawaran terbaik.*'],
   logo: ['Drevo Deals.', '*Tawaran dibanding.*'],
-  intro: ['Seminit satu model.', '*Percuma letak.*'],
-  offer: ['Satu tawaran,', '*semua model.*'],
-  compare: ['Pembeli banding,', '*terus WhatsApp.*'],
+  deals: ['Satu tempat,', '*semua tawaran dibanding.*'],
+  intro: ['Pembeli dah cari kat sini.', '*Letak tawaran sendiri.*'],
+  offer: ['Seminit satu model.', '*Percuma letak.*'],
   page: ['Halaman sendiri pun tunjuk tawaran.', '*Letak pautan kat bio TikTok.*'],
   cta: ['Tiada tawaran,', '*tak muncul.*'],
   fine: 'Contoh data. Tawaran ditulis penasihat sendiri.',
@@ -131,9 +131,9 @@ const Hook = () => (
     <Phone rise={1}>
       <div style={{ position: 'absolute', inset: 0, background: '#0b141a' }} />
       <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 120, background: '#1f2c34', display: 'flex', alignItems: 'center', padding: '0 34px', font: `700 36px ${FONT}`, color: WHITE }}>Pembeli (contoh)</div>
-      <Bubble at={-0.6} top={170}>S70 RS, siapa bagi rebat lebih?</Bubble>
-      <Bubble at={1.2} top={360} me>Saya tanya 3 penasihat dulu</Bubble>
-      <Bubble at={2.3} top={540}>Siapa ada kat senarai Drevo Deals?</Bubble>
+      <Bubble at={-0.6} top={170}>Dah lama scroll TikTok &amp; Facebook.</Bubble>
+      <Bubble at={1.2} top={350} me>Tak jumpa SA yang bagi tawaran terbaik.</Bubble>
+      <Bubble at={2.3} top={570}>Semua suruh PM dulu, harga tak nampak.</Bubble>
       <div style={{ position: 'absolute', left: 36, bottom: 40, font: `500 26px ${FONT}`, color: 'rgba(255,255,255,0.4)' }}>{COPY.sample}</div>
     </Phone>
   </>
@@ -157,16 +157,16 @@ const Intro = () => {
   const f = useCurrentFrame();
   return (
     <>
-      <Head lines={COPY.intro} />
+      <Head lines={COPY.intro} size={74} />
       <FinePrint text={COPY.fineOffer} />
       <Phone>
-        <Fade from={0} to={2.9}>
+        <Fade from={0} to={2.4}>
           <Screen file="deals-wiz-intro.png" w={390} h={844} ox={12} oy={330}>
-            <Tap x={(I.start.x + I.start.w / 2 - 12) * K} y={(I.start.y + I.start.h / 2 - 330) * K} at={TAP.start - 7} />
+            <Tap x={(I.start.x + I.start.w / 2 - 12) * K} y={(I.start.y + I.start.h / 2 - 330) * K} at={1.5} />
           </Screen>
         </Fade>
-        <Fade from={2.6} to={99}>
-          <Screen file="deals-wiz-model.png" w={390} h={844} ox={12} oy={-5} spot={M.until} spotAt={2.0}>
+        <Fade from={2.1} to={99}>
+          <Screen file="deals-wiz-model.png" w={390} h={844} ox={12} oy={-5} spot={M.until} spotAt={1.6}>
           </Screen>
         </Fade>
       </Phone>
@@ -193,16 +193,21 @@ const Offer = () => {
   );
 };
 
-const Compare = () => {
+const BuyerDeals = () => {
   const P = RECTS.page;
   return (
     <>
-      <Head lines={COPY.compare} />
+      <Head lines={COPY.deals} size={74} />
       <FinePrint text={COPY.fine} />
       <Phone>
-        <Screen file="deals-page.png" w={390} h={3515} ox={12} oy={600} spot={{ x: P.card.x, y: P.card.y, w: P.card.w, h: P.card.h }} spotAt={0.5} blur={6} dim={0.5}>
-          <Tap x={(P.wa.x + P.wa.w / 2 - 12) * K} y={(P.wa.y + P.wa.h / 2 - 600) * K} at={TAP.wa - 16.5} />
-        </Screen>
+        <Fade from={-1} to={3.3}>
+          <Screen file="deals-page.png" w={390} h={3515} ox={12} oy={600} spot={P.card} spotAt={0.4} spotOut={2.7} blur={6} dim={0.5}>
+            <Tap x={(P.wa.x + P.wa.w / 2 - 12) * K} y={(P.wa.y + P.wa.h / 2 - 600) * K} at={2.2} />
+          </Screen>
+        </Fade>
+        <Fade from={3.0} to={99}>
+          <Screen file="deals-compare.png" w={390} h={844} ox={0} oy={262} />
+        </Fade>
       </Phone>
     </>
   );
@@ -247,7 +252,7 @@ const Cta = () => {
   );
 };
 
-const SCENES = { hook: Hook, logo: Logo, intro: Intro, offer: Offer, compare: Compare, page: Page, cta: Cta };
+const SCENES = { hook: Hook, logo: Logo, deals: BuyerDeals, intro: Intro, offer: Offer, page: Page, cta: Cta };
 
 export const DealsAd = ({ audio = true }) => (
   <AbsoluteFill style={{ background: '#070A12' }}>

@@ -102,3 +102,8 @@ Full frame in chat; we keep the stricter box (x 60-900, y 220-1440) so it surviv
 1. This script. 2. Stills per scene (needs harness pages for the wizard, /deals card and the advisor page on sample data).
 3. First 5 s with sound (`--frames=0-149`). 4. Full render + checks (length, -14 LUFS, blackdetect, safe box, palette).
 Each waits for the owner's OK.
+
+## v4 (owner, 2026-12-15): buyer first, then the seller prompt
+The hook is the buyer's frustration ("scroll TikTok and Facebook, cannot find the SA with the best deal"), then Drevo Deals,
+then what the BUYER sees (card, Compare), then the same thing from the seller side (wizard, "Percuma letak"), then the
+advisor page + bio link, then the end card. Scene order in `src/deals/timeline.json`: hook, logo, deals, intro, offer, page, cta.
