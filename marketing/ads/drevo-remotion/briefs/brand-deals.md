@@ -4,6 +4,12 @@ Status: script only, waiting for the owner's OK. Nothing built. Date 2026-12-15.
 Audience: standalone Premium new-car advisors. Language: Malay only. Goes to: WhatsApp.
 Reference: the owner's loan check ad `drevo-loancheck-30s-ms.mp4` (31.2 s, 1080x1920, -14.0 LUFS, peak -1.1 dB).
 
+## DECIDED by the owner, 2026-12-15 (v3)
+- Marketing is ORGANIC and free, started by the owner himself when he starts. The ad claims NO Drevo ad spend and NO lead numbers.
+- "Percuma letak. Tamat sendiri." approved (not "tiada risiko"). Book a visit is on the advisor's own page (owner confirmed).
+- Malay only, DARK look (like the loan check reference). Length about 29 s. English on /deals and the advisor page is accepted (labels cropped where I can).
+- Gate 1 (script) approved; now on gate 2 (stills).
+
 ## 0. The real goal (owner, 2026-12-15, replaces v1's "learn the feature")
 Make every advisor put an offer on every model. Why: Drevo will spend on marketing Drevo Deals, so the leads reach the advisors
 who have an offer listed. It is the first lead engine for Drevo and for the salesmen. An advisor risks nothing, the visitors on
@@ -65,7 +71,7 @@ Words follow `docs/VOICE.md`: no pronoun for the reader, never mixed languages.
 
 | # | Time | Picture | Headline (Malay) | English meaning |
 |---|---|---|---|---|
-| 1 | 0-4.5 s | Frame 0: generic chat bubbles, buyer: "S70 RS, siapa bagi rebat lebih?" (Contoh) | **Drevo bawa pembeli ke Deals. / *Tawaran mana yang nampak?*** | Drevo brings buyers to Deals. Which offer do they see? |
+| 1 | 0-4.5 s | Frame 0: generic chat bubbles, buyer: "S70 RS, siapa bagi rebat lebih?" (Contoh) | **Pembeli banding tawaran. / *Siapa ada kat senarai?*** | Buyers compare offers. Who is on the list? (v3: no spend claim) |
 | 2 | 4.5-7 | Bubbles blur out, red glow, logo | **Drevo Deals. *Tawaran dibanding.*** | Offers get compared. |
 | 3 | 7-12 | Real wizard: intro "Satu model ambil kira-kira seminit", then the model screen; spotlight on the pre-filled end date | **Seminit satu model. *Percuma letak.*** | A minute a model. Free to list. |
 | 4 | 12-16.5 | Spotlight rebate + 3 gifts picked, tap "Guna tawaran sama untuk 4 model yang tinggal", Siap "5 tawaran disimpan" | **Satu tawaran, *semua model.*** | One offer, every model. |
@@ -85,7 +91,7 @@ end card. Original (`make-audio-*.py` kit), no voice-over. loudnorm -14 LUFS, pe
 Full frame in chat; we keep the stricter box (x 60-900, y 220-1440) so it survives Status view and crops. WhatsApp caps video at
 16 MB (the reference is 18.7 MB): export <= 14 MB, send as video not document, plus a still of the end card.
 
-## 8. Open decisions (owner)
+## 8. Open decisions (all answered 2026-12-15, see DECIDED above; kept for the record)
 1. Marketing facts: when does the spend start, on which platforms, which brands? The ad says only "Drevo bawa pembeli", no number.
 2. "Percuma letak. Tamat sendiri." instead of "tiada risiko": OK?
 3. Scene 6 shows the Book block: is "Book a visit" switched on for the default advisor page? (I will check in stills.)
