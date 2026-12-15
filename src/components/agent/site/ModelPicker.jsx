@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { cdnImg } from '../../../utils/img';
 import StageCar, { isModelPhoto } from './StageCar';
@@ -37,6 +38,7 @@ function Photo({ src, alt, w, q, className, eager, raw }) {
 }
 
 function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
+  const { t } = useTranslation();
   const raw = useNewCarInfo(car.id);
   const { variants, current, choose } = useNewCarVariant(car.id, raw);
   const [colourPick, setColourPick] = useState(null);
@@ -65,9 +67,9 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
         <StageCar key={`${car.id}:${photos[at]}`} src={photos[at]} alt={name} plain={(src, alt) => <Photo src={src} alt={alt} w={1280} q={80} eager raw />} />
         <span className="cfg-floor" aria-hidden="true" />
         {photos.length > 1 && (
-          <div className="cfg-shots" role="group" aria-label="Photos">
+          <div className="cfg-shots" role="group" aria-label={t("apm.photos")}>
             {photos.slice(0, 6).map((u, i) => (
-              <button key={u} type="button" aria-pressed={i === at} aria-label={`Photo ${i + 1} of ${photos.length}`} onClick={() => setShot(i)}>
+              <button key={u} type="button" aria-pressed={i === at} aria-label={t("apm.photoN", { n: i + 1, total: photos.length })} onClick={() => setShot(i)}>
                 <Photo src={u} alt="" w={160} q={60} />
               </button>
             ))}
@@ -78,34 +80,34 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
       <div className="cfg-panel">
         <p className="cfg-eyebrow">{car.brand}</p>
         <h3 className="cfg-name">{car.model}</h3>
-        <p className="cfg-var">{loading ? <span className="cfg-skel" style={{ width: 120 }} /> : (vname || 'Variant')}</p>
+        <p className="cfg-var">{loading ? <span className="cfg-skel" style={{ width: 120 }} /> : (vname || t('apm.variant'))}</p>
         <div className="cfg-price">
-          <p className="cfg-lbl">{variants.length > 1 ? 'Price, this variant' : 'Price'}</p>
-          <p className="cfg-rm" aria-live="polite">{price > 0 ? rm(price) : 'Ask for the price'}</p>
-          {calc && <p className="cfg-est">About {rm(calc.monthly)} a month, 10% deposit, 7 years. An estimate: the bank decides.</p>}
+          <p className="cfg-lbl">{variants.length > 1 ? t('apm.priceVar') : t('apm.price')}</p>
+          <p className="cfg-rm" aria-live="polite">{price > 0 ? rm(price) : t('apm.askPrice')}</p>
+          {calc && <p className="cfg-est">{t("apm.est", { rm: rm(calc.monthly) })}</p>}
         </div>
 
         {colours.length > 0 && (
           <div className="cfg-block">
-            <p className="cfg-lbl">Colour <b>{colour || 'Choose one'}</b></p>
-            <div className="cfg-cols" role="radiogroup" aria-label="Colour">
+            <p className="cfg-lbl">{t('apm.colour')} <b>{colour || t('apm.chooseOne')}</b></p>
+            <div className="cfg-cols" role="radiogroup" aria-label={t("apm.colour")}>
               {colours.map((c) => (
                 <button key={c} type="button" role="radio" aria-checked={c === colour} aria-label={c} title={c} className="cfg-col"
                   onClick={() => setColourPick(c === colour ? null : c)}><i style={{ background: colourDot(colourRows, c, colourSwatch(c)) }} /></button>
               ))}
             </div>
-            <p className="cfg-fine">Colours offered for this variant, from the brand's list.{' '}
-              {colourImg ? `The photo shows ${colour}.` : colour && anyColourPhoto ? `No photo of ${colour} yet.` : anyColourPhoto ? 'Tap a colour to see it.' : 'The photo shows one colour.'}</p>
+            <p className="cfg-fine">{t('apm.colFine')}{' '}
+              {colourImg ? t('apm.photoShows', { colour }) : colour && anyColourPhoto ? t('apm.noPhotoOf', { colour }) : anyColourPhoto ? t('apm.tapColour') : t('apm.oneColour')}</p>
           </div>
         )}
 
         {(loading || variants.length > 1) && (
           <div className="cfg-block">
-            <p className="cfg-lbl">Variant</p>
+            <p className="cfg-lbl">{t("apm.variant")}</p>
             {loading ? (
               <div className="cfg-vars">{[0, 1, 2].map((i) => <div key={i} className="cfg-v cfg-v--skel"><span className="cfg-skel" /><span className="cfg-skel" style={{ width: 70 }} /></div>)}</div>
             ) : (
-              <div className="cfg-vars" role="radiogroup" aria-label="Variant">
+              <div className="cfg-vars" role="radiogroup" aria-label={t("apm.variant")}>
                 {variants.map((v) => {
                   const line = variantLine(variants, v);
                   return (
@@ -123,7 +125,7 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
 
         {specs.length > 0 && (
           <div className="cfg-block">
-            <p className="cfg-lbl">Specifications</p>
+            <p className="cfg-lbl">{t("apm.specs")}</p>
             <dl className="cfg-specs">
               {specs.slice(0, 8).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
             </dl>
@@ -132,7 +134,7 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
 
         {note && (
           <div className="cfg-note">
-            <p className="cfg-lbl">{firstName}'s view</p>
+            <p className="cfg-lbl">{t("apm.view", { name: firstName })}</p>
             <p>{note}</p>
           </div>
         )}
@@ -140,12 +142,12 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
         <div className="cfg-act">
           {hasWa && (
             <a className="ps-wa" href={waUrlFor('', car, { ask: 'price', variant: vname, colour, price })} target="_blank" rel="noopener noreferrer" onClick={() => onWhatsApp?.('model', car)}>
-              Ask price and stock
+              {t("apm.askStock")}
             </a>
           )}
           {calc && onCalc && (
             <button type="button" className="ps-ghost" onClick={() => onCalc({ carId: car.id, price, variant: vname || null })}>
-              Work out my instalment
+              {t("apm.instalment")}
             </button>
           )}
         </div>
@@ -157,6 +159,7 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
 // The model rail scrolls sideways. A mouse has no swipe, so on desktop it gets a round arrow on
 // each side, shown only while there is more to see that way (owner, 2026-11-27). Touch keeps swiping.
 function ScrollRail({ label, children }) {
+  const { t } = useTranslation();
   const ref = useRef(null);
   const [edge, setEdge] = useState({ l: false, r: false });
   const measure = () => {
@@ -183,13 +186,14 @@ function ScrollRail({ label, children }) {
   return (
     <div className="cfg-railwrap gl-rim">
       <div ref={ref} onScroll={measure} className="cfg-rail keep-alpha" role="group" aria-label={label}>{children}</div>
-      {edge.l && <button type="button" className="cfg-arrow is-prev" onClick={() => go(-1)} aria-label="Scroll models left"><ChevronLeft size={18} /></button>}
-      {edge.r && <button type="button" className="cfg-arrow is-next" onClick={() => go(1)} aria-label="Scroll models right"><ChevronRight size={18} /></button>}
+      {edge.l && <button type="button" className="cfg-arrow is-prev" onClick={() => go(-1)} aria-label={t("apm.scrollL")}><ChevronLeft size={18} /></button>}
+      {edge.r && <button type="button" className="cfg-arrow is-next" onClick={() => go(1)} aria-label={t("apm.scrollR")}><ChevronRight size={18} /></button>}
     </div>
   );
 }
 
 export default function ModelPicker({ cars, site, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
+  const { t } = useTranslation();
   const models = useMemo(() => (cars || []).filter((c) => c.is_model_card), [cars]);
   const brands = useMemo(() => groupBrands(models), [models]);
   const [brandKey, setBrandKey] = useState(null);
@@ -223,35 +227,35 @@ export default function ModelPicker({ cars, site, firstName, hasWa, waUrlFor, on
   };
 
   return (
-    <section className="ps cfg" id="ap-models" aria-label="Pick your model">
+    <section className="ps cfg" id="ap-models" aria-label={t("apm.pick")}>
       <ConfigStyle />
       <div className="ps-head">
         <div>
-          <h2>Pick your <span>model</span></h2>
-          <p>Choose a model, then its variant and colour. {firstName} confirms the price, promo and stock on WhatsApp.</p>
+          <h2>{t("apm.pickH")} <span>{t("apm.pickSpan")}</span></h2>
+          <p>{t("apm.pickSub", { name: firstName })}</p>
         </div>
       </div>
 
       {brands.length > 1 && (
-        <div className="cfg-brands" role="group" aria-label="Brand">
+        <div className="cfg-brands" role="group" aria-label={t("apm.brand")}>
           {brands.map((b) => (
             <button key={b.brand} type="button" aria-pressed={b.brand === brand.brand} onClick={() => pickBrand(b)}>
               {LOGOS[b.brand] ? <img src={LOGOS[b.brand]} alt="" /> : null}
               <span>{b.brand}</span>
-              <small>{b.models.length} {b.models.length === 1 ? 'model' : 'models'}</small>
+              <small>{t('apm.nModels', { count: b.models.length })}</small>
             </button>
           ))}
         </div>
       )}
 
-      {brand.models.length > 1 && <ScrollRail label={`${brand.brand} models`}>
+      {brand.models.length > 1 && <ScrollRail label={t("apm.brandModels", { brand: brand.brand })}>
         {brand.models.map((c) => {
           const from = fromPrice(c, infos[c.id]);
           return (
             <button key={c.id} type="button" aria-pressed={c.id === car.id} onClick={() => setPickId(c.id)}>
               <span className="cfg-rail-ph"><Photo src={Array.isArray(c.images) ? c.images[0] : null} alt={c.model} w={360} q={70} /></span>
               <b>{c.model}</b>
-              <span>{from ? `from ${rm(from)}` : 'Ask for the price'}</span>
+              <span>{from ? t('apm.from', { rm: rm(from) }) : t('apm.askPrice')}</span>
             </button>
           );
         })}
@@ -260,7 +264,7 @@ export default function ModelPicker({ cars, site, firstName, hasWa, waUrlFor, on
       <div ref={stageRef} style={{ scrollMarginTop: 70 }}>
         <Build key={car.id} car={car} note={modelNote(site, car)} firstName={firstName} hasWa={hasWa} waUrlFor={waUrlFor} onWhatsApp={onWhatsApp} onCalc={onCalc} />
       </div>
-      <p className="ps-fine">List prices for {firstName}'s area, from the brand, on the road without insurance. Any promo is on the promo board, set by {firstName}.</p>
+      <p className="ps-fine">{t("apm.fine", { name: firstName })}</p>
       {models.length >= 3 && (
         <ModelHelper cars={models} infos={infos} firstName={firstName} hasWa={hasWa} waUrlFor={waUrlFor} onWhatsApp={onWhatsApp} onShow={show} />
       )}

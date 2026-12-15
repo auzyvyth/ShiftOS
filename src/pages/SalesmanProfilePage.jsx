@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet';
+import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, Check, Clock, LayoutDashboard, MapPin, ChevronRight, Radio, Share2, User, X, ShieldCheck } from 'lucide-react';
 import { supabase, publicClient } from '../supabaseClient';
@@ -14,7 +15,9 @@ import ReviewsSection from '../components/reviews/ReviewsSection';
 import { routeForProfile, isSellerRole, ROUTE_PROFILE_COLUMNS } from '../hooks/useRoleRedirect';
 import { trackEvent } from '../utils/analytics';
 import { captureRef, setRef } from '../utils/refTracking';
+import LanguageToggle from '../components/LanguageToggle';
 import { agentPageTitle, agentPageDescription, agentShareImage, agentCardVersion, agentNickname } from '../utils/agentSeo';
+import { carSeoLang } from '../config/carSeoCopy';
 import { SITE_URL } from '../config/site';
 import { getStorefrontUrl } from '../hooks/useTenant';
 import { useAgentTrust } from '../hooks/useAgentTrust';
@@ -95,9 +98,9 @@ const fmt = (n) => Number(n).toLocaleString('en-MY');
 // comes back for whatever's next. Closing it is never "gone for good" while
 // something real is still missing.
 const SETUP_TODO = {
-  listing: { key: 'listing', label: 'List your first car', tab: 'listings' },
-  photo: { key: 'photo', label: 'Add a profile photo', tab: 'settings' },
-  bio: { key: 'bio', label: 'Write a short bio', tab: 'settings' },
+  listing: { key: 'listing', tab: 'listings' },
+  photo: { key: 'photo', tab: 'settings' },
+  bio: { key: 'bio', tab: 'settings' },
 };
 const setupDismissKey = (uid) => `sp_setup_dismissed_${uid}`;
 
@@ -128,10 +131,11 @@ const ownerChip = {
 // Same one-line estimate as the marketplace cards (calcMonthly: 90% loan,
 // 7 years, the car's starting rate, RATE-ONE). null without a price -> not shown.
 function MonthlyLine({ price, from = false, car }) {
+  const { t } = useTranslation();
   const m = calcMonthly(Number(price), car);
   if (!m) return null;
   return (
-    <span className="ap-mo">{from ? 'from' : 'est.'} <b>RM {fmt(m)}/mo</b></span>
+    <span className="ap-mo">{from ? t('ap.from') : t('ap.est')} <b>RM {fmt(m)}{t('ap.perMo')}</b></span>
   );
 }
 
@@ -195,32 +199,33 @@ function writeViewerCache(v) {
 // little"). Only shows until the agent is known, usually under a second; the
 // cars then fill in on the real page. The bar eases toward 90% and never
 // claims done: it is a feeling of progress, not a measurement.
-const LOADER_STEPS = ['Unlocking the showroom', 'Washing the cars', 'Lining them up', 'Checking today\'s prices', 'Opening the doors'];
+const LOADER_STEPS = [0, 1, 2, 3, 4]; // words: ap.load.s0..s4
 function ShowroomLoader({ slug }) {
+  const { t } = useTranslation();
   const [step, setStep] = useState(0);
   const [slow, setSlow] = useState(false);
   useEffect(() => {
-    const t = setInterval(() => setStep((n) => Math.min(n + 1, LOADER_STEPS.length - 1)), 700);
-    const s = setTimeout(() => setSlow(true), 12000);
-    return () => { clearInterval(t); clearTimeout(s); };
+    const iv = setInterval(() => setStep((n) => Math.min(n + 1, LOADER_STEPS.length - 1)), 700);
+    const to = setTimeout(() => setSlow(true), 12000);
+    return () => { clearInterval(iv); clearTimeout(to); };
   }, []);
   const pct = Math.round(90 * (1 - Math.pow(0.55, step + 1)));
   return (
     <div role="status" aria-live="polite" style={{ minHeight: '100vh', background: '#F7F6F2', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 24px', fontFamily: 'var(--xd-font-body)', textAlign: 'center' }}>
       <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#dc2626', margin: '0 0 10px' }}>
-        Preparing @{slug}&apos;s showroom
+        {t('ap.load.preparing', { slug })}
       </p>
       <p key={step} className="ap-load-step" style={{ fontSize: 17, fontWeight: 600, color: '#111827', margin: '0 0 18px', minHeight: 24 }}>
-        {LOADER_STEPS[step]}…
+        {t(`ap.load.s${LOADER_STEPS[step]}`)}…
       </p>
       <div style={{ width: 'min(240px, 70vw)', height: 4, borderRadius: 4, background: 'rgba(0,0,0,0.07)', overflow: 'hidden' }}>
         <div className="ap-load-bar" style={{ width: `${pct}%`, height: '100%', borderRadius: 4, background: '#dc2626' }} />
       </div>
       {slow && (
         <p style={{ fontSize: 13, color: '#6b7280', margin: '18px 0 0', lineHeight: 1.5 }}>
-          Taking longer than usual.{' '}
+          {t('ap.load.slow')}{' '}
           <button type="button" onClick={() => window.location.reload()} style={{ background: 'none', border: 'none', padding: 0, color: '#dc2626', fontWeight: 600, textDecoration: 'underline', cursor: 'pointer', font: 'inherit' }}>
-            Try again
+            {t('ap.tryAgain')}
           </button>
         </p>
       )}
@@ -239,8 +244,9 @@ function ShowroomLoader({ slug }) {
 // agent's own page) and its own WhatsApp gate, which would compete with this
 // page's single contact button. "#N" is the live-presentation number.
 function AgentCarCard({ car, num, onClick, refSlug }) {
+  const { t } = useTranslation();
   const imgs = Array.isArray(car.images) ? car.images.filter(Boolean) : [];
-  const cond = car.condition ? car.condition.charAt(0).toUpperCase() + car.condition.slice(1) : null;
+  const cond = car.condition ? t(`ap.cond.${car.condition}`, { defaultValue: car.condition.charAt(0).toUpperCase() + car.condition.slice(1) }) : null;
   return (
     <Link to={`/showroom/${car.slug || car.id}${refSlug ? `?ref=${encodeURIComponent(refSlug)}` : ''}`} {...carWarmProps(car)} onClick={onClick} className="ap-card ap-car">
       <div className="ap-ph">
@@ -248,22 +254,22 @@ function AgentCarCard({ car, num, onClick, refSlug }) {
           ? <img src={cdnImg(imgs[0], 480, 72)} srcSet={cdnSrcSet(imgs[0], [320, 480, 640], 72)}
               sizes="(max-width: 640px) 50vw, 360px" decoding="async"
               alt={[car.year, car.brand, car.model].filter(Boolean).join(' ')} loading="lazy" />
-          : <span className="ap-nophoto">No photo</span>}
+          : <span className="ap-nophoto">{t('ap.noPhoto')}</span>}
         <span className="ap-ov ap-tl">#{num}{cond ? ` · ${cond}` : ''}</span>
-        {imgs.length > 1 && <span className="ap-ov ap-br">{imgs.length} photos</span>}
+        {imgs.length > 1 && <span className="ap-ov ap-br">{t('ap.nPhotos', { count: imgs.length })}</span>}
       </div>
       <div className="ap-cb">
         <p className="ap-cn">{[car.year, car.brand, car.model, car.variant].filter(Boolean).join(' ')}</p>
         <p className="ap-cs">
-          {[car.mileage ? `${fmt(car.mileage)} km` : null, car.transmission, car.state].filter(Boolean).map((t) => <span key={t}>{t}</span>)}
+          {[car.mileage ? `${fmt(car.mileage)} km` : null, car.transmission, car.state].filter(Boolean).map((x) => <span key={x}>{x}</span>)}
         </p>
         <div className="ap-pr">
           <div>
             {/* A new-car card (is_model_card) is priced at its cheapest variant. */}
-            <b>{publicPrice(car) ? `${car.is_model_card ? 'From ' : ''}RM ${fmt(car.selling_price)}` : HIDDEN_PRICE_CARD}</b>
+            <b>{publicPrice(car) ? `${car.is_model_card ? `${t('ap.fromCap')} ` : ''}RM ${fmt(car.selling_price)}` : HIDDEN_PRICE_CARD}</b>
             <MonthlyLine price={publicPrice(car)} from={!!car.is_model_card} car={car} />
           </div>
-          <span className="ap-st"><i style={{ background: car.status === 'reserved' ? '#b45309' : '#15803d' }} />{car.status === 'reserved' ? 'Reserved' : 'Available'}</span>
+          <span className="ap-st"><i style={{ background: car.status === 'reserved' ? '#b45309' : '#15803d' }} />{car.status === 'reserved' ? t('ap.reserved') : t('ap.available')}</span>
         </div>
       </div>
     </Link>
@@ -274,6 +280,7 @@ function AgentCarCard({ car, num, onClick, refSlug }) {
 // Photo square, three ruled cells (grade, mileage, origin), price. Every cell is what the seller typed; a
 // missing one reads "Not stated", never a guess. The claim line sits once above the list (ReconSection).
 function ReconCarCard({ car, num, onClick, refSlug, copy }) {
+  const { t } = useTranslation();
   const imgs = Array.isArray(car.images) ? car.images.filter(Boolean) : [];
   const L = reconLedger(car);
   const none = <span className="rc-none">{copy.notStated}</span>;
@@ -286,7 +293,7 @@ function ReconCarCard({ car, num, onClick, refSlug, copy }) {
           ? <img src={cdnImg(imgs[0], 640, 72)} srcSet={cdnSrcSet(imgs[0], [360, 480, 640], 72)}
               sizes="(max-width: 640px) 92vw, 380px" decoding="async"
               alt={[car.year, car.brand, car.model].filter(Boolean).join(' ')} loading="lazy" />
-          : <span className="ap-nophoto">No photo</span>}
+          : <span className="ap-nophoto">{t('ap.noPhoto')}</span>}
         <span className="rc-no">#{num}</span>
       </div>
       <p className="rc-name">{[car.year, car.brand, car.model, car.variant].filter(Boolean).join(' ')}{reconSubline(car) && <span>{reconSubline(car)}</span>}</p>
@@ -322,6 +329,8 @@ function tidyPlace(...parts) {
 }
 
 export default function SalesmanProfilePage() {
+  const { t, i18n } = useTranslation();
+  const lang = carSeoLang(i18n.language) === 'ms' ? 'ms' : 'en';
   const { slug } = useParams();
   const heroPreviewMode = typeof window !== 'undefined' && window.parent !== window
     && new URLSearchParams(window.location.search).get('heroPreview') === '1';
@@ -354,7 +363,7 @@ export default function SalesmanProfilePage() {
       await navigator.clipboard.writeText(url);
       setShareCopied(true);
       setTimeout(() => setShareCopied(false), 2000);
-    } catch { window.prompt('Copy this link', url); }
+    } catch { window.prompt(t('ap.copyLink'), url); }
   };
   // A repeat visit paints from the device copy at once and refreshes behind it.
   const [seed] = useState(() => readAgentCache(slug));
@@ -474,7 +483,6 @@ export default function SalesmanProfilePage() {
       const phone = viewer.whatsapp_number || viewer.phone || null;
       const home = {
         to: routeForProfile(viewer),
-        label: isSellerRole(viewer.role) ? 'Dashboard' : 'My Account',
         seller: isSellerRole(viewer.role),
       };
       setViewerPhone(phone);
@@ -666,9 +674,9 @@ export default function SalesmanProfilePage() {
   // Trust signals (measured reply time, recently sold, the agent's own terms).
   // Above the early returns: hooks cannot sit below a conditional return.
   const trust = useAgentTrust(profile?.id);
-  const replyLabel = replyTimeLabel(trust.reply);
-  const terms = termsLines(trust.seller);
-  const docsLine = docsCheckedLine(listings);
+  const replyLabel = replyTimeLabel(trust.reply, lang);
+  const terms = termsLines(trust.seller, lang);
+  const docsLine = docsCheckedLine(listings, lang);
 
   // PAGE-PRO 2: the "About me" answers (get_agent_about). Premium pages only;
   // null on a Lite page, and null before migration 20261101a is applied (the
@@ -831,7 +839,7 @@ export default function SalesmanProfilePage() {
   // pageWaUrl(note, car, { ask, ... }): with a car, the car card + `note` (what the buyer picked)
   // + Drevo's ref; without one, the question, any `lines`, this page's link. Pass the car when
   // there is one, and the `ask` that says why the buyer is messaging.
-  const pageWaUrl = (note, car, opts) => sellerWaUrl({ slug: profile.slug, text: sellerPageMessage(note, { to: firstName, slug: profile.slug, car, ...opts }) });
+  const pageWaUrl = (note, car, opts) => sellerWaUrl({ slug: profile.slug, text: sellerPageMessage(note, { to: firstName, slug: profile.slug, car, lang, ...opts }) });
   const waHref = hasWa ? pageWaUrl('') : null;
   const isVerified = !!(profile?.is_verified);
 
@@ -976,8 +984,8 @@ export default function SalesmanProfilePage() {
   // render (api/og.js) and the Premium settings preview run, so Google, a
   // WhatsApp link preview and the agent's own preview never disagree.
   const seoProfile = { ...profile, nickname };
-  const metaDescription = agentPageDescription(seoProfile, listings.length, listings);
-  const pageTitle = agentPageTitle(seoProfile, listings);
+  const metaDescription = agentPageDescription(seoProfile, listings.length, listings, lang);
+  const pageTitle = agentPageTitle(seoProfile, listings, lang);
 
   // "#N" is fixed to the query order (newest first), the same array the live
   // presenter walks, so re-sorting by price never renumbers a car mid-live.
@@ -1005,7 +1013,7 @@ export default function SalesmanProfilePage() {
   const reconSplit = reconOn ? splitRecon(shownListings) : { recon: [], other: shownListings };
   const reconCars = reconSplit.recon;
   const plainCars = reconSplit.other;
-  const rcCopy = reconCopy('en');
+  const rcCopy = reconCopy(lang);
   const rcHead = stockHeadingKeys(reconCars);
   const showBrandTabs = !lockedBrand && pageBrands.length > 1;
   // All brands on show: one block per brand, in the seller's order.
@@ -1027,12 +1035,12 @@ export default function SalesmanProfilePage() {
   if (loadError && !profile) return (
     <ErrorScreen
       variant="load"
-      eyebrow="Slow connection"
-      title="Hold up, we're stuck in traffic"
-      body="We couldn't load this page just now. The agent is still here, give it another go."
+      eyebrow={t('ap.err.eyebrow')}
+      title={t('ap.err.title')}
+      body={t('ap.err.body')}
       actions={[
-        { label: 'Try again', onClick: () => setRetryKey((k) => k + 1) },
-        { label: 'Browse all cars', to: '/showroom' },
+        { label: t('ap.tryAgain'), onClick: () => setRetryKey((k) => k + 1) },
+        { label: t('ap.browseAll'), to: '/showroom' },
       ]}
     />
   );
@@ -1042,10 +1050,10 @@ export default function SalesmanProfilePage() {
   if (notFound) return (
     <ErrorScreen
       variant="404"
-      eyebrow="Page not found"
-      title="Oops, wrong turn"
-      body="There's no agent page at this link. It may have been renamed or removed."
-      actions={[{ label: 'Browse all cars', to: '/showroom' }]}
+      eyebrow={t('ap.nf.eyebrow')}
+      title={t('ap.nf.title')}
+      body={t('ap.nf.body')}
+      actions={[{ label: t('ap.browseAll'), to: '/showroom' }]}
     />
   );
 
@@ -1064,10 +1072,10 @@ export default function SalesmanProfilePage() {
 
   // Identity lines. Eyebrow says what kind of seller this is; the Malay line
   // is the search phrase buyers actually type ("ejen kereta <tempat>").
-  const sellerKind = dealer ? 'Sales agent'
-    : profile.seller_type === 'private' ? 'Private seller'
-    : profile.seller_type === 'new_car' ? 'New car advisor'
-    : 'Independent agent';
+  const sellerKind = dealer ? t('ap.kind.agent')
+    : profile.seller_type === 'private' ? t('ap.kind.private')
+    : profile.seller_type === 'new_car' ? t('ap.kind.newCar')
+    : t('ap.kind.independent');
   const eyebrow = [sellerKind, locationState || locationCity].filter(Boolean).join(' · ');
   const malayLine = profile.seller_type !== 'private' && locationStr ? `Ejen kereta di ${locationStr}` : null;
   const initial = (profile.full_name || 'A')[0].toUpperCase();
@@ -1079,11 +1087,12 @@ export default function SalesmanProfilePage() {
   // A real 0 is printed as 0; a count still loading is a dash, never a 0. With no reviews the
   // tile says "0 Reviews", never "0.0/5", which would read as a terrible rating.
   const stats = [
-    { key: 'sale', n: loading ? '–' : (lockedBrand ? shownListings : listings).length, l: 'For sale' },
-    { key: 'sold', n: loading ? '–' : soldCount, l: 'Sold' },
+    // A count that is still loading is a dash, never a 0.
+    { key: 'sale', n: loading ? '–' : (lockedBrand ? shownListings : listings).length, l: t('ap.forSale') },
+    { key: 'sold', n: loading ? '–' : soldCount, l: t('ap.sold') },
     hasReviews
-      ? { key: 'rating', n: reviewSummary.avg.toFixed(1), suffix: '/5', l: `${reviewSummary.count} review${reviewSummary.count === 1 ? '' : 's'}` }
-      : { key: 'rating', n: loading ? '–' : 0, l: 'Reviews' },
+      ? { key: 'rating', n: reviewSummary.avg.toFixed(1), suffix: '/5', l: t('ap.nReviews', { count: reviewSummary.count }) }
+      : { key: 'rating', n: loading ? '–' : 0, l: t('ap2.reviews') },
   ];
 
   // PAGE-DARK (owner, 2026-11-29): the seller's Light | Dark switch (page_site.mode); a Lite page is never themed.
@@ -1097,12 +1106,12 @@ export default function SalesmanProfilePage() {
               {/* Recently sold — car + month only (get_agent_recent_sales). No price. */}
               {trust.recentSales.length > 0 && (
                 <>
-                  <div className="ap-sec"><h2>Recently sold</h2></div>
+                  <div className="ap-sec"><h2>{t('ap.recentlySold')}</h2></div>
                   <div className="ap-card ap-sold">
                     {trust.recentSales.map((c, i) => (
                       <div key={i}>
                         <span>{[c.year, c.brand, c.model, c.variant].filter(Boolean).join(' ')}</span>
-                        <span>Sold {soldMonthLabel(c.sold_month)}</span>
+                        <span>{t('ap.soldIn', { month: soldMonthLabel(c.sold_month, lang) })}</span>
                       </div>
                     ))}
                   </div>
@@ -1115,16 +1124,16 @@ export default function SalesmanProfilePage() {
               {/* Location: the agent's own address, else (linked) the dealership's. */}
               {mapLocationStr && (
                 <>
-                  <div className="ap-sec" id="ap-find"><h2>{ownLocationStr ? 'Find me' : `Visit ${dealer?.dealership || 'the dealership'}`}</h2></div>
+                  <div className="ap-sec" id="ap-find"><h2>{ownLocationStr ? t('ap.findMe') : t('ap.visit', { name: dealer?.dealership || t('ap.theDealership') })}</h2></div>
                   <div className="ap-card ap-map">
                     <iframe
-                      title={ownLocationStr ? 'My location' : 'Dealership location'}
+                      title={ownLocationStr ? t('ap.myLocation') : t('ap.dealerLocation')}
                       src={`https://www.google.com/maps?q=${encodeURIComponent(mapLocationStr)}&output=embed`}
                       loading="lazy"
                     />
                     <a className="ap-ml" href={`https://www.google.com/maps/search/${encodeURIComponent(mapLocationStr)}`} target="_blank" rel="noopener noreferrer">
                       <b><MapPin size={14} style={{ verticalAlign: -2, marginRight: 6 }} />{mapLocationStr}</b>
-                      <span>Directions</span>
+                      <span>{t('ap.directions')}</span>
                     </a>
                   </div>
                 </>
@@ -1137,7 +1146,7 @@ export default function SalesmanProfilePage() {
                   tally feeds the stats row via onSummary. */}
               <div className="ap-reviews"><ReviewsSection
                 dealerId={profile.id}
-                sellerName={profile.full_name || firstName || 'this seller'}
+                sellerName={profile.full_name || firstName || t('ap.thisSeller')}
                 isXdrive
                 th={LIGHT_REVIEW_TH}
                 onSummary={setReviewSummary}
@@ -1147,13 +1156,13 @@ export default function SalesmanProfilePage() {
   // Owner-only samples: the seller looking at their own page sees example rows in the empty
   // sections (never saved, never shown to a buyer). "Hide samples" turns them off for this visit.
   const site = cleanSite(siteLive); // owner-only sample sections removed (owner, 2026-12-05)
-  const facts = aboutFacts(about);
+  const facts = aboutFacts(about, lang);
   // PAGE-SITE 3: the seller's own rankings (labelled: Drevo cannot check them) and best sellers.
   const ranks = pro ? site.ranks : [];
   const best = pro ? site.best : '';
   const aboutSec = (profile.bio || facts.length > 0 || ranks.length > 0 || best) && (
     <section id="ap-about" className="ap-pro-sec">
-      <div className="ap-sec"><h2>About me</h2></div>
+      <div className="ap-sec"><h2>{t('ap.aboutMe')}</h2></div>
       <div className="ap-card ap-about">
         {profile.bio && <p className="ap-about-bio">{profile.bio}</p>}
         {facts.length > 0 && (
@@ -1161,18 +1170,18 @@ export default function SalesmanProfilePage() {
             {facts.map((f) => <li key={f.key}><Check size={14} strokeWidth={2.6} />{f.text}</li>)}
           </ul>
         )}
-        {best && <p className="ap-best"><span>Best sellers</span><b>{best}</b></p>}
+        {best && <p className="ap-best"><span>{t('ap.bestSellers')}</span><b>{best}</b></p>}
         {ranks.length > 0 && (
           <div className="ap-ranks">
-            <p className="ap-ranks-h">{site.rankTitle || 'Sales ranking'}</p>
+            <p className="ap-ranks-h">{site.rankTitle || t('ap.salesRanking')}</p>
             <div className="ap-ranks-g">
               {ranks.map((r) => (
                 <div key={r.m} className={r.n === Math.min(...ranks.map((x) => x.n)) ? 'is-top' : ''}>
-                  <b>No. {r.n}</b><span>{rankMonth(r.m)}</span>
+                  <b>{t('ap.rankNo', { n: r.n })}</b><span>{rankMonth(r.m)}</span>
                 </div>
               ))}
             </div>
-            <p className="ap-ranks-f">As stated by {firstName}. Drevo has not checked it.</p>
+            <p className="ap-ranks-f">{t('ap.rankNote', { name: firstName })}</p>
           </div>
         )}
       </div>
@@ -1180,7 +1189,7 @@ export default function SalesmanProfilePage() {
   );
   const whySec = (about?.my_promise || profile.specializations?.length > 0 || terms.length > 0) && (
     <section id="ap-why" className="ap-pro-sec">
-      <div className="ap-sec"><h2>Why buy from me</h2></div>
+      <div className="ap-sec"><h2>{t('ap.whyBuy')}</h2></div>
       {about?.my_promise && (
         <div className="ap-card ap-promise"><span aria-hidden="true">&ldquo;</span><p>{about.my_promise}</p></div>
       )}
@@ -1191,7 +1200,7 @@ export default function SalesmanProfilePage() {
       )}
       {terms.length > 0 && (
         <div className="ap-card ap-terms ap-terms--pro">
-          <p className="ap-eb">My terms</p>
+          <p className="ap-eb">{t('ap.myTerms')}</p>
           {terms.map((tm) => <div key={tm.key} className="ap-term"><span>{tm.label}</span><span>{tm.text}</span></div>)}
         </div>
       )}
@@ -1199,13 +1208,13 @@ export default function SalesmanProfilePage() {
   );
   const trackSec = (
     <section id="ap-track" className="ap-pro-sec">
-      {trust.recentSales.length > 0 && <div className="ap-sec"><h2>Track record</h2></div>}
+      {trust.recentSales.length > 0 && <div className="ap-sec"><h2>{t('ap.trackRecord')}</h2></div>}
       {trust.recentSales.length > 0 && (
         <div className="ap-card ap-sold">
           {trust.recentSales.map((c, i) => (
             <div key={i}>
               <span>{[c.year, c.brand, c.model, c.variant].filter(Boolean).join(' ')}</span>
-              <span>Sold {soldMonthLabel(c.sold_month)}</span>
+              <span>{t('ap.soldIn', { month: soldMonthLabel(c.sold_month, lang) })}</span>
             </div>
           ))}
         </div>
@@ -1217,29 +1226,30 @@ export default function SalesmanProfilePage() {
   // Buttons on the top of the page (cover on Lite, hero on Premium).
   const topButtons = (
     <>
-      <button className="ap-back" onClick={goBack} aria-label="Back"><ArrowLeft size={18} /></button>
-      <button className="ap-share" onClick={sharePage} aria-label="Share this page">
-        {shareCopied ? <><Check size={16} /> Link copied</> : <><Share2 size={16} /> Share</>}
+      <button className="ap-back" onClick={goBack} aria-label={t('ap.back')}><ArrowLeft size={18} /></button>
+      <button className="ap-share" onClick={sharePage} aria-label={t('ap.sharePage')}>
+        {shareCopied ? <><Check size={16} /> {t('ap.linkCopied')}</> : <><Share2 size={16} /> {t('ap.share')}</>}
       </button>
+      {!heroPreviewMode && <LanguageToggle className="ap-lang" />}
       {/* Logged-in visitor's way home; the owner also gets Live presentation. */}
       {viewerHome && !heroPreviewMode && (
         <div className="ap-owner">
           <Link to={viewerHome.to} style={ownerChip}>
-            {viewerHome.seller ? <LayoutDashboard size={12} /> : <User size={12} />} {viewerHome.label}
+            {viewerHome.seller ? <LayoutDashboard size={12} /> : <User size={12} />} {viewerHome.seller ? t('ap.dashboard') : t('ap.myAccount')}
           </Link>
           {/* Every seller plan gets it, Lite included (owner, 2026-10-18).
               Always shown to the owner: with no approved car it says why
               instead of vanishing (a new seller looked for it and it was gone). */}
           {isOwner && (
             <button onClick={openLive} style={ownerChip}>
-              <Radio size={12} /> Live presentation
+              <Radio size={12} /> {t('ap.livePres')}
             </button>
           )}
           {isOwner && liveBlock && (
             <span role="status" style={{ ...ownerChip, cursor: 'default', whiteSpace: 'normal', maxWidth: 300, lineHeight: 1.4 }}>
               {liveBlock === 'pending'
-                ? 'Your car is waiting for approval. Live presentation opens once a car is approved.'
-                : 'Add a car first. Live presentation shows the cars on this page.'}
+                ? t('ap.liveBlock.pending')
+                : t('ap.liveBlock.none')}
             </span>
           )}
         </div>
@@ -1302,32 +1312,32 @@ export default function SalesmanProfilePage() {
               <FitName className="aph-name" text={profile.full_name}>
                 {nameHead}
                 <span className="ap-last">{nameTail}{isVerified && (
-                  <svg viewBox="0 0 24 24" role="img" aria-label="Verified by Drevo"><circle cx="12" cy="12" r="10" fill="#fff" /><path d="M7.5 12.5l3 3 6-6.5" stroke="#0f1115" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  <svg viewBox="0 0 24 24" role="img" aria-label={t('ap.verifiedBy')}><circle cx="12" cy="12" r="10" fill="#fff" /><path d="M7.5 12.5l3 3 6-6.5" stroke="#0f1115" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 )}</span>
               </FitName>
               {/* Business card: Share sits on the right, level with the middle of the photo on a phone (owner, 2026-11-26);
                   on desktop it sits next to the name (owner, 2026-11-27). */}
-              <button className="ap-share aph-bc-share" onClick={sharePage} aria-label={shareCopied ? "Link copied" : "Share this page"} title={shareCopied ? "Link copied" : "Share this page"}>
+              <button className="ap-share aph-bc-share" onClick={sharePage} aria-label={shareCopied ? t('ap.linkCopied') : t('ap.sharePage')} title={shareCopied ? t('ap.linkCopied') : t('ap.sharePage')}>
                 {shareCopied ? <Check size={17} /> : <Share2 size={17} />}
               </button>
             </div>
             {(agentNickname(seoProfile) || profile.job_title) && (
               <p className="aph-role">{[agentNickname(seoProfile) && `@${agentNickname(seoProfile)}`, profile.job_title].filter(Boolean).join(' · ')}</p>
             )}
-            {dealer?.dealership && <p className="aph-role">Works at {dealer.dealership}</p>}
+            {dealer?.dealership && <p className="aph-role">{t('ap.worksAt', { name: dealer.dealership })}</p>}
           </div>
         </div>
         <div className="aph-chips">
           <span>{sellerKind}</span>
           {(locationCity || locationState) && <span className="aph-locchip"><MapPin size={12} style={{ flexShrink: 0 }} /><i className="aph-loc">{tidyPlace(locationCity, locationState)}</i></span>}
-          {isVerified && <span><ShieldCheck size={12} />ID verified by Drevo</span>}
+          {isVerified && <span><ShieldCheck size={12} />{t('ap.idVerified')}</span>}
         </div>
         {heroBio && <p className="aph-bio">{heroBio}</p>}
         <div className="aph-stats">
           {stats.map((st) => (
             <div key={st.key}><b>{st.n}{st.suffix && <small>{st.suffix}</small>}</b><span>{st.l}</span></div>
           ))}
-          {replyLabel && <div><b className="aph-small">{replyLabel}</b><span>Measured on chat</span></div>}
+          {replyLabel && <div><b className="aph-small">{replyLabel}</b><span>{t('ap.measuredChat')}</span></div>}
         </div>
         <div className="aph-cta">
           {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{WA_ICON}<span>WhatsApp {firstName}</span></a>}
@@ -1349,18 +1359,18 @@ export default function SalesmanProfilePage() {
           <div className="aph-chips">
             <span>{sellerKind}</span>
             {(locationCity || locationState) && <span className="aph-locchip"><MapPin size={12} style={{ flexShrink: 0 }} /><i className="aph-loc">{tidyPlace(locationCity, locationState)}</i></span>}
-            {isVerified && <span><ShieldCheck size={12} />ID verified by Drevo</span>}
+            {isVerified && <span><ShieldCheck size={12} />{t('ap.idVerified')}</span>}
           </div>
           <FitName className="aph-name" text={profile.full_name}>
             {nameHead}
             <span className="ap-last">{nameTail}{isVerified && (
-              <svg viewBox="0 0 24 24" role="img" aria-label="Verified by Drevo"><circle cx="12" cy="12" r="10" fill="#fff" /><path d="M7.5 12.5l3 3 6-6.5" stroke="#0f1115" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              <svg viewBox="0 0 24 24" role="img" aria-label={t('ap.verifiedBy')}><circle cx="12" cy="12" r="10" fill="#fff" /><path d="M7.5 12.5l3 3 6-6.5" stroke="#0f1115" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
             )}</span>
           </FitName>
           {(agentNickname(seoProfile) || profile.job_title) && (
             <p className="aph-role">{[agentNickname(seoProfile) && `@${agentNickname(seoProfile)}`, profile.job_title].filter(Boolean).join(' · ')}</p>
           )}
-          {dealer?.dealership && <p className="aph-role">Works at {dealer.dealership}</p>}
+          {dealer?.dealership && <p className="aph-role">{t('ap.worksAt', { name: dealer.dealership })}</p>}
           {heroBio && <p className="aph-bio">{heroBio}</p>}
           <div className="aph-cta">
             {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{WA_ICON}<span>WhatsApp {firstName}</span></a>}
@@ -1372,7 +1382,7 @@ export default function SalesmanProfilePage() {
             {stats.map((st) => (
               <div key={st.key}><b>{st.n}{st.suffix && <small>{st.suffix}</small>}</b><span>{st.l}</span></div>
             ))}
-            {replyLabel && <div><b className="aph-small">{replyLabel}</b><span>Measured on chat</span></div>}
+            {replyLabel && <div><b className="aph-small">{replyLabel}</b><span>{t('ap.measuredChat')}</span></div>}
           </div>
         </div>
         <div className={`aph-pic keep-alpha${heroCut ? ' aph-pic--cut' : ''}${heroCarUrl ? ' aph-pic--car' : ''}${heroWait ? ' aph-pic--wait' : ''}`}>
@@ -1411,17 +1421,17 @@ export default function SalesmanProfilePage() {
               {reconOn && reconBlock}
               {(!reconOn || plainCars.length > 0) && <>
               <div className="ap-sec" id="ap-cars">
-                <h2>{lockedBrand ? `${lockedBrand} cars` : profile.seller_type === 'new_car' ? 'New cars' : (reconOn ? 'Other cars' : 'Cars for sale')}{(reconOn ? plainCars.length : shownListings.length) > 0 && <> <span>{reconOn ? plainCars.length : shownListings.length}</span></>}</h2>
+                <h2>{lockedBrand ? t('ap.brandCars', { brand: lockedBrand }) : profile.seller_type === 'new_car' ? t('ap.newCars') : (reconOn ? t('ap.otherCars') : t('ap.carsForSale'))}{(reconOn ? plainCars.length : shownListings.length) > 0 && <> <span>{reconOn ? plainCars.length : shownListings.length}</span></>}</h2>
                 {shownListings.length > 1 && (
-                  <div className="ap-seg" role="group" aria-label="Sort cars">
-                    <button aria-pressed={sortBy === 'newest'} onClick={() => setSortBy('newest')}>Newest</button>
-                    <button aria-pressed={sortBy === 'price'} onClick={() => setSortBy('price')}>Price</button>
+                  <div className="ap-seg" role="group" aria-label={t('ap.sortCars')}>
+                    <button aria-pressed={sortBy === 'newest'} onClick={() => setSortBy('newest')}>{t('ap.newest')}</button>
+                    <button aria-pressed={sortBy === 'price'} onClick={() => setSortBy('price')}>{t('ap.price')}</button>
                   </div>
                 )}
               </div>
               {showBrandTabs && (
-                <div className="ap-brands" role="group" aria-label="Brands">
-                  <button type="button" aria-pressed={!pickedBrand} onClick={() => setBrandTab('all')}>All <span>{listings.length}</span></button>
+                <div className="ap-brands" role="group" aria-label={t('ap.brands')}>
+                  <button type="button" aria-pressed={!pickedBrand} onClick={() => setBrandTab('all')}>{t('ap.all')} <span>{listings.length}</span></button>
                   {pageBrands.map((b) => (
                     <button key={b} type="button" aria-pressed={pickedBrand === b} onClick={() => setBrandTab(b)}>
                       {b} <span>{listings.filter((c) => brandName(c) === b).length}</span>
@@ -1435,7 +1445,7 @@ export default function SalesmanProfilePage() {
               )}
 
               {loading && listings.length === 0 ? (
-                <div className="ap-grid" aria-busy="true" aria-label="Loading cars">
+                <div className="ap-grid" aria-busy="true" aria-label={t('ap.loadingCars')}>
                   {[0, 1, 2, 3].map((i) => (
                     <div key={i} className="ap-card ap-car ap-skel">
                       <div className="ap-ph" />
@@ -1445,7 +1455,7 @@ export default function SalesmanProfilePage() {
                 </div>
               ) : brandBlocks ? (
                 brandBlocks.map((g) => ({ ...g, cars: !profile?.page_basic ? g.cars.filter((c) => !reconCars.some((r) => r.id === c.id)) : g.cars })).filter((g) => g.cars.length > 0).map((g) => (
-                  <section key={g.brand} className="ap-bblock" aria-label={`${g.brand} cars`}>
+                  <section key={g.brand} className="ap-bblock" aria-label={t('ap.brandCars', { brand: g.brand })}>
                     <h3 className="ap-bhead">{g.brand} <span>{g.cars.length}</span></h3>
                     <div className="ap-grid">
                       {g.cars.map((car) => (
@@ -1462,7 +1472,7 @@ export default function SalesmanProfilePage() {
                 </div>
               ) : shownListings.length > 0 ? null : (
                 <div className="ap-card ap-empty" style={{ padding: '40px 20px', textAlign: 'center', fontSize: 14, color: '#6b7280' }}>
-                  No cars for sale right now.
+                  {t('ap.noCars')}
                 </div>
               )}
               </>}
@@ -1544,9 +1554,9 @@ export default function SalesmanProfilePage() {
   return (
     <>
       <Helmet>
-        {/* The page's words are English; the app's default language is Malay,
-            which marked the whole page lang="ms". The one Malay line says so itself. */}
-        <html lang="en" />
+        {/* Malay first (owner, 2026-12-02): the page follows the BM | EN choice. */}
+        <html lang={lang} />
+        <meta property="og:locale" content={lang === 'ms' ? 'ms_MY' : 'en_MY'} />
         {/* Same title as the crawler render (api/og.js buildSalesmanHtml), name
             first so a search for the agent's name matches the title. */}
         <title>{pageTitle}</title>
@@ -1582,6 +1592,11 @@ export default function SalesmanProfilePage() {
         /* Back + Share stay 36px to the eye but take a 44px tap (smallest phones). */
         .ap-back::after, .ap-share::after { content: ''; position: absolute; inset: -4px; }
         .ap input:focus-visible, .ap textarea:focus-visible, .ap select:focus-visible { outline: 2px solid #111827 !important; outline-offset: 2px !important; }
+        .ap-lang { position: absolute; top: 12px; right: 12px; z-index: 3; display: inline-flex; align-items: center; background: rgba(255,255,255,.94); border-radius: 18px; padding: 3px; box-shadow: 0 1px 3px rgba(15,23,42,.16); }
+        .ap-lang .mh-lang-btn { min-width: 34px; min-height: 30px; padding: 0 8px; border: none; border-radius: 15px; background: transparent; color: #5b6472; font: 700 12px/1 var(--xd-font-body); letter-spacing: .04em; cursor: pointer; }
+        .ap-lang .mh-lang-btn.on { background: #0f1115; color: #fff; }
+        .ap-lang .mh-lang-btn:focus-visible { outline: 2px solid #dc2626; outline-offset: 1px; }
+        .ap-lang ~ .ap-owner { top: 54px; }
         .ap-owner { position: absolute; top: 12px; right: 12px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
         .ap-card { background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.05); border: 1px solid rgba(0,0,0,.06); }
         .ap-id { padding: 20px; margin-top: -44px; position: relative; }
@@ -1970,13 +1985,13 @@ export default function SalesmanProfilePage() {
           <div style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 60, background: '#0f1115', boxShadow: '0 8px 24px rgba(15,23,42,0.2)', transform: setupSlideIn ? 'translateY(0)' : 'translateY(-100%)', transition: 'transform 0.24s ease' }}>
             <div style={{ maxWidth: 1360, margin: '0 auto', padding: '0 clamp(16px,4vw,48px)', height: SETUP_BAR_H, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 10 }}>
               <Link to={setupHref} style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 1, minWidth: 0, textDecoration: 'none' }}>
-                <span style={{ fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.45)', fontWeight: 700, flexShrink: 0 }}>Only you</span>
+                <span style={{ fontSize: 10, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.45)', fontWeight: 700, flexShrink: 0 }}>{t('ap.onlyYou')}</span>
                 <span style={{ fontSize: 13, color: '#fff', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {setupTodo[0].label}{setupTodo.length > 1 ? ` (+${setupTodo.length - 1} more)` : ''}
+                  {t(`ap.setup.${setupTodo[0].key}`)}{setupTodo.length > 1 ? ` ${t('ap.setupMore', { n: setupTodo.length - 1 })}` : ''}
                 </span>
                 <ChevronRight size={14} color="rgba(255,255,255,0.45)" style={{ flexShrink: 0 }} />
               </Link>
-              <button onClick={dismissSetupNudge} aria-label="Dismiss" style={{ flexShrink: 0, background: 'none', border: 'none', color: 'rgba(255,255,255,0.45)', cursor: 'pointer', padding: 4, display: 'flex' }}>
+              <button onClick={dismissSetupNudge} aria-label={t('ap.dismiss')} style={{ flexShrink: 0, background: 'none', border: 'none', color: 'rgba(255,255,255,0.45)', cursor: 'pointer', padding: 4, display: 'flex' }}>
                 <X size={16} />
               </button>
             </div>
@@ -2032,7 +2047,7 @@ export default function SalesmanProfilePage() {
                   <span className="ap-last">
                     {nameTail}
                     {isVerified && (
-                      <svg viewBox="0 0 24 24" role="img" aria-label="Verified by Drevo"><circle cx="12" cy="12" r="10" fill="#111827" /><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                      <svg viewBox="0 0 24 24" role="img" aria-label={t('ap.verifiedBy')}><circle cx="12" cy="12" r="10" fill="#111827" /><path d="M7.5 12.5l3 3 6-6.5" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     )}
                   </span>
                 </FitName>
@@ -2050,9 +2065,9 @@ export default function SalesmanProfilePage() {
                 )}
                 {(isVerified || replyLabel) && (
                   <div className="ap-creds">
-                    {isVerified && <span className="ap-cred"><ShieldCheck size={14} strokeWidth={2.2} />ID verified by Drevo</span>}
+                    {isVerified && <span className="ap-cred"><ShieldCheck size={14} strokeWidth={2.2} />{t('ap.idVerified')}</span>}
                     {/* Reply time is MEASURED from chat (get_agent_reply_time), never typed. */}
-                    {replyLabel && <span className="ap-cred" title="Measured on Drevo chat"><Clock size={14} strokeWidth={2.2} />{replyLabel}</span>}
+                    {replyLabel && <span className="ap-cred" title={t('ap.measuredDrevoChat')}><Clock size={14} strokeWidth={2.2} />{replyLabel}</span>}
                   </div>
                 )}
 
@@ -2083,10 +2098,10 @@ export default function SalesmanProfilePage() {
 
                 {/* Premium: a 2-line taste here, the whole story under "About me"
                     below the cars (owner: cars first, then who you are). */}
-                {pro && (profile.bio || aboutFacts(about).length > 0 || about?.my_promise) && (
+                {pro && (profile.bio || aboutFacts(about, lang).length > 0 || about?.my_promise) && (
                   <div className="ap-bio ap-bio--short">
                     {profile.bio && <p>{profile.bio}</p>}
-                    <a className="ap-more" href="#ap-about" onClick={(e) => { e.preventDefault(); document.getElementById('ap-about')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>More about me</a>
+                    <a className="ap-more" href="#ap-about" onClick={(e) => { e.preventDefault(); document.getElementById('ap-about')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>{t('ap.moreAbout')}</a>
                   </div>
                 )}
                 {!pro && profile.bio && (
@@ -2099,7 +2114,7 @@ export default function SalesmanProfilePage() {
                     </p>
                     {(bioOverflows || bioExpanded) && (
                       <button className="ap-more" onClick={() => setBioExpanded((v) => !v)}>
-                        {bioExpanded ? 'Show less' : 'Read more'}
+                        {bioExpanded ? t('ap.showLess') : t('ap.readMore')}
                       </button>
                     )}
                   </div>
@@ -2114,9 +2129,9 @@ export default function SalesmanProfilePage() {
                 {/* The agent's own terms, only the parts they set (agentTrust.js). */}
                 {!pro && terms.length > 0 && (
                   <div className="ap-terms">
-                    <p className="ap-eb">My terms</p>
-                    {terms.map((t) => (
-                      <div key={t.key} className="ap-term"><span>{t.label}</span><span>{t.text}</span></div>
+                    <p className="ap-eb">{t('ap.myTerms')}</p>
+                    {terms.map((tm) => (
+                      <div key={tm.key} className="ap-term"><span>{tm.label}</span><span>{tm.text}</span></div>
                     ))}
                   </div>
                 )}
@@ -2126,20 +2141,20 @@ export default function SalesmanProfilePage() {
             <div className="ap-right">
               {pro && (
                 <PageNav items={flowItems.map((x) => ({
-                  promos: { id: 'ap-promos', label: 'Promos' }, models: { id: 'ap-models', label: 'Models' }, cars: shownListings.length > 0 && { id: 'ap-cars', label: 'Cars' },
-                  calculator: shownListings.some((c) => Number(c.selling_price) > 0) && { id: 'ap-calc', label: 'Calculator' }, delivery: { id: 'ap-delivery', label: 'Delivery' },
-                  handover: { id: 'ap-handover', label: 'Handover' }, steps: { id: 'ap-steps', label: 'How to buy' }, book: { id: 'ap-book', label: 'Book' }, faq: { id: 'ap-faq', label: 'FAQ' },
-                  about: { id: 'ap-about', label: 'About' }, why: { id: 'ap-why', label: 'Why me' }, track: trust.recentSales.length > 0 && { id: 'ap-track', label: 'Track record' },
-                  find: { id: 'ap-find', label: 'Find me' },
+                  promos: { id: 'ap-promos', label: t('ap.nav.promos') }, models: { id: 'ap-models', label: t('ap.nav.models') }, cars: shownListings.length > 0 && { id: 'ap-cars', label: t('ap.nav.cars') },
+                  calculator: shownListings.some((c) => Number(c.selling_price) > 0) && { id: 'ap-calc', label: t('ap.nav.calculator') }, delivery: { id: 'ap-delivery', label: t('ap.nav.delivery') },
+                  handover: { id: 'ap-handover', label: t('ap.nav.handover') }, steps: { id: 'ap-steps', label: t('ap.nav.steps') }, book: { id: 'ap-book', label: t('ap.nav.book') }, faq: { id: 'ap-faq', label: t('ap.nav.faq') },
+                  about: { id: 'ap-about', label: t('ap.nav.about') }, why: { id: 'ap-why', label: t('ap.nav.why') }, track: trust.recentSales.length > 0 && { id: 'ap-track', label: t('ap.nav.track') },
+                  find: { id: 'ap-find', label: t('ap.nav.find') },
                 }[x.id]))} />
               )}
               {/* Live now: the car on the agent's live stream right now. Viewers
                   land here from the TikTok bio link, so it leads the column. */}
               {liveCar && (
                 <>
-                  <div className="ap-sec"><h2>On my live now</h2></div>
+                  <div className="ap-sec"><h2>{t('ap.liveNow')}</h2></div>
                   <div className="ap-card ap-live">
-                    <p className="ap-live-h"><i />Showing #{liveIdx + 1}</p>
+                    <p className="ap-live-h"><i />{t('ap.showing', { n: liveIdx + 1 })}</p>
                     <Link to={`/showroom/${liveCar.slug || liveCar.id}?ref=${encodeURIComponent(profile?.slug || slug)}`} {...carWarmProps(liveCar)} onClick={() => trackCardClick(liveCar)} className="ap-live-car">
                       <div className="ap-live-ph">
                         {Array.isArray(liveCar.images) && liveCar.images[0] && <img src={cdnImg(liveCar.images[0], 320, 72)} alt="" />}
@@ -2152,7 +2167,7 @@ export default function SalesmanProfilePage() {
                     </Link>
                     {liveWaHref && (
                       <a href={liveWaHref} target="_blank" rel="noopener noreferrer" onClick={trackLiveWhatsApp} className="ap-btn">
-                        {WA_ICON}<span>Ask {firstName} about #{liveIdx + 1}</span>
+                        {WA_ICON}<span>{t('ap.askAbout', { name: firstName, n: liveIdx + 1 })}</span>
                       </a>
                     )}
                   </div>
@@ -2167,12 +2182,12 @@ export default function SalesmanProfilePage() {
           {/* Buyer safety — Drevo takes no payment for any car — beside the way
               to flag this agent (report_seller). */}
           <div className="ap-safe">
-            <p>Drevo never collects payment for a car. See the car and its geran before you pay any deposit, and get the deposit terms in writing.</p>
-            <ReportListingButton sellerId={profile.id} th={LIGHT_SHEET_TH} lng="en" />
+            <p>{t('ap.safe')}</p>
+            <ReportListingButton sellerId={profile.id} th={LIGHT_SHEET_TH} lng={lang} />
           </div>
-          <p className="ap-foot">{profile.full_name} sells through <a href="https://drevo.my">Drevo</a> · <Link to="/showroom">Browse all used cars</Link>
+          <p className="ap-foot">{profile.full_name} {t('ap.footVia')} <a href="https://drevo.my">Drevo</a> · <Link to="/showroom">{t('ap.footBrowse')}</Link>
             {/* Basic (Lite) page: the free page carries the invite to make one. */}
-            {profile.page_basic && <><br />Selling cars? <Link to="/for-salesmen">Get your own page free</Link></>}
+            {profile.page_basic && <><br />{t('ap.footSell')} <Link to="/for-salesmen">{t('ap.footGet')}</Link></>}
           </p>
         </div>
 
@@ -2180,7 +2195,7 @@ export default function SalesmanProfilePage() {
         {waHref && (
           <div className="ap-sticky">
             <div className="ap-mini">{profile.avatar_url ? <img src={cdnImg(profile.avatar_url, 96, 80)} alt="" /> : initial}</div>
-            <p className="ap-who"><b>{profile.full_name}</b>{replyLabel || (loading ? '' : `${(lockedBrand ? shownListings : listings).length} ${(lockedBrand ? shownListings : listings).length === 1 ? 'car' : 'cars'} for sale`)}</p>
+            <p className="ap-who"><b>{profile.full_name}</b>{replyLabel || (loading ? '' : t('ap.nForSale', { count: (lockedBrand ? shownListings : listings).length }))}</p>
             <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{WA_ICON}WhatsApp</a>
           </div>
         )}
@@ -2189,8 +2204,8 @@ export default function SalesmanProfilePage() {
       {alertsGate && C.LeadAlertsStep && (
         <C.LeadAlertsStep
           userId={viewerId}
-          eyebrow="Before you go live"
-          intro="Viewers WhatsApp you, chat and book viewings during the live and after it. Turn on alerts so every one reaches you, even with this page closed."
+          eyebrow={t('ap.alerts.eyebrow')}
+          intro={t('ap.alerts.intro')}
           onDone={startPresenting}
           onCancel={() => setAlertsGate(false)}
         />

@@ -291,20 +291,30 @@ export const activePromos = (site, today = myToday()) =>
 export const daysLeft = (until, today = myToday()) => Math.round((Date.parse(`${until}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
 
 // "Ends today" / "Ends tomorrow" / "Ends 30 Nov".
-export function untilLabel(until, today = myToday()) {
+// Malay first on the public page (owner, 2026-12-02): `lang` is 'ms' or 'en'; the Settings editor passes nothing (English).
+const MONTHS_MS = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'];
+const isMs = (lang) => String(lang || '').startsWith('ms');
+export function untilLabel(until, today = myToday(), lang = 'en') {
   const n = daysLeft(until, today);
-  if (n <= 0) return 'Ends today';
-  if (n === 1) return 'Ends tomorrow';
+  const ms = isMs(lang);
+  if (n <= 0) return ms ? 'Tamat hari ini' : 'Ends today';
+  if (n === 1) return ms ? 'Tamat esok' : 'Ends tomorrow';
   const d = new Date(`${until}T00:00:00Z`);
-  return `Ends ${d.getUTCDate()} ${d.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' })}`;
+  const mon = ms ? MONTHS_MS[d.getUTCMonth()] : d.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' });
+  return `${ms ? 'Tamat' : 'Ends'} ${d.getUTCDate()} ${mon}`;
 }
 
 // One line the ticker scrolls and the WhatsApp message repeats.
-export const promoLine = (p) => [p.model, p.rebate ? `RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate` : '', (p.gifts || []).length ? `${p.gifts.length} gift${p.gifts.length > 1 ? 's' : ''}` : '',
-  p.text, p.price ? `from RM ${Math.round(p.price).toLocaleString('en-MY')}` : ''].filter(Boolean).join(' · ');
+export const promoLine = (p, lang = 'en') => {
+  const ms = isMs(lang);
+  return [p.model,
+    p.rebate ? (ms ? `rebat RM ${Math.round(p.rebate).toLocaleString('en-MY')}` : `RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate`) : '',
+    (p.gifts || []).length ? (ms ? `${p.gifts.length} hadiah` : `${p.gifts.length} gift${p.gifts.length > 1 ? 's' : ''}`) : '',
+    p.text, p.price ? `${ms ? 'dari' : 'from'} RM ${Math.round(p.price).toLocaleString('en-MY')}` : ''].filter(Boolean).join(' · ');
+};
 
 // "38 km · about 45 min" (the seller's estimate).
-export const deliveryLine = (it) => `${it.km} km${it.min ? ` · about ${it.min >= 90 ? `${Math.floor(it.min / 60)} h ${it.min % 60 ? `${it.min % 60} min` : ''}`.trim() : `${it.min} min`}` : ''}`;
+export const deliveryLine = (it, lang = 'en') => `${it.km} km${it.min ? ` · ${isMs(lang) ? 'kira-kira' : 'about'} ${it.min >= 90 ? `${Math.floor(it.min / 60)} ${isMs(lang) ? 'j' : 'h'} ${it.min % 60 ? `${it.min % 60} min` : ''}`.trim() : `${it.min} min`}` : ''}`;
 
 // The sections to show, in the seller's order, minus the ones they switched off and the ones with nothing to show.
 export function visibleSections(site, has, today = myToday()) {

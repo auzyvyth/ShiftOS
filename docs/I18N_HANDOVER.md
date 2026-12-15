@@ -77,3 +77,10 @@ Sizes are rough; "strings" came from a heuristic that undercounts.
 - `?lng=ms` is the quickest way to test Malay without touching saved state.
 - Patches were produced in a read-only clone because push access was denied. In a new session attach the repo with push access (`add_repo` access `push`) so work can be committed directly.
 - Existing visitors whose browser guessed English now see Malay once (the old guess was indistinguishable from a choice). They can press EN and it sticks.
+
+
+## I18N-7 (2026-12-15): Malay-first crawler pages + public pages
+Done: home, /showroom, dealer listing crawler copy (`src/config/listingSeoCopy.js`); `/s/<slug>` (crawler, SEO tags, profile page, Delivery/Promo/Faq/Steps/Handover blocks, `ap.*`); `/new-cars/:brand` and `/new-cars/:brand/:model` (`brandHub.js`, `newCars.js` take a `lang`, `bh.*`, `nc.*`); dealer storefront titles, trade-in form, hero search, Visit/TradeIn/Finance/Contact (`sf.*`); `/used-cars` hubs (`modelHubs.js hubCopy(.., lang)`, `uh.*`); `/calculator` (`calculatorCopy.js`).
+Pattern: a copy function takes `lang` ("ms" default); api/og.js renders Malay as the page and the English version in a `<section lang="en">` under it, with og:locale ms_MY + alternate en_MY.
+Also done: the rest of `/s/` (ModelPicker `apm.*`, BookBlock `apb.*`, ReconHero/ProfileLayout/ShowroomHero `apx.*`, ModelHelper `aph.*` + `modelPick.js lang`, BudgetFinder `apbf.*`, PageCalculator `apc.*`, ReviewsSection `rv.*`). Still English on /s/: spec labels from `configurator.js`, `reconPageCopy.js`, SiteStyle.
+Not done yet: storefront LoanCheckSheet, Header/Footer leftovers and the other section versions; deals, guides, plans, features, stories, legal pages (owner review), and the English-only FlatRateVsEir article.

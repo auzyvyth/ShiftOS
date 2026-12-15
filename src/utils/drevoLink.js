@@ -150,7 +150,7 @@ export function pageMessage({ to, ask = 'page', text, lines = [], link, source =
 
 // The ONE builder for a seller's page (SalesmanProfilePage `pageWaUrl`). With a car: the listing
 // template, `note` = what the buyer picked. Without one: the page message.
-export function sellerPageMessage(note, { to, slug, car, ask, n, variant, colour, price, lines, source = 'page' } = {}) {
-  if (!car) return pageMessage({ to, ask, text: note, lines, link: sellerPageLink(slug), source });
-  return listingMessage({ to, car, variant, colour, price, ask, n, note, link: sellerCarLink(car, slug), source, lang: 'en' });
+export function sellerPageMessage(note, { to, slug, car, ask, n, variant, colour, price, lines, source = 'page', lang = 'en' } = {}) {
+  if (!car) return pageMessage({ to, ask, text: note, lines, link: sellerPageLink(slug), source, lang });
+  return listingMessage({ to, car, variant, colour, price, ask, n, note, link: sellerCarLink(car, slug), source, lang });
 }

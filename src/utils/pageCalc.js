@@ -5,6 +5,7 @@
 //
 // An estimate, never an approval: the bank sets its own rate and decides the
 // loan. Rates are the page's defaults, not the seller's private ones.
+import { useTranslation } from 'react-i18next';
 import { loanTotals } from './financing.js';
 import { tenuresFor } from './liveMaths.js';
 import { PAGE_TENURES, PAGE_DEPOSITS, pageRate } from './pageBudget.js';
@@ -37,7 +38,8 @@ export function pageCalc(car, { depositPct = 0.1, years = 7, nowYear } = {}) {
 
 // What the BUYER picked, nothing promised. The page puts the listing block (the car, its price,
 // Listing ID and link, src/utils/drevoLink.js) above it (WA-LINK-2).
-export function calcMessage({ depositPct, years }) {
+export function calcMessage({ depositPct, years }, lang = 'en') {
   const pct = Math.round((Number(depositPct) || 0) * 100);
+  if (lang === 'ms') return pct > 0 ? `Saya tengok deposit ${pct}% selama ${years} tahun.` : `Saya tengok tanpa deposit, selama ${years} tahun.`;
   return pct > 0 ? `I'm looking at ${pct}% down over ${years} years.` : `I'm looking at no deposit, over ${years} years.`;
 }

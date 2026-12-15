@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { activePromos, promoLine, untilLabel, daysLeft, myToday, promoCar, giftSize } from '../../../utils/pageSite';
 import { OfferIcon, giftShort, giftLabel } from '../../offers/offerIcons';
@@ -16,15 +17,16 @@ import StageCar from './StageCar';
 // The car stands exactly as it does in the Models section (StageCar: cropped to its outline, tyres on the floor shadow).
 
 export function PromoTicker({ site }) {
+  const { t, i18n } = useTranslation();
   const promos = useMemo(() => activePromos(site), [site]);
   if (!promos.length) return null;
   // Twice, so the strip loops without a gap (the animation moves -50%).
   const items = [...promos, ...promos];
   return (
-    <div className="ps-tick" role="region" aria-label="Promos this month">
+    <div className="ps-tick" role="region" aria-label={t('ap.promo.aria')}>
       <div className="ps-tick-track">
         {items.map((p, i) => (
-          <span key={i} className="ps-tick-it" aria-hidden={i >= promos.length ? 'true' : undefined}><i />{promoLine(p)}</span>
+          <span key={i} className="ps-tick-it" aria-hidden={i >= promos.length ? 'true' : undefined}><i />{promoLine(p, i18n.language)}</span>
         ))}
       </div>
     </div>
@@ -35,6 +37,7 @@ const AUTO_MS = 5000;
 const HOLD_MS = 9000; // after a touch, key or dot tap the strip stays put this long
 
 export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waIcon, onWhatsApp }) {
+  const { t, i18n } = useTranslation();
   const promos = useMemo(() => activePromos(site), [site]);
   const n = promos.length;
   const track = useRef(null);
@@ -82,11 +85,11 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
   if (!n) return null;
   const today = myToday();
   return (
-    <section className="ps" id="ap-promos" aria-label="Promos this month">
+    <section className="ps" id="ap-promos" aria-label={t('ap.promo.aria')}>
       <div className="ps-head">
         <div>
-          <h2>Promos <span>this month</span></h2>
-          <p>Set by {firstName}. Each one disappears on its last day.</p>
+          <h2>{t('ap.promo.h')} <span>{t('ap.promo.hSpan')}</span></h2>
+          <p>{t('ap.promo.sub', { name: firstName })}</p>
         </div>
       </div>
       <div className="ps-promos" ref={track}
@@ -106,9 +109,9 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
                   {p.brand && <small className="ps-pk">{p.brand}</small>}
                   <p className="ps-pm">{p.model}</p>
                   {p.rebate ? (
-                    <p className="ps-reb"><span>RM</span><strong>{Math.round(p.rebate).toLocaleString('en-MY')}</strong><em>extra<br />rebate</em></p>
+                    <p className="ps-reb"><span>RM</span><strong>{Math.round(p.rebate).toLocaleString('en-MY')}</strong><em>{t('ap2.rebate1')}<br />{t('ap2.rebate2')}</em></p>
                   ) : null}
-                  {p.price ? <p className="ps-pp"><small>from</small>RM {Math.round(p.price).toLocaleString('en-MY')}</p> : null}
+                  {p.price ? <p className="ps-pp"><small>{t('ap.from')}</small>RM {Math.round(p.price).toLocaleString('en-MY')}</p> : null}
                 </div>
                 {gifts.length > 0 && (
                   <ul className={`ps-gifts${gifts.length <= 3 ? ' ps-gifts--few' : ''}`} aria-label="Included" style={{ '--gs': `${giftSize(gifts.length)}px`, '--gn': gifts.length }}>
@@ -120,11 +123,11 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
                 <div className="ps-pf">
                 {p.text && <p className="ps-pt">{p.text}</p>}
                 <div className="ps-end">
-                  <span className="ps-pill">{left <= 3 ? <b>{untilLabel(p.until, today)}</b> : untilLabel(p.until, today)}</span>
+                  <span className="ps-pill">{left <= 3 ? <b>{untilLabel(p.until, today, i18n.language)}</b> : untilLabel(p.until, today, i18n.language)}</span>
                   {hasWa && (
-                    <a className="ps-ask" href={waUrlFor('', null, { ask: 'promo', lines: [promoLine(p), untilLabel(p.until, today)] })}
+                    <a className="ps-ask" href={waUrlFor('', null, { ask: 'promo', lines: [promoLine(p, i18n.language), untilLabel(p.until, today, i18n.language)] })}
                       target="_blank" rel="noopener noreferrer" onClick={() => onWhatsApp?.('promo', p)}>
-                      Ask about this
+                      {t('ap.promo.ask')}
                     </a>
                   )}
                 </div>
@@ -143,12 +146,12 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
       {n > 1 && (
         <div className="ps-dots" role="group" aria-label="Choose a promo">
           {promos.map((p, i) => (
-            <button key={`${p.model}-${i}`} type="button" aria-label={`${p.model}, ${i + 1} of ${n}`} aria-current={i === idx ? 'true' : undefined}
+            <button key={`${p.model}-${i}`} type="button" aria-label={t('ap2.slide', { model: p.model, i: i + 1, n })} aria-current={i === idx ? 'true' : undefined}
               onClick={() => { hush(); goTo(i); }} />
           ))}
         </div>
       )}
-      <p className="ps-fine">Offers are {firstName}'s own and can change. Ask to confirm the price and what is included before you decide.</p>
+      <p className="ps-fine">{t('ap.promo.fine', { name: firstName })}</p>
     </section>
   );
 }
