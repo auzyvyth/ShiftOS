@@ -232,6 +232,14 @@ Order agreed 2026-11-26. Details live in the items named; this is the queue.
   15 tables with RLS and no policy (service-role only, intended). Needs the DDL window (00:00-09:00 MYT) and nobody live.
 - [x] 1b. LISTING-RULES migration `20261214a` (2026-12-14): closes two gaps in how a seller's car goes live and how the plan
   limit is counted, found in the car form audit. APPLIED 2026-12-14 (see LISTING-RULES above).
+- [ ] 1c. SEC-TG (2026-12-15): the Telegram bot token moves off the profile row into a server-only table
+  (`profile_secrets`; screens read only `profiles.telegram_bot_set`; saved through `set_my_telegram_bot_token`;
+  edge functions read it with `getBotToken`, `supabase/functions/_shared/telegramToken.ts`). Migrations `20261215a` and
+  `20261215b` QUEUED. Release order, one slot after midnight: (1) apply `20261215a`, (2) deploy edge functions
+  `send-telegram` + `telegram-notify`, (3) merge, (4) once production is READY apply `20261215b`, (5) run the probes at
+  the end of each file + `get_advisors`. After that, the dealer whose staff use the dashboard makes a NEW token in
+  BotFather (/revoke) and saves it in Settings > Telegram, since the old one was readable before. Later: drop the
+  old-column fallback in `getBotToken` and `notify_ops`.
 - [ ] 2b. Dependabot (2026-12-09): the 1 critical was `cross-spawn` in the ad video tool (`marketing/ads/drevo-remotion`), fixed in its lockfile (7.1.2), clears on GitHub after the next release. Left: 6 high there (Remotion 4.0.540 -> 4.0.549, render one ad to check before shipping) and 1 high in the website's build tools (`tar`). The website bundle itself had no critical.
 - [ ] 3. HONEYPOT-1 tripwire (infrastructure migration `20261127a` APPLIED 2026-11-28 02:1x MYT, anon has no access; still to do: create the decoys with the two builder functions, set the env var for the web paths): decoy database objects + decoy web paths that no screen uses.
   Any touch = log + `notify_ops` alert (phone + Telegram). Alarm, NOT an IP block on the

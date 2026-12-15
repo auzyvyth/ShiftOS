@@ -392,7 +392,7 @@ export default function SettingsTab({ profile, onProfileUpdate, jumpTo, onOpenSe
   const [mfaError, setMfaError] = useState("");
 
   const [tgToken, setTgToken] = useState(""); // SEC-5: write-only field, never prefilled
-  const tokenConfigured = !!profile?.telegram_bot_token;
+  const tokenConfigured = !!profile?.telegram_bot_set; // SEC-TG: the token itself never reaches the browser
   const [tgChannel, setTgChannel] = useState(profile?.telegram_channel_id || "");
   const [tgAutoPost, setTgAutoPost] = useState(profile?.telegram_auto_post || false);
   const [tgTesting, setTgTesting] = useState(false);
@@ -699,13 +699,34 @@ export default function SettingsTab({ profile, onProfileUpdate, jumpTo, onOpenSe
     });
   };
 
-  const saveTelegram = () =>
-    saveSection("telegram", {
-      // SEC-5: only overwrite the stored token when a new one is typed
-      ...(tgToken.trim() ? { telegram_bot_token: tgToken.trim() } : {}),
+  // SEC-TG (2026-12-15): a typed bot token goes to the server-only table through
+  // set_my_telegram_bot_token, never into a profiles column (teammates can read the profile).
+  // Only overwritten when a new one is typed (SEC-5). Saved BEFORE saveSection so the
+  // profile row it returns already says telegram_bot_set.
+  const saveTgToken = async () => {
+    const typed = tgToken.trim();
+    if (!typed) return true;
+    const { error } = await supabase.rpc("set_my_telegram_bot_token", { p_token: typed });
+    if (error) {
+      setErrors((p) => ({
+        ...p,
+        telegram: error.message?.includes("invalid_token")
+          ? "That does not look like a bot token. Copy it again from BotFather."
+          : error.message,
+      }));
+      return false;
+    }
+    setTgToken("");
+    return true;
+  };
+
+  const saveTelegram = async () => {
+    if (!(await saveTgToken())) return false;
+    return saveSection("telegram", {
       telegram_channel_id: tgChannel.trim(),
       telegram_auto_post: tgAutoPost,
     });
+  };
 
   const testTelegram = async () => {
     if (!tgChannel.trim() || (!tgToken.trim() && !tokenConfigured)) {
@@ -717,11 +738,7 @@ export default function SettingsTab({ profile, onProfileUpdate, jumpTo, onOpenSe
     // delivers to a destination already stored on a profile the caller owns. This
     // used to be skipped whenever the token field was left blank (the normal case
     // for a dealer editing only the channel), which would now fail the test.
-    await saveSection("telegram", {
-      ...(tgToken.trim() ? { telegram_bot_token: tgToken.trim() } : {}),
-      telegram_channel_id: tgChannel.trim(),
-      telegram_auto_post: tgAutoPost,
-    });
+    if (!(await saveTelegram())) return;
     setTgTesting(true);
     setTgTestResult(null);
     setErrors((p) => ({ ...p, telegram: "" }));

@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
+import { getBotToken } from "../_shared/telegramToken.ts";
 
 // Origin allowlist lives in ../_shared/cors.ts (MOBILE-4) — one list for every function.
 
@@ -28,7 +29,7 @@ serve(async (req) => {
     const { data: { user }, error: authErr } = await anonClient.auth.getUser();
     if (authErr || !user) return new Response("unauthorized", { status: 401, headers: cors });
 
-    const { dealer_id, channel_id, message } = await req.json();
+    const { dealer_id, channel_id, message, parse_mode } = await req.json();
     if (!channel_id || !message) {
       return new Response(JSON.stringify({ ok: false, error: "missing fields" }), { status: 400, headers: { ...cors, "Content-Type": "application/json" } });
     }
@@ -101,16 +102,11 @@ serve(async (req) => {
     }
 
     // Fetch the dealer's own bot token server-side — never sent to the browser.
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("telegram_bot_token")
-      .eq("id", callerDealerId)
-      .maybeSingle();
-
+    // It lives in profile_secrets (SEC-TG), which only this service-role client can read.
     // Solo salesmen (Salesman Lite/Premium) resolve dealer_id to their OWN profile,
     // which has no bot token and no UI to set one. Fall back to the platform bot so
     // they get reminders without being asked to create a BotFather bot.
-    const dealerToken = (profile?.telegram_bot_token || "").trim();
+    const dealerToken = await getBotToken(supabase, callerDealerId);
     const platformToken = (Deno.env.get("TELEGRAM_BOT_TOKEN") || "").trim();
     const token = dealerToken || platformToken;
     if (!token) {
@@ -120,7 +116,12 @@ serve(async (req) => {
     const tgRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: channel_id, text: message }),
+      // Only Telegram's "Markdown" mode is passed on (the CRM booking alert uses *bold*).
+      body: JSON.stringify(
+        parse_mode === "Markdown"
+          ? { chat_id: channel_id, text: message, parse_mode: "Markdown" }
+          : { chat_id: channel_id, text: message },
+      ),
     });
     const tgData = await tgRes.json();
 

@@ -103,21 +103,20 @@ function BookingsTab({ userId, listings, salesmen }) {
           fetchBookings();
           if (payload.eventType === "INSERT") {
             toast("New booking!", { description: payload.new.buyer_name || "New appointment" });
-            // Push Telegram notification if dealer has it configured
-            supabase.from("profiles").select("telegram_bot_token,telegram_channel_id,dealership")
+            // Push Telegram notification if dealer has it configured. The bot token never
+            // reaches the browser (SEC-TG): send-telegram reads it on the server.
+            supabase.from("profiles").select("telegram_bot_set,telegram_channel_id,dealership")
               .eq("id", userId).maybeSingle()
               .then(({ data: dp }) => {
-                if (!dp?.telegram_bot_token || !dp?.telegram_channel_id) return;
+                if (!dp?.telegram_bot_set || !dp?.telegram_channel_id) return;
                 const n = payload.new;
                 const d = n.appointment_date ? new Date(n.appointment_date) : null;
                 const dateStr = d ? d.toLocaleDateString("en-MY", { weekday: "short", day: "numeric", month: "short" }) : "TBD";
                 const timeStr = d ? d.toLocaleTimeString("en-MY", { hour: "2-digit", minute: "2-digit" }) : "";
                 const stateStr = n.buyer_state ? ` (${n.buyer_state})` : "";
                 const msg = `🗓️ New Booking!\n\n*${n.buyer_name || "Customer"}*${stateStr} booked a viewing\n📅 ${dateStr}${timeStr ? ` · ${timeStr}` : ""}\n📞 ${n.buyer_phone || "—"}${n.notes ? `\n💬 "${n.notes}"` : ""}`;
-                fetch(`https://api.telegram.org/bot${dp.telegram_bot_token}/sendMessage`, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ chat_id: dp.telegram_channel_id, text: msg, parse_mode: "Markdown" }),
+                supabase.functions.invoke("send-telegram", {
+                  body: { channel_id: dp.telegram_channel_id, message: msg, parse_mode: "Markdown" },
                 }).catch(() => {});
               });
           }
@@ -131,7 +130,7 @@ function BookingsTab({ userId, listings, salesmen }) {
     if (!userId) return;
     supabase
       .from("profiles")
-      .select("full_name, dealership, booking_wa_template, telegram_bot_token, telegram_channel_id")
+      .select("full_name, dealership, booking_wa_template, telegram_bot_set, telegram_channel_id")
       .eq("id", userId)
       .single()
       .then(({ data }) => {
@@ -461,7 +460,7 @@ function BookingsTab({ userId, listings, salesmen }) {
           {b.buyer_phone && notDone && (
             <button onClick={() => openReminder(b)} style={{ fontSize: 10, color: "#047857", background: '#fff', border: 'none', borderRadius: 8, padding: "5px 12px", fontWeight: 600, cursor: "pointer" }}>WhatsApp</button>
           )}
-          {notDone && dealerBkProfile?.telegram_bot_token && (
+          {notDone && dealerBkProfile?.telegram_bot_set && (
             <button onClick={() => setReminderPickerAptId(b.id === reminderPickerAptId ? null : b.id)} style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 10, color: b.remind_at ? "#047857" : "#6b7280", background: "#fff", border: "none", borderRadius: 8, padding: "5px 12px", fontWeight: 600, cursor: "pointer" }}>
               <Bell size={10} />{b.remind_at ? "Reminder set" : "Remind"}
             </button>
