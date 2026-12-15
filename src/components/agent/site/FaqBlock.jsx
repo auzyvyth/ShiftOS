@@ -1,18 +1,20 @@
+import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { Plus } from 'lucide-react';
 
 // "Questions buyers ask" (PAGE-SITE 3): the seller's OWN questions and answers (page_site.faq).
 // One open at a time. The answers are the seller's words; the page labels them so.
 export default function FaqBlock({ faq, firstName }) {
+  const { t } = useTranslation();
   const list = faq || [];
   const [open, setOpen] = useState(0);
   if (!list.length) return null;
   return (
-    <section className="ps fq" id="ap-faq" aria-label="Questions buyers ask">
+    <section className="ps fq" id="ap-faq" aria-label={t('ap.faq.aria')}>
       <div className="ps-head">
         <div>
-          <h2>Questions <span>buyers ask</span></h2>
-          <p>Answered by {firstName}.</p>
+          <h2>{t('ap.faq.h')} <span>{t('ap.faq.hSpan')}</span></h2>
+          <p>{t('ap.faq.sub', { name: firstName })}</p>
         </div>
       </div>
       <div className="fq-list">

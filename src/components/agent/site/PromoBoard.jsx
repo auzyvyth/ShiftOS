@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useMemo } from 'react';
 import { activePromos, promoLine, untilLabel, daysLeft, myToday } from '../../../utils/pageSite';
 
@@ -8,15 +9,16 @@ import { activePromos, promoLine, untilLabel, daysLeft, myToday } from '../../..
 // "official": it is the seller's own offer, and the fine print says to confirm.
 
 export function PromoTicker({ site }) {
+  const { t, i18n } = useTranslation();
   const promos = useMemo(() => activePromos(site), [site]);
   if (!promos.length) return null;
   // Twice, so the strip loops without a gap (the animation moves -50%).
   const items = [...promos, ...promos];
   return (
-    <div className="ps-tick" role="region" aria-label="Promos this month">
+    <div className="ps-tick" role="region" aria-label={t('ap.promo.aria')}>
       <div className="ps-tick-track">
         {items.map((p, i) => (
-          <span key={i} className="ps-tick-it" aria-hidden={i >= promos.length ? 'true' : undefined}><i />{promoLine(p)}</span>
+          <span key={i} className="ps-tick-it" aria-hidden={i >= promos.length ? 'true' : undefined}><i />{promoLine(p, i18n.language)}</span>
         ))}
       </div>
     </div>
@@ -24,15 +26,16 @@ export function PromoTicker({ site }) {
 }
 
 export default function PromoBoard({ site, firstName, hasWa, waUrlFor, waIcon, onWhatsApp }) {
+  const { t, i18n } = useTranslation();
   const promos = useMemo(() => activePromos(site), [site]);
   if (!promos.length) return null;
   const today = myToday();
   return (
-    <section className="ps" id="ap-promos" aria-label="Promos this month">
+    <section className="ps" id="ap-promos" aria-label={t('ap.promo.aria')}>
       <div className="ps-head">
         <div>
-          <h2>Promos <span>this month</span></h2>
-          <p>Set by {firstName}. Each one disappears on its last day.</p>
+          <h2>{t('ap.promo.h')} <span>{t('ap.promo.hSpan')}</span></h2>
+          <p>{t('ap.promo.sub', { name: firstName })}</p>
         </div>
       </div>
       <div className="ps-promos">
@@ -43,14 +46,14 @@ export default function PromoBoard({ site, firstName, hasWa, waUrlFor, waIcon, o
               <div style={{ minWidth: 0 }}>
                 <p className="ps-pm">{p.model}</p>
               </div>
-              {p.price ? <p className="ps-pp"><small>from</small>RM {Math.round(p.price).toLocaleString('en-MY')}</p> : <span />}
+              {p.price ? <p className="ps-pp"><small>{t('ap.from')}</small>RM {Math.round(p.price).toLocaleString('en-MY')}</p> : <span />}
               {p.text && <p className="ps-pt">{p.text}</p>}
               <div className="ps-end">
-                <span className="ps-pill">{left <= 3 ? <b>{untilLabel(p.until, today)}</b> : untilLabel(p.until, today)}</span>
+                <span className="ps-pill">{left <= 3 ? <b>{untilLabel(p.until, today, i18n.language)}</b> : untilLabel(p.until, today, i18n.language)}</span>
                 {hasWa && (
-                  <a className="ps-ask" href={waUrlFor('', null, { ask: 'promo', lines: [promoLine(p), untilLabel(p.until, today)] })}
+                  <a className="ps-ask" href={waUrlFor('', null, { ask: 'promo', lines: [promoLine(p, i18n.language), untilLabel(p.until, today, i18n.language)] })}
                     target="_blank" rel="noopener noreferrer" onClick={() => onWhatsApp?.('promo', p)}>
-                    Ask about this
+                    {t('ap.promo.ask')}
                   </a>
                 )}
               </div>
@@ -58,7 +61,7 @@ export default function PromoBoard({ site, firstName, hasWa, waUrlFor, waIcon, o
           );
         })}
       </div>
-      <p className="ps-fine">Offers are {firstName}'s own and can change. Ask to confirm the price and what is included before you decide.</p>
+      <p className="ps-fine">{t('ap.promo.fine', { name: firstName })}</p>
     </section>
   );
 }

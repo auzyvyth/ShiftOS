@@ -20,7 +20,7 @@ import { ARTICLE_PAGES as ARTICLES } from "../src/config/articlePages.generated.
 import { FIND_ME_COPY } from "../src/config/findMeCopy.js";
 import { CALC_META } from "../src/config/calculatorCopy.js";
 import { LOAN_TENURES, LOAN_DEPOSIT_PCT, loanBrandFromSlug, loanPath, loanModels, loanCopy, loanMonthly, loanFaqLd, rmLoan, modelGuide, loanSections } from "../src/utils/brandLoan.js";
-import { agentName, agentNickname, agentLocation, agentPageTitle, agentPageDescription, agentShareImage } from "../src/utils/agentSeo.js";
+import { agentName, agentNickname, agentLocation, agentPageTitle, agentPageDescription, agentShareImage, agentBodyCopy } from "../src/utils/agentSeo.js";
 import { PRICE_ZONES, rm as newRm, brandFromSlug, modelRows, newModelCopy, modelDisplayName, newModelPath, NEW_CAR_BRANDS } from "../src/utils/newCars.js";
 import { hubPath as brandHubPath, hubModels as brandHubModels, hubGroups as brandHubGroups, hubFaqs as brandHubFaqs, hubCopy as brandHubCopy, hubJsonLd as brandHubJsonLd } from "../src/utils/brandHub.js";
 import { SITE_URL, ROOT_DOMAIN, storefrontSubdomain } from "../src/config/site.js";
@@ -789,11 +789,14 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0) {
   const location = agentLocation(s);
   const image = agentShareImage(s, SITE_URL) || OG_IMAGES.marketplace;
   const bio = (s.bio || "").replace(/\s+/g, " ").trim();
-  const jobTitle = s.job_title || "Car Sales Agent";
+  const L = LISTING_SEO_DEFAULT_LANG;
+  const M = agentBodyCopy(L);
+  const E = agentBodyCopy("en");
+  const jobTitle = s.job_title || M.defaultJob;
   // Title + description come from agentSeo.js — the Premium settings preview
   // runs the same functions, so what the agent sees is what Google gets.
-  const title = agentPageTitle(s, cars);
-  const description = agentPageDescription(s, cars.length, cars);
+  const title = agentPageTitle(s, cars, L);
+  const description = agentPageDescription(s, cars.length, cars, L);
   // The agent's own profiles elsewhere. sameAs is how a search engine ties
   // this page to the same person's Facebook/Instagram/TikTok, which is what
   // makes a search for their NAME land here.
@@ -838,18 +841,27 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0) {
       },
     }),
   );
+  const enDesc = agentPageDescription(s, cars.length, cars, "en");
+  const enJob = s.job_title || E.defaultJob;
   const body = `  <main>
     <h1>${esc(name)}</h1>
     ${agentNickname(s) ? `<p>@${esc(agentNickname(s))}</p>` : ""}
-    <p>${esc(jobTitle)}${s.dealership ? ` at ${esc(s.dealership)}` : ""}${location ? `, ${esc(location)}` : ""}</p>
+    <p>${esc(jobTitle)}${s.dealership ? ` ${M.at} ${esc(s.dealership)}` : ""}${location ? `, ${esc(location)}` : ""}</p>
     ${bio ? `<p>${esc(bio)}</p>` : ""}
-    ${s.specializations?.length ? `<p>Specialises in: ${esc(s.specializations.join(", "))}.</p>` : ""}
-    ${soldCount ? `<p>${soldCount} car${soldCount === 1 ? "" : "s"} sold on Drevo.</p>` : ""}
-    <h2>Cars for sale from ${esc(name)}</h2>
+    ${s.specializations?.length ? `<p>${esc(M.specialises(s.specializations.join(", ")))}</p>` : ""}
+    ${soldCount ? `<p>${esc(M.sold(soldCount))}</p>` : ""}
+    <h2>${esc(M.carsFrom(name))}</h2>
     <ul>
-      ${items || "<li>New listings coming soon.</li>"}
+      ${items || `<li>${esc(M.soon)}</li>`}
     </ul>
-    <p><a href="${SITE_URL}/showroom">Browse all used cars on drevo.my</a></p>
+    <p><a href="${SITE_URL}/showroom">${esc(M.browse)}</a></p>
+    <section lang="en">
+    <h2>English</h2>
+    <p>${esc(enDesc)}</p>
+    <p>${esc(enJob)}${s.dealership ? ` ${E.at} ${esc(s.dealership)}` : ""}${location ? `, ${esc(location)}` : ""}</p>
+    ${s.specializations?.length ? `<p>${esc(E.specialises(s.specializations.join(", ")))}</p>` : ""}
+    ${soldCount ? `<p>${esc(E.sold(soldCount))}</p>` : ""}
+    </section>
   </main>`;
   // The agent's stock as an ItemList, so the page reads as "this person's cars"
   // and each car URL is discoverable from structured data too.
@@ -857,7 +869,7 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0) {
     ? {
         "@context": "https://schema.org",
         "@type": "ItemList",
-        name: `Cars for sale from ${name}`,
+        name: M.carsFrom(name),
         numberOfItems: cars.length,
         itemListElement: cars.map((c, i) => ({
           "@type": "ListItem",
@@ -867,7 +879,10 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0) {
         })),
       }
     : null;
-  return htmlShell({ title, description, canonical, image, ogType: "profile", jsonLd: [personLd, listLd], body });
+  return htmlShell({
+    lang: M.htmlLang, title, description, canonical, image, ogType: "profile", jsonLd: [personLd, listLd], body,
+    extraHead: `\n  <meta property="og:locale" content="${M.ogLocale}" />\n  <meta property="og:locale:alternate" content="${E.ogLocale}" />`,
+  });
 }
 
 // ── Static content pages (mirror SPA Helmet) ──────────────────────────────────
