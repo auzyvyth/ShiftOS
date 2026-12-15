@@ -202,6 +202,10 @@ export default async function handler(req) {
         // today's date, which tells Google nothing).
         ...Object.values(ARTICLE_PAGES).map((a) => ({ path: `/articles/${a.slug}`, changefreq: "monthly", priority: "0.7", lastmod: a.dateModified })),
         { path: "/calculator",  changefreq: "monthly", priority: "0.6" },
+        // Indexable pages api/og.js renders that were never listed (checked 2026-12-15).
+        { path: "/find-me",      changefreq: "weekly",  priority: "0.5" },
+        { path: "/terms",        changefreq: "yearly",  priority: "0.3" },
+        { path: "/privacy",      changefreq: "yearly",  priority: "0.3" },
       ];
 
   // Brand/model hubs (root only). buildHubs drops any brand/model with no live
