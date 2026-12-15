@@ -578,8 +578,8 @@ const CSS = `
   .dl-bf { border-top: 0; padding-top: 26px; }
   .dl-bf .bf2-in { max-width: 1180px; }
   .dl-bf .bf2-h em { font-style: normal; color: #dc2626; }
-  .dl-bf .bf2-car { width: 70%; height: 48%; right: 0; bottom: 82px; }
-  @media (min-width: 900px) { .dl-bf .bf2-card--wide .bf2-car { width: 64%; right: 1%; bottom: 56px; height: calc(100% - 44px); } }
+  .dl-bf .bf2-car { width: 78%; height: 53%; right: -2%; bottom: 76px; }
+  @media (min-width: 900px) { .dl-bf .bf2-card--wide .bf2-car { width: 72%; right: -1%; bottom: 50px; height: calc(100% - 30px); } }
 
   /* Sections */
   .dl-sec { margin-top: 30px; }
