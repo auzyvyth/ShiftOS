@@ -1214,14 +1214,23 @@ const STATIC_PAGES = {
   </main>`,
   }),
   "/calculator": () => htmlShell({
-    title: CALC_META.title,
-    description: CALC_META.description,
+    lang: "ms",
+    title: CALC_META.ms.title,
+    description: CALC_META.ms.description,
     canonical: `${SITE_URL}/calculator`,
+    extraHead: LOCALE_HEAD,
     body: `  <main>
-    <h1>Kalkulator loan kereta (EIR) — car loan calculator Malaysia</h1>
-    <p>${esc(CALC_META.description)}</p>
-    <p>Estimate your monthly car loan instalment by price, down payment, interest rate (EIR) and tenure before you buy a used car.</p>
-    <p><a href="${SITE_URL}/articles/akta-sewa-beli-2026-eir-pinjaman-kereta">Akta Sewa Beli 2026: apa berubah untuk pinjaman kereta</a> · <a href="${SITE_URL}/showroom">Browse used cars</a></p>
+    <h1>${esc(CALC_META.ms.h1)}</h1>
+    <p>${esc(CALC_META.ms.description)}</p>
+    <p>${esc(CALC_META.ms.intro)}</p>
+    <p><a href="${SITE_URL}/articles/akta-sewa-beli-2026-eir-pinjaman-kereta">${esc(CALC_META.ms.article)}</a> · <a href="${SITE_URL}/showroom">${esc(CALC_META.ms.browse)}</a></p>
+    <section lang="en">
+    <h2>English</h2>
+    <p><strong>${esc(CALC_META.en.h1)}</strong></p>
+    <p>${esc(CALC_META.en.description)}</p>
+    <p>${esc(CALC_META.en.intro)}</p>
+    <p><a href="${SITE_URL}/showroom">Browse used cars</a></p>
+    </section>
   </main>`,
   }),
   "/articles": () => {
