@@ -24,9 +24,9 @@ const COPY = {
   cta: ['Tiada tawaran,', '*tak muncul.*'],
   fine: 'Contoh data. Tawaran ditulis penasihat sendiri.',
   fineOffer: 'Contoh data. Letak tawaran yang boleh dipenuhi.',
-  pill: 'Buka Drevo, ikut wizard',
+  pill: 'Buka Drevo, tekan Mula',
   pill2: 'drevo.my',
-  small: 'Untuk penasihat kereta baharu, Premium.',
+  small: 'Kat tawaran jenama. Untuk penasihat kereta baharu, Premium.',
   sample: 'Contoh',
 };
 
