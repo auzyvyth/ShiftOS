@@ -6975,5 +6975,88 @@
     "newB": "{{brand}} baharu",
     "variants_other": "{{count}} varian",
     "seats": "{{n}} tempat duduk"
+  },
+  "sf": {
+    "close": "Tutup",
+    "done": "Selesai",
+    "ti": {
+      "title": "Tukar ganti kereta anda",
+      "nameErr": "Nama anda, supaya peniaga tahu siapa nak dibalas",
+      "phoneErr": "Nombor anda, supaya peniaga boleh telefon balik",
+      "thanks": "Terima kasih, {{name}}. {{dealer}} dah terima butiran kereta anda dan akan hubungi anda",
+      "theDealer": "Peniaga",
+      "onWa": "melalui WhatsApp.",
+      "byPhone": "melalui telefon.",
+      "tell": "Beritahu {{dealer}} kereta apa yang anda pandu. Mereka akan balas dengan tawaran.",
+      "us": "kami",
+      "brand": "Jenama",
+      "egBrand": "cth. Perodua",
+      "model": "Model",
+      "egModel": "cth. Myvi",
+      "year": "Tahun",
+      "km": "Odometer (km, pilihan)",
+      "egKm": "cth. 85000",
+      "name": "Nama anda",
+      "phone": "Nombor telefon anda",
+      "agree1": "Dengan menghantar, anda bersetuju dengan",
+      "privacy": "Dasar Privasi",
+      "agree2": "kami dan untuk dihubungi tentang tukar ganti anda.",
+      "sendWa": "Hantar melalui WhatsApp",
+      "send": "Hantar butiran kereta saya"
+    },
+    "visit": {
+      "eyebrow": "Datang jumpa kami",
+      "title": "Datang tengok kereta",
+      "body": "Gambar tak cukup. Singgah, duduk dalam kereta, cuba bawa.",
+      "directions": "Dapatkan arah",
+      "call": "Telefon kami",
+      "address": "Alamat",
+      "hours": "Waktu operasi",
+      "phone": "Telefon"
+    },
+    "tradein": {
+      "eyebrow": "Tukar ganti",
+      "title": "Bawa kereta lama anda",
+      "body": "Jual dan beli di satu tempat. Hantar butiran kereta anda dan kami balas dengan tawaran.",
+      "cta": "Beritahu kami tentang kereta anda",
+      "s1t": "Beritahu kami tentang kereta anda",
+      "s1d": "Jenama, model, tahun dan odometer. Ambil masa seminit.",
+      "s2t": "Kami semak kereta",
+      "s2d": "Kami balas melalui WhatsApp dan tetapkan masa untuk lihat kereta.",
+      "s3t": "Guna untuk kereta seterusnya",
+      "s3d": "Jika anda setuju dengan tawaran, ia digunakan untuk kereta yang anda pilih."
+    },
+    "fin": {
+      "eyebrow": "Pembiayaan",
+      "title": "Pinjaman kereta, kami bantu",
+      "p1": "Kira ansuran bulanan di sini juga",
+      "p2": "Hantar butiran sekali untuk semak kelayakan",
+      "p3": "Bank yang tentukan; kami bagitahu jawapannya",
+      "check": "Semak kelayakan saya",
+      "calc": "Kalkulator penuh"
+    },
+    "contact": {
+      "eyebrow": "Hubungi kami",
+      "tradeIn": "Tukar ganti kereta saya",
+      "loan": "Semak pinjaman saya"
+    },
+    "hero": {
+      "find": "Cari kereta seterusnya",
+      "viewAll": "Lihat semua kereta",
+      "make": "Jenama",
+      "anyMake": "Mana-mana jenama",
+      "model": "Model",
+      "anyModel": "Mana-mana model",
+      "pickMake": "Pilih jenama dahulu",
+      "maxPrice": "Harga maksimum",
+      "anyPrice": "Mana-mana harga",
+      "upTo": "Hingga {{price}}",
+      "body": "Jenis badan",
+      "anyType": "Mana-mana jenis",
+      "search": "Cari kereta",
+      "browse": "Layari kereta kami"
+    },
+    "title": "{{name}} — Kereta Terpakai di Malaysia",
+    "titleDefault": "Drevo — Kereta Terpakai & Recon Dijual di Malaysia"
   }
 }

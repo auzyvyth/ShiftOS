@@ -6976,5 +6976,88 @@
     "variants_one": "{{count}} variant",
     "variants_other": "{{count}} variants",
     "seats": "{{n}} seats"
+  },
+  "sf": {
+    "close": "Close",
+    "done": "Done",
+    "ti": {
+      "title": "Trade in your car",
+      "nameErr": "Your name, so the dealer knows who to reply to",
+      "phoneErr": "Your number, so the dealer can call back",
+      "thanks": "Thanks, {{name}}. {{dealer}} has your car details and will get back to you",
+      "theDealer": "The dealer",
+      "onWa": "on WhatsApp.",
+      "byPhone": "by phone.",
+      "tell": "Tell {{dealer}} what you drive. They will get back to you with an offer.",
+      "us": "us",
+      "brand": "Brand",
+      "egBrand": "e.g. Perodua",
+      "model": "Model",
+      "egModel": "e.g. Myvi",
+      "year": "Year",
+      "km": "Mileage (km, optional)",
+      "egKm": "e.g. 85000",
+      "name": "Your name",
+      "phone": "Your phone number",
+      "agree1": "By sending, you agree to our",
+      "privacy": "Privacy Policy",
+      "agree2": "and to being contacted about your trade-in.",
+      "sendWa": "Send on WhatsApp",
+      "send": "Send my car details"
+    },
+    "visit": {
+      "eyebrow": "Visit us",
+      "title": "Come see the cars",
+      "body": "Photos only say so much. Drop by, sit in it, take it for a drive.",
+      "directions": "Get directions",
+      "call": "Call us",
+      "address": "Address",
+      "hours": "Opening hours",
+      "phone": "Phone"
+    },
+    "tradein": {
+      "eyebrow": "Trade-in",
+      "title": "Bring your old car",
+      "body": "Selling and buying in one place. Send us your car's details and we come back to you with an offer.",
+      "cta": "Tell us about your car",
+      "s1t": "Tell us about your car",
+      "s1d": "Make, model, year and mileage. It takes a minute.",
+      "s2t": "We look at it",
+      "s2d": "We reply on WhatsApp and set a time to see the car.",
+      "s3t": "Put it toward your next car",
+      "s3d": "If you agree on the offer, it goes toward the car you pick."
+    },
+    "fin": {
+      "eyebrow": "Finance",
+      "title": "Car loan, sorted with you",
+      "p1": "Work out a monthly figure right here",
+      "p2": "Send your details once to check if you qualify",
+      "p3": "The bank decides; we tell you its answer",
+      "check": "Check if I qualify",
+      "calc": "Full calculator"
+    },
+    "contact": {
+      "eyebrow": "Get in touch",
+      "tradeIn": "Trade in my car",
+      "loan": "Check my loan"
+    },
+    "hero": {
+      "find": "Find your next vehicle",
+      "viewAll": "View all vehicles",
+      "make": "Make",
+      "anyMake": "Any make",
+      "model": "Model",
+      "anyModel": "Any model",
+      "pickMake": "Pick a make first",
+      "maxPrice": "Max price",
+      "anyPrice": "Any price",
+      "upTo": "Up to {{price}}",
+      "body": "Body type",
+      "anyType": "Any type",
+      "search": "Search vehicles",
+      "browse": "Browse our cars"
+    },
+    "title": "{{name}} — Used Cars in Malaysia",
+    "titleDefault": "Drevo — Used & Recon Cars for Sale in Malaysia"
   }
 }
