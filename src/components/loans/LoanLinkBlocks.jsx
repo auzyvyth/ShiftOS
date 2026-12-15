@@ -148,7 +148,8 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
   const [askRebate, setAskRebate] = useState(false);
   const [noRebate, setNoRebate] = useState(false);
   const listPrice = !variantCardId ? null : vr.picked ? vr.picked.price : !vr.needs && vr.variants.length === 1 ? vr.variants[0].price : null;
-  const shouldAskRebate = !!onSaveRebate && listPrice > 0 && !lead.car_rebate && !noRebate;
+    // The practice lead (NEWS-4, now on model cards too) never asks: one less screen in the walkthrough.
+  const shouldAskRebate = !practice && !!onSaveRebate && listPrice > 0 && !lead.car_rebate && !noRebate;
 
   const makeLink = async (opts = {}) => {
     if (making || needVariant) return;
