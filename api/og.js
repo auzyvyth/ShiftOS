@@ -231,6 +231,15 @@ async function getHubCars(brand, model) {
 const crumbHtml = (crumbs) =>
   `<nav aria-label="Breadcrumb">${crumbs.map((c) => `<a href="${SITE_URL}${c.path === "/" ? "" : c.path}">${esc(c.name)}</a>`).join(" › ")}</nav>`;
 
+// I18N-7: Malay first, English kept in a block under it (same shape as buildListingHtml).
+const LOCALE_HEAD = `\n  <meta property="og:locale" content="ms_MY" />\n  <meta property="og:locale:alternate" content="en_MY" />`;
+const NEWCAR_L = {
+  ms: { official: "Harga rasmi", variant: "Varian", ask: "Tanya penasihat", road: (b) => `Atas jalan tanpa insurans, seperti yang diterbitkan ${b}.`, advisors: (n) => `Penasihat yang menjual ${n}`, none: "Belum ada penasihat yang menyenaraikan model ini di Drevo.", offerFrom: (n, a) => `Tawaran ${n} daripada ${a}`, advisor: "Penasihat", browse: "Layari kereta terpakai", english: "English",
+    allModels: (b) => `Semua model ${b}`, from: "dari", variants: (n) => `${n} varian`, prices: "Harga rasmi, untuk Semenanjung Malaysia, atas jalan tanpa insurans.", questions: (b) => `Soalan tentang ${b}`, others: "Jenama kereta baharu lain", newB: (b) => `${b} baharu` },
+  en: { official: "Official price", variant: "Variant", ask: "Ask an advisor", road: (b) => `On the road without insurance, as published by ${b}.`, advisors: (n) => `Advisors who sell the ${n}`, none: "No advisor lists this model on Drevo yet.", offerFrom: (n, a) => `${n} offer from ${a}`, advisor: "Advisor", browse: "Browse used cars", english: "English",
+    allModels: (b) => `All ${b} models`, from: "from", variants: (n) => `${n} ${n === 1 ? "variant" : "variants"}`, prices: "Prices are official, for Peninsular Malaysia, on the road without insurance.", questions: (b) => `${b} questions`, others: "Other new car brands", newB: (b) => `New ${b}` },
+};
+
 function buildHubHtml(hubs, brand, model, cars) {
   const copy = hubCopy(brand, model);
   const crumbs = hubCrumbs(brand, model);
@@ -297,32 +306,43 @@ function buildHubHtml(hubs, brand, model, cars) {
 // Prices and advisor names only; no numbers -- WhatsApp is never linked here.
 function buildNewModelHtml(brand, rows, advisors) {
   const model = rows[0].model;
-  const copy = newModelCopy(brand, model, rows);
   const canonical = `${SITE_URL}${newModelPath(brand, model)}`;
-  const head = PRICE_ZONES.map((z) => `<th>${esc(z.label)}</th>`).join("");
-  const trs = rows.map((r) => `<tr><td>${esc(`${modelDisplayName(brand, r.model)} ${r.variant}`)}</td>${PRICE_ZONES.map((z) => `<td>${esc(newRm(r[z.col]) || "Ask an advisor")}</td>`).join("")}</tr>`).join("\n      ");
-  // Each advisor links to their card for the model (the cards canonicalise
-  // back here) and to their page.
-  const advLis = advisors.map((a) => {
-    const name = esc(a.full_name || "Advisor");
-    const where = a.city || a.state ? ` (${esc([a.city, a.state].filter(Boolean).join(", "))})` : "";
-    const card = a.card_slug ? ` <a href="${SITE_URL}/showroom/${encodeURIComponent(a.card_slug)}">${esc(`${modelDisplayName(brand, model)} offer from ${a.full_name || "this advisor"}`)}</a>` : "";
-    return `<li><a href="${SITE_URL}/s/${encodeURIComponent(a.slug)}">${name}</a>${where}${card}</li>`;
-  }).join("");
-  const body = `  <main>
-    <h1>${esc(copy.h1)}</h1>
-    <p>${esc(copy.intro)}</p>
-    <h2>Official price</h2>
+  const section = (lang) => {
+    const L = NEWCAR_L[lang];
+    const copy = newModelCopy(brand, model, rows, lang);
+    const head = PRICE_ZONES.map((z) => `<th>${esc(z.label)}</th>`).join("");
+    const trs = rows.map((r) => `<tr><td>${esc(`${modelDisplayName(brand, r.model)} ${r.variant}`)}</td>${PRICE_ZONES.map((z) => `<td>${esc(newRm(r[z.col]) || L.ask)}</td>`).join("")}</tr>`).join("\n      ");
+    // Each advisor links to their card for the model (the cards canonicalise back here) and to their page.
+    const advLis = advisors.map((a) => {
+      const name = esc(a.full_name || L.advisor);
+      const where = a.city || a.state ? ` (${esc([a.city, a.state].filter(Boolean).join(", "))})` : "";
+      const card = a.card_slug ? ` <a href="${SITE_URL}/showroom/${encodeURIComponent(a.card_slug)}">${esc(L.offerFrom(modelDisplayName(brand, model), a.full_name || L.advisor))}</a>` : "";
+      return `<li><a href="${SITE_URL}/s/${encodeURIComponent(a.slug)}">${name}</a>${where}${card}</li>`;
+    }).join("");
+    return { copy, html: `<h2>${esc(L.official)}</h2>
     <table>
-      <tr><th>Variant</th>${head}</tr>
+      <tr><th>${esc(L.variant)}</th>${head}</tr>
       ${trs}
     </table>
-    <p>On the road without insurance, as published by ${esc(brand)}.</p>
-    <h2>Advisors who sell the ${esc(modelDisplayName(brand, model))}</h2>
-    ${advLis ? `<ul>${advLis}</ul>` : `<p>No advisor lists this model on Drevo yet.</p>`}
-    <p><a href="${SITE_URL}/showroom">Browse used cars</a></p>
+    <p>${esc(L.road(brand))}</p>
+    <h2>${esc(L.advisors(modelDisplayName(brand, model)))}</h2>
+    ${advLis ? `<ul>${advLis}</ul>` : `<p>${esc(L.none)}</p>`}
+    <p><a href="${SITE_URL}/showroom">${esc(L.browse)}</a></p>` };
+  };
+  const ms = section("ms");
+  const en = section("en");
+  const body = `  <main>
+    <h1>${esc(ms.copy.h1)}</h1>
+    <p>${esc(ms.copy.intro)}</p>
+    ${ms.html}
+    <section lang="en">
+    <h2>${esc(NEWCAR_L.en.english)}</h2>
+    <p><strong>${esc(en.copy.h1)}</strong></p>
+    <p>${esc(en.copy.intro)}</p>
+    ${en.html}
+    </section>
   </main>`;
-  return htmlShell({ title: copy.title, description: copy.description, canonical, body });
+  return htmlShell({ lang: "ms", title: ms.copy.title, description: ms.copy.description, canonical, body, extraHead: LOCALE_HEAD });
 }
 
 // OFFERS-1: /deals, /deals/:brand, /deals/:brand/:model. Same words as DealsPage (src/config/dealsCopy.js). An offer is the
@@ -373,29 +393,41 @@ function buildDealsHtml(hit) {
 
 // BRAND-HUB: /new-cars/:brand. Same copy as BrandHubPage (brandHub.js). Prices, photos and links only.
 function buildBrandHubHtml(brand, models) {
-  const copy = brandHubCopy(brand, models);
-  const faqs = brandHubFaqs(brand, models);
-  const groups = brandHubGroups(brand, models);
-  const cards = models.map((m) => `<li>${m.photo ? `<img src="${esc(m.photo)}" alt="${esc(m.name)}" width="400" height="225" /> ` : ""}<a href="${SITE_URL}${m.path}">${esc(m.name)}</a> from ${esc(newRm(m.from))} (${m.nVariants} ${m.nVariants === 1 ? "variant" : "variants"})</li>`).join("");
-  const secs = groups.map((g) => `<h2>${esc(g.h2)}</h2><p>${esc(g.text)}</p><ul>${g.ms.map((m) => `<li><a href="${SITE_URL}${m.path}">${esc(m.name)}</a></li>`).join("")}</ul>`).join("");
-  const faqHtml = faqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("");
-  const others = NEW_CAR_BRANDS.filter((b) => b !== brand).map((b) => `<li><a href="${SITE_URL}${brandHubPath(b)}">New ${esc(b)}</a></li>`).join("");
-  const body = `  <main>
-    <h1>${esc(copy.h1)}</h1>
-    <p>${esc(copy.intro)}</p>
-    <h2>All ${esc(brand)} models</h2>
+  const section = (lang) => {
+    const L = NEWCAR_L[lang];
+    const copy = brandHubCopy(brand, models, new Date(), lang);
+    const faqs = brandHubFaqs(brand, models, new Date(), lang);
+    const groups = brandHubGroups(brand, models, lang);
+    const cards = models.map((m) => `<li>${m.photo ? `<img src="${esc(m.photo)}" alt="${esc(m.name)}" width="400" height="225" /> ` : ""}<a href="${SITE_URL}${m.path}">${esc(m.name)}</a> ${L.from} ${esc(newRm(m.from))} (${L.variants(m.nVariants)})</li>`).join("");
+    const secs = groups.map((g) => `<h3>${esc(g.h2)}</h3><p>${esc(g.text)}</p><ul>${g.ms.map((m) => `<li><a href="${SITE_URL}${m.path}">${esc(m.name)}</a></li>`).join("")}</ul>`).join("");
+    const faqHtml = faqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("");
+    const others = NEW_CAR_BRANDS.filter((b) => b !== brand).map((b) => `<li><a href="${SITE_URL}${brandHubPath(b)}">${esc(L.newB(b))}</a></li>`).join("");
+    return { copy, faqs, html: `<h2>${esc(L.allModels(brand))}</h2>
     <ul>${cards}</ul>
-    <p>Prices are official, for Peninsular Malaysia, on the road without insurance.</p>
+    <p>${esc(L.prices)}</p>
     ${secs}
-    <h2>${esc(copy.malay.h2)}</h2>
-    <p>${esc(copy.malay.text)} <a href="${SITE_URL}${copy.malay.loanHref}">${esc(copy.malay.loanLabel)}</a></p>
-    <h2>${esc(brand)} questions</h2>
+    ${lang === "ms" ? `<h2>${esc(copy.malay.h2)}</h2>
+    <p>${esc(copy.malay.text)} <a href="${SITE_URL}${copy.malay.loanHref}">${esc(copy.malay.loanLabel)}</a></p>` : ""}
+    <h2>${esc(L.questions(brand))}</h2>
     ${faqHtml}
-    <h2>Other new car brands</h2>
-    <ul>${others}</ul>
+    <h2>${esc(L.others)}</h2>
+    <ul>${others}</ul>` };
+  };
+  const ms = section("ms");
+  const en = section("en");
+  const body = `  <main>
+    <h1>${esc(ms.copy.h1)}</h1>
+    <p>${esc(ms.copy.intro)}</p>
+    ${ms.html}
+    <section lang="en">
+    <h2>${esc(NEWCAR_L.en.english)}</h2>
+    <p><strong>${esc(en.copy.h1)}</strong></p>
+    <p>${esc(en.copy.intro)}</p>
+    ${en.html}
+    </section>
   </main>`;
   const image = models.find((m) => m.photo)?.photo || undefined;
-  return htmlShell({ title: copy.title, description: copy.description, canonical: `${SITE_URL}${brandHubPath(brand)}`, jsonLd: brandHubJsonLd(brand, models, faqs, SITE_URL), body, ...(image ? { image } : {}) });
+  return htmlShell({ lang: "ms", title: ms.copy.title, description: ms.copy.description, canonical: `${SITE_URL}${brandHubPath(brand)}`, jsonLd: brandHubJsonLd(brand, models, ms.faqs, SITE_URL), body, extraHead: LOCALE_HEAD, ...(image ? { image } : {}) });
 }
 
 // LOAN-SEO: /kalkulator-loan/:brand. Same copy + maths as BrandLoanPage (brandLoan.js).

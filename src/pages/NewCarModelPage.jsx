@@ -12,6 +12,8 @@ import { isSubdomain } from "../hooks/useTenant";
 import { sellerWaUrl } from "../utils/sellerWhatsApp";
 import { listingMessage, sellerCarLink, sellerPageLink } from "../utils/drevoLink";
 import i18n from "../i18n/config";
+import { useTranslation } from "react-i18next";
+import { carSeoLang } from "../config/carSeoCopy";
 import { replyTimeLabel } from "../utils/agentTrust";
 import { trackEvent } from "../utils/analytics";
 import { sanitizeState } from "../config/marketplaceConfig";
@@ -44,6 +46,8 @@ const SITE = SITE_URL;
 const SHOWN = 5;
 
 export default function NewCarModelPage() {
+  const { t, i18n: i18nHook } = useTranslation();
+  const lang = carSeoLang(i18nHook.language) === "ms" ? "ms" : "en";
   const { brand: bSlug, model: mSlug } = useParams();
   const brand = brandFromSlug(bSlug);
   const [rows, setRows] = useState(null);
@@ -161,7 +165,7 @@ export default function NewCarModelPage() {
   if (isSubdomain()) return <Navigate to="/cars" replace />;
   if (!brand || (rows && rows.length === 0)) return <NotFoundPage />;
 
-  const copy = model ? newModelCopy(brand, model, rows) : null;
+  const copy = model ? newModelCopy(brand, model, rows, lang) : null;
   const canonical = model ? `${SITE}${newModelPath(brand, model)}` : null;
   const latest = rows?.reduce((d, r) => (r.effective_from > d ? r.effective_from : d), "") || "";
   const zoneLabel = PRICE_ZONES.find((z) => z.key === zone)?.label || "Peninsular";
@@ -175,8 +179,8 @@ export default function NewCarModelPage() {
   const extras = picked ? variantExtras(variants, picked, 5) : { items: [] };
   const below = extras.over ? priced.find((v) => v.variant === extras.over) : null;
   const diff = below && price ? price - below.price : null;
-  const facts = modelFacts(picked?.specs);
-  const lead = modelLead(picked?.specs, priced[0]?.price);
+  const facts = modelFacts(picked?.specs, lang);
+  const lead = modelLead(picked?.specs, priced[0]?.price, lang);
 
   // A year of running it, from the app's one formula for each (estimates, labelled so).
   const cc = Number(picked?.specs?.engine_cc) || null;
@@ -217,19 +221,21 @@ export default function NewCarModelPage() {
           <meta property="og:title" content={copy.title} />
           <meta property="og:description" content={copy.description} />
           <meta property="og:url" content={canonical} />
+          <meta property="og:locale" content={lang === "ms" ? "ms_MY" : "en_MY"} />
+          <html lang={lang} />
         </Helmet>
       )}
       <style>{CSS}</style>
       <MarketplaceHeader />
       <main className="ncm">
         {loadError ? (
-          <p className="ncm-wrap ncm-msg">Couldn't load prices right now. Please refresh to try again.</p>
+          <p className="ncm-wrap ncm-msg">{t("nc.loadFail")}</p>
         ) : !copy ? (
-          <p className="ncm-wrap ncm-msg">Loading...</p>
+          <p className="ncm-wrap ncm-msg">{t("nc.loading")}</p>
         ) : (
           <div className="ncm-wrap">
-            <nav className="ncm-crumb" aria-label="Breadcrumb">
-              <Link to="/">New cars</Link> <span>›</span> <span>{brand}</span> <span>›</span> <b>{model}</b>
+            <nav className="ncm-crumb" aria-label={t("nc.crumb")}>
+              <Link to="/">{t("nc.newCars")}</Link> <span>›</span> <span>{brand}</span> <span>›</span> <b>{model}</b>
             </nav>
             <div className="ncm-grid">
               {/* Photos */}
@@ -248,11 +254,11 @@ export default function NewCarModelPage() {
                   ) : (
                     <div className="ncm-nophoto"><Car size={56} strokeWidth={1.3} /></div>
                   )}
-                  <span className="ncm-tag">Official price</span>
+                  <span className="ncm-tag">{t("nc.official")}</span>
                   {gallery.length > 1 && <span className="ncm-cnt">{photoIdx + 1} / {gallery.length}</span>}
                 </div>
                 {paints.length > 0 && (
-                  <div className="ncm-paints" role="group" aria-label="Colour">
+                  <div className="ncm-paints" role="group" aria-label={t("nc.colour")}>
                     {paints.map((p) => (
                       <button key={p} type="button" aria-pressed={p === paint} title={p} aria-label={p}
                         onClick={() => setColour(p)} style={{ background: colourDot(colourRows, p, colourSwatch(p)) }} />
@@ -265,26 +271,26 @@ export default function NewCarModelPage() {
               {/* Right column on desktop: name + price, then the advisors (display: contents on a phone). */}
               <div className="ncm-side">
               <section className="ncm-head">
-                <p className="ncm-ey">New car · {brand}</p>
+                <p className="ncm-ey">{t("nc.newCar")} · {brand}</p>
                 <h1 className="ncm-h1">{brand} {model}</h1>
                 {lead && <p className="ncm-lead">{lead}</p>}
                 <div className="ncm-price">
                   <div className="ncm-big">
-                    <span className="xd-crimson-text">{price ? rm(price) : "Ask an advisor"}</span>
+                    <span className="xd-crimson-text">{price ? rm(price) : t("nc.askAdvisor")}</span>
                     {picked?.variant && <small>{picked.variant}</small>}
                   </div>
                   {monthly && (
-                    <p className="ncm-mo">or <b>RM {monthly.toLocaleString("en-MY")}/mo</b> · {Math.round((1 - DEFAULT_LOAN_RATIO) * 100)}% down, {DEFAULT_TENURE_YEARS} yrs, {rate}%</p>
+                    <p className="ncm-mo">{t("nc.or")} <b>RM {monthly.toLocaleString("en-MY")}{t("nc.perMo")}</b> · {t("nc.terms", { down: Math.round((1 - DEFAULT_LOAN_RATIO) * 100), yrs: DEFAULT_TENURE_YEARS, rate })}</p>
                   )}
                   <div className="ncm-zone">
-                    Prices for{" "}
+                    {t("nc.pricesFor")}{" "}
                     <label className="ncm-zone-pick">
                       {zoneLabel}
-                      <select value={zone} onChange={(e) => setZone(e.target.value)} aria-label="Region">
+                      <select value={zone} onChange={(e) => setZone(e.target.value)} aria-label={t("nc.region")}>
                         {PRICE_ZONES.map((z) => <option key={z.key} value={z.key}>{z.label}</option>)}
                       </select>
                     </label>
-                    {" "}· Same price at every advisor{offerCount > 0 ? ", offers differ" : ""}
+                    {" "}· {t("nc.samePrice")}{offerCount > 0 ? t("nc.offersDiffer") : ""}
                   </div>
                 </div>
                 {facts.length > 0 && (
@@ -296,40 +302,40 @@ export default function NewCarModelPage() {
 
               {/* Advisors */}
               <section className="ncm-advs" id="advisors">
-                <h2 className="ncm-h2">Advisors who sell it {sorted.length > 0 && <small>{buyerState && nearCount ? `${nearCount} in ${buyerState}` : sorted.length}</small>}</h2>
+                <h2 className="ncm-h2">{t("nc.advisorsH")} {sorted.length > 0 && <small>{buyerState && nearCount ? t("nc.nIn", { n: nearCount, state: buyerState }) : sorted.length}</small>}</h2>
                 {sorted.length > 0 && (
-                  <div className="ncm-states" role="group" aria-label="Near">
+                  <div className="ncm-states" role="group" aria-label={t("nc.near")}>
                     {stateChips.map((s) => (
                       <button key={s} type="button" aria-pressed={s === buyerState} onClick={() => pickState(s)}>{s}</button>
                     ))}
                     <label className={`ncm-states-more${buyerState && !stateChips.includes(buyerState) ? " on" : ""}`}>
-                      {buyerState ? "Other state" : "Pick your state"}
-                      <select value={buyerState} onChange={(e) => pickState(e.target.value)} aria-label="Your state">
-                        <option value="">Any state</option>
+                      {buyerState ? t("nc.otherState") : t("nc.pickState")}
+                      <select value={buyerState} onChange={(e) => pickState(e.target.value)} aria-label={t("nc.yourState")}>
+                        <option value="">{t("nc.anyState")}</option>
                         {MY_STATES.map((st) => <option key={st} value={st}>{st}</option>)}
                       </select>
                     </label>
                   </div>
                 )}
                 {offerCount > 0 && (
-                  <div className="ncm-offsw" role="group" aria-label="Offers">
-                    <button type="button" aria-pressed={!offersOnly} onClick={() => setOffersOnly(false)}>All <b>{sorted.length}</b></button>
-                    <button type="button" aria-pressed={offersOnly} onClick={() => setOffersOnly(true)}><Gift size={14} /> With an offer <b>{offerCount}</b></button>
+                  <div className="ncm-offsw" role="group" aria-label={t("nc.offers")}>
+                    <button type="button" aria-pressed={!offersOnly} onClick={() => setOffersOnly(false)}>{t("nc.all")} <b>{sorted.length}</b></button>
+                    <button type="button" aria-pressed={offersOnly} onClick={() => setOffersOnly(true)}><Gift size={14} /> {t("nc.withOffer")} <b>{offerCount}</b></button>
                   </div>
                 )}
-                {buyerState && sorted.length > 0 && nearCount === 0 && <p className="ncm-note">None in {buyerState} yet. These advisors can still help.</p>}
+                {buyerState && sorted.length > 0 && nearCount === 0 && <p className="ncm-note">{t("nc.noneIn", { state: buyerState })}</p>}
                 {advisors === null ? (
-                  <p className="ncm-note">Loading advisors...</p>
+                  <p className="ncm-note">{t("nc.loadingAdv")}</p>
                 ) : sorted.length === 0 ? (
                   <div className="ncm-card ncm-empty">
-                    <p>{advError ? "Couldn't load advisors right now. Please refresh to try again." : `No advisor lists the ${modelDisplayName(brand, model)} on Drevo yet.`}</p>
-                    {!advError && <p>Sell {brand}? <Link to="/for-salesmen">Put your page on Drevo</Link>.</p>}
+                    <p>{advError ? t("nc.advFail") : t("nc.noAdvisor", { name: modelDisplayName(brand, model) })}</p>
+                    {!advError && <p>{t("nc.sellBrand", { brand })} <Link to="/for-salesmen">{t("nc.putPage")}</Link>.</p>}
                   </div>
                 ) : (
                   <>
                     <div className="ncm-alist">
                       {list.map((a) => {
-                        const reply = replyTimeLabel({ median_minutes: a.reply_median_minutes, samples: a.reply_samples });
+                        const reply = replyTimeLabel({ median_minutes: a.reply_median_minutes, samples: a.reply_samples }, lang);
                         const where = [...new Set([a.city, a.state].map((x) => (x || "").trim()).filter(Boolean))].join(", ");
                         const to = a.card_slug ? `/showroom/${a.card_slug}` : `/s/${a.slug}`;
                         const wa = waFor(a);
@@ -344,14 +350,14 @@ export default function NewCarModelPage() {
                                 ? <img src={a.avatar_url} alt="" className="ncm-av" loading="lazy" />
                                 : <span className="ncm-av ncm-av-i" aria-hidden="true">{(a.full_name || "A")[0].toUpperCase()}</span>}
                               <span className="ncm-a-who">
-                                <span className="ncm-name">{a.full_name}{a.is_verified && <ShieldCheck size={14} className="ncm-tick" aria-label="Verified" />}</span>
-                                <span className="ncm-sub">{where || "Location not set"}</span>
+                                <span className="ncm-name">{a.full_name}{a.is_verified && <ShieldCheck size={14} className="ncm-tick" aria-label={t("nc.verified")} />}</span>
+                                <span className="ncm-sub">{where || t("nc.noLoc")}</span>
                                 {reply && <span className="ncm-fact"><Zap size={11} /> {reply}</span>}
                               </span>
                             </Link>
                             {wa && (
                               <button type="button" className="ncm-wa"
-                                aria-label={`WhatsApp ${a.full_name} about the ${pickName}`}
+                                aria-label={t("nc.waAbout", { name: a.full_name, car: pickName })}
                                 onClick={() => { tapWa(a); setGate(a); }}>
                                 <WaMark /> <span>WhatsApp</span>
                               </button>
@@ -362,91 +368,91 @@ export default function NewCarModelPage() {
                                 <Gift size={16} className="ncm-off-i" aria-hidden="true" />
                                 <span className="ncm-off-t">
                                   <b>{a.offer_text}</b>
-                                  <small>{a.offer_price ? <>Their price <strong>{rm(a.offer_price)}</strong> · </> : null}Until {fmtDate(a.offer_until)}</small>
+                                  <small>{a.offer_price ? <>{t("nc.theirPrice")} <strong>{rm(a.offer_price)}</strong> · </> : null}{t("nc.until")} {fmtDate(a.offer_until, lang)}</small>
                                 </span>
                               </div>
                             ) : (
-                              <p className="ncm-off-none">No offer listed this month</p>
+                              <p className="ncm-off-none">{t("nc.noOffer")}</p>
                             ))}
                           </div>
                         );
                       })}
                     </div>
                     {shown.length > SHOWN && !showAll && (
-                      <button type="button" className="ncm-more" onClick={() => setShowAll(true)}>See all {shown.length} <ChevronRight size={14} /></button>
+                      <button type="button" className="ncm-more" onClick={() => setShowAll(true)}>{t("nc.seeAll", { n: shown.length })} <ChevronRight size={14} /></button>
                     )}
-                    {offerCount > 0 && <p className="ncm-note">Offers are typed by each advisor and end on the date shown. Confirm the offer with them before you pay anything.</p>}
+                    {offerCount > 0 && <p className="ncm-note">{t("nc.offerNote")}</p>}
                   </>
                 )}
-                <Link to="/find-me" className="ncm-ask"><MessageSquare size={16} /> Ask several advisors at once <small>· they reply to you</small></Link>
-                <div className="ncm-safe"><ShieldCheck size={18} /><p>{payWarning(brand)}</p></div>
+                <Link to="/find-me" className="ncm-ask"><MessageSquare size={16} /> {t("nc.askMany")} <small>· {t("nc.theyReply")}</small></Link>
+                <div className="ncm-safe"><ShieldCheck size={18} /><p>{payWarning(brand, lang)}</p></div>
               </section>
 
               </div>
 
               {/* Variants */}
               <section className="ncm-var">
-                <h2 className="ncm-h2">Pick a variant</h2>
-                <div className="ncm-vchips" role="group" aria-label="Variant">
+                <h2 className="ncm-h2">{t("nc.pickVariant")}</h2>
+                <div className="ncm-vchips" role="group" aria-label={t("nc.variant")}>
                   {variants.map((v) => (
                     <button key={v.model_id} type="button" aria-pressed={v.model_id === picked?.model_id}
                       onClick={() => setPickedId(v.model_id)}>
-                      {v.variant}<small>{v.price != null ? rm(v.price) : "Ask"}</small>
+                      {v.variant}<small>{v.price != null ? rm(v.price) : t("nc.ask")}</small>
                     </button>
                   ))}
                 </div>
                 {extras.items.length > 0 && (
                   <div className="ncm-adds">
                     <p>
-                      {extras.over ? `${picked.variant} adds over ${extras.over}` : `${picked.variant} comes with`}
-                      {diff > 0 && monthly && below ? ` · +${rm(diff)} (about RM ${(monthly - monthlyOf(below.price)).toLocaleString("en-MY")}/mo)` : ""}
+                      {extras.over ? t("nc.addsOver", { v: picked.variant, over: extras.over }) : t("nc.comesWith", { v: picked.variant })}
+                      {diff > 0 && monthly && below ? ` · +${rm(diff)} (${t("nc.about")} RM ${(monthly - monthlyOf(below.price)).toLocaleString("en-MY")}${t("nc.perMo")})` : ""}
                     </p>
                     <ul>
-                      {extras.seats && <li>{extras.seats} seats</li>}
+                      {extras.seats && <li>{extras.seats} {t("nc.seats")}</li>}
                       {extras.items.map((x) => <li key={x}>{x}</li>)}
                     </ul>
                   </div>
                 )}
                 <p className="ncm-note">
-                  On the road without insurance, as published by {brand}{latest ? `, latest change ${fmtDate(latest)}` : ""}. Insurance, accessories and any promotion are quoted by the advisor.
+                  {t("nc.basis", { brand })}{latest ? t("nc.latest", { date: fmtDate(latest, lang) }) : ""}. {t("nc.basis2")}
                 </p>
               </section>
 
               {/* A year of running it */}
               {(roadTax || insurance || fuel) && (
                 <section className="ncm-cost">
-                  <h2 className="ncm-h2">What it costs a year <small>estimate</small></h2>
+                  <h2 className="ncm-h2">{t("nc.yearCost")} <small>{t("nc.estimate")}</small></h2>
                   <div className="ncm-card ncm-costs">
-                    {roadTax != null && <div><span>Road tax</span><b>{rm(roadTax)}</b></div>}
-                    {insurance != null && <div><span>Insurance<small>first year, no NCD</small></span><b>about {rm(Math.round(insurance / 10) * 10)}</b></div>}
-                    {fuel && <div><span>Petrol<small>15,000 km a year</small></span><b>about {rm(Math.round(fuel.rm / 10) * 10)}</b></div>}
+                    {roadTax != null && <div><span>{t("nc.roadTax")}</span><b>{rm(roadTax)}</b></div>}
+                    {insurance != null && <div><span>{t("nc.insurance")}<small>{t("nc.insNote")}</small></span><b>{t("nc.about")} {rm(Math.round(insurance / 10) * 10)}</b></div>}
+                    {fuel && <div><span>{t("nc.petrol")}<small>{t("nc.petrolNote")}</small></span><b>{t("nc.about")} {rm(Math.round(fuel.rm / 10) * 10)}</b></div>}
                   </div>
-                  <p className="ncm-note">Insurance follows the old motor tariff and petrol uses today's RON95 price. Your insurer and your driving decide the real figure.</p>
+                  <p className="ncm-note">{t("nc.costNote")}</p>
                 </section>
               )}
 
               {/* The brand's other models */}
               {others.length > 0 && (
                 <section className="ncm-other">
-                  <h2 className="ncm-h2">Other new {brand}s</h2>
+                  <h2 className="ncm-h2">{t("nc.otherNew", { brand })}</h2>
                   <div className="ncm-orow">
                     {others.map((m) => (
                       <Link key={m.model} to={newModelPath(brand, m.model)} className="ncm-oc">
                         <span className="ncm-oimg" style={m.photo ? { backgroundImage: `url("${cdnImg(m.photo, 300, 65)}")` } : undefined}>{!m.photo && <Car size={26} strokeWidth={1.4} />}</span>
                         <span className="ncm-on">{m.model}</span>
-                        <span className="ncm-op xd-crimson-text">{m.from ? rm(m.from) : "See prices"}</span>
+                        <span className="ncm-op xd-crimson-text">{m.from ? rm(m.from) : t("nc.seePrices")}</span>
                       </Link>
                     ))}
                   </div>
                 </section>
               )}
             </div>
-            <p className="ncm-foot"><Link to="/showroom">Browse used cars</Link></p>
+            <p className="ncm-foot"><Link to="/showroom">{t("nc.browseUsed")}</Link></p>
           </div>
         )}
         {sorted.length > 0 && (
           <div className="ncm-sticky">
-            <a href="#advisors"><WaMark /> {offerCount > 0 ? `Compare ${offerCount} offer${offerCount === 1 ? "" : "s"} · ${sorted.length} advisors` : `Ask an advisor · ${sorted.length} sell${sorted.length === 1 ? "s" : ""} it`}</a>
+            <a href="#advisors"><WaMark /> {offerCount > 0 ? t("nc.stickyOffers", { n: offerCount, advisors: sorted.length }) : t("nc.stickyAsk", { n: sorted.length })}</a>
           </div>
         )}
       </main>

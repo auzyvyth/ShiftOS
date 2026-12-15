@@ -69,9 +69,9 @@ export function rm(n) {
   return "RM " + Number(n).toLocaleString("en-MY", { maximumFractionDigits: 0 });
 }
 
-export function fmtDate(d) {
+export function fmtDate(d, lang = "en") {
   if (!d) return "";
-  return new Date(d).toLocaleDateString("en-MY", { day: "numeric", month: "short", year: "numeric" });
+  return new Date(d).toLocaleDateString(lang === "ms" ? "ms-MY" : "en-MY", { day: "numeric", month: "short", year: "numeric" });
 }
 
 // Brands publish on-the-road prices without insurance; every surface that shows
@@ -84,7 +84,8 @@ export function priceBasis(zoneKey, effectiveFrom) {
 // Perodua has publicly warned about scammers posing as sales advisors and
 // asking for booking fees into personal accounts. Every buyer-facing new-car
 // surface carries this line.
-export function payWarning(brand) {
+export function payWarning(brand, lang = "en") {
+  if (lang === "ms") return `Bayar yuran tempahan atau deposit hanya ke akaun syarikat rasmi ${brand || "jenama"} atau di kaunter bilik pameran, jangan sekali-kali ke akaun peribadi penasihat.`;
   return `Pay a booking fee or deposit only into ${brand || "the brand"}'s official company account or at the showroom counter, never to an advisor's personal account.`;
 }
 
@@ -136,18 +137,25 @@ export function modelDisplayName(brand, model) {
   return aliasOf(brand, model) ? model : `${brand} ${model}`;
 }
 
-export function newModelCopy(brand, model, rows) {
+export function newModelCopy(brand, model, rows, lang = "ms") {
+  const en = lang === "en";
   const pen = (rows || []).map((r) => Number(r.price_peninsular)).filter((n) => n > 0);
   const from = pen.length ? Math.min(...pen) : null;
   const n = (rows || []).length;
   const name = modelDisplayName(brand, model);
   const alias = aliasOf(brand, model);
-  const priceLine = from ? `from ${rm(from)} in Peninsular Malaysia, on the road without insurance` : "official prices by region";
+  const priceLine = en
+    ? (from ? `from ${rm(from)} in Peninsular Malaysia, on the road without insurance` : "official prices by region")
+    : (from ? `dari ${rm(from)} di Semenanjung Malaysia, atas jalan tanpa insurans` : "harga rasmi mengikut kawasan");
   return {
-    title: `New ${name} price in Malaysia | Drevo`,
-    h1: `New ${name}`,
-    description: `${n} ${n === 1 ? "variant" : "variants"}, ${priceLine}. The official price is set by the brand, so compare the advisors and message one directly.`,
-    intro: `${alias ? `${alias} and ${brand} are sold together in Malaysia (Omoda | Jaecoo). ` : ""}${alias || brand} sets the official price, and it is the same in every showroom in your region. What differs is the advisor: how fast they reply, where they are and what they can arrange for you. Compare them below and message one directly.`,
+    title: en ? `New ${name} price in Malaysia | Drevo` : `Harga ${name} Baharu di Malaysia | Drevo`,
+    h1: en ? `New ${name}` : `${name} baharu`,
+    description: en
+      ? `${n} ${n === 1 ? "variant" : "variants"}, ${priceLine}. The official price is set by the brand, so compare the advisors and message one directly.`
+      : `${n} varian, ${priceLine}. Harga rasmi ditetapkan jenama, jadi banding penasihat jualan dan mesej salah seorang terus.`,
+    intro: en
+      ? `${alias ? `${alias} and ${brand} are sold together in Malaysia (Omoda | Jaecoo). ` : ""}${alias || brand} sets the official price, and it is the same in every showroom in your region. What differs is the advisor: how fast they reply, where they are and what they can arrange for you. Compare them below and message one directly.`
+      : `${alias ? `${alias} dan ${brand} dijual bersama di Malaysia (Omoda | Jaecoo). ` : ""}${alias || brand} tetapkan harga rasmi, dan harga sama di setiap bilik pameran di kawasan anda. Yang berbeza ialah penasihat: seberapa cepat mereka balas, di mana mereka dan apa yang mereka boleh uruskan. Banding di bawah dan mesej salah seorang terus.`,
   };
 }
 
@@ -188,16 +196,17 @@ export function warrantyShort(w) {
 }
 
 // Up to four quick facts for the top of the model page: [{ value, label }].
-export function modelFacts(specs) {
+export function modelFacts(specs, lang = "en") {
+  const ms = lang === "ms";
   const s = specs || {};
   const out = [];
-  if (s.power_ps) out.push({ value: `${s.power_ps} PS`, label: s.engine ? `${engineLabel(s.engine)} engine` : "power" });
-  else if (s.engine) out.push({ value: s.engine, label: "engine" });
-  if (s.range_km || s.ev_range_km) out.push({ value: `${s.range_km || s.ev_range_km} km`, label: s.range_km ? "range" : "EV range" });
-  if (s.seats) out.push({ value: String(s.seats), label: "seats" });
-  if (s.boot_l) out.push({ value: `${s.boot_l} L`, label: "boot" });
+  if (s.power_ps) out.push({ value: `${s.power_ps} PS`, label: s.engine ? (ms ? `enjin ${engineLabel(s.engine)}` : `${engineLabel(s.engine)} engine`) : (ms ? "kuasa" : "power") });
+  else if (s.engine) out.push({ value: s.engine, label: ms ? "enjin" : "engine" });
+  if (s.range_km || s.ev_range_km) out.push({ value: `${s.range_km || s.ev_range_km} km`, label: s.range_km ? (ms ? "jarak" : "range") : (ms ? "jarak EV" : "EV range") });
+  if (s.seats) out.push({ value: String(s.seats), label: ms ? "tempat duduk" : "seats" });
+  if (s.boot_l) out.push({ value: `${s.boot_l} L`, label: ms ? "bagasi" : "boot" });
   const w = warrantyShort(s.warranty);
-  if (w) out.push({ value: w, label: "warranty" });
+  if (w) out.push({ value: w, label: ms ? "waranti" : "warranty" });
   return out.slice(0, 4);
 }
 
@@ -217,16 +226,17 @@ export function ecoKind(specs) {
 export const engineLabel = (e) => String(e || "").replace(/\s+NA$/i, "").trim();
 
 // One plain sentence about the model, from its specs only.
-export function modelLead(specs, fromPrice) {
+export function modelLead(specs, fromPrice, lang = "en") {
+  const ms = lang === "ms";
   const s = specs || {};
   const w = warrantyShort(s.warranty);
   const bits = [
-    s.engine ? `a ${engineLabel(s.engine)} engine` : null,
-    s.seats ? `${s.seats} seats` : null,
-    s.boot_l ? `a ${s.boot_l} L boot` : null,
-    w ? `a ${w.replace(" yrs", "-year")} warranty` : null,
+    s.engine ? (ms ? `enjin ${engineLabel(s.engine)}` : `a ${engineLabel(s.engine)} engine`) : null,
+    s.seats ? (ms ? `${s.seats} tempat duduk` : `${s.seats} seats`) : null,
+    s.boot_l ? (ms ? `bagasi ${s.boot_l} L` : `a ${s.boot_l} L boot`) : null,
+    w ? (ms ? `waranti ${w.replace(" yrs", " tahun")}` : `a ${w.replace(" yrs", "-year")} warranty`) : null,
   ].filter(Boolean);
-  const list = bits.length > 1 ? `${bits.slice(0, -1).join(", ")} and ${bits[bits.length - 1]}` : bits[0];
+  const list = bits.length > 1 ? `${bits.slice(0, -1).join(", ")} ${ms ? "dan" : "and"} ${bits[bits.length - 1]}` : bits[0];
   const text = list ? `${list[0].toUpperCase()}${list.slice(1)}.` : "";
-  return [text, fromPrice ? `From ${rm(fromPrice)}.` : ""].filter(Boolean).join(" ");
+  return [text, fromPrice ? `${ms ? "Dari" : "From"} ${rm(fromPrice)}.` : ""].filter(Boolean).join(" ");
 }
