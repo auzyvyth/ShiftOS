@@ -15,6 +15,7 @@ import ReviewsSection from '../components/reviews/ReviewsSection';
 import { routeForProfile, isSellerRole, ROUTE_PROFILE_COLUMNS } from '../hooks/useRoleRedirect';
 import { trackEvent } from '../utils/analytics';
 import { captureRef, setRef } from '../utils/refTracking';
+import LanguageToggle from '../components/LanguageToggle';
 import { agentPageTitle, agentPageDescription, agentShareImage, agentCardVersion, agentNickname } from '../utils/agentSeo';
 import { carSeoLang } from '../config/carSeoCopy';
 import { SITE_URL } from '../config/site';
@@ -1225,6 +1226,7 @@ export default function SalesmanProfilePage() {
       <button className="ap-share" onClick={sharePage} aria-label={t('ap.sharePage')}>
         {shareCopied ? <><Check size={16} /> {t('ap.linkCopied')}</> : <><Share2 size={16} /> {t('ap.share')}</>}
       </button>
+      {!heroPreviewMode && <LanguageToggle className="ap-lang" />}
       {/* Logged-in visitor's way home; the owner also gets Live presentation. */}
       {viewerHome && !heroPreviewMode && (
         <div className="ap-owner">
@@ -1586,6 +1588,11 @@ export default function SalesmanProfilePage() {
         /* Back + Share stay 36px to the eye but take a 44px tap (smallest phones). */
         .ap-back::after, .ap-share::after { content: ''; position: absolute; inset: -4px; }
         .ap input:focus-visible, .ap textarea:focus-visible, .ap select:focus-visible { outline: 2px solid #111827 !important; outline-offset: 2px !important; }
+        .ap-lang { position: absolute; top: 12px; right: 12px; z-index: 3; display: inline-flex; align-items: center; background: rgba(255,255,255,.94); border-radius: 18px; padding: 3px; box-shadow: 0 1px 3px rgba(15,23,42,.16); }
+        .ap-lang .mh-lang-btn { min-width: 34px; min-height: 30px; padding: 0 8px; border: none; border-radius: 15px; background: transparent; color: #5b6472; font: 700 12px/1 var(--xd-font-body); letter-spacing: .04em; cursor: pointer; }
+        .ap-lang .mh-lang-btn.on { background: #0f1115; color: #fff; }
+        .ap-lang .mh-lang-btn:focus-visible { outline: 2px solid #dc2626; outline-offset: 1px; }
+        .ap-lang ~ .ap-owner { top: 54px; }
         .ap-owner { position: absolute; top: 12px; right: 12px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
         .ap-card { background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.05); border: 1px solid rgba(0,0,0,.06); }
         .ap-id { padding: 20px; margin-top: -44px; position: relative; }
