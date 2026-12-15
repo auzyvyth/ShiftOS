@@ -11,13 +11,30 @@ export const STEP_TOTAL = 5;
 // The Malaysian day (UTC+8, no daylight saving): "Later" holds until it changes.
 export const myDay = (now = Date.now()) => new Date(now + 8 * 3600 * 1000).toISOString().slice(0, 10);
 
-// The car the practice lead is about: one of the seller's own USED cars with a
-// price, so the link asks no variant and no rebate. Available first.
-const usable = (c) => c && !c.is_model_card && !c.new_car_unit && c.condition !== 'new'
-  && Number(c.selling_price) > 0 && !['sold', 'archived', 'rejected'].includes(c.status);
+// The car the practice lead is about. One of the seller's own USED cars with a
+// price (the link then asks no variant and no rebate), available first. With no
+// used car, one of their new-car MODEL cards (owner, 2026-12-16: "the dsr should
+// pop up as it applies to all financial loans"; every real Premium advisor had
+// only model cards, so the pop-up never opened for them). The practice lead then
+// carries one variant (leads.new_car_model_id), so the link is priced on it.
+const LIVE = (c) => c && Number(c.selling_price) > 0 && !['sold', 'archived', 'rejected'].includes(c.status);
+export const isPracticeUsed = (c) => LIVE(c) && !c.is_model_card && !c.new_car_unit && !c.new_car_model_id && c.condition !== 'new';
+export const isPracticeModel = (c) => LIVE(c) && !!c.new_car_model_id && !c.new_car_unit && !['private', 'pending_approval'].includes(c.status);
+const availFirst = (list) => [...list.filter((c) => c.status === 'available'), ...list.filter((c) => c.status !== 'available')];
+// Every car the practice lead may use, in the order the sheet lists them: used, then model cards.
+export function practiceCars(listings = []) {
+  const all = (listings || []).filter(Boolean);
+  return [...availFirst(all.filter(isPracticeUsed)), ...availFirst(all.filter(isPracticeModel))];
+}
 export function practiceCar(listings = []) {
-  const list = (listings || []).filter(usable);
-  return list.find((c) => c.status === 'available') || list[0] || null;
+  return practiceCars(listings)[0] || null;
+}
+
+// The variant a model card's practice lead starts on: the cheapest priced one
+// (the seller can pick another). `variants` = useCardVariants(...).variants.
+export function defaultVariant(variants = []) {
+  const priced = (variants || []).filter((v) => v && Number(v.price) > 0);
+  return priced.reduce((a, v) => (!a || Number(v.price) < Number(a.price) ? v : a), null);
 }
 
 // "Hafiz (practice)" / "Hafiz (latihan)": the seller's own first name.

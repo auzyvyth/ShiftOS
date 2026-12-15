@@ -1,4 +1,4 @@
-import { NEWS_FUNNELS, furthestStage, sellerStatus, funnelCounts, countedRows } from '../src/utils/newsFunnel.js';
+import { NEWS_FUNNELS, NEWS_ORDER, furthestStage, sellerStatus, funnelCounts, countedRows } from '../src/utils/newsFunnel.js';
 let pass = 0, fail = 0;
 const eq = (name, a, b) => { const ok = JSON.stringify(a) === JSON.stringify(b); ok ? pass++ : fail++; if (!ok) console.log('FAIL', name, JSON.stringify(a), '!=', JSON.stringify(b)); };
 const F = NEWS_FUNNELS.loan_check_link;
@@ -40,6 +40,17 @@ eq('empty', funnelCounts(F, []).map((x) => x.n), [0, 0, 0, 0, 0, 0]);
 const all = [{ slug: 'premiummotors' }, { slug: 'AiryMotors' }, { slug: 'hafiz' }];
 eq('test accounts out', countedRows(all).map((r) => r.slug), ['hafiz']);
 eq('test accounts in', countedRows(all, { includeTest: true }).length, 3);
+
+// Brand deals (owner, 2026-12-16).
+const B = NEWS_FUNNELS.brand_deals;
+eq('bd: stages', B.stages.map((s) => s.id), ['shown', 'started', 'posted', 'finished']);
+eq('bd: posted', furthestStage(B, { shown: T, started: T, posted: T, saves: 2 }), 2);
+eq('bd: finished', sellerStatus(B, { log: { shown: T, started: T, posted: T, finished: T } }).text, 'Finished');
+eq('bd: skipped partway', sellerStatus(B, { log: { shown: T, started: T, skipped: 'model' } }).text, 'Skipped at: Partway through the models');
+eq('bd: later', sellerStatus(B, { log: { shown: T, later: 3 } }).text, 'Said later 3x');
+eq('bd: no outcome line', B.outcome, null);
+eq('order lists both', NEWS_ORDER, ['loan_check_link', 'brand_deals']);
+eq('every listed funnel exists', NEWS_ORDER.every((k) => !!NEWS_FUNNELS[k]), true);
 
 console.log(`newsFunnel: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);
