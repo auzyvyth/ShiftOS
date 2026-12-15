@@ -337,7 +337,7 @@ export default function NewCarModelPage() {
                       {list.map((a) => {
                         const reply = replyTimeLabel({ median_minutes: a.reply_median_minutes, samples: a.reply_samples }, lang);
                         const where = [...new Set([a.city, a.state].map((x) => (x || "").trim()).filter(Boolean))].join(", ");
-                        const to = a.card_slug ? `/showroom/${a.card_slug}` : `/s/${a.slug}`;
+                        const to = `/s/${a.slug}`;
                         const wa = waFor(a);
                         const openCard = () => {
                           if (a.card_id) trackEvent(supabase, "card_click", { car_id: a.card_id, salesman_slug: a.slug, metadata: { source: "new_model_page" } });
