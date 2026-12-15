@@ -187,7 +187,7 @@ const ChatSheet = React.lazy(() => import("../components/chat/ChatSheet"));
 // DrevoOS Studio (TikTok poster editor), opened from a car card's ··· menu.
 const TikTokStudioV3 = React.lazy(() => import("../components/TikTokStudioV3"));
 const LoanPosterSheet = React.lazy(() => import("../components/poster/LoanPosterSheet"));
-const OfferNudge = React.lazy(() => import("../components/offers/OfferNudge")); // OFFERS-1: the friendly "add your offer" pop-up
+const OfferWizard = React.lazy(() => import("../components/offers/OfferWizard")); // BRAND-DEALS-WIZARD: walks a new-car advisor through an offer per model, every visit until done
 const AssistantFeed = React.lazy(() => import("../components/assistant/AssistantFeed"));
 const MotionPosterSheet = React.lazy(() => import("../components/poster/MotionPosterSheet"));
 import { useChatThreads } from "../hooks/useChat";
@@ -9072,7 +9072,7 @@ export default function SalesmanPremium() {
  )}
  {isPremium && !isLinked && (
  <Suspense fallback={null}>
- <OfferNudge userId={profile?.id} listings={myListings}
+ <OfferWizard userId={profile?.id} listings={myListings}
  blocked={activeTab !== "dashboard" || anyOverlayOpen || assistantOpen || !!posterCar || !!motionCar || !!studioCar || tourStep !== null || notifOpen || mobileNavOpen || showAddForm || !!editListing || !!selectedCar || !!wonPrompt || !!shareTourCar} />
  </Suspense>
  )}

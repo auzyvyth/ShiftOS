@@ -7334,5 +7334,24 @@
       "h": "Supaya mudah dijumpai di Google",
       "fix": "Betulkan di Tetapan"
     }
+  },
+  "ow": {
+    "introTitle": "Mula tawaran jenama",
+    "introBody": "Pembeli lihat tawaran di halaman Drevo Deals dan boleh terus hubungi penasihat dari situ. Model tanpa tawaran tak muncul kat sana. Satu model ambil kira-kira seminit.",
+    "introCount_other": "{{count}} model masih belum ada tawaran.",
+    "start": "Mula",
+    "later": "Nanti",
+    "step": "Model {{n}} daripada {{total}}",
+    "stepSub": "Tetapkan tawaran yang pembeli akan nampak untuk model ni.",
+    "untilHint": "Dah diisi (hujung bulan). Tukar kalau promosi tamat lebih awal.",
+    "saveNext": "Simpan dan seterusnya",
+    "saveDone": "Simpan dan selesai",
+    "sameAll_other": "Guna tawaran sama untuk {{count}} model yang tinggal",
+    "skip": "Langkau model ni dulu",
+    "doneTitle": "Siap",
+    "doneBody_other": "{{count}} tawaran disimpan. Pembeli kini boleh jumpa kat Drevo Deals.",
+    "pendingTitle": "Ada model yang belum ada tawaran",
+    "pendingBody": "Tak apa. Ini akan muncul semula bila app dibuka lagi sampai setiap model ada tawaran.",
+    "close": "Selesai"
   }
 }

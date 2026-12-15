@@ -1,6 +1,6 @@
 // Premium page sections: rules + cleaning. Run: npm run test:pagesite
 import { daySlots, bookDays, slotMs } from '../src/utils/pageBooking.js';
-import { flowRows, cleanSite, noteProblem, promoProblem, deliveryProblem, activePromos, untilLabel, promoLine, deliveryLine, visibleSections, SITE_SECTIONS, PROMO_MAX, lineProblem, faqProblem, rankProblem, slotLabel, isModelCard } from '../src/utils/pageSite.js';
+import { flowRows, cleanSite, noteProblem, promoProblem, deliveryProblem, activePromos, untilLabel, promoLine, deliveryLine, visibleSections, SITE_SECTIONS, PROMO_MAX, lineProblem, faqProblem, rankProblem, slotLabel, isModelCard, defaultOfferUntil, PROMO_DAYS_MAX } from '../src/utils/pageSite.js';
 
 let pass = 0, fail = 0;
 const is = (name, got, want) => {
@@ -164,6 +164,15 @@ is('isModelCard: null is safe', isModelCard(null), false);
   is('giftSize: floor is 40', [sizes[10], sizes[11]], [40, 40]);
 }
 
+// BRAND-DEALS-WIZARD: the pre-filled end date is the month end, or next month's when under 7 days remain, never past the limit.
+is('wizard date mid month', defaultOfferUntil('2026-12-15'), '2026-12-31');
+is('wizard date near month end', defaultOfferUntil('2026-12-25'), '2027-01-31');
+is('wizard date feb', defaultOfferUntil('2026-02-01'), '2026-02-28');
+is('wizard date leap feb', defaultOfferUntil('2028-02-10'), '2028-02-29');
+for (const d of ['2026-12-31', '2026-01-30', '2026-06-24']) {
+  const u = defaultOfferUntil(d);
+  is('wizard date inside limit ' + d, u >= d && (Date.parse(u) - Date.parse(d)) / 86400000 <= PROMO_DAYS_MAX, true);
+}
 console.log(`pageSite: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
 
@@ -174,3 +183,4 @@ process.exit(fail ? 1 : 0);
   assert.ok(!("mode" in cleanSite({ mode: "light" })) && !("mode" in cleanSite({ mode: "neon" })) && !("mode" in cleanSite(null)));
   console.log("pageSite mode ok");
 }
+

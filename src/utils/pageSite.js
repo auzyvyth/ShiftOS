@@ -400,3 +400,15 @@ export function withSampleSite(site, { models = [], today = myToday() } = {}) {
 export function isModelCard(c) {
   return !!c && !!c.new_car_model_id && !c.new_car_unit;
 }
+
+// BRAND-DEALS-WIZARD: the end date the wizard pre-fills (an offer must have one). Last day of this month, or of next
+// month when fewer than 7 days of this one remain. Always inside PROMO_DAYS_MAX.
+const lastOfMonth = (ymd, plus = 0) => {
+  const [y, m] = ymd.split('-').map(Number);
+  return new Date(Date.UTC(y, m + plus, 0)).toISOString().slice(0, 10);
+};
+export const defaultOfferUntil = (today) => {
+  const end = lastOfMonth(today);
+  const left = Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86400000);
+  return left < 7 ? lastOfMonth(today, 1) : end;
+};

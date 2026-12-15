@@ -7341,5 +7341,27 @@
       "h": "Get found on Google",
       "fix": "Fix in Settings"
     }
+  },
+  "ow": {
+    "introTitle": "Start your brand deals",
+    "introBody": "Buyers browse offers on the Drevo Deals page and can message the advisor straight from it. A model with no offer does not show up there. Setting one takes about a minute per model.",
+    "introCount_one": "1 model still needs an offer.",
+    "introCount_other": "{{count}} models still need an offer.",
+    "start": "Start",
+    "later": "Later",
+    "step": "Model {{n}} of {{total}}",
+    "stepSub": "Set the offer buyers will see for this model.",
+    "untilHint": "Filled in for you (end of the month). Change it if your promo ends earlier.",
+    "saveNext": "Save and next",
+    "saveDone": "Save and finish",
+    "sameAll_one": "Use the same offer for this model",
+    "sameAll_other": "Use the same offer for all {{count}} models left",
+    "skip": "Skip this model for now",
+    "doneTitle": "All set",
+    "doneBody_one": "1 offer saved. Buyers can now find it on Drevo Deals.",
+    "doneBody_other": "{{count}} offers saved. Buyers can now find them on Drevo Deals.",
+    "pendingTitle": "Some models still have no offer",
+    "pendingBody": "No problem. This will come back next time you open the app until every model has an offer.",
+    "close": "Done"
   }
 }
