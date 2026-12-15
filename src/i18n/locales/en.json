@@ -7365,6 +7365,7 @@
     "close": "Done",
     "untilLabel": "Last day of the offer (required)",
     "held_one": "1 more model has to wait: a page holds up to {{max}} offers.",
-    "held_other": "{{count}} more models have to wait: a page holds up to {{max}} offers."
+    "held_other": "{{count}} more models have to wait: a page holds up to {{max}} offers.",
+    "scrollMore": "Scroll down for more"
   }
 }

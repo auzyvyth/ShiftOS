@@ -7354,6 +7354,7 @@
     "pendingBody": "Tak apa. Ini akan muncul semula bila app dibuka lagi sampai setiap model ada tawaran.",
     "close": "Selesai",
     "untilLabel": "Hari terakhir tawaran (wajib)",
-    "held_other": "{{count}} model lagi perlu menunggu: satu halaman boleh simpan sehingga {{max}} tawaran."
+    "held_other": "{{count}} model lagi perlu menunggu: satu halaman boleh simpan sehingga {{max}} tawaran.",
+    "scrollMore": "Skrol ke bawah"
   }
 }

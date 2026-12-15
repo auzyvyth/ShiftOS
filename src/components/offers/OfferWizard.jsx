@@ -7,9 +7,9 @@
 // month (next month when under 7 days remain) and shows it as an editable field. It is never left blank and never > 120 days.
 // Saves exactly like OfferSheet: read the LATEST page_site, change only the rows for these models, write via set_my_page_site.
 // Words: `ow.*` (en + ms); the screen follows the app language only, never both at once. Portalled, scroll locked, Back closes.
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Tag, X } from 'lucide-react';
+import { ChevronDown, Tag, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../supabaseClient';
@@ -46,6 +46,10 @@ export default function OfferWizard({ userId, listings, blocked }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [saved, setSaved] = useState(0);
+  // "Scroll for more": true while the pop-up has content below the fold (a phone shows only the top of the model screen).
+  const boxRef = useRef(null);
+  const [more, setMore] = useState(false);
+  const measure = () => { const el = boxRef.current; if (el) setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 28); };
 
   // Live model cards that still have no running offer, capped to the room left on the page (PROMO_MAX offers).
   const missing = useMemo(() => {
@@ -68,6 +72,13 @@ export default function OfferWizard({ userId, listings, blocked }) {
     }, 2500); // after the screen has settled
     return () => clearTimeout(id);
   }, [shouldShow, open, missing, today]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const id = setTimeout(measure, 60); // after the step has painted
+    window.addEventListener('resize', measure);
+    return () => { clearTimeout(id); window.removeEventListener('resize', measure); };
+  }, [open, i, err, form?.gifts?.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const close = () => setOpen(false);
   useModalHistory(open, close);
@@ -131,10 +142,11 @@ export default function OfferWizard({ userId, listings, blocked }) {
 
   return createPortal(
     <div onClick={close} style={{ position: 'fixed', inset: 0, zIndex: 9998, background: 'rgba(0,0,0,0.72)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 12 }}>
-      <div role="dialog" aria-modal="true" aria-label={t('ow.introTitle')} onClick={(e) => e.stopPropagation()}
+      <div ref={boxRef} onScroll={measure} role="dialog" aria-modal="true" aria-label={t('ow.introTitle')} onClick={(e) => e.stopPropagation()}
         style={{ width: '100%', maxWidth: 460, maxHeight: '94dvh', overflowY: 'auto', color: P.text, borderRadius: P.radius.card, padding: 22, paddingBottom: 'max(22px, env(safe-area-inset-bottom))', fontFamily: 'var(--xd-font-body)', boxShadow: '0 20px 60px rgba(0,0,0,0.6)',
           // Premium pop-up look: a small hint of Drevo red, running from the top down into the card colour.
           background: `linear-gradient(180deg, rgba(220,38,38,0.20) 0%, rgba(220,38,38,0.07) 26%, ${P.card} 58%)` }}>
+        <style>{`@keyframes owBounce { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 4px); } } .ow-hint { animation: owBounce 1.2s ease-in-out infinite; } @media (prefers-reduced-motion: reduce) { .ow-hint { animation: none; } }`}</style>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ width: 40, height: 40, borderRadius: P.radius.row, background: 'rgba(255,255,255,0.07)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: P.text, flexShrink: 0 }}><Tag size={18} /></span>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -158,13 +170,17 @@ export default function OfferWizard({ userId, listings, blocked }) {
 
         {car && (
           <>
-            {photo && (
-              <div style={{ margin: '14px 0 0', borderRadius: P.radius.row, background: P.raised, overflow: 'hidden', aspectRatio: '16 / 9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <img src={cdnImg(photo, 640, 70)} alt={[car.brand, car.model].filter(Boolean).join(' ')} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '14px 0 0', minWidth: 0 }}>
+              {photo && (
+                <div style={{ width: 96, flexShrink: 0, borderRadius: P.radius.row, background: P.raised, overflow: 'hidden', aspectRatio: '4 / 3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <img src={cdnImg(photo, 320, 70)} alt={[car.brand, car.model].filter(Boolean).join(' ')} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+                </div>
+              )}
+              <div style={{ minWidth: 0 }}>
+                <h2 style={{ margin: 0, fontSize: 19, fontWeight: 700, letterSpacing: '-0.01em', overflowWrap: 'anywhere' }}>{[car.brand, car.model].filter(Boolean).join(' ')}</h2>
+                <p style={{ margin: '2px 0 0', fontSize: 12.5, lineHeight: 1.4, color: P.textMuted }}>{t('ow.stepSub')}</p>
               </div>
-            )}
-            <h2 style={{ margin: '14px 0 2px', fontSize: 19, fontWeight: 700, letterSpacing: '-0.01em', overflowWrap: 'anywhere' }}>{[car.brand, car.model].filter(Boolean).join(' ')}</h2>
-            <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.45, color: P.textMuted }}>{t('ow.stepSub')}</p>
+            </div>
             <div style={{ display: 'grid', gap: 14, marginTop: 16 }}>
               <div>
                 <p style={{ ...lab, color: P.text, fontSize: 12.5 }}>{t('ow.untilLabel')} <span style={{ color: P.accentText }}>*</span></p>
@@ -194,8 +210,14 @@ export default function OfferWizard({ userId, listings, blocked }) {
                 <p style={{ ...lab, display: 'flex', alignItems: 'center', gap: 6 }}><OfferIcon name="other" size={16} />{t('offers.otherLabel')}</p>
                 <input aria-label={t('offers.otherLabel')} placeholder={t('offers.otherPh')} maxLength={TEXT_MAX} value={form.text} onChange={(e) => set({ text: e.target.value })} style={field} />
               </div>
-              <div style={{ display: 'grid', gap: 8, position: 'sticky', bottom: -22, margin: '0 -22px', padding: '12px 22px 4px', background: `linear-gradient(180deg, rgba(17,19,24,0) 0%, ${P.card} 12%)` }}>
+              <div style={{ display: 'grid', gap: 8, position: 'sticky', bottom: -22, zIndex: 1, margin: '0 -22px', padding: '12px 22px 4px', background: `linear-gradient(180deg, rgba(17,19,24,0) 0%, ${P.card} 12%)` }}>
                 <p role="status" style={{ margin: 0, minHeight: 18, textAlign: 'center', fontSize: 12.5, fontWeight: 600, color: P.accentText }}>{err}</p>
+                {more && (
+                  <button type="button" className="ow-hint" onClick={() => boxRef.current?.scrollBy({ top: 260, behavior: 'smooth' })}
+                    style={{ position: 'absolute', top: -34, left: '50%', transform: 'translateX(-50%)', display: 'inline-flex', alignItems: 'center', gap: 4, minHeight: 30, padding: '0 14px', borderRadius: P.radius.pill, border: 'none', background: P.accent, color: P.onAccent, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '0 6px 18px rgba(0,0,0,0.5)' }}>
+                    {t('ow.scrollMore')} <ChevronDown size={14} />
+                  </button>
+                )}
                 <button type="button" onClick={onSaveNext} disabled={busy} style={primary}>
                   {busy ? t('offers.saving') : (remaining > 1 ? t('ow.saveNext') : t('ow.saveDone'))}
                 </button>
