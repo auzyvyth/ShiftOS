@@ -28,8 +28,32 @@ import { dealerSchema } from "../src/utils/dealerSchema.js";
 import { DEALS_BASE, DEALS_REMINDER, giftName, offersOf, resolveDealsPath, indexCopy as dealsIndexCopy, brandCopy as dealsBrandCopy, modelCopy as dealsModelCopy, fmtDate as dealsDate } from "../src/config/dealsCopy.js";
 import { OG_IMAGES } from "../src/config/ogImages.js";
 import { markedPhotoUrl } from "../src/utils/photoMark.js";
-import { roundSellers } from "../src/utils/sellerProof.js";
-const SP_HOME_MS = "{{n}}+ salesman sudah jual kereta mereka di Drevo"; // mirrors sp.home in ms.json
+import { roundSellers, roundCars } from "../src/utils/sellerProof.js";
+// SELLER-PROOF: rounded-down public counts from get_seller_proof(). Any failure = no line.
+async function proofCounts() {
+  try {
+    const [pr] = await sbRpc("get_seller_proof", {});
+    const n = roundSellers(pr?.sellers);
+    if (n == null) return null;
+    return { n, c: roundCars(pr?.cars), paying: pr?.paying };
+  } catch { return null; }
+}
+const proofSentence = (p, lang) => !p ? "" : lang === "en"
+  ? (p.c != null ? `${p.n}+ salesmen and ${p.c}+ live cars on Drevo` : `${p.n}+ salesmen use Drevo`)
+  : (p.c != null ? `${p.n}+ salesman dan ${p.c}+ kereta aktif di Drevo` : `${p.n}+ salesman guna Drevo`);
+// "Apa itu Drevo": Malay first, English under it (mirrors sp2.about in the locale files).
+const ABOUT_DREVO = {
+  ms: { h: "Apa itu Drevo?", p: "Drevo ialah pasaran kereta Malaysia. Salesman kereta dapat halaman sendiri secara percuma di drevo.my/s/nama, kalkulator loan secara langsung dan CRM untuk lead. Dealer urus lot mereka dengan DrevoOS (ShiftOS).", salesmen: "Untuk salesman", dealers: "DrevoOS untuk dealer", calc: "Kalkulator loan", plans: "Pelan", articles: "Artikel" },
+  en: { h: "What is Drevo?", p: "Drevo is a Malaysian car marketplace. Car salesmen get a free page of their own at drevo.my/s/name, a live loan calculator and a lead CRM. Dealers run their lot on DrevoOS (ShiftOS).", salesmen: "For salesmen", dealers: "ShiftOS for dealers", calc: "Loan calculator", plans: "Plans", articles: "Articles" },
+};
+const aboutDrevoHtml = () => {
+  const one = (A, lang) => `<section${lang ? ` lang="${lang}"` : ""}>
+    <h2>${esc(A.h)}</h2>
+    <p>${esc(A.p)}</p>
+    <p><a href="${SITE_URL}/for-salesmen">${esc(A.salesmen)}</a> · <a href="${SITE_URL}/shiftos">${esc(A.dealers)}</a> · <a href="${SITE_URL}/calculator">${esc(A.calc)}</a> · <a href="${SITE_URL}/plans">${esc(A.plans)}</a> · <a href="${SITE_URL}/articles">${esc(A.articles)}</a></p>
+    </section>`;
+  return `${one(ABOUT_DREVO.ms)}\n    ${one(ABOUT_DREVO.en, "en")}`;
+};
 import { carSeoCopy, CAR_SEO_DEFAULT_LANG } from "../src/config/carSeoCopy.js";
 import { listingSeoCopy, LISTING_SEO_DEFAULT_LANG } from "../src/config/listingSeoCopy.js";
 import { dealerShareImage } from "../src/utils/dealerShareImage.js";
@@ -746,7 +770,7 @@ const BRAND_LD = [
     url: SITE_URL,
     logo: `${SITE_URL}/drevo-mark-512.png`,
     description:
-      "Drevo ialah pasaran kereta Malaysia untuk kereta terpakai, recon dan baharu daripada dealer dan ejen tempatan. Drevo is a Malaysian marketplace for used, recon and new cars from local dealers and agents.",
+      "Drevo ialah pasaran kereta Malaysia untuk kereta terpakai, recon dan baharu. Salesman kereta dapat halaman sendiri secara percuma di drevo.my/s/nama, kalkulator loan secara langsung dan CRM untuk lead; dealer urus lot dengan DrevoOS (ShiftOS). Drevo is a Malaysian car marketplace: free personal pages for car salesmen, a live loan calculator, a lead CRM, and ShiftOS for dealers.",
     areaServed: "MY",
     sameAs: [
       "https://facebook.com/xdrive.my",
@@ -911,9 +935,11 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0) {
       ${items || `<li>${esc(M.soon)}</li>`}
     </ul>
     <p><a href="${SITE_URL}/showroom">${esc(M.browse)}</a></p>
+    <p><a href="${SITE_URL}/for-salesmen">${esc(M.madeWith)}</a></p>
     <section lang="en">
     <h2>English</h2>
     <p>${esc(enDesc)}</p>
+    <p><a href="${SITE_URL}/for-salesmen">${esc(E.madeWith)}</a></p>
     <p>${esc(enJob)}${s.dealership ? ` ${E.at} ${esc(s.dealership)}` : ""}${location ? `, ${esc(location)}` : ""}</p>
     ${s.specializations?.length ? `<p>${esc(E.specialises(s.specializations.join(", ")))}</p>` : ""}
     ${soldCount ? `<p>${esc(E.sold(soldCount))}</p>` : ""}
@@ -1080,13 +1106,8 @@ const STATIC_PAGES = {
   "/for-salesmen": async () => {
     const c = SL.landingCopy("ms");
     // SELLER-PROOF: the same two counts the page shows (counts only). Any failure = no line.
-    let proofLine = "";
-    try {
-      const [pr] = await sbRpc("get_seller_proof", {});
-      if (pr && roundSellers(pr.sellers) != null) {
-        proofLine = `<p><strong>${roundSellers(pr.sellers)}+</strong> ${esc(c.short.offer.proofSellers)}${pr.paying >= 2 ? ` · <strong>${pr.paying}</strong> ${esc(c.short.offer.proofPaying)}` : ""}</p>`;
-      }
-    } catch { /* no proof line */ }
+    const pc = await proofCounts();
+    const proofLine = pc ? `<p><strong>${esc(proofSentence(pc, "ms"))}</strong>${pc.paying >= 2 ? ` · <strong>${pc.paying}</strong> ${esc(c.short.offer.proofPaying)}` : ""}</p>` : "";
     const li = (xs) => xs.map((x) => `<li>${esc(x)}</li>`).join("");
     const body = `  <main>
     <p>${esc(c.heroEyebrow)}</p>
@@ -1172,7 +1193,7 @@ const STATIC_PAGES = {
   "/guides": () => guidePage("how", `<ol>${GUIDE_STEPS.map((st) => `<li><h2>${esc(st.title)}</h2><p>${esc(st.body)}</p><ul>${liHtml(st.tips)}</ul></li>`).join("")}</ol>`),
   "/guides/faq": () => guidePage("faq", faqHtml(GUIDE_FAQS), [GUIDE_FAQ_LD]),
   "/guides/buying": () => guidePage("buying", GUIDE_TIPS.map((t) => `<h2>${esc(t.category)}</h2><ul>${liHtml(t.items)}</ul>`).join("\n    ")),
-  "/plans": () => htmlShell({
+  "/plans": async () => { const pc = await proofCounts(); return htmlShell({
     title: "Plans & Pricing | Drevo",
     description: "Sell cars on Drevo. Free for individual salesmen, RM35/month for Premium, dealer plans from RM299/month with a 14-day free trial.",
     canonical: `${SITE_URL}/plans`,
@@ -1181,6 +1202,7 @@ const STATIC_PAGES = {
     body: `  <main>
     <h1>Start selling on Drevo</h1>
     <p>Pick how you sell. You can change plan later without losing your listings.</p>
+    ${pc ? `<p><strong>${esc(proofSentence(pc, "ms"))}</strong> · <span lang="en">${esc(proofSentence(pc, "en"))}</span></p>` : ""}
     <h2>For individual salesmen and agents</h2>
     <p>You sell cars yourself, under your own name. Your listings go live on the marketplace and enquiries come straight to you.</p>
     ${SALESMAN_PLANS.map(planHtml).join("\n    ")}
@@ -1190,7 +1212,7 @@ const STATIC_PAGES = {
     <p>Browsing, saving and messaging sellers are free for buyers and need no plan.</p>
     <p><a href="${SITE_URL}/for-salesmen">For salesmen</a> · <a href="${SITE_URL}/shiftos">ShiftOS for dealers</a></p>
   </main>`,
-  }),
+  }); },
   "/terms": () => htmlShell({
     title: "Terms of Service | Drevo",
     description: `Terms of Service for the ShiftOS platform and the drevo.my marketplace. Effective ${LEGAL_META.effectiveDate}.`,
@@ -1454,11 +1476,8 @@ async function render(req) {
     // Home only: an honest, rounded-down seller count (counts only, any failure = no line).
     let extraBody = "";
     if (pathname === "/") {
-      try {
-        const [pr] = await sbRpc("get_seller_proof", {});
-        const n = roundSellers(pr?.sellers);
-        if (n != null) extraBody = `<p><a href="${SITE_URL}/for-salesmen">${esc(SP_HOME_MS.replace("{{n}}", n))}</a></p>`;
-      } catch { /* no proof line */ }
+      const pc = await proofCounts();
+      extraBody = `${aboutDrevoHtml()}${pc ? `\n    <p><a href="${SITE_URL}/for-salesmen">${esc(proofSentence(pc, "ms"))}</a> · <span lang="en">${esc(proofSentence(pc, "en"))}</span></p>` : ""}`;
     }
     return html(buildListingHtml({ title: m.title, description: m.desc, h1: m.h1, intro: m.desc, en: mEn, cars, canonical, baseUrl, carBase, extraLd, hubs, extraBody }));
   }

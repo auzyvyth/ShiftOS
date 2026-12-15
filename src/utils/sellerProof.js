@@ -10,3 +10,9 @@ export const sellersLabel = (n) => {
   const r = roundSellers(n);
   return r == null ? null : `${r}+`;
 };
+
+// Live cars: same idea, rounded down to the tens, nothing under 20.
+export function roundCars(n) {
+  if (!Number.isFinite(n) || n < 20) return null;
+  return Math.floor(n / 10) * 10;
+}

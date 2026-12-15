@@ -7319,5 +7319,27 @@
   "sp": {
     "home": "{{n}}+ salesmen already sell their cars on Drevo",
     "link": "See how it works"
+  },
+  "sp2": {
+    "line": "{{n}}+ salesmen and {{c}}+ live cars on Drevo",
+    "about": {
+      "h": "What is Drevo?",
+      "p1": "Drevo is a Malaysian car marketplace. Car salesmen get a free page of their own at drevo.my/s/name, a live loan calculator and a lead CRM. Dealers run their lot on DrevoOS.",
+      "salesmen": "For salesmen",
+      "dealers": "DrevoOS for dealers",
+      "calc": "Loan calculator",
+      "plans": "Plans",
+      "articles": "Articles"
+    },
+    "madeWith": "This page is made with Drevo. Car salesmen can make their own page for free.",
+    "seo": {
+      "name": "Add your name. Without it Google shows your username.",
+      "nickname": "Add your social media name so buyers who know you by it can find your page.",
+      "bio": "Add a short bio in your own words with the cars you sell and your area.",
+      "location": "Add your city and state (Contact and Location).",
+      "title": "Your page title is long and Google will cut the end. Use a shorter city name.",
+      "h": "Get found on Google",
+      "fix": "Fix in Settings"
+    }
   }
 }

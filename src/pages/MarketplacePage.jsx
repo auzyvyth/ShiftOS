@@ -32,8 +32,8 @@ import { brandFeatureCards } from '../utils/brandFeature';
 import { liveNewCarBrands } from '../utils/newCars';
 import SkeletonCard from '../components/ui/SkeletonCard';
 import useMarketplaceStats from '../hooks/useMarketplaceStats';
-import useSellerProof from '../hooks/useSellerProof';
-import { roundSellers } from '../utils/sellerProof';
+import SellerProofLine from '../components/SellerProofLine';
+import AboutDrevo from '../components/AboutDrevo';
 import StaleListingsNotice from '../components/StaleListingsNotice';
 import { OG_IMAGES } from '../config/ogImages';
 import {
@@ -158,8 +158,6 @@ export default function MarketplacePage() {
   /* Stats (fetched once, shared with the header and footer through a module
      cache, so the three of them run ONE get_marketplace_stats between them). */
   const { stats } = useMarketplaceStats();
-  const sellerProof = useSellerProof(); // counts only, null until loaded
-  const proofN = roundSellers(sellerProof?.sellers);
 
   /* ── Analytics: fire store_visit once per session ── */
   useEffect(() => {
@@ -1139,11 +1137,7 @@ export default function MarketplacePage() {
             <p className="mp-agent-sub">
               {t('mkt.agent.sub')}
             </p>
-            {proofN != null && (
-              <p className="mp-agent-sub" style={{ fontWeight: 700, minWidth: 0 }}>
-                {t('sp.home', { n: proofN })}
-              </p>
-            )}
+            <SellerProofLine className="mp-agent-sub" style={{ fontWeight: 700 }} />
           </div>
           <div className="mp-agent-actions">
             {/* Deliberately un-instrumented: analytics_events.event_type has a
@@ -1161,6 +1155,8 @@ export default function MarketplacePage() {
           </div>
         </div>
       </section>
+
+      <AboutDrevo />
 
       <MarketplaceFooter />
     </>

@@ -15,7 +15,7 @@ export default function useSellerProof() {
     if (!_promise) {
       _promise = publicClient.rpc("get_seller_proof").then(({ data, error }) => {
         const ok = !error && data && Number.isFinite(data.sellers) && Number.isFinite(data.paying);
-        if (ok) _cache = { sellers: data.sellers, paying: data.paying };
+        if (ok) _cache = { sellers: data.sellers, paying: data.paying, cars: Number.isFinite(data.cars) ? data.cars : null };
         else _promise = null;
         return _cache;
       }).catch(() => { _promise = null; return null; });

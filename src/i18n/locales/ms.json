@@ -7312,5 +7312,27 @@
   "sp": {
     "home": "{{n}}+ salesman sudah jual kereta mereka di Drevo",
     "link": "Lihat cara ia berfungsi"
+  },
+  "sp2": {
+    "line": "{{n}}+ salesman dan {{c}}+ kereta aktif di Drevo",
+    "about": {
+      "h": "Apa itu Drevo?",
+      "p1": "Drevo ialah pasaran kereta Malaysia. Salesman kereta dapat halaman sendiri secara percuma di drevo.my/s/nama, kalkulator loan secara langsung dan CRM untuk lead. Dealer urus lot mereka dengan DrevoOS.",
+      "salesmen": "Untuk salesman",
+      "dealers": "DrevoOS untuk dealer",
+      "calc": "Kalkulator loan",
+      "plans": "Pelan",
+      "articles": "Artikel"
+    },
+    "madeWith": "Halaman ini dibuat dengan Drevo. Salesman kereta boleh buat halaman sendiri secara percuma.",
+    "seo": {
+      "name": "Tambah nama. Tanpa nama, Google papar nama pengguna.",
+      "nickname": "Tambah nama media sosial supaya pembeli yang kenal nama itu boleh jumpa halaman ini.",
+      "bio": "Tambah bio ringkas dengan kata-kata sendiri: kereta yang dijual dan kawasan.",
+      "location": "Tambah bandar dan negeri (Hubungi dan Lokasi).",
+      "title": "Tajuk halaman terlalu panjang dan Google akan potong hujungnya. Guna nama bandar yang lebih pendek.",
+      "h": "Supaya mudah dijumpai di Google",
+      "fix": "Betulkan di Tetapan"
+    }
   }
 }

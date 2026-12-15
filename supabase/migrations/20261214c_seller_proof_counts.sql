@@ -1,5 +1,6 @@
 -- SELLER-PROOF (owner, 2026-12-14): two public COUNTS for /for-salesmen. Counts only: no id, name, slug, plan list.
 -- The owner's own test accounts (OWNER_TEST_SLUGS, src/utils/newsFunnel.js) are left out of both.
+-- cars    = live used/recon cars (model cards and the owner's test accounts left out).
 -- sellers = finished-signup, switched-on salesman accounts (solo + linked), not deleted.
 -- paying  = solo sellers with a logged payment whose paid-through date is still ahead (same idea as billingState "paid").
 begin;
@@ -12,6 +13,12 @@ security definer
 set search_path = public
 as $$
   select jsonb_build_object(
+    'cars', (
+      select count(*) from public.public_car_listings v
+      left join public.profiles o on o.id = v.dealer_id
+      where v.status = 'available' and not coalesce(v.is_model_card, false)
+        and lower(coalesce(o.slug, '')) not in ('premiummotors', 'airymotors')
+    ),
     'sellers', count(*),
     'paying', count(*) filter (
       where p.dealer_id is null

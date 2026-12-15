@@ -6,7 +6,7 @@ import { getChosenLang, normalizeLang } from "../i18n/langPrefs";
 import { Helmet } from "react-helmet";
 import { motion, useReducedMotion } from "framer-motion";
 import { supabase } from "../supabaseClient";
-import { roundSellers } from "../utils/sellerProof";
+import { roundSellers, roundCars } from "../utils/sellerProof";
 import useSellerProof from "../hooks/useSellerProof";
 import { trackPageView } from "../utils/analytics";
 import {
@@ -239,6 +239,12 @@ export default function SalesmanLiteLanding() {
                 <ProofCount end={roundSellers(proof.sellers)} plus reduce={reduceMotion} />
                 <span className="sll-proof-lbl">{s.offer.proofSellers}</span>
               </div>
+              {roundCars(proof.cars) != null && (
+                <div className="sll-proof-item">
+                  <ProofCount end={roundCars(proof.cars)} plus reduce={reduceMotion} />
+                  <span className="sll-proof-lbl">{s.offer.proofCars}</span>
+                </div>
+              )}
               {proof.paying >= 2 && (
                 <div className="sll-proof-item">
                   <ProofCount end={proof.paying} reduce={reduceMotion} />

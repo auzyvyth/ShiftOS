@@ -143,6 +143,7 @@ const BODY = {
     carsFrom: (name) => `Kereta dijual oleh ${name}`,
     soon: "Senarai baharu akan datang.",
     browse: "Layari semua kereta terpakai di drevo.my",
+    madeWith: "Halaman ini dibuat dengan Drevo. Salesman kereta boleh buat halaman sendiri secara percuma.",
   },
   en: {
     htmlLang: "en", ogLocale: "en_MY",
@@ -153,6 +154,7 @@ const BODY = {
     carsFrom: (name) => `Cars for sale from ${name}`,
     soon: "New listings coming soon.",
     browse: "Browse all used cars on drevo.my",
+    madeWith: "This page is made with Drevo. Car salesmen can make their own page for free.",
   },
 };
 export const agentBodyCopy = (lang) => BODY[isEn(lang) ? "en" : "ms"];

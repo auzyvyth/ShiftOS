@@ -2189,6 +2189,7 @@ export default function SalesmanProfilePage() {
             {/* Basic (Lite) page: the free page carries the invite to make one. */}
             {profile.page_basic && <><br />{t('ap.footSell')} <Link to="/for-salesmen">{t('ap.footGet')}</Link></>}
           </p>
+          <p className="ap-foot" style={{ paddingTop: 0 }}><Link to="/for-salesmen">{t('sp2.madeWith')}</Link></p>
         </div>
 
         {/* Mobile only: the contact button must not scroll away under the cars. */}
