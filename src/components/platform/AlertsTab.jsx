@@ -48,14 +48,14 @@ export default function AlertsTab({ userId }) {
     let cancelled = false;
     platformClient
       .from("profiles")
-      .select("telegram_bot_token, telegram_chat_id, telegram_channel_id")
+      .select("telegram_bot_set, telegram_chat_id, telegram_channel_id")
       .eq("id", userId)
       .maybeSingle()
       .then(({ data }) => {
         if (cancelled) return;
-        const token = (data?.telegram_bot_token || "").trim();
+        // SEC-TG: the token itself is server-only; the profile only says whether one is saved.
         const chat = (data?.telegram_chat_id || data?.telegram_channel_id || "").trim();
-        setOps({ loading: false, telegram: Boolean(token && chat) });
+        setOps({ loading: false, telegram: Boolean(data?.telegram_bot_set && chat) });
       });
     return () => { cancelled = true; };
   }, [userId]);
