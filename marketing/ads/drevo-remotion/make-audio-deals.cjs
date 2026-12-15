@@ -12,11 +12,11 @@ const headAt = { logo: 0.05, deals: 0.05, intro: 0.05, offer: 0.05, page: 0.05, 
 for (const [k, n] of Object.entries(words)) for (let i = 0; i < n; i++) e(S[k].at + headAt[k] + i * 0.065, 'pop', { g: 0.5 });
 e(0.3, 'whoosh');
 // hook: three chat bubbles land
-e(0.15, 'pop', { g: 0.8 }); e(1.2, 'key'); e(1.25, 'pop', { g: 0.8 }); e(2.3, 'key'); e(2.35, 'pop', { g: 0.8 });
+e(0.15, 'pop', { g: 0.8 }); e(1.2, 'tick'); e(1.25, 'pop', { g: 0.7 });
 // logo reveal
 e(S.logo.at + 0.1, 'impact', { g: 0.7 }); e(S.logo.at + 0.15, 'ding');
 // buyer card: spotlight, tap WhatsApp, Compare sheet rises
-e(S.deals.at + 0.4, 'whoosh'); e(S.deals.at + 2.2, 'click'); e(S.deals.at + 3.0, 'swish'); e(S.deals.at + 3.1, 'chime');
+e(S.deals.at + 0.4, 'whoosh'); e(S.deals.at + 2.2, 'click'); e(S.deals.at + 2.5, 'chime');
 // seller prompt: tap Mula, the end-date spotlight
 e(S.intro.at + 1.5, 'click'); e(S.intro.at + 1.52, 'tick'); e(S.intro.at + 1.6, 'whoosh');
 // offer: spotlight on rebate + gifts, then Siap

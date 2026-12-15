@@ -15,7 +15,7 @@ const WHITE = '#fff';
 const MUTE = 'rgba(255,255,255,0.62)';
 
 const COPY = {
-  hook: ['Pembeli scroll, tak jumpa', '*tawaran terbaik.*'],
+  hook: ['Pembeli dah banding penasihat.', '*Tawaran siapa tertinggi?*'],
   logo: ['Drevo Deals.', '*Tawaran dibanding.*'],
   deals: ['Satu tempat,', '*semua tawaran dibanding.*'],
   intro: ['Pembeli dah cari kat sini.', '*Letak tawaran sendiri.*'],
@@ -126,15 +126,11 @@ const Bubble = ({ at, me, children, top }) => {
 
 const Hook = () => (
   <>
-    <Head lines={COPY.hook} size={74} at={-0.8} />
+    <Head lines={COPY.hook} size={66} at={-0.8} />
     <FinePrint text={COPY.fine} />
-    <Phone rise={1}>
-      <div style={{ position: 'absolute', inset: 0, background: '#0b141a' }} />
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 120, background: '#1f2c34', display: 'flex', alignItems: 'center', padding: '0 34px', font: `700 36px ${FONT}`, color: WHITE }}>Pembeli (contoh)</div>
-      <Bubble at={-0.6} top={170}>Dah lama scroll TikTok &amp; Facebook.</Bubble>
-      <Bubble at={1.2} top={350} me>Tak jumpa SA yang bagi tawaran terbaik.</Bubble>
-      <Bubble at={2.3} top={570}>Semua suruh PM dulu, harga tak nampak.</Bubble>
-      <div style={{ position: 'absolute', left: 36, bottom: 40, font: `500 26px ${FONT}`, color: 'rgba(255,255,255,0.4)' }}>{COPY.sample}</div>
+    <Phone>
+      {/* the REAL Compare sheet from /deals; sharp first, then the spotlight lands on the rebate row */}
+      <Screen file="deals-compare.png" w={390} h={844} ox={0} oy={262} spot={{ x: 12, y: 402, w: 366, h: 44 }} spotAt={1.2} blur={5} dim={0.5} />
     </Phone>
   </>
 );
@@ -200,13 +196,10 @@ const BuyerDeals = () => {
       <Head lines={COPY.deals} size={74} />
       <FinePrint text={COPY.fine} />
       <Phone>
-        <Fade from={-1} to={3.3}>
-          <Screen file="deals-page.png" w={390} h={3515} ox={12} oy={600} spot={P.card} spotAt={0.4} spotOut={2.7} blur={6} dim={0.5}>
+        <Fade from={-1} to={99}>
+          <Screen file="deals-page.png" w={390} h={3515} ox={12} oy={600} spot={P.card} spotAt={0.4} spotOut={99} blur={6} dim={0.5}>
             <Tap x={(P.wa.x + P.wa.w / 2 - 12) * K} y={(P.wa.y + P.wa.h / 2 - 600) * K} at={2.2} />
           </Screen>
-        </Fade>
-        <Fade from={3.0} to={99}>
-          <Screen file="deals-compare.png" w={390} h={844} ox={0} oy={262} />
         </Fade>
       </Phone>
     </>
