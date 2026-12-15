@@ -1,6 +1,10 @@
 // Agent page title/description + settings-preview warnings.
 // Run: npm run test:agentseo
-import { agentPageTitle, agentPageDescription, agentSeoIssues, DESC_LIMIT } from '../src/utils/agentSeo.js';
+import { agentPageTitle as titleIn, agentPageDescription as descIn, agentSeoIssues, DESC_LIMIT } from '../src/utils/agentSeo.js';
+
+// The existing cases below are the ENGLISH page; Malay (the default) is checked in its own block.
+const agentPageTitle = (p, c) => titleIn(p, c, 'en');
+const agentPageDescription = (p, n, c) => descIn(p, n, c, 'en');
 
 let pass = 0, fail = 0;
 const is = (name, got, want) => {
@@ -25,6 +29,14 @@ is('two new brands keep Car Agent', agentPageTitle({ full_name: 'Ali' }, [{ cond
 is('no cars keeps Car Agent', agentPageTitle({ full_name: 'Ali' }, []), 'Ali — Car Agent | Drevo');
 is('advisor sentence names the brand', agentPageDescription({ full_name: 'Yazeed', city: 'Selayang', state: 'Selangor' }, 2, proton), 'Yazeed is a Proton sales advisor in Selayang, Selangor on Drevo. Browse 2 cars for sale and message them directly.');
 is('no-bio sentence counts cars', agentPageDescription({ full_name: 'Ali' }, 1), 'Ali is a car sales agent on Drevo. Browse 1 car for sale and message them directly.');
+
+// Malay first: the default language.
+is('ms title', titleIn({ full_name: 'Ali', city: 'Klang', state: 'Selangor' }), 'Ali — Ejen Kereta di Klang, Selangor | Drevo');
+is('ms title keeps the brand advisor words', titleIn({ full_name: 'Yazeed', city: 'Selayang', state: 'Selangor' }, proton), 'Yazeed — Proton Sales Advisor di Selayang, Selangor | Drevo');
+is('ms description with cars', descIn({ full_name: 'Ali', city: 'Klang', state: 'Selangor' }, 3), 'Ali, ejen jualan kereta di Klang, Selangor. Layari 3 kereta dijual di Drevo dan mesej terus kepada mereka.');
+is('ms description names the nickname', descIn({ full_name: 'Ali', nickname: 'fedaus' }, 0).includes('(@fedaus)'), true);
+is('ms description advisor', descIn({ full_name: 'Yazeed' }, 2, proton), 'Yazeed, Proton sales advisor. Layari 2 kereta dijual di Drevo dan mesej terus kepada mereka.');
+is('the agent\'s own bio is never translated', descIn({ bio: 'Recon Alphard Penang' }, 2), 'Recon Alphard Penang');
 
 is('clean profile has no issues', keys({ full_name: 'Ali Hassan', nickname: 'ali.cars', city: 'Klang', state: 'Selangor', bio: 'Recon Alphard' }), []);
 is('no nickname is a tip, not an error', keys({ full_name: 'Ali Hassan', city: 'Klang', state: 'Selangor', bio: 'Recon Alphard' }), ['nickname']);

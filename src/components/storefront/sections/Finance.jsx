@@ -4,14 +4,16 @@
 // Never worded as an approval or a rate offer.
 import { Link } from "react-router-dom";
 import { FileCheck2, ArrowRight, Calculator } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { FadeIn } from "./ui";
 import { wrap, accentOf } from "./shared";
 import { LoanCard } from "./CalculatorInline";
 
 // Process only, no numbers and no promise of approval (no invented claims on a dealer site).
-const POINTS = ["Work out a monthly figure right here", "Send your details once to check if you qualify", "The bank decides; we tell you its answer"];
 
 export default function Finance({ tenant, featured, onLoanCheck }) {
+  const { t } = useTranslation();
+  const POINTS = [1, 2, 3].map((n) => t(`sf.fin.p${n}`));
   return (
     <section className="sec-pad sfd-plain" style={{ "--sf-accent": accentOf(tenant) }}>
       <style>{`
@@ -25,18 +27,18 @@ export default function Finance({ tenant, featured, onLoanCheck }) {
       <div style={wrap}>
         <div className="fin">
           <FadeIn>
-            <p className="sfv-eyebrow">Finance</p>
-            <h2 className="sec-title">Car loan, sorted with you</h2>
+            <p className="sfv-eyebrow">{t("sf.fin.eyebrow")}</p>
+            <h2 className="sec-title">{t("sf.fin.title")}</h2>
             <ul className="fin-pts">
               {POINTS.map((p) => <li key={p}>{p}</li>)}
             </ul>
             <div className="fin-btns">
               {onLoanCheck && (
                 <button type="button" className="sfd-btn" onClick={onLoanCheck}>
-                  <FileCheck2 size={17} /> Check if I qualify <ArrowRight size={16} />
+                  <FileCheck2 size={17} /> {t("sf.fin.check")} <ArrowRight size={16} />
                 </button>
               )}
-              <Link to="/calculator" className="sfd-btn2"><Calculator size={16} /> Full calculator</Link>
+              <Link to="/calculator" className="sfd-btn2"><Calculator size={16} /> {t("sf.fin.calc")}</Link>
             </div>
           </FadeIn>
           <LoanCard featured={featured} />

@@ -10,6 +10,8 @@ import { isSubdomain } from "../hooks/useTenant";
 import { CAR_FIELDS } from "../config/marketplaceConfig";
 import NotFoundPage from "./NotFoundPage";
 import { SITE_URL } from "../config/site";
+import { useTranslation } from "react-i18next";
+import { carSeoLang } from "../config/carSeoCopy";
 import {
   HUB_BASE, HUB_GUIDES, HUB_LIVE, HUB_ROW_COLS, buildHubs, findHub, hubCopy, hubCrumbs,
   hubCarFilter, faqLd, breadcrumbLd,
@@ -26,6 +28,8 @@ const num = (n) => Math.round(n).toLocaleString("en-MY");
 const rm = (n) => `RM ${num(n)}`;
 
 export default function UsedCarsHubPage() {
+  const { t, i18n } = useTranslation();
+  const lang = carSeoLang(i18n.language) === "ms" ? "ms" : "en";
   const { brand: bSlug, model: mSlug } = useParams();
   const ctaCtx = useCTAContext();
   const [hubs, setHubs] = useState(null);
@@ -74,8 +78,8 @@ export default function UsedCarsHubPage() {
   if (isSubdomain()) return <Navigate to="/cars" replace />;
   if (missing) return <NotFoundPage />;
 
-  const copy = hubs ? hubCopy(brand, model) : null;
-  const crumbs = hubCrumbs(brand, model);
+  const copy = hubs ? hubCopy(brand, model, lang) : null;
+  const crumbs = hubCrumbs(brand, model, lang);
   const canonical = `${SITE}${model ? model.path : brand ? brand.path : HUB_BASE}`;
   const siblings = brand ? brand.models.filter((m) => m.slug !== model?.slug) : [];
 
@@ -90,6 +94,8 @@ export default function UsedCarsHubPage() {
           <meta property="og:title" content={copy.title} />
           <meta property="og:description" content={copy.description} />
           <meta property="og:url" content={canonical} />
+          <html lang={lang} />
+          <meta property="og:locale" content={lang === "ms" ? "ms_MY" : "en_MY"} />
           <script type="application/ld+json">{JSON.stringify(breadcrumbLd(crumbs, SITE))}</script>
           {copy.faqs.length > 0 && <script type="application/ld+json">{JSON.stringify(faqLd(copy.faqs))}</script>}
         </Helmet>
@@ -98,7 +104,7 @@ export default function UsedCarsHubPage() {
       <MarketplaceHeader />
       <main className="uch">
         <div className="uch-wrap">
-          <nav className="uch-crumbs" aria-label="Breadcrumb">
+          <nav className="uch-crumbs" aria-label={t("uh.crumb")}>
             {crumbs.map((c, i) => (
               <React.Fragment key={c.path}>
                 {i > 0 && <span aria-hidden="true">›</span>}
@@ -109,7 +115,7 @@ export default function UsedCarsHubPage() {
             ))}
           </nav>
 
-          {error && <p className="uch-intro">Could not load cars right now. Please refresh to try again.</p>}
+          {error && <p className="uch-intro">{t("uh.loadFail")}</p>}
 
           {copy && (
             <header className="uch-head">
@@ -155,35 +161,35 @@ export default function UsedCarsHubPage() {
               2025 read as one number. Asking prices from the live rows only. */}
           {model && model.byYear.length > 1 && (
             <section className="uch-more">
-              <h2 className="uch-h2">{brand.brand} {model.model} asking prices by year</h2>
+              <h2 className="uch-h2">{t("uh.byYear", { name: `${brand.brand} ${model.model}` })}</h2>
               <table className="uch-years">
                 <thead>
-                  <tr><th>Year</th><th>Asking price</th><th>Mileage</th><th>Cars</th></tr>
+                  <tr><th>{t("uh.year")}</th><th>{t("uh.price")}</th><th>{t("uh.mileage")}</th><th>{t("uh.cars")}</th></tr>
                 </thead>
                 <tbody>
                   {model.byYear.map((y) => (
                     <tr key={y.year}>
                       <td>{y.year}</td>
-                      <td>{y.minPrice == null ? "Contact seller" : y.minPrice === y.maxPrice ? rm(y.minPrice) : `${rm(y.minPrice)} – ${rm(y.maxPrice)}`}</td>
+                      <td>{y.minPrice == null ? t("uh.contact") : y.minPrice === y.maxPrice ? rm(y.minPrice) : `${rm(y.minPrice)} – ${rm(y.maxPrice)}`}</td>
                       <td>{y.minKm == null ? "–" : y.minKm === y.maxKm ? `${num(y.minKm)} km` : `${num(y.minKm)} – ${num(y.maxKm)} km`}</td>
                       <td>{y.count}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <p className="uch-note">Prices are what each seller is asking today. Confirm the final price with the seller.</p>
+              <p className="uch-note">{t("uh.note")}</p>
             </section>
           )}
 
           {model && HUB_GUIDES[model.path] && (
             <p className="uch-note" style={{ fontSize: 14 }}>
-              Buyer's guide: <Link to={HUB_GUIDES[model.path].path}>{HUB_GUIDES[model.path].title}</Link>
+              {t("uh.guide")}: <Link to={HUB_GUIDES[model.path].path}>{HUB_GUIDES[model.path].title}</Link>
             </p>
           )}
 
           {model && siblings.length > 0 && (
             <section className="uch-more">
-              <h2 className="uch-h2">Other {brand.brand} models</h2>
+              <h2 className="uch-h2">{t("uh.others", { brand: brand.brand })}</h2>
               <div className="uch-chips">
                 {siblings.map((m) => (
                   <Link key={m.slug} to={m.path} className="uch-chip">{m.model} <span>{m.count}</span></Link>
@@ -194,7 +200,7 @@ export default function UsedCarsHubPage() {
 
           {copy && copy.faqs.length > 0 && (
             <section className="uch-faq">
-              <h2 className="uch-h2">Good to know</h2>
+              <h2 className="uch-h2">{t("uh.faq")}</h2>
               {copy.faqs.map((f) => (
                 <div key={f.q} className="uch-faq-item">
                   <h3>{f.q}</h3>
@@ -205,8 +211,8 @@ export default function UsedCarsHubPage() {
           )}
 
           <p className="uch-foot">
-            <Link to="/showroom">Browse all used cars</Link>
-            {brand && <> · <Link to={HUB_BASE}>All brands and models</Link></>}
+            <Link to="/showroom">{t("uh.browse")}</Link>
+            {brand && <> · <Link to={HUB_BASE}>{t("uh.allBrands")}</Link></>}
           </p>
         </div>
       </main>

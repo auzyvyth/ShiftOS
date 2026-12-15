@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import SeoChecklist from "../../components/SeoChecklist";
 import { useTranslation } from "react-i18next";
 import { Calculator, Car, ChevronRight, Link2, Share2 } from "lucide-react";
 import { AreaChart, Area, ResponsiveContainer, Tooltip as RTooltip, XAxis } from "recharts";
@@ -39,7 +40,7 @@ export default function DashboardTab({
  setActiveTab, setActiveLeadStage, setGoalDraft, setGoalEditing, setShowPrevMonth,
  setShowAddForm, setInboxSubTab,
  saveGoal, triggerGlow, switchTab, handleThisWeekContacted,
- onVisitMinipage, starterHidden, starterTasksReady, onStarterDismiss, onEditBio, onEditPhoto, onVerify,
+ onSeoGo, onVisitMinipage, starterHidden, starterTasksReady, onStarterDismiss, onEditBio, onEditPhoto, onVerify,
  variantNames,
 }) {
  const { t, i18n } = useTranslation();
@@ -490,6 +491,8 @@ export default function DashboardTab({
  `}</style>
 
  {/* Setup list stays first while it is not done (INTRO-1). */}
+ {profile && !startingOut && <SeoChecklist profile={profile} onGo={onSeoGo} lang={i18n.language?.startsWith("en") ? "en" : "ms"} />}
+
  {starterTasksReady && !starterHidden && (
  <StarterTasks
  premium

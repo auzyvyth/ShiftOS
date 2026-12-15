@@ -69,7 +69,8 @@ const fuelOf = (m) => (m.electric ? 'electric' : m.hybrid ? 'hybrid' : 'petrol')
 // Toyota advisor need different edges): edges at the thirds of their monthly
 // instalments, rounded to RM50. Fewer than 3 priced models, or all in one
 // RM100 slice = null (the budget question is not worth asking).
-export function monthlyBands(models) {
+export function monthlyBands(models, lang = 'en') {
+  const ms = lang === 'ms';
   const m = models.map((x) => x.monthly).filter(Boolean).sort((a, b) => a - b);
   if (m.length < 3 || m[m.length - 1] - m[0] < 100) return null;
   const r50 = (v) => Math.round(v / 50) * 50;
@@ -77,36 +78,37 @@ export function monthlyBands(models) {
   const e2 = r50(m[Math.floor(((m.length - 1) * 2) / 3)] + 25);
   if (e2 <= e1) return null;
   return [
-    { id: 'low', label: `Under ${rm(e1)}`, max: e1 },
-    { id: 'mid', label: `${rm(e1)} to ${rm(e2)}`, max: e2 },
-    { id: 'high', label: `Over ${rm(e2)}`, max: Infinity },
+    { id: 'low', label: ms ? `Bawah ${rm(e1)}` : `Under ${rm(e1)}`, max: e1 },
+    { id: 'mid', label: ms ? `${rm(e1)} hingga ${rm(e2)}` : `${rm(e1)} to ${rm(e2)}`, max: e2 },
+    { id: 'high', label: ms ? `Lebih ${rm(e2)}` : `Over ${rm(e2)}`, max: Infinity },
   ];
 }
 
 // The questions THIS advisor's lineup can answer, in the order they are asked.
 // Each: { id, label (small caps), q, options: [{ id, label }] }. A question is left out
 // when it would not tell the models apart or the data to answer it is missing.
-export function buildQuestions(models, bands) {
+export function buildQuestions(models, bands, lang = 'en') {
+  const ms = lang === 'ms';
   const qs = [];
   const bodies = [...new Set(models.map((m) => bodyKey(m.body)).filter(Boolean))];
   if (bodies.length >= 2) {
     const nice = (k) => models.find((m) => bodyKey(m.body) === k).body;
-    qs.push({ id: 'body', label: 'Shape', q: 'What kind of car do you picture?', options: bodies.map((k) => ({ id: k, label: nice(k) })) });
+    qs.push({ id: 'body', label: ms ? 'Bentuk' : 'Shape', q: ms ? 'Kereta jenis apa yang anda bayangkan?' : 'What kind of car do you picture?', options: bodies.map((k) => ({ id: k, label: nice(k) })) });
   }
-  const people = [{ id: 'solo', label: 'Just me, or two of us' }, { id: 'family', label: 'A family of 4 or 5' }];
-  if (models.some(isBig)) people.push({ id: 'big', label: 'A big family, 6 or 7' });
-  qs.push({ id: 'people', label: 'People', q: 'Who is usually in the car?', options: people });
+  const people = [{ id: 'solo', label: ms ? 'Saya seorang, atau berdua' : 'Just me, or two of us' }, { id: 'family', label: ms ? 'Keluarga 4 atau 5 orang' : 'A family of 4 or 5' }];
+  if (models.some(isBig)) people.push({ id: 'big', label: ms ? 'Keluarga besar, 6 atau 7 orang' : 'A big family, 6 or 7' });
+  qs.push({ id: 'people', label: ms ? 'Penumpang' : 'People', q: ms ? 'Siapa biasanya dalam kereta?' : 'Who is usually in the car?', options: people });
   const fuels = [...new Set(models.map(fuelOf))];
   if (fuels.length >= 2) {
-    const L = { petrol: 'Petrol is fine', hybrid: 'Hybrid, to save on fuel', electric: 'Electric, I can charge at home' };
-    qs.push({ id: 'fuel', label: 'Fuel', q: 'What would you like under the bonnet?', options: ['petrol', 'hybrid', 'electric'].filter((k) => fuels.includes(k)).map((k) => ({ id: k, label: L[k] })) });
+    const L = ms ? { petrol: 'Petrol okay', hybrid: 'Hibrid, untuk jimat minyak', electric: 'Elektrik, saya boleh cas di rumah' } : { petrol: 'Petrol is fine', hybrid: 'Hybrid, to save on fuel', electric: 'Electric, I can charge at home' };
+    qs.push({ id: 'fuel', label: ms ? 'Bahan api' : 'Fuel', q: ms ? 'Apa yang anda mahu di bawah bonet?' : 'What would you like under the bonnet?', options: ['petrol', 'hybrid', 'electric'].filter((k) => fuels.includes(k)).map((k) => ({ id: k, label: L[k] })) });
   }
-  const pri = [{ id: 'price', label: 'The lowest price' }];
+  const pri = [{ id: 'price', label: ms ? 'Harga paling rendah' : 'The lowest price' }];
   const half = Math.ceil(models.length / 2);
-  if (models.some((m) => m.electric || m.hybrid) || models.filter((m) => m.kml).length >= half) pri.push({ id: 'running', label: 'Low running cost' });
-  if (models.filter((m) => m.power).length >= half) pri.push({ id: 'power', label: 'Power on the road' });
-  if (pri.length >= 2) qs.push({ id: 'priority', label: 'Matters most', q: 'What matters most to you?', options: pri });
-  if (bands) qs.push({ id: 'budget', label: 'Budget', q: 'Your monthly budget?', options: bands });
+  if (models.some((m) => m.electric || m.hybrid) || models.filter((m) => m.kml).length >= half) pri.push({ id: 'running', label: ms ? 'Kos penggunaan rendah' : 'Low running cost' });
+  if (models.filter((m) => m.power).length >= half) pri.push({ id: 'power', label: ms ? 'Kuasa di jalan raya' : 'Power on the road' });
+  if (pri.length >= 2) qs.push({ id: 'priority', label: ms ? 'Paling penting' : 'Matters most', q: ms ? 'Apa yang paling penting bagi anda?' : 'What matters most to you?', options: pri });
+  if (bands) qs.push({ id: 'budget', label: ms ? 'Bajet' : 'Budget', q: ms ? 'Bajet bulanan anda?' : 'Your monthly budget?', options: bands });
   return qs;
 }
 
@@ -157,13 +159,14 @@ export function recommend(models, answers, bands) {
 }
 
 // The facts behind a pick, as short phrases (only what the data holds).
-export function pickFacts(m) {
+export function pickFacts(m, lang = 'en') {
+  const ms = lang === 'ms';
   return [
     m.body || null,
-    m.seats ? `${m.seats} seats` : null,
-    m.electric ? 'Electric' : m.hybrid ? 'Hybrid' : null,
-    m.power ? `up to ${m.power} PS` : null,
-    m.range ? `up to ${n(m.range)} km range` : null,
+    m.seats ? (ms ? `${m.seats} tempat duduk` : `${m.seats} seats`) : null,
+    m.electric ? (ms ? 'Elektrik' : 'Electric') : m.hybrid ? (ms ? 'Hibrid' : 'Hybrid') : null,
+    m.power ? (ms ? `sehingga ${m.power} PS` : `up to ${m.power} PS`) : null,
+    m.range ? (ms ? `sehingga ${n(m.range)} km jarak` : `up to ${n(m.range)} km range`) : null,
     m.kml ? `${m.kml} km/L` : null,
   ].filter(Boolean);
 }

@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '../../supabaseClient';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { refreshOffers } from '../../hooks/useMyOffers';
-import { GIFTS, giftLabel } from './offerIcons';
+import { GIFTS, giftLabel, OfferIcon } from './offerIcons';
 import { cleanSite, offerProblem, findOffer, siteErrorText, myToday, PROMO_MAX, PROMO_DAYS_MAX, REBATE_MAX, TEXT_MAX } from '../../utils/pageSite';
 import { premiumDark as P } from '../../theme/tokens';
 
@@ -130,7 +130,7 @@ export default function OfferSheet({ car, userId, onClose }) {
               </div>
             </div>
             <div>
-              <p style={lab}>{t('offers.otherLabel')}</p>
+              <p style={{ ...lab, display: 'flex', alignItems: 'center', gap: 6 }}><OfferIcon name="other" size={16} />{t('offers.otherLabel')}</p>
               <input aria-label={t('offers.otherLabel')} placeholder={t('offers.otherPh')} maxLength={TEXT_MAX} value={form.text} onChange={(e) => set({ text: e.target.value })} style={field} />
             </div>
             <div>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
@@ -22,6 +23,8 @@ const rm = (v) => Math.round(Number(v) || 0).toLocaleString('en-MY');
 // (PageCalculator) hosts it as its "Fit my budget" tab so the page has ONE
 // money block, not two.
 export default function BudgetFinder({ listings, hasWa, waUrlFor, onWhatsApp, bare = false }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language === 'en' ? 'en' : 'ms';
   const [openState, setOpen] = useState(false);
   const open = bare || openState;
   const [mode, setMode] = useState('monthly');
@@ -39,7 +42,7 @@ export default function BudgetFinder({ listings, hasWa, waUrlFor, onWhatsApp, ba
 
   const pickMode = (m) => { setMode(m); setAmount(''); };
   const linkFor = (car) => {
-    if (hasWa) return waUrlFor(budgetMessage({ mode, amount, depositPct }), car, { ask: 'budget' });
+    if (hasWa) return waUrlFor(budgetMessage({ mode, amount, depositPct }, lang), car, { ask: 'budget' });
     return null;
   };
 
@@ -54,13 +57,13 @@ export default function BudgetFinder({ listings, hasWa, waUrlFor, onWhatsApp, ba
           <span className="bf-name">#{row.n} {carLabel(car)}</span>
           <span className="bf-sub">
             {above && row.topUp != null
-              ? `+RM ${rm(row.topUp)} deposit and it fits`
-              : `${car.is_model_card ? 'From ' : ''}RM ${rm(car.selling_price)}${row.years < 9 ? ` · ${row.years} yrs` : ''}`}
+              ? t('apbf.topUp', { rm: rm(row.topUp) })
+              : `${car.is_model_card ? `${t('apbf.from')} ` : ''}RM ${rm(car.selling_price)}${row.years < 9 ? ` · ${t('apbf.yrs', { n: row.years })}` : ''}`}
           </span>
         </span>
         <span className="bf-end">
           <span className={above ? 'bf-mo bf-mo-above' : 'bf-mo'}>RM {rm(row.monthly)}</span>
-          <span className="bf-cta">{href ? 'Ask on WhatsApp' : 'View car'}</span>
+          <span className="bf-cta">{href ? t('apbf.askWa') : t('apbf.view')}</span>
         </span>
       </>
     );
@@ -117,21 +120,21 @@ export default function BudgetFinder({ listings, hasWa, waUrlFor, onWhatsApp, ba
 
       {!bare && <button type="button" className="bf-head" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)}>
         <span>
-          <b>What fits your budget?</b>
-          <small>See the monthly for every car here</small>
+          <b>{t('apbf.title')}</b>
+          <small>{t('apbf.sub')}</small>
         </span>
         <ChevronDown size={20} className="bf-chev" aria-hidden="true" />
       </button>}
 
       {open && (
         <div id={panelId} className="bf-body">
-          <div className="bf-seg" role="group" aria-label="Budget type">
-            <button type="button" aria-pressed={mode === 'monthly'} onClick={() => pickMode('monthly')}>Monthly budget</button>
-            <button type="button" aria-pressed={mode === 'pay'} onClick={() => pickMode('pay')}>Take-home pay</button>
+          <div className="bf-seg" role="group" aria-label={t("apbf.type")}>
+            <button type="button" aria-pressed={mode === 'monthly'} onClick={() => pickMode('monthly')}>{t('apbf.monthly')}</button>
+            <button type="button" aria-pressed={mode === 'pay'} onClick={() => pickMode('pay')}>{t('apbf.pay')}</button>
           </div>
 
           <div>
-            <label className="bf-lbl" htmlFor={inputId}>{mode === 'pay' ? 'Take-home pay a month' : 'Monthly budget'}</label>
+            <label className="bf-lbl" htmlFor={inputId}>{mode === 'pay' ? t('apbf.payMonth') : t('apbf.monthly')}</label>
             <div className="bf-in">
               <span>RM</span>
               <input id={inputId} inputMode="numeric" autoComplete="off" placeholder={mode === 'pay' ? '4000' : '900'}
@@ -145,14 +148,14 @@ export default function BudgetFinder({ listings, hasWa, waUrlFor, onWhatsApp, ba
           </div>
 
           {mode === 'pay' && typed && result.maxMonthly && (
-            <p className="bf-note">Instalment at {salaryPct}% of take-home pay = <b>RM {rm(result.maxMonthly)} a month</b>. A rough guide. The bank decides.</p>
+            <p className="bf-note">{t('apbf.rule', { pct: salaryPct })} = <b>RM {rm(result.maxMonthly)} {t('apbf.aMonth')}</b>. {t('apbf.guide')}</p>
           )}
 
           <div>
-            <span className="bf-lbl">Deposit</span>
-            <div className="bf-chips" role="group" aria-label="Deposit">
+            <span className="bf-lbl">{t("apbf.deposit")}</span>
+            <div className="bf-chips" role="group" aria-label={t("apbf.deposit")}>
               {PAGE_DEPOSITS.map((d) => (
-                <button key={d} type="button" aria-pressed={depositPct === d} onClick={() => setDepositPct(d)}>{d === 0 ? 'None' : `${Math.round(d * 100)}%`}</button>
+                <button key={d} type="button" aria-pressed={depositPct === d} onClick={() => setDepositPct(d)}>{d === 0 ? t('apbf.none') : `${Math.round(d * 100)}%`}</button>
               ))}
             </div>
           </div>
@@ -160,17 +163,17 @@ export default function BudgetFinder({ listings, hasWa, waUrlFor, onWhatsApp, ba
           {typed && (
             <>
               <div className="bf-res">
-                <b>{result.fits.length === 1 ? '1 car fits' : `${result.fits.length} cars fit`}</b>
-                <span>per month</span>
+                <b>{t('apbf.fits', { count: result.fits.length })}</b>
+                <span>{t('apbf.perMonth')}</span>
               </div>
               {result.fits.length > 0 ? (
                 <div className="bf-list">{result.fits.map((row) => renderRow(row))}</div>
               ) : (
-                <p className="bf-note">None fit this budget yet. A bigger deposit may help.</p>
+                <p className="bf-note">{t('apbf.noFit')}</p>
               )}
               {result.above.length > 0 && (
                 <>
-                  <span className="bf-above">Just above</span>
+                  <span className="bf-above">{t("apbf.above")}</span>
                   <div className="bf-list">{result.above.map((row) => renderRow(row, true))}</div>
                 </>
               )}
@@ -178,7 +181,7 @@ export default function BudgetFinder({ listings, hasWa, waUrlFor, onWhatsApp, ba
           )}
 
           <p className="bf-fine">
-            Estimate on the reducing balance: new Proton and Perodua at {LOCAL_NEW_EIR}% EIR, other cars at {DEFAULT_EIR}%, up to 9 years (shorter for older cars). Each bank sets its own rate and decides your loan.
+            {t('apbf.fine', { local: LOCAL_NEW_EIR, std: DEFAULT_EIR })}
           </p>
         </div>
       )}

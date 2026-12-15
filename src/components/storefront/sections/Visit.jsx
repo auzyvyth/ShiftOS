@@ -3,10 +3,12 @@
 // cookies and the site's CSP allows no frames; a link opens the buyer's own maps app instead.
 // Hidden when neither an address nor hours are filled.
 import { MapPin, Clock, Phone, Navigation } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { FadeIn } from "./ui";
 import { wrap, accentOf } from "./shared";
 
 export default function Visit({ tenant, siteName }) {
+  const { t } = useTranslation();
   const addr = [tenant?.location, tenant?.city, tenant?.state].filter(Boolean).join(", ");
   const hours = tenant?.business_hours || "";
   if (!addr && !hours) return null;
@@ -28,31 +30,31 @@ export default function Visit({ tenant, siteName }) {
       <div style={wrap}>
         <div className="vs">
           <FadeIn>
-            <p className="sfv-eyebrow">Visit us</p>
-            <h2 className="sec-title">Come see the cars</h2>
-            <p className="sfv-d" style={{ marginTop: 14 }}>Photos only say so much. Drop by, sit in it, take it for a drive.</p>
+            <p className="sfv-eyebrow">{t("sf.visit.eyebrow")}</p>
+            <h2 className="sec-title">{t("sf.visit.title")}</h2>
+            <p className="sfv-d" style={{ marginTop: 14 }}>{t("sf.visit.body")}</p>
             <div className="vs-btns">
-              {maps && <a className="sfd-btn" href={maps} target="_blank" rel="noopener noreferrer"><Navigation size={17} /> Get directions</a>}
-              {tel && <a className="sfd-btn2" href={`tel:${tel}`}><Phone size={16} /> Call us</a>}
+              {maps && <a className="sfd-btn" href={maps} target="_blank" rel="noopener noreferrer"><Navigation size={17} /> {t("sf.visit.directions")}</a>}
+              {tel && <a className="sfd-btn2" href={`tel:${tel}`}><Phone size={16} /> {t("sf.visit.call")}</a>}
             </div>
           </FadeIn>
           <div className="sfd-card vs-card">
             {addr && (
               <div className="vs-row">
                 <span className="sfd-well"><MapPin size={20} /></span>
-                <div><p className="vs-k sfd-word">Address</p><p className="vs-v">{addr}</p></div>
+                <div><p className="vs-k sfd-word">{t("sf.visit.address")}</p><p className="vs-v">{addr}</p></div>
               </div>
             )}
             {hours && (
               <div className="vs-row">
                 <span className="sfd-well"><Clock size={20} /></span>
-                <div><p className="vs-k sfd-word">Opening hours</p><p className="vs-v">{hours}</p></div>
+                <div><p className="vs-k sfd-word">{t("sf.visit.hours")}</p><p className="vs-v">{hours}</p></div>
               </div>
             )}
             {tel && (
               <div className="vs-row">
                 <span className="sfd-well"><Phone size={20} /></span>
-                <div><p className="vs-k sfd-word">Phone</p><p className="vs-v"><a href={`tel:${tel}`}>{tenant.phone}</a></p></div>
+                <div><p className="vs-k sfd-word">{t("sf.visit.phone")}</p><p className="vs-v"><a href={`tel:${tel}`}>{tenant.phone}</a></p></div>
               </div>
             )}
           </div>

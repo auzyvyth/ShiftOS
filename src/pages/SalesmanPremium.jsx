@@ -187,7 +187,7 @@ const ChatSheet = React.lazy(() => import("../components/chat/ChatSheet"));
 // DrevoOS Studio (TikTok poster editor), opened from a car card's ··· menu.
 const TikTokStudioV3 = React.lazy(() => import("../components/TikTokStudioV3"));
 const LoanPosterSheet = React.lazy(() => import("../components/poster/LoanPosterSheet"));
-const OfferNudge = React.lazy(() => import("../components/offers/OfferNudge")); // OFFERS-1: the friendly "add your offer" pop-up
+const OfferWizard = React.lazy(() => import("../components/offers/OfferWizard")); // BRAND-DEALS-WIZARD: walks a new-car advisor through an offer per model, every visit until done
 const AssistantFeed = React.lazy(() => import("../components/assistant/AssistantFeed"));
 const MotionPosterSheet = React.lazy(() => import("../components/poster/MotionPosterSheet"));
 import { useChatThreads } from "../hooks/useChat";
@@ -6089,7 +6089,7 @@ export default function SalesmanPremium() {
      title, bio, specialisations and About me, all with ONE Save (they were a second card far below the
      page design cards). After it: ID check, then photos, then how the page looks and its sections. */}
  <div style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
- <div>
+ <div id="sp-name-field">
  <label style={lbl}>{t("salesmanPremium.settings.fullName")}</label>
  <input value={settingsForm.full_name} onChange={(e) => setSettingsForm((p) => ({ ...p, full_name: e.target.value }))} placeholder={t("salesmanPremium.settings.fullNamePh")} maxLength={60} style={inputStyle} />
  <p style={hint}>{t("salesmanPremium.settings.fullNameHint")}</p>
@@ -6108,9 +6108,9 @@ export default function SalesmanPremium() {
  );
  })()}
  {/* NICKNAME-1: the social media name, saved on its own button (own query), so the main save below can never fail because of it. */}
- <NicknameField userId={userId} value={settingsForm.nickname} savedValue={profile?.nickname || ""}
+ <div id="sp-nick-field"><NicknameField userId={userId} value={settingsForm.nickname} savedValue={profile?.nickname || ""}
  onChange={(v) => setSettingsForm((p) => ({ ...p, nickname: v }))}
- onSaved={(v) => { setProfile((p) => ({ ...p, nickname: v })); setSettingsForm((p) => ({ ...p, nickname: v })); }} />
+ onSaved={(v) => { setProfile((p) => ({ ...p, nickname: v })); setSettingsForm((p) => ({ ...p, nickname: v })); }} /></div>
  <div>
  <label style={lbl}>{t("salesmanPremium.settings.jobTitle")}</label>
  <input value={settingsForm.job_title} onChange={(e) => setSettingsForm((p) => ({ ...p, job_title: e.target.value }))} placeholder={t("salesmanPremium.settings.jobTitlePh")} maxLength={60} style={inputStyle} />
@@ -6287,7 +6287,7 @@ export default function SalesmanPremium() {
  <p style={hint}>{t("salesmanPremium.settings.whatsappHint")}</p>
  </div>
  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
- <div style={{ flex: "1 1 150px", minWidth: 0 }}>
+ <div id="sp-city-field" style={{ flex: "1 1 150px", minWidth: 0 }}>
  <label style={lbl}>{t("salesmanPremium.settings.city")}</label>
  <input value={settingsForm.city} onChange={(e) => setSettingsForm((p) => ({ ...p, city: e.target.value }))} placeholder={t("salesmanPremium.ds.cityPh")} style={inputStyle} />
  </div>
@@ -8096,6 +8096,23 @@ export default function SalesmanPremium() {
  starterTasksReady={listingsLoaded && !profile?.starter_tasks?.dismissed}
  onStarterDismiss={dismissStarterTasks}
  variantNames={pickedVariantNames}
+ onSeoGo={(section, fieldId) => {
+ openSettings(section);
+ // The Settings screen mounts a moment later: wait for the field, scroll to it, ring it and put the cursor in it.
+ let tries = 0;
+ const find = setInterval(() => {
+ const el = document.getElementById(fieldId);
+ if (!el && ++tries < 25) return;
+ clearInterval(find);
+ if (!el) return;
+ el.scrollIntoView({ behavior: "smooth", block: "center" });
+ el.style.transition = "box-shadow .3s";
+ el.style.boxShadow = "0 0 0 2px #f87171";
+ el.style.borderRadius = "12px";
+ el.querySelector("input, textarea, select")?.focus({ preventScroll: true });
+ setTimeout(() => { el.style.boxShadow = ""; }, 2800);
+ }, 100);
+ }}
  onEditBio={() => {
  openSettings("profile");
  setTimeout(() => document.getElementById("sp-bio-field")?.scrollIntoView({ behavior: "smooth", block: "center" }), 200);
@@ -9072,7 +9089,7 @@ export default function SalesmanPremium() {
  )}
  {isPremium && !isLinked && (
  <Suspense fallback={null}>
- <OfferNudge userId={profile?.id} listings={myListings}
+ <OfferWizard userId={profile?.id} listings={myListings}
  blocked={activeTab !== "dashboard" || anyOverlayOpen || assistantOpen || !!posterCar || !!motionCar || !!studioCar || tourStep !== null || notifOpen || mobileNavOpen || showAddForm || !!editListing || !!selectedCar || !!wonPrompt || !!shareTourCar} />
  </Suspense>
  )}

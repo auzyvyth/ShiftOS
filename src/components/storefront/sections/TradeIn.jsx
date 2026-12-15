@@ -2,16 +2,14 @@
 // existing trade-in form (HomePage TradeInSheet via ctx.onTradeIn). Never a price or a value
 // estimate: the dealer looks at the car and answers (owner rule, no invented numbers).
 import { Repeat, ArrowRight } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { FadeIn } from "./ui";
 import { wrap, accentOf } from "./shared";
 
-const STEPS = [
-  { t: "Tell us about your car", d: "Make, model, year and mileage. It takes a minute." },
-  { t: "We look at it", d: "We reply on WhatsApp and set a time to see the car." },
-  { t: "Put it toward your next car", d: "If you agree on the offer, it goes toward the car you pick." },
-];
 
 export default function TradeIn({ tenant, onTradeIn }) {
+  const { t } = useTranslation();
+  const STEPS = [1, 2, 3].map((n) => ({ t: t(`sf.tradein.s${n}t`), d: t(`sf.tradein.s${n}d`) }));
   if (!onTradeIn) return null;
   return (
     <section className="sec-pad sfd-tint" style={{ "--sf-accent": accentOf(tenant) }}>
@@ -30,13 +28,13 @@ export default function TradeIn({ tenant, onTradeIn }) {
       <div style={wrap}>
         <div className="ti">
           <FadeIn>
-            <p className="sfv-eyebrow">Trade-in</p>
-            <h2 className="sec-title">Bring your old car</h2>
+            <p className="sfv-eyebrow">{t("sf.tradein.eyebrow")}</p>
+            <h2 className="sec-title">{t("sf.tradein.title")}</h2>
             <p className="sfv-d" style={{ margin: "14px 0 24px" }}>
-              Selling and buying in one place. Send us your car's details and we come back to you with an offer.
+              {t("sf.tradein.body")}
             </p>
             <button type="button" className="sfd-btn" onClick={onTradeIn}>
-              <Repeat size={17} /> Tell us about your car <ArrowRight size={16} />
+              <Repeat size={17} /> {t("sf.tradein.cta")} <ArrowRight size={16} />
             </button>
           </FadeIn>
           <div className="ti-steps">

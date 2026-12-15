@@ -121,7 +121,8 @@ export const BRAND_CARD_CSS = `
 .bf2-from{position:relative;z-index:2;font-size:16px;font-weight:500;opacity:.92;margin-top:7px}
 .bf2-from--under{margin-top:12px}
 .bf2-car{position:absolute;right:2%;bottom:70px;width:60%;height:58%;object-fit:contain;object-position:right bottom;z-index:1;filter:drop-shadow(0 18px 14px rgba(0,0,0,.35))}
-.bf2-card--wide .bf2-car{width:48%;right:4%}
+.bf2-card--wide .bf2-car{width:56%;right:3%;bottom:62px;height:calc(100% - 68px)}
+.bf2-card:only-child{grid-column:span 3}
 .bf2-stats{margin-top:auto;display:flex;align-items:center;gap:16px;position:relative;z-index:2;padding:12px 0 16px}
 .bf2-num{font-size:28px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .bf2-lbl{font-size:15px;line-height:1.15;margin-top:3px;max-width:7ch}
@@ -142,7 +143,7 @@ export const BRAND_CARD_CSS = `
   .bf2-card{flex:0 0 84%;scroll-snap-align:center;min-height:262px;padding:20px 14px 12px}
   .bf2-emb{width:54px;height:54px}.bf2-emb img{max-width:38px;max-height:32px}
   .bf2-name{font-size:25px}.bf2-from{font-size:14px}
-  .bf2-car,.bf2-card--wide .bf2-car{width:56%;height:38%;right:3%;bottom:112px}
+  .bf2-car,.bf2-card--wide .bf2-car{width:60%;height:44%;right:2%;bottom:94px}
   .bf2-num{font-size:23px}.bf2-lbl{font-size:13px}
   .bf2-btn{height:44px;font-size:15px}
   .bf2-bar{flex-direction:column;align-items:stretch;padding:14px 18px;gap:12px}

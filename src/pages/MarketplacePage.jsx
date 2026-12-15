@@ -32,6 +32,8 @@ import { brandFeatureCards } from '../utils/brandFeature';
 import { liveNewCarBrands } from '../utils/newCars';
 import SkeletonCard from '../components/ui/SkeletonCard';
 import useMarketplaceStats from '../hooks/useMarketplaceStats';
+import SellerProofLine from '../components/SellerProofLine';
+import AboutDrevo from '../components/AboutDrevo';
 import StaleListingsNotice from '../components/StaleListingsNotice';
 import { OG_IMAGES } from '../config/ogImages';
 import {
@@ -1135,6 +1137,7 @@ export default function MarketplacePage() {
             <p className="mp-agent-sub">
               {t('mkt.agent.sub')}
             </p>
+            <SellerProofLine className="mp-agent-sub" style={{ fontWeight: 700 }} />
           </div>
           <div className="mp-agent-actions">
             {/* Deliberately un-instrumented: analytics_events.event_type has a
@@ -1152,6 +1155,8 @@ export default function MarketplacePage() {
           </div>
         </div>
       </section>
+
+      <AboutDrevo />
 
       <MarketplaceFooter />
     </>

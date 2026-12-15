@@ -61,7 +61,7 @@ ok(/Harrier/.test(hubCarFilter(toyota)), 'brand filter covers all its models');
 eq(hubCarFilter({ models: [{ pairs: [{ brand: 'A"b', model: 'c,d' }] }] }), 'and(brand.eq."Ab",model.eq."c,d")', 'quotes stripped inside values');
 
 // ── copy: every number comes from the data ──
-const c = hubCopy(toyota, alphard);
+const c = hubCopy(toyota, alphard, 'en');
 eq(c.h1, 'Used Toyota Alphard for Sale in Malaysia', 'h1');
 eq(c.listName, 'Toyota Alphard listings', 'listName');
 ok(c.title.startsWith('Used Toyota Alphard for Sale in Malaysia'), 'title');
@@ -69,7 +69,7 @@ ok(c.intro.includes('3 Toyota Alphard cars') && c.intro.includes('RM 193,000 to 
 ok(c.faqs[0].a.includes('asking prices'), 'price FAQ says asking price, not a promise');
 ok(c.faqs.some((q) => q.a.includes('1 Toyota Alphard has been sold')), 'sold FAQ uses real count');
 ok(!/\d+(\.\d+)?%/.test(JSON.stringify(c)), 'no percentages / rates anywhere in the copy');
-const bc = hubCopy(toyota);
+const bc = hubCopy(toyota, undefined, 'en');
 ok(bc.faqs.some((q) => q.a.startsWith('Alphard (3), Harrier (1)')), 'brand FAQ lists models with counts');
 eq(hubCrumbs(toyota, alphard).map((x) => x.path), ['/', '/used-cars', '/used-cars/toyota', '/used-cars/toyota/alphard'], 'breadcrumb trail');
 
@@ -87,12 +87,14 @@ eq(ya.byYear[1], { year: 2024, count: 2, minPrice: 274000, maxPrice: 287000, min
 eq(yearLine(ya.byYear[1]), '2024: RM 274,000 to RM 287,000 (2 cars, 3,000 to 5,500 km)', 'year line');
 eq(yearLine(ya.byYear[0]), '2025: RM 295,000 (1 car, 1,819 km)', 'single-car year line');
 eq(ya.conditions, { recon: 3, used: 1 }, 'conditions from live cars only');
-const yc = hubCopy(findHub(yr, 'toyota').brand, ya);
+const yc = hubCopy(findHub(yr, 'toyota').brand, ya, 'en');
 ok(yc.faqs.some((f) => f.a.startsWith('Asking prices on Drevo right now: 2025: RM 295,000')), 'by-year FAQ quotes real rows');
 ok(yc.faqs.some((f) => f.a.startsWith('Of the 4 listed, 3 recon, 1 used')), 'condition FAQ counts');
-ok(!hubCopy(toyota, alphard).faqs.some((f) => /recon or used/.test(f.q)), 'no condition FAQ when no seller set one');
+ok(!hubCopy(toyota, alphard, 'en').faqs.some((f) => /recon or used/.test(f.q)), 'no condition FAQ when no seller set one');
 ok(yc.title.startsWith('Used & Recon Toyota Alphard for Sale in Malaysia'), 'title says Recon when a live car is recon');
-ok(!/Recon/.test(hubCopy(toyota, alphard).title), 'no Recon in title without a recon car');
+ok(!/Recon/.test(hubCopy(toyota, alphard, 'en').title), 'no Recon in title without a recon car');
 
 console.log(`modelHubs: ${pass} passed, ${fails.length} failed`);
 if (fails.length) { console.log(fails.map((x) => `  FAIL ${x}`).join('\n')); process.exit(1); }
+
+{ const m = hubCopy(toyota, alphard); ok(/Terpakai.*Dijual di Malaysia \| Drevo$/.test(m.title), 'Malay title: ' + m.title); ok(m.faqs.every((f) => !/ the | are listed /.test(f.a)), 'Malay faqs have no English'); }

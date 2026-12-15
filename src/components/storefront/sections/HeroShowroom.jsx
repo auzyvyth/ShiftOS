@@ -8,6 +8,7 @@
 // name. Nothing here claims a check, a rating or a year count: the bar shows only counts we hold.
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { ArrowRight, Search } from "lucide-react";
 import { PRICE_STEPS } from "@/components/PriceDrumPicker";
 import { cdnImg } from "../../../utils/img";
@@ -23,6 +24,7 @@ export const splitTitle = (title) => {
 };
 
 export default function HeroShowroom({ tenant, siteName, carsBase, stock, soldCount }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const rows = useDealerStock(tenant?.id);
   const [photo, setPhoto] = useState(null);
@@ -112,33 +114,33 @@ export default function HeroShowroom({ tenant, siteName, carsBase, stock, soldCo
           <h1 className="hsr-title">{head}{tail && <> <span className="hsr-tail">{tail}</span></>}</h1>
           {line && <p className="hsr-line">{line}</p>}
           {hasStock ? (
-            <form className="hsr-card" onSubmit={go} role="search" aria-label="Find your next vehicle">
+            <form className="hsr-card" onSubmit={go} role="search" aria-label={t("sf.hero.find")}>
               <div className="hsr-card-head">
-                <h2 className="hsr-card-title"><Search size={20} /> Find your next vehicle</h2>
-                <Link to={carsBase} className="hsr-all">View all vehicles <ArrowRight size={13} /></Link>
+                <h2 className="hsr-card-title"><Search size={20} /> {t("sf.hero.find")}</h2>
+                <Link to={carsBase} className="hsr-all">{t("sf.hero.viewAll")} <ArrowRight size={13} /></Link>
               </div>
               <div className="hsr-form">
-                <select className="hsr-sel" aria-label="Make" value={brand} onChange={(e) => { setBrand(e.target.value); setModel(""); }}>
-                  <option value="">Any make</option>
+                <select className="hsr-sel" aria-label={t("sf.hero.make")} value={brand} onChange={(e) => { setBrand(e.target.value); setModel(""); }}>
+                  <option value="">{t("sf.hero.anyMake")}</option>
                   {brands.map((b) => <option key={b.name} value={b.name}>{b.name} ({b.count})</option>)}
                 </select>
-                <select className="hsr-sel" aria-label="Model" value={model} disabled={!brand} onChange={(e) => setModel(e.target.value)}>
-                  <option value="">{brand ? "Any model" : "Pick a make first"}</option>
+                <select className="hsr-sel" aria-label={t("sf.hero.model")} value={model} disabled={!brand} onChange={(e) => setModel(e.target.value)}>
+                  <option value="">{brand ? t("sf.hero.anyModel") : t("sf.hero.pickMake")}</option>
                   {models.map((m) => <option key={m} value={m}>{m}</option>)}
                 </select>
-                <select className="hsr-sel" aria-label="Max price" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)}>
-                  <option value="">Any price</option>
-                  {prices.map((p) => <option key={p.value} value={p.value}>Up to {p.label}</option>)}
+                <select className="hsr-sel" aria-label={t("sf.hero.maxPrice")} value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)}>
+                  <option value="">{t("sf.hero.anyPrice")}</option>
+                  {prices.map((p) => <option key={p.value} value={p.value}>{t("sf.hero.upTo", { price: p.label })}</option>)}
                 </select>
-                <select className="hsr-sel" aria-label="Body type" value={body} onChange={(e) => setBody(e.target.value)}>
-                  <option value="">Any type</option>
+                <select className="hsr-sel" aria-label={t("sf.hero.body")} value={body} onChange={(e) => setBody(e.target.value)}>
+                  <option value="">{t("sf.hero.anyType")}</option>
                   {bodies.map((b) => <option key={b.name} value={b.name}>{b.name} ({b.count})</option>)}
                 </select>
-                <button type="submit" className="hsr-go"><Search size={18} /> Search vehicles</button>
+                <button type="submit" className="hsr-go"><Search size={18} /> {t("sf.hero.search")}</button>
               </div>
             </form>
           ) : (
-            <Link to={carsBase} className="hsr-go" style={{ display: "inline-flex" }}>Browse our cars <ArrowRight size={16} /></Link>
+            <Link to={carsBase} className="hsr-go" style={{ display: "inline-flex" }}>{t("sf.hero.browse")} <ArrowRight size={16} /></Link>
           )}
         </div>
       </div>

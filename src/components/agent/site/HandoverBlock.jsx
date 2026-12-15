@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, X, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -12,16 +13,18 @@ import { soldMonthLabel } from '../../../utils/agentTrust';
 // The big number is MEASURED (cars marked sold on Drevo), never typed: a seller can claim a
 // ranking (labelled), but a count on the page is ours.
 export default function HandoverBlock({ items, photos, soldCount, firstName }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
   const [open, setOpen] = useState(null);
   const list = items || [];
   const pics = photos || [];
   if (!list.length && !pics.length) return null;
   return (
-    <section className="ps hb" id="ap-handover" aria-label="Handover day">
+    <section className="ps hb" id="ap-handover" aria-label={t('ap.hand.aria')}>
       <div className="ps-head">
         <div>
-          <p className="hb-eb">Handover day</p>
-          <h2>What you get <span>on the day</span></h2>
+          <p className="hb-eb">{t('ap.hand.aria')}</p>
+          <h2>{t('ap.hand.h')} <span>{t('ap.hand.hSpan')}</span></h2>
         </div>
       </div>
       {list.length > 0 && (
@@ -38,20 +41,20 @@ export default function HandoverBlock({ items, photos, soldCount, firstName }) {
         <>
           <div className="hb-count">
             {soldCount > 0 ? (
-              <><b>{soldCount}</b><p>{soldCount === 1 ? 'car' : 'cars'} sold by {firstName} through Drevo. Some of {firstName}'s handovers: tap a photo to see it bigger.</p></>
+              <><b>{soldCount}</b><p>{t('ap.hand.sold', { count: soldCount, name: firstName })}</p></>
             ) : (
-              <p>Some of {firstName}'s handovers. Tap a photo to see it bigger.</p>
+              <p>{t('ap.hand.some', { name: firstName })}</p>
             )}
           </div>
           <div className="hb-wall" role="list">
             {pics.map((p, i) => (
-              <button key={p.id} type="button" role="listitem" className="hb-ph" onClick={() => setOpen(i)} aria-label={`${p.car_name}, ${soldMonthLabel(p.delivered_month)}`}>
+              <button key={p.id} type="button" role="listitem" className="hb-ph" onClick={() => setOpen(i)} aria-label={`${p.car_name}, ${soldMonthLabel(p.delivered_month, lang)}`}>
                 <img src={cdnImg(p.photo_url, 420, 72)} alt="" loading="lazy" />
-                <span>{p.car_name}<small>{soldMonthLabel(p.delivered_month)}</small></span>
+                <span>{p.car_name}<small>{soldMonthLabel(p.delivered_month, lang)}</small></span>
               </button>
             ))}
           </div>
-          <p className="ps-fine">Photos shared by {firstName} with each buyer's permission.</p>
+          <p className="ps-fine">{t('ap.hand.fine', { name: firstName })}</p>
         </>
       )}
       {open != null && <Viewer pics={pics} at={open} onAt={setOpen} onClose={() => setOpen(null)} />}
@@ -61,6 +64,7 @@ export default function HandoverBlock({ items, photos, soldCount, firstName }) {
 }
 
 function Viewer({ pics, at, onAt, onClose }) {
+  const { t, i18n } = useTranslation();
   useModalHistory(true, onClose);
   useEffect(() => {
     const was = document.body.style.overflow;
@@ -76,13 +80,13 @@ function Viewer({ pics, at, onAt, onClose }) {
   if (!p) return null;
   return createPortal(
     <div className="hb-view" role="dialog" aria-modal="true" aria-label={p.car_name} onClick={onClose}>
-      <button type="button" className="hb-x" aria-label="Close" onClick={onClose}><X size={20} /></button>
+      <button type="button" className="hb-x" aria-label={t('ap.close')} onClick={onClose}><X size={20} /></button>
       <figure onClick={(e) => e.stopPropagation()}>
         <img src={cdnImg(p.photo_url, 1400, 80)} alt={`${p.car_name} handover`} />
-        <figcaption>{p.car_name} · {soldMonthLabel(p.delivered_month)}{p.caption ? ` · ${p.caption}` : ''}</figcaption>
+        <figcaption>{p.car_name} · {soldMonthLabel(p.delivered_month, i18n.language)}{p.caption ? ` · ${p.caption}` : ''}</figcaption>
       </figure>
-      {at > 0 && <button type="button" className="hb-nav hb-prev" aria-label="Previous photo" onClick={(e) => { e.stopPropagation(); onAt(at - 1); }}><ChevronLeft size={22} /></button>}
-      {at < pics.length - 1 && <button type="button" className="hb-nav hb-next" aria-label="Next photo" onClick={(e) => { e.stopPropagation(); onAt(at + 1); }}><ChevronRight size={22} /></button>}
+      {at > 0 && <button type="button" className="hb-nav hb-prev" aria-label={t('ap.prevPhoto')} onClick={(e) => { e.stopPropagation(); onAt(at - 1); }}><ChevronLeft size={22} /></button>}
+      {at < pics.length - 1 && <button type="button" className="hb-nav hb-next" aria-label={t('ap.nextPhoto')} onClick={(e) => { e.stopPropagation(); onAt(at + 1); }}><ChevronRight size={22} /></button>}
     </div>,
     document.body,
   );
