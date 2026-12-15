@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Check, MapPin } from 'lucide-react';
 import PhoneInput from '../../ui/PhoneInput';
 import { isValidMyPhone } from '../../../lib/phone';
@@ -17,21 +18,24 @@ import { prefetchBookingSlots } from '../../BookingCalendar';
 // (Settings > Availability, get_booking_slots), the same as the car page: days off and taken slots are
 // never offered (rules: src/utils/pageBooking.js).
 export const PURPOSES = [
-  { key: 'test_drive', label: 'Test drive' },
-  { key: 'price', label: 'Price and financing' },
-  { key: 'trade_in', label: 'Trade-in valuation' },
+  { key: 'test_drive', label: 'Test drive', i18n: 'apb.pTest' },
+  { key: 'price', label: 'Price and financing', i18n: 'apb.pPrice' },
+  { key: 'trade_in', label: 'Trade-in valuation', i18n: 'apb.pTrade' },
 ];
-const dayParts = (ymd) => {
+const dayParts = (ymd, lang = 'en') => {
+  const loc = lang === 'ms' ? 'ms-MY' : 'en-GB';
   const d = new Date(`${ymd}T00:00:00Z`);
   return {
     day: d.getUTCDate(),
-    mon: d.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }),
-    wd: d.toLocaleString('en-GB', { weekday: 'long', timeZone: 'UTC' }),
+    mon: d.toLocaleString(loc, { month: 'short', timeZone: 'UTC' }),
+    wd: d.toLocaleString(loc, { weekday: 'long', timeZone: 'UTC' }),
     yr: d.getUTCFullYear(),
   };
 };
 
 export default function BookBlock({ cars, firstName, slug, place, avatar }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language === 'en' ? 'en' : 'ms';
   const today = malaysiaDate();
   const options = useMemo(() => (cars || [])
     .filter((c) => c.status === 'available' && c.dealer_id)
@@ -56,18 +60,19 @@ export default function BookBlock({ cars, firstName, slug, place, avatar }) {
   const set = (patch) => { setF((x) => ({ ...x, ...patch })); setErrs({}); if (state === 'failed') setState('idle'); };
   const car = options.find((o) => o.id === f.carId) || options[0];
   const purpose = PURPOSES.find((p) => p.key === f.purpose);
+  const purposeLabel = t(purpose.i18n);
   const days = cal ? bookDays(cal.rule, today, cal.booked) : [];
   const day = days.includes(f.date) ? f.date : days[0] || '';
   const times = cal && day ? daySlots(cal.rule, day, cal.booked) : [];
-  const dp = dayParts(day || today);
+  const dp = dayParts(day || today, lang);
 
   const check = () => {
     const e = {};
-    if (!f.name.trim()) e.name = 'Type your name.';
-    if (!isValidMyPhone(f.phone)) e.phone = 'Type a Malaysian phone number.';
-    if (!day) e.date = 'Pick a day.';
-    if (!f.time || !times.includes(f.time)) e.time = 'Pick a time.';
-    if (!ok.come || !ok.wa) e.consent = 'Tick both boxes to send it.';
+    if (!f.name.trim()) e.name = t('apb.eName');
+    if (!isValidMyPhone(f.phone)) e.phone = t('apb.ePhone');
+    if (!day) e.date = t('apb.eDay');
+    if (!f.time || !times.includes(f.time)) e.time = t('apb.eTime');
+    if (!ok.come || !ok.wa) e.consent = t('apb.eConsent');
     return e;
   };
 
@@ -85,60 +90,60 @@ export default function BookBlock({ cars, firstName, slug, place, avatar }) {
         body: JSON.stringify({
           carId: car.id, dealerId: car.dealerId, name: f.name.trim(), phone: f.phone,
           appointmentDate: at.toISOString(),
-          notes: `${purpose.label}. Booked from ${firstName}'s page.`,
+          notes: `${purposeLabel}. ${t('apb.notes', { name: firstName })}`,
           refSlug: slug || null,
         }),
       });
       if (res.ok) { setState('sent'); return; }
       const data = await res.json().catch(() => ({}));
-      setFailText(res.status === 429 ? 'Too many bookings from here. Wait a minute and try again.'
-        : data?.error === 'Invalid phone number' ? 'That phone number does not look right.'
-          : data?.error === 'Invalid appointment date' ? 'That time has passed. Pick another.'
-            : `Not sent. Check your connection and try again, or WhatsApp ${firstName}.`);
+      setFailText(res.status === 429 ? t('apb.fTooMany')
+        : data?.error === 'Invalid phone number' ? t('apb.fPhone')
+          : data?.error === 'Invalid appointment date' ? t('apb.fPast')
+            : t('apb.fNet', { name: firstName }));
       setState('failed');
     } catch {
-      setFailText(`Not sent. Check your connection and try again, or WhatsApp ${firstName}.`);
+      setFailText(t('apb.fNet', { name: firstName }));
       setState('failed');
     }
   };
 
   const sent = state === 'sent';
   return (
-    <section className="ps bk" id="ap-book" aria-label="Book a visit">
+    <section className="ps bk" id="ap-book" aria-label={t("apb.title")}>
       <div className="ps-head">
         <div>
-          <h2>Book <span>a visit</span></h2>
-          <p>Pick a day, a time and what you want to do. {firstName} confirms it on WhatsApp.</p>
+          <h2>{t('apb.h')} <span>{t('apb.hSpan')}</span></h2>
+          <p>{t('apb.sub', { name: firstName })}</p>
         </div>
       </div>
       <div className="bk-grid">
         {!sent && (
           <div className="bk-form">
-            <label className="bk-f"><span>Your name</span>
-              <input value={f.name} maxLength={100} autoComplete="name" placeholder="e.g. Hafiz" onChange={(e) => set({ name: e.target.value })} aria-invalid={!!errs.name} />
+            <label className="bk-f"><span>{t('apb.name')}</span>
+              <input value={f.name} maxLength={100} autoComplete="name" placeholder={t("apb.egName")} onChange={(e) => set({ name: e.target.value })} aria-invalid={!!errs.name} />
               {errs.name && <em>{errs.name}</em>}
             </label>
-            <label className="bk-f"><span>Phone</span>
-              <PhoneInput value={f.phone} onChange={(v) => set({ phone: v })} className="bk-phone" inputStyle={{ fontSize: 16 }} aria-label="Phone number" />
+            <label className="bk-f"><span>{t('apb.phone')}</span>
+              <PhoneInput value={f.phone} onChange={(v) => set({ phone: v })} className="bk-phone" inputStyle={{ fontSize: 16 }} aria-label={t("apb.phoneNo")} />
               {errs.phone && <em>{errs.phone}</em>}
             </label>
             <div className="bk-two">
-              <label className="bk-f"><span>Car</span>
+              <label className="bk-f"><span>{t('apb.car')}</span>
                 <select value={car.id} onChange={(e) => set({ carId: e.target.value, time: '' })}>
                   {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
                 </select>
               </label>
             </div>
-            <div className="bk-f"><span id="bk-day-l">Day</span>
-              {!cal ? <p className="bk-wait">Loading {firstName}'s free days...</p> : days.length === 0 ? (
-                <p className="bk-wait">No free times in the next three weeks. WhatsApp {firstName} to arrange one.</p>
+            <div className="bk-f"><span id="bk-day-l">{t("apb.day")}</span>
+              {!cal ? <p className="bk-wait">{t('apb.loadDays', { name: firstName })}</p> : days.length === 0 ? (
+                <p className="bk-wait">{t('apb.noTimes', { name: firstName })}</p>
               ) : (
                 <div className="bk-days" role="radiogroup" aria-labelledby="bk-day-l">
                   {days.map((d) => {
                     const x = dayParts(d);
                     return (
                       <button key={d} type="button" role="radio" aria-checked={d === day} onClick={() => set({ date: d, time: '' })}>
-                        <small>{d === today ? 'Today' : x.wd.slice(0, 3)}</small><b>{x.day}</b><small>{x.mon}</small>
+                        <small>{d === today ? t('apb.today') : x.wd.slice(0, 3)}</small><b>{x.day}</b><small>{x.mon}</small>
                       </button>
                     );
                   })}
@@ -146,25 +151,25 @@ export default function BookBlock({ cars, firstName, slug, place, avatar }) {
               )}
               {errs.date && <em>{errs.date}</em>}
             </div>
-            <div className="bk-f"><span id="bk-time-l">Time</span>
+            <div className="bk-f"><span id="bk-time-l">{t("apb.time")}</span>
               <div className="bk-chips" role="radiogroup" aria-labelledby="bk-time-l">
-                {times.map((t) => (
-                  <button key={t} type="button" role="radio" aria-checked={f.time === t} onClick={() => set({ time: t })}>{slotLabel(t)}</button>
+                {times.map((tm) => (
+                  <button key={tm} type="button" role="radio" aria-checked={f.time === tm} onClick={() => set({ time: tm })}>{slotLabel(tm)}</button>
                 ))}
               </div>
               {errs.time && <em>{errs.time}</em>}
             </div>
-            <div className="bk-f"><span id="bk-why-l">What for</span>
+            <div className="bk-f"><span id="bk-why-l">{t("apb.why")}</span>
               <div className="bk-chips" role="radiogroup" aria-labelledby="bk-why-l">
-                {PURPOSES.map((p) => <button key={p.key} type="button" role="radio" aria-checked={f.purpose === p.key} onClick={() => set({ purpose: p.key })}>{p.label}</button>)}
+                {PURPOSES.map((p) => <button key={p.key} type="button" role="radio" aria-checked={f.purpose === p.key} onClick={() => set({ purpose: p.key })}>{t(p.i18n)}</button>)}
               </div>
             </div>
             <div className="bk-ok">
               <button type="button" role="checkbox" aria-checked={ok.come} onClick={() => { setOk((o) => ({ ...o, come: !o.come })); setErrs({}); }}>
-                <i>{ok.come && <Check size={12} strokeWidth={3} />}</i>I will come at this time, or tell {firstName} if I cannot.
+                <i>{ok.come && <Check size={12} strokeWidth={3} />}</i>{t('apb.okCome', { name: firstName })}
               </button>
               <button type="button" role="checkbox" aria-checked={ok.wa} onClick={() => { setOk((o) => ({ ...o, wa: !o.wa })); setErrs({}); }}>
-                <i>{ok.wa && <Check size={12} strokeWidth={3} />}</i>{firstName} may send me a WhatsApp to confirm.
+                <i>{ok.wa && <Check size={12} strokeWidth={3} />}</i>{t('apb.okWa', { name: firstName })}
               </button>
               {errs.consent && <em>{errs.consent}</em>}
             </div>
@@ -172,26 +177,26 @@ export default function BookBlock({ cars, firstName, slug, place, avatar }) {
         )}
         <div className={`bk-pass${sent ? ' bk-pass--sent' : ''}`} aria-live="polite">
           <div className="bk-top">
-            <div><b>Visit pass</b><small>{sent ? `Sent. Waiting for ${firstName} to confirm` : 'Preview'}</small></div>
+            <div><b>{t('apb.pass')}</b><small>{sent ? t('apb.sentWait', { name: firstName }) : t('apb.preview')}</small></div>
             {avatar && <img src={avatar} alt="" />}
           </div>
           <div className="bk-when">
             <div className="bk-tile"><b>{dp.day}</b><small>{dp.mon}</small></div>
-            <div><b>{dp.wd}</b><small>{f.time ? `${slotLabel(f.time)}, ${dp.yr}` : 'Pick a time'}</small></div>
+            <div><b>{dp.wd}</b><small>{f.time ? `${slotLabel(f.time)}, ${dp.yr}` : t('apb.eTime')}</small></div>
           </div>
           <dl className="bk-rows">
-            <div><dt>Name</dt><dd>{f.name.trim() || 'Your name'}</dd></div>
-            <div><dt>Car</dt><dd>{car.label}</dd></div>
-            <div><dt>For</dt><dd>{purpose.label}</dd></div>
-            {place && <div><dt>Where</dt><dd><MapPin size={12} style={{ verticalAlign: -1, marginRight: 4 }} />{place}</dd></div>}
+            <div><dt>{t('apb.rName')}</dt><dd>{f.name.trim() || t('apb.name')}</dd></div>
+            <div><dt>{t('apb.car')}</dt><dd>{car.label}</dd></div>
+            <div><dt>{t('apb.rFor')}</dt><dd>{purposeLabel}</dd></div>
+            {place && <div><dt>{t('apb.where')}</dt><dd><MapPin size={12} style={{ verticalAlign: -1, marginRight: 4 }} />{place}</dd></div>}
           </dl>
           {!sent && (
             <button type="button" className="bk-send" onClick={send} disabled={state === 'sending'}>
-              {state === 'sending' ? 'Sending...' : `Send to ${firstName}`}
+              {state === 'sending' ? t('apb.sending') : t('apb.send', { name: firstName })}
             </button>
           )}
           {state === 'failed' && <p className="bk-fail" role="alert">{failText}</p>}
-          <p className="bk-fine">{sent ? `${firstName} will WhatsApp you to confirm the time. It is not fixed until then.` : 'The time is confirmed by WhatsApp.'}</p>
+          <p className="bk-fine">{sent ? t('apb.fineSent', { name: firstName }) : t('apb.fine')}</p>
         </div>
       </div>
       <BookStyle />

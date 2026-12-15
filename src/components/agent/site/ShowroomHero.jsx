@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import React, { useEffect, useState } from 'react';
 import { Share2, Check, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
 import { cdnImg } from '../../../utils/img';
@@ -17,10 +18,11 @@ import { carSizeK } from '../../../utils/carSize';
 // (the old trust bar below repeated reply time + cars sold, and the Verified tile repeated the badge).
 
 // "Usually replies within 15 minutes" (replyTimeLabel) -> "15 min" for the strip. Same buckets, shorter words.
-const REPLY_SHORT = [['5 minutes', '5 min'], ['15 minutes', '15 min'], ['an hour', '1 hour'], ['a few hours', 'Few hours'], ['a day', '1 day']];
+const REPLY_SHORT = [['within 5 minutes', '5 min'], ['within 15 minutes', '15 min'], ['within an hour', '1 hour'], ['within a few hours', 'Few hours'], ['within a day', '1 day'],
+  ['dalam 5 minit', '5 min'], ['dalam 15 minit', '15 min'], ['dalam sejam', '1 jam'], ['dalam beberapa jam', 'Beberapa jam'], ['dalam sehari', '1 hari']];
 function replyShort(label) {
   // Match the whole "within ..." phrase: "15 minutes" also ends in "5 minutes".
-  const hit = label && REPLY_SHORT.find(([k]) => label.endsWith(`within ${k}`));
+  const hit = label && REPLY_SHORT.find(([k]) => label.endsWith(k));
   return hit ? hit[1] : null;
 }
 const pad2 = (x) => String(x).padStart(2, '0');
@@ -230,6 +232,8 @@ const CSS = `
 `;
 
 export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon, firstName, sellerKind, isVerified, soldCount, forSale, reviews, replyLabel, place, socials, socialIcons, types, pickedType, onPickType, shareCopied, onShare }) {
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language === 'en' ? 'en' : 'ms';
   const list = cars || [];
   const [idx, setIdx] = useState(0);
   useEffect(() => { setIdx(0); }, [list.map((c) => c.id).join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -244,7 +248,7 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
   // The chip under the model = the engine + economy from the spec sheet, never a slogan.
   const sp = cheapest?.specs || {};
   const line = [sp.engine, sp.fuel_kml ? `${sp.fuel_kml} km/l` : null].filter(Boolean).join(' · ');
-  const facts = cheapest ? modelFacts(sp).slice(0, 3).map((f) => (f.label.length > 10 ? { ...f, label: 'power' } : f)) : [];
+  const facts = cheapest ? modelFacts(sp, lang).slice(0, 3).map((f) => (f.label.length > 10 ? { ...f, label: lang === 'ms' ? 'kuasa' : 'power' } : f)) : [];
   const step = (d) => setIdx((i) => (((i + d) % n) + n) % n);
   const role = profile.job_title || sellerKind;
   const hasRating = reviews && reviews.count > 0;
@@ -252,10 +256,10 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
   // Measured only, and only what exists: a new seller sees "For sale" alone until the rest is earned
   // (reply time after 5 answered chats, cars sold after a closed deal on Drevo, rating after a review).
   const tiles = [
-    { k: 'fs', v: forSale, l: 'For sale', t: 'Cars on this page right now' },
-    reply && { k: 'rp', v: reply, l: 'Reply time', t: 'Measured on chat' },
-    soldCount > 0 && { k: 'sd', v: soldCount, l: soldCount === 1 ? 'Car sold' : 'Cars sold', t: 'Counted from closed deals on Drevo' },
-    hasRating && { k: 'rv', v: <>{reviews.avg.toFixed(1)}<i>/5</i></>, l: `${reviews.count} ${reviews.count === 1 ? 'review' : 'reviews'}`, t: 'From buyer reviews' },
+    { k: 'fs', v: forSale, l: t('apx.forSale'), t: t('apx.forSaleT') },
+    reply && { k: 'rp', v: reply, l: t('apx.replyTime'), t: t('apx.measured') },
+    soldCount > 0 && { k: 'sd', v: soldCount, l: t('apx.carsSold', { count: soldCount }), t: t('apx.soldT') },
+    hasRating && { k: 'rv', v: <>{reviews.avg.toFixed(1)}<i>/5</i></>, l: t('apx.nReviews', { count: reviews.count }), t: t('apx.reviewsT') },
   ].filter(Boolean);
   const soc = Array.isArray(socials) ? socials.filter((so) => socialIcons?.[so.key]) : [];
 
@@ -293,7 +297,7 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
                 {profile.full_name}
                 {/* Only is_verified (granted by a person after an ID check) may say "verified" on a public page. */}
                 {isVerified && (
-                  <svg viewBox="0 0 24 24" role="img" aria-label="Verified by Drevo"><circle cx="12" cy="12" r="11" fill="#fff" /><path d="M7.3 12.4l3.1 3.1 6.3-6.6" stroke="#0a0a0b" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  <svg viewBox="0 0 24 24" role="img" aria-label={t("apx.verifiedBy")}><circle cx="12" cy="12" r="11" fill="#fff" /><path d="M7.3 12.4l3.1 3.1 6.3-6.6" stroke="#0a0a0b" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 )}
               </h1>
               {role && <p className="sr-role">{role}</p>}
@@ -305,12 +309,12 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
             </div>
           </div>
           <div className="sr-tiles sh">
-            {tiles.map((t) => <div key={t.k} className="sr-tile" title={t.t}><b>{t.v}</b><small>{t.l}</small></div>)}
+            {tiles.map((tl) => <div key={tl.k} className="sr-tile" title={tl.t}><b>{tl.v}</b><small>{tl.l}</small></div>)}
           </div>
           {place && <div className="sr-meta"><span><MapPin />{place}</span></div>}
           <div className="sr-cta">
             {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{waIcon}<span>WhatsApp {firstName}</span></a>}
-            <button type="button" className="sr-save sh" onClick={onShare} aria-label="Share this page">{shareCopied ? <Check size={18} /> : <Share2 size={18} />}<span className="sr-sl">{shareCopied ? 'Copied' : 'Share'}</span></button>
+            <button type="button" className="sr-save sh" onClick={onShare} aria-label={t('apx.sharePage')}>{shareCopied ? <Check size={18} /> : <Share2 size={18} />}<span className="sr-sl">{shareCopied ? t('apx.copied') : t('apx.share')}</span></button>
           </div>
         </div>
         {car && (
@@ -321,7 +325,7 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
               <b ref={modelRef} className={String(car.model || '').length > 9 ? 'long' : undefined}>{car.model}</b>
               {line && <em className="sh">{line}</em>}
             </div>
-            {n > 1 && <span className="sr-count" aria-label={`Model ${at + 1} of ${n}`}><b>{pad2(at + 1)}</b> / {pad2(n)}</span>}
+            {n > 1 && <span className="sr-count" aria-label={t("apx.modelN", { n: at + 1, total: n })}><b>{pad2(at + 1)}</b> / {pad2(n)}</span>}
             <div className="sr-floor" aria-hidden="true" />
             {/* The photo is cropped to the car's own outline (the same box the Car ring uses), so the box's front edge and
                 tyre line ARE the car's: the insets put them exactly where the design wants them. */}
@@ -330,20 +334,20 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
             {n > 1 && (
               <>
                 <div className="sr-seg">{list.map((c, i) => <button key={c.id} type="button" aria-label={`${c.brand} ${c.model}`} aria-current={i === at} onClick={() => setIdx(i)} />)}</div>
-                <button type="button" className="sr-arrow p sh" onClick={() => step(-1)} aria-label="Previous model"><ChevronLeft size={22} /></button>
-                <button type="button" className="sr-arrow n" onClick={() => step(1)} aria-label="Next model"><ChevronRight size={22} /></button>
+                <button type="button" className="sr-arrow p sh" onClick={() => step(-1)} aria-label={t("apx.prevModel")}><ChevronLeft size={22} /></button>
+                <button type="button" className="sr-arrow n" onClick={() => step(1)} aria-label={t("apx.nextModel")}><ChevronRight size={22} /></button>
               </>
             )}
             {/* Always drawn (hidden when there is no price) so the slot keeps its height and nothing below it jumps. */}
-            <div className="sr-price" key={`p${car.id}`} aria-hidden={price > 0 ? undefined : 'true'} style={price > 0 ? undefined : { visibility: 'hidden' }}><small>From</small><b>{price > 0 ? formatRm(price) : 'RM 0'}</b></div>
+            <div className="sr-price" key={`p${car.id}`} aria-hidden={price > 0 ? undefined : 'true'} style={price > 0 ? undefined : { visibility: 'hidden' }}><small>{t('apx.from')}</small><b>{price > 0 ? formatRm(price) : 'RM 0'}</b></div>
             {facts.length > 0 && <div className="sr-facts">{facts.map((f) => <div key={f.label}><b>{f.value}</b><span>{f.label}</span></div>)}</div>}
           </div>
         )}
       </div>
       {types.length > 1 && (
-        <div className="sr-tabs" role="group" aria-label="Body type">
-          <button type="button" aria-pressed={!pickedType} onClick={() => onPickType('')}>All vehicles <em>{forSale}</em></button>
-          {types.map(([t, c]) => <button key={t} type="button" aria-pressed={pickedType === t} onClick={() => onPickType(t)}>{t} <em>{c}</em></button>)}
+        <div className="sr-tabs" role="group" aria-label={t("apx.bodyType")}>
+          <button type="button" aria-pressed={!pickedType} onClick={() => onPickType('')}>{t('apx.allVehicles')} <em>{forSale}</em></button>
+          {types.map(([ty, c]) => <button key={ty} type="button" aria-pressed={pickedType === ty} onClick={() => onPickType(ty)}>{ty} <em>{c}</em></button>)}
         </div>
       )}
       </div>
