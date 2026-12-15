@@ -103,12 +103,12 @@ export function agentSeoIssues(p) {
   const issues = [];
   const name = clean(p?.full_name);
   const bio = clean(p?.bio);
-  if (!name) issues.push({ key: "name", text: "Add your name. Without it Google shows your username instead." });
-  else if (name === name.toLowerCase() && /[a-z]/.test(name)) issues.push({ key: "name", text: "Your name is all lowercase. Capitalise it the way you write it, e.g. \"Ali Hassan\"." });
-  else if (name === name.toUpperCase() && /[A-Z]{3}/.test(name)) issues.push({ key: "name", text: "Your name is in capitals, which reads like shouting in a search result. Write it as \"Ali Hassan\"." });
+  if (!name) issues.push({ key: "name", kind: "missing", text: "Add your name. Without it Google shows your username instead." });
+  else if (name === name.toLowerCase() && /[a-z]/.test(name)) issues.push({ key: "name", kind: "lower", text: "Your name is all lowercase. Capitalise it the way you write it, e.g. \"Ali Hassan\"." });
+  else if (name === name.toUpperCase() && /[A-Z]{3}/.test(name)) issues.push({ key: "name", kind: "caps", text: "Your name is in capitals, which reads like shouting in a search result. Write it as \"Ali Hassan\"." });
   if (!clean(p?.nickname)) issues.push({ key: "nickname", text: "Add your social media name (the one you use on TikTok or Facebook). Buyers who know you by it can then find your page." });
-  if (!bio) issues.push({ key: "bio", text: "Add a bio. It is the grey text under your name on Google, and the words in it are what buyers search for (car models, area)." });
-  else if (bio.length > DESC_LIMIT) issues.push({ key: "bio", text: `Google shows about the first ${DESC_LIMIT} characters of your bio. Put the cars you sell and your area first.` });
+  if (!bio) issues.push({ key: "bio", kind: "missing", text: "Add a bio. It is the grey text under your name on Google, and the words in it are what buyers search for (car models, area)." });
+  else if (bio.length > DESC_LIMIT) issues.push({ key: "bio", kind: "long", text: `Google shows about the first ${DESC_LIMIT} characters of your bio. Put the cars you sell and your area first.` });
   if (!agentLocation(p)) issues.push({ key: "location", text: "Add your city and state (Contact & Location). Buyers search \"car agent <area>\"." });
   else if (agentPageTitle(p).length > TITLE_LIMIT) issues.push({ key: "title", text: "Your title is long enough that Google will cut the end off. A shorter city name helps, e.g. \"Kuala Lumpur\" instead of \"Wilayah Persekutuan Kuala Lumpur\"." });
   return issues;

@@ -7358,5 +7358,53 @@
     "held_one": "1 more model has to wait: a page holds up to {{max}} offers.",
     "held_other": "{{count}} more models have to wait: a page holds up to {{max}} offers.",
     "scrollMore": "Scroll down for more"
+  },
+  "seo2": {
+    "h": "Get found on Google",
+    "intro": "When someone searches for you, Google shows your page as a blue title, grey text under it, and your name. Each step below opens the exact box to fill in.",
+    "go": {
+      "profile": "Open Public Profile and show me the box",
+      "contact": "Open Contact & Location and show me the box"
+    },
+    "nameMissing": {
+      "t": "Your name is empty",
+      "w": "Google shows the name as the first words of your result. With no name it shows your username.",
+      "d": "Type your full name the way buyers know you, e.g. Ali Hassan."
+    },
+    "nameLower": {
+      "t": "Your name is all lowercase",
+      "w": "The name is the first words of your Google result, and all lowercase looks unfinished.",
+      "d": "Capitalise it the way you write it, e.g. Ali Hassan."
+    },
+    "nameCaps": {
+      "t": "Your name is all capitals",
+      "w": "Capitals read like shouting in a search result.",
+      "d": "Write it as Ali Hassan."
+    },
+    "nickname": {
+      "t": "Add your social media name",
+      "w": "This is the name you use on TikTok or Facebook. Buyers who know you by it can then find this page by searching it.",
+      "d": "Type it in the Social media name box and press its Save button."
+    },
+    "bioMissing": {
+      "t": "Write a short bio",
+      "w": "The bio is the grey text under your name on Google. Buyers search for the words in it, like car models and your area.",
+      "d": "Write 1 or 2 lines in your own words: the cars you sell and where you are."
+    },
+    "bioLong": {
+      "t": "The bio is too long for Google",
+      "w": "Google shows only about the first {{desc}} characters of the grey text and cuts the rest.",
+      "d": "Move the cars you sell and your area to the start of the bio."
+    },
+    "location": {
+      "t": "Add your city and state",
+      "w": "The place is part of your Google title, and buyers search for a car agent in their area.",
+      "d": "Fill in City and pick your State."
+    },
+    "title": {
+      "t": "Your Google title is too long",
+      "w": "The page title is the big blue line on Google. Drevo builds it from your name, business, social media name and city. It is now {{len}} characters and Google keeps about {{max}}, so the end is cut off: {{title}}",
+      "d": "The easiest fix is a shorter City, e.g. Kuala Lumpur instead of Wilayah Persekutuan Kuala Lumpur."
+    }
   }
 }

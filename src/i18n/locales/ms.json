@@ -7347,5 +7347,53 @@
     "untilLabel": "Hari terakhir tawaran (wajib)",
     "held_other": "{{count}} model lagi perlu menunggu: satu halaman boleh simpan sehingga {{max}} tawaran.",
     "scrollMore": "Skrol ke bawah"
+  },
+  "seo2": {
+    "h": "Supaya mudah dijumpai di Google",
+    "intro": "Bila orang cari nama ini, Google tunjuk halaman dengan tajuk biru, tulisan kelabu di bawahnya dan nama. Setiap langkah di bawah buka ruangan sebenar untuk diisi.",
+    "go": {
+      "profile": "Buka Profil Awam dan tunjuk ruangan",
+      "contact": "Buka Hubungi & Lokasi dan tunjuk ruangan"
+    },
+    "nameMissing": {
+      "t": "Nama belum diisi",
+      "w": "Nama ialah perkataan pertama dalam hasil Google. Tanpa nama, Google tunjuk nama pengguna.",
+      "d": "Taip nama penuh seperti yang pembeli kenal, cth. Ali Hassan."
+    },
+    "nameLower": {
+      "t": "Nama semua huruf kecil",
+      "w": "Nama ialah perkataan pertama dalam hasil Google, dan huruf kecil semua nampak tak siap.",
+      "d": "Guna huruf besar di permulaan, cth. Ali Hassan."
+    },
+    "nameCaps": {
+      "t": "Nama semua huruf besar",
+      "w": "Huruf besar semua nampak macam menjerit dalam hasil carian.",
+      "d": "Tulis macam ni: Ali Hassan."
+    },
+    "nickname": {
+      "t": "Tambah nama media sosial",
+      "w": "Ini nama yang digunakan di TikTok atau Facebook. Pembeli yang kenal nama itu boleh jumpa halaman ni bila mereka cari.",
+      "d": "Taip dalam ruangan Nama media sosial, kemudian tekan butang Simpannya."
+    },
+    "bioMissing": {
+      "t": "Tulis bio ringkas",
+      "w": "Bio ialah tulisan kelabu di bawah nama dalam Google. Pembeli cari perkataan dalam bio, macam model kereta dan kawasan.",
+      "d": "Tulis 1 atau 2 baris dengan kata-kata sendiri: kereta yang dijual dan lokasi."
+    },
+    "bioLong": {
+      "t": "Bio terlalu panjang untuk Google",
+      "w": "Google hanya tunjuk kira-kira {{desc}} huruf pertama tulisan kelabu, selebihnya dipotong.",
+      "d": "Letak kereta yang dijual dan kawasan di permulaan bio."
+    },
+    "location": {
+      "t": "Tambah bandar dan negeri",
+      "w": "Tempat ialah sebahagian daripada tajuk Google, dan pembeli cari ejen kereta di kawasan mereka.",
+      "d": "Isi Bandar dan pilih Negeri."
+    },
+    "title": {
+      "t": "Tajuk Google terlalu panjang",
+      "w": "Tajuk halaman ialah baris biru besar di Google. Drevo bina dari nama, perniagaan, nama media sosial dan bandar. Sekarang {{len}} huruf dan Google simpan kira-kira {{max}}, jadi hujungnya dipotong: {{title}}",
+      "d": "Cara paling mudah: guna nama Bandar yang lebih pendek, cth. Kuala Lumpur, bukan Wilayah Persekutuan Kuala Lumpur."
+    }
   }
 }
