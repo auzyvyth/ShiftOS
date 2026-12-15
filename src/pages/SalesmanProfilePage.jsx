@@ -1083,13 +1083,17 @@ export default function SalesmanProfilePage() {
   const nameTail = nameWords.pop() || '';
   const nameHead = nameWords.length ? `${nameWords.join(' ')} ` : '';
   const hasReviews = (reviewSummary?.count || 0) > 0;
-  // Only real numbers: Sold hides at 0, rating hides with no reviews.
+  // All three tiles always show (owner, 2026-12-14: hiding them at 0 made the page look empty).
+  // A real 0 is printed as 0; a count still loading is a dash, never a 0. With no reviews the
+  // tile says "0 Reviews", never "0.0/5", which would read as a terrible rating.
   const stats = [
     // A count that is still loading is a dash, never a 0.
     { key: 'sale', n: loading ? '–' : (lockedBrand ? shownListings : listings).length, l: t('ap.forSale') },
-    soldCount > 0 && { key: 'sold', n: soldCount, l: t('ap.sold') },
-    hasReviews && { key: 'rating', n: reviewSummary.avg.toFixed(1), suffix: '/5', l: t('ap.nReviews', { count: reviewSummary.count }) },
-  ].filter(Boolean);
+    { key: 'sold', n: loading ? '–' : soldCount, l: t('ap.sold') },
+    hasReviews
+      ? { key: 'rating', n: reviewSummary.avg.toFixed(1), suffix: '/5', l: t('ap.nReviews', { count: reviewSummary.count }) }
+      : { key: 'rating', n: loading ? '–' : 0, l: t('ap2.reviews') },
+  ];
 
   // PAGE-DARK (owner, 2026-11-29): the seller's Light | Dark switch (page_site.mode); a Lite page is never themed.
   const pageMode = cleanSite(siteLive).mode === 'dark' || profileOn ? 'dark' : 'light';
@@ -1510,7 +1514,7 @@ export default function SalesmanProfilePage() {
   });
   const siteWaUrl = pageWaUrl;
   const siteNodes = {
-    promos: <PromoBoard key="promos" site={site} firstName={firstName} hasWa={hasWa} waUrlFor={siteWaUrl} onWhatsApp={siteWa} />,
+    promos: <PromoBoard key="promos" site={site} cars={modelCars} firstName={firstName} hasWa={hasWa} waUrlFor={siteWaUrl} onWhatsApp={siteWa} />,
     models: C.ModelPicker && <C.ModelPicker key="models" cars={modelCars} site={site} firstName={firstName} hasWa={hasWa} waUrlFor={siteWaUrl} onWhatsApp={siteWa} onCalc={calcOk && !site.off.includes('calculator') ? openCalc : null} />,
     cars: <React.Fragment key="cars">{carsSec}</React.Fragment>,
     calculator: <React.Fragment key="calculator">{calcSec}</React.Fragment>,

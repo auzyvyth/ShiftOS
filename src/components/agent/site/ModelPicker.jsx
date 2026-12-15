@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { cdnImg } from '../../../utils/img';
-import { seeThroughBox } from '../../../utils/seeThrough';
-import { carSizeK } from '../../../utils/carSize';
+import StageCar, { isModelPhoto } from './StageCar';
 import { colourSwatch } from '../../../utils/newCars';
 import { pageCalc } from '../../../utils/pageCalc';
 import { modelNote, modelRm as rm } from '../../../utils/modelPick';
@@ -31,45 +30,11 @@ const carName = (c) => [c?.brand, c?.model].filter(Boolean).join(' ');
 // no saving. Big views load them straight from storage (cached for a year); the small rail and
 // shot tiles still go through cdnImg, where the resize does cut bytes. A card carrying the
 // seller's own photos keeps the resizer.
-const isModelPhoto = (u) => typeof u === 'string' && u.includes('/new-car-models/');
-// seeThroughBox reads `url + ?a=1` with CORS; the same string on the <img> lets one download serve both.
-const measured = (u) => u + (u.includes('?') ? '&' : '?') + 'a=1';
-
 function Photo({ src, alt, w, q, className, eager, raw }) {
   const [bad, setBad] = useState(false);
   useEffect(() => { setBad(false); }, [src]);
   if (!src || bad) return <span className={`cfg-nophoto ${className || ''}`} aria-hidden="true">{alt}</span>;
   return <img className={className} src={raw && isModelPhoto(src) ? src : cdnImg(src, w, q)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setBad(true)} />;
-}
-
-// STAGE-FIT (owner, 2026-11-26: "why's the HR-V so large"): a cut-out is cropped to the car's own
-// outline (seeThroughBox) and stood on the floor shadow at one size (CSS .cfg-fit), so how much empty
-// space the photo file has never changes the car's size or makes it float. A photo with a background
-// keeps the old centred look. CAR-SIZE (2026-12-08): same area, not same width (src/utils/carSize.js).
-function StageCar({ src, alt }) {
-  const [box, setBox] = useState(undefined); // undefined = checking, null = not a cut-out
-  useEffect(() => {
-    let off = false;
-    setBox(undefined);
-    seeThroughBox(src).then((b) => { if (!off) setBox(b || null); }, () => { if (!off) setBox(null); });
-    return () => { off = true; };
-  }, [src]);
-  const direct = isModelPhoto(src);
-  // While the outline is being read, the same file is already downloading (one fetch, not two in a row).
-  if (box === undefined) return <div className="cfg-car cfg-car--wait">{direct && <img src={measured(src)} alt="" crossOrigin="anonymous" decoding="async" style={{ display: 'none' }} />}</div>;
-  if (!box) return <div className="cfg-car"><Photo src={src} alt={alt} w={1280} q={80} eager raw /></div>;
-  const crop = { width: `${(100 / box.w).toFixed(3)}%`, height: `${(100 / box.h).toFixed(3)}%`, left: `${(-box.x / box.w * 100).toFixed(3)}%`, top: `${(-box.y / box.h * 100).toFixed(3)}%` };
-  return (
-    <div className="cfg-fit" style={{ '--car-ar': ((box.w * box.ar) / box.h).toFixed(4), '--car-k': carSizeK((box.w * box.ar) / box.h).toFixed(4) }}>
-      <span className="cfg-crop">
-        <img src={direct ? measured(src) : cdnImg(src, 1280, 80)} alt={alt} crossOrigin={direct ? 'anonymous' : undefined} decoding="async" style={crop} />
-      </span>
-      {/* GLOSS: the same picture mirrored under the tyres, fading out, like a showroom floor (same file, no extra download) */}
-      <span className="cfg-crop cfg-refl" aria-hidden="true">
-        <img src={direct ? measured(src) : cdnImg(src, 1280, 80)} alt="" crossOrigin={direct ? 'anonymous' : undefined} decoding="async" style={crop} />
-      </span>
-    </div>
-  );
 }
 
 function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
@@ -99,7 +64,7 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
     <div className="cfg-build gl-rim keep-alpha">
       <div className="cfg-stage">
         {tag && <span className="cfg-tag">{tag}</span>}
-        <StageCar key={`${car.id}:${photos[at]}`} src={photos[at]} alt={name} />
+        <StageCar key={`${car.id}:${photos[at]}`} src={photos[at]} alt={name} plain={(src, alt) => <Photo src={src} alt={alt} w={1280} q={80} eager raw />} />
         <span className="cfg-floor" aria-hidden="true" />
         {photos.length > 1 && (
           <div className="cfg-shots" role="group" aria-label={t("apm.photos")}>

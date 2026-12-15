@@ -8,6 +8,7 @@ import { hubPath } from "../src/utils/brandHub.js";
 import { dealsSitemapPaths } from "../src/config/dealsCopy.js";
 export const config = { runtime: "edge" };
 
+import { REVIEWED_ISO as SALESMEN_REVIEWED } from "../src/config/salesmanLandingCopy.js";
 import { ROOT_DOMAIN, storefrontSubdomain } from "../src/config/site.js";
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 // Read the public_car_listings VIEW (granted to anon) with the anon key — the
@@ -187,7 +188,7 @@ export default async function handler(req) {
         { path: "/",             changefreq: "daily",   priority: "1.0" },
         { path: "/showroom",     changefreq: "daily",   priority: "0.9" },
         { path: "/shiftos",      changefreq: "weekly",  priority: "0.9" },
-        { path: "/for-salesmen", changefreq: "weekly",  priority: "0.8" },
+        { path: "/for-salesmen", changefreq: "weekly",  priority: "0.8", lastmod: SALESMEN_REVIEWED },
         { path: "/sensus-ai",    changefreq: "monthly", priority: "0.6" },
         { path: "/compare",      changefreq: "weekly",  priority: "0.6" },
         { path: "/guides",       changefreq: "weekly",  priority: "0.6" },

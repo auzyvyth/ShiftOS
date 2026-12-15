@@ -36,13 +36,15 @@ export default function PageLook({ dark = false }) {
         --t1: #0a0a0b; --t2: rgba(10,10,11,.66); --t3: rgba(10,10,11,.48); --ink: var(--ap-a, #dc2626); --ink-2: var(--ap-b2, #b91c1c); --ink-3: var(--ap-b3, #991b1b); --on-ink: var(--ap-on, #ffffff); --on-rgb: var(--ap-on-rgb, 255,255,255); --ink-inv: var(--ap-inv, #dc2626);
         --wide: 'Inter', var(--xd-font-body); --head: 'Bebas Neue', var(--xd-font-body); --bold: var(--xd-font-body);
         --r-card: 16px; --r-btn: 12px; --r-chip: 9px; --ap-bg: var(--k0); --ap-surf: var(--k1);
-        background: var(--k0); color: var(--t1); }
+        /* LIGHT GRADIENTS (owner, 2026-12-14: Dark had them, Light was flat): the same faint light from the top in the seller's colour as Dark,
+           over a soft sheet that falls from near-white to the page grey. */
+        background: radial-gradient(1100px 620px at 50% -140px, rgba(var(--ap-rgb, 220,38,38), .26), rgba(var(--ap-rgb, 220,38,38), 0) 74%), radial-gradient(700px 420px at 100% 38%, rgba(var(--ap-rgb, 220,38,38), .10), rgba(var(--ap-rgb, 220,38,38), 0) 70%), linear-gradient(180deg, #ffffff 0, #f1f2f6 520px, var(--k0) 1100px), var(--k0); color: var(--t1); }
       .ap--pro * { scrollbar-color: #c8c8cc transparent; }
       /* GLOSS (owner, 2026-12-13: "matte gloss finish but the borders are shiny", the hero's finish carried down the page).
          ONE recipe, as tokens, so Light and Dark each get their own version and every section reads the same ones:
          --gl-surf card, --gl-surf2 a control inside it, --gl-shadow the card's lift, --gl-rim the shiny edge (a gradient
          drawn as a 1px ring, see .gl-rim), --gl-text glossy big type, --gl-btn the sheen laid over a button's own colour. */
-      .ap.ap--pro { --gl-surf: #ffffff; --gl-surf2: #f4f5f7; --gl-hover: #eef0f3;
+      .ap.ap--pro { --gl-surf: linear-gradient(180deg, #ffffff 0%, #f6f7fa 38%, #e6e8ee 100%); --gl-surf2: #f4f5f7; --gl-hover: #eef0f3;
         --gl-shadow: 0 1px 2px rgba(10,10,11,.05), 0 22px 46px -24px rgba(10,10,11,.30);
         --gl-shadow-hi: 0 1px 2px rgba(10,10,11,.06), 0 30px 56px -24px rgba(10,10,11,.40);
         --gl-rim: linear-gradient(160deg, #ffffff 0%, rgba(10,10,11,.08) 34%, rgba(10,10,11,.07) 70%, rgba(10,10,11,.16) 100%);
@@ -219,9 +221,29 @@ export default function PageLook({ dark = false }) {
       .ap--pro .ps-tick { color: var(--t1); background: transparent; border-radius: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
       .ap--pro .ps-tick-it { color: var(--t1); font-family: var(--wide); font-size: 11px; font-weight: 400; letter-spacing: .14em; text-transform: uppercase; }
       .ap--pro .ps-tick-it i { border-radius: var(--r-chip); background: var(--ap-a); }
-      .ap--pro .ps-promos { display: block; border-top: 1px solid var(--line); }
-      .ap--pro .ps-promos .ps-promo-row, .ap--pro .ps-promo-row { background: transparent; border: none; border-bottom: 1px solid var(--line); border-radius: 0; padding: 16px 0; }
-      .ap--pro .ps-pm, .ap--pro .ps-pp { color: var(--t1); }
+      /* The promo is the car card: matte surface, a lift, the shiny 1px edge (.gl-rim on the element), the car in a studio well. */
+      .ap.ap--pro .ps-promo-row { background: var(--gl-surf); border: 0; box-shadow: var(--gl-shadow); border-radius: var(--r-card); padding: 6px; }
+      .ap.ap--pro .ps-pbody { padding: 12px 12px 10px; }
+      .ap.ap--pro .ps-dots button { background: var(--line2); border-radius: var(--r-chip); }
+      .ap.ap--pro .ps-dots button[aria-current="true"] { background: var(--gl-btn), var(--ink); }
+      .ap--pro .ps-pm, .ap--pro .ps-pp, .ap--pro .ps-reb { color: var(--t1); }
+      .ap--pro .ps-pm { font-family: var(--head); font-weight: 400; text-transform: uppercase; letter-spacing: .02em; font-size: 28px; }
+      .ap--pro .ps-reb strong { font-family: var(--bold); font-weight: 700; }
+      .ap--pro .ps-pk, .ap--pro .ps-gifts li { color: var(--t2); }
+      .ap--pro .ps-gi { color: var(--t1); --oi-a: var(--ap-t, var(--ap-a)); }
+      .ap.ap--pro .ps-pcar { border-radius: calc(var(--r-card) - 6px); background: radial-gradient(ellipse 46% 20% at 50% 84%, var(--gl-glow), rgba(0,0,0,0) 72%), var(--gl-stage); }
+      .ap.ap--pro .ps-pcar::after { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: var(--gl-grain); opacity: var(--gl-grain-o); }
+      .ap.ap--pro .ps-pcar .cfg-refl { top: 100%; bottom: auto; height: 100%; filter: none; transform: scaleY(-1); opacity: var(--gl-refl);
+        -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,0) 46%); mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,0) 46%); }
+      .ap.ap--pro .ps-pm, .ap.ap--pro .ps-reb strong { background: var(--gl-text); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
+      .ap.ap--pro .ps-reb span, .ap.ap--pro .ps-reb em { color: var(--t1); }
+      .ap.ap--pro .ps-gi { background: var(--gl-surf2); box-shadow: var(--gl-shadow); }
+      /* Wide screens: the type grows with the card and the gifts sit in tiles that fill the column (SiteStyle sets the layout). */
+      @media (min-width: 1000px) {
+        .ap--pro .ps-pm { font-size: 48px; }
+        .ap--pro .ps-gifts li { background: rgba(10,10,11,.045); }
+        .ap--pro[data-mode="dark"] .ps-gifts li { background: rgba(255,255,255,.055); }
+      }
       .ap--pro .ps-pt, .ap--pro .ps-fine, .ap--pro .ps-pp small { color: var(--t2); }
       .ap--pro .ps-pill { border-radius: var(--r-chip); background: transparent; border: 1px solid var(--line); color: var(--t2); }
       .ap--pro .ps-pill b { color: var(--t1); }

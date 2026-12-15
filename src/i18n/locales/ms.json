@@ -5461,6 +5461,9 @@
     "rowTopSpeed": "Kelajuan maksimum",
     "rowBootSpace": "Ruang bonet",
     "rowSafetyRating": "Penarafan keselamatan",
+    "factRating": "Penarafan",
+    "reviews_one": "{{count}} ulasan",
+    "reviews_other": "{{count}} ulasan",
     "rowInsuranceGroup": "Kumpulan insurans",
     "rowRegistered": "Berdaftar",
     "rowLocalRegistration": "Pendaftaran tempatan",
@@ -5838,7 +5841,24 @@
       "private": "Individu",
       "payment": "Bayaran",
       "loan": "Loan",
-      "cashOnly": "Tunai sahaja"
+      "cashOnly": "Tunai sahaja",
+      "whatYouNeed": "Yang dicari",
+      "narrowDown": "Tapis lagi",
+      "bodyType": "Jenis badan",
+      "transmission": "Transmisi",
+      "automatic": "Automatik",
+      "manual": "Manual",
+      "min": "Min",
+      "max": "Maks",
+      "noMin": "Tiada min",
+      "noMax": "Tiada had",
+      "minPrice": "Harga minimum",
+      "maxPrice": "Harga maksimum",
+      "priceFrom": "Dari {{p}}",
+      "priceRange": "{{a}} – {{b}}",
+      "moreHint2": "Bahan api, warna, penjual, bayaran",
+      "picked": "{{n}} dipilih",
+      "brandModelVariant": "Jenama, model & varian"
     },
     "title": {
       "hot": "Kereta Hot Deal di Malaysia — Harga Terbaik | Drevo",
@@ -7282,5 +7302,11 @@
     "post": "Hantar ulasan",
     "none": "Belum ada ulasan. Jadi yang pertama mengulas {{name}}.",
     "buyer": "Pembeli"
+  },
+  "ap2": {
+    "rebate1": "rebat",
+    "rebate2": "tambahan",
+    "slide": "{{model}}, {{i}} daripada {{n}}",
+    "reviews": "Ulasan"
   }
 }

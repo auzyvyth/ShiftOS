@@ -1074,13 +1074,22 @@ const STATIC_PAGES = {
   // entry crawlers got the generic buyer fallback ("Quality used cars").
   // Malay first (owner, 2026-10-13): crawlers get the BM copy, lang="ms", and
   // the BM FAQ JSON-LD, matching what the SPA shows by default.
-  "/for-salesmen": () => {
+  "/for-salesmen": async () => {
     const c = SL.landingCopy("ms");
+    // SELLER-PROOF: the same two counts the page shows (counts only). Any failure = no line.
+    let proofLine = "";
+    try {
+      const [pr] = await sbRpc("get_seller_proof", {});
+      if (pr && Number.isFinite(pr.sellers) && pr.sellers >= 5) {
+        proofLine = `<p><strong>${pr.sellers}</strong> ${esc(c.short.offer.proofSellers)}${pr.paying >= 2 ? ` · <strong>${pr.paying}</strong> ${esc(c.short.offer.proofPaying)}` : ""}</p>`;
+      }
+    } catch { /* no proof line */ }
     const li = (xs) => xs.map((x) => `<li>${esc(x)}</li>`).join("");
     const body = `  <main>
     <p>${esc(c.heroEyebrow)}</p>
     <h1>${esc(c.heroH1Lines.join(" "))}</h1>
     <p>${esc(c.heroIntro)}</p>
+    ${proofLine}
     <p><a href="${SITE_URL}/salesman-onboarding/premium">${esc(c.premiumCta)}</a> · <a href="${SITE_URL}/salesman-onboarding/lite">${esc(c.liteCta)}</a> · <a href="${SL.EXAMPLE_PAGE.url}">${esc(c.showcase.example)} ${esc(SL.EXAMPLE_PAGE.label)}</a></p>
     <h2>${esc(c.live.title)}</h2>
     <p>${esc(c.live.lead)}</p>
@@ -1389,7 +1398,7 @@ async function render(req) {
 
   // 3. Static content pages
   if (STATIC_PAGES[pathname]) {
-    return html(STATIC_PAGES[pathname]());
+    return html(await STATIC_PAGES[pathname]());
   }
 
   // 3b. ShiftOS feature pages. Unknown slugs redirect in the SPA, so 404 here.

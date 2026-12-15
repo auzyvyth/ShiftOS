@@ -238,7 +238,11 @@ function ModelView({ s, brand, model }) {
   const [filterOpen, setFilterOpen] = useState(false);
   const buyerState = readBuyerState(MY_STATES);
   const all = (s.deals || []).filter((d) => d.brand === brand && d.model === model);
-  const photo = s.photos.get(`${brand}|${model}`);
+  // The catalogue's first photo can be a plain photo (S70 RS has no cut-out there); the banner only shows a
+  // cut-out, so fall back to the brand card's picked cut-out when it is this same model.
+  const catPhoto = s.photos.get(`${brand}|${model}`);
+  const usePick = !isSeeThroughPhoto(catPhoto) && FEATURE_PHOTOS[brand]?.model === model;
+  const photo = usePick ? brandPhoto(brand) : catPhoto;
   const list = useMemo(() => {
     const rows = all.filter((d) => need.every((g) => (d.gifts || []).includes(g)));
     const reb = (d) => Number(d.rebate) || 0;
@@ -251,7 +255,7 @@ function ModelView({ s, brand, model }) {
 
   return (
     <>
-      <Banner brand={brand} title={modelDisplayName(brand, model)} sub={`${all.length} active offer${all.length === 1 ? "" : "s"}`} photo={photo} back={dealsPath(brand)} big />
+      <Banner brand={brand} title={modelDisplayName(brand, model)} sub={`${all.length} active offer${all.length === 1 ? "" : "s"}`} photo={photo} flip={usePick && !!FEATURE_PHOTOS[brand]?.flip} back={dealsPath(brand)} big />
       <div className="dl-cover"><div className="dl-wrap">
         <div className="dl-chips" role="group" aria-label="Sort">
           {SORTS.map(({ key, label, Icon }) => (
@@ -574,6 +578,8 @@ const CSS = `
   .dl-bf { border-top: 0; padding-top: 26px; }
   .dl-bf .bf2-in { max-width: 1180px; }
   .dl-bf .bf2-h em { font-style: normal; color: #dc2626; }
+  .dl-bf .bf2-car { width: 78%; height: 53%; right: -2%; bottom: 76px; }
+  @media (min-width: 900px) { .dl-bf .bf2-card--wide .bf2-car { width: 72%; right: -1%; bottom: 50px; height: calc(100% - 30px); } }
 
   /* Sections */
   .dl-sec { margin-top: 30px; }
@@ -635,7 +641,7 @@ const CSS = `
   .dl-ban-kick { font-size: 11.5px; font-weight: 800; letter-spacing: .14em; opacity: .92; }
   .dl-ban-h { margin: 0; font-size: clamp(26px, 7.4vw, 32px); line-height: 1; font-weight: 900; letter-spacing: -.01em; overflow-wrap: anywhere; }
   .dl-ban-sub { margin: 0; font-size: 13px; line-height: 1.35; opacity: .9; }
-  .dl-ban-car { display: block; position: relative; z-index: 1; align-self: center; width: min(100%, 460px); max-width: none; height: auto; margin-top: 10px; filter: drop-shadow(0 12px 10px rgba(0,0,0,.35)); }
+  .dl-ban-car { display: block; position: relative; z-index: 1; align-self: center; width: min(calc(100% + 28px), 520px); max-width: none; height: auto; margin: 6px -14px 0; filter: drop-shadow(0 12px 10px rgba(0,0,0,.35)); }
   .dl-ban-car:not(.dl-cut) { aspect-ratio: 4 / 3; object-fit: contain; }
   .dl-rot img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform: translateX(105%); transform-origin: 0 94%; transition: transform .85s cubic-bezier(.45,0,.2,1), opacity .85s ease, filter .85s ease; }
   .dl-rot img[data-slot="0"] { z-index: 3; opacity: 1; transform: none; }
@@ -812,17 +818,18 @@ const CSS = `
     .dl-pm { flex-basis: 160px; }
     .dl-pm-img { height: 96px; }
     .dl-promo { max-width: 50%; }
-    .dl-ban-in { min-height: 220px; padding-top: 56px; padding-bottom: 22px; }
+    .dl-ban-in { min-height: 320px; padding-top: 56px; padding-bottom: 22px; }
     .dl-ban-t { flex: 0 1 44%; }
     .dl-ban-h { font-size: 48px; }
     .dl-ban-t .bf2-emb { width: 56px; height: 56px; }
     .dl-ban-t .bf2-emb img { max-width: 40px; max-height: 34px; }
     .dl-ban-t .bf2-word { height: 22px; }
-    .dl-ban-car { position: absolute; right: 20.2%; bottom: 14px; width: 28.2%; margin: 0; }
-    .dl-ban-car.dl-rot { left: 44%; right: auto; width: 27%; }
-    .dl-rot img[data-slot="1"] { z-index: 2; opacity: 1; transform: translateX(93%) scale(.7); filter: brightness(.82) saturate(.85); }
-    .dl-rot img[data-slot="2"] { z-index: 1; opacity: 1; transform: translateX(158%) scale(.5); filter: brightness(.68) saturate(.75); }
-    .dl-rot img[data-slot="3"] { transform: translateX(205%) scale(.4); }
+    .dl-ban-car { position: absolute; right: 2%; bottom: 4px; width: 54%; margin: 0; }
+    .dl-ban-car.dl-rot { left: 40%; right: auto; width: 39%; }
+    .dl-rot-price { bottom: 12%; }
+    .dl-rot img[data-slot="1"] { z-index: 2; opacity: 1; transform: translateX(78%) scale(.6); filter: brightness(.82) saturate(.85); }
+    .dl-rot img[data-slot="2"] { z-index: 1; opacity: 1; transform: translateX(120%) scale(.38); filter: brightness(.68) saturate(.75); }
+    .dl-rot img[data-slot="3"] { transform: translateX(150%) scale(.3); }
     .dl-rot img[data-slot="-1"] { transform: translateX(-60%) scale(1.05); }
     .dl-back { left: 20px; }
     .dl-stats { max-width: 50%; }

@@ -474,7 +474,14 @@ still says "21 pages") — do not update it; it is pending removal.
   **Filter panel (2026-11-22): `src/components/listing/FiltersPanel.jsx`** (phone bottom sheet, tablet drawer,
   desktop LEFT sidebar (moved from the right 2026-12-02), Filters button pinned right on phone + tablet; Carlist's grouped layout). It edits a DRAFT and the list loads ONCE on Search (owner:
   no work per tap, so no live count on the button). Monthly budget = a max price on the cards' loan
-  (`maxPriceForMonthly`, snapped to `PRICE_STEPS`, which gained RM150k). Hot deals + body type live in the chip row only.
+  (`maxPriceForMonthly`, snapped to the fine wheel steps). Hot deals live in the chip row only.
+  **Session 2 (2026-12-14, docs/FEATURES.md FILTERS-S2):** sections in CARLIST'S ORDER (owner, same day: brand > model >
+  variant, condition, location, price, year & mileage, body type, fuel, transmission, seller, colour, payment), every section
+  the same card, no fold. Body type tiles pick several; price min + max = two wheels on a phone, a two-handle slider on desktop. Body type is a
+  LIST (`body_type=SUV,MPV`, `sanitizeBodyTypes`, `toggleBodyType`), in the chip row too. The showroom's prices are the FINE
+  steps (`src/utils/priceSteps.js`); `PRICE_STEPS` stays short for dealer-site budget buttons (every short step is a fine
+  one, `npm run test:pricesteps`). CarListingPage reads the filters in a `useMemo` on the link: a new list per render
+  reloaded the grid without end.
   2026-12-02 design pass: the Budget Monthly | Price switch IS the page's `priceMode` (one setting, never two
   look-alike switches); the red Filters chip is phone + tablet only (desktop has the sidebar); the brand picker's
   four logo tiles are not repeated in its list; the desktop sidebar's max-height follows where it starts so
