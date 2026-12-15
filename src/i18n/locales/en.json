@@ -7362,6 +7362,9 @@
     "doneBody_other": "{{count}} offers saved. Buyers can now find them on Drevo Deals.",
     "pendingTitle": "Some models still have no offer",
     "pendingBody": "No problem. This will come back next time you open the app until every model has an offer.",
-    "close": "Done"
+    "close": "Done",
+    "untilLabel": "Last day of the offer (required)",
+    "held_one": "1 more model has to wait: a page holds up to {{max}} offers.",
+    "held_other": "{{count}} more models have to wait: a page holds up to {{max}} offers."
   }
 }

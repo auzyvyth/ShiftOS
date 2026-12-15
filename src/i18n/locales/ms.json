@@ -7352,6 +7352,8 @@
     "doneBody_other": "{{count}} tawaran disimpan. Pembeli kini boleh jumpa kat Drevo Deals.",
     "pendingTitle": "Ada model yang belum ada tawaran",
     "pendingBody": "Tak apa. Ini akan muncul semula bila app dibuka lagi sampai setiap model ada tawaran.",
-    "close": "Selesai"
+    "close": "Selesai",
+    "untilLabel": "Hari terakhir tawaran (wajib)",
+    "held_other": "{{count}} model lagi perlu menunggu: satu halaman boleh simpan sehingga {{max}} tawaran."
   }
 }

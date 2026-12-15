@@ -49,18 +49,20 @@ export default function OfferWizard({ userId, listings, blocked }) {
 
   // Live model cards that still have no running offer, capped to the room left on the page (PROMO_MAX offers).
   const missing = useMemo(() => {
-    if (!site) return [];
+    if (!site) return { list: [], held: 0 };
     const cards = (listings || []).filter((c) => isModelCard(c) && c.model && !NOT_LIVE.includes(c.status));
     const room = Math.max(0, PROMO_MAX - activePromos(site, today).length);
-    return cards.filter((c) => !findOffer(site, c.model, today)).slice(0, room);
+    const all = cards.filter((c) => !findOffer(site, c.model, today));
+    return { list: all.slice(0, room), held: Math.max(0, all.length - room) };
   }, [site, listings, today]);
+  const held = missing.held || 0;
 
-  const shouldShow = missing.length > 0 && !blocked;
+  const shouldShow = missing.list.length > 0 && !blocked;
   useEffect(() => {
     if (!shouldShow || open || read()) return undefined;
     const id = setTimeout(() => {
       mark();
-      setQueue(missing); setI(-1); setSaved(0); setErr('');
+      setQueue(missing.list); setI(-1); setSaved(0); setErr('');
       setForm({ rebate: '', gifts: [], text: '', until: defaultUntil(today) });
       setOpen(true);
     }, 2500); // after the screen has settled
@@ -146,6 +148,7 @@ export default function OfferWizard({ userId, listings, blocked }) {
             <h2 style={{ margin: '16px 0 8px', fontSize: 20, fontWeight: 700, letterSpacing: '-0.01em' }}>{t('ow.introTitle')}</h2>
             <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: P.textSec }}>{t('ow.introBody')}</p>
             <p style={{ margin: '10px 0 0', fontSize: 13, lineHeight: 1.5, color: P.textMuted }}>{t('ow.introCount', { count: queue.length })}</p>
+            {held > 0 && <p style={{ margin: '6px 0 0', fontSize: 12.5, lineHeight: 1.5, color: P.textMuted }}>{t('ow.held', { count: held, max: PROMO_MAX })}</p>}
             <div style={{ display: 'grid', gap: 8, marginTop: 18 }}>
               <button type="button" onClick={() => setI(0)} style={primary}>{t('ow.start')}</button>
               <button type="button" onClick={close} style={quiet}>{t('ow.later')}</button>
@@ -163,6 +166,11 @@ export default function OfferWizard({ userId, listings, blocked }) {
             <h2 style={{ margin: '14px 0 2px', fontSize: 19, fontWeight: 700, letterSpacing: '-0.01em', overflowWrap: 'anywhere' }}>{[car.brand, car.model].filter(Boolean).join(' ')}</h2>
             <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.45, color: P.textMuted }}>{t('ow.stepSub')}</p>
             <div style={{ display: 'grid', gap: 14, marginTop: 16 }}>
+              <div>
+                <p style={{ ...lab, color: P.text, fontSize: 12.5 }}>{t('ow.untilLabel')} <span style={{ color: P.accentText }}>*</span></p>
+                <input type="date" required aria-required="true" aria-label={t('offers.untilLabel')} min={today} max={addDays(today, PROMO_DAYS_MAX)} value={form.until} onChange={(e) => set({ until: e.target.value })} style={{ ...field, colorScheme: 'dark', fontWeight: 600 }} />
+                <p style={{ margin: '6px 0 0', fontSize: 11.5, color: P.textMuted }}>{t('ow.untilHint')}</p>
+              </div>
               <div>
                 <p style={lab}>{t('offers.rebateLabel')}</p>
                 <input inputMode="numeric" aria-label={t('offers.rebateLabel')} placeholder={t('offers.rebatePh')} value={form.rebate}
@@ -186,13 +194,8 @@ export default function OfferWizard({ userId, listings, blocked }) {
                 <p style={lab}>{t('offers.otherLabel')}</p>
                 <input aria-label={t('offers.otherLabel')} placeholder={t('offers.otherPh')} maxLength={TEXT_MAX} value={form.text} onChange={(e) => set({ text: e.target.value })} style={field} />
               </div>
-              <div>
-                <p style={lab}>{t('offers.untilLabel')}</p>
-                <input type="date" aria-label={t('offers.untilLabel')} min={today} max={addDays(today, PROMO_DAYS_MAX)} value={form.until} onChange={(e) => set({ until: e.target.value })} style={{ ...field, colorScheme: 'dark' }} />
-                <p style={{ margin: '6px 0 0', fontSize: 11.5, color: P.textMuted }}>{t('ow.untilHint')}</p>
-              </div>
-              <p role="status" style={{ margin: 0, minHeight: 18, fontSize: 12.5, fontWeight: 600, color: P.accentText }}>{err}</p>
-              <div style={{ display: 'grid', gap: 8, position: 'sticky', bottom: -22, margin: '0 -22px', padding: '12px 22px 4px', background: `linear-gradient(180deg, rgba(17,19,24,0) 0%, ${P.card} 22%)` }}>
+              <div style={{ display: 'grid', gap: 8, position: 'sticky', bottom: -22, margin: '0 -22px', padding: '12px 22px 4px', background: `linear-gradient(180deg, rgba(17,19,24,0) 0%, ${P.card} 12%)` }}>
+                <p role="status" style={{ margin: 0, minHeight: 18, textAlign: 'center', fontSize: 12.5, fontWeight: 600, color: P.accentText }}>{err}</p>
                 <button type="button" onClick={onSaveNext} disabled={busy} style={primary}>
                   {busy ? t('offers.saving') : (remaining > 1 ? t('ow.saveNext') : t('ow.saveDone'))}
                 </button>

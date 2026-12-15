@@ -1,6 +1,6 @@
 // Premium page sections: rules + cleaning. Run: npm run test:pagesite
 import { daySlots, bookDays, slotMs } from '../src/utils/pageBooking.js';
-import { flowRows, cleanSite, noteProblem, promoProblem, deliveryProblem, activePromos, untilLabel, promoLine, deliveryLine, visibleSections, SITE_SECTIONS, PROMO_MAX, lineProblem, faqProblem, rankProblem, slotLabel, isModelCard, defaultOfferUntil, PROMO_DAYS_MAX } from '../src/utils/pageSite.js';
+import { flowRows, cleanSite, noteProblem, promoProblem, deliveryProblem, activePromos, untilLabel, promoLine, deliveryLine, visibleSections, SITE_SECTIONS, PROMO_MAX, lineProblem, faqProblem, rankProblem, slotLabel, isModelCard, defaultOfferUntil, PROMO_DAYS_MAX, DB_PROMO_CAP_40 } from '../src/utils/pageSite.js';
 
 let pass = 0, fail = 0;
 const is = (name, got, want) => {
@@ -172,6 +172,13 @@ is('wizard date leap feb', defaultOfferUntil('2028-02-10'), '2028-02-29');
 for (const d of ['2026-12-31', '2026-01-30', '2026-06-24']) {
   const u = defaultOfferUntil(d);
   is('wizard date inside limit ' + d, u >= d && (Date.parse(u) - Date.parse(d)) / 86400000 <= PROMO_DAYS_MAX, true);
+}
+import { readFileSync } from 'node:fs';
+{
+  const mig = (n) => (readFileSync(new URL(`../supabase/migrations/${n}`, import.meta.url), 'utf8').match(/jsonb_array_length\(p->'promos'\) > (\d+)/) || [])[1];
+  is('promo cap: closed gate = applied SQL (12)', Number(mig('20261214b_page_site_offers.sql')), 12);
+  is('promo cap: queued SQL = 40', Number(mig('20261215a_promo_cap_40.sql')), 40);
+  is('promo cap: gate matches PROMO_MAX', PROMO_MAX, DB_PROMO_CAP_40 ? 40 : 12);
 }
 console.log(`pageSite: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -42,7 +42,10 @@ export const SECTION_LABEL = {
 // The page background is NOT the seller's pick any more (owner, 2026-11-26: the black look of the
 // reference he sent; a seller-chosen colour fights black-and-white). page_site.ground is ignored.
 
-export const PROMO_MAX = 12;
+// A page holds 12 offers until migration 20261215a (limit 40) is applied; then flip this to true IN THE SAME RELEASE.
+// npm run test:pagesite compares the gate with the SQL files.
+export const DB_PROMO_CAP_40 = false;
+export const PROMO_MAX = DB_PROMO_CAP_40 ? 40 : 12;
 export const DELIVERY_MAX = 12;
 export const MODEL_MAX = 40;
 export const NOTE_MAX = 160;   // the seller's own line about a model
