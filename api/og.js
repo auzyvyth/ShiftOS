@@ -28,6 +28,8 @@ import { dealerSchema } from "../src/utils/dealerSchema.js";
 import { DEALS_BASE, DEALS_REMINDER, giftName, offersOf, resolveDealsPath, indexCopy as dealsIndexCopy, brandCopy as dealsBrandCopy, modelCopy as dealsModelCopy, fmtDate as dealsDate } from "../src/config/dealsCopy.js";
 import { OG_IMAGES } from "../src/config/ogImages.js";
 import { markedPhotoUrl } from "../src/utils/photoMark.js";
+import { roundSellers } from "../src/utils/sellerProof.js";
+const SP_HOME_MS = "{{n}}+ salesman sudah jual kereta mereka di Drevo"; // mirrors sp.home in ms.json
 import { carSeoCopy, CAR_SEO_DEFAULT_LANG } from "../src/config/carSeoCopy.js";
 import { listingSeoCopy, LISTING_SEO_DEFAULT_LANG } from "../src/config/listingSeoCopy.js";
 import { dealerShareImage } from "../src/utils/dealerShareImage.js";
@@ -768,7 +770,7 @@ const BRAND_LD = [
   },
 ];
 
-function buildListingHtml({ title, description, h1, intro, cars, canonical, baseUrl, carBase, extraLd = [], hubs = [], image, lang = LISTING_SEO_DEFAULT_LANG, en = null }) {
+function buildListingHtml({ title, description, h1, intro, cars, canonical, baseUrl, carBase, extraLd = [], hubs = [], image, lang = LISTING_SEO_DEFAULT_LANG, en = null, extraBody = "" }) {
   const L = listingSeoCopy(lang);
   const E = listingSeoCopy("en");
   const items = cars.map((c) => {
@@ -797,6 +799,7 @@ function buildListingHtml({ title, description, h1, intro, cars, canonical, base
   const body = `  <main>
     <h1>${esc(h1)}</h1>
     <p>${esc(intro)}</p>
+    ${extraBody}
     <h2>${esc(L.latest)}</h2>
     <ul>
       ${items || `<li>${esc(L.soon)}</li>`}
@@ -1080,8 +1083,8 @@ const STATIC_PAGES = {
     let proofLine = "";
     try {
       const [pr] = await sbRpc("get_seller_proof", {});
-      if (pr && Number.isFinite(pr.sellers) && pr.sellers >= 5) {
-        proofLine = `<p><strong>${pr.sellers}</strong> ${esc(c.short.offer.proofSellers)}${pr.paying >= 2 ? ` · <strong>${pr.paying}</strong> ${esc(c.short.offer.proofPaying)}` : ""}</p>`;
+      if (pr && roundSellers(pr.sellers) != null) {
+        proofLine = `<p><strong>${roundSellers(pr.sellers)}+</strong> ${esc(c.short.offer.proofSellers)}${pr.paying >= 2 ? ` · <strong>${pr.paying}</strong> ${esc(c.short.offer.proofPaying)}` : ""}</p>`;
       }
     } catch { /* no proof line */ }
     const li = (xs) => xs.map((x) => `<li>${esc(x)}</li>`).join("");
@@ -1448,7 +1451,16 @@ async function render(req) {
     // the other index pages (marketplace/showroom/cars) stay ItemList-only.
     const extraLd = pathname === "/" ? BRAND_LD : [];
     const hubs = await getHubs();
-    return html(buildListingHtml({ title: m.title, description: m.desc, h1: m.h1, intro: m.desc, en: mEn, cars, canonical, baseUrl, carBase, extraLd, hubs }));
+    // Home only: an honest, rounded-down seller count (counts only, any failure = no line).
+    let extraBody = "";
+    if (pathname === "/") {
+      try {
+        const [pr] = await sbRpc("get_seller_proof", {});
+        const n = roundSellers(pr?.sellers);
+        if (n != null) extraBody = `<p><a href="${SITE_URL}/for-salesmen">${esc(SP_HOME_MS.replace("{{n}}", n))}</a></p>`;
+      } catch { /* no proof line */ }
+    }
+    return html(buildListingHtml({ title: m.title, description: m.desc, h1: m.h1, intro: m.desc, en: mEn, cars, canonical, baseUrl, carBase, extraLd, hubs, extraBody }));
   }
 
   // 4b. Brand/model hubs — marketplace only (tenant sites have no hubs).

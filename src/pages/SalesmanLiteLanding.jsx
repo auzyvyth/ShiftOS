@@ -6,6 +6,7 @@ import { getChosenLang, normalizeLang } from "../i18n/langPrefs";
 import { Helmet } from "react-helmet";
 import { motion, useReducedMotion } from "framer-motion";
 import { supabase } from "../supabaseClient";
+import { roundSellers } from "../utils/sellerProof";
 import useSellerProof from "../hooks/useSellerProof";
 import { trackPageView } from "../utils/analytics";
 import {
@@ -91,7 +92,7 @@ function Faq({ q, a }) {
 
 // SELLER-PROOF band number: rolls 0 -> end once, when it is first on screen. Reduced motion or
 // no IntersectionObserver = the final number at once. Counts only; the words come from the copy file.
-function ProofCount({ end, reduce }) {
+function ProofCount({ end, reduce, plus = false }) {
   const ref = useRef(null);
   const [val, setVal] = useState(reduce ? end : 0);
   useEffect(() => {
@@ -113,7 +114,7 @@ function ProofCount({ end, reduce }) {
     io.observe(el);
     return () => { io.disconnect(); cancelAnimationFrame(raf); };
   }, [end, reduce]);
-  return <b className="sll-proof-n" ref={ref}>{val}</b>;
+  return <b className="sll-proof-n" ref={ref}>{val}{plus ? '+' : ''}</b>;
 }
 
 export default function SalesmanLiteLanding() {
@@ -231,11 +232,11 @@ export default function SalesmanLiteLanding() {
         {/* ── Proof band (owner, 2026-12-14): the real counts, in a red band under the hero.
             Numbers roll up when the band scrolls into view, or at once if it is already there
             on landing. Hidden until the counts load and while there are under 5 sellers. ── */}
-        {proof && proof.sellers >= 5 && (
-          <section className="sll-proof" aria-label={`${proof.sellers} ${s.offer.proofSellers}`}>
+        {roundSellers(proof?.sellers) != null && (
+          <section className="sll-proof" aria-label={`${roundSellers(proof.sellers)}+ ${s.offer.proofSellers}`}>
             <div className="sll-wrap sll-proof-in">
               <div className="sll-proof-item">
-                <ProofCount end={proof.sellers} reduce={reduceMotion} />
+                <ProofCount end={roundSellers(proof.sellers)} plus reduce={reduceMotion} />
                 <span className="sll-proof-lbl">{s.offer.proofSellers}</span>
               </div>
               {proof.paying >= 2 && (

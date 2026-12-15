@@ -1,0 +1,14 @@
+import assert from "node:assert/strict";
+import { roundSellers, sellersLabel } from "../src/utils/sellerProof.js";
+assert.equal(roundSellers(0), null);
+assert.equal(roundSellers(4), null);
+assert.equal(roundSellers(5), 5);
+assert.equal(roundSellers(9), 5);
+assert.equal(roundSellers(10), 10);
+assert.equal(roundSellers(22), 20);
+assert.equal(roundSellers(99), 90);
+assert.equal(roundSellers(NaN), null);
+assert.equal(roundSellers(undefined), null);
+assert.equal(sellersLabel(22), "20+");
+assert.equal(sellersLabel(3), null);
+console.log("sellerProof ok");

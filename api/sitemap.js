@@ -9,6 +9,7 @@ import { dealsSitemapPaths } from "../src/config/dealsCopy.js";
 export const config = { runtime: "edge" };
 
 import { REVIEWED_ISO as SALESMEN_REVIEWED } from "../src/config/salesmanLandingCopy.js";
+import { OWNER_TEST_SLUGS } from "../src/utils/newsFunnel.js";
 import { ROOT_DOMAIN, storefrontSubdomain } from "../src/config/site.js";
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 // Read the public_car_listings VIEW (granted to anon) with the anon key — the
@@ -273,7 +274,8 @@ export default async function handler(req) {
       );
     } catch (_) {}
   }
-  agents = agents.filter((a) => a.slug);
+  // Owner test accounts and empty slugs never go in the sitemap (same list as newsFunnel.js).
+  agents = agents.filter((a) => a.slug && !OWNER_TEST_SLUGS.includes(String(a.slug).toLowerCase()));
 
   // Filter out any rows with no slug
   cars = cars.filter((c) => c.slug);

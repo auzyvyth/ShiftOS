@@ -7308,5 +7308,9 @@
     "rebate2": "tambahan",
     "slide": "{{model}}, {{i}} daripada {{n}}",
     "reviews": "Ulasan"
+  },
+  "sp": {
+    "home": "{{n}}+ salesman sudah jual kereta mereka di Drevo",
+    "link": "Lihat cara ia berfungsi"
   }
 }

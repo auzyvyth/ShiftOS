@@ -7315,5 +7315,9 @@
     "rebate2": "rebate",
     "slide": "{{model}}, {{i}} of {{n}}",
     "reviews": "Reviews"
+  },
+  "sp": {
+    "home": "{{n}}+ salesmen already sell their cars on Drevo",
+    "link": "See how it works"
   }
 }
