@@ -172,7 +172,7 @@ export default function OfferWizard({ userId, listings, blocked }) {
           <>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '14px 0 0', minWidth: 0 }}>
               {photo && (
-                <div style={{ width: 96, flexShrink: 0, borderRadius: P.radius.row, background: P.raised, overflow: 'hidden', aspectRatio: '4 / 3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div className="keep-alpha" style={{ width: 96, flexShrink: 0, borderRadius: P.radius.row, background: `linear-gradient(180deg, rgba(220,38,38,0.12) 0%, ${P.raised} 70%)`, overflow: 'hidden', aspectRatio: '4 / 3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <img src={cdnImg(photo, 320, 70)} alt={[car.brand, car.model].filter(Boolean).join(' ')} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
                 </div>
               )}
