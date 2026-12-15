@@ -306,7 +306,11 @@ export default function PageLook({ dark = false }) {
       /* No coloured ring round the photo (owner, 2026-11-26: "remove top outline"): only the name + price part fills */
       .ap--pro .pc-car[aria-pressed="true"] .pc-ct { background: var(--ink); }
       .ap--pro .pc-car[aria-pressed="true"] .pc-n { background: var(--on-ink); color: var(--ink-inv); }
-      .ap--pro .pc-ph { background: var(--k1); }
+      /* The calculator's car strip wears the same studio stage as the cars-for-sale cards (owner, 2026-12-15: white boxes behind the cut-outs);
+         the site-wide white box behind see-through photos (index.css) is off here, as on .ap-ph */
+      .ap--pro .pc-ph, .ap--pro[data-mode="dark"] .pc-ph { background: radial-gradient(ellipse 36% 4.5% at 50% 82%, rgba(0,0,0,.24), rgba(0,0,0,0) 72%),
+          radial-gradient(ellipse 46% 16% at 50% 83%, var(--gl-glow), rgba(0,0,0,0) 72%), var(--gl-stage); }
+      .ap--pro .pc-ph img { background: transparent; }
       .ap--pro .pc-n { border-radius: var(--r-chip); }
       .ap--pro .pc-field { background: transparent; border-radius: 0; border-bottom: 1px solid var(--line); }
       .ap--pro .pc-fh b { color: var(--t1); }
