@@ -7346,7 +7346,13 @@
     "close": "Selesai",
     "untilLabel": "Hari terakhir tawaran (wajib)",
     "held_other": "{{count}} model lagi perlu menunggu: satu halaman boleh simpan sehingga {{max}} tawaran.",
-    "scrollMore": "Skrol ke bawah"
+    "scrollMore": "Skrol ke bawah",
+    "introL1": "Pembeli lihat tawaran kat Drevo Deals dan terus mesej dari situ.",
+    "introL2": "Model tanpa tawaran tak muncul.",
+    "back": "Kembali",
+    "dealBadge": "Tawaran",
+    "cardGifts": "Hadiah",
+    "doneShort": "Pembeli boleh jumpa tawaran kat Drevo Deals."
   },
   "seo2": {
     "h": "Supaya mudah dijumpai di Google",

@@ -7357,7 +7357,13 @@
     "untilLabel": "Last day of the offer (required)",
     "held_one": "1 more model has to wait: a page holds up to {{max}} offers.",
     "held_other": "{{count}} more models have to wait: a page holds up to {{max}} offers.",
-    "scrollMore": "Scroll down for more"
+    "scrollMore": "Scroll down for more",
+    "introL1": "Buyers browse offers on Drevo Deals and message you from there.",
+    "introL2": "A model with no offer does not show up.",
+    "back": "Back",
+    "dealBadge": "Deal",
+    "cardGifts": "Gifts",
+    "doneShort": "Buyers can find your offers on Drevo Deals."
   },
   "seo2": {
     "h": "Get found on Google",

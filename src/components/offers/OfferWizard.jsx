@@ -6,10 +6,12 @@
 // The end date: Drevo Deals needs one (the DB refuses an offer without it), so the wizard PRE-FILLS the last day of this
 // month (next month when under 7 days remain) and shows it as an editable field. It is never left blank and never > 120 days.
 // Saves exactly like OfferSheet: read the LATEST page_site, change only the rows for these models, write via set_my_page_site.
+// Look (owner, 2026-12-15): an app-onboarding flow. Full screen, dark, one idea per screen: dashes + round back arrow on top, a big
+// centred headline, an illustration, fields in a rounded card of rows, ONE big white pill at the bottom, a success tick at the end.
 // Words: `ow.*` (en + ms); the screen follows the app language only, never both at once. Portalled, scroll locked, Back closes.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronDown, Tag, X } from 'lucide-react';
+import { ArrowLeft, Car, Check, ChevronDown, Tag, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../supabaseClient';
@@ -88,6 +90,13 @@ export default function OfferWizard({ userId, listings, blocked }) {
     return () => { document.body.style.overflow = ''; };
   }, [open]);
 
+  // The success moment closes itself (only when something was saved; a run of skips keeps its button).
+  useEffect(() => {
+    if (!open || saved === 0 || i < queue.length || queue.length === 0) return undefined;
+    const id = setTimeout(() => { toast.success(t('offers.saved')); setOpen(false); }, 2600);
+    return () => clearTimeout(id);
+  }, [open, saved, i, queue.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const set = (patch) => { setForm((f) => ({ ...f, ...patch })); setErr(''); };
   const toggle = (k) => set({ gifts: form.gifts.includes(k) ? form.gifts.filter((g) => g !== k) : [...form.gifts, k] });
   const fresh = () => setForm((f) => ({ rebate: '', gifts: [], text: '', until: f?.until || defaultUntil(today) }));
@@ -129,117 +138,156 @@ export default function OfferWizard({ userId, listings, blocked }) {
   };
   const onSkip = () => { setErr(''); fresh(); setI((x) => x + 1); };
 
+  const onBack = () => { setErr(''); setI((x) => Math.max(-1, x - 1)); };
+
   if (!open) return null;
   const car = i >= 0 && i < queue.length ? queue[i] : null;
+  const isDone = i >= queue.length && queue.length > 0;
   const remaining = queue.length - i;
   const photo = car && Array.isArray(car.images) ? car.images.find(Boolean) : null;
+  const dashes = queue.length + 1; // the intro + one per model
+  const cur = isDone ? dashes : i + 1;
 
-  const field = { width: '100%', boxSizing: 'border-box', minHeight: 44, padding: '0 14px', borderRadius: P.radius.row, border: 'none', background: P.raised, color: P.text, fontSize: 14, fontFamily: 'inherit', outline: 'none' };
-  const lab = { margin: '0 0 6px', fontSize: 11.5, fontWeight: 600, color: P.textMuted };
-  const primary = { minHeight: 46, borderRadius: P.radius.pill, border: 'none', background: P.accent, color: P.onAccent, fontSize: 14.5, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit', width: '100%' };
-  const quiet = { minHeight: 36, borderRadius: P.radius.pill, border: 'none', background: 'transparent', color: P.textMuted, fontSize: 13.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', width: '100%' };
-  const second = { minHeight: 40, borderRadius: P.radius.pill, border: 'none', background: P.raised, color: P.text, fontSize: 13.5, fontWeight: 600, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit', width: '100%' };
+  const WHITE = '#ffffff';
+  const row = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 54, padding: '0 16px' };
+  const rowLab = { margin: 0, fontSize: 14, fontWeight: 600, color: P.text };
+  const bare = { minHeight: 40, minWidth: 0, border: 'none', background: 'transparent', color: P.text, fontSize: 15, fontWeight: 600, fontFamily: 'inherit', outline: 'none', textAlign: 'right' };
+  const pill = { width: '100%', minHeight: 54, borderRadius: P.radius.pill, border: 'none', background: WHITE, color: '#0b0c0f', fontSize: 16, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit' };
+  const pillOut = { ...pill, minHeight: 50, background: 'transparent', color: WHITE, fontWeight: 600, fontSize: 15, boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.32)' };
+  const roundBtn = { width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'rgba(255,255,255,0.09)', color: P.text, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 };
+  const h1 = { margin: '0 0 8px', fontSize: 'clamp(24px, 7vw, 30px)', lineHeight: 1.15, fontWeight: 800, letterSpacing: '-0.02em', textAlign: 'center', overflowWrap: 'anywhere' };
+  const sub = { margin: '0 auto', maxWidth: 340, fontSize: 15, lineHeight: 1.5, color: P.textSec, textAlign: 'center' };
 
   return createPortal(
-    <div onClick={close} style={{ position: 'fixed', inset: 0, zIndex: 9998, background: 'rgba(0,0,0,0.72)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 12 }}>
-      <div ref={boxRef} onScroll={measure} role="dialog" aria-modal="true" aria-label={t('ow.introTitle')} onClick={(e) => e.stopPropagation()}
-        style={{ width: '100%', maxWidth: 460, maxHeight: '94dvh', overflowY: 'auto', color: P.text, borderRadius: P.radius.card, padding: 22, paddingBottom: 'max(22px, env(safe-area-inset-bottom))', fontFamily: 'var(--xd-font-body)', boxShadow: '0 20px 60px rgba(0,0,0,0.6)',
-          // Premium pop-up look: a small hint of Drevo red, running from the top down into the card colour.
-          background: `linear-gradient(180deg, rgba(220,38,38,0.20) 0%, rgba(220,38,38,0.07) 26%, ${P.card} 58%)` }}>
-        <style>{`@keyframes owBounce { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 4px); } } .ow-hint { animation: owBounce 1.2s ease-in-out infinite; } @media (prefers-reduced-motion: reduce) { .ow-hint { animation: none; } }`}</style>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ width: 40, height: 40, borderRadius: P.radius.row, background: 'rgba(255,255,255,0.07)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: P.text, flexShrink: 0 }}><Tag size={18} /></span>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            {car && <p style={{ margin: 0, fontSize: 12, fontWeight: 600, color: P.textMuted }}>{t('ow.step', { n: i + 1, total: queue.length })}</p>}
+    <div role="dialog" aria-modal="true" aria-label={t('ow.introTitle')}
+      style={{ position: 'fixed', inset: 0, zIndex: 9998, display: 'flex', flexDirection: 'column', color: P.text, fontFamily: 'var(--xd-font-body)',
+        // a small hint of Drevo red from the top, into the near-black canvas
+        background: `radial-gradient(ellipse 100% 42% at 50% 0%, rgba(220,38,38,0.26) 0%, rgba(220,38,38,0) 72%), ${P.canvas}` }}>
+      <style>{`
+        @keyframes owIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+        @keyframes owPop { 0% { opacity: 0; transform: scale(.6); } 70% { opacity: 1; transform: scale(1.06); } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes owBounce { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 4px); } }
+        .ow-in { animation: owIn .38s cubic-bezier(.22,1,.36,1) both; }
+        .ow-pop { animation: owPop .55s cubic-bezier(.22,1,.36,1) both; }
+        .ow-pop2 { animation: owPop .5s .35s cubic-bezier(.22,1,.36,1) both; }
+        .ow-hint { animation: owBounce 1.2s ease-in-out infinite; }
+        .ow-body > * { flex-shrink: 0; }
+        .ow-dash { transition: background .3s; }
+        @media (prefers-reduced-motion: reduce) { .ow-in, .ow-pop, .ow-pop2, .ow-hint { animation: none; } }
+      `}</style>
+      <div style={{ width: '100%', maxWidth: 480, margin: '0 auto', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 'max(14px, env(safe-area-inset-top)) 18px 6px' }}>
+          {car || (i >= 0 && !isDone)
+            ? <button type="button" onClick={onBack} aria-label={t('ow.back')} style={roundBtn}><ArrowLeft size={18} /></button>
+            : <span style={{ width: 40, flexShrink: 0 }} />}
+          <div style={{ flex: 1, display: 'flex', gap: 5 }} aria-hidden="true">
+            {Array.from({ length: dashes }, (_, k) => (
+              <span key={k} className="ow-dash" style={{ flex: 1, height: 4, borderRadius: 2, background: k < cur ? WHITE : 'rgba(255,255,255,0.18)' }} />
+            ))}
           </div>
-          <button type="button" onClick={close} aria-label={t('offers.close')} style={{ width: 36, height: 36, borderRadius: P.radius.row, border: 'none', background: 'rgba(255,255,255,0.07)', color: P.textSec, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><X size={16} /></button>
+          <button type="button" onClick={close} aria-label={t('offers.close')} style={roundBtn}><X size={17} /></button>
         </div>
 
-        {i === -1 && (
-          <>
-            <h2 style={{ margin: '16px 0 8px', fontSize: 20, fontWeight: 700, letterSpacing: '-0.01em' }}>{t('ow.introTitle')}</h2>
-            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: P.textSec }}>{t('ow.introBody')}</p>
-            <p style={{ margin: '10px 0 0', fontSize: 13, lineHeight: 1.5, color: P.textMuted }}>{t('ow.introCount', { count: queue.length })}</p>
-            {held > 0 && <p style={{ margin: '6px 0 0', fontSize: 12.5, lineHeight: 1.5, color: P.textMuted }}>{t('ow.held', { count: held, max: PROMO_MAX })}</p>}
-            <div style={{ display: 'grid', gap: 8, marginTop: 18 }}>
-              <button type="button" onClick={() => setI(0)} style={primary}>{t('ow.start')}</button>
-              <button type="button" onClick={close} style={quiet}>{t('ow.later')}</button>
-            </div>
-          </>
-        )}
-
-        {car && (
-          <>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '14px 0 0', minWidth: 0 }}>
-              {photo && (
-                <div className="keep-alpha" style={{ width: 96, flexShrink: 0, borderRadius: P.radius.row, background: `linear-gradient(180deg, rgba(220,38,38,0.12) 0%, ${P.raised} 70%)`, overflow: 'hidden', aspectRatio: '4 / 3', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <img src={cdnImg(photo, 320, 70)} alt={[car.brand, car.model].filter(Boolean).join(' ')} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+        <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          <div ref={boxRef} onScroll={measure} key={i} className="ow-in ow-body" style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '14px 20px 18px', display: 'flex', flexDirection: 'column' }}>
+            {i === -1 && (
+              <div style={{ margin: 'auto 0', display: 'grid', gap: 22 }}>
+                <div aria-hidden="true" style={{ position: 'relative', width: 224, margin: '0 auto' }}>
+                  <div className="ow-pop" style={{ borderRadius: 22, background: P.card, boxShadow: '0 24px 50px -20px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.07)', overflow: 'hidden' }}>
+                    <div style={{ height: 112, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(255,255,255,0.55)', background: 'radial-gradient(ellipse 70% 60% at 50% 45%, #2a2d33 0%, #15171b 70%)' }}><Car size={64} strokeWidth={1.4} /></div>
+                    <div style={{ padding: '12px 14px 14px', display: 'grid', gap: 7 }}>
+                      <span style={{ height: 9, width: '62%', borderRadius: 5, background: 'rgba(255,255,255,0.22)' }} />
+                      <span style={{ height: 9, width: '38%', borderRadius: 5, background: 'rgba(255,255,255,0.1)' }} />
+                    </div>
+                  </div>
+                  <span className="ow-pop2" style={{ position: 'absolute', top: -12, right: -14, display: 'inline-flex', alignItems: 'center', gap: 5, height: 34, padding: '0 14px', borderRadius: 999, background: P.accent, color: P.onAccent, fontSize: 14, fontWeight: 800, boxShadow: '0 10px 24px -6px rgba(220,38,38,0.7)' }}><Tag size={15} />{t('ow.dealBadge')}</span>
                 </div>
-              )}
-              <div style={{ minWidth: 0 }}>
-                <h2 style={{ margin: 0, fontSize: 19, fontWeight: 700, letterSpacing: '-0.01em', overflowWrap: 'anywhere' }}>{[car.brand, car.model].filter(Boolean).join(' ')}</h2>
-                <p style={{ margin: '2px 0 0', fontSize: 12.5, lineHeight: 1.4, color: P.textMuted }}>{t('ow.stepSub')}</p>
-              </div>
-            </div>
-            <div style={{ display: 'grid', gap: 14, marginTop: 16 }}>
-              <div>
-                <p style={{ ...lab, color: P.text, fontSize: 12.5 }}>{t('ow.untilLabel')} <span style={{ color: P.accentText }}>*</span></p>
-                <input type="date" required aria-required="true" aria-label={t('offers.untilLabel')} min={today} max={addDays(today, PROMO_DAYS_MAX)} value={form.until} onChange={(e) => set({ until: e.target.value })} style={{ ...field, colorScheme: 'dark', fontWeight: 600 }} />
-                <p style={{ margin: '6px 0 0', fontSize: 11.5, color: P.textMuted }}>{t('ow.untilHint')}</p>
-              </div>
-              <div>
-                <p style={lab}>{t('offers.rebateLabel')}</p>
-                <input inputMode="numeric" aria-label={t('offers.rebateLabel')} placeholder={t('offers.rebatePh')} value={form.rebate}
-                  onChange={(e) => set({ rebate: e.target.value.replace(/\D/g, '').slice(0, 6) })} style={field} />
-              </div>
-              <div>
-                <p style={lab}>{t('offers.giftsLabel')}</p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                  {GIFTS.map((g) => {
-                    const on = form.gifts.includes(g.key);
-                    return (
-                      <button key={g.key} type="button" aria-pressed={on} onClick={() => toggle(g.key)}
-                        style={{ minHeight: 36, padding: '0 13px', borderRadius: P.radius.pill, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 600, background: on ? P.text : P.raised, color: on ? P.card : P.textSec }}>
-                        {giftLabel(g.key, lang)}
-                      </button>
-                    );
-                  })}
+                <div>
+                  <h2 style={h1}>{t('ow.introTitle')}</h2>
+                  <p style={sub}>{t('ow.introL1')}</p>
+                  <p style={{ ...sub, marginTop: 4, color: P.textMuted }}>{t('ow.introL2')}</p>
+                  <p style={{ ...sub, marginTop: 14, fontSize: 13.5, color: P.textMuted }}>{t('ow.introCount', { count: queue.length })}</p>
+                  {held > 0 && <p style={{ ...sub, marginTop: 4, fontSize: 12.5, color: P.textMuted }}>{t('ow.held', { count: held, max: PROMO_MAX })}</p>}
                 </div>
               </div>
-              <div>
-                <p style={{ ...lab, display: 'flex', alignItems: 'center', gap: 6 }}><OfferIcon name="other" size={16} />{t('offers.otherLabel')}</p>
-                <input aria-label={t('offers.otherLabel')} placeholder={t('offers.otherPh')} maxLength={TEXT_MAX} value={form.text} onChange={(e) => set({ text: e.target.value })} style={field} />
-              </div>
-              <div style={{ display: 'grid', gap: 8, position: 'sticky', bottom: -22, zIndex: 1, margin: '0 -22px', padding: '12px 22px 4px', background: `linear-gradient(180deg, rgba(17,19,24,0) 0%, ${P.card} 12%)` }}>
-                <p role="status" style={{ margin: 0, minHeight: 18, textAlign: 'center', fontSize: 12.5, fontWeight: 600, color: P.accentText }}>{err}</p>
-                {more && (
-                  <button type="button" className="ow-hint" onClick={() => boxRef.current?.scrollBy({ top: 260, behavior: 'smooth' })}
-                    style={{ position: 'absolute', top: -34, left: '50%', transform: 'translateX(-50%)', display: 'inline-flex', alignItems: 'center', gap: 4, minHeight: 30, padding: '0 14px', borderRadius: P.radius.pill, border: 'none', background: P.accent, color: P.onAccent, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '0 6px 18px rgba(0,0,0,0.5)' }}>
-                    {t('ow.scrollMore')} <ChevronDown size={14} />
-                  </button>
-                )}
-                <button type="button" onClick={onSaveNext} disabled={busy} style={primary}>
-                  {busy ? t('offers.saving') : (remaining > 1 ? t('ow.saveNext') : t('ow.saveDone'))}
-                </button>
-                {remaining > 1 && (
-                  <button type="button" onClick={onSameForAll} disabled={busy} style={second}>{t('ow.sameAll', { count: remaining })}</button>
-                )}
-                <button type="button" onClick={onSkip} disabled={busy} style={quiet}>{t('ow.skip')}</button>
-              </div>
-              <p style={{ margin: 0, fontSize: 11.5, color: P.textMuted }}>{t('offers.fine')}</p>
-            </div>
-          </>
-        )}
+            )}
 
-        {i >= queue.length && queue.length > 0 && (
-          <>
-            <h2 style={{ margin: '16px 0 8px', fontSize: 20, fontWeight: 700, letterSpacing: '-0.01em' }}>{saved > 0 ? t('ow.doneTitle') : t('ow.pendingTitle')}</h2>
-            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: P.textSec }}>{saved > 0 ? t('ow.doneBody', { count: saved }) : t('ow.pendingBody')}</p>
-            <div style={{ display: 'grid', gap: 8, marginTop: 18 }}>
-              <button type="button" onClick={() => { if (saved > 0) toast.success(t('offers.saved')); close(); }} style={primary}>{t('ow.close')}</button>
-            </div>
-          </>
-        )}
+            {car && (
+              <>
+                <h2 style={h1}>{[car.brand, car.model].filter(Boolean).join(' ')}</h2>
+                <p style={sub}>{t('ow.stepSub')}</p>
+                <div className="keep-alpha ow-pop" style={{ width: 168, height: 104, margin: '14px auto 16px', flexShrink: 0, borderRadius: 18, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  background: 'radial-gradient(ellipse 46% 16% at 50% 83%, rgba(220,38,38,0.2), rgba(0,0,0,0) 72%), radial-gradient(ellipse 72% 58% at 50% 40%, #2a2d33 0%, #17191d 55%, #0c0d10 100%)' }}>
+                  {photo
+                    ? <img src={cdnImg(photo, 400, 70)} alt={[car.brand, car.model].filter(Boolean).join(' ')} style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', background: 'transparent' }} />
+                    : <Car size={44} strokeWidth={1.4} color="rgba(255,255,255,0.5)" />}
+                </div>
+                <div style={{ borderRadius: P.radius.card, background: P.card, boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.06)', overflow: 'hidden' }}>
+                  <label style={row}>
+                    <span style={rowLab}>{t('ow.untilLabel')} <span style={{ color: P.accentText }}>*</span></span>
+                    <input type="date" required aria-required="true" aria-label={t('offers.untilLabel')} min={today} max={addDays(today, PROMO_DAYS_MAX)} value={form.until} onChange={(e) => set({ until: e.target.value })} style={{ ...bare, colorScheme: 'dark', flexShrink: 0 }} />
+                  </label>
+                  <div style={{ height: 1, background: P.line }} />
+                  <label style={row}>
+                    <span style={rowLab}>{t('offers.rebateLabel')}</span>
+                    <input inputMode="numeric" aria-label={t('offers.rebateLabel')} placeholder={t('offers.rebatePh')} value={form.rebate} onChange={(e) => set({ rebate: e.target.value.replace(/\D/g, '').slice(0, 6) })} style={{ ...bare, width: 130 }} />
+                  </label>
+                  <div style={{ height: 1, background: P.line }} />
+                  <div style={{ padding: '14px 16px' }}>
+                    <p style={{ ...rowLab, marginBottom: 10 }}>{t('offers.giftsLabel')}</p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
+                      {GIFTS.map((g) => {
+                        const on = form.gifts.includes(g.key);
+                        return (
+                          <button key={g.key} type="button" aria-pressed={on} onClick={() => toggle(g.key)}
+                            style={{ minHeight: 38, padding: '0 14px', borderRadius: 999, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, background: on ? WHITE : P.raised, color: on ? '#0b0c0f' : P.textSec }}>
+                            {giftLabel(g.key, lang)}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div style={{ height: 1, background: P.line }} />
+                  <label style={{ ...row, justifyContent: 'flex-start' }}>
+                    <OfferIcon name="other" size={18} />
+                    <input aria-label={t('offers.otherLabel')} placeholder={t('offers.otherPh')} maxLength={TEXT_MAX} value={form.text} onChange={(e) => set({ text: e.target.value })} style={{ ...bare, flex: 1, textAlign: 'left', fontWeight: 500 }} />
+                  </label>
+                </div>
+                <p style={{ margin: '10px 4px 0', textAlign: 'center', fontSize: 12, color: P.textMuted }}>{t('ow.untilHint')}</p>
+                <button type="button" onClick={onSkip} disabled={busy} style={{ margin: '6px auto 0', minHeight: 40, padding: '0 14px', border: 'none', background: 'transparent', color: P.textMuted, fontSize: 13.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>{t('ow.skip')}</button>
+                <p style={{ margin: '2px 4px 0', textAlign: 'center', fontSize: 11.5, color: P.textMuted }}>{t('offers.fine')}</p>
+              </>
+            )}
+
+            {isDone && (
+              <div style={{ margin: 'auto 0', textAlign: 'center' }}>
+                {saved > 0 && (
+                  <span className="ow-pop" aria-hidden="true" style={{ width: 120, height: 120, margin: '0 auto 26px', borderRadius: '50%', background: P.accent, color: WHITE, display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 22px 50px -12px rgba(220,38,38,0.65)' }}><Check size={60} strokeWidth={3} /></span>
+                )}
+                <h2 style={h1}>{saved > 0 ? t('ow.doneTitle') : t('ow.pendingTitle')}</h2>
+                <p style={sub}>{saved > 0 ? t('ow.doneBody', { count: saved }) : t('ow.pendingBody')}</p>
+              </div>
+            )}
+          </div>
+          {more && car && (
+            <button type="button" className="ow-hint" onClick={() => boxRef.current?.scrollBy({ top: 260, behavior: 'smooth' })}
+              style={{ position: 'absolute', bottom: 8, left: '50%', transform: 'translateX(-50%)', display: 'inline-flex', alignItems: 'center', gap: 4, minHeight: 30, padding: '0 14px', borderRadius: 999, border: 'none', background: P.accent, color: P.onAccent, fontSize: 12.5, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', boxShadow: '0 6px 18px rgba(0,0,0,0.5)' }}>
+              {t('ow.scrollMore')} <ChevronDown size={14} />
+            </button>
+          )}
+        </div>
+
+        <div style={{ display: 'grid', gap: 10, padding: '10px 20px max(18px, env(safe-area-inset-bottom))' }}>
+          {car && <p role="status" style={{ margin: 0, minHeight: 18, textAlign: 'center', fontSize: 13, fontWeight: 600, color: P.accentText }}>{err}</p>}
+          {i === -1 && <button type="button" onClick={() => setI(0)} style={pill}>{t('ow.start')}</button>}
+          {car && (
+            <>
+              <button type="button" onClick={onSaveNext} disabled={busy} style={pill}>{busy ? t('offers.saving') : (remaining > 1 ? t('ow.saveNext') : t('ow.saveDone'))}</button>
+              {i === 0 && remaining > 1 && <button type="button" onClick={onSameForAll} disabled={busy} style={pillOut}>{t('ow.sameAll', { count: remaining })}</button>}
+            </>
+          )}
+          {isDone && <button type="button" onClick={() => { if (saved > 0) toast.success(t('offers.saved')); close(); }} style={pill}>{t('ow.close')}</button>}
+        </div>
       </div>
     </div>,
     document.body,
