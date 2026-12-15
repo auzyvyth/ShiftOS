@@ -240,9 +240,12 @@ const NEWCAR_L = {
     allModels: (b) => `All ${b} models`, from: "from", variants: (n) => `${n} ${n === 1 ? "variant" : "variants"}`, prices: "Prices are official, for Peninsular Malaysia, on the road without insurance.", questions: (b) => `${b} questions`, others: "Other new car brands", newB: (b) => `New ${b}` },
 };
 
+const HUB_L = {
+  ms: { used: (b) => `${b} terpakai`, modelsFor: (b) => `Model ${b} yang dijual`, others: (b) => `Model ${b} yang lain`, byYear: (n) => `Harga mintaan ${n} ikut tahun`, guide: "Panduan pembeli", faq: "Soalan lazim", browse: "Layari semua kereta terpakai", calc: "Kalkulator loan kereta", guides: "Panduan pembeli", alt: (n, st) => `${n} dijual${st ? ` di ${st}` : ""}`, english: "English", crumbs: "ms" },
+  en: { used: (b) => `Used ${b}`, modelsFor: (b) => `${b} models for sale`, others: (b) => `Other ${b} models`, byYear: (n) => `${n} asking prices by year`, guide: "Buyer's guide", faq: "FAQ", browse: "Browse all used cars", calc: "Car loan calculator", guides: "Buyer's guide", alt: (n, st) => `${n} for sale${st ? ` in ${st}` : ""}`, english: "English", crumbs: "en" },
+};
+
 function buildHubHtml(hubs, brand, model, cars) {
-  const copy = hubCopy(brand, model);
-  const crumbs = hubCrumbs(brand, model);
   const canonical = `${SITE_URL}${model ? model.path : brand ? brand.path : HUB_BASE}`;
   const carItems = cars.map((c) => {
     const name = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
@@ -251,28 +254,44 @@ function buildHubHtml(hubs, brand, model, cars) {
     return `<li><a href="${esc(carHref(c))}">${esc(name)}</a> — ${esc(price)}${esc(km)}${c.state ? ` · ${esc(c.state)}` : ""}</li>`;
   }).join("\n      ");
   const hubLink = (h, label) => `<li><a href="${SITE_URL}${h.path}">${esc(label)}</a> (${h.count})</li>`;
-  let nav = "";
-  if (!brand) {
-    nav = hubs.map((b) => `<h2><a href="${SITE_URL}${b.path}">Used ${esc(b.brand)}</a> (${b.count})</h2><ul>${b.models.map((m) => hubLink(m, `${b.brand} ${m.model}`)).join("")}</ul>`).join("\n    ");
-  } else if (!model) {
-    nav = `<h2>${esc(brand.brand)} models for sale</h2><ul>${brand.models.map((m) => hubLink(m, `${brand.brand} ${m.model}`)).join("")}</ul>`;
-  } else {
-    const others = brand.models.filter((m) => m.slug !== model.slug);
-    nav = others.length ? `<h2>Other ${esc(brand.brand)} models</h2><ul>${others.map((m) => hubLink(m, `${brand.brand} ${m.model}`)).join("")}</ul>` : "";
-  }
   // Google builds the photo strip under a search result from <img> tags it can
   // read, and bots never run the SPA. First photo of the first few cars only.
-  const photos = brand
+  const photosFor = (L) => brand
     ? cars.filter((c) => c.images?.[0]).slice(0, 6).map((c) => {
         const name = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
-        return `<a href="${esc(carHref(c))}"><img src="${esc(c.images[0])}" alt="${esc(`${name} for sale${c.state ? ` in ${c.state}` : ""}`)}" width="800" height="600" loading="lazy" /></a>`;
+        return `<a href="${esc(carHref(c))}"><img src="${esc(c.images[0])}" alt="${esc(L.alt(name, c.state))}" width="800" height="600" loading="lazy" /></a>`;
       }).join("\n      ")
     : "";
+  const parts = (lang) => {
+    const L = HUB_L[lang];
+    const copy = hubCopy(brand, model, lang);
+    let nav = "";
+    if (!brand) {
+      nav = hubs.map((b) => `<h2><a href="${SITE_URL}${b.path}">${esc(L.used(b.brand))}</a> (${b.count})</h2><ul>${b.models.map((m) => hubLink(m, `${b.brand} ${m.model}`)).join("")}</ul>`).join("\n    ");
+    } else if (!model) {
+      nav = `<h2>${esc(L.modelsFor(brand.brand))}</h2><ul>${brand.models.map((m) => hubLink(m, `${brand.brand} ${m.model}`)).join("")}</ul>`;
+    } else {
+      const others = brand.models.filter((m) => m.slug !== model.slug);
+      nav = others.length ? `<h2>${esc(L.others(brand.brand))}</h2><ul>${others.map((m) => hubLink(m, `${brand.brand} ${m.model}`)).join("")}</ul>` : "";
+    }
+    const photos = photosFor(L);
+    const inner = `${photos ? `<div>\n      ${photos}\n    </div>` : ""}
+    ${brand ? `<h2>${esc(copy.listName)}</h2>\n    <ul>\n      ${carItems}\n    </ul>` : ""}
+    ${model && model.byYear.length > 1 ? `<h2>${esc(L.byYear(`${brand.brand} ${model.model}`))}</h2>\n    <ul>${model.byYear.map((y) => `<li>${esc(yearLine(y, lang))}</li>`).join("")}</ul>` : ""}
+    ${model && HUB_GUIDES[model.path] ? `<p>${esc(L.guide)}: <a href="${SITE_URL}${HUB_GUIDES[model.path].path}">${esc(HUB_GUIDES[model.path].title)}</a></p>` : ""}
+    ${nav}
+    ${copy.faqs.length ? `<h2>${esc(L.faq)}</h2>\n    ${faqHtml(copy.faqs)}` : ""}
+    <p><a href="${SITE_URL}/showroom">${esc(L.browse)}</a> · <a href="${SITE_URL}/calculator">${esc(L.calc)}</a> · <a href="${SITE_URL}/guides/buying">${esc(L.guides)}</a></p>`;
+    return { copy, inner };
+  };
+  const ms = parts("ms");
+  const en = parts("en");
+  const crumbs = hubCrumbs(brand, model, "ms");
   const listLd = cars.length
     ? {
         "@context": "https://schema.org",
         "@type": "ItemList",
-        name: copy.listName,
+        name: ms.copy.listName,
         numberOfItems: cars.length,
         itemListElement: cars.map((c, i) => ({
           "@type": "ListItem", position: i + 1, url: carHref(c),
@@ -282,23 +301,25 @@ function buildHubHtml(hubs, brand, model, cars) {
     : null;
   const body = `  <main>
     ${crumbHtml(crumbs)}
-    <h1>${esc(copy.h1)}</h1>
-    <p>${esc(copy.intro)}</p>
-    ${photos ? `<div>\n      ${photos}\n    </div>` : ""}
-    ${brand ? `<h2>${esc(copy.listName)}</h2>\n    <ul>\n      ${carItems}\n    </ul>` : ""}
-    ${model && model.byYear.length > 1 ? `<h2>${esc(brand.brand)} ${esc(model.model)} asking prices by year</h2>\n    <ul>${model.byYear.map((y) => `<li>${esc(yearLine(y))}</li>`).join("")}</ul>` : ""}
-    ${model && HUB_GUIDES[model.path] ? `<p>Buyer's guide: <a href="${SITE_URL}${HUB_GUIDES[model.path].path}">${esc(HUB_GUIDES[model.path].title)}</a></p>` : ""}
-    ${nav}
-    ${copy.faqs.length ? `<h2>FAQ</h2>\n    ${faqHtml(copy.faqs)}` : ""}
-    <p><a href="${SITE_URL}/showroom">Browse all used cars</a> · <a href="${SITE_URL}/calculator">Car loan calculator</a> · <a href="${SITE_URL}/guides/buying">Buyer's guide</a></p>
+    <h1>${esc(ms.copy.h1)}</h1>
+    <p>${esc(ms.copy.intro)}</p>
+    ${ms.inner}
+    <section lang="en">
+    <h2>${esc(HUB_L.en.english)}</h2>
+    <p><strong>${esc(en.copy.h1)}</strong></p>
+    <p>${esc(en.copy.intro)}</p>
+    ${en.inner}
+    </section>
   </main>`;
   return htmlShell({
-    title: copy.title,
-    description: copy.description,
+    lang: "ms",
+    title: ms.copy.title,
+    description: ms.copy.description,
     canonical,
     image: cars[0]?.images?.[0] || undefined,
-    jsonLd: [breadcrumbLd(crumbs, SITE_URL), listLd, faqLd(copy.faqs)],
+    jsonLd: [breadcrumbLd(crumbs, SITE_URL), listLd, faqLd(ms.copy.faqs)],
     body,
+    extraHead: LOCALE_HEAD,
   });
 }
 
@@ -1322,7 +1343,7 @@ async function render(req) {
       hubSlugOf(cm.brand || car.brand),
       hubSlugOf(cm.matched ? cm.model : car.model),
     );
-    const crumbs = hubBrand ? hubCrumbs(hubBrand, hubModel) : null;
+    const crumbs = hubBrand ? hubCrumbs(hubBrand, hubModel, "ms") : null;
     return html(buildCarHtml(car, dealer, carCanonical(car), baseUrl, carBase, crumbs, hubModel));
   }
 

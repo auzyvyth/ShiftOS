@@ -7059,5 +7059,21 @@
     },
     "title": "{{name}} — Used Cars in Malaysia",
     "titleDefault": "Drevo — Used & Recon Cars for Sale in Malaysia"
+  },
+  "uh": {
+    "crumb": "Breadcrumb",
+    "loadFail": "Could not load cars right now. Please refresh to try again.",
+    "byYear": "{{name}} asking prices by year",
+    "year": "Year",
+    "price": "Asking price",
+    "mileage": "Mileage",
+    "cars": "Cars",
+    "contact": "Contact seller",
+    "note": "Prices are what each seller is asking today. Confirm the final price with the seller.",
+    "guide": "Buyer's guide",
+    "others": "Other {{brand}} models",
+    "faq": "Good to know",
+    "browse": "Browse all used cars",
+    "allBrands": "All brands and models"
   }
 }
