@@ -32,9 +32,9 @@ export function premiumEnds(iso, now = Date.now()) {
   return { state: "ended", at, text, days, ms: diff };
 }
 
-// Soonest to end first: still-running by end time, then ended (most recently ended first), then no end date.
+// Ended first (most recently ended first), then still running (soonest to end first), then no end date.
 export function comparePremiumEnds(a, b) {
-  const rank = (e) => (e.state === "left" ? 0 : e.state === "ended" ? 1 : 2);
+  const rank = (e) => (e.state === "ended" ? 0 : e.state === "left" ? 1 : 2);
   const ea = premiumEnds(a), eb = premiumEnds(b);
   if (rank(ea) !== rank(eb)) return rank(ea) - rank(eb);
   if (ea.state === "left") return ea.ms - eb.ms;
