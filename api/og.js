@@ -29,9 +29,10 @@ import { DEALS_BASE, DEALS_REMINDER, giftName, offersOf, resolveDealsPath, index
 import { OG_IMAGES } from "../src/config/ogImages.js";
 import { markedPhotoUrl } from "../src/utils/photoMark.js";
 import { carSeoCopy, CAR_SEO_DEFAULT_LANG } from "../src/config/carSeoCopy.js";
+import { listingSeoCopy, LISTING_SEO_DEFAULT_LANG } from "../src/config/listingSeoCopy.js";
 import { dealerShareImage } from "../src/utils/dealerShareImage.js";
 import { SOURCE_WORDS, carTitle as storyCar, monthLabel as storyMonth, storyHeadline } from "../src/utils/storyRules.js";
-import { HIDDEN_PRICE_SHORT } from "../src/utils/hiddenPrice.js";
+import { hiddenPriceShort } from "../src/utils/hiddenPrice.js";
 
 export const config = { runtime: "edge" };
 
@@ -236,7 +237,7 @@ function buildHubHtml(hubs, brand, model, cars) {
   const canonical = `${SITE_URL}${model ? model.path : brand ? brand.path : HUB_BASE}`;
   const carItems = cars.map((c) => {
     const name = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
-    const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : HIDDEN_PRICE_SHORT;
+    const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : hiddenPriceShort(LISTING_SEO_DEFAULT_LANG);
     const km = c.mileage ? ` · ${Number(c.mileage).toLocaleString("en-MY")} km` : "";
     return `<li><a href="${esc(carHref(c))}">${esc(name)}</a> — ${esc(price)}${esc(km)}${c.state ? ` · ${esc(c.state)}` : ""}</li>`;
   }).join("\n      ");
@@ -690,7 +691,7 @@ const BRAND_LD = [
     url: SITE_URL,
     logo: `${SITE_URL}/drevo-mark-512.png`,
     description:
-      "Drevo is a Malaysian marketplace for used, recon and new cars from local dealers and agents.",
+      "Drevo ialah pasaran kereta Malaysia untuk kereta terpakai, recon dan baharu daripada dealer dan ejen tempatan. Drevo is a Malaysian marketplace for used, recon and new cars from local dealers and agents.",
     areaServed: "MY",
     sameAs: [
       "https://facebook.com/xdrive.my",
@@ -714,10 +715,12 @@ const BRAND_LD = [
   },
 ];
 
-function buildListingHtml({ title, description, h1, intro, cars, canonical, baseUrl, carBase, extraLd = [], hubs = [], image }) {
+function buildListingHtml({ title, description, h1, intro, cars, canonical, baseUrl, carBase, extraLd = [], hubs = [], image, lang = LISTING_SEO_DEFAULT_LANG, en = null }) {
+  const L = listingSeoCopy(lang);
+  const E = listingSeoCopy("en");
   const items = cars.map((c) => {
     const name = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
-    const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : HIDDEN_PRICE_SHORT;
+    const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : hiddenPriceShort(lang);
     const loc = c.state ? ` · ${c.state}` : "";
     return `<li><a href="${esc(carHref(c))}">${esc(name)} — ${esc(price)}${esc(loc)}</a></li>`;
   }).join("\n      ");
@@ -731,18 +734,28 @@ function buildListingHtml({ title, description, h1, intro, cars, canonical, base
       name: [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" "),
     })),
   };
+  // Malay first, English kept under it so English searches still match the page.
+  const enBlock = en && L.htmlLang !== "en" ? `
+    <section lang="en">
+    <h2>${esc(E.english)}</h2>
+    <p><strong>${esc(en.h1)}</strong></p>
+    <p>${esc(en.desc)}</p>
+    </section>` : "";
   const body = `  <main>
     <h1>${esc(h1)}</h1>
     <p>${esc(intro)}</p>
-    <h2>Latest listings</h2>
+    <h2>${esc(L.latest)}</h2>
     <ul>
-      ${items || "<li>New listings coming soon.</li>"}
+      ${items || `<li>${esc(L.soon)}</li>`}
     </ul>
-    ${hubs.length ? `<h2>Browse used cars by brand and model</h2>
+    ${hubs.length ? `<h2>${esc(L.browseHubs)}</h2>
     <ul>${hubs.map((b) => `<li><a href="${SITE_URL}${b.path}">${esc(b.brand)}</a> (${b.count}): ${b.models.map((m) => `<a href="${SITE_URL}${m.path}">${esc(m.model)}</a>`).join(", ")}</li>`).join("")}</ul>
-    <p><a href="${SITE_URL}${HUB_BASE}">All brands and models</a></p>` : ""}
+    <p><a href="${SITE_URL}${HUB_BASE}">${esc(L.allHubs)}</a></p>` : ""}${enBlock}
   </main>`;
-  return htmlShell({ title, description, canonical, image, jsonLd: [...extraLd, itemList], body });
+  return htmlShell({
+    lang: L.htmlLang, title, description, canonical, image, jsonLd: [...extraLd, itemList], body,
+    extraHead: `\n  <meta property="og:locale" content="${L.ogLocale}" />\n  <meta property="og:locale:alternate" content="${E.ogLocale}" />`,
+  });
 }
 
 // ── Salesman mini page (/s/:slug) ─────────────────────────────────────────────
@@ -793,7 +806,7 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0) {
   const items = cars
     .map((c) => {
       const cname = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
-      const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : HIDDEN_PRICE_SHORT;
+      const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : hiddenPriceShort(LISTING_SEO_DEFAULT_LANG);
       const loc = c.state ? ` · ${c.state}` : "";
       return `<li><a href="${esc(carHref(c))}">${esc(cname)} — ${esc(price)}${esc(loc)}</a></li>`;
     })
@@ -1326,11 +1339,14 @@ async function render(req) {
     const cars = await getRecentListings(dealer?.id, 48);
     if (subdomain) {
       const name = dealer?.site_name || dealer?.dealership || subdomain;
+      const D = listingSeoCopy(LISTING_SEO_DEFAULT_LANG).dealer;
+      const DE = listingSeoCopy("en").dealer;
       return html(buildListingHtml({
-        title: `${name} — Used Cars for Sale | drevo.my`,
-        description: `Browse used cars for sale from ${name} on drevo.my. Quality-checked listings, best prices and easy financing.`,
-        h1: `Used cars from ${name}`,
-        intro: `Browse the latest used cars for sale from ${name}.`,
+        title: D.title(name),
+        description: D.desc(name),
+        h1: D.h1(name),
+        intro: D.intro(name),
+        en: { h1: DE.h1(name), desc: DE.desc(name) },
         cars, canonical: `${baseUrl}${pathname === "/" ? "" : pathname}`, baseUrl, carBase,
         // STOREFRONT-1: the dealer home says who the dealer is (same builder as HomePage.jsx).
         extraLd: pathname === "/" ? [dealerSchema(dealer, `https://${subdomain}.${ROOT_DOMAIN}`)].filter(Boolean) : [],
@@ -1338,20 +1354,15 @@ async function render(req) {
         image: dealerShareImage(dealer, SITE_URL) || undefined,
       }));
     }
-    const META = {
-      "/": { title: "Drevo — Used & Recon Cars for Sale in Malaysia", h1: "Used & recon cars for sale in Malaysia", desc: "Used, recon and new cars for sale in Malaysia, with asking prices, photos and seller details from local dealers and agents on Drevo." },
-      "/marketplace": { title: "Used Car Marketplace Malaysia — Browse & Compare | Drevo", h1: "Used car marketplace Malaysia", desc: "Malaysia's used car marketplace — browse, filter and compare thousands of quality-checked used cars from trusted dealers on Drevo." },
-      "/showroom": { title: "Showroom — All Used Cars for Sale in Malaysia | Drevo", h1: "Used car showroom", desc: "Browse every used car for sale on Drevo — filter by brand, price, year, mileage and location across Malaysia." },
-      "/cars": { title: "Showroom — All Used Cars for Sale in Malaysia | Drevo", h1: "Used car showroom", desc: "Browse every used car for sale on Drevo — filter by brand, price, year, mileage and location across Malaysia." },
-    };
-    const m = META[pathname];
+    const m = listingSeoCopy(LISTING_SEO_DEFAULT_LANG).pages[pathname];
+    const mEn = listingSeoCopy("en").pages[pathname];
     // /cars on root canonicalises to /showroom (same page); others self-canonical.
     const canonical = pathname === "/cars" ? `${SITE_URL}/showroom` : `${SITE_URL}${pathname === "/" ? "" : pathname}`;
     // Root homepage carries the Organization + WebSite/SearchAction brand schema;
     // the other index pages (marketplace/showroom/cars) stay ItemList-only.
     const extraLd = pathname === "/" ? BRAND_LD : [];
     const hubs = await getHubs();
-    return html(buildListingHtml({ title: m.title, description: m.desc, h1: m.h1, intro: m.desc, cars, canonical, baseUrl, carBase, extraLd, hubs }));
+    return html(buildListingHtml({ title: m.title, description: m.desc, h1: m.h1, intro: m.desc, en: mEn, cars, canonical, baseUrl, carBase, extraLd, hubs }));
   }
 
   // 4b. Brand/model hubs — marketplace only (tenant sites have no hubs).
