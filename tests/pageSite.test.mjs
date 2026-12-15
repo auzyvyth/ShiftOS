@@ -1,6 +1,6 @@
 // Premium page sections: rules + cleaning. Run: npm run test:pagesite
 import { daySlots, bookDays, slotMs } from '../src/utils/pageBooking.js';
-import { flowRows, cleanSite, noteProblem, promoProblem, deliveryProblem, activePromos, untilLabel, promoLine, deliveryLine, visibleSections, SITE_SECTIONS, PROMO_MAX, lineProblem, faqProblem, rankProblem, slotLabel, isModelCard, defaultOfferUntil, PROMO_DAYS_MAX, DB_PROMO_CAP_40 } from '../src/utils/pageSite.js';
+import { flowRows, cleanSite, noteProblem, promoProblem, deliveryProblem, activePromos, untilLabel, promoLine, deliveryLine, visibleSections, SITE_SECTIONS, PROMO_MAX, lineProblem, faqProblem, rankProblem, slotLabel, isModelCard, defaultOfferUntil, PROMO_DAYS_MAX, DB_PROMO_CAP_40, DB_PROMO_CAP_50 } from '../src/utils/pageSite.js';
 
 let pass = 0, fail = 0;
 const is = (name, got, want) => {
@@ -46,7 +46,7 @@ is('unknown + duplicate ids dropped', cleanSite({ order: ['x', 'cars', 'cars'], 
 is('promo without an end date is dropped', cleanSite({ promos: [{ model: 'Camry', text: 'rebate' }] }).promos, []);
 is('promo kept, price rounded', cleanSite({ promos: [{ model: ' Camry  2.5V ', text: 'free tint', until: '2026-12-01', price: '120000.4' }] }).promos,
   [{ model: 'Camry 2.5V', text: 'free tint', until: '2026-12-01', price: 120000 }]);
-is('promo count capped', cleanSite({ promos: Array.from({ length: 30 }, (_, i) => ({ model: `M${i}`, until: '2026-12-01' })) }).promos.length, PROMO_MAX);
+is('promo count capped', cleanSite({ promos: Array.from({ length: 60 }, (_, i) => ({ model: `M${i}`, until: '2026-12-01' })) }).promos.length, PROMO_MAX);
 is('delivery needs km', cleanSite({ delivery: { items: [{ town: 'Marang' }, { town: 'Dungun', km: 60, min: 55 }] } }).delivery.items, [{ town: 'Dungun', km: 60, min: 55 }]);
 
 is('ok promo', promoProblem({ model: 'Vios', until: '2026-11-30' }, T), '');
@@ -178,7 +178,13 @@ import { readFileSync } from 'node:fs';
   const mig = (n) => (readFileSync(new URL(`../supabase/migrations/${n}`, import.meta.url), 'utf8').match(/jsonb_array_length\(p->'promos'\) > (\d+)/) || [])[1];
   is('promo cap: closed gate = applied SQL (12)', Number(mig('20261214b_page_site_offers.sql')), 12);
   is('promo cap: queued SQL = 40', Number(mig('20261215a_promo_cap_40.sql')), 40);
-  is('promo cap: gate matches PROMO_MAX', PROMO_MAX, DB_PROMO_CAP_40 ? 40 : 12);
+  is('promo cap: queued SQL = 50', Number(mig('20261215b_promo_cap_50.sql')), 50);
+  is('promo cap: gate matches PROMO_MAX', PROMO_MAX, DB_PROMO_CAP_50 ? 50 : DB_PROMO_CAP_40 ? 40 : 12);
+  // A flag may only be open when its migration is the newest cap file (50 supersedes 40), so the app never allows more than the DB.
+  is('promo cap: 50 flag implies 50 SQL exists', !DB_PROMO_CAP_50 || Number(mig('20261215b_promo_cap_50.sql')) === 50, true);
+  // The two SQL files differ ONLY in that number (the 50 file must not drift from the 40 body).
+  const body = (n) => readFileSync(new URL(`../supabase/migrations/${n}`, import.meta.url), 'utf8').split('begin;')[1];
+  is('promo cap: 50 file = 40 file apart from the limit', body('20261215b_promo_cap_50.sql').replace("> 50 then", "> 40 then"), body('20261215a_promo_cap_40.sql'));
 }
 console.log(`pageSite: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

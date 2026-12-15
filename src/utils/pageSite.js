@@ -42,10 +42,12 @@ export const SECTION_LABEL = {
 // The page background is NOT the seller's pick any more (owner, 2026-11-26: the black look of the
 // reference he sent; a seller-chosen colour fights black-and-white). page_site.ground is ignored.
 
-// A page holds 12 offers until migration 20261215a (limit 40) is applied; then flip this to true IN THE SAME RELEASE.
-// npm run test:pagesite compares the gate with the SQL files.
+// A page holds 12 offers until a cap migration is applied. 20261215a (limit 40) is superseded by 20261215b (limit 50): flip
+// DB_PROMO_CAP_50 to true IN THE SAME RELEASE as 20261215b (the live DB read 12 on 2026-12-15). Never flip a flag before its
+// migration runs, or the app would send more offers than the DB accepts. npm run test:pagesite compares the gates with the SQL files.
 export const DB_PROMO_CAP_40 = false;
-export const PROMO_MAX = DB_PROMO_CAP_40 ? 40 : 12;
+export const DB_PROMO_CAP_50 = false;
+export const PROMO_MAX = DB_PROMO_CAP_50 ? 50 : DB_PROMO_CAP_40 ? 40 : 12;
 export const DELIVERY_MAX = 12;
 export const MODEL_MAX = 40;
 export const NOTE_MAX = 160;   // the seller's own line about a model
