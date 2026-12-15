@@ -125,9 +125,9 @@ export default function OfferWizard({ userId, listings, blocked }) {
 
   const field = { width: '100%', boxSizing: 'border-box', minHeight: 44, padding: '0 14px', borderRadius: P.radius.row, border: 'none', background: P.raised, color: P.text, fontSize: 14, fontFamily: 'inherit', outline: 'none' };
   const lab = { margin: '0 0 6px', fontSize: 11.5, fontWeight: 600, color: P.textMuted };
-  const primary = { minHeight: 48, borderRadius: P.radius.pill, border: 'none', background: P.accent, color: P.onAccent, fontSize: 14.5, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit', width: '100%' };
-  const quiet = { minHeight: 44, borderRadius: P.radius.pill, border: 'none', background: 'transparent', color: P.textMuted, fontSize: 13.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', width: '100%' };
-  const second = { minHeight: 44, borderRadius: P.radius.pill, border: 'none', background: P.raised, color: P.text, fontSize: 13.5, fontWeight: 600, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit', width: '100%' };
+  const primary = { minHeight: 46, borderRadius: P.radius.pill, border: 'none', background: P.accent, color: P.onAccent, fontSize: 14.5, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit', width: '100%' };
+  const quiet = { minHeight: 36, borderRadius: P.radius.pill, border: 'none', background: 'transparent', color: P.textMuted, fontSize: 13.5, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', width: '100%' };
+  const second = { minHeight: 40, borderRadius: P.radius.pill, border: 'none', background: P.raised, color: P.text, fontSize: 13.5, fontWeight: 600, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit', width: '100%' };
 
   return createPortal(
     <div onClick={close} style={{ position: 'fixed', inset: 0, zIndex: 9998, background: 'rgba(0,0,0,0.72)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 12 }}>
