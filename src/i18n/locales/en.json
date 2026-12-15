@@ -7331,16 +7331,7 @@
       "plans": "Plans",
       "articles": "Articles"
     },
-    "madeWith": "This page is made with Drevo. Car salesmen can make their own page for free.",
-    "seo": {
-      "name": "Add your name. Without it Google shows your username.",
-      "nickname": "Add your social media name so buyers who know you by it can find your page.",
-      "bio": "Add a short bio in your own words with the cars you sell and your area.",
-      "location": "Add your city and state (Contact and Location).",
-      "title": "Your page title is long and Google will cut the end. Use a shorter city name.",
-      "h": "Get found on Google",
-      "fix": "Fix in Settings"
-    }
+    "madeWith": "This page is made with Drevo. Car salesmen can make their own page for free."
   },
   "ow": {
     "introTitle": "Start your brand deals",
