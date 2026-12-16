@@ -100,6 +100,7 @@ const SavedCarsPage      = lazy(() => import("./pages/SavedCarsPage"));
 const FindMePage         = lazy(() => import("./pages/FindMePage"));
 const LoanSharePage      = lazy(() => import("./pages/LoanSharePage"));
 const LoanCheckLinkPage  = lazy(() => import("./pages/LoanCheckLinkPage"));
+const QuotePage          = lazy(() => import("./pages/QuotePage"));
 const FeaturePage        = lazy(() => import("./pages/FeaturePage"));
 const SensusAiPage       = lazy(() => import("./pages/SensusAiPage"));
 const GuidesPage         = lazy(() => import("./pages/GuidesPage"));
@@ -248,6 +249,9 @@ function App() {
           {/* LOANCHECK-1 v2: the buyer answers the loan check from a link the salesman
               sends. Public + token-gated (loan_check_link_get). */}
           <Route path="/semak-loan/:token" element={<LoanCheckLinkPage />} />
+          {/* QUOTE-1: the monthly payment quote an advisor sends from the Quote tab.
+              Public + token-gated (quote_open). */}
+          <Route path="/q/:token" element={<QuotePage />} />
           <Route path="/account" element={<AccountPage />} />
           <Route path="/account/messages" element={<AccountMessagesPage />} />
           <Route path="/guides/:slug" element={<GuidesPage />} />

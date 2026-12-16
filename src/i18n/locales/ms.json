@@ -1166,7 +1166,8 @@
       "outreach": "Outreach",
       "settings": "Tetapan",
       "feedback": "Maklum Balas",
-      "brokers": "Stok pengedar"
+      "brokers": "Stok pengedar",
+      "quote": "Sebut Harga"
     },
     "settings": {
       "navLanguage": "Bahasa",
@@ -2509,6 +2510,69 @@
       "rebateTooBig": "Rebat mesti kurang daripada harga.",
       "rebateUseLive": "Guna {{price}} dari Live",
       "rebateSaveFailed": "Rebat tak dapat disimpan. Cuba lagi."
+    },
+    "quote": {
+      "title": "Hantar anggaran bayaran bulanan",
+      "sub": "Pilih kereta, semak angka, hantar link kat WhatsApp. Nanti nampak bila pembeli buka.",
+      "car": "Kereta",
+      "pickCar": "Pilih kereta",
+      "noCars": "Belum ada kereta berharga. Tambah satu kat Listing Saya dulu.",
+      "variant": "Varian",
+      "loadingVariants": "Tengah muat varian...",
+      "price": "Harga",
+      "rebate": "Rebat (RM)",
+      "fromDeal": "Dari brand deal",
+      "fromLive": "Dari rebat Live",
+      "insurance": "Insurans (RM)",
+      "insHint": "Masuk dalam pinjaman. NCD 0%, tukar kalau tahu.",
+      "deposit": "Deposit",
+      "none": "Tiada",
+      "typeDeposit": "Atau taip RM",
+      "years": "Tempoh pinjaman",
+      "yrs_other": "{{count}} tahun",
+      "rate": "Kadar (%)",
+      "flat": "Flat",
+      "warn": {
+        "looksFlat": "Bawah 4% EIR biasanya kadar flat. Tukar ke Flat kalau angka dari brosur.",
+        "aboveCap": "Kadar ni lebih dari had undang-undang sewa beli. Semak semula ya."
+      },
+      "buyer": "Untuk siapa? (tak wajib)",
+      "buyerPh": "cth. Aiman, Saga",
+      "buyerHint": "Untuk rujukan sendiri je. Halaman pembeli tak tunjuk.",
+      "monthly": "Bayaran bulanan",
+      "working_other": "Pinjaman {{loan}} pada {{rate}}% {{basis}}, {{count}} tahun",
+      "msgLang": "Bahasa mesej",
+      "problem": {
+        "noPrice": "Kereta ni takda harga.",
+        "rebateTooBig": "Rebat lebih dari harga.",
+        "badRate": "Taip kadar dari 0.01% hingga 17%.",
+        "badYears": "Pilih tempoh pinjaman.",
+        "badInsurance": "Angka insurans macam terlalu besar.",
+        "depositTooBig": "Deposit dah tutup harga penuh, jadi takda pinjaman."
+      },
+      "send": "Hantar kat WhatsApp",
+      "err": {
+        "tooMany": "Dah capai had sebut harga hari ni. Cuba esok ya.",
+        "notAllowed": "Kereta ni bukan dalam senarai sendiri, atau Premium dah tamat.",
+        "pickVariant": "Pilih varian semula, lepas tu hantar.",
+        "sendFailed": "Tak dapat buat link. Semak sambungan dan cuba lagi."
+      },
+      "made": "Link dah siap. Kalau WhatsApp tak terbuka, guna ni:",
+      "openWa": "Buka WhatsApp",
+      "copyLink": "Salin link",
+      "copied": "Dah salin",
+      "sent": "Sebut harga dihantar",
+      "refresh": "Muat semula",
+      "chase_other": "{{count}} pembeli dah buka tapi belum WhatsApp. Sesuai untuk susulan.",
+      "loadFailed": "Tak dapat muat senarai. Tekan muat semula.",
+      "empty": "Belum ada yang dihantar. Sebut harga pertama keluar kat sini.",
+      "status": {
+        "sent": "Belum dibuka",
+        "opened_other": "Dibuka {{count}}x, belum balas",
+        "replied": "Dah WhatsApp",
+        "expired": "Tamat"
+      },
+      "rowLine_other": "{{monthly}}/bulan, {{count}} tahun · {{date}}"
     }
   },
   "availability": {
@@ -5950,7 +6014,9 @@
     "h1b": "DI SELURUH MALAYSIA",
     "sub": "Baharu · Terpakai · Recon",
     "condition": "Keadaan kereta",
-    "hero": { "deals": "Deals" },
+    "hero": {
+      "deals": "Deals"
+    },
     "usedRecon": "Terpakai & Recon",
     "new": "Baharu",
     "findMe": "Carikan untuk saya",
