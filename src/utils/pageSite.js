@@ -48,6 +48,13 @@ export const SECTION_LABEL = {
 export const DB_PROMO_CAP_40 = false;
 export const DB_PROMO_CAP_50 = true;
 export const PROMO_MAX = DB_PROMO_CAP_50 ? 50 : DB_PROMO_CAP_40 ? 40 : 12;
+// VARIANT-REBATES: an offer can carry a rebate per variant, `vr` = { "<new_car_models.id>": RM } (1 to VR_MAX variants), and then
+// `rebate` is the highest of them. Migration 20261216a_variant_rebates.sql teaches the DB to accept `vr` (and lifts the page
+// size cap to 32,000 characters). It is QUEUED, NOT APPLIED: keep DB_VARIANT_REBATES false until it runs, or a per-variant save
+// would be refused by the DB. While false, the offer sheet only offers "same for all variants"; a `vr` already in the data is
+// still kept and shown. npm run test:pagesite checks this gate against the SQL file.
+export const DB_VARIANT_REBATES = false;
+export const VR_MAX = 8;
 export const DELIVERY_MAX = 12;
 export const MODEL_MAX = 40;
 export const NOTE_MAX = 160;   // the seller's own line about a model
@@ -123,6 +130,24 @@ export const EMPTY_SITE = { v: SITE_VERSION, order: [...SITE_SECTIONS], off: [],
   handover: [], steps: [], faq: [], ranks: [], rankTitle: '', best: '' };
 
 // Any saved value -> a valid full site. Never throws, never invents: bad rows are dropped.
+
+// A per-variant rebate map as the DB accepts it: lowercase variant ids, whole RM 1..REBATE_MAX, 1..VR_MAX entries.
+// Anything else is dropped (an empty map becomes no map), so a bad entry never blocks the whole page from saving.
+export function cleanVr(vr) {
+  if (!vr || typeof vr !== 'object' || Array.isArray(vr)) return null;
+  const out = {};
+  for (const [k, v] of Object.entries(vr)) {
+    const id = String(k).toLowerCase();
+    const n = Number(v);
+    if (!UUID.test(id) || !Number.isInteger(n) || n < 1 || n > REBATE_MAX) continue;
+    out[id] = n;
+    if (Object.keys(out).length >= VR_MAX) break;
+  }
+  return Object.keys(out).length ? out : null;
+}
+// The rebate words for an offer: "up to" when it differs by variant.
+export const hasVr = (p) => !!(p?.vr && typeof p.vr === 'object' && Object.keys(p.vr).length);
+
 export function cleanSite(raw) {
   const r = raw && typeof raw === 'object' ? raw : {};
   const order = [];
@@ -139,8 +164,12 @@ export function cleanSite(raw) {
     const brand = clean(p?.brand, BRAND_MAX);
     const rebate = Math.round(Number(p?.rebate));
     const gifts = (Array.isArray(p?.gifts) ? p.gifts : []).filter((g, i, a) => GIFT_KEYS.includes(g) && a.indexOf(g) === i);
+    const vr = cleanVr(p?.vr);
+    // With a per-variant map the main rebate is always its highest amount (the DB checks the same), so sorting and the
+    // "up to" figure read the right number.
+    const top = vr ? Math.max(...Object.values(vr)) : rebate;
     promos.push({ model, ...(brand && !hasNumberRun(brand) ? { brand } : {}), text, until, ...(price > 0 && price <= PRICE_MAX ? { price } : {}),
-      ...(rebate > 0 && rebate <= REBATE_MAX ? { rebate } : {}), ...(gifts.length ? { gifts } : {}) });
+      ...(top > 0 && top <= REBATE_MAX ? { rebate: top } : {}), ...(vr ? { vr } : {}), ...(gifts.length ? { gifts } : {}) });
     if (promos.length >= PROMO_MAX) break;
   }
   const notes = [];
@@ -245,8 +274,12 @@ export function promoProblem(p, today = myToday()) {
 // OFFERS-1: the offer sheet's check. An offer needs at least ONE thing (rebate, a gift or a line), and an end date.
 export function offerProblem(o, today = myToday()) {
   const rebate = o?.rebate;
-  if (rebate !== '' && rebate != null && !(Number(rebate) >= 1 && Number(rebate) <= REBATE_MAX && Number.isInteger(Number(rebate)))) return `Rebate is RM 1 to RM ${REBATE_MAX.toLocaleString('en-MY')}.`;
-  const hasRebate = rebate !== '' && rebate != null;
+  const okAmount = (x) => Number(x) >= 1 && Number(x) <= REBATE_MAX && Number.isInteger(Number(x));
+  if (rebate !== '' && rebate != null && !okAmount(rebate)) return `Rebate is RM 1 to RM ${REBATE_MAX.toLocaleString('en-MY')}.`;
+  // Per-variant amounts (VARIANT-REBATES): each filled one must be a whole RM 1..REBATE_MAX; an empty one means no rebate.
+  const vrVals = o?.vr && typeof o.vr === 'object' ? Object.values(o.vr).filter((x) => x !== '' && x != null) : [];
+  if (vrVals.some((x) => !okAmount(x))) return `Rebate is RM 1 to RM ${REBATE_MAX.toLocaleString('en-MY')}.`;
+  const hasRebate = (rebate !== '' && rebate != null) || vrVals.length > 0;
   if (!hasRebate && !(o?.gifts || []).length && !clean(o?.text, TEXT_MAX)) return 'Add a rebate, a gift or a line.';
   return promoProblem({ model: o?.model || 'x', text: o?.text, until: o?.until }, today);
 }
@@ -272,7 +305,7 @@ export const promoCar = (p, cars) => {
     && (!b || String(c.brand || '').trim().toLowerCase() === b) && Array.isArray(c.images) && c.images[0]) || null;
 };
 // "RM 3,000 rebate + 3 gifts" for the car card.
-export const offerSummary = (p) => [p?.rebate ? `RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate` : '',
+export const offerSummary = (p) => [p?.rebate ? `${hasVr(p) ? 'Up to ' : ''}RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate` : '',
   (p?.gifts || []).length ? `${p.gifts.length} gift${p.gifts.length > 1 ? 's' : ''}` : '', p?.text && !p?.rebate && !(p?.gifts || []).length ? p.text : ''].filter(Boolean).join(' + ');
 export function noteProblem(x) {
   if (!clean(x?.model, MODEL_MAX)) return 'Pick or type the model.';
@@ -313,7 +346,8 @@ export function untilLabel(until, today = myToday(), lang = 'en') {
 export const promoLine = (p, lang = 'en') => {
   const ms = isMs(lang);
   return [p.model,
-    p.rebate ? (ms ? `rebat RM ${Math.round(p.rebate).toLocaleString('en-MY')}` : `RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate`) : '',
+    p.rebate ? (ms ? `rebat ${hasVr(p) ? 'sehingga ' : ''}RM ${Math.round(p.rebate).toLocaleString('en-MY')}`
+      : `${hasVr(p) ? 'up to ' : ''}RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate`) : '',
     (p.gifts || []).length ? (ms ? `${p.gifts.length} hadiah` : `${p.gifts.length} gift${p.gifts.length > 1 ? 's' : ''}`) : '',
     p.text, p.price ? `${ms ? 'dari' : 'from'} RM ${Math.round(p.price).toLocaleString('en-MY')}` : ''].filter(Boolean).join(' · ');
 };
