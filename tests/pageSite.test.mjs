@@ -186,6 +186,35 @@ import { readFileSync } from 'node:fs';
   const body = (n) => readFileSync(new URL(`../supabase/migrations/${n}`, import.meta.url), 'utf8').split('begin;')[1];
   is('promo cap: 50 file = 40 file apart from the limit', body('20261215b_promo_cap_50.sql').replace("> 50 then", "> 40 then"), body('20261215a_promo_cap_40.sql'));
 }
+// VARIANT-REBATES: a per-variant map survives cleaning as the DB accepts it, the main rebate is its highest amount, and
+// the gate stays closed until 20261216a (vr check + 32,000 cap) exists. The validator logic was also run against the live DB
+// on 2026-12-16 as a temporary function (17 cases, all as expected) before the migration was queued.
+{
+  const { cleanVr, hasVr, offerProblem, offerSummary, DB_VARIANT_REBATES, VR_MAX } = await import('../src/utils/pageSite.js');
+  const A = '11111111-2222-4333-8444-555555555555', B = '11111111-2222-4333-8444-555555555556';
+  const row = (x) => cleanSite({ promos: [{ model: 'S70', until: '2026-12-31', ...x }] }).promos[0];
+  is('vr kept, rebate = highest', row({ rebate: 100, vr: { [A]: 2000, [B]: 5000 } }), { model: 'S70', text: '', until: '2026-12-31', rebate: 5000, vr: { [A]: 2000, [B]: 5000 } });
+  is('vr keys lowercased', Object.keys(row({ vr: { [B.toUpperCase()]: 1000 } }).vr), [B]);
+  is('vr junk dropped', cleanVr({ nope: 5, [A]: 0, [B]: 1.5, x: 'y' }), null);
+  is('vr too big dropped', cleanVr({ [A]: 100001 }), null);
+  is('vr array is no map', cleanVr([1, 2]), null);
+  is('vr empty not written', 'vr' in row({ rebate: 3000, vr: {} }), false);
+  is('vr capped at VR_MAX', Object.keys(cleanVr(Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`11111111-2222-4333-8444-5555555555${String(i).padStart(2, '0')}`, 1000])))).length, VR_MAX);
+  is('same-for-all row unchanged', row({ rebate: 3000, gifts: ['tint'] }), { model: 'S70', text: '', until: '2026-12-31', rebate: 3000, gifts: ['tint'] });
+  is('hasVr', [hasVr(row({ vr: { [A]: 1 } })), hasVr(row({ rebate: 1 }))], [true, false]);
+  is('offerProblem: vr counts as a rebate', offerProblem({ vr: { [A]: '2000', [B]: '' }, until: '2026-12-31' }, T), '');
+  is('offerProblem: bad vr amount', offerProblem({ vr: { [A]: '0' }, until: '2026-12-31' }, T).startsWith('Rebate is'), true);
+  is('offerSummary up to', offerSummary({ rebate: 5000, vr: { [A]: 5000 } }), 'Up to RM 5,000 rebate');
+  is('promoLine up to (ms)', promoLine({ model: 'S70', rebate: 5000, vr: { [A]: 5000 } }, 'ms'), 'S70 · rebat sehingga RM 5,000');
+  is('promoLine plain (ms) unchanged', promoLine({ model: 'S70', rebate: 3000 }, 'ms'), 'S70 · rebat RM 3,000');
+  const sql = readFileSync(new URL('../supabase/migrations/20261216a_variant_rebates.sql', import.meta.url), 'utf8');
+  is('vr SQL: size cap 32000', /length\(p::text\) > 32000/.test(sql), true);
+  is('vr SQL: same promo cap as the gate', Number((sql.match(/jsonb_array_length\(p->'promos'\) > (\d+)/) || [])[1]), PROMO_MAX);
+  is('vr SQL: key count = VR_MAX', new RegExp(`not between 1 and ${VR_MAX}`).test(sql), true);
+  is('vr SQL: rebate must equal the highest amount', sql.includes("(e->>'rebate')::int <> (select max("), true);
+  is('vr SQL: get_deals stays public', /grant execute on function public\.get_deals\(\) to anon, authenticated/.test(sql), true);
+  is('vr gate: boolean', typeof DB_VARIANT_REBATES, 'boolean');
+}
 console.log(`pageSite: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
 

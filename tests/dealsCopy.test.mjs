@@ -44,11 +44,11 @@ is("a malformed model escape is a 404", resolveDealsPath("perodua", "%E0%A4%A", 
 // Words: only numbers that are in the rows, never the banned phrases, never a km.
 const mc = modelCopy("Perodua", "Myvi", offersOf(rows, "Perodua", "Myvi"));
 is("model title", mc.title, "Perodua Myvi offers from sales advisors | Drevo");
-is("model intro quotes the rows", mc.intro, "3 advisors list an offer on the Perodua Myvi. Extra rebates from RM 1,500 to RM 3,000. Gifts include Tinted glass, Dashcam and Full tank.");
+is("model intro quotes the rows", mc.intro, "3 advisors list an offer on the Perodua Myvi. Rebates from RM 1,500 to RM 3,000. Gifts include Tinted glass, Dashcam and Full tank.");
 const all = [mc, brandCopy("Perodua", g[1]), indexCopy(g), indexCopy([])].map((c) => JSON.stringify(c)).join(" ");
 is("no banned words", /best deal|real offer|top deal|\bkm\b/i.test(all), false);
 is("descriptions fit", [mc.description, brandCopy("Perodua", g[1]).description, indexCopy(g).description].every((d) => d.length <= 160), true);
-is("one advisor reads right", modelCopy("Proton", "X50", offersOf(rows, "Proton", "X50")).intro, "1 advisor lists an offer on the Proton X50. An extra rebate of RM 2,000.");
+is("one advisor reads right", modelCopy("Proton", "X50", offersOf(rows, "Proton", "X50")).intro, "1 advisor lists an offer on the Proton X50. A rebate of RM 2,000.");
 
 console.log(`dealsCopy: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

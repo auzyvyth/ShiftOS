@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { activePromos, promoLine, untilLabel, daysLeft, myToday, promoCar, giftSize } from '../../../utils/pageSite';
+import { activePromos, promoLine, untilLabel, daysLeft, myToday, promoCar, giftSize, hasVr } from '../../../utils/pageSite';
 import { OfferIcon, giftShort, giftLabel } from '../../offers/offerIcons';
 import StageCar from './StageCar';
 
@@ -109,7 +109,7 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
                   {p.brand && <small className="ps-pk">{p.brand}</small>}
                   <p className="ps-pm">{p.model}</p>
                   {p.rebate ? (
-                    <p className="ps-reb"><span>RM</span><strong>{Math.round(p.rebate).toLocaleString('en-MY')}</strong><em>{t('ap2.rebate1')}<br />{t('ap2.rebate2')}</em></p>
+                    <p className="ps-reb">{hasVr(p) && <span>{t('ap2.upTo')}</span>}<span>RM</span><strong>{Math.round(p.rebate).toLocaleString('en-MY')}</strong><em>{t('ap2.rebate1')}<br />{t('ap2.rebate2')}</em></p>
                   ) : null}
                   {p.price ? <p className="ps-pp"><small>{t('ap.from')}</small>RM {Math.round(p.price).toLocaleString('en-MY')}</p> : null}
                 </div>

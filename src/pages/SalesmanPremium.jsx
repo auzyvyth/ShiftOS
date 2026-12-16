@@ -86,6 +86,8 @@ const ListingsTab = React.lazy(loadListingsTab);
 // Shared with SalesmanLite — see src/components/CarDetailPopup.jsx.
 const CarDetailPopup = React.lazy(() => import("../components/CarDetailPopup"));
 const loadAnalyticsTab = () => import("./salesmanPremium/AnalyticsTab");
+// QUOTE-1: the Quote tab (monthly payment link for one buyer), hidden until DB_QUOTES.
+const QuoteTab = React.lazy(() => import("./salesmanPremium/QuoteTab"));
 const AnalyticsTab = React.lazy(loadAnalyticsTab);
 const SellerFeedbackTab = React.lazy(() => import("../components/feedback/SellerFeedbackTab"));
 const BrokerStock = React.lazy(() => import("../components/brokers/BrokerStock"));
@@ -231,6 +233,7 @@ import { compareFollowUp, followUpStatus, isLeadStale, lastTouch } from "../lib/
 import { HIGH_VALUE_THRESHOLD } from "../utils/financing";
 import { hydrateLeadInto } from "../utils/leadHydrate";
 import { isPremiumSalesman, linkedPremiumOptedIn } from "../utils/salesmanPlan";
+import { DB_QUOTES, quoteSeenAt, markQuotesSeen } from "../utils/quoteMaths";
 import { usePermissions } from "../hooks/usePermissions";
 import {
   readCache,
@@ -469,11 +472,15 @@ export default function SalesmanPremium() {
  // outright rather than gating it on a permission designed for dealer-managed
  // team members.
  const showOutreach = true;
+ // QUOTE-1: Premium only (this page already sends a non-Premium seller to Lite), and only once
+ // migration 20261216c is applied (DB_QUOTES). Not in VALID_PREMIUM_TABS so the route only exists
+ // while the tab does.
+ const showQuote = DB_QUOTES && isPremium;
  // Each Premium tab is its own route (/salesman-premium/:tab) so tab switches
  // push browser history — the phone Back button / swipe-back returns to the
  // previous tab instead of exiting the whole app and landing on sign-in.
  const { tab: routeTab } = useParams();
- const resolvedTab = VALID_PREMIUM_TABS.includes(routeTab) ? routeTab : "dashboard";
+ const resolvedTab = VALID_PREMIUM_TABS.includes(routeTab) || (showQuote && routeTab === "quote") ? routeTab : "dashboard";
  const activeTab = TAB_ALIASES[resolvedTab]?.tab || resolvedTab;
  const setActiveTab = (tab, opts) => navigate(`/salesman-premium/${tab}`, opts);
  // Bookings is a sub-view of Enquiries now; Lead History is the other half.
@@ -940,6 +947,19 @@ export default function SalesmanPremium() {
 
  // notifications
  const [notifications, setNotifications] = useState([]);
+ // QUOTE-1: when this seller last looked at the Quote tab (this device), for its nav badge.
+ const [quoteSeen, setQuoteSeen] = useState("");
+ useEffect(() => { if (userId) setQuoteSeen(quoteSeenAt(userId)); }, [userId]);
+ useEffect(() => {
+ if (activeTab !== "quote" || !userId) return;
+ const now = new Date().toISOString();
+ markQuotesSeen(userId, now);
+ setQuoteSeen(now);
+ }, [activeTab, userId, notifications]);
+ const quoteOpens = showQuote ? notifications.filter((n) => n.type === "quote_opened") : [];
+ const quoteOpenedCount = activeTab === "quote" ? 0 : quoteOpens.filter((n) => (Date.parse(n.created_at) || 0) > (Date.parse(quoteSeen) || 0)).length;
+ // Changes when a new "opened" alert arrives, so the open Quote tab re-reads its list.
+ const quoteNotifKey = `${quoteOpens.length}:${quoteOpens[0]?.id || ""}`;
  const [notifOpen, setNotifOpen] = useState(false);
  // ASSIST-1: the Assistant feed (Premium, beside the bell). Keep / Snooze are remembered on this device only.
  const [assistantOpen, setAssistantOpen] = useState(false);
@@ -2540,6 +2560,10 @@ export default function SalesmanPremium() {
  switchTab("leads");
  setDrawerLeadId(n.ref_id);
  break;
+ // QUOTE-1: a buyer opened a quote link for the first time. ref_id = the quote.
+ case "quote_opened":
+ if (showQuote) switchTab("quote");
+ break;
  // CRM-FLOW-1 #7: a follow-up date came due. ref_id = the lead.
  case "follow_up_due": {
  const fl = leads.find((l) => l.id === n.ref_id);
@@ -3522,6 +3546,13 @@ export default function SalesmanPremium() {
  label: t("salesmanPremium.tabs.loans", { defaultValue: "Loans" }),
  icon: <Banknote style={{ width: 16, height: 16 }} />,
  },
+ // QUOTE-1. The badge: quotes opened since this seller last looked at the tab.
+ ...(showQuote ? [{
+ tab: "quote",
+ label: t("salesmanPremium.tabs.quote", { defaultValue: "Quote" }),
+ icon: <Calculator style={{ width: 16, height: 16 }} />,
+ badge: quoteOpenedCount || null,
+ }] : []),
  ...(showOutreach ? [{
  tab: "outreach",
  label: t("salesmanPremium.tabs.outreach", { defaultValue: "Outreach" }),
@@ -8255,6 +8286,11 @@ export default function SalesmanPremium() {
  </Suspense>
  )}
  {activeTab === "loans" && renderLoans()}
+ {activeTab === "quote" && showQuote && (
+ <Suspense fallback={<TabLoadingFallback />}>
+ <QuoteTab userId={userId} myListings={myListings} isMobile={isMobile} refreshKey={quoteNotifKey} />
+ </Suspense>
+ )}
  {activeTab === "outreach" && showOutreach && (
  <Suspense fallback={<TabLoadingFallback />}>
  <OutreachHub dealerId={getDealerIdFromProfile(profile)} salesmanId={userId} theme="premium" />

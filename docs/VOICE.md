@@ -35,6 +35,13 @@ In English "you" is fine.
 document request (`loanLinkCopy.js`, `buyerMessage`) are formal Malay with `anda`: "it is something serious, it will be
 sent to many people, not just our users". Do not carry that tone into any other screen.
 
+**Second exception: the seller side of the loan check is standard Malay too (owner, 2026-12-16).** On Malay ad copy that
+showed the app's "Dah mohon kat tempat lain": no casual short forms like `kat`, `dah`, `tak`, `ni`, `nak`, `dulu`
+("That's just friendly language, it's not professional language"), and no English mixed in except words widely used as is in
+Malaysia (DSR, loan, lead, IC, walk-in): "apply" becomes "mohon", "bisnes" becomes "perniagaan", "app" becomes "aplikasi".
+This covers the advisor's loan check screens and lead card lines (`loanCheckCopy.js` `ms`), the loan check pop-up
+(`LoanCheckNews.jsx`), the practice note on `/semak-loan` and the Loans tab (`loanDesk.*`). Still no new pronoun there.
+
 **`ya` is the softener.** It ends instructions and promises: "kejap kami baiki ya". At most
 one per message. `lah` is almost never used: do not add it.
 
