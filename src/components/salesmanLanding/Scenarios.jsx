@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { Check } from "lucide-react";
+import { Check, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { FEEDBACK_SHOTS } from "../../config/salesmanFeedback";
 
 // /for-salesmen: one scenario chat bubble per pillar (loan check, brand deals,
@@ -51,6 +52,13 @@ export function FeedbackShots({ copy: c, lang }) {
             <figure key={shot.src} className="sll-fb-shot">
               <img src={shot.src} width={shot.width} height={shot.height} loading="lazy" decoding="async"
                 alt={(shot.alt && (shot.alt[lang] || shot.alt.ms)) || ""} />
+              {shot.page && (
+                <figcaption className="sll-fb-cap">
+                  <Link to={`/s/${shot.page}`} className="sll-fb-link">
+                    {c.pageLink} <ArrowRight size={15} />
+                  </Link>
+                </figcaption>
+              )}
             </figure>
           ))}
         </div>
@@ -84,6 +92,10 @@ export const SCENARIOS_CSS = `
   .sll-fb-shot { margin: 0; flex: 0 0 auto; width: min(480px, 88vw); scroll-snap-align: start; }
   .sll-fb-shot img { display: block; width: 100%; height: auto; border-radius: 16px; background: #f3f4f6;
     box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 14px 30px -20px rgba(16,24,40,0.3); }
+  .sll-fb-cap { margin-top: 12px; }
+  .sll .sll-fb-link { display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 700;
+    color: #0a0a0a; text-decoration: underline; text-underline-offset: 3px; }
+  .sll .sll-fb-link:hover { color: #dc2626; }
 
   @media (max-width: 860px) {
     .sll-scn-grid { grid-template-columns: minmax(0, 1fr); }
