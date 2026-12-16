@@ -81,7 +81,7 @@ export const SCENARIOS_CSS = `
 
   /* Real feedback screenshots: a row that scrolls sideways on a phone. */
   .sll-fb-row { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
-  .sll-fb-shot { margin: 0; flex: 0 0 auto; width: min(260px, 72vw); scroll-snap-align: start; }
+  .sll-fb-shot { margin: 0; flex: 0 0 auto; width: min(480px, 88vw); scroll-snap-align: start; }
   .sll-fb-shot img { display: block; width: 100%; height: auto; border-radius: 16px; background: #f3f4f6;
     box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 14px 30px -20px rgba(16,24,40,0.3); }
 
