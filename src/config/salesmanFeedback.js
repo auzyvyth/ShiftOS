@@ -12,4 +12,17 @@
 //
 // Shape: { src: "/for-salesmen/feedback/<file>.webp", width: 720, height: 1280,
 //          alt: { ms: "...", en: "..." } }
-export const FEEDBACK_SHOTS = [];
+export const FEEDBACK_SHOTS = [
+  // A Proton SA on Live presentation, 1 Dec 2026 (owner sent it 2026-12-16). Cropped to
+  // the reply; the SA's name is pixelated and the chat header (name, photo) left out,
+  // until the owner says the SA agreed to be named.
+  {
+    src: "/for-salesmen/feedback/sa-live-feedback-1.webp",
+    width: 720,
+    height: 399,
+    alt: {
+      ms: "Mesej WhatsApp daripada seorang SA: Live jadi lebih senang, presentation lebih proper dan customer senang faham.",
+      en: "WhatsApp message from an SA: Live is easier, the presentation is more proper and customers understand easily.",
+    },
+  },
+];

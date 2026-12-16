@@ -386,7 +386,7 @@ const EN = {
     feedback: {
       kicker: "Real feedback",
       title: "From SAs who use Drevo.",
-      note: "Real screenshots. Buyers' names and phone numbers are hidden.",
+      note: "Real screenshots. Names are hidden for privacy.",
     },
     reels: {
       kicker: "See it work",
@@ -929,8 +929,8 @@ const MS = {
     // there is at least one.
     feedback: {
       kicker: "Maklum balas sebenar",
-      title: "Daripada SA yang guna Drevo.",
-      note: "Tangkap layar sebenar. Nama dan nombor telefon pembeli disorok.",
+      title: "Daripada SA yang menggunakan Drevo.",
+      note: "Tangkap layar sebenar. Nama disorok untuk privasi.",
     },
     reels: {
       kicker: "Tengok sendiri",
