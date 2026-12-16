@@ -106,5 +106,13 @@ is('reprice: same price = same result', repriceCheck(lo.answers, 38990).monthly,
   is('reprice: columns to save', Object.keys(hi).sort(), ['answers', 'band', 'docs', 'dsr', 'fix_count', 'monthly', 'outcome']);
 }
 
+// ELSEWHERE-1: kept when valid, dropped when not; a page opened before the release
+// (never asked it) still sends a complete answer.
+is('elsewhere kept', cleanLinkAnswers({ ...c, elsewhere: 'pending' }).elsewhere, 'pending');
+is('elsewhere bad option dropped', cleanLinkAnswers({ ...c, elsewhere: 'maybe' }).elsewhere, undefined);
+is('complete without elsewhere (old page)', linkAnswersComplete(c), true);
+is('complete with elsewhere', linkAnswersComplete(cleanLinkAnswers({ ...c, elsewhere: 'declined' })), true);
+is('elsewhere does not move the result', JSON.stringify(linkResult({ ...c, elsewhere: 'approved' }, { price: 60000 }).flags), JSON.stringify(linkResult(c, { price: 60000 }).flags));
+
 console.log(`loanLink: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

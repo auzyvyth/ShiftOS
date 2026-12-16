@@ -22,6 +22,12 @@ export const QUESTIONS = {
     { key: 'ccris', options: ['clean', 'issue', 'notyet'] },
     { key: 'history', options: ['yes', 'none'] },
     { key: 'guarantor', options: ['yes', 'maybe', 'no'] },
+    // ELSEWHERE-1 (owner, 2026-12-16): a car loan applied for through another
+    // dealer or advisor in the last 3 months. For the ADVISOR (a buyer whose loan
+    // is already moving elsewhere is likely lost); it never changes the result,
+    // the flags or the documents. Added after links were out: the server does not
+    // require it (LATE_KEYS in loanLinkSubmit.js).
+    { key: 'elsewhere', options: ['no', 'pending', 'approved', 'declined'] },
   ],
   income: [
     { key: 'earn', options: ['salary', 'commission', 'business', 'gig'] },
@@ -57,6 +63,11 @@ export const rebateOf = (a = {}) => {
 };
 
 export const isSalaried = (a) => a?.earn === 'salary' || a?.earn === 'commission';
+
+// ELSEWHERE-1: the buyer's answer when it is one the advisor must see first
+// ('pending' | 'approved' | 'declined'), else null (no, or not asked yet).
+export const appliedElsewhere = (a = {}) =>
+  ['pending', 'approved', 'declined'].includes(a?.elsewhere) ? a.elsewhere : null;
 
 
 // A question the buyer has not answered counts as "not known", which is itself
