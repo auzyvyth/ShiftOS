@@ -57,7 +57,7 @@ export const LANG_KEY = "xd_for_salesmen_lang";
 export const CANON = "https://drevo.my/for-salesmen";
 // Bump when the copy changes: it feeds dateModified (webpageLd) and the
 // "last reviewed" line, a freshness signal search and AI answers both read.
-export const REVIEWED_ISO = "2026-12-14";
+export const REVIEWED_ISO = "2026-12-16";
 // Drevo's own example Salesman Premium page, linked so agents and crawlers can
 // see the product rather than a mock-up. Must stay an active account with cars.
 export const EXAMPLE_PAGE = { url: "https://drevo.my/s/premiummotors", path: "/s/premiummotors", label: "drevo.my/s/premiummotors" };
@@ -347,6 +347,47 @@ const EN = {
     },
     // Feature reels (owner, 2026-12-11): the three features sellers use most,
     // ranked by 60 days of real use (Live 257 sessions, leads 48, posters 11).
+    // Scenario chat bubbles, one per pillar: see the note on MS.short.scenarios.
+    scenarios: {
+      kicker: "A typical SA's day",
+      title: "Three everyday jobs, after Drevo.",
+      note: "A typical SA situation, written by Drevo. Not a review from a real user.",
+      items: [
+        {
+          key: "loan",
+          label: "Loan check · DSR",
+          before: "Weeks of serving a buyer, then finding out the loan will never be approved.",
+          says: "Since using Drevo, I spend less time on buyers who are only testing the SA. I know early who to serve and who not to.",
+          how: "The buyer fills in the loan check themselves: DSR, credit record and applications elsewhere.",
+          fine: "The buyer's own answers, not a bank check.",
+          tag: "Premium",
+        },
+        {
+          key: "deals",
+          label: "Brand deals · Rebate",
+          before: "This month's rebate and gifts sent to each buyer, one by one.",
+          says: "Since signing up with Drevo, work is calmer and customers come to me.",
+          how: "Your rebate and gifts show on Drevo Deals, where buyers compare offers.",
+          fine: "",
+          tag: "Premium",
+        },
+        {
+          key: "live",
+          label: "Live · Monthly instalment",
+          before: "A viewer asks the monthly, the calculator is still opening, the viewer is gone.",
+          says: "Now when a viewer asks how much a month, I answer right there on the live. They don't have time to leave.",
+          how: "Change the deposit and the 9, 7 and 5 year instalments update at once.",
+          fine: "Estimate only. The bank decides.",
+          tag: "Free on Lite",
+        },
+      ],
+      beforeLabel: "Before",
+    },
+    feedback: {
+      kicker: "Real feedback",
+      title: "From SAs who use Drevo.",
+      note: "Real screenshots. Buyers' names and phone numbers are hidden.",
+    },
     reels: {
       kicker: "See it work",
       title: "Three jobs, done in seconds.",
@@ -841,6 +882,55 @@ const MS = {
         years: "tahun",
         note: "Anggaran pada 6.5% EIR. Bank yang tentukan.",
       },
+    },
+    // Scenario chat bubbles, one per pillar (owner, 2026-12-16: "as scenarios").
+    // These are what a typical SA would say, written by Drevo. Never add a name,
+    // photo, star rating or anything that makes one read as a real person's review:
+    // the label (scenarios.note) must stay on screen with them. Real words from real
+    // sellers go in FEEDBACK_SHOTS (src/config/salesmanFeedback.js) as screenshots.
+    // Formal Malay (owner, 2026-12-16): no "dah", "tak", "kat", "ni"; no English
+    // except words Malaysians use as is (DSR, SA, live).
+    scenarios: {
+      kicker: "Situasi biasa SA",
+      title: "Tiga kerja harian SA, selepas menggunakan Drevo.",
+      note: "Situasi lazim seorang SA, ditulis oleh Drevo. Bukan ulasan pengguna sebenar.",
+      items: [
+        {
+          key: "loan",
+          label: "Semak loan · DSR",
+          before: "Berminggu-minggu melayan pembeli, kemudian baru tahu loan tidak akan lulus.",
+          says: "Selepas menggunakan Drevo, saya kurang melayan pembeli yang hanya menguji SA. Saya tahu lebih awal siapa yang perlu dilayan dan siapa yang tidak.",
+          how: "Pembeli isi semakan loan sendiri: DSR, rekod kredit dan permohonan di tempat lain.",
+          fine: "Jawapan pembeli sendiri, bukan semakan bank.",
+          tag: "Premium",
+        },
+        {
+          key: "deals",
+          label: "Tawaran jenama · Rebat",
+          before: "Rebat dan hadiah bulan ini dihantar kepada pembeli satu demi satu.",
+          says: "Sejak mendaftar dengan Drevo, kerja menjadi lebih tenang dan pelanggan datang sendiri.",
+          how: "Rebat dan hadiah anda dipaparkan di Drevo Deals, tempat pembeli membandingkan tawaran.",
+          fine: "",
+          tag: "Premium",
+        },
+        {
+          key: "live",
+          label: "Live · Ansuran bulanan",
+          before: "Penonton bertanya ansuran bulanan, kalkulator masih dibuka, penonton sudah pergi.",
+          says: "Sekarang, apabila penonton bertanya berapa sebulan, saya terus menjawab semasa live. Penonton tidak sempat beredar.",
+          how: "Tukar deposit, ansuran 9, 7 dan 5 tahun dikira semula serta-merta.",
+          fine: "Anggaran sahaja. Bank yang tentukan.",
+          tag: "Percuma dengan Lite",
+        },
+      ],
+      beforeLabel: "Sebelum",
+    },
+    // Real feedback screenshots (FEEDBACK_SHOTS). The section stays hidden until
+    // there is at least one.
+    feedback: {
+      kicker: "Maklum balas sebenar",
+      title: "Daripada SA yang guna Drevo.",
+      note: "Tangkap layar sebenar. Nama dan nombor telefon pembeli disorok.",
     },
     reels: {
       kicker: "Tengok sendiri",
