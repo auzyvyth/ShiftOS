@@ -4,18 +4,29 @@
 // refuses anyone else. It saves by reading the LATEST page_site first and replacing only this model's row, so it never
 // overwrites what Settings saved in the meantime. The offer is the seller's own claim: nothing here says "best" or "official".
 // Portalled to document.body with the page scroll locked and the Back gesture closing it (overlay rules).
+// VARIANT-REBATES (owner 2026-12-16, smaller version): a switch "Same for all variants" (on by default). Off, the seller types
+// the DEALERSHIP's rebate per variant (never called "extra"); the row then carries `vr` and `rebate` = the highest amount. Only
+// here: the brand deals pop-up (OfferWizard) stays same-for-all. The switch shows only when DB_VARIANT_REBATES is open (the
+// DB must accept `vr` first, migration 20261216a) and the model has two or more priced variants.
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { X, Eye } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../supabaseClient';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { refreshOffers } from '../../hooks/useMyOffers';
 import { GIFTS, giftLabel, OfferIcon } from './offerIcons';
-import { cleanSite, offerProblem, findOffer, siteErrorText, myToday, PROMO_MAX, PROMO_DAYS_MAX, REBATE_MAX, TEXT_MAX } from '../../utils/pageSite';
+import { cleanSite, offerProblem, findOffer, siteErrorText, myToday, hasVr, PROMO_MAX, PROMO_DAYS_MAX, REBATE_MAX, TEXT_MAX, VR_MAX, DB_VARIANT_REBATES } from '../../utils/pageSite';
+import { useNewCarInfos } from '../newcar/NewCarListingInfo';
 import { premiumDark as P } from '../../theme/tokens';
 
+const rm = (n) => `RM ${Math.round(n).toLocaleString('en-MY')}`;
+const EMPTY_FORM = { rebate: '', gifts: [], text: '', until: '', same: true, vr: {} };
+// The filled per-variant amounts, as numbers, for the variants on screen (or every saved one while the list loads).
+const filledVr = (vr, variants) => Object.fromEntries(Object.entries(vr || {})
+  .filter(([id, v]) => v !== '' && v != null && (!variants.length || variants.some((x) => x.model_id === id)))
+  .map(([id, v]) => [id, Number(v)]));
 const addDays = (ymd, n) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 // pageSite.js words its problems in English; this maps each to a screen string so Malay sellers read Malay.
 const problemKey = (m) => (m.startsWith('Rebate is') ? 'offers.pRebate' : ({
@@ -34,6 +45,10 @@ export default function OfferSheet({ car, userId, onClose }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const lang = i18n.language === 'ms' ? 'ms' : 'en';
+  // The model's variants priced for the seller's zone, cheapest first (same read as the Live presenter).
+  const infos = useNewCarInfos(DB_VARIANT_REBATES || hasVr(existing) ? [car.id] : []);
+  const variants = (infos[car.id]?.variants || []).filter((v) => v?.model_id && v.price != null).slice(0, VR_MAX);
+  const canSplit = DB_VARIANT_REBATES && variants.length >= 2;
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
@@ -44,16 +59,38 @@ export default function OfferSheet({ car, userId, onClose }) {
     let live = true;
     supabase.from('profiles').select('page_site').eq('id', userId).maybeSingle().then(({ data, error }) => {
       if (!live) return;
-      if (error) { setErr(siteErrorText(error)); setForm({ rebate: '', gifts: [], text: '', until: '' }); return; }
+      if (error) { setErr(siteErrorText(error)); setForm(EMPTY_FORM); return; }
       const o = findOffer(cleanSite(data?.page_site), car.model, today);
       setExisting(o);
-      setForm({ rebate: o?.rebate ? String(o.rebate) : '', gifts: o?.gifts || [], text: o?.text || '', until: o?.until || '' });
-    }, () => { if (live) setForm({ rebate: '', gifts: [], text: '', until: '' }); });
+      setForm({ rebate: o?.rebate ? String(o.rebate) : '', gifts: o?.gifts || [], text: o?.text || '', until: o?.until || '',
+        same: !hasVr(o), vr: Object.fromEntries(Object.entries(o?.vr || {}).map(([id, v]) => [id, String(v)])) });
+    }, () => { if (live) setForm(EMPTY_FORM); });
     return () => { live = false; };
   }, [userId, car.model, today]);
 
   const set = (patch) => { setForm((f) => ({ ...f, ...patch })); setErr(''); };
   const toggle = (k) => set({ gifts: form.gifts.includes(k) ? form.gifts.filter((g) => g !== k) : [...form.gifts, k] });
+  // Switching to per-variant starts every empty variant at the same-for-all amount; switching back keeps the highest one.
+  const flip = () => {
+    if (form.same) {
+      const vr = { ...form.vr };
+      for (const v of variants) if (!vr[v.model_id] && form.rebate) vr[v.model_id] = form.rebate;
+      set({ same: false, vr });
+    } else {
+      const vals = Object.values(filledVr(form.vr, variants));
+      set({ same: true, rebate: form.rebate || (vals.length ? String(Math.max(...vals)) : '') });
+    }
+  };
+  // What the per-variant amounts come to: no map when none is filled, or every variant has the same amount (that is
+  // simply a same-for-all rebate, and the buyer reads it without "up to").
+  const split = () => {
+    const vr = filledVr(form.vr, variants);
+    const vals = Object.values(vr);
+    if (!vals.length) return { rebate: '', vr: null };
+    const top = Math.max(...vals);
+    if (variants.length && vals.length === variants.length && vals.every((x) => x === top)) return { rebate: String(top), vr: null };
+    return { rebate: String(top), vr };
+  };
 
   // Read the newest page_site, change only THIS model's row, write it back.
   const write = async (build) => {
@@ -79,11 +116,13 @@ export default function OfferSheet({ car, userId, onClose }) {
   };
 
   const save = async () => {
-    const p = offerProblem({ ...form }, today);
+    const r = form.same ? { rebate: form.rebate, vr: null } : split();
+    const p = offerProblem({ ...form, rebate: r.rebate, vr: r.vr || undefined }, today);
     if (p) { const k = problemKey(p); setErr(k ? t(k, { max: REBATE_MAX.toLocaleString('en-MY'), days: PROMO_DAYS_MAX }) : p); return; }
+    // `vr` is always written (undefined = none), so the old row's map never rides along on a same-for-all save.
     const ok = await write((mine) => ({
       ...(mine || {}), model: car.model, ...(car.brand ? { brand: car.brand } : {}), text: form.text, until: form.until,
-      rebate: form.rebate === '' ? undefined : Number(form.rebate), gifts: form.gifts,
+      rebate: r.rebate === '' ? undefined : Number(r.rebate), vr: r.vr || undefined, gifts: form.gifts,
     }));
     if (ok) { toast.success(t('offers.saved')); onClose(); }
   };
@@ -111,11 +150,54 @@ export default function OfferSheet({ car, userId, onClose }) {
           <div style={{ display: 'grid', gap: 16, marginTop: 18 }}>
             <div>
               <p style={lab}>{t('offers.rebateLabel')}</p>
-              <input inputMode="numeric" aria-label={t('offers.rebateLabel')} placeholder={t('offers.rebatePh')} value={form.rebate}
-                onChange={(e) => set({ rebate: e.target.value.replace(/\D/g, '').slice(0, 6) })} style={field} />
+              {(canSplit || !form.same) && (
+                <button type="button" role="switch" aria-checked={form.same} onClick={flip}
+                  style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 44, padding: '0 2px', margin: '0 0 8px', border: 'none', background: 'none', color: P.text, fontSize: 13.5, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' }}>
+                  <span>{t('offers.sameAll')}</span>
+                  <span aria-hidden="true" style={{ position: 'relative', width: 44, height: 26, borderRadius: 13, flexShrink: 0, background: form.same ? P.accent : '#3a3f48', transition: 'background 0.15s' }}>
+                    <span style={{ position: 'absolute', top: 3, left: form.same ? 21 : 3, width: 20, height: 20, borderRadius: 10, background: '#fff', transition: 'left 0.15s' }} />
+                  </span>
+                </button>
+              )}
+              {form.same ? (
+                <input inputMode="numeric" aria-label={canSplit ? t('offers.sameAria') : t('offers.rebateLabel')} placeholder={t('offers.rebatePh')} value={form.rebate}
+                  onChange={(e) => set({ rebate: e.target.value.replace(/\D/g, '').slice(0, 6) })} style={field} />
+              ) : (
+                <>
+                  <p style={{ margin: '0 0 8px', fontSize: 12, lineHeight: 1.45, color: P.textMuted }}>{t('offers.perHelp')}</p>
+                  {!variants.length ? <p style={{ margin: 0, fontSize: 12.5, color: P.textMuted }}>{t('offers.variantsLoading')}</p> : (
+                    <div style={{ background: P.raised, borderRadius: P.radius.row, padding: '0 12px' }}>
+                      {variants.map((v, i) => (
+                        <div key={v.model_id} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 52, borderTop: i ? '1px solid rgba(255,255,255,0.06)' : 'none' }}>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ fontSize: 13.5, fontWeight: 600, overflowWrap: 'anywhere' }}>{v.variant}</div>
+                            <div style={{ fontSize: 11.5, color: P.textMuted }}>{t('offers.official', { price: rm(v.price) })}</div>
+                          </div>
+                          <span style={{ fontSize: 12.5, color: P.textMuted }}>RM</span>
+                          <input inputMode="numeric" aria-label={t('offers.variantAria', { name: v.variant })} placeholder="0" value={form.vr[v.model_id] || ''}
+                            onChange={(e) => set({ vr: { ...form.vr, [v.model_id]: e.target.value.replace(/\D/g, '').slice(0, 6) } })}
+                            style={{ ...field, width: 84, minHeight: 38, padding: '0 10px', textAlign: 'right', background: P.card }} />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+              {(canSplit || !form.same) && (() => {
+                const r = form.same ? { rebate: form.rebate, vr: null } : split();
+                const n = Number(r.rebate);
+                const what = !(n > 0) ? t('offers.seesNone') : r.vr ? t('offers.seesUpTo', { amount: rm(n) }) : t('offers.seesOne', { amount: rm(n) });
+                return (
+                  <p style={{ margin: '8px 0 0', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: P.textSec }}>
+                    <Eye size={14} color="#6ee7b7" aria-hidden="true" />
+                    <span>{t('offers.sees')} <b style={{ color: P.text }}>{what}</b></span>
+                  </p>
+                );
+              })()}
             </div>
             <div>
               <p style={lab}>{t('offers.giftsLabel')}</p>
+              {!form.same && <p style={{ margin: '-2px 0 8px', fontSize: 12, color: P.textMuted }}>{t('offers.giftsAll')}</p>}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {GIFTS.map((g) => {
                   const on = form.gifts.includes(g.key);
