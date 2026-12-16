@@ -12,7 +12,7 @@
 // board-*.png and wizard-*.png = the real components at 3x on his own offers (harness/refad.cjs).
 // Nothing typed here is saved anywhere. Frames: ./timeline.json (the sound reads it too).
 import React from 'react';
-import { AbsoluteFill, Audio, Img, interpolate, staticFile, useCurrentFrame, Easing } from 'remotion';
+import { AbsoluteFill, Audio, Img, interpolate, spring, staticFile, useCurrentFrame, Easing } from 'remotion';
 import TL from './timeline.json';
 import '../ui.jsx'; // loads Outfit before the first frame
 
@@ -20,8 +20,13 @@ const RED = '#dc2626';
 const FONT = 'Outfit, system-ui, sans-serif';
 const M = TL.marks;
 const clamp = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' };
-const glide = Easing.bezier(0.65, 0, 0.25, 1);
-const hand = Easing.bezier(0.65, 0, 0.35, 1);
+// Owner, 2026-12-16: "too linear… no jump and bounce… too sharp… slow, fast, slow". So every move eases in AND
+// out (an S curve, never a straight ramp), things that arrive land on a spring with a small overshoot, and the
+// hand travels in curved arcs.
+const glide = Easing.bezier(0.45, 0, 0.2, 1);              // slow, fast, slow
+// spring from 0 to 1 starting at frame `at`; lower damping = more bounce
+const sp = (f, at, damping = 14, stiffness = 110, mass = 1) => (f < at ? 0 : spring({ frame: f - at, fps: 30, config: { damping, stiffness, mass } }));
+const hand = Easing.bezier(0.5, 0, 0.25, 1);
 const out = Easing.bezier(0.16, 1, 0.3, 1);
 const lerp = (f, a, b, from, to, e = glide) => interpolate(f, [a, b], [from, to], { ...clamp, easing: e });
 const R = (p) => staticFile(`real/refad/${p}`);
@@ -37,10 +42,10 @@ const card = { x: BOARD.x, y: BOARD.y + 177.2 * BOARD.k, w: 1144 * BOARD.k, h: 4
 // Camera: page point (fx, fy) at the frame centre, scale s.
 const camAt = (f) => {
   let s = 1.2, fx = 670, fy = 360;
-  fy = lerp(f, M.flat - 8, M.click1 - 2, 360, 700);
+  fy = 360 + (700 - 360) * sp(f, M.flat - 10, 20, 46);
   if (f >= M.exit) {
-    const k = lerp(f, M.zoomCard, M.zoomCard + 22, 0, 1, Easing.bezier(0.7, 0, 0.2, 1));
-    s = 1.2 + k * 1.35 + lerp(f, M.zoomCard + 22, M.statement + 10, 0, 0.18, Easing.linear);
+    const k = sp(f, M.zoomCard, 11, 70);                      // rushes in, overshoots a little, settles
+    s = 1.2 + k * 1.35 + lerp(f, M.zoomCard + 22, M.statement + 10, 0, 0.18, Easing.inOut(Easing.sin));
     fx = 670 + k * (380 - 670);
     fy = 700 + k * (card.y + 150 - 700);
   }
@@ -53,19 +58,19 @@ const WZ = { w: 430, h: 980 };
 const SAVE = { x: 20, y: 908, w: 390, h: 54 };
 const wizAt = (f) => {
   // scale = screen px per css px; (cx, cy) css point at the frame centre
-  const pop = lerp(f, M.pop, M.pop + 9, 0, 1, out);
-  let sc = 0.7755 * (0.9 + 0.1 * pop);
+  const pop = Math.min(1, lerp(f, M.pop, M.pop + 4, 0, 1, Easing.out(Easing.quad)));
+  let sc = 0.7755 * (0.82 + 0.18 * sp(f, M.pop, 9, 190));
   let cy = 490;
-  const zin = lerp(f, M.zoomIn, M.zoomIn + 14, 0, 1);
+  const zin = sp(f, M.zoomIn, 15, 75);
   sc = sc + zin * (1.85 - 0.7755);
   cy = 490 + zin * (380 - 490);                                   // on the rebate field
-  const toLine = lerp(f, TL.keys[3] + 1, TL.keys[4], 0, 1);   // glide down to the line as the rebate is done
+  const toLine = sp(f, TL.keys[3] - 1, 16, 95);               // glide down to the line as the rebate is done
   cy = cy + toLine * (690 - 380);
-  const down = lerp(f, M.typed, M.typed + 8, 0, 1);               // back a little to show Save
+  const down = sp(f, M.typed - 3, 16, 100);                    // back a little to show Save
   cy = cy + down * (790 - 690);
   sc = sc - down * (1.85 - 1.55);
-  const gone = lerp(f, M.exit, M.exit + 9, 0, 1, Easing.bezier(0.5, 0, 0.75, 0));
-  return { sc: sc * (1 - 0.08 * gone), cx: 215, cy, op: pop * (1 - gone), gone };
+  const gone = lerp(f, M.exit, M.exit + 10, 0, 1, Easing.in(Easing.back(1.8)));   // a little lift, then away
+  return { sc: sc * (1 - 0.12 * gone), cx: 215, cy, op: pop * (1 - Math.max(0, Math.min(1, gone))), gone: Math.max(0, Math.min(1, gone)) };
 };
 const wizToScreen = (f, x, y) => { const w = wizAt(f); return { x: 960 + (x - w.cx) * w.sc, y: 540 + (y - w.cy) * w.sc }; };
 
@@ -106,7 +111,7 @@ const Opener = ({ f }) => {
   const words = [['Halaman', '#fff'], ['Drevo', RED], ['anda', null]];
   const at = TL.marks.words;
   const ws = words.map(([w]) => width(w, size, 500));
-  const shown = (i) => lerp(f, at[i], at[i] + 4, 0, 1, out);
+  const shown = (i) => lerp(f, at[i], at[i] + 7, 0, 1, glide);
   const total = ws.reduce((a, w, i) => a + w * shown(i) + (i ? gap * shown(i) : 0), 0);
   const hide = lerp(f, M.flat - 4, M.flat + 4, 1, 0);
   let x = 960 - total / 2;
@@ -117,7 +122,7 @@ const Opener = ({ f }) => {
         const left = x + (i ? gap * k : 0); x = left + ws[i] * k;
         let color = c;
         if (!c) color = f < at[2] + 4 ? '#5b5b61' : f < at[2] + 7 ? RED : '#ffffff';
-        return <span key={w} style={{ position: 'absolute', left, top: 540 - size * 0.62, fontFamily: FONT, fontWeight: 500, fontSize: size, color, opacity: k, transform: `translateY(${(1 - k) * 14}px)`, whiteSpace: 'pre' }}>{w}</span>;
+        return <span key={w} style={{ position: 'absolute', left, top: 540 - size * 0.62, fontFamily: FONT, fontWeight: 500, fontSize: size, color, opacity: Math.min(1, k * 1.6), transform: `translateY(${(1 - sp(f, at[i], 9, 170)) * 26}px) scale(${0.9 + 0.1 * sp(f, at[i], 9, 170)})`, transformOrigin: '50% 80%', whiteSpace: 'pre' }}>{w}</span>;
       })}
     </AbsoluteFill>
   );
@@ -149,13 +154,13 @@ const Counters = ({ f }) => {
 const Page = ({ f }) => {
   if (f < M.rise) return null;
   const c = camAt(f);
-  const r = lerp(f, M.rise, M.flat, 0, 1, Easing.bezier(0.2, 0.7, 0.25, 1));
+  const r = sp(f, M.rise, 13, 62, 1.1);
   const lift = (1 - r) * 1150, tilt = (1 - r) * 38;
-  const v = Math.abs(lerp(f, M.rise, M.flat, 0, 1, Easing.bezier(0.2, 0.7, 0.25, 1)) - lerp(f - 1, M.rise, M.flat, 0, 1, Easing.bezier(0.2, 0.7, 0.25, 1)));
+  const v = Math.abs(r - sp(f - 1, M.rise, 13, 62, 1.1));
   const riseBlur = v * 60;
   const wz = wizAt(f);
-  const under = Math.max(lerp(f, M.pop, M.pop + 9, 0, 1, out) * (1 - wz.gone), 0);
-  const outro = lerp(f, M.statement, M.statement + 14, 0, 1);
+  const under = Math.max(lerp(f, M.pop, M.pop + 10, 0, 1, glide) * (1 - wz.gone), 0);
+  const outro = lerp(f, M.statement - 2, M.statement + 16, 0, 1, glide);
   // colour fringe while the camera rushes in (strength follows the zoom speed)
   const ds = Math.abs(camAt(f).s - camAt(f - 1).s);
   const ca = Math.min(14, ds * 110);
@@ -194,16 +199,16 @@ const Wizard = ({ f }) => {
   const n = TL.keys.filter((k) => k <= f).length;
   const src = R(`wizard-${String(n).padStart(2, '0')}.png`);
   const left = 960 - w.cx * w.sc, top = 540 - w.cy * w.sc;
-  const press = lerp(f, M.click2 + 1, M.click2 + 3, 0, 1, Easing.linear) * (1 - lerp(f, M.click2 + 5, M.click2 + 9, 0, 1));
+  const press = f < M.click2 ? 0 : f < M.click2 + 3 ? lerp(f, M.click2, M.click2 + 3, 0, 1, Easing.out(Easing.quad)) : 1 - sp(f, M.click2 + 3, 8, 260);
   return (
     <AbsoluteFill style={{ opacity: w.op }}>
       <div style={{ position: 'absolute', left, top, width: WZ.w * w.sc, height: WZ.h * w.sc, borderRadius: 30 * w.sc, overflow: 'hidden',
         boxShadow: '0 0 0 1px rgba(255,255,255,0.09), 0 50px 110px -20px rgba(0,0,0,0.9), 0 0 120px -30px rgba(220,38,38,0.45)' }}>
         <Img src={src} style={{ width: '100%', height: '100%', display: 'block' }} />
-        {press > 0 && (
+        {f >= M.click2 && f < M.exit + 10 && (
           <div style={{ position: 'absolute', left: SAVE.x * w.sc, top: SAVE.y * w.sc, width: SAVE.w * w.sc, height: SAVE.h * w.sc,
             backgroundImage: `url(${R('wizard-final.png')})`, backgroundSize: `${WZ.w * w.sc}px ${WZ.h * w.sc}px`, backgroundPosition: `${-SAVE.x * w.sc}px ${-SAVE.y * w.sc}px`,
-            transform: `scale(${1 - 0.12 * press})`, borderRadius: 999, boxShadow: `0 0 0 ${3 * w.sc}px rgba(11,12,14,0.9)` }} />
+            transform: `scale(${1 - 0.1 * press})`, borderRadius: 999, boxShadow: `0 0 0 ${3 * w.sc}px rgba(11,12,14,0.9)` }} />
         )}
       </div>
     </AbsoluteFill>
@@ -222,17 +227,24 @@ const Cursor = ({ f }) => {
     { a: M.typed - 2, b: M.click2 - 1, to: save },
     { a: M.exit + 2, b: M.exit + 16, to: { x: 2080, y: 1320 } },   // leaves the frame, as in the reference
   ];
-  let p = legs[0].from;
+  let p = legs[0].from, prev = legs[0].from;
   for (const L of legs) {
-    const from = L.from || p;
+    const from = L.from || prev;   // each move starts where the last one aimed, not mid-swing
+    prev = L.to;
     if (f < L.a) break;
     const k = lerp(f, L.a, L.b, 0, 1, hand);
-    p = { x: from.x + (L.to.x - from.x) * k, y: from.y + (L.to.y - from.y) * k + Math.sin(k * Math.PI) * Math.min(40, Math.abs(L.to.x - from.x) * 0.06) };
+    const dx = L.to.x - from.x, dy = L.to.y - from.y, d = Math.hypot(dx, dy) || 1;
+    // the arc: bow out sideways (perpendicular to the path), most in the middle of the move
+    const bow = Math.sin(k * Math.PI) * Math.min(160, d * 0.22);
+    // the landing: run a touch past the target and swing back
+    const t = Math.max(0, f - L.b);
+    const over = f > L.b ? Math.exp(-t / 3.2) * Math.sin(t * 0.9) * Math.min(14, d * 0.03) : 0;
+    p = { x: from.x + dx * k + (-dy / d) * bow + (dx / d) * over, y: from.y + dy * k + (dx / d) * bow + (dy / d) * over };
     if (f <= L.b) break;
   }
   // idle drift
   p = { x: p.x + Math.sin(f / 9) * 3, y: p.y + Math.cos(f / 11) * 3 };
-  const tap = (at) => (f >= at && f < at + 6 ? (f < at + 2 ? 1 - 0.28 * ((f - at + 1) / 2) : f < at + 4 ? 0.72 : 0.72 + 0.28 * ((f - at - 3) / 2)) : 1);
+  const tap = (at) => (f < at - 1 ? 1 : f < at + 2 ? 1 - 0.28 * lerp(f, at - 1, at + 2, 0, 1, Easing.out(Easing.quad)) : 0.72 + 0.28 * sp(f, at + 2, 7, 230));
   const s = Math.min(tap(M.click1), tap(M.click2));
   const fade = 1 - lerp(f, M.statement, M.statement + 6, 0, 1);
   return (
@@ -250,10 +262,11 @@ const Statement = ({ f }) => {
   const size = 92, gap = width(' ', size, 700);
   const words = TL.statementWords;
   const ws = words.map((w) => width(w, size, 700));
-  const shown = (i) => lerp(f, M.statement + i * TL.wordEvery, M.statement + i * TL.wordEvery + 6, 0, 1, out);
+  const shown = (i) => lerp(f, M.statement + i * TL.wordEvery, M.statement + i * TL.wordEvery + 8, 0, 1, glide);
+  const pop = (i) => sp(f, M.statement + i * TL.wordEvery, 9, 160);
   const total = ws.reduce((a, w, i) => a + (w + (i ? gap : 0)) * shown(i), 0);
   let x = 960 - total / 2;
-  const pull = lerp(f, M.statement, M.end, 1.06, 1, Easing.bezier(0.25, 0.1, 0.25, 1));
+  const pull = lerp(f, M.statement, M.end, 1.06, 1, Easing.inOut(Easing.sin));
   return (
     <AbsoluteFill style={{ transform: `scale(${pull})` }}>
       {words.map((w, i) => {
@@ -261,7 +274,7 @@ const Statement = ({ f }) => {
         const left = x + (i ? gap * k : 0); x = left + ws[i] * k;
         const c = Math.round(110 + 145 * lerp(f, M.statement + i * TL.wordEvery + 2, M.statement + i * TL.wordEvery + 9, 0, 1, Easing.linear));
         return <span key={w} style={{ position: 'absolute', left, top: 540 - size * 0.62, fontFamily: FONT, fontWeight: 700, fontSize: size, letterSpacing: '-0.02em',
-          color: `rgb(${c},${c},${c})`, opacity: k, transform: `translateY(${(1 - k) * 26}px)`, filter: `blur(${(1 - k) * 6}px)`, whiteSpace: 'pre' }}>{w}</span>;
+          color: `rgb(${c},${c},${c})`, opacity: Math.min(1, k * 1.5), transform: `translateY(${(1 - pop(i)) * 40}px) scale(${0.86 + 0.14 * pop(i)})`, transformOrigin: '50% 85%', filter: `blur(${Math.max(0, 1 - k) * 6}px)`, whiteSpace: 'pre' }}>{w}</span>;
       })}
     </AbsoluteFill>
   );
