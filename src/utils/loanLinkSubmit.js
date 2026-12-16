@@ -33,9 +33,13 @@ export function cleanLinkAnswers(raw = {}) {
   return a;
 }
 
-// Every question answered and a take-home pay a bank would read.
+// Every question answered and a take-home pay a bank would read. LATE_KEYS were
+// added after links went out: a page opened before the release never asks them,
+// so the server takes an answer without them (the buyer page still asks).
+const LATE_KEYS = ['elsewhere'];
 export const linkAnswersComplete = (a) =>
-  a.pay >= 500 && unanswered(a, 'credit').length === 0 && unanswered(a, 'income').length === 0;
+  a.pay >= 500 && unanswered(a, 'credit').filter((k) => !LATE_KEYS.includes(k)).length === 0
+  && unanswered(a, 'income').length === 0;
 
 // The result, on the car's price from the database. `car` = { price, label, brand?, condition? }.
 // RATE-ONE: the car's own starting rate (defaultEir); brand + condition come from loan_check_link_get

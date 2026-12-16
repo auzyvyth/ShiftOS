@@ -169,7 +169,7 @@ export default function LoanCheckLinkPage() {
 
   const idx = LINK_STEPS.indexOf(screen);
   const payKeys = ["earn", "job", ...(isSalaried(a) ? ["confirmed"] : [])];
-  const recordKeys = ["late", "ccris", "history", "guarantor"];
+  const recordKeys = ["late", "ccris", "history", "guarantor", "elsewhere"];
   const ready = screen === "intro" ? consent
     : screen === "pay" ? answers.pay >= 500 && payKeys.every((k) => a[k])
     : screen === "record" ? recordKeys.every((k) => a[k])
