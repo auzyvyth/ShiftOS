@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { lazyRetry } from "../utils/lazyRetry";
 import { useLeadParam } from "../hooks/useLeadParam";
 import { usePosterParam } from "../hooks/usePosterParam";
 import { useModalHistory } from '../hooks/useModalHistory';
@@ -151,12 +152,12 @@ import ProfileLoadError from "../components/ProfileLoadError";
 import AppLoader from "../components/AppLoader";
 import LocationGate, { needsLocation } from "../components/onboarding/LocationGate";
 import { isAuthRejected, recoverRejectedSession } from "../utils/sessionRecovery";
-const LoanPosterSheet = React.lazy(() => import("../components/poster/LoanPosterSheet"));
+const LoanPosterSheet = lazyRetry(() => import("../components/poster/LoanPosterSheet"));
 // The add/edit form (with photo drag-and-drop and the chassis decoder) loads
 // when it opens, not with the dashboard.
-const CarForm = React.lazy(() => import("../components/CarForm"));
-const SellerFeedbackTab = React.lazy(() => import("../components/feedback/SellerFeedbackTab"));
-const BrokerStock = React.lazy(() => import("../components/brokers/BrokerStock"));
+const CarForm = lazyRetry(() => import("../components/CarForm"));
+const SellerFeedbackTab = lazyRetry(() => import("../components/feedback/SellerFeedbackTab"));
+const BrokerStock = lazyRetry(() => import("../components/brokers/BrokerStock"));
 
 // Cache namespace for this panel (keys look like `slite_leads_<uid>`).
 const PANEL_CACHE_KEY = "slite";
