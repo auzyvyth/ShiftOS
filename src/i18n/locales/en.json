@@ -6929,7 +6929,8 @@
       "about": "About",
       "why": "Why me",
       "track": "Track record",
-      "find": "Find me"
+      "find": "Find me",
+      "plates": "Plates"
     },
     "liveNow": "On my live now",
     "showing": "Showing #{{n}}",
@@ -6995,6 +6996,21 @@
       "sold_other": "cars sold by {{name}} through Drevo. Some of {{name}}'s handovers: tap a photo to see it bigger.",
       "some": "Some of {{name}}'s handovers. Tap a photo to see it bigger.",
       "fine": "Photos shared by {{name}} with each buyer's permission."
+    },
+    "plates": {
+      "aria": "Latest JPJ plate numbers",
+      "h": "Latest plate",
+      "hSpan": "numbers",
+      "sub": "The current JPJ registration series by area. Pick a number close to it for a new car.",
+      "regions": "Regions",
+      "region": {
+        "peninsular": "Peninsular",
+        "sarawak": "Sarawak",
+        "sabah": "Sabah and Labuan"
+      },
+      "updated": "Updated {{when}}.",
+      "source": "Source: JPJ. For reference only. Every number is subject to JPJ's approval and availability.",
+      "jpj": "Check on JPJ's site"
     }
   },
   "nc": {
