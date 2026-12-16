@@ -96,7 +96,7 @@ export default function DealsPage() {
     <>
       <Helmet>
         <title>{`${title} | Drevo`}</title>
-        <meta name="description" content="Same car, same price. Compare what each sales advisor adds on top: rebates, tint, dashcam, free service." />
+        <meta name="description" content="Same car, same price. Compare what each sales advisor offers: dealer rebate, tint, dashcam, free service." />
       </Helmet>
       <MarketplaceHeader />
       <main className="dl keep-alpha">
@@ -133,7 +133,7 @@ function HomeView({ s, brands }) {
         <div className="bf2-in">
           <span className="bf2-pill"><Tag size={15} strokeWidth={2.2} aria-hidden="true" />Drevo Deals</span>
           <h1 className="bf2-h">Same car. Same price. <em>Different deals.</em></h1>
-          <p className="bf2-sub">Pick a brand, then compare what each sales advisor adds on top.</p>
+          <p className="bf2-sub">Pick a brand, then compare the dealer rebate and gifts each sales advisor offers.</p>
           <div className="bf2-grid">
             {cards.map((c, i) => (
               <BrandCard
