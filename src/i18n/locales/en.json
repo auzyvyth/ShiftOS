@@ -7311,7 +7311,7 @@
     "buyer": "Buyer"
   },
   "ap2": {
-    "rebate1": "extra",
+    "rebate1": "dealer",
     "rebate2": "rebate",
     "slide": "{{model}}, {{i}} of {{n}}",
     "reviews": "Reviews"
