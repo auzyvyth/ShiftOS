@@ -305,7 +305,7 @@ export const promoCar = (p, cars) => {
     && (!b || String(c.brand || '').trim().toLowerCase() === b) && Array.isArray(c.images) && c.images[0]) || null;
 };
 // "RM 3,000 rebate + 3 gifts" for the car card.
-export const offerSummary = (p) => [p?.rebate ? `${hasVr(p) ? 'Up to ' : ''}RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate` : '',
+export const offerSummary = (p) => [p?.rebate ? `Up to RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate` : '',
   (p?.gifts || []).length ? `${p.gifts.length} gift${p.gifts.length > 1 ? 's' : ''}` : '', p?.text && !p?.rebate && !(p?.gifts || []).length ? p.text : ''].filter(Boolean).join(' + ');
 export function noteProblem(x) {
   if (!clean(x?.model, MODEL_MAX)) return 'Pick or type the model.';
@@ -346,8 +346,8 @@ export function untilLabel(until, today = myToday(), lang = 'en') {
 export const promoLine = (p, lang = 'en') => {
   const ms = isMs(lang);
   return [p.model,
-    p.rebate ? (ms ? `rebat ${hasVr(p) ? 'sehingga ' : ''}RM ${Math.round(p.rebate).toLocaleString('en-MY')}`
-      : `${hasVr(p) ? 'up to ' : ''}RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate`) : '',
+    p.rebate ? (ms ? `rebat sehingga RM ${Math.round(p.rebate).toLocaleString('en-MY')}`
+      : `up to RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate`) : '',
     (p.gifts || []).length ? (ms ? `${p.gifts.length} hadiah` : `${p.gifts.length} gift${p.gifts.length > 1 ? 's' : ''}`) : '',
     p.text, p.price ? `${ms ? 'dari' : 'from'} RM ${Math.round(p.price).toLocaleString('en-MY')}` : ''].filter(Boolean).join(' · ');
 };
