@@ -17,6 +17,7 @@ function rpc(name, args = {}) {
   if (name === 'get_new_car_listing_info') return query(infoFor(args.p_listing_id));
   if (name === 'get_new_car_variants_batch') return query((args.p_listing_ids || []).map((id) => ({ listing_id: id, variants: infoFor(id)?.variants || [] })));
   if (name === 'set_live_listing') return query(true);
+  if (globalThis.__STUB_RPC && name in globalThis.__STUB_RPC) return query(globalThis.__STUB_RPC[name]);
   return query(null);
 }
 const channel = () => { const c = { on: () => c, subscribe: () => c, unsubscribe: () => {}, track: () => {}, send: () => {} }; return c; };
