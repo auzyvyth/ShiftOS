@@ -132,7 +132,7 @@ export default function LoanCheckLinkPage() {
         {practice && (
           <p role="note" style={{ margin: "0 20px 12px", padding: "10px 12px", borderRadius: 12, background: "#E8F0FE", color: "#1E3A8A", fontSize: 13, lineHeight: 1.45 }}>
             <strong>{lang === "en" ? "Step 5 of 5 · practice" : "Langkah 5 daripada 5 · latihan"}</strong><br />
-            {lang === "en" ? "You're the buyer now. Answer like a buyer would, then go back to Drevo and watch your lead card." : "Kali ni jadi pembeli. Jawab macam pembeli, kemudian kembali ke Drevo dan tengok kad lead."}
+            {lang === "en" ? "You're the buyer now. Answer like a buyer would, then go back to Drevo and watch your lead card." : "Kali ini, jadi pembeli. Jawab seperti pembeli, kemudian kembali ke Drevo dan lihat kad lead."}
           </p>
         )}
         <main style={{ flex: 1, padding: "0 20px 24px" }}>{children}</main>

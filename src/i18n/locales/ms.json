@@ -1447,7 +1447,7 @@
     },
     "errors": {
       "loadCommission": "Tak dapat load komisen anda",
-      "loadLoans": "Tak dapat load permohonan loan",
+      "loadLoans": "Permohonan loan tidak dapat dimuatkan",
       "loadCustomers": "Tak dapat load pelanggan anda",
       "loadListings": "Tak dapat load listing anda",
       "loadLeads": "Tak dapat load lead anda",
@@ -1553,7 +1553,7 @@
       "loanNo": "Loan ditolak",
       "loanOff": "Loan dibatal",
       "loanIn": "Loan dihantar",
-      "loanTitle": "Ada permohonan loan untuk deal ni",
+      "loanTitle": "Ada permohonan loan untuk urus niaga ini",
       "lastContact": "Kali terakhir dihubungi",
       "lastActivity": "Aktiviti terakhir",
       "stage": "Stage",
@@ -1892,7 +1892,7 @@
       },
       "loans": {
         "title": "Pinjaman",
-        "body": "Banding kadar bank untuk buyer, hantar permohonan loan dan jejak status kelulusan — khas untuk Premium."
+        "body": "Bandingkan kadar bank untuk pembeli, hantar permohonan loan dan jejak status kelulusan, khas untuk Premium."
       },
       "outreach": {
         "title": "Outreach",
@@ -2358,7 +2358,7 @@
       "loans": {
         "new": {
           "title": "Semak pembeli",
-          "body": "Jawab beberapa soalan tentang rekod kredit dan pendapatan pembeli. Ia tunjuk apa perlu dibaiki sebelum bank tengok fail, kemudian mula permohonan bank dengan semua maklumat sudah diisi."
+          "body": "Jawab beberapa soalan tentang rekod kredit dan pendapatan pembeli. Ia menunjukkan perkara yang perlu dibaiki sebelum bank menyemak fail, kemudian mulakan permohonan bank dengan semua maklumat sudah diisi."
         },
         "list": {
           "title": "Permohonan",
@@ -3021,9 +3021,9 @@
         "carAge": "kereta {{year}} · {{n}} thn",
         "tradeUp": "Sedia trade-up · {{reasons}}",
         "carSold": "Kereta dijual kepada pembeli lain",
-        "loanDone": "Dah siap semakan loan, belum dihubungi",
+        "loanDone": "Sudah melengkapkan semakan loan, belum dihubungi",
         "loanStopped": "Berhenti separuh jalan semakan loan",
-        "loanReadyIdle": "Semakan loan sedia, belum mohon bank",
+        "loanReadyIdle": "Semakan loan sedia, belum memohon ke bank",
         "followUpToday": "Follow-up hari ni",
         "followUpMissed": "Follow-up terlepas · patut {{when}}"
       }
@@ -4530,9 +4530,9 @@
       "Declined": "Ditolak"
     },
     "documentListCopiedPasteIt": "Senarai dokumen disalin — tampal kepada pembeli",
-    "couldNotCopy": "Tak dapat salin",
+    "couldNotCopy": "Tidak dapat disalin",
     "copyListForBuyer": "Salin senarai untuk pembeli",
-    "couldNotSaveTheApplication": "Tak dapat simpan permohonan",
+    "couldNotSaveTheApplication": "Permohonan tidak dapat disimpan",
     "loan": "Loan",
     "years": "tahun ·",
     "noDownPayment": "tiada bayaran pendahuluan",
@@ -4540,11 +4540,11 @@
     "forTheBank": "Untuk bank",
     "phone": "Telefon",
     "icNumber": "Nombor IC",
-    "whichBanksToTry": "Bank mana nak cuba",
+    "whichBanksToTry": "Bank yang hendak dicuba",
     "lowest": "Terendah",
     "islamic": "Islamik",
     "eirTotalInterest": "% EIR · jumlah faedah",
-    "indicativeRatesAsEirOn": "Kadar anggaran, sebagai EIR atas baki berkurangan (undang-undang sejak Jun 2026). Sahkan kadar dengan pegawai bank sebelum anda beritahu pembeli apa-apa.",
+    "indicativeRatesAsEirOn": "Kadar anggaran, sebagai EIR atas baki berkurangan (undang-undang sejak Jun 2026). Sahkan kadar dengan pegawai bank sebelum memaklumkan apa-apa kepada pembeli.",
     "documentsCollected": "Dokumen dikumpul",
     "notesOptional": "Nota (pilihan)",
     "anythingTheBankerShouldKnow": "Apa-apa yang pegawai bank patut tahu",
@@ -4554,10 +4554,10 @@
     "theCheckHasNoCar": "Semakan tiada harga kereta: tambah dalam semakan loan",
     "pickAtLeastOneBank": "Pilih sekurang-kurangnya satu bank",
     "toSave": "untuk simpan.",
-    "couldNotSave": "Tak dapat simpan",
-    "couldNotCreateTheLink": "Tak dapat cipta pautan",
+    "couldNotSave": "Tidak dapat disimpan",
+    "couldNotCreateTheLink": "Pautan tidak dapat dicipta",
     "linkCopiedSendItTo": "Pautan disalin — hantar kepada pembeli",
-    "couldNotCopyTheLink": "Tak dapat salin pautan",
+    "couldNotCopyTheLink": "Pautan tidak dapat disalin",
     "unnamedBuyer": "Pembeli tanpa nama",
     "docs": "Dokumen",
     "banksTried": "Bank dicuba",
