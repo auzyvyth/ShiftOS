@@ -86,6 +86,8 @@ const ListingsTab = React.lazy(loadListingsTab);
 // Shared with SalesmanLite — see src/components/CarDetailPopup.jsx.
 const CarDetailPopup = React.lazy(() => import("../components/CarDetailPopup"));
 const loadAnalyticsTab = () => import("./salesmanPremium/AnalyticsTab");
+// QUOTE-1: the Quote tab (monthly payment link for one buyer), hidden until DB_QUOTES.
+const QuoteTab = React.lazy(() => import("./salesmanPremium/QuoteTab"));
 const AnalyticsTab = React.lazy(loadAnalyticsTab);
 const SellerFeedbackTab = React.lazy(() => import("../components/feedback/SellerFeedbackTab"));
 const BrokerStock = React.lazy(() => import("../components/brokers/BrokerStock"));
@@ -231,6 +233,7 @@ import { compareFollowUp, followUpStatus, isLeadStale, lastTouch } from "../lib/
 import { HIGH_VALUE_THRESHOLD } from "../utils/financing";
 import { hydrateLeadInto } from "../utils/leadHydrate";
 import { isPremiumSalesman, linkedPremiumOptedIn } from "../utils/salesmanPlan";
+import { DB_QUOTES, quoteSeenAt, markQuotesSeen } from "../utils/quoteMaths";
 import { usePermissions } from "../hooks/usePermissions";
 import {
   readCache,
@@ -469,11 +472,15 @@ export default function SalesmanPremium() {
  // outright rather than gating it on a permission designed for dealer-managed
  // team members.
  const showOutreach = true;
+ // QUOTE-1: Premium only (this page already sends a non-Premium seller to Lite), and only once
+ // migration 20261216c is applied (DB_QUOTES). Not in VALID_PREMIUM_TABS so the route only exists
+ // while the tab does.
+ const showQuote = DB_QUOTES && isPremium;
  // Each Premium tab is its own route (/salesman-premium/:tab) so tab switches
  // push browser history — the phone Back button / swipe-back returns to the
  // previous tab instead of exiting the whole app and landing on sign-in.
  const { tab: routeTab } = useParams();
- const resolvedTab = VALID_PREMIUM_TABS.includes(routeTab) ? routeTab : "dashboard";
+ const resolvedTab = VALID_PREMIUM_TABS.includes(routeTab) || (showQuote && routeTab === "quote") ? routeTab : "dashboard";
  const activeTab = TAB_ALIASES[resolvedTab]?.tab || resolvedTab;
  const setActiveTab = (tab, opts) => navigate(`/salesman-premium/${tab}`, opts);
  // Bookings is a sub-view of Enquiries now; Lead History is the other half.
@@ -806,7 +813,14 @@ export default function SalesmanPremium() {
  // once all three are done, so it does not need a persisted dismissal.
  const [listingsLoaded, setListingsLoaded] = useState(false);
  const [lookNewsOpen, setLookNewsOpen] = useState(false);
- const [posterNewsOpen, setPosterNewsOpen] = useState(false);
+  const [posterNewsOpen, setPosterNewsOpen] = useState(false);
+ // POPUP-ORDER (owner, 2026-12-16): the Dashboard's pop-ups go loan check, then brand deals, then the rest.
+ // "Pending" = it wants to open on this visit but has not yet (its short delay, or it waits for another).
+ const [loanNewsPending, setLoanNewsPending] = useState(false);
+ const [offerWizOpen, setOfferWizOpen] = useState(false);
+ const [offerWizPending, setOfferWizPending] = useState(false);
+ // Loan check or brand deals showed on this visit: the lesser Dashboard pop-ups (the new look) wait for another visit.
+ const [bigNewsThisVisit, setBigNewsThisVisit] = useState(false);
  // NEWS-4: the Loan check link pop-up + walkthrough, and its practice lead.
  const [loanNewsOpen, setLoanNewsOpen] = useState(false);
  const [practiceLeadId, setPracticeLeadId] = useState(null);
@@ -933,6 +947,19 @@ export default function SalesmanPremium() {
 
  // notifications
  const [notifications, setNotifications] = useState([]);
+ // QUOTE-1: when this seller last looked at the Quote tab (this device), for its nav badge.
+ const [quoteSeen, setQuoteSeen] = useState("");
+ useEffect(() => { if (userId) setQuoteSeen(quoteSeenAt(userId)); }, [userId]);
+ useEffect(() => {
+ if (activeTab !== "quote" || !userId) return;
+ const now = new Date().toISOString();
+ markQuotesSeen(userId, now);
+ setQuoteSeen(now);
+ }, [activeTab, userId, notifications]);
+ const quoteOpens = showQuote ? notifications.filter((n) => n.type === "quote_opened") : [];
+ const quoteOpenedCount = activeTab === "quote" ? 0 : quoteOpens.filter((n) => (Date.parse(n.created_at) || 0) > (Date.parse(quoteSeen) || 0)).length;
+ // Changes when a new "opened" alert arrives, so the open Quote tab re-reads its list.
+ const quoteNotifKey = `${quoteOpens.length}:${quoteOpens[0]?.id || ""}`;
  const [notifOpen, setNotifOpen] = useState(false);
  // ASSIST-1: the Assistant feed (Premium, beside the bell). Keep / Snooze are remembered on this device only.
  const [assistantOpen, setAssistantOpen] = useState(false);
@@ -2533,6 +2560,10 @@ export default function SalesmanPremium() {
  switchTab("leads");
  setDrawerLeadId(n.ref_id);
  break;
+ // QUOTE-1: a buyer opened a quote link for the first time. ref_id = the quote.
+ case "quote_opened":
+ if (showQuote) switchTab("quote");
+ break;
  // CRM-FLOW-1 #7: a follow-up date came due. ref_id = the lead.
  case "follow_up_due": {
  const fl = leads.find((l) => l.id === n.ref_id);
@@ -3515,6 +3546,13 @@ export default function SalesmanPremium() {
  label: t("salesmanPremium.tabs.loans", { defaultValue: "Loans" }),
  icon: <Banknote style={{ width: 16, height: 16 }} />,
  },
+ // QUOTE-1. The badge: quotes opened since this seller last looked at the tab.
+ ...(showQuote ? [{
+ tab: "quote",
+ label: t("salesmanPremium.tabs.quote", { defaultValue: "Quote" }),
+ icon: <Calculator style={{ width: 16, height: 16 }} />,
+ badge: quoteOpenedCount || null,
+ }] : []),
  ...(showOutreach ? [{
  tab: "outreach",
  label: t("salesmanPremium.tabs.outreach", { defaultValue: "Outreach" }),
@@ -7072,15 +7110,22 @@ export default function SalesmanPremium() {
  // moment the screen is clear and never "uses up" its one showing behind a pop-up.
  const introBlocked = anyOverlayOpen || !!(showAddForm || editListing || posterCar || studioCar || motionCar || shareTourCar || selectedCar || wonPrompt);
  // A news pop-up on screen holds every intro back too (they queue, never stack).
- const newsOpen = lookNewsOpen || posterNewsOpen || loanNewsOpen;
+  const newsOpen = lookNewsOpen || posterNewsOpen || loanNewsOpen || offerWizOpen;
+ // Dashboard only: loan check or brand deals is about to open (the Assistant intro waits for them).
+  // Loan check opens only once the welcome tour is done: before that it holds nothing back.
+ const loanFirst = loanNewsPending && !!profile?.onboarding_tour_done;
+ const dashNewsWaiting = loanFirst || offerWizPending;
+ useEffect(() => { if (loanNewsOpen || offerWizOpen) setBigNewsThisVisit(true); }, [loanNewsOpen, offerWizOpen]);
 
  // NEWS-4: the practice lead is the seller themselves (own name + number) on
  // one of their used cars; it is deleted with its check when the walkthrough ends.
- const createPracticeLead = async ({ name, phone, carId }) => {
+  const createPracticeLead = async ({ name, phone, carId, variantId = null }) => {
    const { data, error } = await supabase.from("leads").insert({
      salesman_id: userId, dealer_id: getDealerIdFromProfile(profile),
      buyer_name: name, phone: normalizePhone(phone) || phone, car_listing_id: carId,
-     stage: "new", lead_source: "manual", is_deleted: false,
+          stage: "new", lead_source: "manual", is_deleted: false,
+     // A model card's practice lead is on one variant, so the link is priced on it (POPUP-ORDER).
+     ...(variantId ? { new_car_model_id: variantId } : {}),
    }).select(LEAD_SELECT).single();
    if (error || !data) { console.error("createPracticeLead:", error); toast.error(t("salesmanPremium.errors.createLead")); return null; }
    setLeads((p) => (p.some((l) => l.id === data.id) ? p : [data, ...p]));
@@ -7472,7 +7517,7 @@ export default function SalesmanPremium() {
  if (!showAssistant || loading || !userId || !profile || tourStep !== null || activeTab !== "dashboard") return;
  if (!profile.onboarding_tour_done && !tourSeenThisSession(userId)) return;
  if (profile.starter_tasks?.intro_assistant || introSeenThisSession(userId, "assistant")) return;
- if (introBlocked || newsOpen || assistantOpen) return;
+  if (introBlocked || newsOpen || dashNewsWaiting || assistantOpen) return;
  const timer = setInterval(() => {
  const el = firstVisible(ASSISTANT_INTRO[0].targets);
  if (!el || isCovered(el)) return;
@@ -7485,7 +7530,7 @@ export default function SalesmanPremium() {
  }, 700);
  return () => clearInterval(timer);
  // eslint-disable-next-line react-hooks/exhaustive-deps
- }, [showAssistant, loading, userId, profile?.onboarding_tour_done, profile?.starter_tasks, tourStep, activeTab, introBlocked, newsOpen, assistantOpen]);
+  }, [showAssistant, loading, userId, profile?.onboarding_tour_done, profile?.starter_tasks, tourStep, activeTab, introBlocked, newsOpen, dashNewsWaiting, assistantOpen]);
  // Tapping the ringed button opens the feed: that is the whole intro, so it ends (and counts as seen).
  useEffect(() => {
  if (tourMode === "assistant" && assistantOpen) dismissTour();
@@ -8241,6 +8286,11 @@ export default function SalesmanPremium() {
  </Suspense>
  )}
  {activeTab === "loans" && renderLoans()}
+ {activeTab === "quote" && showQuote && (
+ <Suspense fallback={<TabLoadingFallback />}>
+ <QuoteTab userId={userId} myListings={myListings} isMobile={isMobile} refreshKey={quoteNotifKey} />
+ </Suspense>
+ )}
  {activeTab === "outreach" && showOutreach && (
  <Suspense fallback={<TabLoadingFallback />}>
  <OutreachHub dealerId={getDealerIdFromProfile(profile)} salesmanId={userId} theme="premium" />
@@ -8335,19 +8385,22 @@ export default function SalesmanPremium() {
  {renderFirstSale()}
  {/* NEWS-1: the once-only "Premium has a new look" pop-up. */}
  {/* One at a time, each on its own tab (owner, 2026-12-03): the new look waits for the Dashboard, the
- Moving poster for Listings, both wait for any tour/intro or pop-up, and the intros wait for them. */}
+  Moving poster for Listings, both wait for any tour/intro or pop-up, and the intros wait for them.
+ POPUP-ORDER (owner, 2026-12-16): on the Dashboard loan check goes first, brand deals second (OfferWizard,
+ below), and the new look only on a visit where neither of them showed or wants to. */}
  <PremiumLookNews userId={userId} profile={profile} isPremium onOpenChange={setLookNewsOpen}
- blocked={tourStep !== null || activeTab !== "dashboard" || introBlocked || posterNewsOpen || loanNewsOpen || !!firstSale} />
+ blocked={tourStep !== null || activeTab !== "dashboard" || introBlocked || posterNewsOpen || loanNewsOpen || !!firstSale
+ || loanFirst || offerWizOpen || offerWizPending || bigNewsThisVisit} />
  {/* NEWS-2: Moving poster pop-up + its walkthrough. */}
  <MotionPosterNews userId={userId} profile={profile} isPremium onShowMe={showMotionPoster} onOpenChange={setPosterNewsOpen}
- blocked={tourStep !== null || activeTab !== "listings" || introBlocked || lookNewsOpen || loanNewsOpen} />
+  blocked={tourStep !== null || activeTab !== "listings" || introBlocked || lookNewsOpen || loanNewsOpen || offerWizOpen} />
  <LoanCheckNews userId={userId} profile={profile} isPremium={isPremium} isLinked={isLinked} isMobile={isMobile}
  activeTab={activeTab} mobileNavOpen={mobileNavOpen} leadsReady={!loading && !leadsLoading} leads={leads} loanChecks={loanChecks}
  myListings={myListings} drawerLeadId={drawerLeadId} practiceUrl={practiceUrl}
- onOpenChange={setLoanNewsOpen} onPracticeLead={setPracticeLeadId} onPracticeSent={onPracticeSent}
+  onOpenChange={setLoanNewsOpen} onPendingChange={setLoanNewsPending} onPracticeLead={setPracticeLeadId} onPracticeSent={onPracticeSent}
  createPracticeLead={createPracticeLead}
  openLead={(id) => { switchTab("leads"); setDrawerLeadId(id); }} goLeads={() => switchTab("leads")}
- blocked={tourStep !== null || !profile?.onboarding_tour_done || activeTab !== "dashboard" || introBlocked || lookNewsOpen || posterNewsOpen || !!firstSale} />
+  blocked={tourStep !== null || !profile?.onboarding_tour_done || activeTab !== "dashboard" || introBlocked || lookNewsOpen || posterNewsOpen || offerWizOpen || !!firstSale} />
  {posterGuide && activeTab === "listings" && <MotionPosterGuide onClose={() => setPosterGuide(false)} />}
 
  {/* ── Log out confirm ── all three logout buttons (mobile nav drawer,
@@ -9089,8 +9142,11 @@ export default function SalesmanPremium() {
  )}
  {isPremium && !isLinked && (
  <Suspense fallback={null}>
- <OfferWizard userId={profile?.id} listings={myListings}
- blocked={activeTab !== "dashboard" || anyOverlayOpen || assistantOpen || !!posterCar || !!motionCar || !!studioCar || tourStep !== null || notifOpen || mobileNavOpen || showAddForm || !!editListing || !!selectedCar || !!wonPrompt || !!shareTourCar} />
+  {/* POPUP-ORDER (owner, 2026-12-16): brand deals comes AFTER loan check (finished, set aside or not
+ offered), never in the same moment, and before the other Dashboard news. */}
+ <OfferWizard userId={profile?.id} listings={myListings} onOpenChange={setOfferWizOpen} onPendingChange={setOfferWizPending}
+ blocked={activeTab !== "dashboard" || anyOverlayOpen || assistantOpen || !!posterCar || !!motionCar || !!studioCar || tourStep !== null || notifOpen || mobileNavOpen || showAddForm || !!editListing || !!selectedCar || !!wonPrompt || !!shareTourCar
+ || loanNewsOpen || loanFirst || lookNewsOpen || posterNewsOpen || !!firstSale} />
  </Suspense>
  )}
  {motionCar && (

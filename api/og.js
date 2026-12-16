@@ -405,7 +405,7 @@ function buildDealsHtml(hit) {
     const items = offers.map((o) => {
       const gifts = (o.gifts || []).map(giftName).filter(Boolean);
       const where = [o.city, o.state].filter(Boolean).join(", ");
-      return `<li><h3>${own(o)}${o.is_verified ? " (verified)" : ""}</h3>${where ? `<p>${esc(where)}</p>` : ""}${Number(o.rebate) > 0 ? `<p>Extra rebate: ${esc(newRm(o.rebate))}</p>` : ""}${gifts.length ? `<p>Gifts: ${esc(gifts.join(", "))}</p>` : ""}${o.other ? `<p>${esc(o.other)}</p>` : ""}<p>Offer ends ${esc(dealsDate(o.until))}</p></li>`;
+      return `<li><h3>${own(o)}${o.is_verified ? " (verified)" : ""}</h3>${where ? `<p>${esc(where)}</p>` : ""}${Number(o.rebate) > 0 ? `<p>Rebate: up to ${esc(newRm(o.rebate))}</p>` : ""}${gifts.length ? `<p>Gifts: ${esc(gifts.join(", "))}</p>` : ""}${o.other ? `<p>${esc(o.other)}</p>` : ""}<p>Offer ends ${esc(dealsDate(o.until))}</p></li>`;
     }).join("");
     main = `<main>
     <h1>${esc(copy.h1)}</h1>
@@ -1298,7 +1298,7 @@ const APP_ONLY = [
   "/login", "/buyer-login", "/buyer-signup", "/signup", "/register", "/waitlist",
   "/unsubscribe", "/reset-password", "/choose-plan", "/salesman-setup", "/mindmap",
   "/style-guide", "/auth", "/onboarding", "/salesman-onboarding", "/dealer-onboarding",
-  "/loan", "/semak-loan", "/deal", "/account", "/dashboard", "/salesman", "/salesman-lite",
+  "/loan", "/semak-loan", "/q", "/deal", "/account", "/dashboard", "/salesman", "/salesman-lite",
   "/salesman-premium", "/manager", "/accountant", "/fi", "/admin", "/accounts", "/platform",
 ];
 
@@ -1592,6 +1592,20 @@ async function render(req) {
       canonical: `${baseUrl}${pathname}`,
       robots: "noindex, nofollow",
       body: "  <main><h1>Semakan kelayakan pinjaman kereta</h1><p>Car loan eligibility check.</p></main>",
+    }));
+  }
+
+  // 4d. QUOTE-1: an advisor's monthly payment quote link. Same rule as the loan check link: the
+  // preview names the page only, and nothing is looked up from the token, so a WhatsApp preview
+  // fetch never counts as the buyer opening it.
+  if (pathname.startsWith("/q/")) {
+    return html(htmlShell({
+      lang: "ms",
+      title: "Anggaran bayaran bulanan kereta | Drevo",
+      description: "Kiraan bayaran bulanan, deposit dan tempoh pinjaman untuk kereta ni. Monthly payment estimate.",
+      canonical: `${baseUrl}${pathname}`,
+      robots: "noindex, nofollow",
+      body: "  <main><h1>Anggaran bayaran bulanan kereta</h1><p>Monthly payment estimate.</p></main>",
     }));
   }
 

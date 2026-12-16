@@ -57,6 +57,8 @@ export const NOTIF_TARGETS = {
   broker_paid: "View commission",
   broker_lead: "View lead",
   loan_check_done: "View lead",
+  // QUOTE-1: a buyer opened a quote link (ref_id = the quote); SalesmanPremium opens the Quote tab.
+  quote_opened: "View quote",
 };
 
 export const notifTargetLabel = (n) =>

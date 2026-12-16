@@ -20,6 +20,7 @@
     "test:tradein": "node tests/tradeIn.test.mjs",
     "test:drevolink": "node tests/drevoLink.test.mjs",
     "test:loanenquiry": "node tests/loanEnquiry.test.mjs",
+    "test:quote": "node tests/quoteMaths.test.mjs",
     "test:storefrontlayout": "node tests/storefrontLayout.test.mjs",
     "test:storefronttheme": "node tests/storefrontTheme.test.mjs",
     "test:storefrontstock": "node tests/storefrontStock.test.mjs",

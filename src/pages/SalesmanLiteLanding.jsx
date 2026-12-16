@@ -22,6 +22,7 @@ import { salesmanPricingCards, PRICING_FEATURES_LABEL } from "../utils/plans";
 import LiveDemo from "../components/salesmanLanding/LiveDemo";
 import { HeroReel, FeatureReels } from "../components/salesmanLanding/Reels";
 import { ANGLE_MOCKS } from "../components/salesmanLanding/AngleMocks";
+import { Scenarios, FeedbackShots, SCENARIOS_CSS } from "../components/salesmanLanding/Scenarios";
 import { PLAN_CONFIG, OPS_WHATSAPP } from "../utils/planConfig";
 import { isInAppBrowser } from "../utils/installPrompt";
 import { trackEvent } from "../utils/analytics";
@@ -186,7 +187,7 @@ export default function SalesmanLiteLanding() {
         <script type="application/ld+json">{JSON.stringify(lang === "en" ? FAQ_LD_EN : FAQ_LD)}</script>
       </Helmet>
 
-      <style>{CSS}</style>
+      <style>{CSS + SCENARIOS_CSS}</style>
       {/* This is a salesman-recruitment page, not the buyer marketplace — the
           global announcement bar carries buyer-facing copy ("Buy your next
           car, safely...") that's out of place here. */}
@@ -319,6 +320,12 @@ export default function SalesmanLiteLanding() {
             <p className="sll-angles-close">{s.angles.close}</p>
           </div>
         </section>
+
+        {/* ── Scenarios (owner, 2026-12-16): one SA chat bubble per pillar (loan
+            check, brand deals, Live), labelled as written by Drevo, then the real
+            feedback screenshots (hidden until there is one). ── */}
+        <Scenarios copy={s.scenarios} variants={fadeUp} parentVariants={staggerParent} reveal={reveal} />
+        <FeedbackShots copy={s.feedback} lang={lang} />
 
         {/* ── The three features sellers use most, shown working (Reels.jsx) ── */}
         <section className="sll-section sll-section-alt sll-reels">

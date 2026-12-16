@@ -1177,7 +1177,8 @@
       "outreach": "Outreach",
       "settings": "Settings",
       "feedback": "Feedback",
-      "brokers": "Dealer stock"
+      "brokers": "Dealer stock",
+      "quote": "Quote"
     },
     "settings": {
       "navLanguage": "Language",
@@ -2520,6 +2521,74 @@
       "rebateTooBig": "The rebate must be less than the price.",
       "rebateUseLive": "Use {{price}} from Live",
       "rebateSaveFailed": "Couldn't save the rebate. Try again."
+    },
+    "quote": {
+      "title": "Send a monthly payment quote",
+      "sub": "Pick a car, check the figures and send the link on WhatsApp. You'll see when it's opened.",
+      "car": "Car",
+      "pickCar": "Pick a car",
+      "noCars": "No cars with a price yet. Add one in My Listings first.",
+      "variant": "Variant",
+      "loadingVariants": "Loading variants...",
+      "price": "Price",
+      "rebate": "Rebate (RM)",
+      "fromDeal": "From your brand deal",
+      "fromLive": "From your Live rebate",
+      "insurance": "Insurance (RM)",
+      "insHint": "Added to the loan. NCD 0%, change it if you know it.",
+      "deposit": "Deposit",
+      "none": "None",
+      "typeDeposit": "Or type RM",
+      "years": "Loan years",
+      "yrs_one": "{{count}} year",
+      "yrs_other": "{{count}} years",
+      "rate": "Rate (%)",
+      "flat": "Flat",
+      "warn": {
+        "looksFlat": "Under 4% EIR is usually a flat rate. Switch to Flat if it came from a brochure.",
+        "aboveCap": "This is above the legal cap for hire purchase. Check the rate."
+      },
+      "buyer": "Who is it for? (optional)",
+      "buyerPh": "e.g. Aiman, Saga",
+      "buyerHint": "Only you see this. The buyer's page never shows it.",
+      "monthly": "Monthly payment",
+      "working_one": "Loan {{loan}} at {{rate}}% {{basis}}, {{count}} year",
+      "working_other": "Loan {{loan}} at {{rate}}% {{basis}}, {{count}} years",
+      "msgLang": "Message in",
+      "problem": {
+        "noPrice": "This car has no price.",
+        "rebateTooBig": "The rebate is more than the price.",
+        "badRate": "Type a rate from 0.01% to 17%.",
+        "badYears": "Pick the loan years.",
+        "badInsurance": "The insurance figure looks too big.",
+        "depositTooBig": "The deposit covers the whole car, so there's no loan."
+      },
+      "send": "Send on WhatsApp",
+      "err": {
+        "tooMany": "That's the daily limit for quotes. Try again tomorrow.",
+        "notAllowed": "This car isn't yours to quote, or Premium has ended.",
+        "pickVariant": "Pick the variant again and send.",
+        "sendFailed": "Couldn't make the link. Check your connection and try again."
+      },
+      "made": "Link ready. If WhatsApp didn't open, use these:",
+      "openWa": "Open WhatsApp",
+      "copyLink": "Copy link",
+      "copied": "Copied",
+      "sent": "Quotes sent",
+      "refresh": "Refresh",
+      "chase_one": "{{count}} buyer opened it but hasn't WhatsApped yet. A good one to follow up.",
+      "chase_other": "{{count}} buyers opened it but haven't WhatsApped yet. Good ones to follow up.",
+      "loadFailed": "Couldn't load your quotes. Tap refresh.",
+      "empty": "Nothing sent yet. Your first quote shows here.",
+      "status": {
+        "sent": "Not opened",
+        "opened_one": "Opened {{count}}x, no reply",
+        "opened_other": "Opened {{count}}x, no reply",
+        "replied": "WhatsApped you",
+        "expired": "Ended"
+      },
+      "rowLine_one": "{{monthly}}/month, {{count}} year · {{date}}",
+      "rowLine_other": "{{monthly}}/month, {{count}} years · {{date}}"
     }
   },
   "availability": {
@@ -5941,7 +6010,9 @@
     "h1b": "CAR IN MALAYSIA",
     "sub": "New · Used · Recon — from dealers and agents across Malaysia.",
     "condition": "Car condition",
-    "hero": { "deals": "Deals" },
+    "hero": {
+      "deals": "Deals"
+    },
     "usedRecon": "Used & Recon",
     "new": "New",
     "findMe": "Find me a car",
@@ -6723,6 +6794,17 @@
     "pPast": "That date has passed.",
     "pFar": "An offer can run {{days}} days at most. Add the next one when it renews.",
     "pPhone": "Don't type a phone number here.",
+    "sameAll": "Same for all variants",
+    "sameAria": "Rebate for all variants",
+    "perHelp": "Rebate for each variant. Leave it empty if that variant has no rebate.",
+    "official": "Official price {{price}}",
+    "variantAria": "Rebate for {{name}}",
+    "variantsLoading": "Loading variants...",
+    "sees": "Buyers see:",
+    "seesUpTo": "up to {{amount}} rebate",
+    "seesOne": "{{amount}} rebate",
+    "seesNone": "no rebate",
+    "giftsAll": "The gifts and the line below are for all variants.",
     "menu": "Offer for Drevo Deals",
     "cardAdd": "Add an offer",
     "cardOffer": "Offer: {{what}}",
@@ -7311,7 +7393,8 @@
     "buyer": "Buyer"
   },
   "ap2": {
-    "rebate1": "extra",
+    "upTo": "Up to",
+    "rebate1": "dealer",
     "rebate2": "rebate",
     "slide": "{{model}}, {{i}} of {{n}}",
     "reviews": "Reviews"

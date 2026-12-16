@@ -1,6 +1,6 @@
 // Loan check (IDEA-23): gaps before a bank sees the file.
 // Run: npm run test:loancheck
-import { assessReadiness, docsFor, unanswered } from '../src/utils/loanReadiness.js';
+import { assessReadiness, docsFor, unanswered, appliedElsewhere } from '../src/utils/loanReadiness.js';
 import { monthlyPayment } from '../src/utils/financing.js';
 
 let pass = 0, fail = 0;
@@ -56,7 +56,7 @@ is('gig docs', docsFor({ ...clean, earn: 'gig' }), ['ic', 'gigStatement', 'bank6
 is('first loan + maybe guarantor', docsFor({ ...clean, history: 'none', guarantor: 'maybe' }), ['ic', 'payslips', 'epf', 'bank6', 'guarantor']);
 is('clean record: guarantor not asked for', docsFor({ ...clean, guarantor: 'yes' }).includes('guarantor'), false);
 
-is('unanswered: blank credit step', unanswered({}, 'credit'), ['late', 'ccris', 'history', 'guarantor']);
+is('unanswered: blank credit step', unanswered({}, 'credit'), ['late', 'ccris', 'history', 'guarantor', 'elsewhere']);
 is('unanswered: probation skipped for business', unanswered({ earn: 'business', job: 'gt12' }, 'income'), []);
 
 // 10% legal floor (Hire Purchase Act s.31(1)): no 0% option, an old 0% check reads as 10%.
@@ -81,6 +81,15 @@ is('14-year-old car: 1 year only', yearsForAnswers({ car_year: Y - 14 }), [1]);
 const old = assessReadiness({ ...clean, car_year: Y - 16 });
 is('16-year-old car: too old, hold', [keys(old).includes('carTooOld'), old.outcome], [true, 'hold']);
 is('no car year: no limit', yearsForAnswers({}), [5, 7, 9]);
+
+// ELSEWHERE-1: applied with another dealer is for the advisor only; the result never moves.
+for (const v of ['no', 'pending', 'approved', 'declined']) {
+  const r = assessReadiness({ ...clean, elsewhere: v });
+  const base = assessReadiness(clean);
+  is(`elsewhere ${v}: same result`, [r.outcome, r.fixCount, keys(r), docsFor({ ...clean, elsewhere: v })], [base.outcome, base.fixCount, keys(base), docsFor(clean)]);
+}
+is('appliedElsewhere', ['no', 'pending', 'approved', 'declined', undefined, 'x'].map((v) => appliedElsewhere({ elsewhere: v })), [null, 'pending', 'approved', 'declined', null, null]);
+is('appliedElsewhere: no answers', appliedElsewhere(undefined), null);
 
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

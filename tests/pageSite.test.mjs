@@ -1,6 +1,6 @@
 // Premium page sections: rules + cleaning. Run: npm run test:pagesite
 import { daySlots, bookDays, slotMs } from '../src/utils/pageBooking.js';
-import { flowRows, cleanSite, noteProblem, promoProblem, deliveryProblem, activePromos, untilLabel, promoLine, deliveryLine, visibleSections, SITE_SECTIONS, PROMO_MAX, lineProblem, faqProblem, rankProblem, slotLabel, isModelCard, defaultOfferUntil, PROMO_DAYS_MAX, DB_PROMO_CAP_40 } from '../src/utils/pageSite.js';
+import { flowRows, cleanSite, noteProblem, promoProblem, deliveryProblem, activePromos, untilLabel, promoLine, deliveryLine, visibleSections, SITE_SECTIONS, PROMO_MAX, lineProblem, faqProblem, rankProblem, slotLabel, isModelCard, defaultOfferUntil, PROMO_DAYS_MAX, DB_PROMO_CAP_40, DB_PROMO_CAP_50 } from '../src/utils/pageSite.js';
 
 let pass = 0, fail = 0;
 const is = (name, got, want) => {
@@ -46,7 +46,7 @@ is('unknown + duplicate ids dropped', cleanSite({ order: ['x', 'cars', 'cars'], 
 is('promo without an end date is dropped', cleanSite({ promos: [{ model: 'Camry', text: 'rebate' }] }).promos, []);
 is('promo kept, price rounded', cleanSite({ promos: [{ model: ' Camry  2.5V ', text: 'free tint', until: '2026-12-01', price: '120000.4' }] }).promos,
   [{ model: 'Camry 2.5V', text: 'free tint', until: '2026-12-01', price: 120000 }]);
-is('promo count capped', cleanSite({ promos: Array.from({ length: 30 }, (_, i) => ({ model: `M${i}`, until: '2026-12-01' })) }).promos.length, PROMO_MAX);
+is('promo count capped', cleanSite({ promos: Array.from({ length: 60 }, (_, i) => ({ model: `M${i}`, until: '2026-12-01' })) }).promos.length, PROMO_MAX);
 is('delivery needs km', cleanSite({ delivery: { items: [{ town: 'Marang' }, { town: 'Dungun', km: 60, min: 55 }] } }).delivery.items, [{ town: 'Dungun', km: 60, min: 55 }]);
 
 is('ok promo', promoProblem({ model: 'Vios', until: '2026-11-30' }, T), '');
@@ -128,9 +128,9 @@ is('new sections show only with content', visibleSections(cleanSite({ steps: [{ 
   const site = cleanSite({ promos: [{ model: 'X50', until: '2026-12-01', rebate: 500 }, { model: 'X70', until: '2026-11-01' }] });
   is('findOffer is case-insensitive', findOffer(site, ' x50 ', T)?.rebate, 500);
   is('findOffer ignores an ended offer', findOffer(site, 'X70', T), null);
-  is('offerSummary', offerSummary({ rebate: 3000, gifts: ['tint', 'dashcam', 'fuel'] }), 'RM 3,000 rebate + 3 gifts');
+  is('offerSummary', offerSummary({ rebate: 3000, gifts: ['tint', 'dashcam', 'fuel'] }), 'Up to RM 3,000 rebate + 3 gifts');
   is('offerSummary shows the line only when nothing else', offerSummary({ text: 'Free film' }), 'Free film');
-  is('promoLine carries rebate and gifts', promoLine({ model: 'X50', rebate: 3000, gifts: ['tint'] }), 'X50 · RM 3,000 rebate · 1 gift');
+  is('promoLine carries rebate and gifts', promoLine({ model: 'X50', rebate: 3000, gifts: ['tint'] }), 'X50 · up to RM 3,000 rebate · 1 gift');
 }
 
 // isModelCard: the advisor's own listings come from the table, which has no is_model_card column
@@ -178,7 +178,42 @@ import { readFileSync } from 'node:fs';
   const mig = (n) => (readFileSync(new URL(`../supabase/migrations/${n}`, import.meta.url), 'utf8').match(/jsonb_array_length\(p->'promos'\) > (\d+)/) || [])[1];
   is('promo cap: closed gate = applied SQL (12)', Number(mig('20261214b_page_site_offers.sql')), 12);
   is('promo cap: queued SQL = 40', Number(mig('20261215a_promo_cap_40.sql')), 40);
-  is('promo cap: gate matches PROMO_MAX', PROMO_MAX, DB_PROMO_CAP_40 ? 40 : 12);
+  is('promo cap: queued SQL = 50', Number(mig('20261215b_promo_cap_50.sql')), 50);
+  is('promo cap: gate matches PROMO_MAX', PROMO_MAX, DB_PROMO_CAP_50 ? 50 : DB_PROMO_CAP_40 ? 40 : 12);
+  // A flag may only be open when its migration is the newest cap file (50 supersedes 40), so the app never allows more than the DB.
+  is('promo cap: 50 flag implies 50 SQL exists', !DB_PROMO_CAP_50 || Number(mig('20261215b_promo_cap_50.sql')) === 50, true);
+  // The two SQL files differ ONLY in that number (the 50 file must not drift from the 40 body).
+  const body = (n) => readFileSync(new URL(`../supabase/migrations/${n}`, import.meta.url), 'utf8').split('begin;')[1];
+  is('promo cap: 50 file = 40 file apart from the limit', body('20261215b_promo_cap_50.sql').replace("> 50 then", "> 40 then"), body('20261215a_promo_cap_40.sql'));
+}
+// VARIANT-REBATES: a per-variant map survives cleaning as the DB accepts it, the main rebate is its highest amount, and
+// the gate stays closed until 20261216a (vr check + 32,000 cap) exists. The validator logic was also run against the live DB
+// on 2026-12-16 as a temporary function (17 cases, all as expected) before the migration was queued.
+{
+  const { cleanVr, hasVr, offerProblem, offerSummary, DB_VARIANT_REBATES, VR_MAX } = await import('../src/utils/pageSite.js');
+  const A = '11111111-2222-4333-8444-555555555555', B = '11111111-2222-4333-8444-555555555556';
+  const row = (x) => cleanSite({ promos: [{ model: 'S70', until: '2026-12-31', ...x }] }).promos[0];
+  is('vr kept, rebate = highest', row({ rebate: 100, vr: { [A]: 2000, [B]: 5000 } }), { model: 'S70', text: '', until: '2026-12-31', rebate: 5000, vr: { [A]: 2000, [B]: 5000 } });
+  is('vr keys lowercased', Object.keys(row({ vr: { [B.toUpperCase()]: 1000 } }).vr), [B]);
+  is('vr junk dropped', cleanVr({ nope: 5, [A]: 0, [B]: 1.5, x: 'y' }), null);
+  is('vr too big dropped', cleanVr({ [A]: 100001 }), null);
+  is('vr array is no map', cleanVr([1, 2]), null);
+  is('vr empty not written', 'vr' in row({ rebate: 3000, vr: {} }), false);
+  is('vr capped at VR_MAX', Object.keys(cleanVr(Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`11111111-2222-4333-8444-5555555555${String(i).padStart(2, '0')}`, 1000])))).length, VR_MAX);
+  is('same-for-all row unchanged', row({ rebate: 3000, gifts: ['tint'] }), { model: 'S70', text: '', until: '2026-12-31', rebate: 3000, gifts: ['tint'] });
+  is('hasVr', [hasVr(row({ vr: { [A]: 1 } })), hasVr(row({ rebate: 1 }))], [true, false]);
+  is('offerProblem: vr counts as a rebate', offerProblem({ vr: { [A]: '2000', [B]: '' }, until: '2026-12-31' }, T), '');
+  is('offerProblem: bad vr amount', offerProblem({ vr: { [A]: '0' }, until: '2026-12-31' }, T).startsWith('Rebate is'), true);
+  is('offerSummary up to', offerSummary({ rebate: 5000, vr: { [A]: 5000 } }), 'Up to RM 5,000 rebate');
+  is('promoLine up to (ms)', promoLine({ model: 'S70', rebate: 5000, vr: { [A]: 5000 } }, 'ms'), 'S70 · rebat sehingga RM 5,000');
+  is('promoLine same-for-all (ms) is up to too', promoLine({ model: 'S70', rebate: 3000 }, 'ms'), 'S70 · rebat sehingga RM 3,000');
+  const sql = readFileSync(new URL('../supabase/migrations/20261216a_variant_rebates.sql', import.meta.url), 'utf8');
+  is('vr SQL: size cap 32000', /length\(p::text\) > 32000/.test(sql), true);
+  is('vr SQL: same promo cap as the gate', Number((sql.match(/jsonb_array_length\(p->'promos'\) > (\d+)/) || [])[1]), PROMO_MAX);
+  is('vr SQL: key count = VR_MAX', new RegExp(`not between 1 and ${VR_MAX}`).test(sql), true);
+  is('vr SQL: rebate must equal the highest amount', sql.includes("(e->>'rebate')::int <> (select max("), true);
+  is('vr SQL: get_deals stays public', /grant execute on function public\.get_deals\(\) to anon, authenticated/.test(sql), true);
+  is('vr gate: boolean', typeof DB_VARIANT_REBATES, 'boolean');
 }
 console.log(`pageSite: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

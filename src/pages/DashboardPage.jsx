@@ -1347,7 +1347,7 @@ export default function DashboardPage() {
   const onboardingItems = profile ? [
     { label: 'Account created',          done: true },
     { label: 'Add your first listing',   done: listings.length > 0,         action: () => handleTabChange('listings') },
-    { label: 'Connect Telegram',         done: !!profile.telegram_bot_token, action: () => handleTabChange('settings') },
+    { label: 'Connect Telegram',         done: !!profile.telegram_bot_set, action: () => handleTabChange('settings') },
     { label: 'Share your storefront',    done: onboardingCopied,             isCopy: true },
   ] : [];
   const onboardingDoneCount = onboardingItems.filter(i => i.done).length;

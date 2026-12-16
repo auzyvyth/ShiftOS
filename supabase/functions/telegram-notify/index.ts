@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getBotToken } from "../_shared/telegramToken.ts";
 
 serve(async (req) => {
   // Verify this came from Supabase, not an arbitrary caller. Fails CLOSED: the
@@ -23,7 +24,7 @@ serve(async (req) => {
 
     const { data: profile } = await supabase
       .from("profiles")
-      .select("id, role, plan, dealer_id, full_name, telegram_bot_token, telegram_channel_id, telegram_auto_post, dealership, whatsapp_number")
+      .select("id, role, plan, dealer_id, full_name, telegram_channel_id, telegram_auto_post, dealership, whatsapp_number")
       .eq("id", listing.dealer_id)
       .maybeSingle();
 
@@ -38,24 +39,30 @@ serve(async (req) => {
     // Resolve the recipient channel + an oversight note:
     //  - Salesman Lite -> ping the platform superadmin's channel.
     //  - Everyone else -> their own configured channel (existing behaviour).
-    let recipient = profile;
+    // The bot token is read from profile_secrets (SEC-TG), never from profiles.
+    let recipient = { telegram_channel_id: profile.telegram_channel_id, telegram_bot_token: "" };
     let posterNote = "";
     if (isSalesmanLite) {
-      const { data: superadmin } = await supabase
+      const { data: admins } = await supabase
         .from("profiles")
-        .select("telegram_bot_token, telegram_channel_id")
+        .select("id, telegram_channel_id")
         .eq("role", "superadmin")
-        .not("telegram_bot_token", "is", null)
-        .not("telegram_channel_id", "is", null)
-        .limit(1)
-        .maybeSingle();
-      if (!superadmin?.telegram_bot_token || !superadmin?.telegram_channel_id)
-        return new Response("no superadmin telegram", { status: 200 });
-      recipient = superadmin;
+        .not("telegram_channel_id", "is", null);
+      let found = null;
+      for (const a of admins || []) {
+        const token = await getBotToken(supabase, a.id);
+        if (token && (a.telegram_channel_id || "").trim()) {
+          found = { telegram_channel_id: a.telegram_channel_id, telegram_bot_token: token };
+          break;
+        }
+      }
+      if (!found) return new Response("no superadmin telegram", { status: 200 });
+      recipient = found;
       posterNote = `🆕 *New Salesman Lite listing* — by ${profile.full_name || "a salesman"}\n\n`;
     } else {
       if (!profile.telegram_auto_post) return new Response("auto-post off", { status: 200 });
-      if (!profile.telegram_bot_token || !profile.telegram_channel_id)
+      recipient.telegram_bot_token = await getBotToken(supabase, profile.id);
+      if (!recipient.telegram_bot_token || !profile.telegram_channel_id)
         return new Response("missing creds", { status: 200 });
     }
 

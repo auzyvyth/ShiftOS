@@ -3,7 +3,7 @@ import { Check, Copy, MessageCircle, Send, Banknote, Pencil, ShieldCheck, Loader
 import { toast } from "sonner";
 import { supabase } from "../../supabaseClient";
 import { loanLinkState, docsMissing } from "../../utils/loanLinkState";
-import { assessReadiness, QUESTIONS, isSalaried } from "../../utils/loanReadiness";
+import { assessReadiness, QUESTIONS, isSalaried, appliedElsewhere } from "../../utils/loanReadiness";
 import { buyerMessage } from "./loanCheckCopy";
 import { useCardVariants, RebateAskSheet } from "../newcar/LeadVariantPick";
 import { netOfRebate } from "../../utils/loanLinkSubmit";
@@ -69,6 +69,7 @@ export function LoanCardBlock({ check, lead, lc, PD, timeAgo, onOpen }) {
   const L = lc.link;
   const st = loanLinkState(check, lead);
   if (!st) return null;
+  const away = check?.outcome ? appliedElsewhere(check.answers) : null;
   return (
     <button onClick={onOpen}
       style={{ width: "100%", display: "block", textAlign: "left", background: PD.raised, border: "none", borderRadius: PD.radius.row, padding: "10px 12px", marginBottom: 12, cursor: "pointer", fontFamily: "inherit" }}>
@@ -83,6 +84,9 @@ export function LoanCardBlock({ check, lead, lc, PD, timeAgo, onOpen }) {
           <span style={{ flex: 1, minWidth: 40 }}><Gauge dsr={st.dsr} PD={PD} /></span>
           <span style={{ fontSize: 11, color: st.band === "heavy" ? PD.accentText : PD.textSec, whiteSpace: "nowrap" }}>{L.band[st.band]}</span>
         </span>
+      )}
+      {away && (
+        <span style={{ display: "block", fontSize: 11.5, fontWeight: 700, color: PD.accentText, marginTop: 8 }}>{L.elsewhere[away][0]}</span>
       )}
       <span style={{ display: "block", fontSize: 11, color: PD.textMuted, marginTop: 6 }}>{metaLine(st, L, timeAgo)}</span>
       <span style={{ display: "block", fontSize: 11.5, color: PD.textSec, marginTop: 2 }}>{L.next[st.next]}</span>
@@ -148,7 +152,8 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
   const [askRebate, setAskRebate] = useState(false);
   const [noRebate, setNoRebate] = useState(false);
   const listPrice = !variantCardId ? null : vr.picked ? vr.picked.price : !vr.needs && vr.variants.length === 1 ? vr.variants[0].price : null;
-  const shouldAskRebate = !!onSaveRebate && listPrice > 0 && !lead.car_rebate && !noRebate;
+    // The practice lead (NEWS-4, now on model cards too) never asks: one less screen in the walkthrough.
+  const shouldAskRebate = !practice && !!onSaveRebate && listPrice > 0 && !lead.car_rebate && !noRebate;
 
   const makeLink = async (opts = {}) => {
     if (making || needVariant) return;
@@ -322,6 +327,17 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
             )}
           </div>
 
+          {/* ELSEWHERE-1: already applied with another dealer, above everything else. */}
+          {appliedElsewhere(answers) && (
+            <div style={{ ...row, padding: "10px 12px", boxShadow: `inset 0 0 0 1px ${PD.accent}` }}>
+              <span style={{ display: "inline-block", fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 99, marginBottom: 6, background: PD.accent, color: PD.onAccent }}>
+                {L.elsewherePill}
+              </span>
+              <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: PD.text }}>{L.elsewhere[appliedElsewhere(answers)][0]}</span>
+              <span style={{ display: "block", fontSize: 12, color: PD.textSec, marginTop: 3, lineHeight: 1.5 }}>{L.elsewhere[appliedElsewhere(answers)][1]}</span>
+            </div>
+          )}
+
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {[...result.flags].sort((a, b) => ({ red: 0, amber: 1, info: 2 }[a.tone] - { red: 0, amber: 1, info: 2 }[b.tone])).map((f) => {
               const c = lc.flags[f.key];
@@ -350,7 +366,7 @@ export function LoanLinkPanel({ lead, check, lc, PD, timeAgo, dateLocale, seller
             <p style={label}>{L.answers}</p>
             <div style={{ display: "flex", flexDirection: "column", gap: 1, borderRadius: PD.radius.row, overflow: "hidden" }}>
               {[[L.pay, answers.pay ? rm(answers.pay) : "—"], [L.commit, rm(answers.commit)],
-                ...ANSWER_KEYS.filter((k) => k !== "confirmed" || isSalaried(answers)).map((k) => [lc.q[k], lc.o[k]?.[answers[k]] || "—"])].map(([q, v]) => (
+                ...ANSWER_KEYS.filter((k) => (k !== "confirmed" || isSalaried(answers)) && (k !== "elsewhere" || answers.elsewhere)).map((k) => [lc.q[k], lc.o[k]?.[answers[k]] || "—"])].map(([q, v]) => (
                 <div key={q} style={{ display: "flex", gap: 10, padding: "8px 12px", background: PD.raised, fontSize: 12 }}>
                   <span style={{ flex: 1, minWidth: 0, color: PD.textMuted }}>{q}</span>
                   <span style={{ flexShrink: 0, maxWidth: "45%", textAlign: "right", color: PD.text, fontWeight: 600 }}>{v}</span>

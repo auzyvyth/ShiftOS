@@ -24,9 +24,25 @@ export const NEWS_FUNNELS = {
     // After the pop-up: did they use it on a real buyer? (server count, real_links)
     outcome: 'Sent to a real buyer',
     // Where "Skip for now" was pressed (guideStep names) in words.
-    steps: { leads: 'Open Leads', practice: 'Practice lead form', pick: 'Pick a buyer', openLead: 'Open the lead', send: 'Send', answer: 'Answer as the buyer', done: 'Done screen' },
+        steps: { leads: 'Open Leads', practice: 'Practice lead form', pick: 'Pick a buyer', openLead: 'Open the lead', send: 'Send', answer: 'Answer as the buyer', done: 'Done screen' },
+  },
+  // BRAND-DEALS-WIZARD (owner, 2026-12-16): stamped by components/offers/OfferWizard.jsx. It comes back every visit
+  // until each model card has an offer, so "Later" counts up like loan check's.
+  brand_deals: {
+    title: 'Brand deals',
+    stages: [
+      { id: 'shown', label: 'Saw the pop-up', keys: ['shown'] },
+      { id: 'started', label: 'Started', keys: ['started'] },
+      { id: 'posted', label: 'Posted an offer', keys: ['posted'] },
+      { id: 'finished', label: 'Went through every model', keys: ['finished'] },
+    ],
+    outcome: null, // no server count: the offers themselves are on the seller's page
+    steps: { model: 'Partway through the models' },
   },
 };
+
+// The pop-ups the console can show, in the order of its picker.
+export const NEWS_ORDER = ['loan_check_link', 'brand_deals'];
 
 const has = (log, keys) => keys.some((k) => !!log?.[k]);
 

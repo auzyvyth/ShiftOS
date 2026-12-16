@@ -109,7 +109,7 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
                   {p.brand && <small className="ps-pk">{p.brand}</small>}
                   <p className="ps-pm">{p.model}</p>
                   {p.rebate ? (
-                    <p className="ps-reb"><span>RM</span><strong>{Math.round(p.rebate).toLocaleString('en-MY')}</strong><em>{t('ap2.rebate1')}<br />{t('ap2.rebate2')}</em></p>
+                    <p className="ps-reb"><span>{t('ap2.upTo')}</span><span>RM</span><strong>{Math.round(p.rebate).toLocaleString('en-MY')}</strong><em>{t('ap2.rebate1')}<br />{t('ap2.rebate2')}</em></p>
                   ) : null}
                   {p.price ? <p className="ps-pp"><small>{t('ap.from')}</small>RM {Math.round(p.price).toLocaleString('en-MY')}</p> : null}
                 </div>
