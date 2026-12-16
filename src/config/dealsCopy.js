@@ -74,11 +74,11 @@ export function indexCopy(groups) {
     title: "Drevo Deals: compare new car offers | Drevo",
     h1: "Drevo Deals: compare new car offers",
     intro: n
-      ? `${plural(n, "offer", "offers")} from sales advisors on ${plural(groups.length, "brand", "brands")}. Same car, same official price: compare the rebate, gifts and end date each advisor adds.`
-      : "Offers from sales advisors will be listed here: the rebate, gifts and end date each one adds on the same official price.",
+      ? `${plural(n, "offer", "offers")} from sales advisors on ${plural(groups.length, "brand", "brands")}. Same car, same official price: compare the dealer rebate, gifts and end date each advisor offers.`
+      : "Offers from sales advisors will be listed here: the dealer rebate, gifts and end date each one offers on the same official price.",
     description: cut(n
-      ? `Compare ${plural(n, "offer", "offers")} from sales advisors on new cars in Malaysia. Same car, same official price: see the rebate, gifts and end date each advisor adds.`
-      : "Compare what each sales advisor adds on top of the official new car price in Malaysia: rebate, gifts and end date."),
+      ? `Compare ${plural(n, "offer", "offers")} from sales advisors on new cars in Malaysia. Same car, same official price: see the dealer rebate, gifts and end date each advisor offers.`
+      : "Compare what each sales advisor offers on the official new car price in Malaysia: dealer rebate, gifts and end date."),
   };
 }
 
@@ -86,7 +86,7 @@ export function brandCopy(brand, grp) {
   return {
     title: `${brand} offers from sales advisors | Drevo`,
     h1: `${brand} offers from sales advisors`,
-    intro: `${plural(grp.count, "offer", "offers")} on ${plural(grp.models.length, "model", "models")}. Same official price, so compare what each advisor adds on top.`,
+    intro: `${plural(grp.count, "offer", "offers")} on ${plural(grp.models.length, "model", "models")}. Same official price, so compare the dealer rebate and gifts each advisor offers.`,
     description: cut(`Compare ${plural(grp.count, "offer", "offers")} on ${brand} models from sales advisors in Malaysia: rebate, gifts and end date on the same official price.`),
   };
 }
