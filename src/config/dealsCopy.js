@@ -31,7 +31,7 @@ export function groupDeals(rows) {
   });
 }
 
-// One model's offers, highest extra rebate first (the page's default order), then more gifts.
+// One model's offers, highest rebate first (the page's default order), then more gifts.
 export function offersOf(rows, brand, model) {
   return (Array.isArray(rows) ? rows : []).filter((r) => usable(r) && r.brand === brand && r.model === model)
     .sort((a, b) => (Number(b.rebate) || 0) - (Number(a.rebate) || 0)
@@ -62,7 +62,7 @@ const rebateRange = (offers) => {
   const v = offers.map((o) => Number(o.rebate)).filter((n) => n > 0);
   if (!v.length) return "";
   const lo = Math.min(...v), hi = Math.max(...v);
-  return lo === hi ? ` An extra rebate of ${rm(hi)}.` : ` Extra rebates from ${rm(lo)} to ${rm(hi)}.`;
+  return lo === hi ? ` A rebate of ${rm(hi)}.` : ` Rebates from ${rm(lo)} to ${rm(hi)}.`;
 };
 const cut = (s, n = 158) => (s.length <= n ? s : `${s.slice(0, n - 1).trimEnd()}…`);
 
@@ -77,7 +77,7 @@ export function indexCopy(groups) {
       ? `${plural(n, "offer", "offers")} from sales advisors on ${plural(groups.length, "brand", "brands")}. Same car, same official price: compare the rebate, gifts and end date each advisor adds.`
       : "Offers from sales advisors will be listed here: the rebate, gifts and end date each one adds on the same official price.",
     description: cut(n
-      ? `Compare ${plural(n, "offer", "offers")} from sales advisors on new cars in Malaysia. Same car, same official price: see the extra rebate, gifts and end date each advisor adds.`
+      ? `Compare ${plural(n, "offer", "offers")} from sales advisors on new cars in Malaysia. Same car, same official price: see the rebate, gifts and end date each advisor adds.`
       : "Compare what each sales advisor adds on top of the official new car price in Malaysia: rebate, gifts and end date."),
   };
 }
@@ -87,7 +87,7 @@ export function brandCopy(brand, grp) {
     title: `${brand} offers from sales advisors | Drevo`,
     h1: `${brand} offers from sales advisors`,
     intro: `${plural(grp.count, "offer", "offers")} on ${plural(grp.models.length, "model", "models")}. Same official price, so compare what each advisor adds on top.`,
-    description: cut(`Compare ${plural(grp.count, "offer", "offers")} on ${brand} models from sales advisors in Malaysia: extra rebate, gifts and end date on the same official price.`),
+    description: cut(`Compare ${plural(grp.count, "offer", "offers")} on ${brand} models from sales advisors in Malaysia: rebate, gifts and end date on the same official price.`),
   };
 }
 

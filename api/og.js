@@ -405,7 +405,7 @@ function buildDealsHtml(hit) {
     const items = offers.map((o) => {
       const gifts = (o.gifts || []).map(giftName).filter(Boolean);
       const where = [o.city, o.state].filter(Boolean).join(", ");
-      return `<li><h3>${own(o)}${o.is_verified ? " (verified)" : ""}</h3>${where ? `<p>${esc(where)}</p>` : ""}${Number(o.rebate) > 0 ? `<p>Extra rebate: ${esc(newRm(o.rebate))}</p>` : ""}${gifts.length ? `<p>Gifts: ${esc(gifts.join(", "))}</p>` : ""}${o.other ? `<p>${esc(o.other)}</p>` : ""}<p>Offer ends ${esc(dealsDate(o.until))}</p></li>`;
+      return `<li><h3>${own(o)}${o.is_verified ? " (verified)" : ""}</h3>${where ? `<p>${esc(where)}</p>` : ""}${Number(o.rebate) > 0 ? `<p>Rebate: ${esc(newRm(o.rebate))}</p>` : ""}${gifts.length ? `<p>Gifts: ${esc(gifts.join(", "))}</p>` : ""}${o.other ? `<p>${esc(o.other)}</p>` : ""}<p>Offer ends ${esc(dealsDate(o.until))}</p></li>`;
     }).join("");
     main = `<main>
     <h1>${esc(copy.h1)}</h1>

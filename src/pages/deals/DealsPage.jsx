@@ -26,8 +26,8 @@ import { useDeals, dealBrands, dealModels, dealBrandCards, dealTopModels } from 
 // 1:1 on the owner's three reference screens with three changes he agreed: our wordmark (the
 // shared MarketplaceHeader), our own cut-out car photos on drawn backgrounds (never AI or brand
 // press photos), and no claim we cannot back ("best deal", "real offers", "Top Deal", distances
-// in km: we hold a town, not a location). An offer = ONE Premium seller x ONE model: an extra
-// rebate (a number, so sorting by it is fair), gifts from the fixed list (offerIcons.jsx), one
+// in km: we hold a town, not a location). An offer = ONE Premium seller x ONE model: the
+// dealership's rebate as the advisor fills it in (a number, so sorting by it is fair), gifts from the fixed list (offerIcons.jsx), one
 // line in their words, an end date. "8 offers" on a model = 8 sellers with a live offer on it.
 // No phone numbers (CDP-3): WhatsApp goes through /api/wa.
 // Short reply-time words for the offer card, from the one measured label (agentTrust.js).
@@ -38,8 +38,8 @@ const SHORT_REPLY = {
 };
 const shortDate = (d) => (d ? new Date(d).toLocaleDateString("en-MY", { day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" }) : "-");
 const giftCount = (d) => (d.gifts || []).length + (d.other ? 1 : 0);
-// "About RM x after rebate" = the model's cheapest Peninsular official price minus the advisor's extra
-// rebate. Only for an advisor on the Peninsular price list: Sabah, Sarawak, Labuan and Langkawi have
+// "About RM x after rebate" = the model's cheapest Peninsular official price minus the dealership's
+// rebate the advisor lists. Only for an advisor on the Peninsular price list: Sabah, Sarawak, Labuan and Langkawi have
 // their own prices and we only hold Peninsular here, so they show no figure rather than a wrong one.
 const otherZone = (d) => /sabah|sarawak|labuan/i.test(d.state || "") || /langkawi/i.test(d.city || "");
 const afterRebate = (from, d) => {
@@ -346,7 +346,7 @@ function useOfferFacts(d, brand, model) {
   const first1 = (d.full_name || "").split(" ")[0];
   const wa = d.has_whatsapp ? sellerWaUrl({
     slug: d.slug, car: d.card_id || undefined,
-    text: `Hi ${first1}, I saw your offer on Drevo for the ${brand} ${model}${rebate ? ` (${rm(rebate)} extra rebate)` : ""}. Is it still on?`,
+    text: `Hi ${first1}, I saw your offer on Drevo for the ${brand} ${model}${rebate ? ` (${rm(rebate)} rebate)` : ""}. Is it still on?`,
   }) : null;
   return { reply, rebate, first1, wa, where: [d.city, d.state].filter(Boolean).join(", ") };
 }
@@ -395,8 +395,8 @@ function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFul
           ) : <ChevronRight size={20} className="dl-chev" aria-hidden="true" />}
         </div>
         <div className="dl-reb">
-          {rebate ? <><span className="dl-reb-rm">RM</span><strong>{Math.round(rebate).toLocaleString("en-MY")}</strong><span className="dl-reb-l">extra<br />rebate</span></>
-            : <span className="dl-reb-none">No extra rebate</span>}
+          {rebate ? <><span className="dl-reb-rm">RM</span><strong>{Math.round(rebate).toLocaleString("en-MY")}</strong><span className="dl-reb-l">dealer<br />rebate</span></>
+            : <span className="dl-reb-none">No rebate</span>}
         </div>
         {afterRebate(from, d) && (
           <p className="dl-after">From {rm(from)} <ArrowRight size={13} /> <b>about {rm(afterRebate(from, d))}</b> after rebate</p>
@@ -476,7 +476,7 @@ function CompareTable({ list, brand, model, from, onRemove }) {
           </thead>
           <tbody>
             <tr className="dl-cmp-reb">
-              <th scope="row" className="dl-cmp-l">Extra rebate</th>
+              <th scope="row" className="dl-cmp-l">Rebate</th>
               {list.map((d) => <td key={d.slug}>{Number(d.rebate) > 0 ? <b>{rm(Number(d.rebate))}</b> : <span className="dl-cmp-no">None</span>}</td>)}
             </tr>
             {anyAfter && (
@@ -520,7 +520,7 @@ function CompareTable({ list, brand, model, from, onRemove }) {
           </tbody>
         </table>
       </div>
-      {anyAfter && <p className="dl-note">After rebate = the cheapest variant's official Peninsular price, on the road without insurance, minus the advisor's extra rebate. Confirm the final price with the advisor.</p>}
+      {anyAfter && <p className="dl-note">After rebate = the cheapest variant's official Peninsular price, on the road without insurance, minus the dealer rebate the advisor lists. Confirm the final price with the advisor.</p>}
       {open && <OfferDetails d={open} brand={brand} model={model} onClose={() => setOpen(null)} />}
     </>
   );
@@ -546,7 +546,7 @@ function OfferDetails({ d, brand, model, onClose }) {
           <div className="dl-who"><WhoBlock d={d} where={where} reply={reply} /></div>
           <button type="button" aria-label="Close" onClick={onClose}><X size={20} /></button>
         </div>
-        {rebate && <div className="dl-det-reb"><strong>{rm(rebate)}</strong><span>extra rebate</span></div>}
+        {rebate && <div className="dl-det-reb"><strong>{rm(rebate)}</strong><span>dealer rebate</span></div>}
         {gifts.length > 0 && (
           <>
             <h3 className="dl-det-t">Gifts included ({gifts.length})</h3>
