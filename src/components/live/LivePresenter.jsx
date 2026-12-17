@@ -100,6 +100,8 @@ import LiveLookIntro from './LiveLookIntro';
 // New-car advisors (NEWCAR-1): their cards are ordinary listings (condition
 // 'new'), priced from the brand's official list by the DB. `officialNew` says
 // the seller is an advisor, so a new car's note names the price as official.
+// A new car of another brand (OTHER-BRAND, is_model_card false) was priced by
+// the seller, so it never gets that note.
 
 // Brand order for the Jump list (LIVE-BRANDS), kept on this device only.
 // Brands the seller hid (LIVE-FOCUS) and whether the desktop list is folded away,
@@ -2406,7 +2408,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
               )}
               {financeable && (
                 <p className="lp-note">
-                  {tenureCapped ? `${t.tenureCap(Math.max(...tenures), MAX_CAR_AGE_AT_END)} ` : ''}{officialNew && car.condition === 'new' ? `${t.newPriceNote} ` : ''}{t.reducing}{basis === 'flat' ? t.flatAsEir(pickYears, fmtRate(rateFor(pickYears))) : ''}.{' '}
+                  {tenureCapped ? `${t.tenureCap(Math.max(...tenures), MAX_CAR_AGE_AT_END)} ` : ''}{officialNew && car.condition === 'new' && car.is_model_card !== false ? `${t.newPriceNote} ` : ''}{t.reducing}{basis === 'flat' ? t.flatAsEir(pickYears, fmtRate(rateFor(pickYears))) : ''}.{' '}
                   {highValue ? t.highValue : t.subjectBank}
                 </p>
               )}
