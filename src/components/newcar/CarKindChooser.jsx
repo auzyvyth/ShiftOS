@@ -7,7 +7,8 @@ import NewCarForm from "./NewCarForm";
 
 // The first screen of Add car for a salesman: Used, Recon or New. Used and
 // Recon open the used-car form with the condition already set; New asks the
-// brand (Proton / Perodua / Toyota / BYD / Honda) and opens NewCarForm. Owner's call
+// brand (the price-list brands, NEW_CAR_BRANDS) and opens NewCarForm, or
+// "Other brand" opens the used-car form with the condition set to new. Owner's call
 // (2026-10-17): one Add car for everyone, because many new-car advisors also
 // broker used and recon cars for other dealers.
 //
@@ -29,7 +30,7 @@ export default function CarKindChooser({ profile, dark = false, onCreate, onOpen
   const th = dark
     ? { fg: "#f1f5f9", sub: "#9ca3af", line: "rgba(255,255,255,0.1)", tile: "rgba(255,255,255,0.04)", on: "rgba(220,38,38,0.12)", onLine: "rgba(220,38,38,0.5)" }
     : { fg: "#111827", sub: "#6b7280", line: "#e5e7eb", tile: "#fff", on: "rgba(220,38,38,0.06)", onLine: "#dc2626" };
-  const [kind, setKind] = useState(null); // null | used | recon | new
+  const [kind, setKind] = useState(null); // null | used | recon | new | newOther
   const [brand, setBrand] = useState(null); // brand confirmed for this listing
   const [switchTo, setSwitchTo] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -76,6 +77,21 @@ export default function CarKindChooser({ profile, dark = false, onCreate, onOpen
     );
   }
 
+  // OTHER-BRAND (owner, 2026-12-17): a new car of a brand with no price list
+  // (Hyundai, Jetour...). It goes through the seller's own form with the
+  // condition set to new, so mileage and paperwork are skipped and the seller
+  // types the brand, model, variant and price. No new_car_model_id, so the
+  // database leaves it alone (no price fill, no one-brand check) and the
+  // profile's new_car_brand is not touched.
+  if (kind === "newOther") {
+    return (
+      <>
+        {backBtn}
+        {renderUsed({ condition: "new", isRecon: false, mileage: "0", year: String(new Date().getFullYear()) })}
+      </>
+    );
+  }
+
   if (kind === "new" && brand) {
     return (
       <>
@@ -108,6 +124,11 @@ export default function CarKindChooser({ profile, dark = false, onCreate, onOpen
           </div>
         )}
         {error && <p style={{ ...sub, color: "#ef4444" }}>{error}</p>}
+        <button type="button" disabled={saving} onClick={() => { setSwitchTo(null); setError(""); setKind("newOther"); }}
+          style={{ ...tile(false), marginTop: 6, borderStyle: "dashed" }}>
+          <p style={title}>{tr("otherBrand")}</p>
+          <p style={sub}>{tr("otherBrandHint")}</p>
+        </button>
       </div>
     );
   }

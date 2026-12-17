@@ -50,10 +50,9 @@ export const DB_PROMO_CAP_50 = true;
 export const PROMO_MAX = DB_PROMO_CAP_50 ? 50 : DB_PROMO_CAP_40 ? 40 : 12;
 // VARIANT-REBATES: an offer can carry a rebate per variant, `vr` = { "<new_car_models.id>": RM } (1 to VR_MAX variants), and then
 // `rebate` is the highest of them. Migration 20261216a_variant_rebates.sql teaches the DB to accept `vr` (and lifts the page
-// size cap to 32,000 characters). It is QUEUED, NOT APPLIED: keep DB_VARIANT_REBATES false until it runs, or a per-variant save
-// would be refused by the DB. While false, the offer sheet only offers "same for all variants"; a `vr` already in the data is
-// still kept and shown. npm run test:pagesite checks this gate against the SQL file.
-export const DB_VARIANT_REBATES = false;
+// size cap to 32,000 characters). APPLIED 2026-12-17, so the gate is on. Setting it false again only hides the per-variant
+// choice in the offer sheet; a `vr` already in the data is still kept and shown. npm run test:pagesite checks this gate against the SQL file.
+export const DB_VARIANT_REBATES = true;
 export const VR_MAX = 8;
 export const DELIVERY_MAX = 12;
 export const MODEL_MAX = 40;
@@ -305,7 +304,7 @@ export const promoCar = (p, cars) => {
     && (!b || String(c.brand || '').trim().toLowerCase() === b) && Array.isArray(c.images) && c.images[0]) || null;
 };
 // "RM 3,000 rebate + 3 gifts" for the car card.
-export const offerSummary = (p) => [p?.rebate ? `${hasVr(p) ? 'Up to ' : ''}RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate` : '',
+export const offerSummary = (p) => [p?.rebate ? `Up to RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate` : '',
   (p?.gifts || []).length ? `${p.gifts.length} gift${p.gifts.length > 1 ? 's' : ''}` : '', p?.text && !p?.rebate && !(p?.gifts || []).length ? p.text : ''].filter(Boolean).join(' + ');
 export function noteProblem(x) {
   if (!clean(x?.model, MODEL_MAX)) return 'Pick or type the model.';
@@ -346,8 +345,8 @@ export function untilLabel(until, today = myToday(), lang = 'en') {
 export const promoLine = (p, lang = 'en') => {
   const ms = isMs(lang);
   return [p.model,
-    p.rebate ? (ms ? `rebat ${hasVr(p) ? 'sehingga ' : ''}RM ${Math.round(p.rebate).toLocaleString('en-MY')}`
-      : `${hasVr(p) ? 'up to ' : ''}RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate`) : '',
+    p.rebate ? (ms ? `rebat sehingga RM ${Math.round(p.rebate).toLocaleString('en-MY')}`
+      : `up to RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate`) : '',
     (p.gifts || []).length ? (ms ? `${p.gifts.length} hadiah` : `${p.gifts.length} gift${p.gifts.length > 1 ? 's' : ''}`) : '',
     p.text, p.price ? `${ms ? 'dari' : 'from'} RM ${Math.round(p.price).toLocaleString('en-MY')}` : ''].filter(Boolean).join(' · ');
 };

@@ -38,7 +38,7 @@ const SHORT_REPLY = {
 };
 const shortDate = (d) => (d ? new Date(d).toLocaleDateString("en-MY", { day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" }) : "-");
 const giftCount = (d) => (d.gifts || []).length + (d.other ? 1 : 0);
-// "About RM x after rebate" = the model's cheapest Peninsular official price minus the dealership's
+// "As low as RM x with the full rebate" = the model's cheapest Peninsular official price minus the dealership's
 // rebate the advisor lists. Only for an advisor on the Peninsular price list: Sabah, Sarawak, Labuan and Langkawi have
 // their own prices and we only hold Peninsular here, so they show no figure rather than a wrong one.
 const otherZone = (d) => /sabah|sarawak|labuan/i.test(d.state || "") || /langkawi/i.test(d.city || "");
@@ -369,7 +369,7 @@ function useOfferFacts(d, brand, model) {
   const first1 = (d.full_name || "").split(" ")[0];
   const wa = d.has_whatsapp ? sellerWaUrl({
     slug: d.slug, car: d.card_id || undefined,
-    text: `Hi ${first1}, I saw your offer on Drevo for the ${brand} ${model}${rebate ? ` (${isVr(d) ? "up to " : ""}${rm(rebate)} rebate)` : ""}. Is it still on?`,
+    text: `Hi ${first1}, I saw your offer on Drevo for the ${brand} ${model}${rebate ? ` (up to ${rm(rebate)} rebate)` : ""}. Is it still on?`,
   }) : null;
   return { reply, rebate, first1, wa, where: [d.city, d.state].filter(Boolean).join(", ") };
 }
@@ -420,11 +420,11 @@ function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFul
           ) : <ChevronRight size={20} className="dl-chev" aria-hidden="true" />}
         </div>
         <div className="dl-reb">
-          {rebate ? <>{isVr(d) && <span className="dl-reb-up">Up to</span>}<span className="dl-reb-rm">RM</span><strong>{Math.round(rebate).toLocaleString("en-MY")}</strong><span className="dl-reb-l">dealer<br />rebate</span></>
+          {rebate ? <><span className="dl-reb-up">Up to</span><span className="dl-reb-rm">RM</span><strong>{Math.round(rebate).toLocaleString("en-MY")}</strong><span className="dl-reb-l">dealer<br />rebate</span></>
             : <span className="dl-reb-none">No rebate</span>}
         </div>
         {after && (
-          <p className="dl-after">From {rm(after.from)} <ArrowRight size={13} /> <b>about {rm(after.net)}</b> after rebate{after.variant ? ` (${after.variant})` : ""}</p>
+          <p className="dl-after">From {rm(after.from)} <ArrowRight size={13} /> as low as <b>{rm(after.net)}</b> with the full rebate{after.variant ? ` (${after.variant})` : ""}</p>
         )}
         {vrRows(d).length > 0 && (
           <div className="dl-vr">
@@ -460,7 +460,7 @@ function VariantTable({ d }) {
   return (
     <table className="dl-vr-t">
       <thead>
-        <tr><th scope="col">Variant</th><th scope="col">Rebate</th>{!own && <th scope="col">After rebate</th>}</tr>
+        <tr><th scope="col">Variant</th><th scope="col">Rebate, up to</th>{!own && <th scope="col">With full rebate</th>}</tr>
       </thead>
       <tbody>
         {vrRows(d).map((v) => {
@@ -537,14 +537,14 @@ function CompareTable({ list, brand, model, from, onRemove }) {
           <tbody>
             <tr className="dl-cmp-reb">
               <th scope="row" className="dl-cmp-l">Rebate</th>
-              {list.map((d) => <td key={d.slug}>{Number(d.rebate) > 0 ? <>{isVr(d) && <small className="dl-cmp-up">up to</small>}<b>{rm(Number(d.rebate))}</b></> : <span className="dl-cmp-no">None</span>}</td>)}
+              {list.map((d) => <td key={d.slug}>{Number(d.rebate) > 0 ? <><small className="dl-cmp-up">up to</small><b>{rm(Number(d.rebate))}</b></> : <span className="dl-cmp-no">None</span>}</td>)}
             </tr>
             {anyAfter && (
               <tr>
-                <th scope="row" className="dl-cmp-l">After rebate<small>from {rm(from)}</small></th>
+                <th scope="row" className="dl-cmp-l">With full rebate<small>from {rm(from)}</small></th>
                 {list.map((d) => {
                   const a = afterInfo(from, d);
-                  return <td key={d.slug}>{a ? <><b>about {rm(a.net)}</b>{a.variant && <small>{a.variant}, from {rm(a.from)}</small>}</> : <span className="dl-cmp-no">{otherZone(d) ? "Ask (own price list)" : "-"}</span>}</td>;
+                  return <td key={d.slug}>{a ? <><b>as low as {rm(a.net)}</b>{a.variant && <small>{a.variant}, from {rm(a.from)}</small>}</> : <span className="dl-cmp-no">{otherZone(d) ? "Ask (own price list)" : "-"}</span>}</td>;
                 })}
               </tr>
             )}
@@ -580,7 +580,7 @@ function CompareTable({ list, brand, model, from, onRemove }) {
           </tbody>
         </table>
       </div>
-      {anyAfter && <p className="dl-note">After rebate = the cheapest variant's official Peninsular price, on the road without insurance, minus the dealer rebate the advisor lists.{anyVr ? " Where the rebate differs by variant, it's the variant that comes out cheapest after its own rebate, named under the figure." : ""} Confirm the final price with the advisor.</p>}
+      {anyAfter && <p className="dl-note">With full rebate = the cheapest variant's official Peninsular price, on the road without insurance, minus the full rebate the advisor lists. Not every buyer gets all of it (some parts depend on a trade-in or other terms).{anyVr ? " Where the rebate differs by variant, it's the variant that comes out cheapest after its own rebate, named under the figure." : ""} Confirm the final price with the advisor.</p>}
       {open && <OfferDetails d={open} brand={brand} model={model} onClose={() => setOpen(null)} />}
     </>
   );
@@ -606,7 +606,7 @@ function OfferDetails({ d, brand, model, onClose }) {
           <div className="dl-who"><WhoBlock d={d} where={where} reply={reply} /></div>
           <button type="button" aria-label="Close" onClick={onClose}><X size={20} /></button>
         </div>
-        {rebate && <div className="dl-det-reb">{isVr(d) && <span className="dl-det-up">Up to</span>}<strong>{rm(rebate)}</strong><span>dealer rebate</span></div>}
+        {rebate && <div className="dl-det-reb"><span className="dl-det-up">Up to</span><strong>{rm(rebate)}</strong><span>dealer rebate</span></div>}
         {vrRows(d).length > 0 && (<><h3 className="dl-det-t">Rebate by variant ({vrRows(d).length})</h3><div className="dl-vr"><VariantTable d={d} /></div></>)}
         {gifts.length > 0 && (
           <>

@@ -1,6 +1,6 @@
 -- Quote tab (Premium, owner 2026-12-16: "Build the Quote tab").
--- QUEUED, NOT APPLIED. Apply in the 00:00-09:00 MYT window, then set DB_QUOTES = true
--- (src/utils/quoteMaths.js) in the same release. Until then the tab stays hidden.
+-- APPLIED 2026-12-17 ~11:20 MYT (owner's "Include the migrations", nobody live). DB_QUOTES = true
+-- (src/utils/quoteMaths.js) in the same release.
 --
 -- An advisor picks one of their cars, sets rebate / deposit / years / rate and sends a
 -- link on WhatsApp. The buyer opens /q/:token and sees the monthly payment, worked out
@@ -180,7 +180,7 @@ begin
         case when v_en then 'Quote opened: ' || coalesce(r.buyer_label, r.car->>'label')
              else 'Sebut harga dibuka: ' || coalesce(r.buyer_label, r.car->>'label') end,
         case when v_en then 'Your buyer is looking at the monthly payment now. A good time to WhatsApp.'
-             else 'Pembeli tengah tengok bayaran bulanan. Masa yang sesuai untuk WhatsApp.' end,
+             else 'Pembeli sedang melihat bayaran bulanan. Masa yang sesuai untuk WhatsApp.' end,
         r.id);
     end if;
   end if;

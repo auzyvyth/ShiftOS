@@ -10,10 +10,9 @@
 import { monthlyPayment } from './financing.js';
 import { eirForTenure, salaryGuide } from './liveMaths.js';
 
-// Migration 20261216c_quotes.sql is QUEUED, NOT APPLIED (DB changes only 00:00-09:00 MYT).
-// FLIP TO true in the same release the night it is applied: until then the Quote tab stays hidden,
-// because create_quote / quote_open do not exist yet.
-export const DB_QUOTES = false;
+// Migration 20261216c_quotes.sql was APPLIED 2026-12-17, so the Quote tab is on.
+// Set false to hide the tab again (create_quote / quote_open stay in the DB).
+export const DB_QUOTES = true;
 
 export const QUOTE_DAYS = 30;          // a link works for 30 days (quote_open)
 export const QUOTE_TENURES = [5, 7, 9]; // Live's tenures (LivePresenter TENURES)
