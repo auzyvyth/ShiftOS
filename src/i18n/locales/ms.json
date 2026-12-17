@@ -6929,7 +6929,8 @@
       "about": "Tentang",
       "why": "Kenapa saya",
       "track": "Rekod jualan",
-      "find": "Cari saya"
+      "find": "Cari saya",
+      "plates": "Nombor plat"
     },
     "liveNow": "Sedang live sekarang",
     "showing": "Menunjukkan #{{n}}",
@@ -6992,6 +6993,21 @@
       "sold_other": "kereta dijual oleh {{name}} melalui Drevo. Antara serahan {{name}}: tekan gambar untuk lihat lebih besar.",
       "some": "Antara serahan {{name}}. Tekan gambar untuk lihat lebih besar.",
       "fine": "Gambar dikongsi oleh {{name}} dengan kebenaran setiap pembeli."
+    },
+    "plates": {
+      "aria": "Nombor plat terkini JPJ",
+      "h": "Nombor plat",
+      "hSpan": "terkini",
+      "sub": "Siri pendaftaran semasa JPJ mengikut kawasan. Pilih nombor yang hampir dengan siri ini untuk kereta baharu.",
+      "regions": "Wilayah",
+      "region": {
+        "peninsular": "Semenanjung",
+        "sarawak": "Sarawak",
+        "sabah": "Sabah dan Labuan"
+      },
+      "updated": "Dikemas kini {{when}}.",
+      "source": "Sumber: JPJ. Untuk rujukan sahaja. Setiap nombor tertakluk kepada kelulusan dan kekosongan JPJ.",
+      "jpj": "Semak di laman JPJ"
     }
   },
   "nc": {
