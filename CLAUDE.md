@@ -2070,6 +2070,12 @@ catalogue, and the full page (banner, bio, social links, job title, specialisati
   calculator back into Lite without `src/utils/financing.js`.
 
 ## New-car advisors (NEWCAR-1, 2026-10-07) -- a price LIST, never listings
+**Brands (owner, 2026-12-17: Hyundai + Jetour added):** the list lives in THREE places that must match: `NEW_CAR_BRANDS`
+(`src/utils/newCars.js`), the same const in `supabase/functions/create-salesman/index.ts`, and the CHECKs
+`new_car_models_brand_check` + `profiles_new_car_brand_check`. Migration `20261217a_new_car_brands_hyundai_jetour.sql`
+(QUEUED, 00:00-09:00 MYT) widens both CHECKs and loads 24 Hyundai/Jetour variants + colours (research files in the
+project folder `catalogue/`). Release it with the code change and redeploy create-salesman the same night. Models
+still need console photos before advisors are offered them.
 Brand sales advisors (Proton/Perodua/Toyota/BYD/Honda) sell cars whose price the BRAND sets, per
 variant, per zone. So there is ONE platform table, `new_car_models` (superadmin-write,
 console > Marketplace > New car prices). Only CARDS ever show on an advisor's page, never
