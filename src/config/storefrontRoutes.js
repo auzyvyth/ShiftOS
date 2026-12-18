@@ -14,7 +14,7 @@
 // First path segment of every Drevo-only page. A NEW Drevo page that a dealer site should not
 // serve goes here; a new storefront page needs nothing.
 export const DREVO_ONLY = new Set([
-  "terms", "privacy",
+  "terms", "privacy", "delete-account",
   "login", "buyer-login", "buyer-signup", "signup", "register",
   "onboarding", "salesman-onboarding", "dealer-onboarding", "salesman-setup",
   "plans", "choose-plan", "shiftos", "features", "for-salesmen", "waitlist", "sensus-ai",
