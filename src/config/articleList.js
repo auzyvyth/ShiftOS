@@ -4,6 +4,13 @@
    file + its route in App.jsx. */
 export const ARTICLES = [
   {
+    slug: 'upcoming-cars-malaysia-2027',
+    title: 'Upcoming Cars in Malaysia 2027: New Proton and Perodua Models',
+    description: 'Every new Proton and Perodua model expected in 2027, with each date and spec labelled official, reported or rumour, and a source for every claim.',
+    category: 'Berita',
+    readMins: 7,
+  },
+  {
     slug: 'harga-alphard-recon-malaysia',
     title: 'Harga Toyota Alphard Recon di Malaysia (2026): 2.5 SC vs 2.5 Z',
     description: 'Harga diminta ikut tahun, beza generasi AH30 dan AH40, harga rasmi UMW Toyota, dan apa perlu disemak sebelum bayar deposit.',
@@ -132,4 +139,4 @@ export const ARTICLES = [
 ];
 
 // Categories a car BUYER reads. Dealer and salesman guides stay off the buyer home.
-export const BUYER_ARTICLE_CATEGORIES = ['Panduan Beli', 'Pindah Milik', 'Kewangan'];
+export const BUYER_ARTICLE_CATEGORIES = ['Berita', 'Panduan Beli', 'Pindah Milik', 'Kewangan'];
