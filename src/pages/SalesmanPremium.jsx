@@ -2033,7 +2033,15 @@ export default function SalesmanPremium() {
  // work went into what is INSIDE each tab instead. The per-tab intros still
  // wait for real data before they play (TAB_INTROS). Same order as the
  // sidebar (TABS_DESKTOP), so the tour walks down the menu.
- const navTabs = ["dashboard", "listings", "chat", "leads", "enquiries", "feedback", "sold", "analytics", "loans", "outreach", "settings"];
+ // Every link the solo menu shows (TABS_DESKTOP), same conditions: the tour
+ // skipped Dealer stock and Quote, so it covered 11 of 13 (first-login audit,
+ // 2026-12-18). Linked salesmen's dealer tabs still have no step.
+ const navTabs = ["dashboard", "listings", "chat", "leads",
+ ...(!isLinked && profile?.seller_type === "broker" ? ["brokers"] : []),
+ "enquiries", "feedback", "sold", "analytics", "loans",
+ ...(showQuote ? ["quote"] : []),
+ ...(showOutreach ? ["outreach"] : []),
+ "settings"];
  const tourTabs = [null, ...navTabs];
  const tourTabsKey = tourTabs.join(",");
 
@@ -7024,6 +7032,8 @@ export default function SalesmanPremium() {
  sold: { icon: ClipboardList, title: t("salesmanPremium.tour.sold.title"), body: t("salesmanPremium.tour.sold.body") },
  analytics: { icon: TrendingUp, title: t("salesmanPremium.tour.analytics.title"), body: t("salesmanPremium.tour.analytics.body") },
  loans: { icon: Banknote, title: t("salesmanPremium.tour.loans.title"), body: t("salesmanPremium.tour.loans.body") },
+ brokers: { icon: Store, title: t("salesmanPremium.tabs.brokers"), body: t("salesmanPremium.tour.brokers.body") },
+ quote: { icon: Calculator, title: t("salesmanPremium.tabs.quote"), body: t("salesmanPremium.tour.quote.body") },
  outreach: { icon: Megaphone, title: t("salesmanPremium.tour.outreach.title"), body: t("salesmanPremium.tour.outreach.body") },
  settings: { icon: Settings, title: t("salesmanPremium.tour.settings.title"), body: t("salesmanPremium.tour.settings.body") },
  };

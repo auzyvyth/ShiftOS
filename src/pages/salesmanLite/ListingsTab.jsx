@@ -161,7 +161,7 @@ export default function ListingsTab({
         </div>
       ) : sorted.length === 0 ? (
         <div style={{ textAlign: "center", padding: "36px 16px", background: P.card, borderRadius: P.radius.card, color: P.textSec, fontSize: 13 }}>
-          No {filterStatus} listings.
+          {t("salesmanLite.lt.noneInFilter", { status: STATUS_TABS.find((x) => x.key === filterStatus)?.label || filterStatus })}
         </div>
       ) : (
         <div onClick={() => { setStatusMenuCarId(null); setActionMenuCarId(null); }}

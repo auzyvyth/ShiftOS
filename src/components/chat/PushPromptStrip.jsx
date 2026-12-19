@@ -128,7 +128,11 @@ export default function PushPromptStrip({
   const [dismissed, setDismissed] = useState(false);
   const [justEnabled, setJustEnabled] = useState(false);
   const [note, setNote] = useState(null);
-  const copy = COPY[audience] || COPY.buyer;
+  // Seller panels run in Malay too (LANG-1): their lines come from the locale
+  // files, with this English as the fallback. Buyer / dealer / admin copy stays.
+  const copy = (audience === 'seller' || audience === 'seller_home')
+    ? Object.fromEntries(['ask', 'done', 'ios', 'denied'].map((k) => [k, tr(`pushPrompt.${audience}.${k}`, { defaultValue: COPY[audience][k] })]))
+    : (COPY[audience] || COPY.buyer);
 
   // A guest buyer is signed in anonymously, which is still a real auth.uid() —
   // push_subscriptions is RLS'd on auth.uid() = user_id, so their row saves like
@@ -157,8 +161,8 @@ export default function PushPromptStrip({
     const res = await enable();
     if (res.ok) { setJustEnabled(true); return; }
     setNote(res.reason === 'denied'
-      ? 'Your browser is blocking notifications for this site. You can turn them back on in its site settings.'
-      : 'Could not turn notifications on. You will still see the message here.');
+      ? tr("pushPrompt.blockedNote", { defaultValue: 'Your browser is blocking notifications for this site. You can turn them back on in its site settings.' })
+      : tr("pushPrompt.failedNote", { defaultValue: 'Could not turn notifications on. You will still see the message here.' }));
   };
 
   const row = (children) => (

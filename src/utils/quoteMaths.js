@@ -93,7 +93,7 @@ export function quoteMessage({ lang = 'ms', car, monthly, years, url, buyer }) {
   if (lang === 'en') {
     return `Hi${who ? ` ${who}` : ''}, here's the monthly payment for the ${car}: ${fmtRM(monthly)} a month over ${years} years.\n\nThe full working is here:\n${url}`;
   }
-  return `Salam${who ? ` ${who}` : ''}, ini anggaran bayaran bulanan untuk ${car}: ${fmtRM(monthly)} sebulan, ${years} tahun.\n\nKiraan penuh kat sini:\n${url}`;
+  return `Salam${who ? ` ${who}` : ''}, ini anggaran bayaran bulanan untuk ${car}: ${fmtRM(monthly)} sebulan, ${years} tahun.\n\nKiraan penuh di sini:\n${url}`;
 }
 
 // Links already sent, kept on THIS device so the advisor can copy one again: the server stores

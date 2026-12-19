@@ -1150,7 +1150,8 @@
       "downloadPhotos": "Muat turun gambar",
       "deleting": "Memadam...",
       "delete": "Padam",
-      "cancel": "Batal"
+      "cancel": "Batal",
+      "noneInFilter": "Tiada kereta dalam {{status}}."
     }
   },
   "salesmanPremium": {
@@ -1358,7 +1359,7 @@
     },
     "common": {
       "loading": "Memuatkan…",
-      "pipeline": "Pipeline",
+      "pipeline": "Lead",
       "close": "Tutup",
       "lead": "Lead",
       "undo": "Undo",
@@ -1560,7 +1561,7 @@
       "callLead": "Call lead",
       "openChatTitle": "Buka chat dalam app dengan buyer ni",
       "linkCar": "Link Kereta",
-      "pipelineTitle": "Pipeline Lead",
+      "pipelineTitle": "Lead aktif",
       "addLead": "Tambah Lead",
       "searchPh": "Cari nama atau nombor telefon...",
       "nothingInStage": "Belum ada apa-apa dalam {{stage}}",
@@ -1859,53 +1860,61 @@
       "done": "Faham",
       "next": "Seterusnya",
       "welcome": {
-        "title": "Selamat datang ke DrevoOS Premium",
-        "body": "Jom tengok menu sekejap — semua yang plan anda buka, satu demi satu."
+        "title": "Selamat datang ke Drevo Premium",
+        "body": "Ini menu Premium, satu demi satu. Tekan Seterusnya untuk lihat setiap bahagian."
       },
       "dashboard": {
         "title": "Dashboard",
-        "body": "Pusat kawalan anda — KPI, peringatan follow-up, prestasi listing dan aktiviti terkini, semua dalam satu paparan."
+        "body": "Ringkasan hari ini: pembeli yang perlu dihubungi, kereta yang paling banyak dilihat dan aktiviti terkini."
       },
       "listings": {
         "title": "Listing Saya",
-        "body": "Tambah kereta anda di sini. Setiap kad tunjuk tontonan, tap WA dan bar CVR. Panas = buyer tengah klik. Sejuk = perlu refresh atau turun harga. Tab Add-on sebelah Kereta ialah katalog extra berbayar anda."
+        "body": "Tambah dan urus kereta di sini. Setiap kereta menunjukkan berapa orang melihat dan menekan WhatsApp. Panas bermaksud pembeli sedang berminat, sejuk bermaksud harga atau gambar mungkin perlu dikemas kini."
       },
       "chat": {
         "title": "Chat",
-        "body": "Buyer yang mesej anda dari listing masuk di sini, bukan WhatsApp. Anda nampak nama, kereta dan tanda dibaca — nombor telefon disorok sampai anda tekan."
+        "body": "Mesej pembeli dari halaman kereta masuk di sini. Nama pembeli dan kereta dipaparkan, dan nombor telefon hanya ditunjukkan apabila ditekan."
       },
       "leads": {
         "title": "Lead",
-        "body": "Jejak setiap buyer: Baru → Dihubungi → Test Drive → Menang. Skor panas tunjuk siapa perlu perhatian. Ping lead yang senyap terus ke WhatsApp."
+        "body": "Senarai setiap pembeli, dari baru sehingga kereta dijual. Pembeli yang sudah senyap boleh dihubungi semula melalui WhatsApp dengan satu tekan."
       },
       "inbox": {
         "title": "Peti Masuk",
-        "body": "Temujanji viewing dan mesej buyer masuk di sini. Booking — sahkan, jadual semula, batal atau hantar reminder WA. Sejarah Lead — semua yang mesej melalui kad listing anda; balas guna templat atau tukar jadi lead pipeline dengan satu tap."
+        "body": "Tempahan tinjauan dan pertanyaan pembeli masuk di sini. Sahkan, tukar masa, batalkan atau hantar peringatan WhatsApp."
       },
       "sold": {
         "title": "Terjual",
-        "body": "Semua lepas deal menang ada di sini. Handover ialah senarai semak 8 langkah dokumen Malaysia — settle loan, insurans, Puspakom, JPJ pindah milik, road tax, geran, kunci. Pelanggan ialah semua yang pernah beli dari anda, dengan tarikh tamat road tax dan insurans dijejak supaya app beritahu siapa perlu dicall untuk renew atau dah ready tukar kereta."
+        "body": "Kereta yang sudah dijual. Ada senarai semak dokumen serahan (loan, insurans, Puspakom, JPJ, geran) dan peringatan apabila cukai jalan atau insurans pelanggan hampir tamat."
       },
       "analytics": {
         "title": "Analitik",
-        "body": "Di mana deal anda terlepas (funnel, kelajuan balas, sebab terlepas), serta tontonan dan tap WhatsApp setiap listing dan jumlah komisen anda."
+        "body": "Berapa ramai melihat setiap kereta, berapa ramai menekan WhatsApp, dan di peringkat mana pembeli berhenti."
       },
       "loans": {
         "title": "Pinjaman",
-        "body": "Bandingkan kadar bank untuk pembeli, hantar permohonan loan dan jejak status kelulusan, khas untuk Premium."
+        "body": "Semak sama ada pembeli layak loan dalam 1 minit: ansuran bulanan, DSR dan perkara yang perlu dibaiki sebelum mohon di bank. Permohonan yang dihantar juga dijejak di sini."
       },
       "outreach": {
         "title": "Outreach",
-        "body": "Tengok lead mana yang dah sejuk, lepas tu follow up satu-satu dengan kempen WhatsApp berpandu — satu tap setiap kontak. Khas Premium."
+        "body": "Pembeli yang sudah lama senyap disusun di sini. Hubungi mereka semula melalui WhatsApp, satu demi satu, dengan mesej yang sudah disediakan."
       },
       "settings": {
         "title": "Tetapan",
-        "body": "Profil awam, templat WhatsApp dan tetapan akaun anda ada di sini. Ada kod jemputan dari dealer? Masukkan di Sertai Dealer untuk buka panel penuh — stok dikongsi, lead pasukan, jejak komisen dan banyak lagi."
+        "body": "Profil awam, templat WhatsApp dan tetapan akaun. Kod jemputan daripada pengedar juga dimasukkan di sini."
       },
       "tapHint": "Tekan butang yang ditanda",
       "feedback": {
         "title": "Maklum Balas",
-        "body": "Soalan buyer di page kereta anda, ulasan anda, dan berapa ramai buyer simpan setiap kereta. Jawab soalan di sini: jawapan anda keluar di page kereta."
+        "body": "Soalan pembeli di halaman kereta dan ulasan untuk akaun ini. Jawapan yang diberi di sini dipaparkan di halaman kereta."
+      },
+      "brokers": {
+        "title": "Stok pengedar",
+        "body": "Kereta yang dibuka oleh pengedar lain untuk dijual. Letak di halaman sendiri dan daftarkan pembeli supaya pembeli itu ditahan untuk akaun ini."
+      },
+      "quote": {
+        "title": "Sebut Harga",
+        "body": "Hantar anggaran bayaran bulanan untuk satu kereta melalui WhatsApp. Ada makluman apabila pembeli membukanya."
       }
     },
     "greet": {
@@ -2006,14 +2015,14 @@
       "lineNew": "Tambah kereta pertama anda untuk mula bina portfolio.",
       "lineBackStale_one": "Selamat kembali! {{count}} lead sedia untuk dihubungi semula.",
       "lineBackStale_other": "Selamat kembali! {{count}} lead sedia untuk dihubungi semula.",
-      "lineBackClear": "Selamat kembali! Pipeline anda kosong, masa yang sesuai untuk contact buyer lama.",
+      "lineBackClear": "Selamat kembali. Tiada lead yang menunggu, masa yang sesuai untuk hubungi pembeli lama.",
       "lineStale_one": "{{count}} lead tunggu follow-up. Jangan biar lead panas jadi sejuk.",
       "lineStale_other": "{{count}} lead tunggu follow-up. Jangan biar lead panas jadi sejuk.",
       "lineAppts_one": "Anda ada {{count}} temujanji hari ni. Buat yang terbaik.",
       "lineAppts_other": "Anda ada {{count}} temujanji hari ni. Buat yang terbaik.",
       "lineDeals_one": "{{count}} deal sedang berjalan sekarang.",
       "lineDeals_other": "{{count}} deal sedang berjalan sekarang.",
-      "lineClear": "Pipeline kosong, masa yang sesuai untuk tonjolkan kereta atau contact buyer lama.",
+      "lineClear": "Tiada lead yang menunggu, masa yang sesuai untuk tonjolkan kereta atau hubungi pembeli lama.",
       "overdue": "{{count}} lewat",
       "emptyTitle": "Senaraikan stok anda untuk dapat hasil",
       "emptyBody": "Mini page anda dah live dan sedia dikongsi. Cuma perlukan kereta.",
@@ -2037,7 +2046,7 @@
       "clicksLower": "klik",
       "followUpNeeded": "Perlu follow-up",
       "noCar": "Tiada kereta",
-      "moreInPipeline": "+{{n}} lagi dalam pipeline",
+      "moreInPipeline": "+{{n}} lagi dalam senarai lead",
       "notifyCold": "Dapat notifikasi bila lead jadi sejuk",
       "enable": "Hidupkan",
       "agenda": "Agenda hari ni",
@@ -2081,7 +2090,7 @@
       "startingOutNote": "Lead, tempahan, sasaran jualan dan susulan akan muncul di sini sebaik sahaja pembeli pertama menghubungi anda.",
       "openCallList": "Buka senarai panggilan",
       "leadsLabel": "Lead",
-      "inPipeline": "dalam pipeline anda",
+      "inPipeline": "sedang diusahakan",
       "tapsShort": "Tekan WhatsApp",
       "visitsShort": "Lawatan halaman",
       "last30": "30 hari lepas",
@@ -2513,10 +2522,10 @@
     },
     "quote": {
       "title": "Hantar anggaran bayaran bulanan",
-      "sub": "Pilih kereta, semak angka, hantar link kat WhatsApp. Nanti nampak bila pembeli buka.",
+      "sub": "Pilih kereta, semak angka dan hantar link melalui WhatsApp. Ada makluman apabila pembeli membukanya.",
       "car": "Kereta",
       "pickCar": "Pilih kereta",
-      "noCars": "Belum ada kereta berharga. Tambah satu kat Listing Saya dulu.",
+      "noCars": "Belum ada kereta berharga. Tambah satu di Listing Saya dahulu.",
       "variant": "Varian",
       "loadingVariants": "Tengah muat varian...",
       "price": "Harga",
@@ -2550,7 +2559,7 @@
         "badInsurance": "Angka insurans macam terlalu besar.",
         "depositTooBig": "Deposit dah tutup harga penuh, jadi takda pinjaman."
       },
-      "send": "Hantar kat WhatsApp",
+      "send": "Hantar melalui WhatsApp",
       "err": {
         "tooMany": "Dah capai had sebut harga hari ni. Cuba esok ya.",
         "notAllowed": "Kereta ni bukan dalam senarai sendiri, atau Premium dah tamat.",
@@ -2565,7 +2574,7 @@
       "refresh": "Muat semula",
       "chase_other": "{{count}} pembeli dah buka tapi belum WhatsApp. Sesuai untuk susulan.",
       "loadFailed": "Tak dapat muat senarai. Tekan muat semula.",
-      "empty": "Belum ada yang dihantar. Sebut harga pertama keluar kat sini.",
+      "empty": "Belum ada yang dihantar. Sebut harga pertama akan dipaparkan di sini.",
       "status": {
         "sent": "Belum dibuka",
         "opened_other": "Dibuka {{count}}x, belum balas",
@@ -3650,7 +3659,21 @@
     "turningOn": "Menghidupkan…",
     "tryAgain": "Cuba lagi",
     "turnOn": "Hidupkan",
-    "notNow": "Bukan sekarang"
+    "notNow": "Bukan sekarang",
+    "blockedNote": "Pelayar ini menyekat makluman untuk laman ini. Makluman boleh dihidupkan semula dalam tetapan laman pelayar.",
+    "failedNote": "Makluman tidak dapat dihidupkan. Mesej tetap dipaparkan di sini.",
+    "seller": {
+      "ask": "Dapatkan makluman sebaik pembeli menghantar mesej, walaupun halaman ini ditutup.",
+      "done": "Siap. Mesej pembeli yang baharu akan sampai ke peranti ini.",
+      "ios": "Untuk menerima makluman di telefon, tambah Drevo ke skrin utama dahulu: Kongsi, kemudian Tambah ke Skrin Utama.",
+      "denied": "Makluman disekat untuk laman ini dalam tetapan pelayar, jadi mesej baharu hanya dipaparkan di sini."
+    },
+    "seller_home": {
+      "ask": "Hidupkan makluman supaya pertanyaan, tempahan atau mesej baharu sampai ke telefon.",
+      "done": "Siap. Pertanyaan, tempahan dan mesej baharu akan sampai ke peranti ini.",
+      "ios": "Untuk menerima makluman di telefon, tambah Drevo ke skrin utama dahulu: Kongsi, kemudian Tambah ke Skrin Utama.",
+      "denied": "Makluman disekat untuk laman ini dalam tetapan pelayar, jadi tiada makluman yang sampai ke peranti ini."
+    }
   },
   "approved": {
     "yourAccountHasBeenApproved": "Akaun anda telah diluluskan",
@@ -3859,7 +3882,7 @@
     "manageAll": "Urus semua",
     "managePhotos": "Urus Gambar",
     "addMore2": "Tambah lagi",
-    "walkthroughVideo": "Video Walkthrough",
+    "walkthroughVideo": "Video lawatan kereta",
     "pasteYoutubeTiktokOrInstagram": "Tampal URL YouTube, TikTok atau Instagram Reel",
     "identityCarriedOverFromCore": "— identiti dibawa daripada Butiran Utama",
     "brand": "Jenama",
@@ -4012,7 +4035,11 @@
       "6": "Sahkan semuanya sebelum menerbitkan"
     },
     "suggestedWord": "dicadangkan",
-    "paperworkHint": "Pilihan. Pembeli selalu tanya perkara ini dulu."
+    "paperworkHint": "Pilihan. Pembeli selalu tanya perkara ini dulu.",
+    "photosPicked_one": "1/30 gambar dipilih",
+    "photosPicked_other": "{{count}}/30 gambar dipilih",
+    "optionalTag": "(pilihan)",
+    "moreDetailsOptional": "Butiran lain (pilihan)"
   },
   "shoot": {
     "title": "Rakam kereta ini",
@@ -4369,7 +4396,13 @@
     "leadFallback": "lead",
     "followUpQueued": "Susulan dijadualkan pada {{when}}",
     "contactedAgo": "dihubungi {{when}}",
-    "enquiredAgo": "bertanya {{age}} lalu"
+    "enquiredAgo": "bertanya {{age}} lalu",
+    "emptySeg": {
+      "hot": "Tiada pembeli panas buat masa ini.",
+      "warm": "Tiada pembeli suam buat masa ini.",
+      "cold": "Tiada pembeli sejuk buat masa ini.",
+      "all": "Belum ada pembeli untuk dihubungi."
+    }
   },
   "nudgeQ": {
     "followUpsDue": "Susulan perlu dibuat",
@@ -4496,7 +4529,9 @@
     "reloadThisPage": "Muat semula halaman ini.",
     "iUnblockedItReload": "Saya dah nyahsekat, muat semula",
     "continueWeWillEmailYou": "Teruskan, kami akan e-mel anda",
-    "close": "Tutup"
+    "close": "Tutup",
+    "lastStep": "Langkah terakhir",
+    "title": "HIDUPKAN MAKLUMAN PEMBELI"
   },
   "chatThread": {
     "tapToShow": "tekan untuk tunjuk",
@@ -5580,7 +5615,7 @@
     "notProvided": "Tidak diberikan",
     "chipPartExchange": "Tukar Ganti",
     "chipWhatsAppChat": "Chat WhatsApp",
-    "chipVideo": "Video Walkthrough",
+    "chipVideo": "Video lawatan kereta",
     "chipWarranty": "Waranti Disertakan",
     "chipVerifiedDocs": "Dokumen Disahkan",
     "chipBook": "Tempah Lawatan",

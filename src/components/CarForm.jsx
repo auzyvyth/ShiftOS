@@ -581,7 +581,9 @@ function Field({ label, required, hint, fieldKey, children }) {
 // inside (no step validation depends on them being mounted), so collapsing never
 // blocks the wizard. State lives here because renderSectionContent is a plain
 // function call, not a component (Rules of Hooks).
-function MoreDetails({ children, label = "More details (optional)", collapsible = false }) {
+function MoreDetails({ children, label: labelProp, collapsible = false }) {
+  const { t } = useTranslation();
+  const label = labelProp ?? t("carForm.moreDetailsOptional");
   // Most optional groups render inline so nothing useful hides behind a toggle.
   // Only the engine-spec group passes `collapsible` — buyers rarely need
   // bhp/cylinders/doors/seats, and a salesman's VIN decode fills them anyway,
@@ -3690,7 +3692,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
               <Camera className="w-10 h-10 text-gray-400 group-hover:text-red-500 mx-auto mb-3 transition-colors" />
               <p className="text-gray-900 font-medium mb-1">{t("carForm.choosePhotos")}</p>
               <p className="text-gray-500 text-sm">{t("carForm.atLeast")} {minPhotos}{t("carForm.upTo30ImagesJpg")}</p>
-              <p className="text-blue-400 text-xs mt-2 font-medium">{form.images.length}/30 selected</p>
+              <p className="text-blue-400 text-xs mt-2 font-medium">{t("carForm.photosPicked", { count: form.images.length })}</p>
             </label>
           ) : (
             <div className="flex justify-end">
@@ -3793,7 +3795,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
           <div className="space-y-1">
             <label className="text-sm text-gray-600">
               {t("carForm.walkthroughVideo")}{" "}
-              <span className="text-gray-400">(optional)</span>
+              <span className="text-gray-400">{t("carForm.optionalTag")}</span>
             </label>
             <input
               type="url"
