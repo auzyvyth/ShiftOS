@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
-import { cdnImg, cdnSrcSet } from '../../../utils/img';
+import { cdnImg, cdnSrcSet, isSeeThroughPhoto } from '../../../utils/img';
+import { isModelPhoto } from './StageCar';
 import { publicPrice, HIDDEN_PRICE_CARD } from '../../../utils/hiddenPrice';
 import { isReconCar, reconLedger } from '../../../utils/reconPage';
 import FitName from '../../ui/FitName';
@@ -90,10 +91,16 @@ export default function ProfileLayout({
                   const img = (Array.isArray(car.images) ? car.images : []).filter(Boolean)[0];
                   const price = publicPrice(car);
                   const L = isReconCar(car) ? reconLedger(car) : null;
+                  // PF-TILE-STAGE (owner, 2026-12-19: "make the white cards the same background as the cards below"):
+                  // a cut-out car stands on the same stage as the Models section (--gl-stage, with a wash of the seller's
+                  // colour at the floor), not a white box. The console's model photos load straight from storage, as
+                  // in ModelPicker, so the resizer can't flatten the see-through background to white.
+                  const cut = img && (isModelPhoto(img) || isSeeThroughPhoto(img));
+                  const src = img && (isModelPhoto(img) ? img : cdnImg(img, 420, 68));
                   return (
-                    <Link key={car.id} className="pf-tile" to={`/showroom/${car.slug || car.id}${refSlug ? `?ref=${encodeURIComponent(refSlug)}` : ''}`}
+                    <Link key={car.id} className={`pf-tile${cut ? ' pf-tile--cut' : ''}`} to={`/showroom/${car.slug || car.id}${refSlug ? `?ref=${encodeURIComponent(refSlug)}` : ''}`}
                       aria-label={[car.year, car.brand, car.model, car.variant].filter(Boolean).join(' ')}>
-                      {img && <img src={cdnImg(img, 420, 68)} alt="" loading="lazy" decoding="async" />}
+                      {img && <img src={src} alt="" loading="lazy" decoding="async" />}
                       {numById.get(car.id) && <i className="pf-n">#{numById.get(car.id)}</i>}
                       {L?.grade && <i className="pf-g">{L.grade}</i>}
                       <b>{price ? short(Number(car.selling_price)) : HIDDEN_PRICE_CARD}</b>
@@ -152,6 +159,10 @@ const CSS = `
 .pf-tile { position: relative; display: block; aspect-ratio: 4 / 3; background: #15171c; overflow: hidden; border-radius: 6px; color: #fff; text-decoration: none; }
 .pf-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pf-tile::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,0) 45%); }
+.pf-tile--cut { background: radial-gradient(ellipse 62% 24% at 50% 78%, var(--gl-glow, rgba(var(--ap-rgb, 220,38,38), .30)), rgba(0,0,0,0) 72%), var(--gl-stage, radial-gradient(ellipse 72% 58% at 50% 40%, #2a2d33 0%, #17191d 55%, #0c0d10 100%)); box-shadow: inset 0 0 0 1px var(--line, rgba(255,255,255,.1)); }
+.pf-tile--cut::before { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: var(--gl-grain, none); opacity: var(--gl-grain-o, 0); }
+.pf-tile--cut img { left: 6%; top: 6%; width: 88%; height: 74%; object-fit: contain; filter: drop-shadow(0 10px 10px rgba(0,0,0,.4)); }
+.pf-tile--cut::after { background: linear-gradient(0deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 34%); }
 .pf-tile b { position: absolute; left: 6px; bottom: 5px; z-index: 1; font-size: 15px; font-weight: 800; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
 .pf-n, .pf-g { position: absolute; z-index: 1; top: 5px; font-style: normal; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: rgba(0,0,0,.6); color: #fff; }
 .pf-n { left: 5px; }
