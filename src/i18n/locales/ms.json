@@ -7503,5 +7503,16 @@
       "w": "Tajuk halaman ialah baris biru besar di Google. Drevo bina dari nama, perniagaan, nama media sosial dan bandar. Sekarang {{len}} huruf dan Google simpan kira-kira {{max}}, jadi hujungnya dipotong: {{title}}",
       "d": "Cara paling mudah: guna nama Bandar yang lebih pendek, cth. Kuala Lumpur, bukan Wilayah Persekutuan Kuala Lumpur."
     }
+  },
+  "firstLogin": {
+    "eyebrow": "Selamat datang ke Drevo",
+    "title": "Semak sama ada pembeli lulus loan, dalam 1 minit.",
+    "body": "Tidak perlu ada kereta dahulu. Tiga langkah ringkas: rekod kredit, pendapatan dan harga kereta.",
+    "point1": "Ansuran bulanan untuk kereta tersebut",
+    "point2": "Berapa peratus gaji yang digunakan (DSR)",
+    "point3": "Perkara yang perlu dibaiki sebelum mohon di bank",
+    "tryLoan": "Cuba semakan loan",
+    "tour": "Lihat menu dahulu",
+    "later": "Nanti"
   }
 }
