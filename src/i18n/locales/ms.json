@@ -3477,7 +3477,13 @@
     "topNoCars": "Belum ada kereta recon atau terpakai dengan gambar. Yang pertama akan keluar di sini.",
     "topNoneTicked": "Tiada yang ditanda, jadi semua kereta ditunjuk. Atas tanpa gambar akan sembunyikan rupa Recon.",
     "topOverCap": "{{n}} pertama yang ditanda ditunjuk, ikut nombor kereta (#). Tukar nombor di Live > Susun.",
-    "topOrder": "Ikut nombor kereta (#). Tukar nombor di Live > Susun."
+    "topOrder": "Ikut nombor kereta (#). Tukar nombor di Live > Susun.",
+    "lookSection": {
+      "title": "Rupa page anda",
+      "hint": "Terang atau gelap, warna anda, gaya page dan bahagian atas page, semuanya di satu tempat.",
+      "theme": "Terang atau gelap",
+      "saved": "Disimpan. Page anda kini begini."
+    }
   },
   "avatarCrop": {
     "title": "Laraskan gambar anda",
@@ -3523,7 +3529,16 @@
     "layoutHint": "Kad guna gambar profil bulat anda{{avatarNote}}. Di atas, kereta satu jenama berputar pada cincin, tiga dipaparkan sekali gus. Hanya kereta dengan gambar potongan (tanpa latar belakang) boleh diletakkan: Remove BG dalam Drevo Studio membuatnya. Jika tiada, jalur menunjukkan gambar muka depan anda{{coverNote}}.",
     "avatarNote": " (anda belum ada, jadi gambar ini digunakan)",
     "coverNote": " (belum ada, jadi jalur gelap dalam warna page anda digunakan)",
-    "downloadHint": "Kali pertama sahaja: telefon anda muat turun alat potongan ({{mb}} MB). Guna Wi-Fi."
+    "downloadHint": "Kali pertama sahaja: telefon anda muat turun alat potongan ({{mb}} MB). Guna Wi-Fi.",
+    "topOfPage": "Bahagian atas page",
+    "layoutStage": "Gambar besar",
+    "layoutStageHint": "Anda di jalur gelap, kereta di depan",
+    "layoutCard": "Kad nama",
+    "layoutCardHint": "Kereta anda berpusing di atas, gambar bulat",
+    "layoutShowroom": "Showroom",
+    "layoutShowroomHint": "Satu kereta anda dipaparkan besar, dengan harga dan faktanya",
+    "viewPhone": "Telefon",
+    "viewDesktop": "Desktop"
   },
   "addons": {
     "nameAndSellingPriceAre": "Nama dan harga jualan diperlukan",

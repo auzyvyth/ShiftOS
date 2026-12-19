@@ -22,7 +22,13 @@ import { useTranslation } from 'react-i18next';
 
 const addDays = (ymd, n) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 
-export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccent = '#fff' }) {
+// LOOK-1 (owner, 2026-12-19: "it's all in 3 sections, merge everything, keep it in one place"): light/dark, the page
+// colour, the page style and the top of the page (Big photo / Business card / Showroom) are ONE card here, the first
+// thing this component draws. The colour picker and the top-of-page block are passed in (colorSlot, heroSlot) because
+// they save elsewhere (profiles.brand_color, hero_url); light/dark and style stay in THIS component's state because
+// set_my_page_site replaces the whole page_site, so a second editor of it would put old values back. `children`
+// draw between the look card and the sections.
+export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccent = '#fff', colorSlot = null, heroSlot = null, children = null }) {
   const { t } = useTranslation();
   const [saved, setSaved] = useState(undefined);        // undefined = loading
   const [draft, setDraft] = useState(null);
@@ -64,8 +70,10 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
   // layout is written: it goes onto the SAVED value, so a half-typed promo below is never sent with it.
   const saveLayout = async (patch) => {
     const before = { order: draft.order, off: draft.off, mode: draft.mode, style: draft.style, heroHide: draft.heroHide, heroCover: draft.heroCover };
+    // Which card shows the saved/failed line: the look card (light/dark, style) or the sections list.
+    const where = ('order' in patch || 'off' in patch) ? 'sections' : 'look';
     setDraft((d) => ({ ...d, ...patch }));
-    setLayoutMsg({ kind: 'busy', text: t("pageSite.saving") });
+    setLayoutMsg({ kind: 'busy', where, text: t("pageSite.saving") });
     const next = cleanSite({ ...saved, order: draft.order, off: draft.off, mode: draft.mode, style: draft.style, heroHide: draft.heroHide, heroCover: draft.heroCover, ...patch });
     // One save at a time, in tap order, so a slow answer can never put an older layout back.
     const run = layoutQueue.current.then(() => supabase.rpc('set_my_page_site', { p_site: next }));
@@ -73,11 +81,11 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
     const { error: e } = await run.catch((err) => ({ error: err }));
     if (e) {
       setDraft((d) => ({ ...d, ...before }));
-      setLayoutMsg({ kind: 'bad', text: siteErrorText(e) });
+      setLayoutMsg({ kind: 'bad', where, text: siteErrorText(e) });
       return;
     }
     setSaved(next); setNotReady(false);
-    setLayoutMsg({ kind: 'ok', text: t("pageSite.savedYourPageShowsThis") });
+    setLayoutMsg({ kind: 'ok', where, text: where === 'look' ? t("pageSite.lookSection.saved", { defaultValue: "Saved. Your page shows this now." }) : t("pageSite.savedYourPageShowsThis") });
   };
   const move = (i, d) => {
     const o = [...draft.order]; const j = i + d;
@@ -124,49 +132,77 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
   const soft = { ...btn, background: PD.hover, color: PD.text };
   const icon = { ...btn, width: 44, padding: 0, background: PD.raised, color: PD.textSec };
   const row = { boxSizing: 'border-box', background: PD.raised, borderRadius: PD.radius.row, padding: 12, display: 'grid', gap: 8 };
+  const sub = { margin: 0, fontSize: 13, fontWeight: 700, color: PD.text };
+  const split = { borderTop: `1px solid ${PD.line || 'rgba(255,255,255,.08)'}`, paddingTop: 16 };
+  // The real page in the preview reloads when what it draws from page_site changes (saved values only).
+  const lookKey = JSON.stringify([saved?.mode || 'light', saved?.style || 'standard', saved?.heroHide || [], !!saved?.heroCover]);
+  const secMsg = layoutMsg?.where === 'sections' ? layoutMsg : null;
 
   return (
     <div style={{ display: 'grid', gap: 12 }}>
-      {/* PAGE-DARK (owner, 2026-11-29): ONE switch. Your colour stays; saves on tap. */}
-      <div style={card}>
-        <p style={h}>{t("pageSite.pageLook", { defaultValue: "Page look" })}</p>
-        <p style={hint}>{t("pageSite.pageLookHint", { defaultValue: "Light or dark for everyone who opens your page. Your colour stays the same in both." })}</p>
-        <div role="radiogroup" aria-label={t("pageSite.pageLook", { defaultValue: "Page look" })} style={{ display: 'flex', gap: 4, padding: 4, background: PD.raised, borderRadius: PD.radius.pill, maxWidth: 360 }}>
-          {[['light', t("pageSite.light", { defaultValue: "Light" })], ['dark', t("pageSite.dark", { defaultValue: "Dark" })]].map(([m, label]) => {
-            const picked = (draft.mode === 'dark' ? 'dark' : 'light') === m;
-            return (
-              <button key={m} type="button" role="radio" aria-checked={picked} onClick={() => { if (!picked) saveLayout({ mode: m === 'dark' ? 'dark' : undefined }); }}
-                style={{ ...btn, flex: 1, minHeight: 40, background: picked ? PD.hover : 'transparent', color: picked ? PD.text : PD.textSec }}>{label}</button>
-            );
-          })}
+      {/* LOOK-1: everything about how the page looks, in ONE card (see the note above the component). */}
+      <div id="sp-look" style={{ ...card, display: 'grid', gap: 18 }}>
+        <div>
+          <p style={{ ...h, fontSize: 16 }}>{t("pageSite.lookSection.title", { defaultValue: "How your page looks" })}</p>
+          <p style={{ ...hint, marginBottom: 0 }}>{t("pageSite.lookSection.hint", { defaultValue: "Light or dark, your colour, the page style and the top of your page, all in one place." })}</p>
         </div>
-      </div>
-      {/* RECON-STYLE (owner, 2026-12-04): Standard | Recon. Saves on tap; the preview is the real page. */}
-      <div style={card}>
-        <p style={h}>{t("pageSite.pageStyle", { defaultValue: "Page style" })}</p>
-        <p style={hint}>{t("pageSite.pageStyleHint", { defaultValue: "Recon puts your own car photo at the top, shows your name and number proof first, and lists your recon and used cars as one ruled sheet with grade, mileage and origin." })}</p>
-        <div role="radiogroup" aria-label={t("pageSite.pageStyle", { defaultValue: "Page style" })} style={{ display: 'flex', gap: 4, padding: 4, background: PD.raised, borderRadius: PD.radius.pill, maxWidth: 360 }}>
-          {[['standard', t("pageSite.styleStandard", { defaultValue: "Standard" })], ['recon', t("pageSite.styleRecon", { defaultValue: "Recon" })], ['profile', t("pageSite.styleProfile", { defaultValue: "Profile" })]].map(([m, label]) => {
-            const picked = (draft.style === 'recon' || draft.style === 'profile' ? draft.style : 'standard') === m;
-            return (
-              <button key={m} type="button" role="radio" aria-checked={picked} onClick={() => { if (!picked) { setShowStyle(true); saveLayout({ style: m === 'standard' ? undefined : m }); } }}
-                style={{ ...btn, flex: 1, minHeight: 40, background: picked ? PD.hover : 'transparent', color: picked ? PD.text : PD.textSec }}>{label}</button>
-            );
-          })}
+        {/* PAGE-DARK (owner, 2026-11-29): ONE switch. Your colour stays; saves on tap. */}
+        <div>
+          <p style={sub}>{t("pageSite.lookSection.theme", { defaultValue: "Light or dark" })}</p>
+          <p style={hint}>{t("pageSite.pageLookHint", { defaultValue: "Light or dark for everyone who opens your page. Your colour stays the same in both." })}</p>
+          <div role="radiogroup" aria-label={t("pageSite.lookSection.theme", { defaultValue: "Light or dark" })} style={{ display: 'flex', gap: 4, padding: 4, background: PD.raised, borderRadius: PD.radius.pill, maxWidth: 360 }}>
+            {[['light', t("pageSite.light", { defaultValue: "Light" })], ['dark', t("pageSite.dark", { defaultValue: "Dark" })]].map(([m, label]) => {
+              const picked = (draft.mode === 'dark' ? 'dark' : 'light') === m;
+              return (
+                <button key={m} type="button" role="radio" aria-checked={picked} onClick={() => { if (!picked) saveLayout({ mode: m === 'dark' ? 'dark' : undefined }); }}
+                  style={{ ...btn, flex: 1, minHeight: 40, background: picked ? PD.hover : 'transparent', color: picked ? PD.text : PD.textSec }}>{label}</button>
+              );
+            })}
+          </div>
         </div>
-        {draft.style === 'recon' && (
-          <ReconTopPicker userId={userId} hide={draft.heroHide || []} cover={!!draft.heroCover} onSave={(patch) => { setShowStyle(true); saveLayout(patch); }} />
+        {colorSlot && <div style={split}>{colorSlot}</div>}
+        {/* RECON-STYLE (owner, 2026-12-04): Standard | Recon | Profile. Saves on tap; the preview is the real page. */}
+        <div style={split}>
+          <p style={sub}>{t("pageSite.pageStyle", { defaultValue: "Page style" })}</p>
+          <p style={hint}>{t("pageSite.pageStyleHint", { defaultValue: "Recon puts your own car photo at the top, shows your name and number proof first, and lists your recon and used cars as one ruled sheet with grade, mileage and origin." })}</p>
+          <div role="radiogroup" aria-label={t("pageSite.pageStyle", { defaultValue: "Page style" })} style={{ display: 'flex', gap: 4, padding: 4, background: PD.raised, borderRadius: PD.radius.pill, maxWidth: 360 }}>
+            {[['standard', t("pageSite.styleStandard", { defaultValue: "Standard" })], ['recon', t("pageSite.styleRecon", { defaultValue: "Recon" })], ['profile', t("pageSite.styleProfile", { defaultValue: "Profile" })]].map(([m, label]) => {
+              const picked = (draft.style === 'recon' || draft.style === 'profile' ? draft.style : 'standard') === m;
+              return (
+                <button key={m} type="button" role="radio" aria-checked={picked} onClick={() => { if (!picked) { if (!heroSlot) setShowStyle(true); saveLayout({ style: m === 'standard' ? undefined : m }); } }}
+                  style={{ ...btn, flex: 1, minHeight: 40, background: picked ? PD.hover : 'transparent', color: picked ? PD.text : PD.textSec }}>{label}</button>
+              );
+            })}
+          </div>
+          {draft.style === 'recon' && (
+            <ReconTopPicker userId={userId} hide={draft.heroHide || []} cover={!!draft.heroCover} onSave={(patch) => { if (!heroSlot) setShowStyle(true); saveLayout(patch); }} />
+          )}
+        </div>
+        {layoutMsg?.where === 'look' && (
+          <p role="status" style={{ margin: 0, fontSize: 12.5, fontWeight: 600,
+            color: layoutMsg.kind === 'bad' ? (PD.danger || '#f87171') : layoutMsg.kind === 'ok' ? (PD.up || '#86efac') : PD.textMuted }}>
+            {layoutMsg.text}
+          </p>
         )}
-        <button type="button" onClick={() => setShowStyle((v) => !v)} style={{ ...soft, marginTop: 12 }}>
-          {showStyle ? t("pageSite.hidePreview", { defaultValue: "Hide preview" }) : t("pageSite.showPreview", { defaultValue: "Preview your page" })}
-        </button>
-        {showStyle && slug && (
-          <div style={{ marginTop: 12 }}>
-            <PagePreviewFrame slug={slug} view="phone" passive reloadKey={JSON.stringify([saved?.style || 'standard', saved?.heroHide || [], !!saved?.heroCover])} />
-            <p style={{ ...hint, marginBottom: 0 }}>{t("pageSite.previewNote", { defaultValue: "Recon shows once you have a recon car with a photo. Open your page to see it full size." })}</p>
+        {/* The top of the page: Big photo / Business card / Showroom, the photo and the ONE preview of the real page,
+            which reloads when light/dark or the style is saved. Without a heroSlot the old preview button stays. */}
+        {heroSlot ? (
+          <div style={split}>{typeof heroSlot === 'function' ? heroSlot(lookKey) : heroSlot}</div>
+        ) : (
+          <div style={split}>
+            <button type="button" onClick={() => setShowStyle((v) => !v)} style={soft}>
+              {showStyle ? t("pageSite.hidePreview", { defaultValue: "Hide preview" }) : t("pageSite.showPreview", { defaultValue: "Preview your page" })}
+            </button>
+            {showStyle && slug && (
+              <div style={{ marginTop: 12 }}>
+                <PagePreviewFrame slug={slug} view="phone" passive reloadKey={lookKey} />
+                <p style={{ ...hint, marginBottom: 0 }}>{t("pageSite.previewNote", { defaultValue: "Recon shows once you have a recon car with a photo. Open your page to see it full size." })}</p>
+              </div>
+            )}
           </div>
         )}
       </div>
+      {children}
       <div style={card}>
         <p style={h}>{t("pageSite.sectionsOnYourPage")}</p>
         <p style={hint}>{t("pageSite.theOrderBuyersScrollThrough")}</p>
@@ -185,8 +221,8 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
           })}
         </div>
         <p role="status" style={{ margin: '10px 0 0', minHeight: 18, fontSize: 12.5, fontWeight: 600,
-          color: layoutMsg?.kind === 'bad' ? (PD.danger || '#f87171') : layoutMsg?.kind === 'ok' ? (PD.up || '#86efac') : PD.textMuted }}>
-          {layoutMsg ? layoutMsg.text : t("pageSite.changesHereSaveAsYou")}
+          color: secMsg?.kind === 'bad' ? (PD.danger || '#f87171') : secMsg?.kind === 'ok' ? (PD.up || '#86efac') : PD.textMuted }}>
+          {secMsg ? secMsg.text : t("pageSite.changesHereSaveAsYou")}
         </p>
       </div>
 
