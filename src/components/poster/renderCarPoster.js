@@ -22,9 +22,12 @@ import { cutoutBounds, placeCar, drawCarShadow } from '../studio/backdrops';
 const FAMILY = "'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
 const DISPLAY = "'Bebas Neue', 'Outfit', Impact, sans-serif";
 const SLANT = 0.16;
+// The 2 in 1 / 3 in 1 poster is set in Inter, title included (owner, 2026-12-19: "follow the
+// ad", the v4 ad's app-combo frames). Loaded only when a combo poster is drawn.
+const COMBO_FAMILY = "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
 
-function kit(ctx) {
-  const setFont = (size, weight, family) => { ctx.font = `${weight} ${size}px ${family || FAMILY}`; };
+function kit(ctx, base = FAMILY) {
+  const setFont = (size, weight, family) => { ctx.font = `${weight} ${size}px ${family || base}`; };
   const spacingOn = (px) => { if ('letterSpacing' in ctx) ctx.letterSpacing = `${px}px`; };
   const measure = (str, size, weight = 400, family, spacing = 0) => {
     setFont(size, weight, family); spacingOn(spacing);
@@ -429,8 +432,8 @@ function comboPlate(ctx, k, { x, y, w, h, item, pal, c, n, withRebate }) {
   const textH = COMBO_TEXT_H(withRebate);
   let ty = y + Math.max(24, (h - textH) / 2);
 
-  const nm = k.fit(item.name.toUpperCase(), inner, n === 3 ? 38 : 46, 400, 24, DISPLAY);
-  k.text(nm.str, tx, ty + 40, { size: nm.size, weight: 400, family: DISPLAY, slant: SLANT });
+  const nm = k.fit(item.name.toUpperCase(), inner, n === 3 ? 38 : 46, 400, 24, COMBO_FAMILY);
+  k.text(nm.str, tx, ty + 40, { size: nm.size, weight: 400, family: COMBO_FAMILY, slant: SLANT });
   ty += 64;
   k.text(c.cash.toUpperCase(), tx, ty + 18, { size: 17, weight: 700, color: 'rgba(255,255,255,0.55)', spacing: 3 });
   const cash = k.fit(money(item.price), inner, n === 3 ? 32 : 38, 800, 22);
@@ -439,8 +442,8 @@ function comboPlate(ctx, k, { x, y, w, h, item, pal, c, n, withRebate }) {
   if (withRebate) {
     if (item.rebate > 0) {
       const tag = `- RM ${fmtRM(item.rebate)} ${c.rebate}`.toUpperCase();
-      const tf = k.fit(tag, inner, 17, 800, 12, FAMILY, 2);
-      const tw = Math.min(inner, k.measure(tf.str, tf.size, 800, FAMILY, 2) + 24);
+      const tf = k.fit(tag, inner, 17, 800, 12, COMBO_FAMILY, 2);
+      const tw = Math.min(inner, k.measure(tf.str, tf.size, 800, COMBO_FAMILY, 2) + 24);
       k.box(tx, ty + 6, tw, 26, 6, '#ffffff');
       k.text(tf.str, tx + 12, ty + 25, { size: tf.size, weight: 800, spacing: 2, color: pal.bg });
     }
@@ -500,8 +503,8 @@ function comboRow(ctx, k, { x, y, w, h, item, pal, c, n, withRebate, photo }) {
   const sz = { name: roomy ? 50 : 40, cash: roomy ? 34 : 28, big: roomy ? 104 : 76 };
   const blockH = (roomy ? 56 : 46) + 22 + sz.cash + 18 + (withRebate ? 34 : 0) + 30 + Math.round(sz.big * 0.86) + 34;
   let ty = y + Math.max(14, (h - blockH) / 2);
-  const nm = k.fit(item.name.toUpperCase(), inner, sz.name, 400, 22, DISPLAY);
-  k.text(nm.str, tx, ty + nm.size * 0.86, { size: nm.size, weight: 400, family: DISPLAY, slant: SLANT });
+  const nm = k.fit(item.name.toUpperCase(), inner, sz.name, 400, 22, COMBO_FAMILY);
+  k.text(nm.str, tx, ty + nm.size * 0.86, { size: nm.size, weight: 400, family: COMBO_FAMILY, slant: SLANT });
   ty += roomy ? 56 : 46;
   k.text(c.cash.toUpperCase(), tx, ty + 16, { size: 15, weight: 700, color: 'rgba(255,255,255,0.55)', spacing: 3 });
   ty += 22;
@@ -511,8 +514,8 @@ function comboRow(ctx, k, { x, y, w, h, item, pal, c, n, withRebate, photo }) {
   if (withRebate) {
     if (item.rebate > 0) {
       const tag = `- RM ${fmtRM(item.rebate)} ${c.rebate}`.toUpperCase();
-      const tf = k.fit(tag, inner, 16, 800, 11, FAMILY, 2);
-      const tw = Math.min(inner, k.measure(tf.str, tf.size, 800, FAMILY, 2) + 22);
+      const tf = k.fit(tag, inner, 16, 800, 11, COMBO_FAMILY, 2);
+      const tw = Math.min(inner, k.measure(tf.str, tf.size, 800, COMBO_FAMILY, 2) + 22);
       k.box(tx, ty - 6, tw, 26, 6, '#ffffff');
       k.text(tf.str, tx + 11, ty + 13, { size: tf.size, weight: 800, spacing: 2, color: pal.bg });
     }
@@ -554,12 +557,12 @@ function drawCombo(ctx, k, o) {
   // header: brand small, model big and slanted (or "pick your car"), then the count
   if (head.brand) k.text(head.brand.toUpperCase(), W / 2, 64, { size: 24, weight: 700, color: 'rgba(255,255,255,0.75)', align: 'center', spacing: 10 });
   const title = (head.title || (head.brand ? '' : c.comboTitle)).toUpperCase() || c.comboTitle;
-  const t = k.fit(title, 940, 136, 400, 60, DISPLAY);
-  k.text(t.str, W / 2, 178, { size: t.size, weight: 400, family: DISPLAY, align: 'center', slant: SLANT });
+  const t = k.fit(title, 940, 136, 400, 60, COMBO_FAMILY);
+  k.text(t.str, W / 2, 178, { size: t.size, weight: 400, family: COMBO_FAMILY, align: 'center', slant: SLANT });
   const kick = [mode === 'variants' ? c.comboVariants(n) : c.comboCars(n), c.kicker];
   {
     const size = 22, sp = 6, gap = 20, dot = 9;
-    const ws = kick.map((p) => k.measure(p, size, 700, FAMILY, sp));
+    const ws = kick.map((p) => k.measure(p, size, 700, COMBO_FAMILY, sp));
     let x = (W - (ws[0] + ws[1] + gap * 2 + dot)) / 2;
     k.text(kick[0], x, 230, { size, weight: 800, spacing: sp, color: pal.accent });
     x += ws[0];
@@ -583,18 +586,38 @@ function drawCombo(ctx, k, o) {
   sellerBar(ctx, k, { y: H - 86, h: 86, W, P: 36, seller, copy: c, pageUrl, accent: pal.accent, avatarImg });
 }
 
+// Inter for the combo poster: its Google Fonts sheet is added once (fonts.googleapis.com is
+// already allowed by the CSP for Outfit), then each weight is waited for, never longer than 3s.
+let comboFontsReady = null;
+function ensureComboFonts() {
+  if (!comboFontsReady) {
+    if (typeof document === 'undefined' || !document.fonts) return (comboFontsReady = Promise.resolve());
+    // fonts.load() before the sheet's @font-face rules exist finds nothing, so wait for the sheet
+    const sheet = new Promise((resolve) => {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet'; l.dataset.comboFont = '1';
+      l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap';
+      l.onload = resolve; l.onerror = resolve;
+      document.head.appendChild(l);
+    });
+    const loads = sheet.then(() => Promise.all(['400', '500', '600', '700', '800'].map((w) => document.fonts.load(`${w} 40px Inter`))));
+    comboFontsReady = Promise.race([loads, new Promise((r) => setTimeout(r, 3000))]).catch(() => {});
+  }
+  return comboFontsReady;
+}
+
 // opts: { mode: 'variants'|'cars', slots, head, numbers, palette, seller, lang, pageUrl,
 //         cutout (variants: the card photo's cut-out), cutouts ({ url: Image }, cars), preview, dpr }
 export async function renderComboPoster(canvas, opts) {
   const c = POSTER_COPY[opts.lang] || POSTER_COPY.ms;
   if (!opts.numbers?.ok) throw new Error('combo_numbers');
   const urls = opts.mode === 'variants' ? [opts.slots?.[0]?.photo || null] : (opts.slots || []).map((s) => s.photo || null);
-  const [, avatarImg, ...imgs] = await Promise.all([ensureFonts(), cachedImage(opts.seller?.avatar_url || null), ...urls.map((u) => cachedImage(u))]);
+  const [, avatarImg, ...imgs] = await Promise.all([ensureComboFonts(), cachedImage(opts.seller?.avatar_url || null), ...urls.map((u) => cachedImage(u))]);
   const { dpr = 1 } = opts;
   canvas.width = COMBO_W * dpr; canvas.height = COMBO_H * dpr;
   const ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const k = kit(ctx);
+  const k = kit(ctx, COMBO_FAMILY);
   const o = {
     ...opts, c, avatarImg,
     heroImg: opts.mode === 'variants' ? imgs[0] : null,
