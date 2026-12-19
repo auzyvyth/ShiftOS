@@ -3465,7 +3465,13 @@
     "topNoCars": "No recon or used car with a photo yet. Your first one shows here.",
     "topNoneTicked": "Nothing ticked, so every car shows. A top with no photo would hide the Recon look.",
     "topOverCap": "The first {{n}} ticked show, in your car numbers (#). Change the numbers in Live > Arrange.",
-    "topOrder": "They show in your car numbers (#). Change the numbers in Live > Arrange."
+    "topOrder": "They show in your car numbers (#). Change the numbers in Live > Arrange.",
+    "lookSection": {
+      "title": "How your page looks",
+      "hint": "Light or dark, your colour, the page style and the top of your page, all in one place.",
+      "theme": "Light or dark",
+      "saved": "Saved. Your page shows this now."
+    }
   },
   "avatarCrop": {
     "title": "Adjust your photo",
@@ -3511,7 +3517,16 @@
     "layoutHint": "The card uses your round profile photo{{avatarNote}}. On top, one brand's cars turn on a ring, three on show at a time. Only cars with a cut-out photo (no background) can go on it: Remove BG in Drevo Studio makes one. With none, the band shows your cover photo{{coverNote}}.",
     "avatarNote": " (you have none yet, so this photo is used)",
     "coverNote": " (none yet, so a dark band in your page colour is used)",
-    "downloadHint": "First time only: your phone downloads the cut-out tool ({{mb}} MB). Use Wi-Fi."
+    "downloadHint": "First time only: your phone downloads the cut-out tool ({{mb}} MB). Use Wi-Fi.",
+    "topOfPage": "Top of your page",
+    "layoutStage": "Big photo",
+    "layoutStageHint": "You on the dark band, a car in front",
+    "layoutCard": "Business card",
+    "layoutCardHint": "Your cars spin on top, round photo",
+    "layoutShowroom": "Showroom",
+    "layoutShowroomHint": "One of your cars big, its price and facts",
+    "viewPhone": "Phone",
+    "viewDesktop": "Desktop"
   },
   "addons": {
     "nameAndSellingPriceAre": "Name and selling price are required",

@@ -6312,19 +6312,30 @@ export default function SalesmanPremium() {
  </div>
  </div>
  </div>
- {/* PAGE-HERO: the big photo at the top of the public page (cut out on the phone). */}
- <HeroPhotoCard userId={userId} accent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).accent} onAccent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).on} />
+ {/* LOOK-1 (owner, 2026-12-19: "merge everything, keep it in one place"): light/dark, the page colour, the page
+     style and the top of the page (Big photo / Business card / Showroom) are ONE card, the first thing PageSiteCard
+     draws. They were four cards spread up and down this tab. The colour and the top block save as they did
+     (brand_color on tap; hero_url on "Save changes"); PageSiteCard keeps light/dark and style (page_site). */}
+ {(() => {
+ const pal = pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT);
+ return (
+ <PageSiteCard userId={userId} slug={profile?.slug} accent={pal.accent} onAccent={pal.on}
+ colorSlot={(
+ <>
+ <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: PD.text }}>{t("salesmanPremium.settings.pageColor.title", { defaultValue: "Page colour" })}</p>
+ <p style={{ ...hint, margin: "4px 0 8px" }}>{t("salesmanPremium.settings.pageColor.hint", { defaultValue: "Pick any colour. Your buttons, picked options and calculator follow it; lighter and darker shades and the text colour are worked out for you." })}</p>
+ <PageColorPicker value={chosenPageColor(profile)} saving={pageColorSaving} onSave={savePageColor} />
+ </>
+ )}
+ heroSlot={(reloadKey) => (
+ <HeroPhotoCard bare reloadKey={`${reloadKey}|${chosenPageColor(profile) || ""}`} userId={userId} accent={pal.accent} onAccent={pal.on} />
+ )}
+ >
  {/* PHOTO-MARK 2: the seller's logo top left on each car's first photo (car page + shares). Own query and save. */}
  <PhotoLogoCard userId={userId} samplePhoto={(myListings || []).find((l) => l?.images?.[0] && !l.is_model_card)?.images?.[0]} />
- {/* PAGE-COLOR: the page's ONE colour (buttons, picked chips, calculator, booking pass); shades and
-     the text colour on it are worked out (pageAccent.js pagePalette). The DB default gold = "not chosen". */}
- <div style={card}>
- <label style={lbl}>{t("salesmanPremium.settings.pageColor.title", { defaultValue: "Page colour" })}</label>
- <PageColorPicker value={chosenPageColor(profile)} saving={pageColorSaving} onSave={savePageColor} />
- <p style={hint}>{t("salesmanPremium.settings.pageColor.hint", { defaultValue: "Pick any colour. Your buttons, picked options and calculator follow it; lighter and darker shades and the text colour are worked out for you." })}</p>
- </div>
- {/* PAGE-SITE 2: promos, delivery towns and section order on the public page. */}
- <PageSiteCard userId={userId} slug={profile?.slug} accent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).accent} onAccent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).on} />
+ </PageSiteCard>
+ );
+ })()}
  {/* Live Google result preview — reads the unsaved form, so the effect of
  a name or bio edit shows before saving. Same code as api/og.js. It also
  shows the page link (… › s › slug), which is why the read-only "Username"
