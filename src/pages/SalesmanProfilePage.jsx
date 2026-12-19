@@ -1540,6 +1540,22 @@ export default function SalesmanProfilePage() {
       mapLocationStr && { id: 'find', span: reconOn ? 'full' : 'half', node: <React.Fragment key="find">{mapSec}</React.Fragment> },
     ] : []).filter(Boolean),
   ];
+  // PROFILE-FULL (owner, 2026-12-19: "everything below the listings ... we need to move that into the TikTok layout"):
+  // the Profile style keeps its own header and photo grid, and under the grid it gets the same sections the Standard
+  // page has under its cars (models, promos, delivery, book, calculator, handover, steps, faq, then about, why, track,
+  // find), in the seller's order. The Recon filter (reconIds) is NOT applied here: an advisor on Profile needs them.
+  const profileItems = profileOn && pro ? [
+    ...siteIds.filter((id) => id !== 'cars').map((id) => ({ id, span: SECTION_SPAN[id], node: siteNodes[id] })),
+    aboutSec && { id: 'about', span: 'full', node: <React.Fragment key="about">{aboutSec}</React.Fragment> },
+    whySec && { id: 'why', span: 'full', node: <React.Fragment key="why">{whySec}</React.Fragment> },
+    { id: 'track', span: 'full', node: <React.Fragment key="track">{trackSec}</React.Fragment> },
+    mapLocationStr && { id: 'find', span: 'full', node: <React.Fragment key="find">{mapSec}</React.Fragment> },
+  ].filter((x) => x && x.node) : [];
+  const profileBody = profileItems.length > 0 ? (
+    <>
+      {profileItems.map((x) => <div key={x.id} className="ps-row">{x.node}</div>)}
+    </>
+  ) : null;
   const siteBody = (
     <>
       {flowRows(flowItems).map((row) => (
@@ -1961,6 +1977,10 @@ export default function SalesmanProfilePage() {
         .ap-spec svg { flex-shrink: 0; width: 26px; height: 26px; padding: 5px; border-radius: 50%; color: #fff; background: var(--ap-a); }
         .ap-terms--pro { margin-top: 0; padding: 18px 20px; border-top: none; }
         @media (min-width: 1800px) { .ap-shell { max-width: 1640px; } }
+        /* PROFILE-FULL (owner, 2026-12-19: "it is not used the full space"): the Profile style runs edge to edge on a
+           phone; its own blocks set their inner padding (ProfileLayout CSS). */
+        .ap-shell.ap-shell--pf { padding-left: 0; padding-right: 0; }
+        .ap-shell--pf .ap-safe, .ap-shell--pf .ap-foot { padding-left: 16px; padding-right: 16px; }
         @media (min-width: 1024px) {
           .ap-cover { height: 220px; }
           .ap--pro .ap-cover { height: 300px; }
@@ -2001,7 +2021,7 @@ export default function SalesmanProfilePage() {
         {/* No site header (owner, 2026-10-03): just a back button on the cover.
             The page is the agent's own; Drevo is credited in the footer. */}
 
-        <div className="ap-shell">
+        <div className={`ap-shell${profileOn && pro ? ' ap-shell--pf' : ''}`}>
           {/* Cover: the agent's own photo, else the sky-to-sand fallback with the
               marketplace's warm wave bands (colour lives here and nowhere else). */}
           {pro && C.SiteStyle && <C.SiteStyle />}
@@ -2015,6 +2035,7 @@ export default function SalesmanProfilePage() {
               claim={reconCars.length > 0 ? rcCopy.heroClaim(firstName) : null} loading={loading && listings.length === 0}
               listSec={<>{carsSec}</>} calcSec={calcOk ? calcSec : null} soldSec={trackSec}
               aboutSec={<>{aboutSec}{whySec}{siteIds.includes('handover') && siteNodes.handover}{siteIds.includes('faq') && siteNodes.faq}{mapLocationStr && mapSec}</>}
+              allBody={profileBody}
             />
           )}
           {profileOn && pro ? null : pro ? heroPro : <div className="ap-cover">
