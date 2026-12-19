@@ -53,6 +53,7 @@ import PremiumLookNews from "../components/news/PremiumLookNews";
 import { seedBrandCards } from "../utils/seedBrandCards";
 import MotionPosterNews from "../components/news/MotionPosterNews";
 import LoanCheckNews from "../components/news/LoanCheckNews";
+import FirstLoginWelcome from "../components/onboarding/FirstLoginWelcome";
 import { expiredPractice, practiceStageAfterSend } from "../utils/loanCheckNews";
 import MotionPosterGuide from "../components/news/MotionPosterGuide";
 import HeroPhotoCard from "../components/premium/HeroPhotoCard";
@@ -574,6 +575,8 @@ export default function SalesmanPremium() {
  const [staleLeads, setStaleLeads] = useState([]);
  // "reward the comeback" greeting + Monthly Goal card (ported from Lite)
  const [isReturning, setIsReturning] = useState(false);
+ // FIRST-LOGIN (2026-12-19): the one welcome card that leads with the loan check, in place of the auto tour.
+ const [firstWelcome, setFirstWelcome] = useState(false);
  const [goal, setGoal] = useState({ target: 0, focusCarId: null });
  const [goalEditing, setGoalEditing] = useState(false);
  const [goalDraft, setGoalDraft] = useState(0);
@@ -1079,7 +1082,7 @@ export default function SalesmanPremium() {
  testDriveConfirm || broadcastCar || aiCaptionCar ||
  confirmBookingApt || sellerBookingLead || mobileNavOpen ||
  drawerLeadId || linkCarLeadId || variantPick || logoutConfirmOpen || followUpModalLead ||
- deleteConfirmOpen
+ deleteConfirmOpen || firstWelcome
  );
  useEffect(() => {
  document.body.style.overflow = anyOverlayOpen? "hidden" : "";
@@ -1504,7 +1507,9 @@ export default function SalesmanPremium() {
  !tourSeenThisSession(uid)
  ) {
  tourAutoStarted.current = true;
- startTour();
+ // FIRST-LOGIN: a welcome card that leads with the loan check, not the 12-step tour. The tour
+ // runs only when the seller asks for it (the card's second button, or Settings > replay).
+ setFirstWelcome(true);
  }
 
  // "Reward the comeback" — a 3+ day gap since the last visit greets the
@@ -7516,6 +7521,8 @@ export default function SalesmanPremium() {
  useEffect(() => {
  if (!showAssistant || loading || !userId || !profile || tourStep !== null || activeTab !== "dashboard") return;
  if (!profile.onboarding_tour_done && !tourSeenThisSession(userId)) return;
+ // FIRST-LOGIN: never in the session the account was made in (the tester got it right after the tour).
+ if (tourSeenThisSession(userId)) return;
  if (profile.starter_tasks?.intro_assistant || introSeenThisSession(userId, "assistant")) return;
   if (introBlocked || newsOpen || dashNewsWaiting || assistantOpen) return;
  const timer = setInterval(() => {
@@ -8382,6 +8389,13 @@ export default function SalesmanPremium() {
  </Suspense>
  )}
  {renderTour()}
+ {firstWelcome && (
+ <FirstLoginWelcome
+ onLoanCheck={() => { setFirstWelcome(false); markMainTourSeen(); markIntroSeen("loans"); switchTab("loans"); openLoanCheck(null); }}
+ onTour={() => { setFirstWelcome(false); startTour(); }}
+ onLater={() => { setFirstWelcome(false); markMainTourSeen(); }}
+ />
+ )}
  {renderFirstSale()}
  {/* NEWS-1: the once-only "Premium has a new look" pop-up. */}
  {/* One at a time, each on its own tab (owner, 2026-12-03): the new look waits for the Dashboard, the

@@ -7519,5 +7519,16 @@
       "w": "The page title is the big blue line on Google. Drevo builds it from your name, business, social media name and city. It is now {{len}} characters and Google keeps about {{max}}, so the end is cut off: {{title}}",
       "d": "The easiest fix is a shorter City, e.g. Kuala Lumpur instead of Wilayah Persekutuan Kuala Lumpur."
     }
+  },
+  "firstLogin": {
+    "eyebrow": "Welcome to Drevo",
+    "title": "Check if your buyer gets the loan, in 1 minute.",
+    "body": "No car needed yet. Three short steps: credit record, income and the car price.",
+    "point1": "The monthly instalment for that car",
+    "point2": "How much of the salary it takes (DSR)",
+    "point3": "What to fix before applying at the bank",
+    "tryLoan": "Try a loan check",
+    "tour": "Show me the menu first",
+    "later": "Later"
   }
 }
