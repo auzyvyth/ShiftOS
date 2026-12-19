@@ -107,6 +107,7 @@ const GuidesPage         = lazy(() => import("./pages/GuidesPage"));
 const WaitlistPage       = lazy(() => import("./pages/WaitlistPage"));
 const TermsPage          = lazy(() => import("./pages/TermsPage"));
 const PrivacyPage        = lazy(() => import("./pages/PrivacyPage"));
+const DeleteAccountPage  = lazy(() => import("./pages/DeleteAccountPage"));
 const DealPage           = lazy(() => import("./pages/DealPage"));
 const StyleGuidePage     = lazy(() => import("./pages/StyleGuidePage"));
 const ArticlesIndexPage  = lazy(() => import("./pages/ArticlesIndexPage"));
@@ -353,6 +354,8 @@ function App() {
           <Route path="/sensus-ai" element={<SensusAiPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
+          {/* Public deletion request page for the Play Store listing (READY-6). */}
+          <Route path="/delete-account" element={<DeleteAccountPage />} />
           <Route path="/deal/:token" element={<DealPage />} />
 
           {/* Dealer slug catch-all */}

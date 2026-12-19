@@ -294,7 +294,9 @@ Rules must be re-checked on Apple / Google / Meta / TikTok pages before building
 - [ ] READY-4 Apple 4.2 (more than a website): no native feature plugins found. See MOBILE-8, MOBILE-10.
 - [ ] READY-5 Store setup: icon + splash (MOBILE-11), final app name + app ID (still ShiftOS /
   `my.xdrive.shiftos`), MOBILE-5.
-- [ ] READY-6 Public web page to request account + data deletion (Google Play). No dedicated route found.
+- [ ] READY-6 Public web page to request account + data deletion (Google Play). PAGE BUILT 2026-12-18 on
+  branch `claude/account-deletion-page`: `/delete-account` (DeleteAccountPage.jsx, EN + BM, linked from /privacy).
+  Owner to confirm legal@drevo.my is read and that deleting ends a paid plan. Was: no dedicated route found.
   In-app deletion exists (buyer, Lite, Premium, eligible dealers); not tested, purge not tested.
 - [ ] READY-7 Privacy: it names the operator as "sole proprietor" but SSM was noted as not registered.
   Confirm. Confirm `legal@xdrive.my` receives mail, or move to a drevo.my address.

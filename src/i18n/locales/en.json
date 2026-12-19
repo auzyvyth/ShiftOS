@@ -7463,7 +7463,14 @@
     "back": "Back",
     "dealBadge": "Deal",
     "cardGifts": "Gifts",
-    "doneShort": "Buyers can find your offers on Drevo Deals."
+    "doneShort": "Buyers can find your offers on Drevo Deals.",
+    "kicker": "Today's deal",
+    "dailySub": "Buyers on Drevo Deals see the offer for each model. A model with no offer doesn't show up.",
+    "save": "Save offer",
+    "noPromo": "No promo for this model this month",
+    "noPromoToast": "Okay. Another model tomorrow.",
+    "oneToday": "Just this one model today. It takes about 20 seconds.",
+    "doneDaily": "Buyers can now find it on Drevo Deals. Another model tomorrow."
   },
   "seo2": {
     "h": "Get found on Google",
