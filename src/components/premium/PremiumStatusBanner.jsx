@@ -96,7 +96,10 @@ const renewNoKey = (id, end) => `xd_renew_no_${id}_${end.toISOString().slice(0, 
 function readLS(k) { try { return localStorage.getItem(k); } catch { return null; } }
 function writeLS(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } }
 
-export function PremiumDueBanner({ profile, listings }) {
+// blocked / onPendingChange / onSheetChange (FIRST-LOGIN, 2026-12-19): the sheet used to open
+// on top of the brand deals pop-up at login. It now waits while another pop-up or tour is
+// up, tells the page when it wants to open so the others hold back, and says when it is open.
+export function PremiumDueBanner({ profile, listings, blocked = false, onPendingChange, onSheetChange }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const [sheet, setSheet] = useState(false);
@@ -106,14 +109,20 @@ export function PremiumDueBanner({ profile, listings }) {
   const soon = !!end && left > 0 && left <= 3 * DAY;
   const trial = onFreeTrial(profile, end);
 
+  const wants = soon && !!profile?.id && !readLS(renewNoKey(profile.id, end))
+    && readLS(renewSeenKey(profile.id)) !== todayKey();
+
   useEffect(() => {
-    if (!soon || !profile?.id) return;
-    if (readLS(renewNoKey(profile.id, end))) return;
-    if (readLS(renewSeenKey(profile.id)) === todayKey()) return;
+    if (!wants || blocked) return;
     writeLS(renewSeenKey(profile.id), todayKey());
     setSheet(true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [soon, profile?.id, end?.getTime()]);
+  }, [wants, blocked]);
+
+  const sheetUp = soon && sheet;
+  useEffect(() => { onPendingChange?.(wants && !sheet); }, [wants, sheet, onPendingChange]);
+  useEffect(() => { onSheetChange?.(sheetUp); }, [sheetUp, onSheetChange]);
+  useEffect(() => () => { onPendingChange?.(false); onSheetChange?.(false); }, [onPendingChange, onSheetChange]);
 
   if (!end) return null;
   if (left <= 0 || left > 7 * DAY) return null;

@@ -824,6 +824,13 @@ export default function SalesmanPremium() {
  const [offerWizPending, setOfferWizPending] = useState(false);
  // Loan check or brand deals showed on this visit: the lesser Dashboard pop-ups (the new look) wait for another visit.
  const [bigNewsThisVisit, setBigNewsThisVisit] = useState(false);
+ // FIRST-LOGIN (2026-12-19): the renewal sheet (last 3 days of a plan, once a day) goes before
+ // the dashboard pop-ups and takes the visit's one big pop-up, so it never opens on top of
+ // brand deals. renewPending: it wants to open; renewOpen: it is on screen.
+ const [renewPending, setRenewPending] = useState(false);
+ const [renewOpen, setRenewOpen] = useState(false);
+ const [renewShown, setRenewShown] = useState(false);
+ useEffect(() => { if (renewOpen) setRenewShown(true); }, [renewOpen]);
  // NEWS-4: the Loan check link pop-up + walkthrough, and its practice lead.
  const [loanNewsOpen, setLoanNewsOpen] = useState(false);
  const [practiceLeadId, setPracticeLeadId] = useState(null);
@@ -7133,7 +7140,9 @@ export default function SalesmanPremium() {
   // Loan check opens only once the welcome tour is done: before that it holds nothing back.
  const loanFirst = loanNewsPending && !!profile?.onboarding_tour_done;
  const dashNewsWaiting = loanFirst || offerWizPending;
- useEffect(() => { if (loanNewsOpen || offerWizOpen) setBigNewsThisVisit(true); }, [loanNewsOpen, offerWizOpen]);
+ useEffect(() => { if (loanNewsOpen || offerWizOpen || renewOpen) setBigNewsThisVisit(true); }, [loanNewsOpen, offerWizOpen, renewOpen]);
+ // The renewal sheet holds the loan check and brand deals back while it waits, is open, or showed this visit.
+ const renewHold = renewPending || renewOpen || renewShown;
 
  // NEWS-4: the practice lead is the seller themselves (own name + number) on
  // one of their used cars; it is deleted with its check when the walkthrough ends.
@@ -8134,7 +8143,9 @@ export default function SalesmanPremium() {
  />}
  {/* Paid-through date, from 7 days out. Dashboard only, one line, closes
      until tomorrow (owner: "make it not annoying"). */}
- {activeTab === "dashboard" && !isLinked && <PremiumDueBanner profile={profile} listings={myListings} />}
+ {activeTab === "dashboard" && !isLinked && <PremiumDueBanner profile={profile} listings={myListings}
+  onPendingChange={setRenewPending} onSheetChange={setRenewOpen}
+  blocked={tourStep !== null || introBlocked || loanNewsOpen || offerWizOpen || lookNewsOpen || posterNewsOpen || !!firstSale} />}
 
  {activeTab === "dashboard" && (
  <Suspense fallback={<TabLoadingFallback />}>
@@ -8427,7 +8438,7 @@ export default function SalesmanPremium() {
   onOpenChange={setLoanNewsOpen} onPendingChange={setLoanNewsPending} onPracticeLead={setPracticeLeadId} onPracticeSent={onPracticeSent}
  createPracticeLead={createPracticeLead}
  openLead={(id) => { switchTab("leads"); setDrawerLeadId(id); }} goLeads={() => switchTab("leads")}
-  blocked={tourStep !== null || !profile?.onboarding_tour_done || activeTab !== "dashboard" || introBlocked || lookNewsOpen || posterNewsOpen || offerWizOpen || !!firstSale} />
+  blocked={tourStep !== null || !profile?.onboarding_tour_done || activeTab !== "dashboard" || introBlocked || lookNewsOpen || posterNewsOpen || offerWizOpen || !!firstSale || renewHold} />
  {posterGuide && activeTab === "listings" && <MotionPosterGuide onClose={() => setPosterGuide(false)} />}
 
  {/* ── Log out confirm ── all three logout buttons (mobile nav drawer,
@@ -9173,7 +9184,7 @@ export default function SalesmanPremium() {
  offered), never in the same moment, and before the other Dashboard news. */}
  <OfferWizard userId={profile?.id} listings={myListings} onOpenChange={setOfferWizOpen} onPendingChange={setOfferWizPending}
  blocked={activeTab !== "dashboard" || anyOverlayOpen || assistantOpen || !!posterCar || !!motionCar || !!studioCar || tourStep !== null || notifOpen || mobileNavOpen || showAddForm || !!editListing || !!selectedCar || !!wonPrompt || !!shareTourCar
- || loanNewsOpen || loanFirst || lookNewsOpen || posterNewsOpen || !!firstSale} />
+ || loanNewsOpen || loanFirst || lookNewsOpen || posterNewsOpen || !!firstSale || renewHold} />
  </Suspense>
  )}
  {motionCar && (

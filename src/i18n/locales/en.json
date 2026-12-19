@@ -6828,7 +6828,8 @@
     "reason_other": "Other",
     "done": "Done",
     "keepFounder": "Actually, keep my founder price",
-    "keepPremium": "Actually, keep Premium"
+    "keepPremium": "Actually, keep Premium",
+    "close": "Close"
   },
   "listingCap": {
     "full": "{{used}} of {{cap}} cars are live. Mark one sold or hide one to add another.",

@@ -6828,7 +6828,8 @@
     "reason_other": "Lain-lain",
     "done": "Selesai",
     "keepFounder": "Eh, kekalkan harga pengasas",
-    "keepPremium": "Eh, teruskan Premium"
+    "keepPremium": "Eh, teruskan Premium",
+    "close": "Tutup"
   },
   "listingCap": {
     "full": "{{used}} daripada {{cap}} kereta sudah live. Tanda satu terjual atau sorok satu untuk tambah kereta baru ya.",
