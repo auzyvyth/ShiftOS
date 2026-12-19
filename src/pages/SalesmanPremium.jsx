@@ -9198,7 +9198,9 @@ export default function SalesmanPremium() {
  <AssistantFeed cards={assistantCards} lang={i18n.language} isMobile={isMobile}
  onAction={assistantAction}
  onUndo={(d) => saveAssistantStore(unquietCar(assistantStore, d.carId))}
- onClose={() => setAssistantOpen(false)} />
+ onClose={() => setAssistantOpen(false)}
+ noCars={myListings.length === 0}
+ onAddCar={() => { setAssistantOpen(false); switchTab("listings"); setTimeout(() => setShowAddForm(true), 100); }} />
  </Suspense>
  )}
 
