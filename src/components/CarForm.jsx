@@ -581,7 +581,9 @@ function Field({ label, required, hint, fieldKey, children }) {
 // inside (no step validation depends on them being mounted), so collapsing never
 // blocks the wizard. State lives here because renderSectionContent is a plain
 // function call, not a component (Rules of Hooks).
-function MoreDetails({ children, label = "More details (optional)", collapsible = false }) {
+function MoreDetails({ children, label: labelProp, collapsible = false }) {
+  const { t } = useTranslation();
+  const label = labelProp ?? t("carForm.moreDetailsOptional");
   // Most optional groups render inline so nothing useful hides behind a toggle.
   // Only the engine-spec group passes `collapsible` — buyers rarely need
   // bhp/cylinders/doors/seats, and a salesman's VIN decode fills them anyway,
@@ -1018,6 +1020,13 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   // 5 photos for a new listing; an edit of an older car keeps its own count.
   const minPhotos = minPhotosFor(listing ? (Array.isArray(listing.images) ? listing.images.filter(Boolean).length : 0) : null);
   const photosOk = form.images.length >= minPhotos;
+  // A standalone seller's NEW car can be saved with fewer photos as a private
+  // draft (first-login audit, 2026-12-18: a first car needed 5 photos before
+  // anything could be saved). It stays hidden from buyers until it has
+  // minPhotos; publishing it is blocked on the same count (privateCars.js).
+  const canDraft = !listing && profile?.role === "salesman" && !profile?.dealer_id;
+  const photosToContinue = canDraft ? 1 : minPhotos;
+  const savingAsDraft = canDraft && !photosOk;
 
   // ── Included services state ──────────────────────────────────────────────
   const [servicesOpen, setServicesOpen] = useState(quickMode);
@@ -1925,7 +1934,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
     };
     const invalid = (key, label, msg) => out.push({ key, label, step: s, kind: "invalid", msg });
     if (s === 1) {
-      if (!photosOk) out.push({ key: "photos", label: photosMissingLabel(form.images.length, minPhotos), step: s, kind: "missing", msg: t("carForm.addAtLeast", { n: minPhotos }) });
+      if (form.images.length < photosToContinue) out.push({ key: "photos", label: photosMissingLabel(form.images.length, photosToContinue), step: s, kind: "missing", msg: t("carForm.addAtLeast", { n: photosToContinue }) });
     }
     if (s === 2) {
       if (!intakeDone) {
@@ -2086,7 +2095,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       flagProblems(blocking);
       return;
     }
-    if (!photosOk) {
+    if (!photosOk && !savingAsDraft) {
       toast.error(t("carForm.addAtLeast", { n: minPhotos }));
       return;
     }
@@ -2276,7 +2285,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
           return;
         }
         const canPrivate = profile?.role === "salesman" && !profile?.dealer_id;
-        const publishStatus = keepPrivate && canPrivate ? "private" : needsApproval ? "pending_approval" : "available";
+        const publishStatus = (keepPrivate || savingAsDraft) && canPrivate ? "private" : needsApproval ? "pending_approval" : "available";
         let savedListing;
         if (draftId) {
           const { data, error } = await supabase
@@ -3690,7 +3699,8 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
               <Camera className="w-10 h-10 text-gray-400 group-hover:text-red-500 mx-auto mb-3 transition-colors" />
               <p className="text-gray-900 font-medium mb-1">{t("carForm.choosePhotos")}</p>
               <p className="text-gray-500 text-sm">{t("carForm.atLeast")} {minPhotos}{t("carForm.upTo30ImagesJpg")}</p>
-              <p className="text-blue-400 text-xs mt-2 font-medium">{form.images.length}/30 selected</p>
+              <p className="text-blue-400 text-xs mt-2 font-medium">{t("carForm.photosPicked", { count: form.images.length })}</p>
+              {canDraft && <p className="text-gray-500 text-xs mt-1">{t("carForm.oneIsEnoughForDraft")}</p>}
             </label>
           ) : (
             <div className="flex justify-end">
@@ -3793,7 +3803,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
           <div className="space-y-1">
             <label className="text-sm text-gray-600">
               {t("carForm.walkthroughVideo")}{" "}
-              <span className="text-gray-400">(optional)</span>
+              <span className="text-gray-400">{t("carForm.optionalTag")}</span>
             </label>
             <input
               type="url"
@@ -4558,7 +4568,13 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       </div>
 
       {/* Keep it private (PRIVATE-1): new car, standalone seller, last step only */}
-      {!listing && isSalesman && !profile?.dealer_id && step === STEPS.length && (
+      {savingAsDraft && step === STEPS.length && (
+        <div className="mt-4 p-3 rounded-xl border border-amber-200 bg-amber-50">
+          <p className="text-sm font-semibold text-gray-900">{t("carForm.draftTitle")}</p>
+          <p className="text-xs text-gray-600 mt-0.5 leading-relaxed">{t("carForm.draftBody", { count: minPhotos - form.images.length })}</p>
+        </div>
+      )}
+      {!listing && isSalesman && !profile?.dealer_id && !savingAsDraft && step === STEPS.length && (
         <label className="flex items-start gap-3 mt-4 p-3 rounded-xl border border-gray-200 bg-white cursor-pointer">
           <input
             type="checkbox"
@@ -4576,7 +4592,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       )}
 
       {/* Listing cap warning */}
-      {capError && !keepPrivate && step === STEPS.length && (
+      {capError && !keepPrivate && !savingAsDraft && step === STEPS.length && (
         <div style={{ background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.3)', borderRadius: 10, padding: '14px 16px', marginTop: 16 }}>
           <p style={{ color: '#dc2626', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>{t("carForm.listingCapReached")}</p>
           <p style={{ color: '#6b7280', fontSize: 12, lineHeight: 1.5 }}>
@@ -4632,7 +4648,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
           >
             {t("carForm.continue")}
             {stepMissing.length > 0 && (
-              <span className="font-normal text-white/75 whitespace-nowrap">· {stepMissing.length} left</span>
+              <span className="font-normal text-white/75 whitespace-nowrap">· {t("carForm.nLeft", { count: stepMissing.length })}</span>
             )}
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -4640,13 +4656,13 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
           <button
             type="button"
             onClick={() => handleSubmit()}
-            disabled={uploading || (capError && !keepPrivate)}
+            disabled={uploading || (capError && !keepPrivate && !savingAsDraft)}
             className="flex-1 flex items-center justify-center gap-2 px-5 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {uploading ? (
               <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />{t("carForm.uploading2")}</>
             ) : (
-              <><Check className="w-4 h-4" />{listing ? t("carForm.saveChanges") : keepPrivate ? t("carForm.savePrivately") : t("carForm.publishListing")}</>
+              <><Check className="w-4 h-4" />{listing ? t("carForm.saveChanges") : savingAsDraft ? t("carForm.saveAsDraft") : keepPrivate ? t("carForm.savePrivately") : t("carForm.publishListing")}</>
             )}
           </button>
         )}

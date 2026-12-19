@@ -338,9 +338,14 @@ function getToken() {
   });
 }
 
-export default function useAuthCaptcha() {
+// `enabled` (FIRST-LOGIN-7, 2026-12-19): pass false once the page has no more
+// auth calls to make. The widget re-arms after every token and every ~5-minute
+// expiry, and each re-arm can bring Cloudflare's box back. The salesman signup
+// kept it running through the whole wizard, so one person saw the check three
+// times (account step, details, lead alerts) though only the sign-up call needed it.
+export default function useAuthCaptcha(enabled = true) {
   useEffect(() => {
-    if (!TURNSTILE_SITE_KEY) return undefined;
+    if (!TURNSTILE_SITE_KEY || !enabled) return undefined;
     if (teardownTimer) { clearTimeout(teardownTimer); teardownTimer = null; }
     consumers += 1;
     if (consumers === 1 && !host) mountWidget();
@@ -352,7 +357,7 @@ export default function useAuthCaptcha() {
         if (consumers === 0) unmountWidget();
       }, TEARDOWN_GRACE_MS);
     };
-  }, []);
+  }, [enabled]);
 
   // Module-level and therefore stable for the life of the app, so callers can
   // keep it in a useCallback dependency list without re-creating anything.

@@ -26,6 +26,20 @@ export function markNewsSeen(uid, key, currentTasks) {
   inTurn(() => markStarterTask(uid, key, currentTasks));
 }
 
+// Change starter_tasks with `fn(tasks) => nextTasks`, in the same one-at-a-time line as the stamps
+// below (each re-reads the row first). For pop-up state that must survive a new device, like the
+// brand deals pop-up's one-model-a-day record (utils/offerDaily.js). Never throws.
+export function patchStarterTasks(uid, fn) {
+  if (!uid || typeof fn !== 'function') return Promise.resolve();
+  return inTurn(async () => {
+    try {
+      const { data: row } = await supabase.from('profiles').select('starter_tasks').eq('id', uid).maybeSingle();
+      const tasks = row?.starter_tasks && typeof row.starter_tasks === 'object' ? row.starter_tasks : {};
+      await supabase.from('profiles').update({ starter_tasks: fn(tasks) }).eq('id', uid);
+    } catch { /* the device copy in the caller still holds for this visit */ }
+  });
+}
+
 // NEWS-FUNNEL (owner, 2026-12-13: "see where our pop-up falls off"). Each step a
 // seller reaches is stamped once on their own account, starter_tasks.news_log.<news>,
 // and the console reads it (Marketplace > Pop-ups, get_news_funnel). Stamps, counts

@@ -24,7 +24,9 @@ import { useTranslation } from 'react-i18next';
 
 const MB = Math.round(CUTOUT_MODEL_BYTES / 1e6);
 
-export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '#fff' }) {
+// LOOK-1 (2026-12-19): `bare` draws it without its own card, as the last part of the one "How your page looks" card
+// (PageSiteCard heroSlot); `reloadKey` reloads the preview of the real page when light/dark or the style is saved.
+export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '#fff', bare = false, reloadKey = '' }) {
   const { t } = useTranslation();
   const [saved, setSaved] = useState(undefined);      // undefined = loading, null = none
   const [notReady, setNotReady] = useState(false);    // column/function not live yet
@@ -189,22 +191,26 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
   const main = { ...btn, background: accent, color: onAccent };
 
   return (
-    <div style={{ background: PD.card, borderRadius: PD.radius.card, padding: 18 }}>
-      <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: PD.text }}>{t("heroPhoto.yourPhotoOnYourPage")}</p>
+    <div id="sp-hero-field" style={bare ? undefined : { background: PD.card, borderRadius: PD.radius.card, padding: 18 }}>
+      <p style={{ margin: 0, fontSize: bare ? 13 : 14, fontWeight: 700, color: PD.text }}>{bare ? t("heroPhoto.topOfPage", { defaultValue: "Top of your page" }) : t("heroPhoto.yourPhotoOnYourPage")}</p>
       <p style={{ margin: '4px 0 14px', fontSize: 12.5, lineHeight: 1.5, color: PD.textMuted }}>
         {t("heroPhoto.theBigPhotoOfYou")}
       </p>
 
       <p style={{ margin: '0 0 8px', fontSize: 13, fontWeight: 700, color: PD.text }}>{t("heroPhoto.layout")}</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8, marginBottom: 6 }} role="radiogroup" aria-label={t("heroPhoto.layout")}>
-        {[['stage', 'Big photo', 'You on the dark band, a car in front'], ['card', 'Business card', 'Your cars spin on top, round photo'], ['showroom', 'Showroom', 'One of your cars big, its price and facts']].map(([k, t, d]) => {
+        {[
+          ['stage', t("heroPhoto.layoutStage", { defaultValue: "Big photo" }), t("heroPhoto.layoutStageHint", { defaultValue: "You on the dark band, a car in front" })],
+          ['card', t("heroPhoto.layoutCard", { defaultValue: "Business card" }), t("heroPhoto.layoutCardHint", { defaultValue: "Your cars spin on top, round photo" })],
+          ['showroom', t("heroPhoto.layoutShowroom", { defaultValue: "Showroom" }), t("heroPhoto.layoutShowroomHint", { defaultValue: "One of your cars big, its price and facts" })],
+        ].map(([k, name, d]) => {
           const on = frame.layout === k;
           return (
             <button key={k} type="button" role="radio" aria-checked={on} onClick={() => setFrame((f) => ({ ...f, layout: k, layoutSet: true }))}
               disabled={k !== 'stage' && !saved && !preview}
               style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 12, border: 'none', fontFamily: 'inherit', cursor: 'pointer',
                 background: on ? PD.text : PD.hover, color: on ? (PD.canvas || '#0b0c0f') : PD.text, opacity: k !== 'stage' && !saved && !preview ? 0.5 : 1 }}>
-              <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>{t}</span>
+              <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>{name}</span>
               <span style={{ display: 'block', marginTop: 2, fontSize: 11.5, opacity: 0.75 }}>{d}</span>
             </button>
           );
@@ -239,7 +245,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
         );
       })()}
       <div style={{ display: 'flex', gap: 6, margin: '10px 0' }} role="group" aria-label={t("heroPhoto.preview")}>
-        {[['phone', Smartphone, 'Phone'], ['desktop', Monitor, 'Desktop']].map(([k, Icon, label]) => (
+        {[['phone', Smartphone, t("heroPhoto.viewPhone", { defaultValue: "Phone" })], ['desktop', Monitor, t("heroPhoto.viewDesktop", { defaultValue: "Desktop" })]].map(([k, Icon, label]) => (
           <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}
             style={{ ...btn, minHeight: 36, padding: '0 12px', fontSize: 12.5, background: view === k ? PD.text : PD.hover, color: view === k ? PD.canvas || '#0b0c0f' : PD.text }}>
             <Icon size={14} /> {label}
@@ -248,7 +254,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
       </div>
       <div style={{ position: 'relative' }}>
         {shown ? (
-          <PagePreviewFrame slug={slug} view={view} url={shown.url} cut={shown.cut} frame={frame} />
+          <PagePreviewFrame slug={slug} view={view} url={shown.url} cut={shown.cut} frame={frame} reloadKey={reloadKey} />
         ) : (
           <div style={{ height: 220, borderRadius: 16, background: '#0c0d10', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <button type="button" onClick={() => inputRef.current?.click()} disabled={!!busy || saved === undefined}

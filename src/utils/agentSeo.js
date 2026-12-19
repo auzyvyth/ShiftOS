@@ -119,8 +119,11 @@ export function agentSeoIssues(p) {
 // it changes, so an edit is a new URL and WhatsApp/Facebook fetch it again
 // instead of showing their cached copy. (The car count is not in it; the image
 // itself is re-made at most a day later.)
+// CARD_LOOK changes whenever the picture's DRAWING changes, so every link already shared gets the new one
+// (WhatsApp keeps a preview per exact URL for days). 2 = SHARE-STAGE: no cover shows the lead car (2026-12-19).
+const CARD_LOOK = 2;
 export function agentCardVersion(p) {
-  const key = [p?.cover_url, p?.avatar_url, p?.full_name, p?.dealership, p?.job_title, p?.city, p?.state, p?.is_verified,
+  const key = [CARD_LOOK, p?.cover_url, p?.avatar_url, p?.full_name, p?.dealership, p?.job_title, p?.city, p?.state, p?.is_verified,
     (Array.isArray(p?.specializations) ? p.specializations : []).join(",")].map((v) => String(v ?? "")).join("|");
   let h = 5381;
   for (let i = 0; i < key.length; i++) h = ((h * 33) ^ key.charCodeAt(i)) >>> 0;

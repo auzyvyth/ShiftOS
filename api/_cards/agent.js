@@ -1,6 +1,7 @@
 /* eslint-env node */
 // Link-preview picture for an agent page (/s/:slug), 1200x630 JPEG, the same
-// size for every agent: their cover as a banner across the top, then a white
+// size for every agent: their cover as a banner across the top (no cover: their
+// lead car on the showroom stage, agentStage.js), then a white
 // card like the page's: profile photo, role, name, town, and chips for the cars
 // on the page, "Verified" and their specialisations. api/og.js points og:image
 // here; the URL comes from agentShareImage() in src/utils/agentSeo.js.
@@ -18,6 +19,7 @@ import sharp from 'sharp';
 import satori from 'satori';
 import { agentName, agentLocation } from '../../src/utils/agentSeo.js';
 import { coverFocusY } from '../../src/utils/coverFocus.js';
+import { pageCars, stageBand } from './agentStage.js';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
@@ -53,19 +55,6 @@ async function sb(path, body) {
   }
 }
 
-// Cars on the page: the same three sources as api/og.js getSalesmanCars.
-async function carCount(id) {
-  const live = 'status=in.(available,reserved)';
-  const [owned, assigned, featured] = await Promise.all([
-    sb(`public_car_listings?dealer_id=eq.${id}&${live}&is_model_card=eq.false&select=id`),
-    sb(`public_car_listings?assigned_to=eq.${id}&${live}&is_model_card=eq.false&select=id`),
-    sb('rpc/get_salesman_featured_listings', { p_salesman_id: id }),
-  ]);
-  const ids = new Set([...owned, ...assigned].map((c) => c.id));
-  featured.filter((c) => ['available', 'reserved'].includes(c?.status)).forEach((c) => ids.add(c.id));
-  return ids.size;
-}
-
 async function getImage(url) {
   if (!url || !/^https:\/\//i.test(url)) return null;
   try {
@@ -79,7 +68,8 @@ async function getImage(url) {
 }
 
 const svg = (w, h, inner) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${inner}</svg>`);
-// No cover: the same sky-to-sand gradient the page paints (SalesmanProfilePage .ap-cover).
+// No cover and no cut-out car to show: the same sky-to-sand gradient the page paints (SalesmanProfilePage .ap-cover).
+// With a cut-out car, a seller with no cover gets the showroom stage instead (agentStage.js, SHARE-STAGE).
 const FALLBACK_BANNER = svg(W, BANNER, `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0.45">
   <stop offset="0" stop-color="#DCE8F2"/><stop offset="0.45" stop-color="#EEF0EA"/><stop offset="1" stop-color="#F6E3CF"/>
   </linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/>`);
@@ -88,7 +78,8 @@ const FALLBACK_BANNER = svg(W, BANNER, `<defs><linearGradient id="g" x1="0" y1="
 // cover URL, src/utils/coverFocus.js). Same rule as CSS `object-position: 50% fy%`
 // on the page, so the share picture and the page show the same slice. It used to
 // be sharp's `attention` guess, which moved the banner photo by photo.
-async function banner(cover, fy) {
+const STAGE_MS = 8000; // the stage gives up after this and the plain band is drawn
+async function banner(cover, fy, stage) {
   if (cover) {
     try {
       const img = sharp(cover).rotate();
@@ -101,7 +92,11 @@ async function banner(cover, fy) {
       const left = Math.round((sw - W) / 2);                // centred side to side
       const top = Math.round((sh - BANNER) * (fy / 100));   // the seller's height
       return await img.resize(sw, sh).extract({ left, top, width: W, height: BANNER }).png().toBuffer();
-    } catch { /* unreadable cover: the gradient */ }
+    } catch { /* unreadable cover: the stage or the gradient */ }
+  }
+  if (stage) {
+    const band = await Promise.race([stage().catch(() => null), new Promise((r) => { setTimeout(() => r(null), STAGE_MS); })]);
+    if (band) return band;
   }
   return sharp(FALLBACK_BANNER).png().toBuffer();
 }
@@ -186,12 +181,16 @@ export default async function handler(req, res) {
   if (!agent) return res.status(404).end();
 
   try {
-    const [cover, avatar, cars] = await Promise.all([getImage(agent.cover_url), getImage(agent.avatar_url), carCount(agent.id)]);
+    // The cars on the page, in its order (agentStage.js pageCars): their count is the "N cars for sale" chip,
+    // new-car model cards included, as on the page ("9 Dijual"); it used to skip model cards, so a new-car
+    // advisor showed none (owner, 2026-12-19).
+    const [cover, avatar, list] = await Promise.all([getImage(agent.cover_url), getImage(agent.avatar_url), pageCars(agent, sb)]);
     const name = plain(agentName(agent));
+    const stage = () => stageBand({ agent, listings: list, sb, fonts: FONTS, W, H: BANNER });
     const [top, disc, words] = await Promise.all([
-      banner(cover, coverFocusY(agent.cover_url)),
+      banner(cover, coverFocusY(agent.cover_url), stage),
       avatarDisc(avatar, (name[0] || '?').toUpperCase()),
-      satori(textLayer(agent, cars), { width: W, height: H, fonts: FONTS }),
+      satori(textLayer(agent, list.length), { width: W, height: H, fonts: FONTS }),
     ]);
     const out = await sharp({ create: { width: W, height: H, channels: 3, background: '#ffffff' } })
       .composite([
@@ -202,7 +201,7 @@ export default async function handler(req, res) {
       .jpeg({ quality: 84, mozjpeg: true }).toBuffer();
     res.setHeader('Content-Type', 'image/jpeg');
     // The URL carries a version of everything drawn here (agentShareImage), so a
-    // long cache is safe; the car count can lag by up to a day.
+    // long cache is safe; the car count and the lead car on the stage can lag by up to a day.
     res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=86400');
     return res.status(200).end(out);
   } catch {

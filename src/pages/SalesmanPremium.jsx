@@ -24,7 +24,7 @@ import useHandover from "../hooks/useHandover";
 import { useSellerFeedback } from "../hooks/useSellerFeedback";
 import { carNextStep, pickSilentCar } from "../utils/carCoach";
 import ShareTour from "../components/coach/ShareTour";
-import { PRIVATE_CAR_LIMIT, isPrivateLimitError, statusAfterWrite } from "../utils/privateCars";
+import { PRIVATE_CAR_LIMIT, isPrivateLimitError, statusAfterWrite, photosShortToPublish } from "../utils/privateCars";
 import { useHideOnScroll } from "../hooks/useHideOnScroll";
 import { placeTourCard } from "../utils/tourPlacement";
 import { isCovered, firstVisible } from "../utils/tourCover";
@@ -53,6 +53,7 @@ import PremiumLookNews from "../components/news/PremiumLookNews";
 import { seedBrandCards } from "../utils/seedBrandCards";
 import MotionPosterNews from "../components/news/MotionPosterNews";
 import LoanCheckNews from "../components/news/LoanCheckNews";
+import FirstLoginWelcome from "../components/onboarding/FirstLoginWelcome";
 import { expiredPractice, practiceStageAfterSend } from "../utils/loanCheckNews";
 import MotionPosterGuide from "../components/news/MotionPosterGuide";
 import HeroPhotoCard from "../components/premium/HeroPhotoCard";
@@ -574,6 +575,8 @@ export default function SalesmanPremium() {
  const [staleLeads, setStaleLeads] = useState([]);
  // "reward the comeback" greeting + Monthly Goal card (ported from Lite)
  const [isReturning, setIsReturning] = useState(false);
+ // FIRST-LOGIN (2026-12-19): the one welcome card that leads with the loan check, in place of the auto tour.
+ const [firstWelcome, setFirstWelcome] = useState(false);
  const [goal, setGoal] = useState({ target: 0, focusCarId: null });
  const [goalEditing, setGoalEditing] = useState(false);
  const [goalDraft, setGoalDraft] = useState(0);
@@ -821,6 +824,13 @@ export default function SalesmanPremium() {
  const [offerWizPending, setOfferWizPending] = useState(false);
  // Loan check or brand deals showed on this visit: the lesser Dashboard pop-ups (the new look) wait for another visit.
  const [bigNewsThisVisit, setBigNewsThisVisit] = useState(false);
+ // FIRST-LOGIN (2026-12-19): the renewal sheet (last 3 days of a plan, once a day) goes before
+ // the dashboard pop-ups and takes the visit's one big pop-up, so it never opens on top of
+ // brand deals. renewPending: it wants to open; renewOpen: it is on screen.
+ const [renewPending, setRenewPending] = useState(false);
+ const [renewOpen, setRenewOpen] = useState(false);
+ const [renewShown, setRenewShown] = useState(false);
+ useEffect(() => { if (renewOpen) setRenewShown(true); }, [renewOpen]);
  // NEWS-4: the Loan check link pop-up + walkthrough, and its practice lead.
  const [loanNewsOpen, setLoanNewsOpen] = useState(false);
  const [practiceLeadId, setPracticeLeadId] = useState(null);
@@ -1079,7 +1089,7 @@ export default function SalesmanPremium() {
  testDriveConfirm || broadcastCar || aiCaptionCar ||
  confirmBookingApt || sellerBookingLead || mobileNavOpen ||
  drawerLeadId || linkCarLeadId || variantPick || logoutConfirmOpen || followUpModalLead ||
- deleteConfirmOpen
+ deleteConfirmOpen || firstWelcome
  );
  useEffect(() => {
  document.body.style.overflow = anyOverlayOpen? "hidden" : "";
@@ -1504,7 +1514,9 @@ export default function SalesmanPremium() {
  !tourSeenThisSession(uid)
  ) {
  tourAutoStarted.current = true;
- startTour();
+ // FIRST-LOGIN: a welcome card that leads with the loan check, not the 12-step tour. The tour
+ // runs only when the seller asks for it (the card's second button, or Settings > replay).
+ setFirstWelcome(true);
  }
 
  // "Reward the comeback" — a 3+ day gap since the last visit greets the
@@ -2028,7 +2040,15 @@ export default function SalesmanPremium() {
  // work went into what is INSIDE each tab instead. The per-tab intros still
  // wait for real data before they play (TAB_INTROS). Same order as the
  // sidebar (TABS_DESKTOP), so the tour walks down the menu.
- const navTabs = ["dashboard", "listings", "chat", "leads", "enquiries", "feedback", "sold", "analytics", "loans", "outreach", "settings"];
+ // Every link the solo menu shows (TABS_DESKTOP), same conditions: the tour
+ // skipped Dealer stock and Quote, so it covered 11 of 13 (first-login audit,
+ // 2026-12-18). Linked salesmen's dealer tabs still have no step.
+ const navTabs = ["dashboard", "listings", "chat", "leads",
+ ...(!isLinked && profile?.seller_type === "broker" ? ["brokers"] : []),
+ "enquiries", "feedback", "sold", "analytics", "loans",
+ ...(showQuote ? ["quote"] : []),
+ ...(showOutreach ? ["outreach"] : []),
+ "settings"];
  const tourTabs = [null, ...navTabs];
  const tourTabsKey = tourTabs.join(",");
 
@@ -3115,6 +3135,9 @@ export default function SalesmanPremium() {
  // SOLD-1: a status-only "sold" left the sale with no customer, handover or
  // renewals. Ask who bought it; only "Sold elsewhere" comes back with direct.
  if (newStatus === "sold" && !direct && car.status !== "sold") { setSoldPickCar(car); return; }
+ // A private draft saved with fewer photos (CarForm) needs the full count before buyers see it.
+ const photosShort = photosShortToPublish(car, newStatus);
+ if (photosShort) { toast.error(t("privateCars.needPhotos", { count: photosShort })); return; }
  // LINKED-PREMIUM: the dealer owns the car. A salesman sells it through a won lead
  // (above); every other status, and "Sold elsewhere", is the dealer's call. The
  // write would silently change nothing (update_listing_status checks the owner).
@@ -6289,19 +6312,30 @@ export default function SalesmanPremium() {
  </div>
  </div>
  </div>
- {/* PAGE-HERO: the big photo at the top of the public page (cut out on the phone). */}
- <HeroPhotoCard userId={userId} accent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).accent} onAccent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).on} />
+ {/* LOOK-1 (owner, 2026-12-19: "merge everything, keep it in one place"): light/dark, the page colour, the page
+     style and the top of the page (Big photo / Business card / Showroom) are ONE card, the first thing PageSiteCard
+     draws. They were four cards spread up and down this tab. The colour and the top block save as they did
+     (brand_color on tap; hero_url on "Save changes"); PageSiteCard keeps light/dark and style (page_site). */}
+ {(() => {
+ const pal = pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT);
+ return (
+ <PageSiteCard userId={userId} slug={profile?.slug} accent={pal.accent} onAccent={pal.on}
+ colorSlot={(
+ <>
+ <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: PD.text }}>{t("salesmanPremium.settings.pageColor.title", { defaultValue: "Page colour" })}</p>
+ <p style={{ ...hint, margin: "4px 0 8px" }}>{t("salesmanPremium.settings.pageColor.hint", { defaultValue: "Pick any colour. Your buttons, picked options and calculator follow it; lighter and darker shades and the text colour are worked out for you." })}</p>
+ <PageColorPicker value={chosenPageColor(profile)} saving={pageColorSaving} onSave={savePageColor} />
+ </>
+ )}
+ heroSlot={(reloadKey) => (
+ <HeroPhotoCard bare reloadKey={`${reloadKey}|${chosenPageColor(profile) || ""}`} userId={userId} accent={pal.accent} onAccent={pal.on} />
+ )}
+ >
  {/* PHOTO-MARK 2: the seller's logo top left on each car's first photo (car page + shares). Own query and save. */}
  <PhotoLogoCard userId={userId} samplePhoto={(myListings || []).find((l) => l?.images?.[0] && !l.is_model_card)?.images?.[0]} />
- {/* PAGE-COLOR: the page's ONE colour (buttons, picked chips, calculator, booking pass); shades and
-     the text colour on it are worked out (pageAccent.js pagePalette). The DB default gold = "not chosen". */}
- <div style={card}>
- <label style={lbl}>{t("salesmanPremium.settings.pageColor.title", { defaultValue: "Page colour" })}</label>
- <PageColorPicker value={chosenPageColor(profile)} saving={pageColorSaving} onSave={savePageColor} />
- <p style={hint}>{t("salesmanPremium.settings.pageColor.hint", { defaultValue: "Pick any colour. Your buttons, picked options and calculator follow it; lighter and darker shades and the text colour are worked out for you." })}</p>
- </div>
- {/* PAGE-SITE 2: promos, delivery towns and section order on the public page. */}
- <PageSiteCard userId={userId} slug={profile?.slug} accent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).accent} onAccent={pagePalette(chosenPageColor(profile) || PAGE_COLOR_DEFAULT).on} />
+ </PageSiteCard>
+ );
+ })()}
  {/* Live Google result preview — reads the unsaved form, so the effect of
  a name or bio edit shows before saving. Same code as api/og.js. It also
  shows the page link (… › s › slug), which is why the read-only "Username"
@@ -7019,6 +7053,8 @@ export default function SalesmanPremium() {
  sold: { icon: ClipboardList, title: t("salesmanPremium.tour.sold.title"), body: t("salesmanPremium.tour.sold.body") },
  analytics: { icon: TrendingUp, title: t("salesmanPremium.tour.analytics.title"), body: t("salesmanPremium.tour.analytics.body") },
  loans: { icon: Banknote, title: t("salesmanPremium.tour.loans.title"), body: t("salesmanPremium.tour.loans.body") },
+ brokers: { icon: Store, title: t("salesmanPremium.tabs.brokers"), body: t("salesmanPremium.tour.brokers.body") },
+ quote: { icon: Calculator, title: t("salesmanPremium.tabs.quote"), body: t("salesmanPremium.tour.quote.body") },
  outreach: { icon: Megaphone, title: t("salesmanPremium.tour.outreach.title"), body: t("salesmanPremium.tour.outreach.body") },
  settings: { icon: Settings, title: t("salesmanPremium.tour.settings.title"), body: t("salesmanPremium.tour.settings.body") },
  };
@@ -7115,7 +7151,9 @@ export default function SalesmanPremium() {
   // Loan check opens only once the welcome tour is done: before that it holds nothing back.
  const loanFirst = loanNewsPending && !!profile?.onboarding_tour_done;
  const dashNewsWaiting = loanFirst || offerWizPending;
- useEffect(() => { if (loanNewsOpen || offerWizOpen) setBigNewsThisVisit(true); }, [loanNewsOpen, offerWizOpen]);
+ useEffect(() => { if (loanNewsOpen || offerWizOpen || renewOpen) setBigNewsThisVisit(true); }, [loanNewsOpen, offerWizOpen, renewOpen]);
+ // The renewal sheet holds the loan check and brand deals back while it waits, is open, or showed this visit.
+ const renewHold = renewPending || renewOpen || renewShown;
 
  // NEWS-4: the practice lead is the seller themselves (own name + number) on
  // one of their used cars; it is deleted with its check when the walkthrough ends.
@@ -7516,6 +7554,8 @@ export default function SalesmanPremium() {
  useEffect(() => {
  if (!showAssistant || loading || !userId || !profile || tourStep !== null || activeTab !== "dashboard") return;
  if (!profile.onboarding_tour_done && !tourSeenThisSession(userId)) return;
+ // FIRST-LOGIN: never in the session the account was made in (the tester got it right after the tour).
+ if (tourSeenThisSession(userId)) return;
  if (profile.starter_tasks?.intro_assistant || introSeenThisSession(userId, "assistant")) return;
   if (introBlocked || newsOpen || dashNewsWaiting || assistantOpen) return;
  const timer = setInterval(() => {
@@ -8114,7 +8154,9 @@ export default function SalesmanPremium() {
  />}
  {/* Paid-through date, from 7 days out. Dashboard only, one line, closes
      until tomorrow (owner: "make it not annoying"). */}
- {activeTab === "dashboard" && !isLinked && <PremiumDueBanner profile={profile} listings={myListings} />}
+ {activeTab === "dashboard" && !isLinked && <PremiumDueBanner profile={profile} listings={myListings}
+  onPendingChange={setRenewPending} onSheetChange={setRenewOpen}
+  blocked={tourStep !== null || introBlocked || loanNewsOpen || offerWizOpen || lookNewsOpen || posterNewsOpen || !!firstSale} />}
 
  {activeTab === "dashboard" && (
  <Suspense fallback={<TabLoadingFallback />}>
@@ -8382,6 +8424,13 @@ export default function SalesmanPremium() {
  </Suspense>
  )}
  {renderTour()}
+ {firstWelcome && (
+ <FirstLoginWelcome
+ onLoanCheck={() => { setFirstWelcome(false); markMainTourSeen(); markIntroSeen("loans"); switchTab("loans"); openLoanCheck(null); }}
+ onTour={() => { setFirstWelcome(false); startTour(); }}
+ onLater={() => { setFirstWelcome(false); markMainTourSeen(); }}
+ />
+ )}
  {renderFirstSale()}
  {/* NEWS-1: the once-only "Premium has a new look" pop-up. */}
  {/* One at a time, each on its own tab (owner, 2026-12-03): the new look waits for the Dashboard, the
@@ -8400,7 +8449,7 @@ export default function SalesmanPremium() {
   onOpenChange={setLoanNewsOpen} onPendingChange={setLoanNewsPending} onPracticeLead={setPracticeLeadId} onPracticeSent={onPracticeSent}
  createPracticeLead={createPracticeLead}
  openLead={(id) => { switchTab("leads"); setDrawerLeadId(id); }} goLeads={() => switchTab("leads")}
-  blocked={tourStep !== null || !profile?.onboarding_tour_done || activeTab !== "dashboard" || introBlocked || lookNewsOpen || posterNewsOpen || offerWizOpen || !!firstSale} />
+  blocked={tourStep !== null || !profile?.onboarding_tour_done || activeTab !== "dashboard" || introBlocked || lookNewsOpen || posterNewsOpen || offerWizOpen || !!firstSale || renewHold} />
  {posterGuide && activeTab === "listings" && <MotionPosterGuide onClose={() => setPosterGuide(false)} />}
 
  {/* ── Log out confirm ── all three logout buttons (mobile nav drawer,
@@ -9146,7 +9195,7 @@ export default function SalesmanPremium() {
  offered), never in the same moment, and before the other Dashboard news. */}
  <OfferWizard userId={profile?.id} listings={myListings} onOpenChange={setOfferWizOpen} onPendingChange={setOfferWizPending}
  blocked={activeTab !== "dashboard" || anyOverlayOpen || assistantOpen || !!posterCar || !!motionCar || !!studioCar || tourStep !== null || notifOpen || mobileNavOpen || showAddForm || !!editListing || !!selectedCar || !!wonPrompt || !!shareTourCar
- || loanNewsOpen || loanFirst || lookNewsOpen || posterNewsOpen || !!firstSale} />
+ || loanNewsOpen || loanFirst || lookNewsOpen || posterNewsOpen || !!firstSale || renewHold} />
  </Suspense>
  )}
  {motionCar && (
@@ -9156,7 +9205,7 @@ export default function SalesmanPremium() {
  )}
  {posterCar && (
  <Suspense fallback={null}>
- <LoanPosterSheet theme="premium" car={posterCar} seller={profile} onClose={() => setPosterCar(null)}
+ <LoanPosterSheet theme="premium" car={posterCar} cars={myListings} seller={profile} onClose={() => setPosterCar(null)}
  onDownloaded={() => { if (tourMode === "poster") dismissTour(); }}
  bottomInset={tourMode === "poster" ? TOUR_BAR_H + 40 : 0} />
  </Suspense>
@@ -9171,7 +9220,9 @@ export default function SalesmanPremium() {
  <AssistantFeed cards={assistantCards} lang={i18n.language} isMobile={isMobile}
  onAction={assistantAction}
  onUndo={(d) => saveAssistantStore(unquietCar(assistantStore, d.carId))}
- onClose={() => setAssistantOpen(false)} />
+ onClose={() => setAssistantOpen(false)}
+ noCars={myListings.length === 0}
+ onAddCar={() => { setAssistantOpen(false); switchTab("listings"); setTimeout(() => setShowAddForm(true), 100); }} />
  </Suspense>
  )}
 

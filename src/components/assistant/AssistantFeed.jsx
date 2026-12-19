@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Car, Check } from "lucide-react";
 import { premiumDark as PD } from "../../theme/tokens";
 import { useModalHistory } from "../../hooks/useModalHistory";
 import { cdnImg } from "../../utils/img";
@@ -54,7 +54,7 @@ function Section({ title, right, children }) {
   );
 }
 
-export default function AssistantFeed({ cards, lang, isMobile, now = new Date(), onAction, onUndo, onClose }) {
+export default function AssistantFeed({ cards, lang, isMobile, now = new Date(), onAction, onUndo, onClose, noCars = false, onAddCar }) {
   const c = copyFor(lang);
   const [moreFor, setMoreFor] = useState(null);
   useModalHistory(true, onClose);
@@ -171,10 +171,16 @@ export default function AssistantFeed({ cards, lang, isMobile, now = new Date(),
         {empty && (
           <div style={{ textAlign: "center", padding: "90px 24px 60px" }}>
             <div style={{ width: 64, height: 64, borderRadius: "50%", background: PD.card, margin: "0 auto 20px", display: "flex", alignItems: "center", justifyContent: "center", color: PD.up }}>
-              <Check size={26} strokeWidth={2} />
+              {noCars ? <Car size={26} strokeWidth={2} /> : <Check size={26} strokeWidth={2} />}
             </div>
-            <h3 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: PD.text }}>{c.empty.title}</h3>
-            <p style={{ margin: "8px 0 0", fontSize: 14.5, lineHeight: 1.5, color: PD.textMuted }}>{c.empty.body}</p>
+            <h3 style={{ margin: 0, fontSize: 18, fontWeight: 600, color: PD.text }}>{noCars ? c.noCars.title : c.empty.title}</h3>
+            <p style={{ margin: "8px 0 0", fontSize: 14.5, lineHeight: 1.5, color: PD.textMuted }}>{noCars ? c.noCars.body : c.empty.body}</p>
+            {noCars && onAddCar && (
+              <button type="button" onClick={onAddCar}
+                style={{ marginTop: 20, height: 44, padding: "0 22px", borderRadius: 999, border: 0, cursor: "pointer", background: PD.accent, color: PD.onAccent, font: `600 14.5px/1 ${font}` }}>
+                {c.noCars.cta}
+              </button>
+            )}
           </div>
         )}
         {needs.length > 0 && (

@@ -148,9 +148,7 @@ const TIERS = {
 
 
 export default function SalesmanOnboarding() {
-  // AUTH-6: signUp and resend both hit captcha-guarded auth endpoints.
   const { t } = useTranslation();
-  const { getToken } = useAuthCaptcha();
   const navigate = useNavigate();
   const { tier: tierParam } = useParams();
   const PREMIUM_ENABLED = true;
@@ -163,6 +161,10 @@ export default function SalesmanOnboarding() {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
   const [userId, setUserId] = useState(null);
+  // AUTH-6: signUp and resend both hit captcha-guarded auth endpoints. Only
+  // those two need it, so the check runs until the account exists and then
+  // stops (FIRST-LOGIN-7): one human check per signup, not one per step.
+  const { getToken } = useAuthCaptcha(!userId);
   // AUTH-1: set when we drop a guest (anonymous) session on the way in, so the
   // signup form can say why they are being asked to create an account.
   const [guestNotice, setGuestNotice] = useState(false);
@@ -731,7 +733,10 @@ export default function SalesmanOnboarding() {
     </>
   );
 
-  const canSlugContinue = form.slug.length >= 3 && !slugTaken && !slugChecking && slugCheckedFor === form.slug;
+  // FIRST-LOGIN (2026-12-19): state AND area are both required here. Area used to be optional, and the
+  // dashboard's LocationGate (which needs both) then asked a brand-new seller for the place a second time.
+  const canSlugContinue = form.slug.length >= 3 && !slugTaken && !slugChecking && slugCheckedFor === form.slug
+    && !!form.state && !!String(form.city || '').trim();
 
   const cfg = TIERS[tier] || TIERS.lite;
   // A short, friendly line per step (Malay, the way sellers talk). It names where they are,
@@ -971,7 +976,7 @@ export default function SalesmanOnboarding() {
                   {MY_STATES.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
                 <label className="eo-label">
-                  {t('signup.areaLabel')} <span style={{ color: '#9ca3af', fontWeight: 500 }}>{t('signup.optional')}</span>
+                  {t('signup.areaLabel')}
                 </label>
                 <select className="eo-select" value={form.city} disabled={!form.state}
                   onChange={e => upd('city')(e.target.value)}>
