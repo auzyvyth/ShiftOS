@@ -18,6 +18,7 @@ import {
 } from '../../utils/posterStyles';
 import { renderLoanPoster, cachedImage, ensureFonts } from './renderLoanPoster';
 import { cutoutBounds, placeCar, drawCarShadow } from '../studio/backdrops';
+import { carSizeK } from '../../utils/carSize';
 
 const FAMILY = "'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
 const DISPLAY = "'Bebas Neue', 'Outfit', Impact, sans-serif";
@@ -395,9 +396,44 @@ function drawCard(ctx, k, o) {
 // on top, the chosen variants of that model under it. "cars": each car its own photo.
 // Every figure comes from comboNumbers() (utils/comboPoster.js), which uses
 // loanPosterNumbers(); nothing here does maths.
+// CAR-SIZE in the combo poster (owner, 2026-12-19: "size inconsistency"). A see-through catalogue
+// photo carries whatever empty margin its file has (framed "-fit2", the older "-fit", or never
+// framed), so drawing the file as it is made one car big and the next small. Every see-through
+// car is now cropped to its own outline and drawn by the shared rule (utils/carSize.js: same area,
+// a long car wider, a tall car narrower), tyres on the zone's floor. A photo with a background
+// still fills its box, as before.
+const SEE_THROUGH = new WeakMap();
+export function seeThrough(img) {
+  if (!img) return false;
+  if (SEE_THROUGH.has(img)) return SEE_THROUGH.get(img);
+  let clear = false;
+  try {
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = Math.max(1, Math.round((64 * ih) / iw));
+    const cx = c.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(img, 0, 0, c.width, c.height);
+    const d = cx.getImageData(0, 0, c.width, c.height).data;
+    const at = (x, y) => d[(y * c.width + x) * 4 + 3];
+    const W1 = c.width - 1, H1 = c.height - 1;
+    const pts = [[0, 0], [W1, 0], [0, H1], [W1, H1], [Math.floor(W1 / 2), 0]];
+    clear = pts.filter(([x, y]) => at(x, y) <= 16).length >= 3;
+  } catch {
+    clear = false; // a canvas that cannot be read: treat as a photo
+  }
+  SEE_THROUGH.set(img, clear);
+  return clear;
+}
+export function comboPlace(bounds, zx, zy, zw, zh) {
+  const s = Math.min((zw * carSizeK(bounds.w / bounds.h)) / bounds.w, zh / bounds.h);
+  const dw = bounds.w * s, dh = bounds.h * s, floorY = zy + zh;
+  return { sx: bounds.x, sy: bounds.y, sw: bounds.w, sh: bounds.h, dx: zx + (zw - dw) / 2, dy: floorY - dh, dw, dh, floorY };
+}
+
 function comboHero(ctx, k, { img, cut, x, y, w, h, bg, noPhoto, contain = false }) {
   if (cut) {
-    const place = placeCar({ bounds: cutoutBounds(cut), W: COMBO_W, H: COMBO_H, zone: { x: (x / COMBO_W) * 100, y: (y / COMBO_H) * 100, w: (w / COMBO_W) * 100, h: (h / COMBO_H) * 100 }, fit: { size: 1, lift: 0 } });
+    const zw = w * 0.92, zh = Math.min(h - 24, zw * 0.5);
+    const place = comboPlace(cutoutBounds(cut), x + (w - zw) / 2, y + (h - zh) / 2, zw, zh);
     drawCarShadow(ctx, place);
     ctx.save(); ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(cut, place.sx, place.sy, place.sw, place.sh, place.dx, place.dy, place.dw, place.dh);
@@ -482,7 +518,7 @@ function comboRow(ctx, k, { x, y, w, h, item, pal, c, n, withRebate, photo }) {
   if (photo?.cut) {
     // a zone about the car's own shape, centred in the row, so the car fills it
     const pad = 18, zw = pw - pad * 2, zh = Math.min(h - pad * 2, zw * 0.6), zy = y + (h - zh) / 2;
-    const place = placeCar({ bounds: cutoutBounds(photo.cut), W: COMBO_W, H: COMBO_H, zone: { x: ((x + pad) / COMBO_W) * 100, y: (zy / COMBO_H) * 100, w: (zw / COMBO_W) * 100, h: (zh / COMBO_H) * 100 }, fit: { size: 1, lift: 0 } });
+    const place = comboPlace(cutoutBounds(photo.cut), x + pad, zy, zw, zh);
     drawCarShadow(ctx, place);
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(photo.cut, place.sx, place.sy, place.sw, place.sh, place.dx, place.dy, place.dw, place.dh);
@@ -621,8 +657,8 @@ export async function renderComboPoster(canvas, opts) {
   const o = {
     ...opts, c, avatarImg,
     heroImg: opts.mode === 'variants' ? imgs[0] : null,
-    heroCut: opts.mode === 'variants' ? opts.cutout || null : null,
-    slotPhotos: opts.mode === 'cars' ? urls.map((u, i) => ({ img: imgs[i], cut: (u && opts.cutouts?.[u]) || null })) : null,
+    heroCut: opts.mode === 'variants' ? opts.cutout || (seeThrough(imgs[0]) ? imgs[0] : null) : null,
+    slotPhotos: opts.mode === 'cars' ? urls.map((u, i) => ({ img: imgs[i], cut: (u && opts.cutouts?.[u]) || (seeThrough(imgs[i]) ? imgs[i] : null) })) : null,
   };
   drawCombo(ctx, k, o);
   if (opts.preview) previewMark(ctx, k, COMBO_W, COMBO_H, c.preview);
