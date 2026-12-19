@@ -402,7 +402,7 @@ Hard rules: do NOT state, invent, change or imply any price, discount, deposit, 
             {visibleLeads.length === 0 ? (
               <div style={{ padding:'40px 16px', textAlign:'center', color:P.textSec, fontSize:13 }}>
                 {React.createElement(SEGS[segment].Icon, { size: 28, style: { marginBottom: 8, color: slim ? K.textMuted : SEGS[segment].color } })}
-                <p>No {SEGS[segment].label.toLowerCase()} leads</p>
+                <p>{t(`outreach.emptySeg.${segment}`)}</p>
               </div>
             ) : visibleLeads.map(lead => {
               const isActive = selectedId === lead.id;

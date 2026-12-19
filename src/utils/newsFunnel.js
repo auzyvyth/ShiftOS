@@ -26,18 +26,19 @@ export const NEWS_FUNNELS = {
     // Where "Skip for now" was pressed (guideStep names) in words.
         steps: { leads: 'Open Leads', practice: 'Practice lead form', pick: 'Pick a buyer', openLead: 'Open the lead', send: 'Send', answer: 'Answer as the buyer', done: 'Done screen' },
   },
-  // BRAND-DEALS-WIZARD (owner, 2026-12-16): stamped by components/offers/OfferWizard.jsx. It comes back every visit
-  // until each model card has an offer, so "Later" counts up like loan check's.
+  // BRAND-DEALS-WIZARD (owner, 2026-12-16), one model a day since BRAND-DEALS-DAILY (2026-12-19): stamped by
+  // components/offers/OfferWizard.jsx. "Later" (once a day) and "no promo" count up. `started` is only in accounts that
+  // saw the old all-models version; `finished` = the last model without an offer was answered.
   brand_deals: {
     title: 'Brand deals',
     stages: [
       { id: 'shown', label: 'Saw the pop-up', keys: ['shown'] },
-      { id: 'started', label: 'Started', keys: ['started'] },
+      { id: 'answered', label: 'Answered a model (offer or no promo)', keys: ['posted', 'no_promo'] },
       { id: 'posted', label: 'Posted an offer', keys: ['posted'] },
-      { id: 'finished', label: 'Went through every model', keys: ['finished'] },
+      { id: 'finished', label: 'Answered every model', keys: ['finished'] },
     ],
     outcome: null, // no server count: the offers themselves are on the seller's page
-    steps: { model: 'Partway through the models' },
+    steps: { model: 'Partway through the models (old version)' },
   },
 };
 
