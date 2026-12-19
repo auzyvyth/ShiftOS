@@ -45,6 +45,17 @@ function datedSolo(profile) {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+// The one free trial: start_premium_trial / create-salesman set
+// premium_trial_started_at and plan_expires_at 7 (or 30) days apart; a logged
+// payment moves the end date further out. Same test as accountState's
+// billingState "free_month". A trial seller has paid nothing, so the banner
+// must not say "dibayar" or offer "Perbaharui" (first-login audit, 2026-12-18).
+function onFreeTrial(profile, end) {
+  const started = profile?.premium_trial_started_at ? new Date(profile.premium_trial_started_at).getTime() : NaN;
+  if (!end || Number.isNaN(started)) return false;
+  return [7, 30].some((d) => Math.abs(end.getTime() - started - d * DAY) < DAY);
+}
+
 // How many of a seller's cars go hidden when Premium ends. MIRRORS the DB's
 // _apply_premium_lapse: cars that count toward the cap (not sold / archived /
 // unpublished / private, not a new-car model card), reserved first then newest;
@@ -93,6 +104,7 @@ export function PremiumDueBanner({ profile, listings }) {
   const end = datedSolo(profile);
   const left = end ? end.getTime() - Date.now() : 0;
   const soon = !!end && left > 0 && left <= 3 * DAY;
+  const trial = onFreeTrial(profile, end);
 
   useEffect(() => {
     if (!soon || !profile?.id) return;
@@ -120,12 +132,16 @@ export function PremiumDueBanner({ profile, listings }) {
         {soon && <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#dc2626", flexShrink: 0 }} />}
         <p style={textStyle}>
           {soon
-            ? t("premiumLapse.dueSoon", { count: days, date })
-            : t("premiumLapse.paidUntil", { date })}
+            ? t(trial ? "premiumLapse.trialDueSoon" : "premiumLapse.dueSoon", { count: days, date })
+            : t(trial ? "premiumLapse.trialUntil" : "premiumLapse.paidUntil", { date })}
         </p>
-        <button type="button" style={linkBtn} onClick={() => (soon ? setSheet(true) : setOpen(!open))}>
-          {open ? t("premiumLapse.hide") : t("premiumLapse.renew")}
-        </button>
+        {/* Free trial: no pay button until its last 3 days, and then it reads
+            "keep Premium", not "renew", since nothing was paid yet. */}
+        {(!trial || soon) && (
+          <button type="button" style={linkBtn} onClick={() => (soon ? setSheet(true) : setOpen(!open))}>
+            {open ? t("premiumLapse.hide") : t(trial ? "premiumLapse.keep" : "premiumLapse.renew")}
+          </button>
+        )}
         <button type="button" style={closeBtn} onClick={hide} aria-label={t("premiumLapse.close")}>
           <X size={14} />
         </button>

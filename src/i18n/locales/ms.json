@@ -3070,7 +3070,11 @@
     "endedLocked_other": "Premium anda tamat pada {{date}}. {{count}} kereta disembunyikan daripada pembeli sehingga anda memperbaharui.",
     "lockedTitle": "Dikunci",
     "lockedBody": "Disembunyikan daripada pembeli. Lite memaparkan {{cap}} kereta; perbaharui Premium untuk memaparkannya semula.",
-    "lockedCta": "Perbaharui Premium"
+    "lockedCta": "Perbaharui Premium",
+    "trialUntil": "Percubaan percuma sehingga {{date}}.",
+    "trialDueSoon_one": "Percubaan percuma tamat esok, {{date}}.",
+    "trialDueSoon_other": "Percubaan percuma tamat dalam {{count}} hari, pada {{date}}.",
+    "keep": "Teruskan Premium"
   },
   "feedback": {
     "tabs": {

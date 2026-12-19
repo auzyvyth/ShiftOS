@@ -3058,7 +3058,11 @@
     "endedLocked_other": "Your Premium ended on {{date}}. {{count}} cars are hidden from buyers until you renew.",
     "lockedTitle": "Locked",
     "lockedBody": "Hidden from buyers. Lite shows {{cap}} cars; renew Premium to bring this one back.",
-    "lockedCta": "Renew Premium"
+    "lockedCta": "Renew Premium",
+    "trialUntil": "Free trial until {{date}}.",
+    "trialDueSoon_one": "Free trial ends tomorrow, {{date}}.",
+    "trialDueSoon_other": "Free trial ends in {{count}} days, on {{date}}.",
+    "keep": "Keep Premium"
   },
   "feedback": {
     "tabs": {
