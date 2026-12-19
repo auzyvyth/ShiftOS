@@ -4,9 +4,9 @@
    file + its route in App.jsx. */
 export const ARTICLES = [
   {
-    slug: 'upcoming-cars-malaysia-2027',
-    title: 'Upcoming Cars in Malaysia 2027: New Proton and Perodua Models',
-    description: 'Every new Proton and Perodua model expected in 2027, with each date and spec labelled official, reported or rumour, and a source for every claim.',
+    slug: 'kereta-baru-malaysia-2027',
+    title: 'Kereta Baru Malaysia 2027: Model Proton dan Perodua yang Akan Datang',
+    description: 'Model baru Proton dan Perodua yang dijangka pada 2027. Setiap tarikh dan spesifikasi ditanda rasmi, dilaporkan atau khabar angin, berserta sumber.',
     category: 'Berita',
     readMins: 7,
   },

@@ -1,4 +1,4 @@
--- Drevo News newsletter signups (article /articles/upcoming-cars-malaysia-2027).
+-- Drevo News newsletter signups (article /articles/kereta-baru-malaysia-2027).
 --
 -- Nobody reads or writes the table directly: RLS on, no policies, every grant
 -- revoked from anon/authenticated. A signup goes through news_subscribe() and an

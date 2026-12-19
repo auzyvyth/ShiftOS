@@ -13,9 +13,9 @@ import { publicClient } from '../../supabaseClient';
 // imported component as nothing. Keep the article's own words outside it.
 
 const TOPICS = [
-  { key: 'all', label: 'All car news' },
-  { key: 'proton', label: 'Proton only' },
-  { key: 'perodua', label: 'Perodua only' },
+  { key: 'all', label: 'Semua berita kereta' },
+  { key: 'proton', label: 'Proton sahaja' },
+  { key: 'perodua', label: 'Perodua sahaja' },
 ];
 
 export default function NewsSignup({ source = 'article', compact = false }) {
@@ -42,9 +42,9 @@ export default function NewsSignup({ source = 'article', compact = false }) {
   if (state === 'done') {
     return (
       <div style={box} role="status">
-        <p style={{ margin: '0 0 6px', fontWeight: 700, fontSize: 16 }}>You're on the list</p>
+        <p style={{ margin: '0 0 6px', fontWeight: 700, fontSize: 16 }}>Pendaftaran berjaya</p>
         <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: muted }}>
-          We'll email you when there's real news on these cars. Every email has a link to unsubscribe.
+          Email akan dihantar bila ada berita sebenar tentang kereta-kereta ini. Setiap email ada pautan untuk berhenti langgan.
         </p>
       </div>
     );
@@ -54,14 +54,14 @@ export default function NewsSignup({ source = 'article', compact = false }) {
     <form onSubmit={submit} style={box}>
       {!compact && (
         <p style={{ margin: '0 0 4px', fontFamily: "'Bebas Neue', sans-serif", fontSize: 26, letterSpacing: '0.02em', lineHeight: 1.1 }}>
-          Don't miss the next car launch
+          Jangan terlepas pelancaran kereta seterusnya
         </p>
       )}
       <p style={{ margin: '0 0 14px', fontSize: 14, lineHeight: 1.6, color: muted }}>
-        Get Malaysian car launches, price announcements and car news by email from Drevo News.
+        Berita pelancaran kereta, pengumuman harga dan berita automotif Malaysia, terus ke email daripada Drevo News.
       </p>
 
-      <div role="radiogroup" aria-label="What to get" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+      <div role="radiogroup" aria-label="Pilih berita" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
         {TOPICS.map((t) => {
           const on = topic === t.key;
           return (
@@ -79,11 +79,11 @@ export default function NewsSignup({ source = 'article', compact = false }) {
 
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <label htmlFor={`news-email-${source}`} style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
-          Email address
+          Alamat email
         </label>
         <input id={`news-email-${source}`} type="email" required autoComplete="email" inputMode="email" maxLength={254}
           value={email} onChange={(e) => { setEmail(e.target.value); if (state === 'error') setState('idle'); }}
-          placeholder="you@email.com"
+          placeholder="nama@email.com"
           style={{
             flex: '1 1 200px', minHeight: 48, borderRadius: 10, padding: '0 14px', fontSize: 16, fontFamily: 'inherit',
             border: `1px solid ${compact ? '#d1d5db' : 'rgba(255,255,255,.2)'}`,
@@ -95,18 +95,18 @@ export default function NewsSignup({ source = 'article', compact = false }) {
             background: '#dc2626', color: '#fff', fontWeight: 700, fontSize: 15, fontFamily: 'inherit',
             opacity: state === 'sending' ? 0.7 : 1,
           }}>
-          {state === 'sending' ? 'Subscribing…' : 'Subscribe to Drevo News'}
+          {state === 'sending' ? 'Sedang melanggan…' : 'Langgan Drevo News'}
         </button>
       </div>
 
       {state === 'error' && (
         <p role="alert" style={{ margin: '10px 0 0', fontSize: 13, color: '#f87171' }}>
-          That didn't go through. Check the email address and try again in a minute.
+          Pendaftaran tidak berjaya. Semak alamat email dan cuba lagi sebentar lagi.
         </p>
       )}
       <p style={{ margin: '12px 0 0', fontSize: 12, lineHeight: 1.5, color: muted }}>
-        By subscribing you agree to get these emails. Unsubscribe any time from the link in each one.
-        See our <Link to="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>privacy policy</Link>.
+        Dengan menekan Langgan, persetujuan diberi untuk menerima email ini. Berhenti langgan bila-bila masa
+        melalui pautan dalam setiap email. Lihat <Link to="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>dasar privasi</Link> kami.
       </p>
     </form>
   );

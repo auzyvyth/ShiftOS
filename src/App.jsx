@@ -273,7 +273,7 @@ function App() {
           <Route path="/articles/harga-harrier-recon-malaysia" element={<HargaHarrierReconArticle />} />
           <Route path="/articles/akta-sewa-beli-2026-eir-pinjaman-kereta" element={<AktaSewaBeli2026Article />} />
           <Route path="/articles/car-loan-malaysia-flat-rate-vs-eir" element={<FlatRateVsEirArticle />} />
-          <Route path="/articles/upcoming-cars-malaysia-2027" element={<UpcomingCars2027Article />} />
+          <Route path="/articles/kereta-baru-malaysia-2027" element={<UpcomingCars2027Article />} />
           <Route path="/articles/cara-kira-loan-kereta-excel" element={<KiraLoanKeretaExcelArticle />} />
           <Route path="/articles/template-excel-rekod-prospek-salesman-kereta" element={<TemplateProspekSalesmanArticle />} />
           <Route path="/articles/cara-ambil-gambar-kereta-untuk-jual" element={<GambarKeretaJualanArticle />} />
