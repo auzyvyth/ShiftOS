@@ -26,7 +26,7 @@ const Ico = ({ k }) => <svg viewBox="0 0 24 24" width="22" height="22" fill="non
 
 export default function ProfileLayout({
   profile, cars, numById, refSlug, topButtons, waHref, waIcon, firstName, isVerified, handle, role, place,
-  stats, replyLabel, socials, socialIcons, claim, listSec, calcSec, soldSec, aboutSec, loading,
+  stats, replyLabel, socials, socialIcons, claim, listSec, calcSec, soldSec, aboutSec, allBody, loading,
 }) {
   const { t } = useTranslation();
   const tabs = [
@@ -104,9 +104,17 @@ export default function ProfileLayout({
             )
         )}
         {tab === 'list' && <div className="pf-sec">{listSec}</div>}
-        {calcSec && show('calc') && <div className="pf-sec">{calcSec}</div>}
-        {show('sold') && <div className="pf-sec">{soldSec}</div>}
-        {show('about') && <div className="pf-sec">{aboutSec}</div>}
+        {/* PROFILE-FULL: with nothing tapped, the page's own sections (models, promos, booking...) follow the grid,
+            in the seller's order. A tapped icon still shows only its own section. */}
+        {tab === 'all' && allBody
+          ? <div className="pf-sec pf-all">{allBody}</div>
+          : (
+            <>
+              {calcSec && show('calc') && <div className="pf-sec">{calcSec}</div>}
+              {show('sold') && <div className="pf-sec">{soldSec}</div>}
+              {show('about') && <div className="pf-sec">{aboutSec}</div>}
+            </>
+          )}
       </div>
     </div>
   );
@@ -140,8 +148,8 @@ const CSS = `
 .pf-tabs { display: flex; border-bottom: 1px solid var(--line, rgba(255,255,255,.14)); position: sticky; top: 0; z-index: 5; background: var(--k0, #0a0a0b); }
 .pf-tabs button { flex: 1; height: 48px; border: 0; background: transparent; color: var(--t3, rgba(255,255,255,.5)); display: grid; place-items: center; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .pf-tabs button[aria-selected="true"] { color: var(--t1, #fff); border-bottom-color: var(--t1, #fff); }
-.pf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px 12px 0; }
-.pf-tile { position: relative; display: block; aspect-ratio: 4 / 3; background: #15171c; overflow: hidden; border-radius: 10px; color: #fff; text-decoration: none; }
+.pf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px 4px 0; }
+.pf-tile { position: relative; display: block; aspect-ratio: 4 / 3; background: #15171c; overflow: hidden; border-radius: 6px; color: #fff; text-decoration: none; }
 .pf-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pf-tile::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,0) 45%); }
 .pf-tile b { position: absolute; left: 6px; bottom: 5px; z-index: 1; font-size: 15px; font-weight: 800; text-shadow: 0 1px 3px rgba(0,0,0,.6); }

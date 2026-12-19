@@ -8491,7 +8491,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  )}
  {posterCar && (
  <React.Suspense fallback={null}>
- <LoanPosterSheet car={posterCar} seller={profile} onClose={() => setPosterCar(null)} />
+ <LoanPosterSheet car={posterCar} cars={myListings} seller={profile} onClose={() => setPosterCar(null)} />
  </React.Suspense>
  )}
 

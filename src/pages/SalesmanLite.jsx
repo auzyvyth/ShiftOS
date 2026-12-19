@@ -7043,7 +7043,7 @@ export default function SalesmanLite() {
 
       {posterCar && (
         <React.Suspense fallback={null}>
-          <LoanPosterSheet car={posterCar} seller={profile} onClose={() => setPosterCar(null)} onUpgrade={goPremium} />
+          <LoanPosterSheet car={posterCar} cars={myListings} seller={profile} onClose={() => setPosterCar(null)} onUpgrade={goPremium} />
         </React.Suspense>
       )}
 
