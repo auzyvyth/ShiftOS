@@ -3121,7 +3121,9 @@
     "onlyYou": "only you see it",
     "hint": "Only you. Not on the marketplace (max {{n}})",
     "limit": "You already have {{n}} private cars. Publish or delete one first.",
-    "sentForReview": "Sent for review. It goes live once approved."
+    "sentForReview": "Sent for review. It goes live once approved.",
+    "needPhotos_one": "Add 1 more photo before publishing this car.",
+    "needPhotos_other": "Add {{count}} more photos before publishing this car."
   },
   "soldPick": {
     "title": "Who bought it?",
@@ -4027,7 +4029,14 @@
     "photosPicked_one": "1/30 photo selected",
     "photosPicked_other": "{{count}}/30 photos selected",
     "optionalTag": "(optional)",
-    "moreDetailsOptional": "More details (optional)"
+    "moreDetailsOptional": "More details (optional)",
+    "draftTitle": "Saved as a private draft",
+    "draftBody_one": "Buyers can't see this car yet. Add 1 more photo, then publish it from My Listings.",
+    "draftBody_other": "Buyers can't see this car yet. Add {{count}} more photos, then publish it from My Listings.",
+    "saveAsDraft": "Save as draft",
+    "oneIsEnoughForDraft": "1 photo is enough to save a draft first.",
+    "nLeft_one": "1 left",
+    "nLeft_other": "{{count}} left"
   },
   "shoot": {
     "title": "Shoot this car",

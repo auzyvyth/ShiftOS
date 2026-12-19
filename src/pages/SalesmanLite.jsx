@@ -40,7 +40,7 @@ import DashboardTab from "./salesmanLite/DashboardTab";
 import ListingsTab from "./salesmanLite/ListingsTab";
 import "./salesmanLite/keys.css";
 import ShareTour from "../components/coach/ShareTour";
-import { PRIVATE_CAR_LIMIT, isPrivateLimitError, statusAfterWrite } from "../utils/privateCars";
+import { PRIVATE_CAR_LIMIT, isPrivateLimitError, statusAfterWrite, photosShortToPublish } from "../utils/privateCars";
 import CarDetailPopup from "../components/CarDetailPopup";
 import { hydrateLeadInto } from "../utils/leadHydrate";
 import { getDealerIdFromProfile } from "../hooks/useProfile";
@@ -1250,6 +1250,9 @@ export default function SalesmanLite() {
     // SOLD-1: a status-only "sold" left the sale with no customer record. Ask who
     // bought it; only "Sold elsewhere" comes back with direct.
     if (newStatus === "sold" && !direct && car.status !== "sold") { setSoldPickCar(car); return; }
+    // A private draft saved with fewer photos (CarForm) needs the full count before buyers see it.
+    const photosShort = photosShortToPublish(car, newStatus);
+    if (photosShort) { toast.error(t("privateCars.needPhotos", { count: photosShort })); return; }
     const prevStatus = car.status;
     const prevSoldAt = car.sold_at ?? null;
     // Optimistically stamp sold_at so commission goal/count pick the deal up immediately

@@ -24,7 +24,7 @@ import useHandover from "../hooks/useHandover";
 import { useSellerFeedback } from "../hooks/useSellerFeedback";
 import { carNextStep, pickSilentCar } from "../utils/carCoach";
 import ShareTour from "../components/coach/ShareTour";
-import { PRIVATE_CAR_LIMIT, isPrivateLimitError, statusAfterWrite } from "../utils/privateCars";
+import { PRIVATE_CAR_LIMIT, isPrivateLimitError, statusAfterWrite, photosShortToPublish } from "../utils/privateCars";
 import { useHideOnScroll } from "../hooks/useHideOnScroll";
 import { placeTourCard } from "../utils/tourPlacement";
 import { isCovered, firstVisible } from "../utils/tourCover";
@@ -3128,6 +3128,9 @@ export default function SalesmanPremium() {
  // SOLD-1: a status-only "sold" left the sale with no customer, handover or
  // renewals. Ask who bought it; only "Sold elsewhere" comes back with direct.
  if (newStatus === "sold" && !direct && car.status !== "sold") { setSoldPickCar(car); return; }
+ // A private draft saved with fewer photos (CarForm) needs the full count before buyers see it.
+ const photosShort = photosShortToPublish(car, newStatus);
+ if (photosShort) { toast.error(t("privateCars.needPhotos", { count: photosShort })); return; }
  // LINKED-PREMIUM: the dealer owns the car. A salesman sells it through a won lead
  // (above); every other status, and "Sold elsewhere", is the dealer's call. The
  // write would silently change nothing (update_listing_status checks the owner).

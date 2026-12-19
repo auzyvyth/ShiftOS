@@ -3133,7 +3133,9 @@
     "onlyYou": "hanya anda nampak",
     "hint": "Hanya anda. Tidak di marketplace (maks {{n}})",
     "limit": "Anda sudah ada {{n}} kereta peribadi. Siarkan atau padam satu dulu.",
-    "sentForReview": "Dihantar untuk semakan. Akan disiarkan selepas diluluskan."
+    "sentForReview": "Dihantar untuk semakan. Akan disiarkan selepas diluluskan.",
+    "needPhotos_one": "Tambah 1 gambar lagi sebelum menyiarkan kereta ini.",
+    "needPhotos_other": "Tambah {{count}} gambar lagi sebelum menyiarkan kereta ini."
   },
   "soldPick": {
     "title": "Siapa yang beli?",
@@ -4039,7 +4041,14 @@
     "photosPicked_one": "1/30 gambar dipilih",
     "photosPicked_other": "{{count}}/30 gambar dipilih",
     "optionalTag": "(pilihan)",
-    "moreDetailsOptional": "Butiran lain (pilihan)"
+    "moreDetailsOptional": "Butiran lain (pilihan)",
+    "draftTitle": "Disimpan sebagai draf peribadi",
+    "draftBody_one": "Pembeli belum nampak kereta ini. Tambah 1 gambar lagi, kemudian siarkan dari Listing Saya.",
+    "draftBody_other": "Pembeli belum nampak kereta ini. Tambah {{count}} gambar lagi, kemudian siarkan dari Listing Saya.",
+    "saveAsDraft": "Simpan sebagai draf",
+    "oneIsEnoughForDraft": "1 gambar sudah cukup untuk simpan draf dahulu.",
+    "nLeft_one": "1 lagi",
+    "nLeft_other": "{{count}} lagi"
   },
   "shoot": {
     "title": "Rakam kereta ini",
