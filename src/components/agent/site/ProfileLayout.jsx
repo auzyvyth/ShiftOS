@@ -94,11 +94,11 @@ export default function ProfileLayout({
                   // PF-TILE-STAGE (owner, 2026-12-19: "make the white cards the same background as the cards below"):
                   // a cut-out car stands on the same stage as the Models section (--gl-stage, with a wash of the seller's
                   // colour at the floor), not a white box. The console's model photos load straight from storage, as
-                  // in ModelPicker, so the resizer can't flatten the see-through background to white.
+                  // in ModelPicker. keep-alpha opts out of index.css's white-behind-cut-outs rule (that was the white box).
                   const cut = img && (isModelPhoto(img) || isSeeThroughPhoto(img));
                   const src = img && (isModelPhoto(img) ? img : cdnImg(img, 420, 68));
                   return (
-                    <Link key={car.id} className={`pf-tile${cut ? ' pf-tile--cut' : ''}`} to={`/showroom/${car.slug || car.id}${refSlug ? `?ref=${encodeURIComponent(refSlug)}` : ''}`}
+                    <Link key={car.id} className={`pf-tile${cut ? ' pf-tile--cut keep-alpha' : ''}`} to={`/showroom/${car.slug || car.id}${refSlug ? `?ref=${encodeURIComponent(refSlug)}` : ''}`}
                       aria-label={[car.year, car.brand, car.model, car.variant].filter(Boolean).join(' ')}>
                       {img && <img src={src} alt="" loading="lazy" decoding="async" />}
                       {numById.get(car.id) && <i className="pf-n">#{numById.get(car.id)}</i>}
