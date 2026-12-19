@@ -148,9 +148,7 @@ const TIERS = {
 
 
 export default function SalesmanOnboarding() {
-  // AUTH-6: signUp and resend both hit captcha-guarded auth endpoints.
   const { t } = useTranslation();
-  const { getToken } = useAuthCaptcha();
   const navigate = useNavigate();
   const { tier: tierParam } = useParams();
   const PREMIUM_ENABLED = true;
@@ -163,6 +161,10 @@ export default function SalesmanOnboarding() {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
   const [userId, setUserId] = useState(null);
+  // AUTH-6: signUp and resend both hit captcha-guarded auth endpoints. Only
+  // those two need it, so the check runs until the account exists and then
+  // stops (FIRST-LOGIN-7): one human check per signup, not one per step.
+  const { getToken } = useAuthCaptcha(!userId);
   // AUTH-1: set when we drop a guest (anonymous) session on the way in, so the
   // signup form can say why they are being asked to create an account.
   const [guestNotice, setGuestNotice] = useState(false);
