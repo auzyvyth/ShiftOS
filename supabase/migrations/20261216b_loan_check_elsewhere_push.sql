@@ -5,7 +5,8 @@
 -- This only puts it at the START of the seller's "loan check done" push, so the
 -- seller sees it before opening the lead.
 --
--- QUEUED: apply after midnight MYT, nobody live (DB migration rule, CLAUDE.md).
+-- APPLIED 2026-12-17 ~11:20 MYT (owner's "Include the migrations", nobody live). Malay words set to the formal
+-- seller copy in loanCheckCopy.js ("di tempat lain", "sudah") before applying.
 -- Safe before it runs: without it the push reads as it does today.
 -- Same signature and argument order as the live function (one copy, grants kept).
 -- Body copied from the live definition on 2026-12-16; only v_away + its prefix are new.
@@ -40,9 +41,9 @@ begin
   v_n := greatest(coalesce(p_fix_count, 1), 1);
   -- Same words as loanCheckCopy.js link.elsewhere (title line).
   v_away := case coalesce(p_answers->>'elsewhere', '')
-    when 'pending' then case when v_en then 'Loan still in process somewhere else. ' else 'Loan masih diproses kat tempat lain. ' end
-    when 'approved' then case when v_en then 'Loan already approved somewhere else. ' else 'Loan dah lulus kat tempat lain. ' end
-    when 'declined' then case when v_en then 'Loan declined somewhere else. ' else 'Loan ditolak kat tempat lain. ' end
+    when 'pending' then case when v_en then 'Loan still in process somewhere else. ' else 'Loan masih diproses di tempat lain. ' end
+    when 'approved' then case when v_en then 'Loan already approved somewhere else. ' else 'Loan sudah lulus di tempat lain. ' end
+    when 'declined' then case when v_en then 'Loan declined somewhere else. ' else 'Loan ditolak di tempat lain. ' end
     else '' end;
 
   insert into public.salesman_notifications (salesman_id, type, title, body, ref_id)

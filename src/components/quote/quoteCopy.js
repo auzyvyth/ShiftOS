@@ -18,7 +18,7 @@ const ms = {
   madeOn: (d) => `Dikira pada ${d}`,
   wa: (name) => `WhatsApp ${name}`,
   loanCheck: 'Semak kelayakan loan',
-  loanHint: 'Penjual akan hantar link semakan ringkas kat WhatsApp.',
+  loanHint: 'Penjual akan menghantar link semakan ringkas melalui WhatsApp.',
   waText: (car) => `Salam, saya dah tengok anggaran bulanan untuk ${car}. Nak tanya sikit.`,
   loanText: (car) => `Salam, saya nak semak kelayakan loan untuk ${car}. Boleh hantar link semakan?`,
   invalid: 'Link ni dah tamat atau tak betul.',

@@ -50,10 +50,9 @@ export const DB_PROMO_CAP_50 = true;
 export const PROMO_MAX = DB_PROMO_CAP_50 ? 50 : DB_PROMO_CAP_40 ? 40 : 12;
 // VARIANT-REBATES: an offer can carry a rebate per variant, `vr` = { "<new_car_models.id>": RM } (1 to VR_MAX variants), and then
 // `rebate` is the highest of them. Migration 20261216a_variant_rebates.sql teaches the DB to accept `vr` (and lifts the page
-// size cap to 32,000 characters). It is QUEUED, NOT APPLIED: keep DB_VARIANT_REBATES false until it runs, or a per-variant save
-// would be refused by the DB. While false, the offer sheet only offers "same for all variants"; a `vr` already in the data is
-// still kept and shown. npm run test:pagesite checks this gate against the SQL file.
-export const DB_VARIANT_REBATES = false;
+// size cap to 32,000 characters). APPLIED 2026-12-17, so the gate is on. Setting it false again only hides the per-variant
+// choice in the offer sheet; a `vr` already in the data is still kept and shown. npm run test:pagesite checks this gate against the SQL file.
+export const DB_VARIANT_REBATES = true;
 export const VR_MAX = 8;
 export const DELIVERY_MAX = 12;
 export const MODEL_MAX = 40;
@@ -115,6 +114,8 @@ export const myToday = (now = new Date()) => malaysiaDate(now);
 // layout to use while the hero link has not recorded a pick (`hl=`); the seller's own pick always wins.
 export const ADVISOR_ORDER = ['models', 'cars', 'promos', 'delivery', 'book', 'calculator', 'handover', 'steps', 'faq'];
 export const HERO_STARTS = ['showroom', 'card'];
+// SHOWCASE-BRAND (owner, 2026-12-20): `ringBrand` = which brand the Showroom showcase shows when the hero photo link
+// carries no brand pick (`hb`), e.g. a seller with no hero photo. Set by the team; the hero photo's own pick still wins.
 export const advisorStartSite = () => ({ v: SITE_VERSION, order: [...ADVISOR_ORDER], heroStart: 'showroom' });
 // START-LOOK (owner, 2026-12-11): every NEW Premium page starts on a finished look. A brand advisor gets the Showroom
 // (above). Everyone else (broker, used, recon, private) gets the Recon style: their own car photo big at the top and
@@ -227,6 +228,7 @@ export function cleanSite(raw) {
   return {
     v: SITE_VERSION, ...(r.mode === 'dark' ? { mode: 'dark' } : {}), ...(r.style === 'recon' || r.style === 'profile' ? { style: r.style } : {}),
     ...(HERO_STARTS.includes(r.heroStart) ? { heroStart: r.heroStart } : {}),
+    ...(isAdvisorBrand(clean(r.ringBrand, BRAND_MAX)) ? { ringBrand: clean(r.ringBrand, BRAND_MAX) } : {}),
     ...(heroHide.length ? { heroHide } : {}), ...(r.heroCover === true ? { heroCover: true } : {}), order, off, promos, notes, delivery: { base: clean(d.base, TOWN_MAX), items },
     handover: lines(r.handover, LIST_MAX), steps: lines(r.steps, LIST_MAX), faq, ranks,
     rankTitle: hasNumberRun(rankTitle) ? '' : rankTitle, best: hasNumberRun(best) ? '' : best,
@@ -305,7 +307,7 @@ export const promoCar = (p, cars) => {
     && (!b || String(c.brand || '').trim().toLowerCase() === b) && Array.isArray(c.images) && c.images[0]) || null;
 };
 // "RM 3,000 rebate + 3 gifts" for the car card.
-export const offerSummary = (p) => [p?.rebate ? `${hasVr(p) ? 'Up to ' : ''}RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate` : '',
+export const offerSummary = (p) => [p?.rebate ? `Up to RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate` : '',
   (p?.gifts || []).length ? `${p.gifts.length} gift${p.gifts.length > 1 ? 's' : ''}` : '', p?.text && !p?.rebate && !(p?.gifts || []).length ? p.text : ''].filter(Boolean).join(' + ');
 export function noteProblem(x) {
   if (!clean(x?.model, MODEL_MAX)) return 'Pick or type the model.';
@@ -346,8 +348,8 @@ export function untilLabel(until, today = myToday(), lang = 'en') {
 export const promoLine = (p, lang = 'en') => {
   const ms = isMs(lang);
   return [p.model,
-    p.rebate ? (ms ? `rebat ${hasVr(p) ? 'sehingga ' : ''}RM ${Math.round(p.rebate).toLocaleString('en-MY')}`
-      : `${hasVr(p) ? 'up to ' : ''}RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate`) : '',
+    p.rebate ? (ms ? `rebat sehingga RM ${Math.round(p.rebate).toLocaleString('en-MY')}`
+      : `up to RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate`) : '',
     (p.gifts || []).length ? (ms ? `${p.gifts.length} hadiah` : `${p.gifts.length} gift${p.gifts.length > 1 ? 's' : ''}`) : '',
     p.text, p.price ? `${ms ? 'dari' : 'from'} RM ${Math.round(p.price).toLocaleString('en-MY')}` : ''].filter(Boolean).join(' · ');
 };

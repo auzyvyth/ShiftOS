@@ -41,7 +41,7 @@ import DashboardTab from "./salesmanLite/DashboardTab";
 import ListingsTab from "./salesmanLite/ListingsTab";
 import "./salesmanLite/keys.css";
 import ShareTour from "../components/coach/ShareTour";
-import { PRIVATE_CAR_LIMIT, isPrivateLimitError, statusAfterWrite } from "../utils/privateCars";
+import { PRIVATE_CAR_LIMIT, isPrivateLimitError, statusAfterWrite, photosShortToPublish } from "../utils/privateCars";
 import CarDetailPopup from "../components/CarDetailPopup";
 import { hydrateLeadInto } from "../utils/leadHydrate";
 import { getDealerIdFromProfile } from "../hooks/useProfile";
@@ -152,6 +152,7 @@ import ProfileLoadError from "../components/ProfileLoadError";
 import AppLoader from "../components/AppLoader";
 import LocationGate, { needsLocation } from "../components/onboarding/LocationGate";
 import { isAuthRejected, recoverRejectedSession } from "../utils/sessionRecovery";
+import LeadFindMePin from "../components/chat/LeadFindMePin";
 const LoanPosterSheet = lazyRetry(() => import("../components/poster/LoanPosterSheet"));
 // The add/edit form (with photo drag-and-drop and the chassis decoder) loads
 // when it opens, not with the dashboard.
@@ -1251,6 +1252,9 @@ export default function SalesmanLite() {
     // SOLD-1: a status-only "sold" left the sale with no customer record. Ask who
     // bought it; only "Sold elsewhere" comes back with direct.
     if (newStatus === "sold" && !direct && car.status !== "sold") { setSoldPickCar(car); return; }
+    // A private draft saved with fewer photos (CarForm) needs the full count before buyers see it.
+    const photosShort = photosShortToPublish(car, newStatus);
+    if (photosShort) { toast.error(t("privateCars.needPhotos", { count: photosShort })); return; }
     const prevStatus = car.status;
     const prevSoldAt = car.sold_at ?? null;
     // Optimistically stamp sold_at so commission goal/count pick the deal up immediately
@@ -2718,6 +2722,10 @@ export default function SalesmanLite() {
       case "expiry_reminder":
         goPremium();
         break;
+      // FINDME-2: a buyer posted a car this seller matches. ref_id = the post.
+      case "find_me_post":
+        if (n.ref_id) navigate(`/find-me/${n.ref_id}`);
+        break;
       default:
         break;
     }
@@ -3902,6 +3910,9 @@ export default function SalesmanLite() {
 
                 {/* scrollable body */}
                 <div style={{ flex: 1, overflowY: "auto", padding: "18px 20px", display: "flex", flexDirection: "column", gap: 18, WebkitOverflowScrolling: "touch" }}>
+
+                  {/* CHAT-CRM: the buyer's Find me answers (budget, cash or loan, trade-in, when). */}
+                  {plThread && <LeadFindMePin threadId={plThread.id} theme="premium" />}
 
                   {/* CONTACT: a chat lead arrives with no number, so the empty row matters most. */}
                   <div>
@@ -7044,7 +7055,7 @@ export default function SalesmanLite() {
 
       {posterCar && (
         <React.Suspense fallback={null}>
-          <LoanPosterSheet car={posterCar} seller={profile} onClose={() => setPosterCar(null)} onUpgrade={goPremium} />
+          <LoanPosterSheet car={posterCar} cars={myListings} seller={profile} onClose={() => setPosterCar(null)} onUpgrade={goPremium} />
         </React.Suspense>
       )}
 

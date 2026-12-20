@@ -43,10 +43,11 @@ eq('test accounts in', countedRows(all, { includeTest: true }).length, 3);
 
 // Brand deals (owner, 2026-12-16).
 const B = NEWS_FUNNELS.brand_deals;
-eq('bd: stages', B.stages.map((s) => s.id), ['shown', 'started', 'posted', 'finished']);
+eq('bd: stages', B.stages.map((s) => s.id), ['shown', 'answered', 'posted', 'finished']);
+eq('bd: no promo counts as answered', furthestStage(B, { shown: T, no_promo: 1 }), 1);
 eq('bd: posted', furthestStage(B, { shown: T, started: T, posted: T, saves: 2 }), 2);
 eq('bd: finished', sellerStatus(B, { log: { shown: T, started: T, posted: T, finished: T } }).text, 'Finished');
-eq('bd: skipped partway', sellerStatus(B, { log: { shown: T, started: T, skipped: 'model' } }).text, 'Skipped at: Partway through the models');
+eq('bd: skipped partway', sellerStatus(B, { log: { shown: T, started: T, skipped: 'model' } }).text, 'Skipped at: Partway through the models (old version)');
 eq('bd: later', sellerStatus(B, { log: { shown: T, later: 3 } }).text, 'Said later 3x');
 eq('bd: no outcome line', B.outcome, null);
 eq('order lists both', NEWS_ORDER, ['loan_check_link', 'brand_deals']);

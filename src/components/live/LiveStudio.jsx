@@ -490,6 +490,12 @@ export default function LiveStudio(p) {
         </button>
         {p.onList && <button type="button" className="ls-veh-go" aria-label={p.t.jumpTitle} onClick={p.onList}>{I.chev}</button>}
       </div>
+      {/* LIVE-LEADS: save the viewer who asked, with this car and these figures (LivePresenter). */}
+      {p.onLead && (
+        <button type="button" className="ls-btn out" onClick={p.onLead}>
+          <span>{p.leadLabel}{p.leadCount > 0 ? ` (${p.leadCount})` : ''}</span>
+        </button>
+      )}
       {desk && p.canNext && (
         <div className="ls-steps">
           <button type="button" className="ls-btn out" onClick={() => step(-1)}>{I.chevL}<span>#{p.prevN}</span></button>

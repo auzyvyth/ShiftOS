@@ -11,5 +11,21 @@
 // Files go in public/for-salesmen/feedback/ as .webp or .jpg, about 720px wide.
 //
 // Shape: { src: "/for-salesmen/feedback/<file>.webp", width: 720, height: 1280,
-//          alt: { ms: "...", en: "..." } }
-export const FEEDBACK_SHOTS = [];
+//          alt: { ms: "...", en: "..." }, page: "<seller slug>" }
+// page (optional) = the seller's own Drevo page, linked under the shot. Only when
+// the owner says so for that seller.
+export const FEEDBACK_SHOTS = [
+  // A Proton SA on Live presentation, 1 Dec 2026 (owner sent it 2026-12-16). Cropped to
+  // the reply; the name in the quoted question is pixelated and the chat header left out.
+  // The owner asked (2026-12-16) for the SA's own page to be linked under it.
+  {
+    src: "/for-salesmen/feedback/sa-live-feedback-1.webp",
+    width: 720,
+    height: 399,
+    alt: {
+      ms: "Mesej WhatsApp daripada seorang SA: Live jadi lebih senang, presentation lebih proper dan customer senang faham.",
+      en: "WhatsApp message from an SA: Live is easier, the presentation is more proper and customers understand easily.",
+    },
+    page: "drivenbyyazeed",
+  },
+];

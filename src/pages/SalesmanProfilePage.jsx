@@ -42,6 +42,7 @@ import { publicPrice, HIDDEN_PRICE_CARD } from '../utils/hiddenPrice';
 import { splitRecon, reconLedger, reconSubline, isReconCar, stockHeadingKeys, reconTopSlides } from '../utils/reconPage';
 import { reconCopy } from '../config/reconPageCopy';
 import FitName from '../components/ui/FitName';
+import { DB_RUNNING_PLATES, isStale } from '../utils/runningPlates';
 
 // Seller-only, so buyers never download it.
 const LivePresenter = lazy(() => import('../components/live/LivePresenter'));
@@ -61,6 +62,7 @@ const CHUNK_LOADERS = {
   StepsBlock: () => import('../components/agent/site/StepsBlock'),
   FaqBlock: () => import('../components/agent/site/FaqBlock'),
   BookBlock: () => import('../components/agent/site/BookBlock'),
+  PlatesBlock: () => import('../components/agent/site/PlatesBlock'),
   LeadAlertsStep: () => import('../components/onboarding/LeadAlertsStep'),
   SiteStyle: () => import('../components/agent/site/SiteStyle'),
   PageLook: () => import('../components/agent/site/PageLook'),
@@ -755,7 +757,7 @@ export default function SalesmanProfilePage() {
   const heroCutChecked = useSeeThrough(profile && !profile.page_basic && !heroOverride ? heroImgUrl : null);
   const heroCutState = heroOverride ? heroOverride.cut : heroCutChecked;
   const ringAll = useRingCars(profile && !profile.page_basic && (heroFrameSet.layout === 'card' || heroFrameSet.layout === 'showroom') ? listings : null);
-  const ringCars = useMemo(() => (ringAll ? ringCarsFor(ringAll, heroFrameSet.ringBrand) : null), [ringAll, heroFrameSet.ringBrand]);
+  const ringCars = useMemo(() => (ringAll ? ringCarsFor(ringAll, heroFrameSet.ringBrand || cleanSite(siteRaw).ringBrand) : null), [ringAll, heroFrameSet.ringBrand, siteRaw]);
   const heroCarPick = useFirstSeeThrough(heroCutState === true ? heroCarCandidates(listings, heroFrameSet) : [], true);
   const heroCarUrl = heroCarPick.hit;
   // PAGE-FAST: the page is drawn ONCE, in the seller's chosen look. Until the look (site + hero link), the
@@ -769,6 +771,7 @@ export default function SalesmanProfilePage() {
     ...(styleNow === 'profile' ? ['ProfileLayout'] : []),
     ...(styleNow === 'recon' ? ['ReconHero'] : []),
     ...(styleNow !== 'profile' && heroFrameSet.layout === 'showroom' ? ['ShowroomHero'] : []),
+    ...(DB_RUNNING_PLATES ? ['PlatesBlock'] : []),
   ];
   const chunksReady = useChunks(proChunks);
   const [lookTimedOut, setLookTimedOut] = useState(false);
@@ -789,6 +792,18 @@ export default function SalesmanProfilePage() {
   const heroCarRef = useRef(null);
   const heroClip = useHeroCarClip(heroMeRef, heroCarRef, heroCarUrl,
     [heroImgUrl, heroFrameSet.size, heroFrameSet.x, heroFrameSet.y, heroFrameSet.carSize, heroFrameSet.layout]);
+
+  // RUNNING-PLATES: the one shared JPJ running-number list (Console > Marketplace > Running plates).
+  // Read once per Premium page; shown only on new-car pages and only while fresh (see flowItems).
+  const [plateRows, setPlateRows] = useState(null);
+  useEffect(() => {
+    if (!DB_RUNNING_PLATES || !isPro) return undefined;
+    let alive = true;
+    withTimeout(publicClient.from('running_plates').select('area, region, plate, checked_at'), 8000)
+      .then((res) => { if (alive && !res?.error) setPlateRows(res.data || []); })
+      .catch(() => { /* no plates this time */ });
+    return () => { alive = false; };
+  }, [isPro]);
 
   useEffect(() => {
     if (!slug || !profile?.id) { setNickname(''); return undefined; }
@@ -1533,6 +1548,9 @@ export default function SalesmanProfilePage() {
   const reconIds = ['cars', 'calculator', 'handover', 'faq'];
   const flowItems = [
     ...(reconOn ? reconIds.filter((id) => siteIds.includes(id)) : siteIds).map((id) => ({ id, span: SECTION_SPAN[id], node: siteNodes[id] })),
+    // RUNNING-PLATES: a running number only matters when registering a NEW car, so new-car pages only.
+    ...(pro && !reconOn && hasModels && C.PlatesBlock && plateRows?.length && !isStale(plateRows)
+      ? [{ id: 'plates', span: 'full', node: <C.PlatesBlock key="plates" rows={plateRows} /> }] : []),
     ...(pro ? [
       aboutSec && { id: 'about', span: reconOn ? 'full' : 'half', node: <React.Fragment key="about">{aboutSec}</React.Fragment> },
       whySec && { id: 'why', span: reconOn ? 'full' : 'half', node: <React.Fragment key="why">{whySec}</React.Fragment> },
@@ -1540,6 +1558,22 @@ export default function SalesmanProfilePage() {
       mapLocationStr && { id: 'find', span: reconOn ? 'full' : 'half', node: <React.Fragment key="find">{mapSec}</React.Fragment> },
     ] : []).filter(Boolean),
   ];
+  // PROFILE-FULL (owner, 2026-12-19: "everything below the listings ... we need to move that into the TikTok layout"):
+  // the Profile style keeps its own header and photo grid, and under the grid it gets the same sections the Standard
+  // page has under its cars (models, promos, delivery, book, calculator, handover, steps, faq, then about, why, track,
+  // find), in the seller's order. The Recon filter (reconIds) is NOT applied here: an advisor on Profile needs them.
+  const profileItems = profileOn && pro ? [
+    ...siteIds.filter((id) => id !== 'cars').map((id) => ({ id, span: SECTION_SPAN[id], node: siteNodes[id] })),
+    aboutSec && { id: 'about', span: 'full', node: <React.Fragment key="about">{aboutSec}</React.Fragment> },
+    whySec && { id: 'why', span: 'full', node: <React.Fragment key="why">{whySec}</React.Fragment> },
+    { id: 'track', span: 'full', node: <React.Fragment key="track">{trackSec}</React.Fragment> },
+    mapLocationStr && { id: 'find', span: 'full', node: <React.Fragment key="find">{mapSec}</React.Fragment> },
+  ].filter((x) => x && x.node) : [];
+  const profileBody = profileItems.length > 0 ? (
+    <>
+      {profileItems.map((x) => <div key={x.id} className="ps-row">{x.node}</div>)}
+    </>
+  ) : null;
   const siteBody = (
     <>
       {flowRows(flowItems).map((row) => (
@@ -1961,6 +1995,10 @@ export default function SalesmanProfilePage() {
         .ap-spec svg { flex-shrink: 0; width: 26px; height: 26px; padding: 5px; border-radius: 50%; color: #fff; background: var(--ap-a); }
         .ap-terms--pro { margin-top: 0; padding: 18px 20px; border-top: none; }
         @media (min-width: 1800px) { .ap-shell { max-width: 1640px; } }
+        /* PROFILE-FULL (owner, 2026-12-19: "it is not used the full space"): the Profile style runs edge to edge on a
+           phone; its own blocks set their inner padding (ProfileLayout CSS). */
+        .ap-shell.ap-shell--pf { padding-left: 0; padding-right: 0; }
+        .ap-shell--pf .ap-safe, .ap-shell--pf .ap-foot { padding-left: 16px; padding-right: 16px; }
         @media (min-width: 1024px) {
           .ap-cover { height: 220px; }
           .ap--pro .ap-cover { height: 300px; }
@@ -2001,7 +2039,7 @@ export default function SalesmanProfilePage() {
         {/* No site header (owner, 2026-10-03): just a back button on the cover.
             The page is the agent's own; Drevo is credited in the footer. */}
 
-        <div className="ap-shell">
+        <div className={`ap-shell${profileOn && pro ? ' ap-shell--pf' : ''}`}>
           {/* Cover: the agent's own photo, else the sky-to-sand fallback with the
               marketplace's warm wave bands (colour lives here and nowhere else). */}
           {pro && C.SiteStyle && <C.SiteStyle />}
@@ -2015,6 +2053,7 @@ export default function SalesmanProfilePage() {
               claim={reconCars.length > 0 ? rcCopy.heroClaim(firstName) : null} loading={loading && listings.length === 0}
               listSec={<>{carsSec}</>} calcSec={calcOk ? calcSec : null} soldSec={trackSec}
               aboutSec={<>{aboutSec}{whySec}{siteIds.includes('handover') && siteNodes.handover}{siteIds.includes('faq') && siteNodes.faq}{mapLocationStr && mapSec}</>}
+              allBody={profileBody}
             />
           )}
           {profileOn && pro ? null : pro ? heroPro : <div className="ap-cover">
@@ -2143,7 +2182,7 @@ export default function SalesmanProfilePage() {
                 <PageNav items={flowItems.map((x) => ({
                   promos: { id: 'ap-promos', label: t('ap.nav.promos') }, models: { id: 'ap-models', label: t('ap.nav.models') }, cars: shownListings.length > 0 && { id: 'ap-cars', label: t('ap.nav.cars') },
                   calculator: shownListings.some((c) => Number(c.selling_price) > 0) && { id: 'ap-calc', label: t('ap.nav.calculator') }, delivery: { id: 'ap-delivery', label: t('ap.nav.delivery') },
-                  handover: { id: 'ap-handover', label: t('ap.nav.handover') }, steps: { id: 'ap-steps', label: t('ap.nav.steps') }, book: { id: 'ap-book', label: t('ap.nav.book') }, faq: { id: 'ap-faq', label: t('ap.nav.faq') },
+                  handover: { id: 'ap-handover', label: t('ap.nav.handover') }, steps: { id: 'ap-steps', label: t('ap.nav.steps') }, book: { id: 'ap-book', label: t('ap.nav.book') }, faq: { id: 'ap-faq', label: t('ap.nav.faq') }, plates: { id: 'ap-plates', label: t('ap.nav.plates') },
                   about: { id: 'ap-about', label: t('ap.nav.about') }, why: { id: 'ap-why', label: t('ap.nav.why') }, track: trust.recentSales.length > 0 && { id: 'ap-track', label: t('ap.nav.track') },
                   find: { id: 'ap-find', label: t('ap.nav.find') },
                 }[x.id]))} />

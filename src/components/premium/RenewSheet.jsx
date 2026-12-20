@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, ChevronRight, Radio, CalendarCheck, Calculator, Car, Check, Gem } from "lucide-react";
+import { ChevronLeft, ChevronRight, Radio, CalendarCheck, Calculator, Car, Check, Gem, X } from "lucide-react";
 import { supabase } from "../../supabaseClient";
 import { OPS_WHATSAPP } from "../../utils/planConfig";
 import { SALESMAN_PREMIUM_FEATURE_LINES } from "../../utils/plans";
@@ -31,9 +31,10 @@ function splitLine(line) {
 
 const CSS = `
 .rn-scrim{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center}
-.rn-sheet{width:100%;max-width:440px;max-height:92vh;overflow-y:auto;border-radius:30px 30px 0 0;padding:10px 20px calc(22px + env(safe-area-inset-bottom));color:#f4f5f8;font-family:var(--xd-font-body,Outfit,system-ui,sans-serif);
+.rn-sheet{position:relative;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;border-radius:30px 30px 0 0;padding:10px 20px calc(22px + env(safe-area-inset-bottom));color:#f4f5f8;font-family:var(--xd-font-body,Outfit,system-ui,sans-serif);
   background:radial-gradient(420px 220px at 50% -40px,rgba(225,29,42,.20),rgba(225,29,42,0) 70%),linear-gradient(#121419,#0c0d11);box-shadow:0 -1px 0 rgba(255,255,255,.08) inset,0 -20px 60px rgba(0,0,0,.5)}
 @media (min-width:700px){.rn-scrim{align-items:center}.rn-sheet{border-radius:30px;max-height:88vh}}
+.rn-x{position:absolute;top:10px;right:10px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:0;border-radius:999px;background:rgba(255,255,255,.06);color:#a3a9b5;cursor:pointer}
 .rn-grab{width:40px;height:4px;border-radius:9px;background:#2e323b;margin:0 auto 16px}
 .rn-brand{display:flex;align-items:center;gap:8px;font-size:10.5px;letter-spacing:.22em;font-weight:700;color:#a3a9b5}
 .rn-gem{width:18px;height:18px;border-radius:6px;background:linear-gradient(135deg,#ff3b47,#9f1019);box-shadow:0 0 14px rgba(225,29,42,.55);display:grid;place-items:center;color:#fff}
@@ -335,7 +336,12 @@ export default function RenewSheet({ open, onClose, onDeclined, profile, end, da
   return createPortal(
     <div className="rn-scrim" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} role="dialog" aria-modal="true" aria-label="Drevo Premium">
       <style>{CSS}</style>
-      <div className="rn-sheet"><div className="rn-grab" />{body}</div>
+      <div className="rn-sheet">
+        <div className="rn-grab" />
+        {/* FIRST-LOGIN (2026-12-19): a visible way out. Closing is "later": the sheet comes back at most once a day. */}
+        <button type="button" className="rn-x" onClick={onClose} aria-label={t("renew.close")}><X size={18} /></button>
+        {body}
+      </div>
     </div>,
     document.body,
   );

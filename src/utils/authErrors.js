@@ -72,9 +72,11 @@ export function callbackFailureMessage(reason) {
   switch (reason) {
     case "otp_expired":
     case "access_denied":
-      return "That sign-in link has expired or was already used. Request a new one below.";
+      // AUTH-HOP: a sign-up link tapped twice lands here, but the first tap already confirmed
+      // the account. Say so, or new buyers think the sign-up failed and make a second account.
+      return "That link was already used or has expired. If you just created an account, it is confirmed: sign in below with your email and password.";
     case "timeout":
-      return "Sign-in didn't finish. If you opened the link on a different device or browser, request a new one here.";
+      return "Sign-in didn't finish in this browser. If you just created an account, it may already be confirmed: sign in below with your email and password, or request a new link.";
     case "profile":
       return "You're signed in, but we couldn't load your account. Please try again.";
     case "platform_only":

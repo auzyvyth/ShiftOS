@@ -56,8 +56,12 @@ function reportAlertsResult(attempt) {
   });
 }
 
-export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow = 'Last step', title = 'TURN ON LEAD ALERTS', intro }) {
+export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyebrowProp, title: titleProp, intro }) {
   const { t: tr } = useTranslation();
+  // Defaults through t(): the English-only "TURN ON LEAD ALERTS" showed on the
+  // Malay signup (first-login audit, 2026-12-18).
+  const eyebrow = eyebrowProp ?? tr("leadAlerts.lastStep");
+  const title = titleProp ?? tr("leadAlerts.title");
   const push = usePushNotifications(userId);
   const overlay = typeof onCancel === 'function';
   useModalHistory(overlay, overlay ? onCancel : () => {});

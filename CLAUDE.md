@@ -1649,6 +1649,11 @@ Buyers message sellers inside ShiftOS (not WhatsApp). Built 2026-08-23.
   inside `handleEnquirySubmit`, so nothing here is exposed to a popup blocker.
 
 ### "Find me" posts (FINDME-1) — a chat can hang off a POST, not a car
+**FINDME-4 (2026-12-20) facelift, front end only:** `src/pages/FindMePage.jsx` is the router + sheets; the screens are in
+`src/pages/findme/` (Landing, Wizard = one question per screen, Request = buyer and seller view, shared.jsx). Model +
+variant is ONE search box (`src/utils/findMeSearch.js`, test `tests/findMeSearch.test.mjs`). Guests answer first; the
+answers wait in sessionStorage (`drevo-findme-draft-v1`) through sign-in and `?post=1` reopens the review screen.
+`/find-me?condition=new&brand=..&model=..` opens the form pre-filled (NewCarModelPage, DealsPage). Look: DESIGN.md "Find me page".
 Buyers post the car they want; approved sellers answer "I have it". Migration
 `20260925b_find_me_posts.sql`. What changed under chat because of it:
 - `chat_threads.listing_id` is now NULLABLE: a thread has a car OR a
@@ -2070,6 +2075,12 @@ catalogue, and the full page (banner, bio, social links, job title, specialisati
   calculator back into Lite without `src/utils/financing.js`.
 
 ## New-car advisors (NEWCAR-1, 2026-10-07) -- a price LIST, never listings
+**Brands (owner, 2026-12-17: Hyundai + Jetour added):** the list lives in THREE places that must match: `NEW_CAR_BRANDS`
+(`src/utils/newCars.js`), the same const in `supabase/functions/create-salesman/index.ts`, and the CHECKs
+`new_car_models_brand_check` + `profiles_new_car_brand_check`. Migration `20261217a_new_car_brands_hyundai_jetour.sql`
+(QUEUED, 00:00-09:00 MYT) widens both CHECKs and loads 24 Hyundai/Jetour variants + colours (research files in the
+project folder `catalogue/`). Release it with the code change and redeploy create-salesman the same night. Models
+still need console photos before advisors are offered them.
 Brand sales advisors (Proton/Perodua/Toyota/BYD/Honda) sell cars whose price the BRAND sets, per
 variant, per zone. So there is ONE platform table, `new_car_models` (superadmin-write,
 console > Marketplace > New car prices). Only CARDS ever show on an advisor's page, never
@@ -2216,6 +2227,13 @@ set in Premium Settings by `CoverAdjuster` (opens before a new cover uploads, an
 position"). The page, `PagePreview` and the share picture all show `object-position: 50% fy%`; the
 picture used to use sharp's `attention` guess, so the banner sat at a different height per photo.
 Never crop the cover any other way in a new surface. Lite has no cover at all (basic page).
+**No cover = the showroom stage (SHARE-STAGE, owner 2026-12-19)**: most Premium sellers never add a cover, and their
+shared link showed an empty sky-to-sand band. Now `api/_cards/agentStage.js` draws the showroom hero in small there: the
+lead cut-out car (the car the showroom hero opens on: page order, pins, #N order, ring brand `hb` else the brand with the
+most cut-outs), its brand, the model big behind it, "Dari RM ..." (cheapest variant), on the matte black stage with a glow
+in the page colour and 7% grain. No cut-out car, or the stage fails or takes over 8 s = the old band. The "N cars for
+sale" chip counts new-car model cards too (it skipped them, so new-car advisors showed no chip). A change to how the
+card is DRAWN bumps `CARD_LOOK` in `agentCardVersion`, so links already shared refresh.
 The Share button's link is `/s/<slug>?src=share&v=<agentCardVersion>`: `v` makes an edited card a
 new link to WhatsApp (it caches previews per exact URL, for days), `src=share` files the visit
 under "Shared link". Premium dashboard "visits from shared links" = `shareVisits()`
@@ -2407,8 +2425,8 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   the stock by price (10 on desktop, 5 on a phone). All from `revealPick` (liveMaths.js) over
   the SAME `budgetAll` rows, so Viewer and List never disagree; same 35% rule (owner kept it
   over a stricter "fun" %), per-car rebates apply on their own (no rebate box). Worded "paling
-  muat bajet", never approval, with the dsrRule printed under it. Names live in memory only:
-  never saved, never in the live report. `npm run test:live`.
+  muat bajet", never approval, with the dsrRule printed under it. Names live in memory only,
+  EXCEPT when the seller taps Save lead (LIVE-LEADS below). `npm run test:live`.
 - Contact, once switched on, is a loud accent "Contact me" banner UNDER THE COMMENT LINE at
   the top (2026-10-24: at the foot it fell below the fold on a model card), OFF by default
   (TikTok rule above).
@@ -2572,6 +2590,21 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   `analytics_events` (by slug) and `leads` (by salesman_id) since the presenter
   opened. Counts only, never a buyer name: the screen may still be on stream.
   `npm run test:live`.
+- **Save a viewer as a lead (LIVE-LEADS, owner 2026-12-20: "Viewer + after-Live list")**, PREMIUM ONLY (owner: "do
+  not put this inside salesman Lite"): the signed-in seller on their own page who passes `isPremiumSalesman`, the same
+  test `create_quote` makes (`canSaveLead`). Never on Lite or the basic presenter. A person-plus button in the Classic nav, a Save lead button in
+  the studio controller, and an icon beside the viewer's name in Budget > Viewer open a small sheet: the viewer's
+  TikTok name plus the car and figures on screen. Saved as a plain hand-added lead (`lead_source` manual, stage new,
+  NO phone: a number typed on stream can get the live struck, and viewers rarely give one), the note opening
+  "Dari Live dd/mm/yyyy" with the car, monthly, deposit, years, rate, rebate, insurance and pay (`src/utils/liveLeads.js`,
+  `npm run test:liveleads`). The same name twice in one Live updates ONE lead. The report then lists the viewers saved,
+  NAMES HIDDEN until "Tunjuk nama" (the screen may still be on stream); each row copies a quote link (`create_quote`
+  with the saved figures, message from `quoteMessage`, a text box when the clipboard is refused) and opens the lead
+  (`leadPathFor`). The list is in memory for that Live only; the leads are in Leads. No database change.
+  **The lead panel sends that quote (QUOTE-FROM-LEAD, owner 2026-12-20):** Premium lead panel > Sebut harga reads the
+  deposit, years, rate and insurance back from the note's Live line (`liveFiguresFromNote`) and the car, variant and
+  rebate from the lead's columns, then WhatsApps or copies the quote message (`LeadQuoteBlock.jsx`). The note's wording
+  is now a format: change `liveLeadNote` and `liveFiguresFromNote` together (the test reads one with the other).
 
 ## Loan check (IDEA-23, 2026-10-25) — fix the file BEFORE any bank sees it
 A Proton SA: buyers go to 4-5 banks, all decline (CTOS, CCRIS, no bank record, late payments,

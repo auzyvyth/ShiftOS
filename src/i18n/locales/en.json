@@ -1161,7 +1161,8 @@
       "downloadPhotos": "Download photos",
       "deleting": "Deleting...",
       "delete": "Delete",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "noneInFilter": "No cars in {{status}}."
     }
   },
   "salesmanPremium": {
@@ -1369,7 +1370,7 @@
     },
     "common": {
       "loading": "Loading…",
-      "pipeline": "Pipeline",
+      "pipeline": "Leads",
       "close": "Close",
       "lead": "Lead",
       "undo": "Undo",
@@ -1571,7 +1572,7 @@
       "callLead": "Call lead",
       "openChatTitle": "Open the in-app chat with this buyer",
       "linkCar": "Link Car",
-      "pipelineTitle": "Lead Pipeline",
+      "pipelineTitle": "Active leads",
       "addLead": "Add Lead",
       "searchPh": "Search by name or phone...",
       "nothingInStage": "Nothing in {{stage}} yet",
@@ -1870,53 +1871,61 @@
       "done": "Got it",
       "next": "Next",
       "welcome": {
-        "title": "Welcome to DrevoOS Premium",
-        "body": "A quick walk down the menu — everything your plan unlocks, one link at a time."
+        "title": "Welcome to Drevo Premium",
+        "body": "This is the Premium menu, one part at a time. Tap Next to see each one."
       },
       "dashboard": {
         "title": "Dashboard",
-        "body": "Your command centre — KPIs, stale follow-up nudges, listing performance, and recent activity all in one view."
+        "body": "Today at a glance: buyers to contact, your most viewed cars and what happened lately."
       },
       "listings": {
         "title": "My Listings",
-        "body": "Add your cars here. Each card shows views, WA taps, and a CVR bar. Hot = buyers are clicking. Cold = needs a refresh or price drop. The Add-ons pill next to Cars is your paid extras catalogue."
+        "body": "Add and manage your cars here. Each car shows how many people looked and tapped WhatsApp. Hot means buyers are interested, cold means the price or photos may need a refresh."
       },
       "chat": {
         "title": "Chat",
-        "body": "Buyers who message you from a listing land here instead of WhatsApp. You see their name, the car, and read receipts — and phone numbers stay masked until you tap them."
+        "body": "Messages from buyers on your car pages land here. You see their name and the car, and their phone number only shows when you tap it."
       },
       "leads": {
         "title": "Leads",
-        "body": "Track every buyer: New → Contacted → Test Drive → Won. Heat scores show who needs attention. Ping stale leads straight to WhatsApp."
+        "body": "Every buyer in one list, from new to sold. Buyers who went quiet can be messaged again on WhatsApp in one tap."
       },
       "inbox": {
         "title": "Inbox",
-        "body": "Viewing appointments and buyer messages both land here. Bookings — confirm, reschedule, cancel or send a WA reminder. Lead History — everyone who messaged through your listing cards; reply with templates or convert them into pipeline leads in one tap."
+        "body": "Viewing bookings and buyer questions land here. Confirm, move, cancel or send a WhatsApp reminder."
       },
       "sold": {
         "title": "Sold",
-        "body": "Everything after a won deal lives here. Handover is the 8-step Malaysian paperwork checklist — loan settlement, insurance, Puspakom, JPJ pindah milik, road tax, geran, keys. Customers is everyone who's bought from you, with road tax and insurance expiry tracked so the app tells you who's due for a renewal call or ready to trade up."
+        "body": "Cars you sold. A paperwork checklist for handover (loan, insurance, Puspakom, JPJ, grant) and a reminder when a customer's road tax or insurance is about to run out."
       },
       "analytics": {
         "title": "Analytics",
-        "body": "Where you lose deals (funnel, reply speed, loss reasons), plus views and WhatsApp taps per listing and your total commission."
+        "body": "How many people saw each car, how many tapped WhatsApp, and where buyers stopped."
       },
       "loans": {
         "title": "Loans",
-        "body": "Compare bank rates for a buyer, submit their loan application, and track approval status — a Premium-only feature."
+        "body": "Check if a buyer gets the loan in 1 minute: the monthly instalment, DSR and what to fix before applying at the bank. Applications you send are tracked here too."
       },
       "outreach": {
         "title": "Outreach",
-        "body": "See which leads have gone cold, then work through them with a guided WhatsApp campaign — one tap per contact. Premium-only."
+        "body": "Buyers who went quiet are sorted here. Message them again on WhatsApp, one by one, with a message ready to go."
       },
       "settings": {
         "title": "Settings",
-        "body": "Your public profile, WhatsApp templates and account settings live here. Have an invite code from a dealer? Enter it under Join a Dealership to unlock the full panel — shared stock, team leads, commission tracking and more."
+        "body": "Your public profile, WhatsApp templates and account settings. A dealer's invite code goes here too."
       },
       "tapHint": "Tap the ringed button",
       "feedback": {
         "title": "Feedback",
-        "body": "Questions buyers ask on your car pages, your reviews, and how many buyers saved each car. Answer questions here: your reply shows on the car page."
+        "body": "Buyer questions on your car pages and reviews for you. Answers you give here show on the car page."
+      },
+      "brokers": {
+        "title": "Dealer stock",
+        "body": "Cars other dealers opened up for you to sell. Put them on your page and register your buyer so that buyer is held for you."
+      },
+      "quote": {
+        "title": "Quote",
+        "body": "Send a buyer the monthly payment for one car on WhatsApp. You get an alert when they open it."
       }
     },
     "greet": {
@@ -2017,14 +2026,14 @@
       "lineNew": "Add your first car to start building your portfolio.",
       "lineBackStale_one": "Welcome back! {{count}} lead ready to reconnect.",
       "lineBackStale_other": "Welcome back! {{count}} leads ready to reconnect.",
-      "lineBackClear": "Welcome back! Your pipeline is clear, a good time to reach out to old buyers.",
+      "lineBackClear": "Welcome back! No leads waiting, a good time to reach out to old buyers.",
       "lineStale_one": "{{count}} lead waiting for follow-up. Don't let a hot one go cold.",
       "lineStale_other": "{{count}} leads waiting for follow-up. Don't let a hot one go cold.",
       "lineAppts_one": "You have {{count}} appointment today. Make it count.",
       "lineAppts_other": "You have {{count}} appointments today. Make it count.",
       "lineDeals_one": "{{count}} deal in motion right now.",
       "lineDeals_other": "{{count}} deals in motion right now.",
-      "lineClear": "Pipeline is clear, a good time to feature a car or reach out to old buyers.",
+      "lineClear": "No leads waiting, a good time to feature a car or reach out to old buyers.",
       "overdue": "{{count}} overdue",
       "emptyTitle": "List your stock to get results",
       "emptyBody": "Your mini page is live and ready to share. It just needs cars on it.",
@@ -2048,7 +2057,7 @@
       "clicksLower": "clicks",
       "followUpNeeded": "Follow-up Needed",
       "noCar": "No car",
-      "moreInPipeline": "+{{n}} more in pipeline",
+      "moreInPipeline": "+{{n}} more in your leads",
       "notifyCold": "Get notified when leads go cold",
       "enable": "Enable",
       "agenda": "Today's Agenda",
@@ -2092,7 +2101,7 @@
       "startingOutNote": "Leads, bookings, your sales goal and follow-ups show up here as soon as your first buyer gets in touch.",
       "openCallList": "Open call list",
       "leadsLabel": "Leads",
-      "inPipeline": "in your pipeline",
+      "inPipeline": "in progress",
       "tapsShort": "WhatsApp taps",
       "visitsShort": "Page visits",
       "last30": "last 30 days",
@@ -2589,6 +2598,30 @@
       },
       "rowLine_one": "{{monthly}}/month, {{count}} year · {{date}}",
       "rowLine_other": "{{monthly}}/month, {{count}} years · {{date}}"
+    },
+    "leadQuote": {
+      "title": "Quote",
+      "fromLive": "From the Live, with the figures this buyer asked about.",
+      "rebate": "Rebate {{amount}}",
+      "deposit": "Deposit {{amount}}",
+      "years_one": "{{count}} year",
+      "years_other": "{{count}} years",
+      "insurance": "Insurance {{amount}}",
+      "monthly_one": "{{amount}} a month, {{count}} year",
+      "monthly_other": "{{amount}} a month, {{count}} years",
+      "opened_one": "The buyer opened it {{count}} time",
+      "opened_other": "The buyer opened it {{count}} times",
+      "notOpened": "Not opened yet",
+      "send": "Send quote on WhatsApp",
+      "sendAgain": "Send again on WhatsApp",
+      "copy": "Copy quote message",
+      "copied": "Copied",
+      "noPhone": "No number yet. Paste the message in their TikTok DM, or add their number above to send it on WhatsApp.",
+      "err": "Couldn't make the quote. Try again.",
+      "tooMany": "Too many quotes today. Try again tomorrow.",
+      "pickVariant": "Pick the variant above first.",
+      "notAllowed": "Quotes need Premium, on a car of yours.",
+      "poster": "Poster"
     }
   },
   "availability": {
@@ -3034,11 +3067,13 @@
     "recon": "Recon",
     "reconHint": "Imported, reconditioned, auction graded",
     "new": "New",
-    "newHint": "Proton, Perodua, Toyota, BYD or Honda, from the official price list",
+    "newHint": "Price-list brands like Proton and Perodua, or any other brand",
     "back": "Change car type",
     "which": "Which brand?",
     "whichHint": "The model list and the official price for your area fill in by themselves.",
     "yours": "Your brand",
+    "otherBrand": "Other brand",
+    "otherBrandHint": "A brand not listed above. You type the model, variant and price yourself.",
     "switchBody": "Your account sells new {{saved}}. One brand per account for now: switching to {{to}} lists you as a {{to}} advisor, not {{saved}}. Your {{saved}} cards stay up.",
     "switchBtn": "Switch to {{to}}",
     "saving": "Saving...",
@@ -3056,7 +3091,11 @@
     "endedLocked_other": "Your Premium ended on {{date}}. {{count}} cars are hidden from buyers until you renew.",
     "lockedTitle": "Locked",
     "lockedBody": "Hidden from buyers. Lite shows {{cap}} cars; renew Premium to bring this one back.",
-    "lockedCta": "Renew Premium"
+    "lockedCta": "Renew Premium",
+    "trialUntil": "Free trial until {{date}}.",
+    "trialDueSoon_one": "Free trial ends tomorrow, {{date}}.",
+    "trialDueSoon_other": "Free trial ends in {{count}} days, on {{date}}.",
+    "keep": "Keep Premium"
   },
   "feedback": {
     "tabs": {
@@ -3106,7 +3145,9 @@
     "onlyYou": "only you see it",
     "hint": "Only you. Not on the marketplace (max {{n}})",
     "limit": "You already have {{n}} private cars. Publish or delete one first.",
-    "sentForReview": "Sent for review. It goes live once approved."
+    "sentForReview": "Sent for review. It goes live once approved.",
+    "needPhotos_one": "Add 1 more photo before publishing this car.",
+    "needPhotos_other": "Add {{count}} more photos before publishing this car."
   },
   "soldPick": {
     "title": "Who bought it?",
@@ -3448,7 +3489,13 @@
     "topNoCars": "No recon or used car with a photo yet. Your first one shows here.",
     "topNoneTicked": "Nothing ticked, so every car shows. A top with no photo would hide the Recon look.",
     "topOverCap": "The first {{n}} ticked show, in your car numbers (#). Change the numbers in Live > Arrange.",
-    "topOrder": "They show in your car numbers (#). Change the numbers in Live > Arrange."
+    "topOrder": "They show in your car numbers (#). Change the numbers in Live > Arrange.",
+    "lookSection": {
+      "title": "How your page looks",
+      "hint": "Light or dark, your colour, the page style and the top of your page, all in one place.",
+      "theme": "Light or dark",
+      "saved": "Saved. Your page shows this now."
+    }
   },
   "avatarCrop": {
     "title": "Adjust your photo",
@@ -3494,7 +3541,16 @@
     "layoutHint": "The card uses your round profile photo{{avatarNote}}. On top, one brand's cars turn on a ring, three on show at a time. Only cars with a cut-out photo (no background) can go on it: Remove BG in Drevo Studio makes one. With none, the band shows your cover photo{{coverNote}}.",
     "avatarNote": " (you have none yet, so this photo is used)",
     "coverNote": " (none yet, so a dark band in your page colour is used)",
-    "downloadHint": "First time only: your phone downloads the cut-out tool ({{mb}} MB). Use Wi-Fi."
+    "downloadHint": "First time only: your phone downloads the cut-out tool ({{mb}} MB). Use Wi-Fi.",
+    "topOfPage": "Top of your page",
+    "layoutStage": "Big photo",
+    "layoutStageHint": "You on the dark band, a car in front",
+    "layoutCard": "Business card",
+    "layoutCardHint": "Your cars spin on top, round photo",
+    "layoutShowroom": "Showroom",
+    "layoutShowroomHint": "One of your cars big, its price and facts",
+    "viewPhone": "Phone",
+    "viewDesktop": "Desktop"
   },
   "addons": {
     "nameAndSellingPriceAre": "Name and selling price are required",
@@ -3632,7 +3688,21 @@
     "turningOn": "Turning on…",
     "tryAgain": "Try again",
     "turnOn": "Turn on",
-    "notNow": "Not now"
+    "notNow": "Not now",
+    "blockedNote": "Your browser is blocking notifications for this site. You can turn them back on in its site settings.",
+    "failedNote": "Could not turn notifications on. You will still see the message here.",
+    "seller": {
+      "ask": "Get notified the moment a buyer messages you, even with this closed.",
+      "done": "Done. New buyer messages will reach this device.",
+      "ios": "To get alerts when a buyer messages you, add Drevo to your home screen first: Share, then Add to Home Screen.",
+      "denied": "Notifications are blocked for this site in your browser settings, so new messages will only show up here."
+    },
+    "seller_home": {
+      "ask": "Turn on notifications so a new enquiry, booking or message reaches your phone.",
+      "done": "Done. New enquiries, bookings and messages will reach this device.",
+      "ios": "To get alerts on your phone, add Drevo to your home screen first: Share, then Add to Home Screen.",
+      "denied": "Notifications are blocked for this site in your browser settings, so nothing can reach this device."
+    }
   },
   "approved": {
     "yourAccountHasBeenApproved": "Your account has been approved",
@@ -3994,7 +4064,18 @@
       "6": "Confirm everything before publishing"
     },
     "suggestedWord": "suggested",
-    "paperworkHint": "Optional. Buyers ask about these first."
+    "paperworkHint": "Optional. Buyers ask about these first.",
+    "photosPicked_one": "1/30 photo selected",
+    "photosPicked_other": "{{count}}/30 photos selected",
+    "optionalTag": "(optional)",
+    "moreDetailsOptional": "More details (optional)",
+    "draftTitle": "Saved as a private draft",
+    "draftBody_one": "Buyers can't see this car yet. Add 1 more photo, then publish it from My Listings.",
+    "draftBody_other": "Buyers can't see this car yet. Add {{count}} more photos, then publish it from My Listings.",
+    "saveAsDraft": "Save as draft",
+    "oneIsEnoughForDraft": "1 photo is enough to save a draft first.",
+    "nLeft_one": "1 left",
+    "nLeft_other": "{{count}} left"
   },
   "shoot": {
     "title": "Shoot this car",
@@ -4351,7 +4432,13 @@
     "leadFallback": "lead",
     "followUpQueued": "Follow-up queued for {{when}}",
     "contactedAgo": "contacted {{when}}",
-    "enquiredAgo": "enquired {{age}} ago"
+    "enquiredAgo": "enquired {{age}} ago",
+    "emptySeg": {
+      "hot": "No hot leads right now.",
+      "warm": "No warm leads right now.",
+      "cold": "No cold leads right now.",
+      "all": "No leads to follow up yet."
+    }
   },
   "nudgeQ": {
     "followUpsDue": "Follow-ups due",
@@ -4368,6 +4455,21 @@
     "collapse": "Collapse"
   },
   "loanPoster": {
+    "comboOne": "1 car",
+    "comboN": "{{n}} in 1",
+    "comboHeading": "{{n}} in 1 poster",
+    "comboPickVariants": "Pick {{n}} variants",
+    "comboPickCars": "Pick {{n}} cars (this one stays first)",
+    "comboNeedVariants": "This model needs {{n}} variants with prices for this poster.",
+    "comboNeedCars": "Add more cars to your listings to put {{n}} on one poster.",
+    "comboPriceRebate": "Price and rebate (optional) for each car",
+    "comboRebatePlaceholder": "Rebate",
+    "comboDeposit": "Deposit (the same share of every car's price)",
+    "comboTenure": "Loan years",
+    "comboYears": "{{n}} years",
+    "comboPremium": "2 in 1 and 3 in 1 are Premium",
+    "comboPremiumBody": "You can see the preview. Premium downloads it, with every car on your listings.",
+    "comboNote": "One poster, each car with its own price and monthly. No full-loan figure, banks decide that.",
     "couldNotMakeThePoster": "Could not make the poster. Check your connection and try again.",
     "posterSaved": "Poster saved",
     "couldNotMakeThePoster2": "Could not make the poster.",
@@ -4463,7 +4565,9 @@
     "reloadThisPage": "Reload this page.",
     "iUnblockedItReload": "I unblocked it, reload",
     "continueWeWillEmailYou": "Continue, we will email you instead",
-    "close": "Close"
+    "close": "Close",
+    "lastStep": "Last step",
+    "title": "TURN ON LEAD ALERTS"
   },
   "chatThread": {
     "tapToShow": "tap to show",
@@ -4488,6 +4592,31 @@
     "typeAMessage": "Type a message",
     "message": "Message",
     "send": "Send"
+  },
+  "chatPin": {
+    "findMeTitle": "Buyer's request",
+    "listingTitle": "Car asked about",
+    "budget": "Budget",
+    "payMethod": "Payment",
+    "tradeIn": "Trade-in",
+    "yes": "Yes",
+    "no": "No",
+    "when": "Buying when",
+    "condition": "Condition",
+    "new": "New",
+    "used": "Used",
+    "place": "Location",
+    "note": "Note",
+    "price": "Price",
+    "mileage": "Mileage",
+    "closed": "Closed",
+    "sold": "Sold",
+    "viewCar": "View car",
+    "show": "Show details",
+    "hide": "Hide details"
+  },
+  "chatQuick": {
+    "label": "Quick replies"
   },
   "chatPicker": {
     "sendACar": "Send a car",
@@ -6394,7 +6523,11 @@
       "invalid_message": "Write a short message first.",
       "post_full": "{{n}} sellers have already answered this post.",
       "daily_limit": "You have answered 10 posts today. Try again tomorrow.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "consent_required": "Tick the box to agree before you post.",
+      "invalid_monthly": "A monthly budget must be between RM 100 and RM 20,000.",
+      "invalid_condition": "Pick new or used.",
+      "invalid_choice": "Something in the form is not valid. Check your choices."
     },
     "close": "Close",
     "formTitle": "What car do you want?",
@@ -6412,7 +6545,7 @@
     "anything": "Anything else?",
     "optional": "(optional)",
     "notePh": "Colour, mileage, must-haves...",
-    "privacy": "Sellers see the car you want, not who you are. Your name reaches a seller only when you reply to them. Phone numbers typed in the note are hidden.",
+    "privacy": "Sellers only see the car you want. When you reply to a seller, that seller gets your name, phone number and email so they can follow up. Phone numbers typed in the note are hidden.",
     "pickBrand": "Pick a brand.",
     "yearOrder": "\"From\" year is after \"to\" year.",
     "posting": "Posting...",
@@ -6430,7 +6563,7 @@
     "sellerSignIn": "Seller sign in",
     "replyMsg": "Hi, I have a car that matches your post for a {{title}}. Would you like the details?",
     "replyTitle": "Message the buyer",
-    "replyNote": "This opens a chat with the buyer. You will see their name when they reply.",
+    "replyNote": "This opens a chat with the buyer. When they reply, their name, phone number and email go into your Leads.",
     "sending": "Sending...",
     "send": "Send",
     "wanted": "Wanted",
@@ -6442,13 +6575,13 @@
       "closed": "Closed",
       "expired": "Expired"
     },
-    "closePost": "Close post",
+    "closePost": "Close request",
     "details": "See details",
     "foundIt": "Found it",
     "openChat": "Open chat",
     "full": "Full",
     "haveIt": "I have it",
-    "allPosts": "All posts",
+    "allPosts": "All requests",
     "notOpen": "This post is no longer open",
     "notOpenHint": "The buyer found their car, or the post expired after 30 days.",
     "loadPost": "Could not load this post.",
@@ -6467,7 +6600,135 @@
     "buyersOnly": "Posts are for buyers",
     "buyersOnlyBody": "You are signed in as a seller. Answer buyers' posts below with \"I have it\".",
     "errTitle": "Could not do that",
-    "buyerIn": "Buyer in {{state}}"
+    "buyerIn": "Buyer in {{state}}",
+    "consent": "I agree that a seller I reply to gets my name, phone number and email.",
+    "consentNeeded": "Tick the box to agree before you post.",
+    "showPhoto": "Show my profile photo to sellers (optional). It shows sellers you're a real buyer.",
+    "repliesTitle": "Sellers who answered",
+    "repliesEmpty": "No seller has answered yet. Sellers who match your post have been told about it.",
+    "noReviews": "No reviews yet",
+    "rating": "{{avg}}/5 from {{count}} reviews",
+    "viewPage": "View page",
+    "unread": "{{n}} new",
+    "condTitle": "New or used?",
+    "condNew": "New",
+    "condUsed": "Used",
+    "pickCond": "Pick new or used first.",
+    "variant": "Variant",
+    "anyVariant": "Any variant",
+    "bodyType": "Body type",
+    "anyBody": "Any",
+    "budgetKind": "Budget",
+    "budgetCash": "Total price",
+    "budgetMonthly": "Monthly",
+    "monthlyPh": "e.g. 900",
+    "payTitle": "Cash or loan?",
+    "payCash": "Cash",
+    "payLoan": "Loan",
+    "whenTitle": "When do you want the car?",
+    "whenThisMonth": "This month",
+    "when3Months": "Within 3 months",
+    "whenLooking": "Just looking",
+    "tradeTitle": "Trading in a car?",
+    "yes": "Yes",
+    "no": "No",
+    "monthlyUpTo": "Up to RM {{n}} a month",
+    "newPrefix": "New {{car}}",
+    "usedPrefix": "Used {{car}}",
+    "tag": {
+      "this_month": "Buying this month",
+      "3_months": "Within 3 months",
+      "looking": "Just looking",
+      "loan": "Loan",
+      "cash": "Cash",
+      "tradeIn": "Has a trade-in"
+    },
+    "loanCalc": "Work out the monthly for a {{brand}}",
+    "badge": "Sellers checked by Drevo",
+    "heroEyebrow": "Find your car",
+    "heroA": "You're looking for a car.",
+    "heroB": "Sellers compete to make you an offer.",
+    "heroBody": "Tell us the car you want. Get offers from the right sellers without contacting them one by one.",
+    "cardNew": "New car",
+    "cardNewSub": "Brands' sales advisors",
+    "cardUsed": "Used car",
+    "cardUsedSub": "Used car dealers and agents",
+    "privTitle": "Your privacy comes first",
+    "privBody": "Your phone number is only shared with the sellers you choose to talk to.",
+    "howTitle": "How Drevo works",
+    "how1": "Tell us what you want",
+    "how1Sub": "Answer a few short questions.",
+    "how2": "Get offers",
+    "how2Sub": "Sellers who match get your request.",
+    "how3": "Compare and choose",
+    "how3Sub": "Up to {{max}} sellers answer. You decide who can contact you.",
+    "latestTitle": "Latest buyer requests",
+    "seeAll": "See all ({{n}})",
+    "showLess": "Show less",
+    "myRequests": "My requests",
+    "myRequest": "My request",
+    "buyerLooking": "A buyer is looking",
+    "requestedAgo": "Posted {{when}}",
+    "nAnswered": "{{n}} sellers answered",
+    "noAnswerYet": "No answers yet",
+    "noPostsV2": "No requests right now. Be the first: pick new or used above.",
+    "stripText": "A safer, simpler and more open way to buy a car.",
+    "yearFromPlus": "{{y}} or newer",
+    "yearUpTo": "Up to {{y}}",
+    "qBrand": "Which brand?",
+    "brandSearch": "Search brands",
+    "otherBrand": "Other brands",
+    "qModel": "Which {{brand}} model and variant?",
+    "qModelUsed": "Which {{brand}} model?",
+    "modelPhNew": "Type a model, e.g. X50 Flagship",
+    "modelPhUsed": "Type a model, e.g. Civic",
+    "allVariantsOf": "All variants of",
+    "useTyped": "Use \"{{text}}\"",
+    "skipModel": "Not sure? Skip, sellers will suggest",
+    "qYears": "Which years?",
+    "yearAny": "Any year",
+    "yearCustom": "Pick the years myself",
+    "qBody": "What kind of car?",
+    "notSure": "Not sure",
+    "body": {
+      "Sedan": "Sedan",
+      "SUV": "SUV",
+      "MPV": "MPV",
+      "Hatchback": "Hatchback",
+      "Coupe": "Coupe",
+      "Pickup": "Pickup"
+    },
+    "payCashSub": "Pay in full",
+    "payLoanSub": "Monthly payments",
+    "qBudgetMonthly": "Monthly payment up to?",
+    "qBudgetTotal": "Budget up to?",
+    "perMonth": "{{amount}} a month",
+    "otherAmount": "Another amount",
+    "qState": "Which state?",
+    "qNote": "Anything else sellers should know?",
+    "noteHidden": "Phone numbers typed in the note are hidden.",
+    "qReview": "Check before you send",
+    "reviewLabel": "This is what sellers will see",
+    "specYears": "Years",
+    "specBudget": "Budget",
+    "specPlace": "Location",
+    "specPosted": "Posted",
+    "specNote": "Note",
+    "submit": "Send request",
+    "next": "Next",
+    "skip": "Skip",
+    "back": "Back",
+    "progress": "Question {{n}} of {{total}}",
+    "signInTitleV2": "One more step",
+    "signInBodyV2": "Your request is saved. Sign in or create a free buyer account so sellers' replies reach you even after you close this page.",
+    "tlSent": "Sent {{when}}",
+    "tlAlerted": "Matching sellers have been told",
+    "tlAnswered": "{{n}} of {{max}} sellers have answered",
+    "repliesCount": "{{n}} sellers answered",
+    "repliesEmptyV2": "No replies yet. Matching sellers have been told, and you'll get a notification as soon as one replies.",
+    "replyBtn": "Reply",
+    "slotsTaken": "{{n}} of {{max}} places taken. The buyer's name shows once they reply.",
+    "haveItV2": "I have this car"
   },
   "fc": {
     "financing": "Financing",
@@ -6763,7 +7024,8 @@
     "reason_other": "Other",
     "done": "Done",
     "keepFounder": "Actually, keep my founder price",
-    "keepPremium": "Actually, keep Premium"
+    "keepPremium": "Actually, keep Premium",
+    "close": "Close"
   },
   "listingCap": {
     "full": "{{used}} of {{cap}} cars are live. Mark one sold or hide one to add another.",
@@ -6929,7 +7191,8 @@
       "about": "About",
       "why": "Why me",
       "track": "Track record",
-      "find": "Find me"
+      "find": "Find me",
+      "plates": "Plates"
     },
     "liveNow": "On my live now",
     "showing": "Showing #{{n}}",
@@ -6995,6 +7258,21 @@
       "sold_other": "cars sold by {{name}} through Drevo. Some of {{name}}'s handovers: tap a photo to see it bigger.",
       "some": "Some of {{name}}'s handovers. Tap a photo to see it bigger.",
       "fine": "Photos shared by {{name}} with each buyer's permission."
+    },
+    "plates": {
+      "aria": "Latest JPJ plate numbers",
+      "h": "Latest plate",
+      "hSpan": "numbers",
+      "sub": "The current JPJ registration series by area. Pick a number close to it for a new car.",
+      "regions": "Regions",
+      "region": {
+        "peninsular": "Peninsular",
+        "sarawak": "Sarawak",
+        "sabah": "Sabah and Labuan"
+      },
+      "updated": "Updated {{when}}.",
+      "source": "Source: JPJ. For reference only. Every number is subject to JPJ's approval and availability.",
+      "jpj": "Check on JPJ's site"
     }
   },
   "nc": {
@@ -7446,7 +7724,14 @@
     "back": "Back",
     "dealBadge": "Deal",
     "cardGifts": "Gifts",
-    "doneShort": "Buyers can find your offers on Drevo Deals."
+    "doneShort": "Buyers can find your offers on Drevo Deals.",
+    "kicker": "Today's deal",
+    "dailySub": "Buyers on Drevo Deals see the offer for each model. A model with no offer doesn't show up.",
+    "save": "Save offer",
+    "noPromo": "No promo for this model this month",
+    "noPromoToast": "Okay. Another model tomorrow.",
+    "oneToday": "Just this one model today. It takes about 20 seconds.",
+    "doneDaily": "Buyers can now find it on Drevo Deals. Another model tomorrow."
   },
   "seo2": {
     "h": "Get found on Google",
@@ -7495,5 +7780,24 @@
       "w": "The page title is the big blue line on Google. Drevo builds it from your name, business, social media name and city. It is now {{len}} characters and Google keeps about {{max}}, so the end is cut off: {{title}}",
       "d": "The easiest fix is a shorter City, e.g. Kuala Lumpur instead of Wilayah Persekutuan Kuala Lumpur."
     }
+  },
+  "firstLogin": {
+    "eyebrow": "Welcome to Drevo",
+    "title": "Check if your buyer gets the loan, in 1 minute.",
+    "body": "No car needed yet. Three short steps: credit record, income and the car price.",
+    "point1": "The monthly instalment for that car",
+    "point2": "How much of the salary it takes (DSR)",
+    "point3": "What to fix before applying at the bank",
+    "tryLoan": "Try a loan check",
+    "tour": "Show me the menu first",
+    "later": "Later"
+  },
+  "fmCard": {
+    "title": "Buyers looking for your cars",
+    "sub": "Only 5 sellers can answer each request, so reply early.",
+    "nearYou": "Near you",
+    "answered": "You answered",
+    "answer": "Answer",
+    "seats": "{{n}} of 5 answered"
   }
 }
