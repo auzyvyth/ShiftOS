@@ -15,6 +15,10 @@ import { useTranslation } from 'react-i18next';
 import PinnedRequestCard from './PinnedRequestCard';
 import QuickReplies from './QuickReplies';
 import { useChatPin } from '../../hooks/useChatPin';
+// CHAT-PHOTOS: photo display in a bubble, and the photo button + tray. All
+// photo logic lives in those two files and lib/chatPhotos.js.
+import ChatPhotos from './ChatPhotos';
+import { useChatPhotoSender, ChatPhotoButton, ChatPhotoTray } from './ChatPhotoSend';
 
 // One conversation. Shared by the buyer widget (dark, on the marketplace) and
 // the seller inbox (light, in the panel), so ticks, masking and the send box
@@ -140,11 +144,17 @@ function Bubble({ msg, mine, t, role }) {
   return (
     <div style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', marginBottom:8 }}>
       <div style={{ maxWidth:'78%', minWidth:0 }}>
+        {/* CHAT-PHOTOS: photos sit outside the coloured bubble, like a car card. */}
+        {msg.image_paths?.length > 0 && (
+          <div style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', marginBottom: msg.body ? 4 : 0 }}>
+            <ChatPhotos paths={msg.image_paths} t={t} pending={msg.pending} />
+          </div>
+        )}
         {msg.listing ? (
           <div style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', opacity: msg.pending ? 0.65 : 1 }}>
             <CarCard car={msg.listing} t={t} newTab={role === 'seller'} />
           </div>
-        ) : (
+        ) : !msg.body ? null : (
         <div style={{
           background: mine ? t.mine : t.theirs,
           color: mine ? t.mineText : t.theirsText,
@@ -240,6 +250,10 @@ export default function ChatThread({
     setDraft((d) => (d.trim() ? `${d.trimEnd()} ${text}` : text));
     inputRef.current?.focus();
   };
+  const photos = useChatPhotoSender({
+    threadId, role,
+    onNotice: (key) => { setNotice(tr(key)); setTimeout(() => setNotice(null), 4000); },
+  });
 
   // Keyboard handling, the way every real chat app does it: the composer sits
   // ON TOP of the keyboard and nothing else moves.
@@ -519,6 +533,8 @@ export default function ChatThread({
 
       {readOnly && footer}
 
+      {!readOnly && <ChatPhotoTray photos={photos} t={t} centre={centre} />}
+
       {/* Deliberately NOT portalled, against the usual overlay rule: moving this
           form in the DOM would remount the input, drop focus, close the keyboard
           and immediately unpin — a flicker loop. Flipping `position` leaves the
@@ -545,7 +561,7 @@ export default function ChatThread({
         {/* CHAT-QUICK: seller-only reply buttons, inside the form so they ride above the
             keyboard with the box. A tap fills the box; Send stays manual. */}
         {role === 'seller' && <QuickReplies t={t} kind={pin?.kind} onPick={pickQuickReply} centre={centre} />}
-        <div style={{ display:'flex', alignItems:'flex-end', gap:6, background:t.inputBg, border:`1px solid ${t.border}`, borderRadius:22, padding: role === 'seller' ? '6px 6px 6px 6px' : '6px 6px 6px 16px', boxShadow:t.shadow, ...centre }}>
+        <div style={{ display:'flex', alignItems:'flex-end', gap:6, background:t.inputBg, border:`1px solid ${t.border}`, borderRadius:22, padding: (role === 'seller' || photos.allowed) ? '6px 6px 6px 6px' : '6px 6px 6px 16px', boxShadow:t.shadow, ...centre }}>
         {/* Sellers only: the database refuses a card from a buyer anyway. */}
         {role === 'seller' && (
           <button type="button" onClick={() => setPickingCar(true)} aria-label={tr("chatThread.sendACar")} title={tr("chatThread.sendACar")}
@@ -553,6 +569,7 @@ export default function ChatThread({
             <Car size={18} />
           </button>
         )}
+        <ChatPhotoButton photos={photos} t={t} />
         <textarea ref={inputRef} value={draft} onChange={e => setDraft(e.target.value)} placeholder={tr("chatThread.typeAMessage")}
           onFocus={focusComposer} onBlur={() => setKbFocused(false)} onKeyDown={onComposerKeyDown}
           rows={1} maxLength={4000} aria-label={tr("chatThread.message")}

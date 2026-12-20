@@ -12,6 +12,8 @@ import { canBookCar } from '../../utils/bookingLead.js';
 import LeadSourceBadge from './LeadSourceBadge';
 import PostSaleChecklist from '../postsale/PostSaleChecklist';
 import ChatSheet from '../chat/ChatSheet';
+// CHAT-PHOTOS: photos from this lead's chats, shown on the lead.
+import LeadChatPhotos from './LeadChatPhotos';
 import { useLeadActivities } from '../../hooks/useLeadActivities';
 import { defaultEir, loanTotals, RATE_BASIS } from '../../utils/financing';
 import { NCD_TIERS, motorPremium, insuranceRegion } from '../../utils/motorInsurance';
@@ -1178,6 +1180,9 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
                 </button>
               )}
             </div>
+
+            {/* Photos from the in-app chat (trade-in, damage). Refreshes when the chat closes. */}
+            {chatThread && <LeadChatPhotos leadId={lead.id} refreshKey={chatOpen ? 1 : 0} />}
 
             {/* Stage progress bar */}
             <div style={{ display: 'flex', alignItems: 'center', padding: '10px 0 16px', borderTop: '1px solid rgba(17,24,39,0.06)', overflowX: 'auto', gap: 0, scrollbarWidth: 'none' }}>
