@@ -113,3 +113,45 @@ export function quoteArgsFor(v) {
     p_buyer_label: String(v.handle || '').slice(0, 40) || null,
   };
 }
+
+// QUOTE-FROM-LEAD (owner, 2026-12-20: "send the quote using the saved info that the live
+// presentation already keeps"). The figures a Live save wrote into the lead's note, read
+// back: deposit, years, rate + basis, insurance. The car, variant and rebate come from the
+// lead's own columns, so a rebate changed in the lead panel wins. Null when the note has no
+// Live line (a lead from anywhere else, or a seller who rewrote the note).
+const num = (s) => Number(String(s || '').replace(/,/g, '')) || 0;
+const LIVE_NOTE = [
+  /(?:Monthly|Bulanan) RM ([\d,]+) \(deposit RM ([\d,]+), (\d+) (?:years|tahun), (?:rate|kadar) ([\d.]+)% (flat|EIR)\)/i,
+];
+const INS_NOTE = /(?:Insurance|Insurans) RM ([\d,]+) (?:in the loan|dalam pinjaman)/i;
+export function liveFiguresFromNote(notes) {
+  const s = String(notes || '');
+  if (!/(?:From|Dari) Live /i.test(s)) return null;
+  const m = LIVE_NOTE.map((re) => s.match(re)).find(Boolean);
+  if (!m) return null;
+  const years = Number(m[3]);
+  const rate = Number(m[4]);
+  if (!(years >= 1 && years <= 9) || !(rate > 0 && rate <= 17)) return null;
+  const ins = s.match(INS_NOTE);
+  return {
+    monthly: num(m[1]), deposit: num(m[2]), years, rate,
+    basis: m[5].toLowerCase() === 'flat' ? 'flat' : 'eir',
+    insurance: ins ? num(ins[1]) : 0,
+  };
+}
+
+// create_quote's arguments for a lead: its car, variant and rebate, with the Live figures.
+export function leadQuoteArgs(lead, figs) {
+  if (!lead?.car_listing_id || !figs) return null;
+  return {
+    p_listing_id: lead.car_listing_id,
+    p_variant_id: lead.new_car_model_id || null,
+    p_rebate: Math.max(0, Math.round(Number(lead.car_rebate) || 0)),
+    p_insurance: Math.max(0, Math.round(Number(figs.insurance) || 0)),
+    p_deposit: Math.max(0, Math.round(Number(figs.deposit) || 0)),
+    p_years: figs.years,
+    p_rate: Math.round(figs.rate * 100) / 100,
+    p_basis: figs.basis,
+    p_buyer_label: String(lead.buyer_name || '').slice(0, 40) || null,
+  };
+}

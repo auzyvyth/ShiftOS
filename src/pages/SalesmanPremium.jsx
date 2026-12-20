@@ -38,6 +38,7 @@ import { PremiumDueBanner } from "../components/premium/PremiumStatusBanner";
 import SellerIdCard from "../components/kyc/SellerIdCard";
 import WonVariantPick from "../components/newcar/WonVariantPick";
 import { isModelCard, VariantSheet, LeadVariantField, LeadRebateField, ModelCarText } from "../components/newcar/LeadVariantPick";
+import LeadQuoteBlock from "../components/quote/LeadQuoteBlock";
 import { repriceCheck, netOfRebate } from "../utils/loanLinkSubmit";
 import WhoBoughtSheet, { CarSoldLine } from "../components/sold/WhoBoughtSheet";
 import CarPickerSheet from "../components/leads/CarPickerSheet";
@@ -4890,6 +4891,13 @@ export default function SalesmanPremium() {
  );
  })()}
  </div>
+
+ {/* QUOTE-FROM-LEAD (owner, 2026-12-20): a lead saved from Live gets its quote here, with the
+     figures the buyer asked about on the Live (LeadQuoteBlock). Shows only when the note has a Live line. */}
+ {!dSale && (
+ <LeadQuoteBlock lead={pl} userId={userId} PD={PD} lang={i18n.language?.startsWith("ms") ? "ms" : "en"}
+ carLabel={plCarName || ""} t={(k, o) => t(`salesmanPremium.leadQuote.${k}`, o)} />
+ )}
 
  {/* LOAN CHECK (IDEA-23, LOANCHECK-1 v2): send the buyer the link, see how far
      they got, the result, documents and consent, all here (LoanLinkBlocks.jsx). */}

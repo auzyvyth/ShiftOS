@@ -2598,6 +2598,29 @@
       },
       "rowLine_one": "{{monthly}}/month, {{count}} year · {{date}}",
       "rowLine_other": "{{monthly}}/month, {{count}} years · {{date}}"
+    },
+    "leadQuote": {
+      "title": "Quote",
+      "fromLive": "From the Live, with the figures this buyer asked about.",
+      "rebate": "Rebate {{amount}}",
+      "deposit": "Deposit {{amount}}",
+      "years_one": "{{count}} year",
+      "years_other": "{{count}} years",
+      "insurance": "Insurance {{amount}}",
+      "monthly_one": "{{amount}} a month, {{count}} year",
+      "monthly_other": "{{amount}} a month, {{count}} years",
+      "opened_one": "The buyer opened it {{count}} time",
+      "opened_other": "The buyer opened it {{count}} times",
+      "notOpened": "Not opened yet",
+      "send": "Send quote on WhatsApp",
+      "sendAgain": "Send again on WhatsApp",
+      "copy": "Copy quote message",
+      "copied": "Copied",
+      "noPhone": "No number yet. Paste the message in their TikTok DM, or add their number above to send it on WhatsApp.",
+      "err": "Couldn't make the quote. Try again.",
+      "tooMany": "Too many quotes today. Try again tomorrow.",
+      "pickVariant": "Pick the variant above first.",
+      "notAllowed": "Quotes need Premium, on a car of yours."
     }
   },
   "availability": {

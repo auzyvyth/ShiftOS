@@ -2582,6 +2582,26 @@
         "expired": "Tamat"
       },
       "rowLine_other": "{{monthly}}/bulan, {{count}} tahun · {{date}}"
+    },
+    "leadQuote": {
+      "title": "Sebut harga",
+      "fromLive": "Dari Live, dengan angka yang ditanya oleh pembeli ini.",
+      "rebate": "Rebat {{amount}}",
+      "deposit": "Deposit {{amount}}",
+      "years_other": "{{count}} tahun",
+      "insurance": "Insurans {{amount}}",
+      "monthly_other": "{{amount}} sebulan, {{count}} tahun",
+      "opened_other": "Pembeli telah membuka pautan ini {{count}} kali",
+      "notOpened": "Belum dibuka",
+      "send": "Hantar sebut harga di WhatsApp",
+      "sendAgain": "Hantar semula di WhatsApp",
+      "copy": "Salin mesej sebut harga",
+      "copied": "Disalin",
+      "noPhone": "Nombor telefon belum ada. Tampal mesej dalam DM TikTok pembeli, atau tambah nombor di atas untuk hantar di WhatsApp.",
+      "err": "Sebut harga gagal dibuat. Cuba sekali lagi.",
+      "tooMany": "Terlalu banyak sebut harga hari ini. Cuba semula esok.",
+      "pickVariant": "Pilih varian di atas dahulu.",
+      "notAllowed": "Sebut harga memerlukan Premium, untuk kereta sendiri."
     }
   },
   "availability": {
