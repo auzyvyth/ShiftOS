@@ -83,13 +83,22 @@ lead panel first, and the chat quote form sends used and single-price cars only 
 
 ## Switching it on
 
-1. Apply `supabase/migrations/20261222c_chat_send_kinds.sql` in the 00:00 to 09:00 MYT window (it adds two
-   columns to `chat_messages`, so the API pauses briefly while PostgREST reloads).
+1. `supabase/migrations/20261222c_chat_send_kinds.sql` was applied on 20 Dec 2026 at 23:00 MYT.
 2. Nothing else: `useChat.js` notices the new columns on the next chat load (`chatKindsReady()`), and the + sheet
    shows the card rows. Before the migration the seller's + sheet shows only "Kereta daripada stok saya" and the
    buyer has no + button, so merging the code first is safe.
 
 To undo, the migration file ends with the four statements that remove it.
+
+## The loan check's price (LOAN-OTR, 20 Dec 2026)
+
+The owner tried it and the check opened on another car of the lead's. Now the seller's loan check form has two
+fields, the car's name and its OTR price, prefilled from the buyer's own OTR budget (their newest "Kemas kini
+permintaan", else their Find me answer), else this chat's car. The seller can change both, or pick a car from stock.
+The check then runs on exactly that (`loan_check_link_create(..., p_custom => true)`), and `loan_check_link_get`
+keeps a custom price instead of re-reading the lead's car. The Find me form asks a loan buyer for the OTR budget too
+(step `otr`), saved as `max_budget` beside `max_monthly`. Migration `20261222d_loan_check_otr.sql`, applied 20 Dec 2026
+at 23:59 MYT.
 
 ## For HANDOVER.md and DATABASE_MAP.md
 

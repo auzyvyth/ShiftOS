@@ -98,6 +98,16 @@ export function buyerPayMethod(messages, fromPost = null) {
   return fromPost || null;
 }
 
+// LOAN-OTR: the buyer's OTR budget, newest first: their latest "Kemas kini permintaan" card, else the Find me answer
+// (useChatPin's max_budget, passed in). Prefills the price on the seller's loan check.
+export function buyerBudget(messages, fromPost = null) {
+  for (let i = (messages || []).length - 1; i >= 0; i -= 1) {
+    const m = messages[i];
+    if (m.sender_role === 'buyer' && m.kind === 'request_update' && Number(m.payload?.budget) > 0) return Number(m.payload.budget);
+  }
+  return Number(fromPost) > 0 ? Number(fromPost) : null;
+}
+
 // Which viewing cards have been answered, so their buttons go away: { [viewingMessageId]: 'accept' | 'other' }.
 export function viewingAnswers(messages) {
   const out = {};

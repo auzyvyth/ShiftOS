@@ -21,8 +21,8 @@ import { initialLiveRate } from '../../live/liveCopy';
 import { quoteFigures, quoteProblem, depositFromPct, QUOTE_TENURES, QUOTE_DEFAULT_YEARS, QUOTE_DEPOSITS, QUOTE_DEFAULT_DEPOSIT } from '../../../utils/quoteMaths';
 import { giftLabel } from '../../offers/offerIcons';
 import { carTitle } from '../CarPickerSheet';
-import { C, rm, cardSummary, shortDate } from './chatKinds';
-import { Field, Choices, SendButton, ErrorLine, Intro, fieldStyle } from './formUi';
+import { C, rm, cardSummary, shortDate, cleanText } from './chatKinds';
+import { Field, Choices, SendButton, ErrorLine, Intro, fieldStyle, digits } from './formUi';
 
 // The seller's cars this thread may show (same rule as sending a car), the thread's own car first.
 function useSendableCars(threadId, firstId) {
@@ -67,16 +67,37 @@ function CarList({ cars, picked, onPick }) {
 }
 
 // ---- Semakan loan ------------------------------------------------------------------------------------------------
+// LOAN-OTR (owner, 2026-12-20): the check runs on a car name and an OTR price the seller can change, prefilled from the
+// buyer's own OTR budget (their "Kemas kini permintaan" or Find me answer), else this chat's car. So a seller with no
+// matching car listed can still check the buyer's DSR, and the check is never silently on another car of the lead's.
+// Needs migration 20261222d (loan_check_link_create's p_custom); before it, the old call (the lead's own car) is used.
 export function LoanCheckForm({ ctx, onSend }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const [needCar, setNeedCar] = useState(false);
-  const [car, setCar] = useState(null);
+  const [label, setLabel] = useState(ctx.carLabel || ctx.pinLabel || '');
+  const [price, setPrice] = useState(ctx.buyerOtr ? String(ctx.buyerOtr) : ctx.carPrice ? String(Math.round(ctx.carPrice)) : '');
+  const [from, setFrom] = useState(ctx.buyerOtr ? 'buyer' : ctx.carPrice ? 'car' : null);
+  const [picking, setPicking] = useState(false);
   const cars = useSendableCars(ctx.threadId, ctx.listingId);
+  // The thread facts can land after the sheet opens: fill only what is still empty.
+  useEffect(() => { if (!label && (ctx.carLabel || ctx.pinLabel)) setLabel(ctx.carLabel || ctx.pinLabel); }, [ctx.carLabel, ctx.pinLabel]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (price) return;
+    if (ctx.buyerOtr) { setPrice(String(ctx.buyerOtr)); setFrom('buyer'); }
+    else if (ctx.carPrice) { setPrice(String(Math.round(ctx.carPrice))); setFrom('car'); }
+  }, [ctx.buyerOtr, ctx.carPrice]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const n = Number(price);
+  const ready = cleanText(label, 80).length >= 2 && n >= 1000 && n <= 5000000;
+  const pickCar = (c) => {
+    setLabel(carTitle(c));
+    if (Number(c.selling_price) > 0) { setPrice(String(Math.round(Number(c.selling_price)))); setFrom('car'); }
+    setPicking(false);
+  };
 
   const make = async () => {
-    if (busy) return;
+    if (busy || !ready) return;
     setBusy(true); setErr('');
     // CRM: the loan check is made ON the thread's lead, so the buyer's answers and DSR land on that lead (loan_checks,
     // shown in the lead panel). An older thread with no lead gets one linked first (chat_link_lead, 20261222c).
@@ -92,17 +113,21 @@ export function LoanCheckForm({ ctx, onSend }) {
       leadId = linked;
       ctx.onLeadLinked?.(linked);
     }
-    const args = { p_lead_id: leadId, p_car_label: car ? carTitle(car) : null, p_price: car ? Number(car.selling_price) || null : null };
-    const { data, error } = await supabase.rpc('loan_check_link_create', args);
+    const name = cleanText(label, 80);
+    const args = { p_lead_id: leadId, p_car_label: name, p_price: n };
+    let { data, error } = await supabase.rpc('loan_check_link_create', { ...args, p_custom: true });
+    // Before migration 20261222d there is no p_custom: the old function (the lead's own car, else this name and price).
+    if (error && /PGRST202|p_custom/i.test(`${error.code} ${error.message}`)) {
+      ({ data, error } = await supabase.rpc('loan_check_link_create', args));
+    }
     if (error || !data) {
       setBusy(false);
       const m = String(error?.message || '');
-      if (m.includes('no_car')) { setNeedCar(true); setErr(car ? t('chatSend.loanForm.noPrice') : t('chatSend.loanForm.pickCar')); return; }
-      setErr(m.includes('pick_variant') ? t('chatSend.loanForm.pickVariant') : m.includes('too_many') ? t('chatSend.loanForm.tooMany')
-        : m.includes('not_allowed') ? t('chatSend.loanForm.notAllowed') : t('chatSend.failed'));
+      setErr(m.includes('no_car') ? t('chatSend.loanForm.noPrice') : m.includes('pick_variant') ? t('chatSend.loanForm.pickVariant')
+        : m.includes('too_many') ? t('chatSend.loanForm.tooMany') : m.includes('not_allowed') ? t('chatSend.loanForm.notAllowed') : t('chatSend.failed'));
       return;
     }
-    const payload = { path: `/semak-loan/${data}`, ...(car ? { car: carTitle(car) } : null) };
+    const payload = { path: `/semak-loan/${data}`, car: name, price: Math.round(n) };
     const ok = await onSend({ kind: 'loan_check', payload, body: cardSummary('loan_check', payload) });
     setBusy(false);
     if (!ok) setErr(t('chatSend.failed'));
@@ -111,14 +136,23 @@ export function LoanCheckForm({ ctx, onSend }) {
   return (
     <div>
       <Intro text={t('chatSend.loanForm.intro')} />
-      <Intro text={t('chatSend.loanForm.replace')} />
-      {needCar && (
-        <Field label={t('chatSend.loanForm.carLabel')}>
-          <CarList cars={cars} picked={car} onPick={setCar} />
-        </Field>
-      )}
+      <Field label={t('chatSend.loanForm.carName')}>
+        <input value={label} onChange={(e) => setLabel(e.target.value.slice(0, 80))} placeholder={t('chatSend.loanForm.carNameHint')} style={fieldStyle} />
+      </Field>
+      <Field label={t('chatSend.loanForm.otr')}
+        hint={from === 'buyer' ? t('chatSend.loanForm.fromBuyer') : from === 'car' ? t('chatSend.loanForm.fromCar') : t('chatSend.loanForm.typeIt')}>
+        <input inputMode="numeric" value={price} placeholder="RM" style={fieldStyle}
+          onChange={(e) => { setPrice(digits(e.target.value, 7)); setFrom(null); }} />
+      </Field>
+      {price && (n < 1000 || n > 5000000) && <ErrorLine text={t('chatSend.loanForm.badPrice')} />}
+      <button type="button" onClick={() => setPicking((v) => !v)}
+        style={{ marginTop: 10, padding: '8px 0', border: 'none', background: 'none', color: C.redDark, fontSize: 13, fontWeight: 600, fontFamily: C.font, cursor: 'pointer', textDecoration: 'underline' }}>
+        {t('chatSend.loanForm.useStock')}
+      </button>
+      {picking && <div style={{ marginTop: 6 }}><CarList cars={cars} picked={null} onPick={pickCar} /></div>}
+      <p style={{ margin: '10px 0 0', fontSize: 12, color: C.muted, lineHeight: 1.45 }}>{t('chatSend.loanForm.replace')}</p>
       <ErrorLine text={err} />
-      <SendButton busy={busy} disabled={needCar && !car} onClick={make}>{t('chatSend.loanForm.send')}</SendButton>
+      <SendButton busy={busy} disabled={!ready} onClick={make}>{t('chatSend.loanForm.send')}</SendButton>
     </div>
   );
 }
