@@ -119,14 +119,14 @@ the quote can be countered, a booking step follows an accepted quote, and the se
 
 How it is built:
 - One new message kind, `card_reply` {to, act, ...}. Acts and who may send them: `chatKinds.js` (REPLY_ACTS) and
-  `chat_message_kind_ok` in `supabase/migrations/20261223a_chat_card_flows.sql`. One answer per card and act.
+  `chat_message_kind_ok` in `supabase/migrations/20261223c_chat_card_flows.sql`. One answer per card and act.
 - `ChatFlows.jsx`: the footer under each card, the reply cards and the buyer's buttons under a car.
   `flowForms.jsx`: counter offer, trade-in range, documents. `useChatFlows.js`: is the migration in, and the loan
   check's progress (`chat_loan_status`, which gives both sides sent / opened / done, never the answers).
 - No money moves in the app. "Saya mahu tempah" only tells the seller; the seller taps "Deposit diterima" after
   taking the deposit outside. The buyer's card says to pay only into the seller's company account and keep the receipt.
 - The documents card does not ask the buyer to upload anything; it says the seller will explain how to hand them over.
-- Until 20261223a is applied, `useChatFlows` reports not ready and no flow button draws.
+- Until 20261223c is applied, `useChatFlows` reports not ready and no flow button draws.
 
 ## For HANDOVER.md and DATABASE_MAP.md
 

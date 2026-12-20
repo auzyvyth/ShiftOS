@@ -477,7 +477,7 @@ export default function ChatThread({
   };
   const byId = new Map(messages.map((m) => [m.id, m]));
 
-  // CHAT-FLOWS: every card's next step (send/ChatFlows.jsx). flows.ready is false until migration 20261223a is in,
+  // CHAT-FLOWS: every card's next step (send/ChatFlows.jsx). flows.ready is false until migration 20261223c is in,
   // and then no flow button draws. A reply is one card_reply message; the database files it on the CRM lead.
   const flows = useChatFlows(threadId, messages.length);
   const replyToCard = async (card, act, extra = {}) => {

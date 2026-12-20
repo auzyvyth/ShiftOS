@@ -5,7 +5,7 @@
 //   DocsForm        seller, "Minta dokumen" on a loan check   -> card_reply { to, act: 'docs', items }
 //
 // ChatThread opens them through ChatSendSheet with ctx.prefill = { to: <card message> , ... }. The database checks the
-// same limits again (chat_message_kind_ok, migration 20261223a). Look: white fills, colour on borders only, radius 10.
+// same limits again (chat_message_kind_ok, migration 20261223c). Look: white fills, colour on borders only, radius 10.
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { C, rm, cardSummary, DOC_ITEMS } from './chatKinds';

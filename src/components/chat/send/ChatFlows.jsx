@@ -10,7 +10,7 @@
 //                                                 trade_range, docs) with figures from the card
 //                    onAsk(text)                puts a question in the message box (never sends it)
 //                    onCard({kind, payload, body}) sends any card (the buyer's "Minta sebut harga" on a car)
-//   database       chat_message_kind_ok / chat_card_to_crm (migration 20261223a): who may answer what, and every
+//   database       chat_message_kind_ok / chat_card_to_crm (migration 20261223c): who may answer what, and every
 //                  answer on the CRM lead (accepted quote -> negotiating, confirmed deposit -> deposit_taken).
 //
 // The flows (what each side sees):

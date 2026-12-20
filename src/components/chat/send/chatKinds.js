@@ -118,7 +118,7 @@ export function viewingAnswers(messages) {
 
 // ---- CHAT-FLOWS (owner 2026-12-21, "make each widget ... like a flow") -------------------------------------------
 // A 'card_reply' answers one card (or car) that the other side sent: payload { to: <message id>, act, ...figures }.
-// Which side may use which act, and on what, is checked again by chat_message_kind_ok (migration 20261223a):
+// Which side may use which act, and on what, is checked again by chat_message_kind_ok (migration 20261223c):
 //   buyer:  quote_accept, quote_counter {price}, book (after quote_accept), deal_interest {model}, want_loan {car}, trade_ok
 //   seller: deposit_ok (on book), trade_range {min, max} (on trade_in), docs {items} (on loan_check)
 // Each act also lands on the CRM lead (chat_card_to_crm): accept / counter -> negotiating, deposit_ok -> deposit_taken.

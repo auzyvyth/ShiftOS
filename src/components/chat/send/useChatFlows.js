@@ -1,6 +1,6 @@
 // CHAT-FLOWS: is the flows migration in, and how far has this thread's loan check got?
 //
-// One call, chat_loan_status(thread) (migration 20261223a_chat_card_flows.sql):
+// One call, chat_loan_status(thread) (migration 20261223c_chat_card_flows.sql):
 //   * the function exists      -> ready: true, the cards show their next-step buttons (card_reply)
 //   * it does not exist yet    -> ready: false, every card draws as before (no buttons that the database would refuse)
 //   * it answers {sent, opened, done} for the two sides of the thread only; never the answers or the DSR
