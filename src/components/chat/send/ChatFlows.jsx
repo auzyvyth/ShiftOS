@@ -50,11 +50,13 @@ function Btn({ onClick, filled, quiet, busy, children }) {
 const replyOf = (ctx, msg, act) => ctx?.replies?.get(`${msg.id}:${act}`) || null;
 
 // The buyer's loan check card, once they have finished it: no button, just where it went.
-export function LoanDoneNote() {
+export function LoanDoneNote({ band = null }) {
   const { t } = useTranslation();
   return (
     <div style={{ marginTop: 10, paddingTop: 10, borderTop: `1px solid ${C.line}`, color: C.ink }}>
       <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: C.green }}>{t('chatSend.flow.loanDone')}</p>
+      {/* DB-FIX 3: the buyer's own result band (chat_loan_status gives the band, never the DSR or the answers). */}
+      {band && <p style={{ margin: '4px 0 0', fontSize: 13.5, fontWeight: 700, color: C.ink }}>{t('chatSend.fix.yourResult', { band: t(`chatSend.band.${band}`, band) })}</p>}
       <p style={{ margin: '3px 0 0', fontSize: 12, color: C.sub, lineHeight: 1.4 }}>{t('chatSend.flow.loanDoneSub')}</p>
     </div>
   );
@@ -213,7 +215,7 @@ export function ReplyCard({ msg, ctx }) {
           <p style={ttl}>{rm(p.price)}</p>
           {carOf(target) && <p style={note}>{carOf(target)}</p>}
           {ready && (answered ? <Status tone="done">{t('chatSend.flow.newQuoteSent')}</Status>
-            : !mine ? <Row><Btn filled busy={busy} onClick={() => ctx.onOpen('quote', { counter: p.price, car: carOf(target) })}>{t('chatSend.flow.sendNewQuote')}</Btn></Row>
+            : !mine ? <Row><Btn filled busy={busy} onClick={() => ctx.onOpen('quote', { counter: p.price, car: carOf(target), price: Number(target?.payload?.price) || null })}>{t('chatSend.flow.sendNewQuote')}</Btn></Row>
               : <Status>{t('chatSend.flow.sellerWaiting')}</Status>)}
         </div>
       );

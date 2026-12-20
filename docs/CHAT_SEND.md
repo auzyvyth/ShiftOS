@@ -136,9 +136,12 @@ How it is built:
 - Quote payload gains `deal` (brand deal rebate), `extra` (seller's own discount) and `counter` (the offer it answers).
 - Viewing payload can carry `purpose: 'inspection'` (trade-in inspection); the card says so.
 - `/semak-loan/<token>?dari=chat` shows "Kembali ke chat" in place of the WhatsApp button at the end.
-- Still open, needs a database change: one loan check row per lead (a new check wipes the old result), a replaced
-  quote can still be accepted at the database, the buyer cannot see their own band in chat, the trade-in note keeps
-  old details, an inspection is filed as a viewing at the showroom, and a quote needs a car in stock.
+- Database fixes (migration `20261223d_chat_db_fixes.sql`): finished loan check summaries are copied to
+  `loan_check_history` (trigger `trg_loan_checks_keep_history`) before a new check resets the lead's row, purged
+  with the 12-month rule; `chat_message_kind_ok` refuses accept, counter and book on a replaced quote;
+  `chat_loan_status` returns the band once done; `chat_card_to_crm` refreshes the trade-in gearbox note and files a
+  `purpose: 'inspection'` viewing as a trade-in inspection without moving the lead to viewing_booked;
+  `create_quote_custom(label, price, ...)` quotes a car that is not in stock (QuoteForm: "Kereta tiada dalam stok?").
 
 ## For HANDOVER.md and DATABASE_MAP.md
 

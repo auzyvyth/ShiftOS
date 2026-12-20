@@ -45,7 +45,7 @@ function LoanCheckCard({ msg, role, leadId, ctx }) {
       {replaced ? (
         <p style={small}>{t('chatSend.fix.loanReplaced')}</p>
       ) : role === 'buyer' && loan.done ? (
-        <LoanDoneNote />
+        <LoanDoneNote band={loan.band} />
       ) : role === 'buyer' ? (
         <>
           <p style={{ margin: '6px 0 0', fontSize: 12.5, color: C.sub, lineHeight: 1.45 }}>{t('chatSend.loanCard.sub')}</p>
