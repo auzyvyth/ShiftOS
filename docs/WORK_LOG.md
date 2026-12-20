@@ -10,6 +10,9 @@ the chat notes and not checked against code.
 
 ## 21 Dec 2026
 - Chat card flows: every chat card now has a next step on the other side and a status line, and each step lands on the CRM lead (quote accept or counter offer moves the lead to negotiating, a confirmed deposit to deposit taken, a trade-in range fills the valuation). New: counter offer on a quote, booking request after an accepted quote, loan documents request, buyer's loan, quote and viewing asks under a car. Migration `20261223c` (renamed from 20261223a, which the Find me one-request migration already uses) written, NOT applied. Handover: `docs/CHAT_SEND.md` (Card flows). (PR into staging, branch `claude/chat-card-flows`)
+- Chat glitch fix: in a short chat the pinned request card folded and opened over and over while scrolling, so the
+  screen jumped. It now folds only when the chat has room to scroll after it folds, and opens again only at the top
+  (`onListScroll` in `src/components/chat/ChatThread.jsx`). No migration.
 
 ## 20 Dec 2026
 - Loan check in chat runs on a car name and OTR price the seller can change, prefilled from the buyer's OTR budget
