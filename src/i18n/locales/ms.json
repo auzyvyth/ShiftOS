@@ -4602,6 +4602,209 @@
     "message": "Mesej",
     "send": "Hantar"
   },
+  "chatSend": {
+    "failed": "Tidak berjaya dihantar. Sila semak sambungan anda dan cuba lagi.",
+    "loading": "Sedang dimuatkan…",
+    "noCars": "Tiada kereta yang boleh dihantar. Tambah kereta pada stok anda dahulu.",
+    "sheet": {
+      "titleSeller": "Hantar kepada pembeli",
+      "titleBuyer": "Hantar kepada penjual",
+      "subSeller": "Alat jualan untuk chat ini.",
+      "subBuyer": "Bantu penjual mencari kereta yang sesuai dengan anda.",
+      "toolsSeller": "Alat jualan",
+      "toolsBuyer": "Maklumat untuk penjual",
+      "recommended": "Disyorkan",
+      "back": "Kembali",
+      "close": "Tutup",
+      "warnSeller": "Jangan minta gambar kad pengenalan, slip gaji atau penyata bank dalam chat. Gunakan semakan loan.",
+      "warnBuyer": "Jangan hantar gambar kad pengenalan, slip gaji atau penyata bank. Penjual akan menghantar semakan loan jika perlu."
+    },
+    "items": {
+      "loan_check": {
+        "title": "Semakan loan",
+        "sub": "Pautan semakan kelayakan. Keputusan DSR masuk terus ke lead ini."
+      },
+      "quote": {
+        "title": "Sebut harga dan ansuran",
+        "sub": "Harga, deposit, tempoh dan bayaran sebulan."
+      },
+      "car": {
+        "title": "Kereta daripada stok saya",
+        "sub": "Kad kereta dengan harga dan gambar."
+      },
+      "brand_deal": {
+        "title": "Tawaran jenama",
+        "sub": "Rebat dan hadiah yang sedang berjalan.",
+        "subFor": "Rebat dan hadiah yang sedang berjalan untuk {{model}}."
+      },
+      "trade_in": {
+        "title": "Kereta trade-in saya",
+        "sub": "Model, tahun, perbatuan dan keadaan."
+      },
+      "viewing": {
+        "title": "Cadangkan masa melihat kereta",
+        "sub": "Pilih hari dan masa. Penjual boleh menerima atau mencadangkan masa lain."
+      },
+      "quote_request": {
+        "title": "Minta sebut harga",
+        "sub": "Minta harga penuh dan anggaran bayaran sebulan."
+      },
+      "request_update": {
+        "title": "Kemas kini permintaan",
+        "sub": "Tukar bajet, cara bayaran atau bila mahu membeli."
+      }
+    },
+    "loanForm": {
+      "intro": "Pembeli akan menerima kad semakan loan. Mereka menjawab beberapa soalan, dan keputusan DSR akan dipaparkan pada lead ini.",
+      "replace": "Jika lead ini sudah mempunyai pautan semakan loan, pautan baharu akan menggantikannya.",
+      "carLabel": "Pilih kereta untuk semakan ini",
+      "send": "Hantar semakan loan",
+      "pickCar": "Lead ini belum mempunyai kereta. Pilih kereta untuk semakan ini.",
+      "noPrice": "Kereta ini tiada harga. Pilih kereta lain atau masukkan harga pada kereta tersebut.",
+      "pickVariant": "Pilih varian untuk lead ini dalam panel lead dahulu.",
+      "tooMany": "Had harian semakan loan telah dicapai. Sila cuba esok.",
+      "notAllowed": "Semakan loan hanya boleh dihantar oleh penasihat yang memiliki lead ini, dengan pelan Premium.",
+      "buyerFirst": "Semakan loan boleh dihantar selepas pembeli membalas mesej dalam chat ini.",
+      "notABuyer": "Akaun ini bukan akaun pembeli, jadi tiada lead untuk semakan loan."
+    },
+    "loanCard": {
+      "label": "Semakan loan",
+      "title": "Ketahui kelayakan loan anda sebelum memohon",
+      "sub": "Kira-kira 1 minit. Tanpa kad pengenalan atau slip gaji.",
+      "start": "Mula semakan",
+      "waiting": "Menunggu pembeli memulakan semakan.",
+      "opened": "Pembeli telah membuka semakan ini.",
+      "result": "Keputusan semakan loan",
+      "own": "Jawapan pembeli sendiri. Bank membuat keputusan akhir."
+    },
+    "band": {
+      "comfortable": "Selesa",
+      "tight": "Dalam had, tetapi ketat",
+      "heavy": "Terlalu tinggi untuk kebanyakan bank",
+      "none": "Belum lengkap"
+    },
+    "quoteForm": {
+      "car": "Kereta",
+      "deposit": "Deposit",
+      "years": "Tempoh",
+      "rate": "Kadar faedah setahun ({{basis}})",
+      "rebateFromDeal": "Rebat {{amount}} daripada tawaran jenama anda telah dimasukkan.",
+      "send": "Hantar sebut harga",
+      "pickVariant": "Untuk kereta baharu dengan beberapa varian, gunakan tab Sebut harga.",
+      "tooMany": "Had harian sebut harga telah dicapai. Sila cuba esok.",
+      "notAllowed": "Sebut harga hanya untuk pelan Premium.",
+      "problem": {
+        "noPrice": "Kereta ini tiada harga.",
+        "rebateTooBig": "Rebat melebihi harga kereta.",
+        "badRate": "Masukkan kadar faedah antara 0.1% dan 17%.",
+        "badYears": "Pilih tempoh antara 1 dan 9 tahun.",
+        "badInsurance": "Jumlah insurans terlalu tinggi.",
+        "depositTooBig": "Deposit melebihi jumlah pinjaman."
+      }
+    },
+    "quoteCard": {
+      "label": "Sebut harga",
+      "validUntil": "Sah hingga {{date}}",
+      "price": "Harga",
+      "rebate": "Rebat",
+      "deposit": "Deposit",
+      "years": "Tempoh",
+      "yearsValue_one": "{{count}} tahun",
+      "yearsValue_other": "{{count}} tahun",
+      "monthly": "Anggaran sebulan",
+      "note": "Anggaran sahaja. Bank membuat keputusan akhir.",
+      "open": "Lihat sebut harga penuh",
+      "opened_one": "Pembeli telah membuka sebut harga ini {{count}} kali.",
+      "opened_other": "Pembeli telah membuka sebut harga ini {{count}} kali.",
+      "notOpened": "Pembeli belum membuka sebut harga penuh."
+    },
+    "dealForm": {
+      "intro": "Pilih tawaran untuk dihantar. Tawaran yang sepadan dengan kereta dalam chat ini dipaparkan dahulu.",
+      "none": "Tiada tawaran jenama yang sedang berjalan. Tambah tawaran dalam Tetapan, bahagian Tawaran.",
+      "until": "hingga {{date}}"
+    },
+    "dealCard": {
+      "label": "Tawaran {{brand}} · {{until}}",
+      "rebate": "Rebat sehingga {{amount}}"
+    },
+    "tradeForm": {
+      "intro": "Maklumat ini membantu penjual menilai kereta anda. Butiran ini juga disimpan pada rekod penjual.",
+      "model": "Model kereta",
+      "modelHint": "Contoh: Proton Persona 1.6",
+      "year": "Tahun",
+      "mileage": "Perbatuan (km)",
+      "gearbox": "Gear",
+      "condition": "Keadaan",
+      "send": "Hantar kepada penjual"
+    },
+    "tradeCard": {
+      "label": "Kereta trade-in"
+    },
+    "gearbox": {
+      "auto": "Auto",
+      "manual": "Manual"
+    },
+    "condition": {
+      "excellent": "Sangat baik",
+      "good": "Baik",
+      "fair": "Sederhana",
+      "needs_work": "Perlu dibaiki"
+    },
+    "viewingForm": {
+      "intro": "Pilih hari dan masa yang sesuai. Pihak satu lagi boleh menerima atau mencadangkan masa lain.",
+      "otherIntro": "Cadangkan masa lain yang sesuai untuk anda.",
+      "date": "Tarikh",
+      "time": "Masa",
+      "place": "Tempat",
+      "past": "Masa itu telah berlalu. Pilih masa lain.",
+      "send": "Hantar cadangan masa"
+    },
+    "viewingCard": {
+      "label": "Cadangan masa melihat kereta",
+      "accept": "Terima",
+      "other": "Cadang masa lain",
+      "accepted": "Masa melihat kereta diterima",
+      "otherAsked": "Masa lain diminta",
+      "waiting": "Menunggu jawapan.",
+      "acceptedBody": "Masa melihat kereta diterima",
+      "otherBody": "Meminta masa lain untuk melihat kereta"
+    },
+    "place": {
+      "showroom": "Di bilik pameran penjual",
+      "other": "Lokasi lain, akan dibincangkan dalam chat"
+    },
+    "askQuoteForm": {
+      "intro": "Penjual akan menghantar harga penuh dan anggaran bayaran sebulan dalam chat ini.",
+      "note": "Nota untuk penjual (tidak wajib)",
+      "noteHint": "Contoh: deposit 10%, tempoh 9 tahun.",
+      "send": "Minta sebut harga"
+    },
+    "askQuoteCard": {
+      "label": "Permintaan sebut harga",
+      "title": "Pembeli meminta sebut harga",
+      "send": "Hantar sebut harga"
+    },
+    "updateForm": {
+      "intro": "Isi apa yang berubah sahaja.",
+      "send": "Hantar kemas kini"
+    },
+    "updateCard": {
+      "label": "Permintaan dikemas kini",
+      "budget": "Bajet maksimum",
+      "monthly": "Bayaran sebulan maksimum",
+      "pay": "Cara bayaran",
+      "when": "Bila mahu membeli"
+    },
+    "pay": {
+      "loan": "Loan",
+      "cash": "Tunai"
+    },
+    "when": {
+      "this_month": "Bulan ini",
+      "3_months": "Dalam 3 bulan",
+      "looking": "Sedang meninjau"
+    }
+  },
   "chatPicker": {
     "sendACar": "Hantar kereta",
     "close": "Tutup",
