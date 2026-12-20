@@ -9,6 +9,7 @@ import {
   postName, postYears, postBudget, postPlace, postAge, postDaysLeft, postTags, MAX_SELLERS_PER_POST,
 } from '../../utils/findMe';
 import { Avatar, Thumb, photoFor, useModelPhotos } from './shared';
+import { FIND_ME_PHOTO_BUCKET, findMePhotoUrl, photoToDataUrl, uploadFindMePhoto } from '../../utils/findMePhoto';
 
 // /find-me/:id (FINDME-4). One page, two readers:
 //   - the buyer who posted it: progress line, a push prompt, then the sellers who answered
@@ -58,7 +59,45 @@ function Replies({ postId }) {
   );
 }
 
-export default function FindMeRequest({ post, loadErr, viewer, onHaveIt, onClosePost }) {
+// FINDME-5: the buyer adds, changes or removes the photo of the car they want (used only).
+// Upload -> set_find_me_photo (migration 20261221c) -> onReload. The old file is removed.
+function OwnPhoto({ post, onReload }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const save = async (dataUrl) => {
+    setBusy(true); setErr('');
+    const path = dataUrl ? await uploadFindMePhoto(dataUrl) : null;
+    if (dataUrl && !path) { setBusy(false); setErr(t('fm.photoFailed')); return; }
+    const { error } = await supabase.rpc('set_find_me_photo', { p_id: post.id, p_path: path });
+    if (error) {
+      if (path) supabase.storage.from(FIND_ME_PHOTO_BUCKET).remove([path]);
+      setBusy(false); setErr(t('fm.photoFailed')); return;
+    }
+    if (post.car_photo) supabase.storage.from(FIND_ME_PHOTO_BUCKET).remove([post.car_photo]); // best effort
+    setBusy(false);
+    onReload?.();
+  };
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try { await save(await photoToDataUrl(file)); } catch { setBusy(false); setErr(t('fm.photoFailed')); }
+  };
+  return (
+    <div style={{ marginTop: 14 }}>
+      <label className="fm-btn" style={{ width: '100%', cursor: busy ? 'default' : 'pointer' }}>
+        {busy ? t('fm.photoSaving') : post.car_photo ? t('fm.photoChange') : t('fm.photoAdd')}
+        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={pick} style={{ display: 'none' }} />
+      </label>
+      {post.car_photo && !busy && <button type="button" className="fmw-skip" onClick={() => save(null)}>{t('fm.photoRemove')}</button>}
+      <p style={{ margin: '6px 0 0', fontSize: 13, color: '#5b6270' }}>{t('fm.photoHelp')}</p>
+      {err && <p role="alert" className="fmw-err">{err}</p>}
+    </div>
+  );
+}
+
+export default function FindMeRequest({ post, loadErr, viewer, onHaveIt, onClosePost, onReload }) {
   const { t } = useTranslation();
   const photos = useModelPhotos();
   const back = <Link to="/find-me" className="fm-link" style={{ marginBottom: 8 }}><ArrowLeft size={16} /> {t('fm.allPosts')}</Link>;
@@ -96,6 +135,8 @@ export default function FindMeRequest({ post, loadErr, viewer, onHaveIt, onClose
             <h1 className="fm-h" style={{ fontSize: 'clamp(32px, 8vw, 44px)', lineHeight: 0.95 }}>{postName(post)}</h1>
           </div>
         </div>
+        {post.car_photo && <img src={findMePhotoUrl(post.car_photo)} alt="" className="fmw-photo" style={{ marginTop: 12 }} />}
+        {mine && open && post.condition !== 'new' && <OwnPhoto post={post} onReload={onReload} />}
         {tags.length > 0 && <div style={{ marginTop: 12 }}>{tags.map((tg, i) => <span key={tg} className={`fm-tag${i === 0 && post.buy_when === 'this_month' ? ' hot' : ''}`}>{tg}</span>)}</div>}
         <dl className="fm-spec">
           {post.condition === 'new' && <><dt>{t('fm.variant')}</dt><dd>{post.variant || t('fm.anyVariant')}</dd></>}

@@ -11,11 +11,15 @@ import { NEW_CAR_BRANDS } from '../../utils/newCars';
 import { findMeError, postName, postYears, postBudget, postPlace, postTags, NOTE_MAX } from '../../utils/findMe';
 import { modelOptions, searchModels, optionLabel } from '../../utils/findMeSearch';
 import { CarDrawing } from './shared';
+import { photoToDataUrl, uploadFindMePhoto } from '../../utils/findMePhoto';
 
 // The Find me form as big picture cards (FINDME-4, owner's pick "E", 2026-12-20).
 // One question per screen; tapping a card answers it and moves on by itself.
 // Same answers as the FINDME-3 form, posted the same way:
-//   create_find_me_post (migration 20261221b) <- submit() below. The DB checks every value.
+//   create_find_me_post (migration 20261221b, +p_car_photo in 20261221c) <- submit() below.
+//   The DB checks every value.
+// Used cars get one optional 'photo' step (FINDME-5): the picture waits in the draft as a small
+// data URL and is uploaded on submit (src/utils/findMePhoto.js). New cars use the catalogue photo.
 // Model + variant is ONE search box (src/utils/findMeSearch.js), owner's call.
 // Guests can answer everything; the answers wait in localStorage (DRAFT_KEY) while they
 // sign in, and FindMePage.jsx reopens this at the review screen (?post=1).
@@ -25,7 +29,15 @@ const DRAFT_TTL_MS = 6 * 60 * 60 * 1000;
 const BLANK = {
   condition: null, brand: '', model: '', variant: '', minYear: '', maxYear: '', bodyType: null,
   pay: null, budget: '', state: undefined, when: null, tradeIn: null, note: '', consent: false, showPhoto: false,
+  photo: null, // data URL of the buyer's own car photo (used only), uploaded on submit
 };
+
+// The screens this buyer sees, in order. Years and the photo only for used; body type only
+// with no model. One list, so answering (which can change it) and the progress bar agree.
+const stepsFor = (f) => [
+  'condition', 'brand', 'model', ...(f.condition === 'used' ? ['years'] : []), ...(f.model ? [] : ['body']),
+  'pay', 'budget', 'when', 'state', 'trade', 'note', ...(f.condition === 'used' ? ['photo'] : []), 'review',
+];
 // Brand cards shown first for used cars; the rest sit behind "Jenama lain" (all of CAR_DATA).
 const USED_TOP = ['Perodua', 'Proton', 'Honda', 'Toyota', 'Nissan', 'Mazda', 'Mitsubishi', 'BMW'];
 const MONTHLY = [500, 700, 900, 1200, 1500];
@@ -42,7 +54,12 @@ export function readDraft() {
     return d;
   } catch { return null; }
 }
-const saveDraft = (f, step) => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ f: { ...f, consent: false }, step, at: Date.now() })); } catch { /* private mode */ } };
+const saveDraft = (f, step) => {
+  const put = (ff) => localStorage.setItem(DRAFT_KEY, JSON.stringify({ f: { ...ff, consent: false }, step, at: Date.now() }));
+  try { put(f); } catch {
+    try { put({ ...f, photo: null }); } catch { /* private mode */ } // storage full: keep the answers, drop the photo
+  }
+};
 export const clearDraft = () => { try { localStorage.removeItem(DRAFT_KEY); sessionStorage.removeItem(DRAFT_KEY); } catch { /* private mode */ } };
 
 function useNewCarCatalogue(enabled) {
@@ -62,6 +79,30 @@ const rm = (n) => `RM${Number(n).toLocaleString('en-MY')}`;
 
 function Card({ on, onClick, children, low }) {
   return <button type="button" className={`fmw-card${low ? ' low' : ''}${on ? ' on' : ''}`} aria-pressed={!!on} onClick={onClick}>{children}</button>;
+}
+
+// The optional car photo: pick one, see it, change or remove it. Kept as a small data URL.
+export function PhotoPicker({ value, onChange, t, busy = false }) {
+  const [err, setErr] = useState('');
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setErr('');
+    try { onChange(await photoToDataUrl(file)); } catch { setErr(t('fm.photoFailed')); }
+  };
+  return (
+    <>
+      <p style={{ margin: '0 0 12px', fontSize: 14, color: '#4b515b' }}>{t('fm.photoHelp')}</p>
+      {value && <img src={value} alt="" className="fmw-photo" />}
+      <label className="fm-btn" style={{ width: '100%', marginTop: value ? 12 : 0, cursor: busy ? 'default' : 'pointer' }}>
+        {value ? t('fm.photoChange') : t('fm.photoPick')}
+        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={pick} style={{ display: 'none' }} />
+      </label>
+      {value && <button type="button" className="fmw-skip" onClick={() => onChange(null)}>{t('fm.photoRemove')}</button>}
+      {err && <p role="alert" className="fmw-err">{err}</p>}
+    </>
+  );
 }
 
 // One field for model + variant. Suggestions come from the brand the buyer just picked.
@@ -113,11 +154,7 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
   const isNew = f.condition === 'new';
   const catalogue = useNewCarCatalogue(isNew);
 
-  // The screens this buyer sees, in order. Years only for used; body type only with no model.
-  const steps = useMemo(() => [
-    'condition', 'brand', 'model', ...(isNew || !f.condition ? [] : ['years']), ...(f.model ? [] : ['body']),
-    'pay', 'budget', 'when', 'state', 'trade', 'note', 'review',
-  ], [isNew, f.condition, f.model]);
+  const steps = useMemo(() => stepsFor(f), [f.condition, f.model]); // eslint-disable-line react-hooks/exhaustive-deps
   const firstOpen = useMemo(() => (f.condition ? (f.brand ? (f.model ? 'pay' : 'model') : 'brand') : 'condition'), []); // eslint-disable-line react-hooks/exhaustive-deps
   const key = steps.includes(step) ? step : firstOpen;
   const idx = steps.indexOf(key);
@@ -134,9 +171,7 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
   const answer = (patch) => {
     const nf = { ...f, ...patch };
     setF(nf);
-    const ns = ['condition', 'brand', 'model', ...(nf.condition === 'new' || !nf.condition ? [] : ['years']), ...(nf.model ? [] : ['body']),
-      'pay', 'budget', 'when', 'state', 'trade', 'note', 'review'];
-    setTimeout(() => next(ns), AUTO_NEXT_MS);
+    setTimeout(() => next(stepsFor(nf)), AUTO_NEXT_MS);
   };
 
   const brands = isNew
@@ -151,7 +186,10 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
     if (!viewer.isBuyer) { saveDraft(f, 'review'); onNeedSignIn(); return; }
     setBusy(true); setErr('');
     const amount = f.budget ? Number(f.budget) : null;
-    const { data, error } = await supabase.rpc('create_find_me_post', {
+    // The photo goes up first; if it can't (no bucket yet, bad network) the request is still
+    // posted without it, and the buyer can add it later on the request page.
+    const photoPath = !isNew && f.photo ? await uploadFindMePhoto(f.photo) : null;
+    const args = {
       p_brand: f.brand, p_model: f.model || null,
       p_min_year: !isNew && f.minYear ? Number(f.minYear) : null, p_max_year: !isNew && f.maxYear ? Number(f.maxYear) : null,
       p_max_budget: budgetKind === 'cash' ? amount : null, p_state: f.state || null, p_note: f.note.trim() || null,
@@ -160,7 +198,12 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
       p_max_monthly: budgetKind === 'monthly' ? amount : null,
       p_pay_method: f.pay, p_buy_when: f.when, p_trade_in: f.tradeIn,
       p_body_type: !f.model ? f.bodyType : null,
-    });
+    };
+    let { data, error } = await supabase.rpc('create_find_me_post', photoPath ? { ...args, p_car_photo: photoPath } : args);
+    // Before migration 20261221c the function has no p_car_photo: post without the photo.
+    if (error && photoPath && /PGRST202|p_car_photo/i.test(`${error.code} ${error.message}`)) {
+      ({ data, error } = await supabase.rpc('create_find_me_post', args));
+    }
     setBusy(false);
     if (error) { setErr(findMeError(error)); return; }
     clearDraft();
@@ -343,6 +386,11 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
       );
       foot = <button type="button" className="fm-btn red" onClick={() => next()}>{f.note.trim() ? t('fm.next') : t('fm.skip')}</button>;
       break;
+    case 'photo':
+      q = t('fm.qPhoto');
+      body = <PhotoPicker value={f.photo} onChange={(photo) => setF((s) => ({ ...s, photo }))} t={t} />;
+      foot = <button type="button" className="fm-btn red" onClick={() => next()}>{f.photo ? t('fm.next') : t('fm.skip')}</button>;
+      break;
     default: { // review
       q = t('fm.qReview');
       const years = postYears(preview);
@@ -350,6 +398,7 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
         <>
           <div className="fm-panel">
             <p className="fmw-step" style={{ margin: 0 }}>{t('fm.reviewLabel')}</p>
+            {f.photo && !isNew && <img src={f.photo} alt="" className="fmw-photo" style={{ margin: '8px 0' }} />}
             <p style={{ margin: '4px 0 8px', fontSize: 19, fontWeight: 700 }}>{postName(preview)}</p>
             {postTags(preview).map((tg, i) => <span key={tg} className={`fm-tag${i === 0 && f.when === 'this_month' ? ' hot' : ''}`}>{tg}</span>)}
             <dl className="fm-spec">

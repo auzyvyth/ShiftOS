@@ -1652,8 +1652,13 @@ Buyers message sellers inside ShiftOS (not WhatsApp). Built 2026-08-23.
 **FINDME-4 (2026-12-20) facelift, front end only:** `src/pages/FindMePage.jsx` is the router + sheets; the screens are in
 `src/pages/findme/` (Landing, Wizard = one question per screen, Request = buyer and seller view, shared.jsx). Model +
 variant is ONE search box (`src/utils/findMeSearch.js`, test `tests/findMeSearch.test.mjs`). Guests answer first; the
-answers wait in sessionStorage (`drevo-findme-draft-v1`) through sign-in and `?post=1` reopens the review screen.
+answers wait in localStorage (`drevo-findme-draft-v1`, 6 h) through sign-in and `?post=1` reopens the review screen.
 `/find-me?condition=new&brand=..&model=..` opens the form pre-filled (NewCarModelPage, DealsPage). Look: DESIGN.md "Find me page".
+**FINDME-5 (2026-12-20) buyer car photo:** a used-car request can carry ONE photo of the car the buyer wants
+(form step 'photo', or add / change / remove later on their own request page). Bucket `find-me-photos` (random file
+names, no listing), path in `find_me_posts.car_photo`, migration `20261221c_find_me_car_photo.sql`. The read functions
+return `car_photo` ONLY to the buyer and approved sellers (owner's call); visitors see the catalogue photo or the
+outline. New cars always use the catalogue photo. Code: `src/utils/findMePhoto.js` (compress, upload, URL).
 Buyers post the car they want; approved sellers answer "I have it". Migration
 `20260925b_find_me_posts.sql`. What changed under chat because of it:
 - `chat_threads.listing_id` is now NULLABLE: a thread has a car OR a

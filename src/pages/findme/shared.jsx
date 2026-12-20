@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { supabase, publicClient } from '../../supabaseClient';
+import { findMePhotoUrl } from '../../utils/findMePhoto';
 
 // Pieces every Find me screen shares (FINDME-4). Connects to:
 //   - FindMePage.jsx (router + sheets), FindMeLanding.jsx, FindMeWizard.jsx, FindMeRequest.jsx
@@ -56,7 +57,10 @@ export function useModelPhotos() {
   }, []);
   return map;
 }
-export const photoFor = (map, p) => (p?.brand && p?.model ? map[`${p.brand}|${p.model}`.toLowerCase()] : null) || null;
+// The picture for a request: the buyer's own photo (FINDME-5; the server sends car_photo only to
+// the buyer and approved sellers), else the catalogue photo of that model, else null (outline).
+export const photoFor = (map, p) => findMePhotoUrl(p?.car_photo)
+  || (p?.brand && p?.model ? map[`${p.brand}|${p.model}`.toLowerCase()] : null) || null;
 
 // Plain car drawings (no brand marks). kind: sedan | suv | mpv | hatchback | coupe | pickup.
 const BODY_PATHS = {

@@ -135,7 +135,7 @@ export default function FindMePage() {
       <MarketplaceHeader />
       <main id="main-content" className="fm" style={{ flex: 1, paddingBottom: id ? 24 : 0 }}>
         {id
-          ? <FindMeRequest post={one} loadErr={loadErr} viewer={viewer} onHaveIt={haveIt} onClosePost={closePost} />
+          ? <FindMeRequest post={one} loadErr={loadErr} viewer={viewer} onHaveIt={haveIt} onClosePost={closePost} onReload={loadOne} />
           : <FindMeLanding viewer={viewer} posts={posts} mine={mine} loadErr={loadErr} onStart={(condition) => start({ condition })} onHaveIt={haveIt} />}
       </main>
       <MarketplaceFooter />

@@ -6502,7 +6502,8 @@
       "consent_required": "Tandakan kotak persetujuan sebelum menghantar.",
       "invalid_monthly": "Bajet bulanan mestilah antara RM 100 dan RM 20,000.",
       "invalid_condition": "Pilih baharu atau terpakai.",
-      "invalid_choice": "Ada pilihan yang tidak sah. Semak semula pilihan."
+      "invalid_choice": "Ada pilihan yang tidak sah. Semak semula pilihan.",
+      "invalid_photo": "Gambar tidak sah. Sila pilih gambar lain."
     },
     "close": "Tutup",
     "formTitle": "Kereta apa yang anda mahu?",
@@ -6704,7 +6705,16 @@
     "free": "Percuma untuk pembeli. Tiada kewajipan membeli.",
     "active": "Aktif",
     "waitingMatch": "Menunggu jawapan penjual",
-    "viewRequest": "Lihat"
+    "viewRequest": "Lihat",
+    "qPhoto": "Ada gambar kereta yang anda mahu?",
+    "photoHelp": "Pilihan. Hanya penjual yang disahkan dapat melihat gambar ini.",
+    "photoPick": "Pilih gambar",
+    "photoChange": "Tukar gambar",
+    "photoRemove": "Buang gambar",
+    "photoAdd": "Tambah gambar kereta",
+    "photoSaving": "Menyimpan gambar...",
+    "photoFailed": "Gambar tidak dapat disimpan. Sila cuba lagi.",
+    "specPhoto": "Gambar"
   },
   "fc": {
     "financing": "Pembiayaan",

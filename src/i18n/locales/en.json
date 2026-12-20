@@ -6502,7 +6502,8 @@
       "consent_required": "Tick the box to agree before you post.",
       "invalid_monthly": "A monthly budget must be between RM 100 and RM 20,000.",
       "invalid_condition": "Pick new or used.",
-      "invalid_choice": "Something in the form is not valid. Check your choices."
+      "invalid_choice": "Something in the form is not valid. Check your choices.",
+      "invalid_photo": "That photo is not valid. Please choose another one."
     },
     "close": "Close",
     "formTitle": "What car do you want?",
@@ -6704,7 +6705,16 @@
     "free": "Free for buyers. No obligation to buy.",
     "active": "Active",
     "waitingMatch": "Waiting for sellers",
-    "viewRequest": "View"
+    "viewRequest": "View",
+    "qPhoto": "Have a photo of the car you want?",
+    "photoHelp": "Optional. Only approved sellers can see this photo.",
+    "photoPick": "Choose a photo",
+    "photoChange": "Change photo",
+    "photoRemove": "Remove photo",
+    "photoAdd": "Add a photo of the car",
+    "photoSaving": "Saving photo...",
+    "photoFailed": "The photo could not be saved. Please try again.",
+    "specPhoto": "Photo"
   },
   "fc": {
     "financing": "Financing",
