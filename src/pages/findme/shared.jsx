@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { supabase, publicClient } from '../../supabaseClient';
+import { findMePhotoUrl } from '../../utils/findMePhoto';
 
 // Pieces every Find me screen shares (FINDME-4). Connects to:
 //   - FindMePage.jsx (router + sheets), FindMeLanding.jsx, FindMeWizard.jsx, FindMeRequest.jsx
@@ -56,7 +57,10 @@ export function useModelPhotos() {
   }, []);
   return map;
 }
-export const photoFor = (map, p) => (p?.brand && p?.model ? map[`${p.brand}|${p.model}`.toLowerCase()] : null) || null;
+// The picture for a request: the buyer's own photo (FINDME-5; the server sends car_photo only to
+// the buyer and approved sellers), else the catalogue photo of that model, else null (outline).
+export const photoFor = (map, p) => findMePhotoUrl(p?.car_photo)
+  || (p?.brand && p?.model ? map[`${p.brand}|${p.model}`.toLowerCase()] : null) || null;
 
 // Plain car drawings (no brand marks). kind: sedan | suv | mpv | hatchback | coupe | pickup.
 const BODY_PATHS = {
@@ -89,10 +93,11 @@ export function Thumb({ src, kind }) {
   );
 }
 
-export function ShieldIcon({ size = 16 }) {
+// grey: the quiet grey shield beside "Percuma untuk pembeli" on the landing.
+export function ShieldIcon({ size = 16, grey = false }) {
   return (
     <svg width={size} height={size * 1.08} viewBox="0 0 24 26" aria-hidden="true">
-      <path d="M12 1 22 5v7c0 6.5-4.3 11.2-10 13C6.3 23.2 2 18.5 2 12V5z" fill="#16a34a" />
+      <path d="M12 1 22 5v7c0 6.5-4.3 11.2-10 13C6.3 23.2 2 18.5 2 12V5z" fill={grey ? '#6b7280' : '#16a34a'} />
       <path d="m7.5 13 3 3 6-6.5" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );

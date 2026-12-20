@@ -57,19 +57,24 @@ export function useChatThread(threadId, role) {
   const load = useCallback(async () => {
     if (!threadId) { setMessages([]); return; }
     setLoading(true);
-    const read = (cols) => supabase
-      .from('chat_messages')
-      .select(cols)
-      .eq('thread_id', threadId)
-      .order('created_at', { ascending: true })
-      .limit(500);
-    let { data, error: err } = await read(kindsReady === false ? MESSAGE_COLS : `${MESSAGE_COLS}, ${KIND_COLS}`);
-    if (missingColumn(err) && kindsReady !== false) {
-      kindsReady = false;
-      ({ data, error: err } = await read(MESSAGE_COLS));
-    } else if (!err && kindsReady === null) {
-      kindsReady = true;
+    // Two optional column sets, each arriving with its own migration: image_paths (CHAT-PHOTOS,
+    // 20261222a_chat_photos) and kind + payload (CHAT-SEND, 20261222c_chat_send_kinds). Until a migration
+    // runs its columns do not exist and asking for them fails the whole read (42703), so drop the missing
+    // set and read again rather than empty the chat.
+    const read = (cols) => supabase.from('chat_messages').select(cols)
+      .eq('thread_id', threadId).order('created_at', { ascending: true }).limit(500);
+    let withPhotos = true;
+    let withKinds = kindsReady !== false;
+    const colsNow = () => [MESSAGE_COLS, withPhotos ? 'image_paths' : null, withKinds ? KIND_COLS : null].filter(Boolean).join(', ');
+    let { data, error: err } = await read(colsNow());
+    for (let tries = 0; missingColumn(err) && tries < 2; tries += 1) {
+      const msg = String(err.message || '');
+      if (withKinds && (/\bkind\b|payload/.test(msg) || !withPhotos)) { withKinds = false; kindsReady = false; }
+      else if (withPhotos) withPhotos = false;
+      else break;
+      ({ data, error: err } = await read(colsNow()));
     }
+    if (!err && withKinds && kindsReady === null) kindsReady = true;
     if (err) { console.error('useChatThread load:', err); setError(err.message); setLoading(false); return; }
     const rows = data || [];
     if (rows.some(m => m.listing_id)) {
