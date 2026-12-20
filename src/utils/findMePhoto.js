@@ -1,4 +1,4 @@
-// FINDME-5: the buyer's own photo of the used car they want (migration 20261221c).
+// FINDME-5: the buyer's own photo of the used car they want (migration 20261221d).
 // Storage bucket `find-me-photos`, one file per request at '<buyer id>/<uuid>.<ext>'.
 // The path is saved on find_me_posts.car_photo; the read functions hand it back only to the
 // buyer and to approved sellers (owner's call, 20 Dec), so visitors never get the URL.
@@ -27,7 +27,7 @@ export async function photoToDataUrl(file) {
 }
 
 // Upload a data URL into the signed-in buyer's folder. Returns the path, or null when the
-// upload fails (for example before the 20261221c migration made the bucket).
+// upload fails (for example before the 20261221d migration made the bucket).
 export async function uploadFindMePhoto(dataUrl) {
   try {
     const { data: { user } } = await supabase.auth.getUser();
