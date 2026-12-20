@@ -8,13 +8,14 @@ import { X, ArrowLeft, MapPin, Wallet, Users, Clock, Lock, Star } from 'lucide-r
 import MarketplaceHeader from '../components/MarketplaceHeader';
 import MarketplaceFooter from '../components/MarketplaceFooter';
 import ChatSheet from '../components/chat/ChatSheet';
-import { supabase } from '../supabaseClient';
+import { supabase, publicClient } from '../supabaseClient';
 import { CAR_DATA } from '../data/carData';
 import { MY_STATES } from '../utils/locations';
-import { YEARS } from '../config/marketplaceConfig';
+import { YEARS, BODY_TYPES } from '../config/marketplaceConfig';
+import { NEW_CAR_BRANDS, slugPart } from '../utils/newCars';
 import { setPostAuthReturn } from '../lib/buyerAuth';
 import {
-  postTitle, postBudget, postPlace, postAge, postDaysLeft, findMeError,
+  postTitle, postBudget, postPlace, postAge, postDaysLeft, findMeError, postTags,
   MAX_SELLERS_PER_POST, NOTE_MAX,
 } from '../utils/findMe';
 
@@ -121,25 +122,83 @@ function Sheet({ title, onClose, children }) {
   );
 }
 
+// One-tap answer chips (FINDME-3). `value` null = nothing picked; tapping the
+// picked chip again clears an optional answer.
+function Chips({ options, value, onChange, required = false, label: lbl }) {
+  return (
+    <div role="radiogroup" aria-label={lbl} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      {options.map(([v, text]) => {
+        const on = value === v;
+        return (
+          <button key={String(v)} type="button" role="radio" aria-checked={on}
+            onClick={() => onChange(on && !required ? null : v)}
+            style={{ minHeight: 40, padding: '8px 14px', borderRadius: 999, fontSize: 14, fontWeight: 600, fontFamily: FONT, cursor: 'pointer',
+              background: on ? INK : '#fff', color: on ? '#fff' : INK, border: `1px solid ${on ? INK : LINE}` }}>
+            {text}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// New-car brands, models and variants come from the official price list
+// (new_car_models, the same rows /new-cars and /kalkulator-loan read). Used cars
+// keep CAR_DATA. Loaded once, only when the buyer picks "New".
+function useNewCarCatalogue(enabled) {
+  const [rows, setRows] = useState(null);
+  useEffect(() => {
+    if (!enabled || rows) return undefined;
+    let alive = true;
+    publicClient.from('new_car_models').select('brand, model, variant').eq('is_active', true)
+      .then(({ data }) => { if (alive) setRows(data || []); });
+    return () => { alive = false; };
+  }, [enabled, rows]);
+  return rows || [];
+}
+
+const uniq = (xs) => [...new Set(xs.filter(Boolean))];
+
 function PostForm({ onClose, onPosted }) {
   const { t } = useTranslation();
-  const [f, setF] = useState({ brand: '', model: '', minYear: '', maxYear: '', budget: '', state: '', note: '', consent: false, showPhoto: false });
+  const [f, setF] = useState({
+    condition: null, brand: '', model: '', variant: '', minYear: '', maxYear: '',
+    budgetKind: 'cash', budget: '', state: '', note: '',
+    pay: null, when: null, tradeIn: null, bodyType: null,
+    consent: false, showPhoto: false,
+  });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value, ...(k === 'brand' ? { model: '' } : {}) }));
-  const models = f.brand ? CAR_DATA[f.brand] || [] : [];
+  const isNew = f.condition === 'new';
+  const catalogue = useNewCarCatalogue(isNew);
+  const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value,
+    ...(k === 'brand' ? { model: '', variant: '' } : {}), ...(k === 'model' ? { variant: '' } : {}) }));
+  const pick = (k) => (v) => setF((s) => ({ ...s, [k]: v }));
+
+  const brands = isNew ? uniq(catalogue.map((r) => r.brand)).sort() : Object.keys(CAR_DATA);
+  const models = !f.brand ? [] : isNew
+    ? uniq(catalogue.filter((r) => r.brand === f.brand).map((r) => r.model)).sort()
+    : CAR_DATA[f.brand] || [];
+  const variants = isNew && f.model ? uniq(catalogue.filter((r) => r.brand === f.brand && r.model === f.model).map((r) => r.variant)) : [];
 
   const submit = async (e) => {
     e.preventDefault();
+    if (!f.condition) { setErr(t('fm.pickCond')); return; }
     if (!f.brand) { setErr(t('fm.pickBrand')); return; }
-    if (f.minYear && f.maxYear && Number(f.minYear) > Number(f.maxYear)) { setErr(t('fm.yearOrder')); return; }
+    if (!isNew && f.minYear && f.maxYear && Number(f.minYear) > Number(f.maxYear)) { setErr(t('fm.yearOrder')); return; }
     if (!f.consent) { setErr(t('fm.consentNeeded')); return; }
     setBusy(true); setErr('');
+    const amount = f.budget ? Number(f.budget) : null;
     const { data, error } = await supabase.rpc('create_find_me_post', {
       p_brand: f.brand, p_model: f.model || null,
-      p_min_year: f.minYear ? Number(f.minYear) : null, p_max_year: f.maxYear ? Number(f.maxYear) : null,
-      p_max_budget: f.budget ? Number(f.budget) : null, p_state: f.state || null, p_note: f.note.trim() || null,
+      p_min_year: !isNew && f.minYear ? Number(f.minYear) : null, p_max_year: !isNew && f.maxYear ? Number(f.maxYear) : null,
+      p_max_budget: f.budgetKind === 'cash' ? amount : null, p_state: f.state || null, p_note: f.note.trim() || null,
       p_contact_consent: f.consent, p_show_photo: f.showPhoto,
+      // FINDME-3 (migration 20261221b). The DB decides who gets the alert from p_condition.
+      p_condition: f.condition, p_variant: isNew && f.variant ? f.variant : null,
+      p_max_monthly: f.budgetKind === 'monthly' ? amount : null,
+      p_pay_method: f.pay, p_buy_when: f.when, p_trade_in: f.tradeIn,
+      p_body_type: !f.model ? f.bodyType : null,
     });
     setBusy(false);
     if (error) { setErr(findMeError(error)); return; }
@@ -148,55 +207,111 @@ function PostForm({ onClose, onPosted }) {
 
   return (
     <Sheet title={t('fm.formTitle')} onClose={onClose}>
-      <form onSubmit={submit} style={{ display: 'grid', gap: 14 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-          <div style={{ minWidth: 0 }}>
-            <label style={label} htmlFor="fm-brand">{t('fm.brand')}</label>
-            <select id="fm-brand" style={field} value={f.brand} onChange={set('brand')}>
-              <option value="">{t('fm.choose')}</option>
-              {Object.keys(CAR_DATA).map((b) => <option key={b} value={b}>{b}</option>)}
-            </select>
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <label style={label} htmlFor="fm-model">{t('fm.model')}</label>
-            <select id="fm-model" style={field} value={f.model} onChange={set('model')} disabled={!f.brand}>
-              <option value="">{t('fm.anyModel')}</option>
-              {models.map((m) => <option key={m} value={m}>{m}</option>)}
-            </select>
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <label style={label} htmlFor="fm-y1">{t('fm.yearFrom')}</label>
-            <select id="fm-y1" style={field} value={f.minYear} onChange={set('minYear')}>
-              <option value="">{t('fm.any')}</option>
-              {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
-            </select>
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <label style={label} htmlFor="fm-y2">{t('fm.yearTo')}</label>
-            <select id="fm-y2" style={field} value={f.maxYear} onChange={set('maxYear')}>
-              <option value="">{t('fm.any')}</option>
-              {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
-            </select>
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <label style={label} htmlFor="fm-budget">{t('fm.maxBudget')}</label>
-            <input id="fm-budget" style={field} inputMode="numeric" placeholder={t('fm.budgetPh')}
-              value={f.budget} onChange={(e) => setF((s) => ({ ...s, budget: e.target.value.replace(/\D/g, '').slice(0, 8) }))} />
-          </div>
-          <div style={{ minWidth: 0 }}>
-            <label style={label} htmlFor="fm-state">{t('fm.where')}</label>
-            <select id="fm-state" style={field} value={f.state} onChange={set('state')}>
-              <option value="">{t('fm.anywhereShort')}</option>
-              {MY_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-          </div>
-        </div>
+      <form onSubmit={submit} style={{ display: 'grid', gap: 16 }}>
         <div>
-          <label style={label} htmlFor="fm-note">{t('fm.anything')} <span style={{ color: MUTED, fontWeight: 400 }}>{t('fm.optional')}</span></label>
-          <textarea id="fm-note" rows={3} maxLength={NOTE_MAX} style={{ ...field, resize: 'vertical' }}
-            placeholder={t('fm.notePh')} value={f.note} onChange={set('note')} />
-          <p style={{ margin: '4px 0 0', fontSize: 12, color: MUTED, textAlign: 'right' }}>{f.note.length}/{NOTE_MAX}</p>
+          <p style={label}>{t('fm.condTitle')}</p>
+          <Chips label={t('fm.condTitle')} required value={f.condition}
+            onChange={(v) => setF((s) => ({ ...s, condition: v, brand: '', model: '', variant: '' }))}
+            options={[['new', t('fm.condNew')], ['used', t('fm.condUsed')]]} />
         </div>
+        {f.condition && (
+          <>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+              <div style={{ minWidth: 0 }}>
+                <label style={label} htmlFor="fm-brand">{t('fm.brand')}</label>
+                <select id="fm-brand" style={field} value={f.brand} onChange={set('brand')}>
+                  <option value="">{t('fm.choose')}</option>
+                  {brands.map((b) => <option key={b} value={b}>{b}</option>)}
+                </select>
+              </div>
+              <div style={{ minWidth: 0 }}>
+                <label style={label} htmlFor="fm-model">{t('fm.model')}</label>
+                <select id="fm-model" style={field} value={f.model} onChange={set('model')} disabled={!f.brand}>
+                  <option value="">{t('fm.anyModel')}</option>
+                  {models.map((m) => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </div>
+              {isNew ? (
+                variants.length > 0 && (
+                  <div style={{ minWidth: 0, gridColumn: '1 / -1' }}>
+                    <label style={label} htmlFor="fm-variant">{t('fm.variant')} <span style={{ color: MUTED, fontWeight: 400 }}>{t('fm.optional')}</span></label>
+                    <select id="fm-variant" style={field} value={f.variant} onChange={set('variant')}>
+                      <option value="">{t('fm.anyVariant')}</option>
+                      {variants.map((v) => <option key={v} value={v}>{v}</option>)}
+                    </select>
+                  </div>
+                )
+              ) : (
+                <>
+                  <div style={{ minWidth: 0 }}>
+                    <label style={label} htmlFor="fm-y1">{t('fm.yearFrom')}</label>
+                    <select id="fm-y1" style={field} value={f.minYear} onChange={set('minYear')}>
+                      <option value="">{t('fm.any')}</option>
+                      {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+                    </select>
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <label style={label} htmlFor="fm-y2">{t('fm.yearTo')}</label>
+                    <select id="fm-y2" style={field} value={f.maxYear} onChange={set('maxYear')}>
+                      <option value="">{t('fm.any')}</option>
+                      {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+                    </select>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {!f.model && (
+              <div>
+                <p style={label}>{t('fm.bodyType')} <span style={{ color: MUTED, fontWeight: 400 }}>{t('fm.optional')}</span></p>
+                <Chips label={t('fm.bodyType')} value={f.bodyType} onChange={pick('bodyType')}
+                  options={BODY_TYPES.map((b) => [b, b])} />
+              </div>
+            )}
+
+            <div>
+              <p style={label}>{t('fm.budgetKind')} <span style={{ color: MUTED, fontWeight: 400 }}>{t('fm.optional')}</span></p>
+              <Chips label={t('fm.budgetKind')} required value={f.budgetKind} onChange={pick('budgetKind')}
+                options={[['cash', t('fm.budgetCash')], ['monthly', t('fm.budgetMonthly')]]} />
+              <input aria-label={t('fm.budgetKind')} style={{ ...field, marginTop: 8 }} inputMode="numeric"
+                placeholder={f.budgetKind === 'monthly' ? t('fm.monthlyPh') : t('fm.budgetPh')}
+                value={f.budget} onChange={(e) => setF((s) => ({ ...s, budget: e.target.value.replace(/\D/g, '').slice(0, 8) }))} />
+            </div>
+
+            <div>
+              <p style={label}>{t('fm.payTitle')}</p>
+              <Chips label={t('fm.payTitle')} value={f.pay} onChange={pick('pay')}
+                options={[['cash', t('fm.payCash')], ['loan', t('fm.payLoan')]]} />
+            </div>
+
+            <div>
+              <p style={label}>{t('fm.whenTitle')}</p>
+              <Chips label={t('fm.whenTitle')} value={f.when} onChange={pick('when')}
+                options={[['this_month', t('fm.whenThisMonth')], ['3_months', t('fm.when3Months')], ['looking', t('fm.whenLooking')]]} />
+            </div>
+
+            <div>
+              <p style={label}>{t('fm.tradeTitle')} <span style={{ color: MUTED, fontWeight: 400 }}>{t('fm.optional')}</span></p>
+              <Chips label={t('fm.tradeTitle')} value={f.tradeIn} onChange={pick('tradeIn')}
+                options={[[true, t('fm.yes')], [false, t('fm.no')]]} />
+            </div>
+
+            <div style={{ minWidth: 0 }}>
+              <label style={label} htmlFor="fm-state">{t('fm.where')}</label>
+              <select id="fm-state" style={field} value={f.state} onChange={set('state')}>
+                <option value="">{t('fm.anywhereShort')}</option>
+                {MY_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
+
+            <div>
+              <label style={label} htmlFor="fm-note">{t('fm.anything')} <span style={{ color: MUTED, fontWeight: 400 }}>{t('fm.optional')}</span></label>
+              <textarea id="fm-note" rows={3} maxLength={NOTE_MAX} style={{ ...field, resize: 'vertical' }}
+                placeholder={t('fm.notePh')} value={f.note} onChange={set('note')} />
+              <p style={{ margin: '4px 0 0', fontSize: 12, color: MUTED, textAlign: 'right' }}>{f.note.length}/{NOTE_MAX}</p>
+            </div>
+          </>
+        )}
         <p style={{ margin: 0, fontSize: 13, color: MUTED, lineHeight: 1.5, display: 'flex', gap: 8 }}>
           <Lock size={14} style={{ flexShrink: 0, marginTop: 2 }} />
           <span style={{ minWidth: 0 }}>{t('fm.privacy')}</span>
@@ -309,6 +424,14 @@ function PostCard({ post, detail = false, actions }) {
         <Meta Icon={Wallet}>{postBudget(post)}</Meta>
         <Meta Icon={MapPin}>{postPlace(post)}</Meta>
       </div>
+      {postTags(post).length > 0 && (
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {postTags(post).map((tg, i) => (
+            <span key={tg} style={{ fontSize: 12, fontWeight: 600, padding: '3px 9px', borderRadius: 999,
+              background: i === 0 && post.buy_when === 'this_month' ? '#FEE2E2' : '#F0EEE8', color: i === 0 && post.buy_when === 'this_month' ? '#991B1B' : INK }}>{tg}</span>
+          ))}
+        </div>
+      )}
       {post.note && (
         <p style={{ margin: 0, fontSize: 14, color: '#4b5563', lineHeight: 1.55, whiteSpace: 'pre-wrap', ...(detail ? {} : { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }) }}>
           {post.note}
@@ -493,6 +616,13 @@ export default function FindMePage() {
             ) : (
               <>
                 <PostCard post={one} detail actions={actionsFor(one, true)} />
+                {/* FINDME-3: a loan buyer can work out the monthly while sellers answer
+                    (the public calculator; the advisor's own loan check comes in the chat). */}
+                {one.is_mine && one.pay_method === 'loan' && NEW_CAR_BRANDS.includes(one.brand) && (
+                  <Link to={`/kalkulator-loan/${slugPart(one.brand)}`} style={{ ...btn(false), flex: 'none', marginTop: 14, width: '100%', boxSizing: 'border-box' }}>
+                    {t('fm.loanCalc', { brand: one.brand })}
+                  </Link>
+                )}
                 {one.is_mine && <Replies postId={one.id} />}
               </>
             )}

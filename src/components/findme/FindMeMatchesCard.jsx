@@ -4,10 +4,11 @@ import { useTranslation } from "react-i18next";
 import { Search, ChevronRight } from "lucide-react";
 import { supabase } from "../../supabaseClient";
 import { premiumDark as P } from "../../theme/tokens";
-import { postTitle, postBudget, postPlace, postAge } from "../../utils/findMe";
+import { postTitle, postBudget, postPlace, postAge, postTags } from "../../utils/findMe";
 
 // FINDME-2 (2026-12-20): "Buyers looking for your cars" on the Lite and Premium
-// dashboards. Open Find me posts this seller matches, same state first.
+// dashboards. Open Find me posts this seller matches: "buying this month" first,
+// then same state, then newest (order set in find_me_my_matches, migration 20261221b).
 //
 // Where things connect:
 //   - The match rule lives in ONE place, DB `_find_me_seller_matches` (migration
@@ -50,6 +51,10 @@ export default function FindMeMatchesCard({ isMobile }) {
                 {[postPlace(r), postBudget(r), postAge(r.created_at)].join(" · ")}
               </p>
               <p style={{ margin: "3px 0 0", fontSize: 12, color: P.textMuted }}>
+                {/* FINDME-3: "buying this month" first, the one a seller calls today. */}
+                {postTags(r).map((tg, i) => (
+                  <span key={tg} style={{ color: i === 0 && r.buy_when === "this_month" ? P.accentText : P.textSec, fontWeight: 600, marginRight: 8 }}>{tg}</span>
+                ))}
                 {r.same_state && <span style={{ color: P.up, fontWeight: 600, marginRight: 8 }}>{t("fmCard.nearYou")}</span>}
                 {t("fmCard.seats", { n: r.reply_count })}
               </p>

@@ -4296,6 +4296,10 @@ source `find_me`.
   phone + email into the seller's Leads. Order on release night: apply the migration, then ship the frontend (see
   `docs/FEATURES.md` FINDME-2). Next on the owner's list (review doc 20 Dec): new-car mode with prefill from model and
   Deals pages, comparable structured offers, a 24h no-reply follow-up.
+- [ ] FINDME-3 (owner 2026-12-20: "Build it"): new or used, monthly or total budget, cash or loan, when, trade-in,
+  body type on the Find me form; new posts go to the brand's new-car advisors, used posts to sellers with used/recon
+  stock. PR on top of FINDME-2, migration `20261221b_find_me_new_used_form.sql` WRITTEN NOT APPLIED (run after
+  `20261221a`). Not done: prefilling the form from the model page and Deals "Ask advisors" buttons.
 
 ## AFFORD-1 — "Can I afford this?" — BUILT 2026-09-13
 
