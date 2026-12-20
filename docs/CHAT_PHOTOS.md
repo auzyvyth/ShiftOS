@@ -84,6 +84,8 @@ Try it without deleting anything: call the function with `?dry=1`.
 
 ## Order to switch it on
 
+Done on 20 Dec 2026: steps 1 and 2 are on the live database; step 3 (release to drevo.my) waits for the owner.
+
 1. Apply migration `20261222a_chat_photos.sql` (00:00–09:00 MYT window).
 2. Deploy edge function `purge-chat-images` with verify_jwt OFF.
 3. Merge and release the app code.
