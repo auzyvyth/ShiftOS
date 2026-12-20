@@ -60,7 +60,7 @@ function Replies({ postId }) {
 }
 
 // FINDME-5: the buyer adds, changes or removes the photo of the car they want (used only).
-// Upload -> set_find_me_photo (migration 20261221c) -> onReload. The old file is removed.
+// Upload -> set_find_me_photo (migration 20261221d) -> onReload. The old file is removed.
 function OwnPhoto({ post, onReload }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);

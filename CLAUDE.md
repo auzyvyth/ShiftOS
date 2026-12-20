@@ -1567,6 +1567,15 @@ Buyers message sellers inside ShiftOS (not WhatsApp). Built 2026-08-23.
 - Frontend: `src/hooks/useChat.js`, `src/components/chat/{ChatThread,SellerInbox,BuyerChat}.jsx`.
   Notifications reuse the existing path (a `salesman_notifications` row IS the
   push) and fire only on the first unread of a burst.
+- **Cards from the + sheet (CHAT-SEND, 2026-12-20)**: a message can be a card, `kind` + `payload`
+  (loan check, quote, brand deal, trade-in, viewing time, quote request, request update). `body` always
+  holds a short Malay line, so the inbox, push, email and lead note need no change. Who may send which
+  card is `chat_message_kind_ok()` (a RESTRICTIVE insert policy, so it never rewrites the main insert
+  policy). Every card also lands on the CRM lead through trigger `chat_card_to_crm` (timeline, trade-in,
+  confirmed viewing in `appointments`, stage `viewing_booked`). `payload` is NOT in `chat_messages_ai`.
+  Front end: `src/components/chat/send/` (start at `chatKinds.js`). Migration
+  `20261222c_chat_send_kinds.sql`; until it is applied `chatKindsReady()` is false and no card shows.
+  Full notes: `docs/CHAT_SEND.md`.
 - **A buyer message creates a pipeline lead** (`chat_after_message`, migration
   20260829). Every other inbound path did and chat did not, so a buyer who chose
   "chat here" existed in the Inbox and nowhere else — no pipeline row, no
@@ -1656,9 +1665,14 @@ answers wait in localStorage (`drevo-findme-draft-v1`, 6 h) through sign-in and 
 `/find-me?condition=new&brand=..&model=..` opens the form pre-filled (NewCarModelPage, DealsPage). Look: DESIGN.md "Find me page".
 **FINDME-5 (2026-12-20) buyer car photo:** a used-car request can carry ONE photo of the car the buyer wants
 (form step 'photo', or add / change / remove later on their own request page). Bucket `find-me-photos` (random file
-names, no listing), path in `find_me_posts.car_photo`, migration `20261221c_find_me_car_photo.sql`. The read functions
+names, no listing), path in `find_me_posts.car_photo`, migration `20261221d_find_me_car_photo.sql` (APPLIED 20 Dec, 11:13 PM MYT). The read functions
 return `car_photo` ONLY to the buyer and approved sellers (owner's call); visitors see the catalogue photo or the
 outline. New cars always use the catalogue photo. Code: `src/utils/findMePhoto.js` (compress, upload, URL).
+**FINDME-6 (2026-12-20) one open request per buyer:** owner's rule. `create_find_me_post` refuses
+'too_many_open_posts' while the buyer has an open request (their own expired one is closed first), and the unique
+index `find_me_posts_one_open_per_buyer` is the hard guard. "Delete" is close (`close_find_me_post`): a real delete
+would also delete the sellers' chats (ON DELETE CASCADE). FindMePage.jsx asks to close the open one before the form
+opens (HasOpenSheet). Migration `20261223a_find_me_one_request.sql` (APPLIED 21 Dec, 12:05 AM MYT).
 Buyers post the car they want; approved sellers answer "I have it". Migration
 `20260925b_find_me_posts.sql`. What changed under chat because of it:
 - `chat_threads.listing_id` is now NULLABLE: a thread has a car OR a

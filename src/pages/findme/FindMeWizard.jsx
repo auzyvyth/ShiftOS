@@ -16,7 +16,7 @@ import { photoToDataUrl, uploadFindMePhoto } from '../../utils/findMePhoto';
 // The Find me form as big picture cards (FINDME-4, owner's pick "E", 2026-12-20).
 // One question per screen; tapping a card answers it and moves on by itself.
 // Same answers as the FINDME-3 form, posted the same way:
-//   create_find_me_post (migration 20261221b, +p_car_photo in 20261221c) <- submit() below.
+//   create_find_me_post (migration 20261221b, +p_car_photo in 20261221d) <- submit() below.
 //   The DB checks every value.
 // Used cars get one optional 'photo' step (FINDME-5): the picture waits in the draft as a small
 // data URL and is uploaded on submit (src/utils/findMePhoto.js). New cars use the catalogue photo.
@@ -200,7 +200,7 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
       p_body_type: !f.model ? f.bodyType : null,
     };
     let { data, error } = await supabase.rpc('create_find_me_post', photoPath ? { ...args, p_car_photo: photoPath } : args);
-    // Before migration 20261221c the function has no p_car_photo: post without the photo.
+    // Before migration 20261221d the function has no p_car_photo: post without the photo.
     if (error && photoPath && /PGRST202|p_car_photo/i.test(`${error.code} ${error.message}`)) {
       ({ data, error } = await supabase.rpc('create_find_me_post', args));
     }

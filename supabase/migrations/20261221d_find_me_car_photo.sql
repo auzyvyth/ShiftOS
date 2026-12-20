@@ -4,9 +4,9 @@
 -- Owner's call (20 Dec, "Approved sellers only"): the photo shows to approved sellers and to
 -- the buyer, never to visitors. The board is public and nobody checks uploads first.
 --
--- WRITTEN, NOT APPLIED. Needs 20261221a + 20261221b applied first (both live 20 Dec).
--- 00:00-09:00 MYT, nobody live, on the owner's go. Until it runs, the front end posts
--- without the photo (src/utils/findMePhoto.js falls back), so merging first is safe.
+-- APPLIED 2026-12-20 ~15:13 UTC (11:13 PM MYT) on the owner's go ("Good to go"), nobody live,
+-- after the chat migrations 20261221c, 20261222a and 20261222c. Checked after: one row per
+-- function, bucket public with a 3 MB limit, 3 own-folder policies, anon gets no car_photo.
 --
 -- What it adds:
 --   storage bucket find-me-photos   public URL but random file names; the URL is only ever
@@ -28,11 +28,15 @@ values ('find-me-photos', 'find-me-photos', true, 3145728, array['image/jpeg', '
 on conflict (id) do update set public = true, file_size_limit = 3145728,
   allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
 
--- A signed-in buyer writes only inside their own folder. No SELECT policy: nobody can list
--- the bucket; a file opens only by its exact (random) URL.
+-- A signed-in buyer writes, reads and deletes only inside their own folder (storage needs the
+-- read rule to delete). Nobody can list anyone else's folder; a file opens to others only by
+-- its exact (random) public URL, which only the read functions below hand out.
 drop policy if exists find_me_photos_insert_own on storage.objects;
 create policy find_me_photos_insert_own on storage.objects for insert to authenticated
   with check (bucket_id = 'find-me-photos' and (storage.foldername(name))[1] = (auth.uid())::text);
+drop policy if exists find_me_photos_select_own on storage.objects;
+create policy find_me_photos_select_own on storage.objects for select to authenticated
+  using (bucket_id = 'find-me-photos' and (storage.foldername(name))[1] = (auth.uid())::text);
 drop policy if exists find_me_photos_delete_own on storage.objects;
 create policy find_me_photos_delete_own on storage.objects for delete to authenticated
   using (bucket_id = 'find-me-photos' and (storage.foldername(name))[1] = (auth.uid())::text);
@@ -42,7 +46,7 @@ alter table public.find_me_posts add column if not exists car_photo text;
 
 -- A path is ok only inside the caller's own folder, as one random file name.
 create or replace function public._find_me_photo_ok(p_uid uuid, p_path text)
- returns boolean language sql immutable as $function$
+ returns boolean language sql immutable set search_path to 'public' as $function$
   select p_path is null
       or p_path ~ ('^' || p_uid::text || '/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|jpeg|png|webp)$');
 $function$;

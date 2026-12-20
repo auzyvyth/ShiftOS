@@ -1,10 +1,15 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { premiumDark as P } from '../../theme/tokens';
-import { Check, CheckCheck, Send, AlertCircle, Eye, ShieldAlert, Sparkles, X, Lock, Car } from 'lucide-react';
-import { useChatThread, tickState } from '../../hooks/useChat';
+import { Check, CheckCheck, Send, AlertCircle, Eye, ShieldAlert, Sparkles, X, Lock, Car, Plus } from 'lucide-react';
+import { useChatThread, tickState, chatKindsReady } from '../../hooks/useChat';
 import PushPromptStrip from './PushPromptStrip';
 import BuyerEmailPrompt from './BuyerEmailPrompt';
 import CarPickerSheet, { carTitle, fmtRM } from './CarPickerSheet';
+// CHAT-SEND (Build 3): the + sheet and the cards it sends. How they connect: send/chatKinds.js.
+import ChatSendSheet from './send/ChatSendSheet';
+import ChatCard from './send/ChatCards';
+import useThreadInfo from './send/useThreadInfo';
+import { isCard, buyerPayMethod, viewingAnswers } from './send/chatKinds';
 import { supabase } from '../../supabaseClient';
 import useVisualViewport from '../../hooks/useVisualViewport';
 import { AI_FEATURES_ENABLED } from '../../utils/aiFeatureFlag';
@@ -15,6 +20,10 @@ import { useTranslation } from 'react-i18next';
 import PinnedRequestCard from './PinnedRequestCard';
 import QuickReplies from './QuickReplies';
 import { useChatPin } from '../../hooks/useChatPin';
+// CHAT-PHOTOS: photo display in a bubble, and the photo button + tray. All
+// photo logic lives in those two files and lib/chatPhotos.js.
+import ChatPhotos from './ChatPhotos';
+import { useChatPhotoSender, ChatPhotoButton, ChatPhotoTray } from './ChatPhotoSend';
 
 // One conversation. Shared by the buyer widget (dark, on the marketplace) and
 // the seller inbox (light, in the panel), so ticks, masking and the send box
@@ -118,7 +127,7 @@ function CarCard({ car, t, newTab }) {
   );
 }
 
-function Bubble({ msg, mine, t, role }) {
+function Bubble({ msg, mine, t, role, cardCtx }) {
   const { t: tr } = useTranslation();
   const [revealed, setRevealed] = useState(false);
   const state = tickState(msg);
@@ -140,11 +149,22 @@ function Bubble({ msg, mine, t, role }) {
   return (
     <div style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', marginBottom:8 }}>
       <div style={{ maxWidth:'78%', minWidth:0 }}>
+        {/* CHAT-PHOTOS: photos sit outside the coloured bubble, like a car card. */}
+        {msg.image_paths?.length > 0 && (
+          <div style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', marginBottom: msg.body ? 4 : 0 }}>
+            <ChatPhotos paths={msg.image_paths} t={t} pending={msg.pending} />
+          </div>
+        )}
         {msg.listing ? (
           <div style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', opacity: msg.pending ? 0.65 : 1 }}>
             <CarCard car={msg.listing} t={t} newTab={role === 'seller'} />
           </div>
-        ) : (
+        ) : isCard(msg) ? (
+          // CHAT-SEND: a card from the + sheet (loan check, quote, trade-in, viewing time...). send/ChatCards.jsx.
+          <div style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', opacity: msg.pending ? 0.65 : 1 }}>
+            <ChatCard msg={msg} ctx={{ ...cardCtx, mine }} />
+          </div>
+        ) : !msg.body ? null : (
         <div style={{
           background: mine ? t.mine : t.theirs,
           color: mine ? t.mineText : t.theirsText,
@@ -240,6 +260,21 @@ export default function ChatThread({
     setDraft((d) => (d.trim() ? `${d.trimEnd()} ${text}` : text));
     inputRef.current?.focus();
   };
+  const photos = useChatPhotoSender({
+    threadId, role,
+    onNotice: (key) => { setNotice(tr(key)); setTimeout(() => setNotice(null), 4000); },
+  });
+  // CHAT-SEND: the + sheet. null = closed, else { initial, intro } (initial = a form to open straight away).
+  const [sendSheet, setSendSheet] = useState(null);
+  const [answering, setAnswering] = useState(false);
+  const kindsReady = chatKindsReady();
+  const [infoRefresh, setInfoRefresh] = useState(0);
+  const threadInfo = useThreadInfo(threadId, role, infoRefresh);
+  // Until the buyer's first message makes the lead, read the thread again as messages arrive.
+  useEffect(() => { if (!threadInfo.leadId && role === 'seller') setInfoRefresh(messages.length); }, [messages.length, threadInfo.leadId, role]);
+  // PHOTOS: the photo build (#714) has its own camera button in the composer (ChatPhotoButton), so the + sheet's
+  // photoSlot stays empty. To move photos into the sheet later, pass their buttons here.
+  const photoSlot = null;
 
   // Keyboard handling, the way every real chat app does it: the composer sits
   // ON TOP of the keyboard and nothing else moves.
@@ -408,6 +443,41 @@ export default function ChatThread({
     }
   };
 
+  // CHAT-SEND: a card from the + sheet. Returns true when it went, so the sheet can close (or keep the form on a failure).
+  const sendCard = async ({ kind, payload, body }) => {
+    const res = await send(body, { kind, payload });
+    if (!res.ok) {
+      setNotice(res.rateLimited ? 'Slow down a moment — too many messages at once.' : tr('chatSend.failed'));
+      setTimeout(() => setNotice(null), 4000);
+    }
+    return res.ok;
+  };
+
+  // Terima on a viewing card. The database does the CRM side (trigger chat_card_to_crm, migration 20261222c): a
+  // confirmed viewing in appointments, the lead moved to viewing_booked (forward only) and a line on its timeline.
+  const acceptViewing = async (viewing) => {
+    if (answering) return;
+    setAnswering(true);
+    await sendCard({ kind: 'viewing_reply', payload: { to: viewing.id, answer: 'accept' }, body: tr('chatSend.viewingCard.acceptedBody') });
+    setAnswering(false);
+  };
+  // Cadang masa lain: say so on the card, then propose a new time.
+  const otherViewing = async (viewing) => {
+    if (answering) return;
+    setAnswering(true);
+    const ok = await sendCard({ kind: 'viewing_reply', payload: { to: viewing.id, answer: 'other' }, body: tr('chatSend.viewingCard.otherBody') });
+    setAnswering(false);
+    if (ok) setSendSheet({ initial: 'viewing', intro: tr('chatSend.viewingForm.otherIntro') });
+  };
+  const byId = new Map(messages.map((m) => [m.id, m]));
+  const cardCtx = {
+    role, leadId: threadInfo.leadId, answers: viewingAnswers(messages), byId, busy: answering,
+    onAccept: readOnly ? null : acceptViewing, onOther: readOnly ? null : otherViewing,
+    onSendQuote: readOnly || !kindsReady ? null : () => setSendSheet({ initial: 'quote' }),
+  };
+  // The buyer has nothing to send from the + sheet until the cards exist (photos will add to this, Build 2).
+  const showPlus = role === 'seller' || (kindsReady && role === 'buyer') || !!photoSlot;
+
   return (
     // `bare` drops this component's own border + radius so it can sit flush
     // inside a container that already draws them (the buyer inbox card).
@@ -448,7 +518,7 @@ export default function ChatThread({
             {tr("chatThread.noMessagesYet")}<br />{tr("chatThread.sayHelloAndAskAnything")}
           </p>
         ) : messages.map(m => (
-          <Bubble key={m.id} msg={m} mine={m.sender_role === role} t={t} role={role} />
+          <Bubble key={m.id} msg={m} mine={m.sender_role === role} t={t} role={role} cardCtx={cardCtx} />
         ))}
         </div>
       </div>
@@ -519,6 +589,8 @@ export default function ChatThread({
 
       {readOnly && footer}
 
+      {!readOnly && <ChatPhotoTray photos={photos} t={t} centre={centre} />}
+
       {/* Deliberately NOT portalled, against the usual overlay rule: moving this
           form in the DOM would remount the input, drop focus, close the keyboard
           and immediately unpin — a flicker loop. Flipping `position` leaves the
@@ -545,14 +617,17 @@ export default function ChatThread({
         {/* CHAT-QUICK: seller-only reply buttons, inside the form so they ride above the
             keyboard with the box. A tap fills the box; Send stays manual. */}
         {role === 'seller' && <QuickReplies t={t} kind={pin?.kind} onPick={pickQuickReply} centre={centre} />}
-        <div style={{ display:'flex', alignItems:'flex-end', gap:6, background:t.inputBg, border:`1px solid ${t.border}`, borderRadius:22, padding: role === 'seller' ? '6px 6px 6px 6px' : '6px 6px 6px 16px', boxShadow:t.shadow, ...centre }}>
-        {/* Sellers only: the database refuses a card from a buyer anyway. */}
-        {role === 'seller' && (
-          <button type="button" onClick={() => setPickingCar(true)} aria-label={tr("chatThread.sendACar")} title={tr("chatThread.sendACar")}
-            style={{ flexShrink:0, width:38, height:38, marginBottom:2, borderRadius:16, border:'none', background:'transparent', color:t.sub, cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center' }}>
-            <Car size={18} />
+        <div style={{ display:'flex', alignItems:'flex-end', gap:6, background:t.inputBg, border:`1px solid ${t.border}`, borderRadius:22, padding: (showPlus || photos.allowed) ? '6px 6px 6px 6px' : '6px 6px 6px 16px', boxShadow:t.shadow, ...centre }}>
+        {/* CHAT-SEND: the + sheet (was the seller's car button; "Kereta daripada stok saya" is now a row in it). */}
+        {showPlus && (
+          <button type="button" onClick={() => setSendSheet({ initial: null })}
+            aria-label={role === 'seller' ? tr('chatSend.sheet.titleSeller') : tr('chatSend.sheet.titleBuyer')}
+            title={role === 'seller' ? tr('chatSend.sheet.titleSeller') : tr('chatSend.sheet.titleBuyer')}
+            style={{ flexShrink:0, width:38, height:38, marginBottom:2, borderRadius:10, border:'1.5px solid #dc2626', background:'#fff', color:'#dc2626', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', boxSizing:'border-box' }}>
+            <Plus size={19} />
           </button>
         )}
+        <ChatPhotoButton photos={photos} t={t} />
         <textarea ref={inputRef} value={draft} onChange={e => setDraft(e.target.value)} placeholder={tr("chatThread.typeAMessage")}
           onFocus={focusComposer} onBlur={() => setKbFocused(false)} onKeyDown={onComposerKeyDown}
           rows={1} maxLength={4000} aria-label={tr("chatThread.message")}
@@ -569,6 +644,13 @@ export default function ChatThread({
       </form>}
       {pickingCar && (
         <CarPickerSheet threadId={threadId} t={t} onPick={sendCar} onClose={() => setPickingCar(false)} />
+      )}
+      {/* Overlay rule 3: one sheet at a time, so the + sheet closes before the car picker opens. */}
+      {sendSheet && (
+        <ChatSendSheet role={role} initial={sendSheet.initial} initialIntro={sendSheet.intro} photoSlot={photoSlot}
+          ctx={{ ...threadInfo, threadId, kindsReady, buyerPay: buyerPayMethod(messages, pin?.pay_method || null), onLeadLinked: () => setInfoRefresh(Date.now()) }}
+          onPickCar={() => { setSendSheet(null); setPickingCar(true); }}
+          onSend={sendCard} onClose={() => setSendSheet(null)} />
       )}
     </div>
   );
