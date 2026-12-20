@@ -13,8 +13,16 @@
 .fm-h { font-family: var(--fm-head); font-style: italic; font-weight: 400; letter-spacing: .2px; margin: 0; color: var(--fm-ink); }
 
 /* Owner's sketch (2026-12-20), action first. One column, max 760px, on every screen:
-   headline + short line -> New | Used side by side -> requests table -> how it works. */
-.fm-page { max-width: 760px; }
+   headline + short line -> New | Used side by side -> new-car requests -> used-car requests
+   -> how it works. */
+/* Background (owner: "add a little flavor, it seems so empty"): the marketplace page ground
+   #F7F6F2 under a white-to-ground ramp at the top, and the home hero's red corner slash
+   (.hh-slash) in the top-right corner, small enough on a phone to stay clear of the headline. */
+.fm-land { position: relative; overflow: hidden; background: #f7f6f2; }
+.fm-land::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 460px; background: linear-gradient(180deg, #fff 0%, #fff 45%, #f7f6f2 100%); }
+.fm-land::after { content: ""; position: absolute; top: 0; right: 0; width: clamp(64px, 18vw, 280px); height: clamp(150px, 30vw, 320px);
+  background: linear-gradient(160deg, #ef2b2b, #b40f0f); clip-path: polygon(30% 0, 100% 0, 100% 100%); }
+.fm-page { position: relative; z-index: 1; max-width: 760px; }
 .fm-hero { padding: 28px 0 0; }
 .fm-title { font-size: clamp(48px, 13vw, 84px); line-height: .92; }
 .fm-title b { display: block; color: var(--fm-red); font-weight: 400; }
@@ -40,12 +48,13 @@
 @media (hover: hover) and (pointer: fine) { .fm-link:hover { color: var(--fm-ink); } }
 .fm-empty { margin: 12px 0 0; font-size: 14px; color: var(--fm-sub); line-height: 1.5; }
 
-/* Requests table (the sketch): one box, a row per request split by thin lines, the request on
-   the left, "Saya ada" in its own column on the right behind a thin line. */
-.fm-table { margin-top: 14px; background: #fff; border: 1.5px solid var(--fm-line); border-radius: 14px; box-shadow: var(--fm-shadow); overflow: hidden; }
-.fm-table-wait { min-height: 220px; box-shadow: none; }
-.fm-tr { display: grid; grid-template-columns: minmax(0, 1fr) clamp(104px, 26%, 170px); border-top: 1px solid var(--fm-line); }
-.fm-tr:first-child { border-top: 0; }
+/* Requests (owner, 20 Dec): each request is its own white card, apart from the next one.
+   The request on the left; "Saya ada" (or "Lihat") on the right as a plain underlined link,
+   no red button. */
+.fm-list { display: grid; gap: 12px; margin-top: 14px; }
+.fm-tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; background: #fff; border: 1.5px solid var(--fm-line);
+  border-radius: 14px; box-shadow: var(--fm-shadow); }
+.fm-tr-wait { min-height: 92px; box-shadow: none; }
 .fm-td-req { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-width: 0; text-decoration: none; color: inherit; }
 .fm-td-req .fm-thumb { width: clamp(64px, 16vw, 88px); height: auto; aspect-ratio: 4 / 3; }
 .fm-td-req .fm-thumb img { object-fit: contain; }
@@ -56,14 +65,17 @@
 .fm-td-in em.on { color: #15803d; }
 /* Phone: only the photo, the name and the year. */
 @media (max-width: 600px) { .fm-td-more { display: none !important; } }
-.fm-td-act { display: flex; align-items: center; justify-content: center; padding: 10px; border-left: 1px solid var(--fm-line); }
-.fm-td-act .fm-btn { width: 100%; min-height: 44px; padding: 8px; font-size: 14.5px; }
+.fm-td-act { padding: 10px 14px 10px 6px; }
+.fm-act { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; background: none; border: 0; cursor: pointer; white-space: nowrap;
+  font: 700 15px 'Outfit', system-ui, sans-serif; color: var(--fm-ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.fm-act:focus-visible { outline: 2px solid var(--fm-red); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .fm-act:hover { color: var(--fm-red); } }
 @media (max-width: 420px) {
   .fm-td-req { gap: 8px; padding: 10px 8px; }
   .fm-td-in b { font-size: 14px; }
   .fm-td-in span { font-size: 12.5px; }
-  .fm-td-act { padding: 8px 6px; }
-  .fm-td-act .fm-btn { font-size: 13px; padding: 6px 4px; }
+  .fm-td-act { padding: 8px 10px 8px 2px; }
+  .fm-act { font-size: 14px; }
 }
 
 /* How it works (the sketch): 3 full-width boxes, each open on one side (1 right, 2 left,

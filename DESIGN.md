@@ -219,11 +219,14 @@ layouts and themes. The whole page." So the look is the marketplace home's
   page's red button (`.hh-cta`). A picked form card = red border on white, red text.
 - Owner's rules on top: no tints anywhere (colour on lines and text, never a fill), no badges,
   no pill shapes, no car picture in the hero, no search box, no privacy box, no dark strip.
-- Landing follows the owner's hand sketch, action first, one 760px column: a 4-word headline
-  ("Minta kereta, terima tawaran.") + one short line; Kereta baharu | Kereta terpakai side by
-  side; one requests table (request left, "Saya ada" right, rows split by thin lines; a buyer
-  gets "Lihat"; on a phone a row is only the photo, the name and the year); "How it works" =
-  3 full-width boxes open on one side (1 right, 2 left, 3 right), big red Bebas number left /
-  right / left, words always left-aligned.
+- Landing follows the owner's hand sketch, action first, one 760px column on the marketplace
+  ground `#F7F6F2` (white ramp at the top, the home hero's red corner slash top-right): a 4-word
+  headline + one short line; Kereta baharu | Kereta terpakai side by side; new-car requests, then
+  used-car requests, each request its own white card with "Saya ada" / "Lihat" as an underlined
+  link (no red button); on a phone a card is only the photo, the name and the year; "How it
+  works" = 3 full-width boxes open on one side (1 right, 2 left, 3 right), big red Bebas number
+  left / right / left, words always left-aligned.
+- Words: the buyer NAMES a car and sellers who have it contact them. Never "pilih kereta":
+  there is nothing to choose from on this page.
 - Form = one question per screen, big tap cards, a tap moves on (no Next) except free-text answers.
 
