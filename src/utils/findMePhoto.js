@@ -26,13 +26,25 @@ export async function photoToDataUrl(file) {
   });
 }
 
+// A data URL -> Blob without fetch(): the site's Content-Security-Policy (vercel.json,
+// connect-src) does not allow fetch('data:...'), which made every upload fail silently on
+// staging (owner found it 20 Dec: the photo never appeared).
+export function dataUrlToBlob(dataUrl) {
+  const [head, body] = String(dataUrl).split(',');
+  const type = (head.match(/^data:([^;]+)/) || [])[1] || 'image/jpeg';
+  const bin = atob(body || '');
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type });
+}
+
 // Upload a data URL into the signed-in buyer's folder. Returns the path, or null when the
 // upload fails (for example before the 20261221d migration made the bucket).
 export async function uploadFindMePhoto(dataUrl) {
   try {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user || !dataUrl) return null;
-    const blob = await (await fetch(dataUrl)).blob();
+    const blob = dataUrlToBlob(dataUrl);
     const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg';
     const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage.from(FIND_ME_PHOTO_BUCKET).upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: false });
