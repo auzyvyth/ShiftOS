@@ -384,7 +384,7 @@ export default function NewCarModelPage() {
                     {offerCount > 0 && <p className="ncm-note">{t("nc.offerNote")}</p>}
                   </>
                 )}
-                <Link to="/find-me" className="ncm-ask"><MessageSquare size={16} /> {t("nc.askMany")} <small>· {t("nc.theyReply")}</small></Link>
+                <Link to={`/find-me?condition=new&brand=${encodeURIComponent(brand || "")}${model ? `&model=${encodeURIComponent(model)}` : ""}`} className="ncm-ask"><MessageSquare size={16} /> {t("nc.askMany")} <small>· {t("nc.theyReply")}</small></Link>
                 <div className="ncm-safe"><ShieldCheck size={18} /><p>{payWarning(brand, lang)}</p></div>
               </section>
 

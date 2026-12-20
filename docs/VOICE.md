@@ -61,6 +61,9 @@ Never "kindly", "please be informed", "we regret".
 
 **Don't copy:** phone autocorrect capitals ("Dan", "Cuba", "Tanya" mid-sentence) and typos.
 
+**Third exception: the Find me page uses "anda" and "kami" (owner, 2026-12-20).** It follows the owner's own design
+("Anda cari kereta. Penjual bersaing memberikan tawaran."), professional Malay, no short forms, no "Sila". Keys `fm.*`.
+
 ## 3. Rules for both languages
 - **Chat register in chat, standard Malay in legal text** (Terms, Privacy, receipts).
 - **Kill notice-board words:** sila, adalah, merupakan, hendaklah, dimaklumkan, untuk

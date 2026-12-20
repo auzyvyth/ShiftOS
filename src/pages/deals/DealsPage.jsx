@@ -244,7 +244,7 @@ function BrandView({ s, brand, models }) {
             <Tag size={34} strokeWidth={1.4} />
             <b>Can't find what you want?</b>
             <span>Tell us the car you want and sales advisors reply to you.</span>
-            <Link to="/find-me" className="dl-ask-btn"><SparkGlyph /> Ask advisors <ArrowRight size={16} /></Link>
+            <Link to={`/find-me?condition=new&brand=${encodeURIComponent(brand)}`} className="dl-ask-btn"><SparkGlyph /> Ask advisors <ArrowRight size={16} /></Link>
           </div>
         </div>
         <div className="dl-trust">

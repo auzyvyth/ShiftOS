@@ -22,6 +22,23 @@ export function postTitle(p) {
   return named;
 }
 
+// FINDME-4: the same name without the years, and the years on their own, for the
+// two-line request rows on the landing page (src/pages/findme/FindMeLanding.jsx).
+export function postName(p) {
+  const base = [p.brand, p.model, p.condition === 'new' ? p.variant : null].filter(Boolean).join(' ')
+    + (!p.model && p.body_type ? ` ${p.body_type}` : '');
+  const car = base.trim() || i18n.t('fm.anyCar');
+  return p.condition === 'new' ? i18n.t('fm.newPrefix', { car })
+    : p.condition === 'used' ? i18n.t('fm.usedPrefix', { car }) : car;
+}
+export function postYears(p) {
+  if (p.condition === 'new') return '';
+  if (p.min_year && p.max_year) return p.min_year === p.max_year ? String(p.min_year) : `${p.min_year}–${p.max_year}`;
+  if (p.min_year) return i18n.t('fm.yearFromPlus', { y: p.min_year });
+  if (p.max_year) return i18n.t('fm.yearUpTo', { y: p.max_year });
+  return '';
+}
+
 export const postBudget = (p) =>
   Number(p.max_monthly) > 0 ? i18n.t('fm.monthlyUpTo', { n: Number(p.max_monthly).toLocaleString('en-MY') })
     : Number(p.max_budget) > 0 ? i18n.t('fm.budgetUpTo', { n: Number(p.max_budget).toLocaleString('en-MY') }) : i18n.t('fm.budgetOpen');
