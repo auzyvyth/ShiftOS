@@ -9,7 +9,7 @@
 // check; getting past it is out). The paste is by hand.
 //
 // The table is `running_plates`, written ONLY by `save_running_plates` (superadmin), migration
-// 20261217a_running_plates.sql. QUEUED, NOT APPLIED: keep DB_RUNNING_PLATES false until it runs, in the
+// 20261220a_running_plates.sql. QUEUED, NOT APPLIED: keep DB_RUNNING_PLATES false until it runs, in the
 // same release, or every Premium page asks the DB for a table that is not there.
 export const DB_RUNNING_PLATES = false;
 

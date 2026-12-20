@@ -108,7 +108,7 @@ export default function RunningPlatesTab() {
 
       {!DB_RUNNING_PLATES && (
         <div style={{ ...card, borderColor: "rgba(251,191,36,0.35)", color: "#fbbf24", fontSize: 13 }}>
-          Waiting for tonight's database update (migration 20261217a). You can try a paste and see the check, but saving opens after it runs.
+          Waiting for tonight's database update (migration 20261220a). You can try a paste and see the check, but saving opens after it runs.
         </div>
       )}
 

@@ -294,7 +294,9 @@ Rules must be re-checked on Apple / Google / Meta / TikTok pages before building
 - [ ] READY-4 Apple 4.2 (more than a website): no native feature plugins found. See MOBILE-8, MOBILE-10.
 - [ ] READY-5 Store setup: icon + splash (MOBILE-11), final app name + app ID (still ShiftOS /
   `my.xdrive.shiftos`), MOBILE-5.
-- [ ] READY-6 Public web page to request account + data deletion (Google Play). No dedicated route found.
+- [ ] READY-6 Public web page to request account + data deletion (Google Play). PAGE BUILT 2026-12-18 on
+  branch `claude/account-deletion-page`: `/delete-account` (DeleteAccountPage.jsx, EN + BM, linked from /privacy).
+  Owner to confirm legal@drevo.my is read and that deleting ends a paid plan. Was: no dedicated route found.
   In-app deletion exists (buyer, Lite, Premium, eligible dealers); not tested, purge not tested.
 - [ ] READY-7 Privacy: it names the operator as "sole proprietor" but SSM was noted as not registered.
   Confirm. Confirm `legal@xdrive.my` receives mail, or move to a drevo.my address.
@@ -3320,6 +3322,7 @@ Lite 3 cars a month, Premium unlimited (see CLAUDE.md "Loan poster"). Answer to 
   "BULAN INI SAHAJA" on every poster** (`carTemplates.js:246`, `:251`). "Fast loan" reads
   as an approval promise. Remove or make them editable-and-empty.
 - [ ] **POSTER-6: car poster styles (owner, 2026-11-27) - WIRED, on the branch, not on staging.** Showroom (3 colours + ribbon), Story (3+ photos), Card (colour from the photo) next to Kiraan in `LoanPosterSheet.jsx`; drawing in `components/poster/renderCarPoster.js`, rules in `utils/posterStyles.js` (`npm run test:posterstyles`). Preview and download use the same function (download is 2x, no PREVIEW word). Lite gets Kiraan + Showroom Carbon (`LITE_STYLES`, client-side look gate only). Plan + mockup: `docs/POSTER_TEMPLATES_PLAN.md`. Left: 4-car sheet from Listings > Select, cut-out hero (POSTER-2b), POSTER-4 fix, owner calls on Lite styles + ribbon list.
+- [ ] **POSTER-7: 2 in 1 and 3 in 1 car poster (owner, 2026-12-18) - on staging (Dec 18), not live.** From a Threads reply that answers "S70 berapa rm?" with two variants and their monthlies. Poster sheet gets "1 kereta / 2 dalam 1 / 3 dalam 1"; a model card picks 2 or 3 variants under one photo, any other car adds 1 or 2 of the seller's own listings as rows. One deposit share (10/15/20/30%), one rate, one tenure; per-car price and rebate (Live's saved rebate prefilled). Maths in `utils/comboPoster.js` (`npm run test:comboposter`, every monthly from `loanPosterNumbers`), drawing `renderComboPoster` in `renderCarPoster.js`, UI `ComboPosterPanel.jsx`. No full-loan line (POSTER-1). Premium only for download; claims `claim_loan_poster` per listing. Owner calls: Premium-only, layout. Dec 19: set in Inter to match the v4 ad; see-through photos sized by CAR-SIZE (`comboPlace`). Catalogue photos still with a background (all Honda, all BYD, Proton Persona) fill their box as photos: they need cut-outs uploaded in Console > New car prices to match.
 - [ ] **POSTER-5: Gallery page 2** (up to 6 real photos, sent with the poster as one
   WhatsApp album), and translate the sheet's own UI (it is English; the poster is BM/EN).
 

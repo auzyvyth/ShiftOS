@@ -163,7 +163,7 @@ Grey plates = no update from the source.`;
 
 // The gate opens only with its migration, and the SQL takes the same plate shape and area ids.
 {
-  const f = 'supabase/migrations/20261217a_running_plates.sql';
+  const f = 'supabase/migrations/20261220a_running_plates.sql';
   is('gate: migration file exists', existsSync(f), true);
   const sql = existsSync(f) ? readFileSync(f, 'utf8') : '';
   is('gate: plate rule matches the SQL', sql.includes("'^[A-Z]{1,3}[1-9][0-9]{0,3}[A-Z]?$'"), true);

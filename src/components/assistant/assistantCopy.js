@@ -9,6 +9,8 @@ export const COPY = {
     sec: { needs: 'Needs you', worth: 'Worth a look', done: 'Done', doneSub: 'This week' },
     more: (n) => `${n} more in your notifications`,
     empty: { title: 'You are all caught up', body: 'When a buyer writes, a booking needs you, or a car goes quiet, it shows up here.' },
+    // No car yet: nothing can be 'caught up' (first-login audit, 2026-12-18).
+    noCars: { title: 'Start with your first car', body: 'Buyers, bookings and quiet cars show up here once a car is listed. One photo is enough to save a draft.', cta: 'Add a car' },
     kind: { booking: 'New booking', enquiry: 'New enquiry', chat: 'New message', question: 'New question', silent: 'Silent car', brief: 'Morning brief' },
     booking: {
       line: (c) => `${c.name || 'A buyer'} wants to view ${c.car ? `the ${carName(c.car)}` : 'a car'}.`,
@@ -50,6 +52,7 @@ export const COPY = {
     sec: { needs: 'Perlu tindakan', worth: 'Patut tengok', done: 'Siap', doneSub: 'Minggu ini' },
     more: (n) => `${n} lagi di notifikasi`,
     empty: { title: 'Semua sudah selesai', body: 'Bila pembeli mesej, ada booking nak disahkan, atau kereta jadi senyap, ia muncul di sini.' },
+    noCars: { title: 'Mula dengan kereta pertama', body: 'Pembeli, tempahan dan kereta yang senyap akan muncul di sini selepas kereta pertama disenaraikan. Satu gambar sudah cukup untuk simpan draf.', cta: 'Tambah kereta' },
     kind: { booking: 'Booking baru', enquiry: 'Pertanyaan baru', chat: 'Mesej baru', question: 'Soalan baru', silent: 'Kereta senyap', brief: 'Ringkasan pagi' },
     booking: {
       line: (c) => `${c.name || 'Seorang pembeli'} nak tengok ${c.car ? carName(c.car) : 'sebuah kereta'}.`,

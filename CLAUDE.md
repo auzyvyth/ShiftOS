@@ -2070,6 +2070,12 @@ catalogue, and the full page (banner, bio, social links, job title, specialisati
   calculator back into Lite without `src/utils/financing.js`.
 
 ## New-car advisors (NEWCAR-1, 2026-10-07) -- a price LIST, never listings
+**Brands (owner, 2026-12-17: Hyundai + Jetour added):** the list lives in THREE places that must match: `NEW_CAR_BRANDS`
+(`src/utils/newCars.js`), the same const in `supabase/functions/create-salesman/index.ts`, and the CHECKs
+`new_car_models_brand_check` + `profiles_new_car_brand_check`. Migration `20261217a_new_car_brands_hyundai_jetour.sql`
+(QUEUED, 00:00-09:00 MYT) widens both CHECKs and loads 24 Hyundai/Jetour variants + colours (research files in the
+project folder `catalogue/`). Release it with the code change and redeploy create-salesman the same night. Models
+still need console photos before advisors are offered them.
 Brand sales advisors (Proton/Perodua/Toyota/BYD/Honda) sell cars whose price the BRAND sets, per
 variant, per zone. So there is ONE platform table, `new_car_models` (superadmin-write,
 console > Marketplace > New car prices). Only CARDS ever show on an advisor's page, never
@@ -2216,6 +2222,13 @@ set in Premium Settings by `CoverAdjuster` (opens before a new cover uploads, an
 position"). The page, `PagePreview` and the share picture all show `object-position: 50% fy%`; the
 picture used to use sharp's `attention` guess, so the banner sat at a different height per photo.
 Never crop the cover any other way in a new surface. Lite has no cover at all (basic page).
+**No cover = the showroom stage (SHARE-STAGE, owner 2026-12-19)**: most Premium sellers never add a cover, and their
+shared link showed an empty sky-to-sand band. Now `api/_cards/agentStage.js` draws the showroom hero in small there: the
+lead cut-out car (the car the showroom hero opens on: page order, pins, #N order, ring brand `hb` else the brand with the
+most cut-outs), its brand, the model big behind it, "Dari RM ..." (cheapest variant), on the matte black stage with a glow
+in the page colour and 7% grain. No cut-out car, or the stage fails or takes over 8 s = the old band. The "N cars for
+sale" chip counts new-car model cards too (it skipped them, so new-car advisors showed no chip). A change to how the
+card is DRAWN bumps `CARD_LOOK` in `agentCardVersion`, so links already shared refresh.
 The Share button's link is `/s/<slug>?src=share&v=<agentCardVersion>`: `v` makes an edited card a
 new link to WhatsApp (it caches previews per exact URL, for days), `src=share` files the visit
 under "Shared link". Premium dashboard "visits from shared links" = `shareVisits()`
