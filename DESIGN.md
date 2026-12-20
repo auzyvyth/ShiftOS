@@ -224,8 +224,11 @@ layouts and themes. The whole page." So the look is the marketplace home's
   headline + one short line; Kereta baharu | Kereta terpakai side by side; new-car requests, then
   used-car requests, each request its own white card (car name in normal weight, each word capitalised) with "Saya ada" / "Lihat" as an underlined
   link (no red button); on a phone a card is only the photo, the name and the year; "How it
-  works" = 3 full-width boxes open on one side (1 right, 2 left, 3 right), big red Bebas number
-  left / right / left, words always left-aligned.
+  works" = 3 boxes open on one side (1 right, 2 left, 3 right) that run off the screen edge,
+  big black Bebas number left / right / left, words always left-aligned.
+- Hierarchy (design review, 20 Dec): headline first, then the New | Used buttons (filled ink),
+  then everything else. Red only on the headline's second line. No red underlines under section
+  titles. Spacing scale 8 / 12 / 16 / 24 / 40 / 56 (sections 40 apart, 56 on desktop).
 - Words: the buyer NAMES a car and sellers who have it contact them. Never "pilih kereta":
   there is nothing to choose from on this page.
 - Form = one question per screen, big tap cards, a tap moves on (no Next) except free-text answers.
