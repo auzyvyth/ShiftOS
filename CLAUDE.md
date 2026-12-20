@@ -370,6 +370,13 @@ the long reasoning still goes in TODO.md. **Two new rules from it:** (1) every s
 `src/i18n/locales/en.json` and `ms.json` (LANG-1); (2) a pop-up that shows itself to a seller sets the page scroll lock and stays off
 public pages, so intros wait for it and a Live is never covered.
 
+## Work log — `docs/WORK_LOG.md` (owner, 2026-12-20)
+**Every session adds a dated entry to `docs/WORK_LOG.md` before it opens its PR**, in the same branch: newest day on top
+(`## 20 Dec 2026`), one short plain-English bullet per change with its PR number, and any release or migration it involved.
+Add to today's heading if it exists. The repo is PUBLIC, so the log holds work only: no people's or sellers' names, account
+names or slugs, phone numbers, emails, prices, revenue or plan figures, database ids or keys. Work done outside the repo
+(console data, reminders) is marked *(not in git)*.
+
 ## Drevo Stories (STORIES-1, owner 2026-12-06) — a won deal becomes a page, only with the buyer's yes
 Dealers only: `<sub>.drevo.my/stories/<slug>`, made in Leads / CRM > Stories (`src/components/stories/`). Four gates, re-checked by
 `dealer_story_publish` (never trust the screen): won deal + sold car; 3+ usable photos + 200+ chars of the dealer's own words (no phone,
