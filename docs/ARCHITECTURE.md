@@ -23,6 +23,7 @@ flowchart TB
   subgraph Screens["Screens (one React app, src/)"]
     MK["XDrive marketplace<br/>xdrive.my /, /showroom, /cars/:slug,<br/>/used-cars, /new-cars/:brand,<br/>/new-cars/:brand/:model, /find-me,<br/>/kalkulator-loan/:brand"]
     MP["Seller mini page<br/>/s/:slug"]
+    AH["Advisor hubs<br/>/sales-advisors/:brand/:state/:town<br/>(get_advisor_directory)"]
     SF["Dealer storefront<br/>sub.xdrive.my<br/>(section order: dashboard Storefront, Layout;<br/>handover photos: Storefront, Delivery photos;<br/>/stories = Drevo Stories, made in Leads/CRM, Stories,<br/>live only after the buyer says yes on /your-story)"]
     LITE["Salesman Lite<br/>/salesman-lite"]
     PREM["Salesman Premium<br/>/salesman-premium"]
@@ -57,12 +58,13 @@ flowchart TB
     ZN[Zernio<br/>Drevo's own Facebook Page + TikTok + Threads]
   end
 
-  B --> MK & MP & SF
+  B --> MK & MP & SF & AH
+  AH --> MP
   DT --> SX
   SL --> LITE & PREM
   DT --> DASH
   OP --> PLAT
-  MK & MP & SF & LITE & PREM & DASH & PLAT & MKT & SX --> SPA
+  MK & MP & AH & SF & LITE & PREM & DASH & PLAT & MKT & SX --> SPA
   SPA --> MW --> API
   B -->|first visit to / or /showroom| MW --> SHELL --> DB
   SPA -->|supabase-js, RLS decides what you see| DB

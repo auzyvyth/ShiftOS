@@ -53,6 +53,7 @@
     "test:followup": "node tests/followUp.test.mjs",
     "test:thisweek": "node tests/thisWeekFollowUp.test.mjs",
     "test:hubs": "node tests/modelHubs.test.mjs",
+    "test:advisorhubs": "node tests/advisorHubs.test.mjs",
     "test:financing": "node tests/financing.test.mjs",
     "test:agentseo": "node tests/agentSeo.test.mjs",
     "test:agenttrust": "node tests/agentTrust.test.mjs",
