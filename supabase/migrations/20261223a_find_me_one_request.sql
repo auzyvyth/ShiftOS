@@ -2,8 +2,10 @@
 -- Owner: "one buyer account, one request. If they want to make another request, they have to
 -- delete the existing request and make a new one", to stop confusion and spam.
 --
--- NOT APPLIED. Runs 00:00-09:00 MYT on the owner's go. Before it ran, one buyer account had two
--- open requests (both made on 20 Dec while testing); step 1 keeps the newest and closes the rest.
+-- APPLIED 2026-12-20 ~16:05 UTC (21 Dec 12:05 AM MYT) on the owner's go ("Run it now"), nobody live.
+-- Before it ran, one buyer account had two open requests (both made on 20 Dec while testing);
+-- step 1 kept the newest open and closed the older one, and closed one expired request still
+-- marked open. Checked after: one function, the index, a second post as that buyer is refused.
 --
 -- "Delete" is done as close (close_find_me_post, status 'closed'), not a real delete: deleting a
 -- row also deletes every seller chat on it (chat_threads.find_me_post_id ON DELETE CASCADE).

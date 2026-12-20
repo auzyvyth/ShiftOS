@@ -1672,7 +1672,7 @@ outline. New cars always use the catalogue photo. Code: `src/utils/findMePhoto.j
 'too_many_open_posts' while the buyer has an open request (their own expired one is closed first), and the unique
 index `find_me_posts_one_open_per_buyer` is the hard guard. "Delete" is close (`close_find_me_post`): a real delete
 would also delete the sellers' chats (ON DELETE CASCADE). FindMePage.jsx asks to close the open one before the form
-opens (HasOpenSheet). Migration `20261223a_find_me_one_request.sql` (NOT APPLIED; 00:00-09:00 MYT on the owner's go).
+opens (HasOpenSheet). Migration `20261223a_find_me_one_request.sql` (APPLIED 21 Dec, 12:05 AM MYT).
 Buyers post the car they want; approved sellers answer "I have it". Migration
 `20260925b_find_me_posts.sql`. What changed under chat because of it:
 - `chat_threads.listing_id` is now NULLABLE: a thread has a car OR a

@@ -19,4 +19,4 @@ the chat notes and not checked against code.
 - Find me, one open request per buyer (owner's rule, to stop confusion and spam): posting is refused while the buyer
   has an open request, enforced in the database (`create_find_me_post` + a unique index), and the page asks the buyer
   to close their open request before a new form starts. Closing keeps the sellers' chats. Migration `20261223a`
-  written, NOT applied. (PR into staging, branch `claude/findme-one-request`)
+  applied 21 Dec, 12:05 AM MYT. (PR into staging, branch `claude/findme-one-request`)
