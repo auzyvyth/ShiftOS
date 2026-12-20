@@ -1,0 +1,83 @@
+# Photos in chat — handover (CHAT-PHOTOS, 20 Dec 2026)
+
+Both sides of a chat (buyer and seller) can send up to 4 photos in one message.
+Photos are private to that chat. This page is enough to maintain or remove the
+feature without any AI help.
+
+## What the user sees
+
+- A photo icon in the chat composer (beside the car icon on the seller side).
+- Buyer, first time only: a notice "Jangan hantar gambar kad pengenalan, slip gaji
+  atau penyata bank. Penjual akan menghantar semakan loan jika perlu." with
+  "Faham, pilih gambar". The seller sees the same line in the tray every time.
+- After picking: a tray above the composer with the photos, "Hantar", "Batal",
+  upload progress ("Memuat naik 1 daripada 3") and "Cuba semula" if an upload fails.
+- In the thread: photos outside the coloured bubble, tap to open full screen
+  (white background, arrows when there are several, Esc closes).
+- Inbox, push and unread email say "Gambar" for a photo-only message.
+- Guests (anonymous sign-in on a dealer subdomain) do not see the photo icon;
+  the database refuses their uploads anyway. They can still see photos sent to them.
+
+## How the pieces connect
+
+```
+ChatThread.jsx ──> ChatPhotoSend.jsx (button, tray, useChatPhotoSender)
+      │                   │
+      │                   └─> lib/chatPhotos.js
+      │                         preparePhoto   re-encode to JPEG 1600px q0.8
+      │                                        (strips EXIF / GPS; HEIC that the
+      │                                        browser cannot read is refused,
+      │                                        never uploaded as it is)
+      │                         uploadPhoto    bucket chat-images,
+      │                                        path {thread_id}/{uuid}.jpg
+      │                         sendPhotoMessage  chat_messages row with
+      │                                        body '' and image_paths
+      │
+      └─> Bubble ──> ChatPhotos.jsx ──> lib/chatPhotos.js signedUrls()
+                                        10-minute signed links, cached
+
+useChat.js (useChatThread) reads image_paths with the other columns; realtime
+brings new photo messages in like any message.
+```
+
+## Database (migration `supabase/migrations/20261222a_chat_photos.sql`)
+
+| Object | What it does |
+|---|---|
+| bucket `chat-images` | Private, 5 MB, jpeg/png/webp only. |
+| `chat_image_thread_role(name)` | Role of the current user in the chat that owns a file, or null. |
+| `chat_image_can_upload(name)` | Upload allowed only to `{thread_id}/{uuid}.jpg|png|webp` of an OPEN chat the user is part of. |
+| policies `chat_images_insert / _read / _delete` on `storage.objects` | Upload and read: the two sides of the chat only, no guests uploading. Delete: the uploader or a superadmin. No update policy. |
+| `chat_messages.image_paths text[]` | Up to 4 paths, each inside the same chat's folder (`chat_message_images_ok`, checked by the insert policy `chat_messages_participant_insert`). |
+| constraint `chat_messages_body_len` | Text may now be empty when the message has a photo. |
+| `chat_redact_message()` | Sets `body_ai` to "Gambar" for a photo-only message, so every preview that reads `body_ai` (inbox, push, unread email, lead note) needs no change. `chat_after_message` is unchanged. |
+| `chat_images_due_for_purge(limit)` | Lists files to delete (service role only). |
+| cron `purge-chat-images` (03:30 UTC daily) | Calls the edge function `purge-chat-images`, which deletes those files through the Storage API (SQL cannot delete storage files). |
+
+"Seller" means the same as everywhere in chat: the salesman on the chat OR anyone
+at the same dealership. So a dealership's team can see photos sent to it.
+
+## Retention
+
+Deleted daily:
+1. photos in a chat that is closed or blocked and has had no message for 90 days
+   (there is no `closed_at` column, so the last message time stands in);
+2. photos whose chat no longer exists (account deletion);
+3. photos uploaded but never sent.
+
+A deleted photo shows "Gambar tidak lagi tersedia" in the chat.
+Try it without deleting anything: call the function with `?dry=1`.
+
+## Order to switch it on
+
+1. Apply migration `20261222a_chat_photos.sql` (00:00–09:00 MYT window).
+2. Deploy edge function `purge-chat-images` with verify_jwt OFF.
+3. Merge and release the app code.
+
+The app code is safe before step 1: reading chat falls back to the old columns,
+and only sending a photo fails.
+
+## Not done in this build
+
+- A report button for one photo: the existing report flow (`listing_reports`) is
+  for car listings only, so nothing fits yet.
