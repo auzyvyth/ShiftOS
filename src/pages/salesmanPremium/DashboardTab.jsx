@@ -17,6 +17,7 @@ import SalesHistorySheet from "./SalesHistorySheet";
 import StatSkeleton from "../../components/ui/StatSkeleton";
 import InviteStrip from "../../components/referral/InviteStrip";
 import DrevoLeadsCard from "../../components/crm/DrevoLeadsCard";
+import FindMeMatchesCard from "../../components/findme/FindMeMatchesCard";
 import { drevoLeadsSummary } from "../../utils/drevoLeads";
 import { missedFollowUp } from "../../utils/thisWeek";
 
@@ -516,6 +517,10 @@ export default function DashboardTab({
  <InviteStrip profile={profile} lang={i18n.language}
  colors={{ card: P.card, radius: P.radius.card, text: P.text, sub: P.textSec, onAccent: P.onAccent }} />
  )}
+
+ {/* FINDME-2: buyers who posted a car this seller matches. Shown while starting
+     out too: that is when a seller needs a buyer most. Renders nothing when empty. */}
+ <FindMeMatchesCard isMobile={isMobile} />
 
  {startingOut ? (
  <>

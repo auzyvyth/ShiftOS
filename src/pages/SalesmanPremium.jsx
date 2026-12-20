@@ -274,6 +274,7 @@ import {
 import ProfileLoadError from "../components/ProfileLoadError";
 import AppLoader from "../components/AppLoader";
 import { isAuthRejected, recoverRejectedSession } from "../utils/sessionRecovery";
+import LeadFindMePin from "../components/chat/LeadFindMePin";
 
 // Cache namespace for this panel (keys look like `sp_leads_<uid>`).
 const PANEL_CACHE_KEY = "sp";
@@ -2610,6 +2611,10 @@ export default function SalesmanPremium() {
  case "expiry_reminder":
  navigate(`/salesman-premium/customers?c=${n.ref_id}`);
  break;
+ // FINDME-2: a buyer posted a car this seller matches. ref_id = the post.
+ case "find_me_post":
+ if (n.ref_id) navigate(`/find-me/${n.ref_id}`);
+ break;
  default:
  break;
  }
@@ -4754,6 +4759,8 @@ export default function SalesmanPremium() {
  </div>
  );
  })()}
+ {/* CHAT-CRM: the buyer's Find me answers (budget, cash or loan, trade-in, when). */}
+ {plThread && <LeadFindMePin threadId={plThread.id} theme="premium" />}
  <div style={{ display: "flex", flexDirection: "column", gap: 1, borderRadius: PD.radius.row, overflow: "hidden" }}>
  {/* Phone. Always present, because the row that matters most is the EMPTY
      one: a chat lead arrives with no number. */}

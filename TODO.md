@@ -4290,6 +4290,16 @@ source `find_me`.
   The sign-in sheet says so. Revisit only if auth mail is fixed.
 - Later: fold the showroom price-alert bell (`CarListingPage.jsx:804`) into the
   post form as "also email me when one is listed".
+- [ ] FINDME-2 (owner 2026-12-20: "start alert and privacy", plus profile pictures): PR into staging, migration
+  `20261221a_find_me_alerts_privacy.sql` WRITTEN NOT APPLIED. Why: the only real post (10 Dec) waited 10 days with no
+  reply because nothing told a seller; and the form said only the name reaches a seller while the reply also copies
+  phone + email into the seller's Leads. Order on release night: apply the migration, then ship the frontend (see
+  `docs/FEATURES.md` FINDME-2). Next on the owner's list (review doc 20 Dec): new-car mode with prefill from model and
+  Deals pages, comparable structured offers, a 24h no-reply follow-up.
+- [ ] FINDME-3 (owner 2026-12-20: "Build it"): new or used, monthly or total budget, cash or loan, when, trade-in,
+  body type on the Find me form; new posts go to the brand's new-car advisors, used posts to sellers with used/recon
+  stock. PR on top of FINDME-2, migration `20261221b_find_me_new_used_form.sql` WRITTEN NOT APPLIED (run after
+  `20261221a`). Not done: prefilling the form from the model page and Deals "Ask advisors" buttons.
 
 ## AFFORD-1 — "Can I afford this?" — BUILT 2026-09-13
 

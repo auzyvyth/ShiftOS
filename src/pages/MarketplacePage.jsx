@@ -902,7 +902,7 @@ export default function MarketplacePage() {
               <div className="hh-links">
                 <Link to="/calculator"><Calculator aria-hidden="true" /> {t('mkt.home.calc')}</Link>
                 <i aria-hidden="true" />
-                <Link to="/find-me"><UserSearch aria-hidden="true" /> {t('mkt.findMe')}</Link>
+                <Link to="/find-me" className="hh-link--findme"><UserSearch aria-hidden="true" /> {t('mkt.findMe')}</Link>
               </div>
             </div>
           )}

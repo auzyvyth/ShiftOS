@@ -1675,6 +1675,11 @@ Buyers message sellers inside ShiftOS (not WhatsApp). Built 2026-08-23.
   inside `handleEnquirySubmit`, so nothing here is exposed to a popup blocker.
 
 ### "Find me" posts (FINDME-1) — a chat can hang off a POST, not a car
+**FINDME-4 (2026-12-20) facelift, front end only:** `src/pages/FindMePage.jsx` is the router + sheets; the screens are in
+`src/pages/findme/` (Landing, Wizard = one question per screen, Request = buyer and seller view, shared.jsx). Model +
+variant is ONE search box (`src/utils/findMeSearch.js`, test `tests/findMeSearch.test.mjs`). Guests answer first; the
+answers wait in sessionStorage (`drevo-findme-draft-v1`) through sign-in and `?post=1` reopens the review screen.
+`/find-me?condition=new&brand=..&model=..` opens the form pre-filled (NewCarModelPage, DealsPage). Look: DESIGN.md "Find me page".
 Buyers post the car they want; approved sellers answer "I have it". Migration
 `20260925b_find_me_posts.sql`. What changed under chat because of it:
 - `chat_threads.listing_id` is now NULLABLE: a thread has a car OR a

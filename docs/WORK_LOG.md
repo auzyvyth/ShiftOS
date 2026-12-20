@@ -18,6 +18,8 @@ the chat notes and not checked against code.
 - Weekly reminders set up for the running plates paste and a lead check. *(not in git)*
 - Started this work log and the rule in `CLAUDE.md` that keeps it current.
 - Read-only health check of the code and database; nothing changed, migrated or dropped. Added `docs/HANDOVER.md` (start here for a human developer), `docs/DATABASE_MAP.md` (every table by feature, with status), `docs/HEALTH_CHECK.md` (problems ranked, worst first), header comments on the ten largest files, a warning at the top of `README.md`, and the handover-ready rule in `CLAUDE.md`. (#705)
+- Chat sales tools, build 1 of 3: a card pinned at the top of every chat (the buyer's Find me answers, or the car a buyer asked about) and formal Malay quick replies for sellers above the message box. Migration `20261221c` (`chat_thread_pin`) written, NOT applied. Text of the quick replies in `src/config/chatQuickReplies.js`. (PR into staging, branch `claude/chat-pinned-answers`)
+- Chat replies now count as contact on the lead: a seller's reply in the chat stamps the lead's last contact and first response, so the dealer Overview, This week follow-ups, Outreach and Sales performance see it (trigger in the same migration `20261221c`, with a one-time catch-up). The buyer's Find me answers also show in the lead panel on Premium, Lite and the dealer dashboard. (same PR)
 
 ## 19 Dec 2026
 - Public account deletion page, `/delete-account`, for the Play Store listing. (#694)

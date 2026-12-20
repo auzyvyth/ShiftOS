@@ -7,17 +7,51 @@ export const MAX_SELLERS_PER_POST = 5;   // mirrors find_me_reply's cap
 export const NOTE_MAX = 280;             // mirrors find_me_posts.note check
 
 export function postTitle(p) {
-  const car = [p.brand, p.model].filter(Boolean).join(' ') || i18n.t('fm.anyCar');
+  // FINDME-3: a new car has no year range; its variant and "new" / "used" ride in the title.
+  const base = [p.brand, p.model, p.condition === 'new' ? p.variant : null].filter(Boolean).join(' ')
+    + (!p.model && p.body_type ? ` ${p.body_type}` : '');
+  const car = base.trim() || i18n.t('fm.anyCar');
+  const named = p.condition === 'new' ? i18n.t('fm.newPrefix', { car })
+    : p.condition === 'used' ? i18n.t('fm.usedPrefix', { car }) : car;
+  if (p.condition === 'new') return named;
   if (p.min_year && p.max_year) {
-    return p.min_year === p.max_year ? `${p.min_year} ${car}` : i18n.t('fm.yearRange', { a: p.min_year, b: p.max_year, car });
+    return p.min_year === p.max_year ? `${p.min_year} ${named}` : i18n.t('fm.yearRange', { a: p.min_year, b: p.max_year, car: named });
   }
-  if (p.min_year) return i18n.t('fm.orNewer', { y: p.min_year, car });
-  if (p.max_year) return i18n.t('fm.orOlder', { y: p.max_year, car });
-  return car;
+  if (p.min_year) return i18n.t('fm.orNewer', { y: p.min_year, car: named });
+  if (p.max_year) return i18n.t('fm.orOlder', { y: p.max_year, car: named });
+  return named;
+}
+
+// FINDME-4: the same name without the years, and the years on their own, for the
+// two-line request rows on the landing page (src/pages/findme/FindMeLanding.jsx).
+export function postName(p) {
+  const base = [p.brand, p.model, p.condition === 'new' ? p.variant : null].filter(Boolean).join(' ')
+    + (!p.model && p.body_type ? ` ${p.body_type}` : '');
+  const car = base.trim() || i18n.t('fm.anyCar');
+  return p.condition === 'new' ? i18n.t('fm.newPrefix', { car })
+    : p.condition === 'used' ? i18n.t('fm.usedPrefix', { car }) : car;
+}
+export function postYears(p) {
+  if (p.condition === 'new') return '';
+  if (p.min_year && p.max_year) return p.min_year === p.max_year ? String(p.min_year) : `${p.min_year}–${p.max_year}`;
+  if (p.min_year) return i18n.t('fm.yearFromPlus', { y: p.min_year });
+  if (p.max_year) return i18n.t('fm.yearUpTo', { y: p.max_year });
+  return '';
 }
 
 export const postBudget = (p) =>
-  Number(p.max_budget) > 0 ? i18n.t('fm.budgetUpTo', { n: Number(p.max_budget).toLocaleString('en-MY') }) : i18n.t('fm.budgetOpen');
+  Number(p.max_monthly) > 0 ? i18n.t('fm.monthlyUpTo', { n: Number(p.max_monthly).toLocaleString('en-MY') })
+    : Number(p.max_budget) > 0 ? i18n.t('fm.budgetUpTo', { n: Number(p.max_budget).toLocaleString('en-MY') }) : i18n.t('fm.budgetOpen');
+
+// FINDME-3: the answers that tell a seller who to call first, as short tags,
+// "this month" first. Empty for posts made before the new form.
+export function postTags(p) {
+  return [
+    p.buy_when ? i18n.t(`fm.tag.${p.buy_when}`) : null,
+    p.pay_method ? i18n.t(`fm.tag.${p.pay_method}`) : null,
+    p.trade_in ? i18n.t('fm.tag.tradeIn') : null,
+  ].filter(Boolean);
+}
 
 export const postPlace = (p) => p.state || i18n.t('fm.anywhere');
 
@@ -37,7 +71,7 @@ export function postDaysLeft(iso) {
 // never translated) -> what the person reads: fm.err.<code>.
 const ERROR_CODES = ['sign_in_required', 'buyers_only', 'invalid_brand', 'invalid_model', 'invalid_year', 'invalid_budget',
   'note_too_long', 'too_many_open_posts', 'rate_limited', 'not_a_seller', 'seller_under_review', 'post_closed', 'own_post',
-  'invalid_message', 'post_full', 'daily_limit'];
+  'invalid_message', 'post_full', 'daily_limit', 'consent_required', 'invalid_monthly', 'invalid_condition', 'invalid_choice'];
 
 export function findMeError(err) {
   const msg = String(err?.message || err || '');

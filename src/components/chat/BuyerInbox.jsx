@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { MessageSquare, ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useBuyerThreads } from '../../hooks/useChat';
 import ChatThread from './ChatThread';
 import PushPromptStrip from './PushPromptStrip';
@@ -186,6 +186,17 @@ export default function BuyerInbox() {
   useModalHistory(!!openId, () => setOpenId(null));
   const vv = useVisualViewport();
   const open = threads.find(t => t.thread_id === openId) || null;
+
+  // /account/messages?t=<thread> opens that conversation straight away (FINDME-2:
+  // "Open chat" on a Find me post's list of sellers who answered). Only a thread
+  // in this buyer's own list can open, so the id in the address grants nothing.
+  const [params, setParams] = useSearchParams();
+  const wantId = params.get('t');
+  useEffect(() => {
+    if (!wantId || loading) return;
+    if (threads.some(t => t.thread_id === wantId)) setOpenId(wantId);
+    setParams((p) => { p.delete('t'); return p; }, { replace: true });
+  }, [wantId, loading, threads, setParams]);
 
   // Overlay rule 2 — the page behind the conversation must not scroll.
   useEffect(() => {
