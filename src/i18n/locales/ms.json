@@ -6742,7 +6742,7 @@
       "invalid_year": "Semak tahun.",
       "invalid_budget": "Bajet mestilah antara RM 1,000 dan RM 10,000,000.",
       "note_too_long": "Pastikan nota kurang daripada {{n}} aksara.",
-      "too_many_open_posts": "Anda sudah ada 3 hantaran aktif. Tanda satu sebagai dijumpai atau tutup dahulu.",
+      "too_many_open_posts": "Anda sudah ada satu permintaan aktif. Tutup permintaan itu dahulu untuk membuat permintaan baharu.",
       "rate_limited": "Anda sudah membuat 5 hantaran hari ini. Cuba lagi esok.",
       "not_a_seller": "Hanya dealer dan ejen boleh menjawab hantaran.",
       "seller_under_review": "Akaun penjual anda masih disemak. Anda boleh menjawab hantaran selepas diluluskan.",
@@ -6970,7 +6970,12 @@
     "photoAdd": "Tambah gambar kereta",
     "photoSaving": "Menyimpan gambar...",
     "photoFailed": "Gambar tidak dapat disimpan. Sila cuba lagi.",
-    "specPhoto": "Gambar"
+    "specPhoto": "Gambar",
+    "hasOpenTitle": "Anda sudah ada satu permintaan aktif",
+    "hasOpenBody": "Setiap akaun pembeli boleh ada satu permintaan pada satu masa. Tutup permintaan ini untuk membuat permintaan baharu. Perbualan anda dengan penjual akan kekal.",
+    "closeAndNew": "Tutup dan buat permintaan baharu",
+    "closing": "Menutup…",
+    "viewMyRequest": "Lihat permintaan saya"
   },
   "fc": {
     "financing": "Pembiayaan",
