@@ -112,7 +112,8 @@ export default function ChatSendSheet({ role, ctx, initial = null, initialIntro 
                       <span style={{ flex: 1, minWidth: 0 }}>
                         <span style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                           <span style={{ fontSize: 14, fontWeight: 700 }}>{t(`chatSend.items.${id}.title`)}</span>
-                          {hot && <span style={{ fontSize: 11, fontWeight: 700, color: C.redDark, border: `1.5px solid ${C.red}`, borderRadius: 6, padding: '1px 7px' }}>{t('chatSend.sheet.recommended')}</span>}
+                          {/* Plain red words, not a badge (owner, 2026-12-20: no badges in our design). */}
+                          {hot && <span style={{ fontSize: 12, fontWeight: 700, color: C.redDark }}>{t('chatSend.sheet.recommended')}</span>}
                         </span>
                         <span style={{ display: 'block', marginTop: 2, fontSize: 12, color: C.sub, lineHeight: 1.4 }}>{sub(id)}</span>
                       </span>
