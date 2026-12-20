@@ -3,7 +3,7 @@
 // Guards the Assistant feed's rules (src/components/assistant/assistantRules.js): what lands in
 // "Needs you" vs "Worth a look" vs "Done", and that Keep / Snooze are remembered, expire, and undo.
 import {
-  buildAssistantCards, pickPeek, hasQuietDot, readPeekSeen, markPeekSeen, quietCar, unquietCar, cleanStore, readStore, writeStore, isQuiet, KEEP_DAYS, SNOOZE_DAYS, NEEDS_MAX,
+  buildAssistantCards, pickPeek, hasQuietDot, readPeekSeen, markPeekSeen, readPeekGate, canPeekNow, markPeekShown, markPeekClosed, quietCar, unquietCar, cleanStore, readStore, writeStore, isQuiet, KEEP_DAYS, SNOOZE_DAYS, NEEDS_MAX,
 } from '../src/components/assistant/assistantRules.js';
 
 let pass = 0;
@@ -91,6 +91,21 @@ markPeekSeen('u1', {}, 'appt:a1', now, pm);
 eq(readPeekSeen('u1', now, pm), { 'appt:a1': '2026-11-28' }, 'seen is remembered today');
 eq(readPeekSeen('u1', new Date(now.getTime() + DAY), pm), {}, 'and forgotten tomorrow');
 eq(readPeekSeen('u2', now, pm), {}, 'per account');
+
+// The gate: the bubble once per Malaysia day, and 12 hours of rest after the X
+const H = 3600000;
+const gs = (() => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; } }; })();
+eq(canPeekNow(readPeekGate('g1', gs), now), true, 'never shown = may show');
+markPeekShown('g1', now, gs);
+eq(canPeekNow(readPeekGate('g1', gs), new Date(now.getTime() + 2 * H)), false, 'shown today = not again today');
+eq(canPeekNow(readPeekGate('g1', gs), new Date(now.getTime() + DAY)), true, 'shown yesterday = may show today');
+eq(canPeekNow(readPeekGate('g2', gs), now), true, 'per account');
+const late = new Date('2026-11-28T15:00:00Z'); // 23:00 in Malaysia
+markPeekClosed('g3', late, gs);
+eq(canPeekNow(readPeekGate('g3', gs), new Date(late.getTime() + 2 * H)), false, 'closed at 23:00 = still away at 01:00 the next day');
+eq(canPeekNow(readPeekGate('g3', gs), new Date(late.getTime() + 11.9 * H)), false, 'still away just under 12 h');
+eq(canPeekNow(readPeekGate('g3', gs), new Date(late.getTime() + 12 * H)), true, 'back after 12 h');
+eq(canPeekNow({}, now), true, 'nothing stored (private mode) = shows as before');
 
 if (fails.length) { console.error(`FAIL ${fails.length}\n` + fails.join('\n')); process.exit(1); }
 console.log(`assistant rules: ${pass} checks passed`);

@@ -2,7 +2,10 @@
 // users don't see it"). ONE short line under the header icon with the most urgent thing in the feed
 // (rules: pickPeek in assistantRules.js), so a seller hears it without opening anything.
 // - Shows 1.2 s after there is something new, stays 9 s, then folds away. Tap = open the feed.
-// - Each message once per Malaysia day on this device; a NEW booking / buyer shows at once.
+// - The bubble itself shows at most ONCE per Malaysia day, and never within 12 h of the seller
+//   closing it with the X (owner, 2026-12-21). Gate: canPeekNow / markPeekShown / markPeekClosed
+//   in assistantRules.js, kept in localStorage per seller (`xd_assistant_peek_gate_<uid>`).
+//   A new buyer later that day does NOT bring it back; the red count on the icon still does its job.
 // - Never over a pop-up, the side menu, a tour or the feed itself: it waits (`blocked`, `isCovered`).
 // Portalled (overlay rule 1); it is not a modal, so no scroll lock and no history entry.
 import React, { useEffect, useLayoutEffect, useState } from "react";
@@ -10,7 +13,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { copyFor } from "./assistantCopy";
 import { premiumDark as PD } from "../../theme/tokens";
-import { pickPeek, readPeekSeen, markPeekSeen } from "./assistantRules";
+import { pickPeek, readPeekSeen, markPeekSeen, readPeekGate, canPeekNow, markPeekShown, markPeekClosed } from "./assistantRules";
 import { isCovered, firstVisible } from "../../utils/tourCover";
 
 // One step lighter than the dashboard's rows (PD.raised #181b21), so it lifts off the cards under it.
@@ -47,12 +50,15 @@ export default function AssistantPeek({ cards, uid, lang, blocked, onOpen }) {
 
   const done = (id) => { setShown(null); if (id) setSeen((s) => markPeekSeen(uid, s, id)); };
 
-  // Show the next unseen message a moment after it appears, when nothing covers the icon.
+  // Show the next unseen message a moment after it appears, when nothing covers the icon, and only
+  // if the daily / 12-hour gate allows it (read fresh from storage, so a second tab agrees).
   useEffect(() => {
-    if (!peekId || blocked || shown) return undefined;
+    if (!peekId || blocked || shown || !canPeekNow(readPeekGate(uid))) return undefined;
     const t = setTimeout(() => {
       const btn = firstVisible(BTN);
       if (!btn || isCovered(btn) || document.body.style.overflow === "hidden") return;
+      if (!canPeekNow(readPeekGate(uid))) return;
+      markPeekShown(uid); // this is today's one showing
       setShown(peek);
     }, SHOW_AFTER);
     return () => clearTimeout(t);
@@ -120,7 +126,7 @@ export default function AssistantPeek({ cards, uid, lang, blocked, onOpen }) {
           </button>
           <button
             aria-label={c.peek.dismiss}
-            onClick={() => done(shown.id)}
+            onClick={() => { markPeekClosed(uid); done(shown.id); }}
             style={{ all: "unset", cursor: "pointer", flex: "none", width: 28, height: 28, display: "grid", placeItems: "center", borderRadius: 8, color: PD.textMuted }}
           >
             <X size={15} />

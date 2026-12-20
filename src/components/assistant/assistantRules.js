@@ -111,8 +111,11 @@ export { COACH };
 // The PEEK (owner, 2026-12-11: "the icon just sits there empty, nobody opens it"): ONE short speech
 // bubble under the header icon with the most urgent thing in the feed, so the seller hears it without
 // opening anything. Order: a booking waiting for a yes, then a buyer waiting for a reply, then the
-// silent car, then leads to chase. Each message shows at most ONCE per Malaysia day on this device
-// (`xd_assistant_peek_<uid>`): a new booking or a new buyer is a new message and shows at once.
+// silent car, then leads to chase. `pickPeek` only decides WHICH message; WHETHER the bubble may
+// show at all is the gate below (canPeekNow).
+// Two stores, both on this device and per seller (localStorage, no database):
+//   xd_assistant_peek_<uid>       { [messageId]: 'YYYY-MM-DD' }  which messages were already heard today
+//   xd_assistant_peek_gate_<uid>  { day, closedAt }               the once-a-day + 12-hour gate
 export const peekKey = (uid) => `xd_assistant_peek_${uid}`;
 
 export function pickPeek(cards, seen = {}, now = new Date()) {
@@ -149,4 +152,44 @@ export function markPeekSeen(uid, seen, id, now = new Date(), storage = globalTh
   const next = { ...seen, [id]: mytDay(now) };
   try { if (uid) storage?.setItem(peekKey(uid), JSON.stringify(next)); } catch { /* it will just show again */ }
   return next;
+}
+
+// ── The gate (owner, 2026-12-21: "make the assistant box appear only once a day, and never open
+// again in 12 hours after closed manually") ──────────────────────────────────────────────────────
+// - The bubble shows at most ONCE per Malaysia day, whatever it says. A new buyer or booking later
+//   that day does not bring it back; the red count on the header icon still tells them.
+// - When the seller closes it with the X, it stays away for 12 hours, even past midnight.
+// Used by AssistantPeek.jsx: canPeekNow() before showing, markPeekShown() when it appears,
+// markPeekClosed() on the X. Tapping "Open" is not a close: it only uses up the day.
+export const PEEK_REST_HOURS = 12;
+export const peekGateKey = (uid) => `xd_assistant_peek_gate_${uid}`;
+
+export function readPeekGate(uid, storage = globalThis.localStorage) {
+  if (!uid) return {};
+  try {
+    const raw = JSON.parse(storage?.getItem(peekGateKey(uid)) || '{}');
+    return {
+      day: typeof raw?.day === 'string' ? raw.day : null,
+      closedAt: Number(raw?.closedAt) > 0 ? Number(raw.closedAt) : null,
+    };
+  } catch { return {}; }
+}
+
+export function canPeekNow(gate = {}, now = new Date()) {
+  if (gate?.day === mytDay(now)) return false; // already shown today
+  if (gate?.closedAt && now.getTime() - gate.closedAt < PEEK_REST_HOURS * 3600000) return false; // closed < 12 h ago
+  return true;
+}
+
+function writeGate(uid, gate, storage) {
+  try { if (uid) storage?.setItem(peekGateKey(uid), JSON.stringify(gate)); } catch { /* private mode: it shows as before */ }
+  return gate;
+}
+
+export function markPeekShown(uid, now = new Date(), storage = globalThis.localStorage) {
+  return writeGate(uid, { ...readPeekGate(uid, storage), day: mytDay(now) }, storage);
+}
+
+export function markPeekClosed(uid, now = new Date(), storage = globalThis.localStorage) {
+  return writeGate(uid, { ...readPeekGate(uid, storage), day: mytDay(now), closedAt: now.getTime() }, storage);
 }
