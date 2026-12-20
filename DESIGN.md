@@ -215,8 +215,10 @@ professional? But bold", then sent his own screen ("Try it like this").
 - Headings: Plus Jakarta Sans 800 italic (loaded in index.html, italic 800 only); body stays Outfit.
   The headline's second line is red. Only this page uses it until the owner says otherwise.
 - White ground and white cards with a soft shadow (`0 2px 12px rgba(15,23,42,.08)`), no dark
-  blocks except the one brand strip at the end. Green box for privacy, red-tint step numbers.
+  blocks. Cleaned up at the owner's ask the same evening: no car picture, no badge, no eyebrow,
+  no privacy box (it comes back elsewhere later), no dark strip above the footer, and no pill
+  shapes. The two choices sit beside the headline (under it on a phone); the latest buyer
+  requests sit inside the hero as cards, 3 to a row; "How it works" uses big plain black numbers.
 - One red fill per screen (the main action). A picked card = red border + `#fef2f2` + red text.
 - Form = one question per screen, big tap cards, a tap moves on (no Next) except free-text answers.
-- The hero picture is a model photo Drevo already shows (`HERO_IMAGE`, FindMeLanding.jsx).
 
