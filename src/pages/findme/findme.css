@@ -1,23 +1,25 @@
-/* Find me a car (FINDME-4 facelift, owner 2026-12-20, cleaned up the same evening):
-   bold italic headings with a red second line, white cards with soft shadows, big plain
-   step numbers. No pill shapes, no badge, no privacy box, no dark strip. Fewer solid blocks.
-   Headings: Plus Jakarta Sans 800 italic (loaded in index.html); body stays Outfit.
+/* Find me a car (FINDME-4). Owner 2026-12-20: "Use our design layouts and themes. The whole
+   page." So the look is the marketplace home's (src/components/marketplace/home.css): Bebas
+   Neue italic headline (ink #0f1115, red second line), Outfit everywhere else, section titles
+   Outfit 600 with the short red underline, white cards on a #e6e7ea line, the home's red
+   button. Owner's rules on top: no tints (colour on lines and text), no badges, no pills.
    Used by src/pages/findme/*.jsx only. DESIGN.md > "Find me page" has the rules. */
 
-.fm { --fm-ink: #111827; --fm-sub: #4b5563; --fm-mut: #6b7280; --fm-line: #e5e7eb; --fm-red: #dc2626;
-  --fm-shadow: 0 2px 12px rgba(15, 23, 42, 0.08); --fm-head: 'Plus Jakarta Sans', 'Outfit', system-ui, sans-serif;
+/* Same values as the home page's --hm-* tokens. */
+.fm { --fm-ink: #0f1115; --fm-sub: #4b515b; --fm-mut: #5b6270; --fm-line: #e6e7ea; --fm-red: #dc2626;
+  --fm-shadow: 0 1px 2px rgba(15, 17, 21, .06); --fm-head: 'Bebas Neue', Impact, sans-serif;
   background: #fff; color: var(--fm-ink); font-family: var(--xd-font-body); }
 .fm-wrap { max-width: 1100px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); box-sizing: border-box; }
-.fm-h { font-family: var(--fm-head); font-style: italic; font-weight: 800; letter-spacing: -0.025em; margin: 0; color: var(--fm-ink); }
+.fm-h { font-family: var(--fm-head); font-style: italic; font-weight: 400; letter-spacing: .2px; margin: 0; color: var(--fm-ink); }
 
 /* Hero: our headline + short line on the left, the two choices on the right (under the
    headline on a phone), then the quiet "Percuma untuk pembeli" line. White ground, no picture,
    no badge, no search box. Owner's rule: no tints anywhere, colour only on lines and text. */
 .fm-hero { background: #fff; padding: 26px 0 4px; }
 .fm-hero-top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: center; }
-.fm-title { font-size: clamp(32px, 6.6vw, 58px); line-height: 1.06; }
-.fm-title b { display: block; color: var(--fm-red); font-weight: 800; }
-.fm-lead { margin: 14px 0 0; font-size: clamp(16px, 1.8vw, 19px); line-height: 1.45; color: var(--fm-sub); }
+.fm-title { font-size: clamp(46px, 12vw, 84px); line-height: .92; }
+.fm-title b { display: block; color: var(--fm-red); font-weight: 400; }
+.fm-lead { margin: 14px 0 0; font-weight: 600; font-size: clamp(17px, 2vw, 19px); line-height: 1.4; color: #1f2329; }
 .fm-choices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .fm-free { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 0; font-size: 14px; color: var(--fm-sub); text-align: center; }
 @media (max-width: 760px) {
@@ -26,8 +28,8 @@
 }
 
 .fm-choice { display: flex; align-items: center; gap: 12px; padding: 16px 14px; min-height: 88px; box-sizing: border-box; background: #fff; border: 1.5px solid var(--fm-line);
-  border-radius: 16px; box-shadow: var(--fm-shadow); cursor: pointer; text-align: left; font: inherit; color: inherit; transition: border-color .15s ease, transform .15s ease; }
-.fm-choice:hover { border-color: var(--fm-red); transform: translateY(-2px); }
+  border-radius: 14px; box-shadow: var(--fm-shadow); cursor: pointer; text-align: left; font: inherit; color: inherit; transition: border-color .15s ease, transform .15s ease; }
+.fm-choice:hover { border-color: var(--fm-red); }
 .fm-choice:focus-visible { outline: 2px solid var(--fm-red); outline-offset: 2px; }
 .fm-choice svg { flex: none; }
 .fm-choice b { display: block; font-size: 16px; font-weight: 700; }
@@ -35,27 +37,29 @@
 .fm-choice .fm-chev { margin-left: auto; color: var(--fm-mut); flex: none; }
 @media (max-width: 420px) { .fm-choice { flex-direction: column; align-items: flex-start; gap: 8px; } .fm-choice .fm-chev { display: none; } }
 
-/* Section headings: bold, upright, with a small red line icon in front. */
+/* Section titles as on the home page: Outfit 600, short red underline, muted "Lihat semua". */
 .fm-sec { padding-top: 30px; }
 .fm-sec-last { padding-bottom: 40px; }
-.fm-sec-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.fm-sec-h { display: flex; align-items: center; gap: 10px; margin: 0; font: 800 clamp(19px, 2.6vw, 24px)/1.2 var(--xd-font-body); letter-spacing: -0.01em; color: var(--fm-ink); }
-.fm-ic { color: var(--fm-red); flex: none; }
-.fm-link { background: none; border: 0; color: var(--fm-red); font: 700 14px var(--xd-font-body); cursor: pointer; padding: 8px 0; text-decoration: none; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.fm-sec-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fm-sec-h { position: relative; margin: 0; padding-bottom: 10px; font: 600 clamp(20px, 2.6vw, 26px)/1.2 'Outfit', system-ui, sans-serif; letter-spacing: -.2px; color: var(--fm-ink); }
+.fm-sec-h::after { content: ""; position: absolute; left: 0; bottom: 0; width: 44px; height: 3px; border-radius: 2px; background: var(--fm-red); }
+.fm-link { background: none; border: 0; color: var(--fm-mut); font: 500 15px 'Outfit', system-ui, sans-serif; cursor: pointer; padding: 8px 0; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; }
+.fm-link svg { color: var(--fm-red); }
+@media (hover: hover) and (pointer: fine) { .fm-link:hover { color: var(--fm-ink); } }
 .fm-empty { margin: 12px 0 0; font-size: 14px; color: var(--fm-sub); line-height: 1.5; }
 
 /* One request as a row (owner's reference): car photo left, then name, years · place,
    budget and answers; on the right, behind a thin line, the status and the time, then a
    chevron. Status is plain text with a dot, never a badge or pill. */
 .fm-rows { display: grid; gap: 12px; margin-top: 14px; }
-.fm-row { display: flex; align-items: center; gap: 14px; padding: 12px 12px 12px 10px; background: #fff; border: 1px solid var(--fm-line); border-radius: 16px;
+.fm-row { display: flex; align-items: center; gap: 14px; padding: 12px 12px 12px 10px; background: #fff; border: 1.5px solid var(--fm-line); border-radius: 14px;
   box-shadow: var(--fm-shadow); text-decoration: none; color: inherit; min-width: 0; }
-.fm-row:hover { border-color: #d1d5db; }
+@media (hover: hover) and (pointer: fine) { .fm-row:hover { border-color: var(--fm-red); } }
 .fm-row-wait { min-height: 110px; box-shadow: none; }
 .fm-row .fm-thumb { width: clamp(104px, 30vw, 180px); height: auto; aspect-ratio: 16 / 10; background: #fff; border-radius: 10px; }
 .fm-row .fm-thumb img { object-fit: contain; }
 .fm-row-main { flex: 1; min-width: 0; }
-.fm-row-main b { display: block; font-size: 16px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+.fm-row-main b { display: block; font-size: 16px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
 .fm-row-main span { display: block; font-size: 13.5px; color: var(--fm-sub); margin-top: 2px; }
 .fm-row-main strong { display: block; font-size: 16px; font-weight: 800; margin-top: 4px; }
 .fm-row-main em { display: flex; align-items: center; gap: 6px; font-style: normal; font-size: 13px; font-weight: 700; color: var(--fm-sub); margin-top: 6px; }
@@ -76,22 +80,20 @@
   .fm-row-chev { display: none; }
 }
 
-/* How it works (owner's reference, 1-to-1 except no tint): 3 steps in one row with arrows
-   between the icons. Each step: big black number on top (never inside the words), the red
-   line icon in a white ring with a red line, the title, the short line. */
-.fm-how { display: flex; align-items: flex-start; gap: 6px; margin-top: 18px; }
-.fm-how-step { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.fm-how-n { display: block; font: italic 800 clamp(30px, 5vw, 40px)/1 var(--fm-head); color: var(--fm-ink); margin-bottom: 10px; }
-.fm-how-ic { width: 72px; height: 72px; border-radius: 50%; border: 1.5px solid var(--fm-red); background: #fff; color: var(--fm-red);
-  display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
-.fm-how-step b { display: block; font-size: 15px; line-height: 1.3; }
-.fm-how-step > span:last-child { display: block; font-size: 13px; color: var(--fm-mut); line-height: 1.45; margin-top: 6px; }
-.fm-how-arrow { flex: none; color: #9ca3af; margin-top: calc(clamp(30px, 5vw, 40px) + 10px + 26px); }
+/* How it works: one white box on a thin line, 3 tiles split by thin lines (the home page's
+   trust strip, without its tint). Each tile: big Bebas number on top, then the words. */
+.fm-how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; padding: 20px 6px; background: #fff;
+  border: 1.5px solid var(--fm-line); border-radius: 14px; box-shadow: var(--fm-shadow); }
+.fm-how-step { min-width: 0; padding: 0 14px; border-left: 1px solid var(--fm-line); }
+.fm-how-step:first-child { border-left: 0; }
+.fm-how-n { display: block; font: italic 400 clamp(40px, 8vw, 56px)/.9 var(--fm-head); color: var(--fm-red); margin-bottom: 8px; }
+.fm-how-step b { display: block; font-size: 16px; font-weight: 600; line-height: 1.25; color: var(--fm-ink); }
+.fm-how-step span { display: block; font-size: 13px; color: var(--fm-sub); line-height: 1.4; margin-top: 4px; }
 @media (max-width: 520px) {
-  .fm-how-ic { width: 58px; height: 58px; }
-  .fm-how-step b { font-size: 13px; }
-  .fm-how-step > span:last-child { font-size: 11.5px; }
-  .fm-how-arrow { margin-top: calc(clamp(30px, 5vw, 40px) + 10px + 19px); }
+  .fm-how { padding: 16px 2px; }
+  .fm-how-step { padding: 0 10px; }
+  .fm-how-step b { font-size: 13.5px; }
+  .fm-how-step span { font-size: 11.5px; }
 }
 
 /* Thumbnail used by the rows and the request page: white ground, never a tint. */
@@ -107,14 +109,15 @@
 
 
 /* Buttons: one red fill per screen, the rest white with a line. */
-.fm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 10px 18px; border-radius: 12px; box-sizing: border-box;
+.fm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 10px 18px; border-radius: 14px; box-sizing: border-box;
   font: 700 15px var(--xd-font-body); cursor: pointer; text-decoration: none; text-align: center; border: 1.5px solid var(--fm-line, #e5e7eb); background: #fff; color: var(--fm-ink, #111827); }
-.fm-btn.red { background: #dc2626; border-color: #dc2626; color: #fff; } /* plain hex: never depends on a wrapper */
+.fm-btn.red { background: linear-gradient(180deg, #ef3434, #c81414); border-color: #c81414; color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 2px 0 #9b0f0f, 0 8px 18px rgba(220,38,38,.28); } /* the home page's red button (.hh-cta); plain hex: never depends on a wrapper */
 .fm-btn:disabled { opacity: .55; cursor: default; }
 .fm-btn:focus-visible { outline: 2px solid var(--fm-red); outline-offset: 2px; }
 
 /* Full-screen form: one question per screen, big tap cards, a tap moves on. */
-.fmw { position: fixed; inset: 0; z-index: 1000; background: #fff; display: flex; flex-direction: column; font-family: var(--xd-font-body); color: #111827; }
+.fmw { position: fixed; inset: 0; z-index: 1000; background: #fff; display: flex; flex-direction: column; font-family: 'Outfit', system-ui, sans-serif; color: #0f1115; }
 .fmw-top { display: flex; align-items: center; gap: 8px; padding: 10px 12px 0; max-width: 640px; width: 100%; margin: 0 auto; box-sizing: border-box; }
 .fmw-icon { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #e5e7eb; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
 .fmw-prog { flex: 1; height: 5px; border-radius: 3px; background: #eceae4; overflow: hidden; }
@@ -122,11 +125,11 @@
 .fmw-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .fmw-in { max-width: 640px; margin: 0 auto; padding: 18px 16px 120px; box-sizing: border-box; }
 .fmw-step { margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: #6b7280; }
-.fmw-q { font: italic 800 clamp(24px, 6vw, 32px)/1.12 'Plus Jakarta Sans', 'Outfit', sans-serif; letter-spacing: -0.025em; margin: 0 0 18px; }
+.fmw-q { font: italic 400 clamp(34px, 8.5vw, 46px)/.95 'Bebas Neue', Impact, sans-serif; letter-spacing: .2px; color: #0f1115; margin: 0 0 18px; }
 .fmw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .fmw-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .fmw-grid.one { grid-template-columns: minmax(0, 1fr); }
-.fmw-card { min-height: 96px; padding: 12px 10px; border-radius: 16px; border: 1.5px solid transparent; background: #fff; box-shadow: 0 2px 12px rgba(15,23,42,.09);
+.fmw-card { min-height: 96px; padding: 12px 10px; border-radius: 14px; border: 1.5px solid #e6e7ea; background: #fff; box-shadow: 0 1px 2px rgba(15,17,21,.06);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; cursor: pointer; font: 700 15px var(--xd-font-body); color: #111827; box-sizing: border-box; }
 .fmw-card small { font-weight: 500; font-size: 12.5px; color: #6b7280; }
 .fmw-card.low { min-height: 64px; }

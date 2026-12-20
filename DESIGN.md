@@ -208,21 +208,20 @@ two-col) / 1024 (filter sidebar). Touch targets ≥ 40px. Verify at 375px.
 Active nav underline (`#dc2626`) shows ONLY on the exact route — e.g. Showroom
 is active on `/showroom`, not on `/marketplace`. Don't broaden the active match.
 
-## Find me page (FINDME-4, owner's own design, 2026-12-20)
-`/find-me` and `/find-me/:id` (src/pages/findme/, styles in `findme.css`) follow the owner's
-landing design, not the Bebas hero above. Owner: "Too much solid colours, and the font ... more
-professional? But bold", then sent his own screen ("Try it like this").
-- Headings: Plus Jakarta Sans 800 italic (loaded in index.html, italic 800 only); body stays Outfit.
-  The headline's second line is red. Only this page uses it until the owner says otherwise.
-- White ground and white cards with a soft shadow (`0 2px 12px rgba(15,23,42,.08)`) and a thin
-  grey line. No tints anywhere (owner: colour goes on lines and text, never as a fill), no badges,
+## Find me page (FINDME-4, 2026-12-20)
+`/find-me` and `/find-me/:id` (src/pages/findme/, styles in `findme.css`). Owner: "Use our design
+layouts and themes. The whole page." So the look is the marketplace home's
+(`src/components/marketplace/home.css`), the layout is the owner's reference screen.
+- Headline: Bebas Neue italic, ink `#0f1115`, second line red (as `.hh-h1`). Everything else Outfit.
+  Section titles Outfit 600 with the short red underline (as `.hm-head h2.hm-ul`); "Lihat semua"
+  muted with a red arrow (as `.hm-all`). Form questions also Bebas italic.
+- White cards on a 1.5px `#e6e7ea` line, radius 14, shadow `0 1px 2px`. Main button = the home
+  page's red button (`.hh-cta`). A picked form card = red border on white, red text.
+- Owner's rules on top: no tints anywhere (colour on lines and text, never a fill), no badges,
   no pill shapes, no car picture in the hero, no search box, no privacy box, no dark strip.
-- Landing follows the owner's reference layout: headline + one short line, the two choices
-  (beside it on desktop, under it on a phone), "Percuma untuk pembeli" line with a grey shield;
-  latest requests as rows (car photo left, details, status dot + time behind a thin line, chevron);
-  "How it works" = big black number on top of each step (never inside the words), then the red
-  line icon in a white ring with a red line, then the words; arrows between the 3 steps.
-- A picked card = red border on white, red text.
-- One red fill per screen (the main action).
+- Landing: headline + one short line, the two choices (beside it on desktop, under it on a
+  phone), "Percuma untuk pembeli" line with a grey shield; latest requests as rows (car photo
+  left, details, status dot + time behind a thin line, chevron); "How it works" = one white box,
+  3 tiles split by thin lines (the home trust strip without its tint), big red Bebas number on top.
 - Form = one question per screen, big tap cards, a tap moves on (no Next) except free-text answers.
 

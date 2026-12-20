@@ -93,7 +93,7 @@ export default function FindMeRequest({ post, loadErr, viewer, onHaveIt, onClose
           <Thumb src={photoFor(photos, post)} kind={post.body_type} />
           <div style={{ minWidth: 0 }}>
             <p className="fmw-step" style={{ margin: 0 }}>{mine ? t('fm.myRequest') : t('fm.buyerLooking')}</p>
-            <h1 className="fm-h" style={{ fontSize: 'clamp(22px, 5vw, 28px)', lineHeight: 1.15 }}>{postName(post)}</h1>
+            <h1 className="fm-h" style={{ fontSize: 'clamp(32px, 8vw, 44px)', lineHeight: 0.95 }}>{postName(post)}</h1>
           </div>
         </div>
         {tags.length > 0 && <div style={{ marginTop: 12 }}>{tags.map((tg, i) => <span key={tg} className={`fm-tag${i === 0 && post.buy_when === 'this_month' ? ' hot' : ''}`}>{tg}</span>)}</div>}

@@ -1,16 +1,19 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, ArrowRight, Zap, Info, Users, Clock, User, Search, Handshake } from 'lucide-react';
+import { ChevronRight, ArrowRight, Users, Clock } from 'lucide-react';
 import { postName, postYears, postBudget, postPlace, postAge, MAX_SELLERS_PER_POST } from '../../utils/findMe';
 import { CarDrawing, ShieldIcon, Thumb, photoFor, useModelPhotos } from './shared';
 
-// /find-me landing (FINDME-4, reworked to the owner's reference layout 2026-12-20). Top to bottom:
+// /find-me landing (FINDME-4). Layout from the owner's reference (2026-12-20), look from the
+// marketplace home (src/components/marketplace/home.css): Bebas italic headline with a red
+// second line, Outfit section titles with the short red underline, muted "Lihat semua" with a
+// red arrow, white cards on a thin grey line. Top to bottom:
 //   hero = our headline + one short line, the two choice cards (onStart('new' | 'used') opens
 //   FindMeWizard.jsx; beside the headline on desktop, under it on a phone), the
 //   "Percuma untuk pembeli" line -> latest buyer requests as rows (car photo left, details,
-//   status + time right) -> the buyer's own requests -> how it works (3 steps with arrows;
-//   each step = big number on top, then the icon in a ring, then the words).
+//   status + time right) -> the buyer's own requests -> how it works (one white box, 3 tiles
+//   split by thin lines like the home page's trust strip; big number on top of each).
 // Owner's rules: no badges, no pill shapes, no tints (white fills, colour only on lines and
 // text), no car picture in the hero, no search box. Rows open /find-me/:id (FindMeRequest.jsx).
 // Data: posts = list_find_me_posts, mine = the buyer's own (both from FindMePage.jsx).
@@ -55,9 +58,9 @@ export default function FindMeLanding({ viewer, posts, mine, loadErr, onStart })
   const board = posts || [];
   const shown = showAll ? board : board.slice(0, PREVIEW_ROWS);
   const steps = [
-    { Icon: User, title: t('fm.how1'), sub: t('fm.how1Sub') },
-    { Icon: Search, title: t('fm.how2'), sub: t('fm.how2Sub') },
-    { Icon: Handshake, title: t('fm.how3'), sub: t('fm.how3Sub', { max: MAX_SELLERS_PER_POST }) },
+    { title: t('fm.how1'), sub: t('fm.how1Sub') },
+    { title: t('fm.how2'), sub: t('fm.how2Sub') },
+    { title: t('fm.how3'), sub: t('fm.how3Sub', { max: MAX_SELLERS_PER_POST }) },
   ];
 
   return (
@@ -89,10 +92,10 @@ export default function FindMeLanding({ viewer, posts, mine, loadErr, onStart })
       <div className="fm-wrap">
         <section className="fm-sec">
           <div className="fm-sec-top">
-            <h2 className="fm-sec-h"><Zap size={22} className="fm-ic" /> {viewer.isSeller ? t('fm.looking') : t('fm.latestTitle')}</h2>
+            <h2 className="fm-sec-h">{viewer.isSeller ? t('fm.looking') : t('fm.latestTitle')}</h2>
             {board.length > PREVIEW_ROWS && (
               <button type="button" className="fm-link" onClick={() => setShowAll((x) => !x)}>
-                {showAll ? t('fm.showLess') : t('fm.seeAll', { n: board.length })} <ArrowRight size={16} />
+                {showAll ? t('fm.showLess') : t('fm.seeAll', { n: board.length })} <ArrowRight size={18} />
               </button>
             )}
           </div>
@@ -113,18 +116,14 @@ export default function FindMeLanding({ viewer, posts, mine, loadErr, onStart })
         )}
 
         <section className="fm-sec fm-sec-last">
-          <div className="fm-sec-top"><h2 className="fm-sec-h"><Info size={22} className="fm-ic" /> {t('fm.howTitle')}</h2></div>
+          <div className="fm-sec-top"><h2 className="fm-sec-h">{t('fm.howTitle')}</h2></div>
           <div className="fm-how">
-            {steps.map(({ Icon, title, sub }, i) => (
-              <React.Fragment key={title}>
-                {i > 0 && <ChevronRight size={20} className="fm-how-arrow" aria-hidden />}
-                <div className="fm-how-step">
-                  <i className="fm-how-n">{i + 1}</i>
-                  <span className="fm-how-ic"><Icon size={30} strokeWidth={1.7} /></span>
-                  <b>{title}</b>
-                  <span>{sub}</span>
-                </div>
-              </React.Fragment>
+            {steps.map(({ title, sub }, i) => (
+              <div key={title} className="fm-how-step">
+                <i className="fm-how-n">{i + 1}</i>
+                <b>{title}</b>
+                <span>{sub}</span>
+              </div>
             ))}
           </div>
         </section>
