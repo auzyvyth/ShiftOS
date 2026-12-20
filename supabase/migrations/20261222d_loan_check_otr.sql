@@ -1,7 +1,7 @@
 -- LOAN-OTR (owner, 2026-12-20, after trying the chat loan check: "it opens up a S70 loan check ... there's no OTR
 -- budget ... the seller can customize the amount, but always prefill based on the customer's request").
 --
--- STATUS: WRITTEN, NOT APPLIED. Apply when nobody is live (seller_live_state), with the owner's yes.
+-- STATUS: APPLIED 2026-12-20 23:59 MYT (owner said "Apply now", nobody live).
 --
 -- 1. create_find_me_post keeps BOTH budgets. A loan buyer now gives a monthly payment AND the car's on-the-road
 --    (OTR) budget (src/pages/findme/FindMeWizard.jsx, step 'otr'). Until now the function threw max_budget away

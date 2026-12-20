@@ -97,8 +97,8 @@ fields, the car's name and its OTR price, prefilled from the buyer's own OTR bud
 permintaan", else their Find me answer), else this chat's car. The seller can change both, or pick a car from stock.
 The check then runs on exactly that (`loan_check_link_create(..., p_custom => true)`), and `loan_check_link_get`
 keeps a custom price instead of re-reading the lead's car. The Find me form asks a loan buyer for the OTR budget too
-(step `otr`), saved as `max_budget` beside `max_monthly`. Migration `20261222d_loan_check_otr.sql`. Until it runs, the
-form falls back to the old call (the lead's own car).
+(step `otr`), saved as `max_budget` beside `max_monthly`. Migration `20261222d_loan_check_otr.sql`, applied 20 Dec 2026
+at 23:59 MYT.
 
 ## For HANDOVER.md and DATABASE_MAP.md
 
