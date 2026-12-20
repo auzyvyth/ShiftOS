@@ -222,6 +222,8 @@ layouts and themes. The whole page." So the look is the marketplace home's
 - Landing follows the owner's hand sketch, action first, one 760px column: a 4-word headline
   ("Minta kereta, terima tawaran.") + one short line; Kereta baharu | Kereta terpakai side by
   side; one requests table (request left, "Saya ada" right, rows split by thin lines; a buyer
-  gets "Lihat"); "How it works" = 3 full-width boxes, big red Bebas number left / right / left.
+  gets "Lihat"; on a phone a row is only the photo, the name and the year); "How it works" =
+  3 full-width boxes open on one side (1 right, 2 left, 3 right), big red Bebas number left /
+  right / left, words always left-aligned.
 - Form = one question per screen, big tap cards, a tap moves on (no Next) except free-text answers.
 

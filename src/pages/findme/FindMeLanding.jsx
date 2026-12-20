@@ -15,7 +15,8 @@ import { ShieldIcon, Thumb, photoFor, useModelPhotos } from './shared';
 //      the join sheet). A buyer, or the owner of the request, gets "Lihat" instead.
 //      The request text opens /find-me/:id (FindMeRequest.jsx).
 //   4. The buyer's own requests, same table.
-//   5. How it works: 3 full-width boxes, big number left / right / left.
+//   5. How it works: 3 full-width boxes open on one side (1 right, 2 left, 3 right), big
+//      number left / right / left, words always left-aligned.
 // Owner's rules: no tints (colour on lines and text), no badges, no pills, no picture, no
 // search box. Data: posts = list_find_me_posts, mine = the buyer's own (FindMePage.jsx).
 
@@ -27,7 +28,8 @@ function RequestTable({ posts, photos, viewer, onHaveIt }) {
     <div className="fm-table">
       {posts.map((p) => {
         const to = `/find-me/${p.id}`;
-        const line = [postYears(p), postPlace(p), postAge(p.created_at)].filter(Boolean).join(' · ');
+        const years = postYears(p);
+        const more = [postBudget(p), postPlace(p), postAge(p.created_at)].filter(Boolean).join(' · ');
         const n = Number(p.reply_count) || 0;
         const open = !p.status || p.status === 'open';
         const full = p.is_full && !p.i_replied;
@@ -36,11 +38,13 @@ function RequestTable({ posts, photos, viewer, onHaveIt }) {
           <div key={p.id} className="fm-tr">
             <Link to={to} className="fm-td-req">
               <Thumb src={photoFor(photos, p)} kind={p.body_type} />
+              {/* Phone: photo, name (brand, model, variant) and year only. Desktop adds one
+                  compact line (budget · place · time) and the answer count. */}
               <div className="fm-td-in">
                 <b>{postName(p)}</b>
-                <strong>{postBudget(p)}</strong>
-                <span>{line}</span>
-                <em className={n ? 'on' : ''}>
+                {years && <span className="fm-td-year">{years}</span>}
+                <span className="fm-td-more">{more}</span>
+                <em className={`fm-td-more${n ? ' on' : ''}`}>
                   {!open ? t(`fm.status.${p.status}`, { defaultValue: p.status }) : n ? t('fm.nAnswered', { n }) : t('fm.waitingMatch')}
                 </em>
               </div>

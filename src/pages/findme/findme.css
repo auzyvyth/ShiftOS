@@ -46,30 +46,34 @@
 .fm-table-wait { min-height: 220px; box-shadow: none; }
 .fm-tr { display: grid; grid-template-columns: minmax(0, 1fr) clamp(104px, 26%, 170px); border-top: 1px solid var(--fm-line); }
 .fm-tr:first-child { border-top: 0; }
-.fm-td-req { display: flex; align-items: center; gap: 12px; padding: 12px; min-width: 0; text-decoration: none; color: inherit; }
-.fm-td-req .fm-thumb { width: clamp(64px, 18vw, 104px); height: auto; aspect-ratio: 4 / 3; }
+.fm-td-req { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-width: 0; text-decoration: none; color: inherit; }
+.fm-td-req .fm-thumb { width: clamp(64px, 16vw, 88px); height: auto; aspect-ratio: 4 / 3; }
 .fm-td-req .fm-thumb img { object-fit: contain; }
 .fm-td-in { min-width: 0; }
-.fm-td-in b { display: block; font-size: 15.5px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
-.fm-td-in strong { display: block; font-size: 15px; font-weight: 700; margin-top: 2px; }
-.fm-td-in span { display: block; font-size: 12.5px; color: var(--fm-mut); margin-top: 2px; }
-.fm-td-in em { display: block; font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--fm-sub); margin-top: 4px; }
+.fm-td-in b { display: block; font-size: 15px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.fm-td-in span { display: block; font-size: 13px; color: var(--fm-sub); margin-top: 2px; }
+.fm-td-in em { display: block; font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--fm-sub); margin-top: 2px; }
 .fm-td-in em.on { color: #15803d; }
+/* Phone: only the photo, the name and the year. */
+@media (max-width: 600px) { .fm-td-more { display: none !important; } }
 .fm-td-act { display: flex; align-items: center; justify-content: center; padding: 10px; border-left: 1px solid var(--fm-line); }
 .fm-td-act .fm-btn { width: 100%; min-height: 44px; padding: 8px; font-size: 14.5px; }
 @media (max-width: 420px) {
   .fm-td-req { gap: 8px; padding: 10px 8px; }
-  .fm-td-in b, .fm-td-in strong { font-size: 13.5px; }
-  .fm-td-in span, .fm-td-in em { font-size: 11.5px; }
+  .fm-td-in b { font-size: 14px; }
+  .fm-td-in span { font-size: 12.5px; }
   .fm-td-act { padding: 8px 6px; }
   .fm-td-act .fm-btn { font-size: 13px; padding: 6px 4px; }
 }
 
-/* How it works (the sketch): 3 full-width boxes, the big number on the left, then the right,
-   then the left again, kept apart from the words. */
+/* How it works (the sketch): 3 full-width boxes, each open on one side (1 right, 2 left,
+   3 right), the big number on the left, then the right, then the left. The words are always
+   left-aligned so the three read as one clean column. */
 .fm-how { display: grid; gap: 12px; margin-top: 16px; }
-.fm-how-step { display: flex; align-items: center; gap: 18px; padding: 16px 18px; background: #fff; border: 1.5px solid var(--fm-line); border-radius: 14px; box-shadow: var(--fm-shadow); }
-.fm-how-step.flip { flex-direction: row-reverse; text-align: right; }
+.fm-how-step { display: flex; align-items: center; gap: 18px; padding: 16px 18px; background: #fff; border: 1.5px solid var(--fm-line); }
+.fm-how-step:nth-child(odd) { border-right: 0; border-radius: 14px 0 0 14px; padding-right: 0; }
+.fm-how-step.flip { flex-direction: row-reverse; border-left: 0; border-radius: 0 14px 14px 0; padding-left: 0; }
+.fm-how-step > div { flex: 1; min-width: 0; text-align: left; }
 .fm-how-n { flex: none; width: 56px; text-align: center; font: italic 400 64px/.85 var(--fm-head); color: var(--fm-red); }
 .fm-how-step b { display: block; font-size: 16px; font-weight: 600; line-height: 1.25; color: var(--fm-ink); }
 .fm-how-step span { display: block; font-size: 13.5px; color: var(--fm-sub); line-height: 1.4; margin-top: 4px; }
