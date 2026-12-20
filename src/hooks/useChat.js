@@ -46,12 +46,14 @@ export function useChatThread(threadId, role) {
   const load = useCallback(async () => {
     if (!threadId) { setMessages([]); return; }
     setLoading(true);
-    const { data, error: err } = await supabase
-      .from('chat_messages')
-      .select('id, thread_id, sender_role, sender_id, body, body_ai, has_sensitive, created_at, delivered_at, read_at, listing_id')
-      .eq('thread_id', threadId)
-      .order('created_at', { ascending: true })
-      .limit(500);
+    // CHAT-PHOTOS: image_paths arrives with migration 20261222a_chat_photos.
+    // Until that runs the column does not exist and asking for it fails the
+    // whole read (42703), so fall back to the old list rather than empty the chat.
+    const cols = 'id, thread_id, sender_role, sender_id, body, body_ai, has_sensitive, created_at, delivered_at, read_at, listing_id';
+    const read = (list) => supabase.from('chat_messages').select(list)
+      .eq('thread_id', threadId).order('created_at', { ascending: true }).limit(500);
+    let { data, error: err } = await read(`${cols}, image_paths`);
+    if (err && (err.code === '42703' || /image_paths/.test(err.message || ''))) ({ data, error: err } = await read(cols));
     if (err) { console.error('useChatThread load:', err); setError(err.message); setLoading(false); return; }
     const rows = data || [];
     if (rows.some(m => m.listing_id)) {

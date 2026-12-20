@@ -223,3 +223,6 @@ tables are drawn in `docs/ARCHITECTURE.md`. Start at `docs/HANDOVER.md` if you a
 ## Storage buckets
 
 `car-images` (public), `avatars` (public), `kyc-docs` (private), `car-docs` (private).
+
+Queued on staging, created when their migrations run: `find-me-photos` (migration `20261221d`) and `chat-images`
+(private, migration `20261222a`). Move them into the line above once applied.

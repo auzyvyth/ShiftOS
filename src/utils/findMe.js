@@ -56,8 +56,12 @@ export function postTags(p) {
 export const postPlace = (p) => p.state || i18n.t('fm.anywhere');
 
 export function postAge(iso) {
-  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
-  if (days < 1) return i18n.t('fm.today');
+  const ms = Date.now() - new Date(iso).getTime();
+  const days = Math.floor(ms / 86400000);
+  if (days < 1) {
+    const hours = Math.floor(ms / 3600000);
+    return hours < 1 ? i18n.t('fm.justNow') : i18n.t('fm.hoursAgo', { n: hours });
+  }
   if (days === 1) return i18n.t('fm.yesterday');
   return i18n.t('fm.daysAgo', { n: days });
 }
@@ -71,7 +75,8 @@ export function postDaysLeft(iso) {
 // never translated) -> what the person reads: fm.err.<code>.
 const ERROR_CODES = ['sign_in_required', 'buyers_only', 'invalid_brand', 'invalid_model', 'invalid_year', 'invalid_budget',
   'note_too_long', 'too_many_open_posts', 'rate_limited', 'not_a_seller', 'seller_under_review', 'post_closed', 'own_post',
-  'invalid_message', 'post_full', 'daily_limit', 'consent_required', 'invalid_monthly', 'invalid_condition', 'invalid_choice'];
+  'invalid_message', 'post_full', 'daily_limit', 'consent_required', 'invalid_monthly', 'invalid_condition', 'invalid_choice',
+  'invalid_photo'];
 
 export function findMeError(err) {
   const msg = String(err?.message || err || '');

@@ -1,129 +1,141 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, ArrowRight, Lock } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { postName, postYears, postBudget, postPlace, postAge, MAX_SELLERS_PER_POST } from '../../utils/findMe';
-import { CarDrawing, ShieldIcon, Thumb, photoFor, useModelPhotos } from './shared';
+import { ShieldIcon, Thumb, photoFor, useModelPhotos } from './shared';
 
-// /find-me landing (FINDME-4, owner's own design, 2026-12-20). Top to bottom:
-//   hero (badge, car picture, headline) -> two choice cards that START the form
-//   (onStart('new' | 'used') opens FindMeWizard.jsx) -> privacy box -> the buyer's own
-//   requests -> how it works -> latest requests (list_find_me_posts) -> brand strip.
-// A seller sees the latest requests straight under the hero: answering is their job here.
-// Rows open /find-me/:id (FindMeRequest.jsx), where a seller's "Saya ada" lives.
+// /find-me landing (FINDME-4). Layout = the owner's hand sketch (2026-12-20), look = the
+// marketplace home (src/components/marketplace/home.css). Action first, top to bottom:
+//   1. Headline, 4 words ("Namakan kereta, penjual datang.") + one short line.
+//   2. Two buttons side by side: Kereta baharu | Kereta terpakai -> onStart('new' | 'used')
+//      opens the form (FindMeWizard.jsx, via FindMePage.jsx).
+//   3. Buyer requests in two sections, new cars then used cars. Each request is its own card,
+//      apart from the next one; "Saya ada" is a plain underlined link on the right ->
+//      onHaveIt(post) (FindMePage.jsx: a seller gets the reply sheet, anyone else the join
+//      sheet). A buyer, or the owner of the request, gets "Lihat" instead. The card opens
+//      /find-me/:id (FindMeRequest.jsx).
+//   4. The buyer's own requests, same cards.
+// Words (owner, 20 Dec): the buyer NAMES a car and sellers who have it come to them. Never
+// "pilih kereta": there are no cars to choose from here.
+//   5. How it works: 3 full-width boxes open on one side (1 right, 2 left, 3 right), big
+//      number left / right / left, words always left-aligned.
+// Owner's rules: no tints (colour on lines and text), no badges, no pills, no picture, no
+// search box. Data: posts = list_find_me_posts, mine = the buyer's own (FindMePage.jsx).
 
-// The hero picture: a model photo Drevo already shows on /new-cars. Swap it here.
-// Owner's reference image is NOT used until he confirms Drevo has the right to it.
-export const HERO_IMAGE = 'https://lemdkdizdlcirhbzqlos.supabase.co/storage/v1/object/public/car-images/d34d145d-ccd1-4a07-b14b-43db42a20a56/new-car-models/1796743602109-gde8t8m9d4w-fit2.webp';
+const PREVIEW_ROWS = 3; // per section; "Lihat semua" opens the rest
 
-const PREVIEW_ROWS = 3;
-
-function RequestRow({ post, photos, to }) {
+function RequestTable({ posts, photos, viewer, onHaveIt }) {
   const { t } = useTranslation();
-  const years = postYears(post);
-  const line = [years, postPlace(post)].filter(Boolean).join(' · ');
-  const n = Number(post.reply_count) || 0;
-  const closed = post.status && post.status !== 'open';
   return (
-    <Link to={to} className="fm-row">
-      <Thumb src={photoFor(photos, post)} kind={post.body_type} />
-      <div className="fm-row-main">
-        <b>{postName(post)}</b>
-        {line && <span>{line}</span>}
-        <strong>{postBudget(post)}</strong>
-        <span>{t('fm.requestedAgo', { when: postAge(post.created_at) })}</span>
-      </div>
-      {closed
-        ? <span className="fm-pill grey">{t(`fm.status.${post.status}`, { defaultValue: post.status })}</span>
-        : <span className={`fm-pill${n ? '' : ' grey'}`}>{n ? t('fm.nAnswered', { n }) : t('fm.noAnswerYet')}</span>}
-    </Link>
+    <div className="fm-list">
+      {posts.map((p) => {
+        const to = `/find-me/${p.id}`;
+        const years = postYears(p);
+        const more = [postBudget(p), postPlace(p), postAge(p.created_at)].filter(Boolean).join(' · ');
+        const n = Number(p.reply_count) || 0;
+        const open = !p.status || p.status === 'open';
+        const full = p.is_full && !p.i_replied;
+        const canHave = open && !p.is_mine && !viewer.isBuyer && !full;
+        return (
+          <div key={p.id} className="fm-tr">
+            <Link to={to} className="fm-td-req">
+              <Thumb src={photoFor(photos, p)} kind={p.body_type} />
+              {/* Phone: photo, name (brand, model, variant) and year only. Desktop adds one
+                  compact line (budget · place · time) and the answer count. */}
+              <div className="fm-td-in">
+                <b>{postName(p)}</b>
+                {years && <span className="fm-td-year">{years}</span>}
+                <span className="fm-td-more">{more}</span>
+                <em className={`fm-td-more${n ? ' on' : ''}`}>
+                  {!open ? t(`fm.status.${p.status}`, { defaultValue: p.status }) : n ? t('fm.nAnswered', { n }) : t('fm.waitingMatch')}
+                </em>
+              </div>
+            </Link>
+            <div className="fm-td-act">
+              {canHave
+                ? <button type="button" className="fm-act" onClick={() => onHaveIt(p)}>{p.i_replied ? t('fm.openChat') : t('fm.haveIt')}</button>
+                : <Link to={to} className="fm-act">{full ? t('fm.full') : t('fm.viewRequest')}</Link>}
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
-export default function FindMeLanding({ viewer, posts, mine, loadErr, onStart }) {
+// One section per kind: "Permintaan kereta baharu" then "Permintaan kereta terpakai".
+// Posts made before the new/used question (condition null) sit with the used ones.
+function RequestSection({ kind, posts, loadErr, photos, viewer, onHaveIt }) {
   const { t } = useTranslation();
-  const photos = useModelPhotos();
   const [showAll, setShowAll] = useState(false);
-  const board = posts || [];
-  const shown = showAll ? board : board.slice(0, PREVIEW_ROWS);
-
-  const latest = (
+  const all = (posts || []).filter((p) => (kind === 'new' ? p.condition === 'new' : p.condition !== 'new'));
+  const shown = showAll ? all : all.slice(0, PREVIEW_ROWS);
+  return (
     <section className="fm-sec">
-      <div className="fm-panel">
-        <div className="fm-panel-h">
-          <h2>{viewer.isSeller ? t('fm.looking') : t('fm.latestTitle')}</h2>
-          {board.length > PREVIEW_ROWS && (
-            <button type="button" className="fm-link" onClick={() => setShowAll((x) => !x)}>
-              {showAll ? t('fm.showLess') : t('fm.seeAll', { n: board.length })} <ArrowRight size={14} />
-            </button>
-          )}
-        </div>
-        {posts === null ? (
-          [1, 2].map((i) => <div key={i} style={{ height: 72, borderRadius: 10, background: '#f3f4f6', margin: '8px 0' }} />)
-        ) : board.length === 0 ? (
-          <p style={{ margin: '4px 0', fontSize: 14, color: '#4b5563', lineHeight: 1.5 }}>{loadErr || t('fm.noPostsV2')}</p>
-        ) : (
-          shown.map((p) => <RequestRow key={p.id} post={p} photos={photos} to={`/find-me/${p.id}`} />)
+      <div className="fm-sec-top">
+        <h2 className="fm-sec-h">{kind === 'new' ? t('fm.latestNew') : t('fm.latestUsed')}</h2>
+        {all.length > PREVIEW_ROWS && (
+          <button type="button" className="fm-link" onClick={() => setShowAll((x) => !x)}>
+            {showAll ? t('fm.showLess') : t('fm.seeAll', { n: all.length })} <ArrowRight size={18} />
+          </button>
         )}
       </div>
+      {posts === null ? (
+        <div className="fm-list"><div className="fm-tr fm-tr-wait" /><div className="fm-tr fm-tr-wait" /></div>
+      ) : all.length === 0 ? (
+        <p className="fm-empty">{loadErr || (posts.length ? t('fm.noPostsKind') : t('fm.noPostsV2'))}</p>
+      ) : (
+        <RequestTable posts={shown} photos={photos} viewer={viewer} onHaveIt={onHaveIt} />
+      )}
     </section>
   );
+}
+
+export default function FindMeLanding({ viewer, posts, mine, loadErr, onStart, onHaveIt }) {
+  const { t } = useTranslation();
+  const photos = useModelPhotos();
+  const steps = [
+    { title: t('fm.how1'), sub: t('fm.how1Sub') },
+    { title: t('fm.how2'), sub: t('fm.how2Sub') },
+    { title: t('fm.how3'), sub: t('fm.how3Sub', { max: MAX_SELLERS_PER_POST }) },
+  ];
 
   return (
-    <div className="fm">
-      <section className="fm-hero">
-        <img className="fm-hero-car" src={HERO_IMAGE} alt="" />
-        <div className="fm-wrap fm-hero-in">
-          <span className="fm-badge"><ShieldIcon size={14} /> {t('fm.badge')}</span>
-          <p className="fm-eyebrow">{t('fm.heroEyebrow')}</p>
+    <div className="fm fm-land">
+      <div className="fm-wrap fm-page">
+        <section className="fm-hero">
           <h1 className="fm-h fm-title">{t('fm.heroA')} <b>{t('fm.heroB')}</b></h1>
           <p className="fm-lead">{t('fm.heroBody')}</p>
           <div className="fm-choices">
-            <button type="button" className="fm-choice" onClick={() => onStart('new')}>
-              <CarDrawing kind="sedan" color="#dc2626" size={54} />
-              <span><b>{t('fm.cardNew')}</b><small>{t('fm.cardNewSub')}</small></span>
-              <ChevronRight size={18} className="fm-chev" />
-            </button>
-            <button type="button" className="fm-choice" onClick={() => onStart('used')}>
-              <CarDrawing kind="sedan" color="#374151" size={54} />
-              <span><b>{t('fm.cardUsed')}</b><small>{t('fm.cardUsedSub')}</small></span>
-              <ChevronRight size={18} className="fm-chev" />
-            </button>
+            <button type="button" className="fm-choice red" onClick={() => onStart('new')}>{t('fm.cardNew')}</button>
+            <button type="button" className="fm-choice" onClick={() => onStart('used')}>{t('fm.cardUsed')}</button>
           </div>
-          <div className="fm-priv">
-            <ShieldIcon size={28} />
-            <div style={{ flex: 1, minWidth: 0 }}><b>{t('fm.privTitle')}</b><span>{t('fm.privBody')}</span></div>
-            <Lock size={22} color="#166534" style={{ flexShrink: 0 }} />
-          </div>
-        </div>
-      </section>
+          <p className="fm-free"><ShieldIcon size={15} grey /> {t('fm.free')}</p>
+        </section>
 
-      <div className="fm-wrap">
-        {viewer.isSeller && latest}
+        {['new', 'used'].map((kind) => (
+          <RequestSection key={kind} kind={kind} posts={posts} loadErr={loadErr} photos={photos} viewer={viewer} onHaveIt={onHaveIt} />
+        ))}
 
         {mine.length > 0 && (
           <section className="fm-sec">
-            <div className="fm-panel">
-              <div className="fm-panel-h"><h2>{t('fm.myRequests')}</h2></div>
-              {mine.map((p) => <RequestRow key={p.id} post={p} photos={photos} to={`/find-me/${p.id}`} />)}
-            </div>
+            <div className="fm-sec-top"><h2 className="fm-sec-h">{t('fm.myRequests')}</h2></div>
+            <RequestTable posts={mine} photos={photos} viewer={viewer} onHaveIt={onHaveIt} />
           </section>
         )}
 
-        <section className="fm-sec">
-          <h2 className="fm-h fm-sec-h">{t('fm.howTitle')}</h2>
+        <section className="fm-sec fm-sec-last">
+          <div className="fm-sec-top"><h2 className="fm-sec-h">{t('fm.howTitle')}</h2></div>
           <div className="fm-how">
-            <div><i>1</i><b>{t('fm.how1')}</b><span>{t('fm.how1Sub')}</span></div>
-            <div><i>2</i><b>{t('fm.how2')}</b><span>{t('fm.how2Sub')}</span></div>
-            <div><i>3</i><b>{t('fm.how3')}</b><span>{t('fm.how3Sub', { max: MAX_SELLERS_PER_POST })}</span></div>
+            {steps.map(({ title, sub }, i) => (
+              <div key={title} className={`fm-how-step${i % 2 ? ' flip' : ''}`}>
+                <i className="fm-how-n">{i + 1}</i>
+                <div><b>{title}</b><span>{sub}</span></div>
+              </div>
+            ))}
           </div>
         </section>
-
-        {!viewer.isSeller && latest}
-      </div>
-
-      <div className="fm-strip">
-        <div className="fm-wrap"><ShieldIcon size={26} /><p>{t('fm.stripText')}</p><em>Drevo</em></div>
       </div>
     </div>
   );
