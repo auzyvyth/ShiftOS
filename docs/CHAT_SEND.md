@@ -126,7 +126,7 @@ How it is built:
 - No money moves in the app. "Saya mahu tempah" only tells the seller; the seller taps "Deposit diterima" after
   taking the deposit outside. The buyer's card says to pay only into the seller's company account and keep the receipt.
 - The documents card does not ask the buyer to upload anything; it says the seller will explain how to hand them over.
-- Until 20261223c is applied, `useChatFlows` reports not ready and no flow button draws.
+- Applied 21 Dec, 12:47 AM MYT. Before that, `useChatFlows` reports not ready and no flow button draws.
 
 ## For HANDOVER.md and DATABASE_MAP.md
 
