@@ -17,6 +17,7 @@ the chat notes and not checked against code.
 - New-car console: Hyundai photo cut-outs (Tucson, Santa Fe, Stargazer, Staria, IONIQ 5 N, IONIQ 6 N) and colour name fixes. *(not in git)*
 - Weekly reminders set up for the running plates paste and a lead check. *(not in git)*
 - Started this work log and the rule in `CLAUDE.md` that keeps it current.
+- Read-only health check of the code and database; nothing changed, migrated or dropped. Added `docs/HANDOVER.md` (start here for a human developer), `docs/DATABASE_MAP.md` (every table by feature, with status), `docs/HEALTH_CHECK.md` (problems ranked, worst first), header comments on the ten largest files, a warning at the top of `README.md`, and the handover-ready rule in `CLAUDE.md`. (PR pending)
 
 ## 19 Dec 2026
 - Public account deletion page, `/delete-account`, for the Play Store listing. (#694)

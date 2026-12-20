@@ -1,3 +1,13 @@
+/*
+ * SalesmanLite.jsx — the free seller panel (route /salesman-lite/:tab): list cars, see leads, share the
+ * mini page. Premium features show as upgrade cards.
+ * Reads/writes: leads, lead_activities, appointments, car_listings, whatsapp_enquiries, deal_products,
+ *   dealer_products, salesman_notifications, profiles.
+ * DB functions: update_listing_status, get_salesman_analytics, get_salesman_minipage_stats,
+ *   get_my_locked_listings, apply_my_premium_lapse (cars over the Lite cap), restore_my_account.
+ * Server: /api/booking; edge functions send-telegram, delete-account. Renders CarForm.
+ * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
+ */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLeadParam } from "../hooks/useLeadParam";
 import { usePosterParam } from "../hooks/usePosterParam";

@@ -1,3 +1,13 @@
+/*
+ * CarDetailPage.jsx — the public page for one car (routes /showroom/:slug on the marketplace and
+ * /cars/:slug on a dealer site). Buyers see it, so it reads only public data: the view
+ * public_car_listings, seller_public_stats, profiles (public fields), dealer_products; writes
+ * analytics_events. DB functions: get_salesman_by_id, get_dealer_profile_by_id, compute_market_avg,
+ * get_agent_reply_time, open_enquiry_ref.
+ * Contact buttons go through the server so the seller's number never reaches the browser:
+ * /api/wa, /api/call-number, /api/enquiry, /api/booking (leads land in the leads table).
+ * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
+ */
 import React, { useState, useEffect, useRef } from "react";
 import { useModalHistory } from '../hooks/useModalHistory';
 import { Helmet } from "react-helmet";
