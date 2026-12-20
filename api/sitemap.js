@@ -10,6 +10,7 @@ export const config = { runtime: "edge" };
 
 import { REVIEWED_ISO as SALESMEN_REVIEWED } from "../src/config/salesmanLandingCopy.js";
 import { OWNER_TEST_SLUGS } from "../src/utils/newsFunnel.js";
+import { buildDirectory, hubPaths as advisorHubPaths, hubLastmod as advisorHubLastmod, profilePriority } from "../src/utils/advisorHubs.js";
 import { ROOT_DOMAIN, storefrontSubdomain } from "../src/config/site.js";
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 // Read the public_car_listings VIEW (granted to anon) with the anon key — the
@@ -87,7 +88,7 @@ function buildSitemap(baseUrl, staticRoutes, cars, isSubdomain, agents = []) {
   const agentUrls = isSubdomain
     ? ""
     : agents
-        .map(({ slug, lastmod }) => {
+        .map(({ slug, lastmod, priority }) => {
           const mod = lastmod
             ? new Date(lastmod).toISOString().split("T")[0]
             : today;
@@ -96,7 +97,7 @@ function buildSitemap(baseUrl, staticRoutes, cars, isSubdomain, agents = []) {
     <loc>${xmlEscape(baseUrl + "/s/" + slug)}</loc>
     <lastmod>${mod}</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <priority>${priority || "0.7"}</priority>
   </url>`;
         })
         .join("");
@@ -270,13 +271,27 @@ export default async function handler(req) {
   } catch (_) {}
 
   // Salesman mini-pages — root domain only.
+  // SEO-HUBS: get_advisor_directory (migration 20261221d) gives each page its tier (Premium 0.8,
+  // Lite 0.6), a lastmod that includes profile edits, and the /sales-advisors hubs (only places
+  // with an active advisor). Until that migration runs it returns nothing, and the old
+  // get_public_agent_slugs list is used exactly as before (no hubs).
   let agents = [];
   if (!subdomain) {
+    let dirRows = [];
     try {
-      agents = await fetchJson(
-        `${SUPABASE_URL}/rest/v1/rpc/get_public_agent_slugs`,
-      );
+      dirRows = await fetchJson(`${SUPABASE_URL}/rest/v1/rpc/get_advisor_directory`);
     } catch (_) {}
+    const dir = buildDirectory(dirRows, { exclude: OWNER_TEST_SLUGS });
+    if (dir.advisors.length) {
+      agents = dir.advisors.map((a) => ({ slug: a.slug, lastmod: a.lastmod, priority: profilePriority(a) }));
+      for (const path of advisorHubPaths(dir)) staticRoutes.push({ path, changefreq: "daily", priority: path.split("/").length > 4 ? "0.6" : "0.7", lastmod: advisorHubLastmod(dir, path) });
+    } else {
+      try {
+        agents = await fetchJson(
+          `${SUPABASE_URL}/rest/v1/rpc/get_public_agent_slugs`,
+        );
+      } catch (_) {}
+    }
   }
   // Owner test accounts and empty slugs never go in the sitemap (same list as newsFunnel.js).
   agents = agents.filter((a) => a.slug && !OWNER_TEST_SLUGS.includes(String(a.slug).toLowerCase()));
