@@ -10,6 +10,7 @@ import { supabase } from '../../../supabaseClient';
 import { giftLabel } from '../../offers/offerIcons';
 import { untilLabel } from '../../../utils/pageSite';
 import { C, rm, viewingLabel, shortDate } from './chatKinds';
+import { FlowFooter, ReplyCard, LoanDoneNote } from './ChatFlows';
 
 const card = (border = C.line, width = 1) => ({
   width: 280, maxWidth: '100%', boxSizing: 'border-box', borderRadius: C.radius, background: C.white,
@@ -29,7 +30,7 @@ const row = { display: 'flex', justifyContent: 'space-between', gap: 10, fontSiz
 
 // The loan check link. The path is on drevo.my only (the database refuses any other shape), so it opens in place.
 // The seller also sees where the buyer got to, read from loan_checks for this thread's lead (seller's own row, RLS).
-function LoanCheckCard({ msg, role, leadId }) {
+function LoanCheckCard({ msg, role, leadId, ctx }) {
   const { t } = useTranslation();
   const p = msg.payload || {};
   return (
@@ -40,13 +41,16 @@ function LoanCheckCard({ msg, role, leadId }) {
         <p style={{ margin: '6px 0 0', fontSize: 12.5, color: '#f4f4f5', lineHeight: 1.45 }}>{t('chatSend.loanCard.sub')}</p>
         {p.car && <p style={{ margin: '6px 0 0', fontSize: 12, color: '#f4f4f5' }}>{[p.car, Number(p.price) > 0 ? `OTR ${rm(p.price)}` : null].filter(Boolean).join(' · ')}</p>}
       </div>
-      {role === 'buyer' ? (
+      {role === 'buyer' && ctx?.loan?.done ? (
+        <LoanDoneNote />
+      ) : role === 'buyer' ? (
         <a href={p.path} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 46, margin: '0 12px 12px', borderRadius: 10, background: C.white, color: C.ink, fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
           {t('chatSend.loanCard.start')}
         </a>
       ) : (
         <LoanCheckStatus leadId={leadId} />
       )}
+      <FlowFooter msg={msg} ctx={ctx} dark />
     </div>
   );
 }
@@ -87,7 +91,7 @@ function LoanCheckStatus({ leadId }) {
   );
 }
 
-function QuoteCard({ msg, role }) {
+function QuoteCard({ msg, role, ctx }) {
   const { t } = useTranslation();
   const p = msg.payload || {};
   const until = new Date(new Date(msg.created_at).getTime() + 30 * 86400000).toISOString().slice(0, 10);
@@ -115,6 +119,7 @@ function QuoteCard({ msg, role }) {
           {t('chatSend.quoteCard.open')}
         </a>
       )}
+      <FlowFooter msg={msg} ctx={ctx} />
     </div>
   );
 }
@@ -134,7 +139,7 @@ function QuoteOpened({ id }) {
   return <p style={{ margin: '8px 0 0', fontSize: 12, fontWeight: 600, color: n > 0 ? C.green : C.muted }}>{n > 0 ? t('chatSend.quoteCard.opened', { count: n }) : t('chatSend.quoteCard.notOpened')}</p>;
 }
 
-function BrandDealCard({ msg }) {
+function BrandDealCard({ msg, ctx }) {
   const { t, i18n } = useTranslation();
   const lang = String(i18n.language || 'ms').startsWith('en') ? 'en' : 'ms';
   const p = msg.payload || {};
@@ -150,13 +155,14 @@ function BrandDealCard({ msg }) {
         </div>
       )}
       {p.text && <p style={{ margin: '8px 0 0', fontSize: 12.5, color: C.sub, lineHeight: 1.45 }}>{p.text}</p>}
+      <FlowFooter msg={msg} ctx={ctx} />
     </div>
   );
 }
 
 // ---- Buyer -> seller ---------------------------------------------------------------------------------------------
 
-function TradeInCard({ msg }) {
+function TradeInCard({ msg, ctx }) {
   const { t } = useTranslation();
   const p = msg.payload || {};
   const chips = [
@@ -170,6 +176,7 @@ function TradeInCard({ msg }) {
       <p style={title}>{[p.year, p.model].filter(Boolean).join(' ')}</p>
       {chips.length > 0 && <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>{chips.map((c) => <span key={c} style={chip}>{c}</span>)}</div>}
       {/* PHOTOS (Build 2): trade-in photos are sent as photo messages right after this card. */}
+      <FlowFooter msg={msg} ctx={ctx} />
     </div>
   );
 }
@@ -211,7 +218,7 @@ function ViewingReplyCard({ msg, viewing }) {
   );
 }
 
-function QuoteRequestCard({ msg, role, onSendQuote }) {
+function QuoteRequestCard({ msg, role, onSendQuote, ctx }) {
   const { t } = useTranslation();
   const p = msg.payload || {};
   return (
@@ -219,14 +226,15 @@ function QuoteRequestCard({ msg, role, onSendQuote }) {
       <p style={label(C.redDark)}>{t('chatSend.askQuoteCard.label')}</p>
       <p style={{ ...title, fontSize: 14 }}>{t('chatSend.askQuoteCard.title')}</p>
       {p.note && <p style={{ margin: '6px 0 0', fontSize: 12.5, color: C.sub, lineHeight: 1.45 }}>{p.note}</p>}
-      {role === 'seller' && onSendQuote && (
+      {role === 'seller' && onSendQuote && !ctx?.sentAfter?.(msg, 'quote', 'seller') && (
         <button type="button" onClick={onSendQuote} style={{ ...outlineBtn(), width: '100%', marginTop: 10 }}>{t('chatSend.askQuoteCard.send')}</button>
       )}
+      <FlowFooter msg={msg} ctx={ctx} />
     </div>
   );
 }
 
-function RequestUpdateCard({ msg }) {
+function RequestUpdateCard({ msg, ctx }) {
   const { t } = useTranslation();
   const p = msg.payload || {};
   const lines = [
@@ -241,20 +249,23 @@ function RequestUpdateCard({ msg }) {
       <div style={{ marginTop: 4 }}>
         {lines.map(([k, v]) => <div key={k} style={row}><span style={{ color: C.sub }}>{k}</span><span style={{ fontWeight: 600 }}>{v}</span></div>)}
       </div>
+      <FlowFooter msg={msg} ctx={ctx} />
     </div>
   );
 }
 
-// The one entry ChatThread uses. `ctx` = { role, mine, leadId, answers, byId, onAccept, onOther, onSendQuote, busy }.
+// The one entry ChatThread uses. `ctx` = { role, mine, leadId, answers, byId, onAccept, onOther, onSendQuote, busy,
+//   CHAT-FLOWS: flowsReady, replies, loan, sentAfter, onReply, onOpen, onAsk } (see ChatFlows.jsx).
 export default function ChatCard({ msg, ctx }) {
   const { role, mine } = ctx;
   switch (msg.kind) {
-    case 'loan_check': return <LoanCheckCard msg={msg} role={role} leadId={ctx.leadId} />;
-    case 'quote': return <QuoteCard msg={msg} role={role} />;
-    case 'brand_deal': return <BrandDealCard msg={msg} />;
-    case 'trade_in': return <TradeInCard msg={msg} />;
-    case 'quote_request': return <QuoteRequestCard msg={msg} role={role} onSendQuote={ctx.onSendQuote} />;
-    case 'request_update': return <RequestUpdateCard msg={msg} />;
+    case 'loan_check': return <LoanCheckCard msg={msg} role={role} leadId={ctx.leadId} ctx={ctx} />;
+    case 'quote': return <QuoteCard msg={msg} role={role} ctx={ctx} />;
+    case 'brand_deal': return <BrandDealCard msg={msg} ctx={ctx} />;
+    case 'trade_in': return <TradeInCard msg={msg} ctx={ctx} />;
+    case 'quote_request': return <QuoteRequestCard msg={msg} role={role} onSendQuote={ctx.onSendQuote} ctx={ctx} />;
+    case 'request_update': return <RequestUpdateCard msg={msg} ctx={ctx} />;
+    case 'card_reply': return <ReplyCard msg={msg} ctx={ctx} />;
     case 'viewing': return (
       <ViewingCard msg={msg} mine={mine} answer={ctx.answers?.[msg.id]} busy={ctx.busy}
         onAccept={msg.pending || !ctx.onAccept ? null : () => ctx.onAccept(msg)} onOther={msg.pending || !ctx.onOther ? null : () => ctx.onOther(msg)} />

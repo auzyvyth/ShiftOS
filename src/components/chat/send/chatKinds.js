@@ -17,10 +17,10 @@
 // Words: i18n key `chatSend.*` (ms and en). Formal Malay, no short forms (docs/VOICE.md).
 // Look (owner, 2026-12-20): white fills, colour only on borders, no tints, no pill shapes (radius 12 or less).
 
-export const KINDS = ['loan_check', 'quote', 'brand_deal', 'trade_in', 'quote_request', 'request_update', 'viewing', 'viewing_reply'];
+export const KINDS = ['loan_check', 'quote', 'brand_deal', 'trade_in', 'quote_request', 'request_update', 'viewing', 'viewing_reply', 'card_reply'];
 export const SELLER_KINDS = ['loan_check', 'quote', 'brand_deal'];
 export const BUYER_KINDS = ['trade_in', 'quote_request', 'request_update'];
-export const BOTH_KINDS = ['viewing', 'viewing_reply'];
+export const BOTH_KINDS = ['viewing', 'viewing_reply', 'card_reply'];
 
 export const isCard = (m) => !!m && !!m.kind && m.kind !== 'text' && KINDS.includes(m.kind) && !!m.payload;
 
@@ -84,6 +84,7 @@ export function cardSummary(kind, p = {}) {
     case 'request_update': return 'Kemas kini permintaan';
     case 'viewing': return `Cadangan masa melihat kereta: ${viewingLabel(p.at, 'ms')}`;
     case 'viewing_reply': return p.answer === 'accept' ? 'Masa melihat kereta diterima' : 'Meminta masa lain untuk melihat kereta';
+    case 'card_reply': return replySummary(p);
     default: return '';
   }
 }
@@ -113,4 +114,41 @@ export function viewingAnswers(messages) {
   const out = {};
   for (const m of messages || []) if (m.kind === 'viewing_reply' && m.payload?.to) out[m.payload.to] = m.payload.answer;
   return out;
+}
+
+// ---- CHAT-FLOWS (owner 2026-12-21, "make each widget ... like a flow") -------------------------------------------
+// A 'card_reply' answers one card (or car) that the other side sent: payload { to: <message id>, act, ...figures }.
+// Which side may use which act, and on what, is checked again by chat_message_kind_ok (migration 20261223a):
+//   buyer:  quote_accept, quote_counter {price}, book (after quote_accept), deal_interest {model}, want_loan {car}, trade_ok
+//   seller: deposit_ok (on book), trade_range {min, max} (on trade_in), docs {items} (on loan_check)
+// Each act also lands on the CRM lead (chat_card_to_crm): accept / counter -> negotiating, deposit_ok -> deposit_taken.
+export const REPLY_ACTS = ['quote_accept', 'quote_counter', 'book', 'deposit_ok', 'deal_interest', 'want_loan', 'trade_range', 'trade_ok', 'docs'];
+export const DOC_ITEMS = ['ic', 'licence', 'payslip', 'bank_statement', 'epf', 'business'];
+
+export function replySummary(p = {}) {
+  switch (p.act) {
+    case 'quote_accept': return 'Sebut harga diterima';
+    case 'quote_counter': return `Tawaran pembeli: ${rm(p.price)}`;
+    case 'book': return 'Pembeli mahu menempah kereta';
+    case 'deposit_ok': return 'Deposit disahkan oleh penjual';
+    case 'deal_interest': return `Berminat dengan tawaran${p.model ? `: ${p.model}` : ''}`;
+    case 'want_loan': return `Minta semakan loan${p.car ? `: ${p.car}` : ''}`;
+    case 'trade_range': return `Anggaran trade-in: ${rm(p.min)} hingga ${rm(p.max)}`;
+    case 'trade_ok': return 'Setuju dengan anggaran trade-in';
+    case 'docs': return 'Dokumen untuk loan';
+    default: return '';
+  }
+}
+
+// The answers in a thread, by "<card id>:<act>", so a card can show what happened to it and drop its buttons.
+export function replyIndex(messages) {
+  const out = new Map();
+  for (const m of messages || []) if (m.kind === 'card_reply' && m.payload?.to) out.set(`${m.payload.to}:${m.payload.act}`, m);
+  return out;
+}
+
+// Did `role` send a message of `kind` after `msg`? (A quote request is answered once a quote follows it, and so on.)
+export function sentAfter(messages, msg, kind, role) {
+  const at = Date.parse(msg?.created_at || 0) || 0;
+  return (messages || []).some((m) => m.kind === kind && m.sender_role === role && (Date.parse(m.created_at || 0) || 0) > at);
 }

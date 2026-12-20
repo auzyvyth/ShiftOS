@@ -75,9 +75,12 @@ export function LoanCheckForm({ ctx, onSend }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const [label, setLabel] = useState(ctx.carLabel || ctx.pinLabel || '');
-  const [price, setPrice] = useState(ctx.buyerOtr ? String(ctx.buyerOtr) : ctx.carPrice ? String(Math.round(ctx.carPrice)) : '');
-  const [from, setFrom] = useState(ctx.buyerOtr ? 'buyer' : ctx.carPrice ? 'car' : null);
+  // CHAT-FLOWS: a card's button can open this form for one car (the buyer's "Semak loan" on a car from stock):
+  // ctx.prefill = { car, price } then wins over the buyer's budget and the thread's car.
+  const pre = ctx.prefill || {};
+  const [label, setLabel] = useState(pre.car || ctx.carLabel || ctx.pinLabel || '');
+  const [price, setPrice] = useState(Number(pre.price) > 0 ? String(Math.round(pre.price)) : ctx.buyerOtr ? String(ctx.buyerOtr) : ctx.carPrice ? String(Math.round(ctx.carPrice)) : '');
+  const [from, setFrom] = useState(Number(pre.price) > 0 ? 'car' : ctx.buyerOtr ? 'buyer' : ctx.carPrice ? 'car' : null);
   const [picking, setPicking] = useState(false);
   const cars = useSendableCars(ctx.threadId, ctx.listingId);
   // The thread facts can land after the sheet opens: fill only what is still empty.
@@ -163,6 +166,11 @@ export function QuoteForm({ ctx, onSend }) {
   const cars = useSendableCars(ctx.threadId, ctx.listingId);
   const { site } = useMyOffers(ctx.userId);
   const [car, setCar] = useState(null);
+  // CHAT-FLOWS: opened from a card's button, ctx.prefill can carry the car (listingId, or the deal's model) and the
+  // buyer's counter offer. The seller can take money off the price ("Potongan tambahan"); the server checks it again
+  // (create_quote: the net price must stay above zero).
+  const pre = ctx.prefill || {};
+  const [extra, setExtra] = useState('');
   const [depPct, setDepPct] = useState(QUOTE_DEFAULT_DEPOSIT);
   const [years, setYears] = useState(QUOTE_DEFAULT_YEARS);
   const group = useMemo(() => initialLiveRate(DEFAULT_EIR, RATE_MAX), []);
@@ -172,11 +180,24 @@ export function QuoteForm({ ctx, onSend }) {
   const [err, setErr] = useState('');
 
   // The thread's own car is picked for them when there is one.
-  useEffect(() => { if (!car && cars?.length && cars[0].id === ctx.listingId) setCar(cars[0]); }, [cars]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (car || !cars?.length) return;
+    const wanted = (pre.listingId && cars.find((c) => c.id === pre.listingId))
+      || (pre.model && cars.find((c) => String(c.model || '').toLowerCase() === String(pre.model).toLowerCase()))
+      || (cars[0].id === ctx.listingId ? cars[0] : null);
+    if (wanted) setCar(wanted);
+  }, [cars]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const price = Number(car?.selling_price) || 0;
   const offer = car ? findOffer(site, car.model) : null;
-  const rebate = Number(offer?.rebate) || 0;
+  const dealRebate = Number(offer?.rebate) || 0;
+  // A counter offer: start the extra discount at the gap between the price after the deal and the buyer's figure.
+  useEffect(() => {
+    if (!car || extra !== '' || !(Number(pre.counter) > 0)) return;
+    const gap = Math.max(0, price - dealRebate - Number(pre.counter));
+    if (gap > 0) setExtra(String(Math.round(gap)));
+  }, [car, price, dealRebate]); // eslint-disable-line react-hooks/exhaustive-deps
+  const rebate = dealRebate + (Number(extra) || 0);
   const deposit = depositFromPct(depPct, Math.max(0, price - rebate));
   const f = quoteFigures({ price, rebate, deposit, years, rate, basis });
   const problem = car ? quoteProblem(f) : 'pickCar';
@@ -211,7 +232,11 @@ export function QuoteForm({ ctx, onSend }) {
       <Field label={t('chatSend.quoteForm.car')}><CarList cars={cars} picked={car} onPick={setCar} /></Field>
       {car && (
         <>
-          {rebate > 0 && <p style={{ margin: '10px 0 0', fontSize: 12.5, color: C.redDark }}>{t('chatSend.quoteForm.rebateFromDeal', { amount: rm(rebate) })}</p>}
+          {Number(pre.counter) > 0 && <p style={{ margin: '10px 0 0', fontSize: 12.5, fontWeight: 600, color: C.ink }}>{t('chatSend.flow.counterSeen', { price: rm(pre.counter) })}</p>}
+          {dealRebate > 0 && <p style={{ margin: '10px 0 0', fontSize: 12.5, color: C.redDark }}>{t('chatSend.quoteForm.rebateFromDeal', { amount: rm(dealRebate) })}</p>}
+          <Field label={t('chatSend.flow.extraDiscount')} hint={t('chatSend.flow.extraHint')}>
+            <input inputMode="numeric" value={extra} onChange={(e) => setExtra(digits(e.target.value))} placeholder="0" style={fieldStyle} />
+          </Field>
           <Choices label={t('chatSend.quoteForm.deposit')} value={depPct} onChange={(v) => setDepPct(v ?? QUOTE_DEFAULT_DEPOSIT)}
             options={QUOTE_DEPOSITS.map((p) => [p, `${p}%`])} />
           <Choices label={t('chatSend.quoteForm.years')} value={years} onChange={(v) => setYears(v ?? QUOTE_DEFAULT_YEARS)}

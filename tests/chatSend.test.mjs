@@ -3,12 +3,14 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import {
   isCard, cardSummary, cleanText, viewingLabel, myTimeToIso, buyerPayMethod, viewingAnswers, shortDate,
-  SELLER_KINDS, BUYER_KINDS, BOTH_KINDS, KINDS,
+  SELLER_KINDS, BUYER_KINDS, BOTH_KINDS, KINDS, REPLY_ACTS, replySummary, replyIndex, sentAfter,
 } from "../src/components/chat/send/chatKinds.js";
 
 // 1. Every kind belongs to exactly one side list, and matches the database's list.
 assert.deepEqual([...SELLER_KINDS, ...BUYER_KINDS, ...BOTH_KINDS].sort(), [...KINDS].sort());
-const sql = readFileSync(new URL("../supabase/migrations/20261222c_chat_send_kinds.sql", import.meta.url), "utf8");
+// The kind list lives in 20261222c and was widened by 20261223a (card_reply).
+const sql = readFileSync(new URL("../supabase/migrations/20261222c_chat_send_kinds.sql", import.meta.url), "utf8")
+  + readFileSync(new URL("../supabase/migrations/20261223a_chat_card_flows.sql", import.meta.url), "utf8");
 for (const k of KINDS) assert.ok(sql.includes(`'${k}'`), `migration lists ${k}`);
 
 // 2. A card needs a known kind and a payload; text and unknown kinds are bubbles.
@@ -19,7 +21,7 @@ assert.equal(isCard({ kind: "mystery", payload: {} }), false);
 assert.equal(isCard({ body: "Hai" }), false);
 
 // 3. The body line is plain Malay and never empty for a card.
-for (const k of KINDS) assert.ok(cardSummary(k, { car: "2023 Proton X50", model: "X50", year: 2017, at: "2026-12-27T03:00:00Z", answer: "accept" }).length > 0, k);
+for (const k of KINDS) assert.ok(cardSummary(k, { car: "2023 Proton X50", model: "X50", year: 2017, at: "2026-12-27T03:00:00Z", answer: "accept", act: "quote_accept" }).length > 0, k);
 assert.equal(cardSummary("trade_in", { year: 2017, model: "Proton Persona" }), "Kereta trade-in: 2017 Proton Persona");
 
 // 4. Phone and IC numbers are taken out of free text (same rule as chat_message_kind_ok).
@@ -64,3 +66,28 @@ const msText = flat(ms).map((k) => k.split(".").reduce((o, p) => o[p], ms)).join
 for (const w of [" kat ", " dah ", " tak ", " nak "]) assert.ok(!` ${msText} `.includes(w), `casual word${w}`);
 
 console.log("chatSend: all tests passed");
+
+// 7. CHAT-FLOWS: every reply act has a Malay line, is in the database's rules, and the index finds answers.
+const flowSql = readFileSync(new URL("../supabase/migrations/20261223a_chat_card_flows.sql", import.meta.url), "utf8");
+for (const a of REPLY_ACTS) {
+  assert.ok(replySummary({ act: a, price: 100000, min: 20000, max: 25000, model: "X50", car: "X50" }).length > 0, a);
+  assert.ok(flowSql.includes(`'${a}'`), `migration knows ${a}`);
+}
+assert.equal(replySummary({ act: "trade_range", min: 20000, max: 25000 }), "Anggaran trade-in: RM20,000 hingga RM25,000");
+const thread = [
+  { id: "q1", kind: "quote", sender_role: "seller", created_at: "2026-12-21T01:00:00Z", payload: {} },
+  { id: "r1", kind: "card_reply", sender_role: "buyer", created_at: "2026-12-21T01:05:00Z", payload: { to: "q1", act: "quote_accept" } },
+  { id: "q2", kind: "quote", sender_role: "seller", created_at: "2026-12-21T02:00:00Z", payload: {} },
+];
+assert.equal(replyIndex(thread).get("q1:quote_accept").id, "r1");
+assert.equal(replyIndex(thread).get("q2:quote_accept"), undefined);
+assert.equal(sentAfter(thread, thread[1], "quote", "seller"), true);
+assert.equal(sentAfter(thread, thread[2], "quote", "seller"), false);
+
+// 8. Every flow word exists in both languages.
+for (const lang of ["ms", "en"]) {
+  const L = JSON.parse(readFileSync(new URL(`../src/i18n/locales/${lang}.json`, import.meta.url), "utf8")).chatSend;
+  for (const k of ["loanDone", "accept", "counter", "book", "depositOk", "interested", "sendRange", "agree", "wantLoan", "seen"]) assert.ok(L.flow[k], `${lang} flow.${k}`);
+  for (const id of ["counter", "trade_range", "docs"]) assert.ok(L.items[id]?.title, `${lang} items.${id}`);
+}
+console.log("chatSend flows: ok");

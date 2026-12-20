@@ -100,6 +100,34 @@ keeps a custom price instead of re-reading the lead's car. The Find me form asks
 (step `otr`), saved as `max_budget` beside `max_monthly`. Migration `20261222d_loan_check_otr.sql`, applied 20 Dec 2026
 at 23:59 MYT.
 
+## Card flows (CHAT-FLOWS, 21 Dec 2026)
+
+The owner found the two sides "not connected": most cards went one way. Now every card has a next step on the other
+side, a status line on the side that waits, and each step lands on the CRM lead. Changes after checking real deals:
+the quote can be countered, a booking step follows an accepted quote, and the seller can ask for loan documents.
+
+| Card | Other side's step | Back again | CRM lead |
+|---|---|---|---|
+| Loan check (seller) | buyer finishes the check | both cards read "Semakan selesai"; seller: Hantar sebut harga, Minta dokumen | result already on loan_checks; docs ask on the timeline |
+| Quote (seller) | buyer: Terima, Buat tawaran (price), Tanya soalan (question in the message box) | after Terima: Saya mahu tempah; seller: Deposit diterima | accept or counter: stage negotiating; deposit: deposit_taken (forward only) |
+| Car from stock (seller) | buyer: Semak loan, Minta sebut harga, Tempah masa melihat | seller gets a request card with one button | timeline line |
+| Brand deal (seller) | buyer: Saya berminat | seller: Hantar sebut harga (deal's model picked) | timeline line |
+| Trade-in (buyer) | seller: Hantar anggaran harga (a range) | buyer: Setuju, tempah pemeriksaan (opens the viewing form) or Tanya lagi | low figure fills the trade-in valuation if empty |
+| Viewing time | unchanged: Terima, Cadang masa lain | | appointment, stage viewing_booked |
+| Quote request (buyer) | seller: Hantar sebut harga | card reads "Sebut harga telah dihantar" | |
+| Request update (buyer) | seller: Semak loan semula (new budget prefilled) | buyer sees "Penjual telah melihat" (read receipt) | |
+
+How it is built:
+- One new message kind, `card_reply` {to, act, ...}. Acts and who may send them: `chatKinds.js` (REPLY_ACTS) and
+  `chat_message_kind_ok` in `supabase/migrations/20261223a_chat_card_flows.sql`. One answer per card and act.
+- `ChatFlows.jsx`: the footer under each card, the reply cards and the buyer's buttons under a car.
+  `flowForms.jsx`: counter offer, trade-in range, documents. `useChatFlows.js`: is the migration in, and the loan
+  check's progress (`chat_loan_status`, which gives both sides sent / opened / done, never the answers).
+- No money moves in the app. "Saya mahu tempah" only tells the seller; the seller taps "Deposit diterima" after
+  taking the deposit outside. The buyer's card says to pay only into the seller's company account and keep the receipt.
+- The documents card does not ask the buyer to upload anything; it says the seller will explain how to hand them over.
+- Until 20261223a is applied, `useChatFlows` reports not ready and no flow button draws.
+
 ## For HANDOVER.md and DATABASE_MAP.md
 
 When the handover guide and database map are merged, add:
