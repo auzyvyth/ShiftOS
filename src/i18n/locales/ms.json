@@ -4805,6 +4805,31 @@
       "looking": "Sedang meninjau"
     }
   },
+  "chatPin": {
+    "findMeTitle": "Permintaan pembeli",
+    "listingTitle": "Kereta yang ditanya",
+    "budget": "Bajet",
+    "payMethod": "Cara bayaran",
+    "tradeIn": "Trade-in",
+    "yes": "Ada",
+    "no": "Tiada",
+    "when": "Bila mahu membeli",
+    "condition": "Keadaan",
+    "new": "Baharu",
+    "used": "Terpakai",
+    "place": "Lokasi",
+    "note": "Nota",
+    "price": "Harga",
+    "mileage": "Perbatuan",
+    "closed": "Sudah ditutup",
+    "sold": "Sudah dijual",
+    "viewCar": "Lihat kereta",
+    "show": "Tunjuk butiran",
+    "hide": "Sembunyikan butiran"
+  },
+  "chatQuick": {
+    "label": "Balasan pantas"
+  },
   "chatPicker": {
     "sendACar": "Hantar kereta",
     "close": "Tutup",

@@ -4796,6 +4796,31 @@
       "looking": "Just looking"
     }
   },
+  "chatPin": {
+    "findMeTitle": "Buyer's request",
+    "listingTitle": "Car asked about",
+    "budget": "Budget",
+    "payMethod": "Payment",
+    "tradeIn": "Trade-in",
+    "yes": "Yes",
+    "no": "No",
+    "when": "Buying when",
+    "condition": "Condition",
+    "new": "New",
+    "used": "Used",
+    "place": "Location",
+    "note": "Note",
+    "price": "Price",
+    "mileage": "Mileage",
+    "closed": "Closed",
+    "sold": "Sold",
+    "viewCar": "View car",
+    "show": "Show details",
+    "hide": "Hide details"
+  },
+  "chatQuick": {
+    "label": "Quick replies"
+  },
   "chatPicker": {
     "sendACar": "Send a car",
     "close": "Close",

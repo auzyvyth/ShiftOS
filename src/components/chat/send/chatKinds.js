@@ -88,8 +88,8 @@ export function cardSummary(kind, p = {}) {
   }
 }
 
-// The buyer's payment choice, newest first: what Build 1's pinned request says (passed in), else the buyer's latest
-// "Kemas kini permintaan" card. Decides whether "Semakan loan" is marked Disyorkan.
+// The buyer's payment choice: the buyer's latest "Kemas kini permintaan" card, else the Find me answer from Build 1's
+// pinned request (useChatPin's pay_method, passed in by ChatThread). Decides whether "Semakan loan" is marked Disyorkan.
 export function buyerPayMethod(messages, fromPost = null) {
   for (let i = (messages || []).length - 1; i >= 0; i -= 1) {
     const m = messages[i];

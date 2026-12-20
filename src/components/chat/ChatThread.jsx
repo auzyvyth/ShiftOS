@@ -14,6 +14,12 @@ import { supabase } from '../../supabaseClient';
 import useVisualViewport from '../../hooks/useVisualViewport';
 import { AI_FEATURES_ENABLED } from '../../utils/aiFeatureFlag';
 import { useTranslation } from 'react-i18next';
+// CHAT-PIN / CHAT-QUICK (build 1 of the chat sales tools): the pinned request or car
+// card at the top, and the seller's quick reply row above the message box. Each lives
+// in its own file; this component only mounts them (see the two marked spots below).
+import PinnedRequestCard from './PinnedRequestCard';
+import QuickReplies from './QuickReplies';
+import { useChatPin } from '../../hooks/useChatPin';
 
 // One conversation. Shared by the buyer widget (dark, on the marketplace) and
 // the seller inbox (light, in the panel), so ticks, masking and the send box
@@ -234,6 +240,16 @@ export default function ChatThread({
   // strip is the nag nobody reads.
   const [buyerHasEmail, setBuyerHasEmail] = useState(null);
   const [pickingCar, setPickingCar] = useState(false);
+  // CHAT-PIN: what the chat is about (Find me answers or the enquired car), and
+  // whether the reader has scrolled away from the top (the card folds to one line).
+  const pin = useChatPin(threadId);
+  const [listScrolled, setListScrolled] = useState(false);
+  const onListScroll = (e) => setListScrolled(e.currentTarget.scrollTop > 24);
+  // CHAT-QUICK: a tapped quick reply goes into the box, never straight out.
+  const pickQuickReply = (text) => {
+    setDraft((d) => (d.trim() ? `${d.trimEnd()} ${text}` : text));
+    inputRef.current?.focus();
+  };
   // CHAT-SEND: the + sheet. null = closed, else { initial, intro } (initial = a form to open straight away).
   const [sendSheet, setSendSheet] = useState(null);
   const [answering, setAnswering] = useState(false);
@@ -475,7 +491,10 @@ export default function ChatThread({
         </div>
       )}
 
-      <div ref={listRef} style={{ flex:1, overflowY:'auto', padding:'14px', minHeight:0 }}>
+      {/* CHAT-PIN: pinned card, both sides. Renders nothing until chat_thread_pin exists. */}
+      <PinnedRequestCard pin={pin} t={t} role={role} collapsed={listScrolled} centre={centre} />
+
+      <div ref={listRef} onScroll={onListScroll} style={{ flex:1, overflowY:'auto', padding:'14px', minHeight:0 }}>
         <div style={centre || undefined}>
         {loading ? (
           <p style={{ fontSize:12.5, color:t.sub, textAlign:'center', marginTop:24 }}>{tr("chatThread.loading")}</p>
@@ -578,6 +597,9 @@ export default function ChatThread({
             zIndex:60,
           } : null),
         }}>
+        {/* CHAT-QUICK: seller-only reply buttons, inside the form so they ride above the
+            keyboard with the box. A tap fills the box; Send stays manual. */}
+        {role === 'seller' && <QuickReplies t={t} kind={pin?.kind} onPick={pickQuickReply} centre={centre} />}
         <div style={{ display:'flex', alignItems:'flex-end', gap:6, background:t.inputBg, border:`1px solid ${t.border}`, borderRadius:22, padding: showPlus ? '6px 6px 6px 6px' : '6px 6px 6px 16px', boxShadow:t.shadow, ...centre }}>
         {/* CHAT-SEND: the + sheet (was the seller's car button; "Kereta daripada stok saya" is now a row in it). */}
         {showPlus && (
@@ -608,7 +630,7 @@ export default function ChatThread({
       {/* Overlay rule 3: one sheet at a time, so the + sheet closes before the car picker opens. */}
       {sendSheet && (
         <ChatSendSheet role={role} initial={sendSheet.initial} initialIntro={sendSheet.intro} photoSlot={photoSlot}
-          ctx={{ ...threadInfo, threadId, kindsReady, buyerPay: buyerPayMethod(messages), onLeadLinked: () => setInfoRefresh(Date.now()) }}
+          ctx={{ ...threadInfo, threadId, kindsReady, buyerPay: buyerPayMethod(messages, pin?.pay_method || null), onLeadLinked: () => setInfoRefresh(Date.now()) }}
           onPickCar={() => { setSendSheet(null); setPickingCar(true); }}
           onSend={sendCard} onClose={() => setSendSheet(null)} />
       )}
