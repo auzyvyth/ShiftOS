@@ -4951,7 +4951,12 @@
       "nextBuyer": "Langkah seterusnya: penjual akan menghubungi anda mengenai dokumen, loan dan tarikh serahan kereta.",
       "nextSeller": "Langkah seterusnya: minta dokumen loan dan tetapkan tarikh serahan kereta dengan pembeli.",
       "pickInspection": "Pilih masa pemeriksaan",
-      "inspectionLabel": "Masa pemeriksaan trade-in"
+      "inspectionLabel": "Masa pemeriksaan trade-in",
+      "customNotReady": "Sebut harga untuk kereta yang tiada dalam stok belum tersedia. Sila pilih kereta daripada stok.",
+      "ownPrice": "Harga kereta (RM)",
+      "pickFromStock": "Pilih kereta daripada stok saya",
+      "typeOwnCar": "Kereta tiada dalam stok? Taip nama dan harga sendiri",
+      "yourResult": "Keputusan anda: {{band}}"
     }
   },
   "chatPin": {

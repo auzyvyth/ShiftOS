@@ -4942,7 +4942,12 @@
       "nextBuyer": "Next: the seller will contact you about documents, the loan and the handover date.",
       "nextSeller": "Next: ask for the loan documents and set the handover date with the buyer.",
       "pickInspection": "Pick an inspection time",
-      "inspectionLabel": "Trade-in inspection time"
+      "inspectionLabel": "Trade-in inspection time",
+      "customNotReady": "Quotes for a car that is not in stock are not available yet. Please pick a car from stock.",
+      "ownPrice": "Car price (RM)",
+      "pickFromStock": "Pick a car from my stock",
+      "typeOwnCar": "Car not in stock? Type its name and price",
+      "yourResult": "Your result: {{band}}"
     }
   },
   "chatPin": {
