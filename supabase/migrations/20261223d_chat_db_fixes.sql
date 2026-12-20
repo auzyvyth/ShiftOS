@@ -12,7 +12,7 @@
 --   5. create_quote_custom: a Premium seller can quote a car that is not in stock (label and price typed), with the
 --      same figure checks as create_quote. quotes.listing_id is already nullable; quote_open reads quotes.car only.
 --
--- STATUS: WRITTEN, NOT APPLIED. Apply when nobody is live (seller_live_state), with the owner's yes. Needs 20261223c.
+-- STATUS: APPLIED 2026-12-21 01:40 MYT (owner said "Merge and apply", nobody live). Needs 20261223c.
 -- Files: src/components/chat/send/sellerForms.jsx (custom quote), ChatFlows.jsx (band), docs/CHAT_SEND.md.
 
 begin;
