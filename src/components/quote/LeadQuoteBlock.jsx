@@ -10,7 +10,7 @@
 // its hash), so a second tap reuses the same link and the panel can say how often the buyer
 // opened it. A changed rebate makes a new quote.
 import React, { useEffect, useState } from "react";
-import { Send, Copy, Check, Loader2, Eye } from "lucide-react";
+import { Send, Copy, Check, Loader2, Eye, Image as ImageIcon } from "lucide-react";
 import { supabase } from "../../supabaseClient";
 import { SITE_URL } from "../../config/site";
 import { liveFiguresFromNote, leadQuoteArgs } from "../../utils/liveLeads";
@@ -30,7 +30,8 @@ const writeStore = (leadId, v) => {
   } catch { /* storage blocked: the link still goes out, just not remembered */ }
 };
 
-export default function LeadQuoteBlock({ lead, carLabel, userId, lang = "ms", PD, t }) {
+// onPoster(initial): opens the loan poster sheet (single, 2 in 1, 3 in 1) on these figures.
+export default function LeadQuoteBlock({ lead, carLabel, userId, lang = "ms", PD, t, onPoster = null }) {
   const figs = liveFiguresFromNote(lead?.notes);
   const args = leadQuoteArgs(lead, figs);
   const key = args ? JSON.stringify(args) : "";
@@ -64,7 +65,7 @@ export default function LeadQuoteBlock({ lead, carLabel, userId, lang = "ms", PD
     // The label the server priced (year, brand, model, variant), so a model card names its variant.
     const { data: q } = await supabase.from("quotes").select("car").eq("id", data.id).maybeSingle().then((r) => r, () => ({ data: null }));
     const text = quoteMessage({ lang, car: q?.car?.label || carLabel, monthly: fx.monthly, years: args.p_years, url, buyer: lead.buyer_name });
-    const row = { key, id: data.id, token: data.token, text, monthly: fx.monthly };
+    const row = { key, id: data.id, token: data.token, text, monthly: fx.monthly, price: Number(data.price) || 0 };
     writeStore(lead.id, row);
     setMade(row);
     return row;
@@ -132,6 +133,16 @@ export default function LeadQuoteBlock({ lead, carLabel, userId, lang = "ms", PD
           <button type="button" style={btn(!hasPhone)} className={hasPhone ? undefined : "lk-red"} disabled={busy} onClick={copy}>
             {copied ? <Check size={15} /> : <Copy size={15} />}{copied ? t("copied") : t("copy")}
           </button>
+          {/* The same figures as a loan poster (owner, 2026-12-20): single, 2 in 1 or 3 in 1. */}
+          {onPoster && (
+            <button type="button" style={btn(false)} onClick={() => onPoster({
+              ...(made?.price > 0 ? { price: made.price } : {}),
+              deposit: args.p_deposit, rate: args.p_rate, basis: args.p_basis,
+              rebate: args.p_rebate > 0 ? args.p_rebate : "", insurance: args.p_insurance > 0 ? args.p_insurance : "",
+            })}>
+              <ImageIcon size={15} />{t("poster")}
+            </button>
+          )}
         </div>
         {!hasPhone && <p style={{ margin: "8px 0 0", fontSize: 12, color: PD.textMuted, lineHeight: 1.45 }}>{t("noPhone")}</p>}
         {manual && made?.text && (

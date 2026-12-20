@@ -2601,7 +2601,8 @@
       "err": "Sebut harga gagal dibuat. Cuba sekali lagi.",
       "tooMany": "Terlalu banyak sebut harga hari ini. Cuba semula esok.",
       "pickVariant": "Pilih varian di atas dahulu.",
-      "notAllowed": "Sebut harga memerlukan Premium, untuk kereta sendiri."
+      "notAllowed": "Sebut harga memerlukan Premium, untuk kereta sendiri.",
+      "poster": "Poster"
     }
   },
   "availability": {

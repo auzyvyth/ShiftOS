@@ -462,6 +462,7 @@ export default function SalesmanPremium() {
  const [studioCar, setStudioCar] = useState(null); // DrevoOS Studio target listing
  const [shareTourCar, setShareTourCar] = useState(null); // COACH-1 share tour target
  const [posterCar, setPosterCar] = useState(null); // Loan poster sheet target
+ const [posterInit, setPosterInit] = useState(null); // QUOTE-FROM-LEAD: the Live figures it starts on
  const [motionCar, setMotionCar] = useState(null); // Moving poster sheet target (IDEA-29)
  const [posterGuide, setPosterGuide] = useState(false); // "Show me" walkthrough (NEWS-2)
  // Due follow-up reminders feed the "This week" list on the dashboard. They
@@ -4896,7 +4897,8 @@ export default function SalesmanPremium() {
      figures the buyer asked about on the Live (LeadQuoteBlock). Shows only when the note has a Live line. */}
  {!dSale && (
  <LeadQuoteBlock lead={pl} userId={userId} PD={PD} lang={i18n.language?.startsWith("ms") ? "ms" : "en"}
- carLabel={plCarName || ""} t={(k, o) => t(`salesmanPremium.leadQuote.${k}`, o)} />
+ carLabel={plCarName || ""} t={(k, o) => t(`salesmanPremium.leadQuote.${k}`, o)}
+ onPoster={(() => { const own = myListings.find((c) => c.id === pl.car_listing_id); return own ? (init) => { setPosterInit(init); setPosterCar(own); } : null; })()} />
  )}
 
  {/* LOAN CHECK (IDEA-23, LOANCHECK-1 v2): send the buyer the link, see how far
@@ -9213,7 +9215,7 @@ export default function SalesmanPremium() {
  )}
  {posterCar && (
  <Suspense fallback={null}>
- <LoanPosterSheet theme="premium" car={posterCar} cars={myListings} seller={profile} onClose={() => setPosterCar(null)}
+ <LoanPosterSheet theme="premium" car={posterCar} cars={myListings} seller={profile} initial={posterInit} onClose={() => { setPosterCar(null); setPosterInit(null); }}
  onDownloaded={() => { if (tourMode === "poster") dismissTour(); }}
  bottomInset={tourMode === "poster" ? TOUR_BAR_H + 40 : 0} />
  </Suspense>

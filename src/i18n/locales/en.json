@@ -2620,7 +2620,8 @@
       "err": "Couldn't make the quote. Try again.",
       "tooMany": "Too many quotes today. Try again tomorrow.",
       "pickVariant": "Pick the variant above first.",
-      "notAllowed": "Quotes need Premium, on a car of yours."
+      "notAllowed": "Quotes need Premium, on a car of yours.",
+      "poster": "Poster"
     }
   },
   "availability": {
