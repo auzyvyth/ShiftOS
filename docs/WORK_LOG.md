@@ -13,6 +13,7 @@ the chat notes and not checked against code.
 - Chat glitch fix: in a short chat the pinned request card folded and opened over and over while scrolling, so the
   screen jumped. It now folds only when the chat has room to scroll after it folds, and opens again only at the top
   (`onListScroll` in `src/components/chat/ChatThread.jsx`). No migration.
+- Missing profile fields pop-up (PROFILE-ASK), Lite and Premium: after 2 minutes on the Dashboard (app in front; leaving the tab pauses the count), it asks one field per screen for what puts a seller on the advisor hub pages and in Google: state, town (Lite and Premium), then areas covered, about me and job title (Premium only, as only the Premium page shows them). "Missing" uses the hub rules, so a state typed as the town counts as missing. "Later" waits 3, then 7, then 14 days; it stops once every field is filled. One pop-up per visit: it opens only when no other pop-up showed, and after it the others wait for the next visit. Tracked in Console > Pop-ups ("Missing profile fields"). `?news=fields` opens it after 5 seconds for checking. No database change. Rules + words: `src/utils/profileFieldsAsk.js` (`npm run test:profileask`). Builds on the advisor hubs PR #720. (PR into staging, branch `claude/missing-fields-popup`)
 
 ## 20 Dec 2026
 - Loan check in chat runs on a car name and OTR price the seller can change, prefilled from the buyer's OTR budget

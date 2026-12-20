@@ -14,6 +14,7 @@ import { useLocation } from 'react-router-dom';
 import i18n from 'i18next';
 import { supabase } from '../../supabaseClient';
 import { useModalHistory } from '../../hooks/useModalHistory';
+import { markPopupShown, popupShownThisVisit } from '../news/visitPopups';
 import { waLink } from '../../utils/plans';
 import { usageConsentCopy } from './usageConsentCopy';
 
@@ -104,7 +105,9 @@ export default function UsageConsentHost() {
       if (Date.now() - new Date(prof.created_at).getTime() < 86400000) return; // first day belongs to setup + tour
       const { data: row, error } = await supabase.from('seller_usage_consent').select('allowed').eq('user_id', id).maybeSingle();
       if (error || row) return; // table not there yet, or already answered
-      if (live && document.body.style.overflow !== 'hidden') setUid(id);
+      // One pop-up per visit (visitPopups.js): not after the missing fields pop-up showed.
+      if (popupShownThisVisit('profile_fields')) return;
+      if (live && document.body.style.overflow !== 'hidden') { markPopupShown('consent'); setUid(id); }
     };
     timer = setTimeout(check, 25000);
     return () => { live = false; clearTimeout(timer); };
