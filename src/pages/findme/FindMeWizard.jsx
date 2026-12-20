@@ -375,7 +375,10 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
   }
 
   return createPortal(
-    <div className="fmw" role="dialog" aria-label={t('fm.formTitle')}>
+    // "fm" as well as "fmw": the form is portalled to <body>, outside the page's .fm wrapper,
+    // and .fm-btn reads its colours from .fm's variables. Without it the Next / Send button
+    // drew white on white with no border, invisible (owner found it on staging, 20 Dec).
+    <div className="fm fmw" role="dialog" aria-label={t('fm.formTitle')}>
       <div className="fmw-top">
         <button type="button" className="fmw-icon" onClick={back} aria-label={t('fm.back')}><ArrowLeft size={20} /></button>
         <div className="fmw-prog" aria-hidden><i style={{ width: `${Math.round(((idx + 1) / steps.length) * 100)}%` }} /></div>
