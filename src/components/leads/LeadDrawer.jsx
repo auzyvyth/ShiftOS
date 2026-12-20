@@ -26,6 +26,7 @@ import { isOpenLead, offerAnotherCarMessage, CAR_SOLD_REASON } from '../../utils
 import { SITE_URL } from '../../config/site';
 import { localInputToIso } from '../../utils/myDay';
 import { REJECTION_CATEGORIES } from '../../utils/loanRejection';
+import LeadFindMePin from '../chat/LeadFindMePin';
 
 // ─── Shared input style ────────────────────────────────────────────────────────
 const inp = {
@@ -1125,6 +1126,9 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
                 <X style={{ width: 14, height: 14 }} />
               </button>
             </div>
+
+            {/* CHAT-CRM: the buyer's Find me answers (budget, cash or loan, trade-in, when). */}
+            {chatThread && <div style={{ marginBottom: 12 }}><LeadFindMePin threadId={chatThread.id} theme="light" /></div>}
 
             {/* Action buttons */}
             <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
