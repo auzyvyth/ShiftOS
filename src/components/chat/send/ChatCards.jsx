@@ -33,24 +33,31 @@ const row = { display: 'flex', justifyContent: 'space-between', gap: 10, fontSiz
 function LoanCheckCard({ msg, role, leadId, ctx }) {
   const { t } = useTranslation();
   const p = msg.payload || {};
+  // CHAT-FIXES (owner 2026-12-21): white card, red border, like every other card (no solid red fill).
+  // A newer loan check replaces this one's link (one loan check per lead), so an older card only says so.
+  const replaced = !!ctx?.flowsReady && ctx.latest?.loan_check && ctx.latest.loan_check !== msg.id;
+  const loan = ctx?.loan || {};
   return (
-    <div style={{ width: 280, maxWidth: '100%', borderRadius: C.radius, background: C.poster, color: C.white, fontFamily: C.font, overflow: 'hidden' }}>
-      <div style={{ padding: '13px 15px 12px' }}>
-        <p style={{ ...label('#fecaca') }}>{t('chatSend.loanCard.label')}</p>
-        <p style={{ margin: '4px 0 0', fontSize: 18, fontWeight: 800, lineHeight: 1.2 }}>{t('chatSend.loanCard.title')}</p>
-        <p style={{ margin: '6px 0 0', fontSize: 12.5, color: '#f4f4f5', lineHeight: 1.45 }}>{t('chatSend.loanCard.sub')}</p>
-        {p.car && <p style={{ margin: '6px 0 0', fontSize: 12, color: '#f4f4f5' }}>{[p.car, Number(p.price) > 0 ? `OTR ${rm(p.price)}` : null].filter(Boolean).join(' · ')}</p>}
-      </div>
-      {role === 'buyer' && ctx?.loan?.done ? (
+    <div style={card(replaced ? C.line : C.red, replaced ? 1 : 1.5)}>
+      <p style={label(replaced ? C.muted : C.redDark)}>{t('chatSend.loanCard.label')}</p>
+      <p style={{ ...title, fontSize: 16, color: replaced ? C.sub : C.ink }}>{t('chatSend.loanCard.title')}</p>
+      {p.car && <p style={{ margin: '4px 0 0', fontSize: 12.5, color: C.sub }}>{[p.car, Number(p.price) > 0 ? `OTR ${rm(p.price)}` : null].filter(Boolean).join(' · ')}</p>}
+      {replaced ? (
+        <p style={small}>{t('chatSend.fix.loanReplaced')}</p>
+      ) : role === 'buyer' && loan.done ? (
         <LoanDoneNote />
       ) : role === 'buyer' ? (
-        <a href={p.path} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 46, margin: '0 12px 12px', borderRadius: 10, background: C.white, color: C.ink, fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
-          {t('chatSend.loanCard.start')}
-        </a>
+        <>
+          <p style={{ margin: '6px 0 0', fontSize: 12.5, color: C.sub, lineHeight: 1.45 }}>{t('chatSend.loanCard.sub')}</p>
+          {/* ?dari=chat: the loan page then offers "Kembali ke chat" at the end (LoanCheckLinkPage.jsx). */}
+          <a href={`${p.path}?dari=chat`} style={{ ...outlineBtn(C.ink, true), display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 12, textDecoration: 'none' }}>
+            {loan.opened ? t('chatSend.fix.loanContinue') : t('chatSend.loanCard.start')}
+          </a>
+        </>
       ) : (
-        <LoanCheckStatus leadId={leadId} />
+        <LoanCheckStatus leadId={leadId} liveTick={ctx?.liveTick} />
       )}
-      <FlowFooter msg={msg} ctx={ctx} dark />
+      {!replaced && <FlowFooter msg={msg} ctx={ctx} />}
     </div>
   );
 }
@@ -58,7 +65,7 @@ function LoanCheckCard({ msg, role, leadId, ctx }) {
 // DSR is stored as a fraction (0.52) on loan_checks; older rows may hold a percent.
 const dsrPct = (d) => { const n = Number(d) || 0; return Math.round(n <= 1.5 ? n * 100 : n); };
 
-function LoanCheckStatus({ leadId }) {
+function LoanCheckStatus({ leadId, liveTick = 0 }) {
   const { t } = useTranslation();
   const [check, setCheck] = useState(undefined);
   useEffect(() => {
@@ -68,8 +75,8 @@ function LoanCheckStatus({ leadId }) {
       .order('link_sent_at', { ascending: false }).limit(1)
       .then(({ data }) => { if (live) setCheck((data && data[0]) || null); }, () => { if (live) setCheck(null); });
     return () => { live = false; };
-  }, [leadId]);
-  const box = { margin: '0 12px 12px', borderRadius: 10, background: C.white, color: C.ink, padding: '10px 12px' };
+  }, [leadId, liveTick]); // LIVE: re-read whenever the loan status is read again (useChatFlows)
+  const box = { marginTop: 10, paddingTop: 10, borderTop: `1px solid ${C.line}`, color: C.ink };
   if (check === undefined) return null;
   if (!check?.completed_at) {
     return <div style={box}><p style={{ margin: 0, fontSize: 12.5, color: C.sub }}>{check?.opened_at ? t('chatSend.loanCard.opened') : t('chatSend.loanCard.waiting')}</p></div>;
@@ -94,9 +101,15 @@ function LoanCheckStatus({ leadId }) {
 function QuoteCard({ msg, role, ctx }) {
   const { t } = useTranslation();
   const p = msg.payload || {};
+  // CHAT-FIXES: a newer quote replaces this one; the buyer answers the newest only.
+  const replaced = !!ctx?.flowsReady && ctx.latest?.quote && ctx.latest.quote !== msg.id;
+  // Newer quotes say which part of the money off is the brand deal's rebate and which is the seller's own discount.
+  const split = p.extra != null || p.deal != null;
+  const net = Math.max(0, (Number(p.price) || 0) - (Number(p.rebate) || 0));
   const until = new Date(new Date(msg.created_at).getTime() + 30 * 86400000).toISOString().slice(0, 10);
   return (
-    <div style={card()}>
+    <div style={card(C.line)}>
+      {Number(p.counter) > 0 && <p style={{ ...label(C.redDark), marginBottom: 6 }}>{t('chatSend.fix.answersCounter', { price: rm(p.counter) })}</p>}
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
         <p style={label()}>{t('chatSend.quoteCard.label')}</p>
         <p style={{ ...label(C.muted), fontWeight: 500 }}>{t('chatSend.quoteCard.validUntil', { date: shortDate(until) })}</p>
@@ -104,7 +117,13 @@ function QuoteCard({ msg, role, ctx }) {
       {p.car && <p style={title}>{p.car}</p>}
       <div style={{ marginTop: 8 }}>
         <div style={row}><span style={{ color: C.sub }}>{t('chatSend.quoteCard.price')}</span><span>{rm(p.price)}</span></div>
-        {Number(p.rebate) > 0 && <div style={row}><span style={{ color: C.sub }}>{t('chatSend.quoteCard.rebate')}</span><span>- {rm(p.rebate)}</span></div>}
+        {split ? (
+          <>
+            {Number(p.deal) > 0 && <div style={row}><span style={{ color: C.sub }}>{t('chatSend.fix.dealRebate')}</span><span>- {rm(p.deal)}</span></div>}
+            {Number(p.extra) > 0 && <div style={row}><span style={{ color: C.sub }}>{t('chatSend.fix.discount')}</span><span>- {rm(p.extra)}</span></div>}
+          </>
+        ) : Number(p.rebate) > 0 && <div style={row}><span style={{ color: C.sub }}>{t('chatSend.quoteCard.rebate')}</span><span>- {rm(p.rebate)}</span></div>}
+        {Number(p.rebate) > 0 && <div style={{ ...row, fontWeight: 700 }}><span>{t('chatSend.fix.netPrice')}</span><span>{rm(net)}</span></div>}
         <div style={row}><span style={{ color: C.sub }}>{t('chatSend.quoteCard.deposit')}</span><span>{rm(p.deposit)}</span></div>
         <div style={row}><span style={{ color: C.sub }}>{t('chatSend.quoteCard.years')}</span><span>{t('chatSend.quoteCard.yearsValue', { count: Number(p.years) || 0 })}</span></div>
       </div>
@@ -113,20 +132,21 @@ function QuoteCard({ msg, role, ctx }) {
         <span style={{ fontSize: 21, fontWeight: 800, color: C.red }}>{rm(p.monthly)}</span>
       </div>
       <p style={small}>{t('chatSend.quoteCard.note')}</p>
-      {role === 'seller' && p.qid && <QuoteOpened id={p.qid} />}
-      {role === 'buyer' && p.path && (
+      {role === 'seller' && p.qid && <QuoteOpened id={p.qid} liveTick={ctx?.liveTick} />}
+      {replaced && <p style={{ ...small, fontWeight: 600 }}>{t('chatSend.fix.quoteReplaced')}</p>}
+      {role === 'buyer' && p.path && !replaced && (
         <a href={p.path} style={{ ...outlineBtn(), display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 10, textDecoration: 'none' }}>
           {t('chatSend.quoteCard.open')}
         </a>
       )}
-      <FlowFooter msg={msg} ctx={ctx} />
+      {!replaced && <FlowFooter msg={msg} ctx={ctx} />}
     </div>
   );
 }
 
 // The seller sees whether the buyer opened the full quote (quotes.opened_count, the seller's own row under RLS; the
 // same count the Quote tab shows).
-function QuoteOpened({ id }) {
+function QuoteOpened({ id, liveTick = 0 }) {
   const { t } = useTranslation();
   const [n, setN] = useState(null);
   useEffect(() => {
@@ -134,7 +154,7 @@ function QuoteOpened({ id }) {
     supabase.from('quotes').select('opened_count').eq('id', id).maybeSingle()
       .then(({ data }) => { if (live && data) setN(Number(data.opened_count) || 0); }, () => {});
     return () => { live = false; };
-  }, [id]);
+  }, [id, liveTick]);
   if (n === null) return null;
   return <p style={{ margin: '8px 0 0', fontSize: 12, fontWeight: 600, color: n > 0 ? C.green : C.muted }}>{n > 0 ? t('chatSend.quoteCard.opened', { count: n }) : t('chatSend.quoteCard.notOpened')}</p>;
 }
@@ -188,7 +208,7 @@ function ViewingCard({ msg, mine, answer, onAccept, onOther, busy }) {
   const p = msg.payload || {};
   return (
     <div style={card(C.green, 1.5)}>
-      <p style={label(C.green)}>{t('chatSend.viewingCard.label')}</p>
+      <p style={label(C.green)}>{p.purpose === 'inspection' ? t('chatSend.fix.inspectionLabel') : t('chatSend.viewingCard.label')}</p>
       <p style={{ ...title, fontSize: 16 }}>{viewingLabel(p.at, i18n.language)}</p>
       <p style={{ margin: '2px 0 0', fontSize: 12.5, color: C.sub }}>{t(`chatSend.place.${p.place === 'other' ? 'other' : 'showroom'}`)}</p>
       {answer ? (

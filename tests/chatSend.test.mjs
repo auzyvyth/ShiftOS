@@ -10,7 +10,7 @@ import {
 assert.deepEqual([...SELLER_KINDS, ...BUYER_KINDS, ...BOTH_KINDS].sort(), [...KINDS].sort());
 // The kind list lives in 20261222c and was widened by 20261223a (card_reply).
 const sql = readFileSync(new URL("../supabase/migrations/20261222c_chat_send_kinds.sql", import.meta.url), "utf8")
-  + readFileSync(new URL("../supabase/migrations/20261223a_chat_card_flows.sql", import.meta.url), "utf8");
+  + readFileSync(new URL("../supabase/migrations/20261223c_chat_card_flows.sql", import.meta.url), "utf8");
 for (const k of KINDS) assert.ok(sql.includes(`'${k}'`), `migration lists ${k}`);
 
 // 2. A card needs a known kind and a payload; text and unknown kinds are bubbles.
@@ -68,7 +68,7 @@ for (const w of [" kat ", " dah ", " tak ", " nak "]) assert.ok(!` ${msText} `.i
 console.log("chatSend: all tests passed");
 
 // 7. CHAT-FLOWS: every reply act has a Malay line, is in the database's rules, and the index finds answers.
-const flowSql = readFileSync(new URL("../supabase/migrations/20261223a_chat_card_flows.sql", import.meta.url), "utf8");
+const flowSql = readFileSync(new URL("../supabase/migrations/20261223c_chat_card_flows.sql", import.meta.url), "utf8");
 for (const a of REPLY_ACTS) {
   assert.ok(replySummary({ act: a, price: 100000, min: 20000, max: 25000, model: "X50", car: "X50" }).length > 0, a);
   assert.ok(flowSql.includes(`'${a}'`), `migration knows ${a}`);

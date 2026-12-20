@@ -63,7 +63,9 @@ export function TradeInForm({ onSend }) {
 }
 
 // ---- Cadangkan masa melihat kereta (both sides) ------------------------------------------------------------------
-export function ViewingForm({ onSend, intro }) {
+export function ViewingForm({ onSend, intro, ctx }) {
+  // CHAT-FIXES: a trade-in inspection uses the same time picker; the card then says "Pemeriksaan trade-in".
+  const purpose = ctx?.prefill?.purpose === 'inspection' ? 'inspection' : null;
   const { t } = useTranslation();
   const [date, setDate] = useState(plusDaysMy(1));
   const [time, setTime] = useState('11:00');
@@ -87,7 +89,7 @@ export function ViewingForm({ onSend, intro }) {
       <Choices label={t('chatSend.viewingForm.place')} value={place} onChange={(v) => setPlace(v || 'showroom')}
         options={[['showroom', t('chatSend.place.showroom')], ['other', t('chatSend.place.other')]]} />
       <ErrorLine text={err || (at && !ready ? t('chatSend.viewingForm.past') : '')} />
-      <SendButton busy={busy} disabled={!ready} onClick={() => go('viewing', { at, place })}>{t('chatSend.viewingForm.send')}</SendButton>
+      <SendButton busy={busy} disabled={!ready} onClick={() => go('viewing', purpose ? { at, place, purpose } : { at, place })}>{t('chatSend.viewingForm.send')}</SendButton>
     </div>
   );
 }
