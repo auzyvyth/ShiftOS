@@ -1593,6 +1593,15 @@ Buyers message sellers inside ShiftOS (not WhatsApp). Built 2026-08-23.
 - Frontend: `src/hooks/useChat.js`, `src/components/chat/{ChatThread,SellerInbox,BuyerChat}.jsx`.
   Notifications reuse the existing path (a `salesman_notifications` row IS the
   push) and fire only on the first unread of a burst.
+- **Cards from the + sheet (CHAT-SEND, 2026-12-20)**: a message can be a card, `kind` + `payload`
+  (loan check, quote, brand deal, trade-in, viewing time, quote request, request update). `body` always
+  holds a short Malay line, so the inbox, push, email and lead note need no change. Who may send which
+  card is `chat_message_kind_ok()` (a RESTRICTIVE insert policy, so it never rewrites the main insert
+  policy). Every card also lands on the CRM lead through trigger `chat_card_to_crm` (timeline, trade-in,
+  confirmed viewing in `appointments`, stage `viewing_booked`). `payload` is NOT in `chat_messages_ai`.
+  Front end: `src/components/chat/send/` (start at `chatKinds.js`). Migration
+  `20261222c_chat_send_kinds.sql`; until it is applied `chatKindsReady()` is false and no card shows.
+  Full notes: `docs/CHAT_SEND.md`.
 - **A buyer message creates a pipeline lead** (`chat_after_message`, migration
   20260829). Every other inbound path did and chat did not, so a buyer who chose
   "chat here" existed in the Inbox and nowhere else — no pipeline row, no

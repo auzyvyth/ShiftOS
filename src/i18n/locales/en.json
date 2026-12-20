@@ -4618,6 +4618,209 @@
     "message": "Message",
     "send": "Send"
   },
+  "chatSend": {
+    "failed": "Not sent. Check your connection and try again.",
+    "loading": "Loading…",
+    "noCars": "No cars you can send yet. Add a car to your stock first.",
+    "sheet": {
+      "titleSeller": "Send to the buyer",
+      "titleBuyer": "Send to the seller",
+      "subSeller": "Sales tools for this chat.",
+      "subBuyer": "Help the seller find the right car for you.",
+      "toolsSeller": "Sales tools",
+      "toolsBuyer": "Details for the seller",
+      "recommended": "Recommended",
+      "back": "Back",
+      "close": "Close",
+      "warnSeller": "Do not ask for photos of IC, payslips or bank statements in chat. Use the loan check.",
+      "warnBuyer": "Do not send photos of your IC, payslips or bank statements. The seller will send a loan check if needed."
+    },
+    "items": {
+      "loan_check": {
+        "title": "Loan check",
+        "sub": "A link to check eligibility. The DSR result goes straight onto this lead."
+      },
+      "quote": {
+        "title": "Quote and instalment",
+        "sub": "Price, deposit, tenure and monthly payment."
+      },
+      "car": {
+        "title": "A car from my stock",
+        "sub": "A car card with price and photo."
+      },
+      "brand_deal": {
+        "title": "Brand deal",
+        "sub": "Rebates and gifts running now.",
+        "subFor": "Rebates and gifts running now for {{model}}."
+      },
+      "trade_in": {
+        "title": "My trade-in car",
+        "sub": "Model, year, mileage and condition."
+      },
+      "viewing": {
+        "title": "Suggest a viewing time",
+        "sub": "Pick a day and time. The seller can accept or suggest another."
+      },
+      "quote_request": {
+        "title": "Ask for a quote",
+        "sub": "Ask for the full price and monthly estimate."
+      },
+      "request_update": {
+        "title": "Update my request",
+        "sub": "Change budget, payment or when you want to buy."
+      }
+    },
+    "loanForm": {
+      "intro": "The buyer gets a loan check card. They answer a few questions, and the DSR result shows on this lead in the CRM.",
+      "replace": "If this lead already has a loan check link, the new link replaces it.",
+      "carLabel": "Pick the car for this check",
+      "send": "Send loan check",
+      "pickCar": "This lead has no car yet. Pick the car for this check.",
+      "noPrice": "This car has no price. Pick another car or add a price to it.",
+      "pickVariant": "Pick a variant for this lead in the lead panel first.",
+      "tooMany": "Daily loan check limit reached. Try again tomorrow.",
+      "notAllowed": "Only the advisor who owns this lead, on Premium, can send a loan check.",
+      "buyerFirst": "You can send a loan check once the buyer has replied in this chat.",
+      "notABuyer": "This is not a buyer account, so there is no lead for a loan check."
+    },
+    "loanCard": {
+      "label": "Loan check",
+      "title": "Know your loan eligibility before you apply",
+      "sub": "About 1 minute. No IC or payslip needed.",
+      "start": "Start check",
+      "waiting": "Waiting for the buyer to start.",
+      "opened": "The buyer has opened this check.",
+      "result": "Loan check result",
+      "own": "The buyer's own answers. The bank makes the final decision."
+    },
+    "band": {
+      "comfortable": "Comfortable",
+      "tight": "Within limits, but tight",
+      "heavy": "Too high for most banks",
+      "none": "Not complete"
+    },
+    "quoteForm": {
+      "car": "Car",
+      "deposit": "Deposit",
+      "years": "Tenure",
+      "rate": "Interest rate a year ({{basis}})",
+      "rebateFromDeal": "Rebate of {{amount}} from your brand deal is included.",
+      "send": "Send quote",
+      "pickVariant": "For a new car with several variants, use the Quote tab.",
+      "tooMany": "Daily quote limit reached. Try again tomorrow.",
+      "notAllowed": "Quotes are for Premium only.",
+      "problem": {
+        "noPrice": "This car has no price.",
+        "rebateTooBig": "The rebate is more than the price.",
+        "badRate": "Enter a rate between 0.1% and 17%.",
+        "badYears": "Pick a tenure between 1 and 9 years.",
+        "badInsurance": "Insurance amount is too high.",
+        "depositTooBig": "The deposit is more than the loan."
+      }
+    },
+    "quoteCard": {
+      "label": "Quote",
+      "validUntil": "Valid until {{date}}",
+      "price": "Price",
+      "rebate": "Rebate",
+      "deposit": "Deposit",
+      "years": "Tenure",
+      "yearsValue_one": "{{count}} year",
+      "yearsValue_other": "{{count}} years",
+      "monthly": "Monthly estimate",
+      "note": "Estimate only. The bank makes the final decision.",
+      "open": "See the full quote",
+      "opened_one": "The buyer opened this quote {{count}} time.",
+      "opened_other": "The buyer opened this quote {{count}} times.",
+      "notOpened": "The buyer has not opened the full quote yet."
+    },
+    "dealForm": {
+      "intro": "Pick an offer to send. Offers for the car in this chat come first.",
+      "none": "No brand deals running. Add one in Settings, under Offers.",
+      "until": "until {{date}}"
+    },
+    "dealCard": {
+      "label": "{{brand}} deal · {{until}}",
+      "rebate": "Rebate up to {{amount}}"
+    },
+    "tradeForm": {
+      "intro": "This helps the seller value your car. These details are also saved on the seller's record.",
+      "model": "Car model",
+      "modelHint": "For example: Proton Persona 1.6",
+      "year": "Year",
+      "mileage": "Mileage (km)",
+      "gearbox": "Gearbox",
+      "condition": "Condition",
+      "send": "Send to seller"
+    },
+    "tradeCard": {
+      "label": "Trade-in car"
+    },
+    "gearbox": {
+      "auto": "Auto",
+      "manual": "Manual"
+    },
+    "condition": {
+      "excellent": "Excellent",
+      "good": "Good",
+      "fair": "Fair",
+      "needs_work": "Needs work"
+    },
+    "viewingForm": {
+      "intro": "Pick a day and time that suits you. The other side can accept or suggest another time.",
+      "otherIntro": "Suggest another time that suits you.",
+      "date": "Date",
+      "time": "Time",
+      "place": "Place",
+      "past": "That time has passed. Pick another.",
+      "send": "Send suggested time"
+    },
+    "viewingCard": {
+      "label": "Suggested viewing time",
+      "accept": "Accept",
+      "other": "Suggest another time",
+      "accepted": "Viewing time accepted",
+      "otherAsked": "Another time asked",
+      "waiting": "Waiting for a reply.",
+      "acceptedBody": "Masa melihat kereta diterima",
+      "otherBody": "Meminta masa lain untuk melihat kereta"
+    },
+    "place": {
+      "showroom": "At the seller's showroom",
+      "other": "Another place, to discuss in chat"
+    },
+    "askQuoteForm": {
+      "intro": "The seller will send the full price and monthly estimate in this chat.",
+      "note": "Note for the seller (optional)",
+      "noteHint": "For example: 10% deposit, 9 years.",
+      "send": "Ask for a quote"
+    },
+    "askQuoteCard": {
+      "label": "Quote request",
+      "title": "The buyer asks for a quote",
+      "send": "Send a quote"
+    },
+    "updateForm": {
+      "intro": "Fill in only what changed.",
+      "send": "Send update"
+    },
+    "updateCard": {
+      "label": "Request updated",
+      "budget": "Max budget",
+      "monthly": "Max monthly",
+      "pay": "Payment",
+      "when": "When to buy"
+    },
+    "pay": {
+      "loan": "Loan",
+      "cash": "Cash"
+    },
+    "when": {
+      "this_month": "This month",
+      "3_months": "Within 3 months",
+      "looking": "Just looking"
+    }
+  },
   "chatPin": {
     "findMeTitle": "Buyer's request",
     "listingTitle": "Car asked about",

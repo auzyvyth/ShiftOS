@@ -1,0 +1,248 @@
+// CHAT-SEND: the seller's forms on the + sheet. Each ends with onSend({ kind, payload, body }) (ChatSendSheet sends it
+// through useChat's send). The server makes every link and price: these forms only collect choices.
+//
+// - LoanCheckForm  loan_check_link_create (migration 20261212d) on this thread's lead (linked first with chat_link_lead
+//                  when an older thread has none). Same function as the lead
+//                  panel's "Hantar semakan loan" (components/loans/LoanLinkBlocks.jsx), so a new link replaces the
+//                  old one there too. Only the salesman who owns the lead can make it (the function says not_allowed).
+// - QuoteForm      create_quote (migration 20261216c), the same as the Quote tab, with the Quote tab's defaults
+//                  (pages/salesmanPremium/QuoteTab.jsx): this car's running brand deal as the rebate, 10% deposit,
+//                  7 years, the seller's saved Live rate. The monthly is worked out by quoteFigures, the one formula.
+// - BrandDealForm  the seller's own running offers (page_site.promos via useMyOffers), the thread's model first.
+import React, { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Car, ChevronRight } from 'lucide-react';
+import { supabase } from '../../../supabaseClient';
+import { useMyOffers } from '../../../hooks/useMyOffers';
+import { activePromos, findOffer } from '../../../utils/pageSite';
+import { DEFAULT_EIR } from '../../../utils/financing';
+import { RATE_MAX } from '../../../utils/liveMaths';
+import { initialLiveRate } from '../../live/liveCopy';
+import { quoteFigures, quoteProblem, depositFromPct, QUOTE_TENURES, QUOTE_DEFAULT_YEARS, QUOTE_DEPOSITS, QUOTE_DEFAULT_DEPOSIT } from '../../../utils/quoteMaths';
+import { giftLabel } from '../../offers/offerIcons';
+import { carTitle } from '../CarPickerSheet';
+import { C, rm, cardSummary, shortDate } from './chatKinds';
+import { Field, Choices, SendButton, ErrorLine, Intro, fieldStyle } from './formUi';
+
+// The seller's cars this thread may show (same rule as sending a car), the thread's own car first.
+function useSendableCars(threadId, firstId) {
+  const [cars, setCars] = useState(null);
+  useEffect(() => {
+    let live = true;
+    supabase.rpc('chat_sendable_cars', { p_thread_id: threadId }).then(({ data, error }) => {
+      if (!live) return;
+      if (error) { console.error('chat_sendable_cars:', error); setCars([]); return; }
+      const rows = [...(data || [])];
+      rows.sort((a, b) => (b.id === firstId) - (a.id === firstId) || (b.match_rank || 0) - (a.match_rank || 0));
+      setCars(rows);
+    }, () => { if (live) setCars([]); });
+    return () => { live = false; };
+  }, [threadId, firstId]);
+  return cars;
+}
+
+function CarList({ cars, picked, onPick }) {
+  const { t } = useTranslation();
+  if (cars === null) return <p style={{ fontSize: 13, color: C.sub }}>{t('chatSend.loading')}</p>;
+  if (!cars.length) return <p style={{ fontSize: 13, color: C.sub, lineHeight: 1.5 }}>{t('chatSend.noCars')}</p>;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 220, overflowY: 'auto' }}>
+      {cars.map((c) => {
+        const on = picked?.id === c.id;
+        return (
+          <button key={c.id} type="button" onClick={() => onPick(c)} aria-pressed={on}
+            style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 10, border: `1.5px solid ${on ? C.red : C.line}`, background: C.white, color: C.ink, textAlign: 'left', fontFamily: C.font, cursor: 'pointer' }}>
+            {c.image
+              ? <img src={c.image} alt="" style={{ width: 52, height: 38, borderRadius: 6, objectFit: 'cover', flexShrink: 0 }} />
+              : <span style={{ width: 52, height: 38, borderRadius: 6, border: `1px solid ${C.line}`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: C.muted, flexShrink: 0 }}><Car size={16} /></span>}
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: 'block', fontSize: 13.5, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{carTitle(c)}</span>
+              {Number(c.selling_price) > 0 && <span style={{ display: 'block', fontSize: 12, color: C.sub }}>{rm(c.selling_price)}</span>}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ---- Semakan loan ------------------------------------------------------------------------------------------------
+export function LoanCheckForm({ ctx, onSend }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const [needCar, setNeedCar] = useState(false);
+  const [car, setCar] = useState(null);
+  const cars = useSendableCars(ctx.threadId, ctx.listingId);
+
+  const make = async () => {
+    if (busy) return;
+    setBusy(true); setErr('');
+    // CRM: the loan check is made ON the thread's lead, so the buyer's answers and DSR land on that lead (loan_checks,
+    // shown in the lead panel). An older thread with no lead gets one linked first (chat_link_lead, 20261222c).
+    let leadId = ctx.leadId;
+    if (!leadId) {
+      const { data: linked, error: linkErr } = await supabase.rpc('chat_link_lead', { p_thread_id: ctx.threadId });
+      if (linkErr || !linked) {
+        setBusy(false);
+        const m = String(linkErr?.message || '');
+        setErr(m.includes('buyer_not_written') ? t('chatSend.loanForm.buyerFirst') : m.includes('not_a_buyer') ? t('chatSend.loanForm.notABuyer') : t('chatSend.failed'));
+        return;
+      }
+      leadId = linked;
+      ctx.onLeadLinked?.(linked);
+    }
+    const args = { p_lead_id: leadId, p_car_label: car ? carTitle(car) : null, p_price: car ? Number(car.selling_price) || null : null };
+    const { data, error } = await supabase.rpc('loan_check_link_create', args);
+    if (error || !data) {
+      setBusy(false);
+      const m = String(error?.message || '');
+      if (m.includes('no_car')) { setNeedCar(true); setErr(car ? t('chatSend.loanForm.noPrice') : t('chatSend.loanForm.pickCar')); return; }
+      setErr(m.includes('pick_variant') ? t('chatSend.loanForm.pickVariant') : m.includes('too_many') ? t('chatSend.loanForm.tooMany')
+        : m.includes('not_allowed') ? t('chatSend.loanForm.notAllowed') : t('chatSend.failed'));
+      return;
+    }
+    const payload = { path: `/semak-loan/${data}`, ...(car ? { car: carTitle(car) } : null) };
+    const ok = await onSend({ kind: 'loan_check', payload, body: cardSummary('loan_check', payload) });
+    setBusy(false);
+    if (!ok) setErr(t('chatSend.failed'));
+  };
+
+  return (
+    <div>
+      <Intro text={t('chatSend.loanForm.intro')} />
+      <Intro text={t('chatSend.loanForm.replace')} />
+      {needCar && (
+        <Field label={t('chatSend.loanForm.carLabel')}>
+          <CarList cars={cars} picked={car} onPick={setCar} />
+        </Field>
+      )}
+      <ErrorLine text={err} />
+      <SendButton busy={busy} disabled={needCar && !car} onClick={make}>{t('chatSend.loanForm.send')}</SendButton>
+    </div>
+  );
+}
+
+// ---- Sebut harga dan ansuran -------------------------------------------------------------------------------------
+export function QuoteForm({ ctx, onSend }) {
+  const { t } = useTranslation();
+  const cars = useSendableCars(ctx.threadId, ctx.listingId);
+  const { site } = useMyOffers(ctx.userId);
+  const [car, setCar] = useState(null);
+  const [depPct, setDepPct] = useState(QUOTE_DEFAULT_DEPOSIT);
+  const [years, setYears] = useState(QUOTE_DEFAULT_YEARS);
+  const group = useMemo(() => initialLiveRate(DEFAULT_EIR, RATE_MAX), []);
+  const [rate, setRate] = useState(String(group.eir));
+  const basis = group.basis === 'flat' ? 'flat' : 'eir';
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+
+  // The thread's own car is picked for them when there is one.
+  useEffect(() => { if (!car && cars?.length && cars[0].id === ctx.listingId) setCar(cars[0]); }, [cars]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const price = Number(car?.selling_price) || 0;
+  const offer = car ? findOffer(site, car.model) : null;
+  const rebate = Number(offer?.rebate) || 0;
+  const deposit = depositFromPct(depPct, Math.max(0, price - rebate));
+  const f = quoteFigures({ price, rebate, deposit, years, rate, basis });
+  const problem = car ? quoteProblem(f) : 'pickCar';
+
+  const make = async () => {
+    if (busy || problem) return;
+    setBusy(true); setErr('');
+    const { data, error } = await supabase.rpc('create_quote', {
+      p_listing_id: car.id, p_variant_id: null, p_rebate: f.rebate, p_insurance: 0, p_deposit: f.deposit,
+      p_years: f.years, p_rate: f.rate, p_basis: f.basis, p_buyer_label: null,
+    });
+    if (error || !data?.token) {
+      setBusy(false);
+      const m = String(error?.message || '');
+      setErr(m.includes('pick_variant') ? t('chatSend.quoteForm.pickVariant') : m.includes('too_many') ? t('chatSend.quoteForm.tooMany')
+        : m.includes('not_allowed') ? t('chatSend.quoteForm.notAllowed') : t('chatSend.failed'));
+      return;
+    }
+    // The server priced the car; work the card out on ITS price so the card and the /q page agree.
+    const fx = quoteFigures({ price: Number(data.price) || price, rebate: f.rebate, deposit: f.deposit, years: f.years, rate: f.rate, basis: f.basis });
+    const payload = {
+      path: `/q/${data.token}`, ...(data.id ? { qid: data.id } : null), car: carTitle(car), price: Math.round(fx.price), rebate: Math.round(fx.rebate),
+      deposit: Math.round(fx.deposit), years: fx.years, rate: fx.rate, basis: fx.basis, monthly: Math.round(fx.monthly),
+    };
+    const ok = await onSend({ kind: 'quote', payload, body: cardSummary('quote', payload) });
+    setBusy(false);
+    if (!ok) setErr(t('chatSend.failed'));
+  };
+
+  return (
+    <div>
+      <Field label={t('chatSend.quoteForm.car')}><CarList cars={cars} picked={car} onPick={setCar} /></Field>
+      {car && (
+        <>
+          {rebate > 0 && <p style={{ margin: '10px 0 0', fontSize: 12.5, color: C.redDark }}>{t('chatSend.quoteForm.rebateFromDeal', { amount: rm(rebate) })}</p>}
+          <Choices label={t('chatSend.quoteForm.deposit')} value={depPct} onChange={(v) => setDepPct(v ?? QUOTE_DEFAULT_DEPOSIT)}
+            options={QUOTE_DEPOSITS.map((p) => [p, `${p}%`])} />
+          <Choices label={t('chatSend.quoteForm.years')} value={years} onChange={(v) => setYears(v ?? QUOTE_DEFAULT_YEARS)}
+            options={QUOTE_TENURES.map((y) => [y, t('chatSend.quoteCard.yearsValue', { count: y })])} />
+          <Field label={t('chatSend.quoteForm.rate', { basis: basis === 'flat' ? 'flat' : 'EIR' })}>
+            <input inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value.replace(/[^0-9.]/g, '').slice(0, 5))} style={fieldStyle} />
+          </Field>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 14, paddingTop: 10, borderTop: `1px solid ${C.line}` }}>
+            <span style={{ fontSize: 13, color: C.sub }}>{t('chatSend.quoteCard.monthly')}</span>
+            <span style={{ fontSize: 20, fontWeight: 800, color: C.red }}>{f.monthly > 0 ? rm(f.monthly) : '-'}</span>
+          </div>
+        </>
+      )}
+      <ErrorLine text={err || (car && problem ? t(`chatSend.quoteForm.problem.${problem}`, t('chatSend.failed')) : '')} />
+      <SendButton busy={busy} disabled={!!problem} onClick={make}>{t('chatSend.quoteForm.send')}</SendButton>
+    </div>
+  );
+}
+
+// ---- Tawaran jenama ----------------------------------------------------------------------------------------------
+export function BrandDealForm({ ctx, onSend }) {
+  const { t } = useTranslation();
+  const { site } = useMyOffers(ctx.userId);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const model = String(ctx.subjectModel || '').toLowerCase();
+  const promos = useMemo(() => {
+    const list = activePromos(site);
+    return model ? [...list].sort((a, b) => (b.model.toLowerCase() === model) - (a.model.toLowerCase() === model)) : list;
+  }, [site, model]);
+
+  const send = async (p) => {
+    if (busy) return;
+    setBusy(true); setErr('');
+    const payload = {
+      model: p.model, ...(p.brand ? { brand: p.brand } : null), ...(Number(p.rebate) > 0 ? { rebate: Number(p.rebate) } : null),
+      ...(p.gifts?.length ? { gifts: p.gifts } : null), ...(p.text ? { text: p.text } : null), until: p.until,
+    };
+    const ok = await onSend({ kind: 'brand_deal', payload, body: cardSummary('brand_deal', payload) });
+    setBusy(false);
+    if (!ok) setErr(t('chatSend.failed'));
+  };
+
+  if (site === null) return <p style={{ fontSize: 13, color: C.sub }}>{t('chatSend.loading')}</p>;
+  if (!promos.length) return <Intro text={t('chatSend.dealForm.none')} />;
+  return (
+    <div>
+      <Intro text={t('chatSend.dealForm.intro')} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 8 }}>
+        {promos.map((p) => (
+          <button key={`${p.brand || ''}${p.model}`} type="button" disabled={busy} onClick={() => send(p)}
+            style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 10, border: `1.5px solid ${p.model.toLowerCase() === model ? C.red : C.line}`, background: C.white, color: C.ink, textAlign: 'left', fontFamily: C.font, cursor: 'pointer' }}>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: 'block', fontSize: 14, fontWeight: 700 }}>{[p.brand, p.model].filter(Boolean).join(' ')}</span>
+              <span style={{ display: 'block', fontSize: 12, color: C.sub, marginTop: 2 }}>
+                {[Number(p.rebate) > 0 ? t('chatSend.dealCard.rebate', { amount: rm(p.rebate) }) : null,
+                  ...(p.gifts || []).slice(0, 2).map((g) => giftLabel(g, 'ms')),
+                  t('chatSend.dealForm.until', { date: shortDate(p.until) })].filter(Boolean).join(' · ')}
+              </span>
+            </span>
+            <ChevronRight size={16} color={C.muted} />
+          </button>
+        ))}
+      </div>
+      <ErrorLine text={err} />
+    </div>
+  );
+}
