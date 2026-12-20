@@ -28,15 +28,17 @@ export const DRAFT_KEY = 'drevo-findme-draft-v1';
 const DRAFT_TTL_MS = 6 * 60 * 60 * 1000;
 const BLANK = {
   condition: null, brand: '', model: '', variant: '', minYear: '', maxYear: '', bodyType: null,
-  pay: null, budget: '', state: undefined, when: null, tradeIn: null, note: '', consent: false, showPhoto: false,
+  pay: null, budget: '', otr: '', state: undefined, when: null, tradeIn: null, note: '', consent: false, showPhoto: false,
   photo: null, // data URL of the buyer's own car photo (used only), uploaded on submit
 };
 
+// LOAN-OTR (owner, 2026-12-20): a loan buyer also gives the car's on-the-road (OTR) budget, step 'otr'. It is saved
+// as max_budget beside max_monthly (migration 20261222d keeps both), so a seller's loan check can start from it.
 // The screens this buyer sees, in order. Years and the photo only for used; body type only
 // with no model. One list, so answering (which can change it) and the progress bar agree.
 const stepsFor = (f) => [
   'condition', 'brand', 'model', ...(f.condition === 'used' ? ['years'] : []), ...(f.model ? [] : ['body']),
-  'pay', 'budget', 'when', 'state', 'trade', 'note', ...(f.condition === 'used' ? ['photo'] : []), 'review',
+  'pay', 'budget', ...(f.pay === 'loan' ? ['otr'] : []), 'when', 'state', 'trade', 'note', ...(f.condition === 'used' ? ['photo'] : []), 'review',
 ];
 // Brand cards shown first for used cars; the rest sit behind "Jenama lain" (all of CAR_DATA).
 const USED_TOP = ['Perodua', 'Proton', 'Honda', 'Toyota', 'Nissan', 'Mazda', 'Mitsubishi', 'BMW'];
@@ -149,6 +151,7 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
   const [brandQ, setBrandQ] = useState('');
   const [customYears, setCustomYears] = useState(false);
   const [otherBudget, setOtherBudget] = useState(false);
+  const [otherOtr, setOtherOtr] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const isNew = f.condition === 'new';
@@ -192,7 +195,7 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
     const args = {
       p_brand: f.brand, p_model: f.model || null,
       p_min_year: !isNew && f.minYear ? Number(f.minYear) : null, p_max_year: !isNew && f.maxYear ? Number(f.maxYear) : null,
-      p_max_budget: budgetKind === 'cash' ? amount : null, p_state: f.state || null, p_note: f.note.trim() || null,
+      p_max_budget: budgetKind === 'cash' ? amount : (f.otr ? Number(f.otr) : null), p_state: f.state || null, p_note: f.note.trim() || null,
       p_contact_consent: f.consent, p_show_photo: f.showPhoto,
       p_condition: f.condition, p_variant: isNew && f.variant ? f.variant : null,
       p_max_monthly: budgetKind === 'monthly' ? amount : null,
@@ -214,7 +217,7 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
   const preview = {
     brand: f.brand, model: f.model || null, variant: f.variant || null, condition: f.condition, body_type: f.bodyType,
     min_year: f.minYear ? Number(f.minYear) : null, max_year: f.maxYear ? Number(f.maxYear) : null,
-    max_budget: budgetKind === 'cash' && f.budget ? Number(f.budget) : null,
+    max_budget: budgetKind === 'cash' ? (f.budget ? Number(f.budget) : null) : (f.otr ? Number(f.otr) : null),
     max_monthly: budgetKind === 'monthly' && f.budget ? Number(f.budget) : null,
     state: f.state || null, pay_method: f.pay, buy_when: f.when, trade_in: f.tradeIn,
   };
@@ -338,6 +341,32 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
         </>
       );
       if (otherBudget) foot = <button type="button" className="fm-btn red" disabled={!f.budget || bad} onClick={() => next()}>{t('fm.next')}</button>;
+      break;
+    }
+    case 'otr': {
+      // LOAN-OTR: the car's on-the-road price the loan buyer has in mind. Same cards as the cash budget.
+      q = t('fm.qOtr');
+      const n = Number(f.otr);
+      const bad = otherOtr && f.otr && (n < 1000 || n > 10000000);
+      body = (
+        <>
+          <p className="fmw-sub">{t('fm.qOtrSub')}</p>
+          <div className="fmw-grid">
+            {TOTAL.map((v) => (
+              <Card key={v} low on={!otherOtr && n === v} onClick={() => { setOtherOtr(false); answer({ otr: String(v) }); }}>{rm(v)}</Card>
+            ))}
+            <Card low on={otherOtr} onClick={() => { setOtherOtr(true); setF((s) => ({ ...s, otr: '' })); }}>{t('fm.otherAmount')}</Card>
+          </div>
+          {otherOtr && (
+            <input className="fmw-field" style={{ marginTop: 14 }} inputMode="numeric" autoFocus value={f.otr}
+              aria-label={q} placeholder={t('fm.budgetPh')}
+              onChange={(e) => setF((s) => ({ ...s, otr: e.target.value.replace(/\D/g, '').slice(0, 8) }))} />
+          )}
+          {bad && <p className="fmw-err">{t('fm.err.invalid_budget')}</p>}
+          <button type="button" className="fmw-skip" onClick={() => { setOtherOtr(false); answer({ otr: '' }); }}>{t('fm.skip')}</button>
+        </>
+      );
+      if (otherOtr) foot = <button type="button" className="fm-btn red" disabled={!f.otr || bad} onClick={() => next()}>{t('fm.next')}</button>;
       break;
     }
     case 'when':

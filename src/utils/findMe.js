@@ -39,9 +39,12 @@ export function postYears(p) {
   return '';
 }
 
-export const postBudget = (p) =>
-  Number(p.max_monthly) > 0 ? i18n.t('fm.monthlyUpTo', { n: Number(p.max_monthly).toLocaleString('en-MY') })
-    : Number(p.max_budget) > 0 ? i18n.t('fm.budgetUpTo', { n: Number(p.max_budget).toLocaleString('en-MY') }) : i18n.t('fm.budgetOpen');
+// LOAN-OTR: a loan buyer can give both, the monthly and the car's OTR budget ("Sehingga RM 900 sebulan · OTR sehingga RM 80,000").
+export const postBudget = (p) => {
+  const monthly = Number(p.max_monthly) > 0 ? i18n.t('fm.monthlyUpTo', { n: Number(p.max_monthly).toLocaleString('en-MY') }) : null;
+  const total = Number(p.max_budget) > 0 ? i18n.t(monthly ? 'fm.otrUpTo' : 'fm.budgetUpTo', { n: Number(p.max_budget).toLocaleString('en-MY') }) : null;
+  return [monthly, total].filter(Boolean).join(' · ') || i18n.t('fm.budgetOpen');
+};
 
 // FINDME-3: the answers that tell a seller who to call first, as short tags,
 // "this month" first. Empty for posts made before the new form.

@@ -9,7 +9,7 @@ import CarPickerSheet, { carTitle, fmtRM } from './CarPickerSheet';
 import ChatSendSheet from './send/ChatSendSheet';
 import ChatCard from './send/ChatCards';
 import useThreadInfo from './send/useThreadInfo';
-import { isCard, buyerPayMethod, viewingAnswers } from './send/chatKinds';
+import { isCard, buyerPayMethod, buyerBudget, viewingAnswers } from './send/chatKinds';
 import { supabase } from '../../supabaseClient';
 import useVisualViewport from '../../hooks/useVisualViewport';
 import { AI_FEATURES_ENABLED } from '../../utils/aiFeatureFlag';
@@ -648,7 +648,12 @@ export default function ChatThread({
       {/* Overlay rule 3: one sheet at a time, so the + sheet closes before the car picker opens. */}
       {sendSheet && (
         <ChatSendSheet role={role} initial={sendSheet.initial} initialIntro={sendSheet.intro} photoSlot={photoSlot}
-          ctx={{ ...threadInfo, threadId, kindsReady, buyerPay: buyerPayMethod(messages, pin?.pay_method || null), onLeadLinked: () => setInfoRefresh(Date.now()) }}
+          ctx={{ ...threadInfo, threadId, kindsReady, buyerPay: buyerPayMethod(messages, pin?.pay_method || null),
+            // LOAN-OTR: the buyer's OTR budget (their newest "Kemas kini permintaan", else their Find me answer) and the
+            // car they asked about, which prefill the loan check's price and label.
+            buyerOtr: buyerBudget(messages, pin?.max_budget || null),
+            pinLabel: pin?.kind === 'find_me' ? [pin.brand, pin.model, pin.variant].filter(Boolean).join(' ') : null,
+            onLeadLinked: () => setInfoRefresh(Date.now()) }}
           onPickCar={() => { setSendSheet(null); setPickingCar(true); }}
           onSend={sendCard} onClose={() => setSendSheet(null)} />
       )}

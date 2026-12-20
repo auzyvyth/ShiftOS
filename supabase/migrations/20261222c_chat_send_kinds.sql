@@ -1,8 +1,7 @@
 -- CHAT-SEND (Build 3 of the chat sales tools, owner 2026-12-20 "Start builds"): what each side can send from the
 -- + sheet in chat, as cards.
 --
--- STATUS: WRITTEN, NOT APPLIED. Staging and drevo.my share this database. Apply only between 00:00 and 09:00 MYT
--- (or when the owner says otherwise). The app works before it is applied: src/hooks/useChat.js checks whether the
+-- STATUS: APPLIED 2026-12-20 23:00 MYT (owner's "Good to go", nobody live), after 20261221c and 20261222a. The app works before it is applied: src/hooks/useChat.js checks whether the
 -- columns exist and, until they do, the + sheet shows only "Kereta daripada stok saya".
 --
 -- What it adds

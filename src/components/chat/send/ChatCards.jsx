@@ -38,7 +38,7 @@ function LoanCheckCard({ msg, role, leadId }) {
         <p style={{ ...label('#fecaca') }}>{t('chatSend.loanCard.label')}</p>
         <p style={{ margin: '4px 0 0', fontSize: 18, fontWeight: 800, lineHeight: 1.2 }}>{t('chatSend.loanCard.title')}</p>
         <p style={{ margin: '6px 0 0', fontSize: 12.5, color: '#f4f4f5', lineHeight: 1.45 }}>{t('chatSend.loanCard.sub')}</p>
-        {p.car && <p style={{ margin: '6px 0 0', fontSize: 12, color: '#f4f4f5' }}>{p.car}</p>}
+        {p.car && <p style={{ margin: '6px 0 0', fontSize: 12, color: '#f4f4f5' }}>{[p.car, Number(p.price) > 0 ? `OTR ${rm(p.price)}` : null].filter(Boolean).join(' · ')}</p>}
       </div>
       {role === 'buyer' ? (
         <a href={p.path} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 46, margin: '0 12px 12px', borderRadius: 10, background: C.white, color: C.ink, fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
