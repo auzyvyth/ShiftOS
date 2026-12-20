@@ -20,3 +20,7 @@ the chat notes and not checked against code.
   has an open request, enforced in the database (`create_find_me_post` + a unique index), and the page asks the buyer
   to close their open request before a new form starts. Closing keeps the sellers' chats. Migration `20261223a`
   applied 21 Dec, 12:05 AM MYT. (PR into staging, branch `claude/findme-one-request`)
+- Find me, alert every seller for now (owner's call, to prove the flow works before smarter matching): every new
+  request sends the bell (and phone push where turned on) to every active approved seller, and the sellers'
+  "Buyers looking for your cars" card lists every open request. Brand matching is kept for later. Migration
+  `20261223b` written, NOT applied. (PR into staging, branch `claude/findme-alert-everyone`)
