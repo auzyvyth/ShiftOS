@@ -7,6 +7,7 @@ import { modelFacts, rm as formatRm } from '../../../utils/newCars';
 import { useNewCarInfos } from '../../newcar/NewCarListingInfo';
 import useFitText from '../../../hooks/useFitText';
 import { carSizeK } from '../../../utils/carSize';
+import { LOGOS } from '../../../config/brandLogos';
 
 // SHOWROOM-HERO (owner, 2026-11-29): the Premium page's third hero layout (`hl=showroom`).
 // A dark band: the seller's chips, the model's name huge, ONE cut-out car on a floor, price + three facts.
@@ -26,6 +27,14 @@ function replyShort(label) {
   return hit ? hit[1] : null;
 }
 const pad2 = (x) => String(x).padStart(2, '0');
+
+// BRAND-LOGO (owner, 2026-12-20: "Add the logo"): the brand line over the model name carries the brand's logo
+// from the ONE map (src/config/brandLogos.js), drawn white like the words. A brand with no logo there keeps the
+// words only. Matched without case, because a car's brand is typed by sellers ("PROTON", "proton").
+const logoFor = (brand) => {
+  const key = Object.keys(LOGOS).find((k) => k.toLowerCase() === String(brand || '').trim().toLowerCase());
+  return key ? LOGOS[key] : null;
+};
 
 const CSS = `
 /* The band runs edge to edge of the screen but its CONTENT sits in the page's own column (.ap-shell), so the
@@ -112,6 +121,11 @@ const CSS = `
 .sr-glow { position: absolute; z-index: 0; left: -12%; right: -12%; bottom: 30px; height: 210px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(var(--ap-rgb, 220,38,38), .32), rgba(var(--ap-rgb, 220,38,38), 0)); }
 .sr-title { grid-row: 1; position: relative; z-index: 1; max-width: calc(100% - 72px); pointer-events: none; }
 .sr-title span { display: block; font-size: 12px; letter-spacing: .38em; font-weight: 700; font-style: italic; text-transform: uppercase; color: rgba(255,255,255,.78); }
+/* BRAND-LOGO: the logo sits left of the brand word, white (any colour logo turns white), the same see-through as the
+   words. Its negative margins keep the brand line exactly as tall as the words alone, so the name, car and price
+   below do not move (STATIC SLOTS) whether a brand has a logo or not. */
+.sr-title span.has-logo { display: flex; align-items: center; gap: .7em; }
+.sr-logo { flex: none; height: 2em; width: auto; max-width: 5em; margin: -.5em 0; object-fit: contain; filter: brightness(0) invert(1); opacity: .78; }
 .sr .sr-title b { display: block; margin-top: 4px; font: italic 900 clamp(48px, 15vw, 72px)/.95 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.03em; overflow-wrap: anywhere; filter: drop-shadow(0 6px 24px rgba(0,0,0,.45)); }
 /* A long model name (City Hatchback) is set smaller so it never breaks mid-word. */
 .sr .sr-title b.long { font-size: clamp(36px, 10vw, 48px); }
@@ -325,7 +339,10 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
           <div className="sr-stage keep-alpha">
             <div className="sr-glow" aria-hidden="true" />
             <div className="sr-title" key={`t${car.id}`}>
-              <span>{car.brand}</span>
+              <span className={logoFor(car.brand) ? 'has-logo' : undefined}>
+                {logoFor(car.brand) && <img className="sr-logo" src={logoFor(car.brand)} alt="" />}
+                {car.brand}
+              </span>
               <b ref={modelRef} className={String(car.model || '').length > 9 ? 'long' : undefined}>{car.model}</b>
               {line && <em className="sh">{line}</em>}
             </div>
