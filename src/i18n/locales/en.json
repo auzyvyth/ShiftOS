@@ -6853,7 +6853,7 @@
       "invalid_year": "Check the years.",
       "invalid_budget": "Budget must be between RM 1,000 and RM 10,000,000.",
       "note_too_long": "Keep the note under {{n}} characters.",
-      "too_many_open_posts": "You already have 3 open posts. Mark one as found or close it first.",
+      "too_many_open_posts": "You already have an open request. Close it first to make a new one.",
       "rate_limited": "You have posted 5 times today. Try again tomorrow.",
       "not_a_seller": "Only dealers and agents can answer posts.",
       "seller_under_review": "Your seller account is still being reviewed. You can answer posts once it is approved.",
@@ -7081,7 +7081,12 @@
     "photoAdd": "Add a photo of the car",
     "photoSaving": "Saving photo...",
     "photoFailed": "The photo could not be saved. Please try again.",
-    "specPhoto": "Photo"
+    "specPhoto": "Photo",
+    "hasOpenTitle": "You already have an open request",
+    "hasOpenBody": "Each buyer account can have one request at a time. Close this request to make a new one. Your chats with sellers stay.",
+    "closeAndNew": "Close it and make a new request",
+    "closing": "Closing…",
+    "viewMyRequest": "See my request"
   },
   "fc": {
     "financing": "Financing",

@@ -11,10 +11,11 @@ import { postTitle, postBudget, postPlace, postAge, postTags } from "../../utils
 // then same state, then newest (order set in find_me_my_matches, migration 20261221b).
 //
 // Where things connect:
-//   - The match rule lives in ONE place, DB `_find_me_seller_matches` (migration
-//     20261221a). `find_me_my_matches()` uses it for this card and
-//     `trg_find_me_alert_sellers` uses it for the bell + push when a post goes up.
-//     Never re-implement the rule here.
+//   - FINDME-7 (owner, 21 Dec, migration 20261223b): for now EVERY active seller is
+//     alerted for EVERY request and this card lists every open request, those that
+//     match their stock first (`_find_me_seller_matches`, kept for smarter matching later).
+//     `find_me_my_matches()` feeds this card and `trg_find_me_alert_sellers` sends the
+//     bell + push when a post goes up. Never re-implement the rule here.
 //   - The push opens the seller's home (push_home_path), so this card is what they
 //     land on. Tapping a row opens /find-me/<id> (src/pages/FindMePage.jsx), where
 //     "I have it" -> find_me_reply opens the chat.
