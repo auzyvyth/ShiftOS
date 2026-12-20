@@ -26,6 +26,8 @@ eq(stateOf('Narnia'), null, 'unknown state');
 eq(townOf('Sungai jawi'), { slug: 'sungai-jawi', name: 'Sungai Jawi' }, 'town title case + slug');
 eq(townOf('Wilayah persekutuan '), null, 'a state name is not a town');
 eq(townOf('Seluruh Malaysia'), null, 'the whole country is not a town');
+eq(townOf('Seluruh semenanjung Malaysia'), null, 'a region typed as a sentence is not a town (live row 2026-12-20)');
+eq(townOf('Lembah Klang')?.slug, 'lembah-klang', 'a named area is kept');
 eq(townOf('0123456789'), null, 'a phone number is not a town');
 eq(areasOf('Butterworth, Bukit Mertajam dan Seberang Jaya / Penang').map((a) => a.slug),
   ['butterworth', 'bukit-mertajam', 'seberang-jaya'], 'areas split on , dan / and the state dropped');

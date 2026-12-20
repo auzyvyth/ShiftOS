@@ -4,7 +4,7 @@
 //   api/og.js                     -> the HTML Google and AI crawlers get (vercel.json sends bots there)
 //   api/sitemap.js                -> which hub URLs exist + Lite/Premium priority of /s/ pages
 //   src/pages/AdvisorHubPage.jsx  -> the page people see (same words, same JSON-LD)
-// Data: rows of get_advisor_directory() (migration 20261221d_advisor_directory.sql).
+// Data: rows of get_advisor_directory() (migration 20261222f_advisor_directory.sql).
 // Tests: npm run test:advisorhubs (tests/advisorHubs.test.mjs).
 //
 // Lite vs Premium (owner: "Lite a little better, Premium better"):
@@ -68,6 +68,8 @@ export function townOf(raw) {
   const p = plain(t);
   if (!p || p.length < 2 || t.length > 40) return null;
   if (NOT_A_TOWN.has(p) || stateOf(p)) return null;
+  // "Seluruh semenanjung Malaysia", "Semua kawasan Utara": a region or the whole country, never a town.
+  if (/\b(seluruh|semua|malaysia|semenanjung|whole|nationwide)\b/.test(p)) return null;
   if (/[0-9]{4,}/.test(t)) return null; // never a phone or postcode run
   return { slug: slugify(p), name: titleCase(t) };
 }

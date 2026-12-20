@@ -271,7 +271,7 @@ export default async function handler(req) {
   } catch (_) {}
 
   // Salesman mini-pages — root domain only.
-  // SEO-HUBS: get_advisor_directory (migration 20261221d) gives each page its tier (Premium 0.8,
+  // SEO-HUBS: get_advisor_directory (migration 20261222f) gives each page its tier (Premium 0.8,
   // Lite 0.6), a lastmod that includes profile edits, and the /sales-advisors hubs (only places
   // with an active advisor). Until that migration runs it returns nothing, and the old
   // get_public_agent_slugs list is used exactly as before (no hubs).

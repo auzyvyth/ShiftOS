@@ -1,6 +1,5 @@
 -- SEO-HUBS (owner, 2026-12-20): advisor hub pages /sales-advisors/{brand}/{state}/{city}
--- and the sitemap's lastmod for /s/{slug}.  QUEUED: write-only until the owner says yes.
--- Apply in the 00:00-09:00 MYT window (staging shares the live database).
+-- and the sitemap's lastmod for /s/{slug}.  APPLIED 2026-12-21 00:01 MYT (owner: "Apply after midnight").
 --
 -- Where this connects:
 --   get_advisor_directory()  -> api/og.js (crawler HTML for the hubs), api/sitemap.js (hub URLs +

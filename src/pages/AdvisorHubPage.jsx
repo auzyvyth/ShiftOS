@@ -18,7 +18,7 @@ import {
 } from "../utils/advisorHubs";
 
 // SEO-HUBS (owner, 2026-12-20): /sales-advisors, /sales-advisors/:brand, /:brand/:state, /:brand/:state/:city.
-// Data: get_advisor_directory() (migration 20261221d). Every word, the order (Premium first) and the
+// Data: get_advisor_directory() (migration 20261222f). Every word, the order (Premium first) and the
 // JSON-LD come from src/utils/advisorHubs.js, shared with api/og.js, which is what Google reads
 // (vercel.json sends crawlers there). This page is what people see; keep the two in step by
 // changing advisorHubs.js, never by adding words here.

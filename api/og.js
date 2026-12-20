@@ -846,7 +846,7 @@ function buildListingHtml({ title, description, h1, intro, cars, canonical, base
 }
 
 // ── Advisor hubs (/sales-advisors/{brand}/{state}/{city}) — SEO-HUBS ─────────
-// get_advisor_directory (migration 20261221d). Before that migration runs the call
+// get_advisor_directory (migration 20261222f). Before that migration runs the call
 // returns nothing, so every hub is a 404 and /s/ pages simply carry no breadcrumb.
 async function getAdvisorDir() {
   const rows = await sbRpc("get_advisor_directory", {});
