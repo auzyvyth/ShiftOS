@@ -15,13 +15,17 @@
 /* Owner's sketch (2026-12-20), action first. One column, max 760px, on every screen:
    headline + short line -> New | Used side by side -> new-car requests -> used-car requests
    -> how it works. */
-/* Background (owner: "add a little flavor, it seems so empty"): the marketplace page ground
-   #F7F6F2 under a white-to-ground ramp at the top, and the home hero's red corner slash
-   (.hh-slash) in the top-right corner, small enough on a phone to stay clear of the headline. */
+/* Background (owner, 20 Dec: "a little smudge of gradients, make it look premium, like our
+   premium design"): soft blurred smudges in the Premium red (RenewSheet / OfferWizard glow,
+   rgba(220,38,38,..)) and graphite over the marketplace ground #F7F6F2. Background only:
+   cards and buttons stay white, per the owner's no-tint rule. No animation. */
 .fm-land { position: relative; overflow: hidden; background: #f7f6f2; }
-.fm-land::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 460px; background: linear-gradient(180deg, #fff 0%, #fff 45%, #f7f6f2 100%); }
-.fm-land::after { content: ""; position: absolute; top: 0; right: 0; width: clamp(64px, 18vw, 280px); height: clamp(150px, 30vw, 320px);
-  background: linear-gradient(160deg, #ef2b2b, #b40f0f); clip-path: polygon(30% 0, 100% 0, 100% 100%); }
+.fm-land::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 1100px; pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 420px at 92% -60px, rgba(220, 38, 38, .22), rgba(220, 38, 38, 0) 72%),
+    radial-gradient(ellipse 55% 360px at -5% 260px, rgba(15, 17, 21, .07), rgba(15, 17, 21, 0) 70%),
+    radial-gradient(ellipse 50% 320px at 105% 720px, rgba(220, 38, 38, .10), rgba(220, 38, 38, 0) 70%),
+    linear-gradient(180deg, #fff 0%, #fbfaf8 40%, #f7f6f2 100%); }
 .fm-page { position: relative; z-index: 1; max-width: 760px; }
 .fm-hero { padding: 28px 0 0; }
 .fm-title { font-size: clamp(48px, 13vw, 84px); line-height: .92; }
@@ -59,7 +63,8 @@
 .fm-td-req .fm-thumb { width: clamp(64px, 16vw, 88px); height: auto; aspect-ratio: 4 / 3; }
 .fm-td-req .fm-thumb img { object-fit: contain; }
 .fm-td-in { min-width: 0; }
-.fm-td-in b { display: block; font-size: 15px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+/* Car name in the normal body weight, each word starting with a capital (owner, 20 Dec). */
+.fm-td-in b { display: block; font-size: 15.5px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; text-transform: capitalize; }
 .fm-td-in span { display: block; font-size: 13px; color: var(--fm-sub); margin-top: 2px; }
 .fm-td-in em { display: block; font-style: normal; font-size: 12.5px; font-weight: 600; color: var(--fm-sub); margin-top: 2px; }
 .fm-td-in em.on { color: #15803d; }
@@ -82,9 +87,9 @@
    3 right), the big number on the left, then the right, then the left. The words are always
    left-aligned so the three read as one clean column. */
 .fm-how { display: grid; gap: 12px; margin-top: 16px; }
-.fm-how-step { display: flex; align-items: center; gap: 18px; padding: 16px 18px; background: #fff; border: 1.5px solid var(--fm-line); }
-.fm-how-step:nth-child(odd) { border-right: 0; border-radius: 14px 0 0 14px; padding-right: 0; }
-.fm-how-step.flip { flex-direction: row-reverse; border-left: 0; border-radius: 0 14px 14px 0; padding-left: 0; }
+.fm-how-step { display: flex; align-items: center; gap: 18px; padding: 18px 20px; background: #fff; border: 1.5px solid var(--fm-line); }
+.fm-how-step:nth-child(odd) { border-right: 0; border-radius: 14px 0 0 14px; }
+.fm-how-step.flip { flex-direction: row-reverse; border-left: 0; border-radius: 0 14px 14px 0; }
 .fm-how-step > div { flex: 1; min-width: 0; text-align: left; }
 .fm-how-n { flex: none; width: 56px; text-align: center; font: italic 400 64px/.85 var(--fm-head); color: var(--fm-red); }
 .fm-how-step b { display: block; font-size: 16px; font-weight: 600; line-height: 1.25; color: var(--fm-ink); }

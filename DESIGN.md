@@ -220,9 +220,9 @@ layouts and themes. The whole page." So the look is the marketplace home's
 - Owner's rules on top: no tints anywhere (colour on lines and text, never a fill), no badges,
   no pill shapes, no car picture in the hero, no search box, no privacy box, no dark strip.
 - Landing follows the owner's hand sketch, action first, one 760px column on the marketplace
-  ground `#F7F6F2` (white ramp at the top, the home hero's red corner slash top-right): a 4-word
+  ground `#F7F6F2` with soft blurred smudges in the Premium red and graphite (background only): a 4-word
   headline + one short line; Kereta baharu | Kereta terpakai side by side; new-car requests, then
-  used-car requests, each request its own white card with "Saya ada" / "Lihat" as an underlined
+  used-car requests, each request its own white card (car name in normal weight, each word capitalised) with "Saya ada" / "Lihat" as an underlined
   link (no red button); on a phone a card is only the photo, the name and the year; "How it
   works" = 3 full-width boxes open on one side (1 right, 2 left, 3 right), big red Bebas number
   left / right / left, words always left-aligned.
