@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Contact, Eye, EyeOff, Expand, Info, LayoutTemplate, List, Lock, Maximize2, Search, Pencil, Shrink, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Contact, Eye, EyeOff, Expand, Info, LayoutTemplate, List, Lock, Maximize2, Search, Pencil, Shrink, SlidersHorizontal, UserPlus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '../../supabaseClient';
@@ -33,6 +33,10 @@ import { SITE_URL } from '../../config/site';
 import { runInviteShare } from '../referral/InviteStrip';
 import LiveStudio from './LiveStudio';
 import LiveLookIntro from './LiveLookIntro';
+import { useProfile, getDealerIdFromProfile } from '../../hooks/useProfile';
+import { leadPathFor } from '../../utils/enquiryLink';
+import { liveLeadRow, upsertSaved, sameViewer, quoteArgsFor } from '../../utils/liveLeads';
+import { quoteFigures, quoteMessage, saveQuoteToken } from '../../utils/quoteMaths';
 
 // Live presentation — the seller's full-screen view of their own cars, built
 // to be shown on a TikTok / FB live (camera on the screen, or screen-share).
@@ -475,6 +479,16 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   const [viewer, setViewer] = useState('');
   const [viewerQueue, setViewerQueue] = useState([]);
   const [viewerDraft, setViewerDraft] = useState('');
+  // LIVE-LEADS (owner, 2026-12-20): a viewer saved as a lead, with the car and the
+  // figures they asked about. `savedLeads` lives for this Live only and feeds the
+  // after-Live list in the report; the leads themselves are in the seller's Leads.
+  // Only the seller on their own page (a signed-in profile that IS this seller),
+  // full presenter only (Lite's basic presenter has no Quote tab).
+  const { profile: me } = useProfile();
+  const canSaveLead = !basic && !embedded && !!sellerId && me?.id === sellerId;
+  const [savedLeads, setSavedLeads] = useState([]);
+  const [leadAsk, setLeadAsk] = useState(null); // null | { handle, entry }
+  const [leadSaving, setLeadSaving] = useState(false);
   const pickBudgetVariant = (n, variantId) => setBudgetPick((p) => ({ ...p, [n]: variantId }));
   const [report, setReport] = useState(null); // null = presenting; {loading} | result
   // Back while presenting asks first (a stray swipe must not end a live),
@@ -485,6 +499,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // Back closes the photo first, then (asking) the live.
   useModalHistory(!embedded && photoFull, () => setPhotoFull(false));
   useModalHistory(!embedded && confirmEnd, () => setConfirmEnd(false));
+  useModalHistory(!embedded && !!leadAsk, () => setLeadAsk(null));
   const rememberRebate = (key) => { rebatePrev.current[key] = rebates[key] ?? ''; };
   const checkRebate = (key, listPrice) => {
     const n = Number(rebates[key]) || 0;
@@ -1167,6 +1182,62 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     setBudgetAmount('');
     setBudgetCommit('');
   };
+  // LIVE-LEADS: what a save keeps. On the Cars screen: the car on screen with the
+  // viewer's picks (deposit chip, tenure, NCD in the insurance). In Budget > Viewer:
+  // the car the answer named (or the one just above), with the Budget settings and
+  // the viewer's take-home pay + commitments. The same figures the stage shows.
+  const leadFromCar = () => ({
+    handle: viewer, n: idx + 1, car: shown, variantId: variant?.model_id || null,
+    monthly: canLoan ? answer : 0, deposit: picked.down, years: pickYears, rate, basis,
+    rebate, insurance: insAmt, pay: payMode ? amount : 0, commit, at: new Date().toISOString(),
+  });
+  const leadFromReveal = () => {
+    const m = reveal?.best || reveal?.next;
+    if (!m) return null;
+    const r = rateOf(m.car);
+    return {
+      handle: viewer, n: m.n, car: m.car, variantId: m.car._variantId || null,
+      monthly: m.monthly, deposit: bDown, years: m.years, rate: r.rate, basis: r.basis,
+      rebate: netPrice(m.car, rebates).rebate, insurance: budgetOpts.extraFor(m.car), pay: amount, commit,
+      at: new Date().toISOString(),
+    };
+  };
+  const openLeadSave = (entry) => {
+    if (!canSaveLead || !entry?.car) return;
+    setLeadAsk({ handle: entry.handle || '', entry });
+  };
+  const submitLead = async () => {
+    if (!leadAsk || leadSaving) return;
+    const handle = viewerHandle(leadAsk.handle);
+    if (!handle) return;
+    const e = { ...leadAsk.entry, handle };
+    const row = liveLeadRow(e, { sellerId, dealerId: getDealerIdFromProfile(me), lang });
+    const existing = savedLeads.find((x) => sameViewer(x.handle, handle));
+    setLeadSaving(true);
+    try {
+      let id = existing?.id || null;
+      if (id) {
+        // The same viewer again: ONE lead, with the newer car and figures.
+        const { error } = await supabase.from('leads').update({
+          car_listing_id: row.car_listing_id, new_car_model_id: row.new_car_model_id ?? null,
+          car_rebate: row.car_rebate, notes: row.notes,
+        }).eq('id', id);
+        if (error) throw error;
+      } else {
+        const { data, error } = await supabase.from('leads').insert(row).select('id').single();
+        if (error || !data?.id) throw error || new Error('no_id');
+        id = data.id;
+      }
+      setSavedLeads((l) => upsertSaved(l, { ...e, id }));
+      setLeadAsk(null);
+      toast.success(t.savedToast(handle));
+    } catch (err) {
+      console.error('saveLiveLead:', err);
+      toast.error(t.saveFailed);
+    } finally {
+      setLeadSaving(false);
+    }
+  };
   const budgetViewSwitch = budgetKind === 'pay' && (
     <div className="lp-chips lp-chips2 lp-ink lp-bview" role="group" aria-label={t.budgetViewAria}>
       <button type="button" className="lp-chip" aria-pressed={budgetView === 'list'} onClick={() => setBudgetView('list')}>{t.viewList}</button>
@@ -1438,6 +1509,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       } : null}
       nextVariant={() => { const i = variants.findIndex((v) => v.model_id === variant?.model_id); const nx = variants[(i + 1) % variants.length]; if (nx) chooseVariant(nx.model_id); }}
       onList={canPick ? () => setPickOpen(true) : null}
+      onLead={canSaveLead ? () => openLeadSave(leadFromCar()) : null} leadLabel={t.saveLead} leadCount={savedLeads.length}
       canNext={listings.length > 1} onNext={() => go(1)} onPrev={() => go(-1)}
       nextN={listings.length > 1 ? stepNo(1) : null} prevN={listings.length > 1 ? stepNo(-1) : null}
       offer={basic ? '' : offer.trim()} cta={ctaLine(basic ? '' : ctaCustom, idx + 1, t.cta(idx + 1))} bio={basic || bioOn} bioLine={t.bioLine}
@@ -2014,6 +2086,19 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-navbtn { flex: 1; height: 48px; border-radius: 12px; border: 1px solid #E5E7EB; background: #fff; color: #111827; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font-family: inherit; font-variant-numeric: tabular-nums; }
         .lp-navbtn.lp-next { background: #0f1115; border-color: transparent; color: #fff; }
         .lp-navbtn.lp-navlist { flex: 0 0 56px; }
+        .lp-navbtn.lp-navlead { position: relative; }
+        .lp-rv-save { flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; }
+        .lp-navn { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--lp-a); color: #fff; font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; }
+        .lp-lead-sum { margin: 0 0 6px !important; color: #0f1115 !important; font-weight: 700; }
+        .lp-lead-tip { margin: 0 0 14px !important; font-size: 13px !important; }
+        .lp-confirm-btns button:disabled { opacity: .5; cursor: default; }
+        .lp-saved { gap: 8px; }
+        .lp-saved-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-top: 1px solid #EEEDEA; }
+        .lp-tile.lp-saved .lp-saved-row b { font-size: 18px; line-height: 1.2; }
+        .lp-saved-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+        .lp-saved-btns .lp-copy { margin-top: 0; height: 36px; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; }
+        .lp-saved-btns .lp-copy-ghost { background: #fff; color: #0f1115; border: 1.5px solid #0f1115; }
+        .lp-saved-msg { width: 100%; min-height: 128px; padding: 8px; border: 1.5px solid #d1d5db; border-radius: 8px; font: inherit; font-size: 13px; }
         /* Jump to a car. Desktop: a card in the margin right of the stage (not
            zoomed with it, so it never grows into the camera's frame). Phone: a
            sheet over the stage that closes after a pick. */
@@ -2130,7 +2215,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         </div>
       </div>
 
-      {report ? <LiveReport report={report} onDone={onClose} t={t} slug={slug} basic={basic} lang={lang} canInvite={canInvite} panelPath={panelPath} /> : (<>
+      {report ? <LiveReport report={report} onDone={onClose} t={t} slug={slug} basic={basic} lang={lang} canInvite={canInvite} panelPath={panelPath} saved={savedLeads} me={me} /> : (<>
       <div className="lp-body" onTouchStart={mode === 'cars' ? onTouchStart : undefined} onTouchEnd={mode === 'cars' ? onTouchEnd : undefined}>
         <div className="lp-fit" ref={fitRef}>
         {mode === 'cars' ? (
@@ -2489,6 +2574,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
               <BudgetReveal reveal={reveal} on={budgetOn} amount={amount} viewer={viewer} queue={viewerQueue}
                 onViewer={(v) => setViewer(String(v).slice(0, HANDLE_MAX))} onViewerDone={() => setViewer((v) => viewerHandle(v))}
                 draft={viewerDraft} onDraft={setViewerDraft} onAdd={addToQueue} onNext={nextViewer} onOpen={openFromBudget} t={t}
+                onSave={canSaveLead && (reveal?.best || reveal?.next) ? () => openLeadSave(leadFromReveal()) : null}
                 note={(
                   <p className="lp-note">
                     {maxMonthly === 0 ? `${t.noRoom(Math.round(SALARY_SHARE * 100))} ` : ''}
@@ -2551,13 +2637,19 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       </div>
 
       {/* Big prev / next: a seller talking to camera needs a target they can hit blind. */}
-      {mode === 'cars' && listings.length > 1 && (
+      {mode === 'cars' && (listings.length > 1 || canSaveLead) && (
         <div className="lp-nav">
-          <button className="lp-navbtn" onClick={() => go(-1)}><ChevronLeft size={20} /> #{stepNo(-1)}</button>
+          {listings.length > 1 && <button className="lp-navbtn" onClick={() => go(-1)}><ChevronLeft size={20} /> #{stepNo(-1)}</button>}
+          {/* LIVE-LEADS: save the viewer who asked, with this car and these figures. */}
+          {canSaveLead && (
+            <button className="lp-navbtn lp-navlist lp-navlead" onClick={() => openLeadSave(leadFromCar())} aria-label={t.saveLeadAria} title={t.saveLead}>
+              <UserPlus size={20} />{savedLeads.length > 0 && <span className="lp-navn">{savedLeads.length}</span>}
+            </button>
+          )}
           {canPick && !pickRail && (
             <button className="lp-navbtn lp-navlist" onClick={() => setPickOpen(true)} aria-label={t.jumpTitle}><List size={20} /></button>
           )}
-          <button className="lp-navbtn lp-next" onClick={() => go(1)}>#{stepNo(1)} <ChevronRight size={20} /></button>
+          {listings.length > 1 && <button className="lp-navbtn lp-next" onClick={() => go(1)}>#{stepNo(1)} <ChevronRight size={20} /></button>}
         </div>
       )}
       </>)}
@@ -2823,8 +2915,30 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
           button, so a stray Enter or second tap keeps the stream going. */}
       {canLook && !report && sellerId && (
         <LiveLookIntro sellerId={sellerId} lang={lang} desk={!!deskZoom} dark={dark} adjustOpen={adjustOpen}
-          paused={confirmEnd || photoFull || pickOpen || budgetSetOpen || !!rebateAsk}
+          paused={confirmEnd || photoFull || pickOpen || budgetSetOpen || !!rebateAsk || !!leadAsk}
           onFinish={() => setAdjustOpen(false)} />
+      )}
+      {/* LIVE-LEADS: the save sheet. The viewer's handle (already public in the comments)
+          and the figures already on screen; never a phone number on stream (LIVE-1). */}
+      {leadAsk && !report && (
+        <div className="lp-confirm" role="dialog" aria-modal="true" aria-labelledby="lp-lead-h"
+          onClick={(e) => { if (e.target === e.currentTarget) setLeadAsk(null); }}>
+          <form className="lp-confirm-card" onSubmit={(e) => { e.preventDefault(); submitLead(); }}>
+            <h2 id="lp-lead-h">{t.saveTitle}</h2>
+            <label className="lp-flat-in">
+              <span>{t.saveField}</span>
+              <input autoFocus type="text" value={leadAsk.handle} placeholder="@" maxLength={40} autoComplete="off"
+                onChange={(e) => setLeadAsk((a) => ({ ...a, handle: e.target.value }))}
+                onKeyDown={(e) => { if (e.key === 'Escape') setLeadAsk(null); }} />
+            </label>
+            <p className="lp-lead-sum">{t.saveWhat(`#${leadAsk.entry.n} ${carLabel(leadAsk.entry.car)} · ${leadAsk.entry.monthly > 0 ? t.savedLine(fmt(leadAsk.entry.monthly), leadAsk.entry.years) : t.savedNoLoan}`)}</p>
+            <p className="lp-lead-tip">{t.saveNoPhone}</p>
+            <div className="lp-confirm-btns">
+              <button type="button" className="lp-confirm-end" onClick={() => setLeadAsk(null)}>{t.saveCancel}</button>
+              <button type="submit" className="lp-confirm-keep" disabled={!viewerHandle(leadAsk.handle) || leadSaving}>{t.saveBtn}</button>
+            </div>
+          </form>
+        </div>
       )}
       {confirmEnd && !report && (
         <div className="lp-confirm" role="alertdialog" aria-modal="true" aria-labelledby="lp-confirm-h"
@@ -2970,7 +3084,7 @@ function BudgetRow({ m, over, years, dsrFor, pay, pick, onPick, onOpen, t }) {
 // would make it fit, and a short ladder of the stock by price. Rows come from
 // budgetAll via revealPick, so this view and the List view can never disagree.
 // Never worded as approval: "best fit", with the 35% rule printed under it.
-function BudgetReveal({ reveal, on, amount, viewer, queue, onViewer, onViewerDone, draft, onDraft, onAdd, onNext, onOpen, note, t }) {
+function BudgetReveal({ reveal, on, amount, viewer, queue, onViewer, onViewerDone, draft, onDraft, onAdd, onNext, onOpen, onSave, note, t }) {
   const { best, next, ladder } = reveal || { best: null, next: null, ladder: [] };
   const img = best && Array.isArray(best.car.images) ? best.car.images.find(Boolean) : null;
   const fixOf = (m) => (m.fitYears ? t.fitIfYears(m.fitYears, true)
@@ -2982,6 +3096,8 @@ function BudgetReveal({ reveal, on, amount, viewer, queue, onViewer, onViewerDon
         <input className="lp-rv-name" type="text" value={viewer} placeholder={t.viewerPh} aria-label={t.viewerAria}
           onChange={(e) => onViewer(e.target.value)} onBlur={onViewerDone}
           onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+        {/* LIVE-LEADS: this viewer, with the car the answer names, into Leads. */}
+        {onSave && <button type="button" className="lp-bchange lp-rv-save" onClick={onSave} aria-label={t.saveLeadAria} title={t.saveLead}><UserPlus size={18} aria-hidden="true" /></button>}
         <button type="button" className="lp-bchange" onClick={onNext}>{t.nextViewer}</button>
       </div>
       <div className="lp-rv-q">
@@ -3035,7 +3151,7 @@ function BudgetReveal({ reveal, on, amount, viewer, queue, onViewer, onViewerDon
 
 // After the live. Counts only: this can still be on the stream, so no buyer
 // name, phone or message ever renders here.
-function LiveReport({ report, onDone, t, slug, basic, lang, canInvite, panelPath }) {
+function LiveReport({ report, onDone, t, slug, basic, lang, canInvite, panelPath, saved = [], me = null }) {
   const [copied, setCopied] = useState(false);
   const [carCopied, setCarCopied] = useState(false);
   const fc = report.focus;
@@ -3058,6 +3174,7 @@ function LiveReport({ report, onDone, t, slug, basic, lang, canInvite, panelPath
         <div className="lp-card lp-tile"><b>{report.eventsFailed ? '-' : n(report.whatsappTaps)}</b><span>{t.waTaps}</span></div>
         <div className="lp-card lp-tile"><b>{n(report.newLeads)}</b><span>{t.newLeads}</span></div>
       </div>
+      {saved.length > 0 && <LiveSavedList saved={saved} t={t} lang={lang} me={me} />}
       {/* Same car as "most shown" below: that card already carries its taps. */}
       {report.topCar && report.topCar.n !== fc?.n && (
         <div className="lp-card lp-tile">
@@ -3121,6 +3238,80 @@ function LiveReport({ report, onDone, t, slug, basic, lang, canInvite, panelPath
         </div>
       )}
       <button className="lp-navbtn lp-next" onClick={onDone} style={{ flex: 'none' }}>{t.done}</button>
+    </div>
+  );
+}
+
+// LIVE-LEADS: the viewers saved during this Live, each with a quote link to copy (for
+// their TikTok DM or WhatsApp) and their lead to open. Names stay hidden until the
+// seller taps: the screen may still be on stream (LIVE-1 report rule). A quote is made
+// once per viewer; a second tap copies the same message again.
+function LiveSavedList({ saved, t, lang, me }) {
+  const [show, setShow] = useState(false);
+  const [msgs, setMsgs] = useState({}); // lead id -> { text, copied, manual }
+  const [busy, setBusy] = useState('');
+  const [err, setErr] = useState('');
+  const copyText = async (id, text) => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch { /* no clipboard: show the text */ }
+    setMsgs((m) => ({ ...m, [id]: { text, copied: ok, manual: !ok } }));
+  };
+  const quote = async (v) => {
+    setErr('');
+    if (msgs[v.id]?.text) { copyText(v.id, msgs[v.id].text); return; }
+    const args = quoteArgsFor(v);
+    if (!args) return;
+    setBusy(v.id);
+    try {
+      const { data, error } = await supabase.rpc('create_quote', args);
+      if (error || !data?.token) throw error || new Error('no_token');
+      if (me?.id) saveQuoteToken(me.id, data.id, data.token);
+      const url = `${SITE_URL}/q/${data.token}`;
+      // The monthly from the price the server used: the buyer's page works from that one.
+      const price = Number(data.price) > 0 ? Number(data.price) : Number(v.car?.selling_price) || 0;
+      const fx = quoteFigures({ price, rebate: args.p_rebate, insurance: args.p_insurance, deposit: args.p_deposit, years: args.p_years, rate: args.p_rate, basis: args.p_basis });
+      await copyText(v.id, quoteMessage({ lang, car: carLabel(v.car), monthly: fx.monthly, years: args.p_years, url, buyer: v.handle }));
+    } catch (e) {
+      console.error('liveQuote:', e);
+      setErr(v.id);
+    } finally {
+      setBusy('');
+    }
+  };
+  return (
+    <div className="lp-card lp-tile lp-saved">
+      <b style={{ fontSize: 20 }}>{t.savedTitle(saved.length)}</b>
+      <span>{t.savedNext}</span>
+      {!show ? (
+        <>
+          <span>{t.savedHidden}</span>
+          <button type="button" className="lp-copy" onClick={() => setShow(true)} style={{ alignSelf: 'flex-start' }}>{t.savedShow}</button>
+        </>
+      ) : saved.map((v) => {
+        const path = v.id ? leadPathFor(me, v.id) : null;
+        const m = msgs[v.id];
+        return (
+          <div key={v.id || v.handle} className="lp-saved-row">
+            <b>{v.handle}</b>
+            <span>#{v.n} {carLabel(v.car)} · {v.monthly > 0 ? t.savedLine(fmt(v.monthly), v.years) : t.savedNoLoan}</span>
+            <div className="lp-saved-btns">
+              {quoteArgsFor(v) && (
+                <button type="button" className="lp-copy" disabled={busy === v.id} onClick={() => quote(v)}>
+                  {busy === v.id ? t.savedQuoteBusy : m?.copied ? t.savedQuoteCopied : t.savedQuote}
+                </button>
+              )}
+              {path && <a className="lp-copy lp-copy-ghost" href={path}>{t.savedOpen}</a>}
+            </div>
+            {err === v.id && <span style={{ color: '#b91c1c' }}>{t.savedQuoteFail}</span>}
+            {m?.manual && (
+              <>
+                <span>{t.savedQuoteManual}</span>
+                <textarea className="lp-saved-msg" readOnly value={m.text} onFocus={(e) => e.currentTarget.select()} />
+              </>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

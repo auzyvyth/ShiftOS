@@ -124,7 +124,8 @@
     "test:tyres": "node tests/tyres.test.mjs",
     "test:shot": "node tests/shotPlan.test.mjs",
     "typecheck": "tsc -p tsconfig.carassistant.json",
-    "test:carassistant": "node tests/carAssistant/run.ts"
+    "test:carassistant": "node tests/carAssistant/run.ts",
+    "test:liveleads": "node tests/liveLeads.test.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.2",
