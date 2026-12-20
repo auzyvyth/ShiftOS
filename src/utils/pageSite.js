@@ -114,6 +114,8 @@ export const myToday = (now = new Date()) => malaysiaDate(now);
 // layout to use while the hero link has not recorded a pick (`hl=`); the seller's own pick always wins.
 export const ADVISOR_ORDER = ['models', 'cars', 'promos', 'delivery', 'book', 'calculator', 'handover', 'steps', 'faq'];
 export const HERO_STARTS = ['showroom', 'card'];
+// SHOWCASE-BRAND (owner, 2026-12-20): `ringBrand` = which brand the Showroom showcase shows when the hero photo link
+// carries no brand pick (`hb`), e.g. a seller with no hero photo. Set by the team; the hero photo's own pick still wins.
 export const advisorStartSite = () => ({ v: SITE_VERSION, order: [...ADVISOR_ORDER], heroStart: 'showroom' });
 // START-LOOK (owner, 2026-12-11): every NEW Premium page starts on a finished look. A brand advisor gets the Showroom
 // (above). Everyone else (broker, used, recon, private) gets the Recon style: their own car photo big at the top and
@@ -226,6 +228,7 @@ export function cleanSite(raw) {
   return {
     v: SITE_VERSION, ...(r.mode === 'dark' ? { mode: 'dark' } : {}), ...(r.style === 'recon' || r.style === 'profile' ? { style: r.style } : {}),
     ...(HERO_STARTS.includes(r.heroStart) ? { heroStart: r.heroStart } : {}),
+    ...(isAdvisorBrand(clean(r.ringBrand, BRAND_MAX)) ? { ringBrand: clean(r.ringBrand, BRAND_MAX) } : {}),
     ...(heroHide.length ? { heroHide } : {}), ...(r.heroCover === true ? { heroCover: true } : {}), order, off, promos, notes, delivery: { base: clean(d.base, TOWN_MAX), items },
     handover: lines(r.handover, LIST_MAX), steps: lines(r.steps, LIST_MAX), faq, ranks,
     rankTitle: hasNumberRun(rankTitle) ? '' : rankTitle, best: hasNumberRun(best) ? '' : best,

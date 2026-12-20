@@ -757,7 +757,7 @@ export default function SalesmanProfilePage() {
   const heroCutChecked = useSeeThrough(profile && !profile.page_basic && !heroOverride ? heroImgUrl : null);
   const heroCutState = heroOverride ? heroOverride.cut : heroCutChecked;
   const ringAll = useRingCars(profile && !profile.page_basic && (heroFrameSet.layout === 'card' || heroFrameSet.layout === 'showroom') ? listings : null);
-  const ringCars = useMemo(() => (ringAll ? ringCarsFor(ringAll, heroFrameSet.ringBrand) : null), [ringAll, heroFrameSet.ringBrand]);
+  const ringCars = useMemo(() => (ringAll ? ringCarsFor(ringAll, heroFrameSet.ringBrand || cleanSite(siteRaw).ringBrand) : null), [ringAll, heroFrameSet.ringBrand, siteRaw]);
   const heroCarPick = useFirstSeeThrough(heroCutState === true ? heroCarCandidates(listings, heroFrameSet) : [], true);
   const heroCarUrl = heroCarPick.hit;
   // PAGE-FAST: the page is drawn ONCE, in the seller's chosen look. Until the look (site + hero link), the
