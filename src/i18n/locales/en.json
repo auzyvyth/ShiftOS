@@ -4927,6 +4927,22 @@
         "tradeOk": "Agreed to the trade-in range",
         "docs": "Documents for the loan"
       }
+    },
+    "fix": {
+      "loanReplaced": "Replaced by a newer loan check below.",
+      "loanContinue": "Continue the check",
+      "quoteReplaced": "Replaced by a newer quote below.",
+      "answersCounter": "Answer to the offer of {{price}}",
+      "dealRebate": "Brand deal rebate",
+      "discount": "Discount",
+      "netPrice": "Price after discount",
+      "searchCars": "Search cars in stock",
+      "quoteAsked": "Quote requested",
+      "viewingAsked": "Viewing time proposed",
+      "nextBuyer": "Next: the seller will contact you about documents, the loan and the handover date.",
+      "nextSeller": "Next: ask for the loan documents and set the handover date with the buyer.",
+      "pickInspection": "Pick an inspection time",
+      "inspectionLabel": "Trade-in inspection time"
     }
   },
   "chatPin": {

@@ -43,11 +43,21 @@ function useSendableCars(threadId, firstId) {
 
 function CarList({ cars, picked, onPick }) {
   const { t } = useTranslation();
+  // CHAT-FIXES: a seller can have 30+ cars; a search box above the list, and the picked car always first.
+  const [q, setQ] = useState('');
   if (cars === null) return <p style={{ fontSize: 13, color: C.sub }}>{t('chatSend.loading')}</p>;
   if (!cars.length) return <p style={{ fontSize: 13, color: C.sub, lineHeight: 1.5 }}>{t('chatSend.noCars')}</p>;
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = cars.filter((c) => c.id === picked?.id || words.every((w) => carTitle(c).toLowerCase().includes(w)))
+    .sort((a, b) => (b.id === picked?.id) - (a.id === picked?.id));
   return (
+    <>
+    {cars.length > 6 && (
+      <input value={q} onChange={(e) => setQ(e.target.value.slice(0, 40))} placeholder={t('chatSend.fix.searchCars')}
+        style={{ ...fieldStyle, minHeight: 40, marginBottom: 6, fontSize: 14 }} />
+    )}
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 220, overflowY: 'auto' }}>
-      {cars.map((c) => {
+      {shown.map((c) => {
         const on = picked?.id === c.id;
         return (
           <button key={c.id} type="button" onClick={() => onPick(c)} aria-pressed={on}
@@ -63,6 +73,7 @@ function CarList({ cars, picked, onPick }) {
         );
       })}
     </div>
+    </>
   );
 }
 
@@ -182,8 +193,11 @@ export function QuoteForm({ ctx, onSend }) {
   // The thread's own car is picked for them when there is one.
   useEffect(() => {
     if (car || !cars?.length) return;
+    const low = (x) => String(x || '').toLowerCase().trim();
     const wanted = (pre.listingId && cars.find((c) => c.id === pre.listingId))
-      || (pre.model && cars.find((c) => String(c.model || '').toLowerCase() === String(pre.model).toLowerCase()))
+      // A card names its car by its label ("2026 Hyundai Tucson ..."): the counter offer, the loan check, the want_loan ask.
+      || (pre.car && (cars.find((c) => low(carTitle(c)) === low(pre.car)) || cars.find((c) => low(pre.car).startsWith(low(carTitle(c))) || low(carTitle(c)).startsWith(low(pre.car)))))
+      || (pre.model && cars.find((c) => low(c.model) === low(pre.model)))
       || (cars[0].id === ctx.listingId ? cars[0] : null);
     if (wanted) setCar(wanted);
   }, [cars]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -220,6 +234,8 @@ export function QuoteForm({ ctx, onSend }) {
     const fx = quoteFigures({ price: Number(data.price) || price, rebate: f.rebate, deposit: f.deposit, years: f.years, rate: f.rate, basis: f.basis });
     const payload = {
       path: `/q/${data.token}`, ...(data.id ? { qid: data.id } : null), car: carTitle(car), price: Math.round(fx.price), rebate: Math.round(fx.rebate),
+      // CHAT-FIXES: the card shows the brand deal's rebate and the seller's own discount apart, and which offer it answers.
+      deal: Math.round(dealRebate), extra: Math.round(Number(extra) || 0), ...(Number(pre.counter) > 0 ? { counter: Math.round(Number(pre.counter)) } : null),
       deposit: Math.round(fx.deposit), years: fx.years, rate: fx.rate, basis: fx.basis, monthly: Math.round(fx.monthly),
     };
     const ok = await onSend({ kind: 'quote', payload, body: cardSummary('quote', payload) });
@@ -245,6 +261,10 @@ export function QuoteForm({ ctx, onSend }) {
             <input inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value.replace(/[^0-9.]/g, '').slice(0, 5))} style={fieldStyle} />
           </Field>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 14, paddingTop: 10, borderTop: `1px solid ${C.line}` }}>
+            <span style={{ fontSize: 13, color: C.sub }}>{t('chatSend.fix.netPrice')}</span>
+            <span style={{ fontSize: 15, fontWeight: 700, color: Number(pre.counter) > 0 && Math.round(price - rebate) === Math.round(Number(pre.counter)) ? C.green : C.ink }}>{rm(Math.max(0, price - rebate))}</span>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 6 }}>
             <span style={{ fontSize: 13, color: C.sub }}>{t('chatSend.quoteCard.monthly')}</span>
             <span style={{ fontSize: 20, fontWeight: 800, color: C.red }}>{f.monthly > 0 ? rm(f.monthly) : '-'}</span>
           </div>

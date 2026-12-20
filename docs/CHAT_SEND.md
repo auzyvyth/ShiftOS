@@ -128,6 +128,18 @@ How it is built:
 - The documents card does not ask the buyer to upload anything; it says the seller will explain how to hand them over.
 - Applied 21 Dec, 12:47 AM MYT. Before that, `useChatFlows` reports not ready and no flow button draws.
 
+## Fixes after the two-agent test (21 Dec 2026)
+
+- Live: `useChatFlows` re-reads `chat_loan_status` on each new message, when the chat comes back into view, and every
+  15 s while a loan check is out; `liveTick` makes the seller's DSR box and the quote's "opened" line re-read too.
+- Only the newest loan check and quote keep buttons (`latestCards` in chatKinds.js); older ones read "Diganti".
+- Quote payload gains `deal` (brand deal rebate), `extra` (seller's own discount) and `counter` (the offer it answers).
+- Viewing payload can carry `purpose: 'inspection'` (trade-in inspection); the card says so.
+- `/semak-loan/<token>?dari=chat` shows "Kembali ke chat" in place of the WhatsApp button at the end.
+- Still open, needs a database change: one loan check row per lead (a new check wipes the old result), a replaced
+  quote can still be accepted at the database, the buyer cannot see their own band in chat, the trade-in note keeps
+  old details, an inspection is filed as a viewing at the showroom, and a quote needs a car in stock.
+
 ## For HANDOVER.md and DATABASE_MAP.md
 
 When the handover guide and database map are merged, add:

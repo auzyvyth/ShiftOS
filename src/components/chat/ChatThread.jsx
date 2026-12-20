@@ -11,7 +11,7 @@ import useChatFlows from './send/useChatFlows';
 import { CarActions } from './send/ChatFlows';
 import ChatCard from './send/ChatCards';
 import useThreadInfo from './send/useThreadInfo';
-import { isCard, buyerPayMethod, buyerBudget, viewingAnswers, replyIndex, sentAfter, cardSummary } from './send/chatKinds';
+import { isCard, buyerPayMethod, buyerBudget, viewingAnswers, replyIndex, sentAfter, cardSummary, latestCards } from './send/chatKinds';
 import { supabase } from '../../supabaseClient';
 import useVisualViewport from '../../hooks/useVisualViewport';
 import { AI_FEATURES_ENABLED } from '../../utils/aiFeatureFlag';
@@ -506,6 +506,11 @@ export default function ChatThread({
     onAccept: readOnly ? null : acceptViewing, onOther: readOnly ? null : otherViewing,
     onSendQuote: readOnly || !kindsReady ? null : () => setSendSheet({ initial: 'quote' }),
     flowsReady: !readOnly && kindsReady && flows.ready, loan: flows.loan, replies: replyIndex(messages),
+    // LIVE: goes up on every loan status read, so the seller's DSR box and "opened" lines re-read too.
+    liveTick: flows.liveTick,
+    // Only the newest loan check and quote keep their buttons; older ones read "Diganti" (a new loan check
+    // replaces the old link, and the buyer should answer the newest quote).
+    latest: latestCards(messages),
     sentAfter: (msg, kind, who) => sentAfter(messages, msg, kind, who),
     onReply: replyToCard, onAsk: askInBox, onCard: sendCard,
     onOpen: (initial, prefill = null, intro = null) => setSendSheet({ initial, prefill, intro }),
