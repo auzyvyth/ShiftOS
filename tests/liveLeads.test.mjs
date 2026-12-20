@@ -68,3 +68,30 @@ for (const w of [" tak ", " nak ", " dah ", " kat ", " ni "]) assert.ok(!liveLea
 }
 
 console.log("liveLeads: all good");
+
+// 6. QUOTE-FROM-LEAD: the Live figures read back from the note the save wrote.
+{
+  const { liveFiguresFromNote, leadQuoteArgs } = await import("../src/utils/liveLeads.js");
+  const ms = liveLeadNote(v, "ms");
+  assert.deepEqual(liveFiguresFromNote(ms), { monthly: 824, deposit: 0, years: 9, rate: 2.3, basis: "flat", insurance: 2905 });
+  // The owner's real staging note (English, insurance in the loan).
+  const en = "From Live 20/12/2026: #1 2026 Proton X90 1.5TD Lite. Monthly RM 1,893 (deposit RM 1,500, 5 years, rate 2.56% flat). Rebate RM 6,080. Insurance RM 1,498 in the loan.";
+  assert.deepEqual(liveFiguresFromNote(en), { monthly: 1893, deposit: 1500, years: 5, rate: 2.56, basis: "flat", insurance: 1498 });
+  // EIR, no insurance, take-home pay line after it.
+  const eir = liveLeadNote({ ...v, basis: "eir", rate: 4.8, insurance: 0, pay: 4000 }, "en");
+  assert.deepEqual(liveFiguresFromNote(eir), { monthly: 824, deposit: 0, years: 9, rate: 4.8, basis: "eir", insurance: 0 });
+  // Text the seller added after it does not matter; no Live line = no figures.
+  assert.ok(liveFiguresFromNote(`${ms}\nCall after 6pm`));
+  assert.equal(liveFiguresFromNote("Walk-in, wants X50"), null);
+  assert.equal(liveFiguresFromNote(liveLeadNote({ ...v, monthly: 0 }, "ms")), null, "no loan = no quote");
+  assert.equal(liveFiguresFromNote(null), null);
+  // The lead's own car, variant and rebate (a rebate edited in the panel wins over the note).
+  const lead = { car_listing_id: "c1", new_car_model_id: "v1", car_rebate: 7000, buyer_name: "@zahirah" };
+  assert.deepEqual(leadQuoteArgs(lead, liveFiguresFromNote(en)), {
+    p_listing_id: "c1", p_variant_id: "v1", p_rebate: 7000, p_insurance: 1498, p_deposit: 1500,
+    p_years: 5, p_rate: 2.56, p_basis: "flat", p_buyer_label: "@zahirah",
+  });
+  assert.equal(leadQuoteArgs({ ...lead, car_listing_id: null }, liveFiguresFromNote(en)), null);
+  assert.equal(leadQuoteArgs(lead, null), null);
+  console.log("liveLeads quote-from-lead: all good");
+}

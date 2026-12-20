@@ -2596,6 +2596,10 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   NAMES HIDDEN until "Tunjuk nama" (the screen may still be on stream); each row copies a quote link (`create_quote`
   with the saved figures, message from `quoteMessage`, a text box when the clipboard is refused) and opens the lead
   (`leadPathFor`). The list is in memory for that Live only; the leads are in Leads. No database change.
+  **The lead panel sends that quote (QUOTE-FROM-LEAD, owner 2026-12-20):** Premium lead panel > Sebut harga reads the
+  deposit, years, rate and insurance back from the note's Live line (`liveFiguresFromNote`) and the car, variant and
+  rebate from the lead's columns, then WhatsApps or copies the quote message (`LeadQuoteBlock.jsx`). The note's wording
+  is now a format: change `liveLeadNote` and `liveFiguresFromNote` together (the test reads one with the other).
 
 ## Loan check (IDEA-23, 2026-10-25) — fix the file BEFORE any bank sees it
 A Proton SA: buyers go to 4-5 banks, all decline (CTOS, CCRIS, no bank record, late payments,
