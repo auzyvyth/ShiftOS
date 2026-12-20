@@ -2585,8 +2585,9 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   `analytics_events` (by slug) and `leads` (by salesman_id) since the presenter
   opened. Counts only, never a buyer name: the screen may still be on stream.
   `npm run test:live`.
-- **Save a viewer as a lead (LIVE-LEADS, owner 2026-12-20: "Viewer + after-Live list")**, full presenter only, the
-  signed-in seller on their own page (`canSaveLead`). A person-plus button in the Classic nav, a Save lead button in
+- **Save a viewer as a lead (LIVE-LEADS, owner 2026-12-20: "Viewer + after-Live list")**, PREMIUM ONLY (owner: "do
+  not put this inside salesman Lite"): the signed-in seller on their own page who passes `isPremiumSalesman`, the same
+  test `create_quote` makes (`canSaveLead`). Never on Lite or the basic presenter. A person-plus button in the Classic nav, a Save lead button in
   the studio controller, and an icon beside the viewer's name in Budget > Viewer open a small sheet: the viewer's
   TikTok name plus the car and figures on screen. Saved as a plain hand-added lead (`lead_source` manual, stage new,
   NO phone: a number typed on stream can get the live struck, and viewers rarely give one), the note opening

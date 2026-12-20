@@ -35,6 +35,7 @@ import LiveStudio from './LiveStudio';
 import LiveLookIntro from './LiveLookIntro';
 import { useProfile, getDealerIdFromProfile } from '../../hooks/useProfile';
 import { leadPathFor } from '../../utils/enquiryLink';
+import { isPremiumSalesman } from '../../utils/salesmanPlan';
 import { liveLeadRow, upsertSaved, sameViewer, quoteArgsFor } from '../../utils/liveLeads';
 import { quoteFigures, quoteMessage, saveQuoteToken } from '../../utils/quoteMaths';
 
@@ -482,10 +483,12 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // LIVE-LEADS (owner, 2026-12-20): a viewer saved as a lead, with the car and the
   // figures they asked about. `savedLeads` lives for this Live only and feeds the
   // after-Live list in the report; the leads themselves are in the seller's Leads.
-  // Only the seller on their own page (a signed-in profile that IS this seller),
-  // full presenter only (Lite's basic presenter has no Quote tab).
+  // Only the seller on their own page (a signed-in profile that IS this seller), and
+  // Premium only (owner, 2026-12-20: "do not put this inside salesman Lite, only
+  // Premium"): isPremiumSalesman is the same test create_quote makes, so a seller who
+  // can save a viewer can also send them a quote. Never on Lite's basic presenter.
   const { profile: me } = useProfile();
-  const canSaveLead = !basic && !embedded && !!sellerId && me?.id === sellerId;
+  const canSaveLead = !basic && !embedded && !!sellerId && me?.id === sellerId && isPremiumSalesman(me);
   const [savedLeads, setSavedLeads] = useState([]);
   const [leadAsk, setLeadAsk] = useState(null); // null | { handle, entry }
   const [leadSaving, setLeadSaving] = useState(false);
