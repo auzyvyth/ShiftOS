@@ -17,7 +17,7 @@ import { CarDrawing } from './shared';
 // Same answers as the FINDME-3 form, posted the same way:
 //   create_find_me_post (migration 20261221b) <- submit() below. The DB checks every value.
 // Model + variant is ONE search box (src/utils/findMeSearch.js), owner's call.
-// Guests can answer everything; the answers wait in sessionStorage (DRAFT_KEY) while they
+// Guests can answer everything; the answers wait in localStorage (DRAFT_KEY) while they
 // sign in, and FindMePage.jsx reopens this at the review screen (?post=1).
 
 export const DRAFT_KEY = 'drevo-findme-draft-v1';
@@ -32,15 +32,18 @@ const MONTHLY = [500, 700, 900, 1200, 1500];
 const TOTAL = [50000, 80000, 120000, 200000, 300000];
 const AUTO_NEXT_MS = 180; // long enough to see the card turn red before the next screen
 
+// localStorage, not sessionStorage (AUTH-HOP, 2026-12-20): the sign-up email link opens a new
+// tab (on Android, Gmail's own Chrome tab), and sessionStorage belongs to one tab only, so the
+// answers were lost on the way back. Expires after DRAFT_TTL_MS; cleared once posted.
 export function readDraft() {
   try {
-    const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null');
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
     if (!d || Date.now() - d.at > DRAFT_TTL_MS) return null;
     return d;
   } catch { return null; }
 }
-const saveDraft = (f, step) => { try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ f, step, at: Date.now() })); } catch { /* private mode */ } };
-export const clearDraft = () => { try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* private mode */ } };
+const saveDraft = (f, step) => { try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ f: { ...f, consent: false }, step, at: Date.now() })); } catch { /* private mode */ } };
+export const clearDraft = () => { try { localStorage.removeItem(DRAFT_KEY); sessionStorage.removeItem(DRAFT_KEY); } catch { /* private mode */ } };
 
 function useNewCarCatalogue(enabled) {
   const [rows, setRows] = useState(null);
