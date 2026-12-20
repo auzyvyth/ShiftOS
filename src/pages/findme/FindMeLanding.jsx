@@ -108,7 +108,7 @@ export default function FindMeLanding({ viewer, posts, mine, loadErr, onStart, o
           <h1 className="fm-h fm-title">{t('fm.heroA')} <b>{t('fm.heroB')}</b></h1>
           <p className="fm-lead">{t('fm.heroBody')}</p>
           <div className="fm-choices">
-            <button type="button" className="fm-choice" onClick={() => onStart('new')}>{t('fm.cardNew')}</button>
+            <button type="button" className="fm-choice red" onClick={() => onStart('new')}>{t('fm.cardNew')}</button>
             <button type="button" className="fm-choice" onClick={() => onStart('used')}>{t('fm.cardUsed')}</button>
           </div>
           <p className="fm-free"><ShieldIcon size={15} grey /> {t('fm.free')}</p>

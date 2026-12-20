@@ -227,7 +227,8 @@ layouts and themes. The whole page." So the look is the marketplace home's
   works" = 3 boxes open on one side (1 right, 2 left, 3 right) that run off the screen edge,
   big black Bebas number left / right / left, words always left-aligned.
 - Hierarchy (design review, 20 Dec): headline first, then the New | Used buttons (filled ink),
-  then everything else. Red only on the headline's second line. No red underlines under section
+  then everything else. Red only on the headline's second line and the Kereta baharu button
+  (the page's main goal; Kereta terpakai is filled ink). No red underlines under section
   titles. Spacing scale 8 / 12 / 16 / 24 / 40 / 56 (sections 40 apart, 56 on desktop).
 - Words: the buyer NAMES a car and sellers who have it contact them. Never "pilih kereta":
   there is nothing to choose from on this page.
