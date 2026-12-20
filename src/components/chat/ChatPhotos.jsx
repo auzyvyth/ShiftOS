@@ -64,9 +64,9 @@ export default function ChatPhotos({ paths, t, pending = false }) {
   );
 }
 
-// Full screen. White, the photo contained, close top right, arrows when there
+// Full screen (also used by leads/LeadChatPhotos.jsx). White, the photo contained, close top right, arrows when there
 // is more than one. Esc closes; arrow keys move.
-function PhotoViewer({ urls, start, onClose }) {
+export function PhotoViewer({ urls, start, onClose }) {
   const { t: tr } = useTranslation();
   const shown = urls.map((u, i) => ({ u, i })).filter(x => x.u);
   const [idx, setIdx] = useState(Math.max(0, shown.findIndex(x => x.i === start)));

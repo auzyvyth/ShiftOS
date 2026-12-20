@@ -40,6 +40,20 @@ useChat.js (useChatThread) reads image_paths with the other columns; realtime
 brings new photo messages in like any message.
 ```
 
+## Where photos connect to the CRM and dashboard
+
+| Place | What happens with a photo message | How |
+|---|---|---|
+| Chat thread (buyer and seller, every panel) | Photos show in the bubble, tap for full screen | `ChatThread.jsx` -> `ChatPhotos.jsx` |
+| Lead drawer (CRM) | "Gambar dalam chat": the lead's latest 8 chat photos, tap for full screen | `leads/LeadChatPhotos.jsx`, linked through `chat_threads.lead_id` |
+| Chat button on the lead, inbox badge, nav badge | Unread count goes up like a text message | `chat_after_message` (unchanged) |
+| Seller inbox and buyer inbox | Last message reads "Gambar" | `body_ai`, set by `chat_redact_message` |
+| New lead from a buyer's first message | Lead created or matched as before; note reads "Started an in-app chat: Gambar" | `chat_after_message` (unchanged) |
+| Seller bell / push, buyer push, buyer unread email | Text reads "Gambar" | all read `body_ai` |
+
+Tested on a throwaway local database (not live): `supabase/tests/chat-photos/run.sh`,
+22 of 22 checks passed on 20 Dec 2026.
+
 ## Database (migration `supabase/migrations/20261222a_chat_photos.sql`)
 
 | Object | What it does |
