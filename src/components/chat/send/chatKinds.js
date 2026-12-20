@@ -82,7 +82,7 @@ export function cardSummary(kind, p = {}) {
     case 'trade_in': return `Kereta trade-in: ${[p.year, p.model].filter(Boolean).join(' ')}`;
     case 'quote_request': return 'Minta sebut harga';
     case 'request_update': return 'Kemas kini permintaan';
-    case 'viewing': return `Cadangan masa melihat kereta: ${viewingLabel(p.at, 'ms')}`;
+    case 'viewing': return `${p.purpose === 'inspection' ? 'Cadangan masa pemeriksaan trade-in' : 'Cadangan masa melihat kereta'}: ${viewingLabel(p.at, 'ms')}`;
     case 'viewing_reply': return p.answer === 'accept' ? 'Masa melihat kereta diterima' : 'Meminta masa lain untuk melihat kereta';
     case 'card_reply': return replySummary(p);
     default: return '';
@@ -151,4 +151,11 @@ export function replyIndex(messages) {
 export function sentAfter(messages, msg, kind, role) {
   const at = Date.parse(msg?.created_at || 0) || 0;
   return (messages || []).some((m) => m.kind === kind && m.sender_role === role && (Date.parse(m.created_at || 0) || 0) > at);
+}
+
+// The newest loan check and quote in the thread: { loan_check: id, quote: id }. Older ones are drawn as replaced.
+export function latestCards(messages) {
+  const out = {};
+  for (const m of messages || []) if (m.kind === 'loan_check' || m.kind === 'quote') out[m.kind] = m.id;
+  return out;
 }

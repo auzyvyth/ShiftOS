@@ -43,6 +43,7 @@ export default function DashboardTab({
  saveGoal, triggerGlow, switchTab, handleThisWeekContacted,
  onSeoGo, onVisitMinipage, starterHidden, starterTasksReady, onStarterDismiss, onEditBio, onEditPhoto, onVerify,
  variantNames,
+ findMeInAssistant = false,
 }) {
  const { t, i18n } = useTranslation();
  const dateLocale = i18n.language?.startsWith("ms") ? "ms-MY" : "en-MY";
@@ -519,8 +520,11 @@ export default function DashboardTab({
  )}
 
  {/* FINDME-2: buyers who posted a car this seller matches. Shown while starting
-     out too: that is when a seller needs a buyer most. Renders nothing when empty. */}
- <FindMeMatchesCard isMobile={isMobile} />
+     out too: that is when a seller needs a buyer most. Renders nothing when empty.
+     FINDME-8 (owner, 21 Dec): where the Assistant exists (Premium on their own account,
+     `showAssistant` in SalesmanPremium.jsx) this list is the Assistant's FIRST section instead,
+     so it is not on the dashboard. A linked or lapsed seller has no Assistant and keeps it here. */}
+ {!findMeInAssistant && <FindMeMatchesCard isMobile={isMobile} />}
 
  {startingOut ? (
  <>

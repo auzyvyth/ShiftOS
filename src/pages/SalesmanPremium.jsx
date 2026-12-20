@@ -195,6 +195,9 @@ import LeadNextStep from "../components/crm/LeadNextStep";
 import { viewingFor, fmtDay, fmtDayYear, fmtTime } from "../utils/leadDates";
 import { buildThisWeek, waLink as weekWaLink } from "../utils/thisWeek";
 import AssistantPeek from "../components/assistant/AssistantPeek";
+import { useFindMeMatches } from "../components/findme/FindMeMatchesCard";
+import FindMeActive from "../components/findme/FindMeActive";
+import { useFindMeActive } from "../hooks/useFindMeActive";
 import { buildAssistantCards, hasQuietDot, readStore as readAssistantStore, writeStore as writeAssistantStore, quietCar, unquietCar, addDone } from "../components/assistant/assistantRules";
 import { copyFor as assistantCopyFor, carName as assistantCarName } from "../components/assistant/assistantCopy";
 import NotificationPanel from "../components/notifications/NotificationPanel";
@@ -475,6 +478,10 @@ export default function SalesmanPremium() {
  // car gets a second thread that dedups onto the same lead. These rows arrive
  // ordered by last_message_at desc, so the first one seen is the live one.
  chatThreads.forEach((th) => { if (th.lead_id && !threadByLead.has(th.lead_id)) threadByLead.set(th.lead_id, th); });
+ // FINDME-8: leads whose buyer's Find me request is still open get the active icon on their
+ // Enquiries card (renderLeadCard). Rule in RPC find_me_my_threads (src/hooks/useFindMeActive.js);
+ // re-read when the number of chats changes, since a Find me lead starts with a chat.
+ const findMeActive = useFindMeActive(!!userId, chatThreads.length);
  const [chatSheet, setChatSheet] = useState(null);
  const [studioCar, setStudioCar] = useState(null); // DrevoOS Studio target listing
  const [shareTourCar, setShareTourCar] = useState(null); // COACH-1 share tour target
@@ -999,6 +1006,9 @@ export default function SalesmanPremium() {
  const [assistantOpen, setAssistantOpen] = useState(false);
  const [assistantStore, setAssistantStore] = useState({ quiet: {}, done: [] });
  useEffect(() => { if (profile?.id) setAssistantStore(readAssistantStore(profile.id)); }, [profile?.id]);
+ // FINDME-8: buyers' open Find me requests, the Assistant's first section (they left the dashboard).
+ // Same gate as showAssistant below; one RPC (find_me_my_matches) per visit.
+ const findMeRows = useFindMeMatches(isPremium && !isLinked);
  // The list defaults to Available, so a rejected car looked like it had
  // vanished. While a rejection is unread, open Listings on Rejected instead
  // (once per session — after that the seller's own tab choice wins).
@@ -3440,7 +3450,7 @@ export default function SalesmanPremium() {
  // bookings belong to the dealer). Rules: src/components/assistant/assistantRules.js.
  const showAssistant = isPremium && !isLinked;
  const assistantCards = showAssistant
- ? buildAssistantCards({ appointments, notifications, silentPick, store: assistantStore, leadsToChase: leadsNeedingFollowUp })
+ ? buildAssistantCards({ appointments, notifications, silentPick, store: assistantStore, leadsToChase: leadsNeedingFollowUp, findMe: findMeRows })
  : null;
  const saveAssistantStore = (next) => { setAssistantStore(next); writeAssistantStore(profile?.id, next); };
  const assistantAction = async (card, key) => {
@@ -3843,9 +3853,13 @@ export default function SalesmanPremium() {
  </div>
  <div style={{ flex: 1, minWidth: 0 }}>
  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+ <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
  <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
  {lead.buyer_name || "—"}
  </p>
+ {/* FINDME-8: this buyer's Find me request is still open. An icon, never a pill. */}
+ {findMeActive.leadIds.has(lead.id) && <FindMeActive color={PD.up} />}
+ </div>
  <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
  {practiceIds.has(lead.id) && (
  <span title={t("salesmanPremium.leads.practiceTitle")} style={{ ...pill, color: PD.accentText }}>{t("salesmanPremium.leads.practiceBadge")}</span>
@@ -8226,6 +8240,7 @@ export default function SalesmanPremium() {
  starterTasksReady={listingsLoaded && !profile?.starter_tasks?.dismissed}
  onStarterDismiss={dismissStarterTasks}
  variantNames={pickedVariantNames}
+ findMeInAssistant={showAssistant}
  onSeoGo={(section, fieldId) => {
  openSettings(section);
  // The Settings screen mounts a moment later: wait for the field, scroll to it, ring it and put the cursor in it.

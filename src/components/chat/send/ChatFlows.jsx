@@ -50,11 +50,13 @@ function Btn({ onClick, filled, quiet, busy, children }) {
 const replyOf = (ctx, msg, act) => ctx?.replies?.get(`${msg.id}:${act}`) || null;
 
 // The buyer's loan check card, once they have finished it: no button, just where it went.
-export function LoanDoneNote() {
+export function LoanDoneNote({ band = null }) {
   const { t } = useTranslation();
   return (
-    <div style={{ margin: '0 12px 12px', borderRadius: 10, background: C.white, color: C.ink, padding: '10px 12px' }}>
+    <div style={{ marginTop: 10, paddingTop: 10, borderTop: `1px solid ${C.line}`, color: C.ink }}>
       <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: C.green }}>{t('chatSend.flow.loanDone')}</p>
+      {/* DB-FIX 3: the buyer's own result band (chat_loan_status gives the band, never the DSR or the answers). */}
+      {band && <p style={{ margin: '4px 0 0', fontSize: 13.5, fontWeight: 700, color: C.ink }}>{t('chatSend.fix.yourResult', { band: t(`chatSend.band.${band}`, band) })}</p>}
       <p style={{ margin: '3px 0 0', fontSize: 12, color: C.sub, lineHeight: 1.4 }}>{t('chatSend.flow.loanDoneSub')}</p>
     </div>
   );
@@ -90,9 +92,10 @@ export function FlowFooter({ msg, ctx, dark = false }) {
       const counter = replyOf(ctx, msg, 'quote_counter');
       const booked = replyOf(ctx, msg, 'book');
       const deposit = booked ? ctx.replies.get(`${booked.id}:deposit_ok`) : null;
+      // CHAT-FIXES: once booked, the booking and deposit cards below carry the news; this card only says it was accepted
+      // (the same "Deposit disahkan" was showing three times).
       if (role === 'buyer') {
-        if (deposit) out = <Status tone="done">{t('chatSend.flow.depositDone')}</Status>;
-        else if (booked) out = <Status>{t('chatSend.flow.bookWaiting')}</Status>;
+        if (booked || deposit) out = <Status tone="done">{t('chatSend.flow.youAccepted')}</Status>;
         else if (accepted) {
           out = (
             <>
@@ -113,9 +116,7 @@ export function FlowFooter({ msg, ctx, dark = false }) {
           );
         }
       } else if (mine) {
-        if (deposit) out = <Status tone="done">{t('chatSend.flow.depositDone')}</Status>;
-        else if (booked) out = <Status tone="info">{t('chatSend.flow.buyerBooking')}</Status>;
-        else if (accepted) out = <Status tone="done">{t('chatSend.flow.buyerAccepted')}</Status>;
+        if (accepted || booked || deposit) out = <Status tone="done">{t('chatSend.flow.buyerAccepted')}</Status>;
         else if (counter) out = <Status tone="info">{t('chatSend.flow.buyerCountered', { price: rm(counter.payload?.price) })}</Status>;
       }
       break;
@@ -162,17 +163,23 @@ export function FlowFooter({ msg, ctx, dark = false }) {
 export function CarActions({ msg, ctx }) {
   const { t } = useTranslation();
   if (!ctx?.flowsReady || ctx.role !== 'buyer' || msg.sender_role === 'buyer' || msg.pending) return null;
-  const car = msg.listing ? [msg.listing.year, msg.listing.brand, msg.listing.model].filter(Boolean).join(' ') : '';
+  const car = msg.listing ? [msg.listing.year, msg.listing.brand, msg.listing.model, msg.listing.variant].filter(Boolean).join(' ') : '';
   const loan = replyOf(ctx, msg, 'want_loan');
+  // CHAT-FIXES: each ask shows once; after it is sent the button becomes a plain "asked" line.
+  const askedQuote = ctx.sentAfter?.(msg, 'quote_request', 'buyer');
+  const askedViewing = ctx.sentAfter?.(msg, 'viewing', 'buyer');
+  const asked = (text) => <span style={{ fontSize: 12.5, fontWeight: 600, color: C.green, alignSelf: 'center' }}>{text}</span>;
   return (
     <div style={{ width: 280, maxWidth: '100%' }}>
       <Row>
         {loan ? <span style={{ fontSize: 12.5, fontWeight: 600, color: C.green, alignSelf: 'center' }}>{t('chatSend.flow.loanAsked')}</span>
           : <Btn busy={ctx.busy} onClick={() => ctx.onReply(msg, 'want_loan', { car })}>{t('chatSend.flow.wantLoan')}</Btn>}
-        <Btn quiet busy={ctx.busy} onClick={() => ctx.onCard({ kind: 'quote_request', payload: car ? { note: t('chatSend.flow.forCar', { car }) } : {}, body: 'Minta sebut harga' })}>
-          {t('chatSend.flow.wantQuote')}
-        </Btn>
-        <Btn quiet busy={ctx.busy} onClick={() => ctx.onOpen('viewing')}>{t('chatSend.flow.wantViewing')}</Btn>
+        {askedQuote ? asked(t('chatSend.fix.quoteAsked')) : (
+          <Btn quiet busy={ctx.busy} onClick={() => ctx.onCard({ kind: 'quote_request', payload: car ? { note: t('chatSend.flow.forCar', { car }) } : {}, body: 'Minta sebut harga' })}>
+            {t('chatSend.flow.wantQuote')}
+          </Btn>
+        )}
+        {askedViewing ? asked(t('chatSend.fix.viewingAsked')) : <Btn quiet busy={ctx.busy} onClick={() => ctx.onOpen('viewing')}>{t('chatSend.flow.wantViewing')}</Btn>}
       </Row>
     </div>
   );
@@ -208,7 +215,7 @@ export function ReplyCard({ msg, ctx }) {
           <p style={ttl}>{rm(p.price)}</p>
           {carOf(target) && <p style={note}>{carOf(target)}</p>}
           {ready && (answered ? <Status tone="done">{t('chatSend.flow.newQuoteSent')}</Status>
-            : !mine ? <Row><Btn filled busy={busy} onClick={() => ctx.onOpen('quote', { counter: p.price, car: carOf(target) })}>{t('chatSend.flow.sendNewQuote')}</Btn></Row>
+            : !mine ? <Row><Btn filled busy={busy} onClick={() => ctx.onOpen('quote', { counter: p.price, car: carOf(target), price: Number(target?.payload?.price) || null })}>{t('chatSend.flow.sendNewQuote')}</Btn></Row>
               : <Status>{t('chatSend.flow.sellerWaiting')}</Status>)}
         </div>
       );
@@ -219,7 +226,7 @@ export function ReplyCard({ msg, ctx }) {
         <div style={box(C.ink, 1.5)}>
           <p style={lab(C.ink)}>{t('chatSend.flow.r.book')}</p>
           {carOf(target) && <p style={ttl}>{carOf(target)}</p>}
-          {ready && (deposit ? <Status tone="done">{t('chatSend.flow.depositDone')}</Status>
+          {ready && (deposit ? null
             : !mine ? (
               <>
                 <Row><Btn filled busy={busy} onClick={() => ctx.onReply(msg, 'deposit_ok')}>{t('chatSend.flow.depositOk')}</Btn></Row>
@@ -230,7 +237,14 @@ export function ReplyCard({ msg, ctx }) {
       );
     }
     case 'deposit_ok':
-      return <div style={box(C.green, 1.5)}><p style={lab(C.green)}>{t('chatSend.flow.r.deposit')}</p><p style={note}>{t('chatSend.flow.depositDoneSub')}</p></div>;
+      return (
+        <div style={box(C.green, 1.5)}>
+          <p style={lab(C.green)}>{t('chatSend.flow.r.deposit')}</p>
+          <p style={note}>{t('chatSend.flow.depositDoneSub')}</p>
+          {/* CHAT-FIXES: say what happens next, so the deal does not stop here. */}
+          <p style={{ ...note, color: C.ink }}>{role === 'buyer' ? t('chatSend.fix.nextBuyer') : t('chatSend.fix.nextSeller')}</p>
+        </div>
+      );
     case 'deal_interest': {
       const answered = ctx.sentAfter?.(msg, 'quote', 'seller');
       return (
@@ -260,10 +274,16 @@ export function ReplyCard({ msg, ctx }) {
           <p style={lab(C.redDark)}>{t('chatSend.flow.r.range')}</p>
           <p style={ttl}>{t('chatSend.flow.rangeValue', { min: rm(p.min), max: rm(p.max) })}</p>
           <p style={note}>{t('chatSend.flow.rangeSubject')}</p>
-          {ready && (ok ? <Status tone="done">{mine ? t('chatSend.flow.buyerAgreed') : t('chatSend.flow.youAgreed')}</Status>
+          {ready && ok && !mine && !ctx.sentAfter?.(ok, 'viewing', 'buyer') ? (
+            // CHAT-FIXES: agreed but no inspection time yet (the form was closed): keep the way back in.
+            <>
+              <Status tone="done">{t('chatSend.flow.youAgreed')}</Status>
+              <Row><Btn filled busy={busy} onClick={() => ctx.onOpen('viewing', { purpose: 'inspection' }, t('chatSend.flow.inspectIntro'))}>{t('chatSend.fix.pickInspection')}</Btn></Row>
+            </>
+          ) : ready && (ok ? <Status tone="done">{mine ? t('chatSend.flow.buyerAgreed') : t('chatSend.flow.youAgreed')}</Status>
             : !mine ? (
               <Row>
-                <Btn filled busy={busy} onClick={async () => { if (await ctx.onReply(msg, 'trade_ok')) ctx.onOpen('viewing', null, t('chatSend.flow.inspectIntro')); }}>{t('chatSend.flow.agree')}</Btn>
+                <Btn filled busy={busy} onClick={async () => { if (await ctx.onReply(msg, 'trade_ok')) ctx.onOpen('viewing', { purpose: 'inspection' }, t('chatSend.flow.inspectIntro')); }}>{t('chatSend.flow.agree')}</Btn>
                 <Btn quiet busy={busy} onClick={() => ctx.onAsk(t('chatSend.flow.askTradeText'))}>{t('chatSend.flow.askMore')}</Btn>
               </Row>
             ) : <Status>{t('chatSend.flow.buyerWaiting')}</Status>)}

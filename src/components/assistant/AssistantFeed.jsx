@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { ArrowLeft, Car, Check } from "lucide-react";
 import { premiumDark as PD } from "../../theme/tokens";
 import { useModalHistory } from "../../hooks/useModalHistory";
 import { cdnImg } from "../../utils/img";
 import { copyFor, carName } from "./assistantCopy";
 import { mytDay } from "./assistantRules";
+import { FindMeMatchesList } from "../findme/FindMeMatchesCard";
 
 // The Assistant feed (ASSIST-1, owner 2026-11-28). Premium only, opened from the button beside the
 // bell; the bell is untouched. Calm on purpose: ONE red key on screen (the first booking waiting for
@@ -56,6 +58,7 @@ function Section({ title, right, children }) {
 
 export default function AssistantFeed({ cards, lang, isMobile, now = new Date(), onAction, onUndo, onClose, noCars = false, onAddCar }) {
   const c = copyFor(lang);
+  const { t } = useTranslation();
   const [moreFor, setMoreFor] = useState(null);
   useModalHistory(true, onClose);
 
@@ -68,7 +71,8 @@ export default function AssistantFeed({ cards, lang, isMobile, now = new Date(),
   }, [onClose]);
 
   const { needs, moreNeeds, worth, done } = cards;
-  const empty = !needs.length && !worth.length;
+  const findMe = cards.findMe || [];
+  const empty = !findMe.length && !needs.length && !worth.length;
   // The one red key: the first card that needs a yes.
   const redId = needs.find((x) => x.kind === "booking")?.id || null;
 
@@ -182,6 +186,18 @@ export default function AssistantFeed({ cards, lang, isMobile, now = new Date(),
               </button>
             )}
           </div>
+        )}
+        {/* FINDME-8 (owner, 21 Dec 2026): buyers' open Find me requests come FIRST, above
+            Needs you. Rows from find_me_my_matches (SalesmanPremium.jsx -> buildAssistantCards ->
+            cards.findMe), drawn by FindMeMatchesList; each row opens /find-me/<id>, so the
+            Assistant closes first. Every row is an active request and carries the active icon. */}
+        {findMe.length > 0 && (
+          <Section title={t("fmCard.title")} right={findMe.length}>
+            <div style={S.card}>
+              <p style={{ ...S.sub, margin: "0 0 12px" }}>{t("fmCard.sub")}</p>
+              <FindMeMatchesList rows={findMe} onOpen={onClose} />
+            </div>
+          </Section>
         )}
         {needs.length > 0 && (
           <Section title={c.sec.needs} right={needs.length + moreNeeds}>

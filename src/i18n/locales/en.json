@@ -4927,6 +4927,27 @@
         "tradeOk": "Agreed to the trade-in range",
         "docs": "Documents for the loan"
       }
+    },
+    "fix": {
+      "loanReplaced": "Replaced by a newer loan check below.",
+      "loanContinue": "Continue the check",
+      "quoteReplaced": "Replaced by a newer quote below.",
+      "answersCounter": "Answer to the offer of {{price}}",
+      "dealRebate": "Brand deal rebate",
+      "discount": "Discount",
+      "netPrice": "Price after discount",
+      "searchCars": "Search cars in stock",
+      "quoteAsked": "Quote requested",
+      "viewingAsked": "Viewing time proposed",
+      "nextBuyer": "Next: the seller will contact you about documents, the loan and the handover date.",
+      "nextSeller": "Next: ask for the loan documents and set the handover date with the buyer.",
+      "pickInspection": "Pick an inspection time",
+      "inspectionLabel": "Trade-in inspection time",
+      "customNotReady": "Quotes for a car that is not in stock are not available yet. Please pick a car from stock.",
+      "ownPrice": "Car price (RM)",
+      "pickFromStock": "Pick a car from my stock",
+      "typeOwnCar": "Car not in stock? Type its name and price",
+      "yourResult": "Your result: {{band}}"
     }
   },
   "chatPin": {
@@ -8158,5 +8179,9 @@
     "answered": "You answered",
     "answer": "Answer",
     "seats": "{{n}} of 5 answered"
+  },
+  "fmActive": {
+    "word": "Active",
+    "title": "This buyer's request is still open"
   }
 }

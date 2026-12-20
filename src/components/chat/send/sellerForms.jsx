@@ -43,11 +43,21 @@ function useSendableCars(threadId, firstId) {
 
 function CarList({ cars, picked, onPick }) {
   const { t } = useTranslation();
+  // CHAT-FIXES: a seller can have 30+ cars; a search box above the list, and the picked car always first.
+  const [q, setQ] = useState('');
   if (cars === null) return <p style={{ fontSize: 13, color: C.sub }}>{t('chatSend.loading')}</p>;
   if (!cars.length) return <p style={{ fontSize: 13, color: C.sub, lineHeight: 1.5 }}>{t('chatSend.noCars')}</p>;
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = cars.filter((c) => c.id === picked?.id || words.every((w) => carTitle(c).toLowerCase().includes(w)))
+    .sort((a, b) => (b.id === picked?.id) - (a.id === picked?.id));
   return (
+    <>
+    {cars.length > 6 && (
+      <input value={q} onChange={(e) => setQ(e.target.value.slice(0, 40))} placeholder={t('chatSend.fix.searchCars')}
+        style={{ ...fieldStyle, minHeight: 40, marginBottom: 6, fontSize: 14 }} />
+    )}
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 220, overflowY: 'auto' }}>
-      {cars.map((c) => {
+      {shown.map((c) => {
         const on = picked?.id === c.id;
         return (
           <button key={c.id} type="button" onClick={() => onPick(c)} aria-pressed={on}
@@ -63,6 +73,7 @@ function CarList({ cars, picked, onPick }) {
         );
       })}
     </div>
+    </>
   );
 }
 
@@ -171,6 +182,11 @@ export function QuoteForm({ ctx, onSend }) {
   // (create_quote: the net price must stay above zero).
   const pre = ctx.prefill || {};
   const [extra, setExtra] = useState('');
+  // DB-FIX 5: a car that is not in stock (the buyer wants an RX-7 and the seller has none listed). The seller types the
+  // name and price; create_quote_custom (migration 20261223d) checks the same figures as create_quote.
+  const [own, setOwn] = useState(false);
+  const [ownLabel, setOwnLabel] = useState('');
+  const [ownPrice, setOwnPrice] = useState('');
   const [depPct, setDepPct] = useState(QUOTE_DEFAULT_DEPOSIT);
   const [years, setYears] = useState(QUOTE_DEFAULT_YEARS);
   const group = useMemo(() => initialLiveRate(DEFAULT_EIR, RATE_MAX), []);
@@ -182,44 +198,55 @@ export function QuoteForm({ ctx, onSend }) {
   // The thread's own car is picked for them when there is one.
   useEffect(() => {
     if (car || !cars?.length) return;
+    const low = (x) => String(x || '').toLowerCase().trim();
     const wanted = (pre.listingId && cars.find((c) => c.id === pre.listingId))
-      || (pre.model && cars.find((c) => String(c.model || '').toLowerCase() === String(pre.model).toLowerCase()))
+      // A card names its car by its label ("2026 Hyundai Tucson ..."): the counter offer, the loan check, the want_loan ask.
+      || (pre.car && (cars.find((c) => low(carTitle(c)) === low(pre.car)) || cars.find((c) => low(pre.car).startsWith(low(carTitle(c))) || low(carTitle(c)).startsWith(low(pre.car)))))
+      || (pre.model && cars.find((c) => low(c.model) === low(pre.model)))
       || (cars[0].id === ctx.listingId ? cars[0] : null);
     if (wanted) setCar(wanted);
+    // A card's car that is not in stock (an earlier typed-in quote): open the typed-in car with its name and price.
+    else if (pre.car) { setOwn(true); setOwnLabel(pre.car); if (Number(pre.price) > 0) setOwnPrice(String(Math.round(pre.price))); }
   }, [cars]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const price = Number(car?.selling_price) || 0;
-  const offer = car ? findOffer(site, car.model) : null;
+  const ownName = cleanText(ownLabel, 80);
+  const ownOk = own && ownName.length >= 2 && Number(ownPrice) >= 1000 && Number(ownPrice) <= 5000000;
+  const picked = own ? ownOk : !!car;
+  const price = own ? Number(ownPrice) || 0 : Number(car?.selling_price) || 0;
+  const offer = !own && car ? findOffer(site, car.model) : null;
   const dealRebate = Number(offer?.rebate) || 0;
   // A counter offer: start the extra discount at the gap between the price after the deal and the buyer's figure.
   useEffect(() => {
-    if (!car || extra !== '' || !(Number(pre.counter) > 0)) return;
+    if (!picked || extra !== '' || !(Number(pre.counter) > 0)) return;
     const gap = Math.max(0, price - dealRebate - Number(pre.counter));
     if (gap > 0) setExtra(String(Math.round(gap)));
-  }, [car, price, dealRebate]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [picked, price, dealRebate]); // eslint-disable-line react-hooks/exhaustive-deps
   const rebate = dealRebate + (Number(extra) || 0);
   const deposit = depositFromPct(depPct, Math.max(0, price - rebate));
   const f = quoteFigures({ price, rebate, deposit, years, rate, basis });
-  const problem = car ? quoteProblem(f) : 'pickCar';
+  const problem = picked ? quoteProblem(f) : 'pickCar';
 
   const make = async () => {
     if (busy || problem) return;
     setBusy(true); setErr('');
-    const { data, error } = await supabase.rpc('create_quote', {
-      p_listing_id: car.id, p_variant_id: null, p_rebate: f.rebate, p_insurance: 0, p_deposit: f.deposit,
-      p_years: f.years, p_rate: f.rate, p_basis: f.basis, p_buyer_label: null,
-    });
+    const figures = { p_rebate: f.rebate, p_insurance: 0, p_deposit: f.deposit, p_years: f.years, p_rate: f.rate, p_basis: f.basis, p_buyer_label: null };
+    const { data, error } = own
+      ? await supabase.rpc('create_quote_custom', { p_car_label: ownName, p_price: Math.round(price), ...figures })
+      : await supabase.rpc('create_quote', { p_listing_id: car.id, p_variant_id: null, ...figures });
     if (error || !data?.token) {
       setBusy(false);
       const m = String(error?.message || '');
-      setErr(m.includes('pick_variant') ? t('chatSend.quoteForm.pickVariant') : m.includes('too_many') ? t('chatSend.quoteForm.tooMany')
+      setErr(own && /PGRST202|create_quote_custom/i.test(`${error?.code} ${m}`) ? t('chatSend.fix.customNotReady')
+        : m.includes('pick_variant') ? t('chatSend.quoteForm.pickVariant') : m.includes('too_many') ? t('chatSend.quoteForm.tooMany')
         : m.includes('not_allowed') ? t('chatSend.quoteForm.notAllowed') : t('chatSend.failed'));
       return;
     }
     // The server priced the car; work the card out on ITS price so the card and the /q page agree.
     const fx = quoteFigures({ price: Number(data.price) || price, rebate: f.rebate, deposit: f.deposit, years: f.years, rate: f.rate, basis: f.basis });
     const payload = {
-      path: `/q/${data.token}`, ...(data.id ? { qid: data.id } : null), car: carTitle(car), price: Math.round(fx.price), rebate: Math.round(fx.rebate),
+      path: `/q/${data.token}`, ...(data.id ? { qid: data.id } : null), car: own ? ownName : carTitle(car), price: Math.round(fx.price), rebate: Math.round(fx.rebate),
+      // CHAT-FIXES: the card shows the brand deal's rebate and the seller's own discount apart, and which offer it answers.
+      deal: Math.round(dealRebate), extra: Math.round(Number(extra) || 0), ...(Number(pre.counter) > 0 ? { counter: Math.round(Number(pre.counter)) } : null),
       deposit: Math.round(fx.deposit), years: fx.years, rate: fx.rate, basis: fx.basis, monthly: Math.round(fx.monthly),
     };
     const ok = await onSend({ kind: 'quote', payload, body: cardSummary('quote', payload) });
@@ -229,8 +256,23 @@ export function QuoteForm({ ctx, onSend }) {
 
   return (
     <div>
-      <Field label={t('chatSend.quoteForm.car')}><CarList cars={cars} picked={car} onPick={setCar} /></Field>
-      {car && (
+      {own ? (
+        <>
+          <Field label={t('chatSend.loanForm.carName')}>
+            <input value={ownLabel} onChange={(e) => setOwnLabel(e.target.value.slice(0, 80))} placeholder={t('chatSend.loanForm.carNameHint')} style={fieldStyle} />
+          </Field>
+          <Field label={t('chatSend.fix.ownPrice')}>
+            <input inputMode="numeric" value={ownPrice} onChange={(e) => setOwnPrice(digits(e.target.value))} style={fieldStyle} />
+          </Field>
+        </>
+      ) : (
+        <Field label={t('chatSend.quoteForm.car')}><CarList cars={cars} picked={car} onPick={setCar} /></Field>
+      )}
+      <button type="button" onClick={() => setOwn((v) => !v)}
+        style={{ marginTop: 8, padding: 0, border: 'none', background: 'none', color: C.redDark, fontSize: 12.5, fontWeight: 600, fontFamily: C.font, cursor: 'pointer' }}>
+        {own ? t('chatSend.fix.pickFromStock') : t('chatSend.fix.typeOwnCar')}
+      </button>
+      {picked && (
         <>
           {Number(pre.counter) > 0 && <p style={{ margin: '10px 0 0', fontSize: 12.5, fontWeight: 600, color: C.ink }}>{t('chatSend.flow.counterSeen', { price: rm(pre.counter) })}</p>}
           {dealRebate > 0 && <p style={{ margin: '10px 0 0', fontSize: 12.5, color: C.redDark }}>{t('chatSend.quoteForm.rebateFromDeal', { amount: rm(dealRebate) })}</p>}
@@ -245,6 +287,10 @@ export function QuoteForm({ ctx, onSend }) {
             <input inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value.replace(/[^0-9.]/g, '').slice(0, 5))} style={fieldStyle} />
           </Field>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 14, paddingTop: 10, borderTop: `1px solid ${C.line}` }}>
+            <span style={{ fontSize: 13, color: C.sub }}>{t('chatSend.fix.netPrice')}</span>
+            <span style={{ fontSize: 15, fontWeight: 700, color: Number(pre.counter) > 0 && Math.round(price - rebate) === Math.round(Number(pre.counter)) ? C.green : C.ink }}>{rm(Math.max(0, price - rebate))}</span>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 6 }}>
             <span style={{ fontSize: 13, color: C.sub }}>{t('chatSend.quoteCard.monthly')}</span>
             <span style={{ fontSize: 20, fontWeight: 800, color: C.red }}>{f.monthly > 0 ? rm(f.monthly) : '-'}</span>
           </div>

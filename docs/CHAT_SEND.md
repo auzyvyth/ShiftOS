@@ -126,7 +126,22 @@ How it is built:
 - No money moves in the app. "Saya mahu tempah" only tells the seller; the seller taps "Deposit diterima" after
   taking the deposit outside. The buyer's card says to pay only into the seller's company account and keep the receipt.
 - The documents card does not ask the buyer to upload anything; it says the seller will explain how to hand them over.
-- Until 20261223c is applied, `useChatFlows` reports not ready and no flow button draws.
+- Applied 21 Dec, 12:47 AM MYT. Before that, `useChatFlows` reports not ready and no flow button draws.
+
+## Fixes after the two-agent test (21 Dec 2026)
+
+- Live: `useChatFlows` re-reads `chat_loan_status` on each new message, when the chat comes back into view, and every
+  15 s while a loan check is out; `liveTick` makes the seller's DSR box and the quote's "opened" line re-read too.
+- Only the newest loan check and quote keep buttons (`latestCards` in chatKinds.js); older ones read "Diganti".
+- Quote payload gains `deal` (brand deal rebate), `extra` (seller's own discount) and `counter` (the offer it answers).
+- Viewing payload can carry `purpose: 'inspection'` (trade-in inspection); the card says so.
+- `/semak-loan/<token>?dari=chat` shows "Kembali ke chat" in place of the WhatsApp button at the end.
+- Database fixes (migration `20261223d_chat_db_fixes.sql`): finished loan check summaries are copied to
+  `loan_check_history` (trigger `trg_loan_checks_keep_history`) before a new check resets the lead's row, purged
+  with the 12-month rule; `chat_message_kind_ok` refuses accept, counter and book on a replaced quote;
+  `chat_loan_status` returns the band once done; `chat_card_to_crm` refreshes the trade-in gearbox note and files a
+  `purpose: 'inspection'` viewing as a trade-in inspection without moving the lead to viewing_booked;
+  `create_quote_custom(label, price, ...)` quotes a car that is not in stock (QuoteForm: "Kereta tiada dalam stok?").
 
 ## For HANDOVER.md and DATABASE_MAP.md
 

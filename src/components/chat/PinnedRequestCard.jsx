@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronUp, Car } from 'lucide-react';
 import { postTitle, postBudget, postPlace } from '../../utils/findMe';
 import { carTitle, fmtRM } from './CarPickerSheet';
+import FindMeActive from '../findme/FindMeActive';
 
 // CHAT-PIN: the card pinned at the top of a chat, on both sides.
 //
@@ -50,6 +51,9 @@ export default function PinnedRequestCard({ pin, t, collapsed = false, role, cen
   ].filter(Boolean);
 
   const closed = isFindMe ? (pin.post_status && pin.post_status !== 'open') : pin.listing_status === 'sold';
+  // FINDME-8: the request is still open. chat_thread_pin says 'expired' for an open request past
+  // its expiry once migration 20261224a is applied; before that an expired one still reads 'open'.
+  const active = isFindMe && pin.post_status === 'open';
   const carHref = !isFindMe && (pin.slug || pin.listing_id) ? `/showroom/${pin.slug || pin.listing_id}` : null;
 
   return (
@@ -65,8 +69,9 @@ export default function PinnedRequestCard({ pin, t, collapsed = false, role, cen
             ? <img src={pin.image} alt="" style={{ width: 44, height: 32, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }} />
             : !isFindMe && <Car size={15} style={{ color: '#dc2626', flexShrink: 0 }} />}
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', fontSize: 11, fontWeight: 700, color: light ? '#b91c1c' : t.sub, letterSpacing: 0.2 }}>
-              {heading}{closed ? ` · ${isFindMe ? tr('chatPin.closed') : tr('chatPin.sold')}` : ''}
+            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, fontWeight: 700, color: light ? '#b91c1c' : t.sub, letterSpacing: 0.2 }}>
+              <span>{heading}{closed ? ` · ${isFindMe ? tr('chatPin.closed') : tr('chatPin.sold')}` : ''}</span>
+              {active && <FindMeActive color={light ? '#047857' : t.ok} size={12} style={{ fontSize: 11 }} />}
             </span>
             <span style={{ display: 'block', fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {open || !summary ? name : `${name} · ${summary}`}

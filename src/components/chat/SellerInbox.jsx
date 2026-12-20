@@ -9,6 +9,8 @@ import PushPromptStrip from './PushPromptStrip';
 import useVisualViewport from '../../hooks/useVisualViewport';
 import { STAGE_ORDER, STAGE_CONFIG, canonicalStage } from '../../lib/leadsHelpers';
 import { postTitle } from '../../utils/findMe';
+import FindMeActive from '../findme/FindMeActive';
+import { useFindMeActive } from '../../hooks/useFindMeActive';
 import { useModalHistory } from '../../hooks/useModalHistory';
 
 // Seller-side inbox. `theme` picks the palette so the same component sits on a
@@ -66,6 +68,9 @@ export default function SellerInbox({
 }) {
   const { t: tr } = useTranslation();
   const { threads, loading, totalUnread } = useChatThreads({ salesmanId, dealerId });
+  // FINDME-8: a Find me chat whose buyer's request is still open gets the active icon on its row.
+  // Only asks when this inbox has a Find me chat at all (src/hooks/useFindMeActive.js).
+  const findMeActive = useFindMeActive(threads.some(x => x.find_me_post_id), threads.length);
   const [openId, setOpenId] = useState(null);
   useModalHistory(!!openId, () => setOpenId(null));
   const [showStage, setShowStage] = useState(false);
@@ -176,9 +181,13 @@ export default function SellerInbox({
                   </span>
                   <span style={{ fontSize:10.5, color:t.sub, marginLeft:'auto', flexShrink:0 }}>{fmtAgo(row.last_message_at)}</span>
                 </div>
-                <p style={{ margin:0, fontSize:11.5, color:t.sub, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
-                  {carOf(row)}
-                </p>
+                <div style={{ display:'flex', alignItems:'center', gap:6, minWidth:0 }}>
+                  {/* FINDME-8: icon only here, the row has no room for the word. */}
+                  {findMeActive.threadIds.has(row.id) && <FindMeActive color={t.ok} word={false} size={12} />}
+                  <p style={{ margin:0, fontSize:11.5, color:t.sub, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', minWidth:0 }}>
+                    {carOf(row)}
+                  </p>
+                </div>
               </div>
               {unread > 0 && (
                 <span style={{ flexShrink:0, minWidth:19, height:19, borderRadius:10, background:'#dc2626', color:'#fff', fontSize:10.5, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', padding:'0 5px' }}>

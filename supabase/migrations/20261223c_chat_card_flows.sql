@@ -1,7 +1,7 @@
 -- CHAT-FLOWS (owner, 2026-12-21: "make each widget ... like a flow"; then "Build with changes"): every card in chat
 -- now has a next step on the other side, and each step lands on the CRM lead.
 --
--- STATUS: WRITTEN, NOT APPLIED. Apply when nobody is live (seller_live_state), with the owner's yes. Needs 20261222c.
+-- STATUS: APPLIED 21 Dec 2026, 12:47 AM MYT (nobody live). Needs 20261222c.
 -- Until it runs, the app hides the new buttons (src/hooks/useChat.js finds no 'card_reply' and ChatCards draw as before).
 --
 -- What it adds
