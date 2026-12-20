@@ -1,3 +1,10 @@
+/*
+ * ManagerPanel.jsx — the older dealer manager screen (route /manager). Few or no users today; managers
+ * now use the owner's /dashboard. Reads/writes car_listings, leads, customers, appointments, profiles,
+ * salesman_notes, salesman_notifications, analytics_events; DB functions manager_approve_listing,
+ * manager_reject_listing. Renders CarForm.
+ * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
+ */
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../supabaseClient";

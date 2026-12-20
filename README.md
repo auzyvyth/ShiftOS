@@ -1,3 +1,5 @@
+> **This README is out of date** (it describes the first prototype, not Drevo). Start at [`docs/HANDOVER.md`](docs/HANDOVER.md).
+
 # Web App with Admin Dashboard
 
 This project is a React/Vite frontend with a minimal Express backend for managing car listings.  The dashboard is protected by email/password authentication (JWT).  Users can add listings with multiple images and select brands/models from dropdowns.

@@ -12,6 +12,7 @@ import { useLocation } from 'react-router-dom';
 import i18n from 'i18next';
 import { supabase } from '../../supabaseClient';
 import { useModalHistory } from '../../hooks/useModalHistory';
+import { markPopupShown, popupShownThisVisit } from '../news/visitPopups';
 import { premiumDark } from '../../theme/tokens';
 import { cleanAnswers, hasAnyAnswer, questionText } from '../../utils/sellerSurvey';
 import { surveyCopy } from './surveyCopy';
@@ -174,7 +175,9 @@ export default function SurveyHost() {
       const { data: survey, error } = await supabase.rpc('get_my_pending_survey');
       if (error || !survey?.id) return; // not live yet, or nothing to ask
       try { const t = Number(localStorage.getItem(snoozeKey(id, survey.id))); if (t && Date.now() - t < SNOOZE_MS) return; } catch { /* private mode */ }
-      if (live && document.body.style.overflow !== 'hidden') setShown({ uid: id, survey });
+      // One pop-up per visit (visitPopups.js): not after the missing fields pop-up showed.
+      if (popupShownThisVisit('profile_fields')) return;
+      if (live && document.body.style.overflow !== 'hidden') { markPopupShown('survey'); setShown({ uid: id, survey }); }
     };
     timer = setTimeout(check, 40000);
     return () => { live = false; clearTimeout(timer); };

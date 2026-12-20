@@ -40,10 +40,23 @@ export const NEWS_FUNNELS = {
     outcome: null, // no server count: the offers themselves are on the seller's page
     steps: { model: 'Partway through the models (old version)' },
   },
+  // PROFILE-ASK (owner, 2026-12-20): the missing fields pop-up, Lite and Premium, stamped by
+  // components/news/ProfileFieldsAsk.jsx. `saved` and `later` count up; `skipped` = the field it was
+  // closed on; `finished` = nothing left missing. Lite sellers appear once they have seen it.
+  profile_fields: {
+    title: 'Missing profile fields',
+    stages: [
+      { id: 'shown', label: 'Saw the pop-up', keys: ['shown'] },
+      { id: 'saved', label: 'Filled at least one field', keys: ['saved'] },
+      { id: 'finished', label: 'Filled every missing field', keys: ['finished'] },
+    ],
+    outcome: null, // the fields themselves are on the seller's profile
+    steps: { state: 'State', city: 'Town', areas: 'Areas covered', bio: 'About me', job: 'Job title' },
+  },
 };
 
 // The pop-ups the console can show, in the order of its picker.
-export const NEWS_ORDER = ['loan_check_link', 'brand_deals'];
+export const NEWS_ORDER = ['loan_check_link', 'brand_deals', 'profile_fields'];
 
 const has = (log, keys) => keys.some((k) => !!log?.[k]);
 

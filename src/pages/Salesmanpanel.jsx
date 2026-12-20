@@ -1,3 +1,13 @@
+/*
+ * Salesmanpanel.jsx — the OLD panel for a salesman linked to a dealer (route /salesman).
+ * Being replaced by Salesman Premium's linked mode (src/components/linked/, CLAUDE.md "LINKED-PREMIUM");
+ * fix bugs here, but build new things there.
+ * Reads/writes: leads, lead_activities, appointments, car_listings, salesman_listings, whatsapp_enquiries,
+ *   loan_applications, salesman_notifications, salesman_notes, deal_products, chat_threads.
+ * DB functions: claim_lead, close_deal_at_price, get_salesman_* analytics, AI quota (salesman_ai_quota_ok).
+ * Edge functions: ai-proxy, send-telegram. Renders TikTokStudioV3 (posters).
+ * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
+ */
 import React, { useEffect, useRef, useState } from "react";
 import { useLeadParam } from "../hooks/useLeadParam";
 import { useModalHistory } from '../hooks/useModalHistory';

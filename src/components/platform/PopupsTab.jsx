@@ -39,14 +39,16 @@ export default function PopupsTab({ preload = null }) {
   // The right-hand note on each seller's row: real links for loan check, offer saves for brand deals.
   const rowNote = (r) => (news === "loan_check_link"
     ? (r.real_links_after > 0 ? `${r.real_links_after} real ${r.real_links_after === 1 ? "link" : "links"} since` : r.real_links > 0 ? `${r.real_links} real before` : "no real link")
-    : (Number(r.log?.saves) > 0 ? `${r.log.saves} ${Number(r.log.saves) === 1 ? "save" : "saves"}` : ""));
+    : news === "profile_fields"
+      ? (Number(r.log?.saved) > 0 ? `${r.log.saved} ${Number(r.log.saved) === 1 ? "field" : "fields"} filled` : "")
+      : (Number(r.log?.saves) > 0 ? `${r.log.saves} ${Number(r.log.saves) === 1 ? "save" : "saves"}` : ""));
 
   const card = { background: "rgba(255,255,255,0.02)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 10, padding: "14px 16px" };
   const head = (
     <div style={{ marginBottom: 14 }}>
       <p style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#f1f5f9" }}>Pop-ups</p>
       <p style={{ margin: "3px 0 0", fontSize: 12.5, color: "#6b7280" }}>
-                How far each standalone Premium seller got through a feature pop-up, and where they stopped.
+                How far each standalone seller got through a feature pop-up, and where they stopped (missing profile fields also counts Lite).
       </p>
       {!preload && (
         <div role="tablist" style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>

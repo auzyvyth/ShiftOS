@@ -1,3 +1,13 @@
+/*
+ * SalesmanLite.jsx — the free seller panel (route /salesman-lite/:tab): list cars, see leads, share the
+ * mini page. Premium features show as upgrade cards.
+ * Reads/writes: leads, lead_activities, appointments, car_listings, whatsapp_enquiries, deal_products,
+ *   dealer_products, salesman_notifications, profiles.
+ * DB functions: update_listing_status, get_salesman_analytics, get_salesman_minipage_stats,
+ *   get_my_locked_listings, apply_my_premium_lapse (cars over the Lite cap), restore_my_account.
+ * Server: /api/booking; edge functions send-telegram, delete-account. Renders CarForm.
+ * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
+ */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { lazyRetry } from "../utils/lazyRetry";
 import { useLeadParam } from "../hooks/useLeadParam";
@@ -13,6 +23,8 @@ import PremiumUpgradeCard from "../components/premium/PremiumUpgradeCard";
 import PremiumLookNews from "../components/news/PremiumLookNews";
 import MotionPosterNews from "../components/news/MotionPosterNews";
 import LoanPosterNews from "../components/news/LoanPosterNews";
+import ProfileFieldsAsk from "../components/news/ProfileFieldsAsk"; // PROFILE-ASK: missing fields, after 2 min on the Dashboard
+import { markPopupShown } from "../components/news/visitPopups";
 import MotionPosterGuide from "../components/news/MotionPosterGuide";
 import { seedBrandCards } from "../utils/seedBrandCards";
 import ChangePasswordCard from "../components/account/ChangePasswordCard";
@@ -1138,6 +1150,12 @@ export default function SalesmanLite() {
   const [lookNewsOpen, setLookNewsOpen] = useState(false);
   const [posterNewsOpen, setPosterNewsOpen] = useState(false);
   const [loanNewsOpen, setLoanNewsOpen] = useState(false); // NEWS-3
+  // PROFILE-ASK (owner, 2026-12-20): the missing fields pop-up. Once it has shown, the other pop-ups wait
+  // for the next visit; any of theirs that opens first tells visitPopups.js, so it waits instead.
+  const [fieldsAskOpen, setFieldsAskOpen] = useState(false);
+  const [fieldsAskShown, setFieldsAskShown] = useState(false);
+  useEffect(() => { if (fieldsAskOpen) setFieldsAskShown(true); }, [fieldsAskOpen]);
+  useEffect(() => { if (lookNewsOpen || posterNewsOpen || loanNewsOpen) markPopupShown(); }, [lookNewsOpen, posterNewsOpen, loanNewsOpen]);
   const [loanGuide, setLoanGuide] = useState(false);
   // BRAND-SEED (owner, 2026-12-03): a brand advisor's page fills with that brand's model cards on the
   // first open, however the account was made (utils/seedBrandCards). Runs once per account.
@@ -6966,15 +6984,19 @@ export default function SalesmanLite() {
       {/* One at a time, each on its own tab (owner, 2026-12-03): the new look on the Dashboard, the
           Moving poster on Listings, never during the tour or while the other is open. */}
       <PremiumLookNews userId={userId} profile={profile} isPremium={false} onPremiumScreen={goPremium} onOpenChange={setLookNewsOpen}
-        blocked={tourOpen || activeTab !== "dashboard" || posterNewsOpen || loanNewsOpen} />
+        blocked={tourOpen || activeTab !== "dashboard" || posterNewsOpen || loanNewsOpen || fieldsAskOpen || fieldsAskShown} />
       <MotionPosterNews userId={userId} profile={profile} isPremium={false} onOpenChange={setPosterNewsOpen}
-        blocked={tourOpen || activeTab !== "listings" || lookNewsOpen || loanNewsOpen} />
+        blocked={tourOpen || activeTab !== "listings" || lookNewsOpen || loanNewsOpen || fieldsAskOpen || fieldsAskShown} />
       {/* NEWS-3: the Loan poster news (Lite only; Premium has its own intro). Shown on Listings with
           an example S70 RS drawn as the poster, a visit AFTER the Moving poster news. */}
       <LoanPosterNews userId={userId} profile={profile}
         hasCar={myListings.some((c) => !["sold", "archived", "private"].includes(c.status))}
         onShowMe={() => setLoanGuide(true)} onOpenChange={setLoanNewsOpen}
-        blocked={tourOpen || activeTab !== "listings" || lookNewsOpen || posterNewsOpen || !!posterCar} />
+        blocked={tourOpen || activeTab !== "listings" || lookNewsOpen || posterNewsOpen || !!posterCar || fieldsAskOpen || fieldsAskShown} />
+      {/* PROFILE-ASK: Lite asks state + town only (the rest is on the Premium page alone). Last in line. */}
+      <ProfileFieldsAsk userId={userId} isPremium={false} activeTab={activeTab} onOpenChange={setFieldsAskOpen}
+        onSaved={(patch) => setProfile((p) => ({ ...p, ...patch }))}
+        blocked={tourOpen || lookNewsOpen || posterNewsOpen || loanNewsOpen} />
       {loanGuide && activeTab === "listings" && <MotionPosterGuide kind="loan" onClose={() => setLoanGuide(false)} />}
 
       {/* Telegram setup nudge modal */}

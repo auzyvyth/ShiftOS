@@ -7,7 +7,7 @@ import MarketplaceFooter from '../components/MarketplaceFooter';
 import ChatSheet from '../components/chat/ChatSheet';
 import { supabase } from '../supabaseClient';
 import { setPostAuthReturn } from '../lib/buyerAuth';
-import { postTitle, findMeError } from '../utils/findMe';
+import { postTitle, postName, findMeError } from '../utils/findMe';
 import { Sheet, useViewer } from './findme/shared';
 import FindMeLanding from './findme/FindMeLanding';
 import FindMeWizard, { readDraft, clearDraft } from './findme/FindMeWizard';
@@ -26,7 +26,7 @@ import './findme/findme.css';
 //
 // FINDME-4 (2026-12-20, facelift, no DB change). This file is now only the router and
 // the small sheets. The screens live in src/pages/findme/:
-//   FindMeLanding.jsx  /find-me: hero, two start cards, privacy, how it works, latest requests
+//   FindMeLanding.jsx  /find-me: headline, New | Used buttons, requests table with "Saya ada", how it works
 //   FindMeWizard.jsx   the form, one question per screen (big picture cards)
 //   FindMeRequest.jsx  /find-me/:id for the buyer (replies) and for sellers ("Saya ada")
 //   shared.jsx         useViewer, model photos, Sheet, Avatar, car drawings
@@ -80,14 +80,18 @@ export default function FindMePage() {
   useEffect(() => { document.title = id ? t('fm.pageTitleOne') : t('fm.pageTitle'); }, [id, t]);
 
   // Start the form. Sellers cannot post (the DB refuses), so they get a short note.
+  // FINDME-6: one open request per buyer (enforced by create_find_me_post and a unique index,
+  // migration 20261223a). If they already have one, ask them to close it before the form opens.
+  const openMine = mine.find((p) => p.status === 'open');
   const start = useCallback((prefill) => {
     if (viewer.isSeller) { setSheet({ kind: 'seller-cant-post' }); return; }
+    if (openMine) { setSheet({ kind: 'has-open', post: openMine, prefill }); return; }
     const draft = readDraft();
     // Same kind of car as a half-finished draft: carry on where they stopped.
     if (draft && (!prefill?.condition || draft.f.condition === prefill.condition) && !prefill?.brand) { setWizard(draft); return; }
     clearDraft();
     setWizard({ f: { ...(prefill || {}) }, step: null });
-  }, [viewer.isSeller]);
+  }, [viewer.isSeller, openMine]);
 
   // ?post=1 = back from sign-in: reopen at the review screen with their answers.
   // ?condition=&brand=&model= = "Ask advisors" on a model or Deals page.
@@ -135,8 +139,8 @@ export default function FindMePage() {
       <MarketplaceHeader />
       <main id="main-content" className="fm" style={{ flex: 1, paddingBottom: id ? 24 : 0 }}>
         {id
-          ? <FindMeRequest post={one} loadErr={loadErr} viewer={viewer} onHaveIt={haveIt} onClosePost={closePost} />
-          : <FindMeLanding viewer={viewer} posts={posts} mine={mine} loadErr={loadErr} onStart={(condition) => start({ condition })} />}
+          ? <FindMeRequest post={one} loadErr={loadErr} viewer={viewer} onHaveIt={haveIt} onClosePost={closePost} onReload={loadOne} />
+          : <FindMeLanding viewer={viewer} posts={posts} mine={mine} loadErr={loadErr} onStart={(condition) => start({ condition })} onHaveIt={haveIt} />}
       </main>
       <MarketplaceFooter />
 
@@ -175,6 +179,17 @@ export default function FindMePage() {
           <p style={{ margin: 0, fontSize: 15, color: '#4b5563', lineHeight: 1.6 }}>{t('fm.buyersOnlyBody')}</p>
         </Sheet>
       )}
+      {sheet?.kind === 'has-open' && (
+        <HasOpenSheet post={sheet.post} onClose={() => setSheet(null)}
+          onView={() => { setSheet(null); navigate(`/find-me/${sheet.post.id}`); }}
+          onClosedIt={async () => {
+            const prefill = sheet.prefill;
+            setSheet(null);
+            await loadMine(); loadBoard();
+            clearDraft();
+            setWizard({ f: { ...(prefill || {}) }, step: null });
+          }} />
+      )}
       {sheet?.kind === 'error' && (
         <Sheet title={t('fm.errTitle')} onClose={() => setSheet(null)}>
           <p style={{ margin: 0, fontSize: 15, color: '#4b5563', lineHeight: 1.6 }}>{sheet.text}</p>
@@ -185,6 +200,34 @@ export default function FindMePage() {
           carLabel={postTitle(chat.post)} onClose={() => setChat(null)} />
       )}
     </div>
+  );
+}
+
+// FINDME-6: shown when a buyer with an open request starts a new one. Closing uses
+// close_find_me_post (not a real delete: that would also delete the sellers' chats).
+function HasOpenSheet({ post, onClose, onView, onClosedIt }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const closeIt = async () => {
+    setBusy(true); setErr('');
+    const { error } = await supabase.rpc('close_find_me_post', { p_id: post.id, p_found: false });
+    setBusy(false);
+    if (error) { setErr(findMeError(error)); return; }
+    onClosedIt();
+  };
+  return (
+    <Sheet title={t('fm.hasOpenTitle')} onClose={onClose}>
+      <p style={{ margin: '0 0 8px', fontSize: 15, color: '#4b5563', lineHeight: 1.6 }}>{t('fm.hasOpenBody')}</p>
+      <p style={{ margin: '0 0 16px', fontSize: 15, color: '#0f1115', fontWeight: 600 }}>{postName(post)}</p>
+      {err && <p role="alert" className="fmw-err">{err}</p>}
+      <div style={{ display: 'grid', gap: 10 }}>
+        <button type="button" className="fm-btn red" onClick={closeIt} disabled={busy}>
+          {busy ? t('fm.closing') : t('fm.closeAndNew')}
+        </button>
+        <button type="button" className="fm-btn" onClick={onView}>{t('fm.viewMyRequest')}</button>
+      </div>
+    </Sheet>
   );
 }
 

@@ -50,7 +50,7 @@ eq('bd: finished', sellerStatus(B, { log: { shown: T, started: T, posted: T, fin
 eq('bd: skipped partway', sellerStatus(B, { log: { shown: T, started: T, skipped: 'model' } }).text, 'Skipped at: Partway through the models (old version)');
 eq('bd: later', sellerStatus(B, { log: { shown: T, later: 3 } }).text, 'Said later 3x');
 eq('bd: no outcome line', B.outcome, null);
-eq('order lists both', NEWS_ORDER, ['loan_check_link', 'brand_deals']);
+eq('order lists all three', NEWS_ORDER, ['loan_check_link', 'brand_deals', 'profile_fields']);
 eq('every listed funnel exists', NEWS_ORDER.every((k) => !!NEWS_FUNNELS[k]), true);
 
 console.log(`newsFunnel: ${pass} passed, ${fail} failed`);

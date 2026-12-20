@@ -39,9 +39,12 @@ export function postYears(p) {
   return '';
 }
 
-export const postBudget = (p) =>
-  Number(p.max_monthly) > 0 ? i18n.t('fm.monthlyUpTo', { n: Number(p.max_monthly).toLocaleString('en-MY') })
-    : Number(p.max_budget) > 0 ? i18n.t('fm.budgetUpTo', { n: Number(p.max_budget).toLocaleString('en-MY') }) : i18n.t('fm.budgetOpen');
+// LOAN-OTR: a loan buyer can give both, the monthly and the car's OTR budget ("Sehingga RM 900 sebulan · OTR sehingga RM 80,000").
+export const postBudget = (p) => {
+  const monthly = Number(p.max_monthly) > 0 ? i18n.t('fm.monthlyUpTo', { n: Number(p.max_monthly).toLocaleString('en-MY') }) : null;
+  const total = Number(p.max_budget) > 0 ? i18n.t(monthly ? 'fm.otrUpTo' : 'fm.budgetUpTo', { n: Number(p.max_budget).toLocaleString('en-MY') }) : null;
+  return [monthly, total].filter(Boolean).join(' · ') || i18n.t('fm.budgetOpen');
+};
 
 // FINDME-3: the answers that tell a seller who to call first, as short tags,
 // "this month" first. Empty for posts made before the new form.
@@ -56,8 +59,12 @@ export function postTags(p) {
 export const postPlace = (p) => p.state || i18n.t('fm.anywhere');
 
 export function postAge(iso) {
-  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
-  if (days < 1) return i18n.t('fm.today');
+  const ms = Date.now() - new Date(iso).getTime();
+  const days = Math.floor(ms / 86400000);
+  if (days < 1) {
+    const hours = Math.floor(ms / 3600000);
+    return hours < 1 ? i18n.t('fm.justNow') : i18n.t('fm.hoursAgo', { n: hours });
+  }
   if (days === 1) return i18n.t('fm.yesterday');
   return i18n.t('fm.daysAgo', { n: days });
 }
@@ -71,7 +78,8 @@ export function postDaysLeft(iso) {
 // never translated) -> what the person reads: fm.err.<code>.
 const ERROR_CODES = ['sign_in_required', 'buyers_only', 'invalid_brand', 'invalid_model', 'invalid_year', 'invalid_budget',
   'note_too_long', 'too_many_open_posts', 'rate_limited', 'not_a_seller', 'seller_under_review', 'post_closed', 'own_post',
-  'invalid_message', 'post_full', 'daily_limit', 'consent_required', 'invalid_monthly', 'invalid_condition', 'invalid_choice'];
+  'invalid_message', 'post_full', 'daily_limit', 'consent_required', 'invalid_monthly', 'invalid_condition', 'invalid_choice',
+  'invalid_photo'];
 
 export function findMeError(err) {
   const msg = String(err?.message || err || '');
