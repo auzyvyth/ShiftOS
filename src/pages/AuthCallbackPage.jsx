@@ -6,6 +6,8 @@ import { reportAuthFailure } from '../utils/authErrors';
 import { isPlatformRole } from '../utils/platformOnly';
 import { consumeBuyerIntent, consumeBuyerConsent, ensureBuyerProfile, consumePostAuthReturn, hasPostAuthReturn } from '../lib/buyerAuth';
 
+const CALLBACK_WAIT_MS = 20000;
+
 export default function AuthCallbackPage() {
   const navigate = useNavigate();
 
@@ -197,16 +199,22 @@ export default function AuthCallbackPage() {
     // grab the session directly instead of waiting for an event we may have missed.
     supabase.auth.getSession().then(({ data }) => finish(data.session)).catch(() => {});
 
-    // Safety net: if no session materialises within 10s, bail out
-    fallbackTimer = setTimeout(() => {
+    // Safety net: if no session materialises within CALLBACK_WAIT_MS, bail out.
+    // AUTH-HOP (2026-12-20): 10s was too short on a phone. A sign-up link opened in
+    // Gmail's own Chrome tab on Android confirmed the account but gave up before the
+    // session landed. Wait longer, and read the session one last time before failing.
+    fallbackTimer = setTimeout(async () => {
+      if (handled) return;
+      const { data: last } = await supabase.auth.getSession().catch(() => ({ data: null }));
+      if (last?.session) { finish(last.session); return; }
       if (handled) return;
       subscription?.unsubscribe();
       // Usually a link opened in a different browser than the one that asked
       // for it. Reported so a spike (or a broken exchange) is visible to us.
-      console.error('[AuthCallbackPage] no session after 10s');
-      reportAuthFailure('callback_timeout', { message: 'No session within 10s on /auth/callback' });
+      console.error('[AuthCallbackPage] no session after the wait');
+      reportAuthFailure('callback_timeout', { message: `No session within ${CALLBACK_WAIT_MS / 1000}s on /auth/callback` });
       fail('timeout');
-    }, 10000);
+    }, CALLBACK_WAIT_MS);
 
     return () => {
       subscription?.unsubscribe();

@@ -207,3 +207,16 @@ two-col) / 1024 (filter sidebar). Touch targets ≥ 40px. Verify at 375px.
 ## Nav state
 Active nav underline (`#dc2626`) shows ONLY on the exact route — e.g. Showroom
 is active on `/showroom`, not on `/marketplace`. Don't broaden the active match.
+
+## Find me page (FINDME-4, owner's own design, 2026-12-20)
+`/find-me` and `/find-me/:id` (src/pages/findme/, styles in `findme.css`) follow the owner's
+landing design, not the Bebas hero above. Owner: "Too much solid colours, and the font ... more
+professional? But bold", then sent his own screen ("Try it like this").
+- Headings: Plus Jakarta Sans 800 italic (loaded in index.html, italic 800 only); body stays Outfit.
+  The headline's second line is red. Only this page uses it until the owner says otherwise.
+- White ground and white cards with a soft shadow (`0 2px 12px rgba(15,23,42,.08)`), no dark
+  blocks except the one brand strip at the end. Green box for privacy, red-tint step numbers.
+- One red fill per screen (the main action). A picked card = red border + `#fef2f2` + red text.
+- Form = one question per screen, big tap cards, a tap moves on (no Next) except free-text answers.
+- The hero picture is a model photo Drevo already shows (`HERO_IMAGE`, FindMeLanding.jsx).
+

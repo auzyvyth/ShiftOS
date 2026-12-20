@@ -9,6 +9,13 @@ released to drevo.my through a PR into `main`. A line marked *(not in git)* was 
 the chat notes and not checked against code.
 
 ## 20 Dec 2026
+- Find me: sellers who match a buyer's post get an alert, the buyer gives consent first, photos on both sides. Migration `20261221a` written, NOT applied. (FINDME-2, staging)
+- Find me form asks new or used, monthly or total, cash or loan, and when. Migration `20261221b` written, NOT applied. (FINDME-3, staging)
+- Marketplace hero: Calculator and Find me are real buttons, Find me in red. (staging)
+- Find me facelift: the owner's landing design, a picture-card form, one model field; a fix for the form's Next and Send buttons that did not show. No database change. (FINDME-4, staging)
+- Sign-up link opened in another tab keeps the way back and waits longer. (AUTH-HOP, staging)
+- Chat sales tools, build 1 of 3: a card pinned at the top of every chat (the buyer's Find me answers, or the car a buyer asked about) and formal Malay quick replies for sellers above the message box. Migration `20261221c` (`chat_thread_pin`) written, NOT applied. Text of the quick replies in `src/config/chatQuickReplies.js`. (#713, staging)
+- Chat replies now count as contact on the lead: a seller's reply in the chat stamps the lead's last contact and first response, so the dealer Overview, This week follow-ups, Outreach and Sales performance see it (trigger in the same migration `20261221c`, with a one-time catch-up). The buyer's Find me answers also show in the lead panel on Premium, Lite and the dealer dashboard. (#713, staging)
 - Live: save a viewer as a lead with the car and figures on screen, then an after-Live list in the Live report. Premium only. (#697)
 - Lead panel: send a quote from the Live figures, plus a Poster button that opens the loan poster on those figures. (#698)
 - Showroom showcase: a page setting picks the brand when the hero photo has none. (#699)

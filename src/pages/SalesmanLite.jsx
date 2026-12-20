@@ -151,6 +151,7 @@ import ProfileLoadError from "../components/ProfileLoadError";
 import AppLoader from "../components/AppLoader";
 import LocationGate, { needsLocation } from "../components/onboarding/LocationGate";
 import { isAuthRejected, recoverRejectedSession } from "../utils/sessionRecovery";
+import LeadFindMePin from "../components/chat/LeadFindMePin";
 const LoanPosterSheet = React.lazy(() => import("../components/poster/LoanPosterSheet"));
 // The add/edit form (with photo drag-and-drop and the chassis decoder) loads
 // when it opens, not with the dashboard.
@@ -2720,6 +2721,10 @@ export default function SalesmanLite() {
       case "expiry_reminder":
         goPremium();
         break;
+      // FINDME-2: a buyer posted a car this seller matches. ref_id = the post.
+      case "find_me_post":
+        if (n.ref_id) navigate(`/find-me/${n.ref_id}`);
+        break;
       default:
         break;
     }
@@ -3904,6 +3909,9 @@ export default function SalesmanLite() {
 
                 {/* scrollable body */}
                 <div style={{ flex: 1, overflowY: "auto", padding: "18px 20px", display: "flex", flexDirection: "column", gap: 18, WebkitOverflowScrolling: "touch" }}>
+
+                  {/* CHAT-CRM: the buyer's Find me answers (budget, cash or loan, trade-in, when). */}
+                  {plThread && <LeadFindMePin threadId={plThread.id} theme="premium" />}
 
                   {/* CONTACT: a chat lead arrives with no number, so the empty row matters most. */}
                   <div>
