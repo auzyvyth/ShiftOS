@@ -3,7 +3,9 @@
 -- want to see it works ... after it's proven it works, then we can integrate these flows."
 -- Reason: on 20 Dec a used BMW M4 request matched no seller and a used Proton S70 matched one.
 --
--- NOT APPLIED. Runs on the owner's go, with nobody live.
+-- APPLIED 2026-12-20 ~16:27 UTC (21 Dec 12:27 AM MYT) on the owner's go ("Run it now"), nobody live.
+-- Checked after: 33 sellers alertable, new trigger body with cap 300, the seller card returns the
+-- open requests for a seller (2 at the time).
 --
 -- What it changes:
 --   _find_me_seller_active(seller)  NEW: approved, active, not deleted salesman / dealer / owner.

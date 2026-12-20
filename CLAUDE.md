@@ -1676,7 +1676,7 @@ opens (HasOpenSheet). Migration `20261223a_find_me_one_request.sql` (APPLIED 21 
 **FINDME-7 (2026-12-21) alert every seller (for now):** owner: "just ping everyone" until the flow is proven.
 Every new request alerts every active approved seller (`_find_me_seller_active`), same state first, cap 300; the
 "Buyers looking for your cars" card lists every open request, their stock's matches first. `_find_me_seller_matches`
-is kept for the smarter matching later. Migration `20261223b_find_me_alert_everyone.sql` (NOT APPLIED).
+is kept for the smarter matching later. Migration `20261223b_find_me_alert_everyone.sql` (APPLIED 21 Dec, 12:27 AM MYT).
 Buyers post the car they want; approved sellers answer "I have it". Migration
 `20260925b_find_me_posts.sql`. What changed under chat because of it:
 - `chat_threads.listing_id` is now NULLABLE: a thread has a car OR a
