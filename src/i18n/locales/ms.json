@@ -6698,7 +6698,12 @@
     "repliesEmptyV2": "Belum ada balasan. Penjual yang sepadan telah dimaklumkan, dan anda akan menerima notifikasi sebaik mereka membalas.",
     "replyBtn": "Balas",
     "slotsTaken": "{{n}} daripada {{max}} tempat sudah diambil. Nama pembeli dipaparkan selepas pembeli membalas.",
-    "haveItV2": "Saya ada kereta ini"
+    "haveItV2": "Saya ada kereta ini",
+    "justNow": "baru tadi",
+    "hoursAgo": "{{n}} jam lalu",
+    "free": "Percuma untuk pembeli. Tiada kewajipan membeli.",
+    "active": "Aktif",
+    "waitingMatch": "Menunggu jawapan penjual"
   },
   "fc": {
     "financing": "Pembiayaan",

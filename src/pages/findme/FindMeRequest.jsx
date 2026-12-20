@@ -64,7 +64,7 @@ export default function FindMeRequest({ post, loadErr, viewer, onHaveIt, onClose
   const back = <Link to="/find-me" className="fm-link" style={{ marginBottom: 8 }}><ArrowLeft size={16} /> {t('fm.allPosts')}</Link>;
 
   if (post === undefined) {
-    return <div className="fm-wrap" style={{ maxWidth: 680, paddingTop: 20 }}>{back}<div style={{ height: 240, borderRadius: 16, background: '#f3f4f6' }} /></div>;
+    return <div className="fm-wrap" style={{ maxWidth: 680, paddingTop: 20 }}>{back}<div style={{ height: 240, borderRadius: 16, border: '1px solid #e5e7eb', background: '#fff' }} /></div>;
   }
   if (post === null) {
     return (

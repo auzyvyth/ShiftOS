@@ -56,8 +56,12 @@ export function postTags(p) {
 export const postPlace = (p) => p.state || i18n.t('fm.anywhere');
 
 export function postAge(iso) {
-  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
-  if (days < 1) return i18n.t('fm.today');
+  const ms = Date.now() - new Date(iso).getTime();
+  const days = Math.floor(ms / 86400000);
+  if (days < 1) {
+    const hours = Math.floor(ms / 3600000);
+    return hours < 1 ? i18n.t('fm.justNow') : i18n.t('fm.hoursAgo', { n: hours });
+  }
   if (days === 1) return i18n.t('fm.yesterday');
   return i18n.t('fm.daysAgo', { n: days });
 }

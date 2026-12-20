@@ -214,11 +214,14 @@ landing design, not the Bebas hero above. Owner: "Too much solid colours, and th
 professional? But bold", then sent his own screen ("Try it like this").
 - Headings: Plus Jakarta Sans 800 italic (loaded in index.html, italic 800 only); body stays Outfit.
   The headline's second line is red. Only this page uses it until the owner says otherwise.
-- White ground and white cards with a soft shadow (`0 2px 12px rgba(15,23,42,.08)`), no dark
-  blocks. Cleaned up at the owner's ask the same evening: no car picture, no badge, no eyebrow,
-  no privacy box (it comes back elsewhere later), no dark strip above the footer, and no pill
-  shapes. The two choices sit beside the headline (under it on a phone); the latest buyer
-  requests sit inside the hero as cards, 3 to a row; "How it works" uses big plain black numbers.
-- One red fill per screen (the main action). A picked card = red border + `#fef2f2` + red text.
+- White ground and white cards with a soft shadow (`0 2px 12px rgba(15,23,42,.08)`) and a thin
+  grey line. No tints anywhere (owner: colour goes on lines and text, never as a fill), no badges,
+  no pill shapes, no car picture in the hero, no search box, no privacy box, no dark strip.
+- Landing follows the owner's reference layout: headline + one short line, the two choices
+  (beside it on desktop, under it on a phone), "Percuma untuk pembeli" line with a grey shield;
+  latest requests as rows (car photo left, details, status dot + time behind a thin line, chevron);
+  "How it works" = red line icons, big black numbers, arrows between the 3 steps.
+- A picked card = red border on white, red text.
+- One red fill per screen (the main action).
 - Form = one question per screen, big tap cards, a tap moves on (no Next) except free-text answers.
 

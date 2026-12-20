@@ -6698,7 +6698,12 @@
     "repliesEmptyV2": "No replies yet. Matching sellers have been told, and you'll get a notification as soon as one replies.",
     "replyBtn": "Reply",
     "slotsTaken": "{{n}} of {{max}} places taken. The buyer's name shows once they reply.",
-    "haveItV2": "I have this car"
+    "haveItV2": "I have this car",
+    "justNow": "just now",
+    "hoursAgo": "{{n}} hours ago",
+    "free": "Free for buyers. No obligation to buy.",
+    "active": "Active",
+    "waitingMatch": "Waiting for sellers"
   },
   "fc": {
     "financing": "Financing",

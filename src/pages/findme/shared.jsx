@@ -89,10 +89,11 @@ export function Thumb({ src, kind }) {
   );
 }
 
-export function ShieldIcon({ size = 16 }) {
+// grey: the quiet grey shield beside "Percuma untuk pembeli" on the landing.
+export function ShieldIcon({ size = 16, grey = false }) {
   return (
     <svg width={size} height={size * 1.08} viewBox="0 0 24 26" aria-hidden="true">
-      <path d="M12 1 22 5v7c0 6.5-4.3 11.2-10 13C6.3 23.2 2 18.5 2 12V5z" fill="#16a34a" />
+      <path d="M12 1 22 5v7c0 6.5-4.3 11.2-10 13C6.3 23.2 2 18.5 2 12V5z" fill={grey ? '#6b7280' : '#16a34a'} />
       <path d="m7.5 13 3 3 6-6.5" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
