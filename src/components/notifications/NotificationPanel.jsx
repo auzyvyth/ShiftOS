@@ -37,6 +37,7 @@ import { useTranslation } from 'react-i18next';
 //   expiry_reminder     -> customers.id (insurance / road tax due, expiry-reminders cron)
 //   loan_check_done     -> leads.id (the buyer finished the loan check link, loan_check_link_submit)
 //   follow_up_due       -> leads.id (the seller's own follow-up date, CRM-FLOW-1 #7)
+//   find_me_post        -> find_me_posts.id (a buyer's Find me post this seller matches, FINDME-2)
 // broadcast / platform_broadcast carry no ref_id and go nowhere — they are the
 // message, so they render as plain rows with no affordance.
 export const NOTIF_TARGETS = {
@@ -59,6 +60,9 @@ export const NOTIF_TARGETS = {
   loan_check_done: "View lead",
   // QUOTE-1: a buyer opened a quote link (ref_id = the quote); SalesmanPremium opens the Quote tab.
   quote_opened: "View quote",
+  // FINDME-2: a buyer posted a car this seller matches (trg_find_me_alert_sellers).
+  // ref_id = find_me_posts.id; Lite and Premium open /find-me/<id>.
+  find_me_post: "View request",
 };
 
 export const notifTargetLabel = (n) =>

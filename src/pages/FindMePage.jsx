@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
-import { X, ArrowLeft, MapPin, Wallet, Users, Clock, Lock } from 'lucide-react';
+import { X, ArrowLeft, MapPin, Wallet, Users, Clock, Lock, Star } from 'lucide-react';
 import MarketplaceHeader from '../components/MarketplaceHeader';
 import MarketplaceFooter from '../components/MarketplaceFooter';
 import ChatSheet from '../components/chat/ChatSheet';
@@ -23,6 +23,16 @@ import {
 // board, /find-me/:id one post. Every rule (who may post, 5 sellers per post,
 // the buyer staying anonymous until they reply) lives in the find_me_* DB
 // functions — this page only renders their answers.
+//
+// FINDME-2 (2026-12-20, migration 20261221a):
+//  - Posting needs the consent tick (p_contact_consent): a reply hands the seller the
+//    buyer's name, phone and email (chat_after_message -> leads). The DB refuses without it.
+//  - "Show my profile photo" (p_show_photo, off by default). The board RPCs return
+//    buyer_avatar ONLY to an approved seller, never to anon or other buyers.
+//  - The buyer's own post page lists who answered (get_find_me_replies): seller photo,
+//    name, rating, a link to their page and to the chat (/account/messages?t=<thread>).
+//  - Sellers are alerted by the DB (trg_find_me_alert_sellers -> bell + push), and see
+//    matching posts on their dashboard (src/components/findme/FindMeMatchesCard.jsx).
 
 const INK = '#111827', MUTED = '#6b7280', LINE = '#e5e7eb', RED = '#dc2626';
 const GUTTER = 'clamp(20px, 4vw, 48px)';
@@ -42,6 +52,22 @@ const field = {
   border: `1px solid ${LINE}`, background: '#fff', color: INK, fontSize: 15, fontFamily: FONT,
 };
 const label = { display: 'block', fontSize: 13, fontWeight: 600, color: INK, margin: '0 0 6px' };
+const check = { display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 14, color: INK, lineHeight: 1.5, cursor: 'pointer' };
+const checkBox = { width: 20, height: 20, margin: '1px 0 0', flexShrink: 0, accentColor: RED, cursor: 'pointer' };
+
+const initials = (name) => String(name || 'S').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
+// A face on both sides (FINDME-2). A missing photo is the usual case, so the
+// initials fallback has to look intentional rather than broken.
+function Avatar({ src, name, size = 40 }) {
+  const common = { width: size, height: size, borderRadius: '50%', flexShrink: 0, objectFit: 'cover' };
+  if (src) return <img src={src} alt="" referrerPolicy="no-referrer" style={common} />;
+  return (
+    <div aria-hidden style={{ ...common, background: '#E7E3DB', color: '#6E6A63', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: size * 0.38, fontWeight: 700 }}>
+      {initials(name)}
+    </div>
+  );
+}
 
 // Who is looking: drives which buttons a card shows.
 function useViewer() {
@@ -97,7 +123,7 @@ function Sheet({ title, onClose, children }) {
 
 function PostForm({ onClose, onPosted }) {
   const { t } = useTranslation();
-  const [f, setF] = useState({ brand: '', model: '', minYear: '', maxYear: '', budget: '', state: '', note: '' });
+  const [f, setF] = useState({ brand: '', model: '', minYear: '', maxYear: '', budget: '', state: '', note: '', consent: false, showPhoto: false });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value, ...(k === 'brand' ? { model: '' } : {}) }));
@@ -107,11 +133,13 @@ function PostForm({ onClose, onPosted }) {
     e.preventDefault();
     if (!f.brand) { setErr(t('fm.pickBrand')); return; }
     if (f.minYear && f.maxYear && Number(f.minYear) > Number(f.maxYear)) { setErr(t('fm.yearOrder')); return; }
+    if (!f.consent) { setErr(t('fm.consentNeeded')); return; }
     setBusy(true); setErr('');
     const { data, error } = await supabase.rpc('create_find_me_post', {
       p_brand: f.brand, p_model: f.model || null,
       p_min_year: f.minYear ? Number(f.minYear) : null, p_max_year: f.maxYear ? Number(f.maxYear) : null,
       p_max_budget: f.budget ? Number(f.budget) : null, p_state: f.state || null, p_note: f.note.trim() || null,
+      p_contact_consent: f.consent, p_show_photo: f.showPhoto,
     });
     setBusy(false);
     if (error) { setErr(findMeError(error)); return; }
@@ -173,6 +201,18 @@ function PostForm({ onClose, onPosted }) {
           <Lock size={14} style={{ flexShrink: 0, marginTop: 2 }} />
           <span style={{ minWidth: 0 }}>{t('fm.privacy')}</span>
         </p>
+        {/* PDPA: the tick is required (create_find_me_post raises consent_required without it).
+            The photo opt-in is off by default and only ever reaches approved sellers. */}
+        <label style={check}>
+          <input type="checkbox" checked={f.consent} style={checkBox}
+            onChange={(e) => setF((s) => ({ ...s, consent: e.target.checked }))} />
+          <span style={{ minWidth: 0 }}>{t('fm.consent')}</span>
+        </label>
+        <label style={check}>
+          <input type="checkbox" checked={f.showPhoto} style={checkBox}
+            onChange={(e) => setF((s) => ({ ...s, showPhoto: e.target.checked }))} />
+          <span style={{ minWidth: 0 }}>{t('fm.showPhoto')}</span>
+        </label>
         {err && <p role="alert" style={{ margin: 0, fontSize: 14, color: '#b91c1c' }}>{err}</p>}
         <button type="submit" disabled={busy} style={{ ...btn(true), opacity: busy ? 0.7 : 1 }}>{busy ? t('fm.posting') : t('fm.post')}</button>
       </form>
@@ -259,6 +299,7 @@ function PostCard({ post, detail = false, actions }) {
   return (
     <article style={{ flex: detail ? 'none' : '1 1 280px', maxWidth: detail ? 'none' : 400, minWidth: 0, background: '#fff', border: `1px solid ${LINE}`, borderRadius: 16, boxShadow: SHADOW, padding: 20, display: 'flex', flexDirection: 'column', gap: 12, boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: MUTED }}>
+        {post.buyer_avatar && !post.is_mine && <Avatar src={post.buyer_avatar} name="" size={24} />}
         <span>{t('fm.wanted')}</span>
         {post.is_mine && <span style={{ background: '#ECEAE4', color: INK, borderRadius: 4, padding: '2px 6px', letterSpacing: '0.06em' }}>{t('fm.yours')}</span>}
         <span style={{ marginLeft: 'auto', letterSpacing: 0, textTransform: 'none', fontWeight: 500 }}>{postAge(post.created_at)}</span>
@@ -282,6 +323,48 @@ function PostCard({ post, detail = false, actions }) {
   );
 }
 
+// The buyer's own post: who answered, with a face, a name and a rating, so the
+// buyer can pick who to talk to (FINDME-2). get_find_me_replies only answers the
+// post's own buyer. Rating = the seller's visible reviews, as on /s/:slug.
+function Replies({ postId }) {
+  const { t } = useTranslation();
+  const [rows, setRows] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    supabase.rpc('get_find_me_replies', { p_post_id: postId }).then(({ data }) => { if (alive) setRows(data || []); });
+    return () => { alive = false; };
+  }, [postId]);
+  if (rows === null) return null;
+  return (
+    <section style={{ marginTop: 24 }}>
+      <h2 style={{ margin: '0 0 12px', fontSize: 17, fontWeight: 700, color: INK }}>{t('fm.repliesTitle')}</h2>
+      {rows.length === 0 ? (
+        <p style={{ margin: 0, fontSize: 14, color: MUTED, lineHeight: 1.55 }}>{t('fm.repliesEmpty')}</p>
+      ) : (
+        <div style={{ display: 'grid', gap: 10 }}>
+          {rows.map((r) => (
+            <div key={r.thread_id} style={{ display: 'flex', alignItems: 'center', gap: 12, background: '#fff', border: `1px solid ${LINE}`, borderRadius: 14, padding: '12px 14px', minWidth: 0 }}>
+              <Avatar src={r.seller_avatar} name={r.seller_name} size={44} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: INK, overflowWrap: 'anywhere' }}>{r.seller_name}</p>
+                <p style={{ margin: '2px 0 0', fontSize: 13, color: MUTED, display: 'flex', alignItems: 'center', gap: 4 }}>
+                  {r.review_count > 0
+                    ? <><Star size={13} color="#d97706" fill="#d97706" aria-hidden /> {t('fm.rating', { avg: Number(r.review_avg).toFixed(1), count: r.review_count })}</>
+                    : t('fm.noReviews')}
+                  {r.buyer_unread > 0 && <span style={{ marginLeft: 6, color: RED, fontWeight: 700 }}>{t('fm.unread', { n: r.buyer_unread })}</span>}
+                </p>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
+                <Link style={{ ...btn(true), flex: 'none', minHeight: 36, padding: '6px 12px', fontSize: 13 }} to={`/account/messages?t=${r.thread_id}`}>{t('fm.openChat')}</Link>
+                {r.seller_slug && <Link style={{ ...btn(false), flex: 'none', minHeight: 36, padding: '6px 12px', fontSize: 13 }} to={`/s/${r.seller_slug}`}>{t('fm.viewPage')}</Link>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
 
 export default function FindMePage() {
   const { t } = useTranslation();
@@ -408,7 +491,10 @@ export default function FindMePage() {
                 <p style={{ margin: 0, fontSize: 14, color: MUTED }}>{t('fm.notOpenHint')}</p>
               </div>
             ) : (
-              <PostCard post={one} detail actions={actionsFor(one, true)} />
+              <>
+                <PostCard post={one} detail actions={actionsFor(one, true)} />
+                {one.is_mine && <Replies postId={one.id} />}
+              </>
             )}
           </div>
         ) : (

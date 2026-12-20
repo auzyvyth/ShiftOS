@@ -6498,7 +6498,8 @@
       "invalid_message": "Write a short message first.",
       "post_full": "{{n}} sellers have already answered this post.",
       "daily_limit": "You have answered 10 posts today. Try again tomorrow.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "consent_required": "Tick the box to agree before you post."
     },
     "close": "Close",
     "formTitle": "What car do you want?",
@@ -6516,7 +6517,7 @@
     "anything": "Anything else?",
     "optional": "(optional)",
     "notePh": "Colour, mileage, must-haves...",
-    "privacy": "Sellers see the car you want, not who you are. Your name reaches a seller only when you reply to them. Phone numbers typed in the note are hidden.",
+    "privacy": "Sellers only see the car you want. When you reply to a seller, that seller gets your name, phone number and email so they can follow up. Phone numbers typed in the note are hidden.",
     "pickBrand": "Pick a brand.",
     "yearOrder": "\"From\" year is after \"to\" year.",
     "posting": "Posting...",
@@ -6534,7 +6535,7 @@
     "sellerSignIn": "Seller sign in",
     "replyMsg": "Hi, I have a car that matches your post for a {{title}}. Would you like the details?",
     "replyTitle": "Message the buyer",
-    "replyNote": "This opens a chat with the buyer. You will see their name when they reply.",
+    "replyNote": "This opens a chat with the buyer. When they reply, their name, phone number and email go into your Leads.",
     "sending": "Sending...",
     "send": "Send",
     "wanted": "Wanted",
@@ -6571,7 +6572,16 @@
     "buyersOnly": "Posts are for buyers",
     "buyersOnlyBody": "You are signed in as a seller. Answer buyers' posts below with \"I have it\".",
     "errTitle": "Could not do that",
-    "buyerIn": "Buyer in {{state}}"
+    "buyerIn": "Buyer in {{state}}",
+    "consent": "I agree that a seller I reply to gets my name, phone number and email.",
+    "consentNeeded": "Tick the box to agree before you post.",
+    "showPhoto": "Show my profile photo to sellers (optional). It shows sellers you're a real buyer.",
+    "repliesTitle": "Sellers who answered",
+    "repliesEmpty": "No seller has answered yet. Sellers who match your post have been told about it.",
+    "noReviews": "No reviews yet",
+    "rating": "{{avg}}/5 from {{count}} reviews",
+    "viewPage": "View page",
+    "unread": "{{n}} new"
   },
   "fc": {
     "financing": "Financing",
@@ -7634,5 +7644,13 @@
     "tryLoan": "Try a loan check",
     "tour": "Show me the menu first",
     "later": "Later"
+  },
+  "fmCard": {
+    "title": "Buyers looking for your cars",
+    "sub": "Only 5 sellers can answer each request, so reply early.",
+    "nearYou": "Near you",
+    "answered": "You answered",
+    "answer": "Answer",
+    "seats": "{{n}} of 5 answered"
   }
 }

@@ -1,0 +1,65 @@
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { Search, ChevronRight } from "lucide-react";
+import { supabase } from "../../supabaseClient";
+import { premiumDark as P } from "../../theme/tokens";
+import { postTitle, postBudget, postPlace, postAge } from "../../utils/findMe";
+
+// FINDME-2 (2026-12-20): "Buyers looking for your cars" on the Lite and Premium
+// dashboards. Open Find me posts this seller matches, same state first.
+//
+// Where things connect:
+//   - The match rule lives in ONE place, DB `_find_me_seller_matches` (migration
+//     20261221a). `find_me_my_matches()` uses it for this card and
+//     `trg_find_me_alert_sellers` uses it for the bell + push when a post goes up.
+//     Never re-implement the rule here.
+//   - The push opens the seller's home (push_home_path), so this card is what they
+//     land on. Tapping a row opens /find-me/<id> (src/pages/FindMePage.jsx), where
+//     "I have it" -> find_me_reply opens the chat.
+//   - Renders nothing when there is no match, or when the RPC is missing (before
+//     the migration is applied), so it is safe to ship ahead of the SQL.
+export default function FindMeMatchesCard({ isMobile }) {
+  const { t } = useTranslation();
+  const [rows, setRows] = useState([]);
+
+  useEffect(() => {
+    let alive = true;
+    supabase.rpc("find_me_my_matches").then(({ data, error }) => {
+      if (alive && !error) setRows(data || []);
+    });
+    return () => { alive = false; };
+  }, []);
+
+  if (!rows.length) return null;
+
+  return (
+    <section style={{ background: P.card, borderRadius: P.radius.card, padding: isMobile ? 18 : 22, color: P.text, minWidth: 0 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}>
+        <Search size={18} color={P.accentText} aria-hidden />
+        <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t("fmCard.title")}</h3>
+      </div>
+      <p style={{ margin: "0 0 14px", fontSize: 13, color: P.textSec, lineHeight: 1.5 }}>{t("fmCard.sub")}</p>
+      <div style={{ display: "grid", gap: 8 }}>
+        {rows.map((r) => (
+          <Link key={r.id} to={`/find-me/${r.id}`} className="pd-press ld-press"
+            style={{ display: "flex", alignItems: "center", gap: 12, background: P.raised, borderRadius: P.radius.row, padding: "12px 14px", textDecoration: "none", color: P.text, minWidth: 0 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <p style={{ margin: 0, fontSize: 14, fontWeight: 600, overflowWrap: "anywhere" }}>{postTitle(r)}</p>
+              <p style={{ margin: "3px 0 0", fontSize: 12, color: P.textSec, overflowWrap: "anywhere" }}>
+                {[postPlace(r), postBudget(r), postAge(r.created_at)].join(" · ")}
+              </p>
+              <p style={{ margin: "3px 0 0", fontSize: 12, color: P.textMuted }}>
+                {r.same_state && <span style={{ color: P.up, fontWeight: 600, marginRight: 8 }}>{t("fmCard.nearYou")}</span>}
+                {t("fmCard.seats", { n: r.reply_count })}
+              </p>
+            </div>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 2, flexShrink: 0, fontSize: 13, fontWeight: 700, color: r.i_replied ? P.textSec : P.accentText }}>
+              {r.i_replied ? t("fmCard.answered") : t("fmCard.answer")} <ChevronRight size={16} aria-hidden />
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}

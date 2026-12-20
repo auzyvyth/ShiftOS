@@ -2598,6 +2598,10 @@ export default function SalesmanPremium() {
  case "expiry_reminder":
  navigate(`/salesman-premium/customers?c=${n.ref_id}`);
  break;
+ // FINDME-2: a buyer posted a car this seller matches. ref_id = the post.
+ case "find_me_post":
+ if (n.ref_id) navigate(`/find-me/${n.ref_id}`);
+ break;
  default:
  break;
  }

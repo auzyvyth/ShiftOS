@@ -6498,7 +6498,8 @@
       "invalid_message": "Tulis mesej ringkas dahulu.",
       "post_full": "{{n}} penjual sudah menjawab hantaran ini.",
       "daily_limit": "Anda sudah menjawab 10 hantaran hari ini. Cuba lagi esok.",
-      "generic": "Ada yang tidak kena. Sila cuba lagi."
+      "generic": "Ada yang tidak kena. Sila cuba lagi.",
+      "consent_required": "Tandakan kotak persetujuan sebelum menghantar."
     },
     "close": "Tutup",
     "formTitle": "Kereta apa yang anda mahu?",
@@ -6516,7 +6517,7 @@
     "anything": "Ada lagi?",
     "optional": "(pilihan)",
     "notePh": "Warna, jarak perjalanan, syarat wajib...",
-    "privacy": "Penjual nampak kereta yang anda mahu, bukan siapa anda. Nama anda sampai kepada penjual hanya apabila anda membalas mereka. Nombor telefon yang ditaip dalam nota disembunyikan.",
+    "privacy": "Penjual hanya nampak kereta yang dicari. Selepas membalas seorang penjual, penjual itu menerima nama, nombor telefon dan email untuk menghubungi semula. Nombor telefon dalam nota disembunyikan.",
     "pickBrand": "Pilih jenama.",
     "yearOrder": "Tahun \"dari\" selepas tahun \"hingga\".",
     "posting": "Menghantar...",
@@ -6534,7 +6535,7 @@
     "sellerSignIn": "Log masuk penjual",
     "replyMsg": "Hai, saya ada kereta yang sepadan dengan hantaran anda untuk {{title}}. Mahu saya kongsi butirannya?",
     "replyTitle": "Mesej pembeli",
-    "replyNote": "Ini membuka sembang dengan pembeli. Anda akan nampak nama mereka apabila mereka membalas.",
+    "replyNote": "Ini membuka sembang dengan pembeli. Selepas pembeli membalas, nama, nombor telefon dan email mereka masuk ke Lead.",
     "sending": "Menghantar...",
     "send": "Hantar",
     "wanted": "Dicari",
@@ -6548,7 +6549,7 @@
     },
     "closePost": "Tutup hantaran",
     "details": "Lihat butiran",
-    "foundIt": "Dah jumpa",
+    "foundIt": "Sudah jumpa",
     "openChat": "Buka sembang",
     "full": "Penuh",
     "haveIt": "Saya ada",
@@ -6571,7 +6572,16 @@
     "buyersOnly": "Hantaran untuk pembeli",
     "buyersOnlyBody": "Anda log masuk sebagai penjual. Jawab hantaran pembeli di bawah dengan \"Saya ada\".",
     "errTitle": "Tidak dapat dibuat",
-    "buyerIn": "Pembeli di {{state}}"
+    "buyerIn": "Pembeli di {{state}}",
+    "consent": "Saya bersetuju penjual yang saya balas menerima nama, nombor telefon dan email saya.",
+    "consentNeeded": "Tandakan kotak persetujuan sebelum menghantar.",
+    "showPhoto": "Tunjukkan gambar profil saya kepada penjual (pilihan). Penjual lebih yakin ini pembeli sebenar.",
+    "repliesTitle": "Penjual yang menjawab",
+    "repliesEmpty": "Belum ada penjual menjawab. Penjual yang sepadan dengan hantaran ini sudah dimaklumkan.",
+    "noReviews": "Belum ada ulasan",
+    "rating": "{{avg}}/5 daripada {{count}} ulasan",
+    "viewPage": "Lihat halaman",
+    "unread": "{{n}} baharu"
   },
   "fc": {
     "financing": "Pembiayaan",
@@ -7615,5 +7625,13 @@
     "tryLoan": "Cuba semakan loan",
     "tour": "Lihat menu dahulu",
     "later": "Nanti"
+  },
+  "fmCard": {
+    "title": "Pembeli sedang mencari kereta",
+    "sub": "Hanya 5 penjual boleh menjawab setiap permintaan. Jawab lebih awal.",
+    "nearYou": "Berhampiran",
+    "answered": "Sudah dijawab",
+    "answer": "Jawab",
+    "seats": "{{n}} daripada 5 sudah menjawab"
   }
 }

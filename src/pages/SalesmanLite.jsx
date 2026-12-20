@@ -2720,6 +2720,10 @@ export default function SalesmanLite() {
       case "expiry_reminder":
         goPremium();
         break;
+      // FINDME-2: a buyer posted a car this seller matches. ref_id = the post.
+      case "find_me_post":
+        if (n.ref_id) navigate(`/find-me/${n.ref_id}`);
+        break;
       default:
         break;
     }
