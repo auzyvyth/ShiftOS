@@ -1,3 +1,9 @@
+/*
+ * TikTokStudioV3.jsx — the poster / social picture studio, opened from SalesmanPremium, Salesmanpanel
+ * and DashboardPage. Saves designs to studio_designs, counts AI use in ai_usage, reads profiles.
+ * Server: /api/ai-messages (AI captions). Loan figures come from src/utils/financing.js.
+ * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
+ */
 import React, {
   useState,
   useRef,

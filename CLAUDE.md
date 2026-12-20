@@ -370,6 +370,32 @@ the long reasoning still goes in TODO.md. **Two new rules from it:** (1) every s
 `src/i18n/locales/en.json` and `ms.json` (LANG-1); (2) a pop-up that shows itself to a seller sets the page scroll lock and stays off
 public pages, so intros wait for it and a Live is never covered.
 
+## Work log — `docs/WORK_LOG.md` (owner, 2026-12-20)
+**Every session adds a dated entry to `docs/WORK_LOG.md` before it opens its PR**, in the same branch: newest day on top
+(`## 20 Dec 2026`), one short plain-English bullet per change with its PR number, and any release or migration it involved.
+Add to today's heading if it exists. The repo is PUBLIC, so the log holds work only: no people's or sellers' names, account
+names or slugs, phone numbers, emails, prices, revenue or plan figures, database ids or keys. Work done outside the repo
+(console data, reminders) is marked *(not in git)*.
+
+## Keep it handover-ready: simple structure, annotated connections (owner, 2026-12-20)
+Owner: if one day AI tools were gone, a human developer must be able to carry on without much friction.
+Most of what sessions know comes from this repo, so the repo has to explain itself. **Before writing any code,
+every session:**
+1. **Keeps the structure simple.** Put new work in its own small file next to the code that uses it, not
+   deeper into a big file (34 files are already over 1,000 lines; `docs/HEALTH_CHECK.md` item 3). When you
+   change a tab or section inside one of the big panels, moving that piece into its own file first (no
+   behaviour change) is preferred.
+2. **Annotates where things connect.** A new or reshaped file starts with a short header comment: what it is,
+   which route or screen shows it, which tables / DB functions / edge functions / `api/` endpoints it reads or
+   writes. The ten largest files already have one; keep them true when you change what a file touches.
+3. **Updates the handover docs in the same PR** when it changes how things connect:
+   `docs/HANDOVER.md` (a new service, env variable name, edge function, scheduled job, release step),
+   `docs/DATABASE_MAP.md` (any table added, renamed, dropped, or moving between Active / Idle / Unused?),
+   `docs/ARCHITECTURE.md` (as its own rule above says). Names only, never values: no keys, passwords,
+   tokens, personal names, phone numbers, customer data or business figures (the repo is PUBLIC).
+4. Never moves a table out of `public`, and never drops one that isn't in `docs/DATABASE_MAP.md` (three
+   security decoys are deliberately left out of it).
+
 ## Drevo Stories (STORIES-1, owner 2026-12-06) — a won deal becomes a page, only with the buyer's yes
 Dealers only: `<sub>.drevo.my/stories/<slug>`, made in Leads / CRM > Stories (`src/components/stories/`). Four gates, re-checked by
 `dealer_story_publish` (never trust the screen): won deal + sold car; 3+ usable photos + 200+ chars of the dealer's own words (no phone,

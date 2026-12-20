@@ -1,3 +1,15 @@
+/*
+ * SalesmanPremium.jsx — the paid seller panel (route /salesman-premium/:tab), also used by salesmen
+ * linked to a dealer. Tabs live partly here and partly in src/pages/salesmanPremium/ (Listings, Quote,
+ * Analytics, Sold customers) and src/components/premium/, src/components/salesman/.
+ * Reads/writes: leads, lead_activities, appointments, car_listings, salesman_listings, loan_checks,
+ *   loan_applications, customers, deal_products, dealer_products, salesman_notifications, profiles.
+ * DB functions: update_listing_status, close_deal_at_price, set_my_pinned_listings, redeem_invite /
+ *   use_dealer_invite, get_salesman_analytics and other get_salesman_* stats, AI quota.
+ * Server: /api/booking; edge functions ai-proxy, send-telegram, delete-account.
+ * Renders CarForm (listing form) and TikTokStudioV3 (posters). Plan rules: src/utils/plans.js.
+ * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
+ */
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, Suspense } from "react";
 import { useVariantNames } from "../hooks/useVariantNames";
 import LocationGate, { needsLocation } from "../components/onboarding/LocationGate";

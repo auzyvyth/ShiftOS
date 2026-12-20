@@ -1,3 +1,12 @@
+/*
+ * DashboardPage.jsx — the dealer dashboard shell (routes /dashboard and /dashboard/:tab) for owner,
+ * dealer, manager and admin roles. Each tab is its own file in src/pages/dashboard/ (Stock, Team,
+ * Settings, Storefront ...). Reads car_listings, stock_units, profiles, salesman_listings,
+ * dealer_notifications, deal_products; DB functions get_dealer_car_analytics, get_dealer_sticker_scans,
+ * restore_my_account. Renders CarForm and TikTokStudioV3. Dealer id: getDealerIdFromProfile
+ * (src/hooks/useProfile.js), never the signed-in user's id.
+ * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
+ */
 import React, { useEffect, useState, useRef, useMemo, useCallback, startTransition, Suspense } from "react";
 import { useModalHistory } from '../hooks/useModalHistory';
 import SuspendedBanner from "../components/SuspendedBanner";

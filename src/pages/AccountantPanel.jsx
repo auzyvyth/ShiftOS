@@ -1,3 +1,10 @@
+/*
+ * AccountantPanel.jsx — the dealer accountant's screen (route /accountant). Few or no users today.
+ * Reads/writes: deal_financials, stock_units, car_listings, expense_entries, month_close_checklist,
+ *   commission_rules, salesman_notifications, profiles. Loan maths: src/utils/financing.js;
+ *   net figures: src/utils/accountantNet.js. Server: /api/ai-messages.
+ * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
+ */
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bell } from "lucide-react";
