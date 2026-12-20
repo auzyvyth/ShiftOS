@@ -2420,8 +2420,8 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   the stock by price (10 on desktop, 5 on a phone). All from `revealPick` (liveMaths.js) over
   the SAME `budgetAll` rows, so Viewer and List never disagree; same 35% rule (owner kept it
   over a stricter "fun" %), per-car rebates apply on their own (no rebate box). Worded "paling
-  muat bajet", never approval, with the dsrRule printed under it. Names live in memory only:
-  never saved, never in the live report. `npm run test:live`.
+  muat bajet", never approval, with the dsrRule printed under it. Names live in memory only,
+  EXCEPT when the seller taps Save lead (LIVE-LEADS below). `npm run test:live`.
 - Contact, once switched on, is a loud accent "Contact me" banner UNDER THE COMMENT LINE at
   the top (2026-10-24: at the foot it fell below the fold on a model card), OFF by default
   (TikTok rule above).
@@ -2585,6 +2585,21 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   `analytics_events` (by slug) and `leads` (by salesman_id) since the presenter
   opened. Counts only, never a buyer name: the screen may still be on stream.
   `npm run test:live`.
+- **Save a viewer as a lead (LIVE-LEADS, owner 2026-12-20: "Viewer + after-Live list")**, PREMIUM ONLY (owner: "do
+  not put this inside salesman Lite"): the signed-in seller on their own page who passes `isPremiumSalesman`, the same
+  test `create_quote` makes (`canSaveLead`). Never on Lite or the basic presenter. A person-plus button in the Classic nav, a Save lead button in
+  the studio controller, and an icon beside the viewer's name in Budget > Viewer open a small sheet: the viewer's
+  TikTok name plus the car and figures on screen. Saved as a plain hand-added lead (`lead_source` manual, stage new,
+  NO phone: a number typed on stream can get the live struck, and viewers rarely give one), the note opening
+  "Dari Live dd/mm/yyyy" with the car, monthly, deposit, years, rate, rebate, insurance and pay (`src/utils/liveLeads.js`,
+  `npm run test:liveleads`). The same name twice in one Live updates ONE lead. The report then lists the viewers saved,
+  NAMES HIDDEN until "Tunjuk nama" (the screen may still be on stream); each row copies a quote link (`create_quote`
+  with the saved figures, message from `quoteMessage`, a text box when the clipboard is refused) and opens the lead
+  (`leadPathFor`). The list is in memory for that Live only; the leads are in Leads. No database change.
+  **The lead panel sends that quote (QUOTE-FROM-LEAD, owner 2026-12-20):** Premium lead panel > Sebut harga reads the
+  deposit, years, rate and insurance back from the note's Live line (`liveFiguresFromNote`) and the car, variant and
+  rebate from the lead's columns, then WhatsApps or copies the quote message (`LeadQuoteBlock.jsx`). The note's wording
+  is now a format: change `liveLeadNote` and `liveFiguresFromNote` together (the test reads one with the other).
 
 ## Loan check (IDEA-23, 2026-10-25) — fix the file BEFORE any bank sees it
 A Proton SA: buyers go to 4-5 banks, all decline (CTOS, CCRIS, no bank record, late payments,

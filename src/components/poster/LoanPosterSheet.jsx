@@ -72,16 +72,19 @@ const fileName = (car, style) => `${style === 'kiraan' ? 'loan' : style}-${poste
 // (the intro's button bar covered half of Download, 2026-10-18).
 // cars: the seller's listings, for the 2 in 1 and 3 in 1 poster (POSTER-7). Left out, only a
 // model card's variants can make one.
-export default function LoanPosterSheet({ car, cars, seller, onClose, onUpgrade, onDownloaded, bottomInset = 0, theme }) {
+// initial (QUOTE-FROM-LEAD, owner 2026-12-20): opened from a lead saved on Live, the poster starts on
+// the figures that buyer asked about ({ price, deposit, rate, basis, rebate, insurance }, each optional).
+export default function LoanPosterSheet({ car, cars, seller, onClose, onUpgrade, onDownloaded, bottomInset = 0, theme, initial = null }) {
   const { t } = useTranslation();
   useModalHistory(true, onClose);
   const S = theme === 'premium' ? PREMIUM : BASE;
-  const [price, setPrice] = useState(() => String(car?.selling_price || car?.price || ''));
-  const [deposit, setDeposit] = useState(() => String(defaultDeposit(car?.selling_price || car?.price)));
-  const [rate, setRate] = useState(() => String(defaultEir(car))); // RATE-ONE: this car's starting rate
-  const [rebate, setRebate] = useState(() => liveRebateFor(car)); // optional
-  const [insurance, setInsurance] = useState(''); // optional, financed in the loan
-  const [basis, setBasis] = useState('eir');
+  const init = (k) => (initial && initial[k] !== undefined && initial[k] !== null ? String(initial[k]) : null);
+  const [price, setPrice] = useState(() => init('price') ?? String(car?.selling_price || car?.price || ''));
+  const [deposit, setDeposit] = useState(() => init('deposit') ?? String(defaultDeposit(car?.selling_price || car?.price)));
+  const [rate, setRate] = useState(() => init('rate') ?? String(defaultEir(car))); // RATE-ONE: this car's starting rate
+  const [rebate, setRebate] = useState(() => init('rebate') ?? liveRebateFor(car)); // optional
+  const [insurance, setInsurance] = useState(() => init('insurance') ?? ''); // optional, financed in the loan
+  const [basis, setBasis] = useState(() => (initial?.basis === 'flat' ? 'flat' : 'eir'));
   const [lang, setLang] = useState(readLang);
   const [style, setStyle] = useState(readStyle);
   const [palette, setPalette] = useState('carbon');
