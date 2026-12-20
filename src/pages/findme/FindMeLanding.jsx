@@ -7,25 +7,28 @@ import { ShieldIcon, Thumb, photoFor, useModelPhotos } from './shared';
 
 // /find-me landing (FINDME-4). Layout = the owner's hand sketch (2026-12-20), look = the
 // marketplace home (src/components/marketplace/home.css). Action first, top to bottom:
-//   1. Headline, 4 words ("Minta kereta, terima tawaran.") + one short line.
+//   1. Headline, 4 words ("Namakan kereta, penjual datang.") + one short line.
 //   2. Two buttons side by side: Kereta baharu | Kereta terpakai -> onStart('new' | 'used')
 //      opens the form (FindMeWizard.jsx, via FindMePage.jsx).
-//   3. One table of buyer requests: the request on the left, "Saya ada" on the right of
-//      each row -> onHaveIt(post) (FindMePage.jsx: a seller gets the reply sheet, anyone else
-//      the join sheet). A buyer, or the owner of the request, gets "Lihat" instead.
-//      The request text opens /find-me/:id (FindMeRequest.jsx).
-//   4. The buyer's own requests, same table.
+//   3. Buyer requests in two sections, new cars then used cars. Each request is its own card,
+//      apart from the next one; "Saya ada" is a plain underlined link on the right ->
+//      onHaveIt(post) (FindMePage.jsx: a seller gets the reply sheet, anyone else the join
+//      sheet). A buyer, or the owner of the request, gets "Lihat" instead. The card opens
+//      /find-me/:id (FindMeRequest.jsx).
+//   4. The buyer's own requests, same cards.
+// Words (owner, 20 Dec): the buyer NAMES a car and sellers who have it come to them. Never
+// "pilih kereta": there are no cars to choose from here.
 //   5. How it works: 3 full-width boxes open on one side (1 right, 2 left, 3 right), big
 //      number left / right / left, words always left-aligned.
 // Owner's rules: no tints (colour on lines and text), no badges, no pills, no picture, no
 // search box. Data: posts = list_find_me_posts, mine = the buyer's own (FindMePage.jsx).
 
-const PREVIEW_ROWS = 5; // "Lihat semua" opens the rest
+const PREVIEW_ROWS = 3; // per section; "Lihat semua" opens the rest
 
 function RequestTable({ posts, photos, viewer, onHaveIt }) {
   const { t } = useTranslation();
   return (
-    <div className="fm-table">
+    <div className="fm-list">
       {posts.map((p) => {
         const to = `/find-me/${p.id}`;
         const years = postYears(p);
@@ -51,8 +54,8 @@ function RequestTable({ posts, photos, viewer, onHaveIt }) {
             </Link>
             <div className="fm-td-act">
               {canHave
-                ? <button type="button" className="fm-btn red" onClick={() => onHaveIt(p)}>{p.i_replied ? t('fm.openChat') : t('fm.haveIt')}</button>
-                : <Link to={to} className="fm-btn">{full ? t('fm.full') : t('fm.viewRequest')}</Link>}
+                ? <button type="button" className="fm-act" onClick={() => onHaveIt(p)}>{p.i_replied ? t('fm.openChat') : t('fm.haveIt')}</button>
+                : <Link to={to} className="fm-act">{full ? t('fm.full') : t('fm.viewRequest')}</Link>}
             </div>
           </div>
         );
@@ -61,12 +64,37 @@ function RequestTable({ posts, photos, viewer, onHaveIt }) {
   );
 }
 
+// One section per kind: "Permintaan kereta baharu" then "Permintaan kereta terpakai".
+// Posts made before the new/used question (condition null) sit with the used ones.
+function RequestSection({ kind, posts, loadErr, photos, viewer, onHaveIt }) {
+  const { t } = useTranslation();
+  const [showAll, setShowAll] = useState(false);
+  const all = (posts || []).filter((p) => (kind === 'new' ? p.condition === 'new' : p.condition !== 'new'));
+  const shown = showAll ? all : all.slice(0, PREVIEW_ROWS);
+  return (
+    <section className="fm-sec">
+      <div className="fm-sec-top">
+        <h2 className="fm-sec-h">{kind === 'new' ? t('fm.latestNew') : t('fm.latestUsed')}</h2>
+        {all.length > PREVIEW_ROWS && (
+          <button type="button" className="fm-link" onClick={() => setShowAll((x) => !x)}>
+            {showAll ? t('fm.showLess') : t('fm.seeAll', { n: all.length })} <ArrowRight size={18} />
+          </button>
+        )}
+      </div>
+      {posts === null ? (
+        <div className="fm-list"><div className="fm-tr fm-tr-wait" /><div className="fm-tr fm-tr-wait" /></div>
+      ) : all.length === 0 ? (
+        <p className="fm-empty">{loadErr || (posts.length ? t('fm.noPostsKind') : t('fm.noPostsV2'))}</p>
+      ) : (
+        <RequestTable posts={shown} photos={photos} viewer={viewer} onHaveIt={onHaveIt} />
+      )}
+    </section>
+  );
+}
+
 export default function FindMeLanding({ viewer, posts, mine, loadErr, onStart, onHaveIt }) {
   const { t } = useTranslation();
   const photos = useModelPhotos();
-  const [showAll, setShowAll] = useState(false);
-  const board = posts || [];
-  const shown = showAll ? board : board.slice(0, PREVIEW_ROWS);
   const steps = [
     { title: t('fm.how1'), sub: t('fm.how1Sub') },
     { title: t('fm.how2'), sub: t('fm.how2Sub') },
@@ -74,7 +102,7 @@ export default function FindMeLanding({ viewer, posts, mine, loadErr, onStart, o
   ];
 
   return (
-    <div className="fm">
+    <div className="fm fm-land">
       <div className="fm-wrap fm-page">
         <section className="fm-hero">
           <h1 className="fm-h fm-title">{t('fm.heroA')} <b>{t('fm.heroB')}</b></h1>
@@ -86,23 +114,9 @@ export default function FindMeLanding({ viewer, posts, mine, loadErr, onStart, o
           <p className="fm-free"><ShieldIcon size={15} grey /> {t('fm.free')}</p>
         </section>
 
-        <section className="fm-sec">
-          <div className="fm-sec-top">
-            <h2 className="fm-sec-h">{viewer.isSeller ? t('fm.looking') : t('fm.latestTitle')}</h2>
-            {board.length > PREVIEW_ROWS && (
-              <button type="button" className="fm-link" onClick={() => setShowAll((x) => !x)}>
-                {showAll ? t('fm.showLess') : t('fm.seeAll', { n: board.length })} <ArrowRight size={18} />
-              </button>
-            )}
-          </div>
-          {posts === null ? (
-            <div className="fm-table fm-table-wait" />
-          ) : board.length === 0 ? (
-            <p className="fm-empty">{loadErr || t('fm.noPostsV2')}</p>
-          ) : (
-            <RequestTable posts={shown} photos={photos} viewer={viewer} onHaveIt={onHaveIt} />
-          )}
-        </section>
+        {['new', 'used'].map((kind) => (
+          <RequestSection key={kind} kind={kind} posts={posts} loadErr={loadErr} photos={photos} viewer={viewer} onHaveIt={onHaveIt} />
+        ))}
 
         {mine.length > 0 && (
           <section className="fm-sec">
