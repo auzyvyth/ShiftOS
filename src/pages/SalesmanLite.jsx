@@ -164,6 +164,8 @@ import AppLoader from "../components/AppLoader";
 import LocationGate, { needsLocation } from "../components/onboarding/LocationGate";
 import { isAuthRejected, recoverRejectedSession } from "../utils/sessionRecovery";
 import LeadFindMePin from "../components/chat/LeadFindMePin";
+import FindMeActive from "../components/findme/FindMeActive";
+import { useFindMeActive } from "../hooks/useFindMeActive";
 const LoanPosterSheet = React.lazy(() => import("../components/poster/LoanPosterSheet"));
 // The add/edit form (with photo drag-and-drop and the chassis decoder) loads
 // when it opens, not with the dashboard.
@@ -780,6 +782,9 @@ export default function SalesmanLite() {
   // car gets a second thread that dedups onto the same lead. These rows arrive
   // ordered by last_message_at desc, so the first one seen is the live one.
   chatThreads.forEach((th) => { if (th.lead_id && !threadByLead.has(th.lead_id)) threadByLead.set(th.lead_id, th); });
+  // FINDME-8: leads whose buyer's Find me request is still open get the active icon on their
+  // Enquiries card (renderLeadCard). Rule in RPC find_me_my_threads (src/hooks/useFindMeActive.js).
+  const findMeActive = useFindMeActive(!!userId, chatThreads.length);
   const [chatSheet, setChatSheet] = useState(null);
   // Each Lite tab is its own route (/salesman-lite/:tab) so tab switches push
   // browser history — the phone Back button / swipe-back returns to the previous
@@ -3569,9 +3574,13 @@ export default function SalesmanLite() {
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                  <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {lead.buyer_name || "—"}
-                  </p>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+                    <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {lead.buyer_name || "—"}
+                    </p>
+                    {/* FINDME-8: this buyer's Find me request is still open. An icon, never a pill. */}
+                    {findMeActive.leadIds.has(lead.id) && <FindMeActive color={PD.up} />}
+                  </div>
                   {/* Heat + add-on share this slot in normal flow, so both never overlap. */}
                   <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
                     {leadIdsWithAddons.has(lead.id) && (

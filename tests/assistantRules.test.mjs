@@ -86,6 +86,12 @@ eq(pickPeek(cardsWith({ silentPick: silent() }), { 'silent:c1': '2026-11-28' }, 
 eq(hasQuietDot(cardsWith({ silentPick: silent() })), true, 'a silent car puts a dot on the icon');
 eq(hasQuietDot(cardsWith({ appointments: [appt()], silentPick: silent() })), false, 'no dot when the red count shows');
 eq(hasQuietDot(cardsWith({})), false, 'no dot on an empty feed');
+// FINDME-8: buyers' Find me requests sit at the top of the feed and light the dot, not the red count
+eq(cardsWith({ findMe: [{ id: 'p1' }] }).findMe.length, 1, 'Find me requests reach the feed');
+eq(cardsWith({}).findMe, [], 'no Find me requests = empty list, never undefined');
+eq(cardsWith({ findMe: [{ id: 'p1' }] }).badge, 0, 'Find me requests are not in the red count');
+eq(hasQuietDot(cardsWith({ findMe: [{ id: 'p1' }] })), true, 'a Find me request puts a dot on the icon');
+eq(pickPeek(cardsWith({ findMe: [{ id: 'p1' }] }), {}, now), null, 'the speech bubble is unchanged by Find me');
 const pm = (() => { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = v; } }; })();
 markPeekSeen('u1', {}, 'appt:a1', now, pm);
 eq(readPeekSeen('u1', now, pm), { 'appt:a1': '2026-11-28' }, 'seen is remembered today');

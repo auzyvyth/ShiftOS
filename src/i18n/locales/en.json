@@ -8179,5 +8179,9 @@
     "answered": "You answered",
     "answer": "Answer",
     "seats": "{{n}} of 5 answered"
+  },
+  "fmActive": {
+    "word": "Active",
+    "title": "This buyer's request is still open"
   }
 }
