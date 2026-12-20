@@ -54,6 +54,8 @@ import PremiumLookNews from "../components/news/PremiumLookNews";
 import { seedBrandCards } from "../utils/seedBrandCards";
 import MotionPosterNews from "../components/news/MotionPosterNews";
 import LoanCheckNews from "../components/news/LoanCheckNews";
+import ProfileFieldsAsk from "../components/news/ProfileFieldsAsk"; // PROFILE-ASK: missing fields, after 2 min on the Dashboard
+import { markPopupShown } from "../components/news/visitPopups";
 import FirstLoginWelcome from "../components/onboarding/FirstLoginWelcome";
 import { expiredPractice, practiceStageAfterSend } from "../utils/loanCheckNews";
 import MotionPosterGuide from "../components/news/MotionPosterGuide";
@@ -834,6 +836,11 @@ export default function SalesmanPremium() {
  const [renewOpen, setRenewOpen] = useState(false);
  const [renewShown, setRenewShown] = useState(false);
  useEffect(() => { if (renewOpen) setRenewShown(true); }, [renewOpen]);
+ // PROFILE-ASK (owner, 2026-12-20): the missing fields pop-up (ProfileFieldsAsk, 2 minutes on the Dashboard).
+ // Once it has shown, every other pop-up waits for the next visit ("never two pop-ups in one visit").
+ const [fieldsAskOpen, setFieldsAskOpen] = useState(false);
+ const [fieldsAskShown, setFieldsAskShown] = useState(false);
+ useEffect(() => { if (fieldsAskOpen) setFieldsAskShown(true); }, [fieldsAskOpen]);
  // NEWS-4: the Loan check link pop-up + walkthrough, and its practice lead.
  const [loanNewsOpen, setLoanNewsOpen] = useState(false);
  const [practiceLeadId, setPracticeLeadId] = useState(null);
@@ -7163,7 +7170,7 @@ export default function SalesmanPremium() {
  // moment the screen is clear and never "uses up" its one showing behind a pop-up.
  const introBlocked = anyOverlayOpen || !!(showAddForm || editListing || posterCar || studioCar || motionCar || shareTourCar || selectedCar || wonPrompt);
  // A news pop-up on screen holds every intro back too (they queue, never stack).
-  const newsOpen = lookNewsOpen || posterNewsOpen || loanNewsOpen || offerWizOpen;
+  const newsOpen = lookNewsOpen || posterNewsOpen || loanNewsOpen || offerWizOpen || fieldsAskOpen;
  // Dashboard only: loan check or brand deals is about to open (the Assistant intro waits for them).
   // Loan check opens only once the welcome tour is done: before that it holds nothing back.
  const loanFirst = loanNewsPending && !!profile?.onboarding_tour_done;
@@ -7416,6 +7423,11 @@ export default function SalesmanPremium() {
  // from before this shipped is not congratulated months late. "Show me"
  // opens Sold, where the Sold intro (held until now) plays.
  const [firstSale, setFirstSale] = useState(null);
+ // One pop-up per visit (PROFILE-ASK): any pop-up of this panel that opens tells visitPopups.js, so the
+ // missing fields pop-up (and only it reads this) leaves the rest of the visit alone.
+ useEffect(() => {
+  if (lookNewsOpen || posterNewsOpen || loanNewsOpen || offerWizOpen || renewOpen || firstWelcome || firstSale) markPopupShown();
+ }, [lookNewsOpen, posterNewsOpen, loanNewsOpen, offerWizOpen, renewOpen, firstWelcome, firstSale]);
  useModalHistory(!!firstSale, () => closeFirstSale(false));
  useEffect(() => {
  if (loading || !userId || !profile || firstSale || tourStep !== null || wonPrompt || anyOverlayOpen) return;
@@ -8173,7 +8185,7 @@ export default function SalesmanPremium() {
      until tomorrow (owner: "make it not annoying"). */}
  {activeTab === "dashboard" && !isLinked && <PremiumDueBanner profile={profile} listings={myListings}
   onPendingChange={setRenewPending} onSheetChange={setRenewOpen}
-  blocked={tourStep !== null || introBlocked || loanNewsOpen || offerWizOpen || lookNewsOpen || posterNewsOpen || !!firstSale} />}
+  blocked={tourStep !== null || introBlocked || loanNewsOpen || offerWizOpen || lookNewsOpen || posterNewsOpen || !!firstSale || fieldsAskOpen} />}
 
  {activeTab === "dashboard" && (
  <Suspense fallback={<TabLoadingFallback />}>
@@ -8456,17 +8468,27 @@ export default function SalesmanPremium() {
  below), and the new look only on a visit where neither of them showed or wants to. */}
  <PremiumLookNews userId={userId} profile={profile} isPremium onOpenChange={setLookNewsOpen}
  blocked={tourStep !== null || activeTab !== "dashboard" || introBlocked || posterNewsOpen || loanNewsOpen || !!firstSale
- || loanFirst || offerWizOpen || offerWizPending || bigNewsThisVisit} />
+ || loanFirst || offerWizOpen || offerWizPending || bigNewsThisVisit || fieldsAskOpen || fieldsAskShown} />
  {/* NEWS-2: Moving poster pop-up + its walkthrough. */}
  <MotionPosterNews userId={userId} profile={profile} isPremium onShowMe={showMotionPoster} onOpenChange={setPosterNewsOpen}
-  blocked={tourStep !== null || activeTab !== "listings" || introBlocked || lookNewsOpen || loanNewsOpen || offerWizOpen} />
+  blocked={tourStep !== null || activeTab !== "listings" || introBlocked || lookNewsOpen || loanNewsOpen || offerWizOpen || fieldsAskOpen || fieldsAskShown} />
  <LoanCheckNews userId={userId} profile={profile} isPremium={isPremium} isLinked={isLinked} isMobile={isMobile}
  activeTab={activeTab} mobileNavOpen={mobileNavOpen} leadsReady={!loading && !leadsLoading} leads={leads} loanChecks={loanChecks}
  myListings={myListings} drawerLeadId={drawerLeadId} practiceUrl={practiceUrl}
   onOpenChange={setLoanNewsOpen} onPendingChange={setLoanNewsPending} onPracticeLead={setPracticeLeadId} onPracticeSent={onPracticeSent}
  createPracticeLead={createPracticeLead}
  openLead={(id) => { switchTab("leads"); setDrawerLeadId(id); }} goLeads={() => switchTab("leads")}
-  blocked={tourStep !== null || !profile?.onboarding_tour_done || activeTab !== "dashboard" || introBlocked || lookNewsOpen || posterNewsOpen || offerWizOpen || !!firstSale || renewHold} />
+  blocked={tourStep !== null || !profile?.onboarding_tour_done || activeTab !== "dashboard" || introBlocked || lookNewsOpen || posterNewsOpen || offerWizOpen || !!firstSale || renewHold || fieldsAskOpen || fieldsAskShown} />
+ {/* PROFILE-ASK (owner, 2026-12-20): missing profile fields, one per screen, after 2 minutes on the Dashboard.
+  Last in line: it waits for every pop-up above (open, waiting or already shown this visit). onSaved keeps
+  Settings (and the About me form's Areas covered) in step, so a later Settings save cannot write the old value back. */}
+ <ProfileFieldsAsk userId={userId} isPremium={isPremium} activeTab={activeTab} onOpenChange={setFieldsAskOpen}
+  onSaved={(patch) => {
+   setProfile((p) => ({ ...p, ...patch }));
+   if ("areas_covered" in patch) setAboutFields((f) => ({ ...f, areas: patch.areas_covered || "" }));
+  }}
+  blocked={tourStep !== null || !profile?.onboarding_tour_done || firstWelcome || introBlocked || lookNewsOpen || posterNewsOpen || loanNewsOpen
+  || offerWizOpen || dashNewsWaiting || bigNewsThisVisit || renewHold || !!firstSale || assistantOpen || notifOpen || mobileNavOpen} />
  {posterGuide && activeTab === "listings" && <MotionPosterGuide onClose={() => setPosterGuide(false)} />}
 
  {/* ── Log out confirm ── all three logout buttons (mobile nav drawer,
@@ -9212,7 +9234,7 @@ export default function SalesmanPremium() {
  offered), never in the same moment, and before the other Dashboard news. */}
  <OfferWizard userId={profile?.id} listings={myListings} onOpenChange={setOfferWizOpen} onPendingChange={setOfferWizPending}
  blocked={activeTab !== "dashboard" || anyOverlayOpen || assistantOpen || !!posterCar || !!motionCar || !!studioCar || tourStep !== null || notifOpen || mobileNavOpen || showAddForm || !!editListing || !!selectedCar || !!wonPrompt || !!shareTourCar
- || loanNewsOpen || loanFirst || lookNewsOpen || posterNewsOpen || !!firstSale || renewHold} />
+ || loanNewsOpen || loanFirst || lookNewsOpen || posterNewsOpen || !!firstSale || renewHold || fieldsAskOpen || fieldsAskShown} />
  </Suspense>
  )}
  {motionCar && (
