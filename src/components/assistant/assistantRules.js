@@ -70,7 +70,11 @@ export function unquietCar(store, carId, now = new Date()) {
 
 const NEEDS_TYPES = { new_enquiry: 'enquiry', chat_message: 'chat', new_question: 'question' };
 
-export function buildAssistantCards({ appointments = [], notifications = [], silentPick = null, store = EMPTY, leadsToChase = 0, now = new Date() } = {}) {
+// findMe (FINDME-8, owner 21 Dec 2026): the buyers' open Find me requests (find_me_my_matches rows),
+// drawn as the FIRST section of the feed, above Needs you. They moved here from the Premium
+// dashboard. Not counted in the red badge (every seller gets every request, so the count would
+// never clear); they light the plain dot instead (hasQuietDot), so the icon never looks empty.
+export function buildAssistantCards({ appointments = [], notifications = [], silentPick = null, store = EMPTY, leadsToChase = 0, findMe = [], now = new Date() } = {}) {
   const t = now.getTime();
   const today = mytDay(now);
 
@@ -103,7 +107,7 @@ export function buildAssistantCards({ appointments = [], notifications = [], sil
   if (rows.length) worth.push({ id: `brief:${today}`, kind: 'brief', rows });
 
   const done = (store.done || []).slice(0, DONE_MAX);
-  return { needs, moreNeeds: allNeeds.length - needs.length, worth, done, badge: allNeeds.length };
+  return { findMe: Array.isArray(findMe) ? findMe : [], needs, moreNeeds: allNeeds.length - needs.length, worth, done, badge: allNeeds.length };
 }
 
 export { COACH };
@@ -133,9 +137,10 @@ export function pickPeek(cards, seen = {}, now = new Date()) {
   return null;
 }
 
-// Something worth opening that is not counted in the red badge (the silent car, leads to chase):
-// the icon carries a plain dot so it never looks empty while the feed has something in it.
-export const hasQuietDot = (cards) => !!cards && !(cards.badge > 0) && (cards.worth || []).length > 0;
+// Something worth opening that is not counted in the red badge (the silent car, leads to chase,
+// buyers' Find me requests): the icon carries a plain dot so it never looks empty while the feed
+// has something in it.
+export const hasQuietDot = (cards) => !!cards && !(cards.badge > 0) && ((cards.worth || []).length > 0 || (cards.findMe || []).length > 0);
 
 export function readPeekSeen(uid, now = new Date(), storage = globalThis.localStorage) {
   if (!uid) return {};

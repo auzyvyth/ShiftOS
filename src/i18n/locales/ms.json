@@ -8160,5 +8160,9 @@
     "answered": "Sudah dijawab",
     "answer": "Jawab",
     "seats": "{{n}} daripada 5 sudah menjawab"
+  },
+  "fmActive": {
+    "word": "Aktif",
+    "title": "Permintaan pembeli ini masih dibuka"
   }
 }

@@ -146,7 +146,7 @@ tables are drawn in `docs/ARCHITECTURE.md`. Start at `docs/HANDOVER.md` if you a
 | `like_first_ping` | Idle | Remembers that a seller was told about the first save on a car. |
 | `like_digest_state` | Idle | When the daily "buyers saved your cars" push last ran. |
 | `price_alerts` | Idle | A buyer's saved search; emailed when a match appears. |
-| `find_me_posts` | Active | "Find me a car" posts from buyers. |
+| `find_me_posts` | Active | "Find me a car" posts from buyers. A request is ACTIVE while `status = 'open'` and `expires_at > now()`; nothing closes expired rows on a schedule, so always check both. Sellers cannot read this table: they get it through `find_me_my_matches()`, `find_me_my_threads()` and `chat_thread_pin()`. |
 | `chat_threads` | Active | In-app chat between a buyer and a seller. |
 | `chat_messages` | Idle | Messages in a chat. AI features must read the view `chat_messages_ai`, never this table. |
 | `news_subscribers` | Idle | Email subscribers to Drevo news. |

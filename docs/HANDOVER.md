@@ -166,6 +166,7 @@ your branch ──PR──▶ staging ──(Vercel preview at the fixed staging
 | Notifications and push | Insert into `dealer_notifications` / `salesman_notifications`; the trigger calls edge function `send-push` |
 | Marketplace filters | `src/config/marketplaceConfig.js` (one copy of every filter rule) |
 | Text a seller sees | `src/i18n/locales/ms.json` and `en.json` (Malay first) |
+| Find me a car (buyer requests) | DB `find_me_posts` + functions `find_me_my_matches`, `find_me_my_threads`, `chat_thread_pin`; app `src/pages/FindMePage.jsx`, `src/components/findme/` (the active icon is `FindMeActive.jsx`). On Premium the request list is the first section of the Assistant; on Lite it is a dashboard card. Details: `docs/FEATURES.md` (FINDME rows) |
 | Seller panels | `src/pages/SalesmanLite.jsx`, `src/pages/SalesmanPremium.jsx` (+ `src/pages/salesmanPremium/`, `src/components/premium/`, `src/components/salesman/`) |
 | Linked salesman under a dealer (old) | `src/pages/Salesmanpanel.jsx`, being replaced by Premium linked mode (`src/components/linked/`) |
 | Dealer dashboard | `src/pages/DashboardPage.jsx` and `src/pages/dashboard/` |
