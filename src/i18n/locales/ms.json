@@ -6619,8 +6619,8 @@
       "tradeIn": "Ada kereta tukar beli"
     },
     "loanCalc": "Kira bayaran bulanan {{brand}}",
-    "heroA": "Anda cari kereta.",
-    "heroB": "Penjual bersaing memberikan tawaran.",
+    "heroA": "Minta kereta,",
+    "heroB": "terima tawaran.",
     "heroBody": "Mencari kereta sendiri kini lebih mudah.",
     "cardNew": "Kereta baharu",
     "cardNewSub": "Penasihat jualan jenama",
@@ -6703,7 +6703,8 @@
     "hoursAgo": "{{n}} jam lalu",
     "free": "Percuma untuk pembeli. Tiada kewajipan membeli.",
     "active": "Aktif",
-    "waitingMatch": "Menunggu jawapan penjual"
+    "waitingMatch": "Menunggu jawapan penjual",
+    "viewRequest": "Lihat"
   },
   "fc": {
     "financing": "Pembiayaan",

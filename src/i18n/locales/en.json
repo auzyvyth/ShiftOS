@@ -6619,8 +6619,8 @@
       "tradeIn": "Has a trade-in"
     },
     "loanCalc": "Work out the monthly for a {{brand}}",
-    "heroA": "You're looking for a car.",
-    "heroB": "Sellers compete to make you an offer.",
+    "heroA": "Ask for a car,",
+    "heroB": "get offers.",
     "heroBody": "Finding your own car, made easier.",
     "cardNew": "New car",
     "cardNewSub": "Brands' sales advisors",
@@ -6703,7 +6703,8 @@
     "hoursAgo": "{{n}} hours ago",
     "free": "Free for buyers. No obligation to buy.",
     "active": "Active",
-    "waitingMatch": "Waiting for sellers"
+    "waitingMatch": "Waiting for sellers",
+    "viewRequest": "View"
   },
   "fc": {
     "financing": "Financing",

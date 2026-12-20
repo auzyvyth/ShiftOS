@@ -26,7 +26,7 @@ import './findme/findme.css';
 //
 // FINDME-4 (2026-12-20, facelift, no DB change). This file is now only the router and
 // the small sheets. The screens live in src/pages/findme/:
-//   FindMeLanding.jsx  /find-me: hero, two start cards, privacy, how it works, latest requests
+//   FindMeLanding.jsx  /find-me: headline, New | Used buttons, requests table with "Saya ada", how it works
 //   FindMeWizard.jsx   the form, one question per screen (big picture cards)
 //   FindMeRequest.jsx  /find-me/:id for the buyer (replies) and for sellers ("Saya ada")
 //   shared.jsx         useViewer, model photos, Sheet, Avatar, car drawings
@@ -136,7 +136,7 @@ export default function FindMePage() {
       <main id="main-content" className="fm" style={{ flex: 1, paddingBottom: id ? 24 : 0 }}>
         {id
           ? <FindMeRequest post={one} loadErr={loadErr} viewer={viewer} onHaveIt={haveIt} onClosePost={closePost} />
-          : <FindMeLanding viewer={viewer} posts={posts} mine={mine} loadErr={loadErr} onStart={(condition) => start({ condition })} />}
+          : <FindMeLanding viewer={viewer} posts={posts} mine={mine} loadErr={loadErr} onStart={(condition) => start({ condition })} onHaveIt={haveIt} />}
       </main>
       <MarketplaceFooter />
 
