@@ -1665,7 +1665,7 @@ answers wait in localStorage (`drevo-findme-draft-v1`, 6 h) through sign-in and 
 `/find-me?condition=new&brand=..&model=..` opens the form pre-filled (NewCarModelPage, DealsPage). Look: DESIGN.md "Find me page".
 **FINDME-5 (2026-12-20) buyer car photo:** a used-car request can carry ONE photo of the car the buyer wants
 (form step 'photo', or add / change / remove later on their own request page). Bucket `find-me-photos` (random file
-names, no listing), path in `find_me_posts.car_photo`, migration `20261221d_find_me_car_photo.sql`. The read functions
+names, no listing), path in `find_me_posts.car_photo`, migration `20261221d_find_me_car_photo.sql` (APPLIED 20 Dec, 11:13 PM MYT). The read functions
 return `car_photo` ONLY to the buyer and approved sellers (owner's call); visitors see the catalogue photo or the
 outline. New cars always use the catalogue photo. Code: `src/utils/findMePhoto.js` (compress, upload, URL).
 Buyers post the car they want; approved sellers answer "I have it". Migration
