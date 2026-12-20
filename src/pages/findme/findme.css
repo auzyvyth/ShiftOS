@@ -17,7 +17,8 @@
    -> how it works.
    Design review (20 Dec, owner: "critique the spacing, the hierarchy"). Rules that came out of it:
    - ONE loud thing per screen: the headline, then the two New | Used buttons (filled ink).
-     Red is for the headline's second line only; no red underlines, no red step numbers.
+     Red is for the headline's second line and the Kereta baharu button (the main goal);
+     no red underlines, no red step numbers.
    - Spacing scale 8 / 12 / 16 / 24 / 40 / 56: sections 40 apart (56 desktop), title -> content
      16, cards 12 apart, card padding 16. Nothing on the page uses another value.
    - Type steps: headline (Bebas) > section title 22/700 > card name 16/500 > meta 13 muted. */
@@ -47,6 +48,10 @@
 .fm-choice:active { transform: translateY(1px); }
 .fm-choice:focus-visible { outline: 2px solid var(--fm-red); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { .fm-choice:hover { background: #2a2e36; } }
+/* Kereta baharu is the page's main goal (owner, 20 Dec): the home page's red button (.hh-cta). */
+.fm-choice.red { background: linear-gradient(180deg, #ef3434, #c81414);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 2px 0 #9b0f0f, 0 8px 18px rgba(220,38,38,.28); }
+@media (hover: hover) and (pointer: fine) { .fm-choice.red:hover { background: linear-gradient(180deg, #e52b2b, #b81010); } }
 .fm-free { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; font-size: 13px; color: var(--fm-mut); text-align: center; }
 
 /* Section titles: Outfit 700, no underline (red stays on the headline); muted "Lihat semua". */
