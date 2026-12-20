@@ -254,7 +254,16 @@ export default function ChatThread({
   // whether the reader has scrolled away from the top (the card folds to one line).
   const pin = useChatPin(threadId);
   const [listScrolled, setListScrolled] = useState(false);
-  const onListScroll = (e) => setListScrolled(e.currentTarget.scrollTop > 24);
+  // CHAT-GLITCH (21 Dec): the pin sits ABOVE the list, so folding it makes the list taller. In a short chat that
+  // pulled scrollTop back under 24, the pin opened again, the list shrank, and the screen jumped up and down.
+  // Two rules stop that loop: fold only when the list has room to spare after the pin folds (PIN_FOLD_ROOM is
+  // more than the height the open pin gives back), and once folded, open again only at the very top.
+  const PIN_FOLD_ROOM = 180;
+  const onListScroll = (e) => {
+    const el = e.currentTarget;
+    const room = el.scrollHeight - el.clientHeight;
+    setListScrolled((folded) => (folded ? el.scrollTop > 2 : el.scrollTop > 24 && room > PIN_FOLD_ROOM));
+  };
   // CHAT-QUICK: a tapped quick reply goes into the box, never straight out.
   const pickQuickReply = (text) => {
     setDraft((d) => (d.trim() ? `${d.trimEnd()} ${text}` : text));
