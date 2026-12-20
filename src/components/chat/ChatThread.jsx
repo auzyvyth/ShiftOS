@@ -7,9 +7,11 @@ import BuyerEmailPrompt from './BuyerEmailPrompt';
 import CarPickerSheet, { carTitle, fmtRM } from './CarPickerSheet';
 // CHAT-SEND (Build 3): the + sheet and the cards it sends. How they connect: send/chatKinds.js.
 import ChatSendSheet from './send/ChatSendSheet';
+import useChatFlows from './send/useChatFlows';
+import { CarActions } from './send/ChatFlows';
 import ChatCard from './send/ChatCards';
 import useThreadInfo from './send/useThreadInfo';
-import { isCard, buyerPayMethod, buyerBudget, viewingAnswers } from './send/chatKinds';
+import { isCard, buyerPayMethod, buyerBudget, viewingAnswers, replyIndex, sentAfter, cardSummary } from './send/chatKinds';
 import { supabase } from '../../supabaseClient';
 import useVisualViewport from '../../hooks/useVisualViewport';
 import { AI_FEATURES_ENABLED } from '../../utils/aiFeatureFlag';
@@ -157,7 +159,11 @@ function Bubble({ msg, mine, t, role, cardCtx }) {
         )}
         {msg.listing ? (
           <div style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', opacity: msg.pending ? 0.65 : 1 }}>
-            <CarCard car={msg.listing} t={t} newTab={role === 'seller'} />
+            <div>
+              <CarCard car={msg.listing} t={t} newTab={role === 'seller'} />
+              {/* CHAT-FLOWS: the buyer's three asks under a car the seller sent (send/ChatFlows.jsx). */}
+              <CarActions msg={msg} ctx={{ ...cardCtx, mine }} />
+            </div>
           </div>
         ) : isCard(msg) ? (
           // CHAT-SEND: a card from the + sheet (loan check, quote, trade-in, viewing time...). send/ChatCards.jsx.
@@ -470,10 +476,30 @@ export default function ChatThread({
     if (ok) setSendSheet({ initial: 'viewing', intro: tr('chatSend.viewingForm.otherIntro') });
   };
   const byId = new Map(messages.map((m) => [m.id, m]));
+
+  // CHAT-FLOWS: every card's next step (send/ChatFlows.jsx). flows.ready is false until migration 20261223a is in,
+  // and then no flow button draws. A reply is one card_reply message; the database files it on the CRM lead.
+  const flows = useChatFlows(threadId, messages.length);
+  const replyToCard = async (card, act, extra = {}) => {
+    if (answering) return false;
+    setAnswering(true);
+    const payload = { to: card.id, act, ...extra };
+    const ok = await sendCard({ kind: 'card_reply', payload, body: cardSummary('card_reply', payload) });
+    setAnswering(false);
+    return ok;
+  };
+  const askInBox = (text) => {
+    setDraft((d) => (d.trim() ? `${d.trimEnd()} ${text}` : text));
+    inputRef.current?.focus();
+  };
   const cardCtx = {
     role, leadId: threadInfo.leadId, answers: viewingAnswers(messages), byId, busy: answering,
     onAccept: readOnly ? null : acceptViewing, onOther: readOnly ? null : otherViewing,
     onSendQuote: readOnly || !kindsReady ? null : () => setSendSheet({ initial: 'quote' }),
+    flowsReady: !readOnly && kindsReady && flows.ready, loan: flows.loan, replies: replyIndex(messages),
+    sentAfter: (msg, kind, who) => sentAfter(messages, msg, kind, who),
+    onReply: replyToCard, onAsk: askInBox, onCard: sendCard,
+    onOpen: (initial, prefill = null, intro = null) => setSendSheet({ initial, prefill, intro }),
   };
   // The buyer has nothing to send from the + sheet until the cards exist (photos will add to this, Build 2).
   const showPlus = role === 'seller' || (kindsReady && role === 'buyer') || !!photoSlot;
@@ -648,7 +674,7 @@ export default function ChatThread({
       {/* Overlay rule 3: one sheet at a time, so the + sheet closes before the car picker opens. */}
       {sendSheet && (
         <ChatSendSheet role={role} initial={sendSheet.initial} initialIntro={sendSheet.intro} photoSlot={photoSlot}
-          ctx={{ ...threadInfo, threadId, kindsReady, buyerPay: buyerPayMethod(messages, pin?.pay_method || null),
+          ctx={{ ...threadInfo, threadId, kindsReady, prefill: sendSheet.prefill || null, buyerPay: buyerPayMethod(messages, pin?.pay_method || null),
             // LOAN-OTR: the buyer's OTR budget (their newest "Kemas kini permintaan", else their Find me answer) and the
             // car they asked about, which prefill the loan check's price and label.
             buyerOtr: buyerBudget(messages, pin?.max_budget || null),

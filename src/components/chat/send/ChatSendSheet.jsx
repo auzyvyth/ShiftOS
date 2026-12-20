@@ -23,9 +23,12 @@ import { useModalHistory } from '../../../hooks/useModalHistory';
 import { C, SELLER_ITEMS, BUYER_ITEMS } from './chatKinds';
 import { LoanCheckForm, QuoteForm, BrandDealForm } from './sellerForms';
 import { TradeInForm, ViewingForm, QuoteRequestForm, RequestUpdateForm } from './buyerForms';
+import { CounterForm, TradeRangeForm, DocsForm } from './flowForms';
 
 const ICONS = { loan_check: Banknote, quote: Receipt, car: Car, brand_deal: Gift, trade_in: RefreshCw, viewing: Calendar, quote_request: FileText, request_update: Pencil };
-const FORMS = { loan_check: LoanCheckForm, quote: QuoteForm, brand_deal: BrandDealForm, trade_in: TradeInForm, viewing: ViewingForm, quote_request: QuoteRequestForm, request_update: RequestUpdateForm };
+const FORMS = { loan_check: LoanCheckForm, quote: QuoteForm, brand_deal: BrandDealForm, trade_in: TradeInForm, viewing: ViewingForm, quote_request: QuoteRequestForm, request_update: RequestUpdateForm,
+  // CHAT-FLOWS: opened only from a card's button (never a row on the sheet), with ctx.prefill = { to: <card> }.
+  counter: CounterForm, trade_range: TradeRangeForm, docs: DocsForm };
 
 export default function ChatSendSheet({ role, ctx, initial = null, initialIntro = null, photoSlot = null, onPickCar, onSend, onClose }) {
   const { t } = useTranslation();
