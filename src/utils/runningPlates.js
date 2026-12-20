@@ -9,9 +9,8 @@
 // check; getting past it is out). The paste is by hand.
 //
 // The table is `running_plates`, written ONLY by `save_running_plates` (superadmin), migration
-// 20261220a_running_plates.sql. QUEUED, NOT APPLIED: keep DB_RUNNING_PLATES false until it runs, in the
-// same release, or every Premium page asks the DB for a table that is not there.
-export const DB_RUNNING_PLATES = false;
+// 20261220a_running_plates.sql, APPLIED 2026-12-20 (owner: "Release now"). The gate is open.
+export const DB_RUNNING_PLATES = true;
 
 // A list not checked for this long is hidden from the public pages (owner: "no sold plates are shown").
 export const STALE_HOURS = 72;

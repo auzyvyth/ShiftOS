@@ -168,7 +168,7 @@ Grey plates = no update from the source.`;
   const sql = existsSync(f) ? readFileSync(f, 'utf8') : '';
   is('gate: plate rule matches the SQL', sql.includes("'^[A-Z]{1,3}[1-9][0-9]{0,3}[A-Z]?$'"), true);
   is('gate: every area id fits the SQL area rule', AREAS.every((a) => /^[a-z_]{3,30}$/.test(a.id)), true);
-  is('gate: still closed until the migration is applied', DB_RUNNING_PLATES, false);
+  is('gate: open, migration 20261220a applied 2026-12-20', DB_RUNNING_PLATES, true);
 }
 
 console.log(`runningPlates: ${pass} passed, ${fail} failed`);

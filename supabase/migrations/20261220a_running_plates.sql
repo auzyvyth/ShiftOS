@@ -1,7 +1,6 @@
 -- Running plate numbers (RUNNING-PLATES, owner 2026-12-16).
--- QUEUED, NOT APPLIED. Apply in the 00:00-09:00 MYT window, then set DB_RUNNING_PLATES = true
--- (src/utils/runningPlates.js) in the same release. Until then the Console tab says it is waiting
--- and no page asks for the table.
+-- APPLIED 2026-12-20 ~13:40 MYT (owner chose "Release now", outside the night window).
+-- DB_RUNNING_PLATES = true (src/utils/runningPlates.js) shipped in the same release.
 --
 -- One shared list: JPJ's latest running number per area, shown on Premium new-car pages. The owner
 -- updates it in Console by pasting a copied page; the browser picks out area + plate and shows what is
