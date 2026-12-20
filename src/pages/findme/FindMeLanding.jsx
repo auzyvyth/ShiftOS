@@ -9,7 +9,8 @@ import { CarDrawing, ShieldIcon, Thumb, photoFor, useModelPhotos } from './share
 //   hero = our headline + one short line, the two choice cards (onStart('new' | 'used') opens
 //   FindMeWizard.jsx; beside the headline on desktop, under it on a phone), the
 //   "Percuma untuk pembeli" line -> latest buyer requests as rows (car photo left, details,
-//   status + time right) -> the buyer's own requests -> how it works (3 steps with arrows).
+//   status + time right) -> the buyer's own requests -> how it works (3 steps with arrows;
+//   each step = big number on top, then the icon in a ring, then the words).
 // Owner's rules: no badges, no pill shapes, no tints (white fills, colour only on lines and
 // text), no car picture in the hero, no search box. Rows open /find-me/:id (FindMeRequest.jsx).
 // Data: posts = list_find_me_posts, mine = the buyer's own (both from FindMePage.jsx).
@@ -118,8 +119,9 @@ export default function FindMeLanding({ viewer, posts, mine, loadErr, onStart })
               <React.Fragment key={title}>
                 {i > 0 && <ChevronRight size={20} className="fm-how-arrow" aria-hidden />}
                 <div className="fm-how-step">
-                  <Icon size={34} strokeWidth={1.6} className="fm-how-ic" />
-                  <b><i>{i + 1}</i> {title}</b>
+                  <i className="fm-how-n">{i + 1}</i>
+                  <span className="fm-how-ic"><Icon size={30} strokeWidth={1.7} /></span>
+                  <b>{title}</b>
                   <span>{sub}</span>
                 </div>
               </React.Fragment>

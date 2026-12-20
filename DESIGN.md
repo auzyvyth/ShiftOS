@@ -220,7 +220,8 @@ professional? But bold", then sent his own screen ("Try it like this").
 - Landing follows the owner's reference layout: headline + one short line, the two choices
   (beside it on desktop, under it on a phone), "Percuma untuk pembeli" line with a grey shield;
   latest requests as rows (car photo left, details, status dot + time behind a thin line, chevron);
-  "How it works" = red line icons, big black numbers, arrows between the 3 steps.
+  "How it works" = big black number on top of each step (never inside the words), then the red
+  line icon in a white ring with a red line, then the words; arrows between the 3 steps.
 - A picked card = red border on white, red text.
 - One red fill per screen (the main action).
 - Form = one question per screen, big tap cards, a tap moves on (no Next) except free-text answers.

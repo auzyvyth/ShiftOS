@@ -76,16 +76,23 @@
   .fm-row-chev { display: none; }
 }
 
-/* How it works: 3 steps in one row with arrows between; red line icons (no circles, no fills),
-   big black step numbers. */
+/* How it works (owner's reference, 1-to-1 except no tint): 3 steps in one row with arrows
+   between the icons. Each step: big black number on top (never inside the words), the red
+   line icon in a white ring with a red line, the title, the short line. */
 .fm-how { display: flex; align-items: flex-start; gap: 6px; margin-top: 18px; }
-.fm-how-step { flex: 1; min-width: 0; text-align: center; }
-.fm-how-ic { color: var(--fm-red); margin-bottom: 10px; }
+.fm-how-step { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.fm-how-n { display: block; font: italic 800 clamp(30px, 5vw, 40px)/1 var(--fm-head); color: var(--fm-ink); margin-bottom: 10px; }
+.fm-how-ic { width: 72px; height: 72px; border-radius: 50%; border: 1.5px solid var(--fm-red); background: #fff; color: var(--fm-red);
+  display: flex; align-items: center; justify-content: center; margin-bottom: 12px; }
 .fm-how-step b { display: block; font-size: 15px; line-height: 1.3; }
-.fm-how-step b i { font: italic 800 26px/1 var(--fm-head); color: var(--fm-ink); margin-right: 4px; vertical-align: -3px; }
-.fm-how-step span { display: block; font-size: 13px; color: var(--fm-mut); line-height: 1.45; margin-top: 6px; }
-.fm-how-arrow { flex: none; color: #9ca3af; margin-top: 10px; }
-@media (max-width: 520px) { .fm-how-step b { font-size: 13px; } .fm-how-step b i { font-size: 22px; } .fm-how-step span { font-size: 11.5px; } .fm-how-arrow { margin-top: 8px; } }
+.fm-how-step > span:last-child { display: block; font-size: 13px; color: var(--fm-mut); line-height: 1.45; margin-top: 6px; }
+.fm-how-arrow { flex: none; color: #9ca3af; margin-top: calc(clamp(30px, 5vw, 40px) + 10px + 26px); }
+@media (max-width: 520px) {
+  .fm-how-ic { width: 58px; height: 58px; }
+  .fm-how-step b { font-size: 13px; }
+  .fm-how-step > span:last-child { font-size: 11.5px; }
+  .fm-how-arrow { margin-top: calc(clamp(30px, 5vw, 40px) + 10px + 19px); }
+}
 
 /* Thumbnail used by the rows and the request page: white ground, never a tint. */
 .fm-thumb { width: 96px; height: 72px; flex: none; border-radius: 10px; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; }
