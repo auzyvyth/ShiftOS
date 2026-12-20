@@ -22,6 +22,7 @@ import UserApprovalsTab from "../components/platform/UserApprovalsTab";
 import AccountsTab from "../components/platform/AccountsTab";
 import BuyersTab from "../components/platform/BuyersTab";
 import NewCarPricesTab from "../components/platform/NewCarPricesTab";
+import RunningPlatesTab from "../components/platform/RunningPlatesTab";
 import ErrorsTab from "../components/platform/ErrorsTab";
 import BroadcastTab from "../components/platform/BroadcastTab";
 import SocialQueueTab from "../components/platform/SocialQueueTab";
@@ -925,6 +926,8 @@ export default function AdminPage() {
       // Official new-car prices (NEWCAR-1): the one table every new-car
       // advisor's page and the public model pages read.
       { id: "newcars",     label: "New car prices" },
+      // JPJ running plate numbers (RUNNING-PLATES): one list, pasted in by hand, shown on Premium new-car pages.
+      { id: "plates",      label: "Running plates" },
       { id: "broadcast",   label: "Broadcast" },
       { id: "platform",    label: "Volume" },
     ] },
@@ -1437,6 +1440,8 @@ export default function AdminPage() {
             <AssistantTab />
           ) : activeTab === "newcars" ? (
             <NewCarPricesTab />
+          ) : activeTab === "plates" ? (
+            <RunningPlatesTab />
           ) : activeTab === "broadcast" ? (
             <BroadcastTab dealers={dealers} salesmen={salesmen} />
           ) : activeTab === "activity" ? (
