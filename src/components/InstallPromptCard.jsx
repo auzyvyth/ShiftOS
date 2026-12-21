@@ -1,6 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { Download, Share, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 // Presentation only. Lazy-loaded by InstallPrompt so none of this markup rides
 // in the entry bundle. That mattered more when the card was operator-only; the
@@ -14,21 +15,21 @@ import { Download, Share, X } from 'lucide-react';
 // screen will read, so promising a buyer "Drevo" here would hand them an icon
 // called something else. Only the reason changes — an operator installs to work
 // out of it, a buyer installs to be reachable.
-const COPY = {
-  app: {
-    native: 'Open it full screen from your home screen, without the browser bar.',
-    ios: null,
-  },
-  buyer: {
-    native: 'Save cars, pick up where you left off, and get told the moment a seller replies.',
-    // Worth the extra clause: on an iPhone this is not a convenience, it is the
-    // only way a seller's reply can ever reach them.
-    ios: "It's the only way an iPhone can alert you when a seller replies.",
-  },
+//
+// Words are in en.json / ms.json under "installCard" (PUSH-INSTALL-GAPS,
+// 2026-12-21: the card was English only on a Malay-first app). The iPhone line
+// now has a Chrome version too, see utils/installPrompt.js iosInstallBrowser().
+const COPY_KEYS = {
+  app: { native: 'installCard.appNative', ios: 'installCard.appIos' },
+  // The buyer iPhone line is worth the extra clause: on an iPhone this is not a
+  // convenience, it is the only way a seller's reply can ever reach them.
+  buyer: { native: 'installCard.buyerNative', ios: 'installCard.buyerIos' },
 };
 
-export default function InstallPromptCard({ mode, audience = 'app', onInstall, onDismiss }) {
-  const copy = COPY[audience] || COPY.app;
+// iosBrowser: 'safari' | 'chrome' (only read when mode is 'ios').
+export default function InstallPromptCard({ mode, iosBrowser = 'safari', audience = 'app', onInstall, onDismiss }) {
+  const { t } = useTranslation();
+  const keys = COPY_KEYS[audience] || COPY_KEYS.app;
   return createPortal(
     <>
       <style>{`@keyframes xdriveInstallIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}`}</style>
@@ -43,7 +44,7 @@ export default function InstallPromptCard({ mode, audience = 'app', onInstall, o
       >
         <div
           role="region"
-          aria-label="Install DrevoOS"
+          aria-label={t('installCard.titleNative')}
           style={{
             pointerEvents: 'auto',
             maxWidth: 420, margin: '0 auto',
@@ -64,7 +65,10 @@ export default function InstallPromptCard({ mode, audience = 'app', onInstall, o
             aria-hidden="true"
             style={{
               flexShrink: 0, width: 34, height: 34, borderRadius: 9,
-              background: 'rgba(220,38,38,0.14)',
+              // No tint fill (owner's design rule): the colour sits on the border.
+              background: 'transparent',
+              border: '1px solid rgba(248,113,113,0.6)',
+              boxSizing: 'border-box',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}
           >
@@ -75,19 +79,19 @@ export default function InstallPromptCard({ mode, audience = 'app', onInstall, o
 
           <div style={{ minWidth: 0, flex: 1 }}>
             <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: '#fff' }}>
-              {mode === 'ios' ? 'Add DrevoOS to your Home Screen' : 'Install DrevoOS'}
+              {mode === 'ios' ? t('installCard.titleIos') : t('installCard.titleNative')}
             </p>
 
             {mode === 'ios' ? (
               <p style={{ margin: '5px 0 0', fontSize: 12.5, lineHeight: 1.55, color: 'rgba(255,255,255,0.62)' }}>
-                Tap the Share button in Safari, then choose{' '}
-                <span style={{ color: 'rgba(255,255,255,0.9)', fontWeight: 600 }}>Add to Home Screen</span>.
-                {copy.ios ? ` ${copy.ios}` : ''}
+                {iosBrowser === 'chrome' ? t('installCard.stepsChrome') : t('installCard.stepsSafari')}{' '}
+                <span style={{ color: 'rgba(255,255,255,0.9)', fontWeight: 600 }}>{t('installCard.addToHomeScreen')}</span>.
+                {' '}{t(keys.ios)}
               </p>
             ) : (
               <>
                 <p style={{ margin: '5px 0 0', fontSize: 12.5, lineHeight: 1.55, color: 'rgba(255,255,255,0.62)' }}>
-                  {copy.native}
+                  {t(keys.native)}
                 </p>
                 <button
                   type="button"
@@ -98,7 +102,7 @@ export default function InstallPromptCard({ mode, audience = 'app', onInstall, o
                     fontSize: 13, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer',
                   }}
                 >
-                  Install
+                  {t('installCard.install')}
                 </button>
               </>
             )}
@@ -107,7 +111,7 @@ export default function InstallPromptCard({ mode, audience = 'app', onInstall, o
           <button
             type="button"
             onClick={onDismiss}
-            aria-label="Dismiss install prompt"
+            aria-label={t('installCard.dismiss')}
             style={{
               flexShrink: 0, background: 'none', border: 'none', padding: 4, margin: -4,
               color: 'rgba(255,255,255,0.45)', cursor: 'pointer', display: 'flex',

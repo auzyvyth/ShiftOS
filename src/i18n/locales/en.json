@@ -4573,7 +4573,8 @@
     "continueWeWillEmailYou": "Continue, we will email you instead",
     "close": "Close",
     "lastStep": "Last step",
-    "title": "TURN ON LEAD ALERTS"
+    "title": "TURN ON LEAD ALERTS",
+    "theSquareWithTheArrowChrome": "(the square with the arrow) in Chrome's address bar at the top."
   },
   "chatPhotos": {
     "leadTitle": "Photos in chat",
@@ -8250,5 +8251,18 @@
       "usedUp": "You've used this month's {{limit}} free quotes. Premium has no monthly limit.",
       "cta": "Send a quote"
     }
+  },
+  "installCard": {
+    "titleNative": "Install DrevoOS",
+    "titleIos": "Add DrevoOS to your Home Screen",
+    "stepsSafari": "Tap the Share button in Safari, then choose",
+    "stepsChrome": "Tap the Share button in Chrome's address bar at the top, then choose",
+    "addToHomeScreen": "Add to Home Screen",
+    "appNative": "Open it full screen from your home screen, without the browser bar.",
+    "appIos": "On iPhone, buyer alerts only reach the app on your Home Screen.",
+    "buyerNative": "Save cars, pick up where you left off, and get told the moment a seller replies.",
+    "buyerIos": "It's the only way an iPhone can alert you when a seller replies.",
+    "install": "Install",
+    "dismiss": "Close"
   }
 }

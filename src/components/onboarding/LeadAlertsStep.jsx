@@ -8,6 +8,9 @@ import {
 } from '../../hooks/usePushNotifications';
 import { useTranslation } from 'react-i18next';
 import i18n from 'i18next';
+import { inAppName } from '../../utils/inAppBrowser';
+import { isIOSChrome } from '../../utils/installPrompt';
+import { deviceKind, logAlerts, resultWord } from '../../utils/leadAlertsLog';
 
 // PUSH-ONBOARD (owner, 2026-10-31): the LAST screen of every way a seller gets
 // an account, the signup wizard (SalesmanOnboarding) and the set-up email page
@@ -29,6 +32,11 @@ import i18n from 'i18next';
 // sellers mostly use Live, and viewers message during and after it. Passing
 // `onCancel` turns it into a portalled pop-up (scroll lock, Back closes it and
 // does NOT start the live), with its own eyebrow / title / intro.
+//
+// LEAD-ALERTS-LOG (owner, 2026-12-21): every visit stamps what the seller saw
+// and did here on their own account (utils/leadAlertsLog.js), so the console can
+// say "Android Chrome, blocked" instead of nobody knowing. 6 sellers in a row
+// had skipped alerts with no way to tell why.
 
 const DONE_PAUSE_MS = 1200;
 const SLOW_MS = 15000;
@@ -36,22 +44,28 @@ const SLOW_MS = 15000;
 // The screen has already closed when this runs, so every outcome is a toast.
 // A request still open after 15s is almost always Chrome's quiet prompt: say
 // where to look. If it then succeeds, the success toast follows.
-function reportAlertsResult(attempt) {
+function reportAlertsResult(attempt, log) {
   // Not a component: a hook here throws "Invalid hook call" the moment it runs.
   const tr = (k, o) => i18n.t(k, o);
   let settled = false;
   const slow = setTimeout(() => {
-    if (!settled) toast(tr("leadAlerts.alertsAreNotOnYet"), { duration: 12000 });
+    if (!settled) {
+      log('slow');
+      toast(tr("leadAlerts.alertsAreNotOnYet"), { duration: 12000 });
+    }
   }, SLOW_MS);
   attempt.then((r) => {
     settled = true;
     clearTimeout(slow);
+    if (r?.ok) log('allowed');
+    log('result', { value: resultWord(r) });
     if (r?.ok) toast.success(tr("leadAlerts.leadAlertsAreOnBuyers"));
     else if (r?.reason === 'denied') toast.error(tr("leadAlerts.alertsAreBlockedForThis"), { duration: 10000 });
     else toast.error(tr("leadAlerts.alertsDidNotTurnOn"), { duration: 8000 });
   }).catch(() => {
     settled = true;
     clearTimeout(slow);
+    log('result', { value: 'error' });
     toast.error(tr("leadAlerts.alertsDidNotTurnOn"), { duration: 8000 });
   });
 }
@@ -64,7 +78,11 @@ export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyeb
   const title = titleProp ?? tr("leadAlerts.title");
   const push = usePushNotifications(userId);
   const overlay = typeof onCancel === 'function';
-  useModalHistory(overlay, overlay ? onCancel : () => {});
+  // Stamps for this screen (see utils/leadAlertsLog.js). `overlay` = the Live pop-up.
+  const log = (step, opts) => logAlerts(userId, overlay, step, opts);
+  // Closing the Live pop-up (× or Back) without alerts on is worth knowing too.
+  const cancel = overlay ? () => { log('closed'); onCancel(); } : undefined;
+  useModalHistory(overlay, overlay ? cancel : () => {});
   useEffect(() => {
     if (!overlay) return undefined;
     document.body.style.overflow = 'hidden';
@@ -110,6 +128,20 @@ export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyeb
     return 'ask';
   })();
 
+  // "Continue without alerts" from any screen: record which screen, then go on.
+  const skip = () => { log('skipped', { value: mode }); finish(); };
+
+  // First time the screen has something to show: what it offered, on what device.
+  // Waits for the device check (the same moment the button appears) so "mode"
+  // is the real one, not the 'ask' it starts on.
+  const settledMode = push.checked || waitedOut || mode !== 'ask' ? mode : null;
+  useEffect(() => {
+    if (!settledMode || !userId) return;
+    log('shown');
+    log('device', { value: deviceKind() });
+    log('mode', { value: settledMode });
+  }, [settledMode, userId]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Owner, 2026-10-31: the tap never holds them on this screen. Turning alerts
   // on can hang with no prompt at all (Chrome's quiet mode only shows a small
   // crossed bell in the address bar and waits), which left a seller staring at
@@ -117,9 +149,10 @@ export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyeb
   // (it must start inside the tap, or the browser will not ask), closes the
   // screen at once, and the result arrives later as a toast.
   const turnOn = () => {
+    log('tapped');
     const attempt = push.enable();
     finish();
-    reportAlertsResult(attempt);
+    reportAlertsResult(attempt, log);
   };
 
   const appUrl = `${window.location.origin}/login`;
@@ -131,11 +164,11 @@ export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyeb
 
   // A supported browser still checking whether this device is already on.
   if (!overlay && mode === 'ask' && !push.checked && !waitedOut) {
-    return <Shell overlay={overlay} onCancel={onCancel}><p style={S.sub}>{tr("leadAlerts.checkingThisDevice")}</p></Shell>;
+    return <Shell overlay={overlay} onCancel={cancel}><p style={S.sub}>{tr("leadAlerts.checkingThisDevice")}</p></Shell>;
   }
 
   return (
-    <Shell overlay={overlay} onCancel={onCancel}>
+    <Shell overlay={overlay} onCancel={cancel}>
       <div style={S.ring}>{mode === 'on' ? <Check size={26} color="#4ade80" /> : <Bell size={26} color="#dc2626" />}</div>
       <p style={S.eyebrow}>{eyebrow}</p>
       <h1 style={S.title}>{mode === 'on' ? tr("leadAlerts.alertsAreOn") : title}</h1>
@@ -156,7 +189,7 @@ export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyeb
       {mode === 'inapp' && (
         <>
           <p style={S.sub}>
-            {tr("leadAlerts.youAreInside")} {/Instagram/i.test(navigator.userAgent) ? 'Instagram' : /TikTok|musical_ly|Bytedance/i.test(navigator.userAgent) ? 'TikTok' : tr("leadAlerts.anApp")}{tr("leadAlerts.sBuiltInBrowserAnd")} {isIOS() ? tr("leadAlerts.safari") : tr("leadAlerts.chrome")} {tr("leadAlerts.andSignInWithThe")}
+            {tr("leadAlerts.youAreInside")} {inAppName() || tr("leadAlerts.anApp")}{tr("leadAlerts.sBuiltInBrowserAnd")} {isIOS() ? tr("leadAlerts.safari") : tr("leadAlerts.chrome")} {tr("leadAlerts.andSignInWithThe")}
           </p>
           {isAndroid() ? (
             <a href={chromeIntent} style={{ ...S.btn, textDecoration: 'none' }}><ExternalLink size={16} /> {tr("leadAlerts.openInChrome")}</a>
@@ -164,7 +197,7 @@ export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyeb
             <p style={S.steps}>{tr("leadAlerts.tapThe")} <b>···</b> {tr("leadAlerts.menuAtTheTopThen")} <b>{tr("leadAlerts.openInBrowser")}</b>{tr("leadAlerts.thenAddItToYour")}</p>
           )}
           <button type="button" style={S.ghost} onClick={copyLink}><Copy size={14} /> {copied ? tr("leadAlerts.linkCopied") : tr("leadAlerts.copyTheLink")}</button>
-          <button type="button" style={S.skip} onClick={finish}>{tr("leadAlerts.continueHereForNow")}</button>
+          <button type="button" style={S.skip} onClick={skip}>{tr("leadAlerts.continueHereForNow")}</button>
         </>
       )}
 
@@ -172,11 +205,13 @@ export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyeb
         <>
           <p style={S.sub}>{tr("leadAlerts.onIphoneAppleOnlySends")}</p>
           <ol style={S.list}>
-            <li>{tr("leadAlerts.tap")} <b>{tr("leadAlerts.share")}</b> {tr("leadAlerts.theSquareWithTheArrow")}</li>
+            {/* iPhone Chrome keeps its Share button in the address bar at the top,
+                Safari at the bottom (PUSH-INSTALL-GAPS, 2026-12-21). */}
+            <li>{tr("leadAlerts.tap")} <b>{tr("leadAlerts.share")}</b> {isIOSChrome() ? tr("leadAlerts.theSquareWithTheArrowChrome") : tr("leadAlerts.theSquareWithTheArrow")}</li>
             <li>{tr("leadAlerts.tap")} <b>{tr("leadAlerts.addToHomeScreen")}</b>{tr("leadAlerts.then")} <b>{tr("leadAlerts.add")}</b>.</li>
             <li>{tr("leadAlerts.openTheAppFromYour")} <b>{tr("leadAlerts.turnOnAlerts")}</b>.</li>
           </ol>
-          <button type="button" style={S.skip} onClick={finish}>{tr("leadAlerts.iWillDoItNow")}</button>
+          <button type="button" style={S.skip} onClick={skip}>{tr("leadAlerts.iWillDoItNow")}</button>
         </>
       )}
 
@@ -184,7 +219,7 @@ export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyeb
         <>
           <p style={S.sub}>{tr("leadAlerts.thisBrowserCannotReceiveAlerts")}</p>
           <button type="button" style={S.ghost} onClick={copyLink}><Copy size={14} /> {copied ? tr("leadAlerts.linkCopied") : tr("leadAlerts.copyTheLink")}</button>
-          <button type="button" style={S.skip} onClick={finish}>{tr("leadAlerts.continueForNow")}</button>
+          <button type="button" style={S.skip} onClick={skip}>{tr("leadAlerts.continueForNow")}</button>
         </>
       )}
 
@@ -196,8 +231,8 @@ export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyeb
             <li>{tr("leadAlerts.open")} <b>{tr("leadAlerts.permissions")}</b> or <b>{tr("leadAlerts.siteSettings")}</b>{tr("leadAlerts.set")} <b>{tr("leadAlerts.notifications")}</b> to <b>{tr("leadAlerts.allow")}</b>.</li>
             <li>{tr("leadAlerts.reloadThisPage")}</li>
           </ol>
-          <button type="button" style={S.ghost} onClick={() => window.location.reload()}>{tr("leadAlerts.iUnblockedItReload")}</button>
-          <button type="button" style={S.skip} onClick={finish}>{tr("leadAlerts.continueWeWillEmailYou")}</button>
+          <button type="button" style={S.ghost} onClick={() => { log('reload'); window.location.reload(); }}>{tr("leadAlerts.iUnblockedItReload")}</button>
+          <button type="button" style={S.skip} onClick={skip}>{tr("leadAlerts.continueWeWillEmailYou")}</button>
         </>
       )}
     </Shell>

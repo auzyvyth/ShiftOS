@@ -4,8 +4,8 @@ import { matchesPathPrefix } from '../utils/routeMatch';
 import { useFirstRunBusy } from '../utils/firstRunGate';
 import {
   getDeferredPrompt,
+  iosInstallBrowser,
   isInAppBrowser,
-  isIOSSafari,
   isInstallPromptSnoozed,
   isStandalone,
   logPwaInstallIfStandalone,
@@ -93,7 +93,10 @@ export default function InstallPrompt() {
     () => !isStandalone() && !isInAppBrowser() && (forceShow || !isInstallPromptSnoozed()),
     [forceShow],
   );
-  const iosSafari = useMemo(() => isIOSSafari(), []);
+  // 'safari' | 'chrome' | null. iPhone Chrome joined Safari here on 2026-12-21
+  // (PUSH-INSTALL-GAPS): before that an iPhone Chrome seller saw no install
+  // hint at all, and on iPhone no home-screen app means no push either.
+  const iosBrowser = useMemo(() => iosInstallBrowser(), []);
 
   // The event may have been captured at module scope before this mounted, and
   // may also arrive later — getDeferredPrompt() above covers the first case,
@@ -106,7 +109,7 @@ export default function InstallPrompt() {
   const audience = onAppRoute
     ? 'app'
     : (matchesPathPrefix(pathname, BUYER_PREFIXES) ? 'buyer' : null);
-  const mode = deferred ? 'native' : (iosSafari ? 'ios' : null);
+  const mode = deferred ? 'native' : (iosBrowser ? 'ios' : null);
 
   // Credits an install the first time this device is seen running standalone
   // on an app route — the only signal iOS gives us (see installPrompt.js).
@@ -143,7 +146,7 @@ export default function InstallPrompt() {
 
   return (
     <Suspense fallback={null}>
-      <InstallPromptCard mode={mode} audience={audience} onInstall={install} onDismiss={dismiss} />
+      <InstallPromptCard mode={mode} iosBrowser={iosBrowser} audience={audience} onInstall={install} onDismiss={dismiss} />
     </Suspense>
   );
 }
