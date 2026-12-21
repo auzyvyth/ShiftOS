@@ -16,6 +16,11 @@
 // box shows under "Stok terhad" only. Needs DB_OFFER_TAGS (migration 20261224c); with it closed only the units box shows.
 // REBATE-CONFIRM (owner 2026-12-21): a rebate above RM10,000 (same for all, or any one variant) stops at RebateConfirm.jsx
 // before `write` runs. The rows come from utils/rebateCheck.js against the variants read below; Sahkan saves, Ubah goes back.
+// REBATE-PER-VARIANT (owner 2026-12-21): when that rebate is same-for-all on a model with 2+ priced variants, the step leads
+// with "Tetapkan ikut varian": the sheet turns the switch off and leaves every variant box EMPTY, so the seller types the
+// real amount per variant (an empty box = no rebate on that variant). "Ya, sama untuk semua varian" still saves as is.
+// `start` + `onSaved`: OfferWizard.jsx opens this sheet that way when its own per-variant answer is pressed, carrying
+// the gifts, line and last day already typed there; `onSaved` lets the pop-up record the day as answered.
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Eye, Check } from 'lucide-react';
@@ -47,7 +52,7 @@ const problemKey = (m) => (m.startsWith('Rebate is') ? 'offers.pRebate' : m.star
   "Don't type a phone number here.": 'offers.pPhone',
 })[m] || (m.includes('120 days') ? 'offers.pFar' : null));
 
-export default function OfferSheet({ car, userId, onClose }) {
+export default function OfferSheet({ car, userId, onClose, start = null, onSaved }) {
   const { t, i18n } = useTranslation();
   useModalHistory(true, onClose);
   const today = myToday();
@@ -74,12 +79,14 @@ export default function OfferSheet({ car, userId, onClose }) {
       if (error) { setErr(siteErrorText(error)); setForm(EMPTY_FORM); return; }
       const o = findOffer(cleanSite(data?.page_site), car.model, today);
       setExisting(o);
+      // From the daily pop-up's per-variant answer: what was typed there, per variant, every box empty.
+      if (start && !o) { setForm({ ...EMPTY_FORM, gifts: start.gifts || [], text: start.text || '', until: start.until || '', same: false, vr: {} }); return; }
       setForm({ rebate: o?.rebate ? String(o.rebate) : '', gifts: o?.gifts || [], text: o?.text || '', until: o?.until || '',
         same: !hasVr(o), vr: Object.fromEntries(Object.entries(o?.vr || {}).map(([id, v]) => [id, String(v)])),
         units: o?.units ? String(o.units) : '', tag: o?.tag || (o?.units ? 'limited' : '') });
     }, () => { if (live) setForm(EMPTY_FORM); });
     return () => { live = false; };
-  }, [userId, car.model, today]);
+  }, [userId, car.model, today]); // eslint-disable-line react-hooks/exhaustive-deps -- `start` is read once, when the sheet opens
 
   const set = (patch) => { setForm((f) => ({ ...f, ...patch })); setErr(''); };
   const toggle = (k) => set({ gifts: form.gifts.includes(k) ? form.gifts.filter((g) => g !== k) : [...form.gifts, k] });
@@ -155,8 +162,10 @@ export default function OfferSheet({ car, userId, onClose }) {
         ...(DB_OFFER_TAGS ? { tag } : {}),
       };
     });
-    if (ok) { toast.success(t('offers.saved')); onClose(); }
+    if (ok) { onSaved?.(); toast.success(t('offers.saved')); onClose(); }
   };
+  // REBATE-PER-VARIANT: "Tetapkan ikut varian" on the confirm step. Back to the form, per variant, every box empty.
+  const toPerVariant = () => { setConfirm(null); set({ same: false, vr: {} }); };
   const remove = async () => {
     const ok = await write(() => null);
     if (ok) { toast.success(t('offers.removed')); onClose(); }
@@ -309,7 +318,7 @@ export default function OfferSheet({ car, userId, onClose }) {
           </div>
         )}
         {confirm && (
-          <RebateConfirm rows={confirm} busy={busy} onEdit={() => setConfirm(null)}
+          <RebateConfirm rows={confirm} busy={busy} onEdit={() => setConfirm(null)} onPerVariant={canSplit ? toPerVariant : undefined}
             onConfirm={async () => { await save(true); setConfirm(null); }} />
         )}
       </div>
