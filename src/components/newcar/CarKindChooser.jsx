@@ -2,7 +2,8 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronLeft } from "lucide-react";
 import { supabase } from "../../supabaseClient";
-import { NEW_CAR_BRANDS } from "../../utils/newCars";
+import { NEW_CAR_BRANDS, MAX_SELLER_BRANDS } from "../../utils/newCars";
+import useSellerBrands from "../../hooks/useSellerBrands";
 import NewCarForm from "./NewCarForm";
 
 // The first screen of Add car for a salesman: Used, Recon or New. Used and
@@ -12,9 +13,12 @@ import NewCarForm from "./NewCarForm";
 // (2026-10-17): one Add car for everyone, because many new-car advisors also
 // broker used and recon cars for other dealers.
 //
-// A seller holds ONE new-car brand (profiles.new_car_brand, checked by
-// new_car_card_fill on every card). Picking a brand saves it on the profile;
-// picking a different one from the one saved asks first.
+// MULTI-BRAND (owner, 2026-12-21): a seller holds up to 4 new-car brands
+// (profiles.new_car_brands, read with hooks/useSellerBrands.js; new_car_card_fill
+// checks every card against that list). Picking one of their brands goes straight
+// to the form. Picking a brand they don't sell yet asks first, then ADDS it to the
+// list (nothing is replaced, so they keep showing on their other brands' pages).
+// The fifth brand is refused here; Settings > New cars removes one.
 //
 // Rendered by CarForm; `renderUsed(defaults)` is the caller's
 // own used-car form so each keeps its layout.
@@ -28,14 +32,14 @@ export default function CarKindChooser({ profile, dark = false, onCreate, onOpen
   const { t } = useTranslation();
   const tr = (k, o) => t(`carKind.${k}`, o);
   const th = dark
-    ? { fg: "#f1f5f9", sub: "#9ca3af", line: "rgba(255,255,255,0.1)", tile: "rgba(255,255,255,0.04)", on: "rgba(220,38,38,0.12)", onLine: "rgba(220,38,38,0.5)" }
-    : { fg: "#111827", sub: "#6b7280", line: "#e5e7eb", tile: "#fff", on: "rgba(220,38,38,0.06)", onLine: "#dc2626" };
+    ? { fg: "#f1f5f9", sub: "#9ca3af", line: "rgba(255,255,255,0.1)", tile: "rgba(255,255,255,0.04)", on: "rgba(255,255,255,0.04)", onLine: "#dc2626" }
+    : { fg: "#111827", sub: "#6b7280", line: "#e5e7eb", tile: "#fff", on: "#fff", onLine: "#dc2626" }; // no tint: white, colour on the border
   const [kind, setKind] = useState(null); // null | used | recon | new | newOther
   const [brand, setBrand] = useState(null); // brand confirmed for this listing
   const [switchTo, setSwitchTo] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const saved = profile?.new_car_brand || null;
+  const [mine, setMine] = useSellerBrands(profile);
   // A private seller sells their own car; a price-list card is not theirs to make.
   const canNew = profile?.seller_type !== "private";
 
@@ -43,14 +47,20 @@ export default function CarKindChooser({ profile, dark = false, onCreate, onOpen
 
   const pickBrand = async (b) => {
     setError("");
-    if (b === saved) { setBrand(b); return; }
-    if (saved && switchTo !== b) { setSwitchTo(b); return; }
+    if (mine.includes(b)) { setBrand(b); return; }
+    if (mine.length >= MAX_SELLER_BRANDS) { setSwitchTo(null); setError(tr("tooMany", { max: MAX_SELLER_BRANDS })); return; }
+    if (mine.length && switchTo !== b) { setSwitchTo(b); return; }
     setSaving(true);
-    // Only the brand. seller_type stays as it is, so a broker who also sells
-    // new stays a broker.
-    const { error: e } = await supabase.from("profiles").update({ new_car_brand: b }).eq("id", profile.id);
+    // Only the brands. seller_type stays as it is, so a broker who also sells
+    // new stays a broker. A first brand is the main brand (new_car_brand); a further
+    // one joins the list (needs migration 20261227a, else the save fails and says so).
+    const next = [...mine, b];
+    const patch = mine.length ? { new_car_brands: next } : { new_car_brand: b };
+    const { error: e } = await supabase.from("profiles").update(patch).eq("id", profile.id);
     setSaving(false);
     if (e) { setError(tr("saveErr")); return; }
+    setMine(next);
+    setSwitchTo(null);
     setBrand(b);
   };
 
@@ -96,7 +106,7 @@ export default function CarKindChooser({ profile, dark = false, onCreate, onOpen
     return (
       <>
         {backBtn}
-        <NewCarForm dark={dark} profile={{ ...profile, new_car_brand: brand }} onCreate={onCreate}
+        <NewCarForm dark={dark} profile={profile} brand={brand} onCreate={onCreate}
           onOpenNewCars={onOpenNewCars} onUseUsedForm={back} />
       </>
     );
@@ -109,17 +119,17 @@ export default function CarKindChooser({ profile, dark = false, onCreate, onOpen
         <p style={title}>{tr("which")}</p>
         <p style={{ ...sub, marginTop: -6 }}>{tr("whichHint")}</p>
         {NEW_CAR_BRANDS.map((b) => (
-          <button key={b} type="button" disabled={saving} onClick={() => pickBrand(b)} style={tile(b === saved || b === switchTo)}>
+          <button key={b} type="button" disabled={saving} onClick={() => pickBrand(b)} style={tile(mine.includes(b) || b === switchTo)}>
             <p style={title}>{b}</p>
-            {b === saved && <p style={sub}>{tr("yours")}</p>}
+            {mine.includes(b) && <p style={sub}>{tr("yours")}</p>}
           </button>
         ))}
         {switchTo && (
           <div style={{ padding: 12, borderRadius: 12, border: `1px solid ${th.line}`, background: th.tile }}>
-            <p style={{ ...sub, marginTop: 0, color: th.fg }}>{tr("switchBody", { saved, to: switchTo })}</p>
+            <p style={{ ...sub, marginTop: 0, color: th.fg }}>{tr("addBody", { mine: mine.join(", "), to: switchTo })}</p>
             <button type="button" disabled={saving} onClick={() => pickBrand(switchTo)}
               style={{ ...tile(true), marginTop: 10, textAlign: "center", fontWeight: 700, padding: "10px 12px" }}>
-              {saving ? tr("saving") : tr("switchBtn", { to: switchTo })}
+              {saving ? tr("saving") : tr("addBtn", { to: switchTo })}
             </button>
           </div>
         )}

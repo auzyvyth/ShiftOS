@@ -91,6 +91,15 @@ units left) and `ua` (the day she last set it); `_page_site_ok` checks the pair 
 OFFER-TAGS (migration `20261224c_offer_tags.sql`, applied 21 Dec 2026): an offer row may carry `tag`, one of limited, last, rare,
 demand, yearend (`OFFER_TAGS` in `src/utils/offerUrgency.js`); `_page_site_ok` refuses any other value and `get_deals()` returns `tag`.
 
+Brands a seller sells (MULTI-BRAND, migration `20261227a_multi_brand_sellers.sql`, NOT applied yet: waits for the owner's word
+and the 00:00-09:00 window): `profiles.new_car_brands` (text[], at most 4, only price-list brands) is every brand; `profiles.new_car_brand`
+stays the main brand and is always the first of the list (trigger `trg_profile_brands_sync` keeps them in step whoever writes).
+Who uses the list: `get_new_model_advisors(brand, model)` (the "Advisors who sell it" list on `/new-cars/:brand/:model`: every
+seller of the brand, with their card for the model when they have one), `new_car_card_fill` (a model card may be of any listed brand),
+`new_car_add_cards(p_models, p_brand)` (p_brand left out = the main brand) and `_find_me_seller_matches` (Find me alerts). Still on the
+main brand only: `get_advisor_directory()` (the advisor hub pages), the console's seller form, `seedBrandCards`, `startLook`.
+App side: `sellerBrands()` in `src/utils/newCars.js`, `src/hooks/useSellerBrands.js`.
+
 ## 4. Leads, deals and after-sale
 
 | Table | Status | What it is for |

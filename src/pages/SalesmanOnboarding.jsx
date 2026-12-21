@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { NEW_CAR_BRANDS } from '../utils/newCars';
+import { NEW_CAR_BRANDS, MAX_SELLER_BRANDS, addCardsArgs } from '../utils/newCars';
 import { applyStartLook } from '../lib/startLook';
 import LeadAlertsStep from '../components/onboarding/LeadAlertsStep';
 import { loadStarterModels } from '../utils/seedBrandCards';
@@ -206,6 +206,9 @@ export default function SalesmanOnboarding() {
     // Only when sells includes 'new_car' (NEWCAR-1): which brand's price list their
     // page shows. Prices come from the platform table, never typed by the seller.
     newCarBrand: '',
+    // MULTI-BRAND (owner, 2026-12-21): every brand they sell, up to MAX_SELLER_BRANDS, in the
+    // order picked. newCarBrand is always the first of these (the main brand, profiles.new_car_brand).
+    newCarBrands: [],
     // NEWCAR-2: the models they tick get a card each, with the platform's photos.
     newCarModels: [],
   });
@@ -334,6 +337,10 @@ export default function SalesmanOnboarding() {
           slug: profile.slug || p.slug,
           sells: profile.seller_type ? sellsFromDb(profile.seller_type, profile.new_car_brand) : p.sells,
           newCarBrand: profile.new_car_brand || p.newCarBrand,
+          // The draft's extra brands are kept when they start with the saved main brand.
+          newCarBrands: profile.new_car_brand
+            ? (p.newCarBrands?.[0] === profile.new_car_brand ? p.newCarBrands : [profile.new_car_brand])
+            : p.newCarBrands || [],
         }));
         // A restored handle is the seller's own pick: check it (Continue waits on
         // that answer) and stop the brand name from overwriting it.
@@ -493,7 +500,7 @@ export default function SalesmanOnboarding() {
           id: userId,
           full_name: form.fullName.trim(),
           role: 'salesman',
-          ...sellsToDb(form.sells, form.newCarBrand),
+          ...sellsToDb(form.sells, form.newCarBrands?.length ? form.newCarBrands : form.newCarBrand),
           onboarding_complete: false,
         }, { onConflict: 'id' });
         if (error) throw error;
@@ -621,6 +628,18 @@ export default function SalesmanOnboarding() {
       const ticked = form.sells.includes('new_car') ? (models || []).map((m) => m.model) : [];
       if (ticked.length) {
         try { await supabase.rpc('new_car_add_cards', { p_models: ticked }); } catch { /* added later from Settings */ }
+      }
+      // MULTI-BRAND: the other brands they picked get their model cards too (p_brand, migration
+      // 20261227a). Each is best effort: a failure leaves them to add from Settings > New cars.
+      if (form.sells.includes('new_car')) {
+        for (const b of (form.newCarBrands || []).slice(1)) {
+          try {
+            const extra = await loadStarterModels(b);
+            if (extra?.length) {
+              await supabase.rpc('new_car_add_cards', addCardsArgs(extra.map((m) => m.model), b, { new_car_brand: form.newCarBrand }));
+            }
+          } catch { /* added later from Settings */ }
+        }
       }
       sessionStorage.removeItem('ob_agreed');
       sessionStorage.removeItem('ob_plan_slug');
@@ -882,15 +901,24 @@ export default function SalesmanOnboarding() {
                     <label className="eo-label" style={{ marginTop: 10 }}>{t('signup.whichBrand')}</label>
                     <div className="eo-chips">
                       {NEW_CAR_BRANDS.map((b) => {
-                        const on = form.newCarBrand === b;
+                        const picked = form.newCarBrands?.length ? form.newCarBrands : (form.newCarBrand ? [form.newCarBrand] : []);
+                        const on = picked.includes(b);
+                        // MULTI-BRAND: tap adds or takes off, up to MAX_SELLER_BRANDS. The first picked is the main brand.
+                        const toggle = () => {
+                          setErr('');
+                          if (!on && picked.length >= MAX_SELLER_BRANDS) { setErr(t('signup.maxBrands', { max: MAX_SELLER_BRANDS })); return; }
+                          const next = on ? picked.filter((x) => x !== b) : [...picked, b];
+                          if ((next[0] || '') !== form.newCarBrand) upd('newCarModels')([]);
+                          setForm((p) => ({ ...p, newCarBrands: next, newCarBrand: next[0] || '' }));
+                        };
                         return (
-                          <button key={b} type="button" className={`eo-chip sm${on ? ' on' : ''}`}
-                            onClick={() => { upd('newCarBrand')(b); if (b !== form.newCarBrand) upd('newCarModels')([]); }}>
+                          <button key={b} type="button" aria-pressed={on} className={`eo-chip sm${on ? ' on' : ''}`} onClick={toggle}>
                             {b}
                           </button>
                         );
                       })}
                     </div>
+                    <p className="eo-hint" style={{ marginTop: 8 }}>{t('signup.brandMany', { max: MAX_SELLER_BRANDS })}</p>
                     {starterModels?.length ? (
                       <p className="eo-hint" style={{ marginTop: 10 }}>
                         {t('signup.brandAuto', { brand: form.newCarBrand, count: starterModels.length })}

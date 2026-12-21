@@ -57,6 +57,7 @@
     "test:thisweek": "node tests/thisWeekFollowUp.test.mjs",
     "test:hubs": "node tests/modelHubs.test.mjs",
     "test:advisorhubs": "node tests/advisorHubs.test.mjs",
+    "test:sellerbrands": "node tests/sellerBrands.test.mjs",
     "test:profileask": "node tests/profileFieldsAsk.test.mjs",
     "test:financing": "node tests/financing.test.mjs",
     "test:agentseo": "node tests/agentSeo.test.mjs",
