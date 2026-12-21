@@ -4346,6 +4346,7 @@
     "loadingPhotos": "Sedang muat gambar..."
   },
   "newCarInfo": {
+    "offerFine": "Tidak semua pembeli layak menerima rebat penuh. Sahkan harga akhir dengan penasihat.",
     "variant": "Varian",
     "new": "Baru",
     "thisSeller": "Seller ini",
@@ -7648,6 +7649,10 @@
     }
   },
   "nc": {
+    "offerBelow": "Daripada penasihat di bawah. Tidak semua pembeli layak menerima rebat penuh.",
+    "nGifts_one": "{{count}} hadiah",
+    "nGifts_other": "{{count}} hadiah",
+    "otherVariants": "Tiada rebat untuk {{variant}}",
     "loadFail": "Harga tak dapat dimuatkan sekarang. Sila muat semula.",
     "loading": "Memuatkan...",
     "crumb": "Jejak halaman",
@@ -7828,6 +7833,8 @@
     "allBrands": "Semua jenama dan model"
   },
   "apm": {
+    "offerFine": "{{until}}. Harga akhir disahkan oleh {{name}}.",
+    "vRebate": "Rebat {{rm}}",
     "photos": "Gambar",
     "photoN": "Gambar {{n}} daripada {{total}}",
     "variant": "Varian",

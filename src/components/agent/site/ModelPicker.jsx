@@ -12,6 +12,8 @@ import { useNewCarInfo, useNewCarVariant, useNewCarInfos, specRows } from '../..
 import { useModelColours } from '../../../hooks/useModelColours';
 import { colourDot, colourPhoto, withColourPhoto } from '../../../utils/modelColours';
 import ModelHelper from './ModelHelper';
+import { findOffer, untilLabel, myToday } from '../../../utils/pageSite';
+import { offerPrice, offerWords, isPerVariant, rebateFor } from '../../../utils/offerPrice';
 
 // The vehicle configurator on a Premium advisor page (CONFIG-1, owner 2026-11-26: a manufacturer's
 // configurator, not a listing page). Brand -> model -> the stage (one big car) beside the build panel
@@ -22,6 +24,16 @@ import ModelHelper from './ModelHelper';
 // that photo first on the stage (COLOUR-PHOTO, owner 2026-12-08); a colour without one changes only the
 // swatch, its name and the words of the ask, and the panel says so. Colours only show where the brand
 // list names them (Proton, Perodua, BYD today). Prices are the brand's list price for the seller's zone.
+// OFFER-PRICE (owner 2026-12-21): the seller's own offer for the model (page_site promos, the same row the Promo
+// board shows) sits under the price as "Rebat sehingga RM X" + "Serendah RM Y dengan rebat penuh" for the picked
+// variant, and a per-variant offer also names each variant's rebate in the variant list. Rules: utils/offerPrice.js.
+
+// The seller's live offer for this card: same model, and the same brand when the offer names one.
+const offerFor = (site, car) => {
+  const o = findOffer(site, car?.model, myToday());
+  if (!o) return null;
+  return !o.brand || String(o.brand).toLowerCase() === String(car?.brand || '').toLowerCase() ? o : null;
+};
 
 const carName = (c) => [c?.brand, c?.model].filter(Boolean).join(' ');
 
@@ -37,8 +49,9 @@ function Photo({ src, alt, w, q, className, eager, raw }) {
   return <img className={className} src={raw && isModelPhoto(src) ? src : cdnImg(src, w, q)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setBad(true)} />;
 }
 
-function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
-  const { t } = useTranslation();
+function Build({ car, note, offer, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
+  const { t, i18n } = useTranslation();
+  const lang = String(i18n.language || '').startsWith('ms') ? 'ms' : 'en';
   const raw = useNewCarInfo(car.id);
   const { variants, current, choose } = useNewCarVariant(car.id, raw);
   const [colourPick, setColourPick] = useState(null);
@@ -60,6 +73,9 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
   const vname = current?.variant || car.variant || '';
   const tag = stageTag(current, raw);
   const loading = !raw;
+  const deal = offerPrice(offer, current?.model_id, price);
+  const words = offerWords(deal, lang);
+  const perVariant = isPerVariant(offer);
   return (
     <div className="cfg-build gl-rim keep-alpha">
       <div className="cfg-stage">
@@ -85,6 +101,13 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
           <p className="cfg-lbl">{variants.length > 1 ? t('apm.priceVar') : t('apm.price')}</p>
           <p className="cfg-rm" aria-live="polite">{price > 0 ? rm(price) : t('apm.askPrice')}</p>
           {calc && <p className="cfg-est">{t("apm.est", { rm: rm(calc.monthly) })}</p>}
+          {words && (
+            <div className="cfg-offer">
+              <p className="cfg-offer-r">{words.rebate}</p>
+              {words.net && <p className="cfg-offer-n">{words.net}</p>}
+              <p className="cfg-offer-f">{t('apm.offerFine', { until: untilLabel(offer.until, myToday(), lang), name: firstName })}</p>
+            </div>
+          )}
         </div>
 
         {colours.length > 0 && (
@@ -110,11 +133,12 @@ function Build({ car, note, firstName, hasWa, waUrlFor, onWhatsApp, onCalc }) {
               <div className="cfg-vars" role="radiogroup" aria-label={t("apm.variant")}>
                 {variants.map((v) => {
                   const line = variantLine(variants, v);
+                  const vRebate = perVariant ? rebateFor(offer, v.model_id) : 0;
                   return (
                     <button key={v.model_id} type="button" role="radio" aria-checked={v.model_id === current?.model_id} className="cfg-v"
                       onClick={() => choose(v.model_id)}>
                       <span className="cfg-v-n">{v.variant}{line && <small>{line}</small>}</span>
-                      <span className="cfg-v-p">{rm(v.price)}</span>
+                      <span className="cfg-v-p">{rm(v.price)}{vRebate > 0 && <small>{t('apm.vRebate', { rm: rm(vRebate) })}</small>}</span>
                     </button>
                   );
                 })}
@@ -262,7 +286,7 @@ export default function ModelPicker({ cars, site, firstName, hasWa, waUrlFor, on
       </ScrollRail>}
 
       <div ref={stageRef} style={{ scrollMarginTop: 70 }}>
-        <Build key={car.id} car={car} note={modelNote(site, car)} firstName={firstName} hasWa={hasWa} waUrlFor={waUrlFor} onWhatsApp={onWhatsApp} onCalc={onCalc} />
+        <Build key={car.id} car={car} note={modelNote(site, car)} offer={offerFor(site, car)} firstName={firstName} hasWa={hasWa} waUrlFor={waUrlFor} onWhatsApp={onWhatsApp} onCalc={onCalc} />
       </div>
       <p className="ps-fine">{t("apm.fine", { name: firstName })}</p>
       {models.length >= 3 && (
@@ -378,7 +402,15 @@ function ConfigStyle() {
       .cfg-v[aria-checked="true"] .cfg-v-n small { color: rgba(var(--on-rgb, 255,255,255), .88); }
       .cfg-v-n { min-width: 0; font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
       .cfg-v-n small { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; color: var(--c-t3); }
-      .cfg-v-p { flex-shrink: 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+      .cfg-v-p { flex-shrink: 0; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+      .cfg-v-p small { display: block; margin-top: 4px; font-size: 12px; font-weight: 400; opacity: .78; }
+      /* OFFER-PRICE: the seller's offer under the price. Owner rules: no tint, no pill, no badge. Colour sits on the
+         border only, the box itself stays the panel's own surface. */
+      .cfg-offer { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--c-ink); border-radius: var(--c-rs); background: transparent; }
+      .cfg-offer p { margin: 0; }
+      .cfg-offer-r { font-family: var(--c-bold); font-size: 15px; font-weight: 700; color: var(--c-t1); font-variant-numeric: tabular-nums; }
+      .cfg-offer-n { margin-top: 4px !important; font-size: 14px; color: var(--c-t1); font-variant-numeric: tabular-nums; }
+      .cfg-offer-f { margin-top: 6px !important; font-size: 12px; color: var(--c-t3); line-height: 1.5; }
       .cfg-v--skel { cursor: default; }
       .cfg-skel { display: inline-block; height: 12px; width: 150px; border-radius: 6px; background: rgba(10,10,11,.08); animation: cfg-pulse 1.4s ease-in-out infinite; }
       @keyframes cfg-pulse { 50% { opacity: .45; } }

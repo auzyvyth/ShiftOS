@@ -81,6 +81,11 @@ tables are drawn in `docs/ARCHITECTURE.md`. Start at `docs/HANDOVER.md` if you a
 | `seller_hidden_models` | Idle | Models an advisor chose to hide from their own page. |
 | `running_plates` | Idle | Current running number plate series per area (shown on seller pages). |
 
+Offers (brand deals) are not a table of their own: each one is a row of `profiles.page_site.promos` (rebate, per-variant
+`vr`, gifts, end date). The public read is `get_deals()` (no phone numbers, Premium only, ended offers dropped). The app
+reads it once per visit (`src/hooks/useLiveOffers.js`) for `/deals`, the car page and `/new-cars/:brand/:model`; the
+seller's own page reads its `page_site` directly. Rebate and price-after-rebate maths: `src/utils/offerPrice.js`.
+
 ## 4. Leads, deals and after-sale
 
 | Table | Status | What it is for |

@@ -8,6 +8,7 @@ import { publicClient, SUPABASE_URL } from "../../supabaseClient";
 import { NEW_CAR_BRANDS } from "../../utils/newCars";
 import { FEATURE_PHOTOS, FEATURE_THEMES, DEFAULT_THEME } from "../../utils/brandFeature";
 import { isSeeThroughPhoto } from "../../utils/img";
+import { loadLiveOffers } from "../../hooks/useLiveOffers";
 
 let cache = null;
 let inflight = null;
@@ -16,7 +17,7 @@ function load() {
   if (cache) return Promise.resolve(cache);
   if (inflight) return inflight;
   inflight = Promise.all([
-    publicClient.rpc("get_deals"),
+    loadLiveOffers(), // shared with the car page and the model page (OFFER-PRICE): one get_deals read per visit
     publicClient.from("new_car_model_media").select("brand,model,images"),
     publicClient.from("new_car_models").select("brand,model,price_peninsular").eq("is_active", true),
   ]).then(([d, media, prices]) => {

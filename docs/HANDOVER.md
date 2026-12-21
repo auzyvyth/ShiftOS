@@ -160,6 +160,7 @@ your branch ──PR──▶ staging ──(Vercel preview at the fixed staging
 | Plans, listing caps, Premium ending | `plan_config` + triggers `enforce_listing_cap*`, job `sweep-premium-lapses`; app side `src/utils/plans.js`, `src/utils/planConfig.js` |
 | Payments | `record_subscription_payment`, `void_subscription_payment` (console only) |
 | Loan maths (monthly instalment) | `src/utils/financing.js` (one formula, used everywhere) |
+| Brand deal offers (rebate, gifts) | Stored in `profiles.page_site.promos`, rules in `src/utils/pageSite.js`; public read `get_deals()` through `src/hooks/useLiveOffers.js`; the "Rebat sehingga" + price after rebate line beside a list price is `src/utils/offerPrice.js` (seller page price list, car page, model page). Details: `docs/FEATURES.md` (OFFERS-1, VARIANT-REBATES, OFFER-PRICE) |
 | Car profit and costs | `src/utils/carPnl.js`, `src/hooks/useCarMoney.js`, `stock_units`, `car_costs` |
 | Who may see what | RLS policies in the database; `getDealerIdFromProfile` in `src/hooks/useProfile.js` must match DB `get_my_dealer_id()` |
 | Dealer subdomains | `src/hooks/useTenant.js`, `src/config/site.js` (the only place the domain is written) |
