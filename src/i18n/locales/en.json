@@ -7478,7 +7478,12 @@
     "share": "This rebate is about {{pct}}% of the official price.",
     "noPrice": "The official price for this model could not be read yet. Make sure the rebate is right.",
     "edit": "Edit",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "allVariants": "This amount will show on all {{count}} variants.",
+    "spreadHelp": "A rebate this large usually differs by variant. Set the rebate for each variant so buyers see the right price.",
+    "spreadHelpNoSplit": "A rebate this large usually differs by variant. To set it per variant, save this model on its own or open its offer from the car card.",
+    "perVariant": "Set per variant",
+    "confirmAll": "Yes, same for all variants"
   },
   "ap": {
     "tryAgain": "Try again",
