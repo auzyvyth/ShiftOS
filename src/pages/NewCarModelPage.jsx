@@ -185,8 +185,10 @@ export default function NewCarModelPage() {
   const price = picked?.price ?? null;
   // OFFER-PRICE: beside the list price, the highest rebate an advisor in THIS price zone gives on the picked
   // variant, and the price after it. Only same-zone advisors: their rebate is off this zone's list price.
+  // OFFER-FROM (owner 2026-12-21): the box names the advisor whose offer it is ("Daripada <name>", linking to their page),
+  // so a buyer does not read it as every advisor's price.
   const zoneDeal = sorted.filter((a) => a.price_zone === zone)
-    .map((a) => offerPrice(offerOf(a), picked?.model_id, price)).filter(Boolean)
+    .map((a) => { const d = offerPrice(offerOf(a), picked?.model_id, price); return d ? { ...d, a } : null; }).filter(Boolean)
     .sort((x, y) => y.rebate - x.rebate)[0] || null;
   const zoneWords = offerWords(zoneDeal, lang);
   const monthly = monthlyOf(price);
@@ -300,7 +302,8 @@ export default function NewCarModelPage() {
                     <div className="ncm-deal">
                       <b>{zoneWords.rebate}</b>
                       {zoneWords.net && <span>{zoneWords.net}</span>}
-                      <small>{t("nc.offerBelow")}</small>
+                      {zoneDeal?.a?.slug && <span className="ncm-deal-from">{t("nc.offerFrom")} <Link to={`/s/${encodeURIComponent(zoneDeal.a.slug)}`}>{zoneDeal.a.full_name}</Link></span>}
+                      <small>{t("nc.offerOthers")}</small>
                     </div>
                   )}
                   <div className="ncm-zone">
@@ -591,6 +594,7 @@ const CSS = `
   .ncm-deal { display: flex; flex-direction: column; gap: 3px; margin: 10px 0 0; padding: 10px 12px; background: #fff; border: 1px solid #de1c3e; border-radius: 12px; }
   .ncm-deal b { font-size: 15px; font-weight: 700; color: #111827; font-variant-numeric: tabular-nums; }
   .ncm-deal span { font-size: 14px; color: #111827; font-variant-numeric: tabular-nums; }
+  .ncm-deal .ncm-deal-from a { color: #de1c3e; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   .ncm-deal small { font-size: 12px; color: #6b7280; line-height: 1.5; }
   .ncm-off-t strong { color: #111827; font-variant-numeric: tabular-nums; }
   .ncm-off-none { margin: 0; font-size: 12px; color: #9ca3af; padding-left: 2px; }
