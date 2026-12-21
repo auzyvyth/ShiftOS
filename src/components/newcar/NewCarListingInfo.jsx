@@ -4,6 +4,7 @@ import { BadgeCheck } from "lucide-react";
 import { publicClient } from "../../supabaseClient";
 import { priceBasis, payWarning, rm, colourSwatch } from "../../utils/newCars";
 import { colourDot } from "../../utils/modelColours";
+import { offerPrice, offerWords } from "../../utils/offerPrice";
 import { useTranslation } from 'react-i18next';
 
 // NEWCAR-1: what the car page shows under a new-car advisor's CARD
@@ -217,6 +218,24 @@ export function ColourChips({ colours, picked, onPick, colourRows, th }) {
           );
         })}
       </div>
+    </div>
+  );
+}
+
+// OFFER-PRICE (owner 2026-12-21): the seller's live offer under the price on the car page, for the picked variant:
+// "Rebat sehingga RM X" and "Serendah RM Y dengan rebat penuh". `offer` is the get_deals row for this card
+// (hooks/useLiveOffers.js useOfferForCard). The words and the maths are utils/offerPrice.js. No offer = nothing.
+// Owner design rules: no tint, no pill, no badge, so the colour is on the border only.
+export function OfferPriceLine({ offer, variantId, price, th, align = "left" }) {
+  const { t: tr, i18n: i } = useTranslation();
+  const words = offerWords(offerPrice(offer, variantId, price), String(i.language || "").startsWith("ms") ? "ms" : "en");
+  if (!words) return null;
+  return (
+    <div style={{ marginTop: 10, padding: "10px 12px", border: "1px solid #dc2626", borderRadius: 10, background: "transparent",
+      textAlign: align, display: "inline-block", maxWidth: "100%" }}>
+      <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: th.text, fontVariantNumeric: "tabular-nums" }}>{words.rebate}</p>
+      {words.net && <p style={{ margin: "3px 0 0", fontSize: 13.5, color: th.text, fontVariantNumeric: "tabular-nums" }}>{words.net}</p>}
+      <p style={{ margin: "4px 0 0", fontSize: 12, color: th.textMuted, lineHeight: 1.5 }}>{tr("newCarInfo.offerFine")}</p>
     </div>
   );
 }

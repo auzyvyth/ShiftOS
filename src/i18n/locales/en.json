@@ -4337,6 +4337,7 @@
     "loadingPhotos": "Loading photos..."
   },
   "newCarInfo": {
+    "offerFine": "Not every buyer gets the full rebate. Confirm the final price with the advisor.",
     "variant": "Variant",
     "new": "New",
     "thisSeller": "This seller",
@@ -7656,6 +7657,10 @@
     }
   },
   "nc": {
+    "offerBelow": "From the advisors below. Not every buyer gets the full rebate.",
+    "nGifts_one": "{{count}} gift",
+    "nGifts_other": "{{count}} gifts",
+    "otherVariants": "No rebate listed for {{variant}}",
     "loadFail": "Couldn't load prices right now. Please refresh to try again.",
     "loading": "Loading...",
     "crumb": "Breadcrumb",
@@ -7837,6 +7842,8 @@
     "allBrands": "All brands and models"
   },
   "apm": {
+    "offerFine": "{{until}}. {{name}} confirms the final price.",
+    "vRebate": "{{rm}} rebate",
     "photos": "Photos",
     "photoN": "Photo {{n}} of {{total}}",
     "variant": "Variant",
