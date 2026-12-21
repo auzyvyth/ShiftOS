@@ -39,7 +39,7 @@ tables are drawn in `docs/ARCHITECTURE.md`. Start at `docs/HANDOVER.md` if you a
 
 | Table | Status | What it is for |
 |---|---|---|
-| `profiles` | Active | One row per account (seller, dealer, staff, buyer). Role, plan (`plan`, `plan_expires_at`), page settings, slug. The centre of almost everything. |
+| `profiles` | Active | One row per account (seller, dealer, staff, buyer). Role, plan (`plan`, `plan_expires_at`), page settings, slug. The centre of almost everything. `showroom_name` (migration `20261226b`) is the salesman's company or showroom from signup, private: only the seller and the superadmin review card (`get_seller_review_extra()`) read it, never buyers. |
 | `profile_secrets` | Security | Server-only secrets per account (for example a dealer's own bot token). No browser access, ever. |
 | `profile_slug_history` | Active | Old page addresses (`/s/<slug>`) so old links still find the seller after a rename. |
 | `plan_config` | Active | The plans: listing cap, seat cap, label, price. Read by the listing-cap triggers and the lapse sweep. |

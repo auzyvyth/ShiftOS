@@ -197,6 +197,9 @@ export default function SalesmanOnboarding() {
   const [form, setForm] = useState({
     email: '', password: '', confirmPassword: '',
     fullName: '', icNumber: '',
+    // REVIEW-DETAILS: optional company or showroom they work with. Private: only the
+    // superadmin review card reads it (profiles.showroom_name, migration 20261226b).
+    showroom: '',
     phone: '+60',
     brand: '', slug: '', state: '', city: '',
     // Defaults to the framing this product has always used for a standalone
@@ -497,6 +500,13 @@ export default function SalesmanOnboarding() {
           onboarding_complete: false,
         }, { onConflict: 'id' });
         if (error) throw error;
+        // REVIEW-DETAILS: save the showroom name on its own, so it can never block
+        // signup. Before migration 20261226b adds the column this update fails, and
+        // that failure is ignored on purpose. Blank never overwrites a saved name.
+        const showroom = form.showroom.trim().slice(0, 80);
+        if (showroom) {
+          try { await supabase.from('profiles').update({ showroom_name: showroom }).eq('id', userId); } catch { /* optional */ }
+        }
       }
       setStep(3);
     } catch (e) {
@@ -649,7 +659,7 @@ export default function SalesmanOnboarding() {
     setUserId(null);
     setUserEmail('');
     setSlugEdited(false); setSlugCheckedFor('');
-    setForm({ email: '', password: '', confirmPassword: '', fullName: '', icNumber: '', phone: '+60', brand: '', slug: '', state: '', city: '', sells: ['broker'], newCarBrand: '', newCarModels: [] });
+    setForm({ email: '', password: '', confirmPassword: '', fullName: '', icNumber: '', showroom: '', phone: '+60', brand: '', slug: '', state: '', city: '', sells: ['broker'], newCarBrand: '', newCarModels: [] });
     setStep(0);
   };
 
@@ -910,6 +920,11 @@ export default function SalesmanOnboarding() {
                 <label className="eo-label">{t('signup.fullName')}</label>
                 <input className="eo-inp" type="text" placeholder={t('onboard.ahmadBinAbdullah')} value={form.fullName}
                   onChange={e => upd('fullName')(e.target.value)} autoComplete="name" />
+                {/* REVIEW-DETAILS: optional, private, helps the account check. Not the public name. */}
+                <label className="eo-label">{t('signup.showroom')}</label>
+                <input className="eo-inp" type="text" maxLength={80} placeholder={t('signup.showroomPh')} value={form.showroom}
+                  onChange={e => upd('showroom')(e.target.value)} autoComplete="organization" />
+                <p className="eo-hint">{t('signup.showroomHint')}</p>
                 {err && <div className="eo-error">{err}</div>}
                 <button className="eo-btn" onClick={skipIdentity}
                   disabled={loading || !form.fullName.trim()}>
