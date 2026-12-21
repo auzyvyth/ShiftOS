@@ -1,9 +1,10 @@
 // MKT-OVERVIEW (2026-12-21): the small building blocks of Console > Marketplace > Overview.
 //
-// Look: the dealer dashboard's "quiet terminal" (docs/DASHBOARD_DESIGN.md, reference
-// src/components/MarketDemandTab.jsx): white cards, 1px grey border, uppercase 10px labels,
-// tabular figures, signed deltas. Owner rules on top: no tint anywhere (colour only on a
-// border or as text), no pill shapes, no badges.
+// Look (owner, 21 Dec: "make it dark theme just as the console"): the console's dark surface
+// with the dealer dashboard's discipline (docs/DASHBOARD_DESIGN.md): solid dark cards, 1px
+// hairline border, uppercase 10px labels, tabular figures, signed deltas, Bebas Neue headline
+// figures like the rest of the console. Owner rules: no tint anywhere (no coloured or see-through
+// fills; colour only on a border, a bar or as text), no pill shapes, no badges.
 //
 // Motion: one CSS keyframe for sections rising in, one for bars growing, a JS count-up for
 // headline figures. All of it is off when the phone or computer asks for less motion.
@@ -11,13 +12,17 @@
 import React, { useEffect, useRef, useState } from "react";
 import { TrendingDown, TrendingUp } from "lucide-react";
 
-export const UP = "#059669";
-export const DOWN = "#dc2626"; // also the brand red, used for the one accent per panel
+export const UP = "#4ade80";     // rising figure (text)
+export const DOWN = "#f87171";   // falling figure (text)
+export const RED = "#dc2626";    // brand red: borders, bars, the one accent per panel
 export const MUTED = "#6b7280";
-export const INK = "#111827";
-export const LINE = "#e5e7eb";
-export const ROW = "#f3f4f6";
-export const HEAD = "#f9fafb";
+export const SUB = "#9ca3af";
+export const INK = "#f1f5f9";
+export const LINE = "#23232d";   // card border (solid, not see-through)
+export const ROW = "#1a1a22";    // row rule, bar track
+export const HEAD = "#14141b";   // table header band, row hover
+export const CARD = "#101016";   // card surface, a step above the console's #0a0a0f
+export const FIELD = "#0c0c12";  // inputs
 
 export const LABEL = { fontSize: 10, letterSpacing: ".08em", textTransform: "uppercase", color: MUTED, fontWeight: 600 };
 export const NUM = { fontVariantNumeric: "tabular-nums" };
@@ -84,24 +89,43 @@ export function Delta({ value, small = true, bad = false }) {
 }
 
 // One number, its window, and its change. "A tile states one number."
-export function Tile({ label, value, prev, sub, bad, i = 0 }) {
+export function Tile({ label, value, prev, sub, bad, series, accent, i = 0 }) {
   const shown = useCountUp(value);
   return (
-    <div className="mo-rise" style={{ "--d": `${i * 60}ms`, background: "#fff", border: `1px solid ${LINE}`, borderRadius: 10, padding: "10px 12px", minWidth: 0 }}>
+    <div className="mo-rise mo-tile" style={{ "--d": `${i * 60}ms`, background: CARD, border: `1px solid ${LINE}`, borderTop: `2px solid ${accent || LINE}`, borderRadius: 10, padding: "12px 14px", minWidth: 0 }}>
       <div style={{ ...LABEL, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</div>
-      <div style={{ fontSize: 22, fontWeight: 700, color: INK, lineHeight: 1.15, marginTop: 2, ...NUM }}>{fmt(shown)}</div>
-      <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 2, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 8, marginTop: 6 }}>
+        <div style={{ fontSize: 34, color: INK, lineHeight: 0.95, fontFamily: "'Bebas Neue',sans-serif", letterSpacing: "0.04em", ...NUM }}>{fmt(shown)}</div>
+        {series && series.length > 1 && <Spark series={series} />}
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
         {prev !== undefined && <Delta value={chg(value, prev)} bad={bad} />}
-        {sub && <span style={{ fontSize: 11, color: MUTED }}>{sub}</span>}
+        {prev !== undefined && <span style={{ fontSize: 10, color: MUTED }}>vs previous</span>}
+        {sub && <span style={{ fontSize: 11, color: SUB }}>{sub}</span>}
       </div>
     </div>
+  );
+}
+
+// Small trend line beside a tile's figure. Colour is direction, a dot marks today.
+export function Spark({ series, w = 84, h = 28 }) {
+  const max = Math.max(...series), min = Math.min(...series), span = max - min || 1;
+  const step = w / (series.length - 1);
+  const y = (v) => h - 3 - ((v - min) / span) * (h - 6);
+  const pts = series.map((v, k) => `${(k * step).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const stroke = series[series.length - 1] >= series[0] ? UP : DOWN;
+  return (
+    <svg width={w} height={h} aria-hidden="true" style={{ display: "block", flex: "none", overflow: "visible" }}>
+      <polyline className="mo-draw" points={pts} pathLength="1" fill="none" stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" opacity="0.9" />
+      <circle cx={w} cy={y(series[series.length - 1])} r="2" fill={stroke} />
+    </svg>
   );
 }
 
 // A white card with a heading. `tone` colours only the border (owner: no tint).
 export function Panel({ title, note, right, children, i = 0, tone, style }) {
   return (
-    <section className="mo-rise" style={{ "--d": `${i * 70}ms`, background: "#fff", border: `1px solid ${tone || LINE}`, borderRadius: 10, padding: "12px 14px", minWidth: 0, ...style }}>
+    <section className="mo-rise" style={{ "--d": `${i * 70}ms`, background: CARD, border: `1px solid ${tone || LINE}`, borderRadius: 10, padding: "14px 16px", minWidth: 0, ...style }}>
       {(title || right) && (
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginBottom: 10, flexWrap: "wrap" }}>
           <div style={{ minWidth: 0 }}>
@@ -117,11 +141,11 @@ export function Panel({ title, note, right, children, i = 0, tone, style }) {
 }
 
 // A labelled bar: full-width grey track, a filled span that grows in.
-export function Bar({ label, value, max, right, color = INK, i = 0 }) {
+export function Bar({ label, value, max, right, color = "#cbd5e1", i = 0 }) {
   const w = max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
   return (
     <div style={{ marginBottom: 8 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12, color: INK, marginBottom: 3 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12, color: SUB, marginBottom: 4 }}>
         <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{label}</span>
         <span style={{ ...NUM, color: INK, whiteSpace: "nowrap" }}>{right ?? fmt(value)}</span>
       </div>
@@ -152,7 +176,7 @@ export function DayLine({ days, h = 120 }) {
           vectorEffect="non-scaling-stroke" pathLength="1" />
       </svg>
       {/* The dot sits outside the stretched SVG so it stays round at any width. */}
-      <span className="mo-rise" style={{ "--d": "1100ms", position: "absolute", right: -3, top: y(last) - 3, width: 6, height: 6, borderRadius: "50%", background: DOWN }} />
+      <span className="mo-rise mo-pulse" style={{ "--d": "1100ms", position: "absolute", right: -3, top: y(last) - 3, width: 6, height: 6, borderRadius: "50%", background: RED }} />
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: MUTED, marginTop: 4, ...NUM }}>
         <span>{fmtDay(days[0].day)}</span>
         <span>busiest day {fmt(max)}</span>
@@ -206,8 +230,8 @@ export function Table({ cols, rows, empty = "Nothing in this period.", initialSo
 // Plain button: white fill, border carries the colour. Square-ish corners (no pill).
 export function Btn({ children, onClick, href, tone = "plain", disabled, title }) {
   const color = tone === "red" ? DOWN : tone === "green" ? UP : INK;
-  const border = tone === "plain" ? LINE : color;
-  const style = { display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, padding: "6px 11px", borderRadius: 7, background: "#fff", color, border: `1px solid ${border}`, cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.55 : 1, textDecoration: "none", fontFamily: "inherit", whiteSpace: "nowrap" };
+  const border = tone === "plain" ? "#33333f" : tone === "red" ? RED : color;
+  const style = { display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, padding: "6px 11px", borderRadius: 7, background: "transparent", color, border: `1px solid ${border}`, cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.55 : 1, textDecoration: "none", fontFamily: "inherit", whiteSpace: "nowrap" };
   if (href) return <a className="mo-btn" href={href} target="_blank" rel="noopener noreferrer" style={style} title={title}>{children}</a>;
   return <button type="button" className="mo-btn" onClick={onClick} disabled={disabled} style={style} title={title}>{children}</button>;
 }
@@ -222,12 +246,17 @@ export const MOTION_CSS = `
   @keyframes moDraw { from { stroke-dashoffset: 1; } }
   .mo-btn { transition: border-color .15s, color .15s, transform .1s; }
   .mo-btn:hover:not(:disabled) { border-color: ${INK}; }
+  .mo-tile { transition: border-color .2s, transform .2s; }
+  .mo-tile:hover { border-color: #33333f; transform: translateY(-1px); }
+  .mo-pulse::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid ${RED}; animation: moPulse 1.8s ease-out infinite; }
+  @keyframes moPulse { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.8); opacity: 0; } }
   .mo-btn:active:not(:disabled) { transform: translateY(1px); }
   .mo-row { transition: background-color .12s; }
   .mo-row:hover td { background: ${HEAD}; }
   .mo-open { animation: moRise .35s cubic-bezier(.2,.7,.2,1) both; }
   .mo-seg button { transition: color .15s, border-color .15s; }
   @media (prefers-reduced-motion: reduce) {
-    .mo-rise, .mo-grow, .mo-draw, .mo-open { animation: none !important; }
+    .mo-rise, .mo-grow, .mo-draw, .mo-open, .mo-pulse::after { animation: none !important; }
+    .mo-tile:hover { transform: none; }
   }
 `;

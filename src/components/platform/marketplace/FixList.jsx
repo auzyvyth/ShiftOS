@@ -20,7 +20,7 @@
 // their end date, sellers whose Premium has ended, offers for a model the seller no longer has.
 import React, { useEffect, useState } from "react";
 import { platformClient as supabase } from "../../../lib/platformClient";
-import { Btn, DOWN, INK, MUTED, Panel, UP, timeAgo } from "./parts";
+import { Btn, DOWN, INK, MUTED, Panel, RED, ROW, SUB, UP, timeAgo } from "./parts";
 import { pageLabel } from "./labels";
 
 const firstName = (n) => (n || "").trim().split(/\s+/)[0] || "";
@@ -46,7 +46,7 @@ function reminderText(r) {
 
 function Row({ children, last }) {
   return (
-    <div className="mo-open" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "10px 0", borderBottom: last ? "none" : `1px solid #f3f4f6` }}>
+    <div className="mo-open" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "10px 0", borderBottom: last ? "none" : `1px solid ${ROW}` }}>
       {children}
     </div>
   );
@@ -56,7 +56,7 @@ function What({ title, line }) {
   return (
     <div style={{ minWidth: 0, flex: "1 1 260px" }}>
       <div style={{ fontSize: 13, fontWeight: 600, color: INK }}>{title}</div>
-      <div style={{ fontSize: 12, color: MUTED, marginTop: 2, lineHeight: 1.45 }}>{line}</div>
+      <div style={{ fontSize: 12, color: SUB, marginTop: 2, lineHeight: 1.45 }}>{line}</div>
     </div>
   );
 }
@@ -200,7 +200,7 @@ export default function FixList({ fixes, onOpenTab, onReload, i = 0 }) {
   const checking = photos === null;
   const n = rows.length;
   return (
-    <Panel i={i} tone={n ? DOWN : UP}
+    <Panel i={i} tone={n ? RED : "#166534"}
       title={n ? `Needs you · ${n} to look at` : "Needs you"}
       note={checking ? "Checking the Deals photos…" : n ? "Things that break quietly when nobody is watching. Each one has its fix beside it." : null}>
       {n === 0 ? (

@@ -24,7 +24,7 @@ import ShareLinks from "./ShareLinks";
 import { useOverviewData } from "./useOverviewData";
 import { PAGE_ORDER, pageLabel } from "./labels";
 import {
-  Bar, Btn, DOWN, DayLine, Delta, INK, LABEL, LINE, MOTION_CSS, MUTED, NUM, Panel, Table, Tile, chg, fmt, pct,
+  Bar, Btn, DOWN, DayLine, Delta, INK, LABEL, LINE, MOTION_CSS, MUTED, NUM, Panel, RED, ROW, Table, Tile, UP, chg, fmt, pct,
 } from "./parts";
 
 const RANGES = [7, 30, 90];
@@ -34,7 +34,7 @@ function RangePicker({ days, setDays }) {
     <div className="mo-seg" style={{ display: "inline-flex", border: `1px solid ${LINE}`, borderRadius: 8, overflow: "hidden" }}>
       {RANGES.map((d, ix) => (
         <button key={d} type="button" onClick={() => setDays(d)}
-          style={{ fontSize: 12, fontWeight: 600, padding: "6px 12px", background: "#fff", cursor: "pointer", fontFamily: "inherit", border: "none", borderLeft: ix ? `1px solid ${LINE}` : "none", color: days === d ? INK : MUTED, borderBottom: `2px solid ${days === d ? DOWN : "transparent"}` }}>
+          style={{ fontSize: 12, fontWeight: 600, padding: "6px 12px", background: "transparent", cursor: "pointer", fontFamily: "inherit", border: "none", borderLeft: ix ? `1px solid ${LINE}` : "none", color: days === d ? INK : MUTED, borderBottom: `2px solid ${days === d ? RED : "transparent"}` }}>
           {d} days
         </button>
       ))}
@@ -56,7 +56,7 @@ function Journey({ t, i }) {
     <Panel i={i} title="What visitors did" note="Each step counts visitors who did it at least once.">
       {steps.map((s, ix) => (
         <Bar key={s.label} i={ix} label={s.label} value={s.v} max={t.visitors}
-          color={ix === 4 ? DOWN : INK}
+          color={ix === 4 ? RED : undefined}
           right={<>{fmt(s.v)} <span style={{ color: MUTED }}>{ix ? pct(s.v, t.visitors) : ""}</span></>} />
       ))}
     </Panel>
@@ -154,7 +154,7 @@ function SearchPanel({ search, top, i }) {
         <div>
           <div style={{ ...LABEL, marginBottom: 6 }}>Searches that found no car</div>
           {noMatch.length === 0 ? <div style={{ fontSize: 12, color: MUTED }}>None in this period.</div>
-            : noMatch.map((r, ix) => <Bar key={r.label + ix} i={ix} label={humanLabel(r.label)} value={r.count} max={noMatch[0].count} color={DOWN} />)}
+            : noMatch.map((r, ix) => <Bar key={r.label + ix} i={ix} label={humanLabel(r.label)} value={r.count} max={noMatch[0].count} color={RED} />)}
         </div>
         <div>
           <div style={{ ...LABEL, marginBottom: 6 }}>Most opened cars · WhatsApp taps</div>
@@ -170,7 +170,7 @@ function SearchPanel({ search, top, i }) {
 function NowPanel({ stock, leads, machines, assistant, landing, days, onOpenTab, i }) {
   const fails = assistant?.by_kind ? Object.values(assistant.by_kind).reduce((a, n) => a + (Number(n) || 0), 0) : null;
   const line = (label, value, extra) => (
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: "1px solid #f3f4f6", fontSize: 13 }}>
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "7px 0", borderBottom: `1px solid ${ROW}`, fontSize: 13 }}>
       <span style={{ color: INK }}>{label}</span>
       <span style={{ display: "inline-flex", alignItems: "center", gap: 8, ...NUM }}>{value}{extra}</span>
     </div>
@@ -201,11 +201,11 @@ export default function MarketplaceOverview({ onOpenTab = () => {} }) {
   const k = useMemo(() => `${days}-${d.at?.getTime() || 0}`, [days, d.at]);
 
   return (
-    <div className="mo-wrap" style={{ background: "#fff", borderRadius: 14, padding: "18px 18px 22px", fontFamily: "inherit" }}>
+    <div className="mo-wrap" style={{ fontFamily: "inherit", colorScheme: "dark" }}>
       <style>{MOTION_CSS}</style>
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 14, paddingBottom: 12, borderBottom: `1px solid ${LINE}` }}>
         <div>
-          <div style={{ fontSize: 18, fontWeight: 700, color: INK }}>Marketplace</div>
+          <div style={{ fontSize: 26, color: INK, fontFamily: "'Bebas Neue',sans-serif", letterSpacing: "0.06em", lineHeight: 1 }}>Marketplace</div>
           <div style={{ fontSize: 12, color: MUTED, marginTop: 2 }}>Every page on drevo.my, where its visitors came from and what they did. Machines are left out.</div>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -215,7 +215,7 @@ export default function MarketplaceOverview({ onOpenTab = () => {} }) {
       </div>
 
       {d.error && (
-        <Panel tone={DOWN} title="Could not load">
+        <Panel tone={RED} title="Could not load">
           <div style={{ fontSize: 13, color: INK }}>{d.error}</div>
           <div style={{ marginTop: 8 }}><Btn onClick={reload}>Try again</Btn></div>
         </Panel>
@@ -238,9 +238,9 @@ export default function MarketplaceOverview({ onOpenTab = () => {} }) {
 
           {t && (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8 }}>
-              <Tile i={1} label={`Visitors · ${days} days`} value={t.visitors} prev={prev.visitors} />
+              <Tile i={1} label={`Visitors · ${days} days`} value={t.visitors} prev={prev.visitors} series={(ov.daily || []).map((x) => x.visitors)} />
               <Tile i={2} label="Stayed 10s or more" value={t.engaged} prev={prev.engaged} sub={pct(t.engaged, t.visitors)} />
-              <Tile i={3} label="Contacted a seller" value={t.contacted} prev={prev.contacted} sub={pct(t.contacted, t.visitors)} />
+              <Tile i={3} accent={RED} label="Contacted a seller" value={t.contacted} prev={prev.contacted} sub={pct(t.contacted, t.visitors)} series={(ov.daily || []).map((x) => x.contacted)} />
               <Tile i={4} label="Find me requests" value={t.findme} prev={prev.findme} />
             </div>
           )}
