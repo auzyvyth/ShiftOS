@@ -13,6 +13,7 @@ import FindMeLanding from './findme/FindMeLanding';
 import FindMeWizard, { readDraft, clearDraft } from './findme/FindMeWizard';
 import FindMeRequest from './findme/FindMeRequest';
 import './findme/findme.css';
+import { useMarketplaceTracking } from '../hooks/useMarketplaceTracking';
 
 // "Find me" posts (FINDME-1). A buyer posts the car they want; approved
 // dealers and agents answer "I have it", which opens a chat. /find-me is the
@@ -40,6 +41,7 @@ export default function FindMePage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const viewer = useViewer();
+  useMarketplaceTracking(); // MKT-OVERVIEW: one page view per /find-me and /find-me/:id
   const [posts, setPosts] = useState(null);     // latest open requests
   const [mine, setMine] = useState([]);         // buyer's own, any status
   const [one, setOne] = useState(undefined);    // /find-me/:id: undefined loading, null missing

@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, Navigate, useParams } from "react-router-dom";
+import { useMarketplaceTracking } from "../../hooks/useMarketplaceTracking";
+import { trackEvent } from "../../utils/analytics";
 import { Helmet } from "react-helmet";
 import {
   ChevronRight, ChevronDown, ChevronLeft, ArrowRight, Tag, BadgePercent, Zap, MapPin, Trophy,
@@ -88,6 +90,8 @@ export default function DealsPage() {
   const view = mSlug ? "model" : bSlug ? "brand" : "home";
 
   useEffect(() => { window.scrollTo(0, 0); }, [view, bSlug, mSlug]);
+  // MKT-OVERVIEW: one page view per /deals, /deals/<brand>, /deals/<brand>/<model> (Console > Marketplace > Overview).
+  useMarketplaceTracking();
 
   if (bSlug && !brand) return <Navigate to="/deals" replace />;
 
@@ -364,6 +368,17 @@ function leftLabel(until) {
   return n === 1 ? "1 day left" : `${n} days left`;
 }
 
+// MKT-OVERVIEW: what a buyer did with one offer, for Console > Marketplace > Overview.
+// "open" = opened the offer's details (card_click), "wa" = tapped WhatsApp (whatsapp_click).
+// The seller and their model card go with it, so the seller's row counts it too.
+function trackOffer(kind, d, brand, model) {
+  trackEvent(null, kind === "wa" ? "whatsapp_click" : "card_click", {
+    salesman_slug: d.slug || null,
+    car_id: d.card_id || null,
+    metadata: { source: "deals", brand, model },
+  });
+}
+
 // What the buyer reads about one advisor's offer. Shared by the card and the details pop-up.
 function useOfferFacts(d, brand, model) {
   const reply = replyTimeLabel({ median_minutes: d.reply_median_minutes, samples: d.reply_samples });
@@ -403,6 +418,7 @@ function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFul
   const openIt = (e) => {
     if (e.target.closest && e.target.closest("a, .dl-pick, .dl-vr")) return; // WhatsApp, Compare and the variant list keep their own tap
     setOpen(true);
+    trackOffer("open", d, brand, model);
   };
   return (
     <>
@@ -410,7 +426,7 @@ function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFul
         className={`dl-card dl-o${top ? " top" : ""}${picked ? " picked" : ""}`}
         role="button" tabIndex={0} aria-label={`Offer details, ${d.full_name}`}
         onClick={openIt}
-        onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); setOpen(true); } }}
+        onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); setOpen(true); trackOffer("open", d, brand, model); } }}
       >
         {top && <span className="dl-ribbon"><Trophy size={15} strokeWidth={2} /> Highest rebate</span>}
         <div className="dl-who"><WhoBlock d={d} where={where} reply={reply} />
@@ -448,7 +464,7 @@ function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFul
         {units && <OfferUrgency offer={d} today={malaysiaDate()} lang="en" showEnding={false} style={{ margin: "2px 0" }} />}
         <div className="dl-meta"><span><Clock size={15} strokeWidth={1.8} /> Offer ends {fmtDate(d.until)}</span>{left && <b>{left}</b>}</div>
         {wa && (
-          <a className={`dl-wa${first ? " solid" : ""}`} href={wa} target="_blank" rel="noopener noreferrer">
+          <a className={`dl-wa${first ? " solid" : ""}`} href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackOffer("wa", d, brand, model)}>
             <WaGlyph /> <span>WhatsApp {first1}</span> <ArrowRight size={16} />
           </a>
         )}
@@ -594,7 +610,7 @@ function CompareTable({ list, brand, model, from, onRemove }) {
 function CompareWa({ d, brand, model, solid }) {
   const { first1, wa } = useOfferFacts(d, brand, model);
   if (!wa) return <span className="dl-cmp-no">-</span>;
-  return <a className={`dl-wa dl-cmp-wa${solid ? " solid" : ""}`} href={wa} target="_blank" rel="noopener noreferrer"><WaGlyph /> <span>{first1}</span></a>;
+  return <a className={`dl-wa dl-cmp-wa${solid ? " solid" : ""}`} href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackOffer("wa", d, brand, model)}><WaGlyph /> <span>{first1}</span></a>;
 }
 
 function OfferDetails({ d, brand, model, onClose }) {
@@ -627,7 +643,7 @@ function OfferDetails({ d, brand, model, onClose }) {
         <div className="dl-det-row"><span>Offer ends</span><b>{fmtDate(d.until)}{left ? ` · ${left}` : ""}</b></div>
         <p className="dl-det-n">Offers are written by the advisor, not by Drevo. Confirm the offer in writing before you pay anything.</p>
         {wa && (
-          <a className="dl-wa solid" href={wa} target="_blank" rel="noopener noreferrer">
+          <a className="dl-wa solid" href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackOffer("wa", d, brand, model)}>
             <WaGlyph /> <span>WhatsApp {first1}</span> <ArrowRight size={16} />
           </a>
         )}
