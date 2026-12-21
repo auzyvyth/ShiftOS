@@ -230,6 +230,9 @@ export function ColourChips({ colours, picked, onPick, colourRows, th }) {
 // Owner design rules: no tint, no pill, no badge, so the colour is on the border only.
 // OFFER-UNITS (owner 2026-12-21): the box opens with the urgency line in red text ("Unit terhad: baki 3 unit · Tamat dalam
 // 4 hari", utils/offerUrgency.js), from the same get_deals row (units, units_at, until). It also shows with no rebate.
+// OFFER-FROM (owner 2026-12-21: "add 'from - seller' after the offer, that way buyers won't come in and assume every models is
+// the same, make that seller a link to their page"): "Daripada <seller>" under the offer, the name linking to /s/<slug>.
+// Name and slug come from the same get_deals row (public_seller_name, no phone).
 export function OfferPriceLine({ offer, variantId, price, th, align = "left" }) {
   const { t: tr, i18n: i } = useTranslation();
   const lang = String(i.language || "").startsWith("ms") ? "ms" : "en";
@@ -242,6 +245,12 @@ export function OfferPriceLine({ offer, variantId, price, th, align = "left" }) 
       {urgent && <p style={{ margin: words ? "0 0 4px" : 0, fontSize: 13, fontWeight: 700, color: "#dc2626", lineHeight: 1.4 }}>{urgent}</p>}
       {words && <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: th.text, fontVariantNumeric: "tabular-nums" }}>{words.rebate}</p>}
       {words?.net && <p style={{ margin: "3px 0 0", fontSize: 13.5, color: th.text, fontVariantNumeric: "tabular-nums" }}>{words.net}</p>}
+      {offer?.slug && offer?.full_name && (
+        <p style={{ margin: "4px 0 0", fontSize: 13.5, color: th.text }}>
+          {tr("newCarInfo.offerFrom")}{" "}
+          <Link to={`/s/${encodeURIComponent(offer.slug)}`} style={{ color: "#dc2626", fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 3 }}>{offer.full_name}</Link>
+        </p>
+      )}
       {words && <p style={{ margin: "4px 0 0", fontSize: 12, color: th.textMuted, lineHeight: 1.5 }}>{tr("newCarInfo.offerFine")}</p>}
     </div>
   );

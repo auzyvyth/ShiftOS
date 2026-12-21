@@ -4346,6 +4346,7 @@
     "loadingPhotos": "Sedang muat gambar..."
   },
   "newCarInfo": {
+    "offerFrom": "Daripada",
     "offerFine": "Tidak semua pembeli layak menerima rebat penuh. Sahkan harga akhir dengan penasihat.",
     "variant": "Varian",
     "new": "Baru",
@@ -7656,6 +7657,8 @@
     }
   },
   "nc": {
+    "offerFrom": "Daripada",
+    "offerOthers": "Tidak semua pembeli layak menerima rebat penuh. Tawaran penasihat lain di bawah mungkin berbeza.",
     "offerBelow": "Daripada penasihat di bawah. Tidak semua pembeli layak menerima rebat penuh.",
     "nGifts_one": "{{count}} hadiah",
     "nGifts_other": "{{count}} hadiah",

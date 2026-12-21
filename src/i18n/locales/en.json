@@ -4337,6 +4337,7 @@
     "loadingPhotos": "Loading photos..."
   },
   "newCarInfo": {
+    "offerFrom": "From",
     "offerFine": "Not every buyer gets the full rebate. Confirm the final price with the advisor.",
     "variant": "Variant",
     "new": "New",
@@ -7664,6 +7665,8 @@
     }
   },
   "nc": {
+    "offerFrom": "From",
+    "offerOthers": "Not every buyer gets the full rebate. Other advisors below may offer differently.",
     "offerBelow": "From the advisors below. Not every buyer gets the full rebate.",
     "nGifts_one": "{{count}} gift",
     "nGifts_other": "{{count}} gifts",
