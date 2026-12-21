@@ -108,16 +108,18 @@ await build('og-dealers.jpg', {
 const shotCrop = async (f, [left, top, width, height], w, r) =>
   rounded(await sharp(shot(f)).extract({ left, top, width, height }).png().toBuffer(), w, r);
 
-// Salesmen (OG-2, owner 2026-12-21: "doesn't really communicate the premium"): the two Premium pillars.
+// Salesmen (OG-2, owner 2026-12-21: "doesn't really communicate the premium"): the seller's own page and
+// the two Premium pillars. mini-page.png = Airy Motor's public page /s/airymotors in BM (owner's account, his ask);
 // loan-check-ms.png = the seller's loan check result (sample buyer "Hafiz (contoh)", from the loan check ad);
-// deal-offer.png = Airy Motor's own brand deal card, cut from /deals/hyundai/stargazer (owner's account).
+// deal-offer.png = Airy Motor's own brand deal card, cut from /deals/hyundai/stargazer.
 await build('og-salesmen-premium.jpg', {
   label: 'Drevo Premium · salesman', line1: 'Semak loan', line2: '& rebat jenama.',
-  sub: 'Tahu siapa layak loan lebih awal. Rebat anda dipaparkan di Drevo Deals.', url: 'drevo.my/for-salesmen',
+  sub: 'Page anda sendiri, semakan loan pembeli dan rebat anda di Drevo Deals.', url: 'drevo.my/for-salesmen',
 }, async () => {
-  const loan = await shotCrop('loan-check-ms.png', [0, 0, 1074, 1700], 280, 26);
-  const offer = await shotCrop('deal-offer.png', [0, 0, 474, 292], 330, 20);
-  return [{ ...loan, r: 26, left: 640, top: 40 }, { ...offer, r: 20, left: 855, top: 360 }];
+  const loan = await shotCrop('loan-check-ms.png', [0, 0, 1074, 1700], 250, 24);
+  const mini = await shotCrop('mini-page.png', [0, 0, 500, 900], 250, 24);
+  const offer = await shotCrop('deal-offer.png', [0, 0, 474, 292], 300, 18);
+  return [{ ...loan, r: 24, left: 905, top: 40 }, { ...mini, r: 24, left: 650, top: 40 }, { ...offer, r: 18, left: 870, top: 395 }];
 });
 
 // Drevo Deals: the Deals home and one brand's offers page (drevo.my at 500 px wide, 2026-12-21).
