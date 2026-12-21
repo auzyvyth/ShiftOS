@@ -11,6 +11,7 @@
     "lint": "eslint . --quiet",
     "lint:warn": "eslint .",
     "start-server": "node server/index.js",
+    "test:accountinitial": "node tests/accountInitial.test.mjs",
     "test:tour": "node tests/tourPlacement.test.mjs",
     "test:activity": "node tests/activityLadder.test.mjs",
     "test:renewplans": "node tests/renewPlans.test.mjs",
