@@ -88,6 +88,8 @@ seller's own page reads its `page_site` directly. Rebate and price-after-rebate 
 OFFER-UNITS (migration `20261224b_offer_units.sql`, applied 21 Dec 2026): an offer row may also carry `units` (1..99, the seller's own count of
 units left) and `ua` (the day she last set it); `_page_site_ok` checks the pair and `get_deals()` returns them as `units` and
 `units_at`. Buyer words: `src/utils/offerUrgency.js`. Gate `DB_OFFER_UNITS` in `src/utils/pageSite.js` is on.
+OFFER-TAGS (migration `20261224c_offer_tags.sql`, applied 21 Dec 2026): an offer row may carry `tag`, one of limited, last, rare,
+demand, yearend (`OFFER_TAGS` in `src/utils/offerUrgency.js`); `_page_site_ok` refuses any other value and `get_deals()` returns `tag`.
 
 ## 4. Leads, deals and after-sale
 

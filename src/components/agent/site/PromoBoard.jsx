@@ -102,8 +102,8 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
           const car = promoCar(p, cars);
           const photo = car?.images?.[0] || null;
           const gifts = p.gifts || [];
-          // OFFER-UNITS: the seller's units-left count, red text above the end date (utils/offerUrgency.js).
-          const units = urgencyWords(p, today, i18n.language)?.units || '';
+          // OFFER-UNITS / OFFER-TAGS: the seller's label ("Stok terhad: baki 3 unit", "Jarang ditemui"), red text above the end date.
+          const units = urgencyWords(p, today, i18n.language)?.label || '';
           return (
             <article className={`ps-promo-row gl-rim${photo ? ' has-car' : ''}`} key={`${p.model}-${i}`}
               aria-roledescription={n > 1 ? 'slide' : undefined} aria-label={n > 1 ? `${i + 1} of ${n}` : undefined}>
