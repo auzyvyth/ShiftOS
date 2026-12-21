@@ -6,6 +6,7 @@ import { priceBasis, payWarning, rm, colourSwatch } from "../../utils/newCars";
 import { colourDot } from "../../utils/modelColours";
 import { offerPrice, offerWords } from "../../utils/offerPrice";
 import { urgencyWords, urgencyLine } from "../../utils/offerUrgency";
+import OfferUrgency from "../offers/OfferUrgency";
 import { malaysiaDate } from "../../utils/myDay";
 import { useTranslation } from 'react-i18next';
 
@@ -242,7 +243,7 @@ export function OfferPriceLine({ offer, variantId, price, th, align = "left" }) 
   return (
     <div style={{ marginTop: 10, padding: "10px 12px", border: "1px solid #dc2626", borderRadius: 10, background: "transparent",
       textAlign: align, display: "inline-block", maxWidth: "100%" }}>
-      {urgent && <p style={{ margin: words ? "0 0 4px" : 0, fontSize: 13, fontWeight: 700, color: "#dc2626", lineHeight: 1.4 }}>{urgent}</p>}
+      {urgent && <OfferUrgency offer={offer} today={malaysiaDate()} lang={lang} style={{ margin: words ? "0 0 8px" : 0 }} />}
       {words && <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: th.text, fontVariantNumeric: "tabular-nums" }}>{words.rebate}</p>}
       {words?.net && <p style={{ margin: "3px 0 0", fontSize: 13.5, color: th.text, fontVariantNumeric: "tabular-nums" }}>{words.net}</p>}
       {offer?.slug && offer?.full_name && (

@@ -77,3 +77,26 @@ export function urgencyWords(offer, today, lang = 'en') {
 
 // The two parts as one line: "Stok terhad: baki 3 unit · Tamat dalam 4 hari". '' when there is nothing.
 export const urgencyLine = (w) => (w ? [w.label, w.ending].filter(Boolean).join(' · ') : '');
+
+// OFFER-LOOK (owner 2026-12-21: "make sure the status badge ... looks more exclusive and gets more urgency"): the same words
+// split into parts, so components/offers/OfferUrgency.jsx can draw the label word in capitals with its own icon, the units
+// detail beside it, and the end date apart (red when 1 day or less). Same rules as urgencyWords; null when nothing to say.
+//   { tag: 'limited'|'last'|'rare'|'demand'|'yearend'|'', word: 'Stok terhad', detail: 'baki 3 unit (dikemas kini 18 Dis)',
+//     ending: 'Tamat dalam 4 hari', daysLeft: 4 | null }
+export function urgencyParts(offer, today, lang = 'en') {
+  if (!offer || !isDate(today)) return null;
+  const ms = isMs(lang);
+  const n = unitsLeft(offer);
+  const tag = TAG_KEYS.includes(offer.tag) ? offer.tag : (n ? 'limited' : '');
+  const word = tag ? tagWord(tag, lang) : '';
+  let detail = '';
+  if (tag === 'limited' && n) {
+    detail = ms ? `baki ${n} unit` : `${n} left`;
+    const at = offer.ua || offer.units_at;
+    if (isDate(at) && days(at, today) > STALE_DAYS) detail += ms ? ` (dikemas kini ${dayMonth(at, true)})` : ` (updated ${dayMonth(at, false)})`;
+  }
+  const w = urgencyWords(offer, today, lang);
+  const daysLeft = isDate(offer.until) ? days(today, offer.until) : null;
+  const ending = w?.ending || '';
+  return word || ending ? { tag, word, detail, ending, daysLeft: ending ? daysLeft : null } : null;
+}

@@ -1,7 +1,7 @@
 // OFFER-UNITS: the urgency line on a brand deal offer ("Stok terhad: baki 3 unit · Tamat dalam 4 hari").
 // Run: npm run test:offerurgency
 import { readFileSync } from 'node:fs';
-import { unitsLeft, urgencyWords, urgencyLine, UNITS_MAX, ENDING_DAYS, OFFER_TAGS, TAG_KEYS } from '../src/utils/offerUrgency.js';
+import { unitsLeft, urgencyWords, urgencyLine, urgencyParts, UNITS_MAX, ENDING_DAYS, OFFER_TAGS, TAG_KEYS } from '../src/utils/offerUrgency.js';
 import { cleanSite, offerProblem, DB_OFFER_UNITS, DB_OFFER_TAGS } from '../src/utils/pageSite.js';
 
 let pass = 0, fail = 0;
@@ -86,6 +86,28 @@ is('SQL: get_deals stays public', /grant execute on function public\.get_deals\(
 is('SQL: keeps the 32000 page cap', /length\(p::text\) > 32000/.test(sql), true);
 is('SQL: keeps the vr check', sql.includes("(e->>'rebate')::int <> (select max("), true);
 is('SQL: no phone column', /\bphone\b\s*text/.test(sql.split('returns table')[1].split(')')[0]), false);
+
+
+// OFFER-LOOK: the parts the label component draws (word, detail, ending, daysLeft) match urgencyWords
+{
+  const p = urgencyParts({ tag: 'limited', units: 3, ua: T, until: new Date(Date.parse(`${T}T00:00:00Z`) + 4 * 86400000).toISOString().slice(0, 10) }, T, 'ms');
+  is('parts: word', p.word, 'Stok terhad');
+  is('parts: detail', p.detail, 'baki 3 unit');
+  is('parts: ending', p.ending, 'Tamat dalam 4 hari');
+  is('parts: daysLeft', p.daysLeft, 4);
+  is('parts: tag', p.tag, 'limited');
+  const far = urgencyParts({ tag: 'rare', until: '2099-01-01' }, T, 'en');
+  is('parts: far end = no ending', far.ending, '');
+  is('parts: far end = no daysLeft', far.daysLeft, null);
+  is('parts: rare word', far.word, 'Rare find');
+  is('parts: units with no tag read as limited', urgencyParts({ units: 2, ua: T, until: '2099-01-01' }, T, 'en').word, 'Limited stock');
+  is('parts: nothing = null', urgencyParts({ until: '2099-01-01' }, T, 'en'), null);
+  for (const t of TAG_KEYS) {
+    const o = { tag: t, units: 2, ua: T, until: '2099-01-01' };
+    const w = urgencyWords(o, T, 'ms'); const q = urgencyParts(o, T, 'ms');
+    is(`parts agree with words: ${t}`, [q.word, q.detail].filter(Boolean).join(': '), w.label);
+  }
+}
 
 console.log(`offerUrgency: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

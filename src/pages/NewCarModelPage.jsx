@@ -26,6 +26,7 @@ import { variantExtras } from "../utils/liveMaths";
 import { useLiveOffers } from "../hooks/useLiveOffers";
 import { offerPrice, offerWords, rebateFor } from "../utils/offerPrice";
 import { urgencyWords, urgencyLine } from "../utils/offerUrgency";
+import OfferUrgency from "../components/offers/OfferUrgency";
 import { malaysiaDate } from "../utils/myDay";
 import { calcRoadTaxEst, calcInsuranceAnnual, estAnnualFuel } from "../utils/ownership";
 import {
@@ -401,7 +402,7 @@ export default function NewCarModelPage() {
                                 <div className="ncm-off">
                                   <Gift size={16} className="ncm-off-i" aria-hidden="true" />
                                   <span className="ncm-off-t">
-                                    {urgent && <span className="ncm-off-u">{urgent}</span>}
+                                    {urgent && <OfferUrgency offer={off} today={malaysiaDate()} lang={lang} style={{ marginBottom: 4 }} />}
                                     <b>{(w || top)?.rebate || extra}</b>
                                     {w?.net && <span className="ncm-off-n">{w.net}</span>}
                                     {top && picked?.variant && <span className="ncm-off-n">{t("nc.otherVariants", { variant: picked.variant })}</span>}

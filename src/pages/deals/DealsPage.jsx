@@ -21,6 +21,7 @@ import { cdnImg, isSeeThroughPhoto } from "../../utils/img";
 import { useModalHistory } from "../../hooks/useModalHistory";
 import { malaysiaDate } from "../../utils/myDay";
 import { urgencyWords } from "../../utils/offerUrgency";
+import OfferUrgency from "../../components/offers/OfferUrgency";
 import { useDeals, dealBrands, dealModels, dealBrandCards, dealTopModels } from "./useDeals";
 
 // /deals, /deals/:brand, /deals/:brand/:model -- OFFERS-1 (IDEA-64, owner 2026-12-13), laid out
@@ -444,7 +445,7 @@ function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFul
           </div>
         )}
         {/* OFFER-TAGS: the advisor's label ("Limited stock: 3 left", "Rare find"), red text (the end date is already in the meta row below). */}
-        {units && <p className="dl-units">{units}</p>}
+        {units && <OfferUrgency offer={d} today={malaysiaDate()} lang="en" showEnding={false} style={{ margin: "2px 0" }} />}
         <div className="dl-meta"><span><Clock size={15} strokeWidth={1.8} /> Offer ends {fmtDate(d.until)}</span>{left && <b>{left}</b>}</div>
         {wa && (
           <a className={`dl-wa${first ? " solid" : ""}`} href={wa} target="_blank" rel="noopener noreferrer">
@@ -622,7 +623,7 @@ function OfferDetails({ d, brand, model, onClose }) {
           </>
         )}
         {d.other && (<><h3 className="dl-det-t">Also from the advisor</h3><p className="dl-det-o"><OfferIcon name="other" size={16} /> {d.other}</p></>)}
-        {units && <div className="dl-det-row"><span>Note</span><b className="dl-units-b">{units}</b></div>}
+        {units && <OfferUrgency offer={d} today={malaysiaDate()} lang="en" showEnding={false} style={{ margin: "6px 0 10px" }} />}
         <div className="dl-det-row"><span>Offer ends</span><b>{fmtDate(d.until)}{left ? ` · ${left}` : ""}</b></div>
         <p className="dl-det-n">Offers are written by the advisor, not by Drevo. Confirm the offer in writing before you pay anything.</p>
         {wa && (
