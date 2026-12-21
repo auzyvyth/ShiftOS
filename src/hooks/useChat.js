@@ -6,6 +6,7 @@ import { isRealBuyer } from '../lib/buyerAuth';
 import { isSubdomain } from './useTenant';
 import { liveChannel } from "../lib/liveChannel";
 import { getRef } from '../utils/refTracking';
+import { trackEvent } from '../utils/analytics';
 
 // In-app buyer <-> seller chat.
 //
@@ -287,6 +288,8 @@ export function useBuyerThread(listingId, { autoStart = false, active = true } =
       }
       if (rpcErr) { console.error('start_chat_thread:', rpcErr); return null; }
       setThreadId(id);
+      // MKT-OVERVIEW: a buyer started (or reopened) a chat about this car, counted as "contacted".
+      trackEvent(null, 'enquiry', { car_id: listingId, metadata: { source: 'chat' } });
       return id;
     } finally {
       setStarting(false);
