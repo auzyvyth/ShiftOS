@@ -3075,10 +3075,11 @@
     "yours": "Your brand",
     "otherBrand": "Other brand",
     "otherBrandHint": "A brand not listed above. You type the model, variant and price yourself.",
-    "switchBody": "Your account sells new {{saved}}. One brand per account for now: switching to {{to}} lists you as a {{to}} advisor, not {{saved}}. Your {{saved}} cards stay up.",
-    "switchBtn": "Switch to {{to}}",
     "saving": "Saving...",
-    "saveErr": "Couldn't save the brand. Try again."
+    "saveErr": "Couldn't save the brand. Try again.",
+    "tooMany": "You already sell {{max}} brands, the most allowed. Take one off in Settings, New cars, before adding another.",
+    "addBody": "Add {{to}} to your brands? Your name will show on every new {{to}} page. Your current brands ({{mine}}) stay.",
+    "addBtn": "Add {{to}}"
   },
   "premiumLapse": {
     "paidUntil": "Premium paid until {{date}}.",
@@ -3640,7 +3641,13 @@
     "notSetForYourArea": "Not set for your area",
     "putN": "Put {{count}} on my page",
     "loadingPrices": "Loading {{brand}} prices...",
-    "addingPriceList": "We're adding the {{brand}} price list. Your models appear here as soon as it's in."
+    "addingPriceList": "We're adding the {{brand}} price list. Your models appear here as soon as it's in.",
+    "brandsYouSell": "Brands you sell (up to {{max}})",
+    "brandsHint": "Your name shows on every new-car page of each brand you pick.",
+    "showModelsFor": "Show models and prices for",
+    "keepOneBrand": "Keep at least one brand. Pick another brand first, then take this one off.",
+    "maxBrands": "The most is {{max}} brands. Take one off first.",
+    "brandSaveErr": "Couldn't save the brand. Please try again."
   },
   "pending": {
     "freeTrialEnded": "Free Trial Ended",
@@ -5792,7 +5799,9 @@
     "waLabel": "WhatsApp / mobile number",
     "waSub": "Buyers tap a WhatsApp button to reach you. Your number is not printed on the page.",
     "welcomeBack": "Welcome back",
-    "whichBrand": "Which brand do you sell?"
+    "whichBrand": "Which brand do you sell?",
+    "brandMany": "You can pick up to {{max}} brands. Your name shows on every new-car page of the brands you pick.",
+    "maxBrands": "The most is {{max}} brands."
   },
   "formErrors": {
     "fillIn": "Fill in {{field}}.",

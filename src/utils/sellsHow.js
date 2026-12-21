@@ -21,13 +21,19 @@ export const sellsFromDb = (type, brand) =>
     : type === 'new_car' ? ['new_car']
     : brand ? ['broker', 'new_car'] : ['broker'];
 
-export const sellsToDb = (sells, brand) => {
+// `brands` is one brand or a list (MULTI-BRAND, owner 2026-12-21: up to 4). new_car_brand gets
+// the first (the main brand). new_car_brands is sent only for 2 or more, so a one-brand signup
+// still saves before migration 20261227a runs; after it, the database fills the list itself.
+export const sellsToDb = (sells, brands) => {
   if (sells.includes('private')) return { seller_type: 'private', new_car_brand: null };
   const isNew = sells.includes('new_car');
-  return {
+  const list = (Array.isArray(brands) ? brands : [brands]).filter(Boolean);
+  const out = {
     seller_type: sells.includes('broker') ? 'broker' : 'new_car',
-    new_car_brand: isNew ? brand : null,
+    new_car_brand: isNew ? list[0] || null : null,
   };
+  if (isNew && list.length > 1) out.new_car_brands = list;
+  return out;
 };
 
 export const toggleSells = (sells, key) => {

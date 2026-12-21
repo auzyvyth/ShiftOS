@@ -8,6 +8,25 @@
 
 export const NEW_CAR_BRANDS = ["Proton", "Perodua", "Toyota", "BYD", "Honda", "Jaecoo", "Hyundai", "Jetour"];
 
+// MULTI-BRAND (owner, 2026-12-21): a seller sells up to MAX_SELLER_BRANDS of these brands
+// (profiles.new_car_brands, migration 20261227a) and shows on every new-car page of each.
+// profiles.new_car_brand stays the MAIN brand = the first of the list (the database keeps the
+// two in step). Before that migration runs a profile has no list: the main brand alone counts.
+// Read in components through hooks/useSellerBrands.js. Tests: npm run test:sellerbrands.
+export const MAX_SELLER_BRANDS = 4;
+
+export function sellerBrands(profile) {
+  const list = Array.isArray(profile?.new_car_brands) ? profile.new_car_brands.filter(Boolean) : [];
+  if (list.length) return [...new Set(list)];
+  return profile?.new_car_brand ? [profile.new_car_brand] : [];
+}
+
+// Arguments for the new_car_add_cards RPC. p_brand is sent only for a brand that is not the
+// main one, so the call still works before the migration (the old function takes p_models only).
+export function addCardsArgs(models, brand, profile) {
+  return brand && brand !== profile?.new_car_brand ? { p_models: models, p_brand: brand } : { p_models: models };
+}
+
 export const PRICE_ZONES = [
   { key: "peninsular",    col: "price_peninsular",    label: "Peninsular" },
   { key: "sabah_sarawak", col: "price_sabah_sarawak", label: "Sabah / Sarawak" },

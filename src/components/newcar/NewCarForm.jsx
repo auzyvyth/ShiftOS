@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, Info } from "lucide-react";
 import { supabase } from "../../supabaseClient";
 import { getDealerIdFromProfile } from "../../hooks/useProfile";
-import { groupByModel, rm, priceBasis } from "../../utils/newCars";
+import { groupByModel, rm, priceBasis, addCardsArgs } from "../../utils/newCars";
 import { useTranslation } from 'react-i18next';
 import ModelYearPick from "./ModelYearPick";
 
@@ -52,10 +52,12 @@ function saveError(e) {
   return hit ? { key: hit[1], info: !!hit[2] } : { key: "generic", info: false };
 }
 
-export default function NewCarForm({ profile, listing, onCreate, onUpdate, onUseUsedForm, onOpenNewCars, dark = false }) {
+export default function NewCarForm({ profile, brand: brandProp, listing, onCreate, onUpdate, onUseUsedForm, onOpenNewCars, dark = false }) {
   const { t } = useTranslation();
   const th = dark ? themes.dark : themes.light;
-  const brand = profile?.new_car_brand || "";
+  // MULTI-BRAND: CarKindChooser passes the brand picked for this card (any of the seller's
+  // brands); without it the main brand, as before.
+  const brand = brandProp || profile?.new_car_brand || "";
   const editing = !!listing;
   const [rows, setRows] = useState(null);
   const [taken, setTaken] = useState(new Set());
@@ -139,7 +141,7 @@ export default function NewCarForm({ profile, listing, onCreate, onUpdate, onUse
       if (!editing) {
         // new_car_add_cards is the only thing allowed to mark a card as stock-photo
         // (it follows later console photo changes). It makes the card; we add the words.
-        const { data: res, error: re } = await supabase.rpc("new_car_add_cards", { p_models: [model] });
+        const { data: res, error: re } = await supabase.rpc("new_car_add_cards", addCardsArgs([model], brand, profile));
         if (re) throw re;
         const result = res?.[0]?.result;
         if (result === "no_price_for_area") throw new Error("new_car_no_price_for_zone");

@@ -3084,10 +3084,11 @@
     "yours": "Jenama anda",
     "otherBrand": "Jenama lain",
     "otherBrandHint": "Jenama yang tiada di atas. Anda isi model, varian dan harga sendiri.",
-    "switchBody": "Akaun anda menjual {{saved}} baharu. Satu jenama setiap akaun buat masa ini: tukar ke {{to}} bermakna anda disenaraikan sebagai penasihat {{to}}, bukan {{saved}}. Kad {{saved}} anda kekal.",
-    "switchBtn": "Tukar ke {{to}}",
     "saving": "Menyimpan...",
-    "saveErr": "Jenama tidak dapat disimpan. Cuba lagi."
+    "saveErr": "Jenama tidak dapat disimpan. Cuba lagi.",
+    "tooMany": "Anda sudah menjual {{max}} jenama, iaitu had maksimum. Buang satu jenama di Tetapan, Kereta baharu, sebelum menambah jenama lain.",
+    "addBody": "Tambah {{to}} kepada jenama anda? Nama anda akan dipaparkan pada setiap halaman kereta baharu {{to}}. Jenama sedia ada anda ({{mine}}) kekal.",
+    "addBtn": "Tambah {{to}}"
   },
   "premiumLapse": {
     "paidUntil": "Premium dibayar sehingga {{date}}.",
@@ -3649,7 +3650,13 @@
     "notSetForYourArea": "Belum ditetapkan untuk kawasan anda",
     "putN": "Letak {{count}} pada page saya",
     "loadingPrices": "Memuatkan harga {{brand}}...",
-    "addingPriceList": "Kami sedang menambah senarai harga {{brand}}. Model anda akan muncul di sini sebaik ia masuk."
+    "addingPriceList": "Kami sedang menambah senarai harga {{brand}}. Model anda akan muncul di sini sebaik ia masuk.",
+    "brandsYouSell": "Jenama yang anda jual (sehingga {{max}})",
+    "brandsHint": "Nama anda dipaparkan pada setiap halaman kereta baharu bagi setiap jenama yang anda pilih.",
+    "showModelsFor": "Tunjukkan model dan harga untuk",
+    "keepOneBrand": "Sekurang-kurangnya satu jenama perlu kekal. Pilih jenama lain dahulu sebelum membuang jenama ini.",
+    "maxBrands": "Had maksimum ialah {{max}} jenama. Buang satu jenama dahulu.",
+    "brandSaveErr": "Jenama tidak dapat disimpan. Sila cuba lagi."
   },
   "pending": {
     "freeTrialEnded": "Percubaan Percuma Tamat",
@@ -5801,7 +5808,9 @@
     "waLabel": "Nombor WhatsApp / telefon",
     "waSub": "Pembeli tekan butang WhatsApp untuk hubungi anda. Nombor anda tidak dicetak di page.",
     "welcomeBack": "Selamat kembali",
-    "whichBrand": "Jenama apa yang anda jual?"
+    "whichBrand": "Jenama apa yang anda jual?",
+    "brandMany": "Anda boleh memilih sehingga {{max}} jenama. Nama anda dipaparkan pada setiap halaman kereta baharu bagi jenama yang dipilih.",
+    "maxBrands": "Had maksimum ialah {{max}} jenama."
   },
   "formErrors": {
     "fillIn": "Isi {{field}}.",
