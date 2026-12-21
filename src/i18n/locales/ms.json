@@ -7465,6 +7465,18 @@
     "nudgeCta": "Tambah tawaran",
     "nudgeLater": "Bukan sekarang"
   },
+  "rebateCheck": {
+    "title": "Semak semula jumlah rebat ini",
+    "body": "Rebat ini melebihi RM10,000. Pastikan jumlahnya betul sebelum pembeli melihatnya.",
+    "rebate": "Rebat",
+    "priceLowest": "Harga rasmi terendah",
+    "price": "Harga rasmi",
+    "after": "Harga selepas rebat",
+    "share": "Rebat ini kira-kira {{pct}}% daripada harga rasmi.",
+    "noPrice": "Harga rasmi model ini belum dapat dibaca. Pastikan jumlah rebat ini betul.",
+    "edit": "Ubah",
+    "confirm": "Sahkan"
+  },
   "ap": {
     "tryAgain": "Cuba lagi",
     "browseAll": "Layari semua kereta",

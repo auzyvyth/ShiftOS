@@ -14,6 +14,8 @@
 // OFFER-TAGS (owner 2026-12-21, "Build the five labels"): above the units box, ONE optional label from OFFER_TAGS (Stok terhad,
 // Unit terakhir, Jarang ditemui, Permintaan tinggi, Tawaran hujung tahun) as plain rows with a tick (no pill shapes). The units
 // box shows under "Stok terhad" only. Needs DB_OFFER_TAGS (migration 20261224c); with it closed only the units box shows.
+// REBATE-CONFIRM (owner 2026-12-21): a rebate above RM10,000 (same for all, or any one variant) stops at RebateConfirm.jsx
+// before `write` runs. The rows come from utils/rebateCheck.js against the variants read below; Sahkan saves, Ubah goes back.
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Eye, Check } from 'lucide-react';
@@ -26,6 +28,8 @@ import { GIFTS, giftLabel, OfferIcon } from './offerIcons';
 import { cleanSite, offerProblem, findOffer, siteErrorText, myToday, hasVr, PROMO_MAX, PROMO_DAYS_MAX, REBATE_MAX, TEXT_MAX, VR_MAX, DB_VARIANT_REBATES, DB_OFFER_UNITS, DB_OFFER_TAGS } from '../../utils/pageSite';
 import { UNITS_MAX, OFFER_TAGS, urgencyWords, urgencyLine } from '../../utils/offerUrgency';
 import { useNewCarInfos } from '../newcar/NewCarListingInfo';
+import { bigRebates } from '../../utils/rebateCheck';
+import RebateConfirm from './RebateConfirm';
 import { premiumDark as P } from '../../theme/tokens';
 
 const rm = (n) => `RM ${Math.round(n).toLocaleString('en-MY')}`;
@@ -51,6 +55,7 @@ export default function OfferSheet({ car, userId, onClose }) {
   const [existing, setExisting] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [confirm, setConfirm] = useState(null); // REBATE-CONFIRM rows while the "Semak semula" step is open
   const lang = i18n.language === 'ms' ? 'ms' : 'en';
   // The model's variants priced for the seller's zone, cheapest first (same read as the Live presenter).
   const infos = useNewCarInfos(DB_VARIANT_REBATES || hasVr(existing) ? [car.id] : []);
@@ -123,10 +128,19 @@ export default function OfferSheet({ car, userId, onClose }) {
     } finally { setBusy(false); }
   };
 
-  const save = async () => {
+  // `checked` = the seller pressed Sahkan on the REBATE-CONFIRM step, so a big rebate goes through this time.
+  const save = async (checked = false) => {
     const r = form.same ? { rebate: form.rebate, vr: null } : split();
     const p = offerProblem({ ...form, rebate: r.rebate, vr: r.vr || undefined }, today);
     if (p) { const k = problemKey(p); setErr(k ? t(k, { max: REBATE_MAX.toLocaleString('en-MY'), days: PROMO_DAYS_MAX }) : p); return; }
+    if (!checked) {
+      const big = bigRebates({ rebate: r.rebate, vr: r.vr }, variants);
+      if (big.length) {
+        const name = [car.brand, car.model].filter(Boolean).join(' ');
+        setConfirm(big.map((b) => ({ ...b, name: b.label ? `${name}, ${b.label}` : name })));
+        return;
+      }
+    }
     // `vr` is always written (undefined = none), so the old row's map never rides along on a same-for-all save.
     // OFFER-UNITS: `ua` (the day the count was set) moves to today only when the number changes, so the buyer's
     // "dikemas kini <day>" stays true. With the gate closed, units and ua are left as they were (cleanSite drops them).
@@ -282,7 +296,7 @@ export default function OfferSheet({ car, userId, onClose }) {
             )}
             <p role="status" style={{ margin: 0, minHeight: 18, fontSize: 12.5, fontWeight: 600, color: P.accentText }}>{err}</p>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button type="button" onClick={save} disabled={busy} style={{ flex: 1, minHeight: 46, borderRadius: P.radius.pill, border: 'none', background: P.accent, color: P.onAccent, fontSize: 14, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit' }}>
+              <button type="button" onClick={() => save()} disabled={busy} style={{ flex: 1, minHeight: 46, borderRadius: P.radius.pill, border: 'none', background: P.accent, color: P.onAccent, fontSize: 14, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit' }}>
                 {busy ? t('offers.saving') : t('offers.save')}
               </button>
               {existing && (
@@ -293,6 +307,10 @@ export default function OfferSheet({ car, userId, onClose }) {
             </div>
             <p style={{ margin: 0, fontSize: 11.5, color: P.textMuted }}>{t('offers.fine')}</p>
           </div>
+        )}
+        {confirm && (
+          <RebateConfirm rows={confirm} busy={busy} onEdit={() => setConfirm(null)}
+            onConfirm={async () => { await save(true); setConfirm(null); }} />
         )}
       </div>
     </div>,
