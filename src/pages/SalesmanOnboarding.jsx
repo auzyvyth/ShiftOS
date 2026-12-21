@@ -17,7 +17,7 @@ import { emailActionGate, EMAIL_ACTIONS } from '../utils/authThrottle';
 import { advanceOnEnter } from '../utils/onboardingKeys';
 import { PLAN_CONFIG } from '../utils/planConfig';
 import { SALESMAN_PREMIUM_FEATURES } from '../utils/plans';
-import { isInAppBrowser, GOOGLE_IN_APP_MESSAGE } from '../utils/installPrompt';
+import { isGoogleBlockedBrowser, GOOGLE_IN_APP_MESSAGE } from '../utils/installPrompt';
 import PhoneInput from '../components/ui/PhoneInput';
 import { toPlus60, isValidMyPhone } from '../lib/phone';
 import AvatarCropper from '../components/premium/AvatarCropper';
@@ -369,7 +369,7 @@ export default function SalesmanOnboarding() {
   };
 
   const signInWithGoogle = async () => {
-    if (isInAppBrowser()) { setErr(GOOGLE_IN_APP_MESSAGE); return; }
+    if (isGoogleBlockedBrowser()) { setErr(GOOGLE_IN_APP_MESSAGE); return; }
     sessionStorage.setItem('ob_plan_slug', tier);
     sessionStorage.setItem('ob_account_type', 'salesman');
     sessionStorage.setItem('ob_agreed', '1');

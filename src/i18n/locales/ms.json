@@ -4546,7 +4546,7 @@
     "turnOnAlerts": "Hidupkan makluman",
     "youAreInside": "Anda berada dalam pelayar terbina dalam",
     "anApp": "sebuah app",
-    "sBuiltInBrowserAnd": ", dan makluman tak boleh berfungsi di sini. Buka akaun anda dalam",
+    "sBuiltInBrowserAnd": ", dan makluman tidak boleh berfungsi di sini. Buka akaun anda dalam",
     "safari": "Safari",
     "chrome": "Chrome",
     "andSignInWithThe": "dan log masuk dengan e-mel yang sama.",
@@ -4582,7 +4582,8 @@
     "continueWeWillEmailYou": "Teruskan, kami akan e-mel anda",
     "close": "Tutup",
     "lastStep": "Langkah terakhir",
-    "title": "HIDUPKAN MAKLUMAN PEMBELI"
+    "title": "HIDUPKAN MAKLUMAN PEMBELI",
+    "theSquareWithTheArrowChrome": "(petak dengan anak panah) pada bar alamat Chrome di bahagian atas."
   },
   "chatPhotos": {
     "leadTitle": "Gambar dalam chat",
@@ -8231,5 +8232,18 @@
       "usedUp": "Anda telah menggunakan {{limit}} sebut harga percuma bulan ini. Premium tiada had bulanan.",
       "cta": "Hantar sebut harga"
     }
+  },
+  "installCard": {
+    "titleNative": "Pasang DrevoOS",
+    "titleIos": "Tambah DrevoOS ke Skrin Utama",
+    "stepsSafari": "Tekan butang Kongsi dalam Safari, kemudian pilih",
+    "stepsChrome": "Tekan butang Kongsi pada bar alamat Chrome di bahagian atas, kemudian pilih",
+    "addToHomeScreen": "Tambah ke Skrin Utama",
+    "appNative": "Buka dalam skrin penuh daripada Skrin Utama anda, tanpa bar pelayar.",
+    "appIos": "Pada iPhone, makluman pembeli hanya sampai kepada app di Skrin Utama anda.",
+    "buyerNative": "Simpan kereta, sambung dari tempat anda berhenti, dan terima makluman sebaik sahaja penjual membalas.",
+    "buyerIos": "Ini satu-satunya cara iPhone boleh memaklumkan anda apabila penjual membalas.",
+    "install": "Pasang",
+    "dismiss": "Tutup"
   }
 }
