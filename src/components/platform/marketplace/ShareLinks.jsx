@@ -10,7 +10,7 @@
 import React, { useMemo, useState } from "react";
 import { SITE_URL } from "../../../config/site";
 import { cleanShareTag } from "../../../utils/refTracking";
-import { Btn, INK, LABEL, LINE, MUTED, Panel, Table, fmt, timeAgo } from "./parts";
+import { Btn, FIELD, INK, LABEL, LINE, MUTED, Panel, Table, fmt, timeAgo } from "./parts";
 import { SHARE_PAGES, SHARE_TARGETS } from "./labels";
 
 const SAVED_KEY = "mo_share_links_v1";
@@ -30,7 +30,7 @@ function suggestTag(path, src) {
   return cleanShareTag(`${last}-${src}-${d.getDate()}${d.toLocaleString("en", { month: "short" }).toLowerCase()}`);
 }
 
-const input = { width: "100%", boxSizing: "border-box", fontSize: 13, color: INK, background: "#fff", border: `1px solid ${LINE}`, borderRadius: 7, padding: "7px 9px", fontFamily: "inherit", outline: "none" };
+const input = { width: "100%", boxSizing: "border-box", fontSize: 13, color: INK, background: FIELD, border: `1px solid ${LINE}`, borderRadius: 7, padding: "7px 9px", fontFamily: "inherit", outline: "none" };
 
 export default function ShareLinks({ tags = [], paths = [], notLive, i = 0 }) {
   const [path, setPath] = useState("/deals");
@@ -72,7 +72,7 @@ export default function ShareLinks({ tags = [], paths = [], notLive, i = 0 }) {
           <div className="mo-seg" style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 6 }}>
             {SHARE_PAGES.map((x) => (
               <button key={x.path} type="button" onClick={() => setPath(x.path)}
-                style={{ fontSize: 11, padding: "3px 7px", borderRadius: 6, background: "#fff", cursor: "pointer", fontFamily: "inherit", border: `1px solid ${p === x.path ? INK : LINE}`, color: p === x.path ? INK : MUTED }}>
+                style={{ fontSize: 11, padding: "3px 7px", borderRadius: 6, background: "transparent", cursor: "pointer", fontFamily: "inherit", border: `1px solid ${p === x.path ? INK : LINE}`, color: p === x.path ? INK : MUTED }}>
                 {x.label}
               </button>
             ))}
