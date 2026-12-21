@@ -668,7 +668,7 @@ export default function SalesmanOnboarding() {
     setUserId(null);
     setUserEmail('');
     setSlugEdited(false); setSlugCheckedFor('');
-    setForm({ email: '', password: '', confirmPassword: '', fullName: '', icNumber: '', phone: '+60', brand: '', slug: '', state: '', city: '', sells: ['broker'], newCarBrand: '', newCarBrands: [], newCarModels: [] });
+    setForm({ email: '', password: '', confirmPassword: '', fullName: '', icNumber: '', phone: '+60', brand: '', slug: '', state: '', city: '', sells: ['broker'], newCarBrand: '', newCarModels: [] });
     setStep(0);
   };
 
