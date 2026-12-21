@@ -143,7 +143,18 @@ export default function LoanCheckLinkPage() {
 
   // After sending (or on a finished link): reply to the seller while still keen.
   // Through /api/wa by the seller's page name: the number never reaches this page.
+  // CHAT-FIXES (2026-12-21): opened from a Drevo chat card (?dari=chat), the last screen takes the buyer back to
+  // that chat instead of out to WhatsApp; the chat card then shows "Semakan selesai" (useChatFlows re-reads on return).
+  const fromChat = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("dari") === "chat";
   const waBtn = () => {
+    if (fromChat) {
+      return (
+        <button type="button" onClick={() => (window.history.length > 1 ? window.history.back() : window.location.assign("/"))}
+          style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", marginTop: 22, minHeight: 52, padding: "12px 22px", borderRadius: 12, border: `1.5px solid ${C.red}`, background: "#fff", color: C.red, fontSize: 16, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+          {t.backToChat}
+        </button>
+      );
+    }
     const sl = info?.seller;
     const href = sl?.slug && sl?.has_whatsapp ? sellerWaUrl({ slug: sl.slug, text: t.waText }) : null;
     if (!href) return null;

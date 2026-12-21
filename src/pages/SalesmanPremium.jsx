@@ -1,3 +1,15 @@
+/*
+ * SalesmanPremium.jsx — the paid seller panel (route /salesman-premium/:tab), also used by salesmen
+ * linked to a dealer. Tabs live partly here and partly in src/pages/salesmanPremium/ (Listings, Quote,
+ * Analytics, Sold customers) and src/components/premium/, src/components/salesman/.
+ * Reads/writes: leads, lead_activities, appointments, car_listings, salesman_listings, loan_checks,
+ *   loan_applications, customers, deal_products, dealer_products, salesman_notifications, profiles.
+ * DB functions: update_listing_status, close_deal_at_price, set_my_pinned_listings, redeem_invite /
+ *   use_dealer_invite, get_salesman_analytics and other get_salesman_* stats, AI quota.
+ * Server: /api/booking; edge functions ai-proxy, send-telegram, delete-account.
+ * Renders CarForm (listing form) and TikTokStudioV3 (posters). Plan rules: src/utils/plans.js.
+ * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
+ */
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, Suspense } from "react";
 import { useVariantNames } from "../hooks/useVariantNames";
 import LocationGate, { needsLocation } from "../components/onboarding/LocationGate";
@@ -54,6 +66,8 @@ import PremiumLookNews from "../components/news/PremiumLookNews";
 import { seedBrandCards } from "../utils/seedBrandCards";
 import MotionPosterNews from "../components/news/MotionPosterNews";
 import LoanCheckNews from "../components/news/LoanCheckNews";
+import ProfileFieldsAsk from "../components/news/ProfileFieldsAsk"; // PROFILE-ASK: missing fields, after 2 min on the Dashboard
+import { markPopupShown } from "../components/news/visitPopups";
 import FirstLoginWelcome from "../components/onboarding/FirstLoginWelcome";
 import { expiredPractice, practiceStageAfterSend } from "../utils/loanCheckNews";
 import MotionPosterGuide from "../components/news/MotionPosterGuide";
@@ -179,6 +193,9 @@ import LeadNextStep from "../components/crm/LeadNextStep";
 import { viewingFor, fmtDay, fmtDayYear, fmtTime } from "../utils/leadDates";
 import { buildThisWeek, waLink as weekWaLink } from "../utils/thisWeek";
 import AssistantPeek from "../components/assistant/AssistantPeek";
+import { useFindMeMatches } from "../components/findme/FindMeMatchesCard";
+import FindMeActive from "../components/findme/FindMeActive";
+import { useFindMeActive } from "../hooks/useFindMeActive";
 import { buildAssistantCards, hasQuietDot, readStore as readAssistantStore, writeStore as writeAssistantStore, quietCar, unquietCar, addDone } from "../components/assistant/assistantRules";
 import { copyFor as assistantCopyFor, carName as assistantCarName } from "../components/assistant/assistantCopy";
 import NotificationPanel from "../components/notifications/NotificationPanel";
@@ -262,6 +279,7 @@ import {
 import ProfileLoadError from "../components/ProfileLoadError";
 import AppLoader from "../components/AppLoader";
 import { isAuthRejected, recoverRejectedSession } from "../utils/sessionRecovery";
+import LeadFindMePin from "../components/chat/LeadFindMePin";
 
 // Cache namespace for this panel (keys look like `sp_leads_<uid>`).
 const PANEL_CACHE_KEY = "sp";
@@ -458,6 +476,10 @@ export default function SalesmanPremium() {
  // car gets a second thread that dedups onto the same lead. These rows arrive
  // ordered by last_message_at desc, so the first one seen is the live one.
  chatThreads.forEach((th) => { if (th.lead_id && !threadByLead.has(th.lead_id)) threadByLead.set(th.lead_id, th); });
+ // FINDME-8: leads whose buyer's Find me request is still open get the active icon on their
+ // Enquiries card (renderLeadCard). Rule in RPC find_me_my_threads (src/hooks/useFindMeActive.js);
+ // re-read when the number of chats changes, since a Find me lead starts with a chat.
+ const findMeActive = useFindMeActive(!!userId, chatThreads.length);
  const [chatSheet, setChatSheet] = useState(null);
  const [studioCar, setStudioCar] = useState(null); // DrevoOS Studio target listing
  const [shareTourCar, setShareTourCar] = useState(null); // COACH-1 share tour target
@@ -833,6 +855,11 @@ export default function SalesmanPremium() {
  const [renewOpen, setRenewOpen] = useState(false);
  const [renewShown, setRenewShown] = useState(false);
  useEffect(() => { if (renewOpen) setRenewShown(true); }, [renewOpen]);
+ // PROFILE-ASK (owner, 2026-12-20): the missing fields pop-up (ProfileFieldsAsk, 2 minutes on the Dashboard).
+ // Once it has shown, every other pop-up waits for the next visit ("never two pop-ups in one visit").
+ const [fieldsAskOpen, setFieldsAskOpen] = useState(false);
+ const [fieldsAskShown, setFieldsAskShown] = useState(false);
+ useEffect(() => { if (fieldsAskOpen) setFieldsAskShown(true); }, [fieldsAskOpen]);
  // NEWS-4: the Loan check link pop-up + walkthrough, and its practice lead.
  const [loanNewsOpen, setLoanNewsOpen] = useState(false);
  const [practiceLeadId, setPracticeLeadId] = useState(null);
@@ -977,6 +1004,9 @@ export default function SalesmanPremium() {
  const [assistantOpen, setAssistantOpen] = useState(false);
  const [assistantStore, setAssistantStore] = useState({ quiet: {}, done: [] });
  useEffect(() => { if (profile?.id) setAssistantStore(readAssistantStore(profile.id)); }, [profile?.id]);
+ // FINDME-8: buyers' open Find me requests, the Assistant's first section (they left the dashboard).
+ // Same gate as showAssistant below; one RPC (find_me_my_matches) per visit.
+ const findMeRows = useFindMeMatches(isPremium && !isLinked);
  // The list defaults to Available, so a rejected car looked like it had
  // vanished. While a rejection is unread, open Listings on Rejected instead
  // (once per session — after that the seller's own tab choice wins).
@@ -2598,6 +2628,10 @@ export default function SalesmanPremium() {
  case "expiry_reminder":
  navigate(`/salesman-premium/customers?c=${n.ref_id}`);
  break;
+ // FINDME-2: a buyer posted a car this seller matches. ref_id = the post.
+ case "find_me_post":
+ if (n.ref_id) navigate(`/find-me/${n.ref_id}`);
+ break;
  default:
  break;
  }
@@ -3414,7 +3448,7 @@ export default function SalesmanPremium() {
  // bookings belong to the dealer). Rules: src/components/assistant/assistantRules.js.
  const showAssistant = isPremium && !isLinked;
  const assistantCards = showAssistant
- ? buildAssistantCards({ appointments, notifications, silentPick, store: assistantStore, leadsToChase: leadsNeedingFollowUp })
+ ? buildAssistantCards({ appointments, notifications, silentPick, store: assistantStore, leadsToChase: leadsNeedingFollowUp, findMe: findMeRows })
  : null;
  const saveAssistantStore = (next) => { setAssistantStore(next); writeAssistantStore(profile?.id, next); };
  const assistantAction = async (card, key) => {
@@ -3817,9 +3851,13 @@ export default function SalesmanPremium() {
  </div>
  <div style={{ flex: 1, minWidth: 0 }}>
  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+ <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
  <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
  {lead.buyer_name || "—"}
  </p>
+ {/* FINDME-8: this buyer's Find me request is still open. An icon, never a pill. */}
+ {findMeActive.leadIds.has(lead.id) && <FindMeActive color={PD.up} />}
+ </div>
  <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
  {practiceIds.has(lead.id) && (
  <span title={t("salesmanPremium.leads.practiceTitle")} style={{ ...pill, color: PD.accentText }}>{t("salesmanPremium.leads.practiceBadge")}</span>
@@ -4742,6 +4780,8 @@ export default function SalesmanPremium() {
  </div>
  );
  })()}
+ {/* CHAT-CRM: the buyer's Find me answers (budget, cash or loan, trade-in, when). */}
+ {plThread && <LeadFindMePin threadId={plThread.id} theme="premium" />}
  <div style={{ display: "flex", flexDirection: "column", gap: 1, borderRadius: PD.radius.row, overflow: "hidden" }}>
  {/* Phone. Always present, because the row that matters most is the EMPTY
      one: a chat lead arrives with no number. */}
@@ -7156,7 +7196,7 @@ export default function SalesmanPremium() {
  // moment the screen is clear and never "uses up" its one showing behind a pop-up.
  const introBlocked = anyOverlayOpen || !!(showAddForm || editListing || posterCar || studioCar || motionCar || shareTourCar || selectedCar || wonPrompt);
  // A news pop-up on screen holds every intro back too (they queue, never stack).
-  const newsOpen = lookNewsOpen || posterNewsOpen || loanNewsOpen || offerWizOpen;
+  const newsOpen = lookNewsOpen || posterNewsOpen || loanNewsOpen || offerWizOpen || fieldsAskOpen;
  // Dashboard only: loan check or brand deals is about to open (the Assistant intro waits for them).
   // Loan check opens only once the welcome tour is done: before that it holds nothing back.
  const loanFirst = loanNewsPending && !!profile?.onboarding_tour_done;
@@ -7409,6 +7449,11 @@ export default function SalesmanPremium() {
  // from before this shipped is not congratulated months late. "Show me"
  // opens Sold, where the Sold intro (held until now) plays.
  const [firstSale, setFirstSale] = useState(null);
+ // One pop-up per visit (PROFILE-ASK): any pop-up of this panel that opens tells visitPopups.js, so the
+ // missing fields pop-up (and only it reads this) leaves the rest of the visit alone.
+ useEffect(() => {
+  if (lookNewsOpen || posterNewsOpen || loanNewsOpen || offerWizOpen || renewOpen || firstWelcome || firstSale) markPopupShown();
+ }, [lookNewsOpen, posterNewsOpen, loanNewsOpen, offerWizOpen, renewOpen, firstWelcome, firstSale]);
  useModalHistory(!!firstSale, () => closeFirstSale(false));
  useEffect(() => {
  if (loading || !userId || !profile || firstSale || tourStep !== null || wonPrompt || anyOverlayOpen) return;
@@ -8166,7 +8211,7 @@ export default function SalesmanPremium() {
      until tomorrow (owner: "make it not annoying"). */}
  {activeTab === "dashboard" && !isLinked && <PremiumDueBanner profile={profile} listings={myListings}
   onPendingChange={setRenewPending} onSheetChange={setRenewOpen}
-  blocked={tourStep !== null || introBlocked || loanNewsOpen || offerWizOpen || lookNewsOpen || posterNewsOpen || !!firstSale} />}
+  blocked={tourStep !== null || introBlocked || loanNewsOpen || offerWizOpen || lookNewsOpen || posterNewsOpen || !!firstSale || fieldsAskOpen} />}
 
  {activeTab === "dashboard" && (
  <Suspense fallback={<TabLoadingFallback />}>
@@ -8193,6 +8238,7 @@ export default function SalesmanPremium() {
  starterTasksReady={listingsLoaded && !profile?.starter_tasks?.dismissed}
  onStarterDismiss={dismissStarterTasks}
  variantNames={pickedVariantNames}
+ findMeInAssistant={showAssistant}
  onSeoGo={(section, fieldId) => {
  openSettings(section);
  // The Settings screen mounts a moment later: wait for the field, scroll to it, ring it and put the cursor in it.
@@ -8449,17 +8495,27 @@ export default function SalesmanPremium() {
  below), and the new look only on a visit where neither of them showed or wants to. */}
  <PremiumLookNews userId={userId} profile={profile} isPremium onOpenChange={setLookNewsOpen}
  blocked={tourStep !== null || activeTab !== "dashboard" || introBlocked || posterNewsOpen || loanNewsOpen || !!firstSale
- || loanFirst || offerWizOpen || offerWizPending || bigNewsThisVisit} />
+ || loanFirst || offerWizOpen || offerWizPending || bigNewsThisVisit || fieldsAskOpen || fieldsAskShown} />
  {/* NEWS-2: Moving poster pop-up + its walkthrough. */}
  <MotionPosterNews userId={userId} profile={profile} isPremium onShowMe={showMotionPoster} onOpenChange={setPosterNewsOpen}
-  blocked={tourStep !== null || activeTab !== "listings" || introBlocked || lookNewsOpen || loanNewsOpen || offerWizOpen} />
+  blocked={tourStep !== null || activeTab !== "listings" || introBlocked || lookNewsOpen || loanNewsOpen || offerWizOpen || fieldsAskOpen || fieldsAskShown} />
  <LoanCheckNews userId={userId} profile={profile} isPremium={isPremium} isLinked={isLinked} isMobile={isMobile}
  activeTab={activeTab} mobileNavOpen={mobileNavOpen} leadsReady={!loading && !leadsLoading} leads={leads} loanChecks={loanChecks}
  myListings={myListings} drawerLeadId={drawerLeadId} practiceUrl={practiceUrl}
   onOpenChange={setLoanNewsOpen} onPendingChange={setLoanNewsPending} onPracticeLead={setPracticeLeadId} onPracticeSent={onPracticeSent}
  createPracticeLead={createPracticeLead}
  openLead={(id) => { switchTab("leads"); setDrawerLeadId(id); }} goLeads={() => switchTab("leads")}
-  blocked={tourStep !== null || !profile?.onboarding_tour_done || activeTab !== "dashboard" || introBlocked || lookNewsOpen || posterNewsOpen || offerWizOpen || !!firstSale || renewHold} />
+  blocked={tourStep !== null || !profile?.onboarding_tour_done || activeTab !== "dashboard" || introBlocked || lookNewsOpen || posterNewsOpen || offerWizOpen || !!firstSale || renewHold || fieldsAskOpen || fieldsAskShown} />
+ {/* PROFILE-ASK (owner, 2026-12-20): missing profile fields, one per screen, after 2 minutes on the Dashboard.
+  Last in line: it waits for every pop-up above (open, waiting or already shown this visit). onSaved keeps
+  Settings (and the About me form's Areas covered) in step, so a later Settings save cannot write the old value back. */}
+ <ProfileFieldsAsk userId={userId} isPremium={isPremium} activeTab={activeTab} onOpenChange={setFieldsAskOpen}
+  onSaved={(patch) => {
+   setProfile((p) => ({ ...p, ...patch }));
+   if ("areas_covered" in patch) setAboutFields((f) => ({ ...f, areas: patch.areas_covered || "" }));
+  }}
+  blocked={tourStep !== null || !profile?.onboarding_tour_done || firstWelcome || introBlocked || lookNewsOpen || posterNewsOpen || loanNewsOpen
+  || offerWizOpen || dashNewsWaiting || bigNewsThisVisit || renewHold || !!firstSale || assistantOpen || notifOpen || mobileNavOpen} />
  {posterGuide && activeTab === "listings" && <MotionPosterGuide onClose={() => setPosterGuide(false)} />}
 
  {/* ── Log out confirm ── all three logout buttons (mobile nav drawer,
@@ -9205,7 +9261,7 @@ export default function SalesmanPremium() {
  offered), never in the same moment, and before the other Dashboard news. */}
  <OfferWizard userId={profile?.id} listings={myListings} onOpenChange={setOfferWizOpen} onPendingChange={setOfferWizPending}
  blocked={activeTab !== "dashboard" || anyOverlayOpen || assistantOpen || !!posterCar || !!motionCar || !!studioCar || tourStep !== null || notifOpen || mobileNavOpen || showAddForm || !!editListing || !!selectedCar || !!wonPrompt || !!shareTourCar
- || loanNewsOpen || loanFirst || lookNewsOpen || posterNewsOpen || !!firstSale || renewHold} />
+ || loanNewsOpen || loanFirst || lookNewsOpen || posterNewsOpen || !!firstSale || renewHold || fieldsAskOpen || fieldsAskShown} />
  </Suspense>
  )}
  {motionCar && (

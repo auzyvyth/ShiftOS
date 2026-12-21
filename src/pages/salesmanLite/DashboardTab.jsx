@@ -12,6 +12,7 @@ import { agentShareImage } from "../../utils/agentSeo";
 import ChannelBreakdown from "../../components/ChannelBreakdown";
 import StarterTasks from "../../components/onboarding/StarterTasks";
 import InviteStrip from "../../components/referral/InviteStrip";
+import FindMeMatchesCard from "../../components/findme/FindMeMatchesCard";
 import StatSkeleton from "../../components/ui/StatSkeleton";
 
 // Dashboard tab (Salesman Lite). Redesigned 2026-11-01 in the `premiumDark`
@@ -325,6 +326,9 @@ export default function DashboardTab({
         <InviteStrip profile={profile} lang={i18n.language}
           colors={{ card: P.card, radius: P.radius.card, text: P.text, sub: P.textSec, onAccent: P.onAccent }} />
       )}
+
+      {/* FINDME-2: buyers who posted a car this seller matches (renders nothing when empty). */}
+      <FindMeMatchesCard isMobile={isMobile} />
 
       {startingOut ? (
         <>

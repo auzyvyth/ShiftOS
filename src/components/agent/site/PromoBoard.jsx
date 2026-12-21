@@ -3,6 +3,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { activePromos, promoLine, untilLabel, daysLeft, myToday, promoCar, giftSize } from '../../../utils/pageSite';
 import { OfferIcon, giftShort, giftLabel } from '../../offers/offerIcons';
 import StageCar from './StageCar';
+import { urgencyWords } from '../../../utils/offerUrgency';
+import OfferUrgency from '../../offers/OfferUrgency';
 
 // "Promos of the month" on a Premium page (PAGE-SITE 2). The seller types each
 // promo with an END DATE; it disappears by itself after that day (pageSite.js).
@@ -101,6 +103,8 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
           const car = promoCar(p, cars);
           const photo = car?.images?.[0] || null;
           const gifts = p.gifts || [];
+          // OFFER-UNITS / OFFER-TAGS: the seller's label ("Stok terhad: baki 3 unit", "Jarang ditemui"), red text above the end date.
+          const units = urgencyWords(p, today, i18n.language)?.label || '';
           return (
             <article className={`ps-promo-row gl-rim${photo ? ' has-car' : ''}`} key={`${p.model}-${i}`}
               aria-roledescription={n > 1 ? 'slide' : undefined} aria-label={n > 1 ? `${i + 1} of ${n}` : undefined}>
@@ -122,10 +126,11 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
                 )}
                 <div className="ps-pf">
                 {p.text && <p className="ps-pt" style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}><span style={{ flexShrink: 0 }}><OfferIcon name="other" size={16} /></span><span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{p.text}</span></p>}
+                {units && <OfferUrgency offer={p} today={today} lang={i18n.language} showEnding={false} style={{ margin: '6px 0' }} />}
                 <div className="ps-end">
                   <span className="ps-pill">{left <= 3 ? <b>{untilLabel(p.until, today, i18n.language)}</b> : untilLabel(p.until, today, i18n.language)}</span>
                   {hasWa && (
-                    <a className="ps-ask" href={waUrlFor('', null, { ask: 'promo', lines: [promoLine(p, i18n.language), untilLabel(p.until, today, i18n.language)] })}
+                    <a className="ps-ask" href={waUrlFor('', null, { ask: 'promo', lines: [promoLine(p, i18n.language), units, untilLabel(p.until, today, i18n.language)].filter(Boolean) })}
                       target="_blank" rel="noopener noreferrer" onClick={() => onWhatsApp?.('promo', p)}>
                       {t('ap.promo.ask')}
                     </a>

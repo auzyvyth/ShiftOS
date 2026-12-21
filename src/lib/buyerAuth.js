@@ -6,18 +6,43 @@ import { trackEvent } from '../utils/analytics';
 // helpers let the login + OAuth-callback flows tag and materialise buyer accounts
 // so the post-auth router can tell an intentional buyer from a half-finished seller.
 
+
+// AUTH-HOP (2026-12-20). These flags used to live in sessionStorage only, which belongs to ONE
+// tab. An email link opens a NEW tab, and on Android Gmail opens it in its own Chrome tab, so the
+// flags were gone on arrival: the buyer landed on /account instead of back on the Find me form,
+// and the consent tick was lost. Each flag is now written to BOTH stores; the localStorage copy
+// carries a time and is ignored after HOP_TTL_MS, and reading clears both.
+// Connects to: AuthCallbackPage.jsx (reads), BuyerAuthPage.jsx + FindMePage.jsx (write).
+const HOP_TTL_MS = 60 * 60 * 1000;
+function hopSet(key, value) {
+  try { sessionStorage.setItem(key, value); } catch { /* ignore */ }
+  try { localStorage.setItem(key, JSON.stringify({ v: value, at: Date.now() })); } catch { /* ignore */ }
+}
+function hopGet(key) {
+  try { const v = sessionStorage.getItem(key); if (v) return v; } catch { /* ignore */ }
+  try {
+    const d = JSON.parse(localStorage.getItem(key) || 'null');
+    if (d && typeof d.v === 'string' && Date.now() - d.at < HOP_TTL_MS) return d.v;
+  } catch { /* ignore */ }
+  return null;
+}
+function hopClear(key) {
+  try { sessionStorage.removeItem(key); } catch { /* ignore */ }
+  try { localStorage.removeItem(key); } catch { /* ignore */ }
+}
+
 const INTENT_KEY = 'auth_intent';
 const CONSENT_KEY = 'auth_pdpa_consent';
 
 export function markBuyerIntent() {
-  try { sessionStorage.setItem(INTENT_KEY, 'buyer'); } catch { /* ignore */ }
+  hopSet(INTENT_KEY, 'buyer');
 }
 
 // Read-and-clear. Returns true if the pending auth was started as a buyer.
 export function consumeBuyerIntent() {
   try {
-    const v = sessionStorage.getItem(INTENT_KEY);
-    if (v) sessionStorage.removeItem(INTENT_KEY);
+    const v = hopGet(INTENT_KEY);
+    hopClear(INTENT_KEY);
     return v === 'buyer';
   } catch { return false; }
 }
@@ -27,13 +52,13 @@ export function consumeBuyerIntent() {
 // the profile row is actually created. Same read-and-clear shape as the intent flag.
 // Only ever set this from a surface that genuinely showed the consent text.
 export function markBuyerConsent() {
-  try { sessionStorage.setItem(CONSENT_KEY, '1'); } catch { /* ignore */ }
+  hopSet(CONSENT_KEY, '1');
 }
 
 export function consumeBuyerConsent() {
   try {
-    const v = sessionStorage.getItem(CONSENT_KEY);
-    if (v) sessionStorage.removeItem(CONSENT_KEY);
+    const v = hopGet(CONSENT_KEY);
+    hopClear(CONSENT_KEY);
     return v === '1';
   } catch { return false; }
 }
@@ -141,13 +166,13 @@ export async function ensureBuyerProfile(user, { consent = false } = {}) {
 const RETURN_KEY = 'post_auth_return';
 
 export function setPostAuthReturn(url = window.location.href) {
-  try { sessionStorage.setItem(RETURN_KEY, url); } catch { /* ignore */ }
+  hopSet(RETURN_KEY, url);
 }
 
 export function consumePostAuthReturn(fallback = '/account') {
   try {
-    const raw = sessionStorage.getItem(RETURN_KEY);
-    sessionStorage.removeItem(RETURN_KEY);
+    const raw = hopGet(RETURN_KEY);
+    hopClear(RETURN_KEY);
     if (!raw) return fallback;
     const u = new URL(raw, window.location.origin);
     return u.origin === window.location.origin ? u.pathname + u.search + u.hash : fallback;
@@ -175,7 +200,7 @@ export function sendBuyerToSignIn(returnUrl = window.location.href) {
 // seller accounts included, back to the car it was looking at instead of
 // its dashboard.
 export function hasPostAuthReturn() {
-  try { return !!sessionStorage.getItem(RETURN_KEY); } catch { return false; }
+  return !!hopGet(RETURN_KEY);
 }
 
 // Sign in WITHOUT leaving the page: opens SignInSheet (mounted once in App.jsx

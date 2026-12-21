@@ -20,6 +20,8 @@ import { sellerWaUrl } from "../../utils/sellerWhatsApp";
 import { cdnImg, isSeeThroughPhoto } from "../../utils/img";
 import { useModalHistory } from "../../hooks/useModalHistory";
 import { malaysiaDate } from "../../utils/myDay";
+import { urgencyWords } from "../../utils/offerUrgency";
+import OfferUrgency from "../../components/offers/OfferUrgency";
 import { useDeals, dealBrands, dealModels, dealBrandCards, dealTopModels } from "./useDeals";
 
 // /deals, /deals/:brand, /deals/:brand/:model -- OFFERS-1 (IDEA-64, owner 2026-12-13), laid out
@@ -244,7 +246,7 @@ function BrandView({ s, brand, models }) {
             <Tag size={34} strokeWidth={1.4} />
             <b>Can't find what you want?</b>
             <span>Tell us the car you want and sales advisors reply to you.</span>
-            <Link to="/find-me" className="dl-ask-btn"><SparkGlyph /> Ask advisors <ArrowRight size={16} /></Link>
+            <Link to={`/find-me?condition=new&brand=${encodeURIComponent(brand)}`} className="dl-ask-btn"><SparkGlyph /> Ask advisors <ArrowRight size={16} /></Link>
           </div>
         </div>
         <div className="dl-trust">
@@ -397,6 +399,7 @@ function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFul
   const gifts = d.gifts || [];
   const more = gifts.length - CARD_GIFTS;
   const left = leftLabel(d.until);
+  const units = urgencyWords(d, malaysiaDate(), "en")?.label || ""; // OFFER-UNITS / OFFER-TAGS
   const openIt = (e) => {
     if (e.target.closest && e.target.closest("a, .dl-pick, .dl-vr")) return; // WhatsApp, Compare and the variant list keep their own tap
     setOpen(true);
@@ -441,6 +444,8 @@ function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFul
             {d.other && <span className="dl-more" title={d.other} style={{ display: "inline-flex", alignItems: "center", gap: 4, minWidth: 0 }}><OfferIcon name="other" size={16} />{d.other.length > 34 ? `${d.other.slice(0, 33)}…` : d.other}</span>}
           </div>
         )}
+        {/* OFFER-TAGS: the advisor's label ("Limited stock: 3 left", "Rare find"), red text (the end date is already in the meta row below). */}
+        {units && <OfferUrgency offer={d} today={malaysiaDate()} lang="en" showEnding={false} style={{ margin: "2px 0" }} />}
         <div className="dl-meta"><span><Clock size={15} strokeWidth={1.8} /> Offer ends {fmtDate(d.until)}</span>{left && <b>{left}</b>}</div>
         {wa && (
           <a className={`dl-wa${first ? " solid" : ""}`} href={wa} target="_blank" rel="noopener noreferrer">
@@ -598,6 +603,7 @@ function OfferDetails({ d, brand, model, onClose }) {
   const { reply, rebate, first1, wa, where } = useOfferFacts(d, brand, model);
   const gifts = d.gifts || [];
   const left = leftLabel(d.until);
+  const units = urgencyWords(d, malaysiaDate(), "en")?.label || ""; // OFFER-UNITS / OFFER-TAGS
   return createPortal(
     <div className="dl-sheet-bg dl-det-bg" onClick={onClose} role="presentation">
       <div className="dl-sheet dl-det" role="dialog" aria-modal="true" aria-label={`Offer from ${d.full_name}`} onClick={(e) => e.stopPropagation()}>
@@ -617,6 +623,7 @@ function OfferDetails({ d, brand, model, onClose }) {
           </>
         )}
         {d.other && (<><h3 className="dl-det-t">Also from the advisor</h3><p className="dl-det-o"><OfferIcon name="other" size={16} /> {d.other}</p></>)}
+        {units && <OfferUrgency offer={d} today={malaysiaDate()} lang="en" showEnding={false} style={{ margin: "6px 0 10px" }} />}
         <div className="dl-det-row"><span>Offer ends</span><b>{fmtDate(d.until)}{left ? ` · ${left}` : ""}</b></div>
         <p className="dl-det-n">Offers are written by the advisor, not by Drevo. Confirm the offer in writing before you pay anything.</p>
         {wa && (
@@ -1008,6 +1015,8 @@ const CSS = `
   .dl-gr { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .dl-gi { width: 38px; height: 38px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(15,23,42,.12); display: inline-flex; align-items: center; justify-content: center; color: #1f2430; flex-shrink: 0; }
   .dl-more { height: 34px; padding: 0 12px; border-radius: 999px; background: #f2f4f7; font-size: 13px; font-weight: 700; color: #2b3038; display: inline-flex; align-items: center; max-width: 100%; }
+  .dl-units { margin: 0; font-size: 13px; font-weight: 700; color: #dc2626; }
+  .dl-units-b { color: #dc2626 !important; }
   .dl-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: #4b5260; }
   .dl-meta span { display: inline-flex; align-items: center; gap: 5px; }
   .dl-meta b { font-weight: 700; color: #2b3038; white-space: nowrap; }

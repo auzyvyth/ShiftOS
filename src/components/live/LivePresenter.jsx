@@ -1,3 +1,11 @@
+/*
+ * LivePresenter.jsx — the live presentation screen of a seller's mini page (/s/:slug, rendered by
+ * SalesmanProfilePage; also the demo on the for-salesmen page). Marks the seller live with
+ * set_live_listing (table seller_live_state, history in live_sessions), creates quotes (create_quote),
+ * checks the loan poster quota (loan_poster_quota), writes leads and analytics_events.
+ * Loan and salary maths: src/utils/financing.js and the live helpers it imports.
+ * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
+ */
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Contact, Eye, EyeOff, Expand, Info, LayoutTemplate, List, Lock, Maximize2, Search, Pencil, Shrink, SlidersHorizontal, UserPlus, X } from 'lucide-react';

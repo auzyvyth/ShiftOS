@@ -12,6 +12,8 @@ import { canBookCar } from '../../utils/bookingLead.js';
 import LeadSourceBadge from './LeadSourceBadge';
 import PostSaleChecklist from '../postsale/PostSaleChecklist';
 import ChatSheet from '../chat/ChatSheet';
+// CHAT-PHOTOS: photos from this lead's chats, shown on the lead.
+import LeadChatPhotos from './LeadChatPhotos';
 import { useLeadActivities } from '../../hooks/useLeadActivities';
 import { defaultEir, loanTotals, RATE_BASIS } from '../../utils/financing';
 import { NCD_TIERS, motorPremium, insuranceRegion } from '../../utils/motorInsurance';
@@ -26,6 +28,7 @@ import { isOpenLead, offerAnotherCarMessage, CAR_SOLD_REASON } from '../../utils
 import { SITE_URL } from '../../config/site';
 import { localInputToIso } from '../../utils/myDay';
 import { REJECTION_CATEGORIES } from '../../utils/loanRejection';
+import LeadFindMePin from '../chat/LeadFindMePin';
 
 // ─── Shared input style ────────────────────────────────────────────────────────
 const inp = {
@@ -1126,6 +1129,9 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
               </button>
             </div>
 
+            {/* CHAT-CRM: the buyer's Find me answers (budget, cash or loan, trade-in, when). */}
+            {chatThread && <div style={{ marginBottom: 12 }}><LeadFindMePin threadId={chatThread.id} theme="light" /></div>}
+
             {/* Action buttons */}
             <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
               {/* A lead from the in-app chat can have no phone at all — a guest
@@ -1174,6 +1180,9 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
                 </button>
               )}
             </div>
+
+            {/* Photos from the in-app chat (trade-in, damage). Refreshes when the chat closes. */}
+            {chatThread && <LeadChatPhotos leadId={lead.id} refreshKey={chatOpen ? 1 : 0} />}
 
             {/* Stage progress bar */}
             <div style={{ display: 'flex', alignItems: 'center', padding: '10px 0 16px', borderTop: '1px solid rgba(17,24,39,0.06)', overflowX: 'auto', gap: 0, scrollbarWidth: 'none' }}>

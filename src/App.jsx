@@ -55,6 +55,7 @@ const NewCarModelPage = lazy(() => import("./pages/NewCarModelPage"));
 const DealsPage = lazy(() => import("./pages/deals/DealsPage"));
 const BrandLoanPage = lazy(() => import("./pages/BrandLoanPage"));
 const BrandHubPage = lazy(() => import("./pages/BrandHubPage"));
+const AdvisorHubPage = lazy(() => import("./pages/AdvisorHubPage"));
 
 // Lazy — the dealer subdomain storefront. Only <sub>.xdrive.my visitors render
 // it, so its storefront-only weight (HeroCarousel etc.) must stay OUT of the
@@ -228,6 +229,11 @@ function App() {
           <Route path="/used-cars/:brand/:model" element={<UsedCarsHubPage />} />
           <Route path="/new-cars/:brand" element={<BrandHubPage />} />
           <Route path="/new-cars/:brand/:model" element={<NewCarModelPage />} />
+          {/* SEO-HUBS: advisor hubs by brand > state > town (src/utils/advisorHubs.js; crawlers: api/og.js) */}
+          <Route path="/sales-advisors" element={<AdvisorHubPage />} />
+          <Route path="/sales-advisors/:brand" element={<AdvisorHubPage />} />
+          <Route path="/sales-advisors/:brand/:state" element={<AdvisorHubPage />} />
+          <Route path="/sales-advisors/:brand/:state/:city" element={<AdvisorHubPage />} />
           <Route path="/deals" element={<DealsPage />} />
           <Route path="/deals/:brand" element={<DealsPage />} />
           <Route path="/deals/:brand/:model" element={<DealsPage />} />

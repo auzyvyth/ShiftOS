@@ -1,3 +1,12 @@
+/*
+ * CarForm.jsx — the one multi-step "add / edit a car" form, shown by SalesmanLite, SalesmanPremium
+ * (and salesmanPremium/ListingsTab), DashboardPage, dashboard/StockTab and ManagerPanel.
+ * Writes car_listings (+ stock_units for a dealer's cost); logs unknown models to unmatched_car_catalogue;
+ * reads dealer_products for included services. DB functions: my_chassis_in_use,
+ * count_other_dealer_vin_plate (duplicate checks). Server: /api/car-specs.
+ * A listing cap is enforced by DB triggers (enforce_listing_cap*), not here.
+ * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
+ */
 import React, { useState, useRef, useEffect, useMemo, createContext, useContext } from "react";
 import { useModalHistory } from '../hooks/useModalHistory';
 import { createPortal } from "react-dom";

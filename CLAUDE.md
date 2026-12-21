@@ -370,6 +370,32 @@ the long reasoning still goes in TODO.md. **Two new rules from it:** (1) every s
 `src/i18n/locales/en.json` and `ms.json` (LANG-1); (2) a pop-up that shows itself to a seller sets the page scroll lock and stays off
 public pages, so intros wait for it and a Live is never covered.
 
+## Work log — `docs/WORK_LOG.md` (owner, 2026-12-20)
+**Every session adds a dated entry to `docs/WORK_LOG.md` before it opens its PR**, in the same branch: newest day on top
+(`## 20 Dec 2026`), one short plain-English bullet per change with its PR number, and any release or migration it involved.
+Add to today's heading if it exists. The repo is PUBLIC, so the log holds work only: no people's or sellers' names, account
+names or slugs, phone numbers, emails, prices, revenue or plan figures, database ids or keys. Work done outside the repo
+(console data, reminders) is marked *(not in git)*.
+
+## Keep it handover-ready: simple structure, annotated connections (owner, 2026-12-20)
+Owner: if one day AI tools were gone, a human developer must be able to carry on without much friction.
+Most of what sessions know comes from this repo, so the repo has to explain itself. **Before writing any code,
+every session:**
+1. **Keeps the structure simple.** Put new work in its own small file next to the code that uses it, not
+   deeper into a big file (34 files are already over 1,000 lines; `docs/HEALTH_CHECK.md` item 3). When you
+   change a tab or section inside one of the big panels, moving that piece into its own file first (no
+   behaviour change) is preferred.
+2. **Annotates where things connect.** A new or reshaped file starts with a short header comment: what it is,
+   which route or screen shows it, which tables / DB functions / edge functions / `api/` endpoints it reads or
+   writes. The ten largest files already have one; keep them true when you change what a file touches.
+3. **Updates the handover docs in the same PR** when it changes how things connect:
+   `docs/HANDOVER.md` (a new service, env variable name, edge function, scheduled job, release step),
+   `docs/DATABASE_MAP.md` (any table added, renamed, dropped, or moving between Active / Idle / Unused?),
+   `docs/ARCHITECTURE.md` (as its own rule above says). Names only, never values: no keys, passwords,
+   tokens, personal names, phone numbers, customer data or business figures (the repo is PUBLIC).
+4. Never moves a table out of `public`, and never drops one that isn't in `docs/DATABASE_MAP.md` (three
+   security decoys are deliberately left out of it).
+
 ## Drevo Stories (STORIES-1, owner 2026-12-06) — a won deal becomes a page, only with the buyer's yes
 Dealers only: `<sub>.drevo.my/stories/<slug>`, made in Leads / CRM > Stories (`src/components/stories/`). Four gates, re-checked by
 `dealer_story_publish` (never trust the screen): won deal + sold car; 3+ usable photos + 200+ chars of the dealer's own words (no phone,
@@ -1567,6 +1593,15 @@ Buyers message sellers inside ShiftOS (not WhatsApp). Built 2026-08-23.
 - Frontend: `src/hooks/useChat.js`, `src/components/chat/{ChatThread,SellerInbox,BuyerChat}.jsx`.
   Notifications reuse the existing path (a `salesman_notifications` row IS the
   push) and fire only on the first unread of a burst.
+- **Cards from the + sheet (CHAT-SEND, 2026-12-20)**: a message can be a card, `kind` + `payload`
+  (loan check, quote, brand deal, trade-in, viewing time, quote request, request update). `body` always
+  holds a short Malay line, so the inbox, push, email and lead note need no change. Who may send which
+  card is `chat_message_kind_ok()` (a RESTRICTIVE insert policy, so it never rewrites the main insert
+  policy). Every card also lands on the CRM lead through trigger `chat_card_to_crm` (timeline, trade-in,
+  confirmed viewing in `appointments`, stage `viewing_booked`). `payload` is NOT in `chat_messages_ai`.
+  Front end: `src/components/chat/send/` (start at `chatKinds.js`). Migration
+  `20261222c_chat_send_kinds.sql`; until it is applied `chatKindsReady()` is false and no card shows.
+  Full notes: `docs/CHAT_SEND.md`.
 - **A buyer message creates a pipeline lead** (`chat_after_message`, migration
   20260829). Every other inbound path did and chat did not, so a buyer who chose
   "chat here" existed in the Inbox and nowhere else — no pipeline row, no
@@ -1649,6 +1684,25 @@ Buyers message sellers inside ShiftOS (not WhatsApp). Built 2026-08-23.
   inside `handleEnquirySubmit`, so nothing here is exposed to a popup blocker.
 
 ### "Find me" posts (FINDME-1) — a chat can hang off a POST, not a car
+**FINDME-4 (2026-12-20) facelift, front end only:** `src/pages/FindMePage.jsx` is the router + sheets; the screens are in
+`src/pages/findme/` (Landing, Wizard = one question per screen, Request = buyer and seller view, shared.jsx). Model +
+variant is ONE search box (`src/utils/findMeSearch.js`, test `tests/findMeSearch.test.mjs`). Guests answer first; the
+answers wait in localStorage (`drevo-findme-draft-v1`, 6 h) through sign-in and `?post=1` reopens the review screen.
+`/find-me?condition=new&brand=..&model=..` opens the form pre-filled (NewCarModelPage, DealsPage). Look: DESIGN.md "Find me page".
+**FINDME-5 (2026-12-20) buyer car photo:** a used-car request can carry ONE photo of the car the buyer wants
+(form step 'photo', or add / change / remove later on their own request page). Bucket `find-me-photos` (random file
+names, no listing), path in `find_me_posts.car_photo`, migration `20261221d_find_me_car_photo.sql` (APPLIED 20 Dec, 11:13 PM MYT). The read functions
+return `car_photo` ONLY to the buyer and approved sellers (owner's call); visitors see the catalogue photo or the
+outline. New cars always use the catalogue photo. Code: `src/utils/findMePhoto.js` (compress, upload, URL).
+**FINDME-6 (2026-12-20) one open request per buyer:** owner's rule. `create_find_me_post` refuses
+'too_many_open_posts' while the buyer has an open request (their own expired one is closed first), and the unique
+index `find_me_posts_one_open_per_buyer` is the hard guard. "Delete" is close (`close_find_me_post`): a real delete
+would also delete the sellers' chats (ON DELETE CASCADE). FindMePage.jsx asks to close the open one before the form
+opens (HasOpenSheet). Migration `20261223a_find_me_one_request.sql` (APPLIED 21 Dec, 12:05 AM MYT).
+**FINDME-7 (2026-12-21) alert every seller (for now):** owner: "just ping everyone" until the flow is proven.
+Every new request alerts every active approved seller (`_find_me_seller_active`), same state first, cap 300; the
+"Buyers looking for your cars" card lists every open request, their stock's matches first. `_find_me_seller_matches`
+is kept for the smarter matching later. Migration `20261223b_find_me_alert_everyone.sql` (APPLIED 21 Dec, 12:27 AM MYT).
 Buyers post the car they want; approved sellers answer "I have it". Migration
 `20260925b_find_me_posts.sql`. What changed under chat because of it:
 - `chat_threads.listing_id` is now NULLABLE: a thread has a car OR a
@@ -2265,7 +2319,9 @@ A model named "Omoda ..." under brand Jaecoo shows its own name (`modelDisplayNa
 What WhatsApp / Facebook show when a link is shared. ONE list, `OG_IMAGES` (`src/config/ogImages.js`), read by
 the SPA Helmet AND `api/og.js` (the crawler page is what WhatsApp actually reads): `og-marketplace.jpg` (buyers:
 home, showroom, hubs, guides, articles, fallbacks; `og-default.jpg` is a copy for old links), `og-dealers.jpg`
-(/shiftos), `og-salesmen.jpg` (/for-salesmen, /plans). The old dark "ShiftOS / XDRIVE.MY" card is gone.
+(/shiftos), `og-salesmen-premium.jpg` (/for-salesmen, /plans: Premium mini page + loan check + brand rebate, OG-2 2026-12-21;
+`og-salesmen.jpg` kept for old links), `og-find-me.jpg` (/find-me), `og-deals.jpg` (every /deals page),
+`og-new-cars.jpg` (/new-cars/:brand/:model; brand pages keep a model photo). The old dark "ShiftOS / XDRIVE.MY" card is gone.
 Built by `tools/og/compose.mjs` from REAL components with demo data (`tools/og/harness`, `capture.cjs` -> `shots/`):
 ShowroomCard, the dealer Overview money cards, the Premium dashboard + Live calculator phones. Never redraw a
 screen. A changed picture = a NEW filename (previews are cached per URL for days).

@@ -29,6 +29,13 @@ import { DEALS_BASE, DEALS_REMINDER, giftName, offersOf, resolveDealsPath, index
 import { OG_IMAGES } from "../src/config/ogImages.js";
 import { markedPhotoUrl } from "../src/utils/photoMark.js";
 import { roundSellers, roundCars } from "../src/utils/sellerProof.js";
+// SEO-HUBS: advisor hubs /sales-advisors/... + breadcrumbs on /s/ pages. All rules + words: advisorHubs.js.
+import {
+  buildDirectory, resolveHub as resolveAdvisorHub, hubCopy as advisorHubCopy, hubFaqs as advisorHubFaqs,
+  hubCrumbs as advisorHubCrumbs, hubJsonLd as advisorHubJsonLd, advisorCrumbs, breadcrumbLd as advisorBreadcrumbLd,
+  brandName as advisorBrandName, hubPath as advisorHubPath,
+} from "../src/utils/advisorHubs.js";
+import { OWNER_TEST_SLUGS } from "../src/utils/newsFunnel.js";
 // SELLER-PROOF: rounded-down public counts from get_seller_proof(). Any failure = no line.
 async function proofCounts() {
   try {
@@ -389,7 +396,7 @@ function buildNewModelHtml(brand, rows, advisors) {
     ${en.html}
     </section>
   </main>`;
-  return htmlShell({ lang: "ms", title: ms.copy.title, description: ms.copy.description, canonical, body, extraHead: LOCALE_HEAD });
+  return htmlShell({ lang: "ms", title: ms.copy.title, description: ms.copy.description, canonical, image: OG_IMAGES.newCars, body, extraHead: LOCALE_HEAD });
 }
 
 // OFFERS-1: /deals, /deals/:brand, /deals/:brand/:model. Same words as DealsPage (src/config/dealsCopy.js). An offer is the
@@ -435,7 +442,7 @@ function buildDealsHtml(hit) {
   </main>`;
   }
   // /deals with nothing on it yet stays out of the index until the first offer.
-  return htmlShell({ title: copy.title, description: copy.description, canonical, body: `  ${main}`, ...(groups.length ? {} : { robots: "noindex, follow" }) });
+  return htmlShell({ title: copy.title, description: copy.description, canonical, image: OG_IMAGES.deals, body: `  ${main}`, ...(groups.length ? {} : { robots: "noindex, follow" }) });
 }
 
 // BRAND-HUB: /new-cars/:brand. Same copy as BrandHubPage (brandHub.js). Prices, photos and links only.
@@ -838,6 +845,50 @@ function buildListingHtml({ title, description, h1, intro, cars, canonical, base
   });
 }
 
+// ── Advisor hubs (/sales-advisors/{brand}/{state}/{city}) — SEO-HUBS ─────────
+// get_advisor_directory (migration 20261222f). Before that migration runs the call
+// returns nothing, so every hub is a 404 and /s/ pages simply carry no breadcrumb.
+async function getAdvisorDir() {
+  const rows = await sbRpc("get_advisor_directory", {});
+  return buildDirectory(rows, { exclude: OWNER_TEST_SLUGS });
+}
+const crumbsHtml = (crumbs) => `<nav aria-label="Breadcrumb"><p>${crumbs
+  .map((c) => (c.path == null ? esc(c.name) : `<a href="${SITE_URL}${c.path === "/" ? "" : c.path}">${esc(c.name)}</a>`))
+  .join(" › ")}</p></nav>`;
+function buildAdvisorHubHtml(dir, hub, pathname) {
+  const copy = advisorHubCopy(hub, "ms");
+  const en = advisorHubCopy(hub, "en");
+  const faqs = advisorHubFaqs(hub, "ms");
+  const canonical = `${SITE_URL}${pathname}`;
+  const items = hub.advisors.map((a) => {
+    const where = [a.home?.name, a.state?.name].filter(Boolean).join(", ");
+    const extra = a.premium && a.areas.length ? ` · Meliputi ${a.areas.map((t) => t.name).join(", ")}` : "";
+    return `<li><a href="${SITE_URL}/s/${encodeURIComponent(a.slug)}">${esc(a.name)}</a>${a.jobTitle ? `, ${esc(a.jobTitle)}` : ""}${a.dealership ? ` · ${esc(a.dealership)}` : ""}${where ? ` · ${esc(where)}` : ""} · ${a.cars} kereta${esc(extra)}</li>`;
+  }).join("\n      ");
+  // Links one level down, so every hub is reachable from the index.
+  let more = "";
+  if (hub.level === 0) more = dir.brands.map((b) => `<li><a href="${SITE_URL}${advisorHubPath(b.slug)}">${esc(advisorBrandName(b.brand))}</a> (${b.count})</li>`).join("");
+  else if (hub.level === 1) more = hub.brand.states.map((st) => `<li><a href="${SITE_URL}${advisorHubPath(hub.brand.slug, st.slug)}">${esc(st.name)}</a> (${st.count})</li>`).join("");
+  else more = hub.state.towns.map((t) => `<li><a href="${SITE_URL}${advisorHubPath(hub.brand.slug, hub.state.slug, t.slug)}">${esc(t.name)}</a> (${t.count})</li>`).join("");
+  const body = `  <main>
+    ${crumbsHtml(advisorHubCrumbs(hub, "ms"))}
+    <h1>${esc(copy.h1)}</h1>
+    <p>${esc(copy.intro)}</p>
+    <ul>
+      ${items}
+    </ul>
+    ${more ? `<h2>${hub.level === 0 ? "Cari mengikut jenama" : "Cari mengikut kawasan"}</h2><ul>${more}</ul>` : ""}
+    <h2>Soalan lazim</h2>
+    ${faqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("\n    ")}
+    <p><a href="${SITE_URL}/showroom">Lihat semua kereta</a> · <a href="${SITE_URL}/calculator">Kalkulator loan</a> · <a href="${SITE_URL}/for-salesmen">Halaman percuma untuk penasihat jualan</a></p>
+    <section lang="en">
+    <h2>${esc(en.h1)}</h2>
+    <p>${esc(en.intro)}</p>
+    </section>
+  </main>`;
+  return htmlShell({ lang: "ms", title: copy.title, description: copy.description, canonical, jsonLd: advisorHubJsonLd(hub, hub.advisors, faqs, SITE_URL, "ms"), body, extraHead: LOCALE_HEAD });
+}
+
 // ── Salesman mini page (/s/:slug) ─────────────────────────────────────────────
 // The salesman's public storefront. The OG image is their cover with their
 // profile photo on it (api/agent-card.js), else the site default, so a shared
@@ -864,7 +915,7 @@ function socialUrl(v, base) {
     return null;
   }
 }
-function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0) {
+function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0, adv = null) {
   const name = agentName(s);
   const location = agentLocation(s);
   const image = agentShareImage(s, SITE_URL) || OG_IMAGES.marketplace;
@@ -912,6 +963,11 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0) {
         url: canonical,
         sameAs: sameAs.length ? sameAs : undefined,
         worksFor: s.dealership ? { "@type": "AutoDealer", name: s.dealership } : undefined,
+        // SEO-HUBS: Premium's towns served (Settings > About me > Areas covered). Person has no
+        // areaServed in schema.org; occupationLocation is the valid place for it.
+        hasOccupation: adv?.premium && adv.towns.length
+          ? { "@type": "Occupation", name: jobTitle, occupationLocation: adv.towns.map((t) => ({ "@type": "City", name: t.name })) }
+          : undefined,
         address: location
           ? { "@type": "PostalAddress", addressLocality: (s.city || "").trim() || undefined, addressRegion: (s.state || "").trim() || undefined, addressCountry: "MY" }
           : undefined,
@@ -923,9 +979,14 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0) {
   );
   const enDesc = agentPageDescription(s, cars.length, cars, "en");
   const enJob = s.job_title || E.defaultJob;
+  // SEO-HUBS: Drevo > Penasihat Jualan > Brand > State > Town > Name, every plan.
+  const crumbs = adv ? advisorCrumbs(adv, "ms") : null;
+  const townHub = adv?.state ? advisorHubPath(adv.brandSlug, adv.state.slug, adv.home?.slug) : null;
   const body = `  <main>
+    ${crumbs ? crumbsHtml(crumbs) : ""}
     <h1>${esc(name)}</h1>
     ${agentNickname(s) ? `<p>@${esc(agentNickname(s))}</p>` : ""}
+    ${adv?.premium && adv.areas.length ? `<p>${esc(`Meliputi ${adv.areas.map((t) => t.name).join(", ")}`)}</p>` : ""}
     <p>${esc(jobTitle)}${s.dealership ? ` ${M.at} ${esc(s.dealership)}` : ""}${location ? `, ${esc(location)}` : ""}</p>
     ${bio ? `<p>${esc(bio)}</p>` : ""}
     ${s.specializations?.length ? `<p>${esc(M.specialises(s.specializations.join(", ")))}</p>` : ""}
@@ -935,6 +996,7 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0) {
       ${items || `<li>${esc(M.soon)}</li>`}
     </ul>
     <p><a href="${SITE_URL}/showroom">${esc(M.browse)}</a></p>
+    ${townHub ? `<p><a href="${SITE_URL}${townHub}">${esc(`Penasihat jualan ${advisorBrandName(adv.brand)} lain di ${adv.home?.name || adv.state.name}`)}</a></p>` : ""}
     <p><a href="${SITE_URL}/for-salesmen">${esc(M.madeWith)}</a></p>
     <section lang="en">
     <h2>English</h2>
@@ -962,7 +1024,7 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0) {
       }
     : null;
   return htmlShell({
-    lang: M.htmlLang, title, description, canonical, image, ogType: "profile", jsonLd: [personLd, listLd], body,
+    lang: M.htmlLang, title, description, canonical, image, ogType: "profile", jsonLd: [personLd, listLd, crumbs ? advisorBreadcrumbLd(crumbs, SITE_URL) : null], body,
     extraHead: `\n  <meta property="og:locale" content="${M.ogLocale}" />\n  <meta property="og:locale:alternate" content="${E.ogLocale}" />`,
   });
 }
@@ -1287,7 +1349,7 @@ const STATIC_PAGES = {
   },
   // The board's own posts are buyer-typed and expire in 30 days, so crawlers
   // get the explainer only; single posts (/find-me/<id>) are noindex below.
-  "/find-me": () => htmlShell({ title: FIND_ME_COPY.title, description: FIND_ME_COPY.description, canonical: `${SITE_URL}/find-me`, body: `  <main><h1>${esc(FIND_ME_COPY.h1)}</h1><p>${esc(FIND_ME_COPY.intro(5))}</p><p><a href="${SITE_URL}/showroom">Browse cars on Drevo</a></p></main>` }),
+  "/find-me": () => htmlShell({ title: FIND_ME_COPY.title, description: FIND_ME_COPY.description, canonical: `${SITE_URL}/find-me`, image: OG_IMAGES.findMe, body: `  <main><h1>${esc(FIND_ME_COPY.h1)}</h1><p>${esc(FIND_ME_COPY.intro(5))}</p><p><a href="${SITE_URL}/showroom">Browse cars on Drevo</a></p></main>` }),
   "/saved": () => htmlShell({ title: "Saved Cars | Drevo", description: "Your saved used car listings on Drevo.", canonical: `${SITE_URL}/saved`, robots: "noindex, follow", body: "  <main><h1>Saved cars</h1></main>" }),
   "/account": () => htmlShell({ title: "My Account | Drevo", description: "Your Drevo account.", canonical: `${SITE_URL}/account`, robots: "noindex, follow", body: "  <main><h1>My account</h1></main>" }),
 };
@@ -1392,7 +1454,7 @@ async function render(req) {
 
   // A single Find me post: buyer-typed and short-lived, never indexed.
   if (pathname.startsWith("/find-me/")) {
-    return html(htmlShell({ title: "Wanted car | Drevo", description: FIND_ME_COPY.description, canonical: `${SITE_URL}${pathname}`, robots: "noindex, follow", body: "  <main><h1>Wanted car</h1></main>" }));
+    return html(htmlShell({ title: "Wanted car | Drevo", description: FIND_ME_COPY.description, canonical: `${SITE_URL}${pathname}`, image: OG_IMAGES.findMe, robots: "noindex, follow", body: "  <main><h1>Wanted car</h1></main>" }));
   }
 
   // Drevo Stories: the buyer's consent page is private; a dealer's stories are public on its own site only.
@@ -1547,6 +1609,17 @@ async function render(req) {
     return html(buildBrandLoanHtml(blBrand, blModels));
   }
 
+  // 4b4. SEO-HUBS advisor hubs -- marketplace only. A hub with no active advisor is a 404, never an empty page.
+  const advMatch = pathname.match(/^\/sales-advisors(?:\/([^/]+))?(?:\/([^/]+))?(?:\/([^/]+))?$/);
+  if (advMatch) {
+    if (subdomain) return new Response("Not found", { status: 404 });
+    const dir = await getAdvisorDir();
+    const dec = (x) => (x ? decodeURIComponent(x).toLowerCase() : undefined);
+    const hub = resolveAdvisorHub(dir, dec(advMatch[1]), dec(advMatch[2]), dec(advMatch[3]));
+    if (!hub) return new Response("Not found", { status: 404 });
+    return html(buildAdvisorHubHtml(dir, hub, pathname.toLowerCase()));
+  }
+
   // 4c. Salesman mini page (/s/:slug) — the agent's public storefront. Uses the
   // salesman's own cover banner as the OG image so shared links preview their
   // page instead of the generic site banner.
@@ -1570,7 +1643,11 @@ async function render(req) {
     // Returning 200 for a non-existent /s/<slug> makes Google flag it "Soft 404".
     // Same hard-404 contract as the car-detail branch above.
     if (!s) return new Response("Not found", { status: 404 });
-    const { cars, soldCount } = await getSalesmanCars(s.id);
+    // The directory read is its own call: it failing (or the migration not applied) leaves the page as it was.
+    const [{ cars, soldCount }, adv] = await Promise.all([
+      getSalesmanCars(s.id),
+      getAdvisorDir().then((d) => d.advisors.find((a) => a.slug === s.slug) || null).catch(() => null),
+    ]);
     // NICKNAME-1: the seller's social media name, every plan. Its own call: a missing function or a slow
     // answer leaves the page exactly as it was.
     const [nick] = await sbRpc("get_agent_nickname", { p_slug: s.slug });
@@ -1578,7 +1655,7 @@ async function render(req) {
     // Canonical is ALWAYS the root domain + the stored slug, matching the SPA.
     // The agent page is a marketplace address (sitemap lists it on root only);
     // self-canonicalising on www. or a dealer subdomain split it into copies.
-    return html(buildSalesmanHtml(s, cars, `${SITE_URL}/s/${encodeURIComponent(s.slug)}`, SITE_URL, soldCount));
+    return html(buildSalesmanHtml(s, cars, `${SITE_URL}/s/${encodeURIComponent(s.slug)}`, SITE_URL, soldCount, adv));
   }
 
   // 4c. LOANCHECK-1 v2: the buyer's loan check link. The WhatsApp preview names the

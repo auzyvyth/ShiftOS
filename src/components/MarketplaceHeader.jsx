@@ -1,3 +1,10 @@
+// MarketplaceHeader: the white bar on top of every drevo.my marketplace page (showroom, car pages,
+// Find me, articles, plans...). Not used on dealer subdomain sites (those use Header.jsx) or the
+// seller mini pages (/s/<slug>, their own header in components/agent/site).
+// Reads: `profiles` (the signed-in user's OWN row: role + plan columns to pick their home, plus
+//        full_name + avatar_url for the round account icon), marketplace settings + stats hooks,
+//        saved cars (device). Writes nothing.
+// Children: HeaderAccountButton (signed-in picture), LanguageToggle, AnnouncementBar, SavedCarsPanel.
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import LanguageToggle from './LanguageToggle';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +18,7 @@ import {
 import { useSavedCars } from '../hooks/useSavedCars';
 import { supabase } from '../supabaseClient';
 import AnnouncementBar from './AnnouncementBar';
+import HeaderAccountButton from './HeaderAccountButton';
 import useMarketplaceSettings from '../hooks/useMarketplaceSettings';
 import useMarketplaceStats from '../hooks/useMarketplaceStats';
 import { routeForProfile, isSellerRole, ROUTE_PROFILE_COLUMNS } from '../hooks/useRoleRedirect';
@@ -47,6 +55,8 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
   // Auth-aware header link. Signed-out → "Sign In". A business user (dealer/
   // salesman/…) → "Dashboard" to their panel. A buyer (session, no business role)
   // → "My Account" (/account). null = not logged in.
+  // It also carries the user's own picture + name for the round account icon
+  // (HeaderAccountButton): read from the same profiles row, no extra query.
   const [authLink, setAuthLink]     = useState(null);
   // Auto-hiding chrome: the bar gives its 70px back while you read down the
   // page and returns the moment you scroll up. Sticky already worked (.mh-root
@@ -168,14 +178,21 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
       const { data: profile } = await supabase
         // dealer_id + plan: a standalone salesman's home is /salesman-lite or
         // /salesman-premium, and the role on its own cannot tell you which.
-        .from('profiles').select(ROUTE_PROFILE_COLUMNS).eq('id', session.user.id).maybeSingle();
+        // full_name + avatar_url: the round account icon in the bar (HeaderAccountButton).
+        .from('profiles').select(`${ROUTE_PROFILE_COLUMNS}, full_name, avatar_url`).eq('id', session.user.id).maybeSingle();
       if (!active) return;
       // One shared resolver decides the destination; only the WORDING differs
       // here. A buyer's home is /account and reads "My Account"; every business
       // role gets "Dashboard" to its own panel.
+      // Picture: the profile photo first; a buyer who signed in with Google and
+      // has no saved photo yet falls back to the Google picture on the session.
+      const meta = session.user.user_metadata || {};
       setAuthLink({
         to: routeForProfile(profile),
         kind: isSellerRole(profile?.role) ? 'seller' : 'buyer',
+        avatarUrl: (profile?.avatar_url || meta.avatar_url || meta.picture || '').toString().trim(),
+        name: profile?.full_name || meta.full_name || meta.name || '',
+        email: session.user.email || '',
       });
     };
     supabase.auth.getSession().then(({ data }) => resolve(data.session));
@@ -388,6 +405,15 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
         .mh-signin { color:#0f1115; font-size:14px; font-weight:600; text-decoration:none; padding:9px 6px; position:relative; font-family:inherit; }
         .mh-signin::after { content:''; position:absolute; left:6px; right:6px; bottom:3px; height:2px; background:#dc2626; border-radius:2px; transform:scaleX(0); transform-origin:left; transition:transform .2s; }
         @media (hover:hover) and (pointer:fine) { .mh-signin:hover::after { transform:scaleX(1); } }
+        /* Signed-in account icon (HeaderAccountButton.jsx). White circle, the
+           colour on the ring only (owner: no tints, no pills, no badges). */
+        .mh-acct { display:inline-flex; align-items:center; gap:9px; min-height:42px; padding:0 4px; border-radius:11px; text-decoration:none; color:#0f1115; font-size:14px; font-weight:600; font-family:inherit; }
+        .mh-acct-ring { width:34px; height:34px; border-radius:50%; background:#ffffff; border:2px solid #dc2626; color:#0f1115; display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; box-sizing:border-box; transition:border-color .14s; }
+        .mh-acct-ring img { width:100%; height:100%; object-fit:cover; display:block; }
+        .mh-acct-initial { font-size:14px; font-weight:700; line-height:1; }
+        .mh-acct-label { white-space:nowrap; }
+        @media (hover:hover) and (pointer:fine) { .mh-acct:hover .mh-acct-ring { border-color:#b91c1c; } }
+        .mh-acct:focus-visible { outline:2px solid #dc2626; outline-offset:2px; }
         .mh-signin-menu { position:absolute; top:calc(100% + 12px); right:0; width:248px; background:#fff; border:1px solid #e5e7eb; border-radius:14px; box-shadow:0 16px 40px rgba(15,23,42,0.16); padding:6px; display:flex; flex-direction:column; gap:2px; z-index:1000; }
         .mh-signin-item { display:flex; align-items:center; gap:11px; padding:10px 11px; border-radius:10px; text-decoration:none; transition:background .14s; }
         @media (hover:hover) and (pointer:fine) { .mh-signin-item:hover { background:#f5f6f8; } }
@@ -436,6 +462,9 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
         /* The full nav needs about 1240px in Malay; below that the phone menu takes over (was 980; the 981-1240 band now shows the burger). */
         @media (max-width:1240px) {
           .mh-nav, .mh-vsep, .mh-signin, .mh-getstarted { display:none!important; }
+          /* Phone + tablet: the account icon stays, its word goes (the menu sheet carries it). */
+          .mh-acct-label { display:none; }
+          .mh-acct { padding:0 4px; margin-right:2px; }
           .mh-burger { display:flex!important; }
           .mh-mobile.open { display:flex!important; }
         }
@@ -496,9 +525,16 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
             <LanguageToggle className="mh-lang-desktop" />
             <span className="mh-vsep" />
             {authLink ? (
-              <a href={authLink.to} className="mh-signin" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                <LayoutDashboard size={15} /> {authLink.kind === 'seller' ? t('shell.dashboard') : t('shell.myAccount')}
-              </a>
+              /* Signed in: the user's own round picture, at every width (the old
+                 text link hid below 1240px, so a phone showed no sign of being
+                 signed in). Desktop keeps the word beside it. */
+              <HeaderAccountButton
+                to={authLink.to}
+                label={authLink.kind === 'seller' ? t('shell.dashboard') : t('shell.myAccount')}
+                avatarUrl={authLink.avatarUrl}
+                name={authLink.name}
+                email={authLink.email}
+              />
             ) : (
               /* ONE sign-in door. This used to be a dropdown asking "I'm a
                  Buyer" vs "I'm a Seller / Dealer" before anyone was identified —
