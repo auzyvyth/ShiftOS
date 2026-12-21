@@ -15,6 +15,7 @@ import ModelHelper from './ModelHelper';
 import { findOffer, untilLabel, myToday } from '../../../utils/pageSite';
 import { offerPrice, offerWords, isPerVariant, rebateFor } from '../../../utils/offerPrice';
 import { urgencyWords, urgencyLine } from '../../../utils/offerUrgency';
+import OfferUrgency from '../../offers/OfferUrgency';
 
 // The vehicle configurator on a Premium advisor page (CONFIG-1, owner 2026-11-26: a manufacturer's
 // configurator, not a listing page). Brand -> model -> the stage (one big car) beside the build panel
@@ -108,7 +109,7 @@ function Build({ car, note, offer, firstName, hasWa, waUrlFor, onWhatsApp, onCal
           {calc && <p className="cfg-est">{t("apm.est", { rm: rm(calc.monthly) })}</p>}
           {(words || urgent) && (
             <div className="cfg-offer">
-              {urgent && <p className="cfg-offer-u">{urgent}</p>}
+              {urgent && <OfferUrgency offer={offer} today={myToday()} lang={lang} style={{ marginBottom: 8 }} />}
               {words && <p className="cfg-offer-r">{words.rebate}</p>}
               {words?.net && <p className="cfg-offer-n">{words.net}</p>}
               {/* The end day is said once: in red above when it is close, else here. */}

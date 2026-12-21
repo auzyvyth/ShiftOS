@@ -4,6 +4,7 @@ import { activePromos, promoLine, untilLabel, daysLeft, myToday, promoCar, giftS
 import { OfferIcon, giftShort, giftLabel } from '../../offers/offerIcons';
 import StageCar from './StageCar';
 import { urgencyWords } from '../../../utils/offerUrgency';
+import OfferUrgency from '../../offers/OfferUrgency';
 
 // "Promos of the month" on a Premium page (PAGE-SITE 2). The seller types each
 // promo with an END DATE; it disappears by itself after that day (pageSite.js).
@@ -125,7 +126,7 @@ export default function PromoBoard({ site, cars, firstName, hasWa, waUrlFor, waI
                 )}
                 <div className="ps-pf">
                 {p.text && <p className="ps-pt" style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}><span style={{ flexShrink: 0 }}><OfferIcon name="other" size={16} /></span><span style={{ minWidth: 0, overflowWrap: 'anywhere' }}>{p.text}</span></p>}
-                {units && <p className="ps-units">{units}</p>}
+                {units && <OfferUrgency offer={p} today={today} lang={i18n.language} showEnding={false} style={{ margin: '6px 0' }} />}
                 <div className="ps-end">
                   <span className="ps-pill">{left <= 3 ? <b>{untilLabel(p.until, today, i18n.language)}</b> : untilLabel(p.until, today, i18n.language)}</span>
                   {hasWa && (
