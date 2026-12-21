@@ -7,6 +7,7 @@ import MarketplaceFooter from "../components/MarketplaceFooter";
 import ShowroomCard, { ShowroomCardSkeleton } from "../components/ShowroomCard";
 import { useCTAContext } from "../hooks/useCTAContext";
 import { isSubdomain } from "../hooks/useTenant";
+import { useMarketplaceTracking } from "../hooks/useMarketplaceTracking";
 import { CAR_FIELDS } from "../config/marketplaceConfig";
 import NotFoundPage from "./NotFoundPage";
 import { SITE_URL } from "../config/site";
@@ -32,6 +33,7 @@ export default function UsedCarsHubPage() {
   const lang = carSeoLang(i18n.language) === "ms" ? "ms" : "en";
   const { brand: bSlug, model: mSlug } = useParams();
   const ctaCtx = useCTAContext();
+  useMarketplaceTracking(!isSubdomain()); // MKT-OVERVIEW: used-car hubs were never counted
   const [hubs, setHubs] = useState(null);
   const [cars, setCars] = useState(null);
   const [error, setError] = useState(null);

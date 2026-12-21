@@ -1,4 +1,4 @@
-import { getShareChannel, getRef } from "./refTracking";
+import { getShareChannel, getRef, getShareTag } from "./refTracking";
 import { hasConsent } from "./consent";
 import { shouldSkipTracking } from "./internalTraffic";
 import { apiUrl } from "./apiUrl";
@@ -65,6 +65,9 @@ export async function trackEvent(_supabase, eventType, payload = {}) {
     // analytics dashboard can break clicks down by platform.
     const channel = getShareChannel();
     if (channel) row.metadata = { ...(row.metadata || {}), channel };
+    // The post's share tag (?c=, MKT-OVERVIEW), so Console > Marketplace > Overview counts each post.
+    const tag = getShareTag();
+    if (tag) row.metadata = { ...(row.metadata || {}), c: tag };
     // keepalive: exit events fire on beforeunload and must outlive the page.
     await fetch(apiUrl("/api/track"), {
       method: "POST",

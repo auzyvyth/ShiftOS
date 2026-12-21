@@ -175,6 +175,7 @@ your branch ──PR──▶ staging ──(Vercel preview at the fixed staging
 | Dealer dashboard | `src/pages/DashboardPage.jsx` and `src/pages/dashboard/` |
 | Listing form | `src/components/CarForm.jsx` |
 | Platform console | `src/pages/AdminPage.jsx` + `src/components/platform/` |
+| Marketplace numbers (visits per page, sources, share links, sellers reached, fix list) | Console > Marketplace > Overview: `src/components/platform/marketplace/` (start at `MarketplaceOverview.jsx`). Counting is in ONE database function, `get_marketplace_overview()` (migration `20261225a`); which page a path belongs to is `_mkt_page_group()` there plus `labels.js`. Events come in through `src/utils/analytics.js` -> `api/track.js` -> `analytics_events`; a post's share tag is `?c=` (`src/utils/refTracking.js`, rule in `src/utils/shareTag.js`) |
 
 Feature by feature, with the files and the one rule that bites: `docs/FEATURES.md`.
 

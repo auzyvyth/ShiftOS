@@ -1,4 +1,7 @@
 import { detectChannel, ORGANIC_CHANNELS } from './detectChannel';
+import { cleanShareTag } from './shareTag';
+
+export { cleanShareTag };
 
 export function captureRef() {
   const params = new URLSearchParams(window.location.search);
@@ -19,6 +22,27 @@ export function captureRef() {
     sessionStorage.setItem('share_src', String(src).slice(0, 24));
     sessionStorage.setItem('share_src_at', Date.now());
   }
+  // MKT-OVERVIEW (2026-12-21): ?c=<tag> names ONE post (made in Console > Marketplace >
+  // Overview > Share links), so each post is counted on its own. Kept 24h like ?src=,
+  // stamped on every event as metadata.c by trackEvent, counted by the DB function
+  // get_marketplace_overview (tags). Only a-z, 0-9 and "-" survive.
+  const tag = cleanShareTag(params.get('c'));
+  if (tag) {
+    sessionStorage.setItem('share_tag', tag);
+    sessionStorage.setItem('share_tag_at', Date.now());
+  }
+}
+
+// The share tag (?c=) the visitor arrived through (24h window), or null.
+export function getShareTag() {
+  try {
+    const tag = sessionStorage.getItem('share_tag');
+    const at = sessionStorage.getItem('share_tag_at');
+    if (tag && at && Date.now() - Number(at) < 86400000) return tag;
+    sessionStorage.removeItem('share_tag');
+    sessionStorage.removeItem('share_tag_at');
+  } catch { /* storage blocked */ }
+  return null;
 }
 
 // A seller's mini page (/s/<slug>) has the slug in the PATH, not in ?ref=, so
