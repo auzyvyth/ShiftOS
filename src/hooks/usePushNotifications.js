@@ -396,7 +396,18 @@ export function usePushNotifications(userId, client = supabase) {
     }
   }, [subscribed, sync, client]);
 
-  return { supported, configured, permission, subscribed, checked, busy, enable, disable, sendTest };
+  // ALERTS-GATE (2026-12-21): the required alerts screen (LeadAlertsStep) calls this when the
+  // browser's permission changes while the screen is open (a seller who unblocked alerts in site
+  // settings, or tapped Chrome's small bell). Permission already granted needs no tap, so the
+  // silent repair subscribes and saves the device, then the real check reads it back.
+  const recheck = useCallback(async () => {
+    if (!supported) return false;
+    setPermission(Notification.permission);
+    await healPushSubscription(userId, client);
+    return sync();
+  }, [supported, userId, client, sync]);
+
+  return { supported, configured, permission, subscribed, checked, busy, enable, disable, sendTest, recheck };
 }
 
 export default usePushNotifications;

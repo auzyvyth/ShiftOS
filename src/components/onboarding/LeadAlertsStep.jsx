@@ -17,18 +17,26 @@ import { deviceKind, logAlerts, resultWord } from '../../utils/leadAlertsLog';
 // (SalesmanSetup). On 2026-10-31 not one real seller had a push device, so a
 // buyer's message reached them by email at best.
 //
-// Required where the browser CAN do it: one button, no skip. Where it cannot,
-// the screen says what to do instead and lets them through, because a gate with
-// no way out loses the signup:
-//   - in-app browser (Instagram / Facebook / TikTok, where ads land): open in Chrome / Safari
-//   - iPhone outside the home-screen app: Apple only allows push for installed apps,
-//     and that app keeps its own login, so it cannot finish HERE; the dashboard's
-//     required strip asks again inside the app
-//   - permission already blocked: the browser never asks again; how to unblock it
-//   - our own failure (save failed, no key configured): never trap on our bug
+// ALERTS-GATE (owner, 2026-12-21: "make notifications mandatory ... before they can get into their
+// dashboard. Block everything and put a red button, just one."). As a full screen (no `onCancel`) it
+// is REQUIRED: no skip link, no second button, and it stays open until this device is saved in
+// push_subscriptions. It replaces the 2026-10-31 rule that the tap closed the screen at once; that
+// rule still holds for the Live pop-up below. The same one red button does the right thing per device:
+//   - ask         turn alerts on (the browser's own pop-up); waits here for the answer, and after
+//                 15 s says where Chrome's small bell is
+//   - denied      steps to unblock in site settings; the button checks again
+//   - ios         iPhone outside the home-screen app (Apple only allows push for installed apps,
+//                 and that app keeps its own login): add-to-home-screen steps; the button checks again.
+//                 The installed app then meets this same screen through SellerAlertsGate.
+//   - inapp       Threads / Instagram / Facebook browser: Android opens Chrome, iPhone copies the link
+//   - unsupported a browser with no push at all: nothing on the page can fix it, so the button continues
+//   - our own failure twice in a row (save failed, error): the button continues, so our bug never
+//     traps a seller; SellerAlertsGate asks again at their next sign-in
+// Where it is shown: the last step of SalesmanOnboarding and SalesmanSetup, and over the seller
+// dashboard for new sellers with no device yet (components/onboarding/SellerAlertsGate.jsx).
 // Uses usePushNotifications, which owns every browser trap. No second path.
 //
-// Also the gate in front of Live presentation (SalesmanProfilePage openLive):
+// Also the (NOT required) gate in front of Live presentation (SalesmanProfilePage openLive):
 // sellers mostly use Live, and viewers message during and after it. Passing
 // `onCancel` turns it into a portalled pop-up (scroll lock, Back closes it and
 // does NOT start the live), with its own eyebrow / title / intro.
@@ -70,14 +78,16 @@ function reportAlertsResult(attempt, log) {
   });
 }
 
-export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyebrowProp, title: titleProp, intro }) {
+export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyebrowProp, title: titleProp, intro, where }) {
   const { t: tr } = useTranslation();
-  // Defaults through t(): the English-only "TURN ON LEAD ALERTS" showed on the
-  // Malay signup (first-login audit, 2026-12-18).
-  const eyebrow = eyebrowProp ?? tr("leadAlerts.lastStep");
-  const title = titleProp ?? tr("leadAlerts.title");
   const push = usePushNotifications(userId);
   const overlay = typeof onCancel === 'function';
+  // ALERTS-GATE: the full-screen uses (signup, set-up page, dashboard gate) are required.
+  const required = !overlay;
+  // Defaults through t(): the English-only "TURN ON LEAD ALERTS" showed on the
+  // Malay signup (first-login audit, 2026-12-18).
+  const eyebrow = eyebrowProp ?? tr(required ? "leadAlerts.oneMoreStep" : "leadAlerts.lastStep");
+  const title = titleProp ?? tr("leadAlerts.title");
   // Stamps for this screen (see utils/leadAlertsLog.js). `overlay` = the Live pop-up.
   const log = (step, opts) => logAlerts(userId, overlay, step, opts);
   // Closing the Live pop-up (× or Back) without alerts on is worth knowing too.
@@ -92,7 +102,19 @@ export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyeb
   // The device check waits on the service worker. If it never comes up, stop
   // waiting after a few seconds and show the button rather than a spinner forever.
   const [waitedOut, setWaitedOut] = useState(false);
+  // Required screen only: the request in flight, the 15 s "look for the bell" hint,
+  // a one-line note under the button, and how many times OUR side failed.
+  const [waiting, setWaiting] = useState(false);
+  const [slow, setSlow] = useState(false);
+  const [note, setNote] = useState(null); // null | 'dismissed' | 'failed' | 'iosStill'
+  const [fails, setFails] = useState(0);
+  const [turnedOn, setTurnedOn] = useState(false);
   const finished = useRef(false);
+
+  // `where` = 'dashboard' when SellerAlertsGate opened this over the dashboard.
+  useEffect(() => {
+    if (where && userId) log('gate', { value: where });
+  }, [where, userId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const t = setTimeout(() => setWaitedOut(true), 6000);
@@ -107,20 +129,42 @@ export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyeb
 
   // Already on for this account on this device: nothing to ask.
   useEffect(() => {
-    if (push.subscribed && push.checked) {
+    if ((push.subscribed && push.checked) || turnedOn) {
       const t = setTimeout(finish, DONE_PAUSE_MS);
       return () => clearTimeout(t);
     }
     return undefined;
-  }, [push.subscribed, push.checked]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [push.subscribed, push.checked, turnedOn]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // No VAPID key on this deploy: nothing the seller can do, so do not block.
   useEffect(() => {
     if (!push.configured) finish();
   }, [push.configured]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Required screen: the permission can change while it is open (Chrome's small bell
+  // answered late, or alerts unblocked in site settings and the seller came back).
+  // Granted needs no tap, so recheck() saves the device and the effect above finishes.
+  const { recheck } = push;
+  useEffect(() => {
+    if (!required || typeof navigator === 'undefined') return undefined;
+    let status = null;
+    let alive = true;
+    navigator.permissions?.query?.({ name: 'notifications' }).then((st) => {
+      if (!alive) return;
+      status = st;
+      st.onchange = () => { recheck(); };
+    }).catch(() => {});
+    const onVisible = () => { if (document.visibilityState === 'visible') recheck(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      alive = false;
+      if (status) status.onchange = null;
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [required, recheck]);
+
   const mode = (() => {
-    if (push.subscribed && push.checked) return 'on';
+    if ((push.subscribed && push.checked) || turnedOn) return 'on';
     if (isInAppBrowser()) return 'inapp';
     if (isIOS() && !isStandalone()) return 'ios';
     if (!push.supported) return 'unsupported';
@@ -128,8 +172,9 @@ export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyeb
     return 'ask';
   })();
 
-  // "Continue without alerts" from any screen: record which screen, then go on.
-  const skip = () => { log('skipped', { value: mode }); finish(); };
+  // "Continue without alerts": the Live pop-up's links, and on the required screen
+  // only where nothing can fix it (unsupported) or our own side failed twice.
+  const skip = (value = mode) => { log('skipped', { value }); finish(); };
 
   // First time the screen has something to show: what it offered, on what device.
   // Waits for the device check (the same moment the button appears) so "mode"
@@ -142,17 +187,52 @@ export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyeb
     log('mode', { value: settledMode });
   }, [settledMode, userId]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Owner, 2026-10-31: the tap never holds them on this screen. Turning alerts
-  // on can hang with no prompt at all (Chrome's quiet mode only shows a small
-  // crossed bell in the address bar and waits), which left a seller staring at
-  // "Turning on..." in front of their own live. So the tap starts the request
-  // (it must start inside the tap, or the browser will not ask), closes the
-  // screen at once, and the result arrives later as a toast.
-  const turnOn = () => {
+  // LIVE POP-UP (owner, 2026-10-31): the tap never holds them in front of their own
+  // live. Chrome's quiet mode only shows a small crossed bell in the address bar and
+  // waits, which left a seller staring at "Turning on..." So the tap starts the
+  // request (it must start inside the tap, or the browser will not ask), closes the
+  // pop-up at once, and the result arrives later as a toast.
+  const turnOnAndClose = () => {
     log('tapped');
     const attempt = push.enable();
     finish();
     reportAlertsResult(attempt, log);
+  };
+
+  // REQUIRED SCREEN: the tap starts the request and the screen WAITS for the answer.
+  // Blocked: the browser never asks again, so the same button re-reads the setting
+  // (a reload, which is what Chrome needs after an unblock).
+  const turnOnAndWait = async () => {
+    log('tapped');
+    if (typeof Notification !== 'undefined' && Notification.permission === 'denied') {
+      log('reload');
+      window.location.reload();
+      return;
+    }
+    setNote(null);
+    setWaiting(true);
+    setSlow(false);
+    const slowTimer = setTimeout(() => { setSlow(true); log('slow'); }, SLOW_MS);
+    let r;
+    try { r = await push.enable(); } catch { r = { ok: false, reason: 'error' }; }
+    clearTimeout(slowTimer);
+    setWaiting(false);
+    setSlow(false);
+    log('result', { value: resultWord(r) });
+    if (r?.ok) { log('allowed'); setTurnedOn(true); return; }
+    if (r?.reason === 'denied') return; // the screen moves to the unblock steps
+    if (r?.reason === 'dismissed') { setNote('dismissed'); return; }
+    if (r?.reason === 'ios_needs_install' || r?.reason === 'unsupported') return;
+    setFails((n) => n + 1);
+    setNote('failed');
+  };
+
+  // iPhone: the button checks again. Inside Safari it cannot become the home-screen
+  // app, so it says where to go; in the installed app it asks for real.
+  const iosCheckAgain = () => {
+    log('recheck');
+    if (isStandalone()) turnOnAndWait();
+    else setNote('iosStill');
   };
 
   const appUrl = `${window.location.origin}/login`;
@@ -167,9 +247,22 @@ export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyeb
     return <Shell overlay={overlay} onCancel={cancel}><p style={S.sub}>{tr("leadAlerts.checkingThisDevice")}</p></Shell>;
   }
 
+  // Our side failed twice: the one button lets them through (never trap on our bug).
+  const ourFailure = required && fails >= 2;
+
+  const notes = required && (
+    <>
+      {waiting && !slow && <p style={S.note}>{tr("leadAlerts.waiting")}</p>}
+      {slow && <p style={S.note}>{tr("leadAlerts.slowHint")}</p>}
+      {!waiting && note === 'dismissed' && <p style={S.warn}>{tr("leadAlerts.dismissedNote")}</p>}
+      {!waiting && note === 'failed' && <p style={S.warn}>{tr(ourFailure ? "leadAlerts.failedTwice" : "leadAlerts.failedNote")}</p>}
+      {note === 'iosStill' && <p style={S.warn}>{tr("leadAlerts.iosStill")}</p>}
+    </>
+  );
+
   return (
     <Shell overlay={overlay} onCancel={cancel}>
-      <div style={S.ring}>{mode === 'on' ? <Check size={26} color="#4ade80" /> : <Bell size={26} color="#dc2626" />}</div>
+      <div style={S.ring}>{mode === 'on' ? <Check size={26} color="#16a34a" /> : <Bell size={26} color="#dc2626" />}</div>
       <p style={S.eyebrow}>{eyebrow}</p>
       <h1 style={S.title}>{mode === 'on' ? tr("leadAlerts.alertsAreOn") : title}</h1>
 
@@ -178,11 +271,22 @@ export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyeb
       {mode === 'ask' && (
         <>
           <p style={S.sub}>
-            {intro || tr("leadAlerts.buyersMoveOnFastTurn")}
+            {intro || tr(required ? "leadAlerts.requiredIntro" : "leadAlerts.buyersMoveOnFastTurn")}
           </p>
-          <button type="button" style={S.btn} onClick={turnOn}>
-            <Bell size={16} /> {tr("leadAlerts.turnOnAlerts")}
-          </button>
+          {!required && (
+            <button type="button" style={S.btn} onClick={turnOnAndClose}>
+              <Bell size={16} /> {tr("leadAlerts.turnOnAlerts")}
+            </button>
+          )}
+          {required && !ourFailure && (
+            <button type="button" style={{ ...S.btn, opacity: waiting && !slow ? 0.7 : 1 }} disabled={waiting && !slow} onClick={turnOnAndWait}>
+              <Bell size={16} /> {tr("leadAlerts.turnOnAlerts")}
+            </button>
+          )}
+          {ourFailure && (
+            <button type="button" style={S.btn} onClick={() => skip('our_error')}>{tr("leadAlerts.continue")}</button>
+          )}
+          {notes}
         </>
       )}
 
@@ -192,12 +296,16 @@ export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyeb
             {tr("leadAlerts.youAreInside")} {inAppName() || tr("leadAlerts.anApp")}{tr("leadAlerts.sBuiltInBrowserAnd")} {isIOS() ? tr("leadAlerts.safari") : tr("leadAlerts.chrome")} {tr("leadAlerts.andSignInWithThe")}
           </p>
           {isAndroid() ? (
-            <a href={chromeIntent} style={{ ...S.btn, textDecoration: 'none' }}><ExternalLink size={16} /> {tr("leadAlerts.openInChrome")}</a>
+            <a href={chromeIntent} onClick={() => log('open_chrome')} style={{ ...S.btn, textDecoration: 'none' }}><ExternalLink size={16} /> {tr("leadAlerts.openInChrome")}</a>
           ) : (
             <p style={S.steps}>{tr("leadAlerts.tapThe")} <b>···</b> {tr("leadAlerts.menuAtTheTopThen")} <b>{tr("leadAlerts.openInBrowser")}</b>{tr("leadAlerts.thenAddItToYour")}</p>
           )}
-          <button type="button" style={S.ghost} onClick={copyLink}><Copy size={14} /> {copied ? tr("leadAlerts.linkCopied") : tr("leadAlerts.copyTheLink")}</button>
-          <button type="button" style={S.skip} onClick={skip}>{tr("leadAlerts.continueHereForNow")}</button>
+          {/* iPhone: copying the link is the one button on the required screen. */}
+          {(!required || !isAndroid()) && (
+            <button type="button" style={required ? S.btn : S.ghost} onClick={copyLink}><Copy size={14} /> {copied ? tr("leadAlerts.linkCopied") : tr("leadAlerts.copyTheLink")}</button>
+          )}
+          {required && copied && <p style={S.note}>{tr("leadAlerts.copiedPaste")}</p>}
+          {!required && <button type="button" style={S.skip} onClick={() => skip()}>{tr("leadAlerts.continueHereForNow")}</button>}
         </>
       )}
 
@@ -211,15 +319,24 @@ export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyeb
             <li>{tr("leadAlerts.tap")} <b>{tr("leadAlerts.addToHomeScreen")}</b>{tr("leadAlerts.then")} <b>{tr("leadAlerts.add")}</b>.</li>
             <li>{tr("leadAlerts.openTheAppFromYour")} <b>{tr("leadAlerts.turnOnAlerts")}</b>.</li>
           </ol>
-          <button type="button" style={S.skip} onClick={skip}>{tr("leadAlerts.iWillDoItNow")}</button>
+          {required
+            ? <button type="button" style={S.btn} onClick={iosCheckAgain}>{tr("leadAlerts.checkAgain")}</button>
+            : <button type="button" style={S.skip} onClick={() => skip()}>{tr("leadAlerts.iWillDoItNow")}</button>}
+          {notes}
         </>
       )}
 
       {mode === 'unsupported' && (
         <>
-          <p style={S.sub}>{tr("leadAlerts.thisBrowserCannotReceiveAlerts")}</p>
-          <button type="button" style={S.ghost} onClick={copyLink}><Copy size={14} /> {copied ? tr("leadAlerts.linkCopied") : tr("leadAlerts.copyTheLink")}</button>
-          <button type="button" style={S.skip} onClick={skip}>{tr("leadAlerts.continueForNow")}</button>
+          <p style={S.sub}>{tr(required ? "leadAlerts.unsupportedRequired" : "leadAlerts.thisBrowserCannotReceiveAlerts")}</p>
+          {required ? (
+            <button type="button" style={S.btn} onClick={() => skip()}>{tr("leadAlerts.continue")}</button>
+          ) : (
+            <>
+              <button type="button" style={S.ghost} onClick={copyLink}><Copy size={14} /> {copied ? tr("leadAlerts.linkCopied") : tr("leadAlerts.copyTheLink")}</button>
+              <button type="button" style={S.skip} onClick={() => skip()}>{tr("leadAlerts.continueForNow")}</button>
+            </>
+          )}
         </>
       )}
 
@@ -228,11 +345,18 @@ export default function LeadAlertsStep({ userId, onDone, onCancel, eyebrow: eyeb
           <p style={S.sub}>{tr("leadAlerts.alertsAreBlockedForThis2")}</p>
           <ol style={S.list}>
             <li>{tr("leadAlerts.tapTheIconLeftOf")}</li>
-            <li>{tr("leadAlerts.open")} <b>{tr("leadAlerts.permissions")}</b> or <b>{tr("leadAlerts.siteSettings")}</b>{tr("leadAlerts.set")} <b>{tr("leadAlerts.notifications")}</b> to <b>{tr("leadAlerts.allow")}</b>.</li>
-            <li>{tr("leadAlerts.reloadThisPage")}</li>
+            <li>{tr("leadAlerts.open")} <b>{tr("leadAlerts.permissions")}</b> {tr("leadAlerts.or")} <b>{tr("leadAlerts.siteSettings")}</b>{tr("leadAlerts.set")} <b>{tr("leadAlerts.notifications")}</b> {tr("leadAlerts.to")} <b>{tr("leadAlerts.allow")}</b>.</li>
+            <li>{required ? tr("leadAlerts.deniedStep3") : tr("leadAlerts.reloadThisPage")}</li>
           </ol>
-          <button type="button" style={S.ghost} onClick={() => { log('reload'); window.location.reload(); }}>{tr("leadAlerts.iUnblockedItReload")}</button>
-          <button type="button" style={S.skip} onClick={skip}>{tr("leadAlerts.continueWeWillEmailYou")}</button>
+          {required ? (
+            <button type="button" style={S.btn} onClick={turnOnAndWait}>{tr("leadAlerts.checkAgain")}</button>
+          ) : (
+            <>
+              <button type="button" style={S.ghost} onClick={() => { log('reload'); window.location.reload(); }}>{tr("leadAlerts.iUnblockedItReload")}</button>
+              <button type="button" style={S.skip} onClick={() => skip()}>{tr("leadAlerts.continueWeWillEmailYou")}</button>
+            </>
+          )}
+          {notes}
         </>
       )}
     </Shell>
@@ -258,18 +382,21 @@ function Shell({ children, overlay, onCancel }) {
 }
 
 const S = {
-  root: { minHeight: '100vh', background: '#070A12', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 20px', fontFamily: "var(--xd-font-body, 'Outfit', system-ui, sans-serif)", boxSizing: 'border-box' },
-  overlay: { position: 'fixed', inset: 0, zIndex: 10050, background: '#070A12', overflowY: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '56px 20px 32px', fontFamily: "var(--xd-font-body, 'Outfit', system-ui, sans-serif)", boxSizing: 'border-box' },
-  close: { position: 'absolute', top: 12, right: 12, width: 40, height: 40, borderRadius: 20, border: 'none', background: 'rgba(255,255,255,0.08)', color: '#fff', fontSize: 24, lineHeight: 1, cursor: 'pointer' },
+  // ALERTS-GATE (owner rule, 2026-12-20): no tint anywhere. White surfaces, colour only on
+  // borders; the one action button is solid red because the owner asked for a red button.
+  root: { minHeight: '100vh', background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 20px', fontFamily: "var(--xd-font-body, 'Outfit', system-ui, sans-serif)", boxSizing: 'border-box' },
+  overlay: { position: 'fixed', inset: 0, zIndex: 10050, background: '#FFFFFF', overflowY: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '56px 20px 32px', fontFamily: "var(--xd-font-body, 'Outfit', system-ui, sans-serif)", boxSizing: 'border-box' },
+  close: { position: 'absolute', top: 12, right: 12, width: 40, height: 40, borderRadius: 10, border: '1px solid #D1D5DB', background: '#FFFFFF', color: '#111827', fontSize: 24, lineHeight: 1, cursor: 'pointer' },
   card: { width: 'min(420px, 100%)', textAlign: 'center' },
-  ring: { width: 64, height: 64, borderRadius: '50%', background: 'rgba(220,38,38,0.1)', border: '1px solid rgba(220,38,38,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 22px' },
-  eyebrow: { fontSize: 10, letterSpacing: '3px', textTransform: 'uppercase', color: '#dc2626', fontWeight: 600, margin: '0 0 8px' },
-  title: { fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(38px, 9vw, 52px)', letterSpacing: 2, color: '#E8EDF5', lineHeight: 1.05, margin: '0 0 14px', fontWeight: 400 },
-  sub: { fontSize: 14, color: 'rgba(255,255,255,0.6)', lineHeight: 1.6, margin: '0 0 22px' },
-  steps: { fontSize: 13, color: 'rgba(255,255,255,0.6)', lineHeight: 1.6, margin: '0 0 14px' },
-  list: { textAlign: 'left', fontSize: 13, color: 'rgba(255,255,255,0.7)', lineHeight: 1.7, margin: '0 0 22px', paddingLeft: 20 },
-  btn: { width: '100%', height: 52, background: '#dc2626', border: 'none', borderRadius: 10, color: '#fff', fontSize: 15, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'inherit', boxSizing: 'border-box' },
-  ghost: { width: '100%', height: 46, marginTop: 10, background: 'transparent', border: '1px solid rgba(255,255,255,0.15)', borderRadius: 10, color: 'rgba(255,255,255,0.8)', fontSize: 13, fontWeight: 500, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'inherit' },
-  skip: { marginTop: 16, background: 'none', border: 'none', color: 'rgba(255,255,255,0.4)', fontSize: 12, cursor: 'pointer', textDecoration: 'underline', fontFamily: 'inherit' },
-  warn: { fontSize: 12, color: '#fca5a5', margin: '12px 0 0', lineHeight: 1.5 },
+  ring: { width: 64, height: 64, borderRadius: '50%', background: '#FFFFFF', border: '1.5px solid #DC2626', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 22px' },
+  eyebrow: { fontSize: 10, letterSpacing: '3px', textTransform: 'uppercase', color: '#DC2626', fontWeight: 600, margin: '0 0 8px' },
+  title: { fontFamily: "'Bebas Neue', sans-serif", fontSize: 'clamp(38px, 9vw, 52px)', letterSpacing: 2, color: '#111827', lineHeight: 1.05, margin: '0 0 14px', fontWeight: 400 },
+  sub: { fontSize: 14, color: '#4B5563', lineHeight: 1.6, margin: '0 0 22px' },
+  steps: { fontSize: 13, color: '#4B5563', lineHeight: 1.6, margin: '0 0 14px' },
+  list: { textAlign: 'left', fontSize: 13, color: '#374151', lineHeight: 1.7, margin: '0 0 22px', paddingLeft: 20 },
+  btn: { width: '100%', height: 52, background: '#DC2626', border: 'none', borderRadius: 10, color: '#FFFFFF', fontSize: 15, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'inherit', boxSizing: 'border-box' },
+  ghost: { width: '100%', height: 46, marginTop: 10, background: '#FFFFFF', border: '1px solid #D1D5DB', borderRadius: 10, color: '#111827', fontSize: 13, fontWeight: 500, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontFamily: 'inherit' },
+  skip: { marginTop: 16, background: 'none', border: 'none', color: '#6B7280', fontSize: 12, cursor: 'pointer', textDecoration: 'underline', fontFamily: 'inherit' },
+  note: { fontSize: 13, color: '#4B5563', margin: '14px 0 0', lineHeight: 1.5 },
+  warn: { fontSize: 13, color: '#B91C1C', margin: '14px 0 0', lineHeight: 1.5 },
 };

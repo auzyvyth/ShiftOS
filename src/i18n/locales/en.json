@@ -4574,7 +4574,22 @@
     "close": "Close",
     "lastStep": "Last step",
     "title": "TURN ON LEAD ALERTS",
-    "theSquareWithTheArrowChrome": "(the square with the arrow) in Chrome's address bar at the top."
+    "theSquareWithTheArrowChrome": "(the square with the arrow) in Chrome's address bar at the top.",
+    "oneMoreStep": "One more step",
+    "requiredIntro": "Your dashboard opens as soon as alerts are on. Every buyer message, booking or enquiry then reaches your phone, even with the app closed.",
+    "waiting": "Waiting for your phone to answer...",
+    "slowHint": "No pop-up? Tap the bell icon in the address bar at the top, then choose Allow.",
+    "dismissedNote": "Alerts are not allowed yet. Tap the button again and choose Allow.",
+    "failedNote": "Alerts did not turn on. Please try again.",
+    "failedTwice": "Alerts still cannot turn on on this device. You can continue for now, and we will ask again when you next sign in.",
+    "continue": "Continue",
+    "checkAgain": "Check again",
+    "iosStill": "You are still in the browser. Open Drevo from its icon on your Home Screen, sign in, then turn alerts on there.",
+    "copiedPaste": "Link copied. Open Safari, paste the link and sign in with the same email.",
+    "unsupportedRequired": "This browser cannot receive alerts. To get leads, open your account on your phone in Chrome (Android) or Safari (iPhone).",
+    "deniedStep3": "Come back here and tap Check again.",
+    "or": "or",
+    "to": "to"
   },
   "chatPhotos": {
     "leadTitle": "Photos in chat",
