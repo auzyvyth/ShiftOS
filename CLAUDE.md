@@ -2319,7 +2319,9 @@ A model named "Omoda ..." under brand Jaecoo shows its own name (`modelDisplayNa
 What WhatsApp / Facebook show when a link is shared. ONE list, `OG_IMAGES` (`src/config/ogImages.js`), read by
 the SPA Helmet AND `api/og.js` (the crawler page is what WhatsApp actually reads): `og-marketplace.jpg` (buyers:
 home, showroom, hubs, guides, articles, fallbacks; `og-default.jpg` is a copy for old links), `og-dealers.jpg`
-(/shiftos), `og-salesmen.jpg` (/for-salesmen, /plans). The old dark "ShiftOS / XDRIVE.MY" card is gone.
+(/shiftos), `og-salesmen-premium.jpg` (/for-salesmen, /plans: Premium loan check + brand rebate, OG-2 2026-12-21;
+`og-salesmen.jpg` kept for old links), `og-find-me.jpg` (/find-me), `og-deals.jpg` (every /deals page),
+`og-new-cars.jpg` (/new-cars/:brand/:model; brand pages keep a model photo). The old dark "ShiftOS / XDRIVE.MY" card is gone.
 Built by `tools/og/compose.mjs` from REAL components with demo data (`tools/og/harness`, `capture.cjs` -> `shots/`):
 ShowroomCard, the dealer Overview money cards, the Premium dashboard + Live calculator phones. Never redraw a
 screen. A changed picture = a NEW filename (previews are cached per URL for days).

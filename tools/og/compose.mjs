@@ -1,7 +1,10 @@
 // Builds the static link-preview pictures (og:image, 1200x630 JPEG) into public/:
 //   og-marketplace.jpg  buyers: /, /showroom, hubs, articles... (also copied to og-default.jpg)
 //   og-dealers.jpg      DrevoOS, the dealer software (/shiftos)
-//   og-salesmen.jpg     seller CRM + Live calculator (/for-salesmen, /plans)
+//   og-salesmen-premium.jpg  Premium: loan check + brand rebate (/for-salesmen, /plans)
+//   og-deals.jpg        Drevo Deals (/deals...)   og-find-me.jpg  Find me (/find-me...)
+//   og-new-cars.jpg     new-car model pages (/new-cars/:brand/:model)
+// og-salesmen.jpg (the old calculator + CRM picture) stays in public/ for links shared before 2026-12-21.
 // Drevo ad colours: white room, red panel, black words. The pictures inside are the REAL app
 // components rendered with demo data (shots/, made by harness/capture.cjs), never redrawn.
 // Run: node tools/og/compose.mjs   (after re-capturing shots/ when the screens change)
@@ -101,15 +104,49 @@ await build('og-dealers.jpg', {
   return [{ ...c, r: 22, left: 612, top: 165 }];
 });
 
-// Salesmen: the real Premium dashboard and the Live loan calculator, as two phones.
-await build('og-salesmen.jpg', {
-  label: 'Untuk salesman kereta', line1: 'Kalkulator loan', line2: '& CRM lead.',
-  sub: 'Kira monthly untuk live, dan tahu siapa perlu di-call hari ni.', url: 'drevo.my/for-salesmen',
+// A crop of a saved screen (shots/), as a rounded picture `w` wide.
+const shotCrop = async (f, [left, top, width, height], w, r) =>
+  rounded(await sharp(shot(f)).extract({ left, top, width, height }).png().toBuffer(), w, r);
+
+// Salesmen (OG-2, owner 2026-12-21: "doesn't really communicate the premium"): the two Premium pillars.
+// loan-check-ms.png = the seller's loan check result (sample buyer "Hafiz (contoh)", from the loan check ad);
+// deal-offer.png = Airy Motor's own brand deal card, cut from /deals/hyundai/stargazer (owner's account).
+await build('og-salesmen-premium.jpg', {
+  label: 'Drevo Premium · salesman', line1: 'Semak loan', line2: '& rebat jenama.',
+  sub: 'Tahu siapa layak loan lebih awal. Rebat anda dipaparkan di Drevo Deals.', url: 'drevo.my/for-salesmen',
 }, async () => {
-  const phone = async (f) => rounded(await sharp(pub(`for-salesmen/${f}`)).png().toBuffer(), 270, 30);
-  const a = await phone('hero-calc-ms.webp');
-  const b = await phone('hero-dash-ms.webp');
-  return [{ ...b, r: 30, left: 905, top: 120 }, { ...a, r: 30, left: 650, top: 60 }];
+  const loan = await shotCrop('loan-check-ms.png', [0, 0, 1074, 1700], 280, 26);
+  const offer = await shotCrop('deal-offer.png', [0, 0, 474, 292], 330, 20);
+  return [{ ...loan, r: 26, left: 640, top: 40 }, { ...offer, r: 20, left: 855, top: 360 }];
+});
+
+// Drevo Deals: the Deals home and one brand's offers page (drevo.my at 500 px wide, 2026-12-21).
+await build('og-deals.jpg', {
+  label: 'Drevo Deals', line1: 'Kereta sama.', line2: 'Rebat berbeza.',
+  sub: 'Banding rebat dealer, hadiah dan tarikh tamat setiap penasihat jualan untuk harga rasmi yang sama.', url: 'drevo.my/deals',
+}, async () => {
+  const brand = await shotCrop('deals-brand.png', [0, 65, 500, 927], 270, 24);
+  const home = await shotCrop('deals-index.png', [0, 65, 500, 715], 270, 24);
+  return [{ ...brand, r: 24, left: 905, top: 110 }, { ...home, r: 24, left: 640, top: 60 }];
+});
+
+// Find me: the top of the board only (the saved shot is cut above the buyer posts, which are real people's).
+await build('og-find-me.jpg', {
+  label: 'Drevo Find me', line1: 'Beritahu kereta', line2: 'yang anda cari.',
+  sub: 'Dealer dan ejen yang ada kereta itu akan menghubungi anda. Nama anda tersembunyi sehingga anda membalas.', url: 'drevo.my/find-me',
+}, async () => {
+  const top = await shotCrop('find-me.png', [0, 65, 500, 265], 520, 22);
+  return [{ ...top, r: 22, left: 640, top: 185 }];
+});
+
+// New cars (model pages): a brand's price list and one model page.
+await build('og-new-cars.jpg', {
+  label: 'Kereta baharu', line1: 'Harga rasmi', line2: 'kereta baharu.',
+  sub: 'Setiap model dan varian, ansuran bulanan dan penasihat jualan yang menjualnya.', url: 'drevo.my',
+}, async () => {
+  const list = await shotCrop('newcars-brand.png', [0, 65, 500, 927], 270, 24);
+  const model = await shotCrop('newcars-model.png', [0, 65, 500, 635], 270, 24);
+  return [{ ...list, r: 24, left: 905, top: 110 }, { ...model, r: 24, left: 650, top: 60 }];
 });
 
 fs.copyFileSync(pub('og-marketplace.jpg'), pub('og-default.jpg'));

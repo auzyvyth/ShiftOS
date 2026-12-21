@@ -396,7 +396,7 @@ function buildNewModelHtml(brand, rows, advisors) {
     ${en.html}
     </section>
   </main>`;
-  return htmlShell({ lang: "ms", title: ms.copy.title, description: ms.copy.description, canonical, body, extraHead: LOCALE_HEAD });
+  return htmlShell({ lang: "ms", title: ms.copy.title, description: ms.copy.description, canonical, image: OG_IMAGES.newCars, body, extraHead: LOCALE_HEAD });
 }
 
 // OFFERS-1: /deals, /deals/:brand, /deals/:brand/:model. Same words as DealsPage (src/config/dealsCopy.js). An offer is the
@@ -442,7 +442,7 @@ function buildDealsHtml(hit) {
   </main>`;
   }
   // /deals with nothing on it yet stays out of the index until the first offer.
-  return htmlShell({ title: copy.title, description: copy.description, canonical, body: `  ${main}`, ...(groups.length ? {} : { robots: "noindex, follow" }) });
+  return htmlShell({ title: copy.title, description: copy.description, canonical, image: OG_IMAGES.deals, body: `  ${main}`, ...(groups.length ? {} : { robots: "noindex, follow" }) });
 }
 
 // BRAND-HUB: /new-cars/:brand. Same copy as BrandHubPage (brandHub.js). Prices, photos and links only.
@@ -1349,7 +1349,7 @@ const STATIC_PAGES = {
   },
   // The board's own posts are buyer-typed and expire in 30 days, so crawlers
   // get the explainer only; single posts (/find-me/<id>) are noindex below.
-  "/find-me": () => htmlShell({ title: FIND_ME_COPY.title, description: FIND_ME_COPY.description, canonical: `${SITE_URL}/find-me`, body: `  <main><h1>${esc(FIND_ME_COPY.h1)}</h1><p>${esc(FIND_ME_COPY.intro(5))}</p><p><a href="${SITE_URL}/showroom">Browse cars on Drevo</a></p></main>` }),
+  "/find-me": () => htmlShell({ title: FIND_ME_COPY.title, description: FIND_ME_COPY.description, canonical: `${SITE_URL}/find-me`, image: OG_IMAGES.findMe, body: `  <main><h1>${esc(FIND_ME_COPY.h1)}</h1><p>${esc(FIND_ME_COPY.intro(5))}</p><p><a href="${SITE_URL}/showroom">Browse cars on Drevo</a></p></main>` }),
   "/saved": () => htmlShell({ title: "Saved Cars | Drevo", description: "Your saved used car listings on Drevo.", canonical: `${SITE_URL}/saved`, robots: "noindex, follow", body: "  <main><h1>Saved cars</h1></main>" }),
   "/account": () => htmlShell({ title: "My Account | Drevo", description: "Your Drevo account.", canonical: `${SITE_URL}/account`, robots: "noindex, follow", body: "  <main><h1>My account</h1></main>" }),
 };
@@ -1454,7 +1454,7 @@ async function render(req) {
 
   // A single Find me post: buyer-typed and short-lived, never indexed.
   if (pathname.startsWith("/find-me/")) {
-    return html(htmlShell({ title: "Wanted car | Drevo", description: FIND_ME_COPY.description, canonical: `${SITE_URL}${pathname}`, robots: "noindex, follow", body: "  <main><h1>Wanted car</h1></main>" }));
+    return html(htmlShell({ title: "Wanted car | Drevo", description: FIND_ME_COPY.description, canonical: `${SITE_URL}${pathname}`, image: OG_IMAGES.findMe, robots: "noindex, follow", body: "  <main><h1>Wanted car</h1></main>" }));
   }
 
   // Drevo Stories: the buyer's consent page is private; a dealer's stories are public on its own site only.
