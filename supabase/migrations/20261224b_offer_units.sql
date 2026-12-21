@@ -8,8 +8,9 @@
 --     count trustworthy enough to show in public.
 --  2. get_deals(): two new columns at the END, `units integer` and `units_at date` (null unless the offer has a valid pair).
 --     Changing a RETURNS TABLE needs drop + create, so the revoke/grant pair is run again (the /deals page is public).
--- QUEUED: apply only in the 00:00-09:00 MYT window, with the owner's yes (staging shares the live DB). After it runs, set
--- DB_OFFER_UNITS = true in src/utils/pageSite.js. Before that the app neither writes nor reads the new keys.
+-- APPLIED 2026-12-21 ~10:57 MYT on the owner's word ("Apply the database now. No one is live."); checks after: one row each,
+-- get_deals anon+authenticated true, _page_site_ok anon false, get_deals count 37 before and after, 0 page_sites failing.
+-- DB_OFFER_UNITS flipped to true in src/utils/pageSite.js right after.
 -- Rollback: re-run the two function bodies from 20261216a_variant_rebates.sql (the units keys then stay in the JSON, unread).
 
 begin;

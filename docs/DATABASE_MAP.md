@@ -85,9 +85,9 @@ Offers (brand deals) are not a table of their own: each one is a row of `profile
 `vr`, gifts, end date). The public read is `get_deals()` (no phone numbers, Premium only, ended offers dropped). The app
 reads it once per visit (`src/hooks/useLiveOffers.js`) for `/deals`, the car page and `/new-cars/:brand/:model`; the
 seller's own page reads its `page_site` directly. Rebate and price-after-rebate maths: `src/utils/offerPrice.js`.
-OFFER-UNITS (migration `20261224b_offer_units.sql`, QUEUED): an offer row may also carry `units` (1..99, the seller's own count of
+OFFER-UNITS (migration `20261224b_offer_units.sql`, applied 21 Dec 2026): an offer row may also carry `units` (1..99, the seller's own count of
 units left) and `ua` (the day she last set it); `_page_site_ok` checks the pair and `get_deals()` returns them as `units` and
-`units_at`. Buyer words: `src/utils/offerUrgency.js`. The app only writes them once `DB_OFFER_UNITS` is true in `src/utils/pageSite.js`.
+`units_at`. Buyer words: `src/utils/offerUrgency.js`. Gate `DB_OFFER_UNITS` in `src/utils/pageSite.js` is on.
 
 ## 4. Leads, deals and after-sale
 

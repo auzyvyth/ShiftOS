@@ -56,10 +56,10 @@ export const PROMO_MAX = DB_PROMO_CAP_50 ? 50 : DB_PROMO_CAP_40 ? 40 : 12;
 export const DB_VARIANT_REBATES = true;
 // OFFER-UNITS (owner 2026-12-21, "urgency badge ... limited stock"): an offer may carry the seller's own count of units left,
 // `units` (1..UNITS_MAX in utils/offerUrgency.js) + `ua` (YYYY-MM-DD, the day she last set it). Migration
-// 20261224b_offer_units.sql teaches the DB to check both and get_deals() to return them. QUEUED: keep this gate false until
-// that migration is applied (00:00-09:00 MYT window), then flip it. Closed, cleanSite drops the fields and the offer sheet
+// 20261224b_offer_units.sql teaches the DB to check both and get_deals() to return them. APPLIED 2026-12-21 ~10:57 MYT (owner:
+// "Apply the database now. No one is live."), so the gate is open. Closed, cleanSite drops the fields and the offer sheet
 // hides the box, so nothing is saved that /deals and the car page cannot show. npm run test:offerurgency checks the SQL file.
-export const DB_OFFER_UNITS = false;
+export const DB_OFFER_UNITS = true;
 export const VR_MAX = 8;
 export const DELIVERY_MAX = 12;
 export const MODEL_MAX = 40;
