@@ -20,8 +20,14 @@
 //   allowed   the browser said yes and the device was saved
 //   result    the last answer: allowed / blocked / dismissed / save_failed / error / ... (value)
 //   slow      15 s passed with no answer (usually Chrome's small bell prompt)
-//   skipped   which screen they continued past without alerts (value)
+//   skipped   which screen they continued past without alerts (value). On the required
+//             screen (ALERTS-GATE) only 'unsupported' or 'our_error' can appear.
 //   closed    closed the Live pop-up without turning alerts on
+//   gate      'dashboard' when the required screen opened over the dashboard (value,
+//             components/onboarding/SellerAlertsGate.jsx), not at the end of signup
+//   recheck   pressed "Check again" on the iPhone add-to-home-screen steps
+//   open_chrome  pressed "Open in Chrome" inside an Android app browser
+//   reload    pressed the button while alerts were still blocked (the page reloads)
 // Nothing about buyers, and no browser data beyond the device kind.
 
 import { logNewsStep } from '../components/news/newsSeen';

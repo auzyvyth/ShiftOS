@@ -16,6 +16,7 @@ const SentryRoutes = Sentry.withSentryReactRouterV7Routing(Routes);
 import ScrollToTop from "./components/ScrollToTop";
 import StayInApp from "./components/StayInApp";
 import StaffAccessGate from "./components/StaffAccessGate";
+import SellerAlertsGate from "./components/onboarding/SellerAlertsGate";
 import ConsentBanner from "./components/ConsentBanner";
 import InstallPrompt from "./components/InstallPrompt";
 import OfflineBanner from "./components/OfflineBanner";
@@ -190,6 +191,8 @@ function App() {
       <StayInApp />
       {/* A staff member the owner switched off: one screen on every staff page (DASH-TEST 3) */}
       <StaffAccessGate />
+      {/* A new seller with no push device: the required lead alerts screen over the dashboard (ALERTS-GATE) */}
+      <SellerAlertsGate />
       <Toaster
         position="bottom-right"
         containerAriaLabel={tApp("shell.toastRegion")}

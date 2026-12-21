@@ -1369,20 +1369,29 @@ never committed to this repo, and dead because of a few missing pieces. Anyone p
   dismissible.
 - **Lead alerts are the LAST step of every seller signup (PUSH-ONBOARD, 2026-10-31):**
   `src/components/onboarding/LeadAlertsStep.jsx`, shown by `SalesmanOnboarding` (after the
-  profile saves) and `SalesmanSetup` (after the password, the console-made path). Where the
-  browser can do push there is NO skip. Where it cannot (in-app browser, iPhone outside the
-  home-screen app, permission blocked, our own save failing) it says what to do and lets
-  them through: a gate with no way out loses the signup. On 2026-10-31 no real seller had a
-  push device. A new way to create a seller account must end on this step too.
+  profile saves) and `SalesmanSetup` (after the password, the console-made path). On 2026-10-31
+  no real seller had a push device. A new way to create a seller account must end on this step too.
+  **REQUIRED since ALERTS-GATE (owner, 2026-12-21: "Block everything and put a red button, just
+  one"):** as a full screen it has NO skip in any mode and stays open until the device is saved.
+  One red button per mode: turn on (waits for the answer, 15 s bell hint), check again (blocked;
+  iPhone outside the home-screen app), open in Chrome / copy the link (app browsers). The only ways
+  through without alerts: a browser with no push at all, and our own save failing twice (never trap
+  on our bug). **The dashboard is gated too:** `SellerAlertsGate` (App.jsx) shows the same screen
+  over /salesman, /salesman-lite, /salesman-premium for a seller created on or after `GATE_FROM`
+  (`src/utils/alertsGate.js`) with no `push_subscriptions` row on any device. Needed because
+  signup sets `onboarding_complete` before this step, and the iPhone home-screen app has its own
+  login. Existing sellers are not gated; moving `GATE_FROM` back extends it. A failed read never
+  gates.
   **Also in front of Live presentation** (owner, 2026-10-31: sellers mostly use Live):
   `openLive` in `SalesmanProfilePage.jsx` opens the same component as a pop-up (`onCancel`
   given: portal, scroll lock, Back = do not go live), ONCE A DAY per device until alerts are
   on (`xd_live_alerts_day`, Malaysia date). **The button never holds anyone on the screen
-  (owner, 2026-10-31):** the tap starts `enable()` (it must start inside the tap or the browser
-  will not ask), closes the screen at once, and the outcome is a toast (`reportAlertsResult`).
+  (owner, 2026-10-31), FOR THE LIVE POP-UP ONLY since ALERTS-GATE:** the tap starts `enable()` (it
+  must start inside the tap or the browser will not ask), closes the pop-up at once, and the outcome
+  is a toast (`reportAlertsResult`).
   Chrome's QUIET permission mode shows no pop-up, only a crossed bell in the address bar, and
   the request never answers: the owner's own test sat on "Turning on..." in front of a live.
-  After 15s still open, the toast says to tap that bell. Signup's last step works the same way.
+  After 15s still open, the toast says to tap that bell. The required screen shows the same hint on screen.
 - **SELLERS have an email backup too: `notify-seller-unread`** (cron jobid 17,
   every 15 min, migration `20260926b`). Buyers had one (`notify-chat-unread`);
   sellers did not, so a lead whose push had no device to land on was simply
