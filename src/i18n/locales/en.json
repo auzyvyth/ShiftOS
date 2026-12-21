@@ -2577,7 +2577,8 @@
         "tooMany": "That's the daily limit for quotes. Try again tomorrow.",
         "notAllowed": "This car isn't yours to quote, or Premium has ended.",
         "pickVariant": "Pick the variant again and send.",
-        "sendFailed": "Couldn't make the link. Check your connection and try again."
+        "sendFailed": "Couldn't make the link. Check your connection and try again.",
+        "liteLimit": "This month's free quotes are used up. Premium has no monthly limit."
       },
       "made": "Link ready. If WhatsApp didn't open, use these:",
       "openWa": "Open WhatsApp",
@@ -4314,6 +4315,9 @@
     "deliveryTimeTradeInHelp": "Delivery time, trade-in, help with the loan, what's in stock this month. Don't promise a loan approval or a rebate that has ended.",
     "saving": "Saving...",
     "saveChanges": "Save changes",
+    "modelYear": "Model year",
+    "modelYearNote": "The year of the units you sell. Variants, specs and price follow the official price list.",
+    "modelYearOlderNote": "Specs follow this year's official price list. If your units differ, say so under What you offer. For a discount on last year's stock, add a rebate in the Offer for this model.",
     "putItOnMyPage": "Put it on my page",
     "addAPhotoToContinue": "Add a photo to continue",
     "sellingAUsedOrRecon": "Selling a used or recon car? Use the used-car form",
@@ -4337,6 +4341,8 @@
     "loadingPhotos": "Loading photos..."
   },
   "newCarInfo": {
+    "offerFrom": "From",
+    "offerFine": "Not every buyer gets the full rebate. Confirm the final price with the advisor.",
     "variant": "Variant",
     "new": "New",
     "thisSeller": "This seller",
@@ -6889,7 +6895,8 @@
       "invalid_monthly": "A monthly budget must be between RM 100 and RM 20,000.",
       "invalid_condition": "Pick new or used.",
       "invalid_choice": "Something in the form is not valid. Check your choices.",
-      "invalid_photo": "That photo is not valid. Please choose another one."
+      "invalid_photo": "That photo is not valid. Please choose another one.",
+      "premium_first": "Premium sellers answer new requests first. Please try again shortly."
     },
     "close": "Close",
     "formTitle": "What car do you want?",
@@ -7413,6 +7420,13 @@
     "goPremium": "Go Premium"
   },
   "offers": {
+    "tagLabel": "Label (optional)",
+    "tagNone": "No label",
+    "pTag": "Pick a label from the list.",
+    "unitsLabel": "Units left (optional)",
+    "unitsPh": "e.g. 5",
+    "unitsHelp": "How many units this offer has left, 1 to {{max}}. Leave it empty if there is no limit. Update it as units sell.",
+    "pUnits": "Units left is 1 to {{max}}.",
     "title": "Offer for {{model}}",
     "sub": "Buyers compare this on Drevo Deals next to other advisors. It hides itself after the last day.",
     "rebateLabel": "Rebate (RM off the official price)",
@@ -7455,6 +7469,23 @@
     "nudgeBody": "Drevo is launching Drevo Deals, a single page where buyers compare each advisor's offer on the same car. Add your rebate and gifts to be included. It takes about a minute.",
     "nudgeCta": "Add an offer",
     "nudgeLater": "Not now"
+  },
+  "rebateCheck": {
+    "title": "Check this rebate amount again",
+    "body": "This rebate is above RM10,000. Make sure the amount is right before buyers see it.",
+    "rebate": "Rebate",
+    "priceLowest": "Lowest official price",
+    "price": "Official price",
+    "after": "Price after rebate",
+    "share": "This rebate is about {{pct}}% of the official price.",
+    "noPrice": "The official price for this model could not be read yet. Make sure the rebate is right.",
+    "edit": "Edit",
+    "confirm": "Confirm",
+    "allVariants": "This amount will show on all {{count}} variants.",
+    "spreadHelp": "A rebate this large usually differs by variant. Set the rebate for each variant so buyers see the right price.",
+    "spreadHelpNoSplit": "A rebate this large usually differs by variant. To set it per variant, save this model on its own or open its offer from the car card.",
+    "perVariant": "Set per variant",
+    "confirmAll": "Yes, same for all variants"
   },
   "ap": {
     "tryAgain": "Try again",
@@ -7656,6 +7687,12 @@
     }
   },
   "nc": {
+    "offerFrom": "From",
+    "offerOthers": "Not every buyer gets the full rebate. Other advisors below may offer differently.",
+    "offerBelow": "From the advisors below. Not every buyer gets the full rebate.",
+    "nGifts_one": "{{count}} gift",
+    "nGifts_other": "{{count}} gifts",
+    "otherVariants": "No rebate listed for {{variant}}",
     "loadFail": "Couldn't load prices right now. Please refresh to try again.",
     "loading": "Loading...",
     "crumb": "Breadcrumb",
@@ -7837,6 +7874,9 @@
     "allBrands": "All brands and models"
   },
   "apm": {
+    "offerFineNoDate": "{{name}} confirms the final price.",
+    "offerFine": "{{until}}. {{name}} confirms the final price.",
+    "vRebate": "{{rm}} rebate",
     "photos": "Photos",
     "photoN": "Photo {{n}} of {{total}}",
     "variant": "Variant",
@@ -8183,5 +8223,32 @@
   "fmActive": {
     "word": "Active",
     "title": "This buyer's request is still open"
+  },
+  "liteTaste": {
+    "close": "Close",
+    "quote": {
+      "button": "Quote ({{left}} free left)",
+      "sheetTitle": "Send a quote",
+      "left": "{{left}} of {{limit}} free quotes left this month.",
+      "leftSub": "Lite can send a few quotes a month. Premium has no monthly limit.",
+      "usedUp": "You've used all {{limit}} free quotes this month.",
+      "usedUpSub": "New ones start on {{date}}.",
+      "cta": "Try Premium",
+      "limitError": "This month's free quotes are used up. Premium has no monthly limit."
+    },
+    "findMe": {
+      "title": "Premium sellers answer first",
+      "body": "This buyer is waiting. For the first {{mins}} minutes, only Premium sellers can answer a new request. You can answer from {{time}}.",
+      "cta": "Try Premium",
+      "later": "Answer later",
+      "line": "Premium sellers answer first. You can answer from {{time}}."
+    },
+    "liveIntro": {
+      "title": "Try Live Quote",
+      "body": "A viewer asked about a car? Send them the price and the monthly payment as their own link. You can see when they open it.",
+      "left": "Lite gets {{limit}} free quotes a month. {{left}} left this month.",
+      "usedUp": "You've used this month's {{limit}} free quotes. Premium has no monthly limit.",
+      "cta": "Send a quote"
+    }
   }
 }

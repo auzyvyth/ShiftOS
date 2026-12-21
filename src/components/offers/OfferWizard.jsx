@@ -14,6 +14,14 @@
 // Look (owner, 2026-12-15): full screen, dark, one idea per screen, a big centred headline, fields in a rounded card of rows,
 // ONE big white pill at the bottom, a success tick at the end. Words: `ow.*` (en + ms), the app language only. Malay is standard
 // Malay here (no `kat`, `dah`, `tak`), like the loan check pop-up (docs/VOICE.md). Portalled, scroll locked.
+// REBATE-CONFIRM (owner 2026-12-21): a rebate above RM10,000 stops at RebateConfirm.jsx before the write, one row per model
+// being saved (today's model, or every model on "same offer for all"), against each model's lowest official price
+// (variants read with useNewCarInfos while the pop-up is open; rows from utils/rebateCheck.js). Sahkan saves, Ubah goes back.
+// REBATE-PER-VARIANT (owner 2026-12-21): this pop-up has one rebate box. When that rebate is above RM10,000 and today's model
+// has 2+ priced variants, the confirm step leads with "Tetapkan ikut varian": it opens OfferSheet.jsx for that model in
+// per-variant mode, with the gifts, line and last day carried over (`start`), and the sheet's save ends the day here
+// (`onSaved`). On "same offer for all" (many models) there is no per-variant answer: the step explains how, and the seller
+// picks "Ya, sama untuk semua varian" or Ubah.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Car, Check, ChevronDown, Tag, X } from 'lucide-react';
@@ -30,6 +38,10 @@ import { defaultOfferUntil as defaultUntil, cleanSite, activePromos, findOffer, 
 import { orderForDeals, modelKey } from '../../config/dealModelOrder';
 import { DAILY_KEY, answeredToday, cleanDaily, laterUsedToday, monthEnd, saidNoPromo, saveDaily } from '../../utils/offerDaily';
 import { premiumDark as P } from '../../theme/tokens';
+import { useNewCarInfos } from '../newcar/NewCarListingInfo';
+import { bigRebates } from '../../utils/rebateCheck';
+import RebateConfirm from './RebateConfirm';
+import OfferSheet from './OfferSheet';
 
 const NOT_LIVE = ['sold', 'archived', 'rejected', 'pending_approval', 'private'];
 const SEEN = 'xd_offer_wizard_seen'; // sessionStorage: it tries once per visit; the day's rules are in brand_deals_daily
@@ -62,6 +74,8 @@ export default function OfferWizard({ userId, listings, blocked, onOpenChange, o
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [saved, setSaved] = useState(0);
+  const [confirm, setConfirm] = useState(null); // REBATE-CONFIRM: { cars, rows } while the "Semak semula" step is open
+  const [sheet, setSheet] = useState(null);     // REBATE-PER-VARIANT: the model open in OfferSheet, per variant
   // "Scroll for more": true while the pop-up has content below the fold (a phone shows only the top of the model screen).
   const boxRef = useRef(null);
   const [more, setMore] = useState(false);
@@ -88,6 +102,8 @@ export default function OfferWizard({ userId, listings, blocked, onOpenChange, o
     return all.slice(0, room);
   }, [site, daily, listings, today]);
   const log = (step, opts) => logNewsStep(userId, NEWS_ID, step, opts);
+  // REBATE-CONFIRM: the queued models' priced variants (cheapest first), read only while the pop-up is open.
+  const infos = useNewCarInfos(open ? queue.map((c) => c.id).filter(Boolean) : []);
   const doneToday = answeredToday(daily, today);
   // Pending: it wants to open on this visit and has not yet. Counted before the offers and the record load too
   // (the list is empty until then), so the lesser pop-ups never slip in first.
@@ -149,10 +165,16 @@ export default function OfferWizard({ userId, listings, blocked, onOpenChange, o
   const set = (patch) => { setForm((f) => ({ ...f, ...patch })); setErr(''); };
   const toggle = (k) => set({ gifts: form.gifts.includes(k) ? form.gifts.filter((g) => g !== k) : [...form.gifts, k] });
 
-  // Writes the typed offer for `cars` in ONE save. Returns true on success.
-  const saveFor = async (cars) => {
+  // Writes the typed offer for `cars` in ONE save. Returns true on success. `checked` = Sahkan was pressed on the
+  // REBATE-CONFIRM step; without it a rebate above RM10,000 opens that step and nothing is written yet.
+  const saveFor = async (cars, checked = false) => {
     const p = offerProblem({ ...form }, today);
     if (p) { const k = problemKey(p); setErr(k ? t(k, { max: REBATE_MAX.toLocaleString('en-MY'), days: PROMO_DAYS_MAX }) : p); return false; }
+    if (!checked) {
+      const rows = cars.flatMap((c) => bigRebates({ rebate: form.rebate }, (infos[c.id]?.variants || []).filter((v) => v?.price != null))
+        .map((b) => ({ ...b, name: [c.brand, c.model].filter(Boolean).join(' ') })));
+      if (rows.length) { setConfirm({ cars, rows }); return false; }
+    }
     setBusy(true); setErr('');
     try {
       const { data, error } = await supabase.from('profiles').select('page_site').eq('id', userId).maybeSingle();
@@ -193,6 +215,19 @@ export default function OfferWizard({ userId, listings, blocked, onOpenChange, o
     toast(t('ow.noPromoToast'));
     close();
   };
+
+  // REBATE-PER-VARIANT: only for ONE model (today's); the sheet carries what was typed here.
+  const onPerVariant = confirm?.cars?.length === 1 ? () => { setSheet(confirm.cars[0]); setConfirm(null); } : undefined;
+  const onSheetSaved = () => {
+    setSaved(1);
+    remember({ day: today });
+    log('posted');
+    log('saves', { count: true });
+    if (queue.length <= 1) log('finished');
+    close(); // the sheet already said "saved"; no second success screen
+  };
+
+  const onConfirmBig = async () => { const cars = confirm?.cars || []; const ok = await saveFor(cars, true); setConfirm(null); if (ok) setDone(true); };
 
   if (!open) return null;
   const car = !done ? queue[0] || null : null;
@@ -315,6 +350,9 @@ export default function OfferWizard({ userId, listings, blocked, onOpenChange, o
           {done && <button type="button" onClick={() => { toast.success(t('offers.saved')); close(); }} style={pill}>{t('ow.close')}</button>}
         </div>
       </div>
+      {confirm && <RebateConfirm rows={confirm.rows} busy={busy} onEdit={() => setConfirm(null)} onConfirm={onConfirmBig} onPerVariant={onPerVariant} />}
+      {sheet && <OfferSheet car={sheet} userId={userId} onClose={() => setSheet(null)} onSaved={onSheetSaved}
+        start={{ gifts: form?.gifts, text: form?.text, until: form?.until }} />}
     </div>,
     document.body,
   );

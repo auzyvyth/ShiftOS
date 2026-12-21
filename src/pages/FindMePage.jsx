@@ -12,7 +12,11 @@ import { Sheet, useViewer } from './findme/shared';
 import FindMeLanding from './findme/FindMeLanding';
 import FindMeWizard, { readDraft, clearDraft } from './findme/FindMeWizard';
 import FindMeRequest from './findme/FindMeRequest';
+// LITE-TASTE (owner 2026-12-21, migration 20261226a): Premium salesmen answer a new request first.
+import { usePlanAllowances, findMeOpensAt } from '../hooks/usePlanAllowances';
+import { LITE_UPGRADE_PATH } from '../components/premium/LiteAllowanceNote';
 import './findme/findme.css';
+import { useMarketplaceTracking } from '../hooks/useMarketplaceTracking';
 
 // "Find me" posts (FINDME-1). A buyer posts the car they want; approved
 // dealers and agents answer "I have it", which opens a chat. /find-me is the
@@ -35,11 +39,15 @@ import './findme/findme.css';
 // ("/find-me?condition=new&brand=..&model=.." opens the form pre-filled), seller alerts.
 
 export default function FindMePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const viewer = useViewer();
+  // LITE-TASTE: a Lite salesman's head start wait (find_me_head_start_min, 0 for Premium and dealers). null before
+  // the migration: then nothing changes here. find_me_reply checks it again ('premium_first').
+  const { allowance } = usePlanAllowances(!!viewer.isSeller);
+  useMarketplaceTracking(); // MKT-OVERVIEW: one page view per /find-me and /find-me/:id
   const [posts, setPosts] = useState(null);     // latest open requests
   const [mine, setMine] = useState([]);         // buyer's own, any status
   const [one, setOne] = useState(undefined);    // /find-me/:id: undefined loading, null missing
@@ -124,6 +132,8 @@ export default function FindMePage() {
       setChat({ threadId: data, post });
       return;
     }
+    const opensAt = findMeOpensAt(post, allowance);
+    if (opensAt) { setSheet({ kind: 'premium-first', post, at: opensAt }); return; }
     setSheet({ kind: 'reply', post });
   };
 
@@ -139,7 +149,7 @@ export default function FindMePage() {
       <MarketplaceHeader />
       <main id="main-content" className="fm" style={{ flex: 1, paddingBottom: id ? 24 : 0 }}>
         {id
-          ? <FindMeRequest post={one} loadErr={loadErr} viewer={viewer} onHaveIt={haveIt} onClosePost={closePost} onReload={loadOne} />
+          ? <FindMeRequest post={one} loadErr={loadErr} viewer={viewer} opensAt={findMeOpensAt(one, allowance)} onHaveIt={haveIt} onClosePost={closePost} onReload={loadOne} />
           : <FindMeLanding viewer={viewer} posts={posts} mine={mine} loadErr={loadErr} onStart={(condition) => start({ condition })} onHaveIt={haveIt} />}
       </main>
       <MarketplaceFooter />
@@ -173,6 +183,17 @@ export default function FindMePage() {
       {sheet?.kind === 'reply' && (
         <ReplySheet post={sheet.post} onClose={() => setSheet(null)}
           onOpened={(threadId) => { const post = sheet.post; setSheet(null); setChat({ threadId, post }); if (id) loadOne(); }} />
+      )}
+      {sheet?.kind === 'premium-first' && (
+        <Sheet title={t('liteTaste.findMe.title')} onClose={() => setSheet(null)}>
+          <p style={{ margin: '0 0 16px', fontSize: 15, color: '#4b5563', lineHeight: 1.6 }}>
+            {t('liteTaste.findMe.body', { mins: allowance?.find_me_head_start_min, time: sheet.at.toLocaleTimeString(i18n.language?.startsWith('ms') ? 'ms-MY' : 'en-MY', { hour: 'numeric', minute: '2-digit' }) })}
+          </p>
+          <div style={{ display: 'grid', gap: 10 }}>
+            <Link className="fm-btn red" to={LITE_UPGRADE_PATH}>{t('liteTaste.findMe.cta')}</Link>
+            <button type="button" className="fm-btn" onClick={() => setSheet(null)}>{t('liteTaste.findMe.later')}</button>
+          </div>
+        </Sheet>
       )}
       {sheet?.kind === 'seller-cant-post' && (
         <Sheet title={t('fm.buyersOnly')} onClose={() => setSheet(null)}>

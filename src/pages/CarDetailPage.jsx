@@ -63,7 +63,8 @@ import { getCategoryCfg } from "../utils/serviceCategories";
 import { getChassisCode } from "../utils/chassisCodes";
 import { maskVin } from "../utils/maskVin";
 import DamageMap from "../components/DamageMap";
-import NewCarListingInfo, { useNewCarInfo, useNewCarVariant, VariantChips, ColourChips } from "../components/newcar/NewCarListingInfo";
+import NewCarListingInfo, { useNewCarInfo, useNewCarVariant, VariantChips, ColourChips, OfferPriceLine } from "../components/newcar/NewCarListingInfo";
+import { useOfferForCard } from "../hooks/useLiveOffers";
 import { useModelColours } from "../hooks/useModelColours";
 import { colourPhoto, withColourPhoto } from "../utils/modelColours";
 import { newModelPath } from "../utils/newCars";
@@ -1206,6 +1207,8 @@ export default function CarDetailPage() {
   // null = the seller hid the price (hiddenPrice.js): every price spot shows the label.
   const shownPrice = car?.hide_price ? null : (newCarVariant?.price ?? car?.selling_price);
   const priceHidden = !(Number(shownPrice) > 0);
+  // OFFER-PRICE: the seller's live offer for this model card (get_deals, matched by card id), shown under the price.
+  const cardOffer = useOfferForCard(car?.is_model_card && car?.condition === 'new' && !priceHidden ? car.id : null);
   const [dealer, setDealer] = useState(null);
   const ctaCtx = useCTAContext();
   const { addToCompare, removeFromCompare, isInCompare } = useCompare();
@@ -2815,6 +2818,7 @@ export default function CarDetailPage() {
               />
             )}
           </div>
+          <OfferPriceLine offer={cardOffer} variantId={newCarVariant?.model_id} price={shownPrice} th={th} />
           <VariantChips variants={newCarVariants} current={newCarVariant} onPick={chooseNewCarVariant} th={th} />
           <ColourChips colours={newCarColours} picked={pickedColour} onPick={setColourPick} colourRows={colourRows} th={th} />
           <div style={{ marginTop:8 }}><MarketPriceTag car={car} isXdrive={isXdrive} th={th} /></div>
@@ -3351,6 +3355,7 @@ export default function CarDetailPage() {
                 <div style={{ marginTop: 8, display: "flex", justifyContent: "flex-end" }}>
                   <MarketPriceTag car={car} isXdrive={isXdrive} th={th} />
                 </div>
+                <OfferPriceLine offer={cardOffer} variantId={newCarVariant?.model_id} price={shownPrice} th={th} align="right" />
               </div>
             </div>
             <VariantChips variants={newCarVariants} current={newCarVariant} onPick={chooseNewCarVariant} th={th} />

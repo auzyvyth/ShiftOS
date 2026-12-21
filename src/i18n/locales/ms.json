@@ -2564,7 +2564,8 @@
         "tooMany": "Dah capai had sebut harga hari ni. Cuba esok ya.",
         "notAllowed": "Kereta ni bukan dalam senarai sendiri, atau Premium dah tamat.",
         "pickVariant": "Pilih varian semula, lepas tu hantar.",
-        "sendFailed": "Tak dapat buat link. Semak sambungan dan cuba lagi."
+        "sendFailed": "Tak dapat buat link. Semak sambungan dan cuba lagi.",
+        "liteLimit": "Sebut harga percuma bulan ini telah habis. Premium tiada had bulanan."
       },
       "made": "Link dah siap. Kalau WhatsApp tak terbuka, guna ni:",
       "openWa": "Buka WhatsApp",
@@ -4323,6 +4324,9 @@
     "deliveryTimeTradeInHelp": "Masa penghantaran, trade-in, bantuan loan, apa yang ada stok bulan ini. Jangan janji kelulusan loan atau rebat yang sudah tamat.",
     "saving": "Menyimpan...",
     "saveChanges": "Simpan perubahan",
+    "modelYear": "Tahun model",
+    "modelYearNote": "Tahun unit yang anda jual. Varian, spesifikasi dan harga mengikut senarai harga rasmi.",
+    "modelYearOlderNote": "Spesifikasi mengikut senarai harga rasmi tahun ini. Jika unit anda berbeza, nyatakan dalam ruangan Apa yang anda tawarkan. Untuk diskaun stok tahun lepas, masukkan rebat dalam Tawaran untuk model ini.",
     "putItOnMyPage": "Letak pada page saya",
     "addAPhotoToContinue": "Tambah gambar untuk teruskan",
     "sellingAUsedOrRecon": "Jual kereta terpakai atau recon? Guna borang kereta terpakai",
@@ -4346,6 +4350,8 @@
     "loadingPhotos": "Sedang muat gambar..."
   },
   "newCarInfo": {
+    "offerFrom": "Daripada",
+    "offerFine": "Tidak semua pembeli layak menerima rebat penuh. Sahkan harga akhir dengan penasihat.",
     "variant": "Varian",
     "new": "Baru",
     "thisSeller": "Seller ini",
@@ -6889,7 +6895,8 @@
       "invalid_monthly": "Bajet bulanan mestilah antara RM 100 dan RM 20,000.",
       "invalid_condition": "Pilih baharu atau terpakai.",
       "invalid_choice": "Ada pilihan yang tidak sah. Semak semula pilihan.",
-      "invalid_photo": "Gambar tidak sah. Sila pilih gambar lain."
+      "invalid_photo": "Gambar tidak sah. Sila pilih gambar lain.",
+      "premium_first": "Penjual Premium membalas permintaan baharu dahulu. Sila cuba lagi sebentar."
     },
     "close": "Tutup",
     "formTitle": "Kereta apa yang anda mahu?",
@@ -7410,6 +7417,13 @@
     "goPremium": "Naik ke Premium"
   },
   "offers": {
+    "tagLabel": "Label tawaran (tidak wajib)",
+    "tagNone": "Tiada label",
+    "pTag": "Pilih label daripada senarai.",
+    "unitsLabel": "Baki unit (tidak wajib)",
+    "unitsPh": "cth. 5",
+    "unitsHelp": "Bilangan unit yang masih ada untuk tawaran ini, 1 hingga {{max}}. Biarkan kosong jika tiada had. Kemas kini apabila unit terjual.",
+    "pUnits": "Baki unit 1 hingga {{max}}.",
     "title": "Tawaran untuk {{model}}",
     "sub": "Pembeli membandingkan tawaran ini di Drevo Deals dengan penasihat lain. Tawaran hilang sendiri selepas hari terakhir.",
     "rebateLabel": "Rebat (RM potong dari harga rasmi)",
@@ -7425,7 +7439,7 @@
     "loading": "Memuatkan...",
     "saved": "Tawaran disimpan",
     "removed": "Tawaran dibuang",
-    "fine": "Ni tawaran sendiri. Pembeli diminta sahkan dengan penasihat.",
+    "fine": "Ini tawaran anda sendiri. Pembeli diminta mengesahkannya dengan penasihat.",
     "tooMany": "Terlalu banyak promosi. Sila buang satu di Tetapan terlebih dahulu.",
     "pRebate": "Rebat RM 1 hingga RM {{max}}.",
     "pNothing": "Masukkan rebat, hadiah atau satu baris.",
@@ -7435,7 +7449,7 @@
     "pPhone": "Jangan taip nombor telefon di sini.",
     "sameAll": "Sama untuk semua varian",
     "sameAria": "Rebat untuk semua varian",
-    "perHelp": "Rebat setiap varian. Biar kosong kalau varian tu tiada rebat.",
+    "perHelp": "Rebat bagi setiap varian. Biarkan kosong jika varian itu tiada rebat.",
     "official": "Harga rasmi {{price}}",
     "variantAria": "Rebat untuk {{name}}",
     "variantsLoading": "Memuatkan varian...",
@@ -7452,6 +7466,23 @@
     "nudgeBody": "Drevo akan melancarkan Drevo Deals, satu halaman untuk pembeli membandingkan tawaran setiap penasihat bagi kereta yang sama. Masukkan rebat dan hadiah supaya tawaran turut disenaraikan. Proses ini mengambil masa kira-kira seminit.",
     "nudgeCta": "Tambah tawaran",
     "nudgeLater": "Bukan sekarang"
+  },
+  "rebateCheck": {
+    "title": "Semak semula jumlah rebat ini",
+    "body": "Rebat ini melebihi RM10,000. Pastikan jumlahnya betul sebelum pembeli melihatnya.",
+    "rebate": "Rebat",
+    "priceLowest": "Harga rasmi terendah",
+    "price": "Harga rasmi",
+    "after": "Harga selepas rebat",
+    "share": "Rebat ini kira-kira {{pct}}% daripada harga rasmi.",
+    "noPrice": "Harga rasmi model ini belum dapat dibaca. Pastikan jumlah rebat ini betul.",
+    "edit": "Ubah",
+    "confirm": "Sahkan",
+    "allVariants": "Jumlah ini akan dipaparkan untuk semua {{count}} varian.",
+    "spreadHelp": "Rebat sebesar ini biasanya berbeza mengikut varian. Tetapkan rebat bagi setiap varian supaya pembeli melihat harga yang betul.",
+    "spreadHelpNoSplit": "Rebat sebesar ini biasanya berbeza mengikut varian. Untuk menetapkan rebat bagi setiap varian, simpan model ini satu demi satu atau buka tawarannya dari kad kereta.",
+    "perVariant": "Tetapkan ikut varian",
+    "confirmAll": "Ya, sama untuk semua varian"
   },
   "ap": {
     "tryAgain": "Cuba lagi",
@@ -7648,6 +7679,12 @@
     }
   },
   "nc": {
+    "offerFrom": "Daripada",
+    "offerOthers": "Tidak semua pembeli layak menerima rebat penuh. Tawaran penasihat lain di bawah mungkin berbeza.",
+    "offerBelow": "Daripada penasihat di bawah. Tidak semua pembeli layak menerima rebat penuh.",
+    "nGifts_one": "{{count}} hadiah",
+    "nGifts_other": "{{count}} hadiah",
+    "otherVariants": "Tiada rebat untuk {{variant}}",
     "loadFail": "Harga tak dapat dimuatkan sekarang. Sila muat semula.",
     "loading": "Memuatkan...",
     "crumb": "Jejak halaman",
@@ -7828,6 +7865,9 @@
     "allBrands": "Semua jenama dan model"
   },
   "apm": {
+    "offerFineNoDate": "Harga akhir disahkan oleh {{name}}.",
+    "offerFine": "{{until}}. Harga akhir disahkan oleh {{name}}.",
+    "vRebate": "Rebat {{rm}}",
     "photos": "Gambar",
     "photoN": "Gambar {{n}} daripada {{total}}",
     "variant": "Varian",
@@ -8164,5 +8204,32 @@
   "fmActive": {
     "word": "Aktif",
     "title": "Permintaan pembeli ini masih dibuka"
+  },
+  "liteTaste": {
+    "close": "Tutup",
+    "quote": {
+      "button": "Sebut harga ({{left}} percuma)",
+      "sheetTitle": "Hantar sebut harga",
+      "left": "{{left}} daripada {{limit}} sebut harga percuma bulan ini masih ada.",
+      "leftSub": "Pelan Lite boleh menghantar beberapa sebut harga sebulan. Premium tiada had bulanan.",
+      "usedUp": "Anda telah menggunakan kesemua {{limit}} sebut harga percuma bulan ini.",
+      "usedUpSub": "Kuota baharu bermula pada {{date}}.",
+      "cta": "Cuba Premium",
+      "limitError": "Sebut harga percuma bulan ini telah habis. Premium tiada had bulanan."
+    },
+    "findMe": {
+      "title": "Penjual Premium membalas dahulu",
+      "body": "Pembeli ini sedang menunggu. Dalam {{mins}} minit pertama, hanya penjual Premium boleh membalas permintaan baharu. Anda boleh membalas mulai {{time}}.",
+      "cta": "Cuba Premium",
+      "later": "Balas kemudian",
+      "line": "Penjual Premium membalas dahulu. Anda boleh membalas mulai {{time}}."
+    },
+    "liveIntro": {
+      "title": "Cuba Sebut Harga Live",
+      "body": "Ada penonton bertanya tentang kereta? Hantar harga dan ansuran bulanan sebagai pautan khas untuknya. Anda boleh lihat bila pautan itu dibuka.",
+      "left": "Pelan Lite mendapat {{limit}} sebut harga percuma sebulan. Baki bulan ini: {{left}}.",
+      "usedUp": "Anda telah menggunakan {{limit}} sebut harga percuma bulan ini. Premium tiada had bulanan.",
+      "cta": "Hantar sebut harga"
+    }
   }
 }

@@ -1,6 +1,6 @@
 // Guards isPremiumSalesman against drifting from the DB's is_salesman_premium().
 // The two must answer identically for the same row — see src/utils/salesmanPlan.js.
-import { isPremiumSalesman, isLiteSalesman } from '../src/utils/salesmanPlan.js';
+import { isPremiumSalesman, isLiteSalesman, salesmanPlanState } from '../src/utils/salesmanPlan.js';
 
 let pass = 0, fail = 0;
 const is = (name, got, want) => {
@@ -41,6 +41,16 @@ is('a salesman who is not premium is lite',
 is('a premium salesman is not lite',
    isLiteSalesman({ ...base, payment_status: 'received' }), false);
 is('a dealer is neither', isLiteSalesman({ ...base, role: 'dealer' }), false);
+
+// LITE-TASTE (2026-12-21): salesmanPlanState says which tier and why, so "plan says full but it is Lite" is readable.
+const st = (p) => { const r = salesmanPlanState(p); return `${r.tier}/${r.why}`; };
+is('state: paid window running', st({ ...base, plan_expires_at: future }), 'premium/paid');
+is('state: plan says full, time over = Lite (ended)', st({ ...base, plan_expires_at: past }), 'lite/ended');
+is('state: dealer-covered', st({ ...base, dealer_id: 'd1' }), 'premium/dealer');
+is('state: comped', st({ ...base, payment_status: 'received' }), 'premium/comped');
+is('state: chose Lite', st({ ...base, plan: 'salesman_lite' }), 'lite/lite');
+is('state: switched off', st({ ...base, is_active: false, plan_expires_at: future }), 'lite/inactive');
+is('state: not a salesman', st({ ...base, role: 'dealer' }), 'null/null');
 
 console.log(`\nsalesmanPlan: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

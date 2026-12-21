@@ -2046,6 +2046,13 @@ catalogue, and the full page (banner, bio, social links, job title, specialisati
   `/for-salesmen` + plan cards say "basic" on Lite and list "Full Live presentation" first in
   `SALESMAN_PREMIUM_FEATURE_LINES` (group `live`, kept out of the grouped cards). A Live
   feature added later is Premium unless the owner says otherwise; mark it `!basic`.
+- **A taste of Premium on Lite (LITE-TASTE, owner 2026-12-21, migration `20261226a`, QUEUED).** Lite salesmen get
+  `lite_quote_monthly_limit()` (3) quotes a calendar month, server-enforced in `create_quote` / `create_quote_custom`
+  (`_quote_gate`, error `lite_quote_limit`), and answer a Find me request only after `find_me_premium_head_start()` (60 min;
+  `find_me_reply`, error `premium_first`). Live Quote is introduced to Lite only on the Live report of a Live longer than
+  10 minutes (owner), never on the stage. The numbers live ONLY in those two functions; the app reads `my_plan_allowances()`.
+  Every gate, Lite vs Premium, is listed in `docs/HANDOVER.md` 7a. The Premium rule is `_salesman_is_premium(id)`:
+  an expired `salesman_full` row is Lite, and rows are never rewritten on lapse.
 - New-car cards work the same on Lite: one `CarForm` (Used / Recon / New), no plan check in
   any `new_car_*` function, and cards skip the listing cap (`enforce_listing_cap`).
 - In `SalesmanLite.jsx` a Premium tool is replaced by `PremiumRow` / `renderPremiumPanel`,
@@ -2319,7 +2326,9 @@ A model named "Omoda ..." under brand Jaecoo shows its own name (`modelDisplayNa
 What WhatsApp / Facebook show when a link is shared. ONE list, `OG_IMAGES` (`src/config/ogImages.js`), read by
 the SPA Helmet AND `api/og.js` (the crawler page is what WhatsApp actually reads): `og-marketplace.jpg` (buyers:
 home, showroom, hubs, guides, articles, fallbacks; `og-default.jpg` is a copy for old links), `og-dealers.jpg`
-(/shiftos), `og-salesmen.jpg` (/for-salesmen, /plans). The old dark "ShiftOS / XDRIVE.MY" card is gone.
+(/shiftos), `og-salesmen-premium.jpg` (/for-salesmen, /plans: Premium mini page + loan check + brand rebate, OG-2 2026-12-21;
+`og-salesmen.jpg` kept for old links), `og-find-me.jpg` (/find-me), `og-deals.jpg` (every /deals page),
+`og-new-cars.jpg` (/new-cars/:brand/:model; brand pages keep a model photo). The old dark "ShiftOS / XDRIVE.MY" card is gone.
 Built by `tools/og/compose.mjs` from REAL components with demo data (`tools/og/harness`, `capture.cjs` -> `shots/`):
 ShowroomCard, the dealer Overview money cards, the Premium dashboard + Live calculator phones. Never redraw a
 screen. A changed picture = a NEW filename (previews are cached per URL for days).

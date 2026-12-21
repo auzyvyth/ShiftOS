@@ -23,6 +23,11 @@ import { useModelColours } from "../hooks/useModelColours";
 import { colourDot, colourPhoto, withColourPhoto } from "../utils/modelColours";
 import { monthlyPayment, defaultEir, DEFAULT_LOAN_RATIO, DEFAULT_TENURE_YEARS } from "../utils/financing";
 import { variantExtras } from "../utils/liveMaths";
+import { useLiveOffers } from "../hooks/useLiveOffers";
+import { offerPrice, offerWords, rebateFor } from "../utils/offerPrice";
+import { urgencyWords, urgencyLine } from "../utils/offerUrgency";
+import OfferUrgency from "../components/offers/OfferUrgency";
+import { malaysiaDate } from "../utils/myDay";
 import { calcRoadTaxEst, calcInsuranceAnnual, estAnnualFuel } from "../utils/ownership";
 import {
   PRICE_ZONES, rm, fmtDate, brandFromSlug, modelRows, newModelCopy, newModelPath, payWarning, zoneForState, modelDisplayName,
@@ -143,15 +148,19 @@ export default function NewCarModelPage() {
   }, [advisors, zone, buyerState]);
   const nearCount = buyerState ? sorted.filter((a) => a.state === buyerState).length : 0;
   // OFFERS-1 (IDEA-64): each advisor's own offer for THIS model (typed by them, with an end date).
-  // Never ranked "best": offers are free text. Advisors with one go first inside each Near group.
-  const offerCount = sorted.filter((a) => a.offer_text).length;
+  // Never ranked "best": offers are the advisor's own claim. Advisors with one go first inside each Near group.
+  // OFFER-PRICE (owner 2026-12-21): get_new_model_advisors carries no offer fields, so this block never showed.
+  // The offer now comes from get_deals (hooks/useLiveOffers.js), matched by the advisor's card for this model.
+  const liveOffers = useLiveOffers(!!advisors?.length);
+  const offerOf = (a) => (a?.card_id ? liveOffers.get(String(a.card_id)) || null : null);
+  const offerCount = sorted.filter((a) => offerOf(a)).length;
   const shown = useMemo(() => {
     const near = (a) => (buyerState && a.state === buyerState ? 0 : a.price_zone === zone ? 1 : 2);
     const withFirst = sorted.map((a, i) => [a, i])
-      .sort((x, y) => near(x[0]) - near(y[0]) || (x[0].offer_text ? 0 : 1) - (y[0].offer_text ? 0 : 1) || x[1] - y[1])
+      .sort((x, y) => near(x[0]) - near(y[0]) || (offerOf(x[0]) ? 0 : 1) - (offerOf(y[0]) ? 0 : 1) || x[1] - y[1])
       .map(([a]) => a);
-    return offersOnly ? withFirst.filter((a) => a.offer_text) : (offerCount ? withFirst : sorted);
-  }, [sorted, offersOnly, offerCount, buyerState, zone]);
+    return offersOnly ? withFirst.filter((a) => offerOf(a)) : (offerCount ? withFirst : sorted);
+  }, [sorted, offersOnly, offerCount, buyerState, zone, liveOffers]); // eslint-disable-line react-hooks/exhaustive-deps
   const stateChips = useMemo(() => {
     const seen = [...new Set((advisors || []).map((a) => a.state).filter(Boolean))];
     return [...new Set([buyerState, ...seen].filter(Boolean))].slice(0, 4);
@@ -175,6 +184,14 @@ export default function NewCarModelPage() {
   const rate = defaultEir({ condition: "new", brand }); // RATE-ONE
   const monthlyOf = (p) => (p ? Math.round(monthlyPayment(p * DEFAULT_LOAN_RATIO, rate, DEFAULT_TENURE_YEARS * 12)) : null);
   const price = picked?.price ?? null;
+  // OFFER-PRICE: beside the list price, the highest rebate an advisor in THIS price zone gives on the picked
+  // variant, and the price after it. Only same-zone advisors: their rebate is off this zone's list price.
+  // OFFER-FROM (owner 2026-12-21): the box names the advisor whose offer it is ("Daripada <name>", linking to their page),
+  // so a buyer does not read it as every advisor's price.
+  const zoneDeal = sorted.filter((a) => a.price_zone === zone)
+    .map((a) => { const d = offerPrice(offerOf(a), picked?.model_id, price); return d ? { ...d, a } : null; }).filter(Boolean)
+    .sort((x, y) => y.rebate - x.rebate)[0] || null;
+  const zoneWords = offerWords(zoneDeal, lang);
   const monthly = monthlyOf(price);
   const extras = picked ? variantExtras(variants, picked, 5) : { items: [] };
   const below = extras.over ? priced.find((v) => v.variant === extras.over) : null;
@@ -282,6 +299,14 @@ export default function NewCarModelPage() {
                   {monthly && (
                     <p className="ncm-mo">{t("nc.or")} <b>RM {monthly.toLocaleString("en-MY")}{t("nc.perMo")}</b> · {t("nc.terms", { down: Math.round((1 - DEFAULT_LOAN_RATIO) * 100), yrs: DEFAULT_TENURE_YEARS, rate })}</p>
                   )}
+                  {zoneWords && (
+                    <div className="ncm-deal">
+                      <b>{zoneWords.rebate}</b>
+                      {zoneWords.net && <span>{zoneWords.net}</span>}
+                      {zoneDeal?.a?.slug && <span className="ncm-deal-from">{t("nc.offerFrom")} <Link to={`/s/${encodeURIComponent(zoneDeal.a.slug)}`}>{zoneDeal.a.full_name}</Link></span>}
+                      <small>{t("nc.offerOthers")}</small>
+                    </div>
+                  )}
                   <div className="ncm-zone">
                     {t("nc.pricesFor")}{" "}
                     <label className="ncm-zone-pick">
@@ -363,15 +388,29 @@ export default function NewCarModelPage() {
                               </button>
                             )}
                             </div>
-                            {offerCount > 0 && (a.offer_text ? (
-                              <div className="ncm-off">
-                                <Gift size={16} className="ncm-off-i" aria-hidden="true" />
-                                <span className="ncm-off-t">
-                                  <b>{a.offer_text}</b>
-                                  <small>{a.offer_price ? <>{t("nc.theirPrice")} <strong>{rm(a.offer_price)}</strong> · </> : null}{t("nc.until")} {fmtDate(a.offer_until, lang)}</small>
-                                </span>
-                              </div>
-                            ) : (
+                            {offerCount > 0 && (offerOf(a) ? (() => {
+                              // This advisor's offer on the picked variant: the rebate, the price after it (only
+                              // when the advisor prices in the zone shown), and their gifts or own line.
+                              const off = offerOf(a);
+                              const w = offerWords(offerPrice(off, picked?.model_id, a.price_zone === zone ? price : null), lang);
+                              const top = !w && rebateFor(off) > 0 ? offerWords({ rebate: rebateFor(off), net: null }, lang) : null;
+                              const gifts = (off.gifts || []).length;
+                              const extra = [gifts ? t("nc.nGifts", { count: gifts }) : "", off.other || ""].filter(Boolean).join(" · ");
+                              // OFFER-UNITS: the advisor's units left and a close end date, red text (utils/offerUrgency.js).
+                              const urgent = urgencyLine(urgencyWords(off, malaysiaDate(), lang));
+                              return (
+                                <div className="ncm-off">
+                                  <Gift size={16} className="ncm-off-i" aria-hidden="true" />
+                                  <span className="ncm-off-t">
+                                    {urgent && <OfferUrgency offer={off} today={malaysiaDate()} lang={lang} style={{ marginBottom: 4 }} />}
+                                    <b>{(w || top)?.rebate || extra}</b>
+                                    {w?.net && <span className="ncm-off-n">{w.net}</span>}
+                                    {top && picked?.variant && <span className="ncm-off-n">{t("nc.otherVariants", { variant: picked.variant })}</span>}
+                                    <small>{(w || top) && extra ? `${extra} · ` : ""}{t("nc.until")} {fmtDate(off.until, lang)}</small>
+                                  </span>
+                                </div>
+                              );
+                            })() : (
                               <p className="ncm-off-none">{t("nc.noOffer")}</p>
                             ))}
                           </div>
@@ -544,11 +583,20 @@ const CSS = `
   .ncm-alist { display: flex; flex-direction: column; gap: 10px; }
   .ncm-a { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
   .ncm-a-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .ncm-off { display: flex; align-items: flex-start; gap: 10px; background: #F4F3EF; border-radius: 12px; padding: 10px 12px; }
+  /* Owner design rules: no tint, no pill, no badge. White box, colour on the border only. */
+  .ncm-off { display: flex; align-items: flex-start; gap: 10px; background: #fff; border: 1px solid rgba(222,28,62,.45); border-radius: 12px; padding: 10px 12px; }
   .ncm-off-i { color: #de1c3e; flex-shrink: 0; margin-top: 1px; }
   .ncm-off-t { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .ncm-off-t b { font-size: 14px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
   .ncm-off-t small { font-size: 12px; color: #6b7280; }
+  .ncm-off-u { font-size: 12.5px; font-weight: 700; color: #de1c3e; line-height: 1.4; }
+  .ncm-off-n { font-size: 13px; color: #111827; font-variant-numeric: tabular-nums; }
+  /* OFFER-PRICE: the best same-zone offer beside the list price. */
+  .ncm-deal { display: flex; flex-direction: column; gap: 3px; margin: 10px 0 0; padding: 10px 12px; background: #fff; border: 1px solid #de1c3e; border-radius: 12px; }
+  .ncm-deal b { font-size: 15px; font-weight: 700; color: #111827; font-variant-numeric: tabular-nums; }
+  .ncm-deal span { font-size: 14px; color: #111827; font-variant-numeric: tabular-nums; }
+  .ncm-deal .ncm-deal-from a { color: #de1c3e; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .ncm-deal small { font-size: 12px; color: #6b7280; line-height: 1.5; }
   .ncm-off-t strong { color: #111827; font-variant-numeric: tabular-nums; }
   .ncm-off-none { margin: 0; font-size: 12px; color: #9ca3af; padding-left: 2px; }
   .ncm-offsw { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: #EDEBE5; margin-bottom: 10px; }

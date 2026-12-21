@@ -11,6 +11,7 @@ import { NEW_CAR_BRANDS } from '../../utils/newCars';
 import { findMeError, postName, postYears, postBudget, postPlace, postTags, NOTE_MAX } from '../../utils/findMe';
 import { modelOptions, searchModels, optionLabel } from '../../utils/findMeSearch';
 import { CarDrawing } from './shared';
+import { trackEvent } from '../../utils/analytics';
 import { photoToDataUrl, uploadFindMePhoto } from '../../utils/findMePhoto';
 
 // The Find me form as big picture cards (FINDME-4, owner's pick "E", 2026-12-20).
@@ -157,7 +158,7 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
   const isNew = f.condition === 'new';
   const catalogue = useNewCarCatalogue(isNew);
 
-  const steps = useMemo(() => stepsFor(f), [f.condition, f.model]); // eslint-disable-line react-hooks/exhaustive-deps
+  const steps = useMemo(() => stepsFor(f), [f.condition, f.model, f.pay]); // eslint-disable-line react-hooks/exhaustive-deps -- f.pay: loan adds the OTR step
   const firstOpen = useMemo(() => (f.condition ? (f.brand ? (f.model ? 'pay' : 'model') : 'brand') : 'condition'), []); // eslint-disable-line react-hooks/exhaustive-deps
   const key = steps.includes(step) ? step : firstOpen;
   const idx = steps.indexOf(key);
@@ -210,6 +211,8 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
     setBusy(false);
     if (error) { setErr(findMeError(error)); return; }
     clearDraft();
+    // MKT-OVERVIEW: a Find me request sent, counted per page, channel and share tag in the Console.
+    trackEvent(null, 'enquiry', { metadata: { source: 'find_me', brand: f.brand || null, condition: f.condition || null } });
     onPosted(data);
   };
 

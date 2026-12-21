@@ -39,7 +39,7 @@ tables are drawn in `docs/ARCHITECTURE.md`. Start at `docs/HANDOVER.md` if you a
 
 | Table | Status | What it is for |
 |---|---|---|
-| `profiles` | Active | One row per account (seller, dealer, staff, buyer). Role, plan (`plan`, `plan_expires_at`), page settings, slug. The centre of almost everything. |
+| `profiles` | Active | One row per account (seller, dealer, staff, buyer). Role, plan (`plan`, `plan_expires_at`), page settings, slug. The centre of almost everything. `plan` is the plan CHOSEN: an expired `salesman_full` row is Lite (rule `_salesman_is_premium`, HANDOVER 7a). |
 | `profile_secrets` | Security | Server-only secrets per account (for example a dealer's own bot token). No browser access, ever. |
 | `profile_slug_history` | Active | Old page addresses (`/s/<slug>`) so old links still find the seller after a rename. |
 | `plan_config` | Active | The plans: listing cap, seat cap, label, price. Read by the listing-cap triggers and the lapse sweep. |
@@ -81,6 +81,16 @@ tables are drawn in `docs/ARCHITECTURE.md`. Start at `docs/HANDOVER.md` if you a
 | `seller_hidden_models` | Idle | Models an advisor chose to hide from their own page. |
 | `running_plates` | Idle | Current running number plate series per area (shown on seller pages). |
 
+Offers (brand deals) are not a table of their own: each one is a row of `profiles.page_site.promos` (rebate, per-variant
+`vr`, gifts, end date). The public read is `get_deals()` (no phone numbers, Premium only, ended offers dropped). The app
+reads it once per visit (`src/hooks/useLiveOffers.js`) for `/deals`, the car page and `/new-cars/:brand/:model`; the
+seller's own page reads its `page_site` directly. Rebate and price-after-rebate maths: `src/utils/offerPrice.js`.
+OFFER-UNITS (migration `20261224b_offer_units.sql`, applied 21 Dec 2026): an offer row may also carry `units` (1..99, the seller's own count of
+units left) and `ua` (the day she last set it); `_page_site_ok` checks the pair and `get_deals()` returns them as `units` and
+`units_at`. Buyer words: `src/utils/offerUrgency.js`. Gate `DB_OFFER_UNITS` in `src/utils/pageSite.js` is on.
+OFFER-TAGS (migration `20261224c_offer_tags.sql`, applied 21 Dec 2026): an offer row may carry `tag`, one of limited, last, rare,
+demand, yearend (`OFFER_TAGS` in `src/utils/offerUrgency.js`); `_page_site_ok` refuses any other value and `get_deals()` returns `tag`.
+
 ## 4. Leads, deals and after-sale
 
 | Table | Status | What it is for |
@@ -91,7 +101,7 @@ tables are drawn in `docs/ARCHITECTURE.md`. Start at `docs/HANDOVER.md` if you a
 | `appointments` | Active | Viewings and test drives (the live booking table). |
 | `booking_availability` | Active | A seller's open hours for bookings. |
 | `bookings` | **Unused?** | An older booking table, replaced by `appointments`. Still named in a few analytics functions and one trigger, so removing it needs those edited too. |
-| `quotes` | Active | Quotes a seller sends to a buyer (Quote tab), opened by a private link. |
+| `quotes` | Active | Quotes a seller sends to a buyer (Quote tab), opened by a private link. Lite salesmen may make `lite_quote_monthly_limit()` a calendar month (counted from this table, `20261226a`). |
 | `loan_checks` | Active | The loan check a seller runs before a bank sees the file. |
 | `loan_applications` | Active | Loan applications tracked in the loan desk. |
 | `loan_submissions` | **Unused?** | An older loan tracking table. Nothing reads or writes it; `deal_financing` and `loan_applications` replaced it. |
@@ -178,7 +188,7 @@ tables are drawn in `docs/ARCHITECTURE.md`. Start at `docs/HANDOVER.md` if you a
 
 | Table | Status | What it is for |
 |---|---|---|
-| `analytics_events` | Active | Page views, taps and funnel events. The biggest table that grows every day. |
+| `analytics_events` | Active | Page views, taps and funnel events. The biggest table that grows every day. Written only through `api/track.js`. Read for the Console by `get_marketplace_overview()` (Marketplace > Overview, migration `20261225a`), `platform_traffic_by_seller()`, `get_marketplace_search()`, `get_marketplace_top()`. `metadata.channel` = where the visit came from, `metadata.c` = the post's share tag. |
 | `activity_log` | Active | Who changed what on dealer records (audit trail). |
 | `error_logs` | Active | Errors reported by the app. |
 | `assistant_failures` | Active | Questions the car assistant could not answer. |
