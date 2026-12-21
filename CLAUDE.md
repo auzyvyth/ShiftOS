@@ -2046,7 +2046,7 @@ catalogue, and the full page (banner, bio, social links, job title, specialisati
   `/for-salesmen` + plan cards say "basic" on Lite and list "Full Live presentation" first in
   `SALESMAN_PREMIUM_FEATURE_LINES` (group `live`, kept out of the grouped cards). A Live
   feature added later is Premium unless the owner says otherwise; mark it `!basic`.
-- **A taste of Premium on Lite (LITE-TASTE, owner 2026-12-21, migration `20261226a`, QUEUED).** Lite salesmen get
+- **A taste of Premium on Lite (LITE-TASTE, owner 2026-12-21, migration `20261226a`, APPLIED 2026-12-21 ~9 PM MYT on the owner's word).** Lite salesmen get
   `lite_quote_monthly_limit()` (3) quotes a calendar month, server-enforced in `create_quote` / `create_quote_custom`
   (`_quote_gate`, error `lite_quote_limit`), and answer a Find me request only after `find_me_premium_head_start()` (60 min;
   `find_me_reply`, error `premium_first`). Live Quote is introduced to Lite only on the Live report of a Live longer than

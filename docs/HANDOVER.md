@@ -213,8 +213,8 @@ The two allowance numbers live in the database only (`lite_quote_monthly_limit()
 reads them through `my_plan_allowances()` (`src/hooks/usePlanAllowances.js`). To change one, change that function. Screens:
 `src/components/premium/LiteAllowanceNote.jsx` (the "N of 3 left" line), `src/pages/salesmanLite/LiteQuoteSheet.jsx` (the
 Quote tab in a sheet), the Live report card in `LivePresenter.jsx` (`LITE_QUOTE_INTRO_MS`), the "Premium sellers answer
-first" sheet in `src/pages/FindMePage.jsx`. Migration `20261226a_lite_allowances.sql`. Before it is applied the app shows
-nothing new (the allowance read returns nothing, so every new Lite surface hides itself).
+first" sheet in `src/pages/FindMePage.jsx`. Migration `20261226a_lite_allowances.sql` (applied 21 Dec 2026). If `my_plan_allowances()` is ever
+missing, the app shows nothing new (the allowance read returns nothing, so every new Lite surface hides itself).
 
 ## 8. What is NOT in the repo (read this if you ever have to rebuild)
 
