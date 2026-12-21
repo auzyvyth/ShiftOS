@@ -92,12 +92,12 @@ export function Delta({ value, small = true, bad = false }) {
 export function Tile({ label, value, prev, sub, bad, series, accent, i = 0 }) {
   const shown = useCountUp(value);
   return (
-    <div className="mo-rise mo-tile" style={{ "--d": `${i * 60}ms`, background: CARD, border: `1px solid ${LINE}`, borderTop: `2px solid ${accent || LINE}`, borderRadius: 10, padding: "12px 14px", minWidth: 0 }}>
+    <div className="mo-rise mo-tile" style={{ "--d": `${i * 60}ms`, background: CARD, border: `1px solid ${LINE}`, borderTop: `2px solid ${accent || LINE}`, borderRadius: 10, padding: "12px 14px", minWidth: 0, overflow: "hidden" }}>
       <div style={{ ...LABEL, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</div>
-      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 8, marginTop: 6 }}>
-        <div style={{ fontSize: 34, color: INK, lineHeight: 0.95, fontFamily: "'Bebas Neue',sans-serif", letterSpacing: "0.04em", ...NUM }}>{fmt(shown)}</div>
-        {series && series.length > 1 && <Spark series={series} />}
-      </div>
+      <div style={{ fontSize: 34, color: INK, lineHeight: 0.95, marginTop: 6, fontFamily: "'Bebas Neue',sans-serif", letterSpacing: "0.04em", ...NUM }}>{fmt(shown)}</div>
+      {/* MKT-OVERVIEW fix (owner, 21 Dec): the trend line sat beside the figure at a fixed 84px and
+          spilled out of the card on phones. It now sits under the figure at the card's own width. */}
+      {series && series.length > 1 && <div style={{ marginTop: 8 }}><Spark series={series} /></div>}
       <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
         {prev !== undefined && <Delta value={chg(value, prev)} bad={bad} />}
         {prev !== undefined && <span style={{ fontSize: 10, color: MUTED }}>vs previous</span>}
@@ -107,18 +107,27 @@ export function Tile({ label, value, prev, sub, bad, series, accent, i = 0 }) {
   );
 }
 
-// Small trend line beside a tile's figure. Colour is direction, a dot marks today.
-export function Spark({ series, w = 84, h = 28 }) {
+// Small trend line under a tile's figure. Fills the card's width and never draws outside it:
+// the SVG stretches (viewBox + preserveAspectRatio none, line width kept by vector-effect) and
+// the end dot is a plain round span INSIDE the box, so it stays round at any width.
+// Colour is direction, the dot marks today.
+export function Spark({ series, h = 26 }) {
+  const w = 100;
   const max = Math.max(...series), min = Math.min(...series), span = max - min || 1;
   const step = w / (series.length - 1);
-  const y = (v) => h - 3 - ((v - min) / span) * (h - 6);
-  const pts = series.map((v, k) => `${(k * step).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const y = (v) => h - 4 - ((v - min) / span) * (h - 8);
+  const pts = series.map((v, k) => `${(k * step).toFixed(2)},${y(v).toFixed(1)}`).join(" ");
   const stroke = series[series.length - 1] >= series[0] ? UP : DOWN;
+  const last = y(series[series.length - 1]);
   return (
-    <svg width={w} height={h} aria-hidden="true" style={{ display: "block", flex: "none", overflow: "visible" }}>
-      <polyline className="mo-draw" points={pts} pathLength="1" fill="none" stroke={stroke} strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" opacity="0.9" />
-      <circle cx={w} cy={y(series[series.length - 1])} r="2" fill={stroke} />
-    </svg>
+    <div className="mo-rise" style={{ "--d": "300ms", position: "relative", width: "100%", height: h, paddingRight: 3, boxSizing: "border-box" }} aria-hidden="true">
+      <svg viewBox={`0 0 ${w} ${h}`} width="100%" height={h} preserveAspectRatio="none" style={{ display: "block", overflow: "hidden" }}>
+        {/* No draw-in here: a dash animation on a stretched line can stop short of the end. */}
+        <polyline points={pts} fill="none" stroke={stroke} strokeWidth="1.5"
+          strokeLinejoin="round" strokeLinecap="round" opacity="0.9" vectorEffect="non-scaling-stroke" />
+      </svg>
+      <span style={{ position: "absolute", right: 0, top: Math.max(0, Math.min(h - 5, last - 2.5)), width: 5, height: 5, borderRadius: "50%", background: stroke }} />
+    </div>
   );
 }
 
@@ -168,15 +177,15 @@ export function DayLine({ days, h = 120 }) {
   const last = vals[vals.length - 1];
   const fmtDay = (iso) => new Date(iso).toLocaleDateString("en-MY", { day: "numeric", month: "short" });
   return (
-    <div style={{ position: "relative" }}>
-      <svg viewBox={`0 0 ${w} ${h}`} width="100%" height={h} preserveAspectRatio="none" aria-hidden="true" style={{ display: "block", overflow: "visible" }}>
+    <div style={{ position: "relative", paddingRight: 4, overflow: "hidden" }}>
+      <svg viewBox={`0 0 ${w} ${h}`} width="100%" height={h} preserveAspectRatio="none" aria-hidden="true" style={{ display: "block", overflow: "hidden" }}>
         <line x1="0" x2={w} y1={y(max)} y2={y(max)} stroke={ROW} strokeWidth="1" vectorEffect="non-scaling-stroke" />
         <line x1="0" x2={w} y1={h - 8} y2={h - 8} stroke={LINE} strokeWidth="1" vectorEffect="non-scaling-stroke" />
         <polyline className="mo-draw" points={pts} fill="none" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round"
           vectorEffect="non-scaling-stroke" pathLength="1" />
       </svg>
       {/* The dot sits outside the stretched SVG so it stays round at any width. */}
-      <span className="mo-rise mo-pulse" style={{ "--d": "1100ms", position: "absolute", right: -3, top: y(last) - 3, width: 6, height: 6, borderRadius: "50%", background: RED }} />
+      <span className="mo-rise mo-pulse" style={{ "--d": "1100ms", position: "absolute", right: 0, top: Math.max(0, y(last) - 3), width: 6, height: 6, borderRadius: "50%", background: RED }} />
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: MUTED, marginTop: 4, ...NUM }}>
         <span>{fmtDay(days[0].day)}</span>
         <span>busiest day {fmt(max)}</span>
@@ -248,8 +257,8 @@ export const MOTION_CSS = `
   .mo-btn:hover:not(:disabled) { border-color: ${INK}; }
   .mo-tile { transition: border-color .2s, transform .2s; }
   .mo-tile:hover { border-color: #33333f; transform: translateY(-1px); }
-  .mo-pulse::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid ${RED}; animation: moPulse 1.8s ease-out infinite; }
-  @keyframes moPulse { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.8); opacity: 0; } }
+  .mo-pulse::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 1px solid ${RED}; animation: moPulse 1.8s ease-out infinite; }
+  @keyframes moPulse { from { transform: scale(.6); opacity: .9; } to { transform: scale(1.4); opacity: 0; } }
   .mo-btn:active:not(:disabled) { transform: translateY(1px); }
   .mo-row { transition: background-color .12s; }
   .mo-row:hover td { background: ${HEAD}; }
