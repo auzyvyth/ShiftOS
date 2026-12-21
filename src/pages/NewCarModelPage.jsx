@@ -25,6 +25,8 @@ import { monthlyPayment, defaultEir, DEFAULT_LOAN_RATIO, DEFAULT_TENURE_YEARS } 
 import { variantExtras } from "../utils/liveMaths";
 import { useLiveOffers } from "../hooks/useLiveOffers";
 import { offerPrice, offerWords, rebateFor } from "../utils/offerPrice";
+import { urgencyWords, urgencyLine } from "../utils/offerUrgency";
+import { malaysiaDate } from "../utils/myDay";
 import { calcRoadTaxEst, calcInsuranceAnnual, estAnnualFuel } from "../utils/ownership";
 import {
   PRICE_ZONES, rm, fmtDate, brandFromSlug, modelRows, newModelCopy, newModelPath, payWarning, zoneForState, modelDisplayName,
@@ -390,10 +392,13 @@ export default function NewCarModelPage() {
                               const top = !w && rebateFor(off) > 0 ? offerWords({ rebate: rebateFor(off), net: null }, lang) : null;
                               const gifts = (off.gifts || []).length;
                               const extra = [gifts ? t("nc.nGifts", { count: gifts }) : "", off.other || ""].filter(Boolean).join(" · ");
+                              // OFFER-UNITS: the advisor's units left and a close end date, red text (utils/offerUrgency.js).
+                              const urgent = urgencyLine(urgencyWords(off, malaysiaDate(), lang));
                               return (
                                 <div className="ncm-off">
                                   <Gift size={16} className="ncm-off-i" aria-hidden="true" />
                                   <span className="ncm-off-t">
+                                    {urgent && <span className="ncm-off-u">{urgent}</span>}
                                     <b>{(w || top)?.rebate || extra}</b>
                                     {w?.net && <span className="ncm-off-n">{w.net}</span>}
                                     {top && picked?.variant && <span className="ncm-off-n">{t("nc.otherVariants", { variant: picked.variant })}</span>}
@@ -580,6 +585,7 @@ const CSS = `
   .ncm-off-t { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
   .ncm-off-t b { font-size: 14px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
   .ncm-off-t small { font-size: 12px; color: #6b7280; }
+  .ncm-off-u { font-size: 12.5px; font-weight: 700; color: #de1c3e; line-height: 1.4; }
   .ncm-off-n { font-size: 13px; color: #111827; font-variant-numeric: tabular-nums; }
   /* OFFER-PRICE: the best same-zone offer beside the list price. */
   .ncm-deal { display: flex; flex-direction: column; gap: 3px; margin: 10px 0 0; padding: 10px 12px; background: #fff; border: 1px solid #de1c3e; border-radius: 12px; }

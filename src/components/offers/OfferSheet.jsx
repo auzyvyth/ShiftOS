@@ -8,6 +8,9 @@
 // the DEALERSHIP's rebate per variant (never called "extra"); the row then carries `vr` and `rebate` = the highest amount. Only
 // here: the brand deals pop-up (OfferWizard) stays same-for-all. The switch shows only when DB_VARIANT_REBATES is open (the
 // DB must accept `vr` first, migration 20261216a) and the model has two or more priced variants.
+// OFFER-UNITS (owner 2026-12-21): an optional "units left" box under the last day. The seller types how many units this offer
+// has left and updates it as they sell; saving stamps `ua` = today when the number changed. Buyers then read
+// "Unit terhad: baki N unit" (utils/offerUrgency.js). Shown only once DB_OFFER_UNITS is open (migration 20261224b).
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Eye } from 'lucide-react';
@@ -17,19 +20,20 @@ import { supabase } from '../../supabaseClient';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { refreshOffers } from '../../hooks/useMyOffers';
 import { GIFTS, giftLabel, OfferIcon } from './offerIcons';
-import { cleanSite, offerProblem, findOffer, siteErrorText, myToday, hasVr, PROMO_MAX, PROMO_DAYS_MAX, REBATE_MAX, TEXT_MAX, VR_MAX, DB_VARIANT_REBATES } from '../../utils/pageSite';
+import { cleanSite, offerProblem, findOffer, siteErrorText, myToday, hasVr, PROMO_MAX, PROMO_DAYS_MAX, REBATE_MAX, TEXT_MAX, VR_MAX, DB_VARIANT_REBATES, DB_OFFER_UNITS } from '../../utils/pageSite';
+import { UNITS_MAX, urgencyWords, urgencyLine } from '../../utils/offerUrgency';
 import { useNewCarInfos } from '../newcar/NewCarListingInfo';
 import { premiumDark as P } from '../../theme/tokens';
 
 const rm = (n) => `RM ${Math.round(n).toLocaleString('en-MY')}`;
-const EMPTY_FORM = { rebate: '', gifts: [], text: '', until: '', same: true, vr: {} };
+const EMPTY_FORM = { rebate: '', gifts: [], text: '', until: '', same: true, vr: {}, units: '' };
 // The filled per-variant amounts, as numbers, for the variants on screen (or every saved one while the list loads).
 const filledVr = (vr, variants) => Object.fromEntries(Object.entries(vr || {})
   .filter(([id, v]) => v !== '' && v != null && (!variants.length || variants.some((x) => x.model_id === id)))
   .map(([id, v]) => [id, Number(v)]));
 const addDays = (ymd, n) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 // pageSite.js words its problems in English; this maps each to a screen string so Malay sellers read Malay.
-const problemKey = (m) => (m.startsWith('Rebate is') ? 'offers.pRebate' : ({
+const problemKey = (m) => (m.startsWith('Rebate is') ? 'offers.pRebate' : m.startsWith('Units left is') ? 'offers.pUnits' : ({
   'Add a rebate, a gift or a line.': 'offers.pNothing',
   'Pick the last day of the promo.': 'offers.pDate',
   'That date has passed.': 'offers.pPast',
@@ -63,7 +67,8 @@ export default function OfferSheet({ car, userId, onClose }) {
       const o = findOffer(cleanSite(data?.page_site), car.model, today);
       setExisting(o);
       setForm({ rebate: o?.rebate ? String(o.rebate) : '', gifts: o?.gifts || [], text: o?.text || '', until: o?.until || '',
-        same: !hasVr(o), vr: Object.fromEntries(Object.entries(o?.vr || {}).map(([id, v]) => [id, String(v)])) });
+        same: !hasVr(o), vr: Object.fromEntries(Object.entries(o?.vr || {}).map(([id, v]) => [id, String(v)])),
+        units: o?.units ? String(o.units) : '' });
     }, () => { if (live) setForm(EMPTY_FORM); });
     return () => { live = false; };
   }, [userId, car.model, today]);
@@ -120,10 +125,16 @@ export default function OfferSheet({ car, userId, onClose }) {
     const p = offerProblem({ ...form, rebate: r.rebate, vr: r.vr || undefined }, today);
     if (p) { const k = problemKey(p); setErr(k ? t(k, { max: REBATE_MAX.toLocaleString('en-MY'), days: PROMO_DAYS_MAX }) : p); return; }
     // `vr` is always written (undefined = none), so the old row's map never rides along on a same-for-all save.
-    const ok = await write((mine) => ({
-      ...(mine || {}), model: car.model, ...(car.brand ? { brand: car.brand } : {}), text: form.text, until: form.until,
-      rebate: r.rebate === '' ? undefined : Number(r.rebate), vr: r.vr || undefined, gifts: form.gifts,
-    }));
+    // OFFER-UNITS: `ua` (the day the count was set) moves to today only when the number changes, so the buyer's
+    // "dikemas kini <day>" stays true. With the gate closed, units and ua are left as they were (cleanSite drops them).
+    const ok = await write((mine) => {
+      const units = form.units === '' ? undefined : Number(form.units);
+      const unitsPart = !DB_OFFER_UNITS ? {} : { units, ua: units ? (mine?.units === units && mine?.ua ? mine.ua : today) : undefined };
+      return {
+        ...(mine || {}), model: car.model, ...(car.brand ? { brand: car.brand } : {}), text: form.text, until: form.until,
+        rebate: r.rebate === '' ? undefined : Number(r.rebate), vr: r.vr || undefined, gifts: form.gifts, ...unitsPart,
+      };
+    });
     if (ok) { toast.success(t('offers.saved')); onClose(); }
   };
   const remove = async () => {
@@ -219,6 +230,24 @@ export default function OfferSheet({ car, userId, onClose }) {
               <p style={lab}>{t('offers.untilLabel')}</p>
               <input type="date" aria-label={t('offers.untilLabel')} min={today} max={addDays(today, PROMO_DAYS_MAX)} value={form.until} onChange={(e) => set({ until: e.target.value })} style={{ ...field, colorScheme: 'dark' }} />
             </div>
+            {DB_OFFER_UNITS && (
+              <div>
+                <p style={lab}>{t('offers.unitsLabel')}</p>
+                <input inputMode="numeric" aria-label={t('offers.unitsLabel')} placeholder={t('offers.unitsPh')} value={form.units}
+                  onChange={(e) => set({ units: e.target.value.replace(/\D/g, '').slice(0, 2) })} style={{ ...field, width: 120 }} />
+                <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: P.textMuted }}>{t('offers.unitsHelp', { max: UNITS_MAX })}</p>
+                {(() => {
+                  // What a buyer reads, live as she types (same words as the pages).
+                  const line = urgencyLine(urgencyWords({ units: form.units, ua: today, until: form.until }, today, lang));
+                  return line ? (
+                    <p style={{ margin: '8px 0 0', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: P.textSec }}>
+                      <Eye size={14} color="#6ee7b7" aria-hidden="true" />
+                      <span>{t('offers.sees')} <b style={{ color: P.text }}>{line}</b></span>
+                    </p>
+                  ) : null;
+                })()}
+              </div>
+            )}
             <p role="status" style={{ margin: 0, minHeight: 18, fontSize: 12.5, fontWeight: 600, color: P.accentText }}>{err}</p>
             <div style={{ display: 'flex', gap: 8 }}>
               <button type="button" onClick={save} disabled={busy} style={{ flex: 1, minHeight: 46, borderRadius: P.radius.pill, border: 'none', background: P.accent, color: P.onAccent, fontSize: 14, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit' }}>

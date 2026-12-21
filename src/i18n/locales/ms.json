@@ -7411,6 +7411,10 @@
     "goPremium": "Naik ke Premium"
   },
   "offers": {
+    "unitsLabel": "Baki unit (tidak wajib)",
+    "unitsPh": "cth. 5",
+    "unitsHelp": "Bilangan unit yang masih ada untuk tawaran ini, 1 hingga {{max}}. Biarkan kosong jika tiada had. Kemas kini apabila unit terjual.",
+    "pUnits": "Baki unit 1 hingga {{max}}.",
     "title": "Tawaran untuk {{model}}",
     "sub": "Pembeli membandingkan tawaran ini di Drevo Deals dengan penasihat lain. Tawaran hilang sendiri selepas hari terakhir.",
     "rebateLabel": "Rebat (RM potong dari harga rasmi)",
@@ -7426,7 +7430,7 @@
     "loading": "Memuatkan...",
     "saved": "Tawaran disimpan",
     "removed": "Tawaran dibuang",
-    "fine": "Ni tawaran sendiri. Pembeli diminta sahkan dengan penasihat.",
+    "fine": "Ini tawaran anda sendiri. Pembeli diminta mengesahkannya dengan penasihat.",
     "tooMany": "Terlalu banyak promosi. Sila buang satu di Tetapan terlebih dahulu.",
     "pRebate": "Rebat RM 1 hingga RM {{max}}.",
     "pNothing": "Masukkan rebat, hadiah atau satu baris.",
@@ -7833,6 +7837,7 @@
     "allBrands": "Semua jenama dan model"
   },
   "apm": {
+    "offerFineNoDate": "Harga akhir disahkan oleh {{name}}.",
     "offerFine": "{{until}}. Harga akhir disahkan oleh {{name}}.",
     "vRebate": "Rebat {{rm}}",
     "photos": "Gambar",

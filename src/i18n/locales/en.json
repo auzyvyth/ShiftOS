@@ -7414,6 +7414,10 @@
     "goPremium": "Go Premium"
   },
   "offers": {
+    "unitsLabel": "Units left (optional)",
+    "unitsPh": "e.g. 5",
+    "unitsHelp": "How many units this offer has left, 1 to {{max}}. Leave it empty if there is no limit. Update it as units sell.",
+    "pUnits": "Units left is 1 to {{max}}.",
     "title": "Offer for {{model}}",
     "sub": "Buyers compare this on Drevo Deals next to other advisors. It hides itself after the last day.",
     "rebateLabel": "Rebate (RM off the official price)",
@@ -7842,6 +7846,7 @@
     "allBrands": "All brands and models"
   },
   "apm": {
+    "offerFineNoDate": "{{name}} confirms the final price.",
     "offerFine": "{{until}}. {{name}} confirms the final price.",
     "vRebate": "{{rm}} rebate",
     "photos": "Photos",

@@ -14,6 +14,7 @@
 
 import { malaysiaDate } from './myDay.js';
 import { NEW_CAR_BRANDS } from './newCars.js';
+import { UNITS_MAX } from './offerUrgency.js';
 
 export const SITE_VERSION = 1;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -53,6 +54,12 @@ export const PROMO_MAX = DB_PROMO_CAP_50 ? 50 : DB_PROMO_CAP_40 ? 40 : 12;
 // size cap to 32,000 characters). APPLIED 2026-12-17, so the gate is on. Setting it false again only hides the per-variant
 // choice in the offer sheet; a `vr` already in the data is still kept and shown. npm run test:pagesite checks this gate against the SQL file.
 export const DB_VARIANT_REBATES = true;
+// OFFER-UNITS (owner 2026-12-21, "urgency badge ... limited stock"): an offer may carry the seller's own count of units left,
+// `units` (1..UNITS_MAX in utils/offerUrgency.js) + `ua` (YYYY-MM-DD, the day she last set it). Migration
+// 20261224b_offer_units.sql teaches the DB to check both and get_deals() to return them. QUEUED: keep this gate false until
+// that migration is applied (00:00-09:00 MYT window), then flip it. Closed, cleanSite drops the fields and the offer sheet
+// hides the box, so nothing is saved that /deals and the car page cannot show. npm run test:offerurgency checks the SQL file.
+export const DB_OFFER_UNITS = false;
 export const VR_MAX = 8;
 export const DELIVERY_MAX = 12;
 export const MODEL_MAX = 40;
@@ -169,8 +176,12 @@ export function cleanSite(raw) {
     // With a per-variant map the main rebate is always its highest amount (the DB checks the same), so sorting and the
     // "up to" figure read the right number.
     const top = vr ? Math.max(...Object.values(vr)) : rebate;
+    // OFFER-UNITS: the units-left count rides only with its day, and only once the DB checks it (DB_OFFER_UNITS).
+    const units = Number(p?.units);
+    const keepUnits = DB_OFFER_UNITS && Number.isInteger(units) && units >= 1 && units <= UNITS_MAX && isDate(p?.ua);
     promos.push({ model, ...(brand && !hasNumberRun(brand) ? { brand } : {}), text, until, ...(price > 0 && price <= PRICE_MAX ? { price } : {}),
-      ...(top > 0 && top <= REBATE_MAX ? { rebate: top } : {}), ...(vr ? { vr } : {}), ...(gifts.length ? { gifts } : {}) });
+      ...(top > 0 && top <= REBATE_MAX ? { rebate: top } : {}), ...(vr ? { vr } : {}), ...(gifts.length ? { gifts } : {}),
+      ...(keepUnits ? { units, ua: p.ua } : {}) });
     if (promos.length >= PROMO_MAX) break;
   }
   const notes = [];
@@ -281,6 +292,9 @@ export function offerProblem(o, today = myToday()) {
   // Per-variant amounts (VARIANT-REBATES): each filled one must be a whole RM 1..REBATE_MAX; an empty one means no rebate.
   const vrVals = o?.vr && typeof o.vr === 'object' ? Object.values(o.vr).filter((x) => x !== '' && x != null) : [];
   if (vrVals.some((x) => !okAmount(x))) return `Rebate is RM 1 to RM ${REBATE_MAX.toLocaleString('en-MY')}.`;
+  // OFFER-UNITS: units left is optional; when typed it is a whole 1..UNITS_MAX.
+  const units = o?.units;
+  if (units !== '' && units != null && !(Number.isInteger(Number(units)) && Number(units) >= 1 && Number(units) <= UNITS_MAX)) return `Units left is 1 to ${UNITS_MAX}.`;
   const hasRebate = (rebate !== '' && rebate != null) || vrVals.length > 0;
   if (!hasRebate && !(o?.gifts || []).length && !clean(o?.text, TEXT_MAX)) return 'Add a rebate, a gift or a line.';
   return promoProblem({ model: o?.model || 'x', text: o?.text, until: o?.until }, today);
