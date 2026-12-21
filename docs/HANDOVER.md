@@ -168,6 +168,7 @@ your branch ──PR──▶ staging ──(Vercel preview at the fixed staging
 | Marketplace filters | `src/config/marketplaceConfig.js` (one copy of every filter rule) |
 | Text a seller sees | `src/i18n/locales/ms.json` and `en.json` (Malay first) |
 | Find me a car (buyer requests) | DB `find_me_posts` + functions `find_me_my_matches`, `find_me_my_threads`, `chat_thread_pin`; app `src/pages/FindMePage.jsx`, `src/components/findme/` (the active icon is `FindMeActive.jsx`). On Premium the request list is the first section of the Assistant; on Lite it is a dashboard card. Details: `docs/FEATURES.md` (FINDME rows) |
+| Link preview pictures (what WhatsApp / Facebook show for a shared link) | One list `src/config/ogImages.js`; WhatsApp reads the crawler page `api/og.js` (vercel.json sends bots there), not the app. Fixed pictures in `public/og-*.jpg`, built by `tools/og/compose.mjs` from saved screens in `tools/og/shots/`. Seller pages, dealer sites and car pages make their own (`api/card.js`). A changed picture needs a NEW filename (previews are cached per address) |
 | Seller panels | `src/pages/SalesmanLite.jsx`, `src/pages/SalesmanPremium.jsx` (+ `src/pages/salesmanPremium/`, `src/components/premium/`, `src/components/salesman/`) |
 | Linked salesman under a dealer (old) | `src/pages/Salesmanpanel.jsx`, being replaced by Premium linked mode (`src/components/linked/`) |
 | Dealer dashboard | `src/pages/DashboardPage.jsx` and `src/pages/dashboard/` |
