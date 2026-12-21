@@ -157,6 +157,7 @@ your branch ──PR──▶ staging ──(Vercel preview at the fixed staging
 |---|---|
 | Which seller owns a new buyer? | DB function `resolve_lead_salesman()`; every way in (`api/whatsapp-lead.js`, `api/enquiry.js`, `api/booking.js`, chat) calls it |
 | What happens when a deal is won? | DB trigger `auto_create_customer_on_won` on `leads` (car sold, customer row, handover checklist). Undo only with `undo_car_sale` |
+| Who is Premium, who is Lite, and what each may do | Section 7a below (the full gate list). One rule: DB `_salesman_is_premium(id)` = app `isPremiumSalesman` / `salesmanPlanState` (`src/utils/salesmanPlan.js`) |
 | Plans, listing caps, Premium ending | `plan_config` + triggers `enforce_listing_cap*`, job `sweep-premium-lapses`; app side `src/utils/plans.js`, `src/utils/planConfig.js` |
 | Payments | `record_subscription_payment`, `void_subscription_payment` (console only) |
 | Loan maths (monthly instalment) | `src/utils/financing.js` (one formula, used everywhere) |
@@ -178,6 +179,42 @@ your branch ──PR──▶ staging ──(Vercel preview at the fixed staging
 | Marketplace numbers (visits per page, sources, share links, sellers reached, fix list) | Console > Marketplace > Overview: `src/components/platform/marketplace/` (start at `MarketplaceOverview.jsx`). Counting is in ONE database function, `get_marketplace_overview()` (migration `20261225a`); which page a path belongs to is `_mkt_page_group()` there plus `labels.js`. Events come in through `src/utils/analytics.js` -> `api/track.js` -> `analytics_events`; a post's share tag is `?c=` (`src/utils/refTracking.js`, rule in `src/utils/shareTag.js`) |
 
 Feature by feature, with the files and the one rule that bites: `docs/FEATURES.md`.
+
+## 7a. Lite vs Premium: every gate (LITE-TASTE, 2026-12-21)
+
+**Read this before touching plans.** `profiles.plan` is what a salesman CHOSE, not what they HAVE. When a trial or paid
+month ends nothing rewrites the row: it keeps `plan = 'salesman_full'` and only `plan_expires_at` is in the past. That
+seller is **Lite**. Premium = `plan = 'salesman_full'` AND (`dealer_id` set OR `plan_expires_at` ahead OR
+`payment_status = 'received'`). The rule lives in ONE DB function, `_salesman_is_premium(id)` (definer-only;
+`is_salesman_premium()` is the same for the caller, used by RLS), and ONE app function, `isPremiumSalesman(profile)`
+(`salesmanPlanState(profile)` also says why: dealer / paid / comped / ended / lite; test `npm run test:plan`).
+Rows are never rewritten on lapse; `sweep_premium_lapses()` only locks cars over the Lite cap. Dealers, owners and
+dealer-linked salesmen are not on these plans.
+
+| Feature | Lite | Premium | Enforced where |
+|---|---|---|---|
+| Which panel opens | `/salesman-lite` | `/salesman-premium` | `useRoleRedirect.js`, `SalesmanPremium.jsx` sends a non-Premium back to Lite |
+| Live cars (listing cap) | 10 | 30 | `plan_config.listing_cap`; triggers `enforce_listing_cap`, `enforce_listing_cap_on_publish` (an expired `salesman_full` gets the Lite cap); app mirror `src/utils/listingCap.js` |
+| Cars over the cap when Premium ends | locked (`plan_locked_at`), shown blacked out | unlocked again on renew | `sweep_premium_lapses()` (daily), `apply_my_premium_lapse()` (on Lite load), trigger `trg_zz_unlock_plan_cars` |
+| Seller page | basic | full (banner, bio, colours, about me, pins, hero, handover photos) | `salesman_has_full_page(id)` inside `get_salesman_by_slug/_by_id`, `get_agent_*`, `set_my_page_site` |
+| Live presentation | basic presenter (one car, monthly, rebate, insurance) | full (Budget + Viewer, Docs, car list, offer, colours) | `LivePresenter basic` from `SalesmanProfilePage.jsx` (`profile.page_basic`); `set_live_listing` has no plan check |
+| Save a Live viewer as a lead | no (owner: Premium only) | yes | `canSaveLead` in `LivePresenter.jsx` |
+| Quotes (Live Quote, Quote tab, chat quote card) | **3 a calendar month (Malaysia time)**, from the lead drawer ("Sebut harga"), the chat + sheet, and introduced on the Live report after a Live of 10+ minutes | no monthly limit (200 a day guard) | `_quote_gate()` inside `create_quote` / `create_quote_custom` (error `lite_quote_limit`); number in `lite_quote_monthly_limit()`; what is left: `my_plan_allowances()` |
+| Find me: answer a buyer's request | after a **60 minute Premium head start** on each new request | at once | `find_me_reply` (error `premium_first`); number in `find_me_premium_head_start()`. Alerts still go to every active seller. Dealers / owners not affected |
+| Lead list, stages, chat, WhatsApp, bookings, lead alerts | yes | yes | never gate a buyer's way to reach a Lite seller |
+| Reminders + call log, loan check link, "WhatsApp all", Performance, commission + goal, add-ons catalogue | locked rows that open Settings > Premium | yes | `SalesmanLite.jsx` (`PremiumRow`, `renderPremiumPanel`, `goPremium`) |
+| Telegram booking reminders | no | yes | trigger `trg_zz_lite_no_booking_reminder` |
+| AI captions / follow-ups / WhatsApp replies | no | yes | RLS insert policies on `ai_caption_logs`, `ai_followup_suggestions`, `ai_wa_reply_logs` (`is_salesman_premium()`); `salesman_ai_quota_ok` |
+| Studio backdrops behind a cut-out | no | yes | see CLAUDE.md BACKDROP-1 |
+| Loan posters | monthly quota | more | `loan_poster_quota()`, `claim_loan_poster()` (both use `salesman_has_full_page`) |
+| Brokers (sell a dealer's stock) | no | yes | `_broker_ok()` |
+
+The two allowance numbers live in the database only (`lite_quote_monthly_limit()`, `find_me_premium_head_start()`); the app
+reads them through `my_plan_allowances()` (`src/hooks/usePlanAllowances.js`). To change one, change that function. Screens:
+`src/components/premium/LiteAllowanceNote.jsx` (the "N of 3 left" line), `src/pages/salesmanLite/LiteQuoteSheet.jsx` (the
+Quote tab in a sheet), the Live report card in `LivePresenter.jsx` (`LITE_QUOTE_INTRO_MS`), the "Premium sellers answer
+first" sheet in `src/pages/FindMePage.jsx`. Migration `20261226a_lite_allowances.sql`. Before it is applied the app shows
+nothing new (the allowance read returns nothing, so every new Lite surface hides itself).
 
 ## 8. What is NOT in the repo (read this if you ever have to rebuild)
 

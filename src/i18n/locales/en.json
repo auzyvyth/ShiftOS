@@ -2577,7 +2577,8 @@
         "tooMany": "That's the daily limit for quotes. Try again tomorrow.",
         "notAllowed": "This car isn't yours to quote, or Premium has ended.",
         "pickVariant": "Pick the variant again and send.",
-        "sendFailed": "Couldn't make the link. Check your connection and try again."
+        "sendFailed": "Couldn't make the link. Check your connection and try again.",
+        "liteLimit": "This month's free quotes are used up. Premium has no monthly limit."
       },
       "made": "Link ready. If WhatsApp didn't open, use these:",
       "openWa": "Open WhatsApp",
@@ -6894,7 +6895,8 @@
       "invalid_monthly": "A monthly budget must be between RM 100 and RM 20,000.",
       "invalid_condition": "Pick new or used.",
       "invalid_choice": "Something in the form is not valid. Check your choices.",
-      "invalid_photo": "That photo is not valid. Please choose another one."
+      "invalid_photo": "That photo is not valid. Please choose another one.",
+      "premium_first": "Premium sellers answer new requests first. Please try again shortly."
     },
     "close": "Close",
     "formTitle": "What car do you want?",
@@ -8221,5 +8223,32 @@
   "fmActive": {
     "word": "Active",
     "title": "This buyer's request is still open"
+  },
+  "liteTaste": {
+    "close": "Close",
+    "quote": {
+      "button": "Quote ({{left}} free left)",
+      "sheetTitle": "Send a quote",
+      "left": "{{left}} of {{limit}} free quotes left this month.",
+      "leftSub": "Lite can send a few quotes a month. Premium has no monthly limit.",
+      "usedUp": "You've used all {{limit}} free quotes this month.",
+      "usedUpSub": "New ones start on {{date}}.",
+      "cta": "Try Premium",
+      "limitError": "This month's free quotes are used up. Premium has no monthly limit."
+    },
+    "findMe": {
+      "title": "Premium sellers answer first",
+      "body": "This buyer is waiting. For the first {{mins}} minutes, only Premium sellers can answer a new request. You can answer from {{time}}.",
+      "cta": "Try Premium",
+      "later": "Answer later",
+      "line": "Premium sellers answer first. You can answer from {{time}}."
+    },
+    "liveIntro": {
+      "title": "Try Live Quote",
+      "body": "A viewer asked about a car? Send them the price and the monthly payment as their own link. You can see when they open it.",
+      "left": "Lite gets {{limit}} free quotes a month. {{left}} left this month.",
+      "usedUp": "You've used this month's {{limit}} free quotes. Premium has no monthly limit.",
+      "cta": "Send a quote"
+    }
   }
 }
