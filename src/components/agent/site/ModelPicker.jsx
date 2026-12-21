@@ -14,6 +14,7 @@ import { colourDot, colourPhoto, withColourPhoto } from '../../../utils/modelCol
 import ModelHelper from './ModelHelper';
 import { findOffer, untilLabel, myToday } from '../../../utils/pageSite';
 import { offerPrice, offerWords, isPerVariant, rebateFor } from '../../../utils/offerPrice';
+import { urgencyWords, urgencyLine } from '../../../utils/offerUrgency';
 
 // The vehicle configurator on a Premium advisor page (CONFIG-1, owner 2026-11-26: a manufacturer's
 // configurator, not a listing page). Brand -> model -> the stage (one big car) beside the build panel
@@ -27,6 +28,8 @@ import { offerPrice, offerWords, isPerVariant, rebateFor } from '../../../utils/
 // OFFER-PRICE (owner 2026-12-21): the seller's own offer for the model (page_site promos, the same row the Promo
 // board shows) sits under the price as "Rebat sehingga RM X" + "Serendah RM Y dengan rebat penuh" for the picked
 // variant, and a per-variant offer also names each variant's rebate in the variant list. Rules: utils/offerPrice.js.
+// OFFER-UNITS (owner 2026-12-21): the same box opens with the urgency line ("Unit terhad: baki 3 unit · Tamat dalam 4 hari"),
+// red text only, from utils/offerUrgency.js. The box also shows for an offer with units or a close end date but no rebate.
 
 // The seller's live offer for this card: same model, and the same brand when the offer names one.
 const offerFor = (site, car) => {
@@ -76,6 +79,8 @@ function Build({ car, note, offer, firstName, hasWa, waUrlFor, onWhatsApp, onCal
   const deal = offerPrice(offer, current?.model_id, price);
   const words = offerWords(deal, lang);
   const perVariant = isPerVariant(offer);
+  const urg = urgencyWords(offer, myToday(), lang);
+  const urgent = urgencyLine(urg);
   return (
     <div className="cfg-build gl-rim keep-alpha">
       <div className="cfg-stage">
@@ -101,11 +106,13 @@ function Build({ car, note, offer, firstName, hasWa, waUrlFor, onWhatsApp, onCal
           <p className="cfg-lbl">{variants.length > 1 ? t('apm.priceVar') : t('apm.price')}</p>
           <p className="cfg-rm" aria-live="polite">{price > 0 ? rm(price) : t('apm.askPrice')}</p>
           {calc && <p className="cfg-est">{t("apm.est", { rm: rm(calc.monthly) })}</p>}
-          {words && (
+          {(words || urgent) && (
             <div className="cfg-offer">
-              <p className="cfg-offer-r">{words.rebate}</p>
-              {words.net && <p className="cfg-offer-n">{words.net}</p>}
-              <p className="cfg-offer-f">{t('apm.offerFine', { until: untilLabel(offer.until, myToday(), lang), name: firstName })}</p>
+              {urgent && <p className="cfg-offer-u">{urgent}</p>}
+              {words && <p className="cfg-offer-r">{words.rebate}</p>}
+              {words?.net && <p className="cfg-offer-n">{words.net}</p>}
+              {/* The end day is said once: in red above when it is close, else here. */}
+              <p className="cfg-offer-f">{urg?.ending ? t('apm.offerFineNoDate', { name: firstName }) : t('apm.offerFine', { until: untilLabel(offer.until, myToday(), lang), name: firstName })}</p>
             </div>
           )}
         </div>
@@ -408,6 +415,7 @@ function ConfigStyle() {
          border only, the box itself stays the panel's own surface. */
       .cfg-offer { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--c-ink); border-radius: var(--c-rs); background: transparent; }
       .cfg-offer p { margin: 0; }
+      .cfg-offer-u { margin-bottom: 6px !important; font-size: 13px; font-weight: 700; color: #dc2626; line-height: 1.4; }
       .cfg-offer-r { font-family: var(--c-bold); font-size: 15px; font-weight: 700; color: var(--c-t1); font-variant-numeric: tabular-nums; }
       .cfg-offer-n { margin-top: 4px !important; font-size: 14px; color: var(--c-t1); font-variant-numeric: tabular-nums; }
       .cfg-offer-f { margin-top: 6px !important; font-size: 12px; color: var(--c-t3); line-height: 1.5; }

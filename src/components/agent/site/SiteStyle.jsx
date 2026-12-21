@@ -63,6 +63,8 @@ export default function SiteStyle() {
       .ps-gifts li { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; font-size: 11.5px; line-height: 1.15; font-weight: 600; text-align: center; color: #374151; }
       .ps-gi { width: 42px; height: 42px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(15,23,42,.12); display: inline-flex; align-items: center; justify-content: center; color: #1f2430; }
       .ps-pt { font-size: 14px; color: #374151; line-height: 1.45; overflow-wrap: anywhere; }
+      /* OFFER-UNITS: units left, red text only (owner: no pill, no badge, no tint). */
+      .ps-units { margin: 0; font-size: 13.5px; font-weight: 700; color: #dc2626; line-height: 1.4; }
       .ps-end { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
       .ps-pill { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; background: #f1f2f4; font-size: 12px; font-weight: 500; color: #374151; }
       .ps-pill b { color: var(--ps-a); }
