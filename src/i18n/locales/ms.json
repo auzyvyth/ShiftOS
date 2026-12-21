@@ -7411,6 +7411,9 @@
     "goPremium": "Naik ke Premium"
   },
   "offers": {
+    "tagLabel": "Label tawaran (tidak wajib)",
+    "tagNone": "Tiada label",
+    "pTag": "Pilih label daripada senarai.",
     "unitsLabel": "Baki unit (tidak wajib)",
     "unitsPh": "cth. 5",
     "unitsHelp": "Bilangan unit yang masih ada untuk tawaran ini, 1 hingga {{max}}. Biarkan kosong jika tiada had. Kemas kini apabila unit terjual.",

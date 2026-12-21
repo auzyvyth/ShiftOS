@@ -398,7 +398,7 @@ function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFul
   const gifts = d.gifts || [];
   const more = gifts.length - CARD_GIFTS;
   const left = leftLabel(d.until);
-  const units = urgencyWords(d, malaysiaDate(), "en")?.units || ""; // OFFER-UNITS
+  const units = urgencyWords(d, malaysiaDate(), "en")?.label || ""; // OFFER-UNITS / OFFER-TAGS
   const openIt = (e) => {
     if (e.target.closest && e.target.closest("a, .dl-pick, .dl-vr")) return; // WhatsApp, Compare and the variant list keep their own tap
     setOpen(true);
@@ -443,7 +443,7 @@ function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFul
             {d.other && <span className="dl-more" title={d.other} style={{ display: "inline-flex", alignItems: "center", gap: 4, minWidth: 0 }}><OfferIcon name="other" size={16} />{d.other.length > 34 ? `${d.other.slice(0, 33)}…` : d.other}</span>}
           </div>
         )}
-        {/* OFFER-UNITS: the advisor's own units-left count, red text (the end date is already in the meta row below). */}
+        {/* OFFER-TAGS: the advisor's label ("Limited stock: 3 left", "Rare find"), red text (the end date is already in the meta row below). */}
         {units && <p className="dl-units">{units}</p>}
         <div className="dl-meta"><span><Clock size={15} strokeWidth={1.8} /> Offer ends {fmtDate(d.until)}</span>{left && <b>{left}</b>}</div>
         {wa && (
@@ -602,7 +602,7 @@ function OfferDetails({ d, brand, model, onClose }) {
   const { reply, rebate, first1, wa, where } = useOfferFacts(d, brand, model);
   const gifts = d.gifts || [];
   const left = leftLabel(d.until);
-  const units = urgencyWords(d, malaysiaDate(), "en")?.units || ""; // OFFER-UNITS
+  const units = urgencyWords(d, malaysiaDate(), "en")?.label || ""; // OFFER-UNITS / OFFER-TAGS
   return createPortal(
     <div className="dl-sheet-bg dl-det-bg" onClick={onClose} role="presentation">
       <div className="dl-sheet dl-det" role="dialog" aria-modal="true" aria-label={`Offer from ${d.full_name}`} onClick={(e) => e.stopPropagation()}>
@@ -622,7 +622,7 @@ function OfferDetails({ d, brand, model, onClose }) {
           </>
         )}
         {d.other && (<><h3 className="dl-det-t">Also from the advisor</h3><p className="dl-det-o"><OfferIcon name="other" size={16} /> {d.other}</p></>)}
-        {units && <div className="dl-det-row"><span>Stock</span><b className="dl-units-b">{units}</b></div>}
+        {units && <div className="dl-det-row"><span>Note</span><b className="dl-units-b">{units}</b></div>}
         <div className="dl-det-row"><span>Offer ends</span><b>{fmtDate(d.until)}{left ? ` · ${left}` : ""}</b></div>
         <p className="dl-det-n">Offers are written by the advisor, not by Drevo. Confirm the offer in writing before you pay anything.</p>
         {wa && (

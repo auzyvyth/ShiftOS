@@ -10,30 +10,33 @@
 // DB must accept `vr` first, migration 20261216a) and the model has two or more priced variants.
 // OFFER-UNITS (owner 2026-12-21): an optional "units left" box under the last day. The seller types how many units this offer
 // has left and updates it as they sell; saving stamps `ua` = today when the number changed. Buyers then read
-// "Unit terhad: baki N unit" (utils/offerUrgency.js). Shown only once DB_OFFER_UNITS is open (migration 20261224b).
+// "Stok terhad: baki N unit" (utils/offerUrgency.js). Shown only once DB_OFFER_UNITS is open (migration 20261224b).
+// OFFER-TAGS (owner 2026-12-21, "Build the five labels"): above the units box, ONE optional label from OFFER_TAGS (Stok terhad,
+// Unit terakhir, Jarang ditemui, Permintaan tinggi, Tawaran hujung tahun) as plain rows with a tick (no pill shapes). The units
+// box shows under "Stok terhad" only. Needs DB_OFFER_TAGS (migration 20261224c); with it closed only the units box shows.
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Eye } from 'lucide-react';
+import { X, Eye, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../supabaseClient';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { refreshOffers } from '../../hooks/useMyOffers';
 import { GIFTS, giftLabel, OfferIcon } from './offerIcons';
-import { cleanSite, offerProblem, findOffer, siteErrorText, myToday, hasVr, PROMO_MAX, PROMO_DAYS_MAX, REBATE_MAX, TEXT_MAX, VR_MAX, DB_VARIANT_REBATES, DB_OFFER_UNITS } from '../../utils/pageSite';
-import { UNITS_MAX, urgencyWords, urgencyLine } from '../../utils/offerUrgency';
+import { cleanSite, offerProblem, findOffer, siteErrorText, myToday, hasVr, PROMO_MAX, PROMO_DAYS_MAX, REBATE_MAX, TEXT_MAX, VR_MAX, DB_VARIANT_REBATES, DB_OFFER_UNITS, DB_OFFER_TAGS } from '../../utils/pageSite';
+import { UNITS_MAX, OFFER_TAGS, urgencyWords, urgencyLine } from '../../utils/offerUrgency';
 import { useNewCarInfos } from '../newcar/NewCarListingInfo';
 import { premiumDark as P } from '../../theme/tokens';
 
 const rm = (n) => `RM ${Math.round(n).toLocaleString('en-MY')}`;
-const EMPTY_FORM = { rebate: '', gifts: [], text: '', until: '', same: true, vr: {}, units: '' };
+const EMPTY_FORM = { rebate: '', gifts: [], text: '', until: '', same: true, vr: {}, units: '', tag: '' };
 // The filled per-variant amounts, as numbers, for the variants on screen (or every saved one while the list loads).
 const filledVr = (vr, variants) => Object.fromEntries(Object.entries(vr || {})
   .filter(([id, v]) => v !== '' && v != null && (!variants.length || variants.some((x) => x.model_id === id)))
   .map(([id, v]) => [id, Number(v)]));
 const addDays = (ymd, n) => new Date(Date.parse(`${ymd}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
 // pageSite.js words its problems in English; this maps each to a screen string so Malay sellers read Malay.
-const problemKey = (m) => (m.startsWith('Rebate is') ? 'offers.pRebate' : m.startsWith('Units left is') ? 'offers.pUnits' : ({
+const problemKey = (m) => (m.startsWith('Rebate is') ? 'offers.pRebate' : m.startsWith('Units left is') ? 'offers.pUnits' : m.startsWith('Pick a label') ? 'offers.pTag' : ({
   'Add a rebate, a gift or a line.': 'offers.pNothing',
   'Pick the last day of the promo.': 'offers.pDate',
   'That date has passed.': 'offers.pPast',
@@ -68,7 +71,7 @@ export default function OfferSheet({ car, userId, onClose }) {
       setExisting(o);
       setForm({ rebate: o?.rebate ? String(o.rebate) : '', gifts: o?.gifts || [], text: o?.text || '', until: o?.until || '',
         same: !hasVr(o), vr: Object.fromEntries(Object.entries(o?.vr || {}).map(([id, v]) => [id, String(v)])),
-        units: o?.units ? String(o.units) : '' });
+        units: o?.units ? String(o.units) : '', tag: o?.tag || (o?.units ? 'limited' : '') });
     }, () => { if (live) setForm(EMPTY_FORM); });
     return () => { live = false; };
   }, [userId, car.model, today]);
@@ -127,12 +130,15 @@ export default function OfferSheet({ car, userId, onClose }) {
     // `vr` is always written (undefined = none), so the old row's map never rides along on a same-for-all save.
     // OFFER-UNITS: `ua` (the day the count was set) moves to today only when the number changes, so the buyer's
     // "dikemas kini <day>" stays true. With the gate closed, units and ua are left as they were (cleanSite drops them).
+    // OFFER-TAGS: the count only rides with "Stok terhad" once labels are on; another label drops it.
     const ok = await write((mine) => {
-      const units = form.units === '' ? undefined : Number(form.units);
+      const tag = DB_OFFER_TAGS && form.tag ? form.tag : undefined;
+      const units = form.units === '' || (DB_OFFER_TAGS && tag !== 'limited') ? undefined : Number(form.units);
       const unitsPart = !DB_OFFER_UNITS ? {} : { units, ua: units ? (mine?.units === units && mine?.ua ? mine.ua : today) : undefined };
       return {
         ...(mine || {}), model: car.model, ...(car.brand ? { brand: car.brand } : {}), text: form.text, until: form.until,
         rebate: r.rebate === '' ? undefined : Number(r.rebate), vr: r.vr || undefined, gifts: form.gifts, ...unitsPart,
+        ...(DB_OFFER_TAGS ? { tag } : {}),
       };
     });
     if (ok) { toast.success(t('offers.saved')); onClose(); }
@@ -230,7 +236,33 @@ export default function OfferSheet({ car, userId, onClose }) {
               <p style={lab}>{t('offers.untilLabel')}</p>
               <input type="date" aria-label={t('offers.untilLabel')} min={today} max={addDays(today, PROMO_DAYS_MAX)} value={form.until} onChange={(e) => set({ until: e.target.value })} style={{ ...field, colorScheme: 'dark' }} />
             </div>
-            {DB_OFFER_UNITS && (
+            {DB_OFFER_TAGS && (
+              <div>
+                <p style={lab}>{t('offers.tagLabel')}</p>
+                <div role="radiogroup" aria-label={t('offers.tagLabel')} style={{ background: P.raised, borderRadius: P.radius.row, padding: '0 12px' }}>
+                  {[{ key: '', none: true }, ...OFFER_TAGS].map((g, i) => {
+                    const on = form.tag === g.key;
+                    return (
+                      <button key={g.key || 'none'} type="button" role="radio" aria-checked={on} onClick={() => set({ tag: g.key })}
+                        style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 46, padding: 0, border: 'none', borderTop: i ? '1px solid rgba(255,255,255,0.06)' : 'none', background: 'none', color: on ? P.text : P.textSec, fontSize: 13.5, fontWeight: on ? 700 : 500, fontFamily: 'inherit', cursor: 'pointer', textAlign: 'left' }}>
+                        <span>{g.none ? t('offers.tagNone') : g[lang]}</span>
+                        {on && <Check size={16} aria-hidden="true" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+            {DB_OFFER_TAGS && form.tag && form.tag !== 'limited' && (() => {
+              const line = urgencyLine(urgencyWords({ tag: form.tag, until: form.until }, today, lang));
+              return line ? (
+                <p style={{ margin: '-6px 0 0', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: P.textSec }}>
+                  <Eye size={14} color="#6ee7b7" aria-hidden="true" />
+                  <span>{t('offers.sees')} <b style={{ color: P.text }}>{line}</b></span>
+                </p>
+              ) : null;
+            })()}
+            {DB_OFFER_UNITS && (!DB_OFFER_TAGS || form.tag === 'limited') && (
               <div>
                 <p style={lab}>{t('offers.unitsLabel')}</p>
                 <input inputMode="numeric" aria-label={t('offers.unitsLabel')} placeholder={t('offers.unitsPh')} value={form.units}
@@ -238,7 +270,7 @@ export default function OfferSheet({ car, userId, onClose }) {
                 <p style={{ margin: '6px 0 0', fontSize: 12, lineHeight: 1.45, color: P.textMuted }}>{t('offers.unitsHelp', { max: UNITS_MAX })}</p>
                 {(() => {
                   // What a buyer reads, live as she types (same words as the pages).
-                  const line = urgencyLine(urgencyWords({ units: form.units, ua: today, until: form.until }, today, lang));
+                  const line = urgencyLine(urgencyWords({ units: form.units, ua: today, until: form.until, tag: form.tag }, today, lang));
                   return line ? (
                     <p style={{ margin: '8px 0 0', display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, color: P.textSec }}>
                       <Eye size={14} color="#6ee7b7" aria-hidden="true" />
