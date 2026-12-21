@@ -7468,6 +7468,18 @@
     "nudgeCta": "Add an offer",
     "nudgeLater": "Not now"
   },
+  "rebateCheck": {
+    "title": "Check this rebate amount again",
+    "body": "This rebate is above RM10,000. Make sure the amount is right before buyers see it.",
+    "rebate": "Rebate",
+    "priceLowest": "Lowest official price",
+    "price": "Official price",
+    "after": "Price after rebate",
+    "share": "This rebate is about {{pct}}% of the official price.",
+    "noPrice": "The official price for this model could not be read yet. Make sure the rebate is right.",
+    "edit": "Edit",
+    "confirm": "Confirm"
+  },
   "ap": {
     "tryAgain": "Try again",
     "browseAll": "Browse all cars",
