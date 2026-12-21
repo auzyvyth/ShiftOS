@@ -4,6 +4,7 @@ import { supabase } from "../../supabaseClient";
 import { getDealerIdFromProfile } from "../../hooks/useProfile";
 import { groupByModel, rm, priceBasis } from "../../utils/newCars";
 import { useTranslation } from 'react-i18next';
+import ModelYearPick from "./ModelYearPick";
 
 // NEWCAR-1: the add-car form for a new-car advisor (Proton / Perodua / Toyota / BYD / Honda).
 // Rendered by CarForm in place of the used-car form when
@@ -23,6 +24,10 @@ import { useTranslation } from 'react-i18next';
 // switches Prime / Premium / Premium Plus on the car page. The DB anchors the
 // card on the cheapest variant for the seller's zone (new_car_card_fill,
 // 20261017c), so the form just sends the model's cheapest priced variant.
+//
+// MODEL-YEAR (owner, 2026-12-21): the advisor picks the card's model year (this year or last year,
+// ModelYearPick.jsx) and it is saved to car_listings.year with colour and description. The trigger
+// keeps a set year; price and specs still follow new_car_models whatever the year.
 
 const themes = {
   light: { fg: "#111827", sub: "#6b7280", line: "#e5e7eb", card: "#fff", soft: "#f9fafb", input: "#fff", on: "rgba(220,38,38,0.06)", onLine: "#dc2626" },
@@ -58,6 +63,7 @@ export default function NewCarForm({ profile, listing, onCreate, onUpdate, onUse
   const [model, setModel] = useState(editing ? listing.model : "");
   const [colour, setColour] = useState(editing ? listing.colour || "" : "");
   const [desc, setDesc] = useState(editing ? listing.description || "" : "");
+  const [year, setYear] = useState(editing ? Number(listing.year) || new Date().getFullYear() : new Date().getFullYear());
   const [saving, setSaving] = useState(false);
   const [editLoaded, setEditLoaded] = useState(!editing);
   const [error, setError] = useState("");
@@ -87,12 +93,13 @@ export default function NewCarForm({ profile, listing, onCreate, onUpdate, onUse
   useEffect(() => {
     if (!editing) return;
     let alive = true;
-    supabase.from("car_listings").select("colour, description").eq("id", listing.id).maybeSingle()
+    supabase.from("car_listings").select("colour, description, year").eq("id", listing.id).maybeSingle()
       .then(({ data }) => {
         if (!alive || !data) return;
         setEditLoaded(true);
         setColour(data.colour || "");
         setDesc(data.description || "");
+        if (data.year) setYear(Number(data.year));
       });
     return () => { alive = false; };
   }, [editing, listing?.id]);
@@ -127,7 +134,7 @@ export default function NewCarForm({ profile, listing, onCreate, onUpdate, onUse
     if (!canSave) return;
     setSaving(true);
     setError("");
-    const fields = { colour: colour.trim() || null, description: desc.trim() || null };
+    const fields = { colour: colour.trim() || null, description: desc.trim() || null, year };
     try {
       if (!editing) {
         // new_car_add_cards is the only thing allowed to mark a card as stock-photo
@@ -138,7 +145,7 @@ export default function NewCarForm({ profile, listing, onCreate, onUpdate, onUse
         if (result === "no_price_for_area") throw new Error("new_car_no_price_for_zone");
         if (result !== "added") throw new Error(`add_cards_${result || "failed"}`);
         let q = supabase.from("car_listings")
-          .update({ colour: fields.colour, description: fields.description })
+          .update({ colour: fields.colour, description: fields.description, year: fields.year })
           .eq("dealer_id", getDealerIdFromProfile(profile)).eq("brand", brand).eq("model", model)
           .eq("new_car_unit", false).not("new_car_model_id", "is", null).not("status", "in", "(sold,archived)");
         const { data: card, error: ce } = await q.select("*").limit(1);
@@ -256,6 +263,7 @@ export default function NewCarForm({ profile, listing, onCreate, onUpdate, onUse
       {/* 3. The words. Optional: the card already has the official name and price. */}
       {(editing || chosen) && (
         <div style={{ ...box, padding: 14, display: "flex", flexDirection: "column", gap: 10 }}>
+          <ModelYearPick value={year} onChange={setYear} th={th} />
           <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12.5, fontWeight: 600, color: th.sub }}>
             {t("newCarForm.coloursYouCanGetOptional")}
             <input style={input} value={colour} onChange={(e) => setColour(e.target.value)} placeholder={t("newCarForm.eGSnowWhiteArmour")} maxLength={120} />
