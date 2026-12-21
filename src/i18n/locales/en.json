@@ -2577,7 +2577,8 @@
         "tooMany": "That's the daily limit for quotes. Try again tomorrow.",
         "notAllowed": "This car isn't yours to quote, or Premium has ended.",
         "pickVariant": "Pick the variant again and send.",
-        "sendFailed": "Couldn't make the link. Check your connection and try again."
+        "sendFailed": "Couldn't make the link. Check your connection and try again.",
+        "liteLimit": "This month's free quotes are used up. Premium has no monthly limit."
       },
       "made": "Link ready. If WhatsApp didn't open, use these:",
       "openWa": "Open WhatsApp",
@@ -3074,10 +3075,11 @@
     "yours": "Your brand",
     "otherBrand": "Other brand",
     "otherBrandHint": "A brand not listed above. You type the model, variant and price yourself.",
-    "switchBody": "Your account sells new {{saved}}. One brand per account for now: switching to {{to}} lists you as a {{to}} advisor, not {{saved}}. Your {{saved}} cards stay up.",
-    "switchBtn": "Switch to {{to}}",
     "saving": "Saving...",
-    "saveErr": "Couldn't save the brand. Try again."
+    "saveErr": "Couldn't save the brand. Try again.",
+    "tooMany": "You already sell {{max}} brands, the most allowed. Take one off in Settings, New cars, before adding another.",
+    "addBody": "Add {{to}} to your brands? Your name will show on every new {{to}} page. Your current brands ({{mine}}) stay.",
+    "addBtn": "Add {{to}}"
   },
   "premiumLapse": {
     "paidUntil": "Premium paid until {{date}}.",
@@ -3639,7 +3641,13 @@
     "notSetForYourArea": "Not set for your area",
     "putN": "Put {{count}} on my page",
     "loadingPrices": "Loading {{brand}} prices...",
-    "addingPriceList": "We're adding the {{brand}} price list. Your models appear here as soon as it's in."
+    "addingPriceList": "We're adding the {{brand}} price list. Your models appear here as soon as it's in.",
+    "brandsYouSell": "Brands you sell (up to {{max}})",
+    "brandsHint": "Your name shows on every new-car page of each brand you pick.",
+    "showModelsFor": "Show models and prices for",
+    "keepOneBrand": "Keep at least one brand. Pick another brand first, then take this one off.",
+    "maxBrands": "The most is {{max}} brands. Take one off first.",
+    "brandSaveErr": "Couldn't save the brand. Please try again."
   },
   "pending": {
     "freeTrialEnded": "Free Trial Ended",
@@ -4572,7 +4580,23 @@
     "continueWeWillEmailYou": "Continue, we will email you instead",
     "close": "Close",
     "lastStep": "Last step",
-    "title": "TURN ON LEAD ALERTS"
+    "title": "TURN ON LEAD ALERTS",
+    "theSquareWithTheArrowChrome": "(the square with the arrow) in Chrome's address bar at the top.",
+    "oneMoreStep": "One more step",
+    "requiredIntro": "Your dashboard opens as soon as alerts are on. Every buyer message, booking or enquiry then reaches your phone, even with the app closed.",
+    "waiting": "Waiting for your phone to answer...",
+    "slowHint": "No pop-up? Tap the bell icon in the address bar at the top, then choose Allow.",
+    "dismissedNote": "Alerts are not allowed yet. Tap the button again and choose Allow.",
+    "failedNote": "Alerts did not turn on. Please try again.",
+    "failedTwice": "Alerts still cannot turn on on this device. You can continue for now, and we will ask again when you next sign in.",
+    "continue": "Continue",
+    "checkAgain": "Check again",
+    "iosStill": "You are still in the browser. Open Drevo from its icon on your Home Screen, sign in, then turn alerts on there.",
+    "copiedPaste": "Link copied. Open Safari, paste the link and sign in with the same email.",
+    "unsupportedRequired": "This browser cannot receive alerts. To get leads, open your account on your phone in Chrome (Android) or Safari (iPhone).",
+    "deniedStep3": "Come back here and tap Check again.",
+    "or": "or",
+    "to": "to"
   },
   "chatPhotos": {
     "leadTitle": "Photos in chat",
@@ -5758,6 +5782,9 @@
     "freeLine": "Free, no card.",
     "freeStart": "Free to start. No card needed.",
     "fullName": "Full name (as per IC), kept private",
+    "showroom": "Company or showroom you work with (optional)",
+    "showroomPh": "e.g. Proton Edar Butterworth",
+    "showroomHint": "Only used to check your account. Buyers do not see it.",
     "google": "Continue with Google",
     "hello0": "Hi, welcome to Drevo!",
     "hello1": "Let's start with your account.",
@@ -5791,7 +5818,9 @@
     "waLabel": "WhatsApp / mobile number",
     "waSub": "Buyers tap a WhatsApp button to reach you. Your number is not printed on the page.",
     "welcomeBack": "Welcome back",
-    "whichBrand": "Which brand do you sell?"
+    "whichBrand": "Which brand do you sell?",
+    "brandMany": "You can pick up to {{max}} brands. Your name shows on every new-car page of the brands you pick.",
+    "maxBrands": "The most is {{max}} brands."
   },
   "formErrors": {
     "fillIn": "Fill in {{field}}.",
@@ -6894,7 +6923,8 @@
       "invalid_monthly": "A monthly budget must be between RM 100 and RM 20,000.",
       "invalid_condition": "Pick new or used.",
       "invalid_choice": "Something in the form is not valid. Check your choices.",
-      "invalid_photo": "That photo is not valid. Please choose another one."
+      "invalid_photo": "That photo is not valid. Please choose another one.",
+      "premium_first": "Premium sellers answer new requests first. Please try again shortly."
     },
     "close": "Close",
     "formTitle": "What car do you want?",
@@ -8221,5 +8251,45 @@
   "fmActive": {
     "word": "Active",
     "title": "This buyer's request is still open"
+  },
+  "liteTaste": {
+    "close": "Close",
+    "quote": {
+      "button": "Quote ({{left}} free left)",
+      "sheetTitle": "Send a quote",
+      "left": "{{left}} of {{limit}} free quotes left this month.",
+      "leftSub": "Lite can send a few quotes a month. Premium has no monthly limit.",
+      "usedUp": "You've used all {{limit}} free quotes this month.",
+      "usedUpSub": "New ones start on {{date}}.",
+      "cta": "Try Premium",
+      "limitError": "This month's free quotes are used up. Premium has no monthly limit."
+    },
+    "findMe": {
+      "title": "Premium sellers answer first",
+      "body": "This buyer is waiting. For the first {{mins}} minutes, only Premium sellers can answer a new request. You can answer from {{time}}.",
+      "cta": "Try Premium",
+      "later": "Answer later",
+      "line": "Premium sellers answer first. You can answer from {{time}}."
+    },
+    "liveIntro": {
+      "title": "Try Live Quote",
+      "body": "A viewer asked about a car? Send them the price and the monthly payment as their own link. You can see when they open it.",
+      "left": "Lite gets {{limit}} free quotes a month. {{left}} left this month.",
+      "usedUp": "You've used this month's {{limit}} free quotes. Premium has no monthly limit.",
+      "cta": "Send a quote"
+    }
+  },
+  "installCard": {
+    "titleNative": "Install DrevoOS",
+    "titleIos": "Add DrevoOS to your Home Screen",
+    "stepsSafari": "Tap the Share button in Safari, then choose",
+    "stepsChrome": "Tap the Share button in Chrome's address bar at the top, then choose",
+    "addToHomeScreen": "Add to Home Screen",
+    "appNative": "Open it full screen from your home screen, without the browser bar.",
+    "appIos": "On iPhone, buyer alerts only reach the app on your Home Screen.",
+    "buyerNative": "Save cars, pick up where you left off, and get told the moment a seller replies.",
+    "buyerIos": "It's the only way an iPhone can alert you when a seller replies.",
+    "install": "Install",
+    "dismiss": "Close"
   }
 }

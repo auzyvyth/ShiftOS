@@ -2564,7 +2564,8 @@
         "tooMany": "Dah capai had sebut harga hari ni. Cuba esok ya.",
         "notAllowed": "Kereta ni bukan dalam senarai sendiri, atau Premium dah tamat.",
         "pickVariant": "Pilih varian semula, lepas tu hantar.",
-        "sendFailed": "Tak dapat buat link. Semak sambungan dan cuba lagi."
+        "sendFailed": "Tak dapat buat link. Semak sambungan dan cuba lagi.",
+        "liteLimit": "Sebut harga percuma bulan ini telah habis. Premium tiada had bulanan."
       },
       "made": "Link dah siap. Kalau WhatsApp tak terbuka, guna ni:",
       "openWa": "Buka WhatsApp",
@@ -3083,10 +3084,11 @@
     "yours": "Jenama anda",
     "otherBrand": "Jenama lain",
     "otherBrandHint": "Jenama yang tiada di atas. Anda isi model, varian dan harga sendiri.",
-    "switchBody": "Akaun anda menjual {{saved}} baharu. Satu jenama setiap akaun buat masa ini: tukar ke {{to}} bermakna anda disenaraikan sebagai penasihat {{to}}, bukan {{saved}}. Kad {{saved}} anda kekal.",
-    "switchBtn": "Tukar ke {{to}}",
     "saving": "Menyimpan...",
-    "saveErr": "Jenama tidak dapat disimpan. Cuba lagi."
+    "saveErr": "Jenama tidak dapat disimpan. Cuba lagi.",
+    "tooMany": "Anda sudah menjual {{max}} jenama, iaitu had maksimum. Buang satu jenama di Tetapan, Kereta baharu, sebelum menambah jenama lain.",
+    "addBody": "Tambah {{to}} kepada jenama anda? Nama anda akan dipaparkan pada setiap halaman kereta baharu {{to}}. Jenama sedia ada anda ({{mine}}) kekal.",
+    "addBtn": "Tambah {{to}}"
   },
   "premiumLapse": {
     "paidUntil": "Premium dibayar sehingga {{date}}.",
@@ -3648,7 +3650,13 @@
     "notSetForYourArea": "Belum ditetapkan untuk kawasan anda",
     "putN": "Letak {{count}} pada page saya",
     "loadingPrices": "Memuatkan harga {{brand}}...",
-    "addingPriceList": "Kami sedang menambah senarai harga {{brand}}. Model anda akan muncul di sini sebaik ia masuk."
+    "addingPriceList": "Kami sedang menambah senarai harga {{brand}}. Model anda akan muncul di sini sebaik ia masuk.",
+    "brandsYouSell": "Jenama yang anda jual (sehingga {{max}})",
+    "brandsHint": "Nama anda dipaparkan pada setiap halaman kereta baharu bagi setiap jenama yang anda pilih.",
+    "showModelsFor": "Tunjukkan model dan harga untuk",
+    "keepOneBrand": "Sekurang-kurangnya satu jenama perlu kekal. Pilih jenama lain dahulu sebelum membuang jenama ini.",
+    "maxBrands": "Had maksimum ialah {{max}} jenama. Buang satu jenama dahulu.",
+    "brandSaveErr": "Jenama tidak dapat disimpan. Sila cuba lagi."
   },
   "pending": {
     "freeTrialEnded": "Percubaan Percuma Tamat",
@@ -4534,10 +4542,10 @@
     "recording": "Merakam {{s}}s"
   },
   "leadAlerts": {
-    "alertsAreNotOnYet": "Makluman belum dihidupkan. Jika anda nampak loceng di bar alamat, tekan dan pilih Allow.",
+    "alertsAreNotOnYet": "Makluman belum dihidupkan. Jika anda nampak loceng di bar alamat, tekan dan pilih Benarkan.",
     "leadAlertsAreOnBuyers": "Makluman lead dihidupkan. Pembeli akan sampai ke peranti ini.",
     "alertsAreBlockedForThis": "Makluman disekat untuk laman ini. Nyahsekat daripada ikon di kiri bar alamat.",
-    "alertsDidNotTurnOn": "Makluman tak dapat dihidupkan. Kami akan tanya lagi esok.",
+    "alertsDidNotTurnOn": "Makluman tidak dapat dihidupkan. Kami akan bertanya lagi esok.",
     "checkingThisDevice": "Menyemak peranti ini...",
     "alertsAreOn": "MAKLUMAN DIHIDUPKAN",
     "aBuyerSMessageBooking": "Mesej, tempahan atau tekanan WhatsApp pembeli akan sampai ke telefon ini, walaupun app ditutup.",
@@ -4545,7 +4553,7 @@
     "turnOnAlerts": "Hidupkan makluman",
     "youAreInside": "Anda berada dalam pelayar terbina dalam",
     "anApp": "sebuah app",
-    "sBuiltInBrowserAnd": ", dan makluman tak boleh berfungsi di sini. Buka akaun anda dalam",
+    "sBuiltInBrowserAnd": ", dan makluman tidak boleh berfungsi di sini. Buka akaun anda dalam",
     "safari": "Safari",
     "chrome": "Chrome",
     "andSignInWithThe": "dan log masuk dengan e-mel yang sama.",
@@ -4566,22 +4574,38 @@
     "add": "Tambah",
     "openTheAppFromYour": "Buka app daripada Skrin Utama anda, log masuk, dan tekan",
     "iWillDoItNow": "Saya akan buat sekarang, teruskan",
-    "thisBrowserCannotReceiveAlerts": "Pelayar ini tak boleh terima makluman. Buka akaun anda dalam Chrome (Android) atau Safari (iPhone) untuk menghidupkannya.",
+    "thisBrowserCannotReceiveAlerts": "Pelayar ini tidak boleh menerima makluman. Buka akaun anda dalam Chrome (Android) atau Safari (iPhone) untuk menghidupkannya.",
     "continueForNow": "Teruskan buat sementara",
-    "alertsAreBlockedForThis2": "Makluman disekat untuk laman ini, jadi telefon anda tak akan tanya lagi. Untuk nyahsekat:",
+    "alertsAreBlockedForThis2": "Makluman disekat untuk laman ini, jadi telefon anda tidak akan bertanya lagi. Untuk nyahsekat:",
     "tapTheIconLeftOf": "Tekan ikon di kiri bar alamat (kunci atau slider).",
     "open": "Buka",
     "permissions": "Kebenaran",
     "siteSettings": "Tetapan laman",
     "set": ", tetapkan",
     "notifications": "Notifikasi",
-    "allow": "Allow",
+    "allow": "Benarkan",
     "reloadThisPage": "Muat semula halaman ini.",
-    "iUnblockedItReload": "Saya dah nyahsekat, muat semula",
+    "iUnblockedItReload": "Saya sudah nyahsekat, muat semula",
     "continueWeWillEmailYou": "Teruskan, kami akan e-mel anda",
     "close": "Tutup",
     "lastStep": "Langkah terakhir",
-    "title": "HIDUPKAN MAKLUMAN PEMBELI"
+    "title": "HIDUPKAN MAKLUMAN PEMBELI",
+    "theSquareWithTheArrowChrome": "(petak dengan anak panah) pada bar alamat Chrome di bahagian atas.",
+    "oneMoreStep": "Satu langkah lagi",
+    "requiredIntro": "Dashboard anda dibuka sebaik sahaja makluman dihidupkan. Setiap mesej, tempahan atau pertanyaan pembeli akan sampai ke telefon anda, walaupun app ditutup.",
+    "waiting": "Menunggu jawapan telefon anda...",
+    "slowHint": "Tiada tetingkap muncul? Tekan ikon loceng pada bar alamat di bahagian atas, kemudian pilih Benarkan.",
+    "dismissedNote": "Makluman belum dibenarkan. Tekan butang sekali lagi dan pilih Benarkan.",
+    "failedNote": "Makluman tidak dapat dihidupkan. Sila cuba sekali lagi.",
+    "failedTwice": "Makluman masih tidak dapat dihidupkan pada peranti ini. Anda boleh teruskan buat masa ini, dan kami akan bertanya semula apabila anda log masuk lagi.",
+    "continue": "Teruskan",
+    "checkAgain": "Semak semula",
+    "iosStill": "Anda masih dalam pelayar. Buka Drevo daripada ikonnya di Skrin Utama, log masuk, kemudian hidupkan makluman di sana.",
+    "copiedPaste": "Pautan disalin. Buka Safari, tampal pautan itu dan log masuk dengan e-mel yang sama.",
+    "unsupportedRequired": "Pelayar ini tidak boleh menerima makluman. Untuk menerima lead, buka akaun anda di telefon dalam Chrome (Android) atau Safari (iPhone).",
+    "deniedStep3": "Kembali ke sini dan tekan Semak semula.",
+    "or": "atau",
+    "to": "kepada"
   },
   "chatPhotos": {
     "leadTitle": "Gambar dalam chat",
@@ -5767,6 +5791,9 @@
     "freeLine": "Percuma, tiada kad.",
     "freeStart": "Percuma untuk bermula. Tiada kad diperlukan.",
     "fullName": "Nama penuh (ikut IC), kekal peribadi",
+    "showroom": "Syarikat atau bilik pameran anda (pilihan)",
+    "showroomPh": "Contoh: Proton Edar Butterworth",
+    "showroomHint": "Hanya digunakan untuk menyemak akaun anda. Pembeli tidak melihatnya.",
     "google": "Teruskan dengan Google",
     "hello0": "Hai, selamat datang ke Drevo!",
     "hello1": "Jom, buat akaun dulu.",
@@ -5800,7 +5827,9 @@
     "waLabel": "Nombor WhatsApp / telefon",
     "waSub": "Pembeli tekan butang WhatsApp untuk hubungi anda. Nombor anda tidak dicetak di page.",
     "welcomeBack": "Selamat kembali",
-    "whichBrand": "Jenama apa yang anda jual?"
+    "whichBrand": "Jenama apa yang anda jual?",
+    "brandMany": "Anda boleh memilih sehingga {{max}} jenama. Nama anda dipaparkan pada setiap halaman kereta baharu bagi jenama yang dipilih.",
+    "maxBrands": "Had maksimum ialah {{max}} jenama."
   },
   "formErrors": {
     "fillIn": "Isi {{field}}.",
@@ -6894,7 +6923,8 @@
       "invalid_monthly": "Bajet bulanan mestilah antara RM 100 dan RM 20,000.",
       "invalid_condition": "Pilih baharu atau terpakai.",
       "invalid_choice": "Ada pilihan yang tidak sah. Semak semula pilihan.",
-      "invalid_photo": "Gambar tidak sah. Sila pilih gambar lain."
+      "invalid_photo": "Gambar tidak sah. Sila pilih gambar lain.",
+      "premium_first": "Penjual Premium membalas permintaan baharu dahulu. Sila cuba lagi sebentar."
     },
     "close": "Tutup",
     "formTitle": "Kereta apa yang anda mahu?",
@@ -8202,5 +8232,45 @@
   "fmActive": {
     "word": "Aktif",
     "title": "Permintaan pembeli ini masih dibuka"
+  },
+  "liteTaste": {
+    "close": "Tutup",
+    "quote": {
+      "button": "Sebut harga ({{left}} percuma)",
+      "sheetTitle": "Hantar sebut harga",
+      "left": "{{left}} daripada {{limit}} sebut harga percuma bulan ini masih ada.",
+      "leftSub": "Pelan Lite boleh menghantar beberapa sebut harga sebulan. Premium tiada had bulanan.",
+      "usedUp": "Anda telah menggunakan kesemua {{limit}} sebut harga percuma bulan ini.",
+      "usedUpSub": "Kuota baharu bermula pada {{date}}.",
+      "cta": "Cuba Premium",
+      "limitError": "Sebut harga percuma bulan ini telah habis. Premium tiada had bulanan."
+    },
+    "findMe": {
+      "title": "Penjual Premium membalas dahulu",
+      "body": "Pembeli ini sedang menunggu. Dalam {{mins}} minit pertama, hanya penjual Premium boleh membalas permintaan baharu. Anda boleh membalas mulai {{time}}.",
+      "cta": "Cuba Premium",
+      "later": "Balas kemudian",
+      "line": "Penjual Premium membalas dahulu. Anda boleh membalas mulai {{time}}."
+    },
+    "liveIntro": {
+      "title": "Cuba Sebut Harga Live",
+      "body": "Ada penonton bertanya tentang kereta? Hantar harga dan ansuran bulanan sebagai pautan khas untuknya. Anda boleh lihat bila pautan itu dibuka.",
+      "left": "Pelan Lite mendapat {{limit}} sebut harga percuma sebulan. Baki bulan ini: {{left}}.",
+      "usedUp": "Anda telah menggunakan {{limit}} sebut harga percuma bulan ini. Premium tiada had bulanan.",
+      "cta": "Hantar sebut harga"
+    }
+  },
+  "installCard": {
+    "titleNative": "Pasang DrevoOS",
+    "titleIos": "Tambah DrevoOS ke Skrin Utama",
+    "stepsSafari": "Tekan butang Kongsi dalam Safari, kemudian pilih",
+    "stepsChrome": "Tekan butang Kongsi pada bar alamat Chrome di bahagian atas, kemudian pilih",
+    "addToHomeScreen": "Tambah ke Skrin Utama",
+    "appNative": "Buka dalam skrin penuh daripada Skrin Utama anda, tanpa bar pelayar.",
+    "appIos": "Pada iPhone, makluman pembeli hanya sampai kepada app di Skrin Utama anda.",
+    "buyerNative": "Simpan kereta, sambung dari tempat anda berhenti, dan terima makluman sebaik sahaja penjual membalas.",
+    "buyerIos": "Ini satu-satunya cara iPhone boleh memaklumkan anda apabila penjual membalas.",
+    "install": "Pasang",
+    "dismiss": "Tutup"
   }
 }

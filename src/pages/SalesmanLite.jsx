@@ -145,6 +145,7 @@ import {
   ThumbsDown,
   Star,
   Store,
+  Receipt,
 } from "lucide-react";
 import { liveChannel } from "../lib/liveChannel";
 import { AreaChart, Area, ResponsiveContainer, Tooltip as RTooltip, XAxis } from "recharts";
@@ -166,6 +167,9 @@ import { isAuthRejected, recoverRejectedSession } from "../utils/sessionRecovery
 import LeadFindMePin from "../components/chat/LeadFindMePin";
 import FindMeActive from "../components/findme/FindMeActive";
 import { useFindMeActive } from "../hooks/useFindMeActive";
+// LITE-TASTE (owner 2026-12-21, migration 20261226a): a few quotes a month on Lite, from the lead drawer.
+import { usePlanAllowances } from "../hooks/usePlanAllowances";
+import LiteQuoteSheet from "./salesmanLite/LiteQuoteSheet";
 const LoanPosterSheet = React.lazy(() => import("../components/poster/LoanPosterSheet"));
 // The add/edit form (with photo drag-and-drop and the chassis decoder) loads
 // when it opens, not with the dashboard.
@@ -785,6 +789,17 @@ export default function SalesmanLite() {
   // FINDME-8: leads whose buyer's Find me request is still open get the active icon on their
   // Enquiries card (renderLeadCard). Rule in RPC find_me_my_threads (src/hooks/useFindMeActive.js).
   const findMeActive = useFindMeActive(!!userId, chatThreads.length);
+  // LITE-TASTE: this month's free quotes (my_plan_allowances). null until the migration is applied: the
+  // "Sebut harga" button in the lead drawer only shows once it loads.
+  const { allowance: planAllowance, reload: reloadPlanAllowance } = usePlanAllowances(!!userId);
+  const [liteQuoteOpen, setLiteQuoteOpen] = useState(false);
+  // ?quote=1 (the Live report's "Cuba Sebut Harga Live", LivePresenter.jsx) opens the quote sheet once.
+  const quoteAsked = useRef(new URLSearchParams(window.location.search).get("quote") === "1");
+  useEffect(() => {
+    if (!quoteAsked.current || !planAllowance || planAllowance.quote_limit == null) return;
+    quoteAsked.current = false;
+    setLiteQuoteOpen(true);
+  }, [planAllowance]);
   const [chatSheet, setChatSheet] = useState(null);
   // Each Lite tab is its own route (/salesman-lite/:tab) so tab switches push
   // browser history — the phone Back button / swipe-back returns to the previous
@@ -4047,6 +4062,14 @@ export default function SalesmanLite() {
                     <button onClick={() => setLinkCarLeadId(pl.id)} style={panelBtn}>
                       <Car size={12} /> {pl.car_listing_id ? t("salesmanLite.drawer.changeCar") : t("salesmanLite.drawer.linkCar")}
                     </button>
+                    {/* LITE-TASTE: a quote from the month's free allowance (LiteQuoteSheet). Square corners and a
+                        border, no fill (owner's design rules for new UI). */}
+                    {planAllowance && planAllowance.quote_limit != null && (
+                      <button type="button" onClick={() => { reloadPlanAllowance(); setLiteQuoteOpen(true); }}
+                        style={{ ...panelBtn, borderRadius: PD.radius.row, background: "transparent", border: `1px solid ${PD.line}`, color: PD.text }}>
+                        <Receipt size={12} /> {t("liteTaste.quote.button", { left: planAllowance.quotes_left ?? 0 })}
+                      </button>
+                    )}
                     <button type="button" className="lk-prem" onClick={goPremium} style={{ ...panelBtn, color: PD.text }}>
                       <Lock size={12} color={PD.accentText} /> {t("salesmanLite.premiumRow.leadTools")}
                     </button>
@@ -7131,6 +7154,11 @@ export default function SalesmanLite() {
         );
       })()}
 
+
+      {liteQuoteOpen && (
+        <LiteQuoteSheet userId={userId} myListings={myListings} isMobile={isMobile} allowance={planAllowance}
+          onQuoted={reloadPlanAllowance} onUpgrade={goPremium} onClose={() => setLiteQuoteOpen(false)} />
+      )}
 
       {/* ── Deposit Receipt Modal ── */}
       {depositModal && (() => {

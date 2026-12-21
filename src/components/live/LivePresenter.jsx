@@ -44,6 +44,8 @@ import LiveLookIntro from './LiveLookIntro';
 import { useProfile, getDealerIdFromProfile } from '../../hooks/useProfile';
 import { leadPathFor } from '../../utils/enquiryLink';
 import { isPremiumSalesman } from '../../utils/salesmanPlan';
+// LITE-TASTE (owner 2026-12-21): Live Quote is introduced to Lite only after a Live of more than 10 minutes.
+import { usePlanAllowances } from '../../hooks/usePlanAllowances';
 import { liveLeadRow, upsertSaved, sameViewer, quoteArgsFor } from '../../utils/liveLeads';
 import { quoteFigures, quoteMessage, saveQuoteToken } from '../../utils/quoteMaths';
 
@@ -887,6 +889,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         listings, startedAt: startedAt.current, endedAt,
       }),
       eventsFailed: !!ev.error,
+      liveMs: endedAt - startedAt.current, // LITE-TASTE: the Live Quote intro needs "more than 10 minutes"
       focus,
       focusStep: focus ? focusNextStep({ postersThisMonth: pq && !pq.error && pq.data ? Number(pq.data.used) : null, canPoster: !!panelPath }) : null,
     });
@@ -3162,6 +3165,9 @@ function BudgetReveal({ reveal, on, amount, viewer, queue, onViewer, onViewerDon
 
 // After the live. Counts only: this can still be on the stream, so no buyer
 // name, phone or message ever renders here.
+// LITE-TASTE: how long a Lite seller's Live must run before the report introduces Live Quote (owner: "more than 10 minutes").
+const LITE_QUOTE_INTRO_MS = 10 * 60 * 1000;
+
 function LiveReport({ report, onDone, t, slug, basic, lang, canInvite, panelPath, saved = [], me = null }) {
   const [copied, setCopied] = useState(false);
   const [carCopied, setCarCopied] = useState(false);
@@ -3172,9 +3178,14 @@ function LiveReport({ report, onDone, t, slug, basic, lang, canInvite, panelPath
   const copyLink = () => {
     navigator.clipboard?.writeText(`${SITE_URL}/s/${slug}`).then(() => setCopied(true), () => {});
   };
+  const { i18n } = useTranslation();
+  // LITE-TASTE: only Lite sellers on their own page (panelPath is set for the owner, not a dealer-linked rep).
+  const { allowance } = usePlanAllowances(!!(basic && panelPath));
   if (report.loading) {
     return <div className="lp-report"><p className="lp-note">{t.adding}</p></div>;
   }
+  const quoteIntro = !!(basic && panelPath && allowance && allowance.quote_limit != null
+    && Number(report.liveMs) > LITE_QUOTE_INTRO_MS);
   const n = (v) => (v === null || v === undefined ? '-' : fmt(v));
   return (
     <div className="lp-report">
@@ -3241,8 +3252,24 @@ function LiveReport({ report, onDone, t, slug, basic, lang, canInvite, panelPath
       <p className="lp-note">
         {t.reportNote}
       </p>
-      {/* Lite: the report is off camera, so this is where Premium is offered. */}
-      {basic && (
+      {/* LITE-TASTE (owner, 2026-12-21: "introduce it only after the user has been doing live for more than
+          10 minutes"): a Lite seller whose Live ran past LITE_QUOTE_INTRO_MS meets Live Quote here, on the report
+          (off camera; never on the stage, LIVE-BASIC rule). It takes the Premium card's slot: one ask per screen.
+          The button opens the quote sheet in the Lite panel (/salesman-lite/leads?quote=1, LiteQuoteSheet). Shows
+          only for the seller on their own page (panelPath) with the month's allowance loaded (migration 20261226a). */}
+      {quoteIntro ? (
+        <div className="lp-card lp-tile" style={{ border: '1px solid #dc2626' }}>
+          <b style={{ fontSize: 20 }}>{i18n.t('liteTaste.liveIntro.title', { lng: lang })}</b>
+          <span>{i18n.t('liteTaste.liveIntro.body', { lng: lang })}</span>
+          <span>{Number(allowance.quotes_left) > 0
+            ? i18n.t('liteTaste.liveIntro.left', { lng: lang, left: allowance.quotes_left, limit: allowance.quote_limit })
+            : i18n.t('liteTaste.liveIntro.usedUp', { lng: lang, limit: allowance.quote_limit })}</span>
+          <a className="lp-copy lp-copy-a" style={{ alignSelf: 'flex-start' }}
+            href={Number(allowance.quotes_left) > 0 ? '/salesman-lite/leads?quote=1' : '/salesman-lite/settings?section=premium'}>
+            {Number(allowance.quotes_left) > 0 ? i18n.t('liteTaste.liveIntro.cta', { lng: lang }) : i18n.t('liteTaste.quote.cta', { lng: lang })}
+          </a>
+        </div>
+      ) : basic && (
         <div className="lp-card lp-tile">
           <span>{t.basicReport}</span>
           <a className="lp-copy lp-copy-a" href="/salesman-lite/settings?section=premium">{t.basicReportCta}</a>

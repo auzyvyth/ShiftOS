@@ -39,7 +39,7 @@ tables are drawn in `docs/ARCHITECTURE.md`. Start at `docs/HANDOVER.md` if you a
 
 | Table | Status | What it is for |
 |---|---|---|
-| `profiles` | Active | One row per account (seller, dealer, staff, buyer). Role, plan (`plan`, `plan_expires_at`), page settings, slug. The centre of almost everything. |
+| `profiles` | Active | One row per account (seller, dealer, staff, buyer). Role, plan (`plan`, `plan_expires_at`), page settings, slug. The centre of almost everything. `plan` is the plan CHOSEN: an expired `salesman_full` row is Lite (rule `_salesman_is_premium`, HANDOVER 7a). `showroom_name` (migration `20261226b`) is the salesman's company or showroom from signup, private: only the seller and the superadmin review card (`get_seller_review_extra()`) read it, never buyers. |
 | `profile_secrets` | Security | Server-only secrets per account (for example a dealer's own bot token). No browser access, ever. |
 | `profile_slug_history` | Active | Old page addresses (`/s/<slug>`) so old links still find the seller after a rename. |
 | `plan_config` | Active | The plans: listing cap, seat cap, label, price. Read by the listing-cap triggers and the lapse sweep. |
@@ -91,6 +91,15 @@ units left) and `ua` (the day she last set it); `_page_site_ok` checks the pair 
 OFFER-TAGS (migration `20261224c_offer_tags.sql`, applied 21 Dec 2026): an offer row may carry `tag`, one of limited, last, rare,
 demand, yearend (`OFFER_TAGS` in `src/utils/offerUrgency.js`); `_page_site_ok` refuses any other value and `get_deals()` returns `tag`.
 
+Brands a seller sells (MULTI-BRAND, migration `20261227a_multi_brand_sellers.sql`, applied 22 Dec 2026
+about 3:06 AM MYT): `profiles.new_car_brands` (text[], at most 4, only price-list brands) is every brand; `profiles.new_car_brand`
+stays the main brand and is always the first of the list (trigger `trg_profile_brands_sync` keeps them in step whoever writes).
+Who uses the list: `get_new_model_advisors(brand, model)` (the "Advisors who sell it" list on `/new-cars/:brand/:model`: every
+seller of the brand, with their card for the model when they have one), `new_car_card_fill` (a model card may be of any listed brand),
+`new_car_add_cards(p_models, p_brand)` (p_brand left out = the main brand) and `_find_me_seller_matches` (Find me alerts). Still on the
+main brand only: `get_advisor_directory()` (the advisor hub pages), the console's seller form, `seedBrandCards`, `startLook`.
+App side: `sellerBrands()` in `src/utils/newCars.js`, `src/hooks/useSellerBrands.js`.
+
 ## 4. Leads, deals and after-sale
 
 | Table | Status | What it is for |
@@ -101,7 +110,7 @@ demand, yearend (`OFFER_TAGS` in `src/utils/offerUrgency.js`); `_page_site_ok` r
 | `appointments` | Active | Viewings and test drives (the live booking table). |
 | `booking_availability` | Active | A seller's open hours for bookings. |
 | `bookings` | **Unused?** | An older booking table, replaced by `appointments`. Still named in a few analytics functions and one trigger, so removing it needs those edited too. |
-| `quotes` | Active | Quotes a seller sends to a buyer (Quote tab), opened by a private link. |
+| `quotes` | Active | Quotes a seller sends to a buyer (Quote tab), opened by a private link. Lite salesmen may make `lite_quote_monthly_limit()` a calendar month (counted from this table, `20261226a`). |
 | `loan_checks` | Active | The loan check a seller runs before a bank sees the file. |
 | `loan_applications` | Active | Loan applications tracked in the loan desk. |
 | `loan_submissions` | **Unused?** | An older loan tracking table. Nothing reads or writes it; `deal_financing` and `loan_applications` replaced it. |

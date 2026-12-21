@@ -11,6 +11,8 @@
 // eagerly. The event is stashed here; the component reads the stash on mount
 // and subscribes for any later firing.
 
+import { isInAppBrowser } from './inAppBrowser';
+
 const SNOOZE_KEY = 'xdrive_install_snooze';
 const SNOOZE_DAYS = 30;
 
@@ -139,14 +141,12 @@ export function isStandalone() {
   }
 }
 
-// In-app webviews (Facebook, Instagram, TikTok, Line, generic Android wv) cannot
-// install anything. They are a real slice of this app's mobile traffic, and
-// showing them instructions they physically cannot follow is pure noise.
-export function isInAppBrowser() {
-  if (typeof navigator === 'undefined') return false;
-  // musical_ly / Bytedance: TikTok's in-app browser on iPhone never says "TikTok".
-  return /FBAN|FBAV|Instagram|Line\/|MicroMessenger|TikTok|musical_ly|Bytedance|; wv\)/i.test(navigator.userAgent || '');
-}
+// In-app browsers (Threads, Instagram, Facebook, TikTok, Line, Android webviews)
+// cannot install anything. The lists live in utils/inAppBrowser.js, which also
+// holds the narrower "Google refuses to sign in here" check used by the sign-in
+// pages. Re-exported here so existing imports keep working.
+export { isInAppBrowser };
+export { isGoogleBlockedBrowser } from './inAppBrowser';
 
 // Google refuses to sign anyone in from inside an app's built-in browser
 // ("Error 403: disallowed_useragent"), and that is where a TikTok / Instagram
@@ -156,16 +156,41 @@ export function isInAppBrowser() {
 export const GOOGLE_IN_APP_MESSAGE =
   "Google sign-in doesn't work inside TikTok, Instagram or Facebook. Use your email and password instead, or open this page in Chrome or Safari (tap the ... menu, then Open in browser).";
 
-// iOS has no beforeinstallprompt — add-to-home-screen is a manual Share-sheet
-// action, and ONLY Safari can do it (Chrome/Firefox/Edge on iOS create a plain
-// bookmark instead), so the hint is gated to real Safari.
-export function isIOSSafari() {
+// iOS has no beforeinstallprompt: add-to-home-screen is a manual Share-sheet
+// action. Safari has always offered it. Since iOS 16.4 Chrome on iPhone offers
+// it too (Share button in Chrome's address bar, then Add to Home Screen), and
+// the result is the same home-screen app that can receive push.
+//
+// PUSH-INSTALL-GAPS (2026-12-21): this used to be Safari-only, so a seller on
+// iPhone Chrome never saw any install hint, could not get the app, and so could
+// never get alerts. Firefox, Edge and Opera on iPhone are still left out: we
+// have not checked their steps.
+function isIOSDevice() {
   if (typeof navigator === 'undefined') return false;
   const ua = navigator.userAgent || '';
-  const iOS = /iPhone|iPad|iPod/i.test(ua) ||
+  return /iPhone|iPad|iPod/i.test(ua) ||
     // iPadOS 13+ reports itself as desktop Safari on MacIntel; touch points
     // are what separate it from a real Mac.
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (!iOS) return false;
+}
+
+export function isIOSSafari() {
+  if (!isIOSDevice()) return false;
+  const ua = navigator.userAgent || '';
   return /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|Chrome/i.test(ua);
+}
+
+export function isIOSChrome() {
+  return isIOSDevice() && /CriOS/i.test(navigator.userAgent || '');
+}
+
+// Which iPhone browser's add-to-home-screen steps to show: 'safari', 'chrome',
+// or null when neither applies (not an iPhone, another browser, or an app's own
+// browser, which can never install). Read by components/InstallPrompt.jsx and
+// components/onboarding/LeadAlertsStep.jsx.
+export function iosInstallBrowser() {
+  if (isInAppBrowser()) return null;
+  if (isIOSSafari()) return 'safari';
+  if (isIOSChrome()) return 'chrome';
+  return null;
 }

@@ -79,7 +79,9 @@ export function postDaysLeft(iso) {
 const ERROR_CODES = ['sign_in_required', 'buyers_only', 'invalid_brand', 'invalid_model', 'invalid_year', 'invalid_budget',
   'note_too_long', 'too_many_open_posts', 'rate_limited', 'not_a_seller', 'seller_under_review', 'post_closed', 'own_post',
   'invalid_message', 'post_full', 'daily_limit', 'consent_required', 'invalid_monthly', 'invalid_condition', 'invalid_choice',
-  'invalid_photo'];
+  'invalid_photo',
+  // LITE-TASTE (20261226a): a Lite salesman tried to answer inside the Premium head start.
+  'premium_first'];
 
 export function findMeError(err) {
   const msg = String(err?.message || err || '');

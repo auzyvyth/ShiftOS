@@ -53,10 +53,45 @@ export const NEWS_FUNNELS = {
     outcome: null, // the fields themselves are on the seller's profile
     steps: { state: 'State', city: 'Town', areas: 'Areas covered', bio: 'About me', job: 'Job title' },
   },
+  // LEAD-ALERTS-LOG (owner, 2026-12-21): the "turn on lead alerts" screen at the end of sign-up, Lite and
+  // Premium, stamped by components/onboarding/LeadAlertsStep.jsx through utils/leadAlertsLog.js. `device`,
+  // `mode` and `result` are words (see that file); `skipped` = which screen they continued past. Only sellers
+  // who signed up after 21 Dec 2026 have stamps. The Live pop-up is stamped apart as lead_alerts_live.
+  lead_alerts: {
+    title: 'Lead alerts',
+    stages: [
+      { id: 'shown', label: 'Saw the alerts screen', keys: ['shown'] },
+      { id: 'tapped', label: 'Tapped Turn on alerts', keys: ['tapped', 'allowed'] },
+      { id: 'allowed', label: 'Alerts on', keys: ['allowed'] },
+    ],
+    outcome: null, // the device itself is in push_subscriptions
+    steps: {
+      inapp: 'Inside an app browser (open in Safari or Chrome)',
+      ios: 'iPhone, before adding to Home Screen',
+      denied: 'Alerts blocked in the browser',
+      unsupported: 'Browser cannot receive alerts',
+      ask: 'Turn on alerts screen',
+    },
+  },
 };
 
+// Device words stamped by utils/leadAlertsLog.js deviceKind(), for the console row.
+export const DEVICE_WORDS = {
+  android_chrome: 'Android Chrome', android_other: 'Android, other browser', android_app: 'Android home-screen app',
+  iphone_safari: 'iPhone Safari', iphone_chrome: 'iPhone Chrome', iphone_other: 'iPhone, other browser',
+  iphone_app: 'iPhone home-screen app', desktop: 'Computer', threads: 'Threads app browser',
+  instagram: 'Instagram app browser', facebook: 'Facebook app browser', messenger: 'Messenger app browser',
+  tiktok: 'TikTok app browser', in_app: 'An app browser', unknown: 'Unknown device',
+};
+
+// "Android Chrome, blocked" for the lead alerts row.
+export function alertsNote(log = {}) {
+  const device = DEVICE_WORDS[log.device] || log.device || '';
+  return [device, log.result].filter(Boolean).join(', ');
+}
+
 // The pop-ups the console can show, in the order of its picker.
-export const NEWS_ORDER = ['loan_check_link', 'brand_deals', 'profile_fields'];
+export const NEWS_ORDER = ['loan_check_link', 'brand_deals', 'profile_fields', 'lead_alerts'];
 
 const has = (log, keys) => keys.some((k) => !!log?.[k]);
 

@@ -13,11 +13,17 @@
 //
 // Below the form: quotes sent, opened-with-no-WhatsApp first (the ones worth a follow-up).
 // The link itself is kept only on this device (the database stores its hash), for "Copy link".
+//
+// LITE-TASTE (owner 2026-12-21, migration 20261226a): Lite opens this same tab in a sheet from a lead
+// (pages/salesmanLite/LiteQuoteSheet.jsx) with `allowance` (my_plan_allowances): the line on top says how many of the
+// month's free quotes are left, and create_quote refuses 'lite_quote_limit' when they are used up. `onQuoted` lets
+// the sheet re-read the allowance. Premium passes neither and sees no change.
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Send, Copy, Check, MessageCircle, Eye, Clock, Loader2, RefreshCw } from "lucide-react";
 import { supabase } from "../../supabaseClient";
 import { premiumDark as PD } from "../../theme/tokens";
+import LiteAllowanceNote from "../../components/premium/LiteAllowanceNote";
 import { useNewCarInfo } from "../../components/newcar/NewCarListingInfo";
 import { useMyOffers } from "../../hooks/useMyOffers";
 import { findOffer } from "../../utils/pageSite";
@@ -41,7 +47,7 @@ const input = { width: "100%", boxSizing: "border-box", height: 44, borderRadius
 const chip = (on) => ({ minHeight: 38, padding: "0 14px", borderRadius: PD.radius.pill, border: `1px solid ${on ? PD.accent : PD.line}`, background: on ? PD.accent : PD.raised, color: on ? PD.onAccent : PD.text, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" });
 const hint = { margin: "6px 0 0", fontSize: 12, color: PD.textMuted };
 
-export default function QuoteTab({ userId, myListings, isMobile, refreshKey }) {
+export default function QuoteTab({ userId, myListings, isMobile, refreshKey, allowance = null, onQuoted = null, onUpgrade = null }) {
   const { t } = useTranslation();
   const q = (k, o) => t(`salesmanPremium.quote.${k}`, o);
   const cars = useMemo(() => (myListings || []).filter((c) => c && c.status !== "sold" && c.status !== "archived" && Number(c.selling_price) > 0), [myListings]);
@@ -149,10 +155,12 @@ export default function QuoteTab({ userId, myListings, isMobile, refreshKey }) {
       if (w) w.location.href = wa;
       setBuyer("");
       load();
+      onQuoted?.();
     } catch (e) {
       if (w) w.close();
       const m = String(e?.message || "");
-      setSendErr(m.includes("too_many") ? "tooMany" : m.includes("not_allowed") ? "notAllowed" : m.includes("pick_variant") ? "pickVariant" : "sendFailed");
+      if (m.includes("lite_quote_limit")) onQuoted?.();
+      setSendErr(m.includes("lite_quote_limit") ? "liteLimit" : m.includes("too_many") ? "tooMany" : m.includes("not_allowed") ? "notAllowed" : m.includes("pick_variant") ? "pickVariant" : "sendFailed");
     } finally {
       setSending(false);
     }
@@ -180,6 +188,8 @@ export default function QuoteTab({ userId, myListings, isMobile, refreshKey }) {
       <section style={card} aria-labelledby="quote-make">
         <h2 id="quote-make" style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>{q("title")}</h2>
         <p style={{ margin: "4px 0 0", fontSize: 13.5, color: PD.textSec }}>{q("sub")}</p>
+        {allowance && <div style={{ marginTop: 12 }}><LiteAllowanceNote allowance={allowance} onUpgrade={onUpgrade}
+          colors={{ text: PD.text, sub: PD.textSec, line: Number(allowance.quotes_left) > 0 ? PD.line : PD.accent, link: PD.accentText }} /></div>}
 
         <label style={label} htmlFor="quote-car">{q("car")}</label>
         <select id="quote-car" value={carId} onChange={(e) => { setCarId(e.target.value); setVariantId(""); setLast(null); }} style={input}>

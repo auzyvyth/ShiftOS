@@ -157,15 +157,18 @@ your branch ──PR──▶ staging ──(Vercel preview at the fixed staging
 |---|---|
 | Which seller owns a new buyer? | DB function `resolve_lead_salesman()`; every way in (`api/whatsapp-lead.js`, `api/enquiry.js`, `api/booking.js`, chat) calls it |
 | What happens when a deal is won? | DB trigger `auto_create_customer_on_won` on `leads` (car sold, customer row, handover checklist). Undo only with `undo_car_sale` |
+| Who is Premium, who is Lite, and what each may do | Section 7a below (the full gate list). One rule: DB `_salesman_is_premium(id)` = app `isPremiumSalesman` / `salesmanPlanState` (`src/utils/salesmanPlan.js`) |
 | Plans, listing caps, Premium ending | `plan_config` + triggers `enforce_listing_cap*`, job `sweep-premium-lapses`; app side `src/utils/plans.js`, `src/utils/planConfig.js` |
 | Payments | `record_subscription_payment`, `void_subscription_payment` (console only) |
 | Loan maths (monthly instalment) | `src/utils/financing.js` (one formula, used everywhere) |
 | Brand deal offers (rebate, gifts) | Stored in `profiles.page_site.promos`, rules in `src/utils/pageSite.js`; public read `get_deals()` through `src/hooks/useLiveOffers.js`; the "Rebat sehingga" + price after rebate line beside a list price is `src/utils/offerPrice.js` (seller page price list, car page, model page); the urgency line ("Unit terhad: baki N unit", "Tamat dalam N hari") is `src/utils/offerUrgency.js`, fed by the offer row's `tag` (five labels, `OFFER_TAGS`) and `units` + `ua` (gates `DB_OFFER_UNITS`, `DB_OFFER_TAGS`, both on; migrations `20261224b`, `20261224c`, applied). Before a rebate above RM10,000 is saved (offer sheet, same for all or per variant, and the daily brand deals pop-up), the seller sees "Semak semula jumlah rebat ini" with the amount, the official price and the price after rebate, and must press Sahkan (`src/components/offers/RebateConfirm.jsx`, rule in `src/utils/rebateCheck.js`, `npm run test:rebatecheck`; client-side only, the DB still accepts RM 1 to 100,000). A same-for-all rebate above RM10,000 on a model with 2+ priced variants also leads that step with "Tetapkan ikut varian" (REBATE-PER-VARIANT), and on the buyer side a same-for-all rebate above 30% of a variant's price shows no "Serendah" price (`netAfter` in `src/utils/offerPrice.js`, also used by `src/pages/deals/DealsPage.jsx`). Details: `docs/FEATURES.md` (OFFERS-1, VARIANT-REBATES, OFFER-PRICE, OFFER-UNITS, REBATE-CONFIRM, REBATE-PER-VARIANT) |
+| Which brands a new-car seller sells, and which model pages list them | `profiles.new_car_brands` (up to 4) with `new_car_brand` = the main brand, the first of the list (DB trigger `trg_profile_brands_sync`). The model page list is DB `get_new_model_advisors` (every seller of that brand; their card for the model is optional). Sellers set brands at signup (`src/pages/SalesmanOnboarding.jsx` via `src/utils/sellsHow.js`), in Settings > New cars (`src/components/newcar/MyNewModels.jsx`) and in Add car > New (`CarKindChooser.jsx`); all read the list through `src/hooks/useSellerBrands.js`, which falls back to the main brand when the column is missing. Migration `20261227a` (MULTI-BRAND, applied 22 Dec 2026). Test `npm run test:sellerbrands` |
 | Model year on new-car cards ("Tahun model") | `src/components/newcar/ModelYearPick.jsx` inside `NewCarForm.jsx`: this year or last year, saved to `car_listings.year`. Trigger `new_car_card_fill` keeps a set year; price, variants and specs still come from `new_car_models` (no year column there). One card per model per seller (`car_listings_one_card_per_model`), so a seller picks one year per model. Not built yet: both years side by side (index + offers per year) and older-version specs in the price list |
 | Car profit and costs | `src/utils/carPnl.js`, `src/hooks/useCarMoney.js`, `stock_units`, `car_costs` |
 | Who may see what | RLS policies in the database; `getDealerIdFromProfile` in `src/hooks/useProfile.js` must match DB `get_my_dealer_id()` |
 | Dealer subdomains | `src/hooks/useTenant.js`, `src/config/site.js` (the only place the domain is written) |
 | Notifications and push | Insert into `dealer_notifications` / `salesman_notifications`; the trigger calls edge function `send-push` |
+| Getting a seller onto push and the home-screen app | Browser side: `src/hooks/usePushNotifications.js` (asks, saves the device through DB `push_register_device`), `public/push-sw.js` (pulled into the generated `sw.js` by `vite.config.js`). Asking: the last sign-up screen `src/components/onboarding/LeadAlertsStep.jsx` (required, one red button, no skip), the same screen over the dashboard for a NEW seller with no device (`src/components/onboarding/SellerAlertsGate.jsx` in `App.jsx`; who: `src/utils/alertsGate.js`, `GATE_FROM`), the dashboard strip `src/components/chat/PushPromptStrip.jsx`, the install card `src/components/InstallPrompt.jsx` + `InstallPromptCard.jsx` (rules in `src/utils/installPrompt.js`). Which app's own browser a page is inside (Threads, Instagram, TikTok...) is ONE list, `src/utils/inAppBrowser.js`; Google sign-in uses its narrower list. iPhone needs the home-screen app before push (Safari, or Chrome from iOS 16.4). Who has them: `push_subscriptions`, `app_home_screen`; what each seller did on the alerts screen: `profiles.starter_tasks.news_log.lead_alerts` (`src/utils/leadAlertsLog.js`, Console > Marketplace > Pop-ups > Lead alerts) |
 | Marketplace filters | `src/config/marketplaceConfig.js` (one copy of every filter rule) |
 | Text a seller sees | `src/i18n/locales/ms.json` and `en.json` (Malay first) |
 | Find me a car (buyer requests) | DB `find_me_posts` + functions `create_find_me_post` (the form; `max_budget` holds the cash budget, or the OTR budget beside `max_monthly` for a loan buyer), `find_me_my_matches`, `find_me_my_threads`, `chat_thread_pin`; app `src/pages/FindMePage.jsx`, `src/components/findme/` (the active icon is `FindMeActive.jsx`). On Premium the request list is the first section of the Assistant; on Lite it is a dashboard card. Details: `docs/FEATURES.md` (FINDME rows) |
@@ -175,9 +178,46 @@ your branch ──PR──▶ staging ──(Vercel preview at the fixed staging
 | Dealer dashboard | `src/pages/DashboardPage.jsx` and `src/pages/dashboard/` |
 | Listing form | `src/components/CarForm.jsx` |
 | Platform console | `src/pages/AdminPage.jsx` + `src/components/platform/` |
+| Checking a new seller (Superadmin review queue: New sellers, ID checks) | `src/components/platform/UserApprovalsTab.jsx` (the card, Approve/Reject, ID photos deleted on decision) + `src/components/platform/SellerReviewDetails.jsx` (REVIEW-DETAILS: four groups under an opened card, Who they are, Where they sell, Activity, Plan and payments; empty fields read "Not given"). Reads `get_pending_approvals()`, `profiles` (superadmin read), `get_account_activity()`, `subscription_payments` and `get_seller_review_extra()` (migration `20261226b`: sign-in method, last sign-in, times gone live, showroom name). The showroom name is asked (optional) on salesman signup step 2 and kept private in `profiles.showroom_name`; the public name stays `profiles.dealership` (= page name, PUBLIC-NAME-1) |
 | Marketplace numbers (visits per page, sources, share links, sellers reached, fix list) | Console > Marketplace > Overview: `src/components/platform/marketplace/` (start at `MarketplaceOverview.jsx`). Counting is in ONE database function, `get_marketplace_overview()` (migration `20261225a`); which page a path belongs to is `_mkt_page_group()` there plus `labels.js`. Events come in through `src/utils/analytics.js` -> `api/track.js` -> `analytics_events`; a post's share tag is `?c=` (`src/utils/refTracking.js`, rule in `src/utils/shareTag.js`) |
 
 Feature by feature, with the files and the one rule that bites: `docs/FEATURES.md`.
+
+## 7a. Lite vs Premium: every gate (LITE-TASTE, 2026-12-21)
+
+**Read this before touching plans.** `profiles.plan` is what a salesman CHOSE, not what they HAVE. When a trial or paid
+month ends nothing rewrites the row: it keeps `plan = 'salesman_full'` and only `plan_expires_at` is in the past. That
+seller is **Lite**. Premium = `plan = 'salesman_full'` AND (`dealer_id` set OR `plan_expires_at` ahead OR
+`payment_status = 'received'`). The rule lives in ONE DB function, `_salesman_is_premium(id)` (definer-only;
+`is_salesman_premium()` is the same for the caller, used by RLS), and ONE app function, `isPremiumSalesman(profile)`
+(`salesmanPlanState(profile)` also says why: dealer / paid / comped / ended / lite; test `npm run test:plan`).
+Rows are never rewritten on lapse; `sweep_premium_lapses()` only locks cars over the Lite cap. Dealers, owners and
+dealer-linked salesmen are not on these plans.
+
+| Feature | Lite | Premium | Enforced where |
+|---|---|---|---|
+| Which panel opens | `/salesman-lite` | `/salesman-premium` | `useRoleRedirect.js`, `SalesmanPremium.jsx` sends a non-Premium back to Lite |
+| Live cars (listing cap) | 10 | 30 | `plan_config.listing_cap`; triggers `enforce_listing_cap`, `enforce_listing_cap_on_publish` (an expired `salesman_full` gets the Lite cap); app mirror `src/utils/listingCap.js` |
+| Cars over the cap when Premium ends | locked (`plan_locked_at`), shown blacked out | unlocked again on renew | `sweep_premium_lapses()` (daily), `apply_my_premium_lapse()` (on Lite load), trigger `trg_zz_unlock_plan_cars` |
+| Seller page | basic | full (banner, bio, colours, about me, pins, hero, handover photos) | `salesman_has_full_page(id)` inside `get_salesman_by_slug/_by_id`, `get_agent_*`, `set_my_page_site` |
+| Live presentation | basic presenter (one car, monthly, rebate, insurance) | full (Budget + Viewer, Docs, car list, offer, colours) | `LivePresenter basic` from `SalesmanProfilePage.jsx` (`profile.page_basic`); `set_live_listing` has no plan check |
+| Save a Live viewer as a lead | no (owner: Premium only) | yes | `canSaveLead` in `LivePresenter.jsx` |
+| Quotes (Live Quote, Quote tab, chat quote card) | **3 a calendar month (Malaysia time)**, from the lead drawer ("Sebut harga"), the chat + sheet, and introduced on the Live report after a Live of 10+ minutes | no monthly limit (200 a day guard) | `_quote_gate()` inside `create_quote` / `create_quote_custom` (error `lite_quote_limit`); number in `lite_quote_monthly_limit()`; what is left: `my_plan_allowances()` |
+| Find me: answer a buyer's request | after a **60 minute Premium head start** on each new request | at once | `find_me_reply` (error `premium_first`); number in `find_me_premium_head_start()`. Alerts still go to every active seller. Dealers / owners not affected |
+| Lead list, stages, chat, WhatsApp, bookings, lead alerts | yes | yes | never gate a buyer's way to reach a Lite seller |
+| Reminders + call log, loan check link, "WhatsApp all", Performance, commission + goal, add-ons catalogue | locked rows that open Settings > Premium | yes | `SalesmanLite.jsx` (`PremiumRow`, `renderPremiumPanel`, `goPremium`) |
+| Telegram booking reminders | no | yes | trigger `trg_zz_lite_no_booking_reminder` |
+| AI captions / follow-ups / WhatsApp replies | no | yes | RLS insert policies on `ai_caption_logs`, `ai_followup_suggestions`, `ai_wa_reply_logs` (`is_salesman_premium()`); `salesman_ai_quota_ok` |
+| Studio backdrops behind a cut-out | no | yes | see CLAUDE.md BACKDROP-1 |
+| Loan posters | monthly quota | more | `loan_poster_quota()`, `claim_loan_poster()` (both use `salesman_has_full_page`) |
+| Brokers (sell a dealer's stock) | no | yes | `_broker_ok()` |
+
+The two allowance numbers live in the database only (`lite_quote_monthly_limit()`, `find_me_premium_head_start()`); the app
+reads them through `my_plan_allowances()` (`src/hooks/usePlanAllowances.js`). To change one, change that function. Screens:
+`src/components/premium/LiteAllowanceNote.jsx` (the "N of 3 left" line), `src/pages/salesmanLite/LiteQuoteSheet.jsx` (the
+Quote tab in a sheet), the Live report card in `LivePresenter.jsx` (`LITE_QUOTE_INTRO_MS`), the "Premium sellers answer
+first" sheet in `src/pages/FindMePage.jsx`. Migration `20261226a_lite_allowances.sql` (applied 21 Dec 2026). Without it the app would show
+nothing new (the allowance read returns nothing, so every new Lite surface hides itself).
 
 ## 8. What is NOT in the repo (read this if you ever have to rebuild)
 
