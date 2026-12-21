@@ -5,6 +5,10 @@
 // Look (owner design rules): no tint, colour on the BORDER only (one red border on a plain card), no pill shapes, no badges.
 // Words: `rebateCheck.*` (en + ms). Malay is standard Malay (docs/VOICE.md).
 // Portalled above the sheet (zIndex 10000; OfferSheet is 9999, OfferWizard 9998).
+// REBATE-PER-VARIANT (owner 2026-12-21): when a row is a same-for-all rebate covering 2+ variants (`all`, utils/rebateCheck.js),
+// the step says so under that row and the answers change: "Tetapkan ikut varian" first (onPerVariant: back to the form,
+// per-variant mode; only passed where per variant can be set), then "Ya, sama untuk semua varian" (onConfirm, saves as is),
+// then Ubah. Focus starts on the per-variant answer, or on Ubah when there is none.
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -15,15 +19,18 @@ const rm = (n) => `RM ${Math.round(n).toLocaleString('en-MY')}`;
 
 // rows: [{ name, label, amount, price, after, pct }]; name is "Brand Model" or "Brand Model, Variant", label the variant
 // ('' = same for all, so the price shown is the model's LOWEST official price).
-export default function RebateConfirm({ rows, busy, onConfirm, onEdit }) {
+export default function RebateConfirm({ rows, busy, onConfirm, onEdit, onPerVariant }) {
   const { t } = useTranslation();
   useModalHistory(true, onEdit);
   const editRef = useRef(null);
+  const firstRef = useRef(null);
+  const spread = rows.some((r) => r.all >= 2);
+  const perVariant = spread && typeof onPerVariant === 'function';
   const editFn = useRef(onEdit);
   editFn.current = onEdit;
   // Focus starts on Ubah (the safe answer); Escape is Ubah too.
   useEffect(() => {
-    editRef.current?.focus();
+    (firstRef.current || editRef.current)?.focus();
     const key = (e) => { if (e.key === 'Escape') editFn.current(); };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
@@ -52,9 +59,31 @@ export default function RebateConfirm({ rows, busy, onConfirm, onEdit }) {
               ) : (
                 <p style={{ margin: '6px 0 0', fontSize: 12, color: P.textMuted }}>{t('rebateCheck.noPrice')}</p>
               )}
+              {r.all >= 2 && (
+                <p style={{ margin: '8px 0 0', fontSize: 12.5, lineHeight: 1.45, color: P.text, fontWeight: 600 }}>{t('rebateCheck.allVariants', { count: r.all })}</p>
+              )}
             </div>
           ))}
         </div>
+        {spread && <p style={{ margin: '12px 0 0', fontSize: 12.5, lineHeight: 1.5, color: P.textSec }}>{t(perVariant ? 'rebateCheck.spreadHelp' : 'rebateCheck.spreadHelpNoSplit')}</p>}
+        {spread ? (
+          <div style={{ display: 'grid', gap: 8, marginTop: 16 }}>
+            {perVariant && (
+              <button ref={firstRef} type="button" onClick={onPerVariant} disabled={busy}
+                style={{ ...btn, border: `1.5px solid ${P.accent}`, background: P.accent, color: P.onAccent }}>
+                {t('rebateCheck.perVariant')}
+              </button>
+            )}
+            <button type="button" onClick={onConfirm} disabled={busy}
+              style={{ ...btn, border: `1.5px solid ${P.textMuted}`, background: 'transparent', color: P.text }}>
+              {busy ? t('offers.saving') : t('rebateCheck.confirmAll')}
+            </button>
+            <button ref={editRef} type="button" onClick={onEdit} disabled={busy}
+              style={{ ...btn, border: 'none', background: 'transparent', color: P.textSec }}>
+              {t('rebateCheck.edit')}
+            </button>
+          </div>
+        ) : (
         <div style={{ display: 'flex', gap: 8, marginTop: 16 }}>
           <button ref={editRef} type="button" onClick={onEdit} disabled={busy}
             style={{ ...btn, border: `1.5px solid ${P.textMuted}`, background: 'transparent', color: P.text }}>
@@ -65,6 +94,7 @@ export default function RebateConfirm({ rows, busy, onConfirm, onEdit }) {
             {busy ? t('offers.saving') : t('rebateCheck.confirm')}
           </button>
         </div>
+        )}
       </div>
     </div>,
     document.body,

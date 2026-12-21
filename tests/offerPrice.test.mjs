@@ -1,5 +1,5 @@
 // OFFER-PRICE: the rebate + price-after-rebate line beside the list price. Run: npm run test:offerprice
-import { rebateFor, offerPrice, offerWords, isPerVariant } from '../src/utils/offerPrice.js';
+import { rebateFor, offerPrice, offerWords, isPerVariant, netAfter, SAME_FOR_ALL_MAX_SHARE } from '../src/utils/offerPrice.js';
 import { cleanSite } from '../src/utils/pageSite.js';
 
 let pass = 0, fail = 0;
@@ -45,6 +45,21 @@ is('no net = empty line', offerWords({ rebate: 5000, net: null }, 'ms').net, '')
 is('nothing = null', offerWords(null, 'ms'), null);
 const bad = /\b(kat|dah|tak|nak)\b/i;
 is('ms words have no short forms', bad.test(`${w.rebate} ${w.net}`), false);
+
+// REBATE-PER-VARIANT: a same-for-all rebate above 30% of a variant's price gives no "Serendah" price.
+is('share is 30%', SAME_FOR_ALL_MAX_SHARE, 0.3);
+is('Staria case: same-for-all RM98,000 on RM179,888 = no net', offerPrice({ rebate: 98000 }, A, 179888), { rebate: 98000, net: null });
+is('Staria case: same-for-all RM98,000 on RM267,888 = no net (37%)', offerPrice({ rebate: 98000 }, A, 267888), { rebate: 98000, net: null });
+is('Tucson RM41,000 on RM159,800 (26%) still shows', offerPrice({ rebate: 41000 }, A, 159800), { rebate: 41000, net: 118800 });
+is('exactly 30% shows', netAfter(100000, 30000), 70000);
+is('just over 30% does not', netAfter(100000, 30001), null);
+is('per variant: the seller set it for this variant, so it shows', netAfter(267888, 98000, true), 169888);
+const staria = cleanSite({ promos: [{ model: 'Staria', until: '2099-01-01', rebate: 1, vr: { [A]: 98000, [B]: 30000 } }] }).promos[0];
+is('Staria per variant: Prestige', offerPrice(staria, A, 267888), { rebate: 98000, net: 169888 });
+is('Staria per variant: 10-seater', offerPrice(staria, B, 179888), { rebate: 30000, net: 149888 });
+is('per-variant offer, no variant id: top figure is capped like same-for-all', offerPrice(staria, null, 179888), { rebate: 98000, net: null });
+is('netAfter: no price', netAfter(null, 5000), null);
+is('netAfter: rebate not below price', netAfter(5000, 5000, true), null);
 
 console.log(`offerPrice: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

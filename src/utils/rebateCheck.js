@@ -8,6 +8,12 @@
 //   OfferWizard.jsx (the daily pop-up, one model or "same offer for all") -> bigRebates({ rebate }, variants) per model
 //   `variants` is the model's priced list from useNewCarInfos (newcar/NewCarListingInfo.jsx), cheapest first.
 // Pure functions only, so tests/rebateCheck.test.mjs can run them without React.
+//
+// REBATE-PER-VARIANT (owner 2026-12-21, "make sure this does not happen next time"): that RM98,000 was real for ONE Staria
+// variant only. So a SAME-FOR-ALL rebate above RM10,000 on a model with two or more priced variants now carries `all` =
+// how many variants it would cover, and the same confirm step leads with "Tetapkan ikut varian" (set it per variant).
+// "Ya, sama untuk semua varian" still saves it, but only when pressed. The buyer side has its own guard
+// (utils/offerPrice.js netAfter: no "Serendah" price from a same-for-all rebate above 30% of a variant's price).
 
 export const REBATE_CONFIRM_OVER = 10000; // RM; a rebate strictly above this asks first
 
@@ -40,5 +46,13 @@ export function bigRebates({ rebate, vr } = {}, variants = []) {
       });
   }
   const n = Number(rebate);
-  return n > REBATE_CONFIRM_OVER ? [line('', n, lowestPrice(variants))] : [];
+  if (!(n > REBATE_CONFIRM_OVER)) return [];
+  const all = pricedCount(variants);
+  return [{ ...line('', n, lowestPrice(variants)), ...(all >= 2 ? { all } : {}) }];
 }
+
+// How many of the model's variants have an official price (the ones a same-for-all rebate would show on).
+export const pricedCount = (variants) => (variants || []).filter((v) => Number(v?.price) > 0).length;
+
+// True when the confirm rows hold a same-for-all rebate that would cover two or more variants (the per-variant ask).
+export const spreadsAll = (rows) => (rows || []).some((r) => r && r.all >= 2);

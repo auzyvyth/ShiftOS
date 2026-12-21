@@ -21,6 +21,7 @@ import { cdnImg, isSeeThroughPhoto } from "../../utils/img";
 import { useModalHistory } from "../../hooks/useModalHistory";
 import { malaysiaDate } from "../../utils/myDay";
 import { urgencyWords } from "../../utils/offerUrgency";
+import { netAfter } from "../../utils/offerPrice";
 import OfferUrgency from "../../components/offers/OfferUrgency";
 import { useDeals, dealBrands, dealModels, dealBrandCards, dealTopModels } from "./useDeals";
 
@@ -44,10 +45,9 @@ const giftCount = (d) => (d.gifts || []).length + (d.other ? 1 : 0);
 // rebate the advisor lists. Only for an advisor on the Peninsular price list: Sabah, Sarawak, Labuan and Langkawi have
 // their own prices and we only hold Peninsular here, so they show no figure rather than a wrong one.
 const otherZone = (d) => /sabah|sarawak|labuan/i.test(d.state || "") || /langkawi/i.test(d.city || "");
-const afterRebate = (from, d) => {
-  const r = Number(d.rebate) || 0;
-  return from > 0 && r > 0 && r < from && !otherZone(d) ? from - r : null;
-};
+// REBATE-PER-VARIANT: a same-for-all rebate above 30% of the cheapest price gives no "as low as" figure (netAfter in
+// utils/offerPrice.js), so one big rebate meant for a single variant never shows as the cheapest variant's price.
+const afterRebate = (from, d) => (otherZone(d) ? null : netAfter(from, d.rebate));
 // VARIANT-REBATES (owner 2026-12-16): an offer whose rebate differs by variant comes with `variants` from get_deals
 // (migration 20261216a): [{ id, variant, price (official Peninsular), rebate (null = none) }], cheapest first, and its
 // `rebate` is the highest amount, read as "up to". A same-for-all offer has no `variants` and reads exactly as before.

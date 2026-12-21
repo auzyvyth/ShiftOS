@@ -7447,7 +7447,7 @@
     "pPhone": "Jangan taip nombor telefon di sini.",
     "sameAll": "Sama untuk semua varian",
     "sameAria": "Rebat untuk semua varian",
-    "perHelp": "Rebat setiap varian. Biar kosong kalau varian tu tiada rebat.",
+    "perHelp": "Rebat bagi setiap varian. Biarkan kosong jika varian itu tiada rebat.",
     "official": "Harga rasmi {{price}}",
     "variantAria": "Rebat untuk {{name}}",
     "variantsLoading": "Memuatkan varian...",
@@ -7475,7 +7475,12 @@
     "share": "Rebat ini kira-kira {{pct}}% daripada harga rasmi.",
     "noPrice": "Harga rasmi model ini belum dapat dibaca. Pastikan jumlah rebat ini betul.",
     "edit": "Ubah",
-    "confirm": "Sahkan"
+    "confirm": "Sahkan",
+    "allVariants": "Jumlah ini akan dipaparkan untuk semua {{count}} varian.",
+    "spreadHelp": "Rebat sebesar ini biasanya berbeza mengikut varian. Tetapkan rebat bagi setiap varian supaya pembeli melihat harga yang betul.",
+    "spreadHelpNoSplit": "Rebat sebesar ini biasanya berbeza mengikut varian. Untuk menetapkan rebat bagi setiap varian, simpan model ini satu demi satu atau buka tawarannya dari kad kereta.",
+    "perVariant": "Tetapkan ikut varian",
+    "confirmAll": "Ya, sama untuk semua varian"
   },
   "ap": {
     "tryAgain": "Cuba lagi",
