@@ -8,6 +8,8 @@
 // - QuoteForm      create_quote (migration 20261216c), the same as the Quote tab, with the Quote tab's defaults
 //                  (pages/salesmanPremium/QuoteTab.jsx): this car's running brand deal as the rebate, 10% deposit,
 //                  7 years, the seller's saved Live rate. The monthly is worked out by quoteFigures, the one formula.
+//                  LITE-TASTE (20261226a): Lite salesmen can send a few quotes a month too; LiteAllowanceNote shows
+//                  how many are left (my_plan_allowances) and 'lite_quote_limit' is the used-up error.
 // - BrandDealForm  the seller's own running offers (page_site.promos via useMyOffers), the thread's model first.
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -23,6 +25,8 @@ import { giftLabel } from '../../offers/offerIcons';
 import { carTitle } from '../CarPickerSheet';
 import { C, rm, cardSummary, shortDate, cleanText } from './chatKinds';
 import { Field, Choices, SendButton, ErrorLine, Intro, fieldStyle, digits } from './formUi';
+import { usePlanAllowances, isLiteQuoteLimit } from '../../../hooks/usePlanAllowances';
+import LiteAllowanceNote from '../../premium/LiteAllowanceNote';
 
 // The seller's cars this thread may show (same rule as sending a car), the thread's own car first.
 function useSendableCars(threadId, firstId) {
@@ -194,6 +198,7 @@ export function QuoteForm({ ctx, onSend }) {
   const basis = group.basis === 'flat' ? 'flat' : 'eir';
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const { allowance, reload: reloadAllowance } = usePlanAllowances(true);
 
   // The thread's own car is picked for them when there is one.
   useEffect(() => {
@@ -236,7 +241,9 @@ export function QuoteForm({ ctx, onSend }) {
     if (error || !data?.token) {
       setBusy(false);
       const m = String(error?.message || '');
+      if (isLiteQuoteLimit(m)) reloadAllowance();
       setErr(own && /PGRST202|create_quote_custom/i.test(`${error?.code} ${m}`) ? t('chatSend.fix.customNotReady')
+        : isLiteQuoteLimit(m) ? t('liteTaste.quote.limitError')
         : m.includes('pick_variant') ? t('chatSend.quoteForm.pickVariant') : m.includes('too_many') ? t('chatSend.quoteForm.tooMany')
         : m.includes('not_allowed') ? t('chatSend.quoteForm.notAllowed') : t('chatSend.failed'));
       return;
@@ -250,12 +257,14 @@ export function QuoteForm({ ctx, onSend }) {
       deposit: Math.round(fx.deposit), years: fx.years, rate: fx.rate, basis: fx.basis, monthly: Math.round(fx.monthly),
     };
     const ok = await onSend({ kind: 'quote', payload, body: cardSummary('quote', payload) });
+    reloadAllowance();
     setBusy(false);
     if (!ok) setErr(t('chatSend.failed'));
   };
 
   return (
     <div>
+      <LiteAllowanceNote allowance={allowance} />
       {own ? (
         <>
           <Field label={t('chatSend.loanForm.carName')}>

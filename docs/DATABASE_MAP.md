@@ -39,7 +39,7 @@ tables are drawn in `docs/ARCHITECTURE.md`. Start at `docs/HANDOVER.md` if you a
 
 | Table | Status | What it is for |
 |---|---|---|
-| `profiles` | Active | One row per account (seller, dealer, staff, buyer). Role, plan (`plan`, `plan_expires_at`), page settings, slug. The centre of almost everything. `showroom_name` (migration `20261226b`) is the salesman's company or showroom from signup, private: only the seller and the superadmin review card (`get_seller_review_extra()`) read it, never buyers. |
+| `profiles` | Active | One row per account (seller, dealer, staff, buyer). Role, plan (`plan`, `plan_expires_at`), page settings, slug. The centre of almost everything. `plan` is the plan CHOSEN: an expired `salesman_full` row is Lite (rule `_salesman_is_premium`, HANDOVER 7a). `showroom_name` (migration `20261226b`) is the salesman's company or showroom from signup, private: only the seller and the superadmin review card (`get_seller_review_extra()`) read it, never buyers. |
 | `profile_secrets` | Security | Server-only secrets per account (for example a dealer's own bot token). No browser access, ever. |
 | `profile_slug_history` | Active | Old page addresses (`/s/<slug>`) so old links still find the seller after a rename. |
 | `plan_config` | Active | The plans: listing cap, seat cap, label, price. Read by the listing-cap triggers and the lapse sweep. |
@@ -101,7 +101,7 @@ demand, yearend (`OFFER_TAGS` in `src/utils/offerUrgency.js`); `_page_site_ok` r
 | `appointments` | Active | Viewings and test drives (the live booking table). |
 | `booking_availability` | Active | A seller's open hours for bookings. |
 | `bookings` | **Unused?** | An older booking table, replaced by `appointments`. Still named in a few analytics functions and one trigger, so removing it needs those edited too. |
-| `quotes` | Active | Quotes a seller sends to a buyer (Quote tab), opened by a private link. |
+| `quotes` | Active | Quotes a seller sends to a buyer (Quote tab), opened by a private link. Lite salesmen may make `lite_quote_monthly_limit()` a calendar month (counted from this table, `20261226a`). |
 | `loan_checks` | Active | The loan check a seller runs before a bank sees the file. |
 | `loan_applications` | Active | Loan applications tracked in the loan desk. |
 | `loan_submissions` | **Unused?** | An older loan tracking table. Nothing reads or writes it; `deal_financing` and `loan_applications` replaced it. |

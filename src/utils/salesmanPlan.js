@@ -1,5 +1,5 @@
 /**
- * isPremiumSalesman(profile) MUST mirror the DB's is_salesman_premium()
+ * isPremiumSalesman(profile) MUST mirror the DB's _salesman_is_premium(id) / is_salesman_premium()
  * (never drift) — same rule as getDealerIdFromProfile / get_my_dealer_id().
  *
  * Why this exists: every surface used to ask `profile.plan === 'salesman_full'`,
@@ -28,6 +28,31 @@ export function isPremiumSalesman(profile) {
   if (profile.plan_expires_at && new Date(profile.plan_expires_at) > new Date()) return true;
   // Self-paid or comped, confirmed off-platform.
   return profile.payment_status === 'received';
+}
+
+/**
+ * READ THIS FIRST (LITE-TASTE, owner 2026-12-21: "the code or database code is confusing").
+ * `profile.plan` is what the seller CHOSE, not what they HAVE. When Premium (trial or paid) ends, nothing rewrites
+ * the row: it keeps plan = 'salesman_full' and only `plan_expires_at` is in the past. That seller is LITE.
+ * So never test `plan === 'salesman_full'` on its own; ask isPremiumSalesman / salesmanPlanState.
+ * DB twin: _salesman_is_premium(id) (is_salesman_premium() = the same for the caller), migration 20261226a.
+ *
+ * salesmanPlanState(profile) -> { tier: 'premium' | 'lite' | null, why }
+ *   why: 'dealer'   Premium, covered by their dealer (dealer_id)
+ *        'paid'     Premium, plan_expires_at still ahead (trial or paid, see accountState.js for which)
+ *        'comped'   Premium, payment_status = 'received'
+ *        'ended'    Lite, plan says salesman_full but the paid/trial time is over
+ *        'lite'     Lite, never had Premium (or chose Lite)
+ *        'inactive' Lite, account switched off
+ *   tier null = not a salesman.
+ */
+export function salesmanPlanState(profile) {
+  if (!profile || profile.role !== 'salesman') return { tier: null, why: null };
+  if (profile.is_active === false) return { tier: 'lite', why: 'inactive' };
+  if (isPremiumSalesman(profile)) {
+    return { tier: 'premium', why: profile.dealer_id ? 'dealer' : profile.payment_status === 'received' ? 'comped' : 'paid' };
+  }
+  return { tier: 'lite', why: profile.plan === 'salesman_full' ? 'ended' : 'lite' };
 }
 
 /** A salesman who is not Premium is Lite — there is no third tier. */

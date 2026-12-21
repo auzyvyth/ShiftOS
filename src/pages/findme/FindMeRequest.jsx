@@ -97,8 +97,10 @@ function OwnPhoto({ post, onReload }) {
   );
 }
 
-export default function FindMeRequest({ post, loadErr, viewer, onHaveIt, onClosePost, onReload }) {
-  const { t } = useTranslation();
+// opensAt (LITE-TASTE, migration 20261226a): for a Lite salesman, when this new request opens to them (Premium answers
+// first). null = they can answer now. The button still opens FindMePage's sheet, which explains and offers Premium.
+export default function FindMeRequest({ post, loadErr, viewer, opensAt = null, onHaveIt, onClosePost, onReload }) {
+  const { t, i18n } = useTranslation();
   const photos = useModelPhotos();
   const back = <Link to="/find-me" className="fm-link" style={{ marginBottom: 8 }}><ArrowLeft size={16} /> {t('fm.allPosts')}</Link>;
 
@@ -155,6 +157,11 @@ export default function FindMeRequest({ post, loadErr, viewer, onHaveIt, onClose
           </div>
         )}
         {!mine && open && <p style={{ margin: '12px 0 0', fontSize: 13, color: '#6b7280', lineHeight: 1.5 }}>{t('fm.slotsTaken', { n, max: MAX_SELLERS_PER_POST })}</p>}
+        {!mine && open && opensAt && (
+          <p style={{ margin: '10px 0 0', padding: '10px 12px', border: '1px solid #fecaca', borderRadius: 12, fontSize: 13, color: '#4b5563', lineHeight: 1.5 }}>
+            {t('liteTaste.findMe.line', { time: opensAt.toLocaleTimeString(i18n.language?.startsWith('ms') ? 'ms-MY' : 'en-MY', { hour: 'numeric', minute: '2-digit' }) })}
+          </p>
+        )}
         {!open && <p style={{ margin: '12px 0 0', fontSize: 14, fontWeight: 700, color: '#4b5563' }}>{t(`fm.status.${post.status}`, { defaultValue: post.status })}</p>}
       </div>
 

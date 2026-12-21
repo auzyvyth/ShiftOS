@@ -2564,7 +2564,8 @@
         "tooMany": "Dah capai had sebut harga hari ni. Cuba esok ya.",
         "notAllowed": "Kereta ni bukan dalam senarai sendiri, atau Premium dah tamat.",
         "pickVariant": "Pilih varian semula, lepas tu hantar.",
-        "sendFailed": "Tak dapat buat link. Semak sambungan dan cuba lagi."
+        "sendFailed": "Tak dapat buat link. Semak sambungan dan cuba lagi.",
+        "liteLimit": "Sebut harga percuma bulan ini telah habis. Premium tiada had bulanan."
       },
       "made": "Link dah siap. Kalau WhatsApp tak terbuka, guna ni:",
       "openWa": "Buka WhatsApp",
@@ -6897,7 +6898,8 @@
       "invalid_monthly": "Bajet bulanan mestilah antara RM 100 dan RM 20,000.",
       "invalid_condition": "Pilih baharu atau terpakai.",
       "invalid_choice": "Ada pilihan yang tidak sah. Semak semula pilihan.",
-      "invalid_photo": "Gambar tidak sah. Sila pilih gambar lain."
+      "invalid_photo": "Gambar tidak sah. Sila pilih gambar lain.",
+      "premium_first": "Penjual Premium membalas permintaan baharu dahulu. Sila cuba lagi sebentar."
     },
     "close": "Tutup",
     "formTitle": "Kereta apa yang anda mahu?",
@@ -8205,5 +8207,32 @@
   "fmActive": {
     "word": "Aktif",
     "title": "Permintaan pembeli ini masih dibuka"
+  },
+  "liteTaste": {
+    "close": "Tutup",
+    "quote": {
+      "button": "Sebut harga ({{left}} percuma)",
+      "sheetTitle": "Hantar sebut harga",
+      "left": "{{left}} daripada {{limit}} sebut harga percuma bulan ini masih ada.",
+      "leftSub": "Pelan Lite boleh menghantar beberapa sebut harga sebulan. Premium tiada had bulanan.",
+      "usedUp": "Anda telah menggunakan kesemua {{limit}} sebut harga percuma bulan ini.",
+      "usedUpSub": "Kuota baharu bermula pada {{date}}.",
+      "cta": "Cuba Premium",
+      "limitError": "Sebut harga percuma bulan ini telah habis. Premium tiada had bulanan."
+    },
+    "findMe": {
+      "title": "Penjual Premium membalas dahulu",
+      "body": "Pembeli ini sedang menunggu. Dalam {{mins}} minit pertama, hanya penjual Premium boleh membalas permintaan baharu. Anda boleh membalas mulai {{time}}.",
+      "cta": "Cuba Premium",
+      "later": "Balas kemudian",
+      "line": "Penjual Premium membalas dahulu. Anda boleh membalas mulai {{time}}."
+    },
+    "liveIntro": {
+      "title": "Cuba Sebut Harga Live",
+      "body": "Ada penonton bertanya tentang kereta? Hantar harga dan ansuran bulanan sebagai pautan khas untuknya. Anda boleh lihat bila pautan itu dibuka.",
+      "left": "Pelan Lite mendapat {{limit}} sebut harga percuma sebulan. Baki bulan ini: {{left}}.",
+      "usedUp": "Anda telah menggunakan {{limit}} sebut harga percuma bulan ini. Premium tiada had bulanan.",
+      "cta": "Hantar sebut harga"
+    }
   }
 }
