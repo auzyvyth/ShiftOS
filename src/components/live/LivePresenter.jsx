@@ -8,7 +8,7 @@
  */
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Contact, Eye, EyeOff, Expand, Info, LayoutTemplate, List, Lock, Maximize2, Search, Pencil, Receipt, Shrink, SlidersHorizontal, UserPlus, X } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Contact, Eye, EyeOff, Expand, Info, LayoutTemplate, List, Lock, Maximize2, QrCode, Search, Pencil, Receipt, Shrink, SlidersHorizontal, UserPlus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '../../supabaseClient';
@@ -41,6 +41,9 @@ import { SITE_URL } from '../../config/site';
 import { runInviteShare } from '../referral/InviteStrip';
 import LiveStudio from './LiveStudio';
 import LiveLookIntro from './LiveLookIntro';
+// LIVE-QR (owner 2026-12-22): a QR to the seller's own page, off when a Live starts.
+import LiveQr from './LiveQr';
+import { LIVE_QR_DEFAULT_ON, liveQrUrl } from './liveQr';
 import { useProfile, getDealerIdFromProfile } from '../../hooks/useProfile';
 import { leadPathFor } from '../../utils/enquiryLink';
 import { isPremiumSalesman } from '../../utils/salesmanPlan';
@@ -57,7 +60,10 @@ import { quoteFigures, quoteMessage, saveQuoteToken } from '../../utils/quoteMat
 // TikTok can strike a live for a phone number, link, QR code or "WhatsApp me"
 // on screen. So the seller's name + number (the contact box) is HIDDEN by
 // default and only shows when the seller taps the contact button, for this
-// live only; tapping the box hides it again. Never a URL, QR or app logo.
+// live only; tapping the box hides it again. Never a URL or app logo. The one
+// QR is the Live QR to the seller's own page (LIVE-QR, owner 2026-12-22,
+// LiveQr.jsx): the owner chose it knowing the risk, so it is off when a Live
+// starts and switched on per Live from the top bar, like contact.
 // When it IS on it is loud (owner, 2026-10-17): an accent banner, "Contact
 // me" + the number big, like the posters advisors hold up. Loud, still opt-in.
 // Viewers also reach the seller through the profile bio link, which lands on
@@ -350,6 +356,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     };
   }, [adjustOpen]);
   const [showContact, setShowContact] = useState(false); // off every time: see header
+  // The Live QR (LIVE-QR): off when a Live starts (LIVE_QR_DEFAULT_ON in liveQr.js), switched per Live.
+  // Not on the embedded demo: its page is not a real seller's.
+  const [showQr, setShowQr] = useState(LIVE_QR_DEFAULT_ON);
+  const qrOk = !embedded && !!liveQrUrl(slug);
   // Two rates, each set once and remembered per device (liveCopy.js
   // initialLiveRate): new Proton/Perodua (isLocalNew, 4.8% EIR to start) and
   // every other car. Each car is worked on its own group's rate.
@@ -1642,9 +1652,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-name-car { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
         .lp-var { color: #6b7280; }
         .lp-spec { font-size: clamp(11px, 3cqw, 14px); color: #6b7280; margin: 3px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .lp-cta { flex: 1 1 100%; margin: 0; padding: 7px 12px; border-radius: 999px; background: #0f1115; color: #fff; text-align: center; font-size: clamp(11px, 3cqw, 14px); font-weight: 800; letter-spacing: .06em; line-height: 1.25; text-transform: uppercase; overflow-wrap: anywhere; }
+        .lp-cta { flex: 1 1 100%; margin: 0; padding: 7px 12px; border-radius: 4px; background: #0f1115; color: #fff; text-align: center; font-size: clamp(11px, 3cqw, 14px); font-weight: 800; letter-spacing: .06em; line-height: 1.25; text-transform: uppercase; overflow-wrap: anywhere; }
         .lp-desk .lp-head > .lp-cta { flex: 0 1 auto; max-width: 44%; padding: 9px 16px; font-size: 13px; }
-        /* Second line of the same pill: quieter, never the accent (one accent rule). */
+        /* Second line of the same bar: quieter, never the accent (one accent rule). */
+        /* LIVE-QR (owner 2026-12-22): square corners, no pill, on every screen. */
         .lp-bio { display: block; margin-top: 2px; font-size: .78em; font-weight: 700; letter-spacing: .04em; opacity: .72; }
         .lp-desk .lp-name { font-size: 34px; }
         .lp-desk .lp-num { font-size: 32px; }
@@ -1652,13 +1663,21 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         /* A model card's variant chips name the variant, so the title drops it. */
         .lp-has-vars .lp-var { display: none; }
 
-        /* The Cars grid. Phone: answer, chips, photo | working, the rest.
+        /* The Cars grid. Phone (owner, 2026-12-22, LIVE-QR mockup "QR + bars left: full"): the
+           photo LARGE across the card first (the car was a thumbnail beside the working), then
+           answer, deposit chips, the working across, NCD, the rest.
            Desktop: photo | answer, chips across, working | the rest. */
-        .lp-grid { display: grid; grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); grid-template-areas: "ans ans" "dep dep" "photo work" "ncd ncd" "rest rest"; gap: 8px 10px; align-items: start; }
+        .lp-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "photo" "ans" "dep" "work" "ncd" "rest"; gap: 8px 10px; align-items: start; }
         .lp-desk .lp-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "photo ans" "dep dep" "work rest"; column-gap: 18px; row-gap: 12px; }
         /* The frame is a fixed size; the photo fits INSIDE it, never cropped
            (owner, 2026-10-21). White bars melt into studio shots. */
         .lp-photo { grid-area: photo; position: relative; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px rgba(33,31,30,.10); }
+        /* Phone: a wide, short frame across the card (the mockup's 770 x 228): a cut-out car
+           shows about 2.2x as wide as the old thumbnail and the monthly stays high on screen. */
+        .lp:not(.lp-desk) .lp-photo { aspect-ratio: 770 / 228; }
+        /* With the QR on, "IMBAS SAYA!" sits over the photo's top-right corner: the expand
+           button moves to the top-left. */
+        .lp-qr-on .lp-expand { right: auto; left: 6px; }
         /* Desktop: the photo fills its column's height, so no empty band sits
            under it beside a taller answer (a model card's variants). */
         .lp-desk .lp-photo { aspect-ratio: auto; align-self: stretch; min-height: 200px; }
@@ -1744,10 +1763,11 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-desk .lp-rest > .lp-salary { grid-column: 2; margin: 0; }
         .lp-desk .lp-ans-lbl { font-size: 15px; }
         .lp-tens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
-        .lp-ten { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; padding: 5px 8px; border-radius: 10px; border: 1.5px solid #F4F3F1; background: #F4F3F1; color: #111827; font: inherit; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
+        .lp-ten { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; padding: 5px 8px; border-radius: 10px; border: 1.5px solid #E5E7EB; background: #fff; color: #111827; font: inherit; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
         .lp-ten span { font-size: clamp(10px, 2.8cqw, 12px); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
         .lp-ten b { font-size: clamp(14px, 4.2cqw, 18px); font-weight: 800; white-space: nowrap; }
-        .lp-ten[aria-pressed="true"] { background: rgba(var(--lp-rgb),.10); border-color: var(--lp-a); color: var(--lp-a2); }
+        /* Picked: white, the colour on the border and the figures only (owner, 2026-12-20: no tint). */
+        .lp-ten[aria-pressed="true"] { background: #fff; border-color: var(--lp-a); color: var(--lp-a2); }
         .lp-desk .lp-ten { padding: 5px 10px; }
         .lp-desk .lp-ten span { font-size: 13px; }
         .lp-desk .lp-ten b { font-size: 26px; }
@@ -1790,7 +1810,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-brk { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
         .lp-brk td { padding: 3px 0; font-size: clamp(12px, 3.5cqw, 16px); color: #4b5563; border-bottom: 1px solid #EFEEEC; }
         .lp-brk td:last-child { text-align: right; font-weight: 700; color: #0f1115; white-space: nowrap; }
-        .lp-brk tr.lp-r-reb td:last-child { color: #047857; }
+        .lp-brk tr.lp-r-reb td:last-child { color: #0f1115; } /* black like every figure (owner, 2026-12-22; was green) */
         .lp-brk tr.lp-loan td { padding-top: 6px; border-top: 2px solid #0f1115; border-bottom: none; font-weight: 700; color: #0f1115; }
         .lp-brk tr.lp-loan td:last-child { font-size: clamp(15px, 4.4cqw, 20px); font-weight: 800; }
         .lp-brk tr.lp-r-rate td { padding-top: 1px; border-bottom: none; font-size: clamp(11px, 3cqw, 14px); color: #6b7280; }
@@ -1811,7 +1831,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-rest { grid-area: rest; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
         .lp-desk .lp-rest { gap: 6px; }
         .lp-totals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
-        .lp-totals > div { display: flex; flex-direction: column; min-width: 0; padding: 6px 10px; border-radius: 8px; background: #F4F3F1; }
+        .lp-totals > div { display: flex; flex-direction: column; min-width: 0; padding: 6px 10px; border-radius: 8px; background: #fff; border: 1px solid #E5E7EB; }
         .lp-totals span { font-size: clamp(10px, 2.7cqw, 12px); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6b7280; }
         .lp-totals b { font-size: clamp(14px, 4.2cqw, 18px); font-weight: 800; color: #0f1115; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .lp-totals small { font-size: clamp(10px, 2.6cqw, 12px); color: #6b7280; }
@@ -1824,13 +1844,13 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-salary { font-size: clamp(12px, 3.1cqw, 14px); color: #4b5563; margin: 0; line-height: 1.4; }
         .lp-salary b { color: #0f1115; font-variant-numeric: tabular-nums; }
         .lp-note { font-size: clamp(11px, 2.8cqw, 13px); color: #6b7280; line-height: 1.4; margin: 0; }
-        .lp-offer { margin: 0; padding: 7px 12px; border-radius: 8px; background: #F4F3F1; color: #0f1115; font-size: clamp(12px, 3.3cqw, 16px); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+        .lp-offer { margin: 0; padding: 7px 12px; border-radius: 8px; background: #fff; border: 1px solid #E5E7EB; color: #0f1115; font-size: clamp(12px, 3.3cqw, 16px); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
         .lp-offer b { margin-right: 8px; font-size: .8em; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #4b5563; }
         .lp-head > .lp-contact { flex: 1 1 100%; }
         /* Contact (owner, 2026-11-04: "so small"): the NUMBER is the hero, the
            name sits beside it in display type, "Contact me" is the quiet label.
            Side by side, never stacked, so it stays one row high. */
-        .lp-contact { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; padding: 7px 16px; border: none; border-radius: 12px; background: var(--lp-a); font: inherit; color: #fff; text-align: left; min-width: 0; box-shadow: 0 6px 18px rgba(var(--lp-rgb), .28); }
+        .lp-contact { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; padding: 7px 16px; border: none; border-radius: 4px; background: var(--lp-a); font: inherit; color: #fff; text-align: left; min-width: 0; }
         .lp-c-who { display: flex; flex-direction: column; min-width: 0; padding-right: 14px; border-right: 1px solid rgba(255,255,255,.35); }
         .lp-c-who small { font-size: clamp(9px, 2.4cqw, 11px); font-weight: 800; line-height: 1.1; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
         .lp-c-who b { min-width: 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(17px, 4.8cqw, 22px); line-height: 1; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1841,10 +1861,38 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-desk .lp-c-who small { font-size: 10px; }
         .lp-desk .lp-c-who b { font-size: 22px; }
         .lp-desk .lp-c-ph { font-size: 36px; }
-        .lp-warn { margin: 0; padding: 6px 10px; border-radius: 8px; background: rgba(245,158,11,.14); color: #92400e; font-size: clamp(11px, 3cqw, 14px); font-weight: 700; line-height: 1.35; }
+        /* Phone: the SLIM contact bar (owner, 2026-12-22: "too big, make it smaller"): "Contact me",
+           the name and the number on ONE line, about the comment bar's height. */
+        .lp:not(.lp-desk) .lp-contact { gap: 10px; padding: 4px 12px; }
+        .lp:not(.lp-desk) .lp-c-who { flex-direction: row; align-items: baseline; gap: 7px; padding-right: 10px; }
+        .lp:not(.lp-desk) .lp-c-who small { font-size: clamp(8px, 2.2cqw, 10px); }
+        .lp:not(.lp-desk) .lp-c-who b { font-size: clamp(15px, 4.4cqw, 20px); }
+        .lp:not(.lp-desk) .lp-c-ph { font-size: clamp(18px, 5.6cqw, 26px); }
+        .lp:not(.lp-desk) .lp-c-who small { white-space: nowrap; }
+        .lp:not(.lp-desk) .lp-c-who b { min-width: 3em; }
+        /* Narrower beside the QR: the number gives a little so the name still shows. */
+        .lp:not(.lp-desk) .lp-has-qr > .lp-contact { gap: 8px; padding: 4px 10px; }
+        .lp:not(.lp-desk) .lp-has-qr .lp-c-who { padding-right: 8px; gap: 5px; }
+        .lp:not(.lp-desk) .lp-has-qr .lp-c-ph { font-size: clamp(16px, 5cqw, 24px); }
+        /* LIVE-QR head: the title, comment line and contact bar on the LEFT, the QR on the right
+           (LiveQr.jsx), as in the owner's mockup "QR + bars left: full" (2026-12-22). */
+        .lp-sheet .lp-head.lp-has-qr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 6px; align-items: center; }
+        .lp-head.lp-has-qr > .lp-title { grid-column: 1; grid-row: 1; }
+        .lp-head.lp-has-qr > .lp-cta { grid-column: 1; grid-row: 2; padding: 6px 8px; font-size: clamp(9.5px, 2.6cqw, 13px); }
+        .lp-head.lp-has-qr > .lp-contact { grid-column: 1; grid-row: 3; }
+        .lp-head.lp-has-qr > .lq { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+        .lp-head.lp-has-qr.lp-has-contact > .lq { grid-row: 1 / span 3; }
+        /* Desktop: the same, held inside the camera-safe middle of the card. */
+        .lp-desk .lp-sheet .lp-head.lp-has-qr { display: grid; align-self: center; width: 76%; text-align: left; }
+        .lp-desk .lp-sheet .lp-head.lp-has-qr > .lp-title,
+        .lp-desk .lp-sheet .lp-head.lp-has-qr > .lp-cta,
+        .lp-desk .lp-sheet .lp-head.lp-has-qr > .lp-contact { max-width: none; width: auto; justify-self: stretch; }
+        .lp-desk .lp-sheet .lp-head.lp-has-qr .lp-tt { justify-content: flex-start; }
+        .lp-desk .lp-sheet .lp-head.lp-has-qr > .lp-title { justify-content: flex-start; }
+        .lp-warn { margin: 0; padding: 6px 10px; border-radius: 8px; background: #fff; border: 1.5px solid #f59e0b; color: #92400e; font-size: clamp(11px, 3cqw, 14px); font-weight: 700; line-height: 1.35; }
         .lp-warn button { margin-left: 8px; padding: 2px 8px; border: none; border-radius: 6px; background: #92400e; color: #fff; font: inherit; font-size: .9em; cursor: pointer; }
         /* NCD pills: the viewer's pick, six on one phone row. */
-        .lp-seg.lp-ncd { grid-area: ncd; align-items: center; padding: 3px; }
+        .lp-seg.lp-ncd { grid-area: ncd; align-items: center; padding: 3px; background: #fff; border: 1px solid #E5E7EB; }
         .lp-seg.lp-ncd > span { padding: 0 6px 0 4px; font-size: clamp(10px, 2.8cqw, 12px); font-weight: 800; letter-spacing: .08em; color: #4b5563; }
         .lp-seg.lp-ncd button { flex: 1 1 0; min-width: 0; padding: 0 2px; height: 26px; font-size: clamp(11px, 3cqw, 13px); }
         .lp-seg.lp-ncd button[aria-pressed="true"] { background: var(--lp-a); color: #fff; }
@@ -2131,8 +2179,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
            (BM "Dokumen" is the longest label), so the bar tightens there. */
         @container (max-width: 400px) {
           .lp-top { padding: 8px; gap: 6px; }
-          .lp-tools { gap: 5px; }
-          .lp-top .lp-iconbtn { width: 36px; height: 36px; }
+          .lp-tools { gap: 4px; }
+          /* Five buttons with the Live QR one (LIVE-QR): a little narrower still. */
+          .lp-top .lp-iconbtn { width: 34px; height: 36px; }
           .lp-top > .lp-seg { padding: 3px; gap: 2px; }
           .lp-top > .lp-seg button { padding: 0 6px; font-size: 12px; }
         }
@@ -2259,6 +2308,12 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
               <Contact size={17} />
             </button>
           )}
+          {!report && mode === 'cars' && qrOk && (
+            <button className="lp-iconbtn" onClick={() => setShowQr((v) => !v)}
+              aria-label={showQr ? t.hideQr : t.showQr} aria-pressed={showQr}>
+              <QrCode size={17} />
+            </button>
+          )}
           {deskZoom && canFull && (
             <button className="lp-iconbtn" onClick={toggleFull} aria-label={isFull ? t.exitFullScreen : t.fullScreen} aria-pressed={isFull}>
               {isFull ? <Shrink size={17} /> : <Expand size={17} />}
@@ -2280,8 +2335,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       <div className="lp-body" onTouchStart={mode === 'cars' ? onTouchStart : undefined} onTouchEnd={mode === 'cars' ? onTouchEnd : undefined}>
         <div className="lp-fit" ref={fitRef}>
         {mode === 'cars' ? (
-        <div className="lp-card lp-sheet" key={car?.id || idx} data-in={dir > 0 ? 'next' : dir < 0 ? 'prev' : 'fade'}>
-          <div className={`lp-head${variants.length > 1 ? ' lp-has-vars' : ''}${showContact && contact ? ' lp-has-contact' : ''}`}>
+        <div className={`lp-card lp-sheet${showQr && qrOk ? ' lp-qr-on' : ''}`} key={car?.id || idx} data-in={dir > 0 ? 'next' : dir < 0 ? 'prev' : 'fade'}>
+          <div className={`lp-head${variants.length > 1 ? ' lp-has-vars' : ''}${showContact && contact ? ' lp-has-contact' : ''}${showQr && qrOk ? ' lp-has-qr' : ''}`}>
             <div className="lp-title">
               <span className="lp-num">#{idx + 1}</span>
               <div className="lp-tt">
@@ -2308,11 +2363,15 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                 {contact.phone && <span className="lp-c-ph">{contact.phone}</span>}
               </div>
             )}
+            {/* The Live QR (LIVE-QR): right of the comment line and contact bar, which move left to
+                make room. Opens /s/<slug>?src=live, counted as "Live QR" (liveQr.js). */}
+            {showQr && qrOk && <LiveQr slug={slug} scanLabel={t.scanMe} alt={t.qrAlt} />}
           </div>
 
           {/* One grid, two arrangements. Desktop: photo | answer, the deposit
-              chips across, working | the rest. Phone: answer, chips, then photo |
-              working, then the rest (grid-template-areas in the styles). */}
+              chips across, working | the rest. Phone (2026-12-22): the photo large
+              across the card, then answer, chips, working, the rest
+              (grid-template-areas in the styles). */}
           <div className="lp-grid">
             {/* Photo: tap the left / right half to step through this car's photos. */}
             <div className="lp-photo">

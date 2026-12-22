@@ -2373,8 +2373,22 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   (owner, 2026-10-04: top-bar contact button). The box itself is NOT tappable (owner,
   2026-10-22: tapping it hid it mid-live); the top-bar button is the one switch. TikTok can strike a
   live for a phone number (checked 2026-10-03), so never default it on or persist it.
-  NEVER a URL, QR code or messaging-app logo. The quotation poster (it prints the
-  mini-page link) must not be the live tool.
+  NEVER a URL or messaging-app logo. The quotation poster (it prints the
+  mini-page link) must not be the live tool. The ONE QR allowed is the Live QR below.
+- **Live QR (LIVE-QR, owner 2026-12-22): the owner chose a QR to the seller's own page on the Cars
+  card, knowing TikTok's rule.** It is OFF when a Live starts and switched on per Live from the top-bar
+  QR button, like contact (`LIVE_QR_DEFAULT_ON` in `src/components/live/liveQr.js`: making it on by
+  default is that one line, owner's call). Link `/s/<slug>?src=live`, counted as "Live QR"
+  (`CHANNEL_META.live`) in the seller's Traffic by platform with no DB change; the console's
+  `platform_traffic_by_seller` needs migration `20261227c_live_qr_channel.sql` to put it in "shared".
+  Drawn by `LiveQr.jsx` with the scanner pop-up (red corners, sweep line, "BIP!", "IMBAS SAYA!" /
+  "SCAN ME!", settles after 4 s, replays per car). With it on, the comment line and contact bar move
+  left and the photo's expand button moves to the top-left. Classic stage only, not the Drevo Live studio.
+- **Phone Cars card layout (owner, 2026-12-22, mockup "QR + bars left: full"):** photo large across
+  the card first (`aspect-ratio: 770 / 228`), then answer, deposit, the working across, NCD, the rest.
+  Contact bar on a phone is ONE slim line. No tint on the card: tenure tiles, totals, offer, NCD row are
+  white with grey borders, the picked tenure has the colour on its border only, rebate figure black,
+  comment line and contact bar square-cornered, contact with no glow.
 - **The way from a live to the page is the seller's TikTok BIO LINK (BIOLINK-1, 2026-10-23).**
   TikTok's LIVE rules bar QR codes and third-party links on screen (checked 2026-10-23), so the
   presenter never shows a URL or our brand: the comment pill carries a second line "All my cars:
