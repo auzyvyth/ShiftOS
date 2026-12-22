@@ -96,11 +96,14 @@ export async function profileAccounts(profileId: string): Promise<any[]> {
 // Every photo goes through OUR resizer, api/post-photo.js: a 1080x1350 JPEG with the Drevo
 // wordmark; the FIRST is a cover with the car's name, price and specs. `v` changes with the
 // photo file, so an edited photo is a new URL for Zernio's cache.
-export function postPhotoUrl(slug: string, index: number, original: string, cover: boolean) {
+// `opts.story` = the tall 1080x1920 cover for a Story; `opts.lang` "ms" = the Malay line on it.
+export function postPhotoUrl(slug: string, index: number, original: string, cover: boolean, opts: { story?: boolean; lang?: string } = {}) {
   let h = 0;
   for (const c of original) h = (h * 31 + c.charCodeAt(0)) | 0;
   const q = new URLSearchParams({ car: slug, i: String(index), v: (h >>> 0).toString(36) });
   if (cover) q.set("cover", "1");
+  if (opts.story) q.set("story", "1");
+  if (opts.lang === "ms") q.set("lang", "ms");
   return `${SITE_URL}/api/post-photo?${q.toString()}`;
 }
 

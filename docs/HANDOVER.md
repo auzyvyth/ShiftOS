@@ -81,7 +81,7 @@ Ask the owner to add you to each of these. Without them you can read the code bu
 | Sentry | Error reports from the app | Project member |
 | Anthropic | AI features (assistant, captions) | API console access |
 | Google Cloud | Google sign-in (OAuth client), Drive image import key | Project access |
-| Zernio | Posting to Drevo's own Facebook, TikTok, Threads; and (SELLER-SOCIAL) to sellers' own Facebook Page, Instagram, TikTok, one Zernio profile per seller (externalId = their user id). Billed per connected account | Account access |
+| Zernio | Posting to Drevo's own Facebook, TikTok, Threads; and (SELLER-SOCIAL) to sellers' own Facebook Page, Instagram, TikTok, one Zernio profile per seller (externalId = their user id). Facebook and Instagram take a feed post, a Story or both (a Story = the account listed again with `contentType: "story"` and the tall photo from `api/_cards/post.js?story=1`). Billed per connected account | Account access |
 | API Ninjas | Car spec lookups | Account access |
 | Google Play Console / Apple | Only if store work resumes | Paused |
 
@@ -109,7 +109,9 @@ names to fill.
 `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `PUSH_SHARED_SECRET`, `WEBHOOK_SECRET`, `CRON_SECRET`,
 `GOOGLE_DRIVE_API_KEY`, `SITE_URL`, `ZERNIO_API_KEY`, `ZERNIO_SELLER_PILOT_IDS` (user ids, comma-separated, who may
 connect their own social accounts before the Pro plan exists; SELLER-SOCIAL), `ZERNIO_OWNER_PROFILE_ID` (optional: Drevo's
-own Zernio profile; when empty, every profile with no externalId counts as Drevo's own).
+own Zernio profile; when empty, every profile with no externalId counts as Drevo's own), `ZERNIO_WEBHOOK_SECRET` (the signing
+secret of the Zernio webhook endpoint for `zernio-webhook`, which is deployed with `--no-verify-jwt` because Zernio sends no login). Pro goes on sale by flipping
+`PLAN_CONFIG.salesman_full.proOpen` to true, only after `zernio-seller`, migrations `20261228a`/`20261228b` and the webhook are live.
 
 **Supabase Vault (secrets the database itself uses to call edge functions):** `cron_edge_key`,
 `push_shared_secret`, `telegram_webhook_secret`, `ic_hmac_key`. Some must equal an edge secret of the same

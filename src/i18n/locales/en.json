@@ -8440,7 +8440,60 @@
       "publish_unconfirmed": "Zernio did not confirm the post. Check Settings > Social media before trying again.",
       "post_not_found": "That post was not found, or it is older than 30 days.",
       "not_published": "That post is not live on Facebook, so there is nothing to take down.",
-      "zernio_failed": "The posting service said no. Try again in a moment."
+      "zernio_failed": "The posting service said no. Try again in a moment.",
+      "account_limit": "Your plan covers {{limit}} social accounts. Disconnect one, or ask us to add an account (RM20 a month)."
+    },
+    "auto": {
+      "title": "Post by itself",
+      "on": "On: new cars and price drops post to your Facebook Page and Instagram.",
+      "off": "Off: nothing posts unless you post it.",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "intro": "When a car goes live, or its price goes down, Drevo posts it for you. When a car is sold, its Facebook post is taken down.",
+      "where": "Post to",
+      "notConnected": "Not connected",
+      "tiktokAlert": "Alert only, you post it",
+      "when": "Post when",
+      "ruleNew": "A car goes live",
+      "rulePrice": "A car's price goes down",
+      "limits": "Up to 10 posts a day. A car goes to each network once a day. TikTok asks for your approval on every post, so for TikTok you get an alert and post it with one tap.",
+      "saved": "Saved.",
+      "saveFailed": "Could not save. Try again.",
+      "lately": "Latest",
+      "kind": {
+        "new": "New car",
+        "price": "Price drop",
+        "sold": "Sold, Facebook post taken down"
+      },
+      "status": {
+        "queued": "Waiting",
+        "sent": "Done",
+        "failed": "Failed",
+        "skipped": "Skipped"
+      },
+      "why": {
+        "autopost_off": "posting by itself was off",
+        "not_allowed": "not on this plan",
+        "car_not_live": "car not live",
+        "needs_reconnect": "login dropped",
+        "no_account": "no account picked",
+        "nothing_to_take_down": "nothing on Facebook",
+        "car_not_found": "car removed"
+      }
+    },
+    "pro": {
+      "carTitle": "Where this car's views came from",
+      "carEmpty": "No views yet. Post the car to your socials and share its link.",
+      "views": "views",
+      "carVerdict": "{{name}} brought {{pct}}% of this car's views.",
+      "direct": "Direct visits",
+      "planLine": "Pro until {{date}}, {{n}} social accounts",
+      "testLine": "Testing access, {{n}} social accounts"
+    },
+    "format": {
+      "feed": "Normal post",
+      "story": "Story",
+      "storyNote": "A Story shows one tall photo with the car's name, price and \"search on drevo.my\". It has no caption or link and disappears after 24 hours."
     }
   }
 }
