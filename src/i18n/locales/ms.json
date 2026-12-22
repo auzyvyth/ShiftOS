@@ -8319,6 +8319,14 @@
     "dismiss": "Tutup"
   },
   "sellerSocial": {
+    "commentDm": {
+      "title": "Balas komen secara automatik",
+      "on": "Hidup: komen pada siaran kereta dibalas dengan pautan kereta.",
+      "off": "Tutup: komen tidak dibalas secara automatik.",
+      "intro": "Apabila pembeli menulis HARGA, LOAN, MINAT atau INFO pada komen, pautan kereta dihantar melalui DM, kemudian komen itu dibalas. Facebook dan Instagram sahaja, untuk siaran yang dibuat selepas ini. Kereta yang tidak lagi aktif berhenti dibalas dalam masa 15 minit.",
+      "needsGrant": "{{name}} belum membenarkan komen dan mesej, jadi komen belum dapat dibalas.",
+      "grant": "Benarkan"
+    },
     "menu": "Siar ke media sosial saya",
     "net": {
       "facebook": "Halaman Facebook",

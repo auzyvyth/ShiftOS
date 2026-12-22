@@ -5,6 +5,8 @@ import { zernio, shape, SITE_URL } from "../_shared/zernio.ts";
 import { sendCarPost, PLATFORMS, DAY_LIMIT } from "./publish.ts";
 import { sellerContext, sellerAccess } from "./context.ts";
 import { runSweep } from "./sweep.ts";
+import { addCommentDm } from "./comments.ts";
+import { connectScopes, DM_PLATFORMS } from "../_shared/commentDm.js";
 
 // A SELLER'S OWN social accounts (SELLER-SOCIAL step 1, 2026-12-22).
 //
@@ -31,10 +33,11 @@ import { runSweep } from "./sweep.ts";
 //
 // Actions (POST body `{action, ...}`):
 //   status                          allowed? + this seller's accounts {platform, name, state}
-//   connect {platform, return_to}   returns Zernio's hosted sign-in link (authUrl)
+//   connect {platform, return_to, grant}  returns Zernio's hosted sign-in link (authUrl); grant =
+//                                   sign in again to add comment + message permission
 //   disconnect {platform}           disconnects that account (Zernio stops billing it)
 //   tiktok_options                  the seller's TikTok privacy choices + can it post now
-//   publish {listing_id, items[]}   post one of the seller's own live cars, now; a Facebook /
+//   publish {listing_id, items[], lang}  post one of the seller's own live cars, now; a Facebook /
 //                                   Instagram item may carry formats ["feed","story"] (publish.ts)
 //   recent                          this seller's posts of the last 30 days (max 20)
 //   check {post_id}                 per-network status + link of one of their posts
@@ -42,7 +45,8 @@ import { runSweep } from "./sweep.ts";
 //   sweep                           NOT a seller call: the 15-minute cron (migration 20261228a),
 //                                   Vault cron key only. Posts queued cars (sweep.ts).
 // Files: publish.ts (one post, same rules for hand and queue), context.ts (the seller's Zernio
-// profile, accounts, posts), sweep.ts (the queue run). Reconnect alerts: also zernio-webhook.
+// profile, accounts, posts), sweep.ts (the queue run), comments.ts (COMMENT-DM: a comment on the
+// post gets the car link by DM). Reconnect alerts: also zernio-webhook.
 // Limits: 10 live posts per seller per 24h; a car goes to a network once per 24h; at most one
 // account per network (Facebook Page, Instagram, TikTok), so at most 3 per seller.
 
@@ -105,7 +109,7 @@ serve(async (req) => {
       const acc = await myAccounts();
       return json({
         allowed: true,
-        accounts: PLATFORMS.filter((p) => acc[p]).map((p) => ({ platform: p, name: acc[p].name, state: acc[p].state })),
+        accounts: PLATFORMS.filter((p) => acc[p]).map((p) => ({ platform: p, name: acc[p].name, state: acc[p].state, dm: acc[p].dm })),
         day_limit: DAY_LIMIT,
         pro_until: access.pro_until,
         account_limit: access.accounts,
@@ -124,7 +128,9 @@ serve(async (req) => {
       const q = new URLSearchParams({ profileId, redirect_url: back });
       // A dropped login is refreshed in place (same account, nothing new to pay for).
       if (acc[platform]) {
-        if (acc[platform].state === "connected") return json({ error: "already_connected", platform }, 409, origin);
+        // grant = a connected account signing in again to add comment + message permission (same account).
+        const grant = body.grant === true && DM_PLATFORMS.includes(platform);
+        if (acc[platform].state === "connected" && !grant) return json({ error: "already_connected", platform }, 409, origin);
         q.set("reconnectAccountId", acc[platform].accountId);
       } else if (Object.keys(acc).length >= access.accounts) {
         // Zernio bills each connected account: a new one only within what the plan pays for.
@@ -135,11 +141,12 @@ serve(async (req) => {
       q.set("brandName", "Drevo");
       q.set("logoUrl", `${SITE_URL}/drevo-icon-512.png`);
       q.set("primaryColor", "#dc2626");
-      // Ask for posting only (no messages, ads or insights). If Zernio refuses the narrow ask for
-      // this network, fall back to its default and say so in the logs.
-      let r = await zernio("GET", `/connect/${platform}?${q.toString()}&scopes=posting`);
+      // Ask only for what Drevo uses: posting, plus comments and messages on Facebook / Instagram
+      // for COMMENT-DM (no ads or insights). If Zernio refuses the narrow ask for this network,
+      // fall back to its default and say so in the logs.
+      let r = await zernio("GET", `/connect/${platform}?${q.toString()}&scopes=${connectScopes(platform)}`);
       if (r.status === 400) {
-        console.error("zernio connect: posting-only refused, using default", platform, JSON.stringify(r.data).slice(0, 200));
+        console.error("zernio connect: narrow scopes refused, using default", platform, JSON.stringify(r.data).slice(0, 200));
         r = await zernio("GET", `/connect/${platform}?${q.toString()}`);
       }
       if (r.status === 402) return json({ error: "billing_needed" }, 402, origin);
@@ -190,6 +197,13 @@ serve(async (req) => {
       const pick = body.design && typeof body.design === "object" ? body.design : {};
       const design = { feed: String(pick.feed || saved?.feed_design || "asal"), story: String(pick.story || saved?.story_design || "asal") };
       const res = await sendCarPost(ctx, user.id, car, items, "manual", design);
+      if (res.status === 200) {
+        // COMMENT-DM: never changes the post's answer (comments.ts swallows its own errors).
+        await addCommentDm(admin, {
+          sellerId: user.id, sellerSlug: slug, profileId, accounts: await myAccounts().catch(() => ({})),
+          car, items, postId: String(res.body.post_id || ""), lang: body.lang === "en" ? "en" : "ms",
+        });
+      }
       return json(res.body, res.status, origin);
     }
 

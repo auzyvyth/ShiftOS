@@ -8338,6 +8338,14 @@
     "dismiss": "Close"
   },
   "sellerSocial": {
+    "commentDm": {
+      "title": "Reply to comments by itself",
+      "on": "On: comments on your car posts are answered with the car link.",
+      "off": "Off: comments are not answered by themselves.",
+      "intro": "When a buyer comments HARGA, LOAN, MINAT or INFO, the car link goes to them by DM, then their comment gets a reply. Facebook and Instagram only, for posts made from now on. A car that is no longer live stops replying within 15 minutes.",
+      "needsGrant": "{{name}} has not allowed comments and messages, so comments cannot be answered yet.",
+      "grant": "Allow"
+    },
     "menu": "Post to my socials",
     "net": {
       "facebook": "Facebook Page",
