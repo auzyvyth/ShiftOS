@@ -35,6 +35,8 @@ import { cleanSite, visibleSections, activePromos, flowRows, SECTION_SPAN, rankM
 import { hasStoredSession } from '../utils/panelCache';
 import ErrorScreen from '../components/ErrorScreen';
 import { usePushNotifications } from '../hooks/usePushNotifications';
+import { usePlanAllowances } from '../hooks/usePlanAllowances';
+import { liteFullLiveState } from '../utils/liteFullLive';
 import { pageAccent, paletteVars } from '../utils/pageAccent';
 import { aboutFacts } from '../utils/agentAbout';
 import { applyCarOrder, brandFromParam, orderedBrands, brandName } from '../utils/liveMaths';
@@ -916,6 +918,17 @@ export default function SalesmanProfilePage() {
     try { return localStorage.getItem('xd_live_alerts_day') !== todayMy(); } catch { return true; }
   };
   const startPresenting = () => { setAlertsGate(false); setLiveBlock(null); setPresenting(true); };
+  // LITE-FULL-LIVE (owner, 2026-12-22): a Lite seller looking at their own page reads, beside the Live button and
+  // never on the stage, how many free full Lives (Budget + Viewer) are left this month. The DB decides
+  // (my_plan_allowances, migration 20261227b; src/utils/liteFullLive.js). Read again when the presenter closes,
+  // so "1 left" turns into "used" after the Live. Null (hidden) for Premium, dealers and before the migration.
+  const { allowance: ownerAllowance, reload: reloadOwnerAllowance } = usePlanAllowances(isOwner && !!profile?.page_basic);
+  const fullLive = liteFullLiveState(ownerAllowance);
+  const wasPresenting = useRef(false);
+  useEffect(() => {
+    if (wasPresenting.current && !presenting) reloadOwnerAllowance();
+    wasPresenting.current = presenting;
+  }, [presenting, reloadOwnerAllowance]);
   const openLive = async () => {
     if (listings.length > 0) {
       if (alertsNeeded()) {
@@ -1259,6 +1272,16 @@ export default function SalesmanProfilePage() {
             <button onClick={openLive} style={ownerChip}>
               <Radio size={12} /> {t('ap.livePres')}
             </button>
+          )}
+          {isOwner && fullLive && !liveBlock && (
+            // White box, colour on the border only, square-ish corners (no pill, no badge, no tint).
+            <span role="status" style={{ display: 'block', maxWidth: 300, background: '#fff', color: '#111827', border: `1px solid ${fullLive.left > 0 ? '#d1d5db' : '#dc2626'}`, borderRadius: 6, padding: '6px 9px', fontSize: 11, lineHeight: 1.45, textAlign: 'left' }}>
+              <b>{fullLive.left > 0 ? t('liteTaste.fullLive.left', { left: fullLive.left, limit: fullLive.limit }) : t('liteTaste.fullLive.usedUp')}</b>{' '}
+              {fullLive.left > 0
+                ? t('liteTaste.fullLive.leftSub', { mins: fullLive.graceMin })
+                : t('liteTaste.fullLive.usedUpSub', { date: fullLive.resetsAt ? new Date(fullLive.resetsAt).toLocaleDateString(i18n.language?.startsWith('ms') ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'long' }) : '' })}{' '}
+              {fullLive.left === 0 && <Link to="/salesman-lite/settings?section=premium" style={{ color: '#b91c1c', fontWeight: 700 }}>{t('liteTaste.fullLive.cta')}</Link>}
+            </span>
           )}
           {isOwner && liveBlock && (
             <span role="status" style={{ ...ownerChip, cursor: 'default', whiteSpace: 'normal', maxWidth: 300, lineHeight: 1.4 }}>
