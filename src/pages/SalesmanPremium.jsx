@@ -86,6 +86,12 @@ import { SITE_URL, loginUrl } from "../config/site";
 // The add/edit form (with photo drag-and-drop and the chassis decoder) loads
 // when it opens, not with the dashboard.
 const CarForm = React.lazy(() => import("../components/CarForm"));
+// SELLER-SOCIAL step 1: the seller's own Facebook Page / Instagram / TikTok (Settings > Media sosial).
+// Shown only when the zernio-seller edge function allows this login (useSellerSocial).
+const SellerSocialSettings = React.lazy(() => import("../components/autopost/SellerSocialSettings"));
+// SELLER-SOCIAL step 3 (Pro): which platform brought each car's views, in the car pop-up.
+const CarPlatformViews = React.lazy(() => import("../components/pro/CarPlatformViews"));
+import { useSellerSocial } from "../components/autopost/sellerZernioApi";
 import DealerPendingApproval from "../components/DealerPendingApproval";
 import AvailabilityEditor from "../components/AvailabilityEditor";
 import BookingWeekCalendar from "../components/bookings/BookingWeekCalendar";
@@ -183,6 +189,7 @@ import {
  Star,
  Move,
  Inbox,
+ Share2,
 } from "lucide-react";
 import { liveChannel } from "../lib/liveChannel";
 import { callClaude } from "../lib/callClaude";
@@ -319,6 +326,8 @@ const TAB_ALIASES = {
  handover: { tab: "sold", sub: "handover" },
  customers: { tab: "sold", sub: "customers" },
  merge: { tab: "settings", section: "dealership" },
+ // SELLER-SOCIAL: Zernio's hosted sign-in sends the seller back here.
+ socials: { tab: "settings", section: "socials" },
 };
 
 // Settings sections, grouped by concern — the left rail on desktop and the
@@ -334,6 +343,8 @@ const SETTINGS_GROUPS = [
  { key: "availability", icon: Clock, label: "Viewing Hours", desc: "When buyers can book you" },
  { key: "terms", icon: DollarSign, label: "Selling Terms", desc: "Deposit policy & your fees" },
  { key: "newcars", icon: CarFront, label: "New Cars", desc: "Proton, Perodua, Toyota, BYD & Honda prices" },
+ // SELLER-SOCIAL: hidden unless zernio-seller allows this login (filtered where settingsGroups is built).
+ { key: "socials", icon: Share2, label: "Social media", desc: "Facebook Page, Instagram & TikTok" },
  ]},
  { group: "Notifications", items: [
  { key: "alerts", icon: Bell, label: "Alerts", desc: "Push & Telegram" },
@@ -440,6 +451,8 @@ export default function SalesmanPremium() {
  // the bootstrap closures and refreshSales read the current value without re-creating.
  const linkedRef = useRef(false);
  const isLinked = !!profile?.dealer_id; // the gate only lets a linked salesman in when opted in
+ // SELLER-SOCIAL: { allowed, accounts[] } from zernio-seller; null while loading. Linked salesmen never ask.
+ const [socialAccess, reloadSocial] = useSellerSocial(!!profile?.id && !isLinked);
  const [incomingCount, setIncomingCount] = useState(0);
  // The dealer decides whether a linked salesman sees commission (view_commission),
  // as in the old dealer panel. A solo seller always does.
@@ -2596,6 +2609,16 @@ export default function SalesmanPremium() {
  case "listing_rejected":
  switchTab("listings");
  setFilterStatus("rejected");
+ break;
+ // SELLER-SOCIAL step 2 (zernio-seller sweep / zernio-webhook): a dropped login or a failed auto-post
+ // opens Settings > Social media; "ready for TikTok" opens the live cars, where ··· has the post sheet.
+ case "social_reconnect":
+ case "social_post_failed":
+ openSettings("socials");
+ break;
+ case "social_tiktok_ready":
+ switchTab("listings");
+ setFilterStatus("available");
  break;
  // BROKER-2: the dealer approved a sale / paid the commission: it lives in Analytics, in the
  // commission card's "Broker commission" row. A buyer from a dealer car on the page lands in Leads.
@@ -6151,9 +6174,9 @@ export default function SalesmanPremium() {
  // LINKED-PREMIUM: refer-a-seller (it pays in Premium months the dealer gives), join a
  // dealership (already joined) and new-car price cards (solo listings) are hidden.
  const LINKED_HIDDEN = new Set(["refer", "dealership", "newcars"]);
- const settingsGroups = isLinked
- ? SETTINGS_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => !LINKED_HIDDEN.has(i.key)) })).filter((g) => g.items.length)
- : SETTINGS_GROUPS;
+ const settingsGroups = SETTINGS_GROUPS
+ .map((g) => ({ ...g, items: g.items.filter((i) => !(isLinked && LINKED_HIDDEN.has(i.key)) && (i.key !== "socials" || (!isLinked && socialAccess?.allowed))) }))
+ .filter((g) => g.items.length);
  const navItem = settingsGroups.flatMap((g) => g.items).find((i) => i.key === nav);
 
  const card = { padding: 18, background: PD.card, borderRadius: PD.radius.card };
@@ -6538,6 +6561,9 @@ export default function SalesmanPremium() {
  )}
  {nav === "password" && <ChangePasswordCard theme="premium" />}
  {nav === "refer" && !isLinked && <ReferralCard slug={profile?.slug} theme="premium" />}
+ {nav === "socials" && !isLinked && socialAccess?.allowed && (
+ <React.Suspense fallback={null}><SellerSocialSettings access={socialAccess} reload={reloadSocial} userId={profile?.id} /></React.Suspense>
+ )}
  {nav === "newcars" && !isLinked && <MyNewModels theme="premium" profile={profile} onProfileChange={(patch) => setProfile((p) => ({ ...p, ...patch }))} onCardsAdded={(cars) => setMyListings((p) => [...cars, ...p])} />}
  {nav === "dealership" && !isLinked && (
  <>
@@ -8298,6 +8324,7 @@ export default function SalesmanPremium() {
       listingCopied={listingCopied} showAddForm={showAddForm}
       statusMenuCarId={statusMenuCarId} actionMenuCarId={actionMenuCarId} confirmDeleteId={confirmDeleteId}
       profile={profile} isMobile={isMobile}
+      socialAccess={isLinked ? null : socialAccess}
       pinnedIds={pinnedIds} onTogglePin={togglePin}
       dealerCars={isBroker ? (brokerCars || []) : []} onRemoveDealerCar={removeDealerCar}
       setMyListings={setMyListings} setFilterStatus={setFilterStatus} setSortBy={setSortBy}
@@ -8435,6 +8462,9 @@ export default function SalesmanPremium() {
  setCarDetailImgIdx={setCarDetailImgIdx} setCarDetailTab={setCarDetailTab}
  setCarDetailLbOpen={setCarDetailLbOpen} setSelectedCar={setSelectedCar}
  theme="premium"
+ extra={socialAccess?.allowed && selectedCar ? (
+ <React.Suspense fallback={null}><CarPlatformViews rows={channelMap[selectedCar.id]} /></React.Suspense>
+ ) : null}
  // premiumDark: Edit is the one red fill, the rest are neutral rows (they
  // were blue / grey / green / purple / orange, five accents in one column).
  actions={[

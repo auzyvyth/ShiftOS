@@ -1,5 +1,5 @@
 -- 20261226a_lite_allowances.sql  (LITE-TASTE, owner 2026-12-21)
--- QUEUED: run in the 00:00-09:00 MYT window, when nobody is live. One migration = one API reload.
+-- APPLIED 2026-12-21 about 9 PM MYT on the owner's word ("apply the migration"), outside the window, nobody live.
 --
 -- What it does
 --   1. ONE rule for "is this salesman Premium?": _salesman_is_premium(id). is_salesman_premium() (RLS, the caller)

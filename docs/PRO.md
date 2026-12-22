@@ -1,7 +1,12 @@
 # Drevo Pro tier: what we decided (owner, 2026-12-10)
 
 Pro is the plan above Premium. This file keeps the ideas so they are not lost when the subscription plan is built.
-Nothing here is built for sellers yet: today only the owner's console posts to socials (SOCIAL-1, `docs/FEATURES.md`).
+Step 1 for sellers is built (SELLER-SOCIAL, 2026-12-22, `docs/FEATURES.md`): a seller connects their own Facebook Page, Instagram and TikTok
+and posts a car by hand, open only to a pilot list until the Pro plan exists. Step 2 (automatic posts, reconnect alerts) and step 3 (the
+Pro plan) follow. Owner, 2026-12-22: Pro is for recon and used sellers; it holds auto-posting (step 2: new car, price drop, sold
+takedown; no weekly offer post) and the per-car per-platform analytics (step 3). Step 3 builds the plan itself: migration
+`20261228b_pro_plan.sql` (from the parked `pro_tier.sql`), proposed price RM99 founding for the first 20 then RM149, 2 social accounts
+included, RM20 a month each extra (`PLAN_CONFIG.salesman_full`, owner to confirm).
 This repo is PUBLIC: no prices the owner has not published, no keys, nothing that shows how to use a hole.
 
 ## 1. Decisions so far

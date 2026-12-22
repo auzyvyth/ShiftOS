@@ -105,6 +105,8 @@ export const CHANNEL_META = {
   copy:        { label: "Copied link", color: "#6b7280" },
   share:       { label: "Shared link", color: "#a78bfa" },
   sticker:     { label: "Window sticker", color: "#6b7280" },
+  // LIVE-QR (owner 2026-12-22): the QR on the Live presenter, /s/<slug>?src=live (live/liveQr.js).
+  live:        { label: "Live QR",     color: "#E8341B" },
   direct:      { label: "Direct",      color: "#94a3b8" },
 };
 

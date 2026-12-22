@@ -13,8 +13,8 @@
 // shows the preview for free; the clean file is drawn only after the credit
 // is claimed (claim_loan_poster).
 
-import { fetchDataUrl, loadImg, roundRectPath, drawFit, drawCircle } from '../../utils/posterImage';
-import { POSTER_COPY, fmtRM, fmtPct, posterChips, posterTitle, posterSubtitle } from '../../utils/loanPoster';
+import { fetchDataUrl, loadImg, roundRectPath, drawFit, drawCircle } from '../../utils/posterImage.js';
+import { POSTER_COPY, fmtRM, fmtPct, posterChips, posterTitle, posterSubtitle } from '../../utils/loanPoster.js';
 
 export const POSTER_W = 1080;
 export const POSTER_H = 1350;

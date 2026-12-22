@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
+import { ownerAccounts } from "../_shared/zernio.ts";
 import {
   checkPost, firstComment, dailyCap, slotProblem, ERROR_TEXT,
   LANES, MAX_BATCH, THREADS_MAX,
@@ -105,9 +106,8 @@ serve(async (req) => {
 
     // The connected Threads account (id never leaves this function).
     const loadAccount = async () => {
-      const r = await zernio("GET", "/accounts");
-      if (!r.ok) throw new Error("zernio_accounts_" + r.status);
-      const a = (r.data?.accounts || []).find((x: any) => x.platform === "threads" && x.isActive !== false);
+      // Drevo's OWN profile only (SELLER-SOCIAL): a seller's Threads must never be picked here.
+      const a = (await ownerAccounts()).find((x: any) => x.platform === "threads" && x.isActive !== false);
       return a ? { accountId: String(a._id), name: String(a.displayName || a.username || "threads") } : null;
     };
 

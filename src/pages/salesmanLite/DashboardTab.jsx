@@ -41,6 +41,7 @@ export default function DashboardTab({
   chatUnread, onChat, onServices,
   onPremium,
   showStarter, listingCount, bioLinkSeen, onAddListing, onDismissStarter,
+  tasteCard = null,                         // LITE-TASTE: one-time "Baharu untuk Lite" card (LiteTasteCard.jsx)
 }) {
   const { t, i18n } = useTranslation();
   const n = (v) => Number(v || 0).toLocaleString("en-MY");
@@ -305,6 +306,9 @@ export default function DashboardTab({
 
       {/* Halaman anda (link, Share, Live calculator) is the first thing on the tab. */}
       {yourPage}
+
+      {/* LITE-TASTE: what of Premium Lite now gets, shown once (closed for good with its button). */}
+      {tasteCard}
 
       {/* Setup list stays first while it is not done (INTRO-1). Lite = 2 tasks. */}
       {showStarter && (

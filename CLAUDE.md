@@ -323,8 +323,12 @@ Project ID: lemdkdizdlcirhbzqlos
   Key in `ZERNIO_API_KEY`. Text rules live in ONE file, `supabase/functions/_shared/postCaption.js`
   (`npm run test:postcaption`), shared by the sheet and the server. Zernio cannot edit a published post and does
   not check lengths. Posts of the last 30 days are found by a hashed owner tag (no table); limits: 10 live posts
-  per 24h, one post per car per network per 24h. Per-seller accounts + a paid Pro tier are PARKED
-  (`supabase/parked/pro_tier.sql`, IDEA-34). Full plan: `docs/DREVO_ACTION_PLAN.md`.
+  per 24h, one post per car per network per 24h. The paid Pro tier (IDEA-34) is SELLER-SOCIAL step 3: migration `20261228b_pro_plan.sql`, for recon and used sellers.
+  Full plan: `docs/DREVO_ACTION_PLAN.md`.
+  **Sellers' OWN accounts (SELLER-SOCIAL, 2026-12-22, step 1 of 3):** edge function `zernio-seller` + Premium Settings > Social media
+  + Listings ··· > Post to my socials (`docs/FEATURES.md` row). One Zernio profile per seller (externalId = user id), pilot list
+  `ZERNIO_SELLER_PILOT_IDS` until Pro. Because sellers' Pages share Drevo's Zernio workspace, Drevo's own functions MUST read
+  accounts through `ownerAccounts()` (`supabase/functions/_shared/zernio.ts`), never a bare `GET /accounts`.
 - **Listings tools (owner 2026-11-10):** each row shows views + enquiry taps, last 30 days
   (`InterestCell`, `get_dealer_car_analytics(p_days 30)`, kept on the device, placeholder until loaded).
   "Select" picks cars for `BulkBar` (`src/components/inventory/BulkBar.jsx`): status Available / Reserved /
@@ -2058,8 +2062,10 @@ catalogue, and the full page (banner, bio, social links, job title, specialisati
 - **A taste of Premium on Lite (LITE-TASTE, owner 2026-12-21, migration `20261226a`, applied 21 Dec 2026).** Lite salesmen get
   `lite_quote_monthly_limit()` (3) quotes a calendar month, server-enforced in `create_quote` / `create_quote_custom`
   (`_quote_gate`, error `lite_quote_limit`), and answer a Find me request only after `find_me_premium_head_start()` (60 min;
-  `find_me_reply`, error `premium_first`). Live Quote is introduced to Lite only on the Live report of a Live longer than
-  10 minutes (owner), never on the stage. The numbers live ONLY in those two functions; the app reads `my_plan_allowances()`.
+  `find_me_reply`, error `premium_first`). In the Lite Live presenter a Receipt button is ALWAYS on the Cars screen's bottom bar
+  (owner, 2026-12-22: "make the button visible, always"; `LiteLiveQuote.jsx`), with a one-time hint after 5 minutes of Live
+  and the report card after a Live longer than 5 minutes (`LITE_QUOTE_HINT_MS`, the one number; it was 10 on 21 Dec).
+  The Lite dashboard shows a one-time "Baharu untuk Lite" card (`LiteTasteCard.jsx`, `starter_tasks.lite_taste_seen`). The numbers live ONLY in those two functions; the app reads `my_plan_allowances()`.
   Every gate, Lite vs Premium, is listed in `docs/HANDOVER.md` 7a. The Premium rule is `_salesman_is_premium(id)`:
   an expired `salesman_full` row is Lite, and rows are never rewritten on lapse.
 - New-car cards work the same on Lite: one `CarForm` (Used / Recon / New), no plan check in
@@ -2371,8 +2377,22 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   (owner, 2026-10-04: top-bar contact button). The box itself is NOT tappable (owner,
   2026-10-22: tapping it hid it mid-live); the top-bar button is the one switch. TikTok can strike a
   live for a phone number (checked 2026-10-03), so never default it on or persist it.
-  NEVER a URL, QR code or messaging-app logo. The quotation poster (it prints the
-  mini-page link) must not be the live tool.
+  NEVER a URL or messaging-app logo. The quotation poster (it prints the
+  mini-page link) must not be the live tool. The ONE QR allowed is the Live QR below.
+- **Live QR (LIVE-QR, owner 2026-12-22): the owner chose a QR to the seller's own page on the Cars
+  card, knowing TikTok's rule, and chose it ON when a Live starts ("Keep it on").** The top-bar QR
+  button hides it for that Live (`LIVE_QR_DEFAULT_ON` in `src/components/live/liveQr.js`: back to off
+  by default is that one line, owner's call). Link `/s/<slug>?src=live`, counted as "Live QR"
+  (`CHANNEL_META.live`) in the seller's Traffic by platform with no DB change; the console's
+  `platform_traffic_by_seller` puts it in "shared" (migration `20261227c_live_qr_channel.sql`, applied 2026-12-23).
+  Drawn by `LiveQr.jsx` with the scanner pop-up (red corners, sweep line, "BIP!", "IMBAS SAYA!" /
+  "SCAN ME!", settles after 4 s, replays every 2 min (`LIVE_QR_REPLAY_MS`, owner) and on each new car). With it on, the comment line and contact bar move
+  left and the photo's expand button moves to the top-left. Classic stage only, not the Drevo Live studio.
+- **Phone Cars card layout (owner, 2026-12-22, mockup "QR + bars left: full"):** photo large across
+  the card first (`aspect-ratio: 770 / 228`), then answer, deposit, the working across, NCD, the rest.
+  Contact bar on a phone is ONE slim line. No tint on the card: tenure tiles, totals, offer, NCD row are
+  white with grey borders, the picked tenure has the colour on its border only, rebate figure black,
+  comment line and contact bar square-cornered, contact with no glow.
 - **The way from a live to the page is the seller's TikTok BIO LINK (BIOLINK-1, 2026-10-23).**
   TikTok's LIVE rules bar QR codes and third-party links on screen (checked 2026-10-23), so the
   presenter never shows a URL or our brand: the comment pill carries a second line "All my cars:

@@ -90,6 +90,9 @@ units left) and `ua` (the day she last set it); `_page_site_ok` checks the pair 
 `units_at`. Buyer words: `src/utils/offerUrgency.js`. Gate `DB_OFFER_UNITS` in `src/utils/pageSite.js` is on.
 OFFER-TAGS (migration `20261224c_offer_tags.sql`, applied 21 Dec 2026): an offer row may carry `tag`, one of limited, last, rare,
 demand, yearend (`OFFER_TAGS` in `src/utils/offerUrgency.js`); `_page_site_ok` refuses any other value and `get_deals()` returns `tag`.
+Page look (no table change): `profiles.page_site.heroStart` ('showroom' or 'card') and `style` ('recon') pick the top of a
+seller's page. START-LOOK stamps it once, only when `page_site` is null: since 22 Dec 2026 every new Premium page gets
+`heroStart: 'showroom'` (`startSiteFor`, `src/utils/pageSite.js`; the `create-salesman` edge function writes its own copy).
 
 Brands a seller sells (MULTI-BRAND, migration `20261227a_multi_brand_sellers.sql`, applied 22 Dec 2026
 about 3:06 AM MYT): `profiles.new_car_brands` (text[], at most 4, only price-list brands) is every brand; `profiles.new_car_brand`
@@ -146,7 +149,7 @@ App side: `sellerBrands()` in `src/utils/newCars.js`, `src/hooks/useSellerBrands
 
 | Table | Status | What it is for |
 |---|---|---|
-| `live_sessions` | Active | Each time a seller goes live with their mini page. |
+| `live_sessions` | Active | Each time a seller goes live with their mini page. Column `full_live` (LITE-FULL-LIVE, `20261227d`): the Lite seller said yes to this month's free full Live on this Live (`claim_full_live()`). `my_plan_allowances()` counts this month's (Malaysia time) rows marked full that are running, ended under 10 minutes ago, or lasted at least `lite_full_live_grace()` (5 min), against `lite_full_live_monthly_limit()` (1). |
 | `seller_live_state` | Active | Who is live right now and with which car (rows come and go; empty when nobody is live). Check it before a migration. |
 | `loan_poster_uses` | Active | Monthly use count of the loan poster per seller. |
 | `agent_handover_photos` | Active | A seller's "happy customer" photos, with the buyer's consent stamp. |
@@ -156,6 +159,9 @@ App side: `sellerBrands()` in `src/utils/newCars.js`, `src/hooks/useSellerBrands
 | `dealer_story_consents` | Active | The buyer's yes to a story (token is hashed). |
 | `studio_designs` | Idle | Saved designs from the poster/TikTok studio. |
 | `reviews` | Active | Buyer reviews of a seller. |
+| `pro_subscriptions` | Active (migration `20261228b`, APPLIED 2026-12-22) | Pro (SELLER-SOCIAL step 3, for recon and used sellers): paid-until, how many social accounts are paid for, payment count and total. Seller reads own row, superadmin reads all; written only by `record_pro_payment()` / `revoke_pro()` (superadmin). Read by `zernio-seller` (service role) to allow posting and cap connected accounts. |
+| `seller_autopost_settings` | Active (migration `20261228a`, APPLIED 2026-12-22) | SELLER-SOCIAL step 2: a seller's "post by itself" switch, networks (facebook, instagram = feed post; facebook_story, instagram_story = Story; tiktok = alert only) and events (new car, price drop). Seller reads own row; written only by `set_seller_autopost()`. POST-DESIGN (migration `20261229a`, APPLIED 2026-12-23): `feed_design` (asal, galeri, spesifikasi, harga, pameran, pandu, showroom) and `story_design` (asal, the 5 white designs, story, card), default `asal`, written only by `set_seller_post_design(p_feed, p_story)`. |
+| `seller_social_queue` | Active (migration `20261228a`, APPLIED 2026-12-22) | SELLER-SOCIAL step 2: one row per car event to post (`new`, `price`, `sold` = Facebook takedown), unique per car + kind + ref. Filled by `trg_seller_social_queue` on `car_listings`, sent by the `zernio-seller` sweep (cron `seller-social-sweep`). Seller reads own rows. |
 
 ## 7. Buyers and the marketplace
 
@@ -197,7 +203,7 @@ App side: `sellerBrands()` in `src/utils/newCars.js`, `src/hooks/useSellerBrands
 
 | Table | Status | What it is for |
 |---|---|---|
-| `analytics_events` | Active | Page views, taps and funnel events. The biggest table that grows every day. Written only through `api/track.js`. Read for the Console by `get_marketplace_overview()` (Marketplace > Overview, migration `20261225a`), `platform_traffic_by_seller()`, `get_marketplace_search()`, `get_marketplace_top()`. `metadata.channel` = where the visit came from, `metadata.c` = the post's share tag. |
+| `analytics_events` | Active | Page views, taps and funnel events. The biggest table that grows every day. Written only through `api/track.js`. Read for the Console by `get_marketplace_overview()` (Marketplace > Overview, migration `20261225a`), `platform_traffic_by_seller()`, `get_marketplace_search()`, `get_marketplace_top()`. `metadata.channel` = where the visit came from (`live` = the Live QR, LIVE-QR), `metadata.c` = the post's share tag. |
 | `activity_log` | Active | Who changed what on dealer records (audit trail). |
 | `error_logs` | Active | Errors reported by the app. |
 | `assistant_failures` | Active | Questions the car assistant could not answer. |
