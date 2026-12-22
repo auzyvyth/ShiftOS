@@ -1,5 +1,7 @@
 -- 20261227d_lite_full_live_ask.sql  (LITE-FULL-LIVE v2, owner 2026-12-22 after testing on staging)
--- NOT APPLIED. Runs only on the owner's word (staging shares the live DB).
+-- APPLIED 2026-12-22 about 9:52 PM MYT on the owner's word ("Merge and run now"), nobody live. Checked after: anon
+-- cannot run claim_full_live, signed-in users cannot run _full_lives_used, a Lite account gets full_live_offer true
+-- with 0 used (no old Live counts).
 --
 -- Owner: "always ask first ... nothing tells me the full is on, and when I closed it says I've used it already ...
 -- always ask if they want to try it first, if they got it on for less than 5 minutes, then keep it usable, after
