@@ -17,14 +17,15 @@ const T = '2026-11-25';
   is('advisor order has every section', [...ADVISOR_ORDER].sort(), [...SITE_SECTIONS].sort());
   is('heroStart junk dropped', 'heroStart' in cleanSite({ heroStart: 'neon' }), false);
   is('heroStart absent by default', 'heroStart' in cleanSite(null), false);
-  // START-LOOK: advisors start on the Showroom, everyone else on the Business card.
+  // START-LOOK (2026-12-22): every new Premium page starts on the Showroom; advisors also get their section order.
   const { startSiteFor } = await import('../src/utils/pageSite.js');
   is('start look: Proton advisor = showroom', startSiteFor('Proton').heroStart, 'showroom');
   is('start look: advisor gets the advisor order', cleanSite(startSiteFor('Perodua')).order, ADVISOR_ORDER);
-  is('start look: no brand = recon style', startSiteFor(null).style, 'recon');
-  is('start look: unknown brand = recon style', startSiteFor('Ferrari').style, 'recon');
+  is('start look: no brand = showroom', startSiteFor(null).heroStart, 'showroom');
+  is('start look: unknown brand = showroom', startSiteFor('Ferrari').heroStart, 'showroom');
   is('start look: non-advisor keeps the default order', cleanSite(startSiteFor(null)).order, cleanSite(null).order);
-  is('start look: recon survives cleaning', cleanSite(startSiteFor('')).style, 'recon');
+  is('start look: non-advisor is the standard style (no recon)', 'style' in cleanSite(startSiteFor('')), false);
+  is('start look: showroom survives cleaning', cleanSite(startSiteFor('')).heroStart, 'showroom');
   const U = '11111111-2222-4333-8444-555555555555';
   is('heroHide keeps ids', cleanSite({ heroHide: [U, U, 'nope', 5] }).heroHide, [U]);
   is('heroHide empty not written', 'heroHide' in cleanSite({ heroHide: [] }), false);

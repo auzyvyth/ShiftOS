@@ -128,14 +128,17 @@ export const HERO_STARTS = ['showroom', 'card'];
 // SHOWCASE-BRAND (owner, 2026-12-20): `ringBrand` = which brand the Showroom showcase shows when the hero photo link
 // carries no brand pick (`hb`), e.g. a seller with no hero photo. Set by the team; the hero photo's own pick still wins.
 export const advisorStartSite = () => ({ v: SITE_VERSION, order: [...ADVISOR_ORDER], heroStart: 'showroom' });
-// START-LOOK (owner, 2026-12-11): every NEW Premium page starts on a finished look. A brand advisor gets the Showroom
-// (above). Everyone else (broker, used, recon, private) gets the Recon style: their own car photo big at the top and
-// their recon + used cars as one ruled list (USED-RECON, reconPage.js). It needs only ordinary car photos; the Business
-// card's ring and the Showroom need see-through ones, which a used-car seller does not have (faridcepromas: an empty
-// band). Stamped once, never over a saved look (src/lib/startLook.js and the create-salesman edge function, which
-// keeps a copy of both looks).
+// START-LOOK (owner, 2026-12-11; changed 2026-12-22): every NEW Premium page starts on a finished look, and that look
+// is now the Showroom for EVERYONE (owner, 2026-12-22: "use that for all new user account layout").
+// - A brand advisor: Showroom + the advisor section order (advisorStartSite, above).
+// - Everyone else (broker, used, recon, private): Showroom with the default section order (stockStartSite).
+// Until 2026-12-22 the others got the Recon style, because the Showroom needed see-through (cut-out) car photos. It
+// no longer does: a car with no cut-out shows its whole photo in a uniform frame (PHOTO-FRAME, CarRing.jsx FULL_BOX,
+// drawn by ShowroomHero.jsx). Stamped once, never over a saved look, so existing pages keep their look.
+// CONNECTS TO: src/lib/startLook.js (applies it) and supabase/functions/create-salesman/index.ts (keeps its OWN copy
+// of both looks: change both together).
 const isAdvisorBrand = (b) => NEW_CAR_BRANDS.includes(b);
-export const stockStartSite = () => ({ v: SITE_VERSION, style: 'recon' });
+export const stockStartSite = () => ({ v: SITE_VERSION, heroStart: 'showroom' });
 export const startSiteFor = (newCarBrand) => (isAdvisorBrand(newCarBrand) ? advisorStartSite() : stockStartSite());
 
 export const EMPTY_SITE = { v: SITE_VERSION, order: [...SITE_SECTIONS], off: [], promos: [], notes: [], delivery: { base: '', items: [] },
