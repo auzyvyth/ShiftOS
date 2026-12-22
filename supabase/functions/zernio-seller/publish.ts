@@ -18,7 +18,50 @@ export const PLATFORMS = ["facebook", "instagram", "tiktok"];
 export const DAY_LIMIT = 10;
 const NO_LINK = ["instagram", "tiktok"];
 const NEEDS_PHOTO = ["instagram", "tiktok"];
-const MAX_PHOTOS = 8;
+const MAX_PHOTOS = 8;       // original look ("asal"): one photo per slide
+const MAX_DESIGN_PHOTOS = 20; // a design: cover + 2 photos a slide = 11 slides at most (Instagram takes 20)
+
+// The seller's saved post design (POST-DESIGN, seller_autopost_settings.feed_design / story_design).
+// White designs: api/_cards/designs.js. Poster styles: api/_cards/poster.js (the app's own posters).
+// Showroom is 4:5 so it can lead a feed post; Story and Card are 9:16 so they are Story only.
+export const WHITE_DESIGNS = ["galeri", "spesifikasi", "harga", "pameran", "pandu"];
+export const FEED_DESIGNS = ["asal", ...WHITE_DESIGNS, "showroom"];
+export const STORY_DESIGNS = ["asal", ...WHITE_DESIGNS, "story", "card"];
+export type Design = { feed?: string; story?: string };
+
+// The feed slides and the Story photo for one car, as post-photo URLs.
+//   asal      : every photo its own slide, the first with the details (unchanged).
+//   white     : slide 1 = cover with 1 photo, then 2 photos a slide until every photo is used.
+//   showroom  : slide 1 = the Showroom poster, then the other photos one a slide.
+export function slidesFor(car: any, picked: { u: string; i: number }[], design: Design = {}) {
+  const feed = FEED_DESIGNS.includes(String(design.feed)) ? String(design.feed) : "asal";
+  const story = STORY_DESIGNS.includes(String(design.story)) ? String(design.story) : "asal";
+  const ver = `${car.selling_price ?? ""}|${car.hide_price ? 1 : 0}`;
+  const base = { lang: "ms", ver };
+  let photos: string[] = [];
+  if (feed === "asal") {
+    photos = picked.slice(0, MAX_PHOTOS).map((x, n) => postPhotoUrl(car.slug, x.i, x.u, n === 0, base));
+  } else if (feed === "showroom") {
+    const rest = picked.slice(1, 10);
+    photos = picked.length ? [postPhotoUrl(car.slug, picked[0].i, picked[0].u, true, { ...base, d: "showroom" }), ...rest.map((x) => postPhotoUrl(car.slug, x.i, x.u, false, base))] : [];
+  } else {
+    const use = picked.slice(0, MAX_DESIGN_PHOTOS);
+    const n = use.length ? 1 + Math.ceil((use.length - 1) / 2) : 0;
+    if (use.length) photos.push(postPhotoUrl(car.slug, use[0].i, use[0].u, true, { ...base, d: feed }));
+    for (let a = 1, k = 2; a < use.length; a += 2, k++) {
+      const b = use[a + 1];
+      photos.push(postPhotoUrl(car.slug, use[a].i, use[a].u + (b?.u || ""), false, { ...base, d: feed, two: true, ...(b ? { j: b.i } : { j: use[a].i }), k, n }));
+    }
+  }
+  let storyPhoto: string | null = null;
+  if (picked.length) {
+    const [a, b] = picked;
+    if (story === "asal") storyPhoto = postPhotoUrl(car.slug, a.i, a.u, true, { ...base, story: true });
+    else if (story === "story" || story === "card") storyPhoto = postPhotoUrl(car.slug, a.i, a.u, true, { ...base, d: story });
+    else storyPhoto = postPhotoUrl(car.slug, a.i, a.u + (b?.u || ""), true, { ...base, d: story, story: true, j: (b || a).i });
+  }
+  return { photos, storyPhoto, feed, story };
+}
 
 export type Acc = Record<string, { accountId: string; name: string; state: string }>;
 export type Ctx = {
@@ -41,7 +84,7 @@ type Out = { status: number; body: Record<string, unknown> };
 
 // `car` = a car_listings row read with the service role: id, slug, status, dealer_id, images.
 // `kind` goes into the post's metadata (new / price / offer / manual), for the sold takedown.
-export async function sendCarPost(ctx: Ctx, sellerId: string, car: any, items: Item[], kind = "manual"): Promise<Out> {
+export async function sendCarPost(ctx: Ctx, sellerId: string, car: any, items: Item[], kind = "manual", design: Design = {}): Promise<Out> {
   if (!items.length || items.length > PLATFORMS.length) return { status: 400, body: { error: "bad_items" } };
   const seen = new Set<string>();
   for (const it of items) {
@@ -60,12 +103,14 @@ export async function sendCarPost(ctx: Ctx, sellerId: string, car: any, items: I
   const picked = (Array.isArray(car.images) ? car.images : [])
     .map((u: unknown, i: number) => ({ u, i }))
     .filter((x: any) => typeof x.u === "string" && PUBLIC_PHOTO.test(x.u))
-    .slice(0, MAX_PHOTOS);
-  const photos = picked.map((x: any, n: number) => postPhotoUrl(car.slug, x.i, x.u, n === 0, { lang: "ms" }));
+    .slice(0, MAX_DESIGN_PHOTOS);
   const wantsStory = items.some((it) => formatsOf(it).includes("story"));
-  const storyPhoto = wantsStory && picked.length ? postPhotoUrl(car.slug, picked[0].i, picked[0].u, true, { story: true, lang: "ms" }) : null;
-  // Every post is watermarked: if the cover will not render, nothing is sent.
-  for (const url of [photos[0], storyPhoto].filter(Boolean) as string[]) {
+  const built = slidesFor(car, picked, design);
+  const photos = built.photos;
+  const storyPhoto = wantsStory ? built.storyPhoto : null;
+  // Every post is watermarked: if the cover (or the first 2-photo slide, or the Story) will not
+  // render, nothing is sent. Zernio downloads the rest the same way.
+  for (const url of [photos[0], built.feed !== "asal" ? photos[1] : null, storyPhoto].filter(Boolean) as string[]) {
     let good = false;
     try {
       const probe = await fetch(url, { signal: AbortSignal.timeout(20000) });

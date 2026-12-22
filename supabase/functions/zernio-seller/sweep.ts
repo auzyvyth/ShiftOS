@@ -103,7 +103,8 @@ export async function runSweep(admin: any) {
       const forCaption = { ...car, description: [lead, car.description || ""].filter(Boolean).join("\n\n") };
       const items: Item[] = auto.map(({ pf, formats }) => ({ platform: pf, formats, text: buildPost(pf, forCaption, carLink(SITE_URL, car, me?.slug, pf), { lang: "ms" }).text }));
 
-      const res = await sendCarPost({ tag: ctx.tag, accounts: async () => acc, listMine: ctx.listMine }, sellerId, car, items, r.kind);
+      const res = await sendCarPost({ tag: ctx.tag, accounts: async () => acc, listMine: ctx.listMine }, sellerId, car, items, r.kind,
+        { feed: s.feed_design, story: s.story_design }); // POST-DESIGN: the seller's saved design (asal if unset)
       const err = String(res.body?.error || "");
       if (res.status === 200) { await done(r.id, "sent", { zernio_post_id: String(res.body.post_id || "") || null }); out.sent++; continue; }
       // Today's 10 are used, or the car went to that network in the last 24h: wait, try again later
