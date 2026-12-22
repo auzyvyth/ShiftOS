@@ -28,6 +28,14 @@ import { callSeller, explainSeller } from './sellerZernioApi';
 const font = 'var(--xd-font-body, Outfit, system-ui, sans-serif)';
 const NO_LINK = ['instagram', 'tiktok'];
 const STORY_OK = ['facebook', 'instagram'];
+// Progress bar while posting (owner, 2026-12-23: "a status bar, just like how Instagram does it,
+// by percentage"). The publish call gives no progress of its own, so the bar has two parts:
+//   0 to 70%   while the call runs: a timed curve (fast, then slower), never past 70 until it answers;
+//   70 to 100% after it answers: each network that finishes (published or failed) fills its share.
+// Square ends, no pill (owner design rule).
+const SEND_SHARE = 70;
+function sendingPct(ms) { return Math.min(SEND_SHARE - 1, Math.round(SEND_SHARE * (1 - Math.exp(-ms / 9000)))); }
+
 const isDone = (s) => ['published', 'failed', 'error', 'removed', 'cancelled'].includes(String(s || '').toLowerCase());
 
 export default function SellerPostSheet({ car, seller, access, onClose }) {
@@ -65,6 +73,7 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
   const [phase, setPhase] = useState('edit'); // edit | confirm | sending | result
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
+  const [sendPct, setSendPct] = useState(0);
   const tries = useRef(0);
 
   const chosen = networks.filter((n) => picked[n.platform]);
@@ -85,7 +94,7 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
                       : !tt.consent ? t('sellerSocial.err.tiktok_consent') : '';
 
   const send = async () => {
-    setError(''); setPhase('sending');
+    setError(''); setPhase('sending'); setSendPct(0);
     const items = chosen.map((n) => (n.platform === 'tiktok'
       ? { platform: 'tiktok', text: texts.tiktok, title: ttTitle, privacy: tt.privacy, allow_comment: tt.comment === true, consent: tt.consent }
       : { platform: n.platform, text: feedOn(n.platform) ? texts[n.platform] : '', formats: [feedOn(n.platform) && 'feed', storyOn(n.platform) && 'story'].filter(Boolean) }));
@@ -108,6 +117,32 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
     const id = setTimeout(async () => { tries.current += 1; await refresh(); }, 3000);
     return () => clearTimeout(id);
   }, [phase, result, refresh]);
+
+  // The timed part of the bar (see sendingPct).
+  useEffect(() => {
+    if (phase !== 'sending') return undefined;
+    const start = Date.now();
+    const id = setInterval(() => setSendPct(sendingPct(Date.now() - start)), 250);
+    return () => clearInterval(id);
+  }, [phase]);
+  const plats = result?.platforms || [];
+  const finished = plats.filter((p) => isDone(p.status)).length;
+  const allDone = phase === 'result' && (!plats.length || finished === plats.length || tries.current >= 20);
+  const pct = phase === 'sending' ? sendPct
+    : phase === 'result' ? (allDone ? 100 : SEND_SHARE + Math.round(((100 - SEND_SHARE) * finished) / plats.length)) : 0;
+  const pctLabel = phase === 'sending' ? t(sendPct < 30 ? 'sellerSocial.sheet.progress.prep' : 'sellerSocial.sheet.progress.send')
+    : allDone ? t('sellerSocial.sheet.progress.done') : t('sellerSocial.sheet.progress.wait', { done: finished, total: plats.length });
+  const progressBar = (
+    <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={pctLabel} style={{ flexBasis: '100%' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, marginBottom: 6 }}>
+        <span style={{ color: P.textSec }}>{pctLabel}</span>
+        <span style={{ color: P.text, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{pct}%</span>
+      </div>
+      <div style={{ height: 6, background: P.raised, border: `1px solid ${P.line}` }}>
+        <div style={{ height: '100%', width: `${pct}%`, background: P.accent, transition: 'width 0.25s linear' }} />
+      </div>
+    </div>
+  );
 
   const wide = typeof window !== 'undefined' && window.innerWidth >= 700;
   const choice = (on) => ({ height: 34, padding: '0 12px', borderRadius: 10, cursor: 'pointer', fontFamily: font, fontSize: 12.5, fontWeight: 600,
@@ -138,7 +173,8 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
         <div style={{ overflowY: 'auto', padding: '4px 18px 12px' }}>
           {phase === 'result' ? (
             <div>
-              <p style={{ margin: '6px 0 12px', fontSize: 13.5, color: P.text }}>{t('sellerSocial.sheet.sent')}</p>
+              <div style={{ margin: '6px 0 12px' }}>{progressBar}</div>
+              <p style={{ margin: '0 0 12px', fontSize: 13.5, color: P.text }}>{t('sellerSocial.sheet.sent')}</p>
               {(result.platforms || []).map((p, i) => {
                 const s = String(p.status || '').toLowerCase();
                 return (
@@ -236,10 +272,12 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
                   return [feedOn(n.platform) && name, storyOn(n.platform) && `${name} ${t('sellerSocial.format.story')}`].filter(Boolean).join(', ');
                 }).join(', ') })}
               </p>
-              <button type="button" className="lk-red" onClick={send} disabled={phase === 'sending'} style={{ ...red, opacity: phase === 'sending' ? 0.6 : 1 }}>
-                {phase === 'sending' ? t('sellerSocial.sheet.sending') : t('sellerSocial.sheet.postNow')}
-              </button>
-              <button type="button" onClick={() => setPhase('edit')} disabled={phase === 'sending'} style={ghost}>{t('sellerSocial.sheet.back')}</button>
+              {phase === 'sending' ? progressBar : (
+                <>
+                  <button type="button" className="lk-red" onClick={send} style={red}>{t('sellerSocial.sheet.postNow')}</button>
+                  <button type="button" onClick={() => setPhase('edit')} style={ghost}>{t('sellerSocial.sheet.back')}</button>
+                </>
+              )}
             </>
           ) : (
             <>

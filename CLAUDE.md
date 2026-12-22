@@ -2384,7 +2384,7 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   button hides it for that Live (`LIVE_QR_DEFAULT_ON` in `src/components/live/liveQr.js`: back to off
   by default is that one line, owner's call). Link `/s/<slug>?src=live`, counted as "Live QR"
   (`CHANNEL_META.live`) in the seller's Traffic by platform with no DB change; the console's
-  `platform_traffic_by_seller` needs migration `20261227c_live_qr_channel.sql` to put it in "shared".
+  `platform_traffic_by_seller` puts it in "shared" (migration `20261227c_live_qr_channel.sql`, applied 2026-12-23).
   Drawn by `LiveQr.jsx` with the scanner pop-up (red corners, sweep line, "BIP!", "IMBAS SAYA!" /
   "SCAN ME!", settles after 4 s, replays every 2 min (`LIVE_QR_REPLAY_MS`, owner) and on each new car). With it on, the comment line and contact bar move
   left and the photo's expand button moves to the top-left. Classic stage only, not the Drevo Live studio.

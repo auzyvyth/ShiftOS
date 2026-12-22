@@ -17,6 +17,7 @@ import { ExternalLink } from 'lucide-react';
 import { premiumDark as P } from '../../theme/tokens';
 import { callSeller, explainSeller, SOCIAL_PLATFORMS } from './sellerZernioApi';
 import AutoPostCard from './AutoPostCard';
+import PostDesignCard from './PostDesignCard';
 
 const font = 'var(--xd-font-body, Outfit, system-ui, sans-serif)';
 const card = { padding: 18, background: P.card, borderRadius: P.radius.card };
@@ -137,6 +138,9 @@ export default function SellerSocialSettings({ access, reload, userId }) {
 
       {/* Step 2: posting by itself (renders nothing until migration 20261228a is applied). */}
       <AutoPostCard userId={userId} accounts={access?.accounts} />
+
+      {/* The saved post design (renders nothing until migration 20261229a is applied). */}
+      <PostDesignCard userId={userId} />
 
       <div style={card}>
         <p style={{ margin: '0 0 4px', fontSize: 13.5, fontWeight: 600, color: P.text }}>{t('sellerSocial.recentTitle')}</p>
