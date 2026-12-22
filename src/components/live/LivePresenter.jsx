@@ -46,6 +46,7 @@ import { leadPathFor } from '../../utils/enquiryLink';
 import { isPremiumSalesman } from '../../utils/salesmanPlan';
 // LITE-TASTE (owner 2026-12-21): Live Quote is introduced to Lite only after a Live of more than 10 minutes.
 import { usePlanAllowances } from '../../hooks/usePlanAllowances';
+import { opensFullLive } from '../../utils/liteFullLive';
 import { LiteQuoteSheet, LiteQuoteHint, LITE_QUOTE_HINT_MS, liteQuoteHintSeen, markLiteQuoteHintSeen } from './LiteLiveQuote';
 import { liveLeadRow, upsertSaved, sameViewer, quoteArgsFor } from '../../utils/liveLeads';
 import { quoteFigures, quoteMessage, saveQuoteToken } from '../../utils/quoteMaths';
@@ -258,6 +259,7 @@ const fmtPhone = (raw) => {
 // salary guide, offer, variant extras, the car list, colour and comment line
 // are Premium. The upsell is in Settings and the
 // report, never on the stage (viewers see the stage).
+// LITE-FULL-LIVE (2026-12-22): one Live a month on Lite also gets Budget + Viewer (`liteFull`, `budgetOk` below).
 export default function LivePresenter({ listings, slug, sellerId, sellerName, sellerPhone, onClose, embedded = false, officialNew = false, initialLang, basic = false, canInvite = false, onReorder, panelPath = null }) {
   // "Online now" in the console counts this tab as live (src/lib/onlinePresence.js).
   // Not for the embedded demo on the marketing page, which is not a real live.
@@ -508,6 +510,16 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   const liteMine = basic && !embedded && !!sellerId && me?.id === sellerId && !isPremiumSalesman(me);
   const { allowance: liteAllowance, reload: reloadLiteAllowance } = usePlanAllowances(liteMine);
   const canLiteQuote = liteMine && liteAllowance?.quote_limit != null;
+  // LITE-FULL-LIVE (owner, 2026-12-22): one Live a month on Lite opens the Budget tab (with its Viewer view) for
+  // that whole Live. The DB says whether THIS Live is the month's full one (my_plan_allowances().full_live_now,
+  // migration 20261227b; src/utils/liteFullLive.js reads it). Once yes, it stays yes until the presenter closes,
+  // even if a later reload (after a quote) says the month's one is used: the running Live IS that one.
+  // Nothing about it is written on the stage (viewers see the stage): the seller reads how many are left beside
+  // the Live button on their own page (SalesmanProfilePage.jsx) and on the report after the Live.
+  // Docs, totals, salary guide, car list, colours and Save lead stay Premium.
+  const [liteFull, setLiteFull] = useState(false);
+  useEffect(() => { if (liteMine && opensFullLive(liteAllowance)) setLiteFull(true); }, [liteMine, liteAllowance]);
+  const budgetOk = !basic || liteFull; // Budget + Viewer: Premium, or Lite's full Live
   const [liteQuote, setLiteQuote] = useState(null); // null | entry from leadFromCar()
   const [liteHint, setLiteHint] = useState(false);
   const [leadAsk, setLeadAsk] = useState(null); // null | { handle, entry }
@@ -2210,11 +2222,12 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       {studioOn ? studioEl : (<>
       {/* Top bar: mode + controls. Contact only shows when the seller turns it on. */}
       <div className="lp-top">
-        {report ? <span className="lp-count">{t.liveEnded}</span> : basic ? <span className="lp-count">{t.cars}</span> : (
+        {report ? <span className="lp-count">{t.liveEnded}</span> : !budgetOk ? <span className="lp-count">{t.cars}</span> : (
           <div className="lp-seg" role="group" aria-label="Show">
             <button type="button" aria-pressed={mode === 'cars'} onClick={() => setMode('cars')}>{t.cars}</button>
             <button type="button" aria-pressed={mode === 'budget'} onClick={() => setMode('budget')}>{t.budget}</button>
-            <button type="button" aria-pressed={mode === 'docs'} onClick={() => setMode('docs')}>{t.docs}</button>
+            {/* Docs stays Premium: Lite's full Live opens Budget only (LITE-FULL-LIVE). */}
+            {!basic && <button type="button" aria-pressed={mode === 'docs'} onClick={() => setMode('docs')}>{t.docs}</button>}
           </div>
         )}
         {/* The site's name in the empty middle of the bar (owner, 2026-10-26). Plain text, never
@@ -2254,7 +2267,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         </div>
       </div>
 
-      {report ? <LiveReport report={report} onDone={onClose} t={t} slug={slug} basic={basic} lang={lang} canInvite={canInvite} panelPath={panelPath} saved={savedLeads} me={me} /> : (<>
+      {report ? <LiveReport report={report} onDone={onClose} t={t} slug={slug} basic={basic} fullTaste={liteFull} lang={lang} canInvite={canInvite} panelPath={panelPath} saved={savedLeads} me={me} /> : (<>
       <div className="lp-body" onTouchStart={mode === 'cars' ? onTouchStart : undefined} onTouchEnd={mode === 'cars' ? onTouchEnd : undefined}>
         <div className="lp-fit" ref={fitRef}>
         {mode === 'cars' ? (
@@ -3208,7 +3221,7 @@ function BudgetReveal({ reveal, on, amount, viewer, queue, onViewer, onViewerDon
 // (owner, 2026-12-21 "more than 10 minutes", then 2026-12-22 "make it 5 minutes"). Same number as the in-Live hint.
 const LITE_QUOTE_INTRO_MS = LITE_QUOTE_HINT_MS;
 
-function LiveReport({ report, onDone, t, slug, basic, lang, canInvite, panelPath, saved = [], me = null }) {
+function LiveReport({ report, onDone, t, slug, basic, fullTaste = false, lang, canInvite, panelPath, saved = [], me = null }) {
   const [copied, setCopied] = useState(false);
   const [carCopied, setCarCopied] = useState(false);
   const fc = report.focus;
@@ -3297,7 +3310,14 @@ function LiveReport({ report, onDone, t, slug, basic, lang, canInvite, panelPath
           (off camera; never on the stage, LIVE-BASIC rule). It takes the Premium card's slot: one ask per screen.
           The button opens the quote sheet in the Lite panel (/salesman-lite/leads?quote=1, LiteQuoteSheet). Shows
           only for the seller on their own page (panelPath) with the month's allowance loaded (migration 20261226a). */}
-      {quoteIntro ? (
+      {/* LITE-FULL-LIVE: this Live was the Lite seller's free full Live of the month. Takes the slot first (one ask
+          per screen): they just used Budget and Viewer, so that is the Premium reason that lands. Off the stage. */}
+      {basic && fullTaste ? (
+        <div className="lp-card lp-tile" style={{ border: '1px solid #dc2626' }}>
+          <span>{t.fullTasteReport}</span>
+          <a className="lp-copy lp-copy-a" href="/salesman-lite/settings?section=premium">{t.basicReportCta}</a>
+        </div>
+      ) : quoteIntro ? (
         <div className="lp-card lp-tile" style={{ border: '1px solid #dc2626' }}>
           <b style={{ fontSize: 20 }}>{i18n.t('liteTaste.liveIntro.title', { lng: lang })}</b>
           <span>{i18n.t('liteTaste.liveIntro.body', { lng: lang })}</span>

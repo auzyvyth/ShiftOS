@@ -8285,6 +8285,13 @@
       "findHead": "Permintaan Find me.",
       "findBody": "Permintaan pembeli juga sampai kepada pelan Lite. Penjual Premium membalas dahulu, dan balasan boleh dihantar {{mins}} minit selepas permintaan disiarkan.",
       "ok": "Faham"
+    },
+    "fullLive": {
+      "left": "{{left}} Live penuh percuma bulan ini masih ada.",
+      "leftSub": "Live anda yang seterusnya membuka Bajet dan Penonton sehingga Live itu tamat. Live yang tamat sebelum {{mins}} minit tidak dikira.",
+      "usedUp": "Live penuh percuma bulan ini telah digunakan.",
+      "usedUpSub": "Kuota baharu bermula pada {{date}}. Premium membuka Bajet dan Penonton pada setiap Live.",
+      "cta": "Cuba Premium"
     }
   },
   "installCard": {

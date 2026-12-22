@@ -8304,6 +8304,13 @@
       "findHead": "Find me requests.",
       "findBody": "Buyers' requests reach you too. Premium sellers reply first; you can reply {{mins}} minutes after a request is posted.",
       "ok": "Got it"
+    },
+    "fullLive": {
+      "left": "{{left}} free full Live left this month.",
+      "leftSub": "Your next Live opens Budget and Viewer until that Live ends. A Live that ends before {{mins}} minutes does not count.",
+      "usedUp": "This month's free full Live has been used.",
+      "usedUpSub": "A new one starts on {{date}}. Premium opens Budget and Viewer on every Live.",
+      "cta": "Try Premium"
     }
   },
   "installCard": {
