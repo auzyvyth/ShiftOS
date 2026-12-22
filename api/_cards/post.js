@@ -114,7 +114,7 @@ export async function composePostPhoto(photo, car, { cover, story = false, lang 
 }
 
 async function getCar(slug) {
-  const cols = 'slug,images,year,brand,model,variant,selling_price,mileage,state,city,transmission,condition,colour,engine_cc,features,hide_price,salesman_slug,previous_owners,warranty_months,is_recon';
+  const cols = 'slug,images,year,brand,model,variant,selling_price,mileage,state,city,transmission,condition,colour,engine_cc,features,hide_price,salesman_slug,dealer_id,previous_owners,warranty_months,is_recon';
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/public_car_listings?slug=eq.${encodeURIComponent(slug)}&status=eq.available&is_model_card=eq.false&select=${cols}&limit=1`,
       { headers: sbHeaders, signal: AbortSignal.timeout(5000) });
@@ -172,6 +172,26 @@ async function getSeller(slug) {
   }
 }
 
+// Whose page is this car on?  car row -> page slug -> getSeller() above (name + page link).
+//   salesman_slug : set only when a car is put on a salesman's page by someone else.
+//   dealer_id     : a seller's OWN car has no salesman_slug; the owner of the row is the seller, so
+//                   their slug comes from the public RPC get_salesman_by_id. Without this step every
+//                   seller's own post was signed "Drevo / drevo.my".
+export async function sellerSlugOf(car) {
+  if (car.salesman_slug) return car.salesman_slug;
+  if (!car.dealer_id) return null;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_salesman_by_id`, {
+      method: 'POST', headers: { ...sbHeaders, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: car.dealer_id }), signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return (Array.isArray(data) ? data[0] : data)?.slug || null;
+  } catch {
+    return null;
+  }
+}
+
 // Words for the white designs, from the car row only.
 export function viewOf(car, seller) {
   const cond = { used: 'Terpakai', recon: 'Recond', new: 'Baru' }[String(car.condition || '').toLowerCase()] || '';
@@ -194,7 +214,7 @@ export function viewOf(car, seller) {
 async function designPhoto(car, q) {
   const d = String(q.d);
   const urls = Array.isArray(car.images) ? car.images : [];
-  const seller = await getSeller(car.salesman_slug);
+  const seller = await getSeller(await sellerSlugOf(car));
   if (POSTER_STYLES.includes(d)) {
     const bufs = await Promise.all(urls.filter(Boolean).slice(0, 5).map(getImage));
     const imgs = bufs.filter(Boolean).map((b) => `data:image/jpeg;base64,${b.toString('base64')}`);
