@@ -918,12 +918,30 @@ export default function SalesmanProfilePage() {
     try { return localStorage.getItem('xd_live_alerts_day') !== todayMy(); } catch { return true; }
   };
   const startPresenting = () => { setAlertsGate(false); setLiveBlock(null); setPresenting(true); };
-  // LITE-FULL-LIVE (owner, 2026-12-22): a Lite seller looking at their own page reads, beside the Live button and
-  // never on the stage, how many free full Lives (Budget + Viewer) are left this month. The DB decides
-  // (my_plan_allowances, migration 20261227b; src/utils/liteFullLive.js). Read again when the presenter closes,
-  // so "1 left" turns into "used" after the Live. Null (hidden) for Premium, dealers and before the migration.
+  // LITE-FULL-LIVE (owner, 2026-12-22; v2 after testing: "always ask first"): a Lite seller looking at their own
+  // page reads, under the WhatsApp button and never on the stage, how many free full Lives (Budget + Viewer) are
+  // left this month (it sat over the profile photo before, cut off). Before a Live opens, `goLive` asks them whether
+  // to use it (FullLiveAsk below); a yes reaches the presenter as `fullLiveChosen`, which marks that Live full
+  // (claim_full_live). The DB decides everything (my_plan_allowances, migration 20261227d; src/utils/liteFullLive.js).
+  // Read again when the presenter closes. Null (hidden) for Premium, dealers and before the migration.
   const { allowance: ownerAllowance, reload: reloadOwnerAllowance } = usePlanAllowances(isOwner && !!profile?.page_basic);
   const fullLive = liteFullLiveState(ownerAllowance);
+  const [fullAsk, setFullAsk] = useState(null);     // the question before a Lite Live: liteFullLiveState, or null
+  const [fullChosen, setFullChosen] = useState(false); // the seller's answer, passed to the presenter
+  // Every way into Live comes through here (the Live chip, ?live=1 from the dashboard, after the alerts step).
+  // A fresh read, so a Live just ended or a rejoin is counted right. Never blocks the Live if the read fails.
+  const goLive = async () => {
+    setFullChosen(false);
+    if (isOwner && profile?.page_basic) {
+      try {
+        const { data } = await supabase.rpc('my_plan_allowances');
+        const st = liteFullLiveState(data);
+        if (st?.offer) { setAlertsGate(false); setFullAsk(st); return; }
+      } catch { /* go Live as usual */ }
+    }
+    startPresenting();
+  };
+  const answerFullAsk = (yes) => { setFullAsk(null); setFullChosen(yes); startPresenting(); };
   const wasPresenting = useRef(false);
   useEffect(() => {
     if (wasPresenting.current && !presenting) reloadOwnerAllowance();
@@ -934,11 +952,11 @@ export default function SalesmanProfilePage() {
       if (alertsNeeded()) {
         try { localStorage.setItem('xd_live_alerts_day', todayMy()); } catch { /* private mode */ }
         await loadChunk('LeadAlertsStep');
-        if (!C.LeadAlertsStep) { startPresenting(); return; } // the ask could not download: never block the live
+        if (!C.LeadAlertsStep) { goLive(); return; } // the ask could not download: never block the live
         setAlertsGate(true);
         return;
       }
-      startPresenting();
+      goLive();
       return;
     }
     // The owner can read their own rows (RLS), so we can say WHY it is empty.
@@ -1272,16 +1290,6 @@ export default function SalesmanProfilePage() {
             <button onClick={openLive} style={ownerChip}>
               <Radio size={12} /> {t('ap.livePres')}
             </button>
-          )}
-          {isOwner && fullLive && !liveBlock && (
-            // White box, colour on the border only, square-ish corners (no pill, no badge, no tint).
-            <span role="status" style={{ display: 'block', maxWidth: 300, background: '#fff', color: '#111827', border: `1px solid ${fullLive.left > 0 ? '#d1d5db' : '#dc2626'}`, borderRadius: 6, padding: '6px 9px', fontSize: 11, lineHeight: 1.45, textAlign: 'left' }}>
-              <b>{fullLive.left > 0 ? t('liteTaste.fullLive.left', { left: fullLive.left, limit: fullLive.limit }) : t('liteTaste.fullLive.usedUp')}</b>{' '}
-              {fullLive.left > 0
-                ? t('liteTaste.fullLive.leftSub', { mins: fullLive.graceMin })
-                : t('liteTaste.fullLive.usedUpSub', { date: fullLive.resetsAt ? new Date(fullLive.resetsAt).toLocaleDateString(i18n.language?.startsWith('ms') ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'long' }) : '' })}{' '}
-              {fullLive.left === 0 && <Link to="/salesman-lite/settings?section=premium" style={{ color: '#b91c1c', fontWeight: 700 }}>{t('liteTaste.fullLive.cta')}</Link>}
-            </span>
           )}
           {isOwner && liveBlock && (
             <span role="status" style={{ ...ownerChip, cursor: 'default', whiteSpace: 'normal', maxWidth: 300, lineHeight: 1.4 }}>
@@ -2158,6 +2166,18 @@ export default function SalesmanProfilePage() {
                   </div>
                 )}
 
+                {/* LITE-FULL-LIVE: the owner's own line (never a buyer's), in the page's flow so it never covers
+                    the photo. White, colour on the border only, no pill. */}
+                {isOwner && fullLive && (
+                  <div role="status" style={{ background: '#fff', color: '#4b5563', border: `1px solid ${fullLive.left > 0 ? '#d1d5db' : '#dc2626'}`, borderRadius: 10, padding: '10px 12px', fontSize: 13, lineHeight: 1.5, margin: '12px 0 0' }}>
+                    <b style={{ color: '#111827' }}>{fullLive.left > 0 ? t('liteTaste.fullLive.left', { left: fullLive.left, limit: fullLive.limit }) : t('liteTaste.fullLive.usedUp')}</b>{' '}
+                    {fullLive.left > 0
+                      ? t('liteTaste.fullLive.leftSub', { mins: fullLive.graceMin })
+                      : t('liteTaste.fullLive.usedUpSub', { date: fullLive.resetsAt ? new Date(fullLive.resetsAt).toLocaleDateString(i18n.language?.startsWith('ms') ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'long' }) : '' })}{' '}
+                    {fullLive.left === 0 && <Link to="/salesman-lite/settings?section=premium" style={{ color: '#b91c1c', fontWeight: 700 }}>{t('liteTaste.fullLive.cta')}</Link>}
+                  </div>
+                )}
+
                 {/* Premium: a 2-line taste here, the whole story under "About me"
                     below the cars (owner: cars first, then who you are). */}
                 {pro && (profile.bio || aboutFacts(about, lang).length > 0 || about?.my_promise) && (
@@ -2269,9 +2289,28 @@ export default function SalesmanProfilePage() {
           userId={viewerId}
           eyebrow={t('ap.alerts.eyebrow')}
           intro={t('ap.alerts.intro')}
-          onDone={startPresenting}
+          onDone={goLive}
           onCancel={() => setAlertsGate(false)}
         />
+      )}
+
+      {/* LITE-FULL-LIVE v2: asked on the seller's own page, before the stage opens (viewers never see it). */}
+      {fullAsk && (
+        <div role="dialog" aria-modal="true" aria-labelledby="ap-fl-h" onClick={(e) => { if (e.target === e.currentTarget) setFullAsk(null); }}
+          style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(15,17,21,.45)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 16 }}>
+          <div style={{ width: '100%', maxWidth: 420, background: '#fff', border: '1px solid #dc2626', borderRadius: 14, padding: 18, display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 'env(safe-area-inset-bottom)' }}>
+            <h2 id="ap-fl-h" style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#111827' }}>{t('liteTaste.fullLive.askTitle')}</h2>
+            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: '#4b5563' }}>{t('liteTaste.fullLive.askBody', { limit: fullAsk.limit, mins: fullAsk.graceMin })}</p>
+            <button type="button" onClick={() => answerFullAsk(true)}
+              style={{ height: 46, borderRadius: 10, border: 'none', background: '#dc2626', color: '#fff', fontSize: 15, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' }}>
+              {t('liteTaste.fullLive.askYes')}
+            </button>
+            <button type="button" onClick={() => answerFullAsk(false)}
+              style={{ height: 46, borderRadius: 10, border: '1px solid #d1d5db', background: '#fff', color: '#111827', fontSize: 15, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' }}>
+              {t('liteTaste.fullLive.askNo')}
+            </button>
+          </div>
+        </div>
       )}
 
       {presenting && (
@@ -2283,6 +2322,8 @@ export default function SalesmanProfilePage() {
             // Lite page = Lite seller = the basic presenter (LIVE-BASIC). page_basic
             // comes from salesman_has_full_page, so trials and dealer-linked reps get it all.
             basic={!!profile?.page_basic}
+            // LITE-FULL-LIVE v2: the seller said yes to this month's free full Live (FullLiveAsk).
+            fullLiveChosen={fullChosen}
             // IDEA-32: only a standalone seller can invite (claim_referral).
             canInvite={!profile?.dealer_id}
             // IDEA-62: the report's "Make its loan poster" opens the seller's own panel.

@@ -8314,10 +8314,14 @@
     },
     "fullLive": {
       "left": "{{left}} free full Live left this month.",
-      "leftSub": "Your next Live opens Budget and Viewer until that Live ends. A Live that ends before {{mins}} minutes does not count.",
+      "leftSub": "You'll be asked before a Live starts whether to use it. A full Live that ends before {{mins}} minutes does not count.",
       "usedUp": "This month's free full Live has been used.",
       "usedUpSub": "A new one starts on {{date}}. Premium opens Budget and Viewer on every Live.",
-      "cta": "Try Premium"
+      "cta": "Try Premium",
+      "askTitle": "Use this month's free full Live?",
+      "askBody": "Budget and Viewer stay open until this Live ends. Lite gets {{limit}} full Live a month. If this Live ends before {{mins}} minutes, it does not count.",
+      "askYes": "Use full Live",
+      "askNo": "Normal Live"
     }
   },
   "installCard": {

@@ -6,9 +6,12 @@
 //
 // Reads the allowance object from usePlanAllowances (src/hooks/usePlanAllowances.js).
 // Used by: src/components/live/LivePresenter.jsx (unlocks Budget for that Live, report line),
-//          src/pages/SalesmanProfilePage.jsx (the seller-only line beside the Live button).
+//          src/pages/SalesmanProfilePage.jsx (the question before the Live, the seller-only line under WhatsApp).
 //
-// Before the migration runs the keys are missing: liteFullLiveState returns null and nothing new shows.
+// v2 (owner, 2026-12-22 after testing: "always ask first ... under 5 minutes keep it usable"): the seller is
+// asked on their page before the Live (full_live_offer), and only a Live they said yes to counts (migration
+// 20261227d, claim_full_live). Without the full_live_offer key (the older 20261227b function, or none) this file
+// returns null, so nothing full is offered or opened.
 
 // null = not a Lite seller, or the DB does not know the full Live yet (hide everything new).
 // Otherwise { limit, used, left, now, graceMin, resetsAt }:
@@ -17,6 +20,7 @@
 export function liteFullLiveState(allowance) {
   if (!allowance || allowance.premium) return null;
   if (allowance.full_live_limit == null || typeof allowance.full_live_now !== 'boolean') return null;
+  if (typeof allowance.full_live_offer !== 'boolean') return null; // v2 keys only (20261227d)
   const limit = Number(allowance.full_live_limit) || 0;
   if (limit <= 0) return null;
   return {
@@ -24,11 +28,12 @@ export function liteFullLiveState(allowance) {
     used: Number(allowance.full_lives_used) || 0,
     left: Math.max(0, Number(allowance.full_lives_left) || 0),
     now: allowance.full_live_now === true,
+    offer: allowance.full_live_offer === true, // ask before the next Live
     graceMin: Number(allowance.full_live_grace_min) || 0,
     resetsAt: allowance.resets_at || null,
   };
 }
 
-// Should this presenter open with Budget unlocked? Only a Lite seller on their own page (the caller checks that)
-// whose allowance says this Live is the month's full one.
+// Is the running (or just ended) Live already marked full? Then a refresh or rejoin opens Budget with no question.
+// Only a Lite seller on their own page (the caller checks that).
 export const opensFullLive = (allowance) => liteFullLiveState(allowance)?.now === true;

@@ -149,7 +149,7 @@ App side: `sellerBrands()` in `src/utils/newCars.js`, `src/hooks/useSellerBrands
 
 | Table | Status | What it is for |
 |---|---|---|
-| `live_sessions` | Active | Each time a seller goes live with their mini page. Also decides Lite's free full Live (LITE-FULL-LIVE, `20261227b`): `my_plan_allowances()` counts this month's rows (Malaysia time) that are open, ended under 10 minutes ago, or lasted at least `lite_full_live_grace()`; the first `lite_full_live_monthly_limit()` of them are full. No new column or table. |
+| `live_sessions` | Active | Each time a seller goes live with their mini page. Column `full_live` (LITE-FULL-LIVE, `20261227d`): the Lite seller said yes to this month's free full Live on this Live (`claim_full_live()`). `my_plan_allowances()` counts this month's (Malaysia time) rows marked full that are running, ended under 10 minutes ago, or lasted at least `lite_full_live_grace()` (5 min), against `lite_full_live_monthly_limit()` (1). |
 | `seller_live_state` | Active | Who is live right now and with which car (rows come and go; empty when nobody is live). Check it before a migration. |
 | `loan_poster_uses` | Active | Monthly use count of the loan poster per seller. |
 | `agent_handover_photos` | Active | A seller's "happy customer" photos, with the buyer's consent stamp. |
