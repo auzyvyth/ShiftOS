@@ -10,6 +10,8 @@
 // every text. Nothing is sent until they press Siar and then confirm.
 // TikTok: the seller picks who can see it, comments, and ticks the consent box for EVERY post
 // (TikTok's rule), so TikTok is never automatic.
+// Facebook and Instagram: a normal post, a Story, or both (owner, 2026-12-22). A Story shows the
+// tall cover photo only (no caption, no link), so its text box is hidden when only Story is on.
 //
 // Look: premiumDark tokens, no tint, no pill, no badge (a picked choice has a red border).
 // Portalled to document.body with the page scroll locked and Back wired.
@@ -25,6 +27,7 @@ import { callSeller, explainSeller } from './sellerZernioApi';
 
 const font = 'var(--xd-font-body, Outfit, system-ui, sans-serif)';
 const NO_LINK = ['instagram', 'tiktok'];
+const STORY_OK = ['facebook', 'instagram'];
 const isDone = (s) => ['published', 'failed', 'error', 'removed', 'cancelled'].includes(String(s || '').toLowerCase());
 
 export default function SellerPostSheet({ car, seller, access, onClose }) {
@@ -44,6 +47,9 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
   })), [networks, car, seller?.slug, lang]);
 
   const [picked, setPicked] = useState(() => Object.fromEntries(networks.map((n) => [n.platform, true])));
+  const [fmt, setFmt] = useState(() => Object.fromEntries(networks.map((n) => [n.platform, { feed: true, story: false }])));
+  const feedOn = (pf) => !STORY_OK.includes(pf) || !!fmt[pf]?.feed;
+  const storyOn = (pf) => STORY_OK.includes(pf) && !!fmt[pf]?.story;
   const [texts, setTexts] = useState(() => Object.fromEntries(networks.map((n) => [n.platform, built[n.platform].text])));
   const [ttTitle, setTtTitle] = useState(() => built.tiktok?.title || '');
   const [tt, setTt] = useState({ privacy: '', comment: null, consent: false });
@@ -65,10 +71,11 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
   const photoCount = Math.min(8, Array.isArray(car.images) ? car.images.length : 0);
   const ttOn = chosen.some((n) => n.platform === 'tiktok');
   const igOn = chosen.some((n) => n.platform === 'instagram');
-  const missing = !chosen.length ? t('sellerSocial.sheet.pickOne')
-    : (ttOn || igOn) && photoCount === 0 ? t('sellerSocial.sheet.needsPhoto')
-      : chosen.some((n) => !validateText(n.platform, texts[n.platform], n.platform === 'tiktok' ? { title: ttTitle } : {}).ok) ? t('sellerSocial.err.text_rejected')
-        : chosen.some((n) => !NO_LINK.includes(n.platform) && !texts[n.platform].includes(`/showroom/${encodeURIComponent(car.slug)}`)) ? t('sellerSocial.err.link_missing')
+  const storyAny = chosen.some((n) => storyOn(n.platform));
+  const missing = !chosen.length || chosen.some((n) => !feedOn(n.platform) && !storyOn(n.platform)) ? t('sellerSocial.sheet.pickOne')
+    : (ttOn || igOn || storyAny) && photoCount === 0 ? t('sellerSocial.sheet.needsPhoto')
+      : chosen.some((n) => feedOn(n.platform) && !validateText(n.platform, texts[n.platform], n.platform === 'tiktok' ? { title: ttTitle } : {}).ok) ? t('sellerSocial.err.text_rejected')
+        : chosen.some((n) => feedOn(n.platform) && !NO_LINK.includes(n.platform) && !texts[n.platform].includes(`/showroom/${encodeURIComponent(car.slug)}`)) ? t('sellerSocial.err.link_missing')
           : !ttOn ? ''
             : ttOpts === undefined ? t('sellerSocial.sheet.ttLoading')
               : !ttOpts ? t('sellerSocial.err.tiktok_options_failed')
@@ -81,7 +88,7 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
     setError(''); setPhase('sending');
     const items = chosen.map((n) => (n.platform === 'tiktok'
       ? { platform: 'tiktok', text: texts.tiktok, title: ttTitle, privacy: tt.privacy, allow_comment: tt.comment === true, consent: tt.consent }
-      : { platform: n.platform, text: texts[n.platform] }));
+      : { platform: n.platform, text: feedOn(n.platform) ? texts[n.platform] : '', formats: [feedOn(n.platform) && 'feed', storyOn(n.platform) && 'story'].filter(Boolean) }));
     const { data, err } = await callSeller({ action: 'publish', listing_id: car.id, items });
     if (err) { setError(explainSeller(t, err)); setPhase('edit'); return; }
     tries.current = 0;
@@ -132,10 +139,10 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
           {phase === 'result' ? (
             <div>
               <p style={{ margin: '6px 0 12px', fontSize: 13.5, color: P.text }}>{t('sellerSocial.sheet.sent')}</p>
-              {(result.platforms || []).map((p) => {
+              {(result.platforms || []).map((p, i) => {
                 const s = String(p.status || '').toLowerCase();
                 return (
-                  <div key={p.platform} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', borderTop: `1px solid ${P.line}` }}>
+                  <div key={`${p.platform}-${i}`} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 0', borderTop: `1px solid ${P.line}` }}>
                     <span style={{ flex: 1, fontSize: 13.5, fontWeight: 600 }}>{t(`sellerSocial.net.${p.platform}`, { defaultValue: p.platform })}</span>
                     <span style={{ fontSize: 12.5, color: s === 'published' ? P.up : ['failed', 'error'].includes(s) ? P.accentText : P.textSec }}>
                       {t(`sellerSocial.postState.${s}`, { defaultValue: s })}
@@ -159,7 +166,20 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
                   <span style={{ fontSize: 14, fontWeight: 600 }}>{t(`sellerSocial.net.${pf}`)}</span>
                   <span style={{ fontSize: 12, color: P.textMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.name}</span>
                 </label>
-                {on && (
+                {on && STORY_OK.includes(pf) && (
+                  <div style={{ display: 'flex', gap: 6, marginTop: 10, flexWrap: 'wrap' }}>
+                    {['feed', 'story'].map((f) => (
+                      <button key={f} type="button" disabled={phase !== 'edit'} aria-pressed={!!fmt[pf]?.[f]}
+                        onClick={() => setFmt((x) => ({ ...x, [pf]: { ...x[pf], [f]: !x[pf]?.[f] } }))} style={choice(!!fmt[pf]?.[f])}>
+                        {t(`sellerSocial.format.${f}`)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {on && storyOn(pf) && (
+                  <p style={{ ...label, margin: '8px 0 0' }}>{t('sellerSocial.format.storyNote')}</p>
+                )}
+                {on && feedOn(pf) && (
                   <div style={{ marginTop: 10 }}>
                     <p style={label}>{t(`sellerSocial.sheet.note.${pf}`)}</p>
                     {pf === 'tiktok' && (
@@ -210,7 +230,11 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
           ) : phase === 'confirm' || phase === 'sending' ? (
             <>
               <p style={{ margin: 0, flexBasis: '100%', fontSize: 12.5, color: P.textSec }}>
-                {t('sellerSocial.sheet.confirm', { list: chosen.map((n) => t(`sellerSocial.net.${n.platform}`)).join(', ') })}
+                {t('sellerSocial.sheet.confirm', { list: chosen.map((n) => {
+                  const name = t(`sellerSocial.net.${n.platform}`);
+                  if (!STORY_OK.includes(n.platform)) return name;
+                  return [feedOn(n.platform) && name, storyOn(n.platform) && `${name} ${t('sellerSocial.format.story')}`].filter(Boolean).join(', ');
+                }).join(', ') })}
               </p>
               <button type="button" className="lk-red" onClick={send} disabled={phase === 'sending'} style={{ ...red, opacity: phase === 'sending' ? 0.6 : 1 }}>
                 {phase === 'sending' ? t('sellerSocial.sheet.sending') : t('sellerSocial.sheet.postNow')}

@@ -8421,7 +8421,60 @@
       "publish_unconfirmed": "Zernio tidak mengesahkan siaran. Semak Tetapan > Media sosial sebelum mencuba lagi.",
       "post_not_found": "Siaran itu tidak dijumpai, atau sudah lebih 30 hari.",
       "not_published": "Siaran itu tidak aktif di Facebook, jadi tiada apa-apa untuk diturunkan.",
-      "zernio_failed": "Perkhidmatan siaran menolak. Cuba sebentar lagi."
+      "zernio_failed": "Perkhidmatan siaran menolak. Cuba sebentar lagi.",
+      "account_limit": "Pelan ini meliputi {{limit}} akaun media sosial. Putuskan satu akaun, atau minta kami tambah akaun (RM20 sebulan)."
+    },
+    "auto": {
+      "title": "Siar automatik",
+      "on": "Hidup: kereta baru dan penurunan harga disiarkan ke Halaman Facebook dan Instagram.",
+      "off": "Tutup: tiada siaran kecuali disiarkan sendiri.",
+      "turnOn": "Hidupkan",
+      "turnOff": "Matikan",
+      "intro": "Apabila kereta mula aktif, atau harganya diturunkan, Drevo menyiarkannya secara automatik. Apabila kereta terjual, siaran Facebook kereta itu diturunkan.",
+      "where": "Siar ke",
+      "notConnected": "Belum disambung",
+      "tiktokAlert": "Makluman sahaja, siar sendiri",
+      "when": "Siar apabila",
+      "ruleNew": "Kereta mula aktif",
+      "rulePrice": "Harga kereta diturunkan",
+      "limits": "Sehingga 10 siaran sehari. Setiap kereta disiarkan ke setiap platform sekali sehari. TikTok meminta kelulusan untuk setiap siaran, jadi untuk TikTok makluman dihantar dan siaran dibuat dengan satu ketikan.",
+      "saved": "Disimpan.",
+      "saveFailed": "Tidak dapat disimpan. Cuba sekali lagi.",
+      "lately": "Terkini",
+      "kind": {
+        "new": "Kereta baru",
+        "price": "Penurunan harga",
+        "sold": "Terjual, siaran Facebook diturunkan"
+      },
+      "status": {
+        "queued": "Menunggu",
+        "sent": "Selesai",
+        "failed": "Gagal",
+        "skipped": "Dilangkau"
+      },
+      "why": {
+        "autopost_off": "siar automatik ditutup",
+        "not_allowed": "tiada dalam pelan ini",
+        "car_not_live": "kereta tidak aktif",
+        "needs_reconnect": "log masuk terputus",
+        "no_account": "tiada akaun dipilih",
+        "nothing_to_take_down": "tiada di Facebook",
+        "car_not_found": "kereta telah dibuang"
+      }
+    },
+    "pro": {
+      "carTitle": "Dari mana pelawat kereta ini datang",
+      "carEmpty": "Belum ada pelawat. Siarkan kereta ini ke media sosial dan kongsi pautannya.",
+      "views": "pelawat",
+      "carVerdict": "{{name}} membawa {{pct}}% pelawat kereta ini.",
+      "direct": "Lawatan terus",
+      "planLine": "Pro sehingga {{date}}, {{n}} akaun media sosial",
+      "testLine": "Akses ujian, {{n}} akaun media sosial"
+    },
+    "format": {
+      "feed": "Hantaran biasa",
+      "story": "Story",
+      "storyNote": "Story memaparkan satu gambar tegak dengan nama kereta, harga dan \"cari di drevo.my\". Story tidak mempunyai kapsyen atau pautan dan hilang selepas 24 jam."
     }
   }
 }

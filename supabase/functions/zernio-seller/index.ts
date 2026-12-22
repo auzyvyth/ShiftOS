@@ -1,11 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders, isAllowedOrigin } from "../_shared/cors.ts";
-import { validateText, ERROR_TEXT } from "../_shared/postCaption.js";
-import {
-  zernio, sellerProfile, profileAccounts, postPhotoUrl, ownerTag, shape, row,
-  LIVE_STATES, PUBLIC_PHOTO, SITE_URL,
-} from "../_shared/zernio.ts";
+import { zernio, shape, SITE_URL } from "../_shared/zernio.ts";
+import { sendCarPost, PLATFORMS, DAY_LIMIT } from "./publish.ts";
+import { sellerContext, sellerAccess } from "./context.ts";
+import { runSweep } from "./sweep.ts";
 
 // A SELLER'S OWN social accounts (SELLER-SOCIAL step 1, 2026-12-22).
 //
@@ -26,30 +25,28 @@ import {
 //   - api/post-photo.js makes the watermarked photos Zernio downloads.
 //   - Caption rules: _shared/postCaption.js (the same file the sheet uses).
 //
-// Who may use it (step 1, before the Pro plan exists): a superadmin, or a user id listed in the
-// ZERNIO_SELLER_PILOT_IDS secret (comma-separated). Zernio bills per CONNECTED account, so nobody
-// else can connect. Step 3 replaces the list with the paid Pro plan (docs/PRO.md).
+// Who may use it: a seller with Pro paid up (pro_subscriptions, step 3), a superadmin, or a user id
+// in the ZERNIO_SELLER_PILOT_IDS secret (testing). Zernio bills per CONNECTED account, so a seller
+// connects only as many as their plan pays for (context.ts sellerAccess).
 //
 // Actions (POST body `{action, ...}`):
 //   status                          allowed? + this seller's accounts {platform, name, state}
 //   connect {platform, return_to}   returns Zernio's hosted sign-in link (authUrl)
 //   disconnect {platform}           disconnects that account (Zernio stops billing it)
 //   tiktok_options                  the seller's TikTok privacy choices + can it post now
-//   publish {listing_id, items[]}   post one of the seller's own live cars, now
+//   publish {listing_id, items[]}   post one of the seller's own live cars, now; a Facebook /
+//                                   Instagram item may carry formats ["feed","story"] (publish.ts)
 //   recent                          this seller's posts of the last 30 days (max 20)
 //   check {post_id}                 per-network status + link of one of their posts
 //   takedown {post_id}              Facebook only (Zernio cannot remove Instagram / TikTok posts)
+//   sweep                           NOT a seller call: the 15-minute cron (migration 20261228a),
+//                                   Vault cron key only. Posts queued cars (sweep.ts).
+// Files: publish.ts (one post, same rules for hand and queue), context.ts (the seller's Zernio
+// profile, accounts, posts), sweep.ts (the queue run). Reconnect alerts: also zernio-webhook.
 // Limits: 10 live posts per seller per 24h; a car goes to a network once per 24h; at most one
 // account per network (Facebook Page, Instagram, TikTok), so at most 3 per seller.
 
-const PLATFORMS = ["facebook", "instagram", "tiktok"];
-const NO_LINK = ["instagram", "tiktok"];
-const NEEDS_PHOTO = ["instagram", "tiktok"];
 const TAKEDOWN = ["facebook"];
-const MAX_PHOTOS = 8;
-const DAY_LIMIT = 10;
-const RECENT_DAYS = 30;
-const RECENT_MAX = 20;
 // Where the hosted sign-in may send the seller back to: our own pages only (same list as CORS).
 const RETURN_PATH = /^\/[A-Za-z0-9/_-]*$/;
 
@@ -60,12 +57,6 @@ function json(data: unknown, status = 200, origin: string | null = null) {
   });
 }
 
-// A short state word the app shows: connected, reconnect (login dropped), off.
-function accState(a: any) {
-  if (a?.needsReconnection === true || a?.isActive === false || String(a?.status || "") === "disconnected") return "reconnect";
-  return "connected";
-}
-
 serve(async (req) => {
   const origin = req.headers.get("Origin");
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(origin) });
@@ -74,6 +65,18 @@ serve(async (req) => {
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) return json({ error: "unauthorized" }, 401, origin);
+
+    // The cron run (migration 20261228a): no user, the Vault cron key or the service key. Fails closed.
+    const peek = await req.clone().json().catch(() => ({}));
+    if (peek?.action === "sweep") {
+      const svc = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+      let cronKey = "";
+      try { const { data } = await svc.rpc("get_cron_edge_key"); cronKey = String(data || "").trim(); } catch { /* none */ }
+      const accepted = [cronKey, (Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "").trim()].filter((k) => k.length > 0);
+      if (!token || !accepted.includes(token)) return json({ error: "unauthorized" }, 401, origin);
+      return json({ ok: true, ...(await runSweep(svc)) }, 200, origin);
+    }
     const anon = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!);
     const { data: { user }, error: authErr } = await anon.auth.getUser(authHeader.replace("Bearer ", ""));
     if (authErr || !user) return json({ error: "unauthorized" }, 401, origin);
@@ -81,8 +84,8 @@ serve(async (req) => {
     // Read with the service role: a browser can never claim a role or someone else's slug.
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: me } = await admin.from("profiles").select("slug, role, full_name").eq("id", user.id).maybeSingle();
-    const pilot = (Deno.env.get("ZERNIO_SELLER_PILOT_IDS") || "").split(",").map((s) => s.trim()).filter(Boolean);
-    const allowed = !!me && (me.role === "superadmin" || pilot.includes(user.id));
+    const access = await sellerAccess(admin, me, user.id);
+    const allowed = access.allowed;
     const slug: string | null = me?.slug || null;
 
     let body: any = {};
@@ -93,45 +96,10 @@ serve(async (req) => {
     if (action === "status" && !allowed) return json({ allowed: false }, 200, origin);
     if (!allowed) return json({ error: "forbidden" }, 403, origin);
 
-    const tag = await ownerTag(user.id, "drevo-seller:");
-    const profileId = await sellerProfile(user.id, slug || user.id.slice(0, 8), action === "connect");
-
-    // This seller's accounts, one per network (the first active one wins).
-    const myAccounts = async () => {
-      const out: Record<string, { accountId: string; name: string; state: string }> = {};
-      if (!profileId) return out;
-      for (const a of await profileAccounts(profileId)) {
-        if (!PLATFORMS.includes(a.platform)) continue;
-        const cur = out[a.platform];
-        const next = { accountId: String(a._id || a.id), name: String(a.displayName || a.username || a.platform).slice(0, 60), state: accState(a) };
-        if (!cur || (cur.state !== "connected" && next.state === "connected")) out[a.platform] = next;
-      }
-      return out;
-    };
-
-    // This seller's posts of the last 30 days, newest first (found by their tag).
-    const listMine = async () => {
-      if (!profileId) return [];
-      const pages = await Promise.all(PLATFORMS.map((pf) =>
-        zernio("GET", `/posts?limit=100&platform=${pf}&profileId=${encodeURIComponent(profileId)}&fields=content,platforms,status,tags,scheduledFor,createdAt,metadata`)));
-      if (pages.some((p) => !p.ok)) throw new Error("zernio_posts_" + (pages.find((p) => !p.ok)?.status ?? 0));
-      const byId = new Map<string, any>();
-      for (const p of pages) for (const post of p.data?.posts || []) byId.set(String(post._id), post);
-      const since = Date.now() - RECENT_DAYS * 86400000;
-      return [...byId.values()]
-        .filter((p: any) => Array.isArray(p?.tags) && p.tags.includes(tag) && new Date(p.scheduledFor || p.createdAt || 0).getTime() >= since)
-        .map(row)
-        .sort((a: any, b: any) => String(b.when).localeCompare(String(a.when)))
-        .slice(0, RECENT_MAX);
-    };
-    const getMine = async (id: string) => {
-      if (!/^[a-f0-9]{24}$/i.test(id)) return null;
-      const r = await zernio("GET", `/posts/${id}`);
-      const post = r.data?.post;
-      if (!r.ok || !post || !Array.isArray(post.tags) || !post.tags.includes(tag)) return null;
-      if (Date.now() - new Date(post.scheduledFor || post.createdAt || 0).getTime() > RECENT_DAYS * 86400000) return null;
-      return post;
-    };
+    const ctx = await sellerContext(user.id, slug || user.id.slice(0, 8), action === "connect");
+    const { profileId, getMine } = ctx;
+    const myAccounts = ctx.accounts;
+    const listMine = ctx.listMine;
 
     if (action === "status") {
       const acc = await myAccounts();
@@ -139,6 +107,8 @@ serve(async (req) => {
         allowed: true,
         accounts: PLATFORMS.filter((p) => acc[p]).map((p) => ({ platform: p, name: acc[p].name, state: acc[p].state })),
         day_limit: DAY_LIMIT,
+        pro_until: access.pro_until,
+        account_limit: access.accounts,
       }, 200, origin);
     }
 
@@ -156,6 +126,9 @@ serve(async (req) => {
       if (acc[platform]) {
         if (acc[platform].state === "connected") return json({ error: "already_connected", platform }, 409, origin);
         q.set("reconnectAccountId", acc[platform].accountId);
+      } else if (Object.keys(acc).length >= access.accounts) {
+        // Zernio bills each connected account: a new one only within what the plan pays for.
+        return json({ error: "account_limit", limit: access.accounts }, 409, origin);
       }
       // Drevo's name on Zernio's welcome screen before the platform's own sign-in page.
       q.set("welcome", "true");
@@ -208,113 +181,11 @@ serve(async (req) => {
 
     if (action === "publish") {
       const items = Array.isArray(body.items) ? body.items : [];
-      if (!items.length || items.length > PLATFORMS.length) return json({ error: "bad_items" }, 400, origin);
-      const seen = new Set<string>();
-      for (const it of items) {
-        if (!PLATFORMS.includes(it?.platform) || seen.has(it.platform)) return json({ error: "bad_platform" }, 400, origin);
-        seen.add(it.platform);
-        const v = validateText(it.platform, it.text, it.platform === "tiktok" ? { title: it.title } : {});
-        if (!v.ok) return json({ error: "text_rejected", platform: it.platform, errors: v.errors, message: v.errors.map((e: string) => (ERROR_TEXT as any)[e] || e).join(" ") }, 422, origin);
-      }
-
-      // The car must be the caller's OWN and live right now. Never trust the client's copy.
       const { data: car } = await admin.from("car_listings")
-        .select("id, slug, status, dealer_id, images, new_car_model_id")
+        .select("id, slug, status, dealer_id, images, year, brand, model")
         .eq("id", String(body.listing_id || "")).maybeSingle();
-      if (!car || car.dealer_id !== user.id) return json({ error: "car_not_found" }, 404, origin);
-      if (car.status !== "available") return json({ error: "car_not_live" }, 409, origin);
-
-      const picked = (Array.isArray(car.images) ? car.images : [])
-        .map((u: unknown, i: number) => ({ u, i }))
-        .filter((x: any) => typeof x.u === "string" && PUBLIC_PHOTO.test(x.u))
-        .slice(0, MAX_PHOTOS);
-      const photos = picked.map((x: any, n: number) => postPhotoUrl(car.slug, x.i, x.u, n === 0));
-      if (photos.length) {
-        let good = false;
-        try {
-          const probe = await fetch(photos[0], { signal: AbortSignal.timeout(20000) });
-          good = probe.ok && (probe.headers.get("content-type") || "").includes("image/jpeg");
-          await probe.body?.cancel();
-        } catch { /* fall through */ }
-        if (!good) return json({ error: "photo_failed" }, 502, origin);
-      }
-
-      const acc = await myAccounts();
-      for (const it of items) {
-        if (!acc[it.platform]) return json({ error: "not_connected", platform: it.platform }, 409, origin);
-        if (acc[it.platform].state !== "connected") return json({ error: "needs_reconnect", platform: it.platform }, 409, origin);
-        if (NEEDS_PHOTO.includes(it.platform) && !photos.length) return json({ error: "needs_photo", platform: it.platform }, 409, origin);
-      }
-
-      // TikTok: the seller must choose privacy and comments and confirm consent for EVERY post
-      // (TikTok's rule). Their account's own options decide what is allowed; checked here.
-      const tt = items.find((it: any) => it.platform === "tiktok");
-      let tiktokSettings: Record<string, unknown> | undefined;
-      if (tt) {
-        const info = await zernio("GET", `/accounts/${acc.tiktok.accountId}/tiktok/creator-info?mediaType=photo`);
-        if (!info.ok) return json({ error: "tiktok_options_failed", status: info.status }, 502, origin);
-        const levels: string[] = (info.data?.privacyLevels || []).map((l: any) => l.value);
-        if (info.data?.creator?.canPostMore === false) return json({ error: "tiktok_cannot_post" }, 409, origin);
-        if (tt.consent !== true) return json({ error: "tiktok_consent" }, 422, origin);
-        if (!levels.includes(String(tt.privacy))) return json({ error: "tiktok_privacy" }, 422, origin);
-        tiktokSettings = {
-          mediaType: "photo",
-          description: String(tt.text),
-          privacyLevel: String(tt.privacy),
-          allowComment: tt.allow_comment === true,
-          commercialContentType: "none",
-          autoAddMusic: true,
-          photoCoverIndex: 0,
-          contentPreviewConfirmed: true,
-          expressConsentGiven: true,
-        };
-      }
-
-      // Facebook must carry THIS car's link; no link anywhere may leave drevo.my.
-      for (const it of items) {
-        if (!NO_LINK.includes(it.platform) && !String(it.text).includes(`${SITE_URL}/showroom/${encodeURIComponent(car.slug)}`)) {
-          return json({ error: "link_missing", platform: it.platform }, 422, origin);
-        }
-        const urls = (String(it.text) + " " + String(it.title || "")).match(/https?:\/\/\S+/g) || [];
-        if (urls.some((u) => !u.startsWith(SITE_URL + "/"))) return json({ error: "foreign_link", platform: it.platform }, 422, origin);
-      }
-
-      const mine = await listMine();
-      const dayAgo = Date.now() - 86400000;
-      const recentLive = mine.filter((p: any) => p.status !== "draft" && new Date(p.when).getTime() >= dayAgo);
-      if (recentLive.length >= DAY_LIMIT) return json({ error: "daily_limit", limit: DAY_LIMIT }, 429, origin);
-      for (const it of items) {
-        const dup = recentLive.find((p: any) => p.slug === car.slug && p.platforms.some((x: any) => x.platform === it.platform && LIVE_STATES.includes(String(x.status).toLowerCase())));
-        if (dup) return json({ error: "already_posted", platform: it.platform }, 409, origin);
-      }
-
-      const lead = items.find((it: any) => it.platform !== "tiktok") || items[0];
-      const payload: Record<string, unknown> = {
-        content: lead.platform === "tiktok" ? lead.title : lead.text,
-        timezone: "Asia/Kuala_Lumpur",
-        tags: [tag],
-        metadata: { slug: car.slug, by: "seller" },
-        platforms: items.map((it: any) => ({ platform: it.platform, accountId: acc[it.platform].accountId, customContent: it.platform === "tiktok" ? String(it.title) : it.text })),
-        ...(tiktokSettings ? { tiktokSettings } : {}),
-        mediaItems: photos.map((url: string) => ({ type: "image", url })),
-        publishNow: true,
-      };
-      // Zernio can hold this call open past 25s; a timeout does not mean "not posted", so look it up.
-      let r: { ok: boolean; status: number; data: any };
-      try {
-        r = await zernio("POST", "/posts", payload, 70000);
-      } catch (e) {
-        const name = e instanceof Error ? e.name : "";
-        if (name !== "TimeoutError" && name !== "AbortError") throw e;
-        const found = (await listMine()).find((p: any) => p.slug === car.slug && new Date(p.when).getTime() >= Date.now() - 5 * 60000);
-        if (!found) return json({ error: "publish_unconfirmed" }, 504, origin);
-        return json({ ok: true, post_id: found.post_id, status: found.status, platforms: found.platforms }, 200, origin);
-      }
-      if (!r.ok) {
-        console.error("zernio seller publish failed", r.status, JSON.stringify(r.data).slice(0, 300));
-        return json({ error: "zernio_failed", status: r.status, message: String(r.data?.error || r.data?.message || "").slice(0, 200) }, 502, origin);
-      }
-      return json({ ok: true, ...shape(r.data?.post) }, 200, origin);
+      const res = await sendCarPost(ctx, user.id, car, items, "manual");
+      return json(res.body, res.status, origin);
     }
 
     if (action === "recent") {

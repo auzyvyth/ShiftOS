@@ -77,6 +77,9 @@ export default function CarDetailPopup({
   carDetailImgIdx, carDetailTab, carDetailLbOpen, isMobile,
   setCarDetailImgIdx, setCarDetailTab, setCarDetailLbOpen, setSelectedCar,
   actions = [], theme,
+  // A block the host page adds under the tabs (Salesman Premium: the Pro per-car platform views,
+  // src/components/pro/CarPlatformViews.jsx). Lite and the dealer pass nothing.
+  extra = null,
 }) {
   const mono = theme === "premium";
   const C = mono ? PREMIUM_C : panel;
@@ -359,6 +362,8 @@ export default function CarDetailPopup({
                   )}
                 </div>
               )}
+
+              {extra}
 
               {/* What's Included — dealer add-on services bundled into the sale */}
               {Array.isArray(car.included_services) && car.included_services.length > 0 && (

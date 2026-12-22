@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import ProPaymentRow from "./ProPaymentRow";
 import { platformClient as supabase } from "../../lib/platformClient";
 import { PLAN_CONFIG } from "../../utils/planConfig";
 import CreateSellerModal from "./CreateSellerModal";
@@ -1049,6 +1050,8 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
                 </div>
               );
             })()}
+            {/* Pro (SELLER-SOCIAL step 3): its own payment row, migration 20261228b. */}
+            {accountKind(open) === "solo" && <ProPaymentRow key={open.id} account={open} btn={btn} />}
             {result?.id === open.id && /payment|trial|free month|end date/i.test(result.text) && <ResultNote result={result} />}
 
             {accountKind(open) === "solo" && billing?.id === open.id && billing.payments !== null && (

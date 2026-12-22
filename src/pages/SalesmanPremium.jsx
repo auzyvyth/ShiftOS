@@ -91,6 +91,8 @@ const CarForm = lazyRetry(() => import("../components/CarForm"));
 // SELLER-SOCIAL step 1: the seller's own Facebook Page / Instagram / TikTok (Settings > Media sosial).
 // Shown only when the zernio-seller edge function allows this login (useSellerSocial).
 const SellerSocialSettings = lazyRetry(() => import("../components/autopost/SellerSocialSettings"));
+// SELLER-SOCIAL step 3 (Pro): which platform brought each car's views, in the car pop-up.
+const CarPlatformViews = lazyRetry(() => import("../components/pro/CarPlatformViews"));
 import { useSellerSocial } from "../components/autopost/sellerZernioApi";
 import DealerPendingApproval from "../components/DealerPendingApproval";
 import AvailabilityEditor from "../components/AvailabilityEditor";
@@ -2609,6 +2611,16 @@ export default function SalesmanPremium() {
  case "listing_rejected":
  switchTab("listings");
  setFilterStatus("rejected");
+ break;
+ // SELLER-SOCIAL step 2 (zernio-seller sweep / zernio-webhook): a dropped login or a failed auto-post
+ // opens Settings > Social media; "ready for TikTok" opens the live cars, where ··· has the post sheet.
+ case "social_reconnect":
+ case "social_post_failed":
+ openSettings("socials");
+ break;
+ case "social_tiktok_ready":
+ switchTab("listings");
+ setFilterStatus("available");
  break;
  // BROKER-2: the dealer approved a sale / paid the commission: it lives in Analytics, in the
  // commission card's "Broker commission" row. A buyer from a dealer car on the page lands in Leads.
@@ -6552,7 +6564,7 @@ export default function SalesmanPremium() {
  {nav === "password" && <ChangePasswordCard theme="premium" />}
  {nav === "refer" && !isLinked && <ReferralCard slug={profile?.slug} theme="premium" />}
  {nav === "socials" && !isLinked && socialAccess?.allowed && (
- <React.Suspense fallback={null}><SellerSocialSettings access={socialAccess} reload={reloadSocial} /></React.Suspense>
+ <React.Suspense fallback={null}><SellerSocialSettings access={socialAccess} reload={reloadSocial} userId={profile?.id} /></React.Suspense>
  )}
  {nav === "newcars" && !isLinked && <MyNewModels theme="premium" profile={profile} onProfileChange={(patch) => setProfile((p) => ({ ...p, ...patch }))} onCardsAdded={(cars) => setMyListings((p) => [...cars, ...p])} />}
  {nav === "dealership" && !isLinked && (
@@ -8452,6 +8464,9 @@ export default function SalesmanPremium() {
  setCarDetailImgIdx={setCarDetailImgIdx} setCarDetailTab={setCarDetailTab}
  setCarDetailLbOpen={setCarDetailLbOpen} setSelectedCar={setSelectedCar}
  theme="premium"
+ extra={socialAccess?.allowed && selectedCar ? (
+ <React.Suspense fallback={null}><CarPlatformViews rows={channelMap[selectedCar.id]} /></React.Suspense>
+ ) : null}
  // premiumDark: Edit is the one red fill, the rest are neutral rows (they
  // were blue / grey / green / purple / orange, five accents in one column).
  actions={[

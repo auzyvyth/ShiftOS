@@ -7,7 +7,8 @@
 // Talks to: edge function `zernio-seller` (status, connect, disconnect, recent, takedown) through
 // sellerZernioApi.js. Connect opens Zernio's hosted sign-in, then the platform's own login page;
 // it comes back to /salesman-premium/socials?social=<platform>&connected=... (or &error=...).
-// No database table: Zernio holds the connection, we hold nothing.
+// Zernio holds the connection, we hold nothing. The "Siar automatik" card (AutoPostCard.jsx) reads
+// seller_autopost_settings / seller_social_queue (migration 20261228a).
 //
 // Look: the panel's premiumDark tokens; no tint, no pill, no badge. A state is a coloured WORD.
 import React, { useCallback, useEffect, useState } from 'react';
@@ -15,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { ExternalLink } from 'lucide-react';
 import { premiumDark as P } from '../../theme/tokens';
 import { callSeller, explainSeller, SOCIAL_PLATFORMS } from './sellerZernioApi';
+import AutoPostCard from './AutoPostCard';
 
 const font = 'var(--xd-font-body, Outfit, system-ui, sans-serif)';
 const card = { padding: 18, background: P.card, borderRadius: P.radius.card };
@@ -37,7 +39,7 @@ function readReturn() {
   return out;
 }
 
-export default function SellerSocialSettings({ access, reload }) {
+export default function SellerSocialSettings({ access, reload, userId }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState('');
   const [ask, setAsk] = useState('');        // platform waiting for "Putuskan?" confirm
@@ -93,6 +95,13 @@ export default function SellerSocialSettings({ access, reload }) {
       <div style={card}>
         <p style={{ margin: '0 0 6px', fontSize: 12.5, color: P.textSec, lineHeight: 1.6 }}>{t('sellerSocial.intro')}</p>
         <p style={{ margin: '0 0 14px', fontSize: 11.5, color: P.textMuted, lineHeight: 1.6 }}>{t('sellerSocial.noPassword')}</p>
+        {access?.account_limit > 0 && (
+          <p style={{ margin: '0 0 10px', fontSize: 11.5, color: P.textSec }}>
+            {access.pro_until
+              ? t('sellerSocial.pro.planLine', { date: new Date(access.pro_until).toLocaleDateString(), n: access.account_limit })
+              : t('sellerSocial.pro.testLine', { n: access.account_limit })}
+          </p>
+        )}
         {SOCIAL_PLATFORMS.map((pf, i) => {
           const acc = byPlatform[pf];
           const state = acc?.state;
@@ -125,6 +134,9 @@ export default function SellerSocialSettings({ access, reload }) {
           <p role="status" style={{ margin: '10px 0 0', fontSize: 12.5, lineHeight: 1.5, color: note.tone === 'good' ? P.up : P.accentText }}>{note.text}</p>
         )}
       </div>
+
+      {/* Step 2: posting by itself (renders nothing until migration 20261228a is applied). */}
+      <AutoPostCard userId={userId} accounts={access?.accounts} />
 
       <div style={card}>
         <p style={{ margin: '0 0 4px', fontSize: 13.5, fontWeight: 600, color: P.text }}>{t('sellerSocial.recentTitle')}</p>
