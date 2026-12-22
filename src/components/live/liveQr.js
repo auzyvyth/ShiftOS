@@ -13,12 +13,12 @@
 //   "shared" group once migration 20261227c_live_qr_channel.sql has run; before that it
 //   shows under "unknown".
 //
-// TikTok risk: TikTok's LIVE rules discourage QR codes on screen (CLAUDE.md LIVE-1), so the
-// QR is OFF when a Live starts and the seller switches it on per Live, like the contact box.
-// The owner may make it on by default: that is this one line.
+// TikTok risk: TikTok's LIVE rules discourage QR codes on screen (CLAUDE.md LIVE-1). The owner
+// chose it ON when a Live starts anyway (2026-12-22: "Keep it on"); the seller can still switch it
+// off for one Live with the top-bar QR button. Back to off by default = this one line.
 import { SITE_URL } from '../../config/site.js';
 
-export const LIVE_QR_DEFAULT_ON = false;
+export const LIVE_QR_DEFAULT_ON = true;
 
 // The channel key the QR's link carries. Changing it splits the seller's counts in two.
 export const LIVE_QR_CHANNEL = 'live';
@@ -26,6 +26,10 @@ export const LIVE_QR_CHANNEL = 'live';
 // How long the "scan me" scanner pop-up moves before it settles still (ms). LiveQr.jsx
 // uses the same number in its CSS animation lengths.
 export const LIVE_QR_SETTLE_MS = 4000;
+
+// The pop-up plays again every 2 minutes while the QR is on (owner, 2026-12-22: "make the
+// animation start every 2 minutes"), and also when the seller moves to another car.
+export const LIVE_QR_REPLAY_MS = 2 * 60 * 1000;
 
 // The link inside the QR: the seller's own page, tagged so the visit counts as "Live QR".
 export function liveQrUrl(slug) {

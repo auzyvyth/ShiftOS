@@ -2,19 +2,20 @@
  * LiveQr.jsx: the Live QR on the Live presenter's Cars card (LIVE-QR, owner 2026-12-22), and
  * its "scan me" scanner pop-up (the owner's pick, design 2 of 5).
  * Shown by: LivePresenter.jsx, in the card's head (right of the comment line and contact bar),
- *   only while the seller has the top-bar QR button on (off when a Live starts, LIVE_QR_DEFAULT_ON).
+ *   while the top-bar QR button is on (on when a Live starts, LIVE_QR_DEFAULT_ON; the seller can switch it off).
  * Reads / writes: nothing. The QR is drawn on the phone with the `qrcode` library (the same one
  *   WindowSticker.jsx uses). The link and the counting rules live in liveQr.js.
  * The pop-up: red corners pulse around the QR, a red line sweeps over it, "BIP! / BIP BIP!" flashes,
  *   and a white box with an ink border says "IMBAS SAYA!" (EN: "SCAN ME!"). After about 4 seconds
  *   (LIVE_QR_SETTLE_MS) it settles still: the corners and the box stay, the line and BIP go.
- *   It plays again whenever the card is drawn anew (QR switched on, or the seller moves to another
- *   car: LivePresenter keys the card by car). No motion at all under "reduce motion".
+ *   It plays again every 2 minutes (LIVE_QR_REPLAY_MS) and whenever the card is drawn anew (QR
+ *   switched on, or the seller moves to another car: LivePresenter keys the card by car), which
+ *   restarts the 2 minutes. No motion at all under "reduce motion".
  * Design rules: white fills, colour on borders only, square corners, no pill, no badge.
  */
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { liveQrUrl, LIVE_QR_SETTLE_MS } from './liveQr';
+import { liveQrUrl, LIVE_QR_SETTLE_MS, LIVE_QR_REPLAY_MS } from './liveQr';
 
 // The animation lengths are written out from LIVE_QR_SETTLE_MS, so the CSS and the JS agree.
 const SETTLE_S = LIVE_QR_SETTLE_MS / 1000;
@@ -70,20 +71,29 @@ export default function LiveQr({ slug, scanLabel, alt }) {
       .catch(() => { if (on) setImg(null); });
     return () => { on = false; };
   }, [url]);
+  // Replay: a new key every 2 minutes re-mounts the moving parts, so their CSS animations run
+  // again from the start. The QR image itself is not re-mounted (no flash).
+  const [round, setRound] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setRound((r) => r + 1), LIVE_QR_REPLAY_MS);
+    return () => clearInterval(id);
+  }, []);
   if (!url) return null;
   return (
     <div className="lq">
       <style>{CSS}</style>
       <div className="lq-box">{img && <img src={img} alt={alt} width="360" height="360" />}</div>
-      <span className="lq-c lq-tl" aria-hidden="true" />
-      <span className="lq-c lq-tr" aria-hidden="true" />
-      <span className="lq-c lq-bl" aria-hidden="true" />
-      <span className="lq-c lq-br" aria-hidden="true" />
-      <span className="lq-line" aria-hidden="true" />
-      <div className="lq-say" aria-hidden="true">
-        <span className="lq-bip"><i>BIP!</i><i>BIP BIP!</i></span>
-        <b>{scanLabel}</b>
-      </div>
+      <React.Fragment key={round}>
+        <span className="lq-c lq-tl" aria-hidden="true" />
+        <span className="lq-c lq-tr" aria-hidden="true" />
+        <span className="lq-c lq-bl" aria-hidden="true" />
+        <span className="lq-c lq-br" aria-hidden="true" />
+        <span className="lq-line" aria-hidden="true" />
+        <div className="lq-say" aria-hidden="true">
+          <span className="lq-bip"><i>BIP!</i><i>BIP BIP!</i></span>
+          <b>{scanLabel}</b>
+        </div>
+      </React.Fragment>
     </div>
   );
 }

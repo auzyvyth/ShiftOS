@@ -1,6 +1,6 @@
 // LIVE-QR (owner 2026-12-22): the Live QR's link and its "Live QR" label.
 // Run: npm run test:liveqr
-import { liveQrUrl, LIVE_QR_DEFAULT_ON, LIVE_QR_CHANNEL, LIVE_QR_SETTLE_MS } from '../src/components/live/liveQr.js';
+import { liveQrUrl, LIVE_QR_DEFAULT_ON, LIVE_QR_CHANNEL, LIVE_QR_SETTLE_MS, LIVE_QR_REPLAY_MS } from '../src/components/live/liveQr.js';
 import { channelMeta, ORGANIC_CHANNELS, SHARE_CHANNELS } from '../src/utils/detectChannel.js';
 import { SITE_URL } from '../src/config/site.js';
 
@@ -18,8 +18,11 @@ is('no slug, no QR', liveQrUrl(''), null);
 is('null slug, no QR', liveQrUrl(null), null);
 is('channel key', LIVE_QR_CHANNEL, 'live');
 
-// Off when a Live starts (TikTok risk), until the owner says otherwise. Change this test with the default.
-is('off by default', LIVE_QR_DEFAULT_ON, false);
+// On when a Live starts (owner, 2026-12-22: "Keep it on"). Change this test with the default.
+is('on by default', LIVE_QR_DEFAULT_ON, true);
+// The pop-up plays again every 2 minutes (owner), and the replay never comes before it settles.
+is('replay every 2 min', LIVE_QR_REPLAY_MS, 120000);
+is('replay after settle', LIVE_QR_REPLAY_MS > LIVE_QR_SETTLE_MS, true);
 is('settles after about 4 s', LIVE_QR_SETTLE_MS >= 3000 && LIVE_QR_SETTLE_MS <= 5000, true);
 
 // The dashboard label, and the channel is a seller's link: never organic, never a "share".

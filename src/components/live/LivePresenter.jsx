@@ -41,7 +41,7 @@ import { SITE_URL } from '../../config/site';
 import { runInviteShare } from '../referral/InviteStrip';
 import LiveStudio from './LiveStudio';
 import LiveLookIntro from './LiveLookIntro';
-// LIVE-QR (owner 2026-12-22): a QR to the seller's own page, off when a Live starts.
+// LIVE-QR (owner 2026-12-22): a QR to the seller's own page, on when a Live starts.
 import LiveQr from './LiveQr';
 import { LIVE_QR_DEFAULT_ON, liveQrUrl } from './liveQr';
 import { useProfile, getDealerIdFromProfile } from '../../hooks/useProfile';
@@ -61,8 +61,8 @@ import { quoteFigures, quoteMessage, saveQuoteToken } from '../../utils/quoteMat
 // default and only shows when the seller taps the contact button, for this
 // live only; tapping the box hides it again. Never a URL or app logo. The one
 // QR is the Live QR to the seller's own page (LIVE-QR, owner 2026-12-22,
-// LiveQr.jsx): the owner chose it knowing the risk, so it is off when a Live
-// starts and switched on per Live from the top bar, like contact.
+// LiveQr.jsx): the owner chose it knowing the risk, ON when a Live starts
+// ("Keep it on"); the top-bar QR button hides it for that Live.
 // When it IS on it is loud (owner, 2026-10-17): an accent banner, "Contact
 // me" + the number big, like the posters advisors hold up. Loud, still opt-in.
 // Viewers also reach the seller through the profile bio link, which lands on
@@ -354,7 +354,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     };
   }, [adjustOpen]);
   const [showContact, setShowContact] = useState(false); // off every time: see header
-  // The Live QR (LIVE-QR): off when a Live starts (LIVE_QR_DEFAULT_ON in liveQr.js), switched per Live.
+  // The Live QR (LIVE-QR): on when a Live starts (LIVE_QR_DEFAULT_ON in liveQr.js), the top-bar button hides it.
   // Not on the embedded demo: its page is not a real seller's.
   const [showQr, setShowQr] = useState(LIVE_QR_DEFAULT_ON);
   const qrOk = !embedded && !!liveQrUrl(slug);
