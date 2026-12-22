@@ -323,7 +323,7 @@ Project ID: lemdkdizdlcirhbzqlos
   Key in `ZERNIO_API_KEY`. Text rules live in ONE file, `supabase/functions/_shared/postCaption.js`
   (`npm run test:postcaption`), shared by the sheet and the server. Zernio cannot edit a published post and does
   not check lengths. Posts of the last 30 days are found by a hashed owner tag (no table); limits: 10 live posts
-  per 24h, one post per car per network per 24h. A paid Pro tier is still PARKED (`supabase/parked/pro_tier.sql`, IDEA-34).
+  per 24h, one post per car per network per 24h. The paid Pro tier (IDEA-34) is SELLER-SOCIAL step 3: migration `20261228b_pro_plan.sql`, for recon and used sellers.
   Full plan: `docs/DREVO_ACTION_PLAN.md`.
   **Sellers' OWN accounts (SELLER-SOCIAL, 2026-12-22, step 1 of 3):** edge function `zernio-seller` + Premium Settings > Social media
   + Listings ··· > Post to my socials (`docs/FEATURES.md` row). One Zernio profile per seller (externalId = user id), pilot list

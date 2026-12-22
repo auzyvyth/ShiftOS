@@ -21,7 +21,7 @@ export async function callSeller(body) {
 // The seller's words for a server error code: `sellerSocial.err.<code>` in en.json / ms.json.
 export const explainSeller = (t, e) => {
   if (e?.error === 'text_rejected') return t('sellerSocial.err.text_rejected');
-  return t(`sellerSocial.err.${e?.error}`, { defaultValue: t('sellerSocial.err.generic') });
+  return t(`sellerSocial.err.${e?.error}`, { defaultValue: t('sellerSocial.err.generic'), limit: e?.limit });
 };
 
 // One status read per panel open: { allowed, accounts[{platform,name,state}] } or null while loading.

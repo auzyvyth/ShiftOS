@@ -95,6 +95,13 @@ export default function SellerSocialSettings({ access, reload, userId }) {
       <div style={card}>
         <p style={{ margin: '0 0 6px', fontSize: 12.5, color: P.textSec, lineHeight: 1.6 }}>{t('sellerSocial.intro')}</p>
         <p style={{ margin: '0 0 14px', fontSize: 11.5, color: P.textMuted, lineHeight: 1.6 }}>{t('sellerSocial.noPassword')}</p>
+        {access?.account_limit > 0 && (
+          <p style={{ margin: '0 0 10px', fontSize: 11.5, color: P.textSec }}>
+            {access.pro_until
+              ? t('sellerSocial.pro.planLine', { date: new Date(access.pro_until).toLocaleDateString(), n: access.account_limit })
+              : t('sellerSocial.pro.testLine', { n: access.account_limit })}
+          </p>
+        )}
         {SOCIAL_PLATFORMS.map((pf, i) => {
           const acc = byPlatform[pf];
           const state = acc?.state;

@@ -37,9 +37,19 @@ export const PLAN_CONFIG = {
     // ONE-TIME setup fee (owner, 2026-12-11), then Premium at `price` a month like anyone else.
     doneForYouPrice: 99,
     doneForYouCars: 10,
-    // Pro = auto-post to Facebook / Instagram / TikTok (IDEA-34). PLACEHOLDER price (owner, 2026-11-28): the
-    // card only collects interest on WhatsApp, nothing is charged and nothing posts until it is built.
-    proPrice: 200,
+    // Pro = the plan above Premium for recon and used sellers (IDEA-34, SELLER-SOCIAL, docs/PRO.md):
+    // Premium + posting to the seller's own Facebook / Instagram / TikTok + per-car platform views.
+    // Proposed 2026-12-22 (owner to confirm before /plans goes live): founding RM99/month for the first
+    // 20 Pro sellers, then RM149; 2 social accounts included (Zernio bills per connected account),
+    // RM20/month for each extra one. Paid by WhatsApp and logged by the owner (record_pro_payment).
+    proPrice: 99,
+    proListPrice: 149,
+    proFoundingSpots: 20,
+    proAccountsIncluded: 2,
+    proExtraAccount: 20,
+    // false = /plans shows Pro as "Coming soon" with a WhatsApp interest button (CPA 1999 s.10: never
+    // sell it before it works). Flip to true once zernio-seller, its migrations and the webhook are live.
+    proOpen: false,
     // Free trial length for a new Premium seller (owner, 2026-10-25: was 30).
     // Same number as the DB trigger apply_premium_free_month().
     trialDays: 7,

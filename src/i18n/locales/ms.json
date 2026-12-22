@@ -8421,7 +8421,8 @@
       "publish_unconfirmed": "Zernio tidak mengesahkan siaran. Semak Tetapan > Media sosial sebelum mencuba lagi.",
       "post_not_found": "Siaran itu tidak dijumpai, atau sudah lebih 30 hari.",
       "not_published": "Siaran itu tidak aktif di Facebook, jadi tiada apa-apa untuk diturunkan.",
-      "zernio_failed": "Perkhidmatan siaran menolak. Cuba sebentar lagi."
+      "zernio_failed": "Perkhidmatan siaran menolak. Cuba sebentar lagi.",
+      "account_limit": "Pelan ini meliputi {{limit}} akaun media sosial. Putuskan satu akaun, atau minta kami tambah akaun (RM20 sebulan)."
     },
     "auto": {
       "title": "Siar automatik",
@@ -8460,6 +8461,15 @@
         "nothing_to_take_down": "tiada di Facebook",
         "car_not_found": "kereta telah dibuang"
       }
+    },
+    "pro": {
+      "carTitle": "Dari mana pelawat kereta ini datang",
+      "carEmpty": "Belum ada pelawat. Siarkan kereta ini ke media sosial dan kongsi pautannya.",
+      "views": "pelawat",
+      "carVerdict": "{{name}} membawa {{pct}}% pelawat kereta ini.",
+      "direct": "Lawatan terus",
+      "planLine": "Pro sehingga {{date}}, {{n}} akaun media sosial",
+      "testLine": "Akses ujian, {{n}} akaun media sosial"
     }
   }
 }
