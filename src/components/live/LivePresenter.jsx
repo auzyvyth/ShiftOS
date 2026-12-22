@@ -266,7 +266,7 @@ const fmtPhone = (raw) => {
 // are Premium. The upsell is in Settings and the
 // report, never on the stage (viewers see the stage).
 // LITE-FULL-LIVE (2026-12-22): one Live a month on Lite also gets Budget + Viewer (`liteFull`, `budgetOk` below).
-export default function LivePresenter({ listings, slug, sellerId, sellerName, sellerPhone, onClose, embedded = false, officialNew = false, initialLang, basic = false, canInvite = false, onReorder, panelPath = null }) {
+export default function LivePresenter({ listings, slug, sellerId, sellerName, sellerPhone, onClose, embedded = false, officialNew = false, initialLang, basic = false, canInvite = false, onReorder, panelPath = null, fullLiveChosen = false }) {
   // "Online now" in the console counts this tab as live (src/lib/onlinePresence.js).
   // Not for the embedded demo on the marketing page, which is not a real live.
   useEffect(() => {
@@ -520,15 +520,38 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   const liteMine = basic && !embedded && !!sellerId && me?.id === sellerId && !isPremiumSalesman(me);
   const { allowance: liteAllowance, reload: reloadLiteAllowance } = usePlanAllowances(liteMine);
   const canLiteQuote = liteMine && liteAllowance?.quote_limit != null;
-  // LITE-FULL-LIVE (owner, 2026-12-22): one Live a month on Lite opens the Budget tab (with its Viewer view) for
-  // that whole Live. The DB says whether THIS Live is the month's full one (my_plan_allowances().full_live_now,
-  // migration 20261227b; src/utils/liteFullLive.js reads it). Once yes, it stays yes until the presenter closes,
-  // even if a later reload (after a quote) says the month's one is used: the running Live IS that one.
-  // Nothing about it is written on the stage (viewers see the stage): the seller reads how many are left beside
-  // the Live button on their own page (SalesmanProfilePage.jsx) and on the report after the Live.
+  // LITE-FULL-LIVE (owner, 2026-12-22; v2 after testing: "always ask first ... under 5 minutes keep it usable"):
+  // one Live a month on Lite opens the Budget tab (with its Viewer view) for that whole Live, ONLY when the seller
+  // said yes on their page before the Live (SalesmanProfilePage.jsx asks; prop `fullLiveChosen`). On yes, the
+  // first heartbeat that lands marks this Live full in the DB (claim_full_live, migration 20261227d, in `push`
+  // below) and Budget opens, with a toast and a line in Adjust saying so. A refresh or rejoin within 10 minutes is
+  // the same Live: the DB then says full_live_now and it reopens full without asking. Once on, it stays on until the
+  // presenter closes. A full Live that ends under 5 minutes does not use up the month's one (the DB counts it).
   // Docs, totals, salary guide, car list, colours and Save lead stay Premium.
   const [liteFull, setLiteFull] = useState(false);
-  useEffect(() => { if (liteMine && opensFullLive(liteAllowance)) setLiteFull(true); }, [liteMine, liteAllowance]);
+  const fullWanted = useRef(false);   // the seller said yes; claim at the next heartbeat until it lands
+  // Claim right away: try every 3 seconds (the Live row appears with the first heartbeat, about 0.6 s in) until it
+  // lands, is refused, or 2 minutes pass; the heartbeat in `push` keeps trying after that.
+  useEffect(() => {
+    if (fullWanted.current === 'done' || !liteMine || !fullLiveChosen) return undefined;
+    fullWanted.current = true;
+    let tries = 0;
+    const id = setInterval(async () => {
+      tries += 1;
+      if (fullWanted.current !== true || tries > 40) { clearInterval(id); return; }
+      const { data: r, error } = await supabase.rpc('claim_full_live');
+      if (!error && r === 'ok') { clearInterval(id); fullOn(); }
+      else if (!error && (r === 'used_up' || r === 'not_lite')) { clearInterval(id); fullWanted.current = false; }
+    }, 3000);
+    return () => clearInterval(id);
+  }, [liteMine, fullLiveChosen]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fullOn = () => {
+    if (fullWanted.current === 'done') return;
+    fullWanted.current = 'done';
+    setLiteFull(true);
+    toast.success(t.fullLiveOn, { duration: 5000 });
+  };
+  useEffect(() => { if (liteMine && opensFullLive(liteAllowance)) fullOn(); }, [liteMine, liteAllowance]); // eslint-disable-line react-hooks/exhaustive-deps
   const budgetOk = !basic || liteFull; // Budget + Viewer: Premium, or Lite's full Live
   const [liteQuote, setLiteQuote] = useState(null); // null | entry from leadFromCar()
   const [liteHint, setLiteHint] = useState(false);
@@ -1031,6 +1054,13 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
           liveWarned.current = false;
           const { data } = await supabase.auth.getSession();
           liveToken.current = data?.session?.access_token || null;
+          // LITE-FULL-LIVE v2: the Live row exists now, so mark it full (the seller said yes before the Live).
+          if (fullWanted.current === true) {
+            const { data: r, error: e2 } = await supabase.rpc('claim_full_live');
+            if (!e2 && r === 'ok') fullOn();
+            else if (!e2 && (r === 'used_up' || r === 'not_lite')) fullWanted.current = false;
+            // 'no_live' or an error: try again at the next heartbeat
+          }
         }
       } catch { /* network blip: the next heartbeat retries */ }
     };
@@ -2915,7 +2945,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
               {mode === 'cars' && car && (<>
                 <p className="lp-hint">{t.carRateNote(`#${idx + 1}`, `${fmtRate(rate)}% ${basis === 'flat' ? t.flat : 'EIR'}`)}</p>
               </>)}
-              {basic && <p className="lp-hint lp-basicnote">{t.basicNote}</p>}
+              {basic && liteFull && <p className="lp-hint lp-basicnote" style={{ border: '1px solid #dc2626', borderRadius: 8, padding: '8px 10px', color: '#111827' }}>{t.fullLiveAdjust(Number(liteAllowance?.full_live_grace_min) || 5)}</p>}
+              {basic && !liteFull && <p className="lp-hint lp-basicnote">{t.basicNote}</p>}
             </>)}
 
             {!basic && adjustTab === 'rebates' && (
@@ -3383,7 +3414,8 @@ function LiveReport({ report, onDone, t, slug, basic, fullTaste = false, lang, c
           per screen): they just used Budget and Viewer, so that is the Premium reason that lands. Off the stage. */}
       {basic && fullTaste ? (
         <div className="lp-card lp-tile" style={{ border: '1px solid #dc2626' }}>
-          <span>{t.fullTasteReport}</span>
+          {/* Under the grace (from the DB, 5 min) the month's full Live is not used: say so, so the seller is not misled. */}
+          <span>{Number(report.liveMs) < (Number(allowance?.full_live_grace_min) || 5) * 60000 ? t.fullTasteShort(Number(allowance?.full_live_grace_min) || 5) : t.fullTasteReport}</span>
           <a className="lp-copy lp-copy-a" href="/salesman-lite/settings?section=premium">{t.basicReportCta}</a>
         </div>
       ) : quoteIntro ? (
