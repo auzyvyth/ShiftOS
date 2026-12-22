@@ -159,6 +159,8 @@ App side: `sellerBrands()` in `src/utils/newCars.js`, `src/hooks/useSellerBrands
 | `dealer_story_consents` | Active | The buyer's yes to a story (token is hashed). |
 | `studio_designs` | Idle | Saved designs from the poster/TikTok studio. |
 | `reviews` | Active | Buyer reviews of a seller. |
+| `seller_autopost_settings` | Unused? (migration `20261228a` NOT applied yet) | SELLER-SOCIAL step 2: a seller's "post by itself" switch, networks (facebook, instagram, tiktok = alert only) and events (new car, price drop). Seller reads own row; written only by `set_seller_autopost()`. |
+| `seller_social_queue` | Unused? (migration `20261228a` NOT applied yet) | SELLER-SOCIAL step 2: one row per car event to post (`new`, `price`, `sold` = Facebook takedown), unique per car + kind + ref. Filled by `trg_seller_social_queue` on `car_listings`, sent by the `zernio-seller` sweep (cron `seller-social-sweep`). Seller reads own rows. |
 
 ## 7. Buyers and the marketplace
 

@@ -2608,6 +2608,16 @@ export default function SalesmanPremium() {
  switchTab("listings");
  setFilterStatus("rejected");
  break;
+ // SELLER-SOCIAL step 2 (zernio-seller sweep / zernio-webhook): a dropped login or a failed auto-post
+ // opens Settings > Social media; "ready for TikTok" opens the live cars, where ··· has the post sheet.
+ case "social_reconnect":
+ case "social_post_failed":
+ openSettings("socials");
+ break;
+ case "social_tiktok_ready":
+ switchTab("listings");
+ setFilterStatus("available");
+ break;
  // BROKER-2: the dealer approved a sale / paid the commission: it lives in Analytics, in the
  // commission card's "Broker commission" row. A buyer from a dealer car on the page lands in Leads.
  case "broker_sale":
@@ -6550,7 +6560,7 @@ export default function SalesmanPremium() {
  {nav === "password" && <ChangePasswordCard theme="premium" />}
  {nav === "refer" && !isLinked && <ReferralCard slug={profile?.slug} theme="premium" />}
  {nav === "socials" && !isLinked && socialAccess?.allowed && (
- <React.Suspense fallback={null}><SellerSocialSettings access={socialAccess} reload={reloadSocial} /></React.Suspense>
+ <React.Suspense fallback={null}><SellerSocialSettings access={socialAccess} reload={reloadSocial} userId={profile?.id} /></React.Suspense>
  )}
  {nav === "newcars" && !isLinked && <MyNewModels theme="premium" profile={profile} onProfileChange={(patch) => setProfile((p) => ({ ...p, ...patch }))} onCardsAdded={(cars) => setMyListings((p) => [...cars, ...p])} />}
  {nav === "dealership" && !isLinked && (

@@ -2,9 +2,9 @@
 // 'seller-social-sweep' (migration 20261228a) as POST {action:"sweep"} with the Vault cron key;
 // index.ts checks that key before it calls runSweep().
 //
-// It reads public.seller_social_queue (rows written by trg_seller_social_queue on car_listings and
-// by queue_weekly_offer_posts()), and for each row:
-//   new / price / offer  -> posts the car to the seller's own connected Facebook Page + Instagram
+// It reads public.seller_social_queue (rows written by trg_seller_social_queue on car_listings),
+// and for each row:
+//   new / price          -> posts the car to the seller's own connected Facebook Page + Instagram
 //                           through the SAME sendCarPost() a manual post uses (publish.ts).
 //                           TikTok is never automatic: the seller gets a "ready for TikTok" alert
 //                           and posts it by hand (TikTok needs approval on every post).
@@ -32,12 +32,6 @@ async function notifyOnce(admin: any, sellerId: string, type: string, title: str
   await admin.from("salesman_notifications").insert({ salesman_id: sellerId, type, title, body, ref_id: refId });
 }
 
-function activePromo(site: any, model: string) {
-  const today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); // MYT
-  const list = Array.isArray(site?.promos) ? site.promos : [];
-  return list.find((p: any) => String(p?.model || "").toLowerCase() === String(model || "").toLowerCase() && String(p?.until || "") >= today) || null;
-}
-
 export async function runSweep(admin: any) {
   const { data: rows, error } = await admin.from("seller_social_queue")
     .select("id, seller_id, listing_id, kind, ref, old_price, attempts, created_at")
@@ -51,7 +45,7 @@ export async function runSweep(admin: any) {
   for (const r of rows || []) bySeller.set(r.seller_id, [...(bySeller.get(r.seller_id) || []), r]);
 
   for (const [sellerId, list] of bySeller) {
-    const { data: me } = await admin.from("profiles").select("slug, role, page_site").eq("id", sellerId).maybeSingle();
+    const { data: me } = await admin.from("profiles").select("slug, role").eq("id", sellerId).maybeSingle();
     const { data: s } = await admin.from("seller_autopost_settings").select("*").eq("seller_id", sellerId).maybeSingle();
     if (!sellerAllowed(me, sellerId) || !s?.enabled) {
       for (const r of list) { await done(r.id, "skipped", { error: !s?.enabled ? "autopost_off" : "not_allowed" }); out.skipped++; }
@@ -96,15 +90,8 @@ export async function runSweep(admin: any) {
       }
       if (!auto.length) { await done(r.id, "skipped", { error: dropped.length ? "needs_reconnect" : "no_account" }); out.skipped++; continue; }
 
-      // The words: the car's own facts; a price drop says both prices (both were live); an offer
-      // post leads with the seller's own offer text.
-      let lead = "";
-      if (r.kind === "price" && r.old_price) lead = `Harga diturunkan daripada ${rm(r.old_price)} kepada ${rm(car.selling_price)}.`;
-      if (r.kind === "offer") {
-        const promo = activePromo(me?.page_site, car.model);
-        if (!promo) { await done(r.id, "skipped", { error: "offer_ended" }); out.skipped++; continue; }
-        lead = `Tawaran: ${String(promo.text || "").slice(0, 300)}`;
-      }
+      // The words: the car's own facts; a price drop says both prices (both were live).
+      const lead = r.kind === "price" && r.old_price ? `Harga diturunkan daripada ${rm(r.old_price)} kepada ${rm(car.selling_price)}.` : "";
       const forCaption = { ...car, description: [lead, car.description || ""].filter(Boolean).join("\n\n") };
       const items: Item[] = auto.map((pf) => ({ platform: pf, text: buildPost(pf, forCaption, carLink(SITE_URL, car, me?.slug, pf), { lang: "ms" }).text }));
 

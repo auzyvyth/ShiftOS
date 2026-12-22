@@ -1,8 +1,8 @@
 // "Siar automatik" card inside Settings > Media sosial (SELLER-SOCIAL step 2, 2026-12-22).
 //
 // What it is: one switch that lets the seller's cars post themselves to their OWN connected
-// Facebook Page and Instagram: when a car goes live, when its price goes down, and once a week for
-// a model card with an active offer. TikTok is never automatic: with TikTok ticked the seller gets a
+// Facebook Page and Instagram: when a car goes live and when its price goes down. Part of the Pro
+// plan for recon and used sellers (docs/PRO.md). TikTok is never automatic: with TikTok ticked the seller gets a
 // "ready for TikTok" alert and posts it by hand. Sold cars: the Facebook post is taken down.
 // Shown by: SellerSocialSettings.jsx (Salesman Premium Settings, key "socials").
 // Reads: public.seller_autopost_settings (own row, RLS) and public.seller_social_queue (own rows).
@@ -18,7 +18,7 @@ import { premiumDark as P } from '../../theme/tokens';
 
 const font = 'var(--xd-font-body, Outfit, system-ui, sans-serif)';
 const NETS = ['facebook', 'instagram', 'tiktok'];
-const RULES = [['post_new', 'ruleNew'], ['post_price', 'rulePrice'], ['post_offer', 'ruleOffer']];
+const RULES = [['post_new', 'ruleNew'], ['post_price', 'rulePrice']];
 
 export default function AutoPostCard({ userId, accounts }) {
   const { t } = useTranslation();
@@ -34,7 +34,7 @@ export default function AutoPostCard({ userId, accounts }) {
       const s = await supabase.from('seller_autopost_settings').select('*').eq('seller_id', userId).maybeSingle();
       if (dead) return;
       if (s.error) { setRow(null); return; } // migration not applied yet
-      setRow(s.data || { enabled: false, platforms: ['facebook', 'instagram'], post_new: true, post_price: true, post_offer: true });
+      setRow(s.data || { enabled: false, platforms: ['facebook', 'instagram'], post_new: true, post_price: true });
       const q = await supabase.from('seller_social_queue').select('id, kind, status, error, created_at, listing_id')
         .eq('seller_id', userId).order('created_at', { ascending: false }).limit(5);
       if (!dead && !q.error) setQueue(q.data || []);
@@ -48,7 +48,7 @@ export default function AutoPostCard({ userId, accounts }) {
     const prev = row;
     setRow(next); setSaving(true); setMsg(null);
     const { error } = await supabase.rpc('set_seller_autopost', {
-      p_enabled: next.enabled, p_platforms: next.platforms, p_new: next.post_new, p_price: next.post_price, p_offer: next.post_offer,
+      p_enabled: next.enabled, p_platforms: next.platforms, p_new: next.post_new, p_price: next.post_price,
     });
     setSaving(false);
     if (error) { setRow(prev); setMsg({ bad: true, text: t('sellerSocial.auto.saveFailed') }); return; }
