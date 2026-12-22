@@ -1428,6 +1428,10 @@
         "label": "New Cars",
         "desc": "Proton, Perodua, Toyota, BYD & Honda prices"
       },
+      "socials": {
+        "label": "Social media",
+        "desc": "Facebook Page, Instagram & TikTok"
+      },
       "alerts": {
         "label": "Alerts",
         "desc": "Push & Telegram"
@@ -8328,5 +8332,111 @@
     "buyerIos": "It's the only way an iPhone can alert you when a seller replies.",
     "install": "Install",
     "dismiss": "Close"
+  },
+  "sellerSocial": {
+    "menu": "Post to my socials",
+    "net": {
+      "facebook": "Facebook Page",
+      "instagram": "Instagram",
+      "tiktok": "TikTok"
+    },
+    "intro": "Connect your own Facebook Page, Instagram and TikTok, then post any live car from My Listings > ··· > Post to my socials.",
+    "noPassword": "You sign in on Facebook's or TikTok's own page. Drevo never sees your password, and you can disconnect at any time.",
+    "hint": {
+      "facebook": "A Facebook Page only, not a personal profile.",
+      "instagram": "Needs a business or creator account (switch it in the Instagram app, free).",
+      "tiktok": "TikTok asks you to approve every post, so it is one tap each time."
+    },
+    "stateConnected": "Connected: {{name}}",
+    "stateReconnect": "The login for {{name}} has dropped. Reconnect to keep posting.",
+    "connect": "Connect",
+    "reconnect": "Reconnect",
+    "opening": "Opening...",
+    "disconnect": "Disconnect",
+    "disconnectYes": "Yes, disconnect",
+    "cancel": "Cancel",
+    "connectedOk": "{{name}} is connected.",
+    "connectFailed": "{{name}} did not connect. Try again, and finish the sign-in on the platform's page.",
+    "noPages": "Facebook showed no Page. Tick your Page when Facebook asks, or make a free Page first.",
+    "disconnectedOk": "{{name}} is disconnected.",
+    "recentTitle": "Posts from Drevo, last 30 days",
+    "recentHint": "Facebook posts can be taken down here. Instagram and TikTok posts are removed in their own apps.",
+    "recentNone": "No posts yet.",
+    "loading": "Loading...",
+    "working": "Working...",
+    "open": "Open",
+    "takeDown": "Take down",
+    "close": "Close",
+    "postState": {
+      "published": "Live",
+      "pending": "Sending",
+      "publishing": "Sending",
+      "scheduled": "Sending",
+      "partial": "Partly sent",
+      "failed": "Failed",
+      "error": "Failed",
+      "removed": "Taken down",
+      "cancelled": "Cancelled",
+      "draft": "Draft"
+    },
+    "ttPrivacy": {
+      "PUBLIC_TO_EVERYONE": "Everyone",
+      "MUTUAL_FOLLOW_FRIENDS": "Friends",
+      "FOLLOWER_OF_CREATOR": "Followers",
+      "SELF_ONLY": "Only me"
+    },
+    "sheet": {
+      "title": "Post to my socials",
+      "photos": "{{count}} photos",
+      "pickOne": "Pick at least one account.",
+      "needsPhoto": "Instagram and TikTok need at least one photo.",
+      "ttLoading": "Reading your TikTok options...",
+      "ttComment": "Choose whether people can comment on TikTok.",
+      "note": {
+        "facebook": "Clickable link, up to 8 watermarked photos, the first one a cover with the name and price.",
+        "instagram": "Links are not clickable on Instagram, so the text tells buyers to search the car on Drevo.",
+        "tiktok": "Photo post with music. TikTok removes links, so the text tells buyers to search the car on Drevo."
+      },
+      "ttTitle": "TikTok title (up to 90 characters)",
+      "ttWho": "Who can see it (required)",
+      "ttComments": "Comments",
+      "allow": "Allowed",
+      "off": "Off",
+      "ttConsent": "I previewed this post and agree to publish it on {{name}}. It is not paid or branded content. By posting, I agree to TikTok's Music Usage Confirmation.",
+      "post": "Post",
+      "confirm": "Post this car now to: {{list}}?",
+      "postNow": "Yes, post now",
+      "sending": "Posting...",
+      "back": "Back",
+      "sent": "Sent. Each network shows its own state below.",
+      "someFailed": "A network refused the post. Open Settings > Social media to check the connection, then try again."
+    },
+    "err": {
+      "generic": "Something went wrong. Nothing was posted.",
+      "network": "Could not reach the server. Try again.",
+      "forbidden": "This account cannot use social posting yet.",
+      "not_configured": "Social posting is not set up on the server yet.",
+      "billing_needed": "Social posting is paused on Drevo's side. Try again later.",
+      "already_connected": "That account is already connected.",
+      "not_connected": "That account is not connected. Connect it in Settings > Social media.",
+      "needs_reconnect": "That login has dropped. Reconnect it in Settings > Social media.",
+      "car_not_found": "That car was not found.",
+      "car_not_live": "Only a live (Available) car can be posted.",
+      "needs_photo": "Instagram and TikTok need at least one photo.",
+      "photo_failed": "The watermarked photos could not be made. Nothing was posted. Try again in a minute.",
+      "tiktok_options_failed": "Could not read your TikTok options. Close and open this again.",
+      "tiktok_cannot_post": "TikTok says this account cannot post more right now. Try again later.",
+      "tiktok_consent": "Tick the TikTok box to confirm.",
+      "tiktok_privacy": "Pick who can see the TikTok post.",
+      "text_rejected": "A text is too long, has a phone number, or has a link TikTok will not take. Fix the text in red.",
+      "link_missing": "The Facebook text must keep this car's link.",
+      "foreign_link": "Only drevo.my links can go in a post.",
+      "daily_limit": "You have reached today's limit of 10 posts. Try again tomorrow.",
+      "already_posted": "This car went to that network in the last 24 hours.",
+      "publish_unconfirmed": "Zernio did not confirm the post. Check Settings > Social media before trying again.",
+      "post_not_found": "That post was not found, or it is older than 30 days.",
+      "not_published": "That post is not live on Facebook, so there is nothing to take down.",
+      "zernio_failed": "The posting service said no. Try again in a moment."
+    }
   }
 }

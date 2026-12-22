@@ -11,8 +11,9 @@ import { PRIVATE_CAR_LIMIT, privateCount } from "../../utils/privateCars";
 import { listingCapState } from "../../utils/listingCap";
 import ListingCapNote, { capFullButton } from "../../components/listing/ListingCapNote";
 const CarForm = React.lazy(() => import("../../components/CarForm"));
-// Auto-post TEST rig (ZERNIO-1): the sheet loads when it opens, and the menu item only
-// exists for logins the edge function `zernio-post` allows.
+// SELLER-SOCIAL step 1: post this car to the seller's OWN connected accounts. The sheet loads when
+// it opens; the menu item only shows when `zernio-seller` allows this login and an account is connected.
+const SellerPostSheet = React.lazy(() => import("../../components/autopost/SellerPostSheet"));
 import VerifyBadgePrompt from "../../components/kyc/VerifyBadgePrompt";
 import CarNextStep from "../../components/coach/CarNextStep";
 import { premiumDark as P } from "../../theme/tokens";
@@ -103,6 +104,7 @@ export default function ListingsTab({
  setSelectedCar, setCarDetailImgIdx, setCarDetailTab,
  coachFor, onCoach, updateListingStatus, handleDeleteListing, deletingId, handleListingCopy, handleListingShare, openBroadcast,
  generateAiCaptions, onVerifyId, openStudio, openLoanPoster, openMotionPoster,
+ socialAccess = null,
 }) {
  const { t, i18n } = useTranslation();
  const dateLocale = i18n.language?.startsWith("ms") ? "ms-MY" : "en-MY";
@@ -110,6 +112,8 @@ export default function ListingsTab({
  const offersOn = !profile?.dealer_id;
  const { site: offerSite } = useMyOffers(offersOn ? profile?.id : null);
  const [offerCar, setOfferCar] = useState(null);
+ const [postCar, setPostCar] = useState(null);
+ const canPostSocial = !!socialAccess?.allowed && (socialAccess.accounts || []).some((a) => a.state === "connected");
  const statusLabel = (st) => t(`salesmanPremium.lst.status.${st}`, { defaultValue: st });
  const enriched = myListings.map((car) => {
  const stats = carStatsMap[car.id] ?? {};
@@ -566,6 +570,11 @@ export default function ListingsTab({
  <button onClick={() => { openBroadcast(car); setActionMenuCarId(null); }} style={menuItem}>
  <Megaphone size={13} /> {t("salesmanPremium.carActions.broadcast")}
  </button>
+ {canPostSocial && normStatus(car.status) === "available" && (
+ <button onClick={() => { setPostCar(car); setActionMenuCarId(null); }} style={{ ...menuItem, whiteSpace: "nowrap" }}>
+ <Share2 size={13} /> {t("sellerSocial.menu")}
+ </button>
+ )}
  {AI_FEATURES_ENABLED && (
  <button onClick={() => { generateAiCaptions(car); setActionMenuCarId(null); }} style={menuItem}>
  <Sparkles size={13} /> {t("salesmanPremium.carActions.aiCaption")}
@@ -622,6 +631,11 @@ export default function ListingsTab({
  );
  })}
  </div>
+ )}
+ {postCar && (
+ <React.Suspense fallback={null}>
+ <SellerPostSheet car={postCar} seller={profile} access={socialAccess} onClose={() => setPostCar(null)} />
+ </React.Suspense>
  )}
  {offerCar && (
  <React.Suspense fallback={null}>
