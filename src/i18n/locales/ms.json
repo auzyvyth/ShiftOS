@@ -8470,6 +8470,11 @@
       "direct": "Lawatan terus",
       "planLine": "Pro sehingga {{date}}, {{n}} akaun media sosial",
       "testLine": "Akses ujian, {{n}} akaun media sosial"
+    },
+    "format": {
+      "feed": "Hantaran biasa",
+      "story": "Story",
+      "storyNote": "Story memaparkan satu gambar tegak dengan nama kereta, harga dan \"cari di drevo.my\". Story tidak mempunyai kapsyen atau pautan dan hilang selepas 24 jam."
     }
   }
 }

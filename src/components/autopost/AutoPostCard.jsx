@@ -4,6 +4,8 @@
 // Facebook Page and Instagram: when a car goes live and when its price goes down. Part of the Pro
 // plan for recon and used sellers (docs/PRO.md). TikTok is never automatic: with TikTok ticked the seller gets a
 // "ready for TikTok" alert and posts it by hand. Sold cars: the Facebook post is taken down.
+// Facebook and Instagram each offer a normal post and a Story, one or both (owner, 2026-12-22);
+// a Story is saved as "facebook_story" / "instagram_story" in the same platforms list.
 // Shown by: SellerSocialSettings.jsx (Salesman Premium Settings, key "socials").
 // Reads: public.seller_autopost_settings (own row, RLS) and public.seller_social_queue (own rows).
 // Writes: only through set_seller_autopost() (migration 20261228a). Before that migration is
@@ -17,7 +19,12 @@ import { supabase } from '../../supabaseClient';
 import { premiumDark as P } from '../../theme/tokens';
 
 const font = 'var(--xd-font-body, Outfit, system-ui, sans-serif)';
-const NETS = ['facebook', 'instagram', 'tiktok'];
+// [saved value, network, format]; format null = TikTok (hand-post alert only)
+const NETS = [
+  ['facebook', 'facebook', 'feed'], ['facebook_story', 'facebook', 'story'],
+  ['instagram', 'instagram', 'feed'], ['instagram_story', 'instagram', 'story'],
+  ['tiktok', 'tiktok', null],
+];
 const RULES = [['post_new', 'ruleNew'], ['post_price', 'rulePrice']];
 
 export default function AutoPostCard({ userId, accounts }) {
@@ -84,19 +91,22 @@ export default function AutoPostCard({ userId, accounts }) {
       <p style={{ margin: '10px 0 4px', fontSize: 11.5, color: P.textMuted, lineHeight: 1.6 }}>{t('sellerSocial.auto.intro')}</p>
 
       <p style={{ margin: '12px 0 0', fontSize: 11.5, color: P.textMuted }}>{t('sellerSocial.auto.where')}</p>
-      {NETS.map((pf) => {
-        const on = row.platforms.includes(pf);
-        const off = !connected.has(pf);
+      {NETS.map(([val, net, fmt]) => {
+        const on = row.platforms.includes(val);
+        const off = !connected.has(net);
         return (
-          <button key={pf} type="button" disabled={saving || off} aria-pressed={on}
-            onClick={() => save({ ...row, platforms: on ? row.platforms.filter((x) => x !== pf) : [...row.platforms, pf] })}
+          <button key={val} type="button" disabled={saving || off} aria-pressed={on}
+            onClick={() => save({ ...row, platforms: on ? row.platforms.filter((x) => x !== val) : [...row.platforms, val] })}
             style={choice(on && !off, off)}>
             <span style={box(on && !off)} />
-            <span style={{ flex: 1 }}>{t(`sellerSocial.net.${pf}`)}</span>
-            <span style={{ fontSize: 11.5, color: P.textMuted }}>{off ? t('sellerSocial.auto.notConnected') : pf === 'tiktok' ? t('sellerSocial.auto.tiktokAlert') : ''}</span>
+            <span style={{ flex: 1 }}>{t(`sellerSocial.net.${net}`)}{fmt ? `: ${t(`sellerSocial.format.${fmt}`)}` : ''}</span>
+            <span style={{ fontSize: 11.5, color: P.textMuted }}>{off ? t('sellerSocial.auto.notConnected') : net === 'tiktok' ? t('sellerSocial.auto.tiktokAlert') : ''}</span>
           </button>
         );
       })}
+      {(row.platforms.includes('facebook_story') || row.platforms.includes('instagram_story')) && (
+        <p style={{ margin: '8px 0 0', fontSize: 11.5, color: P.textMuted, lineHeight: 1.6 }}>{t('sellerSocial.format.storyNote')}</p>
+      )}
 
       <p style={{ margin: '12px 0 0', fontSize: 11.5, color: P.textMuted }}>{t('sellerSocial.auto.when')}</p>
       {RULES.map(([key, label]) => (

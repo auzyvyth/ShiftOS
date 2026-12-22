@@ -34,7 +34,8 @@ import { runSweep } from "./sweep.ts";
 //   connect {platform, return_to}   returns Zernio's hosted sign-in link (authUrl)
 //   disconnect {platform}           disconnects that account (Zernio stops billing it)
 //   tiktok_options                  the seller's TikTok privacy choices + can it post now
-//   publish {listing_id, items[]}   post one of the seller's own live cars, now
+//   publish {listing_id, items[]}   post one of the seller's own live cars, now; a Facebook /
+//                                   Instagram item may carry formats ["feed","story"] (publish.ts)
 //   recent                          this seller's posts of the last 30 days (max 20)
 //   check {post_id}                 per-network status + link of one of their posts
 //   takedown {post_id}              Facebook only (Zernio cannot remove Instagram / TikTok posts)
@@ -181,7 +182,7 @@ serve(async (req) => {
     if (action === "publish") {
       const items = Array.isArray(body.items) ? body.items : [];
       const { data: car } = await admin.from("car_listings")
-        .select("id, slug, status, dealer_id, images")
+        .select("id, slug, status, dealer_id, images, year, brand, model")
         .eq("id", String(body.listing_id || "")).maybeSingle();
       const res = await sendCarPost(ctx, user.id, car, items, "manual");
       return json(res.body, res.status, origin);

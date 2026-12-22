@@ -8489,6 +8489,11 @@
       "direct": "Direct visits",
       "planLine": "Pro until {{date}}, {{n}} social accounts",
       "testLine": "Testing access, {{n}} social accounts"
+    },
+    "format": {
+      "feed": "Normal post",
+      "story": "Story",
+      "storyNote": "A Story shows one tall photo with the car's name, price and \"search on drevo.my\". It has no caption or link and disappears after 24 hours."
     }
   }
 }

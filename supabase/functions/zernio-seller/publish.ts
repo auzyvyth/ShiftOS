@@ -5,6 +5,12 @@
 // the seller's own live car, the caption check (_shared/postCaption.js), watermarked photos
 // (api/post-photo.js), the seller's own connected accounts only, 10 posts a day, a car once per
 // network per 24h, TikTok's privacy + consent, no link that leaves drevo.my.
+//
+// Feed post, Story or both (owner, 2026-12-22: "keep both an option"): a Facebook or Instagram item
+// carries `formats` ["feed"], ["story"] or ["feed","story"] (default ["feed"]). A Story is the SAME
+// account listed a second time in `platforms`, with contentType "story" and its own single photo:
+// the tall cover from api/_cards/post.js (?story=1&lang=ms), because a Story shows no caption and
+// Zernio cannot add a link sticker. A Story-only item needs no text. TikTok has no Story.
 import { validateText, ERROR_TEXT } from "../_shared/postCaption.js";
 import { zernio, postPhotoUrl, shape, LIVE_STATES, PUBLIC_PHOTO, SITE_URL } from "../_shared/zernio.ts";
 
@@ -20,7 +26,17 @@ export type Ctx = {
   accounts: () => Promise<Acc>;
   listMine: () => Promise<any[]>;
 };
-export type Item = { platform: string; text: string; title?: string; privacy?: string; allow_comment?: boolean; consent?: boolean };
+export type Format = "feed" | "story";
+export type Item = { platform: string; text: string; title?: string; privacy?: string; allow_comment?: boolean; consent?: boolean; formats?: Format[] };
+const STORY_OK = ["facebook", "instagram"];
+
+// The formats of one item, checked: TikTok and anything unknown is feed only.
+export function formatsOf(it: Item): Format[] {
+  const raw = Array.isArray(it?.formats) && it.formats.length ? it.formats : ["feed"];
+  const out = (["feed", "story"] as Format[]).filter((f) => raw.includes(f));
+  if (!STORY_OK.includes(it?.platform)) return out.includes("feed") ? ["feed"] : [];
+  return out;
+}
 type Out = { status: number; body: Record<string, unknown> };
 
 // `car` = a car_listings row read with the service role: id, slug, status, dealer_id, images.
@@ -31,6 +47,9 @@ export async function sendCarPost(ctx: Ctx, sellerId: string, car: any, items: I
   for (const it of items) {
     if (!PLATFORMS.includes(it?.platform) || seen.has(it.platform)) return { status: 400, body: { error: "bad_platform" } };
     seen.add(it.platform);
+    const fm = formatsOf(it);
+    if (!fm.length) return { status: 400, body: { error: "bad_format", platform: it.platform } };
+    if (!fm.includes("feed")) continue; // a Story carries no text
     const v = validateText(it.platform, it.text, it.platform === "tiktok" ? { title: it.title } : {});
     if (!v.ok) return { status: 422, body: { error: "text_rejected", platform: it.platform, errors: v.errors, message: v.errors.map((e: string) => (ERROR_TEXT as any)[e] || e).join(" ") } };
   }
@@ -42,12 +61,14 @@ export async function sendCarPost(ctx: Ctx, sellerId: string, car: any, items: I
     .map((u: unknown, i: number) => ({ u, i }))
     .filter((x: any) => typeof x.u === "string" && PUBLIC_PHOTO.test(x.u))
     .slice(0, MAX_PHOTOS);
-  const photos = picked.map((x: any, n: number) => postPhotoUrl(car.slug, x.i, x.u, n === 0));
+  const photos = picked.map((x: any, n: number) => postPhotoUrl(car.slug, x.i, x.u, n === 0, { lang: "ms" }));
+  const wantsStory = items.some((it) => formatsOf(it).includes("story"));
+  const storyPhoto = wantsStory && picked.length ? postPhotoUrl(car.slug, picked[0].i, picked[0].u, true, { story: true, lang: "ms" }) : null;
   // Every post is watermarked: if the cover will not render, nothing is sent.
-  if (photos.length) {
+  for (const url of [photos[0], storyPhoto].filter(Boolean) as string[]) {
     let good = false;
     try {
-      const probe = await fetch(photos[0], { signal: AbortSignal.timeout(20000) });
+      const probe = await fetch(url, { signal: AbortSignal.timeout(20000) });
       good = probe.ok && (probe.headers.get("content-type") || "").includes("image/jpeg");
       await probe.body?.cancel();
     } catch { /* fall through */ }
@@ -58,7 +79,7 @@ export async function sendCarPost(ctx: Ctx, sellerId: string, car: any, items: I
   for (const it of items) {
     if (!acc[it.platform]) return { status: 409, body: { error: "not_connected", platform: it.platform } };
     if (acc[it.platform].state !== "connected") return { status: 409, body: { error: "needs_reconnect", platform: it.platform } };
-    if (NEEDS_PHOTO.includes(it.platform) && !photos.length) return { status: 409, body: { error: "needs_photo", platform: it.platform } };
+    if ((NEEDS_PHOTO.includes(it.platform) || formatsOf(it).includes("story")) && !photos.length) return { status: 409, body: { error: "needs_photo", platform: it.platform } };
   }
 
   // TikTok: privacy, comments and consent chosen by the seller for EVERY post (TikTok's rule).
@@ -79,6 +100,7 @@ export async function sendCarPost(ctx: Ctx, sellerId: string, car: any, items: I
   }
 
   for (const it of items) {
+    if (!formatsOf(it).includes("feed")) continue;
     if (!NO_LINK.includes(it.platform) && !String(it.text).includes(`${SITE_URL}/showroom/${encodeURIComponent(car.slug)}`)) {
       return { status: 422, body: { error: "link_missing", platform: it.platform } };
     }
@@ -95,13 +117,32 @@ export async function sendCarPost(ctx: Ctx, sellerId: string, car: any, items: I
     if (dup) return { status: 409, body: { error: "already_posted", platform: it.platform } };
   }
 
-  const lead = items.find((it) => it.platform !== "tiktok") || items[0];
+  // One Zernio entry per feed post, plus one per Story (same account, contentType "story").
+  const entries: Record<string, unknown>[] = [];
+  for (const it of items) {
+    const fm = formatsOf(it);
+    const accountId = acc[it.platform].accountId;
+    if (fm.includes("feed")) entries.push({ platform: it.platform, accountId, customContent: it.platform === "tiktok" ? String(it.title) : it.text });
+    if (fm.includes("story") && storyPhoto) {
+      entries.push({
+        platform: it.platform, accountId,
+        customMedia: [{ type: "image", url: storyPhoto }],
+        // v1 reads platformSpecificData; platformOptions is the v2 name, sent too in case.
+        platformSpecificData: { contentType: "story" },
+        platformOptions: { contentType: "story" },
+      });
+    }
+  }
+  const feedItems = items.filter((it) => formatsOf(it).includes("feed"));
+  const lead = feedItems.find((it) => it.platform !== "tiktok") || feedItems[0];
+  // A Story-only post still needs a `content` for Zernio; a Story never shows it.
+  const plain = [car.year, car.brand, car.model].filter(Boolean).join(" ") || String(car.slug);
   const payload: Record<string, unknown> = {
-    content: lead.platform === "tiktok" ? lead.title : lead.text,
+    content: !lead ? plain : lead.platform === "tiktok" ? lead.title : lead.text,
     timezone: "Asia/Kuala_Lumpur",
     tags: [ctx.tag],
     metadata: { slug: car.slug, by: "seller", kind },
-    platforms: items.map((it) => ({ platform: it.platform, accountId: acc[it.platform].accountId, customContent: it.platform === "tiktok" ? String(it.title) : it.text })),
+    platforms: entries,
     ...(tiktokSettings ? { tiktokSettings } : {}),
     mediaItems: photos.map((url: string) => ({ type: "image", url })),
     publishNow: true,
