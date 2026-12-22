@@ -3,7 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders, isAllowedOrigin } from "../_shared/cors.ts";
 import { zernio, shape, SITE_URL } from "../_shared/zernio.ts";
 import { sendCarPost, PLATFORMS, DAY_LIMIT } from "./publish.ts";
-import { sellerContext, sellerAllowed } from "./context.ts";
+import { sellerContext, sellerAccess } from "./context.ts";
 import { runSweep } from "./sweep.ts";
 
 // A SELLER'S OWN social accounts (SELLER-SOCIAL step 1, 2026-12-22).
@@ -25,9 +25,9 @@ import { runSweep } from "./sweep.ts";
 //   - api/post-photo.js makes the watermarked photos Zernio downloads.
 //   - Caption rules: _shared/postCaption.js (the same file the sheet uses).
 //
-// Who may use it (step 1, before the Pro plan exists): a superadmin, or a user id listed in the
-// ZERNIO_SELLER_PILOT_IDS secret (comma-separated). Zernio bills per CONNECTED account, so nobody
-// else can connect. Step 3 replaces the list with the paid Pro plan (docs/PRO.md).
+// Who may use it: a seller with Pro paid up (pro_subscriptions, step 3), a superadmin, or a user id
+// in the ZERNIO_SELLER_PILOT_IDS secret (testing). Zernio bills per CONNECTED account, so a seller
+// connects only as many as their plan pays for (context.ts sellerAccess).
 //
 // Actions (POST body `{action, ...}`):
 //   status                          allowed? + this seller's accounts {platform, name, state}
@@ -83,7 +83,8 @@ serve(async (req) => {
     // Read with the service role: a browser can never claim a role or someone else's slug.
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const { data: me } = await admin.from("profiles").select("slug, role, full_name").eq("id", user.id).maybeSingle();
-    const allowed = sellerAllowed(me, user.id);
+    const access = await sellerAccess(admin, me, user.id);
+    const allowed = access.allowed;
     const slug: string | null = me?.slug || null;
 
     let body: any = {};
@@ -105,6 +106,8 @@ serve(async (req) => {
         allowed: true,
         accounts: PLATFORMS.filter((p) => acc[p]).map((p) => ({ platform: p, name: acc[p].name, state: acc[p].state })),
         day_limit: DAY_LIMIT,
+        pro_until: access.pro_until,
+        account_limit: access.accounts,
       }, 200, origin);
     }
 
@@ -122,6 +125,9 @@ serve(async (req) => {
       if (acc[platform]) {
         if (acc[platform].state === "connected") return json({ error: "already_connected", platform }, 409, origin);
         q.set("reconnectAccountId", acc[platform].accountId);
+      } else if (Object.keys(acc).length >= access.accounts) {
+        // Zernio bills each connected account: a new one only within what the plan pays for.
+        return json({ error: "account_limit", limit: access.accounts }, 409, origin);
       }
       // Drevo's name on Zernio's welcome screen before the platform's own sign-in page.
       q.set("welcome", "true");

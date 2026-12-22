@@ -8440,7 +8440,8 @@
       "publish_unconfirmed": "Zernio did not confirm the post. Check Settings > Social media before trying again.",
       "post_not_found": "That post was not found, or it is older than 30 days.",
       "not_published": "That post is not live on Facebook, so there is nothing to take down.",
-      "zernio_failed": "The posting service said no. Try again in a moment."
+      "zernio_failed": "The posting service said no. Try again in a moment.",
+      "account_limit": "Your plan covers {{limit}} social accounts. Disconnect one, or ask us to add an account (RM20 a month)."
     },
     "auto": {
       "title": "Post by itself",
@@ -8479,6 +8480,15 @@
         "nothing_to_take_down": "nothing on Facebook",
         "car_not_found": "car removed"
       }
+    },
+    "pro": {
+      "carTitle": "Where this car's views came from",
+      "carEmpty": "No views yet. Post the car to your socials and share its link.",
+      "views": "views",
+      "carVerdict": "{{name}} brought {{pct}}% of this car's views.",
+      "direct": "Direct visits",
+      "planLine": "Pro until {{date}}, {{n}} social accounts",
+      "testLine": "Testing access, {{n}} social accounts"
     }
   }
 }

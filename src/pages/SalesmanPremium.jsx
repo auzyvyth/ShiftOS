@@ -89,6 +89,8 @@ const CarForm = React.lazy(() => import("../components/CarForm"));
 // SELLER-SOCIAL step 1: the seller's own Facebook Page / Instagram / TikTok (Settings > Media sosial).
 // Shown only when the zernio-seller edge function allows this login (useSellerSocial).
 const SellerSocialSettings = React.lazy(() => import("../components/autopost/SellerSocialSettings"));
+// SELLER-SOCIAL step 3 (Pro): which platform brought each car's views, in the car pop-up.
+const CarPlatformViews = React.lazy(() => import("../components/pro/CarPlatformViews"));
 import { useSellerSocial } from "../components/autopost/sellerZernioApi";
 import DealerPendingApproval from "../components/DealerPendingApproval";
 import AvailabilityEditor from "../components/AvailabilityEditor";
@@ -8460,6 +8462,9 @@ export default function SalesmanPremium() {
  setCarDetailImgIdx={setCarDetailImgIdx} setCarDetailTab={setCarDetailTab}
  setCarDetailLbOpen={setCarDetailLbOpen} setSelectedCar={setSelectedCar}
  theme="premium"
+ extra={socialAccess?.allowed && selectedCar ? (
+ <React.Suspense fallback={null}><CarPlatformViews rows={channelMap[selectedCar.id]} /></React.Suspense>
+ ) : null}
  // premiumDark: Edit is the one red fill, the rest are neutral rows (they
  // were blue / grey / green / purple / orange, five accents in one column).
  actions={[

@@ -15,7 +15,7 @@
 import { buildPost, carLink } from "../_shared/postCaption.js";
 import { SITE_URL, zernio } from "../_shared/zernio.ts";
 import { sendCarPost, type Item } from "./publish.ts";
-import { sellerContext, sellerAllowed } from "./context.ts";
+import { sellerContext, sellerAccess } from "./context.ts";
 
 const BATCH = 25;
 const MAX_ATTEMPTS = 3;
@@ -47,7 +47,8 @@ export async function runSweep(admin: any) {
   for (const [sellerId, list] of bySeller) {
     const { data: me } = await admin.from("profiles").select("slug, role").eq("id", sellerId).maybeSingle();
     const { data: s } = await admin.from("seller_autopost_settings").select("*").eq("seller_id", sellerId).maybeSingle();
-    if (!sellerAllowed(me, sellerId) || !s?.enabled) {
+    const access = await sellerAccess(admin, me, sellerId);
+    if (!access.allowed || !s?.enabled) {
       for (const r of list) { await done(r.id, "skipped", { error: !s?.enabled ? "autopost_off" : "not_allowed" }); out.skipped++; }
       continue;
     }
