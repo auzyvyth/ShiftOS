@@ -81,7 +81,7 @@ Ask the owner to add you to each of these. Without them you can read the code bu
 | Sentry | Error reports from the app | Project member |
 | Anthropic | AI features (assistant, captions) | API console access |
 | Google Cloud | Google sign-in (OAuth client), Drive image import key | Project access |
-| Zernio | Posting to Drevo's own Facebook, TikTok, Threads; and (SELLER-SOCIAL) to sellers' own Facebook Page, Instagram, TikTok, one Zernio profile per seller (externalId = their user id). Billed per connected account | Account access |
+| Zernio | Posting to Drevo's own Facebook, TikTok, Threads; and (SELLER-SOCIAL) to sellers' own Facebook Page, Instagram, TikTok, one Zernio profile per seller (externalId = their user id). Facebook and Instagram take a feed post, a Story or both (a Story = the account listed again with `contentType: "story"` and the tall photo from `api/_cards/post.js?story=1`). Billed per connected account | Account access |
 | API Ninjas | Car spec lookups | Account access |
 | Google Play Console / Apple | Only if store work resumes | Paused |
 

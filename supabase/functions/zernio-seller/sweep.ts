@@ -6,6 +6,9 @@
 // and for each row:
 //   new / price          -> posts the car to the seller's own connected Facebook Page + Instagram
 //                           through the SAME sendCarPost() a manual post uses (publish.ts).
+//                           settings.platforms says which: "facebook" / "instagram" = a feed post,
+//                           "facebook_story" / "instagram_story" = a Story (owner, 2026-12-22: both
+//                           are options; a seller can pick one or both per network).
 //                           TikTok is never automatic: the seller gets a "ready for TikTok" alert
 //                           and posts it by hand (TikTok needs approval on every post).
 //   sold                 -> takes the car's Facebook posts down (Zernio cannot remove Instagram or
@@ -14,7 +17,7 @@
 // whose trigger also sends the push). Writes only through the service role.
 import { buildPost, carLink } from "../_shared/postCaption.js";
 import { SITE_URL, zernio } from "../_shared/zernio.ts";
-import { sendCarPost, type Item } from "./publish.ts";
+import { sendCarPost, type Item, type Format } from "./publish.ts";
 import { sellerContext, sellerAccess } from "./context.ts";
 
 const BATCH = 25;
@@ -55,12 +58,16 @@ export async function runSweep(admin: any) {
     const ctx = await sellerContext(sellerId, me?.slug || sellerId.slice(0, 8), false);
     const acc = await ctx.accounts();
     const want: string[] = Array.isArray(s.platforms) ? s.platforms : [];
-    const dropped = want.filter((pf) => acc[pf] && acc[pf].state !== "connected");
+    const base = (x: string) => x.replace(/_story$/, "");
+    const dropped = [...new Set(want.map(base))].filter((pf) => acc[pf] && acc[pf].state !== "connected");
     if (dropped.length) {
       await notifyOnce(admin, sellerId, "social_reconnect", "Sambung semula media sosial",
         "Log masuk akaun media sosial telah terputus. Buka Tetapan > Media sosial dan ketik Sambung semula.");
     }
-    const auto = want.filter((pf) => AUTO.includes(pf) && acc[pf]?.state === "connected");
+    // Per network: feed, Story or both.
+    const auto = AUTO.filter((pf) => acc[pf]?.state === "connected")
+      .map((pf) => ({ pf, formats: [want.includes(pf) ? "feed" : "", want.includes(pf + "_story") ? "story" : ""].filter(Boolean) as Format[] }))
+      .filter((x) => x.formats.length);
 
     for (const r of list) {
       const { data: car } = await admin.from("car_listings").select(CAR_COLS).eq("id", r.listing_id).maybeSingle();
@@ -94,7 +101,7 @@ export async function runSweep(admin: any) {
       // The words: the car's own facts; a price drop says both prices (both were live).
       const lead = r.kind === "price" && r.old_price ? `Harga diturunkan daripada ${rm(r.old_price)} kepada ${rm(car.selling_price)}.` : "";
       const forCaption = { ...car, description: [lead, car.description || ""].filter(Boolean).join("\n\n") };
-      const items: Item[] = auto.map((pf) => ({ platform: pf, text: buildPost(pf, forCaption, carLink(SITE_URL, car, me?.slug, pf), { lang: "ms" }).text }));
+      const items: Item[] = auto.map(({ pf, formats }) => ({ platform: pf, formats, text: buildPost(pf, forCaption, carLink(SITE_URL, car, me?.slug, pf), { lang: "ms" }).text }));
 
       const res = await sendCarPost({ tag: ctx.tag, accounts: async () => acc, listMine: ctx.listMine }, sellerId, car, items, r.kind);
       const err = String(res.body?.error || "");

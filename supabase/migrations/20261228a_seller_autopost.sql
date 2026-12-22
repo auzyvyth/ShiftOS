@@ -31,7 +31,8 @@ create table if not exists public.seller_autopost_settings (
   post_new    boolean not null default true,
   post_price  boolean not null default true,
   updated_at  timestamptz not null default now(),
-  constraint seller_autopost_platforms_ok check (platforms <@ array['facebook','instagram','tiktok']::text[])
+  -- facebook / instagram = a feed post, *_story = a Story (both may be on), tiktok = the hand-post alert
+  constraint seller_autopost_platforms_ok check (platforms <@ array['facebook','instagram','tiktok','facebook_story','instagram_story']::text[])
 );
 alter table public.seller_autopost_settings enable row level security;
 drop policy if exists seller_autopost_settings_own on public.seller_autopost_settings;
@@ -56,7 +57,7 @@ begin
     raise exception 'not_allowed';
   end if;
   select coalesce(array_agg(distinct x), '{}') into pf
-    from unnest(coalesce(p_platforms, '{}')) x where x in ('facebook','instagram','tiktok');
+    from unnest(coalesce(p_platforms, '{}')) x where x in ('facebook','instagram','tiktok','facebook_story','instagram_story');
   insert into public.seller_autopost_settings as s (seller_id, enabled, platforms, post_new, post_price, updated_at)
   values (me, coalesce(p_enabled,false), pf, coalesce(p_new,true), coalesce(p_price,true), now())
   on conflict (seller_id) do update set enabled = excluded.enabled, platforms = excluded.platforms,
