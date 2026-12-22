@@ -97,13 +97,21 @@ export async function profileAccounts(profileId: string): Promise<any[]> {
 // wordmark; the FIRST is a cover with the car's name, price and specs. `v` changes with the
 // photo file, so an edited photo is a new URL for Zernio's cache.
 // `opts.story` = the tall 1080x1920 cover for a Story; `opts.lang` "ms" = the Malay line on it.
-export function postPhotoUrl(slug: string, index: number, original: string, cover: boolean, opts: { story?: boolean; lang?: string } = {}) {
+// opts.d / two / k / n: the seller's post design (POST-DESIGN, api/_cards/designs.js + poster.js).
+// opts.ver: extra words for the cache key (the price), so a new price never reuses an old picture.
+export function postPhotoUrl(slug: string, index: number, original: string, cover: boolean,
+  opts: { story?: boolean; lang?: string; d?: string; two?: boolean; j?: number; k?: number; n?: number; ver?: string } = {}) {
   let h = 0;
-  for (const c of original) h = (h * 31 + c.charCodeAt(0)) | 0;
+  for (const c of original + (opts.ver || "")) h = (h * 31 + c.charCodeAt(0)) | 0;
   const q = new URLSearchParams({ car: slug, i: String(index), v: (h >>> 0).toString(36) });
   if (cover) q.set("cover", "1");
   if (opts.story) q.set("story", "1");
   if (opts.lang === "ms") q.set("lang", "ms");
+  if (opts.d && opts.d !== "asal") q.set("d", opts.d);
+  if (opts.two) q.set("two", "1");
+  if (opts.j !== undefined) q.set("j", String(opts.j));
+  if (opts.k) q.set("k", String(opts.k));
+  if (opts.n) q.set("n", String(opts.n));
   return `${SITE_URL}/api/post-photo?${q.toString()}`;
 }
 

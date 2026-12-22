@@ -10,15 +10,15 @@
 // through src/utils/posterStyles.js. Nothing here does maths or invents words.
 // Layout is Drevo's own (see docs/POSTER_TEMPLATES_PLAN.md).
 
-import { roundRectPath, drawFit, drawCircle } from '../../utils/posterImage';
-import { POSTER_COPY, fmtRM, fmtPct } from '../../utils/loanPoster';
-import { COMBO_W, COMBO_H } from '../../utils/comboPoster';
+import { roundRectPath, drawFit, drawCircle } from '../../utils/posterImage.js';
+import { POSTER_COPY, fmtRM, fmtPct } from '../../utils/loanPoster.js';
+import { COMBO_W, COMBO_H } from '../../utils/comboPoster.js';
 import {
   mixHex, fitInside, styleOf, paletteOf, RIBBON_TEXT, photosOf, featureStrip, specParts, photoPlan, tintFromRgb, CARD_FALLBACK_TINT, styleAvailable,
-} from '../../utils/posterStyles';
-import { renderLoanPoster, cachedImage, ensureFonts } from './renderLoanPoster';
-import { cutoutBounds, placeCar, drawCarShadow } from '../studio/backdrops';
-import { carSizeK } from '../../utils/carSize';
+} from '../../utils/posterStyles.js';
+import { renderLoanPoster, cachedImage, ensureFonts } from './renderLoanPoster.js';
+import { cutoutBounds, placeCar, drawCarShadow } from '../studio/backdrops.js';
+import { carSizeK } from '../../utils/carSize.js';
 
 const FAMILY = "'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
 const DISPLAY = "'Bebas Neue', 'Outfit', Impact, sans-serif";

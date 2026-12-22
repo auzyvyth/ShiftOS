@@ -8394,7 +8394,13 @@
       "sending": "Sedang disiarkan...",
       "back": "Kembali",
       "sent": "Telah dihantar. Status setiap platform ditunjukkan di bawah.",
-      "someFailed": "Satu platform menolak siaran ini. Buka Tetapan > Media sosial untuk menyemak sambungan, kemudian cuba sekali lagi."
+      "someFailed": "Satu platform menolak siaran ini. Buka Tetapan > Media sosial untuk menyemak sambungan, kemudian cuba sekali lagi.",
+      "progress": {
+        "prep": "Menyediakan gambar",
+        "send": "Menghantar ke media sosial",
+        "wait": "Menunggu: {{done}} daripada {{total}} siap",
+        "done": "Siap"
+      }
     },
     "err": {
       "generic": "Berlaku masalah. Tiada apa-apa yang disiarkan.",
@@ -8475,6 +8481,30 @@
       "feed": "Hantaran biasa",
       "story": "Story",
       "storyNote": "Story memaparkan satu gambar tegak dengan nama kereta, harga dan \"cari di drevo.my\". Story tidak mempunyai kapsyen atau pautan dan hilang selepas 24 jam."
+    },
+    "design": {
+      "title": "Reka bentuk siaran",
+      "intro": "Pilih sekali, dan setiap siaran kereta menggunakan reka bentuk ini, sama ada disiarkan sendiri atau secara automatik. Boleh ditukar bila-bila masa.",
+      "feed": "Siaran biasa",
+      "story": "Story",
+      "slidesNote": "Slaid pertama memaparkan satu gambar dengan butiran penuh. Slaid seterusnya memaparkan dua gambar setiap satu, sehingga semua gambar disiarkan.",
+      "posterNote": "Poster siaran menggunakan gambar asal kereta. Gambar tanpa latar belakang hanya ada dalam pembuat poster di telefon.",
+      "previewMine": "Contoh di atas menggunakan kereta terbaru dalam senarai.",
+      "previewNone": "Tambah kereta dengan gambar untuk melihat contoh dengan kereta sendiri.",
+      "previewAlt": "Contoh siaran",
+      "saved": "Disimpan.",
+      "saveFailed": "Tidak dapat disimpan. Cuba lagi.",
+      "name": {
+        "asal": "Asal",
+        "galeri": "Galeri",
+        "spesifikasi": "Spesifikasi",
+        "harga": "Harga",
+        "pameran": "Pameran",
+        "pandu": "Pandu",
+        "showroom": "Showroom",
+        "story": "Story",
+        "card": "Kad"
+      }
     }
   }
 }

@@ -13,7 +13,7 @@
 -- argument types, so CREATE OR REPLACE replaces it: no second overload, grants kept and
 -- re-asserted below. One statement batch, one schema reload.
 --
--- NOT APPLIED. Runs only on the owner's word, in the 00:00-09:00 MYT window (CLAUDE.md "DB migrations").
+-- APPLIED 2026-12-23 about 00:20 MYT on the owner's word, nobody live.
 -- After it runs: select oid::regprocedure from pg_proc where proname = 'platform_traffic_by_seller';
 -- must return one row.
 

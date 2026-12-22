@@ -182,9 +182,14 @@ serve(async (req) => {
     if (action === "publish") {
       const items = Array.isArray(body.items) ? body.items : [];
       const { data: car } = await admin.from("car_listings")
-        .select("id, slug, status, dealer_id, images, year, brand, model")
+        .select("id, slug, status, dealer_id, images, year, brand, model, selling_price, hide_price")
         .eq("id", String(body.listing_id || "")).maybeSingle();
-      const res = await sendCarPost(ctx, user.id, car, items, "manual");
+      // Design: the one picked in the sheet, else the seller's saved one (POST-DESIGN). select("*")
+      // so this still works before migration 20261229a adds the two columns.
+      const { data: saved } = await admin.from("seller_autopost_settings").select("*").eq("seller_id", user.id).maybeSingle();
+      const pick = body.design && typeof body.design === "object" ? body.design : {};
+      const design = { feed: String(pick.feed || saved?.feed_design || "asal"), story: String(pick.story || saved?.story_design || "asal") };
+      const res = await sendCarPost(ctx, user.id, car, items, "manual", design);
       return json(res.body, res.status, origin);
     }
 
