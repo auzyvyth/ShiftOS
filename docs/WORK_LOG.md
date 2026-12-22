@@ -9,6 +9,7 @@ released to drevo.my through a PR into `main`. A line marked *(not in git)* was 
 the chat notes and not checked against code.
 
 ## 23 Dec 2026
+- Saved post design (POST-DESIGN; owner after five rounds of mockups: "good enough, make an option for these styles also"): Settings > Social media gets a "Reka bentuk siaran" card. A seller picks one look for a normal post (Asal, 5 white designs Galeri / Spesifikasi / Harga / Pameran / Pandu, or the app's Showroom poster) and one for a Story (Asal, the 5 white designs, or the Story / Card posters). Every post after that, by hand or automatic, uses it. White designs post every photo: slide 1 is one photo with the details, then two photos a slide (owner: "max at 2 images per slide"). The app's posters are now also drawn on the server with the same code (`@napi-rs/canvas`), without the phone number. Needs migration `20261229a_post_design` (two columns + `set_seller_post_design`), waiting for the owner's word; until then everyone keeps the original look. PR pending.
 - Migration `20261227c_live_qr_channel` applied about 12:20 AM on the owner's word ("Run it tonight"), nobody live: the console's per-seller traffic report now counts Live QR visits as "shared". Checked after: one version of `platform_traffic_by_seller`, signed-in only (not anon), the security advisor shows only its usual notice for superadmin-guarded functions.
 
 ## 22 Dec 2026

@@ -8494,6 +8494,30 @@
       "feed": "Normal post",
       "story": "Story",
       "storyNote": "A Story shows one tall photo with the car's name, price and \"search on drevo.my\". It has no caption or link and disappears after 24 hours."
+    },
+    "design": {
+      "title": "Post design",
+      "intro": "Pick once, and every car post uses this design, whether you post it yourself or it posts automatically. You can change it any time.",
+      "feed": "Normal post",
+      "story": "Story",
+      "slidesNote": "The first slide shows one photo with the full details. Each slide after it shows two photos, until every photo is posted.",
+      "posterNote": "Posted posters use the car's own photos. Photos without a background are only in the poster maker on your phone.",
+      "previewMine": "The example above uses your newest car.",
+      "previewNone": "Add a car with photos to see an example with your own car.",
+      "previewAlt": "Example post",
+      "saved": "Saved.",
+      "saveFailed": "Could not save. Try again.",
+      "name": {
+        "asal": "Original",
+        "galeri": "Galeri",
+        "spesifikasi": "Spesifikasi",
+        "harga": "Harga",
+        "pameran": "Pameran",
+        "pandu": "Pandu",
+        "showroom": "Showroom",
+        "story": "Story",
+        "card": "Card"
+      }
     }
   }
 }

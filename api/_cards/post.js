@@ -22,6 +22,10 @@ import sharp from 'sharp';
 import satori from 'satori';
 import { carTitle, money } from '../../supabase/functions/_shared/postCaption.js';
 import { ROOT_DOMAIN } from '../../src/config/site.js';
+import { DESIGNS, designTree } from './designs.js';
+import { featureList } from '../../src/utils/posterStyles.js';
+import { loanPosterNumbers, defaultDeposit } from '../../src/utils/loanPoster.js';
+import { defaultEir } from '../../src/utils/financing.js';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
@@ -38,6 +42,7 @@ const PUBLIC_PHOTO = /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/p
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url));
 const LOGO = read('../../public/drevo-logo-white.png');
 const FONTS = [
+  { name: 'Outfit', data: read('../_fonts/outfit-latin-400-normal.woff'), weight: 400, style: 'normal' },
   { name: 'Outfit', data: read('../_fonts/outfit-latin-500-normal.woff'), weight: 500, style: 'normal' },
   { name: 'Outfit', data: read('../_fonts/outfit-latin-700-normal.woff'), weight: 700, style: 'normal' },
   { name: 'Bebas', data: read('../_fonts/bebas-neue-latin-400-normal.woff'), weight: 400, style: 'normal' },
@@ -109,7 +114,7 @@ export async function composePostPhoto(photo, car, { cover, story = false, lang 
 }
 
 async function getCar(slug) {
-  const cols = 'slug,images,year,brand,model,variant,selling_price,mileage,state,city,transmission,condition';
+  const cols = 'slug,images,year,brand,model,variant,selling_price,mileage,state,city,transmission,condition,colour,engine_cc,features,hide_price,salesman_slug,previous_owners,warranty_months,is_recon';
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/public_car_listings?slug=eq.${encodeURIComponent(slug)}&status=eq.available&is_model_card=eq.false&select=${cols}&limit=1`,
       { headers: sbHeaders, signal: AbortSignal.timeout(5000) });
@@ -133,7 +138,106 @@ async function getImage(url) {
   }
 }
 
+// ───────────── POST-DESIGN (2026-12-23): the seller's chosen design ─────────────
+// ?d=galeri|spesifikasi|harga|pameran|pandu  white designs (designs.js)
+//      cover: photo i            pair (two=1): photos i and j, with k / n for the "02 / 04" line
+//      story=1: photos i and j on a 9:16 page  (i, j = places in car.images, as publish.ts sends them)
+// ?d=showroom|story|card  the app's poster styles (poster.js), from the first 5 photos
+// No d (or d=asal): the original look above, unchanged.
+const POSTER_STYLES = ['showroom', 'story', 'card'];
+
+// Any photo -> a 3:2 frame (1500x1000) with the WHOLE photo inside, over a soft copy of itself.
+export async function frame32(buf) {
+  const flat = await sharp(buf).rotate().flatten({ background: '#e5e7eb' }).toBuffer();
+  const bg = await sharp(flat).resize(1500, 1000, { fit: 'cover' }).blur(30).modulate({ brightness: 0.9 }).toBuffer();
+  const fitted = await sharp(flat).resize(1500, 1000, { fit: 'inside' }).toBuffer();
+  const m = await sharp(fitted).metadata();
+  const out = await sharp(bg).composite([{ input: fitted, left: Math.round((1500 - m.width) / 2), top: Math.round((1000 - m.height) / 2) }]).jpeg({ quality: 84 }).toBuffer();
+  return `data:image/jpeg;base64,${out.toString('base64')}`;
+}
+
+// The seller shown on the picture: name and page link only (never a phone: public URL).
+async function getSeller(slug) {
+  if (!/^[a-z0-9-]{1,80}$/i.test(slug || '')) return null;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_salesman_by_slug`, {
+      method: 'POST', headers: { ...sbHeaders, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: slug }), signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const row = Array.isArray(data) ? data[0] : data;
+    return row ? { full_name: String(row.full_name || '').trim(), job_title: String(row.job_title || '').trim(), slug } : null;
+  } catch {
+    return null;
+  }
+}
+
+// Words for the white designs, from the car row only.
+export function viewOf(car, seller) {
+  const cond = { used: 'Terpakai', recon: 'Recond', new: 'Baru' }[String(car.condition || '').toLowerCase()] || '';
+  const price = car.hide_price ? '' : money(car.selling_price);
+  const p = Number(car.selling_price) || 0;
+  const loan = price ? loanPosterNumbers({ price: p, deposit: defaultDeposit(p), rate: defaultEir(car), basis: 'eir' }) : null;
+  const name = seller?.full_name || 'Drevo';
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || 'D';
+  return {
+    brand: String(car.brand || '').trim(), model: String(car.model || '').trim(), variant: String(car.variant || '').trim(),
+    year: car.year ? String(car.year) : '', cond, km: km(car.mileage), gear: String(car.transmission || '').trim(),
+    loc: String(car.state || car.city || '').trim(), colour: String(car.colour || '').trim(),
+    cc: Number(car.engine_cc) > 0 ? `${Math.round(car.engine_cc).toLocaleString('en-US')} cc` : '',
+    price, monthly: loan?.ok ? money(loan.rows[0].monthly) : '',
+    feats: featureList(car).slice(0, 3).map((f) => (f.length > 20 ? `${f.slice(0, 19)}…` : f)),
+    seller: { name, initials, page: seller?.slug ? `${ROOT_DOMAIN}/s/${seller.slug}` : ROOT_DOMAIN },
+  };
+}
+
+async function designPhoto(car, q) {
+  const d = String(q.d);
+  const urls = Array.isArray(car.images) ? car.images : [];
+  const seller = await getSeller(car.salesman_slug);
+  if (POSTER_STYLES.includes(d)) {
+    const bufs = await Promise.all(urls.filter(Boolean).slice(0, 5).map(getImage));
+    const imgs = bufs.filter(Boolean).map((b) => `data:image/jpeg;base64,${b.toString('base64')}`);
+    if (!imgs.length) return null;
+    const { renderPosterStyle } = await import('./poster.js');
+    return renderPosterStyle(d, { ...car, images: imgs }, seller, { lang: 'ms', pageUrl: seller?.slug ? `https://${ROOT_DOMAIN}/s/${seller.slug}` : `https://${ROOT_DOMAIN}` });
+  }
+  const ok = (x) => Number.isInteger(x) && x >= 0 && x <= 19;
+  const i = ok(Number(q.i)) ? Number(q.i) : 0;
+  const j = ok(Number(q.j)) ? Number(q.j) : i + 1;
+  const part = q.story === '1' ? 'story' : q.two === '1' ? 'pair' : 'cover';
+  // cover: one photo. pair / story: photos i and j (j = i means this slide has only one).
+  const want = part === 'cover' || j === i ? [i] : [i, j];
+  const bufs = await Promise.all(want.map((x) => (urls[x] ? getImage(urls[x]) : null)));
+  if (!bufs[0]) return null;
+  const imgs = await Promise.all(bufs.filter(Boolean).map(frame32));
+  const k = Math.min(Math.max(Number(q.k) || 2, 1), 20), n = Math.min(Math.max(Number(q.n) || k, k), 20);
+  const { tree, h: HT } = designTree(d, part, viewOf(car, seller), imgs, k, n);
+  const svg = await satori(tree, { width: W, height: HT, fonts: FONTS });
+  return sharp(Buffer.from(svg)).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
+}
+
 export default async function handler(req, res) {
+  const d = String(req.query?.d || '');
+  if (d && d !== 'asal') {
+    const slug = String(req.query?.car || '');
+    if (!/^[a-z0-9-]{1,120}$/i.test(slug) || !(DESIGNS.includes(d) || POSTER_STYLES.includes(d))) {
+      res.status(400).send('bad request');
+      return;
+    }
+    const car = await getCar(slug);
+    try {
+      const out = car ? await designPhoto(car, req.query || {}) : null;
+      if (!out) { res.status(404).send('not found'); return; }
+      res.setHeader('Content-Type', 'image/jpeg');
+      res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400');
+      res.status(200).send(out);
+    } catch (e) {
+      console.error('post-photo design failed', d, e?.message);
+      res.status(500).send('error');
+    }
+    return;
+  }
   const slug = String(req.query?.car || '');
   const i = Number(req.query?.i);
   if (!/^[a-z0-9-]{1,120}$/i.test(slug) || !Number.isInteger(i) || i < 0 || i > 19) {

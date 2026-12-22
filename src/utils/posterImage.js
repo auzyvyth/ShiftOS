@@ -2,7 +2,7 @@
 // (FinancingCalculator.jsx) and the loan poster (components/poster) both draw
 // remote photos onto a <canvas>, and both need the same service-worker-safe
 // loader. One copy.
-import { cdnImg } from './img';
+import { cdnImg } from './img.js';
 
 // Remote images (car photo, seller avatar) live on the Supabase CDN. A <canvas>
 // can only draw a fully-loaded, same-origin-safe HTMLImageElement, so we fetch →
