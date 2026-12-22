@@ -15,13 +15,13 @@ import useAuthCaptcha, { isCaptchaError, captchaErrorMessage } from "../hooks/us
 import { invalidateMarketplaceSettingsCache, MARKETPLACE_FALLBACK } from "../hooks/useMarketplaceSettings";
 import { PLAN_CONFIG } from "../utils/planConfig";
 import { accessState, billingState, isPlatformAccount } from "../utils/accountState";
-import FunnelTab from "../components/platform/FunnelTab";
-import TrafficTab from "../components/platform/TrafficTab";
+import MarketplaceOverview from "../components/platform/marketplace/MarketplaceOverview";
 import EngagementTab from "../components/platform/EngagementTab";
 import UserApprovalsTab from "../components/platform/UserApprovalsTab";
 import AccountsTab from "../components/platform/AccountsTab";
 import BuyersTab from "../components/platform/BuyersTab";
 import NewCarPricesTab from "../components/platform/NewCarPricesTab";
+import RunningPlatesTab from "../components/platform/RunningPlatesTab";
 import ErrorsTab from "../components/platform/ErrorsTab";
 import BroadcastTab from "../components/platform/BroadcastTab";
 import SocialQueueTab from "../components/platform/SocialQueueTab";
@@ -269,8 +269,8 @@ function BillingTab({ dealers, salesmen, dealerStats }) {
 const TAB_SECTION = {
   home: "work", review: "work", social: "work", reports: "work",
   accounts: "people", waitlist: "people", prospects: "people", sensus: "people",
-  marketplace: "marketplace", funnel: "marketplace", traffic: "marketplace", engagement: "marketplace", featureuse: "marketplace", popups: "marketplace", surveys: "marketplace",
-  buyers: "marketplace", assistant: "marketplace", newcars: "marketplace", broadcast: "marketplace", platform: "marketplace",
+  overview: "marketplace", marketplace: "marketplace", engagement: "marketplace", featureuse: "marketplace", popups: "marketplace", surveys: "marketplace",
+  buyers: "marketplace", assistant: "marketplace", newcars: "marketplace", plates: "marketplace", broadcast: "marketplace",
   billing: "money",
   activity: "safety", sessions: "safety", posture: "safety", errors: "safety", alerts: "safety", tripwire: "safety",
 };
@@ -332,7 +332,11 @@ export default function AdminPage() {
   // console. It used to be plain state: one entry, and Back closed the page.
   const navigate = useNavigate();
   const { tab: tabParam } = useParams();
-  const activeTab = TAB_SECTION[tabParam] ? tabParam : "home";
+  // MKT-OVERVIEW (2026-12-21): Funnel, Traffic and Volume became Marketplace > Overview.
+  // Old links and bookmarks to them land there.
+  const LEGACY_TAB = { funnel: "overview", traffic: "overview", platform: "overview" };
+  const wantedTab = LEGACY_TAB[tabParam] || tabParam;
+  const activeTab = TAB_SECTION[wantedTab] ? wantedTab : "home";
   const activeSection = TAB_SECTION[activeTab];
   const setActiveTab = (tab) => {
     if (tab !== activeTab) navigate(tab === "home" ? "/platform" : `/platform/${tab}`);
@@ -907,11 +911,13 @@ export default function AdminPage() {
       // owner resells, so kept out of Prospects (Drevo signups).
       { id: "sensus", label: "Sensus demos" },
     ] },
-    { id: "marketplace", label: "Marketplace", sub: "Drevo settings · analytics", tabs: [
+    { id: "marketplace", label: "Marketplace", sub: "Drevo analytics · settings", tabs: [
+      // MKT-OVERVIEW: every buyer-side number in one tab (visits per page and source, share links,
+      // sellers, searches, stock, one-click fixes). Replaced Funnel, Traffic and Volume.
+      // src/components/platform/marketplace/MarketplaceOverview.jsx
+      { id: "overview",    label: "Overview" },
       { id: "marketplace", label: "Settings" },
-      { id: "funnel",      label: "Funnel" },
-      // TRACK-REAL: engaged organic / bounced / machines, per seller (TrafficTab.jsx).
-      { id: "traffic",     label: "Traffic" },
+      // App engagement and the tabs below are about SELLERS using DrevoOS, not marketplace buyers.
       { id: "engagement",  label: "Engagement" },
       // Which seller features get used (USAGE-1): counts only, sellers who said yes.
       { id: "featureuse",  label: "Feature use" },
@@ -925,8 +931,9 @@ export default function AdminPage() {
       // Official new-car prices (NEWCAR-1): the one table every new-car
       // advisor's page and the public model pages read.
       { id: "newcars",     label: "New car prices" },
+      // JPJ running plate numbers (RUNNING-PLATES): one list, pasted in by hand, shown on Premium new-car pages.
+      { id: "plates",      label: "Running plates" },
       { id: "broadcast",   label: "Broadcast" },
-      { id: "platform",    label: "Volume" },
     ] },
     { id: "money", label: "Money", sub: "Plans · revenue", tabs: [
       { id: "billing", label: "Billing" },
@@ -1425,10 +1432,8 @@ export default function AdminPage() {
         <div className="adm-content" style={{ maxWidth: 1400, margin: "0 auto", padding: "28px 28px 80px" }}>
           {loading ? (
             <div style={{ textAlign: "center", padding: 80, color: "#4b5563" }}>Loading…</div>
-          ) : activeTab === "funnel" ? (
-            <FunnelTab />
-          ) : activeTab === "traffic" ? (
-            <TrafficTab />
+          ) : activeTab === "overview" ? (
+            <MarketplaceOverview onOpenTab={setActiveTab} />
           ) : activeTab === "engagement" ? (
             <EngagementTab accounts={accounts} accountStats={accountStats} />
           ) : activeTab === "buyers" ? (
@@ -1437,6 +1442,8 @@ export default function AdminPage() {
             <AssistantTab />
           ) : activeTab === "newcars" ? (
             <NewCarPricesTab />
+          ) : activeTab === "plates" ? (
+            <RunningPlatesTab />
           ) : activeTab === "broadcast" ? (
             <BroadcastTab dealers={dealers} salesmen={salesmen} />
           ) : activeTab === "activity" ? (
@@ -1838,23 +1845,6 @@ export default function AdminPage() {
                 </>
               );
             })()
-          ) : activeTab === "platform" ? (
-            <>
-              <div style={{ marginBottom: 18 }}>
-                <p style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#f1f5f9" }}>Volume</p>
-                <p style={{ margin: "4px 0 0", fontSize: 12, color: "#6b7280" }}>Volume across the whole platform. Revenue and subscription mix live in Billing.</p>
-              </div>
-              {/* The dealer / trial / expired / MRR cards and the subscription
-                  breakdown that used to sit here were the same figures Billing
-                  states, and the third copy of them (P2). Removed, not moved. */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14 }}>
-                <StatCard label="Cars for sale" value={stats.totalListings.toLocaleString()} sub="live on the marketplace now" />
-                <StatCard label="Total Enquiries" value={stats.totalEnquiries.toLocaleString()} />
-                <StatCard label="Dealers" value={stats.total} sub="mix and revenue in Billing" />
-                <StatCard label="Salesmen" value={salesmen.length} sub={`${salesmen.filter(s => !s.dealer_id).length} standalone`} />
-              </div>
-            </>
-
           ) : activeTab === "accounts" ? (
             /* ── ACCOUNTS ── one table for dealers and salesmen (P5), with the
                account record behind a row click (P6). Replaces the separate

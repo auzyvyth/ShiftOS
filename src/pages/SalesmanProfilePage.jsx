@@ -35,6 +35,8 @@ import { cleanSite, visibleSections, activePromos, flowRows, SECTION_SPAN, rankM
 import { hasStoredSession } from '../utils/panelCache';
 import ErrorScreen from '../components/ErrorScreen';
 import { usePushNotifications } from '../hooks/usePushNotifications';
+import { usePlanAllowances } from '../hooks/usePlanAllowances';
+import { liteFullLiveState } from '../utils/liteFullLive';
 import { pageAccent, paletteVars } from '../utils/pageAccent';
 import { aboutFacts } from '../utils/agentAbout';
 import { applyCarOrder, brandFromParam, orderedBrands, brandName } from '../utils/liveMaths';
@@ -42,6 +44,7 @@ import { publicPrice, HIDDEN_PRICE_CARD } from '../utils/hiddenPrice';
 import { splitRecon, reconLedger, reconSubline, isReconCar, stockHeadingKeys, reconTopSlides } from '../utils/reconPage';
 import { reconCopy } from '../config/reconPageCopy';
 import FitName from '../components/ui/FitName';
+import { DB_RUNNING_PLATES, isStale } from '../utils/runningPlates';
 
 // Seller-only, so buyers never download it.
 const LivePresenter = lazy(() => import('../components/live/LivePresenter'));
@@ -61,6 +64,7 @@ const CHUNK_LOADERS = {
   StepsBlock: () => import('../components/agent/site/StepsBlock'),
   FaqBlock: () => import('../components/agent/site/FaqBlock'),
   BookBlock: () => import('../components/agent/site/BookBlock'),
+  PlatesBlock: () => import('../components/agent/site/PlatesBlock'),
   LeadAlertsStep: () => import('../components/onboarding/LeadAlertsStep'),
   SiteStyle: () => import('../components/agent/site/SiteStyle'),
   PageLook: () => import('../components/agent/site/PageLook'),
@@ -755,7 +759,7 @@ export default function SalesmanProfilePage() {
   const heroCutChecked = useSeeThrough(profile && !profile.page_basic && !heroOverride ? heroImgUrl : null);
   const heroCutState = heroOverride ? heroOverride.cut : heroCutChecked;
   const ringAll = useRingCars(profile && !profile.page_basic && (heroFrameSet.layout === 'card' || heroFrameSet.layout === 'showroom') ? listings : null);
-  const ringCars = useMemo(() => (ringAll ? ringCarsFor(ringAll, heroFrameSet.ringBrand) : null), [ringAll, heroFrameSet.ringBrand]);
+  const ringCars = useMemo(() => (ringAll ? ringCarsFor(ringAll, heroFrameSet.ringBrand || cleanSite(siteRaw).ringBrand) : null), [ringAll, heroFrameSet.ringBrand, siteRaw]);
   const heroCarPick = useFirstSeeThrough(heroCutState === true ? heroCarCandidates(listings, heroFrameSet) : [], true);
   const heroCarUrl = heroCarPick.hit;
   // PAGE-FAST: the page is drawn ONCE, in the seller's chosen look. Until the look (site + hero link), the
@@ -769,6 +773,7 @@ export default function SalesmanProfilePage() {
     ...(styleNow === 'profile' ? ['ProfileLayout'] : []),
     ...(styleNow === 'recon' ? ['ReconHero'] : []),
     ...(styleNow !== 'profile' && heroFrameSet.layout === 'showroom' ? ['ShowroomHero'] : []),
+    ...(DB_RUNNING_PLATES ? ['PlatesBlock'] : []),
   ];
   const chunksReady = useChunks(proChunks);
   const [lookTimedOut, setLookTimedOut] = useState(false);
@@ -789,6 +794,18 @@ export default function SalesmanProfilePage() {
   const heroCarRef = useRef(null);
   const heroClip = useHeroCarClip(heroMeRef, heroCarRef, heroCarUrl,
     [heroImgUrl, heroFrameSet.size, heroFrameSet.x, heroFrameSet.y, heroFrameSet.carSize, heroFrameSet.layout]);
+
+  // RUNNING-PLATES: the one shared JPJ running-number list (Console > Marketplace > Running plates).
+  // Read once per Premium page; shown only on new-car pages and only while fresh (see flowItems).
+  const [plateRows, setPlateRows] = useState(null);
+  useEffect(() => {
+    if (!DB_RUNNING_PLATES || !isPro) return undefined;
+    let alive = true;
+    withTimeout(publicClient.from('running_plates').select('area, region, plate, checked_at'), 8000)
+      .then((res) => { if (alive && !res?.error) setPlateRows(res.data || []); })
+      .catch(() => { /* no plates this time */ });
+    return () => { alive = false; };
+  }, [isPro]);
 
   useEffect(() => {
     if (!slug || !profile?.id) { setNickname(''); return undefined; }
@@ -901,16 +918,45 @@ export default function SalesmanProfilePage() {
     try { return localStorage.getItem('xd_live_alerts_day') !== todayMy(); } catch { return true; }
   };
   const startPresenting = () => { setAlertsGate(false); setLiveBlock(null); setPresenting(true); };
+  // LITE-FULL-LIVE (owner, 2026-12-22; v2 after testing: "always ask first"): a Lite seller looking at their own
+  // page reads, under the WhatsApp button and never on the stage, how many free full Lives (Budget + Viewer) are
+  // left this month (it sat over the profile photo before, cut off). Before a Live opens, `goLive` asks them whether
+  // to use it (FullLiveAsk below); a yes reaches the presenter as `fullLiveChosen`, which marks that Live full
+  // (claim_full_live). The DB decides everything (my_plan_allowances, migration 20261227d; src/utils/liteFullLive.js).
+  // Read again when the presenter closes. Null (hidden) for Premium, dealers and before the migration.
+  const { allowance: ownerAllowance, reload: reloadOwnerAllowance } = usePlanAllowances(isOwner && !!profile?.page_basic);
+  const fullLive = liteFullLiveState(ownerAllowance);
+  const [fullAsk, setFullAsk] = useState(null);     // the question before a Lite Live: liteFullLiveState, or null
+  const [fullChosen, setFullChosen] = useState(false); // the seller's answer, passed to the presenter
+  // Every way into Live comes through here (the Live chip, ?live=1 from the dashboard, after the alerts step).
+  // A fresh read, so a Live just ended or a rejoin is counted right. Never blocks the Live if the read fails.
+  const goLive = async () => {
+    setFullChosen(false);
+    if (isOwner && profile?.page_basic) {
+      try {
+        const { data } = await supabase.rpc('my_plan_allowances');
+        const st = liteFullLiveState(data);
+        if (st?.offer) { setAlertsGate(false); setFullAsk(st); return; }
+      } catch { /* go Live as usual */ }
+    }
+    startPresenting();
+  };
+  const answerFullAsk = (yes) => { setFullAsk(null); setFullChosen(yes); startPresenting(); };
+  const wasPresenting = useRef(false);
+  useEffect(() => {
+    if (wasPresenting.current && !presenting) reloadOwnerAllowance();
+    wasPresenting.current = presenting;
+  }, [presenting, reloadOwnerAllowance]);
   const openLive = async () => {
     if (listings.length > 0) {
       if (alertsNeeded()) {
         try { localStorage.setItem('xd_live_alerts_day', todayMy()); } catch { /* private mode */ }
         await loadChunk('LeadAlertsStep');
-        if (!C.LeadAlertsStep) { startPresenting(); return; } // the ask could not download: never block the live
+        if (!C.LeadAlertsStep) { goLive(); return; } // the ask could not download: never block the live
         setAlertsGate(true);
         return;
       }
-      startPresenting();
+      goLive();
       return;
     }
     // The owner can read their own rows (RLS), so we can say WHY it is empty.
@@ -1533,6 +1579,9 @@ export default function SalesmanProfilePage() {
   const reconIds = ['cars', 'calculator', 'handover', 'faq'];
   const flowItems = [
     ...(reconOn ? reconIds.filter((id) => siteIds.includes(id)) : siteIds).map((id) => ({ id, span: SECTION_SPAN[id], node: siteNodes[id] })),
+    // RUNNING-PLATES: a running number only matters when registering a NEW car, so new-car pages only.
+    ...(pro && !reconOn && hasModels && C.PlatesBlock && plateRows?.length && !isStale(plateRows)
+      ? [{ id: 'plates', span: 'full', node: <C.PlatesBlock key="plates" rows={plateRows} /> }] : []),
     ...(pro ? [
       aboutSec && { id: 'about', span: reconOn ? 'full' : 'half', node: <React.Fragment key="about">{aboutSec}</React.Fragment> },
       whySec && { id: 'why', span: reconOn ? 'full' : 'half', node: <React.Fragment key="why">{whySec}</React.Fragment> },
@@ -1540,6 +1589,22 @@ export default function SalesmanProfilePage() {
       mapLocationStr && { id: 'find', span: reconOn ? 'full' : 'half', node: <React.Fragment key="find">{mapSec}</React.Fragment> },
     ] : []).filter(Boolean),
   ];
+  // PROFILE-FULL (owner, 2026-12-19: "everything below the listings ... we need to move that into the TikTok layout"):
+  // the Profile style keeps its own header and photo grid, and under the grid it gets the same sections the Standard
+  // page has under its cars (models, promos, delivery, book, calculator, handover, steps, faq, then about, why, track,
+  // find), in the seller's order. The Recon filter (reconIds) is NOT applied here: an advisor on Profile needs them.
+  const profileItems = profileOn && pro ? [
+    ...siteIds.filter((id) => id !== 'cars').map((id) => ({ id, span: SECTION_SPAN[id], node: siteNodes[id] })),
+    aboutSec && { id: 'about', span: 'full', node: <React.Fragment key="about">{aboutSec}</React.Fragment> },
+    whySec && { id: 'why', span: 'full', node: <React.Fragment key="why">{whySec}</React.Fragment> },
+    { id: 'track', span: 'full', node: <React.Fragment key="track">{trackSec}</React.Fragment> },
+    mapLocationStr && { id: 'find', span: 'full', node: <React.Fragment key="find">{mapSec}</React.Fragment> },
+  ].filter((x) => x && x.node) : [];
+  const profileBody = profileItems.length > 0 ? (
+    <>
+      {profileItems.map((x) => <div key={x.id} className="ps-row">{x.node}</div>)}
+    </>
+  ) : null;
   const siteBody = (
     <>
       {flowRows(flowItems).map((row) => (
@@ -1961,6 +2026,10 @@ export default function SalesmanProfilePage() {
         .ap-spec svg { flex-shrink: 0; width: 26px; height: 26px; padding: 5px; border-radius: 50%; color: #fff; background: var(--ap-a); }
         .ap-terms--pro { margin-top: 0; padding: 18px 20px; border-top: none; }
         @media (min-width: 1800px) { .ap-shell { max-width: 1640px; } }
+        /* PROFILE-FULL (owner, 2026-12-19: "it is not used the full space"): the Profile style runs edge to edge on a
+           phone; its own blocks set their inner padding (ProfileLayout CSS). */
+        .ap-shell.ap-shell--pf { padding-left: 0; padding-right: 0; }
+        .ap-shell--pf .ap-safe, .ap-shell--pf .ap-foot { padding-left: 16px; padding-right: 16px; }
         @media (min-width: 1024px) {
           .ap-cover { height: 220px; }
           .ap--pro .ap-cover { height: 300px; }
@@ -2001,7 +2070,7 @@ export default function SalesmanProfilePage() {
         {/* No site header (owner, 2026-10-03): just a back button on the cover.
             The page is the agent's own; Drevo is credited in the footer. */}
 
-        <div className="ap-shell">
+        <div className={`ap-shell${profileOn && pro ? ' ap-shell--pf' : ''}`}>
           {/* Cover: the agent's own photo, else the sky-to-sand fallback with the
               marketplace's warm wave bands (colour lives here and nowhere else). */}
           {pro && C.SiteStyle && <C.SiteStyle />}
@@ -2015,6 +2084,7 @@ export default function SalesmanProfilePage() {
               claim={reconCars.length > 0 ? rcCopy.heroClaim(firstName) : null} loading={loading && listings.length === 0}
               listSec={<>{carsSec}</>} calcSec={calcOk ? calcSec : null} soldSec={trackSec}
               aboutSec={<>{aboutSec}{whySec}{siteIds.includes('handover') && siteNodes.handover}{siteIds.includes('faq') && siteNodes.faq}{mapLocationStr && mapSec}</>}
+              allBody={profileBody}
             />
           )}
           {profileOn && pro ? null : pro ? heroPro : <div className="ap-cover">
@@ -2096,6 +2166,18 @@ export default function SalesmanProfilePage() {
                   </div>
                 )}
 
+                {/* LITE-FULL-LIVE: the owner's own line (never a buyer's), in the page's flow so it never covers
+                    the photo. White, colour on the border only, no pill. */}
+                {isOwner && fullLive && (
+                  <div role="status" style={{ background: '#fff', color: '#4b5563', border: `1px solid ${fullLive.left > 0 ? '#d1d5db' : '#dc2626'}`, borderRadius: 10, padding: '10px 12px', fontSize: 13, lineHeight: 1.5, margin: '12px 0 0' }}>
+                    <b style={{ color: '#111827' }}>{fullLive.left > 0 ? t('liteTaste.fullLive.left', { left: fullLive.left, limit: fullLive.limit }) : t('liteTaste.fullLive.usedUp')}</b>{' '}
+                    {fullLive.left > 0
+                      ? t('liteTaste.fullLive.leftSub', { mins: fullLive.graceMin })
+                      : t('liteTaste.fullLive.usedUpSub', { date: fullLive.resetsAt ? new Date(fullLive.resetsAt).toLocaleDateString(i18n.language?.startsWith('ms') ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'long' }) : '' })}{' '}
+                    {fullLive.left === 0 && <Link to="/salesman-lite/settings?section=premium" style={{ color: '#b91c1c', fontWeight: 700 }}>{t('liteTaste.fullLive.cta')}</Link>}
+                  </div>
+                )}
+
                 {/* Premium: a 2-line taste here, the whole story under "About me"
                     below the cars (owner: cars first, then who you are). */}
                 {pro && (profile.bio || aboutFacts(about, lang).length > 0 || about?.my_promise) && (
@@ -2143,7 +2225,7 @@ export default function SalesmanProfilePage() {
                 <PageNav items={flowItems.map((x) => ({
                   promos: { id: 'ap-promos', label: t('ap.nav.promos') }, models: { id: 'ap-models', label: t('ap.nav.models') }, cars: shownListings.length > 0 && { id: 'ap-cars', label: t('ap.nav.cars') },
                   calculator: shownListings.some((c) => Number(c.selling_price) > 0) && { id: 'ap-calc', label: t('ap.nav.calculator') }, delivery: { id: 'ap-delivery', label: t('ap.nav.delivery') },
-                  handover: { id: 'ap-handover', label: t('ap.nav.handover') }, steps: { id: 'ap-steps', label: t('ap.nav.steps') }, book: { id: 'ap-book', label: t('ap.nav.book') }, faq: { id: 'ap-faq', label: t('ap.nav.faq') },
+                  handover: { id: 'ap-handover', label: t('ap.nav.handover') }, steps: { id: 'ap-steps', label: t('ap.nav.steps') }, book: { id: 'ap-book', label: t('ap.nav.book') }, faq: { id: 'ap-faq', label: t('ap.nav.faq') }, plates: { id: 'ap-plates', label: t('ap.nav.plates') },
                   about: { id: 'ap-about', label: t('ap.nav.about') }, why: { id: 'ap-why', label: t('ap.nav.why') }, track: trust.recentSales.length > 0 && { id: 'ap-track', label: t('ap.nav.track') },
                   find: { id: 'ap-find', label: t('ap.nav.find') },
                 }[x.id]))} />
@@ -2207,9 +2289,28 @@ export default function SalesmanProfilePage() {
           userId={viewerId}
           eyebrow={t('ap.alerts.eyebrow')}
           intro={t('ap.alerts.intro')}
-          onDone={startPresenting}
+          onDone={goLive}
           onCancel={() => setAlertsGate(false)}
         />
+      )}
+
+      {/* LITE-FULL-LIVE v2: asked on the seller's own page, before the stage opens (viewers never see it). */}
+      {fullAsk && (
+        <div role="dialog" aria-modal="true" aria-labelledby="ap-fl-h" onClick={(e) => { if (e.target === e.currentTarget) setFullAsk(null); }}
+          style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(15,17,21,.45)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 16 }}>
+          <div style={{ width: '100%', maxWidth: 420, background: '#fff', border: '1px solid #dc2626', borderRadius: 14, padding: 18, display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 'env(safe-area-inset-bottom)' }}>
+            <h2 id="ap-fl-h" style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#111827' }}>{t('liteTaste.fullLive.askTitle')}</h2>
+            <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: '#4b5563' }}>{t('liteTaste.fullLive.askBody', { limit: fullAsk.limit, mins: fullAsk.graceMin })}</p>
+            <button type="button" onClick={() => answerFullAsk(true)}
+              style={{ height: 46, borderRadius: 10, border: 'none', background: '#dc2626', color: '#fff', fontSize: 15, fontWeight: 700, fontFamily: 'inherit', cursor: 'pointer' }}>
+              {t('liteTaste.fullLive.askYes')}
+            </button>
+            <button type="button" onClick={() => answerFullAsk(false)}
+              style={{ height: 46, borderRadius: 10, border: '1px solid #d1d5db', background: '#fff', color: '#111827', fontSize: 15, fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer' }}>
+              {t('liteTaste.fullLive.askNo')}
+            </button>
+          </div>
+        </div>
       )}
 
       {presenting && (
@@ -2221,6 +2322,8 @@ export default function SalesmanProfilePage() {
             // Lite page = Lite seller = the basic presenter (LIVE-BASIC). page_basic
             // comes from salesman_has_full_page, so trials and dealer-linked reps get it all.
             basic={!!profile?.page_basic}
+            // LITE-FULL-LIVE v2: the seller said yes to this month's free full Live (FullLiveAsk).
+            fullLiveChosen={fullChosen}
             // IDEA-32: only a standalone seller can invite (claim_referral).
             canInvite={!profile?.dealer_id}
             // IDEA-62: the report's "Make its loan poster" opens the seller's own panel.

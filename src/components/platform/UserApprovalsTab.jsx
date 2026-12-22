@@ -3,6 +3,9 @@ import { platformClient as supabase } from "../../lib/platformClient";
 import InfoHint from "../ui/InfoHint";
 import { useModalHistory } from "../../hooks/useModalHistory";
 import { purgeKycFiles, sweepOrphanKycFiles } from "../../utils/kycPurge";
+// REVIEW-DETAILS: the four groups of seller facts under an opened card, and the row that
+// shows "Not given" instead of hiding an empty field.
+import SellerReviewDetails, { DetailRow } from "./SellerReviewDetails";
 
 // Drevo Ops — identity approval queue. Every self-signup seller (dealer / solo
 // salesman) lands here 'pending'. They are NOT locked out while they wait: since
@@ -289,22 +292,28 @@ export default function UserApprovalsTab({ kindFilter = null, embedded = false, 
                   <div style={{ padding: "4px 15px 15px", borderTop: "1px solid rgba(255,255,255,0.05)" }}>
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: 16, marginTop: 12 }}>
                       <div>
-                        <Row label="Full name" value={r.full_name} />
-                        <Row label="Email" value={r.email} />
+                        {/* REVIEW-DETAILS: these rows used to vanish when empty, so a reviewer could not
+                            tell what was missing. A decidable card now shows every row, empty ones as
+                            "Not given". "Business" was the salesman's page name (signup saves the slug
+                            there, PUBLIC-NAME-1), so for a salesman it moved to "Page name" in the
+                            Where they sell group; a dealer's is the real business name and stays here.
+                            "Submitted" meant ID photos sent, so it now says so. */}
+                        <DetailRow label="Full name" value={r.full_name} />
+                        <DetailRow label="Email" value={r.email} />
                         {isIncomplete ? (
                           <Row label="Started" value={fmtDate(r.created_at)} />
                         ) : (
                           <>
-                            <Row label="Phone" value={r.phone} />
-                            <Row label="IC" value={r.ic_last4 ? `••••••-••-${r.ic_last4}` : null} />
-                            <Row label="Plan" value={PLAN_LABEL[r.plan] || r.plan} />
+                            <DetailRow label="Phone" value={r.phone} />
+                            <DetailRow label="IC (last 4)" value={r.ic_last4 ? `••••••-••-${r.ic_last4}` : null} />
+                            <DetailRow label="Plan" value={PLAN_LABEL[r.plan] || r.plan} />
                           </>
                         )}
-                        <Row label="Business" value={r.dealership} />
+                        {(isIncomplete || r.role === "dealer") && <Row label="Business" value={r.dealership} />}
                         {isIncomplete ? (
                           <Row label="Reminder" value={r.signup_reminder_sent_at ? `Sent ${fmtDate(r.signup_reminder_sent_at)}` : "Not sent yet"} />
                         ) : (
-                          <Row label="Submitted" value={fmtDate(r.kyc_submitted_at)} />
+                          <DetailRow label="ID submitted" value={r.kyc_submitted_at ? fmtDate(r.kyc_submitted_at) : null} missing="Not yet" />
                         )}
                       </div>
                       {!isIncomplete && (
@@ -327,6 +336,10 @@ export default function UserApprovalsTab({ kindFilter = null, embedded = false, 
                       </div>
                       )}
                     </div>
+
+                    {/* REVIEW-DETAILS: who they are, where they sell, activity, plan and payments.
+                        Loads only when the card is opened (one seller at a time). */}
+                    {!isIncomplete && <SellerReviewDetails userId={r.id} />}
 
                     {isIncomplete ? (
                       <div style={{ display: "flex", gap: 8, marginTop: 18, paddingTop: 14, borderTop: "1px solid rgba(255,255,255,0.05)" }}>

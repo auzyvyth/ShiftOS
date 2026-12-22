@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, Navigate, useParams } from "react-router-dom";
+import { useMarketplaceTracking } from "../../hooks/useMarketplaceTracking";
+import { trackEvent } from "../../utils/analytics";
 import { Helmet } from "react-helmet";
 import {
   ChevronRight, ChevronDown, ChevronLeft, ArrowRight, Tag, BadgePercent, Zap, MapPin, Trophy,
@@ -20,6 +22,9 @@ import { sellerWaUrl } from "../../utils/sellerWhatsApp";
 import { cdnImg, isSeeThroughPhoto } from "../../utils/img";
 import { useModalHistory } from "../../hooks/useModalHistory";
 import { malaysiaDate } from "../../utils/myDay";
+import { urgencyWords } from "../../utils/offerUrgency";
+import { netAfter } from "../../utils/offerPrice";
+import OfferUrgency from "../../components/offers/OfferUrgency";
 import { useDeals, dealBrands, dealModels, dealBrandCards, dealTopModels } from "./useDeals";
 
 // /deals, /deals/:brand, /deals/:brand/:model -- OFFERS-1 (IDEA-64, owner 2026-12-13), laid out
@@ -38,14 +43,13 @@ const SHORT_REPLY = {
 };
 const shortDate = (d) => (d ? new Date(d).toLocaleDateString("en-MY", { day: "numeric", month: "short", timeZone: "Asia/Kuala_Lumpur" }) : "-");
 const giftCount = (d) => (d.gifts || []).length + (d.other ? 1 : 0);
-// "About RM x after rebate" = the model's cheapest Peninsular official price minus the dealership's
+// "As low as RM x with the full rebate" = the model's cheapest Peninsular official price minus the dealership's
 // rebate the advisor lists. Only for an advisor on the Peninsular price list: Sabah, Sarawak, Labuan and Langkawi have
 // their own prices and we only hold Peninsular here, so they show no figure rather than a wrong one.
 const otherZone = (d) => /sabah|sarawak|labuan/i.test(d.state || "") || /langkawi/i.test(d.city || "");
-const afterRebate = (from, d) => {
-  const r = Number(d.rebate) || 0;
-  return from > 0 && r > 0 && r < from && !otherZone(d) ? from - r : null;
-};
+// REBATE-PER-VARIANT: a same-for-all rebate above 30% of the cheapest price gives no "as low as" figure (netAfter in
+// utils/offerPrice.js), so one big rebate meant for a single variant never shows as the cheapest variant's price.
+const afterRebate = (from, d) => (otherZone(d) ? null : netAfter(from, d.rebate));
 // VARIANT-REBATES (owner 2026-12-16): an offer whose rebate differs by variant comes with `variants` from get_deals
 // (migration 20261216a): [{ id, variant, price (official Peninsular), rebate (null = none) }], cheapest first, and its
 // `rebate` is the highest amount, read as "up to". A same-for-all offer has no `variants` and reads exactly as before.
@@ -86,6 +90,8 @@ export default function DealsPage() {
   const view = mSlug ? "model" : bSlug ? "brand" : "home";
 
   useEffect(() => { window.scrollTo(0, 0); }, [view, bSlug, mSlug]);
+  // MKT-OVERVIEW: one page view per /deals, /deals/<brand>, /deals/<brand>/<model> (Console > Marketplace > Overview).
+  useMarketplaceTracking();
 
   if (bSlug && !brand) return <Navigate to="/deals" replace />;
 
@@ -244,7 +250,7 @@ function BrandView({ s, brand, models }) {
             <Tag size={34} strokeWidth={1.4} />
             <b>Can't find what you want?</b>
             <span>Tell us the car you want and sales advisors reply to you.</span>
-            <Link to="/find-me" className="dl-ask-btn"><SparkGlyph /> Ask advisors <ArrowRight size={16} /></Link>
+            <Link to={`/find-me?condition=new&brand=${encodeURIComponent(brand)}`} className="dl-ask-btn"><SparkGlyph /> Ask advisors <ArrowRight size={16} /></Link>
           </div>
         </div>
         <div className="dl-trust">
@@ -362,6 +368,17 @@ function leftLabel(until) {
   return n === 1 ? "1 day left" : `${n} days left`;
 }
 
+// MKT-OVERVIEW: what a buyer did with one offer, for Console > Marketplace > Overview.
+// "open" = opened the offer's details (card_click), "wa" = tapped WhatsApp (whatsapp_click).
+// The seller and their model card go with it, so the seller's row counts it too.
+function trackOffer(kind, d, brand, model) {
+  trackEvent(null, kind === "wa" ? "whatsapp_click" : "card_click", {
+    salesman_slug: d.slug || null,
+    car_id: d.card_id || null,
+    metadata: { source: "deals", brand, model },
+  });
+}
+
 // What the buyer reads about one advisor's offer. Shared by the card and the details pop-up.
 function useOfferFacts(d, brand, model) {
   const reply = replyTimeLabel({ median_minutes: d.reply_median_minutes, samples: d.reply_samples });
@@ -369,7 +386,7 @@ function useOfferFacts(d, brand, model) {
   const first1 = (d.full_name || "").split(" ")[0];
   const wa = d.has_whatsapp ? sellerWaUrl({
     slug: d.slug, car: d.card_id || undefined,
-    text: `Hi ${first1}, I saw your offer on Drevo for the ${brand} ${model}${rebate ? ` (${isVr(d) ? "up to " : ""}${rm(rebate)} rebate)` : ""}. Is it still on?`,
+    text: `Hi ${first1}, I saw your offer on Drevo for the ${brand} ${model}${rebate ? ` (up to ${rm(rebate)} rebate)` : ""}. Is it still on?`,
   }) : null;
   return { reply, rebate, first1, wa, where: [d.city, d.state].filter(Boolean).join(", ") };
 }
@@ -397,9 +414,11 @@ function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFul
   const gifts = d.gifts || [];
   const more = gifts.length - CARD_GIFTS;
   const left = leftLabel(d.until);
+  const units = urgencyWords(d, malaysiaDate(), "en")?.label || ""; // OFFER-UNITS / OFFER-TAGS
   const openIt = (e) => {
     if (e.target.closest && e.target.closest("a, .dl-pick, .dl-vr")) return; // WhatsApp, Compare and the variant list keep their own tap
     setOpen(true);
+    trackOffer("open", d, brand, model);
   };
   return (
     <>
@@ -407,7 +426,7 @@ function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFul
         className={`dl-card dl-o${top ? " top" : ""}${picked ? " picked" : ""}`}
         role="button" tabIndex={0} aria-label={`Offer details, ${d.full_name}`}
         onClick={openIt}
-        onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); setOpen(true); } }}
+        onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); setOpen(true); trackOffer("open", d, brand, model); } }}
       >
         {top && <span className="dl-ribbon"><Trophy size={15} strokeWidth={2} /> Highest rebate</span>}
         <div className="dl-who"><WhoBlock d={d} where={where} reply={reply} />
@@ -420,11 +439,11 @@ function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFul
           ) : <ChevronRight size={20} className="dl-chev" aria-hidden="true" />}
         </div>
         <div className="dl-reb">
-          {rebate ? <>{isVr(d) && <span className="dl-reb-up">Up to</span>}<span className="dl-reb-rm">RM</span><strong>{Math.round(rebate).toLocaleString("en-MY")}</strong><span className="dl-reb-l">dealer<br />rebate</span></>
+          {rebate ? <><span className="dl-reb-up">Up to</span><span className="dl-reb-rm">RM</span><strong>{Math.round(rebate).toLocaleString("en-MY")}</strong><span className="dl-reb-l">dealer<br />rebate</span></>
             : <span className="dl-reb-none">No rebate</span>}
         </div>
         {after && (
-          <p className="dl-after">From {rm(after.from)} <ArrowRight size={13} /> <b>about {rm(after.net)}</b> after rebate{after.variant ? ` (${after.variant})` : ""}</p>
+          <p className="dl-after">From {rm(after.from)} <ArrowRight size={13} /> as low as <b>{rm(after.net)}</b> with the full rebate{after.variant ? ` (${after.variant})` : ""}</p>
         )}
         {vrRows(d).length > 0 && (
           <div className="dl-vr">
@@ -441,9 +460,11 @@ function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFul
             {d.other && <span className="dl-more" title={d.other} style={{ display: "inline-flex", alignItems: "center", gap: 4, minWidth: 0 }}><OfferIcon name="other" size={16} />{d.other.length > 34 ? `${d.other.slice(0, 33)}…` : d.other}</span>}
           </div>
         )}
+        {/* OFFER-TAGS: the advisor's label ("Limited stock: 3 left", "Rare find"), red text (the end date is already in the meta row below). */}
+        {units && <OfferUrgency offer={d} today={malaysiaDate()} lang="en" showEnding={false} style={{ margin: "2px 0" }} />}
         <div className="dl-meta"><span><Clock size={15} strokeWidth={1.8} /> Offer ends {fmtDate(d.until)}</span>{left && <b>{left}</b>}</div>
         {wa && (
-          <a className={`dl-wa${first ? " solid" : ""}`} href={wa} target="_blank" rel="noopener noreferrer">
+          <a className={`dl-wa${first ? " solid" : ""}`} href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackOffer("wa", d, brand, model)}>
             <WaGlyph /> <span>WhatsApp {first1}</span> <ArrowRight size={16} />
           </a>
         )}
@@ -460,7 +481,7 @@ function VariantTable({ d }) {
   return (
     <table className="dl-vr-t">
       <thead>
-        <tr><th scope="col">Variant</th><th scope="col">Rebate</th>{!own && <th scope="col">After rebate</th>}</tr>
+        <tr><th scope="col">Variant</th><th scope="col">Rebate, up to</th>{!own && <th scope="col">With full rebate</th>}</tr>
       </thead>
       <tbody>
         {vrRows(d).map((v) => {
@@ -537,14 +558,14 @@ function CompareTable({ list, brand, model, from, onRemove }) {
           <tbody>
             <tr className="dl-cmp-reb">
               <th scope="row" className="dl-cmp-l">Rebate</th>
-              {list.map((d) => <td key={d.slug}>{Number(d.rebate) > 0 ? <>{isVr(d) && <small className="dl-cmp-up">up to</small>}<b>{rm(Number(d.rebate))}</b></> : <span className="dl-cmp-no">None</span>}</td>)}
+              {list.map((d) => <td key={d.slug}>{Number(d.rebate) > 0 ? <><small className="dl-cmp-up">up to</small><b>{rm(Number(d.rebate))}</b></> : <span className="dl-cmp-no">None</span>}</td>)}
             </tr>
             {anyAfter && (
               <tr>
-                <th scope="row" className="dl-cmp-l">After rebate<small>from {rm(from)}</small></th>
+                <th scope="row" className="dl-cmp-l">With full rebate<small>from {rm(from)}</small></th>
                 {list.map((d) => {
                   const a = afterInfo(from, d);
-                  return <td key={d.slug}>{a ? <><b>about {rm(a.net)}</b>{a.variant && <small>{a.variant}, from {rm(a.from)}</small>}</> : <span className="dl-cmp-no">{otherZone(d) ? "Ask (own price list)" : "-"}</span>}</td>;
+                  return <td key={d.slug}>{a ? <><b>as low as {rm(a.net)}</b>{a.variant && <small>{a.variant}, from {rm(a.from)}</small>}</> : <span className="dl-cmp-no">{otherZone(d) ? "Ask (own price list)" : "-"}</span>}</td>;
                 })}
               </tr>
             )}
@@ -580,7 +601,7 @@ function CompareTable({ list, brand, model, from, onRemove }) {
           </tbody>
         </table>
       </div>
-      {anyAfter && <p className="dl-note">After rebate = the cheapest variant's official Peninsular price, on the road without insurance, minus the dealer rebate the advisor lists.{anyVr ? " Where the rebate differs by variant, it's the variant that comes out cheapest after its own rebate, named under the figure." : ""} Confirm the final price with the advisor.</p>}
+      {anyAfter && <p className="dl-note">With full rebate = the cheapest variant's official Peninsular price, on the road without insurance, minus the full rebate the advisor lists. Not every buyer gets all of it (some parts depend on a trade-in or other terms).{anyVr ? " Where the rebate differs by variant, it's the variant that comes out cheapest after its own rebate, named under the figure." : ""} Confirm the final price with the advisor.</p>}
       {open && <OfferDetails d={open} brand={brand} model={model} onClose={() => setOpen(null)} />}
     </>
   );
@@ -589,7 +610,7 @@ function CompareTable({ list, brand, model, from, onRemove }) {
 function CompareWa({ d, brand, model, solid }) {
   const { first1, wa } = useOfferFacts(d, brand, model);
   if (!wa) return <span className="dl-cmp-no">-</span>;
-  return <a className={`dl-wa dl-cmp-wa${solid ? " solid" : ""}`} href={wa} target="_blank" rel="noopener noreferrer"><WaGlyph /> <span>{first1}</span></a>;
+  return <a className={`dl-wa dl-cmp-wa${solid ? " solid" : ""}`} href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackOffer("wa", d, brand, model)}><WaGlyph /> <span>{first1}</span></a>;
 }
 
 function OfferDetails({ d, brand, model, onClose }) {
@@ -598,6 +619,7 @@ function OfferDetails({ d, brand, model, onClose }) {
   const { reply, rebate, first1, wa, where } = useOfferFacts(d, brand, model);
   const gifts = d.gifts || [];
   const left = leftLabel(d.until);
+  const units = urgencyWords(d, malaysiaDate(), "en")?.label || ""; // OFFER-UNITS / OFFER-TAGS
   return createPortal(
     <div className="dl-sheet-bg dl-det-bg" onClick={onClose} role="presentation">
       <div className="dl-sheet dl-det" role="dialog" aria-modal="true" aria-label={`Offer from ${d.full_name}`} onClick={(e) => e.stopPropagation()}>
@@ -606,7 +628,7 @@ function OfferDetails({ d, brand, model, onClose }) {
           <div className="dl-who"><WhoBlock d={d} where={where} reply={reply} /></div>
           <button type="button" aria-label="Close" onClick={onClose}><X size={20} /></button>
         </div>
-        {rebate && <div className="dl-det-reb">{isVr(d) && <span className="dl-det-up">Up to</span>}<strong>{rm(rebate)}</strong><span>dealer rebate</span></div>}
+        {rebate && <div className="dl-det-reb"><span className="dl-det-up">Up to</span><strong>{rm(rebate)}</strong><span>dealer rebate</span></div>}
         {vrRows(d).length > 0 && (<><h3 className="dl-det-t">Rebate by variant ({vrRows(d).length})</h3><div className="dl-vr"><VariantTable d={d} /></div></>)}
         {gifts.length > 0 && (
           <>
@@ -617,10 +639,11 @@ function OfferDetails({ d, brand, model, onClose }) {
           </>
         )}
         {d.other && (<><h3 className="dl-det-t">Also from the advisor</h3><p className="dl-det-o"><OfferIcon name="other" size={16} /> {d.other}</p></>)}
+        {units && <OfferUrgency offer={d} today={malaysiaDate()} lang="en" showEnding={false} style={{ margin: "6px 0 10px" }} />}
         <div className="dl-det-row"><span>Offer ends</span><b>{fmtDate(d.until)}{left ? ` · ${left}` : ""}</b></div>
         <p className="dl-det-n">Offers are written by the advisor, not by Drevo. Confirm the offer in writing before you pay anything.</p>
         {wa && (
-          <a className="dl-wa solid" href={wa} target="_blank" rel="noopener noreferrer">
+          <a className="dl-wa solid" href={wa} target="_blank" rel="noopener noreferrer" onClick={() => trackOffer("wa", d, brand, model)}>
             <WaGlyph /> <span>WhatsApp {first1}</span> <ArrowRight size={16} />
           </a>
         )}
@@ -1008,6 +1031,8 @@ const CSS = `
   .dl-gr { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .dl-gi { width: 38px; height: 38px; border-radius: 50%; background: #fff; box-shadow: 0 1px 6px rgba(15,23,42,.12); display: inline-flex; align-items: center; justify-content: center; color: #1f2430; flex-shrink: 0; }
   .dl-more { height: 34px; padding: 0 12px; border-radius: 999px; background: #f2f4f7; font-size: 13px; font-weight: 700; color: #2b3038; display: inline-flex; align-items: center; max-width: 100%; }
+  .dl-units { margin: 0; font-size: 13px; font-weight: 700; color: #dc2626; }
+  .dl-units-b { color: #dc2626 !important; }
   .dl-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: #4b5260; }
   .dl-meta span { display: inline-flex; align-items: center; gap: 5px; }
   .dl-meta b { font-weight: 700; color: #2b3038; white-space: nowrap; }

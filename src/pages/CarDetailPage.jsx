@@ -1,3 +1,13 @@
+/*
+ * CarDetailPage.jsx — the public page for one car (routes /showroom/:slug on the marketplace and
+ * /cars/:slug on a dealer site). Buyers see it, so it reads only public data: the view
+ * public_car_listings, seller_public_stats, profiles (public fields), dealer_products; writes
+ * analytics_events. DB functions: get_salesman_by_id, get_dealer_profile_by_id, compute_market_avg,
+ * get_agent_reply_time, open_enquiry_ref.
+ * Contact buttons go through the server so the seller's number never reaches the browser:
+ * /api/wa, /api/call-number, /api/enquiry, /api/booking (leads land in the leads table).
+ * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
+ */
 import React, { useState, useEffect, useRef } from "react";
 import { useModalHistory } from '../hooks/useModalHistory';
 import { Helmet } from "react-helmet";
@@ -53,7 +63,8 @@ import { getCategoryCfg } from "../utils/serviceCategories";
 import { getChassisCode } from "../utils/chassisCodes";
 import { maskVin } from "../utils/maskVin";
 import DamageMap from "../components/DamageMap";
-import NewCarListingInfo, { useNewCarInfo, useNewCarVariant, VariantChips, ColourChips } from "../components/newcar/NewCarListingInfo";
+import NewCarListingInfo, { useNewCarInfo, useNewCarVariant, VariantChips, ColourChips, OfferPriceLine } from "../components/newcar/NewCarListingInfo";
+import { useOfferForCard } from "../hooks/useLiveOffers";
 import { useModelColours } from "../hooks/useModelColours";
 import { colourPhoto, withColourPhoto } from "../utils/modelColours";
 import { newModelPath } from "../utils/newCars";
@@ -1196,6 +1207,8 @@ export default function CarDetailPage() {
   // null = the seller hid the price (hiddenPrice.js): every price spot shows the label.
   const shownPrice = car?.hide_price ? null : (newCarVariant?.price ?? car?.selling_price);
   const priceHidden = !(Number(shownPrice) > 0);
+  // OFFER-PRICE: the seller's live offer for this model card (get_deals, matched by card id), shown under the price.
+  const cardOffer = useOfferForCard(car?.is_model_card && car?.condition === 'new' && !priceHidden ? car.id : null);
   const [dealer, setDealer] = useState(null);
   const ctaCtx = useCTAContext();
   const { addToCompare, removeFromCompare, isInCompare } = useCompare();
@@ -2805,6 +2818,7 @@ export default function CarDetailPage() {
               />
             )}
           </div>
+          <OfferPriceLine offer={cardOffer} variantId={newCarVariant?.model_id} price={shownPrice} th={th} />
           <VariantChips variants={newCarVariants} current={newCarVariant} onPick={chooseNewCarVariant} th={th} />
           <ColourChips colours={newCarColours} picked={pickedColour} onPick={setColourPick} colourRows={colourRows} th={th} />
           <div style={{ marginTop:8 }}><MarketPriceTag car={car} isXdrive={isXdrive} th={th} /></div>
@@ -3341,6 +3355,7 @@ export default function CarDetailPage() {
                 <div style={{ marginTop: 8, display: "flex", justifyContent: "flex-end" }}>
                   <MarketPriceTag car={car} isXdrive={isXdrive} th={th} />
                 </div>
+                <OfferPriceLine offer={cardOffer} variantId={newCarVariant?.model_id} price={shownPrice} th={th} align="right" />
               </div>
             </div>
             <VariantChips variants={newCarVariants} current={newCarVariant} onPick={chooseNewCarVariant} th={th} />

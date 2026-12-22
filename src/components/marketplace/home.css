@@ -62,11 +62,19 @@
   box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 2px 0 #9b0f0f, 0 8px 18px rgba(220,38,38,.28); }
 .hh-cta:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 0 0 #9b0f0f, 0 4px 10px rgba(220,38,38,.22); }
 .hh-cta svg { width: calc(36 * var(--u)); height: calc(36 * var(--u)); }
-.hh-links { display: flex; align-items: center; justify-content: space-around; padding: calc(22 * var(--u)) 0 calc(18 * var(--u)); }
-.hh-links a { display: flex; align-items: center; gap: calc(18 * var(--u)); color: var(--hm-ink); text-decoration: none;
-  font-weight: 600; font-size: calc(19 * var(--u)); white-space: nowrap; }
-.hh-links svg { width: calc(28 * var(--u)); height: calc(28 * var(--u)); }
-.hh-links i { width: 1px; height: calc(34 * var(--u)); background: var(--hm-line); }
+/* Calculator + Find me under the search button (owner, 2026-12-20: "it's so small right now,
+   I don't think people can see it"). Two real buttons side by side, at least 48px tall and
+   15px text on a phone (they were ~8px text, scaled from the mockup). Find me is the red
+   one: it is the way a buyer tells advisors what they want (FINDME, src/pages/FindMePage.jsx). */
+.hh-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px 0 4px; }
+.hh-links a { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 6px 10px;
+  box-sizing: border-box; border: 1.5px solid var(--hm-line); border-radius: 14px; background: #fff; color: var(--hm-ink);
+  text-decoration: none; text-align: center; line-height: 1.2; font-weight: 700; font-size: 15px;
+  box-shadow: 0 1px 2px rgba(15,17,21,.06); -webkit-tap-highlight-color: transparent; }
+.hh-links a:active { transform: translateY(1px); }
+.hh-links a.hh-link--findme { border-color: var(--hm-red); color: var(--hm-red); }
+.hh-links svg { flex: none; width: 20px; height: 20px; }
+.hh-links i { display: none; }
 
 /* ── SECTIONS UNDER THE HERO ─────────────────────────────────── */
 .hm-wrap { font-family: 'Outfit', system-ui, sans-serif; color: var(--hm-ink); }
@@ -117,6 +125,8 @@
   .hm-cat:hover { background: #e6e9ed; }
   .hm-all:hover { color: var(--hm-ink); }
   .hh-links a:hover, .hm-tile[href]:hover b { color: var(--hm-red); }
+  .hh-links a:hover { border-color: var(--hm-red); }
+  .hh-links a.hh-link--findme:hover { background: #fef2f2; }
   .hh-tab[aria-pressed="false"]:hover { background: #e8eaee; }
 }
 
@@ -147,10 +157,9 @@
   .hh-field-in input { font-size: 15px !important; }
   .hh-cta { margin: 0; height: 56px; border-radius: 14px; font-size: 18px; gap: 10px; }
   .hh-cta svg { width: 22px; height: 22px; }
-  .hh-links { grid-column: 1 / -1; justify-content: center; gap: 40px; padding: 4px 0 2px; }
-  .hh-links a { font-size: 14px; gap: 8px; }
-  .hh-links svg { width: 20px; height: 20px; }
-  .hh-links i { height: 22px; }
+  .hh-links { grid-column: 1 / -1; gap: 12px; padding: 4px 0 2px; }
+  .hh-links a { min-height: 52px; font-size: 16px; gap: 10px; }
+  .hh-links svg { width: 22px; height: 22px; }
 
   .hm-sec { max-width: 1280px; margin: 0 auto; padding: 40px 40px 0; }
   .hm-sec--guides { padding-bottom: 56px; }

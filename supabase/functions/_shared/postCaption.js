@@ -34,10 +34,12 @@ export function siteHost(url) {
 
 // "Full details + the seller: search "2025 Honda Civic" on drevo.my". Plain text, never a
 // URL: TikTok and Instagram do not make links clickable and validateText refuses https://.
-export function findLine(car, url) {
+// `lang: 'ms'` (a seller posting on their own pages, SELLER-SOCIAL) gives the Malay line.
+export function findLine(car, url, lang = 'en') {
   const host = siteHost(url);
   const name = carTitle(car, { variant: false });
-  return host ? `Full details + the seller: search "${name}" on ${host}` : '';
+  if (!host) return '';
+  return lang === 'ms' ? `Butiran penuh: cari "${name}" di ${host}` : `Full details + the seller: search "${name}" on ${host}`;
 }
 
 const tagWord = (s) => String(s || '').normalize('NFKD').replace(/[^A-Za-z0-9]/g, '').toLowerCase();
@@ -98,15 +100,15 @@ export function clip(text, max) {
 // Each platform is a list of pieces. `must` pieces are never dropped; the rest are dropped
 // from the LAST in `dropOrder` first until the text fits. `desc` is clipped, not dropped,
 // before anything else goes.
-function layout(platform, car, url, credit = '') {
+function layout(platform, car, url, credit = '', lang = 'en') {
   const title = carTitle(car);
   const price = (car.hide_price ? '' : money(car.selling_price ?? car.price));
   const specs = [km(car.mileage), car.state || car.city || ''].filter(Boolean).join(' · ');
   const extra = [car.transmission, car.fuel_type].filter(Boolean).join(' · ');
   const desc = car.description || '';
   const headline = price ? `${title}\n${price}` : title;
-  const cta = platform === 'facebook' || platform === 'threads' ? url : findLine(car, url);
-  const ctaLabel = platform === 'facebook' ? 'Photos and details: ' : '';
+  const cta = platform === 'facebook' || platform === 'threads' ? url : findLine(car, url, lang);
+  const ctaLabel = platform === 'facebook' ? (lang === 'ms' ? 'Gambar dan butiran: ' : 'Photos and details: ') : '';
   // Drevo's own pages post a seller's car: the seller is credited by name (moral rights, and honest
   // about who is advertising). Empty for a seller posting their own car.
   const creditLine = credit ? `Listed on Drevo by ${credit}` : '';
@@ -155,8 +157,8 @@ function join(pieces, joiner) {
   return pieces.filter((p) => p.text).map((p) => p.text).join(joiner);
 }
 
-function fit(platform, car, url, limit, credit = '') {
-  const { pieces, dropOrder, joiner } = layout(platform, car, url, credit);
+function fit(platform, car, url, limit, credit = '', lang = 'en') {
+  const { pieces, dropOrder, joiner } = layout(platform, car, url, credit, lang);
   const dropped = [];
   let cur = pieces.map((p) => ({ ...p }));
   // 1. clip the free-text description to what is left
@@ -179,7 +181,8 @@ function fit(platform, car, url, limit, credit = '') {
 
 // Build the post for one platform. `url` is the full car link (with its ?src= and ?ref=).
 // `credit` = the seller's name when Drevo's own page posts their car (empty when a seller posts their own).
-export function buildPost(platform, car, url, { credit = '' } = {}) {
+// `lang` = 'ms' for the Malay link line (sellers' own pages); default English (Drevo's pages, unchanged).
+export function buildPost(platform, car, url, { credit = '', lang = 'en' } = {}) {
   const warnings = [];
   const price = (car.hide_price ? '' : money(car.selling_price ?? car.price));
   if (!price) warnings.push('no_price');
@@ -193,14 +196,14 @@ export function buildPost(platform, car, url, { credit = '' } = {}) {
       [[car.year, car.model].filter(Boolean).join(' '), price],
     ].map(([t, p]) => [t, p].filter(Boolean).join(' '));
     const title = cands.find((c) => len(c) <= TIKTOK_TITLE_MAX) || clip(cands[2], TIKTOK_TITLE_MAX);
-    const body = fit('tiktok', car, url, LIMITS.tiktok, credit);
+    const body = fit('tiktok', car, url, LIMITS.tiktok, credit, lang);
     if (len(cands[2]) > TIKTOK_TITLE_MAX) warnings.push('title_clipped');
     return { platform, title, text: body.text, length: len(body.text), limit: LIMITS.tiktok,
       titleLimit: TIKTOK_TITLE_MAX, fits: body.fits, dropped: body.dropped, warnings };
   }
   const limit = LIMITS[platform];
   if (!limit) throw new Error('unknown platform ' + platform);
-  const r = fit(platform, car, url, limit, credit);
+  const r = fit(platform, car, url, limit, credit, lang);
   if (!r.fits) warnings.push('too_long');
   return { platform, text: r.text, length: len(r.text), limit, fits: r.fits, dropped: r.dropped, warnings };
 }
@@ -241,9 +244,11 @@ export const ERROR_TEXT = {
 // The link a post carries: the car's canonical address + where the visit came from.
 // A solo seller's car lives at /showroom/<slug> (api/og.js carCanonical). A dealer with a
 // storefront subdomain is not handled here yet: the dealer screen must pass its own base.
-export function carLink(siteUrl, car, sellerSlug) {
+// `src` defaults to 'autopost' (Drevo's pages); a seller's own post passes the network name
+// ('facebook', ...) so their Traffic by platform counts it there.
+export function carLink(siteUrl, car, sellerSlug, src = 'autopost') {
   const q = new URLSearchParams();
-  q.set('src', 'autopost');
+  q.set('src', src);
   if (sellerSlug) q.set('ref', sellerSlug);
   return `${siteUrl}/showroom/${encodeURIComponent(car.slug)}?${q.toString()}`;
 }

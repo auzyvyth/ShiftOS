@@ -6,6 +6,7 @@ import { isRealBuyer } from '../lib/buyerAuth';
 import { isSubdomain } from './useTenant';
 import { liveChannel } from "../lib/liveChannel";
 import { getRef } from '../utils/refTracking';
+import { trackEvent } from '../utils/analytics';
 
 // In-app buyer <-> seller chat.
 //
@@ -28,6 +29,17 @@ export function tickState(msg) {
 // policy (the marketplace reads a view), so a buyer reading it directly gets
 // null and sees plain text while the seller, who owns the car, sees the card.
 // The function returns the thread's cars to its two parties only.
+// CHAT-SEND (Build 3): a message can be a card (`kind` + `payload`, migration 20261222c_chat_send_kinds.sql).
+// Until that migration is applied the two columns do not exist, and asking for them would fail the whole read.
+// So the first read asks for them and, on "column does not exist", reads again without them and remembers that
+// cards are not available yet (chatKindsReady() -> false). The + sheet (components/chat/send/) hides every card
+// while this is false, so the chat works the same before and after the migration.
+const MESSAGE_COLS = 'id, thread_id, sender_role, sender_id, body, body_ai, has_sensitive, created_at, delivered_at, read_at, listing_id';
+const KIND_COLS = 'kind, payload';
+let kindsReady = null; // null = not known yet, true / false after the first read
+export const chatKindsReady = () => kindsReady === true;
+const missingColumn = (err) => err && (err.code === '42703' || err.code === 'PGRST204' || /column .* does not exist/i.test(err.message || ''));
+
 async function loadThreadCards(threadId) {
   const { data, error } = await supabase.rpc('chat_thread_cards', { p_thread_id: threadId });
   if (error) { console.error('chat_thread_cards:', error); return new Map(); }
@@ -46,12 +58,24 @@ export function useChatThread(threadId, role) {
   const load = useCallback(async () => {
     if (!threadId) { setMessages([]); return; }
     setLoading(true);
-    const { data, error: err } = await supabase
-      .from('chat_messages')
-      .select('id, thread_id, sender_role, sender_id, body, body_ai, has_sensitive, created_at, delivered_at, read_at, listing_id')
-      .eq('thread_id', threadId)
-      .order('created_at', { ascending: true })
-      .limit(500);
+    // Two optional column sets, each arriving with its own migration: image_paths (CHAT-PHOTOS,
+    // 20261222a_chat_photos) and kind + payload (CHAT-SEND, 20261222c_chat_send_kinds). Until a migration
+    // runs its columns do not exist and asking for them fails the whole read (42703), so drop the missing
+    // set and read again rather than empty the chat.
+    const read = (cols) => supabase.from('chat_messages').select(cols)
+      .eq('thread_id', threadId).order('created_at', { ascending: true }).limit(500);
+    let withPhotos = true;
+    let withKinds = kindsReady !== false;
+    const colsNow = () => [MESSAGE_COLS, withPhotos ? 'image_paths' : null, withKinds ? KIND_COLS : null].filter(Boolean).join(', ');
+    let { data, error: err } = await read(colsNow());
+    for (let tries = 0; missingColumn(err) && tries < 2; tries += 1) {
+      const msg = String(err.message || '');
+      if (withKinds && (/\bkind\b|payload/.test(msg) || !withPhotos)) { withKinds = false; kindsReady = false; }
+      else if (withPhotos) withPhotos = false;
+      else break;
+      ({ data, error: err } = await read(colsNow()));
+    }
+    if (!err && withKinds && kindsReady === null) kindsReady = true;
     if (err) { console.error('useChatThread load:', err); setError(err.message); setLoading(false); return; }
     const rows = data || [];
     if (rows.some(m => m.listing_id)) {
@@ -106,7 +130,9 @@ export function useChatThread(threadId, role) {
 
   // `listing` (optional) sends a car as a card: a row from chat_sendable_cars.
   // The database decides whether this seller may send it (chat_can_send_car).
-  const send = useCallback(async (text, { listing = null } = {}) => {
+  // `kind` + `payload` (optional) send a card from the + sheet (components/chat/send/chatKinds.js). `text` is then
+  // the card's one-line summary, which the inbox, push, email and lead note show.
+  const send = useCallback(async (text, { listing = null, kind = null, payload = null } = {}) => {
     const body = (text || '').trim();
     if (!body || !threadId || sending) return { ok: false };
     const { data: { user } } = await supabase.auth.getUser();
@@ -120,6 +146,7 @@ export function useChatThread(threadId, role) {
       sender_id: user.id, body, body_ai: body, has_sensitive: false,
       created_at: new Date().toISOString(), delivered_at: null, read_at: null,
       listing_id: listing?.id ?? null, listing,
+      ...(kind ? { kind, payload } : null),
       pending: true,
     };
     setMessages(prev => [...prev, temp]);
@@ -127,6 +154,7 @@ export function useChatThread(threadId, role) {
     const { error: err } = await supabase.from('chat_messages').insert({
       thread_id: threadId, sender_role: role, sender_id: user.id, body,
       ...(listing ? { listing_id: listing.id } : null),
+      ...(kind && kind !== 'text' ? { kind, payload } : null),
     });
     setSending(false);
     if (err) {
@@ -260,6 +288,8 @@ export function useBuyerThread(listingId, { autoStart = false, active = true } =
       }
       if (rpcErr) { console.error('start_chat_thread:', rpcErr); return null; }
       setThreadId(id);
+      // MKT-OVERVIEW: a buyer started (or reopened) a chat about this car, counted as "contacted".
+      trackEvent(null, 'enquiry', { car_id: listingId, metadata: { source: 'chat' } });
       return id;
     } finally {
       setStarting(false);

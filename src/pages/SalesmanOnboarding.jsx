@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { NEW_CAR_BRANDS } from '../utils/newCars';
+import { NEW_CAR_BRANDS, MAX_SELLER_BRANDS, addCardsArgs } from '../utils/newCars';
 import { applyStartLook } from '../lib/startLook';
 import LeadAlertsStep from '../components/onboarding/LeadAlertsStep';
 import { loadStarterModels } from '../utils/seedBrandCards';
@@ -17,7 +17,7 @@ import { emailActionGate, EMAIL_ACTIONS } from '../utils/authThrottle';
 import { advanceOnEnter } from '../utils/onboardingKeys';
 import { PLAN_CONFIG } from '../utils/planConfig';
 import { SALESMAN_PREMIUM_FEATURES } from '../utils/plans';
-import { isInAppBrowser, GOOGLE_IN_APP_MESSAGE } from '../utils/installPrompt';
+import { isGoogleBlockedBrowser, GOOGLE_IN_APP_MESSAGE } from '../utils/installPrompt';
 import PhoneInput from '../components/ui/PhoneInput';
 import { toPlus60, isValidMyPhone } from '../lib/phone';
 import AvatarCropper from '../components/premium/AvatarCropper';
@@ -148,9 +148,7 @@ const TIERS = {
 
 
 export default function SalesmanOnboarding() {
-  // AUTH-6: signUp and resend both hit captcha-guarded auth endpoints.
   const { t } = useTranslation();
-  const { getToken } = useAuthCaptcha();
   const navigate = useNavigate();
   const { tier: tierParam } = useParams();
   const PREMIUM_ENABLED = true;
@@ -163,6 +161,10 @@ export default function SalesmanOnboarding() {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
   const [userId, setUserId] = useState(null);
+  // AUTH-6: signUp and resend both hit captcha-guarded auth endpoints. Only
+  // those two need it, so the check runs until the account exists and then
+  // stops (FIRST-LOGIN-7): one human check per signup, not one per step.
+  const { getToken } = useAuthCaptcha(!userId);
   // AUTH-1: set when we drop a guest (anonymous) session on the way in, so the
   // signup form can say why they are being asked to create an account.
   const [guestNotice, setGuestNotice] = useState(false);
@@ -195,6 +197,9 @@ export default function SalesmanOnboarding() {
   const [form, setForm] = useState({
     email: '', password: '', confirmPassword: '',
     fullName: '', icNumber: '',
+    // REVIEW-DETAILS: optional company or showroom they work with. Private: only the
+    // superadmin review card reads it (profiles.showroom_name, migration 20261226b).
+    showroom: '',
     phone: '+60',
     brand: '', slug: '', state: '', city: '',
     // Defaults to the framing this product has always used for a standalone
@@ -204,6 +209,9 @@ export default function SalesmanOnboarding() {
     // Only when sells includes 'new_car' (NEWCAR-1): which brand's price list their
     // page shows. Prices come from the platform table, never typed by the seller.
     newCarBrand: '',
+    // MULTI-BRAND (owner, 2026-12-21): every brand they sell, up to MAX_SELLER_BRANDS, in the
+    // order picked. newCarBrand is always the first of these (the main brand, profiles.new_car_brand).
+    newCarBrands: [],
     // NEWCAR-2: the models they tick get a card each, with the platform's photos.
     newCarModels: [],
   });
@@ -332,6 +340,10 @@ export default function SalesmanOnboarding() {
           slug: profile.slug || p.slug,
           sells: profile.seller_type ? sellsFromDb(profile.seller_type, profile.new_car_brand) : p.sells,
           newCarBrand: profile.new_car_brand || p.newCarBrand,
+          // The draft's extra brands are kept when they start with the saved main brand.
+          newCarBrands: profile.new_car_brand
+            ? (p.newCarBrands?.[0] === profile.new_car_brand ? p.newCarBrands : [profile.new_car_brand])
+            : p.newCarBrands || [],
         }));
         // A restored handle is the seller's own pick: check it (Continue waits on
         // that answer) and stop the brand name from overwriting it.
@@ -367,7 +379,7 @@ export default function SalesmanOnboarding() {
   };
 
   const signInWithGoogle = async () => {
-    if (isInAppBrowser()) { setErr(GOOGLE_IN_APP_MESSAGE); return; }
+    if (isGoogleBlockedBrowser()) { setErr(GOOGLE_IN_APP_MESSAGE); return; }
     sessionStorage.setItem('ob_plan_slug', tier);
     sessionStorage.setItem('ob_account_type', 'salesman');
     sessionStorage.setItem('ob_agreed', '1');
@@ -491,10 +503,17 @@ export default function SalesmanOnboarding() {
           id: userId,
           full_name: form.fullName.trim(),
           role: 'salesman',
-          ...sellsToDb(form.sells, form.newCarBrand),
+          ...sellsToDb(form.sells, form.newCarBrands?.length ? form.newCarBrands : form.newCarBrand),
           onboarding_complete: false,
         }, { onConflict: 'id' });
         if (error) throw error;
+        // REVIEW-DETAILS: save the showroom name on its own, so it can never block
+        // signup. Before migration 20261226b adds the column this update fails, and
+        // that failure is ignored on purpose. Blank never overwrites a saved name.
+        const showroom = form.showroom.trim().slice(0, 80);
+        if (showroom) {
+          try { await supabase.from('profiles').update({ showroom_name: showroom }).eq('id', userId); } catch { /* optional */ }
+        }
       }
       setStep(3);
     } catch (e) {
@@ -604,7 +623,7 @@ export default function SalesmanOnboarding() {
         } catch { /* added later from Settings */ }
       }
       // START-LOOK (owner, 2026-12-11; was ADVISOR-START): a Premium signup starts on a finished look, the Showroom
-      // for a brand advisor and the Business card for everyone else (src/lib/startLook.js). Only when the page has
+      // for everyone since 2026-12-22 (src/lib/startLook.js, pageSite.js startSiteFor). Only when the page has
       // no saved look yet, so a resumed signup never overwrites what the seller set. Never blocks.
       if (tier === 'premium') await applyStartLook(userId);
       // NEWCAR-2 / NEWCAR-3: every model of the chosen brand becomes a card now
@@ -619,6 +638,18 @@ export default function SalesmanOnboarding() {
       const ticked = form.sells.includes('new_car') ? (models || []).map((m) => m.model) : [];
       if (ticked.length) {
         try { await supabase.rpc('new_car_add_cards', { p_models: ticked }); } catch { /* added later from Settings */ }
+      }
+      // MULTI-BRAND: the other brands they picked get their model cards too (p_brand, migration
+      // 20261227a). Each is best effort: a failure leaves them to add from Settings > New cars.
+      if (form.sells.includes('new_car')) {
+        for (const b of (form.newCarBrands || []).slice(1)) {
+          try {
+            const extra = await loadStarterModels(b);
+            if (extra?.length) {
+              await supabase.rpc('new_car_add_cards', addCardsArgs(extra.map((m) => m.model), b, { new_car_brand: form.newCarBrand }));
+            }
+          } catch { /* added later from Settings */ }
+        }
       }
       sessionStorage.removeItem('ob_agreed');
       sessionStorage.removeItem('ob_plan_slug');
@@ -647,7 +678,7 @@ export default function SalesmanOnboarding() {
     setUserId(null);
     setUserEmail('');
     setSlugEdited(false); setSlugCheckedFor('');
-    setForm({ email: '', password: '', confirmPassword: '', fullName: '', icNumber: '', phone: '+60', brand: '', slug: '', state: '', city: '', sells: ['broker'], newCarBrand: '', newCarModels: [] });
+    setForm({ email: '', password: '', confirmPassword: '', fullName: '', icNumber: '', showroom: '', phone: '+60', brand: '', slug: '', state: '', city: '', sells: ['broker'], newCarBrand: '', newCarModels: [] });
     setStep(0);
   };
 
@@ -731,7 +762,10 @@ export default function SalesmanOnboarding() {
     </>
   );
 
-  const canSlugContinue = form.slug.length >= 3 && !slugTaken && !slugChecking && slugCheckedFor === form.slug;
+  // FIRST-LOGIN (2026-12-19): state AND area are both required here. Area used to be optional, and the
+  // dashboard's LocationGate (which needs both) then asked a brand-new seller for the place a second time.
+  const canSlugContinue = form.slug.length >= 3 && !slugTaken && !slugChecking && slugCheckedFor === form.slug
+    && !!form.state && !!String(form.city || '').trim();
 
   const cfg = TIERS[tier] || TIERS.lite;
   // A short, friendly line per step (Malay, the way sellers talk). It names where they are,
@@ -877,15 +911,24 @@ export default function SalesmanOnboarding() {
                     <label className="eo-label" style={{ marginTop: 10 }}>{t('signup.whichBrand')}</label>
                     <div className="eo-chips">
                       {NEW_CAR_BRANDS.map((b) => {
-                        const on = form.newCarBrand === b;
+                        const picked = form.newCarBrands?.length ? form.newCarBrands : (form.newCarBrand ? [form.newCarBrand] : []);
+                        const on = picked.includes(b);
+                        // MULTI-BRAND: tap adds or takes off, up to MAX_SELLER_BRANDS. The first picked is the main brand.
+                        const toggle = () => {
+                          setErr('');
+                          if (!on && picked.length >= MAX_SELLER_BRANDS) { setErr(t('signup.maxBrands', { max: MAX_SELLER_BRANDS })); return; }
+                          const next = on ? picked.filter((x) => x !== b) : [...picked, b];
+                          if ((next[0] || '') !== form.newCarBrand) upd('newCarModels')([]);
+                          setForm((p) => ({ ...p, newCarBrands: next, newCarBrand: next[0] || '' }));
+                        };
                         return (
-                          <button key={b} type="button" className={`eo-chip sm${on ? ' on' : ''}`}
-                            onClick={() => { upd('newCarBrand')(b); if (b !== form.newCarBrand) upd('newCarModels')([]); }}>
+                          <button key={b} type="button" aria-pressed={on} className={`eo-chip sm${on ? ' on' : ''}`} onClick={toggle}>
                             {b}
                           </button>
                         );
                       })}
                     </div>
+                    <p className="eo-hint" style={{ marginTop: 8 }}>{t('signup.brandMany', { max: MAX_SELLER_BRANDS })}</p>
                     {starterModels?.length ? (
                       <p className="eo-hint" style={{ marginTop: 10 }}>
                         {t('signup.brandAuto', { brand: form.newCarBrand, count: starterModels.length })}
@@ -905,6 +948,11 @@ export default function SalesmanOnboarding() {
                 <label className="eo-label">{t('signup.fullName')}</label>
                 <input className="eo-inp" type="text" placeholder={t('onboard.ahmadBinAbdullah')} value={form.fullName}
                   onChange={e => upd('fullName')(e.target.value)} autoComplete="name" />
+                {/* REVIEW-DETAILS: optional, private, helps the account check. Not the public name. */}
+                <label className="eo-label">{t('signup.showroom')}</label>
+                <input className="eo-inp" type="text" maxLength={80} placeholder={t('signup.showroomPh')} value={form.showroom}
+                  onChange={e => upd('showroom')(e.target.value)} autoComplete="organization" />
+                <p className="eo-hint">{t('signup.showroomHint')}</p>
                 {err && <div className="eo-error">{err}</div>}
                 <button className="eo-btn" onClick={skipIdentity}
                   disabled={loading || !form.fullName.trim()}>
@@ -971,7 +1019,7 @@ export default function SalesmanOnboarding() {
                   {MY_STATES.map(s => <option key={s} value={s}>{s}</option>)}
                 </select>
                 <label className="eo-label">
-                  {t('signup.areaLabel')} <span style={{ color: '#9ca3af', fontWeight: 500 }}>{t('signup.optional')}</span>
+                  {t('signup.areaLabel')}
                 </label>
                 <select className="eo-select" value={form.city} disabled={!form.state}
                   onChange={e => upd('city')(e.target.value)}>

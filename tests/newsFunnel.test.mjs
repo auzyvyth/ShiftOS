@@ -1,4 +1,4 @@
-import { NEWS_FUNNELS, NEWS_ORDER, furthestStage, sellerStatus, funnelCounts, countedRows } from '../src/utils/newsFunnel.js';
+import { NEWS_FUNNELS, NEWS_ORDER, furthestStage, sellerStatus, funnelCounts, countedRows, alertsNote } from '../src/utils/newsFunnel.js';
 let pass = 0, fail = 0;
 const eq = (name, a, b) => { const ok = JSON.stringify(a) === JSON.stringify(b); ok ? pass++ : fail++; if (!ok) console.log('FAIL', name, JSON.stringify(a), '!=', JSON.stringify(b)); };
 const F = NEWS_FUNNELS.loan_check_link;
@@ -43,13 +43,21 @@ eq('test accounts in', countedRows(all, { includeTest: true }).length, 3);
 
 // Brand deals (owner, 2026-12-16).
 const B = NEWS_FUNNELS.brand_deals;
-eq('bd: stages', B.stages.map((s) => s.id), ['shown', 'started', 'posted', 'finished']);
+eq('bd: stages', B.stages.map((s) => s.id), ['shown', 'answered', 'posted', 'finished']);
+eq('bd: no promo counts as answered', furthestStage(B, { shown: T, no_promo: 1 }), 1);
 eq('bd: posted', furthestStage(B, { shown: T, started: T, posted: T, saves: 2 }), 2);
 eq('bd: finished', sellerStatus(B, { log: { shown: T, started: T, posted: T, finished: T } }).text, 'Finished');
-eq('bd: skipped partway', sellerStatus(B, { log: { shown: T, started: T, skipped: 'model' } }).text, 'Skipped at: Partway through the models');
+eq('bd: skipped partway', sellerStatus(B, { log: { shown: T, started: T, skipped: 'model' } }).text, 'Skipped at: Partway through the models (old version)');
 eq('bd: later', sellerStatus(B, { log: { shown: T, later: 3 } }).text, 'Said later 3x');
 eq('bd: no outcome line', B.outcome, null);
-eq('order lists both', NEWS_ORDER, ['loan_check_link', 'brand_deals']);
+eq('order lists all four', NEWS_ORDER, ['loan_check_link', 'brand_deals', 'profile_fields', 'lead_alerts']);
+// LEAD-ALERTS-LOG: a seller who tapped but blocked stops after "tapped"; skipping names the screen.
+const LA = NEWS_FUNNELS.lead_alerts;
+eq('alerts: tapped then blocked', furthestStage(LA, { shown: 'x', tapped: 'x', result: 'blocked' }), 1);
+eq('alerts: allowed is the end', furthestStage(LA, { shown: 'x', tapped: 'x', allowed: 'x' }), 2);
+eq('alerts: skipped on iPhone', sellerStatus(LA, { log: { shown: 'x', skipped: 'ios' } }).text, 'Skipped at: iPhone, before adding to Home Screen');
+eq('alerts: row note', alertsNote({ device: 'android_chrome', result: 'blocked' }), 'Android Chrome, blocked');
+eq('alerts: row note, no result yet', alertsNote({ device: 'threads' }), 'Threads app browser');
 eq('every listed funnel exists', NEWS_ORDER.every((k) => !!NEWS_FUNNELS[k]), true);
 
 console.log(`newsFunnel: ${pass} passed, ${fail} failed`);

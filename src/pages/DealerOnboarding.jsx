@@ -9,7 +9,7 @@ import { MY_STATES, cityOptionsFor } from '../utils/locations';
 import DealerPendingApproval from '../components/DealerPendingApproval';
 import useAuthCaptcha from '../hooks/useAuthCaptcha';
 import { advanceOnEnter } from '../utils/onboardingKeys';
-import { isInAppBrowser, GOOGLE_IN_APP_MESSAGE } from '../utils/installPrompt';
+import { isGoogleBlockedBrowser, GOOGLE_IN_APP_MESSAGE } from '../utils/installPrompt';
 import PhoneInput from '../components/ui/PhoneInput';
 import { toPlus60, isValidMyPhone, MY_PHONE_ERROR } from '../lib/phone';
 
@@ -379,7 +379,7 @@ export default function DealerOnboarding() {
   };
 
   const signInWithGoogle = async () => {
-    if (isInAppBrowser()) { setErr(GOOGLE_IN_APP_MESSAGE); return; }
+    if (isGoogleBlockedBrowser()) { setErr(GOOGLE_IN_APP_MESSAGE); return; }
     sessionStorage.setItem('ob_plan_slug', tier);
     sessionStorage.setItem('ob_account_type', 'dealer');
     sessionStorage.setItem('ob_agreed', '1');

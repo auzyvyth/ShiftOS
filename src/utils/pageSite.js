@@ -14,6 +14,7 @@
 
 import { malaysiaDate } from './myDay.js';
 import { NEW_CAR_BRANDS } from './newCars.js';
+import { UNITS_MAX, TAG_KEYS } from './offerUrgency.js';
 
 export const SITE_VERSION = 1;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -50,10 +51,19 @@ export const DB_PROMO_CAP_50 = true;
 export const PROMO_MAX = DB_PROMO_CAP_50 ? 50 : DB_PROMO_CAP_40 ? 40 : 12;
 // VARIANT-REBATES: an offer can carry a rebate per variant, `vr` = { "<new_car_models.id>": RM } (1 to VR_MAX variants), and then
 // `rebate` is the highest of them. Migration 20261216a_variant_rebates.sql teaches the DB to accept `vr` (and lifts the page
-// size cap to 32,000 characters). It is QUEUED, NOT APPLIED: keep DB_VARIANT_REBATES false until it runs, or a per-variant save
-// would be refused by the DB. While false, the offer sheet only offers "same for all variants"; a `vr` already in the data is
-// still kept and shown. npm run test:pagesite checks this gate against the SQL file.
-export const DB_VARIANT_REBATES = false;
+// size cap to 32,000 characters). APPLIED 2026-12-17, so the gate is on. Setting it false again only hides the per-variant
+// choice in the offer sheet; a `vr` already in the data is still kept and shown. npm run test:pagesite checks this gate against the SQL file.
+export const DB_VARIANT_REBATES = true;
+// OFFER-UNITS (owner 2026-12-21, "urgency badge ... limited stock"): an offer may carry the seller's own count of units left,
+// `units` (1..UNITS_MAX in utils/offerUrgency.js) + `ua` (YYYY-MM-DD, the day she last set it). Migration
+// 20261224b_offer_units.sql teaches the DB to check both and get_deals() to return them. APPLIED 2026-12-21 ~10:57 MYT (owner:
+// "Apply the database now. No one is live."), so the gate is open. Closed, cleanSite drops the fields and the offer sheet
+// hides the box, so nothing is saved that /deals and the car page cannot show. npm run test:offerurgency checks the SQL file.
+export const DB_OFFER_UNITS = true;
+// OFFER-TAGS (owner 2026-12-21, "Build the five labels"): an offer may carry ONE label `tag` from TAG_KEYS (utils/offerUrgency.js):
+// Stok terhad, Unit terakhir, Jarang ditemui, Permintaan tinggi, Tawaran hujung tahun. Migration 20261224c_offer_tags.sql makes
+// _page_site_ok accept only those keys and get_deals() return `tag`. APPLIED 2026-12-21 ~11:10 MYT on the owner's word, gate on.
+export const DB_OFFER_TAGS = true;
 export const VR_MAX = 8;
 export const DELIVERY_MAX = 12;
 export const MODEL_MAX = 40;
@@ -115,15 +125,20 @@ export const myToday = (now = new Date()) => malaysiaDate(now);
 // layout to use while the hero link has not recorded a pick (`hl=`); the seller's own pick always wins.
 export const ADVISOR_ORDER = ['models', 'cars', 'promos', 'delivery', 'book', 'calculator', 'handover', 'steps', 'faq'];
 export const HERO_STARTS = ['showroom', 'card'];
+// SHOWCASE-BRAND (owner, 2026-12-20): `ringBrand` = which brand the Showroom showcase shows when the hero photo link
+// carries no brand pick (`hb`), e.g. a seller with no hero photo. Set by the team; the hero photo's own pick still wins.
 export const advisorStartSite = () => ({ v: SITE_VERSION, order: [...ADVISOR_ORDER], heroStart: 'showroom' });
-// START-LOOK (owner, 2026-12-11): every NEW Premium page starts on a finished look. A brand advisor gets the Showroom
-// (above). Everyone else (broker, used, recon, private) gets the Recon style: their own car photo big at the top and
-// their recon + used cars as one ruled list (USED-RECON, reconPage.js). It needs only ordinary car photos; the Business
-// card's ring and the Showroom need see-through ones, which a used-car seller does not have (faridcepromas: an empty
-// band). Stamped once, never over a saved look (src/lib/startLook.js and the create-salesman edge function, which
-// keeps a copy of both looks).
+// START-LOOK (owner, 2026-12-11; changed 2026-12-22): every NEW Premium page starts on a finished look, and that look
+// is now the Showroom for EVERYONE (owner, 2026-12-22: "use that for all new user account layout").
+// - A brand advisor: Showroom + the advisor section order (advisorStartSite, above).
+// - Everyone else (broker, used, recon, private): Showroom with the default section order (stockStartSite).
+// Until 2026-12-22 the others got the Recon style, because the Showroom needed see-through (cut-out) car photos. It
+// no longer does: a car with no cut-out shows its whole photo in a uniform frame (PHOTO-FRAME, CarRing.jsx FULL_BOX,
+// drawn by ShowroomHero.jsx). Stamped once, never over a saved look, so existing pages keep their look.
+// CONNECTS TO: src/lib/startLook.js (applies it) and supabase/functions/create-salesman/index.ts (keeps its OWN copy
+// of both looks: change both together).
 const isAdvisorBrand = (b) => NEW_CAR_BRANDS.includes(b);
-export const stockStartSite = () => ({ v: SITE_VERSION, style: 'recon' });
+export const stockStartSite = () => ({ v: SITE_VERSION, heroStart: 'showroom' });
 export const startSiteFor = (newCarBrand) => (isAdvisorBrand(newCarBrand) ? advisorStartSite() : stockStartSite());
 
 export const EMPTY_SITE = { v: SITE_VERSION, order: [...SITE_SECTIONS], off: [], promos: [], notes: [], delivery: { base: '', items: [] },
@@ -168,8 +183,13 @@ export function cleanSite(raw) {
     // With a per-variant map the main rebate is always its highest amount (the DB checks the same), so sorting and the
     // "up to" figure read the right number.
     const top = vr ? Math.max(...Object.values(vr)) : rebate;
+    // OFFER-UNITS: the units-left count rides only with its day, and only once the DB checks it (DB_OFFER_UNITS).
+    const units = Number(p?.units);
+    const keepUnits = DB_OFFER_UNITS && Number.isInteger(units) && units >= 1 && units <= UNITS_MAX && isDate(p?.ua);
+    const keepTag = DB_OFFER_TAGS && TAG_KEYS.includes(p?.tag);
     promos.push({ model, ...(brand && !hasNumberRun(brand) ? { brand } : {}), text, until, ...(price > 0 && price <= PRICE_MAX ? { price } : {}),
-      ...(top > 0 && top <= REBATE_MAX ? { rebate: top } : {}), ...(vr ? { vr } : {}), ...(gifts.length ? { gifts } : {}) });
+      ...(top > 0 && top <= REBATE_MAX ? { rebate: top } : {}), ...(vr ? { vr } : {}), ...(gifts.length ? { gifts } : {}),
+      ...(keepUnits ? { units, ua: p.ua } : {}), ...(keepTag ? { tag: p.tag } : {}) });
     if (promos.length >= PROMO_MAX) break;
   }
   const notes = [];
@@ -227,6 +247,7 @@ export function cleanSite(raw) {
   return {
     v: SITE_VERSION, ...(r.mode === 'dark' ? { mode: 'dark' } : {}), ...(r.style === 'recon' || r.style === 'profile' ? { style: r.style } : {}),
     ...(HERO_STARTS.includes(r.heroStart) ? { heroStart: r.heroStart } : {}),
+    ...(isAdvisorBrand(clean(r.ringBrand, BRAND_MAX)) ? { ringBrand: clean(r.ringBrand, BRAND_MAX) } : {}),
     ...(heroHide.length ? { heroHide } : {}), ...(r.heroCover === true ? { heroCover: true } : {}), order, off, promos, notes, delivery: { base: clean(d.base, TOWN_MAX), items },
     handover: lines(r.handover, LIST_MAX), steps: lines(r.steps, LIST_MAX), faq, ranks,
     rankTitle: hasNumberRun(rankTitle) ? '' : rankTitle, best: hasNumberRun(best) ? '' : best,
@@ -279,6 +300,10 @@ export function offerProblem(o, today = myToday()) {
   // Per-variant amounts (VARIANT-REBATES): each filled one must be a whole RM 1..REBATE_MAX; an empty one means no rebate.
   const vrVals = o?.vr && typeof o.vr === 'object' ? Object.values(o.vr).filter((x) => x !== '' && x != null) : [];
   if (vrVals.some((x) => !okAmount(x))) return `Rebate is RM 1 to RM ${REBATE_MAX.toLocaleString('en-MY')}.`;
+  // OFFER-UNITS: units left is optional; when typed it is a whole 1..UNITS_MAX.
+  const units = o?.units;
+  if (units !== '' && units != null && !(Number.isInteger(Number(units)) && Number(units) >= 1 && Number(units) <= UNITS_MAX)) return `Units left is 1 to ${UNITS_MAX}.`;
+  if (o?.tag && !TAG_KEYS.includes(o.tag)) return 'Pick a label from the list.';
   const hasRebate = (rebate !== '' && rebate != null) || vrVals.length > 0;
   if (!hasRebate && !(o?.gifts || []).length && !clean(o?.text, TEXT_MAX)) return 'Add a rebate, a gift or a line.';
   return promoProblem({ model: o?.model || 'x', text: o?.text, until: o?.until }, today);
@@ -305,7 +330,7 @@ export const promoCar = (p, cars) => {
     && (!b || String(c.brand || '').trim().toLowerCase() === b) && Array.isArray(c.images) && c.images[0]) || null;
 };
 // "RM 3,000 rebate + 3 gifts" for the car card.
-export const offerSummary = (p) => [p?.rebate ? `${hasVr(p) ? 'Up to ' : ''}RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate` : '',
+export const offerSummary = (p) => [p?.rebate ? `Up to RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate` : '',
   (p?.gifts || []).length ? `${p.gifts.length} gift${p.gifts.length > 1 ? 's' : ''}` : '', p?.text && !p?.rebate && !(p?.gifts || []).length ? p.text : ''].filter(Boolean).join(' + ');
 export function noteProblem(x) {
   if (!clean(x?.model, MODEL_MAX)) return 'Pick or type the model.';
@@ -346,8 +371,8 @@ export function untilLabel(until, today = myToday(), lang = 'en') {
 export const promoLine = (p, lang = 'en') => {
   const ms = isMs(lang);
   return [p.model,
-    p.rebate ? (ms ? `rebat ${hasVr(p) ? 'sehingga ' : ''}RM ${Math.round(p.rebate).toLocaleString('en-MY')}`
-      : `${hasVr(p) ? 'up to ' : ''}RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate`) : '',
+    p.rebate ? (ms ? `rebat sehingga RM ${Math.round(p.rebate).toLocaleString('en-MY')}`
+      : `up to RM ${Math.round(p.rebate).toLocaleString('en-MY')} rebate`) : '',
     (p.gifts || []).length ? (ms ? `${p.gifts.length} hadiah` : `${p.gifts.length} gift${p.gifts.length > 1 ? 's' : ''}`) : '',
     p.text, p.price ? `${ms ? 'dari' : 'from'} RM ${Math.round(p.price).toLocaleString('en-MY')}` : ''].filter(Boolean).join(' · ');
 };

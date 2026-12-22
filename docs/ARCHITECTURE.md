@@ -23,6 +23,7 @@ flowchart TB
   subgraph Screens["Screens (one React app, src/)"]
     MK["XDrive marketplace<br/>xdrive.my /, /showroom, /cars/:slug,<br/>/used-cars, /new-cars/:brand,<br/>/new-cars/:brand/:model, /find-me,<br/>/kalkulator-loan/:brand"]
     MP["Seller mini page<br/>/s/:slug"]
+    AH["Advisor hubs<br/>/sales-advisors/:brand/:state/:town<br/>(get_advisor_directory)"]
     SF["Dealer storefront<br/>sub.xdrive.my<br/>(section order: dashboard Storefront, Layout;<br/>handover photos: Storefront, Delivery photos;<br/>/stories = Drevo Stories, made in Leads/CRM, Stories,<br/>live only after the buyer says yes on /your-story)"]
     LITE["Salesman Lite<br/>/salesman-lite"]
     PREM["Salesman Premium<br/>/salesman-premium"]
@@ -57,12 +58,13 @@ flowchart TB
     ZN[Zernio<br/>Drevo's own Facebook Page + TikTok + Threads]
   end
 
-  B --> MK & MP & SF
+  B --> MK & MP & SF & AH
+  AH --> MP
   DT --> SX
   SL --> LITE & PREM
   DT --> DASH
   OP --> PLAT
-  MK & MP & SF & LITE & PREM & DASH & PLAT & MKT & SX --> SPA
+  MK & MP & AH & SF & LITE & PREM & DASH & PLAT & MKT & SX --> SPA
   SPA --> MW --> API
   B -->|first visit to / or /showroom| MW --> SHELL --> DB
   SPA -->|supabase-js, RLS decides what you see| DB
@@ -74,6 +76,8 @@ flowchart TB
   EF --> PUSH & TG & MAIL & AI
   EF -->|zernio-post superadmin only SOCIAL-1| ZN
   EF -->|zernio-marketing superadmin only MARKETING-1| ZN
+  EF -->|zernio-seller pilot sellers SELLER-SOCIAL: own accounts, own profile| ZN
+  ZN -->|zernio-webhook account.disconnected, signed| EF
   CRON -->|weekly| GOV
 ```
 
@@ -181,6 +185,7 @@ new to the database except a booking's Confirm (`appointments.status`); Keep it 
 | 9 refresh-market-price-stats | hourly :07 | rebuilds `market_price_stats` |
 | 10 purge-deleted-accounts-daily | 02:30 daily | hard-deletes accounts 30 days after deletion |
 | 12 fire-due-nudges | every 5 min | turns due follow-up nudges into notifications |
+| seller-social-sweep (migration `20261228a`, NOT applied yet) | :00/:15/:30/:45 | calls edge function `zernio-seller` {action:'sweep'} only when `seller_social_queue` has a queued row: posts sellers' cars to their own Facebook Page + Instagram, takes sold cars' Facebook posts down |
 | 13 notify-chat-unread | every 30 min | email buyers about unread seller replies |
 | 14 jpj-refresh-fetch | Mon 02:00 | asks data.gov.my for this year's registrations file |
 | 15 jpj-refresh-parse | Mon 02:20 | loads it into `reg_car_month`; alerts you on failure |

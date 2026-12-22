@@ -17,14 +17,15 @@ const T = '2026-11-25';
   is('advisor order has every section', [...ADVISOR_ORDER].sort(), [...SITE_SECTIONS].sort());
   is('heroStart junk dropped', 'heroStart' in cleanSite({ heroStart: 'neon' }), false);
   is('heroStart absent by default', 'heroStart' in cleanSite(null), false);
-  // START-LOOK: advisors start on the Showroom, everyone else on the Business card.
+  // START-LOOK (2026-12-22): every new Premium page starts on the Showroom; advisors also get their section order.
   const { startSiteFor } = await import('../src/utils/pageSite.js');
   is('start look: Proton advisor = showroom', startSiteFor('Proton').heroStart, 'showroom');
   is('start look: advisor gets the advisor order', cleanSite(startSiteFor('Perodua')).order, ADVISOR_ORDER);
-  is('start look: no brand = recon style', startSiteFor(null).style, 'recon');
-  is('start look: unknown brand = recon style', startSiteFor('Ferrari').style, 'recon');
+  is('start look: no brand = showroom', startSiteFor(null).heroStart, 'showroom');
+  is('start look: unknown brand = showroom', startSiteFor('Ferrari').heroStart, 'showroom');
   is('start look: non-advisor keeps the default order', cleanSite(startSiteFor(null)).order, cleanSite(null).order);
-  is('start look: recon survives cleaning', cleanSite(startSiteFor('')).style, 'recon');
+  is('start look: non-advisor is the standard style (no recon)', 'style' in cleanSite(startSiteFor('')), false);
+  is('start look: showroom survives cleaning', cleanSite(startSiteFor('')).heroStart, 'showroom');
   const U = '11111111-2222-4333-8444-555555555555';
   is('heroHide keeps ids', cleanSite({ heroHide: [U, U, 'nope', 5] }).heroHide, [U]);
   is('heroHide empty not written', 'heroHide' in cleanSite({ heroHide: [] }), false);
@@ -128,9 +129,9 @@ is('new sections show only with content', visibleSections(cleanSite({ steps: [{ 
   const site = cleanSite({ promos: [{ model: 'X50', until: '2026-12-01', rebate: 500 }, { model: 'X70', until: '2026-11-01' }] });
   is('findOffer is case-insensitive', findOffer(site, ' x50 ', T)?.rebate, 500);
   is('findOffer ignores an ended offer', findOffer(site, 'X70', T), null);
-  is('offerSummary', offerSummary({ rebate: 3000, gifts: ['tint', 'dashcam', 'fuel'] }), 'RM 3,000 rebate + 3 gifts');
+  is('offerSummary', offerSummary({ rebate: 3000, gifts: ['tint', 'dashcam', 'fuel'] }), 'Up to RM 3,000 rebate + 3 gifts');
   is('offerSummary shows the line only when nothing else', offerSummary({ text: 'Free film' }), 'Free film');
-  is('promoLine carries rebate and gifts', promoLine({ model: 'X50', rebate: 3000, gifts: ['tint'] }), 'X50 · RM 3,000 rebate · 1 gift');
+  is('promoLine carries rebate and gifts', promoLine({ model: 'X50', rebate: 3000, gifts: ['tint'] }), 'X50 · up to RM 3,000 rebate · 1 gift');
 }
 
 // isModelCard: the advisor's own listings come from the table, which has no is_model_card column
@@ -206,7 +207,7 @@ import { readFileSync } from 'node:fs';
   is('offerProblem: bad vr amount', offerProblem({ vr: { [A]: '0' }, until: '2026-12-31' }, T).startsWith('Rebate is'), true);
   is('offerSummary up to', offerSummary({ rebate: 5000, vr: { [A]: 5000 } }), 'Up to RM 5,000 rebate');
   is('promoLine up to (ms)', promoLine({ model: 'S70', rebate: 5000, vr: { [A]: 5000 } }, 'ms'), 'S70 · rebat sehingga RM 5,000');
-  is('promoLine plain (ms) unchanged', promoLine({ model: 'S70', rebate: 3000 }, 'ms'), 'S70 · rebat RM 3,000');
+  is('promoLine same-for-all (ms) is up to too', promoLine({ model: 'S70', rebate: 3000 }, 'ms'), 'S70 · rebat sehingga RM 3,000');
   const sql = readFileSync(new URL('../supabase/migrations/20261216a_variant_rebates.sql', import.meta.url), 'utf8');
   is('vr SQL: size cap 32000', /length\(p::text\) > 32000/.test(sql), true);
   is('vr SQL: same promo cap as the gate', Number((sql.match(/jsonb_array_length\(p->'promos'\) > (\d+)/) || [])[1]), PROMO_MAX);

@@ -4,6 +4,10 @@ import { BadgeCheck } from "lucide-react";
 import { publicClient } from "../../supabaseClient";
 import { priceBasis, payWarning, rm, colourSwatch } from "../../utils/newCars";
 import { colourDot } from "../../utils/modelColours";
+import { offerPrice, offerWords } from "../../utils/offerPrice";
+import { urgencyWords, urgencyLine } from "../../utils/offerUrgency";
+import OfferUrgency from "../offers/OfferUrgency";
+import { malaysiaDate } from "../../utils/myDay";
 import { useTranslation } from 'react-i18next';
 
 // NEWCAR-1: what the car page shows under a new-car advisor's CARD
@@ -217,6 +221,38 @@ export function ColourChips({ colours, picked, onPick, colourRows, th }) {
           );
         })}
       </div>
+    </div>
+  );
+}
+
+// OFFER-PRICE (owner 2026-12-21): the seller's live offer under the price on the car page, for the picked variant:
+// "Rebat sehingga RM X" and "Serendah RM Y dengan rebat penuh". `offer` is the get_deals row for this card
+// (hooks/useLiveOffers.js useOfferForCard). The words and the maths are utils/offerPrice.js. No offer = nothing.
+// Owner design rules: no tint, no pill, no badge, so the colour is on the border only.
+// OFFER-UNITS (owner 2026-12-21): the box opens with the urgency line in red text ("Unit terhad: baki 3 unit · Tamat dalam
+// 4 hari", utils/offerUrgency.js), from the same get_deals row (units, units_at, until). It also shows with no rebate.
+// OFFER-FROM (owner 2026-12-21: "add 'from - seller' after the offer, that way buyers won't come in and assume every models is
+// the same, make that seller a link to their page"): "Daripada <seller>" under the offer, the name linking to /s/<slug>.
+// Name and slug come from the same get_deals row (public_seller_name, no phone).
+export function OfferPriceLine({ offer, variantId, price, th, align = "left" }) {
+  const { t: tr, i18n: i } = useTranslation();
+  const lang = String(i.language || "").startsWith("ms") ? "ms" : "en";
+  const words = offerWords(offerPrice(offer, variantId, price), lang);
+  const urgent = urgencyLine(urgencyWords(offer, malaysiaDate(), lang));
+  if (!words && !urgent) return null;
+  return (
+    <div style={{ marginTop: 10, padding: "10px 12px", border: "1px solid #dc2626", borderRadius: 10, background: "transparent",
+      textAlign: align, display: "inline-block", maxWidth: "100%" }}>
+      {urgent && <OfferUrgency offer={offer} today={malaysiaDate()} lang={lang} style={{ margin: words ? "0 0 8px" : 0 }} />}
+      {words && <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: th.text, fontVariantNumeric: "tabular-nums" }}>{words.rebate}</p>}
+      {words?.net && <p style={{ margin: "3px 0 0", fontSize: 13.5, color: th.text, fontVariantNumeric: "tabular-nums" }}>{words.net}</p>}
+      {offer?.slug && offer?.full_name && (
+        <p style={{ margin: "4px 0 0", fontSize: 13.5, color: th.text }}>
+          {tr("newCarInfo.offerFrom")}{" "}
+          <Link to={`/s/${encodeURIComponent(offer.slug)}`} style={{ color: "#dc2626", fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 3 }}>{offer.full_name}</Link>
+        </p>
+      )}
+      {words && <p style={{ margin: "4px 0 0", fontSize: 12, color: th.textMuted, lineHeight: 1.5 }}>{tr("newCarInfo.offerFine")}</p>}
     </div>
   );
 }

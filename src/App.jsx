@@ -16,6 +16,7 @@ const SentryRoutes = Sentry.withSentryReactRouterV7Routing(Routes);
 import ScrollToTop from "./components/ScrollToTop";
 import StayInApp from "./components/StayInApp";
 import StaffAccessGate from "./components/StaffAccessGate";
+import SellerAlertsGate from "./components/onboarding/SellerAlertsGate";
 import ConsentBanner from "./components/ConsentBanner";
 import InstallPrompt from "./components/InstallPrompt";
 import OfflineBanner from "./components/OfflineBanner";
@@ -55,6 +56,7 @@ const NewCarModelPage = lazy(() => import("./pages/NewCarModelPage"));
 const DealsPage = lazy(() => import("./pages/deals/DealsPage"));
 const BrandLoanPage = lazy(() => import("./pages/BrandLoanPage"));
 const BrandHubPage = lazy(() => import("./pages/BrandHubPage"));
+const AdvisorHubPage = lazy(() => import("./pages/AdvisorHubPage"));
 
 // Lazy — the dealer subdomain storefront. Only <sub>.xdrive.my visitors render
 // it, so its storefront-only weight (HeroCarousel etc.) must stay OUT of the
@@ -107,6 +109,7 @@ const GuidesPage         = lazy(() => import("./pages/GuidesPage"));
 const WaitlistPage       = lazy(() => import("./pages/WaitlistPage"));
 const TermsPage          = lazy(() => import("./pages/TermsPage"));
 const PrivacyPage        = lazy(() => import("./pages/PrivacyPage"));
+const DeleteAccountPage  = lazy(() => import("./pages/DeleteAccountPage"));
 const DealPage           = lazy(() => import("./pages/DealPage"));
 const StyleGuidePage     = lazy(() => import("./pages/StyleGuidePage"));
 const ArticlesIndexPage  = lazy(() => import("./pages/ArticlesIndexPage"));
@@ -128,6 +131,7 @@ const TemplateProspekSalesmanArticle = lazy(() => import("./pages/articles/Templ
 const GambarKeretaJualanArticle = lazy(() => import("./pages/articles/GambarKeretaJualanArticle"));
 const HargaAlphardReconArticle = lazy(() => import("./pages/articles/HargaAlphardReconArticle"));
 const HargaHarrierReconArticle = lazy(() => import("./pages/articles/HargaHarrierReconArticle"));
+const UpcomingCars2027Article = lazy(() => import("./pages/articles/UpcomingCars2027Article"));
 
 // Lazy: it only shows once a car is added, and it is fixed to the screen edge,
 // so loading it a moment later moves nothing.
@@ -187,6 +191,8 @@ function App() {
       <StayInApp />
       {/* A staff member the owner switched off: one screen on every staff page (DASH-TEST 3) */}
       <StaffAccessGate />
+      {/* A new seller with no push device: the required lead alerts screen over the dashboard (ALERTS-GATE) */}
+      <SellerAlertsGate />
       <Toaster
         position="bottom-right"
         containerAriaLabel={tApp("shell.toastRegion")}
@@ -226,6 +232,11 @@ function App() {
           <Route path="/used-cars/:brand/:model" element={<UsedCarsHubPage />} />
           <Route path="/new-cars/:brand" element={<BrandHubPage />} />
           <Route path="/new-cars/:brand/:model" element={<NewCarModelPage />} />
+          {/* SEO-HUBS: advisor hubs by brand > state > town (src/utils/advisorHubs.js; crawlers: api/og.js) */}
+          <Route path="/sales-advisors" element={<AdvisorHubPage />} />
+          <Route path="/sales-advisors/:brand" element={<AdvisorHubPage />} />
+          <Route path="/sales-advisors/:brand/:state" element={<AdvisorHubPage />} />
+          <Route path="/sales-advisors/:brand/:state/:city" element={<AdvisorHubPage />} />
           <Route path="/deals" element={<DealsPage />} />
           <Route path="/deals/:brand" element={<DealsPage />} />
           <Route path="/deals/:brand/:model" element={<DealsPage />} />
@@ -272,6 +283,7 @@ function App() {
           <Route path="/articles/harga-harrier-recon-malaysia" element={<HargaHarrierReconArticle />} />
           <Route path="/articles/akta-sewa-beli-2026-eir-pinjaman-kereta" element={<AktaSewaBeli2026Article />} />
           <Route path="/articles/car-loan-malaysia-flat-rate-vs-eir" element={<FlatRateVsEirArticle />} />
+          <Route path="/articles/kereta-baru-malaysia-2027" element={<UpcomingCars2027Article />} />
           <Route path="/articles/cara-kira-loan-kereta-excel" element={<KiraLoanKeretaExcelArticle />} />
           <Route path="/articles/template-excel-rekod-prospek-salesman-kereta" element={<TemplateProspekSalesmanArticle />} />
           <Route path="/articles/cara-ambil-gambar-kereta-untuk-jual" element={<GambarKeretaJualanArticle />} />
@@ -351,6 +363,8 @@ function App() {
           <Route path="/sensus-ai" element={<SensusAiPage />} />
           <Route path="/terms" element={<TermsPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />
+          {/* Public deletion request page for the Play Store listing (READY-6). */}
+          <Route path="/delete-account" element={<DeleteAccountPage />} />
           <Route path="/deal/:token" element={<DealPage />} />
 
           {/* Dealer slug catch-all */}

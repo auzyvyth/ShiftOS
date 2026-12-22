@@ -51,6 +51,7 @@ export default function MarketplaceFooter() {
       links: [
         { label: t('shell.browseAllCars'),    to: '/showroom' },
         { label: t('shell.carsByBrand'), to: '/used-cars' },
+        { label: t('shell.salesAdvisors'), to: '/sales-advisors' }, // SEO-HUBS
         // "Search by Brand" pointed at /showroom#brands. There is no #brands
         // element anywhere — the brand strip it was written for was removed —
         // so it dropped the buyer at the top of /showroom and did nothing.

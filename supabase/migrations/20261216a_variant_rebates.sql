@@ -7,8 +7,8 @@
 --     page_site size cap goes from 24,000 to 32,000 characters (50 offers x 6 variants is about 27,000).
 --  2. get_deals(): one new column at the END, `variants jsonb` (null unless the offer has `vr`). Changing a RETURNS TABLE needs
 --     drop + create, so the revoke/grant pair is run again (the /deals page is public: anon + authenticated execute).
--- QUEUED, NOT APPLIED: apply 00:00-09:00 MYT with nobody live (seller_live_state = 0), then flip DB_VARIANT_REBATES to true in
--- src/utils/pageSite.js in the release after it. Until then the app never writes `vr` (the old check would let it through unchecked).
+-- APPLIED 2026-12-17 ~11:20 MYT (owner's "Include the migrations", nobody live); DB_VARIANT_REBATES flipped to true
+-- in src/utils/pageSite.js in the same release.
 
 begin;
 

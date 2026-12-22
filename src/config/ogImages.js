@@ -8,5 +8,8 @@ import { SITE_URL } from "./site.js";
 export const OG_IMAGES = {
   marketplace: `${SITE_URL}/og-marketplace.jpg`, // buyers: home, showroom, hubs, guides, articles
   dealers: `${SITE_URL}/og-dealers.jpg`,         // DrevoOS, the dealer software (/shiftos)
-  salesmen: `${SITE_URL}/og-salesmen.jpg`,       // seller CRM + Live calculator (/for-salesmen, /plans)
+  salesmen: `${SITE_URL}/og-salesmen-premium.jpg`, // Premium: loan check + brand rebate (/for-salesmen, /plans)
+  findMe: `${SITE_URL}/og-find-me.jpg`,          // buyer posts the car they want (/find-me, /find-me/:id)
+  deals: `${SITE_URL}/og-deals.jpg`,             // Drevo Deals, rebates per advisor (/deals, /deals/:brand(/:model))
+  newCars: `${SITE_URL}/og-new-cars.jpg`,        // official new-car price, one model (/new-cars/:brand/:model)
 };

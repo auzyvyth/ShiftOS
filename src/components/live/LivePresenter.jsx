@@ -1,6 +1,14 @@
+/*
+ * LivePresenter.jsx — the live presentation screen of a seller's mini page (/s/:slug, rendered by
+ * SalesmanProfilePage; also the demo on the for-salesmen page). Marks the seller live with
+ * set_live_listing (table seller_live_state, history in live_sessions), creates quotes (create_quote),
+ * checks the loan poster quota (loan_poster_quota), writes leads and analytics_events.
+ * Loan and salary maths: src/utils/financing.js and the live helpers it imports.
+ * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
+ */
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Contact, Eye, EyeOff, Expand, Info, LayoutTemplate, List, Lock, Maximize2, Search, Pencil, Shrink, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Contact, Eye, EyeOff, Expand, Info, LayoutTemplate, List, Lock, Maximize2, QrCode, Search, Pencil, Receipt, Shrink, SlidersHorizontal, UserPlus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '../../supabaseClient';
@@ -33,6 +41,18 @@ import { SITE_URL } from '../../config/site';
 import { runInviteShare } from '../referral/InviteStrip';
 import LiveStudio from './LiveStudio';
 import LiveLookIntro from './LiveLookIntro';
+// LIVE-QR (owner 2026-12-22): a QR to the seller's own page, on when a Live starts.
+import LiveQr from './LiveQr';
+import { LIVE_QR_DEFAULT_ON, liveQrUrl } from './liveQr';
+import { useProfile, getDealerIdFromProfile } from '../../hooks/useProfile';
+import { leadPathFor } from '../../utils/enquiryLink';
+import { isPremiumSalesman } from '../../utils/salesmanPlan';
+// LITE-TASTE (owner 2026-12-21): Live Quote is introduced to Lite only after a Live of more than 10 minutes.
+import { usePlanAllowances } from '../../hooks/usePlanAllowances';
+import { opensFullLive } from '../../utils/liteFullLive';
+import { LiteQuoteSheet, LiteQuoteHint, LITE_QUOTE_HINT_MS, liteQuoteHintSeen, markLiteQuoteHintSeen } from './LiteLiveQuote';
+import { liveLeadRow, upsertSaved, sameViewer, quoteArgsFor } from '../../utils/liveLeads';
+import { quoteFigures, quoteMessage, saveQuoteToken } from '../../utils/quoteMaths';
 
 // Live presentation — the seller's full-screen view of their own cars, built
 // to be shown on a TikTok / FB live (camera on the screen, or screen-share).
@@ -40,7 +60,10 @@ import LiveLookIntro from './LiveLookIntro';
 // TikTok can strike a live for a phone number, link, QR code or "WhatsApp me"
 // on screen. So the seller's name + number (the contact box) is HIDDEN by
 // default and only shows when the seller taps the contact button, for this
-// live only; tapping the box hides it again. Never a URL, QR or app logo.
+// live only; tapping the box hides it again. Never a URL or app logo. The one
+// QR is the Live QR to the seller's own page (LIVE-QR, owner 2026-12-22,
+// LiveQr.jsx): the owner chose it knowing the risk, ON when a Live starts
+// ("Keep it on"); the top-bar QR button hides it for that Live.
 // When it IS on it is loud (owner, 2026-10-17): an accent banner, "Contact
 // me" + the number big, like the posters advisors hold up. Loud, still opt-in.
 // Viewers also reach the seller through the profile bio link, which lands on
@@ -100,6 +123,8 @@ import LiveLookIntro from './LiveLookIntro';
 // New-car advisors (NEWCAR-1): their cards are ordinary listings (condition
 // 'new'), priced from the brand's official list by the DB. `officialNew` says
 // the seller is an advisor, so a new car's note names the price as official.
+// A new car of another brand (OTHER-BRAND, is_model_card false) was priced by
+// the seller, so it never gets that note.
 
 // Brand order for the Jump list (LIVE-BRANDS), kept on this device only.
 // Brands the seller hid (LIVE-FOCUS) and whether the desktop list is folded away,
@@ -240,7 +265,8 @@ const fmtPhone = (raw) => {
 // salary guide, offer, variant extras, the car list, colour and comment line
 // are Premium. The upsell is in Settings and the
 // report, never on the stage (viewers see the stage).
-export default function LivePresenter({ listings, slug, sellerId, sellerName, sellerPhone, onClose, embedded = false, officialNew = false, initialLang, basic = false, canInvite = false, onReorder, panelPath = null }) {
+// LITE-FULL-LIVE (2026-12-22): one Live a month on Lite also gets Budget + Viewer (`liteFull`, `budgetOk` below).
+export default function LivePresenter({ listings, slug, sellerId, sellerName, sellerPhone, onClose, embedded = false, officialNew = false, initialLang, basic = false, canInvite = false, onReorder, panelPath = null, fullLiveChosen = false }) {
   // "Online now" in the console counts this tab as live (src/lib/onlinePresence.js).
   // Not for the embedded demo on the marketing page, which is not a real live.
   useEffect(() => {
@@ -330,6 +356,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     };
   }, [adjustOpen]);
   const [showContact, setShowContact] = useState(false); // off every time: see header
+  // The Live QR (LIVE-QR): on when a Live starts (LIVE_QR_DEFAULT_ON in liveQr.js), the top-bar button hides it.
+  // Not on the embedded demo: its page is not a real seller's.
+  const [showQr, setShowQr] = useState(LIVE_QR_DEFAULT_ON);
+  const qrOk = !embedded && !!liveQrUrl(slug);
   // Two rates, each set once and remembered per device (liveCopy.js
   // initialLiveRate): new Proton/Perodua (isLocalNew, 4.8% EIR to start) and
   // every other car. Each car is worked on its own group's rate.
@@ -473,6 +503,60 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   const [viewer, setViewer] = useState('');
   const [viewerQueue, setViewerQueue] = useState([]);
   const [viewerDraft, setViewerDraft] = useState('');
+  // LIVE-LEADS (owner, 2026-12-20): a viewer saved as a lead, with the car and the
+  // figures they asked about. `savedLeads` lives for this Live only and feeds the
+  // after-Live list in the report; the leads themselves are in the seller's Leads.
+  // Only the seller on their own page (a signed-in profile that IS this seller), and
+  // Premium only (owner, 2026-12-20: "do not put this inside salesman Lite, only
+  // Premium"): isPremiumSalesman is the same test create_quote makes, so a seller who
+  // can save a viewer can also send them a quote. Never on Lite's basic presenter.
+  const { profile: me } = useProfile();
+  const canSaveLead = !basic && !embedded && !!sellerId && me?.id === sellerId && isPremiumSalesman(me);
+  const [savedLeads, setSavedLeads] = useState([]);
+  // LITE-TASTE (owner, 2026-12-22: "make the button visible, always"): the Lite seller on their own page
+  // has a Receipt button in the bottom nav on the Cars screen that sends a quote for the car on screen
+  // (LiteLiveQuote.jsx). It counts against the month's free quotes (my_plan_allowances, create_quote).
+  // A one-time hint points at it after LITE_QUOTE_HINT_MS (5 min) of Live. Premium uses Save lead instead.
+  const liteMine = basic && !embedded && !!sellerId && me?.id === sellerId && !isPremiumSalesman(me);
+  const { allowance: liteAllowance, reload: reloadLiteAllowance } = usePlanAllowances(liteMine);
+  const canLiteQuote = liteMine && liteAllowance?.quote_limit != null;
+  // LITE-FULL-LIVE (owner, 2026-12-22; v2 after testing: "always ask first ... under 5 minutes keep it usable"):
+  // one Live a month on Lite opens the Budget tab (with its Viewer view) for that whole Live, ONLY when the seller
+  // said yes on their page before the Live (SalesmanProfilePage.jsx asks; prop `fullLiveChosen`). On yes, the
+  // first heartbeat that lands marks this Live full in the DB (claim_full_live, migration 20261227d, in `push`
+  // below) and Budget opens, with a toast and a line in Adjust saying so. A refresh or rejoin within 10 minutes is
+  // the same Live: the DB then says full_live_now and it reopens full without asking. Once on, it stays on until the
+  // presenter closes. A full Live that ends under 5 minutes does not use up the month's one (the DB counts it).
+  // Docs, totals, salary guide, car list, colours and Save lead stay Premium.
+  const [liteFull, setLiteFull] = useState(false);
+  const fullWanted = useRef(false);   // the seller said yes; claim at the next heartbeat until it lands
+  // Claim right away: try every 3 seconds (the Live row appears with the first heartbeat, about 0.6 s in) until it
+  // lands, is refused, or 2 minutes pass; the heartbeat in `push` keeps trying after that.
+  useEffect(() => {
+    if (fullWanted.current === 'done' || !liteMine || !fullLiveChosen) return undefined;
+    fullWanted.current = true;
+    let tries = 0;
+    const id = setInterval(async () => {
+      tries += 1;
+      if (fullWanted.current !== true || tries > 40) { clearInterval(id); return; }
+      const { data: r, error } = await supabase.rpc('claim_full_live');
+      if (!error && r === 'ok') { clearInterval(id); fullOn(); }
+      else if (!error && (r === 'used_up' || r === 'not_lite')) { clearInterval(id); fullWanted.current = false; }
+    }, 3000);
+    return () => clearInterval(id);
+  }, [liteMine, fullLiveChosen]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fullOn = () => {
+    if (fullWanted.current === 'done') return;
+    fullWanted.current = 'done';
+    setLiteFull(true);
+    toast.success(t.fullLiveOn, { duration: 5000 });
+  };
+  useEffect(() => { if (liteMine && opensFullLive(liteAllowance)) fullOn(); }, [liteMine, liteAllowance]); // eslint-disable-line react-hooks/exhaustive-deps
+  const budgetOk = !basic || liteFull; // Budget + Viewer: Premium, or Lite's full Live
+  const [liteQuote, setLiteQuote] = useState(null); // null | entry from leadFromCar()
+  const [liteHint, setLiteHint] = useState(false);
+  const [leadAsk, setLeadAsk] = useState(null); // null | { handle, entry }
+  const [leadSaving, setLeadSaving] = useState(false);
   const pickBudgetVariant = (n, variantId) => setBudgetPick((p) => ({ ...p, [n]: variantId }));
   const [report, setReport] = useState(null); // null = presenting; {loading} | result
   // Back while presenting asks first (a stray swipe must not end a live),
@@ -483,6 +567,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // Back closes the photo first, then (asking) the live.
   useModalHistory(!embedded && photoFull, () => setPhotoFull(false));
   useModalHistory(!embedded && confirmEnd, () => setConfirmEnd(false));
+  useModalHistory(!embedded && !!leadAsk, () => setLeadAsk(null));
   const rememberRebate = (key) => { rebatePrev.current[key] = rebates[key] ?? ''; };
   const checkRebate = (key, listPrice) => {
     const n = Number(rebates[key]) || 0;
@@ -535,6 +620,13 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   const t = LIVE_COPY[lang];
   const toggleLang = () => setLang((l) => { const next = l === 'ms' ? 'en' : 'ms'; if (!embedded) saveLiveLang(next); return next; });
   const startedAt = useRef(new Date());
+  // LITE-TASTE: the hint shows once per device, LITE_QUOTE_HINT_MS after the Live opened.
+  useEffect(() => {
+    if (!canLiteQuote || liteQuoteHintSeen()) return undefined;
+    const wait = Math.max(0, LITE_QUOTE_HINT_MS - (Date.now() - startedAt.current.getTime()));
+    const id = setTimeout(() => setLiteHint(true), wait);
+    return () => clearTimeout(id);
+  }, [canLiteQuote]);
   const touchX = useRef(null);
   const fitRef = useRef(null);
 
@@ -859,6 +951,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         listings, startedAt: startedAt.current, endedAt,
       }),
       eventsFailed: !!ev.error,
+      liveMs: endedAt - startedAt.current, // LITE-TASTE: the Live Quote intro needs LITE_QUOTE_INTRO_MS (5 min)
       focus,
       focusStep: focus ? focusNextStep({ postersThisMonth: pq && !pq.error && pq.data ? Number(pq.data.used) : null, canPoster: !!panelPath }) : null,
     });
@@ -961,6 +1054,13 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
           liveWarned.current = false;
           const { data } = await supabase.auth.getSession();
           liveToken.current = data?.session?.access_token || null;
+          // LITE-FULL-LIVE v2: the Live row exists now, so mark it full (the seller said yes before the Live).
+          if (fullWanted.current === true) {
+            const { data: r, error: e2 } = await supabase.rpc('claim_full_live');
+            if (!e2 && r === 'ok') fullOn();
+            else if (!e2 && (r === 'used_up' || r === 'not_lite')) fullWanted.current = false;
+            // 'no_live' or an error: try again at the next heartbeat
+          }
         }
       } catch { /* network blip: the next heartbeat retries */ }
     };
@@ -1164,6 +1264,73 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     setViewerQueue((q) => q.slice(1));
     setBudgetAmount('');
     setBudgetCommit('');
+  };
+  // LIVE-LEADS: what a save keeps. On the Cars screen: the car on screen with the
+  // viewer's picks (deposit chip, tenure, NCD in the insurance). In Budget > Viewer:
+  // the car the answer named (or the one just above), with the Budget settings and
+  // the viewer's take-home pay + commitments. The same figures the stage shows.
+  const leadFromCar = () => ({
+    handle: viewer, n: idx + 1, car: shown, variantId: variant?.model_id || null,
+    monthly: canLoan ? answer : 0, deposit: picked.down, years: pickYears, rate, basis,
+    rebate, insurance: insAmt, pay: payMode ? amount : 0, commit, at: new Date().toISOString(),
+  });
+  const closeLiteHint = () => { markLiteQuoteHintSeen(); setLiteHint(false); };
+  const openLiteQuote = () => { closeLiteHint(); setLiteQuote(leadFromCar()); };
+  const leadFromReveal = () => {
+    const m = reveal?.best || reveal?.next;
+    if (!m) return null;
+    const r = rateOf(m.car);
+    return {
+      handle: viewer, n: m.n, car: m.car, variantId: m.car._variantId || null,
+      monthly: m.monthly, deposit: bDown, years: m.years, rate: r.rate, basis: r.basis,
+      rebate: netPrice(m.car, rebates).rebate, insurance: budgetOpts.extraFor(m.car), pay: amount, commit,
+      at: new Date().toISOString(),
+    };
+  };
+  const openLeadSave = (entry) => {
+    if (!canSaveLead || !entry?.car) return;
+    setLeadAsk({ handle: entry.handle || '', entry });
+  };
+  // LIVE-LEADS: ONE way a viewer becomes a lead on Live, used by Premium's Save lead (submitLead) and by
+  // Lite's Live quote (LiteQuoteSheet `onSaveLead`, LITE-QUOTE-LEAD, owner 2026-12-22: "it should save to leads
+  // once it's made"). Ordinary hand-added lead (liveLeadRow, src/utils/liveLeads.js), no database change; RLS lets a
+  // solo salesman add their own leads on Lite and Premium alike. The same viewer again in this Live = ONE lead,
+  // updated with the newer car and figures. `extra` rides along on the saved list (Lite: the quote message, so
+  // the report copies that link instead of making a second quote). Throws on failure; returns the lead id.
+  const saveViewerLead = async (e, extra = {}) => {
+    const row = liveLeadRow(e, { sellerId, dealerId: getDealerIdFromProfile(me), lang });
+    const existing = savedLeads.find((x) => sameViewer(x.handle, e.handle));
+    let id = existing?.id || null;
+    if (id) {
+      const { error } = await supabase.from('leads').update({
+        car_listing_id: row.car_listing_id, new_car_model_id: row.new_car_model_id ?? null,
+        car_rebate: row.car_rebate, notes: row.notes,
+      }).eq('id', id);
+      if (error) throw error;
+    } else {
+      const { data, error } = await supabase.from('leads').insert(row).select('id').single();
+      if (error || !data?.id) throw error || new Error('no_id');
+      id = data.id;
+    }
+    setSavedLeads((l) => upsertSaved(l, { ...e, ...extra, id }));
+    return id;
+  };
+  const submitLead = async () => {
+    if (!leadAsk || leadSaving) return;
+    const handle = viewerHandle(leadAsk.handle);
+    if (!handle) return;
+    const e = { ...leadAsk.entry, handle };
+    setLeadSaving(true);
+    try {
+      await saveViewerLead(e);
+      setLeadAsk(null);
+      toast.success(t.savedToast(handle));
+    } catch (err) {
+      console.error('saveLiveLead:', err);
+      toast.error(t.saveFailed);
+    } finally {
+      setLeadSaving(false);
+    }
   };
   const budgetViewSwitch = budgetKind === 'pay' && (
     <div className="lp-chips lp-chips2 lp-ink lp-bview" role="group" aria-label={t.budgetViewAria}>
@@ -1436,6 +1603,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       } : null}
       nextVariant={() => { const i = variants.findIndex((v) => v.model_id === variant?.model_id); const nx = variants[(i + 1) % variants.length]; if (nx) chooseVariant(nx.model_id); }}
       onList={canPick ? () => setPickOpen(true) : null}
+      onLead={canSaveLead ? () => openLeadSave(leadFromCar()) : null} leadLabel={t.saveLead} leadCount={savedLeads.length}
       canNext={listings.length > 1} onNext={() => go(1)} onPrev={() => go(-1)}
       nextN={listings.length > 1 ? stepNo(1) : null} prevN={listings.length > 1 ? stepNo(-1) : null}
       offer={basic ? '' : offer.trim()} cta={ctaLine(basic ? '' : ctaCustom, idx + 1, t.cta(idx + 1))} bio={basic || bioOn} bioLine={t.bioLine}
@@ -1514,9 +1682,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-name-car { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
         .lp-var { color: #6b7280; }
         .lp-spec { font-size: clamp(11px, 3cqw, 14px); color: #6b7280; margin: 3px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .lp-cta { flex: 1 1 100%; margin: 0; padding: 7px 12px; border-radius: 999px; background: #0f1115; color: #fff; text-align: center; font-size: clamp(11px, 3cqw, 14px); font-weight: 800; letter-spacing: .06em; line-height: 1.25; text-transform: uppercase; overflow-wrap: anywhere; }
+        .lp-cta { flex: 1 1 100%; margin: 0; padding: 7px 12px; border-radius: 4px; background: #0f1115; color: #fff; text-align: center; font-size: clamp(11px, 3cqw, 14px); font-weight: 800; letter-spacing: .06em; line-height: 1.25; text-transform: uppercase; overflow-wrap: anywhere; }
         .lp-desk .lp-head > .lp-cta { flex: 0 1 auto; max-width: 44%; padding: 9px 16px; font-size: 13px; }
-        /* Second line of the same pill: quieter, never the accent (one accent rule). */
+        /* Second line of the same bar: quieter, never the accent (one accent rule). */
+        /* LIVE-QR (owner 2026-12-22): square corners, no pill, on every screen. */
         .lp-bio { display: block; margin-top: 2px; font-size: .78em; font-weight: 700; letter-spacing: .04em; opacity: .72; }
         .lp-desk .lp-name { font-size: 34px; }
         .lp-desk .lp-num { font-size: 32px; }
@@ -1524,13 +1693,21 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         /* A model card's variant chips name the variant, so the title drops it. */
         .lp-has-vars .lp-var { display: none; }
 
-        /* The Cars grid. Phone: answer, chips, photo | working, the rest.
+        /* The Cars grid. Phone (owner, 2026-12-22, LIVE-QR mockup "QR + bars left: full"): the
+           photo LARGE across the card first (the car was a thumbnail beside the working), then
+           answer, deposit chips, the working across, NCD, the rest.
            Desktop: photo | answer, chips across, working | the rest. */
-        .lp-grid { display: grid; grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); grid-template-areas: "ans ans" "dep dep" "photo work" "ncd ncd" "rest rest"; gap: 8px 10px; align-items: start; }
+        .lp-grid { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "photo" "ans" "dep" "work" "ncd" "rest"; gap: 8px 10px; align-items: start; }
         .lp-desk .lp-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "photo ans" "dep dep" "work rest"; column-gap: 18px; row-gap: 12px; }
         /* The frame is a fixed size; the photo fits INSIDE it, never cropped
            (owner, 2026-10-21). White bars melt into studio shots. */
         .lp-photo { grid-area: photo; position: relative; aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px rgba(33,31,30,.10); }
+        /* Phone: a wide, short frame across the card (the mockup's 770 x 228): a cut-out car
+           shows about 2.2x as wide as the old thumbnail and the monthly stays high on screen. */
+        .lp:not(.lp-desk) .lp-photo { aspect-ratio: 770 / 228; }
+        /* With the QR on, "IMBAS SAYA!" sits over the photo's top-right corner: the expand
+           button moves to the top-left. */
+        .lp-qr-on .lp-expand { right: auto; left: 6px; }
         /* Desktop: the photo fills its column's height, so no empty band sits
            under it beside a taller answer (a model card's variants). */
         .lp-desk .lp-photo { aspect-ratio: auto; align-self: stretch; min-height: 200px; }
@@ -1616,10 +1793,11 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-desk .lp-rest > .lp-salary { grid-column: 2; margin: 0; }
         .lp-desk .lp-ans-lbl { font-size: 15px; }
         .lp-tens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
-        .lp-ten { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; padding: 5px 8px; border-radius: 10px; border: 1.5px solid #F4F3F1; background: #F4F3F1; color: #111827; font: inherit; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
+        .lp-ten { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0; padding: 5px 8px; border-radius: 10px; border: 1.5px solid #E5E7EB; background: #fff; color: #111827; font: inherit; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
         .lp-ten span { font-size: clamp(10px, 2.8cqw, 12px); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
         .lp-ten b { font-size: clamp(14px, 4.2cqw, 18px); font-weight: 800; white-space: nowrap; }
-        .lp-ten[aria-pressed="true"] { background: rgba(var(--lp-rgb),.10); border-color: var(--lp-a); color: var(--lp-a2); }
+        /* Picked: white, the colour on the border and the figures only (owner, 2026-12-20: no tint). */
+        .lp-ten[aria-pressed="true"] { background: #fff; border-color: var(--lp-a); color: var(--lp-a2); }
         .lp-desk .lp-ten { padding: 5px 10px; }
         .lp-desk .lp-ten span { font-size: 13px; }
         .lp-desk .lp-ten b { font-size: 26px; }
@@ -1662,7 +1840,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-brk { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
         .lp-brk td { padding: 3px 0; font-size: clamp(12px, 3.5cqw, 16px); color: #4b5563; border-bottom: 1px solid #EFEEEC; }
         .lp-brk td:last-child { text-align: right; font-weight: 700; color: #0f1115; white-space: nowrap; }
-        .lp-brk tr.lp-r-reb td:last-child { color: #047857; }
+        .lp-brk tr.lp-r-reb td:last-child { color: #0f1115; } /* black like every figure (owner, 2026-12-22; was green) */
         .lp-brk tr.lp-loan td { padding-top: 6px; border-top: 2px solid #0f1115; border-bottom: none; font-weight: 700; color: #0f1115; }
         .lp-brk tr.lp-loan td:last-child { font-size: clamp(15px, 4.4cqw, 20px); font-weight: 800; }
         .lp-brk tr.lp-r-rate td { padding-top: 1px; border-bottom: none; font-size: clamp(11px, 3cqw, 14px); color: #6b7280; }
@@ -1683,7 +1861,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-rest { grid-area: rest; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
         .lp-desk .lp-rest { gap: 6px; }
         .lp-totals { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
-        .lp-totals > div { display: flex; flex-direction: column; min-width: 0; padding: 6px 10px; border-radius: 8px; background: #F4F3F1; }
+        .lp-totals > div { display: flex; flex-direction: column; min-width: 0; padding: 6px 10px; border-radius: 8px; background: #fff; border: 1px solid #E5E7EB; }
         .lp-totals span { font-size: clamp(10px, 2.7cqw, 12px); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6b7280; }
         .lp-totals b { font-size: clamp(14px, 4.2cqw, 18px); font-weight: 800; color: #0f1115; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .lp-totals small { font-size: clamp(10px, 2.6cqw, 12px); color: #6b7280; }
@@ -1696,13 +1874,13 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-salary { font-size: clamp(12px, 3.1cqw, 14px); color: #4b5563; margin: 0; line-height: 1.4; }
         .lp-salary b { color: #0f1115; font-variant-numeric: tabular-nums; }
         .lp-note { font-size: clamp(11px, 2.8cqw, 13px); color: #6b7280; line-height: 1.4; margin: 0; }
-        .lp-offer { margin: 0; padding: 7px 12px; border-radius: 8px; background: #F4F3F1; color: #0f1115; font-size: clamp(12px, 3.3cqw, 16px); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+        .lp-offer { margin: 0; padding: 7px 12px; border-radius: 8px; background: #fff; border: 1px solid #E5E7EB; color: #0f1115; font-size: clamp(12px, 3.3cqw, 16px); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
         .lp-offer b { margin-right: 8px; font-size: .8em; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #4b5563; }
         .lp-head > .lp-contact { flex: 1 1 100%; }
         /* Contact (owner, 2026-11-04: "so small"): the NUMBER is the hero, the
            name sits beside it in display type, "Contact me" is the quiet label.
            Side by side, never stacked, so it stays one row high. */
-        .lp-contact { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; padding: 7px 16px; border: none; border-radius: 12px; background: var(--lp-a); font: inherit; color: #fff; text-align: left; min-width: 0; box-shadow: 0 6px 18px rgba(var(--lp-rgb), .28); }
+        .lp-contact { display: flex; align-items: center; justify-content: center; gap: 14px; width: 100%; padding: 7px 16px; border: none; border-radius: 4px; background: var(--lp-a); font: inherit; color: #fff; text-align: left; min-width: 0; }
         .lp-c-who { display: flex; flex-direction: column; min-width: 0; padding-right: 14px; border-right: 1px solid rgba(255,255,255,.35); }
         .lp-c-who small { font-size: clamp(9px, 2.4cqw, 11px); font-weight: 800; line-height: 1.1; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
         .lp-c-who b { min-width: 0; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(17px, 4.8cqw, 22px); line-height: 1; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1713,10 +1891,38 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-desk .lp-c-who small { font-size: 10px; }
         .lp-desk .lp-c-who b { font-size: 22px; }
         .lp-desk .lp-c-ph { font-size: 36px; }
-        .lp-warn { margin: 0; padding: 6px 10px; border-radius: 8px; background: rgba(245,158,11,.14); color: #92400e; font-size: clamp(11px, 3cqw, 14px); font-weight: 700; line-height: 1.35; }
+        /* Phone: the SLIM contact bar (owner, 2026-12-22: "too big, make it smaller"): "Contact me",
+           the name and the number on ONE line, about the comment bar's height. */
+        .lp:not(.lp-desk) .lp-contact { gap: 10px; padding: 4px 12px; }
+        .lp:not(.lp-desk) .lp-c-who { flex-direction: row; align-items: baseline; gap: 7px; padding-right: 10px; }
+        .lp:not(.lp-desk) .lp-c-who small { font-size: clamp(8px, 2.2cqw, 10px); }
+        .lp:not(.lp-desk) .lp-c-who b { font-size: clamp(15px, 4.4cqw, 20px); }
+        .lp:not(.lp-desk) .lp-c-ph { font-size: clamp(18px, 5.6cqw, 26px); }
+        .lp:not(.lp-desk) .lp-c-who small { white-space: nowrap; }
+        .lp:not(.lp-desk) .lp-c-who b { min-width: 3em; }
+        /* Narrower beside the QR: the number gives a little so the name still shows. */
+        .lp:not(.lp-desk) .lp-has-qr > .lp-contact { gap: 8px; padding: 4px 10px; }
+        .lp:not(.lp-desk) .lp-has-qr .lp-c-who { padding-right: 8px; gap: 5px; }
+        .lp:not(.lp-desk) .lp-has-qr .lp-c-ph { font-size: clamp(16px, 5cqw, 24px); }
+        /* LIVE-QR head: the title, comment line and contact bar on the LEFT, the QR on the right
+           (LiveQr.jsx), as in the owner's mockup "QR + bars left: full" (2026-12-22). */
+        .lp-sheet .lp-head.lp-has-qr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 6px; align-items: center; }
+        .lp-head.lp-has-qr > .lp-title { grid-column: 1; grid-row: 1; }
+        .lp-head.lp-has-qr > .lp-cta { grid-column: 1; grid-row: 2; padding: 6px 8px; font-size: clamp(9.5px, 2.6cqw, 13px); }
+        .lp-head.lp-has-qr > .lp-contact { grid-column: 1; grid-row: 3; }
+        .lp-head.lp-has-qr > .lq { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+        .lp-head.lp-has-qr.lp-has-contact > .lq { grid-row: 1 / span 3; }
+        /* Desktop: the same, held inside the camera-safe middle of the card. */
+        .lp-desk .lp-sheet .lp-head.lp-has-qr { display: grid; align-self: center; width: 76%; text-align: left; }
+        .lp-desk .lp-sheet .lp-head.lp-has-qr > .lp-title,
+        .lp-desk .lp-sheet .lp-head.lp-has-qr > .lp-cta,
+        .lp-desk .lp-sheet .lp-head.lp-has-qr > .lp-contact { max-width: none; width: auto; justify-self: stretch; }
+        .lp-desk .lp-sheet .lp-head.lp-has-qr .lp-tt { justify-content: flex-start; }
+        .lp-desk .lp-sheet .lp-head.lp-has-qr > .lp-title { justify-content: flex-start; }
+        .lp-warn { margin: 0; padding: 6px 10px; border-radius: 8px; background: #fff; border: 1.5px solid #f59e0b; color: #92400e; font-size: clamp(11px, 3cqw, 14px); font-weight: 700; line-height: 1.35; }
         .lp-warn button { margin-left: 8px; padding: 2px 8px; border: none; border-radius: 6px; background: #92400e; color: #fff; font: inherit; font-size: .9em; cursor: pointer; }
         /* NCD pills: the viewer's pick, six on one phone row. */
-        .lp-seg.lp-ncd { grid-area: ncd; align-items: center; padding: 3px; }
+        .lp-seg.lp-ncd { grid-area: ncd; align-items: center; padding: 3px; background: #fff; border: 1px solid #E5E7EB; }
         .lp-seg.lp-ncd > span { padding: 0 6px 0 4px; font-size: clamp(10px, 2.8cqw, 12px); font-weight: 800; letter-spacing: .08em; color: #4b5563; }
         .lp-seg.lp-ncd button { flex: 1 1 0; min-width: 0; padding: 0 2px; height: 26px; font-size: clamp(11px, 3cqw, 13px); }
         .lp-seg.lp-ncd button[aria-pressed="true"] { background: var(--lp-a); color: #fff; }
@@ -2003,8 +2209,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
            (BM "Dokumen" is the longest label), so the bar tightens there. */
         @container (max-width: 400px) {
           .lp-top { padding: 8px; gap: 6px; }
-          .lp-tools { gap: 5px; }
-          .lp-top .lp-iconbtn { width: 36px; height: 36px; }
+          .lp-tools { gap: 4px; }
+          /* Five buttons with the Live QR one (LIVE-QR): a little narrower still. */
+          .lp-top .lp-iconbtn { width: 34px; height: 36px; }
           .lp-top > .lp-seg { padding: 3px; gap: 2px; }
           .lp-top > .lp-seg button { padding: 0 6px; font-size: 12px; }
         }
@@ -2012,6 +2219,25 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-navbtn { flex: 1; height: 48px; border-radius: 12px; border: 1px solid #E5E7EB; background: #fff; color: #111827; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; font-family: inherit; font-variant-numeric: tabular-nums; }
         .lp-navbtn.lp-next { background: #0f1115; border-color: transparent; color: #fff; }
         .lp-navbtn.lp-navlist { flex: 0 0 56px; }
+        .lp-navbtn.lp-navlead { position: relative; }
+        .lp-rv-save { flex: none; display: inline-flex; align-items: center; justify-content: center; padding: 0 12px; }
+        .lp-navn { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--lp-a); color: #fff; font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; }
+        .lp-lead-sum { margin: 0 0 6px !important; color: #0f1115 !important; font-weight: 700; }
+        .lp-lead-tip { margin: 0 0 14px !important; font-size: 13px !important; }
+        .lp-confirm-btns button:disabled { opacity: .5; cursor: default; }
+        .lp-lq-text { width: 100%; box-sizing: border-box; margin: 0 0 12px; padding: 10px; border: 1.5px solid #d1d5db; border-radius: 10px; font: inherit; font-size: 13px; color: #0f1115; background: #fff; resize: none; }
+        .lp-lq-hint { position: absolute; right: 12px; bottom: 84px; z-index: 5; width: min(280px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 6px; padding: 14px 14px 12px; border: 1.5px solid #dc2626; border-radius: 14px; background: #fff; color: #0f1115; box-shadow: 0 10px 28px rgba(0,0,0,.18); }
+        .lp-lq-hint b { font-size: 16px; font-weight: 800; padding-right: 26px; }
+        .lp-lq-hint span { font-size: 13px; line-height: 1.45; color: #4b5563; }
+        .lp-lq-x { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; display: grid; place-items: center; border: none; background: none; color: #4b5563; cursor: pointer; }
+        .lp-lq-try { align-self: flex-start; height: 36px; padding: 0 14px; border: none; border-radius: 10px; background: var(--lp-a); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+        .lp-saved { gap: 8px; }
+        .lp-saved-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-top: 1px solid #EEEDEA; }
+        .lp-tile.lp-saved .lp-saved-row b { font-size: 18px; line-height: 1.2; }
+        .lp-saved-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+        .lp-saved-btns .lp-copy { margin-top: 0; height: 36px; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; }
+        .lp-saved-btns .lp-copy-ghost { background: #fff; color: #0f1115; border: 1.5px solid #0f1115; }
+        .lp-saved-msg { width: 100%; min-height: 128px; padding: 8px; border: 1.5px solid #d1d5db; border-radius: 8px; font: inherit; font-size: 13px; }
         /* Jump to a car. Desktop: a card in the margin right of the stage (not
            zoomed with it, so it never grows into the camera's frame). Phone: a
            sheet over the stage that closes after a pick. */
@@ -2084,11 +2310,12 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       {studioOn ? studioEl : (<>
       {/* Top bar: mode + controls. Contact only shows when the seller turns it on. */}
       <div className="lp-top">
-        {report ? <span className="lp-count">{t.liveEnded}</span> : basic ? <span className="lp-count">{t.cars}</span> : (
+        {report ? <span className="lp-count">{t.liveEnded}</span> : !budgetOk ? <span className="lp-count">{t.cars}</span> : (
           <div className="lp-seg" role="group" aria-label="Show">
             <button type="button" aria-pressed={mode === 'cars'} onClick={() => setMode('cars')}>{t.cars}</button>
             <button type="button" aria-pressed={mode === 'budget'} onClick={() => setMode('budget')}>{t.budget}</button>
-            <button type="button" aria-pressed={mode === 'docs'} onClick={() => setMode('docs')}>{t.docs}</button>
+            {/* Docs stays Premium: Lite's full Live opens Budget only (LITE-FULL-LIVE). */}
+            {!basic && <button type="button" aria-pressed={mode === 'docs'} onClick={() => setMode('docs')}>{t.docs}</button>}
           </div>
         )}
         {/* The site's name in the empty middle of the bar (owner, 2026-10-26). Plain text, never
@@ -2111,6 +2338,12 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
               <Contact size={17} />
             </button>
           )}
+          {!report && mode === 'cars' && qrOk && (
+            <button className="lp-iconbtn" onClick={() => setShowQr((v) => !v)}
+              aria-label={showQr ? t.hideQr : t.showQr} aria-pressed={showQr}>
+              <QrCode size={17} />
+            </button>
+          )}
           {deskZoom && canFull && (
             <button className="lp-iconbtn" onClick={toggleFull} aria-label={isFull ? t.exitFullScreen : t.fullScreen} aria-pressed={isFull}>
               {isFull ? <Shrink size={17} /> : <Expand size={17} />}
@@ -2128,12 +2361,12 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         </div>
       </div>
 
-      {report ? <LiveReport report={report} onDone={onClose} t={t} slug={slug} basic={basic} lang={lang} canInvite={canInvite} panelPath={panelPath} /> : (<>
+      {report ? <LiveReport report={report} onDone={onClose} t={t} slug={slug} basic={basic} fullTaste={liteFull} lang={lang} canInvite={canInvite} panelPath={panelPath} saved={savedLeads} me={me} /> : (<>
       <div className="lp-body" onTouchStart={mode === 'cars' ? onTouchStart : undefined} onTouchEnd={mode === 'cars' ? onTouchEnd : undefined}>
         <div className="lp-fit" ref={fitRef}>
         {mode === 'cars' ? (
-        <div className="lp-card lp-sheet" key={car?.id || idx} data-in={dir > 0 ? 'next' : dir < 0 ? 'prev' : 'fade'}>
-          <div className={`lp-head${variants.length > 1 ? ' lp-has-vars' : ''}${showContact && contact ? ' lp-has-contact' : ''}`}>
+        <div className={`lp-card lp-sheet${showQr && qrOk ? ' lp-qr-on' : ''}`} key={car?.id || idx} data-in={dir > 0 ? 'next' : dir < 0 ? 'prev' : 'fade'}>
+          <div className={`lp-head${variants.length > 1 ? ' lp-has-vars' : ''}${showContact && contact ? ' lp-has-contact' : ''}${showQr && qrOk ? ' lp-has-qr' : ''}`}>
             <div className="lp-title">
               <span className="lp-num">#{idx + 1}</span>
               <div className="lp-tt">
@@ -2160,11 +2393,15 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                 {contact.phone && <span className="lp-c-ph">{contact.phone}</span>}
               </div>
             )}
+            {/* The Live QR (LIVE-QR): right of the comment line and contact bar, which move left to
+                make room. Opens /s/<slug>?src=live, counted as "Live QR" (liveQr.js). */}
+            {showQr && qrOk && <LiveQr slug={slug} scanLabel={t.scanMe} alt={t.qrAlt} />}
           </div>
 
           {/* One grid, two arrangements. Desktop: photo | answer, the deposit
-              chips across, working | the rest. Phone: answer, chips, then photo |
-              working, then the rest (grid-template-areas in the styles). */}
+              chips across, working | the rest. Phone (2026-12-22): the photo large
+              across the card, then answer, chips, working, the rest
+              (grid-template-areas in the styles). */}
           <div className="lp-grid">
             {/* Photo: tap the left / right half to step through this car's photos. */}
             <div className="lp-photo">
@@ -2406,7 +2643,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
               )}
               {financeable && (
                 <p className="lp-note">
-                  {tenureCapped ? `${t.tenureCap(Math.max(...tenures), MAX_CAR_AGE_AT_END)} ` : ''}{officialNew && car.condition === 'new' ? `${t.newPriceNote} ` : ''}{t.reducing}{basis === 'flat' ? t.flatAsEir(pickYears, fmtRate(rateFor(pickYears))) : ''}.{' '}
+                  {tenureCapped ? `${t.tenureCap(Math.max(...tenures), MAX_CAR_AGE_AT_END)} ` : ''}{officialNew && car.condition === 'new' && car.is_model_card !== false ? `${t.newPriceNote} ` : ''}{t.reducing}{basis === 'flat' ? t.flatAsEir(pickYears, fmtRate(rateFor(pickYears))) : ''}.{' '}
                   {highValue ? t.highValue : t.subjectBank}
                 </p>
               )}
@@ -2487,6 +2724,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
               <BudgetReveal reveal={reveal} on={budgetOn} amount={amount} viewer={viewer} queue={viewerQueue}
                 onViewer={(v) => setViewer(String(v).slice(0, HANDLE_MAX))} onViewerDone={() => setViewer((v) => viewerHandle(v))}
                 draft={viewerDraft} onDraft={setViewerDraft} onAdd={addToQueue} onNext={nextViewer} onOpen={openFromBudget} t={t}
+                onSave={canSaveLead && (reveal?.best || reveal?.next) ? () => openLeadSave(leadFromReveal()) : null}
                 note={(
                   <p className="lp-note">
                     {maxMonthly === 0 ? `${t.noRoom(Math.round(SALARY_SHARE * 100))} ` : ''}
@@ -2549,13 +2787,26 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       </div>
 
       {/* Big prev / next: a seller talking to camera needs a target they can hit blind. */}
-      {mode === 'cars' && listings.length > 1 && (
+      {mode === 'cars' && (listings.length > 1 || canSaveLead || canLiteQuote) && (
         <div className="lp-nav">
-          <button className="lp-navbtn" onClick={() => go(-1)}><ChevronLeft size={20} /> #{stepNo(-1)}</button>
+          {listings.length > 1 && <button className="lp-navbtn" onClick={() => go(-1)}><ChevronLeft size={20} /> #{stepNo(-1)}</button>}
+          {/* LIVE-LEADS: save the viewer who asked, with this car and these figures. */}
+          {canSaveLead && (
+            <button className="lp-navbtn lp-navlist lp-navlead" onClick={() => openLeadSave(leadFromCar())} aria-label={t.saveLeadAria} title={t.saveLead}>
+              <UserPlus size={20} />{savedLeads.length > 0 && <span className="lp-navn">{savedLeads.length}</span>}
+            </button>
+          )}
+          {/* LITE-TASTE: always on the Cars screen for a Lite seller on their own page. */}
+          {canLiteQuote && (
+            <button className="lp-navbtn lp-navlist" onClick={openLiteQuote}
+              aria-label={i18n.t('liteTaste.liveQuote.title', { lng: lang })} title={i18n.t('liteTaste.liveQuote.title', { lng: lang })}>
+              <Receipt size={20} />
+            </button>
+          )}
           {canPick && !pickRail && (
             <button className="lp-navbtn lp-navlist" onClick={() => setPickOpen(true)} aria-label={t.jumpTitle}><List size={20} /></button>
           )}
-          <button className="lp-navbtn lp-next" onClick={() => go(1)}>#{stepNo(1)} <ChevronRight size={20} /></button>
+          {listings.length > 1 && <button className="lp-navbtn lp-next" onClick={() => go(1)}>#{stepNo(1)} <ChevronRight size={20} /></button>}
         </div>
       )}
       </>)}
@@ -2694,7 +2945,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
               {mode === 'cars' && car && (<>
                 <p className="lp-hint">{t.carRateNote(`#${idx + 1}`, `${fmtRate(rate)}% ${basis === 'flat' ? t.flat : 'EIR'}`)}</p>
               </>)}
-              {basic && <p className="lp-hint lp-basicnote">{t.basicNote}</p>}
+              {basic && liteFull && <p className="lp-hint lp-basicnote" style={{ border: '1px solid #dc2626', borderRadius: 8, padding: '8px 10px', color: '#111827' }}>{t.fullLiveAdjust(Number(liteAllowance?.full_live_grace_min) || 5)}</p>}
+              {basic && !liteFull && <p className="lp-hint lp-basicnote">{t.basicNote}</p>}
             </>)}
 
             {!basic && adjustTab === 'rebates' && (
@@ -2821,8 +3073,38 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
           button, so a stray Enter or second tap keeps the stream going. */}
       {canLook && !report && sellerId && (
         <LiveLookIntro sellerId={sellerId} lang={lang} desk={!!deskZoom} dark={dark} adjustOpen={adjustOpen}
-          paused={confirmEnd || photoFull || pickOpen || budgetSetOpen || !!rebateAsk}
+          paused={confirmEnd || photoFull || pickOpen || budgetSetOpen || !!rebateAsk || !!leadAsk}
           onFinish={() => setAdjustOpen(false)} />
+      )}
+      {/* LIVE-LEADS: the save sheet. The viewer's handle (already public in the comments)
+          and the figures already on screen; never a phone number on stream (LIVE-1). */}
+      {liteHint && !liteQuote && !report && mode === 'cars' && (
+        <LiteQuoteHint lang={lang} onOpen={openLiteQuote} onClose={closeLiteHint} />
+      )}
+      {liteQuote && !report && (
+        <LiteQuoteSheet entry={liteQuote} lang={lang} me={me} allowance={liteAllowance}
+          onUsed={reloadLiteAllowance} onClose={() => setLiteQuote(null)}
+          onSaveLead={(e, quoteText) => saveViewerLead({ ...e, handle: viewerHandle(e.handle) }, { quoteText })} />
+      )}
+      {leadAsk && !report && (
+        <div className="lp-confirm" role="dialog" aria-modal="true" aria-labelledby="lp-lead-h"
+          onClick={(e) => { if (e.target === e.currentTarget) setLeadAsk(null); }}>
+          <form className="lp-confirm-card" onSubmit={(e) => { e.preventDefault(); submitLead(); }}>
+            <h2 id="lp-lead-h">{t.saveTitle}</h2>
+            <label className="lp-flat-in">
+              <span>{t.saveField}</span>
+              <input autoFocus type="text" value={leadAsk.handle} placeholder="@" maxLength={40} autoComplete="off"
+                onChange={(e) => setLeadAsk((a) => ({ ...a, handle: e.target.value }))}
+                onKeyDown={(e) => { if (e.key === 'Escape') setLeadAsk(null); }} />
+            </label>
+            <p className="lp-lead-sum">{t.saveWhat(`#${leadAsk.entry.n} ${carLabel(leadAsk.entry.car)} · ${leadAsk.entry.monthly > 0 ? t.savedLine(fmt(leadAsk.entry.monthly), leadAsk.entry.years) : t.savedNoLoan}`)}</p>
+            <p className="lp-lead-tip">{t.saveNoPhone}</p>
+            <div className="lp-confirm-btns">
+              <button type="button" className="lp-confirm-end" onClick={() => setLeadAsk(null)}>{t.saveCancel}</button>
+              <button type="submit" className="lp-confirm-keep" disabled={!viewerHandle(leadAsk.handle) || leadSaving}>{t.saveBtn}</button>
+            </div>
+          </form>
+        </div>
       )}
       {confirmEnd && !report && (
         <div className="lp-confirm" role="alertdialog" aria-modal="true" aria-labelledby="lp-confirm-h"
@@ -2968,7 +3250,7 @@ function BudgetRow({ m, over, years, dsrFor, pay, pick, onPick, onOpen, t }) {
 // would make it fit, and a short ladder of the stock by price. Rows come from
 // budgetAll via revealPick, so this view and the List view can never disagree.
 // Never worded as approval: "best fit", with the 35% rule printed under it.
-function BudgetReveal({ reveal, on, amount, viewer, queue, onViewer, onViewerDone, draft, onDraft, onAdd, onNext, onOpen, note, t }) {
+function BudgetReveal({ reveal, on, amount, viewer, queue, onViewer, onViewerDone, draft, onDraft, onAdd, onNext, onOpen, onSave, note, t }) {
   const { best, next, ladder } = reveal || { best: null, next: null, ladder: [] };
   const img = best && Array.isArray(best.car.images) ? best.car.images.find(Boolean) : null;
   const fixOf = (m) => (m.fitYears ? t.fitIfYears(m.fitYears, true)
@@ -2980,6 +3262,8 @@ function BudgetReveal({ reveal, on, amount, viewer, queue, onViewer, onViewerDon
         <input className="lp-rv-name" type="text" value={viewer} placeholder={t.viewerPh} aria-label={t.viewerAria}
           onChange={(e) => onViewer(e.target.value)} onBlur={onViewerDone}
           onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+        {/* LIVE-LEADS: this viewer, with the car the answer names, into Leads. */}
+        {onSave && <button type="button" className="lp-bchange lp-rv-save" onClick={onSave} aria-label={t.saveLeadAria} title={t.saveLead}><UserPlus size={18} aria-hidden="true" /></button>}
         <button type="button" className="lp-bchange" onClick={onNext}>{t.nextViewer}</button>
       </div>
       <div className="lp-rv-q">
@@ -3033,7 +3317,11 @@ function BudgetReveal({ reveal, on, amount, viewer, queue, onViewer, onViewerDon
 
 // After the live. Counts only: this can still be on the stream, so no buyer
 // name, phone or message ever renders here.
-function LiveReport({ report, onDone, t, slug, basic, lang, canInvite, panelPath }) {
+// LITE-TASTE: how long a Lite seller's Live must run before the report introduces Live Quote
+// (owner, 2026-12-21 "more than 10 minutes", then 2026-12-22 "make it 5 minutes"). Same number as the in-Live hint.
+const LITE_QUOTE_INTRO_MS = LITE_QUOTE_HINT_MS;
+
+function LiveReport({ report, onDone, t, slug, basic, fullTaste = false, lang, canInvite, panelPath, saved = [], me = null }) {
   const [copied, setCopied] = useState(false);
   const [carCopied, setCarCopied] = useState(false);
   const fc = report.focus;
@@ -3043,9 +3331,14 @@ function LiveReport({ report, onDone, t, slug, basic, lang, canInvite, panelPath
   const copyLink = () => {
     navigator.clipboard?.writeText(`${SITE_URL}/s/${slug}`).then(() => setCopied(true), () => {});
   };
+  const { i18n } = useTranslation();
+  // LITE-TASTE: only Lite sellers on their own page (panelPath is set for the owner, not a dealer-linked rep).
+  const { allowance } = usePlanAllowances(!!(basic && panelPath));
   if (report.loading) {
     return <div className="lp-report"><p className="lp-note">{t.adding}</p></div>;
   }
+  const quoteIntro = !!(basic && panelPath && allowance && allowance.quote_limit != null
+    && Number(report.liveMs) > LITE_QUOTE_INTRO_MS);
   const n = (v) => (v === null || v === undefined ? '-' : fmt(v));
   return (
     <div className="lp-report">
@@ -3056,6 +3349,7 @@ function LiveReport({ report, onDone, t, slug, basic, lang, canInvite, panelPath
         <div className="lp-card lp-tile"><b>{report.eventsFailed ? '-' : n(report.whatsappTaps)}</b><span>{t.waTaps}</span></div>
         <div className="lp-card lp-tile"><b>{n(report.newLeads)}</b><span>{t.newLeads}</span></div>
       </div>
+      {saved.length > 0 && <LiveSavedList saved={saved} t={t} lang={lang} me={me} />}
       {/* Same car as "most shown" below: that card already carries its taps. */}
       {report.topCar && report.topCar.n !== fc?.n && (
         <div className="lp-card lp-tile">
@@ -3111,14 +3405,114 @@ function LiveReport({ report, onDone, t, slug, basic, lang, canInvite, panelPath
       <p className="lp-note">
         {t.reportNote}
       </p>
-      {/* Lite: the report is off camera, so this is where Premium is offered. */}
-      {basic && (
+      {/* LITE-TASTE (owner, 2026-12-21: "introduce it only after the user has been doing live for more than
+          10 minutes"; 2026-12-22: 5 minutes): a Lite seller whose Live ran past LITE_QUOTE_INTRO_MS meets Live Quote here, on the report
+          (off camera; never on the stage, LIVE-BASIC rule). It takes the Premium card's slot: one ask per screen.
+          The button opens the quote sheet in the Lite panel (/salesman-lite/leads?quote=1, LiteQuoteSheet). Shows
+          only for the seller on their own page (panelPath) with the month's allowance loaded (migration 20261226a). */}
+      {/* LITE-FULL-LIVE: this Live was the Lite seller's free full Live of the month. Takes the slot first (one ask
+          per screen): they just used Budget and Viewer, so that is the Premium reason that lands. Off the stage. */}
+      {basic && fullTaste ? (
+        <div className="lp-card lp-tile" style={{ border: '1px solid #dc2626' }}>
+          {/* Under the grace (from the DB, 5 min) the month's full Live is not used: say so, so the seller is not misled. */}
+          <span>{Number(report.liveMs) < (Number(allowance?.full_live_grace_min) || 5) * 60000 ? t.fullTasteShort(Number(allowance?.full_live_grace_min) || 5) : t.fullTasteReport}</span>
+          <a className="lp-copy lp-copy-a" href="/salesman-lite/settings?section=premium">{t.basicReportCta}</a>
+        </div>
+      ) : quoteIntro ? (
+        <div className="lp-card lp-tile" style={{ border: '1px solid #dc2626' }}>
+          <b style={{ fontSize: 20 }}>{i18n.t('liteTaste.liveIntro.title', { lng: lang })}</b>
+          <span>{i18n.t('liteTaste.liveIntro.body', { lng: lang })}</span>
+          <span>{Number(allowance.quotes_left) > 0
+            ? i18n.t('liteTaste.liveIntro.left', { lng: lang, left: allowance.quotes_left, limit: allowance.quote_limit })
+            : i18n.t('liteTaste.liveIntro.usedUp', { lng: lang, limit: allowance.quote_limit })}</span>
+          <a className="lp-copy lp-copy-a" style={{ alignSelf: 'flex-start' }}
+            href={Number(allowance.quotes_left) > 0 ? '/salesman-lite/leads?quote=1' : '/salesman-lite/settings?section=premium'}>
+            {Number(allowance.quotes_left) > 0 ? i18n.t('liteTaste.liveIntro.cta', { lng: lang }) : i18n.t('liteTaste.quote.cta', { lng: lang })}
+          </a>
+        </div>
+      ) : basic && (
         <div className="lp-card lp-tile">
           <span>{t.basicReport}</span>
           <a className="lp-copy lp-copy-a" href="/salesman-lite/settings?section=premium">{t.basicReportCta}</a>
         </div>
       )}
       <button className="lp-navbtn lp-next" onClick={onDone} style={{ flex: 'none' }}>{t.done}</button>
+    </div>
+  );
+}
+
+// LIVE-LEADS: the viewers saved during this Live, each with a quote link to copy (for
+// their TikTok DM or WhatsApp) and their lead to open. Names stay hidden until the
+// seller taps: the screen may still be on stream (LIVE-1 report rule). A quote is made
+// once per viewer; a second tap copies the same message again.
+function LiveSavedList({ saved, t, lang, me }) {
+  const [show, setShow] = useState(false);
+  const [msgs, setMsgs] = useState({}); // lead id -> { text, copied, manual }
+  const [busy, setBusy] = useState('');
+  const [err, setErr] = useState('');
+  const copyText = async (id, text) => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch { /* no clipboard: show the text */ }
+    setMsgs((m) => ({ ...m, [id]: { text, copied: ok, manual: !ok } }));
+  };
+  const quote = async (v) => {
+    setErr('');
+    if (msgs[v.id]?.text) { copyText(v.id, msgs[v.id].text); return; }
+    // LITE-QUOTE-LEAD: saved from a Lite Live quote, so the link already exists. Copy it again.
+    if (v.quoteText) { copyText(v.id, v.quoteText); return; }
+    const args = quoteArgsFor(v);
+    if (!args) return;
+    setBusy(v.id);
+    try {
+      const { data, error } = await supabase.rpc('create_quote', args);
+      if (error || !data?.token) throw error || new Error('no_token');
+      if (me?.id) saveQuoteToken(me.id, data.id, data.token);
+      const url = `${SITE_URL}/q/${data.token}`;
+      // The monthly from the price the server used: the buyer's page works from that one.
+      const price = Number(data.price) > 0 ? Number(data.price) : Number(v.car?.selling_price) || 0;
+      const fx = quoteFigures({ price, rebate: args.p_rebate, insurance: args.p_insurance, deposit: args.p_deposit, years: args.p_years, rate: args.p_rate, basis: args.p_basis });
+      await copyText(v.id, quoteMessage({ lang, car: carLabel(v.car), monthly: fx.monthly, years: args.p_years, url, buyer: v.handle }));
+    } catch (e) {
+      console.error('liveQuote:', e);
+      setErr(v.id);
+    } finally {
+      setBusy('');
+    }
+  };
+  return (
+    <div className="lp-card lp-tile lp-saved">
+      <b style={{ fontSize: 20 }}>{t.savedTitle(saved.length)}</b>
+      <span>{t.savedNext}</span>
+      {!show ? (
+        <>
+          <span>{t.savedHidden}</span>
+          <button type="button" className="lp-copy" onClick={() => setShow(true)} style={{ alignSelf: 'flex-start' }}>{t.savedShow}</button>
+        </>
+      ) : saved.map((v) => {
+        const path = v.id ? leadPathFor(me, v.id) : null;
+        const m = msgs[v.id];
+        return (
+          <div key={v.id || v.handle} className="lp-saved-row">
+            <b>{v.handle}</b>
+            <span>#{v.n} {carLabel(v.car)} · {v.monthly > 0 ? t.savedLine(fmt(v.monthly), v.years) : t.savedNoLoan}</span>
+            <div className="lp-saved-btns">
+              {(v.quoteText || quoteArgsFor(v)) && (
+                <button type="button" className="lp-copy" disabled={busy === v.id} onClick={() => quote(v)}>
+                  {busy === v.id ? t.savedQuoteBusy : m?.copied ? t.savedQuoteCopied : t.savedQuote}
+                </button>
+              )}
+              {path && <a className="lp-copy lp-copy-ghost" href={path}>{t.savedOpen}</a>}
+            </div>
+            {err === v.id && <span style={{ color: '#b91c1c' }}>{t.savedQuoteFail}</span>}
+            {m?.manual && (
+              <>
+                <span>{t.savedQuoteManual}</span>
+                <textarea className="lp-saved-msg" readOnly value={m.text} onFocus={(e) => e.currentTarget.select()} />
+              </>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

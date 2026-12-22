@@ -61,8 +61,10 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const rebateRange = (offers) => {
   const v = offers.map((o) => Number(o.rebate)).filter((n) => n > 0);
   if (!v.length) return "";
-  const lo = Math.min(...v), hi = Math.max(...v);
-  return lo === hi ? ` A rebate of ${rm(hi)}.` : ` Rebates from ${rm(lo)} to ${rm(hi)}.`;
+  // Every rebate is a maximum (owner, 2026-12-16): advisors quote "total value up to", which includes trade-in and
+  // voucher parts that not every buyer gets.
+  const hi = Math.max(...v);
+  return v.length === 1 || Math.min(...v) === hi ? ` Rebates up to ${rm(hi)}.` : ` Rebates up to ${rm(hi)}, depending on the advisor.`;
 };
 const cut = (s, n = 158) => (s.length <= n ? s : `${s.slice(0, n - 1).trimEnd()}…`);
 

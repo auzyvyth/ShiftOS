@@ -323,8 +323,12 @@ Project ID: lemdkdizdlcirhbzqlos
   Key in `ZERNIO_API_KEY`. Text rules live in ONE file, `supabase/functions/_shared/postCaption.js`
   (`npm run test:postcaption`), shared by the sheet and the server. Zernio cannot edit a published post and does
   not check lengths. Posts of the last 30 days are found by a hashed owner tag (no table); limits: 10 live posts
-  per 24h, one post per car per network per 24h. Per-seller accounts + a paid Pro tier are PARKED
-  (`supabase/parked/pro_tier.sql`, IDEA-34). Full plan: `docs/DREVO_ACTION_PLAN.md`.
+  per 24h, one post per car per network per 24h. The paid Pro tier (IDEA-34) is SELLER-SOCIAL step 3: migration `20261228b_pro_plan.sql`, for recon and used sellers.
+  Full plan: `docs/DREVO_ACTION_PLAN.md`.
+  **Sellers' OWN accounts (SELLER-SOCIAL, 2026-12-22, step 1 of 3):** edge function `zernio-seller` + Premium Settings > Social media
+  + Listings ··· > Post to my socials (`docs/FEATURES.md` row). One Zernio profile per seller (externalId = user id), pilot list
+  `ZERNIO_SELLER_PILOT_IDS` until Pro. Because sellers' Pages share Drevo's Zernio workspace, Drevo's own functions MUST read
+  accounts through `ownerAccounts()` (`supabase/functions/_shared/zernio.ts`), never a bare `GET /accounts`.
 - **Listings tools (owner 2026-11-10):** each row shows views + enquiry taps, last 30 days
   (`InterestCell`, `get_dealer_car_analytics(p_days 30)`, kept on the device, placeholder until loaded).
   "Select" picks cars for `BulkBar` (`src/components/inventory/BulkBar.jsx`): status Available / Reserved /
@@ -369,6 +373,32 @@ PAGE-DARK...) with the files and the one rule that bites. **When you ship or cha
 the long reasoning still goes in TODO.md. **Two new rules from it:** (1) every string a Lite/Premium seller sees goes through `t()` and into BOTH
 `src/i18n/locales/en.json` and `ms.json` (LANG-1); (2) a pop-up that shows itself to a seller sets the page scroll lock and stays off
 public pages, so intros wait for it and a Live is never covered.
+
+## Work log — `docs/WORK_LOG.md` (owner, 2026-12-20)
+**Every session adds a dated entry to `docs/WORK_LOG.md` before it opens its PR**, in the same branch: newest day on top
+(`## 20 Dec 2026`), one short plain-English bullet per change with its PR number, and any release or migration it involved.
+Add to today's heading if it exists. The repo is PUBLIC, so the log holds work only: no people's or sellers' names, account
+names or slugs, phone numbers, emails, prices, revenue or plan figures, database ids or keys. Work done outside the repo
+(console data, reminders) is marked *(not in git)*.
+
+## Keep it handover-ready: simple structure, annotated connections (owner, 2026-12-20)
+Owner: if one day AI tools were gone, a human developer must be able to carry on without much friction.
+Most of what sessions know comes from this repo, so the repo has to explain itself. **Before writing any code,
+every session:**
+1. **Keeps the structure simple.** Put new work in its own small file next to the code that uses it, not
+   deeper into a big file (34 files are already over 1,000 lines; `docs/HEALTH_CHECK.md` item 3). When you
+   change a tab or section inside one of the big panels, moving that piece into its own file first (no
+   behaviour change) is preferred.
+2. **Annotates where things connect.** A new or reshaped file starts with a short header comment: what it is,
+   which route or screen shows it, which tables / DB functions / edge functions / `api/` endpoints it reads or
+   writes. The ten largest files already have one; keep them true when you change what a file touches.
+3. **Updates the handover docs in the same PR** when it changes how things connect:
+   `docs/HANDOVER.md` (a new service, env variable name, edge function, scheduled job, release step),
+   `docs/DATABASE_MAP.md` (any table added, renamed, dropped, or moving between Active / Idle / Unused?),
+   `docs/ARCHITECTURE.md` (as its own rule above says). Names only, never values: no keys, passwords,
+   tokens, personal names, phone numbers, customer data or business figures (the repo is PUBLIC).
+4. Never moves a table out of `public`, and never drops one that isn't in `docs/DATABASE_MAP.md` (three
+   security decoys are deliberately left out of it).
 
 ## Drevo Stories (STORIES-1, owner 2026-12-06) — a won deal becomes a page, only with the buyer's yes
 Dealers only: `<sub>.drevo.my/stories/<slug>`, made in Leads / CRM > Stories (`src/components/stories/`). Four gates, re-checked by
@@ -1343,20 +1373,29 @@ never committed to this repo, and dead because of a few missing pieces. Anyone p
   dismissible.
 - **Lead alerts are the LAST step of every seller signup (PUSH-ONBOARD, 2026-10-31):**
   `src/components/onboarding/LeadAlertsStep.jsx`, shown by `SalesmanOnboarding` (after the
-  profile saves) and `SalesmanSetup` (after the password, the console-made path). Where the
-  browser can do push there is NO skip. Where it cannot (in-app browser, iPhone outside the
-  home-screen app, permission blocked, our own save failing) it says what to do and lets
-  them through: a gate with no way out loses the signup. On 2026-10-31 no real seller had a
-  push device. A new way to create a seller account must end on this step too.
+  profile saves) and `SalesmanSetup` (after the password, the console-made path). On 2026-10-31
+  no real seller had a push device. A new way to create a seller account must end on this step too.
+  **REQUIRED since ALERTS-GATE (owner, 2026-12-21: "Block everything and put a red button, just
+  one"):** as a full screen it has NO skip in any mode and stays open until the device is saved.
+  One red button per mode: turn on (waits for the answer, 15 s bell hint), check again (blocked;
+  iPhone outside the home-screen app), open in Chrome / copy the link (app browsers). The only ways
+  through without alerts: a browser with no push at all, and our own save failing twice (never trap
+  on our bug). **The dashboard is gated too:** `SellerAlertsGate` (App.jsx) shows the same screen
+  over /salesman, /salesman-lite, /salesman-premium for a seller created on or after `GATE_FROM`
+  (`src/utils/alertsGate.js`) with no `push_subscriptions` row on any device. Needed because
+  signup sets `onboarding_complete` before this step, and the iPhone home-screen app has its own
+  login. Existing sellers are not gated; moving `GATE_FROM` back extends it. A failed read never
+  gates.
   **Also in front of Live presentation** (owner, 2026-10-31: sellers mostly use Live):
   `openLive` in `SalesmanProfilePage.jsx` opens the same component as a pop-up (`onCancel`
   given: portal, scroll lock, Back = do not go live), ONCE A DAY per device until alerts are
   on (`xd_live_alerts_day`, Malaysia date). **The button never holds anyone on the screen
-  (owner, 2026-10-31):** the tap starts `enable()` (it must start inside the tap or the browser
-  will not ask), closes the screen at once, and the outcome is a toast (`reportAlertsResult`).
+  (owner, 2026-10-31), FOR THE LIVE POP-UP ONLY since ALERTS-GATE:** the tap starts `enable()` (it
+  must start inside the tap or the browser will not ask), closes the pop-up at once, and the outcome
+  is a toast (`reportAlertsResult`).
   Chrome's QUIET permission mode shows no pop-up, only a crossed bell in the address bar, and
   the request never answers: the owner's own test sat on "Turning on..." in front of a live.
-  After 15s still open, the toast says to tap that bell. Signup's last step works the same way.
+  After 15s still open, the toast says to tap that bell. The required screen shows the same hint on screen.
 - **SELLERS have an email backup too: `notify-seller-unread`** (cron jobid 17,
   every 15 min, migration `20260926b`). Buyers had one (`notify-chat-unread`);
   sellers did not, so a lead whose push had no device to land on was simply
@@ -1567,6 +1606,15 @@ Buyers message sellers inside ShiftOS (not WhatsApp). Built 2026-08-23.
 - Frontend: `src/hooks/useChat.js`, `src/components/chat/{ChatThread,SellerInbox,BuyerChat}.jsx`.
   Notifications reuse the existing path (a `salesman_notifications` row IS the
   push) and fire only on the first unread of a burst.
+- **Cards from the + sheet (CHAT-SEND, 2026-12-20)**: a message can be a card, `kind` + `payload`
+  (loan check, quote, brand deal, trade-in, viewing time, quote request, request update). `body` always
+  holds a short Malay line, so the inbox, push, email and lead note need no change. Who may send which
+  card is `chat_message_kind_ok()` (a RESTRICTIVE insert policy, so it never rewrites the main insert
+  policy). Every card also lands on the CRM lead through trigger `chat_card_to_crm` (timeline, trade-in,
+  confirmed viewing in `appointments`, stage `viewing_booked`). `payload` is NOT in `chat_messages_ai`.
+  Front end: `src/components/chat/send/` (start at `chatKinds.js`). Migration
+  `20261222c_chat_send_kinds.sql`; until it is applied `chatKindsReady()` is false and no card shows.
+  Full notes: `docs/CHAT_SEND.md`.
 - **A buyer message creates a pipeline lead** (`chat_after_message`, migration
   20260829). Every other inbound path did and chat did not, so a buyer who chose
   "chat here" existed in the Inbox and nowhere else — no pipeline row, no
@@ -1649,6 +1697,25 @@ Buyers message sellers inside ShiftOS (not WhatsApp). Built 2026-08-23.
   inside `handleEnquirySubmit`, so nothing here is exposed to a popup blocker.
 
 ### "Find me" posts (FINDME-1) — a chat can hang off a POST, not a car
+**FINDME-4 (2026-12-20) facelift, front end only:** `src/pages/FindMePage.jsx` is the router + sheets; the screens are in
+`src/pages/findme/` (Landing, Wizard = one question per screen, Request = buyer and seller view, shared.jsx). Model +
+variant is ONE search box (`src/utils/findMeSearch.js`, test `tests/findMeSearch.test.mjs`). Guests answer first; the
+answers wait in localStorage (`drevo-findme-draft-v1`, 6 h) through sign-in and `?post=1` reopens the review screen.
+`/find-me?condition=new&brand=..&model=..` opens the form pre-filled (NewCarModelPage, DealsPage). Look: DESIGN.md "Find me page".
+**FINDME-5 (2026-12-20) buyer car photo:** a used-car request can carry ONE photo of the car the buyer wants
+(form step 'photo', or add / change / remove later on their own request page). Bucket `find-me-photos` (random file
+names, no listing), path in `find_me_posts.car_photo`, migration `20261221d_find_me_car_photo.sql` (APPLIED 20 Dec, 11:13 PM MYT). The read functions
+return `car_photo` ONLY to the buyer and approved sellers (owner's call); visitors see the catalogue photo or the
+outline. New cars always use the catalogue photo. Code: `src/utils/findMePhoto.js` (compress, upload, URL).
+**FINDME-6 (2026-12-20) one open request per buyer:** owner's rule. `create_find_me_post` refuses
+'too_many_open_posts' while the buyer has an open request (their own expired one is closed first), and the unique
+index `find_me_posts_one_open_per_buyer` is the hard guard. "Delete" is close (`close_find_me_post`): a real delete
+would also delete the sellers' chats (ON DELETE CASCADE). FindMePage.jsx asks to close the open one before the form
+opens (HasOpenSheet). Migration `20261223a_find_me_one_request.sql` (APPLIED 21 Dec, 12:05 AM MYT).
+**FINDME-7 (2026-12-21) alert every seller (for now):** owner: "just ping everyone" until the flow is proven.
+Every new request alerts every active approved seller (`_find_me_seller_active`), same state first, cap 300; the
+"Buyers looking for your cars" card lists every open request, their stock's matches first. `_find_me_seller_matches`
+is kept for the smarter matching later. Migration `20261223b_find_me_alert_everyone.sql` (APPLIED 21 Dec, 12:27 AM MYT).
 Buyers post the car they want; approved sellers answer "I have it". Migration
 `20260925b_find_me_posts.sql`. What changed under chat because of it:
 - `chat_threads.listing_id` is now NULLABLE: a thread has a car OR a
@@ -1992,6 +2059,15 @@ catalogue, and the full page (banner, bio, social links, job title, specialisati
   `/for-salesmen` + plan cards say "basic" on Lite and list "Full Live presentation" first in
   `SALESMAN_PREMIUM_FEATURE_LINES` (group `live`, kept out of the grouped cards). A Live
   feature added later is Premium unless the owner says otherwise; mark it `!basic`.
+- **A taste of Premium on Lite (LITE-TASTE, owner 2026-12-21, migration `20261226a`, applied 21 Dec 2026).** Lite salesmen get
+  `lite_quote_monthly_limit()` (3) quotes a calendar month, server-enforced in `create_quote` / `create_quote_custom`
+  (`_quote_gate`, error `lite_quote_limit`), and answer a Find me request only after `find_me_premium_head_start()` (60 min;
+  `find_me_reply`, error `premium_first`). In the Lite Live presenter a Receipt button is ALWAYS on the Cars screen's bottom bar
+  (owner, 2026-12-22: "make the button visible, always"; `LiteLiveQuote.jsx`), with a one-time hint after 5 minutes of Live
+  and the report card after a Live longer than 5 minutes (`LITE_QUOTE_HINT_MS`, the one number; it was 10 on 21 Dec).
+  The Lite dashboard shows a one-time "Baharu untuk Lite" card (`LiteTasteCard.jsx`, `starter_tasks.lite_taste_seen`). The numbers live ONLY in those two functions; the app reads `my_plan_allowances()`.
+  Every gate, Lite vs Premium, is listed in `docs/HANDOVER.md` 7a. The Premium rule is `_salesman_is_premium(id)`:
+  an expired `salesman_full` row is Lite, and rows are never rewritten on lapse.
 - New-car cards work the same on Lite: one `CarForm` (Used / Recon / New), no plan check in
   any `new_car_*` function, and cards skip the listing cap (`enforce_listing_cap`).
 - In `SalesmanLite.jsx` a Premium tool is replaced by `PremiumRow` / `renderPremiumPanel`,
@@ -2070,6 +2146,12 @@ catalogue, and the full page (banner, bio, social links, job title, specialisati
   calculator back into Lite without `src/utils/financing.js`.
 
 ## New-car advisors (NEWCAR-1, 2026-10-07) -- a price LIST, never listings
+**Brands (owner, 2026-12-17: Hyundai + Jetour added):** the list lives in THREE places that must match: `NEW_CAR_BRANDS`
+(`src/utils/newCars.js`), the same const in `supabase/functions/create-salesman/index.ts`, and the CHECKs
+`new_car_models_brand_check` + `profiles_new_car_brand_check`. Migration `20261217a_new_car_brands_hyundai_jetour.sql`
+(QUEUED, 00:00-09:00 MYT) widens both CHECKs and loads 24 Hyundai/Jetour variants + colours (research files in the
+project folder `catalogue/`). Release it with the code change and redeploy create-salesman the same night. Models
+still need console photos before advisors are offered them.
 Brand sales advisors (Proton/Perodua/Toyota/BYD/Honda) sell cars whose price the BRAND sets, per
 variant, per zone. So there is ONE platform table, `new_car_models` (superadmin-write,
 console > Marketplace > New car prices). Only CARDS ever show on an advisor's page, never
@@ -2216,6 +2298,13 @@ set in Premium Settings by `CoverAdjuster` (opens before a new cover uploads, an
 position"). The page, `PagePreview` and the share picture all show `object-position: 50% fy%`; the
 picture used to use sharp's `attention` guess, so the banner sat at a different height per photo.
 Never crop the cover any other way in a new surface. Lite has no cover at all (basic page).
+**No cover = the showroom stage (SHARE-STAGE, owner 2026-12-19)**: most Premium sellers never add a cover, and their
+shared link showed an empty sky-to-sand band. Now `api/_cards/agentStage.js` draws the showroom hero in small there: the
+lead cut-out car (the car the showroom hero opens on: page order, pins, #N order, ring brand `hb` else the brand with the
+most cut-outs), its brand, the model big behind it, "Dari RM ..." (cheapest variant), on the matte black stage with a glow
+in the page colour and 7% grain. No cut-out car, or the stage fails or takes over 8 s = the old band. The "N cars for
+sale" chip counts new-car model cards too (it skipped them, so new-car advisors showed no chip). A change to how the
+card is DRAWN bumps `CARD_LOOK` in `agentCardVersion`, so links already shared refresh.
 The Share button's link is `/s/<slug>?src=share&v=<agentCardVersion>`: `v` makes an edited card a
 new link to WhatsApp (it caches previews per exact URL, for days), `src=share` files the visit
 under "Shared link". Premium dashboard "visits from shared links" = `shareVisits()`
@@ -2252,7 +2341,9 @@ A model named "Omoda ..." under brand Jaecoo shows its own name (`modelDisplayNa
 What WhatsApp / Facebook show when a link is shared. ONE list, `OG_IMAGES` (`src/config/ogImages.js`), read by
 the SPA Helmet AND `api/og.js` (the crawler page is what WhatsApp actually reads): `og-marketplace.jpg` (buyers:
 home, showroom, hubs, guides, articles, fallbacks; `og-default.jpg` is a copy for old links), `og-dealers.jpg`
-(/shiftos), `og-salesmen.jpg` (/for-salesmen, /plans). The old dark "ShiftOS / XDRIVE.MY" card is gone.
+(/shiftos), `og-salesmen-premium.jpg` (/for-salesmen, /plans: Premium mini page + loan check + brand rebate, OG-2 2026-12-21;
+`og-salesmen.jpg` kept for old links), `og-find-me.jpg` (/find-me), `og-deals.jpg` (every /deals page),
+`og-new-cars.jpg` (/new-cars/:brand/:model; brand pages keep a model photo). The old dark "ShiftOS / XDRIVE.MY" card is gone.
 Built by `tools/og/compose.mjs` from REAL components with demo data (`tools/og/harness`, `capture.cjs` -> `shots/`):
 ShowroomCard, the dealer Overview money cards, the Premium dashboard + Live calculator phones. Never redraw a
 screen. A changed picture = a NEW filename (previews are cached per URL for days).
@@ -2286,8 +2377,22 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   (owner, 2026-10-04: top-bar contact button). The box itself is NOT tappable (owner,
   2026-10-22: tapping it hid it mid-live); the top-bar button is the one switch. TikTok can strike a
   live for a phone number (checked 2026-10-03), so never default it on or persist it.
-  NEVER a URL, QR code or messaging-app logo. The quotation poster (it prints the
-  mini-page link) must not be the live tool.
+  NEVER a URL or messaging-app logo. The quotation poster (it prints the
+  mini-page link) must not be the live tool. The ONE QR allowed is the Live QR below.
+- **Live QR (LIVE-QR, owner 2026-12-22): the owner chose a QR to the seller's own page on the Cars
+  card, knowing TikTok's rule, and chose it ON when a Live starts ("Keep it on").** The top-bar QR
+  button hides it for that Live (`LIVE_QR_DEFAULT_ON` in `src/components/live/liveQr.js`: back to off
+  by default is that one line, owner's call). Link `/s/<slug>?src=live`, counted as "Live QR"
+  (`CHANNEL_META.live`) in the seller's Traffic by platform with no DB change; the console's
+  `platform_traffic_by_seller` puts it in "shared" (migration `20261227c_live_qr_channel.sql`, applied 2026-12-23).
+  Drawn by `LiveQr.jsx` with the scanner pop-up (red corners, sweep line, "BIP!", "IMBAS SAYA!" /
+  "SCAN ME!", settles after 4 s, replays every 2 min (`LIVE_QR_REPLAY_MS`, owner) and on each new car). With it on, the comment line and contact bar move
+  left and the photo's expand button moves to the top-left. Classic stage only, not the Drevo Live studio.
+- **Phone Cars card layout (owner, 2026-12-22, mockup "QR + bars left: full"):** photo large across
+  the card first (`aspect-ratio: 770 / 228`), then answer, deposit, the working across, NCD, the rest.
+  Contact bar on a phone is ONE slim line. No tint on the card: tenure tiles, totals, offer, NCD row are
+  white with grey borders, the picked tenure has the colour on its border only, rebate figure black,
+  comment line and contact bar square-cornered, contact with no glow.
 - **The way from a live to the page is the seller's TikTok BIO LINK (BIOLINK-1, 2026-10-23).**
   TikTok's LIVE rules bar QR codes and third-party links on screen (checked 2026-10-23), so the
   presenter never shows a URL or our brand: the comment pill carries a second line "All my cars:
@@ -2407,8 +2512,8 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   the stock by price (10 on desktop, 5 on a phone). All from `revealPick` (liveMaths.js) over
   the SAME `budgetAll` rows, so Viewer and List never disagree; same 35% rule (owner kept it
   over a stricter "fun" %), per-car rebates apply on their own (no rebate box). Worded "paling
-  muat bajet", never approval, with the dsrRule printed under it. Names live in memory only:
-  never saved, never in the live report. `npm run test:live`.
+  muat bajet", never approval, with the dsrRule printed under it. Names live in memory only,
+  EXCEPT when the seller taps Save lead (LIVE-LEADS below). `npm run test:live`.
 - Contact, once switched on, is a loud accent "Contact me" banner UNDER THE COMMENT LINE at
   the top (2026-10-24: at the foot it fell below the fold on a model card), OFF by default
   (TikTok rule above).
@@ -2572,6 +2677,21 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   `analytics_events` (by slug) and `leads` (by salesman_id) since the presenter
   opened. Counts only, never a buyer name: the screen may still be on stream.
   `npm run test:live`.
+- **Save a viewer as a lead (LIVE-LEADS, owner 2026-12-20: "Viewer + after-Live list")**, PREMIUM ONLY (owner: "do
+  not put this inside salesman Lite"): the signed-in seller on their own page who passes `isPremiumSalesman`, the same
+  test `create_quote` makes (`canSaveLead`). Never on Lite or the basic presenter. A person-plus button in the Classic nav, a Save lead button in
+  the studio controller, and an icon beside the viewer's name in Budget > Viewer open a small sheet: the viewer's
+  TikTok name plus the car and figures on screen. Saved as a plain hand-added lead (`lead_source` manual, stage new,
+  NO phone: a number typed on stream can get the live struck, and viewers rarely give one), the note opening
+  "Dari Live dd/mm/yyyy" with the car, monthly, deposit, years, rate, rebate, insurance and pay (`src/utils/liveLeads.js`,
+  `npm run test:liveleads`). The same name twice in one Live updates ONE lead. The report then lists the viewers saved,
+  NAMES HIDDEN until "Tunjuk nama" (the screen may still be on stream); each row copies a quote link (`create_quote`
+  with the saved figures, message from `quoteMessage`, a text box when the clipboard is refused) and opens the lead
+  (`leadPathFor`). The list is in memory for that Live only; the leads are in Leads. No database change.
+  **The lead panel sends that quote (QUOTE-FROM-LEAD, owner 2026-12-20):** Premium lead panel > Sebut harga reads the
+  deposit, years, rate and insurance back from the note's Live line (`liveFiguresFromNote`) and the car, variant and
+  rebate from the lead's columns, then WhatsApps or copies the quote message (`LeadQuoteBlock.jsx`). The note's wording
+  is now a format: change `liveLeadNote` and `liveFiguresFromNote` together (the test reads one with the other).
 
 ## Loan check (IDEA-23, 2026-10-25) — fix the file BEFORE any bank sees it
 A Proton SA: buyers go to 4-5 banks, all decline (CTOS, CCRIS, no bank record, late payments,

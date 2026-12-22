@@ -30,6 +30,8 @@ import { useModalHistory } from '../../hooks/useModalHistory';
 import { premiumDark as P } from '../../theme/tokens';
 import { useTranslation } from 'react-i18next';
 import { savedRebates } from '../../utils/liveMaths';
+import { isModelCard, COMBO_SIZES } from '../../utils/comboPoster';
+import ComboPosterPanel from './ComboPosterPanel';
 
 const LANG_KEY = 'xd_poster_lang';
 const readLang = () => { try { return localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'ms'; } catch { return 'ms'; } };
@@ -68,16 +70,21 @@ const fileName = (car, style) => `${style === 'kiraan' ? 'loan' : style}-${poste
 // poster intro ends on it). bottomInset: extra scroll room under the content,
 // so a control at the very bottom can rise above a bar pinned over the screen
 // (the intro's button bar covered half of Download, 2026-10-18).
-export default function LoanPosterSheet({ car, seller, onClose, onUpgrade, onDownloaded, bottomInset = 0, theme }) {
+// cars: the seller's listings, for the 2 in 1 and 3 in 1 poster (POSTER-7). Left out, only a
+// model card's variants can make one.
+// initial (QUOTE-FROM-LEAD, owner 2026-12-20): opened from a lead saved on Live, the poster starts on
+// the figures that buyer asked about ({ price, deposit, rate, basis, rebate, insurance }, each optional).
+export default function LoanPosterSheet({ car, cars, seller, onClose, onUpgrade, onDownloaded, bottomInset = 0, theme, initial = null }) {
   const { t } = useTranslation();
   useModalHistory(true, onClose);
   const S = theme === 'premium' ? PREMIUM : BASE;
-  const [price, setPrice] = useState(() => String(car?.selling_price || car?.price || ''));
-  const [deposit, setDeposit] = useState(() => String(defaultDeposit(car?.selling_price || car?.price)));
-  const [rate, setRate] = useState(() => String(defaultEir(car))); // RATE-ONE: this car's starting rate
-  const [rebate, setRebate] = useState(() => liveRebateFor(car)); // optional
-  const [insurance, setInsurance] = useState(''); // optional, financed in the loan
-  const [basis, setBasis] = useState('eir');
+  const init = (k) => (initial && initial[k] !== undefined && initial[k] !== null ? String(initial[k]) : null);
+  const [price, setPrice] = useState(() => init('price') ?? String(car?.selling_price || car?.price || ''));
+  const [deposit, setDeposit] = useState(() => init('deposit') ?? String(defaultDeposit(car?.selling_price || car?.price)));
+  const [rate, setRate] = useState(() => init('rate') ?? String(defaultEir(car))); // RATE-ONE: this car's starting rate
+  const [rebate, setRebate] = useState(() => init('rebate') ?? liveRebateFor(car)); // optional
+  const [insurance, setInsurance] = useState(() => init('insurance') ?? ''); // optional, financed in the loan
+  const [basis, setBasis] = useState(() => (initial?.basis === 'flat' ? 'flat' : 'eir'));
   const [lang, setLang] = useState(readLang);
   const [style, setStyle] = useState(readStyle);
   const [palette, setPalette] = useState('carbon');
@@ -90,6 +97,8 @@ export default function LoanPosterSheet({ car, seller, onClose, onUpgrade, onDow
   const [busy, setBusy] = useState(false);
   const [limitHit, setLimitHit] = useState(false);
   const previewRef = useRef(null);
+  const [count, setCount] = useState(1); // 1 = the single poster; 2 or 3 = ComboPosterPanel
+  const canCombo = isModelCard(car) || (cars || []).some((c) => c && c.id !== car?.id && c.status !== 'sold');
 
   const numbers = useMemo(() => loanPosterNumbers({ price, deposit, rate, basis, rebate, insurance }), [price, deposit, rate, basis, rebate, insurance]);
   const nPhotos = photosOf(car).length;
@@ -138,13 +147,13 @@ export default function LoanPosterSheet({ car, seller, onClose, onUpgrade, onDow
 
   // Redraw the preview shortly after typing stops.
   useEffect(() => {
-    if (!numbers.ok || !previewRef.current) return undefined;
+    if (count > 1 || !numbers.ok || !previewRef.current) return undefined;
     const id = setTimeout(() => {
       renderPoster(previewRef.current, { cutout: cutNow, style: activeStyle, palette, ribbon, car, seller, numbers, lang, pageUrl, preview: true, dpr: 1 })
         .catch((e) => console.error('loan poster preview', e));
     }, 180);
     return () => clearTimeout(id);
-  }, [numbers, lang, car, seller, pageUrl, activeStyle, palette, ribbon, cutNow]);
+  }, [numbers, lang, car, seller, pageUrl, activeStyle, palette, ribbon, cutNow, count]); // count: the canvas is new after a combo
 
   const left = quota && !quota.unlimited ? Math.max(0, (quota.limit || LITE_POSTERS_PER_MONTH) - (quota.used || 0)) : null;
 
@@ -254,7 +263,7 @@ export default function LoanPosterSheet({ car, seller, onClose, onUpgrade, onDow
           }`}</style>
         <div style={{ position: 'sticky', top: 0, zIndex: 1, background: S.bg, display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', borderBottom: `1px solid ${theme === 'premium' ? P.line : S.border}` }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>{activeStyle === 'kiraan' ? t("loanPoster.loanPoster") : t("loanPoster.carPoster")}</p>
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>{count > 1 ? t("loanPoster.comboHeading", { n: count }) : activeStyle === 'kiraan' ? t("loanPoster.loanPoster") : t("loanPoster.carPoster")}</p>
             <p style={{ margin: 0, fontSize: 12, color: S.sub, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{posterTitle(car)}</p>
           </div>
           <button onClick={onClose} aria-label={t("loanPoster.close")} style={{ width: 34, height: 34, borderRadius: '50%', border: `1px solid ${S.border}`, background: theme === 'premium' ? S.panel : 'transparent', color: S.sub, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -262,7 +271,18 @@ export default function LoanPosterSheet({ car, seller, onClose, onUpgrade, onDow
           </button>
         </div>
 
+        {canCombo && (
+          <div style={{ display: 'flex', gap: 6, padding: '12px 16px 0' }}>
+            {pill(count === 1, t("loanPoster.comboOne"), () => setCount(1))}
+            {COMBO_SIZES.map((n) => <React.Fragment key={n}>{pill(count === n, t("loanPoster.comboN", { n }), () => setCount(n))}</React.Fragment>)}
+          </div>
+        )}
         <div className="xd-poster-body" style={{ display: 'flex', flexWrap: 'wrap', gap: 20, padding: 16 }}>
+          {count > 1 ? (
+            <ComboPosterPanel car={car} cars={cars} count={count} seller={seller} lang={lang} setLang={setLang} pageUrl={pageUrl}
+              unlimited={unlimited} S={S} theme={theme} pill={pill} onUpgrade={onUpgrade} onClose={onClose} onDownloaded={onDownloaded}
+              canShare={canShare} onClaimed={() => { if (quota && !quota.unlimited) setQuota((q) => ({ ...q, used: (q?.used || 0) + 1 })); }} />
+          ) : (<>
           <div className="xd-poster-prevcol" style={{ flex: '1 1 300px', minWidth: 0, display: 'flex', justifyContent: 'center' }}>
             {numbers.ok ? (
               <canvas ref={previewRef} className="xd-poster-prev" style={{ '--ar': `${sty.w} / ${sty.h}`, '--arn': sty.w / sty.h, borderRadius: 10, background: '#fff', boxShadow: '0 10px 40px rgba(0,0,0,0.5)' }} />
@@ -422,6 +442,7 @@ export default function LoanPosterSheet({ car, seller, onClose, onUpgrade, onDow
               {t("loanPoster.thePosterPrintsYourName")}{pageUrl ? t("loanPoster.andYourPageLink") : ''}.
             </p>
           </div>
+          </>)}
         </div>
         {bottomInset > 0 && <div aria-hidden="true" style={{ height: bottomInset }} />}
       </div>

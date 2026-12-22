@@ -1,3 +1,13 @@
+/*
+ * SalesmanLite.jsx — the free seller panel (route /salesman-lite/:tab): list cars, see leads, share the
+ * mini page. Premium features show as upgrade cards.
+ * Reads/writes: leads, lead_activities, appointments, car_listings, whatsapp_enquiries, deal_products,
+ *   dealer_products, salesman_notifications, profiles.
+ * DB functions: update_listing_status, get_salesman_analytics, get_salesman_minipage_stats,
+ *   get_my_locked_listings, apply_my_premium_lapse (cars over the Lite cap), restore_my_account.
+ * Server: /api/booking; edge functions send-telegram, delete-account. Renders CarForm.
+ * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
+ */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLeadParam } from "../hooks/useLeadParam";
 import { usePosterParam } from "../hooks/usePosterParam";
@@ -12,6 +22,8 @@ import PremiumUpgradeCard from "../components/premium/PremiumUpgradeCard";
 import PremiumLookNews from "../components/news/PremiumLookNews";
 import MotionPosterNews from "../components/news/MotionPosterNews";
 import LoanPosterNews from "../components/news/LoanPosterNews";
+import ProfileFieldsAsk from "../components/news/ProfileFieldsAsk"; // PROFILE-ASK: missing fields, after 2 min on the Dashboard
+import { markPopupShown } from "../components/news/visitPopups";
 import MotionPosterGuide from "../components/news/MotionPosterGuide";
 import { seedBrandCards } from "../utils/seedBrandCards";
 import ChangePasswordCard from "../components/account/ChangePasswordCard";
@@ -37,10 +49,11 @@ import { usePersistentState } from "../hooks/usePersistentState";
 import { useSellerFeedback } from "../hooks/useSellerFeedback";
 import { carNextStep, pickSilentCar } from "../utils/carCoach";
 import DashboardTab from "./salesmanLite/DashboardTab";
+import LiteTasteCard from "./salesmanLite/LiteTasteCard";
 import ListingsTab from "./salesmanLite/ListingsTab";
 import "./salesmanLite/keys.css";
 import ShareTour from "../components/coach/ShareTour";
-import { PRIVATE_CAR_LIMIT, isPrivateLimitError, statusAfterWrite } from "../utils/privateCars";
+import { PRIVATE_CAR_LIMIT, isPrivateLimitError, statusAfterWrite, photosShortToPublish } from "../utils/privateCars";
 import CarDetailPopup from "../components/CarDetailPopup";
 import { hydrateLeadInto } from "../utils/leadHydrate";
 import { getDealerIdFromProfile } from "../hooks/useProfile";
@@ -133,6 +146,7 @@ import {
   ThumbsDown,
   Star,
   Store,
+  Receipt,
 } from "lucide-react";
 import { liveChannel } from "../lib/liveChannel";
 import { AreaChart, Area, ResponsiveContainer, Tooltip as RTooltip, XAxis } from "recharts";
@@ -151,6 +165,12 @@ import ProfileLoadError from "../components/ProfileLoadError";
 import AppLoader from "../components/AppLoader";
 import LocationGate, { needsLocation } from "../components/onboarding/LocationGate";
 import { isAuthRejected, recoverRejectedSession } from "../utils/sessionRecovery";
+import LeadFindMePin from "../components/chat/LeadFindMePin";
+import FindMeActive from "../components/findme/FindMeActive";
+import { useFindMeActive } from "../hooks/useFindMeActive";
+// LITE-TASTE (owner 2026-12-21, migration 20261226a): a few quotes a month on Lite, from the lead drawer.
+import { usePlanAllowances } from "../hooks/usePlanAllowances";
+import LiteQuoteSheet from "./salesmanLite/LiteQuoteSheet";
 const LoanPosterSheet = React.lazy(() => import("../components/poster/LoanPosterSheet"));
 // The add/edit form (with photo drag-and-drop and the chassis decoder) loads
 // when it opens, not with the dashboard.
@@ -767,6 +787,20 @@ export default function SalesmanLite() {
   // car gets a second thread that dedups onto the same lead. These rows arrive
   // ordered by last_message_at desc, so the first one seen is the live one.
   chatThreads.forEach((th) => { if (th.lead_id && !threadByLead.has(th.lead_id)) threadByLead.set(th.lead_id, th); });
+  // FINDME-8: leads whose buyer's Find me request is still open get the active icon on their
+  // Enquiries card (renderLeadCard). Rule in RPC find_me_my_threads (src/hooks/useFindMeActive.js).
+  const findMeActive = useFindMeActive(!!userId, chatThreads.length);
+  // LITE-TASTE: this month's free quotes (my_plan_allowances). null until the migration is applied: the
+  // "Sebut harga" button in the lead drawer only shows once it loads.
+  const { allowance: planAllowance, reload: reloadPlanAllowance } = usePlanAllowances(!!userId);
+  const [liteQuoteOpen, setLiteQuoteOpen] = useState(false);
+  // ?quote=1 (the Live report's "Cuba Sebut Harga Live", LivePresenter.jsx) opens the quote sheet once.
+  const quoteAsked = useRef(new URLSearchParams(window.location.search).get("quote") === "1");
+  useEffect(() => {
+    if (!quoteAsked.current || !planAllowance || planAllowance.quote_limit == null) return;
+    quoteAsked.current = false;
+    setLiteQuoteOpen(true);
+  }, [planAllowance]);
   const [chatSheet, setChatSheet] = useState(null);
   // Each Lite tab is its own route (/salesman-lite/:tab) so tab switches push
   // browser history — the phone Back button / swipe-back returns to the previous
@@ -1136,6 +1170,12 @@ export default function SalesmanLite() {
   const [lookNewsOpen, setLookNewsOpen] = useState(false);
   const [posterNewsOpen, setPosterNewsOpen] = useState(false);
   const [loanNewsOpen, setLoanNewsOpen] = useState(false); // NEWS-3
+  // PROFILE-ASK (owner, 2026-12-20): the missing fields pop-up. Once it has shown, the other pop-ups wait
+  // for the next visit; any of theirs that opens first tells visitPopups.js, so it waits instead.
+  const [fieldsAskOpen, setFieldsAskOpen] = useState(false);
+  const [fieldsAskShown, setFieldsAskShown] = useState(false);
+  useEffect(() => { if (fieldsAskOpen) setFieldsAskShown(true); }, [fieldsAskOpen]);
+  useEffect(() => { if (lookNewsOpen || posterNewsOpen || loanNewsOpen) markPopupShown(); }, [lookNewsOpen, posterNewsOpen, loanNewsOpen]);
   const [loanGuide, setLoanGuide] = useState(false);
   // BRAND-SEED (owner, 2026-12-03): a brand advisor's page fills with that brand's model cards on the
   // first open, however the account was made (utils/seedBrandCards). Runs once per account.
@@ -1231,6 +1271,12 @@ export default function SalesmanLite() {
   // so the click that does it is what records it. Used by the starter card AND
   // by the mini-page link in the hero — either one counts, because both are the
   // seller looking at their own storefront.
+  // LITE-TASTE: the "Baharu untuk Lite" card closes for good (profiles.starter_tasks.lite_taste_seen).
+  const dismissLiteTaste = async () => {
+    setProfile((p) => (p ? { ...p, starter_tasks: { ...(p.starter_tasks || {}), lite_taste_seen: true } } : p));
+    const next = await markStarterTask(userId, "lite_taste_seen", profile?.starter_tasks);
+    if (next) setProfile((p) => (p ? { ...p, starter_tasks: next } : p));
+  };
   const openMyMinipage = async () => {
     if (profile?.slug) window.open(`/s/${profile.slug}`, "_blank", "noopener,noreferrer");
     const next = await markStarterTask(userId, "minipage_visited", profile?.starter_tasks);
@@ -1250,6 +1296,9 @@ export default function SalesmanLite() {
     // SOLD-1: a status-only "sold" left the sale with no customer record. Ask who
     // bought it; only "Sold elsewhere" comes back with direct.
     if (newStatus === "sold" && !direct && car.status !== "sold") { setSoldPickCar(car); return; }
+    // A private draft saved with fewer photos (CarForm) needs the full count before buyers see it.
+    const photosShort = photosShortToPublish(car, newStatus);
+    if (photosShort) { toast.error(t("privateCars.needPhotos", { count: photosShort })); return; }
     const prevStatus = car.status;
     const prevSoldAt = car.sold_at ?? null;
     // Optimistically stamp sold_at so commission goal/count pick the deal up immediately
@@ -2717,6 +2766,10 @@ export default function SalesmanLite() {
       case "expiry_reminder":
         goPremium();
         break;
+      // FINDME-2: a buyer posted a car this seller matches. ref_id = the post.
+      case "find_me_post":
+        if (n.ref_id) navigate(`/find-me/${n.ref_id}`);
+        break;
       default:
         break;
     }
@@ -3365,6 +3418,9 @@ export default function SalesmanLite() {
         bioLinkSeen={hasBioLinkVisit(minipageStats.byChannel)}
         onAddListing={() => { switchTab("listings"); setTimeout(openAddListing, 100); }}
         onDismissStarter={dismissStarterTasks}
+        tasteCard={!profile?.starter_tasks?.lite_taste_seen && (
+          <LiteTasteCard allowance={planAllowance} isMobile={isMobile} onDismiss={dismissLiteTaste} />
+        )}
       />
     );
   };
@@ -3543,9 +3599,13 @@ export default function SalesmanLite() {
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                  <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {lead.buyer_name || "—"}
-                  </p>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+                    <p style={{ margin: 0, fontSize: 15, fontWeight: 600, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {lead.buyer_name || "—"}
+                    </p>
+                    {/* FINDME-8: this buyer's Find me request is still open. An icon, never a pill. */}
+                    {findMeActive.leadIds.has(lead.id) && <FindMeActive color={PD.up} />}
+                  </div>
                   {/* Heat + add-on share this slot in normal flow, so both never overlap. */}
                   <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
                     {leadIdsWithAddons.has(lead.id) && (
@@ -3902,6 +3962,9 @@ export default function SalesmanLite() {
                 {/* scrollable body */}
                 <div style={{ flex: 1, overflowY: "auto", padding: "18px 20px", display: "flex", flexDirection: "column", gap: 18, WebkitOverflowScrolling: "touch" }}>
 
+                  {/* CHAT-CRM: the buyer's Find me answers (budget, cash or loan, trade-in, when). */}
+                  {plThread && <LeadFindMePin threadId={plThread.id} theme="premium" />}
+
                   {/* CONTACT: a chat lead arrives with no number, so the empty row matters most. */}
                   <div>
                     <p style={label}>{t("salesmanLite.drawer.contact", { defaultValue: "Contact" })}</p>
@@ -4009,6 +4072,14 @@ export default function SalesmanLite() {
                     <button onClick={() => setLinkCarLeadId(pl.id)} style={panelBtn}>
                       <Car size={12} /> {pl.car_listing_id ? t("salesmanLite.drawer.changeCar") : t("salesmanLite.drawer.linkCar")}
                     </button>
+                    {/* LITE-TASTE: a quote from the month's free allowance (LiteQuoteSheet). Square corners and a
+                        border, no fill (owner's design rules for new UI). */}
+                    {planAllowance && planAllowance.quote_limit != null && (
+                      <button type="button" onClick={() => { reloadPlanAllowance(); setLiteQuoteOpen(true); }}
+                        style={{ ...panelBtn, borderRadius: PD.radius.row, background: "transparent", border: `1px solid ${PD.line}`, color: PD.text }}>
+                        <Receipt size={12} /> {t("liteTaste.quote.button", { left: planAllowance.quotes_left ?? 0 })}
+                      </button>
+                    )}
                     <button type="button" className="lk-prem" onClick={goPremium} style={{ ...panelBtn, color: PD.text }}>
                       <Lock size={12} color={PD.accentText} /> {t("salesmanLite.premiumRow.leadTools")}
                     </button>
@@ -6954,15 +7025,19 @@ export default function SalesmanLite() {
       {/* One at a time, each on its own tab (owner, 2026-12-03): the new look on the Dashboard, the
           Moving poster on Listings, never during the tour or while the other is open. */}
       <PremiumLookNews userId={userId} profile={profile} isPremium={false} onPremiumScreen={goPremium} onOpenChange={setLookNewsOpen}
-        blocked={tourOpen || activeTab !== "dashboard" || posterNewsOpen || loanNewsOpen} />
+        blocked={tourOpen || activeTab !== "dashboard" || posterNewsOpen || loanNewsOpen || fieldsAskOpen || fieldsAskShown} />
       <MotionPosterNews userId={userId} profile={profile} isPremium={false} onOpenChange={setPosterNewsOpen}
-        blocked={tourOpen || activeTab !== "listings" || lookNewsOpen || loanNewsOpen} />
+        blocked={tourOpen || activeTab !== "listings" || lookNewsOpen || loanNewsOpen || fieldsAskOpen || fieldsAskShown} />
       {/* NEWS-3: the Loan poster news (Lite only; Premium has its own intro). Shown on Listings with
           an example S70 RS drawn as the poster, a visit AFTER the Moving poster news. */}
       <LoanPosterNews userId={userId} profile={profile}
         hasCar={myListings.some((c) => !["sold", "archived", "private"].includes(c.status))}
         onShowMe={() => setLoanGuide(true)} onOpenChange={setLoanNewsOpen}
-        blocked={tourOpen || activeTab !== "listings" || lookNewsOpen || posterNewsOpen || !!posterCar} />
+        blocked={tourOpen || activeTab !== "listings" || lookNewsOpen || posterNewsOpen || !!posterCar || fieldsAskOpen || fieldsAskShown} />
+      {/* PROFILE-ASK: Lite asks state + town only (the rest is on the Premium page alone). Last in line. */}
+      <ProfileFieldsAsk userId={userId} isPremium={false} activeTab={activeTab} onOpenChange={setFieldsAskOpen}
+        onSaved={(patch) => setProfile((p) => ({ ...p, ...patch }))}
+        blocked={tourOpen || lookNewsOpen || posterNewsOpen || loanNewsOpen} />
       {loanGuide && activeTab === "listings" && <MotionPosterGuide kind="loan" onClose={() => setLoanGuide(false)} />}
 
       {/* Telegram setup nudge modal */}
@@ -7043,7 +7118,7 @@ export default function SalesmanLite() {
 
       {posterCar && (
         <React.Suspense fallback={null}>
-          <LoanPosterSheet car={posterCar} seller={profile} onClose={() => setPosterCar(null)} onUpgrade={goPremium} />
+          <LoanPosterSheet car={posterCar} cars={myListings} seller={profile} onClose={() => setPosterCar(null)} onUpgrade={goPremium} />
         </React.Suspense>
       )}
 
@@ -7089,6 +7164,11 @@ export default function SalesmanLite() {
         );
       })()}
 
+
+      {liteQuoteOpen && (
+        <LiteQuoteSheet userId={userId} myListings={myListings} isMobile={isMobile} allowance={planAllowance}
+          onQuoted={reloadPlanAllowance} onUpgrade={goPremium} onClose={() => setLiteQuoteOpen(false)} />
+      )}
 
       {/* ── Deposit Receipt Modal ── */}
       {depositModal && (() => {

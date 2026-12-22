@@ -15,12 +15,15 @@
 const UA_RULES = [
   // order matters: Instagram/Messenger UAs also contain FB tokens, so test the
   // more specific app first.
+  // Threads' in-app browser calls itself "Barcelona" (its code name). It is
+  // FIRST (MKT-OVERVIEW, 2026-12-21): Threads is a Meta app and its webview can
+  // also carry Instagram / Facebook tokens, which would claim the visit if they
+  // were tested before it. "barcelona" appears in no other app's UA.
+  [/barcelona/i, "threads"],
   [/instagram/i, "instagram"],
   [/messenger|fban\/messenger|orca-android/i, "messenger"],
   [/fban|fbav|fb_iab|fbios|\[fb/i, "facebook"],
   [/bytedancewebview|musical_ly|tiktok|trill|ttwebview|aweme/i, "tiktok"],
-  // Threads' in-app browser calls itself "Barcelona" (its code name).
-  [/barcelona/i, "threads"],
   // The Google app (iPhone "GSA/", Android "GoogleApp") opens search results
   // and Discover inside itself and sends no referrer: that visit is Google.
   [/\bgsa\/|googleapp/i, "google"],
@@ -102,6 +105,8 @@ export const CHANNEL_META = {
   copy:        { label: "Copied link", color: "#6b7280" },
   share:       { label: "Shared link", color: "#a78bfa" },
   sticker:     { label: "Window sticker", color: "#6b7280" },
+  // LIVE-QR (owner 2026-12-22): the QR on the Live presenter, /s/<slug>?src=live (live/liveQr.js).
+  live:        { label: "Live QR",     color: "#E8341B" },
   direct:      { label: "Direct",      color: "#94a3b8" },
 };
 

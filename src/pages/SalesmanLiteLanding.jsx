@@ -24,7 +24,7 @@ import { HeroReel, FeatureReels } from "../components/salesmanLanding/Reels";
 import { ANGLE_MOCKS } from "../components/salesmanLanding/AngleMocks";
 import { Scenarios, FeedbackShots, SCENARIOS_CSS } from "../components/salesmanLanding/Scenarios";
 import { PLAN_CONFIG, OPS_WHATSAPP } from "../utils/planConfig";
-import { isInAppBrowser } from "../utils/installPrompt";
+import { isGoogleBlockedBrowser } from "../utils/installPrompt";
 import { trackEvent } from "../utils/analytics";
 import { OG_IMAGES } from "../config/ogImages";
 import {
@@ -127,7 +127,8 @@ export default function SalesmanLiteLanding() {
   // Inside TikTok / Instagram / Facebook's own browser the signup cannot be
   // finished (Google sign-in blocked, the confirm email opens elsewhere), so
   // every signup button becomes a WhatsApp chat with the owner instead.
-  const [inApp] = useState(isInAppBrowser);
+  // Threads is not on this list: sign-up works there (utils/inAppBrowser.js).
+  const [inApp] = useState(isGoogleBlockedBrowser);
   const waHref = `https://wa.me/${OPS_WHATSAPP}?text=${encodeURIComponent(t.inApp.waText)}`;
   const onWa = (where) => () => trackEvent(supabase, "landing_whatsapp_click", { metadata: { source: "for_salesmen", where } });
   // Called as a function, not rendered as <Cta/>: a component declared in here

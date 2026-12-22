@@ -10,20 +10,25 @@
 // through src/utils/posterStyles.js. Nothing here does maths or invents words.
 // Layout is Drevo's own (see docs/POSTER_TEMPLATES_PLAN.md).
 
-import { roundRectPath, drawFit, drawCircle } from '../../utils/posterImage';
-import { POSTER_COPY, fmtRM, fmtPct } from '../../utils/loanPoster';
+import { roundRectPath, drawFit, drawCircle } from '../../utils/posterImage.js';
+import { POSTER_COPY, fmtRM, fmtPct } from '../../utils/loanPoster.js';
+import { COMBO_W, COMBO_H } from '../../utils/comboPoster.js';
 import {
   mixHex, fitInside, styleOf, paletteOf, RIBBON_TEXT, photosOf, featureStrip, specParts, photoPlan, tintFromRgb, CARD_FALLBACK_TINT, styleAvailable,
-} from '../../utils/posterStyles';
-import { renderLoanPoster, cachedImage, ensureFonts } from './renderLoanPoster';
-import { cutoutBounds, placeCar, drawCarShadow } from '../studio/backdrops';
+} from '../../utils/posterStyles.js';
+import { renderLoanPoster, cachedImage, ensureFonts } from './renderLoanPoster.js';
+import { cutoutBounds, placeCar, drawCarShadow } from '../studio/backdrops.js';
+import { carSizeK } from '../../utils/carSize.js';
 
 const FAMILY = "'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
 const DISPLAY = "'Bebas Neue', 'Outfit', Impact, sans-serif";
 const SLANT = 0.16;
+// The 2 in 1 / 3 in 1 poster is set in Inter, title included (owner, 2026-12-19: "follow the
+// ad", the v4 ad's app-combo frames). Loaded only when a combo poster is drawn.
+const COMBO_FAMILY = "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
 
-function kit(ctx) {
-  const setFont = (size, weight, family) => { ctx.font = `${weight} ${size}px ${family || FAMILY}`; };
+function kit(ctx, base = FAMILY) {
+  const setFont = (size, weight, family) => { ctx.font = `${weight} ${size}px ${family || base}`; };
   const spacingOn = (px) => { if ('letterSpacing' in ctx) ctx.letterSpacing = `${px}px`; };
   const measure = (str, size, weight = 400, family, spacing = 0) => {
     setFont(size, weight, family); spacingOn(spacing);
@@ -384,6 +389,280 @@ function drawCard(ctx, k, o) {
   if (Number(car?.warranty_months) > 0) k.text(c.warranty(Number(car.warranty_months)), PX, 1884, { size: 28, weight: 700, color: '#f5d68a' });
   const phone = seller?.whatsapp_number || seller?.phone || '';
   if (phone) k.text(phone, PX + PW, 1884, { size: 28, weight: 700, align: 'right' });
+}
+
+// ───────────────────────── Combo 1080x1350 (POSTER-7) ─────────────────────────
+// 2 or 3 cars side by side in the Showroom look (same palettes). "variants": one photo
+// on top, the chosen variants of that model under it. "cars": each car its own photo.
+// Every figure comes from comboNumbers() (utils/comboPoster.js), which uses
+// loanPosterNumbers(); nothing here does maths.
+// CAR-SIZE in the combo poster (owner, 2026-12-19: "size inconsistency"). A see-through catalogue
+// photo carries whatever empty margin its file has (framed "-fit2", the older "-fit", or never
+// framed), so drawing the file as it is made one car big and the next small. Every see-through
+// car is now cropped to its own outline and drawn by the shared rule (utils/carSize.js: same area,
+// a long car wider, a tall car narrower), tyres on the zone's floor. A photo with a background
+// still fills its box, as before.
+const SEE_THROUGH = new WeakMap();
+export function seeThrough(img) {
+  if (!img) return false;
+  if (SEE_THROUGH.has(img)) return SEE_THROUGH.get(img);
+  let clear = false;
+  try {
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = Math.max(1, Math.round((64 * ih) / iw));
+    const cx = c.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(img, 0, 0, c.width, c.height);
+    const d = cx.getImageData(0, 0, c.width, c.height).data;
+    const at = (x, y) => d[(y * c.width + x) * 4 + 3];
+    const W1 = c.width - 1, H1 = c.height - 1;
+    const pts = [[0, 0], [W1, 0], [0, H1], [W1, H1], [Math.floor(W1 / 2), 0]];
+    clear = pts.filter(([x, y]) => at(x, y) <= 16).length >= 3;
+  } catch {
+    clear = false; // a canvas that cannot be read: treat as a photo
+  }
+  SEE_THROUGH.set(img, clear);
+  return clear;
+}
+export function comboPlace(bounds, zx, zy, zw, zh) {
+  const s = Math.min((zw * carSizeK(bounds.w / bounds.h)) / bounds.w, zh / bounds.h);
+  const dw = bounds.w * s, dh = bounds.h * s, floorY = zy + zh;
+  return { sx: bounds.x, sy: bounds.y, sw: bounds.w, sh: bounds.h, dx: zx + (zw - dw) / 2, dy: floorY - dh, dw, dh, floorY };
+}
+
+function comboHero(ctx, k, { img, cut, x, y, w, h, bg, noPhoto, contain = false }) {
+  if (cut) {
+    const zw = w * 0.92, zh = Math.min(h - 24, zw * 0.5);
+    const place = comboPlace(cutoutBounds(cut), x + (w - zw) / 2, y + (h - zh) / 2, zw, zh);
+    drawCarShadow(ctx, place);
+    ctx.save(); ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(cut, place.sx, place.sy, place.sw, place.sh, place.dx, place.dy, place.dw, place.dh);
+    ctx.restore();
+    return;
+  }
+  if (!img) {
+    ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(x, y, w, h);
+    k.text(noPhoto, x + w / 2, y + h / 2, { size: 24, weight: 600, color: 'rgba(255,255,255,0.5)', align: 'center' });
+    return;
+  }
+  if (contain) {
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const f = fitInside(iw, ih, w, h);
+    ctx.drawImage(img, x + (w - f.w) / 2, y + (h - f.h) / 2, f.w, f.h);
+  } else drawFit(ctx, img, x, y, w, h, 0);
+  k.vfade(x, y, w, Math.min(130, h / 3), bg, 'rgba(0,0,0,0)');
+  const fade = ctx.createLinearGradient(0, y + h - Math.min(190, h / 2), 0, y + h);
+  fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, bg);
+  ctx.fillStyle = fade; ctx.fillRect(x, y + h - Math.min(190, h / 2), w, Math.min(190, h / 2));
+}
+
+// One car's plate: name, cash price (and its rebate), then the monthly, big.
+const COMBO_TEXT_H = (withRebate) => 344 + (withRebate ? 34 : 0);
+function comboPlate(ctx, k, { x, y, w, h, item, pal, c, n, withRebate }) {
+  roundRectPath(ctx, x, y, w, h, 18);
+  ctx.fillStyle = pal.plate; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.stroke();
+  ctx.save(); roundRectPath(ctx, x, y, w, h, 18); ctx.clip(); ctx.fillStyle = pal.accent; ctx.fillRect(x, y, w, 6); ctx.restore();
+
+  const P = n === 3 ? 22 : 30, inner = w - P * 2, tx = x + P;
+  const textH = COMBO_TEXT_H(withRebate);
+  let ty = y + Math.max(24, (h - textH) / 2);
+
+  const nm = k.fit(item.name.toUpperCase(), inner, n === 3 ? 38 : 46, 400, 24, COMBO_FAMILY);
+  k.text(nm.str, tx, ty + 40, { size: nm.size, weight: 400, family: COMBO_FAMILY, slant: SLANT });
+  ty += 64;
+  k.text(c.cash.toUpperCase(), tx, ty + 18, { size: 17, weight: 700, color: 'rgba(255,255,255,0.55)', spacing: 3 });
+  const cash = k.fit(money(item.price), inner, n === 3 ? 32 : 38, 800, 22);
+  k.text(cash.str, tx, ty + 18 + 8 + cash.size * 0.82, { size: cash.size, weight: 800, color: pal.plateText });
+  ty += 18 + 8 + 40;
+  if (withRebate) {
+    if (item.rebate > 0) {
+      const tag = `- RM ${fmtRM(item.rebate)} ${c.rebate}`.toUpperCase();
+      const tf = k.fit(tag, inner, 17, 800, 12, COMBO_FAMILY, 2);
+      const tw = Math.min(inner, k.measure(tf.str, tf.size, 800, COMBO_FAMILY, 2) + 24);
+      k.box(tx, ty + 6, tw, 26, 6, '#ffffff');
+      k.text(tf.str, tx + 12, ty + 25, { size: tf.size, weight: 800, spacing: 2, color: pal.bg });
+    }
+    ty += 34;
+  }
+  ty += 18;
+  ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(tx, ty, inner, 2);
+  ctx.fillStyle = pal.accent; ctx.fillRect(tx, ty, 48, 2);
+  ty += 22;
+  k.text(c.monthly.toUpperCase(), tx, ty + 20, { size: 20, weight: 800, color: pal.accent, spacing: 4 });
+  ty += 34;
+  // "RM" small, the figure big, "/bln" after it: shrink all three together to fit
+  const mo = fmtRM(item.monthly);
+  let big = n === 3 ? 74 : 96;
+  const widthAt = (s) => k.measure('RM', s * 0.5, 800) + 6 + k.measure(mo, s, 800) + 4 + k.measure(c.perMonth, s * 0.36, 700);
+  while (big > 40 && widthAt(big) > inner) big -= 2;
+  const base = ty + big * 0.84;
+  k.text('RM', tx, base, { size: big * 0.5, weight: 800, color: pal.plateText });
+  const rmW = k.measure('RM', big * 0.5, 800) + 6;
+  k.text(mo, tx + rmW, base, { size: big, weight: 800, color: pal.plateText });
+  k.text(c.perMonth, tx + rmW + k.measure(mo, big, 800) + 4, base, { size: big * 0.36, weight: 700, color: 'rgba(255,255,255,0.8)' });
+  ty = base + 16;
+  const dep = k.fit(c.depositAmt(fmtRM(item.deposit)), inner, 21, 600, 14);
+  k.text(dep.str, tx, ty + 22, { size: dep.size, weight: 600, color: 'rgba(255,255,255,0.62)' });
+}
+
+// One of the seller's cars as a row: its photo on the left, its figures on the right.
+// Rows (not columns) so each photo keeps a car's wide shape at 2 and at 3 cars.
+function comboRow(ctx, k, { x, y, w, h, item, pal, c, n, withRebate, photo }) {
+  const plateBg = pal.plate.startsWith('rgba') ? pal.bg : pal.plate;
+  roundRectPath(ctx, x, y, w, h, 18);
+  ctx.fillStyle = pal.plate; ctx.fill();
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.stroke();
+  const pw = Math.round(w * (n === 2 ? 0.56 : 0.52));
+  ctx.save(); roundRectPath(ctx, x, y, w, h, 18); ctx.clip();
+  if (photo?.cut) {
+    // a zone about the car's own shape, centred in the row, so the car fills it
+    const pad = 18, zw = pw - pad * 2, zh = Math.min(h - pad * 2, zw * 0.6), zy = y + (h - zh) / 2;
+    const place = comboPlace(cutoutBounds(photo.cut), x + pad, zy, zw, zh);
+    drawCarShadow(ctx, place);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(photo.cut, place.sx, place.sy, place.sw, place.sh, place.dx, place.dy, place.dw, place.dh);
+  } else if (photo?.img) {
+    drawFit(ctx, photo.img, x, y, pw, h, 0);
+    const fade = ctx.createLinearGradient(x + pw - 120, 0, x + pw, 0);
+    fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(1, plateBg);
+    ctx.fillStyle = fade; ctx.fillRect(x + pw - 120, y, 121, h);
+  } else {
+    ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(x, y, pw, h);
+    k.text(c.noPhoto, x + pw / 2, y + h / 2, { size: 22, weight: 600, color: 'rgba(255,255,255,0.5)', align: 'center' });
+  }
+  ctx.fillStyle = pal.accent; ctx.fillRect(x, y, 6, h);
+  ctx.restore();
+
+  const tx = x + pw + 26, inner = x + w - 28 - tx;
+  const roomy = n === 2;
+  const sz = { name: roomy ? 50 : 40, cash: roomy ? 34 : 28, big: roomy ? 104 : 76 };
+  const blockH = (roomy ? 56 : 46) + 22 + sz.cash + 18 + (withRebate ? 34 : 0) + 30 + Math.round(sz.big * 0.86) + 34;
+  let ty = y + Math.max(14, (h - blockH) / 2);
+  const nm = k.fit(item.name.toUpperCase(), inner, sz.name, 400, 22, COMBO_FAMILY);
+  k.text(nm.str, tx, ty + nm.size * 0.86, { size: nm.size, weight: 400, family: COMBO_FAMILY, slant: SLANT });
+  ty += roomy ? 56 : 46;
+  k.text(c.cash.toUpperCase(), tx, ty + 16, { size: 15, weight: 700, color: 'rgba(255,255,255,0.55)', spacing: 3 });
+  ty += 22;
+  const cash = k.fit(money(item.price), inner, sz.cash, 800, 18);
+  k.text(cash.str, tx, ty + cash.size * 0.84, { size: cash.size, weight: 800, color: pal.plateText });
+  ty += sz.cash + 18;
+  if (withRebate) {
+    if (item.rebate > 0) {
+      const tag = `- RM ${fmtRM(item.rebate)} ${c.rebate}`.toUpperCase();
+      const tf = k.fit(tag, inner, 16, 800, 11, COMBO_FAMILY, 2);
+      const tw = Math.min(inner, k.measure(tf.str, tf.size, 800, COMBO_FAMILY, 2) + 22);
+      k.box(tx, ty - 6, tw, 26, 6, '#ffffff');
+      k.text(tf.str, tx + 11, ty + 13, { size: tf.size, weight: 800, spacing: 2, color: pal.bg });
+    }
+    ty += 34;
+  }
+  k.text(c.monthly.toUpperCase(), tx, ty + 18, { size: 18, weight: 800, color: pal.accent, spacing: 4 });
+  ty += 30;
+  const mo = fmtRM(item.monthly);
+  let big = sz.big;
+  const widthAt = (s) => k.measure('RM', s * 0.5, 800) + 6 + k.measure(mo, s, 800) + 4 + k.measure(c.perMonth, s * 0.36, 700);
+  while (big > 36 && widthAt(big) > inner) big -= 2;
+  const base = ty + big * 0.84;
+  k.text('RM', tx, base, { size: big * 0.5, weight: 800, color: pal.plateText });
+  const rmW = k.measure('RM', big * 0.5, 800) + 6;
+  k.text(mo, tx + rmW, base, { size: big, weight: 800, color: pal.plateText });
+  k.text(c.perMonth, tx + rmW + k.measure(mo, big, 800) + 4, base, { size: big * 0.36, weight: 700, color: 'rgba(255,255,255,0.8)' });
+  const dep = k.fit(c.depositAmt(fmtRM(item.deposit)), inner, 20, 600, 13);
+  k.text(dep.str, tx, base + (roomy ? 44 : 34), { size: dep.size, weight: 600, color: 'rgba(255,255,255,0.62)' });
+}
+
+function drawCombo(ctx, k, o) {
+  const { mode, head, numbers, c, seller, pageUrl, palette, avatarImg, heroImg, heroCut, slotPhotos } = o;
+  const W = COMBO_W, H = COMBO_H, pal = paletteOf(palette);
+  const items = numbers.items, n = items.length;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(W / 2, mode === 'variants' ? 470 : 600, 0, W / 2, mode === 'variants' ? 470 : 600, 560);
+  glow.addColorStop(0, pal.glow); glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 120, W, 900);
+  ctx.save(); ctx.globalAlpha = 0.4; k.poly([[W, 280], [W, 640], [W - 150, 640]], pal.accent); ctx.restore();
+
+  // the shared photo (variants), behind the corner wedge
+  const withRebate = items.some((x) => x.rebate > 0);
+  const bottom = 1214;
+  // variants: plates only as tall as their text, the photo gets the rest
+  const plateTop = mode === 'variants' ? bottom - COMBO_TEXT_H(withRebate) - 64 : 262;
+  if (mode === 'variants') comboHero(ctx, k, { img: heroImg, cut: heroCut, x: 40, y: 252, w: W - 80, h: plateTop - 252 - 14, bg: pal.bg, noPhoto: c.noPhoto });
+  ctx.save(); ctx.globalAlpha = 0.9; k.poly([[0, 0], [210, 0], [0, 150]], pal.accent); ctx.restore();
+
+  // header: brand small, model big and slanted (or "pick your car"), then the count
+  if (head.brand) k.text(head.brand.toUpperCase(), W / 2, 64, { size: 24, weight: 700, color: 'rgba(255,255,255,0.75)', align: 'center', spacing: 10 });
+  const title = (head.title || (head.brand ? '' : c.comboTitle)).toUpperCase() || c.comboTitle;
+  const t = k.fit(title, 940, 136, 400, 60, COMBO_FAMILY);
+  k.text(t.str, W / 2, 178, { size: t.size, weight: 400, family: COMBO_FAMILY, align: 'center', slant: SLANT });
+  const kick = [mode === 'variants' ? c.comboVariants(n) : c.comboCars(n), c.kicker];
+  {
+    const size = 22, sp = 6, gap = 20, dot = 9;
+    const ws = kick.map((p) => k.measure(p, size, 700, COMBO_FAMILY, sp));
+    let x = (W - (ws[0] + ws[1] + gap * 2 + dot)) / 2;
+    k.text(kick[0], x, 230, { size, weight: 800, spacing: sp, color: pal.accent });
+    x += ws[0];
+    ctx.beginPath(); ctx.arc(x + gap + dot / 2, 222, dot / 2, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fill();
+    k.text(kick[1], x + gap * 2 + dot, 230, { size, weight: 700, spacing: sp, color: 'rgba(255,255,255,0.75)' });
+  }
+
+  // the plates: side by side under the shared photo (variants), one row per car (cars)
+  const M = 30;
+  if (mode === 'variants') {
+    const GAP = n === 3 ? 16 : 22, pw = (W - M * 2 - GAP * (n - 1)) / n;
+    items.forEach((item, i) => comboPlate(ctx, k, { x: M + i * (pw + GAP), y: plateTop, w: pw, h: bottom - plateTop, item, pal, c, n, withRebate }));
+  } else {
+    const GAP = 16, rh = (bottom - plateTop - GAP * (n - 1)) / n;
+    items.forEach((item, i) => comboRow(ctx, k, { x: M, y: plateTop + i * (rh + GAP), w: W - M * 2, h: rh, item, pal, c, n, withRebate, photo: slotPhotos?.[i] || null }));
+  }
+
+  const terms = c.comboTerms(numbers.depPct, numbers.years, fmtPct(numbers.rate), numbers.basis);
+  const fine = k.fit(`${terms}. ${numbers.highValue ? c.highValue : c.disclaimer}`, W - 72, 16, 500, 11);
+  k.text(fine.str, W / 2, 1248, { size: fine.size, weight: 500, color: 'rgba(255,255,255,0.5)', align: 'center' });
+  sellerBar(ctx, k, { y: H - 86, h: 86, W, P: 36, seller, copy: c, pageUrl, accent: pal.accent, avatarImg });
+}
+
+// Inter for the combo poster: its Google Fonts sheet is added once (fonts.googleapis.com is
+// already allowed by the CSP for Outfit), then each weight is waited for, never longer than 3s.
+let comboFontsReady = null;
+function ensureComboFonts() {
+  if (!comboFontsReady) {
+    if (typeof document === 'undefined' || !document.fonts) return (comboFontsReady = Promise.resolve());
+    // fonts.load() before the sheet's @font-face rules exist finds nothing, so wait for the sheet
+    const sheet = new Promise((resolve) => {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet'; l.dataset.comboFont = '1';
+      l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap';
+      l.onload = resolve; l.onerror = resolve;
+      document.head.appendChild(l);
+    });
+    const loads = sheet.then(() => Promise.all(['400', '500', '600', '700', '800'].map((w) => document.fonts.load(`${w} 40px Inter`))));
+    comboFontsReady = Promise.race([loads, new Promise((r) => setTimeout(r, 3000))]).catch(() => {});
+  }
+  return comboFontsReady;
+}
+
+// opts: { mode: 'variants'|'cars', slots, head, numbers, palette, seller, lang, pageUrl,
+//         cutout (variants: the card photo's cut-out), cutouts ({ url: Image }, cars), preview, dpr }
+export async function renderComboPoster(canvas, opts) {
+  const c = POSTER_COPY[opts.lang] || POSTER_COPY.ms;
+  if (!opts.numbers?.ok) throw new Error('combo_numbers');
+  const urls = opts.mode === 'variants' ? [opts.slots?.[0]?.photo || null] : (opts.slots || []).map((s) => s.photo || null);
+  const [, avatarImg, ...imgs] = await Promise.all([ensureComboFonts(), cachedImage(opts.seller?.avatar_url || null), ...urls.map((u) => cachedImage(u))]);
+  const { dpr = 1 } = opts;
+  canvas.width = COMBO_W * dpr; canvas.height = COMBO_H * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const k = kit(ctx, COMBO_FAMILY);
+  const o = {
+    ...opts, c, avatarImg,
+    heroImg: opts.mode === 'variants' ? imgs[0] : null,
+    heroCut: opts.mode === 'variants' ? opts.cutout || (seeThrough(imgs[0]) ? imgs[0] : null) : null,
+    slotPhotos: opts.mode === 'cars' ? urls.map((u, i) => ({ img: imgs[i], cut: (u && opts.cutouts?.[u]) || (seeThrough(imgs[i]) ? imgs[i] : null) })) : null,
+  };
+  drawCombo(ctx, k, o);
+  if (opts.preview) previewMark(ctx, k, COMBO_W, COMBO_H, c.preview);
+  return canvas;
 }
 
 // Cut-outs made this session, by photo URL, so reopening the sheet (or changing

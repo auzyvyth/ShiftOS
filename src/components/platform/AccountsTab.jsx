@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import ProPaymentRow from "./ProPaymentRow";
 import { platformClient as supabase } from "../../lib/platformClient";
 import { PLAN_CONFIG } from "../../utils/planConfig";
 import CreateSellerModal from "./CreateSellerModal";
@@ -8,6 +9,7 @@ import { useModalHistory } from "../../hooks/useModalHistory";
 import { purgeKycFiles } from "../../utils/kycPurge";
 import { routeForProfile } from "../../hooks/useRoleRedirect";
 import { SITE_URL } from "../../config/site";
+import { premiumEnds, comparePremiumEnds } from "../../utils/premiumEnds";
 import { accountKind, accessState, reviewState, billingState, headlineState, isActiveAccount, STATUS_FILTERS, matchesStatusFilter } from "../../utils/accountState";
 
 // One accounts table (P5) with an account record (P6).
@@ -28,6 +30,8 @@ const ROLE_FILTERS = [
   { id: "dealer", label: "Dealers" },
   { id: "solo", label: "Standalone sellers" },
   { id: "linked", label: "Under a dealer" },
+  // Paying-tier accounts only (profiles.plan = salesman_full), sorted by when Premium ends.
+  { id: "premium", label: "Premium" },
 ];
 
 // Written as something the seller can act on, not a verdict about them — this
@@ -292,7 +296,8 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
       .filter(a => {
         if (isActiveAccount(a) !== (group === "active")) return false;
         if (teamOf && a.dealer_id !== teamOf) return false;
-        if (roleFilter !== "all" && accountKind(a) !== roleFilter) return false;
+        if (roleFilter === "premium") { if (a.plan !== "salesman_full") return false; }
+        else if (roleFilter !== "all" && accountKind(a) !== roleFilter) return false;
         if (!matchesStatusFilter(a, statusFilter)) return false;
         if (!matchesReachFilter(stats[a.id], reachFilter)) return false;
         if (!q) return true;
@@ -301,6 +306,8 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
           .some(v => v && String(v).toLowerCase().includes(q));
       })
       .sort((a, b) => {
+        // The Premium filter is about renewals: soonest to end first, whatever the sort box says.
+        if (roleFilter === "premium") return comparePremiumEnds(a.plan_expires_at, b.plan_expires_at);
         if (sortBy === "activity") return (stats[b.id]?.last_active_at ? new Date(stats[b.id].last_active_at) : 0) - (stats[a.id]?.last_active_at ? new Date(stats[a.id].last_active_at) : 0);
         if (sortBy === "listings") return (stats[b.id]?.listings || 0) - (stats[a.id]?.listings || 0);
         if (sortBy === "name") return (a.dealership || a.full_name || "").localeCompare(b.dealership || b.full_name || "");
@@ -603,6 +610,7 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
       dealer: inGroup.filter(a => accountKind(a) === "dealer").length,
       solo: inGroup.filter(a => accountKind(a) === "solo").length,
       linked: inGroup.filter(a => accountKind(a) === "linked").length,
+      premium: inGroup.filter(a => a.plan === "salesman_full").length,
     };
   }, [accounts, group]);
   const statusOptions = STATUS_FILTERS.filter(s => !s.group || s.group === group);
@@ -686,7 +694,8 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
         <select value={reachFilter} onChange={e => setReachFilter(e.target.value)} className="adm-select" aria-label="Filter by notifications and home screen">
           {REACH_FILTERS.map(f => <option key={f.id} value={f.id}>{f.label}</option>)}
         </select>
-        <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="adm-select">
+        <select value={roleFilter === "premium" ? "premium_ends" : sortBy} onChange={e => setSortBy(e.target.value)} disabled={roleFilter === "premium"} className="adm-select">
+          {roleFilter === "premium" && <option value="premium_ends">Soonest to end</option>}
           <option value="created_at">Newest first</option>
           <option value="activity">Recently active</option>
           <option value="listings">Most listings</option>
@@ -718,6 +727,7 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
                 // listings and no leads is the signal, not a missing column.
                 const dormant = !s.listings && !s.leads;
                 const r = reachOf(s);
+                const pe = roleFilter === "premium" ? premiumEnds(a.plan_expires_at) : null;
                 return (
                   <tr key={a.id} className="adm-row" onClick={() => setOpenId(a.id)}
                     style={{ borderBottom: "1px solid rgba(255,255,255,0.04)", cursor: "pointer", opacity: st.id === "deleted" ? 0.45 : 1 }}>
@@ -730,6 +740,18 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
                         {saved === a.id && <span style={{ fontSize: 10, color: "#4ade80" }}>✓</span>}
                       </div>
                       <div style={{ fontSize: 11, color: "#6b7280" }}>{a.email}</div>
+                      {pe && (
+                        <div style={{ marginTop: 6 }}>
+                          {pe.at && <div style={{ fontSize: 12, color: "#e5e7eb", fontVariantNumeric: "tabular-nums" }}>Ends {pe.at} MYT</div>}
+                          <div style={{ marginTop: 3 }}>
+                            {pe.state === "ended"
+                              ? <Pill color="#f87171" bg="rgba(220,38,38,0.14)">{pe.text}</Pill>
+                              : pe.state === "left"
+                                ? <Pill color={pe.days < 7 ? "#fbbf24" : "#4ade80"} bg={pe.days < 7 ? "rgba(251,191,36,0.12)" : "rgba(74,222,128,0.12)"}>{pe.text}</Pill>
+                                : <Pill>{pe.text}</Pill>}
+                          </div>
+                        </div>
+                      )}
                       {s.brands?.length > 0 && (
                         <div style={{ marginTop: 4, display: "flex", flexWrap: "wrap", gap: 4 }} title="Brands of the cars on their page now">
                           {s.brands.slice(0, 3).map(b => <Pill key={b} color="#cbd5e1" bg="rgba(255,255,255,0.06)">{b}</Pill>)}
@@ -1028,6 +1050,8 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
                 </div>
               );
             })()}
+            {/* Pro (SELLER-SOCIAL step 3): its own payment row, migration 20261228b. */}
+            {accountKind(open) === "solo" && <ProPaymentRow key={open.id} account={open} btn={btn} />}
             {result?.id === open.id && /payment|trial|free month|end date/i.test(result.text) && <ResultNote result={result} />}
 
             {accountKind(open) === "solo" && billing?.id === open.id && billing.payments !== null && (

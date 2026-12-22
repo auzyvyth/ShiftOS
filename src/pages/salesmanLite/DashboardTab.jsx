@@ -12,6 +12,7 @@ import { agentShareImage } from "../../utils/agentSeo";
 import ChannelBreakdown from "../../components/ChannelBreakdown";
 import StarterTasks from "../../components/onboarding/StarterTasks";
 import InviteStrip from "../../components/referral/InviteStrip";
+import FindMeMatchesCard from "../../components/findme/FindMeMatchesCard";
 import StatSkeleton from "../../components/ui/StatSkeleton";
 
 // Dashboard tab (Salesman Lite). Redesigned 2026-11-01 in the `premiumDark`
@@ -40,6 +41,7 @@ export default function DashboardTab({
   chatUnread, onChat, onServices,
   onPremium,
   showStarter, listingCount, bioLinkSeen, onAddListing, onDismissStarter,
+  tasteCard = null,                         // LITE-TASTE: one-time "Baharu untuk Lite" card (LiteTasteCard.jsx)
 }) {
   const { t, i18n } = useTranslation();
   const n = (v) => Number(v || 0).toLocaleString("en-MY");
@@ -305,6 +307,9 @@ export default function DashboardTab({
       {/* Halaman anda (link, Share, Live calculator) is the first thing on the tab. */}
       {yourPage}
 
+      {/* LITE-TASTE: what of Premium Lite now gets, shown once (closed for good with its button). */}
+      {tasteCard}
+
       {/* Setup list stays first while it is not done (INTRO-1). Lite = 2 tasks. */}
       {showStarter && (
         <StarterTasks
@@ -325,6 +330,9 @@ export default function DashboardTab({
         <InviteStrip profile={profile} lang={i18n.language}
           colors={{ card: P.card, radius: P.radius.card, text: P.text, sub: P.textSec, onAccent: P.onAccent }} />
       )}
+
+      {/* FINDME-2: buyers who posted a car this seller matches (renders nothing when empty). */}
+      <FindMeMatchesCard isMobile={isMobile} />
 
       {startingOut ? (
         <>

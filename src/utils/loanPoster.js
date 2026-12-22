@@ -96,6 +96,13 @@ export const POSTER_COPY = {
     terms: (deposit, years, rate, basis) => `Deposit RM ${deposit} · ${years} tahun · ${rate} ${basis === 'flat' ? 'flat' : 'EIR'}`,
     rebate: 'rebat',
     insurance: (rm) => `Insurans RM ${rm} dalam loan`,
+    // combo poster (POSTER-7)
+    monthly: 'Bulanan',
+    comboVariants: (n) => `${n} VARIAN`,
+    comboCars: (n) => `${n} PILIHAN`,
+    comboTitle: 'PILIHAN KERETA',
+    depositAmt: (rm) => `Deposit RM ${rm}`,
+    comboTerms: (pct, years, rate, basis) => `Deposit ${pct}% · ${years} tahun · ${rate} ${basis === 'flat' ? 'flat' : 'EIR'}`,
   },
   en: {
     kicker: 'INSTALMENT ESTIMATE',
@@ -124,6 +131,13 @@ export const POSTER_COPY = {
     terms: (deposit, years, rate, basis) => `Deposit RM ${deposit} · ${years} years · ${rate} ${basis === 'flat' ? 'flat' : 'EIR'}`,
     rebate: 'rebate',
     insurance: (rm) => `Insurance RM ${rm} in the loan`,
+    // combo poster (POSTER-7)
+    monthly: 'Monthly',
+    comboVariants: (n) => `${n} VARIANTS`,
+    comboCars: (n) => `${n} CHOICES`,
+    comboTitle: 'PICK YOUR CAR',
+    depositAmt: (rm) => `Deposit RM ${rm}`,
+    comboTerms: (pct, years, rate, basis) => `Deposit ${pct}% · ${years} years · ${rate} ${basis === 'flat' ? 'flat' : 'EIR'}`,
   },
 };
 
