@@ -623,7 +623,7 @@ export default function SalesmanOnboarding() {
         } catch { /* added later from Settings */ }
       }
       // START-LOOK (owner, 2026-12-11; was ADVISOR-START): a Premium signup starts on a finished look, the Showroom
-      // for a brand advisor and the Business card for everyone else (src/lib/startLook.js). Only when the page has
+      // for everyone since 2026-12-22 (src/lib/startLook.js, pageSite.js startSiteFor). Only when the page has
       // no saved look yet, so a resumed signup never overwrites what the seller set. Never blocks.
       if (tier === 'premium') await applyStartLook(userId);
       // NEWCAR-2 / NEWCAR-3: every model of the chosen brand becomes a card now
