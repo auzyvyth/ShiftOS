@@ -132,6 +132,12 @@ database changes outside the release window below.
 
 The `api/*.js` functions only run on Vercel (or with `vercel dev` after `vercel link`).
 
+**`overrides` in `package.json` (23 Dec 2026).** Three libraries we do not use directly are forced to a
+newer major version to close security warnings: `plist` 5 (read by the Capacitor command-line tool) and
+`glob` 14 (read by the PWA and Sentry build plugins). Remove an override once that parent library asks for
+the patched version itself. After changing them, check that `npm run build` still lists the same
+precache files and `npx cap --version` still runs.
+
 ## 6. How changes reach users
 
 ```
