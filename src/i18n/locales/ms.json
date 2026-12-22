@@ -8422,6 +8422,44 @@
       "post_not_found": "Siaran itu tidak dijumpai, atau sudah lebih 30 hari.",
       "not_published": "Siaran itu tidak aktif di Facebook, jadi tiada apa-apa untuk diturunkan.",
       "zernio_failed": "Perkhidmatan siaran menolak. Cuba sebentar lagi."
+    },
+    "auto": {
+      "title": "Siar automatik",
+      "on": "Hidup: kereta baru dan penurunan harga disiarkan ke Halaman Facebook dan Instagram.",
+      "off": "Tutup: tiada siaran kecuali disiarkan sendiri.",
+      "turnOn": "Hidupkan",
+      "turnOff": "Matikan",
+      "intro": "Apabila kereta mula aktif, atau harganya diturunkan, Drevo menyiarkannya secara automatik. Apabila kereta terjual, siaran Facebook kereta itu diturunkan.",
+      "where": "Siar ke",
+      "notConnected": "Belum disambung",
+      "tiktokAlert": "Makluman sahaja, siar sendiri",
+      "when": "Siar apabila",
+      "ruleNew": "Kereta mula aktif",
+      "rulePrice": "Harga kereta diturunkan",
+      "limits": "Sehingga 10 siaran sehari. Setiap kereta disiarkan ke setiap platform sekali sehari. TikTok meminta kelulusan untuk setiap siaran, jadi untuk TikTok makluman dihantar dan siaran dibuat dengan satu ketikan.",
+      "saved": "Disimpan.",
+      "saveFailed": "Tidak dapat disimpan. Cuba sekali lagi.",
+      "lately": "Terkini",
+      "kind": {
+        "new": "Kereta baru",
+        "price": "Penurunan harga",
+        "sold": "Terjual, siaran Facebook diturunkan"
+      },
+      "status": {
+        "queued": "Menunggu",
+        "sent": "Selesai",
+        "failed": "Gagal",
+        "skipped": "Dilangkau"
+      },
+      "why": {
+        "autopost_off": "siar automatik ditutup",
+        "not_allowed": "tiada dalam pelan ini",
+        "car_not_live": "kereta tidak aktif",
+        "needs_reconnect": "log masuk terputus",
+        "no_account": "tiada akaun dipilih",
+        "nothing_to_take_down": "tiada di Facebook",
+        "car_not_found": "kereta telah dibuang"
+      }
     }
   }
 }

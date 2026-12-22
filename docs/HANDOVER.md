@@ -109,7 +109,8 @@ names to fill.
 `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `PUSH_SHARED_SECRET`, `WEBHOOK_SECRET`, `CRON_SECRET`,
 `GOOGLE_DRIVE_API_KEY`, `SITE_URL`, `ZERNIO_API_KEY`, `ZERNIO_SELLER_PILOT_IDS` (user ids, comma-separated, who may
 connect their own social accounts before the Pro plan exists; SELLER-SOCIAL), `ZERNIO_OWNER_PROFILE_ID` (optional: Drevo's
-own Zernio profile; when empty, every profile with no externalId counts as Drevo's own).
+own Zernio profile; when empty, every profile with no externalId counts as Drevo's own), `ZERNIO_WEBHOOK_SECRET` (the signing
+secret of the Zernio webhook endpoint for `zernio-webhook`, which is deployed with `--no-verify-jwt` because Zernio sends no login).
 
 **Supabase Vault (secrets the database itself uses to call edge functions):** `cron_edge_key`,
 `push_shared_secret`, `telegram_webhook_secret`, `ic_hmac_key`. Some must equal an edge secret of the same
