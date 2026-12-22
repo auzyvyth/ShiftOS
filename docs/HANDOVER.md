@@ -81,7 +81,7 @@ Ask the owner to add you to each of these. Without them you can read the code bu
 | Sentry | Error reports from the app | Project member |
 | Anthropic | AI features (assistant, captions) | API console access |
 | Google Cloud | Google sign-in (OAuth client), Drive image import key | Project access |
-| Zernio | Posting to Drevo's own Facebook, TikTok, Threads | Account access |
+| Zernio | Posting to Drevo's own Facebook, TikTok, Threads; and (SELLER-SOCIAL) to sellers' own Facebook Page, Instagram, TikTok, one Zernio profile per seller (externalId = their user id). Billed per connected account | Account access |
 | API Ninjas | Car spec lookups | Account access |
 | Google Play Console / Apple | Only if store work resumes | Paused |
 
@@ -107,7 +107,9 @@ names to fill.
 **Supabase edge function secrets:** `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
 `ANTHROPIC_API_KEY`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `TELEGRAM_BOT_TOKEN`, `VAPID_PUBLIC_KEY`,
 `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `PUSH_SHARED_SECRET`, `WEBHOOK_SECRET`, `CRON_SECRET`,
-`GOOGLE_DRIVE_API_KEY`, `SITE_URL`, `ZERNIO_API_KEY`.
+`GOOGLE_DRIVE_API_KEY`, `SITE_URL`, `ZERNIO_API_KEY`, `ZERNIO_SELLER_PILOT_IDS` (user ids, comma-separated, who may
+connect their own social accounts before the Pro plan exists; SELLER-SOCIAL), `ZERNIO_OWNER_PROFILE_ID` (optional: Drevo's
+own Zernio profile; when empty, every profile with no externalId counts as Drevo's own).
 
 **Supabase Vault (secrets the database itself uses to call edge functions):** `cron_edge_key`,
 `push_shared_secret`, `telegram_webhook_secret`, `ic_hmac_key`. Some must equal an edge secret of the same

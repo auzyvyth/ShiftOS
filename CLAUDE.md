@@ -323,8 +323,12 @@ Project ID: lemdkdizdlcirhbzqlos
   Key in `ZERNIO_API_KEY`. Text rules live in ONE file, `supabase/functions/_shared/postCaption.js`
   (`npm run test:postcaption`), shared by the sheet and the server. Zernio cannot edit a published post and does
   not check lengths. Posts of the last 30 days are found by a hashed owner tag (no table); limits: 10 live posts
-  per 24h, one post per car per network per 24h. Per-seller accounts + a paid Pro tier are PARKED
-  (`supabase/parked/pro_tier.sql`, IDEA-34). Full plan: `docs/DREVO_ACTION_PLAN.md`.
+  per 24h, one post per car per network per 24h. A paid Pro tier is still PARKED (`supabase/parked/pro_tier.sql`, IDEA-34).
+  Full plan: `docs/DREVO_ACTION_PLAN.md`.
+  **Sellers' OWN accounts (SELLER-SOCIAL, 2026-12-22, step 1 of 3):** edge function `zernio-seller` + Premium Settings > Social media
+  + Listings ··· > Post to my socials (`docs/FEATURES.md` row). One Zernio profile per seller (externalId = user id), pilot list
+  `ZERNIO_SELLER_PILOT_IDS` until Pro. Because sellers' Pages share Drevo's Zernio workspace, Drevo's own functions MUST read
+  accounts through `ownerAccounts()` (`supabase/functions/_shared/zernio.ts`), never a bare `GET /accounts`.
 - **Listings tools (owner 2026-11-10):** each row shows views + enquiry taps, last 30 days
   (`InterestCell`, `get_dealer_car_analytics(p_days 30)`, kept on the device, placeholder until loaded).
   "Select" picks cars for `BulkBar` (`src/components/inventory/BulkBar.jsx`): status Available / Reserved /
