@@ -197,7 +197,7 @@ App side: `sellerBrands()` in `src/utils/newCars.js`, `src/hooks/useSellerBrands
 
 | Table | Status | What it is for |
 |---|---|---|
-| `analytics_events` | Active | Page views, taps and funnel events. The biggest table that grows every day. Written only through `api/track.js`. Read for the Console by `get_marketplace_overview()` (Marketplace > Overview, migration `20261225a`), `platform_traffic_by_seller()`, `get_marketplace_search()`, `get_marketplace_top()`. `metadata.channel` = where the visit came from, `metadata.c` = the post's share tag. |
+| `analytics_events` | Active | Page views, taps and funnel events. The biggest table that grows every day. Written only through `api/track.js`. Read for the Console by `get_marketplace_overview()` (Marketplace > Overview, migration `20261225a`), `platform_traffic_by_seller()`, `get_marketplace_search()`, `get_marketplace_top()`. `metadata.channel` = where the visit came from (`live` = the Live QR, LIVE-QR), `metadata.c` = the post's share tag. |
 | `activity_log` | Active | Who changed what on dealer records (audit trail). |
 | `error_logs` | Active | Errors reported by the app. |
 | `assistant_failures` | Active | Questions the car assistant could not answer. |

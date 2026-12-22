@@ -1,0 +1,89 @@
+/*
+ * LiveQr.jsx: the Live QR on the Live presenter's Cars card (LIVE-QR, owner 2026-12-22), and
+ * its "scan me" scanner pop-up (the owner's pick, design 2 of 5).
+ * Shown by: LivePresenter.jsx, in the card's head (right of the comment line and contact bar),
+ *   only while the seller has the top-bar QR button on (off when a Live starts, LIVE_QR_DEFAULT_ON).
+ * Reads / writes: nothing. The QR is drawn on the phone with the `qrcode` library (the same one
+ *   WindowSticker.jsx uses). The link and the counting rules live in liveQr.js.
+ * The pop-up: red corners pulse around the QR, a red line sweeps over it, "BIP! / BIP BIP!" flashes,
+ *   and a white box with an ink border says "IMBAS SAYA!" (EN: "SCAN ME!"). After about 4 seconds
+ *   (LIVE_QR_SETTLE_MS) it settles still: the corners and the box stay, the line and BIP go.
+ *   It plays again whenever the card is drawn anew (QR switched on, or the seller moves to another
+ *   car: LivePresenter keys the card by car). No motion at all under "reduce motion".
+ * Design rules: white fills, colour on borders only, square corners, no pill, no badge.
+ */
+import React, { useEffect, useState } from 'react';
+import QRCode from 'qrcode';
+import { liveQrUrl, LIVE_QR_SETTLE_MS } from './liveQr';
+
+// The animation lengths are written out from LIVE_QR_SETTLE_MS, so the CSS and the JS agree.
+const SETTLE_S = LIVE_QR_SETTLE_MS / 1000;
+const MOVE_S = SETTLE_S - 0.4; // the line and BIP stop a little before the corners
+
+const CSS = `
+  .lq { position: relative; width: clamp(72px, 21cqw, 150px); aspect-ratio: 1; flex-shrink: 0; }
+  .lq-box { position: absolute; inset: 0; padding: 5px; background: #fff; border: 1px solid #D1D5DB; border-radius: 3px; }
+  .lq-box img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+  /* The scanner: four red corners just outside the QR, pulsing out and back, then still. */
+  .lq-c { position: absolute; width: 26%; height: 26%; border: 0 solid var(--lp-a, #E8341B); pointer-events: none;
+    transform: translate(calc(var(--dx) * 3px), calc(var(--dy) * 3px));
+    animation: lq-pulse .333s ease-in-out 0s ${Math.round(SETTLE_S * 3)} alternate, lq-pop .4s cubic-bezier(.34,1.56,.64,1) 0s 1 both; }
+  .lq-c.lq-tl { left: -4px; top: -4px; border-left-width: 3px; border-top-width: 3px; --dx: -1; --dy: -1; }
+  .lq-c.lq-tr { right: -4px; top: -4px; border-right-width: 3px; border-top-width: 3px; --dx: 1; --dy: -1; }
+  .lq-c.lq-bl { left: -4px; bottom: -4px; border-left-width: 3px; border-bottom-width: 3px; --dx: -1; --dy: 1; }
+  .lq-c.lq-br { right: -4px; bottom: -4px; border-right-width: 3px; border-bottom-width: 3px; --dx: 1; --dy: 1; }
+  @keyframes lq-pulse { from { transform: translate(calc(var(--dx) * 3px), calc(var(--dy) * 3px)); } to { transform: translate(calc(var(--dx) * 7px), calc(var(--dy) * 7px)); } }
+  @keyframes lq-pop { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+  /* The red line sweeping down and up over the code, gone after the settle. */
+  .lq-line { position: absolute; left: -3px; right: -3px; top: 6%; height: 2px; background: var(--lp-a, #E8341B); pointer-events: none; opacity: 0;
+    animation: lq-sweep .625s ease-in-out 0s ${Math.round(MOVE_S / 0.625)} alternate, lq-show ${MOVE_S}s steps(1, end) 0s 1; }
+  @keyframes lq-sweep { from { top: 6%; } to { top: 94%; } }
+  @keyframes lq-show { from { opacity: 1; } to { opacity: 0; } }
+  /* "IMBAS SAYA!": under the QR, right edges lined up, over the photo's top corner. */
+  .lq-say { position: absolute; z-index: 3; right: 0; top: calc(100% + 8px); display: flex; align-items: center; gap: 6px; pointer-events: none;
+    animation: lq-pop .4s cubic-bezier(.34,1.56,.64,1) 0s 1 both; transform-origin: 70% 0; }
+  .lq-say b { display: block; padding: 3px 8px 1px; background: #fff; border: 2px solid #0f1115; border-radius: 3px; color: #0f1115;
+    font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(16px, 4.8cqw, 26px); line-height: 1; letter-spacing: .03em; white-space: nowrap; }
+  .lq-bip { position: relative; display: block; min-width: 3.6em; height: 1.1em; font-family: 'Bebas Neue', sans-serif; font-size: clamp(12px, 3.4cqw, 18px); color: var(--lp-a, #E8341B); letter-spacing: .03em; opacity: 0;
+    animation: lq-show ${MOVE_S}s steps(1, end) 0s 1; }
+  .lq-bip i { position: absolute; right: 0; top: 0; font-style: normal; white-space: nowrap; }
+  .lq-bip i + i { opacity: 0; }
+  .lq-bip i:first-child { animation: lq-blink-a .667s steps(1, end) 0s ${Math.round(MOVE_S / 0.667)}; }
+  .lq-bip i + i { animation: lq-blink-b .667s steps(1, end) 0s ${Math.round(MOVE_S / 0.667)}; }
+  @keyframes lq-blink-a { 0% { opacity: 1; } 50% { opacity: 0; } }
+  @keyframes lq-blink-b { 0% { opacity: 0; } 50% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .lq-c, .lq-say { animation: none; }
+    .lq-line, .lq-bip { display: none; }
+  }
+`;
+
+export default function LiveQr({ slug, scanLabel, alt }) {
+  const url = liveQrUrl(slug);
+  const [img, setImg] = useState(null);
+  useEffect(() => {
+    let on = true;
+    setImg(null);
+    if (!url) return undefined;
+    QRCode.toDataURL(url, { margin: 0, width: 360, errorCorrectionLevel: 'M', color: { dark: '#0f1115', light: '#ffffff' } })
+      .then((d) => { if (on) setImg(d); })
+      .catch(() => { if (on) setImg(null); });
+    return () => { on = false; };
+  }, [url]);
+  if (!url) return null;
+  return (
+    <div className="lq">
+      <style>{CSS}</style>
+      <div className="lq-box">{img && <img src={img} alt={alt} width="360" height="360" />}</div>
+      <span className="lq-c lq-tl" aria-hidden="true" />
+      <span className="lq-c lq-tr" aria-hidden="true" />
+      <span className="lq-c lq-bl" aria-hidden="true" />
+      <span className="lq-c lq-br" aria-hidden="true" />
+      <span className="lq-line" aria-hidden="true" />
+      <div className="lq-say" aria-hidden="true">
+        <span className="lq-bip"><i>BIP!</i><i>BIP BIP!</i></span>
+        <b>{scanLabel}</b>
+      </div>
+    </div>
+  );
+}
