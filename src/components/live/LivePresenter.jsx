@@ -1239,29 +1239,38 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     if (!canSaveLead || !entry?.car) return;
     setLeadAsk({ handle: entry.handle || '', entry });
   };
+  // LIVE-LEADS: ONE way a viewer becomes a lead on Live, used by Premium's Save lead (submitLead) and by
+  // Lite's Live quote (LiteQuoteSheet `onSaveLead`, LITE-QUOTE-LEAD, owner 2026-12-22: "it should save to leads
+  // once it's made"). Ordinary hand-added lead (liveLeadRow, src/utils/liveLeads.js), no database change; RLS lets a
+  // solo salesman add their own leads on Lite and Premium alike. The same viewer again in this Live = ONE lead,
+  // updated with the newer car and figures. `extra` rides along on the saved list (Lite: the quote message, so
+  // the report copies that link instead of making a second quote). Throws on failure; returns the lead id.
+  const saveViewerLead = async (e, extra = {}) => {
+    const row = liveLeadRow(e, { sellerId, dealerId: getDealerIdFromProfile(me), lang });
+    const existing = savedLeads.find((x) => sameViewer(x.handle, e.handle));
+    let id = existing?.id || null;
+    if (id) {
+      const { error } = await supabase.from('leads').update({
+        car_listing_id: row.car_listing_id, new_car_model_id: row.new_car_model_id ?? null,
+        car_rebate: row.car_rebate, notes: row.notes,
+      }).eq('id', id);
+      if (error) throw error;
+    } else {
+      const { data, error } = await supabase.from('leads').insert(row).select('id').single();
+      if (error || !data?.id) throw error || new Error('no_id');
+      id = data.id;
+    }
+    setSavedLeads((l) => upsertSaved(l, { ...e, ...extra, id }));
+    return id;
+  };
   const submitLead = async () => {
     if (!leadAsk || leadSaving) return;
     const handle = viewerHandle(leadAsk.handle);
     if (!handle) return;
     const e = { ...leadAsk.entry, handle };
-    const row = liveLeadRow(e, { sellerId, dealerId: getDealerIdFromProfile(me), lang });
-    const existing = savedLeads.find((x) => sameViewer(x.handle, handle));
     setLeadSaving(true);
     try {
-      let id = existing?.id || null;
-      if (id) {
-        // The same viewer again: ONE lead, with the newer car and figures.
-        const { error } = await supabase.from('leads').update({
-          car_listing_id: row.car_listing_id, new_car_model_id: row.new_car_model_id ?? null,
-          car_rebate: row.car_rebate, notes: row.notes,
-        }).eq('id', id);
-        if (error) throw error;
-      } else {
-        const { data, error } = await supabase.from('leads').insert(row).select('id').single();
-        if (error || !data?.id) throw error || new Error('no_id');
-        id = data.id;
-      }
-      setSavedLeads((l) => upsertSaved(l, { ...e, id }));
+      await saveViewerLead(e);
       setLeadAsk(null);
       toast.success(t.savedToast(handle));
     } catch (err) {
@@ -2971,7 +2980,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       )}
       {liteQuote && !report && (
         <LiteQuoteSheet entry={liteQuote} lang={lang} me={me} allowance={liteAllowance}
-          onUsed={reloadLiteAllowance} onClose={() => setLiteQuote(null)} />
+          onUsed={reloadLiteAllowance} onClose={() => setLiteQuote(null)}
+          onSaveLead={(e, quoteText) => saveViewerLead({ ...e, handle: viewerHandle(e.handle) }, { quoteText })} />
       )}
       {leadAsk && !report && (
         <div className="lp-confirm" role="dialog" aria-modal="true" aria-labelledby="lp-lead-h"
@@ -3337,6 +3347,8 @@ function LiveSavedList({ saved, t, lang, me }) {
   const quote = async (v) => {
     setErr('');
     if (msgs[v.id]?.text) { copyText(v.id, msgs[v.id].text); return; }
+    // LITE-QUOTE-LEAD: saved from a Lite Live quote, so the link already exists. Copy it again.
+    if (v.quoteText) { copyText(v.id, v.quoteText); return; }
     const args = quoteArgsFor(v);
     if (!args) return;
     setBusy(v.id);
@@ -3373,7 +3385,7 @@ function LiveSavedList({ saved, t, lang, me }) {
             <b>{v.handle}</b>
             <span>#{v.n} {carLabel(v.car)} · {v.monthly > 0 ? t.savedLine(fmt(v.monthly), v.years) : t.savedNoLoan}</span>
             <div className="lp-saved-btns">
-              {quoteArgsFor(v) && (
+              {(v.quoteText || quoteArgsFor(v)) && (
                 <button type="button" className="lp-copy" disabled={busy === v.id} onClick={() => quote(v)}>
                   {busy === v.id ? t.savedQuoteBusy : m?.copied ? t.savedQuoteCopied : t.savedQuote}
                 </button>
