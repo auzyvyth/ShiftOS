@@ -39,7 +39,7 @@ tables are drawn in `docs/ARCHITECTURE.md`. Start at `docs/HANDOVER.md` if you a
 
 | Table | Status | What it is for |
 |---|---|---|
-| `profiles` | Active | One row per account (seller, dealer, staff, buyer). Role, plan (`plan`, `plan_expires_at`), page settings, slug. The centre of almost everything. `plan` is the plan CHOSEN: an expired `salesman_full` row is Lite (rule `_salesman_is_premium`, HANDOVER 7a). |
+| `profiles` | Active | One row per account (seller, dealer, staff, buyer). Role, plan (`plan`, `plan_expires_at`), page settings, slug. The centre of almost everything. `plan` is the plan CHOSEN: an expired `salesman_full` row is Lite (rule `_salesman_is_premium`, HANDOVER 7a). `showroom_name` (migration `20261226b`) is the salesman's company or showroom from signup, private: only the seller and the superadmin review card (`get_seller_review_extra()`) read it, never buyers. |
 | `profile_secrets` | Security | Server-only secrets per account (for example a dealer's own bot token). No browser access, ever. |
 | `profile_slug_history` | Active | Old page addresses (`/s/<slug>`) so old links still find the seller after a rename. |
 | `plan_config` | Active | The plans: listing cap, seat cap, label, price. Read by the listing-cap triggers and the lapse sweep. |
@@ -90,6 +90,18 @@ units left) and `ua` (the day she last set it); `_page_site_ok` checks the pair 
 `units_at`. Buyer words: `src/utils/offerUrgency.js`. Gate `DB_OFFER_UNITS` in `src/utils/pageSite.js` is on.
 OFFER-TAGS (migration `20261224c_offer_tags.sql`, applied 21 Dec 2026): an offer row may carry `tag`, one of limited, last, rare,
 demand, yearend (`OFFER_TAGS` in `src/utils/offerUrgency.js`); `_page_site_ok` refuses any other value and `get_deals()` returns `tag`.
+Page look (no table change): `profiles.page_site.heroStart` ('showroom' or 'card') and `style` ('recon') pick the top of a
+seller's page. START-LOOK stamps it once, only when `page_site` is null: since 22 Dec 2026 every new Premium page gets
+`heroStart: 'showroom'` (`startSiteFor`, `src/utils/pageSite.js`; the `create-salesman` edge function writes its own copy).
+
+Brands a seller sells (MULTI-BRAND, migration `20261227a_multi_brand_sellers.sql`, applied 22 Dec 2026
+about 3:06 AM MYT): `profiles.new_car_brands` (text[], at most 4, only price-list brands) is every brand; `profiles.new_car_brand`
+stays the main brand and is always the first of the list (trigger `trg_profile_brands_sync` keeps them in step whoever writes).
+Who uses the list: `get_new_model_advisors(brand, model)` (the "Advisors who sell it" list on `/new-cars/:brand/:model`: every
+seller of the brand, with their card for the model when they have one), `new_car_card_fill` (a model card may be of any listed brand),
+`new_car_add_cards(p_models, p_brand)` (p_brand left out = the main brand) and `_find_me_seller_matches` (Find me alerts). Still on the
+main brand only: `get_advisor_directory()` (the advisor hub pages), the console's seller form, `seedBrandCards`, `startLook`.
+App side: `sellerBrands()` in `src/utils/newCars.js`, `src/hooks/useSellerBrands.js`.
 
 ## 4. Leads, deals and after-sale
 
@@ -137,7 +149,7 @@ demand, yearend (`OFFER_TAGS` in `src/utils/offerUrgency.js`); `_page_site_ok` r
 
 | Table | Status | What it is for |
 |---|---|---|
-| `live_sessions` | Active | Each time a seller goes live with their mini page. |
+| `live_sessions` | Active | Each time a seller goes live with their mini page. Column `full_live` (LITE-FULL-LIVE, `20261227d`): the Lite seller said yes to this month's free full Live on this Live (`claim_full_live()`). `my_plan_allowances()` counts this month's (Malaysia time) rows marked full that are running, ended under 10 minutes ago, or lasted at least `lite_full_live_grace()` (5 min), against `lite_full_live_monthly_limit()` (1). |
 | `seller_live_state` | Active | Who is live right now and with which car (rows come and go; empty when nobody is live). Check it before a migration. |
 | `loan_poster_uses` | Active | Monthly use count of the loan poster per seller. |
 | `agent_handover_photos` | Active | A seller's "happy customer" photos, with the buyer's consent stamp. |
@@ -188,7 +200,7 @@ demand, yearend (`OFFER_TAGS` in `src/utils/offerUrgency.js`); `_page_site_ok` r
 
 | Table | Status | What it is for |
 |---|---|---|
-| `analytics_events` | Active | Page views, taps and funnel events. The biggest table that grows every day. Written only through `api/track.js`. Read for the Console by `get_marketplace_overview()` (Marketplace > Overview, migration `20261225a`), `platform_traffic_by_seller()`, `get_marketplace_search()`, `get_marketplace_top()`. `metadata.channel` = where the visit came from, `metadata.c` = the post's share tag. |
+| `analytics_events` | Active | Page views, taps and funnel events. The biggest table that grows every day. Written only through `api/track.js`. Read for the Console by `get_marketplace_overview()` (Marketplace > Overview, migration `20261225a`), `platform_traffic_by_seller()`, `get_marketplace_search()`, `get_marketplace_top()`. `metadata.channel` = where the visit came from (`live` = the Live QR, LIVE-QR), `metadata.c` = the post's share tag. |
 | `activity_log` | Active | Who changed what on dealer records (audit trail). |
 | `error_logs` | Active | Errors reported by the app. |
 | `assistant_failures` | Active | Questions the car assistant could not answer. |

@@ -69,14 +69,13 @@ export function isIOS() {
   return /iphone|ipad|ipod/i.test(navigator.userAgent);
 }
 
-// The browser built into Instagram / Facebook / TikTok / Messenger / LINE. Web
-// push does not exist inside them (no service worker push on Android webviews,
-// nothing at all on iOS), and ad clicks land exactly there. The UI uses this to
-// say "open it in Chrome / Safari" instead of a button that can never work.
-export function isInAppBrowser() {
-  if (typeof navigator === 'undefined') return false;
-  return /FBAN|FBAV|FB_IAB|Instagram|musical_ly|TikTok|Bytedance|Line\/|Messenger/i.test(navigator.userAgent || '');
-}
+// The browser built into Threads / Instagram / Facebook / TikTok / Messenger /
+// LINE. Web push does not exist inside them (no service worker push on Android
+// webviews, nothing at all on iOS), and ad and post clicks land exactly there.
+// The UI uses this to say "open it in Chrome / Safari" instead of a button that
+// can never work. One shared list in utils/inAppBrowser.js (it was a second,
+// different copy here, and neither knew Threads).
+export { isInAppBrowser } from '../utils/inAppBrowser';
 
 export function isAndroid() {
   if (typeof navigator === 'undefined') return false;
@@ -397,7 +396,18 @@ export function usePushNotifications(userId, client = supabase) {
     }
   }, [subscribed, sync, client]);
 
-  return { supported, configured, permission, subscribed, checked, busy, enable, disable, sendTest };
+  // ALERTS-GATE (2026-12-21): the required alerts screen (LeadAlertsStep) calls this when the
+  // browser's permission changes while the screen is open (a seller who unblocked alerts in site
+  // settings, or tapped Chrome's small bell). Permission already granted needs no tap, so the
+  // silent repair subscribes and saves the device, then the real check reads it back.
+  const recheck = useCallback(async () => {
+    if (!supported) return false;
+    setPermission(Notification.permission);
+    await healPushSubscription(userId, client);
+    return sync();
+  }, [supported, userId, client, sync]);
+
+  return { supported, configured, permission, subscribed, checked, busy, enable, disable, sendTest, recheck };
 }
 
 export default usePushNotifications;

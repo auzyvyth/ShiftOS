@@ -108,6 +108,20 @@ ok(validateText('threads', '   ').errors.includes('empty'), 'empty rejected');
   ok(!buildPost('facebook', carX, u).text.includes('Listed on Drevo by'), 'no credit line when none is given');
   ok(buildPost('tiktok', carX, u, { credit: 'Ali Motors' }).text.includes('on drevo.my'), 'tiktok keeps the site line with a credit');
 }
+// --- a seller posting on their OWN pages (SELLER-SOCIAL): Malay link line, network as src ------
+{
+  const su = carLink('https://drevo.my', defender, 'premiummotors', 'facebook');
+  ok(su === 'https://drevo.my/showroom/land-rover-defender-2023-5676?src=facebook&ref=premiummotors', 'seller link carries the network: ' + su);
+  const fb = buildPost('facebook', defender, su, { lang: 'ms' });
+  ok(fb.text.includes('Gambar dan butiran: ' + su), 'facebook Malay label + link');
+  ok(!fb.text.includes('Listed on Drevo by'), 'no credit on the seller\'s own page');
+  const ig = buildPost('instagram', defender, su, { lang: 'ms' });
+  ok(ig.text.includes('Butiran penuh: cari "2023 Land Rover Defender" di drevo.my'), 'instagram Malay search line');
+  ok(validateText('instagram', ig.text).ok, 'Malay instagram text passes validation');
+  const tt = buildPost('tiktok', defender, su, { lang: 'ms' });
+  ok(tt.fits && validateText('tiktok', tt.text, { title: tt.title }).ok, 'Malay tiktok passes');
+  ok(buildPost('instagram', defender, su).text.includes('Full details + the seller'), 'default stays English');
+}
 ok(!validateText('myspace', 'hi').ok, 'unknown platform rejected');
 
 if (fails.length) {

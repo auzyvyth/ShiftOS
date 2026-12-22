@@ -1,5 +1,5 @@
 import React from "react";
-import { MessageCircle, Users, Camera, Music2, Send, AtSign, Search, Copy, Globe, BookOpen, Sparkles } from "lucide-react";
+import { MessageCircle, Users, Camera, Music2, Send, AtSign, Search, Copy, Globe, BookOpen, Sparkles, QrCode } from "lucide-react";
 import { channelMeta } from "../utils/detectChannel";
 import { premiumDark as PD } from "../theme/tokens";
 import { useTranslation } from 'react-i18next';
@@ -23,6 +23,9 @@ const CHANNEL_ICONS = {
   ai: Sparkles,
   threads: AtSign,
   copy: Copy,
+  // Scanned QR codes: the window sticker and the Live QR (?src=sticker / ?src=live).
+  sticker: QrCode,
+  live: QrCode,
   direct: Globe,
 };
 
