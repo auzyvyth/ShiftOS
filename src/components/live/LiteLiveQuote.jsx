@@ -5,6 +5,10 @@
 //     (LivePresenter leadFromCar -> quoteArgsFor, src/utils/liveLeads.js) with the DB function create_quote,
 //     which counts the month's free quotes (_quote_gate, migration 20261226a, limit lite_quote_limit()).
 //     The message is copied for the seller to paste in the viewer's DM; nothing is sent from here.
+//     LITE-QUOTE-LEAD (owner, 2026-12-22: "it should save to leads once it's made"): once the quote is made, the
+//     viewer is saved to Leads with the car and figures (`onSaveLead` = LivePresenter saveViewerLead, the same save
+//     Premium's Save lead uses). So the viewer's name is now needed. A failed save never loses the quote: the
+//     message is still copied and the sheet says to add the lead by hand.
 //   - LiteQuoteHint: a one-time card after LITE_QUOTE_HINT_MS of Live, pointing at that button.
 //     Seen once per device (LITE_QUOTE_HINT_KEY). The report's "Cuba Sebut Harga Live" card uses the same 5 min.
 // Reads: my_plan_allowances() through usePlanAllowances (passed in as `allowance`, reloaded via onUsed).
@@ -32,20 +36,21 @@ export function markLiteQuoteHintSeen() {
 
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('en-MY');
 
-export function LiteQuoteSheet({ entry, lang, me, allowance, onUsed, onClose }) {
+export function LiteQuoteSheet({ entry, lang, me, allowance, onUsed, onClose, onSaveLead = null }) {
   const { i18n } = useTranslation();
   const tr = (k, o) => i18n.t(`liteTaste.liveQuote.${k}`, { lng: lang, ...o });
   const [handle, setHandle] = useState(entry?.handle || '');
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState(null); // { text, copied }
+  const [msg, setMsg] = useState(null); // { text, copied, lead: 'saved' | 'failed' | null }
   const [err, setErr] = useState('');
   const left = Number(allowance?.quotes_left) || 0;
   const limit = Number(allowance?.quote_limit) || 0;
   const args = quoteArgsFor({ ...entry, handle });
+  const named = handle.trim().replace(/^@+/, '').length > 0; // a lead needs a name
   const usedUp = left <= 0 || err === 'limit';
 
   const make = async () => {
-    if (!args || busy) return;
+    if (!args || busy || !named) return;
     setErr('');
     setBusy(true);
     try {
@@ -60,7 +65,12 @@ export function LiteQuoteSheet({ entry, lang, me, allowance, onUsed, onClose }) 
       const text = quoteMessage({ lang, car: carLabel(entry.car), monthly: fx.monthly, years: args.p_years, url, buyer: handle });
       let copied = false;
       try { await navigator.clipboard.writeText(text); copied = true; } catch { /* show the text to copy by hand */ }
-      setMsg({ text, copied });
+      // The quote exists now: save the viewer to Leads. Its failure is said, never thrown (the quote stands).
+      let lead = null;
+      if (onSaveLead) {
+        try { await onSaveLead({ ...entry, handle }, text); lead = 'saved'; } catch (e) { console.error('liteLiveQuote lead:', e); lead = 'failed'; }
+      }
+      setMsg({ text, copied, lead });
     } catch (e) {
       if (isLiteQuoteLimit(e)) setErr('limit');
       else { console.error('liteLiveQuote:', e); setErr('fail'); }
@@ -78,6 +88,8 @@ export function LiteQuoteSheet({ entry, lang, me, allowance, onUsed, onClose }) 
         {msg ? (
           <>
             <p>{msg.copied ? tr('copied') : tr('manual')}</p>
+            {msg.lead === 'saved' && <p className="lp-lead-tip">{tr('leadSaved', { name: handle.trim() })}</p>}
+            {msg.lead === 'failed' && <p className="lp-lead-tip" style={{ color: '#b91c1c' }}>{tr('leadFailed')}</p>}
             {!msg.copied && <textarea className="lp-lq-text" readOnly value={msg.text} rows={5} onFocus={(e) => e.target.select()} />}
             <div className="lp-confirm-btns">
               <button type="button" className="lp-confirm-keep" onClick={onClose}>{tr('done')}</button>
@@ -102,11 +114,12 @@ export function LiteQuoteSheet({ entry, lang, me, allowance, onUsed, onClose }) 
                 ? tr('what', { car: `#${entry.n} ${carLabel(entry.car)}`, monthly: fmt(entry.monthly), years: entry.years })
                 : tr('noLoan')}
             </p>
+            <p className="lp-lead-tip">{tr('leadNote')}</p>
             <p className="lp-lead-tip">{tr('left', { left, limit })}</p>
             {err === 'fail' && <p className="lp-lead-tip" style={{ color: '#b91c1c' }}>{tr('fail')}</p>}
             <div className="lp-confirm-btns">
               <button type="button" className="lp-confirm-end" onClick={onClose}>{tr('cancel')}</button>
-              <button type="submit" className="lp-confirm-keep" disabled={!args || busy}>{busy ? tr('busy') : tr('make')}</button>
+              <button type="submit" className="lp-confirm-keep" disabled={!args || busy || !named}>{busy ? tr('busy') : tr('make')}</button>
             </div>
           </form>
         )}

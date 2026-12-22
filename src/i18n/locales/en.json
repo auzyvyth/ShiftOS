@@ -8280,7 +8280,7 @@
     },
     "liveQuote": {
       "title": "Send a quote",
-      "who": "Viewer's name (optional)",
+      "who": "Viewer's name",
       "what": "{{car}} · RM {{monthly}}/month, {{years}} years",
       "noLoan": "This car has no monthly figure on screen yet. Pick a deposit and tenure first.",
       "left": "{{left}} of {{limit}} free quotes left this month. Premium has no monthly limit.",
@@ -8295,7 +8295,10 @@
       "fail": "The link could not be made. Try again.",
       "hintTitle": "Try Live Quote",
       "hintBody": "A viewer asking about a car? Send the price and monthly as their own link. The button is at the bottom.",
-      "hintCta": "Try it now"
+      "hintCta": "Try it now",
+      "leadNote": "This viewer is saved to Leads with this car and these figures.",
+      "leadSaved": "{{name}} is saved to Leads.",
+      "leadFailed": "The quote is made, but the lead could not be saved. Please add this viewer in Leads."
     },
     "card": {
       "title": "New for Lite",

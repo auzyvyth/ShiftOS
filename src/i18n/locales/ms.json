@@ -8261,7 +8261,7 @@
     },
     "liveQuote": {
       "title": "Hantar sebut harga",
-      "who": "Nama penonton (pilihan)",
+      "who": "Nama penonton",
       "what": "{{car}} · RM {{monthly}}/bulan, {{years}} tahun",
       "noLoan": "Kereta ini belum ada ansuran bulanan pada skrin. Pilih deposit dan tempoh dahulu.",
       "left": "{{left}} daripada {{limit}} sebut harga percuma bulan ini masih ada. Premium tiada had bulanan.",
@@ -8276,7 +8276,10 @@
       "fail": "Pautan gagal dibuat. Cuba sekali lagi.",
       "hintTitle": "Cuba Sebut Harga Live",
       "hintBody": "Ada penonton bertanya tentang kereta? Hantar harga dan ansuran bulanan sebagai pautan khas untuknya. Butangnya di bawah.",
-      "hintCta": "Cuba sekarang"
+      "hintCta": "Cuba sekarang",
+      "leadNote": "Penonton ini akan disimpan dalam Leads bersama kereta dan angka ini.",
+      "leadSaved": "{{name}} telah disimpan dalam Leads.",
+      "leadFailed": "Sebut harga telah dibuat, tetapi lead gagal disimpan. Sila tambah penonton ini dalam Leads."
     },
     "card": {
       "title": "Baharu untuk Lite",
