@@ -10,8 +10,10 @@ import { useNewCarInfos } from '../../newcar/NewCarListingInfo';
 // CAR-RING (owner, 2026-11-26): the business card's top band. ONE brand's cars (the seller picks it
 // in Settings > Your photo, saved as `hb` on the hero link; none picked = the brand with the most) go
 // round a turntable, THREE on show at a time, the front one named at the top centre.
-// - Only real cut-outs (corners see-through, any of a car's first 4 photos): a photo with a background
-//   turning reads as a broken box.
+// - A real cut-out (corners see-through, any of a car's first 4 photos) is preferred. PHOTO-FRAME (owner,
+//   2026-12-22: "make the frame uniform then, all images same size ... don't add borders, round the corners a
+//   bit"): a car with no cut-out still takes part, with its FIRST photo shown whole in one uniform frame
+//   (FULL_BOX below: 4:3, rounded, no border). Used by this ring AND ShowroomHero.jsx (`box.full`).
 // - Every car is cropped to its own outline (seeThroughBox) and drawn at the SAME AREA (carSize.js; it was
 //   the same width, which made long low cars look small), standing on
 //   the SAME floor line, so the tyres land on one spot whatever empty margin the photo had (owner).
@@ -29,7 +31,15 @@ const SIDE_SCALE = 0.6;  // default side-car size; the page can set `--side` on 
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 export const brandKeyOf = (b) => String(b || '').trim().toLowerCase();
 
-// Every cut-out car the seller has, one per brand + model, newest first: { id, brand, model, url, box }.
+// PHOTO-FRAME: the "box" of a car shown as a whole photo. The frame is always 4:3 and the photo fills it
+// (object-fit: cover), so nothing has to be downloaded or measured first: the answer is known at once.
+// `full: true` is what the ring (below) and ShowroomHero.jsx check to draw the frame instead of a cut-out.
+export const FULL_RATIO = 4 / 3;
+export const FULL_BOX = Object.freeze({ full: true, x: 0, y: 0, w: 1, h: 1, ar: FULL_RATIO });
+
+// Every car the seller has, one per brand + model, newest first: { id, brand, model, url, box, card, price }.
+// Each car's own cut-out when it has one (box = the car's outline), else its first photo (box = FULL_BOX).
+// Feeds: SalesmanProfilePage (Business card ring + Showroom hero) and HeroPhotoCard (Settings preview).
 export function useRingCars(listings) {
   const cands = useMemo(() => {
     const seen = new Set();
@@ -37,25 +47,29 @@ export function useRingCars(listings) {
     for (const c of Array.isArray(listings) ? listings : []) {
       const key = `${c.brand}|${c.model}`.toLowerCase();
       if (seen.has(key)) continue;
-      const urls = (Array.isArray(c.images) ? c.images : []).slice(0, 4).filter(isSeeThroughPhoto);
-      if (!urls.length) continue;
+      const photos = (Array.isArray(c.images) ? c.images : []).filter((u) => typeof u === 'string' && u);
+      if (!photos.length) continue;
       seen.add(key);
-      out.push({ id: c.id, brand: c.brand || '', model: c.model || '', urls, card: !!c.is_model_card, price: Number(c.selling_price) || 0 });
+      // cuts = photos that might be cut-outs (checked below); photo = the fallback shown whole.
+      out.push({ id: c.id, brand: c.brand || '', model: c.model || '', cuts: photos.slice(0, 4).filter(isSeeThroughPhoto), photo: photos[0], card: !!c.is_model_card, price: Number(c.selling_price) || 0 });
     }
     return out.slice(0, MAX_CARS);
   }, [listings]);
-  const key = cands.map((c) => c.urls.join(',')).join('|');
-  // PAGE-FAST: when this device already checked every photo, the answer is there on the first render.
+  const key = cands.map((c) => `${c.photo}>${c.cuts.join(',')}`).join('|');
+  const pick = (c, url, box) => ({ id: c.id, brand: c.brand, model: c.model, url, box, card: c.card, price: c.price });
+  const asPhoto = (c) => pick(c, c.photo, FULL_BOX);
+  // PAGE-FAST: when this device already checked every possible cut-out, the answer is there on the first render.
+  // A car with no possible cut-out needs no check at all (it is a full photo straight away).
   const known = () => {
     const out = [];
     for (const c of cands) {
       let hit = null;
-      for (const u of c.urls) {
+      for (const u of c.cuts) {
         const b = knownSeeThroughBox(u);
-        if (b === undefined) return undefined;
-        if (b) { hit = { id: c.id, brand: c.brand, model: c.model, url: u, box: b, card: c.card, price: c.price }; break; }
+        if (b === undefined) return undefined; // not checked on this device yet: wait for the check below
+        if (b) { hit = pick(c, u, b); break; }
       }
-      if (hit) out.push(hit);
+      out.push(hit || asPhoto(c));
     }
     return out;
   };
@@ -70,20 +84,20 @@ export function useRingCars(listings) {
     if (k !== undefined) { setCars(k); return undefined; }
     (async () => {
       const found = await Promise.all(cands.map(async (c) => {
-        for (const u of c.urls) {
+        for (const u of c.cuts) {
           const box = await seeThroughBox(u);
-          if (box) return { id: c.id, brand: c.brand, model: c.model, url: u, box, card: c.card, price: c.price };
+          if (box) return pick(c, u, box);
         }
-        return null;
+        return asPhoto(c);
       }));
-      if (!off) setCars(found.filter(Boolean));
+      if (!off) setCars(found);
     })();
     return () => { off = true; };
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   return nowKnown; // null while checking
 }
 
-// Brands that have cut-out cars, most cars first: [{ brand, key, count }].
+// Brands the seller has cars of (cut-out or photo), most cars first: [{ brand, key, count }].
 export function ringBrands(cars) {
   const m = new Map();
   for (const c of cars || []) {
@@ -120,6 +134,9 @@ const CSS = `
 .cring-car { position: absolute; left: 50%; bottom: var(--under, 26px); width: calc(var(--car-w) * var(--k, 1)); padding: 0; border: 0; background: none; cursor: pointer; transform-origin: 50% 100%; will-change: transform, opacity; -webkit-tap-highlight-color: transparent; filter: brightness(var(--lit, 1)); }
 .cring-crop { position: relative; display: block; width: 100%; overflow: hidden; }
 .cring-crop img { position: absolute; max-width: none; pointer-events: none; }
+/* PHOTO-FRAME: a car with no cut-out is its whole photo in the same 4:3 frame for every car: rounded, no border. */
+.cring-crop.is-photo { border-radius: 12px; }
+.cring-crop.is-photo img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
 /* One contact shadow under every car, at the shared floor line: the tyres land on it. */
 .cring-shadow { position: absolute; left: 6%; right: 6%; bottom: -7px; height: 14px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.65), rgba(0,0,0,0)); }
 /* PAGE-BANNER (owner, 2026-11-27: "like this" Bezza banner): round arrows on both sides, dots, then one
@@ -271,13 +288,24 @@ export default function CarRing({ cars, small = false }) {
         return (
           <button key={c.id} type="button" ref={(el) => { itemRefs.current[i] = el; }} className="cring-car"
             onClick={() => bring(i)} aria-label={`${c.brand} ${c.model}`} tabIndex={i === front ? 0 : -1} style={{ '--k': carK(b).toFixed(4) }}>
-            <span className="cring-shadow" aria-hidden="true" />
-            {/* The crop: a box the shape of the car itself; the photo inside is moved and sized so
-                only the car shows. Its bottom edge IS the tyres, on the shared floor line. */}
-            <span className="cring-crop" style={{ aspectRatio: `${(b.w * b.ar).toFixed(4)} / ${b.h.toFixed(4)}` }}>
-              <img src={cdnImg(c.url, 720, 82)} alt="" draggable={false} decoding="async"
-                style={{ width: `${(100 / b.w).toFixed(3)}%`, height: `${(100 / b.h).toFixed(3)}%`, left: `${(-b.x / b.w * 100).toFixed(3)}%`, top: `${(-b.y / b.h * 100).toFixed(3)}%` }} />
-            </span>
+            {b.full
+              ? (
+                // PHOTO-FRAME: the whole photo in the uniform frame (FULL_BOX), no contact shadow.
+                <span className="cring-crop is-photo" style={{ aspectRatio: `${FULL_RATIO}` }}>
+                  <img src={cdnImg(c.url, 720, 82)} alt="" draggable={false} decoding="async" />
+                </span>
+              )
+              : (
+                <>
+                  <span className="cring-shadow" aria-hidden="true" />
+                  {/* The crop: a box the shape of the car itself; the photo inside is moved and sized so
+                      only the car shows. Its bottom edge IS the tyres, on the shared floor line. */}
+                  <span className="cring-crop" style={{ aspectRatio: `${(b.w * b.ar).toFixed(4)} / ${b.h.toFixed(4)}` }}>
+                    <img src={cdnImg(c.url, 720, 82)} alt="" draggable={false} decoding="async"
+                      style={{ width: `${(100 / b.w).toFixed(3)}%`, height: `${(100 / b.h).toFixed(3)}%`, left: `${(-b.x / b.w * 100).toFixed(3)}%`, top: `${(-b.y / b.h * 100).toFixed(3)}%` }} />
+                  </span>
+                </>
+              )}
           </button>
         );
       })}

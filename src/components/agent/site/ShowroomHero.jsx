@@ -13,8 +13,11 @@ import { LOGOS } from '../../../config/brandLogos';
 // A dark band: the seller's chips, the model's name huge, ONE cut-out car on a floor, price + three facts.
 // Every word is a fact we hold (profile row, the model's spec sheet, measured reply time, review rows):
 // nothing is typed in here, and a block with no data behind it is not drawn (no reviews = no stars).
-// The cars are the seller's own cut-outs for one brand (useRingCars / ringCarsFor, the same list the
+// The cars are the seller's own cars for one brand (useRingCars / ringCarsFor in CarRing.jsx, the same list the
 // business card's ring uses), so the arrows page through the models they actually sell.
+// PHOTO-FRAME (owner, 2026-12-22): a car with no cut-out comes with `box.full` (CarRing.jsx FULL_BOX) and is drawn
+// as its whole photo in ONE uniform frame: 80% of the stage width, 4:3, corners rounded 14px, no border, no
+// reflection, no shadow (.sr-car--photo / .sr-photo below). A cut-out car is drawn exactly as before.
 // MATTE-GLOSS (owner, 2026-12-13): the stats sit in one strip under the name, so each fact shows ONCE in the hero
 // (the old trust bar below repeated reply time + cars sold, and the Verified tile repeated the badge).
 
@@ -138,6 +141,14 @@ const CSS = `
   width: min(calc(var(--k, 1) * min(100cqw, 100cqh * 2.136)), calc(100cqh * var(--ar, 2))); }
 .sr-car img, .sr-refl img { width: 100%; height: 100%; display: block; object-fit: contain; object-position: 50% 100%; }
 .sr-car svg, .sr-car img { filter: drop-shadow(0 18px 18px rgba(0,0,0,.55)); }
+/* PHOTO-FRAME: a whole photo (not a cut-out) in one frame, the same size for every car. The box gives up
+   container-type: size (its height comes from the photo; size containment would make it 0 tall). */
+.sr-car.sr-car--photo { height: auto; container-type: normal; align-items: center; }
+.sr-photo { display: block; flex: none; width: 80%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; }
+.sr-car .sr-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; filter: none; }
+/* Phone + tablet: when the list mixes photos and cut-outs, a cut-out's box is as tall as the photo frame (80% of the
+   stage width x 3/4 = 60cqw of .sr-in), so the bar and price below do not jump between cars (STATIC SLOTS). */
+@media (max-width: 1023.98px) { .sr-stage--photo .sr-car:not(.sr-car--photo), .sr-stage--photo .sr-refl { height: 60cqw; } }
 /* The floor reflection: the same cut-out flipped under the tyres, fading out within a third of its height. */
 .sr-refl { z-index: 1; pointer-events: none; transform: translateY(100%) scaleY(-1); opacity: .26; animation: sr-fade .5s ease both;
   -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,0) 30%); mask-image: linear-gradient(to top, #000 0%, rgba(0,0,0,0) 30%); }
@@ -230,6 +241,14 @@ const CSS = `
      and 16% in from the left so the engine chip under the name keeps its corner. */
   .sr-car, .sr-refl { position: absolute; top: 78px; bottom: 132px; left: 16%; right: 0; height: auto; margin: 0; }
   .sr-floor { position: absolute; bottom: 121px; left: 28%; right: 8%; margin: 0; }
+  /* PHOTO-FRAME on desktop: a whole photo cannot sit over the big name the way a cut-out does (it would hide it), so
+     when the list has any photo car the stage grows and the frame sits UNDER the name, over the bar + price row.
+     Frame = 80% of the stage width, at most 520px wide, 4:3. --ph-w is measured in .sr-in's container units (the
+     stage's own width is 100cqw - the left column - the gap). The stage height stays the same for every car
+     (STATIC SLOTS): 214px title area + the frame + 132px foot. */
+  .sr-stage.sr-stage--photo { --ph-w: min((100cqw - clamp(380px, 34vw, 500px) - 32px) * .8, 520px); height: calc(var(--ph-w) * 3 / 4 + 214px + 132px); }
+  .sr-car.sr-car--photo { top: 214px; left: 0; right: 0; bottom: 132px; align-items: center; }
+  .sr-car--photo .sr-photo { width: var(--ph-w); }
   .sr-seg { position: absolute; left: 0; right: 0; bottom: 96px; margin: 0; }
   .sr-price { position: absolute; left: 0; bottom: 6px; margin: 0; max-width: none; }
   .sr-price small { font-size: 19px; } .sr-price b { font-size: clamp(40px, 3.4vw, 52px); }
@@ -290,7 +309,10 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
   const carAr = car?.box ? (car.box.w * car.box.ar) / Math.max(0.0001, car.box.h) : 2;
   const carVars = { '--ar': carAr.toFixed(4), '--k': carSizeK(carAr).toFixed(4) };
   // The car art, drawn twice: the car, and its reflection on the floor (hidden from screen readers).
-  const art = (c, shown) => (c.box
+  const art = (c, shown) => (c.box?.full
+    // PHOTO-FRAME: the whole photo in the uniform frame (only ever drawn once: a photo gets no reflection).
+    ? <span className="sr-photo"><img src={cdnImg(c.url, 960, 82)} alt={shown ? `${c.brand} ${c.model}` : ''} /></span>
+    : c.box
     ? (
       <svg viewBox={`${c.box.x * c.box.ar} ${c.box.y} ${c.box.w * c.box.ar} ${c.box.h}`} preserveAspectRatio="xMidYMax meet" {...(shown ? { role: 'img', 'aria-label': `${c.brand} ${c.model}` } : { 'aria-hidden': 'true' })}>
         <image href={cdnImg(c.url, 960, 82)} x="0" y="0" width={c.box.ar} height="1" preserveAspectRatio="none" />
@@ -336,7 +358,7 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
           </div>
         </div>
         {car && (
-          <div className="sr-stage keep-alpha">
+          <div className={`sr-stage keep-alpha${list.some((c) => c.box?.full) ? ' sr-stage--photo' : ''}`}>
             <div className="sr-glow" aria-hidden="true" />
             <div className="sr-title" key={`t${car.id}`}>
               <span className={logoFor(car.brand) ? 'has-logo' : undefined}>
@@ -350,8 +372,8 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
             <div className="sr-floor" aria-hidden="true" />
             {/* The photo is cropped to the car's own outline (the same box the Car ring uses), so the box's front edge and
                 tyre line ARE the car's: the insets put them exactly where the design wants them. */}
-            <div className="sr-refl" key={`r${car.id}`} style={carVars}>{art(car, false)}</div>
-            <div className="sr-car" key={car.id} style={carVars}>{art(car, true)}</div>
+            {!car.box?.full && <div className="sr-refl" key={`r${car.id}`} style={carVars}>{art(car, false)}</div>}
+            <div className={`sr-car${car.box?.full ? ' sr-car--photo' : ''}`} key={car.id} style={carVars}>{art(car, true)}</div>
             {n > 1 && (
               <>
                 <div className="sr-seg">{list.map((c, i) => <button key={c.id} type="button" aria-label={`${c.brand} ${c.model}`} aria-current={i === at} onClick={() => setIdx(i)} />)}</div>
