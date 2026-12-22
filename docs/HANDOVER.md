@@ -212,7 +212,7 @@ dealer-linked salesmen are not on these plans.
 | Loan posters | monthly quota | more | `loan_poster_quota()`, `claim_loan_poster()` (both use `salesman_has_full_page`) |
 | Brokers (sell a dealer's stock) | no | yes | `_broker_ok()` |
 
-The allowance numbers live in the database only (`lite_quote_monthly_limit()`, `find_me_premium_head_start()`, and for the full Live `lite_full_live_monthly_limit()` = 1 and `lite_full_live_grace()` = 3 minutes, migration `20261227b_lite_full_live.sql`, NOT applied yet); the app
+The allowance numbers live in the database only (`lite_quote_monthly_limit()`, `find_me_premium_head_start()`, and for the full Live `lite_full_live_monthly_limit()` = 1 and `lite_full_live_grace()` = 3 minutes, migration `20261227b_lite_full_live.sql`, applied 22 Dec 2026); the app
 reads them through `my_plan_allowances()` (`src/hooks/usePlanAllowances.js`). To change one, change that function. Screens:
 `src/components/premium/LiteAllowanceNote.jsx` (the "N of 3 left" line), `src/pages/salesmanLite/LiteQuoteSheet.jsx` (the
 Quote tab in a sheet), the Live report card in `LivePresenter.jsx` (`LITE_QUOTE_INTRO_MS`), the Live quote button + 5 minute hint in `src/components/live/LiteLiveQuote.jsx` (`LITE_QUOTE_HINT_MS`, device key `xd_live_quote_hint_seen`), the one-time dashboard card `src/pages/salesmanLite/LiteTasteCard.jsx` (`profiles.starter_tasks.lite_taste_seen`), the "Premium sellers answer

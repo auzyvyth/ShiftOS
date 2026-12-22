@@ -1,5 +1,7 @@
 -- 20261227b_lite_full_live.sql  (LITE-FULL-LIVE, owner 2026-12-22: picked "Full Live presenter" for Lite)
--- NOT APPLIED. Runs only in the 00:00-09:00 MYT window, on the owner's word (staging shares the live DB).
+-- APPLIED 2026-12-22 about 3:35 PM MYT on the owner's word ("Run now"), outside the window; one other seller was live
+-- (a read function only, nothing they use changed). Checked after: anon cannot run my_plan_allowances, a Lite
+-- account gets the five new keys, the security advisor shows only the usual notice for this function.
 --
 -- What it does
 --   A Lite salesman gets ONE "full Live" a calendar month (Malaysia time): on that Live the presenter also has
@@ -31,7 +33,7 @@
 --   src/pages/SalesmanProfilePage.jsx (the seller-only line beside the Live button),
 --   live_sessions + set_live_listing (unchanged; they define what one Live is).
 --
--- Before this runs the app shows nothing new: full_live_now is missing, so the Lite presenter stays basic.
+-- Before this ran the app showed nothing new: full_live_now was missing, so the Lite presenter stayed basic.
 
 begin;
 
