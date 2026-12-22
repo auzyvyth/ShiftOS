@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Clock, Calendar, ChevronRight, CheckCircle } from 'lucide-react';
 import MarketplaceHeader from '../../components/MarketplaceHeader';
 import MarketplaceFooter from '../../components/MarketplaceFooter';
+import ArticleSources from '../../components/articles/ArticleSources';
 
 const ARTICLE = {
   slug: 'akta-sewa-beli-2026-eir-pinjaman-kereta',
@@ -11,7 +12,7 @@ const ARTICLE = {
   description:
     'Akta Sewa Beli (Pindaan) 2026 berkuat kuasa 1 Jun 2026. Kadar rata dan Rule of 78 dimansuhkan, diganti EIR atas baki berkurangan. Panduan mudah untuk pembeli kereta: contoh kiraan, selesai loan awal, perjanjian lama, dan apa perlu disemak dalam sebut harga.',
   datePublished: '2026-10-03',
-  dateModified: '2026-10-03',
+  dateModified: '2026-12-22',
   readMins: 8,
 };
 
@@ -67,6 +68,12 @@ const P = { color: '#4b5563', lineHeight: 1.75, marginBottom: 12, fontSize: 16 }
 const H2 = { fontSize: 20, fontWeight: 700, color: '#111827', marginBottom: 12 };
 const CELL = { padding: '9px 8px', borderBottom: '1px solid #f3f4f6', textAlign: 'right', color: '#111827' };
 const CELL_L = { ...CELL, textAlign: 'left', color: '#374151', paddingLeft: 0 };
+
+// Official pages behind the facts above. Rendered by ArticleSources (see that file for the rules).
+const SOURCES = [
+  { org: 'Bank Negara Malaysia', title: 'Lima perkara utama Akta Sewa Beli (Pindaan) 2026', url: 'https://www.bnm.gov.my/bm/berita/panduan-pengguna-lima-sorotan-utama-akta-sewa-beli-pindaan-2026/' },
+  { org: 'Bank Negara Malaysia', title: 'Panduan pengguna: EIR dan kaedah baki berkurangan (PDF)', url: 'https://www.bnm.gov.my/media/pcamr0bu/hp-consumer-guide_bm_2026.pdf' },
+];
 
 export default function AktaSewaBeli2026Article() {
   return (
@@ -130,6 +137,7 @@ export default function AktaSewaBeli2026Article() {
 
             <section>
               <p style={P}>
+                <strong style={{ color: '#111827' }}>Jawapan ringkas:</strong>{' '}
                 <strong style={{ color: '#111827' }}>Mulai 1 Jun 2026, cara faedah pinjaman kereta dikira di Malaysia sudah berubah bagi perjanjian baharu (dengan tempoh peralihan untuk bank sehingga 31 Mac 2027).</strong> Akta Sewa Beli (Pindaan) 2026 memansuhkan kadar rata (flat rate) dan kaedah Rule of 78. Sebagai ganti, faedah dikira atas baki pinjaman yang masih tertunggak (kaedah baki berkurangan) dan kos pinjaman dinyatakan sebagai EIR, iaitu kadar faedah efektif.
               </p>
               <p style={P}>
@@ -307,6 +315,8 @@ export default function AktaSewaBeli2026Article() {
                 ))}
               </div>
             </section>
+
+            <ArticleSources note='Fakta dalam artikel ini boleh disemak pada laman berikut.' items={SOURCES} />
 
             <section>
               <h2 style={{ ...H2, marginBottom: 20 }}>Baca Seterusnya</h2>

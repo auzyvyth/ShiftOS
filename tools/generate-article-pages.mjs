@@ -81,6 +81,12 @@ const KIT_STANDINS = {
       h("tbody", null, rows.map((r) => h("tr", null, r.map((c) => h("td", null, c)))))),
   Checklist: ({ title, items = [] }) => h("div", null, h("h3", null, title), h("ol", null, items.map((t) => h("li", null, t)))),
   Faq: ({ items = [] }) => h("div", null, items.map((f) => h("div", null, h("h3", null, f.q), h("p", null, f.a)))),
+  // Not a kit block: src/components/articles/ArticleSources.jsx, the "Sumber" list at the end
+  // of an article. Same words as the component, so the source links reach crawlers.
+  ArticleSources: ({ title = "Sumber", note, items = [] }) => (items.length
+    ? h("section", null, h("h2", null, title), note ? h("p", null, note) : null,
+      h("ul", null, items.map((s) => h("li", null, `${s.org}: `, h("a", { href: s.url }, s.title)))))
+    : ""),
 };
 
 async function renderArticle(file) {

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Clock, Calendar, ChevronRight, CheckCircle } from 'lucide-react';
 import MarketplaceHeader from '../../components/MarketplaceHeader';
 import MarketplaceFooter from '../../components/MarketplaceFooter';
+import ArticleSources from '../../components/articles/ArticleSources';
 
 // Every price below is either an official launch price (sourced) or an asking
 // price on Drevo on the snapshot date. Nothing here promises a price, loan
@@ -14,7 +15,7 @@ const ARTICLE = {
   description:
     'Berapa harga Harrier recon 2.0 sekarang, beza gred S, G dan Z, harga Harrier 2.5 Hybrid rasmi UMW Toyota, dan apa perlu disemak sebelum bayar deposit.',
   datePublished: '2026-10-13',
-  dateModified: '2026-10-13',
+  dateModified: '2026-12-22',
   readMins: 6,
 };
 
@@ -77,6 +78,13 @@ const TD = { padding: '10px 8px 10px 0', borderBottom: '1px solid #f3f4f6', colo
 
 const SNAPSHOT = [
   { year: '2025', grade: '2.0 G', price: 'RM182,000 – RM185,000', km: '2,570 – 15,624 km', n: 9 },
+];
+
+// Official pages behind the facts above. Rendered by ArticleSources (see that file for the rules).
+const SOURCES = [
+  { org: 'Toyota Malaysia (UMW Toyota)', title: 'Laman rasmi Toyota Harrier Hybrid Electric', url: 'https://www.toyota.com.my/en/models/harrier-hybrid-electric.html' },
+  { org: 'Toyota Malaysia (UMW Toyota)', title: 'Senarai harga rasmi Toyota', url: 'https://www.toyota.com.my/en/price-and-model-tools/price-list.html' },
+  { org: 'Bank Negara Malaysia', title: 'Lima perkara utama Akta Sewa Beli (Pindaan) 2026', url: 'https://www.bnm.gov.my/bm/berita/panduan-pengguna-lima-sorotan-utama-akta-sewa-beli-pindaan-2026/' },
 ];
 
 export default function HargaHarrierReconArticle() {
@@ -247,6 +255,8 @@ export default function HargaHarrierReconArticle() {
                 ))}
               </div>
             </section>
+
+            <ArticleSources note='Fakta dalam artikel ini boleh disemak pada laman berikut.' items={SOURCES} />
 
             <section>
               <h2 style={{ fontSize: 20, fontWeight: 700, color: '#111827', marginBottom: 20 }}>Baca Seterusnya</h2>

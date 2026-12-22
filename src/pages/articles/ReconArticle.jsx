@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArticlePage, Section, Terms, CompareTable, Checklist, Faq } from '../../components/articles/ArticleKit';
 import ArticleCarsCalc from '../../components/articles/ArticleCarsCalc';
 import { SITE_URL } from '../../config/site';
+import ArticleSources from '../../components/articles/ArticleSources';
 
 const ARTICLE = {
   slug: 'beza-kereta-recon-dan-terpakai',
@@ -10,7 +11,7 @@ const ARTICLE = {
   description:
     'Apa beza kereta recon dan kereta terpakai di Malaysia? Panduan lengkap tentang kelebihan, kelemahan, kos tersembunyi, dan mana yang lebih berbaloi untuk pembeli Malaysia 2026.',
   datePublished: '2026-06-13',
-  dateModified: '2026-12-04',
+  dateModified: '2026-12-22',
   readMins: 8,
   eyebrow: 'Panduan Beli Kereta',
   crumb: 'Recon vs terpakai',
@@ -142,6 +143,12 @@ const READ_MORE = [
   { to: '/articles/cara-pindah-milik-kereta-mysikap', cat: 'Pindah Milik', title: 'Cara Pindah Milik Kereta Online Guna MySikap 2026' },
 ];
 
+// Official pages behind the facts above. Rendered by ArticleSources (see that file for the rules).
+const SOURCES = [
+  { org: 'PUSPAKOM', title: 'Jenis dan yuran pemeriksaan kenderaan', url: 'https://www.puspakom.com.my/inspection-types-fees/' },
+  { org: 'Jabatan Pengangkutan Jalan (JPJ)', title: 'Panduan pindah milik kenderaan secara sukarela (dalam bahasa Inggeris)', url: 'https://www.jpj.gov.my/en/guide-to-voluntary-transfer-of-ownership/' },
+];
+
 export default function ReconArticle() {
   return (
     <ArticlePage
@@ -223,6 +230,8 @@ export default function ReconArticle() {
       <Section id="faq" title="Soalan Lazim (FAQ)">
         <Faq items={FAQS} />
       </Section>
+
+      <ArticleSources note='Fakta dalam artikel ini boleh disemak pada laman berikut.' items={SOURCES} />
 
       <Section id="seterusnya" title="Baca Seterusnya">
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 14 }}>

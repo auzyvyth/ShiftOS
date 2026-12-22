@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Clock, Calendar, ChevronRight, CheckCircle, AlertCircle, Info } from 'lucide-react';
 import MarketplaceHeader from '../../components/MarketplaceHeader';
 import MarketplaceFooter from '../../components/MarketplaceFooter';
+import ArticleSources from '../../components/articles/ArticleSources';
 
 const ARTICLE = {
   slug: 'apa-itu-puspakom-b5-b7',
@@ -11,7 +12,7 @@ const ARTICLE = {
   description:
     'B5 untuk tukar nama kereta (RM30, laporan sah 120 hari). B7 untuk loan kereta terpakai (RM60, bank yang minta). Apa yang diperiksa, kos sebenar dan bila perlu buat kedua-duanya.',
   datePublished: '2026-06-13',
-  dateModified: '2026-10-30',
+  dateModified: '2026-12-22',
   readMins: 5,
 };
 
@@ -66,6 +67,12 @@ const jsonLd = {
     },
   ],
 };
+
+// Official pages behind the facts above. Rendered by ArticleSources (see that file for the rules).
+const SOURCES = [
+  { org: 'PUSPAKOM', title: 'Jenis dan yuran pemeriksaan kenderaan', url: 'https://www.puspakom.com.my/inspection-types-fees/' },
+  { org: 'Jabatan Pengangkutan Jalan (JPJ)', title: 'Panduan pindah milik kenderaan secara sukarela (dalam bahasa Inggeris)', url: 'https://www.jpj.gov.my/en/guide-to-voluntary-transfer-of-ownership/' },
+];
 
 export default function PuspakomB5B7Article() {
   return (
@@ -310,6 +317,8 @@ export default function PuspakomB5B7Article() {
             </section>
 
             {/* Read more */}
+            <ArticleSources note='Fakta dalam artikel ini boleh disemak pada laman berikut.' items={SOURCES} />
+
             <section>
               <h2 style={{ fontSize: 20, fontWeight: 700, color: '#111827', marginBottom: 20 }}>Baca Seterusnya</h2>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 14 }}>

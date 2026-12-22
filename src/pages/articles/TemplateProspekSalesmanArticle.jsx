@@ -7,6 +7,7 @@ import MarketplaceFooter from '../../components/MarketplaceFooter';
 import { SITE_URL } from '../../config/site';
 import { supabase } from '../../supabaseClient';
 import { trackEvent } from '../../utils/analytics';
+import ArticleSources from '../../components/articles/ArticleSources';
 
 // Search gap (2026-10-28): "template prospek salesman kereta" / "rekod prospek
 // pelanggan" returned only generic foreign trackers. The columns and stages
@@ -22,7 +23,7 @@ const ARTICLE = {
   description:
     'Template Excel percuma untuk rekod prospek dan lead pelanggan kereta: lajur yang perlu ada, stage dari Baru hingga Menang, follow up yang jadi merah bila sampai masa, contoh mesej WhatsApp, dan cara simpan data pelanggan ikut PDPA.',
   datePublished: '2026-10-28',
-  dateModified: '2026-12-09',
+  dateModified: '2026-12-22',
   readMins: 8,
 };
 
@@ -154,6 +155,11 @@ function TemplateDownload() {
     </div>
   );
 }
+
+// Official pages behind the facts above. Rendered by ArticleSources (see that file for the rules).
+const SOURCES = [
+  { org: 'Jabatan Perlindungan Data Peribadi', title: 'Akta Perlindungan Data Peribadi 2010 (Akta 709)', url: 'https://www.pdp.gov.my/en/akta/pdp-act-2010-en/' },
+];
 
 export default function TemplateProspekSalesmanArticle() {
   return (
@@ -324,6 +330,8 @@ export default function TemplateProspekSalesmanArticle() {
                 ))}
               </div>
             </section>
+
+            <ArticleSources note='Fakta dalam artikel ini boleh disemak pada laman berikut.' items={SOURCES} />
 
             <div style={{ background: 'rgba(220,38,38,0.05)', border: '1px solid rgba(220,38,38,0.15)', borderRadius: 14, padding: 28, textAlign: 'center' }}>
               <p style={{ fontWeight: 700, fontSize: 18, color: '#111827', marginBottom: 8 }}>Lead Masuk Sendiri, Tak Perlu Taip</p>
