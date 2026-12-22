@@ -2058,8 +2058,10 @@ catalogue, and the full page (banner, bio, social links, job title, specialisati
 - **A taste of Premium on Lite (LITE-TASTE, owner 2026-12-21, migration `20261226a`, applied 21 Dec 2026).** Lite salesmen get
   `lite_quote_monthly_limit()` (3) quotes a calendar month, server-enforced in `create_quote` / `create_quote_custom`
   (`_quote_gate`, error `lite_quote_limit`), and answer a Find me request only after `find_me_premium_head_start()` (60 min;
-  `find_me_reply`, error `premium_first`). Live Quote is introduced to Lite only on the Live report of a Live longer than
-  10 minutes (owner), never on the stage. The numbers live ONLY in those two functions; the app reads `my_plan_allowances()`.
+  `find_me_reply`, error `premium_first`). In the Lite Live presenter a Receipt button is ALWAYS on the Cars screen's bottom bar
+  (owner, 2026-12-22: "make the button visible, always"; `LiteLiveQuote.jsx`), with a one-time hint after 5 minutes of Live
+  and the report card after a Live longer than 5 minutes (`LITE_QUOTE_HINT_MS`, the one number; it was 10 on 21 Dec).
+  The Lite dashboard shows a one-time "Baharu untuk Lite" card (`LiteTasteCard.jsx`, `starter_tasks.lite_taste_seen`). The numbers live ONLY in those two functions; the app reads `my_plan_allowances()`.
   Every gate, Lite vs Premium, is listed in `docs/HANDOVER.md` 7a. The Premium rule is `_salesman_is_premium(id)`:
   an expired `salesman_full` row is Lite, and rows are never rewritten on lapse.
 - New-car cards work the same on Lite: one `CarForm` (Used / Recon / New), no plan check in

@@ -8,7 +8,7 @@
  */
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Contact, Eye, EyeOff, Expand, Info, LayoutTemplate, List, Lock, Maximize2, Search, Pencil, Shrink, SlidersHorizontal, UserPlus, X } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Contact, Eye, EyeOff, Expand, Info, LayoutTemplate, List, Lock, Maximize2, Search, Pencil, Receipt, Shrink, SlidersHorizontal, UserPlus, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { supabase, SUPABASE_URL, SUPABASE_ANON_KEY } from '../../supabaseClient';
@@ -46,6 +46,7 @@ import { leadPathFor } from '../../utils/enquiryLink';
 import { isPremiumSalesman } from '../../utils/salesmanPlan';
 // LITE-TASTE (owner 2026-12-21): Live Quote is introduced to Lite only after a Live of more than 10 minutes.
 import { usePlanAllowances } from '../../hooks/usePlanAllowances';
+import { LiteQuoteSheet, LiteQuoteHint, LITE_QUOTE_HINT_MS, liteQuoteHintSeen, markLiteQuoteHintSeen } from './LiteLiveQuote';
 import { liveLeadRow, upsertSaved, sameViewer, quoteArgsFor } from '../../utils/liveLeads';
 import { quoteFigures, quoteMessage, saveQuoteToken } from '../../utils/quoteMaths';
 
@@ -500,6 +501,15 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   const { profile: me } = useProfile();
   const canSaveLead = !basic && !embedded && !!sellerId && me?.id === sellerId && isPremiumSalesman(me);
   const [savedLeads, setSavedLeads] = useState([]);
+  // LITE-TASTE (owner, 2026-12-22: "make the button visible, always"): the Lite seller on their own page
+  // has a Receipt button in the bottom nav on the Cars screen that sends a quote for the car on screen
+  // (LiteLiveQuote.jsx). It counts against the month's free quotes (my_plan_allowances, create_quote).
+  // A one-time hint points at it after LITE_QUOTE_HINT_MS (5 min) of Live. Premium uses Save lead instead.
+  const liteMine = basic && !embedded && !!sellerId && me?.id === sellerId && !isPremiumSalesman(me);
+  const { allowance: liteAllowance, reload: reloadLiteAllowance } = usePlanAllowances(liteMine);
+  const canLiteQuote = liteMine && liteAllowance?.quote_limit != null;
+  const [liteQuote, setLiteQuote] = useState(null); // null | entry from leadFromCar()
+  const [liteHint, setLiteHint] = useState(false);
   const [leadAsk, setLeadAsk] = useState(null); // null | { handle, entry }
   const [leadSaving, setLeadSaving] = useState(false);
   const pickBudgetVariant = (n, variantId) => setBudgetPick((p) => ({ ...p, [n]: variantId }));
@@ -565,6 +575,13 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   const t = LIVE_COPY[lang];
   const toggleLang = () => setLang((l) => { const next = l === 'ms' ? 'en' : 'ms'; if (!embedded) saveLiveLang(next); return next; });
   const startedAt = useRef(new Date());
+  // LITE-TASTE: the hint shows once per device, LITE_QUOTE_HINT_MS after the Live opened.
+  useEffect(() => {
+    if (!canLiteQuote || liteQuoteHintSeen()) return undefined;
+    const wait = Math.max(0, LITE_QUOTE_HINT_MS - (Date.now() - startedAt.current.getTime()));
+    const id = setTimeout(() => setLiteHint(true), wait);
+    return () => clearTimeout(id);
+  }, [canLiteQuote]);
   const touchX = useRef(null);
   const fitRef = useRef(null);
 
@@ -889,7 +906,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         listings, startedAt: startedAt.current, endedAt,
       }),
       eventsFailed: !!ev.error,
-      liveMs: endedAt - startedAt.current, // LITE-TASTE: the Live Quote intro needs "more than 10 minutes"
+      liveMs: endedAt - startedAt.current, // LITE-TASTE: the Live Quote intro needs LITE_QUOTE_INTRO_MS (5 min)
       focus,
       focusStep: focus ? focusNextStep({ postersThisMonth: pq && !pq.error && pq.data ? Number(pq.data.used) : null, canPoster: !!panelPath }) : null,
     });
@@ -1205,6 +1222,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     monthly: canLoan ? answer : 0, deposit: picked.down, years: pickYears, rate, basis,
     rebate, insurance: insAmt, pay: payMode ? amount : 0, commit, at: new Date().toISOString(),
   });
+  const closeLiteHint = () => { markLiteQuoteHintSeen(); setLiteHint(false); };
+  const openLiteQuote = () => { closeLiteHint(); setLiteQuote(leadFromCar()); };
   const leadFromReveal = () => {
     const m = reveal?.best || reveal?.next;
     if (!m) return null;
@@ -2106,6 +2125,12 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-lead-sum { margin: 0 0 6px !important; color: #0f1115 !important; font-weight: 700; }
         .lp-lead-tip { margin: 0 0 14px !important; font-size: 13px !important; }
         .lp-confirm-btns button:disabled { opacity: .5; cursor: default; }
+        .lp-lq-text { width: 100%; box-sizing: border-box; margin: 0 0 12px; padding: 10px; border: 1.5px solid #d1d5db; border-radius: 10px; font: inherit; font-size: 13px; color: #0f1115; background: #fff; resize: none; }
+        .lp-lq-hint { position: absolute; right: 12px; bottom: 84px; z-index: 5; width: min(280px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 6px; padding: 14px 14px 12px; border: 1.5px solid #dc2626; border-radius: 14px; background: #fff; color: #0f1115; box-shadow: 0 10px 28px rgba(0,0,0,.18); }
+        .lp-lq-hint b { font-size: 16px; font-weight: 800; padding-right: 26px; }
+        .lp-lq-hint span { font-size: 13px; line-height: 1.45; color: #4b5563; }
+        .lp-lq-x { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; display: grid; place-items: center; border: none; background: none; color: #4b5563; cursor: pointer; }
+        .lp-lq-try { align-self: flex-start; height: 36px; padding: 0 14px; border: none; border-radius: 10px; background: var(--lp-a); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
         .lp-saved { gap: 8px; }
         .lp-saved-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-top: 1px solid #EEEDEA; }
         .lp-tile.lp-saved .lp-saved-row b { font-size: 18px; line-height: 1.2; }
@@ -2651,13 +2676,20 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       </div>
 
       {/* Big prev / next: a seller talking to camera needs a target they can hit blind. */}
-      {mode === 'cars' && (listings.length > 1 || canSaveLead) && (
+      {mode === 'cars' && (listings.length > 1 || canSaveLead || canLiteQuote) && (
         <div className="lp-nav">
           {listings.length > 1 && <button className="lp-navbtn" onClick={() => go(-1)}><ChevronLeft size={20} /> #{stepNo(-1)}</button>}
           {/* LIVE-LEADS: save the viewer who asked, with this car and these figures. */}
           {canSaveLead && (
             <button className="lp-navbtn lp-navlist lp-navlead" onClick={() => openLeadSave(leadFromCar())} aria-label={t.saveLeadAria} title={t.saveLead}>
               <UserPlus size={20} />{savedLeads.length > 0 && <span className="lp-navn">{savedLeads.length}</span>}
+            </button>
+          )}
+          {/* LITE-TASTE: always on the Cars screen for a Lite seller on their own page. */}
+          {canLiteQuote && (
+            <button className="lp-navbtn lp-navlist" onClick={openLiteQuote}
+              aria-label={i18n.t('liteTaste.liveQuote.title', { lng: lang })} title={i18n.t('liteTaste.liveQuote.title', { lng: lang })}>
+              <Receipt size={20} />
             </button>
           )}
           {canPick && !pickRail && (
@@ -2934,6 +2966,13 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       )}
       {/* LIVE-LEADS: the save sheet. The viewer's handle (already public in the comments)
           and the figures already on screen; never a phone number on stream (LIVE-1). */}
+      {liteHint && !liteQuote && !report && mode === 'cars' && (
+        <LiteQuoteHint lang={lang} onOpen={openLiteQuote} onClose={closeLiteHint} />
+      )}
+      {liteQuote && !report && (
+        <LiteQuoteSheet entry={liteQuote} lang={lang} me={me} allowance={liteAllowance}
+          onUsed={reloadLiteAllowance} onClose={() => setLiteQuote(null)} />
+      )}
       {leadAsk && !report && (
         <div className="lp-confirm" role="dialog" aria-modal="true" aria-labelledby="lp-lead-h"
           onClick={(e) => { if (e.target === e.currentTarget) setLeadAsk(null); }}>
@@ -3165,8 +3204,9 @@ function BudgetReveal({ reveal, on, amount, viewer, queue, onViewer, onViewerDon
 
 // After the live. Counts only: this can still be on the stream, so no buyer
 // name, phone or message ever renders here.
-// LITE-TASTE: how long a Lite seller's Live must run before the report introduces Live Quote (owner: "more than 10 minutes").
-const LITE_QUOTE_INTRO_MS = 10 * 60 * 1000;
+// LITE-TASTE: how long a Lite seller's Live must run before the report introduces Live Quote
+// (owner, 2026-12-21 "more than 10 minutes", then 2026-12-22 "make it 5 minutes"). Same number as the in-Live hint.
+const LITE_QUOTE_INTRO_MS = LITE_QUOTE_HINT_MS;
 
 function LiveReport({ report, onDone, t, slug, basic, lang, canInvite, panelPath, saved = [], me = null }) {
   const [copied, setCopied] = useState(false);
@@ -3253,7 +3293,7 @@ function LiveReport({ report, onDone, t, slug, basic, lang, canInvite, panelPath
         {t.reportNote}
       </p>
       {/* LITE-TASTE (owner, 2026-12-21: "introduce it only after the user has been doing live for more than
-          10 minutes"): a Lite seller whose Live ran past LITE_QUOTE_INTRO_MS meets Live Quote here, on the report
+          10 minutes"; 2026-12-22: 5 minutes): a Lite seller whose Live ran past LITE_QUOTE_INTRO_MS meets Live Quote here, on the report
           (off camera; never on the stage, LIVE-BASIC rule). It takes the Premium card's slot: one ask per screen.
           The button opens the quote sheet in the Lite panel (/salesman-lite/leads?quote=1, LiteQuoteSheet). Shows
           only for the seller on their own page (panelPath) with the month's allowance loaded (migration 20261226a). */}

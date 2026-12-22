@@ -202,7 +202,7 @@ dealer-linked salesmen are not on these plans.
 | Seller page | basic | full (banner, bio, colours, about me, pins, hero, handover photos) | `salesman_has_full_page(id)` inside `get_salesman_by_slug/_by_id`, `get_agent_*`, `set_my_page_site` |
 | Live presentation | basic presenter (one car, monthly, rebate, insurance) | full (Budget + Viewer, Docs, car list, offer, colours) | `LivePresenter basic` from `SalesmanProfilePage.jsx` (`profile.page_basic`); `set_live_listing` has no plan check |
 | Save a Live viewer as a lead | no (owner: Premium only) | yes | `canSaveLead` in `LivePresenter.jsx` |
-| Quotes (Live Quote, Quote tab, chat quote card) | **3 a calendar month (Malaysia time)**, from the lead drawer ("Sebut harga"), the chat + sheet, and introduced on the Live report after a Live of 10+ minutes | no monthly limit (200 a day guard) | `_quote_gate()` inside `create_quote` / `create_quote_custom` (error `lite_quote_limit`); number in `lite_quote_monthly_limit()`; what is left: `my_plan_allowances()` |
+| Quotes (Live Quote, Quote tab, chat quote card) | **3 a calendar month (Malaysia time)**, from the lead drawer ("Sebut harga"), the chat + sheet and a Receipt button always on the Lite Live presenter's bottom bar (`LiteLiveQuote.jsx`); a one-time hint after 5 minutes of Live and a card on the Live report after a Live of 5+ minutes (`LITE_QUOTE_HINT_MS`); a one-time "Baharu untuk Lite" dashboard card (`LiteTasteCard.jsx`) | no monthly limit (200 a day guard) | `_quote_gate()` inside `create_quote` / `create_quote_custom` (error `lite_quote_limit`); number in `lite_quote_monthly_limit()`; what is left: `my_plan_allowances()` |
 | Find me: answer a buyer's request | after a **60 minute Premium head start** on each new request | at once | `find_me_reply` (error `premium_first`); number in `find_me_premium_head_start()`. Alerts still go to every active seller. Dealers / owners not affected |
 | Lead list, stages, chat, WhatsApp, bookings, lead alerts | yes | yes | never gate a buyer's way to reach a Lite seller |
 | Reminders + call log, loan check link, "WhatsApp all", Performance, commission + goal, add-ons catalogue | locked rows that open Settings > Premium | yes | `SalesmanLite.jsx` (`PremiumRow`, `renderPremiumPanel`, `goPremium`) |
@@ -215,7 +215,7 @@ dealer-linked salesmen are not on these plans.
 The two allowance numbers live in the database only (`lite_quote_monthly_limit()`, `find_me_premium_head_start()`); the app
 reads them through `my_plan_allowances()` (`src/hooks/usePlanAllowances.js`). To change one, change that function. Screens:
 `src/components/premium/LiteAllowanceNote.jsx` (the "N of 3 left" line), `src/pages/salesmanLite/LiteQuoteSheet.jsx` (the
-Quote tab in a sheet), the Live report card in `LivePresenter.jsx` (`LITE_QUOTE_INTRO_MS`), the "Premium sellers answer
+Quote tab in a sheet), the Live report card in `LivePresenter.jsx` (`LITE_QUOTE_INTRO_MS`), the Live quote button + 5 minute hint in `src/components/live/LiteLiveQuote.jsx` (`LITE_QUOTE_HINT_MS`, device key `xd_live_quote_hint_seen`), the one-time dashboard card `src/pages/salesmanLite/LiteTasteCard.jsx` (`profiles.starter_tasks.lite_taste_seen`), the "Premium sellers answer
 first" sheet in `src/pages/FindMePage.jsx`. Migration `20261226a_lite_allowances.sql` (applied 21 Dec 2026). Without it the app would show
 nothing new (the allowance read returns nothing, so every new Lite surface hides itself).
 

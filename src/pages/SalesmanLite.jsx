@@ -49,6 +49,7 @@ import { usePersistentState } from "../hooks/usePersistentState";
 import { useSellerFeedback } from "../hooks/useSellerFeedback";
 import { carNextStep, pickSilentCar } from "../utils/carCoach";
 import DashboardTab from "./salesmanLite/DashboardTab";
+import LiteTasteCard from "./salesmanLite/LiteTasteCard";
 import ListingsTab from "./salesmanLite/ListingsTab";
 import "./salesmanLite/keys.css";
 import ShareTour from "../components/coach/ShareTour";
@@ -1270,6 +1271,12 @@ export default function SalesmanLite() {
   // so the click that does it is what records it. Used by the starter card AND
   // by the mini-page link in the hero — either one counts, because both are the
   // seller looking at their own storefront.
+  // LITE-TASTE: the "Baharu untuk Lite" card closes for good (profiles.starter_tasks.lite_taste_seen).
+  const dismissLiteTaste = async () => {
+    setProfile((p) => (p ? { ...p, starter_tasks: { ...(p.starter_tasks || {}), lite_taste_seen: true } } : p));
+    const next = await markStarterTask(userId, "lite_taste_seen", profile?.starter_tasks);
+    if (next) setProfile((p) => (p ? { ...p, starter_tasks: next } : p));
+  };
   const openMyMinipage = async () => {
     if (profile?.slug) window.open(`/s/${profile.slug}`, "_blank", "noopener,noreferrer");
     const next = await markStarterTask(userId, "minipage_visited", profile?.starter_tasks);
@@ -3411,6 +3418,9 @@ export default function SalesmanLite() {
         bioLinkSeen={hasBioLinkVisit(minipageStats.byChannel)}
         onAddListing={() => { switchTab("listings"); setTimeout(openAddListing, 100); }}
         onDismissStarter={dismissStarterTasks}
+        tasteCard={!profile?.starter_tasks?.lite_taste_seen && (
+          <LiteTasteCard allowance={planAllowance} isMobile={isMobile} onDismiss={dismissLiteTaste} />
+        )}
       />
     );
   };

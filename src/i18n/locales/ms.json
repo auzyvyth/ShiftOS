@@ -8240,7 +8240,7 @@
       "sheetTitle": "Hantar sebut harga",
       "left": "{{left}} daripada {{limit}} sebut harga percuma bulan ini masih ada.",
       "leftSub": "Pelan Lite boleh menghantar beberapa sebut harga sebulan. Premium tiada had bulanan.",
-      "usedUp": "Anda telah menggunakan kesemua {{limit}} sebut harga percuma bulan ini.",
+      "usedUp": "Kesemua {{limit}} sebut harga percuma bulan ini telah digunakan.",
       "usedUpSub": "Kuota baharu bermula pada {{date}}.",
       "cta": "Cuba Premium",
       "limitError": "Sebut harga percuma bulan ini telah habis. Premium tiada had bulanan."
@@ -8254,10 +8254,37 @@
     },
     "liveIntro": {
       "title": "Cuba Sebut Harga Live",
-      "body": "Ada penonton bertanya tentang kereta? Hantar harga dan ansuran bulanan sebagai pautan khas untuknya. Anda boleh lihat bila pautan itu dibuka.",
+      "body": "Ada penonton bertanya tentang kereta? Hantar harga dan ansuran bulanan sebagai pautan khas untuknya. Waktu pautan itu dibuka akan dipaparkan.",
       "left": "Pelan Lite mendapat {{limit}} sebut harga percuma sebulan. Baki bulan ini: {{left}}.",
-      "usedUp": "Anda telah menggunakan {{limit}} sebut harga percuma bulan ini. Premium tiada had bulanan.",
+      "usedUp": "Kesemua {{limit}} sebut harga percuma bulan ini telah digunakan. Premium tiada had bulanan.",
       "cta": "Hantar sebut harga"
+    },
+    "liveQuote": {
+      "title": "Hantar sebut harga",
+      "who": "Nama penonton (pilihan)",
+      "what": "{{car}} · RM {{monthly}}/bulan, {{years}} tahun",
+      "noLoan": "Kereta ini belum ada ansuran bulanan pada skrin. Pilih deposit dan tempoh dahulu.",
+      "left": "{{left}} daripada {{limit}} sebut harga percuma bulan ini masih ada. Premium tiada had bulanan.",
+      "usedUp": "Kesemua {{limit}} sebut harga percuma bulan ini telah digunakan. Premium tiada had bulanan.",
+      "make": "Buat pautan",
+      "busy": "Pautan sedang dibuat...",
+      "cancel": "Batal",
+      "close": "Tutup",
+      "done": "Selesai",
+      "copied": "Mesej sebut harga telah disalin. Tampal dalam DM penonton.",
+      "manual": "Salin mesej ini dan tampal dalam DM penonton:",
+      "fail": "Pautan gagal dibuat. Cuba sekali lagi.",
+      "hintTitle": "Cuba Sebut Harga Live",
+      "hintBody": "Ada penonton bertanya tentang kereta? Hantar harga dan ansuran bulanan sebagai pautan khas untuknya. Butangnya di bawah.",
+      "hintCta": "Cuba sekarang"
+    },
+    "card": {
+      "title": "Baharu untuk Lite",
+      "quoteHead": "{{limit}} sebut harga percuma sebulan.",
+      "quoteBody": "Hantar harga dan ansuran bulanan kepada pembeli sebagai pautan khas, dari lead, chat atau Live. Baki bulan ini: {{left}}.",
+      "findHead": "Permintaan Find me.",
+      "findBody": "Permintaan pembeli juga sampai kepada pelan Lite. Penjual Premium membalas dahulu, dan balasan boleh dihantar {{mins}} minit selepas permintaan disiarkan.",
+      "ok": "Faham"
     }
   },
   "installCard": {

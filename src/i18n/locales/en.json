@@ -8277,6 +8277,33 @@
       "left": "Lite gets {{limit}} free quotes a month. {{left}} left this month.",
       "usedUp": "You've used this month's {{limit}} free quotes. Premium has no monthly limit.",
       "cta": "Send a quote"
+    },
+    "liveQuote": {
+      "title": "Send a quote",
+      "who": "Viewer's name (optional)",
+      "what": "{{car}} · RM {{monthly}}/month, {{years}} years",
+      "noLoan": "This car has no monthly figure on screen yet. Pick a deposit and tenure first.",
+      "left": "{{left}} of {{limit}} free quotes left this month. Premium has no monthly limit.",
+      "usedUp": "All {{limit}} free quotes for this month are used. Premium has no monthly limit.",
+      "make": "Make the link",
+      "busy": "Making the link...",
+      "cancel": "Cancel",
+      "close": "Close",
+      "done": "Done",
+      "copied": "The quote message is copied. Paste it in the viewer's DM.",
+      "manual": "Copy this message and paste it in the viewer's DM:",
+      "fail": "The link could not be made. Try again.",
+      "hintTitle": "Try Live Quote",
+      "hintBody": "A viewer asking about a car? Send the price and monthly as their own link. The button is at the bottom.",
+      "hintCta": "Try it now"
+    },
+    "card": {
+      "title": "New for Lite",
+      "quoteHead": "{{limit}} free quotes a month.",
+      "quoteBody": "Send a buyer the price and monthly as their own link, from a lead, a chat or your Live. {{left}} left this month.",
+      "findHead": "Find me requests.",
+      "findBody": "Buyers' requests reach you too. Premium sellers reply first; you can reply {{mins}} minutes after a request is posted.",
+      "ok": "Got it"
     }
   },
   "installCard": {

@@ -9,6 +9,7 @@ released to drevo.my through a PR into `main`. A line marked *(not in git)* was 
 the chat notes and not checked against code.
 
 ## 22 Dec 2026
+- Lite Live quote button (owner: "make it 5 minutes, and make the button visible, always"): a Lite seller presenting on their own page now has a quote button always on the Live presenter's bottom bar, a one-time hint after 5 minutes of Live, the report card after 5 minutes (was 10), and a one-time "New for Lite" card on the Lite dashboard. No database change. Lint, `npm test` and build passed.
 - Release (about 3 AM, owner: "Apply all migration, push to prod"; nobody live): #750 (seller review card details), #751 (push and install gaps), #752 (lead alerts required for new sellers) and #753 (sellers with up to 4 brands) merged into staging, then all of staging went live on drevo.my, together with #749 (a taste of Premium on Lite). `npm test` now also runs `test:sellerbrands`. Migrations `20261226b_seller_review_details` and `20261227a_multi_brand_sellers` applied about 3:06 AM, nobody live; `20261226a_lite_allowances` had already run on 21 Dec. Checked after: the new review function runs for signed-in staff only (not anon), every seller's main brand is first in their brand list, `new_car_add_cards` is closed to anon, the Hyundai model pages now list advisors. Lint, `npm test` and build passed on the merged staging.
 
 ## 21 Dec 2026
