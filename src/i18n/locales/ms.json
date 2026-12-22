@@ -1417,6 +1417,10 @@
         "label": "Kereta Baru",
         "desc": "Harga Proton, Perodua, Toyota, BYD & Honda"
       },
+      "socials": {
+        "label": "Media sosial",
+        "desc": "Halaman Facebook, Instagram & TikTok"
+      },
       "alerts": {
         "label": "Makluman",
         "desc": "Push & Telegram"
@@ -8313,5 +8317,111 @@
     "buyerIos": "Ini satu-satunya cara iPhone boleh memaklumkan anda apabila penjual membalas.",
     "install": "Pasang",
     "dismiss": "Tutup"
+  },
+  "sellerSocial": {
+    "menu": "Siar ke media sosial saya",
+    "net": {
+      "facebook": "Halaman Facebook",
+      "instagram": "Instagram",
+      "tiktok": "TikTok"
+    },
+    "intro": "Sambungkan Halaman Facebook, Instagram dan TikTok sendiri, kemudian siarkan mana-mana kereta yang aktif melalui Listing Saya > ··· > Siar ke media sosial saya.",
+    "noPassword": "Log masuk dibuat di laman Facebook atau TikTok sendiri. Drevo tidak pernah melihat kata laluan, dan sambungan boleh diputuskan pada bila-bila masa.",
+    "hint": {
+      "facebook": "Halaman Facebook sahaja, bukan profil peribadi.",
+      "instagram": "Perlukan akaun perniagaan atau pencipta (tukar dalam aplikasi Instagram, percuma).",
+      "tiktok": "TikTok meminta kelulusan untuk setiap siaran, jadi satu ketikan setiap kali."
+    },
+    "stateConnected": "Disambung: {{name}}",
+    "stateReconnect": "Log masuk {{name}} telah terputus. Sambung semula untuk terus menyiarkan.",
+    "connect": "Sambung",
+    "reconnect": "Sambung semula",
+    "opening": "Sedang dibuka...",
+    "disconnect": "Putuskan",
+    "disconnectYes": "Ya, putuskan",
+    "cancel": "Batal",
+    "connectedOk": "{{name}} telah disambung.",
+    "connectFailed": "{{name}} tidak berjaya disambung. Cuba sekali lagi dan selesaikan log masuk di laman platform tersebut.",
+    "noPages": "Facebook tidak menunjukkan sebarang Halaman. Tandakan Halaman semasa Facebook bertanya, atau buat Halaman percuma terlebih dahulu.",
+    "disconnectedOk": "Sambungan {{name}} telah diputuskan.",
+    "recentTitle": "Siaran daripada Drevo, 30 hari lepas",
+    "recentHint": "Siaran Facebook boleh diturunkan di sini. Siaran Instagram dan TikTok dipadam dalam aplikasi masing-masing.",
+    "recentNone": "Belum ada siaran.",
+    "loading": "Sedang dimuatkan...",
+    "working": "Sedang diproses...",
+    "open": "Buka",
+    "takeDown": "Turunkan",
+    "close": "Tutup",
+    "postState": {
+      "published": "Aktif",
+      "pending": "Sedang dihantar",
+      "publishing": "Sedang dihantar",
+      "scheduled": "Sedang dihantar",
+      "partial": "Sebahagian dihantar",
+      "failed": "Gagal",
+      "error": "Gagal",
+      "removed": "Diturunkan",
+      "cancelled": "Dibatalkan",
+      "draft": "Draf"
+    },
+    "ttPrivacy": {
+      "PUBLIC_TO_EVERYONE": "Semua orang",
+      "MUTUAL_FOLLOW_FRIENDS": "Rakan",
+      "FOLLOWER_OF_CREATOR": "Pengikut",
+      "SELF_ONLY": "Saya sahaja"
+    },
+    "sheet": {
+      "title": "Siar ke media sosial saya",
+      "photos": "{{count}} gambar",
+      "pickOne": "Pilih sekurang-kurangnya satu akaun.",
+      "needsPhoto": "Instagram dan TikTok perlukan sekurang-kurangnya satu gambar.",
+      "ttLoading": "Sedang membaca pilihan TikTok...",
+      "ttComment": "Pilih sama ada orang boleh memberi komen di TikTok.",
+      "note": {
+        "facebook": "Pautan boleh diklik, sehingga 8 gambar bertanda air, gambar pertama sebagai muka depan dengan nama dan harga.",
+        "instagram": "Pautan tidak boleh diklik di Instagram, jadi teks meminta pembeli mencari kereta ini di Drevo.",
+        "tiktok": "Siaran gambar dengan muzik. TikTok membuang pautan, jadi teks meminta pembeli mencari kereta ini di Drevo."
+      },
+      "ttTitle": "Tajuk TikTok (sehingga 90 aksara)",
+      "ttWho": "Siapa boleh melihat (wajib)",
+      "ttComments": "Komen",
+      "allow": "Dibenarkan",
+      "off": "Ditutup",
+      "ttConsent": "Saya telah melihat siaran ini dan bersetuju untuk menyiarkannya di {{name}}. Ini bukan kandungan berbayar atau berjenama. Dengan menyiarkan, saya bersetuju dengan Pengesahan Penggunaan Muzik TikTok.",
+      "post": "Siar",
+      "confirm": "Siarkan kereta ini sekarang ke: {{list}}?",
+      "postNow": "Ya, siar sekarang",
+      "sending": "Sedang disiarkan...",
+      "back": "Kembali",
+      "sent": "Telah dihantar. Status setiap platform ditunjukkan di bawah.",
+      "someFailed": "Satu platform menolak siaran ini. Buka Tetapan > Media sosial untuk menyemak sambungan, kemudian cuba sekali lagi."
+    },
+    "err": {
+      "generic": "Berlaku masalah. Tiada apa-apa yang disiarkan.",
+      "network": "Pelayan tidak dapat dihubungi. Cuba sekali lagi.",
+      "forbidden": "Akaun ini belum boleh menggunakan siaran media sosial.",
+      "not_configured": "Siaran media sosial belum disediakan pada pelayan.",
+      "billing_needed": "Siaran media sosial dihentikan sementara oleh Drevo. Cuba sebentar lagi.",
+      "already_connected": "Akaun itu sudah disambung.",
+      "not_connected": "Akaun itu belum disambung. Sambungkan dalam Tetapan > Media sosial.",
+      "needs_reconnect": "Log masuk itu telah terputus. Sambung semula dalam Tetapan > Media sosial.",
+      "car_not_found": "Kereta itu tidak dijumpai.",
+      "car_not_live": "Hanya kereta yang aktif boleh disiarkan.",
+      "needs_photo": "Instagram dan TikTok perlukan sekurang-kurangnya satu gambar.",
+      "photo_failed": "Gambar bertanda air tidak dapat dibuat. Tiada apa-apa yang disiarkan. Cuba sekali lagi dalam seminit.",
+      "tiktok_options_failed": "Pilihan TikTok tidak dapat dibaca. Tutup dan buka semula.",
+      "tiktok_cannot_post": "TikTok menyatakan akaun ini tidak boleh menyiarkan lagi buat masa ini. Cuba kemudian.",
+      "tiktok_consent": "Tandakan kotak TikTok untuk mengesahkan.",
+      "tiktok_privacy": "Pilih siapa boleh melihat siaran TikTok.",
+      "text_rejected": "Ada teks yang terlalu panjang, mengandungi nombor telefon, atau pautan yang tidak diterima TikTok. Betulkan teks yang berwarna merah.",
+      "link_missing": "Teks Facebook mesti mengekalkan pautan kereta ini.",
+      "foreign_link": "Hanya pautan drevo.my boleh dimasukkan dalam siaran.",
+      "daily_limit": "Had 10 siaran untuk hari ini telah dicapai. Cuba esok.",
+      "already_posted": "Kereta ini sudah disiarkan ke platform itu dalam 24 jam lepas.",
+      "publish_unconfirmed": "Zernio tidak mengesahkan siaran. Semak Tetapan > Media sosial sebelum mencuba lagi.",
+      "post_not_found": "Siaran itu tidak dijumpai, atau sudah lebih 30 hari.",
+      "not_published": "Siaran itu tidak aktif di Facebook, jadi tiada apa-apa untuk diturunkan.",
+      "zernio_failed": "Perkhidmatan siaran menolak. Cuba sebentar lagi."
+    }
   }
 }

@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 import { validateText, ERROR_TEXT } from "../_shared/postCaption.js";
+import { ownerAccounts } from "../_shared/zernio.ts";
 
 // Drevo's OWN social pages (SOCIAL-1, 2026-11-13; was the ZERNIO-1 test rig). Posts a car to the
 // Facebook Page and TikTok connected in the OWNER'S Zernio workspace.
@@ -189,10 +190,11 @@ serve(async (req) => {
     // Which networks are connected (no avatars, ids or tokens leave this function except
     // the account id the next call needs).
     const loadAccounts = async () => {
-      const r = await zernio("GET", "/accounts");
-      if (!r.ok) throw new Error("zernio_accounts_" + r.status);
+      // Drevo's OWN profile only (SELLER-SOCIAL, 2026-12-22): sellers' Pages now sit in the same
+      // Zernio workspace, on their own profiles, and must never be picked here.
+      const accounts = await ownerAccounts();
       const out: Record<string, { accountId: string; name: string }> = {};
-      for (const a of r.data?.accounts || []) {
+      for (const a of accounts) {
         if (a.isActive === false || out[a.platform]) continue;
         out[a.platform] = { accountId: a._id, name: a.displayName || a.username || a.platform };
       }

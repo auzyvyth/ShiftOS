@@ -1,7 +1,9 @@
 # Drevo Pro tier: what we decided (owner, 2026-12-10)
 
 Pro is the plan above Premium. This file keeps the ideas so they are not lost when the subscription plan is built.
-Nothing here is built for sellers yet: today only the owner's console posts to socials (SOCIAL-1, `docs/FEATURES.md`).
+Step 1 for sellers is built (SELLER-SOCIAL, 2026-12-22, `docs/FEATURES.md`): a seller connects their own Facebook Page, Instagram and TikTok
+and posts a car by hand, open only to a pilot list until the Pro plan exists. Step 2 (automatic posts, reconnect alerts) and step 3 (the
+Pro plan) follow.
 This repo is PUBLIC: no prices the owner has not published, no keys, nothing that shows how to use a hole.
 
 ## 1. Decisions so far
