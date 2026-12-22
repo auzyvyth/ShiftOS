@@ -8394,7 +8394,13 @@
       "sending": "Sedang disiarkan...",
       "back": "Kembali",
       "sent": "Telah dihantar. Status setiap platform ditunjukkan di bawah.",
-      "someFailed": "Satu platform menolak siaran ini. Buka Tetapan > Media sosial untuk menyemak sambungan, kemudian cuba sekali lagi."
+      "someFailed": "Satu platform menolak siaran ini. Buka Tetapan > Media sosial untuk menyemak sambungan, kemudian cuba sekali lagi.",
+      "progress": {
+        "prep": "Menyediakan gambar",
+        "send": "Menghantar ke media sosial",
+        "wait": "Menunggu: {{done}} daripada {{total}} siap",
+        "done": "Siap"
+      }
     },
     "err": {
       "generic": "Berlaku masalah. Tiada apa-apa yang disiarkan.",

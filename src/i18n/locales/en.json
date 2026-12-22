@@ -8413,7 +8413,13 @@
       "sending": "Posting...",
       "back": "Back",
       "sent": "Sent. Each network shows its own state below.",
-      "someFailed": "A network refused the post. Open Settings > Social media to check the connection, then try again."
+      "someFailed": "A network refused the post. Open Settings > Social media to check the connection, then try again.",
+      "progress": {
+        "prep": "Preparing photos",
+        "send": "Sending to your socials",
+        "wait": "Waiting: {{done}} of {{total}} done",
+        "done": "Done"
+      }
     },
     "err": {
       "generic": "Something went wrong. Nothing was posted.",
