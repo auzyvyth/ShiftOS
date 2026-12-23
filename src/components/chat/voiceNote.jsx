@@ -1,10 +1,14 @@
-// OMNICHAT voice notes: the mic button in a Facebook / Instagram chat and the strip while it records.
-// Used by: ChatThread.jsx (social chats only) -> useSocialThread.sendFile -> zernio-seller inbox_media.
-// The phone records in its own format; it is turned into WAV here, which Instagram and Messenger
-// both accept. Nothing is kept: the recording goes when it is sent or cancelled.
+// Voice messages in chat (OMNICHAT + CHAT-VOICE): the mic button, the strip while it records, and
+// the player for a Drevo chat's recording.
+// Used by: ChatThread.jsx. A Facebook / Instagram chat sends through useSocialThread.sendFile ->
+// zernio-seller inbox_media; a Drevo chat through useChatThread.sendVoice -> the private bucket
+// (lib/chatPhotos.js uploadVoice) + chat_messages.audio_path (migration 20270103a).
+// The phone records in its own format; it is turned into WAV here, which Instagram, Messenger and
+// every browser play.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Mic, Send, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { signedUrls } from '../../lib/chatPhotos';
 
 const MAX_SECONDS = 60;
 const RATE = 16000;
@@ -114,5 +118,24 @@ export function VoiceBar({ voice, t, centre }) {
         </button>
       </div>
     </div>
+  );
+}
+
+// One recording inside a message. `local` = the sender's own copy while it is still going up.
+// The bucket is private: the link lasts 10 minutes and is asked for again if it has run out.
+export function VoiceMessage({ path, local = null, t }) {
+  const { t: tr } = useTranslation();
+  const [url, setUrl] = useState(local);
+  const [gone, setGone] = useState(false);
+  const retried = useRef(false);
+  const sign = useCallback(() => {
+    signedUrls([path]).then(([u]) => (u ? setUrl(u) : setGone(true)), () => setGone(true));
+  }, [path]);
+  useEffect(() => { if (!local) sign(); }, [local, sign]);
+  if (gone) return <span style={{ fontSize: 11.5, color: t.sub }}>{tr('socialChat.voice.gone')}</span>;
+  return (
+    <audio controls preload="metadata" src={url || undefined} style={{ width: 240, maxWidth: '100%' }}
+      onLoadedData={() => { retried.current = false; }}
+      onError={() => { if (!url || local) return; if (retried.current) { setGone(true); return; } retried.current = true; sign(); }} />
   );
 }

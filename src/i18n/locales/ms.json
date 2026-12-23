@@ -8633,6 +8633,8 @@
   },
   "socialChat": {
     "voice": {
+      "notSent": "Mesej suara tidak dihantar. Sila cuba lagi.",
+      "gone": "Rakaman tidak tersedia.",
       "record": "Rakam mesej suara",
       "recording": "Merakam",
       "send": "Hantar rakaman",
