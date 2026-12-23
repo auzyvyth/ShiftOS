@@ -38,6 +38,7 @@
     "test:poststats": "node tests/postStats.test.mjs",
     "test:threads": "node tests/threadsQueue.test.mjs",
     "test:sellerproof": "node tests/sellerProof.test.mjs",
+    "test:protraffic": "node tests/proTraffic.test.mjs",
     "test:perf": "node tests/salesPerformance.test.mjs",
     "test:plan": "node tests/salesmanPlan.test.mjs",
     "test:fulllive": "node tests/liteFullLive.test.mjs",

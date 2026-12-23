@@ -250,6 +250,9 @@ Project ID: lemdkdizdlcirhbzqlos
   (VerifyIdentity, AvailabilityEditor, PushToggle, ChangePasswordCard, ReferralCard, MyNewModels);
   photo + cover are one card; no read-only username box (the Google preview shows the link).
 
+- **Seller Pro's Dashboard tab is its own look (PRO-DASH, owner 2026-12-23: follow his warm, dark reference 1-to-1).**
+  Gradients and round buttons are allowed THERE only (`components/pro/dashboard/proTheme.js`); long explanations hide in
+  the small "i" (`InfoDot.jsx`). Do not restyle it to premiumDark, and do not copy its look to other tabs.
 - **The dealer dashboard is moving to `premiumLight`** (`src/theme/tokens.js`, owner 2026-11-09:
   "reference salesman premium, use that style but for dealers use light theme"). Premium's rules on a
   light surface: plain WHITE blocks that FLOAT on a soft shadow (`PL.shadow`, `PL.shadowHover` for
