@@ -8413,6 +8413,7 @@ export default function SalesmanPremium() {
  leads={statsLeads} onOpenTab={switchTab} minipageStats={minipageStats}
  brokerRegs={isBroker ? brokerRegs : []}
  onBrokerReceived={handleBrokerReceived}
+ postStatsUserId={socialAccess?.allowed && socialAccess.accounts?.length ? profile.id : null}
  onAddListing={() => { switchTab("listings"); setTimeout(() => setShowAddForm(true), 100); }}
  />
  </Suspense>

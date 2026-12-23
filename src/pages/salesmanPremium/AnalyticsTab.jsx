@@ -6,6 +6,7 @@ import {
 import { AreaChart, Area, ResponsiveContainer } from "recharts";
 import { premiumDark as PD, panelType as T } from "../../theme/tokens";
 import ChannelBreakdown from "../../components/ChannelBreakdown";
+import PostStatsCard from "../../components/pro/PostStatsCard";
 import { SubTabs } from "./shared";
 import useStageHistory from "../../hooks/useStageHistory";
 import { buildSalesPerformance, formatDuration, sourceLabel } from "../../utils/salesPerformance";
@@ -56,6 +57,9 @@ export default function AnalyticsTab({
  // shown beside the car commission and never added into it: it is owed by a dealer, not a sale of theirs.
  brokerRegs = [],
  onBrokerReceived,
+ // POST-STATS: the seller's id when they may post to social (Pro, or testing) and have an account
+ // connected, else null and no card (SalesmanPremium.jsx socialAccess).
+ postStatsUserId = null,
 }) {
   const [sub, setSub] = useState("selling");
   const [showBroker, setShowBroker] = useState(false);
@@ -487,8 +491,8 @@ export default function AnalyticsTab({
   // tap-through, then by car, then by platform; right = the views chart on
   // top, empty below. A phone stacks them, the chart right after tap-through.
   const listGrid = isMobile
-    ? { display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateAreas: '"tap" "chart" "car" "plat"', gap: 12, alignItems: "start" }
-    : { display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gridTemplateAreas: '"tap chart" "car chart" "plat ."', gridTemplateRows: "auto auto 1fr", gap: 12, alignItems: "start" };
+    ? { display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateAreas: postStatsUserId ? '"tap" "chart" "post" "car" "plat"' : '"tap" "chart" "car" "plat"', gap: 12, alignItems: "start" }
+    : { display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gridTemplateAreas: postStatsUserId ? '"tap chart" "car chart" "plat post"' : '"tap chart" "car chart" "plat ."', gridTemplateRows: "auto auto 1fr", gap: 12, alignItems: "start" };
   const views7 = viewsD.reduce((a, b) => a + b, 0);
 
   const renderListings = () => (
@@ -524,6 +528,11 @@ export default function AnalyticsTab({
           <p style={{ ...STAT, ...NUM, margin: "8px 0 0", fontSize: isMobile ? T.size.stat : T.size.statLg }}>{views7}</p>
           <Spark data={viewsD} hue={PD.chart.views} id="views" height={isMobile ? 90 : 150} />
         </div>
+      )}
+
+      {/* Seller Pro: views and likes of each social post. Right column under the chart. */}
+      {postStatsUserId && (
+        <PostStatsCard userId={postStatsUserId} cars={myListings} isMobile={isMobile} style={{ gridArea: hasListings ? "post" : undefined }} />
       )}
 
       {/* Nothing listed yet — every number above is a zero and no chart can

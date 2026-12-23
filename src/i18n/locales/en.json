@@ -8346,6 +8346,19 @@
     "dismiss": "Close"
   },
   "sellerSocial": {
+    "stats": {
+      "title": "Post views and likes",
+      "period": "Last 30 days",
+      "info": "Numbers from Facebook, Instagram and TikTok for car posts made through Drevo. Updated about every 90 minutes. A — means the platform has not sent a number yet.",
+      "views": "views",
+      "likes": "likes",
+      "loading": "Loading...",
+      "none": "No posts in the last 30 days.",
+      "failed": "Statistics could not be read. Try again in a while.",
+      "needsGrant": "{{name}} has not allowed statistics.",
+      "showAll": "Show all ({{count}})",
+      "showLess": "Show fewer"
+    },
     "inbox": {
       "title": "Buyer questions go to Leads",
       "on": "On",

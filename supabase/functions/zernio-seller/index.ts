@@ -7,7 +7,8 @@ import { sellerContext, sellerAccess } from "./context.ts";
 import { runSweep } from "./sweep.ts";
 import { addCommentDm } from "./comments.ts";
 import { inboxThread, inboxSend } from "./inbox.ts";
-import { connectScopes, DM_PLATFORMS } from "../_shared/commentDm.js";
+import { postStats } from "./stats.ts";
+import { connectScopes } from "../_shared/commentDm.js";
 
 // A SELLER'S OWN social accounts (SELLER-SOCIAL step 1, 2026-12-22).
 //
@@ -35,7 +36,7 @@ import { connectScopes, DM_PLATFORMS } from "../_shared/commentDm.js";
 // Actions (POST body `{action, ...}`):
 //   status                          allowed? + this seller's accounts {platform, name, state}
 //   connect {platform, return_to, grant}  returns Zernio's hosted sign-in link (authUrl); grant =
-//                                   sign in again to add comment + message permission
+//                                   sign in again to add comment, message or statistics permission
 //   disconnect {platform}           disconnects that account (Zernio stops billing it)
 //   tiktok_options                  the seller's TikTok privacy choices + can it post now
 //   publish {listing_id, items[], lang}  post one of the seller's own live cars, now; a Facebook /
@@ -45,6 +46,7 @@ import { connectScopes, DM_PLATFORMS } from "../_shared/commentDm.js";
 //   takedown {post_id}              Facebook only (Zernio cannot remove Instagram / TikTok posts)
 //   inbox_thread {social_id}        one Facebook / Instagram lead's conversation (inbox.ts)
 //   inbox_send {social_id, way, text, key}  answer it: DM, the comment's one DM, or a public reply
+//   post_stats                      views + likes of their posts of the last 30 days (stats.ts)
 //   sweep                           NOT a seller call: the 15-minute cron (migration 20261228a),
 //                                   Vault cron key only. Posts queued cars (sweep.ts).
 // Files: publish.ts (one post, same rules for hand and queue), context.ts (the seller's Zernio
@@ -112,7 +114,7 @@ serve(async (req) => {
       const acc = await myAccounts();
       return json({
         allowed: true,
-        accounts: PLATFORMS.filter((p) => acc[p]).map((p) => ({ platform: p, name: acc[p].name, state: acc[p].state, dm: acc[p].dm })),
+        accounts: PLATFORMS.filter((p) => acc[p]).map((p) => ({ platform: p, name: acc[p].name, state: acc[p].state, dm: acc[p].dm, stats: acc[p].stats })),
         day_limit: DAY_LIMIT,
         pro_until: access.pro_until,
         account_limit: access.accounts,
@@ -131,8 +133,8 @@ serve(async (req) => {
       const q = new URLSearchParams({ profileId, redirect_url: back });
       // A dropped login is refreshed in place (same account, nothing new to pay for).
       if (acc[platform]) {
-        // grant = a connected account signing in again to add comment + message permission (same account).
-        const grant = body.grant === true && DM_PLATFORMS.includes(platform);
+        // grant = a connected account signing in again to add a permission (same account, nothing new to pay).
+        const grant = body.grant === true;
         if (acc[platform].state === "connected" && !grant) return json({ error: "already_connected", platform }, 409, origin);
         q.set("reconnectAccountId", acc[platform].accountId);
       } else if (Object.keys(acc).length >= access.accounts) {
@@ -144,8 +146,8 @@ serve(async (req) => {
       q.set("brandName", "Drevo");
       q.set("logoUrl", `${SITE_URL}/drevo-icon-512.png`);
       q.set("primaryColor", "#dc2626");
-      // Ask only for what Drevo uses: posting, plus comments and messages on Facebook / Instagram
-      // for COMMENT-DM (no ads or insights). If Zernio refuses the narrow ask for this network,
+      // Ask only for what Drevo uses: posting and post statistics (POST-STATS), plus comments and
+      // messages on Facebook / Instagram for COMMENT-DM (no ads). If Zernio refuses the narrow ask,
       // fall back to its default and say so in the logs.
       let r = await zernio("GET", `/connect/${platform}?${q.toString()}&scopes=${connectScopes(platform)}`);
       if (r.status === 400) {
@@ -214,6 +216,11 @@ serve(async (req) => {
       const res = action === "inbox_thread"
         ? await inboxThread(admin, user.id, myAccounts, String(body.social_id || ""))
         : await inboxSend(admin, user.id, myAccounts, body);
+      return json(res.body, res.status, origin);
+    }
+
+    if (action === "post_stats") {
+      const res = await postStats(ctx);
       return json(res.body, res.status, origin);
     }
 

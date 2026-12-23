@@ -56,9 +56,9 @@ test('what Zernio is asked for', () => {
 });
 
 test('Facebook and Instagram ask for comments and messages, TikTok for posting only', () => {
-  assert.equal(connectScopes('facebook'), 'posting,comments,messaging');
-  assert.equal(connectScopes('instagram'), 'posting,comments,messaging');
-  assert.equal(connectScopes('tiktok'), 'posting');
+  assert.equal(connectScopes('facebook'), 'posting,analytics,comments,messaging');
+  assert.equal(connectScopes('instagram'), 'posting,analytics,comments,messaging');
+  assert.equal(connectScopes('tiktok'), 'posting,analytics');
 });
 
 test('dmReady reads what Zernio says, and says nothing when it says nothing', () => {
