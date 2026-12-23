@@ -9,6 +9,8 @@ released to drevo.my through a PR into `main`. A line marked *(not in git)* was 
 the chat notes and not checked against code.
 
 ## 23 Dec 2026
+- Release to drevo.my (owner: "Release it"), about 7:45 PM, outside the usual window: only the faster Facebook / Instagram chat below (CHAT-INSTANT). No database or edge-function change.
+- Facebook / Instagram chat made instant (CHAT-INSTANT, owner reported a delay): a sent message shows at once, a buyer's message appears within seconds, and the photo button, which did nothing in these chats, is gone. Screen code only: no database change, no function deploy. Checked on sample data. (#791)
 - Release to drevo.my (owner: "Release home page fix"), about 7 PM, outside the usual window: only the home page fix below. No database or edge-function change; nothing else from staging went with it.
 - Home page that never opened for some visitors (REPO-CHECK): two separate lists decided who is a search-engine or preview robot. Anyone on the first list and not the second was sent back and forth for ever on `/` ("redirected you too many times"): our own test browser, and by its browser name probably links opened inside Telegram on Android. Both now use one list, `src/config/crawlers.js`; new test `npm run test:crawlers`. No database or edge-function change. (#792 into staging, branch `fix/home-page-loop`)
 - Release to drevo.my (owner: "Release it"), about 6 PM, outside the usual window, nobody live: buyer sign-in and sign-up made easy to find, and Google One Tap on the car list and car pages. Nothing else from staging went with it. No database change.
