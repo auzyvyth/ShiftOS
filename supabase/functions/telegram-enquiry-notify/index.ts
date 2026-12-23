@@ -40,6 +40,10 @@ Deno.serve(async (req) => {
     return new Response("Missing fields", { status: 400 });
   }
 
+  // Sent as plain text. The database writes the message with Telegram's old Markdown marks (*bold*, _"quote"_)
+  // around the buyer's own words, and one stray * or _ in a name or message made Telegram refuse the whole alert.
+  const text = String(message).replace(/\*/g, "").replace(/_"/g, '"').replace(/"_/g, '"');
+
   const res = await fetch(
     `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,
     {
@@ -47,8 +51,7 @@ Deno.serve(async (req) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id,
-        text: message,
-        parse_mode: "Markdown",
+        text,
       }),
     },
   );

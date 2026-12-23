@@ -66,14 +66,15 @@ Deno.serve(async (req) => {
         if (!profile?.telegram_chat_id) continue;
 
         const aptDate = new Date(apt.appointment_date);
-        const dateStr = aptDate.toLocaleDateString("en-MY", { weekday: "long", day: "numeric", month: "long" });
-        const timeStr = aptDate.toLocaleTimeString("en-MY", { hour: "2-digit", minute: "2-digit" });
+        const dateStr = aptDate.toLocaleDateString("en-MY", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kuala_Lumpur" });
+        const timeStr = aptDate.toLocaleTimeString("en-MY", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kuala_Lumpur" });
         const car = (apt as any).car_listings;
         const carLine = car ? `🚗 ${[car.year, car.brand, car.model].filter(Boolean).join(" ")}\n` : "";
 
+        // Plain text: with Telegram's Markdown, a _ or * in a buyer's name makes Telegram refuse the message.
         const message =
-          `⏰ *Appointment in 1 Hour!*\n\n` +
-          `👤 *${apt.buyer_name || "Customer"}*\n` +
+          `⏰ Appointment in 1 Hour!\n\n` +
+          `👤 ${apt.buyer_name || "Customer"}\n` +
           carLine +
           `📅 ${dateStr} at ${timeStr}` +
           (apt.buyer_phone ? `\n📞 ${apt.buyer_phone}` : "");
@@ -83,7 +84,7 @@ Deno.serve(async (req) => {
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ chat_id: profile.telegram_chat_id, text: message, parse_mode: "Markdown" }),
+            body: JSON.stringify({ chat_id: profile.telegram_chat_id, text: message }),
           },
         );
 
