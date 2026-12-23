@@ -162,6 +162,9 @@ export function dealerPricingCards(lang = 'en') {
 // PricingCards. Five short lines a card: the full feature list lives in the
 // sections above the cards, not in them. Prices and caps come from PLAN_CONFIG.
 const LITE = PLAN_CONFIG.salesman_lite;
+// What the yearly payment saves against 12 monthly payments at today's price. Worked out, never typed:
+// the card once said "about 2 months free", which was not true at this price.
+const YEARLY_SAVE = PF.price * 12 - PF.yearlyPrice;
 const CARD_WORDS = {
   en: {
     per: '/month', once: ' one-time setup', free: 'Free', foundingBadge: 'Founding price', self: 'Or sign up yourself',
@@ -170,7 +173,7 @@ const CARD_WORDS = {
       features: [`Up to ${LITE.listingCap} cars on your page and the Drevo marketplace`, 'Buyers reach you by WhatsApp, chat or booking', 'A phone alert the moment someone enquires', 'Views and WhatsApp taps on every car', `Live loan calculator, plus ${LITE_POSTERS_PER_MONTH} loan posters a month`] },
     premium: { name: 'Salesman Premium', desc: 'Know who to call today, what to send them, and what a viewer pays each month.', cta: `Try ${PF.trialDays} days free on WhatsApp`,
       wa: `Hi, I'm a car salesman and want to try Drevo Premium free for ${PF.trialDays} days. Can you set it up for me?`,
-      notes: [`Or RM${PF.yearlyPrice} a year, paid once (about 2 months free).`, `Founding price for the first ${PF.foundingSpots} sellers, yours while you stay. Then RM${PF.listPrice}.`],
+      notes: [`Or RM${PF.yearlyPrice} a year, paid once${YEARLY_SAVE > 0 ? ` (saves RM${YEARLY_SAVE} against paying monthly)` : ''}.`, `Founding price for the first ${PF.foundingSpots} sellers, yours while you stay. Then RM${PF.listPrice}.`],
       features: [`Everything in Lite, up to ${PF.listingCap} cars`, 'A "This week" call list with follow-ups already written. You read them and press send', 'An Assistant: bookings to confirm, buyers waiting and cars gone quiet, with a button for each', 'Full Live presentation for TikTok: Budget, Viewer and Docs screens', 'Loan check before the bank sees the file, and unlimited loan posters'] },
     dfy: { name: 'Done for you', desc: 'We build your Premium page for you. Send us your photos and get a working page.', cta: 'WhatsApp us',
       wa: `Hi, I want Drevo Done for you (RM${PF.doneForYouPrice} setup, then Premium RM${PF.price}/month).`,
@@ -188,7 +191,7 @@ const CARD_WORDS = {
       features: [`Sampai ${LITE.listingCap} kereta di page anda dan marketplace Drevo`, 'Pembeli hubungi melalui WhatsApp, chat atau booking', 'Alert di telefon sebaik sahaja ada pertanyaan', 'Jumlah view dan tap WhatsApp untuk setiap kereta', `Kalkulator loan live, dan ${LITE_POSTERS_PER_MONTH} poster loan sebulan`] },
     premium: { name: 'Salesman Premium', desc: 'Tahu siapa nak call hari ini, apa nak hantar, dan berapa ansuran bulanan pembeli.', cta: `Cuba ${PF.trialDays} hari percuma di WhatsApp`,
       wa: `Hi, saya salesman kereta dan nak cuba Drevo Premium percuma ${PF.trialDays} hari. Boleh tolong setupkan?`,
-      notes: [`Atau RM${PF.yearlyPrice} setahun, bayar sekali (lebih kurang 2 bulan percuma).`, `Harga pengasas untuk ${PF.foundingSpots} seller pertama, kekal selagi melanggan. Lepas tu RM${PF.listPrice}.`],
+      notes: [`Atau RM${PF.yearlyPrice} setahun, bayar sekali${YEARLY_SAVE > 0 ? ` (jimat RM${YEARLY_SAVE} berbanding bayaran bulanan)` : ''}.`, `Harga pengasas untuk ${PF.foundingSpots} seller pertama, kekal selagi melanggan. Lepas tu RM${PF.listPrice}.`],
       features: [`Semua dalam Lite, sampai ${PF.listingCap} kereta`, 'Senarai call "Minggu ini" dengan mesej follow up sudah ditulis. Anda baca dan tekan hantar', 'Pembantu: booking nak disahkan, pembeli menunggu dan kereta senyap, dengan butang untuk setiap satu', 'Live presentation penuh untuk TikTok: skrin Bajet, Penonton dan Dokumen', 'Semakan loan sebelum fail sampai bank, dan poster loan tanpa had'] },
     dfy: { name: 'Kami setkan untuk anda', desc: 'Kami siapkan page Premium anda. Hantar gambar, dapat page yang siap.', cta: 'WhatsApp kami',
       wa: `Hi, saya nak Drevo Kami setkan untuk anda (RM${PF.doneForYouPrice} setup, lepas tu Premium RM${PF.price}/bulan).`,
