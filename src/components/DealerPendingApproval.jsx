@@ -3,6 +3,9 @@ import { supabase } from '../supabaseClient';
 import { getPlanConfig } from '../utils/planConfig';
 import { liveChannel } from "../lib/liveChannel";
 import { useTranslation } from 'react-i18next';
+import InfoHint from './ui/InfoHint';
+import { premiumLight as PL } from '../theme/tokens';
+import { waLink } from '../utils/plans';
 
 // Shown to a dealer whose paid signup is complete but awaiting payment
 // confirmation. Used both right after onboarding and as the dashboard gate.
@@ -41,46 +44,42 @@ export default function DealerPendingApproval({ planKey, dealershipName, email, 
     window.location.href = '/login';
   };
 
+  // White theme like the rest of the dealer dashboard: no tints, no pill shapes.
   const box = {
-    width: 'min(440px, 92%)',
-    background: '#0d1420',
-    border: '1px solid rgba(255,255,255,0.08)',
-    borderRadius: 16,
-    padding: '32px 28px',
+    width: 'min(440px, 100%)',
+    background: PL.card,
+    boxShadow: PL.shadow,
+    borderRadius: PL.radius.card,
+    padding: '28px 24px',
     textAlign: 'center',
   };
+  const plain = { width: '100%', height: 46, background: PL.card, border: '1px solid #d1d5db', borderRadius: 12, color: PL.text, fontFamily: 'inherit', fontSize: 14, fontWeight: 600, cursor: 'pointer' };
+  // Activation is done by hand, so this screen must always offer a way to reach us.
+  const helpHref = waLink(`Hi, please activate my dealership on Drevo${reference ? `: ${reference}` : ''}.`);
 
   return (
-    <div style={{ minHeight: '100vh', background: '#070A12', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 16px', fontFamily: "system-ui, sans-serif" }}>
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');`}</style>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 26 }}>
-        <div style={{ width: 30, height: 30, background: 'var(--sp-accent,#dc2626)', borderRadius: 7, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 16 }}>X</div>
-        <img src="/drevo-logo-white.png" alt="Drevo" width="688" height="120" style={{ height: 20, width: 'auto', display: 'block' }} />
-      </div>
-
+    <div style={{ minHeight: '100vh', background: PL.canvas, color: PL.text, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 16px', fontFamily: "var(--xd-font-body, system-ui, sans-serif)" }}>
       <div style={box}>
-        <p style={{ fontSize: 10, letterSpacing: '0.3em', textTransform: 'uppercase', color: 'rgba(251,191,36,0.9)', margin: '0 0 12px', fontWeight: 600 }}>
+        <img src="/drevo-logo-dark.png" alt="Drevo" width="688" height="120" style={{ height: 20, width: 'auto', display: 'block', margin: '0 auto 22px' }} />
+        <p style={{ fontSize: 12, fontWeight: 600, color: expired ? PL.accentText : PL.textMuted, margin: '0 0 8px' }}>
           {expired ? t("pending.freeTrialEnded") : t("pending.awaitingPaymentConfirmation")}
         </p>
-        <div style={{ fontFamily: "'Bebas Neue', sans-serif", fontSize: 34, letterSpacing: 2, color: '#E8EDF5', lineHeight: 1.05, marginBottom: 8 }}>
+        <h1 style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 24, fontWeight: 700, lineHeight: 1.2, margin: '0 0 16px' }}>
           {expired ? t("pending.keepYourDashboard") : t("pending.almostThere")}
-        </div>
-        <p style={{ color: 'rgba(255,255,255,0.4)', fontSize: 13, lineHeight: 1.7, margin: '0 0 22px' }}>
-          {expired
+          <InfoHint light text={`${expired
             ? t("pending.expiredMsg", { days: trialDays, plan: cfg?.label ? ` ${cfg.label}` : '' })
-            : t("pending.payMsg", { forPlan: cfg?.label ? t("pending.forPlan", { label: cfg.label }) : '' })}
-        </p>
+            : t("pending.payMsg", { forPlan: cfg?.label ? t("pending.forPlan", { label: cfg.label }) : '' })} ${t("pending.thisPageUpdatesAutomaticallyOnce")}`} />
+        </h1>
 
         {amount && (
-          <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, marginBottom: 18 }}>
-            <span style={{ color: '#F0F0F0', fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em' }}>{amount}</span>
-            <span style={{ color: 'rgba(255,255,255,0.35)', fontSize: 13, fontWeight: 600 }}>/ month</span>
+          <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 6, marginBottom: 18 }}>
+            <span style={{ fontSize: 30, fontWeight: 800, letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums' }}>{amount}</span>
+            <span style={{ color: PL.textMuted, fontSize: 13, fontWeight: 600 }}>/ {t("pending.month")}</span>
           </div>
         )}
 
         {/* DuitNow / bank QR — canonical asset at public/payment-qr.png */}
-        <div style={{ background: '#fff', borderRadius: 12, padding: 10, width: 250, margin: '0 auto 18px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: 10, width: 250, margin: '0 auto 18px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <img
             src="/payment-qr.png"
             alt={t("pending.scanToPayWithAny")}
@@ -88,34 +87,28 @@ export default function DealerPendingApproval({ planKey, dealershipName, email, 
             onError={(e) => {
               e.currentTarget.style.display = 'none';
               e.currentTarget.parentElement.innerHTML =
-                '<div style="color:#111;font-size:12px;font-weight:600;text-align:center;line-height:1.6;padding:10px">Payment QR<br/>coming soon<br/><span style="color:var(--sp-muted,#6b7280);font-weight:400">Contact us on WhatsApp<br/>to complete payment</span></div>';
+                '<div style="color:#111;font-size:12px;font-weight:600;text-align:center;line-height:1.6;padding:10px">Payment QR<br/>coming soon<br/><span style="color:#6b7280;font-weight:400">Contact us on WhatsApp<br/>to complete payment</span></div>';
             }}
           />
         </div>
 
         {reference && (
-          <p style={{ color: 'rgba(255,255,255,0.35)', fontSize: 12, margin: '0 0 20px' }}>
-            {t("pending.paymentReference")} <span style={{ color: '#E8EDF5', fontWeight: 600 }}>{reference}</span>
+          <p style={{ color: PL.textMuted, fontSize: 13, margin: '0 0 18px' }}>
+            {t("pending.paymentReference")} <span style={{ color: PL.text, fontWeight: 600 }}>{reference}</span>
           </p>
         )}
 
-        <button
-          onClick={() => window.location.reload()}
-          style={{ width: '100%', height: 46, background: 'var(--sp-accent,#dc2626)', border: 'none', borderRadius: 8, color: '#fff', fontSize: 13, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer', marginBottom: 10 }}
-        >
+        <a href={helpHref} target="_blank" rel="noopener noreferrer"
+          style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%', minHeight: 48, padding: '8px 12px', background: PL.accent, borderRadius: 12, color: '#fff', fontSize: 14, fontWeight: 700, textDecoration: 'none', marginBottom: 10 }}>
+          {t("pending.whatsappToActivate")}
+        </a>
+        <button onClick={() => window.location.reload()} style={{ ...plain, marginBottom: 10 }}>
           {t("pending.iVePaidCheckStatus")}
         </button>
-        <button
-          onClick={logout}
-          style={{ width: '100%', height: 44, background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 8, color: 'rgba(255,255,255,0.45)', fontSize: 12, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer' }}
-        >
+        <button onClick={logout} style={{ ...plain, color: PL.textMuted }}>
           {t("pending.logOut")}
         </button>
       </div>
-
-      <p style={{ color: 'rgba(255,255,255,0.25)', fontSize: 11, marginTop: 20, textAlign: 'center', maxWidth: 360, lineHeight: 1.6 }}>
-        {t("pending.thisPageUpdatesAutomaticallyOnce")}
-      </p>
     </div>
   );
 }

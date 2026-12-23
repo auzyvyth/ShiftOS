@@ -3756,8 +3756,8 @@
   "pending": {
     "freeTrialEnded": "Percubaan Percuma Tamat",
     "awaitingPaymentConfirmation": "Menunggu Pengesahan Bayaran",
-    "keepYourDashboard": "KEKALKAN DASHBOARD ANDA",
-    "almostThere": "HAMPIR SIAP",
+    "keepYourDashboard": "Kekalkan dashboard anda",
+    "almostThere": "Hampir siap",
     "scanToPayWithAny": "Imbas untuk bayar dengan mana-mana app bank atau eWallet",
     "paymentReference": "Rujukan pembayaran:",
     "iVePaidCheckStatus": "Saya Dah Bayar — Semak Status",
@@ -3765,7 +3765,9 @@
     "thisPageUpdatesAutomaticallyOnce": "Halaman ini dikemas kini secara automatik sebaik bayaran anda disahkan.",
     "expiredMsg": "Percubaan percuma {{days}} hari anda sudah tamat — semua listing, lead dan rekod anda selamat. Imbas QR untuk aktifkan{{plan}} dan sambung dari mana anda berhenti.",
     "payMsg": "Imbas QR untuk bayar{{forPlan}}. Kami akan aktifkan dashboard anda sebaik bayaran disahkan.",
-    "forPlan": " untuk {{label}}"
+    "forPlan": " untuk {{label}}",
+    "month": "bulan",
+    "whatsappToActivate": "WhatsApp kami untuk pengaktifan"
   },
   "motionNews": {
     "couldnTStartYourFree": "Tak dapat mulakan percubaan percuma anda. Cuba lagi.",
