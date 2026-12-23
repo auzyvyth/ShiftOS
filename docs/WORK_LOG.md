@@ -9,6 +9,7 @@ released to drevo.my through a PR into `main`. A line marked *(not in git)* was 
 the chat notes and not checked against code.
 
 ## 24 Dec 2026
+- One seller page switched to the Showroom top, the dark theme and turquoise (owner's ask), about 12:10 AM. That seller's saved page settings only, in the live database: no code, no migration, no release. Old values backed up first. Checked on drevo.my at phone width. *(not in git)*
 - Two small database fixes (REPO-CHECK, fixes 19 and 20; owner: "Run 19 and 20"), about midnight, inside the database window, nobody live. Migration `20270104a_chat_credit_and_alert_rule.sql` applied: a chat started from a seller's own link is credited to that seller, as WhatsApp, booking and enquiry already were; staff alerts keep one team rule instead of two overlapping ones. Tried on a throwaway local database first. No website release needed, `useChat.js` already sent the link. Not tried with a real chat. (PR into staging, branch `fix/chat-credit`)
 
 ## 23 Dec 2026
