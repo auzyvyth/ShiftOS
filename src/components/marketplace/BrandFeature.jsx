@@ -16,7 +16,7 @@ export default function BrandFeature({ cards }) {
   const spans = featureSpans(cards.length);
   const rm = (n) => `RM ${Number(n).toLocaleString('en-MY')}`;
   return (
-    <section className="bf2 keep-alpha" aria-labelledby="bf2-h">
+    <section className="bf2 bf2--home keep-alpha" aria-labelledby="bf2-h">
       <style>{BRAND_CARD_CSS}</style>
       <div className="bf2-in">
         <span className="bf2-pill"><Star size={15} fill="currentColor" aria-hidden="true" />{t('mkt.feat.pill')}</span>
@@ -151,6 +151,36 @@ export const BRAND_CARD_CSS = `
   .bf2-it svg{width:28px;height:28px}
   .bf2-t{font-size:15px}.bf2-d{font-size:13px}
   .bf2-logo{margin:2px auto 0;height:26px}
+}
+/* Home only (/deals keeps its swipe row): below 900px the brands wrap into a grid, two
+   across on a phone and three from 600px, instead of one long sideways line. A short last
+   row's cards widen to fill it. */
+@media (max-width:899px){
+  .bf2--home .bf2-grid{flex-wrap:wrap;overflow:visible;gap:10px;margin:18px 0 0;padding:0}
+  .bf2--home .bf2-card{flex:1 1 calc(50% - 5px);min-width:0;min-height:0;padding:14px 10px 10px}
+  .bf2--home .bf2-brand{gap:8px}
+  .bf2--home .bf2-emb{width:38px;height:38px}
+  .bf2--home .bf2-emb img{max-width:27px;max-height:23px}
+  .bf2--home .bf2-name{font-size:16px;letter-spacing:.02em}
+  .bf2--home .bf2-word{height:18px}
+  .bf2--home .bf2-from{font-size:12px;margin-top:4px}
+  .bf2--home .bf2-from--under{margin-top:8px}
+  .bf2--home .bf2-car{position:static;width:100%;height:80px;object-position:center;margin-top:8px}
+  .bf2--home .bf2-stats{gap:10px;padding:10px 0}
+  .bf2--home .bf2-num{font-size:18px}
+  .bf2--home .bf2-lbl{font-size:11px}
+  .bf2--home .bf2-btn{height:38px;gap:6px;font-size:13px}
+  .bf2--home .bf2-btn svg{width:14px;height:14px;flex:none}
+  .bf2--home .bf2-bar{flex-direction:row;flex-wrap:wrap;gap:0;margin-top:18px;padding:14px 6px}
+  .bf2--home .bf2-it{flex:1 1 0;flex-direction:column;justify-content:flex-start;gap:6px;text-align:center;padding:0 6px}
+  .bf2--home .bf2-it+.bf2-it{border-top:0;border-left:1px solid #cbd5e1;padding:0 6px}
+  .bf2--home .bf2-t{font-size:12.5px;line-height:1.25}
+  .bf2--home .bf2-d{font-size:11px;line-height:1.3}
+  .bf2--home .bf2-logo{flex:0 0 100%;height:22px;object-fit:contain;margin:12px 0 0}
+}
+@media (min-width:600px) and (max-width:899px){
+  .bf2--home .bf2-card{flex-basis:calc(33.333% - 8px)}
+  .bf2--home .bf2-car{height:104px}
 }
 @media (prefers-reduced-motion:reduce){.bf2-card{transition:none}}
 `;
