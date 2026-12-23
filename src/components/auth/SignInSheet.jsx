@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { trackEvent } from '../../utils/analytics';
 import { toast } from 'sonner';
 import { supabase } from '../../supabaseClient';
-import { canUseGoogleIdToken, loadGsi, makeNonce, GOOGLE_CLIENT_ID } from '../../lib/googleIdentity';
+import { canUseGoogleIdToken, loadGsi, makeNonce, closeOneTap, GOOGLE_CLIENT_ID } from '../../lib/googleIdentity';
 import {
   ensureBuyerProfile, isRealBuyer, markBuyerIntent, sendBuyerToSignIn, setPostAuthReturn,
 } from '../../lib/buyerAuth';
@@ -19,7 +19,7 @@ import { isGoogleBlockedBrowser } from '../../utils/inAppBrowser';
 // could land on a dashboard and have to find the car again.
 //
 // Google's own button signs in with an ID token in a popup, the same way One
-// Tap does on the marketplace home: the session is set right here, the sheet
+// Tap does on the buying pages: the session is set right here, the sheet
 // closes, and whatever the buyer was doing carries on. Only when that cannot
 // work (no client id, an in-app browser, a rejected token) does it fall back to
 // the full-page redirect, which returns to `returnUrl`.
@@ -94,6 +94,7 @@ export default function SignInSheet({ reason = 'chat', returnUrl, onDone }) {
         const { raw, hashed } = await makeNonce();
         await loadGsi();
         if (cancelled || !window.google?.accounts?.id || !btnRef.current) return;
+        closeOneTap(); // one Google prompt at a time: this sheet replaces the pop-up
         window.google.accounts.id.initialize({
           client_id: GOOGLE_CLIENT_ID,
           nonce: hashed,

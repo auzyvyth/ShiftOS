@@ -1,12 +1,16 @@
 import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
+import i18n from 'i18next';
 import { reportAuthFailure } from '../utils/authErrors';
 import { supabase } from '../supabaseClient';
-import { ensureBuyerProfile, markBuyerIntent } from '../lib/buyerAuth';
+import { ensureBuyerProfile, markBuyerIntent, setPostAuthReturn } from '../lib/buyerAuth';
 import { isSubdomain } from '../hooks/useTenant';
-import { GOOGLE_CLIENT_ID, canUseGoogleIdToken, loadGsi, makeNonce } from '../lib/googleIdentity';
+import {
+  GOOGLE_CLIENT_ID, canUseGoogleIdToken, loadGsi, makeNonce, promptOneTap, closeOneTap,
+} from '../lib/googleIdentity';
 
 // Google One Tap sign-in for new, signed-out marketplace visitors.
+// Mounted once, by OneTapGate in App.jsx (home, car list and car pages).
 //
 // Requires a Google OAuth *Web* client ID exposed to the frontend as
 // VITE_GOOGLE_CLIENT_ID (the same client used by the Supabase Google provider).
@@ -77,7 +81,8 @@ export default function GoogleOneTap() {
           // /buyer-login uses) so the user still gets signed in.
           if (error || !data?.session) {
             if (error) console.warn('[GoogleOneTap]', error.message);
-            markBuyerIntent(); // /auth/callback materialises a buyer profile -> /account
+            markBuyerIntent(); // /auth/callback materialises a buyer profile
+            setPostAuthReturn(); // ...and brings them back to the car they were on
             await supabase.auth.signInWithOAuth({
               provider: 'google',
               options: { redirectTo: `${window.location.origin}/auth/callback` },
@@ -96,9 +101,7 @@ export default function GoogleOneTap() {
           } catch (err) {
             console.error('[GoogleOneTap] buyer profile setup failed:', err);
             reportAuthFailure('onetap_profile_setup', err);
-            toast.error("You're signed in, but we couldn't finish setting up your account.", {
-              description: 'Open My Account from the top-right menu to try again.',
-            });
+            toast.error(i18n.t('oneTap.setupFail'), { description: i18n.t('oneTap.setupFailHint') });
           }
           // The header resolved the role on SIGNED_IN, which fired before the
           // line above rewrote the trigger's default 'dealer' stub to 'buyer' —
@@ -110,24 +113,18 @@ export default function GoogleOneTap() {
             data.user?.user_metadata?.full_name ||
             data.user?.user_metadata?.name ||
             '';
-          toast.success(name ? `Signed in as ${name}` : 'Signed in', {
-            description: 'Your account is in the top-right menu whenever you need it.',
+          toast.success(name ? i18n.t('signInSheet.signedInAs', { name }) : i18n.t('signInSheet.signedIn'), {
+            description: i18n.t('oneTap.accountHint'),
           });
         },
       });
 
-      window.google.accounts.id.prompt((notification) => {
-        // Under FedCM several of these moment-inspection methods are deprecated
-        // and can throw — guard so dismissal tracking never breaks the prompt.
-        try {
-          if (notification.isSkippedMoment?.() || notification.isDismissedMoment?.()) {
-            try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch { /* ignore */ }
-          }
-        } catch { /* FedCM: moment inspection unsupported — ignore */ }
+      promptOneTap(() => {
+        try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch { /* ignore */ }
       });
     })();
 
-    return () => { cancelled = true; };
+    return () => { cancelled = true; closeOneTap(); };
   }, []);
 
   return null;

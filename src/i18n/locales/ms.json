@@ -8739,6 +8739,11 @@
     "errProfile": "Anda sudah log masuk, tetapi akaun tidak dapat dimuatkan. Sila cuba lagi.",
     "errProfileNew": "Akaun anda sudah dibuat, tetapi belum lengkap. Sila log masuk semula."
   },
+  "oneTap": {
+    "accountHint": "Akaun anda ada di menu penjuru kanan atas.",
+    "setupFail": "Anda sudah log masuk, tetapi akaun belum siap disediakan.",
+    "setupFailHint": "Buka Akaun Saya di menu penjuru kanan atas untuk cuba lagi."
+  },
   "signInSheet": {
     "chatTitle": "Log masuk untuk hubungi penjual",
     "chatSub": "Anda kekal di halaman ini.",
