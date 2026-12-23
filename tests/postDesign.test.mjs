@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
 import satori from 'satori';
-import { viewOf, frame32 } from '../api/_cards/post.js';
+import { viewOf, frame32, sellerSlugOf } from '../api/_cards/post.js';
 import { designTree, DESIGNS } from '../api/_cards/designs.js';
 import { renderPosterStyle } from '../api/_cards/poster.js';
 
@@ -28,6 +28,15 @@ const cars = {
   awkward: { year: 2019, brand: 'Mercedes-Benz', model: 'C300 AMG Line Coupe', variant: '2.0 Turbo', selling_price: 189000, hide_price: true, transmission: 'Automatic', condition: 'used', city: 'Kuala Lumpur' },
 };
 const seller = { full_name: 'Airy Motor', slug: 'airymotors' };
+
+// sellerSlugOf: a seller's own car has no salesman_slug, so the row's owner is looked up
+const realFetch = globalThis.fetch;
+let asked = null;
+globalThis.fetch = async (url, o) => { asked = { url: String(url), body: JSON.parse(o.body) }; return { ok: true, json: async () => [{ slug: 'airymotors' }] }; };
+ok(await sellerSlugOf({ salesman_slug: 'ali', dealer_id: 'x' }) === 'ali' && asked === null, 'salesman_slug wins, nothing looked up');
+ok(await sellerSlugOf({ salesman_slug: null, dealer_id: 'x' }) === 'airymotors' && asked.url.endsWith('/rpc/get_salesman_by_id') && asked.body.p_id === 'x', 'own car: slug from the owner of the row');
+ok(await sellerSlugOf({}) === null, 'no owner, no slug');
+globalThis.fetch = realFetch;
 
 // viewOf: words only from the row, hidden price stays hidden, no monthly without a price
 const vn = viewOf(cars.normal, seller), va = viewOf(cars.awkward, null);
