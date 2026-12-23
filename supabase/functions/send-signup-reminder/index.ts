@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 // Origin allowlist lives in ../_shared/cors.ts (MOBILE-4) — one list for every function.
 import { corsHeaders } from "../_shared/cors.ts";
+import { esc } from "../_shared/emailText.ts";
 
 function json(data: unknown, status = 200, origin: string | null = null) {
   return new Response(JSON.stringify(data), {
@@ -22,7 +23,7 @@ function buildHtml(name: string, continueUrl: string): string {
       <span style="color:#fff;font-weight:700;font-size:16px;margin-left:8px;vertical-align:middle;">ShiftOS</span>
     </div>
     <div style="padding:30px 32px;">
-      <h1 style="margin:0 0 14px;font-size:20px;color:#111827;">Hi ${name}, you're almost set up</h1>
+      <h1 style="margin:0 0 14px;font-size:20px;color:#111827;">Hi ${esc(name)}, you're almost set up</h1>
       <p style="margin:0 0 18px;font-size:14px;line-height:1.7;color:#374151;">
         Your ShiftOS account isn't finished setting up yet. Complete it now to start listing cars and selling faster.
       </p>

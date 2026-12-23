@@ -36,6 +36,7 @@ function staffAddError(data) {
   switch (data?.error) {
     case "email_taken": return "That email already has an account.";
     case "seat_cap": return `Seat limit reached (${data.current}/${data.cap}). Upgrade your plan to add more team members.`;
+    case "not_approved": return "You can add staff once your dealership is approved.";
     case "not_allowed": return "The owner has not let managers add staff.";
     case "manager_role_limit": return "Managers can add salesmen and admins only.";
     case "manager_role_off": return "This dealership has no manager role. Switch it on in Settings > Team first.";

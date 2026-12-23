@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
+import { esc, senderName } from "../_shared/emailText.ts";
 
 // Origin allowlist lives in ../_shared/cors.ts (MOBILE-4) — one list for every function.
 
@@ -21,7 +22,16 @@ function fmtDate(ts: string | null | undefined) {
 }
 
 // deno-lint-ignore no-explicit-any
-function buildHtml(doc: Record<string, any>, dealership: string): string {
+function buildHtml(rawDoc: Record<string, any>, rawDealership: string): string {
+  // Every typed value on the document is text, never HTML: made safe once here, nested lists included.
+  // deno-lint-ignore no-explicit-any
+  const safe = (v: any): any =>
+    typeof v === "string" ? esc(v)
+      : Array.isArray(v) ? v.map(safe)
+      : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, safe(x)]))
+      : v;
+  const doc = safe(rawDoc);
+  const dealership = esc(rawDealership);
   const isHC = doc.doc_type === "Handover Checklist";
   const isDR = doc.doc_type === "Deposit Receipt";
 
@@ -258,7 +268,7 @@ serve(async (req) => {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      from: `${dealership} <${fromEmail}>`,
+      from: `${senderName(dealership)} <${fromEmail}>`,
       to: [doc.buyer_email],
       reply_to: dealer?.email ? [dealer.email] : undefined,
       subject,
