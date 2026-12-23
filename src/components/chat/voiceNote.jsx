@@ -1,5 +1,5 @@
-// Voice messages in chat (OMNICHAT + CHAT-VOICE): the mic button, the strip while it records, and
-// the player for a Drevo chat's recording.
+// Voice messages in chat (OMNICHAT + CHAT-VOICE): the mic button and the strip while it records.
+// The player of a sent or received recording is VoicePlayer.jsx.
 // Used by: ChatThread.jsx. A Facebook / Instagram chat sends through useSocialThread.sendFile ->
 // zernio-seller inbox_media; a Drevo chat through useChatThread.sendVoice -> the private bucket
 // (lib/chatPhotos.js uploadVoice) + chat_messages.audio_path (migration 20270103a).
@@ -8,10 +8,37 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Mic, Send, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { signedUrls } from '../../lib/chatPhotos';
+import { stopVoicePlayback } from './VoicePlayer';
+import { clock } from './voiceWave';
 
 const MAX_SECONDS = 60;
 const RATE = 16000;
+const LIVE_BARS = 32;
+
+// How loud the microphone is right now (0 to 1), for the bars while recording. The bars are only a
+// picture: if the browser will not give them, recording still works.
+function meter(stream) {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new Ctx();
+    ctx.resume?.().catch?.(() => {});
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 512;
+    ctx.createMediaStreamSource(stream).connect(analyser);
+    const data = new Uint8Array(analyser.fftSize);
+    return {
+      level: () => {
+        analyser.getByteTimeDomainData(data);
+        let top = 0;
+        for (const v of data) top = Math.max(top, Math.abs(v - 128));
+        return Math.min(1, (top / 128) * 2);
+      },
+      close: () => { ctx.close?.().catch?.(() => {}); },
+    };
+  } catch {
+    return { level: () => 0, close: () => {} };
+  }
+}
 
 export async function toWav(blob) {
   const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -41,7 +68,7 @@ export async function toWav(blob) {
 export function useVoiceNote({ threadId, onSend, onNotice }) {
   const { t } = useTranslation();
   const [seconds, setSeconds] = useState(null); // null = not recording
-  const rec = useRef(null); // { recorder, stream, timer, keep }
+  const rec = useRef(null); // { recorder, stream, timer, keep, meter }
   const starting = useRef(false);
 
   const finish = useCallback((keep) => {
@@ -57,15 +84,17 @@ export function useVoiceNote({ threadId, onSend, onNotice }) {
   const start = useCallback(async () => {
     if (rec.current || starting.current) return;
     starting.current = true;
+    stopVoicePlayback();
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream);
       const chunks = [];
-      const r = { recorder, stream, keep: false, timer: 0 };
+      const r = { recorder, stream, keep: false, timer: 0, meter: meter(stream) };
       recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
       recorder.onstop = async () => {
         window.clearInterval(r.timer);
+        r.meter.close();
         stream.getTracks().forEach((track) => track.stop());
         rec.current = null;
         setSeconds(null);
@@ -88,7 +117,9 @@ export function useVoiceNote({ threadId, onSend, onNotice }) {
     }
   }, [finish, onSend, onNotice, t]);
 
-  return { seconds, start, send: () => finish(true), cancel: () => finish(false) };
+  const level = useCallback(() => rec.current?.meter.level() || 0, []);
+
+  return { seconds, start, level, send: () => finish(true), cancel: () => finish(false) };
 }
 
 export function VoiceButton({ voice, t }) {
@@ -101,41 +132,35 @@ export function VoiceButton({ voice, t }) {
   );
 }
 
-// Takes the message box's place while recording.
+// Takes the message box's place while recording: delete, time, the sound so far, send.
 export function VoiceBar({ voice, t, centre }) {
   const { t: tr } = useTranslation();
-  const clock = `0:${String(voice.seconds).padStart(2, '0')}`.replace('0:60', '1:00');
-  const round = { flexShrink: 0, width: 38, height: 38, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' };
+  const [levels, setLevels] = useState(() => Array(LIVE_BARS).fill(0));
+  const { level } = voice;
+  // Read here, not in the chat above, so ten reads a second redraw only this strip.
+  useEffect(() => {
+    const id = window.setInterval(() => setLevels((l) => [...l.slice(1), level()]), 100);
+    return () => window.clearInterval(id);
+  }, [level]);
+  const accent = 'var(--sp-accent,#dc2626)';
+  const square = { flexShrink: 0, width: 38, height: 38, borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' };
   return (
     <div style={{ padding: '8px 12px 12px', flexShrink: 0 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: t.inputBg, border: `1px solid ${t.border}`, borderRadius: 14, padding: 6, ...centre }}>
-        <button type="button" onClick={voice.cancel} aria-label={tr('socialChat.voice.cancel')} style={{ ...round, border: 'none', background: 'transparent', color: t.sub }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: t.inputBg, border: `1.5px solid ${accent}`, borderRadius: 14, padding: 6, ...centre }}>
+        <button type="button" onClick={voice.cancel} aria-label={tr('socialChat.voice.cancel')} style={{ ...square, border: 'none', background: 'transparent', color: t.sub }}>
           <Trash2 size={17} />
         </button>
-        <span role="status" style={{ flex: 1, fontSize: 13.5, color: t.text }}>{tr('socialChat.voice.recording')} {clock}</span>
-        <button type="button" onClick={voice.send} aria-label={tr('socialChat.voice.send')} style={{ ...round, border: 'none', background: 'var(--sp-accent,#dc2626)', color: '#fff' }}>
+        <span aria-hidden className="animate-pulse" style={{ flexShrink: 0, width: 9, height: 9, borderRadius: '50%', background: accent }} />
+        <span role="status" aria-label={tr('socialChat.voice.recording')} style={{ flexShrink: 0, fontSize: 13.5, fontVariantNumeric: 'tabular-nums', color: t.text }}>{clock(voice.seconds)}</span>
+        <span aria-hidden style={{ flex: 1, minWidth: 0, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 2, overflow: 'hidden' }}>
+          {levels.map((v, i) => (
+            <span key={i} style={{ flex: 1, height: 3 + Math.round(v * 25), borderRadius: 1, background: accent }} />
+          ))}
+        </span>
+        <button type="button" onClick={voice.send} aria-label={tr('socialChat.voice.send')} style={{ ...square, border: 'none', background: accent, color: '#fff' }}>
           <Send size={16} />
         </button>
       </div>
     </div>
-  );
-}
-
-// One recording inside a message. `local` = the sender's own copy while it is still going up.
-// The bucket is private: the link lasts 10 minutes and is asked for again if it has run out.
-export function VoiceMessage({ path, local = null, t }) {
-  const { t: tr } = useTranslation();
-  const [url, setUrl] = useState(local);
-  const [gone, setGone] = useState(false);
-  const retried = useRef(false);
-  const sign = useCallback(() => {
-    signedUrls([path]).then(([u]) => (u ? setUrl(u) : setGone(true)), () => setGone(true));
-  }, [path]);
-  useEffect(() => { if (!local) sign(); }, [local, sign]);
-  if (gone) return <span style={{ fontSize: 11.5, color: t.sub }}>{tr('socialChat.voice.gone')}</span>;
-  return (
-    <audio controls preload="metadata" src={url || undefined} style={{ width: 240, maxWidth: '100%' }}
-      onLoadedData={() => { retried.current = false; }}
-      onError={() => { if (!url || local) return; if (retried.current) { setGone(true); return; } retried.current = true; sign(); }} />
   );
 }

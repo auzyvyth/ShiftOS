@@ -4,7 +4,8 @@ import { Check, CheckCheck, Send, AlertCircle, Eye, ShieldAlert, Sparkles, X, Lo
 import { useChatThread, tickState, chatKindsReady, chatVoiceReady } from '../../hooks/useChat';
 import { isSocialId, useSocialThread } from './social/useSocialThread';
 import NetworkLogo from './social/NetworkLogo';
-import { useVoiceNote, VoiceButton, VoiceBar, VoiceMessage } from './voiceNote';
+import { useVoiceNote, VoiceButton, VoiceBar } from './voiceNote';
+import VoicePlayer from './VoicePlayer';
 import InfoHint from '../ui/InfoHint';
 import { MAX_BYTES } from '../../../supabase/functions/_shared/inboxReply.js';
 import PushPromptStrip from './PushPromptStrip';
@@ -154,6 +155,18 @@ function Bubble({ msg, mine, t, role, cardCtx }) {
     ? '8px 0 20px -5px rgba(220,38,38,0.55)'
     : '-8px 0 20px -5px rgba(220,38,38,0.45)';
 
+  // One look for every coloured bubble: text and voice.
+  const bubble = {
+    background: mine ? t.mine : t.theirs,
+    color: mine ? t.mineText : t.theirsText,
+    border: mine ? t.mineBorder : t.theirsBorder,
+    borderRadius: mine ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
+    padding:'9px 13px', fontSize:14, lineHeight:1.55,
+    wordBreak:'break-word', whiteSpace:'pre-wrap',
+    opacity: msg.pending ? 0.65 : 1,
+    boxShadow: glowShadow ? `${t.shadow}, ${glowShadow}` : t.shadow,
+  };
+
   return (
     <div style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', marginBottom:8 }}>
       <div style={{ maxWidth:'78%', minWidth:0 }}>
@@ -165,16 +178,16 @@ function Bubble({ msg, mine, t, role, cardCtx }) {
         )}
         {/* OMNICHAT: photos and voice notes of a Facebook / Instagram chat (Meta's own links). */}
         {msg.media?.map((m, i) => (
-          <div key={i} style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', marginBottom:4, opacity: msg.pending ? 0.65 : 1 }}>
+          <div key={i} style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', marginBottom:4, opacity: msg.pending && m.type !== 'audio' ? 0.65 : 1 }}>
             {m.type === 'audio'
-              ? <audio controls preload="metadata" src={m.url} style={{ width:240, maxWidth:'100%' }} />
+              ? <VoicePlayer url={m.url} blob={m.blob || null} seed={`${msg.id}-${i}`} mine={mine} t={t} bubble={bubble} />
               : <a href={m.url} target="_blank" rel="noopener noreferrer"><img src={m.url} alt="" style={{ display:'block', maxWidth:220, width:'100%', maxHeight:280, objectFit:'cover', borderRadius:12, border:`1px solid ${t.border}` }} /></a>}
           </div>
         ))}
         {/* CHAT-VOICE: a Drevo chat's recording (private bucket). */}
         {msg.audio_path && (
-          <div style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', opacity: msg.pending ? 0.65 : 1 }}>
-            <VoiceMessage path={msg.audio_path} local={msg.audio_local || null} t={t} />
+          <div style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start' }}>
+            <VoicePlayer path={msg.audio_path} blob={msg.audio_blob || null} seed={msg.id} mine={mine} t={t} bubble={bubble} />
           </div>
         )}
         {msg.listing ? (
@@ -191,16 +204,7 @@ function Bubble({ msg, mine, t, role, cardCtx }) {
             <ChatCard msg={msg} ctx={{ ...cardCtx, mine }} />
           </div>
         ) : !msg.body ? null : (
-        <div style={{
-          background: mine ? t.mine : t.theirs,
-          color: mine ? t.mineText : t.theirsText,
-          border: mine ? t.mineBorder : t.theirsBorder,
-          borderRadius: mine ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
-          padding:'9px 13px', fontSize:14, lineHeight:1.55,
-          wordBreak:'break-word', whiteSpace:'pre-wrap',
-          opacity: msg.pending ? 0.65 : 1,
-          boxShadow: glowShadow ? `${t.shadow}, ${glowShadow}` : t.shadow,
-        }}>
+        <div style={bubble}>
           {hidden
             ? <RedactedBody text={msg.body_ai} onReveal={() => setRevealed(true)} t={t} />
             : msg.body}

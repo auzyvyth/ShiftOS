@@ -56,7 +56,7 @@ const PER_PAGE = 50;
 // two on a phone, one row of four on a desktop.
 const HOME_ROW_CARS = 4;
 // The hero's car: a see-through cut-out on the drawn studio gradient (home.css).
-const HERO_CAR = '/new-cars/jaecoo/omoda-c9.webp';
+const HERO_CAR = '/home/seal-hero.webp';
 // The home rows are used + recon stock only. New-car advisor cards have their
 // own way in (the New tab -> /new-cars/:brand/:model): left in, they filled every
 // "All cars" slot (the newest 14 live listings were all model cards, 2026-10-22).
@@ -735,6 +735,10 @@ export default function MarketplacePage() {
         /* Cars grid — showroom-style horizontal cards, two columns on desktop and
            a single column on phones (matches /showroom). */
         .mp-cars-grid > * { min-width: 0; }
+        /* Small windows: three cars across instead of two very wide ones. */
+        @media(min-width:641px) and (max-width:1023px) {
+          .mp-cars-grid.sc-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr)); gap:16px; }
+        }
 
         /* ── Featured cards ── */
 
@@ -846,9 +850,11 @@ export default function MarketplacePage() {
           <div className="hh-stage" aria-hidden="true" />
           <div className="hh-slash" aria-hidden="true" />
           <div className="hh-inner">
-            <h1 className="hh-h1">{t('mkt.h1a')}<span>{t('mkt.h1b')}</span></h1>
-            <p className="hh-sub">{t('mkt.home.sub')}</p>
-            <p className="hh-sub2">{t('mkt.home.sub2')}</p>
+            <div className="hh-copy">
+              <h1 className="hh-h1">{t('mkt.h1a')}<span>{t('mkt.h1b')}</span></h1>
+              <p className="hh-sub">{t('mkt.home.sub')}</p>
+              <p className="hh-sub2">{t('mkt.home.sub2')}</p>
+            </div>
             <div className="hh-car" aria-hidden="true">
               <img src={HERO_CAR} alt="" width="1904" height="958" fetchPriority="high" decoding="async" />
             </div>
@@ -930,7 +936,7 @@ export default function MarketplacePage() {
               trust strip so every left edge down the fold lines up. ── */}
         <section style={{ background: '#F7F6F2', padding: '16px 0', borderTop: '1px solid rgba(0,0,0,0.06)' }}>
           <div style={{ maxWidth: '1360px', margin: '0 auto', padding: '0 clamp(20px, 4vw, 48px)' }}>
-            <div style={{ display: 'flex', gap: '16px', overflowX: 'auto', scrollbarWidth: 'none', msOverflowStyle: 'none', paddingBottom: '2px' }}>
+            <div className="mp-quick">
               {[
                 { groupLabel: t('mkt.grp.condition'), pills: [
                   { label: t('lst.chip.used'),          paramKey: 'condition', paramVal: 'used' },

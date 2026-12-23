@@ -8653,6 +8653,9 @@
   "socialChat": {
     "voice": {
       "notSent": "The voice message was not sent. Try again.",
+      "play": "Play voice message",
+      "pause": "Pause voice message",
+      "seek": "Position in the recording",
       "gone": "Recording not available.",
       "record": "Record a voice message",
       "recording": "Recording",
