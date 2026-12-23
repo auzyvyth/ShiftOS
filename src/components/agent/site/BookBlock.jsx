@@ -9,6 +9,7 @@ import { carLabel } from '../../../utils/liveMaths';
 import { slotLabel } from '../../../utils/pageSite';
 import { bookDays, daySlots, OPEN_RULE } from '../../../utils/pageBooking';
 import { prefetchBookingSlots } from '../../BookingCalendar';
+import useAuthCaptcha from '../../../hooks/useAuthCaptcha';
 
 // "Book a visit" (PAGE-SITE 3, owner 2026-11-26: the appointment pass of a Proton advisor's site,
 // but a REAL booking). It goes through the one public booking route, /api/booking (rate-limited,
@@ -55,6 +56,7 @@ export default function BookBlock({ cars, firstName, slug, place, avatar }) {
   const [errs, setErrs] = useState({});
   const [state, setState] = useState('idle'); // idle | sending | sent | failed
   const [failText, setFailText] = useState('');
+  const { getToken } = useAuthCaptcha();
   if (!options.length) return null;
 
   const set = (patch) => { setF((x) => ({ ...x, ...patch })); setErrs({}); if (state === 'failed') setState('idle'); };
@@ -81,6 +83,7 @@ export default function BookBlock({ cars, firstName, slug, place, avatar }) {
     const e = check();
     if (Object.keys(e).length) { setErrs(e); return; }
     setState('sending');
+    const token = await getToken(); // proof of a person, checked by api/booking.js
     try {
       // The slot is Malaysian time, whatever the buyer's phone is set to.
       const at = new Date(`${day}T${f.time}:00+08:00`);
@@ -92,6 +95,7 @@ export default function BookBlock({ cars, firstName, slug, place, avatar }) {
           appointmentDate: at.toISOString(),
           notes: `${purposeLabel}. ${t('apb.notes', { name: firstName })}`,
           refSlug: slug || null,
+          token,
         }),
       });
       if (res.ok) { setState('sent'); return; }
@@ -99,7 +103,8 @@ export default function BookBlock({ cars, firstName, slug, place, avatar }) {
       setFailText(res.status === 429 ? t('apb.fTooMany')
         : data?.error === 'Invalid phone number' ? t('apb.fPhone')
           : data?.error === 'Invalid appointment date' ? t('apb.fPast')
-            : t('apb.fNet', { name: firstName }));
+            : res.status === 403 ? t('cdp.bookingCheckFailed')
+              : t('apb.fNet', { name: firstName }));
       setState('failed');
     } catch {
       setFailText(t('apb.fNet', { name: firstName }));

@@ -12,6 +12,7 @@ import React, {
   useMemo,
 } from "react";
 import { supabase } from "../supabaseClient";
+import { AI_FEATURES_ENABLED } from '../utils/aiFeatureFlag';
 import i18n from "i18next";
 import { toast } from "sonner";
 import { useModalHistory } from "../hooks/useModalHistory";
@@ -3393,7 +3394,7 @@ export default function TikTokStudioV3({ listing, onClose, backdrops = false }) 
       ["photo", "Photo", ImagePlus],
       ["design", "Design", Palette],
       ["brand", "Brand", Stamp],
-      ["ai", "AI", Sparkles],
+      ...(AI_FEATURES_ENABLED ? [["ai", "AI", Sparkles]] : []),
     ],
     photo: [
       ["replace", "Replace", RefreshCw],

@@ -55,7 +55,7 @@ export default function PlansPage() {
     setBusy(true);
     try {
       const { data } = await supabase.auth.getSession();
-      if (data?.session?.user) await ensureBuyerProfile(data.session.user);
+      if (data?.session?.user) await ensureBuyerProfile(data.session.user, { switchToBuyer: true });
     } catch {
       /* fall through — /account's own guard re-checks and bounces if needed */
     }

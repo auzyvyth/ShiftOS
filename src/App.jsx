@@ -5,6 +5,8 @@ import { Route, Routes, BrowserRouter as Router, useLocation, Navigate } from "r
 import { Toaster } from "sonner";
 import { useTranslation } from "react-i18next";
 import SignInSheetHost from "./components/auth/SignInSheetHost";
+import BuyerConsentHost from "./components/auth/BuyerConsentHost";
+import { AI_FEATURES_ENABLED } from "./utils/aiFeatureFlag";
 import GoogleOneTapSlot from "./components/GoogleOneTapSlot";
 import SocialConsentHost from "./components/social/SocialConsentHost";
 import UsageConsentHost from "./components/usage/UsageConsentHost";
@@ -217,6 +219,8 @@ function App() {
       />
       {/* In-page sign-in for chat / save (lib/buyerAuth.js requestBuyerSignIn) */}
       <SignInSheetHost />
+      {/* A signed-in buyer with no recorded agreement to the Terms: ask once (PDPA) */}
+      <BuyerConsentHost />
       <OneTapGate />
       {/* One question after a seller submits a car: may Drevo feature it on its own pages? (SOCIAL-1) */}
       <SocialConsentHost />
@@ -336,7 +340,8 @@ function App() {
           {/* Protected — Drevo */}
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/dashboard/:tab" element={<DashboardPage />} />
-          <Route path="/dashboard/import-stock" element={<ImportStockPage />} />
+          {/* AI import: closed until AI is paid for (utils/aiFeatureFlag.js) */}
+          <Route path="/dashboard/import-stock" element={AI_FEATURES_ENABLED ? <ImportStockPage /> : <Navigate to="/dashboard/stock" replace />} />
           <Route path="/salesman" element={<SalesmanPanel />} />
           {/* ONE route with an optional :tab segment, not two separate Route
               entries for the same component. Two entries (one for the bare

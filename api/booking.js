@@ -10,6 +10,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { applyCors } from '../lib/cors.js';
 import { opsAlert } from '../lib/opsAlert.js';
+import { verifyTurnstile, clientIp } from '../lib/turnstile.js';
 import { normalizePhone, isValidMyPhone } from '../src/lib/phone.js';
 
 const SUPABASE_URL = 'https://lemdkdizdlcirhbzqlos.supabase.co';
@@ -20,7 +21,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { carId, dealerId, name, phone, state, appointmentDate, bookingType, notes, refSlug } =
+  const { carId, dealerId, name, phone, state, appointmentDate, bookingType, notes, refSlug, token } =
     req.body || {};
 
   // Buying-intent qualifier (window-shopper triage). Keep in sync with
@@ -48,6 +49,12 @@ export default async function handler(req, res) {
   todayUTC.setUTCHours(0, 0, 0, 0);
   if (isNaN(dt.getTime()) || dt < todayUTC) {
     return res.status(400).json({ error: 'Invalid appointment date' });
+  }
+
+  // Proof-of-human, same check as api/enquiry.js. Open only when TURNSTILE_SECRET is unset.
+  const human = await verifyTurnstile(token, clientIp(req));
+  if (!human.ok) {
+    return res.status(403).json({ error: 'captcha_failed', reason: human.reason });
   }
 
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

@@ -6294,7 +6294,8 @@
       "underbody": "Undercarriage",
       "spare": "Spare tyre",
       "flaw": "Flaw close-up"
-    }
+    },
+    "bookingCheckFailed": "Your booking wasn't sent: we couldn't check that you're a person. Refresh the page and try again, or contact the seller on WhatsApp."
   },
   "shell": {
     "skip": "Skip to main content",
@@ -8689,8 +8690,8 @@
     "heroLine2": "buy with confidence",
     "b1t": "Save and compare cars",
     "b1d": "Pick up where you left off on any device.",
-    "b2t": "Price-drop alerts",
-    "b2d": "Hear about it when a saved car drops in price.",
+    "b2t": "Every chat in one place",
+    "b2d": "Your chats with sellers stay in your account.",
     "b3t": "Faster enquiries",
     "b3d": "Contact sellers without re-typing your details.",
     "b4t": "Sell when you're ready",
@@ -8780,5 +8781,11 @@
     "googleFail": "Couldn't start Google sign-in. Please try again.",
     "signedIn": "Signed in",
     "signedInAs": "Signed in as {{name}}"
+  },
+  "buyerConsent": {
+    "title": "One step before you continue",
+    "agree": "I agree",
+    "signOut": "Log out",
+    "fail": "Not saved. Please try again."
   }
 }
