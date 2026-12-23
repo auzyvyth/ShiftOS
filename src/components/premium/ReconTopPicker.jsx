@@ -20,7 +20,7 @@ export default function ReconTopPicker({ userId, hide = [], cover = false, onSav
   useEffect(() => {
     let off = false;
     Promise.all([
-      supabase.from('car_listings').select('id, brand, model, year, variant, images, condition, is_recon, is_model_card, new_car_model_id')
+      supabase.from('car_listings').select('id, brand, model, year, variant, images, condition, is_recon, new_car_model_id')
         .or(`dealer_id.eq.${userId},assigned_to.eq.${userId}`).in('status', ['available', 'reserved'])
         .order('created_at', { ascending: false }).limit(60),
       supabase.from('profiles').select('cover_url, car_order').eq('id', userId).maybeSingle(),

@@ -925,7 +925,7 @@ export default function AdminPanel() {
                               <div style={{ display: "flex", gap: 5 }}>
                                 {l.slug && (
                                   <a
-                                    href={`/car/${l.slug}`}
+                                    href={`/showroom/${l.slug}`}
                                     target="_blank"
                                     rel="noreferrer"
                                     style={{

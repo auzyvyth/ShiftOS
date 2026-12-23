@@ -8,6 +8,7 @@ import { isAdultFromIC } from '../utils/icAge';
 import { MY_STATES, cityOptionsFor } from '../utils/locations';
 import DealerPendingApproval from '../components/DealerPendingApproval';
 import useAuthCaptcha from '../hooks/useAuthCaptcha';
+import { emailActionGate, EMAIL_ACTIONS } from '../utils/authThrottle';
 import { advanceOnEnter } from '../utils/onboardingKeys';
 import { isGoogleBlockedBrowser, GOOGLE_IN_APP_MESSAGE } from '../utils/installPrompt';
 import PhoneInput from '../components/ui/PhoneInput';
@@ -144,13 +145,6 @@ const TIERS = {
 };
 
 
-const DEALER_TYPES = [
-  'Independent Dealer','Franchise Dealer','Used Car Lot',
-  'Car Rental','Multi-Brand Showroom',
-];
-
-const FLEET_SIZES = ['1–5 cars','6–15 cars','16–30 cars','31–50 cars','50+ cars'];
-
 function validateIC(ic) {
   return /^\d{12}$/.test(ic.replace(/-/g, ''));
 }
@@ -236,6 +230,8 @@ export default function DealerOnboarding() {
   const [subChecking, setSubChecking] = useState(false);
 
   const [showPw, setShowPw] = useState(false);
+  const [awaitingConfirm, setAwaitingConfirm] = useState(false);
+  const [resendMsg, setResendMsg] = useState('');
   // SIGNUP-1: "is this really a dealership?" asked once per tab before the Terms.
   const [bizOk, setBizOk] = useState(() => {
     try { return sessionStorage.getItem('ob_biz_ok') === '1'; } catch { return false; }
@@ -272,7 +268,7 @@ export default function DealerOnboarding() {
     email: '', password: '', confirmPassword: '',
     fullName: '', icNumber: '',
     phone: '+60',
-    dealerName: '', dealerType: '', ssmNumber: '', fleetSize: '',
+    dealerName: '', ssmNumber: '',
     state: '', city: '', address: '',
     subdomain: '',
   });
@@ -417,6 +413,13 @@ export default function DealerOnboarding() {
         setErr('An account with this email already exists. Please log in instead.');
         return;
       }
+      // The email must be confirmed first: until then there is no session, so the next
+      // step could not save anything (same screen as SalesmanOnboarding).
+      if (data?.user && !data.session) {
+        setUserEmail(data.user.email);
+        setAwaitingConfirm(true);
+        return;
+      }
       if (data?.user) {
         setUserId(data.user.id);
         setUserEmail(data.user.email);
@@ -426,6 +429,20 @@ export default function DealerOnboarding() {
       setErr(e.message);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const resendConfirmation = async () => {
+    setResendMsg('');
+    try {
+      const gate = await emailActionGate(form.email, EMAIL_ACTIONS.RESEND);
+      if (!gate.allowed) { setResendMsg(gate.message); return; }
+      const captchaToken = await getToken();
+      const { error } = await supabase.auth.resend({ type: 'signup', email: form.email, options: { captchaToken } });
+      if (error) throw error;
+      setResendMsg('Sent. Check your inbox (and spam folder).');
+    } catch (e) {
+      setResendMsg(e.message);
     }
   };
 
@@ -511,8 +528,6 @@ export default function DealerOnboarding() {
         city: form.city || null,
         location: form.address || null,
         ssm_number: form.ssmNumber || null,
-        fleet_size: form.fleetSize || null,
-        dealer_type: form.dealerType || null,
         is_active: true,
         onboarding_complete: true,
         plan: planMap[tier] || 'dealer_starter',
@@ -541,7 +556,7 @@ export default function DealerOnboarding() {
     setShowResumeChoice(false);
     setUserId(null);
     setUserEmail('');
-    setForm({ email: '', password: '', confirmPassword: '', fullName: '', icNumber: '', phone: '+60', dealerName: '', dealerType: '', ssmNumber: '', fleetSize: '', state: '', city: '', address: '', subdomain: '' });
+    setForm({ email: '', password: '', confirmPassword: '', fullName: '', icNumber: '', phone: '+60', dealerName: '', ssmNumber: '', state: '', city: '', address: '', subdomain: '' });
     setStep(0);
   };
 
@@ -562,6 +577,28 @@ export default function DealerOnboarding() {
           <button className="eo-ghost" onClick={resetAndStart}>USE A DIFFERENT ACCOUNT</button>
           <p style={{ textAlign: 'center', marginTop: 24, fontSize: 12, color: 'rgba(255,255,255,0.2)' }}>
             <a href="/login" style={{ color: 'rgba(220,38,38,0.5)', textDecoration: 'none' }}>Sign in to existing account</a>
+          </p>
+        </div>
+      </div>
+    </>
+  );
+
+  if (awaitingConfirm) return (
+    <>
+      <style>{CSS}</style>
+      <div className="eo-resume-root">
+        <div style={{ width: "min(420px, 90%)", padding: "0 20px" }}>
+          <div className="eo-logo" style={{ justifyContent: 'center', marginBottom: 24 }}>
+            <img src="/drevo-logo-white.png" alt="Drevo" width="688" height="120" className="eo-logo-img" />
+          </div>
+          <div className="eo-heading" style={{ textAlign: 'center' }}>Check your email</div>
+          <p className="eo-sub" style={{ marginBottom: 4, textAlign: 'center' }}>We sent a confirmation link to</p>
+          <p style={{ color: '#E8EDF5', fontWeight: 600, fontSize: 15, marginBottom: 20, textAlign: 'center', wordBreak: 'break-all' }}>{userEmail}</p>
+          <p className="eo-sub" style={{ textAlign: 'center' }}>Open the link to continue your sign-up.</p>
+          <button className="eo-ghost" style={{ marginTop: 0 }} onClick={resendConfirmation}>RESEND EMAIL</button>
+          {resendMsg && <div className="eo-hint" style={{ textAlign: 'center', marginTop: 10 }}>{resendMsg}</div>}
+          <p style={{ textAlign: 'center', marginTop: 20, fontSize: 12 }}>
+            <a href="/login" style={{ color: 'rgba(220,38,38,0.55)', textDecoration: 'none' }}>Sign in to existing account</a>
           </p>
         </div>
       </div>
@@ -744,22 +781,12 @@ export default function DealerOnboarding() {
                 <label className="eo-label">DEALERSHIP NAME</label>
                 <input className="eo-inp" type="text" placeholder="Fast Track Auto Sdn Bhd" value={form.dealerName}
                   onChange={e => upd('dealerName')(e.target.value)} />
-                <label className="eo-label">TYPE OF DEALERSHIP</label>
-                <select className="eo-select" value={form.dealerType} onChange={e => upd('dealerType')(e.target.value)}>
-                  <option value="">Select type</option>
-                  {DEALER_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-                </select>
                 <label className="eo-label">
                   SSM REGISTRATION NUMBER <span style={{ color: 'rgba(255,255,255,0.18)', fontWeight: 400 }}>— OPTIONAL</span>
                 </label>
                 <input className="eo-inp" type="text" placeholder="e.g. 1234567-A" value={form.ssmNumber}
                   onChange={e => upd('ssmNumber')(e.target.value)} />
                 <p className="eo-hint">Required within 14 days for full verification and access to advanced features.</p>
-                <label className="eo-label">CURRENT FLEET SIZE</label>
-                <select className="eo-select" value={form.fleetSize} onChange={e => upd('fleetSize')(e.target.value)}>
-                  <option value="">Select fleet size</option>
-                  {FLEET_SIZES.map(f => <option key={f} value={f}>{f}</option>)}
-                </select>
                 {err && <div className="eo-error">{err}</div>}
                 <button className="eo-btn"
                   disabled={!form.dealerName.trim() || loading}
@@ -843,7 +870,6 @@ export default function DealerOnboarding() {
                     ['IC NUMBER', form.icNumber ? '••••••-••-' + form.icNumber.replace(/-/g, '').slice(-4) : '—'],
                     ['PHONE', toPlus60(form.phone)],
                     ['DEALERSHIP', form.dealerName],
-                    ['TYPE', form.dealerType || '—'],
                     ['STATE', form.state],
                     ['SUBDOMAIN', form.subdomain + '.drevo.my'],
                   ].map(([k, v]) => (

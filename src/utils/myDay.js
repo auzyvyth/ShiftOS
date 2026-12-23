@@ -26,3 +26,13 @@ export function localInputToIso(value) {
   const d = new Date(value);
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
+
+// A calendar month as two dates for a DATE column (expense_date, sold_date, purchase_date):
+// { from: 'YYYY-MM-01', to: first day of the next month }. Query with gte(from) + lt(to).
+// Never send start.toISOString() to a DATE column: midnight on the 1st in Malaysia is still the last day
+// of the month before in UTC, so every month took one day from its neighbour. Reads the date's own local
+// parts because the panels build "the month" as new Date(year, month, 1). `npm run test:myday`.
+export function monthDateRange(d = new Date()) {
+  const first = (y, m) => { const x = new Date(y, m, 1); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-01`; };
+  return { from: first(d.getFullYear(), d.getMonth()), to: first(d.getFullYear(), d.getMonth() + 1) };
+}
