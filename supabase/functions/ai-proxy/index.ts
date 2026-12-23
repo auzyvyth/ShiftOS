@@ -11,8 +11,8 @@ const FEATURES: Record<string, { model: string; maxTokens: number }> = {
   wa_reply: { model: "claude-haiku-4-5-20251001", maxTokens: 1024 },
   lead_score: { model: "claude-haiku-4-5-20251001", maxTokens: 512 },
   followup: { model: "claude-haiku-4-5-20251001", maxTokens: 512 },
-  sales_manager: { model: "claude-sonnet-4-20250514", maxTokens: 1000 },
-  crm_assist: { model: "claude-sonnet-4-20250514", maxTokens: 1000 },
+  sales_manager: { model: "claude-sonnet-4-6", maxTokens: 1000 },
+  crm_assist: { model: "claude-sonnet-4-6", maxTokens: 1000 },
   general: { model: "claude-haiku-4-5-20251001", maxTokens: 1024 },
 };
 

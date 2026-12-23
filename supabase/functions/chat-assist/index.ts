@@ -14,7 +14,7 @@ import { corsHeaders } from "../_shared/cors.ts";
 // Trust boundary: output is a DRAFT for the salesman to read and send himself,
 // or an answer addressed to the salesman. Nothing here messages a buyer.
 
-const MODEL = "claude-sonnet-4-20250514";
+const MODEL = "claude-sonnet-4-6";
 const MAX_TOKENS = 700;
 const MAX_TURNS = 40;
 
@@ -91,12 +91,14 @@ serve(async (req) => {
       .eq("id", threadId).single();
 
     // REDACTED VIEW ONLY. chat_messages_ai has no `body` column.
-    const { data: msgs, error: msgErr } = await db
+    // The NEWEST turns, put back in reading order (oldest-first with a limit gave the start of a long chat).
+    const { data: newest, error: msgErr } = await db
       .from("chat_messages_ai")
       .select("sender_role, body_ai, created_at")
       .eq("thread_id", threadId)
-      .order("created_at", { ascending: true })
+      .order("created_at", { ascending: false })
       .limit(MAX_TURNS);
+    const msgs = newest?.reverse();
     if (msgErr) return json({ error: "could not read conversation" }, 500, origin);
     if (!msgs?.length) return json({ error: "no messages yet" }, 400, origin);
 

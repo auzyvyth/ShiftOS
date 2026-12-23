@@ -85,7 +85,7 @@ export async function runSweep(admin: any) {
         // Take every live Facebook post of this car down.
         let taken = 0;
         if (acc.facebook) {
-          for (const p of await ctx.listMine()) {
+          for (const p of await ctx.allMine()) { // every post of the last 30 days, not only the newest few
             if (p.slug !== car.slug) continue;
             if (!p.platforms.some((x: any) => x.platform === "facebook" && String(x.status).toLowerCase() === "published")) continue;
             const u = await zernio("POST", `/posts/${p.post_id}/unpublish`, { platform: "facebook", accountId: acc.facebook.accountId });

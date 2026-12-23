@@ -2,6 +2,15 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { getBotToken } from "../_shared/telegramToken.ts";
 
+// This post keeps its bold lines, so marks that would break Telegram's Markdown are taken out of the seller's own words.
+const plain = (v: unknown) => String(v ?? "").replace(/[*_`[\]]/g, " ").replace(/ {2,}/g, " ").trim();
+
+// wa.me needs 60 + the number once. Saved numbers already start with 60 (or 0 in old rows).
+const waNumber = (v: unknown) => {
+  const d = String(v ?? "").replace(/\D/g, "");
+  return d.startsWith("60") ? d : "60" + d.replace(/^0+/, "");
+};
+
 serve(async (req) => {
   // Verify this came from Supabase, not an arbitrary caller. Fails CLOSED: the
   // old `if (secret && ...)` let everyone through whenever WEBHOOK_SECRET was
@@ -58,7 +67,7 @@ serve(async (req) => {
       }
       if (!found) return new Response("no superadmin telegram", { status: 200 });
       recipient = found;
-      posterNote = `🆕 *New Salesman Lite listing* — by ${profile.full_name || "a salesman"}\n\n`;
+      posterNote = `🆕 *New Salesman Lite listing* — by ${plain(profile.full_name) || "a salesman"}\n\n`;
     } else {
       if (!profile.telegram_auto_post) return new Response("auto-post off", { status: 200 });
       recipient.telegram_bot_token = await getBotToken(supabase, profile.id);
@@ -72,32 +81,32 @@ serve(async (req) => {
       : "";
 
     const lines = [
-      `🚗 *${l.year || ""} ${l.brand} ${l.model}${l.variant ? " " + l.variant : ""}*`,
+      `🚗 *${plain([l.year, l.brand, l.model, l.variant].filter(Boolean).join(" "))}*`,
       `━━━━━━━━━━━━━━━━━━━━━━`,
       ``,
       `📋 *DETAILS*`,
       l.mileage ? `• Mileage: ${Number(l.mileage).toLocaleString()} km` : null,
       l.engine_cc ? `• Engine: ${Number(l.engine_cc).toLocaleString()} cc` : null,
-      l.transmission ? `• Transmission: ${l.transmission}` : null,
-      l.colour ? `• Colour: ${l.colour}` : null,
+      l.transmission ? `• Transmission: ${plain(l.transmission)}` : null,
+      l.colour ? `• Colour: ${plain(l.colour)}` : null,
       l.condition ? `• Condition: ${l.condition.charAt(0).toUpperCase() + l.condition.slice(1)}` : null,
-      l.city || l.state ? `• Location: ${[l.city, l.state].filter(Boolean).join(", ")}` : null,
+      l.city || l.state ? `• Location: ${plain([l.city, l.state].filter(Boolean).join(", "))}` : null,
       ``,
       `💰 *PRICE: RM ${(l.selling_price || 0).toLocaleString()}*`,
       l.original_price && l.original_price > l.selling_price
         ? `~Was: RM ${l.original_price.toLocaleString()}~` : null,
       discount || null,
-      l.features ? `\n✨ *FEATURES*\n${l.features}` : null,
-      l.specs ? `\n🔧 *SPECS*\n${l.specs}` : null,
-      l.options ? `\n📝 *ABOUT*\n${l.options}` : null,
+      l.features ? `\n✨ *FEATURES*\n${plain(l.features)}` : null,
+      l.specs ? `\n🔧 *SPECS*\n${plain(l.specs)}` : null,
+      l.options ? `\n📝 *ABOUT*\n${plain(l.options)}` : null,
       ``,
       profile.whatsapp_number
-        ? `📲 *Enquire:* https://wa.me/60${profile.whatsapp_number.replace(/\D/g, "")}`
+        ? `📲 *Enquire:* https://wa.me/${waNumber(profile.whatsapp_number)}`
         : null,
       ``,
       [l.brand, l.model, l.condition, l.state, "UsedCars", "Malaysia", "CarForSale"]
         .filter(Boolean)
-        .map((t) => `#${t.replace(/\s+/g, "")}`)
+        .map((t) => `#${plain(t).replace(/\s+/g, "")}`)
         .join(" "),
     ].filter((x) => x !== null).join("\n");
 
