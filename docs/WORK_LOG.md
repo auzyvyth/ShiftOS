@@ -9,6 +9,11 @@ released to drevo.my through a PR into `main`. A line marked *(not in git)* was 
 the chat notes and not checked against code.
 
 ## 23 Dec 2026
+- Third group of the same check (REPO-CHECK), server messages. Code only: **no edge function deployed yet**, so nothing changes on staging or drevo.my until the owner says yes.
+  - `appointment-reminder`: viewing times in Malaysia's time (they showed 8 hours early). `telegram-enquiry-notify` and `telegram-notify`: names and messages go out as plain text, so a `_` or `*` no longer stops the alert; the WhatsApp link no longer repeats the 60.
+  - `zernio-seller` (sweep): a sold car's post is looked for in all recent posts, not only the newest 20.
+  - `ai-proxy`, `chat-assist`: moved off a retired model; `chat-assist` reads the newest messages of a long chat, not the oldest.
+  - Team page: the owner no longer types a starting password for new staff; everyone gets an email to set their own, as salesmen already did. (PR into staging, branch `fix/server-messages`)
 - Broken buttons and wrong numbers, first group (REPO-CHECK, owner: "make a plan for each bugs, fix the lightest one first"). No database change, no server function change:
   - "Upgrade to Premium" in the locked AI box opened a page that does not exist; it now opens /plans. "View" on a car in the dealer admin screen now opens /showroom/<car>.
   - Incoming leads (new panel for salesmen under a dealer) asked for a column that does not exist and always showed an error; it loads now. The top-cars picker and the model names in Premium page settings had the same fault.
