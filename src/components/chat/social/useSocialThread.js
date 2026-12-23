@@ -167,7 +167,7 @@ export function useSocialThread(threadId) {
     const picture = file.type.startsWith('image/');
     const mine = {
       id: `temp-${key}`, sender_role: 'seller', body: '', way, pending: true, created_at: new Date().toISOString(),
-      media: [{ type: picture ? 'image' : 'audio', url: URL.createObjectURL(file) }],
+      media: [{ type: picture ? 'image' : 'audio', url: URL.createObjectURL(file), blob: picture ? null : file }],
       known: new Set((data?.messages || []).map((m) => m.id)),
     };
     setOutbox((list) => [...list, mine]);

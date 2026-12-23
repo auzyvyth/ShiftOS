@@ -8634,6 +8634,9 @@
   "socialChat": {
     "voice": {
       "notSent": "Mesej suara tidak dihantar. Sila cuba lagi.",
+      "play": "Mainkan mesej suara",
+      "pause": "Jeda mesej suara",
+      "seek": "Kedudukan dalam rakaman",
       "gone": "Rakaman tidak tersedia.",
       "record": "Rakam mesej suara",
       "recording": "Merakam",
