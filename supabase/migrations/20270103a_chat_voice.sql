@@ -1,7 +1,7 @@
 -- CHAT-VOICE (2026-12-23): both sides of a Drevo chat can send a voice message (at most 1 minute).
 --
--- NOT APPLIED YET. Waits for the owner's word and the 00:00-09:00 MYT window. Safe to run before or
--- after the app code: until it has run, the chat reads as before and shows no mic button.
+-- APPLIED 2026-12-23 about 11 PM MYT, on the owner's word ("Do it now"), outside the usual
+-- 00:00-09:00 window. The app code is safe either way: without this it shows no mic button.
 -- Needs 20261222a_chat_photos.sql (applied). No edge function to deploy.
 --
 -- How the pieces connect (the same road as chat photos)

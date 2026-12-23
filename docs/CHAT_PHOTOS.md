@@ -100,8 +100,8 @@ and only sending a photo fails.
 
 ## Voice messages (CHAT-VOICE, 23 Dec 2026)
 
-Same road as photos, one WAV file per message, at most 1 minute. **Migration
-`20270103a_chat_voice.sql` is not applied yet**; until it is, the chat shows no mic button.
+Same road as photos, one WAV file per message, at most 1 minute. Migration
+`20270103a_chat_voice.sql` was applied on 23 Dec 2026.
 
 - App: `chat/voiceNote.jsx` (record, player) -> `useChatThread().sendVoice` -> `lib/chatPhotos.js uploadVoice`.
 - Database: `chat_messages.audio_path`; the bucket and `chat_image_can_upload` also take `.wav`;
