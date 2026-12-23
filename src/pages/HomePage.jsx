@@ -6,7 +6,6 @@
 import React, { useState, useEffect, lazy, Suspense } from "react";
 import { Helmet } from "react-helmet";
 import Header from "@/components/Header";
-import GoogleOneTapSlot from "@/components/GoogleOneTapSlot";
 import SciFiLoader from "../components/SciFiLoader";
 import Footer from "@/components/Footer";
 import StickyWhatsAppButton from "@/components/StickyWhatsAppButton";
@@ -341,7 +340,6 @@ const HomePage = () => {
 
       {/* The photo banner ("Showroom search") sits under a see-through header. */}
       <Header look={look} overHero={layout.find((r) => r.id === "hero")?.variant === "b"} />
-      <GoogleOneTapSlot />
       {tradeInOpen && (
         <Suspense fallback={null}>
           <TradeInSheet
