@@ -83,3 +83,12 @@ export async function signedUrls(paths) {
   // null = not available (deleted after 90 days, or no access).
   return paths.map(p => cache.get(p)?.url || null);
 }
+
+// CHAT-VOICE: a recording goes to the same private bucket and clean-up as photos, one per message.
+export const voicePath = (threadId) => `${threadId}/${crypto.randomUUID()}.wav`;
+
+export async function uploadVoice(path, blob) {
+  const { error } = await supabase.storage.from(CHAT_PHOTO_BUCKET)
+    .upload(path, blob, { contentType: 'audio/wav', upsert: false, cacheControl: '3600' });
+  if (error) throw error;
+}
