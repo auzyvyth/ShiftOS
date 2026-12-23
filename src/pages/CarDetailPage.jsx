@@ -80,6 +80,7 @@ import BookingCalendar, { prefetchBookingSlots } from "../components/BookingCale
 import { fetchCarRow, getCarPreview } from "../utils/carPrefetch";
 import ErrorScreen from "../components/ErrorScreen";
 import Turnstile from "../components/Turnstile";
+import useAuthCaptcha from "../hooks/useAuthCaptcha";
 import LegalModal from "../components/LegalModal";
 import { useCTAContext, buildWaUrl } from "../hooks/useCTAContext";
 import { captureRef, getRef } from "../utils/refTracking";
@@ -1363,6 +1364,7 @@ export default function CarDetailPage() {
      written; the lead is recorded in the background with whatever the device already knows
      (a name saved from an earlier booking, else none). The seller fills the rest in from the
      chat. The Turnstile proof-of-human runs invisibly on the page, so the token is ready. */
+  const { getToken: getHumanToken } = useAuthCaptcha(); // one shared widget per page (BuyerChat uses it too)
   const [enquiryToken, setEnquiryToken] = useState(null);
   // Call button is async now (number is fetched on tap, never shipped with the
   // page) — guard against double-taps while the request is in flight.
@@ -2045,6 +2047,8 @@ export default function CarDetailPage() {
     setBookErrors({});
     setSubmitting(true);
     setSendSlow(false);
+    // Before the timers: normally ready at once, solved when the page loaded.
+    const humanToken = await getHumanToken();
     const [h, m] = form.time.split(":");
     const dt = new Date(`${form.date}T${h.padStart(2, "0")}:${m}:00`);
     // Never a fake "booked" before the server says so: a buyer told they are
@@ -2071,6 +2075,7 @@ export default function CarDetailPage() {
           // a booking on an agent's listing with no ?ref= lost that attribution
           // hop and leaned on assigned_to alone.
           refSlug: getRef() || car.salesman_slug || null,
+          token: humanToken,
         }),
       });
       if (!res.ok) {
@@ -2096,6 +2101,10 @@ export default function CarDetailPage() {
         if (res.status === 400 && reason === "Missing required fields") {
           setBookErrors(validateBooking(form, bookingConsent));
           toast.error(t('cdp.someDetailsAreMissingCheck'));
+          return;
+        }
+        if (res.status === 403) {
+          toast.error(t('cdp.bookingCheckFailed'), { duration: 9000 });
           return;
         }
         if (res.status === 404) {

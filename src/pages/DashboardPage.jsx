@@ -2533,7 +2533,7 @@ export default function DashboardPage() {
             onFull={() => setAddMode("marketplace")}
             onStock={() => setAddMode("internal")}
             onCsv={() => { setStockAutoTool("csv"); handleTabChange("stock"); }}
-            onAi={() => navigate("/dashboard/import-stock")}
+            onAi={AI_FEATURES_ENABLED ? () => navigate("/dashboard/import-stock") : undefined}
           />
           {activeTab === "stock" && userId && (
             <>

@@ -6297,7 +6297,8 @@
       "underbody": "Bawah kereta",
       "spare": "Tayar ganti",
       "flaw": "Kecacatan dekat"
-    }
+    },
+    "bookingCheckFailed": "Tempahan tidak dihantar kerana semakan keselamatan gagal. Muat semula halaman dan cuba lagi, atau hubungi penjual melalui WhatsApp."
   },
   "shell": {
     "skip": "Langkau ke kandungan utama",
@@ -8670,8 +8671,8 @@
     "heroLine2": "dengan yakin",
     "b1t": "Simpan dan banding kereta",
     "b1d": "Sambung semula pada mana-mana peranti.",
-    "b2t": "Amaran harga turun",
-    "b2d": "Dimaklumkan apabila harga kereta disimpan turun.",
+    "b2t": "Semua perbualan di satu tempat",
+    "b2d": "Perbualan dengan penjual disimpan dalam akaun.",
     "b3t": "Pertanyaan lebih cepat",
     "b3d": "Hubungi penjual tanpa mengisi butiran semula.",
     "b4t": "Jual apabila bersedia",
@@ -8761,5 +8762,11 @@
     "googleFail": "Log masuk Google tidak dapat dimulakan. Sila cuba lagi.",
     "signedIn": "Sudah log masuk",
     "signedInAs": "Log masuk sebagai {{name}}"
+  },
+  "buyerConsent": {
+    "title": "Satu langkah sebelum meneruskan",
+    "agree": "Saya setuju",
+    "signOut": "Log keluar",
+    "fail": "Tidak dapat disimpan. Sila cuba lagi."
   }
 }

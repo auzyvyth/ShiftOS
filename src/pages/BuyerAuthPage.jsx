@@ -5,7 +5,7 @@ import { isGoogleBlockedBrowser } from "../utils/inAppBrowser";
 import { supabase } from "../supabaseClient";
 import { markBuyerIntent, markBuyerConsent, ensureBuyerProfile, consumePostAuthReturn, hasPostAuthReturn } from "../lib/buyerAuth";
 import { routeForProfile, ROUTE_PROFILE_COLUMNS } from "../hooks/useRoleRedirect";
-import { Heart, Bell, MessageCircle, Tag, Check, Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { Heart, MessageCircle, MessagesSquare, Tag, Check, Eye, EyeOff, ArrowLeft } from "lucide-react";
 import LegalModal from "../components/LegalModal";
 import { RESET_AFTER_FAILS, throttleCheck, throttleFail, throttleClear, emailActionGate, EMAIL_ACTIONS } from "../utils/authThrottle";
 import useAuthCaptcha, { isCaptchaError, captchaErrorMessage } from "../hooks/useAuthCaptcha";
@@ -29,7 +29,7 @@ const OTP_SEND_TIMEOUT_ERROR = { code: "send_timeout", message: "The server took
 // Words live in i18n (buyerAuth.*), Malay first.
 const BENEFITS = [
   { Icon: Heart, k: "b1" },
-  { Icon: Bell, k: "b2" },
+  { Icon: MessagesSquare, k: "b2" },
   { Icon: MessageCircle, k: "b3" },
   { Icon: Tag, k: "b4" },
 ];

@@ -14,6 +14,7 @@ import { liveChannel } from "../lib/liveChannel";
 import ProfileLoadError from "../components/ProfileLoadError";
 import { rowGross } from "../utils/accountantNet";
 import { malaysiaDate, monthDateRange } from "../utils/myDay";
+import { AI_FEATURES_ENABLED } from "../utils/aiFeatureFlag";
 
 const ACCENT = "#22c55e";
 
@@ -1171,7 +1172,7 @@ export default function AccountantPanel() {
     { id: "ar",           label: "Receivables" },
     { id: "stock",        label: "Stock Value" },
     { id: "kpi",          label: "KPIs" },
-    ...(dealerPlan === "dealer_pro" ? [{ id: "advisor", label: "AI Advisor" }] : []),
+    ...(AI_FEATURES_ENABLED && dealerPlan === "dealer_pro" ? [{ id: "advisor", label: "AI Advisor" }] : []),
   ];
 
   // ── Excel-style grid helpers ─────────────────────────────────
@@ -3848,7 +3849,7 @@ export default function AccountantPanel() {
                     </button>
                   )}
 
-                  {dealerPlan === "dealer_pro" && (
+                  {AI_FEATURES_ENABLED && dealerPlan === "dealer_pro" && (
                   <div
                     style={{
                       background: "rgba(255,255,255,0.02)",

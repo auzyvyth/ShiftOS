@@ -2653,7 +2653,8 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  </div>
  )}
 
- {/* AI: What to do today */}
+ {/* AI: What to do today. Hidden until AI is paid for (aiFeatureFlag.js): without it the card made up the same tip for every lead. */}
+ {AI_FEATURES_ENABLED && (
  <div
  style={{
  background: "rgba(220,38,38,0.04)",
@@ -2704,6 +2705,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  </div>
  )}
  </div>
+ )}
 
  {/* KPI cards */}
  <div
