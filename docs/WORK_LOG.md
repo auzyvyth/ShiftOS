@@ -8,6 +8,9 @@ Newest day first. Times are Malaysia time (MYT). "staging" means merged to the s
 released to drevo.my through a PR into `main`. A line marked *(not in git)* was work outside the repo, taken from
 the chat notes and not checked against code.
 
+## 24 Dec 2026
+- Two small database fixes (REPO-CHECK, fixes 19 and 20; owner: "Run 19 and 20"), about midnight, inside the database window, nobody live. Migration `20270104a_chat_credit_and_alert_rule.sql` applied: a chat started from a seller's own link is credited to that seller, as WhatsApp, booking and enquiry already were; staff alerts keep one team rule instead of two overlapping ones. Tried on a throwaway local database first. No website release needed, `useChat.js` already sent the link. Not tried with a real chat. (PR into staging, branch `fix/chat-credit`)
+
 ## 23 Dec 2026
 - Voice and photo sending switched on (owner: "Do it now", about 11 PM, outside the usual database window). Migration `20270103a_chat_voice.sql` applied; `zernio-seller` deployed (version 9, built from `main` at release #798 by importing that exact commit, so the dashboard shows a one-line file); voice messages in Drevo's own chat released to drevo.my. Not tried with a real message on a phone.
 - Voice messages in Drevo's own chat, both sides (CHAT-VOICE, owner: "I would want my in app message to have that functions too"). Migration `20270103a_chat_voice.sql` written and tried on a throwaway local database, NOT applied; no mic button until it is. No function deploy. Privacy text now names photos and voice messages. Screens checked on sample data, not on a real phone. (PR into staging, branch `feat/chat-voice`)

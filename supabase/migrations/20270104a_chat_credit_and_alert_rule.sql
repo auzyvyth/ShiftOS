@@ -1,22 +1,20 @@
--- PARKED (2026-11-11). In-app chat honours the visit's ?ref= like WhatsApp, booking and
--- enquiry already do (audit 2026-11-11: a buyer who came from a salesman's page and chatted
--- about an unassigned dealer car landed in the dealer pool, not with that salesman).
+-- Two small database fixes (REPO-CHECK, fixes 19 and 20). Owner: "Run 19 and 20", 23 Dec 2026.
+-- APPLIED 24 Dec 2026, about midnight MYT, in one transaction.
 --
--- start_chat_thread(uuid) passed NULL as the ref to resolve_lead_salesman. This adds an
--- optional p_ref_slug. The resolver still checks the slug is a salesman of THIS car's dealer
--- (rule 1), so a guessed slug cannot pull a lead across dealers.
---
--- Adding a parameter makes a NEW overload (see CLAUDE.md "CREATE OR REPLACE FUNCTION does NOT
--- replace a function whose params you reordered"), so the old (uuid) one is dropped in the
--- same migration. useChat.js calls it by NAME with p_listing_id, which resolves to the new
--- one through the default. Ship the client change (pass p_ref_slug: getRef()) only AFTER this
--- is applied, or the extra named argument fails with PGRST202 on the old function.
---
--- Body below is the live definition read 2026-11-11 (pg_get_functiondef), changed only at
--- the resolver call. Re-read the live body before applying: it may have moved on.
+-- WHERE IT CONNECTS
+--   start_chat_thread   <- src/hooks/useChat.js (passes p_ref_slug: getRef(), and falls back to
+--                          the one-argument call when the database does not know it)
+--                       -> resolve_lead_salesman, the one place that picks a lead's seller
+--   salesman_notifications insert rule <- the staff screens that send an alert to a teammate
 
-begin;
+-- 1. Alerts: one insert rule for the team instead of two overlapping ones.
+--    authenticated_team_insert_salesman_notifications stays and already covers managers.
+drop policy if exists "Manager inserts salesman notifications" on public.salesman_notifications;
 
+-- 2. Chat credit: a chat started from a seller's own link goes to that seller, the way WhatsApp,
+--    booking and enquiry already do. The resolver only accepts a seller of THIS car's dealer.
+--    A new parameter makes a new overload, so the old (uuid) one is dropped here. The body is the
+--    live one read on 23 Dec 2026, changed only at the resolver call.
 drop function if exists public.start_chat_thread(uuid);
 
 create function public.start_chat_thread(p_listing_id uuid, p_ref_slug text default null)
@@ -85,8 +83,5 @@ $function$;
 revoke all on function public.start_chat_thread(uuid, text) from public, anon;
 grant execute on function public.start_chat_thread(uuid, text) to authenticated, service_role;
 
-commit;
-
--- After applying, check:
---   select oid::regprocedure from pg_proc where proname = 'start_chat_thread';  -- exactly ONE row
---   select has_function_privilege('authenticated', 'public.start_chat_thread(uuid, text)', 'execute');  -- true
+-- PostgREST: pick up the new argument at once.
+notify pgrst, 'reload schema';

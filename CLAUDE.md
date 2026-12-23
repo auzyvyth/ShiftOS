@@ -1580,8 +1580,9 @@ Buyers message sellers inside ShiftOS (not WhatsApp). Built 2026-08-23.
 - AI runs server-side (`supabase/functions/chat-assist`) precisely so the prompt
   can't leak: the browser sends only a thread id, the function fetches the
   transcript itself. Sellers only; a buyer calling it gets 403.
-- Threads are created ONLY by `start_chat_thread(listing_id)`, which derives
-  dealer_id/salesman_id from the listing — a buyer cannot attach themselves to a
+- Threads are created ONLY by `start_chat_thread(listing_id, ref_slug)` (20270104a), which derives
+  dealer_id/salesman_id from the listing and the seller link the buyer came by (`ref_slug` counts
+  only for a seller of that car's dealer) — a buyer cannot attach themselves to a
   seller of their choosing. Posting is capped at 20 messages/minute and you can
   only post as yourself, as the side you actually are.
 - **Chat and saving a car need a real account on the marketplace (owner, 2026-10-14,

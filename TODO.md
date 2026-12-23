@@ -571,8 +571,8 @@ Rules: CLAUDE.md "Salesman under a dealer = Premium + dealer connections". All o
       Premium gate), then delete `Salesmanpanel.jsx` and its help page. Not before the test above.
 - [ ] Still in the old panel only: the Loans calculator/applications flow (Premium uses Loan check),
       the per-lead deal sheet link. Decide keep or drop when testing.
-- [ ] Chat ref: `supabase/parked/chat_thread_ref_slug.sql`, then pass `p_ref_slug: getRef()` in
-      `src/hooks/useChat.js:254`. Order matters (see the file).
+- [x] Chat ref: done 24 Dec 2026 (`supabase/migrations/20270104a_chat_credit_and_alert_rule.sql`);
+      `src/hooks/useChat.js` passes `p_ref_slug: getRef()`.
 - [ ] Owner call: a `?ref=` beats the dealer's exclusivity lock in `resolve_lead_salesman` (rule 1
       before rule 2), so rep B's link can take a lead on a car locked to rep A. Keep or swap the order?
 - [ ] Owner call: "Read chat" on an unclaimed Incoming lead shows the buyer's messages and phone to
