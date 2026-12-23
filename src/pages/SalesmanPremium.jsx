@@ -287,6 +287,8 @@ import ProfileLoadError from "../components/ProfileLoadError";
 import AppLoader from "../components/AppLoader";
 import { isAuthRejected, recoverRejectedSession } from "../utils/sessionRecovery";
 import LeadFindMePin from "../components/chat/LeadFindMePin";
+import NetworkLogo from "../components/chat/social/NetworkLogo";
+import { useHasSocialChat } from "../components/chat/social/useSocialChats";
 
 // Cache namespace for this panel (keys look like `sp_leads_<uid>`).
 const PANEL_CACHE_KEY = "sp";
@@ -658,6 +660,7 @@ export default function SalesmanPremium() {
  const [waModalLead, setWaModalLead] = useState(null);
  const [waModalMsg, setWaModalMessage] = useState("");
  const [drawerLeadId, setDrawerLeadId] = useState(null);
+ const drawerHasSocial = useHasSocialChat(drawerLeadId); // OMNICHAT
  useLeadParam(setDrawerLeadId); // WA-LINK-1: ?lead= from the Drevo link in WhatsApp
  usePosterParam(myListings, setPosterCar); // IDEA-62: ?poster= from the Live report
  // Deal add-ons — attach a product from the salesman's own catalogue
@@ -2631,6 +2634,8 @@ export default function SalesmanPremium() {
  switchTab("leads");
  break;
  // LOANCHECK-1 v2: ref_id is the lead. Open its panel, where the result is.
+ // SOCIAL-INBOX: a comment or DM with a buying word, same panel.
+ case "social_lead":
  case "loan_check_done":
  switchTab("leads");
  setDrawerLeadId(n.ref_id);
@@ -3878,6 +3883,7 @@ export default function SalesmanPremium() {
  <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
  {lead.buyer_name || "—"}
  </p>
+ <NetworkLogo platform={lead.lead_source} />
  {/* FINDME-8: this buyer's Find me request is still open. An icon, never a pill. */}
  {findMeActive.leadIds.has(lead.id) && <FindMeActive color={PD.up} />}
  </div>
@@ -4751,7 +4757,7 @@ export default function SalesmanPremium() {
  <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
  <div style={{ width: 36, height: 36, borderRadius: "50%", background: PD.raised, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 13, fontWeight: 700, color: PD.text }}>{plInitials}</div>
  <div style={{ minWidth: 0 }}>
- <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{pl.buyer_name || "—"}</p>
+ <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><NetworkLogo platform={pl.lead_source} style={{ marginRight: 6, verticalAlign: "-2px" }} />{pl.buyer_name || "—"}</p>
  {/* One line: when it came in, from where, last move (the three date boxes and
      the source/activity row used to say this across two rows). */}
  <p style={{ margin: "1px 0 0", fontSize: 11, color: PD.textMuted, lineHeight: 1.4 }}>
@@ -4786,16 +4792,17 @@ export default function SalesmanPremium() {
  const okPhone = pl.phone && isValidMyPhone(pl.phone);
  const waNum = okPhone ? (() => { const dg = String(pl.phone).replace(/\D/g, ""); return dg.startsWith("6") ? dg : "6" + dg; })() : null;
  const act = { flex: 1, minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, height: 42, borderRadius: 99, border: "none", fontSize: 13, fontWeight: 600, textDecoration: "none", cursor: "pointer", fontFamily: "inherit" };
- if (!okPhone && !plThread) return null;
+                    // OMNICHAT: a lead with a Facebook / Instagram conversation has the same Chat button.
+                    if (!okPhone && !plThread && !drawerHasSocial) return null;
  return (
  <div style={{ display: "flex", gap: 8 }}>
  {okPhone && <a className="lk-red" href={`https://wa.me/${waNum}`} target="_blank" rel="noopener noreferrer" style={{ ...act, color: PD.onAccent }}><MessageCircle size={14} /> WhatsApp</a>}
  {okPhone && <a href={`tel:${pl.phone}`} style={{ ...act, background: PD.raised, color: PD.text }}><Phone size={13} /> {t("salesmanPremium.drawer.next.call")}</a>}
- {plThread && (
- <button onClick={() => setChatSheet({ threadId: plThread.id, buyerName: pl.buyer_name || t("salesmanPremium.common.buyer"), carLabel: plCarName })}
+ {(plThread || drawerHasSocial) && (
+ <button onClick={() => setChatSheet({ threadId: plThread?.id || null, leadId: pl.id, buyerName: pl.buyer_name || t("salesmanPremium.common.buyer"), carLabel: plCarName })}
  style={{ ...act, background: PD.raised, color: PD.text }}>
  <MessageSquare size={13} /> {t("salesmanPremium.drawer.next.chat")}
- {plThread.seller_unread > 0 && (
+ {plThread?.seller_unread > 0 && (
  <span style={{ minWidth: 17, height: 17, borderRadius: 99, background: PD.accent, color: "#fff", fontSize: 10, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "0 5px" }}>{plThread.seller_unread}</span>
  )}
  </button>
@@ -8427,7 +8434,7 @@ export default function SalesmanPremium() {
  defaults to the light dealer palette, so a theme must always be passed
  here; Lite passes "dark". Premium has the AI bar for real, Lite the
  upgrade strip. */}
- <SellerInbox salesmanId={userId} theme="premium" aiAssist={isPremium} aiUpgrade={!isPremium} fullHeight bottomInset={24} />
+ <SellerInbox salesmanId={userId} theme="premium" aiAssist={isPremium} aiUpgrade={!isPremium} fullHeight bottomInset={24} socialSellerId={isLinked ? null : userId} />
  </Suspense>
  )}
  {activeTab === "feedback" && (
@@ -9261,6 +9268,7 @@ export default function SalesmanPremium() {
  {chatSheet && (
  <Suspense fallback={null}>
  <ChatSheet
+ leadId={chatSheet.leadId}
  threadId={chatSheet.threadId}
  buyerName={chatSheet.buyerName}
  carLabel={chatSheet.carLabel}
