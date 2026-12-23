@@ -448,7 +448,7 @@ export default function ChatThread({
       setNotice(res.notice || (res.rateLimited
         ? 'Slow down a moment — too many messages at once.'
         : 'Message not sent. Check your connection and try again.'));
-      setDraft(text);
+      setDraft((d) => d || text); // never over what they typed meanwhile
       setTimeout(() => setNotice(null), 4000);
     }
   };
@@ -526,6 +526,7 @@ export default function ChatThread({
     onOpen: (initial, prefill = null, intro = null) => setSendSheet({ initial, prefill, intro }),
   };
   // The buyer has nothing to send from the + sheet until the cards exist (photos will add to this, Build 2).
+  const showPhotos = !social && photos.allowed; // a Facebook / Instagram chat takes words only
   const showPlus = !social && (role === 'seller' || (kindsReady && role === 'buyer') || !!photoSlot);
 
   return (
@@ -678,7 +679,7 @@ export default function ChatThread({
         {/* CHAT-QUICK: seller-only reply buttons, inside the form so they ride above the
             keyboard with the box. A tap fills the box; Send stays manual. */}
         {role === 'seller' && <QuickReplies t={t} kind={pin?.kind} onPick={pickQuickReply} centre={centre} />}
-        <div style={{ display:'flex', alignItems:'flex-end', gap:6, background:t.inputBg, border:`1px solid ${t.border}`, borderRadius:22, padding: (showPlus || photos.allowed) ? '6px 6px 6px 6px' : '6px 6px 6px 16px', boxShadow:t.shadow, ...centre }}>
+        <div style={{ display:'flex', alignItems:'flex-end', gap:6, background:t.inputBg, border:`1px solid ${t.border}`, borderRadius:22, padding: (showPlus || showPhotos) ? '6px 6px 6px 6px' : '6px 6px 6px 16px', boxShadow:t.shadow, ...centre }}>
         {/* CHAT-SEND: the + sheet (was the seller's car button; "Kereta daripada stok saya" is now a row in it). */}
         {showPlus && (
           <button type="button" onClick={() => setSendSheet({ initial: null })}
@@ -688,7 +689,7 @@ export default function ChatThread({
             <Plus size={19} />
           </button>
         )}
-        <ChatPhotoButton photos={photos} t={t} />
+        {showPhotos && <ChatPhotoButton photos={photos} t={t} />}
         <textarea ref={inputRef} value={draft} onChange={e => setDraft(e.target.value)} placeholder={tr("chatThread.typeAMessage")}
           onFocus={focusComposer} onBlur={() => setKbFocused(false)} onKeyDown={onComposerKeyDown}
           rows={1} maxLength={social ? MAX_BYTES : 4000} aria-label={tr("chatThread.message")}
