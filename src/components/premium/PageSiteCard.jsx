@@ -50,7 +50,8 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
       const s = cleanSite(data?.page_site);
       setSaved(s); setDraft(s);
     });
-    supabase.from('car_listings').select('model').eq('dealer_id', userId).eq('is_model_card', true).limit(40).then(({ data }) => {
+    // A model card = has a model id and is not a real unit (is_model_card exists only on the public view).
+    supabase.from('car_listings').select('model').eq('dealer_id', userId).not('new_car_model_id', 'is', null).not('new_car_unit', 'is', true).limit(40).then(({ data }) => {
       if (!off && Array.isArray(data)) setMyModels([...new Set(data.map((r) => r.model).filter(Boolean))]);
     }, () => {});
     return () => { off = true; };

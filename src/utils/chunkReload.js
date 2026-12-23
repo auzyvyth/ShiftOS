@@ -44,3 +44,35 @@ export function hardReload() {
     window.location.reload();
   }
 }
+
+// How often the app may reload ITSELF. Two limits: never twice within 10 seconds, and never more than 2 times
+// in 10 minutes. With the 10-second rule alone, a phone on a slow line (a page file that takes longer than that to
+// fail) reloaded forever (found 2026-12-23). After the limit the caller shows its error screen, whose button
+// reloads by hand. Pure, so `npm run test:chunkreload` can check it: returns the new list of reload times, or null
+// for "do not reload".
+export const RELOAD_GAP_MS = 10_000;
+export const RELOAD_WINDOW_MS = 10 * 60_000;
+export const RELOAD_MAX = 2;
+export function nextReloads(times, now) {
+  const recent = (Array.isArray(times) ? times : []).filter((t) => Number.isFinite(t) && t <= now && now - t < RELOAD_WINDOW_MS);
+  if (recent.length >= RELOAD_MAX) return null;
+  if (recent.length && now - Math.max(...recent) < RELOAD_GAP_MS) return null;
+  return [...recent, now];
+}
+
+// Asks for one automatic reload and writes it down (this tab only). One shared count for the whole app
+// (main.jsx) and the dealer dashboard's tab error screen (widgets.jsx). Storage blocked = no automatic reload:
+// without a count nothing could stop a loop.
+export function claimAutoReload(now = Date.now()) {
+  const KEY = 'chunk-reload-times';
+  try {
+    let times = [];
+    try { times = JSON.parse(sessionStorage.getItem(KEY) || '[]'); } catch { /* unreadable: start again */ }
+    const next = nextReloads(times, now);
+    if (!next) return false;
+    sessionStorage.setItem(KEY, JSON.stringify(next));
+    return true;
+  } catch {
+    return false;
+  }
+}

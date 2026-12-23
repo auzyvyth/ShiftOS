@@ -3756,8 +3756,8 @@
   "pending": {
     "freeTrialEnded": "Percubaan Percuma Tamat",
     "awaitingPaymentConfirmation": "Menunggu Pengesahan Bayaran",
-    "keepYourDashboard": "KEKALKAN DASHBOARD ANDA",
-    "almostThere": "HAMPIR SIAP",
+    "keepYourDashboard": "Kekalkan dashboard anda",
+    "almostThere": "Hampir siap",
     "scanToPayWithAny": "Imbas untuk bayar dengan mana-mana app bank atau eWallet",
     "paymentReference": "Rujukan pembayaran:",
     "iVePaidCheckStatus": "Saya Dah Bayar — Semak Status",
@@ -3765,7 +3765,9 @@
     "thisPageUpdatesAutomaticallyOnce": "Halaman ini dikemas kini secara automatik sebaik bayaran anda disahkan.",
     "expiredMsg": "Percubaan percuma {{days}} hari anda sudah tamat — semua listing, lead dan rekod anda selamat. Imbas QR untuk aktifkan{{plan}} dan sambung dari mana anda berhenti.",
     "payMsg": "Imbas QR untuk bayar{{forPlan}}. Kami akan aktifkan dashboard anda sebaik bayaran disahkan.",
-    "forPlan": " untuk {{label}}"
+    "forPlan": " untuk {{label}}",
+    "month": "bulan",
+    "whatsappToActivate": "WhatsApp kami untuk pengaktifan"
   },
   "motionNews": {
     "couldnTStartYourFree": "Tak dapat mulakan percubaan percuma anda. Cuba lagi.",
@@ -6297,7 +6299,8 @@
       "underbody": "Bawah kereta",
       "spare": "Tayar ganti",
       "flaw": "Kecacatan dekat"
-    }
+    },
+    "bookingCheckFailed": "Tempahan tidak dihantar kerana semakan keselamatan gagal. Muat semula halaman dan cuba lagi, atau hubungi penjual melalui WhatsApp."
   },
   "shell": {
     "skip": "Langkau ke kandungan utama",
@@ -8629,6 +8632,14 @@
     }
   },
   "socialChat": {
+    "voice": {
+      "record": "Rakam mesej suara",
+      "recording": "Merakam",
+      "send": "Hantar rakaman",
+      "cancel": "Batal rakaman",
+      "denied": "Benarkan mikrofon untuk merakam.",
+      "failed": "Rakaman tidak berjaya."
+    },
     "openIn": "Balas di {{net}}",
     "deleted": "Mesej telah dipadam",
     "attachment": "Lampiran: buka di {{net}} untuk melihat",
@@ -8638,6 +8649,9 @@
       "waiting": "Tunggu mesej pembeli"
     },
     "err": {
+      "upload_failed": "Fail tidak dapat dimuat naik. Sila cuba lagi.",
+      "file_too_big": "Fail terlalu besar.",
+      "bad_file": "Fail ini tidak disokong.",
       "generic": "Tidak berjaya. Sila cuba lagi.",
       "too_long": "Mesej terlalu panjang.",
       "inbox_off": "Hidupkan \"Soalan pembeli masuk ke Lead\" di Tetapan > Media sosial dahulu.",
@@ -8670,8 +8684,8 @@
     "heroLine2": "dengan yakin",
     "b1t": "Simpan dan banding kereta",
     "b1d": "Sambung semula pada mana-mana peranti.",
-    "b2t": "Amaran harga turun",
-    "b2d": "Dimaklumkan apabila harga kereta disimpan turun.",
+    "b2t": "Semua perbualan di satu tempat",
+    "b2d": "Perbualan dengan penjual disimpan dalam akaun.",
     "b3t": "Pertanyaan lebih cepat",
     "b3d": "Hubungi penjual tanpa mengisi butiran semula.",
     "b4t": "Jual apabila bersedia",
@@ -8761,5 +8775,11 @@
     "googleFail": "Log masuk Google tidak dapat dimulakan. Sila cuba lagi.",
     "signedIn": "Sudah log masuk",
     "signedInAs": "Log masuk sebagai {{name}}"
+  },
+  "buyerConsent": {
+    "title": "Satu langkah sebelum meneruskan",
+    "agree": "Saya setuju",
+    "signOut": "Log keluar",
+    "fail": "Tidak dapat disimpan. Sila cuba lagi."
   }
 }

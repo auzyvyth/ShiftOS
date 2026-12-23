@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import { supabase } from '../../supabaseClient';
 import { canUseGoogleIdToken, loadGsi, makeNonce, closeOneTap, GOOGLE_CLIENT_ID } from '../../lib/googleIdentity';
 import {
-  ensureBuyerProfile, isRealBuyer, markBuyerIntent, sendBuyerToSignIn, setPostAuthReturn,
+  ensureBuyerProfile, isRealBuyer, markBuyerConsent, markBuyerIntent, sendBuyerToSignIn, setPostAuthReturn,
 } from '../../lib/buyerAuth';
 import { reportAuthFailure } from '../../utils/authErrors';
 import { useModalHistory } from '../../hooks/useModalHistory';
@@ -74,6 +74,7 @@ export default function SignInSheet({ reason = 'chat', returnUrl, onDone }) {
     }
     setBusy(true);
     markBuyerIntent();
+    markBuyerConsent(); // the agreement line under the buttons (signInSheet.agreePre)
     setPostAuthReturn(returnUrl);
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -113,7 +114,7 @@ export default function SignInSheet({ reason = 'chat', returnUrl, onDone }) {
               return;
             }
             try {
-              await ensureBuyerProfile(data.user);
+              await ensureBuyerProfile(data.user, { consent: true }); // the agreement line under the buttons
             } catch (err) {
               reportAuthFailure('signin_sheet_profile_setup', err);
             }

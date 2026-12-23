@@ -69,7 +69,7 @@ export default async function handler(req, res) {
         max_tokens: guard.maxTokens,
         system: finalSystem,
         messages,
-        stream: true,
+        stream: guard.stream,
       }),
     });
   } catch (err) {
@@ -80,6 +80,9 @@ export default async function handler(req, res) {
     const err = await resp.json().catch(() => ({}));
     return res.status(resp.status).json(err);
   }
+
+  // Studio's AI box reads one JSON answer, not a stream (lib/aiGuard.js FEATURES).
+  if (!guard.stream) return res.status(200).json(await resp.json());
 
   // Stream SSE events to client — keeps connection alive, bypasses gateway timeouts
   res.setHeader('Content-Type', 'text/event-stream');

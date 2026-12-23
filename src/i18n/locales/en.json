@@ -3747,8 +3747,8 @@
   "pending": {
     "freeTrialEnded": "Free Trial Ended",
     "awaitingPaymentConfirmation": "Awaiting Payment Confirmation",
-    "keepYourDashboard": "KEEP YOUR DASHBOARD",
-    "almostThere": "ALMOST THERE",
+    "keepYourDashboard": "Keep your dashboard",
+    "almostThere": "Almost there",
     "scanToPayWithAny": "Scan to pay with any banking app or eWallet",
     "paymentReference": "Payment reference:",
     "iVePaidCheckStatus": "I've Paid — Check Status",
@@ -3756,7 +3756,9 @@
     "thisPageUpdatesAutomaticallyOnce": "This page updates automatically once your payment is confirmed.",
     "expiredMsg": "Your {{days}}-day free trial is over — all your listings, leads and records are safe. Scan the QR to activate{{plan}} and pick up right where you left off.",
     "payMsg": "Scan the QR to pay{{forPlan}}. We'll activate your dashboard as soon as we confirm payment.",
-    "forPlan": " for {{label}}"
+    "forPlan": " for {{label}}",
+    "month": "month",
+    "whatsappToActivate": "WhatsApp us to activate"
   },
   "motionNews": {
     "couldnTStartYourFree": "Couldn't start your free trial. Try again.",
@@ -6294,7 +6296,8 @@
       "underbody": "Undercarriage",
       "spare": "Spare tyre",
       "flaw": "Flaw close-up"
-    }
+    },
+    "bookingCheckFailed": "Your booking wasn't sent: we couldn't check that you're a person. Refresh the page and try again, or contact the seller on WhatsApp."
   },
   "shell": {
     "skip": "Skip to main content",
@@ -8648,6 +8651,14 @@
     }
   },
   "socialChat": {
+    "voice": {
+      "record": "Record a voice message",
+      "recording": "Recording",
+      "send": "Send recording",
+      "cancel": "Delete recording",
+      "denied": "Allow the microphone to record.",
+      "failed": "Recording did not work."
+    },
     "openIn": "Reply on {{net}}",
     "deleted": "Message deleted",
     "attachment": "Attachment: open {{net}} to see it",
@@ -8657,6 +8668,9 @@
       "waiting": "Waiting for the buyer's message"
     },
     "err": {
+      "upload_failed": "The file could not be uploaded. Try again.",
+      "file_too_big": "That file is too big.",
+      "bad_file": "That kind of file is not supported.",
       "generic": "That didn't work. Please try again.",
       "too_long": "The message is too long.",
       "inbox_off": "Turn on buyer questions in Settings > Social media first.",
@@ -8689,8 +8703,8 @@
     "heroLine2": "buy with confidence",
     "b1t": "Save and compare cars",
     "b1d": "Pick up where you left off on any device.",
-    "b2t": "Price-drop alerts",
-    "b2d": "Hear about it when a saved car drops in price.",
+    "b2t": "Every chat in one place",
+    "b2d": "Your chats with sellers stay in your account.",
     "b3t": "Faster enquiries",
     "b3d": "Contact sellers without re-typing your details.",
     "b4t": "Sell when you're ready",
@@ -8780,5 +8794,11 @@
     "googleFail": "Couldn't start Google sign-in. Please try again.",
     "signedIn": "Signed in",
     "signedInAs": "Signed in as {{name}}"
+  },
+  "buyerConsent": {
+    "title": "One step before you continue",
+    "agree": "I agree",
+    "signOut": "Log out",
+    "fail": "Not saved. Please try again."
   }
 }

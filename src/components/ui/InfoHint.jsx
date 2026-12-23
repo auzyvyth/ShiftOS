@@ -2,15 +2,16 @@ import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 
 // Small "i" circle that holds a longer explanation, so screens stay short (owner, 2026-12-23:
-// "hide everything in a circle that people hover on, or click"). Dark surfaces only.
+// "hide everything in a circle that people hover on, or click").
+// Pass `light` on a white surface (circle outline only; the bubble is the same).
 // Mouse: shows on hover. Touch: tap to open, tap anywhere else to close.
 // The bubble is drawn on <body> and kept inside the screen, so a card or a full-screen chat
 // never cuts it off.
 //
 // Used by: the superadmin panels (components/platform/*), SocialInboxCard.jsx and
-// components/chat/ChatThread.jsx.
+// components/chat/ChatThread.jsx, pages/DealerOnboarding.jsx, DealerPendingApproval.jsx.
 // Usage: <InfoHint text="Plain-language explanation." /> next to a heading or a short line.
-export default function InfoHint({ text, title, size = 15 }) {
+export default function InfoHint({ text, title, size = 15, light = false }) {
   const [hover, setHover] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [at, setAt] = useState(null);
@@ -63,7 +64,7 @@ export default function InfoHint({ text, title, size = 15 }) {
       >
         <span aria-hidden style={{
           width: size, height: size, lineHeight: `${size - 2}px`, textAlign: "center", boxSizing: "border-box",
-          borderRadius: "50%", border: "1px solid rgba(255,255,255,0.3)", color: "var(--sp-sec,#a3a9b5)",
+          borderRadius: "50%", border: light ? "1px solid #d1d5db" : "1px solid rgba(255,255,255,0.3)", color: light ? "#4b5563" : "var(--sp-sec,#a3a9b5)",
           fontSize: Math.round(size * 0.62), fontWeight: 700, fontStyle: "italic", fontFamily: "Georgia, serif",
         }}>i</span>
       </button>

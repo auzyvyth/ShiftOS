@@ -20,7 +20,36 @@ export const MAX_BYTES = 1000;
 // A person typing does not pass this; a stuck button or a script would.
 export const SENDS_PER_HOUR = 30;
 
-/** Zernio's messages -> what the browser gets. Only this account's, oldest first, no file addresses. */
+// A photo or voice note the seller sends (inbox.ts). The app has already turned a photo into a
+// small JPEG and a recording into WAV; 4 MB is far above either, and Meta takes 8 MB / 25 MB.
+export const MEDIA_MAX = 4 * 1024 * 1024;
+
+/** What a file really is, read from its first bytes, never from what the browser says. */
+export function mediaType(b) {
+  const at = (i, ...sig) => sig.every((v, k) => b[i + k] === v);
+  if (at(0, 0xff, 0xd8, 0xff)) return { kind: 'image', mime: 'image/jpeg', ext: 'jpg' };
+  if (at(0, 0x89, 0x50, 0x4e, 0x47)) return { kind: 'image', mime: 'image/png', ext: 'png' };
+  if (at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x41, 0x56, 0x45)) return { kind: 'audio', mime: 'audio/wav', ext: 'wav' };
+  return null;
+}
+
+/** Base64 from the app -> { bytes, type } or { error }. */
+export function readMedia(data) {
+  if (typeof data !== 'string' || !data) return { error: 'bad_file' };
+  if (data.length > Math.ceil(MEDIA_MAX / 3) * 4) return { error: 'file_too_big' };
+  let raw;
+  try { raw = atob(data); } catch { return { error: 'bad_file' }; }
+  const bytes = Uint8Array.from(raw, (c) => c.charCodeAt(0));
+  const type = mediaType(bytes);
+  return type ? { bytes, type } : { error: 'bad_file' };
+}
+
+// A photo or voice note in a message, as Meta's own short-lived https link (read fresh each time,
+// stored nowhere). Other kinds of file stay a note: "open in Instagram / Facebook".
+const playable = (a) => !!a && (a.type === 'image' || a.type === 'audio')
+  && typeof a.url === 'string' && a.url.startsWith('https://') && a.url.length < 4000;
+
+/** Zernio's messages -> what the browser gets. Only this account's, oldest first. */
 export function shapeMessages(list, accountId) {
   return (Array.isArray(list) ? list : [])
     .filter((m) => m && (!m.accountId || String(m.accountId) === String(accountId)))
@@ -29,7 +58,9 @@ export function shapeMessages(list, accountId) {
       mine: m.direction === 'outgoing',
       text: m.isDeleted ? '' : String(m.message || '').slice(0, 4000),
       at: String(m.createdAt || m.sentAt || ''),
-      file: Array.isArray(m.attachments) && m.attachments.length > 0,
+      media: m.isDeleted === true ? [] : (Array.isArray(m.attachments) ? m.attachments : []).filter(playable)
+        .slice(0, 10).map((a) => ({ type: a.type, url: a.url })),
+      file: Array.isArray(m.attachments) && m.attachments.some((a) => !playable(a)),
       deleted: m.isDeleted === true,
     }))
     .sort((a, b) => String(a.at).localeCompare(String(b.at)));

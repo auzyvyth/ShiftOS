@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders as sharedCors } from "../_shared/cors.ts";
+import { esc, senderName } from "../_shared/emailText.ts";
 
 // Origin allowlist lives in ../_shared/cors.ts (MOBILE-4) — one list for every function.
 const corsHeaders = (origin: string | null) => sharedCors(origin, "POST, DELETE, OPTIONS");
@@ -61,17 +62,17 @@ async function sendTeamSetupEmail(
     const html = `<!DOCTYPE html><html><body style="margin:0;padding:24px 0;background:#f4f4f5;font-family:'Helvetica Neue',Arial,sans-serif;">
 <div style="max-width:520px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.08);">
   <div style="background:#111827;padding:28px 32px;color:#fff;">
-    <p style="margin:0 0 4px;font-size:12px;color:#9ca3af;">${dealershipName}</p>
+    <p style="margin:0 0 4px;font-size:12px;color:#9ca3af;">${esc(dealershipName)}</p>
     <h1 style="margin:0;font-size:22px;font-weight:700;">Welcome to the team</h1>
   </div>
   <div style="padding:28px 32px;color:#374151;font-size:14px;line-height:1.6;">
-    <p style="margin:0 0 16px;">Hi ${fullName}, ${dealershipName} has created your ${roleLabel} account on ShiftOS.</p>
+    <p style="margin:0 0 16px;">Hi ${esc(fullName)}, ${esc(dealershipName)} has created your ${roleLabel} account on ShiftOS.</p>
     <p style="margin:0 0 24px;">Set your password to finish setting up and access your dashboard:</p>
     <a href="${actionLink}" style="display:inline-block;background:#dc2626;color:#fff;text-decoration:none;font-weight:600;font-size:14px;padding:13px 28px;border-radius:8px;">Set your password</a>
     <p style="margin:24px 0 0;font-size:12px;color:#9ca3af;">This link is single use and expires. If it no longer works, use &quot;Forgot password&quot; on the ShiftOS login page and we will email you a 6-digit code.</p>
   </div>
   <div style="background:#f9fafb;padding:18px 32px;border-top:1px solid #e5e7eb;text-align:center;">
-    <p style="margin:0;font-size:11px;color:#9ca3af;">Sent by ${dealershipName} via ShiftOS</p>
+    <p style="margin:0;font-size:11px;color:#9ca3af;">Sent by ${esc(dealershipName)} via ShiftOS</p>
   </div>
 </div></body></html>`;
     const resendRes = await fetch("https://api.resend.com/emails", {
@@ -81,9 +82,9 @@ async function sendTeamSetupEmail(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: `${dealershipName} <${fromEmail}>`,
+        from: `${senderName(dealershipName)} <${fromEmail}>`,
         to: [email],
-        subject: `Set up your ${dealershipName} ${roleLabel} account`,
+        subject: `Set up your ${senderName(dealershipName)} ${roleLabel} account`,
         html,
       }),
     });
@@ -199,6 +200,8 @@ serve(async (req) => {
     // only ever creates one for their own.
     const dealer_id = isSuper ? (body.dealer_id ?? null) : callerDealerId;
 
+    let ownDealership: string | null = null;
+
     if (!email || !full_name || !role) {
       return json({ error: "invalid_input" }, 400, origin);
     }
@@ -220,6 +223,16 @@ serve(async (req) => {
       }
     }
 
+    // Staff can be added once the dealership is approved and active.
+    if (!isSuper) {
+      const { data: home } = await adminClient.from("profiles")
+        .select("approval_status, is_active, dealership").eq("id", dealer_id).maybeSingle();
+      if (home?.approval_status !== "approved" || home?.is_active === false) {
+        return json({ error: "not_approved" }, 403, origin);
+      }
+      ownDealership = home.dealership ?? null;
+    }
+
     // "Do you have a manager?" = No (Settings > Team): this dealership has no manager role.
     if (role === "manager" && dealer_id) {
       const { data: mgrRow } = await adminClient
@@ -238,9 +251,9 @@ serve(async (req) => {
       if (full) return json({ error: "seat_cap", ...full }, 403, origin);
     }
 
-    // Only the owner may set a starting password. A manager's new staff get a random one they
-    // never see, and set their own from the emailed link.
-    const pw = isOwnerCaller && password && password.length >= 8 ? password : generatePassword();
+    // Only the platform admin may set a starting password. Everyone else's new staff get a random one
+    // nobody sees, and set their own from the emailed link.
+    const pw = isSuper && password && password.length >= 8 ? password : generatePassword();
 
     // ── Create auth user ────────────────────────────────────────────────────
     const { data: created, error: createErr } = await adminClient.auth.admin.createUser({
@@ -298,16 +311,15 @@ serve(async (req) => {
     }
 
     // Email the new team member a link to set their own password (parity with
-    // the salesman flow). Non-fatal: if Resend is unset/errors, the dealer still
-    // gets temp_password to relay.
-    const dealershipName = dealership || callerProfile.dealership || "Your dealership";
+    // the salesman flow). If it cannot be sent, the
+    // account is undone below (the platform admin gets temp_password instead).
+    const dealershipName = (isSuper ? dealership : ownDealership) || callerProfile.dealership || "Your dealership";
     const emailSent = await sendTeamSetupEmail(
       adminClient, email, full_name, dealershipName, ROLE_LABELS[role] || "team",
     );
 
-    // A manager-made account with no setup email would have no way in: undo it rather than hand
-    // the manager a password.
-    if (isManagerCaller && !emailSent) {
+    // An account with no setup email would have no way in: undo it rather than hand out a password.
+    if (!isSuper && !emailSent) {
       await adminClient.auth.admin.deleteUser(newUserId);
       return json({ error: "email_failed", message: "The setup email could not be sent. Nothing was created." }, 502, origin);
     }
@@ -329,7 +341,7 @@ serve(async (req) => {
       .eq("id", newUserId)
       .maybeSingle();
 
-    return json({ success: true, invite: finalProfile, temp_password: isOwnerCaller ? pw : undefined, email_sent: emailSent }, 200, origin);
+    return json({ success: true, invite: finalProfile, temp_password: isSuper ? pw : undefined, email_sent: emailSent }, 200, origin);
   } catch (e) {
     console.error("invites error:", e);
     // Return CORS for the caller's real origin so a dealer subdomain surfaces the

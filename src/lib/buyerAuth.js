@@ -1,5 +1,6 @@
 import { supabase } from '../supabaseClient';
 import { trackEvent } from '../utils/analytics';
+import { choseToSell, SELLER_STUB_COLUMNS } from '../utils/sellerStub';
 
 // Buyer vs seller is stored as profiles.role. A buyer gets a lightweight profiles
 // row with role='buyer'; sellers have a business role (dealer/salesman/…). These
@@ -71,6 +72,8 @@ export function consumeBuyerConsent() {
 //      subdomain, onboarding not complete) and the user came through a buyer
 //      entry, correct it to 'buyer' so a shopper can never reach a dealer panel.
 //   3. A real, set-up account -> never touched (returns its existing role).
+//   4. Someone part-way through seller sign-up -> never touched either (utils/sellerStub.js),
+//      unless they say themselves that they only came to buy: { switchToBuyer: true } (PlansPage).
 // RLS (users_upsert_own_profile_no_escalation) allows a user to set their own
 // role to anything except 'superadmin', so this self-correction is permitted.
 // Returns the effective role.
@@ -101,11 +104,11 @@ function consentPatch(consent) {
 // report 'buyer' anyway, so a rejected insert sent someone to /account with no
 // buyer profile (or with the trigger's dealer stub still in place) and nothing
 // on screen said why. Every caller catches and shows it.
-export async function ensureBuyerProfile(user, { consent = false } = {}) {
+export async function ensureBuyerProfile(user, { consent = false, switchToBuyer = false } = {}) {
   if (!user?.id) return null;
   const { data: existing, error: readError } = await supabase
     .from('profiles')
-    .select('id, role, subdomain, onboarding_complete, full_name, avatar_url, pdpa_consent')
+    .select(`id, role, subdomain, onboarding_complete, full_name, avatar_url, pdpa_consent, ${SELLER_STUB_COLUMNS}`)
     .eq('id', user.id)
     .maybeSingle();
   if (readError) throw readError;
@@ -126,6 +129,8 @@ export async function ensureBuyerProfile(user, { consent = false } = {}) {
     !existing.subdomain &&
     existing.onboarding_complete !== true &&
     ['dealer', 'owner', 'salesman'].includes(existing.role || 'dealer');
+
+  if (isUnonboardedStub && !switchToBuyer && choseToSell(existing, user.user_metadata)) return existing.role;
 
   if (isUnonboardedStub) {
     // Correct the trigger's default stub to a buyer, and seed name/avatar while

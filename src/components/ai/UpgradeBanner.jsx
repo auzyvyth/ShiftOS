@@ -30,7 +30,7 @@ export default function UpgradeBanner({ feature = "This feature" }) {
         </span>
       </p>
       <a
-        href="/upgrade"
+        href="/plans"
         style={{
           display: "inline-flex",
           alignItems: "center",

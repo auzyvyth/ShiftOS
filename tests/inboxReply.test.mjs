@@ -1,7 +1,7 @@
 // OMNICHAT: when a seller may answer a Facebook / Instagram buyer from Drevo, and what is shown.
 // Run: npm run test:omnichat
 import assert from 'node:assert';
-import { shapeMessages, replyWindow, sendFields, tooManySends, canDmComment, cleanReply, sendError, HOUR, MAX_BYTES, SENDS_PER_HOUR } from '../supabase/functions/_shared/inboxReply.js';
+import { shapeMessages, replyWindow, sendFields, tooManySends, canDmComment, cleanReply, sendError, readMedia, mediaType, MEDIA_MAX, HOUR, MAX_BYTES, SENDS_PER_HOUR } from '../supabase/functions/_shared/inboxReply.js';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; };
@@ -25,7 +25,7 @@ test('our own messages never open the window', () => {
   assert.equal(win([msg('incoming', 200), msg('outgoing', 1)]), 'closed');
 });
 
-test('another account\'s messages are dropped, deleted words and file addresses are not passed on', () => {
+test('another account\'s messages are dropped, deleted words and files are not passed on', () => {
   const out = shapeMessages([msg('incoming', 2, { accountId: 'other' }), msg('incoming', 1, { isDeleted: true, attachments: [{ url: 'https://x' }] })], 'mine');
   assert.equal(out.length, 1);
   assert.equal(out[0].text, '');
@@ -64,6 +64,26 @@ test('an unclear send is never called a failure', () => {
   assert.equal(sendError(400, { privateReplyConsumed: true }), 'private_used');
   assert.equal(sendError(429, {}), 'slow_down');
   assert.equal(sendError(400, {}), 'send_failed');
+});
+
+test('only https photos and voice notes reach the app; other files stay a note', () => {
+  const [m] = shapeMessages([msg('incoming', 1, { attachments: [
+    { type: 'image', url: 'https://cdn/a.jpg' }, { type: 'audio', url: 'https://cdn/b.mp4' },
+    { type: 'video', url: 'https://cdn/c.mp4' }, { type: 'image', url: 'javascript:alert(1)' },
+  ] })], 'mine');
+  assert.deepEqual(m.media, [{ type: 'image', url: 'https://cdn/a.jpg' }, { type: 'audio', url: 'https://cdn/b.mp4' }]);
+  assert.equal(m.file, true);
+  assert.equal(shapeMessages([msg('incoming', 1, { attachments: [{ type: 'image', url: 'https://cdn/a.jpg' }] })], 'mine')[0].file, false);
+});
+
+test('a file is judged by its first bytes, and a big one is refused', () => {
+  const b64 = (bytes) => Buffer.from(bytes).toString('base64');
+  assert.equal(readMedia(b64([0xff, 0xd8, 0xff, 0xe0, 1])).type.mime, 'image/jpeg');
+  assert.equal(mediaType([...Buffer.from('RIFF0000WAVEfmt ')]).kind, 'audio');
+  assert.equal(readMedia(b64('<svg onload=alert(1)>')).error, 'bad_file');
+  assert.equal(readMedia('!!!').error, 'bad_file');
+  assert.equal(readMedia('').error, 'bad_file');
+  assert.equal(readMedia('A'.repeat(MEDIA_MAX * 2)).error, 'file_too_big');
 });
 
 console.log(`inboxReply: ${n} tests passed`);

@@ -36,6 +36,7 @@ function staffAddError(data) {
   switch (data?.error) {
     case "email_taken": return "That email already has an account.";
     case "seat_cap": return `Seat limit reached (${data.current}/${data.cap}). Upgrade your plan to add more team members.`;
+    case "not_approved": return "You can add staff once your dealership is approved.";
     case "not_allowed": return "The owner has not let managers add staff.";
     case "manager_role_limit": return "Managers can add salesmen and admins only.";
     case "manager_role_off": return "This dealership has no manager role. Switch it on in Settings > Team first.";
@@ -99,7 +100,6 @@ export function TeamTab({ managerDealership, dealerId, profile }) {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [slug, setSlug] = useState("");
-  const [tempPw, setTempPw] = useState("");
   const [createdAccount, setCreatedAccount] = useState(null); // one-time password modal
   useModalHistory(!!createdAccount, () => setCreatedAccount(null));
   const [resendingId, setResendingId] = useState(null); // salesman id whose setup email is resending
@@ -327,7 +327,6 @@ export function TeamTab({ managerDealership, dealerId, profile }) {
     setEmail("");
     setPhone("");
     setSlug("");
-    setTempPw("");
     setAddError("");
     setAddSuccess("");
     setNewRole("salesman");
@@ -346,16 +345,12 @@ export function TeamTab({ managerDealership, dealerId, profile }) {
       return;
     }
     const isSalesman = newRole === "salesman";
-    if (!n || !e || !s || (!isSalesman && isOwnerTeam && !tempPw)) {
+    if (!n || !e || !s) {
       setAddError("All fields required.");
       return;
     }
     if (p && !isValidMyPhone(p)) {
       setAddError(MY_PHONE_ERROR);
-      return;
-    }
-    if (!isSalesman && isOwnerTeam && tempPw.length < 8) {
-      setAddError("Password min 8 chars.");
       return;
     }
     if (!/^[a-z0-9]+$/.test(s)) {
@@ -417,7 +412,6 @@ export function TeamTab({ managerDealership, dealerId, profile }) {
             dealership: managerDealership,
             dealer_id: dealerId,
             slug: s,
-            password: isOwnerTeam ? tempPw : undefined,
             role: newRole,
           }),
         });
@@ -1164,35 +1158,18 @@ export function TeamTab({ managerDealership, dealerId, profile }) {
                       </label>
                       <PhoneInput value={phone} onChange={(v) => setPhone(v)} autoComplete="off" className={inputCls} prefixClassName="px-3 py-2.5 text-gray-500 text-sm whitespace-nowrap border-r border-gray-200 bg-gray-50 flex-shrink-0" inputClassName="flex-1 min-w-0 bg-transparent border-none outline-none text-gray-900 text-sm px-3 py-2.5" />
                     </div>
-                    {newRole !== "salesman" && isOwnerTeam && (
-                      <div>
-                        <label className="block text-xs text-gray-500 uppercase tracking-wider mb-1.5">
-                          Temp Password *
-                        </label>
-                        <input
-                          type="text"
-                          placeholder="Min 8 characters"
-                          value={tempPw}
-                          onChange={(e) => setTempPw(e.target.value)}
-                          autoComplete="off"
-                          className={inputCls}
-                        />
+                    <div className="flex items-end">
+                      <div
+                        className="w-full rounded-xl px-3 py-2.5 text-xs text-emerald-700"
+                        style={{
+                          background: '#f5f6f8',
+                        }}
+                      >
+                        {isOwnerTeam
+                          ? "They get an email to set their own password."
+                          : "They get an email to set their own password. The owner is told."}
                       </div>
-                    )}
-                    {(newRole === "salesman" || !isOwnerTeam) && (
-                      <div className="flex items-end">
-                        <div
-                          className="w-full rounded-xl px-3 py-2.5 text-xs text-emerald-700"
-                          style={{
-                            background: '#f5f6f8',
-                          }}
-                        >
-                          {isOwnerTeam
-                            ? "Password auto-generated — shown once after creation."
-                            : "They get an email to set their own password. The owner is told."}
-                        </div>
-                      </div>
-                    )}
+                    </div>
                   </div>
                   <div>
                     <label className="block text-xs text-gray-500 uppercase tracking-wider mb-1.5">

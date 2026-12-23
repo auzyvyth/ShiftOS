@@ -36,6 +36,7 @@ import { useRoleRedirect } from "../hooks/useRoleRedirect";
 import { establishSessionFromHandoff } from "../lib/authHandoff";
 import AppLoader from "../components/AppLoader";
 import DealerPendingApproval from "../components/DealerPendingApproval";
+import { waLink } from "../utils/plans";
 import { liveChannel } from "../lib/liveChannel";
 import { T, iCls, getListingAge } from "./dashboard/shared";
 import { DASHBOARD_STYLES as STYLES } from "./dashboard/styles";
@@ -1486,10 +1487,13 @@ export default function DashboardPage() {
     {trialDaysLeft !== null && ['dealer', 'owner'].includes(profile?.role) && (
       <div style={{ background: '#f5f6f8', padding: '8px 16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, flexWrap: 'wrap', fontFamily: 'system-ui,sans-serif' }}>
         <span style={{ fontSize: 13, color: trialDaysLeft <= 3 ? '#b91c1c' : '#374151', fontWeight: 600 }}>
-          Free trial — {trialDaysLeft} day{trialDaysLeft === 1 ? '' : 's'} left. Your data is safe either way.
+          {/* A dealer we have not approved yet is asked to reach us here (approval is by hand). */}
+          {profile.approval_status === 'pending' ? 'Not activated yet. ' : ''}Free trial — {trialDaysLeft} day{trialDaysLeft === 1 ? '' : 's'} left. Your data is safe either way.
         </span>
-        <a href="https://wa.me/601111521742?text=Hi%2C%20I%20want%20to%20activate%20my%20DrevoOS%20subscription" target="_blank" rel="noreferrer" style={{ fontSize: 12, fontWeight: 700, color: '#fff', background: '#dc2626', padding: '4px 12px', borderRadius: 6, textDecoration: 'none' }}>
-          Activate now
+        <a href={waLink(profile.approval_status === 'pending'
+          ? `Hi, please activate my dealership on Drevo: ${profile.dealership || profile.email}.`
+          : 'Hi, I want to activate my DrevoOS subscription')} target="_blank" rel="noreferrer" style={{ fontSize: 12, fontWeight: 700, color: '#fff', background: '#dc2626', padding: '4px 12px', borderRadius: 6, textDecoration: 'none' }}>
+          {profile.approval_status === 'pending' ? 'WhatsApp to activate' : 'Activate now'}
         </a>
       </div>
     )}
@@ -2533,7 +2537,7 @@ export default function DashboardPage() {
             onFull={() => setAddMode("marketplace")}
             onStock={() => setAddMode("internal")}
             onCsv={() => { setStockAutoTool("csv"); handleTabChange("stock"); }}
-            onAi={() => navigate("/dashboard/import-stock")}
+            onAi={AI_FEATURES_ENABLED ? () => navigate("/dashboard/import-stock") : undefined}
           />
           {activeTab === "stock" && userId && (
             <>
