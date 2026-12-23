@@ -1805,7 +1805,15 @@
         "change": "Tukar"
       }
     },
+    "socialLead": {
+      "comment": "Komen di {{net}}",
+      "dm": "Mesej di {{net}}",
+      "reply": "Balas di {{net}}",
+      "viewComment": "Lihat komen di {{net}}"
+    },
     "source": {
+      "facebook": "Facebook",
+      "instagram": "Instagram",
       "enquiry": "Pertanyaan",
       "manual": "Manual",
       "whatsapp": "WhatsApp",
@@ -8319,6 +8327,13 @@
     "dismiss": "Tutup"
   },
   "sellerSocial": {
+    "inbox": {
+      "title": "Soalan pembeli masuk ke Lead",
+      "on": "Hidup: komen dan mesej yang bertanya tentang kereta disimpan dalam Lead.",
+      "off": "Tutup: tiada komen atau mesej disimpan dalam Lead.",
+      "intro": "Hanya komen dan mesej yang mengandungi perkataan seperti harga, loan atau \"masih ada\" disimpan. Drevo tidak menyimpan mesej lain, tetapi Zernio (perkhidmatan yang menyambungkan akaun anda) dapat melihatnya selepas anda membenarkan komen dan mesej. Balasan dibuat di Facebook atau Instagram. Lead yang tidak dibalas dipadam selepas 90 hari.",
+      "needsGrant": "{{name}} belum membenarkan komen dan mesej, jadi soalan pembeli belum dapat diterima."
+    },
     "commentDm": {
       "title": "Balas komen secara automatik",
       "on": "Hidup: komen pada siaran kereta dibalas dengan pautan kereta.",

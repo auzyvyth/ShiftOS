@@ -4,7 +4,8 @@
 // and TikTok, and sees the posts they sent from Drevo in the last 30 days.
 // Shown by: src/pages/SalesmanPremium.jsx, Settings section key "socials", only when the
 // `zernio-seller` edge function says this login is allowed (`useSellerSocial`).
-// Also shows CommentDmCard.jsx (comment on a post -> DM with the car link).
+// Also shows CommentDmCard.jsx (comment on a post -> DM with the car link) and SocialInboxCard.jsx
+// (comments / DMs with a buying word -> Leads).
 // Talks to: edge function `zernio-seller` (status, connect, disconnect, recent, takedown) through
 // sellerZernioApi.js. Connect opens Zernio's hosted sign-in, then the platform's own login page;
 // it comes back to /salesman-premium/socials?social=<platform>&connected=... (or &error=...).
@@ -20,6 +21,7 @@ import { callSeller, explainSeller, SOCIAL_PLATFORMS } from './sellerZernioApi';
 import AutoPostCard from './AutoPostCard';
 import PostDesignCard from './PostDesignCard';
 import CommentDmCard from './CommentDmCard';
+import SocialInboxCard from './SocialInboxCard';
 
 const font = 'var(--xd-font-body, Outfit, system-ui, sans-serif)';
 const card = { padding: 18, background: P.card, borderRadius: P.radius.card };
@@ -144,6 +146,9 @@ export default function SellerSocialSettings({ access, reload, userId }) {
 
       {/* A comment on a post gets the car link by DM (renders nothing until migration 20261230a). */}
       <CommentDmCard userId={userId} accounts={access?.accounts} busy={busy} onGrant={(pf) => connect(pf, true)} />
+
+      {/* Comments and DMs with a buying word land in Leads (renders nothing until migration 20261231a). */}
+      <SocialInboxCard userId={userId} accounts={access?.accounts} busy={busy} onGrant={(pf) => connect(pf, true)} />
 
       {/* The saved post design (renders nothing until migration 20261229a is applied). */}
       <PostDesignCard userId={userId} />

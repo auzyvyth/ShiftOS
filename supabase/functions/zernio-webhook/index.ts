@@ -1,20 +1,29 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { zernio, ownerTag } from "../_shared/zernio.ts";
+import { INBOX_EVENTS, readInboxEvent, safeLink } from "../_shared/socialInbox.js";
+import { sellerAccess } from "../zernio-seller/context.ts";
 
-// Zernio webhook (SELLER-SOCIAL step 2, 2026-12-22): tells a seller at once when the login of one
-// of their own connected accounts drops, so they can tap "Sambung semula".
+// Zernio webhook: the one door for everything Zernio tells us about a seller's own accounts.
+//   1. account.disconnected (SELLER-SOCIAL step 2, 2026-12-22): alert the seller to tap
+//      "Sambung semula" (at most one a day).
+//   2. comment.received / message.received / message.sent (SOCIAL-INBOX, 2026-12-23, "Inbox to
+//      Leads"): a comment or DM with a buying word becomes a lead; the seller's own reply marks it
+//      contacted. Seller replies happen in Instagram / Facebook, never from here.
 //
-// Called by: Zernio, for the events account.disconnected (and webhook.test), from the webhook
-// endpoint the owner registers in Zernio (Settings > Webhooks) pointing at
-//   https://<project>.supabase.co/functions/v1/zernio-webhook
-// with a signing secret that is ALSO saved as the edge secret ZERNIO_WEBHOOK_SECRET.
+// Called by: Zernio, from the webhook endpoint the owner registers in Zernio (Settings > Webhooks)
+// pointing at  https://<project>.supabase.co/functions/v1/zernio-webhook  with a signing secret
+// that is ALSO saved as the edge secret ZERNIO_WEBHOOK_SECRET. Tick all four events above.
 // Deploy with --no-verify-jwt (Zernio sends no Supabase login); the signature is the check.
-// Writes: public.salesman_notifications (its trigger sends the push), at most one alert a day per
-// seller. Reads: nothing else. The seller is found from the event's profile externalId (we set it
-// to the seller's user id when their Zernio profile was made, _shared/zernio.ts sellerProfile) and
-// must be an existing profile row. Drevo's own profile has no externalId, so its events do nothing.
-// The 15-minute sweep (zernio-seller/sweep.ts) also catches a dropped login when a car is queued;
-// this is the faster path.
+//
+// Writes: public.salesman_notifications (reconnect; its trigger sends the push), and through
+// social_lead_ingest() / social_lead_replied() (migration 20261231a): leads, social_leads.
+// The seller is found from the event's profile externalId (we set it to the seller's user id when
+// their Zernio profile was made, _shared/zernio.ts sellerProfile). Drevo's own profile has no
+// externalId, so its events do nothing.
+// An inbox event is saved only if ALL hold: a buying word (_shared/socialInbox.js, checked first),
+// the seller may use Pro (zernio-seller/context.ts sellerAccess), and their switch is on.
+// NEVER log a message, a name or a handle here.
 
 const enc = new TextEncoder();
 
@@ -34,6 +43,69 @@ function same(a: string, b: string) {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const reply = (word: string, status = 200) => new Response(word, { status });
+const admin_ = () => createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+// The migration has not run yet: answer 200 so Zernio does not retry for two days.
+const notThere = (error: any) => ["PGRST202", "PGRST204", "42703", "42P01", "42883"].includes(String(error?.code));
+
+// The car and the post's own address, only for a post Drevo sent for THIS seller (their tag).
+// Throws when Zernio does not answer in time: the caller answers 503 and Zernio tries again
+// (saving is safe to repeat).
+async function carOfPost(admin: any, sellerId: string, postId: string, platform: string) {
+  const r = await zernio("GET", `/posts/${postId}`, undefined, 3500);
+  if (!r.ok && r.status >= 500) throw new Error("zernio_post_" + r.status);
+  const post = r.data?.post;
+  const tag = await ownerTag(sellerId, "drevo-seller:");
+  if (!r.ok || !post || !Array.isArray(post.tags) || !post.tags.includes(tag)) return { carId: null, link: null };
+  const entry = (post.platforms || []).find((p: any) => p.platform === platform);
+  const link = safeLink(entry?.platformPostUrl);
+  const slug = String(post.metadata?.slug || "");
+  if (!slug) return { carId: null, link };
+  const { data: car } = await admin.from("car_listings").select("id").eq("slug", slug).eq("dealer_id", sellerId).maybeSingle();
+  return { carId: car?.id || null, link };
+}
+
+async function handleInbox(type: string, ev: any): Promise<Response> {
+  const e: any = readInboxEvent(type, ev); // words are checked here, before anything else
+  if (!e || !UUID.test(e.sellerId)) return reply("ok");
+  const admin = admin_();
+  const { data: s, error: sErr } = await admin.from("seller_autopost_settings")
+    .select("social_inbox").eq("seller_id", e.sellerId).maybeSingle();
+  if (sErr) return notThere(sErr) ? reply("ok") : reply("retry", 500);
+  if (!s?.social_inbox) return reply("ok");
+  const { data: me } = await admin.from("profiles").select("role").eq("id", e.sellerId).maybeSingle();
+  if (!(await sellerAccess(admin, me, e.sellerId)).allowed) return reply("ok");
+
+  if (e.action === "replied") {
+    const { error } = await admin.rpc("social_lead_replied", {
+      p_seller: e.sellerId, p_platform: e.platform, p_person: e.person || null,
+      p_conversation: e.conversation_id || null, p_comment: e.comment_id || null,
+    });
+    if (error && !notThere(error)) return reply("retry", 500);
+    return reply("ok");
+  }
+
+  let car: { carId: string | null; link: string | null } = { carId: null, link: null };
+  if (e.zernioPostId) {
+    try { car = await carOfPost(admin, e.sellerId, e.zernioPostId, e.platform); }
+    catch { return reply("retry", 503); }
+  }
+  const { data: state, error } = await admin.rpc("social_lead_ingest", {
+    p_seller: e.sellerId,
+    p: {
+      platform: e.platform, person: e.person, name: e.name, handle: e.handle, kind: e.kind, message: e.message,
+      link: safeLink(e.link) || car.link, car_id: car.carId, account_id: e.account_id,
+      conversation_id: e.conversation_id || null, comment_id: e.comment_id || null, post_id: e.post_id || null,
+    },
+  });
+  if (error) {
+    console.error("social inbox save failed", type, error.code);
+    return notThere(error) ? reply("ok") : reply("retry", 500);
+  }
+  console.log("social inbox", type, e.platform, state);
+  return reply("ok");
+}
+
 serve(async (req) => {
   if (req.method !== "POST") return new Response("method_not_allowed", { status: 405 });
   const secret = (Deno.env.get("ZERNIO_WEBHOOK_SECRET") || "").trim();
@@ -45,6 +117,7 @@ serve(async (req) => {
   let ev: any = {};
   try { ev = JSON.parse(raw); } catch { return new Response("bad_json", { status: 400 }); }
   const type = String(req.headers.get("X-Zernio-Event") || ev?.event || ev?.type || "");
+  if (INBOX_EVENTS.includes(type)) return handleInbox(type, ev);
   if (type !== "account.disconnected") return new Response("ok", { status: 200 });
   // The seller removed it themselves (Putuskan in Settings): no alert.
   if (String(ev?.disconnectionType || ev?.account?.disconnectionType || "") === "intentional") return new Response("ok", { status: 200 });
@@ -52,7 +125,7 @@ serve(async (req) => {
   const sellerId = String((Array.isArray(ev?.profiles) ? ev.profiles[0]?.externalId : "") || "");
   if (!UUID.test(sellerId)) return new Response("ok", { status: 200 });
 
-  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const admin = admin_();
   const { data: me } = await admin.from("profiles").select("id").eq("id", sellerId).maybeSingle();
   if (!me) return new Response("ok", { status: 200 });
   const since = new Date(Date.now() - 86400000).toISOString();

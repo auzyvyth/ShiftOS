@@ -1816,7 +1816,15 @@
         "change": "Change"
       }
     },
+    "socialLead": {
+      "comment": "Comment on {{net}}",
+      "dm": "Message on {{net}}",
+      "reply": "Reply on {{net}}",
+      "viewComment": "See the comment on {{net}}"
+    },
     "source": {
+      "facebook": "Facebook",
+      "instagram": "Instagram",
       "enquiry": "Enquiry",
       "manual": "Manual",
       "whatsapp": "WhatsApp",
@@ -8338,6 +8346,13 @@
     "dismiss": "Close"
   },
   "sellerSocial": {
+    "inbox": {
+      "title": "Buyer questions go to Leads",
+      "on": "On: comments and messages that ask about a car are saved in Leads.",
+      "off": "Off: no comment or message is saved in Leads.",
+      "intro": "Only comments and messages with words like price, loan or \"still available\" are saved. Drevo keeps none of your other messages, but Zernio (the service that connects your account) can see them once you allow comments and messages. You reply in Facebook or Instagram. A lead nobody answers is deleted after 90 days.",
+      "needsGrant": "{{name}} has not allowed comments and messages, so buyer questions cannot arrive yet."
+    },
     "commentDm": {
       "title": "Reply to comments by itself",
       "on": "On: comments on your car posts are answered with the car link.",

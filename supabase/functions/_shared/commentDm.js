@@ -34,6 +34,13 @@ const COPY = {
   },
 };
 
+// How our own automatic DM and public reply begin, so Inbox to Leads (socialInbox.js) never
+// mistakes them for the seller answering by hand.
+export const AUTO_TEXT_STARTS = [
+  'Salam, terima kasih atas minat terhadap', 'Hi, thanks for your interest in this',
+  COPY.ms.reply, COPY.en.reply,
+];
+
 export function dmLink(siteUrl, car, sellerSlug, platform) {
   return `${carLink(siteUrl, car, sellerSlug, platform)}&c=dm`;
 }

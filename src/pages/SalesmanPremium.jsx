@@ -287,6 +287,7 @@ import ProfileLoadError from "../components/ProfileLoadError";
 import AppLoader from "../components/AppLoader";
 import { isAuthRejected, recoverRejectedSession } from "../utils/sessionRecovery";
 import LeadFindMePin from "../components/chat/LeadFindMePin";
+import SocialLeadBox from "../components/leads/SocialLeadBox";
 
 // Cache namespace for this panel (keys look like `sp_leads_<uid>`).
 const PANEL_CACHE_KEY = "sp";
@@ -2578,6 +2579,13 @@ export default function SalesmanPremium() {
  // A notification is about something that lives on a page. ref_id per type is
  // verified in NOTIF_TARGETS (NotificationPanel.jsx); anything without a target
  // (broadcasts) never reaches here because the panel doesn't make it clickable.
+ // SOCIAL-INBOX: opening Instagram / Facebook to answer IS contact, like a WhatsApp tap.
+ const markSocialContact = async (leadId) => {
+ const now = new Date().toISOString();
+ const { error } = await supabase.from("leads").update({ updated_at: now, last_contacted_at: now }).eq("id", leadId);
+ if (!error) setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, updated_at: now, last_contacted_at: now } : l)));
+ };
+
  const openNotif = (n) => {
  setNotifOpen(false);
  switch (n.type) {
@@ -2631,6 +2639,8 @@ export default function SalesmanPremium() {
  switchTab("leads");
  break;
  // LOANCHECK-1 v2: ref_id is the lead. Open its panel, where the result is.
+ // SOCIAL-INBOX: a comment or DM with a buying word, same panel.
+ case "social_lead":
  case "loan_check_done":
  switchTab("leads");
  setDrawerLeadId(n.ref_id);
@@ -4803,6 +4813,10 @@ export default function SalesmanPremium() {
  </div>
  );
  })()}
+ {/* SOCIAL-INBOX: what a Facebook / Instagram buyer wrote, and the button to answer there. */}
+ {(pl.lead_source === "facebook" || pl.lead_source === "instagram") && (
+ <SocialLeadBox lead={pl} onOpen={() => markSocialContact(pl.id)} />
+ )}
  {/* CHAT-CRM: the buyer's Find me answers (budget, cash or loan, trade-in, when). */}
  {plThread && <LeadFindMePin threadId={plThread.id} theme="premium" />}
  <div style={{ display: "flex", flexDirection: "column", gap: 1, borderRadius: PD.radius.row, overflow: "hidden" }}>

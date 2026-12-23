@@ -2748,6 +2748,7 @@ export default function SalesmanLite() {
         break;
       // CRM-FLOW-1 #7: a follow-up date came due. ref_id = the lead.
       case "follow_up_due":
+      case "social_lead":
         switchTab("leads");
         triggerGlow([n.ref_id]);
         break;
