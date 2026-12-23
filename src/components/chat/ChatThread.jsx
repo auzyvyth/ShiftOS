@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { premiumDark as P } from '../../theme/tokens';
 import { Check, CheckCheck, Send, AlertCircle, Eye, ShieldAlert, Sparkles, X, Lock, Car, Plus } from 'lucide-react';
-import { useChatThread, tickState, chatKindsReady } from '../../hooks/useChat';
+import { useChatThread, tickState, chatKindsReady, chatVoiceReady } from '../../hooks/useChat';
 import { isSocialId, useSocialThread } from './social/useSocialThread';
 import NetworkLogo from './social/NetworkLogo';
-import { useVoiceNote, VoiceButton, VoiceBar } from './social/voiceNote';
+import { useVoiceNote, VoiceButton, VoiceBar, VoiceMessage } from './voiceNote';
 import InfoHint from '../ui/InfoHint';
 import { MAX_BYTES } from '../../../supabase/functions/_shared/inboxReply.js';
 import PushPromptStrip from './PushPromptStrip';
@@ -171,6 +171,12 @@ function Bubble({ msg, mine, t, role, cardCtx }) {
               : <a href={m.url} target="_blank" rel="noopener noreferrer"><img src={m.url} alt="" style={{ display:'block', maxWidth:220, width:'100%', maxHeight:280, objectFit:'cover', borderRadius:12, border:`1px solid ${t.border}` }} /></a>}
           </div>
         ))}
+        {/* CHAT-VOICE: a Drevo chat's recording (private bucket). */}
+        {msg.audio_path && (
+          <div style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', opacity: msg.pending ? 0.65 : 1 }}>
+            <VoiceMessage path={msg.audio_path} local={msg.audio_local || null} t={t} />
+          </div>
+        )}
         {msg.listing ? (
           <div style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', opacity: msg.pending ? 0.65 : 1 }}>
             <div>
@@ -302,7 +308,11 @@ export default function ChatThread({
     onNotice: (key) => flash(tr(key)),
     deliver: social ? sm.sendFile : null,
   });
-  const voice = useVoiceNote({ threadId, onSend: sm.sendFile, onNotice: flash });
+  const sendOwnVoice = useCallback(async (blob) => {
+    const res = await own.sendVoice(blob);
+    return res.ok ? res : { ok: false, notice: tr(res.rateLimited ? 'chatPhotos.rateLimited' : 'socialChat.voice.notSent') };
+  }, [own.sendVoice, tr]);
+  const voice = useVoiceNote({ threadId, onSend: social ? sm.sendFile : sendOwnVoice, onNotice: flash });
   // CHAT-SEND: the + sheet. null = closed, else { initial, intro } (initial = a form to open straight away).
   const [sendSheet, setSendSheet] = useState(null);
   const [answering, setAnswering] = useState(false);
@@ -548,7 +558,8 @@ export default function ChatThread({
   // The buyer has nothing to send from the + sheet until the cards exist (photos will add to this, Build 2).
   // A Facebook / Instagram chat takes photos and voice notes only inside an open DM.
   const showPhotos = social ? sm.canSendFile : photos.allowed;
-  const showMic = social && sm.canSendFile;
+  // Drevo chats: signed-in people only (as photos), once the database has audio_path.
+  const showMic = social ? sm.canSendFile : photos.allowed && chatVoiceReady();
   const recording = showMic && voice.seconds !== null;
   const showPlus = !social && (role === 'seller' || (kindsReady && role === 'buyer') || !!photoSlot);
 
