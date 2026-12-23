@@ -176,9 +176,9 @@ const CARD_WORDS = {
       wa: `Hi, I want Drevo Done for you (RM${PF.doneForYouPrice} setup, then Premium RM${PF.price}/month).`,
       notes: [`Setup paid once. After that, Premium at RM${PF.price}/month.`, `RM${PF.price} is the founding price for the first ${PF.foundingSpots} sellers. Then RM${PF.listPrice}.`],
       features: ['Everything in Premium', 'We set up your page', `Your first ${PF.doneForYouCars} cars listed from your photos`, 'A loan poster made for each one', 'WhatsApp help when you get stuck'] },
-    pro: { name: 'Seller Pro', badge: PF.proOpen ? `First ${PF.proFoundingSpots} sellers` : 'Coming soon', desc: 'For recon and used car sellers. Every car you add posts itself to your own Facebook Page and Instagram.', cta: PF.proOpen ? 'Start Pro on WhatsApp' : 'Register interest on WhatsApp',
+    pro: { name: 'Seller Pro', badge: PF.proOpen ? undefined : 'Coming soon', desc: 'For recon and used car sellers. Every car you add posts itself to your own Facebook Page and Instagram.', cta: PF.proOpen ? 'Start Pro on WhatsApp' : 'Register interest on WhatsApp',
       wa: PF.proOpen ? `Hi, I want to start Drevo Seller Pro (RM${PF.proPrice}/month, ${PF.proAccountsIncluded} social accounts included).` : `Hi, I'm interested in Drevo Seller Pro (auto-post to my Facebook, Instagram and TikTok, RM${PF.proPrice}/month). Please tell me more.`,
-      notes: [`Founding price for the first ${PF.proFoundingSpots} Pro sellers. Then RM${PF.proListPrice}.`, `${PF.proAccountsIncluded} social accounts included, RM${PF.proExtraAccount}/month for each extra one.`, ...(PF.proOpen ? [] : ['Not open yet. Tell us you are interested and we will message you first.'])],
+      notes: [`${PF.proAccountsIncluded} social accounts included: Facebook Page, Instagram and TikTok.`, ...(PF.proOpen ? [] : ['Not open yet. Tell us you are interested and we will message you first.'])],
       features: ['Everything in Premium', 'New cars and price drops posted to your Facebook Page and Instagram', 'TikTok posts ready for you. You approve each one with a tap, as TikTok requires', 'Which platform brought each car\'s views', 'You connect your own pages. Drevo never sees your password'] },
   },
   ms: {
@@ -194,9 +194,9 @@ const CARD_WORDS = {
       wa: `Hi, saya nak Drevo Kami setkan untuk anda (RM${PF.doneForYouPrice} setup, lepas tu Premium RM${PF.price}/bulan).`,
       notes: [`Setup bayar sekali sahaja. Lepas tu, Premium RM${PF.price}/bulan.`, `RM${PF.price} ialah harga pengasas untuk ${PF.foundingSpots} seller pertama. Lepas tu RM${PF.listPrice}.`],
       features: ['Semua dalam Premium', 'Kami setkan page anda', `${PF.doneForYouCars} kereta pertama disenaraikan dari gambar anda`, 'Poster loan dibuat untuk setiap kereta', 'Bantuan WhatsApp bila anda tersekat'] },
-    pro: { name: 'Seller Pro', badge: PF.proOpen ? `${PF.proFoundingSpots} seller pertama` : 'Akan datang', desc: 'Untuk seller kereta recon dan terpakai. Setiap kereta yang ditambah disiarkan sendiri ke Halaman Facebook dan Instagram seller.', cta: PF.proOpen ? 'Mula Pro di WhatsApp' : 'Daftar minat di WhatsApp',
+    pro: { name: 'Seller Pro', badge: PF.proOpen ? undefined : 'Akan datang', desc: 'Untuk seller kereta recon dan terpakai. Setiap kereta yang ditambah disiarkan sendiri ke Halaman Facebook dan Instagram seller.', cta: PF.proOpen ? 'Mula Pro di WhatsApp' : 'Daftar minat di WhatsApp',
       wa: PF.proOpen ? `Salam, saya ingin mula Drevo Seller Pro (RM${PF.proPrice}/bulan, ${PF.proAccountsIncluded} akaun media sosial termasuk).` : `Salam, saya berminat dengan Drevo Seller Pro (siaran automatik ke Facebook, Instagram dan TikTok, RM${PF.proPrice}/bulan). Boleh terangkan lebih lanjut?`,
-      notes: [`Harga pengasas untuk ${PF.proFoundingSpots} seller Pro pertama. Selepas itu RM${PF.proListPrice}.`, `${PF.proAccountsIncluded} akaun media sosial termasuk, RM${PF.proExtraAccount}/bulan untuk setiap akaun tambahan.`, ...(PF.proOpen ? [] : ['Belum dibuka. Daftar minat dan kami akan menghubungi lebih awal.'])],
+      notes: [`${PF.proAccountsIncluded} akaun media sosial termasuk: Halaman Facebook, Instagram dan TikTok.`, ...(PF.proOpen ? [] : ['Belum dibuka. Daftar minat dan kami akan menghubungi lebih awal.'])],
       features: ['Semua dalam Premium', 'Kereta baru dan penurunan harga disiarkan ke Halaman Facebook dan Instagram', 'Siaran TikTok disediakan. Setiap satu diluluskan dengan satu ketikan, seperti yang TikTok minta', 'Platform mana yang membawa pelawat bagi setiap kereta', 'Halaman disambung sendiri. Drevo tidak pernah melihat kata laluan'] },
   },
 };
