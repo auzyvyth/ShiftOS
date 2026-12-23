@@ -240,7 +240,7 @@ Order agreed 2026-11-26. Details live in the items named; this is the queue.
   the end of each file + `get_advisors`. After that, the dealer whose staff use the dashboard makes a NEW token in
   BotFather (/revoke) and saves it in Settings > Telegram, since the old one was readable before. Later: drop the
   old-column fallback in `getBotToken` and `notify_ops`.
-- [ ] 2b. Dependabot (2026-12-09): the 1 critical was `cross-spawn` in the ad video tool (`marketing/ads/drevo-remotion`), fixed in its lockfile (7.1.2), clears on GitHub after the next release. Left: 6 high there (Remotion 4.0.540 -> 4.0.549, render one ad to check before shipping) and 1 high in the website's build tools (`tar`). The website bundle itself had no critical.
+- [ ] 2b. Dependabot (2026-12-23): versions bumped and merged into staging (#772), `npm audit` 0 on both lockfiles. Left: run lint and `npm test`, run `npx cap --version`, render one ad, then release (the warnings clear on GitHub only once it reaches `main`).
 - [ ] 3. HONEYPOT-1 tripwire (infrastructure migration `20261127a` APPLIED 2026-11-28 02:1x MYT, anon has no access; still to do: create the decoys with the two builder functions, set the env var for the web paths): decoy database objects + decoy web paths that no screen uses.
   Any touch = log + `notify_ops` alert (phone + Telegram). Alarm, NOT an IP block on the
   database: buyers talk to Supabase directly and Malaysian carriers share one IP across many
@@ -270,9 +270,6 @@ Order agreed 2026-11-26. Details live in the items named; this is the queue.
 - [ ] 6. Owner: revoke the old Anthropic + remove.bg keys at the provider (removed from Vercel 2026-10-28).
 - [ ] 7. Owner: backups. Free plan = no point-in-time restore; check what the plan keeps and decide.
 - [ ] 8. SEC-5 leaked-password protection: needs Supabase Pro.
-- [ ] 9. Dependabot: `i18next` updated 24 -> 26.7.2 (2026-11-28, on staging). Left, all moderate and build-tool or server-picture-code only (not in the browser):
-  Sentry vite plugin, `glob` / `minimatch` via `vite-plugin-pwa`, `fflate` / `satori`. Review in the next dependency pass.
-  The video-ad project (`marketing/ads/drevo-remotion`) had only the `i18next` alert; update it there too.
 - [ ] 10. LANG-1 (owner, 2026-11-28): every Lite + Premium screen and pop-up in English AND Malay. DONE on staging: both main panels and
   tabs, car form + quick add + new-car form, Outreach, posters, Studio, loans, brokers, linked-dealer screens, handover, customers, add lead,
   chat, page editor, hero/handover photos, add-ons, ID verification, pay box, banners, setup + signup wizard.
