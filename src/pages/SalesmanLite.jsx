@@ -84,6 +84,7 @@ import { PremiumEndedBanner } from "../components/premium/PremiumStatusBanner";
 import { PLAN_CONFIG } from "../utils/planConfig";
 import SellerInbox from "../components/chat/SellerInbox";
 import ChatSheet from "../components/chat/ChatSheet";
+import { quietForOpenChat } from "../components/chat/openChat";
 import PushPromptStrip, { PANEL_THEME } from "../components/chat/PushPromptStrip";
 import NotificationPanel from "../components/notifications/NotificationPanel";
 import { starterTasksAllDone, hasBioLinkVisit } from "../components/onboarding/StarterTasks";
@@ -1996,8 +1997,10 @@ export default function SalesmanLite() {
             )
             .on("postgres_changes", { event: "INSERT", schema: "public", table: "salesman_notifications", filter: `salesman_id=eq.${uid}` },
               (payload) => {
-                toast(payload.new.title, { description: payload.new.body });
-                setNotifications((p) => [payload.new, ...p]);
+                // CHAT-QUIET: no pop-up for a message in the chat already on screen.
+                const quiet = quietForOpenChat(payload.new);
+                if (!quiet) toast(payload.new.title, { description: payload.new.body });
+                setNotifications((p) => [quiet ? { ...payload.new, is_read: true } : payload.new, ...p]);
                 // An approved / rejected car moves tab now, not on the next reload.
                 refreshListingFromNotice(supabase, payload.new, setMyListings);
               },
@@ -3173,6 +3176,13 @@ export default function SalesmanLite() {
       label: t("salesmanLite.tabs.leads"),
       icon: <User style={{ width: 14, height: 14 }} />,
       badge: leads.filter((l) => !TERMINAL_STAGES.includes(l.stage)).length || null,
+    },
+    // Chat on a computer, as in Premium. The phone bar has no room: Lite opens it from Home.
+    {
+      tab: "chat",
+      label: t("salesmanLite.tabs.chat"),
+      icon: <MessageCircle style={{ width: 14, height: 14 }} />,
+      badge: chatUnread || null,
     },
     // BROKER-1: a broker sees the Dealer stock tab. Lite shows the pitch (seeing a dealer's cars
     // needs Premium, which this panel hands off to /salesman-premium); the tab is the way in.

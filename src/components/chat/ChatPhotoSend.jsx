@@ -26,7 +26,9 @@ const markNoticeSeen = () => { try { localStorage.setItem(NOTICE_KEY, '1'); } ca
 
 let seq = 0;
 
-export function useChatPhotoSender({ threadId, role, onNotice }) {
+// `deliver(blob) -> { ok, notice }`: a Facebook / Instagram chat sends each photo itself
+// (useSocialThread.sendFile) in place of Storage + a chat_messages row.
+export function useChatPhotoSender({ threadId, role, onNotice, deliver = null }) {
   const [items, setItems] = useState([]);      // { id, blob, preview, status, path, error }
   const [showNotice, setShowNotice] = useState(false);
   const [sending, setSending] = useState(false);
@@ -108,6 +110,21 @@ export function useChatPhotoSender({ threadId, role, onNotice }) {
     const good = itemsRef.current.filter(i => i.status !== 'bad' && i.status !== 'preparing');
     if (!good.length) return;
     setSending(true); setSendError(null);
+    if (deliver) {
+      for (const it of good) {
+        // The tray lets go of a photo at once: the chat shows it, greyed, while it goes.
+        setItems(prev => prev.filter(i => i.id !== it.id));
+        const res = await deliver(it.blob);
+        if (!res.ok) {
+          setItems(prev => [...prev, { ...it, status: 'failed' }]);
+          setSendError('chatPhotos.notSent'); onNotice?.(res.notice);
+          break;
+        }
+        if (it.preview) URL.revokeObjectURL(it.preview);
+      }
+      setSending(false);
+      return;
+    }
     let failed = false;
     for (const it of good) {
       if (it.path) continue;
@@ -128,7 +145,7 @@ export function useChatPhotoSender({ threadId, role, onNotice }) {
     if (!res.ok) { setSendError(res.rateLimited ? 'chatPhotos.rateLimited' : 'chatPhotos.notSent'); return; }
     good.forEach(i => i.preview && URL.revokeObjectURL(i.preview));
     setItems(prev => prev.filter(i => !good.some(g => g.id === i.id) && i.status !== 'bad'));
-  }, [sending, threadId, role]);
+  }, [sending, threadId, role, deliver, onNotice]);
 
   const done = items.filter(i => i.status === 'uploaded').length;
   const total = items.filter(i => i.status !== 'bad').length;

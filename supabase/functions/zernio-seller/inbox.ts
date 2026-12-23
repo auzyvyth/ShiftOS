@@ -1,6 +1,9 @@
 // OMNICHAT (2026-12-23): a seller reads and answers one Facebook / Instagram lead inside Drevo.
+// Photos and voice notes (inboxMedia): in a DM only. The file goes to Zernio's temporary upload
+// space (a hidden public link that Zernio deletes after 7 days) and from there to Meta. Drevo keeps
+// no copy of it.
 //
-// Called by: index.ts, actions `inbox_thread` and `inbox_send` (after its login and Pro checks).
+// Called by: index.ts, actions `inbox_thread`, `inbox_send` and `inbox_media` (after its login and Pro checks).
 // Screen: the normal chat, src/components/chat/ChatThread.jsx, through social/useSocialThread.js
 // (Salesman Premium, Chat tab and the lead drawer's Chat button).
 //
@@ -16,7 +19,7 @@
 // contacted time (migrations 20261231a, 20270101a).
 // Sending rules (24 hours / 7 days / one DM per comment): _shared/inboxReply.js.
 import { zernio } from "../_shared/zernio.ts";
-import { shapeMessages, replyWindow, sendFields, tooManySends, canDmComment, cleanReply, sendError } from "../_shared/inboxReply.js";
+import { shapeMessages, replyWindow, sendFields, tooManySends, canDmComment, cleanReply, sendError, readMedia } from "../_shared/inboxReply.js";
 import type { Acc } from "./publish.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -65,6 +68,7 @@ export async function inboxThread(admin: any, userId: string, accounts: () => Pr
       ok: true,
       platform: row.platform,
       messages,
+      can_media: true,
       window: replyWindow(messages),
       // The comment this person wrote (when that is how they came in).
       comment: row.kind === "comment" && row.comment_id
@@ -127,6 +131,58 @@ export async function inboxSend(admin: any, userId: string, accounts: () => Prom
   await admin.rpc("social_lead_replied", {
     p_seller: userId, p_platform: row.platform, p_person: null,
     p_conversation: way === "dm" ? row.conversation_id : null, p_comment: way === "dm" ? null : row.comment_id,
+  });
+  return { status: 200, body: { ok: true } };
+}
+
+// A photo or voice note into an open conversation. {social_id, data (base64), key}. Same owner check
+// and same 24 hour / 7 day rule as a typed reply; a comment's one DM takes text only.
+export async function inboxMedia(admin: any, userId: string, accounts: () => Promise<Acc>, body: any): Promise<Out> {
+  const o = await own(admin, userId, accounts, String(body.social_id || ""));
+  if (o.err) return o.err;
+  const { row, accountId } = o;
+  const key = String(body.key || "");
+  if (!UUID.test(key)) return fail("bad_request", 400);
+  const file = readMedia(body.data);
+  if (file.error) return fail(file.error, 400);
+  if (!row.conversation_id) return fail("window_closed");
+  const messages = await history(row, accountId!);
+  if (!messages) return fail("read_failed", 502);
+  const fields = sendFields(replyWindow(messages).state);
+  if (!fields) return fail("window_closed");
+  if (tooManySends(messages)) return fail("slow_down", 429);
+
+  const { kind, mime, ext } = file.type!;
+  const bytes = file.bytes!;
+  const slot = await zernio("POST", "/media/presign", { filename: `${kind}-${key}.${ext}`, contentType: mime, size: bytes.length }, 12000);
+  const uploadUrl = String(slot.data?.uploadUrl || "");
+  const publicUrl = String(slot.data?.publicUrl || "");
+  if (!slot.ok || !uploadUrl.startsWith("https://") || !publicUrl.startsWith("https://")) {
+    console.error("social inbox upload slot refused", slot.status);
+    return fail("upload_failed", 502);
+  }
+  try {
+    const up = await fetch(uploadUrl, { method: "PUT", headers: { "Content-Type": mime }, body: bytes, signal: AbortSignal.timeout(20000) });
+    if (!up.ok) return fail("upload_failed", 502);
+  } catch {
+    return fail("upload_failed", 502);
+  }
+
+  let r: { ok: boolean; status: number; data: any };
+  try {
+    r = await zernio("POST", convPath(row), { accountId, attachmentUrl: publicUrl, attachmentType: kind, ...fields }, 30000,
+      { "Idempotency-Key": `drevo-inbox-${userId}-${key}` });
+  } catch (e) {
+    if (e instanceof Error && e.message === "zernio_key_missing") throw e;
+    return fail("unknown_result", 502);
+  }
+  if (!r.ok) {
+    console.error("social inbox media send failed", r.status);
+    const word = sendError(r.status, r.data);
+    return fail(word, word === "unknown_result" ? 502 : 409);
+  }
+  await admin.rpc("social_lead_replied", {
+    p_seller: userId, p_platform: row.platform, p_person: null, p_conversation: row.conversation_id, p_comment: null,
   });
   return { status: 200, body: { ok: true } };
 }

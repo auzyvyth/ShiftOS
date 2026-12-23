@@ -8632,6 +8632,14 @@
     }
   },
   "socialChat": {
+    "voice": {
+      "record": "Rakam mesej suara",
+      "recording": "Merakam",
+      "send": "Hantar rakaman",
+      "cancel": "Batal rakaman",
+      "denied": "Benarkan mikrofon untuk merakam.",
+      "failed": "Rakaman tidak berjaya."
+    },
     "openIn": "Balas di {{net}}",
     "deleted": "Mesej telah dipadam",
     "attachment": "Lampiran: buka di {{net}} untuk melihat",
@@ -8641,6 +8649,9 @@
       "waiting": "Tunggu mesej pembeli"
     },
     "err": {
+      "upload_failed": "Fail tidak dapat dimuat naik. Sila cuba lagi.",
+      "file_too_big": "Fail terlalu besar.",
+      "bad_file": "Fail ini tidak disokong.",
       "generic": "Tidak berjaya. Sila cuba lagi.",
       "too_long": "Mesej terlalu panjang.",
       "inbox_off": "Hidupkan \"Soalan pembeli masuk ke Lead\" di Tetapan > Media sosial dahulu.",
