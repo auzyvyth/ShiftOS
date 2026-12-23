@@ -74,7 +74,7 @@ export default function ChannelBreakdown({
             fontWeight: 700,
             letterSpacing: "0.14em",
             textTransform: "uppercase",
-            color: "#6b7280",
+            color: "var(--sp-muted,#6b7280)",
           }}
         >
           {title}
@@ -82,7 +82,7 @@ export default function ChannelBreakdown({
       )}
 
       {list.length === 0 ? (
-        <p style={{ margin: 0, fontSize: 12, color: premium ? PD.textMuted : "#475569" }}>{emptyHint}</p>
+        <p style={{ margin: 0, fontSize: 12, color: premium ? PD.textMuted : "var(--sp-dim,#475569)" }}>{emptyHint}</p>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: compact ? 8 : 10 }}>
           {list.map((r) => {
@@ -108,7 +108,7 @@ export default function ChannelBreakdown({
                       minWidth: 0,
                       fontSize: 12.5,
                       fontWeight: 600,
-                      color: premium ? PD.text : "#e5e7eb",
+                      color: premium ? PD.text : "var(--sp-soft,#e5e7eb)",
                     }}
                   >
                     <span
@@ -136,8 +136,8 @@ export default function ChannelBreakdown({
                       {meta.label}
                     </span>
                   </span>
-                  <span style={{ flexShrink: 0, fontSize: 11.5, color: premium ? PD.textSec : "#9ca3af" }}>
-                    <strong style={{ color: premium ? PD.text : "#f1f5f9", fontWeight: 700 }}>{r.views}</strong> {viewsLabel}
+                  <span style={{ flexShrink: 0, fontSize: 11.5, color: premium ? PD.textSec : "var(--sp-sec,#9ca3af)" }}>
+                    <strong style={{ color: premium ? PD.text : "var(--sp-text,#f1f5f9)", fontWeight: 700 }}>{r.views}</strong> {viewsLabel}
                     {r.enquiries > 0 && (
                       <>
                         {" · "}
@@ -170,7 +170,7 @@ export default function ChannelBreakdown({
           })}
           {/* Premium's Analytics prints its own note on Direct under this. */}
           {!premium && (
-            <p style={{ margin: "2px 0 0", fontSize: 10.5, color: "#475569" }}>
+            <p style={{ margin: "2px 0 0", fontSize: 10.5, color: "var(--sp-dim,#475569)" }}>
               {t("channels.directOrganicOrUntaggedVisits")}
             </p>
           )}

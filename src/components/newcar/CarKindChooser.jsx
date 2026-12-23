@@ -32,8 +32,8 @@ export default function CarKindChooser({ profile, dark = false, onCreate, onOpen
   const { t } = useTranslation();
   const tr = (k, o) => t(`carKind.${k}`, o);
   const th = dark
-    ? { fg: "#f1f5f9", sub: "#9ca3af", line: "rgba(255,255,255,0.1)", tile: "rgba(255,255,255,0.04)", on: "rgba(255,255,255,0.04)", onLine: "#dc2626" }
-    : { fg: "#111827", sub: "#6b7280", line: "#e5e7eb", tile: "#fff", on: "#fff", onLine: "#dc2626" }; // no tint: white, colour on the border
+    ? { fg: "var(--sp-text,#f1f5f9)", sub: "var(--sp-sec,#9ca3af)", line: "rgba(255,255,255,0.1)", tile: "rgba(255,255,255,0.04)", on: "rgba(255,255,255,0.04)", onLine: "var(--sp-accent,#dc2626)" }
+    : { fg: "#111827", sub: "var(--sp-muted,#6b7280)", line: "var(--sp-soft,#e5e7eb)", tile: "#fff", on: "#fff", onLine: "var(--sp-accent,#dc2626)" }; // no tint: white, colour on the border
   const [kind, setKind] = useState(null); // null | used | recon | new | newOther
   const [brand, setBrand] = useState(null); // brand confirmed for this listing
   const [switchTo, setSwitchTo] = useState(null);

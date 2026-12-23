@@ -15,15 +15,15 @@ import { useTranslation } from 'react-i18next';
 // bug). The theme is passed straight through from OutreachHub.
 const PALETTES = {
   light: {
-    surface:'#fff', surfaceAlt:'#f9fafb', fill:'#f3f4f6', border:'#e5e7eb',
-    text:'#111827', textSec:'#374151', textMuted:'#6b7280', textDim:'#9ca3af',
-    accent:'#dc2626', accentSoft:'rgba(220,38,38,0.08)',
+    surface:'#fff', surfaceAlt:'#f9fafb', fill:'var(--sp-text,#f3f4f6)', border:'var(--sp-soft,#e5e7eb)',
+    text:'#111827', textSec:'var(--sp-faint,#374151)', textMuted:'var(--sp-muted,#6b7280)', textDim:'var(--sp-sec,#9ca3af)',
+    accent:'var(--sp-accent,#dc2626)', accentSoft:'rgba(220,38,38,0.08)',
     okText:'#16a34a', violetText:'#6d28d9', warnText:'#b45309',
   },
   dark: {
-    surface:'#0d1117', surfaceAlt:'rgba(255,255,255,0.04)', fill:'rgba(255,255,255,0.06)',
+    surface:'var(--sp-card,#0d1117)', surfaceAlt:'rgba(255,255,255,0.04)', fill:'rgba(255,255,255,0.06)',
     border:'rgba(255,255,255,0.07)',
-    text:'#f1f5f9', textSec:'#94a3b8', textMuted:'#94a3b8', textDim:'#64748b',
+    text:'var(--sp-text,#f1f5f9)', textSec:'var(--sp-sec,#94a3b8)', textMuted:'var(--sp-sec,#94a3b8)', textDim:'var(--sp-muted,#64748b)',
     accent:'#f87171', accentSoft:'rgba(220,38,38,0.14)',
     okText:'#4ade80', violetText:'#c4b5fd', warnText:'#fbbf24',
   },

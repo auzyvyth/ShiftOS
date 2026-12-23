@@ -124,21 +124,21 @@ export default function MotionPosterNews({ userId, profile, isPremium, blocked, 
   const ref = profile?.slug || profile?.full_name || profile?.email || '';
   const waText = `Hi, I've paid RM${PREMIUM_PRICE} for Drevo Premium. My page: ${ref}`;
   const btn = { display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', width: '100%', minHeight: 48, borderRadius: 12, border: 'none', fontFamily: 'inherit', fontSize: 15, fontWeight: 700, cursor: 'pointer', color: '#fff', textDecoration: 'none' };
-  const ghost = { ...btn, marginTop: 4, minHeight: 44, background: 'transparent', color: 'rgba(244,245,247,.6)', fontWeight: 600, fontSize: 14 };
-  const text = { margin: '0 0 14px', fontSize: 14.5, lineHeight: 1.5, color: 'rgba(244,245,247,.8)' };
+  const ghost = { ...btn, marginTop: 4, minHeight: 44, background: 'transparent', color: 'rgba(var(--sp-text-rgb,244,245,247),.6)', fontWeight: 600, fontSize: 14 };
+  const text = { margin: '0 0 14px', fontSize: 14.5, lineHeight: 1.5, color: 'rgba(var(--sp-text-rgb,244,245,247),.8)' };
   const title = (t) => <h2 id="poster-news-title" style={{ margin: '6px 44px 8px 0', fontFamily: "'Bebas Neue', sans-serif", fontWeight: 400, fontSize: 34, lineHeight: 1 }}>{t}</h2>;
 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-labelledby="poster-news-title" onClick={close}
-      style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(5,6,8,.72)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, fontFamily: 'var(--xd-font-body)' }}>
+      style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(var(--sp-canvas-rgb,5,6,8),.72)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, fontFamily: 'var(--xd-font-body)' }}>
       <div onClick={(e) => e.stopPropagation()}
-        style={{ position: 'relative', width: 'min(400px, 100%)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', background: '#111318', color: '#f4f5f7', borderRadius: 20, boxShadow: '0 24px 60px rgba(0,0,0,.5)' }}>
+        style={{ position: 'relative', width: 'min(400px, 100%)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', background: 'var(--sp-card,#111318)', color: 'var(--sp-text,#f4f5f7)', borderRadius: 20, boxShadow: '0 24px 60px rgba(0,0,0,.5)' }}>
         <button type="button" onClick={close} aria-label={c.close}
           style={{ position: 'absolute', top: 10, right: 10, zIndex: 1, width: 44, height: 44, borderRadius: '50%', border: 'none', background: 'rgba(0,0,0,.55)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
           <X size={18} />
         </button>
         {step === 'intro' && (
-          <div style={{ background: '#08090b', height: 'min(46dvh, 420px)' }}>
+          <div style={{ background: 'var(--sp-canvas,#08090b)', height: 'min(46dvh, 420px)' }}>
             {videoOk ? (
               // React does not set the muted attribute reliably, and iOS only autoplays a muted video.
               <video ref={(v) => { if (v) v.muted = true; }} src={VIDEO} poster={STILL} autoPlay loop muted playsInline preload="auto"
@@ -151,7 +151,7 @@ export default function MotionPosterNews({ userId, profile, isPremium, blocked, 
         <div style={{ padding: '18px 20px 16px' }}>
           {step === 'intro' && (
             <>
-              <p style={{ margin: 0, fontSize: 11, letterSpacing: '.18em', textTransform: 'uppercase', color: 'rgba(244,245,247,.6)' }}>{c.eyebrow}</p>
+              <p style={{ margin: 0, fontSize: 11, letterSpacing: '.18em', textTransform: 'uppercase', color: 'rgba(var(--sp-text-rgb,244,245,247),.6)' }}>{c.eyebrow}</p>
               {title(isPremium ? c.premiumTitle : c.title)}
               <p style={text}>{isPremium ? c.premiumBody : c.body}</p>
               {isPremium ? (
@@ -161,7 +161,7 @@ export default function MotionPosterNews({ userId, profile, isPremium, blocked, 
               ) : offer.trial_available ? (
                 <>
                   <button type="button" className="lk-red" style={btn} disabled={busy} onClick={startTrial}>{busy ? '...' : c.trial}</button>
-                  <p style={{ margin: '8px 0 0', fontSize: 12, color: 'rgba(244,245,247,.6)', textAlign: 'center' }}>{c.trialNote}</p>
+                  <p style={{ margin: '8px 0 0', fontSize: 12, color: 'rgba(var(--sp-text-rgb,244,245,247),.6)', textAlign: 'center' }}>{c.trialNote}</p>
                 </>
               ) : (
                 <>

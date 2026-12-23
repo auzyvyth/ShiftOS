@@ -119,44 +119,44 @@ export default function PremiumLookNews({ userId, profile, isPremium, blocked, o
 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-labelledby="news-title" onClick={close}
-      style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(5,6,8,.72)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
+      style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(var(--sp-canvas-rgb,5,6,8),.72)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
         display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div onClick={(e) => e.stopPropagation()}
-        style={{ position: 'relative', width: 'min(420px, 100%)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', background: '#111318', color: '#f4f5f7',
+        style={{ position: 'relative', width: 'min(420px, 100%)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', background: 'var(--sp-card,#111318)', color: 'var(--sp-text,#f4f5f7)',
           borderRadius: 20, boxShadow: '0 24px 60px rgba(0,0,0,.5)' }}>
         <button type="button" onClick={close} aria-label={t("lookNews.close")}
           style={{ position: 'absolute', top: 10, right: 10, zIndex: 1, width: 36, height: 36, borderRadius: '50%', border: 'none', background: 'rgba(0,0,0,.55)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
           <X size={18} />
         </button>
         {gifOk && (
-          <div style={{ background: '#08090b', borderRadius: '20px 20px 0 0', overflow: 'hidden', height: 'min(48dvh, 460px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ background: 'var(--sp-canvas,#08090b)', borderRadius: '20px 20px 0 0', overflow: 'hidden', height: 'min(48dvh, 460px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <img src={GIF} alt="" onError={() => setGifOk(false)} style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
           </div>
         )}
         <div style={{ padding: '18px 20px 20px' }}>
-          <p style={{ margin: 0, fontSize: 11, letterSpacing: '.18em', textTransform: 'uppercase', color: 'rgba(244,245,247,.55)', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <p style={{ margin: 0, fontSize: 11, letterSpacing: '.18em', textTransform: 'uppercase', color: 'rgba(var(--sp-text-rgb,244,245,247),.55)', display: 'flex', alignItems: 'center', gap: 8 }}>
             {c.eyebrow}
-            <span style={{ padding: '2px 8px', borderRadius: 999, background: 'rgba(244,245,247,.14)', color: '#f4f5f7', fontWeight: 800, letterSpacing: '.12em' }}>{c.beta}</span>
+            <span style={{ padding: '2px 8px', borderRadius: 999, background: 'rgba(var(--sp-text-rgb,244,245,247),.14)', color: 'var(--sp-text,#f4f5f7)', fontWeight: 800, letterSpacing: '.12em' }}>{c.beta}</span>
           </p>
           <h2 id="news-title" style={{ margin: '6px 0 8px', fontFamily: "'Bebas Neue', sans-serif", fontWeight: 400, fontSize: 34, lineHeight: 1 }}>{c.title}</h2>
-          <p style={{ margin: '0 0 16px', fontSize: 14, lineHeight: 1.55, color: 'rgba(244,245,247,.78)' }}>{c.body}</p>
-          <p style={{ margin: '-6px 0 16px', fontSize: 12.5, lineHeight: 1.5, color: 'rgba(244,245,247,.6)' }}>{c.betaNote}</p>
+          <p style={{ margin: '0 0 16px', fontSize: 14, lineHeight: 1.55, color: 'rgba(var(--sp-text-rgb,244,245,247),.78)' }}>{c.body}</p>
+          <p style={{ margin: '-6px 0 16px', fontSize: 12.5, lineHeight: 1.5, color: 'rgba(var(--sp-text-rgb,244,245,247),.6)' }}>{c.betaNote}</p>
           {isPremium ? (
             <>
               <button type="button" className="lk-red" style={{ ...btn, color: '#fff' }} onClick={() => { close(); if (profile?.slug) window.open(`/s/${encodeURIComponent(profile.slug)}`, '_blank'); }}>{c.premium}</button>
-              <p style={{ margin: '8px 0 0', fontSize: 12, color: 'rgba(244,245,247,.55)', textAlign: 'center' }}>{c.premiumNote}</p>
+              <p style={{ margin: '8px 0 0', fontSize: 12, color: 'rgba(var(--sp-text-rgb,244,245,247),.55)', textAlign: 'center' }}>{c.premiumNote}</p>
             </>
           ) : offer === null ? (
             <div style={{ height: 48 }} />
           ) : trial ? (
             <>
               <button type="button" className="lk-red" style={{ ...btn, color: '#fff' }} disabled={busy} onClick={startTrial}>{busy ? '...' : c.trial}</button>
-              <p style={{ margin: '8px 0 0', fontSize: 12, color: 'rgba(244,245,247,.55)', textAlign: 'center' }}>{c.trialNote}</p>
+              <p style={{ margin: '8px 0 0', fontSize: 12, color: 'rgba(var(--sp-text-rgb,244,245,247),.55)', textAlign: 'center' }}>{c.trialNote}</p>
             </>
           ) : (
             <button type="button" className="lk-red" style={{ ...btn, color: '#fff' }} onClick={() => { close(); onPremiumScreen?.(); }}>{c.lite}</button>
           )}
-          <button type="button" onClick={close} style={{ ...btn, marginTop: 8, minHeight: 40, background: 'transparent', color: 'rgba(244,245,247,.6)', fontWeight: 600, fontSize: 14 }}>{c.later}</button>
+          <button type="button" onClick={close} style={{ ...btn, marginTop: 8, minHeight: 40, background: 'transparent', color: 'rgba(var(--sp-text-rgb,244,245,247),.6)', fontWeight: 600, fontSize: 14 }}>{c.later}</button>
         </div>
       </div>
     </div>,

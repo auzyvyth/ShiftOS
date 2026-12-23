@@ -32,8 +32,8 @@ export const BUYER_ITEMS = ['trade_in', 'viewing', 'quote_request', 'request_upd
 
 // Colours (owner's rules): white fills, colour on borders and words only.
 export const C = {
-  ink: '#111318', sub: '#5b6270', muted: '#6b7280', line: '#e4e4e7', white: '#ffffff',
-  red: '#dc2626', redDark: '#b91c1c', green: '#047857', amber: '#b45309', poster: '#7f1d1d',
+  ink: 'var(--sp-card,#111318)', sub: '#5b6270', muted: 'var(--sp-muted,#6b7280)', line: '#e4e4e7', white: '#ffffff',
+  red: 'var(--sp-accent,#dc2626)', redDark: '#b91c1c', green: '#047857', amber: '#b45309', poster: '#7f1d1d',
   radius: 12, font: 'Inter, system-ui, sans-serif',
 };
 

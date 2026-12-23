@@ -35,12 +35,12 @@ import { useTranslation } from 'react-i18next';
 // brand is a solid red chip, no amber, and no heading (the Settings section
 // above it is "New Cars"). Lite passes nothing and keeps LEGACY.
 const LEGACY = {
-  card: { padding: 16, background: "#0d1117", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 12 },
-  text: "#f1f5f9", sec: "#9ca3af", muted: "#6b7280", row: "#e5e7eb",
-  pillOn: { background: "transparent", border: "1px solid #dc2626", color: "#f1f5f9" },
+  card: { padding: 16, background: "var(--sp-card,#0d1117)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 12 },
+  text: "var(--sp-text,#f1f5f9)", sec: "var(--sp-sec,#9ca3af)", muted: "var(--sp-muted,#6b7280)", row: "var(--sp-soft,#e5e7eb)",
+  pillOn: { background: "transparent", border: "1px solid var(--sp-accent,#dc2626)", color: "var(--sp-text,#f1f5f9)" },
   pillOff: { background: "transparent", border: "1px solid rgba(255,255,255,0.12)", color: "#d1d5db" },
   group: { border: "1px solid rgba(255,255,255,0.07)" }, groupHead: "rgba(255,255,255,0.02)", line: "rgba(255,255,255,0.05)",
-  idle: { background: "rgba(255,255,255,0.06)", color: "#6b7280" }, warn: "#fbbf24", ok: "#86efac",
+  idle: { background: "rgba(255,255,255,0.06)", color: "var(--sp-muted,#6b7280)" }, warn: "#fbbf24", ok: "#86efac",
 };
 const PREMIUM = {
   card: { padding: 18, background: PD.card, borderRadius: PD.radius.card },
@@ -180,7 +180,7 @@ export default function MyNewModels({ profile, onProfileChange, onCardsAdded, th
           <StarterModelPicker brand={brand} models={starterModels} value={ticked} onChange={setTicked} exclude={listed} />
           <button type="button" disabled={!ticked.length || busy === "cards"} onClick={addCards}
             style={{ marginTop: 10, width: "100%", padding: "10px 12px", borderRadius: 9, border: "none", fontFamily: "inherit", fontSize: 13, fontWeight: 700,
-              cursor: ticked.length ? "pointer" : "default", ...(ticked.length ? { background: "#dc2626", color: "#fff" } : K.idle) }}>
+              cursor: ticked.length ? "pointer" : "default", ...(ticked.length ? { background: "var(--sp-accent,#dc2626)", color: "#fff" } : K.idle) }}>
             {busy === "cards" ? t("myModels.adding") : ticked.length ? t("myModels.putN", { count: ticked.length }) : t("myModels.tickTheModelsYouSell")}
           </button>
         </div>

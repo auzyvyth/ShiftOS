@@ -114,7 +114,7 @@ export default function AssistantPeek({ cards, uid, lang, blocked, onOpen }) {
       >
         <span aria-hidden style={{ position: "absolute", top: -6, left: pos.arrow, width: 14, height: 14, background: BG, transform: "rotate(45deg)", borderRadius: 3, boxShadow: "inset 1px 1px 0 rgba(255,255,255,0.10)" }} />
         <div style={{ position: "relative", display: "flex", alignItems: "flex-start", gap: 10, background: BG, color: PD.text, borderRadius: 16, padding: "11px 8px 11px 13px", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.10), 0 16px 40px rgba(0,0,0,.7), 0 2px 8px rgba(0,0,0,.5)", fontFamily: "var(--xd-font-body)" }}>
-          <span className="asp-dot" aria-hidden style={{ flex: "none", width: 8, height: 8, borderRadius: 8, background: "#dc2626", marginTop: 6 }} />
+          <span className="asp-dot" aria-hidden style={{ flex: "none", width: 8, height: 8, borderRadius: 8, background: "var(--sp-accent,#dc2626)", marginTop: 6 }} />
           <button
             onClick={() => { done(shown.id); onOpen(); }}
             style={{ all: "unset", cursor: "pointer", flex: 1, minWidth: 0, font: "600 14px/1.35 var(--xd-font-body)", color: PD.text }}

@@ -16,9 +16,9 @@ import { callSeller, explainSeller } from '../autopost/sellerZernioApi';
 import InfoHint from '../ui/InfoHint';
 
 const NETS = [
-  { key: 'facebook', label: 'Facebook', fill: '#3b82f6', edge: '#3b82f6' },
+  { key: 'facebook', label: 'Facebook', fill: 'var(--sp-accent,#3b82f6)', edge: 'var(--sp-accent,#3b82f6)' },
   { key: 'instagram', label: 'Instagram', fill: '#e4405f', edge: '#e4405f' },
-  { key: 'tiktok', label: 'TikTok', fill: '#000000', edge: '#f2f4f7' },
+  { key: 'tiktok', label: 'TikTok', fill: '#000000', edge: 'var(--sp-text,#f2f4f7)' },
 ];
 const TOP = 5;
 const KEEP_MS = 10 * 60 * 1000;

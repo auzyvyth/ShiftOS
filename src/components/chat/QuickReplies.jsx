@@ -30,7 +30,7 @@ export default function QuickReplies({ t, kind, onPick, centre = null }) {
           onClick={() => onPick(q[lang] || q.ms)}
           style={{
             flexShrink: 0, whiteSpace: 'nowrap', padding: '7px 11px', borderRadius: 10,
-            border: '1.5px solid #dc2626', background: light ? '#fff' : 'transparent',
+            border: '1.5px solid var(--sp-accent,#dc2626)', background: light ? '#fff' : 'transparent',
             color: light ? '#b91c1c' : t.text, fontSize: 12.5, fontWeight: 600,
             fontFamily: t.font, cursor: 'pointer',
           }}>

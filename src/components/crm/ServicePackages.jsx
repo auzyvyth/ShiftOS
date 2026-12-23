@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { CalendarCheck2, Plus, RotateCcw } from 'lucide-react';
 import { packageStatus } from '../../hooks/useServicePackages';
 import { AFTERCARE_PRESETS, AFTERCARE_CATEGORIES, nextVisitDue } from '../../utils/aftercare';
-import { premiumDark as PD } from '../../theme/tokens';
+import { premiumDark as PD, withAlpha } from '../../theme/tokens';
 
 // One customer's aftercare plans: the visits a seller promised the buyer after
 // the sale (a free first service, oil changes, a care visit). Rendered by BOTH
@@ -22,16 +22,16 @@ import { premiumDark as PD } from '../../theme/tokens';
 
 const PALETTES = {
   light: {
-    surface: '#fff', fill: '#f9fafb', border: '#e5e7eb', line: '#f3f4f6',
-    text: '#111827', sub: '#6b7280', dim: '#9ca3af',
-    accent: '#dc2626', track: '#e5e7eb',
+    surface: '#fff', fill: '#f9fafb', border: 'var(--sp-soft,#e5e7eb)', line: 'var(--sp-text,#f3f4f6)',
+    text: '#111827', sub: 'var(--sp-muted,#6b7280)', dim: 'var(--sp-sec,#9ca3af)',
+    accent: 'var(--sp-accent,#dc2626)', track: 'var(--sp-soft,#e5e7eb)',
     ok: '#15803d', warn: '#b45309', danger: '#dc2626',
   },
   dark: {
-    surface: '#0d1117', fill: 'rgba(255,255,255,0.04)', border: 'rgba(255,255,255,0.07)',
+    surface: 'var(--sp-card,#0d1117)', fill: 'rgba(255,255,255,0.04)', border: 'rgba(255,255,255,0.07)',
     line: 'rgba(255,255,255,0.05)',
-    text: '#f1f5f9', sub: '#94a3b8', dim: '#64748b',
-    accent: '#dc2626', track: 'rgba(255,255,255,0.08)',
+    text: 'var(--sp-text,#f1f5f9)', sub: 'var(--sp-sec,#94a3b8)', dim: 'var(--sp-muted,#64748b)',
+    accent: 'var(--sp-accent,#dc2626)', track: 'rgba(255,255,255,0.08)',
     ok: '#4ade80', warn: '#fbbf24', danger: '#f87171',
   },
   // Salesman Premium (SIMPLE-2): tone instead of borders, mint the only green,
@@ -81,8 +81,8 @@ export default function ServicePackages({
     background: on ? P.accent : PD.hover, color: on ? '#fff' : P.sub, border: 'none',
   } : {
     fontSize: 12, fontWeight: 600, padding: '6px 10px', borderRadius: 99, cursor: 'pointer', fontFamily: 'inherit',
-    background: on ? `${P.accent}1f` : 'transparent', color: on ? P.text : P.sub,
-    border: `1px solid ${on ? `${P.accent}66` : P.border}`,
+    background: on ? withAlpha(P.accent, 0.12) : 'transparent', color: on ? P.text : P.sub,
+    border: `1px solid ${on ? withAlpha(P.accent, 0.4) : P.border}`,
   });
   const label = { fontSize: 11, fontWeight: 600, color: P.sub, margin: '0 0 4px' };
 

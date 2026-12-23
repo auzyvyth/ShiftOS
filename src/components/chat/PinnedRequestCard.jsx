@@ -59,7 +59,7 @@ export default function PinnedRequestCard({ pin, t, collapsed = false, role, cen
   return (
     <div style={{ padding: '8px 12px 0', flexShrink: 0 }}>
       <div style={{
-        border: '1.5px solid #dc2626', borderRadius: 10, background: light ? '#fff' : t.panel,
+        border: '1.5px solid var(--sp-accent,#dc2626)', borderRadius: 10, background: light ? '#fff' : t.panel,
         color: t.text, fontFamily: t.font, ...centre,
       }}>
         <button type="button" onClick={() => setManual(!open)} aria-expanded={open}
@@ -67,7 +67,7 @@ export default function PinnedRequestCard({ pin, t, collapsed = false, role, cen
           style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '8px 11px', background: 'transparent', border: 'none', color: 'inherit', font: 'inherit', textAlign: 'left', cursor: 'pointer' }}>
           {!isFindMe && pin.image && open
             ? <img src={pin.image} alt="" style={{ width: 44, height: 32, objectFit: 'cover', borderRadius: 6, flexShrink: 0 }} />
-            : !isFindMe && <Car size={15} style={{ color: '#dc2626', flexShrink: 0 }} />}
+            : !isFindMe && <Car size={15} style={{ color: 'var(--sp-accent,#dc2626)', flexShrink: 0 }} />}
           <span style={{ flex: 1, minWidth: 0 }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11, fontWeight: 700, color: light ? '#b91c1c' : t.sub, letterSpacing: 0.2 }}>
               <span>{heading}{closed ? ` · ${isFindMe ? tr('chatPin.closed') : tr('chatPin.sold')}` : ''}</span>
@@ -94,7 +94,7 @@ export default function PinnedRequestCard({ pin, t, collapsed = false, role, cen
             )}
             {carHref && (
               <a href={carHref} {...(role === 'seller' ? { target: '_blank', rel: 'noopener noreferrer' } : null)}
-                style={{ display: 'inline-block', marginTop: 6, fontSize: 12.5, fontWeight: 700, color: '#dc2626', textDecoration: 'none' }}>
+                style={{ display: 'inline-block', marginTop: 6, fontSize: 12.5, fontWeight: 700, color: 'var(--sp-accent,#dc2626)', textDecoration: 'none' }}>
                 {tr('chatPin.viewCar')}
               </a>
             )}

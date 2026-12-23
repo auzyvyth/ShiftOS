@@ -55,7 +55,7 @@ export default function DealerPendingApproval({ planKey, dealershipName, email, 
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');`}</style>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 26 }}>
-        <div style={{ width: 30, height: 30, background: '#dc2626', borderRadius: 7, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 16 }}>X</div>
+        <div style={{ width: 30, height: 30, background: 'var(--sp-accent,#dc2626)', borderRadius: 7, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: 16 }}>X</div>
         <img src="/drevo-logo-white.png" alt="Drevo" width="688" height="120" style={{ height: 20, width: 'auto', display: 'block' }} />
       </div>
 
@@ -88,7 +88,7 @@ export default function DealerPendingApproval({ planKey, dealershipName, email, 
             onError={(e) => {
               e.currentTarget.style.display = 'none';
               e.currentTarget.parentElement.innerHTML =
-                '<div style="color:#111;font-size:12px;font-weight:600;text-align:center;line-height:1.6;padding:10px">Payment QR<br/>coming soon<br/><span style="color:#6b7280;font-weight:400">Contact us on WhatsApp<br/>to complete payment</span></div>';
+                '<div style="color:#111;font-size:12px;font-weight:600;text-align:center;line-height:1.6;padding:10px">Payment QR<br/>coming soon<br/><span style="color:var(--sp-muted,#6b7280);font-weight:400">Contact us on WhatsApp<br/>to complete payment</span></div>';
             }}
           />
         </div>
@@ -101,7 +101,7 @@ export default function DealerPendingApproval({ planKey, dealershipName, email, 
 
         <button
           onClick={() => window.location.reload()}
-          style={{ width: '100%', height: 46, background: '#dc2626', border: 'none', borderRadius: 8, color: '#fff', fontSize: 13, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer', marginBottom: 10 }}
+          style={{ width: '100%', height: 46, background: 'var(--sp-accent,#dc2626)', border: 'none', borderRadius: 8, color: '#fff', fontSize: 13, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', cursor: 'pointer', marginBottom: 10 }}
         >
           {t("pending.iVePaidCheckStatus")}
         </button>

@@ -100,7 +100,7 @@ export default function BuyerEmailPrompt({ t, onResolved }) {
   };
   const cta = {
     flexShrink:0, padding:'7px 13px', borderRadius:8, border:'none',
-    background:'#dc2626', color:'#fff', fontSize:11.5, fontWeight:700,
+    background:'var(--sp-accent,#dc2626)', color:'#fff', fontSize:11.5, fontWeight:700,
     cursor: busy ? 'wait' : 'pointer', fontFamily:'system-ui,sans-serif',
   };
 

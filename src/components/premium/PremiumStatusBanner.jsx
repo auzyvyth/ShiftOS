@@ -78,13 +78,13 @@ const shell = {
   display: "flex", alignItems: "center", gap: 10, margin: "0 0 12px", padding: "8px 12px",
   borderRadius: 10, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)",
 };
-const textStyle = { margin: 0, flex: 1, minWidth: 0, fontSize: 12.5, color: "#cbd5e1", lineHeight: 1.5 };
+const textStyle = { margin: 0, flex: 1, minWidth: 0, fontSize: 12.5, color: "var(--sp-soft,#cbd5e1)", lineHeight: 1.5 };
 const linkBtn = {
   padding: 0, border: "none", background: "none", color: "#f87171", fontSize: 12.5,
   fontWeight: 600, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap",
 };
 const closeBtn = {
-  display: "flex", padding: 4, border: "none", background: "none", color: "#6b7280",
+  display: "flex", padding: 4, border: "none", background: "none", color: "var(--sp-muted,#6b7280)",
   cursor: "pointer", flexShrink: 0,
 };
 
@@ -138,7 +138,7 @@ export function PremiumDueBanner({ profile, listings, blocked = false, onPending
   return (
     <div style={{ margin: "0 0 12px" }}>
       <div style={{ ...shell, margin: 0 }}>
-        {soon && <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#dc2626", flexShrink: 0 }} />}
+        {soon && <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--sp-accent,#dc2626)", flexShrink: 0 }} />}
         <p style={textStyle}>
           {soon
             ? t(trial ? "premiumLapse.trialDueSoon" : "premiumLapse.dueSoon", { count: days, date })
@@ -156,7 +156,7 @@ export function PremiumDueBanner({ profile, listings, blocked = false, onPending
         </button>
       </div>
       {open && !soon && (
-        <div style={{ marginTop: 8, padding: 14, borderRadius: 10, background: "#0d1117", border: "1px solid rgba(255,255,255,0.07)" }}>
+        <div style={{ marginTop: 8, padding: 14, borderRadius: 10, background: "var(--sp-card,#0d1117)", border: "1px solid rgba(255,255,255,0.07)" }}>
           <PremiumPayBox profile={profile} />
         </div>
       )}

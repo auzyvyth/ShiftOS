@@ -87,7 +87,7 @@ export function PhotoViewer({ urls, start, onClose }) {
   }, []);
 
   if (!shown.length) return null;
-  const btn = { display:'flex', alignItems:'center', justifyContent:'center', width:44, height:44, borderRadius:RADIUS, border:'1px solid #e4e4e7', background:'#fff', color:'#111318', cursor:'pointer', padding:0 };
+  const btn = { display:'flex', alignItems:'center', justifyContent:'center', width:44, height:44, borderRadius:RADIUS, border:'1px solid #e4e4e7', background:'#fff', color:'var(--sp-card,#111318)', cursor:'pointer', padding:0 };
 
   return createPortal(
     <div role="dialog" aria-modal="true" onClick={onClose}
@@ -107,7 +107,7 @@ export function PhotoViewer({ urls, start, onClose }) {
             style={{ ...btn, position:'absolute', right:12, top:'50%', transform:'translateY(-50%)' }}>
             <ChevronRight size={20} />
           </button>
-          <span style={{ position:'absolute', top:24, left:0, right:0, textAlign:'center', fontSize:13, color:'#111318', pointerEvents:'none' }}>
+          <span style={{ position:'absolute', top:24, left:0, right:0, textAlign:'center', fontSize:13, color:'var(--sp-card,#111318)', pointerEvents:'none' }}>
             {idx + 1} / {shown.length}
           </span>
         </>

@@ -710,7 +710,7 @@ export default function CarForm(props) {
   const profile = props.sellerProfile || fetched;
   const [usedForm, setUsedForm] = useState(false);
   const { listing } = props;
-  if (!profile && loading) return <p style={{ padding: 24, textAlign: "center", fontSize: 13, color: "#6b7280" }}>{t("carForm.loadingForm")}</p>;
+  if (!profile && loading) return <p style={{ padding: 24, textAlign: "center", fontSize: 13, color: "var(--sp-muted,#6b7280)" }}>{t("carForm.loadingForm")}</p>;
   // A salesman adding a car picks Used / Recon / New first. Edits skip it: the
   // car already is one of those.
   if (profile?.role === "salesman" && !listing) {
@@ -757,8 +757,8 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   // whose sheet is premiumDark (the rest of the form follows its .pd-form
   // stylesheet, src/pages/salesmanPremium/premiumForm.css).
   const sd = dark
-    ? { dot: "#1f232a", dotLine: "rgba(255,255,255,0.14)", faint: "#848b98", done: "#a3a9b5", current: "#f87171", track: "rgba(255,255,255,0.10)" }
-    : { dot: "#fff", dotLine: "#d1d5db", faint: "#9ca3af", done: "#374151", current: "#dc2626", track: "#e5e7eb" };
+    ? { dot: "var(--sp-hover,#1f232a)", dotLine: "rgba(255,255,255,0.14)", faint: "var(--sp-muted,#848b98)", done: "var(--sp-sec,#a3a9b5)", current: "#f87171", track: "rgba(255,255,255,0.10)" }
+    : { dot: "#fff", dotLine: "#d1d5db", faint: "var(--sp-sec,#9ca3af)", done: "var(--sp-faint,#374151)", current: "var(--sp-accent,#dc2626)", track: "var(--sp-soft,#e5e7eb)" };
 
   // In create mode, pre-fill state/city (and any other defaults) from the caller.
   // In edit mode, initialListing is unused — the pre-fill effect below populates from `listing`.
@@ -4465,8 +4465,8 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
 
       {/* Draft resume banner */}
       {draftBanner && !listing && (
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16, padding: "10px 14px", borderRadius: 9, background: "rgba(37,99,235,0.08)", border: "1px solid rgba(37,99,235,0.25)", fontFamily: "system-ui,sans-serif" }}>
-          <p style={{ margin: 0, fontSize: 12, color: "#93c5fd", flex: 1 }}>{t("carForm.youHaveASavedDraft")}</p>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16, padding: "10px 14px", borderRadius: 9, background: "rgba(var(--sp-accent-rgb,37,99,235),0.08)", border: "1px solid rgba(var(--sp-accent-rgb,37,99,235),0.25)", fontFamily: "system-ui,sans-serif" }}>
+          <p style={{ margin: 0, fontSize: 12, color: "var(--sp-accent-text,#93c5fd)", flex: 1 }}>{t("carForm.youHaveASavedDraft")}</p>
           <button onClick={() => {
             const d = cfLoadDraft(profile?.id);
             if (d) {
@@ -4487,15 +4487,15 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
               if (!form.images.length) setStep(d.v === 2 ? d.step || 1 : DRAFT_STEP_V1_TO_V2[d.step] || 1);
             }
             setDraftBanner(false);
-          }} style={{ fontSize: 11, padding: "4px 10px", borderRadius: 6, background: "#2563eb", border: "none", color: "#fff", cursor: "pointer", fontWeight: 600, fontFamily: "inherit" }}>{t("carForm.resume")}</button>
-          <button onClick={() => { cfClearDraft(profile?.id); setDraftBanner(false); }} style={{ fontSize: 11, padding: "4px 10px", borderRadius: 6, background: "transparent", border: "1px solid rgba(255,255,255,0.1)", color: "#6b7280", cursor: "pointer", fontFamily: "inherit" }}>{t("carForm.discard")}</button>
+          }} style={{ fontSize: 11, padding: "4px 10px", borderRadius: 6, background: "var(--sp-accent-deep,#2563eb)", border: "none", color: "#fff", cursor: "pointer", fontWeight: 600, fontFamily: "inherit" }}>{t("carForm.resume")}</button>
+          <button onClick={() => { cfClearDraft(profile?.id); setDraftBanner(false); }} style={{ fontSize: 11, padding: "4px 10px", borderRadius: 6, background: "transparent", border: "1px solid rgba(255,255,255,0.1)", color: "var(--sp-muted,#6b7280)", cursor: "pointer", fontFamily: "inherit" }}>{t("carForm.discard")}</button>
         </div>
       )}
       {/* Draft auto-save indicator */}
       {!draftBanner && !listing && draftSavedAt && (
         <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10, fontFamily: "system-ui,sans-serif" }}>
           <div style={{ width: 6, height: 6, borderRadius: "50%", background: "#22c55e", flexShrink: 0 }} />
-          <span style={{ fontSize: 11, color: "#6b7280" }}>{t("carForm.draftSaved")}</span>
+          <span style={{ fontSize: 11, color: "var(--sp-muted,#6b7280)" }}>{t("carForm.draftSaved")}</span>
         </div>
       )}
 
@@ -4517,15 +4517,15 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
                   style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, background: "none", border: "none", padding: 0, cursor: "pointer", flexShrink: 0 }}>
                   <div style={{
                     width: 24, height: 24, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center",
-                    background: isCurrent ? "#dc2626" : complete ? "#dc2626" : sd.dot,
-                    border: `2px solid ${isCurrent || complete ? "#dc2626" : sd.dotLine}`,
+                    background: isCurrent ? "var(--sp-accent,#dc2626)" : complete ? "var(--sp-accent,#dc2626)" : sd.dot,
+                    border: `2px solid ${isCurrent || complete ? "var(--sp-accent,#dc2626)" : sd.dotLine}`,
                     boxShadow: isCurrent ? "0 0 0 3px rgba(220,38,38,0.15)" : "none",
                   }}>
                     {complete && !isCurrent ? <Check className="w-3 h-3" style={{ color: "#fff" }} /> : <span style={{ fontSize: 9, fontWeight: 800, color: isCurrent ? "#fff" : sd.faint }}>{s.id}</span>}
                   </div>
                   <span style={{ fontSize: 9, fontWeight: 600, whiteSpace: "nowrap", color: isCurrent ? sd.current : complete ? sd.done : sd.faint }}>{t(`carForm.stepName.${s.id}`)}</span>
                 </button>
-                {!isLast && <div style={{ flex: 1, height: 2, background: complete ? "#dc2626" : sd.track, margin: "0 3px 11px", minWidth: 6 }} />}
+                {!isLast && <div style={{ flex: 1, height: 2, background: complete ? "var(--sp-accent,#dc2626)" : sd.track, margin: "0 3px 11px", minWidth: 6 }} />}
               </React.Fragment>
             );
           })}
@@ -4603,18 +4603,18 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       {/* Listing cap warning */}
       {capError && !keepPrivate && !savingAsDraft && step === STEPS.length && (
         <div style={{ background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.3)', borderRadius: 10, padding: '14px 16px', marginTop: 16 }}>
-          <p style={{ color: '#dc2626', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>{t("carForm.listingCapReached")}</p>
-          <p style={{ color: '#6b7280', fontSize: 12, lineHeight: 1.5 }}>
+          <p style={{ color: 'var(--sp-accent,#dc2626)', fontSize: 13, fontWeight: 600, marginBottom: 4 }}>{t("carForm.listingCapReached")}</p>
+          <p style={{ color: 'var(--sp-muted,#6b7280)', fontSize: 12, lineHeight: 1.5 }}>
             {t("carForm.yourCurrentPlanAllowsA")}
           </p>
           {/* A host that has an in-app upgrade (Salesman Lite -> its Premium
               section) passes onUpgrade; everyone else keeps the email link. */}
           {onUpgrade ? (
-            <button type="button" onClick={onUpgrade} style={{ display: 'inline-block', marginTop: 10, padding: '7px 14px', background: '#dc2626', border: 'none', borderRadius: 6, color: '#fff', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+            <button type="button" onClick={onUpgrade} style={{ display: 'inline-block', marginTop: 10, padding: '7px 14px', background: 'var(--sp-accent,#dc2626)', border: 'none', borderRadius: 6, color: '#fff', fontSize: 12, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
               {t("carForm.seePremium30Listings")}
             </button>
           ) : (
-            <a href="mailto:support@drevo.my?subject=Upgrade Plan" style={{ display: 'inline-block', marginTop: 10, padding: '7px 14px', background: '#dc2626', borderRadius: 6, color: '#fff', fontSize: 12, fontWeight: 600, textDecoration: 'none' }}>
+            <a href="mailto:support@drevo.my?subject=Upgrade Plan" style={{ display: 'inline-block', marginTop: 10, padding: '7px 14px', background: 'var(--sp-accent,#dc2626)', borderRadius: 6, color: '#fff', fontSize: 12, fontWeight: 600, textDecoration: 'none' }}>
               {t("carForm.upgradePlan")}
             </a>
           )}
@@ -4637,7 +4637,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
         // The shadow paints white below the bar: every modal host pads its
         // scroller (p-5), and sticky stops that far above the edge, so without
         // it a strip of form shows through under the buttons.
-        style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))", boxShadow: `0 24px 0 0 ${dark ? "#111318" : "#fff"}`, ...(dark ? { background: "#111318", borderColor: "rgba(255,255,255,0.06)" } : {}) }}
+        style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))", boxShadow: `0 24px 0 0 ${dark ? "var(--sp-card,#111318)" : "#fff"}`, ...(dark ? { background: "var(--sp-card,#111318)", borderColor: "rgba(255,255,255,0.06)" } : {}) }}
       >
         {step > 1 && (
           <button

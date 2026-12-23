@@ -24,10 +24,10 @@ export default function WonVariantPick({ listingId, value, onChange }) {
   }, [first]);
   if (variants.length < 2) return null;
   return (
-    <label style={{ display: "flex", flexDirection: "column", gap: 6, margin: "0 0 16px", fontSize: 12, fontWeight: 600, color: "#9ca3af" }}>
+    <label style={{ display: "flex", flexDirection: "column", gap: 6, margin: "0 0 16px", fontSize: 12, fontWeight: 600, color: "var(--sp-sec,#9ca3af)" }}>
       {t("wonVariant.question", { model: info.model })}
       <select value={value || first || ""} onChange={(e) => onChange(e.target.value)}
-        style={{ padding: "10px 12px", borderRadius: 8, background: "#0b1220", border: "1px solid rgba(255,255,255,0.12)", color: "#f1f5f9", fontSize: 14, fontFamily: "inherit" }}>
+        style={{ padding: "10px 12px", borderRadius: 8, background: "#0b1220", border: "1px solid rgba(255,255,255,0.12)", color: "var(--sp-text,#f1f5f9)", fontSize: 14, fontFamily: "inherit" }}>
         {variants.map((v) => (
           <option key={v.model_id} value={v.model_id}>{v.variant} · {rm(v.price)}</option>
         ))}

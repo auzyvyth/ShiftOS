@@ -48,7 +48,7 @@ export default function ReconTopPicker({ userId, hide = [], cover = false, onSav
       <button type="button" role="switch" aria-checked={cover && !!coverUrl} disabled={!coverUrl} onClick={() => onSave({ heroCover: cover ? undefined : true })}
         style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 56, padding: 8, borderRadius: 12, border: 'none', background: PD.hover,
           color: PD.text, fontFamily: 'inherit', textAlign: 'left', cursor: coverUrl ? 'pointer' : 'default', opacity: coverUrl ? 1 : 0.6 }}>
-        <span style={{ flex: 'none', width: 64, height: 40, borderRadius: 8, overflow: 'hidden', background: '#0c0d10' }}>
+        <span style={{ flex: 'none', width: 64, height: 40, borderRadius: 8, overflow: 'hidden', background: 'var(--sp-canvas,#0c0d10)' }}>
           {coverUrl && <img src={cdnImg(coverUrl, 200, 70)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: coverObjectPosition(coverUrl), display: 'block' }} />}
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
@@ -56,7 +56,7 @@ export default function ReconTopPicker({ userId, hide = [], cover = false, onSav
           <span style={{ display: 'block', fontSize: 11.5, color: PD.textMuted }}>{coverUrl ? t('pageSite.topCoverHint') : t('pageSite.topCoverNone')}</span>
         </span>
         <span aria-hidden="true" style={{ flex: 'none', width: 40, height: 24, borderRadius: 12, padding: 2, boxSizing: 'border-box', background: cover && coverUrl ? PD.text : PD.raised, transition: 'background .15s' }}>
-          <span style={{ display: 'block', width: 20, height: 20, borderRadius: 10, background: cover && coverUrl ? PD.canvas || '#0b0c0f' : PD.textMuted, transform: `translateX(${cover && coverUrl ? 16 : 0}px)`, transition: 'transform .15s' }} />
+          <span style={{ display: 'block', width: 20, height: 20, borderRadius: 10, background: cover && coverUrl ? PD.canvas || 'var(--sp-canvas,#0b0c0f)' : PD.textMuted, transform: `translateX(${cover && coverUrl ? 16 : 0}px)`, transition: 'transform .15s' }} />
         </span>
       </button>
 
@@ -75,7 +75,7 @@ export default function ReconTopPicker({ userId, hide = [], cover = false, onSav
                   style={{ position: 'relative', padding: 0, borderRadius: 10, border: 'none', overflow: 'hidden', cursor: 'pointer', background: PD.hover, fontFamily: 'inherit', textAlign: 'left' }}>
                   <img src={cdnImg(c.images.find(Boolean), 240, 65)} alt="" loading="lazy" style={{ display: 'block', width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', opacity: on ? 1 : 0.35 }} />
                   <span style={{ position: 'absolute', top: 6, right: 6, width: 22, height: 22, borderRadius: 11, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    background: on ? PD.text : 'rgba(0,0,0,.55)', color: on ? (PD.canvas || '#0b0c0f') : '#fff', boxShadow: on ? 'none' : 'inset 0 0 0 2px rgba(255,255,255,.7)' }}>
+                    background: on ? PD.text : 'rgba(0,0,0,.55)', color: on ? (PD.canvas || 'var(--sp-canvas,#0b0c0f)') : '#fff', boxShadow: on ? 'none' : 'inset 0 0 0 2px rgba(255,255,255,.7)' }}>
                     {on && <Check size={14} strokeWidth={3} />}
                   </span>
                   <span style={{ display: 'block', padding: '5px 7px 6px', fontSize: 11, fontWeight: 600, color: on ? PD.text : PD.textMuted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>

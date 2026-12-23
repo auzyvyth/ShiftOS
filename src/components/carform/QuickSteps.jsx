@@ -272,7 +272,7 @@ export default function QuickSteps({ setForm, screens, summaryRows, landOnSummar
 
       <div
         className={`sticky bottom-0 z-20 mt-6 -mx-1 px-1 pt-3 flex items-center gap-3 border-t ${dark ? "" : "bg-white border-gray-100"}`}
-        style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))", boxShadow: `0 24px 0 0 ${dark ? "#181b21" : "#fff"}`, ...(dark ? { background: "#181b21", borderColor: "rgba(255,255,255,0.06)" } : {}) }}
+        style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom))", boxShadow: `0 24px 0 0 ${dark ? "var(--sp-raised,#181b21)" : "#fff"}`, ...(dark ? { background: "var(--sp-raised,#181b21)", borderColor: "rgba(255,255,255,0.06)" } : {}) }}
       >
         <button
           type="button"
