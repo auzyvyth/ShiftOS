@@ -9,6 +9,7 @@ released to drevo.my through a PR into `main`. A line marked *(not in git)* was 
 the chat notes and not checked against code.
 
 ## 24 Dec 2026
+- Released to drevo.my, about 2:50 AM (owner: "Release with voice messages"): release #809 carries #803 to #808, which is the new voice message player, the home page fitting any window width, the BYD Seal hero and the bigger brand card cars. No database migration, no function deploy. CI passed; home page checked on drevo.my at 824px wide. The voice player was not tried signed in. Main merged back into staging.
 - Cars made bigger on the home brand cards (owner: "The car images are too small"). The photos have different empty margins, so each home card now measures the car inside its photo (`seeThroughBox`, already used by the seller page) and draws only that; the car rows are also a little taller. `/deals` is unchanged. (PR into staging, branch `fix/brand-car-size`)
 - Marketplace home hero car changed to the BYD Seal (owner: "Replace the hero image with the byd seal"). New image `public/home/seal-hero.webp` (blue cut-out on the same light floor, composed to sit where the old car sat, so the sizing rules did not change). The hero image is a file in the repo, not a database setting. (PR into staging, branch `feat/hero-byd-seal`)
 - Follow-up to the sizing fix (MARKET-SIZING), seen on the staging screen check: between 900px and 1280px the brand card car covered the model count, as it already did on drevo.my. The car now has its own line at those widths. CSS only. (PR into staging, branch `fix/brand-card-overlap`)
