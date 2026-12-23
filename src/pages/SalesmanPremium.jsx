@@ -83,6 +83,7 @@ import VerifyIdentity from "../components/kyc/VerifyIdentity";
 // Raised red keys, shared with Lite (owner, 2026-11-01: every red button in Premium).
 import "./salesmanLite/keys.css";
 import "../theme/proSkin.css";
+import "../theme/drawerAnim.css";
 import ProSidebar from "../components/pro/ProSidebar";
 import { buildListingFacts } from "../utils/listingCopy";
 import { copyListingCaption } from "../utils/copyListingCaption";
@@ -3704,9 +3705,9 @@ export default function SalesmanPremium() {
  mobileNavOpen && createPortal(
  proDash ? (
    // Seller Pro: the reference's narrow menu (components/pro/ProSidebar.jsx).
-   <div onClick={() => { if (tourStep === null) setMobileNavOpen(false); }}
+   <div className="dr-backdrop" onClick={() => { if (tourStep === null) setMobileNavOpen(false); }}
      style={{ position: "fixed", inset: 0, zIndex: 999, background: "rgba(0,0,0,0.55)" }}>
-     <nav data-tour-drawer onClick={(e) => e.stopPropagation()}
+     <nav data-tour-drawer className="dr-panel" onClick={(e) => e.stopPropagation()}
        style={{ position: "fixed", top: 0, left: 0, bottom: 0, zIndex: 1000, width: 108, padding: 8, boxSizing: "border-box", overflowY: "auto", paddingBottom: tourStep !== null ? TOUR_BAR_H + 24 : 8 }}>
        <ProSidebar drawer items={TABS_DESKTOP} activeTab={activeTab}
          onSelect={(tab) => { switchTab(tab); setMobileNavOpen(false); }}
@@ -3719,11 +3720,13 @@ export default function SalesmanPremium() {
  // While the tour is driving it (tourStep !== null), it owns open/close —
  // an accidental tap on the backdrop shouldn't close the drawer out from
  // under the ring the tour is currently pointing into it.
+ className="dr-backdrop"
  onClick={() => { if (tourStep === null) setMobileNavOpen(false); }}
  style={{ position: "fixed", inset: 0, zIndex: 999, background: "rgba(0,0,0,0.55)" }}
  >
  <nav
  data-tour-drawer
+ className="dr-panel"
  onClick={(e) => e.stopPropagation()}
  style={{
  position: "fixed", top: 0, left: 0, bottom: 0, zIndex: 1000,
@@ -3748,7 +3751,7 @@ export default function SalesmanPremium() {
  </button>
  </div>
  <p style={{ ...navSection, padding: "18px 24px 8px" }}>{t("salesmanPremium.nav.main")}</p>
- <div style={{ display: "flex", flexDirection: "column", gap: 2, padding: "0 12px 12px" }}>
+ <div className="dr-items" style={{ display: "flex", flexDirection: "column", gap: 2, padding: "0 12px 12px" }}>
  {TABS_DESKTOP.map(({ tab, label, icon, badge }) => (
  <button
  key={tab}

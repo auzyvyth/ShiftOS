@@ -9,6 +9,7 @@ released to drevo.my through a PR into `main`. A line marked *(not in git)* was 
 the chat notes and not checked against code.
 
 ## 23 Dec 2026
+- Phone side menus now animate when they open (MENU-ANIM, owner's ask): the panel slides in, the backdrop fades and the rows arrive one after another, on the seller panel (Premium and Pro) and the dealer dashboard. Lite's own panel uses a bottom bar, so it has no side menu.
 - Seller Pro colours and menu (PRO-DASH, owner's ask after seeing the dashboard): every Pro tab now uses the warm dashboard colours and Pro has the narrow icon menu from his reference. Done with CSS variables that keep the old values for everyone else. Not yet seen on a real screen. (PR into staging)
 - Seller Pro dashboard built (PRO-DASH; owner approved the mockup made from his reference): Pro sellers get their own Dashboard tab with a total-visits chart, a looping stack of popular cars, this week's follow-ups, visits by platform and a Live calculator card. Premium is unchanged. Migration `20270102a_seller_pro_traffic` written, not applied. Not yet seen on a real screen. (PR into staging)
 - Post designs named the wrong seller: a seller's own car has no `salesman_slug`, so the pictures were signed "Drevo" with no page link. `api/_cards/post.js` now finds the seller from the car's owner. Also checked the "auto-post did not reach Zernio" report: it was sent on the next 15-minute run; nothing was broken there. No database or edge-function change. (PR into staging, branch `fix/post-design-seller-name`)
