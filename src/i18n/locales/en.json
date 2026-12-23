@@ -8652,6 +8652,8 @@
   },
   "socialChat": {
     "voice": {
+      "notSent": "The voice message was not sent. Try again.",
+      "gone": "Recording not available.",
       "record": "Record a voice message",
       "recording": "Recording",
       "send": "Send recording",

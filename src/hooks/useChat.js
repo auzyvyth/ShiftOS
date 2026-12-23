@@ -5,6 +5,7 @@ import useAuthCaptcha from './useAuthCaptcha';
 import { isRealBuyer } from '../lib/buyerAuth';
 import { isSubdomain } from './useTenant';
 import { liveChannel } from "../lib/liveChannel";
+import { voicePath, uploadVoice, removePhotos } from '../lib/chatPhotos';
 import { getRef } from '../utils/refTracking';
 import { trackEvent } from '../utils/analytics';
 
@@ -38,6 +39,10 @@ const MESSAGE_COLS = 'id, thread_id, sender_role, sender_id, body, body_ai, has_
 const KIND_COLS = 'kind, payload';
 let kindsReady = null; // null = not known yet, true / false after the first read
 export const chatKindsReady = () => kindsReady === true;
+// CHAT-VOICE: audio_path arrives with migration 20270103a_chat_voice.sql. Same rule as the cards:
+// no mic button until a read has shown that the column is there.
+let voiceReady = null;
+export const chatVoiceReady = () => voiceReady === true;
 const missingColumn = (err) => err && (err.code === '42703' || err.code === 'PGRST204' || /column .* does not exist/i.test(err.message || ''));
 
 async function loadThreadCards(threadId) {
@@ -58,24 +63,28 @@ export function useChatThread(threadId, role) {
   const load = useCallback(async () => {
     if (!threadId) { setMessages([]); return; }
     setLoading(true);
-    // Two optional column sets, each arriving with its own migration: image_paths (CHAT-PHOTOS,
-    // 20261222a_chat_photos) and kind + payload (CHAT-SEND, 20261222c_chat_send_kinds). Until a migration
+    // Three optional column sets, each arriving with its own migration: image_paths (CHAT-PHOTOS,
+    // 20261222a_chat_photos), kind + payload (CHAT-SEND, 20261222c_chat_send_kinds) and audio_path
+    // (CHAT-VOICE, 20270103a_chat_voice). Until a migration
     // runs its columns do not exist and asking for them fails the whole read (42703), so drop the missing
     // set and read again rather than empty the chat.
     const read = (cols) => supabase.from('chat_messages').select(cols)
       .eq('thread_id', threadId).order('created_at', { ascending: true }).limit(500);
     let withPhotos = true;
     let withKinds = kindsReady !== false;
-    const colsNow = () => [MESSAGE_COLS, withPhotos ? 'image_paths' : null, withKinds ? KIND_COLS : null].filter(Boolean).join(', ');
+    let withVoice = voiceReady !== false;
+    const colsNow = () => [MESSAGE_COLS, withPhotos ? 'image_paths' : null, withKinds ? KIND_COLS : null, withVoice ? 'audio_path' : null].filter(Boolean).join(', ');
     let { data, error: err } = await read(colsNow());
-    for (let tries = 0; missingColumn(err) && tries < 2; tries += 1) {
+    for (let tries = 0; missingColumn(err) && tries < 3; tries += 1) {
       const msg = String(err.message || '');
-      if (withKinds && (/\bkind\b|payload/.test(msg) || !withPhotos)) { withKinds = false; kindsReady = false; }
+      if (withVoice && /audio_path/.test(msg)) { withVoice = false; voiceReady = false; }
+      else if (withKinds && (/\bkind\b|payload/.test(msg) || !withPhotos)) { withKinds = false; kindsReady = false; }
       else if (withPhotos) withPhotos = false;
       else break;
       ({ data, error: err } = await read(colsNow()));
     }
     if (!err && withKinds && kindsReady === null) kindsReady = true;
+    if (!err && withVoice) voiceReady = true;
     if (err) { console.error('useChatThread load:', err); setError(err.message); setLoading(false); return; }
     const rows = data || [];
     if (rows.some(m => m.listing_id)) {
@@ -99,7 +108,8 @@ export function useChatThread(threadId, role) {
         ({ new: row }) => {
           setMessages(prev => {
             // Replace my own optimistic copy rather than showing it twice.
-            const optimistic = prev.findIndex(m => m.pending && m.body === row.body);
+            const optimistic = prev.findIndex(m => m.pending && (m.audio_path || row.audio_path
+              ? m.audio_path === row.audio_path : m.body === row.body));
             if (optimistic !== -1) {
               const next = [...prev];
               // Keep the card the optimistic copy already drew.
@@ -167,12 +177,42 @@ export function useChatThread(threadId, role) {
     return { ok: true };
   }, [threadId, role, sending]);
 
+  // CHAT-VOICE: one recording (WAV). Drawn at once from the phone's own copy; realtime swaps in the row.
+  const sendVoice = useCallback(async (blob) => {
+    if (!threadId || !blob) return { ok: false };
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { ok: false };
+    const path = voicePath(threadId);
+    const temp = {
+      id: `temp-${path}`, thread_id: threadId, sender_role: role, sender_id: user.id, body: '', body_ai: '',
+      has_sensitive: false, created_at: new Date().toISOString(), delivered_at: null, read_at: null,
+      listing_id: null, audio_path: path, audio_local: URL.createObjectURL(blob), pending: true,
+    };
+    setMessages(prev => [...prev, temp]);
+    let err = null;
+    try {
+      await uploadVoice(path, blob);
+      ({ error: err } = await supabase.from('chat_messages').insert({
+        thread_id: threadId, sender_role: role, sender_id: user.id, body: '', audio_path: path,
+      }));
+      if (err) removePhotos([path]);
+    } catch (e) {
+      err = e;
+    }
+    if (err) {
+      console.error('chat voice:', err);
+      setMessages(prev => prev.filter(m => m.id !== temp.id));
+      return { ok: false, rateLimited: err.code === '23514' || /rate/i.test(err.message || '') };
+    }
+    return { ok: true };
+  }, [threadId, role]);
+
   const markRead = useCallback(() => {
     if (!threadId) return;
     supabase.rpc('mark_chat_read', { p_thread_id: threadId }).then(null, () => {});
   }, [threadId]);
 
-  return { messages, loading, sending, error, send, markRead, reload: load };
+  return { messages, loading, sending, error, send, sendVoice, markRead, reload: load };
 }
 
 // Seller inbox: every thread for this salesman (or the whole dealership when
