@@ -9,8 +9,9 @@ released to drevo.my through a PR into `main`. A line marked *(not in git)* was 
 the chat notes and not checked against code.
 
 ## 23 Dec 2026
+- Release to drevo.my (owner: "Release it"), about 7:45 PM, outside the usual window: only the faster Facebook / Instagram chat below (CHAT-INSTANT). No database or edge-function change.
+- Facebook / Instagram chat made instant (CHAT-INSTANT, owner reported a delay): a sent message shows at once, a buyer's message appears within seconds, and the photo button, which did nothing in these chats, is gone. Screen code only: no database change, no function deploy. Checked on sample data. (#791)
 - Release to drevo.my (owner: "Release home page fix"), about 7 PM, outside the usual window: only the home page fix below. No database or edge-function change; nothing else from staging went with it.
-- Facebook / Instagram chat made instant (CHAT-INSTANT, owner reported a delay): a sent message shows at once, a buyer's message appears within seconds, and the photo button, which did nothing in these chats, is gone. Screen code only: no database change, no function deploy. Checked on sample data.
 - Home page that never opened for some visitors (REPO-CHECK): two separate lists decided who is a search-engine or preview robot. Anyone on the first list and not the second was sent back and forth for ever on `/` ("redirected you too many times"): our own test browser, and by its browser name probably links opened inside Telegram on Android. Both now use one list, `src/config/crawlers.js`; new test `npm run test:crawlers`. This, not the slow-connection reload, is what the test browser hit. No database or edge-function change. (PR into staging, branch `fix/home-page-loop`)
 - Third group of the same check (REPO-CHECK), server messages. Code only: **no edge function deployed yet**, so nothing changes on staging or drevo.my until the owner says yes.
   - `appointment-reminder`: viewing times in Malaysia's time (they showed 8 hours early). `telegram-enquiry-notify` and `telegram-notify`: names and messages go out as plain text, so a `_` or `*` no longer stops the alert; the WhatsApp link no longer repeats the 60.
