@@ -288,6 +288,7 @@ import AppLoader from "../components/AppLoader";
 import { isAuthRejected, recoverRejectedSession } from "../utils/sessionRecovery";
 import LeadFindMePin from "../components/chat/LeadFindMePin";
 import NetworkLogo from "../components/chat/social/NetworkLogo";
+import { useHasSocialChat } from "../components/chat/social/useSocialChats";
 
 // Cache namespace for this panel (keys look like `sp_leads_<uid>`).
 const PANEL_CACHE_KEY = "sp";
@@ -659,6 +660,7 @@ export default function SalesmanPremium() {
  const [waModalLead, setWaModalLead] = useState(null);
  const [waModalMsg, setWaModalMessage] = useState("");
  const [drawerLeadId, setDrawerLeadId] = useState(null);
+ const drawerHasSocial = useHasSocialChat(drawerLeadId); // OMNICHAT
  useLeadParam(setDrawerLeadId); // WA-LINK-1: ?lead= from the Drevo link in WhatsApp
  usePosterParam(myListings, setPosterCar); // IDEA-62: ?poster= from the Live report
  // Deal add-ons — attach a product from the salesman's own catalogue
@@ -4790,14 +4792,13 @@ export default function SalesmanPremium() {
  const okPhone = pl.phone && isValidMyPhone(pl.phone);
  const waNum = okPhone ? (() => { const dg = String(pl.phone).replace(/\D/g, ""); return dg.startsWith("6") ? dg : "6" + dg; })() : null;
  const act = { flex: 1, minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, height: 42, borderRadius: 99, border: "none", fontSize: 13, fontWeight: 600, textDecoration: "none", cursor: "pointer", fontFamily: "inherit" };
-                     // OMNICHAT: a Facebook / Instagram lead has the same Chat button.
-                    const social = pl.lead_source === "facebook" || pl.lead_source === "instagram";
-                    if (!okPhone && !plThread && !social) return null;
+                    // OMNICHAT: a lead with a Facebook / Instagram conversation has the same Chat button.
+                    if (!okPhone && !plThread && !drawerHasSocial) return null;
  return (
  <div style={{ display: "flex", gap: 8 }}>
  {okPhone && <a className="lk-red" href={`https://wa.me/${waNum}`} target="_blank" rel="noopener noreferrer" style={{ ...act, color: PD.onAccent }}><MessageCircle size={14} /> WhatsApp</a>}
  {okPhone && <a href={`tel:${pl.phone}`} style={{ ...act, background: PD.raised, color: PD.text }}><Phone size={13} /> {t("salesmanPremium.drawer.next.call")}</a>}
- {(plThread || social) && (
+ {(plThread || drawerHasSocial) && (
  <button onClick={() => setChatSheet({ threadId: plThread?.id || null, leadId: pl.id, buyerName: pl.buyer_name || t("salesmanPremium.common.buyer"), carLabel: plCarName })}
  style={{ ...act, background: PD.raised, color: PD.text }}>
  <MessageSquare size={13} /> {t("salesmanPremium.drawer.next.chat")}
