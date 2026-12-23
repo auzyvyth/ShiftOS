@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, ChevronRight, Star, ListChecks, BadgeDollarSign, Zap } from 'lucide-react';
 import { LOGOS } from '../../config/brandLogos';
 import { hubPath } from '../../utils/brandHub';
 import { featureSpans } from '../../utils/brandFeature';
+import { seeThroughBox } from '../../utils/seeThrough';
 
 // "Explore your favourite brand" (BRAND-FEATURE, owner's mockup 2026-12-09). Carlist sells this
 // spot to brands; here the order is how many Drevo advisors sell each brand, and every number is
@@ -35,6 +36,7 @@ export default function BrandFeature({ cards }) {
                 { num: c.models, label: t('mkt.feat.models', { count: c.models }) },
               ]}
               cta={t('mkt.feat.explore', { brand: c.brand })}
+              fit
             />
           ))}
         </div>
@@ -49,9 +51,40 @@ export default function BrandFeature({ cards }) {
   );
 }
 
+// The photos carry different empty margins, so the same box drew one car half the size of the next.
+// seeThroughBox (the seller page already uses it) finds the car inside the file; the SVG viewBox then
+// shows only that, as large as the box allows. A photo that is not a cut-out stays a plain <img>.
+// `?a=1` is the URL seeThroughBox reads, so the measuring and the drawing share one download.
+function FittedCar({ src, alt, style }) {
+  const [box, setBox] = useState(null);
+  const [cors, setCors] = useState(true);
+  const url = cors ? src + (src.includes('?') ? '&' : '?') + 'a=1' : src;
+  if (box) {
+    const w = 1000 * box.ar;
+    return (
+      <svg className="bf2-car" viewBox={`${box.x * w} ${box.y * 1000} ${box.w * w} ${box.h * 1000}`} preserveAspectRatio="xMidYMax meet" role="img" aria-label={alt} style={style}>
+        <image href={url} width={w} height="1000" crossOrigin="anonymous" />
+      </svg>
+    );
+  }
+  return (
+    <img
+      className="bf2-car"
+      src={url}
+      crossOrigin={cors ? 'anonymous' : undefined}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      style={style}
+      onLoad={() => { if (cors) seeThroughBox(src).then((b) => { if (b) setBox(b); }); }}
+      onError={() => setCors(false)}
+    />
+  );
+}
+
 // One brand card. Shared by the marketplace home (above) and /deals, so the two never drift:
 // c = { brand, photo, photoModel, flip, theme }, span = grid columns of 6, two stats, one button.
-export function BrandCard({ c, to, span = 2, fromLabel, stats, cta }) {
+export function BrandCard({ c, to, span = 2, fromLabel, stats, cta, fit = false }) {
   return (
     <Link
       to={to}
@@ -72,7 +105,9 @@ export function BrandCard({ c, to, span = 2, fromLabel, stats, cta }) {
         )}
       </div>
       {c.theme.wordmark && fromLabel && <div className="bf2-from bf2-from--under">{fromLabel}</div>}
-      {c.photo && (
+      {c.photo && (fit ? (
+        <FittedCar key={c.photo} src={c.photo} alt={c.photoModel ? `${c.brand} ${c.photoModel}` : c.brand} style={c.flip ? { transform: 'scaleX(-1)' } : undefined} />
+      ) : (
         <img
           className="bf2-car"
           src={c.photo}
@@ -81,7 +116,7 @@ export function BrandCard({ c, to, span = 2, fromLabel, stats, cta }) {
           decoding="async"
           style={c.flip ? { transform: 'scaleX(-1)' } : undefined}
         />
-      )}
+      ))}
       <div className="bf2-stats">
         <div>
           <div className="bf2-num">{stats[0].num}</div>
@@ -165,7 +200,7 @@ export const BRAND_CARD_CSS = `
   .bf2--home .bf2-word{height:18px}
   .bf2--home .bf2-from{font-size:12px;margin-top:4px}
   .bf2--home .bf2-from--under{margin-top:8px}
-  .bf2--home .bf2-car{position:static;width:100%;height:80px;object-position:center;margin-top:8px}
+  .bf2--home .bf2-car{position:static;flex:none;width:100%;height:92px;object-position:center;margin-top:8px}
   .bf2--home .bf2-stats{gap:10px;padding:10px 0}
   .bf2--home .bf2-num{font-size:18px}
   .bf2--home .bf2-lbl{font-size:11px}
@@ -180,12 +215,16 @@ export const BRAND_CARD_CSS = `
 }
 @media (min-width:600px) and (max-width:899px){
   .bf2--home .bf2-card{flex-basis:calc(33.333% - 8px)}
-  .bf2--home .bf2-car{height:104px}
+  .bf2--home .bf2-car{height:128px}
 }
 /* Three across on a mid-size screen is too narrow for the car to sit beside the numbers
    (it covered the model count), so the car keeps its own line until the cards are wide enough. */
 @media (min-width:900px) and (max-width:1279px){
-  .bf2--home .bf2-card .bf2-car,.bf2--home .bf2-card--wide .bf2-car{position:static;width:100%;height:120px;object-position:center;margin-top:10px}
+  .bf2--home .bf2-card .bf2-car,.bf2--home .bf2-card--wide .bf2-car{position:static;flex:none;width:100%;height:140px;object-position:center;margin-top:10px}
+}
+/* Cars are cropped to their outline on the home cards, so on wide cards the box stops short of the numbers. */
+@media (min-width:1280px){
+  .bf2--home .bf2-card .bf2-car{width:54%}
 }
 @media (prefers-reduced-motion:reduce){.bf2-card{transition:none}}
 `;
