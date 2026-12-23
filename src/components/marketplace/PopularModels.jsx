@@ -46,7 +46,7 @@ export default function PopularModels({ limit = 8 }) {
   if (!models || models.length === 0) return null;
 
   return (
-    <nav aria-label={t('mkt.popular.title')} style={{ display: 'flex', alignItems: 'center', gap: 8, overflowX: 'auto', scrollbarWidth: 'none', msOverflowStyle: 'none', marginTop: 12, paddingBottom: 2 }}>
+    <nav aria-label={t('mkt.popular.title')} className="mp-quick mp-quick--pop">
       <span style={{ fontSize: 10, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.08em', fontFamily: "'Outfit',sans-serif", whiteSpace: 'nowrap', flexShrink: 0 }}>
         {t('mkt.popular.title')}
       </span>

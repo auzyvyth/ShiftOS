@@ -1,9 +1,12 @@
 /* Marketplace home: hero + the sections under it (owner's mockup, 2026-12-03,
-   docs/mockups/marketplace-hero/). Phone sizes are in --u = 1px of the owner's
-   852px-wide reference screenshot, so the page keeps its proportions on any
-   phone; it stops growing at 520px wide so a tablet does not get giant type. */
+   docs/mockups/marketplace-hero/). Two layouts, split at 600px (MARKET-SIZING, 2026-12-24):
+   - Below 600px (phones): the mockup. Sizes are in --u = 1px of the owner's
+     852px-wide reference screenshot, so the page keeps its proportions.
+   - From 600px: fluid. Real px / clamp() sizes, words and car in two columns.
+     Do not reuse --u above 600px: it stops growing there, so anything placed with it
+     sticks to the left of a wider window (the hero car crowding the headline). */
 
-.hh, .hh-search, .hm-wrap { --u: calc(min(100vw, 520px) / 852); --hm-red: #dc2626; --hm-ink: #0f1115; --hm-muted: #5b6270; --hm-line: #e6e7ea; }
+.hh, .hh-search, .hm-wrap { --u: calc(min(100vw, 600px) / 852); --hm-red: #dc2626; --hm-ink: #0f1115; --hm-muted: #5b6270; --hm-line: #e6e7ea; }
 
 /* ── HERO ───────────────────────────────────────────────────── */
 .hh { position: relative; overflow: hidden; isolation: isolate; height: calc(336 * var(--u)); font-family: 'Outfit', system-ui, sans-serif; }
@@ -130,22 +133,28 @@
   .hh-tab[aria-pressed="false"]:hover { background: #e8eaee; }
 }
 
-/* ── DESKTOP ≥900px ─────────────────────────────────────────── */
-@media (min-width: 900px) {
-  .hh { height: auto; min-height: 520px; padding-bottom: 120px; }
+/* ── FLUID ≥600px: tablets, small windows and desktop ─────────
+   .hh-inner is a grid: the words take the width they need, the car is centred in what
+   is left. .hh-car is cropped to the car itself (the photo has wide empty margins), so
+   "centred" means the car is centred, at every width. */
+@media (min-width: 600px) {
+  .hh { height: auto; padding-bottom: 96px; }
   .hh-stage { background: radial-gradient(70% 60% at 74% 46%, #4a4f58 0%, #2a2d33 38%, #15171b 70%, #0c0d10 100%); }
   .hh-stage::before { background: linear-gradient(100deg, #fff 0%, #fff 30%, rgba(255,255,255,.86) 40%, rgba(255,255,255,0) 62%); }
   .hh-stage::after { height: 46%; background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.55) 55%, #fff 100%); }
-  .hh-slash { width: 340px; height: 420px; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
-  .hh-inner { max-width: 1280px; margin: 0 auto; padding: 64px 40px 0; height: auto; }
-  .hh-h1 { position: static; font-size: 84px; line-height: .92; white-space: normal; max-width: 560px; }
-  .hh-sub { position: static; margin-top: 16px; font-size: 19px; max-width: none; }
-  .hh-sub2 { position: static; margin-top: 6px; max-width: 420px; font-size: 16px; }
-  .hh-car { left: auto; right: 4%; top: 40px; width: 52%; max-width: 760px; }
-  .hh-car img { filter: drop-shadow(0 18px 22px rgba(0,0,0,.45)); }
+  .hh-slash { width: min(340px, 28vw); height: min(420px, 100%); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+  .hh-inner { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px;
+    max-width: 1280px; height: auto; margin: 0 auto; padding: clamp(32px, 5vw, 64px) clamp(24px, 4vw, 40px) 0; }
+  .hh-h1 { position: static; font-size: clamp(44px, 6.6vw, 84px); line-height: .92; }
+  .hh-sub { position: static; margin-top: 16px; font-size: clamp(16px, 2.2vw, 19px); max-width: none; }
+  .hh-sub2 { position: static; margin-top: 6px; max-width: 18em; font-size: clamp(14px, 1.9vw, 16px); }
+  /* 1460 x 559 = the car's own box inside the 1904 x 958 photo, starting at (300, 235).
+     A new hero photo needs these four numbers measured again. */
+  .hh-car { position: static; justify-self: stretch; width: auto; min-width: 0; min-height: 0; aspect-ratio: 1460 / 559; margin-right: -24px; }
+  .hh-car img { width: 130.4%; max-width: none; margin: -16.1% 0 0 -20.55%; filter: drop-shadow(0 18px 22px rgba(0,0,0,.45)); }
 
-  /* Search card 50px higher (owner, 2026-12-09). */
-  .hh-search { max-width: 960px; margin: -160px auto 0; padding: 0 24px; }
+  /* Search card overlaps the bottom of the hero, 40px under the words. */
+  .hh-search { max-width: 960px; margin: -56px auto 0; padding: 0 24px; }
   .hh-tabs { gap: 10px; padding: 12px 12px 0; border-radius: 22px 22px 0 0; }
   .hh-tab { height: 42px; padding: 0 18px; gap: 8px; font-size: 15px; }
   .hh-tab svg { width: 20px; height: 20px; }
@@ -161,34 +170,42 @@
   .hh-links a { min-height: 52px; font-size: 16px; gap: 10px; }
   .hh-links svg { width: 22px; height: 22px; }
 
-  .hm-sec { max-width: 1280px; margin: 0 auto; padding: 40px 40px 0; }
+  .hm-sec { max-width: 1280px; margin: 0 auto; padding: 40px clamp(24px, 4vw, 40px) 0; }
   .hm-sec--guides { padding-bottom: 56px; }
   .hm-head h2 { font-size: 26px; }
   .hm-head h2.hm-ul { padding-bottom: 10px; }
   .hm-head h2.hm-ul::after { width: 44px; height: 3px; }
   .hm-all { font-size: 15px; gap: 8px; }
   .hm-all svg { width: 18px; height: 18px; }
-  /* One row on desktop (owner, 2026-12-04): as many equal columns as tiles, full content width so six still fit. */
+  /* One row once there is room (owner, 2026-12-04): as many equal columns as tiles. */
   .hm-cats { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; padding-top: 16px; }
   .hm-cat { height: 96px; border-radius: 14px; font-size: 14px; padding-bottom: 10px; }
-  .hm-cars { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; padding-top: 16px; }
+  .hm-cars { gap: 18px; padding-top: 16px; }
   .hm-trust { padding: 20px 10px; border-radius: 14px; }
-  .hm-tile { gap: 14px; padding: 0 20px; }
+  .hm-tile { gap: clamp(10px, 1.4vw, 14px); padding: 0 clamp(8px, 1.8vw, 20px); }
   .hm-tile svg { width: 36px; height: 36px; }
-  .hm-tile b { font-size: 16px; }
+  .hm-tile b { font-size: clamp(14px, 1.8vw, 16px); }
   .hm-tile small { font-size: 13px; }
   .hm-guides { gap: 18px; padding-top: 16px; }
-  .hm-guide { width: calc((100% - 54px) / 4); min-height: 200px; padding: 22px; gap: 12px; border-radius: 14px; }
+  .hm-guide { width: max(240px, calc((100% - 54px) / 4)); min-height: 200px; padding: 22px; gap: 12px; border-radius: 14px; }
   .hm-guide-cat { font-size: 12px; padding: 4px 10px; }
   .hm-guide b { font-size: 17px; }
   .hm-guide small { font-size: 13px; gap: 6px; }
   .hm-guide small svg { width: 14px; height: 14px; }
 }
 
-/* Laptop and wider: a bigger hero car (owner, 2026-12-09: "on my laptop the hero car is a
-   little too small"). Not below 1200px: there it would cover the headline. */
-@media (min-width: 1200px) {
-  .hh-car { right: 1%; top: 6px; width: 62%; max-width: 900px; }
+/* Four cars in one row needs about 170px each. */
+@media (min-width: 760px) {
+  .hm-cars { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Quick filters and popular models: a swipe row on a phone, wrapped lines from 600px
+   so nothing is cut off at the edge of a small window. */
+.mp-quick { display: flex; align-items: center; gap: 16px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.mp-quick::-webkit-scrollbar { display: none; }
+.mp-quick--pop { gap: 8px; margin-top: 12px; }
+@media (min-width: 600px) {
+  .mp-quick { flex-wrap: wrap; row-gap: 10px; overflow: visible; }
 }
 
 /* Deals tab (hero): a glossy dark pill with a slow sheen, so it reads as a link to somewhere, not a mode
