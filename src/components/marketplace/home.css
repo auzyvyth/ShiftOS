@@ -149,7 +149,8 @@
   .hh-sub { position: static; margin-top: 16px; font-size: clamp(16px, 2.2vw, 19px); max-width: none; }
   .hh-sub2 { position: static; margin-top: 6px; max-width: 18em; font-size: clamp(14px, 1.9vw, 16px); }
   /* 1460 x 559 = the car's own box inside the 1904 x 958 photo, starting at (300, 235).
-     A new hero photo needs these four numbers measured again. */
+     public/home/seal-hero.webp was composed to sit in that same box. A new hero photo
+     either does the same or needs these four numbers measured again. */
   .hh-car { position: static; justify-self: stretch; width: auto; min-width: 0; min-height: 0; aspect-ratio: 1460 / 559; margin-right: -24px; }
   .hh-car img { width: 130.4%; max-width: none; margin: -16.1% 0 0 -20.55%; filter: drop-shadow(0 18px 22px rgba(0,0,0,.45)); }
 
