@@ -13,6 +13,7 @@ import { flatToEir, loanTotals } from "../utils/financing";
 import { liveChannel } from "../lib/liveChannel";
 import ProfileLoadError from "../components/ProfileLoadError";
 import { rowGross } from "../utils/accountantNet";
+import { malaysiaDate, monthDateRange } from "../utils/myDay";
 
 const ACCENT = "#22c55e";
 
@@ -203,7 +204,7 @@ export default function AccountantPanel() {
     category: "misc",
     description: "",
     amount: "",
-    expense_date: new Date().toISOString().slice(0, 10),
+    expense_date: malaysiaDate(),
     listing_ref: "",
   });
   const [expenseSaving, setExpenseSaving] = useState(false);
@@ -313,11 +314,12 @@ export default function AccountantPanel() {
     const start = new Date(viewMonth);
     const end = new Date(start);
     end.setMonth(end.getMonth() + 1);
+    const month = monthDateRange(viewMonth);
 
     Promise.all([
       supabase
         .from("car_listings")
-        .select("id,brand,model,year,selling_price,recon_cost,sold_at,commission_amount")
+        .select("id,brand,model,year,selling_price,recon_cost,sold_at,commission_amount,included_services_cost")
         .eq("dealer_id", dealerId)
         .eq("status", "sold")
         .gte("sold_at", start.toISOString())
@@ -326,15 +328,15 @@ export default function AccountantPanel() {
       supabase
         .from("stock_units")
         .select(
-          "id,listing_id,purchase_price,recon_cost,sold_price,gross_profit,days_in_stock,included_services_cost",
+          "id,listing_id,purchase_price,recon_cost,sold_price,gross_profit,days_in_stock",
         )
         .eq("dealer_id", dealerId),
       supabase
         .from("expense_entries")
         .select("amount")
         .eq("dealer_id", dealerId)
-        .gte("expense_date", start.toISOString().slice(0, 10))
-        .lt("expense_date", end.toISOString().slice(0, 10)),
+        .gte("expense_date", month.from)
+        .lt("expense_date", month.to),
     ]).then(
       ([
         { data: cars },
@@ -351,7 +353,7 @@ export default function AccountantPanel() {
           const purchase = unit.purchase_price || 0;
           const recon = unit.recon_cost ?? car.recon_cost ?? 0;
           const sold = unit.sold_price || car.selling_price || 0;
-          const services = unit.included_services_cost ?? 0;
+          const services = car.included_services_cost ?? 0; // lives on the car, not on stock_units
           // One meaning of GP: AFTER the car's commission (utils/accountantNet.js).
           const gp = rowGross({ unitGp: unit.gross_profit, sold, purchase, recon, services, commission: car.commission_amount });
           return {
@@ -636,7 +638,7 @@ export default function AccountantPanel() {
       .from("deal_financials")
       .update({
         commission_paid: next,
-        commission_paid_at: next ? new Date().toISOString() : null,
+        commission_paid_at: next ? malaysiaDate() : null,
       })
       .eq("id", row.id);
     setCommLedger((prev) =>
@@ -682,7 +684,7 @@ export default function AccountantPanel() {
       category: "misc",
       description: "",
       amount: "",
-      expense_date: new Date().toISOString().slice(0, 10),
+      expense_date: malaysiaDate(),
       listing_ref: "",
     });
     setExpenseSaving(false);
@@ -697,10 +699,7 @@ export default function AccountantPanel() {
   useEffect(() => {
     if (activeNav !== "close" || !profile?.dealer_id) return;
     setCloseLoading(true);
-    const mk = monthKey(closeMonth);
-    const start = new Date(closeMonth);
-    const end = new Date(start);
-    end.setMonth(end.getMonth() + 1);
+    const month = monthDateRange(closeMonth);
     (async () => {
       // ensure row exists without overwriting existing state
       await supabase.from("month_close_checklist").upsert(
@@ -733,8 +732,8 @@ export default function AccountantPanel() {
           .select("id", { count: "exact", head: true })
           .eq("dealer_id", profile.dealer_id)
           .eq("status", "sold")
-          .gte("sold_date", start.toISOString())
-          .lt("sold_date", end.toISOString())
+          .gte("sold_date", month.from)
+          .lt("sold_date", month.to)
           .or("purchase_price.is.null,purchase_price.eq.0"),
       ]);
 
@@ -750,15 +749,14 @@ export default function AccountantPanel() {
     async (field) => {
       if (!closeData) return;
       const next = !closeData[field];
-      const mk = monthKey(closeMonth);
       const update = { ...closeData, [field]: next };
-      delete update._soldCount;
+      delete update._uncostedCount; // screen-only number, not a column: with it the save was refused
       await supabase
         .from("month_close_checklist")
         .upsert(update, { onConflict: "dealer_id,period_year,period_month" });
       setCloseData((prev) => ({ ...prev, [field]: next }));
     },
-    [closeData, closeMonth],
+    [closeData],
   );
 
   const doCloseMonth = useCallback(async () => {
@@ -781,10 +779,7 @@ export default function AccountantPanel() {
     if (closeData?.status !== "closed" || aiGenerating) return;
     setAiGenerating(true);
     setAiSummary("");
-    const mk = monthKey(closeMonth);
-    const start = new Date(closeMonth);
-    const end = new Date(start);
-    end.setMonth(end.getMonth() + 1);
+    const month = monthDateRange(closeMonth);
 
     const [{ data: soldRaw }, { data: dealRaw }, { data: expRaw }] =
       await Promise.all([
@@ -795,8 +790,8 @@ export default function AccountantPanel() {
           )
           .eq("dealer_id", profile.dealer_id)
           .eq("status", "sold")
-          .gte("sold_date", start.toISOString())
-          .lt("sold_date", end.toISOString()),
+          .gte("sold_date", month.from)
+          .lt("sold_date", month.to),
         supabase
           .from("deal_financials")
           .select("commission_amount,commission_paid,commission_paid_at,status")
@@ -805,18 +800,8 @@ export default function AccountantPanel() {
           .from("expense_entries")
           .select("category,amount")
           .eq("dealer_id", profile.dealer_id)
-          .gte("expense_date", mk + "-01")
-          .lt(
-            "expense_date",
-            (() => {
-              const n = new Date(
-                closeMonth.getFullYear(),
-                closeMonth.getMonth() + 1,
-                1,
-              );
-              return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-01`;
-            })(),
-          ),
+          .gte("expense_date", month.from)
+          .lt("expense_date", month.to),
       ]);
 
     const sold = soldRaw || [];
@@ -898,9 +883,7 @@ export default function AccountantPanel() {
 
       // fetch current month context
       const now = new Date();
-      const start = new Date(now.getFullYear(), now.getMonth(), 1);
-      const end = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-      const mk = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      const month = monthDateRange(now);
 
       const [{ data: soldRaw }, { data: dealRaw }, { data: expRaw }] =
         await Promise.all([
@@ -911,8 +894,8 @@ export default function AccountantPanel() {
             )
             .eq("dealer_id", profile.dealer_id)
             .eq("status", "sold")
-            .gte("sold_date", start.toISOString())
-            .lt("sold_date", end.toISOString()),
+            .gte("sold_date", month.from)
+            .lt("sold_date", month.to),
           supabase
             .from("deal_financials")
             .select(
@@ -923,8 +906,8 @@ export default function AccountantPanel() {
             .from("expense_entries")
             .select("category,amount")
             .eq("dealer_id", profile.dealer_id)
-            .gte("expense_date", mk + "-01")
-            .lte("expense_date", mk + "-31"),
+            .gte("expense_date", month.from)
+            .lt("expense_date", month.to),
         ]);
 
       const sold = soldRaw || [];
@@ -1089,22 +1072,23 @@ export default function AccountantPanel() {
     setKpiLoading(true);
     const dealerId = profile.dealer_id;
     const cutoff = new Date();
+    cutoff.setDate(1); // first, or 31 Aug minus 6 months lands in March
     cutoff.setMonth(cutoff.getMonth() - 6);
-    cutoff.setDate(1);
+    const { from: cutoffDate } = monthDateRange(cutoff);
     Promise.all([
       supabase
         .from("stock_units")
-        .select("gross_profit,days_in_stock,sold_price,included_services_cost,sold_date,car_listings(assigned_to,profiles!assigned_to(full_name))")
+        .select("gross_profit,days_in_stock,sold_price,sold_date,car_listings(included_services_cost,assigned_to,profiles!assigned_to(full_name))")
         .eq("dealer_id", dealerId)
         .eq("status", "sold")
-        .gte("sold_date", cutoff.toISOString())
+        .gte("sold_date", cutoffDate)
         .not("sold_date", "is", null)
         .order("sold_date"),
       supabase
         .from("expense_entries")
         .select("amount,expense_date")
         .eq("dealer_id", dealerId)
-        .gte("expense_date", cutoff.toISOString().slice(0, 10)),
+        .gte("expense_date", cutoffDate),
     ]).then(([{ data: soldRaw }, { data: expRaw }]) => {
       const sold = soldRaw || [];
       const exps = expRaw || [];
@@ -1116,7 +1100,7 @@ export default function AccountantPanel() {
         if (!byMonth[mk]) byMonth[mk] = { gp: 0, units: 0, services: 0, days: 0 };
         byMonth[mk].gp       += r.gross_profit           || 0;
         byMonth[mk].units    += 1;
-        byMonth[mk].services += r.included_services_cost || 0;
+        byMonth[mk].services += r.car_listings?.included_services_cost || 0;
         byMonth[mk].days     += r.days_in_stock          || 0;
       });
       const expByMonth = {};

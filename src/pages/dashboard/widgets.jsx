@@ -3,7 +3,7 @@ import { Clock, Check } from "lucide-react";
 import { premiumLight } from "../../theme/tokens";
 import { getListingAge } from "./shared";
 import { AGEING_DAYS } from "../../utils/carPnl";
-import { isChunkLoadError, hardReload } from "../../utils/chunkReload";
+import { isChunkLoadError, hardReload, claimAutoReload } from "../../utils/chunkReload";
 
 // Small pieces shared by more than one dashboard tab.
 // premiumLight (owner, 2026-11-09): one grey pill; the days turn red past AGEING_DAYS (60). Counts from the listing date, which is the stock date for a car made on the dashboard (auto_create_stock_unit).
@@ -50,16 +50,11 @@ export class TabErrorBoundary extends Component {
   render() {
     if (this.state.error) {
       const msg = this.state.error?.message || '';
-      // Code from an older release: reload ONCE (a 10s guard stops a loop), else show the screen
+      // Code from an older release: reload (claimAutoReload stops a loop), else show the screen
       // and let Retry do a fresh reload, since re-rendering a failed file cannot recover.
-      if (isChunkLoadError(msg)) {
-        const KEY = 'tab-chunk-reload-ts';
-        const last = Number(sessionStorage.getItem(KEY) || 0);
-        if (Date.now() - last > 10000) {
-          sessionStorage.setItem(KEY, String(Date.now()));
-          hardReload();
-          return null;
-        }
+      if (isChunkLoadError(msg) && claimAutoReload()) {
+        hardReload();
+        return null;
       }
       return (
         <div className="flex flex-col items-center justify-center h-64 gap-3 text-center">

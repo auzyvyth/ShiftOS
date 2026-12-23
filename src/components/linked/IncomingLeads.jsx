@@ -29,7 +29,7 @@ export default function IncomingLeads({ dealerId, onClaimed, onOpenChat, onCount
 
   const load = useCallback(async () => {
     const { data, error: e } = await supabase.from("leads")
-      .select("id, buyer_name, phone, buyer_state, buyer_message, notes, lead_source, created_at, car_listing_id, car_listings(brand, model, year, selling_price)")
+      .select("id, buyer_name, phone, buyer_state, notes, lead_source, created_at, car_listing_id, car_listings(brand, model, year, selling_price)")
       .eq("dealer_id", dealerId).is("salesman_id", null).eq("is_deleted", false)
       .order("created_at", { ascending: false });
     if (e) { setError(true); setRows((r) => r || []); return; }
@@ -87,7 +87,7 @@ export default function IncomingLeads({ dealerId, onClaimed, onOpenChat, onCount
           {rows.map((l) => {
             const car = l.car_listings ? [l.car_listings.year, l.car_listings.brand, l.car_listings.model].filter(Boolean).join(" ") : null;
             const th = threads[l.id];
-            const quote = l.lead_source === "chat" ? "" : (l.buyer_message || l.notes || "");
+            const quote = l.lead_source === "chat" ? "" : (l.notes || "");
             return (
               <div key={l.id} style={card}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>

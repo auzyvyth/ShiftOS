@@ -17,7 +17,7 @@ import { adoptServerSeed } from '@/utils/serverSeed';
 import { captureRef } from '@/utils/refTracking';
 import { startEngagementWatch } from '@/utils/analytics';
 import '@/index.css';
-import { isChunkLoadError, hardReload } from './utils/chunkReload';
+import { isChunkLoadError, hardReload, claimAutoReload } from './utils/chunkReload';
 
 // Before any page reads the saved car list (see src/utils/serverSeed.js).
 adoptServerSeed();
@@ -57,7 +57,7 @@ function isBenignClipboardError(msg = '') {
   );
 }
 
-// One-shot guard: never reload more than once per short window, so a chunk that
+// Guard: at most 2 automatic reloads in 10 minutes (claimAutoReload), so a chunk that
 // genuinely cannot load can't trap the page in an infinite reload loop.
 //
 // Offline, a reload cannot succeed: it throws away the working app for the
@@ -96,10 +96,7 @@ function reloadOnceForChunk() {
     }
     return true;
   }
-  const KEY = 'chunk-reload-ts';
-  const last = Number(sessionStorage.getItem(KEY) || 0);
-  if (Date.now() - last < 10000) return false;
-  sessionStorage.setItem(KEY, String(Date.now()));
+  if (!claimAutoReload()) return false; // at most 2 in 10 minutes, see utils/chunkReload.js
   reloadStarted = true;
   hardReload();
   return true;
@@ -108,7 +105,7 @@ function reloadOnceForChunk() {
 // Branded fallback with a working recovery action. The previous bare-text
 // fallback was a dead end when the auto-reload guard had already fired (the
 // user just saw "Something went wrong" with no way forward). The button does a
-// cache-busting reload that ignores the 10s guard.
+// cache-busting reload that ignores the guard.
 function ErrorFallback({ resetError, error }) {
   // Offline, the usual cause is a screen whose code was never saved on this
   // device. Reload cannot fix that without a connection, so offer the way back
