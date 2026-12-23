@@ -9,6 +9,7 @@
  * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { lazyRetry } from "../utils/lazyRetry";
 import { useLeadParam } from "../hooks/useLeadParam";
 import { usePosterParam } from "../hooks/usePosterParam";
 import { useModalHistory } from '../hooks/useModalHistory';
@@ -171,12 +172,12 @@ import { useFindMeActive } from "../hooks/useFindMeActive";
 // LITE-TASTE (owner 2026-12-21, migration 20261226a): a few quotes a month on Lite, from the lead drawer.
 import { usePlanAllowances } from "../hooks/usePlanAllowances";
 import LiteQuoteSheet from "./salesmanLite/LiteQuoteSheet";
-const LoanPosterSheet = React.lazy(() => import("../components/poster/LoanPosterSheet"));
 // The add/edit form (with photo drag-and-drop and the chassis decoder) loads
 // when it opens, not with the dashboard.
-const CarForm = React.lazy(() => import("../components/CarForm"));
-const SellerFeedbackTab = React.lazy(() => import("../components/feedback/SellerFeedbackTab"));
-const BrokerStock = React.lazy(() => import("../components/brokers/BrokerStock"));
+const CarForm = lazyRetry(() => import("../components/CarForm"));
+const SellerFeedbackTab = lazyRetry(() => import("../components/feedback/SellerFeedbackTab"));
+const BrokerStock = lazyRetry(() => import("../components/brokers/BrokerStock"));
+const LoanPosterSheet = lazyRetry(() => import("../components/poster/LoanPosterSheet"));
 
 // Cache namespace for this panel (keys look like `slite_leads_<uid>`).
 const PANEL_CACHE_KEY = "slite";

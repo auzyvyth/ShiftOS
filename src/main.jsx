@@ -70,6 +70,23 @@ let reloadWhenOnline = false;
 // boundary sees "reading 'default'" a moment later: without this it logged every
 // stale tab after a release as a crash (2026-12-07, drevo.my/ at 17:20 KL).
 let reloadStarted = false;
+// When the boundary skips logging because a reload is "already healing" the page,
+// check that the reload really happened. 2026-12-16 17:33 KL: /salesman-premium/listings
+// showed the crash screen 21 minutes after the 17:12 release and error_logs stayed
+// empty, because the skip had no follow-up. A page still here after RELOAD_STALL_MS
+// means the reload never went through: log it so it shows in Console > Errors.
+const RELOAD_STALL_MS = 12000;
+let stallTimer = null;
+function watchReload(error) {
+  if (stallTimer) return;
+  stallTimer = setTimeout(() => {
+    logError(error, {
+      code: 'chunk_reload_stalled',
+      context: 'Sentry.ErrorBoundary: stale-code reload did not finish',
+      metadata: { waited_ms: RELOAD_STALL_MS, online: navigator.onLine !== false },
+    });
+  }, RELOAD_STALL_MS);
+}
 function reloadOnceForChunk() {
   if (reloadStarted) return true;
   if (navigator.onLine === false) {
@@ -105,6 +122,19 @@ function ErrorFallback({ resetError, error }) {
         title="No signal, no road"
         body="This screen hasn't been opened on this phone yet, so it needs a connection the first time. It opens by itself once you're back online."
         actions={[{ label: 'Go back', onClick: goBack }]}
+      />
+    );
+  }
+  // Old code after a release, with the reload already on its way: not a crash, so
+  // don't say "that broke down" (2026-12-16, Premium > Listings).
+  if (reloadStarted && isChunkLoadError(error?.message)) {
+    return (
+      <ErrorScreen
+        variant="load"
+        eyebrow="New version"
+        title="Loading the update"
+        body="Drevo was just updated. This page is loading the new version now. If it is still here in a few seconds, tap the button."
+        actions={[{ label: 'Reload the page', onClick: hardReload }]}
       />
     );
   }
@@ -229,7 +259,10 @@ i18nReady.then(() => {
         // reload must be triggered from the boundary too.
         // A chunk error the reload guard has already used up is NOT healing: log it too,
         // or the fallback shows with nothing in error_logs (2026-12-07, /dashboard on staging).
-        if (isChunkLoadError(error?.message) && reloadOnceForChunk()) return;
+        if (isChunkLoadError(error?.message) && reloadOnceForChunk()) {
+          if (reloadStarted) watchReload(error); // offline waits for the connection instead
+          return;
+        }
         logError(error, { code: 'react_error_boundary', context: 'Sentry.ErrorBoundary' });
       }}
     >

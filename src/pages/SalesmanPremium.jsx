@@ -11,6 +11,8 @@
  * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
  */
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, Suspense } from "react";
+// Every tab and sheet loads through lazyRetry: a failed code download is retried before the error screen (2026-12-16).
+import { lazyRetry } from "../utils/lazyRetry";
 import { useVariantNames } from "../hooks/useVariantNames";
 import LocationGate, { needsLocation } from "../components/onboarding/LocationGate";
 import { colourSwatch, PRICE_ZONES, zoneForState } from "../utils/newCars";
@@ -85,12 +87,12 @@ import { copyListingCaption } from "../utils/copyListingCaption";
 import { SITE_URL, loginUrl } from "../config/site";
 // The add/edit form (with photo drag-and-drop and the chassis decoder) loads
 // when it opens, not with the dashboard.
-const CarForm = React.lazy(() => import("../components/CarForm"));
+const CarForm = lazyRetry(() => import("../components/CarForm"));
 // SELLER-SOCIAL step 1: the seller's own Facebook Page / Instagram / TikTok (Settings > Media sosial).
 // Shown only when the zernio-seller edge function allows this login (useSellerSocial).
-const SellerSocialSettings = React.lazy(() => import("../components/autopost/SellerSocialSettings"));
+const SellerSocialSettings = lazyRetry(() => import("../components/autopost/SellerSocialSettings"));
 // SELLER-SOCIAL step 3 (Pro): which platform brought each car's views, in the car pop-up.
-const CarPlatformViews = React.lazy(() => import("../components/pro/CarPlatformViews"));
+const CarPlatformViews = lazyRetry(() => import("../components/pro/CarPlatformViews"));
 import { useSellerSocial } from "../components/autopost/sellerZernioApi";
 import DealerPendingApproval from "../components/DealerPendingApproval";
 import AvailabilityEditor from "../components/AvailabilityEditor";
@@ -99,26 +101,26 @@ import BookingWeekCalendar from "../components/bookings/BookingWeekCalendar";
 // the initial SalesmanPremium chunk. See src/pages/salesmanPremium/ for the
 // tab-by-tab split (Dashboard/Listings/Analytics so far).
 const loadPostSaleBoard = () => import("../components/postsale/PostSaleBoard");
-const PostSaleBoard = React.lazy(loadPostSaleBoard);
+const PostSaleBoard = lazyRetry(loadPostSaleBoard);
 const loadDashboardTab = () => import("./salesmanPremium/DashboardTab");
-const DashboardTab = React.lazy(loadDashboardTab);
+const DashboardTab = lazyRetry(loadDashboardTab);
 const LISTING_SELECT = "id, slug, year, brand, model, variant, selling_price, original_price, base_price, purchase_price, status, images, colour, mileage, transmission, fuel_type, body_type, features, options, specs, city, state, condition, engine_cc, horsepower, cylinders, doors, seats, fuel_consumption, created_at, included_services, included_services_cost, recon_cost, sold_at, commission_amount, rejection_reason, is_recon, auction_grade, interior_grade, import_country, auction_house, local_reg_date, chassis_status, damage_map, video_url, car_documents, registration_date, plate_number, vin_number, previous_owners, road_tax_expiry, loan_eligible, payment_type, warranty_months, deposit_amount, new_car_model_id, new_car_unit";
 const loadListingsTab = () => import("./salesmanPremium/ListingsTab");
-const ListingsTab = React.lazy(loadListingsTab);
+const ListingsTab = lazyRetry(loadListingsTab);
 // Shared with SalesmanLite — see src/components/CarDetailPopup.jsx.
-const CarDetailPopup = React.lazy(() => import("../components/CarDetailPopup"));
+const CarDetailPopup = lazyRetry(() => import("../components/CarDetailPopup"));
 const loadAnalyticsTab = () => import("./salesmanPremium/AnalyticsTab");
 // QUOTE-1: the Quote tab (monthly payment link for one buyer), hidden until DB_QUOTES.
-const QuoteTab = React.lazy(() => import("./salesmanPremium/QuoteTab"));
-const AnalyticsTab = React.lazy(loadAnalyticsTab);
-const SellerFeedbackTab = React.lazy(() => import("../components/feedback/SellerFeedbackTab"));
-const BrokerStock = React.lazy(() => import("../components/brokers/BrokerStock"));
+const QuoteTab = lazyRetry(() => import("./salesmanPremium/QuoteTab"));
+const AnalyticsTab = lazyRetry(loadAnalyticsTab);
+const SellerFeedbackTab = lazyRetry(() => import("../components/feedback/SellerFeedbackTab"));
+const BrokerStock = lazyRetry(() => import("../components/brokers/BrokerStock"));
 // BROKER-2: the same "Register a buyer" pop-up, opened from a lead's "Link a car" picker.
-const BrokerRegisterSheet = React.lazy(() => import("../components/brokers/BrokerStock").then((m) => ({ default: m.RegisterSheet })));
+const BrokerRegisterSheet = lazyRetry(() => import("../components/brokers/BrokerStock").then((m) => ({ default: m.RegisterSheet })));
 // LINKED-PREMIUM dealer connections (only rendered for a salesman under a dealer)
-const DealerInventory = React.lazy(() => import("../components/linked/DealerInventory"));
-const IncomingLeads = React.lazy(() => import("../components/linked/IncomingLeads"));
-const TeamBoard = React.lazy(() => import("../components/linked/TeamBoard"));
+const DealerInventory = lazyRetry(() => import("../components/linked/DealerInventory"));
+const IncomingLeads = lazyRetry(() => import("../components/linked/IncomingLeads"));
+const TeamBoard = lazyRetry(() => import("../components/linked/TeamBoard"));
 import {
  LogOut,
  Copy,
@@ -194,7 +196,7 @@ import {
 import { liveChannel } from "../lib/liveChannel";
 import { callClaude } from "../lib/callClaude";
 const loadOutreachHub = () => import("../components/crm/OutreachHub");
-const OutreachHub = React.lazy(loadOutreachHub);
+const OutreachHub = lazyRetry(loadOutreachHub);
 import ThisWeek from "../components/crm/ThisWeek";
 import LeadNextStep from "../components/crm/LeadNextStep";
 import { viewingFor, fmtDay, fmtDayYear, fmtTime } from "../utils/leadDates";
@@ -210,14 +212,14 @@ import SoldCustomers, { ComingUp } from "./salesmanPremium/SoldCustomers";
 import { useServicePackages } from "../hooks/useServicePackages";
 import { useNudges } from "../hooks/useNudges";
 const loadSellerInbox = () => import("../components/chat/SellerInbox");
-const SellerInbox = React.lazy(loadSellerInbox);
-const ChatSheet = React.lazy(() => import("../components/chat/ChatSheet"));
+const SellerInbox = lazyRetry(loadSellerInbox);
+const ChatSheet = lazyRetry(() => import("../components/chat/ChatSheet"));
 // DrevoOS Studio (TikTok poster editor), opened from a car card's ··· menu.
-const TikTokStudioV3 = React.lazy(() => import("../components/TikTokStudioV3"));
-const LoanPosterSheet = React.lazy(() => import("../components/poster/LoanPosterSheet"));
-const OfferWizard = React.lazy(() => import("../components/offers/OfferWizard")); // BRAND-DEALS-WIZARD: walks a new-car advisor through an offer per model, every visit until done
-const AssistantFeed = React.lazy(() => import("../components/assistant/AssistantFeed"));
-const MotionPosterSheet = React.lazy(() => import("../components/poster/MotionPosterSheet"));
+const TikTokStudioV3 = lazyRetry(() => import("../components/TikTokStudioV3"));
+const LoanPosterSheet = lazyRetry(() => import("../components/poster/LoanPosterSheet"));
+const OfferWizard = lazyRetry(() => import("../components/offers/OfferWizard")); // BRAND-DEALS-WIZARD: walks a new-car advisor through an offer per model, every visit until done
+const AssistantFeed = lazyRetry(() => import("../components/assistant/AssistantFeed"));
+const MotionPosterSheet = lazyRetry(() => import("../components/poster/MotionPosterSheet"));
 import { useChatThreads } from "../hooks/useChat";
 import UpgradeBanner from "../components/ai/UpgradeBanner";
 import AiLoadingState from "../components/ai/AiLoadingState";
@@ -226,12 +228,12 @@ import PushToggle from "../components/PushToggle";
 import { AI_FEATURES_ENABLED } from "../utils/aiFeatureFlag";
 import { markStarterTask } from "../utils/starterTasks";
 import { starterTasksAllDone, hasBioLinkVisit } from "../components/onboarding/StarterTasks";
-const ServicesAddonsTab = React.lazy(() => import("../components/salesman/ServicesAddonsTab"));
+const ServicesAddonsTab = lazyRetry(() => import("../components/salesman/ServicesAddonsTab"));
 import { applicationForCheck } from "../components/loans/checkApplication";
 const loadLoanDesk = () => import("../components/loans/LoanDesk");
-const LoanDesk = React.lazy(loadLoanDesk);
+const LoanDesk = lazyRetry(loadLoanDesk);
 const loadLoanCheck = () => import("../components/loans/LoanCheck");
-const LoanCheck = React.lazy(loadLoanCheck);
+const LoanCheck = lazyRetry(loadLoanCheck);
 import { loanCheckCopy } from "../components/loans/loanCheckCopy";
 import { LoanCardBlock, LoanLinkPanel } from "../components/loans/LoanLinkBlocks";
 import { loanLinkState, loanUrgencyRank, matchesLoanFilter, LOAN_FILTERS } from "../utils/loanLinkState";
