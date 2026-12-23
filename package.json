@@ -17,6 +17,7 @@
     "test:renewplans": "node tests/renewPlans.test.mjs",
     "test:rebatecheck": "node tests/rebateCheck.test.mjs",
     "test:lazyretry": "node tests/lazyRetry.test.mjs",
+    "test:crawlers": "node tests/crawlers.test.mjs",
     "test:chunkreload": "node tests/chunkReload.test.mjs",
     "test:sellerstub": "node tests/sellerStub.test.mjs",
     "test:myday": "node tests/myDay.test.mjs",
