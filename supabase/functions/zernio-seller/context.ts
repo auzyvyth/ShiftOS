@@ -5,6 +5,7 @@
 import { zernio, sellerProfile, profileAccounts, ownerTag, row } from "../_shared/zernio.ts";
 import { PLATFORMS, type Acc } from "./publish.ts";
 import { dmReady } from "../_shared/commentDm.js";
+import { analyticsReady } from "../_shared/postStats.js";
 
 const RECENT_DAYS = 30;
 const RECENT_MAX = 20;
@@ -26,14 +27,14 @@ export async function sellerContext(userId: string, label: string, create: boole
     for (const a of await profileAccounts(profileId)) {
       if (!PLATFORMS.includes(a.platform)) continue;
       const cur = out[a.platform];
-      const next = { accountId: String(a._id || a.id), name: String(a.displayName || a.username || a.platform).slice(0, 60), state: accState(a), dm: dmReady(a) };
+      const next = { accountId: String(a._id || a.id), name: String(a.displayName || a.username || a.platform).slice(0, 60), state: accState(a), dm: dmReady(a), stats: analyticsReady(a) };
       if (!cur || (cur.state !== "connected" && next.state === "connected")) out[a.platform] = next;
     }
     return out;
   };
 
   // This seller's posts of the last 30 days, newest first (found by their tag).
-  const listMine = async () => {
+  const allMine = async () => {
     if (!profileId) return [];
     const pages = await Promise.all(PLATFORMS.map((pf) =>
       zernio("GET", `/posts?limit=100&platform=${pf}&profileId=${encodeURIComponent(profileId)}&fields=content,platforms,status,tags,scheduledFor,createdAt,metadata`)));
@@ -44,9 +45,10 @@ export async function sellerContext(userId: string, label: string, create: boole
     return [...byId.values()]
       .filter((p: any) => Array.isArray(p?.tags) && p.tags.includes(tag) && new Date(p.scheduledFor || p.createdAt || 0).getTime() >= since)
       .map(row)
-      .sort((a: any, b: any) => String(b.when).localeCompare(String(a.when)))
-      .slice(0, RECENT_MAX);
+      .sort((a: any, b: any) => String(b.when).localeCompare(String(a.when)));
   };
+  // The newest few, for Settings > recent posts and the daily / 24h limits.
+  const listMine = async () => (await allMine()).slice(0, RECENT_MAX);
 
   // One post, only if it carries this seller's tag and is inside the window.
   const getMine = async (id: string) => {
@@ -58,7 +60,7 @@ export async function sellerContext(userId: string, label: string, create: boole
     return post;
   };
 
-  return { tag, profileId, accounts, listMine, getMine };
+  return { tag, profileId, accounts, allMine, listMine, getMine };
 }
 
 // Who may use seller posting (step 3): a seller with Pro paid up (public.pro_subscriptions,
