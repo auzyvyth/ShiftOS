@@ -93,5 +93,5 @@ export function useSocialThread(threadId) {
 
   const markRead = useCallback(() => {}, []);
 
-  return { messages, loading: !!rowId && !data && !error, sending, send, markRead, canSend: !!way, line };
+  return { messages, loading: !!rowId && !data && !error, sending, send, markRead, canSend: !!way, line, platform: row?.platform || data?.platform || null };
 }

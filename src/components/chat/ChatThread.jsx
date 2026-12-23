@@ -3,6 +3,7 @@ import { premiumDark as P } from '../../theme/tokens';
 import { Check, CheckCheck, Send, AlertCircle, Eye, ShieldAlert, Sparkles, X, Lock, Car, Plus } from 'lucide-react';
 import { useChatThread, tickState, chatKindsReady } from '../../hooks/useChat';
 import { isSocialId, useSocialThread } from './social/useSocialThread';
+import NetworkLogo from './social/NetworkLogo';
 import InfoHint from '../ui/InfoHint';
 import { MAX_BYTES } from '../../../supabase/functions/_shared/inboxReply.js';
 import PushPromptStrip from './PushPromptStrip';
@@ -536,7 +537,9 @@ export default function ChatThread({
           <div style={{ display:'flex', alignItems:'center', gap:10, ...centre }}>
             {headerLeft}
             <div style={{ flex:1, minWidth:0 }}>
-              <p style={{ margin:0, fontSize:13.5, fontWeight:700, color:t.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{headerName}</p>
+              <p style={{ margin:0, fontSize:13.5, fontWeight:700, color:t.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
+                {social && <NetworkLogo platform={sm.platform} style={{ marginRight:6, verticalAlign:'-2px' }} />}{headerName}
+              </p>
               {headerSub && <p style={{ margin:0, fontSize:11.5, color:t.sub, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{headerSub}</p>}
             </div>
             {headerRight}

@@ -13,6 +13,7 @@ import FindMeActive from '../findme/FindMeActive';
 import { useFindMeActive } from '../../hooks/useFindMeActive';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import useSocialChats from './social/useSocialChats';
+import NetworkLogo from './social/NetworkLogo';
 
 // Seller-side inbox. `theme` picks the palette so the same component sits on a
 // light dealer dashboard or a dark salesman panel without a second copy.
@@ -145,7 +146,6 @@ export default function SellerInbox({
   const carName = (x) => x.listing ? [x.listing.year, x.listing.brand, x.listing.model].filter(Boolean).join(' ')
     : x.find_me_post_id ? (x.post ? tr('sellerInbox.findMe', { title: postTitle(x.post) }) : tr('sellerInbox.findMePost'))
     : x.social ? '' : tr('sellerInbox.carEnquiry');
-  const carOf = (x) => (x.social ? [carName(x), tr(`salesmanPremium.source.${x.social}`)].filter(Boolean).join(' · ') : carName(x));
 
   if (loading) {
     return <p style={{ fontSize:13, color:t.sub, padding:'32px 0', textAlign:'center' }}>{tr('sellerInbox.loading')}</p>;
@@ -184,7 +184,7 @@ export default function SellerInbox({
                 : <div style={{ width:42, height:42, borderRadius:9, background:ph, flexShrink:0 }} />}
               <div style={{ flex:1, minWidth:0 }}>
                 <div style={{ display:'flex', alignItems:'center', gap:5, marginBottom:1 }}>
-                  {row.buyer_is_anon
+                  {row.social ? <NetworkLogo platform={row.social} /> : row.buyer_is_anon
                     ? <UserCircle2 size={12} style={{ color:t.sub, flexShrink:0 }} />
                     : <BadgeCheck size={12} style={{ color:t.ok, flexShrink:0 }} />}
                   <span style={{ fontSize:13, fontWeight: unread ? 700 : 600, color:t.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
@@ -196,7 +196,7 @@ export default function SellerInbox({
                   {/* FINDME-8: icon only here, the row has no room for the word. */}
                   {findMeActive.threadIds.has(row.id) && <FindMeActive color={t.ok} word={false} size={12} />}
                   <p style={{ margin:0, fontSize:11.5, color:t.sub, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', minWidth:0 }}>
-                    {carOf(row)}
+                    {carName(row)}
                   </p>
                 </div>
               </div>
@@ -310,7 +310,7 @@ export default function SellerInbox({
         aiUpgrade={aiUpgrade}
         upgradeHref={upgradeHref}
         headerName={open.buyer_label}
-        headerSub={carOf(open)}
+        headerSub={carName(open)}
         headerBelow={stageStrip}
         headerRight={stagePill}
         headerLeft={

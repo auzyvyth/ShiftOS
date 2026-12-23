@@ -287,6 +287,7 @@ import ProfileLoadError from "../components/ProfileLoadError";
 import AppLoader from "../components/AppLoader";
 import { isAuthRejected, recoverRejectedSession } from "../utils/sessionRecovery";
 import LeadFindMePin from "../components/chat/LeadFindMePin";
+import NetworkLogo from "../components/chat/social/NetworkLogo";
 
 // Cache namespace for this panel (keys look like `sp_leads_<uid>`).
 const PANEL_CACHE_KEY = "sp";
@@ -3880,6 +3881,7 @@ export default function SalesmanPremium() {
  <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
  {lead.buyer_name || "—"}
  </p>
+ <NetworkLogo platform={lead.lead_source} />
  {/* FINDME-8: this buyer's Find me request is still open. An icon, never a pill. */}
  {findMeActive.leadIds.has(lead.id) && <FindMeActive color={PD.up} />}
  </div>
@@ -4753,7 +4755,7 @@ export default function SalesmanPremium() {
  <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
  <div style={{ width: 36, height: 36, borderRadius: "50%", background: PD.raised, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 13, fontWeight: 700, color: PD.text }}>{plInitials}</div>
  <div style={{ minWidth: 0 }}>
- <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{pl.buyer_name || "—"}</p>
+ <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><NetworkLogo platform={pl.lead_source} style={{ marginRight: 6, verticalAlign: "-2px" }} />{pl.buyer_name || "—"}</p>
  {/* One line: when it came in, from where, last move (the three date boxes and
      the source/activity row used to say this across two rows). */}
  <p style={{ margin: "1px 0 0", fontSize: 11, color: PD.textMuted, lineHeight: 1.4 }}>
