@@ -7,6 +7,7 @@ import { isReservedSubdomain } from '../utils/reservedSubdomains';
 import { isAdultFromIC } from '../utils/icAge';
 import { MY_STATES, cityOptionsFor } from '../utils/locations';
 import InfoHint from '../components/ui/InfoHint';
+import DealerPendingApproval from '../components/DealerPendingApproval';
 import { premiumLight as PL } from '../theme/tokens';
 import { waLink } from '../utils/plans';
 import useAuthCaptcha from '../hooks/useAuthCaptcha';
@@ -275,6 +276,20 @@ export default function DealerOnboarding() {
   });
 
   const legalRef = useRef(null);
+  // SCREENSHOT BUILD ONLY. Never merged.
+  const pv = new URLSearchParams(window.location.search).get('pv');
+  useEffect(() => {
+    if (!pv) return;
+    setForm(p => ({ ...p, email: 'owner@contohauto.my', fullName: 'Ahmad bin Abdullah', icNumber: '900101-10-1234', phone: '+60123456789', dealerName: 'Contoh Auto', state: 'Selangor', address: 'No. 1, Jalan Contoh', subdomain: 'contohauto' }));
+    setUserEmail('owner@contohauto.my');
+    const steps = { gate: 0, terms: 0, account: 1, identity: 2, phone: 3, business: 4, location: 5, subdomain: 6, review: 7, error: 7 };
+    if (pv in steps) setStep(steps[pv]);
+    setBizOk(pv !== 'gate');
+    if (pv === 'check') { setAwaitingConfirm(true); setShowResend(false); }
+    if (pv === 'resume') setShowResumeChoice(true);
+    if (pv === 'sent') setSubmitted(true);
+    if (pv === 'error') setErr('That subdomain is already taken');
+  }, []);
   const subTimer = useRef(null);
 
   const upd = (k) => (val) => setForm(p => ({ ...p, [k]: val }));
@@ -293,6 +308,7 @@ export default function DealerOnboarding() {
 
   useEffect(() => {
     const init = async () => {
+      if (pv) return;
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
@@ -583,6 +599,8 @@ export default function DealerOnboarding() {
       </div>
     </>
   );
+
+  if (pv === 'activate') return <DealerPendingApproval variant="expired" planKey="dealer_starter" dealershipName="Contoh Auto" />;
 
   if (showResumeChoice) return centered(
     <>
