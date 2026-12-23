@@ -98,7 +98,7 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
     const items = chosen.map((n) => (n.platform === 'tiktok'
       ? { platform: 'tiktok', text: texts.tiktok, title: ttTitle, privacy: tt.privacy, allow_comment: tt.comment === true, consent: tt.consent }
       : { platform: n.platform, text: feedOn(n.platform) ? texts[n.platform] : '', formats: [feedOn(n.platform) && 'feed', storyOn(n.platform) && 'story'].filter(Boolean) }));
-    const { data, err } = await callSeller({ action: 'publish', listing_id: car.id, items });
+    const { data, err } = await callSeller({ action: 'publish', listing_id: car.id, items, lang });
     if (err) { setError(explainSeller(t, err)); setPhase('edit'); return; }
     tries.current = 0;
     setResult({ post_id: data.post_id, platforms: data.platforms || [] });
