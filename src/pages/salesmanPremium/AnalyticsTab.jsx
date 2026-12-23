@@ -57,8 +57,9 @@ export default function AnalyticsTab({
  // shown beside the car commission and never added into it: it is owed by a dealer, not a sale of theirs.
  brokerRegs = [],
  onBrokerReceived,
- // POST-STATS: the seller's id when they may post to social (Pro, or testing) and have an account
- // connected, else null and no card (SalesmanPremium.jsx socialAccess).
+ // POST-STATS: the seller's id when they may post to social (Pro, or testing), have an account
+ // connected AND the deployed zernio-seller knows about statistics (its status sends `stats` per
+ // account), else null and no card (SalesmanPremium.jsx socialAccess).
  postStatsUserId = null,
 }) {
   const [sub, setSub] = useState("selling");
