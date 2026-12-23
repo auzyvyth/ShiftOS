@@ -186,7 +186,7 @@ export function useChatThread(threadId, role) {
     const temp = {
       id: `temp-${path}`, thread_id: threadId, sender_role: role, sender_id: user.id, body: '', body_ai: '',
       has_sensitive: false, created_at: new Date().toISOString(), delivered_at: null, read_at: null,
-      listing_id: null, audio_path: path, audio_local: URL.createObjectURL(blob), pending: true,
+      listing_id: null, audio_path: path, audio_blob: blob, pending: true,
     };
     setMessages(prev => [...prev, temp]);
     let err = null;
