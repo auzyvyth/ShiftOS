@@ -295,6 +295,7 @@ import AppLoader from "../components/AppLoader";
 import { isAuthRejected, recoverRejectedSession } from "../utils/sessionRecovery";
 import LeadFindMePin from "../components/chat/LeadFindMePin";
 import NetworkLogo from "../components/chat/social/NetworkLogo";
+import { quietForOpenChat } from "../components/chat/openChat";
 import { useHasSocialChat } from "../components/chat/social/useSocialChats";
 
 // Cache namespace for this panel (keys look like `sp_leads_<uid>`).
@@ -1668,8 +1669,10 @@ export default function SalesmanPremium() {
  filter: `salesman_id=eq.${uid}`,
  },
  (payload) => {
- toast(payload.new.title, { description: payload.new.body });
- setNotifications((p) => [payload.new, ...p]);
+ // CHAT-QUIET: no pop-up for a message in the chat already on screen.
+ const quiet = quietForOpenChat(payload.new);
+ if (!quiet) toast(payload.new.title, { description: payload.new.body });
+ setNotifications((p) => [quiet ? { ...payload.new, is_read: true } : payload.new, ...p]);
  // An approved / rejected car moves tab now, not on the next reload.
  refreshListingFromNotice(supabase, payload.new, setMyListings);
  // A buyer finished the loan check link: bring the result onto the lead now.

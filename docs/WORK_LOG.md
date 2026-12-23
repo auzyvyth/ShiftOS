@@ -9,6 +9,7 @@ released to drevo.my through a PR into `main`. A line marked *(not in git)* was 
 the chat notes and not checked against code.
 
 ## 23 Dec 2026
+- Chat fixes after the owner's test (CHAT-QUIET, OMNICHAT). The open chat no longer pops an alert for its own messages; Facebook / Instagram chats can send a photo or a voice message and show the buyer's; Chat is in the Lite menu on a computer. No database change. Needs a deploy of `zernio-seller` before the two new buttons appear. Privacy text: one sentence on where a sent photo or voice file passes. Checked on sample data, not with a real message. (PR into staging, branch `fix/omnichat-followups`)
 - Server functions deployed to the live project (REPO-CHECK, owner: "Switch them on"), about 8 PM, outside the usual window: `appointment-reminder`, `telegram-notify`, `telegram-enquiry-notify`, `zernio-seller` (code merged in the third group below), and `invites`, `create-salesman`, `send-document`, `send-signup-reminder` (this change). Comment lines left out; each live copy was compared with the repo first, JWT settings unchanged. No database change, no release of the website.
   - Staff accounts: a dealership can add staff once it is approved; new staff always set their own password from the email, and if that email cannot be sent the account is not kept. The Team page says so when the dealership is not approved yet.
   - Names and typed values in emails are written as plain text (`_shared/emailText.ts`, one helper for all four). The sign-up reminder's link now goes to drevo.my.

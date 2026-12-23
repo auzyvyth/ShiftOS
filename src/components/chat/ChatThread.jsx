@@ -1,12 +1,14 @@
-import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { premiumDark as P } from '../../theme/tokens';
 import { Check, CheckCheck, Send, AlertCircle, Eye, ShieldAlert, Sparkles, X, Lock, Car, Plus } from 'lucide-react';
 import { useChatThread, tickState, chatKindsReady } from '../../hooks/useChat';
 import { isSocialId, useSocialThread } from './social/useSocialThread';
 import NetworkLogo from './social/NetworkLogo';
+import { useVoiceNote, VoiceButton, VoiceBar } from './social/voiceNote';
 import InfoHint from '../ui/InfoHint';
 import { MAX_BYTES } from '../../../supabase/functions/_shared/inboxReply.js';
 import PushPromptStrip from './PushPromptStrip';
+import { registerOpenChat } from './openChat';
 import BuyerEmailPrompt from './BuyerEmailPrompt';
 import CarPickerSheet, { carTitle, fmtRM } from './CarPickerSheet';
 // CHAT-SEND (Build 3): the + sheet and the cards it sends. How they connect: send/chatKinds.js.
@@ -161,6 +163,14 @@ function Bubble({ msg, mine, t, role, cardCtx }) {
             <ChatPhotos paths={msg.image_paths} t={t} pending={msg.pending} />
           </div>
         )}
+        {/* OMNICHAT: photos and voice notes of a Facebook / Instagram chat (Meta's own links). */}
+        {msg.media?.map((m, i) => (
+          <div key={i} style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', marginBottom:4, opacity: msg.pending ? 0.65 : 1 }}>
+            {m.type === 'audio'
+              ? <audio controls preload="metadata" src={m.url} style={{ width:240, maxWidth:'100%' }} />
+              : <a href={m.url} target="_blank" rel="noopener noreferrer"><img src={m.url} alt="" style={{ display:'block', maxWidth:220, width:'100%', maxHeight:280, objectFit:'cover', borderRadius:12, border:`1px solid ${t.border}` }} /></a>}
+          </div>
+        ))}
         {msg.listing ? (
           <div style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', opacity: msg.pending ? 0.65 : 1 }}>
             <div>
@@ -285,10 +295,14 @@ export default function ChatThread({
     setDraft((d) => (d.trim() ? `${d.trimEnd()} ${text}` : text));
     inputRef.current?.focus();
   };
+  const flash = useCallback((text) => { setNotice(text); setTimeout(() => setNotice(null), 4000); }, []);
   const photos = useChatPhotoSender({
-    threadId: dbThreadId, role,
-    onNotice: (key) => { setNotice(tr(key)); setTimeout(() => setNotice(null), 4000); },
+    threadId: social ? threadId : dbThreadId, role,
+    // tr() leaves a ready sentence (a social send error) as it is.
+    onNotice: (key) => flash(tr(key)),
+    deliver: social ? sm.sendFile : null,
   });
+  const voice = useVoiceNote({ threadId, onSend: sm.sendFile, onNotice: flash });
   // CHAT-SEND: the + sheet. null = closed, else { initial, intro } (initial = a form to open straight away).
   const [sendSheet, setSendSheet] = useState(null);
   const [answering, setAnswering] = useState(false);
@@ -418,6 +432,12 @@ export default function ChatThread({
     }
   };
 
+  // CHAT-QUIET: while this chat is on screen, a new message in it raises no alert (openChat.js).
+  useEffect(() => {
+    if (!threadId) return undefined;
+    return registerOpenChat({ threadId, leadId: sm.leadId || null, el: () => listRef.current });
+  }, [threadId, sm.leadId]);
+
   // Opening the thread, and every message that lands while it is open, counts
   // as read.
   useEffect(() => { if (threadId && !readOnly) markRead(); }, [threadId, messages.length, markRead, readOnly]);
@@ -526,7 +546,10 @@ export default function ChatThread({
     onOpen: (initial, prefill = null, intro = null) => setSendSheet({ initial, prefill, intro }),
   };
   // The buyer has nothing to send from the + sheet until the cards exist (photos will add to this, Build 2).
-  const showPhotos = !social && photos.allowed; // a Facebook / Instagram chat takes words only
+  // A Facebook / Instagram chat takes photos and voice notes only inside an open DM.
+  const showPhotos = social ? sm.canSendFile : photos.allowed;
+  const showMic = social && sm.canSendFile;
+  const recording = showMic && voice.seconds !== null;
   const showPlus = !social && (role === 'seller' || (kindsReady && role === 'buyer') || !!photoSlot);
 
   return (
@@ -660,7 +683,9 @@ export default function ChatThread({
         </p>
       )}
 
-      {!readOnly && (!social || sm.canSend) && <form onSubmit={submit} ref={formRef}
+      {!readOnly && recording && <VoiceBar voice={voice} t={t} centre={centre} />}
+
+      {!readOnly && !recording && (!social || sm.canSend) && <form onSubmit={submit} ref={formRef}
         style={{
           // No panel fill / top border anymore — the composer is a floating
           // pill sitting OVER the message list, not a docked toolbar flush
@@ -690,6 +715,7 @@ export default function ChatThread({
           </button>
         )}
         {showPhotos && <ChatPhotoButton photos={photos} t={t} />}
+        {showMic && <VoiceButton voice={voice} t={t} />}
         <textarea ref={inputRef} value={draft} onChange={e => setDraft(e.target.value)} placeholder={tr("chatThread.typeAMessage")}
           onFocus={focusComposer} onBlur={() => setKbFocused(false)} onKeyDown={onComposerKeyDown}
           rows={1} maxLength={social ? MAX_BYTES : 4000} aria-label={tr("chatThread.message")}

@@ -47,6 +47,8 @@ self.addEventListener('push', (event) => {
   // also report that they reached the phone at all: the server only learns
   // that the push service accepted the message, never that the device got it.
   event.waitUntil((async () => {
+    // CHAT-QUIET: the chat that is open on screen already shows this message.
+    if (await chatIsOpen(tag)) return;
     let failure = null;
     try {
       await self.registration.showNotification(title, options);
@@ -61,6 +63,27 @@ self.addEventListener('push', (event) => {
     if (failure || tag.startsWith('diag-')) await reportPush(tag, failure);
   })());
 });
+
+// Asks the focused Drevo window whether this alert is about the chat it is showing
+// (src/components/chat/openChat.js answers). Any doubt = false, so the alert is shown.
+async function chatIsOpen(tag) {
+  if (!tag.startsWith('chat-') && !tag.startsWith('snotif-')) return false;
+  // Apple removes the push permission from a site that receives a push and shows nothing.
+  const ua = self.navigator.userAgent;
+  if (/iPhone|iPad|iPod/.test(ua) || (/Safari/.test(ua) && !/Chrome|Chromium|Android/.test(ua))) return false;
+  try {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const answers = await Promise.all(windows.filter((c) => c.focused).map((client) => new Promise((resolve) => {
+      const channel = new MessageChannel();
+      const timer = setTimeout(() => resolve(false), 3000);
+      channel.port1.onmessage = (e) => { clearTimeout(timer); resolve(e.data === true); };
+      client.postMessage({ type: 'drevo-push-open?', tag }, [channel.port2]);
+    })));
+    return answers.some(Boolean);
+  } catch {
+    return false;
+  }
+}
 
 // One row in error_logs (anon insert is allowed there, rate-limited). Never
 // throws: a report must not be the reason a notification fails.

@@ -8651,6 +8651,14 @@
     }
   },
   "socialChat": {
+    "voice": {
+      "record": "Record a voice message",
+      "recording": "Recording",
+      "send": "Send recording",
+      "cancel": "Delete recording",
+      "denied": "Allow the microphone to record.",
+      "failed": "Recording did not work."
+    },
     "openIn": "Reply on {{net}}",
     "deleted": "Message deleted",
     "attachment": "Attachment: open {{net}} to see it",
@@ -8660,6 +8668,9 @@
       "waiting": "Waiting for the buyer's message"
     },
     "err": {
+      "upload_failed": "The file could not be uploaded. Try again.",
+      "file_too_big": "That file is too big.",
+      "bad_file": "That kind of file is not supported.",
       "generic": "That didn't work. Please try again.",
       "too_long": "The message is too long.",
       "inbox_off": "Turn on buyer questions in Settings > Social media first.",
