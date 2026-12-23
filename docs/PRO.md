@@ -42,6 +42,8 @@ Pro's price must clear the early cost with room: the price is a market question,
      and a grid sort change. Never unlabelled (paid ranking must say so).
    - **Never lose a lead:** comments and DMs on posts land in the pipeline with the car attached; the assistant DRAFTS a reply, a HUMAN sends
      (AI trust boundary, 2026-08-23). Needs a `leads.lead_source` value, the PDPA privacy line, and a check of Meta's DM rules through Zernio.
+     BUILT 2026-12-23 (SOCIAL-INBOX, `docs/FEATURES.md`), not released. Owner: only messages with buying words are saved, the seller replies in
+     Instagram / Facebook (no draft, no AI), TikTok later, unanswered ones deleted after 90 days.
    - Not new value (Premium already has them): Studio, Live, loan poster. Done-for-you exists separately.
 
 ## 4. Honest limits (say them in the product, never hide them)

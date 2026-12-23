@@ -77,7 +77,7 @@ flowchart TB
   EF -->|zernio-post superadmin only SOCIAL-1| ZN
   EF -->|zernio-marketing superadmin only MARKETING-1| ZN
   EF -->|zernio-seller pilot sellers SELLER-SOCIAL: own accounts, own profile| ZN
-  ZN -->|zernio-webhook account.disconnected, signed| EF
+  ZN -->|zernio-webhook signed: account.disconnected, comments and DMs SOCIAL-INBOX| EF
   CRON -->|weekly| GOV
 ```
 
