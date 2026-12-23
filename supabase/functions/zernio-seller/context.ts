@@ -4,6 +4,7 @@
 // browser sends, and re-checked against the seller's own profile and tag.
 import { zernio, sellerProfile, profileAccounts, ownerTag, row } from "../_shared/zernio.ts";
 import { PLATFORMS, type Acc } from "./publish.ts";
+import { dmReady } from "../_shared/commentDm.js";
 
 const RECENT_DAYS = 30;
 const RECENT_MAX = 20;
@@ -25,7 +26,7 @@ export async function sellerContext(userId: string, label: string, create: boole
     for (const a of await profileAccounts(profileId)) {
       if (!PLATFORMS.includes(a.platform)) continue;
       const cur = out[a.platform];
-      const next = { accountId: String(a._id || a.id), name: String(a.displayName || a.username || a.platform).slice(0, 60), state: accState(a) };
+      const next = { accountId: String(a._id || a.id), name: String(a.displayName || a.username || a.platform).slice(0, 60), state: accState(a), dm: dmReady(a) };
       if (!cur || (cur.state !== "connected" && next.state === "connected")) out[a.platform] = next;
     }
     return out;
