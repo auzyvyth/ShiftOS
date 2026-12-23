@@ -8350,7 +8350,7 @@
       "title": "Buyer questions go to Leads",
       "on": "On: comments and messages that ask about a car are saved in Leads.",
       "off": "Off: no comment or message is saved in Leads.",
-      "intro": "Only comments and messages with words like price, loan or \"still available\" are saved. Drevo keeps none of your other messages, but Zernio (the service that connects your account) can see them once you allow comments and messages. You reply in Facebook or Instagram. A lead nobody answers is deleted after 90 days.",
+      "intro": "Only comments and messages with words like price, loan or \"available\" become leads. Once someone is a lead, you can read and answer their conversation inside Drevo. It is fetched from Zernio when you open it and is not saved in Drevo. Zernio (the service that connects your accounts) can see all messages once you allow comments and messages. Unanswered leads are deleted after 90 days.",
       "needsGrant": "{{name}} has not allowed comments and messages, so buyer questions cannot arrive yet."
     },
     "commentDm": {
@@ -8547,6 +8547,54 @@
         "story": "Story",
         "card": "Card"
       }
+    }
+  },
+  "socialChat": {
+    "unanswered": "Not answered",
+    "replyHere": "Reply in Drevo",
+    "loading": "Loading the conversation…",
+    "refresh": "Refresh",
+    "openIn": "Open in {{net}}",
+    "placeholder": "Type a reply",
+    "send": "Send",
+    "sending": "Sending…",
+    "deleted": "Message deleted",
+    "attachment": "Attachment: open {{net}} to see it",
+    "sentComment": "Your comment reply was sent.",
+    "sentPrivate": "DM sent. You can write again once the buyer replies.",
+    "way": {
+      "dm": "DM",
+      "private": "DM",
+      "comment": "Reply to comment"
+    },
+    "wayHint": {
+      "private": "Meta allows one DM per comment, within 7 days.",
+      "comment": "This reply shows under the post, for everyone to see."
+    },
+    "window": {
+      "open": "You can reply until {{time}}.",
+      "late": "It has been over 24 hours since the buyer wrote. A reply you type yourself can still be sent until {{time}}.",
+      "closed": "It has been over 7 days since the buyer wrote. Meta only allows a reply after they message again.",
+      "dmSent": "The first DM was sent. You can write again once the buyer replies.",
+      "waiting": "You can't reply here yet. A DM can only be sent after the buyer messages you."
+    },
+    "err": {
+      "generic": "That didn't work. Please try again.",
+      "too_long": "The message is too long.",
+      "inbox_off": "Turn on buyer questions in Settings > Social media first.",
+      "reconnect": "Reconnect your {{net}} account in Settings > Social media.",
+      "needs_grant": "Your {{net}} account hasn't allowed comments and messages yet. Allow it in Settings > Social media.",
+      "forbidden": "Replying inside Drevo needs Seller Pro.",
+      "not_found": "This conversation wasn't found.",
+      "read_failed": "The conversation couldn't be loaded. Please try again.",
+      "window_closed": "The time to reply has ended.",
+      "slow_down": "Too many messages. Try again in a while.",
+      "private_used": "This comment's DM was already sent, possibly by your automatic reply. You can write again once the buyer replies.",
+      "unknown_result": "Not sure if the message arrived. Check {{net}} before sending it again.",
+      "in_flight": "The message is being sent. Wait a moment.",
+      "billing_needed": "Messages can't be sent right now. Please contact Drevo.",
+      "meta_refused": "{{net}} refused this message. Reply in {{net}} instead.",
+      "send_failed": "The message wasn't sent. Please try again."
     }
   }
 }

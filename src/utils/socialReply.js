@@ -1,5 +1,6 @@
 // Where the "answer this buyer" button of a social lead goes (SOCIAL-INBOX). Pure, tested by
-// `npm run test:socialinbox`. Used by src/components/leads/SocialLeadBox.jsx.
+// `npm run test:socialinbox`. Used by src/components/leads/SocialLeadBox.jsx and
+// src/components/chat/social/SocialThread.jsx.
 import { safeLink } from '../../supabase/functions/_shared/socialInbox.js';
 
 // Meta's own inbox: the fallback when there is no address for this exact person or post.

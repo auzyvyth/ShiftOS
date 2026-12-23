@@ -8331,7 +8331,7 @@
       "title": "Soalan pembeli masuk ke Lead",
       "on": "Hidup: komen dan mesej yang bertanya tentang kereta disimpan dalam Lead.",
       "off": "Tutup: tiada komen atau mesej disimpan dalam Lead.",
-      "intro": "Hanya komen dan mesej yang mengandungi perkataan seperti harga, loan atau \"masih ada\" disimpan. Drevo tidak menyimpan mesej lain, tetapi Zernio (perkhidmatan yang menyambungkan akaun anda) dapat melihatnya selepas anda membenarkan komen dan mesej. Balasan dibuat di Facebook atau Instagram. Lead yang tidak dibalas dipadam selepas 90 hari.",
+      "intro": "Hanya komen dan mesej yang mengandungi perkataan seperti harga, loan atau \"masih ada\" dijadikan lead. Selepas seseorang menjadi lead, perbualan mereka boleh dibaca dan dibalas dalam Drevo. Perbualan itu diambil daripada Zernio semasa dibuka dan tidak disimpan di Drevo. Zernio (perkhidmatan yang menyambungkan akaun) dapat melihat semua mesej selepas komen dan mesej dibenarkan. Lead yang tidak dibalas dipadam selepas 90 hari.",
       "needsGrant": "{{name}} belum membenarkan komen dan mesej, jadi soalan pembeli belum dapat diterima."
     },
     "commentDm": {
@@ -8528,6 +8528,54 @@
         "story": "Story",
         "card": "Kad"
       }
+    }
+  },
+  "socialChat": {
+    "unanswered": "Belum dibalas",
+    "replyHere": "Balas dalam Drevo",
+    "loading": "Memuatkan perbualan…",
+    "refresh": "Muat semula",
+    "openIn": "Buka di {{net}}",
+    "placeholder": "Taip balasan",
+    "send": "Hantar",
+    "sending": "Menghantar…",
+    "deleted": "Mesej telah dipadam",
+    "attachment": "Lampiran: buka di {{net}} untuk melihat",
+    "sentComment": "Balasan komen telah dihantar.",
+    "sentPrivate": "DM telah dihantar. Balasan seterusnya boleh dibuat selepas pembeli membalas.",
+    "way": {
+      "dm": "DM",
+      "private": "DM",
+      "comment": "Balas komen"
+    },
+    "wayHint": {
+      "private": "Meta membenarkan satu DM sahaja bagi setiap komen, dalam masa 7 hari.",
+      "comment": "Balasan ini dipaparkan di bawah siaran dan boleh dilihat oleh semua orang."
+    },
+    "window": {
+      "open": "Boleh dibalas sehingga {{time}}.",
+      "late": "Sudah lebih 24 jam sejak mesej terakhir pembeli. Balasan yang ditaip sendiri masih boleh dihantar sehingga {{time}}.",
+      "closed": "Sudah lebih 7 hari sejak mesej terakhir pembeli. Meta hanya membenarkan balasan selepas pembeli menghantar mesej semula.",
+      "dmSent": "DM pertama sudah dihantar. Balasan seterusnya boleh dibuat selepas pembeli membalas.",
+      "waiting": "Belum boleh dibalas di sini. DM hanya boleh dihantar selepas pembeli menghantar mesej."
+    },
+    "err": {
+      "generic": "Tidak berjaya. Sila cuba lagi.",
+      "too_long": "Mesej terlalu panjang.",
+      "inbox_off": "Hidupkan \"Soalan pembeli masuk ke Lead\" di Tetapan > Media sosial dahulu.",
+      "reconnect": "Akaun {{net}} perlu disambung semula di Tetapan > Media sosial.",
+      "needs_grant": "Akaun {{net}} belum membenarkan komen dan mesej. Benarkan di Tetapan > Media sosial.",
+      "forbidden": "Membalas dalam Drevo memerlukan Seller Pro.",
+      "not_found": "Perbualan ini tidak ditemui.",
+      "read_failed": "Perbualan tidak dapat dimuatkan. Sila cuba lagi.",
+      "window_closed": "Tempoh untuk membalas sudah tamat.",
+      "slow_down": "Terlalu banyak mesej. Cuba lagi sebentar lagi.",
+      "private_used": "DM untuk komen ini sudah dihantar, mungkin oleh balasan automatik. Balasan seterusnya boleh dibuat selepas pembeli membalas.",
+      "unknown_result": "Tidak pasti sama ada mesej sampai. Semak di {{net}} sebelum menghantar semula.",
+      "in_flight": "Mesej sedang dihantar. Tunggu sebentar.",
+      "billing_needed": "Mesej tidak dapat dihantar buat masa ini. Sila hubungi Drevo.",
+      "meta_refused": "{{net}} menolak mesej ini. Balas terus di {{net}}.",
+      "send_failed": "Mesej tidak dihantar. Sila cuba lagi."
     }
   }
 }

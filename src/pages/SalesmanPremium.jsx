@@ -4815,7 +4815,7 @@ export default function SalesmanPremium() {
  })()}
  {/* SOCIAL-INBOX: what a Facebook / Instagram buyer wrote, and the button to answer there. */}
  {(pl.lead_source === "facebook" || pl.lead_source === "instagram") && (
- <SocialLeadBox lead={pl} onOpen={() => markSocialContact(pl.id)} />
+ <SocialLeadBox lead={pl} carName={plCarName} onOpen={() => markSocialContact(pl.id)} />
  )}
  {/* CHAT-CRM: the buyer's Find me answers (budget, cash or loan, trade-in, when). */}
  {plThread && <LeadFindMePin threadId={plThread.id} theme="premium" />}
@@ -8441,7 +8441,7 @@ export default function SalesmanPremium() {
  defaults to the light dealer palette, so a theme must always be passed
  here; Lite passes "dark". Premium has the AI bar for real, Lite the
  upgrade strip. */}
- <SellerInbox salesmanId={userId} theme="premium" aiAssist={isPremium} aiUpgrade={!isPremium} fullHeight bottomInset={24} />
+ <SellerInbox salesmanId={userId} theme="premium" aiAssist={isPremium} aiUpgrade={!isPremium} fullHeight bottomInset={24} socialSellerId={isLinked ? null : userId} />
  </Suspense>
  )}
  {activeTab === "feedback" && (

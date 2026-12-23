@@ -1,7 +1,8 @@
 // "Soalan pembeli masuk ke Lead" card inside Settings > Media sosial (SOCIAL-INBOX, 2026-12-23).
 //
 // What it is: the switch for "a comment or DM with a buying word lands in Leads". OFF until the
-// seller turns it on, because it lets Drevo read messages. The text says what is kept, what is not,
+// seller turns it on, because it lets Drevo read messages (and, once someone is a lead, show their
+// conversation inside Drevo: components/chat/social/). The text says what is kept, what is not,
 // and that Zernio can see the rest once the permission is given.
 // Shown by: SellerSocialSettings.jsx (Salesman Premium Settings, key "socials").
 // Reads: seller_autopost_settings (own row, RLS). Writes: only set_seller_social_inbox()

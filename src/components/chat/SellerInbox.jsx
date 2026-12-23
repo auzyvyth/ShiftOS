@@ -12,6 +12,9 @@ import { postTitle } from '../../utils/findMe';
 import FindMeActive from '../findme/FindMeActive';
 import { useFindMeActive } from '../../hooks/useFindMeActive';
 import { useModalHistory } from '../../hooks/useModalHistory';
+import useSocialChats from './social/useSocialChats';
+import SocialChatRow from './social/SocialChatRow';
+import SocialThread from './social/SocialThread';
 
 // Seller-side inbox. `theme` picks the palette so the same component sits on a
 // light dealer dashboard or a dark salesman panel without a second copy.
@@ -23,6 +26,9 @@ import { useModalHistory } from '../../hooks/useModalHistory';
 // A guest buyer shows as "Guest 4F2A" — deliberately anonymous until they
 // choose to register. A registered buyer shows their own name with a verified
 // mark, which is the difference the seller can actually act on.
+//
+// OMNICHAT: with `socialSellerId` (Salesman Premium only) the same list also holds the seller's
+// Facebook / Instagram buyers, newest first, and a tap opens social/SocialThread.jsx.
 //
 // TWO SCREENS, NEVER A SPLIT PANE. Opening a conversation replaces the list
 // with the conversation, full-bleed over the whole viewport — the way every
@@ -65,12 +71,16 @@ export default function SellerInbox({
   // reserve; Premium uses a drawer and just has 24px of padding). Passed in
   // rather than detected: only the page knows its own chrome.
   bottomInset = 0,
+  // The seller's own id, to list their Facebook / Instagram chats too (premium theme only).
+  socialSellerId = null,
 }) {
   const { t: tr } = useTranslation();
   const { threads, loading, totalUnread } = useChatThreads({ salesmanId, dealerId });
   // FINDME-8: a Find me chat whose buyer's request is still open gets the active icon on its row.
   // Only asks when this inbox has a Find me chat at all (src/hooks/useFindMeActive.js).
   const findMeActive = useFindMeActive(threads.some(x => x.find_me_post_id), threads.length);
+  const social = useSocialChats(socialSellerId);
+  const [openSocial, setOpenSocial] = useState(null);
   const [openId, setOpenId] = useState(null);
   useModalHistory(!!openId, () => setOpenId(null));
   const [showStage, setShowStage] = useState(false);
@@ -140,7 +150,7 @@ export default function SellerInbox({
     return <p style={{ fontSize:13, color:t.sub, padding:'32px 0', textAlign:'center' }}>{tr('sellerInbox.loading')}</p>;
   }
 
-  if (!threads.length) {
+  if (!threads.length && !social.chats.length) {
     return (
       <div style={{ textAlign:'center', padding:'48px 20px', color:t.sub }}>
         <MessageSquare size={30} style={{ color:t.sub, opacity:0.5, marginBottom:10 }} />
@@ -162,7 +172,10 @@ export default function SellerInbox({
         )}
       </div>
       <div style={{ ...(fullHeight ? { flex:1, minHeight:0 } : { maxHeight:'min(520px, 60vh)' }), overflowY:'auto' }}>
-        {threads.map(row => {
+        {[...threads.map(row => ({ at: row.last_message_at, row })), ...social.chats.map(chat => ({ at: chat.at, chat }))]
+          .sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0))
+          .map(({ row, chat }) => {
+          if (chat) return <SocialChatRow key={`social-${chat.id}`} chat={chat} ago={fmtAgo(chat.at)} onOpen={() => setOpenSocial(chat)} />;
           const active = row.id === openId;
           const unread = row.seller_unread || 0;
           return (
@@ -317,6 +330,7 @@ export default function SellerInbox({
     <div ref={fillRef} style={fullHeight && fillH ? { height: fillH } : undefined}>
       {list}
       {conversation}
+      {openSocial && <SocialThread chat={openSocial} onClose={() => { setOpenSocial(null); social.reload(); }} onSent={social.reload} />}
     </div>
   );
 }
