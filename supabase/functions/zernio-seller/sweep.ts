@@ -22,6 +22,7 @@ import { SITE_URL, zernio } from "../_shared/zernio.ts";
 import { sendCarPost, type Item, type Format } from "./publish.ts";
 import { sellerContext, sellerAccess } from "./context.ts";
 import { addCommentDm, syncCommentDms } from "./comments.ts";
+import { syncGoogleReviews } from "./reviews.ts";
 
 const BATCH = 25;
 const MAX_ATTEMPTS = 3;
@@ -135,5 +136,29 @@ export async function runSweep(admin: any) {
       }
     }
   }
-  return { ...out, comments };
+  return { ...out, comments, reviews: await refreshReviews(admin) };
+}
+
+// GOOGLE-REVIEWS: once a day per seller with the switch on, a few per run. Before migration
+// 20270102a the list read fails and nothing happens. A lapsed plan just waits: the copy then
+// stops showing after 30 days.
+async function refreshReviews(admin: any) {
+  const { data: due, error } = await admin.rpc("seller_google_reviews_due", { p_limit: 5 });
+  if (error) return 0;
+  let done = 0;
+  for (const { seller_id } of due || []) {
+    try {
+      const { data: me } = await admin.from("profiles").select("slug, role").eq("id", seller_id).maybeSingle();
+      if (!(await sellerAccess(admin, me, seller_id)).allowed) {
+        await admin.rpc("seller_google_reviews_tried", { p_seller: seller_id });
+        continue;
+      }
+      const ctx = await sellerContext(seller_id, me?.slug || seller_id.slice(0, 8), false);
+      if (await syncGoogleReviews(admin, seller_id, ctx.profileId) === "ok") done++;
+    } catch (e) {
+      console.error("google reviews refresh", e instanceof Error ? e.message : String(e));
+      await admin.rpc("seller_google_reviews_tried", { p_seller: seller_id });
+    }
+  }
+  return done;
 }

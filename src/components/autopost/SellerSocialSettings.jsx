@@ -22,6 +22,7 @@ import AutoPostCard from './AutoPostCard';
 import PostDesignCard from './PostDesignCard';
 import CommentDmCard from './CommentDmCard';
 import SocialInboxCard from './SocialInboxCard';
+import GoogleReviewsCard from './GoogleReviewsCard';
 
 const font = 'var(--xd-font-body, Outfit, system-ui, sans-serif)';
 const card = { padding: 18, background: P.card, borderRadius: P.radius.card };
@@ -33,7 +34,8 @@ function readReturn() {
   if (typeof window === 'undefined') return null;
   const q = new URLSearchParams(window.location.search);
   const platform = q.get('social');
-  if (!platform || !SOCIAL_PLATFORMS.includes(platform)) return null;
+  // googlebusiness is not a posting network: GoogleReviewsCard.jsx connects it for reviews only.
+  if (!platform || ![...SOCIAL_PLATFORMS, 'googlebusiness'].includes(platform)) return null;
   const out = { platform, ok: !!q.get('connected') && !q.get('error'), error: q.get('error') || '' };
   // Clean the address so a refresh does not show the message again.
   ['social', 'connected', 'profileId', 'accountId', 'username', 'error', 'platform', 'error_message', 'is_user_fixable',
@@ -149,6 +151,9 @@ export default function SellerSocialSettings({ access, reload, userId }) {
 
       {/* Comments and DMs with a buying word land in Leads (renders nothing until migration 20261231a). */}
       <SocialInboxCard userId={userId} accounts={access?.accounts} busy={busy} onGrant={(pf) => connect(pf, true)} />
+
+      {/* Google Business Profile reviews on the seller page (renders nothing until migration 20270102a). */}
+      <GoogleReviewsCard busy={busy} onConnect={connect} />
 
       {/* The saved post design (renders nothing until migration 20261229a is applied). */}
       <PostDesignCard userId={userId} />

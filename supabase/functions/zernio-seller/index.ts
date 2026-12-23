@@ -7,6 +7,8 @@ import { sellerContext, sellerAccess } from "./context.ts";
 import { runSweep } from "./sweep.ts";
 import { addCommentDm } from "./comments.ts";
 import { inboxThread, inboxSend } from "./inbox.ts";
+import { googleAccount, syncGoogleReviews } from "./reviews.ts";
+import { GOOGLE } from "../_shared/googleReviews.js";
 import { connectScopes, DM_PLATFORMS } from "../_shared/commentDm.js";
 
 // A SELLER'S OWN social accounts (SELLER-SOCIAL step 1, 2026-12-22).
@@ -45,6 +47,9 @@ import { connectScopes, DM_PLATFORMS } from "../_shared/commentDm.js";
 //   takedown {post_id}              Facebook only (Zernio cannot remove Instagram / TikTok posts)
 //   inbox_thread {social_id}        one Facebook / Instagram lead's conversation (inbox.ts)
 //   inbox_send {social_id, way, text, key}  answer it: DM, the comment's one DM, or a public reply
+//   reviews_status                  the seller's Google Business Profile + switch (reviews.ts)
+//   reviews_sync                    read their Google reviews now (at most every 10 minutes);
+//                                   connect / disconnect also take platform "googlebusiness"
 //   sweep                           NOT a seller call: the 15-minute cron (migration 20261228a),
 //                                   Vault cron key only. Posts queued cars (sweep.ts).
 // Files: publish.ts (one post, same rules for hand and queue), context.ts (the seller's Zernio
@@ -121,21 +126,25 @@ serve(async (req) => {
 
     if (action === "connect") {
       const platform = String(body.platform || "");
-      if (!PLATFORMS.includes(platform)) return json({ error: "bad_platform" }, 400, origin);
+      if (!PLATFORMS.includes(platform) && platform !== GOOGLE) return json({ error: "bad_platform" }, 400, origin);
       if (!profileId) return json({ error: "server_error" }, 500, origin);
       // Back to the page the seller came from, on our own site only.
       const base = isAllowedOrigin(origin) && origin && !origin.startsWith("capacitor:") ? origin : SITE_URL;
       const path = RETURN_PATH.test(String(body.return_to || "")) ? String(body.return_to) : "/salesman-premium";
       const back = `${base}${path}?social=${platform}`;
       const acc = await myAccounts();
+      // GOOGLE-REVIEWS: a Google Business Profile is one more billed account, inside the same limit.
+      const google = await googleAccount(profileId);
+      const existing = platform === GOOGLE ? google : acc[platform];
+      const used = Object.keys(acc).length + (google ? 1 : 0);
       const q = new URLSearchParams({ profileId, redirect_url: back });
       // A dropped login is refreshed in place (same account, nothing new to pay for).
-      if (acc[platform]) {
+      if (existing) {
         // grant = a connected account signing in again to add comment + message permission (same account).
         const grant = body.grant === true && DM_PLATFORMS.includes(platform);
-        if (acc[platform].state === "connected" && !grant) return json({ error: "already_connected", platform }, 409, origin);
-        q.set("reconnectAccountId", acc[platform].accountId);
-      } else if (Object.keys(acc).length >= access.accounts) {
+        if (existing.state === "connected" && !grant) return json({ error: "already_connected", platform }, 409, origin);
+        q.set("reconnectAccountId", existing.accountId);
+      } else if (used >= access.accounts) {
         // Zernio bills each connected account: a new one only within what the plan pays for.
         return json({ error: "account_limit", limit: access.accounts }, 409, origin);
       }
@@ -166,12 +175,34 @@ serve(async (req) => {
 
     if (action === "disconnect") {
       const platform = String(body.platform || "");
-      if (!PLATFORMS.includes(platform)) return json({ error: "bad_platform" }, 400, origin);
-      const acc = await myAccounts();
-      if (!acc[platform]) return json({ error: "not_connected", platform }, 409, origin);
-      const r = await zernio("DELETE", `/accounts/${acc[platform].accountId}`, undefined, 25000, { "Idempotency-Key": crypto.randomUUID() });
+      if (!PLATFORMS.includes(platform) && platform !== GOOGLE) return json({ error: "bad_platform" }, 400, origin);
+      const found = platform === GOOGLE ? await googleAccount(profileId) : (await myAccounts())[platform];
+      if (!found) return json({ error: "not_connected", platform }, 409, origin);
+      const r = await zernio("DELETE", `/accounts/${found.accountId}`, undefined, 25000, { "Idempotency-Key": crypto.randomUUID() });
       if (!r.ok && r.status !== 404) return json({ error: "zernio_failed", status: r.status }, 502, origin);
+      // The stored reviews go with the account (harmless before migration 20270102a).
+      if (platform === GOOGLE) await admin.rpc("seller_google_reviews_clear", { p_seller: user.id });
       return json({ ok: true }, 200, origin);
+    }
+
+    if (action === "reviews_status" || action === "reviews_sync") {
+      const read = () => admin.from("seller_google_listing")
+        .select("shown, total, average, synced_at, last_try_at").eq("seller_id", user.id).maybeSingle();
+      let { data: row, error } = await read();
+      if (error) return json({ ready: false }, 200, origin); // migration 20270102a not applied
+      let sync: string | null = null;
+      if (action === "reviews_sync") {
+        const recent = row?.last_try_at && Date.now() - new Date(row.last_try_at).getTime() < 10 * 60000;
+        sync = recent ? "too_soon" : await syncGoogleReviews(admin, user.id, profileId);
+        ({ data: row } = await read());
+      }
+      const google = await googleAccount(profileId);
+      return json({
+        ready: true,
+        connected: !!google, state: google?.state || null, name: google?.name || null,
+        shown: !!row?.shown, total: row?.total ?? null, average: row?.average ?? null, synced_at: row?.synced_at ?? null,
+        sync,
+      }, 200, origin);
     }
 
     if (action === "tiktok_options") {

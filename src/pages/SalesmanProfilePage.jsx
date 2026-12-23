@@ -12,6 +12,7 @@ import CarRing, { useRingCars, ringCarsFor } from '../components/agent/site/CarR
 import { withTimeout } from '../config/marketplaceConfig';
 import { carWarmProps } from '../utils/carPrefetch';
 import ReviewsSection from '../components/reviews/ReviewsSection';
+import GoogleReviews from '../components/reviews/GoogleReviews';
 import { routeForProfile, isSellerRole, ROUTE_PROFILE_COLUMNS } from '../hooks/useRoleRedirect';
 import { trackEvent } from '../utils/analytics';
 import { captureRef, setRef } from '../utils/refTracking';
@@ -1196,7 +1197,10 @@ export default function SalesmanProfilePage() {
                 isXdrive
                 th={LIGHT_REVIEW_TH}
                 onSummary={setReviewSummary}
-              /></div>
+              />
+                {/* GOOGLE-REVIEWS: nothing unless the seller connected and switched it on. */}
+                <GoogleReviews sellerId={profile.id} th={LIGHT_REVIEW_TH} />
+              </div>
     </>
   );
   // Owner-only samples: the seller looking at their own page sees example rows in the empty

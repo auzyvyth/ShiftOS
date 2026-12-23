@@ -158,6 +158,7 @@ export default function PageLook({ dark = false }) {
       .ap--pro .ap-reviews, .ap--pro .ap-reviews p, .ap--pro .ap-reviews span, .ap--pro .ap-reviews h2, .ap--pro .ap-reviews h3 { color: var(--t1) !important; }
       .ap--pro .ap-reviews [style*="background"] { background: transparent !important; }
       .ap--pro .ap-reviews button { background: transparent !important; color: var(--t1) !important; border: 1px solid var(--line2) !important; border-radius: var(--r-btn) !important; }
+      .ap--pro .ap-reviews button.ih-btn { border: none !important; }
 
       /* Switches, brand tabs, sort */
       .ap--pro .ap-seg { background: transparent; border: 1px solid var(--line); border-radius: var(--r-chip); }

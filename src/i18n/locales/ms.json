@@ -8098,6 +8098,14 @@
     "fine": "Anggaran atas baki berkurangan, bukan kelulusan. Setiap bank tetapkan kadar sendiri dan tentukan pinjaman anda. Harga akhir dan deposit dipersetujui dengan penjual."
   },
   "rv": {
+    "google": {
+      "title": "Ulasan Google",
+      "hint": "Ulasan daripada profil perniagaan Google penjual ini, dipaparkan seperti asal. Drevo tidak mengesahkannya.",
+      "readMore": "Baca lagi",
+      "reply": "Balasan penjual",
+      "showAll": "Lihat semua ({{n}})",
+      "onGoogle": "Lihat di Google"
+    },
     "thisSeller": "penjual ini",
     "title": "Ulasan Penjual",
     "signIn": "Log masuk untuk tulis ulasan",
@@ -8327,6 +8335,17 @@
     "dismiss": "Tutup"
   },
   "sellerSocial": {
+    "google": {
+      "title": "Ulasan Google",
+      "hint": "Ulasan daripada Google Business Profile sendiri boleh dipaparkan di page, di bawah kereta. Semua ulasan dipaparkan seperti asal, sama ada baik atau tidak, dan dikemas kini setiap hari. Google meminta kebenaran untuk mengurus profil, tetapi Drevo hanya membaca ulasan. Sambungan ini dikira sebagai satu akaun dalam pelan.",
+      "need": "Perlu Google Business Profile yang telah disahkan.",
+      "show": "Paparkan pada page saya",
+      "count": "{{n}} ulasan",
+      "updated": "Dikemas kini {{date}}",
+      "refresh": "Kemas kini",
+      "syncFailed": "Ulasan tidak dapat dibaca. Cuba lagi kemudian.",
+      "tooSoon": "Baru sahaja dikemas kini. Cuba lagi dalam 10 minit."
+    },
     "inbox": {
       "title": "Soalan pembeli masuk ke Lead",
       "on": "Hidup",
@@ -8347,7 +8366,8 @@
     "net": {
       "facebook": "Halaman Facebook",
       "instagram": "Instagram",
-      "tiktok": "TikTok"
+      "tiktok": "TikTok",
+      "googlebusiness": "Google"
     },
     "intro": "Sambungkan Halaman Facebook, Instagram dan TikTok sendiri, kemudian siarkan mana-mana kereta yang aktif melalui Listing Saya > ··· > Siar ke media sosial saya.",
     "noPassword": "Log masuk dibuat di laman Facebook atau TikTok sendiri. Drevo tidak pernah melihat kata laluan, dan sambungan boleh diputuskan pada bila-bila masa.",

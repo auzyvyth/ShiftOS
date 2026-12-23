@@ -7,10 +7,10 @@ import { createPortal } from "react-dom";
 // The bubble is drawn on <body> and kept inside the screen, so a card or a full-screen chat
 // never cuts it off.
 //
-// Used by: the superadmin panels (components/platform/*), SocialInboxCard.jsx and
-// components/chat/ChatThread.jsx.
+// Used by: the superadmin panels (components/platform/*), SocialInboxCard.jsx, GoogleReviewsCard.jsx,
+// components/chat/ChatThread.jsx and, with `light`, the public GoogleReviews.jsx.
 // Usage: <InfoHint text="Plain-language explanation." /> next to a heading or a short line.
-export default function InfoHint({ text, title, size = 15 }) {
+export default function InfoHint({ text, title, size = 15, light = false }) {
   const [hover, setHover] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [at, setAt] = useState(null);
@@ -56,6 +56,7 @@ export default function InfoHint({ text, title, size = 15 }) {
     >
       <button
         type="button"
+        className="ih-btn"
         aria-label={title || "More info"}
         aria-expanded={open}
         onClick={(e) => { e.stopPropagation(); setPinned((v) => !v); }}
@@ -63,7 +64,8 @@ export default function InfoHint({ text, title, size = 15 }) {
       >
         <span aria-hidden style={{
           width: size, height: size, lineHeight: `${size - 2}px`, textAlign: "center", boxSizing: "border-box",
-          borderRadius: "50%", border: "1px solid rgba(255,255,255,0.3)", color: "#a3a9b5",
+          borderRadius: "50%", border: light ? "1px solid currentColor" : "1px solid rgba(255,255,255,0.3)", color: light ? "inherit" : "#a3a9b5",
+          textTransform: "none", letterSpacing: 0, opacity: light ? 0.7 : 1,
           fontSize: Math.round(size * 0.62), fontWeight: 700, fontStyle: "italic", fontFamily: "Georgia, serif",
         }}>i</span>
       </button>
@@ -78,7 +80,7 @@ export default function InfoHint({ text, title, size = 15 }) {
             background: "#111827", color: "#e5e7eb", fontSize: 12, fontWeight: 400, lineHeight: 1.5,
             padding: "10px 12px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.1)",
             boxShadow: "0 8px 24px rgba(0,0,0,0.4)", zIndex: 11000, whiteSpace: "normal",
-            fontFamily: "var(--xd-font-body, system-ui, sans-serif)", textAlign: "left",
+            fontFamily: "var(--xd-font-body, system-ui, sans-serif)", textAlign: "left", textTransform: "none", letterSpacing: 0,
           }}
         >
           {title && <span style={{ display: "block", fontWeight: 700, color: "#f5f5f5", marginBottom: 4 }}>{title}</span>}
