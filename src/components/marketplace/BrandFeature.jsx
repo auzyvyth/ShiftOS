@@ -224,7 +224,8 @@ export const BRAND_CARD_CSS = `
 }
 /* Cars are cropped to their outline on the home cards, so on wide cards the box stops short of the numbers. */
 @media (min-width:1280px){
-  .bf2--home .bf2-card .bf2-car{width:54%}
+  .bf2--home .bf2-card .bf2-car{width:49%}
+  .bf2--home .bf2-card--wide .bf2-car{width:54%}
 }
 @media (prefers-reduced-motion:reduce){.bf2-card{transition:none}}
 `;
