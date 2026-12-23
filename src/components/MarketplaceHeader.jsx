@@ -13,6 +13,7 @@ import {
   X, Flame, Menu, Heart, Search, ChevronDown, Car, Sparkles, RefreshCw, LayoutGrid,
   LayoutDashboard, Tag, Handshake, PlusCircle, BookOpen, FileCheck, FileText, GitCompare, ArrowUpRight,
   User,
+  UserPlus,
   Bot,
 } from 'lucide-react';
 import { useSavedCars } from '../hooks/useSavedCars';
@@ -448,6 +449,7 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
         .mh-m-sub a { color:#5b6270; font-size:13.5px; font-weight:500; text-decoration:none; padding:10px 0; display:flex; align-items:center; gap:9px; }
         .mh-m-cta { margin-top:12px; display:flex; align-items:center; justify-content:center; gap:7px; background:#dc2626; color:#fff; font-size:15px; font-weight:700; padding:14px; border-radius:12px; text-decoration:none; }
         .mh-m-cta-alt { margin-top:8px; display:flex; align-items:center; justify-content:center; gap:6px; background:transparent; color:#0f1115; border:1.5px solid rgba(15,23,42,.15); font-size:14px; font-weight:600; padding:13px; border-radius:12px; text-decoration:none; }
+        .mh-m-buyer { margin-top:12px; display:flex; align-items:center; justify-content:center; gap:8px; background:#fff; color:#0f1115; border:2px solid #dc2626; font-size:15px; font-weight:700; padding:13px; border-radius:12px; text-decoration:none; }
         .mh-m-signin { margin-top:8px; text-align:center; color:#0f1115; font-weight:600; text-decoration:none; padding:12px; }
 
         /* keep mega panels inside the viewport on mid-size screens */
@@ -461,7 +463,11 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
         @media (max-width:1100px) { .mh-mega-grid { grid-template-columns:minmax(0,1fr); width:300px; } }
         /* The full nav needs about 1240px in Malay; below that the phone menu takes over (was 980; the 981-1240 band now shows the burger). */
         @media (max-width:1240px) {
-          .mh-nav, .mh-vsep, .mh-signin, .mh-getstarted { display:none!important; }
+          .mh-nav, .mh-vsep, .mh-getstarted { display:none!important; }
+          /* BUYER-ENTRY: signed out, "Log Masuk" stays in the bar on phones (it was
+             only inside the menu). White fill, red border, not a pill. */
+          .mh-signin { display:inline-flex; align-items:center; min-height:38px; padding:0 11px; margin-right:2px; border:1.5px solid #dc2626; border-radius:9px; background:#fff; font-size:13.5px; white-space:nowrap; }
+          .mh-signin::after { display:none; }
           /* Phone + tablet: the account icon stays, its word goes (the menu sheet carries it). */
           .mh-acct-label { display:none; }
           .mh-acct { padding:0 4px; margin-right:2px; }
@@ -472,7 +478,8 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
           .mh-bar { height:64px; }
           .mh-logo-img { height:18px; }
         }
-        @media (max-width:420px) { .mh-search-go { padding:0 16px; } }
+        @media (max-width:420px) { .mh-search-go { padding:0 16px; } .mh-bar { padding:0 12px; gap:8px; } .mh-right { gap:2px; } .mh-icon-btn { width:38px; height:38px; } }
+        @media (max-width:360px) { .mh-logo-img { height:15px; } .mh-icon-btn { width:34px; } .mh-signin { padding:0 8px; font-size:12.5px; } }
 
         /* Off-screen until focused, then a normal visible button. Not
            display:none — that would remove it from the tab order entirely,
@@ -610,6 +617,11 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
           </Link>
 
           <div className="mh-m-lang"><LanguageToggle /></div>
+          {!authLink && (
+            <a href="/buyer-signup" className="mh-m-buyer" onClick={() => setMenuOpen(false)}>
+              <UserPlus size={17} /> {t('shell.signUpBuyer')}
+            </a>
+          )}
           <Link to="/plans" className="mh-m-cta xd-crimson-fill" onClick={() => setMenuOpen(false)}>
             {t('shell.getStartedSell')} <ArrowUpRight size={15} />
           </Link>
