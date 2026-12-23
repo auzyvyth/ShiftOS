@@ -219,7 +219,7 @@ export default function PushPromptStrip({
     </p>
     {(!note || required) && (
       <button type="button" onClick={handleEnable} disabled={busy}
-        style={{ flexShrink: 0, padding: '6px 12px', borderRadius: 8, background: '#dc2626', border: 'none', color: '#fff', fontSize: 11.5, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: t.font || 'system-ui,sans-serif' }}>
+        style={{ flexShrink: 0, padding: '6px 12px', borderRadius: 8, background: 'var(--sp-accent,#dc2626)', border: 'none', color: '#fff', fontSize: 11.5, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: t.font || 'system-ui,sans-serif' }}>
         {busy ? tr("pushPrompt.turningOn") : note ? tr("pushPrompt.tryAgain") : tr("pushPrompt.turnOn")}
       </button>
     )}

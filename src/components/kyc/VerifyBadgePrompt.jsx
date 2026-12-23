@@ -32,10 +32,10 @@ export default function VerifyBadgePrompt({ profile, onStart, theme = "dark" }) 
   const c = theme === "premium"
     ? { bg: premiumDark.card, border: "transparent", icon: premiumDark.textSec, text: premiumDark.textSec, strong: premiumDark.text }
     : theme !== "light"
-    ? { bg: "rgba(234,179,8,0.07)", border: "rgba(234,179,8,0.22)", icon: "#facc15", text: "#cbd5e1", strong: "#e5e7eb" }
+    ? { bg: "rgba(234,179,8,0.07)", border: "rgba(234,179,8,0.22)", icon: "#facc15", text: "var(--sp-soft,#cbd5e1)", strong: "var(--sp-soft,#e5e7eb)" }
     // "light" = the dealer dashboard, now premiumLight: a white card on its shadow,
     // no yellow fill, no outline (owner, 2026-11-09).
-    : { bg: "#ffffff", border: "transparent", icon: "#4b5563", text: "#4b5563", strong: "#111827", shadow: "0 2px 4px rgba(17,24,39,0.08), 0 10px 28px rgba(17,24,39,0.16)", radius: 20 };
+    : { bg: "#ffffff", border: "transparent", icon: "var(--sp-dim,#4b5563)", text: "var(--sp-dim,#4b5563)", strong: "#111827", shadow: "0 2px 4px rgba(17,24,39,0.08), 0 10px 28px rgba(17,24,39,0.16)", radius: 20 };
   const Icon = inReview ? Clock : ShieldCheck;
 
   return (
@@ -62,7 +62,7 @@ export default function VerifyBadgePrompt({ profile, onStart, theme = "dark" }) 
         <button
           onClick={onStart}
           style={{
-            background: "#dc2626", border: "none", borderRadius: 7, color: "#fff",
+            background: "var(--sp-accent,#dc2626)", border: "none", borderRadius: 7, color: "#fff",
             fontSize: 12, fontWeight: 700, padding: "6px 12px", cursor: "pointer",
             whiteSpace: "nowrap", fontFamily: "inherit", flexShrink: 0,
           }}

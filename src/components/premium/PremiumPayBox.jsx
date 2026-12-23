@@ -51,10 +51,10 @@ export function SaveQrButton() {
   return (
     <>
       <button type="button" onClick={save}
-        style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 10, height: 36, padding: "0 14px", borderRadius: 999, background: "rgba(255,255,255,0.08)", border: "none", color: "#e5e7eb", fontSize: 12.5, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
+        style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: 10, height: 36, padding: "0 14px", borderRadius: 999, background: "rgba(255,255,255,0.08)", border: "none", color: "var(--sp-soft,#e5e7eb)", fontSize: 12.5, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
         <Download size={13} /> {saved ? t("payBox.savedSaveAgain") : t("payBox.saveQrToPhone")}
       </button>
-      <p style={{ margin: "6px 0 0", fontSize: 11.5, color: "#9ca3af", lineHeight: 1.5, maxWidth: 320 }}>
+      <p style={{ margin: "6px 0 0", fontSize: 11.5, color: "var(--sp-sec,#9ca3af)", lineHeight: 1.5, maxWidth: 320 }}>
         {t("payBox.payingOnThisPhoneSave")}
       </p>
     </>
@@ -67,7 +67,7 @@ export default function PremiumPayBox({ profile, lead = "" }) {
   const waText = `Hi, I've paid RM${PREMIUM_PRICE} for Drevo Premium. My page: ${ref}`;
   return (
     <div>
-      <p style={{ margin: 0, fontSize: 12.5, color: "#e5e7eb", lineHeight: 1.6 }}>
+      <p style={{ margin: 0, fontSize: 12.5, color: "var(--sp-soft,#e5e7eb)", lineHeight: 1.6 }}>
         {lead}
         {t("payBox.scanToPayRm")}{PREMIUM_PRICE}{t("payBox.thenSendUsAWhatsapp")}
       </p>
@@ -75,7 +75,7 @@ export default function PremiumPayBox({ profile, lead = "" }) {
         style={{ display: "block", width: 220, height: "auto", marginTop: 12, borderRadius: 8, background: "#fff" }} />
       <SaveQrButton />
       <a href={`https://wa.me/${OPS_WHATSAPP}?text=${encodeURIComponent(waText)}`} target="_blank" rel="noopener noreferrer"
-        style={{ display: "inline-block", marginTop: 14, padding: "10px 16px", borderRadius: 8, background: "#dc2626", color: "#fff", fontSize: 13, fontWeight: 600, textDecoration: "none" }}>
+        style={{ display: "inline-block", marginTop: 14, padding: "10px 16px", borderRadius: 8, background: "var(--sp-accent,#dc2626)", color: "#fff", fontSize: 13, fontWeight: 600, textDecoration: "none" }}>
         {t("payBox.iVePaidTellDrevo")}
       </a>
     </div>

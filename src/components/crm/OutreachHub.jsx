@@ -7,7 +7,7 @@ import {
   Users, Flame, Snowflake, CheckCircle2, TrendingUp, Clipboard, RefreshCw,
   MessageCircle, Megaphone, Send, ArrowRight, Sparkles, CalendarClock, Car,
 } from 'lucide-react';
-import { premiumDark as PD, premiumLight as PL } from '../../theme/tokens';
+import { premiumDark as PD, premiumLight as PL, withAlpha } from '../../theme/tokens';
 import { supabase } from '../../supabaseClient';
 import { callClaude } from '../../lib/callClaude';
 import { useNudges, NUDGE_PRESETS } from '../../hooks/useNudges';
@@ -31,21 +31,21 @@ const ACTIVE_STAGES = ['enquiry', 'new', 'contacted', 'viewing_booked', 'test_dr
 // per theme and one lookup below — never a second copy of the component.
 const PALETTES = {
   light: {
-    surface:'#fff', surfaceAlt:'#f9fafb', fill:'#f3f4f6', imgFill:'#eef2f7', ring:'#e5e7eb',
-    border:'#e5e7eb', text:'#111827', textSec:'#374151', textMuted:'#6b7280', textDim:'#9ca3af',
+    surface:'#fff', surfaceAlt:'#f9fafb', fill:'var(--sp-text,#f3f4f6)', imgFill:'#eef2f7', ring:'var(--sp-soft,#e5e7eb)',
+    border:'var(--sp-soft,#e5e7eb)', text:'#111827', textSec:'var(--sp-faint,#374151)', textMuted:'var(--sp-muted,#6b7280)', textDim:'var(--sp-sec,#9ca3af)',
     inkBtn:'#111827', inkBtnText:'#fff',
     okBg:'#f0fdf4', okBorder:'#86efac', okText:'#15803d', okTick:'#16a34a',
-    infoBg:'#EFF6FF', infoBorder:'#93c5fd', infoText:'#2563eb',
+    infoBg:'#EFF6FF', infoBorder:'var(--sp-accent-text,#93c5fd)', infoText:'var(--sp-accent-deep,#2563eb)',
     violetBorder:'#ddd6fe', violetText:'#6d28d9', violetStrong:'#7c3aed',
     dangerBorder:'#fecaca', dangerText:'#dc2626',
   },
   dark: {
-    surface:'#0d1117', surfaceAlt:'rgba(255,255,255,0.04)', fill:'rgba(255,255,255,0.06)',
+    surface:'var(--sp-card,#0d1117)', surfaceAlt:'rgba(255,255,255,0.04)', fill:'rgba(255,255,255,0.06)',
     imgFill:'rgba(255,255,255,0.06)', ring:'rgba(255,255,255,0.10)',
-    border:'rgba(255,255,255,0.07)', text:'#f1f5f9', textSec:'#94a3b8', textMuted:'#94a3b8', textDim:'#64748b',
-    inkBtn:'#dc2626', inkBtnText:'#fff',
+    border:'rgba(255,255,255,0.07)', text:'var(--sp-text,#f1f5f9)', textSec:'var(--sp-sec,#94a3b8)', textMuted:'var(--sp-sec,#94a3b8)', textDim:'var(--sp-muted,#64748b)',
+    inkBtn:'var(--sp-accent,#dc2626)', inkBtnText:'#fff',
     okBg:'rgba(34,197,94,0.10)', okBorder:'rgba(34,197,94,0.28)', okText:'#4ade80', okTick:'#4ade80',
-    infoBg:'rgba(59,130,246,0.12)', infoBorder:'rgba(59,130,246,0.35)', infoText:'#60a5fa',
+    infoBg:'rgba(var(--sp-accent-rgb,59,130,246),0.12)', infoBorder:'rgba(var(--sp-accent-rgb,59,130,246),0.35)', infoText:'var(--sp-accent-text,#60a5fa)',
     violetBorder:'rgba(167,139,250,0.35)', violetText:'#c4b5fd', violetStrong:'#a78bfa',
     dangerBorder:'rgba(239,68,68,0.35)', dangerText:'#f87171',
   },
@@ -152,8 +152,8 @@ export default function OutreachHub({ dealerId, salesmanId = null, theme = 'ligh
   const SEGS = {
     hot:  { label: t("outreach.hot"),  color: slim ? K.text : '#ef4444', Icon: Flame,      filter: e => e.ageDays < 1 },
     warm: { label: t("outreach.warm"), color: slim ? K.text : '#f97316', Icon: TrendingUp, filter: e => e.ageDays >= 1 && e.ageDays < 7 },
-    cold: { label: t("outreach.cold"), color: slim ? K.text : '#60a5fa', Icon: Snowflake,  filter: e => e.ageDays >= 7 },
-    all:  { label: t("outreach.all"),  color: slim ? K.text : '#94a3b8', Icon: Clipboard,  filter: () => true },
+    cold: { label: t("outreach.cold"), color: slim ? K.text : 'var(--sp-accent-text,#60a5fa)', Icon: Snowflake,  filter: e => e.ageDays >= 7 },
+    all:  { label: t("outreach.all"),  color: slim ? K.text : 'var(--sp-sec,#94a3b8)', Icon: Clipboard,  filter: () => true },
   };
 
   const visibleLeads = useMemo(() =>
@@ -341,7 +341,7 @@ Hard rules: do NOT state, invent, change or imply any price, discount, deposit, 
   );
 
   const STATS = [
-    { label:t("outreach.activeContacts"), val: scored.length, sub:t("outreach.inPlayNow"),     color:'#60a5fa', Icon: Users,        pulse:false },
+    { label:t("outreach.activeContacts"), val: scored.length, sub:t("outreach.inPlayNow"),     color:'var(--sp-accent-text,#60a5fa)', Icon: Users,        pulse:false },
     { label:t("outreach.hotRightNow"),   val: hotCount,      sub:t("outreach.touched24h"),   color:'#ef4444', Icon: Flame,        pulse: critCount > 0 },
     { label:t("outreach.goneCold"),       val: staleCount,    sub:t("outreach.silent7Days"),  color:'#a78bfa', Icon: Snowflake,    pulse:false },
     { label:t("outreach.contactedToday"), val: sentToday,     sub:t("outreach.persisted"),       color:'#34d399', Icon: CheckCircle2, pulse:false },
@@ -358,7 +358,7 @@ Hard rules: do NOT state, invent, change or imply any price, discount, deposit, 
       ) : (
       <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit, minmax(150px, 1fr))', gap:12, marginBottom:20 }}>
         {STATS.map(({ label, val, sub, color, Icon, pulse }) => (
-          <div key={label} style={{ background:`${color}0d`, border:`1px solid ${color}20`, borderRadius:14, padding:'14px 16px', position:'relative', overflow:'hidden' }}>
+          <div key={label} style={{ background:withAlpha(color, 0.05), border:`1px solid ${withAlpha(color, 0.125)}`, borderRadius:14, padding:'14px 16px', position:'relative', overflow:'hidden' }}>
             {pulse && <div style={{ position:'absolute', top:0, left:0, right:0, height:2, background:`linear-gradient(90deg,transparent,${color},transparent)`, animation:'hotpulse 2s ease-in-out infinite' }} />}
             <div style={{ display:'flex', alignItems:'center', gap:7, marginBottom:8 }}>
               <Icon size={14} color={color} />
@@ -391,7 +391,7 @@ Hard rules: do NOT state, invent, change or imply any price, discount, deposit, 
                   style={{ padding:'10px 6px 12px', background:'none', border:'none', borderBottom: active ? `2px solid ${slim ? K.accent : seg.color}` : '2px solid transparent', color: active ? seg.color : P.textSec, cursor:'pointer', display:'flex', flexDirection:'column', alignItems:'center', gap:3, marginBottom:-1, fontFamily:FONT }}>
                   <seg.Icon size={14} />
                   <span style={{ fontSize:10, fontWeight: active ? 700 : 500 }}>{seg.label}</span>
-                  <span style={{ fontSize:9, fontWeight:700, padding:'1px 5px', borderRadius:4, background: active ? (slim ? K.hover : `${seg.color}18`) : P.fill, color: active ? seg.color : P.textSec }}>{count}</span>
+                  <span style={{ fontSize:9, fontWeight:700, padding:'1px 5px', borderRadius:4, background: active ? (slim ? K.hover : withAlpha(seg.color, 0.094)) : P.fill, color: active ? seg.color : P.textSec }}>{count}</span>
                 </button>
               );
             })}
@@ -411,7 +411,7 @@ Hard rules: do NOT state, invent, change or imply any price, discount, deposit, 
               const dash = (lead.score / 100) * circ;
               return (
                 <button key={lead.id} onClick={() => setSelectedId(isActive ? null : lead.id)}
-                  style={{ width:'100%', display:'flex', alignItems:'center', gap:10, padding:'9px 10px', borderRadius:10, background: isActive ? (slim ? K.raised : 'rgba(59,130,246,0.1)') : 'transparent', border: isActive && !slim ? '1px solid rgba(59,130,246,0.28)' : '1px solid transparent', cursor:'pointer', textAlign:'left', marginBottom:3, fontFamily:FONT }}>
+                  style={{ width:'100%', display:'flex', alignItems:'center', gap:10, padding:'9px 10px', borderRadius:10, background: isActive ? (slim ? K.raised : 'rgba(var(--sp-accent-rgb,59,130,246),0.1)') : 'transparent', border: isActive && !slim ? '1px solid rgba(var(--sp-accent-rgb,59,130,246),0.28)' : '1px solid transparent', cursor:'pointer', textAlign:'left', marginBottom:3, fontFamily:FONT }}>
                   {/* The ring's 0-100 "score" is only time since last contact,
                       which the age chip already says; Premium shows the chip alone. */}
                   {!slim && <div style={{ flexShrink:0, position:'relative', width:34, height:34 }}>
@@ -427,7 +427,7 @@ Hard rules: do NOT state, invent, change or imply any price, discount, deposit, 
                         {lead.buyer_name || t("outreach.unknown")}
                         {lead.last_contacted_at && <CheckCircle2 size={12} style={{ color:P.okTick, flexShrink:0 }} />}
                       </span>
-                      <span style={{ fontSize: slim ? 11 : 9, fontWeight:700, color:uc, flexShrink:0, padding: slim ? '1px 7px' : '1px 6px', background: slim ? K.raised : `${uc}14`, borderRadius: slim ? 999 : 4 }}>{fmtAge(lead)}</span>
+                      <span style={{ fontSize: slim ? 11 : 9, fontWeight:700, color:uc, flexShrink:0, padding: slim ? '1px 7px' : '1px 6px', background: slim ? K.raised : withAlpha(uc, 0.08), borderRadius: slim ? 999 : 4 }}>{fmtAge(lead)}</span>
                     </div>
                     <span style={{ fontSize:11, color:P.textSec, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', display:'block' }}>
                       {lead.car_listing ? `${lead.car_listing.brand} ${lead.car_listing.model}` : t("outreach.carEnquiry")}
@@ -455,13 +455,13 @@ Hard rules: do NOT state, invent, change or imply any price, discount, deposit, 
         <div style={{ background:P.surface, border:`1px solid ${P.border}`, borderRadius: slim ? K.radius.card : 16, boxShadow: plight ? PL.shadow : undefined, padding:20, display:'flex', flexDirection:'column', gap:16 }}>
           {!selected ? (
             <div className="oh-empty" style={{ display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', flex:1, gap:12, color:P.textSec }}>
-              <div style={{ width:56, height:56, borderRadius:16, background: slim ? K.raised : 'rgba(59,130,246,0.07)', border: slim ? 'none' : '1px solid rgba(59,130,246,0.14)', display:'flex', alignItems:'center', justifyContent:'center' }}><MessageCircle size={24} color={slim ? K.textSec : '#60a5fa'} /></div>
+              <div style={{ width:56, height:56, borderRadius:16, background: slim ? K.raised : 'rgba(var(--sp-accent-rgb,59,130,246),0.07)', border: slim ? 'none' : '1px solid rgba(var(--sp-accent-rgb,59,130,246),0.14)', display:'flex', alignItems:'center', justifyContent:'center' }}><MessageCircle size={24} color={slim ? K.textSec : 'var(--sp-accent-text,#60a5fa)'} /></div>
               <p style={{ fontSize:13, color:P.textMuted, textAlign:'center', lineHeight:1.6 }}>{t("outreach.selectAContactToMessage")}<br/>{t("outreach.orLaunchABulkCampaign")}</p>
             </div>
           ) : (
             <>
-              <div style={{ display:'flex', alignItems:'center', gap:12, padding: slim ? 0 : '12px 16px', background: slim ? 'transparent' : 'rgba(59,130,246,0.07)', border: slim ? 'none' : '1px solid rgba(59,130,246,0.18)', borderRadius:12 }}>
-                <div style={{ width:40, height:40, borderRadius:'50%', background: slim ? K.raised : 'linear-gradient(135deg,rgba(59,130,246,0.8),rgba(99,102,241,0.8))', display:'flex', alignItems:'center', justifyContent:'center', fontSize:17, fontWeight:800, color: slim ? K.textSec : 'white', flexShrink:0 }}>
+              <div style={{ display:'flex', alignItems:'center', gap:12, padding: slim ? 0 : '12px 16px', background: slim ? 'transparent' : 'rgba(var(--sp-accent-rgb,59,130,246),0.07)', border: slim ? 'none' : '1px solid rgba(var(--sp-accent-rgb,59,130,246),0.18)', borderRadius:12 }}>
+                <div style={{ width:40, height:40, borderRadius:'50%', background: slim ? K.raised : 'linear-gradient(135deg,rgba(var(--sp-accent-rgb,59,130,246),0.8),rgba(99,102,241,0.8))', display:'flex', alignItems:'center', justifyContent:'center', fontSize:17, fontWeight:800, color: slim ? K.textSec : 'white', flexShrink:0 }}>
                   {(selected.buyer_name || '?')[0].toUpperCase()}
                 </div>
                 <div style={{ flex:1, minWidth:0 }}>
@@ -471,7 +471,7 @@ Hard rules: do NOT state, invent, change or imply any price, discount, deposit, 
                 {/* Premium: the car card right below names the car and its price. */}
                 {selected.car_listing && !slim && (
                   <div style={{ textAlign:'right', flexShrink:0 }}>
-                    <p style={{ fontSize:11, color:'#60a5fa', marginBottom:1 }}>{selected.car_listing.brand} {selected.car_listing.model}</p>
+                    <p style={{ fontSize:11, color:'var(--sp-accent-text,#60a5fa)', marginBottom:1 }}>{selected.car_listing.brand} {selected.car_listing.model}</p>
                     {selected.car_listing.selling_price && <p style={{ fontSize:13, fontWeight:700, color:P.text }}>RM {selected.car_listing.selling_price.toLocaleString()}</p>}
                   </div>
                 )}

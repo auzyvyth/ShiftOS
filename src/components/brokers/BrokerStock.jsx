@@ -30,7 +30,7 @@ const THEMES = {
   },
   dark: {
     card: panel.surface, row: panel.surfaceRaised, text: panel.text, sec: panel.textSec, muted: panel.textMuted,
-    accent: '#dc2626', onAccent: '#ffffff', up: '#6ee7b7', accentText: '#f87171',
+    accent: 'var(--sp-accent,#dc2626)', onAccent: '#ffffff', up: '#6ee7b7', accentText: '#f87171',
     radius: 16, rowRadius: 12, input: panel.surfaceRaised,
   },
 };

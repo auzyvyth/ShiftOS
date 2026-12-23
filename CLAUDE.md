@@ -250,9 +250,12 @@ Project ID: lemdkdizdlcirhbzqlos
   (VerifyIdentity, AvailabilityEditor, PushToggle, ChangePasswordCard, ReferralCard, MyNewModels);
   photo + cover are one card; no read-only username box (the Google preview shows the link).
 
-- **Seller Pro's Dashboard tab is its own look (PRO-DASH, owner 2026-12-23: follow his warm, dark reference 1-to-1).**
-  Gradients and round buttons are allowed THERE only (`components/pro/dashboard/proTheme.js`); long explanations hide in
-  the small "i" (`InfoDot.jsx`). Do not restyle it to premiumDark, and do not copy its look to other tabs.
+- **Seller Pro has its own warm theme (PRO-DASH, owner 2026-12-23: follow his warm, dark reference; then "match the
+  theme coloring with the rest of the dashboard" and give Pro the reference's sidebar).** `theme/proSkin.css` sets
+  `--sp-*` variables under `html.sp-pro`; seller panel files write colours as `var(--sp-x, original)`, so Premium, Lite
+  and public pages keep theirs. New panel colours follow that pattern. **Never add alpha by joining strings** (use
+  `withAlpha`), and never pass a `var()` colour to a canvas or save it to the database. Pro's menu is
+  `components/pro/ProSidebar.jsx`; long explanations hide in the small "i" (`InfoDot.jsx`).
 - **The dealer dashboard is moving to `premiumLight`** (`src/theme/tokens.js`, owner 2026-11-09:
   "reference salesman premium, use that style but for dealers use light theme"). Premium's rules on a
   light surface: plain WHITE blocks that FLOAT on a soft shadow (`PL.shadow`, `PL.shadowHover` for

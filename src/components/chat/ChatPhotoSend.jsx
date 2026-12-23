@@ -166,16 +166,16 @@ export function ChatPhotoTray({ photos, t, centre }) {
   if (!photos.trayOpen) return null;
 
   const warning = (
-    <div style={{ display:'flex', gap:8, alignItems:'flex-start', border:'1px solid #dc2626', borderRadius:10, padding:'8px 10px', background:'transparent' }}>
-      <ShieldAlert size={14} style={{ color:'#dc2626', flexShrink:0, marginTop:2 }} />
+    <div style={{ display:'flex', gap:8, alignItems:'flex-start', border:'1px solid var(--sp-accent,#dc2626)', borderRadius:10, padding:'8px 10px', background:'transparent' }}>
+      <ShieldAlert size={14} style={{ color:'var(--sp-accent,#dc2626)', flexShrink:0, marginTop:2 }} />
       <p style={{ margin:0, fontSize:12, lineHeight:1.5, color:t.text }}>{tr('chatPhotos.notice')}</p>
     </div>
   );
 
   const textBtn = (primary) => ({
     padding:'8px 14px', borderRadius:10, fontSize:13, fontWeight:700, cursor:'pointer', fontFamily:'inherit',
-    border: primary ? '1px solid #dc2626' : `1px solid ${t.border}`,
-    background: primary ? '#dc2626' : 'transparent', color: primary ? '#fff' : t.text,
+    border: primary ? '1px solid var(--sp-accent,#dc2626)' : `1px solid ${t.border}`,
+    background: primary ? 'var(--sp-accent,#dc2626)' : 'transparent', color: primary ? '#fff' : t.text,
   });
 
   if (photos.showNotice) {
@@ -205,15 +205,15 @@ export function ChatPhotoTray({ photos, t, centre }) {
           {photos.items.map(it => {
             const bad = it.status === 'bad' || it.status === 'failed';
             return (
-              <div key={it.id} style={{ position:'relative', width:72, height:72, flexShrink:0, borderRadius:10, border:`1px solid ${bad ? '#dc2626' : t.border}`, overflow:'hidden', boxSizing:'border-box' }}>
+              <div key={it.id} style={{ position:'relative', width:72, height:72, flexShrink:0, borderRadius:10, border:`1px solid ${bad ? 'var(--sp-accent,#dc2626)' : t.border}`, overflow:'hidden', boxSizing:'border-box' }}>
                 {it.preview
                   ? <img src={it.preview} alt="" style={{ width:'100%', height:'100%', objectFit:'cover', display:'block', opacity: it.status === 'uploading' ? 0.5 : 1 }} />
                   : <span style={{ display:'flex', width:'100%', height:'100%', alignItems:'center', justifyContent:'center', fontSize:10.5, color:t.sub, textAlign:'center', padding:4, boxSizing:'border-box' }}>
-                      {it.status === 'bad' ? <AlertCircle size={16} style={{ color:'#dc2626' }} /> : tr('chatPhotos.preparing')}
+                      {it.status === 'bad' ? <AlertCircle size={16} style={{ color:'var(--sp-accent,#dc2626)' }} /> : tr('chatPhotos.preparing')}
                     </span>}
                 {!photos.sending && (
                   <button type="button" onClick={() => photos.remove(it.id)} aria-label={tr('chatPhotos.remove')}
-                    style={{ position:'absolute', top:3, right:3, width:22, height:22, borderRadius:6, border:'1px solid #e4e4e7', background:'#fff', color:'#111318', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', padding:0 }}>
+                    style={{ position:'absolute', top:3, right:3, width:22, height:22, borderRadius:6, border:'1px solid #e4e4e7', background:'#fff', color:'var(--sp-card,#111318)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', padding:0 }}>
                     <X size={13} />
                   </button>
                 )}

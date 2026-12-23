@@ -209,7 +209,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
             <button key={k} type="button" role="radio" aria-checked={on} onClick={() => setFrame((f) => ({ ...f, layout: k, layoutSet: true }))}
               disabled={k !== 'stage' && !saved && !preview}
               style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 12, border: 'none', fontFamily: 'inherit', cursor: 'pointer',
-                background: on ? PD.text : PD.hover, color: on ? (PD.canvas || '#0b0c0f') : PD.text, opacity: k !== 'stage' && !saved && !preview ? 0.5 : 1 }}>
+                background: on ? PD.text : PD.hover, color: on ? (PD.canvas || 'var(--sp-canvas,#0b0c0f)') : PD.text, opacity: k !== 'stage' && !saved && !preview ? 0.5 : 1 }}>
               <span style={{ display: 'block', fontSize: 13, fontWeight: 700 }}>{name}</span>
               <span style={{ display: 'block', marginTop: 2, fontSize: 11.5, opacity: 0.75 }}>{d}</span>
             </button>
@@ -235,7 +235,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
                 return (
                   <button key={b.key} type="button" role="radio" aria-checked={on} onClick={() => setFrame((f) => ({ ...f, ringBrand: b.brand }))}
                     style={{ padding: '7px 12px', borderRadius: 8, border: 'none', fontFamily: 'inherit', fontSize: 12.5, fontWeight: 600, cursor: 'pointer',
-                      background: on ? PD.text : PD.hover, color: on ? (PD.canvas || '#0b0c0f') : PD.text }}>
+                      background: on ? PD.text : PD.hover, color: on ? (PD.canvas || 'var(--sp-canvas,#0b0c0f)') : PD.text }}>
                     {b.brand} <span style={{ opacity: 0.6, fontWeight: 500 }}>{b.count} {b.count === 1 ? 'model' : 'models'}</span>
                   </button>
                 );
@@ -247,7 +247,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
       <div style={{ display: 'flex', gap: 6, margin: '10px 0' }} role="group" aria-label={t("heroPhoto.preview")}>
         {[['phone', Smartphone, t("heroPhoto.viewPhone", { defaultValue: "Phone" })], ['desktop', Monitor, t("heroPhoto.viewDesktop", { defaultValue: "Desktop" })]].map(([k, Icon, label]) => (
           <button key={k} type="button" aria-pressed={view === k} onClick={() => setView(k)}
-            style={{ ...btn, minHeight: 36, padding: '0 12px', fontSize: 12.5, background: view === k ? PD.text : PD.hover, color: view === k ? PD.canvas || '#0b0c0f' : PD.text }}>
+            style={{ ...btn, minHeight: 36, padding: '0 12px', fontSize: 12.5, background: view === k ? PD.text : PD.hover, color: view === k ? PD.canvas || 'var(--sp-canvas,#0b0c0f)' : PD.text }}>
             <Icon size={14} /> {label}
           </button>
         ))}
@@ -256,7 +256,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
         {shown ? (
           <PagePreviewFrame slug={slug} view={view} url={shown.url} cut={shown.cut} frame={frame} reloadKey={reloadKey} />
         ) : (
-          <div style={{ height: 220, borderRadius: 16, background: '#0c0d10', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ height: 220, borderRadius: 16, background: 'var(--sp-canvas,#0c0d10)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <button type="button" onClick={() => inputRef.current?.click()} disabled={!!busy || saved === undefined}
               style={{ ...soft, background: 'rgba(255,255,255,.1)', color: '#fff' }}>
               <ImagePlus size={16} /> {t("heroPhoto.chooseAPhoto")}
@@ -313,7 +313,7 @@ export default function HeroPhotoCard({ userId, accent = '#DC2626', onAccent = '
                 return (
                   <button key={o.id} type="button" aria-pressed={on} onClick={() => setFrame((f) => ({ ...f, car: o.id }))}
                     style={{ flex: '0 0 auto', width: 96, padding: 6, borderRadius: 12, border: 'none', cursor: 'pointer', fontFamily: 'inherit',
-                      background: on ? PD.text : PD.hover, color: on ? (PD.canvas || '#0b0c0f') : PD.text }}>
+                      background: on ? PD.text : PD.hover, color: on ? (PD.canvas || 'var(--sp-canvas,#0b0c0f)') : PD.text }}>
                     <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: 44, fontSize: 11, fontWeight: 700 }}>
                       {o.img ? <img src={cdnImg(o.img, 200, 70)} alt="" style={{ maxWidth: '100%', maxHeight: 44, objectFit: 'contain' }} /> : o.label}
                     </span>

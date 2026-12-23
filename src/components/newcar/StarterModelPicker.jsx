@@ -53,15 +53,15 @@ export default function StarterModelPicker({ brand, models, value, onChange, exc
             <span aria-hidden="true" style={{
               position: "absolute", top: 6, right: 6, width: 20, height: 20, borderRadius: 999,
               display: "flex", alignItems: "center", justifyContent: "center",
-              background: on ? "#dc2626" : "rgba(0,0,0,0.45)", border: on ? "none" : "1px solid rgba(255,255,255,0.5)",
+              background: on ? "var(--sp-accent,#dc2626)" : "rgba(0,0,0,0.45)", border: on ? "none" : "1px solid rgba(255,255,255,0.5)",
             }}>
               {on && <Check size={13} color="#fff" strokeWidth={3} />}
             </span>
             <span style={{ display: "block", padding: "7px 9px 8px" }}>
-              <span style={{ display: "block", fontSize: 12.5, fontWeight: 700, color: "#f1f5f9", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              <span style={{ display: "block", fontSize: 12.5, fontWeight: 700, color: "var(--sp-text,#f1f5f9)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                 {brand} {m.model}
               </span>
-              <span style={{ display: "block", fontSize: 11, color: "#9ca3af" }}>
+              <span style={{ display: "block", fontSize: 11, color: "var(--sp-sec,#9ca3af)" }}>
                 {m.variants === 1 ? t("starterPicker.1Variant") : t("starterPicker.variants", { count: m.variants })}
               </span>
             </span>

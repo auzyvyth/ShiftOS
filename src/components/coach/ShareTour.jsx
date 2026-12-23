@@ -97,7 +97,7 @@ export default function ShareTour({ carId, mode = 'share', lang, onClose }) {
         <>
           <div style={{
             position: 'fixed', top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2,
-            borderRadius: 14, boxShadow: '0 0 0 3px #dc2626, 0 0 0 9999px rgba(0,0,0,0.55)', pointerEvents: 'none',
+            borderRadius: 14, boxShadow: '0 0 0 3px var(--sp-accent,#dc2626), 0 0 0 9999px rgba(0,0,0,0.55)', pointerEvents: 'none',
           }} />
           <div style={{ ...block, top: 0, left: 0, right: 0, height: Math.max(0, hole.top) }} onClick={stop} />
           <div style={{ ...block, top: hole.top + hole.height, left: 0, right: 0, bottom: 0 }} onClick={stop} />
@@ -125,10 +125,10 @@ export default function ShareTour({ carId, mode = 'share', lang, onClose }) {
 const S = {
   bubble: {
     position: 'fixed', left: '50%', transform: 'translateX(-50%)', width: 'min(340px, calc(100vw - 32px))',
-    background: '#111318', color: '#f2f4f7', borderRadius: 16, padding: '14px 16px', boxSizing: 'border-box',
+    background: 'var(--sp-card,#111318)', color: 'var(--sp-text,#f2f4f7)', borderRadius: 16, padding: '14px 16px', boxSizing: 'border-box',
     boxShadow: '0 12px 40px rgba(0,0,0,0.5)',
   },
   text: { margin: '0 0 12px', fontSize: 14, lineHeight: 1.5 },
-  ghost: { height: 34, padding: '0 14px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.18)', background: 'transparent', color: '#f2f4f7', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' },
-  primary: { width: '100%', height: 42, borderRadius: 999, border: 'none', background: '#dc2626', color: '#fff', fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
+  ghost: { height: 34, padding: '0 14px', borderRadius: 999, border: '1px solid rgba(255,255,255,0.18)', background: 'transparent', color: 'var(--sp-text,#f2f4f7)', fontSize: 13, cursor: 'pointer', fontFamily: 'inherit' },
+  primary: { width: '100%', height: 42, borderRadius: 999, border: 'none', background: 'var(--sp-accent,#dc2626)', color: '#fff', fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' },
 };

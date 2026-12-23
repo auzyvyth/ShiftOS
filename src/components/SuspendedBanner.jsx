@@ -63,7 +63,7 @@ export default function SuspendedBanner() {
             fontFamily: "'Bebas Neue', sans-serif",
             fontSize: 28,
             letterSpacing: 3,
-            color: "#dc2626",
+            color: "var(--sp-accent,#dc2626)",
             marginBottom: 12,
           }}
         >
@@ -73,7 +73,7 @@ export default function SuspendedBanner() {
           style={{
             fontFamily: "system-ui, sans-serif",
             fontSize: 14,
-            color: "#9ca3af",
+            color: "var(--sp-sec,#9ca3af)",
             lineHeight: 1.6,
             marginBottom: 28,
           }}
@@ -128,7 +128,7 @@ export default function SuspendedBanner() {
           style={{
             background: "none",
             border: "none",
-            color: "#4b5563",
+            color: "var(--sp-dim,#4b5563)",
             fontSize: 12,
             fontFamily: "system-ui, sans-serif",
             cursor: "pointer",

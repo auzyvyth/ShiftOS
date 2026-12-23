@@ -34,8 +34,8 @@ const PALETTE = {
   hourLine: "rgba(255,255,255,.06)",
   todayTint: "rgba(220,38,38,.05)",
   ok:   { fill: "#12281f", border: "#2b6e52", name: "#ecfdf5", sub: "#a7dcc4", dot: PD.up },        // 14.5 / 9.6:1
-  wait: { fill: PD.hover,  border: "#6b7280", name: PD.text,   sub: PD.textSec, dot: PD.accentText }, // 13.9 / 6.6:1
-  done: { fill: PD.raised, border: "#262a31", name: "#a3a9b5", sub: "#848b98", dot: "#848b98" },     //  7.4 / 5.0:1
+  wait: { fill: PD.hover,  border: "var(--sp-muted,#6b7280)", name: PD.text,   sub: PD.textSec, dot: PD.accentText }, // 13.9 / 6.6:1
+  done: { fill: PD.raised, border: "#262a31", name: "var(--sp-sec,#a3a9b5)", sub: "var(--sp-muted,#848b98)", dot: "var(--sp-muted,#848b98)" },     //  7.4 / 5.0:1
 };
 // When a seller has set no hours, buyers get an open Mon-Sun 9am-6pm grid
 // (BookingCalendar.jsx fallback), so that is what "outside hours" means here.

@@ -385,7 +385,7 @@ export default function ListingsTab({
  </div>
  )}
  {statusPill && (
- <span style={{ position: "absolute", top: 10, left: 10, maxWidth: "calc(100% - 66px)", padding: "4px 10px", borderRadius: P.radius.pill, background: "rgba(8,9,12,0.82)", color: P.text, fontSize: 11.5, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+ <span style={{ position: "absolute", top: 10, left: 10, maxWidth: "calc(100% - 66px)", padding: "4px 10px", borderRadius: P.radius.pill, background: "rgba(var(--sp-canvas-rgb,8,9,12),0.82)", color: P.text, fontSize: 11.5, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
  {statusPill}
  </span>
  )}
@@ -396,7 +396,7 @@ export default function ListingsTab({
  data-share-car={car.id}
  onClick={(e) => { e.stopPropagation(); handleListingShare(car); }}
  title={t("salesmanPremium.lst.shareTitle")} aria-label={t("salesmanPremium.lst.shareTitle")}
- style={{ position: "absolute", top: 8, right: 8, width: 40, height: 40, borderRadius: "50%", background: "rgba(8,9,12,0.72)", border: "none", color: P.text, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", WebkitTapHighlightColor: "transparent" }}
+ style={{ position: "absolute", top: 8, right: 8, width: 40, height: 40, borderRadius: "50%", background: "rgba(var(--sp-canvas-rgb,8,9,12),0.72)", border: "none", color: P.text, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", WebkitTapHighlightColor: "transparent" }}
  >
  <Share2 size={17} />
  </button>

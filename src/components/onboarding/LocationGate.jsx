@@ -52,7 +52,7 @@ export default function LocationGate({ profile, onSaved }) {
 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-labelledby="loc-gate-title" data-tour-layer
-      style={{ position: "fixed", inset: 0, zIndex: 10050, background: "rgba(4,5,8,0.78)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)",
+      style={{ position: "fixed", inset: 0, zIndex: 10050, background: "rgba(var(--sp-canvas-rgb,4,5,8),0.78)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)",
         display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
       <div style={{ width: "100%", maxWidth: 420, background: P.card, borderRadius: P.radius.card, padding: 24, color: P.text, boxShadow: "0 24px 64px rgba(0,0,0,0.5)" }}>
         <span style={{ width: 44, height: 44, borderRadius: 14, background: P.raised, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 14 }}>

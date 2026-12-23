@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Share2, MessageCircle, Facebook, Instagram, Music2, Link2, AtSign } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import { withAlpha } from '../theme/tokens';
 
 // Per-channel share dropdown. Each option opens/copies a link tagged with
 // ?src=<channel> so the analytics dashboard can attribute clicks by platform.
@@ -13,7 +14,7 @@ const CHANNELS = [
   { key: 'threads',   label: 'Threads',                  Icon: AtSign,        color: '#111827' },
   { key: 'instagram', label: 'Instagram — copy for bio', tk: 'shareMenu.instagram', Icon: Instagram,     color: '#E4405F' },
   { key: 'tiktok',    label: 'TikTok — copy for bio',    tk: 'shareMenu.tiktok', Icon: Music2,        color: '#111827' },
-  { key: 'copy',      label: 'Copy link',                tk: 'shareMenu.copyLink', Icon: Link2,         color: '#6b7280' },
+  { key: 'copy',      label: 'Copy link',                tk: 'shareMenu.copyLink', Icon: Link2,         color: 'var(--sp-muted,#6b7280)' },
 ];
 
 // imageUrl (optional): the seller's page card (api/agent-card, the SAME picture the link
@@ -140,12 +141,12 @@ export default function ShareMenu({ baseUrl, refSlug, waCaption, imageUrl, dark 
   };
 
   const trigger = dark
-    ? { background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', color: '#9ca3af' }
-    : { background: '#ffffff', border: '1px solid #e5e7eb', color: '#374151' };
+    ? { background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)', color: 'var(--sp-sec,#9ca3af)' }
+    : { background: '#ffffff', border: '1px solid var(--sp-soft,#e5e7eb)', color: 'var(--sp-faint,#374151)' };
 
   const menuTheme = dark
-    ? { bg: '#14161c', border: '1px solid rgba(255,255,255,0.1)', text: '#e5e7eb', hover: 'rgba(255,255,255,0.06)', shadow: '0 18px 50px rgba(0,0,0,0.5)' }
-    : { bg: '#ffffff', border: '1px solid #e5e7eb', text: '#111827', hover: '#f4f3ef', shadow: '0 18px 50px rgba(15,23,42,0.18)' };
+    ? { bg: '#14161c', border: '1px solid rgba(255,255,255,0.1)', text: 'var(--sp-soft,#e5e7eb)', hover: 'rgba(255,255,255,0.06)', shadow: '0 18px 50px rgba(0,0,0,0.5)' }
+    : { bg: '#ffffff', border: '1px solid var(--sp-soft,#e5e7eb)', text: '#111827', hover: '#f4f3ef', shadow: '0 18px 50px rgba(15,23,42,0.18)' };
 
   return (
     <>
@@ -165,7 +166,7 @@ export default function ShareMenu({ baseUrl, refSlug, waCaption, imageUrl, dark 
             onClick={(e) => e.stopPropagation()}
             style={{ position: 'fixed', top: pos.top, left: pos.left, width: pos.width, zIndex: 4001, background: menuTheme.bg, border: menuTheme.border, borderRadius: 12, boxShadow: menuTheme.shadow, padding: 6, fontFamily: "'Outfit', sans-serif" }}
           >
-            <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: dark ? '#6b7280' : '#9ca3af', padding: '6px 10px 4px', margin: 0 }}>{t('shareMenu.via')}</p>
+            <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: dark ? 'var(--sp-muted,#6b7280)' : 'var(--sp-sec,#9ca3af)', padding: '6px 10px 4px', margin: 0 }}>{t('shareMenu.via')}</p>
             {CHANNELS.map(({ key, label: l, tk, Icon, color }) => (
               <button
                 key={key}
@@ -174,7 +175,7 @@ export default function ShareMenu({ baseUrl, refSlug, waCaption, imageUrl, dark 
                 onMouseEnter={(e) => { e.currentTarget.style.background = menuTheme.hover; }}
                 onMouseLeave={(e) => { e.currentTarget.style.background = 'none'; }}
               >
-                <span style={{ width: 28, height: 28, borderRadius: 8, background: `${color}1a`, color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <span style={{ width: 28, height: 28, borderRadius: 8, background: withAlpha(color, 0.1), color, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <Icon size={15} />
                 </span>
                 {imageUrl && (key === 'instagram' || key === 'tiktok') ? t(`shareMenu.${key}Image`) : tk ? t(tk) : l}

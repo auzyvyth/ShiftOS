@@ -57,16 +57,16 @@ const LEGACY = {
 
 export const THEMES = {
   light: {
-    bg: '#fff', panel: '#f9fafb', border: '#e5e7eb', text: '#111827',
-    sub: '#6b7280', mine: '#dc2626', mineText: '#fff',
-    theirs: '#f3f4f6', theirsText: '#111827', inputBg: '#fff',
+    bg: '#fff', panel: '#f9fafb', border: 'var(--sp-soft,#e5e7eb)', text: '#111827',
+    sub: 'var(--sp-muted,#6b7280)', mine: 'var(--sp-accent,#dc2626)', mineText: '#fff',
+    theirs: 'var(--sp-text,#f3f4f6)', theirsText: '#111827', inputBg: '#fff',
     shadow: '0 2px 6px rgba(15,23,42,0.08)',
     ...LEGACY,
   },
   dark: {
-    bg: '#080a12', panel: '#0d1117', border: 'rgba(255,255,255,0.07)', text: '#f1f5f9',
-    sub: '#94a3b8', mine: '#dc2626', mineText: '#fff',
-    theirs: 'rgba(255,255,255,0.06)', theirsText: '#f1f5f9', inputBg: 'rgba(255,255,255,0.04)',
+    bg: 'var(--sp-canvas,#080a12)', panel: 'var(--sp-card,#0d1117)', border: 'rgba(255,255,255,0.07)', text: 'var(--sp-text,#f1f5f9)',
+    sub: 'var(--sp-sec,#94a3b8)', mine: 'var(--sp-accent,#dc2626)', mineText: '#fff',
+    theirs: 'rgba(255,255,255,0.06)', theirsText: 'var(--sp-text,#f1f5f9)', inputBg: 'rgba(255,255,255,0.04)',
     shadow: '0 3px 10px rgba(0,0,0,0.45)',
     ...LEGACY,
   },
@@ -125,7 +125,7 @@ function CarCard({ car, t, newTab }) {
       <span style={{ display:'block', padding:'9px 11px 10px' }}>
         <span style={{ display:'block', fontSize:13.5, fontWeight:700, lineHeight:1.35 }}>{carTitle(car)}</span>
         {meta && <span style={{ display:'block', fontSize:12, color:t.sub, marginTop:2 }}>{meta}</span>}
-        <span style={{ display:'block', fontSize:12, fontWeight:600, marginTop:6, color: sold ? t.sub : '#dc2626' }}>
+        <span style={{ display:'block', fontSize:12, fontWeight:600, marginTop:6, color: sold ? t.sub : 'var(--sp-accent,#dc2626)' }}>
           {sold ? tr("chatThread.sold") : car.status === 'reserved' ? tr("chatThread.reservedViewCar") : tr("chatThread.viewCar")}
         </span>
       </span>
@@ -589,7 +589,7 @@ export default function ChatThread({
             {tr("chatThread.draftRepliesAndAskAbout")}
           </p>
           <a href={upgradeHref}
-            style={{ display:'inline-flex', alignItems:'center', gap:5, flexShrink:0, padding:'6px 12px', borderRadius:8, background:'#dc2626', color:'#fff', fontSize:11.5, fontWeight:700, textDecoration:'none', fontFamily:t.font }}>
+            style={{ display:'inline-flex', alignItems:'center', gap:5, flexShrink:0, padding:'6px 12px', borderRadius:8, background:'var(--sp-accent,#dc2626)', color:'#fff', fontSize:11.5, fontWeight:700, textDecoration:'none', fontFamily:t.font }}>
             <Sparkles size={12} /> {tr("chatThread.upgrade")}
           </a>
         </div>
@@ -684,7 +684,7 @@ export default function ChatThread({
           <button type="button" onClick={() => setSendSheet({ initial: null })}
             aria-label={role === 'seller' ? tr('chatSend.sheet.titleSeller') : tr('chatSend.sheet.titleBuyer')}
             title={role === 'seller' ? tr('chatSend.sheet.titleSeller') : tr('chatSend.sheet.titleBuyer')}
-            style={{ flexShrink:0, width:38, height:38, marginBottom:2, borderRadius:10, border:'1.5px solid #dc2626', background:'#fff', color:'#dc2626', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', boxSizing:'border-box' }}>
+            style={{ flexShrink:0, width:38, height:38, marginBottom:2, borderRadius:10, border:'1.5px solid var(--sp-accent,#dc2626)', background:'#fff', color:'var(--sp-accent,#dc2626)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', boxSizing:'border-box' }}>
             <Plus size={19} />
           </button>
         )}
@@ -698,7 +698,7 @@ export default function ChatThread({
             keyboard shuts between every message. */}
         <button type="submit" onMouseDown={e => e.preventDefault()}
           disabled={!draft.trim() || sending} aria-label={tr("chatThread.send")}
-          style={{ flexShrink:0, width:38, height:38, marginBottom:2, borderRadius:16, border:'none', background: draft.trim() ? '#dc2626' : t.theirs, color: draft.trim() ? '#fff' : t.sub, cursor: draft.trim() ? 'pointer' : 'default', display:'flex', alignItems:'center', justifyContent:'center' }}>
+          style={{ flexShrink:0, width:38, height:38, marginBottom:2, borderRadius:16, border:'none', background: draft.trim() ? 'var(--sp-accent,#dc2626)' : t.theirs, color: draft.trim() ? '#fff' : t.sub, cursor: draft.trim() ? 'pointer' : 'default', display:'flex', alignItems:'center', justifyContent:'center' }}>
           <Send size={16} />
         </button>
         </div>

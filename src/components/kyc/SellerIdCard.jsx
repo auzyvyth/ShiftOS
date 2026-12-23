@@ -51,16 +51,16 @@ export default function SellerIdCard({ profile, t, onUploadId, inviteInChecklist
         padding: "12px 14px",
         marginBottom: 16,
         borderRadius: 10,
-        background: "#111827",
+        background: "var(--sp-card,#111827)",
         border: "1px solid rgba(255,255,255,0.08)",
       }}
     >
       <Icon size={18} style={{ color: checking ? "#facc15" : "#4ade80", flexShrink: 0 }} />
       <div style={{ minWidth: 0, flex: "1 1 180px" }}>
-        <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: "#f1f5f9" }}>
+        <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: "var(--sp-text,#f1f5f9)" }}>
           {checking ? tr("checkingTitle", "We're checking your ID") : tr("title", "Get verified")}
         </p>
-        <p style={{ margin: "3px 0 0", fontSize: 12.5, color: "#9ca3af", lineHeight: 1.5 }}>
+        <p style={{ margin: "3px 0 0", fontSize: 12.5, color: "var(--sp-sec,#9ca3af)", lineHeight: 1.5 }}>
           {checking
             ? tr("checkingBody", "Your Verified badge shows once it's approved. Your cars are already live.")
             : tr("body", "Get the Verified badge on your page and cars. Buyers trust checked sellers more. Photos of your MyKad, about 2 minutes.")}
@@ -70,7 +70,7 @@ export default function SellerIdCard({ profile, t, onUploadId, inviteInChecklist
         <button
           onClick={onUploadId}
           style={{
-            background: "#dc2626", border: "none", borderRadius: 8, color: "#fff",
+            background: "var(--sp-accent,#dc2626)", border: "none", borderRadius: 8, color: "#fff",
             fontSize: 12.5, fontWeight: 700, padding: "8px 14px", cursor: "pointer",
             whiteSpace: "nowrap", fontFamily: "inherit", flexShrink: 0,
           }}
@@ -79,7 +79,7 @@ export default function SellerIdCard({ profile, t, onUploadId, inviteInChecklist
         </button>
       )}
       <button type="button" aria-label={tr("close", "Close")} onClick={close}
-        style={{ background: "none", border: "none", color: "#6b7280", cursor: "pointer", padding: 4, display: "flex", flexShrink: 0 }}>
+        style={{ background: "none", border: "none", color: "var(--sp-muted,#6b7280)", cursor: "pointer", padding: 4, display: "flex", flexShrink: 0 }}>
         <X size={15} />
       </button>
     </div>

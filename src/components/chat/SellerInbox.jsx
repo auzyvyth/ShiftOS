@@ -139,8 +139,8 @@ export default function SellerInbox({
   // and red only for fills (the unread counts).
   const prem = theme === 'premium';
   const rowActive = prem ? P.raised : dark ? 'rgba(220,38,38,0.10)' : 'rgba(220,38,38,0.05)';
-  const rowLine = prem ? P.line : dark ? 'rgba(255,255,255,0.05)' : '#f3f4f6';
-  const ph = prem ? P.raised : dark ? 'rgba(255,255,255,0.06)' : '#f3f4f6';
+  const rowLine = prem ? P.line : dark ? 'rgba(255,255,255,0.05)' : 'var(--sp-text,#f3f4f6)';
+  const ph = prem ? P.raised : dark ? 'rgba(255,255,255,0.06)' : 'var(--sp-text,#f3f4f6)';
 
   const open = threads.find(x => x.id === openId) || null;
   const carName = (x) => x.listing ? [x.listing.year, x.listing.brand, x.listing.model].filter(Boolean).join(' ')
@@ -166,10 +166,10 @@ export default function SellerInbox({
   const list = (
     <div style={{ background: prem ? t.panel : t.bg, border: prem ? 'none' : `1px solid ${t.border}`, borderRadius: prem ? P.radius.card : 14, overflow:'hidden', display:'flex', flexDirection:'column', height: fullHeight ? '100%' : undefined, minHeight:0, fontFamily:t.font }}>
       <div style={{ display:'flex', alignItems:'center', gap:8, padding: prem ? '16px 18px' : '12px 14px', borderBottom:`1px solid ${t.border}`, background:t.panel, flexShrink:0 }}>
-        <MessageSquare size={15} style={{ color: prem ? t.sub : '#dc2626' }} />
+        <MessageSquare size={15} style={{ color: prem ? t.sub : 'var(--sp-accent,#dc2626)' }} />
         <p style={{ margin:0, fontSize: prem ? 15 : 13, fontWeight:700, color:t.text, flex:1 }}>{tr('sellerInbox.messages')}</p>
         {totalUnread > 0 && (
-          <span style={{ fontSize:11, fontWeight:700, color:'#fff', background:'#dc2626', borderRadius:20, padding:'1px 8px' }}>{totalUnread}</span>
+          <span style={{ fontSize:11, fontWeight:700, color:'#fff', background:'var(--sp-accent,#dc2626)', borderRadius:20, padding:'1px 8px' }}>{totalUnread}</span>
         )}
       </div>
       <div style={{ ...(fullHeight ? { flex:1, minHeight:0 } : { maxHeight:'min(520px, 60vh)' }), overflowY:'auto' }}>
@@ -201,7 +201,7 @@ export default function SellerInbox({
                 </div>
               </div>
               {unread > 0 && (
-                <span style={{ flexShrink:0, minWidth:19, height:19, borderRadius:10, background:'#dc2626', color:'#fff', fontSize:10.5, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', padding:'0 5px' }}>
+                <span style={{ flexShrink:0, minWidth:19, height:19, borderRadius:10, background:'var(--sp-accent,#dc2626)', color:'#fff', fontSize:10.5, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', padding:'0 5px' }}>
                   {unread}
                 </span>
               )}
@@ -279,7 +279,7 @@ export default function SellerInbox({
                   fontWeight: here ? 700 : 500,
                 }}>
                   <span aria-hidden style={{ width:5, height:5, borderRadius:'50%', flexShrink:0,
-                    background: here ? (prem ? P.card : '#dc2626') : done ? t.sub : 'transparent',
+                    background: here ? (prem ? P.card : 'var(--sp-accent,#dc2626)') : done ? t.sub : 'transparent',
                     border: done || here ? 'none' : `1px solid ${t.border}` }} />
                   {STAGE_CONFIG[key]?.label || key}
                 </span>

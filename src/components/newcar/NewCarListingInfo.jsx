@@ -214,7 +214,7 @@ export function ColourChips({ colours, picked, onPick, colourRows, th }) {
           return (
             <button key={c} type="button" role="radio" aria-checked={on} aria-label={c} title={c} onClick={() => onPick(on ? null : c)}
               style={{ width: 34, height: 34, padding: 3, borderRadius: 999, cursor: "pointer", background: "none",
-                border: `2px solid ${on ? "#dc2626" : "transparent"}` }}>
+                border: `2px solid ${on ? "var(--sp-accent,#dc2626)" : "transparent"}` }}>
               <i style={{ display: "block", width: "100%", height: "100%", borderRadius: 999, background: colourDot(colourRows, c, colourSwatch(c)),
                 boxShadow: `inset 0 0 0 1px ${th.border}` }} />
             </button>
@@ -241,7 +241,7 @@ export function OfferPriceLine({ offer, variantId, price, th, align = "left" }) 
   const urgent = urgencyLine(urgencyWords(offer, malaysiaDate(), lang));
   if (!words && !urgent) return null;
   return (
-    <div style={{ marginTop: 10, padding: "10px 12px", border: "1px solid #dc2626", borderRadius: 10, background: "transparent",
+    <div style={{ marginTop: 10, padding: "10px 12px", border: "1px solid var(--sp-accent,#dc2626)", borderRadius: 10, background: "transparent",
       textAlign: align, display: "inline-block", maxWidth: "100%" }}>
       {urgent && <OfferUrgency offer={offer} today={malaysiaDate()} lang={lang} style={{ margin: words ? "0 0 8px" : 0 }} />}
       {words && <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: th.text, fontVariantNumeric: "tabular-nums" }}>{words.rebate}</p>}
@@ -249,7 +249,7 @@ export function OfferPriceLine({ offer, variantId, price, th, align = "left" }) 
       {offer?.slug && offer?.full_name && (
         <p style={{ margin: "4px 0 0", fontSize: 13.5, color: th.text }}>
           {tr("newCarInfo.offerFrom")}{" "}
-          <Link to={`/s/${encodeURIComponent(offer.slug)}`} style={{ color: "#dc2626", fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 3 }}>{offer.full_name}</Link>
+          <Link to={`/s/${encodeURIComponent(offer.slug)}`} style={{ color: "var(--sp-accent,#dc2626)", fontWeight: 700, textDecoration: "underline", textUnderlineOffset: 3 }}>{offer.full_name}</Link>
         </p>
       )}
       {words && <p style={{ margin: "4px 0 0", fontSize: 12, color: th.textMuted, lineHeight: 1.5 }}>{tr("newCarInfo.offerFine")}</p>}
@@ -272,7 +272,7 @@ export function VariantChips({ variants, current, onPick, th }) {
           <button key={v.model_id} type="button" role="radio" aria-checked={on} onClick={() => onPick(v.model_id)}
             style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "8px 12px", borderRadius: 10,
               minWidth: 0, maxWidth: "100%", cursor: "pointer", fontFamily: "inherit", textAlign: "left",
-              border: `1px solid ${on ? "#dc2626" : th.border}`, background: on ? "rgba(220,38,38,0.06)" : th.card }}>
+              border: `1px solid ${on ? "var(--sp-accent,#dc2626)" : th.border}`, background: on ? "rgba(220,38,38,0.06)" : th.card }}>
             <span style={{ fontSize: 13, fontWeight: on ? 700 : 500, color: th.text, overflowWrap: "anywhere" }}>{v.variant}</span>
             <span style={{ fontSize: 12, color: th.textSec, fontVariantNumeric: "tabular-nums" }}>{rm(v.price)}</span>
           </button>

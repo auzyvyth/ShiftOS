@@ -33,10 +33,10 @@ import { markPopupShown, popupShownThisVisit } from './visitPopups';
 //
 // Look (owner, 2026-12-20): white fills, colour only on borders, no tints, no pills or badges.
 
-const RED = '#dc2626';
+const RED = 'var(--sp-accent,#dc2626)';
 const INK = '#111827';
-const MUTED = '#6b7280';
-const LINE = '#e5e7eb';
+const MUTED = 'var(--sp-muted,#6b7280)';
+const LINE = 'var(--sp-soft,#e5e7eb)';
 const deviceKey = (uid) => `xd_profile_ask_later_${uid}`;
 
 function laterOnDevice(uid) {
@@ -169,7 +169,7 @@ export default function ProfileFieldsAsk({ userId, isPremium, activeTab, blocked
 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-labelledby="pfa-title" onClick={busy ? undefined : close}
-      style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(5,6,8,.6)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)',
+      style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(var(--sp-canvas-rgb,5,6,8),.6)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)',
         display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div onClick={(e) => e.stopPropagation()}
         style={{ position: 'relative', width: 'min(420px, 100%)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', boxSizing: 'border-box',

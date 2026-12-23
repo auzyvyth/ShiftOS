@@ -83,8 +83,8 @@ export default function PostSaleBoard({
   const t = premium
     ? { panelBg: 'transparent', cardBg: K.card, border: 'transparent', divider: K.line, text: K.text, sub: K.textSec, chip: K.raised, chipBorder: 'transparent', chipText: K.text, track: K.hover, btnBg: K.raised }
     : dark
-    ? { panelBg: 'rgba(255,255,255,0.03)', cardBg: 'rgba(255,255,255,0.03)', border: 'rgba(255,255,255,0.08)', divider: 'rgba(255,255,255,0.06)', text: '#f1f5f9', sub: '#9ca3af', chip: 'rgba(255,255,255,0.06)', chipBorder: 'rgba(255,255,255,0.1)', chipText: '#d1d5db', track: 'rgba(255,255,255,0.1)', btnBg: 'rgba(255,255,255,0.06)' }
-    : { panelBg: '#fff', cardBg: '#fff', border: '#e5e7eb', divider: '#f3f4f6', text: '#111827', sub: '#6b7280', chip: '#f3f4f6', chipBorder: '#e5e7eb', chipText: '#374151', track: '#e5e7eb', btnBg: '#f3f4f6' };
+    ? { panelBg: 'rgba(255,255,255,0.03)', cardBg: 'rgba(255,255,255,0.03)', border: 'rgba(255,255,255,0.08)', divider: 'rgba(255,255,255,0.06)', text: 'var(--sp-text,#f1f5f9)', sub: 'var(--sp-sec,#9ca3af)', chip: 'rgba(255,255,255,0.06)', chipBorder: 'rgba(255,255,255,0.1)', chipText: '#d1d5db', track: 'rgba(255,255,255,0.1)', btnBg: 'rgba(255,255,255,0.06)' }
+    : { panelBg: '#fff', cardBg: '#fff', border: 'var(--sp-soft,#e5e7eb)', divider: 'var(--sp-text,#f3f4f6)', text: '#111827', sub: 'var(--sp-muted,#6b7280)', chip: 'var(--sp-text,#f3f4f6)', chipBorder: 'var(--sp-soft,#e5e7eb)', chipText: 'var(--sp-faint,#374151)', track: 'var(--sp-soft,#e5e7eb)', btnBg: 'var(--sp-text,#f3f4f6)' };
   // Premium: no outer panel; each deal is its own card, like the other tabs.
   const PANEL = premium
     ? { background: 'transparent' }
@@ -98,7 +98,7 @@ export default function PostSaleBoard({
   if (error && deals.length === 0) {
     return (
       <div style={{ ...PANEL, ...EMPTY, textAlign: 'center' }}>
-        <AlertTriangle size={24} color="#dc2626" style={{ marginBottom: 8 }} />
+        <AlertTriangle size={24} color="var(--sp-accent,#dc2626)" style={{ marginBottom: 8 }} />
         <p style={{ fontSize: 13, color: t.text, margin: '0 0 10px' }}>{tr("psBoard.couldNotLoadYourSold")}</p>
         <button onClick={refresh} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: t.chipText, background: t.btnBg, border: `1px solid ${t.border}`, borderRadius: 8, padding: '7px 12px', cursor: 'pointer' }}>
           <RefreshCw size={13} /> {tr("psBoard.tryAgain")}
@@ -146,7 +146,7 @@ export default function PostSaleBoard({
           {overdueCount > 0 && (
             <span style={premium
               ? { display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 700, color: K.accentText, background: K.raised, borderRadius: 999, padding: '4px 10px' }
-              : { display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 700, color: '#dc2626', background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 8, padding: '3px 9px' }}>
+              : { display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11, fontWeight: 700, color: 'var(--sp-accent,#dc2626)', background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', borderRadius: 8, padding: '3px 9px' }}>
               <AlertTriangle size={12} />{overdueCount} overdue
             </span>
           )}
@@ -176,7 +176,7 @@ export default function PostSaleBoard({
         const age = daysSince(d.updated_at);
         const slaColor = premium
           ? (done ? doneHue : age > SLA_BREACH_DAYS ? K.accentText : age >= SLA_WARN_DAYS ? K.text : K.textMuted)
-          : (done ? '#059669' : age > SLA_BREACH_DAYS ? '#dc2626' : age >= SLA_WARN_DAYS ? '#d97706' : '#9ca3af');
+          : (done ? '#059669' : age > SLA_BREACH_DAYS ? 'var(--sp-accent,#dc2626)' : age >= SLA_WARN_DAYS ? '#d97706' : 'var(--sp-sec,#9ca3af)');
         const blocker = done ? null : nextStepMap[d.id];
         return (
           <div key={d.id} id={`handover-deal-${d.id}`} style={{ background: t.cardBg, border: `1px solid ${t.border}`, borderRadius: premium ? K.radius.card : 12, overflow: 'hidden', boxShadow: light ? K.shadow : 'none' }}>
@@ -184,7 +184,7 @@ export default function PostSaleBoard({
               onClick={() => setOpen(isOpen ? null : d.id)}
               style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: premium ? '14px 16px' : '12px 14px', background: 'transparent', border: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit' }}
             >
-              {isOpen && !premiumSheet ? <ChevronDown size={16} color="#9ca3af" /> : <ChevronRight size={16} color="#9ca3af" />}
+              {isOpen && !premiumSheet ? <ChevronDown size={16} color="var(--sp-sec,#9ca3af)" /> : <ChevronRight size={16} color="var(--sp-sec,#9ca3af)" />}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <p style={{ fontSize: 14, fontWeight: 700, color: t.text, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{d.buyer_name || tr("psBoard.buyer")}</p>
                 <p style={{ fontSize: 11.5, color: t.sub, margin: '2px 0 0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -211,7 +211,7 @@ export default function PostSaleBoard({
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, width: 90 }}>
                   <div style={{ flex: 1, height: 5, borderRadius: 99, background: t.track, overflow: 'hidden' }}>
-                    <div style={{ width: `${prog < 0 ? 0 : prog}%`, height: '100%', background: '#dc2626' }} />
+                    <div style={{ width: `${prog < 0 ? 0 : prog}%`, height: '100%', background: 'var(--sp-accent,#dc2626)' }} />
                   </div>
                   <span style={{ fontSize: 11, fontWeight: 700, color: t.sub, minWidth: 30, textAlign: 'right' }}>{prog < 0 ? '–' : `${prog}%`}</span>
                 </div>

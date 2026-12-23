@@ -32,9 +32,9 @@ export const storefront = {
 // hierarchy smell — fold it into the nearest role instead of adding a hex.
 export const panel = {
   // Surfaces
-  bg:            '#080a12',
-  surface:       '#0d1117',
-  surfaceRaised: '#161b22',
+  bg:            'var(--sp-canvas,#080a12)',
+  surface:       'var(--sp-card,#0d1117)',
+  surfaceRaised: 'var(--sp-raised,#161b22)',
   fillSubtle:    'rgba(255,255,255,0.02)',
   fill:          'rgba(255,255,255,0.04)',
   fillStrong:    'rgba(255,255,255,0.06)',
@@ -45,24 +45,24 @@ export const panel = {
   borderStrong: 'rgba(255,255,255,0.12)',  // inputs, focused controls
 
   // Text — four roles, brightest to faintest
-  text:      '#f1f5f9',  // values, names, headings
-  textSec:   '#94a3b8',  // supporting sentences
-  textMuted: '#64748b',  // eyebrows, labels, meta
-  textDim:   '#475569',  // disabled / placeholder only
+  text:      'var(--sp-text,#f1f5f9)',  // values, names, headings
+  textSec:   'var(--sp-sec,#94a3b8)',  // supporting sentences
+  textMuted: 'var(--sp-muted,#64748b)',  // eyebrows, labels, meta
+  textDim:   'var(--sp-dim,#475569)',  // disabled / placeholder only
 
   // Brand + state. The base hex is for FILLS, bars and icons; the `*Text`
   // variant is the lighter tint that stays legible as TEXT on a dark surface.
-  accent:      '#dc2626',
+  accent:      'var(--sp-accent,#dc2626)',
   danger:      '#ef4444',
   dangerText:  '#f87171',
   success:     '#22c55e',
   successText: '#4ade80',
-  info:        '#3b82f6',
-  infoText:    '#60a5fa',
+  info:        'var(--sp-accent,#3b82f6)',
+  infoText:    'var(--sp-accent-text,#60a5fa)',
   // One step brighter than infoText — an intentional second tier for
   // escalating emphasis (e.g. a higher listing-price band), not a general
   // color. Never use this as a plain "info" text color.
-  infoTextHi:  '#93c5fd',
+  infoTextHi:  'var(--sp-accent-text,#93c5fd)',
   warn:        '#eab308',
   warnText:    '#fbbf24',
   // "Cooling off" — a lead going quiet or a follow-up going overdue. A third
@@ -82,17 +82,19 @@ export const panel = {
 //    complement on the wheel, desaturated (~300 tone) so it reads as "up" and
 //    never competes with red. Nothing else is coloured: no blue, purple, amber.
 //  - Text greys all pass 4.5:1 on `card`, the faintest included.
+// Surfaces, text and accent are CSS variables with these values as fallbacks, so Seller Pro
+// can warm them (theme/proSkin.css). Never add alpha by joining strings: use withAlpha().
 export const premiumDark = {
-  canvas:  '#08090c',
-  card:    '#111318',                 // layer 1: every card
-  raised:  '#181b21',                 // layer 2: rows, chips, inputs inside a card
-  hover:   '#1f232a',
-  hero:    '#1a1114',                 // the greeting card: red at ~6% over card
+  canvas:  'var(--sp-canvas,#08090c)',
+  card:    'var(--sp-card,#111318)',   // layer 1: every card
+  raised:  'var(--sp-raised,#181b21)', // layer 2: rows, chips, inputs inside a card
+  hover:   'var(--sp-hover,#1f232a)',
+  hero:    'var(--sp-hero,#1a1114)',                 // the greeting card: red at ~6% over card
   line:    'rgba(255,255,255,0.06)',  // the one divider weight
-  text:    '#f2f4f7',
-  textSec: '#a3a9b5',
-  textMuted: '#848b98',
-  accent:  '#dc2626',                 // fills: Share, the goal bar, today's day
+  text:    'var(--sp-text,#f2f4f7)',
+  textSec: 'var(--sp-sec,#a3a9b5)',
+  textMuted: 'var(--sp-muted,#848b98)',
+  accent:  'var(--sp-accent,#dc2626)', // fills: Share, the goal bar, today's day
   accentText: '#f87171',              // red as TEXT on dark (missed booking)
   up:      '#6ee7b7',                 // "+3 today", the only green
   onAccent: '#ffffff',
@@ -179,6 +181,7 @@ export const panelRadius = { sm: 6, md: 8, lg: 14, pill: 99 };
 // instead of being re-typed as a raw rgba() literal that nothing can find.
 // withAlpha(panel.danger, 0.12) -> 'rgba(239, 68, 68, 0.12)'
 export const withAlpha = (hex, a) => {
+  if (String(hex).startsWith('var(')) return `color-mix(in srgb, ${hex} ${Math.round(a * 100)}%, transparent)`;
   const h = String(hex).replace('#', '');
   const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
   const n = parseInt(full, 16);

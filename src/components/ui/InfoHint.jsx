@@ -63,7 +63,7 @@ export default function InfoHint({ text, title, size = 15 }) {
       >
         <span aria-hidden style={{
           width: size, height: size, lineHeight: `${size - 2}px`, textAlign: "center", boxSizing: "border-box",
-          borderRadius: "50%", border: "1px solid rgba(255,255,255,0.3)", color: "#a3a9b5",
+          borderRadius: "50%", border: "1px solid rgba(255,255,255,0.3)", color: "var(--sp-sec,#a3a9b5)",
           fontSize: Math.round(size * 0.62), fontWeight: 700, fontStyle: "italic", fontFamily: "Georgia, serif",
         }}>i</span>
       </button>
@@ -75,7 +75,7 @@ export default function InfoHint({ text, title, size = 15 }) {
           style={{
             position: "fixed", top: at?.top ?? 0, left: at?.left ?? 0, visibility: at ? "visible" : "hidden",
             width: "max-content", maxWidth: "min(260px, calc(100vw - 16px))", boxSizing: "border-box",
-            background: "#111827", color: "#e5e7eb", fontSize: 12, fontWeight: 400, lineHeight: 1.5,
+            background: "#111827", color: "var(--sp-soft,#e5e7eb)", fontSize: 12, fontWeight: 400, lineHeight: 1.5,
             padding: "10px 12px", borderRadius: 8, border: "1px solid rgba(255,255,255,0.1)",
             boxShadow: "0 8px 24px rgba(0,0,0,0.4)", zIndex: 11000, whiteSpace: "normal",
             fontFamily: "var(--xd-font-body, system-ui, sans-serif)", textAlign: "left",

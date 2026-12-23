@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Check, Clock, Circle, MinusCircle, ChevronDown, ChevronRight } from 'lucide-react';
 import { usePostSaleTasks } from '../../hooks/usePostSaleTasks';
 import { POST_SALE_STEPS, OWNER_LABELS, STATUS_CONFIG } from '../../utils/postSaleSteps';
-import { premiumDark as PD, premiumLight as PL } from '../../theme/tokens';
+import { premiumDark as PD, premiumLight as PL, withAlpha } from '../../theme/tokens';
 import { useTranslation } from 'react-i18next';
 
 const STEP_META = Object.fromEntries(POST_SALE_STEPS.map((s) => [s.key, s]));
@@ -76,8 +76,8 @@ export default function PostSaleChecklist({ lead, compact = false, dark = false,
   const th = premium
     ? { rowBg: K.raised, rowDoneBg: K.raised, border: 'transparent', text: K.text, sub: K.textSec, muted: K.textMuted, track: K.hover, chip: K.hover, inputBg: K.hover, inputBorder: 'transparent', totalBg: K.raised }
     : dark
-    ? { rowBg: 'rgba(255,255,255,0.03)', rowDoneBg: 'rgba(255,255,255,0.015)', border: 'rgba(255,255,255,0.1)', text: '#f1f5f9', sub: '#9ca3af', muted: 'rgba(255,255,255,0.4)', track: 'rgba(255,255,255,0.1)', chip: 'rgba(255,255,255,0.06)', inputBg: 'rgba(255,255,255,0.05)', inputBorder: 'rgba(255,255,255,0.15)', totalBg: 'rgba(255,255,255,0.03)' }
-    : { rowBg: '#fff', rowDoneBg: '#f9fafb', border: '#e5e7eb', text: '#111827', sub: '#6b7280', muted: '#9ca3af', track: '#e5e7eb', chip: '#f3f4f6', inputBg: '#fff', inputBorder: '#d1d5db', totalBg: '#f9fafb' };
+    ? { rowBg: 'rgba(255,255,255,0.03)', rowDoneBg: 'rgba(255,255,255,0.015)', border: 'rgba(255,255,255,0.1)', text: 'var(--sp-text,#f1f5f9)', sub: 'var(--sp-sec,#9ca3af)', muted: 'rgba(255,255,255,0.4)', track: 'rgba(255,255,255,0.1)', chip: 'rgba(255,255,255,0.06)', inputBg: 'rgba(255,255,255,0.05)', inputBorder: 'rgba(255,255,255,0.15)', totalBg: 'rgba(255,255,255,0.03)' }
+    : { rowBg: '#fff', rowDoneBg: '#f9fafb', border: 'var(--sp-soft,#e5e7eb)', text: '#111827', sub: 'var(--sp-muted,#6b7280)', muted: 'var(--sp-sec,#9ca3af)', track: 'var(--sp-soft,#e5e7eb)', chip: 'var(--sp-text,#f3f4f6)', inputBg: '#fff', inputBorder: '#d1d5db', totalBg: '#f9fafb' };
 
   if (loading && tasks.length === 0) {
     return <p style={{ fontSize: 13, color: th.sub, padding: 12 }}>{tr("psCheck.loadingHandoverSteps")}</p>;
@@ -90,7 +90,7 @@ export default function PostSaleChecklist({ lead, compact = false, dark = false,
       {!premium && (
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <div style={{ flex: 1, height: 6, borderRadius: 99, background: th.track, overflow: 'hidden' }}>
-          <div style={{ width: `${progress}%`, height: '100%', background: progress === 100 ? doneHue : '#dc2626', transition: 'width 0.3s' }} />
+          <div style={{ width: `${progress}%`, height: '100%', background: progress === 100 ? doneHue : 'var(--sp-accent,#dc2626)', transition: 'width 0.3s' }} />
         </div>
         <span style={{ fontSize: 12, fontWeight: 700, color: progress === 100 ? doneHue : th.sub, minWidth: 64, textAlign: 'right' }}>
           {progress === 100 ? tr("psCheck.completed") : `${progress}%`}
@@ -135,7 +135,7 @@ export default function PostSaleChecklist({ lead, compact = false, dark = false,
                     else updateTask(t.id, patch);
                   }}
                   title={isDone ? tr("psCheck.tapToReopenThisStep") : tr("psCheck.tapToMarkDone")}
-                  style={{ flexShrink: 0, width: 28, height: 28, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: sc.color, background: sc.bg, border: premium ? 'none' : `1.5px solid ${sc.color}66` }}
+                  style={{ flexShrink: 0, width: 28, height: 28, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: sc.color, background: sc.bg, border: premium ? 'none' : `1.5px solid ${withAlpha(sc.color, 0.4)}` }}
                 >
                   <StatusIcon status={t.status} />
                 </button>

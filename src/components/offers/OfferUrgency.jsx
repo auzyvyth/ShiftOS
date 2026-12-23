@@ -12,7 +12,7 @@ import { urgencyParts } from '../../utils/offerUrgency';
 // showEnding (false where the box already prints the end date), style (outer margin etc.).
 
 const ICONS = { limited: Package, last: Flame, rare: Gem, demand: TrendingUp, yearend: CalendarClock };
-const RED = '#dc2626';
+const RED = 'var(--sp-accent,#dc2626)';
 const INK = '#111827';
 
 const CSS = `

@@ -6,6 +6,7 @@ export const W = {
   side: 'linear-gradient(180deg,#965228 0%,#5c3019 30%,#1e140f 58%,#110c0a 100%)',
   live: 'linear-gradient(135deg,#c47030 0%,#8c4a20 45%,#1a100b 100%)',
   tip: '#2a1d16',
+  panelSolid: '#17100d', // the menu; same as --sp-card in theme/proSkin.css
   text: '#f4f1ee',
   sec: '#beb4ac',
   muted: '#8f847c',

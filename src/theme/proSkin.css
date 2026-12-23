@@ -1,0 +1,24 @@
+/* Seller Pro's warm theme (PRO-DASH, owner 2026-12-23: the other Pro tabs take the new
+   dashboard's colours). Switched on by the `sp-pro` class that SalesmanPremium.jsx puts on
+   <html> for a Pro seller only. Panel files write colours as var(--sp-x, original), so Lite,
+   Premium, the dealer dashboard and public pages keep their own colours. */
+html.sp-pro {
+  --sp-canvas: #0c0807;
+  --sp-canvas-rgb: 12, 8, 7;
+  --sp-card: #17100d;
+  --sp-raised: #221914;
+  --sp-hover: #2e221b;
+  --sp-hero: #241409;
+  --sp-text: #f4f1ee;
+  --sp-text-rgb: 244, 241, 238;
+  --sp-soft: #e6dfda;
+  --sp-sec: #beb4ac;
+  --sp-muted: #958a83;
+  --sp-dim: #746962;
+  --sp-faint: #574b43;
+  --sp-accent: #ea792d;
+  --sp-accent-rgb: 234, 121, 45;
+  --sp-accent-deep: #c8621c;
+  --sp-accent-text: #f6a96a;
+}
+html.sp-pro body { background: #0c0807; }
