@@ -8339,6 +8339,7 @@
       "title": "Ulasan Google",
       "hint": "Ulasan daripada Google Business Profile sendiri boleh dipaparkan di page, di bawah kereta. Semua ulasan dipaparkan seperti asal, sama ada baik atau tidak, dan dikemas kini setiap hari. Google meminta kebenaran untuk mengurus profil, tetapi Drevo hanya membaca ulasan. Sambungan ini dikira sebagai satu akaun dalam pelan.",
       "need": "Perlu Google Business Profile yang telah disahkan.",
+      "full": "Had akaun pelan sudah penuh. Putuskan satu akaun dahulu.",
       "show": "Paparkan pada page saya",
       "count": "{{n}} ulasan",
       "updated": "Dikemas kini {{date}}",

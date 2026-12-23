@@ -199,6 +199,8 @@ serve(async (req) => {
       const google = await googleAccount(profileId);
       return json({
         ready: true,
+        // Every plan slot is taken by other accounts: say so on the card instead of a dead button.
+        full: !google && Object.keys(await myAccounts()).length >= access.accounts,
         connected: !!google, state: google?.state || null, name: google?.name || null,
         shown: !!row?.shown, total: row?.total ?? null, average: row?.average ?? null, synced_at: row?.synced_at ?? null,
         sync,

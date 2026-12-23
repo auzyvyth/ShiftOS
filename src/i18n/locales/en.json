@@ -8358,6 +8358,7 @@
       "title": "Google reviews",
       "hint": "Reviews from your own Google Business Profile can show on your page, under your cars. All of them show as written, good or bad, and update daily. Google asks you to allow managing the profile, but Drevo only reads reviews. It counts as one of the accounts in your plan.",
       "need": "Needs a verified Google Business Profile.",
+      "full": "Your plan's accounts are all used. Disconnect one first.",
       "show": "Show on my page",
       "count": "{{n}} reviews",
       "updated": "Updated {{date}}",

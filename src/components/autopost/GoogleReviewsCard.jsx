@@ -75,7 +75,7 @@ export default function GoogleReviewsCard({ busy, onConnect }) {
           <p style={{ margin: '2px 0 0', fontSize: 11.5, color: connected ? P.up : g.connected ? P.accentText : P.textMuted }}>
             {connected ? t('sellerSocial.stateConnected', { name: g.name })
               : g.connected ? t('sellerSocial.stateReconnect', { name: g.name })
-                : t('sellerSocial.google.need')}
+                : t(g.full ? 'sellerSocial.google.full' : 'sellerSocial.google.need')}
           </p>
         </div>
         {ask ? (
@@ -86,7 +86,7 @@ export default function GoogleReviewsCard({ busy, onConnect }) {
         ) : connected ? (
           <button type="button" onClick={() => setAsk(true)} disabled={off} style={btn}>{t('sellerSocial.disconnect')}</button>
         ) : (
-          <button type="button" className="lk-red" onClick={() => onConnect('googlebusiness')} disabled={off} style={red}>
+          <button type="button" className="lk-red" onClick={() => onConnect('googlebusiness')} disabled={off || g.full} style={{ ...red, opacity: g.full ? 0.5 : 1 }}>
             {busy === 'googlebusiness' ? t('sellerSocial.opening') : g.connected ? t('sellerSocial.reconnect') : t('sellerSocial.connect')}
           </button>
         )}
