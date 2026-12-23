@@ -9,6 +9,7 @@ released to drevo.my through a PR into `main`. A line marked *(not in git)* was 
 the chat notes and not checked against code.
 
 ## 23 Dec 2026
+- Dealer sign-up finished off and restyled (DEALER-SIGNUP, owner hit two errors while testing). Both errors were already fixed on staging and not yet live. On top of that: the sign-up screens and the activation screen are now white like the dealer dashboard, explanations sit behind a small "i", "Check your email" shows only that (resend behind a "?"), sending the application ends on a screen with a WhatsApp button, every step has a "Stuck?" WhatsApp link, a dealer not yet approved sees "WhatsApp to activate" on the dashboard, and a new Google sign-in is no longer greeted as an unfinished sign-up. No database change. (PR into staging, branch `fix/dealer-signup`)
 - Release to drevo.my (owner: "Release it"), about 7:45 PM, outside the usual window: only the faster Facebook / Instagram chat below (CHAT-INSTANT). No database or edge-function change.
 - Facebook / Instagram chat made instant (CHAT-INSTANT, owner reported a delay): a sent message shows at once, a buyer's message appears within seconds, and the photo button, which did nothing in these chats, is gone. Screen code only: no database change, no function deploy. Checked on sample data. (#791)
 - Release to drevo.my (owner: "Release home page fix"), about 7 PM, outside the usual window: only the home page fix below. No database or edge-function change; nothing else from staging went with it.

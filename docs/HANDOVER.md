@@ -208,6 +208,24 @@ your branch ──PR──▶ staging ──(Vercel preview at the fixed staging
 
 Feature by feature, with the files and the one rule that bites: `docs/FEATURES.md`.
 
+### Dealer sign-up (DEALER-SIGNUP, 2026-12-23)
+
+`src/pages/DealerOnboarding.jsx`, white theme. What each step talks to:
+
+```
+Terms          -> nothing saved (flag in the tab, and on the account at sign-up)
+Account        -> Supabase auth sign-up -> "Check your email" -> link -> /auth/callback -> back here
+                  (no session until the email is confirmed, so nothing can be saved before that)
+Identity       -> profiles (name) + rpc set_my_ic (keeps last 4 and a one-way code only)
+Phone          -> rpc become_dealer (the only way an account becomes a dealer)
+Business, Location, Subdomain -> kept in the page
+Send           -> profiles (everything) -> "Application sent" -> /dashboard
+```
+
+Approval is by hand: platform console -> `decide_user_approval`. To reach the owner, the "Stuck?" link,
+"Application sent", the dashboard trial bar and `DealerPendingApproval.jsx` all open the support WhatsApp
+(`waLink` in `src/utils/plans.js`, number in `src/utils/planConfig.js`).
+
 ## 7a. Lite vs Premium: every gate (LITE-TASTE, 2026-12-21)
 
 **Read this before touching plans.** `profiles.plan` is what a salesman CHOSE, not what they HAVE. When a trial or paid
