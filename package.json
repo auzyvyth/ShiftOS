@@ -35,6 +35,7 @@
     "test:postdesign": "node tests/postDesign.test.mjs",
     "test:socialinbox": "node tests/socialInbox.test.mjs",
     "test:omnichat": "node tests/inboxReply.test.mjs",
+    "test:poststats": "node tests/postStats.test.mjs",
     "test:threads": "node tests/threadsQueue.test.mjs",
     "test:sellerproof": "node tests/sellerProof.test.mjs",
     "test:perf": "node tests/salesPerformance.test.mjs",

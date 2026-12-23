@@ -165,6 +165,8 @@ App side: `sellerBrands()` in `src/utils/newCars.js`, `src/hooks/useSellerBrands
 | `seller_comment_automations` | Active (migration `20261230a`, APPLIED 2026-12-23) | COMMENT-DM: one row per Zernio comment-to-DM automation (post x Facebook / Instagram), with `active` and `tries`. Seller reads own rows; written only by `zernio-seller` (service role). `seller_comment_dm_due()` (service role only) lists rows to pause, resume or delete; cron `seller-social-sweep` also runs when it has rows. `seller_id` / `listing_id` go null when deleted, so the automation can still be removed on Zernio. Same migration adds `seller_autopost_settings.comment_dm` (default on), written by `set_seller_comment_dm(p_on)`. |
 | `social_leads` | Written, NOT applied (migrations `20261231a`, `20270101a`) | SOCIAL-INBOX: one row per person per network per seller (their latest comment or DM with a buying word, the post or chat address, and Zernio's ids for the in-app reply, `private_replied_at`), tied to a `leads` row. Seller reads own rows; written only by the service role: `social_lead_ingest()` (at most 30 new a day per seller) and `social_lead_followup()` from `zernio-webhook`, and `zernio-seller/inbox.ts` (`private_replied_at`). No message history is stored. Deleted by `social_leads_purge()` (cron `social-leads-purge`, 3:15 AM MYT) when the lead is deleted, or after 90 unanswered days (the lead goes too). Same migration adds `seller_autopost_settings.social_inbox` (default OFF) and `lead_source` facebook / instagram. |
 
+POST-STATS (2026-12-23, post views and likes) adds no table or function: `zernio-seller` reads Zernio live, scoped to the caller's own profile and post tag.
+
 ## 7. Buyers and the marketplace
 
 | Table | Status | What it is for |

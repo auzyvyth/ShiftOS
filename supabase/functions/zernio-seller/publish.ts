@@ -63,7 +63,7 @@ export function slidesFor(car: any, picked: { u: string; i: number }[], design: 
   return { photos, storyPhoto, feed, story };
 }
 
-export type Acc = Record<string, { accountId: string; name: string; state: string; dm?: boolean | null }>;
+export type Acc = Record<string, { accountId: string; name: string; state: string; dm?: boolean | null; stats?: boolean | null }>;
 export type Ctx = {
   tag: string;
   accounts: () => Promise<Acc>;
