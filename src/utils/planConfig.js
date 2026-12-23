@@ -23,7 +23,8 @@ export const PLAN_CONFIG = {
     // s.14); it goes away once sellers really pay RM49.
     listPrice: 49,
     foundingSpots: 10,
-    // Paid once a year (owner, 2026-11-03): about two months free at the founding price.
+    // Paid once a year (owner, 2026-11-03). At the founding price it saves less than one month, so never
+    // call it "months free": the plan cards work the saving out from these numbers (src/utils/plans.js).
     yearlyPrice: 390,
     // Renewal plans (owner, 2026-12-09). Founding: RM35 x 6 = RM210 for 6 months.
     // After the founding spots are gone: 6 months RM264 (RM44/mo), 1 year RM490
