@@ -66,24 +66,15 @@ import { listingSeoCopy, LISTING_SEO_DEFAULT_LANG } from "../src/config/listingS
 import { dealerShareImage } from "../src/utils/dealerShareImage.js";
 import { SOURCE_WORDS, carTitle as storyCar, monthLabel as storyMonth, storyHeadline } from "../src/utils/storyRules.js";
 import { hiddenPriceShort } from "../src/utils/hiddenPrice.js";
+import { isCrawler } from "../src/config/crawlers.js";
 
 export const config = { runtime: "edge" };
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
 
-// MUST recognise every UA that vercel.json rewrites here. If vercel routes an
-// agent to /api/og but this regex misses it, the !isBot branch below 302s the
-// request back to the same path, vercel re-routes it, and it loops forever —
-// which is exactly how Google-InspectionTool (URL Inspection / Request Indexing)
-// and googleother got stuck, making GSC reject indexing during live testing.
-const BOT_AGENTS =
-  /bot|crawler|spider|facebookexternalhit|whatsapp|telegrambot|twitterbot|linkedinbot|slackbot|discordbot|googlebot|google-inspectiontool|inspectiontool|googleother|bingbot|applebot|duckduckbot|perplexitybot|perplexity-user|chatgpt|claudebot|claude-searchbot|claude-user|gptbot|anthropic-ai|cohere-ai|meta-externalagent|meta-externalfetcher|duckassistbot|ia_archiver/i;
-
-function isBot(ua) {
-  return BOT_AGENTS.test(ua);
-}
-
+// The list lives in src/config/crawlers.js, shared with middleware.js: a visitor sent here but not
+// recognised here is sent back to the same page, and round again.
 function esc(s) {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -1420,7 +1411,7 @@ async function render(req) {
   const baseUrl = `https://${host}`;
   const carBase = subdomain ? "/cars/" : "/showroom/";
 
-  if (!isBot(ua)) {
+  if (!isCrawler(ua)) {
     return new Response(null, { status: 302, headers: { Location: `${baseUrl}${pathname}` } });
   }
 
