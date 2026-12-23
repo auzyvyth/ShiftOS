@@ -63,7 +63,7 @@ export async function sellerContext(userId: string, label: string, create: boole
 // Who may use seller posting (step 3): a seller with Pro paid up (public.pro_subscriptions,
 // migration 20261228b, written only by the owner's record_pro_payment), a superadmin, or an id in
 // the ZERNIO_SELLER_PILOT_IDS secret (testing). `accounts` = how many social accounts they may
-// connect: Pro = what they paid for (2 included), others 3. Read with the service role.
+// connect: Pro = what they paid for (3 included), others 3. Read with the service role.
 // Before the migration runs, the table read fails and only superadmins + the pilot list pass.
 export type Access = { allowed: boolean; pro_until: string | null; accounts: number };
 export async function sellerAccess(admin: any, me: { role?: string | null } | null, userId: string): Promise<Access> {
@@ -72,7 +72,7 @@ export async function sellerAccess(admin: any, me: { role?: string | null } | nu
   let proAccounts = 0;
   try {
     const { data, error } = await admin.from("pro_subscriptions").select("paid_until, accounts").eq("user_id", userId).maybeSingle();
-    if (!error && data && new Date(data.paid_until).getTime() > Date.now()) { proUntil = String(data.paid_until); proAccounts = Number(data.accounts) || 2; }
+    if (!error && data && new Date(data.paid_until).getTime() > Date.now()) { proUntil = String(data.paid_until); proAccounts = Number(data.accounts) || 3; }
   } catch { /* migration not applied: no Pro yet */ }
   if (!me) return { allowed: false, pro_until: null, accounts: 0 };
   if (proUntil) return { allowed: true, pro_until: proUntil, accounts: proAccounts };

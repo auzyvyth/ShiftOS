@@ -8447,7 +8447,7 @@
       "post_not_found": "That post was not found, or it is older than 30 days.",
       "not_published": "That post is not live on Facebook, so there is nothing to take down.",
       "zernio_failed": "The posting service said no. Try again in a moment.",
-      "account_limit": "Your plan covers {{limit}} social accounts. Disconnect one, or ask us to add an account (RM20 a month)."
+      "account_limit": "Your plan covers {{limit}} social accounts. Disconnect one to connect another."
     },
     "auto": {
       "title": "Post by itself",
