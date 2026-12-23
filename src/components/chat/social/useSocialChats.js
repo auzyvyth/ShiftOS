@@ -57,7 +57,7 @@ export default function useSocialChats(sellerId) {
     if (!sellerId) return undefined;
     reload();
     const tick = () => { if (document.visibilityState === 'visible') reload(); };
-    const timer = window.setInterval(tick, 60000);
+    const timer = window.setInterval(tick, 10000);
     window.addEventListener('focus', tick);
     return () => { window.clearInterval(timer); window.removeEventListener('focus', tick); };
   }, [sellerId, reload]);
