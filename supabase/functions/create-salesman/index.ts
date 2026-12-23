@@ -3,6 +3,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
+import { esc, senderName } from "../_shared/emailText.ts";
 
 // Origin allowlist lives in ../_shared/cors.ts (MOBILE-4) — one list for every function.
 
@@ -31,9 +32,6 @@ function generatePassword(length = 14): string {
   }
   return chars.join("");
 }
-
-const esc = (v: unknown) =>
-  String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
 // Same allowed values as the profiles CHECK constraints
 // (profiles_seller_type_check, profiles_new_car_brand_check). Checked here so a
@@ -130,7 +128,7 @@ async function sendSetupEmail(
     const html = `<!DOCTYPE html><html><body style="margin:0;padding:24px 0;background:#f4f4f5;font-family:'Helvetica Neue',Arial,sans-serif;">
 <div style="max-width:520px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.08);">
   <div style="background:#111827;padding:28px 32px;color:#fff;">
-    <p style="margin:0 0 4px;font-size:12px;color:#9ca3af;">${brand}</p>
+    <p style="margin:0 0 4px;font-size:12px;color:#9ca3af;">${esc(brand)}</p>
     <h1 style="margin:0;font-size:22px;font-weight:700;">${heading}</h1>
   </div>
   <div style="padding:28px 32px;color:#374151;font-size:14px;line-height:1.6;">
@@ -141,7 +139,7 @@ async function sendSetupEmail(
     <p style="margin:24px 0 0;font-size:12px;color:#9ca3af;">This link works once and expires. If we send you another setup email, only the newest link works. If it no longer works, use &quot;Forgot password&quot; on the sign-in page.</p>
   </div>
   <div style="background:#f9fafb;padding:18px 32px;border-top:1px solid #e5e7eb;text-align:center;">
-    <p style="margin:0;font-size:11px;color:#9ca3af;">Sent by ${brand} via ShiftOS</p>
+    <p style="margin:0;font-size:11px;color:#9ca3af;">Sent by ${esc(brand)} via ShiftOS</p>
   </div>
 </div></body></html>`;
     const resendRes = await fetch("https://api.resend.com/emails", {
@@ -151,9 +149,9 @@ async function sendSetupEmail(
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: `${brand} <${fromEmail}>`,
+        from: `${senderName(brand)} <${fromEmail}>`,
         to: [email],
-        subject: standalone ? "Your XDrive seller page is ready" : `Set up your ${dealershipName} salesman account`,
+        subject: standalone ? "Your XDrive seller page is ready" : `Set up your ${senderName(dealershipName)} salesman account`,
         html,
       }),
     });
@@ -292,6 +290,14 @@ serve(async (req) => {
     }
     // The dealership this caller acts for: the owner IS it; a manager belongs to it.
     const callerDealer = isManagerCaller ? callerProfile.dealer_id : callerProfile.id;
+    // Staff can be added (and setup emails sent) once the dealership is approved and active.
+    if (callerProfile.role !== "superadmin") {
+      const { data: home } = await adminClient.from("profiles")
+        .select("approval_status, is_active").eq("id", callerDealer).maybeSingle();
+      if (home?.approval_status !== "approved" || home?.is_active === false) {
+        return json({ error: "not_approved" }, 403);
+      }
+    }
 
     // ── Parse body ──────────────────────────────────────────────────────────
     const body = await req.json().catch(() => ({}));
@@ -342,7 +348,7 @@ serve(async (req) => {
     // owner can add the seller's cars first and send it from the account
     // record ("Send setup email" -> resend_setup). Default keeps the dealer
     // Team tab's behaviour: email at once.
-    const sendEmail = isManagerCaller || body.send_email !== false;
+    const sendEmail = callerProfile.role !== "superadmin" || body.send_email !== false;
 
     if (!email || !full_name || !plan) {
       return json({ error: "invalid_input" }, 400);
@@ -602,12 +608,12 @@ serve(async (req) => {
         !effectiveDealerId && finalProfile ? setupDetails(finalProfile, setPasswordBaseFor(origin)) : [])
       : false;
 
+    // Only the platform admin ever sees a password: no setup email means no way in, so undo the account.
+    if (!isSuperCaller && !emailSent) {
+      await adminClient.auth.admin.deleteUser(newUserId);
+      return json({ error: "email_failed", message: "The setup email could not be sent. Nothing was created." }, 502);
+    }
     if (isManagerCaller) {
-      // A manager never sees a password: no setup email means no way in, so undo the account.
-      if (!emailSent) {
-        await adminClient.auth.admin.deleteUser(newUserId);
-        return json({ error: "email_failed", message: "The setup email could not be sent. Nothing was created." }, 502);
-      }
       // The owner hears about every account a manager makes (the row is also the push).
       await adminClient.from("dealer_notifications").insert({
         dealer_id: effectiveDealerId,
@@ -622,7 +628,7 @@ serve(async (req) => {
     return json({
       success: true,
       user_id: newUserId,
-      temp_password: isManagerCaller ? undefined : tempPassword,
+      temp_password: isSuperCaller ? tempPassword : undefined,
       email_sent: emailSent,
       took_over: tookOver,
       profile: finalProfile,
