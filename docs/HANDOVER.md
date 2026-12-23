@@ -112,6 +112,7 @@ connect their own social accounts before the Pro plan exists; SELLER-SOCIAL), `Z
 own Zernio profile; when empty, every profile with no externalId counts as Drevo's own), `ZERNIO_WEBHOOK_SECRET` (the signing
 secret of the Zernio webhook endpoint for `zernio-webhook`, which is deployed with `--no-verify-jwt` because Zernio sends no login). Pro goes on sale by flipping
 `PLAN_CONFIG.salesman_full.proOpen` to true, only after `zernio-seller`, migrations `20261228a`/`20261228b` and the webhook are live.
+Pro's price and included accounts are `proPrice` / `proAccountsIncluded` in the same place; the console's "Log Pro payment" row reads both.
 
 **Supabase Vault (secrets the database itself uses to call edge functions):** `cron_edge_key`,
 `push_shared_secret`, `telegram_webhook_secret`, `ic_hmac_key`. Some must equal an edge secret of the same

@@ -39,14 +39,13 @@ export const PLAN_CONFIG = {
     doneForYouCars: 10,
     // Pro = the plan above Premium for recon and used sellers (IDEA-34, SELLER-SOCIAL, docs/PRO.md):
     // Premium + posting to the seller's own Facebook / Instagram / TikTok + per-car platform views.
-    // Proposed 2026-12-22 (owner to confirm before /plans goes live): founding RM99/month for the first
-    // 20 Pro sellers, then RM149; 2 social accounts included (Zernio bills per connected account),
-    // RM20/month for each extra one. Paid by WhatsApp and logged by the owner (record_pro_payment).
-    proPrice: 99,
-    proListPrice: 149,
-    proFoundingSpots: 20,
-    proAccountsIncluded: 2,
-    proExtraAccount: 20,
+    // ONE fixed price a month, no founding step (owner, 2026-12-23). 3 social accounts included:
+    // Facebook Page, Instagram and TikTok, which is every network a seller can connect today
+    // (PLATFORMS in supabase/functions/zernio-seller/publish.ts), so there is no paid extra account.
+    // Zernio bills Drevo per connected account. Paid by WhatsApp and logged by the owner
+    // (record_pro_payment).
+    proPrice: 129,
+    proAccountsIncluded: 3,
     // false = /plans shows Pro as "Coming soon" with a WhatsApp interest button (CPA 1999 s.10: never
     // sell it before it works). Flip to true once zernio-seller, its migrations and the webhook are live.
     proOpen: false,
