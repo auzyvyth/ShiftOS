@@ -56,7 +56,7 @@ const PER_PAGE = 50;
 // two on a phone, one row of four on a desktop.
 const HOME_ROW_CARS = 4;
 // The hero's car: a see-through cut-out on the drawn studio gradient (home.css).
-const HERO_CAR = '/new-cars/jaecoo/omoda-c9.webp';
+const HERO_CAR = '/home/seal-hero.webp';
 // The home rows are used + recon stock only. New-car advisor cards have their
 // own way in (the New tab -> /new-cars/:brand/:model): left in, they filled every
 // "All cars" slot (the newest 14 live listings were all model cards, 2026-10-22).
