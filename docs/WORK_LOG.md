@@ -9,6 +9,7 @@ released to drevo.my through a PR into `main`. A line marked *(not in git)* was 
 the chat notes and not checked against code.
 
 ## 23 Dec 2026
+- Facebook / Instagram chat made instant (CHAT-INSTANT, owner reported a delay): a sent message shows at once, a buyer's message appears within seconds, and the photo button, which did nothing in these chats, is gone. Screen code only: no database change, no function deploy. Checked on sample data.
 - Third group of the same check (REPO-CHECK), server messages. Code only: **no edge function deployed yet**, so nothing changes on staging or drevo.my until the owner says yes.
   - `appointment-reminder`: viewing times in Malaysia's time (they showed 8 hours early). `telegram-enquiry-notify` and `telegram-notify`: names and messages go out as plain text, so a `_` or `*` no longer stops the alert; the WhatsApp link no longer repeats the 60.
   - `zernio-seller` (sweep): a sold car's post is looked for in all recent posts, not only the newest 20.
