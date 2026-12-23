@@ -8758,6 +8758,11 @@
     "errProfile": "You're signed in, but we couldn't load your account. Please try again.",
     "errProfileNew": "Your account was created, but we couldn't finish setting it up. Please sign in again."
   },
+  "oneTap": {
+    "accountHint": "Your account is in the top-right menu.",
+    "setupFail": "You're signed in, but we couldn't finish setting up your account.",
+    "setupFailHint": "Open My Account from the top-right menu to try again."
+  },
   "signInSheet": {
     "chatTitle": "Sign in to contact the seller",
     "chatSub": "You stay on this page.",

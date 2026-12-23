@@ -5,6 +5,7 @@ import { Route, Routes, BrowserRouter as Router, useLocation, Navigate } from "r
 import { Toaster } from "sonner";
 import { useTranslation } from "react-i18next";
 import SignInSheetHost from "./components/auth/SignInSheetHost";
+import GoogleOneTapSlot from "./components/GoogleOneTapSlot";
 import SocialConsentHost from "./components/social/SocialConsentHost";
 import UsageConsentHost from "./components/usage/UsageConsentHost";
 import SurveyHost from "./components/survey/SurveyHost";
@@ -147,6 +148,15 @@ function CompareBarGate() {
   return show ? <Suspense fallback={null}><CompareBar /></Suspense> : null;
 }
 
+// Google One Tap: the pages a buyer browses (home, car list, car page). One mount
+// for all of them, so moving between cars keeps the same pop-up and leaving closes
+// it. GoogleOneTap itself skips signed-in people, dealer storefronts and in-app browsers.
+const ONE_TAP_PATHS = /^\/(?:(?:showroom|cars)(?:\/[^/]+)?\/?)?$/;
+function OneTapGate() {
+  const { pathname } = useLocation();
+  return ONE_TAP_PATHS.test(pathname) ? <GoogleOneTapSlot /> : null;
+}
+
 // The car assistant (ASK-2): marketplace home and /showroom only, never a dealer storefront.
 const AskBot = lazy(() => import("./components/askbot/AskBot"));
 function AskBotGate() {
@@ -207,6 +217,7 @@ function App() {
       />
       {/* In-page sign-in for chat / save (lib/buyerAuth.js requestBuyerSignIn) */}
       <SignInSheetHost />
+      <OneTapGate />
       {/* One question after a seller submits a car: may Drevo feature it on its own pages? (SOCIAL-1) */}
       <SocialConsentHost />
       {/* One question to a seller: may Drevo count which features you use? (USAGE-1) */}

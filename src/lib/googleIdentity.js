@@ -56,6 +56,28 @@ export function loadGsi() {
   });
 }
 
+// One Tap is Google's own pop-up. Closing it from our code (the visitor left the
+// buying pages, or the sign-in sheet took over) also reports it as "dismissed",
+// which must not count as the visitor's no and pause it for a day.
+let oneTapClosedByUs = false;
+
+export function promptOneTap(onVisitorDismiss) {
+  oneTapClosedByUs = false;
+  window.google.accounts.id.prompt((notification) => {
+    if (oneTapClosedByUs) return;
+    // Under FedCM several of these moment-inspection methods are deprecated
+    // and can throw: dismissal tracking must never break the prompt.
+    try {
+      if (notification.isSkippedMoment?.() || notification.isDismissedMoment?.()) onVisitorDismiss();
+    } catch { /* moment inspection unsupported */ }
+  });
+}
+
+export function closeOneTap() {
+  oneTapClosedByUs = true;
+  try { window.google?.accounts?.id?.cancel(); } catch { /* nothing to close */ }
+}
+
 // Google validates a *hashed* nonce; signInWithIdToken needs the raw one.
 export async function makeNonce() {
   const raw = `${crypto.randomUUID()}${crypto.randomUUID()}`;
