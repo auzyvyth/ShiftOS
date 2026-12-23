@@ -42,10 +42,10 @@ export default function PushToggle({ userId, theme = 'dark', style, client = sup
     title: PD.text, body: PD.textSec, muted: PD.textMuted,
   } : {
     cardBg: light ? '#ffffff' : 'rgba(255,255,255,0.03)',
-    border: light ? '#e5e7eb' : 'rgba(255,255,255,0.08)',
-    title: light ? '#111827' : '#f1f5f9',
-    body: light ? '#6b7280' : '#94a3b8',
-    muted: light ? '#9ca3af' : '#64748b',
+    border: light ? 'var(--sp-soft,#e5e7eb)' : 'rgba(255,255,255,0.08)',
+    title: light ? '#111827' : 'var(--sp-text,#f1f5f9)',
+    body: light ? 'var(--sp-muted,#6b7280)' : 'var(--sp-sec,#94a3b8)',
+    muted: light ? 'var(--sp-sec,#9ca3af)' : 'var(--sp-muted,#64748b)',
   };
 
   const blocked = !supported

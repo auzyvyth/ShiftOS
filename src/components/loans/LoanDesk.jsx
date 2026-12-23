@@ -23,8 +23,8 @@ const C = {
   accent: PD.accent, onAccent: PD.onAccent,
   danger: "#dc2626", dangerText: PD.accentText,
   success: "#6ee7b7", successText: PD.up,
-  info: "#a3a9b5", infoText: PD.text, infoTextHi: PD.text,
-  warn: "#a3a9b5", warnText: PD.textSec,
+  info: "var(--sp-sec,#a3a9b5)", infoText: PD.text, infoTextHi: PD.text,
+  warn: "var(--sp-sec,#a3a9b5)", warnText: PD.textSec,
 };
 
 /*

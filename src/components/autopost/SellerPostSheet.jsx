@@ -98,7 +98,7 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
     const items = chosen.map((n) => (n.platform === 'tiktok'
       ? { platform: 'tiktok', text: texts.tiktok, title: ttTitle, privacy: tt.privacy, allow_comment: tt.comment === true, consent: tt.consent }
       : { platform: n.platform, text: feedOn(n.platform) ? texts[n.platform] : '', formats: [feedOn(n.platform) && 'feed', storyOn(n.platform) && 'story'].filter(Boolean) }));
-    const { data, err } = await callSeller({ action: 'publish', listing_id: car.id, items });
+    const { data, err } = await callSeller({ action: 'publish', listing_id: car.id, items, lang });
     if (err) { setError(explainSeller(t, err)); setPhase('edit'); return; }
     tries.current = 0;
     setResult({ post_id: data.post_id, platforms: data.platforms || [] });
@@ -198,7 +198,7 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
             return (
               <div key={pf} style={{ padding: '12px 0', borderTop: `1px solid ${P.line}` }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer' }}>
-                  <input type="checkbox" checked={on} disabled={phase !== 'edit'} onChange={(e) => setPicked((x) => ({ ...x, [pf]: e.target.checked }))} style={{ width: 18, height: 18, accentColor: '#dc2626' }} />
+                  <input type="checkbox" checked={on} disabled={phase !== 'edit'} onChange={(e) => setPicked((x) => ({ ...x, [pf]: e.target.checked }))} style={{ width: 18, height: 18, accentColor: 'var(--sp-accent,#dc2626)' }} />
                   <span style={{ fontSize: 14, fontWeight: 600 }}>{t(`sellerSocial.net.${pf}`)}</span>
                   <span style={{ fontSize: 12, color: P.textMuted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.name}</span>
                 </label>
@@ -247,7 +247,7 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
                           </>
                         )}
                         <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, fontSize: 12.5, lineHeight: 1.5, color: P.text, cursor: 'pointer' }}>
-                          <input type="checkbox" checked={tt.consent} disabled={phase !== 'edit'} onChange={(e) => setTt((x) => ({ ...x, consent: e.target.checked }))} style={{ width: 18, height: 18, marginTop: 1, flexShrink: 0, accentColor: '#dc2626' }} />
+                          <input type="checkbox" checked={tt.consent} disabled={phase !== 'edit'} onChange={(e) => setTt((x) => ({ ...x, consent: e.target.checked }))} style={{ width: 18, height: 18, marginTop: 1, flexShrink: 0, accentColor: 'var(--sp-accent,#dc2626)' }} />
                           <span>{t('sellerSocial.sheet.ttConsent', { name: ttOpts.nickname ? `@${String(ttOpts.nickname).replace(/^@/, '')}` : 'TikTok' })}</span>
                         </label>
                       </div>

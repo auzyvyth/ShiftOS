@@ -93,6 +93,7 @@ import PushToggle from "../components/PushToggle";
 import PushPromptStrip from "../components/chat/PushPromptStrip";
 import { getPlanConfig, nextDealerPlan } from "../utils/planConfig";
 import { color, border, radius, font } from "../theme/tokens";
+import "../theme/drawerAnim.css";
 import { getListingGaps } from "../utils/listingCompleteness";
 import { useDealerSnapshot } from '../hooks/useDealerSnapshot';
 import AiManagerCard from './dashboard/AiManagerCard';
@@ -1506,7 +1507,7 @@ export default function DashboardPage() {
     >
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-20 lg:hidden"
+          className="dr-backdrop fixed inset-0 z-20 lg:hidden"
           style={{ background: 'rgba(0,0,0,0.72)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)' }}
           onClick={() => startTransition(() => setSidebarOpen(false))}
         />
@@ -1514,7 +1515,7 @@ export default function DashboardPage() {
 
       {/* ── Sidebar ── */}
       <aside
-        className={`fixed top-0 left-0 h-dvh overflow-hidden z-30 flex flex-col w-full lg:w-60 transition-transform duration-300 ease-in-out lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
+        className={`dr-aside fixed top-0 left-0 h-dvh overflow-hidden z-30 flex flex-col w-full lg:w-60 transition-transform duration-300 ease-in-out lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
         style={{ background: '#FFFFFF', borderRight: '1px solid #EAECF0' }}
       >
         <div className="flex-shrink-0 px-4 py-4 flex items-center gap-3" style={{ borderBottom: '1px solid rgba(17,24,39,0.06)' }}>
@@ -1548,7 +1549,7 @@ export default function DashboardPage() {
           </button>
         </div>
 
-        <nav className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain p-2 sm:p-3 mt-1" style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+        <nav className={`flex-1 min-h-0 overflow-y-auto overscroll-y-contain p-2 sm:p-3 mt-1 ${sidebarOpen ? "dr-items" : ""}`} style={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
           {NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => tabAllowed(i.id, i.sub)) })).filter((g) => g.items.length).map((group) => {
             if (group.direct) {
               return (

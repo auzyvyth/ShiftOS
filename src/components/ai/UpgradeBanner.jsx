@@ -22,10 +22,10 @@ export default function UpgradeBanner({ feature = "This feature" }) {
           {t("aiUpgrade.premiumFeatureRm35Mo")}
         </span>
       </div>
-      <p style={{ margin: 0, fontSize: 12, color: "#6b7280", lineHeight: 1.5 }}>
+      <p style={{ margin: 0, fontSize: 12, color: "var(--sp-muted,#6b7280)", lineHeight: 1.5 }}>
         {feature} {t("aiUpgrade.isLockedUpgradeToUnlock")}
         <br />
-        <span style={{ color: "#4b5563" }}>
+        <span style={{ color: "var(--sp-dim,#4b5563)" }}>
           {t("aiUpgrade.orGetItFreeAsk")}
         </span>
       </p>
@@ -35,7 +35,7 @@ export default function UpgradeBanner({ feature = "This feature" }) {
           display: "inline-flex",
           alignItems: "center",
           gap: 6,
-          background: "#dc2626",
+          background: "var(--sp-accent,#dc2626)",
           border: "none",
           borderRadius: 8,
           color: "#fff",

@@ -11,6 +11,8 @@
  * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
  */
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, Suspense } from "react";
+// Every tab and sheet loads through lazyRetry: a failed code download is retried before the error screen (2026-12-16).
+import { lazyRetry } from "../utils/lazyRetry";
 import { useVariantNames } from "../hooks/useVariantNames";
 import LocationGate, { needsLocation } from "../components/onboarding/LocationGate";
 import { colourSwatch, PRICE_ZONES, zoneForState } from "../utils/newCars";
@@ -80,17 +82,20 @@ import { COVER_FOCUS_DEFAULT, coverFocusY, coverObjectPosition, withCoverFocus }
 import VerifyIdentity from "../components/kyc/VerifyIdentity";
 // Raised red keys, shared with Lite (owner, 2026-11-01: every red button in Premium).
 import "./salesmanLite/keys.css";
+import "../theme/proSkin.css";
+import "../theme/drawerAnim.css";
+import ProSidebar from "../components/pro/ProSidebar";
 import { buildListingFacts } from "../utils/listingCopy";
 import { copyListingCaption } from "../utils/copyListingCaption";
 import { SITE_URL, loginUrl } from "../config/site";
 // The add/edit form (with photo drag-and-drop and the chassis decoder) loads
 // when it opens, not with the dashboard.
-const CarForm = React.lazy(() => import("../components/CarForm"));
+const CarForm = lazyRetry(() => import("../components/CarForm"));
 // SELLER-SOCIAL step 1: the seller's own Facebook Page / Instagram / TikTok (Settings > Media sosial).
 // Shown only when the zernio-seller edge function allows this login (useSellerSocial).
-const SellerSocialSettings = React.lazy(() => import("../components/autopost/SellerSocialSettings"));
+const SellerSocialSettings = lazyRetry(() => import("../components/autopost/SellerSocialSettings"));
 // SELLER-SOCIAL step 3 (Pro): which platform brought each car's views, in the car pop-up.
-const CarPlatformViews = React.lazy(() => import("../components/pro/CarPlatformViews"));
+const CarPlatformViews = lazyRetry(() => import("../components/pro/CarPlatformViews"));
 import { useSellerSocial } from "../components/autopost/sellerZernioApi";
 import DealerPendingApproval from "../components/DealerPendingApproval";
 import AvailabilityEditor from "../components/AvailabilityEditor";
@@ -99,26 +104,28 @@ import BookingWeekCalendar from "../components/bookings/BookingWeekCalendar";
 // the initial SalesmanPremium chunk. See src/pages/salesmanPremium/ for the
 // tab-by-tab split (Dashboard/Listings/Analytics so far).
 const loadPostSaleBoard = () => import("../components/postsale/PostSaleBoard");
-const PostSaleBoard = React.lazy(loadPostSaleBoard);
+const PostSaleBoard = lazyRetry(loadPostSaleBoard);
 const loadDashboardTab = () => import("./salesmanPremium/DashboardTab");
-const DashboardTab = React.lazy(loadDashboardTab);
+const DashboardTab = lazyRetry(loadDashboardTab);
+// PRO-DASH: the Seller Pro dashboard, loaded only for a login that may use Pro.
+const ProDashboardTab = lazyRetry(() => import("./salesmanPremium/ProDashboardTab"));
 const LISTING_SELECT = "id, slug, year, brand, model, variant, selling_price, original_price, base_price, purchase_price, status, images, colour, mileage, transmission, fuel_type, body_type, features, options, specs, city, state, condition, engine_cc, horsepower, cylinders, doors, seats, fuel_consumption, created_at, included_services, included_services_cost, recon_cost, sold_at, commission_amount, rejection_reason, is_recon, auction_grade, interior_grade, import_country, auction_house, local_reg_date, chassis_status, damage_map, video_url, car_documents, registration_date, plate_number, vin_number, previous_owners, road_tax_expiry, loan_eligible, payment_type, warranty_months, deposit_amount, new_car_model_id, new_car_unit";
 const loadListingsTab = () => import("./salesmanPremium/ListingsTab");
-const ListingsTab = React.lazy(loadListingsTab);
+const ListingsTab = lazyRetry(loadListingsTab);
 // Shared with SalesmanLite — see src/components/CarDetailPopup.jsx.
-const CarDetailPopup = React.lazy(() => import("../components/CarDetailPopup"));
+const CarDetailPopup = lazyRetry(() => import("../components/CarDetailPopup"));
 const loadAnalyticsTab = () => import("./salesmanPremium/AnalyticsTab");
 // QUOTE-1: the Quote tab (monthly payment link for one buyer), hidden until DB_QUOTES.
-const QuoteTab = React.lazy(() => import("./salesmanPremium/QuoteTab"));
-const AnalyticsTab = React.lazy(loadAnalyticsTab);
-const SellerFeedbackTab = React.lazy(() => import("../components/feedback/SellerFeedbackTab"));
-const BrokerStock = React.lazy(() => import("../components/brokers/BrokerStock"));
+const QuoteTab = lazyRetry(() => import("./salesmanPremium/QuoteTab"));
+const AnalyticsTab = lazyRetry(loadAnalyticsTab);
+const SellerFeedbackTab = lazyRetry(() => import("../components/feedback/SellerFeedbackTab"));
+const BrokerStock = lazyRetry(() => import("../components/brokers/BrokerStock"));
 // BROKER-2: the same "Register a buyer" pop-up, opened from a lead's "Link a car" picker.
-const BrokerRegisterSheet = React.lazy(() => import("../components/brokers/BrokerStock").then((m) => ({ default: m.RegisterSheet })));
+const BrokerRegisterSheet = lazyRetry(() => import("../components/brokers/BrokerStock").then((m) => ({ default: m.RegisterSheet })));
 // LINKED-PREMIUM dealer connections (only rendered for a salesman under a dealer)
-const DealerInventory = React.lazy(() => import("../components/linked/DealerInventory"));
-const IncomingLeads = React.lazy(() => import("../components/linked/IncomingLeads"));
-const TeamBoard = React.lazy(() => import("../components/linked/TeamBoard"));
+const DealerInventory = lazyRetry(() => import("../components/linked/DealerInventory"));
+const IncomingLeads = lazyRetry(() => import("../components/linked/IncomingLeads"));
+const TeamBoard = lazyRetry(() => import("../components/linked/TeamBoard"));
 import {
  LogOut,
  Copy,
@@ -194,7 +201,7 @@ import {
 import { liveChannel } from "../lib/liveChannel";
 import { callClaude } from "../lib/callClaude";
 const loadOutreachHub = () => import("../components/crm/OutreachHub");
-const OutreachHub = React.lazy(loadOutreachHub);
+const OutreachHub = lazyRetry(loadOutreachHub);
 import ThisWeek from "../components/crm/ThisWeek";
 import LeadNextStep from "../components/crm/LeadNextStep";
 import { viewingFor, fmtDay, fmtDayYear, fmtTime } from "../utils/leadDates";
@@ -210,14 +217,14 @@ import SoldCustomers, { ComingUp } from "./salesmanPremium/SoldCustomers";
 import { useServicePackages } from "../hooks/useServicePackages";
 import { useNudges } from "../hooks/useNudges";
 const loadSellerInbox = () => import("../components/chat/SellerInbox");
-const SellerInbox = React.lazy(loadSellerInbox);
-const ChatSheet = React.lazy(() => import("../components/chat/ChatSheet"));
+const SellerInbox = lazyRetry(loadSellerInbox);
+const ChatSheet = lazyRetry(() => import("../components/chat/ChatSheet"));
 // DrevoOS Studio (TikTok poster editor), opened from a car card's ··· menu.
-const TikTokStudioV3 = React.lazy(() => import("../components/TikTokStudioV3"));
-const LoanPosterSheet = React.lazy(() => import("../components/poster/LoanPosterSheet"));
-const OfferWizard = React.lazy(() => import("../components/offers/OfferWizard")); // BRAND-DEALS-WIZARD: walks a new-car advisor through an offer per model, every visit until done
-const AssistantFeed = React.lazy(() => import("../components/assistant/AssistantFeed"));
-const MotionPosterSheet = React.lazy(() => import("../components/poster/MotionPosterSheet"));
+const TikTokStudioV3 = lazyRetry(() => import("../components/TikTokStudioV3"));
+const LoanPosterSheet = lazyRetry(() => import("../components/poster/LoanPosterSheet"));
+const OfferWizard = lazyRetry(() => import("../components/offers/OfferWizard")); // BRAND-DEALS-WIZARD: walks a new-car advisor through an offer per model, every visit until done
+const AssistantFeed = lazyRetry(() => import("../components/assistant/AssistantFeed"));
+const MotionPosterSheet = lazyRetry(() => import("../components/poster/MotionPosterSheet"));
 import { useChatThreads } from "../hooks/useChat";
 import UpgradeBanner from "../components/ai/UpgradeBanner";
 import AiLoadingState from "../components/ai/AiLoadingState";
@@ -226,12 +233,12 @@ import PushToggle from "../components/PushToggle";
 import { AI_FEATURES_ENABLED } from "../utils/aiFeatureFlag";
 import { markStarterTask } from "../utils/starterTasks";
 import { starterTasksAllDone, hasBioLinkVisit } from "../components/onboarding/StarterTasks";
-const ServicesAddonsTab = React.lazy(() => import("../components/salesman/ServicesAddonsTab"));
+const ServicesAddonsTab = lazyRetry(() => import("../components/salesman/ServicesAddonsTab"));
 import { applicationForCheck } from "../components/loans/checkApplication";
 const loadLoanDesk = () => import("../components/loans/LoanDesk");
-const LoanDesk = React.lazy(loadLoanDesk);
+const LoanDesk = lazyRetry(loadLoanDesk);
 const loadLoanCheck = () => import("../components/loans/LoanCheck");
-const LoanCheck = React.lazy(loadLoanCheck);
+const LoanCheck = lazyRetry(loadLoanCheck);
 import { loanCheckCopy } from "../components/loans/loanCheckCopy";
 import { LoanCardBlock, LoanLinkPanel } from "../components/loans/LoanLinkBlocks";
 import { loanLinkState, loanUrgencyRank, matchesLoanFilter, LOAN_FILTERS } from "../utils/loanLinkState";
@@ -287,6 +294,8 @@ import ProfileLoadError from "../components/ProfileLoadError";
 import AppLoader from "../components/AppLoader";
 import { isAuthRejected, recoverRejectedSession } from "../utils/sessionRecovery";
 import LeadFindMePin from "../components/chat/LeadFindMePin";
+import NetworkLogo from "../components/chat/social/NetworkLogo";
+import { useHasSocialChat } from "../components/chat/social/useSocialChats";
 
 // Cache namespace for this panel (keys look like `sp_leads_<uid>`).
 const PANEL_CACHE_KEY = "sp";
@@ -295,7 +304,7 @@ const PANEL_CACHE_KEY = "sp";
 // state visually consistent instead of each Suspense boundary inventing its own.
 const TabLoadingFallback = () => {
  const { t } = useTranslation();
- return <div style={{ padding: 40, textAlign: "center", color: "#6b7280", fontSize: 13 }}>{t("salesmanPremium.common.loading")}</div>;
+ return <div style={{ padding: 40, textAlign: "center", color: "var(--sp-muted,#6b7280)", fontSize: 13 }}>{t("salesmanPremium.common.loading")}</div>;
 };
 
 function useWindowSize() {
@@ -453,6 +462,22 @@ export default function SalesmanPremium() {
  const isLinked = !!profile?.dealer_id; // the gate only lets a linked salesman in when opted in
  // SELLER-SOCIAL: { allowed, accounts[] } from zernio-seller; null while loading. Linked salesmen never ask.
  const [socialAccess, reloadSocial] = useSellerSocial(!!profile?.id && !isLinked);
+ // PRO-DASH: which dashboard to draw. The last answer is kept on the device so a Pro
+ // seller does not see the Premium one flash by while `zernio-seller` is still replying.
+ const proKey = profile?.id ? `sp_pro:${profile.id}` : null;
+ const proKnown = socialAccess && !socialAccess.failed;
+ useEffect(() => {
+ if (proKey && proKnown) { try { localStorage.setItem(proKey, socialAccess.allowed ? "1" : "0"); } catch { /* private mode */ } }
+ }, [proKey, proKnown, socialAccess]);
+ let proCached = false;
+ try { proCached = !!proKey && localStorage.getItem(proKey) === "1"; } catch { /* private mode */ }
+ const proDash = !isLinked && (proKnown ? !!socialAccess.allowed : proCached);
+ // Seller Pro's warm colours on every tab (theme/proSkin.css).
+ useEffect(() => {
+   if (!proDash) return undefined;
+   document.documentElement.classList.add("sp-pro");
+   return () => document.documentElement.classList.remove("sp-pro");
+ }, [proDash]);
  const [incomingCount, setIncomingCount] = useState(0);
  // The dealer decides whether a linked salesman sees commission (view_commission),
  // as in the old dealer panel. A solo seller always does.
@@ -658,6 +683,7 @@ export default function SalesmanPremium() {
  const [waModalLead, setWaModalLead] = useState(null);
  const [waModalMsg, setWaModalMessage] = useState("");
  const [drawerLeadId, setDrawerLeadId] = useState(null);
+ const drawerHasSocial = useHasSocialChat(drawerLeadId); // OMNICHAT
  useLeadParam(setDrawerLeadId); // WA-LINK-1: ?lead= from the Drevo link in WhatsApp
  usePosterParam(myListings, setPosterCar); // IDEA-62: ?poster= from the Live report
  // Deal add-ons — attach a product from the salesman's own catalogue
@@ -2631,6 +2657,8 @@ export default function SalesmanPremium() {
  switchTab("leads");
  break;
  // LOANCHECK-1 v2: ref_id is the lead. Open its panel, where the result is.
+ // SOCIAL-INBOX: a comment or DM with a buying word, same panel.
+ case "social_lead":
  case "loan_check_done":
  switchTab("leads");
  setDrawerLeadId(n.ref_id);
@@ -3512,22 +3540,22 @@ export default function SalesmanPremium() {
  aria-label={assistantCopyFor(i18n.language).open}
  style={{
  position: "relative", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)",
- borderRadius: 8, color: "#64748b", padding: "8px 10px", cursor: "pointer", display: "flex", alignItems: "center", marginRight: 6,
+ borderRadius: 8, color: "var(--sp-muted,#64748b)", padding: "8px 10px", cursor: "pointer", display: "flex", alignItems: "center", marginRight: 6,
  // The intro's ring is drawn ON the button (outline), not as a layer over the page, so the red count
  // badge (a child) stays in front of it instead of being painted over (owner, 2026-11-29).
  ...(tourMode === "assistant" && tourStep !== null && !tourHidden
- ? { outline: "2px solid #3b82f6", outlineOffset: 2, boxShadow: "0 0 0 6px rgba(59,130,246,0.18), 0 0 16px rgba(59,130,246,0.25)" }
+ ? { outline: "2px solid var(--sp-accent,#3b82f6)", outlineOffset: 2, boxShadow: "0 0 0 6px rgba(var(--sp-accent-rgb,59,130,246),0.18), 0 0 16px rgba(var(--sp-accent-rgb,59,130,246),0.25)" }
  : null),
  }}
  >
  <MessageSquareText size={15} />
  {assistantCards?.badge > 0 && (
- <span style={{ position: "absolute", top: -5, right: -5, minWidth: 16, height: 16, borderRadius: 8, background: "#dc2626", color: "#fff", fontSize: 10.5, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 4px" }}>
+ <span style={{ position: "absolute", top: -5, right: -5, minWidth: 16, height: 16, borderRadius: 8, background: "var(--sp-accent,#dc2626)", color: "#fff", fontSize: 10.5, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 4px" }}>
  {assistantCards.badge > 9 ? "9+" : assistantCards.badge}
  </span>
  )}
  {hasQuietDot(assistantCards) && (
- <span aria-hidden style={{ position: "absolute", top: -3, right: -3, width: 9, height: 9, borderRadius: 9, background: "#dc2626", boxShadow: "0 0 0 2px #08090c" }} />
+ <span aria-hidden style={{ position: "absolute", top: -3, right: -3, width: 9, height: 9, borderRadius: 9, background: "var(--sp-accent,#dc2626)", boxShadow: "0 0 0 2px var(--sp-canvas,#08090c)" }} />
  )}
  </button>
  );
@@ -3541,9 +3569,9 @@ export default function SalesmanPremium() {
  display: "flex", alignItems: "center", gap: 12,
  width: "100%", minHeight: mobile ? 44 : 40, padding: "0 12px",
  borderRadius: 12, cursor: "pointer", textAlign: "left", fontFamily: "inherit",
- background: active ? "rgba(37,99,235,0.15)" : "transparent",
- border: active ? "0.5px solid rgba(37,99,235,0.25)" : "0.5px solid transparent",
- color: active ? "#93c5fd" : mobile ? "#9ca3af" : "#6b7280",
+ background: active ? "rgba(var(--sp-accent-rgb,37,99,235),0.15)" : "transparent",
+ border: active ? "0.5px solid rgba(var(--sp-accent-rgb,37,99,235),0.25)" : "0.5px solid transparent",
+ color: active ? "var(--sp-accent-text,#93c5fd)" : mobile ? "var(--sp-sec,#9ca3af)" : "var(--sp-muted,#6b7280)",
  fontSize: mobile ? 14.5 : 13.5, fontWeight: active ? 600 : 500,
  boxSizing: "border-box",
  });
@@ -3551,10 +3579,10 @@ export default function SalesmanPremium() {
  display: "inline-flex", alignItems: "center", justifyContent: "center",
  minWidth: 20, height: 20, padding: "0 6px", boxSizing: "border-box",
  fontSize: 10.5, fontWeight: 600, fontVariantNumeric: "tabular-nums",
- background: "rgba(37,99,235,0.2)", border: "1px solid rgba(37,99,235,0.3)",
- color: "#93c5fd", borderRadius: 99,
+ background: "rgba(var(--sp-accent-rgb,37,99,235),0.2)", border: "1px solid rgba(var(--sp-accent-rgb,37,99,235),0.3)",
+ color: "var(--sp-accent-text,#93c5fd)", borderRadius: 99,
  };
- const navSection = { fontSize: 10, color: "#374151", textTransform: "uppercase", letterSpacing: "0.12em", fontWeight: 600, margin: 0 };
+ const navSection = { fontSize: 10, color: "var(--sp-faint,#374151)", textTransform: "uppercase", letterSpacing: "0.12em", fontWeight: 600, margin: 0 };
 
  const TABS_DESKTOP = [
  {
@@ -3675,21 +3703,36 @@ export default function SalesmanPremium() {
  // or the drawer covers the tour instead of the tour showing the drawer.
  const renderMobileNav = () =>
  mobileNavOpen && createPortal(
+ proDash ? (
+   // Seller Pro: the reference's narrow menu (components/pro/ProSidebar.jsx).
+   <div className="dr-backdrop" onClick={() => { if (tourStep === null) setMobileNavOpen(false); }}
+     style={{ position: "fixed", inset: 0, zIndex: 999, background: "rgba(0,0,0,0.55)" }}>
+     <nav data-tour-drawer className="dr-panel" onClick={(e) => e.stopPropagation()}
+       style={{ position: "fixed", top: 0, left: 0, bottom: 0, zIndex: 1000, width: 108, padding: 8, boxSizing: "border-box", overflowY: "auto", paddingBottom: tourStep !== null ? TOUR_BAR_H + 24 : 8 }}>
+       <ProSidebar drawer items={TABS_DESKTOP} activeTab={activeTab}
+         onSelect={(tab) => { switchTab(tab); setMobileNavOpen(false); }}
+         onLogout={() => { setMobileNavOpen(false); setLogoutConfirmOpen(true); }}
+         logoutLabel={t("salesmanPremium.nav.logout")} />
+     </nav>
+   </div>
+ ) :
  <div
  // While the tour is driving it (tourStep !== null), it owns open/close —
  // an accidental tap on the backdrop shouldn't close the drawer out from
  // under the ring the tour is currently pointing into it.
+ className="dr-backdrop"
  onClick={() => { if (tourStep === null) setMobileNavOpen(false); }}
  style={{ position: "fixed", inset: 0, zIndex: 999, background: "rgba(0,0,0,0.55)" }}
  >
  <nav
  data-tour-drawer
+ className="dr-panel"
  onClick={(e) => e.stopPropagation()}
  style={{
  position: "fixed", top: 0, left: 0, bottom: 0, zIndex: 1000,
  paddingBottom: tourStep !== null ? TOUR_BAR_H + 24 : 0,
  width: "min(80vw, 288px)",
- background: "#080a12",
+ background: "var(--sp-canvas,#080a12)",
  borderRight: "1px solid rgba(255,255,255,0.07)",
  display: "flex",
  flexDirection: "column",
@@ -3700,15 +3743,15 @@ export default function SalesmanPremium() {
  <div style={{ padding: "20px 16px 18px 24px", borderBottom: "1px solid rgba(255,255,255,0.06)", display: "flex", alignItems: "center", gap: 8 }}>
  <div style={{ flex: 1, minWidth: 0 }}>
  <img src="/drevo-logo-white.png" alt="Drevo" width="688" height="120" style={{ height: 16, width: "auto", display: "block" }} />
- <p style={{ fontSize: 10, color: "#4b5563", marginTop: 4, marginBottom: 0 }}>· {isPremium ? t("salesmanPremium.nav.premiumPanel") : t("salesmanPremium.nav.litePanel")}</p>
+ <p style={{ fontSize: 10, color: "var(--sp-dim,#4b5563)", marginTop: 4, marginBottom: 0 }}>· {isPremium ? t("salesmanPremium.nav.premiumPanel") : t("salesmanPremium.nav.litePanel")}</p>
  </div>
  <button onClick={() => setMobileNavOpen(false)} aria-label={t("salesmanPremium.nav.closeNav")}
- style={{ background: "none", border: "none", color: "#4b5563", cursor: "pointer", padding: 4, display: "flex", flexShrink: 0 }}>
+ style={{ background: "none", border: "none", color: "var(--sp-dim,#4b5563)", cursor: "pointer", padding: 4, display: "flex", flexShrink: 0 }}>
  <X size={18} />
  </button>
  </div>
  <p style={{ ...navSection, padding: "18px 24px 8px" }}>{t("salesmanPremium.nav.main")}</p>
- <div style={{ display: "flex", flexDirection: "column", gap: 2, padding: "0 12px 12px" }}>
+ <div className="dr-items" style={{ display: "flex", flexDirection: "column", gap: 2, padding: "0 12px 12px" }}>
  {TABS_DESKTOP.map(({ tab, label, icon, badge }) => (
  <button
  key={tab}
@@ -3728,7 +3771,7 @@ export default function SalesmanPremium() {
  display: "flex", alignItems: "center", gap: 12, marginTop: "auto",
  padding: "16px 24px 20px", borderTop: "1px solid rgba(255,255,255,0.06)",
  background: "none", border: "none", borderTopWidth: 1, cursor: "pointer",
- color: "#6b7280", fontSize: 14, fontWeight: 500, textAlign: "left", fontFamily: "inherit",
+ color: "var(--sp-muted,#6b7280)", fontSize: 14, fontWeight: 500, textAlign: "left", fontFamily: "inherit",
  }}
  >
  <LogOut size={15} /> {t("salesmanPremium.nav.logout")}
@@ -3878,6 +3921,7 @@ export default function SalesmanPremium() {
  <p style={{ margin: 0, fontSize: 14, fontWeight: 600, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
  {lead.buyer_name || "—"}
  </p>
+ <NetworkLogo platform={lead.lead_source} />
  {/* FINDME-8: this buyer's Find me request is still open. An icon, never a pill. */}
  {findMeActive.leadIds.has(lead.id) && <FindMeActive color={PD.up} />}
  </div>
@@ -4196,13 +4240,13 @@ export default function SalesmanPremium() {
  cursor: "pointer",
  fontFamily: "inherit",
  background: isActive
- ? `linear-gradient(135deg, ${solid}2e 0%, ${solid}12 45%, rgba(255,255,255,0) 100%), linear-gradient(135deg, #272f3e 0%, #1a2029 60%, #12161f 100%)`
+ ? `linear-gradient(135deg, ${solid}2e 0%, ${solid}12 45%, rgba(255,255,255,0) 100%), linear-gradient(135deg, var(--sp-hover,#272f3e) 0%, var(--sp-raised,#1a2029) 60%, var(--sp-card,#12161f) 100%)`
  : "linear-gradient(135deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.012) 100%)",
  border: `1px solid ${isActive ? `${solid}5c` : "rgba(255,255,255,0.055)"}`,
  boxShadow: isActive
  ? "inset 0 1px 0 rgba(255,255,255,0.07), 0 4px 14px rgba(0,0,0,0.35)"
  : "none",
- color: isActive? "#f1f5f9" : "#94a3b8",
+ color: isActive? "var(--sp-text,#f1f5f9)" : "var(--sp-sec,#94a3b8)",
  textTransform: "capitalize",
  whiteSpace: "nowrap",
  transition: "background 0.16s, border-color 0.16s",
@@ -4216,7 +4260,7 @@ export default function SalesmanPremium() {
  <span style={{
  fontSize: 10,
  fontWeight: 700,
- color: isActive? (sc.tx || "#e5e7eb") : "#64748b",
+ color: isActive? (sc.tx || "var(--sp-soft,#e5e7eb)") : "var(--sp-muted,#64748b)",
  background: isActive? `${solid}24` : "rgba(255,255,255,0.05)",
  border: `1px solid ${isActive ? `${solid}45` : "transparent"}`,
  borderRadius: 99,
@@ -4310,7 +4354,7 @@ export default function SalesmanPremium() {
  // with the hue itself read as a colour-coded status bar rather than
  // as a selection, and seven of them stacked is a sticker sheet.
  background: isActive
- ? `linear-gradient(135deg, ${solid}2e 0%, ${solid}12 38%, rgba(255,255,255,0) 100%), linear-gradient(135deg, #272f3e 0%, #1a2029 55%, #12161f 100%)`
+ ? `linear-gradient(135deg, ${solid}2e 0%, ${solid}12 38%, rgba(255,255,255,0) 100%), linear-gradient(135deg, var(--sp-hover,#272f3e) 0%, var(--sp-raised,#1a2029) 55%, var(--sp-card,#12161f) 100%)`
  : "linear-gradient(135deg, rgba(255,255,255,0.035) 0%, rgba(255,255,255,0.012) 100%)",
  border: `1px solid ${isActive ? `${solid}5c` : "rgba(255,255,255,0.055)"}`,
  boxShadow: isActive
@@ -4326,7 +4370,7 @@ export default function SalesmanPremium() {
  <span style={{
  flex: 1, minWidth: 0, fontSize: 12,
  fontWeight: isActive ? 700 : 500,
- color: isActive ? "#f1f5f9" : "#94a3b8",
+ color: isActive ? "var(--sp-text,#f1f5f9)" : "var(--sp-sec,#94a3b8)",
  textTransform: "capitalize", whiteSpace: "nowrap",
  overflow: "hidden", textOverflow: "ellipsis",
  letterSpacing: isActive ? "0.005em" : 0,
@@ -4338,7 +4382,7 @@ export default function SalesmanPremium() {
  borderRadius: 99, padding: "0 7px",
  background: isActive ? `${solid}24` : "rgba(255,255,255,0.05)",
  border: `1px solid ${isActive ? `${solid}45` : "transparent"}`,
- color: isActive ? (sc.tx || "#e5e7eb") : "#64748b",
+ color: isActive ? (sc.tx || "var(--sp-soft,#e5e7eb)") : "var(--sp-muted,#64748b)",
  }}>
  {count}
  </span>
@@ -4751,7 +4795,7 @@ export default function SalesmanPremium() {
  <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
  <div style={{ width: 36, height: 36, borderRadius: "50%", background: PD.raised, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 13, fontWeight: 700, color: PD.text }}>{plInitials}</div>
  <div style={{ minWidth: 0 }}>
- <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{pl.buyer_name || "—"}</p>
+ <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: PD.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}><NetworkLogo platform={pl.lead_source} style={{ marginRight: 6, verticalAlign: "-2px" }} />{pl.buyer_name || "—"}</p>
  {/* One line: when it came in, from where, last move (the three date boxes and
      the source/activity row used to say this across two rows). */}
  <p style={{ margin: "1px 0 0", fontSize: 11, color: PD.textMuted, lineHeight: 1.4 }}>
@@ -4786,16 +4830,17 @@ export default function SalesmanPremium() {
  const okPhone = pl.phone && isValidMyPhone(pl.phone);
  const waNum = okPhone ? (() => { const dg = String(pl.phone).replace(/\D/g, ""); return dg.startsWith("6") ? dg : "6" + dg; })() : null;
  const act = { flex: 1, minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, height: 42, borderRadius: 99, border: "none", fontSize: 13, fontWeight: 600, textDecoration: "none", cursor: "pointer", fontFamily: "inherit" };
- if (!okPhone && !plThread) return null;
+                    // OMNICHAT: a lead with a Facebook / Instagram conversation has the same Chat button.
+                    if (!okPhone && !plThread && !drawerHasSocial) return null;
  return (
  <div style={{ display: "flex", gap: 8 }}>
  {okPhone && <a className="lk-red" href={`https://wa.me/${waNum}`} target="_blank" rel="noopener noreferrer" style={{ ...act, color: PD.onAccent }}><MessageCircle size={14} /> WhatsApp</a>}
  {okPhone && <a href={`tel:${pl.phone}`} style={{ ...act, background: PD.raised, color: PD.text }}><Phone size={13} /> {t("salesmanPremium.drawer.next.call")}</a>}
- {plThread && (
- <button onClick={() => setChatSheet({ threadId: plThread.id, buyerName: pl.buyer_name || t("salesmanPremium.common.buyer"), carLabel: plCarName })}
+ {(plThread || drawerHasSocial) && (
+ <button onClick={() => setChatSheet({ threadId: plThread?.id || null, leadId: pl.id, buyerName: pl.buyer_name || t("salesmanPremium.common.buyer"), carLabel: plCarName })}
  style={{ ...act, background: PD.raised, color: PD.text }}>
  <MessageSquare size={13} /> {t("salesmanPremium.drawer.next.chat")}
- {plThread.seller_unread > 0 && (
+ {plThread?.seller_unread > 0 && (
  <span style={{ minWidth: 17, height: 17, borderRadius: 99, background: PD.accent, color: "#fff", fontSize: 10, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "0 5px" }}>{plThread.seller_unread}</span>
  )}
  </button>
@@ -6765,7 +6810,7 @@ export default function SalesmanPremium() {
  <div
  onClick={(e) => e.stopPropagation()}
  style={{
- background: "#111827",
+ background: "var(--sp-card,#111827)",
  borderRadius: isMobile? "16px 16px 0 0" : 12,
  width: isMobile? "100%" : 480,
  maxHeight: "85vh",
@@ -6787,7 +6832,7 @@ export default function SalesmanPremium() {
  margin: 0,
  fontSize: 16,
  fontWeight: 600,
- color: "#f1f5f9",
+ color: "var(--sp-text,#f1f5f9)",
  }}
  >{t("salesmanPremium.leads.addLead")}
  </p>
@@ -6796,7 +6841,7 @@ export default function SalesmanPremium() {
  style={{
  background: "none",
  border: "none",
- color: "#6b7280",
+ color: "var(--sp-muted,#6b7280)",
  cursor: "pointer",
  }}
  >
@@ -6817,7 +6862,7 @@ export default function SalesmanPremium() {
  <label
  style={{
  fontSize: 11,
- color: "#6b7280",
+ color: "var(--sp-muted,#6b7280)",
  display: "block",
  marginBottom: 6,
  }}
@@ -6835,7 +6880,7 @@ export default function SalesmanPremium() {
  background: "rgba(255,255,255,0.04)",
  border: "1px solid rgba(255,255,255,0.1)",
  borderRadius: 8,
- color: "#e5e7eb",
+ color: "var(--sp-soft,#e5e7eb)",
  fontSize: 13,
  padding: "9px 12px",
  outline: "none",
@@ -6854,7 +6899,7 @@ export default function SalesmanPremium() {
  width: "100%",
  padding: "10px",
  borderRadius: 8,
- background: "#2563eb",
+ background: "var(--sp-accent-deep,#2563eb)",
  border: "none",
  color: "#fff",
  fontSize: 13,
@@ -6891,7 +6936,7 @@ export default function SalesmanPremium() {
  <div
  onClick={(e) => e.stopPropagation()}
  style={{
- background: "#111827",
+ background: "var(--sp-card,#111827)",
  borderRadius: 12,
  width: "90%",
  maxWidth: 440,
@@ -6911,7 +6956,7 @@ export default function SalesmanPremium() {
  margin: 0,
  fontSize: 15,
  fontWeight: 600,
- color: "#f1f5f9",
+ color: "var(--sp-text,#f1f5f9)",
  }}
  >{t("salesmanPremium.waModal.title")}
  </p>
@@ -6920,7 +6965,7 @@ export default function SalesmanPremium() {
  style={{
  background: "none",
  border: "none",
- color: "#6b7280",
+ color: "var(--sp-muted,#6b7280)",
  cursor: "pointer",
  padding: 2,
  }}
@@ -6937,7 +6982,7 @@ export default function SalesmanPremium() {
  background: "rgba(255,255,255,0.04)",
  border: "1px solid rgba(255,255,255,0.1)",
  borderRadius: 8,
- color: "#e5e7eb",
+ color: "var(--sp-soft,#e5e7eb)",
  fontSize: 13,
  padding: "10px 12px",
  outline: "none",
@@ -7526,7 +7571,7 @@ export default function SalesmanPremium() {
  <div
  onClick={() => closeFirstSale(false)}
  className="fs-anim"
- style={{ position: "fixed", inset: 0, zIndex: 1100, background: "rgba(3,5,10,0.72)", display: "flex", alignItems: isMobile ? "flex-end" : "center", justifyContent: "center", padding: isMobile ? "16px 12px calc(12px + env(safe-area-inset-bottom, 0px))" : 16, animation: "fsFade 0.2s ease-out" }}
+ style={{ position: "fixed", inset: 0, zIndex: 1100, background: "rgba(var(--sp-canvas-rgb,3,5,10),0.72)", display: "flex", alignItems: isMobile ? "flex-end" : "center", justifyContent: "center", padding: isMobile ? "16px 12px calc(12px + env(safe-area-inset-bottom, 0px))" : 16, animation: "fsFade 0.2s ease-out" }}
  >
  <style>{`@keyframes fsFade{from{opacity:0}to{opacity:1}}@keyframes fsIn{from{opacity:0;transform:translateY(10px) scale(0.98)}to{opacity:1;transform:none}}@keyframes fsIcon{0%{opacity:0;transform:scale(0.8)}70%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:none}}@keyframes fsBit{from{opacity:0;translate:0 -10px}to{translate:0 0}}@media (prefers-reduced-motion: reduce){.fs-anim,.fs-anim *{animation:none!important}}`}</style>
  <div
@@ -7550,11 +7595,11 @@ export default function SalesmanPremium() {
  <div aria-hidden="true" style={{ position: "absolute", inset: "0 0 auto 0", height: 110, pointerEvents: "none" }}>
  <span style={{ position: "absolute", left: "21%", top: 10, width: 6, height: 10, borderRadius: 1.5, background: "#facc15", opacity: 0.85, transform: "rotate(-20deg)", animation: "fsBit 0.6s 0ms cubic-bezier(0.2, 0.8, 0.2, 1) both" }} />
  <span style={{ position: "absolute", left: "18%", top: 58, width: 5, height: 5, borderRadius: 99, background: "#4ade80", opacity: 0.85, transform: "rotate(0deg)", animation: "fsBit 0.6s 40ms cubic-bezier(0.2, 0.8, 0.2, 1) both" }} />
- <span style={{ position: "absolute", left: "30%", top: 16, width: 7, height: 4, borderRadius: 1.5, background: "#60a5fa", opacity: 0.85, transform: "rotate(25deg)", animation: "fsBit 0.6s 80ms cubic-bezier(0.2, 0.8, 0.2, 1) both" }} />
+ <span style={{ position: "absolute", left: "30%", top: 16, width: 7, height: 4, borderRadius: 1.5, background: "var(--sp-accent-text,#60a5fa)", opacity: 0.85, transform: "rotate(25deg)", animation: "fsBit 0.6s 80ms cubic-bezier(0.2, 0.8, 0.2, 1) both" }} />
  <span style={{ position: "absolute", left: "44%", top: 40, width: 4, height: 9, borderRadius: 1.5, background: "#f472b6", opacity: 0.85, transform: "rotate(-35deg)", animation: "fsBit 0.6s 20ms cubic-bezier(0.2, 0.8, 0.2, 1) both" }} />
  <span style={{ position: "absolute", left: "58%", top: 14, width: 6, height: 6, borderRadius: 99, background: "#facc15", opacity: 0.85, transform: "rotate(45deg)", animation: "fsBit 0.6s 100ms cubic-bezier(0.2, 0.8, 0.2, 1) both" }} />
  <span style={{ position: "absolute", left: "70%", top: 50, width: 7, height: 4, borderRadius: 1.5, background: "#4ade80", opacity: 0.85, transform: "rotate(-15deg)", animation: "fsBit 0.6s 60ms cubic-bezier(0.2, 0.8, 0.2, 1) both" }} />
- <span style={{ position: "absolute", left: "82%", top: 20, width: 5, height: 9, borderRadius: 1.5, background: "#60a5fa", opacity: 0.85, transform: "rotate(30deg)", animation: "fsBit 0.6s 120ms cubic-bezier(0.2, 0.8, 0.2, 1) both" }} />
+ <span style={{ position: "absolute", left: "82%", top: 20, width: 5, height: 9, borderRadius: 1.5, background: "var(--sp-accent-text,#60a5fa)", opacity: 0.85, transform: "rotate(30deg)", animation: "fsBit 0.6s 120ms cubic-bezier(0.2, 0.8, 0.2, 1) both" }} />
  <span style={{ position: "absolute", left: "92%", top: 56, width: 5, height: 5, borderRadius: 99, background: "#facc15", opacity: 0.85, transform: "rotate(0deg)", animation: "fsBit 0.6s 30ms cubic-bezier(0.2, 0.8, 0.2, 1) both" }} />
  <span style={{ position: "absolute", left: "64%", top: 78, width: 4, height: 4, borderRadius: 99, background: "#f472b6", opacity: 0.85, transform: "rotate(0deg)", animation: "fsBit 0.6s 140ms cubic-bezier(0.2, 0.8, 0.2, 1) both" }} />
  <span style={{ position: "absolute", left: "24%", top: 86, width: 4, height: 4, borderRadius: 99, background: "#facc15", opacity: 0.85, transform: "rotate(0deg)", animation: "fsBit 0.6s 90ms cubic-bezier(0.2, 0.8, 0.2, 1) both" }} />
@@ -7563,16 +7608,16 @@ export default function SalesmanPremium() {
  <PartyPopper size={26} style={{ color: "#fff" }} />
  </div>
  <span style={{ position: "relative", display: "inline-block", marginBottom: 8, padding: "3px 9px", borderRadius: 99, background: "rgba(250,204,21,0.12)", border: "1px solid rgba(250,204,21,0.28)", color: "#fde047", fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase" }}>{t("salesmanPremium.firstSale.eyebrow")}</span>
- <p id="fs-title" style={{ position: "relative", margin: "0 0 6px", fontSize: 20, fontWeight: 700, color: "#f8fafc", lineHeight: 1.25, textWrap: "balance" }}>{t("salesmanPremium.firstSale.title")}</p>
+ <p id="fs-title" style={{ position: "relative", margin: "0 0 6px", fontSize: 20, fontWeight: 700, color: "var(--sp-text,#f8fafc)", lineHeight: 1.25, textWrap: "balance" }}>{t("salesmanPremium.firstSale.title")}</p>
  {detail && <p style={{ position: "relative", margin: "0 0 10px", fontSize: 14, fontWeight: 600, color: "#bbf7d0" }}>{detail}</p>}
- <p style={{ position: "relative", margin: "0 0 22px", fontSize: 13, color: "#a3b1c2", lineHeight: 1.6 }}>{t("salesmanPremium.firstSale.body")}</p>
+ <p style={{ position: "relative", margin: "0 0 22px", fontSize: 13, color: "var(--sp-sec,#a3b1c2)", lineHeight: 1.6 }}>{t("salesmanPremium.firstSale.body")}</p>
  <button
  onClick={() => closeFirstSale(true)}
  style={{ position: "relative", width: "100%", minHeight: 48, borderRadius: 12, background: "linear-gradient(140deg, #22c55e 0%, #15803d 100%)", border: "none", color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", boxShadow: "0 8px 22px rgba(34,197,94,0.30), 0 1px 0 rgba(255,255,255,0.25) inset" }}
  >{t("salesmanPremium.firstSale.show")}</button>
  <button
  onClick={() => closeFirstSale(false)}
- style={{ position: "relative", width: "100%", minHeight: 42, marginTop: 6, borderRadius: 12, background: "none", border: "none", color: "#7b8794", fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}
+ style={{ position: "relative", width: "100%", minHeight: 42, marginTop: 6, borderRadius: 12, background: "none", border: "none", color: "var(--sp-muted,#7b8794)", fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}
  >{t("salesmanPremium.firstSale.later")}</button>
  </div>
  </div>,
@@ -7730,8 +7775,8 @@ export default function SalesmanPremium() {
  width: tourTarget.width + 6,
  height: tourTarget.height + 6,
  borderRadius: isMobile ? 8 : 10,
- border: "2px solid #3b82f6",
- boxShadow: "0 0 0 4px rgba(59,130,246,0.18), 0 0 16px rgba(59,130,246,0.25)",
+ border: "2px solid var(--sp-accent,#3b82f6)",
+ boxShadow: "0 0 0 4px rgba(var(--sp-accent-rgb,59,130,246),0.18), 0 0 16px rgba(var(--sp-accent-rgb,59,130,246),0.25)",
  pointerEvents: "none",
  zIndex: zBase + 1,
  animation: "tourRing 0.2s ease-out",
@@ -7751,7 +7796,7 @@ export default function SalesmanPremium() {
  style={{
  ...bubbleStyle,
  background: BUBBLE_BG,
- border: "1px solid rgba(59,130,246,0.3)",
+ border: "1px solid rgba(var(--sp-accent-rgb,59,130,246),0.3)",
  borderRadius: 14,
  padding: "14px 16px",
  boxShadow: "0 12px 40px rgba(0,0,0,0.6)",
@@ -7769,13 +7814,13 @@ export default function SalesmanPremium() {
  <div style={{ maxHeight: `calc(100vh - ${TOUR_BAR_H + 32}px)`, overflowY: "auto" }}>
  <div style={{ display: "flex", alignItems: "center", gap: 9, marginBottom: 8 }}>
  <step.icon size={18} />
- {step.badge && <span style={{ background: "#dc2626", color: "#fff", fontSize: 10, fontWeight: 700, borderRadius: 6, padding: "2px 6px", letterSpacing: "0.04em", flexShrink: 0 }}>{step.badge}</span>}
- <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "#f1f5f9", flex: 1, minWidth: 0 }}>{step.title}</p>
- <button onClick={dismissTour} aria-label={t("salesmanPremium.tour.skip")} style={{ background: "none", border: "none", color: "#4b5563", cursor: "pointer", padding: 2, display: "flex", flexShrink: 0 }}>
+ {step.badge && <span style={{ background: "var(--sp-accent,#dc2626)", color: "#fff", fontSize: 10, fontWeight: 700, borderRadius: 6, padding: "2px 6px", letterSpacing: "0.04em", flexShrink: 0 }}>{step.badge}</span>}
+ <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: "var(--sp-text,#f1f5f9)", flex: 1, minWidth: 0 }}>{step.title}</p>
+ <button onClick={dismissTour} aria-label={t("salesmanPremium.tour.skip")} style={{ background: "none", border: "none", color: "var(--sp-dim,#4b5563)", cursor: "pointer", padding: 2, display: "flex", flexShrink: 0 }}>
  <X size={16} />
  </button>
  </div>
- <p style={{ margin: 0, fontSize: 12.5, color: "#94a3b8", lineHeight: 1.6 }}>
+ <p style={{ margin: 0, fontSize: 12.5, color: "var(--sp-sec,#94a3b8)", lineHeight: 1.6 }}>
  {step.body}
  </p>
  </div>
@@ -7806,30 +7851,30 @@ export default function SalesmanPremium() {
  className="tour-anim"
  >
  {tourStep > 0 && tourMode !== "poster" ? (
- <button onClick={() => setTourStep((s) => s - 1)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 10, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "#9ca3af", fontSize: 13, cursor: "pointer", flexShrink: 0 }}>
+ <button onClick={() => setTourStep((s) => s - 1)} style={{ minHeight: 44, padding: "0 14px", borderRadius: 10, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "var(--sp-sec,#9ca3af)", fontSize: 13, cursor: "pointer", flexShrink: 0 }}>
  ← {t("salesmanPremium.tour.back")}
  </button>
  ) : (
- <button onClick={dismissTour} style={{ minHeight: 44, padding: "0 10px", background: "none", border: "none", color: "#6b7280", fontSize: 13, cursor: "pointer", flexShrink: 0 }}>
+ <button onClick={dismissTour} style={{ minHeight: 44, padding: "0 10px", background: "none", border: "none", color: "var(--sp-muted,#6b7280)", fontSize: 13, cursor: "pointer", flexShrink: 0 }}>
  {t("salesmanPremium.tour.skip")}
  </button>
  )}
  <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 6, visibility: tourSteps.length === 1 ? "hidden" : "visible" }}>
- <span style={{ fontSize: 11, color: "#6b7280", fontVariantNumeric: "tabular-nums" }}>{tourStep + 1} / {tourSteps.length}</span>
+ <span style={{ fontSize: 11, color: "var(--sp-muted,#6b7280)", fontVariantNumeric: "tabular-nums" }}>{tourStep + 1} / {tourSteps.length}</span>
  <div style={{ display: "flex", gap: 3, width: "100%", maxWidth: 140 }}>
  {tourSteps.map((_, i) => (
- <div key={i} style={{ height: 2, flex: i === tourStep ? 2 : 1, borderRadius: 99, background: i <= tourStep ? "#3b82f6" : "rgba(255,255,255,0.08)", transition: "flex 0.25s" }} />
+ <div key={i} style={{ height: 2, flex: i === tourStep ? 2 : 1, borderRadius: 99, background: i <= tourStep ? "var(--sp-accent,#3b82f6)" : "rgba(255,255,255,0.08)", transition: "flex 0.25s" }} />
  ))}
  </div>
  </div>
  {waitsForTap ? (
- <span style={{ minHeight: 44, display: "flex", alignItems: "center", padding: "0 6px", color: "#93c5fd", fontSize: 13, fontWeight: 600, flexShrink: 0 }}>
+ <span style={{ minHeight: 44, display: "flex", alignItems: "center", padding: "0 6px", color: "var(--sp-accent-text,#93c5fd)", fontSize: 13, fontWeight: 600, flexShrink: 0 }}>
  {t("salesmanPremium.tour.tapHint")}
  </span>
  ) : (
  <button
  onClick={() => isLast ? dismissTour() : setTourStep((s) => s + 1)}
- style={{ minHeight: 44, padding: "0 20px", borderRadius: 10, background: "#2563eb", border: "none", color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer", flexShrink: 0 }}
+ style={{ minHeight: 44, padding: "0 20px", borderRadius: 10, background: "var(--sp-accent-deep,#2563eb)", border: "none", color: "#fff", fontSize: 14, fontWeight: 600, cursor: "pointer", flexShrink: 0 }}
  >
  {isLast ? t("salesmanPremium.tour.done") : `${t("salesmanPremium.tour.next")} →`}
  </button>
@@ -7867,6 +7912,7 @@ export default function SalesmanPremium() {
  display: "flex",
  flexDirection: isMobile? "column" : "row",
  minHeight: "100vh",
+ background: proDash ? "var(--sp-canvas,#05070e)" : undefined,
  fontFamily: "system-ui, sans-serif",
  color: "#fff",
  }}
@@ -7883,8 +7929,8 @@ export default function SalesmanPremium() {
  </Helmet>
  <style>{`
  /* Premium's wave is BLUE — owner's call 2026-09-11, overriding the original
-    PREM-1 spec. C.info is #3b82f6, the exact blue that used to be hardcoded
-    here as rgba(59,130,246); the token is the point, not the hue, so the
+    PREM-1 spec. C.info is var(--sp-accent,#3b82f6), the exact blue that used to be hardcoded
+    here as rgba(var(--sp-accent-rgb,59,130,246)); the token is the point, not the hue, so the
     colour has one definition and the next person can change it in one place.
     Lite stays red (C.accent) — that is deliberate, not drift. */
  @keyframes sp-lead-glow {
@@ -7902,12 +7948,18 @@ export default function SalesmanPremium() {
  {/* Nav — desktop sidebar only; mobile uses the renderMobileNav() drawer
      (portalled to document.body, called near renderNotifPanel()) instead of
      the old fixed bottom bar. */}
- {!isMobile && (
+ {!isMobile && proDash && (
+   <nav style={{ width: 84, flexShrink: 0, position: "sticky", top: 0, height: "100vh", padding: "12px 0 12px 12px", boxSizing: "border-box", overflowY: "auto", scrollbarWidth: "none" }}>
+     <ProSidebar items={TABS_DESKTOP} activeTab={activeTab} onSelect={switchTab}
+       onLogout={() => setLogoutConfirmOpen(true)} logoutLabel={t("salesmanPremium.nav.logout")} />
+   </nav>
+ )}
+ {!isMobile && !proDash && (
  <nav
  style={{
  width: 232,
  flexShrink: 0,
- background: "#080a12",
+ background: "var(--sp-canvas,#080a12)",
  borderRight: "1px solid rgba(255,255,255,0.07)",
  display: "flex",
  flexDirection: "column",
@@ -7921,7 +7973,7 @@ export default function SalesmanPremium() {
  {/* Logo */}
  <div style={{ padding: "22px 24px 20px", borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
  <img src="/drevo-logo-white.png" alt="Drevo" width="688" height="120" style={{ height: 16, width: "auto", display: "block" }} />
- <p style={{ fontSize: 10, color: "#4b5563", marginTop: 4, marginBottom: 0 }}>
+ <p style={{ fontSize: 10, color: "var(--sp-dim,#4b5563)", marginTop: 4, marginBottom: 0 }}>
  · {isPremium ? t("salesmanPremium.nav.premiumPanel") : t("salesmanPremium.nav.litePanel")}
  </p>
  </div>
@@ -7959,29 +8011,29 @@ export default function SalesmanPremium() {
  width: 34,
  height: 34,
  borderRadius: "50%",
- background: "rgba(37,99,235,0.2)",
- border: "1px solid rgba(37,99,235,0.3)",
+ background: "rgba(var(--sp-accent-rgb,37,99,235),0.2)",
+ border: "1px solid rgba(var(--sp-accent-rgb,37,99,235),0.3)",
  display: "flex",
  alignItems: "center",
  justifyContent: "center",
  fontSize: 13,
  fontWeight: 700,
- color: "#93c5fd",
+ color: "var(--sp-accent-text,#93c5fd)",
  flexShrink: 0,
  }}
  >
  {(profile?.full_name || profile?.slug || "S")[0].toUpperCase()}
  </div>
  <div style={{ flex: 1, minWidth: 0 }}>
- <p style={{ fontSize: 12.5, fontWeight: 600, color: "#e5e7eb", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+ <p style={{ fontSize: 12.5, fontWeight: 600, color: "var(--sp-soft,#e5e7eb)", margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
  {profile?.full_name || profile?.slug || t("salesmanPremium.nav.salesman")}
  </p>
- <p style={{ fontSize: 10.5, color: "#4b5563", margin: "2px 0 0" }}>{isPremium ? t("salesmanPremium.ds.planPremium") : t("salesmanPremium.ds.planLite")}</p>
+ <p style={{ fontSize: 10.5, color: "var(--sp-dim,#4b5563)", margin: "2px 0 0" }}>{isPremium ? t("salesmanPremium.ds.planPremium") : t("salesmanPremium.ds.planLite")}</p>
  </div>
  <button
  onClick={() => setLogoutConfirmOpen(true)}
  aria-label={t("salesmanPremium.nav.logout")}
- style={{ width: 32, height: 32, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: "#4b5563", cursor: "pointer", flexShrink: 0 }}
+ style={{ width: 32, height: 32, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", border: "none", color: "var(--sp-dim,#4b5563)", cursor: "pointer", flexShrink: 0 }}
  >
  <LogOut size={15} />
  </button>
@@ -8003,7 +8055,7 @@ export default function SalesmanPremium() {
  style={{
  flex: 1,
  minWidth: 0,
- background: "#05070e",
+ background: "var(--sp-canvas,#05070e)",
  display: "flex",
  flexDirection: "column",
  }}
@@ -8018,7 +8070,7 @@ export default function SalesmanPremium() {
  position: "sticky",
  top: 0,
  zIndex: 10,
- background: "rgba(5,7,14,0.92)",
+ background: "rgba(var(--sp-canvas-rgb,5,7,14),0.92)",
  backdropFilter: "blur(12px)",
  borderBottom: "1px solid rgba(255,255,255,0.06)",
  padding: isMobile? "12px 16px" : "14px 24px",
@@ -8039,7 +8091,7 @@ export default function SalesmanPremium() {
  background: "rgba(255,255,255,0.04)",
  border: "1px solid rgba(255,255,255,0.08)",
  borderRadius: 8,
- color: "#93c5fd",
+ color: "var(--sp-accent-text,#93c5fd)",
  padding: "8px 10px",
  cursor: "pointer",
  display: "flex",
@@ -8062,7 +8114,7 @@ export default function SalesmanPremium() {
  background: "rgba(255,255,255,0.04)",
  border: "1px solid rgba(255,255,255,0.08)",
  borderRadius: 8,
- color: "#64748b",
+ color: "var(--sp-muted,#64748b)",
  padding: "8px 10px",
  cursor: "pointer",
  display: "flex",
@@ -8091,7 +8143,7 @@ export default function SalesmanPremium() {
  background: "rgba(255,255,255,0.04)",
  border: "1px solid rgba(255,255,255,0.08)",
  borderRadius: 8,
- color: "#64748b",
+ color: "var(--sp-muted,#64748b)",
  padding: "8px 10px",
  cursor: "pointer",
  display: "flex",
@@ -8109,7 +8161,7 @@ export default function SalesmanPremium() {
  margin: 0,
  fontSize: 18,
  fontWeight: 600,
- color: "#f1f5f9",
+ color: "var(--sp-text,#f1f5f9)",
  letterSpacing: "-0.3px",
  }}
  >
@@ -8127,7 +8179,7 @@ export default function SalesmanPremium() {
  style={{
  margin: 0,
  fontSize: 12,
- color: "#64748b",
+ color: "var(--sp-muted,#64748b)",
  marginTop: 2,
  }}
  >
@@ -8147,7 +8199,7 @@ export default function SalesmanPremium() {
  background: "rgba(255,255,255,0.04)",
  border: "1px solid rgba(255,255,255,0.08)",
  borderRadius: 8,
- color: "#64748b",
+ color: "var(--sp-muted,#64748b)",
  padding: "8px 10px",
  cursor: "pointer",
  display: "flex",
@@ -8177,7 +8229,7 @@ export default function SalesmanPremium() {
  display: "flex",
  alignItems: "center",
  gap: 6,
- background: "#1d4ed8",
+ background: "var(--sp-accent-deep,#1d4ed8)",
  border: "none",
  borderRadius: 8,
  color: "#fff",
@@ -8239,7 +8291,22 @@ export default function SalesmanPremium() {
   onPendingChange={setRenewPending} onSheetChange={setRenewOpen}
   blocked={tourStep !== null || introBlocked || loanNewsOpen || offerWizOpen || lookNewsOpen || posterNewsOpen || !!firstSale || fieldsAskOpen} />}
 
- {activeTab === "dashboard" && (
+ {activeTab === "dashboard" && proDash && (
+ <Suspense fallback={<TabLoadingFallback />}>
+ <ProDashboardTab
+ profile={profile} myListings={myListings} carStatsMap={carStatsMap} channelMap={channelMap}
+ minipageStats={minipageStats} trafficReady={trafficReady && (listingsLoaded || !!seed.profile)}
+ leadsReady={!leadsLoading && (listingsLoaded || !!seed.profile)}
+ leads={statsLeads} appointments={appointments} customers={customers} dueNudges={dueNudges}
+ servicePackages={servicePackages} loanChecks={loanChecks}
+ switchTab={switchTab} setShowAddForm={setShowAddForm} onShare={handleListingShare}
+ handleThisWeekContacted={handleThisWeekContacted}
+ setActiveTab={setActiveTab} setActiveLeadStage={setActiveLeadStage} triggerGlow={triggerGlow}
+ setInboxSubTab={setInboxSubTab}
+ />
+ </Suspense>
+ )}
+ {activeTab === "dashboard" && !proDash && (
  <Suspense fallback={<TabLoadingFallback />}>
  <DashboardTab
  loanChecks={loanChecks}
@@ -8406,6 +8473,7 @@ export default function SalesmanPremium() {
  leads={statsLeads} onOpenTab={switchTab} minipageStats={minipageStats}
  brokerRegs={isBroker ? brokerRegs : []}
  onBrokerReceived={handleBrokerReceived}
+ postStatsUserId={socialAccess?.allowed && socialAccess.accounts?.some((a) => 'stats' in a) ? profile.id : null}
  onAddListing={() => { switchTab("listings"); setTimeout(() => setShowAddForm(true), 100); }}
  />
  </Suspense>
@@ -8427,7 +8495,7 @@ export default function SalesmanPremium() {
  defaults to the light dealer palette, so a theme must always be passed
  here; Lite passes "dark". Premium has the AI bar for real, Lite the
  upgrade strip. */}
- <SellerInbox salesmanId={userId} theme="premium" aiAssist={isPremium} aiUpgrade={!isPremium} fullHeight bottomInset={24} />
+ <SellerInbox salesmanId={userId} theme="premium" aiAssist={isPremium} aiUpgrade={!isPremium} fullHeight bottomInset={24} socialSellerId={isLinked ? null : userId} />
  </Suspense>
  )}
  {activeTab === "feedback" && (
@@ -8556,9 +8624,9 @@ export default function SalesmanPremium() {
  onClick={() => setLogoutConfirmOpen(false)}
  style={{ position: "fixed", inset: 0, zIndex: 1200, background: "rgba(0,0,0,0.72)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}
  >
- <div onClick={(e) => e.stopPropagation()} style={{ background: "#111827", borderRadius: 14, width: "100%", maxWidth: 340, padding: 22, border: "1px solid rgba(255,255,255,0.08)" }}>
- <p style={{ margin: "0 0 6px", fontSize: 16, fontWeight: 700, color: "#f1f5f9" }}>{t("salesmanPremium.logout.title")}</p>
- <p style={{ margin: "0 0 20px", fontSize: 13, color: "#6b7280" }}>
+ <div onClick={(e) => e.stopPropagation()} style={{ background: "var(--sp-card,#111827)", borderRadius: 14, width: "100%", maxWidth: 340, padding: 22, border: "1px solid rgba(255,255,255,0.08)" }}>
+ <p style={{ margin: "0 0 6px", fontSize: 16, fontWeight: 700, color: "var(--sp-text,#f1f5f9)" }}>{t("salesmanPremium.logout.title")}</p>
+ <p style={{ margin: "0 0 20px", fontSize: 13, color: "var(--sp-muted,#6b7280)" }}>
  {t("salesmanPremium.logout.body")}
  </p>
  <div style={{ display: "flex", gap: 8 }}>
@@ -8631,12 +8699,12 @@ export default function SalesmanPremium() {
  const dismiss = () => setTestDriveConfirm(null);
  return (
  <div onClick={dismiss} style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.72)", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
- <div onClick={(e) => e.stopPropagation()} style={{ background: "#0d1117", borderRadius: "20px 20px 0 0", width: "100%", maxWidth: 480, padding: "24px 24px 36px", border: "1px solid rgba(255,255,255,0.08)", borderBottom: "none" }}>
- <div style={{ width: 48, height: 48, borderRadius: "50%", background: "rgba(96,165,250,0.12)", border: "1px solid rgba(96,165,250,0.25)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
- <Car size={22} style={{ color: "#93c5fd" }} />
+ <div onClick={(e) => e.stopPropagation()} style={{ background: "var(--sp-card,#0d1117)", borderRadius: "20px 20px 0 0", width: "100%", maxWidth: 480, padding: "24px 24px 36px", border: "1px solid rgba(255,255,255,0.08)", borderBottom: "none" }}>
+ <div style={{ width: 48, height: 48, borderRadius: "50%", background: "rgba(var(--sp-accent-rgb,96,165,250),0.12)", border: "1px solid rgba(var(--sp-accent-rgb,96,165,250),0.25)", display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
+ <Car size={22} style={{ color: "var(--sp-accent-text,#93c5fd)" }} />
  </div>
- <p style={{ margin: "0 0 4px", fontSize: 18, fontWeight: 700, color: "#f1f5f9" }}>{t("salesmanPremium.testDrive.title")}</p>
- <p style={{ margin: "0 0 24px", fontSize: 13, color: "#6b7280" }}>
+ <p style={{ margin: "0 0 4px", fontSize: 18, fontWeight: 700, color: "var(--sp-text,#f1f5f9)" }}>{t("salesmanPremium.testDrive.title")}</p>
+ <p style={{ margin: "0 0 24px", fontSize: 13, color: "var(--sp-muted,#6b7280)" }}>
  {tdLead.buyer_name || t("salesmanPremium.common.buyer")} · {carName || t("salesmanPremium.testDrive.noCar")}
  </p>
  <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -8646,21 +8714,21 @@ export default function SalesmanPremium() {
  >
  <ThumbsUp size={20} style={{ flexShrink: 0, color: "#f87171" }} />
  <div>
- <p style={{ margin: 0, fontWeight: 700, color: "#f1f5f9" }}>{t("salesmanPremium.testDrive.interested")}</p>
- <p style={{ margin: "2px 0 0", fontSize: 12, color: "#6b7280" }}>{t("salesmanPremium.testDrive.advanceTo", { stage: stageLabel(tdNext) })}</p>
+ <p style={{ margin: 0, fontWeight: 700, color: "var(--sp-text,#f1f5f9)" }}>{t("salesmanPremium.testDrive.interested")}</p>
+ <p style={{ margin: "2px 0 0", fontSize: 12, color: "var(--sp-muted,#6b7280)" }}>{t("salesmanPremium.testDrive.advanceTo", { stage: stageLabel(tdNext) })}</p>
  </div>
  </button>
  <button
  onClick={() => { dismiss(); setLostPromptId(tdLead.id); }}
  style={{ width: "100%", padding: "14px 16px", borderRadius: 12, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)", fontSize: 14, fontWeight: 600, cursor: "pointer", textAlign: "left", display: "flex", alignItems: "center", gap: 12, fontFamily: "inherit" }}
  >
- <ThumbsDown size={20} style={{ flexShrink: 0, color: "#9ca3af" }} />
+ <ThumbsDown size={20} style={{ flexShrink: 0, color: "var(--sp-sec,#9ca3af)" }} />
  <div>
- <p style={{ margin: 0, fontWeight: 700, color: "#9ca3af" }}>{t("salesmanPremium.testDrive.notInterested")}</p>
- <p style={{ margin: "2px 0 0", fontSize: 12, color: "#4b5563" }}>{t("salesmanPremium.testDrive.markLost")}</p>
+ <p style={{ margin: 0, fontWeight: 700, color: "var(--sp-sec,#9ca3af)" }}>{t("salesmanPremium.testDrive.notInterested")}</p>
+ <p style={{ margin: "2px 0 0", fontSize: 12, color: "var(--sp-dim,#4b5563)" }}>{t("salesmanPremium.testDrive.markLost")}</p>
  </div>
  </button>
- <button onClick={dismiss} style={{ width: "100%", padding: "10px", borderRadius: 10, background: "transparent", border: "none", color: "#4b5563", fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
+ <button onClick={dismiss} style={{ width: "100%", padding: "10px", borderRadius: 10, background: "transparent", border: "none", color: "var(--sp-dim,#4b5563)", fontSize: 13, cursor: "pointer", fontFamily: "inherit" }}>
  {t("salesmanPremium.common.cancel")}
  </button>
  </div>
@@ -8676,25 +8744,25 @@ export default function SalesmanPremium() {
  onClick={() => { setConfirmBookingApt(null); setConfirmBookingMsg(""); }}
  style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}
  >
- <div onClick={(e) => e.stopPropagation()} style={{ background: "#111827", borderRadius: 14, width: "100%", maxWidth: 440, padding: 22, maxHeight: "90vh", overflowY: "auto" }}>
+ <div onClick={(e) => e.stopPropagation()} style={{ background: "var(--sp-card,#111827)", borderRadius: 14, width: "100%", maxWidth: 440, padding: 22, maxHeight: "90vh", overflowY: "auto" }}>
  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
- <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#f1f5f9" }}>{t("salesmanPremium.confirmBooking.title")}</p>
- <button onClick={() => { setConfirmBookingApt(null); setConfirmBookingMsg(""); }} style={{ background: "none", border: "none", color: "#6b7280", cursor: "pointer", padding: 2 }}><X size={18} /></button>
+ <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "var(--sp-text,#f1f5f9)" }}>{t("salesmanPremium.confirmBooking.title")}</p>
+ <button onClick={() => { setConfirmBookingApt(null); setConfirmBookingMsg(""); }} style={{ background: "none", border: "none", color: "var(--sp-muted,#6b7280)", cursor: "pointer", padding: 2 }}><X size={18} /></button>
  </div>
- <p style={{ margin: "0 0 14px", fontSize: 12, color: "#9ca3af", lineHeight: 1.6 }}>
+ <p style={{ margin: "0 0 14px", fontSize: 12, color: "var(--sp-sec,#9ca3af)", lineHeight: 1.6 }}>
  {t("salesmanPremium.confirmBooking.body", { name: confirmBookingApt.buyer_name || t("salesmanPremium.common.thisBuyer") })}
  </p>
- <label style={{ display: "block", fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "#6b7280", marginBottom: 7 }}>{t("salesmanPremium.confirmBooking.message")}</label>
+ <label style={{ display: "block", fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--sp-muted,#6b7280)", marginBottom: 7 }}>{t("salesmanPremium.confirmBooking.message")}</label>
  <textarea
  value={confirmBookingMsg}
  onChange={(e) => setConfirmBookingMsg(e.target.value)}
  rows={5}
- style={{ width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "#e5e7eb", fontSize: 13, lineHeight: 1.6, padding: "10px 12px", outline: "none", boxSizing: "border-box", fontFamily: "inherit", resize: "vertical" }}
+ style={{ width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "var(--sp-soft,#e5e7eb)", fontSize: 13, lineHeight: 1.6, padding: "10px 12px", outline: "none", boxSizing: "border-box", fontFamily: "inherit", resize: "vertical" }}
  />
  <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
  <button
  onClick={moveConfirmBookingToPipeline}
- style={{ flex: 1, fontSize: 12, fontWeight: 600, padding: "11px", borderRadius: 8, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", color: "#cbd5e1", cursor: "pointer", fontFamily: "inherit" }}
+ style={{ flex: 1, fontSize: 12, fontWeight: 600, padding: "11px", borderRadius: 8, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.12)", color: "var(--sp-soft,#cbd5e1)", cursor: "pointer", fontFamily: "inherit" }}
  >
  {t("salesmanPremium.confirmBooking.only")}
  </button>
@@ -8717,35 +8785,35 @@ export default function SalesmanPremium() {
  onClick={() => { if (!sellerBookingSaving) { setSellerBookingLead(null); setSellerBookingDate(""); } }}
  style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.75)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}
  >
- <div onClick={(e) => e.stopPropagation()} style={{ background: "#111827", borderRadius: 14, width: "100%", maxWidth: 400, padding: 22 }}>
+ <div onClick={(e) => e.stopPropagation()} style={{ background: "var(--sp-card,#111827)", borderRadius: 14, width: "100%", maxWidth: 400, padding: 22 }}>
  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
- <div style={{ width: 34, height: 34, borderRadius: 9, background: "rgba(96,165,250,0.12)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
- <Calendar size={17} style={{ color: "#93c5fd" }} />
+ <div style={{ width: 34, height: 34, borderRadius: 9, background: "rgba(var(--sp-accent-rgb,96,165,250),0.12)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+ <Calendar size={17} style={{ color: "var(--sp-accent-text,#93c5fd)" }} />
  </div>
- <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#f1f5f9" }}>{t("salesmanPremium.sellerBooking.title")}</p>
+ <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "var(--sp-text,#f1f5f9)" }}>{t("salesmanPremium.sellerBooking.title")}</p>
  </div>
- <p style={{ margin: "0 0 16px", fontSize: 12, color: "#9ca3af", lineHeight: 1.6 }}>
+ <p style={{ margin: "0 0 16px", fontSize: 12, color: "var(--sp-sec,#9ca3af)", lineHeight: 1.6 }}>
  {t("salesmanPremium.sellerBooking.body", { name: sellerBookingLead.buyer_name || t("salesmanPremium.common.thisBuyer") })}
  </p>
- <label style={{ display: "block", fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "#6b7280", marginBottom: 7 }}>{t("salesmanPremium.sellerBooking.dateTime")}</label>
+ <label style={{ display: "block", fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--sp-muted,#6b7280)", marginBottom: 7 }}>{t("salesmanPremium.sellerBooking.dateTime")}</label>
  <input
  type="datetime-local"
  value={sellerBookingDate}
  onChange={(e) => setSellerBookingDate(e.target.value)}
- style={{ width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "#e5e7eb", fontSize: 14, padding: "11px 13px", outline: "none", boxSizing: "border-box", fontFamily: "inherit" }}
+ style={{ width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: 8, color: "var(--sp-soft,#e5e7eb)", fontSize: 14, padding: "11px 13px", outline: "none", boxSizing: "border-box", fontFamily: "inherit" }}
  />
  <div style={{ display: "flex", gap: 8, marginTop: 18 }}>
  <button
  onClick={() => { setSellerBookingLead(null); setSellerBookingDate(""); }}
  disabled={sellerBookingSaving}
- style={{ flex: 1, fontSize: 13, fontWeight: 600, padding: "11px", borderRadius: 8, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", color: "#9ca3af", cursor: "pointer", fontFamily: "inherit" }}
+ style={{ flex: 1, fontSize: 13, fontWeight: 600, padding: "11px", borderRadius: 8, background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", color: "var(--sp-sec,#9ca3af)", cursor: "pointer", fontFamily: "inherit" }}
  >
  {t("salesmanPremium.common.cancel")}
  </button>
  <button
  onClick={confirmSellerBooking}
  disabled={sellerBookingSaving ||!sellerBookingDate}
- style={{ flex: 2, fontSize: 13, fontWeight: 700, padding: "11px", borderRadius: 8, background: "#2563eb", border: "none", color: "#fff", cursor: (sellerBookingSaving ||!sellerBookingDate)? "not-allowed" : "pointer", opacity: (sellerBookingSaving ||!sellerBookingDate)? 0.5 : 1, fontFamily: "inherit" }}
+ style={{ flex: 2, fontSize: 13, fontWeight: 700, padding: "11px", borderRadius: 8, background: "var(--sp-accent-deep,#2563eb)", border: "none", color: "#fff", cursor: (sellerBookingSaving ||!sellerBookingDate)? "not-allowed" : "pointer", opacity: (sellerBookingSaving ||!sellerBookingDate)? 0.5 : 1, fontFamily: "inherit" }}
  >
  {sellerBookingSaving? t("salesmanPremium.sellerBooking.booking") : t("salesmanPremium.confirmBooking.title")}
  </button>
@@ -8875,7 +8943,7 @@ export default function SalesmanPremium() {
  <div
  onClick={(e) => e.stopPropagation()}
  style={{
- background: "#111827",
+ background: "var(--sp-card,#111827)",
  borderRadius: "16px 16px 0 0",
  width: "100%",
  maxWidth: 480,
@@ -8922,7 +8990,7 @@ export default function SalesmanPremium() {
  className="text-xs font-medium px-2 py-0.5 rounded-full"
  style={{
  background: "rgba(255,255,255,0.07)",
- color: "#9ca3af",
+ color: "var(--sp-sec,#9ca3af)",
  }}
  >
  {t("salesmanPremium.broadcast.eligible", { count: eligible.length })}
@@ -8939,7 +9007,7 @@ export default function SalesmanPremium() {
  background: "rgba(255,255,255,0.04)",
  border: "1px solid rgba(255,255,255,0.10)",
  borderRadius: 10,
- color: "#e5e7eb",
+ color: "var(--sp-soft,#e5e7eb)",
  fontSize: 12,
  lineHeight: 1.6,
  padding: "10px 12px",
@@ -8998,7 +9066,7 @@ export default function SalesmanPremium() {
  eligible.length === 0
 ? "1px solid rgba(255,255,255,0.08)"
  : "1px solid rgba(249,115,22,0.4)",
- color: eligible.length === 0? "#6b7280" : "#fb923c",
+ color: eligible.length === 0? "var(--sp-muted,#6b7280)" : "#fb923c",
  cursor: eligible.length === 0? "not-allowed" : "pointer",
  display: "flex",
  alignItems: "center",
@@ -9031,7 +9099,7 @@ export default function SalesmanPremium() {
  <div
  onClick={(e) => e.stopPropagation()}
  style={{
- background: "#111827",
+ background: "var(--sp-card,#111827)",
  borderRadius: "16px 16px 0 0",
  width: "100%",
  maxWidth: 480,
@@ -9064,7 +9132,7 @@ export default function SalesmanPremium() {
  </div>
 
  {!AI_FEATURES_ENABLED ? (
- <p style={{ fontSize: 12.5, color: "#9ca3af", lineHeight: 1.6, margin: "0 0 4px" }}>
+ <p style={{ fontSize: 12.5, color: "var(--sp-sec,#9ca3af)", lineHeight: 1.6, margin: "0 0 4px" }}>
  {t("salesmanPremium.aiCaption.soon")}
  </p>
  ) : !isPremium? (
@@ -9095,7 +9163,7 @@ export default function SalesmanPremium() {
  background: isActive
 ? "rgba(168,85,247,0.15)"
  : "rgba(255,255,255,0.04)",
- color: isActive? "#c084fc" : "#9ca3af",
+ color: isActive? "#c084fc" : "var(--sp-sec,#9ca3af)",
  cursor: "pointer",
  }}
  >
@@ -9125,7 +9193,7 @@ export default function SalesmanPremium() {
  background: "rgba(255,255,255,0.04)",
  border: "1px solid rgba(255,255,255,0.10)",
  borderRadius: 10,
- color: "#e5e7eb",
+ color: "var(--sp-soft,#e5e7eb)",
  fontSize: 13,
  lineHeight: 1.6,
  padding: "10px 12px",
@@ -9191,7 +9259,7 @@ export default function SalesmanPremium() {
  fontWeight: 600,
  background: "rgba(255,255,255,0.05)",
  border: "1px solid rgba(255,255,255,0.12)",
- color: "#9ca3af",
+ color: "var(--sp-sec,#9ca3af)",
  cursor: "pointer",
  display: "flex",
  alignItems: "center",
@@ -9261,6 +9329,7 @@ export default function SalesmanPremium() {
  {chatSheet && (
  <Suspense fallback={null}>
  <ChatSheet
+ leadId={chatSheet.leadId}
  threadId={chatSheet.threadId}
  buyerName={chatSheet.buyerName}
  carLabel={chatSheet.carLabel}

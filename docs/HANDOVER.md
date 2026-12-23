@@ -108,10 +108,11 @@ names to fill.
 `ANTHROPIC_API_KEY`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `TELEGRAM_BOT_TOKEN`, `VAPID_PUBLIC_KEY`,
 `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `PUSH_SHARED_SECRET`, `WEBHOOK_SECRET`, `CRON_SECRET`,
 `GOOGLE_DRIVE_API_KEY`, `SITE_URL`, `ZERNIO_API_KEY`, `ZERNIO_SELLER_PILOT_IDS` (user ids, comma-separated, who may
-connect their own social accounts before the Pro plan exists; SELLER-SOCIAL), `ZERNIO_OWNER_PROFILE_ID` (optional: Drevo's
+connect their own social accounts before the Pro plan exists; SELLER-SOCIAL and SOCIAL-INBOX), `ZERNIO_OWNER_PROFILE_ID` (optional: Drevo's
 own Zernio profile; when empty, every profile with no externalId counts as Drevo's own), `ZERNIO_WEBHOOK_SECRET` (the signing
 secret of the Zernio webhook endpoint for `zernio-webhook`, which is deployed with `--no-verify-jwt` because Zernio sends no login). Pro goes on sale by flipping
 `PLAN_CONFIG.salesman_full.proOpen` to true, only after `zernio-seller`, migrations `20261228a`/`20261228b` and the webhook are live.
+Pro's price and included accounts are `proPrice` / `proAccountsIncluded` in the same place; the console's "Log Pro payment" row reads both.
 
 **Supabase Vault (secrets the database itself uses to call edge functions):** `cron_edge_key`,
 `push_shared_secret`, `telegram_webhook_secret`, `ic_hmac_key`. Some must equal an edge secret of the same
@@ -131,6 +132,12 @@ live production database. Use your own test accounts, never touch real sellers' 
 database changes outside the release window below.
 
 The `api/*.js` functions only run on Vercel (or with `vercel dev` after `vercel link`).
+
+**`overrides` in `package.json` (23 Dec 2026).** Three libraries we do not use directly are forced to a
+newer major version to close security warnings: `plist` 5 (read by the Capacitor command-line tool) and
+`glob` 14 (read by the PWA and Sentry build plugins). Remove an override once that parent library asks for
+the patched version itself. After changing them, check that `npm run build` still lists the same
+precache files and `npx cap --version` still runs.
 
 ## 6. How changes reach users
 
@@ -154,6 +161,8 @@ your branch ──PR──▶ staging ──(Vercel preview at the fixed staging
   `public_car_listings` if you added a public column to `car_listings`.
 - Edge functions: before you redeploy one, download the deployed version and compare it with the repo.
 - Every PR adds a dated line to `docs/WORK_LOG.md`.
+- **Release from a `temp/release-...` branch, never a PR whose head is `staging`.** The repo deletes a PR's
+  branch after merge, so merging `staging` into `main` deletes `staging` and moves its open PRs to `main`.
 
 ## 7. Where the important logic lives
 
@@ -162,6 +171,11 @@ your branch ──PR──▶ staging ──(Vercel preview at the fixed staging
 | Which seller owns a new buyer? | DB function `resolve_lead_salesman()`; every way in (`api/whatsapp-lead.js`, `api/enquiry.js`, `api/booking.js`, chat) calls it |
 | What happens when a deal is won? | DB trigger `auto_create_customer_on_won` on `leads` (car sold, customer row, handover checklist). Undo only with `undo_car_sale` |
 | Live QR on the Live presenter (LIVE-QR) | `src/components/live/LiveQr.jsx` (the QR and its scanner pop-up) + `src/components/live/liveQr.js` (link `/s/<slug>?src=live`, `LIVE_QR_DEFAULT_ON` = on, pop-up replay `LIVE_QR_REPLAY_MS` = 2 min). Counted through `metadata.channel = 'live'` on `analytics_events` (no new table): seller dashboard via `get_salesman_minipage_stats()`, console via `platform_traffic_by_seller()` (migration `20261227c`, applied 2026-12-23). Lite and Premium |
+| Comment-to-DM on seller car posts (COMMENT-DM) | Flow: a feed post is sent (`zernio-seller/publish.ts`) -> `zernio-seller/comments.ts` `addCommentDm()` makes one Zernio comment automation per Facebook / Instagram account (words, keywords and link: `_shared/commentDm.js`) -> ids in `seller_comment_automations` -> the 15-minute sweep pauses / resumes / deletes them (`seller_comment_dm_due()`). Switch: `CommentDmCard.jsx` -> `set_seller_comment_dm()` -> `seller_autopost_settings.comment_dm`. The account sign-in must grant comments and messages (`connectScopes()`); an account connected for posting only shows a "Benarkan" button. Migration `20261230a` (applied 23 Dec 2026), `zernio-seller` v6 deployed. Zernio bills each automation run after 2,000 a month. Pro lapsing does not pause existing automations (not built). Test `npm run test:commentdm` |
+| Inbox to Leads (SOCIAL-INBOX) | Flow: Zernio webhook -> `supabase/functions/zernio-webhook` -> words checked in `_shared/socialInbox.js` (anything without a buying word is dropped before the database, never logged) -> seller may use Pro (`sellerAccess`) and switch on -> `social_lead_ingest()` -> `leads` (`lead_source` facebook / instagram) + `social_leads` + bell + push. The seller answers in Instagram / Facebook or inside Drevo (next row); a `message.sent` or own comment reply stamps the contact (`social_lead_replied()`). Daily cron `social-leads-purge` deletes deleted and 90-day unanswered ones. Screens: `SocialInboxCard.jsx` (switch, default off), the lead drawer's Chat button (`chat/social/useSocialThread.js`). Released 23 Dec 2026 (migration applied, `zernio-webhook` deployed with `--no-verify-jwt`). In Zernio, `comment.received`, `message.received`, `message.sent` must be ticked on the webhook or nothing arrives. Needs the comment + message permission from COMMENT-DM's sign-in. |
+| Reply inside Drevo (OMNICHAT) | No screen of its own (owner: use the existing Chat and CRM). The lead is a normal row in `leads`; Salesman Premium's Chat tab lists it with the other chats (`SellerInbox.jsx` + `social/useSocialChats.js`), the lead drawer's usual Chat button opens it (`ChatSheet.jsx`; `useHasSocialChat` shows the button only when the lead has a `social_leads` row, so nothing changes on screen before the migration), and `ChatThread.jsx` draws it, with its messages from `social/useSocialThread.js` (thread id `social:<social_leads id>`). Read and send: `zernio-seller` actions `inbox_thread` / `inbox_send` (`zernio-seller/inbox.ts`; rules in `_shared/inboxReply.js`: 24 hours free, a typed reply to 7 days, one DM per comment). The browser sends only the `social_leads` id; the function checks the row, the switch and that the account is on the caller's own Zernio profile. Messages are read from Zernio on each open and never stored or logged. A later DM with no buying word from an existing lead: `zernio-webhook` -> `social_lead_followup()`. Released 23 Dec 2026: both migrations applied, `zernio-webhook` (`--no-verify-jwt`) and `zernio-seller` deployed. Left: the three inbox events ticked in Zernio and a test with a real Facebook and Instagram message. Network logo: `social/NetworkLogo.jsx` (list row, chat header, lead card, lead drawer). |
+| Post views and likes (POST-STATS) | No database. Flow: `components/pro/PostStatsCard.jsx` (Analytics > Listings, Seller Pro only) -> `zernio-seller` action `post_stats` (`zernio-seller/stats.ts`): the seller's own Zernio profile (from the login) + only posts carrying their tag (`context.ts` `allMine`) -> Zernio `GET /v1/analytics` -> matched in `_shared/postStats.js`. Needs the `analytics` scope on the account (`connectScopes()`); an older connection shows an "allow" button. Zernio includes analytics with each connected account and refreshes about every 90 minutes. The card stays hidden until the deployed `zernio-seller` sends `stats` in its status. Released 23 Dec 2026. Accounts connected before that sign in again once. Test `npm run test:poststats` |
+| Seller Pro dashboard (PRO-DASH) | `SalesmanPremium.jsx` draws `salesmanPremium/ProDashboardTab.jsx` instead of `DashboardTab.jsx` when `zernio-seller` status says `allowed` (last answer kept in `localStorage` `sp_pro:<user id>`). Data: what the panel already loads, plus `get_seller_pro_traffic()` (own visits and taps per day and channel). Released 23 Dec 2026 (migration `20270102a` applied). No edge function change. The same flag adds the `sp-pro` class (warm colours on every tab, `theme/proSkin.css`) and swaps in `components/pro/ProSidebar.jsx`. |
 | Who is Premium, who is Lite, and what each may do | Section 7a below (the full gate list). One rule: DB `_salesman_is_premium(id)` = app `isPremiumSalesman` / `salesmanPlanState` (`src/utils/salesmanPlan.js`) |
 | Plans, listing caps, Premium ending | `plan_config` + triggers `enforce_listing_cap*`, job `sweep-premium-lapses`; app side `src/utils/plans.js`, `src/utils/planConfig.js` |
 | Payments | `record_subscription_payment`, `void_subscription_payment` (console only) |

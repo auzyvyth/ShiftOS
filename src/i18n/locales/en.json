@@ -1166,6 +1166,44 @@
     }
   },
   "salesmanPremium": {
+    "proDash": {
+      "more": "What is this",
+      "visits": "Total visits",
+      "visitsInfo": "Visits to your page and cars from every source, once a day per visitor. A green strip marks a month with WhatsApp or call taps.",
+      "visitsWord": "visits",
+      "y1": "1 year",
+      "m6": "6 months",
+      "m3": "3 months",
+      "m1": "1 month",
+      "days": "{{n}} days",
+      "visitsSeries": "Visits",
+      "tapsSeries": "WhatsApp taps",
+      "avgMonth": "Monthly average",
+      "noVisits": "No visits yet. Share your page to start.",
+      "popular": "Popular cars",
+      "popularInfo": "The cars viewed most in the last 30 days. Swipe, scroll or tap the card to see the next.",
+      "add": "+ Add",
+      "addFirst": "Add your first car",
+      "views30": "Views, 30 days",
+      "taps": "{{n}} taps",
+      "analytics": "Analytics",
+      "share": "Share",
+      "weekInfo": "Today's appointments, then the buyers to contact, most urgent first.",
+      "seeAll": "See all",
+      "today": "Today",
+      "message": "Message",
+      "open": "Open",
+      "nothing": "Nothing waiting this week.",
+      "byPlatform": "By platform",
+      "platformInfo": "Visits by where they came from. The green bar is the highest.",
+      "sort": "Sort",
+      "allTime": "All time",
+      "other": "Other",
+      "liveTitle1": "Go Live,",
+      "liveTitle2": "prices appear instantly",
+      "liveSub": "Calculator for TikTok Live",
+      "liveBtn": "Open calculator"
+    },
     "tabs": {
       "dashboard": "Dashboard",
       "listings": "My Listings",
@@ -1816,7 +1854,15 @@
         "change": "Change"
       }
     },
+    "socialLead": {
+      "comment": "Comment on {{net}}",
+      "dm": "Message on {{net}}",
+      "reply": "Reply on {{net}}",
+      "viewComment": "See the comment on {{net}}"
+    },
     "source": {
+      "facebook": "Facebook",
+      "instagram": "Instagram",
       "enquiry": "Enquiry",
       "manual": "Manual",
       "whatsapp": "WhatsApp",
@@ -8338,6 +8384,35 @@
     "dismiss": "Close"
   },
   "sellerSocial": {
+    "stats": {
+      "title": "Post views and likes",
+      "period": "Last 30 days",
+      "info": "Numbers from Facebook, Instagram and TikTok for car posts made through Drevo. Updated about every 90 minutes. A — means the platform has not sent a number yet.",
+      "views": "views",
+      "likes": "likes",
+      "loading": "Loading...",
+      "none": "No posts in the last 30 days.",
+      "failed": "Statistics could not be read. Try again in a while.",
+      "needsGrant": "{{name}} has not allowed statistics.",
+      "showAll": "Show all ({{count}})",
+      "showLess": "Show fewer"
+    },
+    "inbox": {
+      "title": "Buyer questions go to Leads",
+      "on": "On",
+      "off": "Off",
+      "intro": "Only comments and messages with words like price, loan or \"available\" become leads. Once someone is a lead, you can read and answer their conversation inside Drevo. It is fetched from Zernio when you open it and is not saved in Drevo. Zernio (the service that connects your accounts) can see all messages once you allow comments and messages. Unanswered leads are deleted after 90 days.",
+      "needsGrant": "{{name}} not allowed yet",
+      "consent": "Drevo will read this account's comments and messages."
+    },
+    "commentDm": {
+      "title": "Reply to comments by itself",
+      "on": "On: comments on your car posts are answered with the car link.",
+      "off": "Off: comments are not answered by themselves.",
+      "intro": "When a buyer comments HARGA, LOAN, MINAT or INFO, the car link goes to them by DM, then their comment gets a reply. Facebook and Instagram only, for posts made from now on. A car that is no longer live stops replying within 15 minutes.",
+      "needsGrant": "{{name}} has not allowed comments and messages, so comments cannot be answered yet.",
+      "grant": "Allow"
+    },
     "menu": "Post to my socials",
     "net": {
       "facebook": "Facebook Page",
@@ -8447,7 +8522,7 @@
       "post_not_found": "That post was not found, or it is older than 30 days.",
       "not_published": "That post is not live on Facebook, so there is nothing to take down.",
       "zernio_failed": "The posting service said no. Try again in a moment.",
-      "account_limit": "Your plan covers {{limit}} social accounts. Disconnect one, or ask us to add an account (RM20 a month)."
+      "account_limit": "Your plan covers {{limit}} social accounts. Disconnect one to connect another."
     },
     "auto": {
       "title": "Post by itself",
@@ -8525,5 +8600,40 @@
         "card": "Card"
       }
     }
+  },
+  "socialChat": {
+    "openIn": "Reply on {{net}}",
+    "deleted": "Message deleted",
+    "attachment": "Attachment: open {{net}} to see it",
+    "window": {
+      "closed": "Time to reply has ended",
+      "dmSent": "Waiting for the buyer's reply",
+      "waiting": "Waiting for the buyer's message"
+    },
+    "err": {
+      "generic": "That didn't work. Please try again.",
+      "too_long": "The message is too long.",
+      "inbox_off": "Turn on buyer questions in Settings > Social media first.",
+      "reconnect": "Reconnect your {{net}} account in Settings > Social media.",
+      "needs_grant": "Your {{net}} account hasn't allowed comments and messages yet. Allow it in Settings > Social media.",
+      "forbidden": "Replying inside Drevo needs Seller Pro.",
+      "not_found": "This conversation wasn't found.",
+      "read_failed": "The conversation couldn't be loaded. Please try again.",
+      "window_closed": "The time to reply has ended.",
+      "slow_down": "Too many messages. Try again in a while.",
+      "private_used": "This comment's DM was already sent, possibly by your automatic reply. You can write again once the buyer replies.",
+      "unknown_result": "Not sure if the message arrived. Check {{net}} before sending it again.",
+      "in_flight": "The message is being sent. Wait a moment.",
+      "billing_needed": "Messages can't be sent right now. Please contact Drevo.",
+      "meta_refused": "{{net}} refused this message. Reply in {{net}} instead.",
+      "send_failed": "The message wasn't sent. Please try again."
+    },
+    "info": {
+      "closed": "It has been over 7 days since the buyer wrote. Meta only allows a reply after they message again.",
+      "dmSent": "The first DM was sent. You can write again once the buyer replies.",
+      "waiting": "A DM can only be sent after the buyer messages you.",
+      "private": "Meta allows one DM per comment, within 7 days."
+    },
+    "oneDm": "One DM only"
   }
 }

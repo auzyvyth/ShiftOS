@@ -63,6 +63,8 @@ export const NOTIF_TARGETS = {
   // FINDME-2: a buyer posted a car this seller matches (trg_find_me_alert_sellers).
   // ref_id = find_me_posts.id; Lite and Premium open /find-me/<id>.
   find_me_post: "View request",
+  // SOCIAL-INBOX: a comment or DM with a buying word became a lead. ref_id = the lead.
+  social_lead: "View lead",
 };
 
 export const notifTargetLabel = (n) =>
@@ -116,7 +118,7 @@ function NotifRow({ n, onSeen, onOpen, timeAgo }) {
         gap: 10,
         padding: "12px 16px",
         borderBottom: "1px solid rgba(255,255,255,0.04)",
-        background: n.is_read ? "transparent" : "rgba(96,165,250,0.06)",
+        background: n.is_read ? "transparent" : "rgba(var(--sp-accent-rgb,96,165,250),0.06)",
         cursor: clickable ? "pointer" : "default",
       }}
     >
@@ -126,22 +128,22 @@ function NotifRow({ n, onSeen, onOpen, timeAgo }) {
         aria-hidden
         style={{
           width: 6, height: 6, borderRadius: 99, marginTop: 5, flexShrink: 0,
-          background: n.is_read ? "transparent" : "#3b82f6",
+          background: n.is_read ? "transparent" : "var(--sp-accent,#3b82f6)",
         }}
       />
       <div style={{ flex: 1, minWidth: 0 }}>
-        <p style={{ margin: "0 0 2px", fontSize: 12, fontWeight: 600, color: n.is_read ? "#9ca3af" : "#f1f5f9" }}>
+        <p style={{ margin: "0 0 2px", fontSize: 12, fontWeight: 600, color: n.is_read ? "var(--sp-sec,#9ca3af)" : "var(--sp-text,#f1f5f9)" }}>
           {n.title}
         </p>
         {n.body && (
-          <p style={{ margin: "0 0 4px", fontSize: 11, color: "#4b5563", overflowWrap: "anywhere" }}>
+          <p style={{ margin: "0 0 4px", fontSize: 11, color: "var(--sp-dim,#4b5563)", overflowWrap: "anywhere" }}>
             {n.body}
           </p>
         )}
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 10, color: "#374151" }}>{timeAgo(n.created_at)}</span>
+          <span style={{ fontSize: 10, color: "var(--sp-faint,#374151)" }}>{timeAgo(n.created_at)}</span>
           {target && (
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 2, fontSize: 10, fontWeight: 600, color: "#60a5fa" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 2, fontSize: 10, fontWeight: 600, color: "var(--sp-accent-text,#60a5fa)" }}>
               {target} <ChevronRight size={11} />
             </span>
           )}
@@ -195,7 +197,7 @@ export default function NotificationPanel({
         onClick={(e) => e.stopPropagation()}
         style={{
           ...shell,
-          background: "#111827",
+          background: "var(--sp-card,#111827)",
           border: "1px solid rgba(255,255,255,0.1)",
           zIndex: 999,
           display: "flex",
@@ -204,7 +206,7 @@ export default function NotificationPanel({
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 16px", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
-          <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "#f1f5f9" }}>
+          <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: "var(--sp-text,#f1f5f9)" }}>
             {t("notifPanel.notifications")}{" "}
             {unreadCount > 0 && (
               <span style={{ marginLeft: 6, fontSize: 10, background: "#ef4444", color: "#fff", borderRadius: 99, padding: "1px 6px" }}>
@@ -213,14 +215,14 @@ export default function NotificationPanel({
             )}
           </p>
           {unreadCount > 0 && (
-            <button onClick={onMarkAllRead} style={{ background: "none", border: "none", fontSize: 10, color: "#60a5fa", cursor: "pointer", padding: 0 }}>
+            <button onClick={onMarkAllRead} style={{ background: "none", border: "none", fontSize: 10, color: "var(--sp-accent-text,#60a5fa)", cursor: "pointer", padding: 0 }}>
               {t("notifPanel.markAllRead")}
             </button>
           )}
         </div>
         <div style={{ overflowY: "auto", flex: 1 }}>
           {notifications.length === 0 && (
-            <p style={{ margin: 0, padding: "24px 16px", fontSize: 12, color: "#4b5563", textAlign: "center" }}>
+            <p style={{ margin: 0, padding: "24px 16px", fontSize: 12, color: "var(--sp-dim,#4b5563)", textAlign: "center" }}>
               {t("notifPanel.noNotificationsYet")}
             </p>
           )}

@@ -35,8 +35,8 @@ export default function AvailabilityEditor({ ownerId, dealerId, dark = false, th
   const c = premium
     ? { card: PD.card, border: "transparent", text: PD.text, muted: PD.textMuted, chipBg: PD.raised, chipBorder: "transparent", inputBg: PD.raised, box: PD.textMuted }
     : dark
-    ? { card: "#0d1117", border: "rgba(255,255,255,0.08)", text: "#f1f5f9", muted: "#64748b", chipBg: "rgba(255,255,255,0.04)", chipBorder: "rgba(255,255,255,0.1)", inputBg: "rgba(255,255,255,0.05)" }
-    : { card: "#fff", border: "transparent", text: "#111827", muted: "#6b7280", chipBg: "#f5f6f8", chipBorder: "transparent", inputBg: "#f5f6f8" };
+    ? { card: "var(--sp-card,#0d1117)", border: "rgba(255,255,255,0.08)", text: "var(--sp-text,#f1f5f9)", muted: "var(--sp-muted,#64748b)", chipBg: "rgba(255,255,255,0.04)", chipBorder: "rgba(255,255,255,0.1)", inputBg: "rgba(255,255,255,0.05)" }
+    : { card: "#fff", border: "transparent", text: "#111827", muted: "var(--sp-muted,#6b7280)", chipBg: "#f5f6f8", chipBorder: "transparent", inputBg: "#f5f6f8" };
 
   useEffect(() => {
     if (!ownerId) return;
@@ -97,7 +97,7 @@ export default function AvailabilityEditor({ ownerId, dealerId, dark = false, th
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       {!premium && (
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <Clock size={16} color="#dc2626" />
+          <Clock size={16} color="var(--sp-accent,#dc2626)" />
           <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: c.text }}>{t("availability.title")}</p>
         </div>
       )}
@@ -119,8 +119,8 @@ export default function AvailabilityEditor({ ownerId, dealerId, dark = false, th
                 style={{
                   minWidth: 52, padding: "8px 4px", borderRadius: 8, cursor: "pointer", fontSize: 12, fontWeight: 700,
                   fontFamily: "inherit", transition: "all 0.15s",
-                  background: on ? "#dc2626" : c.chipBg,
-                  border: on ? "1px solid #dc2626" : `1px solid ${c.chipBorder}`,
+                  background: on ? "var(--sp-accent,#dc2626)" : c.chipBg,
+                  border: on ? "1px solid var(--sp-accent,#dc2626)" : `1px solid ${c.chipBorder}`,
                   color: on ? "#fff" : c.muted,
                 }}
               >
@@ -158,8 +158,8 @@ export default function AvailabilityEditor({ ownerId, dealerId, dark = false, th
                 onClick={() => setSlotMinutes(m)}
                 style={{
                   padding: "8px 18px", borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 700, fontFamily: "inherit",
-                  background: on ? "#dc2626" : c.chipBg,
-                  border: on ? "1px solid #dc2626" : `1px solid ${c.chipBorder}`,
+                  background: on ? "var(--sp-accent,#dc2626)" : c.chipBg,
+                  border: on ? "1px solid var(--sp-accent,#dc2626)" : `1px solid ${c.chipBorder}`,
                   color: on ? "#fff" : c.muted,
                 }}
               >
@@ -172,7 +172,7 @@ export default function AvailabilityEditor({ ownerId, dealerId, dark = false, th
 
       {/* Active toggle */}
       <label onClick={() => setIsActive((v) => !v)} style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer", userSelect: "none" }}>
-        <div style={{ width: 18, height: 18, borderRadius: 4, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: isActive ? "#dc2626" : "transparent", border: isActive ? "1px solid #dc2626" : `2px solid ${c.box || c.chipBorder}` }}>
+        <div style={{ width: 18, height: 18, borderRadius: 4, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: isActive ? "var(--sp-accent,#dc2626)" : "transparent", border: isActive ? "1px solid var(--sp-accent,#dc2626)" : `2px solid ${c.box || c.chipBorder}` }}>
           {isActive && <Check size={12} color="#fff" strokeWidth={3} />}
         </div>
         <span style={{ fontSize: 13, color: c.text }}>{t("availability.acceptBookings")}</span>
@@ -183,7 +183,7 @@ export default function AvailabilityEditor({ ownerId, dealerId, dark = false, th
         onClick={save}
         disabled={saving}
         style={{
-          alignSelf: "flex-start", background: "#dc2626", color: "#fff", border: "none", borderRadius: 10,
+          alignSelf: "flex-start", background: "var(--sp-accent,#dc2626)", color: "#fff", border: "none", borderRadius: 10,
           padding: "11px 26px", fontSize: 14, fontWeight: 700, fontFamily: "inherit",
           cursor: saving ? "not-allowed" : "pointer", opacity: saving ? 0.6 : 1,
         }}

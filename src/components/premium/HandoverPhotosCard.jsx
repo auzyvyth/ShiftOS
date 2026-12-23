@@ -29,7 +29,7 @@ const pathOf = (url, uid) => {
   return i < 0 ? null : decodeURIComponent(String(url).slice(i + '/car-images/'.length).split('?')[0]);
 };
 
-export default function HandoverPhotosCard({ userId, accent = '#DC2626', onAccent = '#fff' }) {
+export default function HandoverPhotosCard({ userId, accent = 'var(--sp-accent,#DC2626)', onAccent = '#fff' }) {
   const { t } = useTranslation();
   const [rows, setRows] = useState(undefined);
   const [notReady, setNotReady] = useState(false);

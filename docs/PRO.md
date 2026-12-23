@@ -5,8 +5,10 @@ Step 1 for sellers is built (SELLER-SOCIAL, 2026-12-22, `docs/FEATURES.md`): a s
 and posts a car by hand, open only to a pilot list until the Pro plan exists. Step 2 (automatic posts, reconnect alerts) and step 3 (the
 Pro plan) follow. Owner, 2026-12-22: Pro is for recon and used sellers; it holds auto-posting (step 2: new car, price drop, sold
 takedown; no weekly offer post) and the per-car per-platform analytics (step 3). Step 3 builds the plan itself: migration
-`20261228b_pro_plan.sql` (from the parked `pro_tier.sql`), proposed price RM99 founding for the first 20 then RM149, 2 social accounts
-included, RM20 a month each extra (`PLAN_CONFIG.salesman_full`, owner to confirm).
+`20261228b_pro_plan.sql` (from the parked `pro_tier.sql`, applied 2026-12-22).
+Price (owner, 2026-12-23): ONE fixed RM129 a month, no founding step, 3 social accounts included (Facebook Page, Instagram, TikTok;
+`PLAN_CONFIG.salesman_full.proPrice` / `proAccountsIncluded`). No paid extra account: those three are every network a seller can
+connect (`PLATFORMS` in `supabase/functions/zernio-seller/publish.ts`). Threads would be a 4th, not built.
 This repo is PUBLIC: no prices the owner has not published, no keys, nothing that shows how to use a hole.
 
 ## 1. Decisions so far
@@ -40,6 +42,8 @@ Pro's price must clear the early cost with room: the price is a market question,
      and a grid sort change. Never unlabelled (paid ranking must say so).
    - **Never lose a lead:** comments and DMs on posts land in the pipeline with the car attached; the assistant DRAFTS a reply, a HUMAN sends
      (AI trust boundary, 2026-08-23). Needs a `leads.lead_source` value, the PDPA privacy line, and a check of Meta's DM rules through Zernio.
+     BUILT 2026-12-23 (SOCIAL-INBOX, `docs/FEATURES.md`), not released. Owner: only messages with buying words are saved, the seller replies in
+     Instagram / Facebook (no draft, no AI), TikTok later, unanswered ones deleted after 90 days.
    - Not new value (Premium already has them): Studio, Live, loan poster. Done-for-you exists separately.
 
 ## 4. Honest limits (say them in the product, never hide them)
@@ -65,7 +69,6 @@ Pro's price must clear the early cost with room: the price is a market question,
 Parked SQL: `supabase/parked/pro_tier.sql` (`pro_subscriptions`, `record_pro_payment`, `revoke_pro`, `my_pro_status`); re-check its guards before use.
 
 ## 7. Open questions for the owner
-- Pro price and the founding offer.
 - Which two of the candidate values go in the first release.
 - What "SCVR" means in the analytics screen (conversion = views to enquiries?).
 - Dealers or solo sellers first.

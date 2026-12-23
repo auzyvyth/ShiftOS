@@ -30,8 +30,8 @@ import ModelYearPick from "./ModelYearPick";
 // keeps a set year; price and specs still follow new_car_models whatever the year.
 
 const themes = {
-  light: { fg: "#111827", sub: "#6b7280", line: "#e5e7eb", card: "#fff", soft: "#f9fafb", input: "#fff", on: "rgba(220,38,38,0.06)", onLine: "#dc2626" },
-  dark:  { fg: "#f1f5f9", sub: "#9ca3af", line: "rgba(255,255,255,0.1)", card: "rgba(255,255,255,0.03)", soft: "rgba(255,255,255,0.04)", input: "rgba(255,255,255,0.05)", on: "rgba(220,38,38,0.12)", onLine: "rgba(220,38,38,0.5)" },
+  light: { fg: "#111827", sub: "var(--sp-muted,#6b7280)", line: "var(--sp-soft,#e5e7eb)", card: "#fff", soft: "#f9fafb", input: "#fff", on: "rgba(220,38,38,0.06)", onLine: "var(--sp-accent,#dc2626)" },
+  dark:  { fg: "var(--sp-text,#f1f5f9)", sub: "var(--sp-sec,#9ca3af)", line: "rgba(255,255,255,0.1)", card: "rgba(255,255,255,0.03)", soft: "rgba(255,255,255,0.04)", input: "rgba(255,255,255,0.05)", on: "rgba(220,38,38,0.12)", onLine: "rgba(220,38,38,0.5)" },
 };
 
 // DB exception -> a reason key (words in i18n newCarForm.err.*). A new code needs a line
@@ -291,7 +291,7 @@ export default function NewCarForm({ profile, brand: brandProp, listing, onCreat
 
       {(editing || chosen) && (
         <button type="button" onClick={save} disabled={!canSave}
-          style={{ height: 46, borderRadius: 12, border: "none", background: canSave ? "#dc2626" : th.soft, color: canSave ? "#fff" : th.sub, fontSize: 15, fontWeight: 700, cursor: canSave ? "pointer" : "default", fontFamily: "inherit" }}>
+          style={{ height: 46, borderRadius: 12, border: "none", background: canSave ? "var(--sp-accent,#dc2626)" : th.soft, color: canSave ? "#fff" : th.sub, fontSize: 15, fontWeight: 700, cursor: canSave ? "pointer" : "default", fontFamily: "inherit" }}>
           {saving ? t("newCarForm.saving") : editing ? t("newCarForm.saveChanges") : t("newCarForm.putItOnMyPage")}
         </button>
       )}

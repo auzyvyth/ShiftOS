@@ -76,8 +76,8 @@ flowchart TB
   EF --> PUSH & TG & MAIL & AI
   EF -->|zernio-post superadmin only SOCIAL-1| ZN
   EF -->|zernio-marketing superadmin only MARKETING-1| ZN
-  EF -->|zernio-seller pilot sellers SELLER-SOCIAL: own accounts, own profile| ZN
-  ZN -->|zernio-webhook account.disconnected, signed| EF
+  EF -->|zernio-seller pilot sellers SELLER-SOCIAL: own accounts, own profile; read + reply OMNICHAT| ZN
+  ZN -->|zernio-webhook signed: account.disconnected, comments and DMs SOCIAL-INBOX| EF
   CRON -->|weekly| GOV
 ```
 

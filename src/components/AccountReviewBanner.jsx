@@ -43,10 +43,10 @@ export default function AccountReviewBanner({ profile }) {
     >
       <Icon size={16} style={{ color: accent, flexShrink: 0, marginTop: 1 }} />
       <div style={{ minWidth: 0 }}>
-        <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: "#f1f5f9" }}>
+        <p style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: "var(--sp-text,#f1f5f9)" }}>
           {rejected ? "We couldn't approve your account yet" : "Your account is under review"}
         </p>
-        <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "#9ca3af", lineHeight: 1.6 }}>
+        <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "var(--sp-sec,#9ca3af)", lineHeight: 1.6 }}>
           {rejected
             ? "Fix the point below and your account goes straight back into the queue — your listings and details are all still here."
             : "Everything works while you wait. Once we've confirmed your details you can also answer buyers' Find me posts."}

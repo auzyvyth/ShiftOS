@@ -12,6 +12,8 @@ import { postTitle } from '../../utils/findMe';
 import FindMeActive from '../findme/FindMeActive';
 import { useFindMeActive } from '../../hooks/useFindMeActive';
 import { useModalHistory } from '../../hooks/useModalHistory';
+import useSocialChats from './social/useSocialChats';
+import NetworkLogo from './social/NetworkLogo';
 
 // Seller-side inbox. `theme` picks the palette so the same component sits on a
 // light dealer dashboard or a dark salesman panel without a second copy.
@@ -23,6 +25,9 @@ import { useModalHistory } from '../../hooks/useModalHistory';
 // A guest buyer shows as "Guest 4F2A" — deliberately anonymous until they
 // choose to register. A registered buyer shows their own name with a verified
 // mark, which is the difference the seller can actually act on.
+//
+// OMNICHAT: with `socialSellerId` (Salesman Premium only) the list also holds the seller's
+// Facebook / Instagram buyers, as ordinary rows; ChatThread reads those from social/.
 //
 // TWO SCREENS, NEVER A SPLIT PANE. Opening a conversation replaces the list
 // with the conversation, full-bleed over the whole viewport — the way every
@@ -65,9 +70,15 @@ export default function SellerInbox({
   // reserve; Premium uses a drawer and just has 24px of padding). Passed in
   // rather than detected: only the page knows its own chrome.
   bottomInset = 0,
+  // The seller's own id, to list their Facebook / Instagram chats too.
+  socialSellerId = null,
 }) {
   const { t: tr } = useTranslation();
-  const { threads, loading, totalUnread } = useChatThreads({ salesmanId, dealerId });
+  const { threads: ownThreads, loading, totalUnread } = useChatThreads({ salesmanId, dealerId });
+  const social = useSocialChats(socialSellerId);
+  const threads = social.threads.length
+    ? [...ownThreads, ...social.threads].sort((a, b) => (Date.parse(b.last_message_at) || 0) - (Date.parse(a.last_message_at) || 0))
+    : ownThreads;
   // FINDME-8: a Find me chat whose buyer's request is still open gets the active icon on its row.
   // Only asks when this inbox has a Find me chat at all (src/hooks/useFindMeActive.js).
   const findMeActive = useFindMeActive(threads.some(x => x.find_me_post_id), threads.length);
@@ -128,13 +139,13 @@ export default function SellerInbox({
   // and red only for fills (the unread counts).
   const prem = theme === 'premium';
   const rowActive = prem ? P.raised : dark ? 'rgba(220,38,38,0.10)' : 'rgba(220,38,38,0.05)';
-  const rowLine = prem ? P.line : dark ? 'rgba(255,255,255,0.05)' : '#f3f4f6';
-  const ph = prem ? P.raised : dark ? 'rgba(255,255,255,0.06)' : '#f3f4f6';
+  const rowLine = prem ? P.line : dark ? 'rgba(255,255,255,0.05)' : 'var(--sp-text,#f3f4f6)';
+  const ph = prem ? P.raised : dark ? 'rgba(255,255,255,0.06)' : 'var(--sp-text,#f3f4f6)';
 
   const open = threads.find(x => x.id === openId) || null;
-  const carOf = (x) => x.listing ? [x.listing.year, x.listing.brand, x.listing.model].filter(Boolean).join(' ')
+  const carName = (x) => x.listing ? [x.listing.year, x.listing.brand, x.listing.model].filter(Boolean).join(' ')
     : x.find_me_post_id ? (x.post ? tr('sellerInbox.findMe', { title: postTitle(x.post) }) : tr('sellerInbox.findMePost'))
-    : tr('sellerInbox.carEnquiry');
+    : x.social ? '' : tr('sellerInbox.carEnquiry');
 
   if (loading) {
     return <p style={{ fontSize:13, color:t.sub, padding:'32px 0', textAlign:'center' }}>{tr('sellerInbox.loading')}</p>;
@@ -155,10 +166,10 @@ export default function SellerInbox({
   const list = (
     <div style={{ background: prem ? t.panel : t.bg, border: prem ? 'none' : `1px solid ${t.border}`, borderRadius: prem ? P.radius.card : 14, overflow:'hidden', display:'flex', flexDirection:'column', height: fullHeight ? '100%' : undefined, minHeight:0, fontFamily:t.font }}>
       <div style={{ display:'flex', alignItems:'center', gap:8, padding: prem ? '16px 18px' : '12px 14px', borderBottom:`1px solid ${t.border}`, background:t.panel, flexShrink:0 }}>
-        <MessageSquare size={15} style={{ color: prem ? t.sub : '#dc2626' }} />
+        <MessageSquare size={15} style={{ color: prem ? t.sub : 'var(--sp-accent,#dc2626)' }} />
         <p style={{ margin:0, fontSize: prem ? 15 : 13, fontWeight:700, color:t.text, flex:1 }}>{tr('sellerInbox.messages')}</p>
         {totalUnread > 0 && (
-          <span style={{ fontSize:11, fontWeight:700, color:'#fff', background:'#dc2626', borderRadius:20, padding:'1px 8px' }}>{totalUnread}</span>
+          <span style={{ fontSize:11, fontWeight:700, color:'#fff', background:'var(--sp-accent,#dc2626)', borderRadius:20, padding:'1px 8px' }}>{totalUnread}</span>
         )}
       </div>
       <div style={{ ...(fullHeight ? { flex:1, minHeight:0 } : { maxHeight:'min(520px, 60vh)' }), overflowY:'auto' }}>
@@ -173,7 +184,7 @@ export default function SellerInbox({
                 : <div style={{ width:42, height:42, borderRadius:9, background:ph, flexShrink:0 }} />}
               <div style={{ flex:1, minWidth:0 }}>
                 <div style={{ display:'flex', alignItems:'center', gap:5, marginBottom:1 }}>
-                  {row.buyer_is_anon
+                  {row.social ? <NetworkLogo platform={row.social} /> : row.buyer_is_anon
                     ? <UserCircle2 size={12} style={{ color:t.sub, flexShrink:0 }} />
                     : <BadgeCheck size={12} style={{ color:t.ok, flexShrink:0 }} />}
                   <span style={{ fontSize:13, fontWeight: unread ? 700 : 600, color:t.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
@@ -185,12 +196,12 @@ export default function SellerInbox({
                   {/* FINDME-8: icon only here, the row has no room for the word. */}
                   {findMeActive.threadIds.has(row.id) && <FindMeActive color={t.ok} word={false} size={12} />}
                   <p style={{ margin:0, fontSize:11.5, color:t.sub, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap', minWidth:0 }}>
-                    {carOf(row)}
+                    {carName(row)}
                   </p>
                 </div>
               </div>
               {unread > 0 && (
-                <span style={{ flexShrink:0, minWidth:19, height:19, borderRadius:10, background:'#dc2626', color:'#fff', fontSize:10.5, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', padding:'0 5px' }}>
+                <span style={{ flexShrink:0, minWidth:19, height:19, borderRadius:10, background:'var(--sp-accent,#dc2626)', color:'#fff', fontSize:10.5, fontWeight:700, display:'flex', alignItems:'center', justifyContent:'center', padding:'0 5px' }}>
                   {unread}
                 </span>
               )}
@@ -268,7 +279,7 @@ export default function SellerInbox({
                   fontWeight: here ? 700 : 500,
                 }}>
                   <span aria-hidden style={{ width:5, height:5, borderRadius:'50%', flexShrink:0,
-                    background: here ? (prem ? P.card : '#dc2626') : done ? t.sub : 'transparent',
+                    background: here ? (prem ? P.card : 'var(--sp-accent,#dc2626)') : done ? t.sub : 'transparent',
                     border: done || here ? 'none' : `1px solid ${t.border}` }} />
                   {STAGE_CONFIG[key]?.label || key}
                 </span>
@@ -299,11 +310,11 @@ export default function SellerInbox({
         aiUpgrade={aiUpgrade}
         upgradeHref={upgradeHref}
         headerName={open.buyer_label}
-        headerSub={carOf(open)}
+        headerSub={carName(open)}
         headerBelow={stageStrip}
         headerRight={stagePill}
         headerLeft={
-          <button onClick={() => setOpenId(null)} aria-label={tr('sellerInbox.back')}
+          <button onClick={() => { setOpenId(null); social.reload(); }} aria-label={tr('sellerInbox.back')}
             style={{ display:'flex', alignItems:'center', justifyContent:'center', width:32, height:32, borderRadius: prem ? P.radius.pill : 9, background: prem ? P.raised : 'none', border: prem ? 'none' : `1px solid ${t.border}`, color:t.sub, cursor:'pointer', flexShrink:0 }}>
             <ArrowLeft size={16} />
           </button>

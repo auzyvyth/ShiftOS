@@ -90,14 +90,14 @@ export default function MotionPosterGuide({ onClose, kind = 'motion' }) {
 
   return createPortal(
     <div style={{ fontFamily: 'var(--xd-font-body)' }}>
-      <div aria-hidden="true" style={{ position: 'fixed', zIndex: 10020, pointerEvents: 'none', top: spot.top - 5, left: spot.left - 5, width: spot.width + 10, height: spot.height + 10, boxSizing: 'border-box', borderRadius: 14, border: '2px solid #dc2626', boxShadow: '0 0 0 9999px rgba(0,0,0,.55)' }} />
+      <div aria-hidden="true" style={{ position: 'fixed', zIndex: 10020, pointerEvents: 'none', top: spot.top - 5, left: spot.left - 5, width: spot.width + 10, height: spot.height + 10, boxSizing: 'border-box', borderRadius: 14, border: '2px solid var(--sp-accent,#dc2626)', boxShadow: '0 0 0 9999px rgba(0,0,0,.55)' }} />
       <div ref={cardRef} role="status" data-tour-layer="" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}
-        style={{ position: 'fixed', zIndex: 10021, top, left, width, boxSizing: 'border-box', background: '#181b21', color: '#f4f5f7', borderRadius: 16, padding: '14px 16px', boxShadow: '0 16px 40px rgba(0,0,0,.55)' }}>
-        <p style={{ margin: 0, fontSize: 11, letterSpacing: '.18em', textTransform: 'uppercase', color: 'rgba(244,245,247,.6)' }}>{c.of(spot.n)}</p>
+        style={{ position: 'fixed', zIndex: 10021, top, left, width, boxSizing: 'border-box', background: 'var(--sp-raised,#181b21)', color: 'var(--sp-text,#f4f5f7)', borderRadius: 16, padding: '14px 16px', boxShadow: '0 16px 40px rgba(0,0,0,.55)' }}>
+        <p style={{ margin: 0, fontSize: 11, letterSpacing: '.18em', textTransform: 'uppercase', color: 'rgba(var(--sp-text-rgb,244,245,247),.6)' }}>{c.of(spot.n)}</p>
         <p style={{ margin: '4px 0', fontFamily: "'Bebas Neue', sans-serif", fontSize: 28, lineHeight: 1 }}>{head}</p>
-        <p style={{ margin: '0 0 10px', fontSize: 14, lineHeight: 1.45, color: 'rgba(244,245,247,.8)' }}>{body}</p>
+        <p style={{ margin: '0 0 10px', fontSize: 14, lineHeight: 1.45, color: 'rgba(var(--sp-text-rgb,244,245,247),.8)' }}>{body}</p>
         <button type="button" onClick={onClose}
-          style={{ width: '100%', minHeight: 44, borderRadius: 12, border: 'none', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer', color: '#fff', background: spot.n === 3 ? '#dc2626' : 'rgba(255,255,255,.08)' }}>
+          style={{ width: '100%', minHeight: 44, borderRadius: 12, border: 'none', fontFamily: 'inherit', fontSize: 14, fontWeight: 700, cursor: 'pointer', color: '#fff', background: spot.n === 3 ? 'var(--sp-accent,#dc2626)' : 'rgba(255,255,255,.08)' }}>
           {spot.n === 3 ? c.done : c.skip}
         </button>
       </div>

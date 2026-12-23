@@ -165,7 +165,7 @@ export const preciseUntil = (iso, now = Date.now(), L = {}) => {
 };
 export const timeLabels = translatedMap("time", ["ago", "justNow", "in", "now"]);
 // One neutral chip for a lead whose stage doesn't map to a known hue.
-export const STAGE_NEUTRAL = { bg: "rgba(255,255,255,0.06)", border: "rgba(255,255,255,0.12)", tx: "#cbd5e1" };
+export const STAGE_NEUTRAL = { bg: "rgba(255,255,255,0.06)", border: "rgba(255,255,255,0.12)", tx: "var(--sp-soft,#cbd5e1)" };
 // Booking status labels for the Bookings tab.
 export const STATUS_LABEL = translatedMap("bookingStatus", ["pending", "confirmed", "rescheduled", "cancelled", "completed", "no_show"]);
 
@@ -266,7 +266,7 @@ export const getHeatScore = (lead) => {
  const score = stageWeight - penalty;
  if (score >= 4) return { score, icon: Flame, label: "hot", color: "#f87171" };
  if (score >= 2) return { score, icon: TrendingUp, label: "warm", color: "#fbbf24" };
- return { score, icon: Snowflake, label: "cold", color: "#93c5fd" };
+ return { score, icon: Snowflake, label: "cold", color: "var(--sp-accent-text,#93c5fd)" };
 };
 
 export const LOST_REASONS = ["Price", "Timing", "Competitor", "Ghost", "CarSold"];
@@ -312,15 +312,15 @@ export function SubTabs({ value, onChange, items, premium = false }) {
  onClick={() => onChange(key)}
  style={{
  fontSize: 12, fontWeight: 600, padding: "6px 14px", borderRadius: 8, cursor: "pointer",
- background: value === key ? "rgba(37,99,235,0.15)" : "rgba(255,255,255,0.04)",
- border: `1px solid ${value === key ? "rgba(37,99,235,0.35)" : "rgba(255,255,255,0.08)"}`,
- color: value === key ? "#93c5fd" : "#6b7280",
+ background: value === key ? "rgba(var(--sp-accent-rgb,37,99,235),0.15)" : "rgba(255,255,255,0.04)",
+ border: `1px solid ${value === key ? "rgba(var(--sp-accent-rgb,37,99,235),0.35)" : "rgba(255,255,255,0.08)"}`,
+ color: value === key ? "var(--sp-accent-text,#93c5fd)" : "var(--sp-muted,#6b7280)",
  display: "flex", alignItems: "center", gap: 6, fontFamily: "inherit",
  }}
  >
  {label}
  {badge > 0 && (
- <span style={{ fontSize: 10, fontWeight: 700, background: "#2563eb", color: "#fff", borderRadius: 99, padding: "0px 5px", minWidth: 16, textAlign: "center" }}>
+ <span style={{ fontSize: 10, fontWeight: 700, background: "var(--sp-accent-deep,#2563eb)", color: "#fff", borderRadius: 99, padding: "0px 5px", minWidth: 16, textAlign: "center" }}>
  {badge}
  </span>
  )}

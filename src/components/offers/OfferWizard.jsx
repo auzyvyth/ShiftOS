@@ -239,7 +239,7 @@ export default function OfferWizard({ userId, listings, blocked, onOpenChange, o
   const row = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 54, padding: '0 16px' };
   const rowLab = { margin: 0, fontSize: 14, fontWeight: 600, color: P.text };
   const bare = { minHeight: 40, minWidth: 0, border: 'none', background: 'transparent', color: P.text, fontSize: 15, fontWeight: 600, fontFamily: 'inherit', outline: 'none', textAlign: 'right' };
-  const pill = { width: '100%', minHeight: 54, borderRadius: P.radius.pill, border: 'none', background: WHITE, color: '#0b0c0f', fontSize: 16, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit' };
+  const pill = { width: '100%', minHeight: 54, borderRadius: P.radius.pill, border: 'none', background: WHITE, color: 'var(--sp-canvas,#0b0c0f)', fontSize: 16, fontWeight: 700, cursor: busy ? 'wait' : 'pointer', fontFamily: 'inherit' };
   const pillOut = { ...pill, minHeight: 50, background: 'transparent', color: WHITE, fontWeight: 600, fontSize: 15, boxShadow: 'inset 0 0 0 1.5px rgba(255,255,255,0.32)' };
   const roundBtn = { width: 40, height: 40, borderRadius: '50%', border: 'none', background: 'rgba(255,255,255,0.09)', color: P.text, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 };
   const h1 = { margin: '0 0 8px', fontSize: 'clamp(24px, 7vw, 30px)', lineHeight: 1.15, fontWeight: 800, letterSpacing: '-0.02em', textAlign: 'center', overflowWrap: 'anywhere' };
@@ -279,7 +279,7 @@ export default function OfferWizard({ userId, listings, blocked, onOpenChange, o
                 <h2 style={h1}>{carName}</h2>
                 <p style={sub}>{t('ow.dailySub')}</p>
                 <div className="keep-alpha ow-pop" style={{ width: 168, height: 104, margin: '14px auto 16px', flexShrink: 0, borderRadius: 18, overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  background: 'radial-gradient(ellipse 46% 16% at 50% 83%, rgba(220,38,38,0.2), rgba(0,0,0,0) 72%), radial-gradient(ellipse 72% 58% at 50% 40%, #2a2d33 0%, #17191d 55%, #0c0d10 100%)' }}>
+                  background: 'radial-gradient(ellipse 46% 16% at 50% 83%, rgba(220,38,38,0.2), rgba(0,0,0,0) 72%), radial-gradient(ellipse 72% 58% at 50% 40%, var(--sp-hover,#2a2d33) 0%, #17191d 55%, var(--sp-canvas,#0c0d10) 100%)' }}>
                   {photo
                     ? <img src={cdnImg(photo, 400, 70)} alt={carName} style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', background: 'transparent' }} />
                     : <Car size={44} strokeWidth={1.4} color="rgba(255,255,255,0.5)" />}
@@ -297,7 +297,7 @@ export default function OfferWizard({ userId, listings, blocked, onOpenChange, o
                         const on = form.gifts.includes(g.key);
                         return (
                           <button key={g.key} type="button" aria-pressed={on} onClick={() => toggle(g.key)}
-                            style={{ minHeight: 38, padding: '0 14px', borderRadius: 999, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, background: on ? WHITE : P.raised, color: on ? '#0b0c0f' : P.textSec }}>
+                            style={{ minHeight: 38, padding: '0 14px', borderRadius: 999, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, background: on ? WHITE : P.raised, color: on ? 'var(--sp-canvas,#0b0c0f)' : P.textSec }}>
                             {giftLabel(g.key, lang)}
                           </button>
                         );

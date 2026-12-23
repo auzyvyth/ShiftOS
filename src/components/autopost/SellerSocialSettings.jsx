@@ -4,6 +4,8 @@
 // and TikTok, and sees the posts they sent from Drevo in the last 30 days.
 // Shown by: src/pages/SalesmanPremium.jsx, Settings section key "socials", only when the
 // `zernio-seller` edge function says this login is allowed (`useSellerSocial`).
+// Also shows CommentDmCard.jsx (comment on a post -> DM with the car link) and SocialInboxCard.jsx
+// (comments / DMs with a buying word -> Leads).
 // Talks to: edge function `zernio-seller` (status, connect, disconnect, recent, takedown) through
 // sellerZernioApi.js. Connect opens Zernio's hosted sign-in, then the platform's own login page;
 // it comes back to /salesman-premium/socials?social=<platform>&connected=... (or &error=...).
@@ -18,6 +20,8 @@ import { premiumDark as P } from '../../theme/tokens';
 import { callSeller, explainSeller, SOCIAL_PLATFORMS } from './sellerZernioApi';
 import AutoPostCard from './AutoPostCard';
 import PostDesignCard from './PostDesignCard';
+import CommentDmCard from './CommentDmCard';
+import SocialInboxCard from './SocialInboxCard';
 
 const font = 'var(--xd-font-body, Outfit, system-ui, sans-serif)';
 const card = { padding: 18, background: P.card, borderRadius: P.radius.card };
@@ -33,7 +37,7 @@ function readReturn() {
   const out = { platform, ok: !!q.get('connected') && !q.get('error'), error: q.get('error') || '' };
   // Clean the address so a refresh does not show the message again.
   ['social', 'connected', 'profileId', 'accountId', 'username', 'error', 'platform', 'error_message', 'is_user_fixable',
-    'reason', 'dashboard_url', 'missing_scopes', 'error_reason', 'request_id', 'stage', 'accountNotice', 'billingNotice']
+    'reason', 'dashboard_url', 'missing_scopes', 'missing_permissions', 'granted_permissions', 'error_reason', 'request_id', 'stage', 'accountNotice', 'billingNotice']
     .forEach((k) => q.delete(k));
   const rest = q.toString();
   window.history.replaceState(window.history.state, '', window.location.pathname + (rest ? `?${rest}` : ''));
@@ -65,9 +69,10 @@ export default function SellerSocialSettings({ access, reload, userId }) {
 
   const byPlatform = Object.fromEntries((access?.accounts || []).map((a) => [a.platform, a]));
 
-  const connect = async (platform) => {
+  // grant: sign in again on a connected account to allow comment replies (COMMENT-DM).
+  const connect = async (platform, grant = false) => {
     setBusy(platform); setNote(null);
-    const { data, err } = await callSeller({ action: 'connect', platform, return_to: '/salesman-premium/socials' });
+    const { data, err } = await callSeller({ action: 'connect', platform, grant, return_to: '/salesman-premium/socials' });
     if (err) { setBusy(''); setNote({ tone: 'bad', text: explainSeller(t, err) }); return; }
     if (data.reconnected) { setBusy(''); reload(); return; }
     // Zernio's hosted sign-in, then Facebook's / TikTok's own page. Same tab, so it comes back here.
@@ -138,6 +143,12 @@ export default function SellerSocialSettings({ access, reload, userId }) {
 
       {/* Step 2: posting by itself (renders nothing until migration 20261228a is applied). */}
       <AutoPostCard userId={userId} accounts={access?.accounts} />
+
+      {/* A comment on a post gets the car link by DM (renders nothing until migration 20261230a). */}
+      <CommentDmCard userId={userId} accounts={access?.accounts} busy={busy} onGrant={(pf) => connect(pf, true)} />
+
+      {/* Comments and DMs with a buying word land in Leads (renders nothing until migration 20261231a). */}
+      <SocialInboxCard userId={userId} accounts={access?.accounts} busy={busy} onGrant={(pf) => connect(pf, true)} />
 
       {/* The saved post design (renders nothing until migration 20261229a is applied). */}
       <PostDesignCard userId={userId} />

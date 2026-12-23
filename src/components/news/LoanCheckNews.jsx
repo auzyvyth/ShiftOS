@@ -89,11 +89,11 @@ const laterKey = (uid) => `xd_lc_news_later_${uid}`;
 const readJson = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
 const writeJson = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage blocked */ } };
 const NAV_H = 76;
-const btn = { display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', width: '100%', minHeight: 48, borderRadius: 12, border: 'none', fontFamily: 'inherit', fontSize: 15, fontWeight: 700, cursor: 'pointer', color: '#fff', background: '#dc2626' };
-const ghost = { ...btn, marginTop: 4, minHeight: 44, background: 'transparent', color: 'rgba(244,245,247,.6)', fontWeight: 600, fontSize: 14 };
-const eyebrow = { margin: 0, fontSize: 11, letterSpacing: '.18em', textTransform: 'uppercase', color: 'rgba(244,245,247,.6)' };
+const btn = { display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', width: '100%', minHeight: 48, borderRadius: 12, border: 'none', fontFamily: 'inherit', fontSize: 15, fontWeight: 700, cursor: 'pointer', color: '#fff', background: 'var(--sp-accent,#dc2626)' };
+const ghost = { ...btn, marginTop: 4, minHeight: 44, background: 'transparent', color: 'rgba(var(--sp-text-rgb,244,245,247),.6)', fontWeight: 600, fontSize: 14 };
+const eyebrow = { margin: 0, fontSize: 11, letterSpacing: '.18em', textTransform: 'uppercase', color: 'rgba(var(--sp-text-rgb,244,245,247),.6)' };
 const bebas = (size) => ({ fontFamily: "'Bebas Neue', sans-serif", fontWeight: 400, fontSize: size, lineHeight: 1 });
-const field = { minHeight: 46, borderRadius: 10, border: '1px solid #2a2f38', background: '#0b0d11', color: '#f4f5f7', padding: '0 12px', fontFamily: 'inherit', fontSize: 15, boxSizing: 'border-box', width: '100%' };
+const field = { minHeight: 46, borderRadius: 10, border: '1px solid var(--sp-hover,#2a2f38)', background: 'var(--sp-canvas,#0b0d11)', color: 'var(--sp-text,#f4f5f7)', padding: '0 12px', fontFamily: 'inherit', fontSize: 15, boxSizing: 'border-box', width: '100%' };
 
 function useScrollLock(on) {
   useEffect(() => {
@@ -215,9 +215,9 @@ function Intro({ c, onTry, onLater }) {
   useModalHistory(true, onLater);
   return createPortal(
     <div role="dialog" aria-modal="true" aria-labelledby="lc-news-title" onClick={onLater}
-      style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(5,6,8,.72)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, fontFamily: 'var(--xd-font-body)' }}>
+      style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(var(--sp-canvas-rgb,5,6,8),.72)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, fontFamily: 'var(--xd-font-body)' }}>
       <div onClick={(e) => e.stopPropagation()}
-        style={{ position: 'relative', width: 'min(400px, 100%)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', background: '#111318', color: '#f4f5f7', borderRadius: 20, boxShadow: '0 24px 60px rgba(0,0,0,.5)' }}>
+        style={{ position: 'relative', width: 'min(400px, 100%)', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', background: 'var(--sp-card,#111318)', color: 'var(--sp-text,#f4f5f7)', borderRadius: 20, boxShadow: '0 24px 60px rgba(0,0,0,.5)' }}>
         <button type="button" onClick={onLater} aria-label={c.close}
           style={{ position: 'absolute', top: 10, right: 10, zIndex: 1, width: 44, height: 44, borderRadius: '50%', border: 'none', background: 'rgba(0,0,0,.55)', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
           <X size={18} />
@@ -226,8 +226,8 @@ function Intro({ c, onTry, onLater }) {
         <div style={{ padding: '18px 20px 14px' }}>
           <p style={eyebrow}>{c.eyebrow}</p>
           <h2 id="lc-news-title" style={{ margin: '6px 44px 8px 0', ...bebas(34) }}>{c.title}</h2>
-          <p style={{ margin: '0 0 14px', fontSize: 14.5, lineHeight: 1.5, color: 'rgba(244,245,247,.8)' }}>{c.body}</p>
-          <p style={{ margin: '0 0 14px', fontSize: 13, lineHeight: 1.45, color: 'rgba(244,245,247,.65)' }}>{c.sub}</p>
+          <p style={{ margin: '0 0 14px', fontSize: 14.5, lineHeight: 1.5, color: 'rgba(var(--sp-text-rgb,244,245,247),.8)' }}>{c.body}</p>
+          <p style={{ margin: '0 0 14px', fontSize: 13, lineHeight: 1.45, color: 'rgba(var(--sp-text-rgb,244,245,247),.65)' }}>{c.sub}</p>
           <button type="button" className="lk-red" style={btn} onClick={onTry}>{c.try}</button>
           <button type="button" style={ghost} onClick={onLater}>{c.later}</button>
         </div>
@@ -241,7 +241,7 @@ function Intro({ c, onTry, onLater }) {
 function Example({ c }) {
   const box = { background: '#fff', border: '1px solid #E7E5DF', borderRadius: 10, padding: 8, display: 'flex', flexDirection: 'column', gap: 4 };
   return (
-    <div aria-hidden="true" style={{ background: '#08090b', height: 236, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 10, padding: '18px 16px 0', boxSizing: 'border-box' }}>
+    <div aria-hidden="true" style={{ background: 'var(--sp-canvas,#08090b)', height: 236, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 10, padding: '18px 16px 0', boxSizing: 'border-box' }}>
       <div style={{ width: 150, height: 214, background: '#FAF9F6', borderRadius: '18px 18px 0 0', padding: '14px 12px', boxSizing: 'border-box', color: '#0f1115', display: 'flex', flexDirection: 'column', gap: 8 }}>
         <span style={{ fontSize: 9, letterSpacing: '.14em', textTransform: 'uppercase', color: '#5b5f68' }}>{c.phoneTag}</span>
         <div style={box}><span style={{ fontSize: 9, color: '#5b5f68' }}>RM / month</span><span style={{ fontSize: 17, fontWeight: 700 }}>RM 559</span></div>
@@ -251,11 +251,11 @@ function Example({ c }) {
           <span style={{ alignSelf: 'flex-start', fontSize: 9, fontWeight: 700, background: '#DCFCE7', color: '#166534', padding: '2px 6px', borderRadius: 6 }}>{c.exBand}</span>
         </div>
       </div>
-      <div style={{ width: 150, height: 180, background: '#181b21', borderRadius: '18px 18px 0 0', padding: '14px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 8, color: '#f4f5f7' }}>
-        <span style={{ fontSize: 9, letterSpacing: '.14em', textTransform: 'uppercase', color: 'rgba(244,245,247,.6)' }}>{c.cardTag}</span>
+      <div style={{ width: 150, height: 180, background: 'var(--sp-raised,#181b21)', borderRadius: '18px 18px 0 0', padding: '14px 12px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 8, color: 'var(--sp-text,#f4f5f7)' }}>
+        <span style={{ fontSize: 9, letterSpacing: '.14em', textTransform: 'uppercase', color: 'rgba(var(--sp-text-rgb,244,245,247),.6)' }}>{c.cardTag}</span>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11 }}><span style={{ width: 8, height: 8, borderRadius: '50%', background: '#22c55e' }} />{c.exDone}</span>
-        <span style={{ fontSize: 11, color: 'rgba(244,245,247,.7)' }}>{c.exReady}</span>
-        <span style={{ alignSelf: 'flex-start', fontSize: 10, fontWeight: 700, color: '#fff', background: '#dc2626', padding: '3px 7px', borderRadius: 6 }}>{c.exNext}</span>
+        <span style={{ fontSize: 11, color: 'rgba(var(--sp-text-rgb,244,245,247),.7)' }}>{c.exReady}</span>
+        <span style={{ alignSelf: 'flex-start', fontSize: 10, fontWeight: 700, color: '#fff', background: 'var(--sp-accent,#dc2626)', padding: '3px 7px', borderRadius: 6 }}>{c.exNext}</span>
       </div>
     </div>
   );
@@ -303,41 +303,41 @@ function PracticeSheet({ c, lang, profile, listings, defaultCar, onSkip, onReal,
     const ok = await onCreate({ name: name.trim() || practiceName(profile?.full_name, lang), phone, carId, variantId: isModel ? variantId : null });
     if (!ok) setBusy(false);
   };
-  const chip = (on) => ({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 44, padding: '0 12px', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit', fontSize: 13.5, fontWeight: 600, textAlign: 'left', border: on ? '2px solid #dc2626' : '1px solid #2a2f38', background: on ? '#181b21' : 'transparent', color: '#f4f5f7' });
+  const chip = (on) => ({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, minHeight: 44, padding: '0 12px', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit', fontSize: 13.5, fontWeight: 600, textAlign: 'left', border: on ? '2px solid var(--sp-accent,#dc2626)' : '1px solid var(--sp-hover,#2a2f38)', background: on ? 'var(--sp-raised,#181b21)' : 'transparent', color: 'var(--sp-text,#f4f5f7)' });
   return createPortal(
     <div role="dialog" aria-modal="true" aria-labelledby="lc-practice-title" onClick={onSkip}
-      style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(5,6,8,.7)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', fontFamily: 'var(--xd-font-body)' }}>
+      style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(var(--sp-canvas-rgb,5,6,8),.7)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', fontFamily: 'var(--xd-font-body)' }}>
       <div onClick={(e) => e.stopPropagation()}
-        style={{ width: 'min(480px, 100%)', maxHeight: '92dvh', overflowY: 'auto', background: '#111318', color: '#f4f5f7', borderRadius: '20px 20px 0 0', padding: '10px 20px 20px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <span aria-hidden="true" style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, background: 'rgba(244,245,247,.25)' }} />
+        style={{ width: 'min(480px, 100%)', maxHeight: '92dvh', overflowY: 'auto', background: 'var(--sp-card,#111318)', color: 'var(--sp-text,#f4f5f7)', borderRadius: '20px 20px 0 0', padding: '10px 20px 20px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <span aria-hidden="true" style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, background: 'rgba(var(--sp-text-rgb,244,245,247),.25)' }} />
         <div>
           <p style={eyebrow}>{c.of(2)}</p>
           <h2 id="lc-practice-title" style={{ margin: '4px 0 6px', ...bebas(30) }}>{c.practiceTitle}</h2>
-          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.45, color: 'rgba(244,245,247,.8)' }}>{c.practiceBody}</p>
+          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.45, color: 'rgba(var(--sp-text-rgb,244,245,247),.8)' }}>{c.practiceBody}</p>
         </div>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'rgba(244,245,247,.6)' }}>{c.name}
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'rgba(var(--sp-text-rgb,244,245,247),.6)' }}>{c.name}
           <input value={name} onChange={(e) => setName(e.target.value.slice(0, 120))} style={field} />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'rgba(244,245,247,.6)' }}>{c.phone}
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'rgba(var(--sp-text-rgb,244,245,247),.6)' }}>{c.phone}
           <input value={phone} inputMode="tel" onChange={(e) => setPhone(e.target.value.slice(0, 20))} style={field} />
         </label>
         <div role="radiogroup" aria-label={c.car} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <span style={{ fontSize: 12, color: 'rgba(244,245,247,.6)' }}>{c.car}</span>
+          <span style={{ fontSize: 12, color: 'rgba(var(--sp-text-rgb,244,245,247),.6)' }}>{c.car}</span>
           {cars.map((x) => (
-            <label key={x.id} style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 56, padding: '0 12px', borderRadius: 12, cursor: 'pointer', border: carId === x.id ? '2px solid #dc2626' : '1px solid #2a2f38', background: carId === x.id ? '#181b21' : 'transparent' }}>
-              <input type="radio" name="lc-practice-car" checked={carId === x.id} onChange={() => { setCarId(x.id); setVariantId(null); }} style={{ accentColor: '#dc2626', width: 18, height: 18 }} />
+            <label key={x.id} style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 56, padding: '0 12px', borderRadius: 12, cursor: 'pointer', border: carId === x.id ? '2px solid var(--sp-accent,#dc2626)' : '1px solid var(--sp-hover,#2a2f38)', background: carId === x.id ? 'var(--sp-raised,#181b21)' : 'transparent' }}>
+              <input type="radio" name="lc-practice-car" checked={carId === x.id} onChange={() => { setCarId(x.id); setVariantId(null); }} style={{ accentColor: 'var(--sp-accent,#dc2626)', width: 18, height: 18 }} />
               <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                 <span style={{ fontSize: 14, fontWeight: 600 }}>{label(x)}</span>
-                <span style={{ fontSize: 12, color: 'rgba(244,245,247,.6)' }}>{isPracticeModel(x) ? `${c.from} ` : ''}{rm(x.selling_price)}</span>
+                <span style={{ fontSize: 12, color: 'rgba(var(--sp-text-rgb,244,245,247),.6)' }}>{isPracticeModel(x) ? `${c.from} ` : ''}{rm(x.selling_price)}</span>
               </span>
             </label>
           ))}
         </div>
         {isModel && (waiting || vr.variants.length > 1) && (
           <div role="radiogroup" aria-label={c.variant} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <span style={{ fontSize: 12, color: 'rgba(244,245,247,.6)' }}>{c.variant}</span>
+            <span style={{ fontSize: 12, color: 'rgba(var(--sp-text-rgb,244,245,247),.6)' }}>{c.variant}</span>
             {waiting
-              ? <span style={{ fontSize: 13, color: 'rgba(244,245,247,.6)' }}>{c.variantsLoading}</span>
+              ? <span style={{ fontSize: 13, color: 'rgba(var(--sp-text-rgb,244,245,247),.6)' }}>{c.variantsLoading}</span>
               : vr.variants.map((v) => (
                 <button key={v.model_id} type="button" role="radio" aria-checked={variantId === v.model_id} onClick={() => setVariantId(v.model_id)} style={chip(variantId === v.model_id)}>
                   <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.variant}</span>
@@ -346,9 +346,9 @@ function PracticeSheet({ c, lang, profile, listings, defaultCar, onSkip, onReal,
               ))}
           </div>
         )}
-        <p style={{ margin: 0, fontSize: 12, lineHeight: 1.45, color: 'rgba(244,245,247,.55)' }}>{c.practiceNote}</p>
+        <p style={{ margin: 0, fontSize: 12, lineHeight: 1.45, color: 'rgba(var(--sp-text-rgb,244,245,247),.55)' }}>{c.practiceNote}</p>
         <button type="button" className="lk-red" style={{ ...btn, opacity: busy || waiting ? 0.7 : 1 }} disabled={busy || waiting} onClick={create}>{busy ? c.creating : c.create}</button>
-        <button type="button" style={{ ...ghost, color: 'rgba(244,245,247,.75)' }} onClick={onReal}>{c.real}</button>
+        <button type="button" style={{ ...ghost, color: 'rgba(var(--sp-text-rgb,244,245,247),.75)' }} onClick={onReal}>{c.real}</button>
       </div>
     </div>,
     document.body,
@@ -391,18 +391,18 @@ function Guide({ c, step, isMobile, mobileNavOpen, check, practiceUrl, onSkip, o
   const progress = step === 'answer' ? (check?.opened_at ? c.opened : c.notOpened) : null;
   return createPortal(
     <div style={{ fontFamily: 'var(--xd-font-body)' }}>
-      {rect && <div aria-hidden="true" style={{ position: 'fixed', zIndex: 10020, pointerEvents: 'none', top: rect.top - 5, left: rect.left - 5, width: rect.width + 10, height: rect.height + 10, boxSizing: 'border-box', borderRadius: 14, border: '2px solid #dc2626', boxShadow: '0 0 0 4px rgba(220,38,38,.25)' }} />}
+      {rect && <div aria-hidden="true" style={{ position: 'fixed', zIndex: 10020, pointerEvents: 'none', top: rect.top - 5, left: rect.left - 5, width: rect.width + 10, height: rect.height + 10, boxSizing: 'border-box', borderRadius: 14, border: '2px solid var(--sp-accent,#dc2626)', boxShadow: '0 0 0 4px rgba(220,38,38,.25)' }} />}
       <div ref={cardRef} role="status" data-tour-layer="" onClick={(e) => e.stopPropagation()} onMouseDown={(e) => e.stopPropagation()}
-        style={{ position: 'fixed', zIndex: 10021, top, left, width, boxSizing: 'border-box', background: '#181b21', color: '#f4f5f7', borderRadius: 16, padding: '14px 16px', boxShadow: '0 16px 40px rgba(0,0,0,.6)' }}>
+        style={{ position: 'fixed', zIndex: 10021, top, left, width, boxSizing: 'border-box', background: 'var(--sp-raised,#181b21)', color: 'var(--sp-text,#f4f5f7)', borderRadius: 16, padding: '14px 16px', boxShadow: '0 16px 40px rgba(0,0,0,.6)' }}>
         <p style={eyebrow}>{c.of(STEP_NO[step] || 1)}</p>
         <p style={{ margin: '4px 0', ...bebas(28) }}>{head}</p>
-        <p style={{ margin: '0 0 10px', fontSize: 14, lineHeight: 1.45, color: 'rgba(244,245,247,.8)' }}>{body}</p>
+        <p style={{ margin: '0 0 10px', fontSize: 14, lineHeight: 1.45, color: 'rgba(var(--sp-text-rgb,244,245,247),.8)' }}>{body}</p>
         {progress && (
-          <p style={{ margin: '0 0 10px', display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'rgba(244,245,247,.75)' }}>
-            <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: check?.opened_at ? '#22c55e' : 'rgba(244,245,247,.35)' }} />{progress}
+          <p style={{ margin: '0 0 10px', display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'rgba(var(--sp-text-rgb,244,245,247),.75)' }}>
+            <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: check?.opened_at ? '#22c55e' : 'rgba(var(--sp-text-rgb,244,245,247),.35)' }} />{progress}
           </p>
         )}
-        {step === 'answer' && <p style={{ margin: '0 0 10px', fontSize: 13, lineHeight: 1.45, color: 'rgba(244,245,247,.75)' }}>{c.moved}</p>}
+        {step === 'answer' && <p style={{ margin: '0 0 10px', fontSize: 13, lineHeight: 1.45, color: 'rgba(var(--sp-text-rgb,244,245,247),.75)' }}>{c.moved}</p>}
         {step === 'openLead' && <button type="button" className="lk-red" style={{ ...btn, minHeight: 44, fontSize: 14, marginBottom: 6 }} onClick={onOpenLead}>{c.openLeadBtn}</button>}
         {step === 'answer' && practiceUrl && (
           <a href={practiceUrl} target="_blank" rel="noopener noreferrer" className="lk-red" style={{ ...btn, minHeight: 44, fontSize: 14, marginBottom: 6, textDecoration: 'none' }}>{c.openHere}</a>
@@ -422,13 +422,13 @@ function Done({ c, onReal, onOk }) {
   useModalHistory(true, onOk);
   return createPortal(
     <div role="dialog" aria-modal="true" aria-labelledby="lc-done-title"
-      style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(5,6,8,.72)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 16, boxSizing: 'border-box', fontFamily: 'var(--xd-font-body)' }}>
-      <div style={{ width: 'min(400px, 100%)', background: '#181b21', color: '#f4f5f7', borderRadius: 20, padding: 20, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', boxShadow: '0 24px 60px rgba(0,0,0,.5)' }}>
+      style={{ position: 'fixed', inset: 0, zIndex: 10050, background: 'rgba(var(--sp-canvas-rgb,5,6,8),.72)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 16, boxSizing: 'border-box', fontFamily: 'var(--xd-font-body)' }}>
+      <div style={{ width: 'min(400px, 100%)', background: 'var(--sp-raised,#181b21)', color: 'var(--sp-text,#f4f5f7)', borderRadius: 20, padding: 20, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', boxShadow: '0 24px 60px rgba(0,0,0,.5)' }}>
         <span aria-hidden="true" style={{ width: 48, height: 48, borderRadius: '50%', background: 'rgba(34,197,94,.15)', color: '#86efac', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}><Check size={24} /></span>
         <p style={eyebrow}>{c.doneEyebrow}</p>
         <h2 id="lc-done-title" style={{ margin: '6px 0 8px', ...bebas(34) }}>{c.doneTitle}</h2>
-        <p style={{ margin: '0 0 12px', fontSize: 14.5, lineHeight: 1.5, color: 'rgba(244,245,247,.8)' }}>{c.doneBody}</p>
-        <p style={{ margin: '0 0 14px', fontSize: 12.5, lineHeight: 1.45, color: 'rgba(244,245,247,.55)' }}>{c.doneNote}</p>
+        <p style={{ margin: '0 0 12px', fontSize: 14.5, lineHeight: 1.5, color: 'rgba(var(--sp-text-rgb,244,245,247),.8)' }}>{c.doneBody}</p>
+        <p style={{ margin: '0 0 14px', fontSize: 12.5, lineHeight: 1.45, color: 'rgba(var(--sp-text-rgb,244,245,247),.55)' }}>{c.doneNote}</p>
         <button type="button" className="lk-red" style={btn} onClick={onReal}>{c.doneReal}</button>
         <button type="button" style={ghost} onClick={onOk}>{c.doneOk}</button>
       </div>

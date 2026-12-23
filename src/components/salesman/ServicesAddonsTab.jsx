@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 
 const CATEGORIES = SERVICE_CATEGORY_OPTIONS;
 const EMPTY_FORM = { name: "", category: "protection", cost_price: "", selling_price: "", is_active: true };
-const CARD = { background: "#0d1117", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 14 };
+const CARD = { background: "var(--sp-card,#0d1117)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 14 };
 
 const fmtRM = (n) => (n == null ? "—" : `RM ${Number(n).toLocaleString("en-MY")}`);
 const startOfMonth = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).toISOString(); };
@@ -26,7 +26,7 @@ function marginPct(sell, cost) {
   return (((Number(sell) - (Number(cost) || 0)) / Number(sell)) * 100).toFixed(1);
 }
 function marginColor(pct) {
-  if (pct == null) return "#6b7280";
+  if (pct == null) return "var(--sp-muted,#6b7280)";
   if (pct >= 40) return "#4ade80";
   if (pct >= 20) return "#fbbf24";
   return "#f87171";
@@ -154,10 +154,10 @@ export default function ServicesAddonsTab({ dealerId }) {
     <div style={{ fontFamily: "system-ui,sans-serif" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16, flexWrap: "wrap", gap: 10 }}>
         <div>
-          <h2 style={{ fontFamily: "'Bebas Neue',cursive", fontSize: 24, letterSpacing: "0.05em", color: "#f1f5f9", margin: 0 }}>
+          <h2 style={{ fontFamily: "'Bebas Neue',cursive", fontSize: 24, letterSpacing: "0.05em", color: "var(--sp-text,#f1f5f9)", margin: 0 }}>
             {t("addons.servicesAddOns")}
           </h2>
-          <p style={{ fontSize: 12, color: "#6b7280", margin: "2px 0 0" }}>
+          <p style={{ fontSize: 12, color: "var(--sp-muted,#6b7280)", margin: "2px 0 0" }}>
             {t("addons.yourProductCatalogueUsedTwo")}
           </p>
         </div>
@@ -176,14 +176,14 @@ export default function ServicesAddonsTab({ dealerId }) {
       <div style={{ ...CARD, padding: "12px 14px", marginBottom: 16, display: "flex", flexDirection: "column", gap: 8 }}>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 9 }}>
           <Gift size={15} style={{ color: "#4ade80", flexShrink: 0, marginTop: 1 }} />
-          <p style={{ fontSize: 12, color: "#9ca3af", margin: 0, lineHeight: 1.5 }}>
-            {t("addons.markOne")} <strong style={{ color: "#e5e7eb" }}>{t("addons.included")}</strong> {t("addons.onAListingInYour")} <strong style={{ color: "#4ade80" }}>{t("addons.freePerkForTheBuyer")}</strong>{t("addons.noExtraChargeShownOn")}
+          <p style={{ fontSize: 12, color: "var(--sp-sec,#9ca3af)", margin: 0, lineHeight: 1.5 }}>
+            {t("addons.markOne")} <strong style={{ color: "var(--sp-soft,#e5e7eb)" }}>{t("addons.included")}</strong> {t("addons.onAListingInYour")} <strong style={{ color: "#4ade80" }}>{t("addons.freePerkForTheBuyer")}</strong>{t("addons.noExtraChargeShownOn")}
           </p>
         </div>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 9 }}>
           <Wallet size={15} style={{ color: "#fbbf24", flexShrink: 0, marginTop: 1 }} />
-          <p style={{ fontSize: 12, color: "#9ca3af", margin: 0, lineHeight: 1.5 }}>
-            {t("addons.attachOneToADeal")} <strong style={{ color: "#e5e7eb" }}>{t("addons.leads")}</strong> {t("addons.tabInsteadItSA")} <strong style={{ color: "#fbbf24" }}>{t("addons.paidAddOn")}</strong>{t("addons.theBuyerPaysForIt")}
+          <p style={{ fontSize: 12, color: "var(--sp-sec,#9ca3af)", margin: 0, lineHeight: 1.5 }}>
+            {t("addons.attachOneToADeal")} <strong style={{ color: "var(--sp-soft,#e5e7eb)" }}>{t("addons.leads")}</strong> {t("addons.tabInsteadItSA")} <strong style={{ color: "#fbbf24" }}>{t("addons.paidAddOn")}</strong>{t("addons.theBuyerPaysForIt")}
           </p>
         </div>
       </div>
@@ -195,10 +195,10 @@ export default function ServicesAddonsTab({ dealerId }) {
           { label: t("addons.attachRate"), value: summary?.attachRate != null ? `${summary.attachRate}%` : "—" },
         ].map((s) => (
           <div key={s.label} style={{ ...CARD, padding: "12px 14px", minWidth: 0 }}>
-            <p style={{ fontSize: 10, fontWeight: 700, color: "#6b7280", textTransform: "uppercase", letterSpacing: "0.06em", margin: "0 0 6px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            <p style={{ fontSize: 10, fontWeight: 700, color: "var(--sp-muted,#6b7280)", textTransform: "uppercase", letterSpacing: "0.06em", margin: "0 0 6px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
               {s.label}
             </p>
-            <p style={{ fontFamily: "'Bebas Neue',cursive", fontSize: 20, color: "#f1f5f9", margin: 0 }}>{s.value}</p>
+            <p style={{ fontFamily: "'Bebas Neue',cursive", fontSize: 20, color: "var(--sp-text,#f1f5f9)", margin: 0 }}>{s.value}</p>
           </div>
         ))}
       </div>
@@ -212,9 +212,9 @@ export default function ServicesAddonsTab({ dealerId }) {
           </div>
         ) : products.length === 0 ? (
           <div style={{ textAlign: "center", padding: "24px 12px" }}>
-            <Package size={28} style={{ color: "#374151", margin: "0 auto 10px" }} />
-            <p style={{ fontSize: 13, color: "#9ca3af", margin: "0 0 4px" }}>{t("addons.noProductsYet")}</p>
-            <p style={{ fontSize: 12, color: "#6b7280", margin: "0 0 14px" }}>
+            <Package size={28} style={{ color: "var(--sp-faint,#374151)", margin: "0 auto 10px" }} />
+            <p style={{ fontSize: 13, color: "var(--sp-sec,#9ca3af)", margin: "0 0 4px" }}>{t("addons.noProductsYet")}</p>
+            <p style={{ fontSize: 12, color: "var(--sp-muted,#6b7280)", margin: "0 0 14px" }}>
               {t("addons.addTintWarrantyInsuranceOr")}
             </p>
             <button
@@ -232,28 +232,28 @@ export default function ServicesAddonsTab({ dealerId }) {
                 <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 14px", borderRadius: 10, background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.06)", flexWrap: "wrap" }}>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 5, flexWrap: "wrap" }}>
-                      <span style={{ fontSize: 13, fontWeight: 600, color: "#f1f5f9" }}>{p.name}</span>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: "var(--sp-text,#f1f5f9)" }}>{p.name}</span>
                       <CatBadge category={p.category} />
                       {!p.is_active && (
-                        <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 20, background: "rgba(255,255,255,0.06)", color: "#6b7280" }}>
+                        <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 20, background: "rgba(255,255,255,0.06)", color: "var(--sp-muted,#6b7280)" }}>
                           {t("addons.inactive")}
                         </span>
                       )}
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
-                      <span style={{ fontSize: 11, color: "#6b7280" }}>{t("addons.cost")} {fmtRM(p.cost_price)}</span>
-                      <span style={{ fontSize: 11, color: "#9ca3af" }}>{t("addons.sell")} {fmtRM(p.selling_price)}</span>
+                      <span style={{ fontSize: 11, color: "var(--sp-muted,#6b7280)" }}>{t("addons.cost")} {fmtRM(p.cost_price)}</span>
+                      <span style={{ fontSize: 11, color: "var(--sp-sec,#9ca3af)" }}>{t("addons.sell")} {fmtRM(p.selling_price)}</span>
                       <span style={{ fontSize: 11, fontWeight: 700, color: marginColor(pct) }}>{pct != null ? `${pct}%` : "—"} margin</span>
                     </div>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
                     <button onClick={() => handleToggle(p)} style={{ background: "none", border: "none", cursor: "pointer", padding: 0, display: "flex" }}>
-                      {p.is_active ? <ToggleRight size={22} style={{ color: "#4ade80" }} /> : <ToggleLeft size={22} style={{ color: "#4b5563" }} />}
+                      {p.is_active ? <ToggleRight size={22} style={{ color: "#4ade80" }} /> : <ToggleLeft size={22} style={{ color: "var(--sp-dim,#4b5563)" }} />}
                     </button>
-                    <button onClick={() => openEdit(p)} style={{ background: "none", border: "none", cursor: "pointer", color: "#9ca3af", display: "flex", padding: 2 }}>
+                    <button onClick={() => openEdit(p)} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--sp-sec,#9ca3af)", display: "flex", padding: 2 }}>
                       <Pencil size={14} />
                     </button>
-                    <button onClick={() => handleDelete(p.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "#9ca3af", display: "flex", padding: 2 }}>
+                    <button onClick={() => handleDelete(p.id)} style={{ background: "none", border: "none", cursor: "pointer", color: "var(--sp-sec,#9ca3af)", display: "flex", padding: 2 }}>
                       <Trash2 size={14} />
                     </button>
                   </div>
@@ -279,8 +279,8 @@ function ProductPanel({ form, setForm, editTarget, saving, onSave, onClose }) {
     return () => { document.body.style.overflow = ""; };
   }, []);
 
-  const inp = { width: "100%", background: "#111827", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "9px 12px", color: "#e5e7eb", fontSize: 13, fontFamily: "system-ui,sans-serif", outline: "none", boxSizing: "border-box" };
-  const label = { display: "block", fontSize: 10, fontWeight: 700, color: "#6b7280", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 6 };
+  const inp = { width: "100%", background: "var(--sp-card,#111827)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, padding: "9px 12px", color: "var(--sp-soft,#e5e7eb)", fontSize: 13, fontFamily: "system-ui,sans-serif", outline: "none", boxSizing: "border-box" };
+  const label = { display: "block", fontSize: 10, fontWeight: 700, color: "var(--sp-muted,#6b7280)", textTransform: "uppercase", letterSpacing: "0.08em", marginBottom: 6 };
   const mPct = marginPct(form.selling_price, form.cost_price);
 
   return createPortal(
@@ -291,12 +291,12 @@ function ProductPanel({ form, setForm, editTarget, saving, onSave, onClose }) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        style={{ background: "#0d1117", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "16px 16px 0 0", padding: 22, width: "100%", maxWidth: 440, maxHeight: "92vh", overflowY: "auto", fontFamily: "system-ui,sans-serif" }}
+        style={{ background: "var(--sp-card,#0d1117)", border: "1px solid rgba(255,255,255,0.12)", borderRadius: "16px 16px 0 0", padding: 22, width: "100%", maxWidth: 440, maxHeight: "92vh", overflowY: "auto", fontFamily: "system-ui,sans-serif" }}
         className="sm:!rounded-2xl"
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
-          <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#f1f5f9" }}>{editTarget ? t("addons.editProduct") : t("addons.addProduct")}</p>
-          <button onClick={onClose} style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 6, width: 30, height: 30, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "#9ca3af" }}>
+          <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "var(--sp-text,#f1f5f9)" }}>{editTarget ? t("addons.editProduct") : t("addons.addProduct")}</p>
+          <button onClick={onClose} style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 6, width: 30, height: 30, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "var(--sp-sec,#9ca3af)" }}>
             <X size={14} />
           </button>
         </div>
@@ -328,9 +328,9 @@ function ProductPanel({ form, setForm, editTarget, saving, onSave, onClose }) {
             <p style={{ fontSize: 12, fontWeight: 600, color: marginColor(mPct), margin: "-8px 0 0" }}>{t("addons.margin")} {mPct}%</p>
           )}
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 0" }}>
-            <span style={{ fontSize: 13, color: "#9ca3af" }}>{t("addons.active")}</span>
+            <span style={{ fontSize: 13, color: "var(--sp-sec,#9ca3af)" }}>{t("addons.active")}</span>
             <button onClick={() => setForm((p) => ({ ...p, is_active: !p.is_active }))} style={{ background: "none", border: "none", cursor: "pointer", padding: 0, display: "flex" }}>
-              {form.is_active ? <ToggleRight size={26} style={{ color: "#4ade80" }} /> : <ToggleLeft size={26} style={{ color: "#4b5563" }} />}
+              {form.is_active ? <ToggleRight size={26} style={{ color: "#4ade80" }} /> : <ToggleLeft size={26} style={{ color: "var(--sp-dim,#4b5563)" }} />}
             </button>
           </div>
         </div>

@@ -40,7 +40,7 @@ export default function ModelYearPick({ value, onChange, th }) {
               style={{
                 flex: 1, padding: "10px 12px", borderRadius: 10, cursor: "pointer", fontFamily: "inherit",
                 fontSize: 14, fontWeight: on ? 700 : 600, fontVariantNumeric: "tabular-nums",
-                background: th.input, color: th.fg, border: `${on ? 2 : 1}px solid ${on ? "#dc2626" : th.line}`,
+                background: th.input, color: th.fg, border: `${on ? 2 : 1}px solid ${on ? "var(--sp-accent,#dc2626)" : th.line}`,
               }}>
               {y}
             </button>

@@ -15,8 +15,8 @@ import { premiumDark as PD } from "../../theme/tokens";
 // theme="premium" (premiumDark): no outlines, no amber, and no heading of its
 // own (the Settings section above it is "Refer a Seller").
 const LEGACY = {
-  card: { padding: 16, background: "#0d1117", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 12 },
-  text: "#f1f5f9", sec: "#9ca3af", muted: "#6b7280", strong: "#e5e7eb", label: "#d1d5db",
+  card: { padding: 16, background: "var(--sp-card,#0d1117)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 12 },
+  text: "var(--sp-text,#f1f5f9)", sec: "var(--sp-sec,#9ca3af)", muted: "var(--sp-muted,#6b7280)", strong: "var(--sp-soft,#e5e7eb)", label: "#d1d5db",
   field: { background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)" },
   ghost: { background: "transparent", border: "1px solid rgba(255,255,255,0.12)", color: "#d1d5db" },
   line: "rgba(255,255,255,0.06)", warn: "#fbbf24", ok: "#4ade80",
@@ -100,7 +100,7 @@ export default function ReferralCard({ slug, style, theme }) {
             {link}
           </div>
           <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
-            <button type="button" onClick={share} style={{ ...btn, background: "#dc2626", border: "none", color: "#fff" }}>
+            <button type="button" onClick={share} style={{ ...btn, background: "var(--sp-accent,#dc2626)", border: "none", color: "#fff" }}>
               <Share2 size={13} /> {t("referral.shareLink")}
             </button>
             <button type="button" onClick={copy} style={{ ...btn, ...K.ghost }}>

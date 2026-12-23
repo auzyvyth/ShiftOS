@@ -1155,6 +1155,44 @@
     }
   },
   "salesmanPremium": {
+    "proDash": {
+      "more": "Penerangan",
+      "visits": "Jumlah lawatan",
+      "visitsInfo": "Lawatan ke halaman dan kereta daripada semua sumber, sekali sehari bagi setiap pelawat. Jalur hijau menandakan bulan yang ada tekan WhatsApp atau panggilan.",
+      "visitsWord": "lawatan",
+      "y1": "1 tahun",
+      "m6": "6 bulan",
+      "m3": "3 bulan",
+      "m1": "1 bulan",
+      "days": "{{n}} hari",
+      "visitsSeries": "Lawatan",
+      "tapsSeries": "Tekan WhatsApp",
+      "avgMonth": "Purata sebulan",
+      "noVisits": "Belum ada lawatan. Kongsi halaman untuk bermula.",
+      "popular": "Kereta popular",
+      "popularInfo": "Kereta yang paling banyak ditonton dalam 30 hari. Leret, skrol atau tekan kad untuk melihat yang seterusnya.",
+      "add": "+ Tambah",
+      "addFirst": "Tambah kereta pertama",
+      "views30": "Tontonan, 30 hari",
+      "taps": "{{n}} tekan",
+      "analytics": "Analitik",
+      "share": "Kongsi",
+      "weekInfo": "Temujanji hari ini, kemudian pembeli yang perlu dihubungi, paling segera dahulu.",
+      "seeAll": "Lihat semua",
+      "today": "Hari ini",
+      "message": "Mesej",
+      "open": "Buka",
+      "nothing": "Tiada yang menunggu minggu ini.",
+      "byPlatform": "Ikut platform",
+      "platformInfo": "Lawatan mengikut sumber. Bar hijau ialah sumber yang paling tinggi.",
+      "sort": "Susun",
+      "allTime": "Sepanjang masa",
+      "other": "Lain",
+      "liveTitle1": "Buka Live,",
+      "liveTitle2": "harga terus keluar",
+      "liveSub": "Kalkulator untuk TikTok Live",
+      "liveBtn": "Buka Kalkulator"
+    },
     "tabs": {
       "dashboard": "Dashboard",
       "listings": "Listing Saya",
@@ -1805,7 +1843,15 @@
         "change": "Tukar"
       }
     },
+    "socialLead": {
+      "comment": "Komen di {{net}}",
+      "dm": "Mesej di {{net}}",
+      "reply": "Balas di {{net}}",
+      "viewComment": "Lihat komen di {{net}}"
+    },
     "source": {
+      "facebook": "Facebook",
+      "instagram": "Instagram",
       "enquiry": "Pertanyaan",
       "manual": "Manual",
       "whatsapp": "WhatsApp",
@@ -8319,6 +8365,35 @@
     "dismiss": "Tutup"
   },
   "sellerSocial": {
+    "stats": {
+      "title": "Tontonan dan suka siaran",
+      "period": "30 hari lepas",
+      "info": "Nombor daripada Facebook, Instagram dan TikTok untuk siaran kereta yang dibuat melalui Drevo. Dikemas kini lebih kurang setiap 90 minit. Tanda — bermaksud platform belum memberikan nombor.",
+      "views": "tontonan",
+      "likes": "suka",
+      "loading": "Sedang dimuatkan...",
+      "none": "Belum ada siaran dalam 30 hari lepas.",
+      "failed": "Statistik belum dapat dibaca. Cuba sebentar lagi.",
+      "needsGrant": "{{name}} belum membenarkan statistik.",
+      "showAll": "Lihat semua ({{count}})",
+      "showLess": "Tunjuk kurang"
+    },
+    "inbox": {
+      "title": "Soalan pembeli masuk ke Lead",
+      "on": "Hidup",
+      "off": "Tutup",
+      "intro": "Hanya komen dan mesej yang mengandungi perkataan seperti harga, loan atau \"masih ada\" dijadikan lead. Selepas seseorang menjadi lead, perbualan mereka boleh dibaca dan dibalas dalam Drevo. Perbualan itu diambil daripada Zernio semasa dibuka dan tidak disimpan di Drevo. Zernio (perkhidmatan yang menyambungkan akaun) dapat melihat semua mesej selepas komen dan mesej dibenarkan. Lead yang tidak dibalas dipadam selepas 90 hari.",
+      "needsGrant": "{{name}} belum dibenarkan",
+      "consent": "Drevo akan membaca komen dan mesej akaun ini."
+    },
+    "commentDm": {
+      "title": "Balas komen secara automatik",
+      "on": "Hidup: komen pada siaran kereta dibalas dengan pautan kereta.",
+      "off": "Tutup: komen tidak dibalas secara automatik.",
+      "intro": "Apabila pembeli menulis HARGA, LOAN, MINAT atau INFO pada komen, pautan kereta dihantar melalui DM, kemudian komen itu dibalas. Facebook dan Instagram sahaja, untuk siaran yang dibuat selepas ini. Kereta yang tidak lagi aktif berhenti dibalas dalam masa 15 minit.",
+      "needsGrant": "{{name}} belum membenarkan komen dan mesej, jadi komen belum dapat dibalas.",
+      "grant": "Benarkan"
+    },
     "menu": "Siar ke media sosial saya",
     "net": {
       "facebook": "Halaman Facebook",
@@ -8428,7 +8503,7 @@
       "post_not_found": "Siaran itu tidak dijumpai, atau sudah lebih 30 hari.",
       "not_published": "Siaran itu tidak aktif di Facebook, jadi tiada apa-apa untuk diturunkan.",
       "zernio_failed": "Perkhidmatan siaran menolak. Cuba sebentar lagi.",
-      "account_limit": "Pelan ini meliputi {{limit}} akaun media sosial. Putuskan satu akaun, atau minta kami tambah akaun (RM20 sebulan)."
+      "account_limit": "Pelan ini meliputi {{limit}} akaun media sosial. Putuskan satu akaun untuk menyambung akaun lain."
     },
     "auto": {
       "title": "Siar automatik",
@@ -8506,5 +8581,40 @@
         "card": "Kad"
       }
     }
+  },
+  "socialChat": {
+    "openIn": "Balas di {{net}}",
+    "deleted": "Mesej telah dipadam",
+    "attachment": "Lampiran: buka di {{net}} untuk melihat",
+    "window": {
+      "closed": "Tempoh balas sudah tamat",
+      "dmSent": "Tunggu balasan pembeli",
+      "waiting": "Tunggu mesej pembeli"
+    },
+    "err": {
+      "generic": "Tidak berjaya. Sila cuba lagi.",
+      "too_long": "Mesej terlalu panjang.",
+      "inbox_off": "Hidupkan \"Soalan pembeli masuk ke Lead\" di Tetapan > Media sosial dahulu.",
+      "reconnect": "Akaun {{net}} perlu disambung semula di Tetapan > Media sosial.",
+      "needs_grant": "Akaun {{net}} belum membenarkan komen dan mesej. Benarkan di Tetapan > Media sosial.",
+      "forbidden": "Membalas dalam Drevo memerlukan Seller Pro.",
+      "not_found": "Perbualan ini tidak ditemui.",
+      "read_failed": "Perbualan tidak dapat dimuatkan. Sila cuba lagi.",
+      "window_closed": "Tempoh untuk membalas sudah tamat.",
+      "slow_down": "Terlalu banyak mesej. Cuba lagi sebentar lagi.",
+      "private_used": "DM untuk komen ini sudah dihantar, mungkin oleh balasan automatik. Balasan seterusnya boleh dibuat selepas pembeli membalas.",
+      "unknown_result": "Tidak pasti sama ada mesej sampai. Semak di {{net}} sebelum menghantar semula.",
+      "in_flight": "Mesej sedang dihantar. Tunggu sebentar.",
+      "billing_needed": "Mesej tidak dapat dihantar buat masa ini. Sila hubungi Drevo.",
+      "meta_refused": "{{net}} menolak mesej ini. Balas terus di {{net}}.",
+      "send_failed": "Mesej tidak dihantar. Sila cuba lagi."
+    },
+    "info": {
+      "closed": "Sudah lebih 7 hari sejak mesej terakhir pembeli. Meta hanya membenarkan balasan selepas pembeli menghantar mesej semula.",
+      "dmSent": "DM pertama sudah dihantar. Balasan seterusnya boleh dibuat selepas pembeli membalas.",
+      "waiting": "DM hanya boleh dihantar selepas pembeli menghantar mesej.",
+      "private": "Meta membenarkan satu DM sahaja bagi setiap komen, dalam masa 7 hari."
+    },
+    "oneDm": "Satu DM sahaja"
   }
 }

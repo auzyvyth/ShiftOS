@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X, MessageSquare } from 'lucide-react';
 import { supabase } from '../../supabaseClient';
 import ChatThread, { THEMES } from './ChatThread';
+import { socialThreadId } from './social/useSocialThread';
 import useVisualViewport from '../../hooks/useVisualViewport';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { useTranslation } from 'react-i18next';
@@ -65,7 +66,15 @@ export default function ChatSheet({
         .limit(1);
       if (cancelled) return;
       if (error) { console.error('ChatSheet thread lookup:', error); setState('error'); return; }
-      if (!data?.length) { setState('none'); return; }
+      if (!data?.length) {
+        // OMNICHAT: no Drevo chat, but the lead may have come from Facebook / Instagram.
+        const social = await supabase.from('social_leads').select('id').eq('lead_id', leadId).order('last_at', { ascending: false }).limit(1);
+        if (cancelled) return;
+        if (!social.data?.length) { setState('none'); return; }
+        setThreadId(socialThreadId(social.data[0].id));
+        setState('ready');
+        return;
+      }
       setThreadId(data[0].id);
       setState('ready');
     })();

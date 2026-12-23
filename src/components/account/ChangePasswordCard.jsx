@@ -46,20 +46,20 @@ export default function ChangePasswordCard({ style, theme }) {
 
   const input = {
     width: "100%", background: prem ? PD.raised : "rgba(255,255,255,0.04)", border: prem ? `1px solid ${PD.line}` : "1px solid rgba(255,255,255,0.1)",
-    borderRadius: 8, color: prem ? PD.text : "#e5e7eb", fontSize: 16, padding: "10px 12px", outline: "none",
+    borderRadius: 8, color: prem ? PD.text : "var(--sp-soft,#e5e7eb)", fontSize: 16, padding: "10px 12px", outline: "none",
     boxSizing: "border-box", fontFamily: "inherit",
   };
 
   return (
     <div style={prem
       ? { padding: 18, background: PD.card, borderRadius: PD.radius.card, ...style }
-      : { padding: 16, background: "#0d1117", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 12, ...style }}>
+      : { padding: 16, background: "var(--sp-card,#0d1117)", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 12, ...style }}>
       {!prem && (
-        <p style={{ margin: "0 0 4px", fontSize: 11, fontWeight: 600, color: "#6b7280", textTransform: "uppercase", letterSpacing: "0.07em" }}>
+        <p style={{ margin: "0 0 4px", fontSize: 11, fontWeight: 600, color: "var(--sp-muted,#6b7280)", textTransform: "uppercase", letterSpacing: "0.07em" }}>
           {tr("title", "Password")}
         </p>
       )}
-      <p style={{ margin: "0 0 12px", fontSize: 12, color: prem ? PD.textSec : "#6b7280", lineHeight: 1.5 }}>
+      <p style={{ margin: "0 0 12px", fontSize: 12, color: prem ? PD.textSec : "var(--sp-muted,#6b7280)", lineHeight: 1.5 }}>
         {tr("hint", "Set a new password. Every other device signed in to this account will be signed out.")}
       </p>
       <form onSubmit={(e) => { e.preventDefault(); save(); }} style={{ display: "grid", gap: 8 }}>
@@ -71,7 +71,7 @@ export default function ChangePasswordCard({ style, theme }) {
           placeholder={tr("confirm", "Type it again")} style={input} />
         {error && <p role="alert" style={{ margin: 0, fontSize: 12, color: prem ? PD.accentText : "#f87171", lineHeight: 1.5 }}>{error}</p>}
         <button type="submit" disabled={saving || !pw || !confirm}
-          style={{ justifySelf: "start", padding: "10px 16px", borderRadius: 8, border: "none", background: "#dc2626", color: "#fff", fontSize: 13, fontWeight: 600, fontFamily: "inherit", cursor: saving ? "wait" : "pointer", opacity: saving || !pw || !confirm ? 0.6 : 1 }}>
+          style={{ justifySelf: "start", padding: "10px 16px", borderRadius: 8, border: "none", background: "var(--sp-accent,#dc2626)", color: "#fff", fontSize: 13, fontWeight: 600, fontFamily: "inherit", cursor: saving ? "wait" : "pointer", opacity: saving || !pw || !confirm ? 0.6 : 1 }}>
           {saving ? tr("saving", "Saving...") : tr("save", "Change password")}
         </button>
       </form>

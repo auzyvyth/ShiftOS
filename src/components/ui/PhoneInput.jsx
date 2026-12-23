@@ -22,7 +22,7 @@ export default function PhoneInput({
   prefixStyle,
   inputClassName,
   inputStyle,
-  invalidColor = "#dc2626",
+  invalidColor = "var(--sp-accent,#dc2626)",
   onBlur,
   ...rest
 }) {

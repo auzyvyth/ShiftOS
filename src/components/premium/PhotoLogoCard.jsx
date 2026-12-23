@@ -74,7 +74,7 @@ export default function PhotoLogoCard({ userId, samplePhoto }) {
       <label style={{ fontSize: 11, color: PD.textMuted, display: 'block', marginBottom: 6 }}>{tr('title', 'Logo on your car photos')}</label>
 
       {/* What a buyer sees: the logo top left on the first photo, at the same 10% size as the server draws it. */}
-      <div aria-hidden="true" style={{ position: 'relative', aspectRatio: '4 / 3', maxWidth: 360, borderRadius: PD.radius.row, overflow: 'hidden', background: photo ? `#2a2d33 url("${photo}") center / cover` : 'linear-gradient(135deg,#3a3f47,#1d2025)' }}>
+      <div aria-hidden="true" style={{ position: 'relative', aspectRatio: '4 / 3', maxWidth: 360, borderRadius: PD.radius.row, overflow: 'hidden', background: photo ? `var(--sp-hover,#2a2d33) url("${photo}") center / cover` : 'linear-gradient(135deg,#3a3f47,#1d2025)' }}>
         {logo ? (
           <span style={{ position: 'absolute', left: '14%', top: '6%', width: '12%', padding: '1.2%', borderRadius: 6, background: 'rgba(255,255,255,.82)', display: 'flex' }}>
             <img src={logo} alt="" style={{ width: '100%', height: 'auto', display: 'block' }} />

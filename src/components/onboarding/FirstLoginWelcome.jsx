@@ -28,7 +28,7 @@ export default function FirstLoginWelcome({ onLoanCheck, onTour, onLater }) {
 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-labelledby="first-login-title" data-tour-layer
-      style={{ position: "fixed", inset: 0, zIndex: 10040, background: "rgba(4,5,8,0.78)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)",
+      style={{ position: "fixed", inset: 0, zIndex: 10040, background: "rgba(var(--sp-canvas-rgb,4,5,8),0.78)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)",
         display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
       <div style={{ width: "100%", maxWidth: 420, maxHeight: "calc(100vh - 32px)", overflowY: "auto", background: P.card, borderRadius: P.radius.card, padding: 24, color: P.text, boxShadow: "0 24px 64px rgba(0,0,0,0.5)", boxSizing: "border-box" }}>
         <span style={{ width: 44, height: 44, borderRadius: 14, background: P.accent, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 14 }}>

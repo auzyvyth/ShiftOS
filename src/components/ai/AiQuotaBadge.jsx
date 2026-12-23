@@ -30,7 +30,7 @@ export default function AiQuotaBadge({ userId, feature, limit }) {
     <span
       style={{
         fontSize: 10,
-        color: used >= cap ? "#f87171" : "#4b5563",
+        color: used >= cap ? "#f87171" : "var(--sp-dim,#4b5563)",
         background: used >= cap ? "rgba(220,38,38,0.1)" : "rgba(255,255,255,0.04)",
         border: `1px solid ${used >= cap ? "rgba(220,38,38,0.2)" : "rgba(255,255,255,0.08)"}`,
         borderRadius: 99,

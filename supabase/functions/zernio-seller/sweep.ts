@@ -13,12 +13,15 @@
 //                           and posts it by hand (TikTok needs approval on every post).
 //   sold                 -> takes the car's Facebook posts down (Zernio cannot remove Instagram or
 //                           TikTok posts; their link lands on the car page, which says Sold).
+// After a feed post is sent, comments.ts adds the comment-to-DM automation; every run also pauses,
+// resumes or deletes automations whose car or switch changed (COMMENT-DM).
 // A dropped login skips the row and sends ONE "Sambung semula" alert a day (salesman_notifications,
 // whose trigger also sends the push). Writes only through the service role.
 import { buildPost, carLink } from "../_shared/postCaption.js";
 import { SITE_URL, zernio } from "../_shared/zernio.ts";
 import { sendCarPost, type Item, type Format } from "./publish.ts";
 import { sellerContext, sellerAccess } from "./context.ts";
+import { addCommentDm, syncCommentDms } from "./comments.ts";
 
 const BATCH = 25;
 const MAX_ATTEMPTS = 3;
@@ -36,6 +39,11 @@ async function notifyOnce(admin: any, sellerId: string, type: string, title: str
 }
 
 export async function runSweep(admin: any) {
+  // First, so a sold car stops answering even if posting below hits an error.
+  const comments = await syncCommentDms(admin).catch((e) => {
+    console.error("comment dm sync", e instanceof Error ? e.message : String(e));
+    return null;
+  });
   const { data: rows, error } = await admin.from("seller_social_queue")
     .select("id, seller_id, listing_id, kind, ref, old_price, attempts, created_at")
     .eq("status", "queued").order("created_at", { ascending: true }).limit(BATCH);
@@ -106,7 +114,12 @@ export async function runSweep(admin: any) {
       const res = await sendCarPost({ tag: ctx.tag, accounts: async () => acc, listMine: ctx.listMine }, sellerId, car, items, r.kind,
         { feed: s.feed_design, story: s.story_design }); // POST-DESIGN: the seller's saved design (asal if unset)
       const err = String(res.body?.error || "");
-      if (res.status === 200) { await done(r.id, "sent", { zernio_post_id: String(res.body.post_id || "") || null }); out.sent++; continue; }
+      if (res.status === 200) {
+        await done(r.id, "sent", { zernio_post_id: String(res.body.post_id || "") || null }); out.sent++;
+        // Malay, the same as the automatic captions above.
+        await addCommentDm(admin, { sellerId, sellerSlug: me?.slug || null, profileId: ctx.profileId, accounts: acc, car, items, postId: String(res.body.post_id || ""), lang: "ms" });
+        continue;
+      }
       // Today's 10 are used, or the car went to that network in the last 24h: wait, try again later
       // (a row older than 2 days gives up).
       if ((err === "daily_limit" || err === "already_posted") && Date.now() - new Date(r.created_at).getTime() < 2 * 86400000) { out.waiting++; continue; }
@@ -122,5 +135,5 @@ export async function runSweep(admin: any) {
       }
     }
   }
-  return out;
+  return { ...out, comments };
 }

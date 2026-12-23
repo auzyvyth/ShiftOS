@@ -15,7 +15,7 @@ export default function LiteAllowanceNote({ allowance, upgradeTo = LITE_UPGRADE_
   const left = Number(allowance.quotes_left) || 0;
   const limit = Number(allowance.quote_limit) || 0;
   const reset = allowance.resets_at ? new Date(allowance.resets_at).toLocaleDateString(i18n.language?.startsWith('ms') ? 'ms-MY' : 'en-MY', { day: 'numeric', month: 'long' }) : '';
-  const c = { text: '#111827', sub: '#4b5563', line: left > 0 ? '#d1d5db' : '#dc2626', link: '#b91c1c', ...colors };
+  const c = { text: '#111827', sub: 'var(--sp-dim,#4b5563)', line: left > 0 ? '#d1d5db' : 'var(--sp-accent,#dc2626)', link: '#b91c1c', ...colors };
   const cta = onUpgrade
     ? <button type="button" onClick={onUpgrade} style={{ border: 'none', background: 'none', padding: 0, color: c.link, fontWeight: 700, cursor: 'pointer', font: 'inherit' }}>{t('liteTaste.quote.cta')}</button>
     : <Link to={upgradeTo} style={{ color: c.link, fontWeight: 700 }}>{t('liteTaste.quote.cta')}</Link>;
