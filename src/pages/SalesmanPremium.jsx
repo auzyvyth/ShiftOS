@@ -104,6 +104,8 @@ const loadPostSaleBoard = () => import("../components/postsale/PostSaleBoard");
 const PostSaleBoard = lazyRetry(loadPostSaleBoard);
 const loadDashboardTab = () => import("./salesmanPremium/DashboardTab");
 const DashboardTab = lazyRetry(loadDashboardTab);
+// PRO-DASH: the Seller Pro dashboard, loaded only for a login that may use Pro.
+const ProDashboardTab = lazyRetry(() => import("./salesmanPremium/ProDashboardTab"));
 const LISTING_SELECT = "id, slug, year, brand, model, variant, selling_price, original_price, base_price, purchase_price, status, images, colour, mileage, transmission, fuel_type, body_type, features, options, specs, city, state, condition, engine_cc, horsepower, cylinders, doors, seats, fuel_consumption, created_at, included_services, included_services_cost, recon_cost, sold_at, commission_amount, rejection_reason, is_recon, auction_grade, interior_grade, import_country, auction_house, local_reg_date, chassis_status, damage_map, video_url, car_documents, registration_date, plate_number, vin_number, previous_owners, road_tax_expiry, loan_eligible, payment_type, warranty_months, deposit_amount, new_car_model_id, new_car_unit";
 const loadListingsTab = () => import("./salesmanPremium/ListingsTab");
 const ListingsTab = lazyRetry(loadListingsTab);
@@ -457,6 +459,16 @@ export default function SalesmanPremium() {
  const isLinked = !!profile?.dealer_id; // the gate only lets a linked salesman in when opted in
  // SELLER-SOCIAL: { allowed, accounts[] } from zernio-seller; null while loading. Linked salesmen never ask.
  const [socialAccess, reloadSocial] = useSellerSocial(!!profile?.id && !isLinked);
+ // PRO-DASH: which dashboard to draw. The last answer is kept on the device so a Pro
+ // seller does not see the Premium one flash by while `zernio-seller` is still replying.
+ const proKey = profile?.id ? `sp_pro:${profile.id}` : null;
+ const proKnown = socialAccess && !socialAccess.failed;
+ useEffect(() => {
+ if (proKey && proKnown) { try { localStorage.setItem(proKey, socialAccess.allowed ? "1" : "0"); } catch { /* private mode */ } }
+ }, [proKey, proKnown, socialAccess]);
+ let proCached = false;
+ try { proCached = !!proKey && localStorage.getItem(proKey) === "1"; } catch { /* private mode */ }
+ const proDash = !isLinked && (proKnown ? !!socialAccess.allowed : proCached);
  const [incomingCount, setIncomingCount] = useState(0);
  // The dealer decides whether a linked salesman sees commission (view_commission),
  // as in the old dealer panel. A solo seller always does.
@@ -8248,7 +8260,22 @@ export default function SalesmanPremium() {
   onPendingChange={setRenewPending} onSheetChange={setRenewOpen}
   blocked={tourStep !== null || introBlocked || loanNewsOpen || offerWizOpen || lookNewsOpen || posterNewsOpen || !!firstSale || fieldsAskOpen} />}
 
- {activeTab === "dashboard" && (
+ {activeTab === "dashboard" && proDash && (
+ <Suspense fallback={<TabLoadingFallback />}>
+ <ProDashboardTab
+ profile={profile} myListings={myListings} carStatsMap={carStatsMap} channelMap={channelMap}
+ minipageStats={minipageStats} trafficReady={trafficReady && (listingsLoaded || !!seed.profile)}
+ leadsReady={!leadsLoading && (listingsLoaded || !!seed.profile)}
+ leads={statsLeads} appointments={appointments} customers={customers} dueNudges={dueNudges}
+ servicePackages={servicePackages} loanChecks={loanChecks}
+ switchTab={switchTab} setShowAddForm={setShowAddForm} onShare={handleListingShare}
+ handleThisWeekContacted={handleThisWeekContacted}
+ setActiveTab={setActiveTab} setActiveLeadStage={setActiveLeadStage} triggerGlow={triggerGlow}
+ setInboxSubTab={setInboxSubTab}
+ />
+ </Suspense>
+ )}
+ {activeTab === "dashboard" && !proDash && (
  <Suspense fallback={<TabLoadingFallback />}>
  <DashboardTab
  loanChecks={loanChecks}
