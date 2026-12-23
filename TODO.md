@@ -240,7 +240,7 @@ Order agreed 2026-11-26. Details live in the items named; this is the queue.
   the end of each file + `get_advisors`. After that, the dealer whose staff use the dashboard makes a NEW token in
   BotFather (/revoke) and saves it in Settings > Telegram, since the old one was readable before. Later: drop the
   old-column fallback in `getBotToken` and `notify_ops`.
-- [ ] 2b. Dependabot (2026-12-23): versions bumped on branch `fix/library-weaknesses`, `npm audit` 0 on both lockfiles. Left: run lint, tests, build and render one ad, then release (the warnings clear on GitHub only once it reaches `main`).
+- [ ] 2b. Dependabot (2026-12-23): versions bumped and merged into staging (#772), `npm audit` 0 on both lockfiles. Left: run lint and `npm test`, run `npx cap --version`, render one ad, then release (the warnings clear on GitHub only once it reaches `main`).
 - [ ] 3. HONEYPOT-1 tripwire (infrastructure migration `20261127a` APPLIED 2026-11-28 02:1x MYT, anon has no access; still to do: create the decoys with the two builder functions, set the env var for the web paths): decoy database objects + decoy web paths that no screen uses.
   Any touch = log + `notify_ops` alert (phone + Telegram). Alarm, NOT an IP block on the
   database: buyers talk to Supabase directly and Malaysian carriers share one IP across many
