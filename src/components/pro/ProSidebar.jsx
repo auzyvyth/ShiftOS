@@ -63,6 +63,7 @@ export default function ProSidebar({ items, activeTab, onSelect, onLogout, logou
 
   return (
     <div
+      className={drawer ? "dr-items" : undefined}
       style={{
         height: "100%", width: drawer ? "100%" : RAIL, minHeight: "max-content", boxSizing: "border-box",
         display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "14px 0",
