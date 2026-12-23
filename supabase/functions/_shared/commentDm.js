@@ -72,10 +72,10 @@ export function automationPayload({ siteUrl, car, sellerSlug, platform, profileI
   };
 }
 
-// What a Facebook / Instagram sign-in must grant for this to work. Posting alone cannot read a
-// comment or send a message. TikTok has no comment DM, so it stays posting only.
+// What a sign-in asks for. Posting alone cannot read a comment, send a message or read a post's
+// views and likes (POST-STATS needs "analytics"). TikTok has no comment DM.
 export function connectScopes(platform) {
-  return DM_PLATFORMS.includes(platform) ? 'posting,comments,messaging' : 'posting';
+  return DM_PLATFORMS.includes(platform) ? 'posting,analytics,comments,messaging' : 'posting,analytics';
 }
 
 // Did this connected account grant comments AND messages? true / false, or null when Zernio

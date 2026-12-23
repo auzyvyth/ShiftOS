@@ -8327,6 +8327,19 @@
     "dismiss": "Tutup"
   },
   "sellerSocial": {
+    "stats": {
+      "title": "Tontonan dan suka siaran",
+      "period": "30 hari lepas",
+      "info": "Nombor daripada Facebook, Instagram dan TikTok untuk siaran kereta yang dibuat melalui Drevo. Dikemas kini lebih kurang setiap 90 minit. Tanda — bermaksud platform belum memberikan nombor.",
+      "views": "tontonan",
+      "likes": "suka",
+      "loading": "Sedang dimuatkan...",
+      "none": "Belum ada siaran dalam 30 hari lepas.",
+      "failed": "Statistik belum dapat dibaca. Cuba sebentar lagi.",
+      "needsGrant": "{{name}} belum membenarkan statistik.",
+      "showAll": "Lihat semua ({{count}})",
+      "showLess": "Tunjuk kurang"
+    },
     "inbox": {
       "title": "Soalan pembeli masuk ke Lead",
       "on": "Hidup",
