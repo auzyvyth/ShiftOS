@@ -1816,7 +1816,15 @@
         "change": "Change"
       }
     },
+    "socialLead": {
+      "comment": "Comment on {{net}}",
+      "dm": "Message on {{net}}",
+      "reply": "Reply on {{net}}",
+      "viewComment": "See the comment on {{net}}"
+    },
     "source": {
+      "facebook": "Facebook",
+      "instagram": "Instagram",
       "enquiry": "Enquiry",
       "manual": "Manual",
       "whatsapp": "WhatsApp",
@@ -8338,6 +8346,14 @@
     "dismiss": "Close"
   },
   "sellerSocial": {
+    "inbox": {
+      "title": "Buyer questions go to Leads",
+      "on": "On",
+      "off": "Off",
+      "intro": "Only comments and messages with words like price, loan or \"available\" become leads. Once someone is a lead, you can read and answer their conversation inside Drevo. It is fetched from Zernio when you open it and is not saved in Drevo. Zernio (the service that connects your accounts) can see all messages once you allow comments and messages. Unanswered leads are deleted after 90 days.",
+      "needsGrant": "{{name}} not allowed yet",
+      "consent": "Drevo will read this account's comments and messages."
+    },
     "commentDm": {
       "title": "Reply to comments by itself",
       "on": "On: comments on your car posts are answered with the car link.",
@@ -8533,5 +8549,40 @@
         "card": "Card"
       }
     }
+  },
+  "socialChat": {
+    "openIn": "Reply on {{net}}",
+    "deleted": "Message deleted",
+    "attachment": "Attachment: open {{net}} to see it",
+    "window": {
+      "closed": "Time to reply has ended",
+      "dmSent": "Waiting for the buyer's reply",
+      "waiting": "Waiting for the buyer's message"
+    },
+    "err": {
+      "generic": "That didn't work. Please try again.",
+      "too_long": "The message is too long.",
+      "inbox_off": "Turn on buyer questions in Settings > Social media first.",
+      "reconnect": "Reconnect your {{net}} account in Settings > Social media.",
+      "needs_grant": "Your {{net}} account hasn't allowed comments and messages yet. Allow it in Settings > Social media.",
+      "forbidden": "Replying inside Drevo needs Seller Pro.",
+      "not_found": "This conversation wasn't found.",
+      "read_failed": "The conversation couldn't be loaded. Please try again.",
+      "window_closed": "The time to reply has ended.",
+      "slow_down": "Too many messages. Try again in a while.",
+      "private_used": "This comment's DM was already sent, possibly by your automatic reply. You can write again once the buyer replies.",
+      "unknown_result": "Not sure if the message arrived. Check {{net}} before sending it again.",
+      "in_flight": "The message is being sent. Wait a moment.",
+      "billing_needed": "Messages can't be sent right now. Please contact Drevo.",
+      "meta_refused": "{{net}} refused this message. Reply in {{net}} instead.",
+      "send_failed": "The message wasn't sent. Please try again."
+    },
+    "info": {
+      "closed": "It has been over 7 days since the buyer wrote. Meta only allows a reply after they message again.",
+      "dmSent": "The first DM was sent. You can write again once the buyer replies.",
+      "waiting": "A DM can only be sent after the buyer messages you.",
+      "private": "Meta allows one DM per comment, within 7 days."
+    },
+    "oneDm": "One DM only"
   }
 }

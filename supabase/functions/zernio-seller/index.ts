@@ -6,6 +6,7 @@ import { sendCarPost, PLATFORMS, DAY_LIMIT } from "./publish.ts";
 import { sellerContext, sellerAccess } from "./context.ts";
 import { runSweep } from "./sweep.ts";
 import { addCommentDm } from "./comments.ts";
+import { inboxThread, inboxSend } from "./inbox.ts";
 import { connectScopes, DM_PLATFORMS } from "../_shared/commentDm.js";
 
 // A SELLER'S OWN social accounts (SELLER-SOCIAL step 1, 2026-12-22).
@@ -42,6 +43,8 @@ import { connectScopes, DM_PLATFORMS } from "../_shared/commentDm.js";
 //   recent                          this seller's posts of the last 30 days (max 20)
 //   check {post_id}                 per-network status + link of one of their posts
 //   takedown {post_id}              Facebook only (Zernio cannot remove Instagram / TikTok posts)
+//   inbox_thread {social_id}        one Facebook / Instagram lead's conversation (inbox.ts)
+//   inbox_send {social_id, way, text, key}  answer it: DM, the comment's one DM, or a public reply
 //   sweep                           NOT a seller call: the 15-minute cron (migration 20261228a),
 //                                   Vault cron key only. Posts queued cars (sweep.ts).
 // Files: publish.ts (one post, same rules for hand and queue), context.ts (the seller's Zernio
@@ -204,6 +207,13 @@ serve(async (req) => {
           car, items, postId: String(res.body.post_id || ""), lang: body.lang === "en" ? "en" : "ms",
         });
       }
+      return json(res.body, res.status, origin);
+    }
+
+    if (action === "inbox_thread" || action === "inbox_send") {
+      const res = action === "inbox_thread"
+        ? await inboxThread(admin, user.id, myAccounts, String(body.social_id || ""))
+        : await inboxSend(admin, user.id, myAccounts, body);
       return json(res.body, res.status, origin);
     }
 

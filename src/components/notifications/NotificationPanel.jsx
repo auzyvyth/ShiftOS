@@ -63,6 +63,8 @@ export const NOTIF_TARGETS = {
   // FINDME-2: a buyer posted a car this seller matches (trg_find_me_alert_sellers).
   // ref_id = find_me_posts.id; Lite and Premium open /find-me/<id>.
   find_me_post: "View request",
+  // SOCIAL-INBOX: a comment or DM with a buying word became a lead. ref_id = the lead.
+  social_lead: "View lead",
 };
 
 export const notifTargetLabel = (n) =>

@@ -2,6 +2,10 @@ import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { premiumDark as P } from '../../theme/tokens';
 import { Check, CheckCheck, Send, AlertCircle, Eye, ShieldAlert, Sparkles, X, Lock, Car, Plus } from 'lucide-react';
 import { useChatThread, tickState, chatKindsReady } from '../../hooks/useChat';
+import { isSocialId, useSocialThread } from './social/useSocialThread';
+import NetworkLogo from './social/NetworkLogo';
+import InfoHint from '../ui/InfoHint';
+import { MAX_BYTES } from '../../../supabase/functions/_shared/inboxReply.js';
 import PushPromptStrip from './PushPromptStrip';
 import BuyerEmailPrompt from './BuyerEmailPrompt';
 import CarPickerSheet, { carTitle, fmtRM } from './CarPickerSheet';
@@ -238,7 +242,13 @@ export default function ChatThread({
 }) {
   const { t: tr } = useTranslation();
   const t = THEMES[theme] || THEMES.light;
-  const { messages, loading, sending, send, markRead } = useChatThread(threadId, role);
+  // OMNICHAT: a Facebook / Instagram buyer's chat uses this same screen. Its messages come from
+  // social/useSocialThread.js; everything that needs a Drevo chat row gets no thread id.
+  const social = isSocialId(threadId);
+  const dbThreadId = social ? null : threadId;
+  const own = useChatThread(dbThreadId, role);
+  const sm = useSocialThread(social ? threadId : null);
+  const { messages, loading, sending, send, markRead } = social ? sm : own;
   const [draft, setDraft] = useState('');
   const [notice, setNotice] = useState(null);
   const [aiLoading, setAiLoading] = useState(false);
@@ -258,7 +268,7 @@ export default function ChatThread({
   const [pickingCar, setPickingCar] = useState(false);
   // CHAT-PIN: what the chat is about (Find me answers or the enquired car), and
   // whether the reader has scrolled away from the top (the card folds to one line).
-  const pin = useChatPin(threadId);
+  const pin = useChatPin(dbThreadId);
   const [listScrolled, setListScrolled] = useState(false);
   // CHAT-GLITCH (21 Dec): the pin sits ABOVE the list, so folding it makes the list taller. In a short chat that
   // pulled scrollTop back under 24, the pin opened again, the list shrank, and the screen jumped up and down.
@@ -276,7 +286,7 @@ export default function ChatThread({
     inputRef.current?.focus();
   };
   const photos = useChatPhotoSender({
-    threadId, role,
+    threadId: dbThreadId, role,
     onNotice: (key) => { setNotice(tr(key)); setTimeout(() => setNotice(null), 4000); },
   });
   // CHAT-SEND: the + sheet. null = closed, else { initial, intro } (initial = a form to open straight away).
@@ -284,7 +294,7 @@ export default function ChatThread({
   const [answering, setAnswering] = useState(false);
   const kindsReady = chatKindsReady();
   const [infoRefresh, setInfoRefresh] = useState(0);
-  const threadInfo = useThreadInfo(threadId, role, infoRefresh);
+  const threadInfo = useThreadInfo(dbThreadId, role, infoRefresh);
   // Until the buyer's first message makes the lead, read the thread again as messages arrive.
   useEffect(() => { if (!threadInfo.leadId && role === 'seller') setInfoRefresh(messages.length); }, [messages.length, threadInfo.leadId, role]);
   // PHOTOS: the photo build (#714) has its own camera button in the composer (ChatPhotoButton), so the + sheet's
@@ -435,9 +445,9 @@ export default function ChatThread({
     setDraft('');
     const res = await send(text);
     if (!res.ok) {
-      setNotice(res.rateLimited
+      setNotice(res.notice || (res.rateLimited
         ? 'Slow down a moment — too many messages at once.'
-        : 'Message not sent. Check your connection and try again.');
+        : 'Message not sent. Check your connection and try again.'));
       setDraft(text);
       setTimeout(() => setNotice(null), 4000);
     }
@@ -488,7 +498,7 @@ export default function ChatThread({
 
   // CHAT-FLOWS: every card's next step (send/ChatFlows.jsx). flows.ready is false until migration 20261223c is in,
   // and then no flow button draws. A reply is one card_reply message; the database files it on the CRM lead.
-  const flows = useChatFlows(threadId, messages.length);
+  const flows = useChatFlows(dbThreadId, messages.length);
   const replyToCard = async (card, act, extra = {}) => {
     if (answering) return false;
     setAnswering(true);
@@ -516,7 +526,7 @@ export default function ChatThread({
     onOpen: (initial, prefill = null, intro = null) => setSendSheet({ initial, prefill, intro }),
   };
   // The buyer has nothing to send from the + sheet until the cards exist (photos will add to this, Build 2).
-  const showPlus = role === 'seller' || (kindsReady && role === 'buyer') || !!photoSlot;
+  const showPlus = !social && (role === 'seller' || (kindsReady && role === 'buyer') || !!photoSlot);
 
   return (
     // `bare` drops this component's own border + radius so it can sit flush
@@ -527,7 +537,9 @@ export default function ChatThread({
           <div style={{ display:'flex', alignItems:'center', gap:10, ...centre }}>
             {headerLeft}
             <div style={{ flex:1, minWidth:0 }}>
-              <p style={{ margin:0, fontSize:13.5, fontWeight:700, color:t.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{headerName}</p>
+              <p style={{ margin:0, fontSize:13.5, fontWeight:700, color:t.text, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>
+                {social && <NetworkLogo platform={sm.platform} style={{ marginRight:6, verticalAlign:'-2px' }} />}{headerName}
+              </p>
               {headerSub && <p style={{ margin:0, fontSize:11.5, color:t.sub, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{headerSub}</p>}
             </div>
             {headerRight}
@@ -570,7 +582,7 @@ export default function ChatThread({
       {/* Lite has the same chat, without the AI. The locked strip sits in the
           exact slot the AI bar occupies on Premium so the upgrade shows what is
           missing where it would have been, instead of a banner bolted on top. */}
-      {AI_FEATURES_ENABLED && !aiAssist && aiUpgrade && (
+      {AI_FEATURES_ENABLED && !social && !aiAssist && aiUpgrade && (
         <div style={{ display:'flex', alignItems:'center', gap:9, flexWrap:'wrap', borderTop:`1px solid ${t.border}`, background:t.panel, padding:'9px 12px', flexShrink:0 }}>
           <Lock size={12} style={{ color:t.sub, flexShrink:0 }} />
           <p style={{ margin:0, flex:'1 1 150px', minWidth:0, fontSize:11.5, lineHeight:1.5, color:t.sub }}>
@@ -584,7 +596,7 @@ export default function ChatThread({
       )}
 
       {/* No AI credits yet: the slot shows nothing until AI_FEATURES_ENABLED is on. */}
-      {AI_FEATURES_ENABLED && aiAssist && (
+      {AI_FEATURES_ENABLED && !social && aiAssist && (
         <div style={{ borderTop:`1px solid ${t.border}`, background:t.panel, padding:'9px 10px', flexShrink:0 }}>
           {aiAnswer && (
             <div style={{ display:'flex', gap:8, background:t.aiBg, border:`1px solid ${t.aiLine}`, borderRadius:9, padding:'10px 12px', marginBottom:8 }}>
@@ -638,7 +650,16 @@ export default function ChatThread({
           child escapes an ancestor's overflow:hidden, and the only containers
           that would trap it (ChatSheet's and BuyerChat's backdrop-filter layers,
           which do create a containing block) pass viewportPinned and never pin. */}
-      {!readOnly && <form onSubmit={submit} ref={formRef}
+      {/* OMNICHAT: why a social chat cannot be answered now, or what is special about this send.
+          Short, with the rest behind the circle. */}
+      {social && sm.line && (
+        <p style={{ margin:0, padding:'7px 14px', fontSize:11.5, color:t.sub, lineHeight:1.5, flexShrink:0, textAlign:'center' }}>
+          {sm.line.text}{sm.line.info && <InfoHint text={sm.line.info} />}
+          {sm.line.href && <> <a href={sm.line.href} target="_blank" rel="noopener noreferrer" style={{ color:t.text, fontWeight:600 }}>{sm.line.action}</a></>}
+        </p>
+      )}
+
+      {!readOnly && (!social || sm.canSend) && <form onSubmit={submit} ref={formRef}
         style={{
           // No panel fill / top border anymore — the composer is a floating
           // pill sitting OVER the message list, not a docked toolbar flush
@@ -670,7 +691,7 @@ export default function ChatThread({
         <ChatPhotoButton photos={photos} t={t} />
         <textarea ref={inputRef} value={draft} onChange={e => setDraft(e.target.value)} placeholder={tr("chatThread.typeAMessage")}
           onFocus={focusComposer} onBlur={() => setKbFocused(false)} onKeyDown={onComposerKeyDown}
-          rows={1} maxLength={4000} aria-label={tr("chatThread.message")}
+          rows={1} maxLength={social ? MAX_BYTES : 4000} aria-label={tr("chatThread.message")}
           style={{ flex:1, minWidth:0, boxSizing:'border-box', padding:'9px 0', border:'none', background:'transparent', color:t.text, fontSize:14, lineHeight:1.4, fontFamily:t.font, outline:'none', resize:'none', display:'block' }} />
         {/* Keeps focus in the input: without this the tap blurs it, the bar
             unpins out from under the finger before the click lands, and the
