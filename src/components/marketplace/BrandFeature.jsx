@@ -182,5 +182,10 @@ export const BRAND_CARD_CSS = `
   .bf2--home .bf2-card{flex-basis:calc(33.333% - 8px)}
   .bf2--home .bf2-car{height:104px}
 }
+/* Three across on a mid-size screen is too narrow for the car to sit beside the numbers
+   (it covered the model count), so the car keeps its own line until the cards are wide enough. */
+@media (min-width:900px) and (max-width:1279px){
+  .bf2--home .bf2-card .bf2-car,.bf2--home .bf2-card--wide .bf2-car{position:static;width:100%;height:120px;object-position:center;margin-top:10px}
+}
 @media (prefers-reduced-motion:reduce){.bf2-card{transition:none}}
 `;
