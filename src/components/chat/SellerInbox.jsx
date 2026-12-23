@@ -2,20 +2,17 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { premiumDark as P } from '../../theme/tokens';
 import { createPortal } from 'react-dom';
-import { MessageSquare, ArrowLeft, UserCircle2, BadgeCheck } from 'lucide-react';
+import { MessageSquare, ArrowLeft, UserCircle2, BadgeCheck, ChevronDown, GitBranch } from 'lucide-react';
 import { useChatThreads } from '../../hooks/useChat';
 import ChatThread, { THEMES } from './ChatThread';
 import PushPromptStrip from './PushPromptStrip';
 import useVisualViewport from '../../hooks/useVisualViewport';
-import { STAGE_CONFIG, canonicalStage } from '../../lib/leadsHelpers';
-import { StageButton, StageStrip, STAGE_PATH as PATH } from './ChatStage';
+import { STAGE_ORDER, STAGE_CONFIG, canonicalStage } from '../../lib/leadsHelpers';
 import { postTitle } from '../../utils/findMe';
 import FindMeActive from '../findme/FindMeActive';
 import { useFindMeActive } from '../../hooks/useFindMeActive';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import useSocialChats from './social/useSocialChats';
-import SocialChatRow from './social/SocialChatRow';
-import SocialThread from './social/SocialThread';
 
 // Seller-side inbox. `theme` picks the palette so the same component sits on a
 // light dealer dashboard or a dark salesman panel without a second copy.
@@ -28,8 +25,8 @@ import SocialThread from './social/SocialThread';
 // choose to register. A registered buyer shows their own name with a verified
 // mark, which is the difference the seller can actually act on.
 //
-// OMNICHAT: with `socialSellerId` (Salesman Premium only) the same list also holds the seller's
-// Facebook / Instagram buyers, newest first, and a tap opens social/SocialThread.jsx.
+// OMNICHAT: with `socialSellerId` (Salesman Premium only) the list also holds the seller's
+// Facebook / Instagram buyers, as ordinary rows; ChatThread reads those from social/.
 //
 // TWO SCREENS, NEVER A SPLIT PANE. Opening a conversation replaces the list
 // with the conversation, full-bleed over the whole viewport — the way every
@@ -55,6 +52,11 @@ const fmtAgo = (iso) => {
   return `${Math.round(mins / 1440)}d`;
 };
 
+// The pipeline path a live deal walks. 'lost' is deliberately not in the row —
+// it is not a step on the way anywhere, so it is stated on its own when a deal
+// actually died there.
+const PATH = STAGE_ORDER.filter(x => x !== 'lost');
+
 export default function SellerInbox({
   salesmanId = null, dealerId = null,
   theme = 'light', aiAssist = true, aiUpgrade = false, upgradeHref = '/choose-plan',
@@ -67,16 +69,18 @@ export default function SellerInbox({
   // reserve; Premium uses a drawer and just has 24px of padding). Passed in
   // rather than detected: only the page knows its own chrome.
   bottomInset = 0,
-  // The seller's own id, to list their Facebook / Instagram chats too (premium theme only).
+  // The seller's own id, to list their Facebook / Instagram chats too.
   socialSellerId = null,
 }) {
   const { t: tr } = useTranslation();
-  const { threads, loading, totalUnread } = useChatThreads({ salesmanId, dealerId });
+  const { threads: ownThreads, loading, totalUnread } = useChatThreads({ salesmanId, dealerId });
+  const social = useSocialChats(socialSellerId);
+  const threads = social.threads.length
+    ? [...ownThreads, ...social.threads].sort((a, b) => (Date.parse(b.last_message_at) || 0) - (Date.parse(a.last_message_at) || 0))
+    : ownThreads;
   // FINDME-8: a Find me chat whose buyer's request is still open gets the active icon on its row.
   // Only asks when this inbox has a Find me chat at all (src/hooks/useFindMeActive.js).
   const findMeActive = useFindMeActive(threads.some(x => x.find_me_post_id), threads.length);
-  const social = useSocialChats(socialSellerId);
-  const [openSocial, setOpenSocial] = useState(null);
   const [openId, setOpenId] = useState(null);
   useModalHistory(!!openId, () => setOpenId(null));
   const [showStage, setShowStage] = useState(false);
@@ -138,15 +142,16 @@ export default function SellerInbox({
   const ph = prem ? P.raised : dark ? 'rgba(255,255,255,0.06)' : '#f3f4f6';
 
   const open = threads.find(x => x.id === openId) || null;
-  const carOf = (x) => x.listing ? [x.listing.year, x.listing.brand, x.listing.model].filter(Boolean).join(' ')
+  const carName = (x) => x.listing ? [x.listing.year, x.listing.brand, x.listing.model].filter(Boolean).join(' ')
     : x.find_me_post_id ? (x.post ? tr('sellerInbox.findMe', { title: postTitle(x.post) }) : tr('sellerInbox.findMePost'))
-    : tr('sellerInbox.carEnquiry');
+    : x.social ? '' : tr('sellerInbox.carEnquiry');
+  const carOf = (x) => (x.social ? [carName(x), tr(`salesmanPremium.source.${x.social}`)].filter(Boolean).join(' · ') : carName(x));
 
   if (loading) {
     return <p style={{ fontSize:13, color:t.sub, padding:'32px 0', textAlign:'center' }}>{tr('sellerInbox.loading')}</p>;
   }
 
-  if (!threads.length && !social.chats.length) {
+  if (!threads.length) {
     return (
       <div style={{ textAlign:'center', padding:'48px 20px', color:t.sub }}>
         <MessageSquare size={30} style={{ color:t.sub, opacity:0.5, marginBottom:10 }} />
@@ -168,10 +173,7 @@ export default function SellerInbox({
         )}
       </div>
       <div style={{ ...(fullHeight ? { flex:1, minHeight:0 } : { maxHeight:'min(520px, 60vh)' }), overflowY:'auto' }}>
-        {[...threads.map(row => ({ at: row.last_message_at, row })), ...social.chats.map(chat => ({ at: chat.at, chat }))]
-          .sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0))
-          .map(({ row, chat }) => {
-          if (chat) return <SocialChatRow key={`social-${chat.id}`} chat={chat} ago={fmtAgo(chat.at)} onOpen={() => setOpenSocial(chat)} />;
+        {threads.map(row => {
           const active = row.id === openId;
           const unread = row.seller_unread || 0;
           return (
@@ -231,11 +233,62 @@ export default function SellerInbox({
   const leadHidden = !!open?.lead_id && !open?.lead;
 
   const stagePill = open && (
-    <StageButton stage={stage} stageCfg={stageCfg} hidden={leadHidden} show={showStage} onToggle={() => setShowStage(v => !v)}
-      t={t} prem={prem} rowActive={rowActive} />
+    <button onClick={() => setShowStage(v => !v)}
+      aria-expanded={showStage}
+      aria-label={stage ? tr('sellerInbox.stageAria', { stage: tr(`salesmanLite.stages.${stage}`, { defaultValue: stageCfg?.label || stage }) })
+        : leadHidden ? tr('sellerInbox.notAssignedAria') : tr('sellerInbox.notInPipelineAria')}
+      style={{ display:'flex', alignItems:'center', gap:5, background: showStage ? rowActive : 'none',
+               border: prem ? 'none' : `1px solid ${t.border}`, borderRadius: prem ? P.radius.pill : 8, padding: prem ? '6px 11px' : '5px 9px', fontSize:11.5, ...(prem && !showStage ? { background:P.raised } : null),
+               color:t.text, cursor:'pointer', fontFamily:t.font, whiteSpace:'nowrap' }}>
+      <GitBranch size={12} style={{ color:t.sub, flexShrink:0 }} />
+      {stage ? tr(`salesmanLite.stages.${stage}`, { defaultValue: stageCfg?.label }) : (leadHidden ? tr('sellerInbox.inPipeline') : tr('sellerInbox.noLead'))}
+      <ChevronDown size={11} style={{ color:t.sub, flexShrink:0, transform: showStage ? 'rotate(180deg)' : 'none', transition:'transform .15s' }} />
+    </button>
   );
+
+  // Expands INSIDE the thread rather than floating over it: ChatThread's root
+  // is overflow:hidden, so an absolutely positioned popover would be clipped,
+  // and portalling something this small buys nothing but overlay bugs.
   const stageStrip = showStage && open && (
-    <StageStrip stage={stage} stageIdx={stageIdx} hidden={leadHidden} t={t} prem={prem} />
+    <div style={{ padding:'10px 14px', borderBottom:`1px solid ${t.border}`, background:t.panel, flexShrink:0 }}>
+      {!stage ? (
+        <p style={{ margin:0, fontSize:11.5, color:t.sub, lineHeight:1.5 }}>
+          {leadHidden
+            ? tr('sellerInbox.hiddenStage')
+            : tr('sellerInbox.notYet')}
+        </p>
+      ) : stage === 'lost' ? (
+        <p style={{ margin:0, fontSize:11.5, color:t.sub, lineHeight:1.5 }}>
+          {tr('sellerInbox.lostNote')}
+        </p>
+      ) : (
+        <div style={{ display:'flex', alignItems:'center', gap:4, overflowX:'auto', paddingBottom:2 }}>
+          {PATH.map((key, i) => {
+            const done = i < stageIdx;
+            const here = i === stageIdx;
+            return (
+              <div key={key} style={{ display:'flex', alignItems:'center', gap:4, flexShrink:0 }}>
+                {i > 0 && <span style={{ width:10, height:1, background:t.border, flexShrink:0 }} />}
+                <span style={{
+                  display:'inline-flex', alignItems:'center', gap:4, padding:'3px 8px', borderRadius:20,
+                  fontSize:11, whiteSpace:'nowrap',
+                  // premium: the current stage is ink (picked), never red.
+                  background: here ? (prem ? P.text : 'rgba(220,38,38,0.12)') : 'transparent',
+                  border: `1px solid ${here ? (prem ? P.text : 'rgba(220,38,38,0.35)') : t.border}`,
+                  color: here ? (prem ? P.card : '#f87171') : done ? t.text : t.sub,
+                  fontWeight: here ? 700 : 500,
+                }}>
+                  <span aria-hidden style={{ width:5, height:5, borderRadius:'50%', flexShrink:0,
+                    background: here ? (prem ? P.card : '#dc2626') : done ? t.sub : 'transparent',
+                    border: done || here ? 'none' : `1px solid ${t.border}` }} />
+                  {STAGE_CONFIG[key]?.label || key}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 
   // Pinned to the VISUAL viewport (top/height from useVisualViewport), never to
@@ -261,7 +314,7 @@ export default function SellerInbox({
         headerBelow={stageStrip}
         headerRight={stagePill}
         headerLeft={
-          <button onClick={() => setOpenId(null)} aria-label={tr('sellerInbox.back')}
+          <button onClick={() => { setOpenId(null); social.reload(); }} aria-label={tr('sellerInbox.back')}
             style={{ display:'flex', alignItems:'center', justifyContent:'center', width:32, height:32, borderRadius: prem ? P.radius.pill : 9, background: prem ? P.raised : 'none', border: prem ? 'none' : `1px solid ${t.border}`, color:t.sub, cursor:'pointer', flexShrink:0 }}>
             <ArrowLeft size={16} />
           </button>
@@ -275,7 +328,6 @@ export default function SellerInbox({
     <div ref={fillRef} style={fullHeight && fillH ? { height: fillH } : undefined}>
       {list}
       {conversation}
-      {openSocial && <SocialThread chat={openSocial} onClose={() => { setOpenSocial(null); social.reload(); }} onSent={social.reload} />}
     </div>
   );
 }

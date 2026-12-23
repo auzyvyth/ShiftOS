@@ -1,7 +1,8 @@
 // OMNICHAT (2026-12-23): a seller reads and answers one Facebook / Instagram lead inside Drevo.
 //
 // Called by: index.ts, actions `inbox_thread` and `inbox_send` (after its login and Pro checks).
-// Screen: src/components/chat/social/SocialThread.jsx (Salesman Premium, Chat tab and lead drawer).
+// Screen: the normal chat, src/components/chat/ChatThread.jsx, through social/useSocialThread.js
+// (Salesman Premium, Chat tab and the lead drawer's Chat button).
 //
 // Who can read what (checked here on every call, DMs are personal data):
 //   - the browser sends ONLY a social_leads row id, never a Zernio account, chat or comment id;

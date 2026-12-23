@@ -287,7 +287,6 @@ import ProfileLoadError from "../components/ProfileLoadError";
 import AppLoader from "../components/AppLoader";
 import { isAuthRejected, recoverRejectedSession } from "../utils/sessionRecovery";
 import LeadFindMePin from "../components/chat/LeadFindMePin";
-import SocialChatButton from "../components/chat/social/SocialChatButton";
 
 // Cache namespace for this panel (keys look like `sp_leads_<uid>`).
 const PANEL_CACHE_KEY = "sp";
@@ -2579,13 +2578,6 @@ export default function SalesmanPremium() {
  // A notification is about something that lives on a page. ref_id per type is
  // verified in NOTIF_TARGETS (NotificationPanel.jsx); anything without a target
  // (broadcasts) never reaches here because the panel doesn't make it clickable.
- // SOCIAL-INBOX: opening Instagram / Facebook to answer IS contact, like a WhatsApp tap.
- const markSocialContact = async (leadId) => {
- const now = new Date().toISOString();
- const { error } = await supabase.from("leads").update({ updated_at: now, last_contacted_at: now }).eq("id", leadId);
- if (!error) setLeads((p) => p.map((l) => (l.id === leadId ? { ...l, updated_at: now, last_contacted_at: now } : l)));
- };
-
  const openNotif = (n) => {
  setNotifOpen(false);
  switch (n.type) {
@@ -4796,22 +4788,22 @@ export default function SalesmanPremium() {
  const okPhone = pl.phone && isValidMyPhone(pl.phone);
  const waNum = okPhone ? (() => { const dg = String(pl.phone).replace(/\D/g, ""); return dg.startsWith("6") ? dg : "6" + dg; })() : null;
  const act = { flex: 1, minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, height: 42, borderRadius: 99, border: "none", fontSize: 13, fontWeight: 600, textDecoration: "none", cursor: "pointer", fontFamily: "inherit" };
- const social = pl.lead_source === "facebook" || pl.lead_source === "instagram";
+                     // OMNICHAT: a Facebook / Instagram lead has the same Chat button.
+                    const social = pl.lead_source === "facebook" || pl.lead_source === "instagram";
                     if (!okPhone && !plThread && !social) return null;
  return (
  <div style={{ display: "flex", gap: 8 }}>
  {okPhone && <a className="lk-red" href={`https://wa.me/${waNum}`} target="_blank" rel="noopener noreferrer" style={{ ...act, color: PD.onAccent }}><MessageCircle size={14} /> WhatsApp</a>}
  {okPhone && <a href={`tel:${pl.phone}`} style={{ ...act, background: PD.raised, color: PD.text }}><Phone size={13} /> {t("salesmanPremium.drawer.next.call")}</a>}
- {plThread && (
- <button onClick={() => setChatSheet({ threadId: plThread.id, buyerName: pl.buyer_name || t("salesmanPremium.common.buyer"), carLabel: plCarName })}
+ {(plThread || social) && (
+ <button onClick={() => setChatSheet({ threadId: plThread?.id || null, leadId: pl.id, buyerName: pl.buyer_name || t("salesmanPremium.common.buyer"), carLabel: plCarName })}
  style={{ ...act, background: PD.raised, color: PD.text }}>
  <MessageSquare size={13} /> {t("salesmanPremium.drawer.next.chat")}
- {plThread.seller_unread > 0 && (
+ {plThread?.seller_unread > 0 && (
  <span style={{ minWidth: 17, height: 17, borderRadius: 99, background: PD.accent, color: "#fff", fontSize: 10, fontWeight: 700, display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "0 5px" }}>{plThread.seller_unread}</span>
  )}
  </button>
  )}
-   {social && <SocialChatButton lead={pl} carName={plCarName} style={{ ...act, background: PD.raised, color: PD.text }} onContact={() => markSocialContact(pl.id)} />}
  </div>
  );
  })()}
@@ -9273,6 +9265,7 @@ export default function SalesmanPremium() {
  {chatSheet && (
  <Suspense fallback={null}>
  <ChatSheet
+ leadId={chatSheet.leadId}
  threadId={chatSheet.threadId}
  buyerName={chatSheet.buyerName}
  carLabel={chatSheet.carLabel}

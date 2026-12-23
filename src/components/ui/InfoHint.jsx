@@ -8,7 +8,7 @@ import { createPortal } from "react-dom";
 // never cuts it off.
 //
 // Used by: the superadmin panels (components/platform/*), SocialInboxCard.jsx and
-// components/chat/social/SocialThread.jsx.
+// components/chat/ChatThread.jsx.
 // Usage: <InfoHint text="Plain-language explanation." /> next to a heading or a short line.
 export default function InfoHint({ text, title, size = 15 }) {
   const [hover, setHover] = useState(false);

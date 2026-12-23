@@ -8551,27 +8551,10 @@
     }
   },
   "socialChat": {
-    "unanswered": "Not answered",
-    "loading": "Loading the conversation…",
-    "openIn": "Open in {{net}}",
-    "placeholder": "Type a reply",
-    "send": "Send",
-    "sending": "Sending…",
+    "openIn": "Reply on {{net}}",
     "deleted": "Message deleted",
     "attachment": "Attachment: open {{net}} to see it",
-    "sentComment": "Your comment reply was sent.",
-    "sentPrivate": "DM sent. You can write again once the buyer replies.",
-    "way": {
-      "dm": "DM",
-      "private": "DM",
-      "comment": "Reply to comment"
-    },
-    "wayHint": {
-      "private": "One DM only",
-      "comment": "Everyone can see this"
-    },
     "window": {
-      "open": "Reply open until {{time}}",
       "closed": "Time to reply has ended",
       "dmSent": "Waiting for the buyer's reply",
       "waiting": "Waiting for the buyer's message"
@@ -8595,11 +8578,11 @@
       "send_failed": "The message wasn't sent. Please try again."
     },
     "info": {
-      "late": "It has been over 24 hours since the buyer wrote. Meta still allows a reply you type yourself, up to 7 days.",
       "closed": "It has been over 7 days since the buyer wrote. Meta only allows a reply after they message again.",
       "dmSent": "The first DM was sent. You can write again once the buyer replies.",
       "waiting": "A DM can only be sent after the buyer messages you.",
       "private": "Meta allows one DM per comment, within 7 days."
-    }
+    },
+    "oneDm": "One DM only"
   }
 }

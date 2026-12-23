@@ -8532,27 +8532,10 @@
     }
   },
   "socialChat": {
-    "unanswered": "Belum dibalas",
-    "loading": "Memuatkan perbualan…",
-    "openIn": "Buka di {{net}}",
-    "placeholder": "Taip balasan",
-    "send": "Hantar",
-    "sending": "Menghantar…",
+    "openIn": "Balas di {{net}}",
     "deleted": "Mesej telah dipadam",
     "attachment": "Lampiran: buka di {{net}} untuk melihat",
-    "sentComment": "Balasan komen telah dihantar.",
-    "sentPrivate": "DM telah dihantar. Balasan seterusnya boleh dibuat selepas pembeli membalas.",
-    "way": {
-      "dm": "DM",
-      "private": "DM",
-      "comment": "Balas komen"
-    },
-    "wayHint": {
-      "private": "Satu DM sahaja",
-      "comment": "Dilihat oleh semua orang"
-    },
     "window": {
-      "open": "Boleh dibalas sehingga {{time}}",
       "closed": "Tempoh balas sudah tamat",
       "dmSent": "Tunggu balasan pembeli",
       "waiting": "Tunggu mesej pembeli"
@@ -8576,11 +8559,11 @@
       "send_failed": "Mesej tidak dihantar. Sila cuba lagi."
     },
     "info": {
-      "late": "Sudah lebih 24 jam sejak mesej terakhir pembeli. Meta masih membenarkan balasan yang ditaip sendiri, sehingga 7 hari.",
       "closed": "Sudah lebih 7 hari sejak mesej terakhir pembeli. Meta hanya membenarkan balasan selepas pembeli menghantar mesej semula.",
       "dmSent": "DM pertama sudah dihantar. Balasan seterusnya boleh dibuat selepas pembeli membalas.",
       "waiting": "DM hanya boleh dihantar selepas pembeli menghantar mesej.",
       "private": "Meta membenarkan satu DM sahaja bagi setiap komen, dalam masa 7 hari."
-    }
+    },
+    "oneDm": "Satu DM sahaja"
   }
 }

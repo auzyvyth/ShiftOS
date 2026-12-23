@@ -14,7 +14,7 @@
 -- How it connects:
 --   zernio-webhook -> social_lead_followup() / social_lead_replied()
 --   zernio-seller (inbox.ts, service role) -> reads social_leads, sets private_replied_at
---   src/components/chat/social/* -> reads social_leads (the seller's own rows, RLS of 20261231a)
+--   src/components/chat/social/*.js -> reads social_leads (the seller's own rows, RLS of 20261231a)
 -- Safe to run twice. Rollback at the bottom.
 begin;
 

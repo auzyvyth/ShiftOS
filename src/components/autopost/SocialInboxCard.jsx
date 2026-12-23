@@ -2,7 +2,7 @@
 //
 // What it is: the switch for "a comment or DM with a buying word lands in Leads". OFF until the
 // seller turns it on, because it lets Drevo read messages (and, once someone is a lead, show their
-// conversation inside Drevo: components/chat/social/). One short line stays on screen while it is
+// conversation in the normal chat screen: components/chat/social/). One short line stays on screen while it is
 // off; the full text (what is kept, what is not, what Zernio can see) is behind the "i" circle.
 // Shown by: SellerSocialSettings.jsx (Salesman Premium Settings, key "socials").
 // Reads: seller_autopost_settings (own row, RLS). Writes: only set_seller_social_inbox()
