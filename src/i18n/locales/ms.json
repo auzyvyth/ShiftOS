@@ -8428,7 +8428,7 @@
       "post_not_found": "Siaran itu tidak dijumpai, atau sudah lebih 30 hari.",
       "not_published": "Siaran itu tidak aktif di Facebook, jadi tiada apa-apa untuk diturunkan.",
       "zernio_failed": "Perkhidmatan siaran menolak. Cuba sebentar lagi.",
-      "account_limit": "Pelan ini meliputi {{limit}} akaun media sosial. Putuskan satu akaun, atau minta kami tambah akaun (RM20 sebulan)."
+      "account_limit": "Pelan ini meliputi {{limit}} akaun media sosial. Putuskan satu akaun untuk menyambung akaun lain."
     },
     "auto": {
       "title": "Siar automatik",
