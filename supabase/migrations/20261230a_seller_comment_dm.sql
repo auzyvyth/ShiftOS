@@ -1,9 +1,8 @@
 -- COMMENT-DM (2026-12-23): a buyer comments HARGA / LOAN / MINAT / INFO on a seller's Facebook or
 -- Instagram car post, and Zernio sends them a DM with the car link.
 --
--- NOT APPLIED. Waits for the owner's word and the 00:00-09:00 MYT window. Run it BEFORE deploying
--- the new `zernio-seller` or the other way round, both are safe: without it the function makes no
--- automations and the app hides the switch. Needs 20261228a.
+-- APPLIED 2026-12-23 about 10:25 AM MYT on the owner's word, outside the window for this change
+-- only. Without it the function makes no automations and the app hides the switch. Needs 20261228a.
 --
 -- What it adds:
 --   1. seller_autopost_settings.comment_dm   the seller's switch, default on.
