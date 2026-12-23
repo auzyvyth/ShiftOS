@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { readLogoutNotice, clearLogoutNotice, daysSince } from "../utils/authNotice";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, Clock } from "lucide-react";
+import { ArrowLeft, ArrowRight, Clock, UserPlus } from "lucide-react";
 import { supabase } from "../supabaseClient";
 import { resolvePostAuthRoute, preferReturn, POST_AUTH_COLUMNS } from "../utils/postAuthRoute";
 import { markBuyerIntent, consumePostAuthReturn, hasPostAuthReturn } from "../lib/buyerAuth";
@@ -138,7 +138,7 @@ export default function LoginPage() {
   const [pendingUser, setPendingUser] = useState(null);
 
   useEffect(() => {
-    document.title = t("login.meta.title", { defaultValue: "DrevoOS · Login" });
+    document.title = t("login.meta.title", { defaultValue: "Drevo · Login" });
   }, [t]);
 
   // Tick down the lockout countdown.
@@ -210,7 +210,7 @@ export default function LoginPage() {
   };
 
   const handleMagicLink = async () => {
-    if (!magicEmail.trim()) { setError("Enter your email address first."); return; }
+    if (!magicEmail.trim()) { setError(t("login.errEmailFirst")); return; }
     setError("");
     setMagicLoading(true);
     // AUTH-5: cap how many of these we will send to one address (3 / 15 min).
@@ -251,7 +251,7 @@ export default function LoginPage() {
 
   const handlePasswordReset = async () => {
     if (!email.trim()) {
-      setError("Enter your email above first.");
+      setError(t("login.errEmailFirst"));
       return;
     }
     setError("");
@@ -348,11 +348,11 @@ export default function LoginPage() {
 
   const handleLogin = async () => {
     if (lockSeconds > 0) {
-      setError(`Too many attempts. Try again in ${lockSeconds}s.`);
+      setError(t("login.errLocked", { s: lockSeconds }));
       return;
     }
     if (!email || !password) {
-      setError("Please enter your email and password.");
+      setError(t("login.errEnterBoth"));
       return;
     }
     setError("");
@@ -365,7 +365,7 @@ export default function LoginPage() {
     const gate = await throttleCheck(cleanEmail);
     if (!gate.allowed) {
       setLockSeconds(gate.secondsLeft);
-      setError(`Too many attempts. Try again in ${gate.secondsLeft}s.`);
+      setError(t("login.errLocked", { s: gate.secondsLeft }));
       setLoading(false);
       return;
     }
@@ -421,9 +421,7 @@ export default function LoginPage() {
           // person has no password to get right, so the link is not a fallback,
           // it is their only door in. Hiding it behind three failures (or behind
           // a 60s lock they will hit every time) would be a dead end.
-          setError(lockedNow
-            ? `Too many attempts. Try again in ${lockSecs}s, or use the sign-in link below.`
-            : "");
+          setError(lockedNow ? t("login.errLockedLink", { s: lockSecs }) : "");
           setShowForgotPassword(false);
           setShowMagicLink(true);
           setMagicEmail(cleanEmail);
@@ -439,16 +437,14 @@ export default function LoginPage() {
           setShowForgotPassword(offerReset);
           setError(
             lockedNow
-              ? `Wrong password ${fails} times. Try again in ${lockSecs}s, or reset your password below.`
+              ? t("login.errLockedReset", { n: fails, s: lockSecs })
               : offerReset
-              ? "Wrong password. Try again, or reset it below."
-              : "Wrong password. Please try again.",
+              ? t("login.errWrongReset")
+              : t("login.errWrongPassword"),
           );
         } else {
           // No account found at all
-          setError(
-            "No account found with that email. Check for typos or create a free account.",
-          );
+          setError(t("login.errNoAccount"));
           setShowMagicLink(false);
           setShowForgotPassword(false);
         }
@@ -458,7 +454,7 @@ export default function LoginPage() {
         // A lock still takes priority: it is the reason the next try will fail.
         console.error("[LoginPage] sign-in failed:", signInError.code, signInError.message);
         reportAuthFailure("password_signin", signInError);
-        setError(lockedNow ? `Too many attempts. Try again in ${lockSecs}s.` : authErrorMessage(signInError));
+        setError(lockedNow ? t("login.errLocked", { s: lockSecs }) : authErrorMessage(signInError));
         setShowMagicLink(false);
         setShowForgotPassword(false);
       }
@@ -818,17 +814,17 @@ export default function LoginPage() {
         .lr-eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; padding: 0; cursor: pointer; color: #6b7280; display: flex; transition: color .2s; }
         .lr-eye:hover { color: #111827; }
 
-        .lr-error { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 10px 14px; color: #b91c1c; font-size: 13px; line-height: 1.5; margin-bottom: 14px; }
+        .lr-error { background: #fff; border: 1px solid #dc2626; border-radius: 8px; padding: 10px 14px; color: #b91c1c; font-size: 13px; line-height: 1.5; margin-bottom: 14px; }
         /* Not an error — the account is fine, we closed the session on purpose.
            Neutral/informational, so it does not read as a failed login. */
         .lr-notice { display: flex; gap: 9px; align-items: flex-start; background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 8px; padding: 11px 14px; color: #374151; font-size: 13px; line-height: 1.55; margin-bottom: 20px; }
 
-        .lr-magic { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+        .lr-magic { background: #fff; border: 1px solid #d97706; border-radius: 8px; padding: 14px; margin-bottom: 14px; }
         .lr-magic-title { font-size: 13px; color: #92400e; font-weight: 600; margin-bottom: 4px; }
         .lr-magic-body { font-size: 12.5px; color: #a16207; line-height: 1.55; margin-bottom: 10px; }
         .lr-magic-input { width: 100%; background: #fff; border: 1px solid #d1d5db; border-radius: 6px; padding: 9px 12px; color: #111827; font-family: inherit; font-size: 16px; outline: none; margin-bottom: 8px; }
-        .lr-magic-btn { width: 100%; padding: 10px; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 6px; color: #92400e; font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 2px; cursor: pointer; transition: background .15s; }
-        .lr-magic-btn:hover:not(:disabled) { background: #fde68a; }
+        .lr-magic-btn { width: 100%; padding: 10px; background: #fff; border: 1px solid #d97706; border-radius: 6px; color: #92400e; font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 2px; cursor: pointer; transition: background .15s; }
+        .lr-magic-btn:hover:not(:disabled) { border-color: #92400e; }
         .lr-magic-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
         .lr-reset-panel { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
@@ -851,10 +847,16 @@ export default function LoginPage() {
 
         .lr-success { color: #15803d; font-size: 13px; display: flex; align-items: center; gap: 6px; }
 
-        .lr-create-row { margin-top: 24px; padding-top: 20px; border-top: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between; }
         .lr-create-text { font-size: 13px; color: #6b7280; }
-        .lr-create-link { font-size: 13px; color: #dc2626; font-weight: 600; text-decoration: none; transition: color .15s; }
-        .lr-create-link:hover { color: #b91c1c; }
+        /* White fill, the colour on the border (owner: no tints, no pills). */
+        .lr-buyer { display: flex; align-items: center; gap: 14px; padding: 16px; background: #fff; border: 2px solid #dc2626; border-radius: 12px; text-decoration: none; }
+        .lr-buyer:focus-visible, .lr-sell:focus-visible { outline: 2px solid #0f1115; outline-offset: 2px; }
+        .lr-buyer-ic { color: #dc2626; flex-shrink: 0; }
+        .lr-buyer-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+        .lr-buyer-t { font-size: 17px; font-weight: 700; color: #0f1115; }
+        .lr-buyer-s { font-size: 13px; color: #4b5563; line-height: 1.4; }
+        .lr-sell-row { margin-top: 24px; padding-top: 20px; border-top: 1px solid #e5e7eb; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+        .lr-sell { display: block; padding: 13px; background: #fff; border: 1px solid #0f1115; border-radius: 10px; color: #0f1115; font-size: 15px; font-weight: 600; text-decoration: none; }
 
         /* Fade-in */
         .lr-right { opacity: 0; transform: translateX(12px); transition: opacity .5s ease, transform .5s ease; }
@@ -885,15 +887,13 @@ export default function LoginPage() {
                 they are on the wrong page and leaves. It says what the single
                 account actually is instead. */}
             <div className="lr-hero">
-              <p className="lr-hero-eyebrow">One Drevo account</p>
+              <p className="lr-hero-eyebrow">{t("login.heroEyebrow")}</p>
               <h1 className="lr-hero-title">
-                Buy a car.<br />
-                Sell cars.<br />
-                <span>Same sign in.</span>
+                {t("login.heroBuy")}<br />
+                {t("login.heroSell")}<br />
+                <span>{t("login.heroSame")}</span>
               </h1>
-              <p className="lr-hero-sub">
-                Your saved cars, alerts and enquiries — or your full dealership pipeline, financing and team. Sign in once and we take you to the right place.
-              </p>
+              <p className="lr-hero-sub">{t("login.heroSub")}</p>
             </div>
 
             <div>
@@ -904,23 +904,23 @@ export default function LoginPage() {
                   charged for browsing. */}
               <div className="lr-stats">
                 <div>
-                  <div className="lr-stat-num">Free</div>
-                  <div className="lr-stat-label">For car buyers</div>
+                  <div className="lr-stat-num">{t("login.statFree")}</div>
+                  <div className="lr-stat-label">{t("login.statBuyers")}</div>
                 </div>
                 <div>
-                  <div className="lr-stat-num">Free</div>
+                  <div className="lr-stat-num">{t("login.statFree")}</div>
                   <div className="lr-stat-label">Salesman Lite</div>
                 </div>
                 <div>
                   <div className="lr-stat-num">RM299</div>
-                  <div className="lr-stat-label">Dealer plans from</div>
+                  <div className="lr-stat-label">{t("login.statDealer")}</div>
                 </div>
               </div>
               <div className="lr-left-footer" style={{ marginTop: 32 }}>
                 &copy; {new Date().getFullYear()} DrevoOS &nbsp;&middot;&nbsp;
-                <a href="/terms" style={{ color: 'inherit', textDecoration: 'underline' }}>Terms</a>
+                <a href="/terms" style={{ color: 'inherit', textDecoration: 'underline' }}>{t("login.terms")}</a>
                 &nbsp;&middot;&nbsp;
-                <a href="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>Privacy</a>
+                <a href="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>{t("login.privacy")}</a>
               </div>
             </div>
           </div>
@@ -928,12 +928,12 @@ export default function LoginPage() {
 
         {/* Right — form panel */}
         <div className={`lr-right${mounted ? ' in' : ''}`}>
-          <Link to="/" className="lr-back"><ArrowLeft size={14} /> Back to marketplace</Link>
+          <Link to="/" className="lr-back"><ArrowLeft size={14} /> {t("login.back")}</Link>
 
           <div className="lr-form-head">
-            <p className="lr-form-eyebrow">Welcome Back</p>
-            <h2 className="lr-form-title">SIGN IN</h2>
-            <p className="lr-form-sub">Sign in to your account</p>
+            <p className="lr-form-eyebrow">{t("login.eyebrow")}</p>
+            <h2 className="lr-form-title">{t("login.title")}</h2>
+            <p className="lr-form-sub">{t("login.sub")}</p>
           </div>
 
           {logoutNotice?.reason === "idle" && (
@@ -948,20 +948,39 @@ export default function LoginPage() {
             </div>
           )}
 
-          {/* Google — first, most prominent */}
+          {/* BUYER-ENTRY: a new buyer's way in, above the sign-in form. It used to be a
+              small link under it, and buyers missed it. Goes to /buyer-signup
+              (BuyerAuthPage: consent tick + Google or email). Sellers sign up from
+              the button under the form (.lr-sell). */}
+          <a href="/buyer-signup" className="lr-buyer">
+            <UserPlus size={22} className="lr-buyer-ic" aria-hidden="true" />
+            <span className="lr-buyer-text">
+              <span className="lr-buyer-t">{t("login.buyerTitle")}</span>
+              <span className="lr-buyer-s">{t("login.buyerSub")}</span>
+            </span>
+            <ArrowRight size={18} className="lr-buyer-ic" aria-hidden="true" />
+          </a>
+
+          <div className="lr-or">
+            <div className="lr-or-line" />
+            <span className="lr-or-text">{t("login.orSignIn")}</span>
+            <div className="lr-or-line" />
+          </div>
+
+          {/* Google — first of the sign-in ways */}
           <button
             type="button"
             className="lr-google"
             onClick={handleGoogleSignIn}
           >
             <GoogleIcon />
-            Continue with Google
+            {t("login.google")}
           </button>
 
           {/* OR divider */}
           <div className="lr-or">
             <div className="lr-or-line" />
-            <span className="lr-or-text">OR</span>
+            <span className="lr-or-text">{t("login.or")}</span>
             <div className="lr-or-line" />
           </div>
 
@@ -975,7 +994,7 @@ export default function LoginPage() {
           >
             <div className="lr-field">
               <div className="lr-label-row">
-                <label className="lr-label">Email Address</label>
+                <label className="lr-label">{t("login.email")}</label>
               </div>
               <div className="lr-input-wrap">
                 <input
@@ -992,13 +1011,13 @@ export default function LoginPage() {
             {/* Password — "Forgot password?" inline on label row */}
             <div className="lr-field">
               <div className="lr-label-row">
-                <label className="lr-label">Password</label>
+                <label className="lr-label">{t("login.password")}</label>
                 <button
                   type="button"
                   className={`lr-forgot${showForgotPassword ? " active" : ""}`}
                   onClick={() => setShowForgotPassword((p) => !p)}
                 >
-                  {showForgotPassword ? "← back" : "Forgot password?"}
+                  {showForgotPassword ? t("login.backLink") : t("login.forgot")}
                 </button>
               </div>
               <div className="lr-input-wrap">
@@ -1052,7 +1071,7 @@ export default function LoginPage() {
                 {resetSent ? (
                   <>
                     <p className="lr-success">
-                      ✓ Code sent — check your inbox.
+                      ✓ {t("login.codeSent")}
                     </p>
                     {/* The email carries a CODE, not a link, so the person needs
                         somewhere to type it. Leaving them on "check your inbox"
@@ -1064,14 +1083,13 @@ export default function LoginPage() {
                         navigate(`/reset-password?email=${encodeURIComponent(email.trim())}`)
                       }
                     >
-                      ENTER THE CODE
+                      {t("login.enterCode")}
                     </button>
                   </>
                 ) : (
                   <>
                     <p className="lr-reset-hint">
-                      We'll email a 6-digit code to the address above. It lasts an
-                      hour and works on any device.
+                      {t("login.resetHint")}
                     </p>
                     <button
                       type="button"
@@ -1079,7 +1097,7 @@ export default function LoginPage() {
                       onClick={handlePasswordReset}
                       disabled={resetLoading}
                     >
-                      {resetLoading ? "SENDING…" : "SEND RESET CODE"}
+                      {resetLoading ? t("login.sending") : t("login.sendCode")}
                     </button>
                   </>
                 )}
@@ -1093,11 +1111,10 @@ export default function LoginPage() {
             {showMagicLink && (
               <div className="lr-magic">
                 <p className="lr-magic-title">
-                  Sign in with a magic link
+                  {t("login.magicTitle")}
                 </p>
                 <p className="lr-magic-body">
-                  We'll email a one-tap sign-in link to the address below — no
-                  password needed.
+                  {t("login.magicBody")}
                 </p>
                 <input
                   className="lr-magic-input"
@@ -1107,7 +1124,7 @@ export default function LoginPage() {
                 />
                 {magicSent ? (
                   <p className="lr-success">
-                    ✓ Magic link sent — check your inbox.
+                    ✓ {t("login.magicSent")}
                   </p>
                 ) : (
                   <button
@@ -1116,7 +1133,7 @@ export default function LoginPage() {
                     onClick={handleMagicLink}
                     disabled={magicLoading}
                   >
-                    {magicLoading ? "SENDING…" : "SEND MAGIC LINK"}
+                    {magicLoading ? t("login.sending") : t("login.magicSend")}
                   </button>
                 )}
               </div>
@@ -1132,9 +1149,9 @@ export default function LoginPage() {
                   <span>·</span>
                 </span>
               ) : lockSeconds > 0 ? (
-                `TRY AGAIN IN ${lockSeconds}s`
+                t("login.tryAgain", { s: lockSeconds })
               ) : (
-                "SIGN IN"
+                t("login.submit")
               )}
             </button>
 
@@ -1145,23 +1162,17 @@ export default function LoginPage() {
                 onClick={openMagicLink}
                 style={{ display: "block", margin: "14px auto 0", fontSize: 12 }}
               >
-                Email me a one-time sign-in link instead
+                {t("login.magicInstead")}
               </button>
             )}
           </form>
 
-          {/* The buyer/seller question belongs HERE and only here. Signing in
-              never needs it — the account's role already knows the answer — but
-              signing UP is a real product choice, so this is the one place it is
-              worth asking. It used to be a single "Create for free" pointing at
-              /onboarding, which App.jsx redirects straight to
-              /salesman-onboarding/lite: someone who only wanted to save a few
-              cars was put into the salesman signup wizard. */}
-          <div className="lr-create-row" style={{ flexWrap: 'wrap', rowGap: 6 }}>
-            <span className="lr-create-text">New here?</span>
-            <a href="/buyer-signup" className="lr-create-link">Sign up to buy →</a>
-            <span className="lr-create-text" aria-hidden>·</span>
-            <a href="/plans" className="lr-create-link">Sign up to sell →</a>
+          {/* Selling is the other sign-UP. Signing in never needs the question: the
+              account's role decides where it lands. Buyers sign up from the card
+              at the top. */}
+          <div className="lr-sell-row">
+            <span className="lr-create-text">{t("login.sellQuestion")}</span>
+            <a href="/plans" className="lr-sell">{t("login.sellCta")}</a>
           </div>
         </div>
       </div>

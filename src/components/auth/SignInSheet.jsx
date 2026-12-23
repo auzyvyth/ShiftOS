@@ -1,15 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { trackEvent } from '../../utils/analytics';
 import { toast } from 'sonner';
 import { supabase } from '../../supabaseClient';
-import { canUseGoogleIdToken, loadGsi, makeNonce, GOOGLE_CLIENT_ID } from '../../lib/googleIdentity';
+import { canUseGoogleIdToken, loadGsi, makeNonce, closeOneTap, GOOGLE_CLIENT_ID } from '../../lib/googleIdentity';
 import {
   ensureBuyerProfile, isRealBuyer, markBuyerIntent, sendBuyerToSignIn, setPostAuthReturn,
 } from '../../lib/buyerAuth';
 import { reportAuthFailure } from '../../utils/authErrors';
 import { useModalHistory } from '../../hooks/useModalHistory';
+import { isGoogleBlockedBrowser } from '../../utils/inAppBrowser';
 
 // Sign in WITHOUT leaving the page (owner, 2026-10-14). Opened by
 // requestBuyerSignIn() when a signed-out buyer taps "Chat here" or the heart.
@@ -17,22 +19,18 @@ import { useModalHistory } from '../../hooks/useModalHistory';
 // could land on a dashboard and have to find the car again.
 //
 // Google's own button signs in with an ID token in a popup, the same way One
-// Tap does on the marketplace home: the session is set right here, the sheet
+// Tap does on the buying pages: the session is set right here, the sheet
 // closes, and whatever the buyer was doing carries on. Only when that cannot
 // work (no client id, an in-app browser, a rejected token) does it fall back to
 // the full-page redirect, which returns to `returnUrl`.
-
-const COPY = {
-  chat: { title: 'Sign in to chat with the seller', sub: 'Takes a few seconds. You stay on this page and the chat opens right after.' },
-  save: { title: 'Sign in to save this car', sub: 'Your saved cars follow you to any device. You stay on this page.' },
-};
 
 const C = {
   bg: '#FFFFFF', ink: '#0f1115', text: '#111827', sub: '#6b7280', line: '#e5e7eb',
 };
 
 export default function SignInSheet({ reason = 'chat', returnUrl, onDone }) {
-  const copy = COPY[reason] || COPY.chat;
+  const { t } = useTranslation();
+  const kind = reason === 'save' ? 'save' : 'chat';
   const btnRef = useRef(null);
   const doneRef = useRef(false);
   const [gsiReady, setGsiReady] = useState(false);
@@ -69,6 +67,11 @@ export default function SignInSheet({ reason = 'chat', returnUrl, onDone }) {
 
   // The full-page Google sign-in, for when the in-page one cannot run.
   const redirectToGoogle = async () => {
+    // Instagram, Facebook and TikTok browsers: Google answers with an error page.
+    if (isGoogleBlockedBrowser()) {
+      toast.error(t('buyerAuth.googleBlocked'));
+      return;
+    }
     setBusy(true);
     markBuyerIntent();
     setPostAuthReturn(returnUrl);
@@ -78,7 +81,7 @@ export default function SignInSheet({ reason = 'chat', returnUrl, onDone }) {
     });
     if (error) {
       reportAuthFailure('signin_sheet_google_redirect', error);
-      toast.error("Couldn't start Google sign-in. Please try again.");
+      toast.error(t('signInSheet.googleFail'));
       setBusy(false);
     }
   };
@@ -91,6 +94,7 @@ export default function SignInSheet({ reason = 'chat', returnUrl, onDone }) {
         const { raw, hashed } = await makeNonce();
         await loadGsi();
         if (cancelled || !window.google?.accounts?.id || !btnRef.current) return;
+        closeOneTap(); // one Google prompt at a time: this sheet replaces the pop-up
         window.google.accounts.id.initialize({
           client_id: GOOGLE_CLIENT_ID,
           nonce: hashed,
@@ -115,7 +119,7 @@ export default function SignInSheet({ reason = 'chat', returnUrl, onDone }) {
             }
             window.dispatchEvent(new Event('xdrive:auth-refreshed'));
             const name = data.user?.user_metadata?.full_name || data.user?.user_metadata?.name || '';
-            toast.success(name ? `Signed in as ${name}` : 'Signed in');
+            toast.success(name ? t('signInSheet.signedInAs', { name }) : t('signInSheet.signedIn'));
             finish(true);
           },
         });
@@ -141,10 +145,10 @@ export default function SignInSheet({ reason = 'chat', returnUrl, onDone }) {
         style={{ background: C.bg, width: '100%', maxWidth: 440, padding: '22px 20px calc(22px + env(safe-area-inset-bottom))', fontFamily: 'var(--xd-font-body)', color: C.text }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 18 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <h2 id="sis-title" style={{ margin: 0, fontSize: 18, fontWeight: 700, color: C.ink, lineHeight: 1.3 }}>{copy.title}</h2>
-            <p style={{ margin: '6px 0 0', fontSize: 14, color: C.sub, lineHeight: 1.5 }}>{copy.sub}</p>
+            <h2 id="sis-title" style={{ margin: 0, fontSize: 18, fontWeight: 700, color: C.ink, lineHeight: 1.3 }}>{t(`signInSheet.${kind}Title`)}</h2>
+            <p style={{ margin: '6px 0 0', fontSize: 14, color: C.sub, lineHeight: 1.5 }}>{t(`signInSheet.${kind}Sub`)}</p>
           </div>
-          <button onClick={() => finish(false)} aria-label="Close" disabled={busy}
+          <button onClick={() => finish(false)} aria-label={t('signInSheet.close')} disabled={busy}
             style={{ background: 'none', border: 'none', padding: 4, margin: '-4px -4px 0 0', cursor: 'pointer', color: C.sub, display: 'flex' }}>
             <X size={20} />
           </button>
@@ -152,12 +156,12 @@ export default function SignInSheet({ reason = 'chat', returnUrl, onDone }) {
 
         {busy ? (
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, height: 44, color: C.sub, fontSize: 14 }}>
-            <Loader2 size={18} style={{ animation: 'sis-spin 1s linear infinite' }} /> Signing you in…
+            <Loader2 size={18} style={{ animation: 'sis-spin 1s linear infinite' }} /> {t('signInSheet.signingIn')}
           </div>
         ) : gsiFailed ? (
           <button onClick={redirectToGoogle}
             style={{ width: '100%', height: 44, borderRadius: 8, border: '1px solid #d1d5db', background: '#fff', color: C.text, fontSize: 15, fontWeight: 500, cursor: 'pointer', fontFamily: 'inherit' }}>
-            Continue with Google
+            {t('signInSheet.google')}
           </button>
         ) : (
           <div style={{ minHeight: 44, display: 'flex', justifyContent: 'center', position: 'relative' }}>
@@ -168,19 +172,19 @@ export default function SignInSheet({ reason = 'chat', returnUrl, onDone }) {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '16px 0' }}>
           <div style={{ flex: 1, height: 1, background: C.line }} />
-          <span style={{ fontSize: 12, color: '#9ca3af' }}>or</span>
+          <span style={{ fontSize: 12, color: '#9ca3af' }}>{t('signInSheet.or')}</span>
           <div style={{ flex: 1, height: 1, background: C.line }} />
         </div>
 
         <button onClick={() => sendBuyerToSignIn(returnUrl)} disabled={busy}
           style={{ width: '100%', height: 44, borderRadius: 8, border: `1px solid ${C.line}`, background: '#f9fafb', color: C.text, fontSize: 14, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-          Use email instead
+          {t('signInSheet.useEmail')}
         </button>
 
         <p style={{ margin: '14px 0 0', fontSize: 12, color: C.sub, lineHeight: 1.5, textAlign: 'center' }}>
-          By continuing you agree to the{' '}
-          <a href="/terms" target="_blank" rel="noopener" style={{ color: C.text }}>Terms</a> and{' '}
-          <a href="/privacy" target="_blank" rel="noopener" style={{ color: C.text }}>Privacy Policy</a>.
+          {t('signInSheet.agreePre')}{' '}
+          <a href="/terms" target="_blank" rel="noopener" style={{ color: C.text }}>{t('signInSheet.terms')}</a> {t('signInSheet.and')}{' '}
+          <a href="/privacy" target="_blank" rel="noopener" style={{ color: C.text }}>{t('signInSheet.privacy')}</a>.
         </p>
       </div>
       <style>{`
