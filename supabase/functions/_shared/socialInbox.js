@@ -2,13 +2,15 @@
 // a Zernio webhook. ONE pure file (imports only the comment-reply words), so the edge function and
 // `npm run test:socialinbox` share it.
 //
-// The rule (owner): ONLY a message with a buying word is saved. Everything else a seller receives
-// (family, friends, small talk) is dropped here, before any database or network call, and is never
-// logged. A DM uses a tighter word list than a public comment.
+// The rule (owner): ONLY a message with a buying word starts a lead, and only its words are saved.
+// A DM without one is kept nowhere and never logged: its sender and the time are only checked
+// against this seller's existing leads (OMNICHAT, 'followup'), so a buyer who is already a lead
+// shows up in Chat when they write again. A comment without a buying word is dropped here.
+// A DM uses a tighter word list than a public comment.
 //
 // Connects to:
 //   - zernio-webhook/index.ts calls readInboxEvent() then saves through social_lead_ingest() /
-//     social_lead_replied() (migration 20261231a).
+//     social_lead_replied() (migration 20261231a) / social_lead_followup() (20270101a).
 //   - commentDm.js: our own automatic reply texts, so they are never counted as the seller replying.
 import { AUTO_TEXT_STARTS } from './commentDm.js';
 
@@ -69,6 +71,7 @@ export function safeLink(url) {
  *   { action: 'incoming', sellerId, platform, person, name, handle, kind, message, link,
  *     account_id, conversation_id, comment_id, post_id, zernioPostId }
  *   { action: 'replied', sellerId, platform, person, conversation_id, comment_id }
+ *   { action: 'followup', sellerId, platform, person, conversation_id, account_id }  (no words)
  * sellerId = the Zernio profile's externalId, which we set to the seller's user id.
  */
 export function readInboxEvent(type, ev) {
@@ -111,10 +114,12 @@ export function readInboxEvent(type, ev) {
   }
 
   if (m.direction && m.direction !== 'incoming') return null;
-  if (!isBuyingText(m.text, 'dm')) return null;
   const s = m.sender || {};
   const person = personKey(platform, s.username, s.id);
   if (!person) return null;
+  if (!isBuyingText(m.text, 'dm')) {
+    return { action: 'followup', sellerId, platform, person, conversation_id: conversation, account_id: str(ev.account?.accountId || ev.account?.id, 64) };
+  }
   return {
     action: 'incoming', sellerId, platform, person,
     name: str(s.name, 120), handle: str(s.username, 120), kind: 'dm', message: cleanText(m.text),

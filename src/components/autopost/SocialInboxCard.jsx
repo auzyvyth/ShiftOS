@@ -1,8 +1,9 @@
 // "Soalan pembeli masuk ke Lead" card inside Settings > Media sosial (SOCIAL-INBOX, 2026-12-23).
 //
 // What it is: the switch for "a comment or DM with a buying word lands in Leads". OFF until the
-// seller turns it on, because it lets Drevo read messages. The text says what is kept, what is not,
-// and that Zernio can see the rest once the permission is given.
+// seller turns it on, because it lets Drevo read messages (and, once someone is a lead, show their
+// conversation in the normal chat screen: components/chat/social/). One short line stays on screen while it is
+// off; the full text (what is kept, what is not, what Zernio can see) is behind the "i" circle.
 // Shown by: SellerSocialSettings.jsx (Salesman Premium Settings, key "socials").
 // Reads: seller_autopost_settings (own row, RLS). Writes: only set_seller_social_inbox()
 // (migration 20261231a). Before that migration is applied there is no column and nothing renders.
@@ -15,6 +16,7 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../supabaseClient';
 import { premiumDark as P } from '../../theme/tokens';
+import InfoHint from '../ui/InfoHint';
 
 const font = 'var(--xd-font-body, Outfit, system-ui, sans-serif)';
 const NETS = ['facebook', 'instagram'];
@@ -61,7 +63,7 @@ export default function SocialInboxCard({ userId, accounts, busy, onGrant }) {
     <div style={{ padding: 18, background: P.card, borderRadius: P.radius.card }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <div style={{ flex: 1 }}>
-          <p style={{ margin: 0, fontSize: 13.5, fontWeight: 600, color: P.text }}>{t('sellerSocial.inbox.title')}</p>
+          <p style={{ margin: 0, fontSize: 13.5, fontWeight: 600, color: P.text }}>{t('sellerSocial.inbox.title')}<InfoHint text={t('sellerSocial.inbox.intro')} /></p>
           <p style={{ margin: '2px 0 0', fontSize: 11.5, color: on ? P.up : P.textMuted }}>{t(on ? 'sellerSocial.inbox.on' : 'sellerSocial.inbox.off')}</p>
         </div>
         <button type="button" role="switch" aria-checked={on} disabled={saving} onClick={toggle}
@@ -69,7 +71,7 @@ export default function SocialInboxCard({ userId, accounts, busy, onGrant }) {
           {t(on ? 'sellerSocial.auto.turnOff' : 'sellerSocial.auto.turnOn')}
         </button>
       </div>
-      <p style={{ margin: '10px 0 0', fontSize: 11.5, color: P.textMuted, lineHeight: 1.6 }}>{t('sellerSocial.inbox.intro')}</p>
+      {!on && <p style={{ margin: '10px 0 0', fontSize: 11.5, color: P.textMuted }}>{t('sellerSocial.inbox.consent')}</p>}
       {on && needsGrant.map((a) => (
         <div key={a.platform} style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 10, flexWrap: 'wrap' }}>
           <p style={{ flex: 1, minWidth: 180, margin: 0, fontSize: 12, color: P.accentText, lineHeight: 1.5 }}>

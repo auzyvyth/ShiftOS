@@ -56,7 +56,8 @@ test('the same person on Instagram has one key for a comment and a DM', () => {
 });
 
 test('nothing is read for other networks, Drevo pages, small talk or our own messages', () => {
-  assert.equal(readInboxEvent('message.received', dm('jom lepak')), null);
+  // A DM without a buying word carries no words on: only who and when, to match an existing lead.
+  assert.deepEqual(readInboxEvent('message.received', dm('jom lepak')), { action: 'followup', sellerId: profiles[0].externalId, platform: 'instagram', person: 'ali.k', conversation_id: 'v1', account_id: 'acc1' });
   assert.equal(readInboxEvent('message.received', dm('harga?', { platform: 'tiktok' })), null);
   assert.equal(readInboxEvent('message.received', dm('harga?', { direction: 'outgoing' })), null);
   assert.equal(readInboxEvent('message.received', { ...dm('harga?'), profiles: [{}] }), null);

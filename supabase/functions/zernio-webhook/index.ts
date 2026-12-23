@@ -9,7 +9,8 @@ import { sellerAccess } from "../zernio-seller/context.ts";
 //      "Sambung semula" (at most one a day).
 //   2. comment.received / message.received / message.sent (SOCIAL-INBOX, 2026-12-23, "Inbox to
 //      Leads"): a comment or DM with a buying word becomes a lead; the seller's own reply marks it
-//      contacted. Seller replies happen in Instagram / Facebook, never from here.
+//      contacted. A DM without one only counts when its sender is already a lead (OMNICHAT).
+//      The seller answers in Instagram / Facebook, or inside Drevo (zernio-seller/inbox.ts).
 //
 // Called by: Zernio, from the webhook endpoint the owner registers in Zernio (Settings > Webhooks)
 // pointing at  https://<project>.supabase.co/functions/v1/zernio-webhook  with a signing secret
@@ -17,11 +18,12 @@ import { sellerAccess } from "../zernio-seller/context.ts";
 // Deploy with --no-verify-jwt (Zernio sends no Supabase login); the signature is the check.
 //
 // Writes: public.salesman_notifications (reconnect; its trigger sends the push), and through
-// social_lead_ingest() / social_lead_replied() (migration 20261231a): leads, social_leads.
+// social_lead_ingest() / social_lead_replied() (migration 20261231a) and social_lead_followup()
+// (20270101a): leads, social_leads.
 // The seller is found from the event's profile externalId (we set it to the seller's user id when
 // their Zernio profile was made, _shared/zernio.ts sellerProfile). Drevo's own profile has no
 // externalId, so its events do nothing.
-// An inbox event is saved only if ALL hold: a buying word (_shared/socialInbox.js, checked first),
+// A new lead is saved only if ALL hold: a buying word (_shared/socialInbox.js, checked first),
 // the seller may use Pro (zernio-seller/context.ts sellerAccess), and their switch is on.
 // NEVER log a message, a name or a handle here.
 
@@ -80,6 +82,15 @@ async function handleInbox(type: string, ev: any): Promise<Response> {
     const { error } = await admin.rpc("social_lead_replied", {
       p_seller: e.sellerId, p_platform: e.platform, p_person: e.person || null,
       p_conversation: e.conversation_id || null, p_comment: e.comment_id || null,
+    });
+    if (error && !notThere(error)) return reply("retry", 500);
+    return reply("ok");
+  }
+
+  if (e.action === "followup") {
+    const { error } = await admin.rpc("social_lead_followup", {
+      p_seller: e.sellerId, p_platform: e.platform, p_person: e.person,
+      p_conversation: e.conversation_id || null, p_account: e.account_id || null,
     });
     if (error && !notThere(error)) return reply("retry", 500);
     return reply("ok");
