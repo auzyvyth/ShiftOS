@@ -287,7 +287,7 @@ import ProfileLoadError from "../components/ProfileLoadError";
 import AppLoader from "../components/AppLoader";
 import { isAuthRejected, recoverRejectedSession } from "../utils/sessionRecovery";
 import LeadFindMePin from "../components/chat/LeadFindMePin";
-import SocialLeadBox from "../components/leads/SocialLeadBox";
+import SocialChatButton from "../components/chat/social/SocialChatButton";
 
 // Cache namespace for this panel (keys look like `sp_leads_<uid>`).
 const PANEL_CACHE_KEY = "sp";
@@ -4796,7 +4796,8 @@ export default function SalesmanPremium() {
  const okPhone = pl.phone && isValidMyPhone(pl.phone);
  const waNum = okPhone ? (() => { const dg = String(pl.phone).replace(/\D/g, ""); return dg.startsWith("6") ? dg : "6" + dg; })() : null;
  const act = { flex: 1, minWidth: 0, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, height: 42, borderRadius: 99, border: "none", fontSize: 13, fontWeight: 600, textDecoration: "none", cursor: "pointer", fontFamily: "inherit" };
- if (!okPhone && !plThread) return null;
+ const social = pl.lead_source === "facebook" || pl.lead_source === "instagram";
+                    if (!okPhone && !plThread && !social) return null;
  return (
  <div style={{ display: "flex", gap: 8 }}>
  {okPhone && <a className="lk-red" href={`https://wa.me/${waNum}`} target="_blank" rel="noopener noreferrer" style={{ ...act, color: PD.onAccent }}><MessageCircle size={14} /> WhatsApp</a>}
@@ -4810,13 +4811,10 @@ export default function SalesmanPremium() {
  )}
  </button>
  )}
+   {social && <SocialChatButton lead={pl} carName={plCarName} style={{ ...act, background: PD.raised, color: PD.text }} onContact={() => markSocialContact(pl.id)} />}
  </div>
  );
  })()}
- {/* SOCIAL-INBOX: what a Facebook / Instagram buyer wrote, and the button to answer there. */}
- {(pl.lead_source === "facebook" || pl.lead_source === "instagram") && (
- <SocialLeadBox lead={pl} carName={plCarName} onOpen={() => markSocialContact(pl.id)} />
- )}
  {/* CHAT-CRM: the buyer's Find me answers (budget, cash or loan, trade-in, when). */}
  {plThread && <LeadFindMePin threadId={plThread.id} theme="premium" />}
  <div style={{ display: "flex", flexDirection: "column", gap: 1, borderRadius: PD.radius.row, overflow: "hidden" }}>

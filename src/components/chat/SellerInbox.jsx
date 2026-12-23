@@ -2,12 +2,13 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { premiumDark as P } from '../../theme/tokens';
 import { createPortal } from 'react-dom';
-import { MessageSquare, ArrowLeft, UserCircle2, BadgeCheck, ChevronDown, GitBranch } from 'lucide-react';
+import { MessageSquare, ArrowLeft, UserCircle2, BadgeCheck } from 'lucide-react';
 import { useChatThreads } from '../../hooks/useChat';
 import ChatThread, { THEMES } from './ChatThread';
 import PushPromptStrip from './PushPromptStrip';
 import useVisualViewport from '../../hooks/useVisualViewport';
-import { STAGE_ORDER, STAGE_CONFIG, canonicalStage } from '../../lib/leadsHelpers';
+import { STAGE_CONFIG, canonicalStage } from '../../lib/leadsHelpers';
+import { StageButton, StageStrip, STAGE_PATH as PATH } from './ChatStage';
 import { postTitle } from '../../utils/findMe';
 import FindMeActive from '../findme/FindMeActive';
 import { useFindMeActive } from '../../hooks/useFindMeActive';
@@ -53,11 +54,6 @@ const fmtAgo = (iso) => {
   if (mins < 1440) return `${Math.round(mins / 60)}h`;
   return `${Math.round(mins / 1440)}d`;
 };
-
-// The pipeline path a live deal walks. 'lost' is deliberately not in the row —
-// it is not a step on the way anywhere, so it is stated on its own when a deal
-// actually died there.
-const PATH = STAGE_ORDER.filter(x => x !== 'lost');
 
 export default function SellerInbox({
   salesmanId = null, dealerId = null,
@@ -235,62 +231,11 @@ export default function SellerInbox({
   const leadHidden = !!open?.lead_id && !open?.lead;
 
   const stagePill = open && (
-    <button onClick={() => setShowStage(v => !v)}
-      aria-expanded={showStage}
-      aria-label={stage ? tr('sellerInbox.stageAria', { stage: tr(`salesmanLite.stages.${stage}`, { defaultValue: stageCfg?.label || stage }) })
-        : leadHidden ? tr('sellerInbox.notAssignedAria') : tr('sellerInbox.notInPipelineAria')}
-      style={{ display:'flex', alignItems:'center', gap:5, background: showStage ? rowActive : 'none',
-               border: prem ? 'none' : `1px solid ${t.border}`, borderRadius: prem ? P.radius.pill : 8, padding: prem ? '6px 11px' : '5px 9px', fontSize:11.5, ...(prem && !showStage ? { background:P.raised } : null),
-               color:t.text, cursor:'pointer', fontFamily:t.font, whiteSpace:'nowrap' }}>
-      <GitBranch size={12} style={{ color:t.sub, flexShrink:0 }} />
-      {stage ? tr(`salesmanLite.stages.${stage}`, { defaultValue: stageCfg?.label }) : (leadHidden ? tr('sellerInbox.inPipeline') : tr('sellerInbox.noLead'))}
-      <ChevronDown size={11} style={{ color:t.sub, flexShrink:0, transform: showStage ? 'rotate(180deg)' : 'none', transition:'transform .15s' }} />
-    </button>
+    <StageButton stage={stage} stageCfg={stageCfg} hidden={leadHidden} show={showStage} onToggle={() => setShowStage(v => !v)}
+      t={t} prem={prem} rowActive={rowActive} />
   );
-
-  // Expands INSIDE the thread rather than floating over it: ChatThread's root
-  // is overflow:hidden, so an absolutely positioned popover would be clipped,
-  // and portalling something this small buys nothing but overlay bugs.
   const stageStrip = showStage && open && (
-    <div style={{ padding:'10px 14px', borderBottom:`1px solid ${t.border}`, background:t.panel, flexShrink:0 }}>
-      {!stage ? (
-        <p style={{ margin:0, fontSize:11.5, color:t.sub, lineHeight:1.5 }}>
-          {leadHidden
-            ? tr('sellerInbox.hiddenStage')
-            : tr('sellerInbox.notYet')}
-        </p>
-      ) : stage === 'lost' ? (
-        <p style={{ margin:0, fontSize:11.5, color:t.sub, lineHeight:1.5 }}>
-          {tr('sellerInbox.lostNote')}
-        </p>
-      ) : (
-        <div style={{ display:'flex', alignItems:'center', gap:4, overflowX:'auto', paddingBottom:2 }}>
-          {PATH.map((key, i) => {
-            const done = i < stageIdx;
-            const here = i === stageIdx;
-            return (
-              <div key={key} style={{ display:'flex', alignItems:'center', gap:4, flexShrink:0 }}>
-                {i > 0 && <span style={{ width:10, height:1, background:t.border, flexShrink:0 }} />}
-                <span style={{
-                  display:'inline-flex', alignItems:'center', gap:4, padding:'3px 8px', borderRadius:20,
-                  fontSize:11, whiteSpace:'nowrap',
-                  // premium: the current stage is ink (picked), never red.
-                  background: here ? (prem ? P.text : 'rgba(220,38,38,0.12)') : 'transparent',
-                  border: `1px solid ${here ? (prem ? P.text : 'rgba(220,38,38,0.35)') : t.border}`,
-                  color: here ? (prem ? P.card : '#f87171') : done ? t.text : t.sub,
-                  fontWeight: here ? 700 : 500,
-                }}>
-                  <span aria-hidden style={{ width:5, height:5, borderRadius:'50%', flexShrink:0,
-                    background: here ? (prem ? P.card : '#dc2626') : done ? t.sub : 'transparent',
-                    border: done || here ? 'none' : `1px solid ${t.border}` }} />
-                  {STAGE_CONFIG[key]?.label || key}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
+    <StageStrip stage={stage} stageIdx={stageIdx} hidden={leadHidden} t={t} prem={prem} />
   );
 
   // Pinned to the VISUAL viewport (top/height from useVisualViewport), never to

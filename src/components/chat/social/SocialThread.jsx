@@ -1,23 +1,28 @@
 // OMNICHAT (2026-12-23): one Facebook / Instagram conversation, read and answered inside Drevo.
 //
-// Shown by: SellerInbox.jsx (Salesman Premium, Chat tab) and components/leads/SocialLeadBox.jsx
-// (the lead drawer). Full screen on a phone, pinned to the visible area so the keyboard never
+// Shown by: SellerInbox.jsx (Salesman Premium, Chat tab) and SocialChatButton.jsx (the lead
+// drawer). Full screen on a phone, pinned to the visible area so the keyboard never
 // covers the text box.
 // Reads and sends ONLY through the edge function `zernio-seller` (inbox_thread / inbox_send,
 // supabase/functions/zernio-seller/inbox.ts), with the social_leads row id. That function checks
 // the chat is the caller's own and applies Meta's reply window: nothing here is trusted.
 // Every message is a stranger's text: rendered as plain text, never as HTML or a link.
 //
+// Longer explanations sit behind an InfoHint circle (owner, 2026-12-23).
 // Look: the Premium chat palette (THEMES.premium); no tint, pill or badge.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ExternalLink, RefreshCw } from 'lucide-react';
+import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { premiumDark as P } from '../../../theme/tokens';
 import { callSeller } from '../../autopost/sellerZernioApi';
 import useVisualViewport from '../../../hooks/useVisualViewport';
 import { useModalHistory } from '../../../hooks/useModalHistory';
 import { socialReplyTarget } from '../../../utils/socialReply';
+import InfoHint from '../../ui/InfoHint';
+import { THEMES } from '../ChatThread';
+import { StageButton, StageStrip, STAGE_PATH } from '../ChatStage';
+import { STAGE_CONFIG, canonicalStage } from '../../../lib/leadsHelpers';
 import { MAX_BYTES } from '../../../../supabase/functions/_shared/inboxReply.js';
 
 const font = 'var(--xd-font-body, Outfit, system-ui, sans-serif)';
@@ -34,12 +39,13 @@ export function replyWays(thread) {
   return ways;
 }
 
-export default function SocialThread({ chat, onClose, onSent }) {
+export default function SocialThread({ chat, onClose, onSent, onOpenOutside }) {
   const { t, i18n } = useTranslation();
   const [thread, setThread] = useState(null);
   const [loadError, setLoadError] = useState(null);
   const [text, setText] = useState('');
   const [picked, setPicked] = useState(null);
+  const [showStage, setShowStage] = useState(false);
   const [sending, setSending] = useState(false);
   const [note, setNote] = useState(null); // { bad, text }
   const sendKey = useRef(null);           // same text retried = same key, so it cannot send twice
@@ -102,15 +108,16 @@ export default function SocialThread({ chat, onClose, onSent }) {
     if (!thread) return null;
     const w = thread.window;
     if (w.state === 'open') return { text: t('socialChat.window.open', { time: when(w.until) }) };
-    if (w.state === 'late') return { text: t('socialChat.window.late', { time: when(w.until) }) };
+    if (w.state === 'late') return { text: t('socialChat.window.open', { time: when(w.until) }), info: 'late' };
     if (ways.length) return null;
-    if (w.state === 'closed') return { text: t('socialChat.window.closed'), stop: true };
-    if (thread.comment?.dm_sent) return { text: t('socialChat.window.dmSent'), stop: true };
-    return { text: t('socialChat.window.waiting'), stop: true };
+    const key = w.state === 'closed' ? 'closed' : thread.comment?.dm_sent ? 'dmSent' : 'waiting';
+    return { text: t(`socialChat.window.${key}`), info: key, stop: true };
   };
   const line = status();
   const outside = socialReplyTarget(chat);
   const sub = [net, chat.handle ? `@${chat.handle}` : '', chat.car].filter(Boolean).join(' · ');
+  const theme = THEMES.premium;
+  const stage = chat.stage ? canonicalStage(chat.stage) : null;
 
   return createPortal(
     // stopPropagation: a portal still passes clicks to the drawer that opened it.
@@ -123,15 +130,20 @@ export default function SocialThread({ chat, onClose, onSent }) {
             <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: P.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{chat.name || net}</p>
             <p style={{ margin: 0, fontSize: 11.5, color: P.textSec, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{sub}</p>
           </div>
-          <button type="button" onClick={load} aria-label={t('socialChat.refresh')} style={iconButton}><RefreshCw size={15} /></button>
-          <a href={outside.href} target="_blank" rel="noopener noreferrer" aria-label={t('socialChat.openIn', { net })} style={iconButton}><ExternalLink size={15} /></a>
+          {stage && <StageButton stage={stage} stageCfg={STAGE_CONFIG[stage]} show={showStage} onToggle={() => setShowStage((v) => !v)} t={theme} prem rowActive={P.raised} radius={10} />}
+          <a href={outside.href} target="_blank" rel="noopener noreferrer" onClick={onOpenOutside} aria-label={t('socialChat.openIn', { net })} style={iconButton}><ExternalLink size={15} /></a>
         </div>
+        {showStage && stage && <StageStrip stage={stage} stageIdx={STAGE_PATH.indexOf(stage)} t={theme} prem />}
       </div>
 
       <div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         <div style={{ maxWidth: 780, margin: '0 auto', padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
           {!thread && !loadError && <p style={{ textAlign: 'center', color: P.textSec, fontSize: 13 }}>{t('socialChat.loading')}</p>}
           {loadError && <p role="status" style={{ textAlign: 'center', color: P.accentText, fontSize: 13, lineHeight: 1.6 }}>{errorText(loadError)}</p>}
+          {/* The chat could not be read: still show what brought them in. */}
+          {loadError && !thread && chat.message && (
+            <div style={{ alignSelf: 'flex-start', maxWidth: '82%', background: P.raised, color: P.text, borderRadius: 14, padding: '8px 12px', fontSize: 13.5, lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{chat.message}</div>
+          )}
           {thread?.comment && (
             <div style={{ border: `1px solid ${P.line}`, borderRadius: P.radius.row, padding: '10px 12px' }}>
               <p style={{ margin: 0, fontSize: 11, color: P.textMuted }}>{t('salesmanPremium.socialLead.comment', { net })} · {when(thread.comment.at)}</p>
@@ -154,7 +166,11 @@ export default function SocialThread({ chat, onClose, onSent }) {
       {thread && (
         <div style={{ background: P.card, borderTop: `1px solid ${P.line}`, flexShrink: 0 }}>
           <div style={{ maxWidth: 780, margin: '0 auto', padding: '10px 14px calc(12px + env(safe-area-inset-bottom))' }}>
-            {line && <p style={{ margin: '0 0 8px', fontSize: 11.5, color: line.stop ? P.text : P.textMuted, lineHeight: 1.5 }}>{line.text}</p>}
+            {line && (
+              <p style={{ margin: '0 0 8px', fontSize: 11.5, color: line.stop ? P.text : P.textMuted, lineHeight: 1.5 }}>
+                {line.text}{line.info && <InfoHint text={t(`socialChat.info.${line.info}`)} />}
+              </p>
+            )}
             {note && <p role="status" style={{ margin: '0 0 8px', fontSize: 12.5, color: note.bad ? P.accentText : P.up, lineHeight: 1.5 }}>{note.text}</p>}
             {(ways.length > 1 || (way && way !== 'dm')) && (
               <div style={{ display: 'flex', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
@@ -168,7 +184,11 @@ export default function SocialThread({ chat, onClose, onSent }) {
             )}
             {way && (
               <>
-                {way !== 'dm' && <p style={{ margin: '0 0 8px', fontSize: 11.5, color: P.textMuted, lineHeight: 1.5 }}>{t(`socialChat.wayHint.${way}`)}</p>}
+                {way !== 'dm' && (
+                  <p style={{ margin: '0 0 8px', fontSize: 11.5, color: P.textMuted, lineHeight: 1.5 }}>
+                    {t(`socialChat.wayHint.${way}`)}{way === 'private' && <InfoHint text={t('socialChat.info.private')} />}
+                  </p>
+                )}
                 <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
                   <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={MAX_BYTES}
                     placeholder={t('socialChat.placeholder')} aria-label={t('socialChat.placeholder')}

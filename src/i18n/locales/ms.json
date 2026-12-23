@@ -8329,10 +8329,11 @@
   "sellerSocial": {
     "inbox": {
       "title": "Soalan pembeli masuk ke Lead",
-      "on": "Hidup: komen dan mesej yang bertanya tentang kereta disimpan dalam Lead.",
-      "off": "Tutup: tiada komen atau mesej disimpan dalam Lead.",
+      "on": "Hidup",
+      "off": "Tutup",
       "intro": "Hanya komen dan mesej yang mengandungi perkataan seperti harga, loan atau \"masih ada\" dijadikan lead. Selepas seseorang menjadi lead, perbualan mereka boleh dibaca dan dibalas dalam Drevo. Perbualan itu diambil daripada Zernio semasa dibuka dan tidak disimpan di Drevo. Zernio (perkhidmatan yang menyambungkan akaun) dapat melihat semua mesej selepas komen dan mesej dibenarkan. Lead yang tidak dibalas dipadam selepas 90 hari.",
-      "needsGrant": "{{name}} belum membenarkan komen dan mesej, jadi soalan pembeli belum dapat diterima."
+      "needsGrant": "{{name}} belum dibenarkan",
+      "consent": "Drevo akan membaca komen dan mesej akaun ini."
     },
     "commentDm": {
       "title": "Balas komen secara automatik",
@@ -8532,9 +8533,7 @@
   },
   "socialChat": {
     "unanswered": "Belum dibalas",
-    "replyHere": "Balas dalam Drevo",
     "loading": "Memuatkan perbualan…",
-    "refresh": "Muat semula",
     "openIn": "Buka di {{net}}",
     "placeholder": "Taip balasan",
     "send": "Hantar",
@@ -8549,15 +8548,14 @@
       "comment": "Balas komen"
     },
     "wayHint": {
-      "private": "Meta membenarkan satu DM sahaja bagi setiap komen, dalam masa 7 hari.",
-      "comment": "Balasan ini dipaparkan di bawah siaran dan boleh dilihat oleh semua orang."
+      "private": "Satu DM sahaja",
+      "comment": "Dilihat oleh semua orang"
     },
     "window": {
-      "open": "Boleh dibalas sehingga {{time}}.",
-      "late": "Sudah lebih 24 jam sejak mesej terakhir pembeli. Balasan yang ditaip sendiri masih boleh dihantar sehingga {{time}}.",
-      "closed": "Sudah lebih 7 hari sejak mesej terakhir pembeli. Meta hanya membenarkan balasan selepas pembeli menghantar mesej semula.",
-      "dmSent": "DM pertama sudah dihantar. Balasan seterusnya boleh dibuat selepas pembeli membalas.",
-      "waiting": "Belum boleh dibalas di sini. DM hanya boleh dihantar selepas pembeli menghantar mesej."
+      "open": "Boleh dibalas sehingga {{time}}",
+      "closed": "Tempoh balas sudah tamat",
+      "dmSent": "Tunggu balasan pembeli",
+      "waiting": "Tunggu mesej pembeli"
     },
     "err": {
       "generic": "Tidak berjaya. Sila cuba lagi.",
@@ -8576,6 +8574,13 @@
       "billing_needed": "Mesej tidak dapat dihantar buat masa ini. Sila hubungi Drevo.",
       "meta_refused": "{{net}} menolak mesej ini. Balas terus di {{net}}.",
       "send_failed": "Mesej tidak dihantar. Sila cuba lagi."
+    },
+    "info": {
+      "late": "Sudah lebih 24 jam sejak mesej terakhir pembeli. Meta masih membenarkan balasan yang ditaip sendiri, sehingga 7 hari.",
+      "closed": "Sudah lebih 7 hari sejak mesej terakhir pembeli. Meta hanya membenarkan balasan selepas pembeli menghantar mesej semula.",
+      "dmSent": "DM pertama sudah dihantar. Balasan seterusnya boleh dibuat selepas pembeli membalas.",
+      "waiting": "DM hanya boleh dihantar selepas pembeli menghantar mesej.",
+      "private": "Meta membenarkan satu DM sahaja bagi setiap komen, dalam masa 7 hari."
     }
   }
 }

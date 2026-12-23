@@ -8348,10 +8348,11 @@
   "sellerSocial": {
     "inbox": {
       "title": "Buyer questions go to Leads",
-      "on": "On: comments and messages that ask about a car are saved in Leads.",
-      "off": "Off: no comment or message is saved in Leads.",
+      "on": "On",
+      "off": "Off",
       "intro": "Only comments and messages with words like price, loan or \"available\" become leads. Once someone is a lead, you can read and answer their conversation inside Drevo. It is fetched from Zernio when you open it and is not saved in Drevo. Zernio (the service that connects your accounts) can see all messages once you allow comments and messages. Unanswered leads are deleted after 90 days.",
-      "needsGrant": "{{name}} has not allowed comments and messages, so buyer questions cannot arrive yet."
+      "needsGrant": "{{name}} not allowed yet",
+      "consent": "Drevo will read this account's comments and messages."
     },
     "commentDm": {
       "title": "Reply to comments by itself",
@@ -8551,9 +8552,7 @@
   },
   "socialChat": {
     "unanswered": "Not answered",
-    "replyHere": "Reply in Drevo",
     "loading": "Loading the conversation…",
-    "refresh": "Refresh",
     "openIn": "Open in {{net}}",
     "placeholder": "Type a reply",
     "send": "Send",
@@ -8568,15 +8567,14 @@
       "comment": "Reply to comment"
     },
     "wayHint": {
-      "private": "Meta allows one DM per comment, within 7 days.",
-      "comment": "This reply shows under the post, for everyone to see."
+      "private": "One DM only",
+      "comment": "Everyone can see this"
     },
     "window": {
-      "open": "You can reply until {{time}}.",
-      "late": "It has been over 24 hours since the buyer wrote. A reply you type yourself can still be sent until {{time}}.",
-      "closed": "It has been over 7 days since the buyer wrote. Meta only allows a reply after they message again.",
-      "dmSent": "The first DM was sent. You can write again once the buyer replies.",
-      "waiting": "You can't reply here yet. A DM can only be sent after the buyer messages you."
+      "open": "Reply open until {{time}}",
+      "closed": "Time to reply has ended",
+      "dmSent": "Waiting for the buyer's reply",
+      "waiting": "Waiting for the buyer's message"
     },
     "err": {
       "generic": "That didn't work. Please try again.",
@@ -8595,6 +8593,13 @@
       "billing_needed": "Messages can't be sent right now. Please contact Drevo.",
       "meta_refused": "{{net}} refused this message. Reply in {{net}} instead.",
       "send_failed": "The message wasn't sent. Please try again."
+    },
+    "info": {
+      "late": "It has been over 24 hours since the buyer wrote. Meta still allows a reply you type yourself, up to 7 days.",
+      "closed": "It has been over 7 days since the buyer wrote. Meta only allows a reply after they message again.",
+      "dmSent": "The first DM was sent. You can write again once the buyer replies.",
+      "waiting": "A DM can only be sent after the buyer messages you.",
+      "private": "Meta allows one DM per comment, within 7 days."
     }
   }
 }

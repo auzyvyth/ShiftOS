@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../../supabaseClient';
 
 const SELECT = 'id, lead_id, platform, kind, handle, message, link, last_at, '
-  + 'leads(buyer_name, last_contacted_at, is_deleted, car_listings(year, brand, model, images))';
+  + 'leads(buyer_name, stage, last_contacted_at, is_deleted, car_listings(year, brand, model, images))';
 
 export function toChat(row) {
   const lead = row.leads;
@@ -20,6 +20,7 @@ export function toChat(row) {
     handle: row.handle,
     link: row.link,
     message: row.message,
+    stage: lead?.stage || null,
     at: row.last_at,
     name: lead?.buyer_name || (row.handle ? `@${row.handle}` : ''),
     car: car ? [car.year, car.brand, car.model].filter(Boolean).join(' ') : '',

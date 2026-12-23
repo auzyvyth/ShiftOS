@@ -21,7 +21,7 @@
 --     -> social_lead_ingest() -> leads + social_leads + salesman_notifications ('social_lead',
 --        whose existing trigger sends the push)
 --   src/components/autopost/SocialInboxCard.jsx -> reads social_inbox, calls set_seller_social_inbox()
---   src/components/leads/SocialLeadBox.jsx      -> reads social_leads for the open lead
+--   src/components/chat/social/SocialChatButton.jsx -> reads social_leads for the open lead
 -- Safe to run twice. Rollback at the bottom.
 begin;
 

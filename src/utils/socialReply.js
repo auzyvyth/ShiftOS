@@ -1,5 +1,5 @@
 // Where the "answer this buyer" button of a social lead goes (SOCIAL-INBOX). Pure, tested by
-// `npm run test:socialinbox`. Used by src/components/leads/SocialLeadBox.jsx and
+// `npm run test:socialinbox`. Used by
 // src/components/chat/social/SocialThread.jsx.
 import { safeLink } from '../../supabase/functions/_shared/socialInbox.js';
 
