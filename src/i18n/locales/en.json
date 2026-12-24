@@ -4695,6 +4695,11 @@
     "or": "or",
     "to": "to"
   },
+  "sectionError": {
+    "text": "This part could not load.",
+    "retry": "Try again",
+    "close": "Close"
+  },
   "chatPhotos": {
     "leadTitle": "Photos in chat",
     "addPhoto": "Send photos",

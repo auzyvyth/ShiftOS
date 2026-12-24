@@ -24,7 +24,7 @@ import {
 } from '../../utils/liveMaths';
 import {
   LIVE_COPY, initialLiveLang, saveLiveLang, initialLiveCta, saveLiveCta, ctaLine, CTA_MAX,
-  initialLiveOffer, saveLiveOffer, OFFER_MAX, initialLiveInsFigures, saveLiveInsFigures, initialLiveCarRates, saveLiveCarRates, initialLiveBio, saveLiveBio, initialLiveDark, saveLiveDark, initialLiveRebates, saveLiveRebates,
+  initialLiveOffer, saveLiveOffer, OFFER_MAX, initialLiveInsFigures, saveLiveInsFigures, initialLiveCarRates, saveLiveCarRates, initialLiveBio, saveLiveBio, initialLiveDark, saveLiveDark, initialClassicTheme, saveClassicTheme, initialLiveRebates, saveLiveRebates,
   initialLiveRate, saveLiveRate, flatNoticeDue, markFlatNoticeSeen, LIVE_RATE_LOCAL_KEY,
 } from './liveCopy';
 import { NCD_TIERS, motorPremium, insuranceRegion, ncdLabel } from '../../utils/motorInsurance';
@@ -43,7 +43,8 @@ import LiveStudio from './LiveStudio';
 import LiveLookIntro from './LiveLookIntro';
 // LIVE-QR (owner 2026-12-22): a QR to the seller's own page, on when a Live starts.
 import LiveQr from './LiveQr';
-import { LIVE_QR_DEFAULT_ON, liveQrUrl } from './liveQr';
+import SectionBoundary from '../SectionBoundary';
+import { LIVE_QR_DEFAULT_ON, liveQrUrl, liveQrHasOffer } from './liveQr';
 import { useProfile, getDealerIdFromProfile } from '../../hooks/useProfile';
 import { leadPathFor } from '../../utils/enquiryLink';
 import { isPremiumSalesman } from '../../utils/salesmanPlan';
@@ -266,7 +267,7 @@ const fmtPhone = (raw) => {
 // are Premium. The upsell is in Settings and the
 // report, never on the stage (viewers see the stage).
 // LITE-FULL-LIVE (2026-12-22): one Live a month on Lite also gets Budget + Viewer (`liteFull`, `budgetOk` below).
-export default function LivePresenter({ listings, slug, sellerId, sellerName, sellerPhone, onClose, embedded = false, officialNew = false, initialLang, basic = false, canInvite = false, onReorder, panelPath = null, fullLiveChosen = false }) {
+export default function LivePresenter({ listings, slug, sellerId, sellerName, sellerPhone, onClose, embedded = false, officialNew = false, initialLang, basic = false, canInvite = false, onReorder, panelPath = null, fullLiveChosen = false, pageOffers = false }) {
   // "Online now" in the console counts this tab as live (src/lib/onlinePresence.js).
   // Not for the embedded demo on the marketing page, which is not a real live.
   useEffect(() => {
@@ -610,6 +611,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   const [darkPick, setDarkPick] = useState(() => (embedded ? false : initialLiveDark()));
   const dark = darkPick && !basic;
   const changeDark = (on) => { setDarkPick(on); if (!embedded) saveLiveDark(on); };
+  // LIVE-CLASSIC-2: the Classic stage in dark (default) or light, per device (Adjust > Look).
+  // An embedded demo sits on a white marketing page: light.
+  const [classicTheme, setClassicTheme] = useState(() => (embedded ? 'light' : initialClassicTheme()));
+  const changeClassicTheme = (v) => { setClassicTheme(v); if (!embedded) saveClassicTheme(v); };
   // One-tap look switch on the stage itself (owner, 2026-12-04): Classic's top bar and the
   // Drevo Live viewer card carry it on desktop; the phone has no room, so there it is the
   // first row of Adjust. Premium only (Lite has no Look), never on the marketing demo.
@@ -797,6 +802,11 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // out ("AV dapat 360 camera"). A strip on the photo: no extra height.
   const extras = !basic && variants.length > 1 && variant ? variantExtras(variants, variant) : null;
   const extrasOver = extras?.over ? variantChips[variants.findIndex((v) => v.variant === extras.over)] || extras.over : null;
+  // LIVE-CLASSIC-2: the title names the variant by its short chip name on a model card ("Ativa AV").
+  const titleVar = variants.length > 1 ? variantChips[variants.findIndex((v) => v.model_id === variant?.model_id)] || null : shown?.variant || null;
+  // The (i) beside the spec line shows what this variant adds; the (i) by the salary line shows the small print.
+  const [showExtras, setShowExtras] = useState(false);
+  const [noteInfo, setNoteInfo] = useState(false);
   // COLOUR-PHOTO (owner, 2026-12-08): a picked colour with its own photo (console > New car prices)
   // goes first, so both stage looks (Classic + Drevo Live) show the car in that colour. No photo for
   // that colour = the model's photos as before. Premium only: the palette is empty on the basic presenter.
@@ -1628,7 +1638,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   ) : null;
 
   const screen = (
-    <div className={`lp${embedded ? ' lp-embed' : ''}${deskZoom ? ' lp-desk' : ''}${studioOn ? ' lp-studio-on' : ''}`} style={{ '--lp-a': theme.accent, '--lp-a2': theme.dark, '--lp-rgb': theme.rgb }}>
+    <div className={`lp${embedded ? ' lp-embed' : ''}${deskZoom ? ' lp-desk' : ''}${studioOn ? ' lp-studio-on' : ` lp-cl lp-cl-${classicTheme}`}`} style={{ '--lp-a': theme.accent, '--lp-a2': theme.dark, '--lp-rgb': theme.rgb }}>
       {/* Phones and tablets: ONE portrait stage, 9:16 at most, sized in
           container units so it fits a 375px phone with no scroll.
           Desktop (mouse, 1024px+): the phone's height, TWICE its width
@@ -1705,7 +1715,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         /* Phone: a wide, short frame across the card (the mockup's 770 x 228): a cut-out car
            shows about 2.2x as wide as the old thumbnail and the monthly stays high on screen. */
         .lp:not(.lp-desk) .lp-photo { aspect-ratio: 770 / 228; }
-        /* With the QR on, "IMBAS SAYA!" sits over the photo's top-right corner: the expand
+        /* With the QR on, its scan words sit over the photo's top-right corner: the expand
            button moves to the top-left. */
         .lp-qr-on .lp-expand { right: auto; left: 6px; }
         /* Desktop: the photo fills its column's height, so no empty band sits
@@ -2304,6 +2314,182 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-basicnote { margin-top: 10px; }
         .lp-copy { margin-top: 12px; height: 40px; padding: 0 16px; border: none; border-radius: 10px; background: #0f1115; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 
+        /* ===== LIVE-CLASSIC-2 (owner's mockup "1-phones-dark-and-light", 2026-12-24) =====
+           The Classic stage, dark (default) or light (Adjust > Look). Raised chips, two panels
+           (the monthly, the working), the seller's colour on the #N, the picks and the total,
+           and a soft glow of it behind the car. Budget and Docs keep their white cards. */
+        .lp-cl-dark { --c-ink: #F3F4F6; --c-mute: #9CA3AF; --c-bg1: #31343B; --c-bg2: #1B1D21; --c-panel: rgba(16,18,22,.42); --c-pline: rgba(255,255,255,.07);
+          --c-chip1: #3B3E45; --c-chip2: #2D3036; --c-chipline: rgba(255,255,255,.08); --c-chipsh: 0 2px 5px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.05);
+          --c-tag: #4B4F58; --c-well: rgba(0,0,0,.28); --c-rule: rgba(255,255,255,.13); --c-glow: .30; --c-ring: rgba(255,255,255,.35); }
+        .lp-cl-light { --c-ink: #15171C; --c-mute: #6B7280; --c-bg1: #F8F8FA; --c-bg2: #E5E6EA; --c-panel: rgba(225,228,234,.62); --c-pline: rgba(255,255,255,.95);
+          --c-chip1: #FFFFFF; --c-chip2: #F8F8FA; --c-chipline: rgba(17,24,39,.05); --c-chipsh: 0 2px 6px rgba(30,35,60,.10), inset 0 1px 0 #fff;
+          --c-tag: #E1E3E8; --c-well: #E7E8EC; --c-rule: rgba(17,24,39,.12); --c-glow: .20; --c-ring: rgba(17,24,39,.18); }
+        .lp.lp-cl { background: var(--c-bg2); color: var(--c-ink); }
+        .lp.lp-cl .lp-stage { background: radial-gradient(90% 42% at 88% 14%, rgba(var(--lp-rgb), var(--c-glow)) 0%, rgba(var(--lp-rgb), 0) 70%), linear-gradient(180deg, var(--c-bg1) 0%, var(--c-bg2) 100%); }
+        .lp.lp-cl.lp-desk .lp-stage { background: radial-gradient(50% 45% at 22% 32%, rgba(var(--lp-rgb), var(--c-glow)) 0%, rgba(var(--lp-rgb), 0) 70%), linear-gradient(180deg, var(--c-bg1) 0%, var(--c-bg2) 100%); }
+        /* Top bar: no strip, the tabs in a well, round raised buttons. */
+        .lp.lp-cl .lp-top { background: transparent; border-bottom: none; padding: 10px 14px 4px; gap: 6px; }
+        .lp.lp-cl .lp-top > .lp-seg { background: var(--c-well); border: 1px solid var(--c-chipline); border-radius: 12px; padding: 3px; gap: 2px; }
+        .lp.lp-cl .lp-top > .lp-seg button { position: relative; height: 27px; padding: 0 7px; border-radius: 9px; color: var(--c-mute); font-size: 10.5px; font-weight: 600; }
+        .lp.lp-cl .lp-top > .lp-seg button[aria-pressed="true"] { background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); color: var(--c-ink); box-shadow: var(--c-chipsh); font-weight: 700; }
+        .lp.lp-cl .lp-top > .lp-seg button[aria-pressed="true"]::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--lp-a); }
+        .lp.lp-cl .lp-tools { gap: 5px; }
+        .lp.lp-cl .lp-iconbtn { width: 30px; height: 30px; border-radius: 10px; background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1px solid var(--c-chipline); color: var(--c-ink); box-shadow: var(--c-chipsh); }
+        .lp.lp-cl .lp-iconbtn svg { width: 15px; height: 15px; }
+        .lp.lp-cl .lp-iconbtn[aria-pressed="true"] { background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); color: var(--lp-a); border-color: var(--c-chipline); }
+        .lp.lp-cl .lp-lang { font-size: 11px; font-weight: 800; }
+        .lp.lp-cl .lp-brand { color: var(--lp-a); font-size: 17px; }
+        .lp.lp-cl .lp-look { height: 32px; padding: 0 12px; border-radius: 10px; background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1px solid var(--c-chipline); color: var(--c-ink); box-shadow: var(--c-chipsh); font-size: 11px; }
+        .lp.lp-cl .lp-look svg { display: none; }
+        .lp.lp-cl .lp-body { padding: 6px 14px 4px; }
+        .lp.lp-cl .lp-count { color: var(--c-mute); }
+
+        /* The Cars card: no card, the stage is the surface. Phone: one column. */
+        .lp.lp-cl .lp-sheet.lc { background: transparent; border: none; box-shadow: none; border-radius: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; color: var(--c-ink); }
+        .lc-l, .lc-r { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+        .lc-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .lp.lp-cl .lc-num { font-family: inherit; font-size: 15px; font-weight: 800; letter-spacing: 0; padding: 8px 8px; border-radius: 9px; box-shadow: 0 3px 10px rgba(var(--lp-rgb), .45); }
+        .lc-tt { min-width: 0; }
+        .lc-name { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.15; color: var(--c-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lc-spec { margin: 2px 0 0; display: flex; align-items: center; gap: 3px; font-size: 11px; color: var(--c-mute); white-space: nowrap; }
+        .lc-i { display: inline-flex; align-items: center; padding: 0 2px; border: none; background: none; color: var(--c-mute); cursor: pointer; font: inherit; }
+        .lc-i[aria-pressed="true"], .lc-i[aria-expanded="true"] { color: var(--lp-a); }
+        .lc-cta { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 2px 0 0; min-width: 0; }
+        .lc-cta b { min-width: 0; font-size: 12.5px; font-weight: 700; color: var(--c-ink); overflow-wrap: anywhere; }
+        .lc-cta span { flex-shrink: 0; font-size: 10px; color: var(--c-mute); }
+
+        /* The photo straight on the stage: no frame. */
+        .lp.lp-cl .lc-photo { background: transparent; box-shadow: none; border-radius: 0; overflow: visible; aspect-ratio: 337 / 158; }
+        .lp.lp-cl .lc-photo img { padding: 0; }
+        .lp.lp-cl .lc-photo .lp-fit { width: min(calc(98cqw * var(--car-k, 1)), calc(96cqh * var(--car-ar))); }
+        .lc-half { position: absolute; top: 0; bottom: 0; width: 50%; background: none; border: none; cursor: pointer; }
+        .lc-nophoto { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--c-mute); font-size: 13px; }
+        .lp.lp-cl .lc-dots { bottom: -6px; gap: 3px; }
+        .lp.lp-cl .lc-dots span { width: 4px; height: 4px; background: var(--c-mute); opacity: .55; box-shadow: none; }
+        .lp.lp-cl .lc-dots span[data-on="1"] { background: var(--lp-a); opacity: 1; }
+        .lp.lp-cl .lc .lc-round { top: 2px; right: 0; left: auto; width: 28px; height: 28px; border-radius: 9px; background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1px solid var(--c-chipline); color: var(--c-ink); box-shadow: var(--c-chipsh); }
+        .lp.lp-cl .lc-extras { display: flex; border-radius: 10px; }
+
+        /* Raised chips: variants, tenures, deposit, NCD. The pick takes the seller's colour. */
+        .lp.lp-cl .lc .lc-chip, .lp.lp-cl .lc .lp-chip { display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: auto; min-width: 0; min-height: 28px; padding: 0 6px; border-radius: 9px;
+          background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1px solid var(--c-chipline); box-shadow: var(--c-chipsh); color: var(--c-ink);
+          font: inherit; font-size: 11.5px; font-weight: 600; line-height: 1.1; cursor: pointer; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .lp.lp-cl .lc .lc-chip[aria-pressed="true"], .lp.lp-cl .lc .lp-chip[aria-pressed="true"] { background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 60%), var(--lp-a); border-color: transparent; color: #fff; box-shadow: 0 3px 10px rgba(var(--lp-rgb), .45); }
+        .lp.lp-cl .lc .lp-chip svg { width: 11px; height: 11px; opacity: .7; }
+        .lp.lp-cl .lc .lp-chip-edit { border: 1.5px solid var(--lp-a); cursor: text; }
+        .lp.lp-cl .lc .lp-chip-edit span { color: var(--c-mute); font-size: 10px; }
+        .lp.lp-cl .lc .lp-chip-edit input { color: var(--c-ink); background: transparent; border: none; outline: none; width: 100%; padding: 0; }
+        .lc-pick { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 8px; min-width: 0; }
+        .lc-vars { display: flex; flex-shrink: 0; gap: 6px; }
+        .lp.lp-cl .lc .lc-vars .lc-chip { min-width: 36px; min-height: 24px; padding: 0 10px; font-size: 10.5px; color: var(--c-mute); }
+        .lp.lp-cl .lc .lc-vars .lc-chip[aria-pressed="true"] { color: #fff; }
+        .lc-pal { display: flex; align-items: center; gap: 7px; min-width: 0; margin-left: auto; }
+        .lc-pal-lbl { min-width: 0; font-size: 10px; color: var(--c-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .lc-pal-name { flex-basis: 100%; margin: 0; font-size: 10.5px; line-height: 1.3; color: var(--c-mute); text-align: right; }
+        .lc-pal-name em { font-style: normal; color: var(--c-ink); }
+        .lc-dot { flex-shrink: 0; width: 15px; height: 15px; padding: 0; border-radius: 50%; border: 1px solid var(--c-ring); cursor: pointer; }
+        .lc-dot[aria-checked="true"] { box-shadow: 0 0 0 2px var(--c-bg1), 0 0 0 3.5px var(--c-ink); }
+
+        /* The monthly's panel: the QR left, the number right. */
+        .lc-ans { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 12px; min-height: 104px; padding: 7px 14px 7px 8px; border-radius: 14px; background: var(--c-panel); border: 1px solid var(--c-pline); }
+        .lc-ans.lc-has-qr { grid-template-columns: 82px minmax(0, 1fr); }
+        .lc-ans-n { display: flex; flex-direction: column; align-items: flex-end; min-width: 0; text-align: right; }
+        .lc-lbl, .lc-for { margin: 0; font-size: 12.5px; font-weight: 500; color: var(--c-ink); opacity: .88; }
+        .lp.lp-cl .lc-big { margin: 2px 0 0; display: flex; align-items: baseline; color: var(--c-ink); font-size: 66px; font-weight: 500; line-height: .9; letter-spacing: -.02em; }
+        .lp.lp-cl .lc-big .lp-rm { margin-right: 10px; font-size: 17px; font-weight: 700; color: var(--lp-a); letter-spacing: 0; }
+        .lp.lp-cl .lc-big small { margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--c-mute); letter-spacing: 0; }
+        .lc-msg { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--c-ink); }
+
+        .lc-tens { display: grid; gap: 8px; }
+        .lp.lp-cl .lc .lc-ten { flex-direction: column; gap: 1px; min-height: 40px; padding: 3px 6px; border-radius: 11px; }
+        .lc-ten span { font-size: 9.5px; font-weight: 500; color: var(--c-mute); }
+        .lc-ten b { font-size: 14px; font-weight: 700; }
+        .lc-ten[aria-pressed="true"] span { color: rgba(255,255,255,.88); }
+        .lc-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
+        .lc-tag { display: flex; align-items: center; justify-content: center; min-height: 28px; border-radius: 9px; background: var(--c-tag); color: var(--c-ink); font-size: 10.5px; font-weight: 700; }
+        .lp.lp-cl .lc .lc-ncd .lp-chip { font-size: 10.5px; padding: 0 2px; }
+
+        /* The working: one table, label | sign | figure. Underlined figures are typed in place. */
+        .lc-brk { position: relative; padding: 6px 14px; border-radius: 14px; background: var(--c-panel); border: 1px solid var(--c-pline); }
+        .lc-brk table { width: 100%; border-collapse: collapse; font-size: 11px; line-height: 1.3; font-variant-numeric: tabular-nums; }
+        .lc-brk td { padding: 1px 0; color: var(--c-mute); white-space: nowrap; }
+        .lc-brk td:first-child { width: 100%; white-space: normal; }
+        .lc-brk td.lc-op { padding: 0 14px 0 8px; text-align: right; font-size: 9.5px; }
+        .lc-brk td:last-child:not(:first-child) { min-width: 52px; text-align: right; color: var(--c-ink); font-weight: 600; }
+        .lc-brk u { text-decoration: underline; text-decoration-color: var(--lp-a); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+        .lc-brk .lp-tap { cursor: pointer; }
+        .lc-brk tr.lc-loan td { padding-top: 3px; border-top: 1px solid var(--c-rule); color: var(--c-ink); font-weight: 700; }
+        .lc-brk tr.lc-loan td.lc-op { font-weight: 500; color: var(--c-mute); }
+        .lc-brk tr.lc-total td:first-child { color: var(--c-ink); font-weight: 700; }
+        .lc-brk tr.lc-total td:last-child { color: var(--lp-a); font-weight: 800; }
+        .lc-rate { cursor: pointer; }
+        .lc-brk .lc-i { vertical-align: -2px; margin-left: 2px; }
+        .lp.lp-cl .lc-brk .lp-cellin { height: 1.6em; padding: 0 4px; background: var(--c-chip1); color: var(--c-ink); }
+        .lp.lp-cl .lc-brk .lc-ratein { display: inline-block; width: 4.2em; text-align: center; }
+
+        .lc-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 3px; align-items: center; font-size: 10px; }
+        .lc-foot > p { margin: 0; }
+        .lc-wide { grid-column: 1 / -1; }
+        .lc-sal { grid-column: 1; display: flex; align-items: center; gap: 4px; font-weight: 700; color: var(--c-ink); }
+        .lc-bank { grid-column: 2; color: var(--c-mute); text-align: right; }
+        .lc-dk { display: none; }
+        .lc-offer { grid-column: 1; min-width: 0; color: var(--c-ink); overflow-wrap: anywhere; }
+        .lc-offer b { margin-right: 8px; color: var(--lp-a); font-weight: 700; }
+        .lc-contact { grid-column: 2; text-align: right; white-space: nowrap; }
+        .lc-contact b { margin-right: 6px; color: var(--c-ink); font-weight: 700; }
+        .lc-contact span { color: var(--lp-a); font-size: 12px; font-weight: 800; letter-spacing: .02em; }
+        .lp.lp-cl .lc-note { margin: 0; font-size: 10px; line-height: 1.4; color: var(--c-mute); }
+        .lp.lp-cl .lc-foot .lp-warn { font-size: 11px; }
+
+        /* Bottom bar: back left, next right in the seller's colour, the round tools between. */
+        .lp.lp-cl .lp-nav { background: transparent; border-top: none; padding: 4px 14px calc(12px + env(safe-area-inset-bottom)); gap: 10px; }
+        .lp.lp-cl .lp-navbtn { flex: 0 0 90px; height: 42px; border-radius: 13px; background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1px solid var(--c-chipline); color: var(--c-ink); box-shadow: var(--c-chipsh); font-size: 14px; font-weight: 700; }
+        .lp.lp-cl .lp-navbtn svg { width: 17px; height: 17px; }
+        .lp.lp-cl .lp-navbtn.lp-navlist { flex: 0 0 52px; }
+        .lp.lp-cl .lp-nav > .lp-navbtn:first-child { margin-right: auto; }
+        .lp.lp-cl .lp-navbtn.lp-next { margin-left: auto; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 60%), var(--lp-a); border-color: transparent; color: #fff; box-shadow: 0 4px 14px rgba(var(--lp-rgb), .45); }
+        .lp.lp-cl .lp-navn { top: -7px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; }
+
+        /* Desktop stage: the car and the monthly left, the choices and the working right. */
+        .lp.lp-cl.lp-desk .lp-top { padding: 10px 16px 6px; }
+        .lp.lp-cl.lp-desk .lp-body { padding: 6px 16px 4px; }
+        .lp.lp-cl.lp-desk .lp-sheet.lc { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: 16px; align-items: start; }
+        .lp-desk .lc-l, .lp-desk .lc-r { gap: 8px; }
+        .lp-desk .lc-name { font-size: 22px; }
+        .lp-desk .lc-spec { font-size: 12px; }
+        .lp.lp-cl.lp-desk .lc-num { font-size: 18px; padding: 9px 9px; }
+        .lp-desk .lc-cta b { font-size: 14px; }
+        .lp-desk .lc-cta span { font-size: 11px; }
+        .lp.lp-cl.lp-desk .lc-photo { aspect-ratio: 400 / 180; }
+        .lp-desk .lc-pal-lbl { font-size: 11px; }
+        .lp-desk .lc-ans { min-height: 186px; padding: 12px 20px 12px 12px; }
+        .lp-desk .lc-ans.lc-has-qr { grid-template-columns: 104px minmax(0, 1fr); }
+        .lp-desk .lc-lbl, .lp-desk .lc-for { font-size: 14px; }
+        .lp.lp-cl.lp-desk .lc-big { font-size: 96px; margin: 8px 0 10px; }
+        .lp.lp-cl.lp-desk .lc-big .lp-rm { font-size: 24px; }
+        .lp.lp-cl.lp-desk .lc-big small { font-size: 14px; }
+        .lp.lp-cl.lp-desk .lc .lc-ten { min-height: 48px; }
+        .lp-desk .lc-ten span { font-size: 10px; }
+        .lp-desk .lc-ten b { font-size: 15px; }
+        .lp.lp-cl.lp-desk .lc .lc-row .lp-chip, .lp-desk .lc-tag { min-height: 30px; font-size: 11px; }
+        .lp-desk .lc-row { gap: 4px; }
+        .lp-desk .lc-brk { padding: 10px 14px; }
+        .lp-desk .lc-brk table { font-size: 11.5px; }
+        .lp-desk .lc-brk td { padding: 4px 0; }
+        .lp-desk .lc-brk tr.lc-loan td { padding-top: 4px; border-top: none; }
+        .lp-desk .lc-foot { font-size: 11px; row-gap: 4px; }
+        .lp-desk .lc-sal, .lp-desk .lc-bank, .lp-desk .lc-offer { grid-column: 1 / -1; text-align: left; }
+        .lp-desk .lc-sal { justify-content: space-between; }
+        .lp-desk .lc-ph { display: none; }
+        .lp-desk .lc-dk { display: inline; }
+        .lp-desk .lc-contact { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin-top: 4px; padding: 8px 12px; border-radius: 10px; background: var(--c-panel); border: 1px solid var(--c-pline); }
+        .lp-desk .lc-contact b { font-size: 12px; }
+        .lp-desk .lc-contact span { font-size: 16px; }
+        .lp.lp-cl.lp-desk .lp-nav { padding: 4px 16px 12px; }
+        .lp.lp-cl.lp-desk .lp-navbtn { flex-basis: 92px; height: 42px; }
+        .lp.lp-cl.lp-desk .lp-navbtn.lp-navlist { flex-basis: 52px; }
+        .lp.lp-cl.lp-desk .lp-nav > .lp-navbtn.lp-navlist + .lp-navbtn.lp-navlist { margin-right: 120px; }
+
       `}</style>
 
       <div className="lp-stage" style={studioOn ? { width: '100%', background: '#05070c' } : deskZoom ? { width: DESK_W, height: STAGE_H, zoom: deskZoom } : undefined}>
@@ -2365,290 +2551,277 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       <div className="lp-body" onTouchStart={mode === 'cars' ? onTouchStart : undefined} onTouchEnd={mode === 'cars' ? onTouchEnd : undefined}>
         <div className="lp-fit" ref={fitRef}>
         {mode === 'cars' ? (
-        <div className={`lp-card lp-sheet${showQr && qrOk ? ' lp-qr-on' : ''}`} key={car?.id || idx} data-in={dir > 0 ? 'next' : dir < 0 ? 'prev' : 'fade'}>
-          <div className={`lp-head${variants.length > 1 ? ' lp-has-vars' : ''}${showContact && contact ? ' lp-has-contact' : ''}${showQr && qrOk ? ' lp-has-qr' : ''}`}>
-            <div className="lp-title">
-              <span className="lp-num">#{idx + 1}</span>
-              <div className="lp-tt">
-                {/* The variant sits in the title, next to the model (owner, 2026-10-18):
-                    "2.5" alone on the spec line read as a stray number. */}
-                <h2 className="lp-name lp-name-car">{carName(car)}{shown.variant ? <span className="lp-var"> {shown.variant}</span> : null}</h2>
-                <p className="lp-spec">
-                  {(shown.condition === 'new'
-                    ? [t.newTag, shown.transmission]
-                    : [shown.mileage ? `${fmt(shown.mileage)} km` : null, shown.transmission]
-                  ).filter(Boolean).join(' · ') || ' '}
-                </p>
-              </div>
+        <div className={`lp-card lp-sheet lc${showQr && qrOk ? ' lp-qr-on' : ''}`} key={car?.id || idx} data-in={dir > 0 ? 'next' : dir < 0 ? 'prev' : 'fade'}>
+          {/* LIVE-CLASSIC-2 (owner's mockup, 2026-12-24): phone = one column; desktop = the car and
+              the monthly on the left, the choices and the working on the right (grid areas in the styles). */}
+          <div className="lc-l">
+          <div className="lc-head">
+            <span className="lp-num lc-num">#{idx + 1}</span>
+            <div className="lc-tt">
+              {/* The variant sits in the title (owner, 2026-10-18); on a model card its short chip name. */}
+              <h2 className="lc-name">{carName(car)}{titleVar ? <span> {titleVar}</span> : null}</h2>
+              <p className="lc-spec">
+                {(shown.condition === 'new'
+                  ? [t.newTag, shown.transmission]
+                  : [shown.mileage ? `${fmt(shown.mileage)} km` : null, shown.transmission]
+                ).filter(Boolean).join(' · ') || ' '}
+                {/* What this variant adds (variantExtras), read out by the seller: a strip on the photo. */}
+                {(extras?.items.length > 0 || extras?.seats) && (
+                  <button type="button" className="lc-i" aria-label={extrasOver ? t.extrasOver(extrasOver) : t.extrasTop} aria-pressed={showExtras}
+                    onClick={() => setShowExtras((v) => !v)}><Info size={12} /></button>
+                )}
+              </p>
             </div>
-            {/* The comment line sits at the top: the bottom of the stream is under TikTok's comments. */}
-            <p className="lp-cta">{ctaLine(basic ? '' : ctaCustom, idx + 1, t.cta(idx + 1))}{(basic || bioOn) && <span className="lp-bio">{t.bioLine}</span>}</p>
-            {/* Contact sits at the TOP, under the comment line (2026-10-24): at
-                the foot of the card it fell below the fold on a model card and
-                sat under TikTok's comments on every other car. Not a button
-                (owner, 2026-10-22): the top-bar contact button is the one switch. */}
-            {showContact && contact && (
-              <div className="lp-contact">
-                <span className="lp-c-who"><small>{t.contactMe}</small>{contact.name && <b>{contact.name}</b>}</span>
-                {contact.phone && <span className="lp-c-ph">{contact.phone}</span>}
+          </div>
+          {/* The comment line sits at the top: the bottom of the stream is under TikTok's comments. */}
+          <p className="lc-cta"><b>{ctaLine(basic ? '' : ctaCustom, idx + 1, t.cta(idx + 1))}</b>{(basic || bioOn) && <span>{t.bioShort}</span>}</p>
+
+          <div className="lp-photo lc-photo keep-alpha">
+            {images[imgIdx]
+              ? <PhotoFit key={images[imgIdx]} src={images[imgIdx]} alt={carLabel(shown)} onError={imgFallback(images[imgIdx])} />
+              : <div className="lc-nophoto">{t.noPhoto}</div>}
+            {images.length > 1 && (
+              <>
+                <button aria-label={t.prevPhoto} className="lc-half" onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)} style={{ left: 0 }} />
+                <button aria-label={t.nextPhoto} className="lc-half" onClick={() => setImgIdx((i) => (i + 1) % images.length)} style={{ right: 0 }} />
+                <div className="lp-dots lc-dots">
+                  {images.slice(0, 12).map((_, i) => <span key={i} data-on={i === imgIdx ? '1' : '0'} />)}
+                </div>
+              </>
+            )}
+            {showExtras && (extras?.items.length > 0 || extras?.seats) && (
+              <div className="lp-extras lc-extras">
+                <b>{extrasOver ? t.extrasOver(extrasOver) : t.extrasTop}</b>
+                <span>{[
+                  ...(extras.seats ? [t.seatsN(extras.seats)] : []),
+                  ...extras.items.map((x) => (extrasOver ? `+ ${x}` : x)),
+                ].join('  ·  ')}</span>
               </div>
             )}
-            {/* The Live QR (LIVE-QR): right of the comment line and contact bar, which move left to
-                make room. Opens /s/<slug>?src=live, counted as "Live QR" (liveQr.js). */}
-            {showQr && qrOk && <LiveQr slug={slug} scanLabel={t.scanMe} alt={t.qrAlt} />}
+            {images[imgIdx] && (
+              <button type="button" className="lp-expand lc-round" aria-label={t.fullPhoto} onClick={() => setPhotoFull(true)}>
+                <Maximize2 size={14} />
+              </button>
+            )}
           </div>
 
-          {/* One grid, two arrangements. Desktop: photo | answer, the deposit
-              chips across, working | the rest. Phone (2026-12-22): the photo large
-              across the card, then answer, chips, working, the rest
-              (grid-template-areas in the styles). */}
-          <div className="lp-grid">
-            {/* Photo: tap the left / right half to step through this car's photos. */}
-            <div className="lp-photo">
-              {images[imgIdx]
-                // Keyed by photo: a new tap shows the new photo (or the blank
-                // frame while it lands), never the old one under the new dot.
-                ? <PhotoFit key={images[imgIdx]} src={images[imgIdx]} alt={carLabel(shown)} onError={imgFallback(images[imgIdx])} />
-                : <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9ca3af', fontSize: 13 }}>{t.noPhoto}</div>}
-              {images.length > 1 && (
-                <>
-                  <button aria-label={t.prevPhoto} onClick={() => setImgIdx((i) => (i - 1 + images.length) % images.length)}
-                    style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: '50%', background: 'none', border: 'none', cursor: 'pointer' }} />
-                  <button aria-label={t.nextPhoto} onClick={() => setImgIdx((i) => (i + 1) % images.length)}
-                    style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '50%', background: 'none', border: 'none', cursor: 'pointer' }} />
-                  <div className="lp-dots">
-                    {images.slice(0, 12).map((_, i) => <span key={i} data-on={i === imgIdx ? '1' : '0'} />)}
-                  </div>
-                </>
-              )}
-              {(extras?.items.length > 0 || extras?.seats) && (
-                <div className="lp-extras">
-                  <b>{extrasOver ? t.extrasOver(extrasOver) : t.extrasTop}</b>
-                  <span>{[
-                    ...(extras.seats ? [t.seatsN(extras.seats)] : []),
-                    ...extras.items.map((x) => (extrasOver ? `+ ${x}` : x)),
-                  ].join('  ·  ')}</span>
-                </div>
-              )}
-              {images[imgIdx] && (
-                <button type="button" className="lp-expand" aria-label={t.fullPhoto} onClick={() => setPhotoFull(true)}>
-                  <Maximize2 size={16} />
-                </button>
-              )}
-            </div>
-
-            {/* The answer: the picked monthly, big, and the three tenures under it. */}
-            <div className="lp-ans">
+          {(variants.length > 1 || palette.length > 0) && (
+            <div className="lc-pick">
               {variants.length > 1 && (
-                <div className="lp-chips lp-vars" role="group" aria-label={t.variant}>
+                <div className="lc-vars" role="group" aria-label={t.variant}>
                   {variants.map((v, i) => (
-                    <button key={v.model_id} type="button" className="lp-chip" aria-pressed={v.model_id === variant?.model_id}
+                    <button key={v.model_id} type="button" className="lc-chip" aria-pressed={v.model_id === variant?.model_id}
                       onClick={() => chooseVariant(v.model_id)}>{variantChips[i]}</button>
                   ))}
                 </div>
               )}
               {palette.length > 0 && (
-                <div className="lp-pal" role="radiogroup" aria-label={t.carColourPick}>
-                  <div className="lp-pal-dots">
-                    {palette.map((r) => {
-                      const on = pickedColour?.colour === r.colour;
-                      const x = colourExtra(r, colourExtras);
-                      return (
-                        <button key={r.colour} type="button" role="radio" aria-checked={on} className={on ? 'lp-dot lp-on' : 'lp-dot'}
-                          aria-label={`${r.colour}, ${x > 0 ? t.carColourPlus(fmt(x)) : t.carColourStd}`} title={r.colour}
-                          style={{ background: swatchFor(r.colour, r.hex) }}
-                          onClick={() => setColourPick((m) => ({ ...m, [car.id]: on ? undefined : r.colour }))} />
-                      );
-                    })}
-                  </div>
-                  <span className="lp-pal-lbl">
-                    {pickedColour
-                      ? <><b>{pickedColour.colour}</b>{' · '}{colourPlus > 0 ? <em>{t.carColourPlus(fmt(colourPlus))}</em> : t.carColourStd}</>
-                      : t.carColourPick}
-                  </span>
+                <div className="lc-pal" role="radiogroup" aria-label={t.carColourPick}>
+                  {!pickedColour && <span className="lc-pal-lbl">{t.carColourPick}</span>}
+                  {palette.map((r) => {
+                    const on = pickedColour?.colour === r.colour;
+                    const x = colourExtra(r, colourExtras);
+                    return (
+                      <button key={r.colour} type="button" role="radio" aria-checked={on} className="lc-dot"
+                        aria-label={`${r.colour}, ${x > 0 ? t.carColourPlus(fmt(x)) : t.carColourStd}`} title={r.colour}
+                        style={{ background: swatchFor(r.colour, r.hex) }}
+                        onClick={() => setColourPick((m) => ({ ...m, [car.id]: on ? undefined : r.colour }))} />
+                    );
+                  })}
                 </div>
               )}
-              {!financeable ? (price > 0 && rebate >= price ? <p className="lp-ans-msg">{t.rebateCovers}</p> : null)
-                : noLoan ? <p className="lp-ans-msg">{t.depositCovers}</p>
-                : !tenures.length ? <p className="lp-ans-msg">{t.tooOld(MAX_CAR_AGE_AT_END)}</p> : (<>
-                  <p className="lp-ans-lbl">
-                    {t.years(pickYears)} · {picked.down > 0 ? t.depositAmt(`RM ${fmt(picked.down)}`) : t.noDeposit}
-                  </p>
-                  <p className="lp-big"><span className="lp-rm">RM</span><RollingNumber value={answer} snapKey={car?.id} /><small>{t.perMonth}</small></p>
-                  {/* As many columns as tenures: an old car's lone "1 year" tile
-                      fills the row and says it is the most a bank gives. */}
-                  <div className="lp-tens" role="group" aria-label={t.tenure}
-                    style={{ gridTemplateColumns: `repeat(${tenuresDesc.length}, minmax(0, 1fr))` }}>
-                    {tenuresDesc.map((y) => (
-                      <button key={y} type="button" className="lp-ten" aria-pressed={y === pickYears}
-                        onClick={() => setPick((p) => ({ ...p, years: y }))}>
-                        <span>{tenuresDesc.length === 1 && tenureCapped ? t.yearsMax(y) : t.years(y)}</span>
-                        <b><Money n={monthlyFor(picked.down, y)} /></b>
-                      </button>
-                    ))}
-                  </div>
+              {/* A picked colour's name gets its own row: a long one (Honda's two-tone names) ran over
+                  the variant pills (owner, 2026-12-24). */}
+              {palette.length > 0 && pickedColour && (
+                <p className="lc-pal-name">{pickedColour.colour}{colourPlus > 0 ? <em> {t.carColourPlus(fmt(colourPlus))}</em> : null}</p>
+              )}
+            </div>
+          )}
+
+          {/* The answer: the Live QR (LIVE-QR) on the left, the picked monthly big on the right. */}
+          <div className={`lc-ans${showQr && qrOk ? ' lc-has-qr' : ''}`}>
+            {showQr && qrOk && <SectionBoundary name="live-qr" silent><LiveQr slug={slug} card scanLabel={liveQrHasOffer({ pageOffers, rebates, offer: basic ? '' : offer }) ? t.scanOfferShort : t.scanMeShort} alt={t.qrAlt} /></SectionBoundary>}
+            <div className="lc-ans-n">
+              {!financeable ? (price > 0 && rebate >= price ? <p className="lc-msg">{t.rebateCovers}</p> : <p className="lc-msg">{price > 0 ? null : t.onRequest}</p>)
+                : noLoan ? <p className="lc-msg">{t.depositCovers}</p>
+                : !tenures.length ? <p className="lc-msg">{t.tooOld(MAX_CAR_AGE_AT_END)}</p> : (<>
+                  <p className="lc-lbl">{t.monthlyEst}</p>
+                  <p className="lp-big lc-big"><span className="lp-rm">RM</span><RollingNumber value={answer} snapKey={car?.id} /><small>{t.perMonth}</small></p>
+                  <p className="lc-for">{tenuresDesc.length === 1 && tenureCapped ? t.yearsMax(pickYears) : t.forYears(pickYears)}</p>
                 </>)}
             </div>
+          </div>
 
-            {financeable && (
-              <div className="lp-deprow">
-                <span className="lp-lbl">{t.deposit}</span>
-                <div className="lp-chips lp-chips5" role="group" aria-label={t.deposit}>
-                  <DepositChip editing={depEdit} value={customDown} pressed={picked.custom === true}
-                    label={custom > 0 ? `RM ${fmt(custom)}` : t.other} aria={t.customDeposit}
-                    onOpen={() => setDepEdit(true)} onType={typeDeposit} onClose={closeDeposit} />
-                  {rows.filter((r) => !r.custom).map((r) => (
-                    <button key={r.key} type="button" className="lp-chip" aria-pressed={r.key === picked.key}
-                      onClick={() => { setDepEdit(false); setPick((p) => ({ ...p, row: r.key })); }}>
-                      {r.key === 0 ? t.none : `${r.key}%`}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+          </div>
 
-            {/* The working, line by line: price - rebate - deposit = loan, at this rate.
-                Rebate is typed in place on its line; rate is set in Adjust, the deposit on the chips. */}
-            <div className="lp-brkwrap">
-              <table className="lp-brk">
-                <tbody>
-                  <tr><td>{t.price}</td><td>{price > 0 ? <Money n={price - colourPlus} /> : t.onRequest}</td></tr>
-                  {pickedColour && colourPlus > 0 && (
-                    <tr><td>{t.carColourRow(pickedColour.colour)}</td><td>+ <Money n={colourPlus} /></td></tr>
-                  )}
-                  {/* Insurance is typed in place too, and the figure stays on this
-                      device until changed (per variant on a model card). */}
-                  {price > 0 && (
-                    insEdit ? (
-                      <tr>
-                        <td>{t.insuranceBeforeNcd}</td>
-                        <td>
-                          <input className="lp-cellin" autoFocus type="text" inputMode="numeric" placeholder={ins ? String(ins) : '0'}
-                            aria-label={t.insuranceEdit} value={insTyped[insK] ?? ''}
-                            onChange={(e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 6); setInsTyped((m) => ({ ...m, [insK]: d })); }}
-                            onBlur={() => setInsEdit(false)}
-                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur(); }} />
-                        </td>
-                      </tr>
-                    ) : (
-                      <tr className="lp-tap" role="button" tabIndex={0} aria-label={t.insuranceEdit}
-                        onClick={() => setInsEdit(true)}
-                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setInsEdit(true); } }}>
-                        <td>{insIsTyped ? t.insurance : t.insuranceEst}</td>
-                        <td><Pencil size={12} aria-hidden="true" className="lp-pen" />{ins > 0 ? <>+ <Money n={ins} /></> : '-'}</td>
-                      </tr>
-                    )
-                  )}
-                  {/* New cars always show the Rebate line (brands run promos every
-                      month); tapping it turns the number into a box, typed in place. */}
-                  {price > 0 && (rebate > 0 || shown.condition === 'new' || rebateEdit) && (
-                    rebateEdit ? (
-                      <tr className="lp-r-reb">
-                        <td>{t.rebate}</td>
-                        <td>
-                          <input className="lp-cellin" autoFocus type="text" inputMode="numeric" placeholder="0"
-                            aria-label={t.rebateEdit} value={rebates[rk] ?? ''}
-                            onFocus={() => rememberRebate(rk)}
-                            onChange={(e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 6); setRebates((r) => ({ ...r, [rk]: d })); }}
-                            onBlur={() => { setRebateEdit(false); checkRebate(rk, price); }}
-                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur(); }} />
-                        </td>
-                      </tr>
-                    ) : (
-                      <tr className="lp-r-reb lp-tap" role="button" tabIndex={0} aria-label={t.rebateEdit}
-                        onClick={() => setRebateEdit(true)}
-                        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setRebateEdit(true); } }}>
-                        <td>{t.rebate}</td>
-                        <td><Pencil size={12} aria-hidden="true" className="lp-pen" />{rebate > 0 ? <>- <Money n={rebate} /></> : t.none}</td>
-                      </tr>
-                    )
-                  )}
-                  {financeable && (<>
-                    <tr><td>{t.deposit}</td><td>{picked.down > 0 ? <>- <Money n={picked.down} /></> : t.none}</td></tr>
-                    <tr className="lp-loan"><td>{t.loan}</td><td><Money n={loanAmt} /></td></tr>
-                    <tr className="lp-r-rate">
-                      <td>
-                        {t.rate}
-                        {/* What the rate means: hover on a mouse, tap on a phone. */}
-                        <button type="button" className="lp-info" aria-label={t.rateInfoLabel} aria-expanded={rateInfo}
-                          onClick={() => setRateInfo((v) => !v)}
-                          onPointerEnter={(e) => { if (e.pointerType === 'mouse') setRateInfo(true); }}
-                          onPointerLeave={(e) => { if (e.pointerType === 'mouse') setRateInfo(false); }}>
-                          <Info size={13} />
-                        </button>
+          <div className="lc-r">
+          {financeable && tenures.length > 0 && !noLoan && (
+            <div className="lc-tens" role="group" aria-label={t.tenure}
+              style={{ gridTemplateColumns: `repeat(${tenuresDesc.length}, minmax(0, 1fr))` }}>
+              {tenuresDesc.map((y) => (
+                <button key={y} type="button" className="lc-chip lc-ten" aria-pressed={y === pickYears}
+                  onClick={() => setPick((p) => ({ ...p, years: y }))}>
+                  <span>{tenuresDesc.length === 1 && tenureCapped ? t.yearsMax(y) : t.years(y)}</span>
+                  <b>RM {fmt(monthlyFor(picked.down, y))}</b>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {financeable && (
+            <div className="lc-row lc-dep" role="group" aria-label={t.deposit}>
+              <span className="lc-tag">{t.deposit}</span>
+              <DepositChip editing={depEdit} value={customDown} pressed={picked.custom === true}
+                label={custom > 0 ? `RM ${fmt(custom)}` : t.other} aria={t.customDeposit}
+                onOpen={() => setDepEdit(true)} onType={typeDeposit} onClose={closeDeposit} />
+              {rows.filter((r) => !r.custom).map((r) => (
+                <button key={r.key} type="button" className="lp-chip" aria-pressed={r.key === picked.key}
+                  onClick={() => { setDepEdit(false); setPick((p) => ({ ...p, row: r.key })); }}>
+                  {r.key === 0 ? t.none : `${r.key}%`}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* The viewer's NCD: tap, never type. ALWAYS shown on a priced car (owner, 2026-10-31). */}
+          {price > 0 && (
+            <div className="lc-row lc-ncd" role="group" aria-label={t.ncd}>
+              <span className="lc-tag">{t.ncd}</span>
+              {NCD_TIERS.map((n) => (
+                <button key={n} type="button" className="lp-chip" aria-pressed={n === ncd} onClick={() => setNcd(n)}>{ncdLabel(n)}</button>
+              ))}
+            </div>
+          )}
+
+          {/* The working, one table: price + insurance - rebate - deposit = loan, then the interest
+              and the deposit back on top = what the buyer pays in all. Insurance, rebate and rate are
+              typed in place (the underlined figures). */}
+          <div className="lc-brk">
+            <table>
+              <tbody>
+                <tr><td>{t.carPrice}</td>{price > 0 ? <><td className="lc-op">RM</td><td>{fmt(price - colourPlus)}</td></> : <td colSpan={2}>{t.onRequest}</td>}</tr>
+                {pickedColour && colourPlus > 0 && (
+                  <tr><td>{t.carColourRow(pickedColour.colour)}</td><td className="lc-op">+ RM</td><td>{fmt(colourPlus)}</td></tr>
+                )}
+                {price > 0 && (
+                  insEdit ? (
+                    <tr>
+                      <td>{t.insuranceBeforeNcd}</td>
+                      <td colSpan={2}>
+                        <input className="lp-cellin" autoFocus type="text" inputMode="numeric" placeholder={ins ? String(ins) : '0'}
+                          aria-label={t.insuranceEdit} value={insTyped[insK] ?? ''}
+                          onChange={(e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 6); setInsTyped((m) => ({ ...m, [insK]: d })); }}
+                          onBlur={() => setInsEdit(false)}
+                          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur(); }} />
                       </td>
-                      {/* Typed in place, like Rebate: this car's own rate, kept on
-                          the device until changed (owner, 2026-10-24). */}
+                    </tr>
+                  ) : (
+                    <tr className="lp-tap" role="button" tabIndex={0} aria-label={t.insuranceEdit}
+                      onClick={() => setInsEdit(true)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setInsEdit(true); } }}>
+                      <td>{insIsTyped ? t.insurance : t.insuranceEst}</td>
+                      {ins > 0 ? <><td className="lc-op">+ RM</td><td><u>{fmt(ins)}</u></td></> : <><td className="lc-op" /><td><u>-</u></td></>}
+                    </tr>
+                  )
+                )}
+                {/* New cars always show the Rebate line (brands run promos every month). */}
+                {price > 0 && (rebate > 0 || shown.condition === 'new' || rebateEdit) && (
+                  rebateEdit ? (
+                    <tr className="lp-r-reb">
+                      <td>{t.rebate}</td>
+                      <td colSpan={2}>
+                        <input className="lp-cellin" autoFocus type="text" inputMode="numeric" placeholder="0"
+                          aria-label={t.rebateEdit} value={rebates[rk] ?? ''}
+                          onFocus={() => rememberRebate(rk)}
+                          onChange={(e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 6); setRebates((r) => ({ ...r, [rk]: d })); }}
+                          onBlur={() => { setRebateEdit(false); checkRebate(rk, price); }}
+                          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur(); }} />
+                      </td>
+                    </tr>
+                  ) : (
+                    <tr className="lp-r-reb lp-tap" role="button" tabIndex={0} aria-label={t.rebateEdit}
+                      onClick={() => setRebateEdit(true)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setRebateEdit(true); } }}>
+                      <td>{t.rebate}</td>
+                      {rebate > 0 ? <><td className="lc-op">- RM</td><td><u>{fmt(rebate)}</u></td></> : <><td className="lc-op" /><td><u>{t.none}</u></td></>}
+                    </tr>
+                  )
+                )}
+                {financeable && (<>
+                  <tr><td>{t.deposit}</td>{picked.down > 0 ? <><td className="lc-op">- RM</td><td>{fmt(picked.down)}</td></> : <><td className="lc-op" /><td>{t.none}</td></>}</tr>
+                  <tr className="lc-loan"><td>{t.loan}</td><td className="lc-op">= RM</td><td>{fmt(loanAmt)}</td></tr>
+                  <tr className="lc-r-rate">
+                    <td>
+                      {totals && !basic ? `${t.interest} ` : `${t.rate} `}
+                      {/* The rate, typed in place: this car's own rate, kept on the device (owner, 2026-10-24). */}
                       {rateEdit ? (
-                        <td>
-                          <input className="lp-cellin" autoFocus type="text" inputMode="decimal"
-                            placeholder={fmtRate(rates[rateGroup].eir)} aria-label={t.rateEdit}
-                            value={carRates[car.id]?.r ?? ''}
-                            onChange={(e) => typeCarRate(e.target.value)}
-                            onBlur={() => { setRateEdit(false); if (ownRate) askIfFlat({ carId: car.id }, rate, basis); }}
-                            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur(); }} />
-                        </td>
+                        <input className="lp-cellin lc-ratein" autoFocus type="text" inputMode="decimal"
+                          placeholder={fmtRate(rates[rateGroup].eir)} aria-label={t.rateEdit}
+                          value={carRates[car.id]?.r ?? ''}
+                          onChange={(e) => typeCarRate(e.target.value)}
+                          onBlur={() => { setRateEdit(false); if (ownRate) askIfFlat({ carId: car.id }, rate, basis); }}
+                          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur(); }} />
                       ) : (
-                        <td className="lp-tap" role="button" tabIndex={0} aria-label={t.rateEdit}
+                        <span className="lp-tap lc-rate" role="button" tabIndex={0} aria-label={t.rateEdit}
                           onClick={() => setRateEdit(true)}
                           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setRateEdit(true); } }}>
-                          <Pencil size={12} aria-hidden="true" className="lp-pen" />{fmtRate(rate)}% {basis === 'flat' ? t.flat : 'EIR'}
-                        </td>
+                          <u>{fmtRate(rate)}%</u>
+                        </span>
                       )}
-                    </tr>
+                      {' '}{basis === 'flat' ? t.flat : 'EIR'}{totals && !basic ? `, ${t.years(pickYears)}` : ''}
+                      {/* What the rate means: hover on a mouse, tap on a phone. */}
+                      <button type="button" className="lc-i" aria-label={t.rateInfoLabel} aria-expanded={rateInfo}
+                        onClick={() => setRateInfo((v) => !v)}
+                        onPointerEnter={(e) => { if (e.pointerType === 'mouse') setRateInfo(true); }}
+                        onPointerLeave={(e) => { if (e.pointerType === 'mouse') setRateInfo(false); }}>
+                        <Info size={12} />
+                      </button>
+                    </td>
+                    {totals && !basic ? <><td className="lc-op">+ RM</td><td>{fmt(totals.totalInterest)}</td></> : <><td className="lc-op" /><td /></>}
+                  </tr>
+                  {totals && !basic && (<>
+                    {picked.down > 0 && <tr><td>{t.depositFirst}</td><td className="lc-op">+ RM</td><td>{fmt(picked.down)}</td></tr>}
+                    <tr className="lc-total"><td>{t.totalPay}</td><td className="lc-op">= RM</td><td>{fmt(picked.down + totals.totalRepayment)}</td></tr>
                   </>)}
-                </tbody>
-              </table>
-              {rateInfo && <p className="lp-tip" role="tooltip">{t.rateInfo(fmtRate(rate), basis === 'flat')}</p>}
-            </div>
+                </>)}
+              </tbody>
+            </table>
+            {rateInfo && <p className="lp-tip lc-tip" role="tooltip">{t.rateInfo(fmtRate(rate), basis === 'flat')}</p>}
+          </div>
 
-            {/* The viewer's NCD: tap, never type. ALWAYS shown on a priced car
-                (owner, 2026-10-31): it applies to the estimate and to a typed figure
-                alike, and hiding it left sellers unable to answer "I have 55% NCD".
-                Its own grid area: under the working on desktop, so the photo keeps
-                the whole row (under the photo it shrank the photo, 2026-10-24). */}
-            {price > 0 && (
-              <div className="lp-seg lp-ncd" role="group" aria-label={t.ncd}>
-                <span>{t.ncd}</span>
-                {NCD_TIERS.map((n) => (
-                  <button key={n} type="button" aria-pressed={n === ncd} onClick={() => setNcd(n)}>{ncdLabel(n)}</button>
-                ))}
-              </div>
+          <div className="lc-foot">
+            {/* A typed rate that is probably a mistake: a flat number on the EIR switch, or above the cap. */}
+            {rateWarn && (
+              <p className="lp-warn lc-wide">
+                {rateWarn === 'looksFlat'
+                  ? <>{t.looksFlat}<button type="button" onClick={() => (ownRate
+                      ? setCarRates((m) => ({ ...m, [car.id]: { ...m[car.id], b: 'flat' } }))
+                      : setRate(rateGroup, { basis: 'flat' }))}>{t.switchFlat}</button></>
+                  : t.aboveCap(eirCap(pickYears))}
+              </p>
             )}
-
-            <div className="lp-rest">
-              {/* A typed rate that is probably a mistake: a flat number on the EIR
-                  switch, or above the Hire-Purchase Act cap. */}
-              {rateWarn && (
-                <p className="lp-warn">
-                  {rateWarn === 'looksFlat'
-                    ? <>{t.looksFlat}<button type="button" onClick={() => (ownRate
-                        ? setCarRates((m) => ({ ...m, [car.id]: { ...m[car.id], b: 'flat' } }))
-                        : setRate(rateGroup, { basis: 'flat' }))}>{t.switchFlat}</button></>
-                    : t.aboveCap(eirCap(pickYears))}
+            {financeable && (<>
+              {/* The salary guide always prints its 35% rule; the bank decides, never us. */}
+              <p className="lc-sal">
+                {!basic && salary ? <>{t.salaryShort(`RM ${fmt(salary)}`, Math.round(SALARY_SHARE * 100))}{' '}</> : null}
+                <button type="button" className="lc-i" aria-label={t.noteInfo} aria-expanded={noteInfo} onClick={() => setNoteInfo((v) => !v)}><Info size={12} /></button>
+              </p>
+              <p className="lc-bank">{highValue ? t.highValue : <><span className="lc-ph">{t.bankDecides}</span><span className="lc-dk">{t.bankDecidesLong}</span></>}</p>
+              {(noteInfo || tenureCapped) && (
+                <p className="lp-note lc-note lc-wide">
+                  {tenureCapped ? `${t.tenureCap(Math.max(...tenures), MAX_CAR_AGE_AT_END)} ` : ''}{noteInfo ? <>
+                    {!basic && salary ? `${t.salary(pickYears)}${t.about(`RM ${fmt(salary)}`)}${t.salaryRule(Math.round(SALARY_SHARE * 100))} ` : ''}
+                    {officialNew && car.condition === 'new' && car.is_model_card !== false ? `${t.newPriceNote} ` : ''}{t.reducing}{basis === 'flat' ? t.flatAsEir(pickYears, fmtRate(rateFor(pickYears))) : ''}. {highValue ? t.highValue : t.subjectBank}
+                  </> : null}
                 </p>
               )}
-              {/* Total counter (owner, 2026-10-22): what the buyer pays in all,
-                  deposit + every instalment, and the interest inside it. */}
-              {!basic && totals && (
-                <div className="lp-totals">
-                  <div><span>{t.totalPay}</span><b><Money n={picked.down + totals.totalRepayment} /></b><small>{t.totalPayHow(pickYears * 12)}</small></div>
-                  <div><span>{t.interest}</span><b><Money n={totals.totalInterest} /></b><small>{t.interestHow(fmtRate(rateFor(pickYears)))}</small></div>
-                </div>
-              )}
-              {!basic && salary && (
-                <p className="lp-salary">
-                  {t.salary(pickYears)}<b>{t.about(`RM ${fmt(salary)}`)}</b>{t.salaryRule(Math.round(SALARY_SHARE * 100))}
-                </p>
-              )}
-              {financeable && (
-                <p className="lp-note">
-                  {tenureCapped ? `${t.tenureCap(Math.max(...tenures), MAX_CAR_AGE_AT_END)} ` : ''}{officialNew && car.condition === 'new' && car.is_model_card !== false ? `${t.newPriceNote} ` : ''}{t.reducing}{basis === 'flat' ? t.flatAsEir(pickYears, fmtRate(rateFor(pickYears))) : ''}.{' '}
-                  {highValue ? t.highValue : t.subjectBank}
-                </p>
-              )}
-              {!basic && offer.trim() && <p className="lp-offer"><b>{t.offer}</b>{offer.trim()}</p>}
-            </div>
+            </>)}
+            {!basic && offer.trim() && <p className="lc-offer"><b>{t.offer}</b>{offer.trim()}</p>}
+            {/* Contact: the top-bar contact button is the one switch (off when a Live starts). */}
+            {showContact && contact && (
+              <p className="lc-contact">{contact.name && <b>{contact.name}</b>}{contact.phone && <span>{contact.phone}</span>}</p>
+            )}
+          </div>
           </div>
         </div>
         ) : mode === 'docs' ? (
@@ -3032,6 +3205,13 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
             )}
 
             {!basic && adjustTab === 'look' && (<>
+              <div className="lp-wide lp-insadj">
+                <span>{t.classicTheme}</span>
+                <div className="lp-seg" role="group" aria-label={t.classicTheme}>
+                  <button type="button" aria-pressed={classicTheme === 'dark'} onClick={() => changeClassicTheme('dark')}>{t.classicDark}</button>
+                  <button type="button" aria-pressed={classicTheme === 'light'} onClick={() => changeClassicTheme('light')}>{t.classicLight}</button>
+                </div>
+              </div>
               <div className="lp-colours" role="group" aria-label={t.colour}>
                 <span>{t.colour}</span>
                 {ACCENT_PRESETS.map((c) => (
@@ -3072,19 +3252,19 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       {/* Ending the live always asks. Keep presenting is the focused, accent
           button, so a stray Enter or second tap keeps the stream going. */}
       {canLook && !report && sellerId && (
-        <LiveLookIntro sellerId={sellerId} lang={lang} desk={!!deskZoom} dark={dark} adjustOpen={adjustOpen}
+        <SectionBoundary name="live-LiveLookIntro" silent><LiveLookIntro sellerId={sellerId} lang={lang} desk={!!deskZoom} dark={dark} adjustOpen={adjustOpen}
           paused={confirmEnd || photoFull || pickOpen || budgetSetOpen || !!rebateAsk || !!leadAsk}
-          onFinish={() => setAdjustOpen(false)} />
+          onFinish={() => setAdjustOpen(false)} /></SectionBoundary>
       )}
       {/* LIVE-LEADS: the save sheet. The viewer's handle (already public in the comments)
           and the figures already on screen; never a phone number on stream (LIVE-1). */}
       {liteHint && !liteQuote && !report && mode === 'cars' && (
-        <LiteQuoteHint lang={lang} onOpen={openLiteQuote} onClose={closeLiteHint} />
+        <SectionBoundary name="live-LiteQuoteHint" silent><LiteQuoteHint lang={lang} onOpen={openLiteQuote} onClose={closeLiteHint} /></SectionBoundary>
       )}
       {liteQuote && !report && (
-        <LiteQuoteSheet entry={liteQuote} lang={lang} me={me} allowance={liteAllowance}
+        <SectionBoundary name="live-LiteQuoteSheet" silent onError={() => setLiteQuote(null)}><LiteQuoteSheet entry={liteQuote} lang={lang} me={me} allowance={liteAllowance}
           onUsed={reloadLiteAllowance} onClose={() => setLiteQuote(null)}
-          onSaveLead={(e, quoteText) => saveViewerLead({ ...e, handle: viewerHandle(e.handle) }, { quoteText })} />
+          onSaveLead={(e, quoteText) => saveViewerLead({ ...e, handle: viewerHandle(e.handle) }, { quoteText })} /></SectionBoundary>
       )}
       {leadAsk && !report && (
         <div className="lp-confirm" role="dialog" aria-modal="true" aria-labelledby="lp-lead-h"

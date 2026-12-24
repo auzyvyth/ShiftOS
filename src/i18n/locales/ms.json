@@ -4704,6 +4704,11 @@
     "or": "atau",
     "to": "kepada"
   },
+  "sectionError": {
+    "text": "Bahagian ini tidak dapat dipaparkan.",
+    "retry": "Cuba semula",
+    "close": "Tutup"
+  },
   "chatPhotos": {
     "leadTitle": "Gambar dalam chat",
     "addPhoto": "Hantar gambar",

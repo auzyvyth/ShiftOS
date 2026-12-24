@@ -26,6 +26,7 @@ import { useViewProgress } from '../hooks/useViewProgress';
 import { clearCarProgress } from '../utils/viewProgress';
 import NewCarPicker, { NEW_CAR_PICKER_CSS } from '../components/marketplace/NewCarPicker';
 import BrandFeature from '../components/marketplace/BrandFeature';
+import SectionBoundary from '../components/SectionBoundary';
 import HeroDealsTab from '../components/marketplace/HeroDealsTab';
 import { brandFeatureCards } from '../utils/brandFeature';
 import { liveNewCarBrands } from '../utils/newCars';
@@ -988,7 +989,7 @@ export default function MarketplacePage() {
         {/* Brand cards (BRAND-FEATURE, owner 2026-12-09): right under the search + quick filters,
             above the car rows, so a new-car buyer sees them without scrolling past used stock and
             each brand hub gets a link from the home page. Hidden until a brand has a live advisor. */}
-        <BrandFeature cards={featureCards} />
+        <SectionBoundary name="brand-cards" silent><BrandFeature cards={featureCards} /></SectionBoundary>
 
         {/* No seam accent here any more. That red line existed only to soften the
             hard cut where a near-black hero met the light body — with the fold

@@ -44,6 +44,7 @@ import { publicPrice, HIDDEN_PRICE_CARD } from '../utils/hiddenPrice';
 import { splitRecon, reconLedger, reconSubline, isReconCar, stockHeadingKeys, reconTopSlides } from '../utils/reconPage';
 import { reconCopy } from '../config/reconPageCopy';
 import FitName from '../components/ui/FitName';
+import SectionBoundary from '../components/SectionBoundary';
 import { DB_RUNNING_PLATES, isStale } from '../utils/runningPlates';
 
 // Seller-only, so buyers never download it.
@@ -2315,6 +2316,8 @@ export default function SalesmanProfilePage() {
 
       {presenting && (
         <Suspense fallback={null}>
+          <SectionBoundary name="live-presenter" onClose={() => setPresenting(false)}
+            style={{ position: 'fixed', inset: 0, zIndex: 12000, margin: 0, borderRadius: 0, background: '#000', color: '#fff' }}>
           <LivePresenter listings={listings} slug={slug} sellerId={profile?.id}
             onReorder={isOwner ? saveCarOrder : undefined}
             sellerName={profile?.full_name} sellerPhone={isOwner ? viewerPhone : null} onClose={() => setPresenting(false)}
@@ -2324,11 +2327,14 @@ export default function SalesmanProfilePage() {
             basic={!!profile?.page_basic}
             // LITE-FULL-LIVE v2: the seller said yes to this month's free full Live (FullLiveAsk).
             fullLiveChosen={fullChosen}
+            // LIVE-QR: the page the QR opens is showing an offer (PromoTicker / PromoBoard), so the QR says so.
+            pageOffers={hasPromos && !site.off.includes('promos')}
             // IDEA-32: only a standalone seller can invite (claim_referral).
             canInvite={!profile?.dealer_id}
             // IDEA-62: the report's "Make its loan poster" opens the seller's own panel.
             // Standalone sellers only (the linked panel has no ?poster= yet).
             panelPath={isOwner && !profile?.dealer_id ? (profile?.page_basic ? "/salesman-lite/listings" : "/salesman-premium/listings") : null} />
+          </SectionBoundary>
         </Suspense>
       )}
     </>

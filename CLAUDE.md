@@ -406,6 +406,15 @@ every session:**
 4. Never moves a table out of `public`, and never drops one that isn't in `docs/DATABASE_MAP.md` (three
    security decoys are deliberately left out of it).
 
+## One failure must not take down the page (HARDEN, owner 2026-12-24)
+
+- Wrap every new screen part, pop-up or widget in `components/SectionBoundary.jsx` (`silent` for pop-ups
+  and extras). See `docs/HANDOVER.md` 6a.
+- A server loop over sellers or rows catches per seller and per row (`zernio-seller/sweep.ts`), so one
+  bad row never stops the others.
+- A new cron job that calls a function sets `timeout_milliseconds` (the 5 second default reports false
+  failures).
+
 ## Drevo Stories (STORIES-1, owner 2026-12-06) — a won deal becomes a page, only with the buyer's yes
 Dealers only: `<sub>.drevo.my/stories/<slug>`, made in Leads / CRM > Stories (`src/components/stories/`). Four gates, re-checked by
 `dealer_story_publish` (never trust the screen): won deal + sold car; 3+ usable photos + 200+ chars of the dealer's own words (no phone,
@@ -2392,10 +2401,22 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   by default is that one line, owner's call). Link `/s/<slug>?src=live`, counted as "Live QR"
   (`CHANNEL_META.live`) in the seller's Traffic by platform with no DB change; the console's
   `platform_traffic_by_seller` puts it in "shared" (migration `20261227c_live_qr_channel.sql`, applied 2026-12-23).
-  Drawn by `LiveQr.jsx` with the scanner pop-up (red corners, sweep line, "BIP!", "IMBAS SAYA!" /
-  "SCAN ME!", settles after 4 s, replays every 2 min (`LIVE_QR_REPLAY_MS`, owner) and on each new car). With it on, the comment line and contact bar move
+  Drawn by `LiveQr.jsx` with the scanner pop-up (red corners, sweep line, "BIP!", and the words: "IMBAS UNTUK
+  BUTIRAN TAWARAN & REBAT" / "SCAN FOR OFFER & REBATE DETAILS" when there is an offer or rebate (`liveQrHasOffer`,
+  owner 2026-12-24), else "IMBAS SAYA!" / "SCAN ME!"; settles after 4 s, replays every 2 min (`LIVE_QR_REPLAY_MS`, owner) and on each new car). With it on, the comment line and contact bar move
   left and the photo's expand button moves to the top-left. Classic stage only, not the Drevo Live studio.
-- **Phone Cars card layout (owner, 2026-12-22, mockup "QR + bars left: full"):** photo large across
+- **Classic Live look (LIVE-CLASSIC-2, owner 2026-12-24, mockups "1-phones-dark-and-light", "2-dark",
+  "3-light", rebuilt from screenshots because the earlier code was lost): REPLACES the Phone Cars card layout
+  below.** The stage is the surface (no white card): dark by default, light in Adjust > Look > Background
+  (`xd_live_classic_theme`, `initialClassicTheme()` in liveCopy.js; embedded demo uses light). Colours are
+  the `--c-*` variables on `.lp-cl-dark` / `.lp-cl-light`; a soft glow of the seller's colour behind the car.
+  Phone order: head (#N badge, title, spec + info), comment line + "Link di bio", photo, variant chips +
+  colour dots, the monthly panel (QR tile `LiveQr card` left, big number right), tenure tiles, Deposit row,
+  NCD row, the working as one table (label | sign | figure, underlined figures typed in place), salary +
+  "Bank yang tentukan", offer + contact. Desktop stage: two columns (car + monthly left, choices + working
+  right). Markup classes `lc-*`, CSS block "LIVE-CLASSIC-2" in LivePresenter.jsx. Budget and Docs keep
+  white cards. The picked chip keeps `accentTheme()` darkening, so a bright orange shows darker than the mockup.
+- **(Before LIVE-CLASSIC-2) Phone Cars card layout (owner, 2026-12-22, mockup "QR + bars left: full"):** photo large across
   the card first (`aspect-ratio: 770 / 228`), then answer, deposit, the working across, NCD, the rest.
   Contact bar on a phone is ONE slim line. No tint on the card: tenure tiles, totals, offer, NCD row are
   white with grey borders, the picked tenure has the colour on its border only, rebate figure black,

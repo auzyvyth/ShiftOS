@@ -1,6 +1,6 @@
 // LIVE-QR (owner 2026-12-22): the Live QR's link and its "Live QR" label.
 // Run: npm run test:liveqr
-import { liveQrUrl, LIVE_QR_DEFAULT_ON, LIVE_QR_CHANNEL, LIVE_QR_SETTLE_MS, LIVE_QR_REPLAY_MS } from '../src/components/live/liveQr.js';
+import { liveQrUrl, liveQrHasOffer, LIVE_QR_DEFAULT_ON, LIVE_QR_CHANNEL, LIVE_QR_SETTLE_MS, LIVE_QR_REPLAY_MS } from '../src/components/live/liveQr.js';
 import { channelMeta, ORGANIC_CHANNELS, SHARE_CHANNELS } from '../src/utils/detectChannel.js';
 import { SITE_URL } from '../src/config/site.js';
 
@@ -24,6 +24,13 @@ is('on by default', LIVE_QR_DEFAULT_ON, true);
 is('replay every 2 min', LIVE_QR_REPLAY_MS, 120000);
 is('replay after settle', LIVE_QR_REPLAY_MS > LIVE_QR_SETTLE_MS, true);
 is('settles after about 4 s', LIVE_QR_SETTLE_MS >= 3000 && LIVE_QR_SETTLE_MS <= 5000, true);
+
+// The words promise "offer and rebate details" only when there is one.
+is('nothing on', liveQrHasOffer(), false);
+is('empty values are not an offer', liveQrHasOffer({ rebates: { a: '', b: 0, 'c:1': '0' }, offer: '   ' }), false);
+is('page offer', liveQrHasOffer({ pageOffers: true }), true);
+is('a typed rebate', liveQrHasOffer({ rebates: { 'a:2': '1500' } }), true);
+is('typed free extras', liveQrHasOffer({ offer: 'Free tint' }), true);
 
 // The dashboard label, and the channel is a seller's link: never organic, never a "share".
 is('label', channelMeta('live').label, 'Live QR');

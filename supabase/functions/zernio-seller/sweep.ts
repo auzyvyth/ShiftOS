@@ -25,6 +25,10 @@ import { addCommentDm, syncCommentDms } from "./comments.ts";
 
 const BATCH = 25;
 const MAX_ATTEMPTS = 3;
+// HARDEN (24 Dec): stop taking new cars after this long, so the run is never cut off half way through
+// a post. What is left stays queued and goes out on the next run, 15 minutes later.
+const RUN_BUDGET_MS = 90000;
+const GIVE_UP_MS = 2 * 86400000;
 const AUTO = ["facebook", "instagram"];
 const CAR_COLS = "id, slug, status, dealer_id, images, year, brand, model, variant, mileage, selling_price, hide_price, state, city, transmission, fuel_type, description, condition, new_car_model_id";
 
@@ -39,6 +43,7 @@ async function notifyOnce(admin: any, sellerId: string, type: string, title: str
 }
 
 export async function runSweep(admin: any) {
+  const stopAt = Date.now() + RUN_BUDGET_MS;
   // First, so a sold car stops answering even if posting below hits an error.
   const comments = await syncCommentDms(admin).catch((e) => {
     console.error("comment dm sync", e instanceof Error ? e.message : String(e));
@@ -46,7 +51,7 @@ export async function runSweep(admin: any) {
   });
   const { data: rows, error } = await admin.from("seller_social_queue")
     .select("id, seller_id, listing_id, kind, ref, old_price, attempts, created_at")
-    .eq("status", "queued").order("created_at", { ascending: true }).limit(BATCH);
+    .eq("status", "queued").order("attempts", { ascending: true }).order("created_at", { ascending: true }).limit(BATCH);
   if (error) throw new Error("queue_read_" + error.code);
   const done = async (id: string, status: string, patch: Record<string, unknown> = {}) =>
     admin.from("seller_social_queue").update({ status, done_at: new Date().toISOString(), ...patch }).eq("id", id);
@@ -55,7 +60,28 @@ export async function runSweep(admin: any) {
   const bySeller = new Map<string, any[]>();
   for (const r of rows || []) bySeller.set(r.seller_id, [...(bySeller.get(r.seller_id) || []), r]);
 
+  // HARDEN: a row that threw (usually Zernio or the database not answering). It stays queued, so it
+  // goes out by itself once that passes, and gives up after 2 days like a row waiting on the daily
+  // limit. `attempts` puts it behind fresh rows, so it never holds up anyone else. Never throws.
+  const broke = async (r: any, e: unknown) => {
+    const msg = e instanceof Error ? e.message : String(e);
+    console.error("sweep row failed", r.id, msg);
+    const attempts = (r.attempts || 0) + 1;
+    try {
+      if (Date.now() - new Date(r.created_at).getTime() >= GIVE_UP_MS) { await done(r.id, "failed", { attempts, error: "failed" }); out.failed++; return; }
+      await admin.from("seller_social_queue").update({ attempts, error: "failed" }).eq("id", r.id);
+    } catch (e2) {
+      console.error("sweep could not record a failure", r.id, e2 instanceof Error ? e2.message : String(e2));
+    }
+    out.waiting++;
+  };
+
+  // HARDEN: every seller and every car is on its own. Before this, one thrown error (Zernio slow for
+  // one seller) ended the whole run, so nobody's cars were posted until it stopped.
   for (const [sellerId, list] of bySeller) {
+    if (Date.now() > stopAt) { out.waiting += list.length; continue; }
+    const handled = new Set<string>();
+    try {
     const { data: me } = await admin.from("profiles").select("slug, role").eq("id", sellerId).maybeSingle();
     const { data: s } = await admin.from("seller_autopost_settings").select("*").eq("seller_id", sellerId).maybeSingle();
     const access = await sellerAccess(admin, me, sellerId);
@@ -78,6 +104,9 @@ export async function runSweep(admin: any) {
       .filter((x) => x.formats.length);
 
     for (const r of list) {
+      if (Date.now() > stopAt) { handled.add(r.id); out.waiting++; continue; }
+      handled.add(r.id);
+      try {
       const { data: car } = await admin.from("car_listings").select(CAR_COLS).eq("id", r.listing_id).maybeSingle();
       if (!car || car.dealer_id !== sellerId) { await done(r.id, "skipped", { error: "car_not_found" }); out.skipped++; continue; }
 
@@ -122,7 +151,7 @@ export async function runSweep(admin: any) {
       }
       // Today's 10 are used, or the car went to that network in the last 24h: wait, try again later
       // (a row older than 2 days gives up).
-      if ((err === "daily_limit" || err === "already_posted") && Date.now() - new Date(r.created_at).getTime() < 2 * 86400000) { out.waiting++; continue; }
+      if ((err === "daily_limit" || err === "already_posted") && Date.now() - new Date(r.created_at).getTime() < GIVE_UP_MS) { out.waiting++; continue; }
       const attempts = (r.attempts || 0) + 1;
       if (attempts >= MAX_ATTEMPTS || res.status < 500) {
         await done(r.id, "failed", { attempts, error: err || "failed" }); out.failed++;
@@ -133,6 +162,13 @@ export async function runSweep(admin: any) {
       } else {
         await admin.from("seller_social_queue").update({ attempts, error: err }).eq("id", r.id); out.waiting++;
       }
+      } catch (e) {
+        await broke(r, e);
+      }
+    }
+    } catch (e) {
+      // The seller's settings or accounts could not be read: only their own cars count a try.
+      for (const r of list) if (!handled.has(r.id)) await broke(r, e);
     }
   }
   return { ...out, comments };
