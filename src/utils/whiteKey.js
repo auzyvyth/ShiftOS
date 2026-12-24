@@ -106,12 +106,19 @@ export function keyOutPlainBg(data, w, h, { tol = 3, open = 2, soft = 48, minGon
   // Soft edge: a car pixel next to the background is a blend of car and background (anti-aliased
   // outline), so it gets part alpha by how far it is from the background colour, and the
   // background's share is taken out of its colour so no light fringe is left on a dark stage.
+  // Two pixels deep: a resized or compressed photo spreads the blend over more than one pixel, and
+  // one ring left a thin light rim around the car on the dark stage.
+  const ring = new Uint8Array(N);
+  const touches = (m, p) => {
+    const x = p % w;
+    return (x > 0 && m[p - 1]) || (x < w - 1 && m[p + 1]) || (p >= w && m[p - w]) || (p < N - w && m[p + w]);
+  };
+  for (let p = 0; p < N; p++) if (!out[p] && touches(out, p)) ring[p] = 1;
+  for (let p = 0; p < N; p++) if (!out[p] && !ring[p] && touches(ring, p)) ring[p] = 2;
   for (let p = 0, i = 0; p < N; p++, i += 4) {
     if (out[p]) { data[i + 3] = 0; continue; }
-    const x = p % w;
-    const near = (x > 0 && out[p - 1]) || (x < w - 1 && out[p + 1]) || (p >= w && out[p - w]) || (p < N - w && out[p + w]);
-    if (!near || dist[p] >= soft) continue;
-    const a = Math.max(0.35, (dist[p] - tol) / (soft - tol));
+    if (!ring[p] || dist[p] >= soft) continue;
+    const a = Math.max(ring[p] === 1 ? 0.12 : 0.35, (dist[p] - tol) / (soft - tol));
     data[i + 3] = Math.round(255 * a);
     data[i] = Math.max(0, Math.min(255, Math.round((data[i] - (1 - a) * br) / a)));
     data[i + 1] = Math.max(0, Math.min(255, Math.round((data[i + 1] - (1 - a) * bgc) / a)));
@@ -143,7 +150,7 @@ export function keySourceUrl(url) {
   return url + (url.includes('?') ? '&' : '?') + 'a=1';
 }
 
-// url (the original photo URL) -> Promise<{ src, box } | null>. src is a blob: URL of the keyed photo, box
+// url (the original photo URL) -> Promise<{ canvas, box } | null>. canvas holds the keyed photo, box
 // the car's outline in the same form as seeThroughBox gives, so PhotoFit draws both alike. Kept for
 // the session; a failed load is not kept, so the next car change tries again.
 const cache = new Map();
@@ -172,8 +179,9 @@ export function whiteKeyCutout(url) {
         // Almost nothing left, or almost nothing removed: not a car on a studio background.
         if (!b || b.w < 0.2 || b.h < 0.1 || (b.w > 0.98 && b.h > 0.98)) { resolve(null); return; }
         ctx.putImageData(im, 0, 0);
-        // webp keeps the see-through edge and is a fraction of a png; Safari writes png instead.
-        c.toBlob((blob) => resolve(blob ? { src: URL.createObjectURL(blob), box: { ...b, ar: w / h } } : null), 'image/webp', 0.9);
+        // The canvas itself is drawn (PhotoFit copies it), never turned back into an image file: on
+        // staging a re-encoded file (toBlob) came back with the background painted solid white.
+        resolve({ canvas: c, box: { ...b, ar: w / h } });
       } catch { resolve(null); }
     };
     img.onerror = () => { cache.delete(url); resolve(null); };
