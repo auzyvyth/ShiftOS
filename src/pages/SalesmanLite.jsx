@@ -173,6 +173,7 @@ import { useFindMeActive } from "../hooks/useFindMeActive";
 // LITE-TASTE (owner 2026-12-21, migration 20261226a): a few quotes a month on Lite, from the lead drawer.
 import { usePlanAllowances } from "../hooks/usePlanAllowances";
 import LiteQuoteSheet from "./salesmanLite/LiteQuoteSheet";
+import SectionBoundary, { Deferred } from "../components/SectionBoundary";
 // The add/edit form (with photo drag-and-drop and the chassis decoder) loads
 // when it opens, not with the dashboard.
 const CarForm = lazyRetry(() => import("../components/CarForm"));
@@ -6755,15 +6756,16 @@ export default function SalesmanLite() {
           {/* Not on the chat tab — SellerInbox mounts its own copy above the
               thread list, and two identical asks on one screen is worse than
               none. */}
-          {activeTab !== "chat" && !tourOpen && (
+          <SectionBoundary name="lite-tab" resetKey={activeTab}>
+{activeTab !== "chat" && !tourOpen && (
             <PushPromptStrip t={PANEL_THEME} audience="seller_home" boxed required />
           )}
 
-          {activeTab === "dashboard" && renderDashboard()}
-          {activeTab === "listings" && renderListings()}
-          {activeTab === "leads" && (gatedLocked ? renderLockedPanel("leads") : renderLeads())}
-          {activeTab === "performance" && renderPremiumPanel("performance")}
-          {activeTab === "enquiries" && (gatedLocked ? renderLockedPanel("enquiries") : (
+          {activeTab === "dashboard" && <Deferred render={renderDashboard} />}
+          {activeTab === "listings" && <Deferred render={renderListings} />}
+          {activeTab === "leads" && (gatedLocked ? <Deferred render={() => renderLockedPanel("leads")} /> : <Deferred render={renderLeads} />)}
+          {activeTab === "performance" && <Deferred render={() => renderPremiumPanel("performance")} />}
+          {activeTab === "enquiries" && (gatedLocked ? <Deferred render={() => renderLockedPanel("enquiries")} /> : (
             <div>
               {/* Sub-tab switch: same pills as Listings / Leads (premiumDark). */}
               <div style={{ display: "flex", gap: 6, marginBottom: 16 }}>
@@ -6789,13 +6791,13 @@ export default function SalesmanLite() {
                   );
                 })}
               </div>
-              {inboxSubTab === "enquiries" ? renderEnquiries() : renderBookings()}
+              <Deferred render={inboxSubTab === "enquiries" ? renderEnquiries : renderBookings} />
             </div>
           ))}
           {/* Buyer chat. Same component Premium uses — Lite gets the identical
               inbox, realtime, ticks and number-masking, minus the AI bar, which
               is replaced by the upgrade strip inside the thread. */}
-          {activeTab === "chat" && (gatedLocked ? renderLockedPanel("chat") : (
+          {activeTab === "chat" && (gatedLocked ? <Deferred render={() => renderLockedPanel("chat")} /> : (
             <SellerInbox
               salesmanId={userId}
               theme="dark"
@@ -6815,9 +6817,10 @@ export default function SalesmanLite() {
               <SellerFeedbackTab feedback={feedback} listings={myListings} sellerName={profile?.full_name || profile?.slug} theme="dark" />
             </React.Suspense>
           )}
-          {activeTab === "services" && renderPremiumPanel("services")}
-          {activeTab === "settings" && renderSettings()}
+          {activeTab === "services" && <Deferred render={() => renderPremiumPanel("services")} />}
+          {activeTab === "settings" && <Deferred render={renderSettings} />}
           {activeTab === "help" && <SalesmanLiteHelp />}
+</SectionBoundary>
         </div>
       </div>
 

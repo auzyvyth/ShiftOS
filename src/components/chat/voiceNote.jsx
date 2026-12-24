@@ -101,8 +101,11 @@ export function useVoiceNote({ threadId, onSend, onNotice }) {
         if (!r.keep || !chunks.length) return;
         let wav;
         try { wav = await toWav(new Blob(chunks, { type: recorder.mimeType })); } catch { onNotice(t('socialChat.voice.failed')); return; }
-        const res = await onSend(wav);
-        if (!res.ok) onNotice(res.notice);
+        // HARDEN: a send that throws (signal lost mid-way) says so instead of vanishing.
+        try {
+          const res = await onSend(wav);
+          if (!res.ok) onNotice(res.notice);
+        } catch { onNotice(t('socialChat.voice.failed')); }
       };
       rec.current = r;
       recorder.start();

@@ -406,6 +406,15 @@ every session:**
 4. Never moves a table out of `public`, and never drops one that isn't in `docs/DATABASE_MAP.md` (three
    security decoys are deliberately left out of it).
 
+## One failure must not take down the page (HARDEN, owner 2026-12-24)
+
+- Wrap every new screen part, pop-up or widget in `components/SectionBoundary.jsx` (`silent` for pop-ups
+  and extras). See `docs/HANDOVER.md` 6a.
+- A server loop over sellers or rows catches per seller and per row (`zernio-seller/sweep.ts`), so one
+  bad row never stops the others.
+- A new cron job that calls a function sets `timeout_milliseconds` (the 5 second default reports false
+  failures).
+
 ## Drevo Stories (STORIES-1, owner 2026-12-06) — a won deal becomes a page, only with the buyer's yes
 Dealers only: `<sub>.drevo.my/stories/<slug>`, made in Leads / CRM > Stories (`src/components/stories/`). Four gates, re-checked by
 `dealer_story_publish` (never trust the screen): won deal + sold car; 3+ usable photos + 200+ chars of the dealer's own words (no phone,

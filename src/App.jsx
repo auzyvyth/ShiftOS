@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 import { useTranslation } from "react-i18next";
 import SignInSheetHost from "./components/auth/SignInSheetHost";
 import BuyerConsentHost from "./components/auth/BuyerConsentHost";
+import SectionBoundary from "./components/SectionBoundary";
 import { AI_FEATURES_ENABLED } from "./utils/aiFeatureFlag";
 import GoogleOneTapSlot from "./components/GoogleOneTapSlot";
 import SocialConsentHost from "./components/social/SocialConsentHost";
@@ -201,10 +202,12 @@ function App() {
       <ScrollToTop />
       {/* Installed app: our own pages open in the app, not Chrome's black-bar browser */}
       <StayInApp />
+      {/* HARDEN: each pop-up below has its own boundary, so one that crashes disappears alone
+          (components/SectionBoundary.jsx). StaffAccessGate stays unwrapped on purpose: it locks. */}
       {/* A staff member the owner switched off: one screen on every staff page (DASH-TEST 3) */}
       <StaffAccessGate />
       {/* A new seller with no push device: the required lead alerts screen over the dashboard (ALERTS-GATE) */}
-      <SellerAlertsGate />
+      <SectionBoundary name="SellerAlertsGate" silent><SellerAlertsGate /></SectionBoundary>
       <Toaster
         position="bottom-right"
         containerAriaLabel={tApp("shell.toastRegion")}
@@ -218,22 +221,22 @@ function App() {
         }}
       />
       {/* In-page sign-in for chat / save (lib/buyerAuth.js requestBuyerSignIn) */}
-      <SignInSheetHost />
+      <SectionBoundary name="SignInSheetHost" silent><SignInSheetHost /></SectionBoundary>
       {/* A signed-in buyer with no recorded agreement to the Terms: ask once (PDPA) */}
-      <BuyerConsentHost />
-      <OneTapGate />
+      <SectionBoundary name="BuyerConsentHost" silent><BuyerConsentHost /></SectionBoundary>
+      <SectionBoundary name="OneTapGate" silent><OneTapGate /></SectionBoundary>
       {/* One question after a seller submits a car: may Drevo feature it on its own pages? (SOCIAL-1) */}
-      <SocialConsentHost />
+      <SectionBoundary name="SocialConsentHost" silent><SocialConsentHost /></SectionBoundary>
       {/* One question to a seller: may Drevo count which features you use? (USAGE-1) */}
-      <UsageConsentHost />
-      <SurveyHost />
-      <CompareBarGate />
-      <AskBotGate />
-      <ConsentBanner />
-      <InstallPrompt />
+      <SectionBoundary name="UsageConsentHost" silent><UsageConsentHost /></SectionBoundary>
+      <SectionBoundary name="SurveyHost" silent><SurveyHost /></SectionBoundary>
+      <SectionBoundary name="CompareBarGate" silent><CompareBarGate /></SectionBoundary>
+      <SectionBoundary name="AskBotGate" silent><AskBotGate /></SectionBoundary>
+      <SectionBoundary name="ConsentBanner" silent><ConsentBanner /></SectionBoundary>
+      <SectionBoundary name="InstallPrompt" silent><InstallPrompt /></SectionBoundary>
       {/* "Online now" for the platform console; presence only, no DB writes */}
-      <OnlineBeacon />
-      <OfflineBanner />
+      <SectionBoundary name="OnlineBeacon" silent><OnlineBeacon /></SectionBoundary>
+      <SectionBoundary name="OfflineBanner" silent><OfflineBanner /></SectionBoundary>
       <Suspense fallback={null}>
         <SentryRoutes>
           {/* Public — Drevo */}
