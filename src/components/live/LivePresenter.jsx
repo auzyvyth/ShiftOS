@@ -201,7 +201,7 @@ function PhotoFit({ src, alt, onError }) {
       if (b) r = { box: b, url: photoUrl(src) };
       else {
         const k = await whiteKeyCutout(src).catch(() => null);
-        if (k) r = { box: k.box, canvas: k.canvas };
+        if (k) r = { box: k.box, url: k.src };
       }
       if (!off) setFit(r);
     })();
@@ -211,26 +211,13 @@ function PhotoFit({ src, alt, onError }) {
     const hold = fit === null && !late;
     return <img key={src} src={photoUrl(src)} alt={alt} decoding="async" onError={onError} style={hold ? { visibility: 'hidden' } : undefined} />;
   }
-  const { box, url, canvas } = fit;
-  const place = { width: `${(100 / box.w).toFixed(3)}%`, height: `${(100 / box.h).toFixed(3)}%`, left: `${(-box.x / box.w * 100).toFixed(3)}%`, top: `${(-box.y / box.h * 100).toFixed(3)}%` };
+  const { box, url } = fit;
   return (
     <span className="lp-fit" style={carVars(box)}>
-      {canvas
-        ? <KeyedPhoto from={canvas} alt={alt} style={place} />
-        : <img key={url} src={url} alt={alt} decoding="async" onError={onError} style={place} />}
+      <img key={url} src={url} alt={alt} decoding="async" onError={onError}
+        style={{ width: `${(100 / box.w).toFixed(3)}%`, height: `${(100 / box.h).toFixed(3)}%`, left: `${(-box.x / box.w * 100).toFixed(3)}%`, top: `${(-box.y / box.h * 100).toFixed(3)}%` }} />
     </span>
   );
-}
-// A keyed photo is a copy of the cut-out canvas (one canvas element can only stand in one place).
-function KeyedPhoto({ from, alt, style }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const c = ref.current;
-    if (!c) return;
-    c.width = from.width; c.height = from.height;
-    c.getContext('2d').drawImage(from, 0, 0);
-  }, [from]);
-  return <canvas ref={ref} role="img" aria-label={alt} style={style} />;
 }
 
 const Money = ({ n }) => <><span className="lp-rm">RM</span>{fmt(n)}</>;
@@ -1776,7 +1763,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         /* LIVE-FIT: a cut-out cropped to the car's outline, centred with 8% each side and 10% top and bottom. */
         .lp-photo { container-type: size; }
         .lp-photo .lp-fit { position: absolute; left: 50%; top: 50%; translate: -50% -50%; aspect-ratio: var(--car-ar); width: min(calc(84cqw * var(--car-k, 1)), calc(80cqh * var(--car-ar))); overflow: hidden; animation: lp-drift 9s cubic-bezier(.25,.1,.25,1) both; transform-origin: 50% 55%; }
-        .lp-photo .lp-fit img, .lp-photo .lp-fit canvas { position: absolute; inset: auto; max-width: none; padding: 0; animation: none; object-fit: fill; }
+        .lp-photo .lp-fit img { position: absolute; inset: auto; max-width: none; padding: 0; animation: none; object-fit: fill; }
         @keyframes lp-drift { from { transform: scale(1); } to { transform: scale(.97); } }
         /* A new car slides in from the side the seller went (one move, ~0.45s),
            and its #N pops once. */

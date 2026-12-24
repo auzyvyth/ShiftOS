@@ -2421,9 +2421,8 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   stage showed a white box. `PhotoFit` first asks `seeThroughBox` (a real cut-out); if not, `whiteKeyCutout`
   (src/utils/whiteKey.js) reads the original file (same `?a=1` request as seeThrough), and when the whole
   border is one plain light colour flood-fills it away from the edges (tolerance 3, then a 2px opening and a
-  re-fill from the edges so a white car's bonnet that shades through the same grey is kept), a 2px soft
-  edge, and hands back the keyed CANVAS + box; `KeyedPhoto` draws a copy of that canvas like a cut-out.
-  Never re-encode it (toBlob): on staging the re-encoded file came back with a solid white background. Only .png/.webp names are keyed (dealer .jpgs never), a
+  re-fill from the edges so a white car's bonnet that shades through the same grey is kept), soft edge, and
+  hands back a blob URL + box drawn like a cut-out. Only .png/.webp names are keyed (dealer .jpgs never), a
   grainy light wall fails the "20% removed" test. The photo is hidden up to 1.2s while it is read, so the
   white box does not flash. Neighbours are read ahead (`warmKey`). Full-screen view keeps the original.
   Tests: `npm run test:whitekey`.
