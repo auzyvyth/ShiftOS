@@ -2416,6 +2416,16 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   "Bank yang tentukan", offer + contact. Desktop stage: two columns (car + monthly left, choices + working
   right). Markup classes `lc-*`, CSS block "LIVE-CLASSIC-2" in LivePresenter.jsx. Budget and Docs keep
   white cards. The picked chip keeps `accentTheme()` darkening, so a bright orange shows darker than the mockup.
+- **Studio photos are keyed out on the classic look (LIVE-KEY, owner 2026-12-24: "Transparent background
+  doesn't work").** Drevo's stock new-car photos are opaque .webp on one flat light grey/white, so the dark
+  stage showed a white box. `PhotoFit` first asks `seeThroughBox` (a real cut-out); if not, `whiteKeyCutout`
+  (src/utils/whiteKey.js) reads the original file (same `?a=1` request as seeThrough), and when the whole
+  border is one plain light colour flood-fills it away from the edges (tolerance 3, then a 2px opening and a
+  re-fill from the edges so a white car's bonnet that shades through the same grey is kept), soft edge, and
+  hands back a blob URL + box drawn like a cut-out. Only .png/.webp names are keyed (dealer .jpgs never), a
+  grainy light wall fails the "20% removed" test. The photo is hidden up to 1.2s while it is read, so the
+  white box does not flash. Neighbours are read ahead (`warmKey`). Full-screen view keeps the original.
+  Tests: `npm run test:whitekey`.
 - **(Before LIVE-CLASSIC-2) Phone Cars card layout (owner, 2026-12-22, mockup "QR + bars left: full"):** photo large across
   the card first (`aspect-ratio: 770 / 228`), then answer, deposit, the working across, NCD, the rest.
   Contact bar on a phone is ONE slim line. No tint on the card: tenure tiles, totals, offer, NCD row are

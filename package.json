@@ -132,6 +132,7 @@
     "test:brandhub": "node tests/brandHub.test.mjs",
     "test:brandfeature": "node tests/brandFeature.test.mjs",
     "test:seethrough": "node tests/seeThrough.test.mjs",
+    "test:whitekey": "node tests/whiteKey.test.mjs",
     "test:pagesite": "node tests/pageSite.test.mjs",
     "test:offerprice": "node tests/offerPrice.test.mjs",
     "test:offerurgency": "node tests/offerUrgency.test.mjs",

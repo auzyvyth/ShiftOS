@@ -36,6 +36,7 @@ import { useModalHistory } from '../../hooks/useModalHistory';
 import { setLiveOpen } from '../../lib/onlinePresence';
 import { cdnImg, imgFallback, isSeeThroughPhoto } from '../../utils/img';
 import { seeThroughBox } from '../../utils/seeThrough';
+import { whiteKeyCutout } from '../../utils/whiteKey';
 import { carSizeK } from '../../utils/carSize';
 import { SITE_URL } from '../../config/site';
 import { runInviteShare } from '../referral/InviteStrip';
@@ -155,6 +156,11 @@ const photoUrl = (u) => cdnImg(u, PHOTO_W, 75);
 // live does not hold every photo of every car.
 const preloaded = new Map();
 const PRELOAD_MAX = 60;
+// A stock photo's studio background is worked out ahead of the tap (see PhotoFit).
+const warmKey = (u) => {
+  if (!u || !isSeeThroughPhoto(u)) return;
+  seeThroughBox(u).then((b) => { if (!b) whiteKeyCutout(u); }, () => {});
+};
 const preload = (u) => {
   if (!u || preloaded.has(u) || typeof Image === 'undefined') return;
   const im = new Image();
@@ -174,19 +180,41 @@ const carVars = (box) => {
   const ar = (box.w * box.ar) / box.h;
   return { '--car-ar': ar.toFixed(4), '--car-k': carSizeK(ar).toFixed(4) };
 };
+// LIVE-KEY (owner, 2026-12-24): a stock photo on a plain studio background is keyed out in the
+// browser (utils/whiteKey.js) and then drawn like a cut-out, so the dark stage shows the car and
+// not a white box. While the photo is being read it is held back (briefly, never longer than
+// KEY_WAIT_MS), so the white box does not flash up first.
+const KEY_WAIT_MS = 1200;
 function PhotoFit({ src, alt, onError }) {
-  const [box, setBox] = useState(null);
+  // null: still reading, false: draw as it is, { box, url }. A .jpg is never keyed: drawn at once.
+  const [fit, setFit] = useState(() => (isSeeThroughPhoto(src) ? null : false));
+  const [late, setLate] = useState(false);
   useEffect(() => {
     let off = false;
-    setBox(null);
-    if (isSeeThroughPhoto(src)) seeThroughBox(src).then((b) => { if (!off) setBox(b || null); }, () => {});
-    return () => { off = true; };
+    if (!isSeeThroughPhoto(src)) { setFit(false); return undefined; }
+    setFit(null);
+    setLate(false);
+    const timer = setTimeout(() => { if (!off) setLate(true); }, KEY_WAIT_MS);
+    (async () => {
+      let r = false;
+      const b = await seeThroughBox(src).catch(() => null);
+      if (b) r = { box: b, url: photoUrl(src) };
+      else {
+        const k = await whiteKeyCutout(src).catch(() => null);
+        if (k) r = { box: k.box, url: k.src };
+      }
+      if (!off) setFit(r);
+    })();
+    return () => { off = true; clearTimeout(timer); };
   }, [src]);
-  const url = photoUrl(src);
-  if (!box) return <img key={src} src={url} alt={alt} decoding="async" onError={onError} />;
+  if (!fit) {
+    const hold = fit === null && !late;
+    return <img key={src} src={photoUrl(src)} alt={alt} decoding="async" onError={onError} style={hold ? { visibility: 'hidden' } : undefined} />;
+  }
+  const { box, url } = fit;
   return (
     <span className="lp-fit" style={carVars(box)}>
-      <img key={src} src={url} alt={alt} decoding="async" onError={onError}
+      <img key={url} src={url} alt={alt} decoding="async" onError={onError}
         style={{ width: `${(100 / box.w).toFixed(3)}%`, height: `${(100 / box.h).toFixed(3)}%`, left: `${(-box.x / box.w * 100).toFixed(3)}%`, top: `${(-box.y / box.h * 100).toFixed(3)}%` }} />
     </span>
   );
@@ -827,8 +855,12 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     if (!listings.length) return;
     const pics = (c) => (Array.isArray(c?.images) ? c.images.filter(Boolean) : []);
     pics(listings[idx]).slice(0, 12).forEach(preload);
-    preload(pics(listings[(idx + 1) % listings.length])[0]);
-    preload(pics(listings[(idx - 1 + listings.length) % listings.length])[0]);
+    const next = pics(listings[(idx + 1) % listings.length])[0];
+    const prev = pics(listings[(idx - 1 + listings.length) % listings.length])[0];
+    preload(next);
+    preload(prev);
+    // LIVE-KEY: read the neighbours' studio photos now, so the next car shows keyed at once.
+    [next, prev].forEach(warmKey);
   }, [idx, listings]);
   // And, once the first car is up, every car's FIRST photo: the car list and
   // the Budget screen jump past the neighbours, and the photo sat blank while
