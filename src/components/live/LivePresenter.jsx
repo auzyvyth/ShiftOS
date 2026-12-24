@@ -44,7 +44,7 @@ import LiveLookIntro from './LiveLookIntro';
 // LIVE-QR (owner 2026-12-22): a QR to the seller's own page, on when a Live starts.
 import LiveQr from './LiveQr';
 import SectionBoundary from '../SectionBoundary';
-import { LIVE_QR_DEFAULT_ON, liveQrUrl } from './liveQr';
+import { LIVE_QR_DEFAULT_ON, liveQrUrl, liveQrHasOffer } from './liveQr';
 import { useProfile, getDealerIdFromProfile } from '../../hooks/useProfile';
 import { leadPathFor } from '../../utils/enquiryLink';
 import { isPremiumSalesman } from '../../utils/salesmanPlan';
@@ -267,7 +267,7 @@ const fmtPhone = (raw) => {
 // are Premium. The upsell is in Settings and the
 // report, never on the stage (viewers see the stage).
 // LITE-FULL-LIVE (2026-12-22): one Live a month on Lite also gets Budget + Viewer (`liteFull`, `budgetOk` below).
-export default function LivePresenter({ listings, slug, sellerId, sellerName, sellerPhone, onClose, embedded = false, officialNew = false, initialLang, basic = false, canInvite = false, onReorder, panelPath = null, fullLiveChosen = false }) {
+export default function LivePresenter({ listings, slug, sellerId, sellerName, sellerPhone, onClose, embedded = false, officialNew = false, initialLang, basic = false, canInvite = false, onReorder, panelPath = null, fullLiveChosen = false, pageOffers = false }) {
   // "Online now" in the console counts this tab as live (src/lib/onlinePresence.js).
   // Not for the embedded demo on the marketing page, which is not a real live.
   useEffect(() => {
@@ -1706,7 +1706,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         /* Phone: a wide, short frame across the card (the mockup's 770 x 228): a cut-out car
            shows about 2.2x as wide as the old thumbnail and the monthly stays high on screen. */
         .lp:not(.lp-desk) .lp-photo { aspect-ratio: 770 / 228; }
-        /* With the QR on, "IMBAS SAYA!" sits over the photo's top-right corner: the expand
+        /* With the QR on, its scan words sit over the photo's top-right corner: the expand
            button moves to the top-left. */
         .lp-qr-on .lp-expand { right: auto; left: 6px; }
         /* Desktop: the photo fills its column's height, so no empty band sits
@@ -2396,7 +2396,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
             )}
             {/* The Live QR (LIVE-QR): right of the comment line and contact bar, which move left to
                 make room. Opens /s/<slug>?src=live, counted as "Live QR" (liveQr.js). */}
-            {showQr && qrOk && <SectionBoundary name="live-qr" silent><LiveQr slug={slug} scanLabel={t.scanMe} alt={t.qrAlt} /></SectionBoundary>}
+            {showQr && qrOk && <SectionBoundary name="live-qr" silent><LiveQr slug={slug} scanLabel={liveQrHasOffer({ pageOffers, rebates, offer: basic ? '' : offer }) ? t.scanOffer : t.scanMe} alt={t.qrAlt} /></SectionBoundary>}
           </div>
 
           {/* One grid, two arrangements. Desktop: photo | answer, the deposit

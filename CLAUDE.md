@@ -2401,8 +2401,9 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   by default is that one line, owner's call). Link `/s/<slug>?src=live`, counted as "Live QR"
   (`CHANNEL_META.live`) in the seller's Traffic by platform with no DB change; the console's
   `platform_traffic_by_seller` puts it in "shared" (migration `20261227c_live_qr_channel.sql`, applied 2026-12-23).
-  Drawn by `LiveQr.jsx` with the scanner pop-up (red corners, sweep line, "BIP!", "IMBAS SAYA!" /
-  "SCAN ME!", settles after 4 s, replays every 2 min (`LIVE_QR_REPLAY_MS`, owner) and on each new car). With it on, the comment line and contact bar move
+  Drawn by `LiveQr.jsx` with the scanner pop-up (red corners, sweep line, "BIP!", and the words: "IMBAS UNTUK
+  BUTIRAN TAWARAN & REBAT" / "SCAN FOR OFFER & REBATE DETAILS" when there is an offer or rebate (`liveQrHasOffer`,
+  owner 2026-12-24), else "IMBAS SAYA!" / "SCAN ME!"; settles after 4 s, replays every 2 min (`LIVE_QR_REPLAY_MS`, owner) and on each new car). With it on, the comment line and contact bar move
   left and the photo's expand button moves to the top-left. Classic stage only, not the Drevo Live studio.
 - **Phone Cars card layout (owner, 2026-12-22, mockup "QR + bars left: full"):** photo large across
   the card first (`aspect-ratio: 770 / 228`), then answer, deposit, the working across, NCD, the rest.
