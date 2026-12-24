@@ -2405,7 +2405,18 @@ generated. The default cell equals `calcMonthly`, so it matches the card.
   BUTIRAN TAWARAN & REBAT" / "SCAN FOR OFFER & REBATE DETAILS" when there is an offer or rebate (`liveQrHasOffer`,
   owner 2026-12-24), else "IMBAS SAYA!" / "SCAN ME!"; settles after 4 s, replays every 2 min (`LIVE_QR_REPLAY_MS`, owner) and on each new car). With it on, the comment line and contact bar move
   left and the photo's expand button moves to the top-left. Classic stage only, not the Drevo Live studio.
-- **Phone Cars card layout (owner, 2026-12-22, mockup "QR + bars left: full"):** photo large across
+- **Classic Live look (LIVE-CLASSIC-2, owner 2026-12-24, mockups "1-phones-dark-and-light", "2-dark",
+  "3-light", rebuilt from screenshots because the earlier code was lost): REPLACES the Phone Cars card layout
+  below.** The stage is the surface (no white card): dark by default, light in Adjust > Look > Background
+  (`xd_live_classic_theme`, `initialClassicTheme()` in liveCopy.js; embedded demo uses light). Colours are
+  the `--c-*` variables on `.lp-cl-dark` / `.lp-cl-light`; a soft glow of the seller's colour behind the car.
+  Phone order: head (#N badge, title, spec + info), comment line + "Link di bio", photo, variant chips +
+  colour dots, the monthly panel (QR tile `LiveQr card` left, big number right), tenure tiles, Deposit row,
+  NCD row, the working as one table (label | sign | figure, underlined figures typed in place), salary +
+  "Bank yang tentukan", offer + contact. Desktop stage: two columns (car + monthly left, choices + working
+  right). Markup classes `lc-*`, CSS block "LIVE-CLASSIC-2" in LivePresenter.jsx. Budget and Docs keep
+  white cards. The picked chip keeps `accentTheme()` darkening, so a bright orange shows darker than the mockup.
+- **(Before LIVE-CLASSIC-2) Phone Cars card layout (owner, 2026-12-22, mockup "QR + bars left: full"):** photo large across
   the card first (`aspect-ratio: 770 / 228`), then answer, deposit, the working across, NCD, the rest.
   Contact bar on a phone is ONE slim line. No tint on the card: tenure tiles, totals, offer, NCD row are
   white with grey borders, the picked tenure has the colour on its border only, rebate figure black,

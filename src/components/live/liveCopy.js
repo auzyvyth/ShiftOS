@@ -170,6 +170,21 @@ const en = {
   cta: (n) => `Comment #${n}, your deposit & tenure`,
   ctaLabel: 'Comment line',
   bioLine: 'All my cars: link in bio',
+  // LIVE-CLASSIC-2 (owner's mockup, 2026-12-24)
+  bioShort: 'Link in bio',
+  scanOfferShort: 'Scan for offer\n& rebate details',
+  scanMeShort: 'Scan me',
+  monthlyEst: 'Estimated monthly',
+  forYears: (y) => `for ${y} years`,
+  carPrice: 'Car price',
+  depositFirst: 'Deposit (paid first)',
+  salaryShort: (amt, pct) => `Take-home ~${amt} (instalment ${pct}%)`,
+  noteInfo: 'How this is worked out',
+  bankDecides: 'The bank decides',
+  bankDecidesLong: 'The bank decides the rate and the approval.',
+  classicTheme: 'Background',
+  classicDark: 'Dark',
+  classicLight: 'Light',
   bioLabel: 'Link in bio line',
   bioOff: 'Off',
   bioOn: 'On',
@@ -454,6 +469,21 @@ const ms = {
   cta: (n) => `Komen #${n}, deposit & tempoh anda`,
   ctaLabel: 'Ayat komen',
   bioLine: 'Semua kereta saya: link di bio',
+  // LIVE-CLASSIC-2 (owner's mockup, 2026-12-24)
+  bioShort: 'Link di bio',
+  scanOfferShort: 'Imbas untuk butiran\ntawaran & rebat',
+  scanMeShort: 'Imbas saya',
+  monthlyEst: 'Anggaran sebulan',
+  forYears: (y) => `selama ${y} tahun`,
+  carPrice: 'Harga kereta',
+  depositFirst: 'Deposit (bayar dulu)',
+  salaryShort: (amt, pct) => `Gaji bersih ~${amt} (ansuran ${pct}%)`,
+  noteInfo: 'Cara kiraan ini',
+  bankDecides: 'Bank yang tentukan',
+  bankDecidesLong: 'Bank yang tentukan kadar dan kelulusan.',
+  classicTheme: 'Latar',
+  classicDark: 'Gelap',
+  classicLight: 'Cerah',
   bioLabel: 'Ayat link di bio',
   bioOff: 'Tidak',
   bioOn: 'Ya',
@@ -667,6 +697,14 @@ export function saveLiveBio(on) {
 // dark look. Classic stays the default, so nothing changes until a seller picks it. Kept on
 // this device only; Premium only (the switch sits in Adjust > Look).
 export const LIVE_DARK_KEY = 'xd_live_dark';
+// LIVE-CLASSIC-2: the Classic stage's background, dark (default) or light, per device.
+export const LIVE_CLASSIC_THEME_KEY = 'xd_live_classic_theme';
+export function initialClassicTheme() {
+  try { return window.localStorage.getItem(LIVE_CLASSIC_THEME_KEY) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
+}
+export function saveClassicTheme(v) {
+  try { window.localStorage.setItem(LIVE_CLASSIC_THEME_KEY, v === 'light' ? 'light' : 'dark'); } catch { /* storage blocked */ }
+}
 
 export function initialLiveDark() {
   try { return window.localStorage.getItem(LIVE_DARK_KEY) === '1'; } catch { return false; }

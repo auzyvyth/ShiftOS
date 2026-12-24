@@ -14,6 +14,8 @@
  *   switched on, or the seller moves to another car: LivePresenter keys the card by car), which
  *   restarts the 2 minutes. No motion at all under "reduce motion".
  * Design rules: white fills, colour on borders only, square corners, no pill, no badge.
+ * `card` (LIVE-CLASSIC-2, the Classic stage since 2026-12-24): a white tile in the monthly's panel, the
+ *   words under the QR in small type; the corners and line play, then the corners fade out.
  */
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
@@ -57,13 +59,22 @@ const CSS = `
   .lq-bip i + i { animation: lq-blink-b .667s steps(1, end) 0s ${Math.round(MOVE_S / 0.667)}; }
   @keyframes lq-blink-a { 0% { opacity: 1; } 50% { opacity: 0; } }
   @keyframes lq-blink-b { 0% { opacity: 0; } 50% { opacity: 1; } }
+  /* card (LIVE-CLASSIC-2, owner's mockup 2026-12-24): the QR sits in the monthly's panel on a white
+     tile with its words under it in small type. The corners and the line play, then the corners go. */
+  .lq.lq-card { width: 100%; aspect-ratio: auto; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 6px 5px; background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.18); }
+  .lq-card .lq-qr { position: relative; width: 100%; aspect-ratio: 1; }
+  .lq-card .lq-box { padding: 0; border: none; }
+  .lq-card .lq-c { animation: lq-pulse .333s ease-in-out 0s ${Math.round(SETTLE_S * 3)} alternate, lq-pop .4s cubic-bezier(.34,1.56,.64,1) 0s 1 both, lq-out .3s ease-in ${SETTLE_S}s 1 forwards; }
+  @keyframes lq-out { to { opacity: 0; } }
+  .lq-card .lq-cap { margin: 0; color: #0f1115; font-size: clamp(7px, 2.1cqw, 11px); font-weight: 700; line-height: 1.15; text-align: center; white-space: pre-line; }
   @media (prefers-reduced-motion: reduce) {
+    .lq-card .lq-c { display: none; }
     .lq-c, .lq-say { animation: none; }
     .lq-line, .lq-bip { display: none; }
   }
 `;
 
-export default function LiveQr({ slug, scanLabel, alt }) {
+export default function LiveQr({ slug, scanLabel, alt, card = false }) {
   const url = liveQrUrl(slug);
   const [img, setImg] = useState(null);
   useEffect(() => {
@@ -83,6 +94,24 @@ export default function LiveQr({ slug, scanLabel, alt }) {
     return () => clearInterval(id);
   }, []);
   if (!url) return null;
+  if (card) {
+    return (
+      <div className="lq lq-card">
+        <style>{CSS}</style>
+        <div className="lq-qr">
+          <div className="lq-box">{img && <img src={img} alt={alt} width="360" height="360" />}</div>
+          <React.Fragment key={round}>
+            <span className="lq-c lq-tl" aria-hidden="true" />
+            <span className="lq-c lq-tr" aria-hidden="true" />
+            <span className="lq-c lq-bl" aria-hidden="true" />
+            <span className="lq-c lq-br" aria-hidden="true" />
+            <span className="lq-line" aria-hidden="true" />
+          </React.Fragment>
+        </div>
+        <p className="lq-cap">{scanLabel}</p>
+      </div>
+    );
+  }
   return (
     <div className="lq">
       <style>{CSS}</style>
