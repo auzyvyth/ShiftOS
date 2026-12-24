@@ -42,6 +42,9 @@ const en = {
   hideQr: 'Hide my page QR code',
   qrAlt: 'QR code to my Drevo page',
   scanMe: 'SCAN ME!',
+  // Used instead when there is an offer or rebate to scan for (liveQrHasOffer).
+  // Three short lines (the \n), so the box stays about as narrow as "SCAN ME!" and off the car.
+  scanOffer: 'SCAN FOR OFFER\n& REBATE\nDETAILS',
   variant: 'Variant',
   adjust: 'Adjust financing',
   exit: 'Exit live presentation',
@@ -325,6 +328,7 @@ const ms = {
   hideQr: 'Sorok kod QR halaman saya',
   qrAlt: 'Kod QR ke halaman Drevo saya',
   scanMe: 'IMBAS SAYA!',
+  scanOffer: 'IMBAS UNTUK\nBUTIRAN TAWARAN\n& REBAT',
   variant: 'Varian',
   adjust: 'Ubah pembiayaan',
   exit: 'Keluar dari paparan live',

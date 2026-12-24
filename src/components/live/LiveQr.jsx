@@ -1,12 +1,14 @@
 /*
  * LiveQr.jsx: the Live QR on the Live presenter's Cars card (LIVE-QR, owner 2026-12-22), and
- * its "scan me" scanner pop-up (the owner's pick, design 2 of 5).
+ * its scanner pop-up (the owner's pick, design 2 of 5).
  * Shown by: LivePresenter.jsx, in the card's head (right of the comment line and contact bar),
  *   while the top-bar QR button is on (on when a Live starts, LIVE_QR_DEFAULT_ON; the seller can switch it off).
  * Reads / writes: nothing. The QR is drawn on the phone with the `qrcode` library (the same one
  *   WindowSticker.jsx uses). The link and the counting rules live in liveQr.js.
  * The pop-up: red corners pulse around the QR, a red line sweeps over it, "BIP! / BIP BIP!" flashes,
- *   and a white box with an ink border says "IMBAS SAYA!" (EN: "SCAN ME!"). After about 4 seconds
+ *   and a white box with an ink border says "IMBAS UNTUK BUTIRAN TAWARAN & REBAT" (EN: "SCAN FOR
+ *   OFFER & REBATE DETAILS") when there is an offer or rebate (liveQrHasOffer in liveQr.js),
+ *   else "IMBAS SAYA!" / "SCAN ME!". The caller picks the words (scanLabel). After about 4 seconds
  *   (LIVE_QR_SETTLE_MS) it settles still: the corners and the box stay, the line and BIP go.
  *   It plays again every 2 minutes (LIVE_QR_REPLAY_MS) and whenever the card is drawn anew (QR
  *   switched on, or the seller moves to another car: LivePresenter keys the card by car), which
@@ -40,11 +42,13 @@ const CSS = `
     animation: lq-sweep .625s ease-in-out 0s ${Math.round(MOVE_S / 0.625)} alternate, lq-show ${MOVE_S}s steps(1, end) 0s 1; }
   @keyframes lq-sweep { from { top: 6%; } to { top: 94%; } }
   @keyframes lq-show { from { opacity: 1; } to { opacity: 0; } }
-  /* "IMBAS SAYA!": under the QR, right edges lined up, over the photo's top corner. */
+  /* The words: under the QR, right edges lined up, over the photo's top corner. */
   .lq-say { position: absolute; z-index: 3; right: 0; top: calc(100% + 8px); display: flex; align-items: center; gap: 6px; pointer-events: none;
     animation: lq-pop .4s cubic-bezier(.34,1.56,.64,1) 0s 1 both; transform-origin: 70% 0; }
   .lq-say b { display: block; padding: 3px 8px 1px; background: #fff; border: 2px solid #0f1115; border-radius: 3px; color: #0f1115;
     font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(16px, 4.8cqw, 26px); line-height: 1; letter-spacing: .03em; white-space: nowrap; }
+  /* The offer words are longer: stacked lines (the \\n in liveCopy.js) in smaller type. */
+  .lq-say b.lq-long { white-space: pre; text-align: center; padding: 4px 4px 2px; margin-right: -5px; font-size: clamp(13px, 3.8cqw, 20px); line-height: 1.05; }
   .lq-bip { position: relative; display: block; min-width: 3.6em; height: 1.1em; font-family: 'Bebas Neue', sans-serif; font-size: clamp(12px, 3.4cqw, 18px); color: var(--lp-a, #E8341B); letter-spacing: .03em; opacity: 0;
     animation: lq-show ${MOVE_S}s steps(1, end) 0s 1; }
   .lq-bip i { position: absolute; right: 0; top: 0; font-style: normal; white-space: nowrap; }
@@ -91,7 +95,7 @@ export default function LiveQr({ slug, scanLabel, alt }) {
         <span className="lq-line" aria-hidden="true" />
         <div className="lq-say" aria-hidden="true">
           <span className="lq-bip"><i>BIP!</i><i>BIP BIP!</i></span>
-          <b>{scanLabel}</b>
+          <b className={scanLabel.includes('\n') ? 'lq-long' : undefined}>{scanLabel}</b>
         </div>
       </React.Fragment>
     </div>

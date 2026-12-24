@@ -2327,6 +2327,8 @@ export default function SalesmanProfilePage() {
             basic={!!profile?.page_basic}
             // LITE-FULL-LIVE v2: the seller said yes to this month's free full Live (FullLiveAsk).
             fullLiveChosen={fullChosen}
+            // LIVE-QR: the page the QR opens is showing an offer (PromoTicker / PromoBoard), so the QR says so.
+            pageOffers={hasPromos && !site.off.includes('promos')}
             // IDEA-32: only a standalone seller can invite (claim_referral).
             canInvite={!profile?.dealer_id}
             // IDEA-62: the report's "Make its loan poster" opens the seller's own panel.

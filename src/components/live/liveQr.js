@@ -31,6 +31,16 @@ export const LIVE_QR_SETTLE_MS = 4000;
 // animation start every 2 minutes"), and also when the seller moves to another car.
 export const LIVE_QR_REPLAY_MS = 2 * 60 * 1000;
 
+// The words under the QR ask for a scan "for offer and rebate details" (owner, 2026-12-24: "scan me"
+// was a weak call to action) only when there is one; otherwise they stay "scan me", so the QR never
+// promises an offer the seller does not have.
+//   pageOffers: the seller's page, where the QR lands, is showing a running offer (page_site.promos).
+//   rebates:    the rebates typed into Live on this phone ("<listing>" or "<listing>:<variant>" -> RM).
+//   offer:      the seller's typed free extras ('' on a Lite presenter).
+export function liveQrHasOffer({ pageOffers = false, rebates = {}, offer = '' } = {}) {
+  return !!pageOffers || !!String(offer || '').trim() || Object.values(rebates || {}).some((v) => Number(v) > 0);
+}
+
 // The link inside the QR: the seller's own page, tagged so the visit counts as "Live QR".
 export function liveQrUrl(slug) {
   const s = String(slug || '').trim();
