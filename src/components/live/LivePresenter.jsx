@@ -43,6 +43,7 @@ import LiveStudio from './LiveStudio';
 import LiveLookIntro from './LiveLookIntro';
 // LIVE-QR (owner 2026-12-22): a QR to the seller's own page, on when a Live starts.
 import LiveQr from './LiveQr';
+import SectionBoundary from '../SectionBoundary';
 import { LIVE_QR_DEFAULT_ON, liveQrUrl } from './liveQr';
 import { useProfile, getDealerIdFromProfile } from '../../hooks/useProfile';
 import { leadPathFor } from '../../utils/enquiryLink';
@@ -2395,7 +2396,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
             )}
             {/* The Live QR (LIVE-QR): right of the comment line and contact bar, which move left to
                 make room. Opens /s/<slug>?src=live, counted as "Live QR" (liveQr.js). */}
-            {showQr && qrOk && <LiveQr slug={slug} scanLabel={t.scanMe} alt={t.qrAlt} />}
+            {showQr && qrOk && <SectionBoundary name="live-qr" silent><LiveQr slug={slug} scanLabel={t.scanMe} alt={t.qrAlt} /></SectionBoundary>}
           </div>
 
           {/* One grid, two arrangements. Desktop: photo | answer, the deposit
@@ -3072,19 +3073,19 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       {/* Ending the live always asks. Keep presenting is the focused, accent
           button, so a stray Enter or second tap keeps the stream going. */}
       {canLook && !report && sellerId && (
-        <LiveLookIntro sellerId={sellerId} lang={lang} desk={!!deskZoom} dark={dark} adjustOpen={adjustOpen}
+        <SectionBoundary name="live-LiveLookIntro" silent><LiveLookIntro sellerId={sellerId} lang={lang} desk={!!deskZoom} dark={dark} adjustOpen={adjustOpen}
           paused={confirmEnd || photoFull || pickOpen || budgetSetOpen || !!rebateAsk || !!leadAsk}
-          onFinish={() => setAdjustOpen(false)} />
+          onFinish={() => setAdjustOpen(false)} /></SectionBoundary>
       )}
       {/* LIVE-LEADS: the save sheet. The viewer's handle (already public in the comments)
           and the figures already on screen; never a phone number on stream (LIVE-1). */}
       {liteHint && !liteQuote && !report && mode === 'cars' && (
-        <LiteQuoteHint lang={lang} onOpen={openLiteQuote} onClose={closeLiteHint} />
+        <SectionBoundary name="live-LiteQuoteHint" silent><LiteQuoteHint lang={lang} onOpen={openLiteQuote} onClose={closeLiteHint} /></SectionBoundary>
       )}
       {liteQuote && !report && (
-        <LiteQuoteSheet entry={liteQuote} lang={lang} me={me} allowance={liteAllowance}
+        <SectionBoundary name="live-LiteQuoteSheet" silent onError={() => setLiteQuote(null)}><LiteQuoteSheet entry={liteQuote} lang={lang} me={me} allowance={liteAllowance}
           onUsed={reloadLiteAllowance} onClose={() => setLiteQuote(null)}
-          onSaveLead={(e, quoteText) => saveViewerLead({ ...e, handle: viewerHandle(e.handle) }, { quoteText })} />
+          onSaveLead={(e, quoteText) => saveViewerLead({ ...e, handle: viewerHandle(e.handle) }, { quoteText })} /></SectionBoundary>
       )}
       {leadAsk && !report && (
         <div className="lp-confirm" role="dialog" aria-modal="true" aria-labelledby="lp-lead-h"

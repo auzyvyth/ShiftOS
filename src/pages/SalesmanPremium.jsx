@@ -85,6 +85,7 @@ import "./salesmanLite/keys.css";
 import "../theme/proSkin.css";
 import "../theme/drawerAnim.css";
 import ProSidebar from "../components/pro/ProSidebar";
+import SectionBoundary, { Deferred } from "../components/SectionBoundary";
 import { buildListingFacts } from "../utils/listingCopy";
 import { copyListingCaption } from "../utils/copyListingCaption";
 import { SITE_URL, loginUrl } from "../config/site";
@@ -6610,7 +6611,7 @@ export default function SalesmanPremium() {
  {nav === "password" && <ChangePasswordCard theme="premium" />}
  {nav === "refer" && !isLinked && <ReferralCard slug={profile?.slug} theme="premium" />}
  {nav === "socials" && !isLinked && socialAccess?.allowed && (
- <React.Suspense fallback={null}><SellerSocialSettings access={socialAccess} reload={reloadSocial} userId={profile?.id} /></React.Suspense>
+ <SectionBoundary name="social-settings"><React.Suspense fallback={null}><SellerSocialSettings access={socialAccess} reload={reloadSocial} userId={profile?.id} /></React.Suspense></SectionBoundary>
  )}
  {nav === "newcars" && !isLinked && <MyNewModels theme="premium" profile={profile} onProfileChange={(patch) => setProfile((p) => ({ ...p, ...patch }))} onCardsAdded={(cars) => setMyListings((p) => [...cars, ...p])} />}
  {nav === "dealership" && !isLinked && (
@@ -8277,7 +8278,8 @@ export default function SalesmanPremium() {
      they move around the panel and it disappears for good once push is on. */}
  {/* Not on the chat tab — SellerInbox mounts its own copy above the thread
      list, and two identical asks on one screen is worse than none. */}
- {activeTab !== "chat" && (
+ <SectionBoundary name="premium-tab" resetKey={activeTab}>
+{activeTab !== "chat" && (
  <PushPromptStrip t={PANEL_THEME} audience="seller_home" boxed required />
  )}
  {/* Review status + ID check + IC number in ONE card, same component as
@@ -8415,7 +8417,7 @@ export default function SalesmanPremium() {
    )}
   </div>
  )}
- {activeTab === "leads" && renderLeads()}
+ {activeTab === "leads" && <Deferred render={renderLeads} />}
  {activeTab === "incoming" && isLinked && (
  <Suspense fallback={<TabLoadingFallback />}>
  <IncomingLeads
@@ -8464,7 +8466,7 @@ export default function SalesmanPremium() {
    />
    {inboxSubTab !== "enquiries" && bookingViewToggle}
    </div>
-   {inboxSubTab === "enquiries" ? renderEnquiries() : renderBookings()}
+   <Deferred render={inboxSubTab === "enquiries" ? renderEnquiries : renderBookings} />
   </div>
  )}
  {activeTab === "analytics" && (
@@ -8481,7 +8483,7 @@ export default function SalesmanPremium() {
  />
  </Suspense>
  )}
- {activeTab === "loans" && renderLoans()}
+ {activeTab === "loans" && <Deferred render={renderLoans} />}
  {activeTab === "quote" && showQuote && (
  <Suspense fallback={<TabLoadingFallback />}>
  <QuoteTab userId={userId} myListings={myListings} isMobile={isMobile} refreshKey={quoteNotifKey} />
@@ -8511,8 +8513,9 @@ export default function SalesmanPremium() {
  <BrokerStock userId={userId} slug={profile?.slug} isPremium={isPremium} theme="premium" onUpgrade={() => switchTab("settings")} hasWhatsApp={!!(String(profile?.whatsapp_number || "").trim() || String(profile?.phone || "").trim())} />
  </Suspense>
  )}
- {activeTab === "sold" && renderSold()}
- {activeTab === "settings" && renderSettings()}
+ {activeTab === "sold" && <Deferred render={renderSold} />}
+ {activeTab === "settings" && <Deferred render={renderSettings} />}
+</SectionBoundary>
  {/* Room under the last control while a tab intro runs, so a button at
  the very bottom of a tab (Outreach's Contact All) can scroll up clear
  of the pinned tour bar instead of sitting under it. */}
@@ -8534,7 +8537,7 @@ export default function SalesmanPremium() {
  setCarDetailLbOpen={setCarDetailLbOpen} setSelectedCar={setSelectedCar}
  theme="premium"
  extra={socialAccess?.allowed && selectedCar ? (
- <React.Suspense fallback={null}><CarPlatformViews rows={channelMap[selectedCar.id]} /></React.Suspense>
+ <SectionBoundary name="car-platform-views" silent><React.Suspense fallback={null}><CarPlatformViews rows={channelMap[selectedCar.id]} /></React.Suspense></SectionBoundary>
  ) : null}
  // premiumDark: Edit is the one red fill, the rest are neutral rows (they
  // were blue / grey / green / purple / orange, five accents in one column).
@@ -9330,6 +9333,7 @@ export default function SalesmanPremium() {
  )}
 
  {chatSheet && (
+ <SectionBoundary name="chat-sheet" silent resetKey={chatSheet.threadId || chatSheet.leadId} onError={() => { setChatSheet(null); toast.error(t("sectionError.text")); }}>
  <Suspense fallback={null}>
  <ChatSheet
  leadId={chatSheet.leadId}
@@ -9344,6 +9348,7 @@ export default function SalesmanPremium() {
  onClose={() => setChatSheet(null)}
  />
  </Suspense>
+ </SectionBoundary>
  )}
 
  {/* DrevoOS Studio: full-screen, mounted at page level so no parent

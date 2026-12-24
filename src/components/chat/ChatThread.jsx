@@ -6,6 +6,7 @@ import { isSocialId, useSocialThread } from './social/useSocialThread';
 import NetworkLogo from './social/NetworkLogo';
 import { useVoiceNote, VoiceButton, VoiceBar } from './voiceNote';
 import VoicePlayer from './VoicePlayer';
+import SectionBoundary from '../SectionBoundary';
 import InfoHint from '../ui/InfoHint';
 import { MAX_BYTES } from '../../../supabase/functions/_shared/inboxReply.js';
 import PushPromptStrip from './PushPromptStrip';
@@ -228,7 +229,12 @@ function Bubble({ msg, mine, t, role, cardCtx }) {
   );
 }
 
-export default function ChatThread({
+// HARDEN: a crash anywhere in the chat stays in the chat box (components/SectionBoundary.jsx).
+export default function ChatThread(props) {
+  return <SectionBoundary name="chat" resetKey={props.threadId} extra={props.headerLeft}><ChatThreadView {...props} /></SectionBoundary>;
+}
+
+function ChatThreadView({
   threadId, role, theme = 'light', headerName, headerSub, headerRight = null,
   // Leading slot in the header — the back control on a full-screen surface.
   // Left, where every messaging app puts it, not bundled in with the actions on
@@ -609,7 +615,8 @@ export default function ChatThread({
             {tr("chatThread.noMessagesYet")}<br />{tr("chatThread.sayHelloAndAskAnything")}
           </p>
         ) : messages.map(m => (
-          <Bubble key={m.id} msg={m} mine={m.sender_role === role} t={t} role={role} cardCtx={cardCtx} />
+          // HARDEN: one message that cannot be drawn shows a line, the rest of the chat stays.
+          <SectionBoundary key={m.id} name="chat-bubble"><Bubble msg={m} mine={m.sender_role === role} t={t} role={role} cardCtx={cardCtx} /></SectionBoundary>
         ))}
         </div>
       </div>

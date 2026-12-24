@@ -164,6 +164,23 @@ your branch ──PR──▶ staging ──(Vercel preview at the fixed staging
 - **Release from a `temp/release-...` branch, never a PR whose head is `staging`.** The repo deletes a PR's
   branch after merge, so merging `staging` into `main` deletes `staging` and moves its open PRs to `main`.
 
+## 6a. When something breaks (HARDEN, 24 Dec 2026)
+
+**One part of a page crashes.** `src/components/SectionBoundary.jsx` keeps the crash inside that part
+(a tab, a chat, one message, a dashboard card, a pop-up) and saves it to `error_logs` with code
+`section_boundary` and the part's name. Only a crash outside every boundary shows the full crash screen
+(`src/main.jsx`). Wrap new parts the same way. A plain `renderX()` function needs `<Deferred>`.
+
+**A bad website release.** Quickest: Vercel > Deployments > Instant Rollback (on the free Hobby plan it
+goes back ONE release only). Older: revert the release PR on GitHub and merge the revert.
+
+**A bad server function.** No rollback button. Deploy the previous commit again.
+
+**Bad or deleted data.** Supabase (Pro plan) keeps one backup a day for 7 days: Database > Backups.
+Restoring replaces the whole database, takes the site down while it runs, and loses everything since that
+backup. To get a few rows back, restore into a NEW project and copy them across. Uploaded photos and
+documents (Storage) are NOT in these backups.
+
 ## 7. Where the important logic lives
 
 | Question | Look here |

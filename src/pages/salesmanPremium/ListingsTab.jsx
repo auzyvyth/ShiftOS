@@ -21,6 +21,7 @@ import { ListingFormModal, tp } from "./shared";
 import { AI_FEATURES_ENABLED } from "../../utils/aiFeatureFlag";
 // OFFERS-1: the seller's offer for a new-car model card (rebate + gifts), edited in a sheet that loads when it opens.
 import { useMyOffers } from "../../hooks/useMyOffers";
+import SectionBoundary from "../../components/SectionBoundary";
 import { findOffer, offerSummary, isModelCard } from "../../utils/pageSite";
 const OfferSheet = React.lazy(() => import("../../components/offers/OfferSheet"));
 
@@ -634,7 +635,9 @@ export default function ListingsTab({
  )}
  {postCar && (
  <React.Suspense fallback={null}>
+ <SectionBoundary name="post-sheet" silent onError={() => { setPostCar(null); toast.error(t("sectionError.text")); }}>
  <SellerPostSheet car={postCar} seller={profile} access={socialAccess} onClose={() => setPostCar(null)} />
+ </SectionBoundary>
  </React.Suspense>
  )}
  {offerCar && (

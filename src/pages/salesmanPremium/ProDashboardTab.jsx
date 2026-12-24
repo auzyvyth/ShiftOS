@@ -14,6 +14,7 @@ import ProWeekList from '../../components/pro/dashboard/ProWeekList';
 import ProPlatformBars from '../../components/pro/dashboard/ProPlatformBars';
 import ProLiveCard from '../../components/pro/dashboard/ProLiveCard';
 import { W } from '../../components/pro/dashboard/proTheme';
+import SectionBoundary from '../../components/SectionBoundary';
 
 const STACK = 5;
 
@@ -61,15 +62,15 @@ export default function ProDashboardTab({
         .pro-card { transition: transform 260ms ease, top 260ms ease, opacity 260ms ease; }
         @media (prefers-reduced-motion: reduce) { .pro-card { transition: none; } }
       `}</style>
-      <ProVisitsChart rows={rows} week={week} ready={ready && (rows !== null || trafficReady)} style={{ gridArea: 'chart' }} />
+      <SectionBoundary name="pro-visits" style={{ gridArea: 'chart' }}><ProVisitsChart rows={rows} week={week} ready={ready && (rows !== null || trafficReady)} style={{ gridArea: 'chart' }} /></SectionBoundary>
       <section style={{ gridArea: 'side', minWidth: 0, borderRadius: W.radius, background: W.side, color: W.text, padding: 18 }}>
-        <ProCarStack cars={ranked} onShare={onShare} onAnalytics={() => switchTab('analytics')} onAdd={addCar} />
-        <ProWeekList leads={leads} customers={customers} nudges={dueNudges} packages={servicePackages} loanChecks={loanChecks}
+        <SectionBoundary name="pro-cars"><ProCarStack cars={ranked} onShare={onShare} onAnalytics={() => switchTab('analytics')} onAdd={addCar} /></SectionBoundary>
+        <SectionBoundary name="pro-week"><ProWeekList leads={leads} customers={customers} nudges={dueNudges} packages={servicePackages} loanChecks={loanChecks}
           appointments={appointments} repName={profile?.full_name} ready={leadsReady}
-          onContacted={handleThisWeekContacted} onAppointment={openAppointment} onSeeAll={() => switchTab('leads')} />
+          onContacted={handleThisWeekContacted} onAppointment={openAppointment} onSeeAll={() => switchTab('leads')} /></SectionBoundary>
       </section>
-      <ProPlatformBars rows={rows} fallback={Object.values(channelMap).flat()} ready={ready && (rows !== null || trafficReady)} style={{ gridArea: 'plat' }} />
-      <ProLiveCard slug={profile?.slug} images={images} style={{ gridArea: 'live' }} />
+      <SectionBoundary name="pro-platforms" style={{ gridArea: 'plat' }}><ProPlatformBars rows={rows} fallback={Object.values(channelMap).flat()} ready={ready && (rows !== null || trafficReady)} style={{ gridArea: 'plat' }} /></SectionBoundary>
+      <SectionBoundary name="pro-live" style={{ gridArea: 'live' }}><ProLiveCard slug={profile?.slug} images={images} style={{ gridArea: 'live' }} /></SectionBoundary>
     </div>
   );
 }
