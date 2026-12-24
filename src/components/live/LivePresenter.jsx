@@ -2379,13 +2379,14 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp.lp-cl .lc .lp-chip-edit { border: 1.5px solid var(--lp-a); cursor: text; }
         .lp.lp-cl .lc .lp-chip-edit span { color: var(--c-mute); font-size: 10px; }
         .lp.lp-cl .lc .lp-chip-edit input { color: var(--c-ink); background: transparent; border: none; outline: none; width: 100%; padding: 0; }
-        .lc-pick { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-width: 0; }
-        .lc-vars { display: flex; gap: 6px; min-width: 0; }
+        .lc-pick { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 8px; min-width: 0; }
+        .lc-vars { display: flex; flex-shrink: 0; gap: 6px; }
         .lp.lp-cl .lc .lc-vars .lc-chip { min-width: 36px; min-height: 24px; padding: 0 10px; font-size: 10.5px; color: var(--c-mute); }
         .lp.lp-cl .lc .lc-vars .lc-chip[aria-pressed="true"] { color: #fff; }
         .lc-pal { display: flex; align-items: center; gap: 7px; min-width: 0; margin-left: auto; }
         .lc-pal-lbl { min-width: 0; font-size: 10px; color: var(--c-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .lc-pal-lbl em { font-style: normal; color: var(--c-ink); }
+        .lc-pal-name { flex-basis: 100%; margin: 0; font-size: 10.5px; line-height: 1.3; color: var(--c-mute); text-align: right; }
+        .lc-pal-name em { font-style: normal; color: var(--c-ink); }
         .lc-dot { flex-shrink: 0; width: 15px; height: 15px; padding: 0; border-radius: 50%; border: 1px solid var(--c-ring); cursor: pointer; }
         .lc-dot[aria-checked="true"] { box-shadow: 0 0 0 2px var(--c-bg1), 0 0 0 3.5px var(--c-ink); }
 
@@ -2575,7 +2576,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
           {/* The comment line sits at the top: the bottom of the stream is under TikTok's comments. */}
           <p className="lc-cta"><b>{ctaLine(basic ? '' : ctaCustom, idx + 1, t.cta(idx + 1))}</b>{(basic || bioOn) && <span>{t.bioShort}</span>}</p>
 
-          <div className="lp-photo lc-photo">
+          <div className="lp-photo lc-photo keep-alpha">
             {images[imgIdx]
               ? <PhotoFit key={images[imgIdx]} src={images[imgIdx]} alt={carLabel(shown)} onError={imgFallback(images[imgIdx])} />
               : <div className="lc-nophoto">{t.noPhoto}</div>}
@@ -2616,11 +2617,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
               )}
               {palette.length > 0 && (
                 <div className="lc-pal" role="radiogroup" aria-label={t.carColourPick}>
-                  <span className="lc-pal-lbl">
-                    {pickedColour
-                      ? <>{pickedColour.colour}{colourPlus > 0 ? <em> {t.carColourPlus(fmt(colourPlus))}</em> : null}</>
-                      : t.carColourPick}
-                  </span>
+                  {!pickedColour && <span className="lc-pal-lbl">{t.carColourPick}</span>}
                   {palette.map((r) => {
                     const on = pickedColour?.colour === r.colour;
                     const x = colourExtra(r, colourExtras);
@@ -2632,6 +2629,11 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                     );
                   })}
                 </div>
+              )}
+              {/* A picked colour's name gets its own row: a long one (Honda's two-tone names) ran over
+                  the variant pills (owner, 2026-12-24). */}
+              {palette.length > 0 && pickedColour && (
+                <p className="lc-pal-name">{pickedColour.colour}{colourPlus > 0 ? <em> {t.carColourPlus(fmt(colourPlus))}</em> : null}</p>
               )}
             </div>
           )}
