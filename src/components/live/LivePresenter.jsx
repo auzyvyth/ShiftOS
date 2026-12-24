@@ -150,6 +150,10 @@ const DESK_W = STAGE_W * 2;
 // sharp on the zoomed desktop stage; the phone box is smaller.
 const PHOTO_W = 960;
 const photoUrl = (u) => cdnImg(u, PHOTO_W, 75);
+// A .png / .webp (a cut-out, or a stock photo) is drawn from its original file: the resizer's copy
+// came back with a white background behind the car on staging (owner, 2026-12-24). `?a=1` is the
+// same CORS copy seeThrough.js reads, so the browser downloads it once.
+const cutoutUrl = (u) => u + (u.includes('?') ? '&' : '?') + 'a=1';
 // The preloaded Image objects are KEPT (not just fired and forgotten): a
 // live image is what lets the browser reuse the download for the <img> with
 // the same URL, whatever cache headers the resizer sends. Capped so a long
@@ -165,7 +169,8 @@ const preload = (u) => {
   if (!u || preloaded.has(u) || typeof Image === 'undefined') return;
   const im = new Image();
   im.decoding = 'async';
-  im.src = photoUrl(u);
+  if (isSeeThroughPhoto(u)) im.crossOrigin = 'anonymous';
+  im.src = isSeeThroughPhoto(u) ? cutoutUrl(u) : photoUrl(u);
   preloaded.set(u, im);
   if (preloaded.size > PRELOAD_MAX) preloaded.delete(preloaded.keys().next().value);
 };
@@ -198,7 +203,9 @@ function PhotoFit({ src, alt, onError }) {
     (async () => {
       let r = false;
       const b = await seeThroughBox(src).catch(() => null);
-      if (b) r = { box: b, url: photoUrl(src) };
+      // A cut-out is drawn from its ORIGINAL file (the same copy seeThroughBox just read), not the
+      // resizer's copy: on staging the resized copy came back with a white background behind the car.
+      if (b) r = { box: b, url: cutoutUrl(src) };
       else {
         const k = await whiteKeyCutout(src).catch(() => null);
         if (k) r = { box: k.box, canvas: k.canvas };
@@ -209,7 +216,7 @@ function PhotoFit({ src, alt, onError }) {
   }, [src]);
   if (!fit) {
     const hold = fit === null && !late;
-    return <img key={src} src={photoUrl(src)} alt={alt} decoding="async" onError={onError} style={hold ? { visibility: 'hidden' } : undefined} />;
+    return <img key={src} src={isSeeThroughPhoto(src) ? cutoutUrl(src) : photoUrl(src)} alt={alt} crossOrigin={isSeeThroughPhoto(src) ? 'anonymous' : undefined} decoding="async" onError={onError} style={hold ? { visibility: 'hidden' } : undefined} />;
   }
   const { box, url, canvas } = fit;
   const place = { width: `${(100 / box.w).toFixed(3)}%`, height: `${(100 / box.h).toFixed(3)}%`, left: `${(-box.x / box.w * 100).toFixed(3)}%`, top: `${(-box.y / box.h * 100).toFixed(3)}%` };
@@ -217,7 +224,7 @@ function PhotoFit({ src, alt, onError }) {
     <span className="lp-fit" style={carVars(box)}>
       {canvas
         ? <KeyedPhoto from={canvas} alt={alt} style={place} />
-        : <img key={url} src={url} alt={alt} decoding="async" onError={onError} style={place} />}
+        : <img key={url} src={url} alt={alt} crossOrigin="anonymous" decoding="async" onError={onError} style={place} />}
     </span>
   );
 }
