@@ -39,7 +39,8 @@ everything from the platform console (`/platform`).
             Outside services: Resend (email), Telegram (alerts), web push, Anthropic (AI),
             Upstash Redis (rate limits), Cloudflare Turnstile (bot check at sign-in),
             Sentry (error reports), data.gov.my (JPJ registrations), Zernio (Drevo's own
-            social posts), Google (sign-in, Drive photo import), API Ninjas (car specs).
+            social posts), Google (sign-in, Drive photo import), API Ninjas (car specs),
+            Cloudflare R2 (sellers' car video files, CAR-VIDEO; see docs/CAR_VIDEO.md).
 ```
 
 The full drawing, with the lead-to-sale flow, notifications and every scheduled job, is
@@ -112,6 +113,8 @@ connect their own social accounts before the Pro plan exists; SELLER-SOCIAL and 
 own Zernio profile; when empty, every profile with no externalId counts as Drevo's own), `ZERNIO_WEBHOOK_SECRET` (the signing
 secret of the Zernio webhook endpoint for `zernio-webhook`, which is deployed with `--no-verify-jwt` because Zernio sends no login). Pro goes on sale by flipping
 `PLAN_CONFIG.salesman_full.proOpen` to true, only after `zernio-seller`, migrations `20261228a`/`20261228b` and the webhook are live.
+Car videos (CAR-VIDEO, `car-video-upload` and `zernio-seller`): `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
+`R2_BUCKET`, `CAR_VIDEO_PUBLIC_BASE` (the bucket's public https address, no slash at the end). Setup steps: `docs/CAR_VIDEO.md`.
 Pro's price and included accounts are `proPrice` / `proAccountsIncluded` in the same place; the console's "Log Pro payment" row reads both.
 
 **Supabase Vault (secrets the database itself uses to call edge functions):** `cron_edge_key`,

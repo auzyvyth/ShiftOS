@@ -69,7 +69,7 @@ import { useModelColours } from "../hooks/useModelColours";
 import { colourPhoto, withColourPhoto } from "../utils/modelColours";
 import { newModelPath } from "../utils/newCars";
 import { SITE_URL } from "../config/site";
-import { getEmbedUrl } from "../utils/videoEmbed";
+import CarWalkthroughVideo, { hasWalkthroughVideo } from "../components/carVideo/CarWalkthroughVideo";
 import { supabase, publicClient } from "../supabaseClient";
 import FinancingCalculator from "../components/FinancingCalculator";
 import AffordabilityCheck from "../components/AffordabilityCheck";
@@ -2994,14 +2994,12 @@ export default function CarDetailPage() {
           })()}
           {car.condition === 'new' && <NewCarListingInfo listingId={car.id} sellerName={salesmanProfile?.full_name} th={th} />}
           {/* Video */}
-          {car.video_url && getEmbedUrl(car.video_url) && (
+          {hasWalkthroughVideo(car.video_url) && (
             <div style={{ marginTop:32, paddingTop:28, borderTop:`1px solid ${th.border}` }}>
               <p style={{ fontSize:10, textTransform:'uppercase', letterSpacing:'0.18em', color: th.textMuted, fontWeight:700, marginBottom:14, display:'flex', alignItems:'center', gap:7 }}>
                 <PlayCircle size={13} style={{ color:'#dc2626' }} /> {t('cdp.watchWalkthrough')}
               </p>
-              <div style={{ position:'relative', paddingBottom:'56.25%', height:0, borderRadius:12, overflow:'hidden', border:'1px solid rgba(255,255,255,0.07)' }}>
-                <iframe src={getEmbedUrl(car.video_url)} style={{ position:'absolute', top:0, left:0, width:'100%', height:'100%' }} allowFullScreen title={`${car.year} ${car.brand} ${car.model} walkthrough`} />
-              </div>
+              <CarWalkthroughVideo url={car.video_url} border="1px solid rgba(255,255,255,0.07)" title={`${car.year} ${car.brand} ${car.model} walkthrough`} />
             </div>
           )}
 
@@ -3680,14 +3678,12 @@ export default function CarDetailPage() {
 
             {car.condition === 'new' && <NewCarListingInfo listingId={car.id} sellerName={salesmanProfile?.full_name} th={th} />}
             {/* VIDEO WALKTHROUGH */}
-            {car.video_url && getEmbedUrl(car.video_url) && (
+            {hasWalkthroughVideo(car.video_url) && (
               <div style={{ marginTop: 40, paddingTop: 32, borderTop: '1px solid rgba(255,255,255,0.05)' }}>
                 <p style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.18em', color: th.textMuted, fontWeight: 700, marginBottom: 16, display: 'flex', alignItems: 'center', gap: 7 }}>
                   <PlayCircle size={13} style={{ color: '#dc2626' }} /> {t('cdp.watchWalkthrough')}
                 </p>
-                <div style={{ position: 'relative', paddingBottom: '56.25%', height: 0, borderRadius: 12, overflow: 'hidden', border: `1px solid ${th.border}` }}>
-                  <iframe src={getEmbedUrl(car.video_url)} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} allowFullScreen title={`${car.year} ${car.brand} ${car.model} walkthrough`} />
-                </div>
+                <CarWalkthroughVideo url={car.video_url} border={`1px solid ${th.border}`} title={`${car.year} ${car.brand} ${car.model} walkthrough`} />
               </div>
             )}
 

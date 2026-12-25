@@ -8615,7 +8615,9 @@
       "post_not_found": "Siaran itu tidak dijumpai, atau sudah lebih 30 hari.",
       "not_published": "Siaran itu tidak aktif di Facebook, jadi tiada apa-apa untuk diturunkan.",
       "zernio_failed": "Perkhidmatan siaran menolak. Cuba sebentar lagi.",
-      "account_limit": "Pelan ini meliputi {{limit}} akaun media sosial. Putuskan satu akaun untuk menyambung akaun lain."
+      "account_limit": "Pelan ini meliputi {{limit}} akaun media sosial. Putuskan satu akaun untuk menyambung akaun lain.",
+      "video_missing": "Kereta ini tiada video yang dimuat naik untuk disiarkan.",
+      "video_failed": "Video tidak dapat dibaca dari simpanan. Tiada apa-apa yang disiarkan. Cuba sekali lagi dalam seminit."
     },
     "auto": {
       "title": "Siar automatik",
@@ -8850,5 +8852,34 @@
     "agree": "Saya setuju",
     "signOut": "Log keluar",
     "fail": "Tidak dapat disimpan. Sila cuba lagi."
+  },
+  "carVideo": {
+    "upload": "Muat naik video dari telefon",
+    "hint": "Pegang telefon secara menegak. Sehingga {{max}} saat disimpan. Video dikecilkan di telefon sebelum dimuat naik.",
+    "shrinking": "Sedang mengecilkan video",
+    "uploading": "Sedang memuat naik video",
+    "keepOpen": "Biarkan halaman ini terbuka sehingga selesai.",
+    "cancel": "Batal",
+    "replace": "Tukar video",
+    "remove": "Buang video",
+    "sizes": "{{before}} MB menjadi {{after}} MB.",
+    "trimmed": "Hanya {{max}} saat pertama disimpan.",
+    "previewOnly": "Simpanan video belum dibuka, jadi klip ini tidak disimpan. Ini pratonton sahaja.",
+    "err": {
+      "generic": "Video tidak dapat ditambah. Cuba sekali lagi.",
+      "unreadable": "Video ini tidak dapat dibuka. Cuba video lain.",
+      "too_short": "Video terlalu pendek. Perlu sekurang-kurangnya 3 saat.",
+      "too_big": "Video masih terlalu besar selepas dikecilkan. Cuba klip yang lebih pendek.",
+      "cannot_shrink": "Telefon ini tidak dapat mengecilkan video di sini. Cuba klip bawah {{max}} saat, atau gunakan Chrome.",
+      "network": "Muat naik terhenti. Semak sambungan internet dan cuba sekali lagi.",
+      "forbidden": "Akaun ini tidak boleh memuat naik video kereta.",
+      "bad_type": "Hanya video MP4 boleh dimuat naik."
+    }
+  },
+  "sellerSocialVideo": {
+    "asWhat": "Siar",
+    "photos": "Gambar",
+    "video": "Video",
+    "videoNote": "Video disiarkan seperti asal, tanpa reka bentuk atau tanda air Drevo. Di Instagram, ia menjadi Reel."
   }
 }

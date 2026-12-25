@@ -57,7 +57,7 @@ tables are drawn in `docs/ARCHITECTURE.md`. Start at `docs/HANDOVER.md` if you a
 
 | Table | Status | What it is for |
 |---|---|---|
-| `car_listings` | Active | Every car (used, recon and new-car model cards). Has no public read policy: buyers read through the view `public_car_listings`. |
+| `car_listings` | Active | Every car (used, recon and new-car model cards). Has no public read policy: buyers read through the view `public_car_listings`. `video_url` holds either a YouTube / TikTok / Instagram link or, since CAR-VIDEO (25 Dec 2026), the link to the seller's own clip in Cloudflare R2 (`docs/CAR_VIDEO.md`). |
 | `stock_units` | Active | A dealer's cost side of a car (buy price, recon). The only place cost lives. |
 | `car_costs` | Active | Individual cost lines per stock unit (repairs, fees), with payee and due/paid dates. |
 | `vendors` | Idle | A dealer's suppliers, picked on cost lines. |

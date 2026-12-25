@@ -39,7 +39,7 @@ import { connectScopes } from "../_shared/commentDm.js";
 //                                   sign in again to add comment, message or statistics permission
 //   disconnect {platform}           disconnects that account (Zernio stops billing it)
 //   tiktok_options                  the seller's TikTok privacy choices + can it post now
-//   publish {listing_id, items[], lang}  post one of the seller's own live cars, now; a Facebook /
+//   publish {listing_id, items[], lang, media?}  post one of the seller's own live cars, now; a Facebook /
 //                                   Instagram item may carry formats ["feed","story"] (publish.ts)
 //   recent                          this seller's posts of the last 30 days (max 20)
 //   check {post_id}                 per-network status + link of one of their posts
@@ -196,14 +196,15 @@ serve(async (req) => {
     if (action === "publish") {
       const items = Array.isArray(body.items) ? body.items : [];
       const { data: car } = await admin.from("car_listings")
-        .select("id, slug, status, dealer_id, images, year, brand, model, selling_price, hide_price")
+        .select("id, slug, status, dealer_id, images, video_url, year, brand, model, selling_price, hide_price")
         .eq("id", String(body.listing_id || "")).maybeSingle();
       // Design: the one picked in the sheet, else the seller's saved one (POST-DESIGN). select("*")
       // so this still works before migration 20261229a adds the two columns.
       const { data: saved } = await admin.from("seller_autopost_settings").select("*").eq("seller_id", user.id).maybeSingle();
       const pick = body.design && typeof body.design === "object" ? body.design : {};
       const design = { feed: String(pick.feed || saved?.feed_design || "asal"), story: String(pick.story || saved?.story_design || "asal") };
-      const res = await sendCarPost(ctx, user.id, car, items, "manual", design);
+      // CAR-VIDEO: media "video" posts the car's uploaded clip instead of the photos (publish.ts).
+      const res = await sendCarPost(ctx, user.id, car, items, "manual", design, body.media === "video" ? "video" : "photo");
       if (res.status === 200) {
         // COMMENT-DM: never changes the post's answer (comments.ts swallows its own errors).
         await addCommentDm(admin, {

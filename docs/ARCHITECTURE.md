@@ -56,6 +56,7 @@ flowchart TB
     AI[Anthropic AI]
     GOV[data.gov.my<br/>JPJ registrations]
     ZN[Zernio<br/>Drevo's own Facebook Page + TikTok + Threads]
+    R2[Cloudflare R2<br/>car video files CAR-VIDEO]
   end
 
   B --> MK & MP & SF & AH
@@ -79,6 +80,9 @@ flowchart TB
   EF -->|zernio-seller pilot sellers SELLER-SOCIAL: own accounts, own profile; read + reply OMNICHAT| ZN
   ZN -->|zernio-webhook signed: account.disconnected, comments and DMs SOCIAL-INBOX| EF
   CRON -->|weekly| GOV
+  EF -->|car-video-upload signs a 10 min upload link| SPA
+  SPA -->|phone uploads the shrunk MP4 straight| R2
+  ZN -->|fetches the clip for a video post| R2
 ```
 
 **Who actually uses each part** (accounts signed in during the last 30 days, 2026-10-16;

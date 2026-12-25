@@ -8634,7 +8634,9 @@
       "post_not_found": "That post was not found, or it is older than 30 days.",
       "not_published": "That post is not live on Facebook, so there is nothing to take down.",
       "zernio_failed": "The posting service said no. Try again in a moment.",
-      "account_limit": "Your plan covers {{limit}} social accounts. Disconnect one to connect another."
+      "account_limit": "Your plan covers {{limit}} social accounts. Disconnect one to connect another.",
+      "video_missing": "This car has no uploaded video to post.",
+      "video_failed": "The video could not be read from storage. Nothing was posted. Try again in a minute."
     },
     "auto": {
       "title": "Post by itself",
@@ -8869,5 +8871,34 @@
     "agree": "I agree",
     "signOut": "Log out",
     "fail": "Not saved. Please try again."
+  },
+  "carVideo": {
+    "upload": "Upload a video from your phone",
+    "hint": "Hold the phone upright. Up to {{max}} seconds is kept. It is shrunk on your phone before it uploads.",
+    "shrinking": "Making the video smaller",
+    "uploading": "Uploading the video",
+    "keepOpen": "Keep this page open until it finishes.",
+    "cancel": "Cancel",
+    "replace": "Change video",
+    "remove": "Remove video",
+    "sizes": "{{before}} MB became {{after}} MB.",
+    "trimmed": "Only the first {{max}} seconds were kept.",
+    "previewOnly": "Video saving is not switched on yet, so this clip was not saved. This is a preview only.",
+    "err": {
+      "generic": "The video could not be added. Try again.",
+      "unreadable": "This video could not be opened. Try another one.",
+      "too_short": "The video is too short. It needs at least 3 seconds.",
+      "too_big": "The video is still too big after shrinking. Try a shorter clip.",
+      "cannot_shrink": "This phone cannot shrink videos here. Try a clip under {{max}} seconds, or use Chrome.",
+      "network": "The upload stopped. Check your connection and try again.",
+      "forbidden": "This account cannot upload car videos.",
+      "bad_type": "Only MP4 videos can be uploaded."
+    }
+  },
+  "sellerSocialVideo": {
+    "asWhat": "Post",
+    "photos": "Photos",
+    "video": "Video",
+    "videoNote": "Your video goes out as it is, with no Drevo design or watermark. On Instagram it becomes a Reel."
   }
 }

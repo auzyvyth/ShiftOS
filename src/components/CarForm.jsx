@@ -4,6 +4,8 @@
  * Writes car_listings (+ stock_units for a dealer's cost); logs unknown models to unmatched_car_catalogue;
  * reads dealer_products for included services. DB functions: my_chassis_in_use,
  * count_other_dealer_vin_plate (duplicate checks). Server: /api/car-specs.
+ * Car video (CAR-VIDEO): carVideo/CarVideoUpload -> edge function car-video-upload -> Cloudflare R2;
+ * only the address is saved, in car_listings.video_url.
  * A listing cap is enforced by DB triggers (enforce_listing_cap*), not here.
  * Map: docs/HANDOVER.md, tables: docs/DATABASE_MAP.md.
  */
@@ -50,6 +52,9 @@ import { CSS } from "@dnd-kit/utilities";
 import DamageMap from "./DamageMap";
 import { getCategoryCfg } from "../utils/serviceCategories";
 import { getEmbedUrl } from "../utils/videoEmbed";
+import CarVideoUpload from "./carVideo/CarVideoUpload";
+import SectionBoundary from "./SectionBoundary";
+import { isDirectVideoUrl } from "../../supabase/functions/_shared/carVideo.js";
 import { useProfile, getDealerIdFromProfile } from "../hooks/useProfile";
 import { lookupFullSpec } from "../utils/carSpecs";
 import { apiUrl } from "../utils/apiUrl";
@@ -3814,14 +3819,20 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
               {t("carForm.walkthroughVideo")}{" "}
               <span className="text-gray-400">{t("carForm.optionalTag")}</span>
             </label>
-            <input
-              type="url"
-              placeholder={t("carForm.pasteYoutubeTiktokOrInstagram")}
-              value={form.video_url || ""}
-              onChange={(e) => set("video_url", e.target.value)}
-              className={inputCls}
-            />
-            {form.video_url && <VideoPreview url={form.video_url} />}
+            {/* CAR-VIDEO: an uploaded clip (R2) or a pasted YouTube / TikTok / Instagram link, one field. */}
+            {!isDirectVideoUrl(form.video_url) && (
+              <input
+                type="url"
+                placeholder={t("carForm.pasteYoutubeTiktokOrInstagram")}
+                value={form.video_url || ""}
+                onChange={(e) => set("video_url", e.target.value)}
+                className={inputCls}
+              />
+            )}
+            {form.video_url && !isDirectVideoUrl(form.video_url) && <VideoPreview url={form.video_url} />}
+            <SectionBoundary name="car-video-upload" silent>
+              <CarVideoUpload value={form.video_url || ""} onChange={(url) => set("video_url", url)} />
+            </SectionBoundary>
           </div>
         </div>
       );
