@@ -11,9 +11,6 @@ the chat notes and not checked against code.
 ## 26 Dec 2026
 
 - Find me requests now alert the owner (FINDME-OPS, owner: "set an alert for find me request in the console"). Every new request raises one push and one Telegram message (car, state, timing, budget; nothing about the buyer), and console Home lists the open ones. Migration `20270108a` applied about 12:25 AM on the owner's yes, nobody live; the alert is on for drevo.my and staging. The console list is on staging until the next release.
-
-## 26 Dec 2026
-
 - `zernio-seller` deployed, about 12:10 AM, nobody live (owner: "Yes, after midnight"). Pinned to staging commit `7d74fc52`: Facebook / Instagram seen ticks (`inbox_read`), clear comment-DM errors (SEND-FAIL) and the safer 15-minute run (HARDEN). It does NOT carry the later car video changes. Previous live version was commit `28ab5189`; roll back by deploying that import again. It built cleanly; no real seller call checked yet. Migrations `20270106a` and `20270107a` NOT applied: the database tool asked for an approval that got no answer.
 
 ## 25 Dec 2026
