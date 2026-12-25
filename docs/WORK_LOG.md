@@ -8,6 +8,10 @@ Newest day first. Times are Malaysia time (MYT). "staging" means merged to the s
 released to drevo.my through a PR into `main`. A line marked *(not in git)* was work outside the repo, taken from
 the chat notes and not checked against code.
 
+## 26 Dec 2026
+
+- Find me requests now alert the owner (FINDME-OPS, owner: "set an alert for find me request in the console"). Every new request raises one push and one Telegram message (car, state, timing, budget; nothing about the buyer), and console Home lists the open ones. On staging; migration `20270108a` waits for the owner's yes, so no alert fires yet.
+
 ## 25 Dec 2026
 
 - Car videos for sellers (CAR-VIDEO, owner: "some users want to post videos of their cars", "let's build it"). The sell form takes one clip, the phone shrinks it (first 60 s, about 720p) and uploads it straight to Cloudflare R2 with a 10-minute signed link from the new edge function `car-video-upload`; the car's existing `video_url` keeps the link, so no migration. The car page plays it; old YouTube / TikTok / Instagram links still work. The seller post sheet can post the clip instead of the photos (`zernio-seller` `media: "video"`; Instagram makes it a Reel). Until the bucket and secrets exist the form only previews the shrunk clip and saves nothing. `car-video-upload` and `zernio-seller` NOT deployed. Setup and limits: `docs/CAR_VIDEO.md`. Checked by a signing test against AWS's published example, lint and a build, not on a phone or with a real post. (into staging)

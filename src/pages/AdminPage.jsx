@@ -29,6 +29,8 @@ import ActivityLogTab from "../components/platform/ActivityLogTab";
 import SessionsTab from "../components/platform/SessionsTab";
 import PostureTab from "../components/platform/PostureTab";
 import AlertsTab from "../components/platform/AlertsTab";
+import FindMeRequestsCard from "../components/platform/FindMeRequestsCard";
+import SectionBoundary from "../components/SectionBoundary";
 import AssistantTab from "../components/platform/AssistantTab";
 import HoneypotPanel from "../components/platform/HoneypotPanel";
 import ReportsTab from "../components/platform/ReportsTab";
@@ -1480,6 +1482,7 @@ export default function AdminPage() {
                 client={supabase}
                 userId={meId}
               />
+              <SectionBoundary name="console-find-me" silent><FindMeRequestsCard /></SectionBoundary>
               <HomeTab />
             </>
           ) : activeTab === "review" ? (
