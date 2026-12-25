@@ -1733,7 +1733,7 @@ opens (HasOpenSheet). Migration `20261223a_find_me_one_request.sql` (APPLIED 21 
 else ask / unblock steps / iPhone Home Screen steps / open in Chrome-Safari, else a WhatsApp number (`p_alert_whatsapp` ->
 `find_me_posts.alert_whatsapp`, '601…'). The number reaches only the buyer and sellers with a chat on the post
 (`get_find_me_post`, `chat_thread_pin`), never the board. Same column for a future Drevo WhatsApp alert sender.
-Number rules in `src/utils/findMeWhatsapp.js` = SQL `_find_me_wa_norm`. Migration `20270107a_find_me_alerts_gate.sql` (QUEUED).
+Number rules in `src/utils/findMeWhatsapp.js` = SQL `_find_me_wa_norm`. Migration `20270107a_find_me_alerts_gate.sql` APPLIED 2026-12-26 ~00:30 MYT (owner: "Try again now"; nobody live).
 **FINDME-7 (2026-12-21) alert every seller (for now):** owner: "just ping everyone" until the flow is proven.
 Every new request alerts every active approved seller (`_find_me_seller_active`), same state first, cap 300; the
 "Buyers looking for your cars" card lists every open request, their stock's matches first. `_find_me_seller_matches`

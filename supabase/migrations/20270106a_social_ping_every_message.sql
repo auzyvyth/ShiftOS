@@ -1,5 +1,5 @@
 -- SEEN-TICKS (2026-12-25, owner: "make sure every notification comes in and actually pops up").
--- QUEUED: not applied. Apply only on the owner's yes, 00:00-09:00 MYT, nobody live.
+-- APPLIED 2026-12-26 ~00:30 MYT on the owner's yes, nobody live.
 --
 -- Before: a Facebook / Instagram buyer writing again pinged the seller only if the seller had
 -- answered since, or after 12 quiet hours (social_lead_followup), and a buying-word message within

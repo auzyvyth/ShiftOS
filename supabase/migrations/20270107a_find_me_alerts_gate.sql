@@ -1,6 +1,6 @@
 -- FINDME-ALERTS (2026-12-25, owner: a buyer who cannot be notified when a seller texts them must not
 -- post a request card, "it would just be a waste of space").
--- QUEUED: not applied. Apply only on the owner's yes, 00:00-09:00 MYT, nobody live.
+-- APPLIED 2026-12-26 ~00:30 MYT on the owner's yes, nobody live.
 --
 -- The front end (src/components/findme/BuyerAlertsGate.jsx, opened from FindMeWizard submit) now asks
 -- for notifications before posting. A buyer who cannot turn them on (iPhone outside the Home Screen
