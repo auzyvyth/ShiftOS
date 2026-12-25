@@ -1728,6 +1728,12 @@ outline. New cars always use the catalogue photo. Code: `src/utils/findMePhoto.j
 index `find_me_posts_one_open_per_buyer` is the hard guard. "Delete" is close (`close_find_me_post`): a real delete
 would also delete the sellers' chats (ON DELETE CASCADE). FindMePage.jsx asks to close the open one before the form
 opens (HasOpenSheet). Migration `20261223a_find_me_one_request.sql` (APPLIED 21 Dec, 12:05 AM MYT).
+**FINDME-ALERTS (2026-12-25) no request without a way to reach the buyer:** owner's rule. FindMeWizard "Hantar" opens
+`src/components/findme/BuyerAlertsGate.jsx` BEFORE `create_find_me_post`: on only when this account has a push device here,
+else ask / unblock steps / iPhone Home Screen steps / open in Chrome-Safari, else a WhatsApp number (`p_alert_whatsapp` ->
+`find_me_posts.alert_whatsapp`, '601…'). The number reaches only the buyer and sellers with a chat on the post
+(`get_find_me_post`, `chat_thread_pin`), never the board. Same column for a future Drevo WhatsApp alert sender.
+Number rules in `src/utils/findMeWhatsapp.js` = SQL `_find_me_wa_norm`. Migration `20270107a_find_me_alerts_gate.sql` (QUEUED).
 **FINDME-7 (2026-12-21) alert every seller (for now):** owner: "just ping everyone" until the flow is proven.
 Every new request alerts every active approved seller (`_find_me_seller_active`), same state first, cap 300; the
 "Buyers looking for your cars" card lists every open request, their stock's matches first. `_find_me_seller_matches`

@@ -10,6 +10,7 @@ import {
 } from '../../utils/findMe';
 import { Avatar, Thumb, photoFor, useModelPhotos } from './shared';
 import { FIND_ME_PHOTO_BUCKET, findMePhotoUrl, photoToDataUrl, uploadFindMePhoto } from '../../utils/findMePhoto';
+import { waDisplay, waLink } from '../../utils/findMeWhatsapp';
 
 // /find-me/:id (FINDME-4). One page, two readers:
 //   - the buyer who posted it: progress line, a push prompt, then the sellers who answered
@@ -17,6 +18,9 @@ import { FIND_ME_PHOTO_BUCKET, findMePhotoUrl, photoToDataUrl, uploadFindMePhoto
 //   - a seller (they land here from the alert bell/push, trg_find_me_alert_sellers):
 //     the buyer's answers as a spec sheet and a pinned "Saya ada kereta ini"
 //     -> onHaveIt (FindMePage.jsx) -> find_me_reply -> ChatSheet.
+// FINDME-ALERTS (2026-12-25): a buyer who could not turn on notifications posted with a WhatsApp
+// number (post.alert_whatsapp, migration 20270107a). get_find_me_post returns it only to the buyer
+// and to a seller who has answered; both see it here (WaLine).
 
 function Replies({ postId }) {
   const { t } = useTranslation();
@@ -97,6 +101,25 @@ function OwnPhoto({ post, onReload }) {
   );
 }
 
+// The WhatsApp line. Buyer: which number sellers can reach them on. Seller who answered: a button.
+function WaLine({ post, mine }) {
+  const { t } = useTranslation();
+  if (!post.alert_whatsapp) return null;
+  const href = waLink(post.alert_whatsapp, t('fm.alerts.waHello', { car: postName(post) }));
+  return (
+    <div style={{ marginTop: 14, padding: '12px 14px', border: '1px solid #e5e7eb', borderRadius: 12 }}>
+      <p style={{ margin: 0, fontSize: 14, color: '#4b5563', lineHeight: 1.5 }}>
+        {mine ? t('fm.alerts.waBuyerLine', { num: waDisplay(post.alert_whatsapp) }) : t('fm.alerts.waSellerLine')}
+      </p>
+      {!mine && href && (
+        <a href={href} target="_blank" rel="noopener noreferrer" className="fm-btn" style={{ width: '100%', marginTop: 10, textDecoration: 'none' }}>
+          {t('fm.alerts.waSellerBtn', { num: waDisplay(post.alert_whatsapp) })}
+        </a>
+      )}
+    </div>
+  );
+}
+
 // opensAt (LITE-TASTE, migration 20261226a): for a Lite salesman, when this new request opens to them (Premium answers
 // first). null = they can answer now. The button still opens FindMePage's sheet, which explains and offers Premium.
 export default function FindMeRequest({ post, loadErr, viewer, opensAt = null, onHaveIt, onClosePost, onReload }) {
@@ -165,6 +188,7 @@ export default function FindMeRequest({ post, loadErr, viewer, opensAt = null, o
         {!open && <p style={{ margin: '12px 0 0', fontSize: 14, fontWeight: 700, color: '#4b5563' }}>{t(`fm.status.${post.status}`, { defaultValue: post.status })}</p>}
       </div>
 
+      {open && <WaLine post={post} mine={mine} />}
       {mine && open && <div style={{ marginTop: 14 }}><PushPromptStrip t={PANEL_THEME} audience="buyer" boxed /></div>}
       {mine && open && post.pay_method === 'loan' && NEW_CAR_BRANDS.includes(post.brand) && (
         <Link to={`/kalkulator-loan/${slugPart(post.brand)}`} className="fm-btn" style={{ width: '100%', marginTop: 12 }}>{t('fm.loanCalc', { brand: post.brand })}</Link>
