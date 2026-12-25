@@ -8731,6 +8731,7 @@
       "window_closed": "Tempoh untuk membalas sudah tamat.",
       "slow_down": "Terlalu banyak mesej. Cuba lagi sebentar lagi.",
       "private_used": "DM untuk komen ini sudah dihantar, mungkin oleh balasan automatik. Balasan seterusnya boleh dibuat selepas pembeli membalas.",
+      "not_follower": "{{net}} hanya membenarkan DM kepada pengomen yang mengikuti akaun anda. Balas di bawah komen dalam {{net}}.",
       "unknown_result": "Tidak pasti sama ada mesej sampai. Semak di {{net}} sebelum menghantar semula.",
       "in_flight": "Mesej sedang dihantar. Tunggu sebentar.",
       "billing_needed": "Mesej tidak dapat dihantar buat masa ini. Sila hubungi Drevo.",

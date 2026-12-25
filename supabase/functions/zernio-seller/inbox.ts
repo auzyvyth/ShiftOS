@@ -22,7 +22,7 @@
 // contacted time (migrations 20261231a, 20270101a).
 // Sending rules (24 hours / 7 days / one DM per comment): _shared/inboxReply.js.
 import { zernio } from "../_shared/zernio.ts";
-import { shapeMessages, replyWindow, sendFields, tooManySends, canDmComment, cleanReply, sendError, readMedia } from "../_shared/inboxReply.js";
+import { shapeMessages, replyWindow, sendFields, tooManySends, canDmComment, cleanReply, sendError, sendErrorLog, readMedia } from "../_shared/inboxReply.js";
 import type { Acc } from "./publish.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -124,9 +124,10 @@ export async function inboxSend(admin: any, userId: string, accounts: () => Prom
     return fail("unknown_result", 502); // timed out: it may have gone
   }
   if (!r.ok) {
-    console.error("social inbox send failed", way, r.status); // never the text or a name
+    console.error("social inbox send failed", way, r.status, sendErrorLog(r.data)); // codes only, never the text or a name
     const word = sendError(r.status, r.data);
-    if (word === "private_used") await admin.from("social_leads").update({ private_replied_at: new Date().toISOString() }).eq("id", row.id).eq("seller_id", userId);
+    // Spent either way (Meta counts a refused non-follower reply too): the box closes.
+    if (way === "private" && (word === "private_used" || word === "not_follower")) await admin.from("social_leads").update({ private_replied_at: new Date().toISOString() }).eq("id", row.id).eq("seller_id", userId);
     return fail(word, word === "unknown_result" ? 502 : 409);
   }
   if (way === "private") await admin.from("social_leads").update({ private_replied_at: new Date().toISOString() }).eq("id", row.id).eq("seller_id", userId);

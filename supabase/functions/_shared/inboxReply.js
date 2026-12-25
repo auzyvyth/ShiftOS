@@ -128,13 +128,29 @@ export function cleanReply(text) {
   return { text: t };
 }
 
-/** Zernio's answer to a send -> the word the app shows. 2xx is handled by the caller. */
+/** Zernio's answer to a send -> the word the app shows. 2xx is handled by the caller.
+ *  Zernio puts the private-reply flags under `details` and Meta's own error under `platformError`
+ *  (docs: Send private reply, v1). Reading only the top level turned every spent DM into the
+ *  generic "not sent" (bug found 25 Dec 2026). */
+export const IG_NOT_FOLLOWER = 1545133;
 export function sendError(status, data) {
-  if (data?.privateReplyConsumed) return 'private_used';
-  if (data?.privateReplyOutcome === 'unknown' || status >= 500) return 'unknown_result';
+  const d = data?.details || {};
+  const pe = data?.platformError || d.platformError || {};
+  const sub = Number(pe.error_subcode || 0);
+  if (data?.privateReplyConsumed || d.privateReplyConsumed || sub === 2534023) return 'private_used';
+  if (sub === IG_NOT_FOLLOWER) return 'not_follower';
+  if (sub === 2534024) return 'window_closed';
+  if (data?.privateReplyOutcome === 'unknown' || d.privateReplyOutcome === 'unknown' || status >= 500) return 'unknown_result';
   if (status === 429) return 'slow_down';
   if (status === 409) return 'in_flight';
   if (status === 402) return 'billing_needed';
-  if (status === 403) return 'meta_refused';
+  if (status === 403 || sub === 2534025 || sub === 2534066 || sub === 2534014) return 'meta_refused';
   return 'send_failed';
+}
+
+/** Codes only, never the text, for the function log. */
+export function sendErrorLog(data) {
+  const d = data?.details || {};
+  const pe = data?.platformError || d.platformError || {};
+  return [data?.code, pe.code, pe.error_subcode, d.privateReplyConsumed && 'consumed'].filter(Boolean).join(' ');
 }

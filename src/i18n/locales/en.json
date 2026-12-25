@@ -8750,6 +8750,7 @@
       "window_closed": "The time to reply has ended.",
       "slow_down": "Too many messages. Try again in a while.",
       "private_used": "This comment's DM was already sent, possibly by your automatic reply. You can write again once the buyer replies.",
+      "not_follower": "{{net}} only lets you DM a commenter who follows your account. Reply under the comment in {{net}} instead.",
       "unknown_result": "Not sure if the message arrived. Check {{net}} before sending it again.",
       "in_flight": "The message is being sent. Wait a moment.",
       "billing_needed": "Messages can't be sent right now. Please contact Drevo.",

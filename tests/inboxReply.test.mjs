@@ -1,7 +1,7 @@
 // OMNICHAT: when a seller may answer a Facebook / Instagram buyer from Drevo, and what is shown.
 // Run: npm run test:omnichat
 import assert from 'node:assert';
-import { shapeMessages, replyWindow, sendFields, tooManySends, canDmComment, cleanReply, sendError, readMedia, mediaType, MEDIA_MAX, HOUR, MAX_BYTES, SENDS_PER_HOUR } from '../supabase/functions/_shared/inboxReply.js';
+import { shapeMessages, replyWindow, sendFields, tooManySends, canDmComment, cleanReply, sendError, sendErrorLog, readMedia, mediaType, MEDIA_MAX, HOUR, MAX_BYTES, SENDS_PER_HOUR } from '../supabase/functions/_shared/inboxReply.js';
 
 let n = 0;
 const test = (name, fn) => { fn(); n++; };
@@ -64,6 +64,13 @@ test('an unclear send is never called a failure', () => {
   assert.equal(sendError(400, { privateReplyConsumed: true }), 'private_used');
   assert.equal(sendError(429, {}), 'slow_down');
   assert.equal(sendError(400, {}), 'send_failed');
+  // Zernio nests the flags: details.privateReplyConsumed, platformError.error_subcode.
+  assert.equal(sendError(400, { error: 'x', details: { privateReplyConsumed: true } }), 'private_used');
+  assert.equal(sendError(400, { platformError: { code: 2, error_subcode: 1545133 } }), 'not_follower');
+  assert.equal(sendError(400, { platformError: { error_subcode: 2534024 } }), 'window_closed');
+  assert.equal(sendError(400, { platformError: { error_subcode: 2534025 } }), 'meta_refused');
+  assert.equal(sendError(502, { details: { privateReplyOutcome: 'unknown' } }), 'unknown_result');
+  assert.equal(sendErrorLog({ code: 'platform_api_error', details: { privateReplyConsumed: true } }), 'platform_api_error consumed');
 });
 
 test('only https photos and voice notes reach the app; other files stay a note', () => {
