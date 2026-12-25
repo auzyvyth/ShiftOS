@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp, Car } from 'lucide-react';
 import { postTitle, postBudget, postPlace } from '../../utils/findMe';
 import { carTitle, fmtRM } from './CarPickerSheet';
 import FindMeActive from '../findme/FindMeActive';
+import { waDisplay, waLink } from '../../utils/findMeWhatsapp';
 
 // CHAT-PIN: the card pinned at the top of a chat, on both sides.
 //
@@ -16,6 +17,8 @@ import FindMeActive from '../findme/FindMeActive';
 // pin.kind 'find_me': the buyer's answers, so the seller does not have to ask again.
 // pin.kind 'listing': the car the buyer asked about, with a link to it.
 // No pin (migration not applied, or the call failed): renders nothing.
+// FINDME-ALERTS (migration 20270107a): pin.alert_whatsapp = the buyer could not turn on notifications
+// and gave a WhatsApp number for sellers who answer. Seller: a WhatsApp link. Buyer: their number.
 //
 // Design (owner's rules): white card, red 1.5px border, no tint fill, radius 10.
 // On the dark seller panels the card keeps the panel colour with the same red border.
@@ -45,6 +48,7 @@ export default function PinnedRequestCard({ pin, t, collapsed = false, role, cen
     pin.condition && [tr('chatPin.condition'), pin.condition === 'new' ? tr('chatPin.new') : tr('chatPin.used')],
     [tr('chatPin.place'), postPlace(pin)],
     pin.note && [tr('chatPin.note'), pin.note],
+    pin.alert_whatsapp && role !== 'seller' && [tr('chatPin.whatsapp'), waDisplay(pin.alert_whatsapp)],
   ].filter(Boolean) : [
     fmtRM(pin.selling_price) && [tr('chatPin.price'), fmtRM(pin.selling_price)],
     Number(pin.mileage) > 0 && [tr('chatPin.mileage'), `${Number(pin.mileage).toLocaleString('en-MY')} km`],
@@ -55,6 +59,8 @@ export default function PinnedRequestCard({ pin, t, collapsed = false, role, cen
   // its expiry once migration 20261224a is applied; before that an expired one still reads 'open'.
   const active = isFindMe && pin.post_status === 'open';
   const carHref = !isFindMe && (pin.slug || pin.listing_id) ? `/showroom/${pin.slug || pin.listing_id}` : null;
+  const waHref = isFindMe && role === 'seller' && pin.alert_whatsapp
+    ? waLink(pin.alert_whatsapp, tr('fm.alerts.waHello', { car: name })) : null;
 
   return (
     <div style={{ padding: '8px 12px 0', flexShrink: 0 }}>
@@ -80,7 +86,7 @@ export default function PinnedRequestCard({ pin, t, collapsed = false, role, cen
           {open ? <ChevronUp size={16} style={{ color: t.sub, flexShrink: 0 }} /> : <ChevronDown size={16} style={{ color: t.sub, flexShrink: 0 }} />}
         </button>
 
-        {open && (rows.length > 0 || carHref) && (
+        {open && (rows.length > 0 || carHref || waHref) && (
           <div style={{ padding: '0 11px 9px' }}>
             {rows.length > 0 && (
               <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 12, rowGap: 3, margin: 0, fontSize: 12.5, lineHeight: 1.45 }}>
@@ -96,6 +102,12 @@ export default function PinnedRequestCard({ pin, t, collapsed = false, role, cen
               <a href={carHref} {...(role === 'seller' ? { target: '_blank', rel: 'noopener noreferrer' } : null)}
                 style={{ display: 'inline-block', marginTop: 6, fontSize: 12.5, fontWeight: 700, color: 'var(--sp-accent,#dc2626)', textDecoration: 'none' }}>
                 {tr('chatPin.viewCar')}
+              </a>
+            )}
+            {waHref && (
+              <a href={waHref} target="_blank" rel="noopener noreferrer"
+                style={{ display: 'inline-block', marginTop: 6, fontSize: 12.5, fontWeight: 700, color: 'var(--sp-accent,#dc2626)', textDecoration: 'none' }}>
+                {tr('chatPin.waBuyer', { num: waDisplay(pin.alert_whatsapp) })}
               </a>
             )}
           </div>

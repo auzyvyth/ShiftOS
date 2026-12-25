@@ -4747,7 +4747,13 @@
     "sendACar": "Send a car",
     "typeAMessage": "Type a message",
     "message": "Message",
-    "send": "Send"
+    "send": "Send",
+    "tick": {
+      "sending": "Sending",
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "read": "Seen"
+    }
   },
   "chatSend": {
     "failed": "Not sent. Check your connection and try again.",
@@ -5101,7 +5107,9 @@
     "sold": "Sold",
     "viewCar": "View car",
     "show": "Show details",
-    "hide": "Hide details"
+    "hide": "Hide details",
+    "whatsapp": "WhatsApp",
+    "waBuyer": "WhatsApp the buyer ({{num}})"
   },
   "chatQuick": {
     "label": "Quick replies"
@@ -7028,7 +7036,8 @@
       "invalid_condition": "Pick new or used.",
       "invalid_choice": "Something in the form is not valid. Check your choices.",
       "invalid_photo": "That photo is not valid. Please choose another one.",
-      "premium_first": "Premium sellers answer new requests first. Please try again shortly."
+      "premium_first": "Premium sellers answer new requests first. Please try again shortly.",
+      "invalid_whatsapp": "Enter a Malaysian mobile number, for example 012-345 6789."
     },
     "close": "Close",
     "formTitle": "What car do you want?",
@@ -7247,7 +7256,56 @@
     "hasOpenBody": "Each buyer account can have one request at a time. Close this request to make a new one. Your chats with sellers stay.",
     "closeAndNew": "Close it and make a new request",
     "closing": "Closing…",
-    "viewMyRequest": "See my request"
+    "viewMyRequest": "See my request",
+    "alerts": {
+      "title": "Turn on notifications",
+      "checking": "Checking this device...",
+      "intro": "Sellers will message you about this car. Turn on notifications so you know the moment one replies, even with Drevo closed.",
+      "why": "We only post requests we can tell you about. Without notifications, sellers' replies would not reach you.",
+      "turnOn": "Turn on notifications",
+      "turningOn": "Waiting for your answer...",
+      "waiting": "Choose Allow in the box that opens.",
+      "slow": "No box? Tap the small bell in the address bar, then choose Allow.",
+      "dismissed": "Notifications are not on yet. Tap the button again and choose Allow.",
+      "failed": "Notifications could not be turned on on this device. Try again, or use WhatsApp instead.",
+      "onTitle": "Notifications are on",
+      "on": "Done. Posting your request now...",
+      "deniedTitle": "Notifications are blocked",
+      "deniedIntro": "Your browser is blocking notifications from Drevo. To turn them back on:",
+      "deniedStep1": "Tap the icon on the left of the web address (a lock or settings icon).",
+      "deniedStep2": "Open Permissions or Site settings, then set Notifications to Allow.",
+      "deniedStep3": "Come back here and tap the button below. Your answers are kept.",
+      "recheck": "I have allowed it, check again",
+      "iosTitle": "Add Drevo to your Home Screen",
+      "iosIntro": "On iPhone, Apple only sends notifications to sites added to the Home Screen.",
+      "iosStep1": "Tap Share (the square with an arrow) at the bottom of Safari.",
+      "iosStep1Chrome": "Tap Share (the square with an arrow) in the address bar at the top.",
+      "iosStep2": "Choose Add to Home Screen, then Add.",
+      "iosStep3": "Open Drevo from your Home Screen, sign in, and post your request there.",
+      "inappTitle": "Open in your browser",
+      "inappIntro": "You are inside {{app}}'s own browser, which cannot receive notifications. Open Drevo in {{browser}}.",
+      "anApp": "an app",
+      "inappIos": "Tap the ··· menu, then Open in browser. Or copy the link and paste it into Safari.",
+      "inappNote": "You may need to fill in the request again there.",
+      "openChrome": "Open in Chrome",
+      "copyLink": "Copy the link",
+      "copied": "Link copied. Paste it into Safari.",
+      "unsupported": "This browser cannot receive notifications. Use WhatsApp so sellers can reach you.",
+      "useWa": "Can't turn them on? Use WhatsApp instead",
+      "waTitle": "Use WhatsApp instead",
+      "waIntro": "Sellers who answer this request can WhatsApp you on this number. Only sellers who answer see it, never the public request board.",
+      "waLabel": "WhatsApp number",
+      "waPlaceholder": "012-345 6789",
+      "waConsent": "By posting, you agree that sellers who answer may contact you on this number.",
+      "waBad": "Enter a Malaysian mobile number, for example 012-345 6789.",
+      "waPost": "Post my request",
+      "backToNotif": "Try notifications again",
+      "waNotReady": "The WhatsApp option is not ready yet. Turn on notifications to post your request.",
+      "waBuyerLine": "Sellers who answer can WhatsApp you on {{num}}.",
+      "waSellerLine": "This buyer cannot get app notifications and asked sellers who answer to WhatsApp them.",
+      "waSellerBtn": "WhatsApp the buyer ({{num}})",
+      "waHello": "Hi, I saw your Drevo request for {{car}}. I have one for you."
+    }
   },
   "fc": {
     "financing": "Financing",
@@ -8576,7 +8634,9 @@
       "post_not_found": "That post was not found, or it is older than 30 days.",
       "not_published": "That post is not live on Facebook, so there is nothing to take down.",
       "zernio_failed": "The posting service said no. Try again in a moment.",
-      "account_limit": "Your plan covers {{limit}} social accounts. Disconnect one to connect another."
+      "account_limit": "Your plan covers {{limit}} social accounts. Disconnect one to connect another.",
+      "video_missing": "This car has no uploaded video to post.",
+      "video_failed": "The video could not be read from storage. Nothing was posted. Try again in a minute."
     },
     "auto": {
       "title": "Post by itself",
@@ -8692,6 +8752,7 @@
       "window_closed": "The time to reply has ended.",
       "slow_down": "Too many messages. Try again in a while.",
       "private_used": "This comment's DM was already sent, possibly by your automatic reply. You can write again once the buyer replies.",
+      "not_follower": "{{net}} only lets you DM a commenter who follows your account. Reply under the comment in {{net}} instead.",
       "unknown_result": "Not sure if the message arrived. Check {{net}} before sending it again.",
       "in_flight": "The message is being sent. Wait a moment.",
       "billing_needed": "Messages can't be sent right now. Please contact Drevo.",
@@ -8810,5 +8871,34 @@
     "agree": "I agree",
     "signOut": "Log out",
     "fail": "Not saved. Please try again."
+  },
+  "carVideo": {
+    "upload": "Upload a video from your phone",
+    "hint": "Hold the phone upright. Up to {{max}} seconds is kept. It is shrunk on your phone before it uploads.",
+    "shrinking": "Making the video smaller",
+    "uploading": "Uploading the video",
+    "keepOpen": "Keep this page open until it finishes.",
+    "cancel": "Cancel",
+    "replace": "Change video",
+    "remove": "Remove video",
+    "sizes": "{{before}} MB became {{after}} MB.",
+    "trimmed": "Only the first {{max}} seconds were kept.",
+    "previewOnly": "Video saving is not switched on yet, so this clip was not saved. This is a preview only.",
+    "err": {
+      "generic": "The video could not be added. Try again.",
+      "unreadable": "This video could not be opened. Try another one.",
+      "too_short": "The video is too short. It needs at least 3 seconds.",
+      "too_big": "The video is still too big after shrinking. Try a shorter clip.",
+      "cannot_shrink": "This phone cannot shrink videos here. Try a clip under {{max}} seconds, or use Chrome.",
+      "network": "The upload stopped. Check your connection and try again.",
+      "forbidden": "This account cannot upload car videos.",
+      "bad_type": "Only MP4 videos can be uploaded."
+    }
+  },
+  "sellerSocialVideo": {
+    "asWhat": "Post",
+    "photos": "Photos",
+    "video": "Video",
+    "videoNote": "Your video goes out as it is, with no Drevo design or watermark. On Instagram it becomes a Reel."
   }
 }

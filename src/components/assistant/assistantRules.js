@@ -68,7 +68,9 @@ export function unquietCar(store, carId, now = new Date()) {
   return cleanStore({ ...store, quiet, done: (store.done || []).filter((d) => !(d.carId === carId && (d.kind === 'keep' || d.kind === 'snooze'))) }, now);
 }
 
-const NEEDS_TYPES = { new_enquiry: 'enquiry', chat_message: 'chat', new_question: 'question' };
+// social_lead (SEEN-TICKS, owner 25 Dec 2026: "chat notifications also go into the assistant"): a
+// Facebook / Instagram DM or comment is a buyer waiting too, same card as a Drevo chat message.
+const NEEDS_TYPES = { new_enquiry: 'enquiry', chat_message: 'chat', new_question: 'question', social_lead: 'chat' };
 
 // findMe (FINDME-8, owner 21 Dec 2026): the buyers' open Find me requests (find_me_my_matches rows),
 // drawn as the FIRST section of the feed, above Needs you. They moved here from the Premium

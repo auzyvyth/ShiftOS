@@ -57,7 +57,7 @@ tables are drawn in `docs/ARCHITECTURE.md`. Start at `docs/HANDOVER.md` if you a
 
 | Table | Status | What it is for |
 |---|---|---|
-| `car_listings` | Active | Every car (used, recon and new-car model cards). Has no public read policy: buyers read through the view `public_car_listings`. |
+| `car_listings` | Active | Every car (used, recon and new-car model cards). Has no public read policy: buyers read through the view `public_car_listings`. `video_url` holds either a YouTube / TikTok / Instagram link or, since CAR-VIDEO (25 Dec 2026), the link to the seller's own clip in Cloudflare R2 (`docs/CAR_VIDEO.md`). |
 | `stock_units` | Active | A dealer's cost side of a car (buy price, recon). The only place cost lives. |
 | `car_costs` | Active | Individual cost lines per stock unit (repairs, fees), with payee and due/paid dates. |
 | `vendors` | Idle | A dealer's suppliers, picked on cost lines. |
@@ -175,7 +175,7 @@ POST-STATS (2026-12-23, post views and likes) adds no table or function: `zernio
 | `like_first_ping` | Idle | Remembers that a seller was told about the first save on a car. |
 | `like_digest_state` | Idle | When the daily "buyers saved your cars" push last ran. |
 | `price_alerts` | Idle | A buyer's saved search; emailed when a match appears. |
-| `find_me_posts` | Active | "Find me a car" posts from buyers. A request is ACTIVE while `status = 'open'` and `expires_at > now()`; nothing closes expired rows on a schedule, so always check both. Sellers cannot read this table: they get it through `find_me_my_matches()`, `find_me_my_threads()` and `chat_thread_pin()`. |
+| `find_me_posts` | Active | "Find me a car" posts from buyers. A request is ACTIVE while `status = 'open'` and `expires_at > now()`; nothing closes expired rows on a schedule, so always check both. Sellers cannot read this table: they get it through `find_me_my_matches()`, `find_me_my_threads()` and `chat_thread_pin()`. `alert_whatsapp` (migration 20270107a, QUEUED) is the buyer's WhatsApp when they could not turn on notifications; only the buyer and sellers who answered get it. |
 | `chat_threads` | Active | In-app chat between a buyer and a seller. Opened only by `start_chat_thread(listing, ref_slug)`; the seller link the buyer came by decides who gets the credit (20270104a). |
 | `chat_messages` | Idle | Messages in a chat. AI features must read the view `chat_messages_ai`, never this table. `audio_path` = a voice message in bucket `chat-images` (migration `20270103a`, APPLIED 2026-12-23; see `CHAT_PHOTOS.md`). |
 | `news_subscribers` | Idle | Email subscribers to Drevo news. |

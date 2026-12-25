@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { AlertTriangle, Bell, Send, UserPlus, Car } from "lucide-react";
+import { AlertTriangle, Bell, Send, UserPlus, Car, Search } from "lucide-react";
 import { platformClient } from "../../lib/platformClient";
 import PushToggle from "../PushToggle";
 
@@ -19,6 +19,11 @@ import PushToggle from "../PushToggle";
  */
 
 const EVENTS = [
+  {
+    icon: Search,
+    title: "New Find me request",
+    detail: "A buyer posted the car they want. Open requests are listed on console Home.",
+  },
   {
     icon: UserPlus,
     title: "New signup pending review",

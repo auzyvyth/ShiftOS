@@ -2393,11 +2393,15 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         /* The monthly's panel: the QR left, the number right. */
         .lc-ans { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 12px; min-height: 104px; padding: 7px 14px 7px 8px; border-radius: 14px; background: var(--c-panel); border: 1px solid var(--c-pline); }
         .lc-ans.lc-has-qr { grid-template-columns: 82px minmax(0, 1fr); }
-        .lc-ans-n { display: flex; flex-direction: column; align-items: flex-end; min-width: 0; text-align: right; }
+        .lc-ans-n { display: flex; flex-direction: column; align-items: safe flex-end; min-width: 0; text-align: right; container-type: inline-size; }
         .lc-lbl, .lc-for { margin: 0; font-size: 12.5px; font-weight: 500; color: var(--c-ink); opacity: .88; }
-        .lp.lp-cl .lc-big { margin: 2px 0 0; display: flex; align-items: baseline; color: var(--c-ink); font-size: 66px; font-weight: 500; line-height: .9; letter-spacing: -.02em; }
-        .lp.lp-cl .lc-big .lp-rm { margin-right: 10px; font-size: 17px; font-weight: 700; color: var(--lp-a); letter-spacing: 0; }
-        .lp.lp-cl .lc-big small { margin-left: 8px; font-size: 12px; font-weight: 500; color: var(--c-mute); letter-spacing: 0; }
+        /* The big monthly is sized to the width beside the QR, never wider (owner, 2026-12-25: the QR
+           covered "RM" on his Android phone). --n is the figure's length ("2,300" is 5), so the line
+           RM + figure + /bulan fits; RM and /bulan are in em so they shrink with it. If it still runs
+           out of room (very large phone text), /bulan wraps under and the line stays clear of the QR. */
+        .lp.lp-cl .lc-big { margin: 2px 0 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; max-width: 100%; color: var(--c-ink); font-size: min(66px, calc(100cqi / (.56 * var(--n, 5) + 1.25))); font-weight: 500; line-height: .9; letter-spacing: -.02em; }
+        .lp.lp-cl .lc-big .lp-rm { margin-right: .15em; font-size: .26em; font-weight: 700; color: var(--lp-a); letter-spacing: 0; }
+        .lp.lp-cl .lc-big small { margin-left: .12em; font-size: .18em; font-weight: 500; color: var(--c-mute); letter-spacing: 0; }
         .lc-msg { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--c-ink); }
 
         .lc-tens { display: grid; gap: 8px; }
@@ -2465,9 +2469,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-desk .lc-ans { min-height: 186px; padding: 12px 20px 12px 12px; }
         .lp-desk .lc-ans.lc-has-qr { grid-template-columns: 104px minmax(0, 1fr); }
         .lp-desk .lc-lbl, .lp-desk .lc-for { font-size: 14px; }
-        .lp.lp-cl.lp-desk .lc-big { font-size: 96px; margin: 8px 0 10px; }
-        .lp.lp-cl.lp-desk .lc-big .lp-rm { font-size: 24px; }
-        .lp.lp-cl.lp-desk .lc-big small { font-size: 14px; }
+        .lp.lp-cl.lp-desk .lc-big { font-size: min(96px, calc(100cqi / (.56 * var(--n, 5) + 1.25))); margin: 8px 0 10px; }
+        .lp.lp-cl.lp-desk .lc-big small { font-size: .15em; }
         .lp.lp-cl.lp-desk .lc .lc-ten { min-height: 48px; }
         .lp-desk .lc-ten span { font-size: 10px; }
         .lp-desk .lc-ten b { font-size: 15px; }
@@ -2646,7 +2649,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                 : noLoan ? <p className="lc-msg">{t.depositCovers}</p>
                 : !tenures.length ? <p className="lc-msg">{t.tooOld(MAX_CAR_AGE_AT_END)}</p> : (<>
                   <p className="lc-lbl">{t.monthlyEst}</p>
-                  <p className="lp-big lc-big"><span className="lp-rm">RM</span><RollingNumber value={answer} snapKey={car?.id} /><small>{t.perMonth}</small></p>
+                  <p className="lp-big lc-big" style={{ '--n': fmt(answer).length }}><span className="lp-rm">RM</span><RollingNumber value={answer} snapKey={car?.id} /><small>{t.perMonth}</small></p>
                   <p className="lc-for">{tenuresDesc.length === 1 && tenureCapped ? t.yearsMax(pickYears) : t.forYears(pickYears)}</p>
                 </>)}
             </div>

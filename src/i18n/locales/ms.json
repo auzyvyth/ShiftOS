@@ -4756,7 +4756,13 @@
     "sendACar": "Hantar kereta",
     "typeAMessage": "Taip mesej",
     "message": "Mesej",
-    "send": "Hantar"
+    "send": "Hantar",
+    "tick": {
+      "sending": "Sedang dihantar",
+      "sent": "Dihantar",
+      "delivered": "Diterima",
+      "read": "Dibaca"
+    }
   },
   "chatSend": {
     "failed": "Tidak berjaya dihantar. Sila semak sambungan anda dan cuba lagi.",
@@ -5110,7 +5116,9 @@
     "sold": "Sudah dijual",
     "viewCar": "Lihat kereta",
     "show": "Tunjuk butiran",
-    "hide": "Sembunyikan butiran"
+    "hide": "Sembunyikan butiran",
+    "whatsapp": "WhatsApp",
+    "waBuyer": "WhatsApp pembeli ({{num}})"
   },
   "chatQuick": {
     "label": "Balasan pantas"
@@ -7028,7 +7036,8 @@
       "invalid_condition": "Pilih baharu atau terpakai.",
       "invalid_choice": "Ada pilihan yang tidak sah. Semak semula pilihan.",
       "invalid_photo": "Gambar tidak sah. Sila pilih gambar lain.",
-      "premium_first": "Penjual Premium membalas permintaan baharu dahulu. Sila cuba lagi sebentar."
+      "premium_first": "Penjual Premium membalas permintaan baharu dahulu. Sila cuba lagi sebentar.",
+      "invalid_whatsapp": "Masukkan nombor telefon bimbit Malaysia, contohnya 012-345 6789."
     },
     "close": "Tutup",
     "formTitle": "Kereta apa yang anda mahu?",
@@ -7247,7 +7256,56 @@
     "hasOpenBody": "Setiap akaun pembeli boleh ada satu permintaan pada satu masa. Tutup permintaan ini untuk membuat permintaan baharu. Perbualan anda dengan penjual akan kekal.",
     "closeAndNew": "Tutup dan buat permintaan baharu",
     "closing": "Menutup…",
-    "viewMyRequest": "Lihat permintaan saya"
+    "viewMyRequest": "Lihat permintaan saya",
+    "alerts": {
+      "title": "Hidupkan notifikasi",
+      "checking": "Sedang menyemak peranti ini...",
+      "intro": "Penjual akan mesej anda tentang kereta ini. Hidupkan notifikasi supaya anda tahu sebaik sahaja penjual membalas, walaupun Drevo ditutup.",
+      "why": "Kami hanya siarkan permintaan yang kami boleh maklumkan kepada anda. Tanpa notifikasi, balasan penjual tidak akan sampai kepada anda.",
+      "turnOn": "Hidupkan notifikasi",
+      "turningOn": "Menunggu jawapan anda...",
+      "waiting": "Pilih Benarkan (Allow) pada kotak yang muncul.",
+      "slow": "Tiada kotak? Tekan ikon loceng kecil di bar alamat, kemudian pilih Benarkan.",
+      "dismissed": "Notifikasi belum dihidupkan. Tekan butang sekali lagi dan pilih Benarkan.",
+      "failed": "Notifikasi tidak dapat dihidupkan pada peranti ini. Cuba sekali lagi, atau guna WhatsApp.",
+      "onTitle": "Notifikasi sudah hidup",
+      "on": "Siap. Permintaan anda sedang disiarkan...",
+      "deniedTitle": "Notifikasi disekat",
+      "deniedIntro": "Pelayar anda menyekat notifikasi daripada Drevo. Untuk buka semula:",
+      "deniedStep1": "Tekan ikon di sebelah kiri alamat laman (ikon kunci atau tetapan).",
+      "deniedStep2": "Buka Kebenaran atau Tetapan laman, kemudian tukar Notifikasi kepada Benarkan.",
+      "deniedStep3": "Kembali ke sini dan tekan butang di bawah. Jawapan anda disimpan.",
+      "recheck": "Sudah dibenarkan, semak semula",
+      "iosTitle": "Tambah Drevo ke Skrin Utama",
+      "iosIntro": "Pada iPhone, Apple hanya menghantar notifikasi kepada laman yang ditambah ke Skrin Utama.",
+      "iosStep1": "Tekan Kongsi (petak dengan anak panah) di bahagian bawah Safari.",
+      "iosStep1Chrome": "Tekan Kongsi (petak dengan anak panah) di bar alamat di atas.",
+      "iosStep2": "Pilih Tambah ke Skrin Utama, kemudian Tambah.",
+      "iosStep3": "Buka Drevo dari Skrin Utama, log masuk, dan siarkan permintaan anda di sana.",
+      "inappTitle": "Buka dalam pelayar anda",
+      "inappIntro": "Anda sedang berada dalam pelayar {{app}}, yang tidak boleh menerima notifikasi. Buka Drevo dalam {{browser}}.",
+      "anApp": "aplikasi",
+      "inappIos": "Tekan menu ···, kemudian Buka dalam pelayar. Atau salin pautan dan tampal dalam Safari.",
+      "inappNote": "Anda mungkin perlu isi permintaan sekali lagi di sana.",
+      "openChrome": "Buka dalam Chrome",
+      "copyLink": "Salin pautan",
+      "copied": "Pautan disalin. Tampal dalam Safari.",
+      "unsupported": "Pelayar ini tidak boleh menerima notifikasi. Guna WhatsApp supaya penjual boleh hubungi anda.",
+      "useWa": "Tidak boleh hidupkan? Guna WhatsApp",
+      "waTitle": "Guna WhatsApp",
+      "waIntro": "Penjual yang menjawab permintaan ini boleh WhatsApp anda di nombor ini. Hanya penjual yang menjawab boleh melihatnya, bukan di papan permintaan.",
+      "waLabel": "Nombor WhatsApp",
+      "waPlaceholder": "012-345 6789",
+      "waConsent": "Dengan menyiarkan, anda bersetuju penjual yang menjawab boleh menghubungi anda di nombor ini.",
+      "waBad": "Masukkan nombor telefon bimbit Malaysia, contohnya 012-345 6789.",
+      "waPost": "Siarkan permintaan saya",
+      "backToNotif": "Cuba notifikasi semula",
+      "waNotReady": "Pilihan WhatsApp belum sedia. Hidupkan notifikasi untuk siarkan permintaan anda.",
+      "waBuyerLine": "Penjual yang menjawab boleh WhatsApp anda di {{num}}.",
+      "waSellerLine": "Pembeli ini tidak dapat menerima notifikasi aplikasi dan minta penjual yang menjawab untuk WhatsApp mereka.",
+      "waSellerBtn": "WhatsApp pembeli ({{num}})",
+      "waHello": "Salam, saya nampak permintaan anda di Drevo untuk {{car}}. Saya ada kereta untuk anda."
+    }
   },
   "fc": {
     "financing": "Pembiayaan",
@@ -8557,7 +8615,9 @@
       "post_not_found": "Siaran itu tidak dijumpai, atau sudah lebih 30 hari.",
       "not_published": "Siaran itu tidak aktif di Facebook, jadi tiada apa-apa untuk diturunkan.",
       "zernio_failed": "Perkhidmatan siaran menolak. Cuba sebentar lagi.",
-      "account_limit": "Pelan ini meliputi {{limit}} akaun media sosial. Putuskan satu akaun untuk menyambung akaun lain."
+      "account_limit": "Pelan ini meliputi {{limit}} akaun media sosial. Putuskan satu akaun untuk menyambung akaun lain.",
+      "video_missing": "Kereta ini tiada video yang dimuat naik untuk disiarkan.",
+      "video_failed": "Video tidak dapat dibaca dari simpanan. Tiada apa-apa yang disiarkan. Cuba sekali lagi dalam seminit."
     },
     "auto": {
       "title": "Siar automatik",
@@ -8673,6 +8733,7 @@
       "window_closed": "Tempoh untuk membalas sudah tamat.",
       "slow_down": "Terlalu banyak mesej. Cuba lagi sebentar lagi.",
       "private_used": "DM untuk komen ini sudah dihantar, mungkin oleh balasan automatik. Balasan seterusnya boleh dibuat selepas pembeli membalas.",
+      "not_follower": "{{net}} hanya membenarkan DM kepada pengomen yang mengikuti akaun anda. Balas di bawah komen dalam {{net}}.",
       "unknown_result": "Tidak pasti sama ada mesej sampai. Semak di {{net}} sebelum menghantar semula.",
       "in_flight": "Mesej sedang dihantar. Tunggu sebentar.",
       "billing_needed": "Mesej tidak dapat dihantar buat masa ini. Sila hubungi Drevo.",
@@ -8791,5 +8852,34 @@
     "agree": "Saya setuju",
     "signOut": "Log keluar",
     "fail": "Tidak dapat disimpan. Sila cuba lagi."
+  },
+  "carVideo": {
+    "upload": "Muat naik video dari telefon",
+    "hint": "Pegang telefon secara menegak. Sehingga {{max}} saat disimpan. Video dikecilkan di telefon sebelum dimuat naik.",
+    "shrinking": "Sedang mengecilkan video",
+    "uploading": "Sedang memuat naik video",
+    "keepOpen": "Biarkan halaman ini terbuka sehingga selesai.",
+    "cancel": "Batal",
+    "replace": "Tukar video",
+    "remove": "Buang video",
+    "sizes": "{{before}} MB menjadi {{after}} MB.",
+    "trimmed": "Hanya {{max}} saat pertama disimpan.",
+    "previewOnly": "Simpanan video belum dibuka, jadi klip ini tidak disimpan. Ini pratonton sahaja.",
+    "err": {
+      "generic": "Video tidak dapat ditambah. Cuba sekali lagi.",
+      "unreadable": "Video ini tidak dapat dibuka. Cuba video lain.",
+      "too_short": "Video terlalu pendek. Perlu sekurang-kurangnya 3 saat.",
+      "too_big": "Video masih terlalu besar selepas dikecilkan. Cuba klip yang lebih pendek.",
+      "cannot_shrink": "Telefon ini tidak dapat mengecilkan video di sini. Cuba klip bawah {{max}} saat, atau gunakan Chrome.",
+      "network": "Muat naik terhenti. Semak sambungan internet dan cuba sekali lagi.",
+      "forbidden": "Akaun ini tidak boleh memuat naik video kereta.",
+      "bad_type": "Hanya video MP4 boleh dimuat naik."
+    }
+  },
+  "sellerSocialVideo": {
+    "asWhat": "Siar",
+    "photos": "Gambar",
+    "video": "Video",
+    "videoNote": "Video disiarkan seperti asal, tanpa reka bentuk atau tanda air Drevo. Di Instagram, ia menjadi Reel."
   }
 }

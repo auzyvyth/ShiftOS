@@ -15,7 +15,7 @@ import { signedUrls } from '../../lib/chatPhotos';
 
 const RADIUS = 10;
 
-export default function ChatPhotos({ paths, t, pending = false }) {
+export default function ChatPhotos({ paths, t }) {
   const { t: tr } = useTranslation();
   const [urls, setUrls] = useState(null); // null = loading
   const [open, setOpen] = useState(-1);
@@ -36,7 +36,7 @@ export default function ChatPhotos({ paths, t, pending = false }) {
 
   return (
     <>
-      <div style={{ display:'grid', gridTemplateColumns:`repeat(${cols}, 1fr)`, gap:4, width: n === 1 ? 220 : 240, maxWidth:'100%', opacity: pending ? 0.65 : 1 }}>
+      <div style={{ display:'grid', gridTemplateColumns:`repeat(${cols}, 1fr)`, gap:4, width: n === 1 ? 220 : 240, maxWidth:'100%' }}>
         {paths.map((p, i) => {
           const url = urls?.[i];
           const box = { display:'block', width:'100%', aspectRatio: n === 1 ? '4 / 3' : '1 / 1', borderRadius:RADIUS, border:`1px solid ${t.border}`, overflow:'hidden', boxSizing:'border-box', background:'transparent' };

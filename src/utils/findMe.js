@@ -80,6 +80,8 @@ const ERROR_CODES = ['sign_in_required', 'buyers_only', 'invalid_brand', 'invali
   'note_too_long', 'too_many_open_posts', 'rate_limited', 'not_a_seller', 'seller_under_review', 'post_closed', 'own_post',
   'invalid_message', 'post_full', 'daily_limit', 'consent_required', 'invalid_monthly', 'invalid_condition', 'invalid_choice',
   'invalid_photo',
+  // FINDME-ALERTS (20270107a): the WhatsApp fallback number is not a Malaysian mobile.
+  'invalid_whatsapp',
   // LITE-TASTE (20261226a): a Lite salesman tried to answer inside the Premium head start.
   'premium_first'];
 

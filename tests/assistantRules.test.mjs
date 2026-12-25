@@ -28,6 +28,7 @@ eq(buildAssistantCards({ ...base, appointments: [appt({ appointment_date: at(-1)
 eq(buildAssistantCards({ ...base, notifications: [notif()] }).needs.map((c) => c.kind), ['enquiry'], 'unread enquiry needs you');
 eq(buildAssistantCards({ ...base, notifications: [notif({ is_read: true })] }).needs, [], 'a read enquiry does not');
 eq(buildAssistantCards({ ...base, notifications: [notif({ type: 'listing_approved' })] }).needs, [], 'other types never land here');
+eq(buildAssistantCards({ ...base, notifications: [notif({ type: 'social_lead' })] }).needs.map((c) => c.kind), ['chat'], 'a Facebook / Instagram message is a chat card');
 eq(buildAssistantCards({ ...base, notifications: [notif({ type: 'new_booking' })] }).needs, [], 'booking pings come from the booking, not the notice');
 eq(buildAssistantCards({ ...base, notifications: [notif({ created_at: new Date(now - 9 * DAY).toISOString() })] }).needs, [], 'a 9-day-old enquiry is dropped');
 eq(buildAssistantCards({ ...base, appointments: [appt()], notifications: [notif()] }).needs.map((c) => c.kind), ['booking', 'enquiry'], 'booking before buyers');

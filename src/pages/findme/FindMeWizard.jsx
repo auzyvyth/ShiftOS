@@ -13,6 +13,7 @@ import { modelOptions, searchModels, optionLabel } from '../../utils/findMeSearc
 import { CarDrawing } from './shared';
 import { trackEvent } from '../../utils/analytics';
 import { photoToDataUrl, uploadFindMePhoto } from '../../utils/findMePhoto';
+import BuyerAlertsGate from '../../components/findme/BuyerAlertsGate';
 
 // The Find me form as big picture cards (FINDME-4, owner's pick "E", 2026-12-20).
 // One question per screen; tapping a card answers it and moves on by itself.
@@ -24,6 +25,9 @@ import { photoToDataUrl, uploadFindMePhoto } from '../../utils/findMePhoto';
 // Model + variant is ONE search box (src/utils/findMeSearch.js), owner's call.
 // Guests can answer everything; the answers wait in localStorage (DRAFT_KEY) while they
 // sign in, and FindMePage.jsx reopens this at the review screen (?post=1).
+// FINDME-ALERTS (owner, 2026-12-25): "Hantar" first opens BuyerAlertsGate. The request posts only
+// once notifications are on for this buyer on this device, or with a WhatsApp number instead
+// (p_alert_whatsapp, migration 20270107a). No way to post a request nobody can be told about.
 
 export const DRAFT_KEY = 'drevo-findme-draft-v1';
 const DRAFT_TTL_MS = 6 * 60 * 60 * 1000;
@@ -155,6 +159,9 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
   const [otherOtr, setOtherOtr] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [gate, setGate] = useState(false);
+  // false once the database has said it does not know p_alert_whatsapp (20270107a not applied yet).
+  const [waReady, setWaReady] = useState(true);
   const isNew = f.condition === 'new';
   const catalogue = useNewCarCatalogue(isNew);
 
@@ -188,6 +195,14 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
   const submit = async () => {
     if (!f.consent) { setErr(t('fm.consentNeeded')); return; }
     if (!viewer.isBuyer) { saveDraft(f, 'review'); onNeedSignIn(); return; }
+    saveDraft(f, 'review'); // an unblock in site settings reloads the page; ?post=1 brings this back
+    setErr('');
+    setGate(true);
+  };
+
+  // Called by BuyerAlertsGate only: notifications are on, or `whatsapp` is the buyer's number.
+  const post = async ({ whatsapp } = {}) => {
+    setGate(false);
     setBusy(true); setErr('');
     const amount = f.budget ? Number(f.budget) : null;
     // The photo goes up first; if it can't (no bucket yet, bad network) the request is still
@@ -202,8 +217,15 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
       p_max_monthly: budgetKind === 'monthly' ? amount : null,
       p_pay_method: f.pay, p_buy_when: f.when, p_trade_in: f.tradeIn,
       p_body_type: !f.model ? f.bodyType : null,
+      ...(whatsapp ? { p_alert_whatsapp: whatsapp } : {}),
     };
     let { data, error } = await supabase.rpc('create_find_me_post', photoPath ? { ...args, p_car_photo: photoPath } : args);
+    // Before migration 20270107a the function has no p_alert_whatsapp. Never post without it: a request
+    // nobody can be told about is the thing the gate exists to stop. Say so and offer notifications.
+    if (error && whatsapp && /PGRST202|p_alert_whatsapp/i.test(`${error.code} ${error.message}`)) {
+      setBusy(false); setWaReady(false); setErr(t('fm.alerts.waNotReady'));
+      return;
+    }
     // Before migration 20261221d the function has no p_car_photo: post without the photo.
     if (error && photoPath && /PGRST202|p_car_photo/i.test(`${error.code} ${error.message}`)) {
       ({ data, error } = await supabase.rpc('create_find_me_post', args));
@@ -473,6 +495,7 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
         </div>
       </div>
       {foot && <div className="fmw-foot">{foot}</div>}
+      {gate && <BuyerAlertsGate userId={viewer.user?.id} waReady={waReady} onPass={post} onClose={() => setGate(false)} />}
     </div>,
     document.body,
   );

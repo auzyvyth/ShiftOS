@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { premiumDark as P } from '../../theme/tokens';
-import { Check, CheckCheck, Send, AlertCircle, Eye, ShieldAlert, Sparkles, X, Lock, Car, Plus } from 'lucide-react';
+import { Check, CheckCheck, Clock, Send, AlertCircle, Eye, ShieldAlert, Sparkles, X, Lock, Car, Plus } from 'lucide-react';
 import { useChatThread, tickState, chatKindsReady, chatVoiceReady } from '../../hooks/useChat';
 import { isSocialId, useSocialThread } from './social/useSocialThread';
 import NetworkLogo from './social/NetworkLogo';
@@ -164,7 +164,6 @@ function Bubble({ msg, mine, t, role, cardCtx }) {
     borderRadius: mine ? '14px 14px 4px 14px' : '14px 14px 14px 4px',
     padding:'9px 13px', fontSize:14, lineHeight:1.55,
     wordBreak:'break-word', whiteSpace:'pre-wrap',
-    opacity: msg.pending ? 0.65 : 1,
     boxShadow: glowShadow ? `${t.shadow}, ${glowShadow}` : t.shadow,
   };
 
@@ -179,7 +178,7 @@ function Bubble({ msg, mine, t, role, cardCtx }) {
         )}
         {/* OMNICHAT: photos and voice notes of a Facebook / Instagram chat (Meta's own links). */}
         {msg.media?.map((m, i) => (
-          <div key={i} style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', marginBottom:4, opacity: msg.pending && m.type !== 'audio' ? 0.65 : 1 }}>
+          <div key={i} style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', marginBottom:4 }}>
             {m.type === 'audio'
               ? <VoicePlayer url={m.url} blob={m.blob || null} seed={`${msg.id}-${i}`} mine={mine} t={t} bubble={bubble} />
               : <a href={m.url} target="_blank" rel="noopener noreferrer"><img src={m.url} alt="" style={{ display:'block', maxWidth:220, width:'100%', maxHeight:280, objectFit:'cover', borderRadius:12, border:`1px solid ${t.border}` }} /></a>}
@@ -192,7 +191,7 @@ function Bubble({ msg, mine, t, role, cardCtx }) {
           </div>
         )}
         {msg.listing ? (
-          <div style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', opacity: msg.pending ? 0.65 : 1 }}>
+          <div style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start' }}>
             <div>
               <CarCard car={msg.listing} t={t} newTab={role === 'seller'} />
               {/* CHAT-FLOWS: the buyer's three asks under a car the seller sent (send/ChatFlows.jsx). */}
@@ -201,7 +200,7 @@ function Bubble({ msg, mine, t, role, cardCtx }) {
           </div>
         ) : isCard(msg) ? (
           // CHAT-SEND: a card from the + sheet (loan check, quote, trade-in, viewing time...). send/ChatCards.jsx.
-          <div style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start', opacity: msg.pending ? 0.65 : 1 }}>
+          <div style={{ display:'flex', justifyContent: mine ? 'flex-end' : 'flex-start' }}>
             <ChatCard msg={msg} ctx={{ ...cardCtx, mine }} />
           </div>
         ) : !msg.body ? null : (
@@ -218,10 +217,13 @@ function Bubble({ msg, mine, t, role, cardCtx }) {
               <AlertCircle size={11} /> {tr("chatThread.notSent")}
             </span>
           )}
+          {/* SEEN-TICKS (owner 25 Dec 2026, "just like WhatsApp"): the bubble is drawn in its final
+              colour the moment Send is tapped; only this mark moves. Clock = on its way, one tick =
+              it got in, two ticks = delivered, two blue ticks = seen. tickState() is in hooks/useChat.js. */}
           {mine && !msg.failed && (
-            state === 'sending' ? <span style={{ fontSize:10.5, color:t.sub }}>·</span>
-            : state === 'sent'  ? <Check size={13} style={{ color:t.sub }} />
-            : <CheckCheck size={13} style={{ color: state === 'read' ? '#38bdf8' : t.sub }} />
+            state === 'sending' ? <Clock size={11} aria-label={tr('chatThread.tick.sending')} style={{ color:t.sub }} />
+            : state === 'sent'  ? <Check size={13} aria-label={tr('chatThread.tick.sent')} style={{ color:t.sub }} />
+            : <CheckCheck size={13} aria-label={tr(state === 'read' ? 'chatThread.tick.read' : 'chatThread.tick.delivered')} style={{ color: state === 'read' ? '#38bdf8' : t.sub }} />
           )}
         </div>
       </div>

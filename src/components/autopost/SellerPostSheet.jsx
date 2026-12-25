@@ -13,6 +13,10 @@
 // Facebook and Instagram: a normal post, a Story, or both (owner, 2026-12-22). A Story shows the
 // tall cover photo only (no caption, no link), so its text box is hidden when only Story is on.
 //
+// Video (CAR-VIDEO, 2026-12-25): when the car has its own uploaded clip (car_listings.video_url
+// pointing at our video storage), the seller can post the clip instead of the photos. The clip
+// goes out as it is (no Drevo design). Instagram turns a single video into a Reel.
+//
 // Look: premiumDark tokens, no tint, no pill, no badge (a picked choice has a red border).
 // Portalled to document.body with the page scroll locked and Back wired.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -24,6 +28,7 @@ import { premiumDark as P } from '../../theme/tokens';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { buildPost, validateText, carLink, carTitle, money } from '../../../supabase/functions/_shared/postCaption.js';
 import { callSeller, explainSeller } from './sellerZernioApi';
+import { isDirectVideoUrl } from '../../../supabase/functions/_shared/carVideo.js';
 
 const font = 'var(--xd-font-body, Outfit, system-ui, sans-serif)';
 const NO_LINK = ['instagram', 'tiktok'];
@@ -78,11 +83,14 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
 
   const chosen = networks.filter((n) => picked[n.platform]);
   const photoCount = Math.min(8, Array.isArray(car.images) ? car.images.length : 0);
+  const hasVideo = isDirectVideoUrl(car.video_url);
+  const [media, setMedia] = useState('photo'); // photo | video
+  const asVideo = hasVideo && media === 'video';
   const ttOn = chosen.some((n) => n.platform === 'tiktok');
   const igOn = chosen.some((n) => n.platform === 'instagram');
   const storyAny = chosen.some((n) => storyOn(n.platform));
   const missing = !chosen.length || chosen.some((n) => !feedOn(n.platform) && !storyOn(n.platform)) ? t('sellerSocial.sheet.pickOne')
-    : (ttOn || igOn || storyAny) && photoCount === 0 ? t('sellerSocial.sheet.needsPhoto')
+    : !asVideo && (ttOn || igOn || storyAny) && photoCount === 0 ? t('sellerSocial.sheet.needsPhoto')
       : chosen.some((n) => feedOn(n.platform) && !validateText(n.platform, texts[n.platform], n.platform === 'tiktok' ? { title: ttTitle } : {}).ok) ? t('sellerSocial.err.text_rejected')
         : chosen.some((n) => feedOn(n.platform) && !NO_LINK.includes(n.platform) && !texts[n.platform].includes(`/showroom/${encodeURIComponent(car.slug)}`)) ? t('sellerSocial.err.link_missing')
           : !ttOn ? ''
@@ -98,7 +106,7 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
     const items = chosen.map((n) => (n.platform === 'tiktok'
       ? { platform: 'tiktok', text: texts.tiktok, title: ttTitle, privacy: tt.privacy, allow_comment: tt.comment === true, consent: tt.consent }
       : { platform: n.platform, text: feedOn(n.platform) ? texts[n.platform] : '', formats: [feedOn(n.platform) && 'feed', storyOn(n.platform) && 'story'].filter(Boolean) }));
-    const { data, err } = await callSeller({ action: 'publish', listing_id: car.id, items, lang });
+    const { data, err } = await callSeller({ action: 'publish', listing_id: car.id, items, lang, media: asVideo ? 'video' : 'photo' });
     if (err) { setError(explainSeller(t, err)); setPhase('edit'); return; }
     tries.current = 0;
     setResult({ post_id: data.post_id, platforms: data.platforms || [] });
@@ -171,6 +179,19 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
         </div>
 
         <div style={{ overflowY: 'auto', padding: '4px 18px 12px' }}>
+          {hasVideo && phase !== 'result' && (
+            <div style={{ padding: '4px 0 12px' }}>
+              <p style={label}>{t('sellerSocialVideo.asWhat')}</p>
+              <div style={{ display: 'flex', gap: 6 }}>
+                {['photo', 'video'].map((m) => (
+                  <button key={m} type="button" disabled={phase !== 'edit'} aria-pressed={media === m} onClick={() => setMedia(m)} style={choice(media === m)}>
+                    {t(m === 'video' ? 'sellerSocialVideo.video' : 'sellerSocialVideo.photos')}
+                  </button>
+                ))}
+              </div>
+              {asVideo && <p style={{ ...label, margin: '8px 0 0' }}>{t('sellerSocialVideo.videoNote')}</p>}
+            </div>
+          )}
           {phase === 'result' ? (
             <div>
               <div style={{ margin: '6px 0 12px' }}>{progressBar}</div>

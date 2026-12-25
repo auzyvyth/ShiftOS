@@ -49,6 +49,18 @@ export function readMedia(data) {
 const playable = (a) => !!a && (a.type === 'image' || a.type === 'audio')
   && typeof a.url === 'string' && a.url.startsWith('https://') && a.url.length < 4000;
 
+const READ = ['read', 'played'];
+const DELIVERED = ['delivered', 'read', 'played'];
+const when = (v, fallback) => (typeof v === 'string' && v ? v.slice(0, 40) : fallback);
+function ticks(m) {
+  if (m.direction !== 'outgoing') return {};
+  const st = String(m.deliveryStatus || '');
+  const at = String(m.lastUpdated || m.createdAt || m.sentAt || '');
+  const read = m.readAt ? when(m.readAt, at) : (READ.includes(st) ? at : null);
+  const delivered = m.deliveredAt ? when(m.deliveredAt, at) : (DELIVERED.includes(st) || read ? (read || at) : null);
+  return { delivered_at: delivered, read_at: read, send_failed: st === 'failed' };
+}
+
 /** Zernio's messages -> what the browser gets. Only this account's, oldest first. */
 export function shapeMessages(list, accountId) {
   return (Array.isArray(list) ? list : [])
@@ -62,6 +74,10 @@ export function shapeMessages(list, accountId) {
         .slice(0, 10).map((a) => ({ type: a.type, url: a.url })),
       file: Array.isArray(m.attachments) && m.attachments.some((a) => !playable(a)),
       deleted: m.isDeleted === true,
+      // SEEN-TICKS (2026-12-25): what Meta told Zernio about OUR messages (Zernio: deliveryStatus,
+      // deliveredAt, readAt; Instagram reports "read", Facebook also "delivered"). The bubble turns
+      // these into one tick, two ticks, two blue ticks. Never set on the buyer's own messages.
+      ...ticks(m),
     }))
     .sort((a, b) => String(a.at).localeCompare(String(b.at)));
 }
@@ -112,13 +128,29 @@ export function cleanReply(text) {
   return { text: t };
 }
 
-/** Zernio's answer to a send -> the word the app shows. 2xx is handled by the caller. */
+/** Zernio's answer to a send -> the word the app shows. 2xx is handled by the caller.
+ *  Zernio puts the private-reply flags under `details` and Meta's own error under `platformError`
+ *  (docs: Send private reply, v1). Reading only the top level turned every spent DM into the
+ *  generic "not sent" (bug found 25 Dec 2026). */
+export const IG_NOT_FOLLOWER = 1545133;
 export function sendError(status, data) {
-  if (data?.privateReplyConsumed) return 'private_used';
-  if (data?.privateReplyOutcome === 'unknown' || status >= 500) return 'unknown_result';
+  const d = data?.details || {};
+  const pe = data?.platformError || d.platformError || {};
+  const sub = Number(pe.error_subcode || 0);
+  if (data?.privateReplyConsumed || d.privateReplyConsumed || sub === 2534023) return 'private_used';
+  if (sub === IG_NOT_FOLLOWER) return 'not_follower';
+  if (sub === 2534024) return 'window_closed';
+  if (data?.privateReplyOutcome === 'unknown' || d.privateReplyOutcome === 'unknown' || status >= 500) return 'unknown_result';
   if (status === 429) return 'slow_down';
   if (status === 409) return 'in_flight';
   if (status === 402) return 'billing_needed';
-  if (status === 403) return 'meta_refused';
+  if (status === 403 || sub === 2534025 || sub === 2534066 || sub === 2534014) return 'meta_refused';
   return 'send_failed';
+}
+
+/** Codes only, never the text, for the function log. */
+export function sendErrorLog(data) {
+  const d = data?.details || {};
+  const pe = data?.platformError || d.platformError || {};
+  return [data?.code, pe.code, pe.error_subcode, d.privateReplyConsumed && 'consumed'].filter(Boolean).join(' ');
 }

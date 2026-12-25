@@ -6,7 +6,7 @@ import { sendCarPost, PLATFORMS, DAY_LIMIT } from "./publish.ts";
 import { sellerContext, sellerAccess } from "./context.ts";
 import { runSweep } from "./sweep.ts";
 import { addCommentDm } from "./comments.ts";
-import { inboxThread, inboxSend, inboxMedia } from "./inbox.ts";
+import { inboxThread, inboxSend, inboxMedia, inboxRead } from "./inbox.ts";
 import { postStats } from "./stats.ts";
 import { connectScopes } from "../_shared/commentDm.js";
 
@@ -39,7 +39,7 @@ import { connectScopes } from "../_shared/commentDm.js";
 //                                   sign in again to add comment, message or statistics permission
 //   disconnect {platform}           disconnects that account (Zernio stops billing it)
 //   tiktok_options                  the seller's TikTok privacy choices + can it post now
-//   publish {listing_id, items[], lang}  post one of the seller's own live cars, now; a Facebook /
+//   publish {listing_id, items[], lang, media?}  post one of the seller's own live cars, now; a Facebook /
 //                                   Instagram item may carry formats ["feed","story"] (publish.ts)
 //   recent                          this seller's posts of the last 30 days (max 20)
 //   check {post_id}                 per-network status + link of one of their posts
@@ -47,6 +47,7 @@ import { connectScopes } from "../_shared/commentDm.js";
 //   inbox_thread {social_id}        one Facebook / Instagram lead's conversation (inbox.ts)
 //   inbox_send {social_id, way, text, key}  answer it: DM, the comment's one DM, or a public reply
 //   inbox_media {social_id, data, key}  a photo or voice note into the DM
+//   inbox_read {social_id}          the seller has the chat open: Meta shows the buyer "Seen" (inbox.ts)
 //   post_stats                      views + likes of their posts of the last 30 days (stats.ts)
 //   sweep                           NOT a seller call: the 15-minute cron (migration 20261228a),
 //                                   Vault cron key only. Posts queued cars (sweep.ts).
@@ -195,14 +196,15 @@ serve(async (req) => {
     if (action === "publish") {
       const items = Array.isArray(body.items) ? body.items : [];
       const { data: car } = await admin.from("car_listings")
-        .select("id, slug, status, dealer_id, images, year, brand, model, selling_price, hide_price")
+        .select("id, slug, status, dealer_id, images, video_url, year, brand, model, selling_price, hide_price")
         .eq("id", String(body.listing_id || "")).maybeSingle();
       // Design: the one picked in the sheet, else the seller's saved one (POST-DESIGN). select("*")
       // so this still works before migration 20261229a adds the two columns.
       const { data: saved } = await admin.from("seller_autopost_settings").select("*").eq("seller_id", user.id).maybeSingle();
       const pick = body.design && typeof body.design === "object" ? body.design : {};
       const design = { feed: String(pick.feed || saved?.feed_design || "asal"), story: String(pick.story || saved?.story_design || "asal") };
-      const res = await sendCarPost(ctx, user.id, car, items, "manual", design);
+      // CAR-VIDEO: media "video" posts the car's uploaded clip instead of the photos (publish.ts).
+      const res = await sendCarPost(ctx, user.id, car, items, "manual", design, body.media === "video" ? "video" : "photo");
       if (res.status === 200) {
         // COMMENT-DM: never changes the post's answer (comments.ts swallows its own errors).
         await addCommentDm(admin, {
@@ -213,9 +215,11 @@ serve(async (req) => {
       return json(res.body, res.status, origin);
     }
 
-    if (action === "inbox_thread" || action === "inbox_send" || action === "inbox_media") {
+    if (action === "inbox_thread" || action === "inbox_send" || action === "inbox_media" || action === "inbox_read") {
       const res = action === "inbox_thread"
         ? await inboxThread(admin, user.id, myAccounts, String(body.social_id || ""))
+        : action === "inbox_read"
+        ? await inboxRead(admin, user.id, myAccounts, String(body.social_id || ""))
         : await (action === "inbox_send" ? inboxSend : inboxMedia)(admin, user.id, myAccounts, body);
       return json(res.body, res.status, origin);
     }

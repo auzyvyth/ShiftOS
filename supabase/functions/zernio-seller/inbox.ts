@@ -3,7 +3,10 @@
 // space (a hidden public link that Zernio deletes after 7 days) and from there to Meta. Drevo keeps
 // no copy of it.
 //
-// Called by: index.ts, actions `inbox_thread`, `inbox_send` and `inbox_media` (after its login and Pro checks).
+// Called by: index.ts, actions `inbox_thread`, `inbox_send`, `inbox_media` and `inbox_read` (after its login and Pro checks).
+// SEEN-TICKS (2026-12-25): `inbox_read` tells Meta the seller has seen the chat (Zernio's
+// POST /inbox/conversations/{id}/read sends Instagram / Messenger "mark_seen"), so the buyer sees
+// "Seen". The app calls it when the seller has the chat open on screen and the buyer wrote last.
 // Screen: the normal chat, src/components/chat/ChatThread.jsx, through social/useSocialThread.js
 // (Salesman Premium, Chat tab and the lead drawer's Chat button).
 //
@@ -19,7 +22,7 @@
 // contacted time (migrations 20261231a, 20270101a).
 // Sending rules (24 hours / 7 days / one DM per comment): _shared/inboxReply.js.
 import { zernio } from "../_shared/zernio.ts";
-import { shapeMessages, replyWindow, sendFields, tooManySends, canDmComment, cleanReply, sendError, readMedia } from "../_shared/inboxReply.js";
+import { shapeMessages, replyWindow, sendFields, tooManySends, canDmComment, cleanReply, sendError, sendErrorLog, readMedia } from "../_shared/inboxReply.js";
 import type { Acc } from "./publish.ts";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -121,9 +124,10 @@ export async function inboxSend(admin: any, userId: string, accounts: () => Prom
     return fail("unknown_result", 502); // timed out: it may have gone
   }
   if (!r.ok) {
-    console.error("social inbox send failed", way, r.status); // never the text or a name
+    console.error("social inbox send failed", way, r.status, sendErrorLog(r.data)); // codes only, never the text or a name
     const word = sendError(r.status, r.data);
-    if (word === "private_used") await admin.from("social_leads").update({ private_replied_at: new Date().toISOString() }).eq("id", row.id).eq("seller_id", userId);
+    // Spent either way (Meta counts a refused non-follower reply too): the box closes.
+    if (way === "private" && (word === "private_used" || word === "not_follower")) await admin.from("social_leads").update({ private_replied_at: new Date().toISOString() }).eq("id", row.id).eq("seller_id", userId);
     return fail(word, word === "unknown_result" ? 502 : 409);
   }
   if (way === "private") await admin.from("social_leads").update({ private_replied_at: new Date().toISOString() }).eq("id", row.id).eq("seller_id", userId);
@@ -185,4 +189,20 @@ export async function inboxMedia(admin: any, userId: string, accounts: () => Pro
     p_seller: userId, p_platform: row.platform, p_person: null, p_conversation: row.conversation_id, p_comment: null,
   });
   return { status: 200, body: { ok: true } };
+}
+
+// SEEN-TICKS: the seller has this chat open, so the buyer may see "Seen". Best effort: Zernio says a
+// Meta failure never fails its call, and a failure here only means no "Seen" for the buyer.
+export async function inboxRead(admin: any, userId: string, accounts: () => Promise<Acc>, socialId: string): Promise<Out> {
+  const o = await own(admin, userId, accounts, socialId);
+  if (o.err) return o.err;
+  const { row, accountId } = o;
+  if (!row.conversation_id) return { status: 200, body: { ok: true, marked: 0 } };
+  const r = await zernio("POST", `/inbox/conversations/${encodeURIComponent(row.conversation_id)}/read`, { accountId }, 10000)
+    .catch((e: unknown) => { if (e instanceof Error && e.message === "zernio_key_missing") throw e; return { ok: false, status: 0, data: null }; });
+  if (!r.ok) {
+    console.error("social inbox mark seen failed", r.status);
+    return fail("read_failed", 502);
+  }
+  return { status: 200, body: { ok: true, marked: Number(r.data?.markedCount) || 0 } };
 }
