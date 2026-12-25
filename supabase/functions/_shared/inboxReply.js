@@ -49,6 +49,18 @@ export function readMedia(data) {
 const playable = (a) => !!a && (a.type === 'image' || a.type === 'audio')
   && typeof a.url === 'string' && a.url.startsWith('https://') && a.url.length < 4000;
 
+const READ = ['read', 'played'];
+const DELIVERED = ['delivered', 'read', 'played'];
+const when = (v, fallback) => (typeof v === 'string' && v ? v.slice(0, 40) : fallback);
+function ticks(m) {
+  if (m.direction !== 'outgoing') return {};
+  const st = String(m.deliveryStatus || '');
+  const at = String(m.lastUpdated || m.createdAt || m.sentAt || '');
+  const read = m.readAt ? when(m.readAt, at) : (READ.includes(st) ? at : null);
+  const delivered = m.deliveredAt ? when(m.deliveredAt, at) : (DELIVERED.includes(st) || read ? (read || at) : null);
+  return { delivered_at: delivered, read_at: read, send_failed: st === 'failed' };
+}
+
 /** Zernio's messages -> what the browser gets. Only this account's, oldest first. */
 export function shapeMessages(list, accountId) {
   return (Array.isArray(list) ? list : [])
@@ -62,6 +74,10 @@ export function shapeMessages(list, accountId) {
         .slice(0, 10).map((a) => ({ type: a.type, url: a.url })),
       file: Array.isArray(m.attachments) && m.attachments.some((a) => !playable(a)),
       deleted: m.isDeleted === true,
+      // SEEN-TICKS (2026-12-25): what Meta told Zernio about OUR messages (Zernio: deliveryStatus,
+      // deliveredAt, readAt; Instagram reports "read", Facebook also "delivered"). The bubble turns
+      // these into one tick, two ticks, two blue ticks. Never set on the buyer's own messages.
+      ...ticks(m),
     }))
     .sort((a, b) => String(a.at).localeCompare(String(b.at)));
 }

@@ -4747,7 +4747,13 @@
     "sendACar": "Send a car",
     "typeAMessage": "Type a message",
     "message": "Message",
-    "send": "Send"
+    "send": "Send",
+    "tick": {
+      "sending": "Sending",
+      "sent": "Sent",
+      "delivered": "Delivered",
+      "read": "Seen"
+    }
   },
   "chatSend": {
     "failed": "Not sent. Check your connection and try again.",

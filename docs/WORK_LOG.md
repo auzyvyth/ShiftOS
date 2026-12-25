@@ -8,6 +8,10 @@ Newest day first. Times are Malaysia time (MYT). "staging" means merged to the s
 released to drevo.my through a PR into `main`. A line marked *(not in git)* was work outside the repo, taken from
 the chat notes and not checked against code.
 
+## 25 Dec 2026
+
+- Drevo chat ticks and alerts (SEEN-TICKS, owner: "just like WhatsApp", "no blue tick whatsoever", "chat notifications also go into the assistant"). A sent message, text, photo or voice, now shows in its final colour at once with a small clock, then one tick when it is in, two ticks when delivered, two blue ticks when seen (Drevo and Facebook / Instagram chats). Facebook / Instagram chats now read Meta's delivered and seen times from Zernio, and opening one tells Meta the buyer may see "Seen" (new `zernio-seller` action `inbox_read`). Facebook / Instagram alerts land in the Assistant's "Needs you" and open the chat itself; opening the chat clears them. Migration `20270106a_social_ping_every_message.sql` written, NOT applied: every buyer message pings (a burst rings once in 2 minutes) instead of once per 12 hours. `zernio-seller` NOT deployed, so the seen part waits for it. Checked by tests and reading the code, not with a real message. (into staging)
+
 ## 24 Dec 2026
 
 - Classic Live calculator redesigned from the owner's three screenshots (LIVE-CLASSIC-2, owner: "redo them, 1 to 1 in staging"): dark stage by default, light in Adjust > Look, raised chips, the monthly in its own panel with the Live QR as a white tile, the working as one table, phone and desktop stage layouts. Same maths and data as before; new Malay and English words in `liveCopy.js`. No database change. Checked on a local preview with sample data, not signed in. (into staging)

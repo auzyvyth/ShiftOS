@@ -6,6 +6,9 @@
 // Reads and sends ONLY through the edge function `zernio-seller` (inbox_thread / inbox_send,
 // supabase/functions/zernio-seller/inbox.ts). That function checks the chat is the caller's own
 // and applies Meta's reply window: nothing here is trusted. Nothing is stored.
+// SEEN-TICKS (2026-12-25): the seller's messages carry Meta's delivered / read times (shaped in
+// _shared/inboxReply.js) so the bubble shows one tick, two ticks or two blue ticks; markRead() asks
+// zernio-seller `inbox_read` to show the buyer "Seen" once the seller has the chat open.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../../supabaseClient';
@@ -49,6 +52,8 @@ export function useSocialThread(threadId) {
   const retryKeys = useRef(new Map()); // a failed text sent again keeps its key, so it cannot go twice
   const reads = useRef(0);
   const lastSeen = useRef(null); // social_leads.last_at: moves when the buyer writes
+  const seenUpTo = useRef(''); // the newest buyer message already marked "Seen" for them
+  const waitingSeen = useRef(false); // our newest message is not seen yet: read back sooner
 
   const load = useCallback(async () => {
     if (!rowId) return;
@@ -65,7 +70,7 @@ export function useSocialThread(threadId) {
   // (The messages themselves are not stored, so they are read from Zernio only then.)
   useEffect(() => {
     setData(null); setError(null); setRow(null); setOutbox([]);
-    retryKeys.current.clear(); lastSeen.current = null;
+    retryKeys.current.clear(); lastSeen.current = null; seenUpTo.current = '';
     if (!rowId) return undefined;
     let dead = false;
     let looking = false;
@@ -87,8 +92,11 @@ export function useSocialThread(threadId) {
       lastSeen.current = r.last_at;
     };
     const back = () => { if (visible()) load(); };
+    // Every 30 seconds; every 10 while our last message waits for its blue ticks.
+    let ticks = 0;
+    const tick = () => { ticks += 1; if (waitingSeen.current || ticks % 3 === 0) back(); };
     const watch = window.setInterval(look, 3000);
-    const timer = window.setInterval(back, 30000);
+    const timer = window.setInterval(tick, 10000);
     document.addEventListener('visibilitychange', back);
     return () => {
       dead = true; window.clearInterval(watch); window.clearInterval(timer);
@@ -113,8 +121,13 @@ export function useSocialThread(threadId) {
   if (opener) messages.push({ id: 'opener', sender_role: 'buyer', body: opener.text, created_at: opener.at });
   for (const m of data?.messages || []) {
     const note = m.deleted ? t('socialChat.deleted') : m.file ? t('socialChat.attachment', { net }) : '';
-    messages.push({ id: m.id, sender_role: m.mine ? 'seller' : 'buyer', body: [m.text, note].filter(Boolean).join('\n'), media: m.media, created_at: m.at });
+    messages.push({
+      id: m.id, sender_role: m.mine ? 'seller' : 'buyer', body: [m.text, note].filter(Boolean).join('\n'), media: m.media, created_at: m.at,
+      delivered_at: m.delivered_at || null, read_at: m.read_at || null, failed: m.send_failed === true,
+    });
   }
+  const newest = (data?.messages || []).filter((m) => !m.deleted).slice(-1)[0];
+  waitingSeen.current = !!newest?.mine && !newest.read_at && !newest.send_failed;
   // What the seller just sent, until the conversation read back holds it.
   const arrived = (data?.messages || []).filter((m) => m.mine);
   for (const o of outbox) {
@@ -184,7 +197,21 @@ export function useSocialThread(threadId) {
     return { ok: true };
   }, [rowId, way, canSendFile, data, load, net]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const markRead = useCallback(() => {}, []);
+  // The seller has the chat open: tell Meta, so the buyer sees "Seen". Once per new buyer message,
+  // only while the page is in front (an open tab in the background has not seen anything).
+  const lastIn = (data?.messages || []).filter((m) => !m.mine).slice(-1)[0]?.at || '';
+  const markRead = useCallback(() => {
+    if (!rowId || !lastIn || lastIn <= seenUpTo.current || document.visibilityState !== 'visible') return;
+    seenUpTo.current = lastIn;
+    callSeller({ action: 'inbox_read', social_id: rowId }).then(null, () => {});
+    // Its alerts are answered too: off the bell and the Assistant's "Needs you" (SalesmanPremium
+    // listens for the event; the database row is the seller's own, RLS "Salesman updates own").
+    const leadId = row?.lead_id;
+    if (!leadId) return;
+    supabase.from('salesman_notifications').update({ is_read: true })
+      .eq('type', 'social_lead').eq('ref_id', leadId).eq('is_read', false).then(() => {}, () => {});
+    window.dispatchEvent(new CustomEvent('drevo:notifs-read', { detail: { type: 'social_lead', refId: leadId } }));
+  }, [rowId, lastIn, row?.lead_id]);
 
   return { messages, loading: !!rowId && !data && !error, sending: false, send, sendFile, canSendFile, markRead, canSend: !!way, line, platform: row?.platform || data?.platform || null, leadId: row?.lead_id || null };
 }

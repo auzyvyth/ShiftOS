@@ -3,7 +3,10 @@
 // space (a hidden public link that Zernio deletes after 7 days) and from there to Meta. Drevo keeps
 // no copy of it.
 //
-// Called by: index.ts, actions `inbox_thread`, `inbox_send` and `inbox_media` (after its login and Pro checks).
+// Called by: index.ts, actions `inbox_thread`, `inbox_send`, `inbox_media` and `inbox_read` (after its login and Pro checks).
+// SEEN-TICKS (2026-12-25): `inbox_read` tells Meta the seller has seen the chat (Zernio's
+// POST /inbox/conversations/{id}/read sends Instagram / Messenger "mark_seen"), so the buyer sees
+// "Seen". The app calls it when the seller has the chat open on screen and the buyer wrote last.
 // Screen: the normal chat, src/components/chat/ChatThread.jsx, through social/useSocialThread.js
 // (Salesman Premium, Chat tab and the lead drawer's Chat button).
 //
@@ -185,4 +188,20 @@ export async function inboxMedia(admin: any, userId: string, accounts: () => Pro
     p_seller: userId, p_platform: row.platform, p_person: null, p_conversation: row.conversation_id, p_comment: null,
   });
   return { status: 200, body: { ok: true } };
+}
+
+// SEEN-TICKS: the seller has this chat open, so the buyer may see "Seen". Best effort: Zernio says a
+// Meta failure never fails its call, and a failure here only means no "Seen" for the buyer.
+export async function inboxRead(admin: any, userId: string, accounts: () => Promise<Acc>, socialId: string): Promise<Out> {
+  const o = await own(admin, userId, accounts, socialId);
+  if (o.err) return o.err;
+  const { row, accountId } = o;
+  if (!row.conversation_id) return { status: 200, body: { ok: true, marked: 0 } };
+  const r = await zernio("POST", `/inbox/conversations/${encodeURIComponent(row.conversation_id)}/read`, { accountId }, 10000)
+    .catch((e: unknown) => { if (e instanceof Error && e.message === "zernio_key_missing") throw e; return { ok: false, status: 0, data: null }; });
+  if (!r.ok) {
+    console.error("social inbox mark seen failed", r.status);
+    return fail("read_failed", 502);
+  }
+  return { status: 200, body: { ok: true, marked: Number(r.data?.markedCount) || 0 } };
 }

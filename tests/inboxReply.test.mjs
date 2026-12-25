@@ -86,4 +86,19 @@ test('a file is judged by its first bytes, and a big one is refused', () => {
   assert.equal(readMedia('A'.repeat(MEDIA_MAX * 2)).error, 'file_too_big');
 });
 
+test('SEEN-TICKS: our messages carry what Meta reported; the buyer\'s never do', () => {
+  const [a, b, c, d, e] = shapeMessages([
+    msg('outgoing', 5, { deliveryStatus: 'sent' }),
+    msg('outgoing', 4, { deliveryStatus: 'delivered', deliveredAt: ago(3.9) }),
+    msg('outgoing', 3, { deliveryStatus: 'read', lastUpdated: ago(2) }),
+    msg('outgoing', 2, { deliveryStatus: 'failed' }),
+    msg('incoming', 1, { deliveryStatus: 'read', readAt: ago(0.5) }),
+  ], 'mine');
+  assert.equal(a.read_at, null); assert.equal(a.delivered_at, null); assert.equal(a.send_failed, false);
+  assert.equal(b.delivered_at, ago(3.9)); assert.equal(b.read_at, null);
+  assert.equal(c.read_at, ago(2)); assert.equal(c.delivered_at, ago(2), 'seen means it also arrived');
+  assert.equal(d.send_failed, true);
+  assert.equal('read_at' in e, false);
+});
+
 console.log(`inboxReply: ${n} tests passed`);

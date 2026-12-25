@@ -4756,7 +4756,13 @@
     "sendACar": "Hantar kereta",
     "typeAMessage": "Taip mesej",
     "message": "Mesej",
-    "send": "Hantar"
+    "send": "Hantar",
+    "tick": {
+      "sending": "Sedang dihantar",
+      "sent": "Dihantar",
+      "delivered": "Diterima",
+      "read": "Dibaca"
+    }
   },
   "chatSend": {
     "failed": "Tidak berjaya dihantar. Sila semak sambungan anda dan cuba lagi.",

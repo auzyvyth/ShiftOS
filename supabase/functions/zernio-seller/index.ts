@@ -6,7 +6,7 @@ import { sendCarPost, PLATFORMS, DAY_LIMIT } from "./publish.ts";
 import { sellerContext, sellerAccess } from "./context.ts";
 import { runSweep } from "./sweep.ts";
 import { addCommentDm } from "./comments.ts";
-import { inboxThread, inboxSend, inboxMedia } from "./inbox.ts";
+import { inboxThread, inboxSend, inboxMedia, inboxRead } from "./inbox.ts";
 import { postStats } from "./stats.ts";
 import { connectScopes } from "../_shared/commentDm.js";
 
@@ -47,6 +47,7 @@ import { connectScopes } from "../_shared/commentDm.js";
 //   inbox_thread {social_id}        one Facebook / Instagram lead's conversation (inbox.ts)
 //   inbox_send {social_id, way, text, key}  answer it: DM, the comment's one DM, or a public reply
 //   inbox_media {social_id, data, key}  a photo or voice note into the DM
+//   inbox_read {social_id}          the seller has the chat open: Meta shows the buyer "Seen" (inbox.ts)
 //   post_stats                      views + likes of their posts of the last 30 days (stats.ts)
 //   sweep                           NOT a seller call: the 15-minute cron (migration 20261228a),
 //                                   Vault cron key only. Posts queued cars (sweep.ts).
@@ -213,9 +214,11 @@ serve(async (req) => {
       return json(res.body, res.status, origin);
     }
 
-    if (action === "inbox_thread" || action === "inbox_send" || action === "inbox_media") {
+    if (action === "inbox_thread" || action === "inbox_send" || action === "inbox_media" || action === "inbox_read") {
       const res = action === "inbox_thread"
         ? await inboxThread(admin, user.id, myAccounts, String(body.social_id || ""))
+        : action === "inbox_read"
+        ? await inboxRead(admin, user.id, myAccounts, String(body.social_id || ""))
         : await (action === "inbox_send" ? inboxSend : inboxMedia)(admin, user.id, myAccounts, body);
       return json(res.body, res.status, origin);
     }

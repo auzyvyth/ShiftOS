@@ -1027,6 +1027,16 @@ export default function SalesmanPremium() {
 
  // notifications
  const [notifications, setNotifications] = useState([]);
+ // SEEN-TICKS: a Facebook / Instagram chat opened anywhere (Chat tab, lead drawer) answers its own
+ // alerts: useSocialThread marks the rows read and says so here, so the bell and the Assistant clear now.
+ useEffect(() => {
+ const clear = (e) => {
+ const { type, refId } = e.detail || {};
+ if (type && refId) setNotifications((p) => p.map((n) => (n.type === type && n.ref_id === refId && !n.is_read ? { ...n, is_read: true } : n)));
+ };
+ window.addEventListener("drevo:notifs-read", clear);
+ return () => window.removeEventListener("drevo:notifs-read", clear);
+ }, []);
  // QUOTE-1: when this seller last looked at the Quote tab (this device), for its nav badge.
  const [quoteSeen, setQuoteSeen] = useState("");
  useEffect(() => { if (userId) setQuoteSeen(quoteSeenAt(userId)); }, [userId]);
@@ -2660,9 +2670,18 @@ export default function SalesmanPremium() {
  case "broker_lead":
  switchTab("leads");
  break;
- // LOANCHECK-1 v2: ref_id is the lead. Open its panel, where the result is.
- // SOCIAL-INBOX: a comment or DM with a buying word, same panel.
+ // SOCIAL-INBOX: a Facebook / Instagram message or comment. ref_id is the lead. SEEN-TICKS
+ // (2026-12-25): open the chat itself, like a Drevo chat ping; the lead's panel only when the row
+ // cannot be read. "social:<id>" is socialThreadId() in components/chat/social/useSocialThread.js
+ // (not imported here, so the chat code stays out of the page's first download).
  case "social_lead":
+ supabase.from("social_leads").select("id, handle").eq("lead_id", n.ref_id).order("last_at", { ascending: false }).limit(1)
+ .then(({ data }) => {
+ if (data?.length) setChatSheet({ threadId: `social:${data[0].id}`, buyerName: data[0].handle || t("salesmanPremium.common.buyer") });
+ else { switchTab("leads"); setDrawerLeadId(n.ref_id); }
+ }, () => { switchTab("leads"); setDrawerLeadId(n.ref_id); });
+ break;
+ // LOANCHECK-1 v2: ref_id is the lead. Open its panel, where the result is.
  case "loan_check_done":
  switchTab("leads");
  setDrawerLeadId(n.ref_id);
