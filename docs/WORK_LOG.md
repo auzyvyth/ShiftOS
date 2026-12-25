@@ -10,7 +10,7 @@ the chat notes and not checked against code.
 
 ## 26 Dec 2026
 
-- Find me requests now alert the owner (FINDME-OPS, owner: "set an alert for find me request in the console"). Every new request raises one push and one Telegram message (car, state, timing, budget; nothing about the buyer), and console Home lists the open ones. On staging; migration `20270108a` waits for the owner's yes, so no alert fires yet.
+- Find me requests now alert the owner (FINDME-OPS, owner: "set an alert for find me request in the console"). Every new request raises one push and one Telegram message (car, state, timing, budget; nothing about the buyer), and console Home lists the open ones. Migration `20270108a` applied about 12:25 AM on the owner's yes, nobody live; the alert is on for drevo.my and staging. The console list is on staging until the next release.
 
 ## 25 Dec 2026
 
