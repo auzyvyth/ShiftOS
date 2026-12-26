@@ -20,6 +20,7 @@ import { ARTICLE_PAGES as ARTICLES } from "../src/config/articlePages.generated.
 import { FIND_ME_COPY } from "../src/config/findMeCopy.js";
 import { CALC_META } from "../src/config/calculatorCopy.js";
 import { LOAN_TENURES, LOAN_DEPOSIT_PCT, loanBrandFromSlug, loanPath, loanModels, loanCopy, loanMonthly, loanFaqLd, rmLoan, modelGuide, loanSections } from "../src/utils/brandLoan.js";
+import { splitStock } from "../src/utils/stock.js";
 import { agentName, agentNickname, agentLocation, agentPageTitle, agentPageDescription, agentShareImage, agentBodyCopy } from "../src/utils/agentSeo.js";
 import { PRICE_ZONES, rm as newRm, brandFromSlug, modelRows, newModelCopy, modelDisplayName, newModelPath, NEW_CAR_BRANDS } from "../src/utils/newCars.js";
 import { hubPath as brandHubPath, hubModels as brandHubModels, hubGroups as brandHubGroups, hubFaqs as brandHubFaqs, hubCopy as brandHubCopy, hubJsonLd as brandHubJsonLd } from "../src/utils/brandHub.js";
@@ -221,7 +222,7 @@ async function getRecentListings(dealerId, limit = 48) {
 // does: cars they own + cars assigned to them + dealer cars they feature via
 // salesman_listings. Owned-only missed the last two, so a salesman under a
 // dealer showed Google "New listings coming soon" over a page full of cars.
-const SALESMAN_CAR_COLS = "id,slug,dealer_id,brand,model,variant,year,selling_price,mileage,state,images,status,condition";
+const SALESMAN_CAR_COLS = "id,slug,dealer_id,brand,model,variant,year,selling_price,mileage,state,images,status,condition,is_model_card";
 async function getSalesmanCars(id) {
   const live = "status=in.(available,reserved)";
   const [owned, assigned, featured, stats] = await Promise.all([
@@ -854,7 +855,7 @@ function buildAdvisorHubHtml(dir, hub, pathname) {
   const items = hub.advisors.map((a) => {
     const where = [a.home?.name, a.state?.name].filter(Boolean).join(", ");
     const extra = a.premium && a.areas.length ? ` · Meliputi ${a.areas.map((t) => t.name).join(", ")}` : "";
-    return `<li><a href="${SITE_URL}/s/${encodeURIComponent(a.slug)}">${esc(a.name)}</a>${a.jobTitle ? `, ${esc(a.jobTitle)}` : ""}${a.dealership ? ` · ${esc(a.dealership)}` : ""}${where ? ` · ${esc(where)}` : ""} · ${a.cars} kereta${esc(extra)}</li>`;
+    return `<li><a href="${SITE_URL}/s/${encodeURIComponent(a.slug)}">${esc(a.name)}</a>${a.jobTitle ? `, ${esc(a.jobTitle)}` : ""}${a.dealership ? ` · ${esc(a.dealership)}` : ""}${where ? ` · ${esc(where)}` : ""} · ${a.stock == null ? "model kereta baharu" : `${a.stock} kereta`}${esc(extra)}</li>`;
   }).join("\n      ");
   // Links one level down, so every hub is reachable from the index.
   let more = "";
@@ -928,14 +929,23 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0, adv = nul
     socialUrl(s.tiktok, "https://www.tiktok.com/@"),
     socialUrl(s.website),
   ].filter(Boolean);
-  const items = cars
-    .map((c) => {
-      const cname = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
-      const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : hiddenPriceShort(LISTING_SEO_DEFAULT_LANG);
-      const loc = c.state ? ` · ${c.state}` : "";
-      return `<li><a href="${esc(carHref(c))}">${esc(cname)} — ${esc(price)}${esc(loc)}</a></li>`;
-    })
-    .join("\n      ");
+  // STOCK-VS-CATALOGUE: cars for sale and new-car model cards are listed under their own headings.
+  const split = splitStock(cars);
+  const carLi = (c) => {
+    const cname = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
+    const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : hiddenPriceShort(LISTING_SEO_DEFAULT_LANG);
+    const loc = c.state ? ` · ${c.state}` : "";
+    return `<li><a href="${esc(carHref(c))}">${esc(cname)} — ${esc(price)}${esc(loc)}</a></li>`;
+  };
+  const carSection = (title, list) => `<h2>${esc(title)}</h2>
+    <ul>
+      ${list.map(carLi).join("\n      ")}
+    </ul>`;
+  const listSections = [
+    split.cars.length && carSection(M.carsFrom(name), split.cars),
+    split.models.length && carSection(M.modelsFrom(name), split.models),
+  ].filter(Boolean).join("\n    ") || `<h2>${esc(M.carsFrom(name))}</h2>
+    <ul><li>${esc(M.soon)}</li></ul>`;
   // ProfilePage + Person: Google's documented type for a page about one
   // person, so the name is read as the page's subject, not just text on it.
   const personLd = JSON.parse(
@@ -982,10 +992,7 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0, adv = nul
     ${bio ? `<p>${esc(bio)}</p>` : ""}
     ${s.specializations?.length ? `<p>${esc(M.specialises(s.specializations.join(", ")))}</p>` : ""}
     ${soldCount ? `<p>${esc(M.sold(soldCount))}</p>` : ""}
-    <h2>${esc(M.carsFrom(name))}</h2>
-    <ul>
-      ${items || `<li>${esc(M.soon)}</li>`}
-    </ul>
+    ${listSections}
     <p><a href="${SITE_URL}/showroom">${esc(M.browse)}</a></p>
     ${townHub ? `<p><a href="${SITE_URL}${townHub}">${esc(`Penasihat jualan ${advisorBrandName(adv.brand)} lain di ${adv.home?.name || adv.state.name}`)}</a></p>` : ""}
     <p><a href="${SITE_URL}/for-salesmen">${esc(M.madeWith)}</a></p>
@@ -998,15 +1005,15 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0, adv = nul
     ${soldCount ? `<p>${esc(E.sold(soldCount))}</p>` : ""}
     </section>
   </main>`;
-  // The agent's stock as an ItemList, so the page reads as "this person's cars"
+  // The agent's cars as ItemLists (stock and model catalogue apart), so the page reads as "this person's cars"
   // and each car URL is discoverable from structured data too.
-  const listLd = cars.length
+  const itemList = (title, list) => list.length
     ? {
         "@context": "https://schema.org",
         "@type": "ItemList",
-        name: M.carsFrom(name),
-        numberOfItems: cars.length,
-        itemListElement: cars.map((c, i) => ({
+        name: title,
+        numberOfItems: list.length,
+        itemListElement: list.map((c, i) => ({
           "@type": "ListItem",
           position: i + 1,
           url: carHref(c),
@@ -1015,7 +1022,7 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0, adv = nul
       }
     : null;
   return htmlShell({
-    lang: M.htmlLang, title, description, canonical, image, ogType: "profile", jsonLd: [personLd, listLd, crumbs ? advisorBreadcrumbLd(crumbs, SITE_URL) : null], body,
+    lang: M.htmlLang, title, description, canonical, image, ogType: "profile", jsonLd: [personLd, itemList(M.carsFrom(name), split.cars), itemList(M.modelsFrom(name), split.models), crumbs ? advisorBreadcrumbLd(crumbs, SITE_URL) : null], body,
     extraHead: `\n  <meta property="og:locale" content="${M.ogLocale}" />\n  <meta property="og:locale:alternate" content="${E.ogLocale}" />`,
   });
 }

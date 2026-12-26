@@ -651,7 +651,9 @@ export default function AdminPage() {
     // car_listings row ever written, sold, rejected and unpublished included
     // (74 when 33 were for sale).
     const { count: totalListings } = await supabase
-      .from("public_car_listings").select("id", { count: "exact", head: true }).eq("status", "available");
+      .from("public_car_listings").select("id", { count: "exact", head: true }).eq("status", "available")
+      // STOCK-VS-CATALOGUE: new-car model cards are a catalogue, not stock (455 shown when 172 were for sale).
+      .eq("is_model_card", false);
     const { count: totalEnquiries } = await supabase
       .from("whatsapp_enquiries").select("*", { count: "exact", head: true });
 

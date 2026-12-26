@@ -83,7 +83,12 @@ function present(s: ConversationState, ctx: Context, out: Outcome, pre: string[]
   if (out.newCars) lines.push(say(s, 'results.newCars'));
   if (out.matches.length) {
     decision = 'results';
-    lines.push(out.matches.length === 1 ? say(s, 'results.one') : say(s, 'results.many', { n: out.matches.length }));
+    // STOCK-VS-CATALOGUE: new-car model cards are a catalogue, so they are never counted out loud as cars.
+    const models = out.matches.filter((r) => r.is_model_card).length;
+    const units = out.matches.length - models;
+    if (!models) lines.push(units === 1 ? say(s, 'results.one') : say(s, 'results.many', { n: units }));
+    else if (!units) lines.push(models === 1 ? say(s, 'results.oneModel') : say(s, 'results.models', { n: models }));
+    else lines.push(say(s, 'results.mixed', { c: units, m: models }));
     if (s.priorities.length && !s.sort && out.matches.length > 1) lines.push(say(s, 'results.ranked', { by: priorityWords(s) }));
     cars = s.results.slice(0, PER_REPLY);
     s.shown = cars.length;
@@ -144,7 +149,8 @@ function ask(s: ConversationState, slot: Slot, out: Outcome, pre: string[], u: U
   s.pending = { type: 'slot', slot };
   const lines = [...pre];
   const pool = out.matches.length + out.maybes.length;
-  if (s.asked.length > 1 && pool > 0) lines.push(say(s, 'ask.count', { n: pool }));
+  const anyModel = [...out.matches, ...out.maybes.map((m) => m.row)].some((r) => r.is_model_card);
+  if (s.asked.length > 1 && pool > 0) lines.push(say(s, anyModel ? 'ask.countOptions' : 'ask.count', { n: pool }));
   lines.push(say(s, `ask.${slot}`));
   const actions: Action[] = [];
   if (slot === 'transmission') {

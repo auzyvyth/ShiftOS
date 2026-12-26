@@ -7490,7 +7490,7 @@
     "ai": "Semua panduan di sini ditulis oleh AI.",
     "min": "{{n}} min",
     "ctaTitle": "Sedia Beli Kereta?",
-    "ctaBody": "Semak ribuan listing kereta terpakai dan recon dari dealer berdaftar di seluruh Malaysia.",
+    "ctaBody": "Semak listing kereta terpakai dan recon daripada dealer dan ejen di seluruh Malaysia.",
     "ctaBtn": "Lihat Semua Kereta"
   },
   "askbot": {
@@ -7756,6 +7756,9 @@
     "newCars": "Kereta baharu",
     "otherCars": "Kereta lain",
     "carsForSale": "Kereta dijual",
+    "newModels": "Model baharu",
+    "carsAndModels": "Kereta dan model baharu",
+    "nModels_other": "{{count}} model kereta baharu",
     "sortCars": "Isih kereta",
     "newest": "Terbaru",
     "price": "Harga",
@@ -8146,6 +8149,7 @@
     "noCars": "Tiada kereta dijual buat masa ini.",
     "forSale": "Dijual",
     "forSaleT": "Kereta di halaman ini sekarang",
+    "newModelsT": "Tanya mana-mana model",
     "replyTime": "Masa balas",
     "carsSold_other": "Kereta terjual",
     "soldT": "Dikira daripada urusan tutup di Drevo",

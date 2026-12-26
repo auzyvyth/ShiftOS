@@ -55,5 +55,11 @@ is('caps name flagged', keys({ full_name: 'AISY AZIM', nickname: 'aisy.azim', ci
 is('missing bio + location flagged', keys({ full_name: 'Ali', nickname: 'ali88' }), ['bio', 'location']);
 is('long title flagged', keys({ full_name: 'Airy Motors', city: 'Wilayah persekutuan', state: 'Kuala Lumpur', bio: 'x' }), ['nickname', 'title']);
 
+// STOCK-VS-CATALOGUE (owner, 2026-12-26): model cards are a catalogue, never counted as cars for sale.
+const card = { condition: 'new', brand: 'Proton', is_model_card: true };
+is('model cards only: no car count', agentPageDescription({ full_name: 'Ali' }, 2, [card, card]), 'Ali is a Proton sales advisor on Drevo. See new car models and prices, and message them directly.');
+is('mixed: only real cars counted', agentPageDescription({ full_name: 'Ali' }, 3, [card, card, { condition: 'used', brand: 'Honda' }]).includes('Browse 1 car for sale'), true);
+is('table row model card is not counted', descIn({ full_name: 'Ali' }, 1, [{ condition: 'new', brand: 'Proton', new_car_model_id: 'x', new_car_unit: false }]).includes('kereta dijual'), false);
+
 console.log(`agentSeo: ${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

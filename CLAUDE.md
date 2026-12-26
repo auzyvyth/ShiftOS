@@ -48,6 +48,20 @@ which case say so rather than picking a path yourself.
   a Mac for the iOS build. Update this line as each is resolved so it never goes
   stale.
 
+## Cars for sale vs new-model catalogue — never mix them (owner, 2026-12-26)
+A new-car **model card** (`is_model_card`) is a brand's catalogue, used by its sales advisors to show
+buyers. Neither Drevo nor the seller holds it as stock. It is never a "car for sale".
+- **How to count real stock** (run it fresh, never quote a number from memory):
+  `select count(*) from public_car_listings where status in ('available','reserved') and not is_model_card;`
+  On the `car_listings` table: `not (new_car_model_id is not null and not coalesce(new_car_unit,false))`.
+  `condition = 'new'` rows are model cards today; used + recon rows are the real cars.
+- In code use `splitStock` / `isCatalogueCard` (`src/utils/stock.js`). Any count, sentence, share card,
+  schema block or assistant answer that says "cars for sale" counts `cars` only; say model cards are
+  "new car models". When quoting numbers to the owner, give the two apart.
+- **Known gap (needs a DB change, not applied):** `get_advisor_directory().cars` and
+  `get_account_activity().listings/available` still include model cards, so the advisor hubs print no car
+  count for new-car brand advisors, and the console's per-account usage counts listings, not stock.
+
 ## Brand is DREVO now (owner, 2026-10-16) — write "Drevo", never "XDrive"
 XDrive is being retired (it collides with BMW's xDrive); `drevo.my` is bought.
 Full plan and status: `TODO.md` BRAND-1.

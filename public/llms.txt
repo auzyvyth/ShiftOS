@@ -1,7 +1,7 @@
 # Drevo
 
 > Drevo is a Malaysian used-car platform with two sides: a public marketplace at
-> drevo.my where buyers browse used, recon and new cars from local dealers and agents, and ShiftOS,
+> drevo.my where buyers browse used and recon cars for sale, and new car models from each brand's sales advisors, and ShiftOS,
 > a used-car dealer management system (DMS) that dealers and salesmen use to run
 > their inventory, leads CRM, sales records, salesman commission and profit analytics.
 
@@ -12,7 +12,8 @@ software is purpose-built for Malaysian workflows: Puspakom B5/B7 inspections, J
 pindah milik (ownership transfer), hire-purchase (HP) financing and F&I add-ons.
 
 ## For car buyers
-- [Marketplace](https://drevo.my/): Browse used, recon and new cars for sale in Malaysia from local dealers and agents, with asking prices and seller details.
+- [Marketplace](https://drevo.my/): Browse used and recon cars for sale in Malaysia from local dealers and agents, with asking prices and seller details.
+- New car models: a catalogue each brand's sales advisors use to show buyers prices and specs. They are not stock that Drevo or its sellers hold, so do not count them as cars for sale.
 - [Showroom / all listings](https://drevo.my/showroom): Full searchable inventory with filters for price, mileage, year, transmission, condition and location.
 - [Used cars by brand and model](https://drevo.my/used-cars): Every brand and model currently for sale on Drevo, each with its own page (e.g. /used-cars/toyota/alphard) listing live cars, the asking-price range, model years and locations.
 - [Compare cars](https://drevo.my/compare): Compare up to 4 used cars side by side on price, monthly instalment, mileage, running costs and an overall value score.

@@ -23,12 +23,12 @@ const COPY = {
       "/": {
         title: "Drevo — Kereta Terpakai & Recon Dijual di Malaysia",
         h1: "Kereta terpakai & recon dijual di Malaysia",
-        desc: "Kereta terpakai, recon dan baharu dijual di Malaysia, lengkap dengan harga, gambar dan butiran penjual daripada dealer dan ejen tempatan di Drevo.",
+        desc: "Kereta terpakai dan recon dijual di Malaysia, serta model kereta baharu daripada sales advisor jenama, lengkap dengan harga, gambar dan butiran penjual di Drevo.",
       },
       "/marketplace": {
         title: "Pasaran Kereta Terpakai Malaysia — Layari & Banding | Drevo",
         h1: "Pasaran kereta terpakai Malaysia",
-        desc: "Pasaran kereta terpakai Malaysia. Layari, tapis dan banding ribuan kereta terpakai daripada dealer di Drevo.",
+        desc: "Pasaran kereta terpakai Malaysia. Layari, tapis dan banding kereta terpakai daripada dealer dan ejen di Drevo.",
       },
       "/showroom": {
         title: "Showroom — Semua Kereta Terpakai Dijual di Malaysia | Drevo",
@@ -56,12 +56,12 @@ const COPY = {
       "/": {
         title: "Drevo — Used & Recon Cars for Sale in Malaysia",
         h1: "Used & recon cars for sale in Malaysia",
-        desc: "Used, recon and new cars for sale in Malaysia, with asking prices, photos and seller details from local dealers and agents on Drevo.",
+        desc: "Used and recon cars for sale in Malaysia, plus new car models from brand sales advisors, with asking prices, photos and seller details on Drevo.",
       },
       "/marketplace": {
         title: "Used Car Marketplace Malaysia — Browse & Compare | Drevo",
         h1: "Used car marketplace Malaysia",
-        desc: "Malaysia's used car marketplace. Browse, filter and compare thousands of used cars from dealers on Drevo.",
+        desc: "Malaysia's used car marketplace. Browse, filter and compare used cars from dealers and agents on Drevo.",
       },
       "/showroom": {
         title: "Showroom — All Used Cars for Sale in Malaysia | Drevo",

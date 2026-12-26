@@ -155,7 +155,7 @@ function AdvisorCard({ a, U }) {
           {(a.jobTitle || a.dealership) && <span className="ah-meta">{[a.jobTitle, a.dealership].filter(Boolean).join(" · ")}</span>}
           {where && <span className="ah-meta">{where}</span>}
           {a.premium && a.areas.length > 0 && <span className="ah-meta">{U.covers(a.areas.map((t) => t.name).join(", "))}</span>}
-          <span className="ah-cars">{U.cars(a.cars)} <span>· {U.open}</span></span>
+          <span className="ah-cars">{a.stock == null ? U.models : U.cars(a.stock)} <span>· {U.open}</span></span>
         </span>
       </Link>
     </li>

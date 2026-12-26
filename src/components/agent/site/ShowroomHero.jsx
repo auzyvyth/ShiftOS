@@ -264,7 +264,7 @@ const CSS = `
 @media (min-width: 1366px) { .sr-facts { display: flex; } }
 `;
 
-export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon, firstName, sellerKind, isVerified, soldCount, forSale, reviews, replyLabel, place, socials, socialIcons, types, pickedType, onPickType, shareCopied, onShare }) {
+export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon, firstName, sellerKind, isVerified, soldCount, forSale, models, total, reviews, replyLabel, place, socials, socialIcons, types, pickedType, onPickType, shareCopied, onShare }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'en' ? 'en' : 'ms';
   const list = cars || [];
@@ -291,7 +291,10 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
   // 5 answered chats (a made-up time would be worse than none). With no reviews the tile reads
   // "0 Reviews", never "0.0/5", which would look like a terrible rating.
   const tiles = [
-    { k: 'fs', v: forSale, l: t('apx.forSale'), t: t('apx.forSaleT') },
+    // STOCK-VS-CATALOGUE: a seller with only model cards gets a model count, never a "for sale" one.
+    !forSale && models
+      ? { k: 'fs', v: models, l: t('ap.newModels'), t: t('apx.newModelsT') }
+      : { k: 'fs', v: forSale, l: t('apx.forSale'), t: t('apx.forSaleT') },
     reply && { k: 'rp', v: reply, l: t('apx.replyTime'), t: t('apx.measured') },
     { k: 'sd', v: soldCount || 0, l: t('apx.carsSold', { count: soldCount || 0 }), t: t('apx.soldT') },
     hasRating
@@ -389,7 +392,7 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
       </div>
       {types.length > 1 && (
         <div className="sr-tabs" role="group" aria-label={t("apx.bodyType")}>
-          <button type="button" aria-pressed={!pickedType} onClick={() => onPickType('')}>{t('apx.allVehicles')} <em>{forSale}</em></button>
+          <button type="button" aria-pressed={!pickedType} onClick={() => onPickType('')}>{t('apx.allVehicles')} <em>{total}</em></button>
           {types.map(([ty, c]) => <button key={ty} type="button" aria-pressed={pickedType === ty} onClick={() => onPickType(ty)}>{ty} <em>{c}</em></button>)}
         </div>
       )}
