@@ -106,6 +106,14 @@
 .fm-how-n { flex: none; width: 48px; text-align: center; font: italic 400 56px/.85 var(--fm-head); color: var(--fm-ink); }
 .fm-how-step b { display: block; font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--fm-ink); }
 .fm-how-step span { display: block; font-size: 13px; color: var(--fm-mut); line-height: 1.45; margin-top: 4px; }
+/* Questions (26 Dec): one white card per question, closed until tapped. */
+.fm-faq { display: grid; gap: 12px; margin-top: 16px; }
+.fm-faq details { background: #fff; border: 1.5px solid var(--fm-line); border-radius: 14px; box-shadow: var(--fm-shadow); }
+.fm-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; list-style: none; cursor: pointer; font-size: 16px; font-weight: 500; line-height: 1.35; color: var(--fm-ink); }
+.fm-faq summary::-webkit-details-marker { display: none; }
+.fm-faq summary svg { flex: none; color: var(--fm-mut); }
+.fm-faq details[open] summary svg { transform: rotate(180deg); }
+.fm-faq p { margin: 0; padding: 0 16px 16px; font-size: 14px; line-height: 1.55; color: var(--fm-sub); }
 
 /* Thumbnail used by the rows and the request page: white ground, never a tint. */
 .fm-thumb { width: 96px; height: 72px; flex: none; border-radius: 10px; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; }

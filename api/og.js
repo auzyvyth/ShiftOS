@@ -17,7 +17,7 @@ import {
 } from "../src/utils/modelHubs.js";
 import { canonicalModel } from "../src/utils/modelKey.js";
 import { ARTICLE_PAGES as ARTICLES } from "../src/config/articlePages.generated.js";
-import { FIND_ME_COPY } from "../src/config/findMeCopy.js";
+import { FIND_ME_COPY, FIND_ME_SEO } from "../src/config/findMeCopy.js";
 import { CALC_META } from "../src/config/calculatorCopy.js";
 import { LOAN_TENURES, LOAN_DEPOSIT_PCT, loanBrandFromSlug, loanPath, loanModels, loanCopy, loanMonthly, loanFaqLd, rmLoan, modelGuide, loanSections } from "../src/utils/brandLoan.js";
 import { splitStock } from "../src/utils/stock.js";
@@ -51,14 +51,14 @@ const proofSentence = (p, lang) => !p ? "" : lang === "en"
   : (p.c != null ? `${p.n}+ salesman dan ${p.c}+ kereta aktif di Drevo` : `${p.n}+ salesman guna Drevo`);
 // "Apa itu Drevo": Malay first, English under it (mirrors sp2.about in the locale files).
 const ABOUT_DREVO = {
-  ms: { h: "Apa itu Drevo?", p: "Drevo ialah pasaran kereta Malaysia. Salesman kereta dapat halaman sendiri secara percuma di drevo.my/s/nama, kalkulator loan secara langsung dan CRM untuk lead. Dealer urus lot mereka dengan DrevoOS (ShiftOS).", salesmen: "Untuk salesman", dealers: "DrevoOS untuk dealer", calc: "Kalkulator loan", plans: "Pelan", articles: "Artikel" },
-  en: { h: "What is Drevo?", p: "Drevo is a Malaysian car marketplace. Car salesmen get a free page of their own at drevo.my/s/name, a live loan calculator and a lead CRM. Dealers run their lot on DrevoOS (ShiftOS).", salesmen: "For salesmen", dealers: "ShiftOS for dealers", calc: "Loan calculator", plans: "Plans", articles: "Articles" },
+  ms: { h: "Apa itu Drevo?", p: "Drevo ialah pasaran kereta Malaysia. Salesman kereta dapat halaman sendiri secara percuma di drevo.my/s/nama, kalkulator loan secara langsung dan CRM untuk lead. Dealer urus lot mereka dengan DrevoOS (ShiftOS).", findMe: "Carikan kereta untuk saya", salesmen: "Untuk salesman", dealers: "DrevoOS untuk dealer", calc: "Kalkulator loan", plans: "Pelan", articles: "Artikel" },
+  en: { h: "What is Drevo?", p: "Drevo is a Malaysian car marketplace. Car salesmen get a free page of their own at drevo.my/s/name, a live loan calculator and a lead CRM. Dealers run their lot on DrevoOS (ShiftOS).", findMe: "Find me a car", salesmen: "For salesmen", dealers: "ShiftOS for dealers", calc: "Loan calculator", plans: "Plans", articles: "Articles" },
 };
 const aboutDrevoHtml = () => {
   const one = (A, lang) => `<section${lang ? ` lang="${lang}"` : ""}>
     <h2>${esc(A.h)}</h2>
     <p>${esc(A.p)}</p>
-    <p><a href="${SITE_URL}/for-salesmen">${esc(A.salesmen)}</a> · <a href="${SITE_URL}/shiftos">${esc(A.dealers)}</a> · <a href="${SITE_URL}/calculator">${esc(A.calc)}</a> · <a href="${SITE_URL}/plans">${esc(A.plans)}</a> · <a href="${SITE_URL}/articles">${esc(A.articles)}</a></p>
+    <p><a href="${SITE_URL}/find-me">${esc(A.findMe)}</a> · <a href="${SITE_URL}/for-salesmen">${esc(A.salesmen)}</a> · <a href="${SITE_URL}/shiftos">${esc(A.dealers)}</a> · <a href="${SITE_URL}/calculator">${esc(A.calc)}</a> · <a href="${SITE_URL}/plans">${esc(A.plans)}</a> · <a href="${SITE_URL}/articles">${esc(A.articles)}</a></p>
     </section>`;
   return `${one(ABOUT_DREVO.ms)}\n    ${one(ABOUT_DREVO.en, "en")}`;
 };
@@ -793,6 +793,27 @@ const BRAND_LD = [
   },
 ];
 
+// /find-me for crawlers: the page's own words, Malay first with English under it. No
+// FAQPage markup: Google stopped showing FAQ results in May 2026.
+function findMeBody() {
+  const block = (c, H) => `<p>${esc(c.intro)}</p>
+    <h${H}>${esc(c.howTitle)}</h${H}>
+    <ol>${c.steps.map(([t, d]) => `<li><strong>${esc(t)}</strong> ${esc(d)}</li>`).join("")}</ol>
+    <h${H}>${esc(c.faqTitle)}</h${H}>
+    ${c.faq.map(([q, a]) => `<h${H + 1}>${esc(q)}</h${H + 1}><p>${esc(a)}</p>`).join("\n    ")}`;
+  const { ms, en } = FIND_ME_SEO;
+  return `  <main>
+    <h1>${esc(ms.h1)}</h1>
+    ${block(ms, 2)}
+    <p><a href="${SITE_URL}/showroom">Lihat kereta di Drevo</a></p>
+    <section lang="en">
+    <h2>English</h2>
+    <p><strong>${esc(en.h1)}</strong></p>
+    ${block(en, 3)}
+    </section>
+  </main>`;
+}
+
 function buildListingHtml({ title, description, h1, intro, cars, canonical, baseUrl, carBase, extraLd = [], hubs = [], image, lang = LISTING_SEO_DEFAULT_LANG, en = null, extraBody = "" }) {
   const L = listingSeoCopy(lang);
   const E = listingSeoCopy("en");
@@ -1347,7 +1368,7 @@ const STATIC_PAGES = {
   },
   // The board's own posts are buyer-typed and expire in 30 days, so crawlers
   // get the explainer only; single posts (/find-me/<id>) are noindex below.
-  "/find-me": () => htmlShell({ title: FIND_ME_COPY.title, description: FIND_ME_COPY.description, canonical: `${SITE_URL}/find-me`, image: OG_IMAGES.findMe, body: `  <main><h1>${esc(FIND_ME_COPY.h1)}</h1><p>${esc(FIND_ME_COPY.intro(5))}</p><p><a href="${SITE_URL}/showroom">Browse cars on Drevo</a></p></main>` }),
+  "/find-me": () => htmlShell({ lang: "ms", title: FIND_ME_SEO.ms.title, description: FIND_ME_SEO.ms.description, canonical: `${SITE_URL}/find-me`, image: OG_IMAGES.findMe, body: findMeBody() }),
   "/saved": () => htmlShell({ title: "Saved Cars | Drevo", description: "Your saved used car listings on Drevo.", canonical: `${SITE_URL}/saved`, robots: "noindex, follow", body: "  <main><h1>Saved cars</h1></main>" }),
   "/account": () => htmlShell({ title: "My Account | Drevo", description: "Your Drevo account.", canonical: `${SITE_URL}/account`, robots: "noindex, follow", body: "  <main><h1>My account</h1></main>" }),
 };

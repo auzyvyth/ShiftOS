@@ -8,6 +8,8 @@ import ChatSheet from '../components/chat/ChatSheet';
 import { supabase } from '../supabaseClient';
 import { setPostAuthReturn } from '../lib/buyerAuth';
 import { postTitle, postName, findMeError } from '../utils/findMe';
+import { FIND_ME_SEO } from '../config/findMeCopy';
+import { SITE_URL } from '../config/site';
 import { Sheet, useViewer } from './findme/shared';
 import FindMeLanding from './findme/FindMeLanding';
 import FindMeWizard, { readDraft, clearDraft } from './findme/FindMeWizard';
@@ -145,7 +147,14 @@ export default function FindMePage() {
 
   return (
     <div style={{ minHeight: '100vh', background: '#fff', display: 'flex', flexDirection: 'column' }}>
-      {id && <Helmet><meta name="robots" content="noindex, follow" /></Helmet>}
+      {id
+        ? <Helmet><meta name="robots" content="noindex, follow" /></Helmet>
+        : (
+          <Helmet>
+            <meta name="description" content={FIND_ME_SEO[i18n.language?.startsWith('ms') ? 'ms' : 'en'].description} />
+            <link rel="canonical" href={`${SITE_URL}/find-me`} />
+          </Helmet>
+        )}
       <MarketplaceHeader />
       <main id="main-content" className="fm" style={{ flex: 1, paddingBottom: id ? 24 : 0 }}>
         {id

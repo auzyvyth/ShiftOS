@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import { postName, postYears, postBudget, postPlace, postAge, MAX_SELLERS_PER_POST } from '../../utils/findMe';
+import { FIND_ME_SEO } from '../../config/findMeCopy';
 import { ShieldIcon, Thumb, photoFor, useModelPhotos } from './shared';
 
 // /find-me landing (FINDME-4). Layout = the owner's hand sketch (2026-12-20), look = the
@@ -20,6 +21,7 @@ import { ShieldIcon, Thumb, photoFor, useModelPhotos } from './shared';
 // "pilih kereta": there are no cars to choose from here.
 //   5. How it works: 3 full-width boxes open on one side (1 right, 2 left, 3 right), big
 //      number left / right / left, words always left-aligned.
+//   6. Questions (26 Dec): FIND_ME_SEO.faq, the same words the crawler page serves.
 // Owner's rules: no tints (colour on lines and text), no badges, no pills, no picture, no
 // search box. Data: posts = list_find_me_posts, mine = the buyer's own (FindMePage.jsx).
 
@@ -93,7 +95,8 @@ function RequestSection({ kind, posts, loadErr, photos, viewer, onHaveIt }) {
 }
 
 export default function FindMeLanding({ viewer, posts, mine, loadErr, onStart, onHaveIt }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const seo = FIND_ME_SEO[i18n.language?.startsWith('ms') ? 'ms' : 'en'];
   const photos = useModelPhotos();
   const steps = [
     { title: t('fm.how1'), sub: t('fm.how1Sub') },
@@ -125,7 +128,7 @@ export default function FindMeLanding({ viewer, posts, mine, loadErr, onStart, o
           </section>
         )}
 
-        <section className="fm-sec fm-sec-last">
+        <section className="fm-sec">
           <div className="fm-sec-top"><h2 className="fm-sec-h">{t('fm.howTitle')}</h2></div>
           <div className="fm-how">
             {steps.map(({ title, sub }, i) => (
@@ -133,6 +136,18 @@ export default function FindMeLanding({ viewer, posts, mine, loadErr, onStart, o
                 <i className="fm-how-n">{i + 1}</i>
                 <div><b>{title}</b><span>{sub}</span></div>
               </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="fm-sec fm-sec-last">
+          <div className="fm-sec-top"><h2 className="fm-sec-h">{seo.faqTitle}</h2></div>
+          <div className="fm-faq">
+            {seo.faq.map(([q, a]) => (
+              <details key={q}>
+                <summary>{q}<ChevronDown size={18} aria-hidden="true" /></summary>
+                <p>{a}</p>
+              </details>
             ))}
           </div>
         </section>

@@ -2,6 +2,8 @@
 // request" push lands. Reads admin_find_me_requests() (migration 20270108a, superadmin only),
 // which returns the car and budget, never the buyer. Draws nothing when there is no open request
 // or the function is not there yet.
+// FINDME-STATS: one line above the list, how many of the last 30 days' requests were answered and
+// how fast (admin_find_me_stats, migration 20270109a). No line until that migration is applied.
 import React, { useEffect, useState } from "react";
 import { platformClient } from "../../lib/platformClient";
 
@@ -17,6 +19,13 @@ function ago(iso) {
   return `${days} day${days === 1 ? "" : "s"} ago`;
 }
 
+const span = (min) => (min < 60 ? `${min} min` : min < 2880 ? `${Math.round(min / 60)} h` : `${Math.round(min / 1440)} days`);
+
+function statsLine(s) {
+  const line = `Last 30 days: ${s.requests} request${s.requests === 1 ? "" : "s"}, ${s.answered} answered`;
+  return s.median_first_reply_min == null ? line : `${line}, typical first reply ${span(s.median_first_reply_min)}`;
+}
+
 function details(r) {
   return [
     r.state || "Anywhere in Malaysia",
@@ -28,12 +37,18 @@ function details(r) {
 
 export default function FindMeRequestsCard() {
   const [rows, setRows] = useState([]);
+  const [stats, setStats] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
-    const load = () => platformClient.rpc("admin_find_me_requests").then(({ data, error }) => {
-      if (!cancelled && !error) setRows(data || []);
-    });
+    const load = () => {
+      platformClient.rpc("admin_find_me_requests").then(({ data, error }) => {
+        if (!cancelled && !error) setRows(data || []);
+      });
+      platformClient.rpc("admin_find_me_stats", { p_days: 30 }).then(({ data, error }) => {
+        if (!cancelled && !error) setStats(data?.[0] || null);
+      });
+    };
     load();
     // A tapped push brings an already open console to the front: read again then.
     const onShow = () => { if (document.visibilityState === "visible") load(); };
@@ -41,14 +56,15 @@ export default function FindMeRequestsCard() {
     return () => { cancelled = true; document.removeEventListener("visibilitychange", onShow); };
   }, []);
 
-  if (!rows.length) return null;
+  if (!rows.length && !stats?.requests) return null;
 
   return (
     <div style={{ marginBottom: 30 }}>
       <p style={{ margin: "0 0 10px", fontSize: 11, color: "#475569", textTransform: "uppercase", letterSpacing: "0.12em", fontWeight: 700 }}>
         Open Find me requests ({rows.length})
       </p>
-      <div style={{ border: "1px solid rgba(255,255,255,0.06)", borderRadius: 10, overflow: "hidden" }}>
+      {stats?.requests > 0 && <p style={{ margin: "0 0 10px", fontSize: 12.5, color: "#9ca3af" }}>{statsLine(stats)}</p>}
+      <div style={{ border: rows.length ? "1px solid rgba(255,255,255,0.06)" : 0, borderRadius: 10, overflow: "hidden" }}>
         {rows.map((r, i) => (
           <a key={r.id} href={`/find-me/${r.id}`} target="_blank" rel="noopener noreferrer"
             style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", textDecoration: "none", borderTop: i ? "1px solid rgba(255,255,255,0.06)" : "none", minWidth: 0 }}>
