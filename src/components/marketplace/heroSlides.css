@@ -107,7 +107,7 @@
   .hhs-track { position: relative; }
   .hhs .hhs-item--headline { position: absolute; inset: 0; }
   .hhs .hhs-item--headline > .hh { flex: 1; min-height: 0; height: auto; display: flex; flex-direction: column; }
-  .hhs .hhs-item--headline .hh-inner { flex: 1; min-height: 0; height: auto; display: flex; flex-direction: column; padding: 22px 0 46px; }
+  .hhs .hhs-item--headline .hh-inner { flex: 1; min-height: 0; height: auto; display: flex; flex-direction: column; padding: 22px 0 58px; }
   .hhs .hhs-item--headline .hh-h1 { position: static; margin: 0 20px; font-size: min(52px, 12.4vw); line-height: .94; }
   .hhs .hhs-item--headline .hh-sub { position: static; margin: 14px 20px 0; max-width: none; font-size: 16px; }
   .hhs .hhs-item--headline .hh-sub2 { position: static; margin: 4px 20px 0; max-width: 19em; font-size: 14px; }
