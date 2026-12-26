@@ -11,7 +11,7 @@ const ARTICLE = {
   description:
     'Panduan lengkap cara urus stok kereta terpakai Malaysia guna sistem digital. Tinggalkan Excel & WhatsApp — guna app urus stok kereta untuk pantau kos, umur stok dan keuntungan setiap unit secara automatik.',
   datePublished: '2026-06-22',
-  dateModified: '2026-06-22',
+  dateModified: '2026-12-22',
   readMins: 7,
 };
 
@@ -121,6 +121,7 @@ export default function UrusStokDigitalArticle() {
 
             <section>
               <p style={{ color: '#4b5563', lineHeight: 1.75, marginBottom: 12, fontSize: 16 }}>
+                <strong style={{ color: '#111827' }}>Jawapan ringkas:</strong>{' '}
                 <strong style={{ color: '#111827' }}>Cara terbaik urus stok kereta terpakai hari ini ialah guna sistem digital</strong> — sebuah app urus stok kereta yang merekod setiap unit di satu tempat, dari kos beli sehingga harga jual. Bagi kebanyakan dealer kereta terpakai di Malaysia, ini bermakna meninggalkan Excel dan WhatsApp, dan beralih kepada sistem urus stok kereta terpakai yang mengira keuntungan dan umur stok secara automatik.
               </p>
               <p style={{ color: '#4b5563', lineHeight: 1.75 }}>

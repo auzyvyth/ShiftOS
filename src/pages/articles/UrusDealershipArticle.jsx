@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Clock, Calendar, ChevronRight, CheckCircle } from 'lucide-react';
 import MarketplaceHeader from '../../components/MarketplaceHeader';
 import MarketplaceFooter from '../../components/MarketplaceFooter';
+import ArticleSources from '../../components/articles/ArticleSources';
 
 const ARTICLE = {
   slug: 'cara-urus-dealership-kedai-kereta-terpakai',
@@ -11,7 +12,7 @@ const ARTICLE = {
   description:
     'Panduan praktikal cara urus dealership dan kedai kereta terpakai di Malaysia: kawal umur stok, susul lead, pantau prestasi salesman dan komisen, uruskan dokumen, handover selepas jual, dan nombor harian yang perlu dilihat.',
   datePublished: '2026-10-03',
-  dateModified: '2026-11-16',
+  dateModified: '2026-12-22',
   readMins: 8,
 };
 
@@ -80,6 +81,13 @@ function Checklist({ items }) {
   );
 }
 
+// Official pages behind the facts above. Rendered by ArticleSources (see that file for the rules).
+const SOURCES = [
+  { org: 'PUSPAKOM', title: 'Jenis dan yuran pemeriksaan kenderaan', url: 'https://www.puspakom.com.my/inspection-types-fees/' },
+  { org: 'Jabatan Pengangkutan Jalan (JPJ)', title: 'Panduan pindah milik kenderaan secara sukarela (dalam bahasa Inggeris)', url: 'https://www.jpj.gov.my/en/guide-to-voluntary-transfer-of-ownership/' },
+  { org: 'Jabatan Perlindungan Data Peribadi', title: 'Akta Perlindungan Data Peribadi 2010 (Akta 709)', url: 'https://www.pdp.gov.my/en/akta/pdp-act-2010-en/' },
+];
+
 export default function UrusDealershipArticle() {
   return (
     <>
@@ -142,6 +150,7 @@ export default function UrusDealershipArticle() {
 
             <section>
               <p style={P}>
+                <strong style={{ color: '#111827' }}>Jawapan ringkas:</strong>{' '}
                 <strong style={{ color: '#111827' }}>Urus dealership atau kedai kereta terpakai sebenarnya ialah urus enam perkara serentak:</strong> stok, lead, salesman, dokumen, handover selepas jual, dan nombor yang memberitahu sama ada semua itu menjana untung. Kebanyakan kedai bukan rugi kerana tiada pembeli, tetapi kerana satu daripada enam perkara ini terlepas pandang: kereta duduk terlalu lama, lead tidak dijawab, atau komisen dibayar atas deal yang untungnya nipis.
               </p>
               <p style={P}>
@@ -299,6 +308,8 @@ export default function UrusDealershipArticle() {
                 ))}
               </div>
             </section>
+
+            <ArticleSources note='Fakta dalam artikel ini boleh disemak pada laman berikut.' items={SOURCES} />
 
             <section>
               <h2 style={{ ...H2, marginBottom: 20 }}>Baca Seterusnya</h2>

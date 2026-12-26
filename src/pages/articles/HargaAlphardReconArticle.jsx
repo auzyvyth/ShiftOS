@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Clock, Calendar, ChevronRight, CheckCircle } from 'lucide-react';
 import MarketplaceHeader from '../../components/MarketplaceHeader';
 import MarketplaceFooter from '../../components/MarketplaceFooter';
+import ArticleSources from '../../components/articles/ArticleSources';
 
 // Every price below is either an official launch price (sourced) or an asking
 // price on Drevo on the snapshot date. Nothing here promises a price, loan
@@ -14,7 +15,7 @@ const ARTICLE = {
   description:
     'Berapa harga Alphard recon sekarang, beza gred 2.5 SC (AH30) dan 2.5 Z (AH40), harga rasmi UMW Toyota sebagai perbandingan, dan apa perlu disemak sebelum bayar deposit.',
   datePublished: '2026-10-13',
-  dateModified: '2026-10-13',
+  dateModified: '2026-12-22',
   readMins: 7,
 };
 
@@ -81,6 +82,13 @@ const SNAPSHOT = [
   { year: '2023', grade: '2.5 SC', price: 'RM212,000', km: '26,834 km', n: 1 },
   { year: '2022', grade: '2.5 SC', price: 'RM205,000', km: '31,670 km', n: 1 },
   { year: '2021', grade: '2.5 SC', price: 'RM193,000', km: '30,756 km', n: 1 },
+];
+
+// Official pages behind the facts above. Rendered by ArticleSources (see that file for the rules).
+const SOURCES = [
+  { org: 'Toyota Malaysia (UMW Toyota)', title: 'Laman rasmi Toyota Alphard', url: 'https://www.toyota.com.my/en/models/alphard.html' },
+  { org: 'Toyota Malaysia (UMW Toyota)', title: 'Senarai harga rasmi Toyota', url: 'https://www.toyota.com.my/en/price-and-model-tools/price-list.html' },
+  { org: 'Bank Negara Malaysia', title: 'Lima perkara utama Akta Sewa Beli (Pindaan) 2026', url: 'https://www.bnm.gov.my/bm/berita/panduan-pengguna-lima-sorotan-utama-akta-sewa-beli-pindaan-2026/' },
 ];
 
 export default function HargaAlphardReconArticle() {
@@ -256,6 +264,8 @@ export default function HargaAlphardReconArticle() {
                 ))}
               </div>
             </section>
+
+            <ArticleSources note='Fakta dalam artikel ini boleh disemak pada laman berikut.' items={SOURCES} />
 
             <section>
               <h2 style={{ fontSize: 20, fontWeight: 700, color: '#111827', marginBottom: 20 }}>Baca Seterusnya</h2>

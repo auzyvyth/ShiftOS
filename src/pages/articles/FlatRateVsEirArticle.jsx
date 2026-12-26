@@ -5,6 +5,7 @@ import { Clock, Calendar, ChevronRight, CheckCircle } from 'lucide-react';
 import MarketplaceHeader from '../../components/MarketplaceHeader';
 import MarketplaceFooter from '../../components/MarketplaceFooter';
 import { SITE_URL } from '../../config/site';
+import ArticleSources from '../../components/articles/ArticleSources';
 
 // English companion to AktaSewaBeli2026Article (Malay). Every number here was
 // computed with src/utils/financing.js (flatToEir, monthlyPayment) on
@@ -17,7 +18,7 @@ const ARTICLE = {
   description:
     'Malaysia replaced flat-rate car loans with EIR on a reducing balance from 1 June 2026. What changed, why 3.5% flat is really about 6.44% EIR, a full Proton Saga loan worked year by year, and what early settlement now saves you.',
   datePublished: '2026-10-18',
-  dateModified: '2026-10-18',
+  dateModified: '2026-12-22',
   readMins: 9,
   lang: 'en', // crawler page language (api/og.js); articles without it are Malay
 };
@@ -115,6 +116,11 @@ function Checklist({ items }) {
     </div>
   );
 }
+
+// Official pages behind the facts above. Rendered by ArticleSources (see that file for the rules).
+const SOURCES = [
+  { org: 'Bank Negara Malaysia', title: 'Five key highlights of the Hire-Purchase (Amendment) Act 2026', url: 'https://www.bnm.gov.my/-/consumerguide-hpa2026' },
+];
 
 export default function FlatRateVsEirArticle() {
   return (
@@ -344,6 +350,8 @@ export default function FlatRateVsEirArticle() {
                 ))}
               </div>
             </section>
+
+            <ArticleSources title="Sources" note='You can check the facts in this article on these pages.' items={SOURCES} />
 
             <div style={{ background: 'rgba(220,38,38,0.05)', border: '1px solid rgba(220,38,38,0.15)', borderRadius: 14, padding: 28, textAlign: 'center' }}>
               <p style={{ fontWeight: 700, fontSize: 18, color: '#111827', marginBottom: 8 }}>Work Out Your Instalment in EIR</p>

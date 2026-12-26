@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Clock, Calendar, ChevronRight, CheckCircle, AlertCircle, Info } from 'lucide-react';
 import MarketplaceHeader from '../../components/MarketplaceHeader';
 import MarketplaceFooter from '../../components/MarketplaceFooter';
+import ArticleSources from '../../components/articles/ArticleSources';
 
 const ARTICLE = {
   slug: 'cara-pindah-milik-kereta-mysikap',
@@ -11,7 +12,7 @@ const ARTICLE = {
   description:
     'Panduan langkah demi langkah cara buat pindah milik kereta secara online menggunakan sistem MySikap JPJ 2026. Dokumen diperlukan, kos, tempoh masa, dan tips mengelak kesilapan biasa.',
   datePublished: '2026-06-13',
-  dateModified: '2026-10-05',
+  dateModified: '2026-12-22',
   readMins: 7,
 };
 
@@ -58,6 +59,12 @@ const jsonLd = {
     },
   ],
 };
+
+// Official pages behind the facts above. Rendered by ArticleSources (see that file for the rules).
+const SOURCES = [
+  { org: 'Jabatan Pengangkutan Jalan (JPJ)', title: 'Panduan pindah milik kenderaan secara sukarela (dalam bahasa Inggeris)', url: 'https://www.jpj.gov.my/en/guide-to-voluntary-transfer-of-ownership/' },
+  { org: 'PUSPAKOM', title: 'Jenis dan yuran pemeriksaan kenderaan', url: 'https://www.puspakom.com.my/inspection-types-fees/' },
+];
 
 export default function MySikapArticle() {
   return (
@@ -270,6 +277,8 @@ export default function MySikapArticle() {
             </section>
 
             {/* Read more */}
+            <ArticleSources note='Fakta dalam artikel ini boleh disemak pada laman berikut.' items={SOURCES} />
+
             <section>
               <h2 style={{ fontSize: 20, fontWeight: 700, color: '#111827', marginBottom: 20 }}>Baca Seterusnya</h2>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 14 }}>

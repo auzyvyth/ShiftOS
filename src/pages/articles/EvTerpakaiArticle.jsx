@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Clock, Calendar, ChevronRight, CheckCircle, XCircle } from 'lucide-react';
 import MarketplaceHeader from '../../components/MarketplaceHeader';
 import MarketplaceFooter from '../../components/MarketplaceFooter';
+import ArticleSources from '../../components/articles/ArticleSources';
 
 const ARTICLE = {
   slug: 'beli-kereta-ev-terpakai-apa-perlu-semak',
@@ -11,7 +12,7 @@ const ARTICLE = {
   description:
     'Panduan beli EV terpakai di Malaysia: cara semak kesihatan bateri (State of Health), waranti bateri bila pindah milik, cukai jalan EV 2026, insurans, pengecas di rumah dan susut nilai.',
   datePublished: '2026-10-03',
-  dateModified: '2026-10-03',
+  dateModified: '2026-12-22',
   readMins: 8,
 };
 
@@ -66,6 +67,12 @@ const jsonLd = {
 const P = { color: '#4b5563', lineHeight: 1.75, marginBottom: 12, fontSize: 16 };
 const H2 = { fontSize: 20, fontWeight: 700, color: '#111827', marginBottom: 12 };
 const STRONG = { color: '#111827' };
+
+// Official pages behind the facts above. Rendered by ArticleSources (see that file for the rules).
+const SOURCES = [
+  { org: 'Jabatan Pengangkutan Jalan (JPJ)', title: 'Kadar lesen kenderaan motor (cukai jalan) bagi kenderaan elektrik (PDF)', url: 'https://www.jpj.gov.my/wp-content/uploads/2026/07/Lampiran-B-01.04.2026-Garis-Panduan-Kadar-LKM-Bagi-Kenderaan-Motor-Elektrik-ZEVs.pdf' },
+  { org: 'paultan.org', title: 'Laporan data MAA: jualan kereta elektrik baharu 2025', url: 'https://paultan.org/2026/01/20/maa-30848-ev-baru-dijual-pada-tahun-2025-di-msia-yoy-naik-109-hibrid-juga-naik-25-38515-unit/' },
+];
 
 export default function EvTerpakaiArticle() {
   return (
@@ -129,6 +136,7 @@ export default function EvTerpakaiArticle() {
 
             <section>
               <p style={P}>
+                <strong style={{ color: '#111827' }}>Jawapan ringkas:</strong>{' '}
                 <strong style={STRONG}>Perkara paling penting bila beli EV terpakai ialah bateri</strong>: berapa banyak kapasiti yang tinggal, dan sama ada waranti bateri masih berjalan untuk anda sebagai pemilik baharu. Enjin kereta petrol boleh didengar dan dirasa semasa pandu uji. Bateri EV tidak. Anda perlukan laporan dan dokumen.
               </p>
               <p style={P}>
@@ -288,6 +296,8 @@ export default function EvTerpakaiArticle() {
                 ))}
               </div>
             </section>
+
+            <ArticleSources note='Fakta dalam artikel ini boleh disemak pada laman berikut.' items={SOURCES} />
 
             <section>
               <h2 style={{ fontSize: 20, fontWeight: 700, color: '#111827', marginBottom: 20 }}>Baca Seterusnya</h2>
