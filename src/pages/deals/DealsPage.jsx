@@ -885,8 +885,8 @@ const CSS = `
   .dl-bf .bf2-in { max-width: 1360px; padding: 0 var(--dl-gut); }
   .dl-bf .bf2-h { margin-top: 8px; }
   .dl-bf + .dl-sec { margin-top: calc(var(--dl-sp) - var(--dl-gap)); }
-  .dl-bf .bf2-h em { font-style: normal; color: #dc2626; }
-  .dl-bf .bf2-h { font-size: clamp(32px, 4.4vw, 54px); letter-spacing: -.03em; }
+  .dl-bf .bf2-h em { display: block; font-style: normal; color: #dc2626; }
+  .dl-bf .bf2-h { font-size: clamp(min(32px, 8vw), 4.4vw, 54px); letter-spacing: -.03em; }
   .dl-hero { display: flex; flex-direction: column; gap: var(--dl-gap); }
   .dl-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #dc2626; }
   .dl-facts { margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-radius: 16px; background: #fff; box-shadow: 0 14px 34px rgba(15,23,42,.07), inset 0 0 0 1px rgba(15,23,42,.06); }
@@ -1248,7 +1248,6 @@ const CSS = `
   }
   @media (min-width: 900px) {
     .dl-hero { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 32px; }
-    .dl-bf .bf2-h em { display: block; }
     .dl-facts { flex: 0 0 auto; grid-auto-columns: auto; }
     .dl-facts > div { padding: 16px 26px; }
     .dl-facts dd { font-size: 30px; }
