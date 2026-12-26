@@ -1,8 +1,8 @@
-/* Find me a car (FINDME-4). Owner 2026-12-20: "Use our design layouts and themes. The whole
-   page." So the look is the marketplace home's (src/components/marketplace/home.css): Bebas
-   Neue italic headline (ink #0f1115, red second line), Outfit everywhere else, section titles
-   Outfit 600 with the short red underline, white cards on a #e6e7ea line, the home's red
-   button. Owner's rules on top: no tints (colour on lines and text), no badges, no pills.
+/* Find me a car (FINDME-4). Fonts and buttons are the marketplace home's
+   (src/components/marketplace/home.css): Bebas Neue italic headline (ink #0f1115, red second
+   line), Outfit everywhere else, the home's red button. Owner 2026-12-26: "cleaner, more
+   premium, keep the white theme", and it must be a desktop page too, not a stretched phone.
+   Owner's earlier rules stay: no tints (colour on lines and text), no badges, no pills.
    Used by src/pages/findme/*.jsx only. DESIGN.md > "Find me page" has the rules. */
 
 /* Same values as the home page's --hm-* tokens. */
@@ -12,39 +12,22 @@
 .fm-wrap { max-width: 1100px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); box-sizing: border-box; }
 .fm-h { font-family: var(--fm-head); font-style: italic; font-weight: 400; letter-spacing: .2px; margin: 0; color: var(--fm-ink); }
 
-/* Owner's sketch (2026-12-20), action first. One column, max 760px, on every screen:
-   headline + short line -> New | Used side by side -> new-car requests -> used-car requests
-   -> how it works.
-   Design review (20 Dec, owner: "critique the spacing, the hierarchy"). Rules that came out of it:
-   - ONE loud thing per screen: the headline, then the two New | Used buttons (filled ink).
-     Red is for the headline's second line and the Kereta baharu button (the main goal);
-     no red underlines, no red step numbers.
-   - Spacing scale 8 / 12 / 16 / 24 / 40 / 56: sections 40 apart (56 desktop), title -> content
-     16, cards 12 apart, card padding 16. Nothing on the page uses another value.
-   - Type steps: headline (Bebas) > section title 22/700 > card name 16/500 > meta 13 muted. */
-/* Background (owner, 20 Dec: "a little smudge of gradients, make it look premium, like our
-   premium design"): soft blurred smudges in the Premium red (RenewSheet / OfferWizard glow,
-   rgba(220,38,38,..)) and graphite over the marketplace ground #F7F6F2. Background only:
-   cards and buttons stay white, per the owner's no-tint rule. No animation. */
-.fm-land { position: relative; overflow: hidden; background: #f7f6f2; }
-.fm-land::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 1100px; pointer-events: none;
-  background:
-    radial-gradient(ellipse 60% 420px at 92% -60px, rgba(220, 38, 38, .16), rgba(220, 38, 38, 0) 72%),
-    radial-gradient(ellipse 55% 360px at -5% 260px, rgba(15, 17, 21, .07), rgba(15, 17, 21, 0) 70%),
-    radial-gradient(ellipse 50% 320px at 105% 720px, rgba(220, 38, 38, .10), rgba(220, 38, 38, 0) 70%),
-    linear-gradient(180deg, #fff 0%, #fbfaf8 40%, #f7f6f2 100%); }
-.fm-page { position: relative; z-index: 1; max-width: 760px; }
-.fm-hero { padding: 40px 0 0; }
+/* LANDING. Phone: one column, action first. From 900px: a 1160px page, the hero in two columns
+   (action | how it works), request cards two to a row, questions beside their title.
+   - White ground; structure comes from hairlines and space, not from fills.
+   - Red only on the headline's second line and the Kereta baharu button (the main goal).
+   - Spacing: 12 / 16 / 24 / 32, sections 48 apart (80 desktop). */
+.fm-land .fm-page { max-width: 760px; }
+.fm-hero { padding: 32px 0 0; }
 .fm-title { font-size: clamp(48px, 13vw, 84px); line-height: .92; }
 .fm-title b { display: block; color: var(--fm-red); font-weight: 400; }
-.fm-lead { margin: 16px 0 0; max-width: 34ch; font-weight: 500; font-size: clamp(16px, 2vw, 18px); line-height: 1.45; color: var(--fm-sub); }
+.fm-lead { margin: 16px 0 0; max-width: 36ch; font-weight: 400; font-size: clamp(16px, 2vw, 19px); line-height: 1.5; color: var(--fm-sub); }
 
-/* New | Used: the page's main action, so the strongest objects after the headline. Filled ink
-   (the marketplace's one dark, #0f1115) at control size, per DESIGN.md. */
-.fm-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
-.fm-choice { min-height: 60px; padding: 12px; box-sizing: border-box; background: var(--fm-ink); border: 0; border-radius: 14px;
-  font: 700 clamp(16px, 4.2vw, 18px) 'Outfit', system-ui, sans-serif; color: #fff; cursor: pointer; text-align: center;
-  box-shadow: 0 8px 20px -10px rgba(15, 17, 21, .55); transition: background .15s ease; }
+/* New | Used: the page's main action. Kereta terpakai is filled ink, Kereta baharu the red. */
+.fm-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 28px; max-width: 480px; }
+.fm-choice { min-height: 58px; padding: 12px; box-sizing: border-box; background: var(--fm-ink); border: 0; border-radius: 14px;
+  font: 700 clamp(16px, 4.2vw, 17px) 'Outfit', system-ui, sans-serif; color: #fff; cursor: pointer; text-align: center;
+  box-shadow: 0 10px 22px -12px rgba(15, 17, 21, .5); transition: background .15s ease; }
 .fm-choice:active { transform: translateY(1px); }
 .fm-choice:focus-visible { outline: 2px solid var(--fm-red); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { .fm-choice:hover { background: #2a2e36; } }
@@ -52,38 +35,39 @@
 .fm-choice.red { background: linear-gradient(180deg, #ef3434, #c81414);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 2px 0 #9b0f0f, 0 8px 18px rgba(220,38,38,.28); }
 @media (hover: hover) and (pointer: fine) { .fm-choice.red:hover { background: linear-gradient(180deg, #e52b2b, #b81010); } }
-.fm-free { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; font-size: 13px; color: var(--fm-mut); text-align: center; }
+.fm-free { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 16px 0 0; max-width: 480px; font-size: 13px; color: var(--fm-mut); text-align: center; }
 
-/* Section titles: Outfit 700, no underline (red stays on the headline); muted "Lihat semua". */
-.fm-sec { padding-top: 40px; }
-.fm-sec-last { padding-bottom: 56px; }
-@media (min-width: 760px) { .fm-sec { padding-top: 56px; } .fm-sec-last { padding-bottom: 72px; } }
+.fm-sec { padding-top: 48px; }
+.fm-sec-last { padding-bottom: 64px; }
 .fm-sec-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.fm-sec-h { margin: 0; font: 700 clamp(20px, 2.6vw, 24px)/1.2 'Outfit', system-ui, sans-serif; letter-spacing: -.2px; color: var(--fm-ink); }
+.fm-sec-h { margin: 0; font: 600 clamp(20px, 2.4vw, 26px)/1.2 'Outfit', system-ui, sans-serif; letter-spacing: -.3px; color: var(--fm-ink); }
 .fm-link { background: none; border: 0; color: var(--fm-mut); font: 500 14px 'Outfit', system-ui, sans-serif; cursor: pointer; padding: 8px 0; text-decoration: none; display: inline-flex; gap: 8px; align-items: center; white-space: nowrap; }
 .fm-link svg { color: var(--fm-ink); }
 @media (hover: hover) and (pointer: fine) { .fm-link:hover { color: var(--fm-ink); } }
 .fm-empty { margin: 12px 0 0; font-size: 14px; color: var(--fm-sub); line-height: 1.5; }
+/* A section with no request yet: the sentence and that section's own button. */
+.fm-none { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 16px; padding: 20px; border: 1px solid var(--fm-line); border-radius: 18px; }
+.fm-none p { margin: 0; font-size: 15px; color: var(--fm-sub); }
 
-/* Requests (owner, 20 Dec): each request is its own white card, apart from the next one.
-   The request on the left; "Saya ada" (or "Lihat") on the right as a plain underlined link,
-   no red button. */
-.fm-list { display: grid; gap: 12px; margin-top: 16px; }
-.fm-tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; background: #fff; border: 1.5px solid var(--fm-line);
-  border-radius: 14px; box-shadow: var(--fm-shadow); }
-.fm-tr-wait { min-height: 88px; box-shadow: none; }
-.fm-td-req { display: flex; align-items: center; gap: 16px; padding: 12px 16px; min-width: 0; text-decoration: none; color: inherit; }
-.fm-td-req .fm-thumb { width: clamp(64px, 16vw, 88px); height: auto; aspect-ratio: 4 / 3; }
+/* Requests: each its own white card. The request on the left; "Saya ada" (or "Lihat") on the
+   right as a plain underlined link, no red button. */
+.fm-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 16px; }
+.fm-tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; background: #fff; border: 1px solid var(--fm-line);
+  border-radius: 18px; transition: box-shadow .2s ease, border-color .2s ease; }
+@media (hover: hover) and (pointer: fine) { .fm-tr:not(.fm-tr-wait):hover { border-color: #d6d8dd; box-shadow: 0 24px 40px -28px rgba(15, 17, 21, .28); } }
+.fm-tr-wait { min-height: 104px; }
+.fm-td-req { display: flex; align-items: center; gap: 16px; padding: 16px; min-width: 0; text-decoration: none; color: inherit; }
+.fm-td-req .fm-thumb { width: clamp(72px, 18vw, 96px); height: auto; aspect-ratio: 4 / 3; }
 .fm-td-req .fm-thumb img { object-fit: contain; }
 .fm-td-in { min-width: 0; }
 /* Car name in the normal body weight, each word starting with a capital (owner, 20 Dec). */
 .fm-td-in b { display: block; font-size: 16px; font-weight: 500; color: var(--fm-ink); line-height: 1.25; overflow-wrap: anywhere; text-transform: capitalize; }
-.fm-td-in span { display: block; font-size: 13px; color: var(--fm-mut); margin-top: 4px; }
-.fm-td-in em { display: block; font-style: normal; font-size: 13px; font-weight: 600; color: var(--fm-mut); margin-top: 4px; }
+.fm-td-in span { display: block; font-size: 13px; color: var(--fm-mut); margin-top: 4px; line-height: 1.45; }
+.fm-td-in em { display: block; font-style: normal; font-size: 13px; font-weight: 600; color: var(--fm-mut); margin-top: 6px; }
 .fm-td-in em.on { color: #15803d; }
 /* Phone: only the photo, the name and the year. */
 @media (max-width: 600px) { .fm-td-more { display: none !important; } }
-.fm-td-act { padding: 12px 16px 12px 4px; }
+.fm-td-act { padding: 16px 20px 16px 4px; }
 .fm-act { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; background: none; border: 0; cursor: pointer; white-space: nowrap;
   font: 600 14px 'Outfit', system-ui, sans-serif; color: var(--fm-ink); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
 .fm-act:focus-visible { outline: 2px solid var(--fm-red); outline-offset: 2px; }
@@ -94,26 +78,48 @@
   .fm-td-act { padding: 12px 12px 12px 0; }
 }
 
-/* How it works (the sketch): 3 full-width boxes, each open on one side (1 right, 2 left,
-   3 right). The open side runs off the edge of the screen, so it reads as a band that comes in
-   from the side, not as a box with a missing line. Big black number left / right / left; the
-   words always left-aligned. --fm-bleed = the distance from the column to the screen edge. */
-.fm-how { --fm-bleed: calc(max(0px, (100vw - 760px) / 2) + clamp(16px, 4vw, 48px)); display: grid; gap: 12px; margin-top: 16px; }
-.fm-how-step { display: flex; align-items: center; gap: 16px; padding: 16px; background: #fff; border: 1.5px solid var(--fm-line); box-shadow: var(--fm-shadow); }
-.fm-how-step:nth-child(odd) { border-right: 0; border-radius: 14px 0 0 14px; margin-right: calc(-1 * var(--fm-bleed)); padding-right: var(--fm-bleed); }
-.fm-how-step.flip { flex-direction: row-reverse; border-left: 0; border-radius: 0 14px 14px 0; margin-left: calc(-1 * var(--fm-bleed)); padding-left: var(--fm-bleed); }
-.fm-how-step > div { flex: 1; min-width: 0; text-align: left; }
-.fm-how-n { flex: none; width: 48px; text-align: center; font: italic 400 56px/.85 var(--fm-head); color: var(--fm-ink); }
-.fm-how-step b { display: block; font-size: 16px; font-weight: 700; line-height: 1.25; color: var(--fm-ink); }
-.fm-how-step span { display: block; font-size: 13px; color: var(--fm-mut); line-height: 1.45; margin-top: 4px; }
-/* Questions (26 Dec): one white card per question, closed until tapped. */
-.fm-faq { display: grid; gap: 12px; margin-top: 16px; }
-.fm-faq details { background: #fff; border: 1.5px solid var(--fm-line); border-radius: 14px; box-shadow: var(--fm-shadow); }
-.fm-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; list-style: none; cursor: pointer; font-size: 16px; font-weight: 500; line-height: 1.35; color: var(--fm-ink); }
+/* How it works: three numbered steps split by hairlines, in one quiet panel. */
+.fm-how { display: grid; margin-top: 16px; }
+.fm-how-step { display: flex; align-items: flex-start; gap: 16px; padding: 20px 0; border-top: 1px solid var(--fm-line); }
+.fm-how-step:last-child { padding-bottom: 0; }
+.fm-how-step > div { flex: 1; min-width: 0; }
+.fm-how-n { flex: none; width: 36px; font: italic 400 48px/.85 var(--fm-head); color: var(--fm-ink); }
+.fm-how-step b { display: block; font-size: 17px; font-weight: 600; line-height: 1.25; color: var(--fm-ink); }
+.fm-how-step span { display: block; font-size: 14px; color: var(--fm-mut); line-height: 1.5; margin-top: 6px; }
+/* Questions: hairline rows, closed until tapped. */
+.fm-faq { margin-top: 16px; border-bottom: 1px solid var(--fm-line); }
+.fm-faq details { border-top: 1px solid var(--fm-line); }
+.fm-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; list-style: none; cursor: pointer; font-size: 17px; font-weight: 500; line-height: 1.35; color: var(--fm-ink); }
 .fm-faq summary::-webkit-details-marker { display: none; }
+.fm-faq summary:focus-visible { outline: 2px solid var(--fm-red); outline-offset: 2px; }
 .fm-faq summary svg { flex: none; color: var(--fm-mut); }
 .fm-faq details[open] summary svg { transform: rotate(180deg); }
-.fm-faq p { margin: 0; padding: 0 16px 16px; font-size: 14px; line-height: 1.55; color: var(--fm-sub); }
+.fm-faq p { margin: -4px 0 0; padding: 0 0 20px; max-width: 62ch; font-size: 15px; line-height: 1.6; color: var(--fm-sub); }
+
+@media (min-width: 900px) {
+  .fm-land .fm-page { max-width: 1160px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); column-gap: 72px; }
+  .fm-hero { grid-column: 1; grid-row: 1; align-self: center; padding: 72px 0 80px; }
+  .fm-title { font-size: clamp(64px, 7vw, 100px); }
+  .fm-lead { margin-top: 24px; }
+  .fm-choices { margin-top: 36px; }
+  .fm-sec { padding-top: 56px; }
+  /* The steps move up beside the headline. */
+  .fm-how-sec { grid-column: 2; grid-row: 1; align-self: center; box-sizing: border-box; padding: 32px; border: 1px solid var(--fm-line); border-radius: 24px;
+    box-shadow: 0 40px 70px -48px rgba(15, 17, 21, .3); }
+  .fm-how-sec .fm-sec-h { font-size: 20px; }
+  .fm-how { margin-top: 20px; }
+  .fm-board { grid-column: 1 / -1; border-top: 1px solid var(--fm-line); padding-top: 8px; }
+  .fm-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+  .fm-td-req { gap: 20px; padding: 20px; }
+  .fm-td-req .fm-thumb { width: 128px; }
+  .fm-td-in b { font-size: 18px; }
+  .fm-none { margin-top: 24px; padding: 24px 28px; }
+  .fm-faq-sec { grid-column: 1 / -1; margin-top: 80px; padding: 56px 0 96px; border-top: 1px solid var(--fm-line);
+    display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); column-gap: 72px; align-items: start; }
+  .fm-faq-sec .fm-faq { margin-top: 0; }
+  .fm-faq-sec .fm-faq details:first-child { border-top: 0; }
+  .fm-faq-sec .fm-faq details:first-child summary { padding-top: 0; }
+}
 
 /* Thumbnail used by the rows and the request page: white ground, never a tint. */
 .fm-thumb { width: 96px; height: 72px; flex: none; border-radius: 10px; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; }

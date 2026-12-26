@@ -215,21 +215,18 @@ layouts and themes. The whole page." So the look is the marketplace home's
 - Headline: Bebas Neue italic, ink `#0f1115`, second line red (as `.hh-h1`). Everything else Outfit.
   Section titles Outfit 600 with the short red underline (as `.hm-head h2.hm-ul`); "Lihat semua"
   muted with a red arrow (as `.hm-all`). Form questions also Bebas italic.
-- White cards on a 1.5px `#e6e7ea` line, radius 14, shadow `0 1px 2px`. Main button = the home
-  page's red button (`.hh-cta`). A picked form card = red border on white, red text.
-- Owner's rules on top: no tints anywhere (colour on lines and text, never a fill), no badges,
-  no pill shapes, no car picture in the hero, no search box, no privacy box, no dark strip.
-- Landing follows the owner's hand sketch, action first, one 760px column on the marketplace
-  ground `#F7F6F2` with soft blurred smudges in the Premium red and graphite (background only): a 4-word
-  headline + one short line; Kereta baharu | Kereta terpakai side by side; new-car requests, then
-  used-car requests, each request its own white card (car name in normal weight, each word capitalised) with "Saya ada" / "Lihat" as an underlined
-  link (no red button); on a phone a card is only the photo, the name and the year; "How it
-  works" = 3 boxes open on one side (1 right, 2 left, 3 right) that run off the screen edge,
-  big black Bebas number left / right / left, words always left-aligned.
-- Hierarchy (design review, 20 Dec): headline first, then the New | Used buttons (filled ink),
-  then everything else. Red only on the headline's second line and the Kereta baharu button
-  (the page's main goal; Kereta terpakai is filled ink). No red underlines under section
-  titles. Spacing scale 8 / 12 / 16 / 24 / 40 / 56 (sections 40 apart, 56 on desktop).
+- **Redesign 2026-12-26 (owner: "made to be in mobile only... redesign the whole page, make it
+  look cleaner, more premium, but keep the white theme").** This replaces the 20 Dec sketch
+  layout, its cream ground and smudges, and the boxes that ran off the screen edge.
+  - White ground; 1px `#e6e7ea` hairlines and space carry the structure. Cards radius 18, a soft
+    shadow only on hover. Main button = the home page's red button (`.hh-cta`).
+  - Phone: one column (headline, New | Used, requests, steps, questions). From 900px: 1160px
+    page, hero in two columns (action left, "How it works" panel right), request cards two to a
+    row, questions beside their title. Never one narrow column on desktop.
+  - An empty new / used section is one card with that kind's button.
+  - Still no tints, no badges, no pills, no car picture in the hero, no search box, no dark
+    strip. Red only on the headline's second line and the Kereta baharu button. "Saya ada" /
+    "Lihat" stay underlined links. On a phone a request card is only the photo, name and year.
 - Words: the buyer NAMES a car and sellers who have it contact them. Never "pilih kereta":
   there is nothing to choose from on this page.
 - Form = one question per screen, big tap cards, a tap moves on (no Next) except free-text answers.

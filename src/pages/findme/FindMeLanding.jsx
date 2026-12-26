@@ -6,22 +6,22 @@ import { postName, postYears, postBudget, postPlace, postAge, MAX_SELLERS_PER_PO
 import { FIND_ME_SEO } from '../../config/findMeCopy';
 import { ShieldIcon, Thumb, photoFor, useModelPhotos } from './shared';
 
-// /find-me landing (FINDME-4). Layout = the owner's hand sketch (2026-12-20), look = the
-// marketplace home (src/components/marketplace/home.css). Action first, top to bottom:
+// /find-me landing (FINDME-4, desktop redesign FINDME-5A 2026-12-26). White page, hairlines, one
+// layout for phone and desktop (findme.css). Phone top to bottom; from 900px the hero is two
+// columns (action left, "how it works" panel right) and request cards sit two to a row.
 //   1. Headline, 4 words ("Namakan kereta, penjual datang.") + one short line.
 //   2. Two buttons side by side: Kereta baharu | Kereta terpakai -> onStart('new' | 'used')
 //      opens the form (FindMeWizard.jsx, via FindMePage.jsx).
-//   3. Buyer requests in two sections, new cars then used cars. Each request is its own card,
-//      apart from the next one; "Saya ada" is a plain underlined link on the right ->
-//      onHaveIt(post) (FindMePage.jsx: a seller gets the reply sheet, anyone else the join
-//      sheet). A buyer, or the owner of the request, gets "Lihat" instead. The card opens
-//      /find-me/:id (FindMeRequest.jsx).
+//   3. Buyer requests in two sections, new cars then used cars. Each request is its own card;
+//      "Saya ada" is a plain underlined link on the right -> onHaveIt(post) (FindMePage.jsx:
+//      a seller gets the reply sheet, anyone else the join sheet). A buyer, or the owner of the
+//      request, gets "Lihat" instead. The card opens /find-me/:id (FindMeRequest.jsx). An empty
+//      section shows one card with that kind's button.
 //   4. The buyer's own requests, same cards.
 // Words (owner, 20 Dec): the buyer NAMES a car and sellers who have it come to them. Never
 // "pilih kereta": there are no cars to choose from here.
-//   5. How it works: 3 full-width boxes open on one side (1 right, 2 left, 3 right), big
-//      number left / right / left, words always left-aligned.
-//   6. Questions (26 Dec): FIND_ME_SEO.faq, the same words the crawler page serves.
+//   5. How it works: 3 numbered steps (in the hero's right column from 900px).
+//   6. Questions: FIND_ME_SEO.faq, the same words the crawler page serves.
 // Owner's rules: no tints (colour on lines and text), no badges, no pills, no picture, no
 // search box. Data: posts = list_find_me_posts, mine = the buyer's own (FindMePage.jsx).
 
@@ -68,7 +68,7 @@ function RequestTable({ posts, photos, viewer, onHaveIt }) {
 
 // One section per kind: "Permintaan kereta baharu" then "Permintaan kereta terpakai".
 // Posts made before the new/used question (condition null) sit with the used ones.
-function RequestSection({ kind, posts, loadErr, photos, viewer, onHaveIt }) {
+function RequestSection({ kind, posts, loadErr, photos, viewer, onStart, onHaveIt }) {
   const { t } = useTranslation();
   const [showAll, setShowAll] = useState(false);
   const all = (posts || []).filter((p) => (kind === 'new' ? p.condition === 'new' : p.condition !== 'new'));
@@ -86,7 +86,12 @@ function RequestSection({ kind, posts, loadErr, photos, viewer, onHaveIt }) {
       {posts === null ? (
         <div className="fm-list"><div className="fm-tr fm-tr-wait" /><div className="fm-tr fm-tr-wait" /></div>
       ) : all.length === 0 ? (
-        <p className="fm-empty">{loadErr || (posts.length ? t('fm.noPostsKind') : t('fm.noPostsV2'))}</p>
+        loadErr ? <p className="fm-empty">{loadErr}</p> : (
+          <div className="fm-none">
+            <p>{posts.length ? t('fm.noPostsKind') : t('fm.noPostsV2')}</p>
+            <button type="button" className="fm-btn" onClick={() => onStart(kind)}>{kind === 'new' ? t('fm.cardNew') : t('fm.cardUsed')} <ArrowRight size={16} /></button>
+          </div>
+        )
       ) : (
         <RequestTable posts={shown} photos={photos} viewer={viewer} onHaveIt={onHaveIt} />
       )}
@@ -117,22 +122,24 @@ export default function FindMeLanding({ viewer, posts, mine, loadErr, onStart, o
           <p className="fm-free"><ShieldIcon size={15} grey /> {t('fm.free')}</p>
         </section>
 
-        {['new', 'used'].map((kind) => (
-          <RequestSection key={kind} kind={kind} posts={posts} loadErr={loadErr} photos={photos} viewer={viewer} onHaveIt={onHaveIt} />
-        ))}
+        <div className="fm-board">
+          {['new', 'used'].map((kind) => (
+            <RequestSection key={kind} kind={kind} posts={posts} loadErr={loadErr} photos={photos} viewer={viewer} onStart={onStart} onHaveIt={onHaveIt} />
+          ))}
 
-        {mine.length > 0 && (
-          <section className="fm-sec">
-            <div className="fm-sec-top"><h2 className="fm-sec-h">{t('fm.myRequests')}</h2></div>
-            <RequestTable posts={mine} photos={photos} viewer={viewer} onHaveIt={onHaveIt} />
-          </section>
-        )}
+          {mine.length > 0 && (
+            <section className="fm-sec">
+              <div className="fm-sec-top"><h2 className="fm-sec-h">{t('fm.myRequests')}</h2></div>
+              <RequestTable posts={mine} photos={photos} viewer={viewer} onHaveIt={onHaveIt} />
+            </section>
+          )}
+        </div>
 
-        <section className="fm-sec">
+        <section className="fm-sec fm-how-sec">
           <div className="fm-sec-top"><h2 className="fm-sec-h">{t('fm.howTitle')}</h2></div>
           <div className="fm-how">
             {steps.map(({ title, sub }, i) => (
-              <div key={title} className={`fm-how-step${i % 2 ? ' flip' : ''}`}>
+              <div key={title} className="fm-how-step">
                 <i className="fm-how-n">{i + 1}</i>
                 <div><b>{title}</b><span>{sub}</span></div>
               </div>
@@ -140,7 +147,7 @@ export default function FindMeLanding({ viewer, posts, mine, loadErr, onStart, o
           </div>
         </section>
 
-        <section className="fm-sec fm-sec-last">
+        <section className="fm-sec fm-faq-sec fm-sec-last">
           <div className="fm-sec-top"><h2 className="fm-sec-h">{seo.faqTitle}</h2></div>
           <div className="fm-faq">
             {seo.faq.map(([q, a]) => (
