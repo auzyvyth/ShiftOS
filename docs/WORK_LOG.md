@@ -9,6 +9,8 @@ released to drevo.my through a PR into `main`. A line marked *(not in git)* was 
 the chat notes and not checked against code.
 
 ## 26 Dec 2026
+- Home page header (HEADER-GLASS, owner: "Make it glass, but keep the grains"): frosted glass with the same grain, over
+  the top of the hero. White over the headline slide, dark over an offer slide. Home page only. Staging.
 - Search and AI search, the rest of the brief (FINDME-SEO-2, owner: "Did you take on every task there?"): ten Malay
   buyer guides, buying guides on five small-car model pages, links from the guides to Find Me and the showroom, and the
   AI reader file now written correctly by the build. Staging.

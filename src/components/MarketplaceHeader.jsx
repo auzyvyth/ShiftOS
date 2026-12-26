@@ -29,7 +29,7 @@ import { useHideOnScroll } from '../hooks/useHideOnScroll';
 // back-gesture handling unchanged). Not in the first download of the page.
 const SavedCarsPanel = lazy(() => import('./SavedCarsPanel'));
 
-export default function MarketplaceHeader({ hideAnnouncement = false }) {
+export default function MarketplaceHeader({ hideAnnouncement = false, glass = false }) {
   const { t } = useTranslation();
   const [scrolled, setScrolled]     = useState(false);
   const [menuOpen, setMenuOpen]     = useState(false);
@@ -226,6 +226,23 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
   }, [megaOpen]);
 
   useEffect(() => { if (searchOpen) searchInputRef.current?.focus(); }, [searchOpen]);
+
+  // HEADER-GLASS: dark glass while an offer slide (HeroSlides data-dark) is under the bar, white
+  // otherwise. A DOM attribute, not state: the 2s carousel must not re-render this header, because
+  // MegaNav is redefined on every render and would drop keyboard focus.
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!glass || !el) return;
+    const sync = () => {
+      const hero = document.querySelector('.hh-top .hhs[data-dark="true"]');
+      el.toggleAttribute('data-ondark', !menuOpen && !searchOpen && !!hero && hero.getBoundingClientRect().bottom > 40);
+    };
+    sync();
+    const mo = new MutationObserver(sync);
+    mo.observe(document.getElementById('main-content') || document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-dark'] });
+    window.addEventListener('scroll', sync, { passive: true });
+    return () => { mo.disconnect(); window.removeEventListener('scroll', sync); };
+  }, [glass, menuOpen, searchOpen]);
 
   // Lock the page behind the open mobile menu so it can't scroll away (which,
   // with the menu living inside the sticky header, made the whole sheet ride up
@@ -481,6 +498,27 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
         @media (max-width:420px) { .mh-search-go { padding:0 16px; } .mh-bar { padding:0 12px; gap:8px; } .mh-right { gap:2px; } .mh-icon-btn { width:38px; height:38px; } }
         @media (max-width:360px) { .mh-logo-img { height:15px; } .mh-icon-btn { width:34px; } .mh-signin { padding:0 8px; font-size:12.5px; } }
 
+        /* HEADER-GLASS (owner, 2026-12-26): home page only. Frosted glass with the same grain; the
+           hero runs up under the bar (home.css starts its content lower). White glass over the white
+           headline, dark glass over an offer slide (data-ondark). Menu and search drawer go solid. */
+        .mh-root.mh-glass { margin-bottom:-71px; background-color:rgba(255,255,255,.66); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), radial-gradient(ellipse 420px 140px at 0% 50%,rgba(220,38,38,.10),rgba(220,38,38,0) 70%); background-size:160px 160px,auto; -webkit-backdrop-filter:blur(18px) saturate(1.5); backdrop-filter:blur(18px) saturate(1.5); transition:background-color .35s,border-color .35s,box-shadow .25s,transform .28s ease; }
+        .mh-root.mh-glass::before { opacity:.35; }
+        .mh-root.mh-glass.mh-solid { background-color:#fff; }
+        @media (max-width:980px) { .mh-root.mh-glass { margin-bottom:-65px; } }
+        .mh-root.mh-glass[data-ondark] { background-color:rgba(8,12,20,.55); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), radial-gradient(ellipse 420px 140px at 0% 50%,rgba(220,38,38,.18),rgba(220,38,38,0) 70%); border-bottom-color:rgba(255,255,255,.12); box-shadow:none; }
+        .mh-root.mh-glass[data-ondark]::before { opacity:0; }
+        .mh-root[data-ondark] .mh-nav-link, .mh-root[data-ondark] .mh-nav-trigger, .mh-root[data-ondark] .mh-nav-item:hover .mh-nav-trigger,
+        .mh-root[data-ondark] .mh-nav-item.mh-open .mh-nav-trigger, .mh-root[data-ondark] .mh-icon-btn, .mh-root[data-ondark] .mh-signin,
+        .mh-root[data-ondark] .mh-acct { color:#fff; }
+        .mh-root[data-ondark] .mh-nav-link.hot { color:#fb923c; }
+        @media (hover:hover) and (pointer:fine) { .mh-root[data-ondark] .mh-nav-link:hover, .mh-root[data-ondark] .mh-nav-trigger:hover, .mh-root[data-ondark] .mh-nav-item:hover .mh-nav-trigger, .mh-root[data-ondark] .mh-icon-btn:hover { background:rgba(255,255,255,.12); color:#fff; } }
+        .mh-root[data-ondark] .mh-lang { background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.2); }
+        .mh-root[data-ondark] .mh-lang-btn:not(.on) { color:#d5dae3; }
+        .mh-root[data-ondark] .mh-lang-btn.on { background:#fff; color:#0f1115; }
+        .mh-root[data-ondark] .mh-vsep { background:rgba(255,255,255,.22); }
+        .mh-root[data-ondark] .mh-burger { background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.22); color:#fff; }
+        @media (max-width:1240px) { .mh-root[data-ondark] .mh-signin { background:rgba(255,255,255,.08); } }
+
         /* Off-screen until focused, then a normal visible button. Not
            display:none — that would remove it from the tab order entirely,
            which defeats the point. */
@@ -498,7 +536,7 @@ export default function MarketplaceHeader({ hideAnnouncement = false }) {
           hidden until focused. */}
       <a href="#main-content" className="mh-skip">{t('shell.skip')}</a>
 
-      <header className={`mh-root${scrolled ? ' scrolled' : ''}${headerVisible ? '' : ' mh-hidden'}`} ref={rootRef}>
+      <header className={`mh-root${scrolled ? ' scrolled' : ''}${headerVisible ? '' : ' mh-hidden'}${glass ? ' mh-glass' : ''}${glass && (menuOpen || searchOpen) ? ' mh-solid' : ''}`} ref={rootRef}>
         <div className="mh-bar" ref={barRef}>
           <Link to="/" className="mh-logo" aria-label={t('shell.homeAria')}>
             <img src="/drevo-logo.svg" alt="Drevo" className="mh-logo-img" width="688" height="120" />

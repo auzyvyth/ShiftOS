@@ -832,7 +832,7 @@ export default function MarketplacePage() {
         ${NEW_CAR_PICKER_CSS}
       `}</style>
 
-      <MarketplaceHeader />
+      <MarketplaceHeader glass />
 
       {advancedUsed.current && (
         <Suspense fallback={null}>

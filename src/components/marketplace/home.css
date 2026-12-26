@@ -228,8 +228,20 @@
    size; it sits at the right, inside the bottom of a hero as tall as the screen under the header.
    224px = the card with its tabs (212) + 12 of air below. It stays in the flow, so the taller
    "Baharu" card grows downwards. */
+/* HEADER-GLASS: the home header is see-through and lies over the top of the hero (negative margin
+   in MarketplaceHeader.jsx), so each hero layer starts its content that much lower. The white
+   headline stays white behind the header; offer slides run dark right up to the top. */
+.hh-top { --glass-h: 71px; }
+@media (max-width: 980px) { .hh-top { --glass-h: 65px; } }
+.hh-top .hh { padding-top: var(--glass-h); background: #fff; }
+.hh-top .hhx { padding-top: var(--glass-h); }
+.hh-top .hh-stage { top: var(--glass-h); }
+.hh-top .hh-slash { top: var(--glass-h); height: calc(100% - var(--glass-h)); }
+@media (max-width: 599.98px) { .hh-top .hh { height: calc(336 * var(--u) + var(--glass-h)); } }
+@media (min-width: 600px) { .hh-top .hh-slash { height: min(420px, calc(100% - var(--glass-h))); } }
+
 @media (min-width: 1280px) {
-  .hh-top { --hh-h: clamp(540px, calc(100svh - 72px), 600px); }
+  .hh-top { --hh-h: calc(clamp(540px, calc(100svh - 72px), 600px) + var(--glass-h)); }
   .hh-top > .hh-search { width: 912px; max-width: none; padding: 0;
     margin: -224px max(28px, calc((100% - 1280px) / 2)) 12px auto; }
   .hh-top > .hh, .hh-top .hhs-track, .hh-top .hhs--wait { min-height: var(--hh-h); }
@@ -238,5 +250,5 @@
   /* The headline's words and car stay above the card. */
   .hh-top .hh { padding-bottom: 0; }
   .hh-top .hh-inner, .hh-top .hhs-item--headline .hh-inner { align-content: start; padding-top: 56px; }
-  .hh-top .hh-slash { height: 100%; }
+  .hh-top .hh-slash { height: calc(100% - var(--glass-h)); }
 }

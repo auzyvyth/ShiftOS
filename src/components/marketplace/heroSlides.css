@@ -116,5 +116,5 @@
   .hh-top .hhx-facts dt::after { content: ":"; }
   .hh-top .hhx-act { flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 12px; }
   .hh-top .hhs-dots { bottom: 14px; padding-left: calc(max(0px, (100% - 1280px) / 2) + 36px); }
-  .hh-top .hhx-seller { top: 16px; bottom: auto; }
+  .hh-top .hhx-seller { top: calc(var(--glass-h) + 16px); bottom: auto; }
 }
