@@ -99,6 +99,29 @@
     color: #c3c9d4; font-size: 12px; }
 }
 
+/* HERO-PHONE: on phones every slide shares the tallest offer slide's height, which left the short
+   headline floating between two white gaps. Here it fills that height: words on top, car below.
+   Also keeps the car clear of the price on narrow screens. */
+@media (max-width: 599.98px) {
+  .hhs .hhs-item--headline > .hh { flex: 1; height: auto; display: flex; flex-direction: column; }
+  .hhs .hhs-item--headline .hh-inner { flex: 1; height: auto; display: flex; flex-direction: column; padding: 24px 0 56px; }
+  .hhs .hhs-item--headline .hh-h1 { position: static; margin: 0 20px; font-size: min(52px, 12.4vw); line-height: .94; }
+  .hhs .hhs-item--headline .hh-sub { position: static; margin: 14px 20px 0; max-width: none; font-size: 16px; }
+  .hhs .hhs-item--headline .hh-sub2 { position: static; margin: 4px 20px 0; max-width: 19em; font-size: 14px; }
+  /* The car's own box inside the photo, same four numbers as home.css from 600px. */
+  .hhs .hhs-item--headline .hh-car { position: static; width: auto; min-width: 0; aspect-ratio: 1460 / 559; margin: auto 4px; }
+  .hhs .hhs-item--headline .hh-car img { width: 130.4%; max-width: none; margin: -16.1% 0 0 -20.55%; }
+  .hhs .hhs-item--headline .hh-stage { background:
+    radial-gradient(85% 28% at 56% 68%, #50555e 0%, #30333a 36%, #1a1c21 62%, rgba(20,22,26,0) 100%), #fff; }
+  .hhs .hhs-item--headline .hh-stage::before { content: none; }
+  .hhs .hhs-item--headline .hh-slash { top: auto; bottom: 0; height: 56%; }
+
+  .hhx-price b { font-size: min(60px, 13vw); }
+  .hhx-price--long b { font-size: min(60px, 11.8vw); }
+  .hhx-price sup { font-size: min(40px, 8vw); }
+  .hhx-art { width: 48%; right: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hhs-item, .hhs-item[data-on="true"] { transition: none; }
 }

@@ -9,6 +9,8 @@ released to drevo.my through a PR into `main`. A line marked *(not in git)* was 
 the chat notes and not checked against code.
 
 ## 26 Dec 2026
+
+- Home hero on phones (staging): the headline slide now fills the hero's height (words on top, car below), and offer prices shrink on narrow screens so the car no longer covers them.
 - Home page header (HEADER-GLASS, owner: "Make it glass, but keep the grains"): frosted glass with the same grain, over
   the top of the hero. White over the headline slide, dark over an offer slide. Home page only. Staging.
 - Search and AI search, the rest of the brief (FINDME-SEO-2, owner: "Did you take on every task there?"): ten Malay

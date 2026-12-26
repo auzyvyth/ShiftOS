@@ -146,7 +146,7 @@ function OfferSlide({ slide, deals }) {
           <h2 className="hhx-title">{title}</h2>
           <p className="hhx-kicker">{slide.rebate ? t('mkt.slide.save') : t('mkt.slide.free')}</p>
           {slide.rebate
-            ? <p className="hhx-price"><b>{rm(slide.rebate)}</b><sup aria-hidden="true">*</sup></p>
+            ? <p className={`hhx-price${slide.rebate >= 10000 ? ' hhx-price--long' : ''}`}><b>{rm(slide.rebate)}</b><sup aria-hidden="true">*</sup></p>
             : <p className="hhx-gifts-big">{gifts.join(' · ') || t('mkt.slide.ask')}</p>}
         </div>
 
