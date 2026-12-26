@@ -32,6 +32,7 @@ except the cleaned search line in analytics. It only picks cars that are listed 
 - Used and recon cars answer first. New-car model cards answer when the buyer asks for new, when no used car
   fits, or for a named model with no used car listed. Their price is shown as a starting price. A card lists
   one gearbox, so a manual card is a "maybe" for automatic.
+- Each new model shows one card, however many sellers list it. The cheapest is shown; a tie is picked at random.
 - A named brand or model nothing carries is said by name, with that brand's other cars.
 - Two named models with a compare question are compared side by side. "Like an X" means X's body type, not X.
 - Zero deposit, in-house loan and blacklist questions go to the seller.

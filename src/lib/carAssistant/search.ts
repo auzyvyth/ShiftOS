@@ -157,10 +157,49 @@ export function search(s: ConversationState, ctx: Context): Outcome {
   if (onlyNew.length && !s.wantsNew) units = units.concat(cards.filter((r) => onlyNew.some((c) => testRow(c, r) === PASS)));
   const pools = s.wantsNew ? [cards, units] : [units, cards];
   const first = searchRows(s, ctx, pools[0]);
-  const flag = (o: Outcome) => ({ ...o, newCars: (o.matches.length ? o.matches : o.maybes.map((m) => m.row)).some((r) => r.is_model_card) });
+  const flag = (found: Outcome) => {
+    const o = onePerModel(found);
+    return { ...o, newCars: (o.matches.length ? o.matches : o.maybes.map((m) => m.row)).some((r) => r.is_model_card) };
+  };
   if (first.matches.length || first.maybes.length) return flag(first);
   const second = searchRows(s, ctx, pools[1]);
   return second.matches.length || second.maybes.length ? flag(second) : first;
+}
+
+/**
+ * Several sellers list the same new model, and their cards look the same. Show each model once,
+ * in the place its first card held: the cheapest card, picked at random on a tie so the
+ * enquiries are shared between sellers.
+ */
+function onePerModel(o: Outcome): Outcome {
+  const key = (r: Row) => `${r.brand} ${r.model}`.toLowerCase();
+  const sellers = new Map<string, Row[]>();
+  const maybeRows = o.maybes.map((m) => m.row);
+  for (const r of [...o.matches, ...maybeRows]) {
+    if (r.is_model_card) sellers.set(key(r), [...(sellers.get(key(r)) || []), r]);
+  }
+  const picked = new Set<Row>();
+  const matched = new Set(o.matches.filter((r) => r.is_model_card).map(key));
+  for (const [name, rows] of sellers) {
+    // A sure match beats a "maybe" card of the same model.
+    const pool = matched.has(name) ? rows.filter((r) => o.matches.includes(r)) : rows;
+    const low = Math.min(...pool.map((r) => Number(r.selling_price) || Infinity));
+    const cheapest = pool.filter((r) => (Number(r.selling_price) || Infinity) === low);
+    picked.add(cheapest[Math.floor(Math.random() * cheapest.length)]);
+  }
+  const seen = new Set<string>();
+  const once = <T,>(list: T[], row: (x: T) => Row): T[] => list.flatMap((x) => {
+    const r = row(x);
+    if (!r.is_model_card) return [x];
+    const name = key(r);
+    if (seen.has(name)) return [];
+    const chosen = list.find((y) => picked.has(row(y)) && key(row(y)) === name);
+    if (!chosen) return [];
+    seen.add(name);
+    return [chosen];
+  });
+  const matches = once(o.matches, (r) => r);
+  return { ...o, matches, maybes: once(o.maybes, (m) => m.row) };
 }
 
 function searchRows(s: ConversationState, ctx: Context, rows: Row[]): Outcome {

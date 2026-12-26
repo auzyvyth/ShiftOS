@@ -26,6 +26,7 @@ const card = (id: string, brand: string, model: string, price: number, o: Partia
 const rows: Row[] = [
   ...RAW,
   card('n1', 'Perodua', 'Bezza', 34580, { transmission: 'Manual' }),
+  card('n4', 'Perodua', 'Bezza', 34580, { transmission: 'Manual', state: 'Melaka' }),
   card('n2', 'Toyota', 'Yaris Cross', 99900, { body_type: 'SUV' }),
   card('n3', 'Perodua', 'Traz', 76100, { body_type: 'SUV' }),
 ].map(indexRow);
@@ -108,7 +109,9 @@ match(r.text, /starting price/, r.text);
 r = chat('perodua bezza');
 ok(r.cars.length && r.cars.every((c) => !c.is_model_card), 'used Bezza should come first');
 r = chat('new perodua bezza');
-equal(r.cars.map((c) => c.id), ['n1'], r.text);
+equal(r.cars.map((c) => c.model), ['Bezza'], `two sellers, one card: ${r.text}`);
+r = chat('new perodua bezza melaka');
+equal(r.cars.map((c) => c.id), ['n4'], r.text);
 r = chat('used yaris cross');
 ok(r.cars.every((c) => !c.is_model_card), 'a card shown to someone asking for used');
 // a model card lists one gearbox: asking for automatic is a "maybe", not a no
