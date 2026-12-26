@@ -12,8 +12,8 @@ import MarketplaceHeader from "../../components/MarketplaceHeader";
 import MarketplaceFooter from "../../components/MarketplaceFooter";
 import { OfferIcon, GIFTS, giftLabel, giftShort } from "../../components/offers/offerIcons";
 import { LOGOS } from "../../config/brandLogos";
-import { BrandCard, BRAND_CARD_CSS } from "../../components/marketplace/BrandFeature";
-import { featureSpans, FEATURE_PHOTOS, FEATURE_THEMES, DEFAULT_THEME } from "../../utils/brandFeature";
+import { FittedCar, BRAND_CARD_CSS } from "../../components/marketplace/BrandFeature";
+import { FEATURE_PHOTOS, FEATURE_THEMES, DEFAULT_THEME } from "../../utils/brandFeature";
 import { SUPABASE_URL } from "../../supabaseClient";
 import { MY_STATES } from "../../utils/locations";
 import { rm, fmtDate, brandFromSlug, slugPart, modelDisplayName, payWarning, newModelPath, readBuyerState, saveBuyerState } from "../../utils/newCars";
@@ -25,7 +25,7 @@ import { malaysiaDate } from "../../utils/myDay";
 import { urgencyWords } from "../../utils/offerUrgency";
 import { netAfter } from "../../utils/offerPrice";
 import OfferUrgency from "../../components/offers/OfferUrgency";
-import { useDeals, dealBrands, dealModels, dealBrandCards, dealTopModels } from "./useDeals";
+import { useDeals, dealBrands, dealModels, dealBrandCards, dealHomeModels, dealTopModels } from "./useDeals";
 
 // /deals, /deals/:brand, /deals/:brand/:model -- OFFERS-1 (IDEA-64, owner 2026-12-13), laid out
 // 1:1 on the owner's three reference screens with three changes he agreed: our wordmark (the
@@ -123,14 +123,14 @@ export default function DealsPage() {
 }
 
 /* ---------------------------------------------------------------- Home (screen 1) */
-// The top is the marketplace's brand strip (BrandCard, one shared card): one card per brand with
-// offers, its count of offers and models, the official "from" price, and a button into that brand.
+// One card per brand with offers, then the models, then one banner. Every figure shown (rebate, gifts, counts,
+// end date, "from" price) is read from the live offers and the official price list (useDeals).
+const plural = (n, w) => `${w}${n === 1 ? "" : "s"}`;
+
 function HomeView({ s, brands }) {
   const cards = useMemo(() => dealBrandCards(s), [s]);
-  const models = useMemo(() => dealTopModels(s).slice(0, 8), [s]);
-  const spans = featureSpans(cards.length);
-  const top = models[0];
-  const plural = (n, w) => `${w}${n === 1 ? "" : "s"}`;
+  const models = useMemo(() => dealHomeModels(s, 8), [s]);
+  const top = useMemo(() => dealTopModels(s)[0], [s]);
 
   if (!brands.length) return <EmptyAll />;
   return (
@@ -140,31 +140,30 @@ function HomeView({ s, brands }) {
           <span className="bf2-pill"><Tag size={15} strokeWidth={2.2} aria-hidden="true" />Drevo Deals</span>
           <h1 className="bf2-h">Same car. Same price. <em>Different deals.</em></h1>
           <p className="bf2-sub">Pick a brand, then compare the dealer rebate and gifts each sales advisor offers.</p>
-          <div className="bf2-grid">
-            {cards.map((c, i) => (
-              <BrandCard
-                key={c.brand}
-                c={c}
-                to={dealsPath(c.brand)}
-                span={spans[i]}
-                fromLabel={c.from ? `from ${rm(c.from)}` : null}
-                stats={[{ num: c.offers, label: plural(c.offers, "offer") }, { num: c.models, label: plural(c.models, "model") }]}
-                cta={`See ${c.brand} deals`}
-              />
-            ))}
+          <div className="dl-brands">
+            {cards.map((c) => <DealBrandCard key={c.brand} c={c} />)}
           </div>
         </div>
       </section>
 
-      <section className="dl-wrap dl-sec">
-        <div className="dl-sec-h"><h2>Popular models</h2></div>
-        <div className="dl-pop">
-          {models.map((m, i) => (
-            <Link key={`${m.brand}|${m.model}`} to={dealsPath(m.brand, m.model)} className={`dl-pm${i === 0 ? " on" : ""}`}>
-              <span className="dl-pm-img">{m.photo && <img src={cdnImg(m.photo, 360, 75)} alt="" loading="lazy" />}</span>
-              <span className="dl-pm-b">
-                <b>{modelDisplayName(m.brand, m.model)}</b>
-                <small>{m.count} {plural(m.count, "offer")} <ChevronRight size={16} /></small>
+      <section className="dl-home dl-sec">
+        <div className="dl-sec-h"><h2>Offers by model</h2></div>
+        <div className="dl-models">
+          {models.map((m) => (
+            <Link key={`${m.brand}|${m.model}`} to={dealsPath(m.brand, m.model)} className="dl-om">
+              <span className="dl-om-img">{m.photo && <img className={isFramed(m.photo) ? "dl-cut" : undefined} src={cdnImg(m.photo, 480, 75)} alt="" loading="lazy" />}</span>
+              <b>{modelDisplayName(m.brand, m.model)}</b>
+              <span className="dl-om-reb">
+                {m.rebate ? <><small>Rebate up to</small><strong>{rm(m.rebate)}</strong></> : <><small>No cash rebate</small><strong className="gift">Free gifts</strong></>}
+              </span>
+              {m.gifts.length > 0 && (
+                <span className="dl-om-g">
+                  {m.gifts.map((g) => <span key={g} title={giftLabel(g)}><OfferIcon name={g} size={18} /><span className="sr">{giftLabel(g)}</span></span>)}
+                </span>
+              )}
+              <span className="dl-om-f">
+                <small>{m.count} {plural(m.count, "offer")}{m.from ? ` · from ${rm(m.from)}` : ""}</small>
+                <ChevronRight size={16} aria-hidden="true" />
               </span>
             </Link>
           ))}
@@ -172,19 +171,58 @@ function HomeView({ s, brands }) {
       </section>
 
       {top && (
-        <section className="dl-wrap dl-sec">
+        <section className="dl-home dl-sec">
           <Link to={dealsPath(top.brand, top.model)} className="dl-promo">
             <CityBackdrop />
             <span className="dl-promo-t">
-              <b>Compare offers on the <em>{modelDisplayName(top.brand, top.model)}</em></b>
-              <span>{top.count} sales advisor{top.count === 1 ? " has" : "s have"} an offer on it. Pick yours, then WhatsApp them.</span>
-              <span className="dl-promo-btn">Browse {top.model} deals <ArrowRight size={16} /></span>
+              {top.count > 1 || !top.rebate
+                ? <b>Compare offers on the <em>{modelDisplayName(top.brand, top.model)}</em></b>
+                : <b>Up to <em>{rm(top.rebate)}</em> rebate on the {modelDisplayName(top.brand, top.model)}</b>}
+              <span>{top.count > 1 ? `${top.count} sales advisors have an offer on it. Pick yours, then WhatsApp them.` : "See what comes with it, then WhatsApp the sales advisor."}</span>
+              <span className="dl-promo-btn">See {top.model} {plural(top.count, "deal")} <ArrowRight size={16} /></span>
             </span>
-            {top.photo && <img className="dl-promo-car" src={cdnImg(top.photo, 700, 80)} alt="" />}
+            {top.photo && <img className={`dl-promo-car${isFramed(top.photo) ? " dl-cut" : ""}`} src={cdnImg(top.photo, 900, 80)} alt="" />}
           </Link>
         </section>
       )}
     </>
+  );
+}
+
+// A brand on the Deals home: its biggest rebate and the model it is on, that car, and the gifts on offer.
+function DealBrandCard({ c }) {
+  const name = (model) => modelDisplayName(c.brand, model).replace(`${c.brand} `, "");
+  return (
+    <Link to={dealsPath(c.brand)} className={`dl-bc${c.theme.light ? " light" : ""}`} style={{ "--bc-bg": c.theme.bg }}>
+      <span className="dl-bc-head">
+        {c.theme.wordmark && LOGOS[c.brand]
+          ? <img className="dl-bc-word" src={LOGOS[c.brand]} alt={c.brand} />
+          : <span className="bf2-emb">{LOGOS[c.brand] && <img src={LOGOS[c.brand]} alt="" />}</span>}
+        <span>
+          {!(c.theme.wordmark && LOGOS[c.brand]) && <b className="dl-bc-name">{c.brand}</b>}
+          <small>{c.offers} {plural(c.offers, "offer")} · {c.models} {plural(c.models, "model")}</small>
+        </span>
+      </span>
+      <span className="dl-bc-reb">
+        {c.best ? (
+          <><small>Rebate up to</small><strong>{rm(c.best.rebate)}</strong><span>on the {name(c.best.model)}</span></>
+        ) : (
+          <><small>No cash rebate</small><strong>Free gifts</strong></>
+        )}
+      </span>
+      <span className="dl-bc-car">
+        {c.photo && <FittedCar key={c.photo} className="dl-bc-img" src={c.photo} alt={`${c.brand} ${c.photoModel || ""}`.trim()} style={c.flip ? { transform: "scaleX(-1)" } : undefined} />}
+      </span>
+      {c.gifts.length > 0 && (
+        <span className="dl-bc-gifts">
+          {c.gifts.map((g) => <span key={g}><OfferIcon name={g} size={17} />{giftShort(g)}</span>)}
+        </span>
+      )}
+      <span className="dl-bc-foot">
+        <small>{[c.from ? `Cars from ${rm(c.from)}` : null, c.ends ? `Offers end ${shortDate(c.ends)}` : null].filter(Boolean).join(" · ")}</small>
+        <span className="dl-bc-cta">See {c.brand} deals <ArrowRight size={17} aria-hidden="true" /></span>
+      </span>
+    </Link>
   );
 }
 
@@ -199,7 +237,7 @@ function BrandView({ s, brand, models }) {
   const [sort, setSort] = useState("offers");
   const [state, setState] = useState(() => readBuyerState(MY_STATES));
   const deals = (s.deals || []).filter((d) => d.brand === brand);
-  const latest = deals.map((d) => d.saved_at).filter(Boolean).sort().pop();
+  const topRebate = deals.reduce((n, d) => Math.max(n, Number(d.rebate) || 0), 0);
   const hero = models.slice().sort((a, b) => b.count - a.count)[0];
   const list = models.slice().sort((a, b) => (sort === "price" ? (a.from ?? Infinity) - (b.from ?? Infinity)
     : sort === "name" ? a.model.localeCompare(b.model) : b.count - a.count));
@@ -214,7 +252,7 @@ function BrandView({ s, brand, models }) {
       <div className="dl-cover"><div className="dl-wrap">
         <div className="dl-stats">
           <div><BadgePercent size={26} strokeWidth={1.5} /><span><b>{deals.length}</b><small>Active offers</small></span></div>
-          <div><Zap size={24} strokeWidth={1.5} /><span><b>{shortDate(latest)}</b><small>Latest offer</small></span></div>
+          <div><Zap size={24} strokeWidth={1.5} /><span><b>{topRebate ? rm(topRebate) : "Gifts"}</b><small>{topRebate ? "Top rebate" : "No cash rebate"}</small></span></div>
           <label className="dl-stat-pick">
             <MapPin size={24} strokeWidth={1.5} />
             <span><b>{state || "Any state"} <ChevronDown size={14} /></b><small>Your location</small></span>
@@ -240,6 +278,7 @@ function BrandView({ s, brand, models }) {
               <span className="dl-mc-badge">{m.count} offer{m.count === 1 ? "" : "s"}</span>
               <span className="dl-mc-img">{m.photo && <img className={isFramed(m.photo) ? "dl-cut" : undefined} src={cdnImg(m.photo, 480, 75)} alt="" loading="lazy" />}</span>
               <b>{modelDisplayName(brand, m.model).replace(`${brand} `, "")}</b>
+              <span className="dl-mc-reb">{m.rebate ? <>Rebate up to <strong>{rm(m.rebate)}</strong></> : "Free gifts"}</span>
               <span className="dl-mc-f">
                 <small>{m.from ? <>from <b>{rm(m.from)}</b></> : "Ask for price"}</small>
                 <i><ChevronRight size={18} /></i>
@@ -815,36 +854,71 @@ const CSS = `
   .dl-sk { background: #eef0f3; border-radius: 18px; animation: dlp 1.2s ease-in-out infinite alternate; }
   @keyframes dlp { to { opacity: .55; } }
 
-  /* Home: the marketplace brand strip (BrandCard) */
+  /* Home: brand cards */
+  .dl-home { max-width: 1360px; margin-left: auto; margin-right: auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); }
   .dl-bf { border-top: 0; padding-top: 26px; }
-  .dl-bf .bf2-in { max-width: 1180px; }
+  .dl-bf .bf2-in { max-width: 1360px; padding: 0 clamp(16px, 4vw, 48px); }
   .dl-bf .bf2-h em { font-style: normal; color: #dc2626; }
-  .dl-bf .bf2-car { width: 78%; height: 53%; right: -2%; bottom: 76px; }
-  @media (min-width: 900px) { .dl-bf .bf2-card--wide .bf2-car { width: 72%; right: -1%; bottom: 50px; height: calc(100% - 30px); } }
+  .dl-brands { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 20px; }
+  .dl-bc { --oi-a: #fff; position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; grid-template-areas: "head head" "reb car" "gifts gifts" "foot foot"; column-gap: 8px; row-gap: 12px; padding: 18px 16px 16px; border-radius: 16px; background: var(--bc-bg); color: #fff; text-decoration: none; box-shadow: 0 10px 28px rgba(15,23,42,.14); transition: transform .2s ease, box-shadow .2s ease; }
+  .dl-bc:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(15,23,42,.2); }
+  .dl-bc::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,.3)); }
+  .dl-bc.light { --oi-a: #de1c3e; color: #0f1115; }
+  .dl-bc.light::after { background: linear-gradient(180deg, transparent 60%, rgba(15,23,42,.06)); }
+  .dl-bc-head { grid-area: head; display: flex; align-items: center; gap: 12px; }
+  .dl-bc-head .bf2-emb { width: 46px; height: 46px; }
+  .dl-bc-head .bf2-emb img { max-width: 33px; max-height: 28px; }
+  .dl-bc-head > span:last-child { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .dl-bc-name { font-size: 22px; font-weight: 900; letter-spacing: .03em; text-transform: uppercase; line-height: 1; }
+  .dl-bc-head small { font-size: 13px; opacity: .9; }
+  .dl-bc-word { height: 22px; width: auto; filter: brightness(0) invert(1); }
+  .dl-bc.light .dl-bc-word { filter: none; }
+  .dl-bc-reb { grid-area: reb; align-self: center; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .dl-bc-reb small { font-size: 13px; font-weight: 700; opacity: .9; }
+  .dl-bc-reb strong { font-size: clamp(27px, 8vw, 36px); font-weight: 900; letter-spacing: -.03em; line-height: 1.05; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .dl-bc-reb span { font-size: 13.5px; font-weight: 600; opacity: .92; }
+  .dl-bc-car { grid-area: car; align-self: end; display: block; height: 110px; min-width: 0; }
+  .dl-bc-car .dl-bc-img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 12px 10px rgba(0,0,0,.35)); }
+  .dl-bc-gifts { grid-area: gifts; display: flex; flex-wrap: wrap; gap: 6px; }
+  .dl-bc-gifts > span { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px; border-radius: 8px; background: rgba(255,255,255,.15); font-size: 12.5px; font-weight: 600; }
+  .dl-bc.light .dl-bc-gifts > span { background: rgba(15,23,42,.06); }
+  .dl-bc-foot { grid-area: foot; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .dl-bc-foot small { font-size: 13px; opacity: .92; }
+  .dl-bc-cta { display: inline-flex; flex: 1 0 100%; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 10px; background: #fff; color: #0f1115; font-size: 15px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+
+  /* Home: model cards */
+  .dl-models { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .dl-om { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 10px 10px 12px; border-radius: 16px; background: #fff; box-shadow: 0 2px 12px rgba(15,23,42,.07), 0 0 0 1px rgba(15,23,42,.06); text-decoration: none; color: inherit; transition: transform .2s ease, box-shadow .2s ease; }
+  .dl-om:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(15,23,42,.14); }
+  .dl-om-img { display: block; aspect-ratio: 1080 / 612; }
+  .dl-om-img img { display: block; width: 100%; height: 100%; }
+  .dl-om-img img:not(.dl-cut) { object-fit: contain; }
+  .dl-om > b { font-size: 15px; line-height: 1.2; font-weight: 800; overflow-wrap: anywhere; }
+  .dl-om-reb { display: flex; flex-direction: column; }
+  .dl-om-reb small { font-size: 12px; color: #4b5260; }
+  .dl-om-reb strong { font-size: 22px; line-height: 1.1; font-weight: 900; letter-spacing: -.02em; color: #dc2626; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .dl-om-reb strong.gift { color: #0f1115; }
+  .dl-om-g { display: flex; flex-wrap: wrap; gap: 6px; color: #1f2430; }
+  .dl-om .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .dl-om-f { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 4px; }
+  .dl-om-f small { font-size: 12px; color: #4b5260; }
+  .dl-om-f svg { flex-shrink: 0; color: #9aa0aa; }
 
   /* Sections */
   .dl-sec { margin-top: 30px; }
   .dl-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
   .dl-sec-h h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
   .dl-sec-h a { display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 600; color: #0f1115; text-decoration: none; }
-  .dl-pop { display: flex; gap: 12px; overflow-x: auto; margin: 0 -18px; padding: 4px 18px 10px; scrollbar-width: none; scroll-snap-type: x mandatory; }
-  .dl-pop::-webkit-scrollbar { display: none; }
-  .dl-pm { scroll-snap-align: start; flex: 0 0 116px; border-radius: 14px; background: #fff; box-shadow: 0 2px 10px rgba(15,23,42,.07), 0 0 0 1px rgba(15,23,42,.05); text-decoration: none; color: inherit; overflow: hidden; display: flex; flex-direction: column; }
-  .dl-pm.on { box-shadow: 0 0 0 2px #e5232f; background: linear-gradient(180deg, #fff 60%, #fff1f2); }
-  .dl-pm-img { height: 70px; background: #f3f4f6; display: flex; align-items: center; justify-content: center; padding: 6px; }
-  .dl-pm.on .dl-pm-img { background: #fff; }
-  .dl-pm-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
-  .dl-pm-b { padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 2px; }
-  .dl-pm-b b { font-size: 14px; font-weight: 800; }
-  .dl-pm-b small { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: #374151; }
-  .dl-promo { position: relative; display: flex; min-height: 176px; border-radius: 18px; overflow: hidden; text-decoration: none; color: #fff; isolation: isolate; }
+  /* Home banner: words and car each get their own space, so they can never overlap. */
+  .dl-promo { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; border-radius: 16px; overflow: hidden; text-decoration: none; color: #fff; isolation: isolate; }
   .dl-city { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-  .dl-promo-t { position: relative; z-index: 2; padding: 22px 20px; max-width: 64%; display: flex; flex-direction: column; gap: 8px; }
-  .dl-promo-t b { font-size: 22px; line-height: 1.12; font-weight: 800; letter-spacing: -.02em; }
+  .dl-promo-t { display: flex; flex-direction: column; gap: 8px; padding: 22px 20px 6px; min-width: 0; }
+  .dl-promo-t b { font-size: 22px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; }
   .dl-promo-t b em { font-style: normal; color: #ff3b47; }
-  .dl-promo-t > span { font-size: 13px; line-height: 1.4; color: rgba(255,255,255,.86); }
-  .dl-promo-btn { margin-top: 6px; align-self: flex-start; display: inline-flex !important; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: 999px; background: #fff; color: #0f1115 !important; font-size: 13.5px !important; font-weight: 700; }
-  .dl-promo-car { position: absolute; right: -40px; bottom: 6px; width: 58%; max-width: 420px; z-index: 1; filter: drop-shadow(0 14px 14px rgba(0,0,0,.45)); }
+  .dl-promo-t > span { font-size: 14px; line-height: 1.4; color: rgba(255,255,255,.86); }
+  .dl-promo-btn { margin-top: 6px; align-self: flex-start; display: inline-flex !important; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 10px; background: #fff; color: #0f1115 !important; font-size: 14px !important; font-weight: 700; }
+  .dl-promo-car { display: block; justify-self: center; width: 100%; max-width: 440px; height: auto; margin-bottom: 8px; filter: drop-shadow(0 14px 14px rgba(0,0,0,.45)); }
+  .dl-promo-car:not(.dl-cut) { aspect-ratio: 1080 / 612; object-fit: contain; }
 
   /* Banner (screens 2 + 3) */
   .dl-cut { aspect-ratio: 1080 / 612; object-fit: cover; object-position: 50% 56.25%; }
@@ -915,6 +989,8 @@ const CSS = `
   .dl-mc-img img { display: block; width: 100%; height: auto; }
   .dl-mc-img img:not(.dl-cut) { aspect-ratio: 1080 / 612; object-fit: contain; }
   .dl-mc > b { padding: 4px 10px 0; font-size: clamp(18px, 5vw, 21px); line-height: 1.15; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; }
+  .dl-mc-reb { padding: 2px 10px 0; font-size: 12.5px; color: #4b5260; }
+  .dl-mc-reb strong { color: #dc2626; font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .dl-mc-f { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; padding: 6px 10px 0; }
   .dl-mc-f small { display: flex; flex-direction: column; font-size: 12px; line-height: 1.25; color: #4b5260; min-width: 0; }
   .dl-mc-f small b { font-size: 14px; font-weight: 700; color: #0f1115; white-space: nowrap; }
@@ -1099,6 +1175,14 @@ const CSS = `
   @media (max-width: 360px) {
     .dl-reb strong { font-size: 32px; }
   }
+  @media (min-width: 700px) {
+    .dl-brands { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .dl-brands > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .dl-promo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 220px; }
+    .dl-promo-t { padding: 28px 8px 28px 32px; }
+    .dl-promo-t b { font-size: 28px; }
+    .dl-promo-car { margin: 16px 0; max-width: 460px; }
+  }
   @media (min-width: 600px) {
     .dl-ban { background-position: center 62%; }
     .dl-ban::after { background: linear-gradient(90deg, rgba(8,12,20,.72) 0%, rgba(8,12,20,.42) 45%, rgba(8,12,20,.05) 75%), linear-gradient(180deg, transparent 60%, rgba(8,12,20,.35)); }
@@ -1124,11 +1208,16 @@ const CSS = `
   @media (min-width: 900px) {
     .dl-wrap { padding-left: 32px; padding-right: 32px; }
     .dl-bf { padding-top: 40px; }
-    .dl-bf .bf2-in { padding: 0 32px; }
-    .dl-pop { flex-wrap: wrap; overflow: visible; margin: 0; padding: 4px 2px 10px; }
-    .dl-pm { flex-basis: 160px; }
-    .dl-pm-img { height: 96px; }
-    .dl-promo { max-width: 50%; }
+    .dl-bc { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-areas: "head car" "reb car" "gifts gifts" "foot foot"; column-gap: 12px; padding: 22px 22px 20px; }
+    .dl-bc-name { font-size: 28px; }
+    .dl-bc-car { height: auto; min-height: 170px; align-self: stretch; position: relative; }
+    .dl-bc-car .dl-bc-img { position: absolute; inset: 0; }
+    .dl-bc-reb strong { font-size: clamp(32px, 3.4vw, 46px); }
+    .dl-bc-cta { flex: 0 0 auto; }
+    .dl-models { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .dl-om { padding: 14px 16px 16px; }
+    .dl-om > b { font-size: 17px; }
+    .dl-om-reb strong { font-size: 28px; }
     .dl-ban-in { min-height: 320px; padding-top: 56px; padding-bottom: 22px; }
     .dl-ban-t { flex: 0 1 44%; }
     .dl-ban-h { font-size: 48px; }
@@ -1150,6 +1239,7 @@ const CSS = `
     .dl-stats { max-width: 50%; }
     .dl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: auto; }
     .dl-mc { padding: 12px; }
+    .dl-mc-reb { padding: 0; font-size: 13.5px; }
     .dl-mc-badge { height: 28px; padding: 0 10px; font-size: 13px; }
     .dl-mc-img { display: flex; align-items: center; justify-content: center; height: 92px; margin: 14px 0 8px; padding: 0; }
     .dl-mc-img img, .dl-mc-img img:not(.dl-cut) { width: auto; max-width: 100%; max-height: 100%; aspect-ratio: auto; object-fit: contain; }

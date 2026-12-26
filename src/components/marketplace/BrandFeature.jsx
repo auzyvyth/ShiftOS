@@ -55,21 +55,21 @@ export default function BrandFeature({ cards }) {
 // seeThroughBox (the seller page already uses it) finds the car inside the file; the SVG viewBox then
 // shows only that, as large as the box allows. A photo that is not a cut-out stays a plain <img>.
 // `?a=1` is the URL seeThroughBox reads, so the measuring and the drawing share one download.
-function FittedCar({ src, alt, style }) {
+export function FittedCar({ src, alt, style, className = 'bf2-car' }) {
   const [box, setBox] = useState(null);
   const [cors, setCors] = useState(true);
   const url = cors ? src + (src.includes('?') ? '&' : '?') + 'a=1' : src;
   if (box) {
     const w = 1000 * box.ar;
     return (
-      <svg className="bf2-car" viewBox={`${box.x * w} ${box.y * 1000} ${box.w * w} ${box.h * 1000}`} preserveAspectRatio="xMidYMax meet" role="img" aria-label={alt} style={style}>
+      <svg className={className} viewBox={`${box.x * w} ${box.y * 1000} ${box.w * w} ${box.h * 1000}`} preserveAspectRatio="xMidYMax meet" role="img" aria-label={alt} style={style}>
         <image href={url} width={w} height="1000" crossOrigin="anonymous" />
       </svg>
     );
   }
   return (
     <img
-      className="bf2-car"
+      className={className}
       src={url}
       crossOrigin={cors ? 'anonymous' : undefined}
       alt={alt}
