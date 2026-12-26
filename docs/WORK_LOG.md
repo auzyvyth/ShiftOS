@@ -9,6 +9,7 @@ released to drevo.my through a PR into `main`. A line marked *(not in git)* was 
 the chat notes and not checked against code.
 
 ## 26 Dec 2026
+- Car assistant switched off (ASK-7, owner: "Switch it off"; they will put AI in it later, when there are more visitors). The chat button is gone from the home page and `/showroom`, so nothing new is logged in Console > Marketplace > Assistant. The code and tests stay in the repo. To turn it back on, mount `components/askbot/AskBot` in `App.jsx` again. No database change. (into staging)
 - Drevo Deals brand cards (owner: "do not make it seem like buyers get all of that"): the gift list now reads "Gifts from these, depending on the deal". No database change. (into staging)
 - Find me made easier to find on Google and AI search (FINDME-SEO, owner: "make a plan on this, get started"). A questions section on `/find-me`, a Malay-first page for search robots with the steps and questions, a link to it from their home page, and a console line for how fast sellers answer (migration `20270109a_find_me_reply_time.sql` written, NOT applied). No database change. (into staging)
 - Cars for sale and the new-car model catalogue are now counted apart (STOCK-VS-CATALOGUE, owner: "separate em"). Model cards are each brand's catalogue for its advisors, not stock. Seller pages, share cards, link previews, advisor hubs, the assistant's result lines, the console's car count, `llms.txt` and page descriptions no longer call them cars for sale. The counting rule is in `CLAUDE.md`. No database change. (into staging)

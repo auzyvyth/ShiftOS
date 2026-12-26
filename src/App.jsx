@@ -160,14 +160,6 @@ function OneTapGate() {
   return ONE_TAP_PATHS.test(pathname) ? <GoogleOneTapSlot /> : null;
 }
 
-// The car assistant (ASK-2): marketplace home and /showroom only, never a dealer storefront.
-const AskBot = lazy(() => import("./components/askbot/AskBot"));
-function AskBotGate() {
-  const { pathname } = useLocation();
-  if (isSubdomain() || !(pathname === "/" || pathname === "/showroom")) return null;
-  return <Suspense fallback={null}><AskBot /></Suspense>;
-}
-
 // "/marketplace" used to be its own page with no subdomain awareness — hitting
 // it on a dealer's subdomain leaked the full unscoped multi-dealer marketplace
 // instead of that dealer's storefront. The marketplace now lives at "/" only
@@ -231,7 +223,6 @@ function App() {
       <SectionBoundary name="UsageConsentHost" silent><UsageConsentHost /></SectionBoundary>
       <SectionBoundary name="SurveyHost" silent><SurveyHost /></SectionBoundary>
       <SectionBoundary name="CompareBarGate" silent><CompareBarGate /></SectionBoundary>
-      <SectionBoundary name="AskBotGate" silent><AskBotGate /></SectionBoundary>
       <SectionBoundary name="ConsentBanner" silent><ConsentBanner /></SectionBoundary>
       <SectionBoundary name="InstallPrompt" silent><InstallPrompt /></SectionBoundary>
       {/* "Online now" for the platform console; presence only, no DB writes */}
