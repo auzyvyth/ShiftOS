@@ -1250,6 +1250,7 @@ const CSS = `
     .dl-wrap { padding-left: 32px; padding-right: 32px; }
     .dl-bf { padding-top: 46px; }
     .dl-hero { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 32px; }
+    .dl-bf .bf2-h em { display: block; }
     .dl-facts { flex: 0 0 auto; grid-auto-columns: auto; }
     .dl-facts > div { padding: 16px 26px; }
     .dl-facts dd { font-size: 30px; }
