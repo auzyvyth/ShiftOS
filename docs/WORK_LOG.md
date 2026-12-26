@@ -8,6 +8,10 @@ Newest day first. Times are Malaysia time (MYT). "staging" means merged to the s
 released to drevo.my through a PR into `main`. A line marked *(not in git)* was work outside the repo, taken from
 the chat notes and not checked against code.
 
+## 27 Dec 2026
+
+- Home page (staging, owner: "keep the mobile design as it is in prod ... only change desktop mode"): offer slides and the glass header now start at 1024px; phones and upright tablets look as on drevo.my. Replaces the 26 Dec phone layout for the slides.
+
 ## 26 Dec 2026
 
 - Home hero on phones (staging): the headline slide now fills the hero's height (words on top, car below), and offer prices shrink on narrow screens so the car no longer covers them.

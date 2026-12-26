@@ -97,7 +97,7 @@ export default function HeroSlidesCard() {
       <p style={{ fontSize: 18, fontWeight: 700, color: "#f1f5f9", margin: "0 0 4px" }}>Home page hero</p>
       <p style={{ ...muted, fontSize: 12, marginBottom: 16 }}>
         Pick the live offers to show as slides. Figures, gifts and end dates come from each seller's offer, so an ended offer
-        hides itself (and comes back if the seller renews it). With no slides, the home page shows the normal headline.
+        hides itself (and comes back if the seller renews it). With no slides, the home page shows the normal headline. Slides show on computers only; phones always show the headline.
       </p>
 
       {failed ? (

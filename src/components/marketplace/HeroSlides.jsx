@@ -2,7 +2,7 @@
 // only when the owner has picked offers in console > Marketplace > Settings (marketplace_settings.home_hero);
 // with none, the hero is the plain headline, as before. Reads: get_deals + the model photos (useDeals).
 // Rules (what is live, notes, links): utils/heroSlides.js. Dark look approved by the owner from a mockup.
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight } from 'lucide-react';
@@ -23,6 +23,11 @@ const TALL_KEY = 'xd_hero_slides';
 const rm = (n) => `RM${Number(n).toLocaleString('en-MY')}`;
 const keep = (on) => { try { if (on) localStorage.setItem(TALL_KEY, '1'); else localStorage.removeItem(TALL_KEY); } catch { /* blocked */ } };
 const wasTall = () => { try { return localStorage.getItem(TALL_KEY) === '1'; } catch { return false; } };
+// Owner, 2026-12-27: phones keep the plain headline as on drevo.my; the slides are for computers only.
+// Same width as the glass header (MarketplaceHeader.jsx, home.css).
+const DESKTOP = '(min-width: 1024px)';
+const watchDesktop = (cb) => { const mq = window.matchMedia(DESKTOP); mq.addEventListener('change', cb); return () => mq.removeEventListener('change', cb); };
+const isDesktop = () => window.matchMedia(DESKTOP).matches;
 
 export default function HeroSlides({ config, children }) {
   const hero = useMemo(() => {
@@ -30,8 +35,9 @@ export default function HeroSlides({ config, children }) {
       ? previewHero(window.location.search) : null;
     return preview || normalizeHero(config);
   }, [config]);
+  const desktop = useSyncExternalStore(watchDesktop, isDesktop, () => false);
   const [broken, setBroken] = useState(false);
-  if (broken || !hero.slides.length) return children;
+  if (!desktop || broken || !hero.slides.length) return children;
   return (
     <SectionBoundary name="hero-slides" silent onError={() => setBroken(true)}>
       <Carousel hero={hero} headline={children} />
@@ -146,7 +152,7 @@ function OfferSlide({ slide, deals }) {
           <h2 className="hhx-title">{title}</h2>
           <p className="hhx-kicker">{slide.rebate ? t('mkt.slide.save') : t('mkt.slide.free')}</p>
           {slide.rebate
-            ? <p className={`hhx-price${slide.rebate >= 10000 ? ' hhx-price--long' : ''}`}><b>{rm(slide.rebate)}</b><sup aria-hidden="true">*</sup></p>
+            ? <p className="hhx-price"><b>{rm(slide.rebate)}</b><sup aria-hidden="true">*</sup></p>
             : <p className="hhx-gifts-big">{gifts.join(' · ') || t('mkt.slide.ask')}</p>}
         </div>
 
