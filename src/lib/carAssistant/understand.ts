@@ -63,7 +63,7 @@ function likeThat(constraints: Constraint[], compare: CompareKey[], text: string
   if (!body) return; // nothing listed to judge by: the reply says it is not listed
   constraints.splice(i, 1,
     { id: 'body', kind: 'body', values: [body], label: body, source: 'explicit', confidence: 1 },
-    { ...model, id: 'model!', not: true, label: `not ${model.brand} ${model.model}` });
+    { ...model, id: 'model!', not: true, like: true, label: `not ${model.brand} ${model.model}` });
   const prices = same.map((r) => Number(r.selling_price)).filter((n) => n > 0).sort((a, b) => a - b);
   const cheaper = compare.includes('cheaper') || /\b(?:cheaper|murah)\b/.test(text);
   if (cheaper && prices.length && !constraints.some((c) => c.kind === 'price')) {

@@ -15,6 +15,8 @@ export interface Constraint {
   kind: ConstraintKind;
   label: string;
   not?: boolean;
+  /** "like a X": the exclusion came from asking for cars similar to X */
+  like?: boolean;
   min?: number;
   max?: number;
   exact?: number;

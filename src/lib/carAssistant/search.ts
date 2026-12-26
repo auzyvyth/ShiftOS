@@ -138,13 +138,25 @@ export interface Outcome {
   newCars?: boolean;
 }
 
+// Japan's 660cc kei cars carry the same body labels as full-size cars but are far smaller.
+const KEI = new Set(['movecanbus', 'move', 'tanto', 'taft', 'nbox', 'none', 'nwgn', 'spacia', 'wagonr', 'hustler', 'dayz', 'roox', 'pixis']);
+const keiName = (m: string | undefined | null): boolean => KEI.has(lc(m ?? '').replace(/[^a-z0-9]/g, ''));
+
+/** "Like an Alphard" asks for that size of car, so kei cars stay out unless one is named. */
+function sameSize(s: ConversationState, rows: Row[]): Row[] {
+  const like = s.constraints.find((c) => c.not && c.like);
+  if (!like || keiName(like.model)) return rows;
+  if (s.constraints.some((c) => (c.kind === 'model' || c.kind === 'brand') && !c.not)) return rows;
+  return rows.filter((r) => !keiName(r.canon?.model || r.model));
+}
+
 /**
  * Run the search the state describes. Used and recon cars answer first. New-car model cards
  * answer when the buyer asked for a new car, or when no used car fits (which covers a model
  * that is only sold new here). "used" or "recon" keeps them out.
  */
 export function search(s: ConversationState, ctx: Context): Outcome {
-  const all = ctx.rows || [];
+  const all = sameSize(s, ctx.rows || []);
   const cards = all.filter((r) => r.is_model_card);
   if (!cards.length) return searchRows(s, ctx, all);
   let units = all.filter((r) => !r.is_model_card);

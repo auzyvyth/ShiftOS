@@ -29,6 +29,8 @@ const rows: Row[] = [
   card('n4', 'Perodua', 'Bezza', 34580, { transmission: 'Manual', state: 'Melaka' }),
   card('n2', 'Toyota', 'Yaris Cross', 99900, { body_type: 'SUV' }),
   card('n3', 'Perodua', 'Traz', 76100, { body_type: 'SUV' }),
+  // a used kei car: it says MPV, but it is nowhere near an Alphard's size
+  card('k1', 'Daihatsu', 'Move Canbus', 40000, { body_type: 'MPV', is_model_card: false, year: 2025 }),
 ].map(indexRow);
 const C: Context = { rows, vocab: buildVocab(rows), uiLang: 'en', termIds: new Map() };
 const byId = (id: string): Row => rows.find((r) => r.id === id) as Row;
@@ -120,5 +122,13 @@ equal(r.decision, 'maybes', r.text);
 // a new-only model stands beside a used one
 r = chat('myvi atau traz');
 ok(r.cars.some((c) => c.id === 'n3') && r.cars.some((c) => c.model === 'Myvi'), r.cars.map((c) => c.model).join());
+
+// "like an Alphard" leaves kei cars out; asking for one by name still finds it
+r = chat('kereta macam alphard tapi murah', 'mana-mana');
+ok(r.cars.length && r.cars.every((c) => c.id !== 'k1'), `kei car offered as an Alphard: ${r.cars.map((c) => c.model).join()}`);
+r = chat('mpv bawah 50k', 'mana-mana');
+ok(r.cars.some((c) => c.id === 'k1'), 'a plain MPV search keeps the kei car');
+r = chat('kereta macam alphard tapi murah', 'mana-mana', 'daihatsu move canbus');
+ok(r.cars.some((c) => c.id === 'k1'), r.text);
 
 console.log(`carAssistant patterns: ${count} checks passed`);
