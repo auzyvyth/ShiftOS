@@ -150,13 +150,24 @@ function sameSize(s: ConversationState, rows: Row[]): Row[] {
   return rows.filter((r) => !keiName(r.canon?.model || r.model));
 }
 
+/** A seller who left the body type blank still listed a known model: go by its other listings. */
+function fillBody(rows: Row[]): Row[] {
+  const key = (r: Row) => `${r.canon?.brand || r.brand} ${r.canon?.model || r.model}`.toLowerCase();
+  const stated = new Map<string, Set<string>>();
+  for (const r of rows) if (r.body_type) stated.set(key(r), (stated.get(key(r)) || new Set<string>()).add(r.body_type));
+  return rows.map((r) => {
+    const b = r.body_type ? undefined : stated.get(key(r));
+    return b && b.size === 1 ? { ...r, body_type: [...b][0] } : r;
+  });
+}
+
 /**
  * Run the search the state describes. Used and recon cars answer first. New-car model cards
  * answer when the buyer asked for a new car, or when no used car fits (which covers a model
  * that is only sold new here). "used" or "recon" keeps them out.
  */
 export function search(s: ConversationState, ctx: Context): Outcome {
-  const all = sameSize(s, ctx.rows || []);
+  const all = sameSize(s, fillBody(ctx.rows || []));
   const cards = all.filter((r) => r.is_model_card);
   if (!cards.length) return searchRows(s, ctx, all);
   let units = all.filter((r) => !r.is_model_card);

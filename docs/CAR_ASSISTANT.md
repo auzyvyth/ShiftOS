@@ -33,6 +33,7 @@ except the cleaned search line in analytics. It only picks cars that are listed 
   fits, or for a named model with no used car listed. Their price is shown as a starting price. A card lists
   one gearbox, so a manual card is a "maybe" for automatic.
 - Each new model shows one card, however many sellers list it. The cheapest is shown; a tie is picked at random.
+- A listing with a blank body type takes the body the same model's other listings state, when they all agree.
 - "Like an X" leaves out 660cc kei cars (same body label, far smaller) unless X is one or the buyer names one.
 - A named brand or model nothing carries is said by name, with that brand's other cars.
 - Two named models with a compare question are compared side by side. "Like an X" means X's body type, not X.

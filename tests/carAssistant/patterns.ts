@@ -31,6 +31,11 @@ const rows: Row[] = [
   card('n3', 'Perodua', 'Traz', 76100, { body_type: 'SUV' }),
   // a used kei car: it says MPV, but it is nowhere near an Alphard's size
   card('k1', 'Daihatsu', 'Move Canbus', 40000, { body_type: 'MPV', is_model_card: false, year: 2025 }),
+  // two sellers left the body type blank: the other listing of each model says what it is
+  card('b1', 'Toyota', 'Vellfire', 45000, { body_type: 'MPV', is_model_card: false }),
+  card('b2', 'Toyota', 'Vellfire', 46000, { body_type: null, is_model_card: false }),
+  card('b3', 'Mazda', 'MX-5', 47000, { body_type: 'Coupe', is_model_card: false }),
+  card('b4', 'Mazda', 'MX-5', 48000, { body_type: null, is_model_card: false }),
 ].map(indexRow);
 const C: Context = { rows, vocab: buildVocab(rows), uiLang: 'en', termIds: new Map() };
 const byId = (id: string): Row => rows.find((r) => r.id === id) as Row;
@@ -130,5 +135,11 @@ r = chat('mpv bawah 50k', 'mana-mana');
 ok(r.cars.some((c) => c.id === 'k1'), 'a plain MPV search keeps the kei car');
 r = chat('kereta macam alphard tapi murah', 'mana-mana', 'daihatsu move canbus');
 ok(r.cars.some((c) => c.id === 'k1'), r.text);
+
+// a blank body type is judged by the same model's other listings
+r = chat('mpv bawah 50k', 'mana-mana');
+ok(r.cars.some((c) => c.id === 'b2'), `blank Vellfire is not offered as an MPV: ${r.text}`);
+ok(r.cars.every((c) => c.id !== 'b4'), 'blank MX-5 offered as an MPV');
+absent(r.text, /may (also )?fit|mungkin sesuai/);
 
 console.log(`carAssistant patterns: ${count} checks passed`);
