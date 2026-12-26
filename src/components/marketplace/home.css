@@ -156,20 +156,20 @@
 
   /* Search card overlaps the bottom of the hero, 40px under the words. */
   .hh-search { max-width: 960px; margin: -56px auto 0; padding: 0 24px; }
-  .hh-tabs { gap: 10px; padding: 12px 12px 0; border-radius: 22px 22px 0 0; }
-  .hh-tab { height: 42px; padding: 0 18px; gap: 8px; font-size: 15px; }
-  .hh-tab svg { width: 20px; height: 20px; }
-  .hh-card { display: grid; grid-template-columns: 1fr 200px; gap: 12px; align-items: center; padding: 16px; border-radius: 0 22px 22px 22px; }
+  .hh-tabs { gap: 8px; padding: 10px 10px 0; border-radius: 18px 18px 0 0; }
+  .hh-tab { height: 36px; padding: 0 14px; gap: 6px; font-size: 13.5px; }
+  .hh-tab svg { width: 17px; height: 17px; }
+  .hh-card { display: grid; grid-template-columns: 1fr 170px; gap: 8px; align-items: center; padding: 12px; border-radius: 0 18px 18px 18px; }
   .hh-card--new { display: block; }
-  .hh-field { height: 56px; gap: 12px; padding: 0 8px 0 14px; border-radius: 16px; }
-  .hh-field > svg, .hh-filter svg { width: 22px; height: 22px; }
-  .hh-filter { width: 40px; height: 40px; }
-  .hh-field-in input { font-size: 15px !important; }
-  .hh-cta { margin: 0; height: 56px; border-radius: 14px; font-size: 18px; gap: 10px; }
-  .hh-cta svg { width: 22px; height: 22px; }
-  .hh-links { grid-column: 1 / -1; gap: 12px; padding: 4px 0 2px; }
-  .hh-links a { min-height: 52px; font-size: 16px; gap: 10px; }
-  .hh-links svg { width: 22px; height: 22px; }
+  .hh-field { height: 46px; gap: 10px; padding: 0 6px 0 12px; border-radius: 12px; }
+  .hh-field > svg, .hh-filter svg { width: 19px; height: 19px; }
+  .hh-filter { width: 36px; height: 36px; }
+  .hh-field-in input { font-size: 14px !important; }
+  .hh-cta { margin: 0; height: 46px; border-radius: 12px; font-size: 15px; gap: 8px; }
+  .hh-cta svg { width: 18px; height: 18px; }
+  .hh-links { grid-column: 1 / -1; gap: 8px; padding: 0; }
+  .hh-links a { min-height: 40px; font-size: 13px; gap: 7px; border-radius: 11px; }
+  .hh-links svg { width: 17px; height: 17px; }
 
   .hm-sec { max-width: 1280px; margin: 0 auto; padding: 40px clamp(24px, 4vw, 40px) 0; }
   .hm-sec--guides { padding-bottom: 56px; }
@@ -222,3 +222,30 @@
 .hh-tab.hh-tab--deals:focus-visible { outline: 2px solid #e5232f; outline-offset: 2px; }
 @media (hover: hover) { .hh-tab.hh-tab--deals:hover { background: linear-gradient(180deg, #454b57 0%, #23272f 52%, #14161b 100%); } }
 @media (prefers-reduced-motion: reduce) { .hh-tab.hh-tab--deals::after { animation: none; display: none; } }
+
+/* ── HERO-SIDE ≥1180px (owner, 2026-12-26: "the whole search section ... viewable when users land",
+   "on the right side", "make it smaller"). The card stands in a 340px column at the right of the
+   hero; the headline and the offer slides (heroSlides.css) keep clear of that column. */
+@media (min-width: 1180px) {
+  .hh-top { position: relative; }
+  .hh-top > .hh-search { position: absolute; top: 0; bottom: 0; right: max(28px, calc((100% - 1280px) / 2 + 28px));
+    width: 340px; max-width: none; margin: 0; padding: 0; display: flex; flex-direction: column; justify-content: center; pointer-events: none; }
+  .hh-top > .hh-search > * { pointer-events: auto; }
+  .hh-top .hh-tabs { width: auto; max-width: none; gap: 6px; }
+  .hh-top .hh-tab { flex: 1 1 auto; justify-content: center; padding: 0 8px; font-size: 13px; text-decoration: none; }
+  .hh-top .hh-card { grid-template-columns: minmax(0, 1fr); border-radius: 0 0 18px 18px; }
+  .hh-top .hh-card--new { display: block; padding-bottom: 12px; }
+  .hh-top .hh-card--new .mp-ncp { min-height: 0; margin: 0; }
+  .hh-top .hh-card--new .mp-ncp-brands { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .hh-top .hh-card--new .mp-ncp-brand { min-height: 70px; padding: 10px 6px 8px; gap: 6px; border-radius: 12px; }
+  .hh-top .hh-card--new .mp-ncp-mark, .hh-top .hh-card--new .mp-ncp-mark img { height: 28px; max-height: 28px; max-width: 72px; }
+  .hh-top .hh-card--new .mp-ncp-word { font-size: 20px; }
+  .hh-top .hh-card--new .mp-ncp-sub { font-size: 10.5px; }
+
+  .hh-top .hh { padding-bottom: 40px; min-height: 400px; display: flex; flex-direction: column; justify-content: center; }
+  .hh-top .hh-inner { width: 100%; box-sizing: border-box; padding: 40px 384px 0 40px; }
+  .hh-top .hh-h1 { font-size: clamp(44px, 4.6vw, 66px); }
+  .hh-top .hh-car { margin-right: 0; }
+  .hh-top .hh-stage { background: radial-gradient(62% 66% at 58% 48%, #4a4f58 0%, #2a2d33 38%, #15171b 70%, #0c0d10 100%); }
+  .hh-top .hh-stage::before { background: linear-gradient(100deg, #fff 0%, #fff 24%, rgba(255,255,255,.86) 31%, rgba(255,255,255,0) 47%); }
+}

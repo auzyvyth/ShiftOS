@@ -17,7 +17,7 @@ import { STAGING_HOST } from '../../config/site';
 import { buildSlides, normalizeHero, previewHero, slideHref, termsIn, topVersions } from '../../utils/heroSlides';
 import './heroSlides.css';
 
-const HOLD_MS = 7000;
+const HOLD_MS = 2000; // owner, 2026-12-26: "revolving every 2 seconds" (still pauses under the mouse)
 // Set once this device has drawn slides, so the next visit keeps their height free while they load.
 const TALL_KEY = 'xd_hero_slides';
 const rm = (n) => `RM${Number(n).toLocaleString('en-MY')}`;

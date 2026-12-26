@@ -851,6 +851,9 @@ export default function MarketplacePage() {
               headline left, one car on a studio shadow gradient right, and a
               tabbed search card overlapping the bottom. Styles: home.css.
               HERO-SLIDES: offers picked in the console show first (HeroSlides.jsx). ── */}
+        {/* HERO-SIDE: from 1180px the search card stands at the right of the hero (home.css), so all
+              of it is on screen on landing; narrower screens keep it under the hero. */}
+        <div className="hh-top">
         <HeroSlides config={marketplaceSettings.home_hero}>
           <section className="hh">
             <div className="hh-stage" aria-hidden="true" />
@@ -917,6 +920,7 @@ export default function MarketplacePage() {
               </div>
             </div>
           )}
+        </div>
         </div>
 
         <div className="hm-wrap">
