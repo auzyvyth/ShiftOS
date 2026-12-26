@@ -124,8 +124,10 @@ function OfferSlide({ slide, deals }) {
   const gifts = GIFTS.filter((g) => slide.gifts.includes(g.key)).map((g) => giftLabel(g.key, lang));
   const versions = isBrand ? [] : topVersions(top);
   const version = versions.length === 1 ? versions[0].variant : versions.length ? t('mkt.slide.versions', { count: versions.length }) : null;
-  // Conditions: the owner's note, else the built-in terms for that figure, else the seller's own remark.
-  const terms = slide.note || (isBrand ? null : termsIn(lang, rebateTerms(top)) || top.other || null);
+  // Conditions: the owner's note, else the built-in terms for that figure. The seller's own remark is mostly extras,
+  // not conditions, so it shows under its own label ("Also from the advisor", as on the Deals page).
+  const terms = slide.note || (isBrand ? null : termsIn(lang, rebateTerms(top))) || null;
+  const extra = isBrand ? null : top.other || null;
   const models = isBrand ? slide.rows.slice(0, 3) : [];
   const more = isBrand ? slide.rows.length - models.length : 0;
   const title = isBrand ? slide.brand : `${slide.brand} ${top.model}`;
@@ -161,7 +163,9 @@ function OfferSlide({ slide, deals }) {
                 <dt>{t('mkt.slide.models')}</dt>
                 <dd>
                   {models.map((m) => {
-                    const own = [termsIn(lang, rebateTerms(m)), !slide.oneEndDate && m.until ? day(m.until) : null].filter(Boolean).join(', ');
+                    const at = topVersions(m);
+                    const only = at.length === 1 ? at[0].variant : at.length ? t('mkt.slide.versions', { count: at.length }) : null;
+                    const own = [only, termsIn(lang, rebateTerms(m)), !slide.oneEndDate && m.until ? day(m.until) : null].filter(Boolean).join(', ');
                     return [m.model, m.rebate ? rm(m.rebate) : null, own ? `(${own})` : null].filter(Boolean).join(' ');
                   }).join(' · ')}
                   {more > 0 && ` · ${t('mkt.slide.more', { count: more })}`}
@@ -172,6 +176,7 @@ function OfferSlide({ slide, deals }) {
             {slide.rebate && gifts.length > 0 && (
               <div><dt>{t('mkt.slide.gifts')}</dt><dd>{gifts.join(', ')}</dd></div>
             )}
+            {extra && <div><dt>{t('mkt.slide.extra')}</dt><dd className="hhx-terms">{extra}</dd></div>}
           </dl>
           <div className="hhx-act">
             <Link to={slideHref(slide)} className="hhx-cta">

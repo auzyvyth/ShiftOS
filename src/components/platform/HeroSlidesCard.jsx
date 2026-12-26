@@ -141,7 +141,7 @@ export default function HeroSlidesCard() {
                       value={pick.note || ""}
                       onChange={(e) => setNote(i, e.target.value, rows)}
                       aria-label="Conditions shown on this slide"
-                      placeholder={(pick.kind === "model" && (rebateTerms(d) || d.other)) || "Conditions to show, e.g. for 2025 units only (optional)"}
+                      placeholder={(pick.kind === "model" && rebateTerms(d)) || "Conditions to show, e.g. for 2025 units only (optional)"}
                     />
                     {pick.note && !noteFor(pick, rows) && (
                       <p style={{ ...muted, color: "#fbbf24", marginTop: 4 }}>The offer changed since you wrote this, so it is hidden. Edit it to show it again.</p>

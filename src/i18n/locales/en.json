@@ -6644,6 +6644,7 @@
       "more_one": "{{count}} more model",
       "more_other": "{{count}} more models",
       "terms": "Conditions",
+      "extra": "Also from the advisor",
       "gifts": "Gifts, depending on the deal",
       "cta": "See this {{model}}",
       "ctaBrand": "See {{brand}} offers",
