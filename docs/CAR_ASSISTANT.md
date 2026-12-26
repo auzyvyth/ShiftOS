@@ -1,5 +1,9 @@
 # Drevo car assistant engine (ASK-4)
 
+**Switched off (owner, 26 Dec 2026, ASK-7).** Nothing mounts `AskBot`, so no page shows the chat. The code and tests
+stay for when AI is added. To turn it back on, mount it in `App.jsx` for `/` and `/showroom`, never on a dealer
+subdomain. The rest of this file describes it as built.
+
 The floating assistant on `/` and `/showroom`. Rule-based: no AI model, no LLM API, nothing leaves the browser
 except the cleaned search line in analytics. It only picks cars that are listed and quotes their real price.
 
