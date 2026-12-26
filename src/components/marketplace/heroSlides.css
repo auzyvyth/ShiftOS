@@ -103,14 +103,19 @@
    headline floating between two white gaps. Here it fills that height: words on top, car below.
    Also keeps the car clear of the price on narrow screens. */
 @media (max-width: 599.98px) {
-  .hhs .hhs-item--headline > .hh { flex: 1; height: auto; display: flex; flex-direction: column; }
-  .hhs .hhs-item--headline .hh-inner { flex: 1; height: auto; display: flex; flex-direction: column; padding: 24px 0 56px; }
+  /* The offer slides set the height; the headline fills it and must never make the hero taller. */
+  .hhs-track { position: relative; }
+  .hhs .hhs-item--headline { position: absolute; inset: 0; }
+  .hhs .hhs-item--headline > .hh { flex: 1; min-height: 0; height: auto; display: flex; flex-direction: column; }
+  .hhs .hhs-item--headline .hh-inner { flex: 1; min-height: 0; height: auto; display: flex; flex-direction: column; padding: 22px 0 46px; }
   .hhs .hhs-item--headline .hh-h1 { position: static; margin: 0 20px; font-size: min(52px, 12.4vw); line-height: .94; }
   .hhs .hhs-item--headline .hh-sub { position: static; margin: 14px 20px 0; max-width: none; font-size: 16px; }
   .hhs .hhs-item--headline .hh-sub2 { position: static; margin: 4px 20px 0; max-width: 19em; font-size: 14px; }
-  /* The car's own box inside the photo, same four numbers as home.css from 600px. */
-  .hhs .hhs-item--headline .hh-car { position: static; width: auto; min-width: 0; aspect-ratio: 1460 / 559; margin: auto 4px; }
-  .hhs .hhs-item--headline .hh-car img { width: 130.4%; max-width: none; margin: -16.1% 0 0 -20.55%; }
+  /* The car takes whatever height is left, as wide as it can without spilling. The photo's car box is
+     1460 x 559 centred at 54.1% / 53.7% of 1904 x 958 (same numbers as home.css from 600px). */
+  .hhs .hhs-item--headline .hh-car { position: relative; inset: auto; flex: 1 1 0; min-height: 0; width: auto; margin: 6px 8px 0; container-type: size; }
+  .hhs .hhs-item--headline .hh-car img { position: absolute; left: 50%; top: 50%; max-width: none; height: auto;
+    width: min(130.4cqw, 340cqh); transform: translate(-54.1%, -53.7%); }
   .hhs .hhs-item--headline .hh-stage { background:
     radial-gradient(85% 28% at 56% 68%, #50555e 0%, #30333a 36%, #1a1c21 62%, rgba(20,22,26,0) 100%), #fff; }
   .hhs .hhs-item--headline .hh-stage::before { content: none; }
