@@ -131,15 +131,29 @@ function HomeView({ s, brands }) {
   const cards = useMemo(() => dealBrandCards(s), [s]);
   const models = useMemo(() => dealHomeModels(s, 8), [s]);
   const top = useMemo(() => dealTopModels(s)[0], [s]);
+  const offers = s.deals || [];
+  const advisors = new Set(offers.map((d) => d.slug)).size;
+  const endDates = new Set(offers.map((d) => d.until));
+  const ends = endDates.size === 1 ? [...endDates][0] : null;
 
   if (!brands.length) return <EmptyAll />;
   return (
     <>
       <section className="bf2 dl-bf">
         <div className="bf2-in">
-          <span className="bf2-pill"><Tag size={15} strokeWidth={2.2} aria-hidden="true" />Drevo Deals</span>
-          <h1 className="bf2-h">Same car. Same price. <em>Different deals.</em></h1>
-          <p className="bf2-sub">Pick a brand, then compare the dealer rebate and gifts each sales advisor offers.</p>
+          <div className="dl-hero">
+            <div>
+              <span className="dl-eyebrow">Drevo Deals</span>
+              <h1 className="bf2-h">Same car. Same price. <em>Different deals.</em></h1>
+              <p className="bf2-sub">Pick a brand, then compare the dealer rebate and gifts each sales advisor offers.</p>
+            </div>
+            {/* Counted from the live offers, never typed. */}
+            <dl className="dl-facts">
+              <div><dt>Live {plural(offers.length, "offer")}</dt><dd>{offers.length}</dd></div>
+              <div><dt>Sales {plural(advisors, "advisor")}</dt><dd>{advisors}</dd></div>
+              {ends && <div><dt>Offers end</dt><dd>{shortDate(ends)}</dd></div>}
+            </dl>
+          </div>
           <div className="dl-brands">
             {cards.map((c) => <DealBrandCard key={c.brand} c={c} />)}
           </div>
@@ -173,7 +187,6 @@ function HomeView({ s, brands }) {
       {top && (
         <section className="dl-home dl-sec">
           <Link to={dealsPath(top.brand, top.model)} className="dl-promo">
-            <CityBackdrop />
             <span className="dl-promo-t">
               {top.count > 1 || !top.rebate
                 ? <b>Compare offers on the <em>{modelDisplayName(top.brand, top.model)}</em></b>
@@ -186,15 +199,27 @@ function HomeView({ s, brands }) {
           </Link>
         </section>
       )}
+
+      <section className="dl-home dl-sec">
+        <div className="dl-sec-h"><h2>How it works</h2></div>
+        <ol className="dl-steps">
+          <li><i aria-hidden="true">1</i><b>Pick a model</b><span>Open a brand, then a model, to see each sales advisor's offer on it.</span></li>
+          <li><i aria-hidden="true">2</i><b>Compare</b><span>Look at the rebate, the gifts and the date the offer ends.</span></li>
+          <li><i aria-hidden="true">3</i><b>WhatsApp the advisor</b><span>Confirm the offer in writing before you pay anything.</span></li>
+        </ol>
+      </section>
     </>
   );
 }
+
+// Each brand's colour, as r,g,b, for the soft light behind its car on the white card.
+const ACCENT = { Proton: "29,78,216", Perodua: "13,128,116", Honda: "204,31,40", Hyundai: "30,64,130", Toyota: "190,30,45", BYD: "30,64,175", Jaecoo: "51,65,85" };
 
 // A brand on the Deals home: its biggest rebate and the model it is on, that car, and the gifts on offer.
 function DealBrandCard({ c }) {
   const name = (model) => modelDisplayName(c.brand, model).replace(`${c.brand} `, "");
   return (
-    <Link to={dealsPath(c.brand)} className={`dl-bc${c.theme.light ? " light" : ""}`} style={{ "--bc-bg": c.theme.bg }}>
+    <Link to={dealsPath(c.brand)} className="dl-bc" style={{ "--bc-a": ACCENT[c.brand] || "71,85,105" }}>
       <span className="dl-bc-head">
         {c.theme.wordmark && LOGOS[c.brand]
           ? <img className="dl-bc-word" src={LOGOS[c.brand]} alt={c.brand} />
@@ -347,7 +372,8 @@ function ModelView({ s, brand, model }) {
     <>
       <Banner brand={brand} title={modelDisplayName(brand, model)} sub={`${all.length} active offer${all.length === 1 ? "" : "s"}`} photo={photo} flip={usePick && !!FEATURE_PHOTOS[brand]?.flip} back={dealsPath(brand)} big />
       <div className="dl-cover"><div className="dl-wrap">
-        <div className="dl-chips" role="group" aria-label="Sort">
+        <div className={`dl-mbody${all.length === 1 ? " one" : ""}`}><div className="dl-mbody-main">
+        {all.length > 1 && <div className="dl-chips" role="group" aria-label="Sort">
           {SORTS.map(({ key, label, Icon }) => (
             <button key={key} type="button" aria-pressed={sort === key} onClick={() => setSort(key)}>
               <Icon size={18} strokeWidth={1.7} /> {label} <ChevronDown size={15} />
@@ -356,7 +382,7 @@ function ModelView({ s, brand, model }) {
           <button type="button" className={`dl-chip-f${need.length ? " on" : ""}`} aria-label="Filter by gift" onClick={() => setFilterOpen(true)}>
             <SlidersHorizontal size={19} strokeWidth={1.7} />{need.length > 0 && <i>{need.length}</i>}
           </button>
-        </div>
+        </div>}
         {sort === "near" && !buyerState && <p className="dl-note">Pick your state on the {brand} page to sort by nearest.</p>}
         {list.length === 0 ? (
           <div className="dl-card dl-none">
@@ -369,11 +395,12 @@ function ModelView({ s, brand, model }) {
             <div className="dl-offers">
               {list.map((d, i) => (
                 <OfferCard key={d.slug} d={d} brand={brand} model={model} from={from} first={i === 0} top={i === 0 && topRebate}
-                  canPick={all.length > 1} picked={picked.includes(d.slug)} pickFull={picked.length >= MAX_COMPARE} onPick={() => togglePick(d.slug)} />
+                  openRows={all.length === 1} canPick={all.length > 1} picked={picked.includes(d.slug)} pickFull={picked.length >= MAX_COMPARE} onPick={() => togglePick(d.slug)} />
               ))}
             </div>
           </>
         )}
+        </div><aside className="dl-mbody-side">
         <div className="dl-remind">
           <Info size={26} strokeWidth={1.6} className="dl-remind-i" />
           <div>
@@ -383,6 +410,7 @@ function ModelView({ s, brand, model }) {
           </div>
         </div>
         <Link to={newModelPath(brand, model)} className="dl-seeall">See every advisor who sells the {model} <ChevronRight size={16} /></Link>
+        </aside></div>
         {picked.length > 0 && <div className="dl-cbar-space" aria-hidden="true" />}
       </div></div>
       {picked.length > 0 && !cmpOpen && createPortal(
@@ -452,10 +480,10 @@ function WhoBlock({ d, where, reply }) {
 
 const CARD_GIFTS = 3; // icons shown on the card; the rest are "+N more" and live in the details
 
-function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFull, onPick }) {
+function OfferCard({ d, brand, model, from, first, top, openRows, canPick, picked, pickFull, onPick }) {
   const [open, setOpen] = useState(false);
   const { reply, rebate, first1, wa, where } = useOfferFacts(d, brand, model);
-  const [vrOpen, setVrOpen] = useState(false);
+  const [vrOpen, setVrOpen] = useState(() => !!openRows && typeof window !== "undefined" && window.matchMedia("(min-width: 900px)").matches);
   const after = afterInfo(from, d);
   const version = rebateVersion([d], rebate);
   const gifts = d.gifts || [];
@@ -491,7 +519,7 @@ function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFul
         </div>
         {version && <p className="dl-ver">on {version.label}{version.others ? `. Other versions up to ${rm(version.others)}` : ""}</p>}
         {after && (
-          <p className="dl-after">From {rm(after.from)} <ArrowRight size={13} /> as low as <b>{rm(after.net)}</b> with the full rebate{after.variant ? ` (${after.variant})` : ""}</p>
+          <p className="dl-after">From {rm(after.from)} <ArrowRight size={13} /> as low as <b>{rm(after.net)}</b> {after.from - after.net < rebate ? `with that version's ${rm(after.from - after.net)} rebate` : "with the full rebate"}{after.variant ? ` (${after.variant})` : ""}</p>
         )}
         {vrRows(d).length > 0 && (
           <div className="dl-vr">
@@ -835,22 +863,6 @@ function Skeleton() {
 }
 
 // A drawn dusk skyline (no photo) behind the promo card.
-function CityBackdrop() {
-  return (
-    <svg className="dl-city" viewBox="0 0 400 200" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="dldusk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#141922" /><stop offset=".6" stopColor="#262e3b" /><stop offset="1" stopColor="#3a4352" /></linearGradient>
-      </defs>
-      <rect width="400" height="200" fill="url(#dldusk)" />
-      <g fill="#ffffff" opacity=".07">
-        <rect x="180" y="70" width="22" height="130" /><rect x="206" y="96" width="18" height="104" /><rect x="228" y="52" width="26" height="148" />
-        <rect x="258" y="84" width="20" height="116" /><rect x="282" y="34" width="14" height="166" /><rect x="288" y="18" width="2" height="18" />
-        <rect x="300" y="78" width="24" height="122" /><rect x="328" y="102" width="20" height="98" /><rect x="352" y="60" width="26" height="140" /><rect x="382" y="90" width="18" height="110" />
-      </g>
-      <rect y="170" width="400" height="30" fill="#0e1218" opacity=".55" />
-    </svg>
-  );
-}
 function SparkGlyph() {
   return <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.8l1.7 4.6 4.6 1.7-4.6 1.7L12 16.4l-1.7-4.6-4.6-1.7 4.6-1.7L12 3.8Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /><path d="M18.2 15.6l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6.6-1.6Z" fill="currentColor" /></svg>;
 }
@@ -866,42 +878,53 @@ const CSS = `
 
   /* Home: brand cards */
   .dl-home { max-width: 1360px; margin-left: auto; margin-right: auto; padding-left: clamp(16px, 4vw, 48px); padding-right: clamp(16px, 4vw, 48px); }
-  .dl-bf { border-top: 0; padding-top: 26px; }
+  .dl-bf { border-top: 0; position: relative; isolation: isolate; padding-top: 30px; background: radial-gradient(900px 460px at 4% 0%, rgba(214,196,160,.2), transparent 70%), linear-gradient(180deg, #fff, #f5f6f9); }
+  .dl-bf::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 440px; z-index: -1; background: url(/deals/banner-kl-v1.jpg) center 35% / cover no-repeat; opacity: .2; -webkit-mask-image: linear-gradient(180deg, #000 25%, transparent); mask-image: linear-gradient(180deg, #000 25%, transparent); }
   .dl-bf .bf2-in { max-width: 1360px; padding: 0 clamp(16px, 4vw, 48px); }
   .dl-bf .bf2-h em { font-style: normal; color: #dc2626; }
-  .dl-brands { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 20px; }
-  .dl-bc { --oi-a: #fff; position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; grid-template-areas: "head head" "reb car" "gifts gifts" "foot foot"; column-gap: 8px; row-gap: 12px; padding: 18px 16px 16px; border-radius: 16px; background: var(--bc-bg); color: #fff; text-decoration: none; box-shadow: 0 10px 28px rgba(15,23,42,.14); transition: transform .2s ease, box-shadow .2s ease; }
-  .dl-bc:hover { transform: translateY(-3px); box-shadow: 0 16px 36px rgba(15,23,42,.2); }
-  .dl-bc::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,.3)); }
-  .dl-bc.light { --oi-a: #de1c3e; color: #0f1115; }
-  .dl-bc.light::after { background: linear-gradient(180deg, transparent 60%, rgba(15,23,42,.06)); }
+  .dl-bf .bf2-h { font-size: clamp(32px, 4.4vw, 54px); letter-spacing: -.03em; }
+  .dl-hero { display: flex; flex-direction: column; gap: 18px; }
+  .dl-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #dc2626; }
+  .dl-eyebrow::before { content: ""; width: 28px; height: 2px; background: currentColor; }
+  .dl-facts { margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-radius: 16px; background: #fff; box-shadow: 0 14px 34px rgba(15,23,42,.07), inset 0 0 0 1px rgba(15,23,42,.06); }
+  .dl-facts > div { display: flex; flex-direction: column-reverse; gap: 2px; padding: 12px 16px; min-width: 0; }
+  .dl-facts > div + div { border-left: 1px solid rgba(15,23,42,.08); }
+  .dl-facts dt { font-size: 12px; color: #6b7280; }
+  .dl-facts dd { margin: 0; font-size: 23px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .dl-brands { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 26px; }
+  .dl-bc { --oi-a: rgb(var(--bc-a)); position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; grid-template-areas: "head head" "reb car" "gifts gifts" "foot foot"; column-gap: 8px; row-gap: 14px; padding: 20px 16px 16px; border-radius: 22px; background: #fff; color: #0f1115; text-decoration: none; box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 20px 46px rgba(15,23,42,.08), inset 0 0 0 1px rgba(15,23,42,.06); transition: transform .2s ease, box-shadow .2s ease; }
+  .dl-bc:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgba(15,23,42,.05), 0 28px 58px rgba(var(--bc-a),.16), inset 0 0 0 1px rgba(var(--bc-a),.28); }
+  .dl-bc::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(72% 58% at 76% 34%, rgba(var(--bc-a),.17), transparent 70%), linear-gradient(180deg, rgba(var(--bc-a),.05), transparent 45%); }
+  .dl-bc::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, rgb(var(--bc-a)), rgba(var(--bc-a),.15)); }
   .dl-bc-head { grid-area: head; display: flex; align-items: center; gap: 12px; }
   .dl-bc-head .bf2-emb { width: 46px; height: 46px; }
   .dl-bc-head .bf2-emb img { max-width: 33px; max-height: 28px; }
   .dl-bc-head > span:last-child { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .dl-bc-name { font-size: 22px; font-weight: 900; letter-spacing: .03em; text-transform: uppercase; line-height: 1; }
-  .dl-bc-head small { font-size: 13px; opacity: .9; }
-  .dl-bc-word { height: 22px; width: auto; filter: brightness(0) invert(1); }
-  .dl-bc.light .dl-bc-word { filter: none; }
+  .dl-bc-head small { font-size: 13px; color: #6b7280; }
+  .dl-bc-head .bf2-emb { box-shadow: 0 6px 16px rgba(15,23,42,.1), 0 0 0 1px rgba(15,23,42,.06); }
+  .dl-bc-word { height: 22px; width: auto; }
   .dl-bc-reb { grid-area: reb; align-self: center; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-  .dl-bc-reb small { font-size: 13px; font-weight: 700; opacity: .9; }
+  .dl-bc-reb small { font-size: 12.5px; font-weight: 600; color: #4b5260; }
+  .dl-bc-reb > small:first-child { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--bc-a)); }
   .dl-bc-reb strong { font-size: clamp(27px, 8vw, 36px); font-weight: 900; letter-spacing: -.03em; line-height: 1.05; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .dl-bc-reb span { font-size: 13.5px; font-weight: 600; opacity: .92; }
-  .dl-bc-car { grid-area: car; align-self: end; display: block; height: 110px; min-width: 0; }
-  .dl-bc-car .dl-bc-img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 12px 10px rgba(0,0,0,.35)); }
+  .dl-bc-reb span { font-size: 13.5px; font-weight: 700; }
+  .dl-bc-car { grid-area: car; position: relative; isolation: isolate; align-self: end; display: block; height: 118px; min-width: 0; }
+  .dl-bc-car::after { content: ""; position: absolute; left: 2%; right: 2%; bottom: -9px; height: 24px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(15,23,42,.26), transparent); }
+  .dl-bc-car .dl-bc-img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(0 6px 6px rgba(15,23,42,.18)); }
   .dl-bc-gifts { grid-area: gifts; display: flex; flex-wrap: wrap; gap: 6px; }
-  .dl-bc-gifts > span { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px; border-radius: 8px; background: rgba(255,255,255,.15); font-size: 12.5px; font-weight: 600; }
-  .dl-bc.light .dl-bc-gifts > span { background: rgba(15,23,42,.06); }
-  .dl-bc-gifts > small { flex: 1 0 100%; font-size: 13px; font-weight: 700; opacity: .9; }
-  .dl-bc-foot { grid-area: foot; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-  .dl-bc-foot small { font-size: 13px; opacity: .92; }
-  .dl-bc-cta { display: inline-flex; flex: 1 0 100%; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 10px; background: #fff; color: #0f1115; font-size: 15px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+  .dl-bc-gifts > span { display: inline-flex; align-items: center; gap: 5px; height: 29px; padding: 0 9px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px rgba(15,23,42,.1); font-size: 12.5px; font-weight: 600; }
+  .dl-bc-gifts > small { flex: 1 0 100%; font-size: 12.5px; font-weight: 600; color: #6b7280; }
+  .dl-bc-foot { grid-area: foot; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding-top: 14px; border-top: 1px solid rgba(15,23,42,.08); }
+  .dl-bc-foot small { font-size: 13px; color: #4b5260; }
+  .dl-bc-cta { display: inline-flex; flex: 1 0 100%; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; background: #0f1115; color: #fff; font-size: 14.5px; font-weight: 700; box-shadow: 0 8px 18px rgba(15,17,21,.18); }
 
   /* Home: model cards */
   .dl-models { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .dl-om { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 10px 10px 12px; border-radius: 16px; background: #fff; box-shadow: 0 2px 12px rgba(15,23,42,.07), 0 0 0 1px rgba(15,23,42,.06); text-decoration: none; color: inherit; transition: transform .2s ease, box-shadow .2s ease; }
+  .dl-om { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 10px 10px 12px; border-radius: 18px; background: linear-gradient(180deg, #eef1f6 0%, #fff 48%); box-shadow: 0 14px 32px rgba(15,23,42,.07), inset 0 0 0 1px rgba(15,23,42,.06); text-decoration: none; color: inherit; transition: transform .2s ease, box-shadow .2s ease; }
   .dl-om:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(15,23,42,.14); }
-  .dl-om-img { display: block; aspect-ratio: 1080 / 612; }
+  .dl-om-img { display: block; position: relative; isolation: isolate; aspect-ratio: 1080 / 612; }
+  .dl-om-img::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: 2%; height: 16%; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgba(15,23,42,.24), transparent); }
   .dl-om-img img { display: block; width: 100%; height: 100%; }
   .dl-om-img img:not(.dl-cut) { object-fit: contain; }
   .dl-om > b { font-size: 15px; line-height: 1.2; font-weight: 800; overflow-wrap: anywhere; }
@@ -911,7 +934,7 @@ const CSS = `
   .dl-om-reb strong.gift { color: #0f1115; }
   .dl-ver { display: block; margin: 2px 0 0; font-size: 12.5px; line-height: 1.3; font-style: normal; font-weight: 700; color: #0f1115; }
   .dl-stats small.dl-stat-ver { white-space: normal; line-height: 1.25; }
-  .dl-promo-t > span.dl-promo-ver { font-weight: 700; color: #fff; }
+  .dl-promo-t > span.dl-promo-ver { font-weight: 700; color: #0f1115; }
   .dl-om-g { display: flex; flex-wrap: wrap; gap: 6px; color: #1f2430; }
   .dl-om .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .dl-om-f { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 4px; }
@@ -919,20 +942,24 @@ const CSS = `
   .dl-om-f svg { flex-shrink: 0; color: #9aa0aa; }
 
   /* Sections */
-  .dl-sec { margin-top: 30px; }
+  .dl-sec { margin-top: 44px; }
   .dl-sec-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
   .dl-sec-h h2 { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
   .dl-sec-h a { display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 600; color: #0f1115; text-decoration: none; }
   /* Home banner: words and car each get their own space, so they can never overlap. */
-  .dl-promo { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; border-radius: 16px; overflow: hidden; text-decoration: none; color: #fff; isolation: isolate; }
-  .dl-city { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+  .dl-promo { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; border-radius: 22px; overflow: hidden; text-decoration: none; color: #0f1115; isolation: isolate; background: radial-gradient(60% 80% at 76% 62%, rgba(30,64,130,.14), transparent 70%), radial-gradient(50% 70% at 0% 0%, rgba(214,196,160,.22), transparent 70%), linear-gradient(180deg, #fff, #f2f4f7); box-shadow: 0 20px 46px rgba(15,23,42,.08), inset 0 0 0 1px rgba(15,23,42,.06); }
   .dl-promo-t { display: flex; flex-direction: column; gap: 8px; padding: 22px 20px 6px; min-width: 0; }
   .dl-promo-t b { font-size: 22px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; }
-  .dl-promo-t b em { font-style: normal; color: #ff3b47; }
-  .dl-promo-t > span { font-size: 14px; line-height: 1.4; color: rgba(255,255,255,.86); }
-  .dl-promo-btn { margin-top: 6px; align-self: flex-start; display: inline-flex !important; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 10px; background: #fff; color: #0f1115 !important; font-size: 14px !important; font-weight: 700; }
-  .dl-promo-car { display: block; justify-self: center; width: 100%; max-width: 440px; height: auto; margin-bottom: 8px; filter: drop-shadow(0 14px 14px rgba(0,0,0,.45)); }
+  .dl-promo-t b em { font-style: normal; color: #dc2626; }
+  .dl-promo-t > span { font-size: 14px; line-height: 1.4; color: #4b5260; }
+  .dl-promo-btn { margin-top: 6px; align-self: flex-start; display: inline-flex !important; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 10px; background: #0f1115; color: #fff !important; font-size: 14px !important; font-weight: 700; }
+  .dl-promo-car { display: block; justify-self: center; width: 100%; max-width: 440px; height: auto; margin-bottom: 8px; filter: drop-shadow(0 16px 14px rgba(15,23,42,.24)); }
   .dl-promo-car:not(.dl-cut) { aspect-ratio: 1080 / 612; object-fit: contain; }
+  .dl-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .dl-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 3px; align-content: start; padding: 16px 18px; border-radius: 18px; background: #fff; box-shadow: 0 14px 32px rgba(15,23,42,.06), inset 0 0 0 1px rgba(15,23,42,.06); }
+  .dl-steps i { grid-row: 1 / span 2; font-style: normal; font-family: 'Bebas Neue', sans-serif; font-size: 40px; line-height: 1; color: #dc2626; min-width: 18px; }
+  .dl-steps b { font-size: 16px; font-weight: 800; }
+  .dl-steps span { font-size: 13.5px; line-height: 1.4; color: #4b5260; }
 
   /* Banner (screens 2 + 3) */
   .dl-cut { aspect-ratio: 1080 / 612; object-fit: cover; object-position: 50% 56.25%; }
@@ -942,22 +969,22 @@ const CSS = `
      header hides and returns) and the page slides up over it on a white sheet. Where the browser can
      tie an animation to scrolling, the banner also sinks back and dims as it is covered. */
   .dl-ban { position: sticky; top: var(--mh-h, 64px); z-index: 0; transition: top .28s ease; }
-  .dl-cover { position: relative; z-index: 1; margin-top: -18px; padding-top: 14px; background: #fff; border-radius: 22px 22px 0 0; box-shadow: 0 -12px 28px rgba(8,12,20,.16); }
+  .dl-cover { position: relative; z-index: 1; margin-top: -18px; padding-top: 14px; background: #fff; border-radius: 22px 22px 0 0; box-shadow: 0 -12px 28px rgba(15,23,42,.07); }
   .dl-cover .dl-stats { margin-top: 0; }
   @supports (animation-timeline: scroll()) {
     .dl-ban-in { animation: dlBanBack linear both; animation-timeline: scroll(root); animation-range: 0 320px; transform-origin: 50% 0; }
     .dl-ban::after { animation: dlBanDim linear both; animation-timeline: scroll(root); animation-range: 0 320px; }
   }
   @keyframes dlBanBack { to { transform: scale(.93) translateY(18px); opacity: .45; } }
-  @keyframes dlBanDim { to { background-color: rgba(8,12,20,.45); } }
+  @keyframes dlBanDim { to { background-color: rgba(255,255,255,.6); } }
   @media (prefers-reduced-motion: reduce) {
     .dl-ban-in, .dl-ban::after, .dl-rot-tag, .dl-rot-price { animation: none; } .dl-ban { transition: none; }
     .dl-rot img { transition: opacity .6s ease !important; }
   }
-  .dl-ban { isolation: isolate; overflow: hidden; color: #fff; background: #1d2a3a url(/deals/banner-kl-v1.jpg) 64% 30% / cover no-repeat; }
-  .dl-ban::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8,12,20,.66) 0%, rgba(8,12,20,.38) 42%, rgba(8,12,20,.12) 68%, rgba(8,12,20,.42) 100%); }
+  .dl-ban { isolation: isolate; overflow: hidden; color: #0f1115; background: #eef1f5 url(/deals/banner-kl-v1.jpg) 64% 30% / cover no-repeat; }
+  .dl-ban::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(255,255,255,.94) 0%, rgba(255,255,255,.82) 45%, rgba(255,255,255,.7) 72%, rgba(255,255,255,.95) 100%); }
   .dl-ban-in { display: flex; flex-direction: column; padding-top: 54px; padding-bottom: 24px; }
-  .dl-back { position: absolute; top: 10px; left: 10px; z-index: 3; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: inherit; background: rgba(255,255,255,.16); }
+  .dl-back { position: absolute; top: 10px; left: 10px; z-index: 3; width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: inherit; background: #fff; box-shadow: 0 2px 8px rgba(15,23,42,.14); }
   .dl-ban-t { position: relative; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 3px; align-items: center; }
   .dl-ban-mark { grid-column: 1; grid-row: 1 / span 2; }
   .dl-ban-t.kick .dl-ban-mark { grid-row: 1 / span 3; }
@@ -967,22 +994,22 @@ const CSS = `
   .dl-ban-kick, .dl-ban-h, .dl-ban-sub { grid-column: 2; }
   .dl-ban-t.word .dl-ban-mark { grid-row: 1; grid-column: 1 / -1; margin-bottom: 6px; }
   .dl-ban-t.word .dl-ban-h, .dl-ban-t.word .dl-ban-sub { grid-column: 1 / -1; }
-  .dl-ban-kick { font-size: 11.5px; font-weight: 800; letter-spacing: .14em; opacity: .92; }
+  .dl-ban-kick { font-size: 11.5px; font-weight: 800; letter-spacing: .14em; color: #dc2626; }
   .dl-ban-h { margin: 0; font-size: clamp(26px, 7.4vw, 32px); line-height: 1; font-weight: 900; letter-spacing: -.01em; overflow-wrap: anywhere; }
-  .dl-ban-sub { margin: 0; font-size: 13px; line-height: 1.35; opacity: .9; }
-  .dl-ban-car { display: block; position: relative; z-index: 1; align-self: center; width: min(calc(100% + 28px), 520px); max-width: none; height: auto; margin: 6px -14px 0; filter: drop-shadow(0 12px 10px rgba(0,0,0,.35)); }
+  .dl-ban-sub { margin: 0; font-size: 13px; line-height: 1.35; color: #4b5260; }
+  .dl-ban-car { display: block; position: relative; z-index: 1; align-self: center; width: min(calc(100% + 28px), 520px); max-width: none; height: auto; margin: 6px -14px 0; filter: drop-shadow(0 14px 12px rgba(15,23,42,.24)); }
   .dl-ban-car:not(.dl-cut) { aspect-ratio: 4 / 3; object-fit: contain; }
   .dl-rot img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transform: translateX(105%); transform-origin: 0 94%; transition: transform .85s cubic-bezier(.45,0,.2,1), opacity .85s ease, filter .85s ease; }
   .dl-rot img[data-slot="0"] { z-index: 3; opacity: 1; transform: none; }
   .dl-rot img[data-slot="-1"] { transform: translateX(-105%); }
   .dl-rot img.dl-wrap-jump { transition: opacity .85s ease; }
   .dl-rot-tag { position: absolute; z-index: 2; top: 2%; right: 2%; display: inline-flex; align-items: center; gap: 2px; height: 26px; padding: 0 8px 0 11px; border-radius: 999px; background: rgba(255,255,255,.92); color: #0f1115; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.18); animation: dlTagIn .4s .25s ease both; }
-  .dl-rot-price { position: absolute; z-index: 4; left: 0; bottom: 2%; display: inline-flex; align-items: baseline; gap: 5px; padding: 6px 11px 7px; border-radius: 10px; background: rgba(8,12,20,.72); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: rgba(255,255,255,.78); font-size: 12px; font-weight: 600; white-space: nowrap; pointer-events: none; animation: dlTagIn .4s .25s ease both; }
-  .dl-rot-price b { color: #fff; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .dl-rot-price { position: absolute; z-index: 4; left: 0; bottom: 2%; display: inline-flex; align-items: baseline; gap: 5px; padding: 6px 11px 7px; border-radius: 10px; background: #fff; box-shadow: 0 6px 18px rgba(15,23,42,.12); color: #4b5260; font-size: 12px; font-weight: 600; white-space: nowrap; pointer-events: none; animation: dlTagIn .4s .25s ease both; }
+  .dl-rot-price b { color: #0f1115; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
   @keyframes dlTagIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
   /* Brand page */
-  .dl-stats { position: relative; z-index: 4; margin-top: -14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 16px; background: #f2f4f7; padding: 10px 0; }
+  .dl-stats { position: relative; z-index: 4; margin-top: -14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 16px; background: #fff; box-shadow: 0 14px 34px rgba(15,23,42,.08), inset 0 0 0 1px rgba(15,23,42,.06); padding: 10px 0; }
   .dl-stats > * { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 0 6px; min-width: 0; }
   .dl-stats > * + * { border-left: 1px solid rgba(15,23,42,.1); }
   .dl-stats span { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; }
@@ -995,7 +1022,7 @@ const CSS = `
   .dl-sortsel { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.12); font-size: 14px; font-weight: 600; cursor: pointer; }
   .dl-sortsel select { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
   .dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 10px; }
-  .dl-mc { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 16px; overflow: hidden; background: linear-gradient(180deg, #f5f6f8, #fff 70%); box-shadow: 0 2px 12px rgba(15,23,42,.06), 0 0 0 1px rgba(15,23,42,.05); padding: 0 0 10px; text-decoration: none; color: inherit; }
+  .dl-mc { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 18px; overflow: hidden; background: linear-gradient(180deg, #eef1f6, #fff 55%); box-shadow: 0 14px 32px rgba(15,23,42,.07), inset 0 0 0 1px rgba(15,23,42,.06); padding: 0 0 10px; text-decoration: none; color: inherit; }
   .dl-mc.on { box-shadow: 0 0 0 2px #e5232f; background: linear-gradient(180deg, #fff, #fff4f5 80%); }
   .dl-mc-badge { position: absolute; top: 8px; left: 8px; z-index: 2; height: 26px; padding: 0 9px; border-radius: 999px; background: rgba(255,255,255,.92); box-shadow: 0 1px 4px rgba(15,23,42,.08); font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; }
   .dl-mc.on .dl-mc-badge { background: #e5232f; color: #fff; }
@@ -1014,7 +1041,7 @@ const CSS = `
   .dl-ask b { font-size: 15px; line-height: 1.2; font-weight: 800; }
   .dl-ask > span { font-size: 12.5px; line-height: 1.35; color: #374151; }
   .dl-ask-btn { white-space: nowrap; margin-top: 4px; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 14px; border-radius: 999px; background: #0f1115; color: #fff; text-decoration: none; font-size: 13px; font-weight: 700; }
-  .dl-trust { margin-top: 16px; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; background: #f2f4f7; }
+  .dl-trust { margin-top: 16px; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px rgba(15,23,42,.08); }
   .dl-trust svg { color: #16a34a; flex-shrink: 0; }
   .dl-trust p { margin: 0; font-size: 13.5px; line-height: 1.4; color: #2b3038; }
 
@@ -1199,7 +1226,7 @@ const CSS = `
   }
   @media (min-width: 600px) {
     .dl-ban { background-position: center 62%; }
-    .dl-ban::after { background: linear-gradient(90deg, rgba(8,12,20,.72) 0%, rgba(8,12,20,.42) 45%, rgba(8,12,20,.05) 75%), linear-gradient(180deg, transparent 60%, rgba(8,12,20,.35)); }
+    .dl-ban::after { background: linear-gradient(90deg, rgba(255,255,255,.97) 0%, rgba(255,255,255,.84) 45%, rgba(255,255,255,.58) 80%), linear-gradient(180deg, transparent 55%, rgba(255,255,255,.75)); }
     .dl-ban-in { flex-direction: row; align-items: center; gap: 16px; padding-top: 50px; }
     .dl-ban-t { flex: 1 1 0; min-width: 0; column-gap: 10px; row-gap: 6px; }
     .dl-ban-mark { grid-row: 1; }
@@ -1221,8 +1248,16 @@ const CSS = `
   }
   @media (min-width: 900px) {
     .dl-wrap { padding-left: 32px; padding-right: 32px; }
-    .dl-bf { padding-top: 40px; }
-    .dl-bc { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 12px; padding: 22px 22px 20px; }
+    .dl-bf { padding-top: 46px; }
+    .dl-hero { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 32px; }
+    .dl-facts { flex: 0 0 auto; grid-auto-columns: auto; }
+    .dl-facts > div { padding: 16px 26px; }
+    .dl-facts dd { font-size: 30px; }
+    .dl-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .dl-mbody.one { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; align-items: start; padding-top: 14px; }
+    .dl-mbody.one .dl-offers { grid-template-columns: minmax(0, 1fr); }
+    .dl-mbody.one .dl-remind { max-width: none; padding: 20px 22px; }
+    .dl-bc { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 14px; padding: 26px 26px 22px; }
     .dl-bc-name { font-size: 28px; }
     .dl-bc-car { height: auto; min-height: 124px; align-self: stretch; position: relative; }
     .dl-bc-car .dl-bc-img { position: absolute; inset: 0; }
@@ -1245,12 +1280,12 @@ const CSS = `
     .dl-ban-car:not(.dl-cut) { aspect-ratio: 4 / 3; }
     .dl-ban-car.dl-rot { left: 40%; right: auto; max-width: 42%; }
     .dl-rot-price { bottom: 12%; }
-    .dl-rot img[data-slot="1"] { z-index: 2; opacity: 1; transform: translateX(78%) scale(.6); filter: brightness(.82) saturate(.85); }
-    .dl-rot img[data-slot="2"] { z-index: 1; opacity: 1; transform: translateX(120%) scale(.38); filter: brightness(.68) saturate(.75); }
+    .dl-rot img[data-slot="1"] { z-index: 2; opacity: 1; transform: translateX(78%) scale(.6); filter: saturate(.85) opacity(.92); }
+    .dl-rot img[data-slot="2"] { z-index: 1; opacity: 1; transform: translateX(120%) scale(.38); filter: saturate(.7) opacity(.75); }
     .dl-rot img[data-slot="3"] { transform: translateX(150%) scale(.3); }
     .dl-rot img[data-slot="-1"] { transform: translateX(-60%) scale(1.05); }
     .dl-back { left: 20px; }
-    .dl-stats { max-width: 50%; }
+    .dl-stats { max-width: 62%; }
     .dl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: auto; }
     .dl-mc { padding: 12px; }
     .dl-mc-reb { padding: 0; font-size: 13.5px; }
@@ -1263,7 +1298,6 @@ const CSS = `
     .dl-ask > svg { width: 34px; height: 34px; }
     .dl-ask b { font-size: 16px; line-height: inherit; }
     .dl-ask > span { font-size: 13px; line-height: 1.4; }
-    .dl-trust { max-width: 50%; }
     .dl-chips { margin: 20px 0 0; padding: 4px 2px 6px; }
     .dl-offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .dl-cmp-bg { align-items: center; }
