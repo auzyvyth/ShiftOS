@@ -29,10 +29,17 @@ except the cleaned search line in analytics. It only picks cars that are listed 
 - A low-confidence guess (unsure typo) is said back so the buyer can correct it.
 - General answers never give a rate, price, warranty or approval; car facts come only from the listing row.
 - Language follows the buyer's words; a tie keeps the previous language.
+- Used and recon cars answer first. New-car model cards answer when the buyer asks for new, when no used car
+  fits, or for a named model with no used car listed. Their price is shown as a starting price. A card lists
+  one gearbox, so a manual card is a "maybe" for automatic.
+- A named brand or model nothing carries is said by name, with that brand's other cars.
+- Two named models with a compare question are compared side by side. "Like an X" means X's body type, not X.
+- Zero deposit, in-house loan and blacklist questions go to the seller.
 
 ## Tests
 `npm run typecheck` (strict tsc over the engine and tests) and `npm run test:carassistant`.
-- 723 messages: intent, entity, negation, context, search, language, knowledge, removal, priority. All 100%.
+- `tests/carAssistant/patterns.ts`: the phrasings buyers got stuck on (2026-12-26), one check per pattern.
+- 740 messages: intent, entity, negation, context, search, language, knowledge, removal, priority. All 100%.
 - Search correctness: every car shown passes every hard filter; the result set equals the expected set. 0 false positives.
 - Conversations, including the spec's: "I need a family car" / "We have eight people" / "Budget is RM40k" /
   "Actually, make it RM50k" / "Don't want a Toyota" -> family, 8+ seats, under RM50k, Toyota excluded.
@@ -40,6 +47,6 @@ except the cleaned search line in analytics. It only picks cars that are listed 
   first-run number is the honest estimate for unseen buyer wording.
 
 ## Limits
-- "Honda City or Toyota Vios" keeps one model.
+- Trims and variants of a new car are not searched one by one: a model card stands for all of them.
 - No memory across visits (sessionStorage only, by design).
 - Ranking weights are guesses until real chats are reviewed.

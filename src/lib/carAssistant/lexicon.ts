@@ -24,11 +24,11 @@ export const PRIORITY_PHRASES: { key: Priority; re: RegExp }[] = [
   // age, done as a phrase ("not too old" = wants newer)
   { key: 'newer', re: W('not\\s+(?:too\\s+|that\\s+|very\\s+)?old|tak\\s+(?:terlalu\\s+|berapa\\s+)?lama|tak\\s+(?:terlalu\\s+)?tua|bukan\\s+(?:kereta\\s+)?lama|newer\\s+model|new[\\s-]?ish|fairly\\s+new|quite\\s+new|almost\\s+new|nearly\\s+new|model\\s+baru|baru\\s+sikit|recent\\s+model') },
   // space and family
-  { key: 'space', re: W('big\\s+enough(?:\\s+for\\s+(?:all\\s+of\\s+us|us|everyone|the\\s+family|my\\s+family|that))?|(?:lots|lot|plenty)\\s+of\\s+(?:space|room)|(?:big|large|huge|spacious|roomy)(?:\\s+boot|\\s+cabin|\\s+car|\\s+one)?|boot\\s+space|leg\\s*room|muat\\s+(?:ramai|semua|banyak)|banyak\\s+ruang|(?:kereta\\s+)?(?:besar|luas)') },
+  { key: 'space', re: W('big\\s+enough(?:\\s+for\\s+(?:all\\s+of\\s+us|us|everyone|the\\s+family|my\\s+family|that))?|(?:lots|lot|plenty)\\s+of\\s+(?:space|room)|(?:big|large|huge|spacious|roomy)(?:\\s+boot|\\s+cabin|\\s+car|\\s+one)?|boot\\s+space|leg\\s*room|muat\\s+(?:ramai|semua|banyak)|banyak\\s+ruang|strollers?|prams?|wheel\\s*chairs?|kerusi\\s+roda|(?:kereta\\s+)?(?:besar|luas)') },
   { key: 'family_use', re: W('family(?:\\s+car|\\s+use|\\s+friendly|\\s+of)?|keluarga|kereta\\s+family|for\\s+(?:my|the|our)\\s+(?:kids|children|family)|school\\s+runs?|hantar\\s+anak(?:\\s+sekolah)?|untuk\\s+anak[\\s-]?anak') },
   // driving feel
   { key: 'performance', re: W('good\\s+pick[\\s-]?up|(?:strong|kuat)\\s+(?:pick[\\s-]?up|power|torque)|pick[\\s-]?up\\s+(?:kuat|laju|bagus|good)|(?:quick|fast)\\s+(?:off\\s+the\\s+line|acceleration)|easy\\s+to\\s+overtake|overtake\\s+(?:easily|senang)|powerful|power(?:ful)?\\s+engine|laju|kencang|fast|quick|torque[yi]?') },
-  { key: 'sporty', re: W('sporty|sports?\\s+cars?|fun\\s+to\\s+drive|driver\\s*\\x27?s?\\s+car|racing|track\\s+car|hot\\s+hatch|exciting') },
+  { key: 'sporty', re: W('sporty|sports?\\s+cars?|fun\\s+to\\s+drive|driver\\s*\\x27?s?\\s+car|racing|track\\s+car|hot\\s+hatch|exciting|super\\s*cars?|kereta\\s+(?:sport|laju)') },
   { key: 'comfort', re: W('comfortable|comfy|smooth\\s+ride|quiet|selesa|senyap|long\\s+(?:drives?|trips?|distance)|balik\\s+kampung|highway\\s+cruiser|outstation') },
   { key: 'compact', re: W('easy\\s+to\\s+drive\\s+in\\s+(?:the\\s+)?(?:city|town|traffic|kl)|city\\s+driving|town\\s+car|in\\s+the\\s+city|dalam\\s+bandar|small|compact|kecil|easy\\s+to\\s+park|senang\\s+(?:nak\\s+)?park(?:ing)?|city\\s+car|for\\s+the\\s+city|mini\\s+car|tight\\s+parking') },
   { key: 'offroad', re: W('off[\\s-]?road(?:ing)?|4x4|4wd|awd|all[\\s-]wheel\\s+drive|four[\\s-]wheel\\s+drive|rough\\s+roads?|kampung\\s+roads?|jalan\\s+(?:kampung|ladang|balak|teruk)|camping|hiking|flood|banjir') },
@@ -36,7 +36,7 @@ export const PRIORITY_PHRASES: { key: Priority; re: RegExp }[] = [
 ];
 
 // "I don't mind an older car" = drop the age wish, NOT "does not want". Read before negation.
-export const DONT_MIND = /(?:^|\s)(?:do\s+not\s+mind|do\s+not\s+care\s+(?:about|if)?|not\s+fussy\s+(?:about|on)?|ok(?:ay)?\s+with|fine\s+with|no\s+problem\s+with|happy\s+with|tak\s+kisah|tak\s+kesah|x\s+kisah|takpe|tak\s+apa)\s+(?:an?\s+|the\s+|if\s+(?:it\s+is\s+)?|kalau\s+)?([a-z0-9-]+(?:\s+[a-z0-9-]+)?)/g;
+export const DONT_MIND = /(?:^|\s)(?:do\s+not\s+mind|do\s+not\s+care\s+(?:about|if)?|not\s+fussy\s+(?:about|on)?|ok(?:ay)?\s+with|fine\s+with|no\s+problem\s+with|happy\s+with|tak\s+kisah|tak\s+kesah|x\s+kisah|takpe|tak\s+apa)\s+(?!(?:naik|naikkan|tambah|raise|increase|bump|lebih)\b)(?:an?\s+|the\s+|if\s+(?:it\s+is\s+)?|kalau\s+)?([a-z0-9-]+(?:\s+[a-z0-9-]+)?)/g;
 
 /** "forget Toyota", "remove the budget", "lupakan warna" */
 export const REMOVE = /(?:^|\s)(?:forget(?:\s+about)?|remove|drop|ignore|scrap|cancel|never\s+mind(?:\s+about)?|no\s+need(?:\s+for)?|do\s+not\s+need|lupakan|buang|abaikan|tak\s+payah|takpayah|tak\s+perlu)\s+(?:the\s+|my\s+|that\s+|about\s+|a\s+|an\s+|any\s+)?([a-z0-9-]+(?:\s+[a-z0-9-]+)?)/g;
@@ -104,7 +104,7 @@ export const PRONOUN_REF = /\b(?:it|this\s+(?:one|car)|that\s+(?:one|car)|the\s+
 
 /** Asking about one car: "tell me more", "is it automatic", "berapa km". */
 export const DETAILS_ASK = /\b(?:tell\s+me\s+(?:more|about)|more\s+(?:info|details|about)|details?|specs?|spesifikasi|info|maklumat|what\s+(?:year|colour|color|engine)|how\s+many\s+(?:km|seats|owners)|how\s+much\s+is|is\s+it\s+(?:auto|automatic|manual|hybrid|diesel|petrol|recon|used)|which\s+state|where\s+is\s+it|berapa\s+(?:km|harga|tahun|cc)|tahun\s+berapa|warna\s+apa|auto\s+ke|show\s+me\s+(?:the\s+)?(?:first|second|third|fourth|fifth|last|that|this)|open|buka|tengok)\b/;
-export const COMPARE_ASK = /\b(?:compare|comparison|banding(?:kan)?|perbandingan|versus|vs\.?|difference\s+between|beza(?:nya)?|which\s+(?:one\s+)?is\s+better|mana\s+(?:satu\s+)?(?:lagi\s+)?(?:bagus|baik|better))\b/;
+export const COMPARE_ASK = /\b(?:compare|comparison|banding(?:kan)?|perbandingan|versus|vs\.?|difference\s+between|beza(?:nya)?|which\s+(?:one\s+)?(?:is\s+better|(?:has|got|is)\s+more\s+power(?:ful)?)|mana\s+(?:satu\s+)?(?:lagi|lebih)\s+(?:power(?:ful)?|kuat|laju|jimat|murah|besar)|mana\s+(?:satu\s+)?(?:lagi\s+)?(?:bagus|baik|better))\b/;
 export const FIRST_N = /\b(?:first|top)\s+(two|three|2|3)\b|\b(?:both|these|those|them|dua[\s-]dua|kedua[\s-]dua)\b/;
 
 export const AFFORD = /\b(?:afford|mampu|can\s+i\s+(?:buy|get|own)|qualify|layak|lulus)\b/;

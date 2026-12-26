@@ -10,7 +10,7 @@
 //   empty -> start over -> a person -> an open question being answered -> a bare number ->
 //   manners only -> "more" -> a car already shown (details, compare, contact, afford) ->
 //   a general question -> pay / affordability -> the search (ask a question, or show cars).
-import { priceForMonthly } from '../../utils/askCar.js';
+import { priceForMonthly, testRow, PASS } from '../../utils/askCar.js';
 import type { Constraint, Row } from '../../utils/askCar.js';
 import { calcMonthly, defaultEir } from '../../utils/financing.js';
 import { maxMonthlyFromPay } from '../../utils/liveMaths.js';
@@ -80,6 +80,7 @@ function present(s: ConversationState, ctx: Context, out: Outcome, pre: string[]
   if (out.dropped.length) lines.push(say(s, 'dropped', { words: joinList(out.dropped.map((w) => `"${w}"`), s.lang) }));
   let cars: string[] = [];
   let decision: Decision;
+  if (out.newCars) lines.push(say(s, 'results.newCars'));
   if (out.matches.length) {
     decision = 'results';
     lines.push(out.matches.length === 1 ? say(s, 'results.one') : say(s, 'results.many', { n: out.matches.length }));
@@ -108,7 +109,21 @@ function present(s: ConversationState, ctx: Context, out: Outcome, pre: string[]
     // ONE line (ASK-6): the nearest-cars header when cars follow, else what rules it out, else the cheapest, else the plain "nothing".
     const top = out.blockers[0];
     const c = top ? s.constraints.find((x) => x.id === top.id) : undefined;
-    if (out.nearest && c) {
+    // A named brand or model that nothing listed carries is said by name, with that brand's other cars.
+    const gone = s.constraints.find((x) => (x.kind === 'brand' || x.kind === 'model') && !x.not && !ctx.rows.some((r) => testRow(x, r) === PASS));
+    const sameBrand = gone?.kind === 'model' && gone.brand
+      ? search({ ...s, constraints: s.constraints.map((x) => (x === gone ? { id: 'brand', kind: 'brand' as const, value: gone.brand, label: gone.brand || '' } : x)) }, ctx).matches.slice(0, 3)
+      : [];
+    if (gone) {
+      lines.push(say(s, 'none.unlisted', { x: labelOf(gone, s.lang) }));
+      if (sameBrand.length) {
+        lines.push(say(s, 'none.sameBrand', { brand: gone.brand || '' }));
+        cars = sameBrand.map((r) => r.id);
+      } else if (out.nearest && c === gone) {
+        lines.push(say(s, 'none.nearest', { label: labelOf(c, s.lang) }));
+        cars = out.nearest.ids;
+      }
+    } else if (out.nearest && c) {
       lines.push(say(s, 'none.nearest', { label: labelOf(c, s.lang) }));
       cars = out.nearest.ids;
     } else if (top && c && out.applied.length > 1) lines.push(say(s, 'none.blocker', { label: labelOf(c, s.lang), n: top.count }));
@@ -330,6 +345,18 @@ export function handleMessage(text: string, state: ConversationState | null | un
   // More of the same list.
   if (u.more && !searchy) return more(s, ctx, u);
 
+  // "supra or gr86, which has more power": one listed car of each, side by side.
+  const named = u.constraints.find((x) => x.kind === 'model' && !x.not && (x.models?.length || 0) > 1);
+  if (named?.models && hasIntent(u, 'COMPARE_VEHICLES')) {
+    const rows = named.models.map((m) => ctx.rows.filter((r) => testRow({ ...named, models: undefined, brand: m.brand, model: m.model }, r) === PASS)
+      .sort((a, b) => Number(!!a.is_model_card) - Number(!!b.is_model_card) || Number(b.horsepower || 0) - Number(a.horsepower || 0))[0]).filter((r): r is Row => !!r);
+    if (rows.length >= 2) {
+      s = applySearch(s, u).state;
+      s.results = rows.map((r) => r.id); s.maybes = []; s.shown = rows.length; s.presented = true; s.pending = null;
+      return compareCars(s, ctx, s.results.slice(0, 3), u);
+    }
+  }
+
   // A car already shown.
   const picked = pickCars(s, u);
   if (hasIntent(u, 'COMPARE_VEHICLES') && !u.topic) {
@@ -378,6 +405,8 @@ export function handleMessage(text: string, state: ConversationState | null | un
     const sure: Understanding = unsure.length ? { ...u, constraints: u.constraints.filter((c) => (c.confidence ?? 1) >= 1) } : u;
     const applied = applySearch(s, sure);
     s = applied.state;
+    if (u.newCar) s.wantsNew = true;
+    if (u.constraints.some((x) => x.kind === 'condition' && !x.not)) s.wantsNew = false;
     if (!s.intent) s.intent = 'SEARCH_VEHICLE';
     const pre = [...topicPre, ...noteLines(s, [...u.notes.filter((n) => n.key === 'fixed' && !unsure.length), ...applied.notes])];
     if (u.notes.some((n) => n.key === 'counted')) pre.push(say(s, 'counted', { n: u.people || 0 }));

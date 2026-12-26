@@ -114,6 +114,17 @@ export function applyRemovals(s: ConversationState, removals: Removal[]): { stat
     for (const c of cs) {
       if (!kinds.includes(c.kind)) { next.push(c); continue; }
       if (!v) { removed.push(c.label); continue; }
+      if (c.kind === 'model' && c.models) {
+        // "forget the City" of "City or Vios" keeps the Vios
+        const models = c.models.filter((m) => lc(m.model) !== v && lc(m.brand) !== v);
+        if (!models.length) removed.push(c.label);
+        else if (models.length === c.models.length) next.push(c);
+        else {
+          removed.push(`${r.value}`);
+          next.push({ ...c, brand: models[0].brand, model: models[0].model, models: models.length > 1 ? models : undefined, label: `${c.not ? 'not ' : ''}${models.map((m) => `${m.brand} ${m.model}`).join(' or ')}` });
+        }
+        continue;
+      }
       const vals = valuesOf(c).map(lc);
       const hit = vals.includes(v) || lc(c.model) === v || (c.kind === 'model' && lc(c.brand) === v);
       if (!hit) { next.push(c); continue; }

@@ -6,7 +6,7 @@
 //   "increase my budget") -> relative wishes ("cheaper") -> head count -> priorities ("doesn't drink
 //   petrol") with their own negation -> negation words made plain ("don't want" -> "not") -> the
 //   filter reader (askCar.parseAsk) -> intents + confidence.
-import { parseAsk, knownWords } from '../../utils/askCar.js';
+import { parseAsk, knownWords, CATALOGUE_WORDS, testRow, PASS } from '../../utils/askCar.js';
 import type { Constraint, Vocab } from '../../utils/askCar.js';
 import {
   NEGATOR, PRIORITY_PHRASES, DONT_MIND, REMOVE, FAMILY_WORDS, CORRECTION, BUDGET_UP, BUDGET_DOWN, YES, NO, ANY,
@@ -16,7 +16,7 @@ import {
 import { normalize, fixTypos, people, isNewRequest, comparisons } from './normalize.ts';
 import { topicOf, TOPICS } from './knowledge.ts';
 import type {
-  ConversationState, Context, Intent, Lang, Note, Priority, PriorityPref, Reference, Removal, Understanding,
+  CompareKey, ConversationState, Context, Intent, Lang, Note, Priority, PriorityPref, Reference, Removal, Understanding,
 } from './types.ts';
 
 const GREET = /^\s*(?:hi+|hello+|hey+|hai+|helo|hallo|yo|salam|assalamualaikum|morning|good\s+(?:morning|afternoon|evening)|selamat\s+(?:pagi|petang|malam|tengahari))\b/;
@@ -47,6 +47,30 @@ function dictionaryFor(vocab: Vocab | null): string[] {
   let d = dictCache.get(key);
   if (!d) { d = Array.from(new Set([...knownWords(vocab), ...EXTRA_DICT])); dictCache.set(key, d); }
   return d;
+}
+
+// "macam alphard", "like a vios" (never "macam mana", which is "how")
+const LIKE = /(?:^|\s)(?:macam(?!\s+mana)|seperti|like|similar\s+to)\s+(?!mana\b)[a-z0-9]/;
+
+/** Swap the named model for its body type, minus that model, under its usual price if "cheaper". */
+function likeThat(constraints: Constraint[], compare: CompareKey[], text: string, ctx: Context): void {
+  const i = constraints.findIndex((c) => c.kind === 'model' && !c.not && !c.models);
+  if (i < 0) return;
+  const model = constraints[i];
+  const same = ctx.rows.filter((r) => testRow(model, r) === PASS);
+  const bodies = same.map((r) => r.body_type).filter((b): b is string => !!b);
+  const body = bodies.sort((a, b) => bodies.filter((x) => x === b).length - bodies.filter((x) => x === a).length)[0];
+  if (!body) return; // nothing listed to judge by: the reply says it is not listed
+  constraints.splice(i, 1,
+    { id: 'body', kind: 'body', values: [body], label: body, source: 'explicit', confidence: 1 },
+    { ...model, id: 'model!', not: true, label: `not ${model.brand} ${model.model}` });
+  const prices = same.map((r) => Number(r.selling_price)).filter((n) => n > 0).sort((a, b) => a - b);
+  const cheaper = compare.includes('cheaper') || /\b(?:cheaper|murah)\b/.test(text);
+  if (cheaper && prices.length && !constraints.some((c) => c.kind === 'price')) {
+    const max = Math.floor((prices[Math.floor(prices.length / 2)] - 1000) / 1000) * 1000;
+    if (max > 0) constraints.push({ id: 'price', kind: 'price', max, label: `up to RM ${max.toLocaleString('en-MY')}`, source: 'inferred', confidence: 1 });
+    compare.splice(0, compare.length, ...compare.filter((k) => k !== 'cheaper'));
+  }
 }
 
 /** Which language the message is in, by marker words. A tie keeps the conversation's language. */
@@ -127,7 +151,7 @@ export function understand(raw: unknown, prev: ConversationState, ctx: Context):
   if (showNow) rest = rest.replace(SHOW_NOW, ' ');
 
   // Typos, against the stock's own words. A long word two letters off is applied but kept unsure.
-  const typo = fixTypos(rest.replace(/\s+/g, ' ').trim(), dictionaryFor(ctx.vocab));
+  const typo = fixTypos(rest.replace(/\s+/g, ' ').trim(), dictionaryFor(ctx.vocab), CATALOGUE_WORDS);
   let text = typo.text;
   if (typo.fixes.length) notes.push({ key: 'fixed', fixes: typo.fixes.map((f) => ({ from: f.from, to: f.to, distance: f.distance })) });
   const unsureFixes = typo.fixes.filter((f) => !f.sure).map((f) => ({ from: f.from, to: f.to }));
@@ -275,6 +299,8 @@ export function understand(raw: unknown, prev: ConversationState, ctx: Context):
     return one.length ? `not ${a} and ` : m;
   });
   const parsed = parseAsk(text.trim(), ctx.vocab);
+  // "new driver" / "baru dapat lesen" are about the buyer, not the car
+  const newCar = parsed.newHint && !/\b(?:new\s+(?:driver|job|licen[cs]e|baby|to)|baru\s+(?:dapat|kerja|lesen|beli|pindah|kahwin))\b/.test(full);
   const constraints: Constraint[] = [];
   for (const c0 of parsed.constraints) {
     let c: Constraint = { ...c0, source: 'explicit', confidence: 1 };
@@ -299,6 +325,8 @@ export function understand(raw: unknown, prev: ConversationState, ctx: Context):
     constraints.push(c);
   }
   if (parsed.family) family = true;
+  // "something like an Alphard but cheaper": the same kind of car, not that car again.
+  if (LIKE.test(full)) likeThat(constraints, cmp.found, full, ctx);
   // 10 to 12 people (vans): the filter reader stops at 9
   const big = peopleN != null && peopleN >= 10 ? peopleN : Number((text.match(/\b(1[0-2])\s*(?:-\s*)?(?:seaters?|seats?|tempat\s+duduk)\b/) || [])[1] || 0);
   if (big >= 10 && !constraints.some((c) => c.kind === 'seats')) {
@@ -337,7 +365,9 @@ export function understand(raw: unknown, prev: ConversationState, ctx: Context):
   if (yesNo === 'yes') add('CONFIRM_YES', 0.9);
   if (yesNo === 'no') add('CONFIRM_NO', 0.85);
   if (topic) add(topic.intent, topic.mode === 'define' ? 0.9 : 0.85);
-  if (reference?.type === 'pair' || (asksCompare && hasResults && !topic)) add('COMPARE_VEHICLES', reference ? 0.95 : 0.6);
+  // two named models can be compared before anything has been shown
+  const twoModels = constraints.some((c) => c.kind === 'model' && !c.not && (c.models?.length || 0) > 1);
+  if (reference?.type === 'pair' || (asksCompare && (hasResults || twoModels) && !topic)) add('COMPARE_VEHICLES', reference ? 0.95 : 0.6);
   else if (reference) add(/seller|dealer|penjual|contact|book|view|hubungi/.test(full) ? 'DEALER_CONTACT' : AFFORD.test(full) ? 'AFFORDABILITY' : 'VEHICLE_DETAILS', 0.9);
   if (salary != null || (AFFORD.test(full) && !topic)) add('AFFORDABILITY', salary != null ? 0.9 : 0.75);
   if (removals.length) add('REMOVE_PREFERENCE', 0.9);
@@ -363,7 +393,7 @@ export function understand(raw: unknown, prev: ConversationState, ctx: Context):
   return {
     raw: raw0, text: text.trim(), lang, intents, constraints, priorities, sort: parsed.sort, removals, reference,
     compare: cmp.found, topic: topic ? topic.key : null, correction, isNewRequest: newRequest, budgetShift, budgetDelta,
-    yesNo, answerAny, showNow, bareNumber, salary, people: peopleN, family, greeted, thanked, human, reset, more,
+    yesNo, answerAny, showNow, bareNumber, salary, newCar, people: peopleN, family, greeted, thanked, human, reset, more,
     notes, ignored: parsed.ignored, confidence, unsureFixes,
   };
 }

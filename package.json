@@ -147,7 +147,7 @@
     "test:tyres": "node tests/tyres.test.mjs",
     "test:shot": "node tests/shotPlan.test.mjs",
     "typecheck": "tsc -p tsconfig.carassistant.json",
-    "test:carassistant": "node tests/carAssistant/run.ts",
+    "test:carassistant": "node tests/carAssistant/run.ts && node tests/carAssistant/patterns.ts",
     "test:liveleads": "node tests/liveLeads.test.mjs",
     "test:chatsend": "node tests/chatSend.test.mjs",
     "test:findmesearch": "node tests/findMeSearch.test.mjs",

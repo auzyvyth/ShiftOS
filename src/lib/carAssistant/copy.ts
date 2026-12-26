@@ -34,6 +34,9 @@ const EN: Bank = {
   'results.alsoMaybe': ['{n} more might fit, but their seller has not listed the {missing}.'],
   'maybes.intro': ['Nothing is a sure match, but {n} might be: the seller has not listed the {missing}, so ask them.', '{n} could fit, but the {missing} is not on the listing. Worth asking the seller.'],
   'maybes.list': ['These might fit. Their seller has not listed the {missing}, so check with them.'],
+  'none.unlisted': ['No {x} is listed on Drevo right now.'],
+  'none.sameBrand': ['Other {brand} cars listed:'],
+  'results.newCars': ['New cars show a starting price.'],
   'none.intro': ['Nothing listed right now matches all of that.', 'I could not find a car with all of that at the moment.', 'No listed car fits everything you asked for right now.'],
   'none.blocker': ['What rules them out is {label}: without it there are {n}.', '{label} is the part nothing meets. Drop it and there are {n}.'],
   'none.closestPrice': ['The cheapest car with everything else starts at RM {p}.', 'Everything else fits from RM {p}.'],
@@ -93,6 +96,9 @@ const MS: Bank = {
   'results.alsoMaybe': ['{n} lagi mungkin sesuai, tetapi penjual belum nyatakan {missing}.'],
   'maybes.intro': ['Tiada yang pasti sesuai, tetapi {n} mungkin: penjual belum nyatakan {missing}, jadi tanya mereka.', '{n} mungkin sesuai, tetapi {missing} tiada dalam iklan. Elok tanya penjual.'],
   'maybes.list': ['Ini mungkin sesuai. Penjual belum nyatakan {missing}, jadi semak dengan mereka.'],
+  'none.unlisted': ['Buat masa ni takda {x} diiklankan di Drevo.'],
+  'none.sameBrand': ['Kereta {brand} lain yang ada:'],
+  'results.newCars': ['Kereta baharu tunjuk harga permulaan.'],
   'none.intro': ['Tiada kereta yang diiklankan sekarang memenuhi semua itu.', 'Buat masa ini saya tak jumpa kereta dengan semua itu.', 'Tiada kereta yang sesuai dengan semua permintaan anda sekarang.'],
   'none.blocker': ['Yang menghalang ialah {label}: tanpanya ada {n}.', 'Tiada kereta yang capai {label}. Buang itu dan ada {n}.'],
   'none.closestPrice': ['Kereta termurah dengan semua yang lain bermula RM {p}.', 'Semua yang lain sesuai dari RM {p}.'],
@@ -178,8 +184,8 @@ export function labelOf(c: Constraint, lang: Lang): string {
     case 'state': return ms ? `di ${c.value}` : `in ${c.value}`;
     case 'brand':
       if (c.group) return GROUP[lang][c.group] || c.group;
-      return c.values ? c.values.join(', ') : String(c.value || '');
-    case 'model': return `${c.brand} ${c.model}`;
+      return c.values ? c.values.join(ms ? ' atau ' : ' or ') : String(c.value || '');
+    case 'model': return (c.models || [{ brand: c.brand, model: c.model }]).map((m) => `${m.brand} ${m.model}`).join(ms ? ' atau ' : ' or ');
     case 'condition': return c.value === 'recon' ? 'recon' : (ms ? 'terpakai' : 'used');
     case 'owners': return ms ? '1 pemilik' : '1 owner';
     case 'hot': return ms ? 'tawaran hebat' : 'hot deals';

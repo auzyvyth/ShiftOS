@@ -6,7 +6,7 @@
 //     They never remove one, and the reply says what the order was based on.
 // When nothing passes, the outcome says which filter rules the cars out and what is nearest, so
 // the reply can explain it instead of quietly dropping what the buyer asked for.
-import { runAsk, BRAND_GROUPS } from '../../utils/askCar.js';
+import { runAsk, testRow, PASS, BRAND_GROUPS } from '../../utils/askCar.js';
 import type { Constraint, Row } from '../../utils/askCar.js';
 import type { Context, ConversationState, Priority } from './types.ts';
 
@@ -134,11 +134,36 @@ export interface Outcome {
   nearest: { id: string; label: string; ids: string[] } | null;
   /** the wishes that ordered the list */
   rankedBy: Priority[];
+  /** these results are new-car model cards: the price is a starting price */
+  newCars?: boolean;
 }
 
-/** Run the search the state describes over the loaded stock. */
+/**
+ * Run the search the state describes. Used and recon cars answer first. New-car model cards
+ * answer when the buyer asked for a new car, or when no used car fits (which covers a model
+ * that is only sold new here). "used" or "recon" keeps them out.
+ */
 export function search(s: ConversationState, ctx: Context): Outcome {
-  const rows = ctx.rows || [];
+  const all = ctx.rows || [];
+  const cards = all.filter((r) => r.is_model_card);
+  if (!cards.length) return searchRows(s, ctx, all);
+  let units = all.filter((r) => !r.is_model_card);
+  if (s.constraints.some((c) => c.kind === 'condition' && !c.not)) return searchRows(s, ctx, units);
+  // "myvi atau axia": a named model with no used car listed stands beside the used ones as new.
+  const onlyNew = s.constraints
+    .filter((c) => c.kind === 'model' && !c.not)
+    .flatMap((c) => (c.models || [{ brand: c.brand || '', model: c.model || '' }]).map((m) => ({ ...c, models: undefined, ...m })))
+    .filter((c) => !units.some((r) => testRow(c, r) === PASS));
+  if (onlyNew.length && !s.wantsNew) units = units.concat(cards.filter((r) => onlyNew.some((c) => testRow(c, r) === PASS)));
+  const pools = s.wantsNew ? [cards, units] : [units, cards];
+  const first = searchRows(s, ctx, pools[0]);
+  const flag = (o: Outcome) => ({ ...o, newCars: (o.matches.length ? o.matches : o.maybes.map((m) => m.row)).some((r) => r.is_model_card) });
+  if (first.matches.length || first.maybes.length) return flag(first);
+  const second = searchRows(s, ctx, pools[1]);
+  return second.matches.length || second.maybes.length ? flag(second) : first;
+}
+
+function searchRows(s: ConversationState, ctx: Context, rows: Row[]): Outcome {
   const family = s.priorities.some((p) => p.key === 'family_use' && p.polarity === 1);
   const res = runAsk({ constraints: s.constraints, sort: s.sort, family }, rows, { termIds: ctx.termIds });
   let matches = res.matches;

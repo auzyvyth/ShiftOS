@@ -15,6 +15,7 @@
 import { calcMonthly } from './financing.js';
 import { MY_STATES } from './locations.js';
 import { resolveBrand, canonicalModel, norm as keyNorm } from './modelKey.js';
+import { CAR_DATA } from '../data/carData.js';
 
 export const PASS = 'pass';
 export const FAIL = 'fail';
@@ -97,7 +98,7 @@ const NEED_WORDS = [
 ];
 
 // Equipment words worth looking up in a listing's options text.
-const FEATURES = new Set(('sunroof moonroof panoramic panorama leather turbo bodykit carplay android hud headup keyless ' +
+const FEATURES = new Set(('pilot bucket sunroof moonroof panoramic panorama leather turbo bodykit carplay android hud headup keyless ' +
   'pushstart 360 camera cruise adaptive ventilated amg gr modulo mugen nismo trd mugen recaro brembo bose jbl ' +
   'harman burmester alcantara ambient massage powerboot tailgate heated cooled sensor sensors radar acc lka ' +
   'aeb isofix towbar canopy rollbar lift lifted rims sportrim').split(/\s+/));
@@ -113,7 +114,40 @@ const STOP = new Set(('a an the i me my we us you your want wants need needs loo
   'first time driver grab reliable fast sporty cool comfortable comfy strong powerful great value worth daily commute work long trip ' +
   'kids kid children wife husband parents ride drive driving ' +
   'do does what which how there here it its got ok okay yes yeah can could would show tell let know looking ' +
-  'apa ada tak tiada mana macam mana berapa boleh tunjuk bagi kat ni tu').split(/\s+/));
+  'apa ada tak tiada mana macam mana berapa boleh tunjuk bagi kat ni tu ' +
+  // filler that was being searched for as if it were a car feature
+  'je jelah tapi pulak pula punya sikit pun juga jugak gear gearbox transmission mampu antara ansuran ikut ingin ' +
+  'nak sahaja saja tukar ganti adakah terdapat lagi sampai kereta tempat duduk ringgit berharga naik naikkan lebih ' +
+  'kalau beli dapat').split(/\s+/));
+
+/* ── Every model the catalogue knows, listed on the site or not ──── */
+const CATALOGUE = new Map();
+for (const [brand, list] of Object.entries(CAR_DATA)) {
+  for (const model of list) {
+    const key = keyNorm(model);
+    if (!CATALOGUE.has(key)) CATALOGUE.set(key, []);
+    CATALOGUE.get(key).push({ brand, model });
+  }
+}
+// Model names that are also ordinary words: read as a car only beside their brand ("honda city").
+const PLAIN_WORD_MODELS = new Set(('city move note march cast wake pilot fit legend leaf rush swift stream freed rocky patrol ' +
+  'terra kicks focus soul rio venue crown arena juara boon thor taft alto puma mira han tang seal ghost dawn spectre ' +
+  'discovery explorer convertible cooper golf polo insight legacy outback').split(' '));
+
+function catalogueModel(phrase, brand) {
+  const hits = CATALOGUE.get(keyNorm(phrase));
+  if (!hits) return null;
+  if (brand) return hits.find((h) => h.brand === brand) || null;
+  const key = keyNorm(phrase);
+  if (PLAIN_WORD_MODELS.has(phrase) || !/[A-Z]/.test(key) || (key.length < 3 && !/\d/.test(key))) return null;
+  return hits[0];
+}
+
+/** Single words that are part of a catalogue car name, so a typo fix never rewrites them. */
+export const CATALOGUE_WORDS = new Set(Object.entries(CAR_DATA)
+  .flatMap(([brand, list]) => [brand, ...list])
+  .flatMap((name) => String(name).toLowerCase().split(/[^a-z]+/))
+  .filter((w) => w.length >= 4));
 
 /* ── Small helpers ──────────────────────────────────────────────── */
 const spaceOut = (w, start, len) => w.slice(0, start) + ' ' + w.slice(start + len);
@@ -251,7 +285,7 @@ export function parseAsk(raw, vocab) {
 
   /* price: range, around, under, over, bare */
   const U = '(k|rb|ribu|juta|million|m)?';
-  w = scan(w, new RegExp(`(?:^|\\s)(?:between\\s+|antara\\s+)?(rm)?(\\d+(?:\\.\\d+)?)${U}\\s*(?:-|to|until|hingga|sehingga|and|dan)\\s*(rm)?(\\d+(?:\\.\\d+)?)${U}(?=\\s|$)`, 'g'), (m) => {
+  w = scan(w, new RegExp(`(?:^|\\s)(?:between\\s+|antara\\s+)?(rm)?(\\d+(?:\\.\\d+)?)${U}\\s*(?:-|to|until|hingga|sehingga|sampai|ke|and|dan)\\s*(rm)?(\\d+(?:\\.\\d+)?)${U}(?=\\s|$)`, 'g'), (m) => {
     // "2018 to 2022" is a year range, not money.
     const a = parseFloat(m[2]); const b = parseFloat(m[5]);
     const hasRm = !!(m[1] || m[4]);
@@ -276,6 +310,12 @@ export function parseAsk(raw, vocab) {
     if (new RegExp(`^${MAXW}$`).test(m[1])) add({ id: 'price', kind: 'price', max: v, label: `up to ${fmtRM(v)}` });
     else add({ id: 'price', kind: 'price', min: v, label: `from ${fmtRM(v)}` });
   });
+  w = scan(w, new RegExp(`(?:^|\\s)(rm)?(\\d+(?:\\.\\d+)?)${U}\\s*(ke\\s*atas|keatas|and\\s+above|ke\\s*bawah|kebawah|and\\s+below)(?!\\s*(?:19|20)\\d\\d)(?=\\s|$)`, 'g'), (m) => {
+    const v = money(m[2], m[3], !!m[1]);
+    if (v == null || constraints.some((c) => c.kind === 'price')) return false;
+    if (/bawah|below/.test(m[4])) add({ id: 'price', kind: 'price', max: v, label: `up to ${fmtRM(v)}` });
+    else add({ id: 'price', kind: 'price', min: v, label: `from ${fmtRM(v)}` });
+  });
   w = scan(w, new RegExp(`(?:^|\\s)(rm)?(\\d+(?:\\.\\d+)?)${U}(?=\\s|$)`, 'g'), (m) => {
     // A bare amount is a budget. A 4-digit number with no unit is a year, handled below.
     if (!m[1] && !m[3] && parseFloat(m[2]) < 10000) return false;
@@ -288,7 +328,7 @@ export function parseAsk(raw, vocab) {
   const yr = '((?:19|20)\\d\\d)';
   const okYear = (n) => n >= 1990 && n <= CURRENT_YEAR + 1;
   const hasYear = () => constraints.some((c) => c.kind === 'year');
-  w = scan(w, new RegExp(`(?:^|\\s)${yr}\\s*(?:-|to|until|hingga|sehingga)\\s*${yr}(?=\\s|$)`, 'g'), (m) => {
+  w = scan(w, new RegExp(`(?:^|\\s)${yr}\\s*(?:-|to|until|hingga|sehingga|sampai|ke)\\s*${yr}(?=\\s|$)`, 'g'), (m) => {
     const a = parseInt(m[1], 10); const b = parseInt(m[2], 10);
     if (!okYear(a) || !okYear(b) || hasYear()) return false;
     const [x, y] = a <= b ? [a, b] : [b, a];
@@ -310,7 +350,7 @@ export function parseAsk(raw, vocab) {
     const n = parseInt(m[1], 10) - 1; if (!okYear(n) || hasYear()) return false;
     add({ id: 'year', kind: 'year', max: n, label: `${n} or older` });
   });
-  w = scan(w, new RegExp(`(?:^|\\s)${yr}\\s*(?:and\\s+(?:below|older|earlier)|or\\s+(?:older|earlier))(?=\\s|$)`, 'g'), (m) => {
+  w = scan(w, new RegExp(`(?:^|\\s)${yr}\\s*(?:and\\s+(?:below|older|earlier)|or\\s+(?:older|earlier)|ke\\s*bawah|kebawah)(?=\\s|$)`, 'g'), (m) => {
     const n = parseInt(m[1], 10); if (!okYear(n) || hasYear()) return false;
     add({ id: 'year', kind: 'year', max: n, label: `${n} or older` });
   });
@@ -359,7 +399,7 @@ export function parseAsk(raw, vocab) {
     const bodyKeys = Object.keys(BODY_LOOKUP).map((k) => k.replace(/\s+/g, '\\s+')).join('|');
     const colourKeys = Object.keys(COLOUR_LOOKUP).join('|');
     const groupKeys = Object.keys(GROUP_LOOKUP).join('|');
-    const re = new RegExp(`(?:^|\\s)${NEG}\\s+(?:a\\s+|an\\s+|any\\s+|the\\s+|kereta\\s+|car\\s+)?([a-z0-9-]+(?:\\s+[a-z0-9-]+)?)(?=\\s|$)`, 'g');
+    const re = new RegExp(`(?:^|\\s)${NEG}\\s+(?:a\\s+|an\\s+|any\\s+|the\\s+|kereta\\s+|car\\s+)?((?:pick\\s+up|people\\s+mover|land\\s+rover|range\\s+rover|rolls\\s+royce|alfa\\s+romeo|mercedes\\s+benz)|[a-z0-9-]+)(?=\\s|$)`, 'g');
     w = scan(w, re, (m) => {
       const phrase = m[1];
       const first = phrase.split(' ')[0];
@@ -458,34 +498,58 @@ export function parseAsk(raw, vocab) {
     });
   }
 
-  /* brand + model, longest word group first */
+  /* brand + model, longest word group first. Several of each are "or": "vios or city" */
   {
     const toks = w.trim().split(/\s+/).filter(Boolean);
     const used = new Array(toks.length).fill(false);
-    for (let len = 3; len >= 1; len--) {
+    const brands = [];
+    const models = []; const notModels = [];
+    const take = (i, len) => { for (let k = i; k < i + len; k++) used[k] = true; };
+    const addModel = (hit, i) => {
+      const list = /^(?:not|no|bukan|jangan|except|without|selain|kecuali)$/.test(toks[i - 1] || '') ? notModels : models;
+      if (!list.some((x) => x.brand === hit.brand && x.model === hit.model)) list.push({ brand: hit.brand, model: hit.model });
+    };
+    for (let len = 4; len >= 1; len--) {
       for (let i = 0; i + len <= toks.length; i++) {
         if (used.slice(i, i + len).some(Boolean)) continue;
         const gram = toks.slice(i, i + len).join(' ');
         if (!/[a-z]/.test(gram)) continue;
         // "city car" is not a Honda City.
         if (gram === 'city' && /^(car|use|driv)/.test(toks[i + 1] || '')) continue;
+        if (gram === 'city' && /^(the|in|for|around|dalam)$/.test(toks[i - 1] || '')) { take(i, 1); continue; } // "good for the city"
         const key = keyNorm(gram);
-        const model = vocab && vocab.models.get(key);
-        if (model && key.length >= 2 && !constraints.some((c) => c.kind === 'model')) {
-          const m = Array.isArray(model) ? model[0] : model;
-          add({ id: 'model', kind: 'model', brand: m.brand, model: m.model, label: `${m.brand} ${m.model}` });
-          if (!constraints.some((c) => c.kind === 'brand') && m.brand) {
-            // The model implies its brand: no second chip for it.
-          }
-          for (let k = i; k < i + len; k++) used[k] = true;
+        const stocked = vocab && vocab.models.get(key);
+        if (stocked && key.length >= 2) {
+          addModel(Array.isArray(stocked) ? stocked[0] : stocked, i);
+          take(i, len);
           continue;
         }
+        // A brand and one of its models, listed or not: "honda city", "merc c class", "bmw 3 series".
+        for (let cut = 1; cut < len && !used[i]; cut++) {
+          const b = resolveBrand(toks.slice(i, i + cut).join(' '));
+          const hit = b && catalogueModel(toks.slice(i + cut, i + len).join(' '), b);
+          if (hit) { addModel(hit, i); take(i, len); }
+        }
+        if (used[i]) continue;
+        const alone = catalogueModel(gram);
+        if (alone) { addModel(alone, i); take(i, len); continue; }
         const brand = resolveBrand(gram);
-        if (brand && !constraints.some((c) => c.kind === 'brand')) {
-          add({ id: 'brand', kind: 'brand', value: brand, label: brand });
-          for (let k = i; k < i + len; k++) used[k] = true;
+        if (brand) {
+          if (!brands.includes(brand)) brands.push(brand);
+          take(i, len);
         }
       }
+    }
+    const names = (list) => list.map((x) => `${x.brand} ${x.model}`).join(' or ');
+    const modelC = (id, list, extra) => add({
+      id, kind: 'model', brand: list[0].brand, model: list[0].model,
+      ...(list.length > 1 ? { models: list } : {}), ...extra, label: `${extra.not ? 'not ' : ''}${names(list)}`,
+    });
+    if (models.length) modelC('model', models, {});
+    if (notModels.length) modelC('model!', notModels, { not: true });
+    if (brands.length && !constraints.some((c) => c.kind === 'brand' && !c.not)) {
+      if (brands.length === 1) add({ id: 'brand', kind: 'brand', value: brands[0], label: brands[0] });
+      else add({ id: 'brand', kind: 'brand', values: brands, label: brands.join(' or ') });
     }
     w = ' ' + toks.filter((_, i) => !used[i]).join(' ') + ' ';
   }
@@ -522,16 +586,18 @@ export function parseAsk(raw, vocab) {
   for (const t of terms) add({ id: `term:${t}`, kind: 'term', value: t, label: `"${t}"` });
 
   // "honda civic": the model already says Honda, so no second "Honda" filter.
-  const model = constraints.find((c) => c.kind === 'model');
+  const model = constraints.find((c) => c.kind === 'model' && !c.not);
   const seatsMin = constraints.find((c) => c.kind === 'seats' && c.min >= 6);
-  out.constraints = constraints.filter((c) => !(model && c.kind === 'brand' && !c.not && !c.values && c.value === model.brand)
+  const modelBrands = model && !model.not ? (model.models || [model]).map((x) => x.brand) : [];
+  out.constraints = constraints.filter((c) => !(modelBrands.length && c.kind === 'brand' && !c.not && !c.group
+    && (c.values || [c.value]).every((b) => modelBrands.includes(b)))
     && !(seatsMin && c.kind === 'need' && c.value === 'roomy'));
   return out;
 }
 
 /* ── The index (lean rows of the live stock) ─────────────────────── */
 // Columns the matcher needs. No images, no seller join: this is read once per visit.
-export const INDEX_FIELDS = 'id,brand,model,variant,year,selling_price,mileage,transmission,fuel_type,body_type,state,colour,engine_cc,seats,horsepower,condition,previous_owners,is_hot_deal,created_at';
+export const INDEX_FIELDS = 'id,brand,model,variant,year,selling_price,mileage,transmission,fuel_type,body_type,state,colour,engine_cc,seats,horsepower,condition,previous_owners,is_hot_deal,created_at,is_model_card';
 
 export function indexRow(r) {
   const canon = canonicalModel(r.brand, r.model);
@@ -546,10 +612,14 @@ export function indexRow(r) {
 export function buildVocab(rows) {
   const models = new Map();
   for (const r of rows || []) {
-    const c = r.canon || canonicalModel(r.brand, r.model);
+    let c = r.canon || canonicalModel(r.brand, r.model);
+    // A new-car model the catalogue does not carry yet ("Traz") is still a model: its card names it.
+    if ((!c || !c.matched) && r.is_model_card && r.brand && r.model) c = { brand: r.brand, model: r.model, matched: true };
     if (!c || !c.matched) continue;
     const key = keyNorm(c.model);
     if (!key || key.length < 2 || !/[A-Z]/.test(key)) continue;
+    // A card alone never turns an ordinary word ("seal", "swift") into a car name; "city" is what people call the City.
+    if (r.is_model_card && c.model.toLowerCase() !== 'city' && PLAIN_WORD_MODELS.has(c.model.toLowerCase())) continue;
     if (!models.has(key)) models.set(key, { brand: c.brand, model: c.model });
   }
   // Every word in a listed car's model or trim ("flagship", "hybrid", "amg"): the words a buyer
@@ -641,6 +711,8 @@ export function testRow(c, row, termIds) {
     case 'tx': {
       const t = lc(row.transmission); if (!t) return UNKNOWN;
       const auto = ['auto', 'automatic', 'at', 'cvt', 'dct'].includes(t);
+      // a new-car model card carries its cheapest variant's gearbox: a manual one may also come automatic
+      if (c.value === 'Auto' && !auto && row.is_model_card) return UNKNOWN;
       return (c.value === 'Auto' ? auto : !auto) ? PASS : FAIL;
     }
     case 'state': {
@@ -655,8 +727,10 @@ export function testRow(c, row, termIds) {
     case 'need': return testNeed(c.value, row);
     case 'model': {
       const canon = row.canon;
-      if (canon && canon.matched) return lc(canon.model) === lc(c.model) && lc(canon.brand) === lc(c.brand) ? PASS : FAIL;
-      return keyNorm(row.model).includes(keyNorm(c.model)) ? PASS : FAIL;
+      const hit = (m) => (canon && canon.matched
+        ? lc(canon.model) === lc(m.model) && lc(canon.brand) === lc(m.brand)
+        : keyNorm(row.model).includes(keyNorm(m.model)));
+      return (c.models || [c]).some(hit) ? PASS : FAIL;
     }
     case 'condition': {
       if (!row.condition) return UNKNOWN;
