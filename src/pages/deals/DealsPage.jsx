@@ -177,8 +177,8 @@ function HomeView({ s, brands }) {
             <span className="dl-promo-t">
               {top.count > 1 || !top.rebate
                 ? <b>Compare offers on the <em>{modelDisplayName(top.brand, top.model)}</em></b>
-                : <b>Up to <em>{rm(top.rebate)}</em> rebate on the {modelDisplayName(top.brand, top.model)}{top.version ? ` ${top.version.label}` : ""}</b>}
-              {top.count === 1 && top.version?.others && <span>Other versions up to {rm(top.version.others)}.</span>}
+                : <b>Up to <em>{rm(top.rebate)}</em> rebate on the {modelDisplayName(top.brand, top.model)}</b>}
+              {top.count === 1 && top.version && <span className="dl-promo-ver">For the {top.version.label}.{top.version.others ? ` Other versions up to ${rm(top.version.others)}.` : ""}</span>}
               <span>{top.count > 1 ? `${top.count} sales advisors have an offer on it. Pick yours, then WhatsApp them.` : "See what comes with it, then WhatsApp the sales advisor."}</span>
               <span className="dl-promo-btn">See {top.model} {plural(top.count, "deal")} <ArrowRight size={16} /></span>
             </span>
@@ -908,6 +908,7 @@ const CSS = `
   .dl-om-reb strong.gift { color: #0f1115; }
   .dl-ver { display: block; margin: 2px 0 0; font-size: 12.5px; line-height: 1.3; font-style: normal; font-weight: 700; color: #0f1115; }
   .dl-stats small.dl-stat-ver { white-space: normal; line-height: 1.25; }
+  .dl-promo-t > span.dl-promo-ver { font-weight: 700; color: #fff; }
   .dl-om-g { display: flex; flex-wrap: wrap; gap: 6px; color: #1f2430; }
   .dl-om .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .dl-om-f { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 4px; }
