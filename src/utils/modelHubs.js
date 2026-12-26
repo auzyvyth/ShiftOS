@@ -27,6 +27,55 @@ export const HUB_GUIDES = {
   "/used-cars/toyota/harrier": { path: "/articles/harga-harrier-recon-malaysia", title: "Harga Toyota Harrier Recon: 2.0 Petrol vs Hybrid Rasmi" },
 };
 
+// SEO-GUIDE (2026-12-26): models buyers search for keep a page even with no car listed. The page
+// carries buying points and a Find Me link, never a Drevo count or price we do not hold. The outside
+// prices are dated: change them together with the price guide article they come from.
+const newMs = (r) => `Harga baharu (Semenanjung, Disember 2026): ${r}.`;
+const newEn = (r) => `New price (Peninsular, December 2026): ${r}.`;
+const askMs = (r) => `Harga diminta terpakai dalam sampel iklan Carsome pada 26 Disember 2026: ${r}. Ini harga iklan, bukan harga jualan.`;
+const askEn = (r) => `Used asking prices in a sample of Carsome ads on 26 December 2026: ${r}. These are ad prices, not sale prices.`;
+
+export const MODEL_GUIDES = {
+  "/used-cars/perodua/axia": {
+    brand: "Perodua", model: "Axia", priced: true,
+    ms: ["Hatchback kecil dengan enjin 1.0 liter.", "Generasi kedua mula dijual pada Februari 2023, jadi banding harga dalam generasi yang sama.", newMs("RM33,900 hingga RM49,000, serta varian E manual generasi lama pada RM22,000"), askMs("RM23,900 hingga RM37,300 (tahun 2016 hingga 2023)")],
+    en: ["A small hatchback with a 1.0 litre engine.", "The second generation went on sale in February 2023, so compare prices within one generation.", newEn("RM33,900 to RM49,000, plus the older-generation E manual at RM22,000"), askEn("RM23,900 to RM37,300 (2016 to 2023)")],
+  },
+  "/used-cars/perodua/myvi": {
+    brand: "Perodua", model: "Myvi", priced: true,
+    ms: ["Hatchback dengan enjin 1.3 atau 1.5 liter. Tanya varian tepat sebelum banding harga.", newMs("RM46,500 hingga RM59,900"), askMs("RM16,000 hingga RM49,500 (tahun 2010 hingga 2022)")],
+    en: ["A hatchback with a 1.3 or 1.5 litre engine. Ask for the exact variant before comparing prices.", newEn("RM46,500 to RM59,900"), askEn("RM16,000 to RM49,500 (2010 to 2022)")],
+  },
+  "/used-cars/proton/saga": {
+    brand: "Proton", model: "Saga", priced: true,
+    ms: ["Sedan kecil yang sudah beberapa kali dikemas kini, jadi tanya tahun dan varian, bukan \"Saga\" sahaja.", newMs("RM38,990 hingga RM49,990"), askMs("RM12,900 hingga RM48,000 (tahun 2014 hingga 2025)")],
+    en: ["A small sedan that has been updated several times, so ask for the year and variant, not just \"Saga\".", newEn("RM38,990 to RM49,990"), askEn("RM12,900 to RM48,000 (2014 to 2025)")],
+  },
+  "/used-cars/perodua/bezza": {
+    brand: "Perodua", model: "Bezza", priced: true,
+    ms: ["Sedan kecil dengan enjin 1.0 atau 1.3 liter.", newMs("RM34,580 hingga RM49,980"), askMs("RM23,400 hingga RM38,200 (tahun 2016 hingga 2024)")],
+    en: ["A small sedan with a 1.0 or 1.3 litre engine.", newEn("RM34,580 to RM49,980"), askEn("RM23,400 to RM38,200 (2016 to 2024)")],
+  },
+  "/used-cars/proton/iriz": {
+    brand: "Proton", model: "Iriz", priced: false,
+    ms: ["Hatchback dengan enjin 1.3 atau 1.6 liter. Tanya varian tepat.", "Proton tidak lagi menjualnya baharu, jadi anda akan mencari unit terpakai.", "Sebelum beli, tanya bengkel anda tentang servis dan alat ganti."],
+    en: ["A hatchback with a 1.3 or 1.6 litre engine. Ask for the exact variant.", "Proton no longer sells it new, so you will be looking for a used one.", "Before you buy, ask your workshop about servicing and parts."],
+  },
+};
+
+// The reading each model page links to. The articles are in Malay.
+export function modelGuideLinks(guide) {
+  return [
+    ...(guide.priced ? [{ path: "/articles/harga-axia-myvi-saga-bezza-terpakai", title: "Harga Axia, Myvi, Saga & Bezza terpakai ikut tahun" }] : []),
+    { path: "/articles/risiko-beli-kereta-bawah-rm30000", title: "Risiko dan penipuan bila beli kereta murah" },
+    { path: "/articles/checklist-puspakom-b2-pembeli", title: "Checklist Puspakom B2 untuk pembeli" },
+    { path: "/articles/cara-kira-ansuran-kereta-dan-dsr", title: "Cara kira ansuran kereta dan DSR" },
+  ];
+}
+
+// The Find Me form opened on this model.
+export const findMePath = (brand, model) => `/find-me?condition=used&brand=${encodeURIComponent(brand)}&model=${encodeURIComponent(model)}`;
+
 export function hubSlug(s) {
   return String(s || "")
     .toLowerCase()
@@ -150,6 +199,19 @@ export function buildHubs(rows) {
     .sort((x, y) => y.count - x.count || x.brand.localeCompare(y.brand));
 }
 
+// findHub, plus the guided models that have no live car: they get an empty entry, not a 404.
+// A brand with no live car has no brand page, so its entry is marked `empty` and left out of crumbs.
+export function findHubOrGuide(hubs, brandSlug, modelSlug) {
+  const found = findHub(hubs, brandSlug, modelSlug);
+  const path = `${HUB_BASE}/${brandSlug}/${modelSlug}`;
+  const g = modelSlug ? MODEL_GUIDES[path] : null;
+  if (!g || found.model) return found;
+  return {
+    brand: found.brand || { ...summarise([]), brand: g.brand, slug: brandSlug, path: hubPath(g.brand), models: [], empty: true },
+    model: { ...summarise([]), model: g.model, slug: modelSlug, path, pairs: [] },
+  };
+}
+
 // PostgREST or() filter selecting exactly the cars behind a hub:
 // or=(and(brand.eq.Toyota,model.eq.Alphard),...). Values are quoted so a
 // comma or bracket in a stored name cannot break out of the filter tree.
@@ -173,6 +235,7 @@ function listStates(states, lang = "en") {
 
 // Page copy for a hub. `brand` is a buildHubs() brand entry; `model` optional.
 export function hubCopy(brand, model, lang = "ms") {
+  if (model && model.count === 0) return emptyModelCopy(brand, model, lang);
   if (lang === "ms") return hubCopyMs(brand, model);
   if (!brand) {
     return {
@@ -278,10 +341,34 @@ function hubCopyMs(brand, model) {
   };
 }
 
+// A guided model with nothing listed: no count, price or FAQ about Drevo stock.
+function emptyModelCopy(brand, model, lang) {
+  const name = `${brand.brand} ${model.model}`;
+  const priced = !!MODEL_GUIDES[model.path]?.priced;
+  if (lang === "ms") {
+    return {
+      title: `${name} Terpakai: Panduan Beli di Malaysia | Drevo`,
+      description: `Apa nak semak sebelum beli ${name} terpakai${priced ? ", harga diminta di pasaran" : ""}, dan cara namakan kereta supaya penjual yang ada unitnya menjawab.`,
+      h1: `${name} terpakai: panduan beli`,
+      listName: `Panduan ${name}`,
+      intro: `Tiada ${name} tersenarai di Drevo sekarang. Namakan kereta yang anda cari dan penjual yang ada unitnya boleh menjawab. Tidak semua permintaan mendapat jawapan.`,
+      faqs: [],
+    };
+  }
+  return {
+    title: `Used ${name}: Buying Guide Malaysia | Drevo`,
+    description: `What to check before buying a used ${name}${priced ? ", market asking prices" : ""}, and how to name the car so a seller who has one can answer.`,
+    h1: `Used ${name}: buying guide`,
+    listName: `${name} guide`,
+    intro: `No ${name} is listed on Drevo right now. Name the car you want and a seller who has one can answer. Not every request gets an answer.`,
+    faqs: [],
+  };
+}
+
 // Breadcrumb trail: [{ name, path }]
 export function hubCrumbs(brand, model, lang = "en") {
   const c = lang === "ms" ? [{ name: "Laman utama", path: "/" }, { name: "Kereta terpakai", path: HUB_BASE }] : [{ name: "Home", path: "/" }, { name: "Used cars", path: HUB_BASE }];
-  if (brand) c.push({ name: brand.brand, path: brand.path });
+  if (brand && !brand.empty) c.push({ name: brand.brand, path: brand.path });
   if (model) c.push({ name: model.model, path: model.path });
   return c;
 }

@@ -8074,6 +8074,10 @@
     "titleDefault": "Drevo — Used & Recon Cars for Sale in Malaysia"
   },
   "uh": {
+    "guideHead": "Before you buy a used {{name}}",
+    "findText": "Not seeing the {{name}} you want? Name it, and a seller who has one can answer. Free for buyers.",
+    "findBtn": "Name your car",
+    "modelGuides": "Popular model guides",
     "crumb": "Breadcrumb",
     "loadFail": "Could not load cars right now. Please refresh to try again.",
     "byYear": "{{name}} asking prices by year",

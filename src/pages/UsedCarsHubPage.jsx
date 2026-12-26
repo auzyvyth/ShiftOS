@@ -14,8 +14,8 @@ import { SITE_URL } from "../config/site";
 import { useTranslation } from "react-i18next";
 import { carSeoLang } from "../config/carSeoCopy";
 import {
-  HUB_BASE, HUB_GUIDES, HUB_LIVE, HUB_ROW_COLS, buildHubs, findHub, hubCopy, hubCrumbs,
-  hubCarFilter, faqLd, breadcrumbLd,
+  HUB_BASE, HUB_GUIDES, HUB_LIVE, HUB_ROW_COLS, buildHubs, hubCopy, hubCrumbs,
+  hubCarFilter, faqLd, breadcrumbLd, findHubOrGuide, findMePath, modelGuideLinks, MODEL_GUIDES,
 } from "../utils/modelHubs";
 
 // Brand/model landing pages: /used-cars, /used-cars/:brand, /used-cars/:brand/:model.
@@ -54,11 +54,12 @@ export default function UsedCarsHubPage() {
     return () => { alive = false; };
   }, []);
 
-  const { brand, model } = hubs ? findHub(hubs, bSlug, mSlug) : { brand: null, model: null };
+  const { brand, model } = hubs ? findHubOrGuide(hubs, bSlug, mSlug) : { brand: null, model: null };
   const missing = hubs && ((bSlug && !brand) || (mSlug && !model));
 
   useEffect(() => {
     if (!brand) { setCars(null); return; }
+    if (model && !model.count) { setCars([]); return; }
     let alive = true;
     setCars(null);
     supabase
@@ -84,6 +85,7 @@ export default function UsedCarsHubPage() {
   const crumbs = hubCrumbs(brand, model, lang);
   const canonical = `${SITE}${model ? model.path : brand ? brand.path : HUB_BASE}`;
   const siblings = brand ? brand.models.filter((m) => m.slug !== model?.slug) : [];
+  const guide = model ? MODEL_GUIDES[model.path] : null;
 
   return (
     <>
@@ -151,7 +153,7 @@ export default function UsedCarsHubPage() {
             </div>
           )}
 
-          {brand && (
+          {brand && (cars === null || cars.length > 0) && (
             <div className="uch-grid sc-grid">
               {cars === null
                 ? Array.from({ length: 6 }).map((_, i) => <div key={i} className="uch-cell"><ShowroomCardSkeleton /></div>)
@@ -187,6 +189,36 @@ export default function UsedCarsHubPage() {
             <p className="uch-note" style={{ fontSize: 14 }}>
               {t("uh.guide")}: <Link to={HUB_GUIDES[model.path].path}>{HUB_GUIDES[model.path].title}</Link>
             </p>
+          )}
+
+          {guide && (
+            <section className="uch-more">
+              <h2 className="uch-h2">{t("uh.guideHead", { name: `${brand.brand} ${model.model}` })}</h2>
+              <ul className="uch-points">
+                {guide[lang].map((point) => <li key={point}>{point}</li>)}
+              </ul>
+              <ul className="uch-reads">
+                {modelGuideLinks(guide).map((g) => <li key={g.path}><Link to={g.path}>{g.title}</Link></li>)}
+              </ul>
+            </section>
+          )}
+
+          {model && (
+            <section className="uch-find">
+              <p>{t("uh.findText", { name: `${brand.brand} ${model.model}` })}</p>
+              <Link to={findMePath(brand.brand, model.model)}>{t("uh.findBtn")}</Link>
+            </section>
+          )}
+
+          {hubs && !brand && (
+            <section className="uch-more">
+              <h2 className="uch-h2">{t("uh.modelGuides")}</h2>
+              <div className="uch-chips">
+                {Object.entries(MODEL_GUIDES).map(([path, g]) => (
+                  <Link key={path} to={path} className="uch-chip">{g.brand} {g.model}</Link>
+                ))}
+              </div>
+            </section>
           )}
 
           {model && siblings.length > 0 && (
@@ -259,6 +291,13 @@ const CSS = `
   .uch-years td { padding: 10px 8px 10px 0; border-bottom: 1px solid rgba(0,0,0,0.06); color: #111827; }
   .uch-years td:last-child, .uch-years th:last-child { text-align: right; padding-right: 0; }
   .uch-note { font-size: 12px; color: #6b7280; margin: 10px 0 0; }
+  .uch-points, .uch-reads { max-width: 760px; margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; color: #4b5563; }
+  .uch-points li { margin-bottom: 8px; }
+  .uch-reads { margin-top: 16px; }
+  .uch-reads a { display: inline-block; padding: 8px 0; color: #111827; font-weight: 600; }
+  .uch-find { margin-top: 48px; max-width: 760px; padding: 24px 0; border-top: 1px solid rgba(0,0,0,0.12); border-bottom: 1px solid rgba(0,0,0,0.12); }
+  .uch-find p { margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: #111827; }
+  .uch-find a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 8px; background: #0f1115; color: #ffffff; font-size: 14px; font-weight: 600; text-decoration: none; }
   .uch-foot { margin-top: 40px; font-size: 14px; color: #6b7280; }
   .uch-foot a { color: #111827; font-weight: 600; }
 `;

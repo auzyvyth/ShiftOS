@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Clock, Calendar, ChevronRight } from 'lucide-react';
 import MarketplaceHeader from '../../components/MarketplaceHeader';
 import MarketplaceFooter from '../../components/MarketplaceFooter';
+import BuyerNextStep from '../../components/articles/BuyerNextStep';
 import NewsSignup from '../../components/articles/NewsSignup';
 import { SITE_URL } from '../../config/site';
 
@@ -407,6 +408,7 @@ export default function UpcomingCars2027Article() {
           </div>
         </main>
 
+        <BuyerNextStep />
         <MarketplaceFooter />
       </div>
     </>

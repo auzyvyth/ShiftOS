@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Clock, Calendar, ChevronRight, CheckCircle } from 'lucide-react';
 import MarketplaceHeader from '../../components/MarketplaceHeader';
 import MarketplaceFooter from '../../components/MarketplaceFooter';
+import BuyerNextStep from '../../components/articles/BuyerNextStep';
 import { SITE_URL } from '../../config/site';
 
 // English companion to AktaSewaBeli2026Article (Malay). Every number here was
@@ -358,6 +359,7 @@ export default function FlatRateVsEirArticle() {
           </div>
         </main>
 
+        <BuyerNextStep />
         <MarketplaceFooter />
       </div>
     </>

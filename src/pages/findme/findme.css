@@ -95,6 +95,11 @@
 .fm-faq summary svg { flex: none; color: var(--fm-mut); }
 .fm-faq details[open] summary svg { transform: rotate(180deg); }
 .fm-faq p { margin: -4px 0 0; padding: 0 0 20px; max-width: 62ch; font-size: 15px; line-height: 1.6; color: var(--fm-sub); }
+.fm-reads { list-style: none; margin: 16px 0 0; padding: 0; border-bottom: 1px solid var(--fm-line); }
+.fm-reads li { border-top: 1px solid var(--fm-line); }
+.fm-reads a { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 14px 0; font-size: 15px; font-weight: 500; line-height: 1.4; color: var(--fm-ink); text-decoration: none; }
+.fm-reads a:hover { text-decoration: underline; }
+.fm-reads svg { flex: none; color: var(--fm-mut); }
 
 @media (min-width: 900px) {
   .fm-land .fm-page { max-width: 1160px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); column-gap: 72px; }
@@ -114,11 +119,12 @@
   .fm-td-req .fm-thumb { width: 128px; }
   .fm-td-in b { font-size: 18px; }
   .fm-none { margin-top: 24px; padding: 24px 28px; }
-  .fm-faq-sec { grid-column: 1 / -1; margin-top: 80px; padding: 56px 0 96px; border-top: 1px solid var(--fm-line);
+  .fm-faq-sec { grid-column: 1 / -1; margin-top: 80px; padding: 56px 0 40px; border-top: 1px solid var(--fm-line);
     display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); column-gap: 72px; align-items: start; }
   .fm-faq-sec .fm-faq { margin-top: 0; }
   .fm-faq-sec .fm-faq details:first-child { border-top: 0; }
   .fm-faq-sec .fm-faq details:first-child summary { padding-top: 0; }
+  .fm-sec-last { grid-column: 1 / -1; }
 }
 
 /* Thumbnail used by the rows and the request page: white ground, never a tint. */

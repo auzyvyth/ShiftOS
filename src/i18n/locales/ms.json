@@ -8064,6 +8064,10 @@
     "titleDefault": "Drevo — Kereta Terpakai & Recon Dijual di Malaysia"
   },
   "uh": {
+    "guideHead": "Sebelum beli {{name}} terpakai",
+    "findText": "Tak jumpa {{name}} yang anda mahu? Namakan kereta itu, dan penjual yang ada unitnya boleh menjawab. Percuma untuk pembeli.",
+    "findBtn": "Namakan kereta anda",
+    "modelGuides": "Panduan model popular",
     "crumb": "Jejak halaman",
     "loadFail": "Kereta tak dapat dimuatkan sekarang. Sila muat semula.",
     "byYear": "Harga mintaan {{name}} ikut tahun",

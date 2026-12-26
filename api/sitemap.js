@@ -1,7 +1,7 @@
 // api/sitemap.js — Vercel Edge Function, dynamic sitemap per tenant
 import { ORDER as FEATURE_ORDER } from "../src/config/featurePagesCopy.js";
 import { ARTICLE_PAGES } from "../src/config/articlePages.generated.js";
-import { HUB_BASE, HUB_LIVE, HUB_ROW_COLS, buildHubs } from "../src/utils/modelHubs.js";
+import { HUB_BASE, HUB_LIVE, HUB_ROW_COLS, buildHubs, MODEL_GUIDES } from "../src/utils/modelHubs.js";
 import { newModelPath } from "../src/utils/newCars.js";
 import { loanPath } from "../src/utils/brandLoan.js";
 import { hubPath } from "../src/utils/brandHub.js";
@@ -223,6 +223,10 @@ export default async function handler(req) {
         for (const m of b.models) staticRoutes.push({ path: m.path, changefreq: "daily", priority: "0.8" });
       }
     } catch (_) {}
+    // Guided models have a page with or without a car listed.
+    for (const path of Object.keys(MODEL_GUIDES)) {
+      if (!staticRoutes.some((r) => r.path === path)) staticRoutes.push({ path, changefreq: "weekly", priority: "0.7" });
+    }
     // New-car model pages (NEWCAR-1): one per active brand + model.
     try {
       const ncRows = await fetchJson(`${SUPABASE_URL}/rest/v1/new_car_models?is_active=eq.true&select=brand,model`);

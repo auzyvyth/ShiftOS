@@ -55,3 +55,16 @@ export const FIND_ME_SEO = {
     ],
   },
 };
+
+// The guides Find Me links back to (SEO brief item 6). The articles are in Malay.
+export const FIND_ME_GUIDES = {
+  ms: "Baca sebelum beli",
+  en: "Read before you buy",
+  links: [
+    ["/articles/harga-axia-myvi-saga-bezza-terpakai", "Harga Axia, Myvi, Saga & Bezza terpakai"],
+    ["/articles/risiko-beli-kereta-bawah-rm30000", "Risiko dan penipuan bila beli kereta murah"],
+    ["/articles/checklist-puspakom-b2-pembeli", "Checklist Puspakom B2 untuk pembeli"],
+    ["/articles/cara-kira-ansuran-kereta-dan-dsr", "Cara kira ansuran kereta dan DSR"],
+    ["/articles/cara-minta-salesman-cari-kereta", "Cara minta salesman cari kereta untuk anda"],
+  ],
+};

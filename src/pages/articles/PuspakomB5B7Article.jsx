@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Clock, Calendar, ChevronRight, CheckCircle, AlertCircle, Info } from 'lucide-react';
 import MarketplaceHeader from '../../components/MarketplaceHeader';
 import MarketplaceFooter from '../../components/MarketplaceFooter';
+import BuyerNextStep from '../../components/articles/BuyerNextStep';
 
 const ARTICLE = {
   slug: 'apa-itu-puspakom-b5-b7',
@@ -340,6 +341,7 @@ export default function PuspakomB5B7Article() {
           </div>
         </main>
 
+        <BuyerNextStep />
         <MarketplaceFooter />
       </div>
     </>

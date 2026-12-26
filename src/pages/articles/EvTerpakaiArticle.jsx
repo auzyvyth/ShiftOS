@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Clock, Calendar, ChevronRight, CheckCircle, XCircle } from 'lucide-react';
 import MarketplaceHeader from '../../components/MarketplaceHeader';
 import MarketplaceFooter from '../../components/MarketplaceFooter';
+import BuyerNextStep from '../../components/articles/BuyerNextStep';
 
 const ARTICLE = {
   slug: 'beli-kereta-ev-terpakai-apa-perlu-semak',
@@ -317,6 +318,7 @@ export default function EvTerpakaiArticle() {
           </div>
         </main>
 
+        <BuyerNextStep />
         <MarketplaceFooter />
       </div>
     </>

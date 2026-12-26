@@ -101,6 +101,80 @@ export const ARTICLE_PAGES = {
     },
     "html": "<nav><a href=\"https://drevo.my/\">Laman Utama</a><a href=\"https://drevo.my/articles\">Panduan</a><span>Akta Sewa Beli 2026</span></nav><header><div><span>Pinjaman Kereta</span></div><h1>Akta Sewa Beli (Pindaan) 2026:<br><span>Apa Berubah Untuk Pinjaman Kereta Anda</span></h1><p>Akta Sewa Beli (Pindaan) 2026 berkuat kuasa 1 Jun 2026. Kadar rata dan Rule of 78 dimansuhkan, diganti EIR atas baki berkurangan. Panduan mudah untuk pembeli kereta: contoh kiraan, selesai loan awal, perjanjian lama, dan apa perlu disemak dalam sebut harga.</p><div><span>3 Oktober 2026</span><span>8 minit bacaan</span><span>ShiftOS by Drevo</span></div><p>Artikel ini ditulis oleh AI. Ia panduan umum, bukan nasihat undang-undang atau kewangan.</p></header><div><section><p><strong>Mulai 1 Jun 2026, cara faedah pinjaman kereta dikira di Malaysia sudah berubah bagi perjanjian baharu (dengan tempoh peralihan untuk bank sehingga 31 Mac 2027).</strong> Akta Sewa Beli (Pindaan) 2026 memansuhkan kadar rata (flat rate) dan kaedah Rule of 78. Sebagai ganti, faedah dikira atas baki pinjaman yang masih tertunggak (kaedah baki berkurangan) dan kos pinjaman dinyatakan sebagai EIR, iaitu kadar faedah efektif.</p><p>Untuk pembeli kereta, maksudnya mudah: angka kadar faedah dalam sebut harga kini lebih jujur, dan bagi perjanjian baharu dengan kaedah baki berkurangan, selesai loan kereta awal tidak lagi &quot;menghukum&quot; anda dengan baki faedah yang tinggi. Artikel ini menerangkan apa yang berubah, satu contoh kiraan, dan apa yang perlu anda semak sebelum menandatangani perjanjian.</p></section><section><h2>Apa Itu Akta Sewa Beli (Pindaan) 2026 dan Bila Berkuat Kuasa?</h2><p>Akta ini meminda Akta Sewa Beli 1967 (Akta 212), undang-undang yang mengawal perjanjian sewa beli termasuk pinjaman kereta. Pindaan ini diwartakan pada 30 Januari 2026 dan berkuat kuasa pada 1 Jun 2026, seperti diumumkan oleh Kementerian Perdagangan Dalam Negeri dan Kos Sara Hidup (KPDN).</p><p>Menurut panduan pengguna Bank Negara Malaysia (BNM), perubahan utamanya ialah:</p><div><ul><li>EIR dan kaedah baki berkurangan digunakan untuk semua jenis pembiayaan sewa beli, sama ada kadar tetap atau kadar boleh ubah.</li><li>Istilah Kadar Pinjaman Asas (Base Lending Rate) diganti dengan Kadar Rujukan (Reference Rate).</li><li>Had kadar faedah maksimum kini dinyatakan dalam EIR.</li><li>Tempoh peralihan untuk penyedia menaik taraf sistem, sehingga 31 Mac 2027.</li><li>Pilihan untuk menandatangani secara elektronik atau digital dan menerima perjanjian serta dokumen berkaitan secara elektronik.</li></ul></div></section><section><h2>Kadar Rata Dimansuhkan: Beza Flat Rate dan EIR Baki Berkurangan</h2><p><strong>Kadar rata</strong> mengira faedah atas jumlah pinjaman asal, untuk setiap tahun pinjaman. Walaupun selepas lima tahun anda sudah bayar sebahagian besar hutang, faedah masih dikira seolah-olah anda berhutang jumlah penuh. Sebab itu angka &quot;3.5%&quot; kelihatan murah.</p><p><strong>EIR atas baki berkurangan</strong> mengira faedah hanya atas baki pokok yang masih ada. Bulan pertama, faedah tinggi kerana baki masih besar. Setiap bulan baki turun, jadi bahagian faedah dalam ansuran makin kecil dan bahagian pokok makin besar.</p><p>Penting: undang-undang ini mengubah <em>cara kiraan</em>, bukan menetapkan kadar yang bank mesti beri. Kadar sebenar anda masih bergantung kepada bank, profil kredit anda dan kereta yang dibeli.</p></section><section><h2>Contoh Kiraan: Kenapa 3.5% Flat Bukan 3.5% EIR</h2><p>Ilustrasi di bawah menggunakan pinjaman RM60,000 selama 7 tahun (84 bulan). Angka ini dikira dengan formula yang sama yang digunakan oleh kalkulator Drevo. Ia contoh matematik sahaja, bukan sebut harga mana-mana bank.</p><div><table><thead><tr><th>Pinjaman RM60,000, 7 tahun</th><th>3.5% flat</th><th>3.5% EIR</th></tr></thead><tbody><tr><td>Ansuran bulanan</td><td>RM889</td><td>RM806</td></tr><tr><td>Jumlah faedah</td><td>RM14,700</td><td>RM7,737</td></tr><tr><td>Jumlah dibayar</td><td>RM74,700</td><td>RM67,737</td></tr></tbody></table></div><p>Kiraan kadar rata: RM60,000 x 3.5% x 7 tahun = RM14,700 faedah. Campur pokok, RM74,700 dibahagi 84 bulan = lebih kurang RM889 sebulan.</p><p>Sekarang soalan sebenar: kalau ansuran RM889 itu dikira semula dengan kaedah baki berkurangan, berapa EIR-nya? Jawapannya sekitar <strong>6.44% setahun</strong>. Jadi &quot;3.5% flat&quot; bukan 3.5% kos sebenar. Kos sebenarnya hampir dua kali ganda angka yang tertulis.</p><p>Pengajarannya: bila anda bandingkan dua tawaran, pastikan kedua-duanya dalam EIR. Tawaran 6% EIR sebenarnya lebih murah daripada 3.5% flat untuk pinjaman 7 tahun, walaupun angkanya nampak lebih tinggi.</p></section><section><h2>Rule of 78 dan Selesai Loan Kereta Awal</h2><p>Rule of 78 ialah kaedah lama untuk mengira berapa faedah yang dikira &quot;sudah dibayar&quot; bila anda selesaikan pinjaman awal. Kaedah ini meletakkan sebahagian besar faedah di awal tempoh. Akibatnya, dalam tahun-tahun awal, bahagian faedah dalam ansuran anda lebih besar dan bahagian pokok lebih kecil. Peminjam yang mahu selesaikan awal mendapati baki mereka masih tinggi.</p><p>Dengan kaedah baki berkurangan, faedah terikat kepada pokok yang masih anda hutang. Jika anda selesaikan awal, anda membayar baki pokok itu, bukan faedah masa depan yang dikira mengikut jadual Rule of 78. KPDN menyatakan perubahan ini menjadikan penyelesaian awal lebih telus dan adil kepada pengguna.</p><p>Sebelum selesaikan awal, minta penyata penyelesaian daripada bank dan baca perjanjian anda untuk sebarang caj atau notis yang dikenakan.</p></section><section><h2>Perjanjian Lama: Adakah Loan Sedia Ada Terkesan?</h2><p>Perjanjian sewa beli yang dibuat sebelum ini <strong>tidak ditukar secara automatik</strong> kepada kaedah baru. Jika anda terus membayar ansuran sehingga tamat tempoh, anda tidak perlu berbuat apa-apa.</p><p>Jika anda mahu selesaikan awal, bank-bank di bawah Persatuan Bank-Bank Dalam Malaysia (ABM), Persatuan Institusi Perbankan dan Kewangan Islam Malaysia (AIBIM) dan Persatuan Institusi Kewangan Pembangunan Malaysia (ADFIM) menawarkan <strong>diskaun muhibah (goodwill discount)</strong> mulai 1 Jun 2026 kepada individu serta perniagaan mikro dan kecil yang layak, bagi perjanjian kadar tetap yang menggunakan Rule of 78, termasuk yang dibuat dalam tempoh peralihan sehingga 31 Mac 2027. Tujuannya supaya baki penyelesaian lebih hampir dengan apa yang akan dibayar di bawah kaedah baki berkurangan. Setiap bank mengira diskaun berdasarkan ciri perjanjian anda, termasuk tempoh pembiayaan dan masa penyelesaian. Jumlah tepat diberi bila anda memohon penyelesaian awal.</p></section><section><h2>Tempoh Peralihan Sehingga 31 Mac 2027</h2><p>Walaupun akta berkuat kuasa 1 Jun 2026, penyedia sewa beli diberi masa sehingga 31 Mac 2027 untuk menaik taraf sistem bagi kaedah baki berkurangan dan harga dalam EIR. Menurut KPDN (September 2026), 14 daripada 20 bank sudah menawarkan kaedah baki berkurangan, dan baki enam bank lagi komited untuk beralih sebelum 31 Disember 2026.</p><p>Maksudnya untuk anda: jika anda membeli kereta sebelum 31 Mac 2027, tanya terus kepada bank atau salesman sama ada sebut harga itu menggunakan kaedah baki berkurangan dengan EIR, atau masih kaedah lama.</p></section><section><h2>Perjanjian Digital dan Tandatangan Elektronik</h2><p>Akta yang dipinda membenarkan pengguna memilih untuk menandatangani secara elektronik atau digital, dan menerima perjanjian sewa beli serta dokumen berkaitan secara elektronik. Ini pilihan, bukan kewajipan. Ia boleh mempercepat proses kerana anda tidak semestinya perlu hadir ke bank untuk urusan dokumen.</p></section><section><h2>Had Kadar Faedah Maksimum Dalam EIR</h2><p>Menurut panduan BNM, bagi pembiayaan kadar tetap, had maksimum ialah EIR 17% setahun untuk tempoh sehingga lima tahun dan 16% untuk tempoh melebihi lima tahun. Bagi pembiayaan kadar boleh ubah, had kekal pada EIR 17% untuk semua tempoh. Ini had atas, bukan kadar biasa yang ditawarkan.</p></section><section><h2>Apa Perlu Disemak Dalam Sebut Harga Loan Kereta</h2><div><ul><li>Kadar ditulis sebagai EIR atau flat? Jangan bandingkan satu flat dengan satu EIR.</li><li>Kadar tetap atau kadar boleh ubah? Kadar boleh ubah boleh berubah sepanjang tempoh pinjaman.</li><li>Jumlah pinjaman, tempoh (bulan) dan ansuran bulanan yang tepat.</li><li>Jumlah faedah sepanjang tempoh dan jumlah keseluruhan yang akan dibayar.</li><li>Jadual bayaran: berapa pokok dan berapa faedah setiap bulan.</li><li>Syarat penyelesaian awal, termasuk sebarang caj atau notis.</li><li>Anda mahu tandatangan secara fizikal atau elektronik.</li></ul></div><p>Jika anda membeli kereta terpakai daripada dealer, pastikan juga harga jualan, deposit dan jumlah pinjaman dalam perjanjian jualan sama dengan apa yang dihantar ke bank. Panduan kami tentang <a href=\"https://drevo.my/articles/cara-buat-sales-agreement-kereta-terpakai\">perjanjian jualan kereta terpakai</a> menerangkan apa yang patut ada di dalamnya.</p></section><section><h2>Kira Ansuran Kereta 2026 Dengan Kaedah Baru</h2><p><a href=\"https://drevo.my/calculator\">Kalkulator pinjaman kereta Drevo</a> mengira ansuran bulanan dan jumlah faedah menggunakan EIR atas baki berkurangan, iaitu kaedah di bawah akta yang dipinda. Masukkan harga kereta, deposit, tempoh dan kadar EIR yang bank beri. Jika bank masih memberi anda angka flat, tukar dahulu ke EIR atau minta bank nyatakan EIR-nya, kerana memasukkan angka flat terus ke dalam kalkulator EIR akan memberi ansuran yang terlalu rendah.</p><p>Hasilnya anggaran sahaja. Kelulusan, kadar dan ansuran sebenar hanya datang daripada bank atau penyedia pembiayaan. Bila anda sudah tahu bajet bulanan, anda boleh <a href=\"https://drevo.my/showroom\">lihat kereta di showroom Drevo</a> dalam julat harga itu.</p></section><section><h2>Soalan Lazim (FAQ)</h2><div><div><p>Bila Akta Sewa Beli (Pindaan) 2026 berkuat kuasa?</p><p>Akta ini diwartakan pada 30 Januari 2026 dan berkuat kuasa pada 1 Jun 2026. Penyedia sewa beli diberi tempoh peralihan sehingga 31 Mac 2027 untuk menaik taraf sistem mereka kepada kaedah baki berkurangan dan harga dalam EIR.</p></div><div><p>Adakah loan kereta lama saya bertukar kepada EIR secara automatik?</p><p>Tidak. Perjanjian sewa beli sedia ada tidak ditukar secara automatik. Jika anda terus membayar sehingga tamat tempoh, anda tidak perlu buat apa-apa. Jika anda mahu selesaikan awal perjanjian kadar tetap lama yang guna Rule of 78, bank menawarkan diskaun muhibah (goodwill discount) mulai 1 Jun 2026.</p></div><div><p>Apa beza kadar rata (flat rate) dan EIR?</p><p>Kadar rata mengira faedah atas jumlah pinjaman asal untuk sepanjang tempoh, walaupun hutang anda makin berkurang. EIR (kadar faedah efektif) atas baki berkurangan mengira faedah hanya atas baki pokok yang masih tertunggak. Sebab itu angka kadar rata kelihatan lebih rendah daripada kos sebenar.</p></div><div><p>3.5% flat sama dengan berapa EIR?</p><p>Sebagai ilustrasi, bagi pinjaman 7 tahun, ansuran pada kadar rata 3.5% sama dengan ansuran pada EIR sekitar 6.44% setahun. Angka tepat bergantung kepada tempoh pinjaman. Jadi jangan bandingkan angka flat dengan angka EIR secara terus.</p></div><div><p>Bagaimana kira ansuran kereta 2026?</p><p>Gunakan formula baki berkurangan dengan EIR. Kalkulator pinjaman Drevo di /calculator mengira ansuran bulanan dan jumlah faedah berdasarkan EIR atas baki berkurangan. Ia anggaran sahaja; kadar sebenar datang daripada bank anda.</p></div></div></section><section><h2>Baca Seterusnya</h2><div><a href=\"https://drevo.my/articles/cara-buat-sales-agreement-kereta-terpakai\"><p>Beli Kereta</p><p>Cara Buat Sales Agreement Kereta Terpakai</p><p>Baca panduan →</p></a><a href=\"https://drevo.my/articles/beza-kereta-recon-dan-terpakai\"><p>Beli Kereta</p><p>Beza Kereta Recon dan Kereta Terpakai</p><p>Baca panduan →</p></a></div></section><div><p>Kira Ansuran Anda Dalam EIR</p><p>Kalkulator Drevo menggunakan kaedah baki berkurangan. Anggaran sahaja; kadar sebenar daripada bank anda.</p><a href=\"https://drevo.my/calculator\">Buka Kalkulator</a></div></div>"
   },
+  "cara-kira-ansuran-kereta-dan-dsr": {
+    "slug": "cara-kira-ansuran-kereta-dan-dsr",
+    "title": "Cara Kira Ansuran Kereta & DSR Sebelum Mohon Loan (2026)",
+    "description": "Kira ansuran bulanan atas baki berkurangan (EIR), kira DSR anda, dan tengok contoh ansuran RM30,000 untuk 5, 7 dan 9 tahun sebelum mohon pinjaman kereta.",
+    "datePublished": "2026-12-26",
+    "dateModified": "2026-12-26",
+    "faqs": [
+      {
+        "q": "Apa itu DSR?",
+        "a": "DSR atau nisbah khidmat hutang ialah peratus pendapatan bersih bulanan yang digunakan untuk membayar hutang, termasuk pinjaman baharu yang dimohon."
+      },
+      {
+        "q": "Berapa DSR maksimum untuk loan kereta?",
+        "a": "Tiada satu had untuk semua bank. Ramai bank lebih selesa di bawah 60%, dan ada yang terima lebih tinggi bergantung kepada penilaian mereka."
+      },
+      {
+        "q": "Berapa ansuran untuk loan RM30,000?",
+        "a": "Sebagai contoh pada 6% EIR: kira-kira RM580 sebulan untuk 5 tahun, RM438 untuk 7 tahun, dan RM360 untuk 9 tahun."
+      }
+    ],
+    "jsonLd": {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Cara Kira Ansuran Kereta & DSR Sebelum Mohon Loan (2026)",
+          "description": "Kira ansuran bulanan atas baki berkurangan (EIR), kira DSR anda, dan tengok contoh ansuran RM30,000 untuk 5, 7 dan 9 tahun sebelum mohon pinjaman kereta.",
+          "datePublished": "2026-12-26",
+          "dateModified": "2026-12-26",
+          "author": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia"
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia",
+            "url": "https://drevo.my"
+          },
+          "url": "https://drevo.my/articles/cara-kira-ansuran-kereta-dan-dsr",
+          "inLanguage": "ms"
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Apa itu DSR?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "DSR atau nisbah khidmat hutang ialah peratus pendapatan bersih bulanan yang digunakan untuk membayar hutang, termasuk pinjaman baharu yang dimohon."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Berapa DSR maksimum untuk loan kereta?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tiada satu had untuk semua bank. Ramai bank lebih selesa di bawah 60%, dan ada yang terima lebih tinggi bergantung kepada penilaian mereka."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Berapa ansuran untuk loan RM30,000?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sebagai contoh pada 6% EIR: kira-kira RM580 sebulan untuk 5 tahun, RM438 untuk 7 tahun, dan RM360 untuk 9 tahun."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "html": "<h1>Ansuran &amp; DSR anda</h1><p>Kira ansuran bulanan atas baki berkurangan (EIR), kira DSR anda, dan tengok contoh ansuran RM30,000 untuk 5, 7 dan 9 tahun sebelum mohon pinjaman kereta.</p><ul><li><strong>DSR</strong> ialah jumlah semua bayaran hutang bulanan dibahagi pendapatan bersih, darab 100.</li><li><strong>Ansuran</strong> untuk perjanjian baharu dikira atas baki berkurangan dengan kadar EIR. Bank diberi masa hingga 31 Mac 2027 untuk tukar sistem.</li><li><strong>Tempoh panjang</strong> menurunkan ansuran tetapi menambah jumlah faedah.</li></ul><ul><li>RM438 sebulan: RM30,000, 7 tahun, contoh 6% EIR</li></ul><section><h2>Cara Kira DSR</h2><p><strong>DSR = (jumlah bayaran hutang sebulan ÷ pendapatan bersih sebulan) × 100.</strong> Pendapatan bersih ialah gaji selepas potongan seperti KWSP, PERKESO dan cukai. Masukkan PTPTN, kad kredit, pinjaman peribadi, rumah dan ansuran kereta baharu yang anda mahu.</p><table><thead><tr><th>Contoh</th><th>Orang A</th><th>Orang B</th></tr></thead><tbody><tr><td>Pendapatan bersih</td><td>RM3,000</td><td>RM2,200</td></tr><tr><td>Hutang sedia ada</td><td>RM500</td><td>RM700</td></tr><tr><td>Ansuran kereta baharu</td><td>RM438</td><td>RM438</td></tr><tr><td>DSR</td><td>31%</td><td>52%</td></tr></tbody></table></section><section><h2>Berapa DSR Yang Selamat?</h2><p>Setiap bank ada had sendiri. Sebagai panduan umum daripada CIMB:</p><ul><li>Bawah 40%: sangat selesa</li><li>40% hingga 60%: biasanya masih boleh</li><li>60% hingga 70%: bank mungkin minta bukti pendapatan tambahan</li><li>Atas 70%: peluang lulus rendah</li></ul><p>Lulus di bank tidak bermakna selesa di poket. Tambah minyak, insurans, cukai jalan, servis dan parkir sebelum anda putuskan.</p></section><section><h2>Contoh Ansuran RM30,000</h2><p>Jadual ini guna kadar <strong>6% EIR sebagai contoh sahaja</strong>. Kadar anda bergantung kepada bank, umur kereta dan rekod kredit.</p><table><thead><tr><th>Tempoh</th><th>Ansuran sebulan</th><th>Jumlah faedah</th></tr></thead><tbody><tr><td>5 tahun</td><td>RM580</td><td>RM4,799</td></tr><tr><td>7 tahun</td><td>RM438</td><td>RM6,814</td></tr><tr><td>9 tahun</td><td>RM360</td><td>RM8,899</td></tr></tbody></table><p>Untuk angka anda sendiri, guna <a href=\"https://drevo.my/calculator\">kalkulator pinjaman Drevo</a>.</p></section><section><h2>Sebelum Anda Mohon</h2><div><h3>Tingkatkan peluang lulus</h3><ol><li>Semak rekod CCRIS dan CTOS anda</li><li>Sediakan slip gaji dan penyata bank terkini</li><li>Kurangkan baki kad kredit jika boleh</li><li>Sediakan duit muka lebih daripada minimum jika nilaian rendah</li><li>Jangan mohon di banyak tempat serentak tanpa sebab</li></ol></div></section><section><h2>Soalan Lazim (FAQ)</h2><div><div><h3>Apa itu DSR?</h3><p>DSR atau nisbah khidmat hutang ialah peratus pendapatan bersih bulanan yang digunakan untuk membayar hutang, termasuk pinjaman baharu yang dimohon.</p></div><div><h3>Berapa DSR maksimum untuk loan kereta?</h3><p>Tiada satu had untuk semua bank. Ramai bank lebih selesa di bawah 60%, dan ada yang terima lebih tinggi bergantung kepada penilaian mereka.</p></div><div><h3>Berapa ansuran untuk loan RM30,000?</h3><p>Sebagai contoh pada 6% EIR: kira-kira RM580 sebulan untuk 5 tahun, RM438 untuk 7 tahun, dan RM360 untuk 9 tahun.</p></div></div></section><section><h2>Baca Seterusnya</h2><div><a href=\"https://drevo.my/articles/akta-sewa-beli-2026-eir-pinjaman-kereta\"><p>Kewangan</p><p>Akta Sewa Beli 2026: Apa Berubah</p></a><a href=\"https://drevo.my/articles/harga-axia-myvi-saga-bezza-terpakai\"><p>Panduan Beli</p><p>Harga Axia, Myvi, Saga &amp; Bezza Terpakai</p></a><a href=\"https://drevo.my/articles/risiko-beli-kereta-bawah-rm30000\"><p>Panduan Beli</p><p>Risiko Beli Kereta Bawah RM30,000</p></a></div></section><div><p>Sudah tahu bajet anda?</p><p>Namakan kereta dan bajet di Find Me. Penjual yang ada kereta itu akan menjawab.</p><div><a href=\"https://drevo.my/find-me\">Namakan kereta anda</a><a href=\"https://drevo.my/showroom?condition=used\">Lihat kereta terpakai</a></div></div>"
+  },
   "apa-itu-dms-dealer-kereta": {
     "slug": "apa-itu-dms-dealer-kereta",
     "title": "Apa Itu Dealer Management System (DMS) Dan Kenapa Dealer Kereta Perlu Guna",
@@ -273,6 +347,166 @@ export const ARTICLE_PAGES = {
     },
     "html": "<nav><a href=\"https://drevo.my/\">Laman Utama</a><a href=\"https://drevo.my/articles\">Panduan</a><span>App Terbaik Dealer</span></nav><header><div><span>Urus Dealer</span></div><h1>App Terbaik Untuk Dealer<br><span>Kereta Terpakai 2026</span></h1><p>Senarai app terbaik dan software dealer kereta Malaysia untuk dealer kereta terpakai 2026. Bandingkan ciri, harga dan kelebihan setiap pilihan — termasuk used car dealer software Malaysia yang dibina khas tempatan.</p><div><span>22 Jun 2026</span><span>8 minit bacaan</span><span>ShiftOS by Drevo</span></div><p>Artikel ini ditulis oleh AI.</p></header><div><section><p><strong>App terbaik untuk dealer kereta terpakai di Malaysia ialah sistem yang dibina khas untuk operasi dealer tempatan</strong> — bukan sekadar platform iklan. Pilihan terbaik 2026 ialah ShiftOS, sebuah used car dealer software Malaysia yang menggabungkan urus stok, lead CRM, komisen salesman, dokumen dan analitik dalam satu app untuk dealer kereta terpakai.</p><p>Di bawah, kami bandingkan jenis-jenis pilihan secara adil supaya anda boleh pilih yang sesuai dengan saiz dan keperluan perniagaan anda.</p></section><section><h2>Perbandingan Pilihan Untuk Dealer</h2><div><table><thead><tr><th>Pilihan</th><th>Sesuai untuk</th><th>Had</th></tr></thead><tbody><tr><td>ShiftOS</td><td>Urus stok, lead, jualan, komisen &amp; analitik</td><td>Fokus pasaran Malaysia</td></tr><tr><td>Mudah / Carlist</td><td>Iklan &amp; cari pembeli</td><td>Fokus pada iklan di platform sendiri</td></tr><tr><td>Excel / Sheets</td><td>Dealer sangat kecil (&lt;5 unit)</td><td>Manual, mudah silap, tiada automasi</td></tr><tr><td>DMS antarabangsa</td><td>Francais besar</td><td>Harga dalam USD; tak ikut konteks tempatan</td></tr></tbody></table></div><p>Nota: Mudah dan Carlist adalah platform iklan yang bagus dan boleh digunakan serentak dengan ShiftOS — bukan pesaing langsung.</p></section><section><h2>Ciri Yang Patut Ada Dalam App Dealer</h2><div><div><span>Urus stok kereta dengan kos &amp; untung setiap unit</span></div><div><span>CRM lead untuk urus enquiry dari pelbagai sumber</span></div><div><span>Rekod komisen salesman secara automatik</span></div><div><span>Penyediaan dokumen &amp; sales agreement</span></div><div><span>Analitik keuntungan &amp; prestasi bulanan</span></div><div><span>Akses mudah alih (telefon) untuk salesman</span></div></div></section><section><h2>Kenapa ShiftOS Sesuai Untuk Dealer Malaysia</h2><p>ShiftOS dibina khas untuk aliran kerja kereta terpakai Malaysia — Puspakom B5/B7, pindah milik JPJ, pembiayaan HP, dan F&amp;I add-on. Ia menyatukan semua yang dealer perlukan tanpa kerumitan sistem antarabangsa.</p><p>Untuk salesman individu pula, ShiftOS menyediakan Salesman Lite percuma untuk urus listing dan lead sendiri; penjejakan komisen ada dalam Salesman Premium (RM35/bulan) — pilihan ringan sebelum naik taraf ke pelan dealer penuh.</p></section><section><h2>Soalan Lazim (FAQ)</h2><div><div><p>Apa app terbaik untuk dealer kereta terpakai di Malaysia?</p><p>Untuk dealer kereta terpakai Malaysia, ShiftOS adalah antara pilihan terbaik kerana ia dibina khas untuk pasaran tempatan — merangkumi urus stok, lead CRM, komisen salesman, dokumen dan analitik keuntungan dalam satu app. Platform iklan seperti Mudah dan Carlist kuat untuk pemasaran dan mendapatkan pembeli.</p></div><div><p>Adakah Mudah atau Carlist boleh urus stok dan jualan saya?</p><p>Mudah dan Carlist terutamanya platform iklan. Carlist ada app dealer (iCarSuite) untuk urus listing dan lead di Carlist; semak sama ada ia meliputi kos unit, recon, komisen dan handover yang anda perlukan. Ramai dealer guna platform iklan untuk cari pembeli, dan sistem dealer seperti ShiftOS untuk urus operasi.</p></div><div><p>Ada tak software dealer kereta murah untuk dealer kecil?</p><p>Ada. ShiftOS bermula RM299/bulan untuk Dealer Starter, dan ada pelan percuma untuk salesman individu. Sistem DMS antarabangsa biasanya dibina untuk pasaran luar negara dan dihargai dalam dolar AS, dan tidak meliputi aliran kerja tempatan seperti Puspakom dan pindah milik JPJ.</p></div><div><p>Perlu ke guna app khas, atau cukup dengan Excel?</p><p>Excel boleh berfungsi untuk segelintir kereta, tetapi gagal apabila stok bertambah, ada ramai salesman, atau anda perlu jejak komisen dan keuntungan tepat. App khas mengautomasikan kiraan dan mengurangkan kesilapan — menjimatkan masa dan melindungi margin anda.</p></div></div></section><section><h2>Baca Seterusnya</h2><div><a href=\"https://drevo.my/articles/cara-urus-stok-kereta-terpakai-sistem-digital\"><p>Urus Dealer</p><p>Cara Urus Stok Kereta Terpakai Dengan Sistem Digital</p><p>Baca panduan →</p></a><a href=\"https://drevo.my/articles/cara-kira-komisen-salesman-kereta\"><p>Urus Dealer</p><p>Komisen Jual Kereta: Berapa &amp; Cara Kira</p><p>Baca panduan →</p></a></div></section><div><p>Cuba App Dealer Terbaik Untuk Malaysia</p><p>ShiftOS — software dealer kereta Malaysia yang lengkap. Cuba percuma 14 hari, atau mula dengan Salesman Lite percuma.</p><a href=\"https://drevo.my/shiftos\">Lihat ShiftOS</a></div></div>"
   },
+  "cara-baca-auction-sheet-jepun": {
+    "slug": "cara-baca-auction-sheet-jepun",
+    "title": "Cara Baca Auction Sheet Jepun: Gred, Kod Kerosakan & Contoh (2026)",
+    "description": "Maksud gred 4.5, 4, 3.5, R dan RA, gred dalaman A hingga E, serta kod A1, U2, W1 dan XX pada auction sheet kereta recon, dengan contoh bacaan.",
+    "datePublished": "2026-12-26",
+    "dateModified": "2026-12-26",
+    "faqs": [
+      {
+        "q": "Apakah gred auction sheet yang baik?",
+        "a": "Ramai pembeli menyasarkan gred 4 ke atas. Gred 4.5 dan 5 lebih selamat. Gred 3.5 ke bawah perlu diperiksa dengan teliti dan dikira kos baikinya."
+      },
+      {
+        "q": "Apa maksud gred R pada kereta recon?",
+        "a": "R bermaksud kereta itu pernah dibaiki pada struktur badan akibat kemalangan atau bencana. Sesetengah rumah lelong guna RA untuk pembaikan yang lebih ringan. Minta butiran sebelum membuat keputusan."
+      },
+      {
+        "q": "Apa maksud XX pada peta kerosakan?",
+        "a": "XX bermaksud panel itu sudah ditukar. X bermaksud panel itu perlu ditukar."
+      },
+      {
+        "q": "Boleh percaya auction sheet sepenuhnya?",
+        "a": "Tidak. Ia rekod keadaan semasa lelong di Jepun. Pastikan nombor casis sepadan dan periksa kereta sendiri."
+      }
+    ],
+    "jsonLd": {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Cara Baca Auction Sheet Jepun: Gred, Kod Kerosakan & Contoh (2026)",
+          "description": "Maksud gred 4.5, 4, 3.5, R dan RA, gred dalaman A hingga E, serta kod A1, U2, W1 dan XX pada auction sheet kereta recon, dengan contoh bacaan.",
+          "datePublished": "2026-12-26",
+          "dateModified": "2026-12-26",
+          "author": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia"
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia",
+            "url": "https://drevo.my"
+          },
+          "url": "https://drevo.my/articles/cara-baca-auction-sheet-jepun",
+          "inLanguage": "ms"
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Apakah gred auction sheet yang baik?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Ramai pembeli menyasarkan gred 4 ke atas. Gred 4.5 dan 5 lebih selamat. Gred 3.5 ke bawah perlu diperiksa dengan teliti dan dikira kos baikinya."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Apa maksud gred R pada kereta recon?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "R bermaksud kereta itu pernah dibaiki pada struktur badan akibat kemalangan atau bencana. Sesetengah rumah lelong guna RA untuk pembaikan yang lebih ringan. Minta butiran sebelum membuat keputusan."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Apa maksud XX pada peta kerosakan?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "XX bermaksud panel itu sudah ditukar. X bermaksud panel itu perlu ditukar."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Boleh percaya auction sheet sepenuhnya?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tidak. Ia rekod keadaan semasa lelong di Jepun. Pastikan nombor casis sepadan dan periksa kereta sendiri."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "html": "<h1>Cara baca auction sheet Jepun</h1><p>Maksud gred 4.5, 4, 3.5, R dan RA, gred dalaman A hingga E, serta kod A1, U2, W1 dan XX pada auction sheet kereta recon, dengan contoh bacaan.</p><ul><li><strong>Gred keseluruhan</strong> memberi gambaran cepat. Ramai pembeli menyasarkan gred 4 ke atas.</li><li><strong>Peta kerosakan</strong> guna huruf untuk jenis kerosakan dan nombor untuk saiz. Semakin besar nombor, semakin teruk.</li><li><strong>Setiap rumah lelong</strong> ada cara gred sendiri. Gred 4 dari satu lelong tidak semestinya sama dengan yang lain.</li></ul><ul><li>R / RA tanda pernah dibaiki akibat kerosakan struktur</li></ul><section><h2>Maksud Gred Keseluruhan</h2><p>Jadual ini ringkasan peraturan gred USS, antara rumah lelong terbesar di Jepun. Had jarak dan umur boleh berbeza di rumah lelong lain.</p><table><thead><tr><th>Gred</th><th>Maksud ringkas</th><th>Nota untuk pembeli</th></tr></thead><tbody><tr><td>S</td><td>Hampir baharu: bawah 10,000 km, dalaman A, dalam 12 bulan daftar</td><td>Jarang, harga tinggi</td></tr><tr><td>6</td><td>Bawah 30,000 km, dalaman A, hampir tiada cacat</td><td>Sangat baik</td></tr><tr><td>5</td><td>Bawah 50,000 km, dalaman A, calar atau kemek halus sahaja</td><td>Sangat baik</td></tr><tr><td>4.5</td><td>Bawah 100,000 km, dalaman B ke atas, pembaikan kecil</td><td>Pilihan selamat</td></tr><tr><td>4</td><td>Bawah 150,000 km, dalaman C ke atas, ada beberapa cacat jelas</td><td>Semak peta kerosakan</td></tr><tr><td>3.5</td><td>Dalaman D ke atas, beberapa bahagian perlu kerja badan</td><td>Berhati-hati, kira kos baiki</td></tr><tr><td>3 / 2 / 1</td><td>Banyak pembaikan, karat teruk, atau kesan banjir (gred 1)</td><td>Elakkan kecuali anda faham risikonya</td></tr><tr><td>R / RA</td><td>Sejarah pembaikan struktur akibat kemalangan atau bencana</td><td>Minta butiran bahagian yang dibaiki</td></tr></tbody></table></section><section><h2>Gred Dalaman A Hingga E</h2><ul><li><strong>A:</strong> hampir tidak perlu dibaiki, hanya cacat halus.</li><li><strong>B:</strong> sedikit kerja, contohnya calar kecil atau kotoran yang mudah dibuang.</li><li><strong>C:</strong> ada kesan hangus, calar, koyak atau lubang skru yang nampak.</li><li><strong>D:</strong> perlu kerja besar, seperti banyak koyak atau dashboard herot.</li><li><strong>E:</strong> rosak teruk di merata tempat, atau bau kuat dalam kabin.</li></ul></section><section><h2>Kod Pada Peta Kerosakan</h2><table><thead><tr><th>Kod</th><th>Maksud</th><th>Contoh saiz</th></tr></thead><tbody><tr><td>A1 A2 A3</td><td>Calar</td><td>A1 lebih kurang 10 cm, A3 paling panjang</td></tr><tr><td>U1 U2 U3</td><td>Kemek</td><td>U1 sebesar bola golf, U3 jauh lebih besar</td></tr><tr><td>B1 B2 B3</td><td>Kemek bersama calar</td><td>Ikut saiz seperti U</td></tr><tr><td>W1 W2 W3</td><td>Cat beralun kesan pembaikan</td><td>W1 halus, W3 jelas dan perlu dibuat semula</td></tr><tr><td>S1 S2 S3</td><td>Karat</td><td>Nombor tinggi bermaksud kawasan lebih luas</td></tr><tr><td>X</td><td>Panel perlu ditukar</td><td>Kira kos penukaran</td></tr><tr><td>XX</td><td>Panel sudah ditukar</td><td>Tanya sebabnya</td></tr></tbody></table><p>Tanda W atau XX pada tiang A, tiang B atau bumbung wajar disiasat, kerana bahagian itu sebahagian daripada struktur kereta.</p></section><section><h2>Contoh Bacaan (Contoh Rekaan)</h2><p>Katakan satu sheet menunjukkan <strong>gred 4, dalaman B</strong>, dengan A1 pada pintu depan kanan, U2 pada fender belakang kiri dan W1 pada bumper depan. Ini contoh rekaan, bukan kereta sebenar.</p><ul><li>A1: calar pendek pada pintu. Biasanya boleh digilap atau disembur setempat.</li><li>U2: kemek sederhana pada fender. Minta gambar dekat dan sebut harga baiki.</li><li>W1: bumper pernah dicat semula dengan kemas. Tidak semestinya kemalangan.</li></ul></section><section><h2>Semak Sheet Itu Sendiri</h2><div><h3>Sebelum anda bayar</h3><ol><li>Nombor casis pada sheet sama dengan kereta di depan anda</li><li>Anda dapat salinan sheet asal, bukan ringkasan yang ditaip semula</li><li>Jarak pada sheet tidak lebih tinggi daripada jarak pada meter sekarang</li><li>Komen pemeriksa dalam bahasa Jepun sudah diterjemah</li><li>Kereta diperiksa sendiri atau oleh mekanik bebas, kerana keadaan boleh berubah selepas lelong</li></ol></div></section><section><h2>Soalan Lazim (FAQ)</h2><div><div><h3>Apakah gred auction sheet yang baik?</h3><p>Ramai pembeli menyasarkan gred 4 ke atas. Gred 4.5 dan 5 lebih selamat. Gred 3.5 ke bawah perlu diperiksa dengan teliti dan dikira kos baikinya.</p></div><div><h3>Apa maksud gred R pada kereta recon?</h3><p>R bermaksud kereta itu pernah dibaiki pada struktur badan akibat kemalangan atau bencana. Sesetengah rumah lelong guna RA untuk pembaikan yang lebih ringan. Minta butiran sebelum membuat keputusan.</p></div><div><h3>Apa maksud XX pada peta kerosakan?</h3><p>XX bermaksud panel itu sudah ditukar. X bermaksud panel itu perlu ditukar.</p></div><div><h3>Boleh percaya auction sheet sepenuhnya?</h3><p>Tidak. Ia rekod keadaan semasa lelong di Jepun. Pastikan nombor casis sepadan dan periksa kereta sendiri.</p></div></div></section><section><h2>Baca Seterusnya</h2><div><a href=\"https://drevo.my/articles/beza-kereta-recon-dan-terpakai\"><p>Panduan Beli</p><p>Beza Kereta Recon &amp; Terpakai: Mana Lebih Berbaloi?</p></a><a href=\"https://drevo.my/articles/bila-patut-beli-recon-atau-terpakai\"><p>Panduan Beli</p><p>Bila Patut Beli Recon, Bila Patut Beli Terpakai</p></a><a href=\"https://drevo.my/articles/checklist-puspakom-b2-pembeli\"><p>Panduan Beli</p><p>Checklist Puspakom B2 Untuk Pembeli</p></a></div></section><div><p>Cari unit recon dengan sheet yang anda faham</p><p>Minta auction sheet daripada penjual sebelum bayar deposit.</p><div><a href=\"https://drevo.my/showroom?condition=recon\">Lihat kereta recon</a><a href=\"https://drevo.my/find-me\">Atau namakan kereta yang anda cari</a></div></div>"
+  },
+  "cari-kereta-tanpa-tengok-listing": {
+    "slug": "cari-kereta-tanpa-tengok-listing",
+    "title": "Nak Cari Kereta Tapi Malas Tengok Listing? Cara Lain Selain Scroll",
+    "description": "Penat scroll iklan kereta? Namakan model dan bajet anda sekali, dan biar penjual yang ada kereta itu menjawab. Bila cara ini sesuai, dan bila tidak.",
+    "datePublished": "2026-12-26",
+    "dateModified": "2026-12-26",
+    "faqs": [
+      {
+        "q": "Ada cara cari kereta tanpa scroll listing?",
+        "a": "Ya. Di Drevo anda boleh namakan kereta yang dicari di Find Me, dan penjual yang ada kereta itu akan menjawab."
+      },
+      {
+        "q": "Adakah percuma?",
+        "a": "Ya, percuma untuk pembeli dan tiada kewajipan membeli."
+      },
+      {
+        "q": "Berapa lama permintaan dibuka?",
+        "a": "30 hari, dan anda boleh menutupnya lebih awal. Satu permintaan aktif pada satu masa."
+      }
+    ],
+    "jsonLd": {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Nak Cari Kereta Tapi Malas Tengok Listing? Cara Lain Selain Scroll",
+          "description": "Penat scroll iklan kereta? Namakan model dan bajet anda sekali, dan biar penjual yang ada kereta itu menjawab. Bila cara ini sesuai, dan bila tidak.",
+          "datePublished": "2026-12-26",
+          "dateModified": "2026-12-26",
+          "author": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia"
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia",
+            "url": "https://drevo.my"
+          },
+          "url": "https://drevo.my/articles/cari-kereta-tanpa-tengok-listing",
+          "inLanguage": "ms"
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Ada cara cari kereta tanpa scroll listing?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Ya. Di Drevo anda boleh namakan kereta yang dicari di Find Me, dan penjual yang ada kereta itu akan menjawab."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Adakah percuma?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Ya, percuma untuk pembeli dan tiada kewajipan membeli."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Berapa lama permintaan dibuka?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "30 hari, dan anda boleh menutupnya lebih awal. Satu permintaan aktif pada satu masa."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "html": "<h1>Malas scroll listing kereta?</h1><p>Penat scroll iklan kereta? Namakan model dan bajet anda sekali, dan biar penjual yang ada kereta itu menjawab. Bila cara ini sesuai, dan bila tidak.</p><ul><li><strong>Daripada scroll,</strong> anda namakan kereta yang anda mahu sekali sahaja.</li><li><strong>Penjual yang ada kereta itu</strong> menjawab, sehingga 5 penjual bagi setiap permintaan.</li><li><strong>Tidak dijamin:</strong> kalau tiada penjual yang ada unit itu, anda tidak akan dapat jawapan.</li></ul><ul></ul><section><h2>Kenapa Scroll Listing Memenatkan</h2><ul><li>Iklan yang sama muncul berkali-kali</li><li>Unit sudah terjual tetapi iklan masih ada</li><li>Perlu tanya satu per satu untuk tahu harga sebenar</li><li>Nombor telefon anda sampai ke ramai orang sebelum anda pun pilih kereta</li></ul></section><section><h2>Cara Request: Tiga Langkah</h2><ol><li><strong>Namakan kereta.</strong> Jenama, model dan bajet dalam beberapa soalan ringkas.</li><li><strong>Penjual menjawab.</strong> Penjual aktif di Drevo dimaklumkan. Hanya yang ada kereta itu akan menjawab.</li><li><strong>Anda pilih.</strong> Anda tentukan siapa yang boleh menghubungi anda.</li></ol></section><section><h2>Bila Cara Ini Sesuai, Bila Tidak</h2><table><thead><tr><th>Situasi anda</th><th>Request</th><th>Tengok listing</th></tr></thead><tbody><tr><td>Sudah tahu model dan bajet</td><td>Sesuai</td><td>Boleh</td></tr><tr><td>Masih tengok-tengok</td><td>Kurang sesuai</td><td>Lebih sesuai</td></tr><tr><td>Perlukan kereta hari ini juga</td><td>Mungkin lambat</td><td>Hubungi penjual terus</td></tr><tr><td>Tak mahu ramai orang dapat nombor anda</td><td>Sesuai</td><td>Kurang sesuai</td></tr></tbody></table></section><section><h2>Soalan Lazim (FAQ)</h2><div><div><h3>Ada cara cari kereta tanpa scroll listing?</h3><p>Ya. Di Drevo anda boleh namakan kereta yang dicari di Find Me, dan penjual yang ada kereta itu akan menjawab.</p></div><div><h3>Adakah percuma?</h3><p>Ya, percuma untuk pembeli dan tiada kewajipan membeli.</p></div><div><h3>Berapa lama permintaan dibuka?</h3><p>30 hari, dan anda boleh menutupnya lebih awal. Satu permintaan aktif pada satu masa.</p></div></div></section><section><h2>Baca Seterusnya</h2><div><a href=\"https://drevo.my/articles/cara-minta-salesman-cari-kereta\"><p>Panduan Beli</p><p>Cara Minta Salesman Cari Kereta Untuk Anda</p></a><a href=\"https://drevo.my/articles/request-kereta-terpakai-malaysia\"><p>Panduan Beli</p><p>Request Kereta Terpakai: Biar Salesman Hubungi Anda</p></a><a href=\"https://drevo.my/articles/harga-axia-myvi-saga-bezza-terpakai\"><p>Panduan Beli</p><p>Harga Axia, Myvi, Saga &amp; Bezza Terpakai</p></a></div></section><div><p>Cuba Find Me</p><p>Namakan kereta yang anda mahu. Penjual yang ada kereta itu akan menjawab. Percuma untuk pembeli, tiada kewajipan membeli.</p><div><a href=\"https://drevo.my/find-me\">Namakan kereta anda</a><a href=\"https://drevo.my/showroom?condition=used\">Atau tengok showroom</a></div></div>"
+  },
   "beli-kereta-ev-terpakai-apa-perlu-semak": {
     "slug": "beli-kereta-ev-terpakai-apa-perlu-semak",
     "title": "Beli Kereta EV Terpakai: Apa Perlu Semak Sebelum Bayar (2026)",
@@ -370,6 +604,68 @@ export const ARTICLE_PAGES = {
       ]
     },
     "html": "<nav><a href=\"https://drevo.my/\">Laman Utama</a><a href=\"https://drevo.my/articles\">Panduan</a><span>EV Terpakai</span></nav><header><div><span>Panduan Beli</span></div><h1>Beli Kereta EV Terpakai:<br><span>Apa Perlu Semak Sebelum Bayar</span></h1><p>Panduan beli EV terpakai di Malaysia: cara semak kesihatan bateri (State of Health), waranti bateri bila pindah milik, cukai jalan EV 2026, insurans, pengecas di rumah dan susut nilai.</p><div><span>3 Oktober 2026</span><span>8 minit bacaan</span><span>ShiftOS by Drevo</span></div><p>Artikel ini ditulis oleh AI.</p></header><div><section><p><strong>Perkara paling penting bila beli EV terpakai ialah bateri</strong>: berapa banyak kapasiti yang tinggal, dan sama ada waranti bateri masih berjalan untuk anda sebagai pemilik baharu. Enjin kereta petrol boleh didengar dan dirasa semasa pandu uji. Bateri EV tidak. Anda perlukan laporan dan dokumen.</p><p>Panduan ini menerangkan apa yang perlu disemak sebelum anda bayar deposit: kesihatan bateri, pindah milik waranti, cukai jalan EV 2026, insurans, pengecas di rumah, dan harga.</p></section><section><h2>Kenapa Lebih Banyak EV Terpakai di Pasaran Sekarang?</h2><p>Jualan EV baharu di Malaysia naik dengan cepat. Menurut data Persatuan Automotif Malaysia (MAA), 30,848 kereta elektrik bateri baharu dijual pada 2025, naik 109% berbanding 2024. Kereta yang dibeli pada 2023 hingga 2025 inilah yang mula ditukar ganti oleh pemilik pertama, jadi pilihan EV berumur satu hingga tiga tahun semakin banyak.</p><p>Satu lagi sebab: pengecualian duti import dan duti eksais untuk EV import penuh (CBU) tamat pada 31 Disember 2025, dan Kementerian Kewangan mengesahkan ia tidak dilanjutkan. Laporan industri mengaitkan lonjakan jualan pada hujung 2025 dengan pembeli yang mengejar insentif ini sebelum tamat. EV pasang siap tempatan (CKD) pula masih menikmati pengecualian sehingga 31 Disember 2027.</p></section><section><h2>Cara Semak Kesihatan Bateri EV Terpakai (State of Health)</h2><p><strong>State of Health (SoH)</strong> ialah baki kapasiti bateri berbanding semasa ia baharu, biasanya dalam peratus. Bateri dengan SoH lebih rendah menyimpan tenaga lebih sedikit, jadi jarak perjalanan sekali cas juga lebih pendek.</p><p>Angka SoH juga penting untuk waranti. Contohnya, waranti bateri Proton e.MAS 7 selama 8 tahun atau 160,000 km dilaporkan menawarkan penggantian satu-ke-satu jika SoH jatuh bawah 70% dalam tempoh waranti.</p><div><div><p>Minta laporan bateri dari pusat servis sah</p><p>Minta penjual bawa kereta ke pusat servis sah jenama untuk diagnostik bateri, atau minta salinan laporan terkini. Laporan dari bengkel yang tidak dikenali lebih sukar disahkan.</p></div><div><p>Semak rekod servis bercop</p><p>Waranti biasanya bersyarat pada servis berkala di pusat sah. Rekod yang tidak lengkap boleh menjejaskan tuntutan waranti anda nanti.</p></div><div><p>Tanya bagaimana kereta dicas</p><p>Tanya pemilik sama ada kereta kebanyakannya dicas di rumah atau di pengecas laju DC awam, dan untuk apa kereta digunakan (peribadi atau komersial).</p></div><div><p>Pandu uji dengan bateri penuh</p><p>Lihat anggaran jarak di skrin semasa bateri hampir penuh, dan bandingkan dengan spesifikasi asal model tersebut.</p></div></div></section><section><h2>Waranti Bateri EV Bila Pindah Milik: Masih Sah Atau Tidak?</h2><p>Jangan anggap waranti bateri ikut kereta secara automatik. Syaratnya berbeza mengikut jenama, dan ada yang memerlukan anda membuat sesuatu selepas pindah milik.</p><div><p>Proton e.MAS 7</p><p>Bateri dan unit motor elektrik e.MAS 7 dilindungi waranti 8 tahun atau 160,000 km. Buku waranti dan servis rasmi untuk pasaran Malaysia menyatakan baki tempoh waranti boleh dipindah kepada pemilik seterusnya dengan mengisi borang pertukaran alamat/pemilikan di belakang buku servis dan menghantarnya ke alamat yang tertera (edisi 2025). Unit 2026 mungkin berbeza; minta pengedar sahkan berdasarkan nombor casis. Waranti juga bersyarat pada servis berkala yang dicop oleh pengedar sah Proton e.MAS. Menurut laporan media, polisi waranti ini tidak terpakai untuk kenderaan yang digunakan secara komersial.</p></div><p>Untuk jenama lain seperti BYD, Tesla atau Volvo, kami tidak dapat mengesahkan syarat pindah milik waranti bateri daripada dokumen waranti rasmi untuk pasaran Malaysia, jadi kami tidak menyenaraikannya di sini. Jika anda mencari BYD terpakai atau mana-mana jenama lain, berikan nombor casis kepada pengedar rasmi dan minta mereka sahkan secara bertulis: tarikh mula waranti, baki tempoh dan jarak, dan apa yang perlu dibuat selepas pindah milik.</p></section><section><h2>Cukai Jalan EV 2026: Berapa Perlu Bayar?</h2><p>Pengecualian cukai jalan EV sudah tamat. Mulai 1 Januari 2026, kadar fi Lesen Kenderaan Motor (LKM) untuk kenderaan elektrik ditetapkan berdasarkan kuasa motor elektrik, seperti diumumkan oleh Menteri Pengangkutan Anthony Loke. Kadar dibahagi kepada blok kuasa; blok pertama meliputi motor 1 hingga 100,000 watt, dengan kadar minimum RM20 dan maksimum RM70 setahun. Kereta dengan motor lebih berkuasa jatuh dalam blok lebih tinggi dan membayar lebih.</p><p>Jadi sebelum beli, semak kuasa motor (kW) kereta dalam spesifikasi rasmi kereta, kemudian semak jumlah cukai jalan sebenar melalui MyJPJ. Ini lebih tepat daripada senarai di internet.</p></section><section><h2>Insurans Kereta Elektrik Terpakai</h2><p>Sejak pasaran insurans motor diliberalisasikan oleh Bank Negara Malaysia (harga premium komprehensif dan pihak ketiga, kebakaran dan kecurian bebas daripada tarif mulai 1 Julai 2017), premium tidak lagi tetap. Syarikat insurans boleh mengambil kira faktor seperti jenama dan model kereta, ciri keselamatan, pengalaman pemandu, lokasi dan rekod kesalahan trafik.</p><p>Beberapa syarikat insurans di Malaysia kini menawarkan tambahan khusus EV, contohnya perlindungan untuk pengecas dinding di rumah dan kabel pengecas mudah alih. Minta sebut harga daripada beberapa syarikat sebelum tandatangan perjanjian jual beli, kerana premium boleh berbeza mengikut model.</p></section><section><h2>Pengecas Di Rumah: Semak Sebelum Beli</h2><p>Jika anda mahu cas di rumah dengan wallbox, panduan pelanggan TNB menyatakan perkara berikut:</p><div><ul><li>Lantik pendawai atau kontraktor elektrik berdaftar dengan Suruhanjaya Tenaga untuk semak jumlah beban elektrik rumah termasuk pengecas.</li><li>Pengecas mesti disambung melalui litar khas sendiri dari papan agihan (DB).</li><li>Bekalan satu fasa sesuai untuk penggunaan sehingga 10 kW; melebihi itu, rumah perlu dinaik taraf ke tiga fasa melalui permohonan kepada TNB.</li><li>Kelulusan TNB tidak diperlukan untuk pasang pengecas itu sendiri, kecuali jika perlu naik taraf bekalan.</li></ul></div><p>Tanya juga penjual sama ada pengecas mudah alih atau kabel asal disertakan bersama kereta. Jika tiada, masukkan kosnya dalam bajet anda.</p></section><section><h2>Susut Nilai EV: Bagaimana Nak Tahu Harga Berpatutan</h2><p>Harga EV terpakai bergerak mengikut harga EV baharu. Bila model baharu atau versi yang dikemas kini dilancarkan, atau harga kereta baharu turun, harga unit terpakai biasanya ikut terkesan. Jadi sebelum tawar-menawar:</p><div><ul><li>Jangan bandingkan dengan harga asal masa kereta itu baharu. Bandingkan dengan harga model sama yang dijual baharu hari ini.</li><li>Bandingkan beberapa iklan untuk model, tahun dan varian bateri yang sama.</li><li>Ambil kira baki waranti bateri. Kereta dengan waranti yang sah dan boleh dipindah lebih bernilai.</li><li>Jangan bayar deposit sebelum laporan bateri dan status waranti disahkan.</li></ul></div><p>Anda boleh lihat EV yang sedang dijual di <a href=\"https://drevo.my/showroom?fuel_type=Electric\">showroom Drevo</a> (pilih jenis bahan api Electric), dan kira anggaran bayaran bulanan dengan <a href=\"https://drevo.my/calculator\">kalkulator pinjaman kereta</a>. Ingat, Drevo ialah platform jual beli dan tidak memeriksa kesihatan bateri mana-mana kereta. Semakan bateri tetap tanggungjawab anda sebagai pembeli.</p></section><section><h2>Senarai Semak Ringkas Beli EV Terpakai</h2><div><div><span>Laporan State of Health bateri dari pusat servis sah</span></div><div><span>Rekod servis lengkap dan bercop</span></div><div><span>Pengesahan bertulis status dan pindah milik waranti bateri</span></div><div><span>Kuasa motor (kW) dan jumlah cukai jalan 2026</span></div><div><span>Sebut harga insurans, termasuk tambahan EV</span></div><div><span>Kemampuan bekalan elektrik rumah untuk pengecas</span></div></div><p>Sedang pertimbangkan EV import terpakai berbanding unit tempatan? Baca juga <a href=\"https://drevo.my/articles/beza-kereta-recon-dan-terpakai\">beza kereta recon dan terpakai</a>.</p></section><section><h2>Soalan Lazim (FAQ)</h2><div><div><p>Adakah waranti bateri EV boleh dipindah kepada pemilik kedua?</p><p>Bergantung pada jenama. Buku waranti rasmi Proton e.MAS untuk pasaran Malaysia menyatakan baki tempoh waranti boleh dipindah kepada pemilik seterusnya dengan mengisi borang di belakang buku servis dan menghantarnya ke alamat yang tertera (edisi 2025; unit 2026 mungkin berbeza). Untuk jenama lain, minta pengedar rasmi sahkan secara bertulis berdasarkan nombor casis kereta tersebut sebelum anda bayar.</p></div><div><p>Berapa cukai jalan kereta elektrik di Malaysia pada 2026?</p><p>Mulai 1 Januari 2026, fi lesen kenderaan motor (cukai jalan) untuk EV dikira berdasarkan kuasa motor elektrik dalam watt, bukan cc. Bagi blok pertama (1 hingga 100,000 watt), kadarnya antara RM20 hingga RM70 setahun. Kereta yang lebih berkuasa membayar lebih. Semak jumlah tepat untuk kereta yang anda mahu beli di MyJPJ atau kaunter JPJ.</p></div><div><p>Apa itu State of Health (SoH) bateri EV?</p><p>State of Health ialah ukuran baki kapasiti bateri berbanding semasa ia baharu, biasanya dalam peratus. Sebagai contoh, waranti bateri Proton e.MAS 7 dilaporkan menawarkan penggantian jika SoH jatuh bawah 70% dalam tempoh waranti. Minta laporan kesihatan bateri dari pusat servis sah jenama sebelum membeli.</p></div><div><p>Perlu ke pasang pengecas di rumah bila beli EV terpakai?</p><p>Tidak wajib, tetapi jika mahu pasang wallbox, panduan TNB menyatakan anda perlu melantik pendawai atau kontraktor elektrik berdaftar dengan Suruhanjaya Tenaga untuk semak jumlah beban elektrik rumah. Pengecas mesti guna litar khas sendiri dari papan agihan (DB). Jika jumlah beban melebihi 10 kW, bekalan perlu dinaik taraf kepada tiga fasa melalui permohonan kepada TNB.</p></div><div><p>Adakah Drevo memeriksa bateri kereta EV yang dijual?</p><p>Tidak. Drevo ialah platform jual beli; kami tidak memeriksa kesihatan bateri mana-mana kereta. Pembeli perlu minta laporan bateri sendiri dari penjual atau pusat servis sah jenama sebelum membuat bayaran.</p></div></div></section><section><h2>Baca Seterusnya</h2><div><a href=\"https://drevo.my/articles/beza-kereta-recon-dan-terpakai\"><p>Panduan Beli</p><p>Beza Kereta Recon &amp; Terpakai — Mana Lebih Berbaloi?</p><p>Baca panduan →</p></a></div></section><div><p>Cari EV Terpakai Di Drevo</p><p>Tapis showroom ikut jenis bahan api Electric, kemudian hubungi penjual terus. Minta laporan bateri sebelum anda bayar deposit.</p><a href=\"https://drevo.my/showroom?fuel_type=Electric\">Lihat EV di showroom</a></div></div>"
+  },
+  "facebook-group-vs-request-kereta": {
+    "slug": "facebook-group-vs-request-kereta",
+    "title": "Post Di Facebook Group vs Platform Request: Mana Lebih Baik Cari Kereta?",
+    "description": "Banding secara jujur: jangkauan, privasi, spam, risiko scam dan kualiti jawapan antara post di group Facebook dengan hantar permintaan kereta.",
+    "datePublished": "2026-12-26",
+    "dateModified": "2026-12-26",
+    "faqs": [
+      {
+        "q": "Lebih baik post di Facebook group atau guna platform request?",
+        "a": "Group Facebook memberi jangkauan lebih luas. Platform request seperti Drevo Find Me menjaga butiran anda dan hanya penjual yang ada kereta itu akan menjawab. Anda boleh guna kedua-duanya."
+      },
+      {
+        "q": "Bagaimana elak scam bila cari kereta di Facebook?",
+        "a": "Jangan bayar sebelum melihat kereta dan geran, semak nombor akaun di Semak Mule, dan hubungi 997 jika anda sudah terpindahkan wang kepada scammer."
+      }
+    ],
+    "jsonLd": {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Post Di Facebook Group vs Platform Request: Mana Lebih Baik Cari Kereta?",
+          "description": "Banding secara jujur: jangkauan, privasi, spam, risiko scam dan kualiti jawapan antara post di group Facebook dengan hantar permintaan kereta.",
+          "datePublished": "2026-12-26",
+          "dateModified": "2026-12-26",
+          "author": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia"
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia",
+            "url": "https://drevo.my"
+          },
+          "url": "https://drevo.my/articles/facebook-group-vs-request-kereta",
+          "inLanguage": "ms"
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Lebih baik post di Facebook group atau guna platform request?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Group Facebook memberi jangkauan lebih luas. Platform request seperti Drevo Find Me menjaga butiran anda dan hanya penjual yang ada kereta itu akan menjawab. Anda boleh guna kedua-duanya."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Bagaimana elak scam bila cari kereta di Facebook?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Jangan bayar sebelum melihat kereta dan geran, semak nombor akaun di Semak Mule, dan hubungi 997 jika anda sudah terpindahkan wang kepada scammer."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "html": "<h1>Facebook group atau request?</h1><p>Banding secara jujur: jangkauan, privasi, spam, risiko scam dan kualiti jawapan antara post di group Facebook dengan hantar permintaan kereta.</p><ul><li><strong>Group Facebook</strong> boleh capai lebih ramai orang dan mungkin dapat lebih banyak jawapan.</li><li><strong>Platform request</strong> menjaga butiran anda dan menghadkan siapa yang menjawab.</li><li><strong>Anda boleh guna dua-dua.</strong> Apa pun caranya, semak penjual sebelum bayar.</li></ul><ul></ul><section><h2>Perbandingan Terus</h2><table><thead><tr><th>Perkara</th><th>Group Facebook</th><th>Drevo Find Me</th></tr></thead><tbody><tr><td>Jangkauan</td><td>Luas, ikut saiz group</td><td>Penjual di Drevo sahaja, belum seramai group besar</td></tr><tr><td>Siapa boleh jawab</td><td>Sesiapa sahaja</td><td>Penjual berdaftar, sehingga 5</td></tr><tr><td>Butiran anda</td><td>Profil anda terbuka kepada ahli group</td><td>Disimpan sehingga anda balas penjual</td></tr><tr><td>Mesej tak berkaitan</td><td>Biasa berlaku</td><td>Kurang, kerana hanya penjual yang ada kereta itu menjawab</td></tr><tr><td>Kos</td><td>Percuma</td><td>Percuma untuk pembeli</td></tr></tbody></table></section><section><h2>Jika Anda Post Di Group</h2><div><h3>Sebelum dan selepas post</h3><ol><li>Jangan tulis nombor telefon dalam post</li><li>Semak umur dan sejarah profil yang menghubungi anda</li><li>Jangan bayar deposit melalui mesej sahaja</li><li>Semak nombor akaun di Semak Mule</li><li>Padam post selepas jumpa kereta</li></ol></div></section><section><h2>Mana Patut Anda Pilih?</h2><p>Kalau anda cari model yang jarang dan mahu jangkauan seluas mungkin, group Facebook yang khusus untuk model itu boleh membantu. Kalau anda mahu beberapa jawapan yang berkaitan tanpa berkongsi butiran dengan orang ramai, hantar permintaan.</p></section><section><h2>Soalan Lazim (FAQ)</h2><div><div><h3>Lebih baik post di Facebook group atau guna platform request?</h3><p>Group Facebook memberi jangkauan lebih luas. Platform request seperti Drevo Find Me menjaga butiran anda dan hanya penjual yang ada kereta itu akan menjawab. Anda boleh guna kedua-duanya.</p></div><div><h3>Bagaimana elak scam bila cari kereta di Facebook?</h3><p>Jangan bayar sebelum melihat kereta dan geran, semak nombor akaun di Semak Mule, dan hubungi 997 jika anda sudah terpindahkan wang kepada scammer.</p></div></div></section><section><h2>Baca Seterusnya</h2><div><a href=\"https://drevo.my/articles/request-kereta-terpakai-malaysia\"><p>Panduan Beli</p><p>Request Kereta Terpakai: Biar Salesman Hubungi Anda</p></a><a href=\"https://drevo.my/articles/risiko-beli-kereta-bawah-rm30000\"><p>Panduan Beli</p><p>Risiko Beli Kereta Bawah RM30,000</p></a><a href=\"https://drevo.my/articles/cari-kereta-tanpa-tengok-listing\"><p>Panduan Beli</p><p>Nak Cari Kereta Tapi Malas Tengok Listing</p></a></div></section><div><p>Cuba Find Me</p><p>Namakan kereta yang anda mahu. Penjual yang ada kereta itu akan menjawab. Percuma untuk pembeli, tiada kewajipan membeli.</p><div><a href=\"https://drevo.my/find-me\">Namakan kereta anda</a><a href=\"https://drevo.my/showroom?condition=used\">Atau tengok showroom</a></div></div>"
   },
   "car-loan-malaysia-flat-rate-vs-eir": {
     "slug": "car-loan-malaysia-flat-rate-vs-eir",
@@ -764,6 +1060,80 @@ export const ARTICLE_PAGES = {
     },
     "html": "<nav><a href=\"https://drevo.my/\">Laman Utama</a><a href=\"https://drevo.my/articles\">Panduan</a><span>Harga Harrier Recon</span></nav><header><div><span>Panduan Beli</span></div><h1>Harga Toyota Harrier Recon:<br><span>2.0 Petrol vs Hybrid Rasmi</span></h1><p>Berapa harga Harrier recon 2.0 sekarang, beza gred S, G dan Z, harga Harrier 2.5 Hybrid rasmi UMW Toyota, dan apa perlu disemak sebelum bayar deposit.</p><div><span>13 Oktober 2026</span><span>6 minit bacaan</span><span>ShiftOS by Drevo</span></div><p>Artikel ini ditulis oleh AI.</p></header><div><section><p><strong>Jawapan ringkas:</strong> pada 13 Oktober 2026, Harrier 2.0 G recon tahun 2025 di Drevo diminta antara <strong>RM182,000 dan RM185,000</strong>. Harrier rasmi UMW Toyota hari ini ialah 2.5 Hybrid pada <strong>RM289,000</strong> atas jalan semasa pelancaran. Jadi soalan sebenar bukan &quot;recon atau rasmi&quot;, tetapi &quot;petrol 2.0 recon atau hibrid 2.5 rasmi&quot;.</p><p>Harga di bawah ialah harga yang diminta oleh penjual pada tarikh itu, bukan harga pasaran rasmi dan bukan harga muktamad. Untuk senarai terkini, lihat <a href=\"https://drevo.my/used-cars/toyota/harrier\">semua Toyota Harrier dijual di Drevo</a>.</p></section><section><h2>Harga Harrier Recon (13 Oktober 2026)</h2><div><table><thead><tr><th>Tahun</th><th>Gred</th><th>Harga diminta</th><th>Jarak</th></tr></thead><tbody><tr><td>2025</td><td>2.0 G</td><td>RM182,000 – RM185,000</td><td>2,570 – 15,624 km</td></tr></tbody></table></div><p>Sumber: iklan aktif di Drevo pada 13 Oktober 2026, 9 kereta, semuanya recon. Jurang harga yang kecil (RM3,000) antara unit yang sama tahun dan gred bermakna jarak dan keadaan lebih penting daripada harga ketika memilih.</p></section><section><h2>Gred S, G dan Z: Apa Bezanya</h2><p>Toyota melancarkan Harrier generasi semasa (XU80) di Jepun pada 17 Jun 2020. Versi petrolnya menggunakan enjin 2.0 liter Dynamic Force M20A-FKS dengan Direct Shift-CVT, dalam tiga gred:</p><div><div><p>2.0 S</p><p>Gred asas.</p></div><div><p>2.0 G</p><p>Gred tengah, dengan pilihan Leather Package. Ini gred yang paling banyak diiklankan di Drevo sekarang.</p></div><div><p>2.0 Z</p><p>Gred tertinggi, juga dengan pilihan Leather Package.</p></div></div><p>Senarai kelengkapan setiap gred boleh berbeza mengikut tahun dan pilihan kilang, jadi minta senarai kelengkapan atau laporan lelong kereta itu sendiri. Jangan bayar lebih untuk gred yang hanya disebut dalam tajuk iklan.</p></section><section><h2>Recon 2.0 Petrol vs 2.5 Hybrid Rasmi</h2><p>Pada Mac 2026, UMW Toyota melancarkan <strong>Harrier 2.5 Hybrid pada RM289,000</strong> atas jalan, dan ia menggantikan versi petrol 2.0 liter sebagai satu-satunya Harrier rasmi. Harga ini mungkin telah berubah sejak pelancaran.</p><div><ul><li>Recon 2.0 G: harga diminta jauh lebih rendah, tetapi waranti datang dari dealer, bukan Toyota.</li><li>Hibrid rasmi: harga lebih tinggi, dengan waranti pengeluar dan servis di pengedar rasmi.</li><li>Harrier 2.0 petrol yang sudah didaftar di Malaysia (terpakai, bukan recon) boleh jadi unit rasmi UMW yang lama. Tanya penjual dan semak rekod servis.</li></ul></div></section><section><h2>Apa Perlu Semak Sebelum Bayar Deposit</h2><div><div><p>Laporan lelong asal</p><p>Minta salinan laporan lelong Jepun. Ia menunjukkan gred keadaan, jarak semasa dilelong dan tanda kerosakan. Bandingkan jarak dalam laporan dengan meter kereta.</p></div><div><p>Gred dan kelengkapan</p><p>Pastikan gred (S, G atau Z) dan Leather Package dalam laporan sepadan dengan iklan dan harga.</p></div><div><p>Buku waranti bertulis</p><p>Waranti recon datang dari dealer atau syarikat pihak ketiga, bukan UMW Toyota. Baca apa yang dilindungi, had tuntutan setiap kali, dan syarat servis.</p></div><div><p>Pemeriksaan bebas</p><p>Bawa kereta ke bengkel atau pemeriksa yang anda pilih sendiri sebelum bayar.</p></div><div><p>Sebut harga pinjaman</p><p>Mulai 1 Jun 2026, pinjaman sewa beli baharu dikira dengan EIR atas baki berkurangan. Minta sebut harga bertulis daripada bank dan semak bayaran bulanan sendiri.</p></div></div><p>Kira anggaran bayaran bulanan dengan <a href=\"https://drevo.my/calculator\">kalkulator pinjaman kereta</a>, dan baca <a href=\"https://drevo.my/articles/akta-sewa-beli-2026-eir-pinjaman-kereta\">apa yang berubah di bawah Akta Sewa Beli 2026</a>. Bank yang menentukan kelulusan dan kadar.</p></section><section><h2>Soalan Lazim (FAQ)</h2><div><div><p>Berapa harga Toyota Harrier recon di Malaysia?</p><p>Pada 13 Oktober 2026, sembilan Harrier 2.0 G recon tahun 2025 diiklankan di Drevo dengan harga diminta RM182,000 hingga RM185,000, jarak 2,570 hingga 15,624 km. Ini harga yang diminta oleh penjual, bukan harga muktamad. Harga terkini ada di halaman Toyota Harrier Drevo.</p></div><div><p>Apa beza Harrier gred S, G dan Z?</p><p>Untuk Harrier generasi semasa (XU80) yang dilancarkan di Jepun pada 17 Jun 2020, versi petrol 2.0 liter (enjin M20A-FKS dengan Direct Shift-CVT) ditawarkan dalam gred S, G dan Z, dengan pilihan Leather Package untuk G dan Z. S ialah gred asas dan Z yang tertinggi. Semak senarai kelengkapan sebenar kereta, bukan nama gred sahaja.</p></div><div><p>Berapa harga Harrier baharu dari UMW Toyota?</p><p>Pada Mac 2026, UMW Toyota melancarkan Harrier 2.5 Hybrid pada RM289,000 atas jalan, dan ia menggantikan versi petrol 2.0 liter sebagai satu-satunya Harrier rasmi. Harga ini mungkin telah berubah sejak itu.</p></div><div><p>Adakah Harrier recon ada waranti Toyota?</p><p>Harrier recon tidak datang dengan waranti pengeluar UMW Toyota. Waranti dalam iklan datang dari dealer atau syarikat pihak ketiga. Minta buku waranti dan baca apa yang dilindungi sebelum bayar.</p></div><div><p>Adakah Drevo memeriksa Harrier yang dijual?</p><p>Tidak. Drevo ialah platform jual beli dan tidak memeriksa mana-mana kereta. Minta laporan lelong asal, rekod servis dan buat pemeriksaan sendiri sebelum membayar deposit.</p></div></div></section><section><h2>Baca Seterusnya</h2><div><a href=\"https://drevo.my/articles/beza-kereta-recon-dan-terpakai\"><p>Panduan Beli</p><p>Beza Kereta Recon &amp; Terpakai — Mana Lebih Berbaloi?</p><p>Baca panduan →</p></a><a href=\"https://drevo.my/articles/harga-alphard-recon-malaysia\"><p>Panduan Beli</p><p>Harga Toyota Alphard Recon: 2.5 SC vs 2.5 Z</p><p>Baca panduan →</p></a></div></section><div><p>Toyota Harrier Dijual Di Drevo</p><p>Harga diminta ikut tahun, jarak dan lokasi, dikemas kini setiap kali penjual menukar iklan. Hubungi penjual terus.</p><a href=\"https://drevo.my/used-cars/toyota/harrier\">Lihat Harrier dijual</a></div></div>"
   },
+  "harga-axia-myvi-saga-bezza-terpakai": {
+    "slug": "harga-axia-myvi-saga-bezza-terpakai",
+    "title": "Harga Axia, Myvi, Saga & Bezza Terpakai Ikut Tahun (2026)",
+    "description": "Julat harga diminta Perodua Axia, Myvi, Bezza dan Proton Saga terpakai ikut tahun (sampel iklan 26 Disember 2026), serta harga baharu untuk banding.",
+    "datePublished": "2026-12-26",
+    "dateModified": "2026-12-26",
+    "faqs": [
+      {
+        "q": "Berapa harga Myvi terpakai sekarang?",
+        "a": "Dalam sampel iklan pada 26 Disember 2026, Myvi 2018 diminta RM34,700 hingga RM39,900, dan Myvi 2022 RM43,100 hingga RM49,500. Varian dan jarak mengubah harga."
+      },
+      {
+        "q": "Saga atau Axia lebih murah terpakai?",
+        "a": "Dalam sampel ini, Saga 2015 diminta RM12,900 hingga RM13,900, dan Saga 2020 RM25,300 hingga RM26,700. Axia 2020 diminta RM26,800 hingga RM30,200. Bandingkan unit sebenar, bukan model sahaja."
+      },
+      {
+        "q": "Kenapa harga iklan berbeza dengan nilaian bank?",
+        "a": "Iklan ialah harga yang diminta penjual. Bank menilai ikut rekod mereka sendiri, jadi anda mungkin perlu tambah duit muka."
+      }
+    ],
+    "jsonLd": {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Harga Axia, Myvi, Saga & Bezza Terpakai Ikut Tahun (2026)",
+          "description": "Julat harga diminta Perodua Axia, Myvi, Bezza dan Proton Saga terpakai ikut tahun (sampel iklan 26 Disember 2026), serta harga baharu untuk banding.",
+          "datePublished": "2026-12-26",
+          "dateModified": "2026-12-26",
+          "author": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia"
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia",
+            "url": "https://drevo.my"
+          },
+          "url": "https://drevo.my/articles/harga-axia-myvi-saga-bezza-terpakai",
+          "inLanguage": "ms"
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Berapa harga Myvi terpakai sekarang?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Dalam sampel iklan pada 26 Disember 2026, Myvi 2018 diminta RM34,700 hingga RM39,900, dan Myvi 2022 RM43,100 hingga RM49,500. Varian dan jarak mengubah harga."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Saga atau Axia lebih murah terpakai?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Dalam sampel ini, Saga 2015 diminta RM12,900 hingga RM13,900, dan Saga 2020 RM25,300 hingga RM26,700. Axia 2020 diminta RM26,800 hingga RM30,200. Bandingkan unit sebenar, bukan model sahaja."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Kenapa harga iklan berbeza dengan nilaian bank?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Iklan ialah harga yang diminta penjual. Bank menilai ikut rekod mereka sendiri, jadi anda mungkin perlu tambah duit muka."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "html": "<h1>Harga Axia, Myvi, Saga &amp; Bezza</h1><p>Julat harga diminta Perodua Axia, Myvi, Bezza dan Proton Saga terpakai ikut tahun (sampel iklan 26 Disember 2026), serta harga baharu untuk banding.</p><ul><li><strong>Ini harga diminta</strong> daripada iklan, bukan harga jualan sebenar dan bukan nilaian bank.</li><li><strong>Sumber:</strong> 18 iklan pertama bagi setiap model di Carsome, dilihat pada 26 Disember 2026. Sampel kecil, jadi guna sebagai panduan kasar.</li><li><strong>Varian dan jarak</strong> boleh mengubah harga beribu ringgit untuk tahun yang sama.</li></ul><ul><li>72 iklan dalam sampel ini</li><li>26/12/26 tarikh harga dilihat</li></ul><section><h2>Perodua Axia vs Bezza Terpakai</h2><table><thead><tr><th>Tahun</th><th>Axia</th><th>Bezza</th></tr></thead><tbody><tr><td>2016</td><td>RM23,900</td><td>RM23,400 hingga RM24,600</td></tr><tr><td>2017</td><td>RM24,800</td><td>RM24,400</td></tr><tr><td>2018</td><td>Tiada dalam sampel</td><td>RM27,000 hingga RM29,700</td></tr><tr><td>2019</td><td>RM29,700 hingga RM30,900</td><td>RM31,700</td></tr><tr><td>2020</td><td>RM26,800 hingga RM30,200</td><td>RM32,700 hingga RM36,700</td></tr><tr><td>2021</td><td>RM28,300 hingga RM31,300</td><td>RM28,400 hingga RM38,200</td></tr><tr><td>2022</td><td>RM29,700 hingga RM37,300</td><td>RM37,300</td></tr><tr><td>2023</td><td>RM31,900</td><td>Tiada dalam sampel</td></tr><tr><td>2024</td><td>Tiada dalam sampel</td><td>RM35,000</td></tr></tbody></table><p>Satu angka bermaksud hanya satu harga dijumpai untuk tahun itu dalam sampel.</p></section><section><h2>Perodua Myvi vs Proton Saga Terpakai</h2><table><thead><tr><th>Tahun</th><th>Myvi</th><th>Saga</th></tr></thead><tbody><tr><td>2010 hingga 2012</td><td>RM16,000 hingga RM17,400</td><td>Tiada dalam sampel</td></tr><tr><td>2014</td><td>Tiada dalam sampel</td><td>RM14,300</td></tr><tr><td>2015</td><td>RM19,700 hingga RM26,000</td><td>RM12,900 hingga RM13,900</td></tr><tr><td>2016</td><td>Tiada dalam sampel</td><td>RM15,300</td></tr><tr><td>2017</td><td>RM30,200</td><td>Tiada dalam sampel</td></tr><tr><td>2018</td><td>RM34,700 hingga RM39,900</td><td>RM22,300</td></tr><tr><td>2019</td><td>RM42,800</td><td>RM25,200</td></tr><tr><td>2020</td><td>RM36,300</td><td>RM25,300 hingga RM26,700</td></tr><tr><td>2021</td><td>RM41,000 hingga RM44,500</td><td>RM25,200 hingga RM29,200</td></tr><tr><td>2022</td><td>RM43,100 hingga RM49,500</td><td>RM34,500</td></tr><tr><td>2024 hingga 2025</td><td>Tiada dalam sampel</td><td>RM36,500 hingga RM48,000</td></tr></tbody></table></section><section><h2>Banding Dengan Harga Baharu</h2><p>Sebelum beli unit terpakai yang agak baharu, bandingkan dengan harga runcit kereta baharu (Semenanjung, menurut paultan.org pada Disember 2026):</p><ul><li>Perodua Axia: RM33,900 hingga RM49,000 (varian E manual generasi lama: RM22,000)</li><li>Perodua Bezza: RM34,580 hingga RM49,980</li><li>Proton Saga: RM38,990 hingga RM49,990</li><li>Perodua Myvi: RM46,500 hingga RM59,900</li></ul><p>Panduan setiap model: <a href=\"https://drevo.my/used-cars/perodua/axia\">Axia</a>, <a href=\"https://drevo.my/used-cars/perodua/bezza\">Bezza</a>, <a href=\"https://drevo.my/used-cars/perodua/myvi\">Myvi</a>, <a href=\"https://drevo.my/used-cars/proton/saga\">Saga</a> dan <a href=\"https://drevo.my/used-cars/proton/iriz\">Iriz</a>.</p><p>Jika beza harga kecil, kira juga kadar faedah dan waranti. Kereta baharu biasanya dapat kadar lebih rendah dan waranti penuh.</p></section><section><h2>Cara Nilai Satu Iklan</h2><div><h3>Banding dengan adil</h3><ol><li>Bandingkan tahun, varian dan transmisi yang sama</li><li>Ambil kira jarak perjalanan dan rekod servis</li><li>Tanya sama ada harga termasuk pindah milik</li><li>Semak nilaian bank jika anda ambil pinjaman, kerana ia boleh lebih rendah daripada harga iklan</li></ol></div></section><section><h2>Soalan Lazim (FAQ)</h2><div><div><h3>Berapa harga Myvi terpakai sekarang?</h3><p>Dalam sampel iklan pada 26 Disember 2026, Myvi 2018 diminta RM34,700 hingga RM39,900, dan Myvi 2022 RM43,100 hingga RM49,500. Varian dan jarak mengubah harga.</p></div><div><h3>Saga atau Axia lebih murah terpakai?</h3><p>Dalam sampel ini, Saga 2015 diminta RM12,900 hingga RM13,900, dan Saga 2020 RM25,300 hingga RM26,700. Axia 2020 diminta RM26,800 hingga RM30,200. Bandingkan unit sebenar, bukan model sahaja.</p></div><div><h3>Kenapa harga iklan berbeza dengan nilaian bank?</h3><p>Iklan ialah harga yang diminta penjual. Bank menilai ikut rekod mereka sendiri, jadi anda mungkin perlu tambah duit muka.</p></div></div></section><section><h2>Baca Seterusnya</h2><div><a href=\"https://drevo.my/articles/risiko-beli-kereta-bawah-rm30000\"><p>Panduan Beli</p><p>Risiko Beli Kereta Bawah RM30,000</p></a><a href=\"https://drevo.my/articles/cara-kira-ansuran-kereta-dan-dsr\"><p>Kewangan</p><p>Cara Kira Ansuran Kereta &amp; DSR</p></a><a href=\"https://drevo.my/articles/checklist-puspakom-b2-pembeli\"><p>Panduan Beli</p><p>Checklist Puspakom B2 Untuk Pembeli</p></a></div></section><div><p>Nak Myvi, Axia, Saga atau Bezza pada bajet tertentu?</p><p>Namakan model dan bajet anda di Find Me. Penjual yang ada unit itu akan menjawab.</p><div><a href=\"https://drevo.my/find-me\">Namakan kereta anda</a><a href=\"https://drevo.my/showroom?condition=used\">Lihat kereta terpakai</a></div></div>"
+  },
   "cara-jadi-salesman-kereta-freelance": {
     "slug": "cara-jadi-salesman-kereta-freelance",
     "title": "Cara Jadi Salesman Kereta (Termasuk Freelance) di Malaysia 2026",
@@ -1058,6 +1428,80 @@ export const ARTICLE_PAGES = {
     },
     "html": "<nav><a href=\"https://drevo.my/\">Laman Utama</a><a href=\"https://drevo.my/articles\">Panduan</a><span>Komisen Salesman</span></nav><header><div><span>Urus Dealer</span></div><h1>Komisen Jual Kereta:<br><span>Berapa &amp; Cara Kira</span></h1><p>Berapa komisen jual kereta di Malaysia? Tiada kadar tetap: ada dealer bayar jumlah tetap setiap unit, ada yang beri peratus untung. Formula, contoh kiraan dan kesilapan biasa.</p><div><span>22 Jun 2026</span><span>9 minit bacaan</span><span>ShiftOS by Drevo</span></div><p>Artikel ini ditulis oleh AI.</p></header><div><section><p><strong>Berapa komisen jual kereta? Tiada kadar rasmi di Malaysia.</strong> Setiap dealer tetapkan sendiri. Angka yang dikongsi secara umum oleh salesman kereta terpakai biasanya sekitar RM500 hingga RM1,500 setiap unit, lebih tinggi untuk kereta mewah. Ada dealer bayar jumlah tetap, ada yang bayar peratus daripada untung kasar unit itu.</p><p>Untuk dealer, cara paling adil ialah kira ikut untung kasar (gross profit), bukan harga jual, kerana harga jual tidak mengambil kira kos recon dan handover. Di bawah: tiga struktur biasa, contoh kiraan dan kesilapan yang selalu berlaku.</p></section><section><h2>3 Struktur Komisen Yang Biasa Digunakan</h2><div><div><p>1. Peratusan dari untung kasar</p><p>Contoh: 20% × (harga jual − kos beli − recon − handover). Paling adil — salesman didorong jaga margin, bukan sekadar tutup deal cepat.</p></div><div><p>2. Jumlah tetap setiap unit</p><p>Contoh: RM500 setiap kereta terjual. Mudah difahami, tetapi tidak membezakan deal margin tinggi dan rendah.</p></div><div><p>3. Peratusan dari harga jual</p><p>Contoh: 1% × harga jual. Berisiko — boleh bayar komisen tinggi walaupun untung sebenar unit rendah.</p></div></div></section><section><h2>Contoh Pengiraan Komisen Berdasarkan Untung Kasar</h2><div><table><tbody><tr><td>Harga jual</td><td>RM 75,000</td></tr><tr><td>Kos beli</td><td>− RM 65,000</td></tr><tr><td>Kos recon</td><td>− RM 2,000</td></tr><tr><td>Kos handover</td><td>− RM 500</td></tr><tr><td>Untung kasar (gross)</td><td>RM 7,500</td></tr><tr><td>Komisen (20% × gross)</td><td>RM 1,500</td></tr></tbody></table></div></section><section><h2>Kesilapan Biasa Yang Menghakis Margin</h2><div><ul><li>Kira komisen dari harga jual tanpa tolak kos recon &amp; handover.</li><li>Lupa kira semula komisen apabila ada diskaun atau tukar harga.</li><li>Rekod manual di buku/Excel menyebabkan pertikaian gaji.</li><li>Tiada bukti jelas unit mana ditutup oleh salesman mana.</li><li>Komisen dibayar untuk deal yang sebenarnya rugi.</li></ul></div></section><section><h2>Bila Salesman Lain Rampas Lead Anda</h2><p>Ini keluhan paling biasa. Anda layan pembeli berminggu-minggu, kemudian dia datang ke showroom pada hari cuti anda dan salesman lain yang tutup deal. Bos kata, &quot;Yang penting dia beli dengan kita.&quot; Untuk dealer, jualan tetap masuk. Untuk anda, komisen hilang.</p><p>Masalahnya jarang pada bos sahaja. Bila semua lead hanya dalam kepala dan WhatsApp peribadi, susah nak tunjuk siapa jumpa pembeli itu dulu. Bos akan ikut siapa yang ada bukti.</p><div><div><p>1. Minta polisi bertulis sebelum ia berlaku</p><p>Komisen untuk siapa: salesman yang dapat lead dulu, yang menutup deal, atau dibahagi dua? Berapa lama lead kekal milik anda kalau tiada hubungan? Jawapan bertulis elak gaduh kemudian.</p></div><div><p>2. Rekod setiap lead pada hari pertama</p><p>Nama, nombor, kereta yang ditanya dan tarikh. Rekod yang dibuat selepas bergaduh tidak dipercayai.</p></div><div><p>3. Kongsi kereta dengan link anda sendiri</p><p>Pembeli yang tanya melalui link anda masuk atas nama anda, bukan ke kolam lead dealer.</p></div><div><p>4. Bawa bukti, bukan rasa</p><p>Bila berlaku, tunjuk tarikh lead pertama, mesej dan temujanji. Bukan &quot;saya yang layan dia dulu&quot;.</p></div></div><p>Dalam ShiftOS, rekod itu dibuat sendiri:</p><ul><li>Setiap lead direkod dengan tarikh dan masa ia masuk.</li><li>Pembeli yang tanya melalui link atau mini page anda direkod atas nama anda.</li><li>Mesej chat dalam app disimpan dan tidak boleh diedit atau dipadam.</li><li>Dealer boleh kunci kereta kepada seorang salesman, jadi salesman lain tidak boleh jual kereta itu.</li></ul><p>Satu perkara perlu jelas: app tidak menentukan siapa dibayar. Keputusan itu tetap pada dealer dan polisi komisennya. Apa yang app beri ialah rekod yang jelas, supaya keputusan itu dibuat atas fakta.</p></section><section><h2>Cara Buat Rekod Komisen Salesmen Kereta Secara Automatik</h2><p>Cara paling selamat ialah guna app salesmen kereta yang mengira komisen secara automatik. Dalam ShiftOS, komisen setiap kereta dicadangkan ikut peraturan yang dealer tetapkan. Bila salesman menutup deal (lead bertukar status &quot;won&quot;), sistem terus menandakan kereta sebagai terjual dan merekodkan komisen itu pada salesman yang menutupnya.</p><div><div><span>Komisen direkodkan automatik pada setiap deal yang ditutup</span></div><div><span>Setiap unit jelas ditutup oleh salesman mana — tiada pertikaian</span></div><div><span>Laporan komisen bulanan setiap salesman</span></div><div><span>Untung kasar setiap unit dikira dengan komisennya sekali</span></div></div></section><section><h2>Soalan Lazim (FAQ)</h2><div><div><p>Macam mana cara kira komisen salesman kereta?</p><p>Komisen salesman kereta biasanya dikira sama ada (1) peratusan tetap dari harga jual, (2) peratusan dari untung kasar (gross profit) unit, atau (3) jumlah tetap setiap unit terjual. Cara paling adil ialah berdasarkan untung kasar, kerana ia menyelaraskan motivasi salesman dengan keuntungan sebenar dealer.</p></div><div><p>Apa kesilapan biasa dalam kira komisen salesman?</p><p>Kesilapan biasa termasuk mengira komisen dari harga jual tanpa tolak kos recon dan kos handover, lupa kira semula bila ada diskaun, dan rekod manual yang menyebabkan pertikaian. Sistem seperti ShiftOS mengurangkan pertikaian kerana setiap komisen direkodkan pada unit dan salesman yang menutup deal.</p></div><div><p>Boleh ke automasikan rekod komisen salesman?</p><p>Boleh. App seperti ShiftOS mencadangkan komisen setiap kereta ikut peraturan yang dealer tetapkan, dan bila deal ditutup komisen itu direkodkan pada salesman yang menutupnya. Tiada lagi kiraan manual hujung bulan.</p></div><div><p>Salesman lain tutup deal pelanggan saya. Siapa dapat komisen?</p><p>Tiada satu peraturan yang sama untuk semua dealer. Ada dealer bayar kepada salesman yang dapat lead dulu, ada yang bayar kepada yang menutup deal, ada yang bahagi dua. Sebab itu minta polisi komisen secara bertulis sebelum ia berlaku, dan simpan rekod setiap lead dari hari pertama: tarikh, mesej dan temujanji. Bila berlaku pertikaian, rekod yang jelas lebih kuat daripada ingatan.</p></div><div><p>Berapa kadar komisen salesman kereta biasa di Malaysia?</p><p>Tiada kadar rasmi. Setiap dealer tetapkan sendiri. Angka yang dikongsi secara umum oleh salesman kereta terpakai biasanya sekitar RM500 hingga RM1,500 setiap unit, lebih tinggi untuk kereta mewah. Dealer yang bayar ikut untung kasar beri satu peratusan daripada untung unit itu. Tanya struktur sebenar secara bertulis sebelum mula bekerja.</p></div></div></section><section><h2>Baca Seterusnya</h2><div><a href=\"https://drevo.my/articles/cara-urus-stok-kereta-terpakai-sistem-digital\"><p>Urus Dealer</p><p>Cara Urus Stok Kereta Terpakai Dengan Sistem Digital</p><p>Baca panduan →</p></a><a href=\"https://drevo.my/articles/apa-itu-dms-dealer-kereta\"><p>Urus Dealer</p><p>Apa Itu Dealer Management System (DMS)?</p><p>Baca panduan →</p></a></div></section><div><p>Automasikan Komisen Salesman Anda</p><p>ShiftOS kira komisen setiap deal secara automatik berdasarkan untung sebenar. Tiada lagi pertikaian gaji.</p><a href=\"https://drevo.my/shiftos\">Cuba ShiftOS</a></div></div>"
   },
+  "cara-minta-salesman-cari-kereta": {
+    "slug": "cara-minta-salesman-cari-kereta",
+    "title": "Cara Minta Salesman Cari Kereta Untuk Anda (Dengan Contoh Mesej)",
+    "description": "Maklumat yang salesman perlukan, contoh mesej yang boleh disalin, soalan yang patut ditanya, dan tanda amaran sebelum bayar deposit.",
+    "datePublished": "2026-12-26",
+    "dateModified": "2026-12-26",
+    "faqs": [
+      {
+        "q": "Salesman boleh cari kereta yang tiada dalam stok mereka?",
+        "a": "Ramai salesman boleh dapatkan unit melalui rangkaian mereka. Tanya terus, dan minta butiran unit sebenar sebelum bayar apa-apa."
+      },
+      {
+        "q": "Perlu bayar salesman untuk cari kereta?",
+        "a": "Tanya dahulu dan dapatkan jawapan bertulis. Di Drevo Find Me, menghantar permintaan adalah percuma untuk pembeli."
+      },
+      {
+        "q": "Bagaimana minta ramai salesman sekali gus?",
+        "a": "Guna Find Me di Drevo. Anda tulis sekali, dan penjual yang ada kereta itu akan menjawab, sehingga 5 penjual."
+      }
+    ],
+    "jsonLd": {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Cara Minta Salesman Cari Kereta Untuk Anda (Dengan Contoh Mesej)",
+          "description": "Maklumat yang salesman perlukan, contoh mesej yang boleh disalin, soalan yang patut ditanya, dan tanda amaran sebelum bayar deposit.",
+          "datePublished": "2026-12-26",
+          "dateModified": "2026-12-26",
+          "author": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia"
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia",
+            "url": "https://drevo.my"
+          },
+          "url": "https://drevo.my/articles/cara-minta-salesman-cari-kereta",
+          "inLanguage": "ms"
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Salesman boleh cari kereta yang tiada dalam stok mereka?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Ramai salesman boleh dapatkan unit melalui rangkaian mereka. Tanya terus, dan minta butiran unit sebenar sebelum bayar apa-apa."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Perlu bayar salesman untuk cari kereta?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tanya dahulu dan dapatkan jawapan bertulis. Di Drevo Find Me, menghantar permintaan adalah percuma untuk pembeli."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Bagaimana minta ramai salesman sekali gus?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Guna Find Me di Drevo. Anda tulis sekali, dan penjual yang ada kereta itu akan menjawab, sehingga 5 penjual."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "html": "<h1>Minta salesman cari kereta</h1><p>Maklumat yang salesman perlukan, contoh mesej yang boleh disalin, soalan yang patut ditanya, dan tanda amaran sebelum bayar deposit.</p><ul><li><strong>Beri lima perkara:</strong> model, julat tahun, bajet atau ansuran, keadaan (terpakai, recon atau baharu) dan bila anda perlukan.</li><li><strong>Lebih jelas permintaan,</strong> lebih tepat jawapan yang anda dapat.</li><li><strong>Jangan bayar</strong> sebelum nampak kereta dan dokumennya.</li></ul><ul></ul><section><h2>Maklumat Yang Perlu Diberi</h2><ul><li>Jenama dan model, serta model kedua jika anda terbuka</li><li>Julat tahun dan had jarak perjalanan</li><li>Bajet tunai, atau ansuran bulanan yang anda selesa</li><li>Terpakai, recon atau baharu</li><li>Warna dan transmisi, jika penting</li><li>Ada kereta untuk trade-in atau tidak</li><li>Lokasi anda dan bila anda mahu ambil kereta</li></ul></section><section><h2>Contoh Mesej (Salin Dan Ubah)</h2><div><p>Salam, saya cari Perodua Myvi 1.5, tahun 2019 hingga 2021, auto. Bajet ansuran sekitar RM600 sebulan, loan bank. Saya di Pulau Pinang dan mahu ambil dalam sebulan. Ada unit yang sesuai? Boleh kongsi tahun, jarak, harga dan gambar.</p></div><p>Ini contoh sahaja. Tukar model, bajet dan lokasi ikut keperluan anda.</p></section><section><h2>Soalan Yang Patut Anda Tanya</h2><ul><li>Unit ini milik siapa, dan di mana saya boleh tengok?</li><li>Harga itu termasuk apa: pindah milik, waranti, servis?</li><li>Ada rekod servis, atau auction sheet untuk recon?</li><li>Deposit berapa, dan bila ia dipulangkan?</li></ul></section><section><h2>Tanda Amaran</h2><div><h3>Jika ada salah satu</h3><ol><li>Diminta bayar sebelum boleh tengok kereta</li><li>Akaun bank atas nama orang lain</li><li>Tidak mahu tunjuk geran atau nombor casis</li><li>Desakan bahawa ada pembeli lain menunggu</li></ol></div></section><section><h2>Soalan Lazim (FAQ)</h2><div><div><h3>Salesman boleh cari kereta yang tiada dalam stok mereka?</h3><p>Ramai salesman boleh dapatkan unit melalui rangkaian mereka. Tanya terus, dan minta butiran unit sebenar sebelum bayar apa-apa.</p></div><div><h3>Perlu bayar salesman untuk cari kereta?</h3><p>Tanya dahulu dan dapatkan jawapan bertulis. Di Drevo Find Me, menghantar permintaan adalah percuma untuk pembeli.</p></div><div><h3>Bagaimana minta ramai salesman sekali gus?</h3><p>Guna Find Me di Drevo. Anda tulis sekali, dan penjual yang ada kereta itu akan menjawab, sehingga 5 penjual.</p></div></div></section><section><h2>Baca Seterusnya</h2><div><a href=\"https://drevo.my/articles/cari-kereta-tanpa-tengok-listing\"><p>Panduan Beli</p><p>Nak Cari Kereta Tapi Malas Tengok Listing</p></a><a href=\"https://drevo.my/articles/risiko-beli-kereta-bawah-rm30000\"><p>Panduan Beli</p><p>Risiko Beli Kereta Bawah RM30,000</p></a><a href=\"https://drevo.my/articles/cara-kira-ansuran-kereta-dan-dsr\"><p>Kewangan</p><p>Cara Kira Ansuran Kereta &amp; DSR</p></a></div></section><div><p>Tulis sekali, bukan sepuluh kali</p><p>Namakan kereta yang anda mahu. Penjual yang ada kereta itu akan menjawab. Percuma untuk pembeli, tiada kewajipan membeli.</p><div><a href=\"https://drevo.my/find-me\">Namakan kereta anda</a><a href=\"https://drevo.my/showroom?condition=used\">Atau tengok showroom</a></div></div>"
+  },
   "cara-pindah-milik-kereta-mysikap": {
     "slug": "cara-pindah-milik-kereta-mysikap",
     "title": "Cara Pindah Milik Kereta Online Guna MySikap 2026 — Panduan Lengkap",
@@ -1143,6 +1587,80 @@ export const ARTICLE_PAGES = {
       ]
     },
     "html": "<nav><a href=\"https://drevo.my/\">Laman Utama</a><a href=\"https://drevo.my/articles\">Panduan</a><span>Pindah Milik MySikap</span></nav><header><div><span>Panduan Pindah Milik</span></div><h1>Cara Pindah Milik Kereta<br><span>Guna MySikap 2026</span></h1><p>Panduan langkah demi langkah cara buat pindah milik kereta secara online menggunakan sistem MySikap JPJ 2026. Dokumen diperlukan, kos, tempoh masa, dan tips mengelak kesilapan biasa.</p><div><span>13 Jun 2026</span><span>7 minit bacaan</span><span>Drevo Malaysia</span></div><p>Artikel ini ditulis oleh AI.</p></header><div><p>Ringkasan Pantas</p><ul><li>MySikap adalah sistem pindah milik kenderaan online oleh JPJ Malaysia</li><li>Kos rasmi: RM 100 (pindah milik) + RM 30–60 Puspakom + urusan bank jika berkaitan</li><li>Kedua-dua penjual &amp; pembeli perlu hadir biometrik di JPJ</li><li>Pembeli mesti selesaikan dalam 7 hari dari tarikh jualan</li><li>Insurans atas nama pembeli diperlukan sebelum pindah milik boleh diproses</li></ul></div><div><section><h2>Apa Itu MySikap?</h2><p><strong>MySikap (Sistem Kawalan Pendaftaran Kenderaan)</strong> adalah platform digital JPJ Malaysia yang membolehkan urusan pindah milik kenderaan bermotor dilakukan secara dalam talian. Ia memudahkan proses yang sebelum ini memerlukan banyak ulang-alik ke pejabat JPJ.</p><p>Walaupun sebahagian dokumen boleh dihantar secara digital, <strong>kehadiran fizikal masih diperlukan</strong> untuk pengesahan biometrik (cap jari) di kaunter JPJ. Ini adalah langkah keselamatan penting untuk mengelak penipuan pindah milik.</p></section><section><h2>Dokumen Yang Diperlukan</h2><div><div><p>Penjual Perlu Sedia</p><ul><li>MyKad (IC) asal + salinan</li><li>Geran kenderaan (VOC) asal</li><li>Surat penyelesaian hutang dari bank (jika ada HP)</li><li>Laporan Puspakom B5 (dan B7 jika pembeli ambil loan)</li><li>Insurans yang masih sah</li></ul></div><div><p>Pembeli Perlu Sedia</p><ul><li>MyKad (IC) asal + salinan</li><li>Polisi insurans baharu atas nama pembeli</li><li>Surat perjanjian jual beli (jika ada)</li><li>Surat kelulusan pinjaman (jika beli HP)</li><li>Bayaran RM 100 untuk pindah milik</li></ul></div></div></section><section><h2>Langkah Demi Langkah: Proses MySikap</h2><div><div><span>01</span><div><p>Selesaikan Pinjaman (Jika Ada)</p><p>Jika kenderaan masih ada baki HP, penjual mesti dapatkan surat penyelesaian dari bank terlebih dahulu. Bank biasanya ambil 3–7 hari bekerja untuk keluarkan surat ini setelah bayaran diterima.</p></div></div><div><span>02</span><div><p>Buat Puspakom B5 (dan B7 jika ambil loan)</p><p>B5 diperlukan JPJ untuk tukar nama. B7 hanya jika pembeli ambil pinjaman bank. Kedua-duanya boleh dibuat pada hari yang sama. Kos: B5 = RM 30, B7 = RM 60. Laporan B5 sah 120 hari (mulai 1 Julai 2026).</p><a href=\"https://drevo.my/articles/apa-itu-puspakom-b5-b7\">Baca panduan penuh kami tentang Puspakom B5 &amp; B7</a></div></div><div><span>03</span><div><p>Pembeli Dapatkan Insurans Baharu</p><p>Pembeli perlu ada polisi insurans motor atas nama mereka sebelum pindah milik boleh diproses. Hubungi syarikat insurans atau ejen untuk dapatkan nota lindungan sementara.</p></div></div><div><span>04</span><div><p>Akses MySikap &amp; Muat Naik Dokumen</p><p>Penjual log masuk ke portal MySikap (mysikap.jpj.gov.my) menggunakan MyKad digital atau kata laluan. Masukkan maklumat pembeli, nombor pendaftaran kenderaan, dan muat naik dokumen berkaitan.</p></div></div><div><span>05</span><div><p>Kedua-dua Pihak Hadir ke JPJ (Biometrik)</p><p>Penjual DAN pembeli perlu hadir ke pejabat JPJ yang sama pada hari yang sama untuk pengesahan cap jari. Ini tidak boleh dilakukan secara online.</p></div></div><div><span>06</span><div><p>Bayar &amp; Terima Slip Pindah Milik</p><p>Bayar RM 100 di kaunter. JPJ akan proses pindah milik dan keluarkan slip pengesahan. Geran (VOC) baharu akan dihantar ke alamat pembeli dalam masa beberapa minggu.</p></div></div></div></section><section><h2>Kos Lengkap Pindah Milik</h2><div><table><thead><tr><th>Item</th><th>Kos</th></tr></thead><tbody><tr><td>Puspakom B5</td><td>RM 30</td></tr><tr><td>Puspakom B7 (jika pembeli ambil loan)</td><td>RM 60</td></tr><tr><td>Pindah milik JPJ</td><td>RM 100</td></tr><tr><td>Insurans baharu (anggaran)</td><td>RM 500 – 2,000+</td></tr><tr><td>Ejen (jika guna)</td><td>RM 200 – 500</td></tr></tbody></table></div><p>* Kos boleh berbeza mengikut jenis kenderaan dan lokasi. Semak dengan JPJ untuk kadar terkini.</p></section><section><h2>Tips Elak Kesilapan Biasa</h2><div><div><p>Pastikan alamat pada MyKad terkini — JPJ akan hantar geran ke alamat di MyKad pembeli.</p></div><div><p>Jangan tandatangan dokumen sebelum semua pemeriksaan Puspakom lulus — pembeli boleh enggan proses jika kenderaan gagal.</p></div><div><p>Simpan semua resit dan dokumen sehingga geran baharu diterima. Ini penting jika timbul sebarang pertikaian.</p></div><div><p>Semak nombor plat dan nombor siri enjin pada semua dokumen sebelum tanda tangan — kesilapan nombor boleh tangguhkan proses berminggu-minggu.</p></div></div></section><section><h2>Soalan Lazim (FAQ)</h2><div><div><p>Berapa lama proses pindah milik kereta mengambil masa?</p><p>Proses pindah milik biasanya mengambil masa 1-3 hari bekerja setelah semua dokumen lengkap dihantar melalui MySikap. Pembeli perlu menyelesaikan biometrik di kaunter JPJ dalam masa 7 hari dari tarikh jualan.</p></div><div><p>Adakah kedua-dua penjual dan pembeli perlu hadir ke JPJ?</p><p>Ya, untuk pengesahan biometrik (cap jari), kedua-dua penjual dan pembeli perlu hadir secara fizikal ke pejabat JPJ yang sama pada hari yang sama. Ini adalah langkah keselamatan untuk mengelak penipuan.</p></div><div><p>Apa yang berlaku jika pindah milik tidak selesai dalam 7 hari?</p><p>Jika pindah milik gagal diselesaikan dalam 7 hari dari tarikh penjualan, pembeli mungkin dikenakan kompaun dan proses perlu dimulakan semula. Sangat penting untuk bertindak pantas selepas urusan jual beli selesai.</p></div><div><p>Bolehkah saya pindah milik kereta tanpa ejen?</p><p>Ya, anda boleh buat sendiri melalui MySikap atau hadir terus ke kaunter JPJ. Namun, ramai yang menggunakan ejen kerana prosesnya melibatkan beberapa langkah dan kaunter berbeza. Ejen biasanya mengenakan caj RM 200–500 untuk perkhidmatan penuh.</p></div></div></section><section><h2>Baca Seterusnya</h2><div><a href=\"https://drevo.my/articles/apa-itu-puspakom-b5-b7\"><p>Puspakom</p><p>Puspakom B5 &amp; B7 Untuk Apa? Beza, Kos &amp; Bila Perlu</p><p>Baca panduan →</p></a><a href=\"https://drevo.my/articles/beza-kereta-recon-dan-terpakai\"><p>Panduan Beli</p><p>Beza Kereta Recon &amp; Terpakai — Mana Lebih Berbaloi?</p><p>Baca panduan →</p></a></div></section><div><p>Cari Kereta Terpakai Terpercaya</p><p>Setiap penjual di Drevo disemak oleh pasukan kami sebelum boleh menyiarkan kereta. Tanya penjual sama ada mereka uruskan pindah milik untuk anda.</p><a href=\"https://drevo.my/showroom\">Lihat Kereta Tersedia</a></div></div>"
+  },
+  "checklist-puspakom-b2-pembeli": {
+    "slug": "checklist-puspakom-b2-pembeli",
+    "title": "Checklist Puspakom B2 Untuk Pembeli Kereta Terpakai (2026)",
+    "description": "B2 ialah pemeriksaan khas yang menilai casis dan struktur kereta. Bila pembeli perlu buat, beza dengan B5 (MV15) dan B7, dan checklist sebelum bayar.",
+    "datePublished": "2026-12-26",
+    "dateModified": "2026-12-26",
+    "faqs": [
+      {
+        "q": "Adakah B2 wajib untuk beli kereta terpakai?",
+        "a": "Tidak. Untuk pindah milik anda perlu MV15 (dahulu B5), dan B7 jika ambil pinjaman. B2 ialah pemeriksaan tambahan jika anda mahu menilai struktur kereta."
+      },
+      {
+        "q": "Siapa patut bayar pemeriksaan B2?",
+        "a": "Tiada peraturan tetap untuk jual beli biasa. Bincang dan tulis dalam perjanjian sebelum pemeriksaan dibuat."
+      },
+      {
+        "q": "Adakah B7 sama dengan B2?",
+        "a": "Tidak. B7 diminta oleh bank untuk sewa beli. Ia pengesahan, bukan penilaian struktur yang mendalam seperti B2."
+      }
+    ],
+    "jsonLd": {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Checklist Puspakom B2 Untuk Pembeli Kereta Terpakai (2026)",
+          "description": "B2 ialah pemeriksaan khas yang menilai casis dan struktur kereta. Bila pembeli perlu buat, beza dengan B5 (MV15) dan B7, dan checklist sebelum bayar.",
+          "datePublished": "2026-12-26",
+          "dateModified": "2026-12-26",
+          "author": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia"
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia",
+            "url": "https://drevo.my"
+          },
+          "url": "https://drevo.my/articles/checklist-puspakom-b2-pembeli",
+          "inLanguage": "ms"
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Adakah B2 wajib untuk beli kereta terpakai?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tidak. Untuk pindah milik anda perlu MV15 (dahulu B5), dan B7 jika ambil pinjaman. B2 ialah pemeriksaan tambahan jika anda mahu menilai struktur kereta."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Siapa patut bayar pemeriksaan B2?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tiada peraturan tetap untuk jual beli biasa. Bincang dan tulis dalam perjanjian sebelum pemeriksaan dibuat."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Adakah B7 sama dengan B2?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tidak. B7 diminta oleh bank untuk sewa beli. Ia pengesahan, bukan penilaian struktur yang mendalam seperti B2."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "html": "<h1>Checklist B2 untuk pembeli</h1><p>B2 ialah pemeriksaan khas yang menilai casis dan struktur kereta. Bila pembeli perlu buat, beza dengan B5 (MV15) dan B7, dan checklist sebelum bayar.</p><ul><li><strong>B2</strong> ialah pemeriksaan khas: casis, struktur dan pengenalan kenderaan diperiksa dengan lebih menyeluruh.</li><li><strong>B5 (kini MV15) dan B7</strong> ialah pengesahan untuk tukar nama dan pinjaman. Ia tidak menggantikan B2.</li><li><strong>B2 tidak wajib</strong> untuk jual beli biasa. Buat jika anda ragu tentang sejarah kemalangan atau pengubahsuaian.</li></ul><ul><li>3 pemeriksaan, tiga tujuan: MV15, B7 dan B2</li></ul><section><h2>Apa Itu Pemeriksaan B2?</h2><p>Puspakom menggelarnya pemeriksaan khas. Ia boleh mendedahkan kesan kemalangan lalu, pengubahsuaian struktur atau pembaikan besar yang pemeriksaan tukar nama mungkin tidak kesan.</p><p>Dalam satu kes Tribunal Tuntutan Pengguna yang dilaporkan pada 2026, pembeli menang selepas membawa kereta itu untuk pemeriksaan B2 dan mengemukakan hasilnya.</p></section><section><h2>Beza B2, MV15 (B5) dan B7</h2><table><thead><tr><th>Pemeriksaan</th><th>Untuk apa</th><th>Bila perlu</th></tr></thead><tbody><tr><td>MV15 (dahulu B5)</td><td>Sahkan pengenalan kereta untuk tukar nama</td><td>Setiap pindah milik kereta terpakai</td></tr><tr><td>B7</td><td>Pengesahan untuk sewa beli</td><td>Jika anda ambil pinjaman</td></tr><tr><td>B2</td><td>Penilaian casis dan struktur yang lebih mendalam</td><td>Pilihan, jika anda mahu kepastian</td></tr></tbody></table></section><section><h2>Checklist B2 Untuk Pembeli</h2><div><h3>Sebelum anda tempah</h3><ol><li>Bersetuju dengan penjual secara bertulis siapa bayar pemeriksaan</li><li>Tulis apa jadi pada deposit jika kereta gagal</li><li>Padankan nombor casis dan enjin dengan geran</li><li>Tempah di laman rasmi Puspakom dan semak yuran semasa (yuran pemprosesan tempahan RM5 sejak Januari 2026)</li></ol></div><div><h3>Sebelum anda bayar penuh</h3><ol><li>Baca sendiri laporan asal, bukan gambar yang dipotong</li><li>Tanya maksud setiap item yang gagal atau ditanda</li><li>Minta pemeriksaan bengkel untuk enjin, gearbox dan elektrik</li><li>Jangan bayar baki selagi perkara yang gagal belum diselesaikan</li></ol></div></section><section><h2>Apa Yang B2 Tidak Jawab</h2><p>Pemeriksaan struktur bukan jaminan enjin atau gearbox sihat, dan bukan bukti jarak meter adalah betul. Untuk itu, minta rekod servis dan imbasan OBD daripada bengkel yang anda percaya.</p></section><section><h2>Soalan Lazim (FAQ)</h2><div><div><h3>Adakah B2 wajib untuk beli kereta terpakai?</h3><p>Tidak. Untuk pindah milik anda perlu MV15 (dahulu B5), dan B7 jika ambil pinjaman. B2 ialah pemeriksaan tambahan jika anda mahu menilai struktur kereta.</p></div><div><h3>Siapa patut bayar pemeriksaan B2?</h3><p>Tiada peraturan tetap untuk jual beli biasa. Bincang dan tulis dalam perjanjian sebelum pemeriksaan dibuat.</p></div><div><h3>Adakah B7 sama dengan B2?</h3><p>Tidak. B7 diminta oleh bank untuk sewa beli. Ia pengesahan, bukan penilaian struktur yang mendalam seperti B2.</p></div></div></section><section><h2>Baca Seterusnya</h2><div><a href=\"https://drevo.my/articles/apa-itu-puspakom-b5-b7\"><p>Pindah Milik</p><p>Puspakom B5 &amp; B7 Untuk Apa?</p></a><a href=\"https://drevo.my/articles/risiko-beli-kereta-bawah-rm30000\"><p>Panduan Beli</p><p>Risiko Beli Kereta Bawah RM30,000</p></a><a href=\"https://drevo.my/articles/cara-baca-auction-sheet-jepun\"><p>Panduan Beli</p><p>Cara Baca Auction Sheet Jepun, Dengan Contoh</p></a></div></section><div><p>Tak jumpa kereta yang sesuai?</p><p>Namakan kereta yang anda mahu di Find Me. Penjual yang ada kereta itu akan menjawab. Percuma untuk pembeli.</p><div><a href=\"https://drevo.my/find-me\">Namakan kereta anda</a><a href=\"https://drevo.my/showroom?condition=used\">Lihat kereta terpakai</a></div></div>"
   },
   "apa-itu-puspakom-b5-b7": {
     "slug": "apa-itu-puspakom-b5-b7",
@@ -1339,6 +1857,216 @@ export const ARTICLE_PAGES = {
       ]
     },
     "html": "<h1>Beza kereta recon &amp; terpakai 2026</h1><p>Apa beza kereta recon dan kereta terpakai di Malaysia? Panduan lengkap tentang kelebihan, kelemahan, kos tersembunyi, dan mana yang lebih berbaloi untuk pembeli Malaysia 2026.</p><ul><li><strong>Recon</strong> ialah kereta import terpakai, kebanyakannya dari Jepun. Biasanya 3 hingga 7 tahun dengan jarak 10,000 hingga 50,000 km.</li><li><strong>Terpakai tempatan</strong> ialah kereta yang sudah didaftar di Malaysia. Sejarah pendaftaran dan pindah milik boleh disemak melalui JPJ.</li><li><strong>Waranti:</strong> recon tiada waranti pengeluar. Sesetengah dealer beri waranti sendiri, biasanya 3 hingga 12 bulan.</li></ul><ul><li>10-50k km, jarak biasa recon</li><li>3-12 bulan, waranti dealer (jika ada)</li></ul><section><h2>Apa Itu Kereta Recon?</h2><p><strong>Kereta recon (reconditioned)</strong> adalah kenderaan yang diimport dari luar negara dalam keadaan terpakai, kemudian melalui proses pemulihan dan pemeriksaan sebelum dijual di pasaran tempatan. Majoriti kereta recon di Malaysia datang dari <strong>Jepun</strong>, yang terkenal dengan sistem penguatkuasaan keselamatan kenderaan yang ketat dan rekod servis yang teliti.</p><p>Kereta recon Jepun biasanya mempunyai jarak rendah (bawah 50,000km) kerana peraturan Japan memerlukan pemilik bayar cukai tahunan yang tinggi setelah kenderaan berusia 3–5 tahun, mendorong ramai orang Jepun untuk menjual kereta lebih awal. Ini bermakna Malaysia mendapat kereta muda dengan jarak rendah pada harga yang lebih kompetitif.</p><ul><li><strong>CBU</strong>: Completely Built-Up. Kereta siap dibina di luar negara dan diimport.</li><li><strong>CKD</strong>: Completely Knocked Down. Dipasang di Malaysia daripada alat yang diimport.</li><li><strong>Puspakom B5</strong>: Pemeriksaan kenderaan terpakai sebelum pindah milik.</li><li><strong>Puspakom B7</strong>: Pemeriksaan tambahan yang diperlukan apabila kereta dibeli dengan pinjaman.</li><li><strong>Auction report</strong>: Laporan lelong Jepun yang menilai keadaan kereta dan rekod kerosakan.</li></ul></section><section><h2>Apa Itu Kereta Terpakai?</h2><p><strong>Kereta terpakai</strong> adalah kenderaan yang sebelum ini dimiliki dan digunakan di Malaysia — sama ada model CBU (Completely Built-Up) yang diimport sebagai baharu, atau CKD (Completely Knocked Down) yang dipasang di Malaysia. Kenderaan ini mempunyai sejarah penggunaan tempatan dan boleh disemak rekod pendaftaran dan pindah milik melalui JPJ.</p></section><section><h2>Perbandingan Terperinci</h2><table><thead><tr><th>Aspek</th><th>Recon</th><th>Terpakai Tempatan</th></tr></thead><tbody><tr><td>Asal usul</td><td>Import (Jepun, UK, dll)</td><td>Pasaran Malaysia</td></tr><tr><td>Jarak biasa</td><td>10,000–50,000 km</td><td>20,000–150,000 km</td></tr><tr><td>Umur kenderaan</td><td>Biasanya 3–7 tahun</td><td>Pelbagai (1–20 tahun)</td></tr><tr><td>Waranti</td><td>Tiada (atau waranti dealer)</td><td>Mungkin ada baki waranti</td></tr><tr><td>Rekod servis</td><td>Rekod Jepun (Bahasa Jepun)</td><td>Rekod tempatan, mudah semak</td></tr><tr><td>Alat ganti</td><td>Mungkin susah cari / mahal</td><td>Mudah cari di pasaran tempatan</td></tr><tr><td>Semak sejarah</td><td>Sukar (rekod luar negara)</td><td>Mudah (JPJ, CarAdvisor)</td></tr></tbody></table></section><section><h2>Kelebihan &amp; Kelemahan</h2><div><h3>Kereta Recon</h3><div><div><p>Kelebihan</p><ul><li>Jarak rendah — seperti kereta hampir baharu</li><li>Model premium (Lexus, Alphard) lebih mampu milik</li><li>Spesifikasi Jepun biasanya lebih tinggi</li><li>Kenderaan Jepun terkenal tahan lama</li></ul></div><div><p>Kelemahan</p><ul><li>Tiada waranti pengeluar</li><li>Alat ganti mungkin sukar &amp; mahal</li><li>Rekod sejarah sukar disahkan</li><li>Spesifikasi mungkin tidak sesuai iklim Malaysia</li></ul></div></div></div><div><h3>Kereta Terpakai Tempatan</h3><div><div><p>Kelebihan</p><ul><li>Sejarah penggunaan boleh disahkan</li><li>Alat ganti mudah didapati &amp; murah</li><li>Mekanik tempatan lebih biasa</li><li>Boleh ada baki waranti pengeluar</li></ul></div><div><p>Kelemahan</p><ul><li>Jarak biasanya lebih tinggi</li><li>Mungkin ada sejarah accident/banjir</li><li>Harga pasaran lebih stabil (kurang ruang tawar)</li></ul></div></div></div></section><section><h2>Kos Tersembunyi Yang Ramai Tidak Sedar</h2><div><div><h3>Alat ganti import</h3><p>Kereta recon Jepun yang tidak dijual di Malaysia secara rasmi mungkin memerlukan alat ganti import yang 2–5x lebih mahal.</p></div><div><h3>Servis spesialis</h3><p>Bukan semua bengkel biasa boleh servis kereta recon premium. Bengkel pakar mungkin cas lebih tinggi.</p></div><div><h3>Cukai jalan lebih tinggi</h3><p>Sesetengah model recon mempunyai spesifikasi enjin berbeza yang dikenakan cukai jalan lebih tinggi berbanding versi tempatan.</p></div><div><h3>Kos pembaikan awal</h3><p>Kereta recon dari iklim sejuk (Jepun) mungkin memerlukan penggantian komponen getah/seal yang rosak akibat perbezaan iklim.</p></div></div></section><section><h2>Mana Lebih Berbaloi?</h2><p>Jawapannya bergantung kepada apa yang anda cari:</p><div><div><h3>Pilih Recon jika:</h3><ul><li>Anda mahukan model premium yang tidak dijual baharu di Malaysia</li><li>Bajet terhad untuk model Jepun berkualiti tinggi</li><li>Anda tidak kisah dengan kekurangan waranti</li><li>Anda ada mekanik dipercayai yang biasa dengan model berkenaan</li></ul></div><div><h3>Pilih Terpakai Tempatan jika:</h3><ul><li>Anda mahu sejarah kenderaan yang jelas dan boleh disahkan</li><li>Anda utamakan kemudahan servis &amp; alat ganti</li><li>Anda mahukan kenderaan dengan baki waranti pengeluar</li><li>Ini kenderaan pertama atau untuk ahli keluarga baru belajar memandu</li></ul></div></div></section><section><h2>7 Perkara Wajib Semak Sebelum Beli</h2><div><h3>Tanda bila siap</h3><ol><li>Lakukan semakan CCRIS/CTOS kereta (CarAdvisor, MyCarInfo) untuk semak sejarah pindah milik</li><li>Minta rekod servis — jika tiada, berhati-hati terutama untuk recon</li><li>Periksa fizikal dengan mekanik bebas yang anda percaya</li><li>Untuk recon: periksa kerosakan akibat iklim (getah rosak, pendawaian)</li><li>Pastikan nombor enjin dan casis sepadan dengan dokumen JPJ</li><li>Semak jika kenderaan pernah direkodkan dalam kemalangan</li><li>Dapatkan Puspakom B5 (dan B7 jika anda ambil loan) sebelum bayar deposit penuh</li></ol></div></section><section><h2>Soalan Lazim (FAQ)</h2><div><div><h3>Adakah kereta recon lebih murah daripada kereta baharu?</h3><p>Tidak semestinya. Kereta recon import mewah (BMW, Mercedes, Lexus) boleh lebih murah berbanding CBU baharu, tetapi dengan pendedahan cukai import dan kos pematuhan, harganya masih signifikan. Untuk model biasa seperti Toyota atau Honda, perbezaan harga antara recon dan baharu mungkin kecil sahaja.</p></div><div><h3>Berapa lama biasanya kereta recon boleh digunakan?</h3><p>Kereta recon dari Jepun biasanya berumur 3–5 tahun dengan jarak bawah 50,000 km. Jika diselenggara dengan baik, boleh digunakan 10–15 tahun lebih. Kunci utama adalah rekod servis yang lengkap dan pemeriksaan menyeluruh sebelum beli.</p></div><div><h3>Apakah maksud &quot;Recond&quot; pada iklan kereta?</h3><p>&quot;Recond&quot; atau &quot;Recon&quot; merujuk kepada kenderaan yang diimport dari luar negara (biasanya Jepun) sebagai unit terpakai, kemudian melalui proses pemulihan (reconditioning) sebelum dijual di Malaysia. Kenderaan ini memerlukan proses kastam dan homologasi JPJ.</p></div><div><h3>Bolehkah kereta recon dapat waranti?</h3><p>Kereta recon tidak mendapat waranti pengeluar seperti kereta baharu. Walau bagaimanapun, sesetengah dealer menawarkan waranti dealer mereka sendiri (biasanya 3–12 bulan). Anda juga boleh beli extended warranty pihak ketiga untuk perlindungan tambahan.</p></div></div></section><section><h2>Baca Seterusnya</h2><div><a href=\"https://drevo.my/articles/apa-itu-puspakom-b5-b7\"><p>Puspakom</p><p>Puspakom B5 &amp; B7 Untuk Apa? Beza, Kos &amp; Bila Perlu</p><p>Baca panduan →</p></a><a href=\"https://drevo.my/articles/cara-pindah-milik-kereta-mysikap\"><p>Pindah Milik</p><p>Cara Pindah Milik Kereta Online Guna MySikap 2026</p><p>Baca panduan →</p></a></div></section><div><p>Cari Recon &amp; Terpakai Terpercaya</p><p>Filter ikut kondisi — recon atau terpakai — dan bandingkan harga dengan mudah. Minta laporan lelong (auction report) untuk kereta recon sebelum membeli.</p><a href=\"https://drevo.my/showroom\">Lihat Kereta Tersedia</a></div>"
+  },
+  "bila-patut-beli-recon-atau-terpakai": {
+    "slug": "bila-patut-beli-recon-atau-terpakai",
+    "title": "Bila Patut Beli Recon, Bila Patut Beli Terpakai Tempatan? (2026)",
+    "description": "Panduan pilih ikut situasi: kereta harian, keluarga, model premium, bajet pinjaman dan alat ganti. Jawapan terus, bukan sekadar definisi.",
+    "datePublished": "2026-12-26",
+    "dateModified": "2026-12-26",
+    "faqs": [
+      {
+        "q": "Recon atau terpakai lebih berbaloi?",
+        "a": "Bergantung kepada model dan unit. Terpakai tempatan biasanya lebih mudah diurus untuk kereta harian, manakala recon berbaloi apabila anda mahu model atau spesifikasi yang sukar didapati di sini."
+      },
+      {
+        "q": "Kereta recon susah nak dapat loan?",
+        "a": "Tidak semestinya. Banyak bank membiayai recon, tetapi kadar, margin dan had umur berbeza. Semak dengan bank sebelum bayar deposit."
+      }
+    ],
+    "jsonLd": {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Bila Patut Beli Recon, Bila Patut Beli Terpakai Tempatan? (2026)",
+          "description": "Panduan pilih ikut situasi: kereta harian, keluarga, model premium, bajet pinjaman dan alat ganti. Jawapan terus, bukan sekadar definisi.",
+          "datePublished": "2026-12-26",
+          "dateModified": "2026-12-26",
+          "author": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia"
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia",
+            "url": "https://drevo.my"
+          },
+          "url": "https://drevo.my/articles/bila-patut-beli-recon-atau-terpakai",
+          "inLanguage": "ms"
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Recon atau terpakai lebih berbaloi?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Bergantung kepada model dan unit. Terpakai tempatan biasanya lebih mudah diurus untuk kereta harian, manakala recon berbaloi apabila anda mahu model atau spesifikasi yang sukar didapati di sini."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Kereta recon susah nak dapat loan?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tidak semestinya. Banyak bank membiayai recon, tetapi kadar, margin dan had umur berbeza. Semak dengan bank sebelum bayar deposit."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "html": "<h1>Recon atau terpakai?</h1><p>Panduan pilih ikut situasi: kereta harian, keluarga, model premium, bajet pinjaman dan alat ganti. Jawapan terus, bukan sekadar definisi.</p><ul><li><strong>Pilih terpakai tempatan</strong> untuk kereta harian yang senang dibaiki dan sejarahnya boleh disemak.</li><li><strong>Pilih recon</strong> untuk model atau spesifikasi yang sukar didapati di sini, seperti MPV atau SUV premium Jepun.</li><li><strong>Untuk dua-dua</strong> unit itu sendiri lebih penting daripada labelnya.</li></ul><ul></ul><section><h2>Pilih Ikut Situasi Anda</h2><table><thead><tr><th>Situasi</th><th>Recon</th><th>Terpakai tempatan</th></tr></thead><tbody><tr><td>Kereta pertama, bajet ketat</td><td>Kurang sesuai jika alat ganti mahal</td><td>Biasanya pilihan lebih mudah</td></tr><tr><td>Kereta harian jauh</td><td>Sesuai jika model ada sokongan bengkel</td><td>Sesuai, alat ganti mudah</td></tr><tr><td>Mahu Alphard, Vellfire atau spesifikasi Jepun</td><td>Pilihan utama</td><td>Pilihan lebih terhad</td></tr><tr><td>Mahu sejarah yang boleh disahkan</td><td>Bergantung pada auction sheet</td><td>Rekod servis dan JPJ tempatan</td></tr><tr><td>Mahu baki waranti pengeluar</td><td>Tiada</td><td>Mungkin ada untuk unit baharu</td></tr><tr><td>Sanggup tunggu unit yang betul</td><td>Sesuai</td><td>Sesuai</td></tr></tbody></table></section><section><h2>Kira Kos, Bukan Harga Sahaja</h2><ul><li><strong>Cukai jalan:</strong> enjin lebih besar bermakna bayaran lebih tinggi setiap tahun.</li><li><strong>Alat ganti:</strong> tanya harga dua atau tiga bahagian yang biasa rosak sebelum beli.</li><li><strong>Insurans:</strong> minta sebut harga untuk unit itu, bukan model secara umum.</li><li><strong>Pinjaman:</strong> kadar dan margin berbeza ikut umur kereta.</li></ul></section><section><h2>Tiga Soalan Sebelum Putuskan</h2><ol><li>Siapa akan servis kereta ini, dan berapa jauh bengkelnya?</li><li>Kalau rosak bulan depan, adakah saya mampu baiki?</li><li>Apa bukti sejarah unit ini yang saya pegang?</li></ol></section><section><h2>Soalan Lazim (FAQ)</h2><div><div><h3>Recon atau terpakai lebih berbaloi?</h3><p>Bergantung kepada model dan unit. Terpakai tempatan biasanya lebih mudah diurus untuk kereta harian, manakala recon berbaloi apabila anda mahu model atau spesifikasi yang sukar didapati di sini.</p></div><div><h3>Kereta recon susah nak dapat loan?</h3><p>Tidak semestinya. Banyak bank membiayai recon, tetapi kadar, margin dan had umur berbeza. Semak dengan bank sebelum bayar deposit.</p></div></div></section><section><h2>Baca Seterusnya</h2><div><a href=\"https://drevo.my/articles/beza-kereta-recon-dan-terpakai\"><p>Panduan Beli</p><p>Beza Kereta Recon &amp; Terpakai: Mana Lebih Berbaloi?</p></a><a href=\"https://drevo.my/articles/cara-baca-auction-sheet-jepun\"><p>Panduan Beli</p><p>Cara Baca Auction Sheet Jepun, Dengan Contoh</p></a><a href=\"https://drevo.my/articles/cara-kira-ansuran-kereta-dan-dsr\"><p>Kewangan</p><p>Cara Kira Ansuran Kereta &amp; DSR</p></a></div></section><div><p>Tak jumpa kereta yang sesuai?</p><p>Namakan kereta yang anda mahu di Find Me. Penjual yang ada kereta itu akan menjawab. Percuma untuk pembeli.</p><div><a href=\"https://drevo.my/find-me\">Namakan kereta anda</a><a href=\"https://drevo.my/showroom?condition=used\">Lihat kereta terpakai</a></div></div>"
+  },
+  "request-kereta-terpakai-malaysia": {
+    "slug": "request-kereta-terpakai-malaysia",
+    "title": "Request Kereta Terpakai Di Malaysia: Biar Salesman Hubungi Anda",
+    "description": "Cara hantar permintaan kereta terpakai di Drevo, apa yang penjual nampak, cara pilih antara jawapan, dan cara kekal selamat.",
+    "datePublished": "2026-12-26",
+    "dateModified": "2026-12-26",
+    "faqs": [
+      {
+        "q": "Bagaimana request kereta terpakai di Malaysia?",
+        "a": "Di Drevo, buka Find Me, namakan kereta dan bajet anda, kemudian tunggu penjual yang ada kereta itu menjawab."
+      },
+      {
+        "q": "Adakah semua permintaan mendapat jawapan?",
+        "a": "Tidak. Hanya penjual yang ada kereta itu akan membalas, jadi model yang jarang atau bajet yang terlalu rendah mungkin tidak dapat jawapan."
+      },
+      {
+        "q": "Nombor telefon saya akan tersebar?",
+        "a": "Penjual tidak menerima nama, telefon atau email anda sehingga anda membalas mereka. Nombor WhatsApp untuk makluman, jika diberi, boleh dilihat oleh penjual yang menjawab."
+      }
+    ],
+    "jsonLd": {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Request Kereta Terpakai Di Malaysia: Biar Salesman Hubungi Anda",
+          "description": "Cara hantar permintaan kereta terpakai di Drevo, apa yang penjual nampak, cara pilih antara jawapan, dan cara kekal selamat.",
+          "datePublished": "2026-12-26",
+          "dateModified": "2026-12-26",
+          "author": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia"
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia",
+            "url": "https://drevo.my"
+          },
+          "url": "https://drevo.my/articles/request-kereta-terpakai-malaysia",
+          "inLanguage": "ms"
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Bagaimana request kereta terpakai di Malaysia?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Di Drevo, buka Find Me, namakan kereta dan bajet anda, kemudian tunggu penjual yang ada kereta itu menjawab."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Adakah semua permintaan mendapat jawapan?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tidak. Hanya penjual yang ada kereta itu akan membalas, jadi model yang jarang atau bajet yang terlalu rendah mungkin tidak dapat jawapan."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Nombor telefon saya akan tersebar?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Penjual tidak menerima nama, telefon atau email anda sehingga anda membalas mereka. Nombor WhatsApp untuk makluman, jika diberi, boleh dilihat oleh penjual yang menjawab."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "html": "<h1>Request kereta, biar mereka hubungi</h1><p>Cara hantar permintaan kereta terpakai di Drevo, apa yang penjual nampak, cara pilih antara jawapan, dan cara kekal selamat.</p><ul><li><strong>Anda hantar satu permintaan.</strong> Penjual yang ada kereta itu menjawab, sehingga 5.</li><li><strong>Privasi:</strong> penjual hanya nampak kereta yang dicari sehingga anda membalas.</li><li><strong>Percuma</strong> untuk pembeli, dengan akaun pembeli percuma.</li></ul><ul><li>5 penjual paling ramai untuk satu permintaan</li><li>30 hari permintaan dibuka</li></ul><section><h2>Cara Hantar Permintaan</h2><ol><li>Buka <a href=\"https://drevo.my/find-me\">Find Me</a> dan pilih baharu atau terpakai.</li><li>Namakan jenama, model dan bajet anda.</li><li>Daftar atau log masuk akaun pembeli percuma, supaya jawapan sampai kepada anda.</li><li>Tunggu jawapan penjual, kemudian pilih siapa yang anda mahu balas.</li></ol></section><section><h2>Apa Yang Penjual Nampak</h2><table><thead><tr><th>Maklumat</th><th>Sebelum anda balas</th><th>Selepas anda balas</th></tr></thead><tbody><tr><td>Kereta yang dicari</td><td>Nampak</td><td>Nampak</td></tr><tr><td>Nama, telefon, email</td><td>Tidak</td><td>Penjual yang anda balas sahaja</td></tr></tbody></table><p>Jika anda memberi nombor WhatsApp untuk makluman, penjual yang menjawab boleh melihat nombor itu.</p></section><section><h2>Cara Pilih Antara Jawapan</h2><div><h3>Sebelum balas atau bayar</h3><ol><li>Unit sebenar dengan tahun, jarak dan gambar</li><li>Harga penuh, bukan ansuran sahaja</li><li>Lokasi untuk tengok kereta</li><li>Syarat deposit bertulis</li><li>Halaman penjual dan cara mereka menjawab soalan</li></ol></div></section><section><h2>Kekal Selamat</h2><p>Drevo tidak menjual kereta itu. Jual beli adalah antara anda dan penjual. Semak kereta, geran dan dokumen sebelum membayar, dan baca <a href=\"https://drevo.my/articles/risiko-beli-kereta-bawah-rm30000\">tanda penipuan yang biasa</a>.</p></section><section><h2>Soalan Lazim (FAQ)</h2><div><div><h3>Bagaimana request kereta terpakai di Malaysia?</h3><p>Di Drevo, buka Find Me, namakan kereta dan bajet anda, kemudian tunggu penjual yang ada kereta itu menjawab.</p></div><div><h3>Adakah semua permintaan mendapat jawapan?</h3><p>Tidak. Hanya penjual yang ada kereta itu akan membalas, jadi model yang jarang atau bajet yang terlalu rendah mungkin tidak dapat jawapan.</p></div><div><h3>Nombor telefon saya akan tersebar?</h3><p>Penjual tidak menerima nama, telefon atau email anda sehingga anda membalas mereka. Nombor WhatsApp untuk makluman, jika diberi, boleh dilihat oleh penjual yang menjawab.</p></div></div></section><section><h2>Baca Seterusnya</h2><div><a href=\"https://drevo.my/articles/cara-minta-salesman-cari-kereta\"><p>Panduan Beli</p><p>Cara Minta Salesman Cari Kereta Untuk Anda</p></a><a href=\"https://drevo.my/articles/facebook-group-vs-request-kereta\"><p>Panduan Beli</p><p>Post Di Facebook Group vs Guna Platform Request</p></a><a href=\"https://drevo.my/articles/risiko-beli-kereta-bawah-rm30000\"><p>Panduan Beli</p><p>Risiko Beli Kereta Bawah RM30,000</p></a></div></section><div><p>Cuba Find Me</p><p>Namakan kereta yang anda mahu. Penjual yang ada kereta itu akan menjawab. Percuma untuk pembeli, tiada kewajipan membeli.</p><div><a href=\"https://drevo.my/find-me\">Namakan kereta anda</a><a href=\"https://drevo.my/showroom?condition=used\">Atau tengok showroom</a></div></div>"
+  },
+  "risiko-beli-kereta-bawah-rm30000": {
+    "slug": "risiko-beli-kereta-bawah-rm30000",
+    "title": "Risiko Beli Kereta Bawah RM30,000: Scam, Banjir & Meter Diubah (2026)",
+    "description": "Tanda penipuan iklan kereta murah, kereta bekas banjir, meter jarak diubah dan sejarah kemalangan yang disembunyikan, serta apa perlu buat sebelum bayar.",
+    "datePublished": "2026-12-26",
+    "dateModified": "2026-12-26",
+    "faqs": [
+      {
+        "q": "Adakah semua kereta bawah RM30,000 berisiko?",
+        "a": "Tidak semestinya. Banyak kereta dalam julat ini elok. Risikonya datang daripada kereta lama yang kurang dijaga dan iklan palsu yang guna harga murah sebagai umpan."
+      },
+      {
+        "q": "Apa perlu buat jika sudah terpindahkan wang kepada scammer?",
+        "a": "Hubungi Pusat Respons Scam Kebangsaan di 997 secepat mungkin dan buat laporan polis. Simpan semua mesej dan bukti bayaran."
+      },
+      {
+        "q": "Deposit kereta boleh dipulangkan?",
+        "a": "Bergantung kepada apa yang dipersetujui. Tulis syarat pemulangan sebelum bayar, contohnya jika pinjaman ditolak atau pemeriksaan gagal."
+      }
+    ],
+    "jsonLd": {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Article",
+          "headline": "Risiko Beli Kereta Bawah RM30,000: Scam, Banjir & Meter Diubah (2026)",
+          "description": "Tanda penipuan iklan kereta murah, kereta bekas banjir, meter jarak diubah dan sejarah kemalangan yang disembunyikan, serta apa perlu buat sebelum bayar.",
+          "datePublished": "2026-12-26",
+          "dateModified": "2026-12-26",
+          "author": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia"
+          },
+          "publisher": {
+            "@type": "Organization",
+            "name": "Drevo Malaysia",
+            "url": "https://drevo.my"
+          },
+          "url": "https://drevo.my/articles/risiko-beli-kereta-bawah-rm30000",
+          "inLanguage": "ms"
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Adakah semua kereta bawah RM30,000 berisiko?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tidak semestinya. Banyak kereta dalam julat ini elok. Risikonya datang daripada kereta lama yang kurang dijaga dan iklan palsu yang guna harga murah sebagai umpan."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Apa perlu buat jika sudah terpindahkan wang kepada scammer?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Hubungi Pusat Respons Scam Kebangsaan di 997 secepat mungkin dan buat laporan polis. Simpan semua mesej dan bukti bayaran."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Deposit kereta boleh dipulangkan?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Bergantung kepada apa yang dipersetujui. Tulis syarat pemulangan sebelum bayar, contohnya jika pinjaman ditolak atau pemeriksaan gagal."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "html": "<h1>Kereta bawah RM30,000</h1><p>Tanda penipuan iklan kereta murah, kereta bekas banjir, meter jarak diubah dan sejarah kemalangan yang disembunyikan, serta apa perlu buat sebelum bayar.</p><ul><li><strong>Harga terlalu murah</strong> dan desakan bayar deposit segera ialah tanda bahaya paling biasa.</li><li><strong>Jangan bayar</strong> sebelum melihat kereta, geran dan orang yang menjualnya.</li><li><strong>Semak akaun bank</strong> di portal Semak Mule polis sebelum pindahkan wang.</li></ul><ul><li>997 Pusat Respons Scam Kebangsaan</li><li>1,622 kes kenderaan di Tribunal Pengguna, 2020 hingga pertengahan 2026</li></ul><section><h2>Penipuan Iklan Kereta Murah</h2><p>Pada November 2026, seorang lelaki di Tanjung Malim dilaporkan rugi RM23,580 selepas melihat iklan SUV murah di Facebook. Dia diminta membayar beberapa kali ke tiga akaun berbeza untuk deposit, insurans penghantaran dan cagaran. Alamat untuk ambil kereta itu rupanya palsu.</p><ul><li>Penjual enggan berjumpa atau menunjukkan kereta</li><li>Diminta bayar ke beberapa akaun, atau akaun atas nama lain</li><li>Alasan kereta perlu dihantar dahulu selepas bayaran</li><li>Harga jauh di bawah iklan lain untuk model dan tahun yang sama</li></ul></section><section><h2>Tanda Kereta Bekas Banjir</h2><ul><li>Bau hapak yang kembali walaupun sudah diwangikan</li><li>Karat pada rel tempat duduk, skru bawah karpet atau pedal</li><li>Kesan lumpur atau garis air di ruang but dan bawah tayar ganti</li><li>Lampu amaran atau fungsi elektrik yang sekejap hidup sekejap mati</li></ul></section><section><h2>Meter Jarak Diubah</h2><p>Bandingkan jarak pada meter dengan rekod servis, pelekat servis lama dan haus pada stereng, pedal dan tempat duduk. Meter rendah pada kereta yang nampak sangat haus patut dipersoalkan. Pemeriksaan tukar nama biasa tidak membuktikan jarak itu betul.</p></section><section><h2>Sebelum Anda Bayar</h2><div><h3>Selesaikan ikut turutan</h3><ol><li>Lihat kereta secara fizikal, pada waktu siang</li><li>Padankan nombor casis dan enjin dengan geran</li><li>Sahkan penjual ialah pemilik atau wakil yang ada surat kebenaran</li><li>Semak baki pinjaman dan minta surat penyelesaian bank</li><li>Buat pemeriksaan MV15, dan B2 jika ragu</li><li>Semak nombor akaun di Semak Mule</li><li>Ambil resit bertulis yang menyatakan bila deposit dipulangkan</li></ol></div></section><section><h2>Soalan Lazim (FAQ)</h2><div><div><h3>Adakah semua kereta bawah RM30,000 berisiko?</h3><p>Tidak semestinya. Banyak kereta dalam julat ini elok. Risikonya datang daripada kereta lama yang kurang dijaga dan iklan palsu yang guna harga murah sebagai umpan.</p></div><div><h3>Apa perlu buat jika sudah terpindahkan wang kepada scammer?</h3><p>Hubungi Pusat Respons Scam Kebangsaan di 997 secepat mungkin dan buat laporan polis. Simpan semua mesej dan bukti bayaran.</p></div><div><h3>Deposit kereta boleh dipulangkan?</h3><p>Bergantung kepada apa yang dipersetujui. Tulis syarat pemulangan sebelum bayar, contohnya jika pinjaman ditolak atau pemeriksaan gagal.</p></div></div></section><section><h2>Baca Seterusnya</h2><div><a href=\"https://drevo.my/articles/checklist-puspakom-b2-pembeli\"><p>Panduan Beli</p><p>Checklist Puspakom B2 Untuk Pembeli</p></a><a href=\"https://drevo.my/articles/harga-axia-myvi-saga-bezza-terpakai\"><p>Panduan Beli</p><p>Harga Axia, Myvi, Saga &amp; Bezza Terpakai</p></a><a href=\"https://drevo.my/articles/cara-kira-ansuran-kereta-dan-dsr\"><p>Kewangan</p><p>Cara Kira Ansuran Kereta &amp; DSR</p></a></div></section><div><p>Tak jumpa kereta yang sesuai?</p><p>Namakan kereta yang anda mahu di Find Me. Penjual yang ada kereta itu akan menjawab. Percuma untuk pembeli.</p><div><a href=\"https://drevo.my/find-me\">Namakan kereta anda</a><a href=\"https://drevo.my/showroom?condition=used\">Lihat kereta terpakai</a></div></div>"
   },
   "cara-buat-sales-agreement-kereta-terpakai": {
     "slug": "cara-buat-sales-agreement-kereta-terpakai",

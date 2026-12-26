@@ -13,11 +13,12 @@ import { FEATURES as FEATURE_PAGES, ORDER as FEATURE_ORDER, featureTitle, featur
 import { SALESMAN_PLANS, DEALER_PLANS } from "../src/utils/plans.js";
 import { TERMS, PRIVACY, DPA, LEGAL_META } from "../src/legal/legalDocs.js";
 import {
-  HUB_BASE, HUB_LIVE, HUB_ROW_COLS, buildHubs, hubSlug as hubSlugOf, findHub, hubCopy, hubCrumbs, hubCarFilter, faqLd, breadcrumbLd, yearLine, HUB_GUIDES,
+  HUB_BASE, HUB_LIVE, HUB_ROW_COLS, buildHubs, hubSlug as hubSlugOf, findHub, hubCopy, hubCrumbs, hubCarFilter, faqLd, breadcrumbLd, yearLine, HUB_GUIDES, findHubOrGuide, findMePath, modelGuideLinks, MODEL_GUIDES,
 } from "../src/utils/modelHubs.js";
 import { canonicalModel } from "../src/utils/modelKey.js";
 import { ARTICLE_PAGES as ARTICLES } from "../src/config/articlePages.generated.js";
-import { FIND_ME_COPY, FIND_ME_SEO } from "../src/config/findMeCopy.js";
+import { FIND_ME_COPY, FIND_ME_SEO, FIND_ME_GUIDES } from "../src/config/findMeCopy.js";
+import { ARTICLES as ARTICLE_LIST, BUYER_ARTICLE_CATEGORIES } from "../src/config/articleList.js";
 import { CALC_META } from "../src/config/calculatorCopy.js";
 import { LOAN_TENURES, LOAN_DEPOSIT_PCT, loanBrandFromSlug, loanPath, loanModels, loanCopy, loanMonthly, loanFaqLd, rmLoan, modelGuide, loanSections } from "../src/utils/brandLoan.js";
 import { splitStock } from "../src/utils/stock.js";
@@ -266,8 +267,8 @@ const NEWCAR_L = {
 };
 
 const HUB_L = {
-  ms: { used: (b) => `${b} terpakai`, modelsFor: (b) => `Model ${b} yang dijual`, others: (b) => `Model ${b} yang lain`, byYear: (n) => `Harga mintaan ${n} ikut tahun`, guide: "Panduan pembeli", faq: "Soalan lazim", browse: "Layari semua kereta terpakai", calc: "Kalkulator loan kereta", guides: "Panduan pembeli", alt: (n, st) => `${n} dijual${st ? ` di ${st}` : ""}`, english: "English", crumbs: "ms" },
-  en: { used: (b) => `Used ${b}`, modelsFor: (b) => `${b} models for sale`, others: (b) => `Other ${b} models`, byYear: (n) => `${n} asking prices by year`, guide: "Buyer's guide", faq: "FAQ", browse: "Browse all used cars", calc: "Car loan calculator", guides: "Buyer's guide", alt: (n, st) => `${n} for sale${st ? ` in ${st}` : ""}`, english: "English", crumbs: "en" },
+  ms: { guideHead: (n) => `Sebelum beli ${n} terpakai`, find: "Namakan kereta anda di Find Me", modelGuides: "Panduan model popular", used: (b) => `${b} terpakai`, modelsFor: (b) => `Model ${b} yang dijual`, others: (b) => `Model ${b} yang lain`, byYear: (n) => `Harga mintaan ${n} ikut tahun`, guide: "Panduan pembeli", faq: "Soalan lazim", browse: "Layari semua kereta terpakai", calc: "Kalkulator loan kereta", guides: "Panduan pembeli", alt: (n, st) => `${n} dijual${st ? ` di ${st}` : ""}`, english: "English", crumbs: "ms" },
+  en: { guideHead: (n) => `Before you buy a used ${n}`, find: "Name your car on Find Me", modelGuides: "Popular model guides", used: (b) => `Used ${b}`, modelsFor: (b) => `${b} models for sale`, others: (b) => `Other ${b} models`, byYear: (n) => `${n} asking prices by year`, guide: "Buyer's guide", faq: "FAQ", browse: "Browse all used cars", calc: "Car loan calculator", guides: "Buyer's guide", alt: (n, st) => `${n} for sale${st ? ` in ${st}` : ""}`, english: "English", crumbs: "en" },
 };
 
 function buildHubHtml(hubs, brand, model, cars) {
@@ -290,6 +291,7 @@ function buildHubHtml(hubs, brand, model, cars) {
   const parts = (lang) => {
     const L = HUB_L[lang];
     const copy = hubCopy(brand, model, lang);
+    const guide = model ? MODEL_GUIDES[model.path] : null;
     let nav = "";
     if (!brand) {
       nav = hubs.map((b) => `<h2><a href="${SITE_URL}${b.path}">${esc(L.used(b.brand))}</a> (${b.count})</h2><ul>${b.models.map((m) => hubLink(m, `${b.brand} ${m.model}`)).join("")}</ul>`).join("\n    ");
@@ -301,7 +303,10 @@ function buildHubHtml(hubs, brand, model, cars) {
     }
     const photos = photosFor(L);
     const inner = `${photos ? `<div>\n      ${photos}\n    </div>` : ""}
-    ${brand ? `<h2>${esc(copy.listName)}</h2>\n    <ul>\n      ${carItems}\n    </ul>` : ""}
+    ${brand && cars.length ? `<h2>${esc(copy.listName)}</h2>\n    <ul>\n      ${carItems}\n    </ul>` : ""}
+    ${guide ? `<h2>${esc(L.guideHead(`${brand.brand} ${model.model}`))}</h2>\n    <ul>${guide[lang].map((t) => `<li>${esc(t)}</li>`).join("")}</ul>\n    <ul>${modelGuideLinks(guide).map((g) => `<li><a href="${SITE_URL}${g.path}">${esc(g.title)}</a></li>`).join("")}</ul>` : ""}
+    ${model ? `<p><a href="${esc(SITE_URL + findMePath(brand.brand, model.model))}">${esc(L.find)}</a></p>` : ""}
+    ${!brand ? `<h2>${esc(L.modelGuides)}</h2><ul>${Object.entries(MODEL_GUIDES).map(([path, g]) => `<li><a href="${SITE_URL}${path}">${esc(`${g.brand} ${g.model}`)}</a></li>`).join("")}</ul>` : ""}
     ${model && model.byYear.length > 1 ? `<h2>${esc(L.byYear(`${brand.brand} ${model.model}`))}</h2>\n    <ul>${model.byYear.map((y) => `<li>${esc(yearLine(y, lang))}</li>`).join("")}</ul>` : ""}
     ${model && HUB_GUIDES[model.path] ? `<p>${esc(L.guide)}: <a href="${SITE_URL}${HUB_GUIDES[model.path].path}">${esc(HUB_GUIDES[model.path].title)}</a></p>` : ""}
     ${nav}
@@ -806,6 +811,8 @@ function findMeBody() {
     <h1>${esc(ms.h1)}</h1>
     ${block(ms, 2)}
     <p><a href="${SITE_URL}/showroom">Lihat kereta di Drevo</a></p>
+    <h2>${esc(FIND_ME_GUIDES.ms)}</h2>
+    <ul>${FIND_ME_GUIDES.links.map(([path, title]) => `<li><a href="${SITE_URL}${path}">${esc(title)}</a></li>`).join("")}</ul>
     <section lang="en">
     <h2>English</h2>
     <p><strong>${esc(en.h1)}</strong></p>
@@ -1089,6 +1096,8 @@ function buildArticleHtml(slug, canonical) {
   // article served as lang="ms" with Malay links reads to Google as Malay.
   // New copy says Drevo (BRAND-1); the Malay pages rename on switch day.
   const en = a.lang === "en";
+  const forBuyers = !en && ARTICLE_LIST.some((x) => x.slug === slug && BUYER_ARTICLE_CATEGORIES.includes(x.category));
+  const findMe = forBuyers ? ` · <a href="${SITE_URL}/find-me">Namakan kereta yang anda cari</a>` : "";
   const extraHead = `
   <meta property="article:published_time" content="${esc(a.datePublished)}" />
   <meta property="article:modified_time" content="${esc(a.dateModified)}" />`;
@@ -1097,7 +1106,7 @@ function buildArticleHtml(slug, canonical) {
 ${a.html}
       <p>${en
         ? `<a href="${SITE_URL}/articles">All guides</a> · <a href="${SITE_URL}/showroom">Browse cars for sale</a>`
-        : `<a href="${SITE_URL}/articles">Semua panduan</a> · <a href="${SITE_URL}/showroom">Lihat kereta dijual</a>`}</p>
+        : `<a href="${SITE_URL}/articles">Semua panduan</a> · <a href="${SITE_URL}/showroom">Lihat kereta dijual</a>${findMe}`}</p>
     </article>
   </main>`;
   return htmlShell({ lang: en ? "en" : "ms", title: `${a.title} · ${en ? "Drevo" : "Drevo"}`, description: a.description, canonical, jsonLd: [a.jsonLd], body, ogType: "article", extraHead });
@@ -1569,11 +1578,11 @@ async function render(req) {
     if (subdomain) return new Response("Not found", { status: 404 });
     const hubs = await getHubs();
     const [, bSlug, mSlug] = hubMatch;
-    const { brand, model } = findHub(hubs, bSlug && decodeURIComponent(bSlug), mSlug && decodeURIComponent(mSlug));
-    // Unknown brand/model, or one with no live car: a real 404, never an empty
-    // page (soft 404) and never the generic fallback.
+    const { brand, model } = findHubOrGuide(hubs, bSlug && decodeURIComponent(bSlug), mSlug && decodeURIComponent(mSlug));
+    // Unknown brand/model, or one with no live car and no written guide: a real 404,
+    // never an empty page (soft 404) and never the generic fallback.
     if ((bSlug && !brand) || (mSlug && !model)) return new Response("Not found", { status: 404 });
-    const cars = brand ? await getHubCars(brand, model) : [];
+    const cars = brand && (!model || model.count) ? await getHubCars(brand, model) : [];
     return html(buildHubHtml(hubs, brand, model, cars));
   }
 

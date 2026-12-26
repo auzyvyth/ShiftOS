@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { postName, postYears, postBudget, postPlace, postAge, MAX_SELLERS_PER_POST } from '../../utils/findMe';
-import { FIND_ME_SEO } from '../../config/findMeCopy';
+import { FIND_ME_SEO, FIND_ME_GUIDES } from '../../config/findMeCopy';
 import { ShieldIcon, Thumb, photoFor, useModelPhotos } from './shared';
 
 // /find-me landing (FINDME-4, desktop redesign FINDME-5A 2026-12-26). White page, hairlines, one
@@ -147,7 +147,7 @@ export default function FindMeLanding({ viewer, posts, mine, loadErr, onStart, o
           </div>
         </section>
 
-        <section className="fm-sec fm-faq-sec fm-sec-last">
+        <section className="fm-sec fm-faq-sec">
           <div className="fm-sec-top"><h2 className="fm-sec-h">{seo.faqTitle}</h2></div>
           <div className="fm-faq">
             {seo.faq.map(([q, a]) => (
@@ -157,6 +157,15 @@ export default function FindMeLanding({ viewer, posts, mine, loadErr, onStart, o
               </details>
             ))}
           </div>
+        </section>
+
+        <section className="fm-sec fm-sec-last">
+          <div className="fm-sec-top"><h2 className="fm-sec-h">{FIND_ME_GUIDES[i18n.language?.startsWith('ms') ? 'ms' : 'en']}</h2></div>
+          <ul className="fm-reads">
+            {FIND_ME_GUIDES.links.map(([to, title]) => (
+              <li key={to}><Link to={to}>{title} <ArrowRight size={16} aria-hidden="true" /></Link></li>
+            ))}
+          </ul>
         </section>
       </div>
     </div>

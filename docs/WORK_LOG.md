@@ -9,6 +9,9 @@ released to drevo.my through a PR into `main`. A line marked *(not in git)* was 
 the chat notes and not checked against code.
 
 ## 26 Dec 2026
+- Search and AI search, the rest of the brief (FINDME-SEO-2, owner: "Did you take on every task there?"): ten Malay
+  buyer guides, buying guides on five small-car model pages, links from the guides to Find Me and the showroom, and the
+  AI reader file now written correctly by the build. Staging.
 - Home page on laptop (HERO-SIDE, owner: "make it the same shape as before ... make everything visible in the first view frame ... move it to the right, and move it up"): from 1280px wide the search box keeps its old size and sits at the bottom right inside a hero sized to the screen, the car stays above it and the offer details list down the left; the hero changes slide every 2 seconds (still pauses under the mouse). A first try with a smaller box in a side column was rejected and undone. Phones unchanged apart from the 2 seconds. No database change. (into staging)
 - Drevo Deals (owner: "compact the spaces", "get rid of the upper thin bar", "add an animation on hover"): one spacing scale for card gaps, card padding, section gaps and page edges on all three Deals views; brand and model pages now use the same width as the home; removed the coloured line on brand cards and the short line before the eyebrow; hover lift, car zoom and arrow nudge on cards, with a press state on phones and no motion when reduced motion is set. No database change. (into staging)
 - Released to drevo.my, about 5:50 PM, nobody live (owner: "Switch off"). PR #817 took only the car assistant switch-off (ASK-7) to `main`, so the chat button is gone on the live site. Checked on `/` and `/showroom`. The rest of staging stays unreleased. No database change.

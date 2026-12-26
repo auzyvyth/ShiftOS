@@ -120,6 +120,16 @@ const ArticlesIndexPage  = lazy(() => import("./pages/ArticlesIndexPage"));
 const PuspakomB5B7Article = lazy(() => import("./pages/articles/PuspakomB5B7Article"));
 const MySikapArticle     = lazy(() => import("./pages/articles/MySikapArticle"));
 const ReconArticle       = lazy(() => import("./pages/articles/ReconArticle"));
+const AuctionSheetArticle = lazy(() => import("./pages/articles/AuctionSheetArticle"));
+const PuspakomB2Article = lazy(() => import("./pages/articles/PuspakomB2Article"));
+const RisikoKeretaMurahArticle = lazy(() => import("./pages/articles/RisikoKeretaMurahArticle"));
+const HargaKeretaKecilArticle = lazy(() => import("./pages/articles/HargaKeretaKecilArticle"));
+const AnsuranDsrArticle = lazy(() => import("./pages/articles/AnsuranDsrArticle"));
+const ReconAtauTerpakaiArticle = lazy(() => import("./pages/articles/ReconAtauTerpakaiArticle"));
+const CariTanpaListingArticle = lazy(() => import("./pages/articles/CariTanpaListingArticle"));
+const MintaSalesmanArticle = lazy(() => import("./pages/articles/MintaSalesmanArticle"));
+const RequestKeretaArticle = lazy(() => import("./pages/articles/RequestKeretaArticle"));
+const FacebookVsRequestArticle = lazy(() => import("./pages/articles/FacebookVsRequestArticle"));
 const UrusStokDigitalArticle = lazy(() => import("./pages/articles/UrusStokDigitalArticle"));
 const AppTerbaikDealerArticle = lazy(() => import("./pages/articles/AppTerbaikDealerArticle"));
 const KomisenSalesmanArticle = lazy(() => import("./pages/articles/KomisenSalesmanArticle"));
@@ -280,6 +290,16 @@ function App() {
           <Route path="/articles/apa-itu-puspakom-b5-b7" element={<PuspakomB5B7Article />} />
           <Route path="/articles/cara-pindah-milik-kereta-mysikap" element={<MySikapArticle />} />
           <Route path="/articles/beza-kereta-recon-dan-terpakai" element={<ReconArticle />} />
+          <Route path="/articles/cara-baca-auction-sheet-jepun" element={<AuctionSheetArticle />} />
+          <Route path="/articles/checklist-puspakom-b2-pembeli" element={<PuspakomB2Article />} />
+          <Route path="/articles/risiko-beli-kereta-bawah-rm30000" element={<RisikoKeretaMurahArticle />} />
+          <Route path="/articles/harga-axia-myvi-saga-bezza-terpakai" element={<HargaKeretaKecilArticle />} />
+          <Route path="/articles/cara-kira-ansuran-kereta-dan-dsr" element={<AnsuranDsrArticle />} />
+          <Route path="/articles/bila-patut-beli-recon-atau-terpakai" element={<ReconAtauTerpakaiArticle />} />
+          <Route path="/articles/cari-kereta-tanpa-tengok-listing" element={<CariTanpaListingArticle />} />
+          <Route path="/articles/cara-minta-salesman-cari-kereta" element={<MintaSalesmanArticle />} />
+          <Route path="/articles/request-kereta-terpakai-malaysia" element={<RequestKeretaArticle />} />
+          <Route path="/articles/facebook-group-vs-request-kereta" element={<FacebookVsRequestArticle />} />
           <Route path="/articles/cara-urus-stok-kereta-terpakai-sistem-digital" element={<UrusStokDigitalArticle />} />
           <Route path="/articles/app-terbaik-dealer-kereta-terpakai-malaysia" element={<AppTerbaikDealerArticle />} />
           <Route path="/articles/cara-kira-komisen-salesman-kereta" element={<KomisenSalesmanArticle />} />
