@@ -1210,7 +1210,7 @@ const CSS = `
     .dl-bf { padding-top: 40px; }
     .dl-bc { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: 12px; padding: 22px 22px 20px; }
     .dl-bc-name { font-size: 28px; }
-    .dl-bc-car { height: auto; min-height: 170px; align-self: stretch; position: relative; }
+    .dl-bc-car { height: auto; min-height: 124px; align-self: stretch; position: relative; }
     .dl-bc-car .dl-bc-img { position: absolute; inset: 0; }
     .dl-bc-reb strong { font-size: clamp(32px, 3.4vw, 46px); }
     .dl-bc-cta { flex: 0 0 auto; }
@@ -1259,5 +1259,8 @@ const CSS = `
     .dl-remind { max-width: 50%; }
   }
   /* Cards are wide enough for the car to rise beside the brand name only from here. */
-  @media (min-width: 1100px) { .dl-bc { grid-template-areas: "head car" "reb car" "gifts gifts" "foot foot"; } }
+  @media (min-width: 1100px) {
+    .dl-bc { grid-template-areas: "head car" "reb car" "gifts gifts" "foot foot"; }
+    .dl-bc-car { min-height: 170px; }
+  }
 `;
