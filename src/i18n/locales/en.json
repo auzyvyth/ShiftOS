@@ -7187,7 +7187,7 @@
     "how1": "Name your car",
     "how1Sub": "Tell us the brand, model and budget in a few short questions.",
     "how2": "Sellers answer",
-    "how2Sub": "We tell sellers of that brand. Only sellers who have the car will answer.",
+    "how2Sub": "We tell active sellers on Drevo. Only sellers who have the car will answer.",
     "how3": "You choose the seller",
     "how3Sub": "Up to {{max}} sellers answer. You decide who can contact you.",
     "latestTitle": "Latest buyer requests",

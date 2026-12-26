@@ -20,7 +20,7 @@ export const FIND_ME_SEO = {
     howTitle: 'Cara Drevo berfungsi',
     steps: [
       ['Namakan kereta anda', 'Beritahu jenama, model dan bajet anda dalam beberapa soalan ringkas.'],
-      ['Penjual menjawab', 'Kami maklumkan penjual jenama tersebut. Hanya penjual yang ada kereta itu akan menjawab.'],
+      ['Penjual menjawab', 'Kami maklumkan penjual aktif di Drevo. Hanya penjual yang ada kereta itu akan menjawab.'],
       ['Anda pilih penjual', 'Sehingga 5 penjual menjawab. Anda tentukan siapa yang boleh menghubungi anda.'],
     ],
     faqTitle: 'Soalan lazim',
@@ -41,7 +41,7 @@ export const FIND_ME_SEO = {
     howTitle: 'How Drevo works',
     steps: [
       ['Name your car', 'Tell us the brand, model and budget in a few short questions.'],
-      ['Sellers answer', 'We tell sellers of that brand. Only sellers who have the car will answer.'],
+      ['Sellers answer', 'We tell active sellers on Drevo. Only sellers who have the car will answer.'],
       ['You choose the seller', 'Up to 5 sellers answer. You decide who can contact you.'],
     ],
     faqTitle: 'Common questions',
