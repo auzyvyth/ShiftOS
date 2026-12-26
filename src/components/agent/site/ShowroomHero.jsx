@@ -392,7 +392,7 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
       </div>
       {types.length > 1 && (
         <div className="sr-tabs" role="group" aria-label={t("apx.bodyType")}>
-          <button type="button" aria-pressed={!pickedType} onClick={() => onPickType('')}>{t('apx.allVehicles')} <em>{total}</em></button>
+          <button type="button" aria-pressed={!pickedType} onClick={() => onPickType('')}>{t(models ? 'ap.all' : 'apx.allVehicles')} <em>{total}</em></button>
           {types.map(([ty, c]) => <button key={ty} type="button" aria-pressed={pickedType === ty} onClick={() => onPickType(ty)}>{ty} <em>{c}</em></button>)}
         </div>
       )}
