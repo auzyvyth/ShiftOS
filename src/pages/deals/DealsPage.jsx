@@ -1241,8 +1241,7 @@ const CSS = `
     .dl-mc { padding: 12px; }
     .dl-mc-reb { padding: 0; font-size: 13.5px; }
     .dl-mc-badge { height: 28px; padding: 0 10px; font-size: 13px; }
-    .dl-mc-img { display: flex; align-items: center; justify-content: center; height: 92px; margin: 14px 0 8px; padding: 0; }
-    .dl-mc-img img, .dl-mc-img img:not(.dl-cut) { width: auto; max-width: 100%; max-height: 100%; aspect-ratio: auto; object-fit: contain; }
+    .dl-mc-img { margin: 26px 0 4px; padding: 0; }
     .dl-mc > b { padding: 0; font-size: 21px; line-height: inherit; }
     .dl-mc-f { margin-top: 4px; padding: 0; }
     .dl-ask { padding: 16px 14px; gap: 6px; justify-content: flex-start; }
