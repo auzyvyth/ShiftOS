@@ -28,10 +28,12 @@ import NewCarPicker, { NEW_CAR_PICKER_CSS } from '../components/marketplace/NewC
 import BrandFeature from '../components/marketplace/BrandFeature';
 import SectionBoundary from '../components/SectionBoundary';
 import HeroDealsTab from '../components/marketplace/HeroDealsTab';
+import HeroSlides from '../components/marketplace/HeroSlides';
 import { brandFeatureCards } from '../utils/brandFeature';
 import { liveNewCarBrands } from '../utils/newCars';
 import SkeletonCard from '../components/ui/SkeletonCard';
 import useMarketplaceStats from '../hooks/useMarketplaceStats';
+import useMarketplaceSettings from '../hooks/useMarketplaceSettings';
 import SellerProofLine from '../components/SellerProofLine';
 import AboutDrevo from '../components/AboutDrevo';
 import StaleListingsNotice from '../components/StaleListingsNotice';
@@ -76,6 +78,7 @@ export default function MarketplacePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const ctaCtx = useCTAContext();
+  const { settings: marketplaceSettings } = useMarketplaceSettings();
   const { addToCompare, removeFromCompare, isInCompare, compareIds } = useCompare();
 
   /* Filters from URL */
@@ -846,21 +849,24 @@ export default function MarketplacePage() {
       <main id="main-content" tabIndex={-1} style={S.page}>
         {/* ── Hero (owner's mockup, 2026-12-03, docs/mockups/marketplace-hero/):
               headline left, one car on a studio shadow gradient right, and a
-              tabbed search card overlapping the bottom. Styles: home.css. ── */}
-        <section className="hh">
-          <div className="hh-stage" aria-hidden="true" />
-          <div className="hh-slash" aria-hidden="true" />
-          <div className="hh-inner">
-            <div className="hh-copy">
-              <h1 className="hh-h1">{t('mkt.h1a')}<span>{t('mkt.h1b')}</span></h1>
-              <p className="hh-sub">{t('mkt.home.sub')}</p>
-              <p className="hh-sub2">{t('mkt.home.sub2')}</p>
+              tabbed search card overlapping the bottom. Styles: home.css.
+              HERO-SLIDES: offers picked in the console show first (HeroSlides.jsx). ── */}
+        <HeroSlides config={marketplaceSettings.home_hero}>
+          <section className="hh">
+            <div className="hh-stage" aria-hidden="true" />
+            <div className="hh-slash" aria-hidden="true" />
+            <div className="hh-inner">
+              <div className="hh-copy">
+                <h1 className="hh-h1">{t('mkt.h1a')}<span>{t('mkt.h1b')}</span></h1>
+                <p className="hh-sub">{t('mkt.home.sub')}</p>
+                <p className="hh-sub2">{t('mkt.home.sub2')}</p>
+              </div>
+              <div className="hh-car" aria-hidden="true">
+                <img src={HERO_CAR} alt="" width="1904" height="958" fetchPriority="high" decoding="async" />
+              </div>
             </div>
-            <div className="hh-car" aria-hidden="true">
-              <img src={HERO_CAR} alt="" width="1904" height="958" fetchPriority="high" decoding="async" />
-            </div>
-          </div>
-        </section>
+          </section>
+        </HeroSlides>
 
         {/* Used & Recon | New: a MODE switch (owner, 2026-10-22). The New tab
             only exists once a live new-car card does (an entry point over an

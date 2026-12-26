@@ -37,6 +37,7 @@ import ReportsTab from "../components/platform/ReportsTab";
 import ProspectsTab from "../components/platform/ProspectsTab";
 import FeatureUseTab from "../components/platform/FeatureUseTab";
 import PopupsTab from "../components/platform/PopupsTab";
+import HeroSlidesCard from "../components/platform/HeroSlidesCard";
 import SellerSurveysTab from "../components/platform/SellerSurveysTab";
 import SensusDemosTab from "../components/platform/SensusDemosTab";
 import ListingReviewModal, { listingFlags, relTime } from "../components/platform/ListingReviewModal";
@@ -864,7 +865,8 @@ export default function AdminPage() {
     setMktSaving(true);
     const { data: { user } } = await supabase.auth.getUser();
     const { error } = await supabase.from('marketplace_settings')
-      .update({ ...mktSettings, updated_at: new Date().toISOString(), updated_by: user.id })
+      // home_hero has its own card and Save (HeroSlidesCard): this copy of the row may be older.
+      .update({ ...mktSettings, home_hero: undefined, updated_at: new Date().toISOString(), updated_by: user.id })
       .eq('id', MKT_ID);
     setMktSaving(false);
     if (!error) {
@@ -1881,6 +1883,7 @@ export default function AdminPage() {
           ) : activeTab === "marketplace" ? (
             /* ── MARKETPLACE TAB ── */
             <div style={{ maxWidth: 760 }}>
+              <SectionBoundary name="console-home-hero"><HeroSlidesCard /></SectionBoundary>
               <div style={{ marginBottom: 28, display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
                 <div>
                   <p style={{ fontSize: 18, fontWeight: 700, color: "#f1f5f9", marginBottom: 4 }}>Marketplace Settings</p>

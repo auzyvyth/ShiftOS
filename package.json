@@ -16,6 +16,7 @@
     "test:activity": "node tests/activityLadder.test.mjs",
     "test:renewplans": "node tests/renewPlans.test.mjs",
     "test:rebatecheck": "node tests/rebateCheck.test.mjs",
+    "test:heroslides": "node tests/heroSlides.test.mjs",
     "test:lazyretry": "node tests/lazyRetry.test.mjs",
     "test:crawlers": "node tests/crawlers.test.mjs",
     "test:findmecopy": "node tests/findMeCopy.test.mjs",

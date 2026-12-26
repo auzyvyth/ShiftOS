@@ -63,7 +63,7 @@ import { getCategoryCfg } from "../utils/serviceCategories";
 import { getChassisCode } from "../utils/chassisCodes";
 import { maskVin } from "../utils/maskVin";
 import DamageMap from "../components/DamageMap";
-import NewCarListingInfo, { useNewCarInfo, useNewCarVariant, VariantChips, ColourChips, OfferPriceLine } from "../components/newcar/NewCarListingInfo";
+import NewCarListingInfo, { useNewCarInfo, useNewCarVariant, pickNewCarVariant, VariantChips, ColourChips, OfferPriceLine } from "../components/newcar/NewCarListingInfo";
 import { useOfferForCard } from "../hooks/useLiveOffers";
 import { useModelColours } from "../hooks/useModelColours";
 import { colourPhoto, withColourPhoto } from "../utils/modelColours";
@@ -1198,6 +1198,12 @@ export default function CarDetailPage() {
   // the enquiry follow the variant the buyer picks under the price (VariantChips).
   const { variants: newCarVariants, current: newCarVariant, choose: chooseNewCarVariant } = useNewCarVariant(car?.condition === 'new' ? car?.id : null, newCarInfo);
   const newCarShown = newCarVariant ? { ...newCarInfo, ...newCarVariant } : newCarInfo;
+  // HERO-SLIDES: the home slide links to the version its figure belongs to (?variant=<model id>).
+  // An unknown id falls back to the first version, as with no id.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get('variant');
+    if (wanted && car?.id && car.condition === 'new') pickNewCarVariant(car.id, wanted);
+  }, [car?.id, car?.condition]);
   // COLOUR-PHOTO (owner, 2026-12-08): the colours of the picked variant as dots under the variant chips;
   // a tapped colour with its own photo (console > New car prices) goes first in the gallery.
   const newCarColours = (Array.isArray(newCarShown?.specs?.colours) ? newCarShown.specs.colours : []).filter((x) => typeof x === 'string' && x.trim());

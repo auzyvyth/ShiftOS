@@ -6630,6 +6630,27 @@
     }
   },
   "mkt": {
+    "slide": {
+      "yearEnd": "Year-end offer",
+      "offer": "Limited offer",
+      "ends": "Ends {{date}}",
+      "save": "Save up to",
+      "free": "Gifts, depending on the deal",
+      "ask": "Ask the advisor",
+      "version": "Version",
+      "versions_one": "{{count}} version",
+      "versions_other": "{{count}} versions",
+      "models": "Models",
+      "more_one": "{{count}} more model",
+      "more_other": "{{count}} more models",
+      "terms": "Conditions",
+      "gifts": "Gifts, depending on the deal",
+      "cta": "See this {{model}}",
+      "ctaBrand": "See {{brand}} offers",
+      "subject": "Subject to {{brand}} terms.",
+      "advisor": "Sales advisor: {{name}}",
+      "show": "Show slide {{n}}"
+    },
     "title": {
       "hot": "Hot Deal Cars in Malaysia — Best Prices | Drevo",
       "local": "Local"

@@ -6631,6 +6631,27 @@
     }
   },
   "mkt": {
+    "slide": {
+      "yearEnd": "Tawaran hujung tahun",
+      "offer": "Tawaran terhad",
+      "ends": "Tamat {{date}}",
+      "save": "Jimat sehingga",
+      "free": "Hadiah ikut deal",
+      "ask": "Tanya penasihat",
+      "version": "Varian",
+      "versions_one": "{{count}} varian",
+      "versions_other": "{{count}} varian",
+      "models": "Model",
+      "more_one": "{{count}} lagi model",
+      "more_other": "{{count}} lagi model",
+      "terms": "Syarat",
+      "gifts": "Hadiah ikut deal",
+      "cta": "Tengok {{model}} ini",
+      "ctaBrand": "Tengok tawaran {{brand}}",
+      "subject": "Tertakluk pada terma {{brand}}.",
+      "advisor": "Penasihat jualan: {{name}}",
+      "show": "Tunjuk slaid {{n}}"
+    },
     "title": {
       "hot": "Kereta Hot Deal di Malaysia — Harga Terbaik | Drevo",
       "local": "Tempatan"
