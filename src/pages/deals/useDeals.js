@@ -60,6 +60,31 @@ function offerFacts(deals) {
   };
 }
 
+// Terms behind one figure that the offer row has no field for. Each entry holds only while that exact figure and end
+// date stand, so a changed or renewed offer drops it. Staria: Hyundai Malaysia's year-end page (read 26 Dec 2026)
+// gives RM98,000 for the 2025-make 7-seater Prestige and counts trade-in support.
+const REBATE_TERMS = { "Hyundai|Staria|98000|2026-12-31": "2025 units, incl. trade-in support" };
+const rebateTerms = (d) => REBATE_TERMS[`${d.brand}|${d.model}|${Number(d.rebate)}|${d.until}`] || null;
+
+// When only some versions of a model get its top rebate (VARIANT-REBATES offers): which version, and the most any
+// other version gets (owner 2026-12-26: say which one, "up to" alone is not enough). null = not tied to a version.
+// `deals` must all be the same model's.
+export function rebateVersion(deals, rebate) {
+  if (!rebate) return null;
+  const at = deals.filter((d) => Number(d.rebate) === rebate);
+  if (!at.length || at.some((d) => !Array.isArray(d.variants))) return null;
+  const rows = (d) => d.variants.filter((v) => v && v.variant);
+  const top = new Set(at.flatMap(rows).filter((v) => Number(v.rebate) === rebate).map((v) => v.variant));
+  const rest = at.flatMap(rows).filter((v) => !top.has(v.variant));
+  if (!top.size || !rest.length) return null;
+  const others = deals.reduce((n, d) => Math.max(n, ...(Array.isArray(d.variants)
+    ? rows(d).filter((v) => !top.has(v.variant)).map((v) => Number(v.rebate) || 0)
+    : [Number(d.rebate) || 0])), 0);
+  const name = top.size === 1 ? [...top][0] : `${top.size} versions`;
+  const terms = at.map(rebateTerms).find(Boolean);
+  return { label: terms ? `${name}, ${terms}` : name, others: others || null };
+}
+
 // The models of one brand that have offers, with their count, photo, "from" price, top rebate and gifts.
 export function dealModels(s, brand) {
   const by = new Map();
@@ -71,6 +96,7 @@ export function dealModels(s, brand) {
   return [...by.entries()].map(([model, deals]) => ({
     model, count: deals.length,
     ...offerFacts(deals),
+    version: rebateVersion(deals, offerFacts(deals).rebate),
     photo: s.photos.get(`${brand}|${model}`) || null,
     from: s.from.get(`${brand}|${model}`) || null,
   }));
@@ -115,7 +141,7 @@ export function dealBrandCards(s) {
       offers: deals.length,
       models: models.length,
       from: froms.length ? Math.min(...froms) : null,
-      best: best ? { model: best.model, rebate: best.rebate } : null,
+      best: best ? { model: best.model, rebate: best.rebate, version: best.version } : null,
       gifts: offerFacts(deals).gifts,
       ends: ends.size === 1 ? [...ends][0] : null,
       photo: usePick ? pickUrl : hero?.photo || null,

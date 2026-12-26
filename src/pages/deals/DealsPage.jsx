@@ -25,7 +25,7 @@ import { malaysiaDate } from "../../utils/myDay";
 import { urgencyWords } from "../../utils/offerUrgency";
 import { netAfter } from "../../utils/offerPrice";
 import OfferUrgency from "../../components/offers/OfferUrgency";
-import { useDeals, dealBrands, dealModels, dealBrandCards, dealHomeModels, dealTopModels } from "./useDeals";
+import { useDeals, dealBrands, dealModels, dealBrandCards, dealHomeModels, dealTopModels, rebateVersion } from "./useDeals";
 
 // /deals, /deals/:brand, /deals/:brand/:model -- OFFERS-1 (IDEA-64, owner 2026-12-13), laid out
 // 1:1 on the owner's three reference screens with three changes he agreed: our wordmark (the
@@ -154,7 +154,7 @@ function HomeView({ s, brands }) {
               <span className="dl-om-img">{m.photo && <img className={isFramed(m.photo) ? "dl-cut" : undefined} src={cdnImg(m.photo, 480, 75)} alt="" loading="lazy" />}</span>
               <b>{modelDisplayName(m.brand, m.model)}</b>
               <span className="dl-om-reb">
-                {m.rebate ? <><small>Rebate up to</small><strong>{rm(m.rebate)}</strong></> : <><small>No cash rebate</small><strong className="gift">Free gifts</strong></>}
+                {m.rebate ? <><small>Rebate up to</small><strong>{rm(m.rebate)}</strong>{m.version && <em className="dl-ver">on {m.version.label}</em>}</> : <><small>No cash rebate</small><strong className="gift">Free gifts</strong></>}
               </span>
               {m.gifts.length > 0 && (
                 <span className="dl-om-g">
@@ -177,7 +177,8 @@ function HomeView({ s, brands }) {
             <span className="dl-promo-t">
               {top.count > 1 || !top.rebate
                 ? <b>Compare offers on the <em>{modelDisplayName(top.brand, top.model)}</em></b>
-                : <b>Up to <em>{rm(top.rebate)}</em> rebate on the {modelDisplayName(top.brand, top.model)}</b>}
+                : <b>Up to <em>{rm(top.rebate)}</em> rebate on the {modelDisplayName(top.brand, top.model)}{top.version ? ` ${top.version.label}` : ""}</b>}
+              {top.count === 1 && top.version?.others && <span>Other versions up to {rm(top.version.others)}.</span>}
               <span>{top.count > 1 ? `${top.count} sales advisors have an offer on it. Pick yours, then WhatsApp them.` : "See what comes with it, then WhatsApp the sales advisor."}</span>
               <span className="dl-promo-btn">See {top.model} {plural(top.count, "deal")} <ArrowRight size={16} /></span>
             </span>
@@ -205,7 +206,8 @@ function DealBrandCard({ c }) {
       </span>
       <span className="dl-bc-reb">
         {c.best ? (
-          <><small>Rebate up to</small><strong>{rm(c.best.rebate)}</strong><span>on the {name(c.best.model)}</span></>
+          <><small>Rebate up to</small><strong>{rm(c.best.rebate)}</strong><span>on the {name(c.best.model)}{c.best.version ? ` ${c.best.version.label}` : ""}</span>
+          {c.best.version?.others && <small>Other versions up to {rm(c.best.version.others)}</small>}</>
         ) : (
           <><small>No cash rebate</small><strong>Free gifts</strong></>
         )}
@@ -239,6 +241,7 @@ function BrandView({ s, brand, models }) {
   const deals = (s.deals || []).filter((d) => d.brand === brand);
   const topRebate = deals.reduce((n, d) => Math.max(n, Number(d.rebate) || 0), 0);
   const hero = models.slice().sort((a, b) => b.count - a.count)[0];
+  const topModel = models.find((m) => m.rebate === topRebate && m.version);
   const list = models.slice().sort((a, b) => (sort === "price" ? (a.from ?? Infinity) - (b.from ?? Infinity)
     : sort === "name" ? a.model.localeCompare(b.model) : b.count - a.count));
   const pickState = (v) => { setState(v); saveBuyerState(v); };
@@ -252,7 +255,9 @@ function BrandView({ s, brand, models }) {
       <div className="dl-cover"><div className="dl-wrap">
         <div className="dl-stats">
           <div><BadgePercent size={26} strokeWidth={1.5} /><span><b>{deals.length}</b><small>Active offers</small></span></div>
-          <div><Zap size={24} strokeWidth={1.5} /><span><b>{topRebate ? rm(topRebate) : "Gifts"}</b><small>{topRebate ? "Top rebate" : "No cash rebate"}</small></span></div>
+          <div><Zap size={24} strokeWidth={1.5} /><span><b>{topRebate ? rm(topRebate) : "Gifts"}</b>{topModel
+            ? <small className="dl-stat-ver">Top rebate, one {topModel.model} version</small>
+            : <small>{topRebate ? "Top rebate" : "No cash rebate"}</small>}</span></div>
           <label className="dl-stat-pick">
             <MapPin size={24} strokeWidth={1.5} />
             <span><b>{state || "Any state"} <ChevronDown size={14} /></b><small>Your location</small></span>
@@ -278,7 +283,7 @@ function BrandView({ s, brand, models }) {
               <span className="dl-mc-badge">{m.count} offer{m.count === 1 ? "" : "s"}</span>
               <span className="dl-mc-img">{m.photo && <img className={isFramed(m.photo) ? "dl-cut" : undefined} src={cdnImg(m.photo, 480, 75)} alt="" loading="lazy" />}</span>
               <b>{modelDisplayName(brand, m.model).replace(`${brand} `, "")}</b>
-              <span className="dl-mc-reb">{m.rebate ? <>Rebate up to <strong>{rm(m.rebate)}</strong></> : "Free gifts"}</span>
+              <span className="dl-mc-reb">{m.rebate ? <>Rebate up to <strong>{rm(m.rebate)}</strong>{m.version && <em className="dl-ver">on {m.version.label}</em>}</> : "Free gifts"}</span>
               <span className="dl-mc-f">
                 <small>{m.from ? <>from <b>{rm(m.from)}</b></> : "Ask for price"}</small>
                 <i><ChevronRight size={18} /></i>
@@ -450,6 +455,7 @@ function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFul
   const { reply, rebate, first1, wa, where } = useOfferFacts(d, brand, model);
   const [vrOpen, setVrOpen] = useState(false);
   const after = afterInfo(from, d);
+  const version = rebateVersion([d], rebate);
   const gifts = d.gifts || [];
   const more = gifts.length - CARD_GIFTS;
   const left = leftLabel(d.until);
@@ -481,6 +487,7 @@ function OfferCard({ d, brand, model, from, first, top, canPick, picked, pickFul
           {rebate ? <><span className="dl-reb-up">Up to</span><span className="dl-reb-rm">RM</span><strong>{Math.round(rebate).toLocaleString("en-MY")}</strong><span className="dl-reb-l">dealer<br />rebate</span></>
             : <span className="dl-reb-none">No rebate</span>}
         </div>
+        {version && <p className="dl-ver">on {version.label}{version.others ? `. Other versions up to ${rm(version.others)}` : ""}</p>}
         {after && (
           <p className="dl-after">From {rm(after.from)} <ArrowRight size={13} /> as low as <b>{rm(after.net)}</b> with the full rebate{after.variant ? ` (${after.variant})` : ""}</p>
         )}
@@ -597,7 +604,7 @@ function CompareTable({ list, brand, model, from, onRemove }) {
           <tbody>
             <tr className="dl-cmp-reb">
               <th scope="row" className="dl-cmp-l">Rebate</th>
-              {list.map((d) => <td key={d.slug}>{Number(d.rebate) > 0 ? <><small className="dl-cmp-up">up to</small><b>{rm(Number(d.rebate))}</b></> : <span className="dl-cmp-no">None</span>}</td>)}
+              {list.map((d) => <td key={d.slug}>{Number(d.rebate) > 0 ? <><small className="dl-cmp-up">up to</small><b>{rm(Number(d.rebate))}</b>{rebateVersion([d], Number(d.rebate)) && <small>on {rebateVersion([d], Number(d.rebate)).label}</small>}</> : <span className="dl-cmp-no">None</span>}</td>)}
             </tr>
             {anyAfter && (
               <tr>
@@ -668,6 +675,7 @@ function OfferDetails({ d, brand, model, onClose }) {
           <button type="button" aria-label="Close" onClick={onClose}><X size={20} /></button>
         </div>
         {rebate && <div className="dl-det-reb"><span className="dl-det-up">Up to</span><strong>{rm(rebate)}</strong><span>dealer rebate</span></div>}
+        {rebateVersion([d], rebate) && <p className="dl-ver">on {rebateVersion([d], rebate).label}</p>}
         {vrRows(d).length > 0 && (<><h3 className="dl-det-t">Rebate by variant ({vrRows(d).length})</h3><div className="dl-vr"><VariantTable d={d} /></div></>)}
         {gifts.length > 0 && (
           <>
@@ -898,6 +906,8 @@ const CSS = `
   .dl-om-reb small { font-size: 12px; color: #4b5260; }
   .dl-om-reb strong { font-size: 22px; line-height: 1.1; font-weight: 900; letter-spacing: -.02em; color: #dc2626; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .dl-om-reb strong.gift { color: #0f1115; }
+  .dl-ver { display: block; margin: 2px 0 0; font-size: 12.5px; line-height: 1.3; font-style: normal; font-weight: 700; color: #0f1115; }
+  .dl-stats small.dl-stat-ver { white-space: normal; line-height: 1.25; }
   .dl-om-g { display: flex; flex-wrap: wrap; gap: 6px; color: #1f2430; }
   .dl-om .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .dl-om-f { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 4px; }

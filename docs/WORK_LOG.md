@@ -9,6 +9,7 @@ released to drevo.my through a PR into `main`. A line marked *(not in git)* was 
 the chat notes and not checked against code.
 
 ## 26 Dec 2026
+- Drevo Deals (staging): where only some versions get a model's top rebate, the page now names the version beside "Up to RM X" and shows what the other versions get. The Staria figure also says 2025 units, incl. trade-in support, from Hyundai Malaysia's year-end page; that wording is typed in `useDeals.js` and drops when the offer's figure or end date changes (offers have no terms field yet). No database change.
 - Drevo Deals home redesigned for laptop and phone (staging). Brand cards show the biggest live rebate with the model it is on, that model's car, the gifts and the end date (two across, stacked on phones). "Popular models" is now "Offers by model" with each model's rebate and gifts. The banner gives the words and the car their own space, so they no longer overlap. Brand page: a rebate line on each model card, and "Top rebate" replaces the date stat that always showed a dash. No database change.
 - Seller Pro menu (staging): the name shown on hover in the side menu was hidden under the Leads stage column. It is now drawn above the page.
 
