@@ -6,6 +6,7 @@
 //   the phone drawer (icons with a small name under each, since a phone cannot hover)
 // Premium and Lite keep their own menu. `data-tour-id` is what the first-use tour points at.
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { LogOut } from "lucide-react";
 import { W } from "./dashboard/proTheme";
 
@@ -13,7 +14,9 @@ const RAIL = 60; // button column inside the rail
 const QUIET_BADGE = new Set(["listings"]); // a count of cars is not something waiting
 
 export default function ProSidebar({ items, activeTab, onSelect, onLogout, logoutLabel, drawer = false }) {
-  const [tip, setTip] = useState(null); // { text, top, left } — fixed, so the scrolling rail cannot clip it
+  // { text, top, left }. Drawn on document.body: the rail's holder is sticky, so anything left inside
+  // it paints under the page's own sticky columns (the Leads stage rail), whatever its z-index.
+  const [tip, setTip] = useState(null);
   const main = items.filter((i) => i.tab !== "settings");
   const settings = items.find((i) => i.tab === "settings");
 
@@ -78,17 +81,19 @@ export default function ProSidebar({ items, activeTab, onSelect, onLogout, logou
       <span style={{ flex: 1, minHeight: 12 }} />
       {settings && item(settings)}
       {button({ key: "logout", label: logoutLabel, icon: <LogOut size={17} />, active: false, onClick: onLogout })}
-      {tip && (
+      {tip && createPortal(
         <span
           role="tooltip"
           style={{
             position: "fixed", top: tip.top, left: tip.left, transform: "translateY(-50%)", zIndex: 1000,
             padding: "6px 10px", borderRadius: 10, background: W.tip, color: W.text, fontSize: 12,
+            fontFamily: "system-ui, sans-serif", // the dashboard's font, which body does not carry
             whiteSpace: "nowrap", pointerEvents: "none", boxShadow: "0 8px 20px rgba(0,0,0,0.45)",
           }}
         >
           {tip.text}
-        </span>
+        </span>,
+        document.body,
       )}
     </div>
   );
