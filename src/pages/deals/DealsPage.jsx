@@ -317,7 +317,7 @@ function BrandView({ s, brand, models }) {
               </span>
             </Link>
           ))}
-          <div className="dl-ask" style={{ "--ask2": 2 - (list.length % 2), "--ask3": 3 - (list.length % 3), "--ask4": 4 - (list.length % 4) }}>
+          <div className={`dl-ask${list.length % 4 === 0 ? " row" : ""}`} style={{ "--ask2": 2 - (list.length % 2), "--ask3": 3 - (list.length % 3), "--ask4": 4 - (list.length % 4) }}>
             <Tag size={34} strokeWidth={1.4} />
             <b>Can't find what you want?</b>
             <span>Tell us the car you want and sales advisors reply to you.</span>
@@ -1221,7 +1221,7 @@ const CSS = `
     .dl-promo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 220px; }
     .dl-promo-t { padding: var(--dl-pad) 8px var(--dl-pad) var(--dl-pad); }
     .dl-promo-t b { font-size: 28px; }
-    .dl-promo-car { margin: var(--dl-gap) 0; max-width: 460px; }
+    .dl-promo-car { margin: var(--dl-gap) 0; max-width: 400px; }
   }
   @media (min-width: 600px) {
     .dl-ban { background-position: center 62%; }
@@ -1287,12 +1287,18 @@ const CSS = `
     .dl-stats > * { justify-content: center; }
     .dl-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .dl-ask { grid-column: span var(--ask4, 1); }
+    /* A whole row to itself: one slim line across the page, not a tall centred block. */
+    .dl-ask.row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--dl-pad); row-gap: 4px; align-items: center; text-align: left; padding: var(--dl-pad); }
+    .dl-ask.row > svg { grid-area: 1 / 1 / 3 / 2; }
+    .dl-ask.row > b { grid-area: 1 / 2; align-self: end; }
+    .dl-ask.row > span { grid-area: 2 / 2; align-self: start; }
+    .dl-ask.row > .dl-ask-btn { grid-area: 1 / 3 / 3 / 4; margin: 0; }
     .dl-mc { padding: 16px; }
     .dl-mc-reb { padding: 0; font-size: 13.5px; }
     .dl-mc-badge { top: 16px; left: 16px; height: 28px; padding: 0 10px; font-size: 13px; }
     .dl-mc-img { margin: 26px 0 4px; padding: 0; }
     .dl-mc > b { padding: 0; font-size: 21px; line-height: inherit; }
-    .dl-mc-f { margin-top: 4px; padding: 0; }
+    .dl-mc-f { padding: 4px 0 0; }
     .dl-ask { padding: 16px 14px; gap: 6px; justify-content: flex-start; }
     .dl-ask-btn { margin-top: 6px; }
     .dl-ask > svg { width: 34px; height: 34px; }
