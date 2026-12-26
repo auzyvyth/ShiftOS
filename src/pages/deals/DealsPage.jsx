@@ -217,6 +217,8 @@ function DealBrandCard({ c }) {
       </span>
       {c.gifts.length > 0 && (
         <span className="dl-bc-gifts">
+          {/* The list is every gift across the brand's offers, so it must not read as what one buyer gets. */}
+          <small>Gifts from these, depending on the deal</small>
           {c.gifts.map((g) => <span key={g}><OfferIcon name={g} size={17} />{giftShort(g)}</span>)}
         </span>
       )}
@@ -890,6 +892,7 @@ const CSS = `
   .dl-bc-gifts { grid-area: gifts; display: flex; flex-wrap: wrap; gap: 6px; }
   .dl-bc-gifts > span { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 9px; border-radius: 8px; background: rgba(255,255,255,.15); font-size: 12.5px; font-weight: 600; }
   .dl-bc.light .dl-bc-gifts > span { background: rgba(15,23,42,.06); }
+  .dl-bc-gifts > small { flex: 1 0 100%; font-size: 13px; font-weight: 700; opacity: .9; }
   .dl-bc-foot { grid-area: foot; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
   .dl-bc-foot small { font-size: 13px; opacity: .92; }
   .dl-bc-cta { display: inline-flex; flex: 1 0 100%; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 10px; background: #fff; color: #0f1115; font-size: 15px; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,.12); }
