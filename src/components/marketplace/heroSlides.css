@@ -34,7 +34,7 @@
 .hhx-price b { font-weight: 400; font-size: 60px; background: linear-gradient(180deg, #fff 30%, #b9c0cc 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 14px rgba(0,0,0,.6)); }
 .hhx-price sup { top: 0; font-size: 40px; line-height: 1; color: #dc2626; margin-left: 4px; }
-.hhx-gifts-big { margin: 6px 0 0; max-width: 60%; font-family: 'Bebas Neue', Impact, sans-serif; font-size: 24px; line-height: 1.1;
+.hhx-gifts-big { margin: 6px 0 0; max-width: 46%; font-family: 'Bebas Neue', Impact, sans-serif; font-size: 22px; line-height: 1.1;
   letter-spacing: .04em; color: #e5e8ee; }
 
 /* On a phone the car stands to the right of the figure, behind the words. */
