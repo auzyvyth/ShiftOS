@@ -46,6 +46,7 @@ import {
   sanitizeState, sanitizeYear, sanitizeQ, sanitizeCondition, sanitizeMileageMax,
   sanitizeFuelType, sanitizeColour, sanitizeSellerType, sanitizeStr,
 } from '../config/marketplaceConfig';
+import Select from '../components/popups/Select';
 
 /* ── Constants ─────────────────────────────────────────────────────────────── */
 // Loaded the first time it opens, then kept mounted (close animation and
@@ -1068,9 +1069,9 @@ export default function MarketplacePage() {
                 </div>
                 <div style={{ display:'flex', alignItems:'center', gap:'10px' }}>
                   <label htmlFor="sort-select" style={{ fontSize:'14px', color:'#374151', whiteSpace:'nowrap' }}>{t('mkt.sortBy')}</label>
-                  <select id="sort-select" className="mp-select" style={{ ...S.select, width:'auto', fontSize:'14px', padding:'9px 14px' }} value={sort} onChange={e => setParam('sort', e.target.value)}>
+                  <Select id="sort-select" className="mp-select" style={{ ...S.select, width:'auto', fontSize:'14px', padding:'9px 14px' }} value={sort} onChange={e => setParam('sort', e.target.value)}>
                     {SORT_OPTIONS.map(o => <option key={o.value} value={o.value} style={{ background:'#fff' }}>{t(`lst.sortBy.${o.value}`)}</option>)}
-                  </select>
+                  </Select>
                 </div>
               </div>
 

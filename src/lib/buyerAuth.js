@@ -219,7 +219,7 @@ export function requestBuyerSignIn({ reason = 'chat', returnUrl = window.locatio
     // without analytics consent.
     trackEvent(null, 'signin_prompt', { metadata: { reason } });
     const detail = { reason, returnUrl, resolve, handled: false };
-    window.dispatchEvent(new CustomEvent('xdrive:request-signin', { detail }));
+    window.dispatchEvent(new CustomEvent('drevo:request-signin', { detail }));
     if (!detail.handled) { sendBuyerToSignIn(returnUrl); resolve(false); }
   });
 }

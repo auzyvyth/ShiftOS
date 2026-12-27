@@ -13,7 +13,7 @@
 
 import { isInAppBrowser } from './inAppBrowser';
 
-const SNOOZE_KEY = 'xdrive_install_snooze';
+const SNOOZE_KEY = 'drevo_install_snooze';
 const SNOOZE_DAYS = 30;
 
 // Counts a real install exactly once per device, ever. 'appinstalled' only
@@ -21,7 +21,7 @@ const SNOOZE_DAYS = 30;
 // isStandalone below), so the fallback in logPwaInstallIfStandalone catches
 // it — and this flag is what stops the two paths from double-counting the
 // same device.
-const INSTALL_LOGGED_KEY = 'xdrive_pwa_install_logged';
+const INSTALL_LOGGED_KEY = 'drevo_pwa_install_logged';
 
 let deferredEvent = null;
 const listeners = new Set();

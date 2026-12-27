@@ -342,7 +342,7 @@ export default function LoginPage() {
       buyerHome: profile.role === "buyer" ? consumePostAuthReturn() : "/account",
     }), hasPostAuthReturn() ? consumePostAuthReturn() : null);
     // Relative targets stay pinned to the apex on prod, as before: sign-in on
-    // www.xdrive.my must not strand the new session on the www origin.
+    // www.drevo.my must not strand the new session on the www origin.
     go(url.startsWith("/") ? `${base}${url}` : url);
   };
 
@@ -909,7 +909,7 @@ export default function LoginPage() {
                 </div>
                 <div>
                   <div className="lr-stat-num">{t("login.statFree")}</div>
-                  <div className="lr-stat-label">Salesman Lite</div>
+                  <div className="lr-stat-label">Drevo Spark</div>
                 </div>
                 <div>
                   <div className="lr-stat-num">RM299</div>

@@ -28,8 +28,8 @@ export const DASHBOARD_STYLES = `
 
   /* ── Misc ── */
   /* ONE form-field recipe for every Settings screen (owner, 2026-11-16: Overview is the design): grey fill, no border, ink focus ring. */
-  .settings-section :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]), select, textarea) { background: #f5f6f8 !important; border: none !important; box-shadow: none !important; border-radius: 12px; color: #111827; }
-  .settings-section :is(input, select, textarea):focus { outline: none; box-shadow: 0 0 0 2px rgba(17,24,39,0.18) !important; }
+  .settings-section :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]), [data-select], [data-datefield], textarea) { background: #f5f6f8 !important; border: none !important; box-shadow: none !important; border-radius: 12px; color: #111827; }
+  .settings-section :is(input, [data-select], [data-datefield], textarea):focus { outline: none; box-shadow: 0 0 0 2px rgba(17,24,39,0.18) !important; }
   .settings-section :is(input, select, textarea)::placeholder { color: #9ca3af; }
   .settings-section { background: ${premiumLight.card}; border: none; border-radius: ${premiumLight.radius.card}px; box-shadow: ${premiumLight.shadow}; overflow: hidden; }
   .table-wrap { position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch; }

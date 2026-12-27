@@ -64,7 +64,7 @@ export function SaveQrButton() {
 export default function PremiumPayBox({ profile, lead = "" }) {
   const { t } = useTranslation();
   const ref = profile?.slug || profile?.full_name || profile?.email || "";
-  const waText = `Hi, I've paid RM${PREMIUM_PRICE} for Drevo Premium. My page: ${ref}`;
+  const waText = `Hi, I've paid RM${PREMIUM_PRICE} for Drevo Drive. My page: ${ref}`;
   return (
     <div>
       <p style={{ margin: 0, fontSize: 12.5, color: "var(--sp-soft,#e5e7eb)", lineHeight: 1.6 }}>

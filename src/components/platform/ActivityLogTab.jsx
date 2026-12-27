@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { platformClient as supabase } from "../../lib/platformClient";
 import InfoHint from "../ui/InfoHint";
+import Select from '../popups/Select';
 
 // Security console — audit forensics. Reads two superadmin-guarded RPCs
 // (get_activity_summary / get_activity_log). activity_log is written server-side by
@@ -153,20 +154,20 @@ export default function ActivityLogTab() {
           <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap", alignItems: "center" }}>
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search summary, actor, dealer, IP…"
               style={{ width: 280, maxWidth: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "white", fontSize: 12, padding: "6px 10px", borderRadius: 6, outline: "none", fontFamily: "inherit" }} />
-            <select value={actionFilter} onChange={e => setActionFilter(e.target.value)}
+            <Select value={actionFilter} onChange={e => setActionFilter(e.target.value)}
               style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "white", fontSize: 12, padding: "6px 10px", borderRadius: 6, outline: "none", cursor: "pointer", fontFamily: "inherit" }}>
               <option value="">All actions</option>
               {(summary?.by_action || []).map(a => (
                 <option key={a.action} value={a.action}>{a.action}</option>
               ))}
-            </select>
-            <select value={tableFilter} onChange={e => setTableFilter(e.target.value)}
+            </Select>
+            <Select value={tableFilter} onChange={e => setTableFilter(e.target.value)}
               style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "white", fontSize: 12, padding: "6px 10px", borderRadius: 6, outline: "none", cursor: "pointer", fontFamily: "inherit" }}>
               <option value="">All tables</option>
               {(summary?.by_table || []).map(t => (
                 <option key={t.table_name} value={t.table_name}>{t.table_name}</option>
               ))}
-            </select>
+            </Select>
             <button onClick={() => setAnomalyOnly(v => !v)}
               style={{ fontSize: 12, fontWeight: 600, padding: "6px 12px", borderRadius: 6, cursor: "pointer", fontFamily: "inherit",
                 background: anomalyOnly ? "rgba(239,68,68,0.15)" : "rgba(255,255,255,0.05)",

@@ -53,7 +53,7 @@ function setupDetails(p: any, base: string): Array<[string, string]> {
   const until = p.plan_expires_at
     ? new Date(p.plan_expires_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kuala_Lumpur" })
     : null;
-  const plan = p.plan === "salesman_full" ? `Premium${until ? `, free until ${until}` : ""}` : "Lite (free)";
+  const plan = p.plan === "salesman_full" ? `Drive${until ? `, free until ${until}` : ""}` : "Spark (free)";
   const rows: Array<[string, string | null]> = [
     ["Name", p.full_name],
     ["Email", p.email],
@@ -110,10 +110,10 @@ async function sendSetupEmail(
       : linkData?.properties?.action_link;
     if (!actionLink) return false;
     const fromEmail = Deno.env.get("RESEND_FROM_EMAIL") || "onboarding@resend.dev";
-    const brand = standalone ? "XDrive" : dealershipName;
+    const brand = standalone ? "Drevo" : dealershipName;
     const heading = standalone ? "Your seller page is ready" : "Welcome to the team";
     const intro = standalone
-      ? `Hi ${fullName}, XDrive has set up your seller page and added your cars.`
+      ? `Hi ${fullName}, Drevo has set up your seller page and added your cars.`
       : `Hi ${fullName}, ${dealershipName} has created your salesman account on ShiftOS.`;
     const ask = standalone
       // Cars go live without the ID check since 20261017b; it only earns the
@@ -151,7 +151,7 @@ async function sendSetupEmail(
       body: JSON.stringify({
         from: `${senderName(brand)} <${fromEmail}>`,
         to: [email],
-        subject: standalone ? "Your XDrive seller page is ready" : `Set up your ${senderName(dealershipName)} salesman account`,
+        subject: standalone ? "Your Drevo seller page is ready" : `Set up your ${senderName(dealershipName)} salesman account`,
         html,
       }),
     });
@@ -235,7 +235,7 @@ async function seatCapReached(adminClient: any, dealerId: string): Promise<{ cap
 serve(async (req) => {
   // Echo the caller's real origin so dealer subdomains (*.drevo.my) pass the
   // browser CORS check. Reusing a null-origin header set here hardcoded the
-  // allow-origin to https://xdrive.my, so every request from a dealer
+  // allow-origin to https://drevo.my, so every request from a dealer
   // storefront subdomain was blocked pre-flight -> "Server unreachable".
   const origin = req.headers.get("Origin");
   const cors = corsHeaders(origin);

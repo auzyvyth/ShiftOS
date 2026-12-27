@@ -17,6 +17,7 @@ import {
   monthLabel, storyFolder, storyGates, wordsProblem,
 } from "../../utils/storyRules";
 import StoryView, { storyPhotoUrl } from "./StoryView";
+import { askConfirm } from '../popups/dialog';
 
 // Database error -> words for the dealer.
 export function storyErrorText(e) {
@@ -177,7 +178,7 @@ export default function StoryEditor({ storyId, onClose, onChanged }) {
   });
 
   const removePhoto = (p) => run(`del-${p.id}`, async () => {
-    if (live && !window.confirm("Deleting a photo takes the story off your site until you publish it again. Delete it?")) return;
+    if (live && !await askConfirm("Deleting a photo takes the story off your site until you publish it again. Delete it?", { confirmLabel: "Delete photo", danger: true })) return;
     const { data: path, error } = await supabase.rpc("dealer_story_remove_photo", { p_photo: p.id });
     if (error) { toast.error(storyErrorText(error)); return; }
     if (path) supabase.storage.from("car-images").remove([path]).catch(() => {});
@@ -186,7 +187,7 @@ export default function StoryEditor({ storyId, onClose, onChanged }) {
   });
 
   const makeLink = () => run("link", async () => {
-    if (consent && !window.confirm("A new link stops the old one working. Make a new link?")) return;
+    if (consent && !await askConfirm("A new link stops the old one working. Make a new link?", { confirmLabel: "New link" })) return;
     const { data: token, error } = await supabase.rpc("dealer_story_link", { p_story: storyId });
     if (error || !token) { toast.error(storyErrorText(error)); return; }
     // The token rides in the #hash, so it never reaches a server log or our analytics.
@@ -215,7 +216,7 @@ export default function StoryEditor({ storyId, onClose, onChanged }) {
   });
 
   const unpublish = () => run("unpublish", async () => {
-    if (!window.confirm("Take this story off your website?")) return;
+    if (!await askConfirm("Take this story off your website?", { confirmLabel: "Take off" })) return;
     const { error } = await supabase.rpc("dealer_story_unpublish", { p_story: storyId });
     if (error) { toast.error(storyErrorText(error)); return; }
     await load();
@@ -223,7 +224,7 @@ export default function StoryEditor({ storyId, onClose, onChanged }) {
   });
 
   const remove = () => run("delete", async () => {
-    if (!window.confirm("Delete this story and its photos? This cannot be undone.")) return;
+    if (!await askConfirm("Delete this story and its photos? This cannot be undone.", { confirmLabel: "Delete story", danger: true })) return;
     const { data: paths, error } = await supabase.rpc("dealer_story_delete", { p_story: storyId });
     if (error) { toast.error(storyErrorText(error)); return; }
     if (paths?.length) supabase.storage.from("car-images").remove(paths).catch(() => {});

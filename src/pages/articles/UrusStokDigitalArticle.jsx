@@ -198,7 +198,7 @@ export default function UrusStokDigitalArticle() {
             <section>
               <h2 style={{ fontSize: 20, fontWeight: 700, color: '#111827', marginBottom: 12 }}>Berapa Kos Sistem Stok Digital?</h2>
               <p style={{ color: '#4b5563', lineHeight: 1.75 }}>
-                Tidak perlu mahal. ShiftOS — sistem urus stok kereta terpakai untuk dealer Malaysia — bermula RM299/bulan untuk Dealer Starter, dan ada pelan percuma (Salesman Lite) untuk salesman individu. Berbanding kerugian akibat stok lama atau silap kira untung, ini adalah software dealer kereta murah yang membayar balik dirinya sendiri.
+                Tidak perlu mahal. ShiftOS — sistem urus stok kereta terpakai untuk dealer Malaysia — bermula RM299/bulan untuk Dealer Starter, dan ada pelan percuma (Drevo Spark) untuk salesman individu. Berbanding kerugian akibat stok lama atau silap kira untung, ini adalah software dealer kereta murah yang membayar balik dirinya sendiri.
               </p>
             </section>
 

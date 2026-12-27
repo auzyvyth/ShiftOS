@@ -15,7 +15,7 @@
 .pd-form .bg-gray-200, .pd-form .bg-gray-300, .pd-form .hover\:bg-gray-200:hover { background-color: rgba(255,255,255,0.10) !important; }
 .pd-form .bg-blue-500\/5, .pd-form .bg-blue-500\/15 { background-color: rgba(255,255,255,0.04) !important; }
 
-.pd-form input, .pd-form select, .pd-form textarea {
+.pd-form input, .pd-form [data-select], .pd-form [data-datefield], .pd-form textarea {
   background-color: var(--sp-hover,#1f232a) !important; color: var(--sp-text,#f2f4f7) !important; color-scheme: dark;
 }
 .pd-form input::placeholder, .pd-form textarea::placeholder { color: var(--sp-muted,#848b98) !important; }

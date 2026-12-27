@@ -99,7 +99,7 @@ serve(async (req) => {
     }
 
     // ── MyKad photos go now, not at the 30-day purge ──────────────────────────
-    // An ID photo is kept only until someone at XDrive has looked at it, and a
+    // An ID photo is kept only until someone at Drevo has looked at it, and a
     // deleted account will never be reviewed. The DB trigger
     // trg_profile_deleted_drop_kyc clears the kyc_documents row; the image bytes
     // can only be removed through the Storage API. Best-effort: the account is

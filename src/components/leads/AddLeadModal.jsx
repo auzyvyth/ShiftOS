@@ -9,6 +9,8 @@ import { isValidMyPhone, MY_PHONE_ERROR } from '../../lib/phone';
 import { useProfile, getDealerIdFromProfile } from '../../hooks/useProfile';
 import { INCOME_OPTIONS, EMPLOYMENT_OPTIONS, SOURCE_CONFIG, LEAD_SOURCE_DB_VALUES, STAGE_ORDER, STAGE_CONFIG } from '../../lib/leadsHelpers';
 import { useTranslation } from 'react-i18next';
+import DateField from '../popups/DateField';
+import Select from '../popups/Select';
 
 const inp = "w-full bg-white border border-gray-200 rounded-lg px-3.5 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-400 transition-all";
 const sel = inp + " appearance-none";
@@ -205,7 +207,7 @@ export default function AddLeadModal({ onClose, onAdd, teamMembers = [] }) {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1.5">{t("addLead.leadSource")} <span className="text-red-500">*</span></label>
-              <select
+              <Select
                 value={form.lead_source}
                 onChange={e => set('lead_source', e.target.value)}
                 className={`${sel} ${errors.lead_source ? 'border-red-400 bg-gray-100' : ''}`}
@@ -214,16 +216,16 @@ export default function AddLeadModal({ onClose, onAdd, teamMembers = [] }) {
                 {LEAD_SOURCE_DB_VALUES.map(k => (
                   <option key={k} value={k}>{SOURCE_CONFIG[k]?.label || k}</option>
                 ))}
-              </select>
+              </Select>
               {errors.lead_source && <p className="text-xs text-red-500 mt-1">{errors.lead_source}</p>}
             </div>
             <div>
               <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1.5">{t("addLead.initialStage")}</label>
-              <select value={form.stage} onChange={e => set('stage', e.target.value)} className={sel}>
+              <Select value={form.stage} onChange={e => set('stage', e.target.value)} className={sel}>
                 {STAGE_ORDER.map(s => (
                   <option key={s} value={s}>{STAGE_CONFIG[s]?.label || s}</option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
 
@@ -239,7 +241,7 @@ export default function AddLeadModal({ onClose, onAdd, teamMembers = [] }) {
                 placeholder={t("addLead.searchBrandModel")}
               />
             </div>
-            <select
+            <Select
               value={form.car_listing_id}
               onChange={e => set('car_listing_id', e.target.value)}
               className={sel}
@@ -251,13 +253,13 @@ export default function AddLeadModal({ onClose, onAdd, teamMembers = [] }) {
                   {c.year} {c.brand} {c.model}{c.variant ? ` ${c.variant}` : ''}{c.selling_price ? ` · RM ${c.selling_price.toLocaleString()}` : ''}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
 
           {/* Follow-up date */}
           <div>
             <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1.5">{t("addLead.followUpDateOptional")}</label>
-            <input
+            <DateField
               type="datetime-local"
               value={form.follow_up_at}
               onChange={e => set('follow_up_at', e.target.value)}
@@ -269,17 +271,17 @@ export default function AddLeadModal({ onClose, onAdd, teamMembers = [] }) {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1.5">{t("addLead.employment")}</label>
-              <select value={form.employment_type} onChange={e => set('employment_type', e.target.value)} className={sel}>
+              <Select value={form.employment_type} onChange={e => set('employment_type', e.target.value)} className={sel}>
                 <option value="">—</option>
                 {EMPLOYMENT_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-              </select>
+              </Select>
             </div>
             <div>
               <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1.5">{t("addLead.monthlyIncome")}</label>
-              <select value={form.income_bracket} onChange={e => set('income_bracket', e.target.value)} className={sel}>
+              <Select value={form.income_bracket} onChange={e => set('income_bracket', e.target.value)} className={sel}>
                 <option value="">—</option>
                 {INCOME_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
-              </select>
+              </Select>
             </div>
           </div>
 
@@ -287,10 +289,10 @@ export default function AddLeadModal({ onClose, onAdd, teamMembers = [] }) {
           {teamMembers.length > 0 && (
             <div>
               <label className="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1.5">{t("addLead.assignTo")}</label>
-              <select value={form.assigned_to} onChange={e => set('assigned_to', e.target.value)} className={sel}>
+              <Select value={form.assigned_to} onChange={e => set('assigned_to', e.target.value)} className={sel}>
                 <option value="">{t("addLead.unassigned")}</option>
                 {teamMembers.map(m => <option key={m.id} value={m.id}>{m.full_name}</option>)}
-              </select>
+              </Select>
             </div>
           )}
 

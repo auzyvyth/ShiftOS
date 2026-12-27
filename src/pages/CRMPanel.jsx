@@ -11,6 +11,8 @@ import { isValidMyPhone, MY_PHONE_ERROR } from '../lib/phone';
 import { localInputToIso } from "../utils/myDay";
 import { upsertLeadFromBooking, isCarBookable } from "../utils/bookingLead";
 import { premiumLight as PL } from "../theme/tokens";
+import DateField from '../components/popups/DateField';
+import Select from '../components/popups/Select';
 
 // ─── Shared style tokens (mirror DashboardPage) ────────────────────────────────
 const T = {
@@ -402,13 +404,13 @@ function BookingsTab({ userId, listings, salesmen }) {
         {isReminderPicking && (
           <div style={{ marginBottom: 10, padding: "10px 12px", background: '#fff', border: 'none', borderRadius: 10 }}>
             <p style={{ margin: "0 0 6px", fontSize: 11, color: "#047857", fontWeight: 600 }}>Schedule Telegram reminder</p>
-            <select value={reminderOffset} onChange={e => setReminderOffset(e.target.value)}
+            <Select value={reminderOffset} onChange={e => setReminderOffset(e.target.value)}
               style={{ width: "100%", background: "#f5f6f8", border: "none", borderRadius: 8, color: "#111827", fontSize: 12, padding: "7px 10px", marginBottom: 8, outline: "none", boxSizing: "border-box" }}>
               <option value="1h">1 hour before</option>
               <option value="2h">2 hours before</option>
               <option value="1d">1 day before (9 AM)</option>
               <option value="2d">2 days before (9 AM)</option>
-            </select>
+            </Select>
             <div style={{ display: "flex", gap: 6 }}>
               <button onClick={() => setReminderPickerAptId(null)} style={{ flex: 1, padding: "6px 0", borderRadius: 7, fontSize: 11, background: "#fff", border: "none", color: "#6b7280", cursor: "pointer", fontWeight: 600 }}>Cancel</button>
               <button onClick={() => scheduleReminder(b)} style={{ flex: 1, padding: "6px 0", borderRadius: 7, fontSize: 11, background: '#f5f6f8', border: 'none', color: "#047857", cursor: "pointer", fontWeight: 600 }}>Set Reminder</button>
@@ -420,7 +422,7 @@ function BookingsTab({ userId, listings, salesmen }) {
         {isRescheduling && (
           <div style={{ marginBottom: 10, padding: "10px 12px", background: '#fff', border: 'none', borderRadius: 10 }}>
             <p style={{ margin: "0 0 6px", fontSize: 11, color: "#4b5563", fontWeight: 600 }}>Choose new date & time</p>
-            <input type="datetime-local" value={rescheduleDate} onChange={e => setRescheduleDate(e.target.value)}
+            <DateField type="datetime-local" value={rescheduleDate} onChange={e => setRescheduleDate(e.target.value)}
               style={{ width: "100%", background: "#f5f6f8", border: "none", borderRadius: 8, color: "#111827", fontSize: 12, padding: "7px 10px", outline: "none", boxSizing: "border-box", marginBottom: 8, fontFamily: "system-ui,sans-serif" }} />
             <div style={{ display: "flex", gap: 6 }}>
               <button onClick={() => { setRescheduleAptId(null); setRescheduleDate(""); }} style={{ flex: 1, padding: "6px 0", borderRadius: 7, fontSize: 11, background: "#fff", border: "none", color: "#6b7280", cursor: "pointer", fontWeight: 600 }}>Cancel</button>
@@ -695,7 +697,7 @@ function BookingsTab({ userId, listings, salesmen }) {
                 <label className="block text-xs text-gray-500 uppercase tracking-widest mb-1">
                   Car Listing
                 </label>
-                <select
+                <Select
                   value={addForm.listing_id}
                   onChange={(e) =>
                     setAddForm((p) => ({ ...p, listing_id: e.target.value }))
@@ -708,14 +710,14 @@ function BookingsTab({ userId, listings, salesmen }) {
                       {l.brand} {l.model} {l.year}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs text-gray-500 uppercase tracking-widest mb-1">
                     Booking Type
                   </label>
-                  <select
+                  <Select
                     value={addForm.booking_type}
                     onChange={(e) =>
                       setAddForm((p) => ({
@@ -732,7 +734,7 @@ function BookingsTab({ userId, listings, salesmen }) {
                         </option>
                       ),
                     )}
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label className="block text-xs text-gray-500 uppercase tracking-widest mb-1">
@@ -756,7 +758,7 @@ function BookingsTab({ userId, listings, salesmen }) {
                 <label className="block text-xs text-gray-500 uppercase tracking-widest mb-1">
                   Scheduled At
                 </label>
-                <input
+                <DateField
                   type="datetime-local"
                   value={addForm.scheduled_at}
                   onChange={(e) =>
@@ -770,7 +772,7 @@ function BookingsTab({ userId, listings, salesmen }) {
                   <label className="block text-xs text-gray-500 uppercase tracking-widest mb-1">
                     Salesman
                   </label>
-                  <select
+                  <Select
                     value={addForm.salesman_id}
                     onChange={(e) =>
                       setAddForm((p) => ({ ...p, salesman_id: e.target.value }))
@@ -783,7 +785,7 @@ function BookingsTab({ userId, listings, salesmen }) {
                         {s.full_name}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label className="block text-xs text-gray-500 uppercase tracking-widest mb-1">

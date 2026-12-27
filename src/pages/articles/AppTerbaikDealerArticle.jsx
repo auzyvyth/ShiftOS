@@ -186,7 +186,7 @@ export default function AppTerbaikDealerArticle() {
                 ShiftOS dibina khas untuk aliran kerja kereta terpakai Malaysia — Puspakom B5/B7, pindah milik JPJ, pembiayaan HP, dan F&amp;I add-on. Ia menyatukan semua yang dealer perlukan tanpa kerumitan sistem antarabangsa.
               </p>
               <p style={{ color: '#4b5563', lineHeight: 1.75 }}>
-                Untuk salesman individu pula, ShiftOS menyediakan Salesman Lite percuma untuk urus listing dan lead sendiri; penjejakan komisen ada dalam Salesman Premium (RM35/bulan) — pilihan ringan sebelum naik taraf ke pelan dealer penuh.
+                Untuk salesman individu pula, ShiftOS menyediakan Drevo Spark percuma untuk urus listing dan lead sendiri; penjejakan komisen ada dalam Drevo Drive (RM35/bulan) — pilihan ringan sebelum naik taraf ke pelan dealer penuh.
               </p>
             </section>
 
@@ -221,7 +221,7 @@ export default function AppTerbaikDealerArticle() {
             <div style={{ background: 'rgba(220,38,38,0.05)', border: '1px solid rgba(220,38,38,0.15)', borderRadius: 14, padding: 28, textAlign: 'center' }}>
               <p style={{ fontWeight: 700, fontSize: 18, color: '#111827', marginBottom: 8 }}>Cuba App Dealer Terbaik Untuk Malaysia</p>
               <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 20 }}>
-                ShiftOS — software dealer kereta Malaysia yang lengkap. Cuba percuma 14 hari, atau mula dengan Salesman Lite percuma.
+                ShiftOS — software dealer kereta Malaysia yang lengkap. Cuba percuma 14 hari, atau mula dengan Drevo Spark percuma.
               </p>
               <Link to="/shiftos" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#dc2626', color: '#fff', fontWeight: 700, fontSize: 14, padding: '10px 22px', borderRadius: 10, textDecoration: 'none' }}>
                 Lihat ShiftOS

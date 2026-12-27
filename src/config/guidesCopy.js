@@ -99,7 +99,7 @@ export const GUIDE_FAQS = [
   },
   {
     q: 'Does Drevo charge buyers any fees?',
-    a: 'No. Drevo is completely free for buyers. Sellers pay for their plan (Salesman Lite is free) — you pay nothing to browse, contact, or compare cars.',
+    a: 'No. Drevo is completely free for buyers. Sellers pay for their plan (Drevo Spark is free) — you pay nothing to browse, contact, or compare cars.',
   },
 ];
 
@@ -221,7 +221,7 @@ const MS_FAQS = [
   { q: "Boleh saya bandingkan beberapa kereta?", a: "Boleh. Klik ikon bandingkan pada mana-mana iklan untuk tambah ke bar bandingkan, kemudian pergi ke halaman Bandingkan untuk lihat spesifikasi bersebelahan." },
   { q: "Setepat mana Kalkulator Pembiayaan?", a: "Kalkulator menggunakan jadual cukai jalan JPJ semasa dan formula tarif insurans standard. Angka pembiayaan ialah anggaran atas baki berkurangan pada EIR yang anda masukkan, kaedah yang digunakan sewa beli Malaysia sejak 1 Jun 2026. Kadar bank sebenar berbeza ikut pemberi pinjaman dan profil kredit. Guna untuk bajet, kemudian dapatkan surat tawaran rasmi daripada bank anda." },
   { q: "Apa dokumen yang diperlukan untuk beli kereta?", a: "Untuk pinjaman baharu: salinan IC, slip gaji 3 bulan, penyata bank 3 bulan, penyata KWSP (pilihan). Untuk penjawat awam: borang EA atau surat pengesahan kerja. Bekerja sendiri: penyata bank 6 bulan + pendaftaran perniagaan. Dealer akan membimbing anda tentang dokumen." },
-  { q: "Adakah Drevo caj bayaran kepada pembeli?", a: "Tidak. Drevo percuma sepenuhnya untuk pembeli. Penjual membayar untuk pelan mereka (Salesman Lite percuma) — anda tak bayar apa-apa untuk melayari, menghubungi atau membandingkan kereta." },
+  { q: "Adakah Drevo caj bayaran kepada pembeli?", a: "Tidak. Drevo percuma sepenuhnya untuk pembeli. Penjual membayar untuk pelan mereka (Drevo Spark percuma) — anda tak bayar apa-apa untuk melayari, menghubungi atau membandingkan kereta." },
 ];
 
 const MS_TIPS = [

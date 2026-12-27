@@ -14,6 +14,8 @@ import { useTranslation } from "react-i18next";
 import { checkTradeIn, tradeInWhatsApp } from "../../utils/tradeIn";
 import { BRAND_OPTIONS, YEARS } from "../../config/marketplaceConfig";
 import { apiUrl } from "../../utils/apiUrl";
+import Select from '../popups/Select';
+import SuggestInput from '../popups/SuggestInput';
 
 const C = {
   card: "var(--sf-card, #111113)", field: "var(--sf-bg, #0B0B0D)", line: "var(--sf-border, rgba(255,255,255,0.09))",
@@ -112,9 +114,8 @@ export default function TradeInSheet({ subdomain, siteName, whatsappNumber, onCl
             <div className="tis-row" style={{ marginBottom: 14 }}>
               <div>
                 <label style={label} htmlFor="tis-brand">{t("sf.ti.brand")}</label>
-                <input id="tis-brand" list="tis-brands" value={form.brand} maxLength={40} autoComplete="off"
+                <SuggestInput id="tis-brand" options={BRAND_OPTIONS} value={form.brand} maxLength={40}
                   onChange={(e) => set("brand")(e.target.value)} style={field} placeholder={t("sf.ti.egBrand")} />
-                <datalist id="tis-brands">{BRAND_OPTIONS.map((b) => <option key={b} value={b} />)}</datalist>
                 {err("brand")}
               </div>
               <div>
@@ -127,10 +128,10 @@ export default function TradeInSheet({ subdomain, siteName, whatsappNumber, onCl
             <div className="tis-row" style={{ marginBottom: 14 }}>
               <div>
                 <label style={label} htmlFor="tis-year">{t("sf.ti.year")}</label>
-                <select id="tis-year" value={form.year} onChange={(e) => set("year")(e.target.value)} style={{ ...field, cursor: "pointer" }}>
+                <Select id="tis-year" value={form.year} onChange={(e) => set("year")(e.target.value)} style={{ ...field, cursor: "pointer" }}>
                   <option value="">{t("sf.ti.year")}</option>
                   {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
-                </select>
+                </Select>
                 {err("year")}
               </div>
               <div>

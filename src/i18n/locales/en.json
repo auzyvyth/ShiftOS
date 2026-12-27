@@ -317,7 +317,7 @@
     "painSectionBody": "Every day you use the old way, you're leaving money on the table. Here's the math.",
     "pain1Platform": "Mudah / Carlist / Facebook",
     "pain1": "Pay RM 30–200 per listing just to stay visible. Listings expire. You re-post. You pay again. Every. Month.",
-    "gain1": "DrevoOS Lite is 100% free — list as many cars as you want, forever.",
+    "gain1": "DrevoOS Spark is 100% free — list as many cars as you want, forever.",
     "pain2Platform": "WhatsApp chaos",
     "pain2": "Leads come in from 5 different places. No tracking. You forget to follow up. The buyer buys from someone else.",
     "gain2": "Every enquiry auto-converts to a tracked lead. Set reminders. Never ghost a buyer again.",
@@ -358,7 +358,7 @@
       "brokers": "Dealers"
     },
     "header": {
-      "litePanel": "Lite Panel",
+      "litePanel": "Spark Panel",
       "addLead": "Add Lead"
     },
     "greeting": {
@@ -482,7 +482,7 @@
       "done": "Got it",
       "steps": {
         "welcome": {
-          "title": "Welcome to DrevoOS Lite",
+          "title": "Welcome to DrevoOS Spark",
           "body": "A quick 30-second tour. Each step jumps you straight to that part of the panel — you'll see it live."
         },
         "dashboard": {
@@ -507,7 +507,7 @@
         },
         "performance": {
           "title": "Performance",
-          "body": "On Premium: your close rate, where buyers drop off and how fast you reply. Views and WhatsApp taps for each car stay free on your dashboard."
+          "body": "On Drive: your close rate, where buyers drop off and how fast you reply. Views and WhatsApp taps for each car stay free on your dashboard."
         },
         "chat": {
           "title": "Chat",
@@ -515,7 +515,7 @@
         },
         "services": {
           "title": "Add-ons",
-          "body": "On Premium: your own catalogue of extras like tint, warranty and service packages, attached to a car to earn more on each sale."
+          "body": "On Drive: your own catalogue of extras like tint, warranty and service packages, attached to a car to earn more on each sale."
         },
         "merge": {
           "title": "Join Dealership",
@@ -798,7 +798,7 @@
       "navContact": "Contact & Location",
       "navSelling": "Selling",
       "navAlerts": "Alerts",
-      "navPremium": "Premium",
+      "navPremium": "Drive",
       "navRefer": "Refer a seller",
       "navAccount": "Account",
       "navHeading": "Settings"
@@ -1071,23 +1071,23 @@
       "cta": "Add a vehicle"
     },
     "premiumRow": {
-      "cta": "See Premium",
+      "cta": "See Drive",
       "followUpTitle_one": "{{count}} lead has gone quiet",
       "followUpTitle_other": "{{count}} leads have gone quiet",
-      "followUpSub": "Premium lists who to call today, sets follow-up reminders and lets you WhatsApp them all in one go.",
+      "followUpSub": "Drive lists who to call today, sets follow-up reminders and lets you WhatsApp them all in one go.",
       "commissionTitle": "Commission and monthly goal",
-      "commissionSub": "Track what each sale earned you and how close you are to this month's target. On Premium.",
-      "leadTools": "Reminders and call log: Premium",
-      "loanCheck": "Loan check before the bank: Premium",
+      "commissionSub": "Track what each sale earned you and how close you are to this month's target. On Drive.",
+      "leadTools": "Reminders and call log: Drive",
+      "loanCheck": "Loan check before the bank: Drive",
       "pageTitle": "Banner, bio and social links on your page",
-      "pageSub": "Your free page shows your cars, your name, how to reach you and your trust details. Premium adds a banner, a bio and your Instagram, TikTok and Facebook."
+      "pageSub": "Your free page shows your cars, your name, how to reach you and your trust details. Drive adds a banner, a bio and your Instagram, TikTok and Facebook."
     },
     "premiumPanel": {
       "perfTitle": "See where your deals are lost",
-      "perfSub": "Premium shows your close rate, the stage where buyers drop off and how fast you reply. Views and WhatsApp taps for each car stay free on your dashboard.",
+      "perfSub": "Drive shows your close rate, the stage where buyers drop off and how fast you reply. Views and WhatsApp taps for each car stay free on your dashboard.",
       "servicesTitle": "Sell add-ons with every car",
-      "servicesSub": "Premium keeps your own catalogue of tint, coating, warranty and service packages, and shows what each one earns you.",
-      "cta": "See Premium"
+      "servicesSub": "Drive keeps your own catalogue of tint, coating, warranty and service packages, and shows what each one earns you.",
+      "cta": "See Drive"
     },
     "booked": {
       "pendingBanner_one": "{{count}} booking pending confirmation",
@@ -1096,8 +1096,8 @@
     "ui": {
       "unknownBuyer": "Unknown Buyer",
       "buyer": "Buyer",
-      "goPremium": "Go Premium",
-      "premium": "Premium",
+      "goPremium": "Get Drive",
+      "premium": "Drive",
       "addOn": "Add-on",
       "addOnTip": "This deal has a paid add-on attached",
       "heatTip": "Lead urgency — based on pipeline stage and how recently this lead moved",
@@ -1121,7 +1121,7 @@
       "plate": "Plate",
       "clearReminder": "Clear reminder",
       "profileAlt": "Profile",
-      "litePanel": "Lite Panel",
+      "litePanel": "Spark Panel",
       "main": "Main",
       "salesman": "Salesman",
       "logOut": "Log out",
@@ -1200,7 +1200,7 @@
       "brief": "Brief",
       "loanPoster": "Loan poster",
       "movingPoster": "Moving poster",
-      "premium": "Premium",
+      "premium": "Drive",
       "postSocials": "Post to socials",
       "tiktokPost": "TikTok post",
       "downloadPhotos": "Download photos",
@@ -1214,7 +1214,7 @@
     "proDash": {
       "more": "What is this",
       "visits": "Total visits",
-      "visitsInfo": "Visits to your page and cars from every source, once a day per visitor. A green strip marks a month with WhatsApp or call taps.",
+      "visitsInfo": "Visits to your page, and to cars opened through your links, once a day per visitor. A green strip marks a month with WhatsApp or call taps.",
       "visitsWord": "visits",
       "y1": "1 year",
       "m6": "6 months",
@@ -1226,7 +1226,7 @@
       "avgMonth": "Monthly average",
       "noVisits": "No visits yet. Share your page to start.",
       "popular": "Popular cars",
-      "popularInfo": "The cars viewed most in the last 30 days. Swipe, scroll or tap the card to see the next.",
+      "popularInfo": "The cars viewed most in the last 30 days, from anywhere on Drevo. Swipe, scroll or tap the card to see the next.",
       "add": "+ Add",
       "addFirst": "Add your first car",
       "views30": "Views, 30 days",
@@ -1240,14 +1240,16 @@
       "open": "Open",
       "nothing": "Nothing waiting this week.",
       "byPlatform": "By platform",
-      "platformInfo": "Visits by where they came from. The green bar is the highest.",
+      "platformInfo": "Visits by where they came from. The green bar is the highest. Shared is your Share button, copied links, Telegram and auto-posts. Direct is a visit with no source we can see.",
       "sort": "Sort",
       "allTime": "All time",
       "other": "Other",
       "liveTitle1": "Go Live,",
       "liveTitle2": "prices appear instantly",
       "liveSub": "Calculator for TikTok Live",
-      "liveBtn": "Open calculator"
+      "liveBtn": "Open calculator",
+      "shared": "Shared",
+      "direct": "Direct"
     },
     "tabs": {
       "dashboard": "Dashboard",
@@ -1525,7 +1527,7 @@
       },
       "refer": {
         "label": "Refer a Seller",
-        "desc": "Earn free Premium months"
+        "desc": "Earn free Drive months"
       },
       "dealership": {
         "label": "Join a Dealership",
@@ -1748,8 +1750,8 @@
       "replyFailed": "Couldn't generate reply. Try again."
     },
     "nav": {
-      "premiumPanel": "Premium Panel",
-      "litePanel": "Lite Panel",
+      "premiumPanel": "Drive Panel",
+      "litePanel": "Spark Panel",
       "closeNav": "Close navigation",
       "main": "Main",
       "logout": "Log out",
@@ -1967,8 +1969,8 @@
       "done": "Got it",
       "next": "Next",
       "welcome": {
-        "title": "Welcome to Drevo Premium",
-        "body": "This is the Premium menu, one part at a time. Tap Next to see each one."
+        "title": "Welcome to Drevo Drive",
+        "body": "This is the Drive menu, one part at a time. Tap Next to see each one."
       },
       "dashboard": {
         "title": "Dashboard",
@@ -2144,7 +2146,6 @@
       "viewMarket": "View Drevo marketplace",
       "loanCalculator": "Calculator (Live)",
       "share": "Share",
-      "shareVisits": "visits from shared links",
       "brandLinks": "One-brand links",
       "brandLinksHint": "Send Proton buyers the Proton link: they only see your Proton cars. Tap to copy.",
       "brandLinkCopied": "{{brand}} link copied",
@@ -2201,7 +2202,6 @@
       "tapsShort": "WhatsApp taps",
       "visitsShort": "Page visits",
       "last30": "last 30 days",
-      "allTime": "all time",
       "soldMonth": "Sold this month",
       "goalLine": "RM {{earned}} of RM {{target}} · {{n}}d left",
       "nothingBooked": "Nothing booked",
@@ -2261,7 +2261,7 @@
       "noReason": "No reason was given. Check the details and photos, then resubmit.",
       "editResubmit": "Edit & Resubmit",
       "notVisible": "not visible to buyers yet",
-      "liveOnXdrive": "Live on Drevo",
+      "liveOnDrevo": "Live on Drevo",
       "accepting": "accepting buyers",
       "changeStatus": "Change listing status",
       "setTo": "Set this listing to",
@@ -2345,19 +2345,14 @@
       "nLeads_other": "{{count}} leads",
       "moneyWon": "{{amount}} won",
       "sourceNote": "Close rate counts settled deals only, so a source with leads still open is not punished for them.",
-      "listingViews": "Listing views",
-      "last7": "Last 7 days",
       "last30": "Last 30 days",
       "waTaps": "WhatsApp taps",
-      "tapThrough": "Tap-through",
       "tapsPerView": "Taps per view",
-      "low": "Low",
       "enquiries": "Enquiries",
       "allMessages": "All messages",
       "noTrafficTitle": "No traffic to report yet",
       "noTrafficBody": "List your stock and this page fills in on its own: views, tap-through and where buyers came from.",
       "addListing": "Add a listing",
-      "tapByCar": "Tap-through by car",
       "nWaTaps_one": "{{count}} WhatsApp tap",
       "nWaTaps_other": "{{count}} WhatsApp taps",
       "trafficByPlatform": "Traffic by platform",
@@ -2426,7 +2421,8 @@
           "title": "Not enough closed deals to spot a pattern yet",
           "body": "This page gets sharper the more deals you close out. You have settled {{settled}} so far. Mark deals won or lost as they finish and the funnel, reply-speed and loss-reason numbers below start telling you where to focus."
         }
-      }
+      },
+      "viewsByCar": "Views by car"
     },
     "intro": {
       "listings": {
@@ -2562,8 +2558,8 @@
       "vin": "VIN",
       "cityPh": "e.g. Petaling Jaya",
       "addressPh": "e.g. 12, Jalan Ampang, 50450 Kuala Lumpur",
-      "planPremium": "Premium",
-      "planLite": "Lite",
+      "planPremium": "Drive",
+      "planLite": "Spark",
       "agreedPrice": "Agreed price (RM)",
       "offAsking": "RM {{off}} off the asking price of RM {{ask}}. Over your dealer's limit, it goes to them to approve first.",
       "askingPrice": "Asking price RM {{ask}}."
@@ -2671,10 +2667,10 @@
       "send": "Send on WhatsApp",
       "err": {
         "tooMany": "That's the daily limit for quotes. Try again tomorrow.",
-        "notAllowed": "This car isn't yours to quote, or Premium has ended.",
+        "notAllowed": "This car isn't yours to quote, or Drive has ended.",
         "pickVariant": "Pick the variant again and send.",
         "sendFailed": "Couldn't make the link. Check your connection and try again.",
-        "liteLimit": "This month's free quotes are used up. Premium has no monthly limit."
+        "liteLimit": "This month's free quotes are used up. Drive has no monthly limit."
       },
       "made": "Link ready. If WhatsApp didn't open, use these:",
       "openWa": "Open WhatsApp",
@@ -2717,7 +2713,7 @@
       "err": "Couldn't make the quote. Try again.",
       "tooMany": "Too many quotes today. Try again tomorrow.",
       "pickVariant": "Pick the variant above first.",
-      "notAllowed": "Quotes need Premium, on a car of yours.",
+      "notAllowed": "Quotes need Drive, on a car of yours.",
       "poster": "Poster"
     }
   },
@@ -2903,7 +2899,7 @@
         "salesman_full": {
           "cta": "Get Started",
           "features": [
-            "Everything in Lite",
+            "Everything in Spark",
             "Referral link + commission reports",
             "AI lead advisor",
             "HP / loan submission tools",
@@ -2987,11 +2983,11 @@
         },
         {
           "q": "How much does DrevoOS cost?",
-          "a": "DrevoOS starts at RM0 for Salesman Lite (free) and RM35/month for Salesman Premium. For dealers: Dealer Starter RM299/month, Dealer Growth RM599/month and Dealer Pro RM1,199/month. It is affordable dealer software compared with the cost of manual Excel records or extra staff."
+          "a": "DrevoOS starts at RM0 for Drevo Spark (free) and RM35/month for Drevo Drive. For dealers: Dealer Starter RM299/month, Dealer Growth RM599/month and Dealer Pro RM1,199/month. It is affordable dealer software compared with the cost of manual Excel records or extra staff."
         },
         {
           "q": "Is DrevoOS suitable for small dealers?",
-          "a": "Yes. DrevoOS suits small and large used car dealers. A small dealer can start on Dealer Starter at RM299/month, while an individual salesman can use Salesman Lite for free to manage their own listings, leads and commission."
+          "a": "Yes. DrevoOS suits small and large used car dealers. A small dealer can start on Dealer Starter at RM299/month, while an individual salesman can use Drevo Spark for free to manage their own listings, leads and commission."
         },
         {
           "q": "Can I use DrevoOS with Mudah and Carlist?",
@@ -3178,22 +3174,22 @@
     "addBtn": "Add {{to}}"
   },
   "premiumLapse": {
-    "paidUntil": "Premium paid until {{date}}.",
-    "dueSoon_one": "Premium ends tomorrow, {{date}}.",
-    "dueSoon_other": "Premium ends in {{count}} days, on {{date}}.",
+    "paidUntil": "Drive paid until {{date}}.",
+    "dueSoon_one": "Drive ends tomorrow, {{date}}.",
+    "dueSoon_other": "Drive ends in {{count}} days, on {{date}}.",
     "renew": "Renew",
     "hide": "Hide",
     "close": "Hide until tomorrow",
-    "ended": "Your Premium ended on {{date}}. You're on Lite now, and nothing was deleted.",
-    "endedLocked_one": "Your Premium ended on {{date}}. 1 car is hidden from buyers until you renew.",
-    "endedLocked_other": "Your Premium ended on {{date}}. {{count}} cars are hidden from buyers until you renew.",
+    "ended": "Your Drive ended on {{date}}. You're on Spark now, and nothing was deleted.",
+    "endedLocked_one": "Your Drive ended on {{date}}. 1 car is hidden from buyers until you renew.",
+    "endedLocked_other": "Your Drive ended on {{date}}. {{count}} cars are hidden from buyers until you renew.",
     "lockedTitle": "Locked",
-    "lockedBody": "Hidden from buyers. Lite shows {{cap}} cars; renew Premium to bring this one back.",
-    "lockedCta": "Renew Premium",
+    "lockedBody": "Hidden from buyers. Spark shows {{cap}} cars; renew Drive to bring this one back.",
+    "lockedCta": "Renew Drive",
     "trialUntil": "Free trial until {{date}}.",
     "trialDueSoon_one": "Free trial ends tomorrow, {{date}}.",
     "trialDueSoon_other": "Free trial ends in {{count}} days, on {{date}}.",
-    "keep": "Keep Premium"
+    "keep": "Keep Drive"
   },
   "feedback": {
     "tabs": {
@@ -3421,8 +3417,8 @@
   "referral": {
     "copied": "Invite link copied",
     "copyFailed": "Couldn't copy. Press and hold the link to copy it.",
-    "title": "Refer a seller, get Premium free",
-    "intro": "Send another car seller your link. Once they have paid for Premium twice, you get 30 days of Premium free. Up to 12 free months a year.",
+    "title": "Refer a seller, get Drive free",
+    "intro": "Send another car seller your link. Once they have paid for Drive twice, you get 30 days of Drive free. Up to 12 free months a year.",
     "shareLink": "Share link",
     "copy": "Copy",
     "needSlug": "Set your public page link in Public Profile first. Your invite link uses it.",
@@ -3439,21 +3435,21 @@
     "codePh": "e.g. ahmad-cars",
     "saving": "Saving...",
     "save": "Save",
-    "fine": "Free to join. Only sellers who sign up with your link count, not the people they invite. Rewards are Premium time, never cash."
+    "fine": "Free to join. Only sellers who sign up with your link count, not the people they invite. Rewards are Drive time, never cash."
   },
   "premiumCard": {
     "trialFailed": "Couldn't start your free trial. Try again.",
     "trialUsed": "Your free trial has already been used.",
     "trialBlocked": "This account can't start a free trial.",
-    "title": "Drevo Premium, RM{{price}} a month",
+    "title": "Drevo Drive, RM{{price}} a month",
     "founding": "Founding price for the first {{spots}} sellers, yours for as long as you stay. After that, RM{{list}}.",
     "comesWithYou": "Everything you have now comes with you: cars, leads, buyers, chats and bookings. Nothing is moved or re-entered.",
-    "upTo": "Up to {{premium}} active listings (Lite has {{lite}})",
+    "upTo": "Up to {{premium}} active listings (Spark has {{lite}})",
     "starting": "Starting...",
-    "tryFree": "Try Premium free for 7 days",
-    "noPayment": "No payment now. After 7 days you go back to Lite unless you pay, and nothing you added is lost.",
+    "tryFree": "Try Drive free for 7 days",
+    "noPayment": "No payment now. After 7 days you go back to Spark unless you pay, and nothing you added is lost.",
     "trialEnded": "Your free trial has ended. ",
-    "earnFree": "Or earn it free: each seller you invite who pays for Premium twice gives you 30 days.",
+    "earnFree": "Or earn it free: each seller you invite who pays for Drive twice gives you 30 days.",
     "invite": "Invite a seller"
   },
   "verifyPrompt": {
@@ -3766,7 +3762,7 @@
     "duitnowPaymentQr": "DuitNow payment QR"
   },
   "loanNews": {
-    "eyebrow": "Free on Lite",
+    "eyebrow": "Free on Spark",
     "title": "Did you know?",
     "body": "Your car can be a loan poster, with the price and the monthly instalment worked out for you. Add a rebate or insurance if you have them. Free for {{n}} cars every month.",
     "show": "Show me",
@@ -3785,10 +3781,10 @@
     "signOut": "Sign out"
   },
   "aiUpgrade": {
-    "premiumFeatureRm35Mo": "Premium feature · RM35/mo",
+    "premiumFeatureRm35Mo": "Drive feature · RM35/mo",
     "isLockedUpgradeToUnlock": "is locked. Upgrade to unlock AI-powered tools.",
     "orGetItFreeAsk": "Or get it free — ask your dealer to subscribe to DrevoOS.",
-    "upgradeToPremium": "Upgrade to Premium →"
+    "upgradeToPremium": "Upgrade to Drive →"
   },
   "pushPrompt": {
     "turningOn": "Turning on…",
@@ -4116,7 +4112,7 @@
     "privateCarsPublishItAny": "private cars; publish it any time from its status menu.",
     "listingCapReached": "Listing cap reached",
     "yourCurrentPlanAllowsA": "Your current plan allows a limited number of active listings. Remove a listing or upgrade your plan to add more.",
-    "seePremium30Listings": "See Premium (30 listings)",
+    "seePremium30Listings": "See Drive (30 listings)",
     "upgradePlan": "Upgrade Plan",
     "continue": "Continue",
     "savePrivately": "Save privately",
@@ -4438,7 +4434,7 @@
       "unavailable": "This model was just taken off the price list. Pick another one.",
       "noPhotos": "Drevo has no photos for this model yet, so it can't go on your page yet.",
       "already": "This model is already on your page.",
-      "cap": "You have reached your plan's limit of live cars. Mark a sold car as Sold, or upgrade to Premium to list more.",
+      "cap": "You have reached your plan's limit of live cars. Mark a sold car as Sold, or upgrade to Drive to list more.",
       "plan": "Your plan has ended, so new cars can't go up right now. Activate your plan to add more.",
       "signIn": "You were signed out. Sign in again and try once more.",
       "generic": "Couldn't save. Check your connection and try again."
@@ -4476,7 +4472,7 @@
     "priceAlert": "Price Alert",
     "lastChance": "Last Chance",
     "noPhoneNumber": "No phone number",
-    "aiDraftingIsAPremium": "AI drafting is a Premium feature, or you have used today's allowance",
+    "aiDraftingIsAPremium": "AI drafting is a Drive feature, or you have used today's allowance",
     "couldNotDraftAMessage": "Could not draft a message",
     "pickATimeInThe": "Pick a time in the future",
     "thisLeadAlreadyHasA": "This lead already has a follow-up queued",
@@ -4578,8 +4574,8 @@
     "comboDeposit": "Deposit (the same share of every car's price)",
     "comboTenure": "Loan years",
     "comboYears": "{{n}} years",
-    "comboPremium": "2 in 1 and 3 in 1 are Premium",
-    "comboPremiumBody": "You can see the preview. Premium downloads it, with every car on your listings.",
+    "comboPremium": "2 in 1 and 3 in 1 are on Drive",
+    "comboPremiumBody": "You can see the preview. Drive downloads it, with every car on your listings.",
     "comboNote": "One poster, each car with its own price and monthly. No full-loan figure, banks decide that.",
     "couldNotMakeThePoster": "Could not make the poster. Check your connection and try again.",
     "posterSaved": "Poster saved",
@@ -4598,10 +4594,10 @@
     "removeTheBackground": "Remove the background",
     "doneOnYourPhoneThe": "Done on your phone, the photo is not uploaded. Takes up to a minute",
     "posterLanguage": "Poster language",
-    "thisStyleIsPremium": "This style is Premium",
-    "freePostersUseKiraanOr": "Free posters use Kiraan or Showroom in Carbon. Premium has every style and colour.",
-    "carsYouAlreadyMadeA": "Cars you already made a poster for stay free. Premium makes posters for every car.",
-    "seePremium": "See Premium",
+    "thisStyleIsPremium": "This style is on Drive",
+    "freePostersUseKiraanOr": "Free posters use Kiraan or Showroom in Carbon. Drive has every style and colour.",
+    "carsYouAlreadyMadeA": "Cars you already made a poster for stay free. Drive makes posters for every car.",
+    "seePremium": "See Drive",
     "making": "Making...",
     "downloadPoster": "Download poster",
     "sharePoster": "Share poster",
@@ -4736,7 +4732,7 @@
     "loading": "Loading…",
     "noMessagesYet": "No messages yet.",
     "sayHelloAndAskAnything": "Say hello and ask anything about the car.",
-    "draftRepliesAndAskAbout": "Draft replies and ask about a buyer with AI on Premium.",
+    "draftRepliesAndAskAbout": "Draft replies and ask about a buyer with AI on Drive.",
     "upgrade": "Upgrade",
     "aiDraftingBuyerQA": "AI drafting & buyer Q&A — coming soon.",
     "dismiss": "Dismiss",
@@ -4834,7 +4830,7 @@
       "noPrice": "This car has no price. Pick another car or add a price to it.",
       "pickVariant": "Pick a variant for this lead in the lead panel first.",
       "tooMany": "Daily loan check limit reached. Try again tomorrow.",
-      "notAllowed": "Only the advisor who owns this lead, on Premium, can send a loan check.",
+      "notAllowed": "Only the advisor who owns this lead, on Drive, can send a loan check.",
       "buyerFirst": "You can send a loan check once the buyer has replied in this chat.",
       "notABuyer": "This is not a buyer account, so there is no lead for a loan check."
     },
@@ -4863,7 +4859,7 @@
       "send": "Send quote",
       "pickVariant": "For a new car with several variants, use the Quote tab.",
       "tooMany": "Daily quote limit reached. Try again tomorrow.",
-      "notAllowed": "Quotes are for Premium only.",
+      "notAllowed": "Quotes are for Drive only.",
       "problem": {
         "noPrice": "This car has no price.",
         "rebateTooBig": "The rebate is more than the price.",
@@ -5210,8 +5206,8 @@
     "untilYouDoABuyer": "Until you do, a buyer who taps WhatsApp on a dealer's car from your page reaches the dealer, not you, and no lead is filed for you.",
     "sellDealersCars": "Sell dealers' cars",
     "seeEveryCarADealer": "See every car a dealer opens to brokers, put them on your own page, and register your buyers so the buyer is held for you on that dealer's cars for",
-    "daysThisComesWithPremium": "days. This comes with Premium",
-    "seePremium": "See Premium",
+    "daysThisComesWithPremium": "days. This comes with Drive",
+    "seePremium": "See Drive",
     "yourDealers": "Your dealers",
     "myBuyers": "My buyers",
     "joinADealer": "Join a dealer",
@@ -5428,11 +5424,11 @@
     "noCard": "No credit card needed.",
     "switchAny": "Switch any time.",
     "yourChoice": "Your choice",
-    "chooseLite": "Choose Lite",
+    "chooseLite": "Choose Spark",
     "liteNote": "Free, no credit card needed.",
     "trialBadge": "{{days}} days free",
     "startTrial": "Start {{days}} days free",
-    "trialNote": "No credit card needed. After {{days}} days you stay on free Lite unless you choose to pay.",
+    "trialNote": "No credit card needed. After {{days}} days you stay on free Spark unless you choose to pay.",
     "dealerQ": "Run a dealership?",
     "dealerLink": "See dealer plans",
     "sellerQ": "Selling on your own?",
@@ -5699,12 +5695,12 @@
     "deleteThePhoto": "Delete the {{name}} photo"
   },
   "payBox": {
-    "premiumPaymentQr": "Premium payment QR",
+    "premiumPaymentQr": "Drive payment QR",
     "savedSaveAgain": "Saved. Save again",
     "saveQrToPhone": "Save QR to phone",
     "payingOnThisPhoneSave": "Paying on this phone? Save the QR, then in your bank or e-wallet app tap Scan and pick it from your gallery.",
     "scanToPayRm": "Scan to pay RM",
-    "thenSendUsAWhatsapp": ", then send us a WhatsApp. We switch you to Premium as soon as we see it.",
+    "thenSendUsAWhatsapp": ", then send us a WhatsApp. We switch you to Drive as soon as we see it.",
     "duitnowPaymentQr": "DuitNow payment QR",
     "iVePaidTellDrevo": "I've paid, tell Drevo"
   },
@@ -5717,8 +5713,8 @@
     "sellingCars": "Selling cars?",
     "getYourOwnPageFree": "Get your own page free",
     "whatBuyersSeeOnYour": "What buyers see on your page:",
-    "liteNow": "Lite, now",
-    "premium": "Premium"
+    "liteNow": "Spark, now",
+    "premium": "Drive"
   },
   "pageFrame": {
     "phonePreviewOfYourPage": "Phone preview of your page",
@@ -5919,7 +5915,7 @@
     "stateLabel": "State where you sell",
     "stepOf": "Step {{n}} of {{total}}",
     "taken": "Taken",
-    "trialLine": "Premium is free for 7 days, no card. After that you stay on free Lite unless you choose to pay.",
+    "trialLine": "Drive is free for 7 days, no card. After that you stay on free Spark unless you choose to pay.",
     "unfinished": "You have an unfinished sign-up as",
     "useGoogleOrEmail": "Use Google, or your email and a password.",
     "useOtherAccount": "Use a different account",
@@ -6481,7 +6477,14 @@
     "mySearches": "My saved searches",
     "allCars": "All cars",
     "fromYear": "From {{year}}",
-    "emailNote": "You'll be emailed when new listings match a saved search."
+    "emailNote": "You'll be emailed when new listings match a saved search.",
+    "toastSaved": "Search saved. We'll email you when a matching car is listed.",
+    "toastRemoved": "Alert removed",
+    "toastSaveFailed": "Couldn't save this search. Please try again.",
+    "toastRemoveFailed": "Couldn't remove this alert. Please try again.",
+    "toastLimit": "You have {{max}} saved searches, the most allowed. Remove one first.",
+    "toastSignIn": "Opening Google sign-in",
+    "toastSignInFailed": "Couldn't open Google sign-in. Please try again."
   },
   "lst": {
     "f": {
@@ -7059,7 +7062,7 @@
       "invalid_condition": "Pick new or used.",
       "invalid_choice": "Something in the form is not valid. Check your choices.",
       "invalid_photo": "That photo is not valid. Please choose another one.",
-      "premium_first": "Premium sellers answer new requests first. Please try again shortly.",
+      "premium_first": "Drive sellers answer new requests first. Please try again shortly.",
       "invalid_whatsapp": "Enter a Malaysian mobile number, for example 012-345 6789."
     },
     "close": "Close",
@@ -7490,7 +7493,7 @@
   },
   "pl": {
     "titleTag": "Plans & Pricing | Drevo",
-    "metaDesc": "Sell cars on Drevo. Free for individual salesmen, Premium from RM35/month (founding price), dealer plans from RM299/month with a 14-day free trial.",
+    "metaDesc": "Sell cars on Drevo. Free for individual salesmen, Drive from RM35/month (founding price), dealer plans from RM299/month with a 14-day free trial.",
     "h1": "Pick how you sell",
     "sub": "Change plan later without losing your cars or your leads.",
     "salesTitle": "For individual salesmen and agents",
@@ -7576,21 +7579,21 @@
   "renew": {
     "daysLeft_one": "1 day left",
     "daysLeft_other": "{{count}} days left",
-    "askTitle": "Keep Premium after {{day}}?",
-    "askBody": "On {{date}} you move to Lite. Nothing is deleted, but you lose:",
+    "askTitle": "Keep Drive after {{day}}?",
+    "askBody": "On {{date}} you move to Spark. Nothing is deleted, but you lose:",
     "lose": "LOSE",
     "carsHidden_one": "1 of your cars goes hidden",
     "carsHidden_other": "{{count}} of your cars go hidden",
-    "carsHiddenSub": "Lite shows {{cap}} cars",
-    "seeAll": "See all {{count}} Premium features",
+    "carsHiddenSub": "Spark shows {{cap}} cars",
+    "seeAll": "See all {{count}} Drive features",
     "founderPrice": "Founder price",
-    "standardPrice": "Premium",
+    "standardPrice": "Drive",
     "perMonth": "/ month",
     "spotsLeft": "{{left}} of {{total}} spots left",
-    "yes": "Yes, keep Premium",
-    "no": "No, move me to Lite",
+    "yes": "Yes, keep Drive",
+    "no": "No, move me to Spark",
     "back": "Back",
-    "allTitle": "Everything in Premium",
+    "allTitle": "Everything in Drive",
     "plansTitle": "Choose your plan",
     "plansBodyFounder": "Founder price on every plan. Standard is RM{{list}} a month.",
     "plansBodyStandard": "Pay upfront and save. Monthly is RM{{list}}.",
@@ -7609,8 +7612,8 @@
     "sumLine": "Standard RM{{standard}} · you pay RM{{pay}}",
     "paid": "I've paid · tell Drevo",
     "switchOn": "We check the payment and add the months to your current end date.",
-    "waPaid": "Hi, I've paid RM{{amount}} for Drevo Premium, {{plan}}. My page: {{page}}",
-    "noTitle": "You'll be on Lite from {{day}}",
+    "waPaid": "Hi, I've paid RM{{amount}} for Drevo Drive, {{plan}}. My page: {{page}}",
+    "noTitle": "You'll be on Spark from {{day}}",
     "youKeep": "You keep:",
     "keepPage": "Your page and up to {{cap}} live cars",
     "keepLive": "Basic Live presentation",
@@ -7624,13 +7627,13 @@
     "reason_other": "Other",
     "done": "Done",
     "keepFounder": "Actually, keep my founder price",
-    "keepPremium": "Actually, keep Premium",
+    "keepPremium": "Actually, keep Drive",
     "close": "Close"
   },
   "listingCap": {
     "full": "{{used}} of {{cap}} cars are live. Mark one sold or hide one to add another.",
-    "fullLite": "Or go Premium for up to {{premiumCap}} cars.",
-    "goPremium": "Go Premium"
+    "fullLite": "Or move to Drive for up to {{premiumCap}} cars.",
+    "goPremium": "Get Drive"
   },
   "offers": {
     "tagLabel": "Label (optional)",
@@ -8452,24 +8455,24 @@
       "button": "Quote ({{left}} free left)",
       "sheetTitle": "Send a quote",
       "left": "{{left}} of {{limit}} free quotes left this month.",
-      "leftSub": "Lite can send a few quotes a month. Premium has no monthly limit.",
+      "leftSub": "Spark can send a few quotes a month. Drive has no monthly limit.",
       "usedUp": "You've used all {{limit}} free quotes this month.",
       "usedUpSub": "New ones start on {{date}}.",
-      "cta": "Try Premium",
-      "limitError": "This month's free quotes are used up. Premium has no monthly limit."
+      "cta": "Try Drive",
+      "limitError": "This month's free quotes are used up. Drive has no monthly limit."
     },
     "findMe": {
-      "title": "Premium sellers answer first",
-      "body": "This buyer is waiting. For the first {{mins}} minutes, only Premium sellers can answer a new request. You can answer from {{time}}.",
-      "cta": "Try Premium",
+      "title": "Drive sellers answer first",
+      "body": "This buyer is waiting. For the first {{mins}} minutes, only Drive sellers can answer a new request. You can answer from {{time}}.",
+      "cta": "Try Drive",
       "later": "Answer later",
-      "line": "Premium sellers answer first. You can answer from {{time}}."
+      "line": "Drive sellers answer first. You can answer from {{time}}."
     },
     "liveIntro": {
       "title": "Try Live Quote",
       "body": "A viewer asked about a car? Send them the price and the monthly payment as their own link. You can see when they open it.",
-      "left": "Lite gets {{limit}} free quotes a month. {{left}} left this month.",
-      "usedUp": "You've used this month's {{limit}} free quotes. Premium has no monthly limit.",
+      "left": "Spark gets {{limit}} free quotes a month. {{left}} left this month.",
+      "usedUp": "You've used this month's {{limit}} free quotes. Drive has no monthly limit.",
       "cta": "Send a quote"
     },
     "liveQuote": {
@@ -8477,8 +8480,8 @@
       "who": "Viewer's name",
       "what": "{{car}} · RM {{monthly}}/month, {{years}} years",
       "noLoan": "This car has no monthly figure on screen yet. Pick a deposit and tenure first.",
-      "left": "{{left}} of {{limit}} free quotes left this month. Premium has no monthly limit.",
-      "usedUp": "All {{limit}} free quotes for this month are used. Premium has no monthly limit.",
+      "left": "{{left}} of {{limit}} free quotes left this month. Drive has no monthly limit.",
+      "usedUp": "All {{limit}} free quotes for this month are used. Drive has no monthly limit.",
       "make": "Make the link",
       "busy": "Making the link...",
       "cancel": "Cancel",
@@ -8495,21 +8498,21 @@
       "leadFailed": "The quote is made, but the lead could not be saved. Please add this viewer in Leads."
     },
     "card": {
-      "title": "New for Lite",
+      "title": "New for Spark",
       "quoteHead": "{{limit}} free quotes a month.",
       "quoteBody": "Send a buyer the price and monthly as their own link, from a lead, a chat or your Live. {{left}} left this month.",
       "findHead": "Find me requests.",
-      "findBody": "Buyers' requests reach you too. Premium sellers reply first; you can reply {{mins}} minutes after a request is posted.",
+      "findBody": "Buyers' requests reach you too. Drive sellers reply first; you can reply {{mins}} minutes after a request is posted.",
       "ok": "Got it"
     },
     "fullLive": {
       "left": "{{left}} free full Live left this month.",
       "leftSub": "You'll be asked before a Live starts whether to use it. A full Live that ends before {{mins}} minutes does not count.",
       "usedUp": "This month's free full Live has been used.",
-      "usedUpSub": "A new one starts on {{date}}. Premium opens Budget and Viewer on every Live.",
-      "cta": "Try Premium",
+      "usedUpSub": "A new one starts on {{date}}. Drive opens Budget and Viewer on every Live.",
+      "cta": "Try Drive",
       "askTitle": "Use this month's free full Live?",
-      "askBody": "Budget and Viewer stay open until this Live ends. Lite gets {{limit}} full Live a month. If this Live ends before {{mins}} minutes, it does not count.",
+      "askBody": "Budget and Viewer stay open until this Live ends. Spark gets {{limit}} full Live a month. If this Live ends before {{mins}} minutes, it does not count.",
       "askYes": "Use full Live",
       "askNo": "Normal Live"
     }
@@ -8714,7 +8717,7 @@
       "views": "views",
       "carVerdict": "{{name}} brought {{pct}}% of this car's views.",
       "direct": "Direct visits",
-      "planLine": "Pro until {{date}}, {{n}} social accounts",
+      "planLine": "Apex until {{date}}, {{n}} social accounts",
       "testLine": "Testing access, {{n}} social accounts"
     },
     "format": {
@@ -8778,7 +8781,7 @@
       "inbox_off": "Turn on buyer questions in Settings > Social media first.",
       "reconnect": "Reconnect your {{net}} account in Settings > Social media.",
       "needs_grant": "Your {{net}} account hasn't allowed comments and messages yet. Allow it in Settings > Social media.",
-      "forbidden": "Replying inside Drevo needs Seller Pro.",
+      "forbidden": "Replying inside Drevo needs Drevo Apex.",
       "not_found": "This conversation wasn't found.",
       "read_failed": "The conversation couldn't be loaded. Please try again.",
       "window_closed": "The time to reply has ended.",
@@ -8932,5 +8935,36 @@
     "photos": "Photos",
     "video": "Video",
     "videoNote": "Your video goes out as it is, with no Drevo design or watermark. On Instagram it becomes a Reel."
+  },
+  "popups": {
+    "choose": "Choose one",
+    "search": "Search",
+    "noMatch": "Nothing matches",
+    "pickDate": "Pick a date",
+    "pickMonth": "Pick a month",
+    "pickColour": "Pick a colour",
+    "hex": "Colour code",
+    "hour": "Hour",
+    "minute": "Minute",
+    "prev": "Previous",
+    "next": "Next",
+    "clear": "Clear",
+    "today": "Today",
+    "thisMonth": "This month",
+    "done": "Done",
+    "ok": "OK",
+    "cancel": "Cancel",
+    "copy": "Copy",
+    "copied": "Copied",
+    "vRequired": "Please fill in this field.",
+    "vPick": "Please pick an option.",
+    "vCheck": "Please tick this box to continue.",
+    "vEmail": "Please enter a full email address.",
+    "vUrl": "Please enter a full web address.",
+    "vShort": "Please enter at least {{min}} characters.",
+    "vMin": "The lowest allowed is {{min}}.",
+    "vMax": "The highest allowed is {{max}}.",
+    "vNumber": "Please enter a valid number.",
+    "vFormat": "Please check the format."
   }
 }

@@ -11,6 +11,9 @@ import { routeForProfile } from "../../hooks/useRoleRedirect";
 import { SITE_URL } from "../../config/site";
 import { premiumEnds, comparePremiumEnds } from "../../utils/premiumEnds";
 import { accountKind, accessState, reviewState, billingState, headlineState, isActiveAccount, STATUS_FILTERS, matchesStatusFilter } from "../../utils/accountState";
+import DateField from '../popups/DateField';
+import Select from '../popups/Select';
+import { askConfirm, askPrompt } from '../popups/dialog';
 
 // One accounts table (P5) with an account record (P6).
 //
@@ -31,7 +34,7 @@ const ROLE_FILTERS = [
   { id: "solo", label: "Standalone sellers" },
   { id: "linked", label: "Under a dealer" },
   // Paying-tier accounts only (profiles.plan = salesman_full), sorted by when Premium ends.
-  { id: "premium", label: "Premium" },
+  { id: "premium", label: "Drive" },
 ];
 
 // Written as something the seller can act on, not a verdict about them — this
@@ -67,7 +70,7 @@ function kindLabel(a) {
   // Say that, instead of a bare "Dealer" that reads like a missing label.
   if (k === "dealer") return PLAN_CONFIG[a.plan]?.label || (a.plan ? `Dealer · ${a.plan}` : "Dealer · no plan chosen yet");
   if (k === "linked") return "Salesman · under a dealer";
-  return a.plan === "salesman_full" ? "Salesman Premium" : "Salesman Lite";
+  return a.plan === "salesman_full" ? "Drevo Drive" : "Drevo Spark";
 }
 
 // "They have done their part; nobody has reviewed it yet." — the state an
@@ -530,13 +533,13 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
       if (data) onPatch(a.id, data);
       await loadBilling(a.id);
       return r;
-    }, opt?.months > 1 ? `Payment logged. Premium moved forward ${opt.months} months.` : "Payment logged. Premium moved forward one month.");
+    }, opt?.months > 1 ? `Payment logged. Drive moved forward ${opt.months} months.` : "Payment logged. Drive moved forward one month.");
 
   // A gifted month: moves Premium forward with NO payment row and no referral
   // reward (grant_premium_months, migration 20261204a). Asks first, because it
   // leaves no trace in the Payments list.
-  const addFreeMonth = (a) => {
-    if (!window.confirm(`Add one month of Premium to ${a.full_name || a.slug || "this seller"} without logging a payment? It will not show in Payments and will not count toward an invite reward.`)) return;
+  const addFreeMonth = async (a) => {
+    if (!await askConfirm(`Add one month of Drive to ${a.full_name || a.slug || "this seller"} without logging a payment? It will not show in Payments and will not count toward an invite reward.`, { confirmLabel: "Add month" })) return;
     return run(a.id, "Adding a free month", async () => {
       const r = await supabase.rpc("grant_premium_months", { p_user: a.id, p_months: 1 });
       if (r.error) {
@@ -550,7 +553,7 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
       if (data) onPatch(a.id, data);
       await loadBilling(a.id);
       return r;
-    }, "Free month added. Premium moved forward one month, no payment logged.");
+    }, "Free month added. Drive moved forward one month, no payment logged.");
   };
 
   // Put Premium's end on a chosen day, with a reason (set_premium_until,
@@ -578,14 +581,14 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
       await loadBilling(a.id);
       setEndDate({ id: null, date: "", reason: "" });
       return r;
-    }, `End date set. Premium now runs to the end of ${fmtDate(date)}, no payment logged.`);
+    }, `End date set. Drive now runs to the end of ${fmtDate(date)}, no payment logged.`);
   };
 
   // Undo a payment logged by mistake or refunded (void_subscription_payment,
   // migration 20261005a). Takes the months back off, and if the seller drops
   // below two paid payments, takes their inviter's free month back too.
-  const voidPayment = (a, pay) => {
-    const reason = window.prompt(`Void the RM${Number(pay.amount_myr)} payment of ${fmtDate(pay.paid_on)}? This takes ${pay.months} month(s) of Premium back off. Reason:`);
+  const voidPayment = async (a, pay) => {
+    const reason = await askPrompt(`Void the RM${Number(pay.amount_myr)} payment of ${fmtDate(pay.paid_on)}? This takes ${pay.months} month(s) of Drive back off. Reason:`, { confirmLabel: "Void payment", danger: true });
     if (reason === null) return;
     return run(a.id, "Voiding payment", async () => {
       const r = await supabase.rpc("void_subscription_payment", { p_payment: pay.id, p_reason: reason });
@@ -688,19 +691,19 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
         <input value={search} onChange={e => setSearch(e.target.value)}
           placeholder="Search name, email, dealership, subdomain, phone…"
           className="adm-input adm-search" style={{ width: 300 }} />
-        <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="adm-select">
+        <Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="adm-select">
           {statusOptions.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
-        </select>
-        <select value={reachFilter} onChange={e => setReachFilter(e.target.value)} className="adm-select" aria-label="Filter by notifications and home screen">
+        </Select>
+        <Select value={reachFilter} onChange={e => setReachFilter(e.target.value)} className="adm-select" aria-label="Filter by notifications and home screen">
           {REACH_FILTERS.map(f => <option key={f.id} value={f.id}>{f.label}</option>)}
-        </select>
-        <select value={roleFilter === "premium" ? "premium_ends" : sortBy} onChange={e => setSortBy(e.target.value)} disabled={roleFilter === "premium"} className="adm-select">
+        </Select>
+        <Select value={roleFilter === "premium" ? "premium_ends" : sortBy} onChange={e => setSortBy(e.target.value)} disabled={roleFilter === "premium"} className="adm-select">
           {roleFilter === "premium" && <option value="premium_ends">Soonest to end</option>}
           <option value="created_at">Newest first</option>
           <option value="activity">Recently active</option>
           <option value="listings">Most listings</option>
           <option value="name">Name A–Z</option>
-        </select>
+        </Select>
         <span style={{ fontSize: 12, color: "#4b5563", marginLeft: "auto" }}>{rows.length} accounts</span>
       </div>
 
@@ -975,16 +978,16 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
               <>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 14, padding: "5px 0", fontSize: 12.5, borderBottom: "1px solid rgba(255,255,255,0.03)", alignItems: "center" }}>
                 <span style={{ color: "#6b7280" }}>Subscription</span>
-                <select value={open.subscription_status || "trial"} className="adm-select"
+                <Select value={open.subscription_status || "trial"} className="adm-select"
                   onChange={e => saveBillingField(open, "subscription_status", e.target.value, "subscription")}>
                   <option value="trial">trial</option>
                   <option value="active">active</option>
                   <option value="expired">expired</option>
-                </select>
+                </Select>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", gap: 14, padding: "5px 0", fontSize: 12.5, borderBottom: "1px solid rgba(255,255,255,0.03)", alignItems: "center" }}>
                 <span style={{ color: "#6b7280" }}>Trial ends</span>
-                <input type="date" className="adm-input"
+                <DateField type="date" className="adm-input"
                   value={open.trial_ends_at ? new Date(open.trial_ends_at).toISOString().slice(0, 10) : ""}
                   onChange={e => saveBillingField(open, "trial_ends_at", e.target.value ? new Date(e.target.value).toISOString() : null, "trial end date")} />
               </div>
@@ -1029,8 +1032,8 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
               const amt = Number(mine.amount);
               const mo = Number(mine.months);
               const ok = mine.amount !== "" && amt >= 0 && Number.isInteger(mo) && mo >= 1 && mo <= 120 && busy !== open.id;
-              const log = () => {
-                if (!window.confirm(`Log RM${amt} for ${mo} month${mo === 1 ? "" : "s"} for ${open.full_name || open.slug || "this seller"}? Premium moves forward ${mo} month${mo === 1 ? "" : "s"}.`)) return;
+              const log = async () => {
+                if (!await askConfirm(`Log RM${amt} for ${mo} month${mo === 1 ? "" : "s"} for ${open.full_name || open.slug || "this seller"}? Drive moves forward ${mo} month${mo === 1 ? "" : "s"}.`, { confirmLabel: "Log payment" })) return;
                 markPaid(open, { amount: amt, months: mo, note: `custom ${mo}m` });
                 setCustomPay({ id: null, amount: "", months: "" });
               };
@@ -1056,7 +1059,7 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
 
             {accountKind(open) === "solo" && billing?.id === open.id && billing.payments !== null && (
               <>
-                <Field label="Premium paid until" value={billing.profile?.plan_expires_at ? fmtDate(billing.profile.plan_expires_at) : "No end date"} />
+                <Field label="Drive paid until" value={billing.profile?.plan_expires_at ? fmtDate(billing.profile.plan_expires_at) : "No end date"} />
                 {(() => {
                   const mine = endDate.id === open.id ? endDate : { id: open.id, date: "", reason: "" };
                   const today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); // Malaysia date
@@ -1065,7 +1068,7 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
                     <div style={{ padding: "8px 0", borderBottom: "1px solid rgba(255,255,255,0.03)" }}>
                       <div style={{ fontSize: 12.5, color: "#6b7280", marginBottom: 6 }}>Set end date (no payment)</div>
                       <div style={{ display: "flex", gap: 7, flexWrap: "wrap", alignItems: "center" }}>
-                        <input type="date" className="adm-input" min={today} value={mine.date}
+                        <DateField type="date" className="adm-input" min={today} value={mine.date}
                           onChange={e => setEndDate({ ...mine, date: e.target.value })} />
                         <input type="text" className="adm-input" maxLength={200} placeholder="Reason, e.g. grace: pays 15 Dec"
                           value={mine.reason} onChange={e => setEndDate({ ...mine, reason: e.target.value })}
@@ -1144,15 +1147,15 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
             <div style={{ display: "flex", justifyContent: "space-between", gap: 14, padding: "5px 0", fontSize: 12.5, alignItems: "center" }}>
               <span style={{ color: "#6b7280" }}>{accountKind(open) === "dealer" ? "Subdomain" : "Public slug"}</span>
               <input className="adm-input" defaultValue={accountKind(open) === "dealer" ? (open.subdomain || "") : (open.slug || "")}
-                onBlur={e => {
+                onBlur={async e => {
                   const field = accountKind(open) === "dealer" ? "subdomain" : "slug";
                   let next = e.target.value.trim() || null;
                   // A seller's page name is lowercase everywhere else; mixed case (ProtonBaginda) made
                   // /s/protonbaginda a not-found. Dealers' subdomains are untouched.
                   if (field === "slug" && next) next = next.toLowerCase();
                   if (next === (open[field] || null)) { e.target.value = next || ""; return; }
-                  if (field === "slug" && open.slug && !window.confirm(
-                    `Change this seller's page link from /s/${open.slug} to /s/${next || "(none)"}?\n\nThe old link will keep redirecting to the new one. Links with ?ref= still credit this seller. Bio links and printed QR codes should still be updated.`)) {
+                  if (field === "slug" && open.slug && !await askConfirm(
+                    `Change this seller's page link from /s/${open.slug} to /s/${next || "(none)"}?\n\nThe old link will keep redirecting to the new one. Links with ?ref= still credit this seller. Bio links and printed QR codes should still be updated.`, { confirmLabel: "Change link" })) {
                     e.target.value = open.slug; return;
                   }
                   saveField(open, field, next);

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { platformClient as supabase } from "../../lib/platformClient";
 import { ENQUIRY_OPTIONS, DEALER_TYPES, isSensusFit } from "../../config/sensusCopy";
+import Select from '../popups/Select';
 
 // SENSUS-1: demo requests from /sensus-ai (migration 20261017a). Each one has
 // already reached the owner as a Telegram + push alert (notify_ops); this is the
@@ -74,9 +75,9 @@ export default function SensusDemosTab() {
           </div>
           {r.note && <div style={{ fontSize: 13, opacity: 0.8, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{r.note}</div>}
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginTop: 4 }}>
-            <select value={r.status} onChange={(e) => setStatus(r.id, e.target.value)} style={{ background: "#111318", color: "inherit", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 8, padding: "6px 8px" }}>
+            <Select value={r.status} onChange={(e) => setStatus(r.id, e.target.value)} style={{ background: "#111318", color: "inherit", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 8, padding: "6px 8px" }}>
               {STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
-            </select>
+            </Select>
             <a href={wa(r)} target="_blank" rel="noopener noreferrer" style={{ fontSize: 13, color: "#86efac" }}>WhatsApp</a>
           </div>
         </div>

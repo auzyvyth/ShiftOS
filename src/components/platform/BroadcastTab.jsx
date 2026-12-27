@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { platformClient as supabase } from "../../lib/platformClient";
 import { PLAN_CONFIG } from "../../utils/planConfig";
+import Select from '../popups/Select';
 
 // Drevo Ops — in-app broadcast (warnings/announcements). Fans out to every
 // recipient's notification bell via the superadmin-guarded broadcast_notification
@@ -12,16 +13,16 @@ function planLabel(p) { return PLAN_CONFIG[p]?.label || p; }
 //   lite = standalone Salesman Lite, solo = solo Premium (no dealer),
 //   team = Premium under a dealer (SalesmanPanel).
 function salesmanKind(s) {
-  if (s.plan === "salesman_lite") return { key: "lite", label: "Lite", color: "#fbbf24" };
-  if (s.plan === "salesman_full" && !s.dealer_id) return { key: "solo", label: "Premium", color: "#c084fc" };
+  if (s.plan === "salesman_lite") return { key: "lite", label: "Spark", color: "#fbbf24" };
+  if (s.plan === "salesman_full" && !s.dealer_id) return { key: "solo", label: "Drive", color: "#c084fc" };
   if (s.plan === "salesman_full" && s.dealer_id) return { key: "team", label: "Under dealer", color: "#34d399" };
   return { key: "other", label: "Salesman", color: "#9ca3af" };
 }
 
 const SALES_SEGS = [
   { key: "all", label: "All" },
-  { key: "lite", label: "Lite" },
-  { key: "solo", label: "Premium" },
+  { key: "lite", label: "Spark" },
+  { key: "solo", label: "Drive" },
   { key: "team", label: "Under dealer" },
 ];
 
@@ -183,10 +184,10 @@ export default function BroadcastTab({ dealers = [], salesmen = [] }) {
 
         {/* Plan sub-picker */}
         {audience === "plan" && (
-          <select value={plan} onChange={e => setPlan(e.target.value)} style={{ ...inputStyle, cursor: "pointer", marginBottom: 14 }}>
+          <Select value={plan} onChange={e => setPlan(e.target.value)} style={{ ...inputStyle, cursor: "pointer", marginBottom: 14 }}>
             <option value="">Select a plan…</option>
             {planOptions.map(p => <option key={p} value={p}>{planLabel(p)}</option>)}
-          </select>
+          </Select>
         )}
 
         {/* Hand-picked sub-picker */}

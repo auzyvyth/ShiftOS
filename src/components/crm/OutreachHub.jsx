@@ -14,6 +14,8 @@ import { useNudges, NUDGE_PRESETS } from '../../hooks/useNudges';
 import NudgeQueue from './NudgeQueue';
 import { AI_FEATURES_ENABLED } from '../../utils/aiFeatureFlag';
 import { useTranslation } from 'react-i18next';
+import DateField from '../popups/DateField';
+import Select from '../popups/Select';
 
 // Unified Outreach — reads the SAME `leads` record the Pipeline and Bookings
 // tabs use (single source of truth), so contacting / editing here reflects
@@ -579,10 +581,10 @@ Hard rules: do NOT state, invent, change or imply any price, discount, deposit, 
           </p>
         </div>
         <div style={{ display:'flex', gap:8, flexShrink:0 }}>
-          <select value={template} onChange={e => setTemplate(e.target.value)}
+          <Select value={template} onChange={e => setTemplate(e.target.value)}
             style={{ padding:'9px 12px', background: slim ? K.raised : P.surface, border:`1px solid ${P.border}`, borderRadius: slim ? 999 : 9, color: slim ? K.text : P.textSec, colorScheme: prem ? 'dark' : undefined, fontSize:12, fontFamily:FONT, cursor:'pointer', outline:'none' }}>
             {Object.entries(TEMPLATES).map(([k, tpl]) => <option key={k} value={k}>{tpl.label}</option>)}
-          </select>
+          </Select>
           <button data-tour-id="oh-campaign" onClick={launchCampaign}
             style={{ padding:'9px 20px', borderRadius: slim ? 999 : 9, background: plight ? PL.text : slim ? K.accent : 'rgba(167,139,250,0.18)', border: slim ? 'none' : '1px solid rgba(167,139,250,0.35)', color: slim ? K.onAccent : P.violetText, fontSize:13, fontWeight:700, cursor:'pointer', fontFamily:FONT, display:'flex', alignItems:'center', gap:7, whiteSpace:'nowrap' }}>
             <Send size={13} /> {t("outreach.contactAll")}{visibleLeads.length})
@@ -678,7 +680,7 @@ Hard rules: do NOT state, invent, change or imply any price, discount, deposit, 
 
             <p style={{ fontSize:10, textTransform:'uppercase', letterSpacing:'0.12em', color:P.textDim, fontWeight:700, margin:'0 0 6px' }}>{t("outreach.orPickATime")}</p>
             <div style={{ display:'flex', gap:8, marginBottom:16 }}>
-              <input type="datetime-local" value={customWhen} onChange={e => setCustomWhen(e.target.value)}
+              <DateField type="datetime-local" value={customWhen} onChange={e => setCustomWhen(e.target.value)}
                 style={{ flex:1, minWidth:0, boxSizing:'border-box', padding:'10px 12px', borderRadius:10, border:`1px solid ${P.border}`, background:P.surface, color:P.text, fontSize:13, fontFamily:FONT, outline:'none' }} />
               <button onClick={() => scheduleNudge(new Date(customWhen))} disabled={!customWhen}
                 style={{ padding:'10px 16px', borderRadius:10, border:'none', background: customWhen ? P.inkBtn : P.fill, color: customWhen ? P.inkBtnText : P.textDim, fontSize:13, fontWeight:700, cursor: customWhen ? 'pointer' : 'not-allowed', fontFamily:FONT }}>

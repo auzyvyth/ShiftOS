@@ -18,6 +18,8 @@ import { supabase } from "../supabaseClient";
 import { usePersistentState } from "../hooks/usePersistentState";
 import { logActivity } from "../utils/activityLog";
 import { SERVICE_CATEGORY_OPTIONS } from "../utils/serviceCategories";
+import Select from '../components/popups/Select';
+import { askConfirm } from '../components/popups/dialog';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 // Category options sourced from serviceCategories.js (single source of truth).
@@ -383,7 +385,7 @@ export default function ServicesPage({ userId, profile = null }) {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Delete this product?")) return;
+    if (!await askConfirm("Delete this product?", { confirmLabel: "Delete", danger: true })) return;
     const target = products.find((x) => x.id === id);
     const { error } = await supabase.from("dealer_products").delete().eq("id", id);
     if (error) { toast.error("Could not delete: " + error.message); return; }
@@ -1402,7 +1404,7 @@ export default function ServicesPage({ userId, profile = null }) {
                 >
                   Category *
                 </label>
-                <select
+                <Select
                   value={form.category}
                   onChange={(e) =>
                     setForm((p) => ({ ...p, category: e.target.value }))
@@ -1414,7 +1416,7 @@ export default function ServicesPage({ userId, profile = null }) {
                       {c.label}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
 
               {/* Prices */}

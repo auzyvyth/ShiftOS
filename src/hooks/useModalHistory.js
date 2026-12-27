@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import i18n from 'i18next';
+import { askConfirm } from '../components/popups/dialog';
 
 /**
  * Makes the phone's back gesture (swipe from the edge, Android back button)
@@ -29,6 +30,19 @@ const stack = []; // open overlays, oldest first: { id, closeRef, dirtyRef }
 let seq = 0;
 let skipPops = 0;
 let listening = false;
+const whenSettled = []; // waiting for our own history.back() calls to land
+
+/** Run fn once any overlay that just closed has finished removing its history entry. Call it from
+ *  an effect that runs after the close, or a navigation in fn could be undone by that removal. */
+export function whenOverlaysSettled(fn) {
+  let done = false;
+  const run = () => { if (!done) { done = true; fn(); } };
+  setTimeout(() => {
+    if (skipPops === 0) { run(); return; }
+    whenSettled.push(run);
+    setTimeout(run, 500);
+  }, 0);
+}
 
 const stateId = () => window.history.state?.__overlay;
 
@@ -39,14 +53,25 @@ function confirmText() {
 }
 
 function onPopState() {
-  if (skipPops > 0) { skipPops -= 1; return; }
+  if (skipPops > 0) {
+    skipPops -= 1;
+    if (skipPops === 0) whenSettled.splice(0).forEach((run) => run());
+    return;
+  }
   const top = stack[stack.length - 1];
   if (!top) return;
   // Back landed on our own entry or below it: the top overlay was popped.
   if (stateId() === top.id) return;
   const dirty = top.dirtyRef.current;
-  if (dirty && dirty() && !window.confirm(confirmText())) {
+  if (dirty && dirty()) {
+    // Put the entry back first, then ask. A yes closes the overlay the normal way.
     rawPush({ ...(window.history.state || {}), __overlay: top.id }, '');
+    if (top.asking) return;
+    top.asking = true;
+    askConfirm(confirmText(), { danger: true }).then((yes) => {
+      top.asking = false;
+      if (yes && stack.includes(top)) top.closeRef.current?.();
+    });
     return;
   }
   stack.pop();

@@ -48,6 +48,7 @@ import { liveChannel } from "../lib/liveChannel";
 import PhoneInput from "../components/ui/PhoneInput";
 import { normalizePhone } from "../lib/phone";
 import ProfileLoadError from "../components/ProfileLoadError";
+import { showNotice } from '../components/popups/dialog';
 
 // The console's own session pauses live updates on a hidden tab too (IO-6).
 installRealtimeIdle(supabase);
@@ -158,9 +159,9 @@ function BillingTab({ dealers, salesmen, dealerStats }) {
       </div>
 
       <div className="adm-stat4" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 12, marginBottom: 14 }}>
-        <StatCard label="Est. MRR" value={`RM ${(dealerMrr + sellerMrr).toLocaleString()}`} color="#dc2626" sub={`Dealers RM ${dealerMrr.toLocaleString()} · Premium sellers RM ${sellerMrr.toLocaleString()}`} />
+        <StatCard label="Est. MRR" value={`RM ${(dealerMrr + sellerMrr).toLocaleString()}`} color="#dc2626" sub={`Dealers RM ${dealerMrr.toLocaleString()} · Drive sellers RM ${sellerMrr.toLocaleString()}`} />
         <StatCard label="Paying dealers" value={d.paying} color="#4ade80" sub={`of ${rows.length} dealers`} />
-        <StatCard label="Paying Premium sellers" value={sl.paying} color="#4ade80" sub={`${sl.free} on free trial · ${lite} on free Lite`} />
+        <StatCard label="Paying Drive sellers" value={sl.paying} color="#4ade80" sub={`${sl.free} on free trial · ${lite} on free Spark`} />
         <StatCard label="Owed / lapsed" value={d.owed + sl.owed} color="#f87171" sub="trial ended, lapsed, or never paid" />
       </div>
 
@@ -348,7 +349,7 @@ export default function AdminPage() {
   const [reviewFilter, setReviewFilter] = useState("all");
   const [reviewRefreshKey, setReviewRefreshKey] = useState(0);
   // Top-level consoles in the superadmin panel. "shiftos" = the existing SaaS ops
-  // (dealers/approvals/billing…); "xdrive" = public marketplace analytics;
+  // (dealers/approvals/billing…); "marketplace" = public marketplace analytics;
   // "security" = audit forensics, sessions and posture.
   // Surfaces a failed account action instead of leaving the console looking
   // like nothing happened (A2).
@@ -376,7 +377,7 @@ export default function AdminPage() {
   const [bulkRejectOpen, setBulkRejectOpen] = useState(false);
   const [bulkRejectReason, setBulkRejectReason] = useState("");
   const [blastModal, setBlastModal] = useState(false);
-  const [blastMsg, setBlastMsg] = useState("Hi! DrevoOS Lite is launching soon — free car listings, your own profile page, and lead tracking. You're on the early list. Stay tuned!");
+  const [blastMsg, setBlastMsg] = useState("Hi! DrevoOS Spark is launching soon — free car listings, your own profile page, and lead tracking. You're on the early list. Stay tuned!");
   const [blastCopied, setBlastCopied] = useState(null); // "numbers" | "msg" | null
 
   // Marketplace settings tab
@@ -805,10 +806,10 @@ export default function AdminPage() {
     // nothing else would ever delete them.
     if (alsoVerifySeller && !results[1]?.error) {
       const purge = await purgeKycFiles(supabase, listing.dealer_id);
-      if (!purge.ok) alert("Seller approved, but their ID photos may not all be deleted. Check the kyc-docs bucket.");
+      if (!purge.ok) showNotice("Seller approved, but their ID photos may not all be deleted. Check the kyc-docs bucket.");
     }
     const err = results.find(r => r.error)?.error;
-    if (err) { alert("Error: " + err.message); }
+    if (err) { showNotice("Error: " + err.message); }
     else {
       setPendingListings(p => p.filter(l => l.id !== listing.id));
       setReviewListingId(null);
@@ -825,14 +826,14 @@ export default function AdminPage() {
     if (!reason) return;
     setApprovalActioning(listing.id);
     const { error } = await supabase.rpc("reject_listing", { p_listing_id: listing.id, p_reason: reason });
-    if (error) { alert("Error: " + error.message); }
+    if (error) { showNotice("Error: " + error.message); }
     else { setPendingListings(p => p.filter(l => l.id !== listing.id)); setReviewListingId(null); }
     setApprovalActioning(null);
   }
 
   async function saveListingNote(listing, note) {
     const { error } = await supabase.rpc("set_listing_admin_note", { p_listing_id: listing.id, p_note: note });
-    if (error) { alert("Error: " + error.message); return false; }
+    if (error) { showNotice("Error: " + error.message); return false; }
     setPendingListings(p => p.map(l => l.id === listing.id ? { ...l, admin_notes: note.trim() || null } : l));
     return true;
   }
@@ -842,7 +843,7 @@ export default function AdminPage() {
   async function toggleListingDocsVerified(listing) {
     const next = !listing.docs_verified;
     const { error } = await supabase.rpc("set_listing_docs_verified", { p_listing_id: listing.id, p_verified: next });
-    if (error) { alert("Error: " + error.message); return; }
+    if (error) { showNotice("Error: " + error.message); return; }
     setPendingListings(p => p.map(l => l.id === listing.id ? { ...l, docs_verified: next } : l));
   }
 
@@ -1957,7 +1958,7 @@ export default function AdminPage() {
                         onChange={e => setMktSettings(s => ({ ...s, social_instagram: e.target.value }))}
                         className="adm-input"
                         style={{ flex: 1, minWidth: 240 }}
-                        placeholder="https://instagram.com/xdrive.my"
+                        placeholder="https://instagram.com/drevo.my"
                       />
                     </MktField>
                     <MktField label="Facebook URL">
@@ -1967,7 +1968,7 @@ export default function AdminPage() {
                         onChange={e => setMktSettings(s => ({ ...s, social_facebook: e.target.value }))}
                         className="adm-input"
                         style={{ flex: 1, minWidth: 240 }}
-                        placeholder="https://facebook.com/xdrive.my"
+                        placeholder="https://facebook.com/..."
                       />
                     </MktField>
                     <MktField label="TikTok URL" hint="Leave blank to hide the TikTok icon">
@@ -1977,7 +1978,7 @@ export default function AdminPage() {
                         onChange={e => setMktSettings(s => ({ ...s, social_tiktok: e.target.value || null }))}
                         className="adm-input"
                         style={{ flex: 1, minWidth: 240 }}
-                        placeholder="https://tiktok.com/@xdrive.my"
+                        placeholder="https://tiktok.com/@..."
                       />
                     </MktField>
                   </MktSection>

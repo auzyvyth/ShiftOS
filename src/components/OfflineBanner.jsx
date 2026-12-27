@@ -40,13 +40,13 @@ export default function OfflineBanner() {
 
   return createPortal(
     <>
-      <style>{`@keyframes xdriveOfflineIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}`}</style>
+      <style>{`@keyframes drevoOfflineIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}`}</style>
       <div
         role="status"
         aria-live="polite"
         style={{
           position: 'fixed', top: 'max(10px, env(safe-area-inset-top, 10px))', left: '50%',
-          zIndex: 99998, pointerEvents: 'none', animation: 'xdriveOfflineIn 200ms ease-out',
+          zIndex: 99998, pointerEvents: 'none', animation: 'drevoOfflineIn 200ms ease-out',
           transform: 'translate(-50%,0)',
         }}
       >

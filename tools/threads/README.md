@@ -21,7 +21,7 @@ Every command without `--live` is a dry run. `npm run test:threads` checks the r
 
 ## Rules the script enforces
 - Max 500 characters (Threads' limit).
-- Never "XDrive" in a post: the brand is Drevo (CLAUDE.md, BRAND-1).
+- Never the old marketplace name in a post: the brand is Drevo (CLAUDE.md, BRAND-1).
 - Saves after each post, so a crash mid-run never posts the same thing twice.
 
 ## Rules for the drafts (not checkable by code)

@@ -36,7 +36,7 @@ const REJECT_REASONS = [
 ];
 
 const PLAN_LABEL = {
-  salesman_lite: "Salesman Lite (free)", salesman_full: "Salesman Premium",
+  salesman_lite: "Drevo Spark (free)", salesman_full: "Drevo Drive",
   dealer_starter: "Dealer Starter", dealer_growth: "Dealer Growth",
   dealer_pro: "Dealer Pro", dealer_group: "Dealer Group", dealer_full: "Dealer",
 };
@@ -47,7 +47,7 @@ const PLAN_LABEL = {
 // A dealer plan gets its own tier name (Starter/Growth/Pro/Group), never
 // "Premium" -- that word belongs to salesman_full alone.
 const PLAN_CHIP = {
-  salesman_lite: "Lite", salesman_full: "Premium",
+  salesman_lite: "Spark", salesman_full: "Drive",
   dealer_starter: "Starter", dealer_growth: "Growth",
   dealer_pro: "Pro", dealer_group: "Group", dealer_full: "Dealer plan",
 };
@@ -329,7 +329,7 @@ export default function UserApprovalsTab({ kindFilter = null, embedded = false, 
                             <DocThumb label="Selfie" url={u.selfie} />
                           </div>
                         ) : docsTier === "premium" ? (
-                          <p style={{ fontSize: 12, color: "#facc15" }}>Premium account, no documents submitted yet.</p>
+                          <p style={{ fontSize: 12, color: "#facc15" }}>Drive account, no documents submitted yet.</p>
                         ) : (
                           <p style={{ fontSize: 12, color: "#4b5563" }}>Free account — IC number only, no ID photos submitted.</p>
                         )}

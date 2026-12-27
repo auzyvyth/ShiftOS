@@ -156,8 +156,8 @@ export const FEATURES = {
     metaTitle: "Pantau Prestasi Salesman Kereta — Salesman Performance",
     titleLead: "Who is selling, who is stalling —",
     titleAccent: "and where deals die",
-    sub: "See every salesman's conversion, reply speed and gross on one table, worked out from the pipeline itself rather than from memory. Independent agents on Salesman Premium also get a page that shows them where they lose deals.",
-    seo: "DrevoOS Salesman Performance — pantau prestasi salesman kereta: conversion rate, response time, gross per deal and link traffic per rep, plus a personal funnel and close-rate trend on Salesman Premium.",
+    sub: "See every salesman's conversion, reply speed and gross on one table, worked out from the pipeline itself rather than from memory. Independent agents on Drevo Drive also get a page that shows them where they lose deals.",
+    seo: "DrevoOS Salesman Performance — pantau prestasi salesman kereta: conversion rate, response time, gross per deal and link traffic per rep, plus a personal funnel and close-rate trend on Drevo Drive.",
     painTitle: "The old way",
     solutionTitle: "With DrevoOS",
     pains: [
@@ -169,16 +169,16 @@ export const FEATURES = {
     solutions: [
       "A team table for the last 30 days: score, conversion, response time, gross and deals won per salesman.",
       "Response time tracked per rep and flagged when it runs past an hour.",
-      "On Salesman Premium, an agent's own funnel charges a lost deal to the stage it died at.",
+      "On Drevo Drive, an agent's own funnel charges a lost deal to the stage it died at.",
       "Clicks and WhatsApp contacts counted per salesman link.",
     ],
     capabilities: [
       { icon: "Users", title: "Team scoreboard", desc: "Every salesman ranked on the last 30 days: overall score, conversion rate, average response time, average gross per deal and deals won out of leads." },
       { icon: "Clock", title: "Response time per rep", desc: "Average first-reply time for each salesman, coloured once it runs past an hour, so slow follow-up is visible the same day." },
-      { icon: "Gauge", title: "Funnel drop-off", desc: "On Salesman Premium: where an agent's leads stop moving, read from the stage history, so a loss is charged to the step it actually happened at." },
-      { icon: "TrendingUp", title: "Close rate and trend", desc: "On Salesman Premium: close rate overall and the last 30 days against the 30 before, so an agent can see if they are getting better." },
+      { icon: "Gauge", title: "Funnel drop-off", desc: "On Drevo Drive: where an agent's leads stop moving, read from the stage history, so a loss is charged to the step it actually happened at." },
+      { icon: "TrendingUp", title: "Close rate and trend", desc: "On Drevo Drive: close rate overall and the last 30 days against the 30 before, so an agent can see if they are getting better." },
       { icon: "Globe", title: "Link traffic per salesman", desc: "Listing clicks and WhatsApp contacts that came through each salesman's own link." },
-      { icon: "LineChart", title: "Coaching insights with real numbers", desc: "On Salesman Premium: ranked notes on loss reasons, reply speed and lead sources. Each quotes a real count and only shows once there is enough data to mean something." },
+      { icon: "LineChart", title: "Coaching insights with real numbers", desc: "On Drevo Drive: ranked notes on loss reasons, reply speed and lead sources. Each quotes a real count and only shows once there is enough data to mean something." },
     ],
   },
 

@@ -2,7 +2,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * Smoke tests for the ShiftOS / XDrive SPA. Runs against a local `vite preview`
+ * Smoke tests for the ShiftOS / Drevo SPA. Runs against a local `vite preview`
  * of the production build (see webServer below). Keep it to fast, resilient
  * checks — full data-driven flows need real Supabase creds we don't ship to CI.
  * @see https://playwright.dev/docs/test-configuration

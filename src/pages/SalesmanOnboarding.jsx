@@ -21,6 +21,7 @@ import { isGoogleBlockedBrowser, GOOGLE_IN_APP_MESSAGE } from '../utils/installP
 import PhoneInput from '../components/ui/PhoneInput';
 import { toPlus60, isValidMyPhone } from '../lib/phone';
 import AvatarCropper from '../components/premium/AvatarCropper';
+import Select from '../components/popups/Select';
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700&display=swap');
@@ -128,7 +129,7 @@ const STEPS = [
 
 const TIERS = {
   lite: {
-    label: 'SALESMAN LITE',
+    label: 'DREVO SPARK',
     price: 'FREE',
     features: [
       'Up to 10 active listings',
@@ -139,7 +140,7 @@ const TIERS = {
     ],
   },
   premium: {
-    label: 'SALESMAN PREMIUM',
+    label: 'DREVO DRIVE',
     price: 'First 7 days free, then RM 35 / mo',
     // One list, shared with /plans and /for-salesmen (src/utils/plans.js).
     features: [`Up to ${PLAN_CONFIG.salesman_full.listingCap} active listings`, ...SALESMAN_PREMIUM_FEATURES],
@@ -788,7 +789,7 @@ export default function SalesmanOnboarding() {
             <img src="/drevo-logo-dark.png" alt="Drevo" width="688" height="120" className="eo-logo-img" />
           </a>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span className="eo-plan-badge">{tier === 'premium' ? 'Premium' : 'Lite'}</span>
+            <span className="eo-plan-badge">{tier === 'premium' ? 'Drive' : 'Spark'}</span>
             <button type="button" className="eo-changeplan" onClick={() => setShowPlans(true)}>{t('onboard.changePlan')}</button>
           </div>
         </div>
@@ -1013,19 +1014,19 @@ export default function SalesmanOnboarding() {
                     list. People typed their HOME here (owner, 2026-10-23), so it
                     asks for where buyers meet them. */}
                 <label className="eo-label">{t('signup.stateLabel')}</label>
-                <select className="eo-select" value={form.state}
+                <Select className="eo-select" value={form.state}
                   onChange={e => setForm(p => ({ ...p, state: e.target.value, city: '' }))}>
                   <option value="">{t('onboard.selectState')}</option>
                   {MY_STATES.map(s => <option key={s} value={s}>{s}</option>)}
-                </select>
+                </Select>
                 <label className="eo-label">
                   {t('signup.areaLabel')}
                 </label>
-                <select className="eo-select" value={form.city} disabled={!form.state}
+                <Select className="eo-select" value={form.city} disabled={!form.state}
                   onChange={e => upd('city')(e.target.value)}>
                   <option value="">{form.state ? t('onboard.selectCityArea') : t('onboard.selectAStateFirst')}</option>
                   {cityOptionsFor(form.state, form.city).map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
+                </Select>
                 <p className="eo-hint">{t('onboard.yourShowroomOrOfficeWhere')}</p>
                 {err && <div className="eo-error">{err}</div>}
                 <button className="eo-btn" disabled={!canSlugContinue || loading} onClick={activate}>

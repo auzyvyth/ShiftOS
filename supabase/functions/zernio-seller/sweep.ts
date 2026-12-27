@@ -30,7 +30,7 @@ const MAX_ATTEMPTS = 3;
 const RUN_BUDGET_MS = 90000;
 const GIVE_UP_MS = 2 * 86400000;
 const AUTO = ["facebook", "instagram"];
-const CAR_COLS = "id, slug, status, dealer_id, images, year, brand, model, variant, mileage, selling_price, hide_price, state, city, transmission, fuel_type, description, condition, new_car_model_id";
+const CAR_COLS = "id, slug, status, dealer_id, images, year, brand, model, variant, mileage, selling_price, hide_price, state, city, transmission, fuel_type, description, condition, new_car_model_id, new_car_unit";
 
 const rm = (n: unknown) => "RM" + Math.round(Number(n) || 0).toLocaleString("en-US");
 
@@ -127,6 +127,8 @@ export async function runSweep(admin: any) {
       }
 
       if (!["available", "active"].includes(String(car.status))) { await done(r.id, "skipped", { error: "car_not_live" }); out.skipped++; continue; }
+      // A new-model catalogue card is not a car for sale, and api/post-photo will not draw it.
+      if (car.new_car_model_id && !car.new_car_unit) { await done(r.id, "skipped", { error: "model_card" }); out.skipped++; continue; }
 
       // TikTok: never automatic. A one-a-day alert tells the seller a car is ready to post by hand.
       if (want.includes("tiktok") && acc.tiktok?.state === "connected" && r.kind === "new") {

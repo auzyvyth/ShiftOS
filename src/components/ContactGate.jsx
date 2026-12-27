@@ -10,6 +10,7 @@ import Turnstile from './Turnstile';
 import { useModalHistory } from '../hooks/useModalHistory';
 import PhoneInput from './ui/PhoneInput';
 import { toPlus60, isValidMyPhone } from '../lib/phone';
+import Select from './popups/Select';
 
 // Lazy for the same reason as in ConsentBanner: this component is reachable from
 // every car card, so a static import would drag the full legal prose onto the
@@ -145,7 +146,7 @@ export default function ContactGate({ open, onClose, waUrl, dealerId, carId, car
           prefixStyle={{ padding: '0 4px 0 13px', color: '#6b7280' }}
           inputStyle={{ padding: '11px 13px 11px 0' }}
         />
-        <select
+        <Select
           value={state}
           onChange={(e) => setState(e.target.value)}
           aria-label={t('cg.stateAria')}
@@ -153,7 +154,7 @@ export default function ContactGate({ open, onClose, waUrl, dealerId, carId, car
         >
           <option value="">{t('cg.state')}</option>
           {MY_STATES.map((s) => <option key={s} value={s} style={{ color: '#111827' }}>{s}</option>)}
-        </select>
+        </Select>
         <Turnstile onToken={setToken} action="whatsapp_lead" className="cg-turnstile" />
         <p style={{ margin: '10px 0 12px', fontSize: 11, color: '#9ca3af', lineHeight: 1.5 }}>
           {t('common.privacyNoticePre')}

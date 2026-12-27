@@ -36,6 +36,7 @@ import {
   QUOTE_TENURES, QUOTE_DEFAULT_YEARS, QUOTE_DEPOSITS, QUOTE_DEFAULT_DEPOSIT, QUOTE_LABEL_MAX,
   savedQuoteTokens, saveQuoteToken,
 } from "../../utils/quoteMaths";
+import Select from '../../components/popups/Select';
 
 const QUOTE_SELECT = "id, listing_id, variant_id, car, price, rebate, insurance, deposit, years, rate, basis, buyer_label, created_at, opened_count, first_opened_at, last_opened_at, wa_taps, loan_taps, last_tap_at";
 const digits = (v, max = 7) => String(v ?? "").replace(/\D/g, "").slice(0, max);
@@ -192,10 +193,10 @@ export default function QuoteTab({ userId, myListings, isMobile, refreshKey, all
           colors={{ text: PD.text, sub: PD.textSec, line: Number(allowance.quotes_left) > 0 ? PD.line : PD.accent, link: PD.accentText }} /></div>}
 
         <label style={label} htmlFor="quote-car">{q("car")}</label>
-        <select id="quote-car" value={carId} onChange={(e) => { setCarId(e.target.value); setVariantId(""); setLast(null); }} style={input}>
+        <Select id="quote-car" value={carId} onChange={(e) => { setCarId(e.target.value); setVariantId(""); setLast(null); }} style={input}>
           <option value="">{q("pickCar")}</option>
           {cars.map((c) => <option key={c.id} value={c.id}>{carLabel(c)}</option>)}
-        </select>
+        </Select>
         {!cars.length && <p style={hint}>{q("noCars")}</p>}
 
         {isCard && variants.length > 1 && (

@@ -85,6 +85,7 @@ import "./salesmanLite/keys.css";
 import "../theme/proSkin.css";
 import "../theme/drawerAnim.css";
 import ProSidebar from "../components/pro/ProSidebar";
+import { pageVisits30 } from "../utils/pageVisits";
 import SectionBoundary, { Deferred } from "../components/SectionBoundary";
 import { buildListingFacts } from "../utils/listingCopy";
 import { copyListingCaption } from "../utils/copyListingCaption";
@@ -298,6 +299,9 @@ import LeadFindMePin from "../components/chat/LeadFindMePin";
 import NetworkLogo from "../components/chat/social/NetworkLogo";
 import { quietForOpenChat } from "../components/chat/openChat";
 import useSocialChats, { useHasSocialChat } from "../components/chat/social/useSocialChats";
+import DateField from '../components/popups/DateField';
+import Select from '../components/popups/Select';
+import { showCopyText } from '../components/popups/dialog';
 
 // Cache namespace for this panel (keys look like `sp_leads_<uid>`).
 const PANEL_CACHE_KEY = "sp";
@@ -362,7 +366,7 @@ const SETTINGS_GROUPS = [
  ]},
  { group: "Account", items: [
  { key: "password", icon: Lock, label: "Password", desc: "Change your password" },
- { key: "refer", icon: Gift, label: "Refer a Seller", desc: "Earn free Premium months" },
+ { key: "refer", icon: Gift, label: "Refer a Seller", desc: "Earn free Drive months" },
  { key: "dealership", icon: Store, label: "Join a Dealership", desc: "Link up with a dealer" },
  // Premium had no language control anywhere, so a seller who picked Malay in
  // Lite found no way to change it back (or set it at all) on this panel.
@@ -1096,7 +1100,7 @@ export default function SalesmanPremium() {
  const [channelMap, setChannelMap] = useState({});
  // mini-page (drevo.my/s/slug) visits + card clicks, broken down by platform
  const [minipageStats, setMinipageStats, minipageCached] = usePersistentState(
- userId ? `sp_minipage:${userId}` : null, { visits: 0, cardClicks: 0, byChannel: [], daily: [] },
+ userId ? `sp_minipage:${userId}` : null, { visits30: 0, cardClicks: 0, byChannel: [], daily: [] },
  );
 
  // Finishing the setup list retires it for good (here, below minipageStats,
@@ -1917,7 +1921,6 @@ export default function SalesmanPremium() {
  const rows = mpRows || [];
  setMinipageStats((prev) => ({
  ...prev,
- visits: rows.reduce((s, r) => s + (Number(r.visits) || 0), 0),
  cardClicks: rows.reduce((s, r) => s + (Number(r.card_clicks) || 0), 0),
  byChannel: rows,
  }));
@@ -1937,7 +1940,11 @@ export default function SalesmanPremium() {
  daily: [r.d0, r.d1, r.d2, r.d3, r.d4, r.d5, r.d6].map((v) => Number(v) || 0),
  }));
  });
- Promise.allSettled([mpStatsReq, mpDailyReq]).then(trafficDone);
+ // Page visits over the last 30 days, the same window as the WhatsApp taps tile.
+ const mpVisitsReq = pageVisits30(supabase, profileData.slug).then((n) => {
+ if (n !== null) setMinipageStats((prev) => ({ ...prev, visits30: n }));
+ });
+ Promise.allSettled([mpStatsReq, mpDailyReq, mpVisitsReq]).then(trafficDone);
  } else {
  trafficDone();
  }
@@ -2133,9 +2140,9 @@ export default function SalesmanPremium() {
  // Every link the solo menu shows (TABS_DESKTOP), same conditions: the tour
  // skipped Dealer stock and Quote, so it covered 11 of 13 (first-login audit,
  // 2026-12-18). Linked salesmen's dealer tabs still have no step.
- const navTabs = ["dashboard", "listings", "chat", "leads",
+ const navTabs = ["dashboard", "listings", "analytics", "chat", "leads",
  ...(!isLinked && profile?.seller_type === "broker" ? ["brokers"] : []),
- "enquiries", "feedback", "sold", "analytics", "loans",
+ "enquiries", "feedback", "sold", "loans",
  ...(showQuote ? ["quote"] : []),
  ...(showOutreach ? ["outreach"] : []),
  "settings"];
@@ -3207,7 +3214,7 @@ export default function SalesmanPremium() {
  try {
  await navigator.clipboard.writeText(url);
  toast.success(t("salesmanPremium.lst.linkCopied"));
- } catch { window.prompt(t("salesmanPremium.lst.copyLinkTitle"), url); }
+ } catch { showCopyText(t("salesmanPremium.lst.copyLinkTitle"), url); }
  };
 
  const handleListingCopy = (car, type) => {
@@ -3625,6 +3632,11 @@ export default function SalesmanPremium() {
  badge: myListings.length || null,
  },
  {
+ tab: "analytics",
+ label: t("salesmanPremium.tabs.analytics", { defaultValue: "Analytics" }),
+ icon: <TrendingUp style={{ width: 16, height: 16 }} />,
+ },
+ {
  tab: "chat",
  label: t("salesmanPremium.tabs.chat", { defaultValue: "Chat" }),
  // Chat and Inbox both rendered MessageSquare, so the two nav rows were
@@ -3673,11 +3685,6 @@ export default function SalesmanPremium() {
  label: t("salesmanPremium.tabs.sold", { defaultValue: "Sold" }),
  icon: <ClipboardList style={{ width: 16, height: 16 }} />,
  badge: handover.activeCount || null,
- },
- {
- tab: "analytics",
- label: t("salesmanPremium.tabs.analytics", { defaultValue: "Analytics" }),
- icon: <TrendingUp style={{ width: 16, height: 16 }} />,
  },
  {
  tab: "loans",
@@ -4749,7 +4756,7 @@ export default function SalesmanPremium() {
  })}
  </div>
 
- <input
+ <DateField
  type="date"
  value={followUpDate}
  onChange={(e) => setFollowUpDate(e.target.value)}
@@ -5219,7 +5226,7 @@ export default function SalesmanPremium() {
  <p style={{ fontSize: 12, color: PD.textMuted, margin: "0 0 8px", lineHeight: 1.5 }}>{t("salesmanPremium.drawer.noCatalogue")}</p>
  ) : (
  <>
- <select
+ <Select
  value={addonForm.product_id}
  onChange={(e) => { const sel = addonCatalogue.find((pr) => pr.id === e.target.value); setAddonForm((f) => ({ ...f, product_id: e.target.value, sold_price: sel? String(sel.selling_price) : f.sold_price })); }}
  style={{ width: "100%", background: PD.raised, border: "none", borderRadius: 12, padding: "8px 10px", color: PD.text, fontSize: 12, fontFamily: "inherit", marginBottom: 6, boxSizing: "border-box" }}
@@ -5228,7 +5235,7 @@ export default function SalesmanPremium() {
  {addonCatalogue.map((pr) => (
  <option key={pr.id} value={pr.id}>{pr.name} — RM {Number(pr.selling_price || 0).toLocaleString("en-MY")}</option>
  ))}
- </select>
+ </Select>
  <input
  type="number"
  min="0"
@@ -5755,7 +5762,7 @@ export default function SalesmanPremium() {
  <X size={14} />
  </button>
  </div>
- <input type="datetime-local" value={rescheduleDate} onChange={(e) => setRescheduleDate(e.target.value)}
+ <DateField type="datetime-local" value={rescheduleDate} onChange={(e) => setRescheduleDate(e.target.value)}
  style={{ ...bkInput, background: PD.hover }}
  />
  <div style={{ display: "flex", gap: 6 }}>
@@ -5808,7 +5815,7 @@ export default function SalesmanPremium() {
  );
  })}
  </div>
- <input type="datetime-local"
+ <DateField type="datetime-local"
  value={selectedRemindAt? selectedRemindAt.toISOString().slice(0, 16) : ""}
  onChange={(e) => e.target.value && setSelectedRemindAt(new Date(e.target.value))}
  style={{ ...bkInput, background: PD.hover }}
@@ -6515,12 +6522,12 @@ export default function SalesmanPremium() {
  </div>
  <div style={{ flex: "1 1 150px", minWidth: 0 }}>
  <label style={lbl}>{t("salesmanPremium.settings.state")}</label>
- <select value={settingsForm.state} onChange={(e) => setSettingsForm((p) => ({ ...p, state: e.target.value }))} style={{ ...inputStyle, appearance: "none" }}>
+ <Select value={settingsForm.state} onChange={(e) => setSettingsForm((p) => ({ ...p, state: e.target.value }))} style={{ ...inputStyle, appearance: "none" }}>
  <option value="">{t("salesmanPremium.settings.selectState")}</option>
  {["Johor","Kedah","Kelantan","Kuala Lumpur","Labuan","Melaka","Negeri Sembilan","Pahang","Penang","Perak","Perlis","Putrajaya","Sabah","Sarawak","Selangor","Terengganu"].map(s => (
  <option key={s} value={s}>{s}</option>
  ))}
- </select>
+ </Select>
  </div>
  </div>
  <div>
@@ -6564,12 +6571,12 @@ export default function SalesmanPremium() {
  <div style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
  <div>
  <label style={lbl}>{t("salesmanPremium.settings.depositPolicy")}</label>
- <select value={settingsForm.deposit_policy} onChange={(e) => setSettingsForm((p) => ({ ...p, deposit_policy: e.target.value }))} style={{ ...inputStyle, appearance: "none" }}>
+ <Select value={settingsForm.deposit_policy} onChange={(e) => setSettingsForm((p) => ({ ...p, deposit_policy: e.target.value }))} style={{ ...inputStyle, appearance: "none" }}>
  <option value="">{t("salesmanPremium.settings.depNone")}</option>
  <option value="refundable">{t("salesmanPremium.settings.depRefundable")}</option>
  <option value="refundable_on_loan_rejection">{t("salesmanPremium.settings.depLoan")}</option>
  <option value="non_refundable">{t("salesmanPremium.settings.depNon")}</option>
- </select>
+ </Select>
  <p style={hint}>{t("salesmanPremium.settings.depHint")}</p>
  </div>
  <div>
@@ -8378,7 +8385,7 @@ export default function SalesmanPremium() {
  el.style.transition = "box-shadow .3s";
  el.style.boxShadow = "0 0 0 2px #f87171";
  el.style.borderRadius = "12px";
- el.querySelector("input, textarea, select")?.focus({ preventScroll: true });
+ el.querySelector("input:not([data-proxy]), textarea, [data-select], [data-datefield]")?.focus({ preventScroll: true });
  setTimeout(() => { el.style.boxShadow = ""; }, 2800);
  }, 100);
  }}
@@ -8830,7 +8837,7 @@ export default function SalesmanPremium() {
  {t("salesmanPremium.sellerBooking.body", { name: sellerBookingLead.buyer_name || t("salesmanPremium.common.thisBuyer") })}
  </p>
  <label style={{ display: "block", fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--sp-muted,#6b7280)", marginBottom: 7 }}>{t("salesmanPremium.sellerBooking.dateTime")}</label>
- <input
+ <DateField
  type="datetime-local"
  value={sellerBookingDate}
  onChange={(e) => setSellerBookingDate(e.target.value)}

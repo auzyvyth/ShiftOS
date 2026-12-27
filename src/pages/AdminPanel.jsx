@@ -7,6 +7,9 @@ import PhoneInput from "../components/ui/PhoneInput";
 import { toast } from "sonner";
 import { isValidMyPhone, MY_PHONE_ERROR } from "../lib/phone";
 import ProfileLoadError from "../components/ProfileLoadError";
+import ColorField from '../components/popups/ColorField';
+import Select from '../components/popups/Select';
+import { askConfirm } from '../components/popups/dialog';
 
 const ACC = "#dc2626";
 
@@ -202,7 +205,7 @@ export default function AdminPanel() {
   }
 
   async function deleteListing(id) {
-    if (!confirm("Delete this listing permanently?")) return;
+    if (!await askConfirm("Delete this listing permanently?", { confirmLabel: "Delete", danger: true })) return;
     await supabase.from("car_listings").delete().eq("id", id);
     setListings((prev) => prev.filter((l) => l.id !== id));
   }
@@ -314,7 +317,7 @@ export default function AdminPanel() {
         .ap-root { min-height: 100vh; background: #08080f; font-family: system-ui, sans-serif; color: #f0f2f5; }
         .ap-row:hover { background: rgba(255,255,255,0.02) !important; }
         .ap-check:checked { accent-color: #dc2626; }
-        input:focus, select:focus, textarea:focus { border-color: rgba(220,38,38,0.5) !important; outline: none; }
+        input:focus, [data-select]:focus, [data-datefield]:focus, textarea:focus { border-color: rgba(220,38,38,0.5) !important; outline: none; }
         ::-webkit-scrollbar { width: 4px; height: 4px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
       `}</style>
 
@@ -567,7 +570,7 @@ export default function AdminPanel() {
                   placeholder="Search brand, model…"
                   style={{ ...inp, width: 220 }}
                 />
-                <select
+                <Select
                   value={listingFilter}
                   onChange={(e) => setListingFilter(e.target.value)}
                   style={{ ...sel, width: 130 }}
@@ -577,8 +580,8 @@ export default function AdminPanel() {
                   <option value="sold">Sold</option>
                   <option value="reserved">Reserved</option>
                   <option value="draft">Draft</option>
-                </select>
-                <select
+                </Select>
+                <Select
                   value={listingSort}
                   onChange={(e) => setListingSort(e.target.value)}
                   style={{ ...sel, width: 140 }}
@@ -586,7 +589,7 @@ export default function AdminPanel() {
                   <option value="created_at">Newest First</option>
                   <option value="price">Price High–Low</option>
                   <option value="name">Name A–Z</option>
-                </select>
+                </Select>
                 {selectedListings.length > 0 && (
                   <div
                     style={{
@@ -857,7 +860,7 @@ export default function AdminPanel() {
                               {fmtPrice(l.selling_price)}
                             </td>
                             <td style={{ padding: "10px 12px" }}>
-                              <select
+                              <Select
                                 value={l.status || "available"}
                                 onChange={(e) =>
                                   updateListingStatus(l.id, e.target.value)
@@ -880,7 +883,7 @@ export default function AdminPanel() {
                                 <option value="sold">Sold</option>
                                 <option value="reserved">Reserved</option>
                                 <option value="draft">Draft</option>
-                              </select>
+                              </Select>
                             </td>
                             <td
                               style={{
@@ -1632,7 +1635,7 @@ export default function AdminPanel() {
                           gap: 10,
                         }}
                       >
-                        <input
+                        <ColorField
                           type="color"
                           value={settings.brand_color || "#dc2626"}
                           onChange={(e) =>

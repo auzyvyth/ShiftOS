@@ -4,14 +4,14 @@ export const OPS_WHATSAPP = '601111521742';
 // Mirrors plan_config table — single source of truth for UI labels/caps/prices
 export const PLAN_CONFIG = {
   salesman_lite: {
-    label: 'Salesman Lite',
+    label: 'Drevo Spark',
     price: 0,
     listingCap: 10,
     seatCap: 1,
     isDealer: false,
   },
   salesman_full: {
-    label: 'Salesman Premium',
+    label: 'Drevo Drive',
     // What a seller is CHARGED today: the founding price (owner, 2026-11-03).
     price: 35,
     // The STANDARD price, and the price after the founding spots are gone.

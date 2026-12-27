@@ -1,12 +1,16 @@
 // PRO-DASH: turns the rows of get_seller_pro_traffic() into what the two charts draw.
 // Pure functions (no React, no Supabase) so tests/proTraffic.test.mjs can run them in node.
 // A row is { d: 'YYYY-MM-DD' (Malaysian day), ch: channel, v: visits, t: WhatsApp + call taps }.
-export const PLATFORM_KEYS = ['facebook', 'instagram', 'tiktok', 'google', 'whatsapp', 'other'];
+// 'shared' = links passed on (Share button, copied link, Telegram) and auto-posts; 'direct' = no source
+// seen. Both used to sit in 'other', which held most visits and said nothing.
+export const PLATFORM_KEYS = ['facebook', 'instagram', 'tiktok', 'google', 'whatsapp', 'shared', 'direct', 'other'];
 
 export const platformOf = (ch) => {
   if (ch === 'facebook' || ch === 'messenger') return 'facebook';
   if (ch === 'google' || ch === 'search') return 'google';
   if (ch === 'instagram' || ch === 'tiktok' || ch === 'whatsapp') return ch;
+  if (ch === 'share' || ch === 'copy' || ch === 'telegram' || ch === 'autopost') return 'shared';
+  if (!ch || ch === 'direct') return 'direct';
   return 'other';
 };
 

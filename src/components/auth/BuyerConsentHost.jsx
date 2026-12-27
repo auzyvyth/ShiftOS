@@ -5,7 +5,7 @@
 // ours in between, so nothing was ever saved for them. The buyer sign-up form (tick) and the chat / save sign-in box
 // (agreement line) save it themselves, so people from there never see this.
 // Reads and writes: profiles.role, pdpa_consent, pdpa_consent_at (the buyer's own row). The box: BuyerConsentSheet.jsx.
-// Wakes on: page change, and 'xdrive:auth-refreshed' (One Tap and the sign-in box send it once the profile is ready).
+// Wakes on: page change, and 'drevo:auth-refreshed' (One Tap and the sign-in box send it once the profile is ready).
 import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { supabase } from '../../supabaseClient';
@@ -40,8 +40,8 @@ export default function BuyerConsentHost() {
   useEffect(() => { if (onBuyerPage) check(); }, [onBuyerPage, pathname, check]);
   useEffect(() => {
     if (!onBuyerPage) return undefined;
-    window.addEventListener('xdrive:auth-refreshed', check);
-    return () => window.removeEventListener('xdrive:auth-refreshed', check);
+    window.addEventListener('drevo:auth-refreshed', check);
+    return () => window.removeEventListener('drevo:auth-refreshed', check);
   }, [onBuyerPage, check]);
 
   if (!userId || !onBuyerPage) return null;

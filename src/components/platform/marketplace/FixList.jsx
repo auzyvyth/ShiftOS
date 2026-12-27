@@ -22,6 +22,7 @@ import React, { useEffect, useState } from "react";
 import { platformClient as supabase } from "../../../lib/platformClient";
 import { Btn, DOWN, INK, MUTED, Panel, RED, ROW, SUB, UP, timeAgo } from "./parts";
 import { pageLabel } from "./labels";
+import { showCopyText } from '../../popups/dialog';
 
 const firstName = (n) => (n || "").trim().split(/\s+/)[0] || "";
 const msDate = (iso) => new Date(iso).toLocaleDateString("ms-MY", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kuala_Lumpur" });
@@ -39,7 +40,7 @@ function waNumber(raw) {
 // Formal Malay (owner rule): no "tak", "nak", "dah", "kat", no English.
 function reminderText(r) {
   const n = Number(r.offers) || 0;
-  return `Salam ${firstName(r.name)}, langganan Premium Drevo anda akan tamat pada ${msDate(r.ends_at)}. `
+  return `Salam ${firstName(r.name)}, langganan Drevo Drive anda akan tamat pada ${msDate(r.ends_at)}. `
     + `Selepas tarikh itu, ${n} tawaran anda tidak lagi dipaparkan di halaman Deals Drevo. `
     + `Sila balas mesej ini jika anda ingin menyambung langganan.`;
 }
@@ -66,11 +67,11 @@ function PremiumRow({ r, last }) {
   const text = reminderText(r);
   const num = waNumber(r.phone);
   const copy = async () => {
-    try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { window.prompt("Copy the reminder", text); }
+    try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { showCopyText("Copy the reminder", text); }
   };
   return (
     <Row last={last}>
-      <What title={`${r.name || r.slug}: Premium ends ${enDate(r.ends_at)}`}
+      <What title={`${r.name || r.slug}: Drive ends ${enDate(r.ends_at)}`}
         line={`${r.offers} live offer${r.offers === 1 ? "" : "s"} leave Deals when it ends. The reminder is in Malay; you send it yourself.`} />
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         <Btn onClick={copy} tone={copied ? "green" : "plain"}>{copied ? "Copied" : "Copy reminder"}</Btn>
@@ -206,7 +207,7 @@ export default function FixList({ fixes, onOpenTab, onReload, i = 0 }) {
       {n === 0 ? (
         <div style={{ fontSize: 13, color: INK }}>
           {checking ? "Nothing so far." : "Nothing needs you right now."}
-          <span style={{ color: MUTED }}> Offers past their end date and sellers whose Premium ended already drop off Deals by themselves.</span>
+          <span style={{ color: MUTED }}> Offers past their end date and sellers whose Drive ended already drop off Deals by themselves.</span>
         </div>
       ) : rows.map((r, idx) => <React.Fragment key={r.k}>{r.el(idx === rows.length - 1)}</React.Fragment>)}
     </Panel>

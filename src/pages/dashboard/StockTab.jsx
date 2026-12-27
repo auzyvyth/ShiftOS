@@ -24,6 +24,8 @@ import { loadCarCosts } from "../../lib/carCosts";
 import CarCostsModal from "../../components/inventory/CarCostsModal";
 import BillsToPay from "../../components/inventory/BillsToPay";
 import { totalsByUnit, pnlInputs } from "../../utils/carCosts";
+import Select from '../../components/popups/Select';
+import { askPrompt } from '../../components/popups/dialog';
 const CarForm = React.lazy(() => import("../../components/CarForm"));
 
 function bucketGPByMonth(units, months = 6) {
@@ -499,7 +501,7 @@ const StockTab = React.memo(function StockTab({ userId, listings, profile, sales
   };
   const handleUpdatePuspakom = async (unit) => {
     const current = unit.puspakom_b7_date || '';
-    const next = window.prompt('PUSPAKOM B7 inspection date (YYYY-MM-DD). Leave blank to clear.', current);
+    const next = await askPrompt('PUSPAKOM B7 inspection date. Leave it empty to clear.', { type: 'date', defaultValue: current, confirmLabel: 'Save date' });
     if (next === null) return;
     const value = next.trim() || null;
     if (value && (!/^\d{4}-\d{2}-\d{2}$/.test(value) || isNaN(Date.parse(value)))) {
@@ -527,7 +529,7 @@ const StockTab = React.memo(function StockTab({ userId, listings, profile, sales
   };
   const handleUpdateB5 = async (unit) => {
     const current = unit.puspakom_b5_date || '';
-    const next = window.prompt('PUSPAKOM B5 inspection date (YYYY-MM-DD). Leave blank to clear.', current);
+    const next = await askPrompt('PUSPAKOM B5 inspection date. Leave it empty to clear.', { type: 'date', defaultValue: current, confirmLabel: 'Save date' });
     if (next === null) return;
     const value = next.trim() || null;
     if (value && (!/^\d{4}-\d{2}-\d{2}$/.test(value) || isNaN(Date.parse(value)))) {
@@ -857,10 +859,10 @@ const StockTab = React.memo(function StockTab({ userId, listings, profile, sales
             onToggle={toggleStockFilter}
             onClear={() => setStockFilters(new Set())}
           />
-          <select value={stockSort} onChange={e => setStockSort(e.target.value)} aria-label="Sort"
+          <Select value={stockSort} onChange={e => setStockSort(e.target.value)} aria-label="Sort"
             style={{ ...INV_GHOST_BTN, width: 'auto', minWidth: 0, maxWidth: 160, flex: '1 1 90px', padding: '9px 10px', appearance: 'auto' }}>
             {STOCK_SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
+          </Select>
 
         </div>
         <div style={{ padding: '14px 16px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
@@ -1550,9 +1552,9 @@ const StockTab = React.memo(function StockTab({ userId, listings, profile, sales
                       <p style={{ fontSize: 11, fontWeight: 700, color: '#0369a1', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 10 }}>New Vendor</p>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                         <input value={vendorForm.name} onChange={e => setVendorForm(f => ({ ...f, name: e.target.value }))} placeholder="Vendor name *" style={{ gridColumn: '1/-1', ...{ width: '100%', background: '#fff', border: '1px solid #e5e7eb', borderRadius: 6, padding: '8px 12px', fontSize: 13, outline: 'none', boxSizing: 'border-box' } }} />
-                        <select value={vendorForm.category} onChange={e => setVendorForm(f => ({ ...f, category: e.target.value }))} style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 6, padding: '8px 10px', fontSize: 12, outline: 'none', appearance: 'none' }}>
+                        <Select value={vendorForm.category} onChange={e => setVendorForm(f => ({ ...f, category: e.target.value }))} style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 6, padding: '8px 10px', fontSize: 12, outline: 'none', appearance: 'none' }}>
                           {VENDOR_CATS.map(c => <option key={c.value} value={c.value}>{c.label}</option>)}
-                        </select>
+                        </Select>
                         <PhoneInput value={vendorForm.phone} onChange={v => setVendorForm(f => ({ ...f, phone: v }))} placeholder="Phone" style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 6, fontSize: 12 }} prefixStyle={{ padding: '0 4px 0 12px', color: '#6b7280' }} inputStyle={{ padding: '8px 12px 8px 0' }} />
                         <input value={vendorForm.contact} onChange={e => setVendorForm(f => ({ ...f, contact: e.target.value }))} placeholder="Contact person" style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 6, padding: '8px 12px', fontSize: 12, outline: 'none' }} />
                         <input value={vendorForm.notes} onChange={e => setVendorForm(f => ({ ...f, notes: e.target.value }))} placeholder="Notes" style={{ gridColumn: '1/-1', background: '#fff', border: '1px solid #e5e7eb', borderRadius: 6, padding: '8px 12px', fontSize: 12, outline: 'none' }} />

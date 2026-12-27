@@ -2,8 +2,6 @@
 
 Facts checked against the app: 7-day free trial (`plan_expires_at`), then RM35 a month, no card taken
 (payments are logged by hand). The loan figures in the video are estimates at 6.5% EIR.
-Post only after the drevo.my switch: until then the site still says XDrive.
-
 ## BM (drevo-premium-ms.mp4)
 
 SA kereta, masih kira loan dalam Excel masa live?

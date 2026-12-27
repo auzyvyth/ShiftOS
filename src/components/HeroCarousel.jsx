@@ -712,8 +712,8 @@ export default function HeroCarousel({ siteName, waNumber, compact = false, tena
     if (fastDealerId === undefined) return; // wait for fast ID only
     const fetchSlides = async () => {
       try {
-        const XDRIVE_ID = import.meta.env.VITE_SUPERADMIN_ID || "1e7bf24e-5b71-4c64-8d03-b60db5e59316";
-        const dealerId = fastDealerId || tenant?.id || XDRIVE_ID;
+        const PLATFORM_ID = import.meta.env.VITE_SUPERADMIN_ID || "1e7bf24e-5b71-4c64-8d03-b60db5e59316";
+        const dealerId = fastDealerId || tenant?.id || PLATFORM_ID;
         if (!dealerId) {
           setSlides([]);
           return;

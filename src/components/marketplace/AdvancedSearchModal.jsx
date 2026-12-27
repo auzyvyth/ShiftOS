@@ -5,6 +5,7 @@ import { valLabel } from '../../utils/valLabel';
 import { X, Search } from 'lucide-react';
 import { BRANDS, BODY_TYPES, TRANSMISSIONS, FINANCING_TYPES, MY_STATES, YEARS, MILEAGE_OPTIONS, CONDITION_OPTIONS } from '../../config/marketplaceConfig';
 import { useModalHistory } from '../../hooks/useModalHistory';
+import Select from '../popups/Select';
 
 // The URL params this modal owns. Everything else in the URL (colour,
 // fuel_type, seller_type, sort, hot_deals, page) belongs to other controls and
@@ -142,11 +143,11 @@ export default function AdvancedSearchModal({ open, onClose, heroQ, onApply, cur
             <div>
               <p style={{ margin:'0 0 5px', fontSize:'9px', fontWeight:'700', color:'rgba(255,255,255,0.28)', textTransform:'uppercase', letterSpacing:'0.08em', fontFamily:"'Outfit',sans-serif", overflowWrap:'anywhere' }}>{t('adv.brand')}</p>
               <div style={{ position:'relative' }}>
-                <select value={advBrand} onChange={e=>{ setAdvBrand(e.target.value); setAdvModel(''); }}
+                <Select value={advBrand} onChange={e=>{ setAdvBrand(e.target.value); setAdvModel(''); }}
                   style={{ width:'100%', background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.09)', borderRadius:'9px', padding:'9px 26px 9px 11px', color: advBrand?'#fff':'rgba(255,255,255,0.38)', fontSize:'12px', appearance:'none', cursor:'pointer', outline:'none', fontFamily:"'Outfit',sans-serif" }}>
                   <option value="" style={{ background:'#0d1117' }}>{t('adv.allBrands')}</option>
                   {BRANDS.map(b => <option key={b} value={b} style={{ background:'#0d1117' }}>{b}</option>)}
-                </select>
+                </Select>
                 <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="2.5" strokeLinecap="round" style={{ position:'absolute', right:8, top:'50%', transform:'translateY(-50%)', pointerEvents:'none' }}><path d="M6 9l6 6 6-6"/></svg>
               </div>
             </div>
@@ -169,11 +170,11 @@ export default function AdvancedSearchModal({ open, onClose, heroQ, onApply, cur
               <div key={label}>
                 <p style={{ margin:'0 0 5px', fontSize:'9px', fontWeight:'700', color:'rgba(255,255,255,0.28)', textTransform:'uppercase', letterSpacing:'0.08em', fontFamily:"'Outfit',sans-serif", overflowWrap:'anywhere' }}>{label}</p>
                 <div style={{ position:'relative' }}>
-                  <select value={val} onChange={e=>set(e.target.value)}
+                  <Select value={val} onChange={e=>set(e.target.value)}
                     style={{ width:'100%', background:'rgba(255,255,255,0.05)', border:'1px solid rgba(255,255,255,0.09)', borderRadius:'9px', padding:'9px 26px 9px 11px', color: val?'#fff':'rgba(255,255,255,0.38)', fontSize:'12px', appearance:'none', cursor:'pointer', outline:'none', fontFamily:"'Outfit',sans-serif" }}>
                     <option value="" style={{ background:'#0d1117' }}>{placeholder}</option>
                     {opts.map(o => <option key={o.v} value={o.v} style={{ background:'#0d1117' }}>{o.l}</option>)}
-                  </select>
+                  </Select>
                   <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="2.5" strokeLinecap="round" style={{ position:'absolute', right:8, top:'50%', transform:'translateY(-50%)', pointerEvents:'none' }}><path d="M6 9l6 6 6-6"/></svg>
                 </div>
               </div>

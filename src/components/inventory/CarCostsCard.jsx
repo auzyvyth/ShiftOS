@@ -9,6 +9,8 @@ import { Car, Wrench, Truck, ClipboardCheck, Sparkles, Megaphone, Receipt, Calcu
 import { premiumLight as PL } from '../../theme/tokens';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { COST_KINDS, COST_STATES, checkCost, stateTotals, bucketOf } from '../../utils/carCosts';
+import DateField from '../popups/DateField';
+import SuggestInput from '../popups/SuggestInput';
 
 const rm = (n) => 'RM ' + Math.round(Number(n) || 0).toLocaleString('en-MY');
 const fmtD = (d) => { if (!d) return ''; try { return new Date(d).toLocaleDateString('en-MY', { day: 'numeric', month: 'short' }); } catch { return ''; } };
@@ -169,8 +171,7 @@ export function AddCostSheet({ carName, payees = [], disabledReason, onSave, onC
         </div>
         {err('amount')}
         <label style={label} htmlFor="cc-payee">Paid to <span style={{ color: PL.textMuted, fontWeight: 500 }}>(optional)</span></label>
-        <input id="cc-payee" list="cc-payees" value={f.payee} onChange={set('payee')} maxLength={80} placeholder="Workshop, supplier, person" style={field} />
-        <datalist id="cc-payees">{payees.map((p) => <option key={p} value={p} />)}</datalist>
+        <SuggestInput id="cc-payee" options={payees} value={f.payee} onChange={set('payee')} maxLength={80} placeholder="Workshop, supplier, person" style={field} />
         <span style={label}>Where is this cost at?</span>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 6 }}>
           {COST_STATES.map((s) => (
@@ -182,7 +183,7 @@ export function AddCostSheet({ carName, payees = [], disabledReason, onSave, onC
         {f.state === 'owed' && (
           <>
             <label style={label} htmlFor="cc-due">Due date <span style={{ color: PL.textMuted, fontWeight: 500 }}>(optional)</span></label>
-            <input id="cc-due" type="date" value={f.due} onChange={set('due')} style={field} />
+            <DateField id="cc-due" type="date" value={f.due} onChange={set('due')} style={field} />
           </>
         )}
         <button type="button" onClick={save} disabled={saving || !!disabledReason} style={{ width: '100%', marginTop: 16, border: 'none', borderRadius: 14, padding: 14, background: PL.accent, color: '#fff', fontWeight: 800, fontSize: 15, display: 'inline-flex', justifyContent: 'center', alignItems: 'center', gap: 6, cursor: 'pointer', opacity: saving || disabledReason ? 0.6 : 1, fontFamily: 'inherit' }}>

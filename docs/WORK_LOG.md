@@ -8,7 +8,57 @@ Newest day first. Times are Malaysia time (MYT). "staging" means merged to the s
 released to drevo.my through a PR into `main`. A line marked *(not in git)* was work outside the repo, taken from
 the chat notes and not checked against code.
 
+## 28 Dec 2026
+
+- Release of everything on staging to drevo.my (owner: "merge em now"), after a check that nobody was live: plan names,
+  price alert fix and console card, own pop-ups, old marketplace name cleanup, Proton specs, article sources and the
+  analytics trim.
+
+- Analytics trim for Drive and Apex (owner: "I dont want anything useless", then "Make the changes, and put the tab
+  button below listings"). (staging)
+  - Menu: Analytics now sits under My Listings, and the welcome tour follows that order.
+  - Cut: the tap-through card and each car's percentage, the 7-day listing views line, the shared-links visit count
+    on the Dashboard.
+  - Fixed: Apex "By platform" has its own Shared and Direct bars; its visit and popular-car explanations say what is
+    counted; the Drive "Page visits" tile covers 30 days like WhatsApp taps (read from `analytics_events`, no
+    migration); Analytics opens on Listings unless there are more than three leads; the commission card shows only
+    once there is commission. Auto-post visits read "Auto-post".
+
+- Inbox chat fixes, live (owner: "Switch on chat fix", after failing to reply to a comment lead). A new comment from
+  the same person gives back the one private message Meta allows for that comment, and a lead that came in on an
+  earlier Instagram or Facebook connection can be answered again. The lead keeps its stage, and its card on the Drive
+  and Apex leads list now shows "New message" with the unread count on Chat. Released to drevo.my on its own through
+  PR #819 about 1 AM, nobody live: nothing else from staging went with it. Migration
+  `20270113a_social_repeat_comment.sql` applied and `zernio-seller` redeployed. Comments made before this do not
+  reopen; a new one does.
+
 ## 27 Dec 2026
+
+- Seller auto-post no longer tries to post new-model catalogue cards: they are not cars for sale and every
+  try failed. Ships with the next `zernio-seller` deploy (not deployed yet). Console News screen removed again:
+  the owner posts news by hand. (staging)
+- Plan names (PLAN-NAMES, owner: "we need to rename them", then picked Spark, Drive, Apex): the free salesman plan
+  now reads Spark, the paid one Drive and the auto-posting one Apex on screens, public pages, articles, the salesmen
+  link picture and messages, in English and Malay. Dealer plans unchanged. Plan keys, database values, code names and
+  web addresses unchanged. Message text in six database functions is queued (`20270112b_plan_names.sql`, not applied).
+  Edge functions `create-salesman` and `telegram-notify` not redeployed yet. Both go with the release. (staging)
+- Seller Pro is paid only (owner: "it needs to be paid before anyone can use it"): the test list that let chosen accounts use Pro posting without paying is removed, and the comment auto-reply now stops when Pro is not paid up. Switched on that evening on the owner's "apply it now": `zernio-seller` redeployed and migration `20270112a` applied, so both are live.
+- Own popups everywhere (POPUPS-1, owner: "get rid of every native pop up in the app, use ours instead"): dropdown
+  lists, date and time pickers, colour pickers, suggestion lists, the "are you sure" / "type a reason" / "copy this"
+  boxes and the "please fill in this field" bubble are now drawn by us (`src/components/popups/`). On a phone they
+  open as a sheet from the bottom, on a computer as a list under the field. Left to the browser, because a site
+  cannot replace them: file and camera chooser, camera / notification / location permission, share sheet, install
+  prompt, the leave-page warning on a half-filled car form, Google's sign-in prompt. (staging)
+- Alert bell in the showroom (owner: "I clicked it, nothing happens"): saving a price alert failed for every signed-in buyer, because the insert rule on `price_alerts` counted the same table (Postgres 42P17) and the button showed no error. Every tap now shows a message, a press effect and a spinner (staging). The database fix is migration `20270111b`, **not applied yet**, so saving still fails until it is.
+- Price alerts (ALERT-CONSOLE, owner: "turn that on and create the settings in console"): the email job is **on** and `notify-price-alerts` is redeployed. It now sends cars that went public since the last run (including ones approved late), never a new-car model card, never a hidden price, and every link says drevo.my. Console > Marketplace > Buyers gets a "Price alerts" card (who, what for, last emailed, on/off switch). **The card waits for migration `20270111a`** (queued for the night window). (staging)
+- Old marketplace name cleared from the repo (staging, owner: "clear the X drive everywhere from the repo"): copy,
+  comments, documents, folder names, saved-setting keys (moved over once on a visitor's device, so saved cars and
+  choices stay), old logo files (their addresses now redirect), the email fallback contact, the seller-account email
+  and the unpublished native app id. Still spelled on purpose: the old domain in the redirect and trusted-host lists
+  and in the plan to let it expire, the reserved subdomain, the guard that rejects the old name, and BMW's xDrive.
+  Edge functions not redeployed yet; that goes with the release.
+- Site footer and tagline setting cleared so the current wording shows, and the old social links replaced or removed.
+  The database is shared with drevo.my, so this is live. *(not in git)*
 
 - Release to drevo.my, PR #818 (owner: "merge everything on staging, then push to prod", and check for work not on staging): everything on staging, plus three finished pieces that had not reached it: official source links on the articles (SEO-SOURCES, #760), the missing Proton models and corrected Proton figures in the add-car form (from the owner's manuals), and the price alert window fix (merged only: the function is not deployed and its job stays off, because it emails real buyers). Migrations `20270109a` (Find me reply time) and `20270105a` (scheduled jobs wait 60 s) applied. `ai-proxy` and `chat-assist` redeployed: the live copies still named a retired model.
 - Left out on purpose: Google reviews on the seller page (still a draft, `feat/seller-reviews`), ad video branches and temporary screenshot branches. The car assistant stays off.
@@ -103,7 +153,7 @@ the chat notes and not checked against code.
   - The buyer sign-up page promised alerts when a saved car gets cheaper, which was never built; it now says chats stay in one place, which is true.
   - New test `npm run test:sellerstub`. Libraries not installed, so not built or rendered locally. (PR into staging, branch `fix/broken-buttons-2`)
 - Release to drevo.my (owner: "Release it"), about 6 PM, outside the usual window, nobody live: buyer sign-in and sign-up made easy to find, and Google One Tap on the car list and car pages. Nothing else from staging went with it. No database change.
-- Google One Tap on the car list and car pages (BUYER-ENTRY, owner's ask): it was on the home page only. Now mounted once in `App.jsx` for home, car list and car pages; leaving those pages or opening the chat/save sign-in box closes it without starting the 24h pause; if it has to fall back to the full Google redirect, the visitor returns to the car they were on. Its messages are Malay first. It cannot run on staging (Google allows drevo.my and xdrive.my only), so it is untested until released. It does not record the PDPA consent tick (owner was told). No database change. (PR into staging, branch `onetap-car-pages`)
+- Google One Tap on the car list and car pages (BUYER-ENTRY, owner's ask): it was on the home page only. Now mounted once in `App.jsx` for home, car list and car pages; leaving those pages or opening the chat/save sign-in box closes it without starting the 24h pause; if it has to fall back to the full Google redirect, the visitor returns to the car they were on. Its messages are Malay first. It cannot run on staging (Google allows drevo.my and the old domain only), so it is untested until released. It does not record the PDPA consent tick (owner was told). No database change. (PR into staging, branch `onetap-car-pages`)
 - Buyer sign-up made easy to find (BUYER-ENTRY, owner's ask): on phones, signed out, a "Log Masuk" button now shows in the marketplace header (it was only inside the menu); /login opens with a "Daftar sebagai pembeli" card above the form and ends with a full-width seller button (both were one small line at the bottom); the phone menu has the buyer button too. /login, the buyer page and the chat/save sign-in box are Malay first. On the buyer page, tapping Google before ticking consent now says to tick the box (the button did nothing), and Instagram, Facebook and TikTok browsers get a message where Google used to show its error page. No database change. Libraries not installed, so no local build; the Vercel staging build is the check. (PR into staging, branch `buyer-signup-entry`)
 - Release to drevo.my (owner: "push to prod. I will test everything, apply all migrations"), about 3 PM on the owner's word, outside the usual window, nobody live: the Seller Pro dashboard, colours and menu, the phone menu animation, post views and likes, Inbox to Leads, Reply inside Drevo, comment-to-DM screens, the Seller Pro plan card, the library fix, the update screen (#683) and the ad rebuild (#684). Not in it: the article links PR, #704 and the running plates PR. Database: `20261231a_social_inbox`, `20270101a_omnichat`, `20270102a_seller_pro_traffic` applied just before; function bodies match the repo, no anon access, RLS on `social_leads`, the security advisor shows nothing about the new objects. Edge functions `zernio-webhook` (no JWT check, signature only) and `zernio-seller` deployed, comment lines left out; both answer and refuse an unsigned or signed-out call. Still to do (owner, in Zernio): tick the three inbox events on the webhook, then test a real message.
 - Phone side menus now animate when they open (MENU-ANIM, owner's ask): the panel slides in, the backdrop fades and the rows arrive one after another, on the seller panel (Premium and Pro) and the dealer dashboard. Lite's own panel uses a bottom bar, so it has no side menu.

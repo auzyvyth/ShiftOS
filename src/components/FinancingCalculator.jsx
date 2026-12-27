@@ -11,6 +11,7 @@ import { getStorefrontUrl } from '../hooks/useTenant';
 import { DEFAULT_EIR, loanTotals } from '../utils/financing';
 import { NCD_TIERS, motorPremium } from '../utils/motorInsurance';
 import { fetchDataUrl, loadImg, roundRectPath, drawCover, drawCircle } from '../utils/posterImage';
+import Select from './popups/Select';
 
 // ─── Insurance estimate ───────────────────────────────────────────────────────
 // One formula for the whole app: src/utils/motorInsurance.js (the former motor
@@ -50,7 +51,7 @@ const InputBase = ({ prefix, suffix, ...props }) => (
 
 const SelectBase = ({ children, ...props }) => (
   <div style={{ position: 'relative' }}>
-    <select
+    <Select
       {...props}
       style={{
         width: '100%', background: 'var(--fc-input-bg)', border: '1px solid var(--fc-input-border)',
@@ -60,7 +61,7 @@ const SelectBase = ({ children, ...props }) => (
       }}
     >
       {children}
-    </select>
+    </Select>
     <ChevronDown size={13} style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', color: '#6b7280', pointerEvents: 'none' }} />
   </div>
 );
@@ -339,7 +340,7 @@ const generateQuotationImage = async ({ dealer, salesman, sellerPageUrl, carDeta
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `xdrive-quote-${Date.now()}.jpg`;
+      a.download = `drevo-quote-${Date.now()}.jpg`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -519,7 +520,7 @@ const FinancingCalculator = ({
       // The mini-page link printed on the poster. Prefer an explicit URL from a
       // caller that already knows the seller (CarDetailPage). Otherwise derive it
       // from the resolved profiles: a salesman promotes their own /s/slug mini
-      // page, a dealer promotes their <subdomain>.xdrive.my storefront. Mirrors
+      // page, a dealer promotes their <subdomain>.drevo.my storefront. Mirrors
       // CarDetailPage's sellerPageUrl and src/utils/sharePack.js buildShareUrl.
       const resolvedPageUrl = sellerPageUrl || (() => {
         if (resolvedSalesman?.role === 'salesman' && resolvedSalesman?.slug) return `https://drevo.my/s/${resolvedSalesman.slug}`;

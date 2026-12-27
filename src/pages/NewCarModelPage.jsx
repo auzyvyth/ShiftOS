@@ -33,6 +33,7 @@ import {
   PRICE_ZONES, rm, fmtDate, brandFromSlug, modelRows, newModelCopy, newModelPath, payWarning, zoneForState, modelDisplayName,
   readBuyerState, saveBuyerState, liveNewCarBrands, colourSwatch, modelFacts, modelLead,
 } from "../utils/newCars";
+import Select from '../components/popups/Select';
 
 // /new-cars/:brand/:model -- NEWCAR-1, "the salesman is the product". Redesigned 2026-11-22
 // (NEWCAR-PAGE, owner: "robotic and empty"): the car first (photos, colours, facts, price +
@@ -311,9 +312,9 @@ export default function NewCarModelPage() {
                     {t("nc.pricesFor")}{" "}
                     <label className="ncm-zone-pick">
                       {zoneLabel}
-                      <select value={zone} onChange={(e) => setZone(e.target.value)} aria-label={t("nc.region")}>
+                      <Select value={zone} onChange={(e) => setZone(e.target.value)} aria-label={t("nc.region")}>
                         {PRICE_ZONES.map((z) => <option key={z.key} value={z.key}>{z.label}</option>)}
-                      </select>
+                      </Select>
                     </label>
                     {" "}· {t("nc.samePrice")}{offerCount > 0 ? t("nc.offersDiffer") : ""}
                   </div>
@@ -335,10 +336,10 @@ export default function NewCarModelPage() {
                     ))}
                     <label className={`ncm-states-more${buyerState && !stateChips.includes(buyerState) ? " on" : ""}`}>
                       {buyerState ? t("nc.otherState") : t("nc.pickState")}
-                      <select value={buyerState} onChange={(e) => pickState(e.target.value)} aria-label={t("nc.yourState")}>
+                      <Select value={buyerState} onChange={(e) => pickState(e.target.value)} aria-label={t("nc.yourState")}>
                         <option value="">{t("nc.anyState")}</option>
                         {MY_STATES.map((st) => <option key={st} value={st}>{st}</option>)}
-                      </select>
+                      </Select>
                     </label>
                   </div>
                 )}
@@ -554,7 +555,7 @@ const CSS = `
   .ncm-mo b { color: #111827; }
   .ncm-zone { margin-top: 9px; padding-top: 9px; border-top: 1px solid rgba(15,23,42,.08); font-size: 12.5px; color: #6b7280; }
   .ncm-zone-pick { position: relative; font-weight: 700; color: #111827; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .ncm-zone-pick select, .ncm-states-more select { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; font-size: 16px; }
+  .ncm-zone-pick [data-select], .ncm-states-more [data-select] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; font-size: 16px; }
   .ncm-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
   .ncm-facts div { background: #fff; border-radius: 14px; padding: 10px 6px; text-align: center; box-shadow: 0 1px 3px rgba(15,23,42,.08); min-width: 0; }
   .ncm-facts b { display: block; font-size: 15px; font-weight: 800; }

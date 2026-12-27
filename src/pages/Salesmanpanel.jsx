@@ -127,6 +127,9 @@ import { CarSoldLine } from "../components/sold/WhoBoughtSheet";
 import { isOpenLead, offerAnotherCarMessage, CAR_SOLD_REASON } from "../utils/carBuyers";
 import { SITE_URL, loginUrl } from "../config/site";
 import { AI_FEATURES_ENABLED } from "../utils/aiFeatureFlag";
+import DateField from '../components/popups/DateField';
+import Select from '../components/popups/Select';
+import { askConfirm } from '../components/popups/dialog';
 
 // Cache namespace for this panel (keys look like `spanel_leads_<uid>`).
 const PANEL_CACHE_KEY = "spanel";
@@ -4986,7 +4989,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  );
  })}
  </div>
- <input type="date" value={followUpDate} onChange={(e) => setFollowUpDate(e.target.value)} style={{ width: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 9, color: "#e5e7eb", fontSize: 13, padding: "10px 12px", outline: "none", fontFamily: "inherit", boxSizing: "border-box", marginBottom: 14 }} />
+ <DateField type="date" value={followUpDate} onChange={(e) => setFollowUpDate(e.target.value)} style={{ width: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", borderRadius: 9, color: "#e5e7eb", fontSize: 13, padding: "10px 12px", outline: "none", fontFamily: "inherit", boxSizing: "border-box", marginBottom: 14 }} />
  <div style={{ display: "flex", gap: 8 }}>
  {followUpModalLead.follow_up_at && (
  <button onClick={() => saveFollowUp(followUpModalLead.id, null)} style={{ flex: 1, padding: "11px 0", borderRadius: 10, background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.2)", color: "#f87171", fontSize: 13, fontWeight: 600, cursor: "pointer" }}>Clear</button>
@@ -5020,9 +5023,9 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
            </div>
            <div>
              <p style={{ margin: "0 0 4px", fontSize: 11, color: "#6b7280" }}>Tenure (years)</p>
-             <select value={dsConfig.tenureYears} onChange={e => setDsConfig(p => ({ ...p, tenureYears: Number(e.target.value) }))} style={{ ...INP, cursor: "pointer" }}>
+             <Select value={dsConfig.tenureYears} onChange={e => setDsConfig(p => ({ ...p, tenureYears: Number(e.target.value) }))} style={{ ...INP, cursor: "pointer" }}>
                {[3, 5, 7, 9].map(y => <option key={y} value={y}>{y} yr</option>)}
-             </select>
+             </Select>
            </div>
            <div>
              <p style={{ margin: "0 0 4px", fontSize: 11, color: "#6b7280" }}>Rate (% EIR)</p>
@@ -6352,7 +6355,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  {isRescheduling && (
  <div style={{ marginBottom: 10, padding: "10px 12px", background: "rgba(167,139,250,0.05)", border: "1px solid rgba(167,139,250,0.2)", borderRadius: 8 }}>
  <p style={{ margin: "0 0 6px", fontSize: 11, color: "#c084fc", fontWeight: 600 }}>Choose new date & time</p>
- <input type="datetime-local" value={rescheduleDate} onChange={e => setRescheduleDate(e.target.value)} style={{ width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(167,139,250,0.3)", borderRadius: 7, color: "#e5e7eb", fontSize: 13, padding: "8px 10px", outline: "none", boxSizing: "border-box", fontFamily: "system-ui,sans-serif", marginBottom: 8 }} />
+ <DateField type="datetime-local" value={rescheduleDate} onChange={e => setRescheduleDate(e.target.value)} style={{ width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(167,139,250,0.3)", borderRadius: 7, color: "#e5e7eb", fontSize: 13, padding: "8px 10px", outline: "none", boxSizing: "border-box", fontFamily: "system-ui,sans-serif", marginBottom: 8 }} />
  <div style={{ display: "flex", gap: 6 }}>
  <button onClick={() => { setReschedulingAptId(null); setRescheduleDate(""); }} style={{ flex: 1, padding: "7px 0", borderRadius: 7, fontSize: 12, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#6b7280", cursor: "pointer" }}>Cancel</button>
  <button onClick={async () => { if (!rescheduleDate) return; const newDate = new Date(rescheduleDate); await supabase.from("appointments").update({ appointment_date: newDate.toISOString(), status: "rescheduled" }).eq("id", apt.id); setAppointments(p => p.map(a => a.id === apt.id ? { ...a, appointment_date: newDate.toISOString(), status: "rescheduled" } : a)); setReschedulingAptId(null); setRescheduleDate(""); toast.success("Appointment rescheduled!"); }} style={{ flex: 2, padding: "7px 0", borderRadius: 7, fontSize: 12, fontWeight: 600, background: "rgba(167,139,250,0.12)", border: "1px solid rgba(167,139,250,0.35)", color: "#c084fc", cursor: "pointer" }}>Save New Time</button>
@@ -6369,7 +6372,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  return <button key={key} onClick={() => setSelectedRemindAt(t)} style={{ fontSize: 11, padding: "4px 10px", borderRadius: 99, cursor: "pointer", background: active ? "rgba(96,165,250,0.15)" : "rgba(255,255,255,0.05)", border: active ? "1px solid rgba(96,165,250,0.4)" : "1px solid rgba(255,255,255,0.08)", color: active ? "#93c5fd" : "#6b7280" }}>{label}</button>;
  })}
  </div>
- <input type="datetime-local" value={selectedRemindAt ? selectedRemindAt.toISOString().slice(0,16) : ""} onChange={e => e.target.value && setSelectedRemindAt(new Date(e.target.value))} style={{ width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 7, color: "#e5e7eb", fontSize: 12, padding: "7px 10px", outline: "none", marginBottom: 8, fontFamily: "inherit", boxSizing: "border-box" }} />
+ <DateField type="datetime-local" value={selectedRemindAt ? selectedRemindAt.toISOString().slice(0,16) : ""} onChange={e => e.target.value && setSelectedRemindAt(new Date(e.target.value))} style={{ width: "100%", background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 7, color: "#e5e7eb", fontSize: 12, padding: "7px 10px", outline: "none", marginBottom: 8, fontFamily: "inherit", boxSizing: "border-box" }} />
  <div style={{ display: "flex", gap: 6 }}>
  <button onClick={() => { setReminderPickerAptId(null); setSelectedRemindAt(null); }} style={{ flex: 1, padding: "7px 0", borderRadius: 7, fontSize: 12, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)", color: "#6b7280", cursor: "pointer" }}>Cancel</button>
  <button onClick={() => selectedRemindAt && saveReminder(apt, selectedRemindAt)} disabled={!selectedRemindAt || reminderSaving} style={{ flex: 2, padding: "7px 0", borderRadius: 7, fontSize: 12, fontWeight: 600, background: selectedRemindAt ? "rgba(34,197,94,0.12)" : "rgba(255,255,255,0.04)", border: selectedRemindAt ? "1px solid rgba(34,197,94,0.3)" : "1px solid rgba(255,255,255,0.08)", color: selectedRemindAt ? "#4ade80" : "#374151", cursor: selectedRemindAt ? "pointer" : "not-allowed", opacity: reminderSaving ? 0.6 : 1 }}>{reminderSaving ? "Saving…" : "Set Reminder"}</button>
@@ -6979,7 +6982,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  };
 
  const deleteLoan = async (id) => {
- if (!window.confirm("Delete this loan application?")) return;
+ if (!await askConfirm("Delete this loan application?", { confirmLabel: "Delete", danger: true })) return;
  const { data: gone, error: delErr } = await supabase.from("loan_applications").delete().eq("id", id).select("id");
  if (delErr || !gone?.length) { toast.error("Could not delete this application"); return; }
  setLoanApplications((prev) => prev.filter((a) => a.id!== id));
@@ -7060,12 +7063,12 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  </div>
  <div>
  <label style={{ fontSize: 11, color: "#6b7280", display: "block", marginBottom: 4 }}>Loan Tenure</label>
- <select style={loanInputSx} value={loanCalc.tenure}
+ <Select style={loanInputSx} value={loanCalc.tenure}
  onChange={(e) => setLoanCalc((c) => ({ ...c, tenure: parseInt(e.target.value) }))}>
  {[1,2,3,4,5,6,7].map((y) => (
  <option key={y} value={y}>{y} year{y > 1? "s" : ""}</option>
  ))}
- </select>
+ </Select>
  </div>
  <div>
  <label style={{ fontSize: 11, color: "#6b7280", display: "block", marginBottom: 4 }}>Buyer Monthly Income (RM) <span style={{ color: "#374151" }}>optional</span></label>
@@ -7154,12 +7157,12 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  </div>
  <div>
  <label style={{ fontSize: 11, color: "#6b7280", display: "block", marginBottom: 4 }}>Employment Type</label>
- <select style={loanInputSx} value={loanForm.buyer_employment_type}
+ <Select style={loanInputSx} value={loanForm.buyer_employment_type}
  onChange={(e) => setLoanForm((f) => ({ ...f, buyer_employment_type: e.target.value }))}>
  {["Salaried","Self-Employed","Government","Part-Time","Retired"].map((t) => (
  <option key={t} value={t}>{t}</option>
  ))}
- </select>
+ </Select>
  </div>
  <div>
  <label style={{ fontSize: 11, color: "#6b7280", display: "block", marginBottom: 4 }}>Monthly Income (RM)</label>
@@ -7174,7 +7177,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12, marginBottom: 16 }}>
  <div>
  <label style={{ fontSize: 11, color: "#6b7280", display: "block", marginBottom: 4 }}>Car (from Stock)</label>
- <select style={loanInputSx} value={loanForm.stock_unit_id}
+ <Select style={loanInputSx} value={loanForm.stock_unit_id}
  onChange={(e) => {
  const u = loanStockUnits.find((x) => x.id === e.target.value);
  setLoanForm((f) => ({
@@ -7188,7 +7191,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  {loanStockUnits.map((u) => (
  <option key={u.id} value={u.id}>{u.brand} {u.model} {u.year}{u.registration_number? ` · ${u.registration_number}` : ""}</option>
  ))}
- </select>
+ </Select>
  </div>
  <div>
  <label style={{ fontSize: 11, color: "#6b7280", display: "block", marginBottom: 4 }}>Car Model (or type manually)</label>
@@ -7215,7 +7218,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 12 }}>
  <div>
  <label style={{ fontSize: 11, color: "#6b7280", display: "block", marginBottom: 4 }}>Selected Bank</label>
- <select style={loanInputSx} value={loanForm.bank_name}
+ <Select style={loanInputSx} value={loanForm.bank_name}
  onChange={(e) => {
  const b = BANKS.find((x) => x.name === e.target.value);
  recalcLoanForm({ ...loanForm, bank_name: e.target.value, interest_rate: b? String(b.rate) : loanForm.interest_rate });
@@ -7224,7 +7227,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  {BANKS.map((b) => (
  <option key={b.name} value={b.name}>{b.name} ({b.rate}%{b.islamic? " · Islamic" : ""})</option>
  ))}
- </select>
+ </Select>
  </div>
  <div>
  <label style={{ fontSize: 11, color: "#6b7280", display: "block", marginBottom: 4 }}>Loan Amount (RM)</label>
@@ -7240,12 +7243,12 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  </div>
  <div>
  <label style={{ fontSize: 11, color: "#6b7280", display: "block", marginBottom: 4 }}>Tenure (years)</label>
- <select style={loanInputSx} value={loanForm.loan_tenure}
+ <Select style={loanInputSx} value={loanForm.loan_tenure}
  onChange={(e) => recalcLoanForm({ ...loanForm, loan_tenure: e.target.value })}>
  {[1,2,3,4,5,6,7].map((y) => (
  <option key={y} value={y}>{y}</option>
  ))}
- </select>
+ </Select>
  </div>
  <div>
  <label style={{ fontSize: 11, color: "#6b7280", display: "block", marginBottom: 4 }}>Monthly Payment (RM)</label>
@@ -7316,13 +7319,13 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  <td style={{ padding: "10px 10px", color: "#4ade80", fontFamily: "'Bebas Neue',sans-serif", fontSize: 14 }}>{monthlyDisplay? fmtRM(monthlyDisplay) : "—"}</td>
  <td style={{ padding: "10px 10px" }}>
  {isEditing? (
- <select style={{ ...loanInputSx, width: 110, fontSize: 11 }}
+ <Select style={{ ...loanInputSx, width: 110, fontSize: 11 }}
  value={loanEditStatus}
  onChange={(e) => setLoanEditStatus(e.target.value)}>
  {["Submitted","Pending","Approved","Declined"].map((s) => (
  <option key={s} value={s}>{s}</option>
  ))}
- </select>
+ </Select>
  ) : (
  <span style={{ fontSize: 10, fontWeight: 700, padding: "3px 8px", borderRadius: 99, background: sc.bg, border: `1px solid ${sc.border}`, color: sc.color }}>
  {app.status}
@@ -8649,7 +8652,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  }}
  >Car (optional)
  </label>
- <select
+ <Select
  value={addLeadForm.car_listing_id}
  onChange={(e) =>
  setAddLeadForm((p) => ({
@@ -8681,7 +8684,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  </option>
  ));
  })()}
- </select>
+ </Select>
  </div>
  <div>
  <label

@@ -84,8 +84,8 @@ ${ORDER.map((slug) => `- [${FEATURES[slug].kicker}](${SITE}/features/${slug}): $
 - Key modules: real per-unit gross profit, auto customer records on a won deal, post-sale handover board (loan settlement, insurance, Puspakom B5/B7, JPJ pindah milik, road tax, geran, handover), road tax & insurance renewal reminders, and a public dealer storefront on a drevo.my subdomain.
 
 ## For salesmen
-- [Drevo for salesmen](${SITE}/for-salesmen): For Malaysian car salesmen who sell on TikTok and Facebook Live. Salesman Premium (RM35/month, first 7 days free) includes Live presentation: an instalment calculator that shows every car numbered, with price, deposit, loan and the monthly over 9, 7 and 5 years, updating when the deposit changes. Premium also adds a sorted call list with follow-up messages drafted, follow-up reminders and call logging, a loan desk, the post-sale handover checklist, AI captions and chat reply drafts, commission tracking and a Performance view. Salesman Lite (free): a page at drevo.my/s/yourname, up to ${LITE_CAP} cars on the marketplace (each checked before it goes public), buyer enquiries by WhatsApp, in-app chat and booking requests, alerts on new leads, and a simple lead list with stages. The page itself is in Bahasa Melayu first, with an English switch.
-- [Example salesman page](${SITE}/s/premiummotors): Drevo's example Salesman Premium page, showing what a buyer sees when a salesman shares their link.
+- [Drevo for salesmen](${SITE}/for-salesmen): For Malaysian car salesmen who sell on TikTok and Facebook Live. Drevo Drive (RM35/month, first 7 days free) includes Live presentation: an instalment calculator that shows every car numbered, with price, deposit, loan and the monthly over 9, 7 and 5 years, updating when the deposit changes. Drive also adds a sorted call list with follow-up messages drafted, follow-up reminders and call logging, a loan desk, the post-sale handover checklist, AI captions and chat reply drafts, commission tracking and a Performance view. Drevo Spark (free): a page at drevo.my/s/yourname, up to ${LITE_CAP} cars on the marketplace (each checked before it goes public), buyer enquiries by WhatsApp, in-app chat and booking requests, alerts on new leads, and a simple lead list with stages. The page itself is in Bahasa Melayu first, with an English switch.
+- [Example salesman page](${SITE}/s/premiummotors): Drevo's example Drevo Drive page, showing what a buyer sees when a salesman shares their link.
 
 ## Guides & articles
 - [Guides](${SITE}/guides): Practical guides for Malaysian used-car buyers and dealers.
@@ -95,15 +95,14 @@ ${ORDER.map((slug) => `- [${FEATURES[slug].kicker}](${SITE}/features/${slug}): $
 ${ARTICLES.map(([url, desc]) => `- [${url.split("/").pop()}](${SITE}${url}): ${desc}`).join("\n")}
 
 ## Pricing (RM/month, prices in Malaysian Ringgit)
-- Salesman Lite — RM0 (free): up to ${LITE_CAP} listings, 1 seat.
-- Salesman Premium — RM35/month, first 7 days free: up to ${PREMIUM_CAP} listings, 1 seat, plus a TikTok / Facebook Live instalment presenter, a follow-up call list, follow-up reminders and call logging, a loan desk, the post-sale handover checklist, AI captions and chat reply drafts, and commission tracking.
+- Drevo Spark — RM0 (free): up to ${LITE_CAP} listings, 1 seat.
+- Drevo Drive — RM35/month, first 7 days free: up to ${PREMIUM_CAP} listings, 1 seat, plus a TikTok / Facebook Live instalment presenter, a follow-up call list, follow-up reminders and call logging, a loan desk, the post-sale handover checklist, AI captions and chat reply drafts, and commission tracking.
 - Dealer Starter — RM299/month: up to 30 listings, 4 seats. 14-day free trial.
 - Dealer Growth — RM599/month: up to 80 listings, 8 seats.
 - Dealer Pro — RM1,199/month: up to 150 listings, 15 seats.
 - Dealer Group — RM2,999/month: unlimited listings and seats (multi-branch).
 
 ## About
-- Drevo was called XDrive (xdrive.my) until November 2026; every xdrive.my address now redirects to the same page on drevo.my. Drevo is not related to BMW or its xDrive all-wheel-drive system.
 - Drevo is based in Malaysia and built for the Malaysian used-car market.
 - The marketplace lives at ${SITE}; each dealer also gets a storefront at <dealer>.drevo.my.
 - ShiftOS is the dealer/salesman software product; Drevo is the consumer marketplace brand.

@@ -62,9 +62,7 @@ const SOFTWARE_LD = {
     url: "https://drevo.my",
     logo: "https://drevo.my/drevo-mark-512.png",
     sameAs: [
-      "https://facebook.com/xdrive.my",
-      "https://instagram.com/xdrive.my",
-      "https://tiktok.com/@xdrive.my",
+      "https://instagram.com/drevo.my",
     ],
   },
 };

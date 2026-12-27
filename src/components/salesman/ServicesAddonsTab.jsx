@@ -6,6 +6,8 @@ import { supabase } from "../../supabaseClient";
 import { SERVICE_CATEGORY_OPTIONS } from "../../utils/serviceCategories";
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { useTranslation } from 'react-i18next';
+import Select from '../popups/Select';
+import { askConfirm } from '../popups/dialog';
 
 // Personal product catalogue for standalone salesmen (Lite/Premium). Writes to
 // the same `dealer_products` table the full dealer dashboard uses — a Lite
@@ -138,7 +140,7 @@ export default function ServicesAddonsTab({ dealerId }) {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Delete this product?")) return;
+    if (!await askConfirm("Delete this product?", { confirmLabel: "Delete", danger: true })) return;
     await supabase.from("dealer_products").delete().eq("id", id);
     setProducts((p) => p.filter((x) => x.id !== id));
     toast.success(t("addons.deleted"));
@@ -308,11 +310,11 @@ function ProductPanel({ form, setForm, editTarget, saving, onSave, onClose }) {
           </div>
           <div>
             <label style={label}>{t("addons.category")}</label>
-            <select value={form.category} onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))} style={inp}>
+            <Select value={form.category} onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))} style={inp}>
               {CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>{c.label}</option>
               ))}
-            </select>
+            </Select>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             <div>

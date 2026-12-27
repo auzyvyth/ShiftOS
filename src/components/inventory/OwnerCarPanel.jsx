@@ -12,6 +12,8 @@ import AppraisalChecklist, { summarizeAppraisal } from '../AppraisalChecklist';
 import { CarCostsCard, AddCostSheet } from './CarCostsCard';
 import { useCarCosts, LEDGER_OFF_REASON } from '../../hooks/useCarCosts';
 import { pnlInputs } from '../../utils/carCosts';
+import DateField from '../popups/DateField';
+import Select from '../popups/Select';
 
 const rm = (n) => 'RM ' + Math.round(Number(n) || 0).toLocaleString();
 const fmtD = (d) => { try { return new Date(d).toLocaleDateString('en-MY', { day: '2-digit', month: 'short', year: 'numeric' }); } catch { return '—'; } };
@@ -301,13 +303,13 @@ export default function OwnerCarPanel({ listing, userId, salesmenById = {}, tool
       <Section icon={UserCheck} title="Status & Attribution">
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           {onStatusChange ? (
-            <select value={status} onChange={(e) => { const val = e.target.value; if (val === 'sold') { onMarkSold && onMarkSold(); } else { onStatusChange(val); } }} disabled={statusUpdating}
+            <Select value={status} onChange={(e) => { const val = e.target.value; if (val === 'sold') { onMarkSold && onMarkSold(); } else { onStatusChange(val); } }} disabled={statusUpdating}
               style={{ ...plPill(statusCfg.c), fontSize: 12, fontWeight: 700, cursor: statusUpdating ? 'wait' : 'pointer', appearance: 'none', backgroundImage: 'none' }}>
               <option value="available">Available</option>
               <option value="reserved">Reserved</option>
               <option value="sold">Sold — record sale…</option>
               <option value="unpublished">Unpublished</option>
-            </select>
+            </Select>
           ) : (
             <span style={{ ...plPill(statusCfg.c), fontSize: 12, fontWeight: 700, cursor: 'default' }}>{statusCfg.l}</span>
           )}
@@ -365,17 +367,17 @@ export default function OwnerCarPanel({ listing, userId, salesmenById = {}, tool
         }>
           <div style={{ marginBottom: 12 }}>
             <label style={{ fontSize: 11, color: '#6b7280', fontWeight: 600, display: 'block', marginBottom: 4 }}>PUSPAKOM B5 (chassis &amp; body)</label>
-            <input type="date" value={compForm.puspakom_b5_date} onChange={(e) => setCompForm((p) => ({ ...p, puspakom_b5_date: e.target.value }))} style={inp} />
+            <DateField type="date" value={compForm.puspakom_b5_date} onChange={(e) => setCompForm((p) => ({ ...p, puspakom_b5_date: e.target.value }))} style={inp} />
           </div>
           <div style={{ marginBottom: 12 }}>
             <label style={{ fontSize: 11, color: '#6b7280', fontWeight: 600, display: 'block', marginBottom: 4 }}>PUSPAKOM B7 (roadworthiness)</label>
-            <input type="date" value={compForm.puspakom_b7_date} onChange={(e) => setCompForm((p) => ({ ...p, puspakom_b7_date: e.target.value }))} style={inp} />
+            <DateField type="date" value={compForm.puspakom_b7_date} onChange={(e) => setCompForm((p) => ({ ...p, puspakom_b7_date: e.target.value }))} style={inp} />
           </div>
           <div>
             <label style={{ fontSize: 11, color: '#6b7280', fontWeight: 600, display: 'block', marginBottom: 4 }}>Encumbrance</label>
-            <select value={compForm.encumbrance_status} onChange={(e) => setCompForm((p) => ({ ...p, encumbrance_status: e.target.value }))} style={inp}>
+            <Select value={compForm.encumbrance_status} onChange={(e) => setCompForm((p) => ({ ...p, encumbrance_status: e.target.value }))} style={inp}>
               {ENC_OPTS.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}
-            </select>
+            </Select>
           </div>
         </ToolModal>
       )}

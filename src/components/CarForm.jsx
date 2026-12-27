@@ -86,6 +86,8 @@ import { scrollToField, friendlySaveError } from "../utils/formFocus";
 import { askSocialConsent } from "./social/askSocialConsent";
 import { isChassisDupError, chassisDupMessage } from "../utils/chassisDup";
 import { useTranslation } from 'react-i18next';
+import DateField from './popups/DateField';
+import { showNotice } from './popups/dialog';
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 const initialListing = {
@@ -1868,7 +1870,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
     if (isTouchDevice) return;
     const t = setTimeout(() => {
       const el = formRef.current?.querySelector(
-        'input:not([type="file"]):not([type="hidden"]):not([disabled]), select:not([disabled])',
+        'input:not([type="file"]):not([type="hidden"]):not([disabled]):not([data-proxy]), [data-select]:not([disabled]), [data-datefield]:not([disabled])',
       );
       el?.focus({ preventScroll: true });
     }, 60);
@@ -1907,7 +1909,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
     if (!container) return;
     const focusable = [
       ...container.querySelectorAll(
-        'input:not([type="file"]):not([type="hidden"]):not([disabled]), select:not([disabled])',
+        'input:not([type="file"]):not([type="hidden"]):not([disabled]):not([data-proxy]), [data-select]:not([disabled]), [data-datefield]:not([disabled])',
       ),
     ].filter((el) => el.offsetParent !== null);
 
@@ -2294,7 +2296,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       } else {
         // Create mode — insert new record
         if (!dealerId) {
-          alert(t("carForm.profileNotLoadedYetPlease"));
+          showNotice(t("carForm.profileNotLoadedYetPlease"));
           setUploading(false);
           return;
         }
@@ -2621,7 +2623,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
   const renderCarMoreFields = () => (
           <>
              <Field label={t("carForm.registrationDate")}>
-              <input
+              <DateField
                 type="date"
                 name="registrationDate"
                 value={form.registrationDate}
@@ -2642,7 +2644,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
               />
             </Field>
             <Field label={t("carForm.roadTaxExpiry")}>
-              <input
+              <DateField
                 type="date"
                 name="road_tax_expiry"
                 value={form.road_tax_expiry}
@@ -2720,7 +2722,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
                 label={t("carForm.localRegDate")}
                 hint={t("carForm.whenFirstRegisteredInMy")}
               >
-                <input
+                <DateField
                   type="date"
                   name="localRegDate"
                   value={form.localRegDate}

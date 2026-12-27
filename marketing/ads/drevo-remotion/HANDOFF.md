@@ -57,7 +57,6 @@ the approval steps), `README.md` (how to rebuild and render). Repo-wide rules: `
      version `marketing/ads/drevo-premium/`.
    - premiummotors data: Civic Type R saved as 1,498 cc (should be 1,996, insurance estimate low);
      MINI has no cc. The stats scene (Lexus RX, 131 views / 13 WhatsApp) has no photo.
-   - Run the ads only after the drevo.my switch night (the site still says XDrive until then).
 5. GitHub reports 21 Dependabot alerts on `main` (1 critical, 3 high). Not looked at.
 6. `TODO.md` pending items were not worked on this session: follow the session-start protocol.
 
@@ -70,7 +69,7 @@ the approval steps), `README.md` (how to rebuild and render). Repo-wide rules: `
   tests -> prod only on "push to prod", via temp branch + PR + squash. Prod releases and DB
   migrations after midnight MYT and only when nobody is live (`seller_live_state`). Vercel builds
   only `main` and `staging`. Repo stays public while on Vercel Hobby.
-- **Brand**: write "Drevo", never "XDrive"; no domain hardcoded (`src/config/site.js`).
+- **Brand**: write "Drevo", never the old name; no domain hardcoded (`src/config/site.js`).
 - **Design**: marketplace public = DESIGN.md; dashboards = DASHBOARD_DESIGN.md; Salesman Premium is
   `premiumDark`; mobile first (375 px); overlays portal + scroll lock + `useModalHistory`; no
   coloured side bars; one accent per card. Ads = `STYLE.md` (60/30/10, chapter cards).

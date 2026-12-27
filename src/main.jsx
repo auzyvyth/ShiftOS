@@ -1,3 +1,5 @@
+// First: renames old storage keys before anything reads them.
+import './utils/renameOldStorage';
 import './instrument';
 import React, { Suspense } from 'react';
 import ReactDOM from 'react-dom/client';

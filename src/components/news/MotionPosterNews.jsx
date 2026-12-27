@@ -24,29 +24,29 @@ const STILL = '/news/moving-poster.jpg';
 
 const COPY = {
   en: {
-    eyebrow: 'New in Premium', title: 'Did you know?',
+    eyebrow: 'New in Drive', title: 'Did you know?',
     body: 'You can now get a video of the loan calculations for your car, ready to post or send to a buyer.',
     premiumTitle: 'Meet Moving poster',
     premiumBody: 'Did you know? You can now get a video of your loan calculations, ready to post or send to a buyer.',
-    show: 'Show me', trial: 'Try Premium free for 7 days',
-    trialNote: 'No card needed. After 7 days you go back to Lite unless you pay.',
-    ended: 'Your free trial has ended.', get: `Get Premium · RM${PREMIUM_PRICE}/month`, later: 'Maybe later',
+    show: 'Show me', trial: 'Try Drive free for 7 days',
+    trialNote: 'No card needed. After 7 days you go back to Spark unless you pay.',
+    ended: 'Your free trial has ended.', get: `Get Drive · RM${PREMIUM_PRICE}/month`, later: 'Maybe later',
     payTitle: `Pay RM${PREMIUM_PRICE}`, payBody: 'Scan with your bank or e-wallet app.', paid: 'I’ve paid',
     lastTitle: 'One last step',
-    lastBody: 'Send us a WhatsApp and attach your receipt. We switch you to Premium once we’ve checked the payment.',
+    lastBody: 'Send us a WhatsApp and attach your receipt. We switch you to Drive once we’ve checked the payment.',
     wa: 'WhatsApp: I’ve paid', back: 'Back to QR', close: 'Close',
   },
   ms: {
-    eyebrow: 'Baru dalam Premium', title: 'Tahukah anda?',
+    eyebrow: 'Baru dalam Drive', title: 'Tahukah anda?',
     body: 'Kini anda boleh dapatkan video kiraan loan kereta anda, sedia untuk dipost atau dihantar kepada pembeli.',
     premiumTitle: 'Kenali Poster bergerak',
     premiumBody: 'Tahukah anda? Kini anda boleh dapatkan video kiraan loan, sedia untuk dipost atau dihantar kepada pembeli.',
-    show: 'Tunjukkan saya', trial: 'Cuba Premium percuma 7 hari',
-    trialNote: 'Tiada kad diperlukan. Selepas 7 hari anda kembali ke Lite jika tidak membayar.',
-    ended: 'Percubaan percuma anda telah tamat.', get: `Dapatkan Premium · RM${PREMIUM_PRICE}/bulan`, later: 'Nanti dulu',
+    show: 'Tunjukkan saya', trial: 'Cuba Drive percuma 7 hari',
+    trialNote: 'Tiada kad diperlukan. Selepas 7 hari anda kembali ke Spark jika tidak membayar.',
+    ended: 'Percubaan percuma anda telah tamat.', get: `Dapatkan Drive · RM${PREMIUM_PRICE}/bulan`, later: 'Nanti dulu',
     payTitle: `Bayar RM${PREMIUM_PRICE}`, payBody: 'Scan dengan app bank atau e-wallet anda.', paid: 'Saya dah bayar',
     lastTitle: 'Satu langkah lagi',
-    lastBody: 'Hantar WhatsApp kepada kami bersama resit. Kami aktifkan Premium selepas semak bayaran.',
+    lastBody: 'Hantar WhatsApp kepada kami bersama resit. Kami aktifkan Drive selepas semak bayaran.',
     wa: 'WhatsApp: Saya dah bayar', back: 'Kembali ke QR', close: 'Tutup',
   },
 };
@@ -122,7 +122,7 @@ export default function MotionPosterNews({ userId, profile, isPremium, blocked, 
 
   if (!open) return null;
   const ref = profile?.slug || profile?.full_name || profile?.email || '';
-  const waText = `Hi, I've paid RM${PREMIUM_PRICE} for Drevo Premium. My page: ${ref}`;
+  const waText = `Hi, I've paid RM${PREMIUM_PRICE} for Drevo Drive. My page: ${ref}`;
   const btn = { display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', width: '100%', minHeight: 48, borderRadius: 12, border: 'none', fontFamily: 'inherit', fontSize: 15, fontWeight: 700, cursor: 'pointer', color: '#fff', textDecoration: 'none' };
   const ghost = { ...btn, marginTop: 4, minHeight: 44, background: 'transparent', color: 'rgba(var(--sp-text-rgb,244,245,247),.6)', fontWeight: 600, fontSize: 14 };
   const text = { margin: '0 0 14px', fontSize: 14.5, lineHeight: 1.5, color: 'rgba(var(--sp-text-rgb,244,245,247),.8)' };

@@ -62,7 +62,7 @@ const AddCarForm       = React.lazy(() => import("../components/AddCarForm"));
 import VerifyBadgePrompt from "../components/kyc/VerifyBadgePrompt";
 const CRMPanel         = React.lazy(() => import("./CRMPanel"));
 const StoriesTab       = React.lazy(() => import("../components/stories/StoriesTab"));
-const HeroSlidesPage   = React.lazy(() => import("./xdrive/HeroSlidesPage"));
+const HeroSlidesPage   = React.lazy(() => import("./marketplace/HeroSlidesPage"));
 const LayoutEditor     = React.lazy(() => import("./dashboard/storefront/LayoutEditor"));
 // Storefront > Delivery photos: only once migration 20261121b is applied (DB_PHASE_C).
 const DeliveryPhotos   = React.lazy(() => import("./dashboard/storefront/DeliveryPhotos"));
@@ -148,6 +148,9 @@ import {
 import ProfileLoadError from "../components/ProfileLoadError";
 import TeamBrokersSwitch from "../components/brokers/DealerBrokers";
 import { DELIVERIES_OPEN } from "../utils/storefrontLayout";
+import DateField from '../components/popups/DateField';
+import Select from '../components/popups/Select';
+import { askConfirm } from '../components/popups/dialog';
 
 // Cache namespace for the dealer dashboard (keys look like `dash_listings_<uid>`).
 // Deliberately keyed on the AUTH uid, not the dealer id: a manager and their
@@ -650,8 +653,8 @@ export default function DashboardPage() {
   // The Add car pop-up: closing asks first (a half-filled car is lost otherwise; AddCarForm keeps a
   // draft on the device, the second step does not), Back asks the same (useModalHistory isDirty),
   // and the page under it does not scroll.
-  const closeAddFlow = useCallback(() => {
-    if (!window.confirm('Close this form? Anything not saved yet will be lost.')) return;
+  const closeAddFlow = useCallback(async () => {
+    if (!await askConfirm('Close this form? Anything not saved yet will be lost.', { confirmLabel: "Close form", danger: true })) return;
     setAddMode(null); setMarketplaceDraftListing(null);
   }, []);
   useModalHistory(!!addMode, () => { setAddMode(null); setMarketplaceDraftListing(null); }, { isDirty: () => true });
@@ -2017,26 +2020,26 @@ export default function DashboardPage() {
                         </div>
                         <div>
                           <label style={{ display: 'block', fontSize: 10, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>Condition</label>
-                          <select value={filterCondition} onChange={e => setFilterCondition(e.target.value)} style={{ width: '100%', padding: '7px 10px', fontSize: 12, border: '1px solid #e5e7eb', borderRadius: 7, outline: 'none', background: '#fff', boxSizing: 'border-box', fontFamily: "system-ui,sans-serif" }}>
+                          <Select value={filterCondition} onChange={e => setFilterCondition(e.target.value)} style={{ width: '100%', padding: '7px 10px', fontSize: 12, border: '1px solid #e5e7eb', borderRadius: 7, outline: 'none', background: '#fff', boxSizing: 'border-box', fontFamily: "system-ui,sans-serif" }}>
                             <option value="">All</option>
                             <option value="new">New</option>
                             <option value="used">Used</option>
-                          </select>
+                          </Select>
                         </div>
                         <div>
                           <label style={{ display: 'block', fontSize: 10, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>Transmission</label>
-                          <select value={filterTransmission} onChange={e => setFilterTransmission(e.target.value)} style={{ width: '100%', padding: '7px 10px', fontSize: 12, border: '1px solid #e5e7eb', borderRadius: 7, outline: 'none', background: '#fff', boxSizing: 'border-box', fontFamily: "system-ui,sans-serif" }}>
+                          <Select value={filterTransmission} onChange={e => setFilterTransmission(e.target.value)} style={{ width: '100%', padding: '7px 10px', fontSize: 12, border: '1px solid #e5e7eb', borderRadius: 7, outline: 'none', background: '#fff', boxSizing: 'border-box', fontFamily: "system-ui,sans-serif" }}>
                             <option value="">All</option>
                             <option value="Auto">Auto</option>
                             <option value="Manual">Manual</option>
-                          </select>
+                          </Select>
                         </div>
                         <div>
                           <label style={{ display: 'block', fontSize: 10, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 4 }}>State</label>
-                          <select value={filterState} onChange={e => setFilterState(e.target.value)} style={{ width: '100%', padding: '7px 10px', fontSize: 12, border: '1px solid #e5e7eb', borderRadius: 7, outline: 'none', background: '#fff', boxSizing: 'border-box', fontFamily: "system-ui,sans-serif" }}>
+                          <Select value={filterState} onChange={e => setFilterState(e.target.value)} style={{ width: '100%', padding: '7px 10px', fontSize: 12, border: '1px solid #e5e7eb', borderRadius: 7, outline: 'none', background: '#fff', boxSizing: 'border-box', fontFamily: "system-ui,sans-serif" }}>
                             <option value="">All States</option>
                             {['Johor','Kedah','Kelantan','Kuala Lumpur','Labuan','Melaka','Negeri Sembilan','Pahang','Perak','Perlis','Pulau Pinang','Putrajaya','Sabah','Sarawak','Selangor','Terengganu'].map(s => <option key={s} value={s}>{s}</option>)}
-                          </select>
+                          </Select>
                         </div>
                       </div>
                       {activeFilterCount > 0 && (
@@ -2891,15 +2894,15 @@ export default function DashboardPage() {
                 </div>
                 <div>
                   <label className="block text-xs text-gray-500 uppercase tracking-widest mb-1">Purchase Date</label>
-                  <input type="date" value={pendingStockForm.purchase_date} onChange={e => setPendingStockForm(p => ({ ...p, purchase_date: e.target.value }))} className={iCls} />
+                  <DateField type="date" value={pendingStockForm.purchase_date} onChange={e => setPendingStockForm(p => ({ ...p, purchase_date: e.target.value }))} className={iCls} />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs text-gray-500 uppercase tracking-widest mb-1">Source</label>
-                  <select value={pendingStockForm.purchase_source} onChange={e => setPendingStockForm(p => ({ ...p, purchase_source: e.target.value }))} className={iCls} style={{ background: '#fff' }}>
+                  <Select value={pendingStockForm.purchase_source} onChange={e => setPendingStockForm(p => ({ ...p, purchase_source: e.target.value }))} className={iCls} style={{ background: '#fff' }}>
                     {['Auction','Direct Buy','Trade-in','Other'].map(s => <option key={s} value={s} style={{ background: '#fff' }}>{s}</option>)}
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label className="block text-xs text-gray-500 uppercase tracking-widest mb-1">Recon Cost (RM)</label>

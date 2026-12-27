@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useNewCarInfo } from "./NewCarListingInfo";
 import { rm } from "../../utils/newCars";
 import { useTranslation } from 'react-i18next';
+import Select from '../popups/Select';
 
 // "Which variant did they buy?" inside the mark-won confirm (owner,
 // 2026-10-17). A new-car card covers every variant of a model (20261017c), so
@@ -26,12 +27,12 @@ export default function WonVariantPick({ listingId, value, onChange }) {
   return (
     <label style={{ display: "flex", flexDirection: "column", gap: 6, margin: "0 0 16px", fontSize: 12, fontWeight: 600, color: "var(--sp-sec,#9ca3af)" }}>
       {t("wonVariant.question", { model: info.model })}
-      <select value={value || first || ""} onChange={(e) => onChange(e.target.value)}
+      <Select value={value || first || ""} onChange={(e) => onChange(e.target.value)}
         style={{ padding: "10px 12px", borderRadius: 8, background: "#0b1220", border: "1px solid rgba(255,255,255,0.12)", color: "var(--sp-text,#f1f5f9)", fontSize: 14, fontFamily: "inherit" }}>
         {variants.map((v) => (
           <option key={v.model_id} value={v.model_id}>{v.variant} · {rm(v.price)}</option>
         ))}
-      </select>
+      </Select>
     </label>
   );
 }

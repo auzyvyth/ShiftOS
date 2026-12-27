@@ -38,7 +38,7 @@ mistakes, so the next one starts from them instead of repeating them.
 ## Ad 2: Renewals (2026-11-03/04). What went right, and what nearly went wrong
 1. **Dig into the feature before scripting it.** Reading the code and the live data turned up three
    bugs the ad would have promised: the renewal alert never showed in the seller's own list, it only
-   fired on exactly day 30 / day 7, and the drafted message signed off "XDrive". They were fixed (on
+   fired on exactly day 30 / day 7, and the drafted message signed off with the old name. They were fixed (on
    staging) before any frame was made. An ad must not sell a feature that does not work.
 2. **Check the law before a money angle.** "SAs earn from renewals" would have told unregistered SAs to
    act as insurance agents (Financial Services Act 2013). The money angle became "a reason to reach out

@@ -37,7 +37,7 @@ which case say so rather than picking a path yourself.
 - **MOBILE-2 is DECIDED (2026-09-14): Capacitor.** `capacitor.config.json`,
   `android/`, `ios/` are scaffolded — see `TODO.md` MOBILE-2 for what's real
   vs. still provisional (`appId` is a placeholder pending an owner call on
-  whether the store listing is branded ShiftOS or XDrive). **Current
+  whether the store listing is branded ShiftOS or Drevo). **Current
   state (re-audited 2026-10-09): NOT just signups left — real build work remains.**
   Done: MOBILE-4 CORS, MOBILE-6 absolute /api URLs, MOBILE-7 account deletion, and a
   privacy page already exists at `/privacy` (src/pages/PrivacyPage.jsx). Still to BUILD:
@@ -62,18 +62,19 @@ buyers. Neither Drevo nor the seller holds it as stock. It is never a "car for s
   `get_account_activity().listings/available` still include model cards, so the advisor hubs print no car
   count for new-car brand advisors, and the console's per-account usage counts listings, not stock.
 
-## Brand is DREVO now (owner, 2026-10-16) — write "Drevo", never "XDrive"
-XDrive is being retired (it collides with BMW's xDrive); `drevo.my` is bought.
-Full plan and status: `TODO.md` BRAND-1.
-- **Every NEW article, feature, page, copy string, email or notification says
-  "Drevo", not "XDrive".** Do not add a new "XDrive" anywhere. Existing XDrive
-  text is renamed in one go on switch day, not piecemeal.
+## Brand is DREVO now (owner, 2026-10-16) — the old name is gone
+The marketplace's old name clashed with BMW's xDrive; `drevo.my` replaced it. Rename plan: `TODO.md` BRAND-1.
+- **Every article, feature, page, copy string, email, notification and document says
+  "Drevo".** The owner asked on 2026-12-27 for the old name to be cleared from the whole repo:
+  never write it again (BMW's "xDrive" drivetrain is a different thing and stays). What still
+  spells it is the old domain in the trusted-host and redirect lists, the reserved subdomain,
+  the storage-key migration (`src/utils/renameOldStorage.js`) and the guard that rejects it.
 - **Never hardcode a domain in new code.** Use `SITE_URL` / `ROOT_DOMAIN` /
   `isOwnHost` from `src/config/site.js`, or a relative link (`/showroom`). That
   file is the one place the domain lives. The switch shipped 2026-11-05 (#578):
-  `ROOT_DOMAIN` is `drevo.my`, xdrive.my stays in `OWN_DOMAINS` and every xdrive.my
-  host 301s to the same path on drevo.my (`vercel.json` `redirects`). Never remove
-  those redirects while xdrive.my is renewed.
+  `ROOT_DOMAIN` is `drevo.my`, the old domain stays in `OWN_DOMAINS` and every host on it
+  301s to the same path on drevo.my (`vercel.json` `redirects`). Never remove
+  those redirects while the old domain is renewed (see `TODO.md` DOMAIN-DROP).
 - **The seller/dealer software is "DrevoOS" (owner, 2026-11-20).** App copy, dashboards, the /shiftos page,
   i18n, the PWA name and push titles were renamed. NOT yet renamed (owner call pending): legal docs (the
   operator name in Terms/Privacy/DPA), articles, `api/og.js` legal lines, `public/llms.txt`, edge-function emails,
@@ -86,7 +87,7 @@ Full plan and status: `TODO.md` BRAND-1.
   The ICONS are still the Split D until the owner supplies one: `drevo-mark.svg` /
   `drevo-mark-512.png` (favicon, schema logo),
   `drevo-icon-192/512/180.png` (app icon, full red, glyph inside the maskable safe zone),
-  `drevo-badge-96.png` (white-only notification badge). Old filenames (`xdrivelogo.png`,
+  `drevo-badge-96.png` (white-only notification badge). Old filenames (
   `logo-shiftos*.png`, `pwa-*.png`, `shiftos-notif-*.png`) hold the same art for outside links;
   code points at the drevo-* names. Swapping the logo = replace these files, nothing else.
   `drevo-logo.svg` (2026-11-16) is the same wordmark traced to a vector from the PNG (same 688x120 box,
@@ -259,7 +260,7 @@ Project ID: lemdkdizdlcirhbzqlos
   the bar in "Sold this month". Listings card = photo (state as a pill on it), name + status
   menu, price + margin (only when computable), specs, one traffic line, ONE "improve" line
   (`listingScore`'s first fix), Caption + Edit + ···; sharing is the round Share button top-right on the photo (live cars, `handleListingShare`: share sheet, copies on desktop, link carries `?ref=<slug>&src=share`), so ··· has no Copy link. No page-link bar
-  (Dashboard has it) and no "Live on XDrive" strip (the Available pill says it). Settings: each section's name is said once (rail/breadcrumb +
+  (Dashboard has it) and no "Live on Drevo" strip (the Available pill says it). Settings: each section's name is said once (rail/breadcrumb +
   header); the shared cards inside take `theme="premium"` and then drop their own heading
   (VerifyIdentity, AvailabilityEditor, PushToggle, ChangePasswordCard, ReferralCard, MyNewModels);
   photo + cover are one card; no read-only username box (the Google preview shows the link).
@@ -346,8 +347,8 @@ Project ID: lemdkdizdlcirhbzqlos
   per 24h, one post per car per network per 24h. The paid Pro tier (IDEA-34) is SELLER-SOCIAL step 3: migration `20261228b_pro_plan.sql`, for recon and used sellers.
   Full plan: `docs/DREVO_ACTION_PLAN.md`.
   **Sellers' OWN accounts (SELLER-SOCIAL, 2026-12-22, step 1 of 3):** edge function `zernio-seller` + Premium Settings > Social media
-  + Listings ··· > Post to my socials (`docs/FEATURES.md` row). One Zernio profile per seller (externalId = user id), pilot list
-  `ZERNIO_SELLER_PILOT_IDS` until Pro. Because sellers' Pages share Drevo's Zernio workspace, Drevo's own functions MUST read
+  + Listings ··· > Post to my socials (`docs/FEATURES.md` row). One Zernio profile per seller (externalId = user id). Paid only:
+  Pro paid up or superadmin, no test list (since 2026-12-27). Because sellers' Pages share Drevo's Zernio workspace, Drevo's own functions MUST read
   accounts through `ownerAccounts()` (`supabase/functions/_shared/zernio.ts`), never a bare `GET /accounts`.
 - **Listings tools (owner 2026-11-10):** each row shows views + enquiry taps, last 30 days
   (`InterestCell`, `get_dealer_car_analytics(p_days 30)`, kept on the device, placeholder until loaded).
@@ -449,9 +450,9 @@ artifact. Never hand-edit the page or commit its HTML: it would be a second copy
 still says "21 pages") — do not update it; it is pending removal.
 
 ## Key files
-- src/pages/MarketplacePage.jsx — THE public XDrive marketplace (`/` on xdrive.my).
+- src/pages/MarketplacePage.jsx — THE public Drevo marketplace (`/` on the old domain).
   App.jsx RootRoute picks it synchronously by hostname.
-- src/pages/HomePage.jsx — the DEALER SUBDOMAIN storefront (`/` on <sub>.xdrive.my).
+- src/pages/HomePage.jsx — the DEALER SUBDOMAIN storefront (`/` on <sub>.old-domain).
   It is not the marketplace; it uses Header/Footer, not MarketplaceHeader/Footer.
   Since STOREFRONT-2 stage 1 (2026-11-20) it only loads the data; every section is its own
   file in `src/components/storefront/sections/`, shown in `STOREFRONT_SECTIONS` order (index.jsx),
@@ -886,7 +887,7 @@ Each entry: { icon: LucideComponent, color: hex, twColor: tailwind-class, label:
   else. Articles are Malay by default; an English one sets `lang: 'en'` in its
   ARTICLE so the crawler page is served `lang="en"` with English links
   (`buildArticleHtml`, api/og.js). The generator gets `SITE_URL` from
-  `src/config/site.js`, so build URLs from it, not a typed domain. Article copy is buyer-facing: never promise something about XDrive
+  `src/config/site.js`, so build URLs from it, not a typed domain. Article copy is buyer-facing: never promise something about Drevo
   listings the platform does not check (three CTAs claimed every car was
   Puspakom-inspected / fully documented; nothing verifies that).
 - **The public grids survive a database outage (2026-10-02).** The free DB
@@ -961,10 +962,10 @@ DEFINER function that checks the caller's right to it (chat: `chat_thread_cards`
 Never use session.user.id / user.id in queries — always derive via getDealerIdFromProfile(profile):
   - manager or admin role → profile.dealer_id
   - superadmin / dealer / owner role → profile.id
-Subdomain detection: xdrive.my and www.xdrive.my → tenant=null (public marketplace)
-  Only <sub>.xdrive.my triggers dealer profile lookup (useTenant.js)
+Subdomain detection: the old domain and www.old-domain → tenant=null (public marketplace)
+  Only <sub>.old-domain triggers dealer profile lookup (useTenant.js)
 **A failed storefront lookup is NOT "this dealer doesn't exist" (2026-10-02).**
-vyth.xdrive.my said it did not exist while the dealer row was live: a stale saved
+vyth.old-domain said it did not exist while the dealer row was live: a stale saved
 login held the auth lock, every `supabase` request waits on that lock, so the
 lookup never left the browser, and a 6s timer settled `null`. Now `useTenant`
 looks up via `publicClient` (`src/supabaseClient.js` — anon, no session, no lock),
@@ -1297,7 +1298,7 @@ Plain version: push notifications were about 60% built months ago, live on Supab
 never committed to this repo, and dead because of a few missing pieces. Anyone picking up
 "add push notifications" must read this first or they will build a duplicate.
 - Sender: `send-push` edge function. Reads `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` edge
-  secrets, subject hardcoded `mailto:support@xdrive.my`. Deletes subscriptions on a 410
+  secrets, subject hardcoded `mailto:support@old-domain`. Deletes subscriptions on a 410
   response (that is the correct way to clear dead ones).
 - Storage: `push_subscriptions` (user_id, endpoint, subscription jsonb, created_at).
 - Producers: DB triggers `trg_push_on_enquiry` (on `whatsapp_enquiries`) and
@@ -1466,7 +1467,7 @@ across all sections, one state each).
   (Billing multiplied plan price by every dealer, counting trial + expired as
   revenue). There is no `stats.mrr` any more — revenue is computed once, in
   `BillingTab`. Do not add a second copy to a dashboard "for convenience".
-- The rail used to be three consoles — "ShiftOS Ops" and "XDrive Ops" split by
+- The rail used to be three consoles — "ShiftOS Ops" and "Drevo Ops" split by
   PRODUCT, "Security" split by FUNCTION — so the top level answered no single
   question (P1). Symptom: marketplace settings sat in one console, marketplace
   analytics in another. Keep the taxonomy single: a new destination goes in the
@@ -1621,14 +1622,14 @@ Buyers message sellers inside ShiftOS (not WhatsApp). Built 2026-08-23.
   return beats the account's home for sellers too (`preferReturn`,
   `src/utils/postAuthRoute.js`): a seller testing chat landed on their dashboard.
   **The in-page button and One Tap run ONLY on origins in `ID_TOKEN_ORIGINS`
-  (`src/lib/googleIdentity.js`, default `https://xdrive.my`), which must equal the
+  (`src/lib/googleIdentity.js`, default `https://old-domain`), which must equal the
   Google Cloud "Authorized JavaScript origins" list.** Any other origin (www, the
   staging preview, a subdomain) gets Google's dead-end "Error 400: origin_mismatch"
   page, so it uses the redirect sign-in instead (2026-10-16, a real buyer was blocked).
   `toggleSave` parks the id in the device list so a redirect still saves it. WhatsApp and Call stay
   open. A guest's EXISTING thread keeps working. Dealer subdomains keep guest chat
-  and device-only saves: sign-in lives on xdrive.my and that session cannot reach
-  `<sub>.xdrive.my` (separate storage per origin) - do not gate there without
+  and device-only saves: sign-in lives on the old domain and that session cannot reach
+  `<sub>.old-domain` (separate storage per origin) - do not gate there without
   solving that first.
 - Guest buyers (subdomains + legacy threads) use Supabase anonymous sign-in (needs the project toggle, ACT-13).
   `handle_new_user()` forces `role='buyer'` for anonymous users — without that
@@ -1985,7 +1986,7 @@ max 12 a year; never cash (Act 500 anti-pyramid: reward only from real sales).
   forward and sets `payment_status` NULL — 'received' never expired, so a paid
   seller used to stay Premium forever. Never flip `payment_status='received'` for
   a salesman again.
-- Invite link = `xdrive.my/plans?invite=<slug>` (`src/utils/invite.js`), NOT
+- Invite link = `old-domain/plans?invite=<slug>` (`src/utils/invite.js`), NOT
   `?ref=` (that is buyer attribution). Captured in `main.jsx` before routing
   (`/signup` redirects drop the query). `profiles.referred_by` is writable only via
   `claim_referral(code)` (`trg_guard_profile_referral`); the panels call it on load.
@@ -2224,7 +2225,7 @@ and the won-trigger marks it sold on the first deal.
   model), `get_new_car_listing_info(listing)` (car page panel
   `src/components/newcar/NewCarListingInfo.jsx`: specs, price basis, the advisor's other
   cards). The panel says "sales advisor" (their own claim); only `is_verified` may read
-  "Verified by XDrive". Nothing checks brand employment, so never "authorised"/"official agent".
+  "Verified by Drevo". Nothing checks brand employment, so never "authorised"/"official agent".
   No phone numbers: buttons go through `sellerWaUrl` (CDP-3).
 - `/new-cars/:brand/:model` is "the salesman is the product": price once, then the
   advisors. The mini page does NOT link to it (it lists that advisor's competitors).
@@ -2379,7 +2380,7 @@ the SPA Helmet AND `api/og.js` (the crawler page is what WhatsApp actually reads
 home, showroom, hubs, guides, articles, fallbacks; `og-default.jpg` is a copy for old links), `og-dealers.jpg`
 (/shiftos), `og-salesmen-premium.jpg` (/for-salesmen, /plans: Premium mini page + loan check + brand rebate, OG-2 2026-12-21;
 `og-salesmen.jpg` kept for old links), `og-find-me.jpg` (/find-me), `og-deals.jpg` (every /deals page),
-`og-new-cars.jpg` (/new-cars/:brand/:model; brand pages keep a model photo). The old dark "ShiftOS / XDRIVE.MY" card is gone.
+`og-new-cars.jpg` (/new-cars/:brand/:model; brand pages keep a model photo). The old dark two-name card is gone.
 Built by `tools/og/compose.mjs` from REAL components with demo data (`tools/og/harness`, `capture.cjs` -> `shots/`):
 ShowroomCard, the dealer Overview money cards, the Premium dashboard + Live calculator phones. Never redraw a
 screen. A changed picture = a NEW filename (previews are cached per URL for days).
@@ -2394,9 +2395,9 @@ subdomain only. Same build as `api/agent-card.js`; both need `api/_fonts` in `ve
 - **Reply time is MEASURED** (`get_agent_reply_time`, median over chat, unanswered
   bursts count as 24h, hidden under 5 samples). The free-text `profiles.response_time`
   was removed from every settings form and is no longer read. Do not add it back.
-- **"Documents checked by XDrive"** reads `car_listings.docs_verified`, which only a
+- **"Documents checked by Drevo"** reads `car_listings.docs_verified`, which only a
   superadmin can set (`set_listing_docs_verified`; `trg_protect_listing_docs_verified`
-  blocks sellers). Never label a seller-set flag as an XDrive check.
+  blocks sellers). Never label a seller-set flag as an Drevo check.
 - **Recently sold** (`get_agent_recent_sales`) returns car + MONTH only. No price, no buyer.
 - **Terms** show only what the agent set; wording is `DEPOSIT_POLICY_COPY`, shared
   with CarDetailPage. **Report this agent** = `report_seller` (same table, same cap

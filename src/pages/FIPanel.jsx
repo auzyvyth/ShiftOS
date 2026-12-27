@@ -10,6 +10,7 @@ import FinancingCalculator from '../components/FinancingCalculator';
 import { toast } from 'sonner';
 import { liveChannel } from "../lib/liveChannel";
 import ProfileLoadError from "../components/ProfileLoadError";
+import Select from '../components/popups/Select';
 
 const ACCENT = '#a855f7';
 
@@ -159,14 +160,14 @@ function AddHPForm({ leadId, listingId, dealerId, carPrice, onAdd, onClose }) {
     <div style={{ background: 'rgba(168,85,247,0.04)', border: '1px solid rgba(168,85,247,0.15)', borderRadius: 10, padding: 14, marginTop: 8 }}>
       <p style={{ fontSize: 11, fontWeight: 700, color: ACCENT, textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 12 }}>New HP Submission</p>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
-        <select value={bank} onChange={e => setBank(e.target.value)} style={{ ...inp, appearance: 'none' }}>
+        <Select value={bank} onChange={e => setBank(e.target.value)} style={{ ...inp, appearance: 'none' }}>
           <option value="">— Select bank —</option>
           {MY_BANKS.map(b => <option key={b} value={b}>{b}</option>)}
-        </select>
+        </Select>
         <input value={amount} onChange={e => setAmount(e.target.value)} placeholder="Loan amount" type="number" style={inp} />
-        <select value={tenure} onChange={e => setTenure(Number(e.target.value))} style={{ ...inp, appearance: 'none' }}>
+        <Select value={tenure} onChange={e => setTenure(Number(e.target.value))} style={{ ...inp, appearance: 'none' }}>
           {TENURES.map(t => <option key={t} value={t}>{t} months ({(t/12).toFixed(0)}yr)</option>)}
-        </select>
+        </Select>
         <div style={{ position: 'relative' }}>
           <input value={rate} onChange={e => setRate(Number(e.target.value))} placeholder="EIR % p.a." type="number" step="0.1" style={{ ...inp, paddingRight: 32 }} />
           <span style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', fontSize: 11, color: '#4b5563' }}>%</span>
@@ -286,7 +287,7 @@ function DealCard({ deal, catalog, hpRows, onHPAdd, onHPUpdate, onHPDelete, deal
       {addProductOpen && (
         <div style={{ padding: '0 16px 12px' }}>
           <div style={{ display: 'flex', gap: 8 }}>
-            <select
+            <Select
               value={productForm.product_id}
               onChange={e => {
                 const sel = catalog.find(c => c.id === e.target.value);
@@ -296,7 +297,7 @@ function DealCard({ deal, catalog, hpRows, onHPAdd, onHPUpdate, onHPDelete, deal
             >
               <option value="">— Select product —</option>
               {catalog.map(p => <option key={p.id} value={p.id}>{p.name} — {fmtRM(p.selling_price)}</option>)}
-            </select>
+            </Select>
             <input
               value={productForm.sold_price}
               onChange={e => setProductForm(f => ({ ...f, sold_price: e.target.value }))}

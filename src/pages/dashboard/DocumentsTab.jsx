@@ -13,6 +13,8 @@ import { StatusPills, INV_CARD, INV_INPUT, INV_GHOST_BTN } from "../../component
 import { T, iCls, taCls, SERVER_URL } from "./shared";
 import { DEFAULT_EIR, monthlyPayment, RATE_BASIS, rateLabel } from "../../utils/financing";
 import { Car, Trash2, X, Search, AlertTriangle, ChevronDown, FileText, Printer } from "lucide-react";
+import DateField from '../../components/popups/DateField';
+import Select from '../../components/popups/Select';
 
 // ─── DocumentsTab ─────────────────────────────────────────────────────────────
 const DOC_TYPES = ['Sales Agreement', 'Deposit Receipt', 'Handover Checklist'];
@@ -705,9 +707,9 @@ function DocumentsTab({ userId, listings, prefillDocData, onClearPrefill, profil
             <div className="overflow-y-auto p-5 space-y-3">
               <div>
                 <label className="block text-xs text-gray-500 uppercase tracking-widest mb-1">Document Type</label>
-                <select value={genForm.doc_type} onChange={e => setGenForm(p => ({ ...p, doc_type: e.target.value }))} className={iCls} style={{ background: '#fff' }}>
+                <Select value={genForm.doc_type} onChange={e => setGenForm(p => ({ ...p, doc_type: e.target.value }))} className={iCls} style={{ background: '#fff' }}>
                   {DOC_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-                </select>
+                </Select>
               </div>
 
               {/* Car listing selector with search */}
@@ -819,13 +821,13 @@ function DocumentsTab({ userId, listings, prefillDocData, onClearPrefill, profil
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs text-gray-500 uppercase tracking-widest mb-1">Payment Deadline</label>
-                    <input type="date" value={genForm.payment_deadline} onChange={e => setGenForm(p => ({ ...p, payment_deadline: e.target.value }))} className={iCls} />
+                    <DateField type="date" value={genForm.payment_deadline} onChange={e => setGenForm(p => ({ ...p, payment_deadline: e.target.value }))} className={iCls} />
                   </div>
                   <div>
                     <label className="block text-xs text-gray-500 uppercase tracking-widest mb-1">Payment Method</label>
-                    <select value={genForm.payment_method} onChange={e => setGenForm(p => ({ ...p, payment_method: e.target.value }))} className={iCls} style={{ background: '#fff' }}>
+                    <Select value={genForm.payment_method} onChange={e => setGenForm(p => ({ ...p, payment_method: e.target.value }))} className={iCls} style={{ background: '#fff' }}>
                       {['Bank Transfer','Cash','Cheque','Online Transfer'].map(m => <option key={m} value={m}>{m}</option>)}
-                    </select>
+                    </Select>
                   </div>
                 </div>
               )}

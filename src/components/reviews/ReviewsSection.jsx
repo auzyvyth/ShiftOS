@@ -22,7 +22,7 @@ const Stars = ({ value, size = 14, color = '#f59e0b', emptyColor = 'rgba(148,163
   </span>
 );
 
-export default function ReviewsSection({ dealerId, listingId, sellerName, th, isXdrive, anchorId, onSummary }) {
+export default function ReviewsSection({ dealerId, listingId, sellerName, th, isMarket, anchorId, onSummary }) {
   const { t } = useTranslation();
   sellerName = sellerName || t('rv.thisSeller');
   const [session, setSession] = useState(null);

@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { platformClient as supabase } from "../../lib/platformClient";
 import InfoHint from "../ui/InfoHint";
+import { showNotice } from '../popups/dialog';
 
 // ASK-5: where the marketplace assistant failed. Each row is what the buyer typed and what the bot
 // answered, side by side, so you can see what it did not understand. Written by the browser through
@@ -55,7 +56,7 @@ export default function AssistantTab() {
     setBusyId(ids[0]);
     const { error } = await supabase.rpc("set_assistant_failures_resolved", { p_ids: ids, p_resolved: resolved });
     setBusyId(null);
-    if (error) { alert("Could not save: " + error.message); return; }
+    if (error) { showNotice("Could not save: " + error.message); return; }
     setRows((r) => r.filter((x) => !ids.includes(x.id)));
     load();
   }

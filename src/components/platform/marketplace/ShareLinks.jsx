@@ -12,6 +12,9 @@ import { SITE_URL } from "../../../config/site";
 import { cleanShareTag } from "../../../utils/refTracking";
 import { Btn, FIELD, INK, LABEL, LINE, MUTED, Panel, Table, fmt, timeAgo } from "./parts";
 import { SHARE_PAGES, SHARE_TARGETS } from "./labels";
+import Select from '../../popups/Select';
+import SuggestInput from '../../popups/SuggestInput';
+import { showCopyText } from '../../popups/dialog';
 
 const SAVED_KEY = "mo_share_links_v1";
 const readSaved = () => { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"); } catch { return []; } };
@@ -45,7 +48,7 @@ export default function ShareLinks({ tags = [], paths = [], notLive, i = 0 }) {
   const pathOptions = useMemo(() => [...new Set(paths.map((x) => x.path).filter((x) => x && x !== "/"))].slice(0, 30), [paths]);
 
   const copy = async (text, k) => {
-    try { await navigator.clipboard.writeText(text); } catch { window.prompt("Copy the link", text); }
+    try { await navigator.clipboard.writeText(text); } catch { showCopyText("Copy the link", text); return; }
     setCopied(k); setTimeout(() => setCopied(null), 2000);
   };
   const copyNew = () => {
@@ -67,8 +70,7 @@ export default function ShareLinks({ tags = [], paths = [], notLive, i = 0 }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, marginBottom: 10 }}>
         <label style={{ minWidth: 0 }}>
           <div style={{ ...LABEL, marginBottom: 4 }}>Page on drevo.my</div>
-          <input style={input} value={path} onChange={(e) => setPath(e.target.value)} list="mo-paths" placeholder="/deals/hyundai/staria" />
-          <datalist id="mo-paths">{pathOptions.map((x) => <option key={x} value={x} />)}</datalist>
+          <SuggestInput style={input} value={path} onChange={(e) => setPath(e.target.value)} options={pathOptions} placeholder="/deals/hyundai/staria" />
           <div className="mo-seg" style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 6 }}>
             {SHARE_PAGES.map((x) => (
               <button key={x.path} type="button" onClick={() => setPath(x.path)}
@@ -80,9 +82,9 @@ export default function ShareLinks({ tags = [], paths = [], notLive, i = 0 }) {
         </label>
         <label style={{ minWidth: 0 }}>
           <div style={{ ...LABEL, marginBottom: 4 }}>Where you post it</div>
-          <select style={input} value={src} onChange={(e) => setSrc(e.target.value)}>
+          <Select style={input} value={src} onChange={(e) => setSrc(e.target.value)}>
             {SHARE_TARGETS.map((x) => <option key={x.src} value={x.src}>{x.label}</option>)}
-          </select>
+          </Select>
         </label>
         <label style={{ minWidth: 0 }}>
           <div style={{ ...LABEL, marginBottom: 4 }}>Name for this post</div>

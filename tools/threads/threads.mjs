@@ -40,7 +40,7 @@ export function duePosts(queue, now = new Date()) {
 export function checkText(text) {
   if (!text || !text.trim()) return 'empty';
   if ([...text].length > MAX_CHARS) return `over ${MAX_CHARS} characters`;
-  if (/xdrive/i.test(text)) return 'says XDrive (the brand is Drevo now)';
+  if (/xdrive/i.test(text)) return 'uses the old brand name (the brand is Drevo now)';
   return null;
 }
 

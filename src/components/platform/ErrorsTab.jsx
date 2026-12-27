@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { platformClient as supabase } from "../../lib/platformClient";
 import InfoHint from "../ui/InfoHint";
+import Select from '../popups/Select';
+import { showNotice } from '../popups/dialog';
 
 // Drevo Ops — client error monitoring. Reads two superadmin-guarded RPCs
 // (get_error_summary / get_error_logs). Errors are captured by src/utils/logError.js
@@ -96,7 +98,7 @@ export default function ErrorsTab() {
       p_reason: active ? null : "Blocked from error monitoring",
     });
     setBlocking(null);
-    if (error) { alert("Could not change this account: " + error.message); return; }
+    if (error) { showNotice("Could not change this account: " + error.message); return; }
     setLogs(prev => prev.map(x => x.user_id === e.user_id ? { ...x, user_active: active } : x));
   }
 
@@ -163,13 +165,13 @@ export default function ErrorsTab() {
           <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap", alignItems: "center" }}>
             <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search message, code, user…"
               style={{ width: 280, maxWidth: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "white", fontSize: 12, padding: "6px 10px", borderRadius: 6, outline: "none", fontFamily: "inherit" }} />
-            <select value={roleFilter} onChange={e => setRoleFilter(e.target.value)}
+            <Select value={roleFilter} onChange={e => setRoleFilter(e.target.value)}
               style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.08)", color: "white", fontSize: 12, padding: "6px 10px", borderRadius: 6, outline: "none", cursor: "pointer", fontFamily: "inherit" }}>
               <option value="">All roles</option>
               {(summary?.by_role || []).map(r => (
                 <option key={r.role} value={r.role === "unknown" ? "" : r.role}>{r.role}</option>
               ))}
-            </select>
+            </Select>
             <span style={{ fontSize: 12, color: "#4b5563", marginLeft: "auto" }}>{filtered.length} shown</span>
           </div>
 

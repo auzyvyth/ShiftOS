@@ -12,6 +12,7 @@ import { STAGING_HOST } from "../../config/site";
 import {
   MAX_SLIDES, NOTE_MAX, liveOnly, noteFor, normalizeHero, pickFacts, pickKey, previewQuery, rowsFor, todayMY,
 } from "../../utils/heroSlides";
+import Select from '../popups/Select';
 
 const MKT_ID = "00000000-0000-0000-0000-000000000001";
 const rm = (n) => `RM${Number(n).toLocaleString("en-MY")}`;
@@ -152,7 +153,7 @@ export default function HeroSlidesCard() {
             );
           })}
 
-          <select className="adm-input" value="" disabled={full} onChange={(e) => add(e.target.value)} aria-label="Add a slide">
+          <Select className="adm-input" value="" disabled={full} onChange={(e) => add(e.target.value)} aria-label="Add a slide">
             <option value="">{full ? `${MAX_SLIDES} slides is the most` : "Add a slide…"}</option>
             <optgroup label="One car">
               {cars.filter((d) => d.card_id).map((d) => (
@@ -164,7 +165,7 @@ export default function HeroSlidesCard() {
                 <option key={key} value={`brand|${key}`}>{rows[0].brand} ({rows.length} {rows.length === 1 ? "model" : "models"}) · {figure(rows)} · {rows[0].slug}</option>
               ))}
             </optgroup>
-          </select>
+          </Select>
 
           <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: "#9ca3af", cursor: "pointer" }}>
             <input type="checkbox" checked={hero.headline} onChange={(e) => change({ ...hero, headline: e.target.checked })} />

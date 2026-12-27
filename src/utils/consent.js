@@ -10,14 +10,14 @@
 // explicit "Reject non-essential" (or unticking a category) turns them off. To
 // switch to strict opt-IN (both off until "Accept all"), flip DEFAULT_GRANTED.
 
-const KEY = 'xdrive_cookie_consent';
-const DETAILS_KEY = 'xdrive_buyer_details';
+const KEY = 'drevo_cookie_consent';
+const DETAILS_KEY = 'drevo_buyer_details';
 const VIEW_PROGRESS_KEY = 'xd_view_progress'; // = PROGRESS_KEY, viewProgress.js (imports this file)
 const VERSION = 1;
 const DEFAULT_GRANTED = true; // opt-out default; set false for strict opt-in
 
-const CHANGE_EVENT = 'xdrive-consent-change';
-const OPEN_EVENT = 'xdrive-consent-open';
+const CHANGE_EVENT = 'drevo-consent-change';
+const OPEN_EVENT = 'drevo-consent-open';
 
 function safeLocal() {
   try { return typeof window !== 'undefined' ? window.localStorage : null; }

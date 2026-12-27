@@ -175,7 +175,7 @@ export function DealerBrokers({ dealerId }) {
             </label>
             <button type="button" style={{ ...redKey, opacity: busy || slug.trim().length < 2 ? 0.4 : 1 }} disabled={busy || slug.trim().length < 2} onClick={invite}>Send invite</button>
           </div>
-          <div style={{ fontSize: 12, color: PL.textMuted }}>They see your open cars only after they accept, and only while they have Premium.</div>
+          <div style={{ fontSize: 12, color: PL.textMuted }}>They see your open cars only after they accept, and only while they have Drive.</div>
         </section>
       )}
 

@@ -27,7 +27,7 @@ export default function ReviewsFramed({ tenant, siteName }) {
             </div>
           </FadeIn>
           <div className="rvf-card">
-            <ReviewsSection dealerId={tenant.id} sellerName={siteName} isXdrive={false} th={DARK_REVIEW_TH} />
+            <ReviewsSection dealerId={tenant.id} sellerName={siteName} isMarket={false} th={DARK_REVIEW_TH} />
           </div>
         </div>
       </div>

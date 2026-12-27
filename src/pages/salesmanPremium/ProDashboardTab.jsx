@@ -1,6 +1,6 @@
 // PRO-DASH (2026-12-23): the Dashboard tab of a Seller Pro account. Shown by
 // pages/SalesmanPremium.jsx instead of ./DashboardTab.jsx when `zernio-seller` says the login
-// may use Pro (paid Pro, the pilot list, or a superadmin). Premium sellers see no change.
+// may use Pro (paid Pro or a superadmin). Premium sellers see no change.
 // Layout (owner's reference): visits chart | popular cars + this week, then Live | by platform.
 // Reads: get_seller_pro_traffic() via components/pro/dashboard/useProTraffic.js. Everything
 // else comes in as props from the panel, which already loaded it.

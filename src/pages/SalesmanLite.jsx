@@ -174,6 +174,9 @@ import { useFindMeActive } from "../hooks/useFindMeActive";
 import { usePlanAllowances } from "../hooks/usePlanAllowances";
 import LiteQuoteSheet from "./salesmanLite/LiteQuoteSheet";
 import SectionBoundary, { Deferred } from "../components/SectionBoundary";
+import DateField from '../components/popups/DateField';
+import Select from '../components/popups/Select';
+import { showCopyText } from '../components/popups/dialog';
 // The add/edit form (with photo drag-and-drop and the chassis decoder) loads
 // when it opens, not with the dashboard.
 const CarForm = lazyRetry(() => import("../components/CarForm"));
@@ -671,7 +674,7 @@ function SellerBookingModal({ lead, dateValue, onChangeDate, onClose, onConfirm,
         </div>
 
         <p style={{ margin: "0 0 6px", fontSize: 11, fontWeight: 600, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.06em" }}>{t("salesmanLite.sellerBooking.dateLabel")}</p>
-        <input
+        <DateField
           type="datetime-local"
           value={dateValue}
           onChange={(e) => onChangeDate(e.target.value)}
@@ -713,7 +716,7 @@ const LITE_SETTINGS_NAV = [
   { key: "selling", labelKey: "salesmanLite.settings.navSelling", fallback: "Selling" },
   { key: "newcars", labelKey: "salesmanLite.settings.navNewCars", fallback: "New cars" },
   { key: "alerts", labelKey: "salesmanLite.settings.navAlerts", fallback: "Alerts" },
-  { key: "premium", labelKey: "salesmanLite.settings.navPremium", fallback: "Premium" },
+  { key: "premium", labelKey: "salesmanLite.settings.navPremium", fallback: "Drive" },
   { key: "refer", labelKey: "salesmanLite.settings.navRefer", fallback: "Refer a seller" },
   { key: "account", labelKey: "salesmanLite.settings.navAccount", fallback: "Account" },
 ];
@@ -3143,7 +3146,7 @@ export default function SalesmanLite() {
       try { await navigator.share({ title, url }); } catch { /* closed the sheet */ }
       return;
     }
-    try { await navigator.clipboard.writeText(url); toast.success(t("salesmanLite.toast.linkCopied")); } catch { window.prompt(t("salesmanLite.toast.copyThisLink"), url); }
+    try { await navigator.clipboard.writeText(url); toast.success(t("salesmanLite.toast.linkCopied")); } catch { showCopyText(t("salesmanLite.toast.copyThisLink"), url); }
   };
   const onCoach = (action, car) => {
     if (action === "answer") setActiveTab("feedback");
@@ -4161,7 +4164,7 @@ export default function SalesmanLite() {
                               <p style={{ fontSize: 12.5, color: PD.textSec, margin: "0 0 8px" }}>{t("salesmanLite.drawer.addons.empty")}</p>
                             ) : (
                               <>
-                                <select
+                                <Select
                                   value={addonForm.product_id}
                                   onChange={(e) => { const sel = addonCatalogue.find((p) => p.id === e.target.value); setAddonForm((f) => ({ ...f, product_id: e.target.value, sold_price: sel ? String(sel.selling_price) : f.sold_price })); }}
                                   style={{ ...field, background: PD.hover, marginBottom: 6 }}
@@ -4170,7 +4173,7 @@ export default function SalesmanLite() {
                                   {addonCatalogue.map((p) => (
                                     <option key={p.id} value={p.id}>{p.name} — RM {Number(p.selling_price).toLocaleString("en-MY")}</option>
                                   ))}
-                                </select>
+                                </Select>
                                 <input
                                   type="number"
                                   min="0"
@@ -4706,7 +4709,7 @@ export default function SalesmanLite() {
                     <X size={14} />
                   </button>
                 </div>
-                <input type="datetime-local" value={rescheduleDate} onChange={(e) => setRescheduleDate(e.target.value)} style={pickerInput} />
+                <DateField type="datetime-local" value={rescheduleDate} onChange={(e) => setRescheduleDate(e.target.value)} style={pickerInput} />
                 <div style={{ display: "flex", gap: 6 }}>
                   <button onClick={() => { setReschedulingAptId(null); setRescheduleDate(""); }} style={{ ...btn, flex: 1, background: PD.hover, color: PD.textSec }}>
                     {t("salesmanLite.inbox.cancel")}
@@ -4754,7 +4757,7 @@ export default function SalesmanLite() {
                     );
                   })}
                 </div>
-                <input type="datetime-local"
+                <DateField type="datetime-local"
                   value={selectedRemindAt ? selectedRemindAt.toISOString().slice(0, 16) : ""}
                   onChange={(e) => e.target.value && setSelectedRemindAt(new Date(e.target.value))}
                   style={pickerInput}
@@ -5260,13 +5263,13 @@ export default function SalesmanLite() {
               </div>
               <div style={{ flex: "1 1 160px", minWidth: 0 }}>
                 <label style={lbl}>{t("salesmanLite.settings.state")}</label>
-                <select value={settingsForm.state} onChange={(e) => setSettingsForm((p) => ({ ...p, state: e.target.value }))}
+                <Select value={settingsForm.state} onChange={(e) => setSettingsForm((p) => ({ ...p, state: e.target.value }))}
                   style={{ ...inputStyle, appearance: "none" }}>
                   <option value="">{t("salesmanLite.settings.stateSelect")}</option>
                   {["Johor","Kedah","Kelantan","Kuala Lumpur","Labuan","Melaka","Negeri Sembilan","Pahang","Penang","Perak","Perlis","Putrajaya","Sabah","Sarawak","Selangor","Terengganu"].map(s => (
                     <option key={s} value={s}>{s}</option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
             <div>
@@ -5294,7 +5297,7 @@ export default function SalesmanLite() {
             <p style={{ ...hint, margin: "-8px 0 14px" }}>{t("salesmanLite.settings.sellingTermsHint")}</p>
             <div style={{ marginBottom: 14 }}>
               <label style={lbl}>{t("salesmanLite.settings.depositPolicy")}</label>
-              <select
+              <Select
                 value={settingsForm.deposit_policy}
                 onChange={(e) => setSettingsForm((p) => ({ ...p, deposit_policy: e.target.value }))}
                 style={{ ...inputStyle, appearance: "none" }}
@@ -5303,7 +5306,7 @@ export default function SalesmanLite() {
                 <option value="refundable">{t("salesmanLite.settings.depositRefundable")}</option>
                 <option value="refundable_on_loan_rejection">{t("salesmanLite.settings.depositLoanRejected")}</option>
                 <option value="non_refundable">{t("salesmanLite.settings.depositNonRefundable")}</option>
-              </select>
+              </Select>
             </div>
             <div style={{ marginBottom: 14 }}>
               <label style={lbl}>{t("salesmanLite.settings.depositTerms")}</label>
@@ -5630,7 +5633,7 @@ export default function SalesmanLite() {
                 <label style={{ fontSize: 11, color: "#6b7280", display: "block", marginBottom: 6 }}>
                   {t("salesmanLite.addLead.carOptional")}
                 </label>
-                <select
+                <Select
                   value={addLeadForm.car_listing_id}
                   onChange={(e) => setAddLeadForm((p) => ({ ...p, car_listing_id: e.target.value }))}
                   style={{ width: "100%", background: "#111827", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, color: "#e5e7eb", fontSize: 13, padding: "9px 12px", outline: "none", fontFamily: "system-ui, sans-serif" }}
@@ -5641,7 +5644,7 @@ export default function SalesmanLite() {
                       {[c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ")} — RM {Number(c.selling_price || 0).toLocaleString()}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
               <div>
                 <label
@@ -5654,7 +5657,7 @@ export default function SalesmanLite() {
                 >
                   {t("salesmanLite.addLead.stateOptional")}
                 </label>
-                <select
+                <Select
                   value={addLeadForm.buyer_state}
                   onChange={(e) =>
                     setAddLeadForm((p) => ({ ...p, buyer_state: e.target.value }))
@@ -5675,7 +5678,7 @@ export default function SalesmanLite() {
                   {["Johor","Kedah","Kelantan","Kuala Lumpur","Labuan","Melaka","Negeri Sembilan","Pahang","Penang","Perak","Perlis","Putrajaya","Sabah","Sarawak","Selangor","Terengganu"].map((s) => (
                     <option key={s} value={s}>{s}</option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
             <button
@@ -6562,7 +6565,7 @@ export default function SalesmanLite() {
                   />
                 )}
               </button>
-              <ReportBugButton variant="inline" context="Salesman Lite" userLabel={profile?.full_name || profile?.email || ""} />
+              <ReportBugButton variant="inline" context="Drevo Spark" userLabel={profile?.full_name || profile?.email || ""} />
               <button
                 onClick={() => setTourStep(0)}
                 title={t("salesmanLite.ui.showTour")}
@@ -6670,7 +6673,7 @@ export default function SalesmanLite() {
                   />
                 )}
               </button>
-              <ReportBugButton variant="inline" context="Salesman Lite" userLabel={profile?.full_name || profile?.email || ""} />
+              <ReportBugButton variant="inline" context="Drevo Spark" userLabel={profile?.full_name || profile?.email || ""} />
               <button
                 onClick={() => setShowAddLead(true)}
                 style={{

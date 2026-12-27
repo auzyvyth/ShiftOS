@@ -17,7 +17,7 @@ Step 1 of the process in `LESSONS.md`: words only. Stills come after the owner a
 1. Renewal reminders now go to the seller's own bell (`salesman_notifications`, type `expiry_reminder`),
    and tapping one opens that buyer (`SalesmanPremium.jsx` `openNotif`).
 2. They send once in each window (30..8 days, then 7..0 days), so a skipped daily run no longer loses one.
-3. The drafted message no longer signs off "XDrive": with no name set it says "your car advisor".
+3. The drafted message no longer signs off with the old name: with no name set it says "your car advisor".
 4. Also fixed: the handover's date line said "reminds the customer automatically". Nothing messages the
    buyer, so it now says "we remind you before it ends".
 Still open: the handover checklist and the push text are English-only, even for a BM seller.

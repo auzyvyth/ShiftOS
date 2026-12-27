@@ -15,6 +15,7 @@ import { advanceOnEnter } from '../utils/onboardingKeys';
 import { isGoogleBlockedBrowser, GOOGLE_IN_APP_MESSAGE } from '../utils/installPrompt';
 import PhoneInput from '../components/ui/PhoneInput';
 import { toPlus60, isValidMyPhone, MY_PHONE_ERROR } from '../lib/phone';
+import Select from '../components/popups/Select';
 
 // White theme, same look as the dealer dashboard (premiumLight): white cards floating
 // on a light grey page, red for the main button, no tints and no pill shapes.
@@ -815,17 +816,17 @@ export default function DealerOnboarding() {
                   <InfoHint light text="Helps buyers find your dealership on drevo.my." />
                 </div>
                 <label className="eo-label" style={{ marginTop: 0 }}>State</label>
-                <select className="eo-select" value={form.state}
+                <Select className="eo-select" value={form.state}
                   onChange={e => setForm(p => ({ ...p, state: e.target.value, city: '' }))}>
                   <option value="">Select state</option>
                   {MY_STATES.map(s => <option key={s} value={s}>{s}</option>)}
-                </select>
+                </Select>
                 <label className="eo-label">City / area{optional}</label>
-                <select className="eo-select" value={form.city} disabled={!form.state}
+                <Select className="eo-select" value={form.city} disabled={!form.state}
                   onChange={e => upd('city')(e.target.value)}>
                   <option value="">{form.state ? 'Select city / area' : 'Select a state first'}</option>
                   {cityOptionsFor(form.state, form.city).map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
+                </Select>
                 <label className="eo-label">Showroom address{optional}</label>
                 <input className="eo-inp" type="text" placeholder="No. 1, Jalan Utama" value={form.address}
                   onChange={e => upd('address')(e.target.value)} />

@@ -29,6 +29,9 @@ import { SITE_URL } from '../../config/site';
 import { localInputToIso } from '../../utils/myDay';
 import { REJECTION_CATEGORIES } from '../../utils/loanRejection';
 import LeadFindMePin from '../chat/LeadFindMePin';
+import DateField from '../popups/DateField';
+import Select from '../popups/Select';
+import { askConfirm } from '../popups/dialog';
 
 // ─── Shared input style ────────────────────────────────────────────────────────
 const inp = {
@@ -847,7 +850,7 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
     // BROKER-1: a lead an outside broker brought is theirs for commission. Moving it to a team member
     // never silently erases that: the dealer must say so, and the history keeps who it came from.
     const credit = initialLead?.broker_credit;
-    if (credit && uid && !window.confirm(`${brokerCreditSummary(credit)}\n\nGive it to a team member anyway? The broker's claim does not go away.`)) return;
+    if (credit && uid && !await askConfirm(`${brokerCreditSummary(credit)}\n\nGive it to a team member anyway? The broker's claim does not go away.`, { confirmLabel: "Assign anyway" })) return;
     setAssignedTo(uid);
     try {
       const updated = await onUpdate(lead.id, { assigned_to: uid || null, salesman_id: uid || null });
@@ -1247,7 +1250,7 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
                 <p style={{ fontSize: 11, color: '#6b7280', margin: '0 0 12px' }}>
                   {lead.car_listing ? `${lead.car_listing.year || ''} ${lead.car_listing.brand || ''} ${lead.car_listing.model || ''}`.trim() || 'This car' : 'This car'} will be marked as sold.
                 </p>
-                <select
+                <Select
                   value={selectedCloser}
                   onChange={e => setSelectedCloser(e.target.value)}
                   style={{ width: '100%', background: '#f5f6f8', border: 'none', borderRadius: 6, padding: '9px 13px', color: '#111827', fontSize: 13, fontFamily: "system-ui,sans-serif", outline: 'none', marginBottom: 12, cursor: 'pointer', appearance: 'none' }}
@@ -1256,7 +1259,7 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
                   {teamMembers.map(m => (
                     <option key={m.id} value={m.id}>{m.full_name}</option>
                   ))}
-                </select>
+                </Select>
                 <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#374151', margin: '0 0 4px' }}>Agreed price (RM)</label>
                 <input
                   type="number" inputMode="numeric" min="1"
@@ -1335,17 +1338,17 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
                   <p style={w.label}>Assigned To</p>
                   <div style={{ position: 'relative' }}>
                     <User style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', width: 12, height: 12, color: '#9ca3af', pointerEvents: 'none' }} />
-                    <select value={assignedTo} onChange={e => handleAssign(e.target.value)} style={{ ...w.inp, paddingLeft: 30, appearance: 'none', cursor: 'pointer' }} className="ld-inp">
+                    <Select value={assignedTo} onChange={e => handleAssign(e.target.value)} style={{ ...w.inp, paddingLeft: 30, appearance: 'none', cursor: 'pointer' }} className="ld-inp">
                       <option value="">— Unassigned —</option>
                       {teamMembers.map(m => <option key={m.id} value={m.id}>{m.full_name}</option>)}
-                    </select>
+                    </Select>
                   </div>
                 </div>
               )}
               <div style={{ flex: '2 1 240px', minWidth: 0 }}>
                 <p style={w.label}>Follow-up</p>
                 <div style={{ display: 'flex', gap: 6 }}>
-                  <input type="datetime-local" value={followUpDate ? followUpDate.slice(0, 16) : ''} onChange={e => setFollowUpDate(e.target.value)}
+                  <DateField type="datetime-local" value={followUpDate ? followUpDate.slice(0, 16) : ''} onChange={e => setFollowUpDate(e.target.value)}
                     style={{ ...w.inp, flex: 1, minWidth: 0, colorScheme: 'light' }} className="ld-inp" />
                   <button onClick={() => saveFollowUp(followUpDate)} disabled={savingFollowUp}
                     style={{ padding: '9px 14px', borderRadius: 10, background: '#dc2626', color: 'white', border: 'none', fontSize: 12, fontWeight: 600, cursor: 'pointer', flexShrink: 0, opacity: savingFollowUp ? 0.6 : 1 }}>
@@ -1428,19 +1431,19 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginBottom: 8 }}>
                     <div>
                       <p style={w.label}>Date & Time</p>
-                      <input type="datetime-local" value={apptForm.appointment_date}
+                      <DateField type="datetime-local" value={apptForm.appointment_date}
                         onChange={e => setApptForm(p => ({ ...p, appointment_date: e.target.value }))}
                         style={{ ...w.inp, colorScheme: 'light' }} className="ld-inp" />
                     </div>
                     <div>
                       <p style={w.label}>Type</p>
-                      <select value={apptForm.booking_type} onChange={e => setApptForm(p => ({ ...p, booking_type: e.target.value }))}
+                      <Select value={apptForm.booking_type} onChange={e => setApptForm(p => ({ ...p, booking_type: e.target.value }))}
                         style={{ ...w.inp, appearance: 'none' }} className="ld-inp">
                         <option value="viewing">Viewing</option>
                         <option value="test_drive">Test Drive</option>
                         <option value="handover">Handover</option>
                         <option value="other">Other</option>
-                      </select>
+                      </Select>
                     </div>
                   </div>
                   <input value={apptForm.notes} onChange={e => setApptForm(p => ({ ...p, notes: e.target.value }))}
@@ -1507,12 +1510,12 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
                 <div style={{ marginTop: 10 }}>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                     <input value={tiForm.plate_number} onChange={e => setTiForm(f => ({ ...f, plate_number: e.target.value }))} placeholder="Plate no." style={w.inp} className="ld-inp" />
-                    <select value={tiForm.condition} onChange={e => setTiForm(f => ({ ...f, condition: e.target.value }))} style={{ ...w.inp, appearance: 'none' }} className="ld-inp">
+                    <Select value={tiForm.condition} onChange={e => setTiForm(f => ({ ...f, condition: e.target.value }))} style={{ ...w.inp, appearance: 'none' }} className="ld-inp">
                       <option value="excellent">Excellent</option>
                       <option value="good">Good</option>
                       <option value="fair">Fair</option>
                       <option value="poor">Poor</option>
-                    </select>
+                    </Select>
                     <input value={tiForm.brand} onChange={e => setTiForm(f => ({ ...f, brand: e.target.value }))} placeholder="Brand" style={w.inp} className="ld-inp" />
                     <input value={tiForm.model} onChange={e => setTiForm(f => ({ ...f, model: e.target.value }))} placeholder="Model" style={w.inp} className="ld-inp" />
                     <input type="number" value={tiForm.year} onChange={e => setTiForm(f => ({ ...f, year: e.target.value }))} placeholder="Year" style={w.inp} className="ld-inp" />
@@ -1560,11 +1563,11 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
                         <p style={{ fontSize: 12, color: '#9ca3af', marginBottom: 8 }}>No active products configured. Add them in Services & Add-ons.</p>
                       ) : (
                         <>
-                          <select value={addonForm.product_id} onChange={e => { const sel = catalogueProducts.find(p => p.id === e.target.value); setAddonForm(f => ({ ...f, product_id: e.target.value, sold_price: sel ? String(sel.selling_price) : f.sold_price })); }}
+                          <Select value={addonForm.product_id} onChange={e => { const sel = catalogueProducts.find(p => p.id === e.target.value); setAddonForm(f => ({ ...f, product_id: e.target.value, sold_price: sel ? String(sel.selling_price) : f.sold_price })); }}
                             style={{ ...w.inp, marginBottom: 6, appearance: 'none' }} className="ld-inp">
                             <option value="">— Select product —</option>
                             {catalogueProducts.map(p => <option key={p.id} value={p.id}>{p.name} — RM {Number(p.selling_price).toLocaleString()}</option>)}
-                          </select>
+                          </Select>
                           <input type="number" value={addonForm.sold_price} onChange={e => setAddonForm(f => ({ ...f, sold_price: e.target.value }))}
                             placeholder="Sold price (RM)" style={{ ...w.inp, marginBottom: 6 }} className="ld-inp" min="0" />
                         </>
@@ -1601,10 +1604,10 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
                         </div>
                         <div>
                           <p style={{ fontSize: 10, color: '#9ca3af', marginBottom: 3 }}>Tenure (years)</p>
-                          <select value={calcState.loanTerm} onChange={e => setCalcState(s => ({ ...s, loanTerm: Number(e.target.value) }))}
+                          <Select value={calcState.loanTerm} onChange={e => setCalcState(s => ({ ...s, loanTerm: Number(e.target.value) }))}
                             style={{ ...w.inp, padding: '7px 10px', fontSize: 12, appearance: 'none' }} className="ld-inp">
                             {[3, 5, 7, 9].map(y => <option key={y} value={y}>{y} years</option>)}
-                          </select>
+                          </Select>
                         </div>
                         <div>
                           <p style={{ fontSize: 10, color: '#9ca3af', marginBottom: 3 }}>Interest % EIR</p>
@@ -1715,19 +1718,19 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
                   </div>
                   <div>
                     <p style={w.label}>Date</p>
-                    <input type="date" value={depositDate} onChange={e => setDepositDate(e.target.value)}
+                    <DateField type="date" value={depositDate} onChange={e => setDepositDate(e.target.value)}
                       style={{ ...w.inp, colorScheme: 'light' }} className="ld-inp" />
                   </div>
                   <div>
                     <p style={w.label}>Method</p>
-                    <select value={depositMethod} onChange={e => setDepositMethod(e.target.value)}
+                    <Select value={depositMethod} onChange={e => setDepositMethod(e.target.value)}
                       style={{ ...w.inp, appearance: 'none', cursor: 'pointer' }} className="ld-inp">
                       <option value="">— Select —</option>
                       <option value="cash">Cash</option>
                       <option value="transfer">Bank Transfer</option>
                       <option value="online">Online Payment</option>
                       <option value="cheque">Cheque</option>
-                    </select>
+                    </Select>
                   </div>
                   <div>
                     <p style={w.label}>Receipt No.</p>
@@ -1908,10 +1911,10 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
                           <p style={{ fontSize: 11, color: '#b91c1c' }}>All banks have been attempted.</p>
                         ) : (
                           <>
-                            <select value={nextBank} onChange={e => setNextBank(e.target.value)} style={{ ...w.inp, marginBottom: 8, appearance: 'none' }} className="ld-inp">
+                            <Select value={nextBank} onChange={e => setNextBank(e.target.value)} style={{ ...w.inp, marginBottom: 8, appearance: 'none' }} className="ld-inp">
                               <option value="">— Select bank —</option>
                               {remainingBanks.map(b => <option key={b} value={b}>{b}</option>)}
-                            </select>
+                            </Select>
                             <div style={{ display: 'flex', gap: 6 }}>
                               <button onClick={() => setNextBankPrompt(false)} style={{ flex: 1, padding: '7px', borderRadius: 10, background: '#f5f6f8', border: 'none', color: '#4b5563', fontWeight: 600, fontSize: 11, cursor: 'pointer' }}>Dismiss</button>
                               <button onClick={handleSubmitNextBank} disabled={nextBankSaving || !nextBank} style={{ flex: 1, padding: '7px', borderRadius: 6, background: '#111827', border: 'none', color: 'white', fontSize: 11, fontWeight: 600, cursor: 'pointer', opacity: (!nextBank || nextBankSaving) ? 0.5 : 1 }}>
@@ -1960,14 +1963,14 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
                         );
                       })()}
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 6 }}>
-                        <select value={hpForm.bank} onChange={e => setHpForm(f => ({ ...f, bank: e.target.value }))} style={{ ...w.inp, gridColumn: '1/-1', appearance: 'none' }} className="ld-inp">
+                        <Select value={hpForm.bank} onChange={e => setHpForm(f => ({ ...f, bank: e.target.value }))} style={{ ...w.inp, gridColumn: '1/-1', appearance: 'none' }} className="ld-inp">
                           <option value="">— Select bank —</option>
                           {MY_BANKS.map(b => <option key={b} value={b}>{b}</option>)}
-                        </select>
+                        </Select>
                         <input value={hpForm.amount} onChange={e => setHpForm(f => ({ ...f, amount: e.target.value }))} placeholder="Loan amount (RM)" type="number" style={w.inp} className="ld-inp" />
-                        <select value={hpForm.tenure} onChange={e => setHpForm(f => ({ ...f, tenure: Number(e.target.value) }))} style={{ ...w.inp, appearance: 'none' }} className="ld-inp">
+                        <Select value={hpForm.tenure} onChange={e => setHpForm(f => ({ ...f, tenure: Number(e.target.value) }))} style={{ ...w.inp, appearance: 'none' }} className="ld-inp">
                           {TENURES.map(t => <option key={t} value={t}>{t}mo ({(t/12).toFixed(0)}yr)</option>)}
-                        </select>
+                        </Select>
                         <input value={hpForm.rate} onChange={e => setHpForm(f => ({ ...f, rate: Number(e.target.value) }))} placeholder="Rate % p.a." type="number" step="0.1" style={w.inp} className="ld-inp" />
                       </div>
                       {hpInstalment > 0 && (
@@ -2121,9 +2124,9 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
               <div style={{ borderTop: '1px solid rgba(17,24,39,0.06)', paddingTop: 12 }}>
                 <p style={{ ...w.label, marginBottom: 8 }}>Log Activity</p>
                 <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
-                  <select value={logType} onChange={e => setLogType(e.target.value)} style={{ ...w.inp, appearance: 'none', flex: 1 }} className="ld-inp">
+                  <Select value={logType} onChange={e => setLogType(e.target.value)} style={{ ...w.inp, appearance: 'none', flex: 1 }} className="ld-inp">
                     {ACTIVITY_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
-                  </select>
+                  </Select>
                 </div>
                 <textarea value={logNote} onChange={e => setLogNote(e.target.value)} placeholder="What happened?…" rows={2} style={{ ...w.inp, resize: 'none', marginBottom: 8 }} className="ld-inp" />
                 <button onClick={handleLog} disabled={logging || !logNote.trim()}

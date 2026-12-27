@@ -7,7 +7,12 @@ const rows = [row(0, 'facebook', 10, 2), row(1, 'messenger', 5), row(6, 'direct'
 
 assert.equal(platformOf('messenger'), 'facebook');
 assert.equal(platformOf('search'), 'google');
-assert.equal(platformOf('share'), 'other');
+assert.equal(platformOf('share'), 'shared');
+assert.equal(platformOf('copy'), 'shared');
+assert.equal(platformOf('autopost'), 'shared');
+assert.equal(platformOf('direct'), 'direct');
+assert.equal(platformOf(undefined), 'direct');
+assert.equal(platformOf('threads'), 'other');
 assert.equal(addDays('2026-12-31', 1), '2027-01-01');
 
 const month = series(rows, 30, today);
@@ -32,7 +37,8 @@ assert.equal(m[0].tapped, false);
 const p = platforms(rows, 30, today);
 assert.equal(p.total, 18);
 assert.equal(p.bars.find((b) => b.key === 'facebook').value, 15);
-assert.equal(p.bars.find((b) => b.key === 'other').value, 3);
+assert.equal(p.bars.find((b) => b.key === 'direct').value, 3);
+assert.equal(p.bars.find((b) => b.key === 'other').value, 0);
 assert.deepEqual(platforms([], 30, today), { bars: p.bars.map((b) => ({ key: b.key, value: 0 })), total: 0, delta: null });
 
 console.log('proTraffic ok');

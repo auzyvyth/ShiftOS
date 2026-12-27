@@ -15,6 +15,8 @@ import ProfileLoadError from "../components/ProfileLoadError";
 import { rowGross } from "../utils/accountantNet";
 import { malaysiaDate, monthDateRange } from "../utils/myDay";
 import { AI_FEATURES_ENABLED } from "../utils/aiFeatureFlag";
+import DateField from '../components/popups/DateField';
+import Select from '../components/popups/Select';
 
 const ACCENT = "#22c55e";
 
@@ -2586,7 +2588,7 @@ export default function AccountantPanel() {
                                   ].map(({ label, field, type, defaultVal }) => (
                                     <div key={field}>
                                       <p style={label11}>{label}</p>
-                                      <input
+                                      <DateField
                                         type={type}
                                         value={defaultVal ? defaultVal() : (val(field) ?? "")}
                                         onChange={(e) =>
@@ -2629,7 +2631,7 @@ export default function AccountantPanel() {
                                     return (
                                       <div>
                                         <p style={label11}>Loan Bank</p>
-                                        <select
+                                        <Select
                                           value={selectVal}
                                           onChange={(e) => {
                                             if (e.target.value !== "Other") {
@@ -2651,7 +2653,7 @@ export default function AccountantPanel() {
                                               {b}
                                             </option>
                                           ))}
-                                        </select>
+                                        </Select>
                                         {selectVal === "Other" && (
                                           <input
                                             type="text"
@@ -2676,7 +2678,7 @@ export default function AccountantPanel() {
                                       Interest Rate (% p.a.)
                                       {/* Deals signed before June 2026 were flat; new ones are EIR.
                                           The instalment below is computed the way this deal was signed. */}
-                                      <select
+                                      <Select
                                         value={val("loan_rate_basis") || "eir"}
                                         onChange={(e) => setDealField(row.id, "loan_rate_basis", e.target.value)}
                                         style={{ ...inp, width: "auto", padding: "1px 4px", fontSize: 10 }}
@@ -2684,7 +2686,7 @@ export default function AccountantPanel() {
                                       >
                                         <option value="eir">EIR</option>
                                         <option value="flat">Flat</option>
-                                      </select>
+                                      </Select>
                                     </p>
                                     <input
                                       type="number"
@@ -2785,7 +2787,7 @@ export default function AccountantPanel() {
                                   })()}
                                   <div>
                                     <p style={label11}>Status</p>
-                                    <select
+                                    <Select
                                       value={val("status") || "pending"}
                                       onChange={(e) =>
                                         setDealField(
@@ -2806,7 +2808,7 @@ export default function AccountantPanel() {
                                           {s}
                                         </option>
                                       ))}
-                                    </select>
+                                    </Select>
                                   </div>
                                   <div
                                     style={{
@@ -2950,7 +2952,7 @@ export default function AccountantPanel() {
                       </div>
                       <div style={{ minWidth: 110 }}>
                         <p style={label11}>Basis</p>
-                        <select
+                        <Select
                           value={newRule.basis}
                           onChange={(e) =>
                             setNewRule((p) => ({ ...p, basis: e.target.value }))
@@ -2959,11 +2961,11 @@ export default function AccountantPanel() {
                         >
                           <option value="gp">Gross Profit</option>
                           <option value="selling_price">Selling Price</option>
-                        </select>
+                        </Select>
                       </div>
                       <div style={{ minWidth: 90 }}>
                         <p style={label11}>Type</p>
-                        <select
+                        <Select
                           value={newRule.rate_type}
                           onChange={(e) =>
                             setNewRule((p) => ({
@@ -2975,7 +2977,7 @@ export default function AccountantPanel() {
                         >
                           <option value="percent">%</option>
                           <option value="fixed">RM flat</option>
-                        </select>
+                        </Select>
                       </div>
                       <div style={{ minWidth: 80 }}>
                         <p style={label11}>Rate</p>
@@ -3340,7 +3342,7 @@ export default function AccountantPanel() {
                 >
                   <div style={{ minWidth: 100 }}>
                     <p style={label11}>Category</p>
-                    <select
+                    <Select
                       value={newExpense.category}
                       onChange={(e) =>
                         setNewExpense((p) => ({
@@ -3355,7 +3357,7 @@ export default function AccountantPanel() {
                           {c.charAt(0).toUpperCase() + c.slice(1)}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                   <div style={{ flex: 2, minWidth: 160 }}>
                     <p style={label11}>Description</p>
@@ -3385,7 +3387,7 @@ export default function AccountantPanel() {
                   </div>
                   <div style={{ minWidth: 110 }}>
                     <p style={label11}>Date</p>
-                    <input
+                    <DateField
                       type="date"
                       value={newExpense.expense_date}
                       onChange={(e) =>

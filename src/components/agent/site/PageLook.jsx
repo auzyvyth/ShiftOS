@@ -95,7 +95,7 @@ export default function PageLook({ dark = false }) {
       .ap--pro[data-mode="dark"] .ap-ph, .ap--pro[data-mode="dark"] .ap-live-ph, .ap--pro[data-mode="dark"] .pc-ph { background: var(--k2); }
       .ap--pro[data-mode="dark"] .ap-facts li, .ap--pro[data-mode="dark"] .ps-pill, .ap--pro[data-mode="dark"] .ps-towns button, .ap--pro[data-mode="dark"] .ps-q-o button,
       .ap--pro[data-mode="dark"] .ps-steps button, .ap--pro[data-mode="dark"] .pc-car, .ap--pro[data-mode="dark"] .pc-seg, .ap--pro[data-mode="dark"] .pc-tabs,
-      .ap--pro[data-mode="dark"] .sb-rail button, .ap--pro[data-mode="dark"] .bk-f input, .ap--pro[data-mode="dark"] .bk-f select, .ap--pro[data-mode="dark"] .bk-phone,
+      .ap--pro[data-mode="dark"] .sb-rail button, .ap--pro[data-mode="dark"] .bk-f input, .ap--pro[data-mode="dark"] .bk-f [data-select], .ap--pro[data-mode="dark"] .bk-f [data-datefield], .ap--pro[data-mode="dark"] .bk-phone,
       .ap--pro[data-mode="dark"] .bk-chips button, .ap--pro[data-mode="dark"] .bk-days button, .ap--pro[data-mode="dark"] .ap-seg { background: var(--k2); }
       /* ...but a PICKED control stays the seller's colour (the fill above must never beat it) */
       .ap--pro[data-mode="dark"] :is(.sb-rail button[aria-selected="true"], .bk-chips button[aria-checked="true"], .bk-days button[aria-checked="true"],

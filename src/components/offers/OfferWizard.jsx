@@ -42,6 +42,7 @@ import { useNewCarInfos } from '../newcar/NewCarListingInfo';
 import { bigRebates } from '../../utils/rebateCheck';
 import RebateConfirm from './RebateConfirm';
 import OfferSheet from './OfferSheet';
+import DateField from '../popups/DateField';
 
 const NOT_LIVE = ['sold', 'archived', 'rejected', 'pending_approval', 'private'];
 const SEEN = 'xd_offer_wizard_seen'; // sessionStorage: it tries once per visit; the day's rules are in brand_deals_daily
@@ -312,7 +313,7 @@ export default function OfferWizard({ userId, listings, blocked, onOpenChange, o
                   <div style={{ height: 1, background: P.line }} />
                   <label style={row}>
                     <span style={rowLab}>{t('ow.untilLabel')} <span style={{ color: P.accentText }}>*</span></span>
-                    <input type="date" required aria-required="true" aria-label={t('offers.untilLabel')} min={today} max={addDays(today, PROMO_DAYS_MAX)} value={form.until} onChange={(e) => set({ until: e.target.value })} style={{ ...bare, colorScheme: 'dark', flexShrink: 0 }} />
+                    <DateField type="date" required aria-required="true" aria-label={t('offers.untilLabel')} min={today} max={addDays(today, PROMO_DAYS_MAX)} value={form.until} onChange={(e) => set({ until: e.target.value })} style={{ ...bare, colorScheme: 'dark', flexShrink: 0 }} />
                   </label>
                 </div>
                 <p style={{ margin: '10px 4px 0', textAlign: 'center', fontSize: 12, color: P.textMuted }}>{t('ow.untilHint')}</p>

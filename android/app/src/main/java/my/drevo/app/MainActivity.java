@@ -1,4 +1,4 @@
-package my.xdrive.shiftos;
+package my.drevo.app;
 
 import com.getcapacitor.BridgeActivity;
 

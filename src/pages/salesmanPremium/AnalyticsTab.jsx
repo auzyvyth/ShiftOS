@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import {
   BarChart2, Plus, TrendingUp, ChevronDown, ChevronUp, ChevronRight, Target,
 } from "lucide-react";
-import { AreaChart, Area, ResponsiveContainer } from "recharts";
 import { premiumDark as PD, panelType as T } from "../../theme/tokens";
 import ChannelBreakdown from "../../components/ChannelBreakdown";
 import PostStatsCard from "../../components/pro/PostStatsCard";
@@ -62,7 +61,10 @@ export default function AnalyticsTab({
  // account), else null and no card (SalesmanPremium.jsx socialAccess).
  postStatsUserId = null,
 }) {
-  const [sub, setSub] = useState("selling");
+  // Listings opens first: most sellers have no leads, so Selling is empty for them.
+  // With more than three leads it opens on Selling. A tap on either one wins.
+  const [subPick, setSub] = useState(null);
+  const sub = subPick || (leads.length > 3 ? "selling" : "listings");
   const [showBroker, setShowBroker] = useState(false);
   // One state per dealer car: claimed (waiting for the dealer) > owed > paid by the dealer (broker answers) >
   // not received (dealer told) > received. Money owed = sold and not yet received.
@@ -127,56 +129,7 @@ export default function AnalyticsTab({
   };
   const ctaText = (ins) => (ins.cta ? t("salesmanPremium.perf.openPipeline") : null);
 
-  // Area chart with a gradient fill, same shape as the Dashboard tab's traffic
-  // and commission charts, so the two tabs read as one product. The old version
-  // was a hand-rolled SVG polyline with a neon drop-shadow on a 40px canvas —
-  // at that height the glow was most of what you saw.
-  // `id` must be unique per rendered chart: several metrics share one hue, and
-  // two <linearGradient> defs with the same id is a duplicate DOM id.
-  const Spark = ({ data, hue, id, height = 46 }) => {
-    const rows = (data || []).map((v, i) => ({ i, v }));
-    if (!rows.length || rows.every((r) => r.v === 0)) {
-      return <div style={{ height, marginTop: 8 }} />;
-    }
-    const gid = `sparkFill-${id}`;
-    return (
-      <div style={{ height, margin: "8px -4px -4px" }}>
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={rows} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
-            <defs>
-              <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={hue} stopOpacity={0.28} />
-                <stop offset="100%" stopColor={hue} stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <Area
-              type="monotone" dataKey="v" stroke={hue} strokeWidth={1.75}
-              fill={`url(#${gid})`} dot={false} isAnimationActive={false}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
-    );
-  };
-
-  // Daily views summed across every car (d0 = 6 days ago → d6 = today).
-  const viewsD = Array(7).fill(0).map((_, i) =>
-    Object.values(carStatsMap).reduce((s, v) => s + (v.daily?.[i] || 0), 0),
-  );
-  const totalViews = Object.values(carStatsMap).reduce((s, v) => s + (v.views || 0), 0);
-  const totalWA = Object.values(carStatsMap).reduce((s, v) => s + (v.enquiries || 0), 0);
-  const cvrNum = totalViews > 0 ? (totalWA / totalViews) * 100 : 0;
-  const cvr = totalViews > 0 ? cvrNum.toFixed(1) : null;
-
-  // The one place a traffic number is allowed a colour: it's a verdict, not a
-  // category. Below 5% of viewers tapping through is a listing problem.
-  // Only a LOW rate is flagged: it is the one reading that asks for action.
-  const cvrLow = totalViews >= 20 && cvrNum < 5;
-
   const money = (n) => `RM ${Number(n || 0).toLocaleString("en-MY")}`;
-
-  // Sparklines are grey: they show a shape, not a verdict.
-  const TRAFFIC_HUE = PD.textMuted;
 
   const hasListings = myListings.length > 0;
   const forSale = myListings.filter((car) => car.status !== "sold");
@@ -488,50 +441,15 @@ export default function AnalyticsTab({
     );
   };
 
-  // Desktop (owner, 2026-10-25: "too wide"): two half-width columns. Left =
-  // tap-through, then by car, then by platform; right = the views chart on
-  // top, empty below. A phone stacks them, the chart right after tap-through.
+  // Desktop (owner, 2026-10-25: "too wide"): two half-width columns, the cars on
+  // the left, the platforms (and Pro's post statistics) on the right. A phone stacks them.
   const listGrid = isMobile
-    ? { display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateAreas: postStatsUserId ? '"tap" "chart" "post" "car" "plat"' : '"tap" "chart" "car" "plat"', gap: 12, alignItems: "start" }
-    : { display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gridTemplateAreas: postStatsUserId ? '"tap chart" "car chart" "plat post"' : '"tap chart" "car chart" "plat ."', gridTemplateRows: "auto auto 1fr", gap: 12, alignItems: "start" };
-  const views7 = viewsD.reduce((a, b) => a + b, 0);
+    ? { display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gridTemplateAreas: postStatsUserId ? '"post" "car" "plat"' : '"car" "plat"', gap: 12, alignItems: "start" }
+    : { display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gridTemplateAreas: postStatsUserId ? '"car plat" "car post"' : '"car plat"', gridTemplateRows: postStatsUserId ? "auto 1fr" : "auto", gap: 12, alignItems: "start" };
 
   const renderListings = () => (
     <div style={hasListings ? listGrid : undefined}>
-      {/* One card where there were four tiles. WhatsApp taps (30 days) is a
-          Dashboard tile and "Enquiries" was the Inbox count, so what is left
-          is the one figure only this tab has: how many viewers tap through.
-          Taps and views ride along as its working. */}
-      {hasListings && (
-        <div style={{ ...CARD, gridArea: "tap", padding: isMobile ? "16px" : "18px 20px" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-            <span style={EYEBROW}>{t("salesmanPremium.perf.tapThrough")}</span>
-            {cvrLow && (
-              <span style={{ fontSize: T.size.xs, fontWeight: T.weight.bold, padding: "2px 8px", borderRadius: PD.radius.pill, background: PD.raised, color: PD.accentText }}>
-                {t("salesmanPremium.perf.low")}
-              </span>
-            )}
-          </div>
-          <p style={{ ...STAT, ...NUM, margin: "8px 0 0", fontSize: isMobile ? T.size.stat : T.size.statLg }}>{cvr !== null ? `${cvr}%` : "—"}</p>
-          <p style={{ ...NUM, margin: "6px 0 0", fontSize: T.size.sm, color: PD.textSec }}>
-            {t("salesmanPremium.perf.nWaTaps", { count: totalWA })} · {t("salesmanPremium.dash.nViews", { count: totalViews })} · {t("salesmanPremium.dash.last30")}
-          </p>
-        </div>
-      )}
-
-      {/* The views line, on its own card so it can be big enough to read. */}
-      {hasListings && (
-        <div style={{ ...CARD, gridArea: "chart", padding: isMobile ? "16px" : "18px 20px" }}>
-          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-            <span style={EYEBROW}>{t("salesmanPremium.perf.listingViews")}</span>
-            <span style={{ fontSize: T.size.sm, color: PD.textMuted }}>{t("salesmanPremium.perf.last7")}</span>
-          </div>
-          <p style={{ ...STAT, ...NUM, margin: "8px 0 0", fontSize: isMobile ? T.size.stat : T.size.statLg }}>{views7}</p>
-          <Spark data={viewsD} hue={PD.chart.views} id="views" height={isMobile ? 90 : 150} />
-        </div>
-      )}
-
-      {/* Seller Pro: views and likes of each social post. Right column under the chart. */}
+      {/* Seller Pro: views and likes of each social post. Right column under the platforms. */}
       {postStatsUserId && (
         <PostStatsCard userId={postStatsUserId} cars={myListings} isMobile={isMobile} style={{ gridArea: hasListings ? "post" : undefined }} />
       )}
@@ -562,7 +480,7 @@ export default function AnalyticsTab({
         <div style={{ ...CARD, gridArea: "car" }}>
           <div style={CARD_HEADER}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
-              <BarChart2 size={13} /> {t("salesmanPremium.perf.tapByCar")}
+              <BarChart2 size={13} /> {t("salesmanPremium.perf.viewsByCar")}
             </span>
             {/* Same rolling window as the tiles above — this table reads the
                 same carStatsMap, so it was mislabelled for the same reason. */}
@@ -572,22 +490,19 @@ export default function AnalyticsTab({
           </div>
           {/* Most-viewed first. Rows, not a 4-column grid, so a phone never
               squeezes three number columns beside a car name. */}
-          {/* Cars still for sale: a sold car's tap-through has nothing left to fix. */}
+          {/* Cars still for sale. Views and taps only: a tap-through percentage read 0% on
+              almost every car (12 taps on 1,521 views across the site, Dec 2026). */}
           {[...forSale]
             .sort((a, b) => (carStatsMap[b.id]?.views || 0) - (carStatsMap[a.id]?.views || 0))
             .map((car, idx, arr) => {
               const s = carStatsMap[car.id] ?? {};
               const v = s.views || 0;
               const w = s.enquiries || 0;
-              const rate = v > 0 ? (w / v) * 100 : null;
-              const low = v >= 20 && rate !== null && rate < 5;
               return (
                 <Row
                   key={car.id}
                   label={[car.year, car.brand, car.model].filter(Boolean).join(" ")}
                   detail={`${t("salesmanPremium.dash.nViews", { count: v })} · ${t("salesmanPremium.perf.nWaTaps", { count: w })}`}
-                  value={rate !== null ? `${rate.toFixed(1)}%` : "—"}
-                  valueColor={low ? PD.accentText : rate === null ? PD.textMuted : undefined}
                   last={idx === arr.length - 1}
                 />
               );
@@ -662,6 +577,7 @@ export default function AnalyticsTab({
       {/* Sales first: true of both halves, so it sits above the switcher.
           Commission and cars sold are ALL TIME (SalesmanPremium.jsx
           refreshSales). "Sold this month" is the Dashboard's tile, not repeated. */}
+      {(Number(commission) > 0 || brokerRows.length > 0) && (
       <div style={{ ...CARD, marginBottom: 12, fontVariantNumeric: "tabular-nums" }}>
         <div style={{ padding: isMobile ? "16px" : "18px 20px" }}>
           <p style={{ ...EYEBROW, margin: 0 }}>{t("salesmanPremium.perf.commissionAll")}</p>
@@ -744,14 +660,15 @@ export default function AnalyticsTab({
           </>
         )}
       </div>
+      )}
 
       <SubTabs
         premium
         value={sub}
         onChange={setSub}
         items={[
-          { key: "selling", label: t("salesmanPremium.perf.selling") },
           { key: "listings", label: t("salesmanPremium.perf.listings") },
+          { key: "selling", label: t("salesmanPremium.perf.selling") },
         ]}
       />
 

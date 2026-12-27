@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import SeoChecklist from "../../components/SeoChecklist";
 import { useTranslation } from "react-i18next";
-import { Calculator, Car, ChevronRight, Link2, Share2 } from "lucide-react";
+import { Calculator, Car, ChevronRight, Link2 } from "lucide-react";
 import { AreaChart, Area, ResponsiveContainer, Tooltip as RTooltip, XAxis } from "recharts";
 import { normalizePhone } from "../../lib/phone";
 import { toast } from "sonner";
@@ -10,7 +10,6 @@ import { premiumDark as P } from "../../theme/tokens";
 import { ROOT_DOMAIN, SITE_URL } from "../../config/site";
 import ShareMenu from "../../components/ShareMenu";
 import { agentShareImage } from "../../utils/agentSeo";
-import { shareVisits } from "../../utils/detectChannel";
 import ThisWeek from "../../components/crm/ThisWeek";
 import StarterTasks, { hasBioLinkVisit } from "../../components/onboarding/StarterTasks";
 import SalesHistorySheet from "./SalesHistorySheet";
@@ -238,16 +237,6 @@ export default function DashboardTab({
  />
  </span>
  </div>
- {/* Visits that came from a link someone passed on (Share button, copied
- link, WhatsApp, Telegram): shareVisits, detectChannel.js. All time, the
- same window as "Page visits". It sits under Share because Share makes them. */}
- {trafficReady && (
- <p style={{ margin: 0, display: "flex", alignItems: "center", gap: 8, fontSize: 13, color: P.textSec }}>
- <Share2 size={13} color={P.textMuted} style={{ flexShrink: 0 }} />
- <span style={{ fontWeight: 600, color: P.text, fontVariantNumeric: "tabular-nums" }}>{shareVisits(minipageStats.byChannel)}</span>
- {t("salesmanPremium.dash.shareVisits")}
- </p>
- )}
  {liveBrands.length > 1 && (
  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
  <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: P.text }}>{t("salesmanPremium.dash.brandLinks")}</p>
@@ -361,7 +350,7 @@ export default function DashboardTab({
  <div className="pd-stats" style={{ gridArea: "stats", minWidth: 0 }}>
  {tile(t("salesmanPremium.dash.leadsLabel"), activeLeads.length, t("salesmanPremium.dash.inPipeline"), false, leadsReady)}
  {tile(t("salesmanPremium.dash.tapsShort"), totalWATaps, tapsToday > 0 ? `+${tapsToday} ${t("salesmanPremium.dash.today").toLowerCase()}` : t("salesmanPremium.dash.last30"), tapsToday > 0, trafficReady)}
- {tile(t("salesmanPremium.dash.visitsShort"), minipageStats.visits || 0, visitsToday > 0 ? `+${visitsToday} ${t("salesmanPremium.dash.today").toLowerCase()}` : t("salesmanPremium.dash.allTime"), visitsToday > 0, trafficReady)}
+ {tile(t("salesmanPremium.dash.visitsShort"), minipageStats.visits30 || 0, visitsToday > 0 ? `+${visitsToday} ${t("salesmanPremium.dash.today").toLowerCase()}` : t("salesmanPremium.dash.last30"), visitsToday > 0, trafficReady)}
  {tile(t("salesmanPremium.dash.soldMonth"), soldThisMonth.length, null, false, true, <>
  {goalBlock}
  <button type="button" onClick={() => setShowPrevMonth(true)} title={t("salesmanPremium.dash.prevMonthTitle")}

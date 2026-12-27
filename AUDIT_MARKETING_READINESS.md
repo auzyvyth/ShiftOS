@@ -53,7 +53,7 @@ functions, not just source.
 
 ## HIGH
 
-- [x] **MKT-H1: RESOLVED AS BY-DESIGN.** The XDRIVE row is deliberately
+- [x] **MKT-H1: RESOLVED AS BY-DESIGN.** The platform's own row is deliberately
   pinned to `plan='superadmin'` by `trg_protect_superadmin_always_active`
   (an UPDATE attempt is silently reverted). DB caps treat it as unlimited;
   the Starter-label UI fallback affects only the house account's own
@@ -71,7 +71,7 @@ functions, not just source.
 
 - [ ] **MKT-H3: Signup email deliverability (carried from RF-C3/ACT list).**
   Default Supabase SMTP is rate-limited and not for production. Configure
-  custom SMTP (Resend, verified xdrive.my sender) BEFORE driving signup
+  custom SMTP (Resend, verified the old domain sender) BEFORE driving signup
   volume, or confirmation emails will silently throttle.
 
 - [ ] **MKT-H4: Landing page "See It In Action" still has 4 placeholder

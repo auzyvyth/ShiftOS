@@ -303,9 +303,7 @@ const HomePage = () => {
                 "Drevo is a Malaysian marketplace for used, recon and new cars from local dealers and agents, and the maker of DrevoOS, a used-car dealer management system (DMS).",
               areaServed: "MY",
               sameAs: [
-                "https://facebook.com/xdrive.my",
-                "https://instagram.com/xdrive.my",
-                "https://tiktok.com/@xdrive.my",
+                "https://instagram.com/drevo.my",
               ],
               contactPoint: {
                 "@type": "ContactPoint",

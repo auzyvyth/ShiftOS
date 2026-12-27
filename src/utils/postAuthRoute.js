@@ -108,7 +108,7 @@ export function resolvePostAuthRoute(profile, { session = null, buyerHome = "/ac
       return { url: `/salesman-onboarding/${premium ? "premium" : "lite"}`, hard: false };
     }
     const home = routeForProfile(profile); // /salesman, /salesman-premium or /salesman-lite
-    // Sign-in can start on www.xdrive.my or a dealer subdomain, whose stored
+    // Sign-in can start on www.drevo.my or a dealer subdomain, whose stored
     // session drevo.my cannot see — so on prod the panel is always reached on
     // drevo.my with the session handed over. Off prod, stay on this host.
     if (prod) return { url: `${SITE_URL}${home}${handoffSuffix(session)}`, hard: true };

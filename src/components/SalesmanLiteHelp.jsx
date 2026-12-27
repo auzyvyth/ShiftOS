@@ -29,13 +29,13 @@ const SECTIONS = [
 const CONTENT = {
   en: {
     overview: {
-      title: 'What is Salesman Lite?',
-      body: `Salesman Lite is the free way for independent car salesmen in Malaysia to get found and get the lead: your own page on Drevo, up to 10 live cars on the marketplace, and every buyer enquiry in one list. Following up and closing (reminders, call log, commission, performance) is Salesman Premium.`,
+      title: 'What is Drevo Spark?',
+      body: `Drevo Spark is the free way for independent car salesmen in Malaysia to get found and get the lead: your own page on Drevo, up to 10 live cars on the marketplace, and every buyer enquiry in one list. Following up and closing (reminders, call log, commission, performance) is Drevo Drive.`,
       items: [
         { label: 'Your public storefront', desc: 'Every listing you publish appears on drevo.my and on your personal profile link (drevo.my/s/your-slug). Buyers can WhatsApp you directly from any listing.' },
         { label: 'Lead list', desc: 'Every buyer who contacts you lands here. Move them through the stages, add notes, and mark the deal won when the car sells.' },
         { label: 'Inbox', desc: 'Drevo buyers who tap WhatsApp on your listing appear as Enquiries. Appointment requests show under Bookings.' },
-        { label: 'Views and WhatsApp taps', desc: 'See how many buyers viewed each car and tapped WhatsApp. Close rate and where deals are lost are on Premium.' },
+        { label: 'Views and WhatsApp taps', desc: 'See how many buyers viewed each car and tapped WhatsApp. Close rate and where deals are lost are on Drive.' },
         { label: 'Join a dealership', desc: 'If you work with a dealer on DrevoOS, enter their invite code to merge your account. Your listings and leads carry over.' },
       ],
     },
@@ -66,8 +66,8 @@ const CONTENT = {
       items: [
         { label: 'Adding a lead', desc: 'Tap "Add Lead" in the header or the + button on mobile. Enter the buyer\'s name and phone. You can optionally link a listing, add their IC, email, and address.' },
         { label: 'Lead stages', desc: 'New → Contacted → Viewing Booked → Test Drive → Negotiating → Deposit Taken → Won / Lost. Drag or tap a lead to update its stage. Won and Lost leads are archived from the active pipeline.' },
-        { label: 'Lead drawer', desc: 'Tap any lead card to open the detail drawer. Inside: buyer details, notes and deal history. Follow-up reminders and the call log are on Premium.' },
-        { label: 'Stale leads alert', desc: 'Leads with no activity in 5 or more days are flagged as stale. They are counted on your Dashboard. Premium lists them as a call list you can WhatsApp in one go.' },
+        { label: 'Lead drawer', desc: 'Tap any lead card to open the detail drawer. Inside: buyer details, notes and deal history. Follow-up reminders and the call log are on Drive.' },
+        { label: 'Stale leads alert', desc: 'Leads with no activity in 5 or more days are flagged as stale. They are counted on your Dashboard. Drive lists them as a call list you can WhatsApp in one go.' },
         { label: 'Linking a car', desc: 'Open the lead drawer and search for a listing to link. The car name then appears on the lead card and is included when generating a deal sheet.' },
       ],
     },
@@ -83,7 +83,7 @@ const CONTENT = {
     },
     performance: {
       title: 'Performance',
-      body: 'Performance is on Salesman Premium: your close rate, where buyers drop off and how fast you reply. On Lite, views and WhatsApp taps for each car are on your Dashboard.',
+      body: 'Performance is on Drevo Drive: your close rate, where buyers drop off and how fast you reply. On Spark, views and WhatsApp taps for each car are on your Dashboard.',
       items: [
         { label: 'Close rate', desc: 'Won leads ÷ all closed leads (won + lost). A healthy close rate for car sales is 20–40%. Below 20% usually means follow-up cadence needs work.' },
         { label: 'Funnel breakdown', desc: 'Bar chart showing how many leads are at each stage. A large drop between Viewing and Test Drive usually means the car presentation needs work. A drop between Test Drive and Negotiating usually means a pricing or trust issue.' },
@@ -115,12 +115,12 @@ const CONTENT = {
       ],
     },
     faq: [
-      { q: 'Is Salesman Lite really free?', a: 'Yes — forever. There is no credit card required, no trial period, and no hidden charges. We make money from dealer subscriptions, not from salesman accounts.' },
+      { q: 'Is Drevo Spark really free?', a: 'Yes — forever. There is no credit card required, no trial period, and no hidden charges. We make money from dealer subscriptions, not from salesman accounts.' },
       { q: 'How do buyers find my listings?', a: 'Your listings are published on drevo.my, which is publicly searchable. Buyers can also reach your listings through your personal profile link (drevo.my/s/your-slug), which you share on WhatsApp, social media, or your TikTok bio.' },
       { q: 'What happens to my data if I join a dealership?', a: 'Your listings and leads carry over to the dealer\'s system. The dealer\'s owner and managers can see your leads and pipeline. Nothing is deleted — it just becomes shared within the team.' },
       { q: 'Can I have more than one account?', a: 'No — one account per email address. If you need to switch between a solo account and a dealership, use the Join Dealership flow.' },
       { q: 'How do I get my public profile link?', a: 'Your link is drevo.my/s/[your-slug]. Your slug is shown in the Settings tab under "Username / Slug". Copy and share it anywhere.' },
-      { q: 'How many listings can I have?', a: 'Up to 10 live cars on Salesman Lite (Available or Reserved). Sold cars don\'t count towards the limit. Salesman Premium allows 30.' },
+      { q: 'How many listings can I have?', a: 'Up to 10 live cars on Drevo Spark (Available or Reserved). Sold cars don\'t count towards the limit. Drevo Drive allows 30.' },
       { q: 'I got an enquiry — what do I do?', a: 'Go to Inbox → Enquiries. Open the enquiry, tap the WhatsApp button to reply to the buyer, then tap "Add to Leads" to track the deal in your pipeline.' },
       { q: 'What does stale lead mean?', a: 'A lead is stale if no activity (note, stage change, follow-up, appointment) has been logged in 5 or more days. It\'s a reminder that the buyer may be going cold. Follow up immediately.' },
       { q: 'Can buyers book test drives through Drevo?', a: 'Yes. Listings on Drevo have a booking button. Requests come into your Inbox → Bookings tab. You accept, reschedule, or cancel from there.' },
@@ -130,13 +130,13 @@ const CONTENT = {
 
   ms: {
     overview: {
-      title: 'Apa itu Salesman Lite?',
-      body: 'Salesman Lite ialah cara percuma untuk salesman kereta bebas di Malaysia dijumpai dan dapat lead: page sendiri di Drevo, sehingga 10 kereta aktif di marketplace, dan setiap pertanyaan pembeli dalam satu senarai. Follow up dan tutup deal (reminder, log call, komisen, prestasi) ada di Salesman Premium.',
+      title: 'Apa itu Drevo Spark?',
+      body: 'Drevo Spark ialah cara percuma untuk salesman kereta bebas di Malaysia dijumpai dan dapat lead: page sendiri di Drevo, sehingga 10 kereta aktif di marketplace, dan setiap pertanyaan pembeli dalam satu senarai. Follow up dan tutup deal (reminder, log call, komisen, prestasi) ada di Drevo Drive.',
       items: [
         { label: 'Halaman profil awam anda', desc: 'Setiap listing yang anda terbit akan muncul di drevo.my dan pada pautan profil peribadi anda (drevo.my/s/slug-anda). Pembeli boleh WhatsApp anda terus dari mana-mana listing.' },
         { label: 'Senarai lead', desc: 'Setiap pembeli yang hubungi anda masuk di sini. Gerakkan mereka ikut peringkat, tambah nota, dan tanda deal menang bila kereta terjual.' },
         { label: 'Peti Masuk', desc: 'Pembeli Drevo yang mengetuk WhatsApp pada listing anda akan muncul sebagai Pertanyaan. Permintaan temujanji ditunjukkan di bawah Tempahan.' },
-        { label: 'Views dan tap WhatsApp', desc: 'Lihat berapa ramai pembeli tengok setiap kereta dan tekan WhatsApp. Close rate dan di mana deal hilang ada di Premium.' },
+        { label: 'Views dan tap WhatsApp', desc: 'Lihat berapa ramai pembeli tengok setiap kereta dan tekan WhatsApp. Close rate dan di mana deal hilang ada di Drive.' },
         { label: 'Sertai pengedar', desc: 'Jika anda bekerja dengan pengedar di DrevoOS, masukkan kod jemputan mereka untuk menggabungkan akaun anda. Listing dan lead anda akan dibawa bersama.' },
       ],
     },
@@ -167,8 +167,8 @@ const CONTENT = {
       items: [
         { label: 'Menambah lead', desc: 'Ketik "Tambah Lead" di header atau butang + pada mudah alih. Masukkan nama dan nombor telefon pembeli. Anda boleh memilih untuk mengaitkan listing, menambah IC, e-mel, dan alamat mereka.' },
         { label: 'Peringkat lead', desc: 'Baru → Dihubungi → Lawatan Ditempah → Ujian Pandu → Berunding → Deposit Diambil → Menang / Kalah. Seret atau ketik lead untuk mengemas kini peringkatnya. Lead Menang dan Kalah diarkibkan dari saluran aktif.' },
-        { label: 'Laci lead', desc: 'Ketik mana-mana kad lead untuk membuka laci butiran. Di dalamnya: butiran pembeli, nota dan sejarah deal. Reminder follow up dan log call ada di Premium.' },
-        { label: 'Amaran lead basi', desc: 'Lead tanpa sebarang aktiviti dalam 5 hari atau lebih akan ditanda sebagai basi. Jumlahnya ditunjuk pada Papan Pemuka. Premium senaraikan mereka sebagai senarai call yang boleh di-WhatsApp sekali gus.' },
+        { label: 'Laci lead', desc: 'Ketik mana-mana kad lead untuk membuka laci butiran. Di dalamnya: butiran pembeli, nota dan sejarah deal. Reminder follow up dan log call ada di Drive.' },
+        { label: 'Amaran lead basi', desc: 'Lead tanpa sebarang aktiviti dalam 5 hari atau lebih akan ditanda sebagai basi. Jumlahnya ditunjuk pada Papan Pemuka. Drive senaraikan mereka sebagai senarai call yang boleh di-WhatsApp sekali gus.' },
         { label: 'Mengaitkan kereta', desc: 'Buka laci lead dan cari listing untuk dikaitkan. Nama kereta kemudiannya muncul pada kad lead dan disertakan apabila menjana helaian deal.' },
       ],
     },
@@ -184,7 +184,7 @@ const CONTENT = {
     },
     performance: {
       title: 'Prestasi',
-      body: 'Prestasi ada di Salesman Premium: close rate anda, di mana pembeli tarik diri dan berapa cepat anda balas. Di Lite, views dan tap WhatsApp setiap kereta ada di Papan Pemuka.',
+      body: 'Prestasi ada di Drevo Drive: close rate anda, di mana pembeli tarik diri dan berapa cepat anda balas. Di Spark, views dan tap WhatsApp setiap kereta ada di Papan Pemuka.',
       items: [
         { label: 'Kadar tutup', desc: 'Lead menang ÷ semua lead tertutup (menang + kalah). Kadar tutup yang sihat untuk jualan kereta adalah 20–40%. Di bawah 20% biasanya bermakna kadens susulan perlu dipertingkatkan.' },
         { label: 'Pecahan corong', desc: 'Carta bar yang menunjukkan berapa banyak lead berada di setiap peringkat. Kejatuhan besar antara Lawatan dan Ujian Pandu biasanya bermakna persembahan kereta perlu diperbaiki. Kejatuhan antara Ujian Pandu dan Rundingan biasanya bermakna isu harga atau kepercayaan.' },
@@ -216,12 +216,12 @@ const CONTENT = {
       ],
     },
     faq: [
-      { q: 'Adakah Salesman Lite benar-benar percuma?', a: 'Ya — selamanya. Tiada kad kredit diperlukan, tiada tempoh percubaan, dan tiada caj tersembunyi. Kami menjana wang daripada langganan pengedar, bukan daripada akaun jurujual.' },
+      { q: 'Adakah Drevo Spark benar-benar percuma?', a: 'Ya — selamanya. Tiada kad kredit diperlukan, tiada tempoh percubaan, dan tiada caj tersembunyi. Kami menjana wang daripada langganan pengedar, bukan daripada akaun jurujual.' },
       { q: 'Bagaimana pembeli menemui listing saya?', a: 'Listing anda diterbitkan di drevo.my, yang boleh dicari secara terbuka. Pembeli juga boleh mencapai listing anda melalui pautan profil peribadi anda (drevo.my/s/slug-anda), yang anda kongsi di WhatsApp, media sosial, atau bio TikTok anda.' },
       { q: 'Apa yang berlaku pada data saya jika saya menyertai pengedar?', a: 'Listing dan lead anda dibawa ke sistem pengedar. Pemilik dan pengurus pengedar boleh melihat lead dan saluran anda. Tiada yang dipadam — ia hanya menjadi dikongsi dalam pasukan.' },
       { q: 'Bolehkah saya mempunyai lebih dari satu akaun?', a: 'Tidak — satu akaun bagi setiap alamat e-mel. Jika anda perlu bertukar antara akaun solo dan pengedar, gunakan aliran Sertai Pengedar.' },
       { q: 'Bagaimana saya mendapatkan pautan profil awam saya?', a: 'Pautan anda adalah drevo.my/s/[slug-anda]. Slug anda ditunjukkan dalam tab Tetapan di bawah "Nama Pengguna / Slug". Salin dan kongsi di mana sahaja.' },
-      { q: 'Berapa banyak listing yang boleh saya ada?', a: 'Sehingga 10 kereta aktif pada Salesman Lite (Tersedia atau Ditempah). Kereta Dijual tidak dikira. Salesman Premium membenarkan 30.' },
+      { q: 'Berapa banyak listing yang boleh saya ada?', a: 'Sehingga 10 kereta aktif pada Drevo Spark (Tersedia atau Ditempah). Kereta Dijual tidak dikira. Drevo Drive membenarkan 30.' },
       { q: 'Saya mendapat pertanyaan — apa yang perlu saya lakukan?', a: 'Pergi ke Peti Masuk → Pertanyaan. Buka pertanyaan, ketik butang WhatsApp untuk membalas pembeli, kemudian ketik "Tambah ke Lead" untuk menjejaki deal dalam saluran anda.' },
       { q: 'Apa maksud lead basi?', a: 'Lead adalah basi jika tiada aktiviti (nota, perubahan peringkat, susulan, temujanji) telah dilog dalam 5 hari atau lebih. Ia adalah peringatan bahawa pembeli mungkin semakin sejuk. Susulan dengan segera.' },
       { q: 'Bolehkah pembeli menempah ujian pandu melalui Drevo?', a: 'Ya. Listing di Drevo mempunyai butang tempahan. Permintaan masuk ke tab Peti Masuk → Tempahan anda. Anda terima, jadual semula, atau batal dari sana.' },

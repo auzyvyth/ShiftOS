@@ -4,7 +4,7 @@
 // approved by the owner, and sent on a schedule through Zernio. Nothing here is AI talking to a buyer.
 //
 // Zernio does NOT check text length (501 characters for Threads went through when tested), so this
-// file is the only guard. Words follow CLAUDE.md: "Drevo" never "XDrive", no claim the platform does
+// file is the only guard. Words follow CLAUDE.md: "Drevo" never the old name, no claim the platform does
 // not check, no named competitor, no phone number (CDP-3), no invented price.
 
 export const SITE = 'https://drevo.my';
@@ -34,7 +34,7 @@ const PHONE = /(?:\+?60|\b0)1\d[\s-]?\d{3,4}[\s-]?\d{4}\b|wa\.me\/|api\.whatsapp
 // "verified" / "inspected" / "official": only is_verified (a person checked) may say verified, and
 // nothing checks a car was inspected or a seller is a brand's official agent.
 const BANNED = [
-  [/x\s?-?drive/i, 'brand_xdrive'],
+  [/x\s?-?drive/i, 'brand_old_name'],
   [/\b(verified|verify|inspected|inspection|puspakom[- ]checked|certified|official agent|authorised|authorized)\b/i, 'unbacked_claim'],
   [/\b(guarantee[sd]?|terjamin|no risk|risk[- ]free)\b|\b100\s?%/i, 'unbacked_claim'],
   [/\b(was|dulu|asal)\s*rm\s?49\b|rm\s?49\s*(was|dulu)/i, 'fake_was_price'],
@@ -79,7 +79,7 @@ export const ERROR_TEXT = {
   too_many_hashtags: 'At most one hashtag.',
   bad_path: 'That page is not on the allowed list.',
   cta_too_long: 'The line above the link is over 120 characters.',
-  brand_xdrive: 'The brand is Drevo, not XDrive.',
+  brand_old_name: 'The brand is Drevo, not the old name.',
   unbacked_claim: 'Drevo does not check that claim (verified, inspected, official, guaranteed). Take it out.',
   fake_was_price: 'No "was RM49": nobody has paid it.',
   competitor: 'No competitor names.',

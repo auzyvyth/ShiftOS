@@ -35,6 +35,8 @@ import DragSlider from "./DragSlider";
 import AdjustStrip from "./AdjustStrip";
 import GradientEditor, { gradientCss, stopColor, DARK_SCRIM_GRADIENT } from "./GradientEditor";
 import { useTranslation } from 'react-i18next';
+import ColorField from '../popups/ColorField';
+import Select from '../popups/Select';
 // react-konva removed — now using CSS div rendering for z-interleave with template
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
@@ -933,7 +935,7 @@ function PropRow({ label, children }) {
 function LColorInput({ value, onChange }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-      <input
+      <ColorField
         type="color"
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -1218,11 +1220,11 @@ export function LayerPropertiesPanel({
       {show("font") && (
         <>
           <PropRow label={t("layerCanvas.font")}>
-            <select value={layer.fontFamily || "DM Sans"} onChange={(e) => uc({ fontFamily: e.target.value })} style={selectStyle}>
+            <Select value={layer.fontFamily || "DM Sans"} onChange={(e) => uc({ fontFamily: e.target.value })} style={selectStyle}>
               {TEXT_FONTS.map((fnt) => (
                 <option key={fnt} value={fnt} style={{ fontFamily: fnt }}>{fnt}</option>
               ))}
-            </select>
+            </Select>
           </PropRow>
           <LSlider label={t("layerCanvas.size")} value={layer.fontSize || 24} min={8} max={200} onChange={(v) => u({ fontSize: v })} fmt={(v) => `${v}px`} />
         </>
@@ -1324,11 +1326,11 @@ export function LayerPropertiesPanel({
             onResetAll={() => uc({ filters: { ...FILTER_DEFAULTS, opacity: f.opacity } })}
           />
           <PropRow label={t("layerCanvas.blendWithWhatIsBehind")}>
-            <select value={layer.blendMode || "normal"} onChange={(e) => uc({ blendMode: e.target.value })} style={{ ...selectStyle, marginTop: 4 }}>
+            <Select value={layer.blendMode || "normal"} onChange={(e) => uc({ blendMode: e.target.value })} style={{ ...selectStyle, marginTop: 4 }}>
               {["normal", "multiply", "screen", "overlay", "darken", "lighten", "color-dodge", "color-burn", "hard-light", "soft-light", "difference", "exclusion", "hue", "saturation", "color", "luminosity"].map((m) => (
                 <option key={m} value={m}>{m}</option>
               ))}
-            </select>
+            </Select>
           </PropRow>
         </>
       )}

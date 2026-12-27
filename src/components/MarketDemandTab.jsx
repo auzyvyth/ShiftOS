@@ -3,6 +3,7 @@ import { supabase } from '../supabaseClient';
 import { usePersistentState } from '../hooks/usePersistentState';
 import { canonicalModel } from '../utils/modelKey';
 import { TrendingUp, TrendingDown, Search, AlertCircle, RefreshCw, Package, ChevronRight } from 'lucide-react';
+import Select from './popups/Select';
 
 /*
  * Market Demand — what the whole Malaysian market registered last month, from
@@ -421,17 +422,17 @@ export default function MarketDemandTab({ dealerId }) {
           />
         </div>
 
-        <select value={maker} onChange={(e) => setMaker(e.target.value)}
+        <Select value={maker} onChange={(e) => setMaker(e.target.value)}
           style={{ padding: '6px 8px', fontSize: 12, border: `1px solid ${LINE}`, borderRadius: 8, background: '#fff', color: INK }}>
           <option value="">All brands</option>
           {makers.map((m) => <option key={m.maker} value={m.maker}>{m.maker}</option>)}
-        </select>
+        </Select>
 
-        <select value={body} onChange={(e) => setBody(e.target.value)}
+        <Select value={body} onChange={(e) => setBody(e.target.value)}
           style={{ padding: '6px 8px', fontSize: 12, border: `1px solid ${LINE}`, borderRadius: 8, background: '#fff', color: INK }}>
           <option value="">All body types</option>
           {Object.entries(BODY_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-        </select>
+        </Select>
       </div>
 
       <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', flexWrap: 'wrap' }}>
