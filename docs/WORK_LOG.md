@@ -16,6 +16,7 @@ the chat notes and not checked against code.
   open as a sheet from the bottom, on a computer as a list under the field. Left to the browser, because a site
   cannot replace them: file and camera chooser, camera / notification / location permission, share sheet, install
   prompt, the leave-page warning on a half-filled car form, Google's sign-in prompt. (staging)
+- Alert bell in the showroom (owner: "I clicked it, nothing happens"): saving a price alert failed for every signed-in buyer, because the insert rule on `price_alerts` counted the same table (Postgres 42P17) and the button showed no error. Every tap now shows a message, a press effect and a spinner (staging). The database fix is migration `20270111b`, **not applied yet**, so saving still fails until it is.
 - Price alerts (ALERT-CONSOLE, owner: "turn that on and create the settings in console"): the email job is **on** and `notify-price-alerts` is redeployed. It now sends cars that went public since the last run (including ones approved late), never a new-car model card, never a hidden price, and every link says drevo.my. Console > Marketplace > Buyers gets a "Price alerts" card (who, what for, last emailed, on/off switch). **The card waits for migration `20270111a`** (queued for the night window). (staging)
 - Old marketplace name cleared from the repo (staging, owner: "clear the X drive everywhere from the repo"): copy,
   comments, documents, folder names, saved-setting keys (moved over once on a visitor's device, so saved cars and

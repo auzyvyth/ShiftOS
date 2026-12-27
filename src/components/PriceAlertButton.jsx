@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Bell, BellOff, X, Check } from 'lucide-react';
+import { Bell, BellOff, X, Check, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../supabaseClient';
 import { markBuyerIntent } from '../lib/buyerAuth';
@@ -74,14 +75,18 @@ export default function PriceAlertButton({ filters, hasFilters }) {
   const signInWithGoogle = async () => {
     sessionStorage.setItem('post_auth_return', window.location.href);
     markBuyerIntent();
-    await supabase.auth.signInWithOAuth({
+    toast(t('pa.toastSignIn'));
+    const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: `${window.location.origin}/auth/callback` },
     });
+    if (error) toast.error(t('pa.toastSignInFailed'));
   };
 
   const MAX_ALERTS = 20;
 
+  // Every tap answers with a toast: on a phone the button is icon-only, so a failed save that
+  // only logged used to look like a dead button.
   const saveAlert = async () => {
     if (!session) { signInWithGoogle(); return; }
     // Each distinct search is its own saved alert, up to a sane ceiling so one
@@ -89,10 +94,11 @@ export default function PriceAlertButton({ filters, hasFilters }) {
     if (alerts.length >= MAX_ALERTS) {
       setLimitHit(true);
       setTimeout(() => setLimitHit(false), 3000);
+      toast.error(t('pa.toastLimit', { max: MAX_ALERTS }));
       return;
     }
     setLoading(true);
-    const { error } = await supabase.from('price_alerts').insert({
+    const { data, error } = await supabase.from('price_alerts').insert({
       user_id:   session.user.id,
       email:     session.user.email,  // trigger will overwrite with canonical value
       keyword:   filters.keyword  || null,
@@ -105,15 +111,24 @@ export default function PriceAlertButton({ filters, hasFilters }) {
       max_price: filters.maxPrice ? Number(filters.maxPrice) : null,
       min_year:  filters.minYear  ? Number(filters.minYear)  : null,
       max_year:  filters.maxYear  ? Number(filters.maxYear)  : null,
-    });
+    }).select().single();
     setLoading(false);
-    if (!error) { setSaved(true); setTimeout(() => setSaved(false), 2500); }
+    if (error) { toast.error(t('pa.toastSaveFailed')); return; }
+    setAlerts(prev => [data, ...prev]); // the button flips at once, so a second tap can't save twice
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2500);
+    toast.success(t('pa.toastSaved'));
   };
 
   const deleteAlert = async (id) => {
-    await supabase.from('price_alerts').delete().eq('id', id);
+    setLoading(true);
+    const { error } = await supabase.from('price_alerts').delete().eq('id', id);
+    setLoading(false);
+    if (error) { toast.error(t('pa.toastRemoveFailed')); return; }
     setAlerts(prev => prev.filter(a => a.id !== id));
     if (id === alertId) setAlertId(null);
+    setSaved(false);
+    toast.success(t('pa.toastRemoved'));
   };
 
   if (!hasFilters && !alerts.length) return null;
@@ -122,7 +137,7 @@ export default function PriceAlertButton({ filters, hasFilters }) {
 
   return (
     <div ref={dropRef} style={{ position: 'relative', display: 'flex', gap: '6px', alignItems: 'center', flexShrink: 0 }}>
-      <style>{'@media(max-width:767px){.pab-label{display:none}.pab-save{width:34px;height:34px;padding:0 !important;justify-content:center}}'}</style>
+      <style>{'.pab-btn:active{transform:scale(0.88)}@media(max-width:767px){.pab-label{display:none}.pab-save{width:34px;height:34px;padding:0 !important;justify-content:center}}'}</style>
       {/* Save button */}
       {hasFilters && (
         <button
@@ -130,7 +145,7 @@ export default function PriceAlertButton({ filters, hasFilters }) {
           disabled={loading}
           title={isAlreadySaved ? t('pa.remove') : session ? t('pa.saveAsAlert') : t('pa.signIn')}
           aria-label={limitHit ? t('pa.limitAria') : isAlreadySaved ? t('pa.remove') : t('pa.save')}
-          className="pab-save"
+          className="pab-save pab-btn"
           style={{
             display: 'flex', alignItems: 'center', gap: '5px', flexShrink: 0,
             padding: '6px 9px', borderRadius: '9px', cursor: loading ? 'wait' : 'pointer',
@@ -142,7 +157,7 @@ export default function PriceAlertButton({ filters, hasFilters }) {
           }}
         >
           {/* Phone: icon only (the words pushed the showroom's top row off the screen). */}
-          {saved ? <Check size={13} /> : isAlreadySaved ? <BellOff size={13} /> : <Bell size={13} />}
+          {loading ? <Loader2 size={13} className="animate-spin" /> : saved ? <Check size={13} /> : isAlreadySaved ? <BellOff size={13} /> : <Bell size={13} />}
           <span className="pab-label">
             {limitHit ? t('pa.limit', { max: MAX_ALERTS }) : saved ? t('pa.saved') : isAlreadySaved ? t('pa.remove') : t('pa.save')}
           </span>
@@ -154,6 +169,9 @@ export default function PriceAlertButton({ filters, hasFilters }) {
         <button
           onClick={() => setAlertsOpen(v => !v)}
           title={t('pa.mine')}
+          aria-label={t('pa.mine')}
+          aria-expanded={alertsOpen}
+          className="pab-btn"
           style={{
             position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center',
             width: '34px', height: '34px', borderRadius: '9px', cursor: 'pointer',

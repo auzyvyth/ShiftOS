@@ -6480,7 +6480,14 @@
     "mySearches": "My saved searches",
     "allCars": "All cars",
     "fromYear": "From {{year}}",
-    "emailNote": "You'll be emailed when new listings match a saved search."
+    "emailNote": "You'll be emailed when new listings match a saved search.",
+    "toastSaved": "Search saved. We'll email you when a matching car is listed.",
+    "toastRemoved": "Alert removed",
+    "toastSaveFailed": "Couldn't save this search. Please try again.",
+    "toastRemoveFailed": "Couldn't remove this alert. Please try again.",
+    "toastLimit": "You have {{max}} saved searches, the most allowed. Remove one first.",
+    "toastSignIn": "Opening Google sign-in",
+    "toastSignInFailed": "Couldn't open Google sign-in. Please try again."
   },
   "lst": {
     "f": {
