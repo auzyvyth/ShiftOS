@@ -10,6 +10,10 @@ the chat notes and not checked against code.
 
 ## 28 Dec 2026
 
+- Release of everything on staging to drevo.my (owner: "merge em now"), after a check that nobody was live: plan names,
+  price alert fix and console card, own pop-ups, old marketplace name cleanup, Proton specs, article sources and the
+  analytics trim.
+
 - Analytics trim for Drive and Apex (owner: "I dont want anything useless", then "Make the changes, and put the tab
   button below listings"). (staging)
   - Menu: Analytics now sits under My Listings, and the welcome tour follows that order.
