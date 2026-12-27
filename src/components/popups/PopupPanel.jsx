@@ -66,7 +66,15 @@ function Panel({ anchorRef, onDismiss, title, children, width, minWidth = 200, o
       const a = anchorRef.current?.getBoundingClientRect();
       const el = panel.current;
       if (!a || !el) return;
-      const w = Math.min(width || Math.max(a.width, minWidth), window.innerWidth - 16);
+      // Like a native list, grow past a narrow field so options stay on one line.
+      let natural = 0;
+      if (!width) {
+        const was = el.style.width;
+        el.style.width = 'max-content';
+        natural = Math.min(el.offsetWidth + 12, 420); // 12: room for a scrollbar
+        el.style.width = was;
+      }
+      const w = Math.min(width || Math.max(a.width, minWidth, natural), window.innerWidth - 16);
       const below = window.innerHeight - a.bottom - 12;
       const above = a.top - 12;
       const up = below < Math.min(el.scrollHeight, 320) && above > below;
