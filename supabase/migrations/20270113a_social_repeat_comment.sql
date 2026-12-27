@@ -1,7 +1,7 @@
--- SOCIAL-REPEAT (2026-12-28, owner: "Fix it"): a buyer who comments again, or writes after the seller
+-- SOCIAL-REPEAT (2026-12-28, owner: "Fix it", then "Switch on chat fix"): a buyer who comments again, or writes after the seller
 -- connected Facebook / Instagram again, can be answered from Drevo.
 --
--- NOT APPLIED. Waits for the owner's word. Ships with a `zernio-seller` redeploy (either order is safe).
+-- APPLIED 2026-12-28 (MYT) on the owner's word ("Switch on chat fix"). `zernio-seller` redeployed the same night.
 --
 -- Before:
 --   * private_replied_at (the one DM a comment allows) was never cleared, so a second comment,
