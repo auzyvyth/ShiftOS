@@ -3,7 +3,7 @@
 Pro is the plan above Premium. This file keeps the ideas so they are not lost when the subscription plan is built.
 Step 1 for sellers is built (SELLER-SOCIAL, 2026-12-22, `docs/FEATURES.md`): a seller connects their own Facebook Page, Instagram and TikTok
 and posts a car by hand, open only to a pilot list until the Pro plan exists. Step 2 (automatic posts, reconnect alerts) and step 3 (the
-Pro plan) follow. Owner, 2026-12-22: Pro is for recon and used sellers; it holds auto-posting (step 2: new car, price drop, sold
+Pro plan) follow. Since 27 Dec 2026 the pilot list is gone: a seller needs Pro paid up (owner). Owner, 2026-12-22: Pro is for recon and used sellers; it holds auto-posting (step 2: new car, price drop, sold
 takedown; no weekly offer post) and the per-car per-platform analytics (step 3). Step 3 builds the plan itself: migration
 `20261228b_pro_plan.sql` (from the parked `pro_tier.sql`, applied 2026-12-22).
 Price (owner, 2026-12-23): ONE fixed RM129 a month, no founding step, 3 social accounts included (Facebook Page, Instagram, TikTok;

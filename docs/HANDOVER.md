@@ -108,8 +108,7 @@ names to fill.
 **Supabase edge function secrets:** `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`,
 `ANTHROPIC_API_KEY`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `TELEGRAM_BOT_TOKEN`, `VAPID_PUBLIC_KEY`,
 `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `PUSH_SHARED_SECRET`, `WEBHOOK_SECRET`, `CRON_SECRET`,
-`GOOGLE_DRIVE_API_KEY`, `SITE_URL`, `ZERNIO_API_KEY`, `ZERNIO_SELLER_PILOT_IDS` (user ids, comma-separated, who may
-connect their own social accounts before the Pro plan exists; SELLER-SOCIAL and SOCIAL-INBOX), `ZERNIO_OWNER_PROFILE_ID` (optional: Drevo's
+`GOOGLE_DRIVE_API_KEY`, `SITE_URL`, `ZERNIO_API_KEY`, `ZERNIO_OWNER_PROFILE_ID` (optional: Drevo's
 own Zernio profile; when empty, every profile with no externalId counts as Drevo's own), `ZERNIO_WEBHOOK_SECRET` (the signing
 secret of the Zernio webhook endpoint for `zernio-webhook`, which is deployed with `--no-verify-jwt` because Zernio sends no login). Pro goes on sale by flipping
 `PLAN_CONFIG.salesman_full.proOpen` to true, only after `zernio-seller`, migrations `20261228a`/`20261228b` and the webhook are live.

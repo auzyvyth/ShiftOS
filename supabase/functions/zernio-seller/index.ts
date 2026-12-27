@@ -29,9 +29,8 @@ import { connectScopes } from "../_shared/commentDm.js";
 //   - api/post-photo.js makes the watermarked photos Zernio downloads.
 //   - Caption rules: _shared/postCaption.js (the same file the sheet uses).
 //
-// Who may use it: a seller with Pro paid up (pro_subscriptions, step 3), a superadmin, or a user id
-// in the ZERNIO_SELLER_PILOT_IDS secret (testing). Zernio bills per CONNECTED account, so a seller
-// connects only as many as their plan pays for (context.ts sellerAccess).
+// Who may use it: a seller with Pro paid up (pro_subscriptions) or a superadmin. Zernio bills per
+// CONNECTED account, so a seller connects only as many as their plan pays for (context.ts sellerAccess).
 //
 // Actions (POST body `{action, ...}`):
 //   status                          allowed? + this seller's accounts {platform, name, state}
