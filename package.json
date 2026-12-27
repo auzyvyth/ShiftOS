@@ -44,7 +44,6 @@
     "test:sweep": "node --experimental-strip-types tests/sellerSweep.test.mjs",
     "test:poststats": "node tests/postStats.test.mjs",
     "test:threads": "node tests/threadsQueue.test.mjs",
-    "test:news": "node tests/newsRules.test.mjs",
     "test:sellerproof": "node tests/sellerProof.test.mjs",
     "test:protraffic": "node tests/proTraffic.test.mjs",
     "test:perf": "node tests/salesPerformance.test.mjs",

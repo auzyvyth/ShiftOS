@@ -25,7 +25,6 @@ import RunningPlatesTab from "../components/platform/RunningPlatesTab";
 import ErrorsTab from "../components/platform/ErrorsTab";
 import BroadcastTab from "../components/platform/BroadcastTab";
 import SocialQueueTab from "../components/platform/SocialQueueTab";
-import NewsTab from "../components/platform/NewsTab";
 import ActivityLogTab from "../components/platform/ActivityLogTab";
 import SessionsTab from "../components/platform/SessionsTab";
 import PostureTab from "../components/platform/PostureTab";
@@ -272,7 +271,7 @@ function BillingTab({ dealers, salesmen, dealerStats }) {
 // URL carries only the tab (/platform/review) and the section follows from it.
 // Keep in step with NAV below: a tab missing here falls back to Home.
 const TAB_SECTION = {
-  home: "work", review: "work", social: "work", news: "work", reports: "work",
+  home: "work", review: "work", social: "work", reports: "work",
   accounts: "people", waitlist: "people", prospects: "people", sensus: "people",
   overview: "marketplace", marketplace: "marketplace", engagement: "marketplace", featureuse: "marketplace", popups: "marketplace", surveys: "marketplace",
   buyers: "marketplace", assistant: "marketplace", newcars: "marketplace", plates: "marketplace", broadcast: "marketplace",
@@ -900,8 +899,6 @@ export default function AdminPage() {
       { id: "review", label: "Review", badge: reviewCount },
       // Cars the seller agreed to share, approved by you, waiting to go on Drevo's own Facebook Page + TikTok.
       { id: "social", label: "Social" },
-      // News posts you write yourself, for Drevo's own Facebook Page, Instagram and Threads.
-      { id: "news", label: "News" },
       // Buyer-submitted listing reports. A queue you clear, so it sits with
       // Review rather than under Safety — but it is a separate queue because a
       // report is a claim about a LIVE listing, not an item awaiting approval.
@@ -1472,8 +1469,6 @@ export default function AdminPage() {
             <ReportsTab />
           ) : activeTab === "social" ? (
             <SocialQueueTab />
-          ) : activeTab === "news" ? (
-            <SectionBoundary name="console-news"><NewsTab /></SectionBoundary>
           ) : activeTab === "home" ? (
             /* ── HOME ── the console opens on the work, not a directory (P3) */
             <>
