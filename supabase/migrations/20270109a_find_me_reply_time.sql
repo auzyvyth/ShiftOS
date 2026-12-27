@@ -1,4 +1,4 @@
--- FINDME-STATS (2026-12-26): how fast sellers answer. NOT APPLIED: needs the owner's yes.
+-- FINDME-STATS (2026-12-26): how fast sellers answer. APPLIED 2026-12-27 ~00:15 UTC with the release, nobody live.
 --
 -- admin_find_me_stats(p_days)  requests posted in the last p_days days (any status), how many
 --   got at least one answer, and the median minutes from posting to the FIRST answer (the first

@@ -7,7 +7,7 @@
 -- How it connects: rewrites the command of every cron.job that calls a function with net.http_post
 -- and has no timeout yet. Job names, times and what they send stay as they are.
 -- Undo: the same statement with the ", timeout_milliseconds := 60000" text removed from each command.
--- Apply 00:00 to 09:00 MYT like any migration. Safe to run twice.
+-- APPLIED 2026-12-27 ~00:15 UTC with the release, nobody live. Safe to run twice.
 select cron.alter_job(
   job_id  := jobid,
   command := regexp_replace(command, $re$(body\s*:=\s*'[^']*'(::jsonb)?)$re$, '\1, timeout_milliseconds := 60000')

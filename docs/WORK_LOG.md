@@ -10,6 +10,9 @@ the chat notes and not checked against code.
 
 ## 27 Dec 2026
 
+- Release to drevo.my (owner: "merge everything on staging, then push to prod", and check for work not on staging): everything on staging, plus three finished pieces that had not reached it: official source links on the articles (SEO-SOURCES, #760), the missing Proton models and corrected Proton figures in the add-car form (from the owner's manuals), and the price alert window fix (merged only: the function is not deployed and its job stays off, because it emails real buyers). Migrations `20270109a` (Find me reply time) and `20270105a` (scheduled jobs wait 60 s) applied. `ai-proxy` and `chat-assist` redeployed: the live copies still named a retired model.
+- Left out on purpose: Google reviews on the seller page (still a draft, `feat/seller-reviews`), ad video branches and temporary screenshot branches. The car assistant stays off.
+
 - Home page (staging, owner: "keep the mobile design as it is in prod ... only change desktop mode"): offer slides and the glass header now start at 1024px; phones and upright tablets look as on drevo.my. Replaces the 26 Dec phone layout for the slides.
 
 ## 26 Dec 2026
