@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to ShiftOS / XDrive. Dates are release-to-production dates.
+All notable changes to ShiftOS / Drevo. Dates are release-to-production dates.
 
 ## 2026-06-22
 

@@ -171,8 +171,8 @@ next in line to move there.
 
 ## 8. Words on screen
 
-- Say **Drevo**, never XDrive. The app still shows XDrive in places until switch night: hide or
-  replace it in the recording (the harness swaps `.lp-brand`, `harness/main.jsx`).
+- Say **Drevo**, never the old name. If a recording still shows the old name, hide or
+  replace it (the harness swaps `.lp-brand`, `harness/main.jsx`).
 - No invented numbers, promises or approvals. Every number on screen is either the app's output or a
   fact with a source in the fine print.
 - **Prices must match `src/utils/planConfig.js` the day you render.** Pricing changed mid-session once

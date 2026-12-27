@@ -1,4 +1,4 @@
-# ShiftOS / XDrive — how the system fits together
+# ShiftOS / Drevo — how the system fits together
 
 The one picture of the whole system. Diagrams are Mermaid (GitHub draws them).
 **Update this file in the same commit as any change that adds a surface, a table
@@ -21,10 +21,10 @@ flowchart TB
   end
 
   subgraph Screens["Screens (one React app, src/)"]
-    MK["XDrive marketplace<br/>xdrive.my /, /showroom, /cars/:slug,<br/>/used-cars, /new-cars/:brand,<br/>/new-cars/:brand/:model, /find-me,<br/>/kalkulator-loan/:brand"]
+    MK["Drevo marketplace<br/>the old domain /, /showroom, /cars/:slug,<br/>/used-cars, /new-cars/:brand,<br/>/new-cars/:brand/:model, /find-me,<br/>/kalkulator-loan/:brand"]
     MP["Seller mini page<br/>/s/:slug"]
     AH["Advisor hubs<br/>/sales-advisors/:brand/:state/:town<br/>(get_advisor_directory)"]
-    SF["Dealer storefront<br/>sub.xdrive.my<br/>(section order: dashboard Storefront, Layout;<br/>handover photos: Storefront, Delivery photos;<br/>/stories = Drevo Stories, made in Leads/CRM, Stories,<br/>live only after the buyer says yes on /your-story)"]
+    SF["Dealer storefront<br/>sub.old-domain<br/>(section order: dashboard Storefront, Layout;<br/>handover photos: Storefront, Delivery photos;<br/>/stories = Drevo Stories, made in Leads/CRM, Stories,<br/>live only after the buyer says yes on /your-story)"]
     LITE["Salesman Lite<br/>/salesman-lite"]
     PREM["Salesman Premium<br/>/salesman-premium"]
     DASH["Dealer dashboard<br/>/dashboard (owner, manager, admin) + /accountant /fi"]
@@ -256,7 +256,7 @@ which must match the database's `get_my_dealer_id()`. RLS enforces it server sid
 ```mermaid
 flowchart LR
   BR["session branch<br/>(builds nothing)"] --> STG["staging branch<br/>Vercel preview"]
-  STG -->|owner says go live| PR["temp branch → PR → squash merge"] --> MAIN["main = xdrive.my"]
+  STG -->|owner says go live| PR["temp branch → PR → squash merge"] --> MAIN["main = the old domain"]
   MIG["supabase/migrations/*.sql"] -->|apply_migration,<br/>only 22:00-09:00 MYT| LIVE[(Live database)]
   FN["supabase/functions/*"] -->|deploy_edge_function,<br/>diff against deployed first| LIVEF[Live edge functions]
 ```

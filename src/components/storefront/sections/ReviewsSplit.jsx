@@ -22,7 +22,7 @@ export default function ReviewsSplit({ tenant, siteName }) {
             <h2 className="sec-title">What buyers say about {siteName}</h2>
           </FadeIn>
           <div className="rvs-list" style={{ minWidth: 0 }}>
-            <ReviewsSection dealerId={tenant.id} sellerName={siteName} isXdrive={false} th={DARK_REVIEW_TH} />
+            <ReviewsSection dealerId={tenant.id} sellerName={siteName} isMarket={false} th={DARK_REVIEW_TH} />
           </div>
         </div>
       </div>

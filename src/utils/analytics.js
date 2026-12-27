@@ -3,7 +3,7 @@ import { hasConsent } from "./consent";
 import { shouldSkipTracking } from "./internalTraffic";
 import { apiUrl } from "./apiUrl";
 
-const SESSION_KEY = "xdrive_session_id";
+const SESSION_KEY = "drevo_session_id";
 
 export function getOrCreateSessionId() {
   let sid = sessionStorage.getItem(SESSION_KEY);

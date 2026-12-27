@@ -18,7 +18,7 @@ const PATH = process.argv[5] || '/s/premiummotors?brand=perodua';
   const b = await chromium.launch({ proxy });
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, ignoreHTTPSErrors: true });
   // No cookie banner, no analytics: this is a recording, not a visit.
-  await ctx.addInitScript(() => { try { localStorage.setItem('xdrive_cookie_consent', JSON.stringify({ v: 1, analytics: false, preferences: false, ts: Date.now() })); } catch (e) {} });
+  await ctx.addInitScript(() => { try { localStorage.setItem('drevo_cookie_consent', JSON.stringify({ v: 1, analytics: false, preferences: false, ts: Date.now() })); } catch (e) {} });
   // HERO=card[:brand] records the hero as the business card (Settings > Your photo), with that brand's
   // cut-outs on the turning ring. It rewrites only this recording's copy of the seller's hero setting
   // (`hl` / `hb` on the hero link from get_agent_hero); the live page is not touched.

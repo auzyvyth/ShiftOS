@@ -31,7 +31,7 @@ const formatAge = (days) => {
   return `Listed ${Math.floor(days / 30)}mo ago`;
 };
 
-const XDRIVE_PHONE = '601111521742';
+const MARKET_PHONE = '601111521742';
 
 const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, showCompare = false, compact = false,
   // Default assumes a full-width / 2-col grid slot. Contexts that render the
@@ -52,7 +52,7 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
   const inCompare   = isInCompare(car.id);
   const compareFull = compareIds.length >= 4 && !inCompare;
 
-  const xdrive = !isSubdomain();
+  const market = !isSubdomain();
 
   const brand         = car.brand || car.make || 'Unknown';
   const model         = car.model || '';
@@ -170,12 +170,12 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
   const ctxResolved = ctaContext?.type !== 'loading' ? ctaContext : null;
   const whatsappUrl = buildWaUrl(
     ctxResolved || { type: 'listing', profile: null, ref: null },
-    XDRIVE_PHONE,
+    MARKET_PHONE,
     waText
   );
 
   /* ── Palettes ── */
-  const xd = xdrive ? {
+  const xd = market ? {
     cardBg:      '#FFFFFF',
     cardShadow:  isHot
       ? '0 0 0 1px rgba(220,38,38,0.1), 0 2px 8px rgba(220,38,38,0.08)'
@@ -255,20 +255,20 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
         .cc-root {
           transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
-        .cc-root.xdrive:hover {
+        .cc-root.market:hover {
           transform: translateY(-3px);
           box-shadow: 0 12px 32px rgba(15,23,42,0.14) !important;
           border-color: #DC2626 !important;
         }
-        .cc-root.xdrive.hot:hover {
+        .cc-root.market.hot:hover {
           box-shadow: 0 12px 32px rgba(220,38,38,0.2) !important;
         }
-        .cc-root:not(.xdrive):hover {
+        .cc-root:not(.market):hover {
           transform: translateY(-3px);
           box-shadow: 0 16px 40px rgba(0,0,0,0.55);
           border-color: rgba(255,255,255,0.15) !important;
         }
-        .cc-root:not(.xdrive).hot:hover {
+        .cc-root:not(.market).hot:hover {
           box-shadow: 0 16px 40px rgba(220,38,38,0.18);
           border-color: rgba(220,38,38,0.4) !important;
         }
@@ -309,7 +309,7 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
       `}</style>
 
       <article
-        className={`cc-root${isHot ? ' hot' : ''}${xdrive ? ' xdrive' : ''}${compact ? ' cc-compact' : ''}`}
+        className={`cc-root${isHot ? ' hot' : ''}${market ? ' market' : ''}${compact ? ' cc-compact' : ''}`}
         tabIndex={isSold ? undefined : 0}
         role="article"
         aria-label={`${year} ${brand} ${model}${isSold ? ' — Sold' : ''}`}
@@ -337,7 +337,7 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
           zIndex:        0,
           background:    xd.cardBg,
           border:        xd.border,
-          borderRadius:  xdrive ? 16 : 12,
+          borderRadius:  market ? 16 : 12,
           overflow:      'hidden',
           cursor:        isSold ? 'default' : 'pointer',
           fontFamily:    'system-ui, sans-serif',
@@ -366,7 +366,7 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
               {!imgLoaded && (
                 <div style={{
                   position:       'absolute', inset: 0,
-                  background:     xdrive
+                  background:     market
                     ? 'linear-gradient(90deg,#E2E8F0 25%,#EBF0F6 50%,#E2E8F0 75%)'
                     : 'linear-gradient(90deg,var(--sf-bg2, #0f1623) 25%,var(--sf-card, #182030) 50%,var(--sf-bg2, #0f1623) 75%)',
                   backgroundSize: '200% 100%',
@@ -452,7 +452,7 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
             )}
             {/* Verified-dealer trust chip — marketplace only (mixed dealers);
                 redundant on a single-dealer storefront where every card shares it */}
-            {xdrive && car.dealer_is_verified && (
+            {market && car.dealer_is_verified && (
               // Tick only — the word "VERIFIED" made the pill too long and it
               // clipped against the other badges. The label survives for screen
               // readers and as a hover tooltip.
@@ -661,16 +661,16 @@ const CarCard = ({ car, showDiscountBadge = true, ctaContext, priority = false, 
                   lineHeight:   1,
                   padding:      '3px 7px',
                   borderRadius: 20,
-                  background:   marketBand === 'below' ? (xdrive ? 'rgba(34,197,94,0.15)' : 'rgba(22,163,74,0.09)')
-                              : marketBand === 'fair'  ? (xdrive ? 'rgba(59,130,246,0.15)' : 'rgba(37,99,235,0.08)')
-                              :                         (xdrive ? 'rgba(245,158,11,0.15)' : 'rgba(217,119,6,0.09)'),
-                  color:        marketBand === 'below' ? (xdrive ? '#4ade80' : '#15803d')
-                              : marketBand === 'fair'  ? (xdrive ? '#93c5fd' : '#1d4ed8')
-                              :                         (xdrive ? '#fbbf24' : '#b45309'),
+                  background:   marketBand === 'below' ? (market ? 'rgba(34,197,94,0.15)' : 'rgba(22,163,74,0.09)')
+                              : marketBand === 'fair'  ? (market ? 'rgba(59,130,246,0.15)' : 'rgba(37,99,235,0.08)')
+                              :                         (market ? 'rgba(245,158,11,0.15)' : 'rgba(217,119,6,0.09)'),
+                  color:        marketBand === 'below' ? (market ? '#4ade80' : '#15803d')
+                              : marketBand === 'fair'  ? (market ? '#93c5fd' : '#1d4ed8')
+                              :                         (market ? '#fbbf24' : '#b45309'),
                   border:       `1px solid ${
-                    marketBand === 'below' ? (xdrive ? 'rgba(34,197,94,0.3)'   : 'rgba(22,163,74,0.2)')
-                  : marketBand === 'fair'  ? (xdrive ? 'rgba(59,130,246,0.3)'  : 'rgba(37,99,235,0.18)')
-                  :                         (xdrive ? 'rgba(245,158,11,0.3)'   : 'rgba(217,119,6,0.2)')}`,
+                    marketBand === 'below' ? (market ? 'rgba(34,197,94,0.3)'   : 'rgba(22,163,74,0.2)')
+                  : marketBand === 'fair'  ? (market ? 'rgba(59,130,246,0.3)'  : 'rgba(37,99,235,0.18)')
+                  :                         (market ? 'rgba(245,158,11,0.3)'   : 'rgba(217,119,6,0.2)')}`,
                 }}>
                   {marketBand === 'below' ? '▼ Below Market'
                  : marketBand === 'fair'  ? '● Fair Price'

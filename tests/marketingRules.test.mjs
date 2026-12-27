@@ -26,7 +26,7 @@ assert.ok(checkPost({ ...good, text: 'WhatsApp 012-345 6789' }).errors.includes(
 assert.ok(checkPost({ ...good, text: 'wa.me/60123456789' }).errors.includes('phone_number'));
 
 // brand + claims the platform does not back
-assert.ok(checkPost({ ...good, text: 'Cari kereta di XDrive' }).errors.includes('brand_xdrive'));
+assert.ok(checkPost({ ...good, text: 'Cari kereta di XDrive' }).errors.includes('brand_old_name'));
 assert.ok(checkPost({ ...good, text: 'Every car is inspected' }).errors.includes('unbacked_claim'));
 assert.ok(checkPost({ ...good, text: 'Verified sellers only' }).errors.includes('unbacked_claim'));
 assert.ok(checkPost({ ...good, text: 'Official agent for Proton' }).errors.includes('unbacked_claim'));

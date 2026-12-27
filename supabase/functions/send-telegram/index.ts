@@ -72,7 +72,7 @@ serve(async (req) => {
     // The DESTINATION has to belong to the caller too, not just the bot token.
     // Scoping the token alone left this an open relay: any account without a bot
     // token of its own falls through to the platform bot below, so a caller could
-    // name any chat_id and have arbitrary text delivered from the official XDrive
+    // name any chat_id and have arbitrary text delivered from the official Drevo
     // bot — phishing our own sellers from our own brand. A destination is legal
     // only if it is one of the two ids the caller has already saved on a profile
     // they own: their personal chat (reminders) or their dealership's channel

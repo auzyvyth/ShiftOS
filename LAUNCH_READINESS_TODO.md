@@ -1,8 +1,8 @@
-# XDrive Marketplace — Launch Readiness TODO
+# Drevo Marketplace — Launch Readiness TODO
 
 Source: security + performance audit (2026-08-05). Findings verified against the
 live Supabase DB (`lemdkdizdlcirhbzqlos`) and the code on branch
-`claude/xdrive-marketplace-readiness-0egqwn`.
+the launch-readiness branch.
 
 Legend — **Effort**: S (<1h) / M (half day) / L (multi-day). **Risk**: risk of the
 FIX itself breaking something. Priority tiers are ordered for a thousands-of-listings

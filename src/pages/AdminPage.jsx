@@ -348,7 +348,7 @@ export default function AdminPage() {
   const [reviewFilter, setReviewFilter] = useState("all");
   const [reviewRefreshKey, setReviewRefreshKey] = useState(0);
   // Top-level consoles in the superadmin panel. "shiftos" = the existing SaaS ops
-  // (dealers/approvals/billing…); "xdrive" = public marketplace analytics;
+  // (dealers/approvals/billing…); "marketplace" = public marketplace analytics;
   // "security" = audit forensics, sessions and posture.
   // Surfaces a failed account action instead of leaving the console looking
   // like nothing happened (A2).
@@ -1957,7 +1957,7 @@ export default function AdminPage() {
                         onChange={e => setMktSettings(s => ({ ...s, social_instagram: e.target.value }))}
                         className="adm-input"
                         style={{ flex: 1, minWidth: 240 }}
-                        placeholder="https://instagram.com/xdrive.my"
+                        placeholder="https://instagram.com/drevo.my"
                       />
                     </MktField>
                     <MktField label="Facebook URL">
@@ -1967,7 +1967,7 @@ export default function AdminPage() {
                         onChange={e => setMktSettings(s => ({ ...s, social_facebook: e.target.value }))}
                         className="adm-input"
                         style={{ flex: 1, minWidth: 240 }}
-                        placeholder="https://facebook.com/xdrive.my"
+                        placeholder="https://facebook.com/..."
                       />
                     </MktField>
                     <MktField label="TikTok URL" hint="Leave blank to hide the TikTok icon">
@@ -1977,7 +1977,7 @@ export default function AdminPage() {
                         onChange={e => setMktSettings(s => ({ ...s, social_tiktok: e.target.value || null }))}
                         className="adm-input"
                         style={{ flex: 1, minWidth: 240 }}
-                        placeholder="https://tiktok.com/@xdrive.my"
+                        placeholder="https://tiktok.com/@..."
                       />
                     </MktField>
                   </MktSection>

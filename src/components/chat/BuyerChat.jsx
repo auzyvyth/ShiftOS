@@ -25,7 +25,7 @@ const ChatThread = lazy(() => import('./ChatThread'));
 //
 // The trigger button AND the sheet follow the page's theme: the main
 // marketplace (drevo.my) renders light, a dealer subdomain renders dark.
-// CarDetailPage passes its own isXdrive flag in as `isLight`. Only the
+// CarDetailPage passes its own isMarket flag in as `isLight`. Only the
 // backdrop behind the sheet stays a dark dimmer on both — it's dimming the
 // page, not part of the sheet's own surface.
 //
@@ -54,7 +54,7 @@ function claimChatReturn() {
   } catch { return false; }
 }
 
-const CONSENT_KEY = 'xdrive_chat_terms_v1';
+const CONSENT_KEY = 'drevo_chat_terms_v1';
 
 const hasConsented = () => {
   try { return localStorage.getItem(CONSENT_KEY) === '1'; } catch { return false; }
@@ -63,7 +63,7 @@ const setConsented = () => {
   try { localStorage.setItem(CONSENT_KEY, '1'); } catch { /* private mode — just ask again */ }
 };
 
-// `isLight` follows CarDetailPage's own theme flag (isXdrive). The trigger
+// `isLight` follows CarDetailPage's own theme flag (isMarket). The trigger
 // button has to live on the page's surface, so it takes the page's colours —
 // styling it for the dark theme is what made it invisible on the light one.
 const OPEN_CONTACT_EVENT = 'xd-open-contact';

@@ -32,7 +32,7 @@ export default function InstallPromptCard({ mode, iosBrowser = 'safari', audienc
   const keys = COPY_KEYS[audience] || COPY_KEYS.app;
   return createPortal(
     <>
-      <style>{`@keyframes xdriveInstallIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}`}</style>
+      <style>{`@keyframes drevoInstallIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}`}</style>
       <div
         style={{
           position: 'fixed', left: 0, right: 0, bottom: 0, zIndex: 99999,
@@ -58,7 +58,7 @@ export default function InstallPromptCard({ mode, iosBrowser = 'safari', audienc
             boxShadow: '0 12px 40px rgba(0,0,0,0.45)',
             padding: '13px 14px',
             fontFamily: 'system-ui, sans-serif',
-            animation: 'xdriveInstallIn 220ms ease-out',
+            animation: 'drevoInstallIn 220ms ease-out',
           }}
         >
           <span

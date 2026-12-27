@@ -4,7 +4,7 @@
 //
 // Deployed for months without being committed (v17). That version had no
 // check at all, verify_jwt=false and CORS *: anyone could POST {chat_id,
-// message} and have the XDrive bot send any text to any seller who had linked
+// message} and have the Drevo bot send any text to any seller who had linked
 // Telegram. Now it fails CLOSED unless the caller presents the same
 // x-webhook-secret telegram-notify already uses (vault
 // `telegram_webhook_secret` on the DB side, WEBHOOK_SECRET env here).

@@ -11,7 +11,7 @@ auth emails in edge functions. Checked against live Supabase auth logs and
 - 0 accounts stuck unconfirmed. 3 reset codes requested in 30 days; both password
   users signed in afterwards (the flow works end to end).
 - Last 24h of auth logs: only two error kinds. `captcha_failed` on a password
-  login from a Vercel preview URL (expected — Turnstile only allows xdrive.my,
+  login from a Vercel preview URL (expected — Turnstile only allows the old domain,
   already explained on screen by `captchaErrorMessage`), and two
   `refresh_token_not_found` (a stale session on a device; harmless).
 - All Resend-sending edge functions returned 200 today. They all fall back to
@@ -49,7 +49,7 @@ They disagree:
   `/plans`. They lose their place; `AuthCallbackPage` correctly resumes
   `/dealer-onboarding`.
 - **R3** `AuthCallbackPage.jsx:175-176` — salesman after Google/magic link:
-  hardcoded `https://xdrive.my/...` (a staging/preview sign-in jumps to PROD),
+  hardcoded `https://old-domain/...` (a staging/preview sign-in jumps to PROD),
   and ignores `plan`, so a Premium salesman lands on Lite and is bounced again.
 - **R4** `AuthConfirmPage.jsx:81-94` — used by `send-signup-reminder` links.
   Premium salesman mid-onboarding -> `/salesman-onboarding` (defaults to Lite:

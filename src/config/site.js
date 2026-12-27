@@ -10,7 +10,7 @@
 // canonical one (links, canonical tags, sitemap). Every xdrive.my address now
 // 301s to the same page on drevo.my (vercel.json "redirects"), and xdrive.my
 // stays in OWN_DOMAINS for as long as it redirects, so referrers, old links and
-// <sub>.xdrive.my still count as ours. Keep the domain renewed.
+// <sub>.drevo.my still count as ours. Keep the domain renewed.
 
 export const ROOT_DOMAIN = "drevo.my";
 export const SITE_URL = `https://${ROOT_DOMAIN}`;

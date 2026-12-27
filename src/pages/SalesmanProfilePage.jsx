@@ -1200,7 +1200,7 @@ export default function SalesmanProfilePage() {
               <div className="ap-reviews"><ReviewsSection
                 dealerId={profile.id}
                 sellerName={profile.full_name || firstName || t('ap.thisSeller')}
-                isXdrive
+                isMarket
                 th={LIGHT_REVIEW_TH}
                 onSummary={setReviewSummary}
               /></div>

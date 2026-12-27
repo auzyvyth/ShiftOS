@@ -1,5 +1,5 @@
 // Subdomains a dealer may NOT claim — they collide with infra, routing, auth,
-// or brand namespaces (e.g. admin.xdrive.my, login.xdrive.my). Keep this list
+// or brand namespaces (e.g. admin.drevo.my, login.drevo.my). Keep this list
 // in sync with the DB guard `is_reserved_subdomain()` (migration
 // reserved_subdomain_guard) — the DB is the real enforcement; this is for
 // friendly inline validation before submit.

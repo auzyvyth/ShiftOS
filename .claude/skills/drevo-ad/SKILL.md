@@ -27,7 +27,7 @@ If you learn a new rule, write it into the right one of them.
 - **Hard cut to a red chapter card at every topic change.** No fades between topics.
 - **The first 5 s carry the whole sale.** Retention is about 10%.
 - **BM and EN**, both checked at full size.
-- **Say Drevo, never XDrive.** No invented numbers. Prices match `src/utils/planConfig.js` today.
+- **Say Drevo, never the old name.** No invented numbers. Prices match `src/utils/planConfig.js` today.
 - **Music and effects only**, original (`score.py`). No voice-over, no licensed music.
 - **Do exactly the step asked.** A script request gets a script, not a render.
 

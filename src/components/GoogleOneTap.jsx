@@ -25,7 +25,7 @@ import {
 //      "Authorized Client IDs" so signInWithIdToken accepts the One Tap token.
 
 const CLIENT_ID = GOOGLE_CLIENT_ID;
-const DISMISS_KEY = 'xdrive_onetap_dismissed_at';
+const DISMISS_KEY = 'drevo_onetap_dismissed_at';
 const DISMISS_WINDOW = 24 * 60 * 60 * 1000; // don't nag for 24h after a dismissal
 
 export default function GoogleOneTap() {
@@ -108,7 +108,7 @@ export default function GoogleOneTap() {
           // so it briefly showed a "Dashboard" link to /dashboard (which then
           // bounces a buyer to /account). Now that the profile is corrected,
           // tell the header to re-resolve so it shows "My Account" straight away.
-          window.dispatchEvent(new Event('xdrive:auth-refreshed'));
+          window.dispatchEvent(new Event('drevo:auth-refreshed'));
           const name =
             data.user?.user_metadata?.full_name ||
             data.user?.user_metadata?.name ||

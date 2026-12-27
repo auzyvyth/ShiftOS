@@ -56,7 +56,7 @@ The working examples are the two ads in this folder (Premium tour, renewals).
   Never redraw a screen in code. The first ad did, and it was the worst part.
 - Real seller data and photos only with the seller's OK (premiummotors is the owner's own account).
 - Loan figures come from the app's own maths, labelled as estimates ("bank decides").
-- Say "Drevo", never "XDrive". No invented numbers.
+- Say "Drevo", never the old name. No invented numbers.
 
 ## Sound
 - Original score from `score.py` (no licensed music), effects cued from the same timeline and the

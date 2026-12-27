@@ -1,7 +1,7 @@
 # DESIGN.md — Public Marketplace Design Language
 
-Scope: the public XDrive surfaces — `MarketplacePage`, `MarketplaceHeader`,
-`CarListingPage` (showroom), `CarDetailPage` (xdrive light theme), `CarCard`,
+Scope: the public Drevo surfaces — `MarketplacePage`, `MarketplaceHeader`,
+`CarListingPage` (showroom), `CarDetailPage` (marketplace light theme), `CarCard`,
 homepage/marketing. The **dealer dashboard** has its own light theme documented
 in `CLAUDE.md` (Theme section) — do not apply this file to dashboard panels.
 
@@ -86,7 +86,7 @@ invent a new one.
 
 ## Color
 Light surfaces (marketplace pages including the hero GROUND — see the fold rules
-below for the two dark objects on it — and car detail on xdrive):
+below for the two dark objects on it — and car detail on the marketplace):
 - Page bg `#F7F6F2`; alt section bg `#F2F0EC` / `#EDEAE3` / `#EDE9E3`
 - Hero ramp `#FFFFFF → #FAF9F6 → #F7F6F2` (lands on the page bg, so the fold and
   the body below are one surface with no seam to patch)

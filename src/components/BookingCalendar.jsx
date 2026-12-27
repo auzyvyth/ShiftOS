@@ -59,7 +59,7 @@ export function prefetchBookingSlots(carId, refSlug) {
   }
   return slotCache.get(key);
 }
-export default function BookingCalendar({ carId, refSlug, th, isXdrive, value, onChange }) {
+export default function BookingCalendar({ carId, refSlug, th, isMarket, value, onChange }) {
   const { t } = useTranslation();
   const DOW = [0, 1, 2, 3, 4, 5, 6].map((i) => t(`bk.dow.${i}`));
   const MONTH = Array.from({ length: 12 }, (_, i) => t(`bk.month.${i}`));
@@ -159,7 +159,7 @@ export default function BookingCalendar({ carId, refSlug, th, isXdrive, value, o
               onClick={() => { setOpenDay(cell.key); onChange({ date: cell.key, time: "" }); }}
               style={{
                 ...cellBase, cursor: "pointer",
-                background: selected ? accent : (isXdrive ? "#f3f4f6" : "rgba(255,255,255,0.05)"),
+                background: selected ? accent : (isMarket ? "#f3f4f6" : "rgba(255,255,255,0.05)"),
                 border: selected ? `1px solid ${accent}` : `1px solid ${th.border}`,
                 color: selected ? "#fff" : th.text,
               }}
@@ -191,7 +191,7 @@ export default function BookingCalendar({ carId, refSlug, th, isXdrive, value, o
                     onClick={() => onChange({ date: openDay, time: tv })}
                     style={{
                       padding: "8px 14px", borderRadius: 8, cursor: "pointer", fontSize: 13, fontWeight: 600, fontFamily: "system-ui,sans-serif",
-                      background: sel ? accent : (isXdrive ? "#f3f4f6" : "rgba(255,255,255,0.05)"),
+                      background: sel ? accent : (isMarket ? "#f3f4f6" : "rgba(255,255,255,0.05)"),
                       border: sel ? `1px solid ${accent}` : `1px solid ${th.border}`,
                       color: sel ? "#fff" : th.text,
                     }}

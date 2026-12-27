@@ -168,7 +168,7 @@ const MARKET_SAMPLE_FLOOR = 5;
 const SLOW_SEND_MS = 5000;
 const SEND_TIMEOUT_MS = 30000;
 
-const MarketPriceTag = ({ car, isXdrive, th }) => {
+const MarketPriceTag = ({ car, isMarket, th }) => {
   const { t } = useTranslation();
   // Locked per car at first paint. The page loads with a rough view-provided
   // sample_count, then a background compute_market_avg call overwrites it
@@ -192,14 +192,14 @@ const MarketPriceTag = ({ car, isXdrive, th }) => {
   const ratio = price / avg;
   const band = ratio <= 0.93 ? "below" : ratio >= 1.07 ? "above" : "fair";
   const cfg = {
-    below: { color: isXdrive ? "#15803d" : "#4ade80", Icon: TrendingDown, label: i18n.t('cdp.pricedBelow') },
-    fair:  { color: isXdrive ? "#1d4ed8" : "#93c5fd", Icon: Minus,        label: i18n.t('cdp.pricedInLine') },
-    above: { color: isXdrive ? "#b45309" : "#fbbf24", Icon: TrendingUp,   label: i18n.t('cdp.pricedAbove') },
+    below: { color: isMarket ? "#15803d" : "#4ade80", Icon: TrendingDown, label: i18n.t('cdp.pricedBelow') },
+    fair:  { color: isMarket ? "#1d4ed8" : "#93c5fd", Icon: Minus,        label: i18n.t('cdp.pricedInLine') },
+    above: { color: isMarket ? "#b45309" : "#fbbf24", Icon: TrendingUp,   label: i18n.t('cdp.pricedAbove') },
   }[band];
   const diff = Math.round(Math.abs(price - avg));
   // map ratio across a 0.85–1.15 window onto the track
   const pos = Math.max(4, Math.min(96, ((ratio - 0.85) / 0.3) * 100));
-  const ringBg = isXdrive ? "#ffffff" : "#0d1117";
+  const ringBg = isMarket ? "#ffffff" : "#0d1117";
 
   const method = car.market_precise
     ? [
@@ -320,17 +320,17 @@ const CarDetailsList = ({ rows, th }) => {
 
 /* Prominent warranty banner — promotes the dealer's warranty months from a thin
    line to a highlighted strip directly under the price. Real data only. */
-const WarrantyBanner = ({ car, isXdrive, style }) => {
+const WarrantyBanner = ({ car, isMarket, style }) => {
   if (!(car.warranty_months > 0)) return null;
   // #16a34a on the green tint was 2.9:1. #166534 / #15803d clear AA on it.
-  const head = isXdrive ? '#166534' : '#4ade80';
-  const sub = isXdrive ? '#15803d' : 'rgba(74,222,128,0.75)';
+  const head = isMarket ? '#166534' : '#4ade80';
+  const sub = isMarket ? '#15803d' : 'rgba(74,222,128,0.75)';
   // "Drive with peace of mind" told the buyer nothing. The only warranty facts on
   // record are the month count and whether a certificate was uploaded, so say that
   // and point at the question worth asking instead of inventing reassurance.
   const hasCert = (car.document_types || []).includes('warranty');
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16, padding: '11px 14px', background: isXdrive ? '#f0faf3' : 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.28)', borderRadius: 10, ...style }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16, padding: '11px 14px', background: isMarket ? '#f0faf3' : 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.28)', borderRadius: 10, ...style }}>
       <ShieldCheck size={18} style={{ color: head, flexShrink: 0 }} />
       <div style={{ minWidth: 0 }}>
         <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: head }}>{i18n.t('cdp.warrantyMonths', { count: car.warranty_months })}</p>
@@ -346,11 +346,11 @@ const WarrantyBanner = ({ car, isXdrive, style }) => {
 
 /* Recon trust signals — turns is_recon + import + grades into clear chips
    ("Japan Spec", "Unregistered", "Auction Grade 4.5"). */
-const ReconTrust = ({ car, isXdrive }) => {
+const ReconTrust = ({ car, isMarket }) => {
   if (!car.is_recon) return null;
-  const chipBg = isXdrive ? 'rgba(15,23,42,0.04)' : 'rgba(255,255,255,0.05)';
-  const chipBorder = isXdrive ? 'rgba(15,23,42,0.09)' : 'rgba(255,255,255,0.08)';
-  const chipText = isXdrive ? '#0F172A' : '#e2e8f0';
+  const chipBg = isMarket ? 'rgba(15,23,42,0.04)' : 'rgba(255,255,255,0.05)';
+  const chipBorder = isMarket ? 'rgba(15,23,42,0.09)' : 'rgba(255,255,255,0.08)';
+  const chipText = isMarket ? '#0F172A' : '#e2e8f0';
   const origin = car.import_country ? i18n.t('cdp.importSpec', { country: car.import_country }) : i18n.t('cdp.reconUnit');
   const chips = [
     { label: origin },
@@ -412,7 +412,7 @@ const LIGHT_ACCENT = {
   '#f59e0b': '#b45309',
   '#94a3b8': '#475569',
 };
-const accent = (c, isXdrive) => (isXdrive && LIGHT_ACCENT[c]) || c;
+const accent = (c, isMarket) => (isMarket && LIGHT_ACCENT[c]) || c;
 
 const CDP_DOC_TYPES = {
   registration_card: { get label() { return i18n.t('cdp.docGeran'); }, color: "#0ea5e9" },
@@ -547,16 +547,16 @@ function PriceIncludes({ car, seller, th }) {
    policy on their behalf. */
 // DEPOSIT_POLICY_COPY lives in utils/agentTrust.js, shared with the agent page.
 
-function DepositTerms({ amount, seller, th, isXdrive }) {
+function DepositTerms({ amount, seller, th, isMarket }) {
   if (!(amount > 0)) return null;
   const policy = seller?.deposit_policy || null;
   const copy = policy ? DEPOSIT_POLICY_COPY[policy] : null;
   const unstated = !copy;
   const tone = unstated
-    ? { fg: isXdrive ? '#b45309' : '#fbbf24', bg: 'rgba(245,158,11,0.08)', bd: 'rgba(245,158,11,0.25)' }
+    ? { fg: isMarket ? '#b45309' : '#fbbf24', bg: 'rgba(245,158,11,0.08)', bd: 'rgba(245,158,11,0.25)' }
     : policy === 'non_refundable'
-      ? { fg: isXdrive ? '#b45309' : '#fbbf24', bg: 'rgba(245,158,11,0.08)', bd: 'rgba(245,158,11,0.25)' }
-      : { fg: isXdrive ? '#15803d' : '#4ade80', bg: 'rgba(34,197,94,0.07)', bd: 'rgba(34,197,94,0.22)' };
+      ? { fg: isMarket ? '#b45309' : '#fbbf24', bg: 'rgba(245,158,11,0.08)', bd: 'rgba(245,158,11,0.25)' }
+      : { fg: isMarket ? '#15803d' : '#4ade80', bg: 'rgba(34,197,94,0.07)', bd: 'rgba(34,197,94,0.22)' };
 
   return (
     <div style={{ background: tone.bg, border: `1px solid ${tone.bd}`, borderRadius: 10, padding: '11px 13px', marginBottom: 10 }}>
@@ -636,9 +636,9 @@ function SellerFacts({ rows, th, review, reviewFloor, reviewAnchor }) {
 // other half was in the DB: get_salesman_by_id derived is_verified from a
 // plaintext ic_number that the secure hashed IC path leaves null.) One
 // component now, so the two layouts cannot drift apart again.
-function SellerTypeLine({ isAgent, sellerType, salesmanProfile, dealer, th, isXdrive, anchorId }) {
+function SellerTypeLine({ isAgent, sellerType, salesmanProfile, dealer, th, isMarket, anchorId }) {
   const { t } = useTranslation();
-  const tick = <ShieldCheck size={12} strokeWidth={2.5} style={{ color: isXdrive ? '#2563eb' : '#60a5fa' }} />;
+  const tick = <ShieldCheck size={12} strokeWidth={2.5} style={{ color: isMarket ? '#2563eb' : '#60a5fa' }} />;
 
   if (isAgent) {
     // isAgent (seller_role === 'salesman') only ever fires for a standalone
@@ -663,7 +663,7 @@ function SellerTypeLine({ isAgent, sellerType, salesmanProfile, dealer, th, isXd
   );
 }
 
-function DealerIdentity({ dealer, dealerName, th, isXdrive, anchorId, onCall }) {
+function DealerIdentity({ dealer, dealerName, th, isMarket, anchorId, onCall }) {
   const { t } = useTranslation();
   if (!hasDealerIdentity(dealer)) return null;
 
@@ -707,7 +707,7 @@ function DealerIdentity({ dealer, dealerName, th, isXdrive, anchorId, onCall }) 
     },
   ].filter(Boolean);
 
-  const accent = isXdrive ? '#2563eb' : '#60a5fa';
+  const accent = isMarket ? '#2563eb' : '#60a5fa';
 
   return (
     <div id={anchorId} style={{ marginTop: 40 }}>
@@ -852,14 +852,14 @@ const SIM_FIELDS =
 function Skeleton({ preview = null }) {
   const pvImg = preview?.image ? cdnImg(preview.image, 1280, 72) : null;
   const pvSet = preview?.image ? cdnSrcSet(preview.image, HERO_WIDTHS, 72) : undefined;
-  const isXdrive = !isSubdomain();
-  const pageBg    = isXdrive ? '#F7F6F2' : '#060c14';
-  const card      = isXdrive ? '#ffffff' : '#0a1220';
-  const shimmerGr = isXdrive
+  const isMarket = !isSubdomain();
+  const pageBg    = isMarket ? '#F7F6F2' : '#060c14';
+  const card      = isMarket ? '#ffffff' : '#0a1220';
+  const shimmerGr = isMarket
     ? 'linear-gradient(90deg,#e7eaef 25%,#f1f3f6 50%,#e7eaef 75%)'
     : 'linear-gradient(90deg,#0a1220 25%,#111e30 50%,#0a1220 75%)';
-  const border    = isXdrive ? 'rgba(15,23,42,0.07)' : 'rgba(255,255,255,0.06)';
-  const mosaicGap = isXdrive ? '#e2e6ec' : '#000';
+  const border    = isMarket ? 'rgba(15,23,42,0.07)' : 'rgba(255,255,255,0.06)';
+  const mosaicGap = isMarket ? '#e2e6ec' : '#000';
 
   return (
     <div style={{ background: pageBg, minHeight: '100vh', position: 'relative' }}>
@@ -891,10 +891,10 @@ function Skeleton({ preview = null }) {
           <div style={{ flex:1.55, minWidth:0 }}>
             <div style={{ display:'flex', justifyContent:'space-between', gap:24, marginBottom:20 }}>
               {preview?.title
-                ? <p style={{ fontSize:30, margin:0, color: isXdrive ? '#111827' : '#fff', fontFamily:"'Bebas Neue',sans-serif", letterSpacing:'0.015em' }}>{preview.title}</p>
+                ? <p style={{ fontSize:30, margin:0, color: isMarket ? '#111827' : '#fff', fontFamily:"'Bebas Neue',sans-serif", letterSpacing:'0.015em' }}>{preview.title}</p>
                 : <div className="sk-b" style={{ height:32, width:'46%' }} />}
               {preview?.price
-                ? <p style={{ fontSize:38, margin:0, color: isXdrive ? '#111827' : '#fff', fontFamily:"'Bebas Neue',sans-serif", fontVariantNumeric:'tabular-nums' }}>{fmtPrice(preview.price)}</p>
+                ? <p style={{ fontSize:38, margin:0, color: isMarket ? '#111827' : '#fff', fontFamily:"'Bebas Neue',sans-serif", fontVariantNumeric:'tabular-nums' }}>{fmtPrice(preview.price)}</p>
                 : <div className="sk-b" style={{ height:38, width:'24%' }} />}
             </div>
             <div className="sk-b" style={{ height:1, marginBottom:20 }} />
@@ -931,11 +931,11 @@ function Skeleton({ preview = null }) {
       <div className="sk-mobile" style={{ padding:'20px 20px 0' }}>
         <div className="sk-b" style={{ height:10, width:'18%', marginBottom:10 }} />
         {preview?.heading
-          ? <p style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:'clamp(1.7rem,7.5vw,2.4rem)', lineHeight:1.05, letterSpacing:'0.01em', margin:'0 0 8px', color: isXdrive ? '#111827' : '#fff' }}>{preview.heading}</p>
+          ? <p style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:'clamp(1.7rem,7.5vw,2.4rem)', lineHeight:1.05, letterSpacing:'0.01em', margin:'0 0 8px', color: isMarket ? '#111827' : '#fff' }}>{preview.heading}</p>
           : <div className="sk-b" style={{ height:44, width:'72%', marginBottom:8 }} />}
         <div className="sk-b" style={{ height:13, width:'42%', marginBottom:16 }} />
         {preview?.price
-          ? <p style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:'2.6rem', lineHeight:1, margin:'0 0 4px', color: isXdrive ? '#111827' : '#fff' }}>{fmtPrice(preview.price)}</p>
+          ? <p style={{ fontFamily:"'Bebas Neue',sans-serif", fontSize:'2.6rem', lineHeight:1, margin:'0 0 4px', color: isMarket ? '#111827' : '#fff' }}>{fmtPrice(preview.price)}</p>
           : <div className="sk-b" style={{ height:38, width:'55%', marginBottom:4 }} />}
         <div className="sk-b" style={{ height:1, margin:'16px 0 20px' }} />
       </div>
@@ -1132,15 +1132,15 @@ function MonthlyLink({ amount, th, onOpen }) {
 
 export default function CarDetailPage() {
   const { t } = useTranslation();
-  const isXdrive = !isSubdomain();
+  const isMarket = !isSubdomain();
   // On a dealer's own site only THAT dealer's cars may open. The route took any
   // slug, so a competitor's car (or any seller's) showed inside the dealership's
   // branded, dark storefront as if it were theirs.
   const { tenant: pageTenant, loading: pageTenantLoading } = useTenant();
-  useMarketplaceTracking(isXdrive);
+  useMarketplaceTracking(isMarket);
 
   /* ── Light-theme colour tokens (drevo.my only) ── */
-  const th = isXdrive ? {
+  const th = isMarket ? {
     pageBg:    '#F7F6F2',
     card:      '#ffffff',
     card2:     '#EEF1F5',
@@ -1835,7 +1835,7 @@ export default function CarDetailPage() {
           .neq("id", car.id)
           .order("created_at", { ascending: false })
           .limit(12);
-        if (!isXdrive && car.dealer_id) q = q.eq("dealer_id", car.dealer_id);
+        if (!isMarket && car.dealer_id) q = q.eq("dealer_id", car.dealer_id);
         return q;
       };
 
@@ -2142,12 +2142,12 @@ export default function CarDetailPage() {
   }
 
   /* ── early returns ── */
-  const foreignCar = !isXdrive && !!car && !!pageTenant?.id && car.dealer_id !== pageTenant.id;
+  const foreignCar = !isMarket && !!car && !!pageTenant?.id && car.dealer_id !== pageTenant.id;
   useEffect(() => {
     // The car belongs to someone else: send the buyer to the main marketplace page for it.
     if (foreignCar) window.location.replace(`${SITE_URL}/showroom/${car.slug || car.id}`);
   }, [foreignCar]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (loading || foreignCar || (!isXdrive && pageTenantLoading)) return <Skeleton preview={foreignCar ? null : getCarPreview(slug)} />;
+  if (loading || foreignCar || (!isMarket && pageTenantLoading)) return <Skeleton preview={foreignCar ? null : getCarPreview(slug)} />;
   if (loadError || notFound) {
     const browseTo = isSubdomain() ? "/cars" : "/showroom";
     if (loadError)
@@ -2680,7 +2680,7 @@ export default function CarDetailPage() {
       `}</style>
 
       {/* ── Drevo light-theme overrides ── */}
-      {isXdrive && <style>{`
+      {isMarket && <style>{`
         body { background: #F7F6F2 !important; }
         .cdp-root { background: #F7F6F2 !important; color: #0F172A !important; }
         .cdp-header {
@@ -2723,13 +2723,13 @@ export default function CarDetailPage() {
             landing from Google had one way out: back to Google. Phones keep the
             photo-first floating header. display:contents keeps .mh-root sticky
             against the page, not against this wrapper. */}
-        {isXdrive && (
+        {isMarket && (
           <div className="cdp-desktop-only" style={{ display: 'contents' }}>
             <MarketplaceHeader />
           </div>
         )}
         {/* ── header ── */}
-        <header className={`cdp-header${isXdrive ? " cdp-header-xd" : ""}${showTitle ? " cdp-header-scrolled" : ""}`} style={{ '--cdp-progress': headerProgress }}>
+        <header className={`cdp-header${isMarket ? " cdp-header-xd" : ""}${showTitle ? " cdp-header-scrolled" : ""}`} style={{ '--cdp-progress': headerProgress }}>
           <button className="cdp-hdr-icon cdp-back-btn" onClick={handleBack} aria-label={t('cdp.back')}>
             <ArrowLeft size={22} />
           </button>
@@ -2743,7 +2743,7 @@ export default function CarDetailPage() {
               listingId={car?.id}
               size={21}
               style={{ padding: 7, filter: showTitle ? 'none' : 'drop-shadow(0 1px 4px rgba(0,0,0,0.55))' }}
-              idleColor={showTitle ? (isXdrive ? '#64748b' : 'rgba(255,255,255,0.72)') : '#fff'}
+              idleColor={showTitle ? (isMarket ? '#64748b' : 'rgba(255,255,255,0.72)') : '#fff'}
             />
             <button
               className={`cdp-hdr-icon cdp-hdr-compare${car?.id && isInCompare(car.id) ? ' cdp-hdr-on' : ''}`}
@@ -2817,7 +2817,7 @@ export default function CarDetailPage() {
           {isHot && (
             <div style={{ display:'flex', alignItems:'center', gap:8, marginTop:6 }}>
               <span style={{ fontSize:13, color: th.textMuted, textDecoration:'line-through' }}>{fmtPrice(car.original_price)}</span>
-              <span style={{ background:'rgba(220,38,38,0.1)', border:'1px solid rgba(220,38,38,0.2)', color: isXdrive ? '#b91c1c' : '#f87171', fontSize:'11px', padding:'2px 7px', borderRadius:'4px', fontWeight:600, letterSpacing:'0.04em' }}>SAVE {fmtPrice(saving)}</span>
+              <span style={{ background:'rgba(220,38,38,0.1)', border:'1px solid rgba(220,38,38,0.2)', color: isMarket ? '#b91c1c' : '#f87171', fontSize:'11px', padding:'2px 7px', borderRadius:'4px', fontWeight:600, letterSpacing:'0.04em' }}>SAVE {fmtPrice(saving)}</span>
             </div>
           )}
           <div style={{ display:'flex', alignItems:'center', gap:10, marginTop:8, flexWrap:'wrap' }}>
@@ -2827,7 +2827,7 @@ export default function CarDetailPage() {
                 carPrice={shownPrice}
                 car={car}
                 carName={`${car.brand} ${nameplate}`}
-                isLight={isXdrive}
+                isLight={isMarket}
                 onTalkToSeller={enquiryClick}
                 talkToSellerLabel={enquiryLabel}
               />
@@ -2836,7 +2836,7 @@ export default function CarDetailPage() {
           <OfferPriceLine offer={cardOffer} variantId={newCarVariant?.model_id} price={shownPrice} th={th} />
           <VariantChips variants={newCarVariants} current={newCarVariant} onPick={chooseNewCarVariant} th={th} />
           <ColourChips colours={newCarColours} picked={pickedColour} onPick={setColourPick} colourRows={colourRows} th={th} />
-          <div style={{ marginTop:8 }}><MarketPriceTag car={car} isXdrive={isXdrive} th={th} /></div>
+          <div style={{ marginTop:8 }}><MarketPriceTag car={car} isMarket={isMarket} th={th} /></div>
           {[car.city, car.state].filter(Boolean).length > 0 && (
             <p style={{ fontSize:13, color: th.textSec, margin:'10px 0 0', display:'flex', alignItems:'center', gap:5 }}>
               <MapPin size={13} /> {[car.city, car.state].filter(Boolean).join(", ")}
@@ -2851,16 +2851,16 @@ export default function CarDetailPage() {
               {isReserved && <span style={{ background:'rgba(220,38,38,0.08)', border:'1px solid rgba(220,38,38,0.22)', color:'#dc2626', fontSize:'10px', padding:'4px 10px', borderRadius:'5px', letterSpacing:'0.12em', textTransform:'uppercase', fontWeight:700 }}>{t('cdp.reserved')}</span>}
               {isHot   && <span style={{ background:'rgba(220,38,38,0.1)', border:'1px solid rgba(220,38,38,0.28)', color:'#dc2626', fontSize:'10px', padding:'4px 10px', borderRadius:'5px', letterSpacing:'0.12em', textTransform:'uppercase', fontWeight:700 }}>{t('cdp.hotDeal')}</span>}
               {hasDocuments && (docsVerified
-                ? <span style={{ display:'inline-flex', alignItems:'center', gap:5, background:'rgba(22,163,74,0.08)', border:'1px solid rgba(22,163,74,0.25)', color: isXdrive ? '#16a34a' : '#4ade80', fontSize:'10px', padding:'4px 10px', borderRadius:'5px', letterSpacing:'0.12em', textTransform:'uppercase', fontWeight:700 }}><BadgeCheck size={11} /> {t('cdp.verifiedDocs')}</span>
-                : <span style={{ display:'inline-flex', alignItems:'center', gap:5, background:'rgba(148,163,184,0.1)', border:'1px solid rgba(148,163,184,0.25)', color: isXdrive ? '#475569' : '#94a3b8', fontSize:'10px', padding:'4px 10px', borderRadius:'5px', letterSpacing:'0.12em', textTransform:'uppercase', fontWeight:700 }}><FileText size={11} /> {t('cdp.docsOnFile')}</span>
+                ? <span style={{ display:'inline-flex', alignItems:'center', gap:5, background:'rgba(22,163,74,0.08)', border:'1px solid rgba(22,163,74,0.25)', color: isMarket ? '#16a34a' : '#4ade80', fontSize:'10px', padding:'4px 10px', borderRadius:'5px', letterSpacing:'0.12em', textTransform:'uppercase', fontWeight:700 }}><BadgeCheck size={11} /> {t('cdp.verifiedDocs')}</span>
+                : <span style={{ display:'inline-flex', alignItems:'center', gap:5, background:'rgba(148,163,184,0.1)', border:'1px solid rgba(148,163,184,0.25)', color: isMarket ? '#475569' : '#94a3b8', fontSize:'10px', padding:'4px 10px', borderRadius:'5px', letterSpacing:'0.12em', textTransform:'uppercase', fontWeight:700 }}><FileText size={11} /> {t('cdp.docsOnFile')}</span>
               )}
             </div>
           )}
           {/* Trust + feature badges — moved BELOW the stats grid, tidied into an
               even 2-column grid */}
           <div style={{ marginTop:16 }}>
-            <WarrantyBanner car={car} isXdrive={isXdrive} />
-            <ReconTrust car={car} isXdrive={isXdrive} />
+            <WarrantyBanner car={car} isMarket={isMarket} />
+            <ReconTrust car={car} isMarket={isMarket} />
           </div>
           <div style={{ height:1, margin:'20px 0', background: th.border }} />
         </div>
@@ -2895,7 +2895,7 @@ export default function CarDetailPage() {
                       <p style={{ fontSize:13, color: th.text, fontWeight:600, marginBottom:1, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{displayName}</p>
                       {isAgent && salesmanProfile?.job_title && <p style={{ fontSize:12, color: th.textSec, margin:'0 0 1px' }}>{salesmanProfile.job_title}</p>}
                       <p style={{ fontSize:11, color: th.textSec }}>
-                        <SellerTypeLine isAgent={isAgent} sellerType={car.seller_type} salesmanProfile={salesmanProfile} dealer={dealer} th={th} isXdrive={isXdrive} anchorId="dealer-identity-m" />
+                        <SellerTypeLine isAgent={isAgent} sellerType={car.seller_type} salesmanProfile={salesmanProfile} dealer={dealer} th={th} isMarket={isMarket} anchorId="dealer-identity-m" />
                       </p>
                     </div>
                     <div style={{ textAlign:'right' }}>
@@ -2909,7 +2909,7 @@ export default function CarDetailPage() {
               <div style={{ height:1, background: th.border, margin:'14px 0' }} />
               <div>
                 <PriceIncludes car={car} seller={seller} th={th} />
-                <DepositTerms amount={car.deposit_amount} seller={seller} th={th} isXdrive={isXdrive} />
+                <DepositTerms amount={car.deposit_amount} seller={seller} th={th} isMarket={isMarket} />
               </div>
               {/* Tertiary actions — quiet text links, not more buttons */}
               <div style={{ display:'flex', alignItems:'center', justifyContent:'center', gap:18, marginTop:14, flexWrap:'wrap' }}>
@@ -2973,7 +2973,7 @@ export default function CarDetailPage() {
                   <div style={{ marginTop:24, paddingTop:20, borderTop:`1px solid ${th.border}` }}>
                     <p style={{ fontSize:10, textTransform:'uppercase', letterSpacing:'0.16em', color: th.textMuted, fontWeight:700, marginBottom:14 }}>{t('cdp.conditionReport')}</p>
                     <div style={{ background: th.card, border:`1px solid ${th.border}`, borderRadius:12, padding:'16px 20px' }}>
-                      <DamageMap value={damageMarks} readOnly theme={isXdrive ? "light" : "dark"} />
+                      <DamageMap value={damageMarks} readOnly theme={isMarket ? "light" : "dark"} />
                       <p style={{ fontSize:12, color: th.textSec, marginTop:14, lineHeight:1.6 }}>{conditionSummary}</p>
                       {conditionDeclaredOn && (
                         <p style={{ fontSize:11, color: th.textMuted, marginTop:4 }}>{i18n.t('cdp.declaredOn', { date: conditionDeclaredOn })}</p>
@@ -3033,7 +3033,7 @@ export default function CarDetailPage() {
                 // unregistered recon). The row still renders — the buyer learns it
                 // here rather than at the deposit stage.
                 const geranNote = key === 'registration_card' && !doc ? geranStatusLabel(car.geran_status) : null;
-                const okColor  = accent(geranNote ? '#f59e0b' : baseColor, isXdrive);
+                const okColor  = accent(geranNote ? '#f59e0b' : baseColor, isMarket);
                 const okBorder = geranNote ? 'rgba(245,158,11,0.3)' : baseBorder;
                 const available = !!doc || byDate || !!geranNote;
                 if (!available) return null;
@@ -3104,10 +3104,10 @@ export default function CarDetailPage() {
               {car.warranty_months > 0 && (
               <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 14px', background: th.card, border:`1px solid ${th.border}`, borderRadius:9 }}>
                 <div style={{ display:'flex', alignItems:'center', gap:8 }}>
-                  <Shield size={13} style={{ color: accent('#34d399', isXdrive) }} />
+                  <Shield size={13} style={{ color: accent('#34d399', isMarket) }} />
                   <p style={{ fontSize:12, color: th.text, fontWeight:500, margin:0 }}>{t('cdp.warranty')}</p>
                 </div>
-                <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:10, fontWeight:600, color:accent('#34d399', isXdrive), whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />
+                <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:10, fontWeight:600, color:accent('#34d399', isMarket), whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />
                   {`${car.warranty_months} months`}
                 </span>
               </div>
@@ -3116,7 +3116,7 @@ export default function CarDetailPage() {
                 const PC = [
                   { key:'part_exchange',    label: i18n.t('cdp.chipPartExchange'),      color:'#60a5fa' },
                   { key:'whatsapp_chat',    label: i18n.t('cdp.chipWhatsAppChat'),      color:'#4ade80' },
-                  { key:'video_walkthrough',label: i18n.t('cdp.chipVideo'),  color: isXdrive ? '#dc2626' : '#f87171' },
+                  { key:'video_walkthrough',label: i18n.t('cdp.chipVideo'),  color: isMarket ? '#dc2626' : '#f87171' },
                   { key:'warranty_incl',    label: i18n.t('cdp.chipWarranty'),  color:'#34d399' },
                   { key:'verified_docs',    label: i18n.t('cdp.chipVerifiedDocs'),      color:'#4ade80' },
                   { key:'book_viewing',     label: i18n.t('cdp.chipBook'),     color:'#60a5fa' },
@@ -3128,7 +3128,7 @@ export default function CarDetailPage() {
                     {PC.map(({ key, label, color }) => (
                       <div key={key} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'10px 14px', background: th.card, border:`1px solid ${th.border}`, borderRadius:9 }}>
                         <p style={{ fontSize:12, color: th.text, fontWeight:500, margin:0 }}>{label}</p>
-                        <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:10, fontWeight:600, color:accent(color, isXdrive), whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />{t('cdp.available')}</span>
+                        <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:10, fontWeight:600, color:accent(color, isMarket), whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />{t('cdp.available')}</span>
                       </div>
                     ))}
                   </>
@@ -3227,7 +3227,7 @@ export default function CarDetailPage() {
           {/* Reviews + Q&A, one section (mobile) */}
           <SellerFeedback dealerId={car.dealer_id} listingId={car.id} sellerName={dealerName} th={th} anchorId="reviews-m" onSummary={handleReviewSummary} />
 
-          <DealerIdentity dealer={dealer} dealerName={dealerName} th={th} isXdrive={isXdrive} anchorId="dealer-identity-m" onCall={handleCall} />
+          <DealerIdentity dealer={dealer} dealerName={dealerName} th={th} isMarket={isMarket} anchorId="dealer-identity-m" onCall={handleCall} />
 
           {/* Report lives down here, not beside the price — rare action. */}
           <div style={{ marginTop:24 }}>
@@ -3289,9 +3289,9 @@ export default function CarDetailPage() {
               </button>
             ))}
             {/* Save / compare / share sit on the photo: the site header has
-                none of them on desktop xdrive. Dealer subdomains keep them in
+                none of them on the desktop marketplace. Dealer subdomains keep them in
                 their floating header. */}
-            {isXdrive && (() => {
+            {isMarket && (() => {
               const inCmp = car?.id && isInCompare(car.id);
               return (
                 <div className="cdp-g-actions">
@@ -3349,7 +3349,7 @@ export default function CarDetailPage() {
                 {isHot && (
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 8, marginTop: 6 }}>
                     <span style={{ fontSize: 13, color: th.textMuted, textDecoration: "line-through" }}>{fmtPrice(car.original_price)}</span>
-                    <span style={{ background: "rgba(220,38,38,0.1)", border: "1px solid rgba(220,38,38,0.2)", color: isXdrive ? "#b91c1c" : "#f87171", fontSize: 11, padding: "2px 7px", borderRadius: 4, fontWeight: 600, letterSpacing: "0.04em" }}>SAVE {fmtPrice(saving)}</span>
+                    <span style={{ background: "rgba(220,38,38,0.1)", border: "1px solid rgba(220,38,38,0.2)", color: isMarket ? "#b91c1c" : "#f87171", fontSize: 11, padding: "2px 7px", borderRadius: 4, fontWeight: 600, letterSpacing: "0.04em" }}>SAVE {fmtPrice(saving)}</span>
                   </div>
                 )}
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 10, marginTop: 8, flexWrap: "wrap" }}>
@@ -3359,14 +3359,14 @@ export default function CarDetailPage() {
                       carPrice={shownPrice}
                       car={car}
                       carName={carTitle}
-                      isLight={isXdrive}
+                      isLight={isMarket}
                       onTalkToSeller={enquiryClick}
                       talkToSellerLabel={enquiryLabel}
                     />
                   )}
                 </div>
                 <div style={{ marginTop: 8, display: "flex", justifyContent: "flex-end" }}>
-                  <MarketPriceTag car={car} isXdrive={isXdrive} th={th} />
+                  <MarketPriceTag car={car} isMarket={isMarket} th={th} />
                 </div>
                 <OfferPriceLine offer={cardOffer} variantId={newCarVariant?.model_id} price={shownPrice} th={th} align="right" />
               </div>
@@ -3442,7 +3442,7 @@ export default function CarDetailPage() {
                       gap: 5,
                       background: "rgba(22,163,74,0.08)",
                       border: "1px solid rgba(22,163,74,0.25)",
-                      color: isXdrive ? "#16a34a" : "#4ade80",
+                      color: isMarket ? "#16a34a" : "#4ade80",
                       fontSize: "10px",
                       padding: "4px 10px",
                       borderRadius: "5px",
@@ -3461,7 +3461,7 @@ export default function CarDetailPage() {
                       gap: 5,
                       background: "rgba(148,163,184,0.1)",
                       border: "1px solid rgba(148,163,184,0.25)",
-                      color: isXdrive ? "#475569" : "#94a3b8",
+                      color: isMarket ? "#475569" : "#94a3b8",
                       fontSize: "10px",
                       padding: "4px 10px",
                       borderRadius: "5px",
@@ -3474,13 +3474,13 @@ export default function CarDetailPage() {
                   </span>
                 ))}
               </div>
-              <WarrantyBanner car={car} isXdrive={isXdrive} style={{ marginBottom: 0, flex: "0 1 auto" }} />
+              <WarrantyBanner car={car} isMarket={isMarket} style={{ marginBottom: 0, flex: "0 1 auto" }} />
               </div>
             )}
             {/* Recon trust signals. The feature chips that sat here are gone
                 on desktop: the Features tab below lists every one. */}
             <div style={{ marginBottom: 32 }}>
-              <ReconTrust car={car} isXdrive={isXdrive} />
+              <ReconTrust car={car} isMarket={isMarket} />
             </div>
 
             {/* Description */}
@@ -3614,7 +3614,7 @@ export default function CarDetailPage() {
                             padding: "16px 20px",
                           }}
                         >
-                          <DamageMap value={damageMarks} readOnly theme={isXdrive ? "light" : "dark"} />
+                          <DamageMap value={damageMarks} readOnly theme={isMarket ? "light" : "dark"} />
                           <p
                             style={{
                               fontSize: 12,
@@ -3715,7 +3715,7 @@ export default function CarDetailPage() {
                   const byDate = isPusp && (b5 || b7);
                   // See the mobile row above — a declared reason keeps the row alive.
                   const geranNote = key === 'registration_card' && !doc ? geranStatusLabel(car.geran_status) : null;
-                  const okColor  = accent(geranNote ? '#f59e0b' : baseColor, isXdrive);
+                  const okColor  = accent(geranNote ? '#f59e0b' : baseColor, isMarket);
                   const okBorder = geranNote ? 'rgba(245,158,11,0.3)' : baseBorder;
                   const available = !!doc || byDate || !!geranNote;
                   if (!available) return null;
@@ -3793,13 +3793,13 @@ export default function CarDetailPage() {
                 {car.warranty_months > 0 && (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', background: th.card, border: `1px solid ${th.borderSec}`, borderRadius: 10 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <Shield size={15} style={{ color: accent('#34d399', isXdrive) }} />
+                    <Shield size={15} style={{ color: accent('#34d399', isMarket) }} />
                     <div>
                       <p style={{ fontSize: 13, color: th.textSec, fontWeight: 500, margin: 0 }}>{t('cdp.warranty')}</p>
                       <p style={{ fontSize: 11, color: th.textMuted, margin: '2px 0 0' }}>{t('cdp.includedWithPurchase')}</p>
                     </div>
                   </div>
-                  <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:11, fontWeight:600, color:accent('#34d399', isXdrive), whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />
+                  <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:11, fontWeight:600, color:accent('#34d399', isMarket), whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />
                     {`${car.warranty_months} months`}
                   </span>
                 </div>
@@ -3808,7 +3808,7 @@ export default function CarDetailPage() {
                   const PERK_CFG = [
                     { key: 'part_exchange',    label: i18n.t('cdp.chipPartExchange'),      color: '#60a5fa' },
                     { key: 'whatsapp_chat',    label: i18n.t('cdp.chipWhatsAppChat'),      color: '#4ade80' },
-                    { key: 'video_walkthrough',label: i18n.t('cdp.chipVideo'),  color: isXdrive ? '#dc2626' : '#f87171' },
+                    { key: 'video_walkthrough',label: i18n.t('cdp.chipVideo'),  color: isMarket ? '#dc2626' : '#f87171' },
                     { key: 'warranty_incl',    label: i18n.t('cdp.chipWarranty'),  color: '#34d399' },
                     { key: 'verified_docs',    label: i18n.t('cdp.chipVerifiedDocs'),      color: '#4ade80' },
                     { key: 'book_viewing',     label: i18n.t('cdp.chipBook'),     color: '#60a5fa' },
@@ -3820,7 +3820,7 @@ export default function CarDetailPage() {
                       {PERK_CFG.map(({ key, label, color }) => (
                         <div key={key} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', background: th.card, border: `1px solid ${th.borderSec}`, borderRadius: 10 }}>
                           <p style={{ fontSize: 13, color: th.textSec, fontWeight: 500, margin: 0 }}>{label}</p>
-                          <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:11, fontWeight:600, color:accent(color, isXdrive), whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />{t('cdp.available')}</span>
+                          <span style={{ display:'inline-flex', alignItems:'center', gap:6, fontSize:11, fontWeight:600, color:accent(color, isMarket), whiteSpace:'nowrap' }}><span aria-hidden="true" style={{ width:6, height:6, borderRadius:'50%', background:'currentColor', flexShrink:0 }} />{t('cdp.available')}</span>
                         </div>
                       ))}
                     </>
@@ -3935,7 +3935,7 @@ export default function CarDetailPage() {
             )}
 
             {/* ── ABOUT THIS DEALER (desktop) ── */}
-            <DealerIdentity dealer={dealer} dealerName={dealerName} th={th} isXdrive={isXdrive} anchorId="dealer-identity-d" onCall={handleCall} />
+            <DealerIdentity dealer={dealer} dealerName={dealerName} th={th} isMarket={isMarket} anchorId="dealer-identity-d" onCall={handleCall} />
 
             {/* ── REVIEWS + Q&A, one section (desktop) ── */}
             <SellerFeedback dealerId={car.dealer_id} listingId={car.id} sellerName={dealerName} th={th} anchorId="reviews-d" onSummary={handleReviewSummary} />
@@ -3953,7 +3953,7 @@ export default function CarDetailPage() {
           {/* ── RIGHT: the seller card. Sticky, but only beside the details
               (its grid ends before the full-width strips below). The price
               moved to the title row: said once, next to the car. ── */}
-          <div className="cdp-sidebar" style={{ width: 360, flexShrink: 0, position: 'sticky', top: isXdrive ? 'calc(var(--mh-h, 0px) + 16px)' : 76, maxHeight: isXdrive ? 'calc(100vh - var(--mh-h, 0px) - 32px)' : 'calc(100vh - 92px)', overflowY: 'auto', scrollbarWidth: 'none', background: isXdrive ? '#ffffff' : 'linear-gradient(160deg, #09111f 0%, #0a1220 100%)', border: `1px solid ${isXdrive ? 'rgba(0,0,0,0.09)' : 'rgba(255,255,255,0.07)'}`, borderRadius: 16, padding: '28px 24px' }}>
+          <div className="cdp-sidebar" style={{ width: 360, flexShrink: 0, position: 'sticky', top: isMarket ? 'calc(var(--mh-h, 0px) + 16px)' : 76, maxHeight: isMarket ? 'calc(100vh - var(--mh-h, 0px) - 32px)' : 'calc(100vh - 92px)', overflowY: 'auto', scrollbarWidth: 'none', background: isMarket ? '#ffffff' : 'linear-gradient(160deg, #09111f 0%, #0a1220 100%)', border: `1px solid ${isMarket ? 'rgba(0,0,0,0.09)' : 'rgba(255,255,255,0.07)'}`, borderRadius: 16, padding: '28px 24px' }}>
             {/* SELLER — first, as the card's heading */}
             {(() => {
               const isAgent = car.seller_role === 'salesman' || !!salesmanProfile;
@@ -3971,7 +3971,7 @@ export default function CarDetailPage() {
                     <p style={{ fontSize: 13.5, color: th.text, fontWeight: 600, margin: '0 0 1px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{displayName}</p>
                     {isAgent && salesmanProfile?.job_title && <p style={{ fontSize: 12, color: th.textSec, margin: '0 0 1px' }}>{salesmanProfile.job_title}</p>}
                     <p style={{ fontSize: 12, color: th.textSec, margin: 0 }}>
-                      <SellerTypeLine isAgent={isAgent} sellerType={car.seller_type} salesmanProfile={salesmanProfile} dealer={dealer} th={th} isXdrive={isXdrive} anchorId="dealer-identity-d" />
+                      <SellerTypeLine isAgent={isAgent} sellerType={car.seller_type} salesmanProfile={salesmanProfile} dealer={dealer} th={th} isMarket={isMarket} anchorId="dealer-identity-d" />
                     </p>
                   </div>
                   {sellerPageUrl && !isSubdomain() && (
@@ -4003,7 +4003,7 @@ export default function CarDetailPage() {
             {/* RAPTOR-6 — same single Contact button as the mobile bar. Both
                 must stay in step or the two layouts drift. */}
             <div style={{ marginTop: 10 }}>
-              <BuyerChat listingId={car.id} isLight={isXdrive} variant="outline"
+              <BuyerChat listingId={car.id} isLight={isMarket} variant="outline"
                 carName={[car.year, car.brand, car.model].filter(Boolean).join(' ')}
                 sellerName={repFirstName ? `Chat with ${repFirstName}` : null}
                 onWhatsApp={enquiryClick} whatsappLabel={enquiryLabel}
@@ -4012,7 +4012,7 @@ export default function CarDetailPage() {
 
             <div style={{ marginTop: 16 }}>
               <PriceIncludes car={car} seller={seller} th={th} />
-              <DepositTerms amount={car.deposit_amount} seller={seller} th={th} isXdrive={isXdrive} />
+              <DepositTerms amount={car.deposit_amount} seller={seller} th={th} isMarket={isMarket} />
             </div>
           </div>{/* end sidebar */}
         </div>{/* end body wrap */}
@@ -4067,7 +4067,7 @@ export default function CarDetailPage() {
                   carYear={car.year ? String(car.year) : ''}
                   carColor={car.colour || ''}
                   carImage={car.images?.length ? car.images[0] : null}
-                  light={isXdrive}
+                  light={isMarket}
                   dealer={dealer}
                   salesman={salesmanProfile}
                   sellerPageUrl={sellerPageUrl}
@@ -4090,12 +4090,12 @@ export default function CarDetailPage() {
             onOpenPhoto={(i) => { if (i !== activeIdx) go(i, i > activeIdx ? "next" : "prev"); setLbOpen(true); }}
             onClose={() => setGridAt(null)}
             lightboxOpen={lbOpen}
-            save={<HeartButton listingId={car?.id} size={17} idleColor={isXdrive ? "#0F172A" : "#fff"} style={{ padding: 0 }} />}
+            save={<HeartButton listingId={car?.id} size={17} idleColor={isMarket ? "#0F172A" : "#fff"} style={{ padding: 0 }} />}
             onShare={handleShare}
             tyres={car?.tyres}
             shareCopied={shareCopied}
             onBook={isOwnListing ? null : () => { setGridAt(null); handleBookingClick(); }}
-            light={isXdrive}
+            light={isMarket}
           />
         )}
 
@@ -4151,15 +4151,15 @@ export default function CarDetailPage() {
       {/* ── mobile sticky bar ── */}
       <div className="cdp-mobile-bar">
         <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:2, padding:'0 4px', flexShrink:0 }}>
-          <HeartButton listingId={car?.id} size={20} style={isXdrive ? { color: 'rgba(0,0,0,0.5)' } : undefined} />
-          <span style={{ fontSize:9, color: isXdrive ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.35)', fontFamily:"var(--xd-font-body)" }}>{t('cdp.save')}</span>
+          <HeartButton listingId={car?.id} size={20} style={isMarket ? { color: 'rgba(0,0,0,0.5)' } : undefined} />
+          <span style={{ fontSize:9, color: isMarket ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.35)', fontFamily:"var(--xd-font-body)" }}>{t('cdp.save')}</span>
         </div>
         {/* Compare moved up beside the calculator in the title strip so it isn't
             missed; kept out of this bar to avoid duplicating it. */}
         {/* RAPTOR-6 — same one Contact sheet as the CTA card above (WhatsApp /
             in-app chat / call), not a bare WhatsApp deep link. */}
         <div className="cdp-mobile-bar-contact">
-          <BuyerChat listingId={car.id} isLight={isXdrive}
+          <BuyerChat listingId={car.id} isLight={isMarket}
             carName={[car.year, car.brand, car.model].filter(Boolean).join(' ')}
             sellerName={repFirstName ? `Chat with ${repFirstName}` : null}
             onWhatsApp={enquiryClick} whatsappLabel={enquiryLabel}
@@ -4291,7 +4291,7 @@ export default function CarDetailPage() {
                       carId={car.id}
                       refSlug={getRef() || null}
                       th={th}
-                      isXdrive={isXdrive}
+                      isMarket={isMarket}
                       value={{ date: form.date, time: form.time }}
                       onChange={({ date, time }) => { setForm(f => ({ ...f, date, time })); clearBookError('slot'); }}
                     />

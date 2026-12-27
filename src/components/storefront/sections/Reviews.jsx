@@ -11,7 +11,7 @@ export default function Reviews({ tenant, siteName }) {
             <ReviewsSection
               dealerId={tenant.id}
               sellerName={siteName}
-              isXdrive={false}
+              isMarket={false}
               th={DARK_REVIEW_TH}
             />
           </div>

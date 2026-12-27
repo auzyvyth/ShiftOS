@@ -62,7 +62,7 @@ const AddCarForm       = React.lazy(() => import("../components/AddCarForm"));
 import VerifyBadgePrompt from "../components/kyc/VerifyBadgePrompt";
 const CRMPanel         = React.lazy(() => import("./CRMPanel"));
 const StoriesTab       = React.lazy(() => import("../components/stories/StoriesTab"));
-const HeroSlidesPage   = React.lazy(() => import("./xdrive/HeroSlidesPage"));
+const HeroSlidesPage   = React.lazy(() => import("./marketplace/HeroSlidesPage"));
 const LayoutEditor     = React.lazy(() => import("./dashboard/storefront/LayoutEditor"));
 // Storefront > Delivery photos: only once migration 20261121b is applied (DB_PHASE_C).
 const DeliveryPhotos   = React.lazy(() => import("./dashboard/storefront/DeliveryPhotos"));

@@ -18,7 +18,7 @@ own tab strip — 17 destinations total.
 | Section (was: console) | Defined | Tabs |
 |---|---|---|
 | ShiftOS Ops | `AdminPage.jsx:656` | ~~Dealers, Salesmen, Verify, Approvals, Waitlist, Platform Stats, Marketplace, Billing~~ → Home, Review, Dealers, Salesmen, Waitlist, Platform Stats, Marketplace, Billing (P3/P4 done) |
-| ~~XDrive Ops~~ → folded into Marketplace | `AdminPage.jsx` NAV | Settings, Funnel, Engagement, Buyers, Broadcast, Volume (P1 done) |
+| ~~Drevo Ops~~ → folded into Marketplace | `AdminPage.jsx` NAV | Settings, Funnel, Engagement, Buyers, Broadcast, Volume (P1 done) |
 | Security → Safety | `AdminPage.jsx` NAV | Activity Log, Sessions, Posture, Errors, Alerts |
 
 Landing point: console `shiftos` (`:179`), tab `home` (`:175`) — the review queues. Was `dealers`, a browse table, until P3.
@@ -29,13 +29,13 @@ Landing point: console `shiftos` (`:179`), tab `home` (`:175`) — the review qu
 
 **The top level mixes two incompatible ways of dividing things up.**
 
-"ShiftOS Ops" and "XDrive Ops" split by PRODUCT. "Security" splits by FUNCTION.
+"ShiftOS Ops" and "Drevo Ops" split by PRODUCT. "Security" splits by FUNCTION.
 So when you arrive there is no single question the top nav is answering — it is
 neither "which product?" nor "what am I doing?", it is both at once. Every
 navigation becomes a guess.
 
 The clearest symptom: **marketplace settings live in ShiftOS Ops
-(`:1664`) while marketplace analytics live in XDrive Ops.** Same subject, two
+(`:1664`) while marketplace analytics live in Drevo Ops.** Same subject, two
 consoles, split by a rule that is invisible from the outside.
 
 Everything below follows from this.
@@ -47,7 +47,7 @@ Everything below follows from this.
 - [x] **P1 — Mixed taxonomy at the top level.** Product-split and function-split
   side by side (`:667`). Pick ONE. Recommended: split by what you are doing
   (work / people / product / money / safety), because that is how the day
-  actually runs — you do not sit down to "do XDrive", you sit down to clear
+  actually runs — you do not sit down to "do Drevo", you sit down to clear
   approvals.
 
 - [x] **P2 — The same numbers are rendered on three different tabs.**
@@ -90,7 +90,7 @@ Everything below follows from this.
   Waitlist sits beside Approvals as though they matter equally. They do not.
 
 - [x] **P9 — Analytics scattered across three tabs in two consoles.** Platform
-  Stats (ShiftOS) vs Funnel and Engagement (XDrive). No stated boundary between
+  Stats (ShiftOS) vs Funnel and Engagement (Drevo). No stated boundary between
   them.
 
 - [x] **P10 — "Platform Stats" is a name that means nothing.** Every tab in a
@@ -147,7 +147,7 @@ REVIEW       ONE queue: listings, signups, ID checks. Filter by type.
 ACCOUNTS     One table, filter by role. Click a row -> account record showing
              plan, billing, listings, activity and sessions together.
              (merges Dealers + Salesmen + Waitlist, and answers P6)
-MARKETPLACE  The XDrive product: settings, funnel, engagement, buyers, broadcast.
+MARKETPLACE  The Drevo product: settings, funnel, engagement, buyers, broadcast.
              (settings and analytics finally in one place)
 REVENUE      MRR, plan mix, per-dealer billing. The only place money is stated.
 SECURITY     Activity log, sessions, posture, errors, alerts. Unchanged - this

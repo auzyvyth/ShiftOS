@@ -1,6 +1,6 @@
-# XDrive / ShiftOS — SEO & AI-SEO Action Plan
+# Drevo / ShiftOS — SEO & AI-SEO Action Plan
 
-Your task list to get XDrive + ShiftOS recommended when people search Google **and**
+Your task list to get Drevo + ShiftOS recommended when people search Google **and**
 when they ask ChatGPT / Perplexity / Google AI Overviews / Copilot about used-car
 dealer software, salesman apps, or cars in Malaysia.
 
@@ -18,28 +18,28 @@ Dealer Growth RM599/mo · Dealer Pro RM1,199/mo · Dealer Group RM2,999/mo.
 
 ## TIER 0 — Ship the code changes (5 min, do this first)
 
-Nothing below matters until the new SEO code is live on xdrive.my.
+Nothing below matters until the new SEO code is live on drevo.my.
 
 - [ ] **0.1** Tell Claude (next session): "push the marketing-user-acquisition branch
   to production." It goes staging → PR → prod. Until then the improvements sit on
   the `claude/marketing-user-acquisition-9jeaat` branch only.
 - [ ] **0.2** After it's live, confirm in a browser:
-  - `https://xdrive.my/llms.txt` shows the new curated file (starts with "# XDrive").
-  - `https://xdrive.my/sitemap.xml` loads and includes `/for-salesmen` and `/guides`.
-  - `https://xdrive.my/robots.txt` loads and lists the Sitemap line.
+  - `https://drevo.my/llms.txt` shows the new curated file (starts with "# Drevo").
+  - `https://drevo.my/sitemap.xml` loads and includes `/for-salesmen` and `/guides`.
+  - `https://drevo.my/robots.txt` loads and lists the Sitemap line.
 
 ---
 
 ## TIER 1 — Get indexed (do this weekend; biggest, fastest wins)
 
 ### 1. Google Search Console  (https://search.google.com/search-console)
-- [ ] **1.1** Add a **Domain** property for `xdrive.my` (not URL-prefix). Verify by
+- [ ] **1.1** Add a **Domain** property for `drevo.my` (not URL-prefix). Verify by
   adding the TXT record it gives you in your domain DNS (Namecheap/Cloudflare/wherever
-  xdrive.my is registered). A Domain property automatically covers **every dealer
-  subdomain** too (sentimas.xdrive.my etc).
+  drevo.my is registered). A Domain property automatically covers **every dealer
+  subdomain** too (sentimas.drevo.my etc).
 - [ ] **1.2** Sitemaps → submit `sitemap.xml`. (It's a sitemap index — Google will
   find the main sitemap + every dealer storefront sitemap from it.)
-- [ ] **1.3** URL Inspection → paste `https://xdrive.my/shiftos` → "Request indexing".
+- [ ] **1.3** URL Inspection → paste `https://drevo.my/shiftos` → "Request indexing".
   Repeat for `/for-salesmen`, `/`, `/showroom`, and each of your 8 `/articles/...` pages.
 - [ ] **1.4** Bookmark the **Performance** tab — in ~1 week it shows the exact search
   queries bringing people in. This tells you which articles to write next.
@@ -47,7 +47,7 @@ Nothing below matters until the new SEO code is live on xdrive.my.
 ### 2. Bing Webmaster Tools  (https://www.bing.com/webmasters)  ← AI-SEO critical
 Bing's index powers **ChatGPT Search and Microsoft Copilot**. Skipping Bing = invisible
 to ChatGPT web results.
-- [ ] **2.1** Add `xdrive.my`. Fastest path: "Import from Google Search Console" (one click).
+- [ ] **2.1** Add `drevo.my`. Fastest path: "Import from Google Search Console" (one click).
 - [ ] **2.2** Submit `sitemap.xml`.
 - [ ] **2.3** Use "Submit URLs" to push your top 10 pages for instant indexing.
 
@@ -60,10 +60,10 @@ consistently across trusted third-party sites. This tier builds both.
 
 ### 3. Verify your own social profiles are real & active
 I put these into your structured data as your official profiles — make sure each
-exists, is public, has your logo, and links back to xdrive.my:
-- [ ] **3.1** facebook.com/xdrive.my
-- [ ] **3.2** instagram.com/xdrive.my
-- [ ] **3.3** tiktok.com/@xdrive.my
+exists, is public, has your logo, and links back to drevo.my:
+- [ ] **3.1** facebook.com/drevo.my
+- [ ] **3.2** instagram.com/drevo.my
+- [ ] **3.3** tiktok.com/@drevo.my
   (If any handle is wrong/inactive, tell Claude the correct one — it's referenced in
   the code and should match reality. A `sameAs` to a dead profile hurts more than helps.)
 
@@ -79,11 +79,11 @@ Create a listing on each with the **exact same** name, one-line description, and
   permanent, high-authority citation page.
 - [ ] For each: name = "ShiftOS", category = "Auto Dealer / DMS / Automotive CRM",
   tagline = "Used-car dealer software for Malaysia — inventory, leads CRM, sales &
-  salesman commission." Mention it's by XDrive and works for both dealers AND
+  salesman commission." Mention it's by Drevo and works for both dealers AND
   individual salesmen (Lite free / Premium RM20).
 
 ### 5. Company entity pages (cheap, permanent trust signals)
-- [ ] **5.1** LinkedIn Company Page for XDrive (logo, description, xdrive.my link).
+- [ ] **5.1** LinkedIn Company Page for Drevo (logo, description, drevo.my link).
 - [ ] **5.2** Crunchbase — free company profile.
 - [ ] **5.3** Google Business Profile (business.google.com) — pick "Software company"
   or your real Malaysian business address. Adds you to Google Maps + the local entity
@@ -111,10 +111,10 @@ Traffic is wasted if signup is broken. These are TODO.md items only you can set.
 - [ ] **7.1  Reliable signup emails (RF-C3).** Default Supabase email is rate-limited
   and drops mail at volume. In Supabase → Auth → SMTP, set custom SMTP via Resend:
   host `smtp.resend.com`, user `resend`, pass = your `RESEND_API_KEY`, sender a
-  verified `@xdrive.my` address. Test with a real (non-`+`-alias) email.
+  verified `@drevo.my` address. Test with a real (non-`+`-alias) email.
 - [ ] **7.2  Google One Tap signup (ACT-4).** One-tap signup for marketplace visitors
   is built but dormant. (1) Vercel env: `VITE_GOOGLE_CLIENT_ID=<your Google web
-  client id>`. (2) Google Cloud Console → that client → add `https://xdrive.my` to
+  client id>`. (2) Google Cloud Console → that client → add `https://drevo.my` to
   Authorized JavaScript origins. (3) Supabase → Auth → Google provider → add the same
   client ID under Authorized Client IDs.
 - [ ] **7.3  Leaked-password protection (ACT-6).** Supabase → Auth → Settings →

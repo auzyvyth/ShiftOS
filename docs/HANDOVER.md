@@ -12,7 +12,7 @@ family, a scheduled job, an edge function or an environment variable updates thi
 
 ## 1. What Drevo is, in one paragraph
 
-Drevo (`drevo.my`, formerly XDrive at `xdrive.my`; the code and Supabase project are still called
+Drevo (`drevo.my`, renamed from the old domain; the code and Supabase project are still called
 ShiftOS) is a Malaysian car marketplace plus tools for the people who sell cars. Buyers browse cars and
 contact sellers. Solo salesmen get a mini page (`/s/<slug>`), a phone-first panel (Lite = free, Premium =
 paid) to list cars, go live, send quotes and loan checks, and track leads. Dealers get a storefront on a
@@ -74,7 +74,7 @@ Ask the owner to add you to each of these. Without them you can read the code bu
 | GitHub `auzyvyth/ShiftOS` | Code, pull requests | Write access |
 | Vercel (project behind `drevo.my`) | Hosting, preview of `staging`, server functions, env variables | Team member. The repo must stay public while Vercel is on the Hobby plan. |
 | Supabase (project "ShiftOS") | Database, auth, storage, edge functions, cron | Project member (Developer or Owner) |
-| Domain registrar / DNS for `drevo.my` and `xdrive.my` | Domains, subdomains for dealer storefronts | Owner has the login |
+| Domain registrar / DNS for `drevo.my` and `old-domain` | Domains, subdomains for dealer storefronts | Owner has the login |
 | Resend | Sending email (sign-up, reminders, documents) | Account access to see delivery logs |
 | Telegram | Ops alerts to the owner; booking/enquiry alerts | The platform bot (via BotFather) |
 | Cloudflare (Turnstile) | Bot check on sign-in; the fixed staging host is on the allow list | Account access |

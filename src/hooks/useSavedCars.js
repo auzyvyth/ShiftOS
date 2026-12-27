@@ -6,7 +6,7 @@ import { isRealBuyer, requestBuyerSignIn } from '../lib/buyerAuth';
 import { isSubdomain } from './useTenant';
 import { trackEvent } from '../utils/analytics';
 
-const LS_KEY = 'xdrive_saved_cars';
+const LS_KEY = 'drevo_saved_cars';
 const CARD_COLS = 'id,slug,brand,model,variant,year,selling_price,original_price,mileage,transmission,fuel_type,body_type,state,colour,condition,images,status,created_at,dealer_id,seller_role,dealer_is_verified,seller_sold_count,auction_grade,interior_grade,is_recon,financing_type,engine_cc,previous_owners,is_model_card';
 
 function readLocalIds() {
@@ -77,7 +77,7 @@ export function useSavedCars() {
       // save it: fetchSavedIds merges that list on the first load after
       // sign-in. Removing never needs an account. A dealer subdomain keeps
       // device-only saves: sign-in lives on drevo.my and its session cannot
-      // reach <sub>.xdrive.my.
+      // reach <sub>.drevo.my.
       // userId is null until the first load lands, so a tap before then reads
       // the session live rather than sending a signed-in buyer to sign in.
       let uid = userId;

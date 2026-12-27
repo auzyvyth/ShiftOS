@@ -44,7 +44,7 @@ import { accentTheme, hexToRgb } from '../utils/liveAccent';
 import { chosenPageColor, PAGE_COLOR_DEFAULT } from '../utils/pageAccent';
 import { sv } from '../components/storefront/sections/shared';
 
-// Dealer-storefront chrome only (/cars on <sub>.xdrive.my). Lazy so the
+// Dealer-storefront chrome only (/cars on <sub>.drevo.my). Lazy so the
 // marketplace /showroom does not download them, nor the framer-motion they
 // pull in (~42 KB gz). Both are position:fixed, so loading late moves nothing.
 const Header = lazy(() => import('../components/Header'));

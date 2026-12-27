@@ -10,8 +10,8 @@ below has a file or table behind it. Anything about Zernio is UNVERIFIED (see Pa
 
 | From the handoff | Already there | Evidence |
 |---|---|---|
-| Domain move XDrive -> Drevo, one-hop 301s | Done 2026-11-04. Every xdrive.my and www.xdrive.my path 301s to drevo.my | `src/config/site.js:15`, `vercel.json` `redirects` |
-| Brand text "XDrive" in the app | 0 hits left in `src/` | grep |
+| Domain move old name -> Drevo, one-hop 301s | Done 2026-11-04. Every the old domain and www.old-domain path 301s to drevo.my | `src/config/site.js:15`, `vercel.json` `redirects` |
+| Old brand name in the app | 0 hits left in `src/` | grep |
 | Single place for the domain | `ROOT_DOMAIN`, `SITE_URL`, `isOwnHost` | `src/config/site.js` |
 | robots.txt (internal paths blocked, sitemap named) | Dynamic per host | `api/robots.js` |
 | Sitemap with cars, seller pages `/s/:slug`, articles, model hubs | Built | `api/sitemap.js:33-102,185-198` |
@@ -34,9 +34,9 @@ Stale line to fix: `TODO.md:228` still shows "Switch to drevo.my" as open. It sh
 ## PART 2: What is genuinely left (not Zernio)
 
 Owner-only (Claude cannot see Search Console):
-1. SEO-0: verify drevo.my in Search Console, file Change of Address for xdrive.my, export queries/pages.
+1. SEO-0: verify drevo.my in Search Console, file Change of Address for the old domain, export queries/pages.
 2. Check the redirect map by hand on 10 real URLs: `/s/premiummotors`, a car, a hub, an article. Must be ONE hop, status 301.
-3. 67 `xdrive.my` strings remain in `src`/`api` (mostly allowlists and comments). Review, keep the allowlist ones.
+3. 67 `old-domain` strings remain in `src`/`api` (mostly allowlists and comments). Review, keep the allowlist ones.
 
 Claude work (from `TODO.md` SEO-PLAN, unchanged order): SEO-1 FAQ pass, SEO-6 seller keywords, SEO-2 loan-hub page, SEO-4 data story. SEO-7 (state/model pages) stays parked until inventory grows (78 live used cars at last count).
 
@@ -178,7 +178,7 @@ Always: no phone number (CDP-3); no invented figure; price, year, model come fro
 
 ## PART 5: First live test against the real API (2026-11-12) - findings
 Key works (read, create, delete). Nothing published; two far-future test posts were created and deleted; no profile created.
-- Owner's Zernio workspace: one profile "Default" with Threads @airyauzy_ and Facebook Page "Xdrive Service" (rename the Page to Drevo before real sellers see it).
+- Owner's Zernio workspace: one profile "Default" with Threads @airyauzy_ and a Facebook Page still under the old name (rename the Page to Drevo before real sellers see it).
 - **Free tier blocks a second profile.** `POST /v1/profiles` returned 402 `PAYMENT_REQUIRED` (`free_tier_exceeded`) because 2 accounts exist and no card is on file. A card must be added in Zernio billing before the Premium + dealer two-profile test. Cost still starts only past 2 accounts.
 - **Zernio does not enforce the Threads length cap when scheduling** (501 characters accepted). Our `buildPost` must enforce every platform cap; do not rely on Zernio to reject.
 - **Default connect is NOT posting-only.** The Facebook connection holds `ads_management`, `business_management`, `pages_messaging`, `leads_retrieval`, `pages_manage_posts`, ...; Threads holds replies/insights/delete as well. `scopes` can only narrow inside our OWN OAuth app (`oauthAppId`), which needs Meta App Review. Plan: pilot on Zernio's app with plain disclosure on the connect screen and `/privacy` ("Drevo only posts; the connection technically allows more, which we do not use"); own app when the seller count justifies the review. Use `expectedPlatformUserId` so a seller can only connect the account they meant to.

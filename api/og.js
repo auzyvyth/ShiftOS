@@ -777,9 +777,7 @@ const BRAND_LD = [
       "Drevo ialah pasaran kereta Malaysia untuk kereta terpakai, recon dan baharu. Salesman kereta dapat halaman sendiri secara percuma di drevo.my/s/nama, kalkulator loan secara langsung dan CRM untuk lead; dealer urus lot dengan DrevoOS (ShiftOS). Drevo is a Malaysian car marketplace: free personal pages for car salesmen, a live loan calculator, a lead CRM, and ShiftOS for dealers.",
     areaServed: "MY",
     sameAs: [
-      "https://facebook.com/xdrive.my",
-      "https://instagram.com/xdrive.my",
-      "https://tiktok.com/@xdrive.my",
+      "https://instagram.com/drevo.my",
     ],
   },
   {

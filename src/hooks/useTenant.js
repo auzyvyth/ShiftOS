@@ -77,7 +77,7 @@ export function isSubdomain() {
 
 // Build the URL to a dealer's storefront, optionally with a path appended
 // (e.g. "/cars/abc123", or "/dashboard#_at=...&_rt=..." for the login
-// handoff). On production this is the real subdomain (<sub>.xdrive.my); on a
+// handoff). On production this is the real subdomain (<sub>.drevo.my); on a
 // Vercel preview / localhost — where wildcard subdomains don't resolve —
 // falls back to the ?tenant= override on the current origin, which
 // getSubdomain() honors on dev hosts. Keeps every dealer-storefront link

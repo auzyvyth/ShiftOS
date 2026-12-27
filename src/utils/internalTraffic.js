@@ -15,7 +15,7 @@
  *
  * Preview deploys and localhost are never tracked at all.
  */
-const KEY = 'xdrive_internal';
+const KEY = 'drevo_internal';
 
 function readUrlToggle() {
   try {

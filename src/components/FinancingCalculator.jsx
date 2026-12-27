@@ -339,7 +339,7 @@ const generateQuotationImage = async ({ dealer, salesman, sellerPageUrl, carDeta
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `xdrive-quote-${Date.now()}.jpg`;
+      a.download = `drevo-quote-${Date.now()}.jpg`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -519,7 +519,7 @@ const FinancingCalculator = ({
       // The mini-page link printed on the poster. Prefer an explicit URL from a
       // caller that already knows the seller (CarDetailPage). Otherwise derive it
       // from the resolved profiles: a salesman promotes their own /s/slug mini
-      // page, a dealer promotes their <subdomain>.xdrive.my storefront. Mirrors
+      // page, a dealer promotes their <subdomain>.drevo.my storefront. Mirrors
       // CarDetailPage's sellerPageUrl and src/utils/sharePack.js buildShareUrl.
       const resolvedPageUrl = sellerPageUrl || (() => {
         if (resolvedSalesman?.role === 'salesman' && resolvedSalesman?.slug) return `https://drevo.my/s/${resolvedSalesman.slug}`;

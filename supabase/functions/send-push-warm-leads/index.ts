@@ -8,7 +8,7 @@ import webpush from "https://esm.sh/web-push@3.6.7";
 // `mcp__Supabase__get_edge_function` before redeploying.
 
 webpush.setVapidDetails(
-  Deno.env.get("VAPID_SUBJECT") || "mailto:support@xdrive.my",
+  Deno.env.get("VAPID_SUBJECT") || "mailto:hello@drevo.my",
   Deno.env.get("VAPID_PUBLIC_KEY")!,
   Deno.env.get("VAPID_PRIVATE_KEY")!,
 );

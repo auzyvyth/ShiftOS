@@ -9,7 +9,7 @@
 > Lines marked **[OWNER]** are guesses or gaps only the owner can fill.
 
 ## Brand rules every skill must follow
-- The brand is **Drevo** (domain `drevo.my`). Never write "XDrive" in new copy: it is being retired because it collides with BMW's xDrive.
+- The brand is **Drevo** (domain `drevo.my`). Never write the old marketplace name in new copy.
 - Don't write "ShiftOS" in new copy either. What the dealer software gets called is still an open owner call.
 - Never hardcode a domain in code. Copy may say "drevo.my" only once switch day has happened. **[OWNER]: has it?**
 - Don't use emojis.
@@ -123,7 +123,7 @@ B2C-shaped: the user, buyer and payer are one person.
 
 **Tone by context:** Sales: short and concrete, with one claim per line. Errors: say what happened and what to do. Never invent a number in an AI draft.
 **Never use (and why):**
-- "XDrive" (retiring, clashes with BMW).
+- The old marketplace name (retired, clashes with BMW).
 - Invented RM figures, income claims, or promises of loan approval: consumer protection.
 - "Verified" without a human check.
 

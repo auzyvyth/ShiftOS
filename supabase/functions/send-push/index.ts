@@ -36,7 +36,7 @@ function corsHeaders(origin: string | null) {
 let vapidError: string | null = null;
 try {
   webpush.setVapidDetails(
-    Deno.env.get("VAPID_SUBJECT") || "mailto:support@xdrive.my",
+    Deno.env.get("VAPID_SUBJECT") || "mailto:hello@drevo.my",
     Deno.env.get("VAPID_PUBLIC_KEY") || "",
     Deno.env.get("VAPID_PRIVATE_KEY") || "",
   );

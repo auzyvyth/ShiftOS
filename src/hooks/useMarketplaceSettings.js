@@ -12,8 +12,8 @@ export const MARKETPLACE_FALLBACK = {
   support_email:        'hello@drevo.my',
   support_whatsapp:     '601111521742',
   support_phone:        '+60 11-1152 1742',
-  social_instagram:     'https://instagram.com/xdrive.my',
-  social_facebook:      'https://facebook.com/xdrive.my',
+  social_instagram:     'https://instagram.com/drevo.my',
+  social_facebook:      null,
   social_tiktok:        null,
   trust_badges: [
     // Only claims something on the platform actually checks. The old defaults

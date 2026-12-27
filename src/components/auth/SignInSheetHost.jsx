@@ -16,8 +16,8 @@ export default function SignInSheetHost() {
         return e.detail;
       });
     };
-    window.addEventListener('xdrive:request-signin', onRequest);
-    return () => window.removeEventListener('xdrive:request-signin', onRequest);
+    window.addEventListener('drevo:request-signin', onRequest);
+    return () => window.removeEventListener('drevo:request-signin', onRequest);
   }, []);
 
   if (!req) return null;

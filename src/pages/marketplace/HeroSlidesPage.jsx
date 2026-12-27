@@ -15,8 +15,8 @@ import {
   arrayMove,
 } from '@dnd-kit/sortable';
 import { supabase } from '../../supabaseClient';
-import HeroSlideCard from '../../components/xdrive/HeroSlideCard';
-import HeroSlideForm from '../../components/xdrive/HeroSlideForm';
+import HeroSlideCard from '../../components/marketplace/HeroSlideCard';
+import HeroSlideForm from '../../components/marketplace/HeroSlideForm';
 
 const MAX_SLIDES = 5;
 

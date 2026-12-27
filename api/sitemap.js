@@ -148,7 +148,7 @@ export default async function handler(req) {
   // Root host → serve a sitemap INDEX that points Google at the root content
   // sitemap (/sitemap-main.xml) PLUS every tenant subdomain's own sitemap. The
   // root sitemap/site never linked to the subdomains, so a dealer storefront
-  // like sentimas.xdrive.my had no discovery path and stayed unindexed. The
+  // like sentimas.drevo.my had no discovery path and stayed unindexed. The
   // actual root URL list lives at /sitemap-main.xml (?main=1) below.
   if (!subdomain && !isMain) {
     // Anon has no SELECT on profiles, so reading it directly returned zero rows

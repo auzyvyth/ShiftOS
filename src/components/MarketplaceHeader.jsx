@@ -207,8 +207,8 @@ export default function MarketplaceHeader({ hideAnnouncement = false, glass = fa
     // this once the profile is a real 'buyer' so the link flips from the stale
     // "Dashboard" to "My Account" without a page reload.
     const reResolve = () => supabase.auth.getSession().then(({ data }) => resolve(data.session));
-    window.addEventListener('xdrive:auth-refreshed', reResolve);
-    return () => { active = false; subscription.unsubscribe(); window.removeEventListener('xdrive:auth-refreshed', reResolve); };
+    window.addEventListener('drevo:auth-refreshed', reResolve);
+    return () => { active = false; subscription.unsubscribe(); window.removeEventListener('drevo:auth-refreshed', reResolve); };
   }, []);
 
   useEffect(() => {

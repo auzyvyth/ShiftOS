@@ -2,7 +2,7 @@
 -- READ the numbers, not just add them up, and tell the owner when someone has
 -- gone quiet or is sitting on leads.
 --
--- Why: gm_salesman_scores showed salesman `diara` (dealer XDRIVE) at 90 / 100
+-- Why: gm_salesman_scores showed salesman `diara` (the platform's own dealer) at 90 / 100
 -- although she had not signed in or done anything for 45 days. The score:
 --   * credited her with work the DEALER did: the dealer created a walk-in lead,
 --     assigned it to her and won it on 2026-11-08 (1 lead, 1 win = 100%

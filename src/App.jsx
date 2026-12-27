@@ -62,7 +62,7 @@ const BrandLoanPage = lazy(() => import("./pages/BrandLoanPage"));
 const BrandHubPage = lazy(() => import("./pages/BrandHubPage"));
 const AdvisorHubPage = lazy(() => import("./pages/AdvisorHubPage"));
 
-// Lazy — the dealer subdomain storefront. Only <sub>.xdrive.my visitors render
+// Lazy — the dealer subdomain storefront. Only <sub>.drevo.my visitors render
 // it, so its storefront-only weight (HeroCarousel etc.) must stay OUT of the
 // marketplace critical bundle. See RootRoute below.
 const HomePage        = lazy(() => import("./pages/HomePage"));
@@ -186,7 +186,7 @@ function MarketplaceRedirect() {
 // showed a loader while useTenant resolved, then handed off to a lazy
 // MarketplacePage — a serial waterfall on the busiest page. Main domain
 // (drevo.my) → the eager, self-contained MarketplacePage. A real dealer
-// storefront (<sub>.xdrive.my) → the lazy HomePage.
+// storefront (<sub>.drevo.my) → the lazy HomePage.
 function RootRoute() {
   return isSubdomain() ? <HomePage /> : <MarketplacePage />;
 }

@@ -118,7 +118,7 @@ export default function SignInSheet({ reason = 'chat', returnUrl, onDone }) {
             } catch (err) {
               reportAuthFailure('signin_sheet_profile_setup', err);
             }
-            window.dispatchEvent(new Event('xdrive:auth-refreshed'));
+            window.dispatchEvent(new Event('drevo:auth-refreshed'));
             const name = data.user?.user_metadata?.full_name || data.user?.user_metadata?.name || '';
             toast.success(name ? t('signInSheet.signedInAs', { name }) : t('signInSheet.signedIn'));
             finish(true);

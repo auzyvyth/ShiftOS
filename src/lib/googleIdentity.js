@@ -18,7 +18,7 @@ export function isEmbeddedBrowser() {
 }
 
 // The in-page button and One Tap only work on origins listed under "Authorized
-// JavaScript origins" on the Google OAuth client. Anywhere else (www.xdrive.my,
+// JavaScript origins" on the Google OAuth client. Anywhere else (www.drevo.my,
 // the staging preview, a dealer subdomain) Google shows a dead-end "Error 400:
 // origin_mismatch" page: a buyer whose account already existed was blocked this
 // way on 2026-10-16. Keep this list EQUAL to the Google Cloud Console list
