@@ -4540,6 +4540,12 @@ until these are done:**
 
 ---
 
+### NEWS-1 — news posts from the console (owner, 2026-12-27)
+Built on staging: Console > Work > News + `supabase/functions/zernio-news` + `_shared/newsRules.js` (`npm run test:news`).
+- [ ] Owner's word: deploy `zernio-news` (new function, superadmin only; nothing posts without a press).
+- [ ] Owner: check which of Facebook / Instagram / Threads show as connected on the News screen.
+- [ ] Release the screen to drevo.my on the owner's word.
+
 ### MARKETING-1 — Drevo's own Threads, through Zernio (owner, 2026-12-05) — SUPERSEDES THREADS-1's Meta-app setup
 STATE at end of 2026-12-05 session (read this first):
 - Threads account `drevo.my` is connected in the owner's Zernio workspace (Default profile). Facebook Page `Drevo.my` DROPPED OUT of Zernio the same day

@@ -10,6 +10,10 @@ the chat notes and not checked against code.
 
 ## 27 Dec 2026
 
+- News posting from the console (NEWS-1, owner: "for the news update and everything, I will post it on console"):
+  new Work > News screen for Drevo's own Facebook Page, Instagram and Threads, now or at a set time, with a photo.
+  Every post waits for a press and a confirm. New edge function `zernio-news`, **not deployed yet**, so the screen
+  cannot post until it is. No database change. `npm run test:news`. (staging)
 - Plan names (PLAN-NAMES, owner: "we need to rename them", then picked Spark, Drive, Apex): the free salesman plan
   now reads Spark, the paid one Drive and the auto-posting one Apex on screens, public pages, articles, the salesmen
   link picture and messages, in English and Malay. Dealer plans unchanged. Plan keys, database values, code names and
