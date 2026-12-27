@@ -8,6 +8,14 @@ Newest day first. Times are Malaysia time (MYT). "staging" means merged to the s
 released to drevo.my through a PR into `main`. A line marked *(not in git)* was work outside the repo, taken from
 the chat notes and not checked against code.
 
+## 28 Dec 2026
+
+- Inbox chat fixes (owner: "fix it", after failing to reply to a comment lead). A new comment from the same person
+  gives back the one private message Meta allows for that comment, and a lead that came in on an earlier
+  Instagram or Facebook connection can be answered again. The lead keeps its stage, and its card on the Drive and
+  Apex leads list now shows "New message" with the unread count on Chat. On branch `chat-reply-fix`, not on staging
+  and not live: needs migration `20270113a_social_repeat_comment.sql` (not applied) and a `zernio-seller` redeploy.
+
 ## 27 Dec 2026
 
 - Seller auto-post no longer tries to post new-model catalogue cards: they are not cars for sale and every

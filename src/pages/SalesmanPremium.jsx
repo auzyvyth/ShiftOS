@@ -297,7 +297,7 @@ import { isAuthRejected, recoverRejectedSession } from "../utils/sessionRecovery
 import LeadFindMePin from "../components/chat/LeadFindMePin";
 import NetworkLogo from "../components/chat/social/NetworkLogo";
 import { quietForOpenChat } from "../components/chat/openChat";
-import { useHasSocialChat } from "../components/chat/social/useSocialChats";
+import useSocialChats, { useHasSocialChat } from "../components/chat/social/useSocialChats";
 import DateField from '../components/popups/DateField';
 import Select from '../components/popups/Select';
 import { showCopyText } from '../components/popups/dialog';
@@ -550,6 +550,11 @@ export default function SalesmanPremium() {
  const { tab: routeTab } = useParams();
  const resolvedTab = VALID_PREMIUM_TABS.includes(routeTab) || (showQuote && routeTab === "quote") ? routeTab : "dashboard";
  const activeTab = TAB_ALIASES[resolvedTab]?.tab || resolvedTab;
+ // SOCIAL-REPEAT: the lead cards' Facebook / Instagram chats, so a buyer who writes again shows
+ // "New message" whatever the lead's stage. Newest first, so the first one per lead is the live one.
+ const { threads: socialThreads } = useSocialChats(activeTab === "leads" ? userId : null);
+ const socialByLead = new Map();
+ socialThreads.forEach((th) => { if (!socialByLead.has(th.lead_id)) socialByLead.set(th.lead_id, th); });
  const setActiveTab = (tab, opts) => navigate(`/salesman-premium/${tab}`, opts);
  // Bookings is a sub-view of Enquiries now; Lead History is the other half.
  const [inboxSubTab, setInboxSubTab] = useState("bookings");
@@ -3902,7 +3907,8 @@ export default function SalesmanPremium() {
  (s) => s!== "lost" && s!== "closed_won" && s!== "closed_lost",
  ).find((s) =>LEAD_STAGES.indexOf(s) > stageIdx);
  const heat = getHeatScore(lead);
- const leadThread = threadByLead.get(lead.id) || null;
+ const socialThread = socialByLead.get(lead.id) || null;
+ const leadThread = threadByLead.get(lead.id) || socialThread;
  // A won lead is not the end of the card's life — the deal is now a handover in
  // progress, and this is where the pipeline says so instead of going silent.
  const isWonLead = lead.stage === "won" || lead.stage === "closed_won";
@@ -3952,6 +3958,9 @@ export default function SalesmanPremium() {
  {findMeActive.leadIds.has(lead.id) && <FindMeActive color={PD.up} />}
  </div>
  <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
+ {socialThread?.seller_unread > 0 && (
+ <span data-new-message style={{ ...pill, color: PD.accentText }}>{t("salesmanPremium.leads.newMessage")}</span>
+ )}
  {practiceIds.has(lead.id) && (
  <span title={t("salesmanPremium.leads.practiceTitle")} style={{ ...pill, color: PD.accentText }}>{t("salesmanPremium.leads.practiceBadge")}</span>
  )}

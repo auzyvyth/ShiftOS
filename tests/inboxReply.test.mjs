@@ -43,12 +43,12 @@ test('a stuck button cannot flood a buyer', () => {
   assert.equal(tooManySends(shapeMessages(many.slice(1), 'mine'), NOW), false);
 });
 
-test('a comment gets one DM, within 7 days, only before a chat exists', () => {
+test('each comment gets one DM, within 7 days, also from someone with an old chat', () => {
   const row = { kind: 'comment', comment_id: 'c', post_id: 'p', last_at: ago(2) };
   assert.equal(canDmComment(row, NOW), true);
   assert.equal(canDmComment({ ...row, last_at: ago(8 * 24) }, NOW), false);
   assert.equal(canDmComment({ ...row, private_replied_at: ago(1) }, NOW), false);
-  assert.equal(canDmComment({ ...row, conversation_id: 'v' }, NOW), false);
+  assert.equal(canDmComment({ ...row, conversation_id: 'v' }, NOW), true, 'a repeat comment after an old chat');
   assert.equal(canDmComment({ ...row, kind: 'dm' }, NOW), false);
 });
 

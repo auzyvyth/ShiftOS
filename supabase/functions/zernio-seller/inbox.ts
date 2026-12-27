@@ -14,9 +14,12 @@
 //   - the browser sends ONLY a social_leads row id, never a Zernio account, chat or comment id;
 //   - the row must belong to the caller (seller_id = the id in their login), with its lead not
 //     deleted, and their "buyer questions" switch on;
-//   - the row's Zernio account must be the one connected on the caller's OWN Zernio profile now
+//   - everything goes out through the account connected on the caller's OWN Zernio profile now
 //     (context.ts re-checks every account against that profile);
 //   - so a seller can only ever open and answer conversations of their own connected accounts.
+// A row from an EARLIER connection (the seller connected the network again, 2026-12-28) still
+// opens: its old chat id belongs to the old connection, so it is left out, and only the comment
+// can be answered. Meta itself refuses a comment that is not on the connected account's post.
 // Stored: nothing of the conversation. It is read from Zernio each time and never logged.
 // Writes: social_leads.private_replied_at and, through social_lead_replied(), the lead's
 // contacted time (migrations 20261231a, 20270101a).
@@ -41,9 +44,10 @@ async function own(admin: any, userId: string, accounts: () => Promise<Acc>, soc
   const { data: lead } = await admin.from("leads").select("is_deleted").eq("id", row.lead_id).maybeSingle();
   if (!lead || lead.is_deleted) return { err: fail("not_found", 404) };
   const acc = (await accounts())[row.platform];
-  if (!acc || acc.state !== "connected" || !row.account_id || acc.accountId !== row.account_id) return { err: fail("reconnect") };
+  if (!acc || acc.state !== "connected" || !acc.accountId || !row.account_id) return { err: fail("reconnect") };
   if (!acc.dm) return { err: fail("needs_grant") };
-  return { row, accountId: acc.accountId };
+  const earlier = acc.accountId !== row.account_id;
+  return { row: earlier ? { ...row, conversation_id: null } : row, accountId: acc.accountId, earlier };
 }
 
 const convPath = (row: any) => `/inbox/conversations/${encodeURIComponent(row.conversation_id)}/messages`;
@@ -86,7 +90,7 @@ export async function inboxThread(admin: any, userId: string, accounts: () => Pr
 export async function inboxSend(admin: any, userId: string, accounts: () => Promise<Acc>, body: any): Promise<Out> {
   const o = await own(admin, userId, accounts, String(body.social_id || ""));
   if (o.err) return o.err;
-  const { row, accountId } = o;
+  const { row, accountId, earlier } = o;
   const key = String(body.key || "");
   if (!UUID.test(key)) return fail("bad_request", 400);
   const c = cleanReply(body.text);
@@ -130,7 +134,8 @@ export async function inboxSend(admin: any, userId: string, accounts: () => Prom
     if (way === "private" && (word === "private_used" || word === "not_follower")) await admin.from("social_leads").update({ private_replied_at: new Date().toISOString() }).eq("id", row.id).eq("seller_id", userId);
     return fail(word, word === "unknown_result" ? 502 : 409);
   }
-  if (way === "private") await admin.from("social_leads").update({ private_replied_at: new Date().toISOString() }).eq("id", row.id).eq("seller_id", userId);
+  // A row from an earlier connection now belongs to this one, so the buyer's answer opens the chat.
+  if (way === "private") await admin.from("social_leads").update({ private_replied_at: new Date().toISOString(), ...(earlier ? { account_id: accountId, conversation_id: null } : {}) }).eq("id", row.id).eq("seller_id", userId);
   // Count it as contact now, without waiting for Zernio's webhook.
   await admin.rpc("social_lead_replied", {
     p_seller: userId, p_platform: row.platform, p_person: null,
