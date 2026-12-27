@@ -10,6 +10,9 @@ the chat notes and not checked against code.
 
 ## 27 Dec 2026
 
+- Seller auto-post no longer tries to post new-model catalogue cards: they are not cars for sale and every
+  try failed. Ships with the next `zernio-seller` deploy (not deployed yet). Console News screen removed again:
+  the owner posts news by hand. (staging)
 - Plan names (PLAN-NAMES, owner: "we need to rename them", then picked Spark, Drive, Apex): the free salesman plan
   now reads Spark, the paid one Drive and the auto-posting one Apex on screens, public pages, articles, the salesmen
   link picture and messages, in English and Malay. Dealer plans unchanged. Plan keys, database values, code names and

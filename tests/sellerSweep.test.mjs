@@ -15,12 +15,13 @@ const { runSweep } = await import('../supabase/functions/zernio-seller/sweep.ts'
 
 const now = new Date().toISOString();
 const old = new Date(Date.now() - 3 * 86400000).toISOString();
-const car = (id) => ({ id, slug: id, status: 'available', dealer_id: 'good', images: [] });
+const car = (id) => ({ id, slug: id, status: 'available', dealer_id: 'good', images: [], new_car_model_id: id === 'card' ? 'm1' : null });
 const queue = [
   { id: 'r1', seller_id: 'bad', listing_id: 'a', kind: 'new', attempts: 0, created_at: now },
   { id: 'r2', seller_id: 'bad', listing_id: 'b', kind: 'new', attempts: 4, created_at: old },
   { id: 'r3', seller_id: 'good', listing_id: 'c', kind: 'new', attempts: 0, created_at: now },
   { id: 'r4', seller_id: 'free', listing_id: 'd', kind: 'new', attempts: 0, created_at: now },
+  { id: 'r5', seller_id: 'good', listing_id: 'card', kind: 'new', attempts: 0, created_at: now },
 ];
 const updates = {};
 function table(name) {
@@ -56,5 +57,6 @@ assert.equal(updates.r2?.status, 'failed', 'a row older than 2 days gives up');
 assert.equal(updates.r3?.status, 'skipped', 'the next seller is still handled');
 assert.equal(updates.r3?.error, 'no_account');
 assert.equal(updates.r4?.error, 'not_allowed', 'a seller without Pro posts nothing');
-assert.equal(out.seen, 4);
+assert.equal(updates.r5?.error, 'model_card', 'a new-model catalogue card is never posted');
+assert.equal(out.seen, 5);
 console.log('sellerSweep: ok');
