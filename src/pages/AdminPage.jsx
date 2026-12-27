@@ -37,6 +37,7 @@ import ReportsTab from "../components/platform/ReportsTab";
 import ProspectsTab from "../components/platform/ProspectsTab";
 import FeatureUseTab from "../components/platform/FeatureUseTab";
 import PopupsTab from "../components/platform/PopupsTab";
+import HeroSlidesCard from "../components/platform/HeroSlidesCard";
 import SellerSurveysTab from "../components/platform/SellerSurveysTab";
 import SensusDemosTab from "../components/platform/SensusDemosTab";
 import ListingReviewModal, { listingFlags, relTime } from "../components/platform/ListingReviewModal";
@@ -651,7 +652,9 @@ export default function AdminPage() {
     // car_listings row ever written, sold, rejected and unpublished included
     // (74 when 33 were for sale).
     const { count: totalListings } = await supabase
-      .from("public_car_listings").select("id", { count: "exact", head: true }).eq("status", "available");
+      .from("public_car_listings").select("id", { count: "exact", head: true }).eq("status", "available")
+      // STOCK-VS-CATALOGUE: new-car model cards are a catalogue, not stock (455 shown when 172 were for sale).
+      .eq("is_model_card", false);
     const { count: totalEnquiries } = await supabase
       .from("whatsapp_enquiries").select("*", { count: "exact", head: true });
 
@@ -862,7 +865,8 @@ export default function AdminPage() {
     setMktSaving(true);
     const { data: { user } } = await supabase.auth.getUser();
     const { error } = await supabase.from('marketplace_settings')
-      .update({ ...mktSettings, updated_at: new Date().toISOString(), updated_by: user.id })
+      // home_hero has its own card and Save (HeroSlidesCard): this copy of the row may be older.
+      .update({ ...mktSettings, home_hero: undefined, updated_at: new Date().toISOString(), updated_by: user.id })
       .eq('id', MKT_ID);
     setMktSaving(false);
     if (!error) {
@@ -1879,6 +1883,7 @@ export default function AdminPage() {
           ) : activeTab === "marketplace" ? (
             /* ── MARKETPLACE TAB ── */
             <div style={{ maxWidth: 760 }}>
+              <SectionBoundary name="console-home-hero"><HeroSlidesCard /></SectionBoundary>
               <div style={{ marginBottom: 28, display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
                 <div>
                   <p style={{ fontSize: 18, fontWeight: 700, color: "#f1f5f9", marginBottom: 4 }}>Marketplace Settings</p>

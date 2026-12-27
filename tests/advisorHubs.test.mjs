@@ -73,6 +73,12 @@ ok(!paths.some((p) => p.includes('honda')), 'no hub without an active advisor');
 eq(hubPaths(buildDirectory([])), [], 'no rows (migration not applied yet) -> no hub URLs');
 eq(hubLastmod(buildDirectory([R({ slug: 'a', brand: 'Proton', state: 'Perak', lastmod: '2026-12-05T10:00:00Z' }), R({ slug: 'b', brand: 'Proton', state: 'Perak', lastmod: '2026-12-09T10:00:00Z' })]), '/sales-advisors/proton/perak'), '2026-12-09', 'hub lastmod = newest advisor');
 
+// STOCK-VS-CATALOGUE (owner, 2026-12-26): a new-car brand advisor's `cars` includes model cards, so no
+// hub with one states a count of cars for sale.
+ok(!/cars for sale|\d+ cars?\b/i.test(JSON.stringify([hubCopy(sel, 'en'), hubFaqs(sel, 'en')])), 'new-brand hub claims no car count (EN)');
+ok(!/kereta untuk dijual|\d+ kereta/i.test(JSON.stringify([hubCopy(sel), hubFaqs(sel)])), 'new-brand hub claims no car count (BM)');
+ok(hubCopy(resolveHub(dir, USED.slug), 'en').description.includes('6 cars for sale'), 'used & recon hub still counts real cars');
+
 // Filter
 eq(filterOptions(sel).map((o) => o.key), ['shah-alam', 'klang', 'subang-jaya'], 'state hub filters by town');
 eq(applyFilter(sel, 'klang').map((a) => a.slug), ['bala'], 'filter by town');

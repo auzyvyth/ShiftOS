@@ -11,7 +11,7 @@ const ARTICLE = {
   description:
     'Penjelasan lengkap apa itu Dealer Management System (DMS) untuk kereta, kenapa dealer kereta terpakai Malaysia perlu guna, dan beza DMS dengan platform iklan. Panduan used car DMS Malaysia 2026.',
   datePublished: '2026-06-22',
-  dateModified: '2026-06-22',
+  dateModified: '2026-12-22',
   readMins: 8,
 };
 
@@ -121,6 +121,7 @@ export default function ApaItuDmsArticle() {
 
             <section>
               <p style={{ color: '#4b5563', lineHeight: 1.75, marginBottom: 12, fontSize: 16 }}>
+                <strong style={{ color: '#111827' }}>Jawapan ringkas:</strong>{' '}
                 <strong style={{ color: '#111827' }}>Dealer Management System (DMS) ialah sistem jualan kereta Malaysia yang menyatukan semua operasi dealer dalam satu platform</strong> — urus stok, lead CRM, jualan, komisen salesman, dokumen dan laporan keuntungan. Untuk dealer kereta terpakai, DMS menggantikan Excel dan WhatsApp yang berselerak dengan satu sumber data tunggal yang tepat.
               </p>
               <p style={{ color: '#4b5563', lineHeight: 1.75 }}>

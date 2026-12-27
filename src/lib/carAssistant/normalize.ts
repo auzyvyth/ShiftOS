@@ -33,6 +33,11 @@ const SHORT: Record<string, string> = {
   xmau: 'tak mahu', xmahu: 'tak mahu', xsuka: 'tak suka', xnk: 'tak nak', xminat: 'tak minat', xperlu: 'tak perlu', xpayah: 'tak payah',
   xleh: 'tak boleh', xboleh: 'tak boleh', xmampu: 'tak mampu', tp: 'tapi', tpi: 'tapi', dh: 'dah', xla: 'tak', xlah: 'tak',
   xkisah: 'tak kisah', takkisah: 'tak kisah', xpe: 'takpe', ok: 'ok', okey: 'okay',
+  // formal and short Malay for words the rules already read
+  cri: 'cari', carik: 'cari', ingin: 'nak', kenderaan: 'kereta', terdapat: 'ada', adakah: 'ada',
+  serbaguna: 'mpv', mendapatkan: 'cari', dapatkan: 'cari',
+  // words that add nothing once the number beside them is read ("berharga 50 ribu ringgit")
+  berharga: '', ringgit: '',
 };
 
 const NUMBER_WORDS: Record<string, number> = {
@@ -43,6 +48,55 @@ const NUMBER_WORDS: Record<string, number> = {
 const KEEP_ONE_AFTER = /^(owner|hand|careful|day|of|more)$/;
 const KEEP_ONE_BEFORE = /^(the|that|this|which|any|other|second|third|fourth|fifth|last|first|another|no|every|each|yang|mana)$/;
 const has = (o: object, k: string): boolean => Object.prototype.hasOwnProperty.call(o, k);
+
+/* ── Malay numbers in words ────────────────────────────────────────── */
+const MS_UNIT: Record<string, number> = { satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, lapan: 8, sembilan: 9 };
+const MS_SE: Record<string, number> = { sepuluh: 10, sebelas: 11, seratus: 100, seribu: 1000, sejuta: 1000000 };
+const MS_SCALE = /^(?:puluh|belas|ratus|ribu|rb|juta)$/;
+
+function msValue(words: string[]): number {
+  let total = 0; let block = 0; let unit = 0;
+  for (const w of words) {
+    if (/^\d+$/.test(w)) unit = Number(w);
+    else if (has(MS_UNIT, w)) unit = MS_UNIT[w];
+    else if (w === 'seribu' || w === 'sejuta') total += MS_SE[w];
+    else if (has(MS_SE, w)) block += MS_SE[w];
+    else if (w === 'puluh') { block += (unit || 1) * 10; unit = 0; }
+    else if (w === 'belas') { block += 10 + unit; unit = 0; }
+    else if (w === 'ratus') { block += (unit || 1) * 100; unit = 0; }
+    else {
+      total += ((block + unit) || 1) * (w === 'juta' ? 1000000 : 1000);
+      block = 0; unit = 0;
+    }
+  }
+  return total + block + unit;
+}
+
+/**
+ * "seratus lima puluh ribu" -> "150k", "lima ratus" -> "500". A number joins the run only when a
+ * scale word follows it, so the "7" in "seratus ribu 7 seater" stays a seat count.
+ */
+function msNumbers(text: string): string {
+  const parts = text.split(/(\s+)/);
+  const word = (i: number): string => (parts[i] || '').replace(/[,.;!?]+$/, '');
+  const joins = (i: number): boolean => {
+    const w = word(i);
+    if (has(MS_SE, w) || MS_SCALE.test(w)) return true;
+    return (has(MS_UNIT, w) || /^\d{1,3}$/.test(w)) && w === parts[i] && MS_SCALE.test(word(i + 2));
+  };
+  const out: string[] = [];
+  for (let i = 0; i < parts.length; i++) {
+    if (!joins(i) || MS_SCALE.test(word(i))) { out.push(parts[i]); continue; }
+    const run = [word(i)];
+    let end = i;
+    while (word(end) === parts[end] && joins(end + 2)) { end += 2; run.push(word(end)); }
+    if (!run.some((w) => has(MS_SE, w) || MS_SCALE.test(w))) { out.push(parts[i]); continue; }
+    const v = msValue(run);
+    out.push(`${v >= 1000 && v % 1000 === 0 ? `${v / 1000}k` : v}${parts[end].slice(word(end).length)}`);
+    i = end;
+  }
+  return out.join('');
+}
 
 export function normalize(raw: unknown): string {
   let s = ` ${String(raw == null ? '' : raw).toLowerCase().slice(0, 240)} `;
@@ -56,7 +110,11 @@ export function normalize(raw: unknown): string {
   s = s.replace(/\b(\d{1,2})(ppl|pax|org|orang|people|persons)\b/g, '$1 $2');           // "8ppl", "7org"
   s = s.replace(/\b(\d+(?:\.\d+)?)\s*k\s*(?:\/|per|a)\s*(?:month|mth|bulan)\b/g, (_m, n: string) => `${Math.round(parseFloat(n) * 1000)} month`);
   s = s.replace(/\b([a-z]+)2\b/g, (m, w: string) => (w === 'anak' || w === 'budak' || w === 'kids' ? `2 ${w}` : m)); // BM plural "anak2"
-  s = s.replace(/\b(\d+)\s*(?:rb|ribu)\b/g, '$1k');
+  s = msNumbers(s);
+  s = s.replace(/\b(\d+(?:\.\d+)?)\s*(?:rb|ribu|thousand|grand)\b/g, '$1k');
+  s = s.replace(/\bpelbagai\s+guna\b/g, 'mpv');
+  // model names typed without the dash, and Proton's e.MAS ("emas" alone is the colour gold)
+  s = s.replace(/\b([hcwb])rv\b/g, '$1r-v').replace(/\be[\s-]?mas\s*([57])\b/g, 'e.mas $1');
   s = s.replace(/(\d)\s*\/\s*(month|mth|bulan|bln|sebulan)\b/g, '$1 $2');                  // "1500/bulan", "rm1500/bln"
   const toks = s.split(/(\s+|[,.;!?])/);
   const words = (from: number, dir: 1 | -1): string => {
@@ -73,6 +131,8 @@ export function normalize(raw: unknown): string {
     }
   }
   return toks.join('').replace(/\s+/g, ' ')
+    // Malay says the count after the word: "anak 3" is three children ("anak 3 tahun" is an age)
+    .replace(/(?<!\d\s)\banak\s+(\d{1,2})\b(?!\s*(?:tahun|thn|yrs?|years?|yo|bulan|bln)\b)/g, '$1 anak')
     // "not expensive" is "cheap", before anything reads "expensive" / "mahal" on its own
     .replace(/\b(?:not|tak|bukan|tidak)\s+(?:too\s+|terlalu\s+|that\s+|sangat\s+|very\s+)?(?:expensive|pricey|mahal)\b/g, 'cheap')
     .replace(/\b(?:budget[\s-]friendly|reasonably\s+priced|berpatutan)\b/g, 'cheap')
@@ -118,7 +178,12 @@ const PLAIN = new Set(('were where there their they them then than this that the
   'deposit monthly weekly people eight seven seater pickup auto sedan hatch mpvs suvs hybrid diesel petrol ' +
   'recon used under below above over within around seats about only else other something ' +
   'senang jaga tapi sikit banyak guna pakai bawa muat parking jalan kampung balik selesa lasak rosak tahan tinggi ' +
-  'rendah pandu dekat sini sana kerja anak sekolah hantar kawan cuti outstation lagi okay boleh betul').split(/\s+/));
+  'rendah pandu dekat sini sana kerja anak sekolah hantar kawan cuti outstation lagi okay boleh betul ' +
+  // Malay words a typo fix used to turn into car words ("atau" -> "atas", "kedai" -> "Kedah")
+  'atau kedai pinang pulau gear pilot ingin adakah terdapat pelbagai guna berharga ringgit seratus ratus puluh ' +
+  'belas ribu juta mampu sahaja saja juga jugak pun punya tukar antara hingga sampai kosong ansuran bulanan kena ' +
+  'sama macam ikut kurang tahun tapi pulak pula masih dulu dapat nanti pasal jela jelah sangat lebih baik bagus ' +
+  'bahagian naikkan naik tambah takpe kalau budak isi pakai bawak seperti bawah atas dalam untuk').split(/\s+/));
 
 export interface TypoFix { from: string; to: string; distance: number; sure: boolean }
 
@@ -128,12 +193,12 @@ export interface TypoFix { from: string; to: string; distance: number; sure: boo
  * A fix is SURE when the word is long enough for its distance (4-6 letters 1 edit, 8+ letters 2);
  * a 7-letter word 2 edits off is applied but marked unsure, so the engine can ask.
  */
-export function fixTypos(text: string, dictionary: string[]): { text: string; fixes: TypoFix[] } {
+export function fixTypos(text: string, dictionary: string[], keep?: Set<string>): { text: string; fixes: TypoFix[] } {
   const fixes: TypoFix[] = [];
   if (!dictionary || !dictionary.length) return { text, fixes };
   const set = new Set(dictionary);
   const out = text.split(' ').map((tok) => {
-    if (tok.length < 4 || !/^[a-z]+$/.test(tok) || set.has(tok) || PLAIN.has(tok)) return tok;
+    if (tok.length < 4 || !/^[a-z]+$/.test(tok) || set.has(tok) || PLAIN.has(tok) || keep?.has(tok)) return tok;
     const allow = tok.length >= 7 ? 2 : 1;
     let best: string | null = null; let bestD = allow + 1; let tie = false;
     for (const w of dictionary) {
@@ -195,7 +260,7 @@ export function people(text: string): { n: number; how: 'said' | 'counted'; text
   take(PARTNER, 1);
   take(PERSON1, 1);
   if (!hit) return null;
-  const speaker = new RegExp(`(?:^|\\s|,)${ONE}(?=[\\s,.]|$)`).test(` ${text} `) || /\b(my|our|saya|kami|we)\b/.test(text);
+  const speaker = new RegExp(`(?:^|\\s|,)${ONE}(?=[\\s,.]|$)`).test(` ${text} `) || /\b(my|our|saya|kami|we|ikut|joining|coming along)\b/.test(text);
   // "we have 3 kids": "we" with children and no partner named is two parents
   const parents = /\b(?:we|kami|kita)\b/.test(text) && /kids?|children|anak|budak/.test(text) && !new RegExp(PARTNER).test(text) ? 1 : 0;
   const total = n + (speaker ? 1 : 0) + parents;
@@ -222,7 +287,7 @@ const COMPARE: [CompareKey, RegExp][] = [
   ['newer', /\b(newer(?!\s+model)|more\s+recent|lebih\s+baru|baru\s+(?:sikit|lagi|sedikit))\b/],
   ['lessKm', /\b((?:less|lower)\s+(?:mileage|km|kilometres?|odo)|kurang\s+(?:batu|mileage|km))\b/],
   ['bigger', /\b(bigger|larger|more\s+seats|more\s+space|roomier|lebih\s+besar|besar\s+(?:sikit|lagi))\b/],
-  ['morePower', /\b(more\s+power(?:ful)?|faster|quicker|lebih\s+laju|laju\s+(?:sikit|lagi))\b/],
+  ['morePower', /\b(more\s+power(?:ful)?|faster|quicker|lebih\s+laju|laju\s+(?:sikit|lagi)|(?:lagi|lebih)\s+(?:power(?:ful)?|kuat|laju))\b/],
 ];
 
 export function comparisons(text: string): { found: CompareKey[]; text: string } {

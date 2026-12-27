@@ -64,7 +64,7 @@ function offerFacts(deals) {
 // date stand, so a changed or renewed offer drops it. Staria: Hyundai Malaysia's year-end page (read 26 Dec 2026)
 // gives RM98,000 for the 2025-make 7-seater Prestige and counts trade-in support.
 const REBATE_TERMS = { "Hyundai|Staria|98000|2026-12-31": "2025 units, incl. trade-in support" };
-const rebateTerms = (d) => REBATE_TERMS[`${d.brand}|${d.model}|${Number(d.rebate)}|${d.until}`] || null;
+export const rebateTerms = (d) => REBATE_TERMS[`${d.brand}|${d.model}|${Number(d.rebate)}|${d.until}`] || null;
 
 // When only some versions of a model get its top rebate (VARIANT-REBATES offers): which version, and the most any
 // other version gets (owner 2026-12-26: say which one, "up to" alone is not enough). null = not tied to a version.

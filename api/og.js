@@ -13,13 +13,15 @@ import { FEATURES as FEATURE_PAGES, ORDER as FEATURE_ORDER, featureTitle, featur
 import { SALESMAN_PLANS, DEALER_PLANS } from "../src/utils/plans.js";
 import { TERMS, PRIVACY, DPA, LEGAL_META } from "../src/legal/legalDocs.js";
 import {
-  HUB_BASE, HUB_LIVE, HUB_ROW_COLS, buildHubs, hubSlug as hubSlugOf, findHub, hubCopy, hubCrumbs, hubCarFilter, faqLd, breadcrumbLd, yearLine, HUB_GUIDES,
+  HUB_BASE, HUB_LIVE, HUB_ROW_COLS, buildHubs, hubSlug as hubSlugOf, findHub, hubCopy, hubCrumbs, hubCarFilter, faqLd, breadcrumbLd, yearLine, HUB_GUIDES, findHubOrGuide, findMePath, modelGuideLinks, MODEL_GUIDES,
 } from "../src/utils/modelHubs.js";
 import { canonicalModel } from "../src/utils/modelKey.js";
 import { ARTICLE_PAGES as ARTICLES } from "../src/config/articlePages.generated.js";
-import { FIND_ME_COPY } from "../src/config/findMeCopy.js";
+import { FIND_ME_COPY, FIND_ME_SEO, FIND_ME_GUIDES } from "../src/config/findMeCopy.js";
+import { ARTICLES as ARTICLE_LIST, BUYER_ARTICLE_CATEGORIES } from "../src/config/articleList.js";
 import { CALC_META } from "../src/config/calculatorCopy.js";
 import { LOAN_TENURES, LOAN_DEPOSIT_PCT, loanBrandFromSlug, loanPath, loanModels, loanCopy, loanMonthly, loanFaqLd, rmLoan, modelGuide, loanSections } from "../src/utils/brandLoan.js";
+import { splitStock } from "../src/utils/stock.js";
 import { agentName, agentNickname, agentLocation, agentPageTitle, agentPageDescription, agentShareImage, agentBodyCopy } from "../src/utils/agentSeo.js";
 import { PRICE_ZONES, rm as newRm, brandFromSlug, modelRows, newModelCopy, modelDisplayName, newModelPath, NEW_CAR_BRANDS } from "../src/utils/newCars.js";
 import { hubPath as brandHubPath, hubModels as brandHubModels, hubGroups as brandHubGroups, hubFaqs as brandHubFaqs, hubCopy as brandHubCopy, hubJsonLd as brandHubJsonLd } from "../src/utils/brandHub.js";
@@ -50,14 +52,14 @@ const proofSentence = (p, lang) => !p ? "" : lang === "en"
   : (p.c != null ? `${p.n}+ salesman dan ${p.c}+ kereta aktif di Drevo` : `${p.n}+ salesman guna Drevo`);
 // "Apa itu Drevo": Malay first, English under it (mirrors sp2.about in the locale files).
 const ABOUT_DREVO = {
-  ms: { h: "Apa itu Drevo?", p: "Drevo ialah pasaran kereta Malaysia. Salesman kereta dapat halaman sendiri secara percuma di drevo.my/s/nama, kalkulator loan secara langsung dan CRM untuk lead. Dealer urus lot mereka dengan DrevoOS (ShiftOS).", salesmen: "Untuk salesman", dealers: "DrevoOS untuk dealer", calc: "Kalkulator loan", plans: "Pelan", articles: "Artikel" },
-  en: { h: "What is Drevo?", p: "Drevo is a Malaysian car marketplace. Car salesmen get a free page of their own at drevo.my/s/name, a live loan calculator and a lead CRM. Dealers run their lot on DrevoOS (ShiftOS).", salesmen: "For salesmen", dealers: "ShiftOS for dealers", calc: "Loan calculator", plans: "Plans", articles: "Articles" },
+  ms: { h: "Apa itu Drevo?", p: "Drevo ialah pasaran kereta Malaysia. Salesman kereta dapat halaman sendiri secara percuma di drevo.my/s/nama, kalkulator loan secara langsung dan CRM untuk lead. Dealer urus lot mereka dengan DrevoOS (ShiftOS).", findMe: "Carikan kereta untuk saya", salesmen: "Untuk salesman", dealers: "DrevoOS untuk dealer", calc: "Kalkulator loan", plans: "Pelan", articles: "Artikel" },
+  en: { h: "What is Drevo?", p: "Drevo is a Malaysian car marketplace. Car salesmen get a free page of their own at drevo.my/s/name, a live loan calculator and a lead CRM. Dealers run their lot on DrevoOS (ShiftOS).", findMe: "Find me a car", salesmen: "For salesmen", dealers: "ShiftOS for dealers", calc: "Loan calculator", plans: "Plans", articles: "Articles" },
 };
 const aboutDrevoHtml = () => {
   const one = (A, lang) => `<section${lang ? ` lang="${lang}"` : ""}>
     <h2>${esc(A.h)}</h2>
     <p>${esc(A.p)}</p>
-    <p><a href="${SITE_URL}/for-salesmen">${esc(A.salesmen)}</a> · <a href="${SITE_URL}/shiftos">${esc(A.dealers)}</a> · <a href="${SITE_URL}/calculator">${esc(A.calc)}</a> · <a href="${SITE_URL}/plans">${esc(A.plans)}</a> · <a href="${SITE_URL}/articles">${esc(A.articles)}</a></p>
+    <p><a href="${SITE_URL}/find-me">${esc(A.findMe)}</a> · <a href="${SITE_URL}/for-salesmen">${esc(A.salesmen)}</a> · <a href="${SITE_URL}/shiftos">${esc(A.dealers)}</a> · <a href="${SITE_URL}/calculator">${esc(A.calc)}</a> · <a href="${SITE_URL}/plans">${esc(A.plans)}</a> · <a href="${SITE_URL}/articles">${esc(A.articles)}</a></p>
     </section>`;
   return `${one(ABOUT_DREVO.ms)}\n    ${one(ABOUT_DREVO.en, "en")}`;
 };
@@ -221,7 +223,7 @@ async function getRecentListings(dealerId, limit = 48) {
 // does: cars they own + cars assigned to them + dealer cars they feature via
 // salesman_listings. Owned-only missed the last two, so a salesman under a
 // dealer showed Google "New listings coming soon" over a page full of cars.
-const SALESMAN_CAR_COLS = "id,slug,dealer_id,brand,model,variant,year,selling_price,mileage,state,images,status,condition";
+const SALESMAN_CAR_COLS = "id,slug,dealer_id,brand,model,variant,year,selling_price,mileage,state,images,status,condition,is_model_card";
 async function getSalesmanCars(id) {
   const live = "status=in.(available,reserved)";
   const [owned, assigned, featured, stats] = await Promise.all([
@@ -265,8 +267,8 @@ const NEWCAR_L = {
 };
 
 const HUB_L = {
-  ms: { used: (b) => `${b} terpakai`, modelsFor: (b) => `Model ${b} yang dijual`, others: (b) => `Model ${b} yang lain`, byYear: (n) => `Harga mintaan ${n} ikut tahun`, guide: "Panduan pembeli", faq: "Soalan lazim", browse: "Layari semua kereta terpakai", calc: "Kalkulator loan kereta", guides: "Panduan pembeli", alt: (n, st) => `${n} dijual${st ? ` di ${st}` : ""}`, english: "English", crumbs: "ms" },
-  en: { used: (b) => `Used ${b}`, modelsFor: (b) => `${b} models for sale`, others: (b) => `Other ${b} models`, byYear: (n) => `${n} asking prices by year`, guide: "Buyer's guide", faq: "FAQ", browse: "Browse all used cars", calc: "Car loan calculator", guides: "Buyer's guide", alt: (n, st) => `${n} for sale${st ? ` in ${st}` : ""}`, english: "English", crumbs: "en" },
+  ms: { guideHead: (n) => `Sebelum beli ${n} terpakai`, find: "Namakan kereta anda di Find Me", modelGuides: "Panduan model popular", used: (b) => `${b} terpakai`, modelsFor: (b) => `Model ${b} yang dijual`, others: (b) => `Model ${b} yang lain`, byYear: (n) => `Harga mintaan ${n} ikut tahun`, guide: "Panduan pembeli", faq: "Soalan lazim", browse: "Layari semua kereta terpakai", calc: "Kalkulator loan kereta", guides: "Panduan pembeli", alt: (n, st) => `${n} dijual${st ? ` di ${st}` : ""}`, english: "English", crumbs: "ms" },
+  en: { guideHead: (n) => `Before you buy a used ${n}`, find: "Name your car on Find Me", modelGuides: "Popular model guides", used: (b) => `Used ${b}`, modelsFor: (b) => `${b} models for sale`, others: (b) => `Other ${b} models`, byYear: (n) => `${n} asking prices by year`, guide: "Buyer's guide", faq: "FAQ", browse: "Browse all used cars", calc: "Car loan calculator", guides: "Buyer's guide", alt: (n, st) => `${n} for sale${st ? ` in ${st}` : ""}`, english: "English", crumbs: "en" },
 };
 
 function buildHubHtml(hubs, brand, model, cars) {
@@ -289,6 +291,7 @@ function buildHubHtml(hubs, brand, model, cars) {
   const parts = (lang) => {
     const L = HUB_L[lang];
     const copy = hubCopy(brand, model, lang);
+    const guide = model ? MODEL_GUIDES[model.path] : null;
     let nav = "";
     if (!brand) {
       nav = hubs.map((b) => `<h2><a href="${SITE_URL}${b.path}">${esc(L.used(b.brand))}</a> (${b.count})</h2><ul>${b.models.map((m) => hubLink(m, `${b.brand} ${m.model}`)).join("")}</ul>`).join("\n    ");
@@ -300,7 +303,10 @@ function buildHubHtml(hubs, brand, model, cars) {
     }
     const photos = photosFor(L);
     const inner = `${photos ? `<div>\n      ${photos}\n    </div>` : ""}
-    ${brand ? `<h2>${esc(copy.listName)}</h2>\n    <ul>\n      ${carItems}\n    </ul>` : ""}
+    ${brand && cars.length ? `<h2>${esc(copy.listName)}</h2>\n    <ul>\n      ${carItems}\n    </ul>` : ""}
+    ${guide ? `<h2>${esc(L.guideHead(`${brand.brand} ${model.model}`))}</h2>\n    <ul>${guide[lang].map((t) => `<li>${esc(t)}</li>`).join("")}</ul>\n    <ul>${modelGuideLinks(guide).map((g) => `<li><a href="${SITE_URL}${g.path}">${esc(g.title)}</a></li>`).join("")}</ul>` : ""}
+    ${model ? `<p><a href="${esc(SITE_URL + findMePath(brand.brand, model.model))}">${esc(L.find)}</a></p>` : ""}
+    ${!brand ? `<h2>${esc(L.modelGuides)}</h2><ul>${Object.entries(MODEL_GUIDES).map(([path, g]) => `<li><a href="${SITE_URL}${path}">${esc(`${g.brand} ${g.model}`)}</a></li>`).join("")}</ul>` : ""}
     ${model && model.byYear.length > 1 ? `<h2>${esc(L.byYear(`${brand.brand} ${model.model}`))}</h2>\n    <ul>${model.byYear.map((y) => `<li>${esc(yearLine(y, lang))}</li>`).join("")}</ul>` : ""}
     ${model && HUB_GUIDES[model.path] ? `<p>${esc(L.guide)}: <a href="${SITE_URL}${HUB_GUIDES[model.path].path}">${esc(HUB_GUIDES[model.path].title)}</a></p>` : ""}
     ${nav}
@@ -792,6 +798,29 @@ const BRAND_LD = [
   },
 ];
 
+// /find-me for crawlers: the page's own words, Malay first with English under it. No
+// FAQPage markup: Google stopped showing FAQ results in May 2026.
+function findMeBody() {
+  const block = (c, H) => `<p>${esc(c.intro)}</p>
+    <h${H}>${esc(c.howTitle)}</h${H}>
+    <ol>${c.steps.map(([t, d]) => `<li><strong>${esc(t)}</strong> ${esc(d)}</li>`).join("")}</ol>
+    <h${H}>${esc(c.faqTitle)}</h${H}>
+    ${c.faq.map(([q, a]) => `<h${H + 1}>${esc(q)}</h${H + 1}><p>${esc(a)}</p>`).join("\n    ")}`;
+  const { ms, en } = FIND_ME_SEO;
+  return `  <main>
+    <h1>${esc(ms.h1)}</h1>
+    ${block(ms, 2)}
+    <p><a href="${SITE_URL}/showroom">Lihat kereta di Drevo</a></p>
+    <h2>${esc(FIND_ME_GUIDES.ms)}</h2>
+    <ul>${FIND_ME_GUIDES.links.map(([path, title]) => `<li><a href="${SITE_URL}${path}">${esc(title)}</a></li>`).join("")}</ul>
+    <section lang="en">
+    <h2>English</h2>
+    <p><strong>${esc(en.h1)}</strong></p>
+    ${block(en, 3)}
+    </section>
+  </main>`;
+}
+
 function buildListingHtml({ title, description, h1, intro, cars, canonical, baseUrl, carBase, extraLd = [], hubs = [], image, lang = LISTING_SEO_DEFAULT_LANG, en = null, extraBody = "" }) {
   const L = listingSeoCopy(lang);
   const E = listingSeoCopy("en");
@@ -854,7 +883,7 @@ function buildAdvisorHubHtml(dir, hub, pathname) {
   const items = hub.advisors.map((a) => {
     const where = [a.home?.name, a.state?.name].filter(Boolean).join(", ");
     const extra = a.premium && a.areas.length ? ` · Meliputi ${a.areas.map((t) => t.name).join(", ")}` : "";
-    return `<li><a href="${SITE_URL}/s/${encodeURIComponent(a.slug)}">${esc(a.name)}</a>${a.jobTitle ? `, ${esc(a.jobTitle)}` : ""}${a.dealership ? ` · ${esc(a.dealership)}` : ""}${where ? ` · ${esc(where)}` : ""} · ${a.cars} kereta${esc(extra)}</li>`;
+    return `<li><a href="${SITE_URL}/s/${encodeURIComponent(a.slug)}">${esc(a.name)}</a>${a.jobTitle ? `, ${esc(a.jobTitle)}` : ""}${a.dealership ? ` · ${esc(a.dealership)}` : ""}${where ? ` · ${esc(where)}` : ""} · ${a.stock == null ? "model kereta baharu" : `${a.stock} kereta`}${esc(extra)}</li>`;
   }).join("\n      ");
   // Links one level down, so every hub is reachable from the index.
   let more = "";
@@ -928,14 +957,23 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0, adv = nul
     socialUrl(s.tiktok, "https://www.tiktok.com/@"),
     socialUrl(s.website),
   ].filter(Boolean);
-  const items = cars
-    .map((c) => {
-      const cname = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
-      const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : hiddenPriceShort(LISTING_SEO_DEFAULT_LANG);
-      const loc = c.state ? ` · ${c.state}` : "";
-      return `<li><a href="${esc(carHref(c))}">${esc(cname)} — ${esc(price)}${esc(loc)}</a></li>`;
-    })
-    .join("\n      ");
+  // STOCK-VS-CATALOGUE: cars for sale and new-car model cards are listed under their own headings.
+  const split = splitStock(cars);
+  const carLi = (c) => {
+    const cname = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
+    const price = c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : hiddenPriceShort(LISTING_SEO_DEFAULT_LANG);
+    const loc = c.state ? ` · ${c.state}` : "";
+    return `<li><a href="${esc(carHref(c))}">${esc(cname)} — ${esc(price)}${esc(loc)}</a></li>`;
+  };
+  const carSection = (title, list) => `<h2>${esc(title)}</h2>
+    <ul>
+      ${list.map(carLi).join("\n      ")}
+    </ul>`;
+  const listSections = [
+    split.cars.length && carSection(M.carsFrom(name), split.cars),
+    split.models.length && carSection(M.modelsFrom(name), split.models),
+  ].filter(Boolean).join("\n    ") || `<h2>${esc(M.carsFrom(name))}</h2>
+    <ul><li>${esc(M.soon)}</li></ul>`;
   // ProfilePage + Person: Google's documented type for a page about one
   // person, so the name is read as the page's subject, not just text on it.
   const personLd = JSON.parse(
@@ -982,10 +1020,7 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0, adv = nul
     ${bio ? `<p>${esc(bio)}</p>` : ""}
     ${s.specializations?.length ? `<p>${esc(M.specialises(s.specializations.join(", ")))}</p>` : ""}
     ${soldCount ? `<p>${esc(M.sold(soldCount))}</p>` : ""}
-    <h2>${esc(M.carsFrom(name))}</h2>
-    <ul>
-      ${items || `<li>${esc(M.soon)}</li>`}
-    </ul>
+    ${listSections}
     <p><a href="${SITE_URL}/showroom">${esc(M.browse)}</a></p>
     ${townHub ? `<p><a href="${SITE_URL}${townHub}">${esc(`Penasihat jualan ${advisorBrandName(adv.brand)} lain di ${adv.home?.name || adv.state.name}`)}</a></p>` : ""}
     <p><a href="${SITE_URL}/for-salesmen">${esc(M.madeWith)}</a></p>
@@ -998,15 +1033,15 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0, adv = nul
     ${soldCount ? `<p>${esc(E.sold(soldCount))}</p>` : ""}
     </section>
   </main>`;
-  // The agent's stock as an ItemList, so the page reads as "this person's cars"
+  // The agent's cars as ItemLists (stock and model catalogue apart), so the page reads as "this person's cars"
   // and each car URL is discoverable from structured data too.
-  const listLd = cars.length
+  const itemList = (title, list) => list.length
     ? {
         "@context": "https://schema.org",
         "@type": "ItemList",
-        name: M.carsFrom(name),
-        numberOfItems: cars.length,
-        itemListElement: cars.map((c, i) => ({
+        name: title,
+        numberOfItems: list.length,
+        itemListElement: list.map((c, i) => ({
           "@type": "ListItem",
           position: i + 1,
           url: carHref(c),
@@ -1015,7 +1050,7 @@ function buildSalesmanHtml(s, cars, canonical, baseUrl, soldCount = 0, adv = nul
       }
     : null;
   return htmlShell({
-    lang: M.htmlLang, title, description, canonical, image, ogType: "profile", jsonLd: [personLd, listLd, crumbs ? advisorBreadcrumbLd(crumbs, SITE_URL) : null], body,
+    lang: M.htmlLang, title, description, canonical, image, ogType: "profile", jsonLd: [personLd, itemList(M.carsFrom(name), split.cars), itemList(M.modelsFrom(name), split.models), crumbs ? advisorBreadcrumbLd(crumbs, SITE_URL) : null], body,
     extraHead: `\n  <meta property="og:locale" content="${M.ogLocale}" />\n  <meta property="og:locale:alternate" content="${E.ogLocale}" />`,
   });
 }
@@ -1061,6 +1096,8 @@ function buildArticleHtml(slug, canonical) {
   // article served as lang="ms" with Malay links reads to Google as Malay.
   // New copy says Drevo (BRAND-1); the Malay pages rename on switch day.
   const en = a.lang === "en";
+  const forBuyers = !en && ARTICLE_LIST.some((x) => x.slug === slug && BUYER_ARTICLE_CATEGORIES.includes(x.category));
+  const findMe = forBuyers ? ` · <a href="${SITE_URL}/find-me">Namakan kereta yang anda cari</a>` : "";
   const extraHead = `
   <meta property="article:published_time" content="${esc(a.datePublished)}" />
   <meta property="article:modified_time" content="${esc(a.dateModified)}" />`;
@@ -1069,7 +1106,7 @@ function buildArticleHtml(slug, canonical) {
 ${a.html}
       <p>${en
         ? `<a href="${SITE_URL}/articles">All guides</a> · <a href="${SITE_URL}/showroom">Browse cars for sale</a>`
-        : `<a href="${SITE_URL}/articles">Semua panduan</a> · <a href="${SITE_URL}/showroom">Lihat kereta dijual</a>`}</p>
+        : `<a href="${SITE_URL}/articles">Semua panduan</a> · <a href="${SITE_URL}/showroom">Lihat kereta dijual</a>${findMe}`}</p>
     </article>
   </main>`;
   return htmlShell({ lang: en ? "en" : "ms", title: `${a.title} · ${en ? "Drevo" : "Drevo"}`, description: a.description, canonical, jsonLd: [a.jsonLd], body, ogType: "article", extraHead });
@@ -1340,7 +1377,7 @@ const STATIC_PAGES = {
   },
   // The board's own posts are buyer-typed and expire in 30 days, so crawlers
   // get the explainer only; single posts (/find-me/<id>) are noindex below.
-  "/find-me": () => htmlShell({ title: FIND_ME_COPY.title, description: FIND_ME_COPY.description, canonical: `${SITE_URL}/find-me`, image: OG_IMAGES.findMe, body: `  <main><h1>${esc(FIND_ME_COPY.h1)}</h1><p>${esc(FIND_ME_COPY.intro(5))}</p><p><a href="${SITE_URL}/showroom">Browse cars on Drevo</a></p></main>` }),
+  "/find-me": () => htmlShell({ lang: "ms", title: FIND_ME_SEO.ms.title, description: FIND_ME_SEO.ms.description, canonical: `${SITE_URL}/find-me`, image: OG_IMAGES.findMe, body: findMeBody() }),
   "/saved": () => htmlShell({ title: "Saved Cars | Drevo", description: "Your saved used car listings on Drevo.", canonical: `${SITE_URL}/saved`, robots: "noindex, follow", body: "  <main><h1>Saved cars</h1></main>" }),
   "/account": () => htmlShell({ title: "My Account | Drevo", description: "Your Drevo account.", canonical: `${SITE_URL}/account`, robots: "noindex, follow", body: "  <main><h1>My account</h1></main>" }),
 };
@@ -1541,11 +1578,11 @@ async function render(req) {
     if (subdomain) return new Response("Not found", { status: 404 });
     const hubs = await getHubs();
     const [, bSlug, mSlug] = hubMatch;
-    const { brand, model } = findHub(hubs, bSlug && decodeURIComponent(bSlug), mSlug && decodeURIComponent(mSlug));
-    // Unknown brand/model, or one with no live car: a real 404, never an empty
-    // page (soft 404) and never the generic fallback.
+    const { brand, model } = findHubOrGuide(hubs, bSlug && decodeURIComponent(bSlug), mSlug && decodeURIComponent(mSlug));
+    // Unknown brand/model, or one with no live car and no written guide: a real 404,
+    // never an empty page (soft 404) and never the generic fallback.
     if ((bSlug && !brand) || (mSlug && !model)) return new Response("Not found", { status: 404 });
-    const cars = brand ? await getHubCars(brand, model) : [];
+    const cars = brand && (!model || model.count) ? await getHubCars(brand, model) : [];
     return html(buildHubHtml(hubs, brand, model, cars));
   }
 

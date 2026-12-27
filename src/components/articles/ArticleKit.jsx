@@ -229,6 +229,7 @@ export function ArticlePage({ article, jsonLd, summary = [], stats = [], liveSta
                 <Link className="ak-key" to={`/showroom?condition=${condition}`}>
                   {live.count > 0 && liveStat ? `Lihat ${live.count} ${liveStat.noun} di showroom` : 'Lihat di showroom'}
                 </Link>
+                <Link to="/find-me" style={{ display: 'block', paddingTop: 14, fontSize: 14, fontWeight: 600, color: '#111827' }}>Atau namakan kereta anda</Link>
               </div>
             </aside>
           </div>

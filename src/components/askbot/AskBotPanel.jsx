@@ -316,7 +316,7 @@ export default function AskBotPanel({ onClose, phone, bottom, right }) {
                   <div className={`abp-rail${phone ? ' ph' : ''}`}>
                     {m.cars.map((c, ci) => {
                       const monthly = calcMonthly(c.price, c);
-                      const facts = [c.variant, c.mileage != null ? `${Number(c.mileage).toLocaleString('en-MY')} km` : null, c.state].filter(Boolean).join(' · ');
+                      const facts = [c.variant, c.mileage != null && !c.isModelCard ? `${Number(c.mileage).toLocaleString('en-MY')} km` : null, c.state].filter(Boolean).join(' · ');
                       return (
                         <Link key={c.id} to={`/showroom/${c.slug}`} className="abp-sc">
                           <span style={{ position: 'relative', display: 'block', aspectRatio: '4 / 3', background: '#eceef1' }}>
@@ -327,10 +327,10 @@ export default function AskBotPanel({ onClose, phone, bottom, right }) {
                             <span style={{ fontSize: 14.5, fontWeight: 700, lineHeight: 1.25, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.title}</span>
                             {facts && <span style={{ fontSize: 12.5, color: '#6b7280', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{facts}</span>}
                             {Number(c.price) > 0
-                              ? <span className="xd-crimson-text" style={{ alignSelf: 'flex-start', fontSize: 18, fontWeight: 800, marginTop: 6, fontVariantNumeric: 'tabular-nums' }}>RM {Number(c.price).toLocaleString('en-MY')}</span>
+                              ? <span className="xd-crimson-text" style={{ alignSelf: 'flex-start', fontSize: 18, fontWeight: 800, marginTop: 6, fontVariantNumeric: 'tabular-nums' }}>{c.isModelCard ? `${t('card.from')} ` : ''}RM {Number(c.price).toLocaleString('en-MY')}</span>
                               /* a listing with no price must never read "RM 0" */
                               : <span style={{ fontSize: 13, fontWeight: 700, marginTop: 6 }}>{t('askbot.noPrice')}</span>}
-                            {monthly && <span style={{ fontSize: 12.5, color: '#4b5563', fontVariantNumeric: 'tabular-nums' }}>{t('askbot.monthly', { m: monthly.toLocaleString('en-MY') })}</span>}
+                            {monthly && <span style={{ fontSize: 12.5, color: '#4b5563', fontVariantNumeric: 'tabular-nums' }}>{c.isModelCard ? t('card.fromMonthly', { n: monthly.toLocaleString('en-MY') }) : t('askbot.monthly', { m: monthly.toLocaleString('en-MY') })}</span>}
                           </span>
                         </Link>
                       );

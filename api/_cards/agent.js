@@ -20,6 +20,7 @@ import satori from 'satori';
 import { agentName, agentLocation } from '../../src/utils/agentSeo.js';
 import { coverFocusY } from '../../src/utils/coverFocus.js';
 import { pageCars, stageBand } from './agentStage.js';
+import { splitStock } from '../../src/utils/stock.js';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
@@ -139,11 +140,16 @@ const chip = (text, dark) => ({
   },
 });
 
-function textLayer(agent, cars) {
+function textLayer(agent, list) {
   const role = plain(agent.job_title) || 'Car agent';
   const where = plain(agentLocation(agent));
+  // STOCK-VS-CATALOGUE: model cards are a catalogue, so they get their own chip and are never "for sale".
+  const split = splitStock(list);
+  const cars = split.cars.length;
+  const models = split.models.length;
   const chips = [
     cars > 0 && chip(`${cars} car${cars === 1 ? '' : 's'} for sale`, true),
+    models > 0 && chip(`${models} new model${models === 1 ? '' : 's'}`, true),
     agent.is_verified && chip('Verified', true),
     ...(Array.isArray(agent.specializations) ? agent.specializations : []).map(plain).filter(Boolean).slice(0, 6).map((t) => chip(t, false)),
   ].filter(Boolean);
@@ -181,16 +187,15 @@ export default async function handler(req, res) {
   if (!agent) return res.status(404).end();
 
   try {
-    // The cars on the page, in its order (agentStage.js pageCars): their count is the "N cars for sale" chip,
-    // new-car model cards included, as on the page ("9 Dijual"); it used to skip model cards, so a new-car
-    // advisor showed none (owner, 2026-12-19).
+    // The cars on the page, in its order (agentStage.js pageCars). The chips count real cars ("N cars for sale")
+    // apart from new-car model cards ("N new models"), so a new-car advisor still shows a count.
     const [cover, avatar, list] = await Promise.all([getImage(agent.cover_url), getImage(agent.avatar_url), pageCars(agent, sb)]);
     const name = plain(agentName(agent));
     const stage = () => stageBand({ agent, listings: list, sb, fonts: FONTS, W, H: BANNER });
     const [top, disc, words] = await Promise.all([
       banner(cover, coverFocusY(agent.cover_url), stage),
       avatarDisc(avatar, (name[0] || '?').toUpperCase()),
-      satori(textLayer(agent, list.length), { width: W, height: H, fonts: FONTS }),
+      satori(textLayer(agent, list), { width: W, height: H, fonts: FONTS }),
     ]);
     const out = await sharp({ create: { width: W, height: H, channels: 3, background: '#ffffff' } })
       .composite([

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Clock, Calendar, ChevronRight, CheckCircle, XCircle } from 'lucide-react';
 import MarketplaceHeader from '../../components/MarketplaceHeader';
 import MarketplaceFooter from '../../components/MarketplaceFooter';
+import ArticleSources from '../../components/articles/ArticleSources';
 
 const ARTICLE = {
   slug: 'cara-jadi-salesman-kereta-freelance',
@@ -11,7 +12,7 @@ const ARTICLE = {
   description:
     'Panduan cara jadi salesman kereta di Malaysia: beza kerja di showroom cawangan, dealer kereta terpakai dan agent kereta freelance, cara gaji dan komisen berfungsi, kemahiran yang perlu, cara cari pembeli sendiri, dan garis undang-undang yang tidak boleh dilanggar.',
   datePublished: '2026-10-03',
-  dateModified: '2026-10-14',
+  dateModified: '2026-12-22',
   readMins: 8,
 };
 
@@ -67,6 +68,12 @@ const P = { color: '#4b5563', lineHeight: 1.75, marginBottom: 12, fontSize: 16 }
 const H2 = { fontSize: 20, fontWeight: 700, color: '#111827', marginBottom: 16 };
 const CARD = { background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '14px 18px' };
 const LINK = { color: '#dc2626', fontWeight: 600, textDecoration: 'none' };
+
+// Official pages behind the facts above. Rendered by ArticleSources (see that file for the rules).
+const SOURCES = [
+  { org: 'Bank Negara Malaysia', title: 'Lima perkara utama Akta Sewa Beli (Pindaan) 2026', url: 'https://www.bnm.gov.my/bm/berita/panduan-pengguna-lima-sorotan-utama-akta-sewa-beli-pindaan-2026/' },
+  { org: 'Jabatan Pengangkutan Jalan (JPJ)', title: 'Panduan pindah milik kenderaan secara sukarela (dalam bahasa Inggeris)', url: 'https://www.jpj.gov.my/en/guide-to-voluntary-transfer-of-ownership/' },
+];
 
 export default function JadiSalesmanKeretaArticle() {
   return (
@@ -130,6 +137,7 @@ export default function JadiSalesmanKeretaArticle() {
 
             <section>
               <p style={P}>
+                <strong style={{ color: '#111827' }}>Jawapan ringkas:</strong>{' '}
                 <strong style={{ color: '#111827' }}>Untuk jadi salesman kereta di Malaysia, anda ada tiga jalan: bekerja di showroom cawangan sesuatu jenama, bekerja dengan dealer kereta terpakai, atau jadi agent kereta freelance yang dibayar atas komisen sahaja.</strong> Ketiga-tiganya menjual benda yang sama — kereta — tetapi cara anda dibayar, siapa yang bawa pembeli, dan berapa banyak kawalan yang anda ada sangat berbeza.
               </p>
               <p style={P}>
@@ -289,6 +297,8 @@ export default function JadiSalesmanKeretaArticle() {
                 ))}
               </div>
             </section>
+
+            <ArticleSources note='Fakta dalam artikel ini boleh disemak pada laman berikut.' items={SOURCES} />
 
             <section>
               <h2 style={{ fontSize: 20, fontWeight: 700, color: '#111827', marginBottom: 20 }}>Baca Seterusnya</h2>

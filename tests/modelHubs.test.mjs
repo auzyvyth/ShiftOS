@@ -4,7 +4,7 @@
 // public_car_listings, including the pre-cleanup spellings that were live
 // until 2026-09-25 ("ALPHARD 2.5L", "Rx350", "992 GT3"), so a regression in
 // grouping shows up as a split hub here before it shows up on Google.
-import { buildHubs, findHub, hubCopy, hubPath, hubSlug, hubCarFilter, hubCrumbs, yearLine } from '../src/utils/modelHubs.js';
+import { buildHubs, findHub, hubCopy, hubPath, hubSlug, hubCarFilter, hubCrumbs, yearLine, findHubOrGuide, MODEL_GUIDES } from '../src/utils/modelHubs.js';
 
 let pass = 0;
 const fails = [];
@@ -94,6 +94,15 @@ ok(!hubCopy(toyota, alphard, 'en').faqs.some((f) => /recon or used/.test(f.q)), 
 ok(yc.title.startsWith('Used & Recon Toyota Alphard for Sale in Malaysia'), 'title says Recon when a live car is recon');
 ok(!/Recon/.test(hubCopy(toyota, alphard, 'en').title), 'no Recon in title without a recon car');
 
+// ── guided models with nothing listed ──
+const g = findHubOrGuide(hubs, 'perodua', 'axia');
+eq([g.model?.count, g.model?.path, g.brand?.empty], [0, '/used-cars/perodua/axia', true], 'a guided model with no car still has a page');
+eq(hubCrumbs(g.brand, g.model, 'ms').map((c) => c.path), ['/', '/used-cars', '/used-cars/perodua/axia'], 'no crumb to a brand page that would 404');
+const gc = hubCopy(g.brand, g.model, 'ms');
+ok(gc.faqs.length === 0 && !/\b0 /.test(`${gc.intro} ${gc.description}`), 'empty page states no count and no stock FAQ');
+eq(findHubOrGuide(hubs, 'perodua', 'kancil').model, null, 'a model with no guide and no car is still missing');
+eq(findHubOrGuide(hubs, 'toyota', 'alphard').model.count, 3, 'live hubs are unchanged');
+ok(Object.values(MODEL_GUIDES).every((m) => m.ms.length === m.en.length), 'Malay and English points match');
 console.log(`modelHubs: ${pass} passed, ${fails.length} failed`);
 if (fails.length) { console.log(fails.map((x) => `  FAIL ${x}`).join('\n')); process.exit(1); }
 

@@ -88,6 +88,8 @@ export interface Understanding {
   thanked: boolean;
   human: boolean;               // asks for a person
   reset: boolean;               // "start over"
+  /** said "new" / "baru" about the car they want: new-car model cards go first */
+  newCar: boolean;
   more: boolean;                // "show more"
   notes: Note[];
   ignored: string[];
@@ -134,6 +136,8 @@ export interface ConversationState {
   lastVariant: Record<string, number>;
   /** the last thing searched for, in words (for the WhatsApp hand-off) */
   summary: string;
+  /** the buyer asked for a new car */
+  wantsNew?: boolean;
 }
 
 export interface Context {

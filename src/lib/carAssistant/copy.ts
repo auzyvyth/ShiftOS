@@ -19,6 +19,7 @@ const EN: Bank = {
   'ask.budget': ['What is your budget? A total price or a monthly amount both work.', 'Roughly how much do you want to spend? You can say a price or a monthly.', 'What budget should I keep to?'],
   'ask.transmission': ['Automatic or manual? Or either is fine.', 'Do you need an automatic, or is a manual okay too?', 'Any preference on the gearbox: auto, manual or either?'],
   'ask.count': ['{n} cars fit so far.', 'So far {n} cars fit.', 'That gives me {n} cars to work with.'],
+  'ask.countOptions': ['{n} options fit so far.', 'So far {n} options fit.'],
   'ask.budgetAmount.up': ['Sure. Up to how much?', 'Okay, to how much?', 'How high can you go?'],
   'ask.budgetAmount.down': ['Sure. Down to how much?', 'Okay, what should the new limit be?', 'How low should I go?'],
   'ask.salary': ['What is your monthly take-home pay? I will work out a comfortable budget from it.', 'Tell me your take-home pay a month, and I will show what fits.'],
@@ -30,10 +31,16 @@ const EN: Bank = {
   understood: ['Got it: {what}.', 'Okay: {what}.', 'Noted, {what}.'],
   'results.many': ['Here are {n} cars that fit.', 'I found {n} cars that fit.', '{n} cars fit what you asked for.'],
   'results.one': ['One car fits: here it is.', 'I found 1 car that fits.', 'Just one fits right now.'],
+  'results.models': ['{n} new car models fit.', 'Here are {n} new car models that fit.'],
+  'results.oneModel': ['One new car model fits: here it is.'],
+  'results.mixed': ['Here is what fits. Cars for sale: {c}. New car models: {m}.'],
   'results.ranked': ['Ranked for {by}.', 'The best fits for {by} are on top.', 'I put the best fits for {by} first.'],
   'results.alsoMaybe': ['{n} more might fit, but their seller has not listed the {missing}.'],
   'maybes.intro': ['Nothing is a sure match, but {n} might be: the seller has not listed the {missing}, so ask them.', '{n} could fit, but the {missing} is not on the listing. Worth asking the seller.'],
   'maybes.list': ['These might fit. Their seller has not listed the {missing}, so check with them.'],
+  'none.unlisted': ['No {x} is listed on Drevo right now.'],
+  'none.sameBrand': ['Other {brand} cars listed:'],
+  'results.newCars': ['New cars show a starting price.'],
   'none.intro': ['Nothing listed right now matches all of that.', 'I could not find a car with all of that at the moment.', 'No listed car fits everything you asked for right now.'],
   'none.blocker': ['What rules them out is {label}: without it there are {n}.', '{label} is the part nothing meets. Drop it and there are {n}.'],
   'none.closestPrice': ['The cheapest car with everything else starts at RM {p}.', 'Everything else fits from RM {p}.'],
@@ -78,6 +85,7 @@ const MS: Bank = {
   'ask.budget': ['Berapa bajet anda? Harga penuh atau bayaran bulanan pun boleh.', 'Lebih kurang berapa nak belanja? Boleh sebut harga atau bulanan.', 'Bajet berapa yang patut saya ikut?'],
   'ask.transmission': ['Auto atau manual? Atau mana-mana pun boleh.', 'Perlu automatik, atau manual pun okay?', 'Gear ada pilihan: auto, manual atau mana-mana?'],
   'ask.count': ['Setakat ini {n} kereta sesuai.', 'Ada {n} kereta yang muat setakat ini.', 'Itu beri saya {n} kereta untuk dipilih.'],
+  'ask.countOptions': ['Setakat ini {n} pilihan sesuai.', 'Ada {n} pilihan yang sesuai setakat ini.'],
   'ask.budgetAmount.up': ['Boleh. Sehingga berapa?', 'Okay, naik ke berapa?', 'Boleh pergi sampai berapa?'],
   'ask.budgetAmount.down': ['Boleh. Turun ke berapa?', 'Okay, had baru berapa?', 'Nak turun sampai berapa?'],
   'ask.salary': ['Berapa gaji bersih anda sebulan? Saya kira bajet yang selesa daripadanya.', 'Beritahu gaji bersih sebulan, saya tunjuk apa yang muat.'],
@@ -89,10 +97,16 @@ const MS: Bank = {
   understood: ['Baik: {what}.', 'Okay: {what}.', 'Okay, {what}.'],
   'results.many': ['Ini {n} kereta yang sesuai.', 'Saya jumpa {n} kereta yang sesuai.', '{n} kereta sesuai dengan permintaan anda.'],
   'results.one': ['Satu kereta sesuai: ini dia.', 'Saya jumpa 1 kereta yang sesuai.', 'Buat masa ini satu sahaja yang sesuai.'],
+  'results.models': ['{n} model kereta baharu sesuai.', 'Ini {n} model kereta baharu yang sesuai.'],
+  'results.oneModel': ['Satu model kereta baharu sesuai: ini dia.'],
+  'results.mixed': ['Ini yang sesuai. Kereta dijual: {c}. Model kereta baharu: {m}.'],
   'results.ranked': ['Disusun ikut {by}.', 'Yang paling sesuai untuk {by} di atas.', 'Saya letak yang paling kena dengan {by} dulu.'],
   'results.alsoMaybe': ['{n} lagi mungkin sesuai, tetapi penjual belum nyatakan {missing}.'],
   'maybes.intro': ['Tiada yang pasti sesuai, tetapi {n} mungkin: penjual belum nyatakan {missing}, jadi tanya mereka.', '{n} mungkin sesuai, tetapi {missing} tiada dalam iklan. Elok tanya penjual.'],
   'maybes.list': ['Ini mungkin sesuai. Penjual belum nyatakan {missing}, jadi semak dengan mereka.'],
+  'none.unlisted': ['Buat masa ni takda {x} diiklankan di Drevo.'],
+  'none.sameBrand': ['Kereta {brand} lain yang ada:'],
+  'results.newCars': ['Kereta baharu tunjuk harga permulaan.'],
   'none.intro': ['Tiada kereta yang diiklankan sekarang memenuhi semua itu.', 'Buat masa ini saya tak jumpa kereta dengan semua itu.', 'Tiada kereta yang sesuai dengan semua permintaan anda sekarang.'],
   'none.blocker': ['Yang menghalang ialah {label}: tanpanya ada {n}.', 'Tiada kereta yang capai {label}. Buang itu dan ada {n}.'],
   'none.closestPrice': ['Kereta termurah dengan semua yang lain bermula RM {p}.', 'Semua yang lain sesuai dari RM {p}.'],
@@ -178,8 +192,8 @@ export function labelOf(c: Constraint, lang: Lang): string {
     case 'state': return ms ? `di ${c.value}` : `in ${c.value}`;
     case 'brand':
       if (c.group) return GROUP[lang][c.group] || c.group;
-      return c.values ? c.values.join(', ') : String(c.value || '');
-    case 'model': return `${c.brand} ${c.model}`;
+      return c.values ? c.values.join(ms ? ' atau ' : ' or ') : String(c.value || '');
+    case 'model': return (c.models || [{ brand: c.brand, model: c.model }]).map((m) => `${m.brand} ${m.model}`).join(ms ? ' atau ' : ' or ');
     case 'condition': return c.value === 'recon' ? 'recon' : (ms ? 'terpakai' : 'used');
     case 'owners': return ms ? '1 pemilik' : '1 owner';
     case 'hot': return ms ? 'tawaran hebat' : 'hot deals';

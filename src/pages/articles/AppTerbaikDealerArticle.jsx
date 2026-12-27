@@ -11,7 +11,7 @@ const ARTICLE = {
   description:
     'Senarai app terbaik dan software dealer kereta Malaysia untuk dealer kereta terpakai 2026. Bandingkan ciri, harga dan kelebihan setiap pilihan — termasuk used car dealer software Malaysia yang dibina khas tempatan.',
   datePublished: '2026-06-22',
-  dateModified: '2026-10-03',
+  dateModified: '2026-12-22',
   readMins: 8,
 };
 
@@ -121,6 +121,7 @@ export default function AppTerbaikDealerArticle() {
 
             <section>
               <p style={{ color: '#4b5563', lineHeight: 1.75, marginBottom: 12, fontSize: 16 }}>
+                <strong style={{ color: '#111827' }}>Jawapan ringkas:</strong>{' '}
                 <strong style={{ color: '#111827' }}>App terbaik untuk dealer kereta terpakai di Malaysia ialah sistem yang dibina khas untuk operasi dealer tempatan</strong> — bukan sekadar platform iklan. Pilihan terbaik 2026 ialah ShiftOS, sebuah used car dealer software Malaysia yang menggabungkan urus stok, lead CRM, komisen salesman, dokumen dan analitik dalam satu app untuk dealer kereta terpakai.
               </p>
               <p style={{ color: '#4b5563', lineHeight: 1.75 }}>

@@ -112,6 +112,9 @@ export function toAdvisor(r) {
     premium,
     verified: !!r.verified,
     cars: Number(r.cars) || 0,
+    // STOCK-VS-CATALOGUE (owner, 2026-12-26): get_advisor_directory's `cars` counts new-car model cards too, so
+    // for a new-car brand advisor it is not a stock number. null = never print it as "cars for sale".
+    stock: r.brand ? null : Number(r.cars) || 0,
     lastmod: r.lastmod || null,
   };
 }
@@ -211,7 +214,8 @@ const place = (hub) => (hub.town ? `${hub.town.name}, ${hub.state.name}` : hub.s
 export function hubCopy(hub, lang = "ms") {
   const en = lang === "en";
   const n = hub.advisors.length;
-  const cars = hub.advisors.reduce((t, a) => t + a.cars, 0);
+  const stockKnown = hub.advisors.every((a) => a.stock != null);
+  const cars = stockKnown ? hub.advisors.reduce((t, a) => t + a.stock, 0) : null;
   const where = place(hub);
   const b = hub.brand ? brandName(hub.brand.brand, lang) : null;
   const isUsed = hub.brand?.slug === USED.slug;
@@ -219,6 +223,23 @@ export function hubCopy(hub, lang = "ms") {
     ? (b ? (isUsed ? "used & recon car sales advisors" : `${b} sales advisors`) : "car sales advisors")
     : (b ? (isUsed ? "penasihat jualan kereta terpakai & recon" : `penasihat jualan ${b}`) : "penasihat jualan kereta");
   const Who = who.charAt(0).toUpperCase() + who.slice(1);
+  // A hub with new-car advisors states no car count: their listings are a model catalogue, not stock.
+  if (!stockKnown) {
+    const offer = hub.advisors.some((a) => a.stock != null)
+      ? (en ? "cars and new car models" : "kereta dan model kereta baharu")
+      : (en ? "new car models" : "model kereta baharu");
+    return en ? {
+      title: `${Who} in ${where} (${n}) | Drevo`,
+      h1: `${Who} in ${where}`,
+      description: `${n} ${who} in ${where} on Drevo. See each advisor's ${offer}, check the monthly payment and contact them directly.`,
+      intro: `${n} ${n === 1 ? "advisor" : "advisors"} listed right now. Each page shows the advisor's own ${offer} and a way to reach them directly.`,
+    } : {
+      title: `${Who} di ${where} (${n}) | Drevo`,
+      h1: `${Who} di ${where}`,
+      description: `${n} ${who} di ${where} di Drevo. Lihat ${offer} setiap penasihat, semak bayaran bulanan dan hubungi penasihat secara terus.`,
+      intro: `${n} penasihat disenaraikan sekarang. Setiap halaman memaparkan ${offer} penasihat itu sendiri dan cara untuk menghubunginya secara terus.`,
+    };
+  }
   if (en) {
     return {
       title: `${Who} in ${where} (${n}) | Drevo`,
@@ -243,17 +264,22 @@ export function hubFaqs(hub, lang = "ms") {
   const n = hub.advisors.length;
   const top = hub.advisors.filter((a) => a.premium).length;
   const label = b || (en ? "car" : "kereta");
+  const stockKnown = hub.advisors.every((a) => a.stock != null);
   if (en) {
     return [
-      { q: `How many ${label} sales advisors are in ${where} on Drevo?`, a: `${n} ${n === 1 ? "advisor has" : "advisors have"} cars for sale in ${where} right now. This list updates by itself when an advisor adds or sells a car.` },
-      { q: `How do I choose a sales advisor in ${where}?`, a: "Open each advisor's page to see the cars they sell, the area they cover and how they can be reached." + (top ? ` Advisors listed first keep a full page with more details; ${top} ${top === 1 ? "advisor here has" : "advisors here have"} one.` : "") },
+      { q: `How many ${label} sales advisors are in ${where} on Drevo?`, a: stockKnown
+        ? `${n} ${n === 1 ? "advisor has" : "advisors have"} cars for sale in ${where} right now. This list updates by itself when an advisor adds or sells a car.`
+        : `${n} ${n === 1 ? "advisor is" : "advisors are"} listed in ${where} right now. This list updates by itself.` },
+      { q: `How do I choose a sales advisor in ${where}?`, a: `Open each advisor's page to see the ${stockKnown ? "cars" : "models and cars"} they offer, the area they cover and how they can be reached.` + (top ? ` Advisors listed first keep a full page with more details; ${top} ${top === 1 ? "advisor here has" : "advisors here have"} one.` : "") },
       { q: "Can I check the monthly payment before meeting an advisor?", a: "Yes. Every car on Drevo has a loan calculator. The figure is an estimate; the bank makes the final decision." },
       { q: "Does a buyer pay Drevo to contact an advisor?", a: "No. Browsing and contacting an advisor through Drevo is free for buyers." },
     ];
   }
   return [
-    { q: `Berapa ramai penasihat jualan ${label} di ${where} di Drevo?`, a: `${n} penasihat mempunyai kereta untuk dijual di ${where} sekarang. Senarai ini dikemas kini secara automatik apabila penasihat menambah atau menjual kereta.` },
-    { q: `Bagaimana memilih penasihat jualan di ${where}?`, a: "Buka halaman setiap penasihat untuk melihat kereta yang dijual, kawasan yang diliputi dan cara untuk menghubunginya." + (top ? ` Penasihat yang disenaraikan dahulu mempunyai halaman penuh dengan maklumat lebih lengkap; ${top} penasihat di sini mempunyai halaman penuh.` : "") },
+    { q: `Berapa ramai penasihat jualan ${label} di ${where} di Drevo?`, a: stockKnown
+      ? `${n} penasihat mempunyai kereta untuk dijual di ${where} sekarang. Senarai ini dikemas kini secara automatik apabila penasihat menambah atau menjual kereta.`
+      : `${n} penasihat disenaraikan di ${where} sekarang. Senarai ini dikemas kini secara automatik.` },
+    { q: `Bagaimana memilih penasihat jualan di ${where}?`, a: `Buka halaman setiap penasihat untuk melihat ${stockKnown ? "kereta yang dijual" : "model dan kereta yang ditawarkan"}, kawasan yang diliputi dan cara untuk menghubunginya.` + (top ? ` Penasihat yang disenaraikan dahulu mempunyai halaman penuh dengan maklumat lebih lengkap; ${top} penasihat di sini mempunyai halaman penuh.` : "") },
     { q: "Bolehkah bayaran bulanan disemak sebelum berjumpa penasihat?", a: "Boleh. Setiap kereta di Drevo mempunyai kalkulator loan. Angka itu ialah anggaran; keputusan muktamad dibuat oleh bank." },
     { q: "Adakah pembeli perlu membayar Drevo untuk menghubungi penasihat?", a: "Tidak. Melayari Drevo dan menghubungi penasihat adalah percuma untuk pembeli." },
   ];
@@ -342,13 +368,13 @@ export const profilePriority = (a) => (a?.premium ? "0.8" : "0.6");
 export const HUB_UI = {
   ms: {
     filter: "Tapis mengikut kawasan", all: "Semua", byBrand: "Cari mengikut jenama", byArea: "Cari mengikut kawasan",
-    faq: "Soalan lazim", cars: (n) => `${n} kereta`, covers: (s) => `Meliputi ${s}`, open: "Lihat halaman",
+    faq: "Soalan lazim", cars: (n) => `${n} kereta`, models: "Model kereta baharu", covers: (s) => `Meliputi ${s}`, open: "Lihat halaman",
     loading: "Memuatkan penasihat...", failed: "Senarai penasihat tidak dapat dimuatkan. Sila cuba sebentar lagi.",
     none: "Tiada penasihat di kawasan ini buat masa ini.", forSellers: "Penasihat jualan? Dapatkan halaman percuma di Drevo",
   },
   en: {
     filter: "Filter by area", all: "All", byBrand: "Browse by brand", byArea: "Browse by area",
-    faq: "Questions", cars: (n) => `${n} ${n === 1 ? "car" : "cars"}`, covers: (s) => `Covers ${s}`, open: "View page",
+    faq: "Questions", cars: (n) => `${n} ${n === 1 ? "car" : "cars"}`, models: "New car models", covers: (s) => `Covers ${s}`, open: "View page",
     loading: "Loading advisors...", failed: "The advisor list could not load. Please try again shortly.",
     none: "No advisor in this area right now.", forSellers: "Sales advisor? Get a free page on Drevo",
   },

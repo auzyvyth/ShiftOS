@@ -6630,6 +6630,28 @@
     }
   },
   "mkt": {
+    "slide": {
+      "yearEnd": "Year-end offer",
+      "offer": "Limited offer",
+      "ends": "Ends {{date}}",
+      "save": "Save up to",
+      "free": "Gifts, depending on the deal",
+      "ask": "Ask the advisor",
+      "version": "Version",
+      "versions_one": "{{count}} version",
+      "versions_other": "{{count}} versions",
+      "models": "Models",
+      "more_one": "{{count}} more model",
+      "more_other": "{{count}} more models",
+      "terms": "Conditions",
+      "extra": "Also from the advisor",
+      "gifts": "Gifts, depending on the deal",
+      "cta": "See this {{model}}",
+      "ctaBrand": "See {{brand}} offers",
+      "subject": "Subject to {{brand}} terms.",
+      "advisor": "Sales advisor: {{name}}",
+      "show": "Show slide {{n}}"
+    },
     "title": {
       "hot": "Hot Deal Cars in Malaysia — Best Prices | Drevo",
       "local": "Local"
@@ -7165,7 +7187,7 @@
     "how1": "Name your car",
     "how1Sub": "Tell us the brand, model and budget in a few short questions.",
     "how2": "Sellers answer",
-    "how2Sub": "We tell sellers of that brand. Only sellers who have the car will answer.",
+    "how2Sub": "We tell active sellers on Drevo. Only sellers who have the car will answer.",
     "how3": "You choose the seller",
     "how3Sub": "Up to {{max}} sellers answer. You decide who can contact you.",
     "latestTitle": "Latest buyer requests",
@@ -7761,6 +7783,10 @@
     "newCars": "New cars",
     "otherCars": "Other cars",
     "carsForSale": "Cars for sale",
+    "newModels": "New car models",
+    "carsAndModels": "Cars and new models",
+    "nModels_one": "{{count}} new car model",
+    "nModels_other": "{{count}} new car models",
     "sortCars": "Sort cars",
     "newest": "Newest",
     "price": "Price",
@@ -8048,6 +8074,10 @@
     "titleDefault": "Drevo — Used & Recon Cars for Sale in Malaysia"
   },
   "uh": {
+    "guideHead": "Before you buy a used {{name}}",
+    "findText": "Not seeing the {{name}} you want? Name it, and a seller who has one can answer. Free for buyers.",
+    "findBtn": "Name your car",
+    "modelGuides": "Popular model guides",
     "crumb": "Breadcrumb",
     "loadFail": "Could not load cars right now. Please refresh to try again.",
     "byYear": "{{name}} asking prices by year",
@@ -8156,6 +8186,7 @@
     "noCars": "No cars for sale right now.",
     "forSale": "For sale",
     "forSaleT": "Cars on this page right now",
+    "newModelsT": "Ask about any of them",
     "replyTime": "Reply time",
     "carsSold_one": "Car sold",
     "carsSold_other": "Cars sold",

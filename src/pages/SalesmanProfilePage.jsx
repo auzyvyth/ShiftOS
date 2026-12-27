@@ -16,6 +16,7 @@ import { routeForProfile, isSellerRole, ROUTE_PROFILE_COLUMNS } from '../hooks/u
 import { trackEvent } from '../utils/analytics';
 import { captureRef, setRef } from '../utils/refTracking';
 import LanguageToggle from '../components/LanguageToggle';
+import { splitStock } from '../utils/stock';
 import { agentPageTitle, agentPageDescription, agentShareImage, agentCardVersion, agentNickname } from '../utils/agentSeo';
 import { carSeoLang } from '../config/carSeoCopy';
 import { SITE_URL } from '../config/site';
@@ -1133,9 +1134,14 @@ export default function SalesmanProfilePage() {
   // All three tiles always show (owner, 2026-12-14: hiding them at 0 made the page look empty).
   // A real 0 is printed as 0; a count still loading is a dash, never a 0. With no reviews the
   // tile says "0 Reviews", never "0.0/5", which would read as a terrible rating.
+  // STOCK-VS-CATALOGUE: model cards are the brand's catalogue, so they are never counted as cars for sale.
+  const counted = splitStock(lockedBrand ? shownListings : listings);
+  const onlyModels = !counted.cars.length && counted.models.length > 0;
+  const headList = reconOn ? plainCars : shownListings;
+  const head = splitStock(headList);
   const stats = [
     // A count that is still loading is a dash, never a 0.
-    { key: 'sale', n: loading ? '–' : (lockedBrand ? shownListings : listings).length, l: t('ap.forSale') },
+    { key: 'sale', n: loading ? '–' : onlyModels ? counted.models.length : counted.cars.length, l: t(onlyModels ? 'ap.newModels' : 'ap.forSale') },
     { key: 'sold', n: loading ? '–' : soldCount, l: t('ap.sold') },
     hasReviews
       ? { key: 'rating', n: reviewSummary.avg.toFixed(1), suffix: '/5', l: t('ap.nReviews', { count: reviewSummary.count }) }
@@ -1319,7 +1325,7 @@ export default function SalesmanProfilePage() {
   const heroShowroom = pro && heroFrameSet.layout === 'showroom' && ringCars?.length && C.ShowroomHero ? (
     <C.ShowroomHero
       profile={profile} cars={ringCars} topButtons={topButtons} waHref={waHref} waIcon={WA_ICON} firstName={firstName}
-      sellerKind={sellerKind} isVerified={isVerified} soldCount={soldCount} forSale={(lockedBrand ? shownListings : listings).length}
+      sellerKind={sellerKind} isVerified={isVerified} soldCount={soldCount} forSale={counted.cars.length} models={counted.models.length} total={(lockedBrand ? shownListings : listings).length}
       reviews={hasReviews ? reviewSummary : null} replyLabel={replyLabel} place={tidyPlace(locationCity, locationState)}
       socials={socials} socialIcons={SOCIAL_ICONS}
       types={bodyTypes} pickedType={pickedBody}
@@ -1468,7 +1474,7 @@ export default function SalesmanProfilePage() {
               {reconOn && reconBlock}
               {(!reconOn || plainCars.length > 0) && <>
               <div className="ap-sec" id="ap-cars">
-                <h2>{lockedBrand ? t('ap.brandCars', { brand: lockedBrand }) : profile.seller_type === 'new_car' ? t('ap.newCars') : (reconOn ? t('ap.otherCars') : t('ap.carsForSale'))}{(reconOn ? plainCars.length : shownListings.length) > 0 && <> <span>{reconOn ? plainCars.length : shownListings.length}</span></>}</h2>
+                <h2>{lockedBrand ? t('ap.brandCars', { brand: lockedBrand }) : head.models.length && !head.cars.length ? t('ap.newModels') : profile.seller_type === 'new_car' ? t('ap.newCars') : (reconOn ? t('ap.otherCars') : t(head.models.length ? 'ap.carsAndModels' : 'ap.carsForSale'))}{(reconOn ? plainCars.length : shownListings.length) > 0 && <> <span>{reconOn ? plainCars.length : shownListings.length}</span></>}</h2>
                 {shownListings.length > 1 && (
                   <div className="ap-seg" role="group" aria-label={t('ap.sortCars')}>
                     <button aria-pressed={sortBy === 'newest'} onClick={() => setSortBy('newest')}>{t('ap.newest')}</button>
@@ -2279,7 +2285,7 @@ export default function SalesmanProfilePage() {
         {waHref && (
           <div className="ap-sticky">
             <div className="ap-mini">{profile.avatar_url ? <img src={cdnImg(profile.avatar_url, 96, 80)} alt="" /> : initial}</div>
-            <p className="ap-who"><b>{profile.full_name}</b>{replyLabel || (loading ? '' : t('ap.nForSale', { count: (lockedBrand ? shownListings : listings).length }))}</p>
+            <p className="ap-who"><b>{profile.full_name}</b>{replyLabel || (loading ? '' : t(onlyModels ? 'ap.nModels' : 'ap.nForSale', { count: onlyModels ? counted.models.length : counted.cars.length }))}</p>
             <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{WA_ICON}WhatsApp</a>
           </div>
         )}

@@ -50,6 +50,11 @@ export const TOPICS: Topic[] = [
     ms: ['Waranti ditetapkan oleh setiap penjual (ada yang beri, ada yang jual sebagai tambahan). Semak halaman kereta atau tanya penjual: saya tidak boleh janjikan.'] },
 
   // ── Money ───────────────────────────────────────────────────────────
+  // Terms only a seller and their bank can answer: never a general loan talk, never a promise.
+  { key: 'sellerterms', intent: 'DEALER_CONTACT', mode: 'ask',
+    re: /\b(loan\s+kedai|in[\s-]?house(?:\s+loan)?|loan\s+in[\s-]?house|deposit\s+(?:kosong|zero|0)|(?:zero|no|0)\s+(?:deposit|down\s*payment)|black\s*list(?:ed)?|ctos|ccris|akpk)\b/,
+    en: ['In-house loans, zero deposit and blacklist cases are up to each seller and their bank, so I cannot promise any of them.', 'Open the car and ask the seller from its page first.'],
+    ms: ['Pinjaman kedai, deposit kosong dan kes senarai hitam terpulang pada setiap penjual dan bank, jadi saya tak boleh janjikan.', 'Buka kereta yang berkenaan dan tanya penjual dari halaman tu dulu.'] },
   { key: 'loan', intent: 'AFFORDABILITY', mode: 'ask',
     re: /\b(loan|financing|finance|hire\s+purchase|bank\s+approval|lulus\s+loan|pinjaman|full\s+loan|blacklist|ctos|ccris|downpayment|down\s+payment|deposit\s+berapa|how\s+much\s+deposit)\b/,
     en: ['The monthly on each card is an estimate: 90% loan over 7 years at 6.5% a year on the reducing balance (EIR), 4.8% for a new Proton or Perodua. Your bank sets the real rate, deposit and approval.',

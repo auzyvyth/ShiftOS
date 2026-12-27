@@ -15,6 +15,8 @@ export interface Constraint {
   kind: ConstraintKind;
   label: string;
   not?: boolean;
+  /** "like a X": the exclusion came from asking for cars similar to X */
+  like?: boolean;
   min?: number;
   max?: number;
   exact?: number;
@@ -23,6 +25,8 @@ export interface Constraint {
   values?: string[];
   brand?: string;
   model?: string;
+  /** Several named models are an "or": "vios or city". */
+  models?: { brand: string; model: string }[];
   group?: string;
   /** set by the car assistant, ignored by the matcher */
   source?: 'explicit' | 'inferred' | 'temporary';
@@ -42,6 +46,8 @@ export interface Parsed {
 
 export interface Row {
   id: string;
+  /** a new-car model card (public_car_listings.is_model_card): its price is a starting price */
+  is_model_card?: boolean | null;
   brand?: string | null;
   model?: string | null;
   variant?: string | null;
@@ -77,6 +83,7 @@ export interface RunResult {
   dropped: string[];
 }
 
+export const CATALOGUE_WORDS: Set<string>;
 export const INDEX_FIELDS: string;
 export const BRAND_GROUPS: Record<string, { words: string[]; brands: string[] }>;
 export const MISSING_KEY: Record<string, string>;

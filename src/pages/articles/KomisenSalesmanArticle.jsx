@@ -11,7 +11,7 @@ const ARTICLE = {
   description:
     'Berapa komisen jual kereta di Malaysia? Tiada kadar tetap: ada dealer bayar jumlah tetap setiap unit, ada yang beri peratus untung. Formula, contoh kiraan dan kesilapan biasa.',
   datePublished: '2026-06-22',
-  dateModified: '2026-10-11',
+  dateModified: '2026-12-22',
   readMins: 9,
 };
 
@@ -125,6 +125,7 @@ export default function KomisenSalesmanArticle() {
 
             <section>
               <p style={{ color: '#4b5563', lineHeight: 1.75, marginBottom: 12, fontSize: 16 }}>
+                <strong style={{ color: '#111827' }}>Jawapan ringkas:</strong>{' '}
                 <strong style={{ color: '#111827' }}>Berapa komisen jual kereta? Tiada kadar rasmi di Malaysia.</strong> Setiap dealer tetapkan sendiri. Angka yang dikongsi secara umum oleh salesman kereta terpakai biasanya sekitar RM500 hingga RM1,500 setiap unit, lebih tinggi untuk kereta mewah. Ada dealer bayar jumlah tetap, ada yang bayar peratus daripada untung kasar unit itu.
               </p>
               <p style={{ color: '#4b5563', lineHeight: 1.75 }}>

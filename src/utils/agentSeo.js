@@ -6,6 +6,8 @@
 //
 // Pure: no React, no Supabase. Imported by an edge function.
 
+import { splitStock } from "./stock.js";
+
 // Roughly where Google cuts a title / snippet on a phone. It measures pixels,
 // not characters, so these are the safe side of the line, not the line itself.
 export const TITLE_LIMIT = 60;
@@ -88,12 +90,18 @@ export function agentPageDescription(p, carCount = 0, carList, lang = "ms") {
   const loc = agentLocation(p);
   const nick = agentNickname(p) ? ` (@${agentNickname(p)})` : "";
   const role = agentRole(carList, lang);
+  // STOCK-VS-CATALOGUE: only real cars are "for sale"; new-car model cards are a catalogue, never counted.
+  const split = carList ? splitStock(carList) : null;
+  const n = split ? split.cars.length : carCount;
+  const hasModels = !!split?.models.length;
   if (en) {
-    const cars = carCount > 0 ? ` Browse ${carCount} ${carCount === 1 ? "car" : "cars"} for sale and message them directly.` : "";
+    const cars = n > 0 ? ` Browse ${n} ${n === 1 ? "car" : "cars"} for sale and message them directly.`
+      : hasModels ? " See new car models and prices, and message them directly." : "";
     return `${agentName(p)}${nick} is a ${role ? role.replace(/Sales Advisor$/, "sales advisor") : "car sales agent"}${loc ? ` in ${loc}` : ""} on Drevo.${cars}`;
   }
   const who = role ? role.replace(/Sales Advisor$/, "sales advisor") : "ejen jualan kereta";
-  const cars = carCount > 0 ? ` Layari ${carCount} kereta dijual di Drevo dan mesej terus kepada mereka.` : " Di Drevo.";
+  const cars = n > 0 ? ` Layari ${n} kereta dijual di Drevo dan mesej terus kepada mereka.`
+    : hasModels ? " Lihat model kereta baharu dan harga di Drevo, dan mesej terus kepada mereka." : " Di Drevo.";
   return `${agentName(p)}${nick}, ${who}${loc ? ` di ${loc}` : ""}.${cars}`;
 }
 
@@ -121,7 +129,8 @@ export function agentSeoIssues(p) {
 // itself is re-made at most a day later.)
 // CARD_LOOK changes whenever the picture's DRAWING changes, so every link already shared gets the new one
 // (WhatsApp keeps a preview per exact URL for days). 2 = SHARE-STAGE: no cover shows the lead car (2026-12-19).
-const CARD_LOOK = 2;
+// 3 = STOCK-VS-CATALOGUE: model cards are a "new models" chip, not "cars for sale" (2026-12-26).
+const CARD_LOOK = 3;
 export function agentCardVersion(p) {
   const key = [CARD_LOOK, p?.cover_url, p?.avatar_url, p?.full_name, p?.dealership, p?.job_title, p?.city, p?.state, p?.is_verified,
     (Array.isArray(p?.specializations) ? p.specializations : []).join(",")].map((v) => String(v ?? "")).join("|");
@@ -144,6 +153,7 @@ const BODY = {
     specialises: (list) => `Pakar dalam: ${list}.`,
     sold: (n) => `${n} kereta telah dijual di Drevo.`,
     carsFrom: (name) => `Kereta dijual oleh ${name}`,
+    modelsFrom: (name) => `Model kereta baharu daripada ${name}`,
     soon: "Senarai baharu akan datang.",
     browse: "Layari semua kereta terpakai di drevo.my",
     madeWith: "Halaman ini dibuat dengan Drevo. Salesman kereta boleh buat halaman sendiri secara percuma.",
@@ -155,6 +165,7 @@ const BODY = {
     specialises: (list) => `Specialises in: ${list}.`,
     sold: (n) => `${n} car${n === 1 ? "" : "s"} sold on Drevo.`,
     carsFrom: (name) => `Cars for sale from ${name}`,
+    modelsFrom: (name) => `New car models from ${name}`,
     soon: "New listings coming soon.",
     browse: "Browse all used cars on drevo.my",
     madeWith: "This page is made with Drevo. Car salesmen can make their own page for free.",

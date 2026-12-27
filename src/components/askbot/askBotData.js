@@ -8,7 +8,7 @@ import { buildVocab, indexRow, INDEX_FIELDS } from '../../utils/askCar';
 
 const LIVE = ['available', 'reserved'];
 const INDEX_TTL = 5 * 60 * 1000;
-const CARD_FIELDS = 'id,slug,listing_title,brand,model,variant,year,selling_price,mileage,state,images,condition';
+const CARD_FIELDS = 'id,slug,listing_title,brand,model,variant,year,selling_price,mileage,state,images,condition,is_model_card';
 
 let indexCache = null;
 let indexInflight = null;
@@ -17,7 +17,7 @@ export function loadIndex() {
   if (indexInflight) return indexInflight;
   indexInflight = withTimeout(
     publicClient.from('public_car_listings').select(INDEX_FIELDS)
-      .in('status', LIVE).eq('is_model_card', false)
+      .in('status', LIVE) // new-car model cards too: the assistant offers them when no used car fits
       .order('created_at', { ascending: false }).limit(1500),
   ).then(({ data, error }) => {
     if (error) throw error;
@@ -38,7 +38,7 @@ async function loadTerm(term) {
   try {
     const { data, error } = await withTimeout(
       publicClient.from('public_car_listings').select('id')
-        .in('status', LIVE).eq('is_model_card', false)
+        .in('status', LIVE)
         .or(`options.ilike.%${s}%,features.ilike.%${s}%,specs.ilike.%${s}%,variant.ilike.%${s}%`)
         .limit(1500),
     );
@@ -67,7 +67,7 @@ export async function loadCards(ids) {
     (data || []).forEach((c) => cardCache.set(c.id, {
       id: c.id, slug: c.slug, title: c.listing_title || `${c.year || ''} ${c.brand || ''} ${c.model || ''}`.trim(),
       variant: c.variant || '', price: c.selling_price, mileage: c.mileage, state: c.state,
-      brand: c.brand, condition: c.condition, // RATE-ONE: the card's monthly starts at this car's rate
+      brand: c.brand, condition: c.condition, isModelCard: !!c.is_model_card, // RATE-ONE: the card's monthly starts at this car's rate
       img: Array.isArray(c.images) ? c.images[0] || null : null,
     }));
   }

@@ -1,7 +1,7 @@
 /**
  * notify-price-alerts
  *
- * Runs on a schedule (every 30 min via pg_cron, jobid 3).
+ * Runs on a schedule (every 3 hours via pg_cron, job notify-price-alerts).
  * For each active price_alert, finds car_listings created since the
  * alert was last notified, checks the filter match, and sends one
  * digest email per user via Resend.
@@ -39,7 +39,14 @@ const db = createClient(SUPABASE_URL, SERVICE_KEY, {
   auth: { persistSession: false },
 });
 
+// 3 hours plus 5 minutes of overlap for a late run.
+const WINDOW_MS = 185 * 60 * 1000;
+
 // ── Helpers ──────────────────────────────────────────────────────────────────
+
+// Typed text (a car's name, a saved search) going into the email as text.
+const esc = (v: unknown) =>
+  String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
 function fmt(n: number) {
   return 'RM ' + n.toLocaleString('en-MY');
@@ -108,7 +115,7 @@ function buildEmailHtml(cars: Record<string, unknown>[], alert: Record<string, u
     : null;
 
   const carRows = cars.map(c => {
-    const name  = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(' ');
+    const name  = esc([c.year, c.brand, c.model, c.variant].filter(Boolean).join(' '));
     const price = c.selling_price ? fmt(Number(c.selling_price)) : 'P.O.R';
     const slug  = c.slug || c.id;
     const link  = `${SITE_URL}/showroom/${slug}`;
@@ -116,12 +123,12 @@ function buildEmailHtml(cars: Record<string, unknown>[], alert: Record<string, u
     return `
       <tr>
         <td style="padding:12px 0;border-bottom:1px solid #f3f4f6;">
-          ${img ? `<img src="${img}" alt="${name}" width="80" height="60" style="object-fit:cover;border-radius:6px;float:left;margin-right:14px;"/>` : ''}
+          ${img ? `<img src="${esc(img)}" alt="${name}" width="80" height="60" style="object-fit:cover;border-radius:6px;float:left;margin-right:14px;"/>` : ''}
           <div>
             <a href="${link}" style="font-size:14px;font-weight:700;color:#111827;text-decoration:none;">${name}</a><br/>
             <span style="font-size:13px;color:#dc2626;font-weight:700;">${price}</span>
             ${c.mileage ? `<span style="font-size:12px;color:#6b7280;margin-left:8px;">${Number(c.mileage).toLocaleString('en-MY')} km</span>` : ''}
-            ${c.state   ? `<span style="font-size:12px;color:#6b7280;margin-left:8px;">${c.state}</span>` : ''}
+            ${c.state   ? `<span style="font-size:12px;color:#6b7280;margin-left:8px;">${esc(c.state)}</span>` : ''}
           </div>
         </td>
       </tr>`;
@@ -142,11 +149,11 @@ function buildEmailHtml(cars: Record<string, unknown>[], alert: Record<string, u
         ${cars.length} new listing${cars.length > 1 ? 's' : ''} match your search
       </h2>
       <p style="font-size:13px;color:#6b7280;margin:0 0 20px;">
-        Filter: <strong>${filterDesc}</strong>
+        Filter: <strong>${esc(filterDesc)}</strong>
       </p>
       <table style="width:100%;border-collapse:collapse;">${carRows}</table>
       <div style="margin-top:24px;text-align:center;">
-        <a href="${showroomUrl}" style="display:inline-block;background:#dc2626;color:#fff;padding:12px 28px;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none;">
+        <a href="${esc(showroomUrl)}" style="display:inline-block;background:#dc2626;color:#fff;padding:12px 28px;border-radius:8px;font-weight:700;font-size:14px;text-decoration:none;">
           View all matching cars →
         </a>
       </div>
@@ -210,8 +217,9 @@ Deno.serve(async (req) => {
     if (alertErr) throw alertErr;
     if (!alerts?.length) return new Response(JSON.stringify({ sent: 0, reason: 'no_active_alerts' }), { status: 200 });
 
-    // 2. Fetch listings created in the last 35 min (overlaps 30-min cron with buffer)
-    const since = new Date(Date.now() - 35 * 60 * 1000).toISOString();
+    // 2. Listings since the run before this one. The job runs every 3 HOURS, so the old 35-minute
+    //    window missed most new cars. Change this together with the job's schedule.
+    const since = new Date(Date.now() - WINDOW_MS).toISOString();
     const { data: newCars, error: carErr } = await db
       .from('car_listings')
       .select('id,slug,brand,model,variant,year,selling_price,mileage,state,condition,body_type,images,created_at')
@@ -225,14 +233,10 @@ Deno.serve(async (req) => {
     const emailBuckets = new Map<string, { alert: Record<string, unknown>; matches: Record<string, unknown>[] }[]>();
 
     for (const alert of alerts) {
-      const matches = newCars.filter(car => matchesAlert(car, alert));
+      // Only cars newer than this alert's last email, so the overlap never sends a car twice.
+      const seenUntil = alert.last_notified_at ? new Date(alert.last_notified_at).getTime() : 0;
+      const matches = newCars.filter(car => new Date(car.created_at).getTime() > seenUntil && matchesAlert(car, alert));
       if (!matches.length) continue;
-
-      // Skip if this alert was notified in the last 25 min (dedup guard)
-      if (alert.last_notified_at) {
-        const lastNotified = new Date(alert.last_notified_at).getTime();
-        if (Date.now() - lastNotified < 25 * 60 * 1000) continue;
-      }
 
       const bucket = emailBuckets.get(alert.email) ?? [];
       bucket.push({ alert, matches });

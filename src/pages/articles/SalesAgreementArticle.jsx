@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { Clock, Calendar, ChevronRight, CheckCircle } from 'lucide-react';
 import MarketplaceHeader from '../../components/MarketplaceHeader';
 import MarketplaceFooter from '../../components/MarketplaceFooter';
+import ArticleSources from '../../components/articles/ArticleSources';
 
 const ARTICLE = {
   slug: 'cara-buat-sales-agreement-kereta-terpakai',
@@ -11,7 +12,7 @@ const ARTICLE = {
   description:
     'Panduan cara buat sales agreement (perjanjian jual beli) kereta terpakai Malaysia — apa yang wajib ada, contoh klausa, dan cara automasikan dokumen jualan guna software rekod jualan kereta.',
   datePublished: '2026-06-22',
-  dateModified: '2026-06-22',
+  dateModified: '2026-12-22',
   readMins: 7,
 };
 
@@ -58,6 +59,11 @@ const jsonLd = {
     },
   ],
 };
+
+// Official pages behind the facts above. Rendered by ArticleSources (see that file for the rules).
+const SOURCES = [
+  { org: 'Jabatan Pengangkutan Jalan (JPJ)', title: 'Panduan pindah milik kenderaan secara sukarela (dalam bahasa Inggeris)', url: 'https://www.jpj.gov.my/en/guide-to-voluntary-transfer-of-ownership/' },
+];
 
 export default function SalesAgreementArticle() {
   return (
@@ -121,6 +127,7 @@ export default function SalesAgreementArticle() {
 
             <section>
               <p style={{ color: '#4b5563', lineHeight: 1.75, marginBottom: 12, fontSize: 16 }}>
+                <strong style={{ color: '#111827' }}>Jawapan ringkas:</strong>{' '}
                 <strong style={{ color: '#111827' }}>Sales agreement kereta terpakai ialah dokumen bertulis yang merekod butiran jualan antara dealer dan pembeli</strong> — maklumat kereta, harga, deposit, baki bayaran dan syarat jualan. Dokumen ini penting untuk melindungi dealer dan pembeli jika berlaku pertikaian, dan menjadi rekod rasmi transaksi.
               </p>
               <p style={{ color: '#4b5563', lineHeight: 1.75 }}>
@@ -194,6 +201,8 @@ export default function SalesAgreementArticle() {
                 ))}
               </div>
             </section>
+
+            <ArticleSources note='Fakta dalam artikel ini boleh disemak pada laman berikut.' items={SOURCES} />
 
             <section>
               <h2 style={{ fontSize: 20, fontWeight: 700, color: '#111827', marginBottom: 20 }}>Baca Seterusnya</h2>

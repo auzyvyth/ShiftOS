@@ -6,7 +6,7 @@
 //     They never remove one, and the reply says what the order was based on.
 // When nothing passes, the outcome says which filter rules the cars out and what is nearest, so
 // the reply can explain it instead of quietly dropping what the buyer asked for.
-import { runAsk, BRAND_GROUPS } from '../../utils/askCar.js';
+import { runAsk, testRow, PASS, BRAND_GROUPS } from '../../utils/askCar.js';
 import type { Constraint, Row } from '../../utils/askCar.js';
 import type { Context, ConversationState, Priority } from './types.ts';
 
@@ -134,11 +134,98 @@ export interface Outcome {
   nearest: { id: string; label: string; ids: string[] } | null;
   /** the wishes that ordered the list */
   rankedBy: Priority[];
+  /** these results are new-car model cards: the price is a starting price */
+  newCars?: boolean;
 }
 
-/** Run the search the state describes over the loaded stock. */
+// Japan's 660cc kei cars carry the same body labels as full-size cars but are far smaller.
+const KEI = new Set(['movecanbus', 'move', 'tanto', 'taft', 'nbox', 'none', 'nwgn', 'spacia', 'wagonr', 'hustler', 'dayz', 'roox', 'pixis']);
+const keiName = (m: string | undefined | null): boolean => KEI.has(lc(m ?? '').replace(/[^a-z0-9]/g, ''));
+
+/** "Like an Alphard" asks for that size of car, so kei cars stay out unless one is named. */
+function sameSize(s: ConversationState, rows: Row[]): Row[] {
+  const like = s.constraints.find((c) => c.not && c.like);
+  if (!like || keiName(like.model)) return rows;
+  if (s.constraints.some((c) => (c.kind === 'model' || c.kind === 'brand') && !c.not)) return rows;
+  return rows.filter((r) => !keiName(r.canon?.model || r.model));
+}
+
+/** A seller who left the body type blank still listed a known model: go by its other listings. */
+function fillBody(rows: Row[]): Row[] {
+  const key = (r: Row) => `${r.canon?.brand || r.brand} ${r.canon?.model || r.model}`.toLowerCase();
+  const stated = new Map<string, Set<string>>();
+  for (const r of rows) if (r.body_type) stated.set(key(r), (stated.get(key(r)) || new Set<string>()).add(r.body_type));
+  return rows.map((r) => {
+    const b = r.body_type ? undefined : stated.get(key(r));
+    return b && b.size === 1 ? { ...r, body_type: [...b][0] } : r;
+  });
+}
+
+/**
+ * Run the search the state describes. Used and recon cars answer first. New-car model cards
+ * answer when the buyer asked for a new car, or when no used car fits (which covers a model
+ * that is only sold new here). "used" or "recon" keeps them out.
+ */
 export function search(s: ConversationState, ctx: Context): Outcome {
-  const rows = ctx.rows || [];
+  const all = sameSize(s, fillBody(ctx.rows || []));
+  const cards = all.filter((r) => r.is_model_card);
+  if (!cards.length) return searchRows(s, ctx, all);
+  let units = all.filter((r) => !r.is_model_card);
+  if (s.constraints.some((c) => c.kind === 'condition' && !c.not)) return searchRows(s, ctx, units);
+  // "myvi atau axia": a named model with no used car listed stands beside the used ones as new.
+  const onlyNew = s.constraints
+    .filter((c) => c.kind === 'model' && !c.not)
+    .flatMap((c) => (c.models || [{ brand: c.brand || '', model: c.model || '' }]).map((m) => ({ ...c, models: undefined, ...m })))
+    .filter((c) => !units.some((r) => testRow(c, r) === PASS));
+  if (onlyNew.length && !s.wantsNew) units = units.concat(cards.filter((r) => onlyNew.some((c) => testRow(c, r) === PASS)));
+  const pools = s.wantsNew ? [cards, units] : [units, cards];
+  const first = searchRows(s, ctx, pools[0]);
+  const flag = (found: Outcome) => {
+    const o = onePerModel(found);
+    return { ...o, newCars: (o.matches.length ? o.matches : o.maybes.map((m) => m.row)).some((r) => r.is_model_card) };
+  };
+  if (first.matches.length || first.maybes.length) return flag(first);
+  const second = searchRows(s, ctx, pools[1]);
+  return second.matches.length || second.maybes.length ? flag(second) : first;
+}
+
+/**
+ * Several sellers list the same new model, and their cards look the same. Show each model once,
+ * in the place its first card held: the cheapest card, picked at random on a tie so the
+ * enquiries are shared between sellers.
+ */
+function onePerModel(o: Outcome): Outcome {
+  const key = (r: Row) => `${r.brand} ${r.model}`.toLowerCase();
+  const sellers = new Map<string, Row[]>();
+  const maybeRows = o.maybes.map((m) => m.row);
+  for (const r of [...o.matches, ...maybeRows]) {
+    if (r.is_model_card) sellers.set(key(r), [...(sellers.get(key(r)) || []), r]);
+  }
+  const picked = new Set<Row>();
+  const matched = new Set(o.matches.filter((r) => r.is_model_card).map(key));
+  for (const [name, rows] of sellers) {
+    // A sure match beats a "maybe" card of the same model.
+    const pool = matched.has(name) ? rows.filter((r) => o.matches.includes(r)) : rows;
+    const low = Math.min(...pool.map((r) => Number(r.selling_price) || Infinity));
+    const cheapest = pool.filter((r) => (Number(r.selling_price) || Infinity) === low);
+    picked.add(cheapest[Math.floor(Math.random() * cheapest.length)]);
+  }
+  const seen = new Set<string>();
+  const once = <T,>(list: T[], row: (x: T) => Row): T[] => list.flatMap((x) => {
+    const r = row(x);
+    if (!r.is_model_card) return [x];
+    const name = key(r);
+    if (seen.has(name)) return [];
+    const chosen = list.find((y) => picked.has(row(y)) && key(row(y)) === name);
+    if (!chosen) return [];
+    seen.add(name);
+    return [chosen];
+  });
+  const matches = once(o.matches, (r) => r);
+  return { ...o, matches, maybes: once(o.maybes, (m) => m.row) };
+}
+
+function searchRows(s: ConversationState, ctx: Context, rows: Row[]): Outcome {
   const family = s.priorities.some((p) => p.key === 'family_use' && p.polarity === 1);
   const res = runAsk({ constraints: s.constraints, sort: s.sort, family }, rows, { termIds: ctx.termIds });
   let matches = res.matches;
