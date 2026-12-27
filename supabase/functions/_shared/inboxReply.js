@@ -9,6 +9,8 @@
 //     told to answer in the app;
 //   - after 7 days, nothing until the buyer writes again.
 //   A comment: one private DM within 7 days of it; public replies under the post any time.
+//   It is one DM PER COMMENT (2026-12-28): a buyer who comments again gets a new one, even with an
+//   old chat behind them (social_lead_ingest clears private_replied_at, migration 20270113a).
 //
 // Connects to: zernio-seller/inbox.ts (the only caller that sends).
 
@@ -114,9 +116,9 @@ export function tooManySends(messages, now = Date.now()) {
   return messages.filter((m) => m.mine && Date.parse(m.at) > now - HOUR).length >= SENDS_PER_HOUR;
 }
 
-/** May this comment still get its one private DM? row = a social_leads row. */
+/** May this comment still get its one private DM? row = a social_leads row (its newest comment). */
 export function canDmComment(row, now = Date.now()) {
-  if (!row || row.kind !== 'comment' || row.conversation_id || row.private_replied_at) return false;
+  if (!row || row.kind !== 'comment' || row.private_replied_at) return false;
   if (!row.comment_id || !row.post_id) return false;
   return now - Date.parse(row.last_at) < HUMAN_DAYS * 24 * HOUR;
 }
