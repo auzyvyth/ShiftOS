@@ -6483,7 +6483,14 @@
     "mySearches": "Carian disimpan saya",
     "allCars": "Semua kereta",
     "fromYear": "Dari {{year}}",
-    "emailNote": "Anda akan dihubungi melalui e-mel bila ada iklan baharu yang sepadan dengan carian disimpan."
+    "emailNote": "Anda akan dihubungi melalui e-mel bila ada iklan baharu yang sepadan dengan carian disimpan.",
+    "toastSaved": "Carian disimpan. Kami akan e-mel anda bila ada kereta yang sepadan disenaraikan.",
+    "toastRemoved": "Amaran dipadam",
+    "toastSaveFailed": "Carian ini tidak dapat disimpan. Sila cuba lagi.",
+    "toastRemoveFailed": "Amaran ini tidak dapat dipadam. Sila cuba lagi.",
+    "toastLimit": "Anda sudah ada {{max}} carian disimpan, iaitu had maksimum. Padam satu dahulu.",
+    "toastSignIn": "Membuka log masuk Google",
+    "toastSignInFailed": "Log masuk Google tidak dapat dibuka. Sila cuba lagi."
   },
   "lst": {
     "f": {
