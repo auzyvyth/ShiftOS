@@ -10,6 +10,7 @@ import { slotLabel } from '../../../utils/pageSite';
 import { bookDays, daySlots, OPEN_RULE } from '../../../utils/pageBooking';
 import { prefetchBookingSlots } from '../../BookingCalendar';
 import useAuthCaptcha from '../../../hooks/useAuthCaptcha';
+import Select from '../../popups/Select';
 
 // "Book a visit" (PAGE-SITE 3, owner 2026-11-26: the appointment pass of a Proton advisor's site,
 // but a REAL booking). It goes through the one public booking route, /api/booking (rate-limited,
@@ -134,9 +135,9 @@ export default function BookBlock({ cars, firstName, slug, place, avatar }) {
             </label>
             <div className="bk-two">
               <label className="bk-f"><span>{t('apb.car')}</span>
-                <select value={car.id} onChange={(e) => set({ carId: e.target.value, time: '' })}>
+                <Select value={car.id} onChange={(e) => set({ carId: e.target.value, time: '' })}>
                   {options.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-                </select>
+                </Select>
               </label>
             </div>
             <div className="bk-f"><span id="bk-day-l">{t("apb.day")}</span>
@@ -218,7 +219,7 @@ function BookStyle() {
       .bk-f { display: grid; gap: 6px; min-width: 0; }
       .bk-f > span { font-family: var(--wide, inherit); font-size: 10.5px; font-weight: 400; letter-spacing: .16em; text-transform: uppercase; color: var(--t3, #6b7280); }
       .bk-f em { font-style: normal; font-size: 12.5px; color: #b91c1c; }
-      .bk-f input, .bk-f select, .bk-phone { box-sizing: border-box; width: 100%; min-width: 0; height: 48px; padding: 0 12px; border: 1px solid var(--line2, #d1d5db); border-radius: var(--r-chip, 10px);
+      .bk-f input, .bk-f [data-select], .bk-f [data-datefield], .bk-phone { box-sizing: border-box; width: 100%; min-width: 0; height: 48px; padding: 0 12px; border: 1px solid var(--line2, #d1d5db); border-radius: var(--r-chip, 10px);
         corner-shape: squircle; background: var(--k1, #fff); color: var(--t1, #0a0a0b); font-family: inherit; font-size: 16px; }
       .bk-phone { padding: 0; }
       .bk-phone input { border: none !important; height: 46px; background: transparent; }

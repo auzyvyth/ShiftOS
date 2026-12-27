@@ -17,6 +17,8 @@ import { color } from "../theme/tokens";
 import AppraisalChecklist, { summarizeAppraisal } from "./AppraisalChecklist";
 import { compressListingPhoto } from "../utils/compressImage";
 import { scrollToField, friendlySaveError } from "../utils/formFocus";
+import DateField from './popups/DateField';
+import Select from './popups/Select';
 
 // Official Malaysian transfer baseline (government rates, before runner markup)
 const JPJ_GOVT_FEE = 100;
@@ -109,11 +111,11 @@ function Field({ label, required, children, hint, fieldKey }) {
 }
 function FText({ k, ph, type = "text" }) {
   const { form, setVal, errors } = React.useContext(FormCtx);
-  return <input style={errors[k] ? { ...INP, ...BAD_INP } : INP} type={type} value={form[k]} placeholder={ph} aria-invalid={errors[k] ? true : undefined} onChange={(e) => setVal(k, e.target.value)} />;
+  return <DateField style={errors[k] ? { ...INP, ...BAD_INP } : INP} type={type} value={form[k]} placeholder={ph} aria-invalid={errors[k] ? true : undefined} onChange={(e) => setVal(k, e.target.value)} />;
 }
 function FSelect({ k, options }) {
   const { form, setVal, errors } = React.useContext(FormCtx);
-  return <select style={errors[k] ? { ...INP, ...BAD_INP } : INP} value={form[k]} aria-invalid={errors[k] ? true : undefined} onChange={(e) => setVal(k, e.target.value)}>{options.map((o) => { const { value, label } = typeof o === "object" ? o : { value: o, label: o }; return <option key={value} value={value}>{label}</option>; })}</select>;
+  return <Select style={errors[k] ? { ...INP, ...BAD_INP } : INP} value={form[k]} aria-invalid={errors[k] ? true : undefined} onChange={(e) => setVal(k, e.target.value)}>{options.map((o) => { const { value, label } = typeof o === "object" ? o : { value: o, label: o }; return <option key={value} value={value}>{label}</option>; })}</Select>;
 }
 
 // mode: 'marketplace' | 'internal' | undefined
@@ -165,7 +167,7 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
     const container = rootRef.current;
     if (!container) return;
     const focusables = Array.from(
-      container.querySelectorAll("input:not([type=file]), select, textarea"),
+      container.querySelectorAll("input:not([type=file]):not([data-proxy]), [data-select], [data-datefield], textarea"),
     ).filter((el) => !el.disabled && el.offsetParent !== null);
     const idx = focusables.indexOf(t);
     if (idx > -1 && idx < focusables.length - 1) {
@@ -681,11 +683,11 @@ export default function AddCarForm({ onPublished, onStocked, mode, onBack, onCon
           <Field fieldKey="purchase_date" label="Purchase date" required><FText k="purchase_date" type="date" /></Field>
           <Field fieldKey="purchase_source" label="Source" required><FSelect k="purchase_source" options={SOURCES} /></Field>
           <Field label="Encumbrance" required hint="Gates the handover workflow">
-            <select style={INP} value={form.encumbrance_status} onChange={(e) => setVal("encumbrance_status", e.target.value)}>
+            <Select style={INP} value={form.encumbrance_status} onChange={(e) => setVal("encumbrance_status", e.target.value)}>
               <option value="clear">Clear — no loan</option>
               <option value="under_hp">Under HP — loan outstanding</option>
               <option value="unknown">Unknown — to verify</option>
-            </select>
+            </Select>
           </Field>
           {form.encumbrance_status === "under_hp" && (
             <Field fieldKey="loan_settlement_amount" label="Loan settlement amount (RM)" hint="Outstanding to settle before transfer. Saved in the private stock notes"><FText k="loan_settlement_amount" ph="32000" type="number" /></Field>

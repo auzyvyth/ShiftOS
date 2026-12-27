@@ -4,6 +4,7 @@ import { CalendarCheck2, Plus, RotateCcw } from 'lucide-react';
 import { packageStatus } from '../../hooks/useServicePackages';
 import { AFTERCARE_PRESETS, AFTERCARE_CATEGORIES, nextVisitDue } from '../../utils/aftercare';
 import { premiumDark as PD, withAlpha } from '../../theme/tokens';
+import DateField from '../popups/DateField';
 
 // One customer's aftercare plans: the visits a seller promised the buyer after
 // the sale (a free first service, oil changes, a care visit). Rendered by BOTH
@@ -161,7 +162,7 @@ export default function ServicePackages({
 
             {logFor === pkg.id && (
               <div style={{ display: 'flex', gap: 6, marginTop: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                <input type="date" value={logForm.visited_on} max={today()}
+                <DateField type="date" value={logForm.visited_on} max={today()}
                   onChange={(e) => setLogForm((f) => ({ ...f, visited_on: e.target.value }))}
                   style={{ ...inputSx, width: 150 }} />
                 <input value={logForm.notes} placeholder={t('aftercare.whatWasDone', { defaultValue: 'What was done (optional)' })}

@@ -21,6 +21,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { supabase } from '../../supabaseClient';
 import PhoneInput from '../ui/PhoneInput';
 import { toPlus60 } from '../../lib/phone';
+import Select from '../popups/Select';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -85,7 +86,7 @@ function SortableStat({ stat, onUpdate, onRemove, canRemove }) {
       </button>
 
       {/* Type */}
-      <select
+      <Select
         value={stat.type}
         onChange={e => onUpdate(stat.id, 'type', e.target.value)}
         className={smlCls + ' flex-shrink-0 w-24 sm:w-32'}
@@ -93,7 +94,7 @@ function SortableStat({ stat, onUpdate, onRemove, canRemove }) {
         {STAT_TYPES.map(t => (
           <option key={t} value={t} >{t}</option>
         ))}
-      </select>
+      </Select>
 
       {/* Value */}
       <input
@@ -554,23 +555,23 @@ export default function HeroSlideForm({ slide, userId, profile, slideCount, onCl
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label>Transmission</Label>
-                  <select
+                  <Select
                     value={form.transmission}
                     onChange={e => setForm(f => ({ ...f, transmission: e.target.value }))}
                     className={iCls}
                   >
                     {TX_OPTS.map(o => <option key={o} value={o} >{o}</option>)}
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <Label>Fuel Type</Label>
-                  <select
+                  <Select
                     value={form.fuel_type}
                     onChange={e => setForm(f => ({ ...f, fuel_type: e.target.value }))}
                     className={iCls}
                   >
                     {FUEL_OPTS.map(o => <option key={o} value={o} >{o}</option>)}
-                  </select>
+                  </Select>
                 </div>
               </div>
 

@@ -1,6 +1,7 @@
 import React from "react";
 import DragSlider from "./DragSlider";
 import { useTranslation } from 'react-i18next';
+import ColorField from '../popups/ColorField';
 
 // Hex (#rgb / #rrggbb) → "rgba(r, g, b, a)" for transparent gradient stops
 function hexToRgba(hex, alpha) {
@@ -102,7 +103,7 @@ export default function GradientEditor({ value, onChange, showAlpha = false }) {
           <div key={i} style={{ display: "flex", flexDirection: "column", gap: 5 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <label style={{ position: "relative", width: 26, height: 26, borderRadius: 6, border: "1px solid rgba(255,255,255,0.15)", background: s.color, cursor: "pointer", flexShrink: 0 }}>
-                <input type="color" value={s.color} onChange={(e) => setStop(i, { color: e.target.value })} style={{ position: "absolute", inset: 0, opacity: 0, width: "100%", height: "100%", cursor: "pointer" }} />
+                <ColorField type="color" value={s.color} onChange={(e) => setStop(i, { color: e.target.value })} style={{ position: "absolute", inset: 0, opacity: 0, width: "100%", height: "100%", cursor: "pointer" }} />
               </label>
               <div style={{ flex: 1 }}>
                 <DragSlider value={s.pos} min={0} max={100} step={1} onChange={(v) => setStop(i, { pos: v })} />

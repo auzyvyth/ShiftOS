@@ -7,6 +7,8 @@ import "../../theme/premiumLight.css";
 import { X, CheckCircle2, Check, UserPlus, Store } from "lucide-react";
 import PhoneInput from "../../components/ui/PhoneInput";
 import { isValidMyPhone, MY_PHONE_ERROR } from "../../lib/phone";
+import DateField from '../../components/popups/DateField';
+import Select from '../../components/popups/Select';
 
 // Asks for the three things a sale needs and nothing else did: who sold it,
 // what it actually sold for, and the commission. Without them 18 of 25 sold cars
@@ -126,12 +128,12 @@ export default function MarkSoldModal({ listing, salesmen = [], onClose, onConfi
           </div>}
           {hasListing && <div>
             <label className={labelCls}>Sold by</label>
-            <select value={soldBy} onChange={(e) => setSoldBy(e.target.value)} className={fieldCls}>
+            <Select value={soldBy} onChange={(e) => setSoldBy(e.target.value)} className={fieldCls}>
               <option value="">No salesman (sold by the dealership)</option>
               {salesmen.map((sm) => (
                 <option key={sm.id} value={sm.id}>{sm.full_name || sm.email || "Salesman"}</option>
               ))}
-            </select>
+            </Select>
           </div>}
           <div className={hasListing ? "grid grid-cols-2 gap-3" : ""}>
             <div>
@@ -149,7 +151,7 @@ export default function MarkSoldModal({ listing, salesmen = [], onClose, onConfi
           {showDate && (
             <div>
               <label className={labelCls}>Sold on</label>
-              <input type="date" value={soldDate} onChange={(e) => setSoldDate(e.target.value)} className={fieldCls} />
+              <DateField type="date" value={soldDate} onChange={(e) => setSoldDate(e.target.value)} className={fieldCls} />
             </div>
           )}
         </div>

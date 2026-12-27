@@ -12,6 +12,7 @@ import { carLabel, eirForTenure, isLocalNew, LOCAL_NEW_EIR, RATE_MAX, clampRateI
 import { QUESTIONS, DEPOSIT_OPTIONS, MIN_DEPOSIT, YEAR_OPTIONS, assessReadiness, docsFor, unanswered, yearsForAnswers } from "../../utils/loanReadiness";
 import { initialLiveRate, LIVE_RATE_LOCAL_KEY } from "../live/liveCopy";
 import { loanCheckCopy, buyerMessage } from "./loanCheckCopy";
+import Select from '../popups/Select';
 
 /*
  * Loan check (IDEA-23): what to fix BEFORE any bank sees the file.
@@ -280,7 +281,7 @@ export default function LoanCheck({ lead = null, listings = [], userId, dealerId
       )}
       <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 13, color: C.textSec }}>
         {t.carName}
-        <select value={carId} onChange={(e) => {
+        <Select value={carId} onChange={(e) => {
           const id = e.target.value;
           setCarId(id);
           const c = (listings || []).find((x) => x.id === id);
@@ -306,7 +307,7 @@ export default function LoanCheck({ lead = null, listings = [], userId, dealerId
             <option key={c.id} value={c.id}>{carLabel(c)}</option>
           ))}
           {ownCar && !(listings || []).some((c) => c.id === ownCar.id) && <option value={ownCar.id}>{carLabel(ownCar)}</option>}
-        </select>
+        </Select>
       </label>
       {money({ label: t.price, value: a.price, onChange: (v) => set("price", v) })}
       {/* New cars only: the maker's rebate comes off the price before the deposit. */}

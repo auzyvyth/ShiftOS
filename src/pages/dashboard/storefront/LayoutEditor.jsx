@@ -25,6 +25,7 @@ import { AVAILABLE_VERSIONS, VERSION_INFO, VERSION_OPTIONS } from "../../../comp
 import { themeOf, cleanTheme, resolveTheme, modeOf } from "../../../utils/storefrontTheme";
 import { chosenPageColor, PAGE_COLOR_DEFAULT } from "../../../utils/pageAccent";
 import { accentTheme } from "../../../utils/liveAccent";
+import ColorField from '../../../components/popups/ColorField';
 
 // The live section preview draws the real site sections: load it only when a dealer opens one.
 const SectionPreview = lazy(() => import("./SectionPreview"));
@@ -134,7 +135,7 @@ function Colours({ theme, look, brandAccent, onMode, onAccent, onResetAccent }) 
             <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: PL.text }}>Accent</span>
             <span style={{ display: "block", fontSize: 11, color: PL.textMuted }}>{theme?.accent ? accent : "Your brand colour"}</span>
           </span>
-          <input type="color" aria-label="Accent colour" value={(theme?.accent || accent).toLowerCase()} onChange={(e) => onAccent(e.target.value)}
+          <ColorField type="color" aria-label="Accent colour" value={(theme?.accent || accent).toLowerCase()} onChange={(e) => onAccent(e.target.value)}
             style={{ position: "absolute", inset: 0, opacity: 0, width: "100%", height: "100%", cursor: "pointer", border: "none", padding: 0 }} />
         </label>
         {theme?.accent && (

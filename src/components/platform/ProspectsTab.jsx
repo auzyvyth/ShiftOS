@@ -4,6 +4,7 @@ import { platformClient as supabase } from "../../lib/platformClient";
 import PhoneInput from "../ui/PhoneInput";
 import { useModalHistory } from "../../hooks/useModalHistory";
 import { parseProspectPaste, MAX_PASTE } from "../../utils/prospectImport";
+import Select from '../popups/Select';
 
 // OPS-CRM-1: the owner's own prospecting list -- salesmen and dealers being
 // signed up, where each conversation stands, and who to follow up today.
@@ -258,10 +259,10 @@ export default function ProspectsTab({ onOpenAccount }) {
       <div className="adm-toolbar" style={{ display: "flex", gap: 10, marginBottom: 16, flexWrap: "wrap", alignItems: "center" }}>
         <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search name, business, area, phone…"
           className="adm-input adm-search" style={{ flex: "1 1 220px", minWidth: 0, maxWidth: 320 }} />
-        <select value={kind} onChange={e => setKind(e.target.value)} className="adm-select">
+        <Select value={kind} onChange={e => setKind(e.target.value)} className="adm-select">
           <option value="all">Salesmen and dealers</option>
           {KINDS.map(k => <option key={k.id} value={k.id}>{k.label}s</option>)}
-        </select>
+        </Select>
         <span style={{ fontSize: 12, color: "#4b5563", marginLeft: "auto" }}>{shown.length} shown</span>
       </div>
 
@@ -365,14 +366,14 @@ function ProspectFields({ value, onChange }) {
       <label><Label>Business / dealership</Label><input className="adm-input" style={{ width: "100%" }} value={value.business || ""} onChange={set("business")} /></label>
       <label><Label>Area</Label><input className="adm-input" style={{ width: "100%" }} placeholder="e.g. Shah Alam" value={value.area || ""} onChange={set("area")} /></label>
       <label><Label>Type</Label>
-        <select className="adm-select" style={{ width: "100%" }} value={value.kind} onChange={set("kind")}>
+        <Select className="adm-select" style={{ width: "100%" }} value={value.kind} onChange={set("kind")}>
           {KINDS.map(k => <option key={k.id} value={k.id}>{k.label}</option>)}
-        </select>
+        </Select>
       </label>
       <label><Label>Where you found them</Label>
-        <select className="adm-select" style={{ width: "100%" }} value={value.source} onChange={set("source")}>
+        <Select className="adm-select" style={{ width: "100%" }} value={value.source} onChange={set("source")}>
           {SOURCES.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
-        </select>
+        </Select>
       </label>
       <label style={{ gridColumn: "1 / -1" }}><Label>Notes</Label>
         <textarea className="adm-input" rows={3} style={{ width: "100%", resize: "vertical" }} value={value.notes || ""} onChange={set("notes")} />
@@ -657,9 +658,9 @@ function PasteImport({ rows, onClose, onImported }) {
           value={text} onChange={e => setText(e.target.value)} />
         <div style={{ display: "flex", gap: 10, alignItems: "center", margin: "10px 0 0", flexWrap: "wrap" }}>
           <span style={{ fontSize: 12, color: "#6b7280" }}>They are all</span>
-          <select className="adm-select" value={kind} onChange={e => setKind(e.target.value)}>
+          <Select className="adm-select" value={kind} onChange={e => setKind(e.target.value)}>
             {KINDS.map(k => <option key={k.id} value={k.id}>{k.label}s</option>)}
-          </select>
+          </Select>
         </div>
 
         {text.trim() && (

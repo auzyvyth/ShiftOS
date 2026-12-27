@@ -12,6 +12,8 @@ import HandoverPhotosCard from './HandoverPhotosCard';
 import PagePreviewFrame from './PagePreviewFrame';
 import ReconTopPicker from './ReconTopPicker';
 import { useTranslation } from 'react-i18next';
+import DateField from '../popups/DateField';
+import SuggestInput from '../popups/SuggestInput';
 
 // Premium Settings > "Your page sections" (PAGE-SITE 2). The seller types their
 // promos of the month (each with an END DATE: it leaves the page by itself), the
@@ -239,7 +241,7 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
                 <input aria-label={t("pageSite.whatYouOffer")} placeholder={t("pageSite.whatYouOffer")} maxLength={80} value={p.text || ''} onChange={(e) => setPromo(i, { text: e.target.value })} style={input} />
                 <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 8 }}>
                   <input aria-label={t("pageSite.fromPriceOptional")} placeholder={t("pageSite.fromRm")} inputMode="numeric" value={p.price ?? ''} onChange={(e) => setPromo(i, { price: e.target.value.replace(/\D/g, '').slice(0, 7) })} style={input} />
-                  <input aria-label={t("pageSite.lastDay")} type="date" min={today} max={addDays(today, PROMO_DAYS_MAX)} value={p.until || ''} onChange={(e) => setPromo(i, { until: e.target.value })} style={{ ...input, colorScheme: 'dark' }} />
+                  <DateField aria-label={t("pageSite.lastDay")} type="date" min={today} max={addDays(today, PROMO_DAYS_MAX)} value={p.until || ''} onChange={(e) => setPromo(i, { until: e.target.value })} style={{ ...input, colorScheme: 'dark' }} />
                 </div>
                 {pr && <p style={{ margin: 0, fontSize: 12, color: PD.accentText }}>{pr}</p>}
                 <button type="button" onClick={() => set({ promos: draft.promos.filter((_, j) => j !== i) })} style={{ ...soft, justifySelf: 'start', minHeight: 36 }}><Trash2 size={14} /> {t("pageSite.remove")}</button>
@@ -256,13 +258,12 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
         <div style={card}>
           <p style={h}>{t("pageSite.yourTakeOnEachModel")}</p>
           <p style={hint}>{t("pageSite.oneLineBuyersReadUnder")}</p>
-          <datalist id="ps-my-models">{myModels.map((m) => <option key={m} value={m} />)}</datalist>
           <div style={{ display: 'grid', gap: 10 }}>
             {draft.notes.map((x, i) => {
               const pr = noteProblem(x);
               return (
                 <div key={i} style={row}>
-                  <input aria-label={t("pageSite.model")} list="ps-my-models" placeholder={t("pageSite.model")} maxLength={40} value={x.model || ''} onChange={(e) => setNote(i, { model: e.target.value })} style={input} />
+                  <SuggestInput aria-label={t("pageSite.model")} options={myModels} placeholder={t("pageSite.model")} maxLength={40} value={x.model || ''} onChange={(e) => setNote(i, { model: e.target.value })} style={input} />
                   <textarea aria-label={t("pageSite.yourTake")} placeholder={t("pageSite.whyYouWouldPickIt")} maxLength={NOTE_MAX} rows={3} value={x.text || ''} onChange={(e) => setNote(i, { text: e.target.value })}
                     style={{ ...input, height: 'auto', padding: '10px 12px', resize: 'vertical', lineHeight: 1.45 }} />
                   <p style={{ margin: 0, fontSize: 11.5, color: PD.textMuted }}>{(x.text || '').length} / {NOTE_MAX}</p>
@@ -375,7 +376,7 @@ export default function PageSiteCard({ userId, slug, accent = '#DC2626', onAccen
             const pr = rankProblem(x);
             return (
               <div key={i} style={{ ...row, gridTemplateColumns: 'minmax(0,1.7fr) minmax(0,.8fr) auto', alignItems: 'center' }}>
-                <input aria-label={t("pageSite.month")} type="month" max={today.slice(0, 7)} value={x.m || ''} onChange={(e) => setIn('ranks', i, { m: e.target.value })} style={{ ...input, colorScheme: 'dark' }} />
+                <DateField aria-label={t("pageSite.month")} type="month" max={today.slice(0, 7)} value={x.m || ''} onChange={(e) => setIn('ranks', i, { m: e.target.value })} style={{ ...input, colorScheme: 'dark' }} />
                 <input aria-label={t("pageSite.rank")} placeholder={t("pageSite.rankEG1")} inputMode="numeric" value={x.n ?? ''} onChange={(e) => setIn('ranks', i, { n: e.target.value.replace(/\D/g, '').slice(0, 2) })} style={input} />
                 <button type="button" aria-label={t("pageSite.removeRanking")} onClick={() => dropIn('ranks', i)} style={icon}><Trash2 size={15} /></button>
                 {pr && <p style={{ gridColumn: '1 / -1', margin: 0, fontSize: 12, color: PD.accentText }}>{pr}</p>}

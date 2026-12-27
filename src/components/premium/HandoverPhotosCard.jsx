@@ -7,6 +7,7 @@ import { cdnImg } from '../../utils/img';
 import { soldMonthLabel } from '../../utils/agentTrust';
 import { cleanCaption, cleanCarName, monthValue, textProblem, DELIVERY_CAP, CAPTION_MAX, CAR_NAME_MAX } from '../../utils/deliveryCaption';
 import { useTranslation } from 'react-i18next';
+import DateField from '../popups/DateField';
 
 // Premium Settings > Your page > Handover photos (PAGE-SITE 3). Same law and shape as the
 // dealer storefront's photo wall (DeliveryPhotos.jsx): a buyer's photo is their personal data
@@ -138,7 +139,7 @@ export default function HandoverPhotosCard({ userId, accent = 'var(--sp-accent,#
         <input aria-label={t("handoverPhotos.car")} placeholder={t("handoverPhotos.carEGProtonX50")} maxLength={CAR_NAME_MAX} value={carName} onChange={(e) => setCarName(e.target.value)} style={input} />
         {carErr && carName && <p style={{ margin: 0, fontSize: 12, color: PD.accentText }}>{carErr}</p>}
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.4fr)', gap: 8 }}>
-          <input aria-label={t("handoverPhotos.month")} type="month" max={thisMonth()} value={month} onChange={(e) => setMonth(e.target.value)} style={{ ...input, colorScheme: 'dark' }} />
+          <DateField aria-label={t("handoverPhotos.month")} type="month" max={thisMonth()} value={month} onChange={(e) => setMonth(e.target.value)} style={{ ...input, colorScheme: 'dark' }} />
           <input aria-label={t("handoverPhotos.captionOptional")} placeholder={t("handoverPhotos.captionOptional")} maxLength={CAPTION_MAX} value={caption} onChange={(e) => setCaption(e.target.value)} style={input} />
         </div>
         {capErr && <p style={{ margin: 0, fontSize: 12, color: PD.accentText }}>{capErr}</p>}

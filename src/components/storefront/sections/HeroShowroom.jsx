@@ -16,6 +16,7 @@ import { stockBrands, stockModels, stockPriceSteps, stockBodyTypes, browseHref }
 import { loadHeroSlides, firstSlidePhoto } from "../heroSlides";
 import { useDealerStock } from "./stockParts";
 import { accentOf } from "./shared";
+import Select from '../../popups/Select';
 
 // "Find the car that moves you." -> ["Find the car that", "moves you."] (soft colour on the tail)
 export const splitTitle = (title) => {
@@ -120,22 +121,22 @@ export default function HeroShowroom({ tenant, siteName, carsBase, stock, soldCo
                 <Link to={carsBase} className="hsr-all">{t("sf.hero.viewAll")} <ArrowRight size={13} /></Link>
               </div>
               <div className="hsr-form">
-                <select className="hsr-sel" aria-label={t("sf.hero.make")} value={brand} onChange={(e) => { setBrand(e.target.value); setModel(""); }}>
+                <Select className="hsr-sel" aria-label={t("sf.hero.make")} value={brand} onChange={(e) => { setBrand(e.target.value); setModel(""); }}>
                   <option value="">{t("sf.hero.anyMake")}</option>
                   {brands.map((b) => <option key={b.name} value={b.name}>{b.name} ({b.count})</option>)}
-                </select>
-                <select className="hsr-sel" aria-label={t("sf.hero.model")} value={model} disabled={!brand} onChange={(e) => setModel(e.target.value)}>
+                </Select>
+                <Select className="hsr-sel" aria-label={t("sf.hero.model")} value={model} disabled={!brand} onChange={(e) => setModel(e.target.value)}>
                   <option value="">{brand ? t("sf.hero.anyModel") : t("sf.hero.pickMake")}</option>
                   {models.map((m) => <option key={m} value={m}>{m}</option>)}
-                </select>
-                <select className="hsr-sel" aria-label={t("sf.hero.maxPrice")} value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)}>
+                </Select>
+                <Select className="hsr-sel" aria-label={t("sf.hero.maxPrice")} value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)}>
                   <option value="">{t("sf.hero.anyPrice")}</option>
                   {prices.map((p) => <option key={p.value} value={p.value}>{t("sf.hero.upTo", { price: p.label })}</option>)}
-                </select>
-                <select className="hsr-sel" aria-label={t("sf.hero.body")} value={body} onChange={(e) => setBody(e.target.value)}>
+                </Select>
+                <Select className="hsr-sel" aria-label={t("sf.hero.body")} value={body} onChange={(e) => setBody(e.target.value)}>
                   <option value="">{t("sf.hero.anyType")}</option>
                   {bodies.map((b) => <option key={b.name} value={b.name}>{b.name} ({b.count})</option>)}
-                </select>
+                </Select>
                 <button type="submit" className="hsr-go"><Search size={18} /> {t("sf.hero.search")}</button>
               </div>
             </form>

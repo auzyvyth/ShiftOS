@@ -21,6 +21,7 @@ import { isGoogleBlockedBrowser, GOOGLE_IN_APP_MESSAGE } from '../utils/installP
 import PhoneInput from '../components/ui/PhoneInput';
 import { toPlus60, isValidMyPhone } from '../lib/phone';
 import AvatarCropper from '../components/premium/AvatarCropper';
+import Select from '../components/popups/Select';
 
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700&display=swap');
@@ -1013,19 +1014,19 @@ export default function SalesmanOnboarding() {
                     list. People typed their HOME here (owner, 2026-10-23), so it
                     asks for where buyers meet them. */}
                 <label className="eo-label">{t('signup.stateLabel')}</label>
-                <select className="eo-select" value={form.state}
+                <Select className="eo-select" value={form.state}
                   onChange={e => setForm(p => ({ ...p, state: e.target.value, city: '' }))}>
                   <option value="">{t('onboard.selectState')}</option>
                   {MY_STATES.map(s => <option key={s} value={s}>{s}</option>)}
-                </select>
+                </Select>
                 <label className="eo-label">
                   {t('signup.areaLabel')}
                 </label>
-                <select className="eo-select" value={form.city} disabled={!form.state}
+                <Select className="eo-select" value={form.city} disabled={!form.state}
                   onChange={e => upd('city')(e.target.value)}>
                   <option value="">{form.state ? t('onboard.selectCityArea') : t('onboard.selectAStateFirst')}</option>
                   {cityOptionsFor(form.state, form.city).map(c => <option key={c} value={c}>{c}</option>)}
-                </select>
+                </Select>
                 <p className="eo-hint">{t('onboard.yourShowroomOrOfficeWhere')}</p>
                 {err && <div className="eo-error">{err}</div>}
                 <button className="eo-btn" disabled={!canSlugContinue || loading} onClick={activate}>

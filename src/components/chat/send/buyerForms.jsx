@@ -7,6 +7,8 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cardSummary, cleanText, myTimeToIso } from './chatKinds';
 import { Field, Choices, SendButton, ErrorLine, Intro, fieldStyle, digits } from './formUi';
+import DateField from '../../popups/DateField';
+import Select from '../../popups/Select';
 
 const THIS_YEAR = new Date().getFullYear();
 const todayMy = () => new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
@@ -78,12 +80,12 @@ export function ViewingForm({ onSend, intro, ctx }) {
       <Intro text={intro || t('chatSend.viewingForm.intro')} />
       <div style={{ display: 'flex', gap: 10 }}>
         <div style={{ flex: 1 }}><Field label={t('chatSend.viewingForm.date')}>
-          <input type="date" value={date} min={todayMy()} max={plusDaysMy(90)} onChange={(e) => setDate(e.target.value)} style={fieldStyle} />
+          <DateField type="date" value={date} min={todayMy()} max={plusDaysMy(90)} onChange={(e) => setDate(e.target.value)} style={fieldStyle} />
         </Field></div>
         <div style={{ flex: 1 }}><Field label={t('chatSend.viewingForm.time')}>
-          <select value={time} onChange={(e) => setTime(e.target.value)} style={fieldStyle}>
+          <Select value={time} onChange={(e) => setTime(e.target.value)} style={fieldStyle}>
             {SLOTS.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
+          </Select>
         </Field></div>
       </div>
       <Choices label={t('chatSend.viewingForm.place')} value={place} onChange={(v) => setPlace(v || 'showroom')}

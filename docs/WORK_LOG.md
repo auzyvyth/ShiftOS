@@ -10,6 +10,12 @@ the chat notes and not checked against code.
 
 ## 27 Dec 2026
 
+- Own popups everywhere (POPUPS-1, owner: "get rid of every native pop up in the app, use ours instead"): dropdown
+  lists, date and time pickers, colour pickers, suggestion lists, the "are you sure" / "type a reason" / "copy this"
+  boxes and the "please fill in this field" bubble are now drawn by us (`src/components/popups/`). On a phone they
+  open as a sheet from the bottom, on a computer as a list under the field. Left to the browser, because a site
+  cannot replace them: file and camera chooser, camera / notification / location permission, share sheet, install
+  prompt, the leave-page warning on a half-filled car form, Google's sign-in prompt. (staging)
 - Price alerts (ALERT-CONSOLE, owner: "turn that on and create the settings in console"): the email job is **on** and `notify-price-alerts` is redeployed. It now sends cars that went public since the last run (including ones approved late), never a new-car model card, never a hidden price, and every link says drevo.my. Console > Marketplace > Buyers gets a "Price alerts" card (who, what for, last emailed, on/off switch). **The card waits for migration `20270111a`** (queued for the night window). (staging)
 - Old marketplace name cleared from the repo (staging, owner: "clear the X drive everywhere from the repo"): copy,
   comments, documents, folder names, saved-setting keys (moved over once on a visitor's device, so saved cars and

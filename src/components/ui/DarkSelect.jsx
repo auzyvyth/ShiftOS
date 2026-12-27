@@ -1,11 +1,12 @@
 import { ChevronDown } from 'lucide-react';
+import Select from '../popups/Select';
 
-// Styled native <select> for dark-background filter sidebars.
+// Styled select for dark-background filter sidebars (opens our own popup list).
 // options: string[] — each string is both value and label.
 export default function DarkSelect({ value, onChange, options, placeholder }) {
   return (
     <div style={{ position: 'relative' }}>
-      <select
+      <Select
         value={value}
         onChange={e => onChange(e.target.value)}
         style={{
@@ -22,7 +23,7 @@ export default function DarkSelect({ value, onChange, options, placeholder }) {
         {options.map(o => (
           <option key={o} value={o} style={{ background: '#0d1117', color: 'white' }}>{o}</option>
         ))}
-      </select>
+      </Select>
       <ChevronDown size={12} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: '#6b7280', pointerEvents: 'none' }} />
     </div>
   );

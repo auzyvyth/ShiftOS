@@ -5,6 +5,7 @@ import { ChevronDown, MapPin } from "lucide-react";
 import { supabase } from "../../supabaseClient";
 import { premiumDark as P } from "../../theme/tokens";
 import { MY_STATES, cityOptionsFor, normalizeState } from "../../utils/locations";
+import Select from '../popups/Select';
 
 // LOCATION-GATE (owner, 2026-12-07: "make em fill it, unclosable unless filled, pop up once").
 // A standalone seller with no state or town on their profile gets this over their own dashboard
@@ -65,20 +66,20 @@ export default function LocationGate({ profile, onSaved }) {
 
         <label style={label} htmlFor="loc-gate-state">{t("locationGate.state")}</label>
         <span style={{ position: "relative", display: "block" }}>
-          <select id="loc-gate-state" value={state} onChange={(e) => { setState(e.target.value); setCity(""); }} style={field}>
+          <Select id="loc-gate-state" value={state} onChange={(e) => { setState(e.target.value); setCity(""); }} style={field}>
             <option value="" disabled>{t("locationGate.pickState")}</option>
             {MY_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
-          </select>
+          </Select>
           {arrow(false)}
         </span>
 
         <label style={{ ...label, marginTop: 14 }} htmlFor="loc-gate-city">{t("locationGate.city")}</label>
         <span style={{ position: "relative", display: "block" }}>
-          <select id="loc-gate-city" value={city} disabled={!state} onChange={(e) => setCity(e.target.value)}
+          <Select id="loc-gate-city" value={city} disabled={!state} onChange={(e) => setCity(e.target.value)}
             style={{ ...field, opacity: state ? 1 : 0.5 }}>
             <option value="" disabled>{t(state ? "locationGate.pickCity" : "locationGate.stateFirst")}</option>
             {cities.map((c) => <option key={c} value={c}>{c}</option>)}
-          </select>
+          </Select>
           {arrow(!state)}
         </span>
 

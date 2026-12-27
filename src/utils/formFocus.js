@@ -6,7 +6,7 @@ const reduceMotion = () => {
   try { return !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; }
 };
 
-const FIRST_INPUT = 'input:not([type="file"]):not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button[data-focus-target]';
+const FIRST_INPUT = 'input:not([type="file"]):not([type="hidden"]):not([disabled]):not([data-proxy]), select:not([disabled]), button[data-select]:not([disabled]), button[data-datefield]:not([disabled]), textarea:not([disabled]), button[data-focus-target]';
 
 /**
  * Smoothly bring the field `key` into the middle of the screen, then mark it.

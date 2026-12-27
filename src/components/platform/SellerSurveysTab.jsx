@@ -5,6 +5,8 @@ import {
   newQuestion, surveyProblem, cleanQuestions, summarise,
 } from "../../utils/sellerSurvey";
 import { premiumDark } from "../../theme/tokens";
+import Select from '../popups/Select';
+import { askConfirm } from '../popups/dialog';
 
 // SURVEY-1 (IDEA-51): the owner fires a short survey pop-up to sole salesmen (Lite / Premium) and reads the
 // answers by plan. Console > Marketplace > Surveys. Rules: src/utils/sellerSurvey.js. Database: migration
@@ -140,7 +142,7 @@ export default function SellerSurveysTab() {
               <button type="button" style={link} onClick={() => copyOf(s)}>Copy</button>
               {s.status !== "live" && (
                 <button type="button" style={link} disabled={busy}
-                  onClick={() => { if (window.confirm(`Delete "${s.title}"${s.answered ? ` and its ${s.answered} answers` : ""}?`)) act(() => supabase.rpc("survey_delete", { p_id: s.id }), "Deleted."); }}>
+                  onClick={async () => { if (await askConfirm(`Delete "${s.title}"${s.answered ? ` and its ${s.answered} answers` : ""}?`, { confirmLabel: "Delete", danger: true })) act(() => supabase.rpc("survey_delete", { p_id: s.id }), "Deleted."); }}>
                   Delete
                 </button>
               )}
@@ -244,10 +246,10 @@ function Editor({ draft, setDraft, busy, msg, onBack, onSave }) {
 
       <div style={card}>
         <label style={label} htmlFor="sv-preset">Add a ready-made question</label>
-        <select id="sv-preset" style={input} value="" disabled={full} onChange={(e) => { const p = PRESETS.find((x) => x.key === e.target.value); if (p) add(p); }}>
+        <Select id="sv-preset" style={input} value="" disabled={full} onChange={(e) => { const p = PRESETS.find((x) => x.key === e.target.value); if (p) add(p); }}>
           <option value="">Choose one</option>
           {PRESETS.map((p) => <option key={p.key} value={p.key} disabled={taken.has(p.text)}>{p.text}</option>)}
-        </select>
+        </Select>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, marginTop: 20, flexWrap: "wrap" }}>
           <button type="button" style={soft} disabled={full} onClick={() => add({ type: "text" })}>Write your own</button>
           <span style={{ fontSize: 13, color: D.textMuted }}>{qs.length} of {MAX_QUESTIONS} questions</span>
@@ -257,7 +259,7 @@ function Editor({ draft, setDraft, busy, msg, onBack, onSave }) {
       {msg && <p role="alert" style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: D.accentText }}>{msg}</p>}
       <div style={{ display: "flex", gap: 20, alignItems: "center", flexWrap: "wrap", paddingBottom: 24 }}>
         <button type="button" style={main} disabled={busy}
-          onClick={() => { if (window.confirm(`Send "${draft.title.trim() || "this survey"}" to ${AUDIENCE_LABEL[draft.audience].toLowerCase()} now? You cannot edit it after.`)) onSave(true); }}>
+          onClick={async () => { if (await askConfirm(`Send "${draft.title.trim() || "this survey"}" to ${AUDIENCE_LABEL[draft.audience].toLowerCase()} now? You cannot edit it after.`, { confirmLabel: "Send now" })) onSave(true); }}>
           Save and send
         </button>
         <button type="button" style={soft} disabled={busy} onClick={() => onSave(false)}>Save draft</button>

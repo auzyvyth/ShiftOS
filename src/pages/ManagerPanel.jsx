@@ -37,6 +37,8 @@ import {
 } from "lucide-react";
 import { liveChannel } from "../lib/liveChannel";
 import ProfileLoadError from "../components/ProfileLoadError";
+import DateField from '../components/popups/DateField';
+import Select from '../components/popups/Select';
 
 const ACCENT = "#f97316";
 
@@ -2046,7 +2048,7 @@ export default function ManagerPanel() {
                                   {(assignee?.full_name ||
                                     "?")[0].toUpperCase()}
                                 </div>
-                                <select
+                                <Select
                                   value={lead.salesman_id || ""}
                                   onChange={(e) =>
                                     handleReassignLead(lead.id, e.target.value)
@@ -2075,7 +2077,7 @@ export default function ManagerPanel() {
                                       {s.full_name}
                                     </option>
                                   ))}
-                                </select>
+                                </Select>
                               </div>
                               <div
                                 style={{
@@ -2631,7 +2633,7 @@ export default function ManagerPanel() {
                   ].map(({ label, key, type }) => (
                     <div key={key} style={{ marginBottom: 12 }}>
                       <label style={{ ...S.label, display: "block", marginBottom: 4 }}>{label}</label>
-                      <input
+                      <DateField
                         type={type}
                         value={editingCustomer[key] || ""}
                         onChange={(e) => setEditingCustomer(p => ({ ...p, [key]: e.target.value }))}

@@ -94,7 +94,10 @@
   @media (pointer: coarse) {
     input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(.lp input),
     textarea,
-    select {
+    select,
+    [data-select],
+    [data-datefield],
+    :where(.pp-root) input {
       font-size: 16px !important;
     }
     /* The tap highlight is gone, so a press needs its own feedback.

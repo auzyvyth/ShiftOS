@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Check, Pipette } from "lucide-react";
 import { premiumDark as PD } from "../../theme/tokens";
 import { PAGE_COLOR_PRESETS, PAGE_COLOR_DEFAULT, cleanHex, pagePalette } from "../../utils/pageAccent";
+import ColorField from '../popups/ColorField';
 
 // The Premium page's ONE colour (PAGE-COLOR, owner 2026-11-28: "freely choose their hex, the page will
 // follow, darker and lighter shades automatic, dark = white text, vice versa"). Any hex: typed, picked on
@@ -63,7 +64,7 @@ export default function PageColorPicker({ value, saving, onSave }) {
         })}
         <label title={tr("dial", "Any colour")} style={{ ...swatch(false), background: PD.raised, color: PD.textSec }}>
           <Pipette size={16} />
-          <input type="color" aria-label={tr("dial", "Any colour")} value={shown.toLowerCase()} disabled={saving}
+          <ColorField type="color" aria-label={tr("dial", "Any colour")} value={shown.toLowerCase()} disabled={saving}
             onChange={(e) => tryColor(e.target.value)}
             style={{ position: "absolute", inset: 0, opacity: 0, width: "100%", height: "100%", cursor: "pointer", border: "none", padding: 0 }} />
         </label>

@@ -14,6 +14,7 @@ import { CarDrawing } from './shared';
 import { trackEvent } from '../../utils/analytics';
 import { photoToDataUrl, uploadFindMePhoto } from '../../utils/findMePhoto';
 import BuyerAlertsGate from '../../components/findme/BuyerAlertsGate';
+import Select from '../../components/popups/Select';
 
 // The Find me form as big picture cards (FINDME-4, owner's pick "E", 2026-12-20).
 // One question per screen; tapping a card answers it and moves on by itself.
@@ -293,10 +294,10 @@ export default function FindMeWizard({ start, viewer, onClose, onNeedSignIn, onP
         <div className="fmw-grid">
           {[['minYear', t('fm.yearFrom')], ['maxYear', t('fm.yearTo')]].map(([k, lbl]) => (
             <label key={k} style={{ fontSize: 13, fontWeight: 600 }}>{lbl}
-              <select className="fmw-field" style={{ marginTop: 6 }} value={f[k]} onChange={(e) => setF((s) => ({ ...s, [k]: e.target.value }))}>
+              <Select className="fmw-field" style={{ marginTop: 6 }} value={f[k]} onChange={(e) => setF((s) => ({ ...s, [k]: e.target.value }))}>
                 <option value="">{t('fm.any')}</option>
                 {Array.from({ length: 30 }, (_, i) => thisYear - i).map((y) => <option key={y} value={y}>{y}</option>)}
-              </select>
+              </Select>
             </label>
           ))}
         </div>

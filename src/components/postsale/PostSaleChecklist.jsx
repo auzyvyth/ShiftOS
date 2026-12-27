@@ -4,6 +4,7 @@ import { usePostSaleTasks } from '../../hooks/usePostSaleTasks';
 import { POST_SALE_STEPS, OWNER_LABELS, STATUS_CONFIG } from '../../utils/postSaleSteps';
 import { premiumDark as PD, premiumLight as PL, withAlpha } from '../../theme/tokens';
 import { useTranslation } from 'react-i18next';
+import DateField from '../popups/DateField';
 
 const STEP_META = Object.fromEntries(POST_SALE_STEPS.map((s) => [s.key, s]));
 
@@ -178,7 +179,7 @@ export default function PostSaleChecklist({ lead, compact = false, dark = false,
               {isDone && meta.expiryLabel && (
                 <div style={{ marginTop: 9, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '8px 10px', borderRadius: 8, background: th.chip, border: `1px solid ${th.border}` }}>
                   <span style={{ fontSize: 11, fontWeight: 600, color: th.sub }}>{meta.expiryLabel}</span>
-                  <input
+                  <DateField
                     type="date"
                     value={t.result_date || plusMonths(t.completed_at, 12)}
                     onChange={(e) => writeExpiry(t.id, { result_date: e.target.value || null })}
@@ -205,7 +206,7 @@ export default function PostSaleChecklist({ lead, compact = false, dark = false,
                       </button>
                     )}
                     <label style={{ fontSize: 10, color: th.muted, display: 'inline-flex', alignItems: 'center' }}>{tr("psCheck.due")}
-                      <input type="date" value={t.due_date || ''} onChange={(e) => updateTask(t.id, { due_date: e.target.value || null })}
+                      <DateField type="date" value={t.due_date || ''} onChange={(e) => updateTask(t.id, { due_date: e.target.value || null })}
                         style={{ marginLeft: 6, fontSize: 11, padding: '5px 7px', borderRadius: 6, background: th.inputBg, border: `1px solid ${th.inputBorder}`, color: th.text }} />
                     </label>
                     <label style={{ fontSize: 10, color: th.muted, display: 'inline-flex', alignItems: 'center' }}>{tr("psCheck.costRm")}

@@ -26,6 +26,7 @@ import { urgencyWords } from "../../utils/offerUrgency";
 import { netAfter } from "../../utils/offerPrice";
 import OfferUrgency from "../../components/offers/OfferUrgency";
 import { useDeals, dealBrands, dealModels, dealBrandCards, dealHomeModels, dealTopModels, rebateVersion } from "./useDeals";
+import Select from '../../components/popups/Select';
 
 // /deals, /deals/:brand, /deals/:brand/:model -- OFFERS-1 (IDEA-64, owner 2026-12-13), laid out
 // 1:1 on the owner's three reference screens with three changes he agreed: our wordmark (the
@@ -288,10 +289,10 @@ function BrandView({ s, brand, models }) {
           <label className="dl-stat-pick">
             <MapPin size={24} strokeWidth={1.5} />
             <span><b>{state || "Any state"} <ChevronDown size={14} /></b><small>Your location</small></span>
-            <select aria-label="Your state" value={state} onChange={(e) => pickState(e.target.value)}>
+            <Select aria-label="Your state" value={state} onChange={(e) => pickState(e.target.value)}>
               <option value="">Any state</option>
               {MY_STATES.map((st) => <option key={st} value={st}>{st}</option>)}
-            </select>
+            </Select>
           </label>
         </div>
 
@@ -299,9 +300,9 @@ function BrandView({ s, brand, models }) {
           <h2>{brand} models</h2>
           <label className="dl-sortsel">
             {MODEL_SORTS.find((x) => x.key === sort).label} <ChevronDown size={16} />
-            <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value)}>
+            <Select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value)}>
               {MODEL_SORTS.map((x) => <option key={x.key} value={x.key}>{x.label}</option>)}
-            </select>
+            </Select>
           </label>
         </div>
         <div className="dl-grid">
@@ -1017,10 +1018,10 @@ const CSS = `
   .dl-stats small { font-size: 11px; color: #4b5260; white-space: nowrap; }
   .dl-stats > * > svg { flex-shrink: 0; width: 20px; height: 20px; }
   .dl-stat-pick { position: relative; cursor: pointer; }
-  .dl-stat-pick select { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+  .dl-stat-pick [data-select] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
   .dl-sec-h2 { margin-top: var(--dl-sp); }
   .dl-sortsel { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.12); font-size: 14px; font-weight: 600; cursor: pointer; }
-  .dl-sortsel select { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+  .dl-sortsel [data-select] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
   .dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--dl-gap); }
   .dl-mc { position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: 18px; overflow: hidden; background: linear-gradient(180deg, #eef1f6, #fff 55%); box-shadow: 0 14px 32px rgba(15,23,42,.07), inset 0 0 0 1px rgba(15,23,42,.06); padding: 0 0 12px; text-decoration: none; color: inherit; }
   .dl-mc.on { box-shadow: 0 0 0 2px #e5232f; background: linear-gradient(180deg, #fff, #fff4f5 80%); }

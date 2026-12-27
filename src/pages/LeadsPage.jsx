@@ -13,6 +13,7 @@ import { premiumLight as PL } from '../theme/tokens';
 import {
   STAGE_ORDER, STAGE_CONFIG, SOURCE_CONFIG, canonicalStage,
 } from '../lib/leadsHelpers';
+import Select from '../components/popups/Select';
 
 const T = {
   btnRed: { background: PL.accent, boxShadow: 'none' },
@@ -346,21 +347,21 @@ export default function LeadsPage({ dealerId = null, openLeadId = null, onOpenDo
               </button>
             )}
           </div>
-          <select value={filterSource} onChange={e => setFilterSource(e.target.value)}
+          <Select value={filterSource} onChange={e => setFilterSource(e.target.value)}
             aria-label="Filter by source"
             className="lp-src-select text-xs py-1.5 px-2.5 rounded-lg appearance-none flex-shrink-0"
             style={{ background: PL.raised, border: 'none', color: '#374151' }}>
             <option value="">All Sources</option>
             {Object.entries(SOURCE_CONFIG).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-          </select>
+          </Select>
           {teamMembers.length > 0 && (
-            <select value={filterAssigned} onChange={e => setFilterAssigned(e.target.value)}
+            <Select value={filterAssigned} onChange={e => setFilterAssigned(e.target.value)}
               aria-label="Filter by salesperson"
               className="lp-assigned-select text-xs py-1.5 px-2.5 rounded-lg appearance-none flex-shrink-0"
               style={{ background: PL.raised, border: 'none', color: '#374151' }}>
               <option value="">All Salespeople</option>
               {teamMembers.map(m => <option key={m.id} value={m.id}>{m.full_name}</option>)}
-            </select>
+            </Select>
           )}
           {hasFilters && (
             <button onClick={() => { setSearch(''); setFilterSource(''); setFilterAssigned(''); }}

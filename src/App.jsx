@@ -18,6 +18,8 @@ import * as Sentry from "@sentry/react";
 
 const SentryRoutes = Sentry.withSentryReactRouterV7Routing(Routes);
 import ScrollToTop from "./components/ScrollToTop";
+import DialogHost from "./components/popups/DialogHost";
+import FormHints from "./components/popups/FormHints";
 import StayInApp from "./components/StayInApp";
 import StaffAccessGate from "./components/StaffAccessGate";
 import SellerAlertsGate from "./components/onboarding/SellerAlertsGate";
@@ -222,6 +224,9 @@ function App() {
           },
         }}
       />
+      {/* Drevo's own alert/confirm/prompt and form hints, in place of the browser's */}
+      <DialogHost />
+      <FormHints />
       {/* In-page sign-in for chat / save (lib/buyerAuth.js requestBuyerSignIn) */}
       <SectionBoundary name="SignInSheetHost" silent><SignInSheetHost /></SectionBoundary>
       {/* A signed-in buyer with no recorded agreement to the Terms: ask once (PDPA) */}

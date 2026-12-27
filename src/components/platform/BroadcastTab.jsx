@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { platformClient as supabase } from "../../lib/platformClient";
 import { PLAN_CONFIG } from "../../utils/planConfig";
+import Select from '../popups/Select';
 
 // Drevo Ops — in-app broadcast (warnings/announcements). Fans out to every
 // recipient's notification bell via the superadmin-guarded broadcast_notification
@@ -183,10 +184,10 @@ export default function BroadcastTab({ dealers = [], salesmen = [] }) {
 
         {/* Plan sub-picker */}
         {audience === "plan" && (
-          <select value={plan} onChange={e => setPlan(e.target.value)} style={{ ...inputStyle, cursor: "pointer", marginBottom: 14 }}>
+          <Select value={plan} onChange={e => setPlan(e.target.value)} style={{ ...inputStyle, cursor: "pointer", marginBottom: 14 }}>
             <option value="">Select a plan…</option>
             {planOptions.map(p => <option key={p} value={p}>{planLabel(p)}</option>)}
-          </select>
+          </Select>
         )}
 
         {/* Hand-picked sub-picker */}

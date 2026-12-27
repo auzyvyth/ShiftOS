@@ -8,6 +8,7 @@ import { platformClient } from '../../lib/platformClient';
 import { callZernioPost, explain } from '../autopost/zernioApi';
 import { carTitle, money } from '../../../supabase/functions/_shared/postCaption.js';
 import { cdnImg } from '../../utils/img';
+import { askConfirm } from '../popups/dialog';
 
 const PostToSocialsSheet = React.lazy(() => import('../autopost/PostToSocialsSheet'));
 const BulkPostSheet = React.lazy(() => import('../autopost/BulkPostSheet'));
@@ -51,7 +52,7 @@ export default function SocialQueueTab() {
   useEffect(() => { load(); }, [load]);
 
   const skip = async (row) => {
-    if (!window.confirm('Skip this car? It leaves the queue and is not posted.')) return;
+    if (!await askConfirm('Skip this car? It leaves the queue and is not posted.', { confirmLabel: "Skip car" })) return;
     setBusy(row.id);
     const { error } = await platformClient.rpc('skip_social_listing', { p_listing: row.id });
     setBusy('');

@@ -12,6 +12,7 @@ import { stockBrands, stockModels, stockPriceSteps, stockBodyTypes, browseHref }
 import { useDealerStock } from "./stockParts";
 import { FadeIn } from "./ui";
 import { wrap, secA, accentOf } from "./shared";
+import Select from '../../popups/Select';
 
 export default function Browse({ tenant, carsBase }) {
   const rows = useDealerStock(tenant?.id);
@@ -65,20 +66,20 @@ export default function Browse({ tenant, carsBase }) {
               <h2 className="sec-title">Find your car</h2>
             </div>
             <form className="sfw-bar" onSubmit={go} role="search" aria-label="Browse our cars">
-              <select className="sfw-sel" aria-label="Brand" value={brand}
+              <Select className="sfw-sel" aria-label="Brand" value={brand}
                 onChange={(e) => { setBrand(e.target.value); setModel(""); }}>
                 <option value="">Any brand</option>
                 {brands.map((b) => <option key={b.name} value={b.name}>{b.name} ({b.count})</option>)}
-              </select>
-              <select className="sfw-sel" aria-label="Model" value={model} disabled={!brand}
+              </Select>
+              <Select className="sfw-sel" aria-label="Model" value={model} disabled={!brand}
                 onChange={(e) => setModel(e.target.value)}>
                 <option value="">{brand ? "Any model" : "Pick a brand first"}</option>
                 {models.map((m) => <option key={m} value={m}>{m}</option>)}
-              </select>
-              <select className="sfw-sel" aria-label="Max price" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)}>
+              </Select>
+              <Select className="sfw-sel" aria-label="Max price" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)}>
                 <option value="">Any price</option>
                 {prices.map((p) => <option key={p.value} value={p.value}>Up to {p.label}</option>)}
-              </select>
+              </Select>
               <button type="submit" className="sfw-go"><Search size={18} /> Search</button>
             </form>
             {bodies.length > 0 && (

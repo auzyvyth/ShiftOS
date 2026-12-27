@@ -54,6 +54,7 @@ import { opensFullLive } from '../../utils/liteFullLive';
 import { LiteQuoteSheet, LiteQuoteHint, LITE_QUOTE_HINT_MS, liteQuoteHintSeen, markLiteQuoteHintSeen } from './LiteLiveQuote';
 import { liveLeadRow, upsertSaved, sameViewer, quoteArgsFor } from '../../utils/liveLeads';
 import { quoteFigures, quoteMessage, saveQuoteToken } from '../../utils/quoteMaths';
+import ColorField from '../popups/ColorField';
 
 // Live presentation — the seller's full-screen view of their own cars, built
 // to be shown on a TikTok / FB live (camera on the screen, or screen-share).
@@ -2025,7 +2026,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-sw { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); cursor: pointer; padding: 0; flex-shrink: 0; position: relative; overflow: hidden; }
         .lp-sw[aria-pressed="true"], .lp-sw[data-on="1"] { box-shadow: 0 0 0 2px #0f1115; }
         .lp-sw-any { background: conic-gradient(#ef4444, #f59e0b, #22c55e, #06b6d4, #3b82f6, #a855f7, #ef4444); }
-        .lp-sw-any input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+        .lp-sw-any [data-colorfield] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
 
         /* Docs: the privacy line first, then the list as tiles. */
         .lp-docs { padding: 14px; display: flex; flex-direction: column; gap: 12px; width: 100%; }
@@ -3224,7 +3225,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                 {/* Any colour; a too-light pick is darkened so white text stays readable. */}
                 <label className="lp-sw lp-sw-any" aria-label={t.colourAny}
                   data-on={ACCENT_PRESETS.every((c) => accentTheme(c).accent !== theme.accent) ? '1' : '0'}>
-                  <input type="color" value={theme.accent.toLowerCase()} onChange={(e) => pickAccent(e.target.value)} />
+                  <ColorField type="color" value={theme.accent.toLowerCase()} onChange={(e) => pickAccent(e.target.value)} />
                 </label>
               </div>
               <small className="lp-hint lp-wide">{t.lookHint}</small>

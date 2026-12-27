@@ -11,6 +11,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { supabase } from "../../supabaseClient";
 import { PLAN_CONFIG } from "../../utils/planConfig";
+import { askConfirm } from '../popups/dialog';
 
 const PF = PLAN_CONFIG.salesman_full;
 const fmt = (iso) => new Date(iso).toLocaleDateString("en-MY", { day: "numeric", month: "short", year: "numeric" });
@@ -40,7 +41,7 @@ export default function ProPaymentRow({ account, btn }) {
   const name = account.full_name || account.slug || "this seller";
 
   const log = async () => {
-    if (!window.confirm(`Log RM${amt} Pro for ${m} month${m === 1 ? "" : "s"} for ${name}? Pro and Premium both move forward ${m} month${m === 1 ? "" : "s"}.`)) return;
+    if (!await askConfirm(`Log RM${amt} Pro for ${m} month${m === 1 ? "" : "s"} for ${name}? Pro and Premium both move forward ${m} month${m === 1 ? "" : "s"}.`, { confirmLabel: "Log payment" })) return;
     setBusy(true); setNote("");
     const { error } = await supabase.rpc("record_pro_payment", { p_user: account.id, p_months: m, p_accounts: PF.proAccountsIncluded, p_amount: amt });
     setBusy(false);
@@ -48,7 +49,7 @@ export default function ProPaymentRow({ account, btn }) {
     if (!error) load();
   };
   const revoke = async () => {
-    if (!window.confirm(`Take Pro away from ${name} now? Their auto-posting stops. Premium is not changed.`)) return;
+    if (!await askConfirm(`Take Pro away from ${name} now? Their auto-posting stops. Premium is not changed.`, { confirmLabel: "Remove Pro", danger: true })) return;
     setBusy(true); setNote("");
     const { error } = await supabase.rpc("revoke_pro", { p_user: account.id });
     setBusy(false);

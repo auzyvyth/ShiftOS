@@ -3,6 +3,8 @@ import { toast } from "sonner";
 import { supabase } from "../../supabaseClient";
 import { color, border } from "../../theme/tokens";
 import { Save } from "lucide-react";
+import DateField from '../../components/popups/DateField';
+import Select from '../../components/popups/Select';
 
 const PROC_SOURCES = ["Auction", "Direct Owner", "Trade-in", "Consignment", "Repossession", "Import", "Other"];
 const ENCUMBRANCE_OPTS = [
@@ -89,10 +91,10 @@ export default function CostProcurementForm({ listing, dealerId, onClose }) {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
         <div><label style={lbl}>Purchase price (RM)</label><input type="number" value={form.purchase_price} onChange={set("purchase_price")} placeholder="0" style={inp} /></div>
         <div><label style={lbl}>Recon cost (RM)</label><input type="number" value={form.recon_cost} onChange={set("recon_cost")} placeholder="0" style={inp} /></div>
-        <div><label style={lbl}>Purchase date</label><input type="date" value={form.purchase_date} onChange={set("purchase_date")} style={inp} /></div>
-        <div><label style={lbl}>Source</label><select value={form.purchase_source} onChange={set("purchase_source")} style={inp}>{PROC_SOURCES.map((s) => <option key={s} value={s}>{s}</option>)}</select></div>
-        <div><label style={lbl}>Encumbrance</label><select value={form.encumbrance_status} onChange={set("encumbrance_status")} style={inp}>{ENCUMBRANCE_OPTS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>
-        <div><label style={lbl}>Puspakom B5 date</label><input type="date" value={form.puspakom_b5_date} onChange={set("puspakom_b5_date")} style={inp} /></div>
+        <div><label style={lbl}>Purchase date</label><DateField type="date" value={form.purchase_date} onChange={set("purchase_date")} style={inp} /></div>
+        <div><label style={lbl}>Source</label><Select value={form.purchase_source} onChange={set("purchase_source")} style={inp}>{PROC_SOURCES.map((s) => <option key={s} value={s}>{s}</option>)}</Select></div>
+        <div><label style={lbl}>Encumbrance</label><Select value={form.encumbrance_status} onChange={set("encumbrance_status")} style={inp}>{ENCUMBRANCE_OPTS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</Select></div>
+        <div><label style={lbl}>Puspakom B5 date</label><DateField type="date" value={form.puspakom_b5_date} onChange={set("puspakom_b5_date")} style={inp} /></div>
       </div>
       <div><label style={lbl}>Notes</label><textarea value={form.notes} onChange={set("notes")} placeholder="Condition notes, seller info…" style={{ ...inp, minHeight: 64, resize: "vertical" }} /></div>
       {costBasis > 0 && (

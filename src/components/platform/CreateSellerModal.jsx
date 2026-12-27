@@ -9,6 +9,7 @@ import { useModalHistory } from '../../hooks/useModalHistory';
 import PhoneInput from '../ui/PhoneInput';
 import { toPlus60, isValidMyPhone } from '../../lib/phone';
 import { SET_UP_BY_ME_TAG } from './AccountNotes';
+import Select from '../popups/Select';
 
 // "I'll set your page up for you" (outreach playbook, 2026-10-12). The owner
 // collects a seller's name, email and cars over chat, makes the account here,
@@ -256,15 +257,15 @@ export default function CreateSellerModal({ onClose, onCreated }) {
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               <div style={{ minWidth: 0 }}><label style={label}>State where they sell</label>
-                <select value={form.state} onChange={(e) => { set("state", e.target.value); set("city", ""); }} style={input}>
+                <Select value={form.state} onChange={(e) => { set("state", e.target.value); set("city", ""); }} style={input}>
                   <option value="">Choose</option>
                   {MY_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
-                </select></div>
+                </Select></div>
               <div style={{ minWidth: 0 }}><label style={label}>Area where they sell</label>
-                <select value={form.city} onChange={(e) => set("city", e.target.value)} style={input} disabled={!form.state}>
+                <Select value={form.city} onChange={(e) => set("city", e.target.value)} style={input} disabled={!form.state}>
                   <option value="">Choose</option>
                   {cityOptionsFor(form.state, form.city).map((c) => <option key={c} value={c}>{c}</option>)}
-                </select></div>
+                </Select></div>
             </div>
             <div><label style={label}>Shop address (optional, public: never a home)</label>
               <input value={form.location} onChange={(e) => set("location", e.target.value)} placeholder="e.g. 12, Jalan Ampang, 50450 Kuala Lumpur" style={input} autoComplete="off" maxLength={200} /></div>

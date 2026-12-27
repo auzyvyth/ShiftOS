@@ -11,6 +11,7 @@ import {
 } from '../../utils/profileFieldsAsk';
 import { logNewsStep, patchStarterTasks } from './newsSeen';
 import { markPopupShown, popupShownThisVisit } from './visitPopups';
+import Select from '../popups/Select';
 
 // PROFILE-ASK (owner, 2026-12-20): after 2 minutes on the Dashboard, ask for the profile fields that
 // put a seller on the hub pages and in Google, ONE field per screen. Rules + words:
@@ -194,10 +195,10 @@ export default function ProfileFieldsAsk({ userId, isPremium, activeTab, blocked
             <p style={{ margin: '0 0 14px', fontSize: 14, lineHeight: 1.55, color: MUTED }}>{fc.why}</p>
 
             {key === 'state' ? (
-              <select autoFocus value={value} onChange={(e) => { setValue(e.target.value); setErr(''); }} style={{ ...input, appearance: 'none' }}>
+              <Select autoFocus value={value} onChange={(e) => { setValue(e.target.value); setErr(''); }} style={{ ...input, appearance: 'none' }}>
                 <option value="">{c.pickState}</option>
                 {MY_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
-              </select>
+              </Select>
             ) : key === 'bio' ? (
               <textarea autoFocus value={value} onChange={(e) => { setValue(e.target.value); setErr(''); }} rows={5} maxLength={LIMITS.bio}
                 placeholder={fc.placeholder} style={{ ...input, resize: 'vertical', lineHeight: 1.5 }} />

@@ -298,6 +298,9 @@ import LeadFindMePin from "../components/chat/LeadFindMePin";
 import NetworkLogo from "../components/chat/social/NetworkLogo";
 import { quietForOpenChat } from "../components/chat/openChat";
 import { useHasSocialChat } from "../components/chat/social/useSocialChats";
+import DateField from '../components/popups/DateField';
+import Select from '../components/popups/Select';
+import { showCopyText } from '../components/popups/dialog';
 
 // Cache namespace for this panel (keys look like `sp_leads_<uid>`).
 const PANEL_CACHE_KEY = "sp";
@@ -3202,7 +3205,7 @@ export default function SalesmanPremium() {
  try {
  await navigator.clipboard.writeText(url);
  toast.success(t("salesmanPremium.lst.linkCopied"));
- } catch { window.prompt(t("salesmanPremium.lst.copyLinkTitle"), url); }
+ } catch { showCopyText(t("salesmanPremium.lst.copyLinkTitle"), url); }
  };
 
  const handleListingCopy = (car, type) => {
@@ -4740,7 +4743,7 @@ export default function SalesmanPremium() {
  })}
  </div>
 
- <input
+ <DateField
  type="date"
  value={followUpDate}
  onChange={(e) => setFollowUpDate(e.target.value)}
@@ -5210,7 +5213,7 @@ export default function SalesmanPremium() {
  <p style={{ fontSize: 12, color: PD.textMuted, margin: "0 0 8px", lineHeight: 1.5 }}>{t("salesmanPremium.drawer.noCatalogue")}</p>
  ) : (
  <>
- <select
+ <Select
  value={addonForm.product_id}
  onChange={(e) => { const sel = addonCatalogue.find((pr) => pr.id === e.target.value); setAddonForm((f) => ({ ...f, product_id: e.target.value, sold_price: sel? String(sel.selling_price) : f.sold_price })); }}
  style={{ width: "100%", background: PD.raised, border: "none", borderRadius: 12, padding: "8px 10px", color: PD.text, fontSize: 12, fontFamily: "inherit", marginBottom: 6, boxSizing: "border-box" }}
@@ -5219,7 +5222,7 @@ export default function SalesmanPremium() {
  {addonCatalogue.map((pr) => (
  <option key={pr.id} value={pr.id}>{pr.name} — RM {Number(pr.selling_price || 0).toLocaleString("en-MY")}</option>
  ))}
- </select>
+ </Select>
  <input
  type="number"
  min="0"
@@ -5746,7 +5749,7 @@ export default function SalesmanPremium() {
  <X size={14} />
  </button>
  </div>
- <input type="datetime-local" value={rescheduleDate} onChange={(e) => setRescheduleDate(e.target.value)}
+ <DateField type="datetime-local" value={rescheduleDate} onChange={(e) => setRescheduleDate(e.target.value)}
  style={{ ...bkInput, background: PD.hover }}
  />
  <div style={{ display: "flex", gap: 6 }}>
@@ -5799,7 +5802,7 @@ export default function SalesmanPremium() {
  );
  })}
  </div>
- <input type="datetime-local"
+ <DateField type="datetime-local"
  value={selectedRemindAt? selectedRemindAt.toISOString().slice(0, 16) : ""}
  onChange={(e) => e.target.value && setSelectedRemindAt(new Date(e.target.value))}
  style={{ ...bkInput, background: PD.hover }}
@@ -6506,12 +6509,12 @@ export default function SalesmanPremium() {
  </div>
  <div style={{ flex: "1 1 150px", minWidth: 0 }}>
  <label style={lbl}>{t("salesmanPremium.settings.state")}</label>
- <select value={settingsForm.state} onChange={(e) => setSettingsForm((p) => ({ ...p, state: e.target.value }))} style={{ ...inputStyle, appearance: "none" }}>
+ <Select value={settingsForm.state} onChange={(e) => setSettingsForm((p) => ({ ...p, state: e.target.value }))} style={{ ...inputStyle, appearance: "none" }}>
  <option value="">{t("salesmanPremium.settings.selectState")}</option>
  {["Johor","Kedah","Kelantan","Kuala Lumpur","Labuan","Melaka","Negeri Sembilan","Pahang","Penang","Perak","Perlis","Putrajaya","Sabah","Sarawak","Selangor","Terengganu"].map(s => (
  <option key={s} value={s}>{s}</option>
  ))}
- </select>
+ </Select>
  </div>
  </div>
  <div>
@@ -6555,12 +6558,12 @@ export default function SalesmanPremium() {
  <div style={{ ...card, display: "flex", flexDirection: "column", gap: 16 }}>
  <div>
  <label style={lbl}>{t("salesmanPremium.settings.depositPolicy")}</label>
- <select value={settingsForm.deposit_policy} onChange={(e) => setSettingsForm((p) => ({ ...p, deposit_policy: e.target.value }))} style={{ ...inputStyle, appearance: "none" }}>
+ <Select value={settingsForm.deposit_policy} onChange={(e) => setSettingsForm((p) => ({ ...p, deposit_policy: e.target.value }))} style={{ ...inputStyle, appearance: "none" }}>
  <option value="">{t("salesmanPremium.settings.depNone")}</option>
  <option value="refundable">{t("salesmanPremium.settings.depRefundable")}</option>
  <option value="refundable_on_loan_rejection">{t("salesmanPremium.settings.depLoan")}</option>
  <option value="non_refundable">{t("salesmanPremium.settings.depNon")}</option>
- </select>
+ </Select>
  <p style={hint}>{t("salesmanPremium.settings.depHint")}</p>
  </div>
  <div>
@@ -8369,7 +8372,7 @@ export default function SalesmanPremium() {
  el.style.transition = "box-shadow .3s";
  el.style.boxShadow = "0 0 0 2px #f87171";
  el.style.borderRadius = "12px";
- el.querySelector("input, textarea, select")?.focus({ preventScroll: true });
+ el.querySelector("input:not([data-proxy]), textarea, [data-select], [data-datefield]")?.focus({ preventScroll: true });
  setTimeout(() => { el.style.boxShadow = ""; }, 2800);
  }, 100);
  }}
@@ -8821,7 +8824,7 @@ export default function SalesmanPremium() {
  {t("salesmanPremium.sellerBooking.body", { name: sellerBookingLead.buyer_name || t("salesmanPremium.common.thisBuyer") })}
  </p>
  <label style={{ display: "block", fontSize: 10, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--sp-muted,#6b7280)", marginBottom: 7 }}>{t("salesmanPremium.sellerBooking.dateTime")}</label>
- <input
+ <DateField
  type="datetime-local"
  value={sellerBookingDate}
  onChange={(e) => setSellerBookingDate(e.target.value)}

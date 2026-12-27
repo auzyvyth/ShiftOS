@@ -10,6 +10,7 @@ import { StatusPills, INV_CARD, INV_INPUT, INV_GHOST_BTN, INV_MICRO } from "../i
 import { supabase } from "../../supabaseClient";
 import { usePersistentState } from "../../hooks/usePersistentState";
 import { useTranslation } from 'react-i18next';
+import DateField from '../popups/DateField';
 
 // IC numbers never go to disk; the edit form reads the live row.
 const redactCustomers = (rows) => (rows || []).map(({ ic_number, ...rest }) => rest);
@@ -250,7 +251,7 @@ export default function CustomersTab({ dealerId, salesmanId = null, handover = n
               ].map(({ label, key, type }) => (
                 <label key={key} style={{ display: "block" }}>
                   <span style={{ ...INV_MICRO, display: "block", marginBottom: 5 }}>{label}</span>
-                  <input type={type} value={editing[key] || ""} onChange={e => setEditing(p => ({ ...p, [key]: e.target.value }))} style={INV_INPUT} />
+                  <DateField type={type} value={editing[key] || ""} onChange={e => setEditing(p => ({ ...p, [key]: e.target.value }))} style={INV_INPUT} />
                 </label>
               ))}
               <label style={{ display: "block" }}>

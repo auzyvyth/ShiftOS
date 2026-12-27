@@ -110,6 +110,7 @@ import { carSeoCopy } from "../config/carSeoCopy";
 import { DEPOSIT_POLICY_COPY, replyTimeLabel } from "../utils/agentTrust";
 import PhoneInput from "../components/ui/PhoneInput";
 import { toLocalDigits, isValidMyPhone, MY_PHONE_ERROR } from "../lib/phone";
+import Select from '../components/popups/Select';
 
 /* ─── helpers ─── */
 const fmt = (n) => Number(n).toLocaleString("en-MY");
@@ -4297,7 +4298,7 @@ export default function CarDetailPage() {
                     />
                     <FieldError id="cdp-bk-slot-err" msg={bookErrors.slot} th={th} />
                   </div>
-                  <select id="cdp-bk-timeline" aria-label={t('cdp.whenAreYouLookingTo')} required
+                  <Select id="cdp-bk-timeline" aria-label={t('cdp.whenAreYouLookingTo')} required
                     aria-invalid={!!bookErrors.timeline}
                     aria-describedby={bookErrors.timeline ? 'cdp-bk-timeline-err' : undefined}
                     value={form.timeline}
@@ -4308,9 +4309,9 @@ export default function CarDetailPage() {
                     {BUYING_INTENT.map(o => (
                       <option key={o.v} value={o.v} style={{ background: th.card }}>{o.l}</option>
                     ))}
-                  </select>
+                  </Select>
                   <FieldError id="cdp-bk-timeline-err" msg={bookErrors.timeline} th={th} />
-                  <select aria-label={t('cdp.yourState')} value={form.state}
+                  <Select aria-label={t('cdp.yourState')} value={form.state}
                     onChange={e => setForm(f => ({...f, state: e.target.value}))}
                     onFocus={() => setFocused('bk_state')} onBlur={() => setFocused(null)}
                     style={{ ...inputStyle(focusedField === 'bk_state', th), cursor:'pointer', width:'100%' }}>
@@ -4318,7 +4319,7 @@ export default function CarDetailPage() {
                     {['Johor','Kedah','Kelantan','Kuala Lumpur','Labuan','Melaka','Negeri Sembilan','Pahang','Penang','Perak','Perlis','Putrajaya','Sabah','Sarawak','Selangor','Terengganu'].map(s => (
                       <option key={s} value={s} style={{ background: th.card }}>{s}</option>
                     ))}
-                  </select>
+                  </Select>
                   <textarea placeholder={i18n.t('cdp.notesOptional')} aria-label={i18n.t('cdp.notesOptional')} rows={2} value={form.notes}
                     onChange={e => setForm(f => ({...f, notes: e.target.value}))}
                     onFocus={() => setFocused('bk_notes')} onBlur={() => setFocused(null)}

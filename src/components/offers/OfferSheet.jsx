@@ -36,6 +36,7 @@ import { useNewCarInfos } from '../newcar/NewCarListingInfo';
 import { bigRebates } from '../../utils/rebateCheck';
 import RebateConfirm from './RebateConfirm';
 import { premiumDark as P } from '../../theme/tokens';
+import DateField from '../popups/DateField';
 
 const rm = (n) => `RM ${Math.round(n).toLocaleString('en-MY')}`;
 const EMPTY_FORM = { rebate: '', gifts: [], text: '', until: '', same: true, vr: {}, units: '', tag: '' };
@@ -257,7 +258,7 @@ export default function OfferSheet({ car, userId, onClose, start = null, onSaved
             </div>
             <div>
               <p style={lab}>{t('offers.untilLabel')}</p>
-              <input type="date" aria-label={t('offers.untilLabel')} min={today} max={addDays(today, PROMO_DAYS_MAX)} value={form.until} onChange={(e) => set({ until: e.target.value })} style={{ ...field, colorScheme: 'dark' }} />
+              <DateField type="date" aria-label={t('offers.untilLabel')} min={today} max={addDays(today, PROMO_DAYS_MAX)} value={form.until} onChange={(e) => set({ until: e.target.value })} style={{ ...field, colorScheme: 'dark' }} />
             </div>
             {DB_OFFER_TAGS && (
               <div>

@@ -47,6 +47,7 @@ import { reconCopy } from '../config/reconPageCopy';
 import FitName from '../components/ui/FitName';
 import SectionBoundary from '../components/SectionBoundary';
 import { DB_RUNNING_PLATES, isStale } from '../utils/runningPlates';
+import { showCopyText } from '../components/popups/dialog';
 
 // Seller-only, so buyers never download it.
 const LivePresenter = lazy(() => import('../components/live/LivePresenter'));
@@ -369,7 +370,7 @@ export default function SalesmanProfilePage() {
       await navigator.clipboard.writeText(url);
       setShareCopied(true);
       setTimeout(() => setShareCopied(false), 2000);
-    } catch { window.prompt(t('ap.copyLink'), url); }
+    } catch { showCopyText(t('ap.copyLink'), url); }
   };
   // A repeat visit paints from the device copy at once and refreshes behind it.
   const [seed] = useState(() => readAgentCache(slug));
@@ -1663,7 +1664,7 @@ export default function SalesmanProfilePage() {
         .ap-share { position: absolute; top: 12px; left: 56px; z-index: 2; height: 36px; padding: 0 12px; border-radius: 18px; border: none; background: rgba(255,255,255,.94); color: #0f1115; display: flex; align-items: center; gap: 6px; font: 600 13px/1 var(--xd-font-body); cursor: pointer; box-shadow: 0 1px 3px rgba(15,23,42,.16); }
         /* Back + Share stay 36px to the eye but take a 44px tap (smallest phones). */
         .ap-back::after, .ap-share::after { content: ''; position: absolute; inset: -4px; }
-        .ap input:focus-visible, .ap textarea:focus-visible, .ap select:focus-visible { outline: 2px solid #111827 !important; outline-offset: 2px !important; }
+        .ap input:focus-visible, .ap textarea:focus-visible, .ap [data-select]:focus-visible { outline: 2px solid #111827 !important; outline-offset: 2px !important; }
         .ap-lang { position: absolute; top: 12px; right: 12px; z-index: 3; display: inline-flex; align-items: center; background: rgba(255,255,255,.94); border-radius: 18px; padding: 3px; box-shadow: 0 1px 3px rgba(15,23,42,.16); }
         .ap-lang .mh-lang-btn { min-width: 34px; min-height: 30px; padding: 0 8px; border: none; border-radius: 15px; background: transparent; color: #5b6472; font: 700 12px/1 var(--xd-font-body); letter-spacing: .04em; cursor: pointer; }
         .ap-lang .mh-lang-btn.on { background: #0f1115; color: #fff; }

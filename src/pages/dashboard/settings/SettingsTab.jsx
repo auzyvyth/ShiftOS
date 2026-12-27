@@ -22,6 +22,8 @@ import { getEmbedUrl } from "../../../utils/videoEmbed";
 import { premiumLight, premiumLight as PL } from "../../../theme/tokens";
 import { AutoPostSettings } from "../../../components/autopost/AutoPost";
 import { Trash2, X, DollarSign, Building2, Clock, Copy, Check, Send, CreditCard, ChevronRight, AlertCircle, CheckCircle2, MessageCircle, Phone, Settings, Save, Lock, Globe, Megaphone, Instagram, Facebook, Shield, KeyRound, AlertTriangle, ChevronLeft, Calculator, Package, FileText, Upload, User, ClipboardCheck, ShieldCheck, Share2 } from "lucide-react";
+import Select from '../../../components/popups/Select';
+import { askConfirm } from '../../../components/popups/dialog';
 const ServicesPage = React.lazy(() => import("../../ServicesPage"));
 
 const MAX_DEALERSHIP_CHANGES = 2;
@@ -856,7 +858,7 @@ export default function SettingsTab({ profile, onProfileUpdate, jumpTo, onOpenSe
   // ── SEC-4: log out everywhere ──
   const [logoutBusy, setLogoutBusy] = useState(false);
   const logoutAllDevices = async () => {
-    if (!window.confirm("Sign out of DrevoOS on all devices? You'll need to log in again.")) return;
+    if (!await askConfirm("Sign out of DrevoOS on all devices? You'll need to log in again.", { confirmLabel: "Sign out" })) return;
     setLogoutBusy(true);
     const { error } = await supabase.auth.signOut({ scope: "global" });
     if (error) { toast.error(error.message); setLogoutBusy(false); return; }
@@ -892,7 +894,7 @@ export default function SettingsTab({ profile, onProfileUpdate, jumpTo, onOpenSe
   };
 
   const removeMfaFactor = async (factorId) => {
-    if (!window.confirm("Disable two-factor authentication for this account?")) return;
+    if (!await askConfirm("Disable two-factor authentication for this account?", { confirmLabel: "Turn off", danger: true })) return;
     setMfaBusy(true);
     const { error } = await supabase.auth.mfa.unenroll({ factorId });
     setMfaBusy(false);
@@ -1298,12 +1300,12 @@ export default function SettingsTab({ profile, onProfileUpdate, jumpTo, onOpenSe
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <SettingsField label="State" hint="Pre-fills new listing location">
-            <select value={dealerState} onChange={e => { setDealerState(e.target.value); setDealerCity(''); }} className={iCls}>
+            <Select value={dealerState} onChange={e => { setDealerState(e.target.value); setDealerCity(''); }} className={iCls}>
               <option value="">— select state —</option>
               {["Kuala Lumpur","Selangor","Penang","Johor","Perak","Melaka","Negeri Sembilan","Kedah","Kelantan","Terengganu","Pahang","Sabah","Sarawak"].map(s => (
                 <option key={s} value={s}>{s}</option>
               ))}
-            </select>
+            </Select>
           </SettingsField>
           <SettingsField label="City / Area" hint="Pre-fills new listing location">
             <input
@@ -1777,11 +1779,11 @@ export default function SettingsTab({ profile, onProfileUpdate, jumpTo, onOpenSe
       >
         <div className="grid grid-cols-2 gap-3">
           <SettingsField label="Type">
-            <select value={commType} onChange={(e) => setCommType(e.target.value)} className={iCls} style={{ appearance: "none" }}>
+            <Select value={commType} onChange={(e) => setCommType(e.target.value)} className={iCls} style={{ appearance: "none" }}>
               <option value="percent_gross">% of gross margin</option>
               <option value="percent_sale">% of sale price</option>
               <option value="flat">Flat amount (RM)</option>
-            </select>
+            </Select>
           </SettingsField>
           <SettingsField label={commType === "flat" ? "Amount (RM)" : "Percentage (%)"}>
             <input

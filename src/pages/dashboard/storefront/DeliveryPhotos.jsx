@@ -22,6 +22,8 @@ import {
   CAPTION_MAX, CAR_NAME_MAX, DELIVERY_CAP, SITE_SHOWS, cleanCaption, cleanCarName, textProblem,
   monthValue, monthLabel, deliveryFolder, deliveryPathOf,
 } from "../../../utils/deliveryCaption";
+import DateField from '../../../components/popups/DateField';
+import SuggestInput from '../../../components/popups/SuggestInput';
 
 const card = { background: PL.card, borderRadius: PL.radius.card, boxShadow: PL.shadow, padding: 20, minWidth: 0 };
 const label = { display: "block", fontSize: 12, fontWeight: 600, color: PL.textMuted, margin: "0 0 6px" };
@@ -205,14 +207,13 @@ export default function DeliveryPhotos({ dealerId }) {
           <div style={{ display: "grid", gap: 12, marginTop: 16 }}>
             <div>
               <label style={label} htmlFor="sfd-car">Car</label>
-              <input id="sfd-car" style={input} list="sfd-sold" value={carName} maxLength={CAR_NAME_MAX}
+              <SuggestInput id="sfd-car" style={input} options={[...suggestions.keys()]} value={carName} maxLength={CAR_NAME_MAX}
                 placeholder="e.g. 2020 Honda City 1.5 V" onChange={(e) => changeCar(e.target.value)} />
-              <datalist id="sfd-sold">{[...suggestions.keys()].map((n) => <option key={n} value={n} />)}</datalist>
               {carProblem && <p style={{ margin: "6px 0 0", fontSize: 12, color: PL.accentText }}>{carProblem}</p>}
             </div>
             <div>
               <label style={label} htmlFor="sfd-month">Month handed over</label>
-              <input id="sfd-month" type="month" style={input} value={month} max={thisMonth()} onChange={(e) => setMonth(e.target.value)} />
+              <DateField id="sfd-month" type="month" style={input} value={month} max={thisMonth()} onChange={(e) => setMonth(e.target.value)} />
               {!monthOk && <p style={{ margin: "6px 0 0", fontSize: 12, color: PL.accentText }}>Pick this month or an earlier one.</p>}
             </div>
             <div>

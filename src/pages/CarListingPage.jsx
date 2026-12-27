@@ -43,6 +43,7 @@ import { themeOf, themeCss } from '../utils/storefrontTheme';
 import { accentTheme, hexToRgb } from '../utils/liveAccent';
 import { chosenPageColor, PAGE_COLOR_DEFAULT } from '../utils/pageAccent';
 import { sv } from '../components/storefront/sections/shared';
+import Select from '../components/popups/Select';
 
 // Dealer-storefront chrome only (/cars on <sub>.drevo.my). Lazy so the
 // marketplace /showroom does not download them, nor the framer-motion they
@@ -653,14 +654,14 @@ export default function CarListingPage() {
               <div style={{ position:'relative', flexShrink:1, minWidth:0, display:'inline-flex', alignItems:'center', gap:'6px', height:'40px', padding:'0 6px', cursor:'pointer' }}>
                 <ArrowDownWideNarrow size={16} style={{ color:T.textMuted, flexShrink:0 }}/>
                 <span style={{ fontSize:'13.5px', fontWeight:'700', color:T.text, whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis', minWidth:0 }}>{t(`lst.sortShort.${(SORT_OPTIONS.find(o=>o.value===sort)||SORT_OPTIONS[0]).value}`)}</span>
-                <select
+                <Select
                   value={sort}
                   onChange={e=>setParam('sort',e.target.value)}
                   aria-label={t('lst.sort')}
                   style={{ position:'absolute', inset:0, width:'100%', height:'100%', opacity:0, cursor:'pointer', border:'none', appearance:'none', fontFamily:"'Outfit',sans-serif" }}
                 >
                   {SORT_OPTIONS.map(o=><option key={o.value} value={o.value}>{t(`lst.sortBy.${o.value}`)}</option>)}
-                </select>
+                </Select>
               </div>
               <div role="group" aria-label={t('lst.showBy')} className="cl-seg" style={{ display:'inline-flex', flexShrink:0, padding:'3px', borderRadius:'999px', background:T.field }}>
                 {[['monthly',t('lst.monthly')],['price',t('lst.price')]].map(([v,label])=>(

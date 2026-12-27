@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { supabase } from '../supabaseClient';
 import { loadCarCosts, addCarCost, updateCarCost, deleteCarCost } from '../lib/carCosts';
+import { askConfirm } from '../components/popups/dialog';
 
 const sameRow = (a, b) => a.source === b.source && a.id === b.id;
 const fmt = (n) => 'RM ' + Math.round(Number(n) || 0).toLocaleString('en-MY');
@@ -47,7 +48,7 @@ export function useCarCosts(dealerId, unitId, { onChanged } = {}) {
     catch { toast.error('Could not change it'); }
   };
   const remove = async (old) => {
-    if (!window.confirm(`Delete "${old.label}" (${fmt(old.amount)})?`)) return;
+    if (!await askConfirm(`Delete "${old.label}" (${fmt(old.amount)})?`, { confirmLabel: "Delete", danger: true })) return;
     try { await deleteCarCost(old); changed(rows.filter((x) => !sameRow(x, old))); toast.success('Cost deleted'); }
     catch { toast.error('Could not delete it'); }
   };

@@ -91,6 +91,8 @@ import DragSlider from "./studio/DragSlider";
 import GradientEditor, { gradientCss, DEFAULT_GRADIENT, DARK_SCRIM_GRADIENT } from "./studio/GradientEditor";
 import { loadCustomFonts, saveCustomFont, deleteCustomFont } from "./studio/customFonts";
 import { useTranslation } from 'react-i18next';
+import ColorField from './popups/ColorField';
+import { askConfirm } from './popups/dialog';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 // A press moves the object only after the finger travels this far.
@@ -1839,7 +1841,7 @@ function SColorPick({ label, value, onChange, presets }) {
           style={{ position: "relative", width: 34, height: 34, borderRadius: 999, border: `1px dashed ${C.muted}`, display: "flex", alignItems: "center", justifyContent: "center", color: C.sec, cursor: "pointer" }}
         >
           <Plus size={14} />
-          <input
+          <ColorField
             type="color"
             value={/^#[0-9a-f]{6}$/i.test(value || "") ? value : "#ffffff"}
             onChange={(e) => onChange(e.target.value)}
@@ -2091,10 +2093,10 @@ export default function TikTokStudioV3({ listing, onClose, backdrops = false }) 
   useModalHistory(true, onClose, { isDirty: studioIsDirty });
   // The X buttons, the backdrop and Esc used to call onClose directly, so only the
   // Back gesture asked before throwing the design away. Every close asks now.
-  const requestClose = () => {
-    if (studioIsDirty() && !window.confirm(i18n.t("common.closeUnsaved", {
+  const requestClose = async () => {
+    if (studioIsDirty() && !await askConfirm(i18n.t("common.closeUnsaved", {
       defaultValue: "Close this? What you have done here will be lost.",
-    }))) return;
+    }), { danger: true })) return;
     onClose();
   };
 

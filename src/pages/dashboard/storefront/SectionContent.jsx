@@ -13,6 +13,7 @@ import { premiumLight as PL } from "../../../theme/tokens";
 import {
   INCLUDED_ITEMS, WARRANTY_MONTHS, FAQ_MAX, FAQ_Q_MAX, FAQ_A_MAX, FAQ_STARTERS, cleanIncluded, cleanFaq,
 } from "../../../utils/storefrontContent";
+import Select from '../../../components/popups/Select';
 
 const card = { background: PL.card, borderRadius: PL.radius.card, boxShadow: PL.shadow, padding: 20, minWidth: 0 };
 const h3 = { margin: "0 0 4px", fontSize: 17, fontWeight: 700, color: PL.text };
@@ -118,10 +119,10 @@ export default function SectionContent({ dealerId, canEdit }) {
         {items.includes("warranty") && (
           <label style={{ display: "block", marginTop: 14, maxWidth: 260 }}>
             <span style={{ display: "block", fontSize: 12, fontWeight: 600, color: PL.textMuted, margin: "0 0 6px" }}>Warranty length</span>
-            <select value={months} disabled={ro} onChange={(e) => setMonths(e.target.value)} style={input}>
+            <Select value={months} disabled={ro} onChange={(e) => setMonths(e.target.value)} style={input}>
               <option value="">Don't show a length</option>
               {WARRANTY_MONTHS.map((m) => <option key={m} value={m}>{m} months</option>)}
-            </select>
+            </Select>
           </label>
         )}
       </section>

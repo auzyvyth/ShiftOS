@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { supabase } from "../supabaseClient";
 import { Clock, Check } from "lucide-react";
 import { premiumDark as PD } from "../theme/tokens";
+import Select from './popups/Select';
 
 // Seller sets their viewing schedule ONCE. Feeds the buyer tap-calendar
 // (get_booking_slots RPC). Owner = the logged-in profile (a linked/solo
@@ -135,13 +136,13 @@ export default function AvailabilityEditor({ ownerId, dealerId, dark = false, th
       <div>
         <p style={label}>{t("availability.openHours")}</p>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <select value={startHour} onChange={(e) => setStartHour(Number(e.target.value))} style={select}>
+          <Select value={startHour} onChange={(e) => setStartHour(Number(e.target.value))} style={select}>
             {startOpts.map((h) => <option key={h} value={h}>{fmtHour(h)}</option>)}
-          </select>
+          </Select>
           <span style={{ fontSize: 13, color: c.muted }}>{t("availability.to")}</span>
-          <select value={endHour} onChange={(e) => setEndHour(Number(e.target.value))} style={select}>
+          <Select value={endHour} onChange={(e) => setEndHour(Number(e.target.value))} style={select}>
             {endOpts.map((h) => <option key={h} value={h}>{fmtHour(h)}</option>)}
-          </select>
+          </Select>
         </div>
       </div>
 

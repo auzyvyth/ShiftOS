@@ -22,6 +22,7 @@ import React, { useEffect, useState } from "react";
 import { platformClient as supabase } from "../../../lib/platformClient";
 import { Btn, DOWN, INK, MUTED, Panel, RED, ROW, SUB, UP, timeAgo } from "./parts";
 import { pageLabel } from "./labels";
+import { showCopyText } from '../../popups/dialog';
 
 const firstName = (n) => (n || "").trim().split(/\s+/)[0] || "";
 const msDate = (iso) => new Date(iso).toLocaleDateString("ms-MY", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kuala_Lumpur" });
@@ -66,7 +67,7 @@ function PremiumRow({ r, last }) {
   const text = reminderText(r);
   const num = waNumber(r.phone);
   const copy = async () => {
-    try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { window.prompt("Copy the reminder", text); }
+    try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { showCopyText("Copy the reminder", text); }
   };
   return (
     <Row last={last}>

@@ -14,6 +14,7 @@ import {
   buildResult, toDraft, cleanPlate, plateOk, plateLooksUsual, vinOk, shotUrls,
 } from "../../utils/shotPlan";
 import { TYRE_POSITIONS, TYRE_BRANDS, normalizeSize, sizeProblem, parseDot, ageLabel } from "../../utils/tyres";
+import Select from '../popups/Select';
 
 // SHOOT-1: the guided photo flow. A full-screen walk round the car: each shot is Required (cannot be
 // skipped) or Optional (Skip). A shot that shows a fact (plate, VIN, odometer, tyre) asks for that fact
@@ -79,10 +80,10 @@ function Pick({ label, value, onPick, popular, all, moreLabel }) {
       <div className="flex flex-wrap gap-2">
         {shown.map((b) => <Chip key={b} on={value === b} onClick={() => onPick(b)}>{b}</Chip>)}
       </div>
-      <select value={shown.includes(value) ? "" : value} onChange={(e) => e.target.value && onPick(e.target.value)} className={field} aria-label={label}>
+      <Select value={shown.includes(value) ? "" : value} onChange={(e) => e.target.value && onPick(e.target.value)} className={field} aria-label={label}>
         <option value="">{moreLabel}</option>
         {all.filter((b) => !shown.includes(b)).map((b) => <option key={b} value={b}>{b}</option>)}
-      </select>
+      </Select>
     </div>
   );
 }

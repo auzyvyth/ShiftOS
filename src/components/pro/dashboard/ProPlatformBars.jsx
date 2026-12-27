@@ -7,6 +7,7 @@ import StatSkeleton from '../../ui/StatSkeleton';
 import InfoDot from './InfoDot';
 import { PLATFORM_KEYS, platformOf, platforms } from './proTraffic';
 import { W, chip, panel, title, figure } from './proTheme';
+import Select from '../../popups/Select';
 
 const SHORT = { facebook: 'FB', instagram: 'IG', tiktok: 'TikTok', google: 'Google', whatsapp: 'WA' };
 const BARS = 128;
@@ -40,9 +41,9 @@ export default function ProPlatformBars({ rows, fallback = [], ready = true, sty
         <div style={{ display: 'flex', gap: 6 }}>
           <button type="button" aria-pressed={sorted} onClick={() => setSorted((v) => !v)} style={chip}>{t('salesmanPremium.proDash.sort')} ↑↓</button>
           {full ? (
-            <select value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label={t('salesmanPremium.proDash.byPlatform')} style={{ ...chip, background: '#251b16' }}>
+            <Select value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label={t('salesmanPremium.proDash.byPlatform')} style={{ ...chip, background: '#251b16' }}>
               {[7, 30, 90].map((n) => <option key={n} value={n}>{t('salesmanPremium.proDash.days', { n })}</option>)}
-            </select>
+            </Select>
           ) : (
             <span style={{ alignSelf: 'center', fontSize: 12, color: W.muted }}>{t('salesmanPremium.proDash.allTime')}</span>
           )}

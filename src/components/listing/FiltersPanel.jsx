@@ -14,6 +14,7 @@ import {
   FUEL_TYPES, COLOURS, YEARS,
 } from '../../config/marketplaceConfig';
 import { sv } from '../storefront/sections/shared';
+import Select from '../popups/Select';
 
 // The showroom + dealer /cars filter panel. Session 2 of the filter brief (owner, 2026-12-14):
 //   "What you need"   body type (picture tiles, pick several), price (min + max), transmission;
@@ -423,11 +424,11 @@ export default function FiltersPanel({ isMarketplace, draft, setDraftParam, pric
     <label style={{ flex: 1, minWidth: 0, position: 'relative', background: 'var(--fp-row)', borderRadius: '12px', padding: '8px 12px' }}>
       <span style={{ display: 'block', fontSize: '11.5px', color: 'var(--fp-muted)' }}>{label}</span>
       <span style={{ display: 'block', fontSize: '15px', fontWeight: 600, color: 'var(--fp-text)' }}>{d[key] || t('lst.f.any')}</span>
-      <select aria-label={key === 'year_from' ? t('lst.f.yearFrom') : t('lst.f.yearTo')} value={d[key] || ''} onChange={(e) => setDraftParam(key, e.target.value)}
+      <Select aria-label={key === 'year_from' ? t('lst.f.yearFrom') : t('lst.f.yearTo')} value={d[key] || ''} onChange={(e) => setDraftParam(key, e.target.value)}
         style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer', fontSize: '16px' }}>
         <option value="">{t('lst.f.any')}</option>
         {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
-      </select>
+      </Select>
     </label>
   );
   const priceSum = minV && maxV ? t('lst.f.priceRange', { a: priceStepLabel(minV), b: priceStepLabel(maxV) })

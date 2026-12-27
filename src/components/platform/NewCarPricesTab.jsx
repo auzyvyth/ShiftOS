@@ -8,6 +8,8 @@ import { compressListingPhoto, photoExt } from "../../utils/compressImage";
 import { frameCutout } from "../../utils/cutoutFrame";
 import { cdnImg } from "../../utils/img";
 import { swatchFor } from "../../utils/modelColours";
+import DateField from '../popups/DateField';
+import Select from '../popups/Select';
 
 // NEWCAR-1: the one place official new-car prices are typed in.
 //
@@ -523,9 +525,9 @@ export default function NewCarPricesTab() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12 }}>
             <div>
               <span style={lbl}>Brand</span>
-              <select value={form.brand} onChange={set("brand")} style={inp} disabled={!!form.id}>
+              <Select value={form.brand} onChange={set("brand")} style={inp} disabled={!!form.id}>
                 {NEW_CAR_BRANDS.map((b) => <option key={b} value={b}>{b}</option>)}
-              </select>
+              </Select>
             </div>
             <div>
               <span style={lbl}>Model</span>
@@ -543,7 +545,7 @@ export default function NewCarPricesTab() {
             ))}
             <div>
               <span style={lbl}>Price from *</span>
-              <input type="date" value={form.effective_from} onChange={set("effective_from")} style={inp} />
+              <DateField type="date" value={form.effective_from} onChange={set("effective_from")} style={inp} />
             </div>
             <div style={{ gridColumn: "1 / -1" }}>
               <span style={lbl}>Source link</span>

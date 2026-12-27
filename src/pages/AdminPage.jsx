@@ -48,6 +48,7 @@ import { liveChannel } from "../lib/liveChannel";
 import PhoneInput from "../components/ui/PhoneInput";
 import { normalizePhone } from "../lib/phone";
 import ProfileLoadError from "../components/ProfileLoadError";
+import { showNotice } from '../components/popups/dialog';
 
 // The console's own session pauses live updates on a hidden tab too (IO-6).
 installRealtimeIdle(supabase);
@@ -805,10 +806,10 @@ export default function AdminPage() {
     // nothing else would ever delete them.
     if (alsoVerifySeller && !results[1]?.error) {
       const purge = await purgeKycFiles(supabase, listing.dealer_id);
-      if (!purge.ok) alert("Seller approved, but their ID photos may not all be deleted. Check the kyc-docs bucket.");
+      if (!purge.ok) showNotice("Seller approved, but their ID photos may not all be deleted. Check the kyc-docs bucket.");
     }
     const err = results.find(r => r.error)?.error;
-    if (err) { alert("Error: " + err.message); }
+    if (err) { showNotice("Error: " + err.message); }
     else {
       setPendingListings(p => p.filter(l => l.id !== listing.id));
       setReviewListingId(null);
@@ -825,14 +826,14 @@ export default function AdminPage() {
     if (!reason) return;
     setApprovalActioning(listing.id);
     const { error } = await supabase.rpc("reject_listing", { p_listing_id: listing.id, p_reason: reason });
-    if (error) { alert("Error: " + error.message); }
+    if (error) { showNotice("Error: " + error.message); }
     else { setPendingListings(p => p.filter(l => l.id !== listing.id)); setReviewListingId(null); }
     setApprovalActioning(null);
   }
 
   async function saveListingNote(listing, note) {
     const { error } = await supabase.rpc("set_listing_admin_note", { p_listing_id: listing.id, p_note: note });
-    if (error) { alert("Error: " + error.message); return false; }
+    if (error) { showNotice("Error: " + error.message); return false; }
     setPendingListings(p => p.map(l => l.id === listing.id ? { ...l, admin_notes: note.trim() || null } : l));
     return true;
   }
@@ -842,7 +843,7 @@ export default function AdminPage() {
   async function toggleListingDocsVerified(listing) {
     const next = !listing.docs_verified;
     const { error } = await supabase.rpc("set_listing_docs_verified", { p_listing_id: listing.id, p_verified: next });
-    if (error) { alert("Error: " + error.message); return; }
+    if (error) { showNotice("Error: " + error.message); return; }
     setPendingListings(p => p.map(l => l.id === listing.id ? { ...l, docs_verified: next } : l));
   }
 
