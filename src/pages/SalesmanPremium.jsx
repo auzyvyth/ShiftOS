@@ -85,6 +85,7 @@ import "./salesmanLite/keys.css";
 import "../theme/proSkin.css";
 import "../theme/drawerAnim.css";
 import ProSidebar from "../components/pro/ProSidebar";
+import { pageVisits30 } from "../utils/pageVisits";
 import SectionBoundary, { Deferred } from "../components/SectionBoundary";
 import { buildListingFacts } from "../utils/listingCopy";
 import { copyListingCaption } from "../utils/copyListingCaption";
@@ -1099,7 +1100,7 @@ export default function SalesmanPremium() {
  const [channelMap, setChannelMap] = useState({});
  // mini-page (drevo.my/s/slug) visits + card clicks, broken down by platform
  const [minipageStats, setMinipageStats, minipageCached] = usePersistentState(
- userId ? `sp_minipage:${userId}` : null, { visits: 0, cardClicks: 0, byChannel: [], daily: [] },
+ userId ? `sp_minipage:${userId}` : null, { visits30: 0, cardClicks: 0, byChannel: [], daily: [] },
  );
 
  // Finishing the setup list retires it for good (here, below minipageStats,
@@ -1920,7 +1921,6 @@ export default function SalesmanPremium() {
  const rows = mpRows || [];
  setMinipageStats((prev) => ({
  ...prev,
- visits: rows.reduce((s, r) => s + (Number(r.visits) || 0), 0),
  cardClicks: rows.reduce((s, r) => s + (Number(r.card_clicks) || 0), 0),
  byChannel: rows,
  }));
@@ -1940,7 +1940,11 @@ export default function SalesmanPremium() {
  daily: [r.d0, r.d1, r.d2, r.d3, r.d4, r.d5, r.d6].map((v) => Number(v) || 0),
  }));
  });
- Promise.allSettled([mpStatsReq, mpDailyReq]).then(trafficDone);
+ // Page visits over the last 30 days, the same window as the WhatsApp taps tile.
+ const mpVisitsReq = pageVisits30(supabase, profileData.slug).then((n) => {
+ if (n !== null) setMinipageStats((prev) => ({ ...prev, visits30: n }));
+ });
+ Promise.allSettled([mpStatsReq, mpDailyReq, mpVisitsReq]).then(trafficDone);
  } else {
  trafficDone();
  }
@@ -2136,9 +2140,9 @@ export default function SalesmanPremium() {
  // Every link the solo menu shows (TABS_DESKTOP), same conditions: the tour
  // skipped Dealer stock and Quote, so it covered 11 of 13 (first-login audit,
  // 2026-12-18). Linked salesmen's dealer tabs still have no step.
- const navTabs = ["dashboard", "listings", "chat", "leads",
+ const navTabs = ["dashboard", "listings", "analytics", "chat", "leads",
  ...(!isLinked && profile?.seller_type === "broker" ? ["brokers"] : []),
- "enquiries", "feedback", "sold", "analytics", "loans",
+ "enquiries", "feedback", "sold", "loans",
  ...(showQuote ? ["quote"] : []),
  ...(showOutreach ? ["outreach"] : []),
  "settings"];
@@ -3628,6 +3632,11 @@ export default function SalesmanPremium() {
  badge: myListings.length || null,
  },
  {
+ tab: "analytics",
+ label: t("salesmanPremium.tabs.analytics", { defaultValue: "Analytics" }),
+ icon: <TrendingUp style={{ width: 16, height: 16 }} />,
+ },
+ {
  tab: "chat",
  label: t("salesmanPremium.tabs.chat", { defaultValue: "Chat" }),
  // Chat and Inbox both rendered MessageSquare, so the two nav rows were
@@ -3676,11 +3685,6 @@ export default function SalesmanPremium() {
  label: t("salesmanPremium.tabs.sold", { defaultValue: "Sold" }),
  icon: <ClipboardList style={{ width: 16, height: 16 }} />,
  badge: handover.activeCount || null,
- },
- {
- tab: "analytics",
- label: t("salesmanPremium.tabs.analytics", { defaultValue: "Analytics" }),
- icon: <TrendingUp style={{ width: 16, height: 16 }} />,
  },
  {
  tab: "loans",

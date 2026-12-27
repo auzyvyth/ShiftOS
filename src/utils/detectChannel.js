@@ -104,6 +104,7 @@ export const CHANNEL_META = {
   ai:          { label: "AI answers",  color: "#10a37f" },
   copy:        { label: "Copied link", color: "#6b7280" },
   share:       { label: "Shared link", color: "#a78bfa" },
+  autopost:    { label: "Auto-post",   color: "#f59e0b" },
   sticker:     { label: "Window sticker", color: "#6b7280" },
   // LIVE-QR (owner 2026-12-22): the QR on the Live presenter, /s/<slug>?src=live (live/liveQr.js).
   live:        { label: "Live QR",     color: "#E8341B" },
@@ -124,6 +125,3 @@ export const channelMeta = (key) =>
 // Facebook / Instagram / TikTok are left out: most of those visits come from a
 // bio link or a post, not a share.
 export const SHARE_CHANNELS = ["share", "copy", "whatsapp", "telegram"];
-export const shareVisits = (byChannel) =>
-  (byChannel || []).filter((r) => SHARE_CHANNELS.includes(r.channel))
-    .reduce((s, r) => s + (Number(r.visits) || 0), 0);

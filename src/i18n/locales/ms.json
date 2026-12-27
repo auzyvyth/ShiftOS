@@ -1203,7 +1203,7 @@
     "proDash": {
       "more": "Penerangan",
       "visits": "Jumlah lawatan",
-      "visitsInfo": "Lawatan ke halaman dan kereta daripada semua sumber, sekali sehari bagi setiap pelawat. Jalur hijau menandakan bulan yang ada tekan WhatsApp atau panggilan.",
+      "visitsInfo": "Lawatan ke halaman anda, dan ke kereta yang dibuka melalui link anda, sekali sehari bagi setiap pelawat. Jalur hijau menandakan bulan yang ada tekan WhatsApp atau panggilan.",
       "visitsWord": "lawatan",
       "y1": "1 tahun",
       "m6": "6 bulan",
@@ -1215,7 +1215,7 @@
       "avgMonth": "Purata sebulan",
       "noVisits": "Belum ada lawatan. Kongsi halaman untuk bermula.",
       "popular": "Kereta popular",
-      "popularInfo": "Kereta yang paling banyak ditonton dalam 30 hari. Leret, skrol atau tekan kad untuk melihat yang seterusnya.",
+      "popularInfo": "Kereta yang paling banyak ditonton dalam 30 hari, dari mana-mana di Drevo. Leret, skrol atau tekan kad untuk melihat yang seterusnya.",
       "add": "+ Tambah",
       "addFirst": "Tambah kereta pertama",
       "views30": "Tontonan, 30 hari",
@@ -1229,14 +1229,16 @@
       "open": "Buka",
       "nothing": "Tiada yang menunggu minggu ini.",
       "byPlatform": "Ikut platform",
-      "platformInfo": "Lawatan mengikut sumber. Bar hijau ialah sumber yang paling tinggi.",
+      "platformInfo": "Lawatan mengikut sumber. Bar hijau ialah sumber yang paling tinggi. Kongsi ialah butang Kongsi anda, link yang disalin, Telegram dan auto-post. Direct ialah lawatan yang sumbernya tidak dapat dikesan.",
       "sort": "Susun",
       "allTime": "Sepanjang masa",
       "other": "Lain",
       "liveTitle1": "Buka Live,",
       "liveTitle2": "harga terus keluar",
       "liveSub": "Kalkulator untuk TikTok Live",
-      "liveBtn": "Buka Kalkulator"
+      "liveBtn": "Buka Kalkulator",
+      "shared": "Kongsi",
+      "direct": "Direct"
     },
     "tabs": {
       "dashboard": "Dashboard",
@@ -2133,7 +2135,6 @@
       "viewMarket": "Lihat marketplace Drevo",
       "loanCalculator": "Kalkulator (Live)",
       "share": "Kongsi",
-      "shareVisits": "lawatan dari link yang dikongsi",
       "brandLinks": "Link satu jenama",
       "brandLinksHint": "Hantar link Proton kepada pembeli Proton: mereka hanya nampak kereta Proton anda. Tekan untuk salin.",
       "brandLinkCopied": "Link {{brand}} disalin",
@@ -2190,7 +2191,6 @@
       "tapsShort": "Tekan WhatsApp",
       "visitsShort": "Lawatan halaman",
       "last30": "30 hari lepas",
-      "allTime": "sepanjang masa",
       "soldMonth": "Terjual bulan ini",
       "goalLine": "RM {{earned}} daripada RM {{target}} · {{n}} hari lagi",
       "nothingBooked": "Tiada tempahan",
@@ -2334,19 +2334,14 @@
       "nLeads_other": "{{count}} lead",
       "moneyWon": "{{amount}} dimenangi",
       "sourceNote": "Kadar closing kira deal yang dah selesai sahaja, jadi sumber yang masih ada lead terbuka tak dihukum.",
-      "listingViews": "Tontonan listing",
-      "last7": "7 hari lepas",
       "last30": "30 hari lepas",
       "waTaps": "Tap WhatsApp",
-      "tapThrough": "Kadar tap",
       "tapsPerView": "Tap setiap tontonan",
-      "low": "Rendah",
       "enquiries": "Pertanyaan",
       "allMessages": "Semua mesej",
       "noTrafficTitle": "Belum ada trafik untuk dilapor",
       "noTrafficBody": "Senaraikan stok anda dan page ni akan terisi sendiri: tontonan, kadar tap dan dari mana buyer datang.",
       "addListing": "Tambah listing",
-      "tapByCar": "Kadar tap ikut kereta",
       "nWaTaps_one": "{{count}} tap WhatsApp",
       "nWaTaps_other": "{{count}} tap WhatsApp",
       "trafficByPlatform": "Trafik ikut platform",
@@ -2415,7 +2410,8 @@
           "title": "Belum cukup deal ditutup untuk nampak corak",
           "body": "Page ni makin tepat bila makin banyak deal anda tutup. Setakat ni anda dah selesaikan {{settled}}. Tanda deal menang atau terlepas bila habis, dan nombor funnel, kelajuan balas dan sebab terlepas di bawah akan mula tunjuk apa yang perlu difokus."
         }
-      }
+      },
+      "viewsByCar": "Tontonan ikut kereta"
     },
     "intro": {
       "listings": {

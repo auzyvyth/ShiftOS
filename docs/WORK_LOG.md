@@ -10,6 +10,16 @@ the chat notes and not checked against code.
 
 ## 28 Dec 2026
 
+- Analytics trim for Drive and Apex (owner: "I dont want anything useless", then "Make the changes, and put the tab
+  button below listings"). (staging)
+  - Menu: Analytics now sits under My Listings, and the welcome tour follows that order.
+  - Cut: the tap-through card and each car's percentage, the 7-day listing views line, the shared-links visit count
+    on the Dashboard.
+  - Fixed: Apex "By platform" has its own Shared and Direct bars; its visit and popular-car explanations say what is
+    counted; the Drive "Page visits" tile covers 30 days like WhatsApp taps (read from `analytics_events`, no
+    migration); Analytics opens on Listings unless there are more than three leads; the commission card shows only
+    once there is commission. Auto-post visits read "Auto-post".
+
 - Inbox chat fixes, live (owner: "Switch on chat fix", after failing to reply to a comment lead). A new comment from
   the same person gives back the one private message Meta allows for that comment, and a lead that came in on an
   earlier Instagram or Facebook connection can be answered again. The lead keeps its stage, and its card on the Drive

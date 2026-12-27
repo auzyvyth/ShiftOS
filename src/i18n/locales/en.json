@@ -1214,7 +1214,7 @@
     "proDash": {
       "more": "What is this",
       "visits": "Total visits",
-      "visitsInfo": "Visits to your page and cars from every source, once a day per visitor. A green strip marks a month with WhatsApp or call taps.",
+      "visitsInfo": "Visits to your page, and to cars opened through your links, once a day per visitor. A green strip marks a month with WhatsApp or call taps.",
       "visitsWord": "visits",
       "y1": "1 year",
       "m6": "6 months",
@@ -1226,7 +1226,7 @@
       "avgMonth": "Monthly average",
       "noVisits": "No visits yet. Share your page to start.",
       "popular": "Popular cars",
-      "popularInfo": "The cars viewed most in the last 30 days. Swipe, scroll or tap the card to see the next.",
+      "popularInfo": "The cars viewed most in the last 30 days, from anywhere on Drevo. Swipe, scroll or tap the card to see the next.",
       "add": "+ Add",
       "addFirst": "Add your first car",
       "views30": "Views, 30 days",
@@ -1240,14 +1240,16 @@
       "open": "Open",
       "nothing": "Nothing waiting this week.",
       "byPlatform": "By platform",
-      "platformInfo": "Visits by where they came from. The green bar is the highest.",
+      "platformInfo": "Visits by where they came from. The green bar is the highest. Shared is your Share button, copied links, Telegram and auto-posts. Direct is a visit with no source we can see.",
       "sort": "Sort",
       "allTime": "All time",
       "other": "Other",
       "liveTitle1": "Go Live,",
       "liveTitle2": "prices appear instantly",
       "liveSub": "Calculator for TikTok Live",
-      "liveBtn": "Open calculator"
+      "liveBtn": "Open calculator",
+      "shared": "Shared",
+      "direct": "Direct"
     },
     "tabs": {
       "dashboard": "Dashboard",
@@ -2144,7 +2146,6 @@
       "viewMarket": "View Drevo marketplace",
       "loanCalculator": "Calculator (Live)",
       "share": "Share",
-      "shareVisits": "visits from shared links",
       "brandLinks": "One-brand links",
       "brandLinksHint": "Send Proton buyers the Proton link: they only see your Proton cars. Tap to copy.",
       "brandLinkCopied": "{{brand}} link copied",
@@ -2201,7 +2202,6 @@
       "tapsShort": "WhatsApp taps",
       "visitsShort": "Page visits",
       "last30": "last 30 days",
-      "allTime": "all time",
       "soldMonth": "Sold this month",
       "goalLine": "RM {{earned}} of RM {{target}} · {{n}}d left",
       "nothingBooked": "Nothing booked",
@@ -2345,19 +2345,14 @@
       "nLeads_other": "{{count}} leads",
       "moneyWon": "{{amount}} won",
       "sourceNote": "Close rate counts settled deals only, so a source with leads still open is not punished for them.",
-      "listingViews": "Listing views",
-      "last7": "Last 7 days",
       "last30": "Last 30 days",
       "waTaps": "WhatsApp taps",
-      "tapThrough": "Tap-through",
       "tapsPerView": "Taps per view",
-      "low": "Low",
       "enquiries": "Enquiries",
       "allMessages": "All messages",
       "noTrafficTitle": "No traffic to report yet",
       "noTrafficBody": "List your stock and this page fills in on its own: views, tap-through and where buyers came from.",
       "addListing": "Add a listing",
-      "tapByCar": "Tap-through by car",
       "nWaTaps_one": "{{count}} WhatsApp tap",
       "nWaTaps_other": "{{count}} WhatsApp taps",
       "trafficByPlatform": "Traffic by platform",
@@ -2426,7 +2421,8 @@
           "title": "Not enough closed deals to spot a pattern yet",
           "body": "This page gets sharper the more deals you close out. You have settled {{settled}} so far. Mark deals won or lost as they finish and the funnel, reply-speed and loss-reason numbers below start telling you where to focus."
         }
-      }
+      },
+      "viewsByCar": "Views by car"
     },
     "intro": {
       "listings": {
