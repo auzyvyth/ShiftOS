@@ -7,6 +7,7 @@ import MarketplaceFooter from '../../components/MarketplaceFooter';
 import { SITE_URL } from '../../config/site';
 import { supabase } from '../../supabaseClient';
 import { trackEvent } from '../../utils/analytics';
+import ArticleSources from '../../components/articles/ArticleSources';
 
 // Search gap (2026-10-28): "kira loan kereta excel" returned only foreign PMT
 // tutorials, no Malaysian page. Written for salesmen and buyers who keep a loan
@@ -20,7 +21,7 @@ const ARTICLE = {
   description:
     'Cara kira ansuran bulanan kereta dalam Excel atau Google Sheets dengan formula PMT, cara tukar kadar flat ke EIR guna RATE, contoh RM54,000 selama 5, 7 dan 9 tahun, dan template Excel percuma untuk dimuat turun.',
   datePublished: '2026-10-28',
-  dateModified: '2026-10-28',
+  dateModified: '2026-12-22',
   readMins: 7,
 };
 
@@ -135,6 +136,12 @@ function TemplateDownload() {
     </div>
   );
 }
+
+// Official pages behind the facts above. Rendered by ArticleSources (see that file for the rules).
+const SOURCES = [
+  { org: 'Bank Negara Malaysia', title: 'Lima perkara utama Akta Sewa Beli (Pindaan) 2026', url: 'https://www.bnm.gov.my/bm/berita/panduan-pengguna-lima-sorotan-utama-akta-sewa-beli-pindaan-2026/' },
+  { org: 'Bank Negara Malaysia', title: 'Panduan pengguna: EIR dan kaedah baki berkurangan (PDF)', url: 'https://www.bnm.gov.my/media/pcamr0bu/hp-consumer-guide_bm_2026.pdf' },
+];
 
 export default function KiraLoanKeretaExcelArticle() {
   return (
@@ -312,6 +319,8 @@ export default function KiraLoanKeretaExcelArticle() {
                 ))}
               </div>
             </section>
+
+            <ArticleSources note='Fakta dalam artikel ini boleh disemak pada laman berikut.' items={SOURCES} />
 
             <div style={{ background: 'rgba(220,38,38,0.05)', border: '1px solid rgba(220,38,38,0.15)', borderRadius: 14, padding: 28, textAlign: 'center' }}>
               <p style={{ fontWeight: 700, fontSize: 18, color: '#111827', marginBottom: 8 }}>Monthly Siap untuk Setiap Kereta</p>
