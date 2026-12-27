@@ -10,6 +10,7 @@ the chat notes and not checked against code.
 
 ## 27 Dec 2026
 
+- Price alerts (ALERT-CONSOLE, owner: "turn that on and create the settings in console"): the email job is **on** and `notify-price-alerts` is redeployed. It now sends cars that went public since the last run (including ones approved late), never a new-car model card, never a hidden price, and every link says drevo.my. Console > Marketplace > Buyers gets a "Price alerts" card (who, what for, last emailed, on/off switch). **The card waits for migration `20270111a`** (queued for the night window). (staging)
 - Release to drevo.my, PR #818 (owner: "merge everything on staging, then push to prod", and check for work not on staging): everything on staging, plus three finished pieces that had not reached it: official source links on the articles (SEO-SOURCES, #760), the missing Proton models and corrected Proton figures in the add-car form (from the owner's manuals), and the price alert window fix (merged only: the function is not deployed and its job stays off, because it emails real buyers). Migrations `20270109a` (Find me reply time) and `20270105a` (scheduled jobs wait 60 s) applied. `ai-proxy` and `chat-assist` redeployed: the live copies still named a retired model.
 - Left out on purpose: Google reviews on the seller page (still a draft, `feat/seller-reviews`), ad video branches and temporary screenshot branches. The car assistant stays off.
 

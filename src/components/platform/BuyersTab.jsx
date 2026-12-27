@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { platformClient as supabase } from "../../lib/platformClient";
 import InfoHint from "../ui/InfoHint";
+import PriceAlertsCard from "./PriceAlertsCard";
 
 // Drevo Ops — marketplace buyer accounts (profiles.role = 'buyer').
 //
@@ -218,6 +219,8 @@ export default function BuyersTab() {
           ↻ Refresh
         </button>
       </div>
+
+      <PriceAlertsCard />
 
       {loading ? (
         <div style={{ textAlign: "center", padding: 80, color: "#4b5563" }}>Loading buyers…</div>

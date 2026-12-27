@@ -2,13 +2,13 @@
  * notify-price-alerts
  *
  * Runs on a schedule (every 3 hours via pg_cron, job notify-price-alerts).
- * For each active price_alert, finds car_listings created since the
+ * On/off: the job itself, switched from console > Marketplace > Buyers.
+ * For each active price_alert, finds cars that went public since the
  * alert was last notified, checks the filter match, and sends one
  * digest email per user via Resend.
  *
  * Secrets needed (set via `supabase secrets set`):
  *   RESEND_API_KEY   — your Resend API key
- *   SITE_URL         — https://drevo.my  (no trailing slash)
  *
  * NOTE: this function existed on Supabase for months without ever being
  * committed to the repo (see CLAUDE.md "Edge functions" section). This is
@@ -30,7 +30,8 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY') ?? '';
-const SITE_URL       = Deno.env.get('SITE_URL') ?? 'https://drevo.my';
+// Fixed, not the SITE_URL secret: every link in this email must say drevo.my.
+const SITE_URL       = 'https://drevo.my';
 const SUPABASE_URL   = Deno.env.get('SUPABASE_URL') ?? '';
 const SERVICE_KEY    = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 
@@ -73,7 +74,8 @@ function matchesAlert(car: Record<string, unknown>, alert: Record<string, unknow
   if (alert.body_type && (car.body_type as string)?.toLowerCase() !== (alert.body_type as string)?.toLowerCase()) return false;
   if (alert.state     && (car.state as string)?.toLowerCase()     !== (alert.state as string)?.toLowerCase())     return false;
   if (alert.condition && (car.condition as string)?.toLowerCase() !== (alert.condition as string)?.toLowerCase()) return false;
-  if (alert.max_price && Number(car.selling_price) > Number(alert.max_price)) return false;
+  // A hidden or missing price cannot be shown to be under the buyer's limit.
+  if (alert.max_price && (!car.selling_price || Number(car.selling_price) > Number(alert.max_price))) return false;
   if (alert.min_year  && Number(car.year) < Number(alert.min_year))           return false;
   if (alert.max_year  && Number(car.year) > Number(alert.max_year))           return false;
   return true;
@@ -146,7 +148,7 @@ function buildEmailHtml(cars: Record<string, unknown>[], alert: Record<string, u
     </div>
     <div style="padding:24px;">
       <h2 style="font-size:16px;font-weight:700;color:#111827;margin:0 0 4px;">
-        ${cars.length} new listing${cars.length > 1 ? 's' : ''} match your search
+        ${cars.length} new listing${cars.length > 1 ? 's match' : ' matches'} your search
       </h2>
       <p style="font-size:13px;color:#6b7280;margin:0 0 20px;">
         Filter: <strong>${esc(filterDesc)}</strong>
@@ -217,16 +219,33 @@ Deno.serve(async (req) => {
     if (alertErr) throw alertErr;
     if (!alerts?.length) return new Response(JSON.stringify({ sent: 0, reason: 'no_active_alerts' }), { status: 200 });
 
-    // 2. Listings since the run before this one. The job runs every 3 HOURS, so the old 35-minute
-    //    window missed most new cars. Change this together with the job's schedule.
+    // 2. Cars that went public since the run before this one. The job runs every 3 HOURS; change
+    //    WINDOW_MS together with the job's schedule. A seller's car waits for approval first, so
+    //    "went public" is reviewed_at when that is later than created_at.
     const since = new Date(Date.now() - WINDOW_MS).toISOString();
-    const { data: newCars, error: carErr } = await db
+    const { data: recent, error: carErr } = await db
       .from('car_listings')
-      .select('id,slug,brand,model,variant,year,selling_price,mileage,state,condition,body_type,images,created_at')
+      .select('id,created_at,reviewed_at,new_car_model_id,new_car_unit')
       .eq('status', 'available')
-      .gte('created_at', since);
+      .or(`created_at.gte.${since},reviewed_at.gte.${since}`);
 
     if (carErr) throw carErr;
+
+    // New car model cards are a catalogue, not a car for sale.
+    const listedAt = new Map<string, number>(
+      (recent ?? [])
+        .filter((c) => !(c.new_car_model_id && !c.new_car_unit))
+        .map((c) => [c.id, Math.max(Date.parse(c.created_at), c.reviewed_at ? Date.parse(c.reviewed_at) : 0)]),
+    );
+    if (!listedAt.size) return new Response(JSON.stringify({ sent: 0, reason: 'no_new_listings' }), { status: 200 });
+
+    // The car details come from the public view: what buyers can see, hidden prices left out.
+    const { data: newCars, error: viewErr } = await db
+      .from('public_car_listings')
+      .select('id,slug,brand,model,variant,year,selling_price,mileage,state,condition,body_type,images')
+      .in('id', [...listedAt.keys()]);
+
+    if (viewErr) throw viewErr;
     if (!newCars?.length) return new Response(JSON.stringify({ sent: 0, reason: 'no_new_listings' }), { status: 200 });
 
     // 3. Group alerts by user email to send one digest per user
@@ -235,7 +254,7 @@ Deno.serve(async (req) => {
     for (const alert of alerts) {
       // Only cars newer than this alert's last email, so the overlap never sends a car twice.
       const seenUntil = alert.last_notified_at ? new Date(alert.last_notified_at).getTime() : 0;
-      const matches = newCars.filter(car => new Date(car.created_at).getTime() > seenUntil && matchesAlert(car, alert));
+      const matches = newCars.filter(car => listedAt.get(car.id)! > seenUntil && matchesAlert(car, alert));
       if (!matches.length) continue;
 
       const bucket = emailBuckets.get(alert.email) ?? [];
@@ -249,7 +268,7 @@ Deno.serve(async (req) => {
 
     for (const [email, buckets] of emailBuckets) {
       const allMatches = [...new Map(buckets.flatMap(b => b.matches).map(c => [c.id, c])).values()];
-      const subject = `${allMatches.length} new car${allMatches.length > 1 ? 's' : ''} match your Drevo alert`;
+      const subject = `${allMatches.length} new car${allMatches.length > 1 ? 's match' : ' matches'} your Drevo alert`;
       const primaryAlert = buckets[0].alert;
 
       try {
