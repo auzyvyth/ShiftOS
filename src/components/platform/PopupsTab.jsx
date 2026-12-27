@@ -51,7 +51,7 @@ export default function PopupsTab({ preload = null }) {
     <div style={{ marginBottom: 14 }}>
       <p style={{ margin: 0, fontSize: 18, fontWeight: 700, color: "#f1f5f9" }}>Pop-ups</p>
       <p style={{ margin: "3px 0 0", fontSize: 12.5, color: "#6b7280" }}>
-                How far each standalone seller got through a feature pop-up, and where they stopped (missing profile fields and lead alerts also count Lite).
+                How far each standalone seller got through a feature pop-up, and where they stopped (missing profile fields and lead alerts also count Spark).
       </p>
       {!preload && (
         <div role="tablist" style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
@@ -86,7 +86,7 @@ export default function PopupsTab({ preload = null }) {
 
       <div style={{ ...card, marginBottom: 14, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 22px", fontSize: 13 }}>
         <span style={{ color: "#e5e7eb", fontWeight: 700 }}>{F.title}</span>
-        <span style={{ color: "#9ca3af" }}>{entitled} on Premium</span>
+        <span style={{ color: "#9ca3af" }}>{entitled} on Drive</span>
         <span style={{ color: "#9ca3af" }}>{counts[0].n} saw it</span>
         <span style={{ color: "#9ca3af" }}>{counts[counts.length - 1].n} finished</span>
                 {F.outcome && <span style={{ color: "#e5e7eb" }}>{realAfter} {F.outcome.toLowerCase()} since</span>}

@@ -401,7 +401,7 @@ export function siteErrorText(err) {
   const m = String(err?.message || err || '');
   if (/set_my_page_site|does not exist|PGRST202/.test(m)) return 'Saving your page is not available yet. Try again later.';
   if (/page_site_invalid/.test(m)) return 'Something in your page is not valid. Check the dates and numbers.';
-  if (/not_a_seller|not_premium|not_signed_in/.test(m)) return 'Sign in again and retry. These sections are for Premium pages.';
+  if (/not_a_seller|not_premium|not_signed_in/.test(m)) return 'Sign in again and retry. These sections are for Drive pages.';
   return "Couldn't save. Check your connection and try again.";
 }
 

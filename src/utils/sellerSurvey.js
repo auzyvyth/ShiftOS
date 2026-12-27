@@ -22,7 +22,7 @@ export const AUDIENCES = ['all', 'lite', 'premium'];
 export const TYPES = ['stars', 'yesno', 'choice', 'text'];
 
 export const TYPE_LABEL = { stars: 'Stars 1-5', yesno: 'Yes / No', choice: 'Pick one', text: 'Own words' };
-export const AUDIENCE_LABEL = { all: 'All sole salesmen', lite: 'Lite only', premium: 'Premium only' };
+export const AUDIENCE_LABEL = { all: 'All sole salesmen', lite: 'Spark only', premium: 'Drive only' };
 
 // Questions typed in advance. Adding one copies it into the survey, where every word stays editable.
 // `options` on a choice preset is only a starting point.
@@ -43,8 +43,8 @@ export const PRESETS = [
   { key: 'build', type: 'choice', text: 'Which should we build first?',
     text_ms: 'Yang mana patut kami bina dahulu?',
     options: ['', '', ''] }, // blank on purpose: the owner must write the choices before it can be saved
-  { key: 'lite2premium', type: 'text', text: 'What would make you switch to Premium?',
-    text_ms: 'Apa yang akan membuat anda beralih ke Premium?' },
+  { key: 'lite2premium', type: 'text', text: 'What would make you switch to Drive?',
+    text_ms: 'Apa yang akan membuat anda beralih ke Drive?' },
 ];
 
 // A new question with the next free id. `from` is a preset or { type }; an empty custom one has no words.

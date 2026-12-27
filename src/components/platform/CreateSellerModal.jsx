@@ -162,7 +162,7 @@ export default function CreateSellerModal({ onClose, onCreated }) {
             )}
             <p style={{ margin: "4px 0 0", fontSize: 12, color: "#6b7280", lineHeight: 1.5 }}>
               {created
-                ? `${created.plan === "salesman_full" ? `Premium, ${created.trial_days === 30 ? "1 month" : "7 days"} free started.` : "Lite."} Nothing has been emailed yet.`
+                ? `${created.plan === "salesman_full" ? `Drive, ${created.trial_days === 30 ? "1 month" : "7 days"} free started.` : "Spark."} Nothing has been emailed yet.`
                 : "Under the seller's own email. Nothing is emailed until you press Send setup email."}
             </p>
           </div>
@@ -174,8 +174,8 @@ export default function CreateSellerModal({ onClose, onCreated }) {
             <div><label style={label}>Plan</label>
               <div role="radiogroup" aria-label="Plan" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                 {[
-                  { key: "salesman_lite", name: "Lite", note: "Free" },
-                  { key: "salesman_full", name: "Premium", note: `Free trial, then RM${PLAN_CONFIG.salesman_full.price}` },
+                  { key: "salesman_lite", name: "Spark", note: "Free" },
+                  { key: "salesman_full", name: "Drive", note: `Free trial, then RM${PLAN_CONFIG.salesman_full.price}` },
                 ].map((p) => {
                   const on = form.plan === p.key;
                   return (

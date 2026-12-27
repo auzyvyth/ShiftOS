@@ -312,7 +312,7 @@ function ModelColours({ brand, model, rows, photoReady, onChange }) {
       <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} />
       <p style={{ margin: "6px 0 0", fontSize: 11, color: err ? "#f87171" : "#6b7280" }}>
         {err || (photoReady
-          ? "Tap a slot to add or replace that colour's photo (a see-through cut-out works best). Premium sellers see it in Live when they tap the colour."
+          ? "Tap a slot to add or replace that colour's photo (a see-through cut-out works best). Drive sellers see it in Live when they tap the colour."
           : "Colour photos switch on after tonight's database update.")}
       </p>
     </div>

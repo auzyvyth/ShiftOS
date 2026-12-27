@@ -909,7 +909,7 @@ export default function LoginPage() {
                 </div>
                 <div>
                   <div className="lr-stat-num">{t("login.statFree")}</div>
-                  <div className="lr-stat-label">Salesman Lite</div>
+                  <div className="lr-stat-label">Drevo Spark</div>
                 </div>
                 <div>
                   <div className="lr-stat-num">RM299</div>

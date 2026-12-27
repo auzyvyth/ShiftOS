@@ -113,7 +113,7 @@ const shotCrop = async (f, [left, top, width, height], w, r) =>
 // loan-check-ms.png = the seller's loan check result (sample buyer "Hafiz (contoh)", from the loan check ad);
 // deal-offer.png = Airy Motor's own brand deal card, cut from /deals/hyundai/stargazer.
 await build('og-salesmen-premium.jpg', {
-  label: 'Drevo Premium · salesman', line1: 'Semak loan', line2: '& rebat jenama.',
+  label: 'Drevo Drive · salesman', line1: 'Semak loan', line2: '& rebat jenama.',
   sub: 'Page anda sendiri, semakan loan pembeli dan rebat anda di Drevo Deals.', url: 'drevo.my/for-salesmen',
 }, async () => {
   const loan = await shotCrop('loan-check-ms.png', [0, 0, 1074, 1700], 250, 24);

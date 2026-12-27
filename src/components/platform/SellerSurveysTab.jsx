@@ -276,7 +276,7 @@ function Results({ data, onBack }) {
   const counts = { lite: answers.filter((a) => a.plan === "lite").length, premium: answers.filter((a) => a.plan === "premium").length };
   const summary = summarise(survey.questions, rows);
   const nameOf = (a) => (a.anonymous ? "Anonymous" : [a.name, a.slug && `/s/${a.slug}`].filter(Boolean).join(" · ") || "Named seller");
-  const planWord = (a) => (a.plan === "premium" ? "Premium" : "Lite");
+  const planWord = (a) => (a.plan === "premium" ? "Drive" : "Spark");
 
   return (
     <>
@@ -286,7 +286,7 @@ function Results({ data, onBack }) {
         <div style={{ marginTop: 6, fontSize: 14, color: D.textSec }}>{plural(answers.length, "answer")} · {skipped} asked not to be asked again</div>
       </div>
       <div role="radiogroup" aria-label="Plan" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        {[["all", `All ${answers.length}`], ["lite", `Lite ${counts.lite}`], ["premium", `Premium ${counts.premium}`]].map(([id, text]) => (
+        {[["all", `All ${answers.length}`], ["lite", `Spark ${counts.lite}`], ["premium", `Drive ${counts.premium}`]].map(([id, text]) => (
           <button key={id} type="button" role="radio" aria-checked={plan === id} style={seg(plan === id)} onClick={() => setPlan(id)}>{text}</button>
         ))}
       </div>

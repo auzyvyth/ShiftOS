@@ -16,7 +16,7 @@ const WEEK = 7 * 24 * 60 * 60 * 1000;
 export const INVITE_COPY = {
   en: {
     title: 'Invite a seller friend, get 1 month free',
-    body: 'Once they have paid for Premium twice, you get 30 days of Premium. Up to 12 months a year.',
+    body: 'Once they have paid for Drive twice, you get 30 days of Drive. Up to 12 months a year.',
     btn: 'Share my link',
     close: 'Hide for a week',
     copied: 'Invite link copied',
@@ -24,7 +24,7 @@ export const INVITE_COPY = {
   },
   ms: {
     title: 'Ajak kawan SA, dapat 1 bulan free',
-    body: 'Bila dia dah bayar Premium 2 kali, anda dapat 30 hari Premium. Sampai 12 bulan setahun.',
+    body: 'Bila dia dah bayar Drive 2 kali, anda dapat 30 hari Drive. Sampai 12 bulan setahun.',
     btn: 'Share link saya',
     close: 'Sembunyi seminggu',
     copied: 'Link jemputan disalin',

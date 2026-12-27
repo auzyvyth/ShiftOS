@@ -10,6 +10,11 @@ the chat notes and not checked against code.
 
 ## 27 Dec 2026
 
+- Plan names (PLAN-NAMES, owner: "we need to rename them", then picked Spark, Drive, Apex): the free salesman plan
+  now reads Spark, the paid one Drive and the auto-posting one Apex on screens, public pages, articles, the salesmen
+  link picture and messages, in English and Malay. Dealer plans unchanged. Plan keys, database values, code names and
+  web addresses unchanged. Message text in six database functions is queued (`20270112b_plan_names.sql`, not applied).
+  Edge functions `create-salesman` and `telegram-notify` not redeployed yet. Both go with the release. (staging)
 - Seller Pro is paid only (owner: "it needs to be paid before anyone can use it"): the test list that let chosen accounts use Pro posting without paying is removed, and the comment auto-reply now stops when Pro is not paid up (migration `20270112a`, queued). The posting function still needs to be redeployed. (staging)
 - Own popups everywhere (POPUPS-1, owner: "get rid of every native pop up in the app, use ours instead"): dropdown
   lists, date and time pickers, colour pickers, suggestion lists, the "are you sure" / "type a reason" / "copy this"

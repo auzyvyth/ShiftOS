@@ -20,7 +20,7 @@ const REASONS = {
   bad_action: 'That is no longer possible. Refresh and look again.',
   bad_commission: 'Commission must be between RM 0 and RM 100,000.',
   not_found: 'That connection no longer exists.',
-  not_allowed: 'You need Premium and an active connection with this dealer.',
+  not_allowed: 'You need Drive and an active connection with this dealer.',
   unavailable: 'That car is no longer open to brokers.',
   cap: `Your page can hold ${BROKER_CAR_CAP} dealer cars. Remove one first.`,
   consent_required: 'Tick the box to confirm the buyer knows you are sharing their details.',

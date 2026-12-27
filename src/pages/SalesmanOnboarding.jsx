@@ -129,7 +129,7 @@ const STEPS = [
 
 const TIERS = {
   lite: {
-    label: 'SALESMAN LITE',
+    label: 'DREVO SPARK',
     price: 'FREE',
     features: [
       'Up to 10 active listings',
@@ -140,7 +140,7 @@ const TIERS = {
     ],
   },
   premium: {
-    label: 'SALESMAN PREMIUM',
+    label: 'DREVO DRIVE',
     price: 'First 7 days free, then RM 35 / mo',
     // One list, shared with /plans and /for-salesmen (src/utils/plans.js).
     features: [`Up to ${PLAN_CONFIG.salesman_full.listingCap} active listings`, ...SALESMAN_PREMIUM_FEATURES],
@@ -789,7 +789,7 @@ export default function SalesmanOnboarding() {
             <img src="/drevo-logo-dark.png" alt="Drevo" width="688" height="120" className="eo-logo-img" />
           </a>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span className="eo-plan-badge">{tier === 'premium' ? 'Premium' : 'Lite'}</span>
+            <span className="eo-plan-badge">{tier === 'premium' ? 'Drive' : 'Spark'}</span>
             <button type="button" className="eo-changeplan" onClick={() => setShowPlans(true)}>{t('onboard.changePlan')}</button>
           </div>
         </div>

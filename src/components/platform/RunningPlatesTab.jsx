@@ -100,7 +100,7 @@ export default function RunningPlatesTab() {
       <div>
         <h2 style={{ margin: 0, fontSize: 18, color: "#f1f5f9" }}>Running plate numbers</h2>
         <p style={{ margin: "6px 0 0", fontSize: 13, color: "#9ca3af", lineHeight: 1.55, maxWidth: 760 }}>
-          Shown on Premium new-car pages. Copy the whole page that lists the numbers (Ctrl+A, then Ctrl+C), paste it below and press Check.
+          Shown on Drive new-car pages. Copy the whole page that lists the numbers (Ctrl+A, then Ctrl+C), paste it below and press Check.
           A plate no longer in the paste drops off, one still there stays, a new one is added. Pages hide the list if it is not checked
           for {STALE_HOURS / 24} days. Buyers also get a button to <a href={JPJ_LOOKUP_URL} target="_blank" rel="noopener noreferrer" style={{ color: "#f87171" }}>JPJ's own lookup</a>.
         </p>

@@ -53,7 +53,7 @@ function setupDetails(p: any, base: string): Array<[string, string]> {
   const until = p.plan_expires_at
     ? new Date(p.plan_expires_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kuala_Lumpur" })
     : null;
-  const plan = p.plan === "salesman_full" ? `Premium${until ? `, free until ${until}` : ""}` : "Lite (free)";
+  const plan = p.plan === "salesman_full" ? `Drive${until ? `, free until ${until}` : ""}` : "Spark (free)";
   const rows: Array<[string, string | null]> = [
     ["Name", p.full_name],
     ["Email", p.email],

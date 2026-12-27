@@ -315,7 +315,7 @@ export default function TemplateProspekSalesmanArticle() {
                 Excel cuma tahu apa yang anda taip. Setiap lead dari WhatsApp, chat dan booking kena dipindah tangan, dan tiada siapa ingatkan anda bila baris jadi merah kalau anda tak buka fail itu.
               </p>
               <p style={P}>
-                Dalam <Link to="/for-salesmen" style={{ ...LINK, fontWeight: 600 }}>app untuk salesman kereta</Link> kami, setiap pembeli yang hubungi anda masuk sendiri ke senarai lead dengan stage, dan telefon anda dapat alert, percuma. Premium tambah reminder follow up, log panggilan dan senarai "Minggu ini": satu senarai siapa patut anda hubungi hari ini, dengan mesej sudah dirangka. Anda baca dan tekan hantar sendiri; tiada mesej dihantar tanpa anda. Nak kira monthly untuk pembeli pula? Baca <Link to="/articles/cara-kira-loan-kereta-excel" style={LINK}>cara kira loan kereta guna Excel</Link>.
+                Dalam <Link to="/for-salesmen" style={{ ...LINK, fontWeight: 600 }}>app untuk salesman kereta</Link> kami, setiap pembeli yang hubungi anda masuk sendiri ke senarai lead dengan stage, dan telefon anda dapat alert, percuma. Drive tambah reminder follow up, log panggilan dan senarai "Minggu ini": satu senarai siapa patut anda hubungi hari ini, dengan mesej sudah dirangka. Anda baca dan tekan hantar sendiri; tiada mesej dihantar tanpa anda. Nak kira monthly untuk pembeli pula? Baca <Link to="/articles/cara-kira-loan-kereta-excel" style={LINK}>cara kira loan kereta guna Excel</Link>.
               </p>
             </section>
 

@@ -25,7 +25,7 @@ import { useCardVariants } from '../newcar/LeadVariantPick';
 
 const COPY = {
   en: {
-    eyebrow: 'New in Premium', title: 'Meet Loan check link',
+    eyebrow: 'New in Drive', title: 'Meet Loan check link',
     body: "Send your buyer one link. They answer on their own phone, and you see their DSR and what's missing before you go to the bank.",
     sub: 'Try it on yourself first: you play the buyer. Takes about 2 minutes.',
     try: 'Try it on myself', later: "Later (we'll ask again tomorrow)", close: 'Close',
@@ -54,7 +54,7 @@ const COPY = {
     sentReal: "Sent. You'll see their answers on the card as they go.",
   },
   ms: {
-    eyebrow: 'Baru dalam Premium', title: 'Kenali pautan semakan loan',
+    eyebrow: 'Baru dalam Drive', title: 'Kenali pautan semakan loan',
     body: 'Hantar satu pautan kepada pembeli. Pembeli menjawab sendiri di telefon, dan DSR serta perkara yang kurang dapat dilihat sebelum ke bank.',
     sub: 'Cuba dahulu pada diri sendiri: kali ini, jadi pembeli. Kira-kira 2 minit.',
     try: 'Cuba pada diri sendiri', later: 'Nanti (kami akan tanya lagi esok)', close: 'Tutup',

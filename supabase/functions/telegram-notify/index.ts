@@ -67,7 +67,7 @@ serve(async (req) => {
       }
       if (!found) return new Response("no superadmin telegram", { status: 200 });
       recipient = found;
-      posterNote = `🆕 *New Salesman Lite listing* — by ${plain(profile.full_name) || "a salesman"}\n\n`;
+      posterNote = `🆕 *New Drevo Spark listing* — by ${plain(profile.full_name) || "a salesman"}\n\n`;
     } else {
       if (!profile.telegram_auto_post) return new Response("auto-post off", { status: 200 });
       recipient.telegram_bot_token = await getBotToken(supabase, profile.id);

@@ -165,7 +165,7 @@ export default function RenewSheet({ open, onClose, onDeclined, profile, end, da
     supabase.from("activity_log").insert({
       dealer_id: profile.id, actor_id: profile.id, actor_name: profile.full_name || profile.slug || "Seller",
       actor_role: profile.role, table_name: "profiles", record_id: profile.id, action: "premium_renew_no",
-      summary: `Premium renewal: no${reason ? ` (${reason})` : ""}`,
+      summary: `Drive renewal: no${reason ? ` (${reason})` : ""}`,
     }).then(({ error }) => { if (error) console.warn("[renew]", error.message); });
     onClose();
   };
@@ -183,7 +183,7 @@ export default function RenewSheet({ open, onClose, onDeclined, profile, end, da
   if (step === "ask") {
     body = (
       <>
-        <Brand>DREVO PREMIUM<span className="rn-count">{t("renew.daysLeft", { count: daysLeft })}</span></Brand>
+        <Brand>DREVO DRIVE<span className="rn-count">{t("renew.daysLeft", { count: daysLeft })}</span></Brand>
         <div className="rn-title">{t("renew.askTitle", { day: weekday })}</div>
         <p className="rn-body">{t("renew.askBody", { date })}</p>
         <div className="rn-feat">
@@ -334,7 +334,7 @@ export default function RenewSheet({ open, onClose, onDeclined, profile, end, da
   }
 
   return createPortal(
-    <div className="rn-scrim" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} role="dialog" aria-modal="true" aria-label="Drevo Premium">
+    <div className="rn-scrim" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }} role="dialog" aria-modal="true" aria-label="Drevo Drive">
       <style>{CSS}</style>
       <div className="rn-sheet">
         <div className="rn-grab" />

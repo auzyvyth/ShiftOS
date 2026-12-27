@@ -716,7 +716,7 @@ const LITE_SETTINGS_NAV = [
   { key: "selling", labelKey: "salesmanLite.settings.navSelling", fallback: "Selling" },
   { key: "newcars", labelKey: "salesmanLite.settings.navNewCars", fallback: "New cars" },
   { key: "alerts", labelKey: "salesmanLite.settings.navAlerts", fallback: "Alerts" },
-  { key: "premium", labelKey: "salesmanLite.settings.navPremium", fallback: "Premium" },
+  { key: "premium", labelKey: "salesmanLite.settings.navPremium", fallback: "Drive" },
   { key: "refer", labelKey: "salesmanLite.settings.navRefer", fallback: "Refer a seller" },
   { key: "account", labelKey: "salesmanLite.settings.navAccount", fallback: "Account" },
 ];
@@ -6565,7 +6565,7 @@ export default function SalesmanLite() {
                   />
                 )}
               </button>
-              <ReportBugButton variant="inline" context="Salesman Lite" userLabel={profile?.full_name || profile?.email || ""} />
+              <ReportBugButton variant="inline" context="Drevo Spark" userLabel={profile?.full_name || profile?.email || ""} />
               <button
                 onClick={() => setTourStep(0)}
                 title={t("salesmanLite.ui.showTour")}
@@ -6673,7 +6673,7 @@ export default function SalesmanLite() {
                   />
                 )}
               </button>
-              <ReportBugButton variant="inline" context="Salesman Lite" userLabel={profile?.full_name || profile?.email || ""} />
+              <ReportBugButton variant="inline" context="Drevo Spark" userLabel={profile?.full_name || profile?.email || ""} />
               <button
                 onClick={() => setShowAddLead(true)}
                 style={{

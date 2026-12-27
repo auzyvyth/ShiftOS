@@ -110,7 +110,7 @@ export function sellerStatus(funnel, row) {
   if (finished) return { tone: 'good', text: log.real_sent ? 'Finished (sent to a real buyer)' : 'Finished' };
   if (log.skipped) return { tone: 'bad', text: `Skipped at: ${funnel.steps[log.skipped] || log.skipped}` };
   if (i < 0 && row?.seen) return { tone: 'muted', text: 'Done before tracking started' };
-  if (i < 0) return { tone: 'muted', text: row?.entitled ? 'Not shown yet' : 'Not on Premium' };
+  if (i < 0) return { tone: 'muted', text: row?.entitled ? 'Not shown yet' : 'Not on Drive' };
   if (i === 0 && Number(log.later) > 0) return { tone: 'muted', text: `Said later ${log.later}x` };
   return { tone: 'muted', text: `Stopped after: ${funnel.stages[i].label}` };
 }

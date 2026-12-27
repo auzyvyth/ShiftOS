@@ -20,7 +20,7 @@ eq('status skipped unknown step', sellerStatus(F, { log: { skipped: 'zzz' } }).t
 eq('status later', sellerStatus(F, { log: { shown: T, later: 2 } }).text, 'Said later 2x');
 eq('status not shown', sellerStatus(F, { entitled: true, log: {} }).text, 'Not shown yet');
 eq('status seen before tracking', sellerStatus(F, { seen: true, log: {} }).text, 'Done before tracking started');
-eq('status not premium', sellerStatus(F, { entitled: false }).text, 'Not on Premium');
+eq('status not premium', sellerStatus(F, { entitled: false }).text, 'Not on Drive');
 eq('status stopped', sellerStatus(F, { log: { shown: T, tried: T, lead: T } }).text, 'Stopped after: Made the practice lead');
 eq('finished beats skipped', sellerStatus(F, { log: { answered: T, skipped: 'answer' } }).tone, 'good');
 

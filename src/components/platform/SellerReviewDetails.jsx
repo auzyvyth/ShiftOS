@@ -200,7 +200,7 @@ export default function SellerReviewDetails({ userId }) {
 
       <Group title="Plan and payments">
         <DetailRow label="Status" value={clean(p.subscription_status)} />
-        <DetailRow label="Premium trial started" value={fmtDay(p.premium_trial_started_at)} missing="Never" />
+        <DetailRow label="Drive trial started" value={fmtDay(p.premium_trial_started_at)} missing="Never" />
         <DetailRow label="Trial ends" value={fmtDay(p.trial_ends_at)} />
         <DetailRow label="Plan ends" value={fmtDay(p.plan_expires_at)} />
         <DetailRow label="Payment status" value={clean(p.payment_status)} missing="None" />

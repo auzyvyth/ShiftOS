@@ -41,7 +41,7 @@ const COPY = {
     appHead: "Delete it yourself in the app",
     app: [
       "Buyers: open your Account page and tap \"Delete my account\" at the bottom.",
-      "Salesmen (Lite and Premium): open Settings and choose Delete account.",
+      "Salesmen (Spark and Drive): open Settings and choose Delete account.",
       "Dealer owners: open Settings in your dealer dashboard and choose Delete Account.",
       "Staff added by a dealer (managers, admins, accountants, linked salesmen): your dealer manages your account, so ask your dealer owner to remove you, or email us.",
     ],
@@ -65,7 +65,7 @@ const COPY = {
     appHead: "Padam sendiri di dalam aplikasi",
     app: [
       "Pembeli: buka halaman Akaun anda dan tekan \"Delete my account\" di bahagian bawah.",
-      "Jurujual (Lite dan Premium): buka Tetapan dan pilih Padam akaun (atau Delete Account).",
+      "Jurujual (Spark dan Drive): buka Tetapan dan pilih Padam akaun (atau Delete Account).",
       "Pemilik dealer: buka Tetapan dalam papan pemuka dealer anda dan pilih Delete Account.",
       "Staf yang ditambah oleh dealer (pengurus, admin, akauntan, jurujual yang dipautkan): akaun anda diurus oleh dealer, jadi minta pemilik dealer membuang anda, atau e-mel kami.",
     ],

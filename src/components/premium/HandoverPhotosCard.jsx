@@ -20,7 +20,7 @@ const ERRORS = {
   consent_required: 'Tick that the buyer agreed first.',
   delivery_cap: `You have ${DELIVERY_CAP} photos. Delete one to add another.`,
   future_month: 'That month has not happened yet.',
-  not_premium: 'Handover photos are for Premium pages.',
+  not_premium: 'Handover photos are for Drive pages.',
 };
 const thisMonth = () => new Date().toISOString().slice(0, 7);
 const folder = (uid) => `${uid}/handover`;

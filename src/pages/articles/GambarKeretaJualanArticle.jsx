@@ -40,7 +40,7 @@ const FAQS = [
   },
   {
     q: 'Macam mana nak buang background gambar kereta?',
-    a: 'Guna alat yang potong kereta dan simpan pixel asal kereta, bukan yang lukis semula kereta dengan AI, sebab AI boleh ubah rupa kereta. Dalam Drevo Studio (Premium), butang Remove BG berjalan terus pada telefon anda: kali pertama ia muat turun model sekitar 47 MB, kemudian boleh guna tanpa internet. Lite tiada Studio.',
+    a: 'Guna alat yang potong kereta dan simpan pixel asal kereta, bukan yang lukis semula kereta dengan AI, sebab AI boleh ubah rupa kereta. Dalam Drevo Studio (Drive), butang Remove BG berjalan terus pada telefon anda: kali pertama ia muat turun model sekitar 47 MB, kemudian boleh guna tanpa internet. Spark tiada Studio.',
   },
   {
     q: 'Perlu kamera mahal ke?',
@@ -231,7 +231,7 @@ export default function GambarKeretaJualanArticle() {
                 'Alat AI lukis semula: ia jana gambar baru dan boleh ubah rim, bumper, warna atau kecacatan. Elak untuk iklan kereta sebenar.',
               ]} />
               <p style={{ ...P, marginTop: 16 }}>
-                Dalam <strong style={STRONG}>Drevo Studio</strong>, butang Remove BG tergolong dalam jenis pertama dan berjalan terus pada telefon anda. Kali pertama, ia muat turun model sekitar 47 MB, selepas itu boleh digunakan tanpa internet. Masa yang diambil bergantung pada telefon. Premium juga ada Backdrop: latar studio yang dilukis di belakang kereta yang sudah dipotong. Studio dan Backdrop untuk akaun berbayar; Lite tiada Studio.
+                Dalam <strong style={STRONG}>Drevo Studio</strong>, butang Remove BG tergolong dalam jenis pertama dan berjalan terus pada telefon anda. Kali pertama, ia muat turun model sekitar 47 MB, selepas itu boleh digunakan tanpa internet. Masa yang diambil bergantung pada telefon. Drive juga ada Backdrop: latar studio yang dilukis di belakang kereta yang sudah dipotong. Studio dan Backdrop untuk akaun berbayar; Spark tiada Studio.
               </p>
             </section>
 
@@ -257,7 +257,7 @@ export default function GambarKeretaJualanArticle() {
             <div style={{ background: 'rgba(220,38,38,0.05)', border: '1px solid rgba(220,38,38,0.15)', borderRadius: 14, padding: 28, textAlign: 'center' }}>
               <p style={{ fontWeight: 700, fontSize: 18, color: '#111827', marginBottom: 8 }}>Letak Kereta Anda di Drevo</p>
               <p style={{ color: '#6b7280', fontSize: 14, marginBottom: 20 }}>
-                Halaman sendiri untuk salesman, lead masuk terus ke telefon anda. Lite percuma.
+                Halaman sendiri untuk salesman, lead masuk terus ke telefon anda. Spark percuma.
               </p>
               <Link to="/for-salesmen" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#dc2626', color: '#fff', fontWeight: 700, fontSize: 14, padding: '10px 22px', borderRadius: 10, textDecoration: 'none' }}>
                 Tengok app untuk salesman

@@ -34,7 +34,7 @@ const ROLE_FILTERS = [
   { id: "solo", label: "Standalone sellers" },
   { id: "linked", label: "Under a dealer" },
   // Paying-tier accounts only (profiles.plan = salesman_full), sorted by when Premium ends.
-  { id: "premium", label: "Premium" },
+  { id: "premium", label: "Drive" },
 ];
 
 // Written as something the seller can act on, not a verdict about them — this
@@ -70,7 +70,7 @@ function kindLabel(a) {
   // Say that, instead of a bare "Dealer" that reads like a missing label.
   if (k === "dealer") return PLAN_CONFIG[a.plan]?.label || (a.plan ? `Dealer · ${a.plan}` : "Dealer · no plan chosen yet");
   if (k === "linked") return "Salesman · under a dealer";
-  return a.plan === "salesman_full" ? "Salesman Premium" : "Salesman Lite";
+  return a.plan === "salesman_full" ? "Drevo Drive" : "Drevo Spark";
 }
 
 // "They have done their part; nobody has reviewed it yet." — the state an
@@ -533,13 +533,13 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
       if (data) onPatch(a.id, data);
       await loadBilling(a.id);
       return r;
-    }, opt?.months > 1 ? `Payment logged. Premium moved forward ${opt.months} months.` : "Payment logged. Premium moved forward one month.");
+    }, opt?.months > 1 ? `Payment logged. Drive moved forward ${opt.months} months.` : "Payment logged. Drive moved forward one month.");
 
   // A gifted month: moves Premium forward with NO payment row and no referral
   // reward (grant_premium_months, migration 20261204a). Asks first, because it
   // leaves no trace in the Payments list.
   const addFreeMonth = async (a) => {
-    if (!await askConfirm(`Add one month of Premium to ${a.full_name || a.slug || "this seller"} without logging a payment? It will not show in Payments and will not count toward an invite reward.`, { confirmLabel: "Add month" })) return;
+    if (!await askConfirm(`Add one month of Drive to ${a.full_name || a.slug || "this seller"} without logging a payment? It will not show in Payments and will not count toward an invite reward.`, { confirmLabel: "Add month" })) return;
     return run(a.id, "Adding a free month", async () => {
       const r = await supabase.rpc("grant_premium_months", { p_user: a.id, p_months: 1 });
       if (r.error) {
@@ -553,7 +553,7 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
       if (data) onPatch(a.id, data);
       await loadBilling(a.id);
       return r;
-    }, "Free month added. Premium moved forward one month, no payment logged.");
+    }, "Free month added. Drive moved forward one month, no payment logged.");
   };
 
   // Put Premium's end on a chosen day, with a reason (set_premium_until,
@@ -581,14 +581,14 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
       await loadBilling(a.id);
       setEndDate({ id: null, date: "", reason: "" });
       return r;
-    }, `End date set. Premium now runs to the end of ${fmtDate(date)}, no payment logged.`);
+    }, `End date set. Drive now runs to the end of ${fmtDate(date)}, no payment logged.`);
   };
 
   // Undo a payment logged by mistake or refunded (void_subscription_payment,
   // migration 20261005a). Takes the months back off, and if the seller drops
   // below two paid payments, takes their inviter's free month back too.
   const voidPayment = async (a, pay) => {
-    const reason = await askPrompt(`Void the RM${Number(pay.amount_myr)} payment of ${fmtDate(pay.paid_on)}? This takes ${pay.months} month(s) of Premium back off. Reason:`, { confirmLabel: "Void payment", danger: true });
+    const reason = await askPrompt(`Void the RM${Number(pay.amount_myr)} payment of ${fmtDate(pay.paid_on)}? This takes ${pay.months} month(s) of Drive back off. Reason:`, { confirmLabel: "Void payment", danger: true });
     if (reason === null) return;
     return run(a.id, "Voiding payment", async () => {
       const r = await supabase.rpc("void_subscription_payment", { p_payment: pay.id, p_reason: reason });
@@ -1033,7 +1033,7 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
               const mo = Number(mine.months);
               const ok = mine.amount !== "" && amt >= 0 && Number.isInteger(mo) && mo >= 1 && mo <= 120 && busy !== open.id;
               const log = async () => {
-                if (!await askConfirm(`Log RM${amt} for ${mo} month${mo === 1 ? "" : "s"} for ${open.full_name || open.slug || "this seller"}? Premium moves forward ${mo} month${mo === 1 ? "" : "s"}.`, { confirmLabel: "Log payment" })) return;
+                if (!await askConfirm(`Log RM${amt} for ${mo} month${mo === 1 ? "" : "s"} for ${open.full_name || open.slug || "this seller"}? Drive moves forward ${mo} month${mo === 1 ? "" : "s"}.`, { confirmLabel: "Log payment" })) return;
                 markPaid(open, { amount: amt, months: mo, note: `custom ${mo}m` });
                 setCustomPay({ id: null, amount: "", months: "" });
               };
@@ -1059,7 +1059,7 @@ export default function AccountsTab({ accounts, stats, loading, error, setError,
 
             {accountKind(open) === "solo" && billing?.id === open.id && billing.payments !== null && (
               <>
-                <Field label="Premium paid until" value={billing.profile?.plan_expires_at ? fmtDate(billing.profile.plan_expires_at) : "No end date"} />
+                <Field label="Drive paid until" value={billing.profile?.plan_expires_at ? fmtDate(billing.profile.plan_expires_at) : "No end date"} />
                 {(() => {
                   const mine = endDate.id === open.id ? endDate : { id: open.id, date: "", reason: "" };
                   const today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); // Malaysia date

@@ -317,7 +317,7 @@
     "painSectionBody": "Setiap hari menggunakan cara lama bermakna anda melepaskan peluang. Ini perbandingannya.",
     "pain1Platform": "Mudah / Carlist / Facebook",
     "pain1": "Bayar RM 30–200 setiap senarai hanya untuk kekal kelihatan. Senarai tamat tempoh. Anda pasang semula. Anda bayar lagi. Setiap bulan.",
-    "gain1": "DrevoOS Lite 100% percuma — senarai sebanyak yang anda mahu, selama-lamanya.",
+    "gain1": "DrevoOS Spark 100% percuma — senarai sebanyak yang anda mahu, selama-lamanya.",
     "pain2Platform": "Kekacauan WhatsApp",
     "pain2": "Prospek datang dari 5 tempat berbeza. Tiada penjejakan. Anda terlupa tindak lanjut. Pembeli beli dari orang lain.",
     "gain2": "Setiap pertanyaan automatik dijadikan prospek yang dijejaki. Tetapkan peringatan. Jangan biarkan pembeli tertinggal.",
@@ -358,7 +358,7 @@
       "brokers": "Pengedar"
     },
     "header": {
-      "litePanel": "Panel Lite",
+      "litePanel": "Panel Spark",
       "addLead": "Tambah Lead"
     },
     "greeting": {
@@ -476,7 +476,7 @@
       "done": "Faham",
       "steps": {
         "welcome": {
-          "title": "Selamat Datang ke DrevoOS Lite",
+          "title": "Selamat Datang ke DrevoOS Spark",
           "body": "Lawatan ringkas 30 saat. Setiap langkah akan membawa anda terus ke bahagian panel — boleh tengok sendiri dalam masa nyata."
         },
         "dashboard": {
@@ -501,7 +501,7 @@
         },
         "performance": {
           "title": "Prestasi",
-          "body": "Di Premium: close rate anda, di mana buyer tarik diri dan berapa cepat anda balas. Views dan tap WhatsApp setiap kereta kekal percuma di dashboard."
+          "body": "Di Drive: close rate anda, di mana buyer tarik diri dan berapa cepat anda balas. Views dan tap WhatsApp setiap kereta kekal percuma di dashboard."
         },
         "chat": {
           "title": "Chat",
@@ -509,7 +509,7 @@
         },
         "services": {
           "title": "Tambahan",
-          "body": "Di Premium: katalog add-on anda sendiri seperti tint, warranty dan pakej servis, dilampirkan pada kereta untuk untung lebih setiap jualan."
+          "body": "Di Drive: katalog add-on anda sendiri seperti tint, warranty dan pakej servis, dilampirkan pada kereta untuk untung lebih setiap jualan."
         },
         "merge": {
           "title": "Sertai Pengedar",
@@ -788,7 +788,7 @@
       "navContact": "Hubungan & Lokasi",
       "navSelling": "Jualan",
       "navAlerts": "Pemberitahuan",
-      "navPremium": "Premium",
+      "navPremium": "Drive",
       "navRefer": "Rujuk penjual",
       "navAccount": "Akaun",
       "navHeading": "Tetapan"
@@ -1061,22 +1061,22 @@
       "cta": "Tambah kenderaan"
     },
     "premiumRow": {
-      "cta": "Lihat Premium",
+      "cta": "Lihat Drive",
       "followUpTitle_other": "{{count}} lead dah senyap",
-      "followUpSub": "Premium senaraikan siapa nak call hari ini, set reminder follow up dan boleh WhatsApp semua sekali gus.",
+      "followUpSub": "Drive senaraikan siapa nak call hari ini, set reminder follow up dan boleh WhatsApp semua sekali gus.",
       "commissionTitle": "Komisen dan target bulanan",
-      "commissionSub": "Jejak berapa komisen setiap jualan dan berapa dekat anda dengan target bulan ini. Di Premium.",
-      "leadTools": "Reminder dan log call: Premium",
-      "loanCheck": "Semakan loan sebelum bank: Premium",
+      "commissionSub": "Jejak berapa komisen setiap jualan dan berapa dekat anda dengan target bulan ini. Di Drive.",
+      "leadTools": "Reminder dan log call: Drive",
+      "loanCheck": "Semakan loan sebelum bank: Drive",
       "pageTitle": "Banner, bio dan link sosial di page anda",
-      "pageSub": "Page percuma anda tunjuk kereta, nama, cara hubungi anda dan maklumat kepercayaan. Premium tambah banner, bio dan Instagram, TikTok serta Facebook anda."
+      "pageSub": "Page percuma anda tunjuk kereta, nama, cara hubungi anda dan maklumat kepercayaan. Drive tambah banner, bio dan Instagram, TikTok serta Facebook anda."
     },
     "premiumPanel": {
       "perfTitle": "Tengok di mana deal anda hilang",
-      "perfSub": "Premium tunjuk close rate anda, peringkat mana buyer tarik diri dan berapa cepat anda balas. Views dan tap WhatsApp setiap kereta kekal percuma di dashboard.",
+      "perfSub": "Drive tunjuk close rate anda, peringkat mana buyer tarik diri dan berapa cepat anda balas. Views dan tap WhatsApp setiap kereta kekal percuma di dashboard.",
       "servicesTitle": "Jual add-on dengan setiap kereta",
-      "servicesSub": "Premium simpan katalog anda sendiri untuk tint, coating, warranty dan pakej servis, dan tunjuk berapa setiap satu bawa untung.",
-      "cta": "Lihat Premium"
+      "servicesSub": "Drive simpan katalog anda sendiri untuk tint, coating, warranty dan pakej servis, dan tunjuk berapa setiap satu bawa untung.",
+      "cta": "Lihat Drive"
     },
     "booked": {
       "pendingBanner_one": "{{count}} tempahan menunggu pengesahan",
@@ -1085,8 +1085,8 @@
     "ui": {
       "unknownBuyer": "Pembeli tidak diketahui",
       "buyer": "Pembeli",
-      "goPremium": "Naik ke Premium",
-      "premium": "Premium",
+      "goPremium": "Naik ke Drive",
+      "premium": "Drive",
       "addOn": "Add-on",
       "addOnTip": "Deal ini ada add-on berbayar",
       "heatTip": "Tahap segera lead — berdasarkan peringkat pipeline dan bila lead ini last bergerak",
@@ -1110,7 +1110,7 @@
       "plate": "Plat",
       "clearReminder": "Kosongkan peringatan",
       "profileAlt": "Profil",
-      "litePanel": "Panel Lite",
+      "litePanel": "Panel Spark",
       "main": "Utama",
       "salesman": "Salesman",
       "logOut": "Log keluar",
@@ -1189,7 +1189,7 @@
       "brief": "Ringkasan",
       "loanPoster": "Poster loan",
       "movingPoster": "Poster bergerak",
-      "premium": "Premium",
+      "premium": "Drive",
       "postSocials": "Siar ke media sosial",
       "tiktokPost": "Post TikTok",
       "downloadPhotos": "Muat turun gambar",
@@ -1514,7 +1514,7 @@
       },
       "refer": {
         "label": "Ajak Seller Lain",
-        "desc": "Dapat bulan Premium percuma"
+        "desc": "Dapat bulan Drive percuma"
       },
       "dealership": {
         "label": "Sertai Dealer",
@@ -1736,8 +1736,8 @@
       "replyFailed": "Tak dapat buat balasan. Cuba lagi."
     },
     "nav": {
-      "premiumPanel": "Panel Premium",
-      "litePanel": "Panel Lite",
+      "premiumPanel": "Panel Drive",
+      "litePanel": "Panel Spark",
       "closeNav": "Tutup menu",
       "main": "Utama",
       "logout": "Log keluar",
@@ -1955,8 +1955,8 @@
       "done": "Faham",
       "next": "Seterusnya",
       "welcome": {
-        "title": "Selamat datang ke Drevo Premium",
-        "body": "Ini menu Premium, satu demi satu. Tekan Seterusnya untuk lihat setiap bahagian."
+        "title": "Selamat datang ke Drevo Drive",
+        "body": "Ini menu Drive, satu demi satu. Tekan Seterusnya untuk lihat setiap bahagian."
       },
       "dashboard": {
         "title": "Dashboard",
@@ -2550,8 +2550,8 @@
       "vin": "VIN",
       "cityPh": "cth. Petaling Jaya",
       "addressPh": "cth. 12, Jalan Ampang, 50450 Kuala Lumpur",
-      "planPremium": "Premium",
-      "planLite": "Lite",
+      "planPremium": "Drive",
+      "planLite": "Spark",
       "agreedPrice": "Harga dipersetujui (RM)",
       "offAsking": "RM {{off}} di bawah harga minta RM {{ask}}. Melebihi had pengedar anda, ia akan dihantar kepada mereka untuk lulus dahulu.",
       "askingPrice": "Harga minta RM {{ask}}."
@@ -2657,10 +2657,10 @@
       "send": "Hantar melalui WhatsApp",
       "err": {
         "tooMany": "Dah capai had sebut harga hari ni. Cuba esok ya.",
-        "notAllowed": "Kereta ni bukan dalam senarai sendiri, atau Premium dah tamat.",
+        "notAllowed": "Kereta ni bukan dalam senarai sendiri, atau Drive dah tamat.",
         "pickVariant": "Pilih varian semula, lepas tu hantar.",
         "sendFailed": "Tak dapat buat link. Semak sambungan dan cuba lagi.",
-        "liteLimit": "Sebut harga percuma bulan ini telah habis. Premium tiada had bulanan."
+        "liteLimit": "Sebut harga percuma bulan ini telah habis. Drive tiada had bulanan."
       },
       "made": "Link dah siap. Kalau WhatsApp tak terbuka, guna ni:",
       "openWa": "Buka WhatsApp",
@@ -2697,7 +2697,7 @@
       "err": "Sebut harga gagal dibuat. Cuba sekali lagi.",
       "tooMany": "Terlalu banyak sebut harga hari ini. Cuba semula esok.",
       "pickVariant": "Pilih varian di atas dahulu.",
-      "notAllowed": "Sebut harga memerlukan Premium, untuk kereta sendiri.",
+      "notAllowed": "Sebut harga memerlukan Drive, untuk kereta sendiri.",
       "poster": "Poster"
     }
   },
@@ -2883,7 +2883,7 @@
         "salesman_full": {
           "cta": "Mula Sekarang",
           "features": [
-            "Semua dalam Lite",
+            "Semua dalam Spark",
             "Pautan rujukan + laporan komisen",
             "Penasihat lead AI",
             "Alat penghantaran HP / pinjaman",
@@ -2967,11 +2967,11 @@
         },
         {
           "q": "Berapa harga DrevoOS?",
-          "a": "Harga DrevoOS bermula RM0 untuk Salesman Lite (percuma) dan RM35/bulan untuk Salesman Premium. Untuk dealer: Dealer Starter RM299/bulan, Dealer Growth RM599/bulan dan Dealer Pro RM1,199/bulan. Ia software dealer kereta murah berbanding kos rekod manual Excel atau upah kakitangan tambahan."
+          "a": "Harga DrevoOS bermula RM0 untuk Drevo Spark (percuma) dan RM35/bulan untuk Drevo Drive. Untuk dealer: Dealer Starter RM299/bulan, Dealer Growth RM599/bulan dan Dealer Pro RM1,199/bulan. Ia software dealer kereta murah berbanding kos rekod manual Excel atau upah kakitangan tambahan."
         },
         {
           "q": "Adakah DrevoOS sesuai untuk dealer kecil?",
-          "a": "Ya. DrevoOS sesuai untuk dealer kereta terpakai kecil dan besar. Dealer kecil boleh mula dengan pelan Dealer Starter RM299/bulan, manakala salesman individu boleh guna Salesman Lite percuma — sebuah app salesman kereta Malaysia untuk urus listing, lead dan komisen sendiri."
+          "a": "Ya. DrevoOS sesuai untuk dealer kereta terpakai kecil dan besar. Dealer kecil boleh mula dengan pelan Dealer Starter RM299/bulan, manakala salesman individu boleh guna Drevo Spark percuma — sebuah app salesman kereta Malaysia untuk urus listing, lead dan komisen sendiri."
         },
         {
           "q": "Boleh ke guna DrevoOS dengan Mudah dan Carlist?",
@@ -3186,22 +3186,22 @@
     "addBtn": "Tambah {{to}}"
   },
   "premiumLapse": {
-    "paidUntil": "Premium dibayar sehingga {{date}}.",
-    "dueSoon_one": "Premium tamat esok, {{date}}.",
-    "dueSoon_other": "Premium tamat dalam {{count}} hari, pada {{date}}.",
+    "paidUntil": "Drive dibayar sehingga {{date}}.",
+    "dueSoon_one": "Drive tamat esok, {{date}}.",
+    "dueSoon_other": "Drive tamat dalam {{count}} hari, pada {{date}}.",
     "renew": "Perbaharui",
     "hide": "Tutup",
     "close": "Sembunyi hingga esok",
-    "ended": "Premium anda tamat pada {{date}}. Anda kini di Lite, dan tiada apa yang dipadam.",
-    "endedLocked_one": "Premium anda tamat pada {{date}}. 1 kereta disembunyikan daripada pembeli sehingga anda memperbaharui.",
-    "endedLocked_other": "Premium anda tamat pada {{date}}. {{count}} kereta disembunyikan daripada pembeli sehingga anda memperbaharui.",
+    "ended": "Drive anda tamat pada {{date}}. Anda kini di Spark, dan tiada apa yang dipadam.",
+    "endedLocked_one": "Drive anda tamat pada {{date}}. 1 kereta disembunyikan daripada pembeli sehingga anda memperbaharui.",
+    "endedLocked_other": "Drive anda tamat pada {{date}}. {{count}} kereta disembunyikan daripada pembeli sehingga anda memperbaharui.",
     "lockedTitle": "Dikunci",
-    "lockedBody": "Disembunyikan daripada pembeli. Lite memaparkan {{cap}} kereta; perbaharui Premium untuk memaparkannya semula.",
-    "lockedCta": "Perbaharui Premium",
+    "lockedBody": "Disembunyikan daripada pembeli. Spark memaparkan {{cap}} kereta; perbaharui Drive untuk memaparkannya semula.",
+    "lockedCta": "Perbaharui Drive",
     "trialUntil": "Percubaan percuma sehingga {{date}}.",
     "trialDueSoon_one": "Percubaan percuma tamat esok, {{date}}.",
     "trialDueSoon_other": "Percubaan percuma tamat dalam {{count}} hari, pada {{date}}.",
-    "keep": "Teruskan Premium"
+    "keep": "Teruskan Drive"
   },
   "feedback": {
     "tabs": {
@@ -3429,8 +3429,8 @@
   "referral": {
     "copied": "Pautan jemputan disalin",
     "copyFailed": "Tak dapat salin. Tekan lama pautan untuk menyalinnya.",
-    "title": "Ajak seorang seller, dapat Premium percuma",
-    "intro": "Hantar pautan anda kepada seller kereta lain. Selepas mereka bayar Premium dua kali, anda dapat 30 hari Premium percuma. Sehingga 12 bulan percuma setahun.",
+    "title": "Ajak seorang seller, dapat Drive percuma",
+    "intro": "Hantar pautan anda kepada seller kereta lain. Selepas mereka bayar Drive dua kali, anda dapat 30 hari Drive percuma. Sehingga 12 bulan percuma setahun.",
     "shareLink": "Kongsi pautan",
     "copy": "Salin",
     "needSlug": "Tetapkan pautan page awam anda dalam Profil Awam dahulu. Pautan jemputan anda menggunakannya.",
@@ -3447,21 +3447,21 @@
     "codePh": "cth. ahmad-cars",
     "saving": "Menyimpan...",
     "save": "Simpan",
-    "fine": "Percuma untuk sertai. Hanya seller yang daftar dengan pautan anda dikira, bukan orang yang mereka jemput. Ganjaran ialah masa Premium, bukan wang tunai."
+    "fine": "Percuma untuk sertai. Hanya seller yang daftar dengan pautan anda dikira, bukan orang yang mereka jemput. Ganjaran ialah masa Drive, bukan wang tunai."
   },
   "premiumCard": {
     "trialFailed": "Tak dapat mulakan percubaan percuma anda. Cuba lagi.",
     "trialUsed": "Percubaan percuma anda sudah digunakan.",
     "trialBlocked": "Akaun ini tak boleh mulakan percubaan percuma.",
-    "title": "Drevo Premium, RM{{price}} sebulan",
+    "title": "Drevo Drive, RM{{price}} sebulan",
     "founding": "Harga pengasas untuk {{spots}} seller pertama, kekal selagi anda bertahan. Selepas itu, RM{{list}}.",
     "comesWithYou": "Semua yang anda ada sekarang ikut sekali: kereta, lead, pembeli, chat dan tempahan. Tiada apa dialih atau ditaip semula.",
-    "upTo": "Sehingga {{premium}} listing aktif (Lite ada {{lite}})",
+    "upTo": "Sehingga {{premium}} listing aktif (Spark ada {{lite}})",
     "starting": "Memulakan...",
-    "tryFree": "Cuba Premium percuma 7 hari",
-    "noPayment": "Tiada bayaran sekarang. Selepas 7 hari anda kembali ke Lite kecuali anda bayar, dan tiada apa yang anda tambah akan hilang.",
+    "tryFree": "Cuba Drive percuma 7 hari",
+    "noPayment": "Tiada bayaran sekarang. Selepas 7 hari anda kembali ke Spark kecuali anda bayar, dan tiada apa yang anda tambah akan hilang.",
     "trialEnded": "Percubaan percuma anda sudah tamat. ",
-    "earnFree": "Atau dapatkan percuma: setiap seller yang anda jemput dan bayar Premium dua kali memberi anda 30 hari.",
+    "earnFree": "Atau dapatkan percuma: setiap seller yang anda jemput dan bayar Drive dua kali memberi anda 30 hari.",
     "invite": "Jemput seller"
   },
   "verifyPrompt": {
@@ -3774,7 +3774,7 @@
     "duitnowPaymentQr": "QR bayaran DuitNow"
   },
   "loanNews": {
-    "eyebrow": "Percuma dalam Lite",
+    "eyebrow": "Percuma dalam Spark",
     "title": "Tahukah anda?",
     "body": "Kereta anda boleh jadi poster loan, dengan harga dan ansuran bulanan siap dikira. Tambah rebat atau insurans jika ada. Percuma untuk {{n}} kereta setiap bulan.",
     "show": "Tunjukkan saya",
@@ -3793,10 +3793,10 @@
     "signOut": "Log keluar"
   },
   "aiUpgrade": {
-    "premiumFeatureRm35Mo": "Ciri Premium · RM35/bln",
+    "premiumFeatureRm35Mo": "Ciri Drive · RM35/bln",
     "isLockedUpgradeToUnlock": "dikunci. Naik taraf untuk buka alat berkuasa AI.",
     "orGetItFreeAsk": "Atau dapatkan percuma — minta pengedar anda melanggan DrevoOS.",
-    "upgradeToPremium": "Naik taraf ke Premium →"
+    "upgradeToPremium": "Naik taraf ke Drive →"
   },
   "pushPrompt": {
     "turningOn": "Menghidupkan…",
@@ -4124,7 +4124,7 @@
     "privateCarsPublishItAny": "kereta peribadi; terbitkan bila-bila masa daripada menu statusnya.",
     "listingCapReached": "Had listing dicapai",
     "yourCurrentPlanAllowsA": "Pelan semasa anda membenarkan bilangan listing aktif yang terhad. Buang satu listing atau naik taraf pelan anda untuk tambah lagi.",
-    "seePremium30Listings": "Lihat Premium (30 listing)",
+    "seePremium30Listings": "Lihat Drive (30 listing)",
     "upgradePlan": "Naik Taraf Pelan",
     "continue": "Teruskan",
     "savePrivately": "Simpan secara peribadi",
@@ -4446,7 +4446,7 @@
       "unavailable": "Model ini baru dikeluarkan dari senarai harga. Pilih model lain.",
       "noPhotos": "Drevo belum ada gambar untuk model ni, jadi belum boleh letak pada page.",
       "already": "Model ini sudah ada di page anda.",
-      "cap": "Anda sudah capai had kereta aktif untuk plan anda. Tandakan kereta yang dah terjual sebagai Sold, atau naik taraf ke Premium untuk senarai lebih banyak.",
+      "cap": "Anda sudah capai had kereta aktif untuk plan anda. Tandakan kereta yang dah terjual sebagai Sold, atau naik taraf ke Drive untuk senarai lebih banyak.",
       "plan": "Plan anda sudah tamat, jadi kereta baru tidak boleh dinaikkan sekarang. Aktifkan plan anda untuk tambah lagi.",
       "signIn": "Anda telah log keluar. Log masuk semula dan cuba lagi.",
       "generic": "Tidak dapat simpan. Semak sambungan anda dan cuba lagi."
@@ -4484,7 +4484,7 @@
     "priceAlert": "Amaran Harga",
     "lastChance": "Peluang Terakhir",
     "noPhoneNumber": "Tiada nombor telefon",
-    "aiDraftingIsAPremium": "Draf AI ialah ciri Premium, atau had hari ini sudah habis",
+    "aiDraftingIsAPremium": "Draf AI ialah ciri Drive, atau had hari ini sudah habis",
     "couldNotDraftAMessage": "Tak dapat draf mesej",
     "pickATimeInThe": "Pilih masa pada masa depan",
     "thisLeadAlreadyHasA": "Lead ini sudah ada susulan dalam giliran",
@@ -4586,8 +4586,8 @@
     "comboDeposit": "Deposit (peratus sama untuk harga setiap kereta)",
     "comboTenure": "Tempoh pinjaman",
     "comboYears": "{{n}} tahun",
-    "comboPremium": "2 dalam 1 dan 3 dalam 1 untuk Premium",
-    "comboPremiumBody": "Anda boleh lihat pratonton. Premium boleh muat turun, untuk semua kereta dalam senarai anda.",
+    "comboPremium": "2 dalam 1 dan 3 dalam 1 untuk Drive",
+    "comboPremiumBody": "Anda boleh lihat pratonton. Drive boleh muat turun, untuk semua kereta dalam senarai anda.",
     "comboNote": "Satu poster, setiap kereta dengan harga dan bulanan sendiri. Tiada angka full loan, bank yang tentukan.",
     "couldNotMakeThePoster": "Tak dapat buat poster. Semak sambungan anda dan cuba lagi.",
     "posterSaved": "Poster disimpan",
@@ -4606,10 +4606,10 @@
     "removeTheBackground": "Buang latar belakang",
     "doneOnYourPhoneThe": "Dibuat pada telefon anda, gambar tidak dimuat naik. Ambil masa sehingga seminit",
     "posterLanguage": "Bahasa poster",
-    "thisStyleIsPremium": "Gaya ini ialah Premium",
-    "freePostersUseKiraanOr": "Poster percuma guna Kiraan atau Showroom dalam Carbon. Premium ada setiap gaya dan warna.",
-    "carsYouAlreadyMadeA": "Kereta yang anda dah buat poster kekal percuma. Premium buat poster untuk setiap kereta.",
-    "seePremium": "Lihat Premium",
+    "thisStyleIsPremium": "Gaya ini untuk Drive",
+    "freePostersUseKiraanOr": "Poster percuma guna Kiraan atau Showroom dalam Carbon. Drive ada setiap gaya dan warna.",
+    "carsYouAlreadyMadeA": "Kereta yang anda dah buat poster kekal percuma. Drive buat poster untuk setiap kereta.",
+    "seePremium": "Lihat Drive",
     "making": "Membuat...",
     "downloadPoster": "Muat turun poster",
     "sharePoster": "Kongsi poster",
@@ -4744,7 +4744,7 @@
     "loading": "Memuatkan…",
     "noMessagesYet": "Belum ada mesej.",
     "sayHelloAndAskAnything": "Ucap helo dan tanya apa-apa tentang kereta.",
-    "draftRepliesAndAskAbout": "Draf balasan dan tanya tentang pembeli dengan AI di Premium.",
+    "draftRepliesAndAskAbout": "Draf balasan dan tanya tentang pembeli dengan AI di Drive.",
     "upgrade": "Naik taraf",
     "aiDraftingBuyerQA": "Draf AI & soal jawab pembeli — akan datang.",
     "dismiss": "Tolak",
@@ -4842,7 +4842,7 @@
       "noPrice": "Kereta ini tiada harga. Pilih kereta lain atau masukkan harga pada kereta tersebut.",
       "pickVariant": "Pilih varian untuk lead ini dalam panel lead dahulu.",
       "tooMany": "Had harian semakan loan telah dicapai. Sila cuba esok.",
-      "notAllowed": "Semakan loan hanya boleh dihantar oleh penasihat yang memiliki lead ini, dengan pelan Premium.",
+      "notAllowed": "Semakan loan hanya boleh dihantar oleh penasihat yang memiliki lead ini, dengan pelan Drive.",
       "buyerFirst": "Semakan loan boleh dihantar selepas pembeli membalas mesej dalam chat ini.",
       "notABuyer": "Akaun ini bukan akaun pembeli, jadi tiada lead untuk semakan loan."
     },
@@ -4871,7 +4871,7 @@
       "send": "Hantar sebut harga",
       "pickVariant": "Untuk kereta baharu dengan beberapa varian, gunakan tab Sebut harga.",
       "tooMany": "Had harian sebut harga telah dicapai. Sila cuba esok.",
-      "notAllowed": "Sebut harga hanya untuk pelan Premium.",
+      "notAllowed": "Sebut harga hanya untuk pelan Drive.",
       "problem": {
         "noPrice": "Kereta ini tiada harga.",
         "rebateTooBig": "Rebat melebihi harga kereta.",
@@ -5218,8 +5218,8 @@
     "untilYouDoABuyer": "Selagi belum, pembeli yang tekan WhatsApp pada kereta dealer dari page anda akan sampai kepada dealer, bukan anda, dan tiada lead difailkan untuk anda.",
     "sellDealersCars": "Jual kereta dealer",
     "seeEveryCarADealer": "Lihat setiap kereta yang dealer buka kepada broker, letak pada page anda sendiri, dan daftarkan pembeli anda supaya pembeli ditahan untuk anda pada kereta dealer itu selama",
-    "daysThisComesWithPremium": "hari. Ini datang bersama Premium",
-    "seePremium": "Lihat Premium",
+    "daysThisComesWithPremium": "hari. Ini datang bersama Drive",
+    "seePremium": "Lihat Drive",
     "yourDealers": "Dealer anda",
     "myBuyers": "Pembeli saya",
     "joinADealer": "Sertai dealer",
@@ -5436,11 +5436,11 @@
     "noCard": "Tiada kad kredit diperlukan.",
     "switchAny": "Tukar bila-bila masa.",
     "yourChoice": "Pilihan anda",
-    "chooseLite": "Pilih Lite",
+    "chooseLite": "Pilih Spark",
     "liteNote": "Percuma, tiada kad kredit diperlukan.",
     "trialBadge": "{{days}} hari percuma",
     "startTrial": "Mula {{days}} hari percuma",
-    "trialNote": "Tiada kad kredit diperlukan. Selepas {{days}} hari anda kekal di Lite percuma melainkan anda pilih untuk bayar.",
+    "trialNote": "Tiada kad kredit diperlukan. Selepas {{days}} hari anda kekal di Spark percuma melainkan anda pilih untuk bayar.",
     "dealerQ": "Anda ada dealership?",
     "dealerLink": "Lihat pelan dealer",
     "sellerQ": "Jual secara sendiri?",
@@ -5707,12 +5707,12 @@
     "deleteThePhoto": "Padam gambar {{name}}"
   },
   "payBox": {
-    "premiumPaymentQr": "QR bayaran Premium",
+    "premiumPaymentQr": "QR bayaran Drive",
     "savedSaveAgain": "Disimpan. Simpan lagi",
     "saveQrToPhone": "Simpan QR ke telefon",
     "payingOnThisPhoneSave": "Nak bayar guna telefon ni? Simpan QR dulu, lepas tu buka aplikasi bank atau e-dompet, tekan Imbas dan pilih dari galeri ya.",
     "scanToPayRm": "Imbas untuk bayar RM",
-    "thenSendUsAWhatsapp": ", kemudian hantar WhatsApp kepada kami. Kami tukarkan anda ke Premium sebaik kami nampak.",
+    "thenSendUsAWhatsapp": ", kemudian hantar WhatsApp kepada kami. Kami tukarkan anda ke Drive sebaik kami nampak.",
     "duitnowPaymentQr": "QR bayaran DuitNow",
     "iVePaidTellDrevo": "Saya dah bayar, beritahu Drevo"
   },
@@ -5725,8 +5725,8 @@
     "sellingCars": "Jual kereta?",
     "getYourOwnPageFree": "Dapatkan page anda sendiri percuma",
     "whatBuyersSeeOnYour": "Apa yang pembeli nampak pada page anda:",
-    "liteNow": "Lite, sekarang",
-    "premium": "Premium"
+    "liteNow": "Spark, sekarang",
+    "premium": "Drive"
   },
   "pageFrame": {
     "phonePreviewOfYourPage": "Pratonton telefon page anda",
@@ -5927,7 +5927,7 @@
     "stateLabel": "Negeri tempat anda menjual",
     "stepOf": "Langkah {{n}} daripada {{total}}",
     "taken": "Sudah diambil",
-    "trialLine": "Premium percuma 7 hari, tiada kad. Selepas itu anda kekal di Lite percuma melainkan anda pilih untuk bayar.",
+    "trialLine": "Drive percuma 7 hari, tiada kad. Selepas itu anda kekal di Spark percuma melainkan anda pilih untuk bayar.",
     "unfinished": "Anda ada pendaftaran yang belum siap sebagai",
     "useGoogleOrEmail": "Guna Google, atau e-mel dan kata laluan anda.",
     "useOtherAccount": "Guna akaun lain",
@@ -7065,7 +7065,7 @@
       "invalid_condition": "Pilih baharu atau terpakai.",
       "invalid_choice": "Ada pilihan yang tidak sah. Semak semula pilihan.",
       "invalid_photo": "Gambar tidak sah. Sila pilih gambar lain.",
-      "premium_first": "Penjual Premium membalas permintaan baharu dahulu. Sila cuba lagi sebentar.",
+      "premium_first": "Penjual Drive membalas permintaan baharu dahulu. Sila cuba lagi sebentar.",
       "invalid_whatsapp": "Masukkan nombor telefon bimbit Malaysia, contohnya 012-345 6789."
     },
     "close": "Tutup",
@@ -7493,7 +7493,7 @@
   },
   "pl": {
     "titleTag": "Pelan & Harga | Drevo",
-    "metaDesc": "Jual kereta di Drevo. Percuma untuk salesman individu, Premium dari RM35/bulan (harga perintis), pelan dealer dari RM299/bulan dengan percubaan percuma 14 hari.",
+    "metaDesc": "Jual kereta di Drevo. Percuma untuk salesman individu, Drive dari RM35/bulan (harga perintis), pelan dealer dari RM299/bulan dengan percubaan percuma 14 hari.",
     "h1": "Pilih cara anda berjual",
     "sub": "Tukar pelan bila-bila masa tanpa kehilangan kereta atau lead anda.",
     "salesTitle": "Untuk salesman dan ejen individu",
@@ -7579,21 +7579,21 @@
   "renew": {
     "daysLeft_one": "Tinggal 1 hari",
     "daysLeft_other": "Tinggal {{count}} hari",
-    "askTitle": "Nak teruskan Premium lepas {{day}}?",
-    "askBody": "Premium tamat {{date}}. Takda apa yang dipadam, tapi ni yang akan hilang:",
+    "askTitle": "Nak teruskan Drive lepas {{day}}?",
+    "askBody": "Drive tamat {{date}}. Takda apa yang dipadam, tapi ni yang akan hilang:",
     "lose": "HILANG",
     "carsHidden_one": "1 kereta akan disembunyikan",
     "carsHidden_other": "{{count}} kereta akan disembunyikan",
-    "carsHiddenSub": "Lite paparkan {{cap}} kereta",
-    "seeAll": "Lihat semua {{count}} ciri Premium",
+    "carsHiddenSub": "Spark paparkan {{cap}} kereta",
+    "seeAll": "Lihat semua {{count}} ciri Drive",
     "founderPrice": "Harga pengasas",
-    "standardPrice": "Premium",
+    "standardPrice": "Drive",
     "perMonth": "/ bulan",
     "spotsLeft": "Tinggal {{left}} daripada {{total}} tempat",
-    "yes": "Ya, teruskan Premium",
-    "no": "Tak, tukar ke Lite",
+    "yes": "Ya, teruskan Drive",
+    "no": "Tak, tukar ke Spark",
     "back": "Kembali",
-    "allTitle": "Semua dalam Premium",
+    "allTitle": "Semua dalam Drive",
     "plansTitle": "Pilih pelan",
     "plansBodyFounder": "Harga pengasas untuk setiap pelan. Harga standard RM{{list}} sebulan.",
     "plansBodyStandard": "Bayar awal, lagi jimat. Bulanan RM{{list}}.",
@@ -7612,8 +7612,8 @@
     "sumLine": "Standard RM{{standard}} · bayar RM{{pay}}",
     "paid": "Dah bayar · bagitau Drevo",
     "switchOn": "Terima kasih! Kami semak bayaran dan tambah bulan pada tarikh tamat sekarang ya.",
-    "waPaid": "Hai, saya dah bayar RM{{amount}} untuk Drevo Premium, {{plan}}. Halaman saya: {{page}}",
-    "noTitle": "Okay, mulai {{day}} guna Lite ya",
+    "waPaid": "Hai, saya dah bayar RM{{amount}} untuk Drevo Drive, {{plan}}. Halaman saya: {{page}}",
+    "noTitle": "Okay, mulai {{day}} guna Spark ya",
     "youKeep": "Yang masih ada:",
     "keepPage": "Halaman sendiri dan sampai {{cap}} kereta aktif",
     "keepLive": "Live presentation asas",
@@ -7627,13 +7627,13 @@
     "reason_other": "Lain-lain",
     "done": "Selesai",
     "keepFounder": "Eh, kekalkan harga pengasas",
-    "keepPremium": "Eh, teruskan Premium",
+    "keepPremium": "Eh, teruskan Drive",
     "close": "Tutup"
   },
   "listingCap": {
     "full": "{{used}} daripada {{cap}} kereta sudah live. Tanda satu terjual atau sorok satu untuk tambah kereta baru ya.",
-    "fullLite": "Atau naik ke Premium untuk sampai {{premiumCap}} kereta.",
-    "goPremium": "Naik ke Premium"
+    "fullLite": "Atau naik ke Drive untuk sampai {{premiumCap}} kereta.",
+    "goPremium": "Naik ke Drive"
   },
   "offers": {
     "tagLabel": "Label tawaran (tidak wajib)",
@@ -8438,24 +8438,24 @@
       "button": "Sebut harga ({{left}} percuma)",
       "sheetTitle": "Hantar sebut harga",
       "left": "{{left}} daripada {{limit}} sebut harga percuma bulan ini masih ada.",
-      "leftSub": "Pelan Lite boleh menghantar beberapa sebut harga sebulan. Premium tiada had bulanan.",
+      "leftSub": "Pelan Spark boleh menghantar beberapa sebut harga sebulan. Drive tiada had bulanan.",
       "usedUp": "Kesemua {{limit}} sebut harga percuma bulan ini telah digunakan.",
       "usedUpSub": "Kuota baharu bermula pada {{date}}.",
-      "cta": "Cuba Premium",
-      "limitError": "Sebut harga percuma bulan ini telah habis. Premium tiada had bulanan."
+      "cta": "Cuba Drive",
+      "limitError": "Sebut harga percuma bulan ini telah habis. Drive tiada had bulanan."
     },
     "findMe": {
-      "title": "Penjual Premium membalas dahulu",
-      "body": "Pembeli ini sedang menunggu. Dalam {{mins}} minit pertama, hanya penjual Premium boleh membalas permintaan baharu. Anda boleh membalas mulai {{time}}.",
-      "cta": "Cuba Premium",
+      "title": "Penjual Drive membalas dahulu",
+      "body": "Pembeli ini sedang menunggu. Dalam {{mins}} minit pertama, hanya penjual Drive boleh membalas permintaan baharu. Anda boleh membalas mulai {{time}}.",
+      "cta": "Cuba Drive",
       "later": "Balas kemudian",
-      "line": "Penjual Premium membalas dahulu. Anda boleh membalas mulai {{time}}."
+      "line": "Penjual Drive membalas dahulu. Anda boleh membalas mulai {{time}}."
     },
     "liveIntro": {
       "title": "Cuba Sebut Harga Live",
       "body": "Ada penonton bertanya tentang kereta? Hantar harga dan ansuran bulanan sebagai pautan khas untuknya. Waktu pautan itu dibuka akan dipaparkan.",
-      "left": "Pelan Lite mendapat {{limit}} sebut harga percuma sebulan. Baki bulan ini: {{left}}.",
-      "usedUp": "Kesemua {{limit}} sebut harga percuma bulan ini telah digunakan. Premium tiada had bulanan.",
+      "left": "Pelan Spark mendapat {{limit}} sebut harga percuma sebulan. Baki bulan ini: {{left}}.",
+      "usedUp": "Kesemua {{limit}} sebut harga percuma bulan ini telah digunakan. Drive tiada had bulanan.",
       "cta": "Hantar sebut harga"
     },
     "liveQuote": {
@@ -8463,8 +8463,8 @@
       "who": "Nama penonton",
       "what": "{{car}} · RM {{monthly}}/bulan, {{years}} tahun",
       "noLoan": "Kereta ini belum ada ansuran bulanan pada skrin. Pilih deposit dan tempoh dahulu.",
-      "left": "{{left}} daripada {{limit}} sebut harga percuma bulan ini masih ada. Premium tiada had bulanan.",
-      "usedUp": "Kesemua {{limit}} sebut harga percuma bulan ini telah digunakan. Premium tiada had bulanan.",
+      "left": "{{left}} daripada {{limit}} sebut harga percuma bulan ini masih ada. Drive tiada had bulanan.",
+      "usedUp": "Kesemua {{limit}} sebut harga percuma bulan ini telah digunakan. Drive tiada had bulanan.",
       "make": "Buat pautan",
       "busy": "Pautan sedang dibuat...",
       "cancel": "Batal",
@@ -8481,21 +8481,21 @@
       "leadFailed": "Sebut harga telah dibuat, tetapi lead gagal disimpan. Sila tambah penonton ini dalam Leads."
     },
     "card": {
-      "title": "Baharu untuk Lite",
+      "title": "Baharu untuk Spark",
       "quoteHead": "{{limit}} sebut harga percuma sebulan.",
       "quoteBody": "Hantar harga dan ansuran bulanan kepada pembeli sebagai pautan khas, dari lead, chat atau Live. Baki bulan ini: {{left}}.",
       "findHead": "Permintaan Find me.",
-      "findBody": "Permintaan pembeli juga sampai kepada pelan Lite. Penjual Premium membalas dahulu, dan balasan boleh dihantar {{mins}} minit selepas permintaan disiarkan.",
+      "findBody": "Permintaan pembeli juga sampai kepada pelan Spark. Penjual Drive membalas dahulu, dan balasan boleh dihantar {{mins}} minit selepas permintaan disiarkan.",
       "ok": "Faham"
     },
     "fullLive": {
       "left": "{{left}} Live penuh percuma bulan ini masih ada.",
       "leftSub": "Anda akan ditanya sebelum Live bermula sama ada mahu menggunakannya. Live penuh yang tamat sebelum {{mins}} minit tidak dikira.",
       "usedUp": "Live penuh percuma bulan ini telah digunakan.",
-      "usedUpSub": "Kuota baharu bermula pada {{date}}. Premium membuka Bajet dan Penonton pada setiap Live.",
-      "cta": "Cuba Premium",
+      "usedUpSub": "Kuota baharu bermula pada {{date}}. Drive membuka Bajet dan Penonton pada setiap Live.",
+      "cta": "Cuba Drive",
       "askTitle": "Guna Live penuh percuma bulan ini?",
-      "askBody": "Bajet dan Penonton dibuka sehingga Live ini tamat. Pelan Lite mendapat {{limit}} Live penuh sebulan. Jika Live ini tamat sebelum {{mins}} minit, ia tidak dikira.",
+      "askBody": "Bajet dan Penonton dibuka sehingga Live ini tamat. Pelan Spark mendapat {{limit}} Live penuh sebulan. Jika Live ini tamat sebelum {{mins}} minit, ia tidak dikira.",
       "askYes": "Guna Live penuh",
       "askNo": "Live biasa"
     }
@@ -8700,7 +8700,7 @@
       "views": "pelawat",
       "carVerdict": "{{name}} membawa {{pct}}% pelawat kereta ini.",
       "direct": "Lawatan terus",
-      "planLine": "Pro sehingga {{date}}, {{n}} akaun media sosial",
+      "planLine": "Apex sehingga {{date}}, {{n}} akaun media sosial",
       "testLine": "Akses ujian, {{n}} akaun media sosial"
     },
     "format": {
@@ -8764,7 +8764,7 @@
       "inbox_off": "Hidupkan \"Soalan pembeli masuk ke Lead\" di Tetapan > Media sosial dahulu.",
       "reconnect": "Akaun {{net}} perlu disambung semula di Tetapan > Media sosial.",
       "needs_grant": "Akaun {{net}} belum membenarkan komen dan mesej. Benarkan di Tetapan > Media sosial.",
-      "forbidden": "Membalas dalam Drevo memerlukan Seller Pro.",
+      "forbidden": "Membalas dalam Drevo memerlukan Drevo Apex.",
       "not_found": "Perbualan ini tidak ditemui.",
       "read_failed": "Perbualan tidak dapat dimuatkan. Sila cuba lagi.",
       "window_closed": "Tempoh untuk membalas sudah tamat.",

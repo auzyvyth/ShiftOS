@@ -83,10 +83,10 @@ export function billingState(a, now = Date.now()) {
   if (kind === "linked") return { id: "via_dealer", text: "Covered by their dealer", color: TONE.muted, paying: false };
 
   if (kind === "solo") {
-    if (a.plan !== "salesman_full") return { id: "lite", text: "Lite · free", color: TONE.muted, paying: false };
+    if (a.plan !== "salesman_full") return { id: "lite", text: "Spark · free", color: TONE.muted, paying: false };
     if (a.payment_status === "received") {
       // Pre-REFER-1 flag: it never expired. Still counts, but say what it is.
-      return { id: "paid", text: "Premium · paid (old flag, no end date)", color: TONE.ok, paying: true };
+      return { id: "paid", text: "Drive · paid (old flag, no end date)", color: TONE.ok, paying: true };
     }
     const exp = ms(a.plan_expires_at);
     if (exp && exp > now) {
@@ -97,10 +97,10 @@ export function billingState(a, now = Date.now()) {
       const freeMonth = started && [7, 30].some((d) => Math.abs(exp - started - d * DAY) < DAY);
       return freeMonth
         ? { id: "free_month", text: `Free trial · until ${shortDate(exp)}`, color: TONE.info, paying: false }
-        : { id: "paid", text: `Premium · paid until ${shortDate(exp)}`, color: TONE.ok, paying: true };
+        : { id: "paid", text: `Drive · paid until ${shortDate(exp)}`, color: TONE.ok, paying: true };
     }
-    if (exp) return { id: "lapsed", text: `Premium lapsed ${shortDate(exp)} · on Lite limits`, color: TONE.bad, paying: false };
-    return { id: "unpaid", text: "Picked Premium · never paid", color: TONE.bad, paying: false };
+    if (exp) return { id: "lapsed", text: `Drive lapsed ${shortDate(exp)} · on Spark limits`, color: TONE.bad, paying: false };
+    return { id: "unpaid", text: "Picked Drive · never paid", color: TONE.bad, paying: false };
   }
 
   // Dealer
@@ -146,7 +146,7 @@ export const STATUS_FILTERS = [
   { id: "review", label: "Waiting on ID check" },
   { id: "paid", label: "Paying", group: "active" },
   { id: "free", label: "Free trial", group: "active" },
-  { id: "lite", label: "Lite (free)", group: "active" },
+  { id: "lite", label: "Spark (free)", group: "active" },
   { id: "money", label: "Lapsed / never paid / unconfirmed", group: "active" },
   { id: "off", label: "Suspended / switched off", group: "inactive" },
   { id: "unfinished", label: "Never finished signing up", group: "inactive" },

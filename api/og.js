@@ -1058,8 +1058,8 @@ const SHIFTOS_DESC = "DrevoOS ialah software dealer kereta Malaysia & used car D
 
 const SHIFTOS_FAQS = [
   { q: "Apa itu DrevoOS?", a: "DrevoOS ialah sistem urus stok kereta terpakai (used car DMS Malaysia) yang direka khas untuk dealer kereta di Malaysia. Ia satu app urus stok kereta dan app untuk dealer kereta terpakai yang menggabungkan CRM lead, rekod jualan, komisen salesman dan analitik keuntungan." },
-  { q: "Berapa harga DrevoOS?", a: "Harga DrevoOS bermula RM0 untuk Salesman Lite (percuma) dan RM35/bulan untuk Salesman Premium. Untuk dealer: Dealer Starter RM299/bulan, Dealer Growth RM599/bulan dan Dealer Pro RM1,199/bulan. Ia software dealer kereta murah berbanding kos rekod manual." },
-  { q: "Adakah DrevoOS sesuai untuk dealer kecil?", a: "Ya. DrevoOS sesuai untuk dealer kereta terpakai kecil dan besar. Dealer kecil boleh mula dengan Dealer Starter RM299/bulan, manakala salesman individu boleh guna Salesman Lite percuma — app salesman kereta Malaysia untuk urus listing, lead dan komisen sendiri." },
+  { q: "Berapa harga DrevoOS?", a: "Harga DrevoOS bermula RM0 untuk Drevo Spark (percuma) dan RM35/bulan untuk Drevo Drive. Untuk dealer: Dealer Starter RM299/bulan, Dealer Growth RM599/bulan dan Dealer Pro RM1,199/bulan. Ia software dealer kereta murah berbanding kos rekod manual." },
+  { q: "Adakah DrevoOS sesuai untuk dealer kecil?", a: "Ya. DrevoOS sesuai untuk dealer kereta terpakai kecil dan besar. Dealer kecil boleh mula dengan Dealer Starter RM299/bulan, manakala salesman individu boleh guna Drevo Spark percuma — app salesman kereta Malaysia untuk urus listing, lead dan komisen sendiri." },
   { q: "Boleh ke guna DrevoOS dengan Mudah dan Carlist?", a: "Boleh. DrevoOS melengkapkan Mudah dan Carlist, bukan menggantikannya. Anda urus stok, lead dan jualan dalam DrevoOS dan masih boleh iklan di Mudah atau Carlist. Setiap dealer juga dapat storefront Drevo sendiri." },
   { q: "What is the best app for Malaysian used car dealers?", a: "DrevoOS is a purpose-built used car dealer software Malaysia — combining car inventory management Malaysia, a car dealer CRM Malaysia, salesman commission tracking, F&I and revenue analytics, designed for local workflows." },
   { q: "Is there a DMS for used car dealers in Malaysia?", a: "Yes. DrevoOS is a used car DMS Malaysia (dealer management system) and car dealer management app Malaysia built for independent dealers, replacing spreadsheets with one system for stock, leads, sales and reporting." },
@@ -1075,8 +1075,8 @@ const SOFTWARE_LD = {
   description: "DrevoOS is a used car dealer software Malaysia (used car DMS) for inventory management, leads CRM, sales records, salesman commission tracking and profit analytics. Built for Malaysian used car dealers.",
   inLanguage: ["ms-MY", "en-MY"],
   offers: [
-    { "@type": "Offer", name: "Salesman Lite", price: "0", priceCurrency: "MYR" },
-    { "@type": "Offer", name: "Salesman Premium", price: "35", priceCurrency: "MYR" },
+    { "@type": "Offer", name: "Drevo Spark", price: "0", priceCurrency: "MYR" },
+    { "@type": "Offer", name: "Drevo Drive", price: "35", priceCurrency: "MYR" },
     { "@type": "Offer", name: "Dealer Starter", price: "299", priceCurrency: "MYR" },
     { "@type": "Offer", name: "Dealer Growth", price: "599", priceCurrency: "MYR" },
     { "@type": "Offer", name: "Dealer Pro", price: "1199", priceCurrency: "MYR" },
@@ -1283,7 +1283,7 @@ const STATIC_PAGES = {
   "/guides/buying": () => guidePage("buying", GUIDE_TIPS.map((t) => `<h2>${esc(t.category)}</h2><ul>${liHtml(t.items)}</ul>`).join("\n    ")),
   "/plans": async () => { const pc = await proofCounts(); return htmlShell({
     title: "Plans & Pricing | Drevo",
-    description: "Sell cars on Drevo. Free for individual salesmen, RM35/month for Premium, dealer plans from RM299/month with a 14-day free trial.",
+    description: "Sell cars on Drevo. Free for individual salesmen, RM35/month for Drive, dealer plans from RM299/month with a 14-day free trial.",
     canonical: `${SITE_URL}/plans`,
     image: OG_IMAGES.salesmen,
     jsonLd: [SOFTWARE_LD],
