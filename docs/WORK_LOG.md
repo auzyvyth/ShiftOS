@@ -18,7 +18,7 @@ the chat notes and not checked against code.
   link picture and messages, in English and Malay. Dealer plans unchanged. Plan keys, database values, code names and
   web addresses unchanged. Message text in six database functions is queued (`20270112b_plan_names.sql`, not applied).
   Edge functions `create-salesman` and `telegram-notify` not redeployed yet. Both go with the release. (staging)
-- Seller Pro is paid only (owner: "it needs to be paid before anyone can use it"): the test list that let chosen accounts use Pro posting without paying is removed, and the comment auto-reply now stops when Pro is not paid up (migration `20270112a`, queued). The posting function still needs to be redeployed. (staging)
+- Seller Pro is paid only (owner: "it needs to be paid before anyone can use it"): the test list that let chosen accounts use Pro posting without paying is removed, and the comment auto-reply now stops when Pro is not paid up. Switched on that evening on the owner's "apply it now": `zernio-seller` redeployed and migration `20270112a` applied, so both are live.
 - Own popups everywhere (POPUPS-1, owner: "get rid of every native pop up in the app, use ours instead"): dropdown
   lists, date and time pickers, colour pickers, suggestion lists, the "are you sure" / "type a reason" / "copy this"
   boxes and the "please fill in this field" bubble are now drawn by us (`src/components/popups/`). On a phone they

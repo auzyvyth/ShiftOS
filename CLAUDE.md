@@ -347,8 +347,8 @@ Project ID: lemdkdizdlcirhbzqlos
   per 24h, one post per car per network per 24h. The paid Pro tier (IDEA-34) is SELLER-SOCIAL step 3: migration `20261228b_pro_plan.sql`, for recon and used sellers.
   Full plan: `docs/DREVO_ACTION_PLAN.md`.
   **Sellers' OWN accounts (SELLER-SOCIAL, 2026-12-22, step 1 of 3):** edge function `zernio-seller` + Premium Settings > Social media
-  + Listings ··· > Post to my socials (`docs/FEATURES.md` row). One Zernio profile per seller (externalId = user id), pilot list
-  `ZERNIO_SELLER_PILOT_IDS` until Pro. Because sellers' Pages share Drevo's Zernio workspace, Drevo's own functions MUST read
+  + Listings ··· > Post to my socials (`docs/FEATURES.md` row). One Zernio profile per seller (externalId = user id). Paid only:
+  Pro paid up or superadmin, no test list (since 2026-12-27). Because sellers' Pages share Drevo's Zernio workspace, Drevo's own functions MUST read
   accounts through `ownerAccounts()` (`supabase/functions/_shared/zernio.ts`), never a bare `GET /accounts`.
 - **Listings tools (owner 2026-11-10):** each row shows views + enquiry taps, last 30 days
   (`InterestCell`, `get_dealer_car_analytics(p_days 30)`, kept on the device, placeholder until loaded).
