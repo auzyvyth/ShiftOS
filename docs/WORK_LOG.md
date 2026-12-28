@@ -10,6 +10,13 @@ the chat notes and not checked against code.
 
 ## 28 Dec 2026
 
+- Release to drevo.my (owner: "Ship everything to prod now"), after a check that nobody was live: the pricing card
+  changes, and the price alert save fix (20270111b, applied as a policy change).
+
+- Pricing cards: the button keeps space around its words when they run to two lines (owner: "Red button, spacing is
+  bad"), and the "Done for you" card is gone from /plans and /for-salesmen (owner: "Remove kami setkan untuk ada
+  plan"). (staging)
+
 - Release of everything on staging to drevo.my (owner: "merge em now"), after a check that nobody was live: plan names,
   price alert fix and console card, own pop-ups, old marketplace name cleanup, Proton specs, article sources and the
   analytics trim.

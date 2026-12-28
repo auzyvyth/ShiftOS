@@ -157,7 +157,8 @@ export function dealerPricingCards(lang = 'en') {
   });
 }
 
-// The three seller pricing cards (owner, 2026-11-03: "too cheap looking and too big").
+// The seller pricing cards (owner, 2026-11-03: "too cheap looking and too big"). The "Done for you"
+// card was removed on the owner's word (2026-12-28); the console can still log that payment.
 // ONE copy of their words, EN + BM, read by /plans and /for-salesmen through
 // PricingCards. Five short lines a card: the full feature list lives in the
 // sections above the cards, not in them. Prices and caps come from PLAN_CONFIG.
@@ -167,7 +168,7 @@ const LITE = PLAN_CONFIG.salesman_lite;
 const YEARLY_SAVE = PF.price * 12 - PF.yearlyPrice;
 const CARD_WORDS = {
   en: {
-    per: '/month', once: ' one-time setup', free: 'Free', foundingBadge: 'Founding price', self: 'Or sign up yourself',
+    per: '/month', free: 'Free', foundingBadge: 'Founding price', self: 'Or sign up yourself',
     lite: { name: 'Drevo Spark', desc: 'Your cars on one page of your own, and every enquiry on your phone.', cta: 'Start free on WhatsApp',
       wa: "Hi, I'm a car salesman and want to start on Drevo Spark (free). Can you set it up for me?",
       features: [`Up to ${LITE.listingCap} cars on your page and the Drevo marketplace`, 'Buyers reach you by WhatsApp, chat or booking', 'A phone alert the moment someone enquires', 'Views and WhatsApp taps on every car', `Live loan calculator, plus ${LITE_POSTERS_PER_MONTH} loan posters a month`] },
@@ -175,17 +176,13 @@ const CARD_WORDS = {
       wa: `Hi, I'm a car salesman and want to try Drevo Drive free for ${PF.trialDays} days. Can you set it up for me?`,
       notes: [`Or RM${PF.yearlyPrice} a year, paid once${YEARLY_SAVE > 0 ? ` (saves RM${YEARLY_SAVE} against paying monthly)` : ''}.`, `Founding price for the first ${PF.foundingSpots} sellers, yours while you stay. Then RM${PF.listPrice}.`],
       features: [`Everything in Spark, up to ${PF.listingCap} cars`, 'A "This week" call list with follow-ups already written. You read them and press send', 'An Assistant: bookings to confirm, buyers waiting and cars gone quiet, with a button for each', 'Full Live presentation for TikTok: Budget, Viewer and Docs screens', 'Loan check before the bank sees the file, and unlimited loan posters'] },
-    dfy: { name: 'Done for you', desc: 'We build your Drive page for you. Send us your photos and get a working page.', cta: 'WhatsApp us',
-      wa: `Hi, I want Drevo Done for you (RM${PF.doneForYouPrice} setup, then Drive RM${PF.price}/month).`,
-      notes: [`Setup paid once. After that, Drive at RM${PF.price}/month.`, `RM${PF.price} is the founding price for the first ${PF.foundingSpots} sellers. Then RM${PF.listPrice}.`],
-      features: ['Everything in Drive', 'We set up your page', `Your first ${PF.doneForYouCars} cars listed from your photos`, 'A loan poster made for each one', 'WhatsApp help when you get stuck'] },
     pro: { name: 'Drevo Apex', badge: PF.proOpen ? undefined : 'Coming soon', desc: 'For recon and used car sellers. Every car you add posts itself to your own Facebook Page and Instagram.', cta: PF.proOpen ? 'Start Apex on WhatsApp' : 'Register interest on WhatsApp',
       wa: PF.proOpen ? `Hi, I want to start Drevo Apex (RM${PF.proPrice}/month, ${PF.proAccountsIncluded} social accounts included).` : `Hi, I'm interested in Drevo Apex (auto-post to my Facebook, Instagram and TikTok, RM${PF.proPrice}/month). Please tell me more.`,
       notes: [`${PF.proAccountsIncluded} social accounts included: Facebook Page, Instagram and TikTok.`, ...(PF.proOpen ? [] : ['Not open yet. Tell us you are interested and we will message you first.'])],
       features: ['Everything in Drive', 'New cars and price drops posted to your Facebook Page and Instagram', 'TikTok posts ready for you. You approve each one with a tap, as TikTok requires', 'Which platform brought each car\'s views', 'You connect your own pages. Drevo never sees your password'] },
   },
   ms: {
-    per: '/bulan', once: ' setup sekali bayar', free: 'Percuma', foundingBadge: 'Harga pengasas', self: 'Atau daftar sendiri',
+    per: '/bulan', free: 'Percuma', foundingBadge: 'Harga pengasas', self: 'Atau daftar sendiri',
     lite: { name: 'Drevo Spark', desc: 'Kereta anda dalam satu page sendiri, dan setiap pertanyaan terus ke telefon anda.', cta: 'Mula percuma di WhatsApp',
       wa: 'Hi, saya salesman kereta dan nak mula guna Drevo Spark (percuma). Boleh tolong setupkan?',
       features: [`Sampai ${LITE.listingCap} kereta di page anda dan marketplace Drevo`, 'Pembeli hubungi melalui WhatsApp, chat atau booking', 'Alert di telefon sebaik sahaja ada pertanyaan', 'Jumlah view dan tap WhatsApp untuk setiap kereta', `Kalkulator loan live, dan ${LITE_POSTERS_PER_MONTH} poster loan sebulan`] },
@@ -193,10 +190,6 @@ const CARD_WORDS = {
       wa: `Hi, saya salesman kereta dan nak cuba Drevo Drive percuma ${PF.trialDays} hari. Boleh tolong setupkan?`,
       notes: [`Atau RM${PF.yearlyPrice} setahun, bayar sekali${YEARLY_SAVE > 0 ? ` (jimat RM${YEARLY_SAVE} berbanding bayaran bulanan)` : ''}.`, `Harga pengasas untuk ${PF.foundingSpots} seller pertama, kekal selagi melanggan. Lepas tu RM${PF.listPrice}.`],
       features: [`Semua dalam Spark, sampai ${PF.listingCap} kereta`, 'Senarai call "Minggu ini" dengan mesej follow up sudah ditulis. Anda baca dan tekan hantar', 'Pembantu: booking nak disahkan, pembeli menunggu dan kereta senyap, dengan butang untuk setiap satu', 'Live presentation penuh untuk TikTok: skrin Bajet, Penonton dan Dokumen', 'Semakan loan sebelum fail sampai bank, dan poster loan tanpa had'] },
-    dfy: { name: 'Kami setkan untuk anda', desc: 'Kami siapkan page Drive anda. Hantar gambar, dapat page yang siap.', cta: 'WhatsApp kami',
-      wa: `Hi, saya nak Drevo Kami setkan untuk anda (RM${PF.doneForYouPrice} setup, lepas tu Drive RM${PF.price}/bulan).`,
-      notes: [`Setup bayar sekali sahaja. Lepas tu, Drive RM${PF.price}/bulan.`, `RM${PF.price} ialah harga pengasas untuk ${PF.foundingSpots} seller pertama. Lepas tu RM${PF.listPrice}.`],
-      features: ['Semua dalam Drive', 'Kami setkan page anda', `${PF.doneForYouCars} kereta pertama disenaraikan dari gambar anda`, 'Poster loan dibuat untuk setiap kereta', 'Bantuan WhatsApp bila anda tersekat'] },
     pro: { name: 'Drevo Apex', badge: PF.proOpen ? undefined : 'Akan datang', desc: 'Untuk seller kereta recon dan terpakai. Setiap kereta yang ditambah disiarkan sendiri ke Halaman Facebook dan Instagram seller.', cta: PF.proOpen ? 'Mula Apex di WhatsApp' : 'Daftar minat di WhatsApp',
       wa: PF.proOpen ? `Salam, saya ingin mula Drevo Apex (RM${PF.proPrice}/bulan, ${PF.proAccountsIncluded} akaun media sosial termasuk).` : `Salam, saya berminat dengan Drevo Apex (siaran automatik ke Facebook, Instagram dan TikTok, RM${PF.proPrice}/bulan). Boleh terangkan lebih lanjut?`,
       notes: [`${PF.proAccountsIncluded} akaun media sosial termasuk: Halaman Facebook, Instagram dan TikTok.`, ...(PF.proOpen ? [] : ['Belum dibuka. Daftar minat dan kami akan menghubungi lebih awal.'])],
@@ -217,9 +210,6 @@ export function salesmanPricingCards(lang = 'en', { withPro = false } = {}) {
   const cards = [
     { key: 'lite', ...w.lite, price: w.free, per: '', href: waLink(w.lite.wa), selfTo: PRESENTATION.salesman_lite.route, selfLabel: w.self },
     { key: 'premium', ...w.premium, price: `RM${PF.price}`, per: w.per, featured: true, badge: w.foundingBadge, href: waLink(w.premium.wa), selfTo: PRESENTATION.salesman_full.route, selfLabel: w.self },
-    // Done for you = a ONE-TIME setup fee, then ordinary Premium (owner, 2026-12-11; it read as RM99/month).
-    { key: 'dfy', ...w.dfy, price: `RM${PF.doneForYouPrice}`, per: w.once,
-      href: waLink(w.dfy.wa) },
   ];
   if (withPro) cards.push({ key: 'pro', ...w.pro, price: `RM${PF.proPrice}`, per: w.per, href: waLink(w.pro.wa) });
   return cards;
