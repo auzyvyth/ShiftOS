@@ -16,6 +16,9 @@ the chat notes and not checked against code.
   chip now says it compares with Drevo's own listings. Site only, no database change. (staging)
 - Road tax follows body type (saloon or SUV/MPV/pickup scale) on the car page, loan pages, new car pages, calculator
   and lead deal calculator, and fuel cost reads the stored figure as km per litre. (staging)
+- Saved-car sold emails built (owner: "Build it"): a buyer is told once when a car they saved sells, with up to 3
+  similar cars and a stop link; privacy notice line added in English and Malay. Switched off: migration `20270115a`
+  is not applied and the function `notify-saved-sold` is not deployed, so nobody is emailed. (staging)
 - Compare page: the verdict now sits above the table, the table opens on the key facts only (price, monthly, price
   against market, year, mileage, chassis, warranty, running cost, plus grade/owners/loan when they matter), and the
   rest is under a "More details" drop down that stays in the page. Site only, no database change. (staging)
