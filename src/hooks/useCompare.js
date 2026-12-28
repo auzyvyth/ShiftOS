@@ -46,5 +46,8 @@ export function useCompare() {
 
   const clearCompare = useCallback(() => _setState([]), []);
 
-  return { compareIds, addToCompare, removeFromCompare, isInCompare, clearCompare };
+  // Replace the whole tray (the compare page hands it the cars on screen).
+  const setCompare = useCallback((ids) => _setState(ids.slice(0, MAX)), []);
+
+  return { compareIds, addToCompare, removeFromCompare, isInCompare, clearCompare, setCompare };
 }

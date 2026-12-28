@@ -1631,7 +1631,7 @@ async function render(req) {
     if (subdomain) return new Response("Not found", { status: 404 });
     const blBrand = loanBrandFromSlug(decodeURIComponent(blMatch[1]));
     if (!blBrand) return new Response("Not found", { status: 404 });
-    const blRows = await sbFetch(`new_car_models?brand=eq.${encodeURIComponent(blBrand)}&is_active=eq.true&select=id,brand,model,variant,price_peninsular,is_active,specs`);
+    const blRows = await sbFetch(`new_car_models?brand=eq.${encodeURIComponent(blBrand)}&is_active=eq.true&select=id,brand,model,variant,body_type,price_peninsular,is_active,specs`);
     const blModels = loanModels(blBrand, blRows);
     if (!blModels.length) return new Response("Not found", { status: 404 });
     return html(buildBrandLoanHtml(blBrand, blModels));

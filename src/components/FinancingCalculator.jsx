@@ -418,7 +418,7 @@ const FinancingCalculator = ({
   // The rate typed in IS the EIR now; kept under this name for the poster.
   const eir = intRate;
 
-  const roadTax  = estimateRoadTax(rtCc);
+  const roadTax  = estimateRoadTax(rtCc, rtBody);
   const insCalc  = motorPremium({ sumInsured: insSum || carPrice, cc: rtCc, ncd: insNcd });
 
   const onRoadPrice = carPrice + (roadTax != null ? Math.round(roadTax) : 0) + (insCalc?.total || 0);

@@ -10,6 +10,12 @@ the chat notes and not checked against code.
 
 ## 29 Dec 2026
 
+- Compare page audit fixes: cars with a hidden price, sold cars and new car model cards no longer win Best Value or
+  the chips; sold and new model cards are labelled; a missing value is never read as zero; a broken car link no
+  longer empties the page; the phone's sticky bar shows the model; "Add Car" keeps the cars already shown; the price
+  chip now says it compares with Drevo's own listings. Site only, no database change. (staging)
+- Road tax follows body type (saloon or SUV/MPV/pickup scale) on the car page, loan pages, new car pages, calculator
+  and lead deal calculator, and fuel cost reads the stored figure as km per litre. (staging)
 - Compare page: the verdict now sits above the table, the table opens on the key facts only (price, monthly, price
   against market, year, mileage, chassis, warranty, running cost, plus grade/owners/loan when they matter), and the
   rest is under a "More details" drop down that stays in the page. Site only, no database change. (staging)
