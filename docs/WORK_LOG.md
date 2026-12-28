@@ -10,6 +10,9 @@ the chat notes and not checked against code.
 
 ## 28 Dec 2026
 
+- /for-salesmen gets a Drevo Apex section and the Apex price card, both marked coming soon (owner: "Build it"). The
+  interest message no longer calls TikTok posting automatic. (staging)
+
 - Pricing cards: the button keeps space around its words when they run to two lines (owner: "Red button, spacing is
   bad"), and the "Done for you" card is gone from /plans and /for-salesmen (owner: "Remove kami setkan untuk ada
   plan"). (staging)
