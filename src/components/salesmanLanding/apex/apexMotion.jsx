@@ -97,7 +97,10 @@ export function FanOut() {
 
 // The line that joins the blocks marked data-chip. It runs behind them (they are solid), so only
 // the stretches between blocks show; a square lights where it enters and leaves each one.
-export function ApexTrace({ flowRef }) {
+// `box` is the wrapper element itself (not a ref: a child's effects run before its parent's ref
+// is set, so a ref would still be empty here and nothing would draw).
+export function ApexTrace({ box }) {
+  const flowRef = useRef(box);
   const reduce = useReducedMotion();
   const [geo, setGeo] = useState({ w: 0, h: 0, d: "", pads: [], stops: [] });
   const litRef = useRef(null);
@@ -105,8 +108,6 @@ export function ApexTrace({ flowRef }) {
   const [lit, setLit] = useState(0);
 
   useLayoutEffect(() => {
-    const box = flowRef.current;
-    if (!box) return undefined;
     const measure = () => {
       const B = box.getBoundingClientRect();
       const chips = [...box.querySelectorAll("[data-chip]")].map((el) => {
@@ -141,7 +142,7 @@ export function ApexTrace({ flowRef }) {
     const ro = new ResizeObserver(measure);
     ro.observe(box);
     return () => ro.disconnect();
-  }, [flowRef]);
+  }, [box]);
 
   const { scrollYProgress } = useScroll({ target: flowRef, offset: ["start 68%", "end 68%"] });
   const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 24, restDelta: 0.0005 });

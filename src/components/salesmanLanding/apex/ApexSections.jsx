@@ -7,7 +7,7 @@
 // networks, the chat, bars and chart) is in apexMotion.jsx. Words: copy.short.apex (salesmanLandingCopy.js, also read by
 // api/og.js). Theme: theme/proSkin.css on `.sp-pro-scope`. Loaded lazily by SalesmanLiteLanding.jsx.
 // Reads: public_car_listings (photos of the example account's cars). Writes nothing.
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { MessageCircle, Send, UserPlus } from "lucide-react";
 import { publicClient } from "../../../supabaseClient";
 import { withTimeout } from "../../../config/marketplaceConfig";
@@ -67,7 +67,7 @@ export default function ApexSections({ copy, lang, onCta }) {
   const cars = useExampleCars();
   const [rows] = useState(() => trafficRows());
   const [stats] = useState(() => postStats());
-  const flowRef = useRef(null);
+  const [flow, setFlow] = useState(null); // the wrapper the scroll line is measured in
   const stack = cars.map((car, i) => ({ car, views: [412, 286, 174][i], taps: [19, 11, 6][i] }));
   const photo = cars.find((c) => c.model === SAMPLE_MODELS[0])?.images[0];
   const { compare, post, chat, dash } = copy;
@@ -89,8 +89,8 @@ export default function ApexSections({ copy, lang, onCta }) {
     <section className="apx sp-pro-scope" id="apex" aria-label={copy.kicker}>
       <style>{CSS + MOTION_CSS}</style>
       <div className="sll-wrap">
-        <div className="apx-flow" ref={flowRef}>
-        <ApexTrace flowRef={flowRef} />
+        <div className="apx-flow" ref={setFlow}>
+        {flow && <ApexTrace box={flow} />}
         <div className="apx-top" data-chip>
           <p className="apx-kicker">{copy.kicker}</p>
           <h2 className="apx-h2">{copy.title}</h2>
