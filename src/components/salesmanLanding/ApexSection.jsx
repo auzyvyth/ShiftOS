@@ -53,7 +53,8 @@ export default function ApexSection({ copy, lang, onCta }) {
 const CSS = `
 .sll-apex-kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .sll-apex-kicker .pc-badge { letter-spacing: 0; text-transform: none; }
-.sll-apex-list { margin: 0 0 22px; padding-left: 20px; max-width: 520px; display: grid; gap: 8px; font-size: 15.5px; line-height: 1.5; color: #1f2733; }
+.sll-apex .sll-mock { margin: 0 auto; }
+.sll-apex-list { list-style: disc; margin: 0 0 22px; padding-left: 20px; max-width: 520px; display: grid; gap: 8px; font-size: 15.5px; line-height: 1.5; color: #1f2733; }
 .sll-apex-list li::marker { color: #dc2626; }
 .sll-apex-post { margin-bottom: 12px; }
 .sll-apex-thumb { height: 120px; }
