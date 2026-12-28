@@ -15,7 +15,7 @@
 //
 // zernio-post and zernio-seller build these URLs (_shared/zernio.ts postPhotoUrl); Zernio downloads them. Takes a car SLUG + photo
 // number, never an image URL, so it cannot fetch or re-host anything else. Live,
-// public cars only (public_car_listings). Only numbers on the car row (year,
+// public cars and new-model cards only (public_car_listings). Only numbers on the car row (year,
 // price, mileage). Never a phone number (CDP-3: this is a public URL).
 import fs from 'node:fs';
 import sharp from 'sharp';
@@ -113,10 +113,13 @@ export async function composePostPhoto(photo, car, { cover, story = false, lang 
     .toBuffer();
 }
 
+// New-model cards (is_model_card) are included: a seller posts them by hand from My Listings, and
+// leaving them out here made every such post fail ("photos could not be made"). Auto-post and
+// Drevo's own pages still skip them (zernio-seller/sweep.ts, zernio-post).
 async function getCar(slug) {
   const cols = 'slug,images,year,brand,model,variant,selling_price,mileage,state,city,transmission,condition,colour,engine_cc,features,hide_price,salesman_slug,dealer_id,previous_owners,warranty_months,is_recon';
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/public_car_listings?slug=eq.${encodeURIComponent(slug)}&status=eq.available&is_model_card=eq.false&select=${cols}&limit=1`,
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/public_car_listings?slug=eq.${encodeURIComponent(slug)}&status=eq.available&select=${cols}&limit=1`,
       { headers: sbHeaders, signal: AbortSignal.timeout(5000) });
     if (!res.ok) return null;
     const rows = await res.json();
