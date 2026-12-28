@@ -16,6 +16,7 @@
     "test:tour": "node tests/tourPlacement.test.mjs",
     "test:activity": "node tests/activityLadder.test.mjs",
     "test:renewplans": "node tests/renewPlans.test.mjs",
+    "test:savedsold": "node tests/savedSold.test.mjs",
     "test:rebatecheck": "node tests/rebateCheck.test.mjs",
     "test:heroslides": "node tests/heroSlides.test.mjs",
     "test:lazyretry": "node tests/lazyRetry.test.mjs",
