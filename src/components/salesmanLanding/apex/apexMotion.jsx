@@ -1,5 +1,5 @@
 // The moving parts of the Apex sections (owner, 2026-12-28: "too static", take the moving
-// drawings from the Drive sections). Two kinds, both as PlanTour.jsx / Reels.jsx do it, never an
+// drawings from the Drive sections). Two kinds, as Reels.jsx does it, never an
 // endless loop (DESIGN.md Motion):
 //   ApexTrace  an orange circuit line between the blocks that draws as the visitor scrolls
 //   Seq        plays its `.apx-rv` / drawn parts when scrolled into view, again on the next visit
@@ -8,8 +8,23 @@
 // Used only by ApexSections.jsx. Reduced motion shows everything still. No data.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "framer-motion";
-import { tracePath } from "../PlanTour";
 import NetworkLogo from "../../chat/social/NetworkLogo";
+
+// Orthogonal polyline -> path with rounded corners (a PCB trace, not a zig-zag).
+function tracePath(pts, r = 14) {
+  if (pts.length < 2) return "";
+  let d = `M ${pts[0].x} ${pts[0].y}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const a = pts[i - 1], b = pts[i], c = pts[i + 1];
+    const inX = Math.sign(b.x - a.x), inY = Math.sign(b.y - a.y);
+    const outX = Math.sign(c.x - b.x), outY = Math.sign(c.y - b.y);
+    if (inX === outX && inY === outY) { d += ` L ${b.x} ${b.y}`; continue; }
+    const rr = Math.min(r, Math.hypot(b.x - a.x, b.y - a.y) / 2, Math.hypot(c.x - b.x, c.y - b.y) / 2);
+    d += ` L ${b.x - inX * rr} ${b.y - inY * rr} Q ${b.x} ${b.y} ${b.x + outX * rr} ${b.y + outY * rr}`;
+  }
+  const z = pts[pts.length - 1];
+  return `${d} L ${z.x} ${z.y}`;
+}
 
 // "pre" = waiting (hidden start state), "run" = playing, "still" = end state, no motion.
 export function usePhase() {

@@ -154,7 +154,6 @@ function ReelBlock({ item, flip, children, r, replayLabel }) {
       <div className="rl-copy">
         <p className="sll-kicker">{item.kicker}</p>
         <h3 className="rl-h">{item.title}</h3>
-        <p className="rl-line">{item.line}</p>
       </div>
       <figure className="rl-fig" ref={r.ref} aria-label={item.aria}>
         <div className="rl-stage">{children}</div>
@@ -408,7 +407,6 @@ export const REEL_CSS = `
   .rl-flip { grid-template-columns: 400px minmax(0, 1fr); }
   .rl-flip .rl-copy { order: 2; }
   .rl-h { font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; letter-spacing: -.02em; line-height: 1.08; margin: 0 0 14px; }
-  .rl-line { font-size: 18px; line-height: 1.55; color: #4b5563; margin: 0; max-width: 500px; }
   .rl-fig { margin: 0; }
   .rl-stage { position: relative; height: 600px; border-radius: 28px; overflow: hidden; background: radial-gradient(120% 75% at 50% 0%, #ffffff, #eceef2 70%, #e4e7ec); }
   .rl-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 12px; line-height: 1.4; color: #6b7280; }
@@ -570,7 +568,6 @@ export const REEL_CSS = `
     .rl-flip .rl-copy { order: 0; }
     .rl-fig { width: 100%; max-width: 400px; margin: 0 auto; }
     .rl-list { gap: 52px; }
-    .rl-line { font-size: 16px; }
   }
   @media (max-width: 420px) {
     .rl-stage { height: 540px; }

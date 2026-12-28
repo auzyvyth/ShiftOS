@@ -10,6 +10,10 @@ the chat notes and not checked against code.
 
 ## 28 Dec 2026
 
+- /for-salesmen rebuilt to tell one story (owner: cluttered, no story): opening, three moving jobs, the calculator,
+  real feedback and counts, Apex, prices, five questions. Removed the text blocks, written scenarios, plan tour,
+  page video, step guides and extra links. The footer there drops the dealer advert and dealer prices, and two
+  footer lines now show in Malay. (staging)
 - Apex sections cut down to the moving parts (owner: "too much words"): no comparison table, bullet text or
   auto-post switches. (staging)
 - Apex is no longer marked coming soon (owner: it is ready to use). /for-salesmen gets separate Apex sections in the

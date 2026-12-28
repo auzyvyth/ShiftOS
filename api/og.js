@@ -1195,7 +1195,7 @@ const STATIC_PAGES = {
     const c = SL.landingCopy("ms");
     // SELLER-PROOF: the same two counts the page shows (counts only). Any failure = no line.
     const pc = await proofCounts();
-    const proofLine = pc ? `<p><strong>${esc(proofSentence(pc, "ms"))}</strong>${pc.paying >= 2 ? ` · <strong>${pc.paying}</strong> ${esc(c.short.offer.proofPaying)}` : ""}</p>` : "";
+    const proofLine = pc ? `<p><strong>${esc(proofSentence(pc, "ms"))}</strong></p>` : "";
     const li = (xs) => xs.map((x) => `<li>${esc(x)}</li>`).join("");
     const body = `  <main>
     <p>${esc(c.heroEyebrow)}</p>

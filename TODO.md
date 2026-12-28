@@ -332,6 +332,7 @@ nobody live, then run `select ops_daily_checkup();` once as postgres and confirm
 - [ ] Add honeypot touches and Dependabot counts to the message once HONEYPOT-1 is live.
 
 ## PAGE-VIDEO: /for-salesmen "Scroll through a real Premium page" (owner, 2026-11-28)
+Removed from the page 2026-12-28 (page clean-up). The video files and `tools/page-video/record.cjs` are kept.
 Built (not on staging): `src/components/salesmanLanding/PageVideo.jsx` under the plan tour, in a browser-window frame; video
 `public/for-salesmen/premium-page-scroll-v2.mp4` (0.75 MB, 16.3 s, 1280x800, loads only when scrolled near). Recorded at DESKTOP size from
 the live data of `/s/premiummotors?brand=perodua` (owner: desktop, Perodua only), `tools/page-video/record.cjs`.
@@ -1165,8 +1166,6 @@ of `src/config/salesmanLandingCopy.js`. Still open:
   fractional seconds on premiummotors). If any is a real buyer, blur it.
 - [ ] Owner to confirm the 4 public cars on `premiummotors` (the page's example)
   are real stock. If they are demo cars, they are fake listings shown to buyers.
-- [ ] A real screenshot of the Premium "This week" list for PlanTour (the old
-  `premium-thisweek.png` was Lite's Today's Agenda, so the section was removed).
 - [ ] A real screenshot of Live presentation would beat the hero recreation.
 
 ## PLAT-STATE: /platform says things that aren't true — audited + first pass shipped 2026-10-05
