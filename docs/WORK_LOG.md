@@ -10,6 +10,8 @@ the chat notes and not checked against code.
 
 ## 28 Dec 2026
 
+- Apex sections cut down to the moving parts (owner: "too much words"): no comparison table, bullet text or
+  auto-post switches. (staging)
 - Apex is no longer marked coming soon (owner: it is ready to use). /for-salesmen gets separate Apex sections in the
   Apex dashboard's dark theme: Drive against Apex, auto-post, comment to buyer, post numbers, dashboard. The app's own
   cards run on labelled sample data. (staging)

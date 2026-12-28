@@ -1214,12 +1214,7 @@ const STATIC_PAGES = {
     <h2>${esc(c.features.kicker)}: ${esc(c.features.title)}</h2>
     ${c.features.items.map((f) => `<h3>${esc(f.title)}</h3><p>${esc(f.body)}</p>`).join("\n    ")}
     <h2>${esc(c.short.apex.kicker)}: ${esc(c.short.apex.title)}</h2>
-    <p>${esc(c.short.apex.line)} ${esc(c.short.apex.accounts)}</p>
-    <h3>${esc(c.short.apex.compare.title)}</h3>
-    <ul>${c.short.apex.compare.rows.map(([task, drive, apex]) => `<li><strong>${esc(task)}:</strong> Drive: ${esc(drive)}. Apex: ${esc(apex)}.</li>`).join("")}</ul>
-    <h3>${esc(c.short.apex.post.title)}</h3><ul>${li(c.short.apex.post.points)}</ul>
-    <h3>${esc(c.short.apex.chat.title)}</h3><p>${esc(c.short.apex.chat.line)}</p>
-    <h3>${esc(c.short.apex.stats.title)}</h3><p>${esc(c.short.apex.stats.line)}</p>
+    <ul>${li([c.short.apex.post.title, c.short.apex.chat.title, c.short.apex.stats.title, c.short.apex.dash.title])}</ul>
     <h2>${esc(c.crawler.pricing)}</h2>
     <h3>${esc(c.crawler.premiumPrice)}</h3><ul>${li(c.plans.premiumBullets)}</ul>
     <h3>${esc(c.crawler.litePrice)}</h3><ul>${li(c.plans.liteBullets)}</ul>

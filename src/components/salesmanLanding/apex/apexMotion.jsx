@@ -3,7 +3,8 @@
 // endless loop (DESIGN.md Motion):
 //   ApexTrace  an orange circuit line between the blocks that draws as the visitor scrolls
 //   Seq        plays its `.apx-rv` / drawn parts when scrolled into view, again on the next visit
-// FanOut is the car going out to Facebook, Instagram and TikTok; Tick is a drawn check mark.
+// FanOut is the car going out to Facebook, Instagram and TikTok (TikTok takes one tap, so its
+// label says so: it is never automatic).
 // Used only by ApexSections.jsx. Reduced motion shows everything still. No data.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "framer-motion";
@@ -55,20 +56,12 @@ export function useRamp(phase, ms = 1300) {
   return k;
 }
 
-export function Tick() {
-  return (
-    <svg className="apx-tick" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-      <path pathLength="1" d="M2 7.5l3.2 3.2L12 3.6" />
-    </svg>
-  );
-}
-
 // Three lines from the car above to the three networks, a dot running down each.
 const WIRES = ["M200 0 V26 Q200 38 188 38 H78 Q66 38 66 50 V84", "M200 0 V84", "M200 0 V26 Q200 38 212 38 H322 Q334 38 334 50 V84"];
 const NETS = [
   { key: "facebook", label: "Facebook", x: 66 },
   { key: "instagram", label: "Instagram", x: 200 },
-  { key: "tiktok", label: "TikTok", x: 334 },
+  { key: "tiktok", label: "TikTok · 1 tap", x: 334 },
 ];
 const NOTE = "M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.59c.27 0 .52.04.77.11V9.77a5.76 5.76 0 0 0-.77-.05 5.7 5.7 0 1 0 5.68 5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.24-1.48Z";
 
@@ -198,13 +191,12 @@ export const MOTION_CSS = `
 .apx-seq[data-phase="run"] .apx-rv { animation: apx-in .5s cubic-bezier(.2,.8,.2,1) var(--d, 0s) both; }
 @keyframes apx-in { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
 
-.apx-tick { flex-shrink: 0; margin-top: 2px; }
-.apx-tick path, .apx-link path { fill: none; stroke: #ea792d; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; }
-.apx-seq[data-phase="pre"] .apx-tick path, .apx-seq[data-phase="pre"] .apx-link path { stroke-dashoffset: 1; opacity: 0; }
-.apx-seq[data-phase="run"] .apx-tick path, .apx-seq[data-phase="run"] .apx-link path { animation: apx-draw .45s ease var(--d, 0s) both; }
+.apx-link path { fill: none; stroke: #ea792d; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; }
+.apx-seq[data-phase="pre"] .apx-link path { stroke-dashoffset: 1; opacity: 0; }
+.apx-seq[data-phase="run"] .apx-link path { animation: apx-draw .45s ease var(--d, 0s) both; }
 @keyframes apx-draw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
 
-.apx-fan { display: block; width: 100%; height: auto; overflow: visible; }
+.apx-fan { display: block; width: 100%; height: auto; overflow: visible; margin-top: 0; }
 .apx-wire { fill: none; stroke: rgba(255,255,255,.14); stroke-width: 2; }
 .apx-wire-lit { fill: none; stroke: #ea792d; stroke-width: 2; stroke-dasharray: 1 1; }
 .apx-pulse { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-dasharray: .07 1; stroke-dashoffset: .07; opacity: 0; }
