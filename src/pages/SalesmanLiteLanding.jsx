@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n/config";
@@ -18,7 +18,6 @@ import MarketplaceFooter from "../components/MarketplaceFooter";
 import PlanTour from "../components/salesmanLanding/PlanTour";
 import PageVideo from "../components/salesmanLanding/PageVideo";
 import PricingCards from "../components/pricing/PricingCards";
-import ApexSection from "../components/salesmanLanding/ApexSection";
 import { salesmanPricingCards, PRICING_FEATURES_LABEL } from "../utils/plans";
 import LiveDemo from "../components/salesmanLanding/LiveDemo";
 import { HeroReel, FeatureReels } from "../components/salesmanLanding/Reels";
@@ -28,10 +27,13 @@ import { PLAN_CONFIG, OPS_WHATSAPP } from "../utils/planConfig";
 import { isGoogleBlockedBrowser } from "../utils/installPrompt";
 import { trackEvent } from "../utils/analytics";
 import { OG_IMAGES } from "../config/ogImages";
+import SectionBoundary from "../components/SectionBoundary";
 import {
   CANON, SEO_KEYWORDS, SOFTWARE_LD, FAQ_LD, FAQ_LD_EN, webpageLd, EXAMPLE_PAGE,
   DEFAULT_LANG, LANG_KEY, LANDING_COPY, landingCopy,
 } from "../config/salesmanLandingCopy";
+
+const ApexSections = lazy(() => import("../components/salesmanLanding/apex/ApexSections"));
 
 // Short on purpose (owner, 2026-10-23): one line per idea with a real picture
 // beside it (the live presenter, a loan poster drawn by the real renderer, the
@@ -152,6 +154,7 @@ export default function SalesmanLiteLanding() {
   const proof = useSellerProof(); // SELLER-PROOF: live counts, null until loaded
   const heroRef = useRef(null);
   const pricingRef = useRef(null);
+  const apexRef = useRef(null); // the Drive trial button stays off the Apex sections
   const finalRef = useRef(null);
   const [sticky, setSticky] = useState(false);
   useEffect(() => {
@@ -160,10 +163,10 @@ export default function SalesmanLiteLanding() {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => seen.set(e.target, e.isIntersecting));
       const hero = seen.get(heroRef.current);
-      const end = seen.get(pricingRef.current) || seen.get(finalRef.current);
+      const end = seen.get(apexRef.current) || seen.get(pricingRef.current) || seen.get(finalRef.current);
       setSticky(hero === false && !end);
     });
-    [heroRef, pricingRef, finalRef].forEach((r) => r.current && io.observe(r.current));
+    [heroRef, apexRef, pricingRef, finalRef].forEach((r) => r.current && io.observe(r.current));
     return () => io.disconnect();
   }, []);
 
@@ -364,8 +367,14 @@ export default function SalesmanLiteLanding() {
           </div>
         </section>
 
-        {/* ── Drevo Apex: auto-posting, "coming soon" until proOpen ── */}
-        <ApexSection copy={s.apex} lang={lang} onCta={onWa("apex")} />
+        {/* ── Drevo Apex: its own dark sections, in the Apex dashboard's theme ── */}
+        <div ref={apexRef}>
+          <SectionBoundary name="apex" silent>
+            <Suspense fallback={<div style={{ minHeight: 600, background: "#0c0807" }} />}>
+              <ApexSections copy={s.apex} lang={lang} onCta={onWa("apex")} />
+            </Suspense>
+          </SectionBoundary>
+        </div>
 
         {/* ── Plans: Premium first, then Lite, then Apex, then how paying works ── */}
         <section className="sll-section sll-section-alt" id="pricing" ref={pricingRef}>

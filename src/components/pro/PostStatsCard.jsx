@@ -29,9 +29,10 @@ const EYEBROW = { fontSize: T.size.xs, fontWeight: T.weight.semibold, color: P.t
 const plainBtn = { height: 36, padding: '0 14px', borderRadius: 10, fontSize: T.size.sm, fontWeight: T.weight.semibold, fontFamily: 'inherit', cursor: 'pointer', border: `1px solid ${P.line}`, background: 'transparent', color: P.textSec };
 const swatch = (n) => ({ width: 8, height: 8, borderRadius: 2, background: n.fill, border: `1px solid ${n.edge}`, flexShrink: 0 });
 
-export default function PostStatsCard({ userId, cars = [], isMobile, style }) {
+// `demo` = ready-made data: draws the card without reading anything (the /for-salesmen Apex sample).
+export default function PostStatsCard({ userId, cars = [], isMobile, style, demo }) {
   const { t, i18n } = useTranslation();
-  const kept = cache && cache.userId === userId && Date.now() - cache.at < KEEP_MS ? cache.data : null;
+  const kept = demo || (cache && cache.userId === userId && Date.now() - cache.at < KEEP_MS ? cache.data : null);
   const [data, setData] = useState(kept); // null = loading
   const [error, setError] = useState(false);
   const [all, setAll] = useState(false);

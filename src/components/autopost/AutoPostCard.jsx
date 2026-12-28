@@ -27,15 +27,16 @@ const NETS = [
 ];
 const RULES = [['post_new', 'ruleNew'], ['post_price', 'rulePrice']];
 
-export default function AutoPostCard({ userId, accounts }) {
+// `demo` = { row, queue }: draws the card without reading or saving (the /for-salesmen Apex sample).
+export default function AutoPostCard({ userId, accounts, demo }) {
   const { t } = useTranslation();
-  const [row, setRow] = useState(undefined); // undefined = loading, null = not available yet
-  const [queue, setQueue] = useState([]);
+  const [row, setRow] = useState(demo?.row); // undefined = loading, null = not available yet
+  const [queue, setQueue] = useState(demo?.queue || []);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState(null);
 
   useEffect(() => {
-    if (!userId) return undefined;
+    if (demo || !userId) return undefined;
     let dead = false;
     (async () => {
       const s = await supabase.from('seller_autopost_settings').select('*').eq('seller_id', userId).maybeSingle();
@@ -52,6 +53,7 @@ export default function AutoPostCard({ userId, accounts }) {
   if (!row) return null;
 
   const save = async (next) => {
+    if (demo) return;
     const prev = row;
     setRow(next); setSaving(true); setMsg(null);
     const { error } = await supabase.rpc('set_seller_autopost', {
