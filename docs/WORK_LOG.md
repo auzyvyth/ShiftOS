@@ -10,6 +10,9 @@ the chat notes and not checked against code.
 
 ## 29 Dec 2026
 
+- Dealer page (/shiftos): rebuilt in a dark dealership look with one car, a sample stock screen, three problems with
+  their screens, the three dealer plans and five questions. Removed the unattributed dealer quote and the "most popular"
+  badge; salesman plans now link to /for-salesmen. Site only, no database change. (staging)
 - Compare page: the verdict now sits above the table, the table opens on the key facts only (price, monthly, price
   against market, year, mileage, chassis, warranty, running cost, plus grade/owners/loan when they matter), and the
   rest is under a "More details" drop down that stays in the page. Site only, no database change. (staging)
