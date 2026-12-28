@@ -6869,9 +6869,9 @@
       "cheapestRun": "Paling jimat guna"
     },
     "market": {
-      "below": "▼ Bawah Pasaran",
-      "fair": "● Harga Berpatutan",
-      "above": "▲ Atas Pasaran"
+      "below": "▼ Bawah purata Drevo",
+      "fair": "● Sekitar purata Drevo",
+      "above": "▲ Atas purata Drevo"
     },
     "metaTitleEmpty": "Banding Kereta Sebelah-menyebelah | Drevo",
     "metaTitleCars": "{{cars}} — Perbandingan Kereta | Drevo",
@@ -6897,16 +6897,14 @@
     "noDiff": "Kereta ini sama pada setiap medan yang ditunjukkan.",
     "verdict": "Keputusan Kami",
     "rsn": {
-      "best": "nilai keseluruhan terbaik",
       "cheaper": "RM {{n}} lebih murah",
       "fewerKm": "{{n}}k km lebih rendah",
       "newer": "{{n}} tahun lebih baharu",
       "than": "{{parts}} berbanding {{year}} {{model}}",
-      "forOnly": "{{gains}} dengan hanya RM {{m}}/bln lebih berbanding {{year}} {{model}}",
+      "forOnly": "{{gains}} dengan tambahan RM {{m}}/bln berbanding {{year}} {{model}}",
       "lowestMileage": "jarak terendah",
       "newestYear": "tahun terbaharu",
-      "bestWarranty": "waranti terbaik",
-      "balance": "keseimbangan terbaik antara harga, jarak dan umur"
+      "bestWarranty": "waranti terbaik"
     },
     "sec": {
       "key": "Maklumat utama",
@@ -6921,7 +6919,7 @@
     "row": {
       "asking": "Harga Tawaran",
       "monthly": "Anggaran Bulanan",
-      "market": "Isyarat Pasaran",
+      "market": "Berbanding di Drevo",
       "roadTax": "Cukai Jalan / thn",
       "insurance": "Insurans / thn",
       "fuelYr": "Minyak / thn",
@@ -6959,7 +6957,12 @@
       "repaired": "Dibaiki",
       "written_off": "Hapus kira"
     },
-    "verdictRest": " menawarkan nilai keseluruhan terbaik: {{reasons}} berbanding pilihan lain.",
+    "verdictRest": " menawarkan nilai keseluruhan terbaik: {{reasons}}.",
+    "verdictPlain": " menawarkan nilai keseluruhan terbaik antara kereta ini.",
+    "notRanked": "Tidak dinilai: {{cars}} (sudah terjual, tiada harga dipaparkan, atau model kereta baharu).",
+    "noVerdict": "Tiada keputusan: Nilai Terbaik hanya dinamakan apabila sekurang-kurangnya dua kereta di sini masih dijual dan memaparkan harga.",
+    "sold": "Terjual",
+    "newModel": "Model baharu",
     "copied": "Disalin!",
     "share": "Kongsi"
   },

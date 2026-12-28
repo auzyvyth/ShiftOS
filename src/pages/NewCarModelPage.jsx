@@ -83,7 +83,7 @@ export default function NewCarModelPage() {
     let alive = true;
     supabase
       .from("new_car_models")
-      .select("id, brand, model, variant, price_peninsular, price_sabah_sarawak, price_labuan, price_langkawi, effective_from, source_url, is_active, sort_order, specs")
+      .select("id, brand, model, variant, body_type, price_peninsular, price_sabah_sarawak, price_labuan, price_langkawi, effective_from, source_url, is_active, sort_order, specs")
       .eq("brand", brand)
       .eq("is_active", true)
       .order("sort_order").order("price_peninsular")
@@ -121,7 +121,7 @@ export default function NewCarModelPage() {
   const zoneCol = PRICE_ZONES.find((z) => z.key === zone)?.col || "price_peninsular";
   // The variants as the shared helpers want them: the price in the buyer's zone.
   const variants = useMemo(() => (rows || []).map((r) => ({
-    model_id: r.id, variant: r.variant, price: r[zoneCol] != null ? Number(r[zoneCol]) : null, specs: r.specs || {},
+    model_id: r.id, variant: r.variant, price: r[zoneCol] != null ? Number(r[zoneCol]) : null, specs: r.specs || {}, bodyType: r.body_type || null,
   })), [rows, zoneCol]);
   const priced = variants.filter((v) => v.price != null).sort((a, b) => a.price - b.price);
   const picked = variants.find((v) => v.model_id === pickedId) || priced[0] || variants[0] || null;
@@ -202,7 +202,7 @@ export default function NewCarModelPage() {
 
   // A year of running it, from the app's one formula for each (estimates, labelled so).
   const cc = Number(picked?.specs?.engine_cc) || null;
-  const roadTax = cc ? calcRoadTaxEst(cc) : null;
+  const roadTax = cc ? calcRoadTaxEst(cc, picked?.bodyType) : null;
   const insurance = cc && price ? calcInsuranceAnnual(price, cc, buyerState) : null;
   const fuel = cc ? estAnnualFuel({ engine_cc: cc, fuel_type: picked?.specs?.fuel || "petrol" }) : null;
   const pickName = [brand, model, picked?.variant].filter(Boolean).join(" ");

@@ -6868,9 +6868,9 @@
       "cheapestRun": "Cheapest to run"
     },
     "market": {
-      "below": "▼ Below Market",
-      "fair": "● Fair Price",
-      "above": "▲ Above Market"
+      "below": "▼ Below Drevo average",
+      "fair": "● Near Drevo average",
+      "above": "▲ Above Drevo average"
     },
     "metaTitleEmpty": "Compare Cars Side by Side | Drevo",
     "metaTitleCars": "{{cars}} — Car Comparison | Drevo",
@@ -6896,16 +6896,14 @@
     "noDiff": "These cars match on every field shown.",
     "verdict": "Our Verdict",
     "rsn": {
-      "best": "best overall value",
       "cheaper": "RM {{n}} cheaper",
       "fewerKm": "{{n}}k fewer km",
       "newer": "{{n}} yr newer",
       "than": "{{parts}} than the {{year}} {{model}}",
-      "forOnly": "{{gains}} for only RM {{m}}/mo more than the {{year}} {{model}}",
+      "forOnly": "{{gains}} for RM {{m}}/mo more than the {{year}} {{model}}",
       "lowestMileage": "lowest mileage",
       "newestYear": "newest year",
-      "bestWarranty": "best warranty",
-      "balance": "best balance of price, mileage, and age"
+      "bestWarranty": "best warranty"
     },
     "sec": {
       "key": "Key facts",
@@ -6920,7 +6918,7 @@
     "row": {
       "asking": "Asking Price",
       "monthly": "Monthly Est.",
-      "market": "Market Signal",
+      "market": "Vs Drevo Listings",
       "roadTax": "Road Tax / yr",
       "insurance": "Insurance / yr",
       "fuelYr": "Fuel / yr",
@@ -6959,7 +6957,12 @@
       "repaired": "Repaired",
       "written_off": "Written off"
     },
-    "verdictRest": " offers the best overall value — {{reasons}} compared to the alternatives.",
+    "verdictRest": " offers the best overall value — {{reasons}}.",
+    "verdictPlain": " offers the best overall value of these cars.",
+    "notRanked": "Not ranked: {{cars}} (sold, no price shown, or a new car model).",
+    "noVerdict": "No verdict: we only name a Best Value when at least two of these cars are for sale and show a price.",
+    "sold": "Sold",
+    "newModel": "New model",
     "copied": "Copied!",
     "share": "Share"
   },
