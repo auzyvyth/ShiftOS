@@ -13,6 +13,8 @@ the chat notes and not checked against code.
 - Apex is no longer marked coming soon (owner: it is ready to use). /for-salesmen gets separate Apex sections in the
   Apex dashboard's dark theme: Drive against Apex, auto-post, comment to buyer, post numbers, dashboard. The app's own
   cards run on labelled sample data. (staging)
+- Apex sections now move (owner: "too static"): a line that draws with the scroll, the car going out to the three
+  networks, the comment-to-DM chat playing through, numbers, bars and chart filling in. (staging)
 - /for-salesmen gets a Drevo Apex section and the Apex price card, both marked coming soon (owner: "Build it"). The
   interest message no longer calls TikTok posting automatic. (staging)
 

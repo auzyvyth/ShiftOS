@@ -56,7 +56,8 @@ const DESKTOP_MQ = "(min-width: 861px)";
 const MOBILE_X = 11;
 
 // Orthogonal polyline -> path with rounded corners (a PCB trace, not a zig-zag).
-function tracePath(pts, r = 14) {
+// Also used by the Apex sections (apex/apexMotion.jsx).
+export function tracePath(pts, r = 14) {
   if (pts.length < 2) return "";
   let d = `M ${pts[0].x} ${pts[0].y}`;
   for (let i = 1; i < pts.length - 1; i++) {

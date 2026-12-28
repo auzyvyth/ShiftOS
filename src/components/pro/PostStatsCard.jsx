@@ -34,6 +34,7 @@ export default function PostStatsCard({ userId, cars = [], isMobile, style, demo
   const { t, i18n } = useTranslation();
   const kept = demo || (cache && cache.userId === userId && Date.now() - cache.at < KEEP_MS ? cache.data : null);
   const [data, setData] = useState(kept); // null = loading
+  useEffect(() => { if (demo) setData(demo); }, [demo]); // the sample counts up
   const [error, setError] = useState(false);
   const [all, setAll] = useState(false);
   const [busy, setBusy] = useState('');
@@ -112,7 +113,7 @@ export default function PostStatsCard({ userId, cars = [], isMobile, style, demo
                   </span>
                 </div>
                 {/* Bar length = this post against the most viewed one; colours = where the views were. */}
-                <div style={{ display: 'flex', gap: 2, height: 7, margin: '7px 0 6px' }}>
+                <div className="ps-bar" style={{ display: 'flex', gap: 2, height: 7, margin: '7px 0 6px' }}>
                   {NETS.filter((n) => p.nets[n.key]?.views > 0).map((n) => (
                     <span key={n.key} style={{ width: `${(p.nets[n.key].views / most) * 100}%`, minWidth: 4, boxSizing: 'border-box', background: n.fill, border: `1px solid ${n.edge}`, borderRadius: 2 }} />
                   ))}
