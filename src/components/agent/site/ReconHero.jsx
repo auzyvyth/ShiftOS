@@ -17,7 +17,7 @@ import { coverObjectPosition } from '../../../utils/coverFocus';
 const fmt = (n) => Number(n).toLocaleString('en-MY');
 
 export default function ReconHero({
-  profile, cars, topButtons, waHref, waIcon, firstName, isVerified, place, role,
+  profile, cars, topButtons, waHref, onWaTap, waIcon, firstName, isVerified, place, role,
   nameHead, nameTail, stats, replyLabel, socials, socialIcons, refSlug, copy,
 }) {
   const { t } = useTranslation();
@@ -90,7 +90,7 @@ export default function ReconHero({
           </div>
         )}
         <div className="rh-act">
-          {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{waIcon}<span>WhatsApp {firstName}</span></a>}
+          {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn" onClick={onWaTap}>{waIcon}<span>WhatsApp {firstName}</span></a>}
           {socials.map((so) => (
             <a key={so.key} href={so.href} target="_blank" rel="noopener noreferrer" className="rh-ico" title={so.label} aria-label={so.label}>{socialIcons[so.key]}</a>
           ))}

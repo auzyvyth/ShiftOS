@@ -10,6 +10,10 @@ the chat notes and not checked against code.
 
 ## 28 Dec 2026
 
+- Seller page: WhatsApp taps on the main buttons (top, recon section, profile, bottom bar) were never counted; they
+  are now. (staging)
+- Cost per ad in Analytics: one link per ad, spend typed by the seller, cost per WhatsApp tap. Migration `20270114a`
+  is written and not applied; the tab stays hidden until it is. (staging)
 - Search check: the public descriptions call the dealer software DrevoOS only, and the old domain is no longer in
   any allowed-origin list (redirects kept). Edge functions need a redeploy with the release. (staging)
 - /for-salesmen rebuilt to tell one story (owner: cluttered, no story): opening, three moving jobs, the calculator,

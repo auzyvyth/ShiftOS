@@ -1,5 +1,6 @@
 import { detectChannel, ORGANIC_CHANNELS } from './detectChannel';
 import { cleanShareTag } from './shareTag';
+import { cleanAdCode } from './adLink';
 
 export { cleanShareTag };
 
@@ -22,6 +23,16 @@ export function captureRef() {
     sessionStorage.setItem('share_src', String(src).slice(0, 24));
     sessionStorage.setItem('share_src_at', Date.now());
   }
+  // AD-COST: ?ad=<code> names one paid ad (utils/adLink.js). Kept 24h like ?src=. A later
+  // tagged link without ?ad= forgets it; in-app pages with no query leave it alone.
+  const ad = cleanAdCode(params.get('ad'));
+  if (ad) {
+    sessionStorage.setItem('share_ad', ad);
+    sessionStorage.setItem('share_ad_at', Date.now());
+  } else if (params.get('src')) {
+    sessionStorage.removeItem('share_ad');
+    sessionStorage.removeItem('share_ad_at');
+  }
   // MKT-OVERVIEW (2026-12-21): ?c=<tag> names ONE post (made in Console > Marketplace >
   // Overview > Share links), so each post is counted on its own. Kept 24h like ?src=,
   // stamped on every event as metadata.c by trackEvent, counted by the DB function
@@ -41,6 +52,18 @@ export function getShareTag() {
     if (tag && at && Date.now() - Number(at) < 86400000) return tag;
     sessionStorage.removeItem('share_tag');
     sessionStorage.removeItem('share_tag_at');
+  } catch { /* storage blocked */ }
+  return null;
+}
+
+// The paid ad (?ad=) the visitor arrived through (24h window), or null.
+export function getAdCode() {
+  try {
+    const ad = sessionStorage.getItem('share_ad');
+    const at = sessionStorage.getItem('share_ad_at');
+    if (ad && at && Date.now() - Number(at) < 86400000) return ad;
+    sessionStorage.removeItem('share_ad');
+    sessionStorage.removeItem('share_ad_at');
   } catch { /* storage blocked */ }
   return null;
 }

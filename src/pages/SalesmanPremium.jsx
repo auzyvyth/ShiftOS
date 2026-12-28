@@ -8515,6 +8515,7 @@ export default function SalesmanPremium() {
  onBrokerReceived={handleBrokerReceived}
  postStatsUserId={socialAccess?.allowed && socialAccess.accounts?.some((a) => 'stats' in a) ? profile.id : null}
  onAddListing={() => { switchTab("listings"); setTimeout(() => setShowAddForm(true), 100); }}
+ adSellerId={userId} adSlug={profile?.slug || null}
  />
  </Suspense>
  )}

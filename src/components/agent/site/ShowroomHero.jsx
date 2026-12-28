@@ -264,7 +264,7 @@ const CSS = `
 @media (min-width: 1366px) { .sr-facts { display: flex; } }
 `;
 
-export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon, firstName, sellerKind, isVerified, soldCount, forSale, models, total, reviews, replyLabel, place, socials, socialIcons, types, pickedType, onPickType, shareCopied, onShare }) {
+export default function ShowroomHero({ profile, cars, topButtons, waHref, onWaTap, waIcon, firstName, sellerKind, isVerified, soldCount, forSale, models, total, reviews, replyLabel, place, socials, socialIcons, types, pickedType, onPickType, shareCopied, onShare }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'en' ? 'en' : 'ms';
   const list = cars || [];
@@ -356,7 +356,7 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
           </div>
           {place && <div className="sr-meta"><span><MapPin />{place}</span></div>}
           <div className="sr-cta">
-            {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{waIcon}<span>WhatsApp {firstName}</span></a>}
+            {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn" onClick={onWaTap}>{waIcon}<span>WhatsApp {firstName}</span></a>}
             <button type="button" className="sr-save sh" onClick={onShare} aria-label={t('apx.sharePage')}>{shareCopied ? <Check size={18} /> : <Share2 size={18} />}<span className="sr-sl">{shareCopied ? t('apx.copied') : t('apx.share')}</span></button>
           </div>
         </div>

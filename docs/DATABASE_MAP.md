@@ -153,6 +153,7 @@ App side: `sellerBrands()` in `src/utils/newCars.js`, `src/hooks/useSellerBrands
 | `seller_live_state` | Active | Who is live right now and with which car (rows come and go; empty when nobody is live). Check it before a migration. |
 | `loan_poster_uses` | Active | Monthly use count of the loan poster per seller. |
 | `agent_handover_photos` | Active | A seller's "happy customer" photos, with the buyer's consent stamp. |
+| `seller_ads` | Idle | AD-COST: one row per paid ad a seller tracks (name, where it runs, what they typed as spend). Own rows only (RLS). Visits and taps are counted by `get_my_ad_stats()` from `analytics_events.metadata.ad`. Migration `20270114a`: written 2026-12-28, not applied yet. |
 | `storefront_deliveries` | Idle | The same, for dealer storefronts. |
 | `dealer_stories` | Active | Drevo Stories: a won deal turned into a page. |
 | `dealer_story_photos` | Active | Photos on a story. |
