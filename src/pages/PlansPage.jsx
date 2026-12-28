@@ -89,7 +89,7 @@ export default function PlansPage() {
 
       <MarketplaceHeader />
 
-      <main style={{ maxWidth: 1240, margin: '0 auto', padding: `56px ${gutter} 72px` }}>
+      <main style={{ maxWidth: 1120, margin: '0 auto', padding: `56px ${gutter} 72px` }}>
         <header style={{ margin: '0 auto 44px', maxWidth: 720, textAlign: 'center' }}>
           <h1 style={{ fontSize: 'clamp(32px, 6vw, 52px)', fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.05, color: '#0b0b0f', margin: 0 }}>
             {t('pl.h1')}
