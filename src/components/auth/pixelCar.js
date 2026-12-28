@@ -126,7 +126,6 @@ export function createPixelCar({ width, height, cx, cy, carWidth }) {
   const left = cx - carWidth / 2;
   const top = cy - 20 * px;
   const ground = top + 36 * px;
-  const banner = height < 420;
 
   const sets = SHAPES.map((s) => cellsFor(s, cols, unit));
   const count = Math.max(...sets.map((s) => s.length));
@@ -168,9 +167,8 @@ export function createPixelCar({ width, height, cx, cy, carWidth }) {
     }
     // Road: a soft edge line and lane dashes moving under the wheels.
     rect(0, ground + 2, width, 1, "#ff4f63", 0.3);
-    // The phone banner has the headline right under the road, so it stays clear.
     const dash = 90;
-    for (let x = -((t * 260) % dash); !banner && x < width; x += dash) {
+    for (let x = -((t * 260) % dash); x < width; x += dash) {
       for (let k = 0; k < 4; k++) rect(x + k * 9, ground + px * 4.5, 7, 3, "#ffffff", 0.28);
     }
   }
@@ -277,7 +275,7 @@ export function createPixelCar({ width, height, cx, cy, carWidth }) {
       if (band < 7 && cur.kind !== 3) rect(x, y, size, size, "#ffffff", (1 - band / 7) * (cur.kind === 1 ? 0.18 : 0.6));
       else if (rnd(n * 3 + Math.floor(t * 4)) > 0.996) rect(x, y, size, size, "#ffffff", 0.9);
       // Reflection on the road.
-      if (!banner && n % 2 === 0) {
+      if (n % 2 === 0) {
         const ry = ground + 4 + (ground - y) * 0.28;
         rect(x, ry, size, size * 0.5, cur.c, 0.1);
       }
@@ -290,7 +288,7 @@ export function createPixelCar({ width, height, cx, cy, carWidth }) {
 }
 
 // Where the car sits for a given canvas. `inset` = px on the right covered by
-// the form card. A short, wide canvas is the phone banner.
+// the form card. A short, wide canvas is a phone held sideways.
 export function carLayout(width, height, inset = 0) {
   const free = Math.max(240, width - inset);
   if (height < 420) {

@@ -3,9 +3,10 @@ import { createPixelCar, carLayout } from "./pixelCar";
 
 const FRAME_MS = 1000 / 30; // 30 fps: smooth enough, kind to phone batteries
 
-// Canvas behind the sign-in card. Decorative only. With "reduce motion" on, it
-// paints one still frame and never starts the loop.
-export default function LoginArt({ className, inset = 0, breakpoint = 860 }) {
+// The login artwork: beside the card on desktop, the loading screen on phones.
+// Decorative only. With "reduce motion" on, it paints one still frame and never
+// starts the loop. `from` = seconds into the animation to start at.
+export default function LoginArt({ className, inset = 0, breakpoint = 860, from = 0 }) {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -19,7 +20,7 @@ export default function LoginArt({ className, inset = 0, breakpoint = 860 }) {
     let height = 0;
     let raf = 0;
     let last = 0;
-    let clock = 0;
+    let clock = from;
     let pointer = null;
 
     const rect = (x, y, w, h, colour, alpha) => {
@@ -91,7 +92,7 @@ export default function LoginArt({ className, inset = 0, breakpoint = 860 }) {
       window.removeEventListener("pointercancel", leave);
       document.documentElement.removeEventListener("pointerleave", leave);
     };
-  }, [inset, breakpoint]);
+  }, [inset, breakpoint, from]);
 
   return <canvas ref={ref} className={className} aria-hidden="true" />;
 }

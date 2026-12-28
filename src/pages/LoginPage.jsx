@@ -51,6 +51,10 @@ const TextInput = ({
 );
 
 // Drevo night: near-black with a crimson glow. Behind every state of this page.
+const PHONE = "(max-width: 860px)";
+// One change of shape, then on to the form (the art starts 4.1s into its cycle).
+const INTRO_MS = 2200;
+
 const NIGHT =
   "radial-gradient(120% 80% at 92% 0%, rgba(172,8,45,0.75), transparent 60%)," +
   "radial-gradient(70% 75% at 30% 40%, rgba(74,6,22,1), transparent 100%), #0b0609";
@@ -103,6 +107,11 @@ export default function LoginPage() {
   useEffect(() => { if (logoutNotice) clearLogoutNotice(); }, [logoutNotice]);
   const [focused, setFocused] = useState("");
   const [mounted, setMounted] = useState(false);
+  // Desktop loops the artwork beside the form. Phones play it once as a loading
+  // screen ("on" -> "leaving" -> "off") and then show the form without it.
+  const [isPhone, setIsPhone] = useState(() => window.matchMedia(PHONE).matches);
+  const [intro, setIntro] = useState(() =>
+    window.matchMedia(PHONE).matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "on" : "off");
   // /auth/callback sends failures here as ?error=auth_failed&reason=... — show
   // them, or a dead magic link looks exactly like a fresh visit.
   const [error, setError] = useState(() =>
@@ -146,6 +155,19 @@ export default function LoginPage() {
   useEffect(() => {
     document.title = t("login.meta.title", { defaultValue: "Drevo · Login" });
   }, [t]);
+
+  useEffect(() => {
+    const phone = window.matchMedia(PHONE);
+    const change = () => setIsPhone(phone.matches);
+    phone.addEventListener?.("change", change);
+    return () => phone.removeEventListener?.("change", change);
+  }, []);
+
+  useEffect(() => {
+    if (intro === "off") return undefined;
+    const id = setTimeout(() => setIntro(intro === "on" ? "leaving" : "off"), intro === "on" ? INTRO_MS : 350);
+    return () => clearTimeout(id);
+  }, [intro]);
 
   // Tick down the lockout countdown.
   useEffect(() => {
@@ -802,17 +824,22 @@ export default function LoginPage() {
         .lr-right { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
         .lr-right.in { opacity: 1; transform: translateY(0); }
 
-        /* Phones and small tablets: artwork as a banner, the card slides up over it */
+        /* Phone loading screen; tap to skip. */
+        .lr-intro { position: fixed; inset: 0; z-index: 50; width: 100%; border: 0; background: ${NIGHT}; cursor: pointer; transition: opacity .35s ease; -webkit-tap-highlight-color: transparent; }
+        .lr-intro.leaving { opacity: 0; pointer-events: none; }
+        .lr-intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        .lr-intro img { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); height: 30px; width: auto; }
+
+        /* Phones and small tablets: a short dark header, the card slides up over it */
         @media(max-width: 860px) {
           .lr { flex-direction: column; background: #FFFFFF; }
-          .lr-banner { position: relative; height: 290px; flex-shrink: 0; background: ${NIGHT}; overflow: hidden; }
-          .lr-art { position: absolute; height: 100%; }
-          .lr-brand { position: absolute; top: 18px; left: 20px; }
+          .lr-banner { flex-shrink: 0; background: ${NIGHT}; padding: 20px 20px 46px; }
+          .lr-brand { position: static; }
           .lr-brand-img { height: 19px; }
-          .lr-copy { position: absolute; left: 20px; right: 20px; bottom: 38px; width: auto; }
+          .lr-copy { position: static; width: auto; margin-top: 22px; }
           .lr-hero-title { font-size: 33px; margin-bottom: 0; line-height: 1; }
           .lr-hero-sub, .lr-copy .lr-legal { display: none; }
-          .lr-right { width: 100%; margin: -22px 0 0; min-height: calc(100vh - 268px); padding: 26px 20px 32px; justify-content: flex-start; border-radius: 22px 22px 0 0; box-shadow: none; }
+          .lr-right { width: 100%; margin: -22px 0 0; min-height: calc(100vh - 160px); padding: 26px 20px 32px; justify-content: flex-start; border-radius: 22px 22px 0 0; box-shadow: none; }
           .lr-legal-mobile { display: block !important; }
         }
         .lr-legal-mobile { display: none; font-size: 11px; color: #9ca3af; text-align: center; margin-top: 24px; }
@@ -823,12 +850,19 @@ export default function LoginPage() {
         }
       `}</style>
 
+      {intro !== "off" && (
+        <button type="button" className={`lr-intro ${intro}`} aria-label={t("login.skipIntro")} onClick={() => setIntro("leaving")}>
+          <LoginArt from={4.1} />
+          <img src="/drevo-logo-white.png" alt="" width="688" height="120" />
+        </button>
+      )}
+
       <div className="lr">
         {/* Artwork, brand and headline. This is the ONE sign-in door for buyers
             and sellers alike, so the words must fit both: no dealer sales pitch,
             no seller prices (a buyer reads those as a charge for browsing). */}
         <div className="lr-banner">
-          <LoginArt className="lr-art" inset={500} />
+          {!isPhone && <LoginArt className="lr-art" inset={500} />}
           <div className="lr-brand">
             <img src="/drevo-logo-white.png" alt="Drevo" width="688" height="120" className="lr-brand-img" />
           </div>
@@ -843,7 +877,7 @@ export default function LoginPage() {
         </div>
 
         {/* Right — form panel */}
-        <div className={`lr-right${mounted ? ' in' : ''}`}>
+        <div className={`lr-right${mounted && intro !== 'on' ? ' in' : ''}`}>
           <Link to="/" className="lr-back"><ArrowLeft size={14} /> {t("login.back")}</Link>
 
           <div className="lr-form-head">
