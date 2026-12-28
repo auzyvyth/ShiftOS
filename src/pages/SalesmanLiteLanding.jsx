@@ -96,7 +96,8 @@ function ProofCount({ end, reduce, plus = false }) {
       io.disconnect();
       const t0 = performance.now();
       const tick = (now) => {
-        const p = Math.min((now - t0) / 1400, 1);
+        // a frame's timestamp can be earlier than t0, which counted below zero
+        const p = Math.min(Math.max(now - t0, 0) / 1400, 1);
         setVal(Math.round(end * (1 - Math.pow(1 - p, 3))));
         if (p < 1) raf = requestAnimationFrame(tick);
       };
