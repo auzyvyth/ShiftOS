@@ -62,7 +62,7 @@ const CSS = `
 .pc-price span { margin-left: 3px; font-size: 14px; font-weight: 500; letter-spacing: 0; color: #9ca3af; }
 .pc-desc { margin: 12px 0 0; font-size: 14px; line-height: 1.45; color: #6b7280; min-height: 40px; }
 /* Three across: one description runs to three lines, so all keep that height and the buttons line up. */
-.pc-n3 .pc-desc { min-height: 61px; }
+@media (min-width: 861px) { .pc-n3 .pc-desc { min-height: 61px; } }
 .pc-notes { margin-top: 12px; display: grid; gap: 4px; text-align: center; }
 .pc-notes p { margin: 0; font-size: 12.5px; line-height: 1.45; color: #4b5563; }
 .pc-notes p:first-child { color: #111827; font-weight: 600; }
