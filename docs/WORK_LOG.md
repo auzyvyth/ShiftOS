@@ -8,6 +8,12 @@ Newest day first. Times are Malaysia time (MYT). "staging" means merged to the s
 released to drevo.my through a PR into `main`. A line marked *(not in git)* was work outside the repo, taken from
 the chat notes and not checked against code.
 
+## 29 Dec 2026
+
+- Compare page: the verdict now sits above the table, the table opens on the key facts only (price, monthly, price
+  against market, year, mileage, chassis, warranty, running cost, plus grade/owners/loan when they matter), and the
+  rest is under a "More details" drop down that stays in the page. Site only, no database change. (staging)
+
 ## 28 Dec 2026
 
 - Seller "Post to my socials": switching apps mid-post could drop the reply while the post still went out, and

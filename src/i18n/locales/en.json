@@ -6985,6 +6985,8 @@
     "view": "View",
     "addCar": "Add Car",
     "perMonthApprox": "~RM {{n}}/mo",
+    "moreDetails": "More details ({{n}})",
+    "lessDetails": "Show less",
     "diffShowing": "Showing differences",
     "diffOnly": "Differences only",
     "noDiff": "These cars match on every field shown.",
@@ -7002,6 +7004,7 @@
       "balance": "best balance of price, mileage, and age"
     },
     "sec": {
+      "key": "Key facts",
       "pricing": "Pricing",
       "cost": "Cost to Own",
       "costNote": "estimates only",

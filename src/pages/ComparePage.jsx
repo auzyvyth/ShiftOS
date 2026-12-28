@@ -5,7 +5,7 @@ import i18n from '../i18n/config';
 import { valLabel } from '../utils/valLabel';
 import { useMarketplaceTracking } from '../hooks/useMarketplaceTracking';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
-import { X, Share2, Check, ExternalLink, Flame, Trophy, Plus, SlidersHorizontal, Layers, ArrowLeftRight } from 'lucide-react';
+import { X, Share2, Check, ExternalLink, Flame, Trophy, Plus, SlidersHorizontal, Layers, ArrowLeftRight, ChevronDown } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 import { COMPARE_MODE_KEY } from '../hooks/useCompare';
 import HeartButton from '../components/HeartButton';
@@ -206,6 +206,7 @@ export default function ComparePage() {
   const [copied, setCopied] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [diffOnly, setDiffOnly] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   // Hysteresis: collapse the strip only once scrolled well past where it sticks
   // (~82px), and re-expand only near the top. A single threshold at the sticky
@@ -384,6 +385,9 @@ export default function ComparePage() {
         @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
         *, *::before, *::after { box-sizing: border-box; }
         .cp-row:hover .cp-val { background: var(--cp-hover, #f9fafb) !important; }
+        .cp-more > summary { list-style: none; cursor: pointer; }
+        .cp-more > summary::-webkit-details-marker { display: none; }
+        .cp-more > summary:focus-visible { outline: 2px solid #dc2626; outline-offset: -2px; }
         .cp-lbl {
           padding: clamp(8px,1.5vw,10px) clamp(8px,1.5vw,14px);
           font-size: 11px; color: var(--cp-muted, #9ca3af); font-weight: 500;
@@ -608,6 +612,19 @@ export default function ComparePage() {
 
         {/* ── Comparison rows ── */}
         <div style={{ maxWidth: 1100, margin: '0 auto', padding: '12px 16px 0' }}>
+          {/* ── Verdict: the answer, before the detail ── */}
+          {verdict && (
+            <div style={{ marginBottom: 10, background: 'var(--cp-surface,#fff)', border: '1px solid var(--cp-border,#DDE3EC)', borderLeft: '3px solid #dc2626', borderRadius: 12, padding: 'clamp(12px,2.5vw,18px)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+                <Trophy size={13} color="#dc2626" />
+                <p style={{ fontSize: 10, color: '#dc2626', textTransform: 'uppercase', letterSpacing: '0.12em', fontWeight: 700, margin: 0 }}>{t('cmp.verdict')}</p>
+              </div>
+              <p style={{ fontSize: 'clamp(13px,2vw,15px)', color: 'var(--cp-text,#374151)', lineHeight: 1.6, margin: 0, overflowWrap: 'anywhere' }}>
+                <strong style={{ color: 'var(--cp-text,#111827)' }}>{[verdict.car.year, verdict.car.brand, verdict.car.model].filter(Boolean).join(' ')}</strong>
+                {t('cmp.verdictRest', { reasons: verdictReasons })}
+              </p>
+            </div>
+          )}
           {n >= 2 && (
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
               <button
@@ -639,11 +656,14 @@ export default function ComparePage() {
               // hl:    precomputed highlight array (overrides dir)
               // cell:  custom renderCell(val,i,win)
               // show:  row-level gate independent of the diff toggle
+              // key:   rank in "Key facts" (what buyers need first). No rank, or
+              //        0, puts the row under "More details", which stays in the
+              //        page (closed <details>), so it is still findable.
               const ROWS = [
-                { sec: t('cmp.sec.pricing'), label: t('cmp.row.asking'), get: c => c.selling_price, fmt: v => fmtAsk(v), dir: 'low' },
-                { sec: t('cmp.sec.pricing'), label: t('cmp.row.monthly'), get: c => calcMonthly(c.selling_price, c), fmt: m => m ? `RM ${m.toLocaleString()}` : '—' },
+                { sec: t('cmp.sec.pricing'), label: t('cmp.row.asking'), key: 1, get: c => c.selling_price, fmt: v => fmtAsk(v), dir: 'low' },
+                { sec: t('cmp.sec.pricing'), label: t('cmp.row.monthly'), key: 2, get: c => calcMonthly(c.selling_price, c), fmt: m => m ? `RM ${m.toLocaleString()}` : '—' },
                 {
-                  sec: t('cmp.sec.pricing'), label: t('cmp.row.market'),
+                  sec: t('cmp.sec.pricing'), label: t('cmp.row.market'), key: 3,
                   show: () => cars.some(c => c.market_avg_price),
                   get: c => (!c.market_avg_price || !c.selling_price || c.condition === 'new') ? null
                     : c.selling_price <= c.market_avg_price * 0.93 ? 'below'
@@ -660,17 +680,17 @@ export default function ComparePage() {
                 { sec: t('cmp.sec.cost'), label: t('cmp.row.insurance'), get: c => calcInsuranceAnnual(c.selling_price, c.engine_cc, c.state), fmt: v => v ? `~${fmtRM(v)}` : '—', dir: 'low' },
                 { sec: t('cmp.sec.cost'), label: t('cmp.row.fuelYr'), get: c => estAnnualFuel(c)?.rm ?? null, fmt: (v, c) => { const f = estAnnualFuel(c); return f ? `${f.estimated ? '~' : ''}${fmtRM(f.rm)}` : '—'; }, dir: 'low' },
                 {
-                  sec: t('cmp.sec.cost'), label: t('cmp.row.running'), get: c => estRunningCost(c), fmt: v => v ? `~${fmtRM(v)}` : '—', dir: 'low',
+                  sec: t('cmp.sec.cost'), label: t('cmp.row.running'), key: 12, get: c => estRunningCost(c), fmt: v => v ? `~${fmtRM(v)}` : '—', dir: 'low',
                   cell: (val, i, win) => {
                     const rc = estRunningCost(cars[i]);
                     return <span style={{ fontWeight: win ? 700 : 600, color: win ? 'var(--cp-win,#16a34a)' : 'var(--cp-text,#374151)' }}>{rc ? `~${fmtRM(rc)}` : '—'}</span>;
                   },
                 },
 
-                { sec: t('cmp.sec.basics'), label: t('cmp.row.year'), get: c => c.year, fmt: v => v || '—', dir: 'high' },
-                { sec: t('cmp.sec.basics'), label: t('cmp.row.mileage'), get: c => c.mileage, fmt: v => v ? `${Number(v).toLocaleString()} km` : '—', dir: 'low' },
+                { sec: t('cmp.sec.basics'), label: t('cmp.row.year'), key: 4, get: c => c.year, fmt: v => v || '—', dir: 'high' },
+                { sec: t('cmp.sec.basics'), label: t('cmp.row.mileage'), key: 5, get: c => c.mileage, fmt: v => v ? `${Number(v).toLocaleString()} km` : '—', dir: 'low' },
                 { sec: t('cmp.sec.basics'), label: t('cmp.row.condition'), get: c => c.condition, fmt: v => v ? (v === 'recon' ? t('lst.chip.recon') : v === 'used' ? t('lst.chip.used') : v === 'new' ? t('mkt.new') : v) : '—' },
-                { sec: t('cmp.sec.basics'), label: t('cmp.row.owners'), get: c => c.previous_owners, fmt: v => v != null ? String(v) : '—', dir: 'low' },
+                { sec: t('cmp.sec.basics'), label: t('cmp.row.owners'), key: cars.some(c => c.previous_owners != null) ? 9 : 0, get: c => c.previous_owners, fmt: v => v != null ? String(v) : '—', dir: 'low' },
                 { sec: t('cmp.sec.basics'), label: t('cmp.row.location'), get: c => [c.city, c.state].filter(Boolean).join(', '), fmt: v => v || '—' },
 
                 { sec: t('cmp.sec.specs'), label: t('cmp.row.cc'), get: c => c.engine_cc, fmt: v => v ? `${Number(v).toLocaleString()} cc` : '—' },
@@ -681,10 +701,10 @@ export default function ComparePage() {
 
                 { sec: t('cmp.sec.recon'), show: () => hasRecon, label: t('cmp.row.recon'), get: c => c.is_recon ? t('cmp.yes') : t('cmp.no') },
                 { sec: t('cmp.sec.recon'), show: () => hasRecon, label: t('cmp.row.country'), get: c => c.import_country, fmt: v => v || '—' },
-                { sec: t('cmp.sec.recon'), show: () => hasRecon, label: t('cmp.row.extGrade'), get: c => c.auction_grade, fmt: v => v || '—', dir: 'high', hlGet: c => gradeNum(c.auction_grade) },
-                { sec: t('cmp.sec.recon'), show: () => hasRecon, label: t('cmp.row.intGrade'), get: c => c.interior_grade, fmt: v => v || '—', dir: 'high', hlGet: c => gradeNum(c.interior_grade) },
+                { sec: t('cmp.sec.recon'), show: () => hasRecon, label: t('cmp.row.extGrade'), key: cars.some(c => c.auction_grade) ? 7 : 0, get: c => c.auction_grade, fmt: v => v || '—', dir: 'high', hlGet: c => gradeNum(c.auction_grade) },
+                { sec: t('cmp.sec.recon'), show: () => hasRecon, label: t('cmp.row.intGrade'), key: cars.some(c => c.interior_grade) ? 8 : 0, get: c => c.interior_grade, fmt: v => v || '—', dir: 'high', hlGet: c => gradeNum(c.interior_grade) },
                 {
-                  sec: t('cmp.sec.recon'), show: () => hasRecon, label: t('cmp.row.chassis'), get: c => c.chassis_status, fmt: v => v ? t(`cmp.chassis.${v}`, { defaultValue: v }) : '—',
+                  sec: t('cmp.sec.recon'), show: () => hasRecon, label: t('cmp.row.chassis'), key: cars.some(c => c.chassis_status) ? 6 : 0, get: c => c.chassis_status, fmt: v => v ? t(`cmp.chassis.${v}`, { defaultValue: v }) : '—',
                   cell: val => (
                     <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                       <span style={{ width: 6, height: 6, borderRadius: '50%', flexShrink: 0, background: val === 'clean' ? '#22c55e' : val === 'repaired' ? '#eab308' : val === 'written_off' ? '#dc2626' : '#d1d5db' }} />
@@ -708,8 +728,8 @@ export default function ComparePage() {
                   },
                 },
                 { sec: t('cmp.sec.trust'), label: t('cmp.row.documents'), get: c => Array.isArray(c.document_types) ? c.document_types.length : 0, fmt: cnt => cnt > 0 ? t('cmp.docs', { count: cnt }) : t('cmp.none'), dir: 'high' },
-                { sec: t('cmp.sec.trust'), label: t('cmp.row.warranty'), get: c => c.warranty_months || 0, fmt: v => v > 0 ? t('cmp.months', { v }) : t('cmp.none'), dir: 'high' },
-                { sec: t('cmp.sec.trust'), label: t('cmp.row.loanEligible'), get: c => c.loan_eligible === false ? t('cmp.no') : t('cmp.yes'), hl: loanHL },
+                { sec: t('cmp.sec.trust'), label: t('cmp.row.warranty'), key: 10, get: c => c.warranty_months || 0, fmt: v => v > 0 ? t('cmp.months', { v }) : t('cmp.none'), dir: 'high' },
+                { sec: t('cmp.sec.trust'), label: t('cmp.row.loanEligible'), key: cars.some(c => c.loan_eligible === false) ? 11 : 0, get: c => c.loan_eligible === false ? t('cmp.no') : t('cmp.yes'), hl: loanHL },
                 { sec: t('cmp.sec.trust'), label: t('cmp.row.daysListed'), get: c => ageDays(c.created_at), fmt: v => v != null ? t('cmp.days', { n: v }) : '—', dir: 'low' },
                 {
                   sec: t('cmp.sec.trust'), label: t('cmp.row.listingScore'), get: c => completeness(c), dir: 'high',
@@ -728,7 +748,9 @@ export default function ComparePage() {
               ];
 
               const dispOf = (d, c) => d.fmt ? d.fmt(d.get(c), c) : (d.get(c) == null ? '—' : String(d.get(c)));
-              const out = [];
+              const top = [];
+              const more = [];
+              let moreCount = 0;
               let lastSec = null;
               for (const d of ROWS) {
                 if (d.show && !d.show()) continue;
@@ -736,30 +758,38 @@ export default function ComparePage() {
                 // Diff-only: drop rows where every car shows the same display value
                 if (diffOnly && new Set(disp).size <= 1) continue;
                 const highlight = d.hl ? d.hl : (d.dir ? smartHL(cars.map(d.hlGet || d.get), d.dir, n) : null);
-                if (d.sec !== lastSec) { out.push(<Sec key={`sec-${d.sec}`} label={d.sec} note={d.secNote} />); lastSec = d.sec; }
                 const values = d.cell ? cars.map(d.get) : disp;
-                out.push(<Row key={`${d.sec}-${d.label}`} label={d.label} values={values} highlight={highlight} renderCell={d.cell} />);
+                const row = <Row key={`${d.sec}-${d.label}`} label={d.label} values={values} highlight={highlight} renderCell={d.cell} />;
+                if (d.key) { top.push({ rank: d.key, row }); continue; }
+                if (d.sec !== lastSec) { more.push(<Sec key={`sec-${d.sec}`} label={d.sec} note={d.secNote} />); lastSec = d.sec; }
+                more.push(row);
+                moreCount += 1;
               }
-              if (out.length === 0) {
-                out.push(<div key="nodiff" style={{ padding: '24px 14px', textAlign: 'center', fontSize: 13, color: 'var(--cp-muted,#9ca3af)' }}>{t('cmp.noDiff')}</div>);
+              if (!top.length && !moreCount) {
+                return <div style={{ padding: '24px 14px', textAlign: 'center', fontSize: 13, color: 'var(--cp-muted,#9ca3af)' }}>{t('cmp.noDiff')}</div>;
               }
-              return out;
+              return (
+                <>
+                  {top.length > 0 && <Sec label={t('cmp.sec.key')} />}
+                  {top.sort((x, y) => x.rank - y.rank).map(x => x.row)}
+                  {moreCount > 0 && (
+                    <details className="cp-more" open={moreOpen} onToggle={e => setMoreOpen(e.currentTarget.open)}>
+                      <summary style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '13px 14px', fontSize: 13, fontWeight: 700, color: '#dc2626', background: 'var(--cp-sechead,#fafafa)', borderTop: '1px solid var(--cp-border,#e5e7eb)' }}>
+                        {moreOpen ? t('cmp.lessDetails') : t('cmp.moreDetails', { n: moreCount })}
+                        <ChevronDown size={14} style={{ transform: moreOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+                      </summary>
+                      {more}
+                    </details>
+                  )}
+                </>
+              );
             })()}
 
           </div>
 
-          {/* ── Verdict ── */}
+          {/* ── Links to each car ── */}
           {verdict && (
-            <div style={{ marginTop: 14, background: 'var(--cp-surface,#fff)', border: '1px solid var(--cp-border,#DDE3EC)', borderLeft: '3px solid #dc2626', borderRadius: 12, padding: 'clamp(14px,3vw,22px)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                <Trophy size={13} color="#dc2626" />
-                <p style={{ fontSize: 10, color: '#dc2626', textTransform: 'uppercase', letterSpacing: '0.12em', fontWeight: 700, margin: 0 }}>{t('cmp.verdict')}</p>
-              </div>
-              <p style={{ fontSize: 'clamp(13px,2vw,15px)', color: 'var(--cp-text,#374151)', lineHeight: 1.65, margin: '0 0 14px', overflowWrap: 'anywhere' }}>
-                <strong style={{ color: 'var(--cp-text,#111827)' }}>{[verdict.car.year, verdict.car.brand, verdict.car.model].filter(Boolean).join(' ')}</strong>
-                {t('cmp.verdictRest', { reasons: verdictReasons })}
-              </p>
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
                 {cars.map(car => car.slug && (
                   <Link
                     key={car.id}
@@ -778,7 +808,6 @@ export default function ComparePage() {
                   </Link>
                 ))}
               </div>
-            </div>
           )}
 
         </div>

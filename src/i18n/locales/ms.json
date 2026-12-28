@@ -6986,6 +6986,8 @@
     "view": "Lihat",
     "addCar": "Tambah Kereta",
     "perMonthApprox": "~RM {{n}}/bln",
+    "moreDetails": "Butiran lanjut ({{n}})",
+    "lessDetails": "Tutup butiran",
     "diffShowing": "Menunjukkan perbezaan",
     "diffOnly": "Perbezaan sahaja",
     "noDiff": "Kereta ini sama pada setiap medan yang ditunjukkan.",
@@ -7003,6 +7005,7 @@
       "balance": "keseimbangan terbaik antara harga, jarak dan umur"
     },
     "sec": {
+      "key": "Maklumat utama",
       "pricing": "Harga",
       "cost": "Kos Pemilikan",
       "costNote": "anggaran sahaja",
