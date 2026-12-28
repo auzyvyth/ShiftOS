@@ -25,7 +25,10 @@ import "../../../theme/proSkin.css";
 
 const noop = () => {};
 
-// Up to 3 of the example account's real cars, for the photos. None on a failed read.
+// The example account's real cars that the sample names (the DM, the post numbers, the car
+// stack), so photo and words match. None on a failed read, or once a car is gone.
+const SAMPLE_MODELS = ["GR86", "MX-5", "Civic"];
+
 function useExampleCars() {
   const [cars, setCars] = useState([]);
   useEffect(() => {
@@ -33,10 +36,11 @@ function useExampleCars() {
     withTimeout(
       publicClient.from("public_car_listings").select("id,year,brand,model,variant,images")
         .eq("dealer_id", CARD_SELLER_ID).eq("is_model_card", false).eq("status", "available")
-        .order("created_at", { ascending: false }).limit(8),
+        .in("model", SAMPLE_MODELS),
       8000,
     ).then(({ data }) => {
-      if (!dead && Array.isArray(data)) setCars(data.filter((c) => c.images?.[0]).slice(0, 3));
+      if (dead || !Array.isArray(data)) return;
+      setCars(SAMPLE_MODELS.map((m) => data.find((c) => c.model === m && c.images?.[0])).filter(Boolean));
     }).catch(noop);
     return () => { dead = true; };
   }, []);
@@ -49,7 +53,7 @@ export default function ApexSections({ copy, lang, onCta }) {
   const [rows] = useState(() => trafficRows());
   const [stats] = useState(() => postStats());
   const stack = cars.map((car, i) => ({ car, views: [412, 286, 174][i], taps: [19, 11, 6][i] }));
-  const photo = cars[0]?.images?.[0];
+  const photo = cars.find((c) => c.model === SAMPLE_MODELS[0])?.images[0];
   const { compare, post, chat, dash } = copy;
 
   const button = (
