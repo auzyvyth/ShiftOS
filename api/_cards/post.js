@@ -37,7 +37,8 @@ export const H_STORY = 1920;  // Story (9:16)
 const LOGO_W = 230;                      // drevo-logo-white.png is 688x120
 const LOGO_H = Math.round(LOGO_W * 120 / 688);
 const MAX_BYTES = 15 * 1024 * 1024;
-const PUBLIC_PHOTO = /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/car-images\//;
+// A seller's upload, or one of our own catalogue pictures (some new-model cards only have that).
+const PUBLIC_PHOTO = /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/car-images\/|^https:\/\/drevo\.my\/new-cars\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/;
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url));
 const LOGO = read('../../public/drevo-logo-white.png');

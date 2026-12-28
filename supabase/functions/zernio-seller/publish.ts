@@ -98,6 +98,8 @@ export function formatsOf(it: Item): Format[] {
   if (!STORY_OK.includes(it?.platform)) return out.includes("feed") ? ["feed"] : [];
   return out;
 }
+// Our own catalogue pictures: some new-model cards only have these. api/_cards/post.js accepts the same.
+const CATALOGUE_PHOTO = /^https:\/\/drevo\.my\/new-cars\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/;
 type Out = { status: number; body: Record<string, unknown> };
 
 // `car` = a car_listings row read with the service role: id, slug, status, dealer_id, images.
@@ -124,7 +126,7 @@ export async function sendCarPost(ctx: Ctx, sellerId: string, car: any, items: I
 
   const picked = (Array.isArray(car.images) ? car.images : [])
     .map((u: unknown, i: number) => ({ u, i }))
-    .filter((x: any) => typeof x.u === "string" && PUBLIC_PHOTO.test(x.u))
+    .filter((x: any) => typeof x.u === "string" && (PUBLIC_PHOTO.test(x.u) || CATALOGUE_PHOTO.test(x.u)))
     .slice(0, MAX_DESIGN_PHOTOS);
   const wantsStory = items.some((it) => formatsOf(it).includes("story"));
   const built = video ? { photos: [] as string[], storyPhoto: null as string | null, feed: "asal", story: "asal" } : slidesFor(car, picked, design);
