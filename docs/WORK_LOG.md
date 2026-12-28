@@ -10,6 +10,8 @@ the chat notes and not checked against code.
 
 ## 28 Dec 2026
 
+- `zernio-seller` redeployed on its own (owner: "Function only"), from branch `fn/dealer-stock-post`: the previous
+  live version plus posting a dealer car on a seller's page. drevo.my was not released. (live function)
 - Seller page: WhatsApp taps on the main buttons (top, recon section, profile, bottom bar) were never counted; they
   are now. (staging)
 - Cost per ad in Analytics: one link per ad, spend typed by the seller, cost per WhatsApp tap. Migration `20270114a`
