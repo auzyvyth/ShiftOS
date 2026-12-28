@@ -18,6 +18,7 @@ import MarketplaceFooter from "../components/MarketplaceFooter";
 import PlanTour from "../components/salesmanLanding/PlanTour";
 import PageVideo from "../components/salesmanLanding/PageVideo";
 import PricingCards from "../components/pricing/PricingCards";
+import ApexSection from "../components/salesmanLanding/ApexSection";
 import { salesmanPricingCards, PRICING_FEATURES_LABEL } from "../utils/plans";
 import LiveDemo from "../components/salesmanLanding/LiveDemo";
 import { HeroReel, FeatureReels } from "../components/salesmanLanding/Reels";
@@ -363,13 +364,16 @@ export default function SalesmanLiteLanding() {
           </div>
         </section>
 
-        {/* ── Plans: Premium first, then Lite, then how paying works ── */}
+        {/* ── Drevo Apex: auto-posting, "coming soon" until proOpen ── */}
+        <ApexSection copy={s.apex} lang={lang} onCta={onWa("apex")} />
+
+        {/* ── Plans: Premium first, then Lite, then Apex, then how paying works ── */}
         <section className="sll-section sll-section-alt" id="pricing" ref={pricingRef}>
           <div className="sll-wrap">
             <p className="sll-kicker">{s.plansKicker}</p>
             <h2 className="sll-h2">{s.plansTitle}</h2>
             <div className="sll-pc">
-              <PricingCards cards={inApp ? salesmanPricingCards(lang).map((c) => ({ ...c, selfTo: undefined })) : salesmanPricingCards(lang)} featuresLabel={PRICING_FEATURES_LABEL[lang] || PRICING_FEATURES_LABEL.en} />
+              <PricingCards cards={salesmanPricingCards(lang, { withPro: true }).map((c) => (inApp ? { ...c, selfTo: undefined } : c))} featuresLabel={PRICING_FEATURES_LABEL[lang] || PRICING_FEATURES_LABEL.en} />
             </div>
 
             <div className="sll-pay">

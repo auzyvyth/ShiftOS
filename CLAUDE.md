@@ -2045,7 +2045,7 @@ and **Done for you RM99 ONE-TIME setup, then Premium at RM35/month** (owner, 202
 logged with the console's extra buttons (`markPaid(a, {amount, months, note})`, AccountsTab.jsx,
 note `yearly` / `done_for_you`), and both are bought on WhatsApp (`OPS_WHATSAPP`, planConfig.js, the
 one copy). The "Done for you" CARD was removed (owner, 2026-12-28: "Remove kami setkan untuk ada plan"): the pages show
-Spark | Drive (and Apex on /plans), Drive first on a phone. The console button that logs that payment stays. Do not bring the card back unasked.
+Spark | Drive | Apex (coming soon) on /plans and /for-salesmen, Drive first on a phone. The console button that logs that payment stays. Do not bring the card back unasked.
 **Every pricing card's button opens WhatsApp for now (owner, 2026-11-05)**, Lite, Premium and the
 dealer cards on /plans too, with a small "Or sign up yourself" link (`selfTo`) under it: the owner
 sets accounts up by hand while traffic is a handful a day. Inside TikTok / Instagram / Facebook's
