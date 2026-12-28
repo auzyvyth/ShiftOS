@@ -10,6 +10,9 @@ the chat notes and not checked against code.
 
 ## 28 Dec 2026
 
+- Seller "Post to my socials": switching apps mid-post could drop the reply while the post still went out, and
+  the sheet showed "Could not reach the server". The sheet now looks the post up (up to about 2.5 minutes)
+  before it says anything. Site only, no function or database change. Not tried on a phone yet. (staging)
 - `zernio-seller` redeployed on its own (owner: "Function only"), from branch `fn/dealer-stock-post`: the previous
   live version plus posting a dealer car on a seller's page. drevo.my was not released. (live function)
 - Seller page: WhatsApp taps on the main buttons (top, recon section, profile, bottom bar) were never counted; they
