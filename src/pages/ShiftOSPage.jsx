@@ -75,7 +75,7 @@ const STYLES = `
   .dv *{box-sizing:border-box;margin:0;padding:0;}
   .dv-wrap{max-width:1160px;margin:0 auto;padding-left:24px;padding-right:24px;}
   .dv-h{font-family:'Bebas Neue',sans-serif;font-weight:400;line-height:.95;letter-spacing:.01em;text-wrap:balance;}
-  .dv h1 em{font-style:normal;color:#dc2626;}
+  .dv h1 em{display:block;font-style:normal;color:#dc2626;}
   .dv h2.dv-h{font-size:clamp(34px,5vw,52px);}
   .dv-soft{color:var(--soft);}
 
@@ -95,12 +95,12 @@ const STYLES = `
   .dv-lang button[aria-pressed="true"]{color:var(--ink);background:var(--panel);}
 
   .dv-hero{background:radial-gradient(55% 60% at 74% 55%,#1b2438 0%,var(--bg) 72%);}
-  .dv-hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:16px;padding-top:56px;padding-bottom:56px;}
-  .dv-hero h1{font-size:clamp(56px,8vw,108px);line-height:.92;}
+  .dv-hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:16px;padding-top:56px;padding-bottom:56px;}
+  .dv-hero h1{font-size:clamp(52px,6.6vw,92px);line-height:.92;}
   .dv-hero p.sub{font-size:18px;max-width:44ch;margin-top:18px;}
   .dv-acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;}
   .dv-price-line{font-size:14px;margin-top:16px;}
-  .dv-car{display:block;width:118%;max-width:none;height:auto;animation:dv-drive 1s cubic-bezier(.2,.7,.2,1) both;}
+  .dv-car{display:block;width:108%;max-width:none;height:auto;animation:dv-drive 1s cubic-bezier(.2,.7,.2,1) both;}
   @keyframes dv-drive{from{opacity:0;transform:translateX(48px);}to{opacity:1;transform:none;}}
   .dv-strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
   .dv-strip-in{display:grid;grid-template-columns:repeat(3,1fr);}
@@ -336,7 +336,7 @@ export default function ShiftOSPage() {
               <button type="button" onClick={() => setLang("ms")} aria-label="Tukar ke Bahasa Malaysia" aria-pressed={!isEn}>BM</button>
             </div>
             <a href={demoHref} target="_blank" rel="noopener noreferrer" className="dv-btn xd-crimson-fill">
-              <span className="dv-hide-sm">WhatsApp</span> Demo
+              <span><span className="dv-hide-sm">WhatsApp </span>Demo</span>
             </a>
           </div>
         </div>
@@ -353,7 +353,7 @@ export default function ShiftOSPage() {
             </div>
             <p className="dv-price-line dv-soft">{t("shiftos.hero.from", { price: PLAN_CONFIG.dealer_starter.price })}</p>
           </div>
-          <img className="dv-car" src="/home/seal-hero.webp" alt="" width="1904" height="958" />
+          <img className="dv-car" src="/home/seal-cutout.webp" alt="" width="1240" height="580" />
         </div>
       </header>
 
