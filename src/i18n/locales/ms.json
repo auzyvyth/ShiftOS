@@ -2585,12 +2585,12 @@
       "askingPrice": "Harga minta RM {{ask}}."
     },
     "dealerCars": {
-      "header": "Kereta pengedar di page saya · {{count}}",
+      "tag": "Stok pengedar",
+      "postSold": "Ini kereta {{dealer}}. Siaran tidak diturunkan apabila kereta terjual, jadi padam sendiri.",
       "carOf": "kereta {{dealer}}",
       "earn": "dapat RM {{amount}}",
       "unpin": "Nyahpin dari page saya",
       "pin": "Pin ke atas page saya",
-      "share": "Kongsi dengan pautan saya",
       "removeFromPage": "Buang dari page saya"
     },
     "bk": {

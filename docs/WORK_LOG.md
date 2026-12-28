@@ -14,6 +14,10 @@ the chat notes and not checked against code.
   are now. (staging)
 - Cost per ad in Analytics: one link per ad, spend typed by the seller, cost per WhatsApp tap. Migration `20270114a`
   is written and not applied; the tab stays hidden until it is. (staging)
+- Dealer stock for brokers (owner: "make it as their normal stock, but tag it as dealership stock"): a dealer car on a
+  seller's page now sits in My Listings with a "Dealer stock" tag, with caption, share, posters, photos and Post to my
+  socials; no edit, status or delete, only remove from page. `zernio-seller` accepts it only while the car is on the
+  seller's page (needs a redeploy). Posts of a dealer car are not taken down when it sells. (staging)
 - Search check: the public descriptions call the dealer software DrevoOS only, and the old domain is no longer in
   any allowed-origin list (redirects kept). Edge functions need a redeploy with the release. (staging)
 - /for-salesmen rebuilt to tell one story (owner: cluttered, no story): opening, three moving jobs, the calculator,

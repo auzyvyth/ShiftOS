@@ -179,6 +179,11 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
         </div>
 
         <div style={{ overflowY: 'auto', padding: '4px 18px 12px' }}>
+          {car.isDealerStock && (
+            <p style={{ margin: '0 0 12px', padding: '10px 12px', borderRadius: P.radius.row, background: P.raised, fontSize: 12.5, lineHeight: 1.5, color: P.textSec }}>
+              {t('salesmanPremium.dealerCars.postSold', { dealer: car.dealerName })}
+            </p>
+          )}
           {hasVideo && phase !== 'result' && (
             <div style={{ padding: '4px 0 12px' }}>
               <p style={label}>{t('sellerSocialVideo.asWhat')}</p>

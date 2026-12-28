@@ -3,6 +3,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders, isAllowedOrigin } from "../_shared/cors.ts";
 import { zernio, shape, SITE_URL } from "../_shared/zernio.ts";
 import { sendCarPost, PLATFORMS, DAY_LIMIT } from "./publish.ts";
+import { brokerSlugFor } from "./dealerCar.ts";
 import { sellerContext, sellerAccess } from "./context.ts";
 import { runSweep } from "./sweep.ts";
 import { addCommentDm } from "./comments.ts";
@@ -197,6 +198,8 @@ serve(async (req) => {
       const { data: car } = await admin.from("car_listings")
         .select("id, slug, status, dealer_id, images, video_url, year, brand, model, selling_price, hide_price")
         .eq("id", String(body.listing_id || "")).maybeSingle();
+      // A dealer's car on this broker's page may be posted too (dealerCar.ts).
+      if (car) (car as any).broker_slug = await brokerSlugFor(admin, user.id, slug, car);
       // Design: the one picked in the sheet, else the seller's saved one (POST-DESIGN). select("*")
       // so this still works before migration 20261229a adds the two columns.
       const { data: saved } = await admin.from("seller_autopost_settings").select("*").eq("seller_id", user.id).maybeSingle();

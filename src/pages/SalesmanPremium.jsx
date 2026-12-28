@@ -23,6 +23,7 @@ import { Helmet } from "react-helmet";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useLeadParam } from "../hooks/useLeadParam";
 import { usePosterParam } from "../hooks/usePosterParam";
+import { useDealerStockCars } from "../hooks/useDealerStockCars";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import ReferralCard from "../components/referral/ReferralCard";
@@ -803,6 +804,8 @@ export default function SalesmanPremium() {
  // a lead; dealerPick = the dealer car just picked for a lead (opens the register step).
  const isBroker = !profile?.dealer_id && profile?.seller_type === "broker";
  const [brokerCars, setBrokerCars] = useState(() => getPageCars());
+ // The same cars as full rows, for the Listings tab and the poster sheets.
+ const dealerStockCars = useDealerStockCars(userId, isBroker ? brokerCars : null);
  const [dealerPick, setDealerPick] = useState(null);
  const [brokerRegs, setBrokerRegs] = useState([]);
  const loadBrokerRegs = useCallback(() => { myBrokerRegs().then((r) => { if (!r.error) setBrokerRegs(r.rows); }); }, []);
@@ -3478,7 +3481,8 @@ export default function SalesmanPremium() {
  const price = car.selling_price
 ? `RM ${Number(car.selling_price).toLocaleString("en-MY")}`
  : null;
- const link = car.slug? `https://drevo.my/showroom/${car.slug}` : null;
+ // A dealer's car carries the broker's ref, or the buyer's enquiry goes to the dealer.
+ const link = car.slug? `${SITE_URL}/showroom/${car.slug}${car.isDealerStock && profile?.slug ? `?ref=${encodeURIComponent(profile.slug)}` : ""}` : null;
  const msg = [
  `Hi! Tengok ni — ${name} dah ada dalam lineup kita!`,
  price? `Harga: ${price}` : null,
@@ -8433,7 +8437,7 @@ export default function SalesmanPremium() {
       profile={profile} isMobile={isMobile}
       socialAccess={isLinked ? null : socialAccess}
       pinnedIds={pinnedIds} onTogglePin={togglePin}
-      dealerCars={isBroker ? (brokerCars || []) : []} onRemoveDealerCar={removeDealerCar}
+      dealerCars={dealerStockCars} onRemoveDealerCar={removeDealerCar}
       setMyListings={setMyListings} setFilterStatus={setFilterStatus} setSortBy={setSortBy}
       setShowAddForm={setShowAddForm}
       setStatusMenuCarId={setStatusMenuCarId} setActionMenuCarId={setActionMenuCarId}
@@ -8615,7 +8619,7 @@ export default function SalesmanPremium() {
  color: PD.text, bg: PD.raised, border: PD.raised,
  onClick: () => { openBroadcast(selectedCar); setSelectedCar(null); },
  },
- ]}
+ ].filter((a) => !(selectedCar.isDealerStock && (a.key === "edit" || a.key === "ai")))}
  />
  </Suspense>
  )}
@@ -9414,7 +9418,7 @@ export default function SalesmanPremium() {
  )}
  {posterCar && (
  <Suspense fallback={null}>
- <LoanPosterSheet theme="premium" car={posterCar} cars={myListings} seller={profile} initial={posterInit} onClose={() => { setPosterCar(null); setPosterInit(null); }}
+ <LoanPosterSheet theme="premium" car={posterCar} cars={dealerStockCars.length ? [...myListings, ...dealerStockCars] : myListings} seller={profile} initial={posterInit} onClose={() => { setPosterCar(null); setPosterInit(null); }}
  onDownloaded={() => { if (tourMode === "poster") dismissTour(); }}
  bottomInset={tourMode === "poster" ? TOUR_BAR_H + 40 : 0} />
  </Suspense>

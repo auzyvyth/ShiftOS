@@ -2596,12 +2596,12 @@
       "askingPrice": "Asking price RM {{ask}}."
     },
     "dealerCars": {
-      "header": "Dealer cars on my page · {{count}}",
+      "tag": "Dealer stock",
+      "postSold": "This is {{dealer}}'s car. If it sells, this post stays up, so delete it yourself.",
       "carOf": "{{dealer}}'s car",
       "earn": "earn RM {{amount}}",
       "unpin": "Unpin from my page",
       "pin": "Pin to top of my page",
-      "share": "Share with my link",
       "removeFromPage": "Remove from my page"
     },
     "bk": {
