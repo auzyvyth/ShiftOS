@@ -72,9 +72,9 @@ The marketplace's old name clashed with BMW's xDrive; `drevo.my` replaced it. Re
 - **Never hardcode a domain in new code.** Use `SITE_URL` / `ROOT_DOMAIN` /
   `isOwnHost` from `src/config/site.js`, or a relative link (`/showroom`). That
   file is the one place the domain lives. The switch shipped 2026-11-05 (#578):
-  `ROOT_DOMAIN` is `drevo.my`, the old domain stays in `OWN_DOMAINS` and every host on it
-  301s to the same path on drevo.my (`vercel.json` `redirects`). Never remove
-  those redirects while the old domain is renewed (see `TODO.md` DOMAIN-DROP).
+  `ROOT_DOMAIN` is `drevo.my`. The old domain is being dropped (`TODO.md` DOMAIN-DROP):
+  never add it back to `OWN_DOMAINS` or any allowed-origin list. Its `vercel.json`
+  `redirects` only send visitors to drevo.my.
 - **The seller/dealer software is "DrevoOS" (owner, 2026-11-20).** App copy, dashboards, the /shiftos page,
   i18n, the PWA name and push titles were renamed. NOT yet renamed (owner call pending): legal docs (the
   operator name in Terms/Privacy/DPA), articles, `api/og.js` legal lines, `public/llms.txt`, edge-function emails,

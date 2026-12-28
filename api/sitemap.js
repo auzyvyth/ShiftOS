@@ -23,7 +23,7 @@ const SUPABASE_KEY =
   process.env.VITE_SUPABASE_ANON_KEY ||
   process.env.SUPABASE_SERVICE_KEY;
 
-// Any of our domains (OWN_DOMAINS), so <sub>.drevo.my and <sub>.xdrive.my both work.
+// Any of our domains (OWN_DOMAINS), so <sub>.drevo.my storefronts work.
 function getSubdomain(host) {
   return storefrontSubdomain((host || "").split(":")[0]);
 }

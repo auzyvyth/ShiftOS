@@ -7,10 +7,9 @@
 // api/robots.js run on the edge and import this file too.
 //
 // Switched to drevo.my on 2026-11-04 (BRAND-1 step 2). ROOT_DOMAIN is the
-// canonical one (links, canonical tags, sitemap). Every xdrive.my address now
-// 301s to the same page on drevo.my (vercel.json "redirects"), and xdrive.my
-// stays in OWN_DOMAINS for as long as it redirects, so referrers, old links and
-// <sub>.drevo.my still count as ours. Keep the domain renewed.
+// canonical one (links, canonical tags, sitemap). The old domain, xdrive.my, is
+// being dropped and is not trusted: it is not one of OWN_DOMAINS. Its redirects
+// in vercel.json only send visitors here and grant nothing.
 
 export const ROOT_DOMAIN = "drevo.my";
 export const SITE_URL = `https://${ROOT_DOMAIN}`;
@@ -32,7 +31,7 @@ export function loginUrl() {
   return `https://${ROOT_DOMAIN}/login`;
 }
 
-export const OWN_DOMAINS = [...new Set([ROOT_DOMAIN, "drevo.my", "xdrive.my"])];
+export const OWN_DOMAINS = [...new Set([ROOT_DOMAIN, "drevo.my"])];
 
 function clean(hostname) {
   return String(hostname || "").toLowerCase();

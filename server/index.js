@@ -11,11 +11,8 @@ app.use(cors({
   origin: [
     'http://localhost:3000',
     'http://localhost:5173',
-    'https://xdrive.my',
-    'https://www.xdrive.my',
     'https://drevo.my',
     'https://www.drevo.my',
-    /^https:\/\/[a-z0-9-]+\.xdrive\.my$/,
   ],
   credentials: true,
 }));

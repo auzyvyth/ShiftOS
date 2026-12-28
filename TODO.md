@@ -189,7 +189,7 @@ be treated as us. Find out the expiry date first (owner) and plan the steps back
   `notify-price-alerts` (`alerts@xdrive.my`). Push contact fallback: `send-push`, `send-push-warm-leads` (only the contact
   email; never touch the VAPID keys). Also `email-templates/`, `src/legal/legalDocs.js`, `public/llms.txt`. Edge functions:
   diff the deployed version against the repo first (CLAUDE.md "Edge functions").
-- [ ] 3. BEFORE. Code: remove xdrive.my and its subdomains from every list of trusted origins/hosts: `supabase/functions/_shared/cors.ts`
+- [x] 3. (2026-12-28, on staging; redirects kept, they grant no trust; redeploy the functions at release) BEFORE. Code: remove xdrive.my and its subdomains from every list of trusted origins/hosts: `supabase/functions/_shared/cors.ts`
   (then redeploy every function that imports it), `lib/cors.js`, `server/index.js`, `OWN_DOMAINS` in `src/config/site.js`, and
   the xdrive.my `redirects` in `vercel.json`. Grep for `xdrive` once more after; update CLAUDE.md lines that say "keep it renewed".
 - [ ] 4. BEFORE. Owner, in dashboards: remove xdrive.my from Supabase Auth allowed redirect URLs, Google Cloud allowed JavaScript

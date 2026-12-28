@@ -10,6 +10,8 @@ the chat notes and not checked against code.
 
 ## 28 Dec 2026
 
+- Search check: the public descriptions call the dealer software DrevoOS only, and the old domain is no longer in
+  any allowed-origin list (redirects kept). Edge functions need a redeploy with the release. (staging)
 - /for-salesmen rebuilt to tell one story (owner: cluttered, no story): opening, three moving jobs, the calculator,
   real feedback and counts, Apex, prices, five questions. Removed the text blocks, written scenarios, plan tour,
   page video, step guides and extra links. The footer there drops the dealer advert and dealer prices, and two

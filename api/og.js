@@ -52,8 +52,8 @@ const proofSentence = (p, lang) => !p ? "" : lang === "en"
   : (p.c != null ? `${p.n}+ salesman dan ${p.c}+ kereta aktif di Drevo` : `${p.n}+ salesman guna Drevo`);
 // "Apa itu Drevo": Malay first, English under it (mirrors sp2.about in the locale files).
 const ABOUT_DREVO = {
-  ms: { h: "Apa itu Drevo?", p: "Drevo ialah pasaran kereta Malaysia. Salesman kereta dapat halaman sendiri secara percuma di drevo.my/s/nama, kalkulator loan secara langsung dan CRM untuk lead. Dealer urus lot mereka dengan DrevoOS (ShiftOS).", findMe: "Carikan kereta untuk saya", salesmen: "Untuk salesman", dealers: "DrevoOS untuk dealer", calc: "Kalkulator loan", plans: "Pelan", articles: "Artikel" },
-  en: { h: "What is Drevo?", p: "Drevo is a Malaysian car marketplace. Car salesmen get a free page of their own at drevo.my/s/name, a live loan calculator and a lead CRM. Dealers run their lot on DrevoOS (ShiftOS).", findMe: "Find me a car", salesmen: "For salesmen", dealers: "ShiftOS for dealers", calc: "Loan calculator", plans: "Plans", articles: "Articles" },
+  ms: { h: "Apa itu Drevo?", p: "Drevo ialah pasaran kereta Malaysia. Salesman kereta dapat halaman sendiri secara percuma di drevo.my/s/nama, kalkulator loan secara langsung dan CRM untuk lead. Dealer urus lot mereka dengan DrevoOS.", findMe: "Carikan kereta untuk saya", salesmen: "Untuk salesman", dealers: "DrevoOS untuk dealer", calc: "Kalkulator loan", plans: "Pelan", articles: "Artikel" },
+  en: { h: "What is Drevo?", p: "Drevo is a Malaysian car marketplace. Car salesmen get a free page of their own at drevo.my/s/name, a live loan calculator and a lead CRM. Dealers run their lot on DrevoOS.", findMe: "Find me a car", salesmen: "For salesmen", dealers: "DrevoOS for dealers", calc: "Loan calculator", plans: "Plans", articles: "Articles" },
 };
 const aboutDrevoHtml = () => {
   const one = (A, lang) => `<section${lang ? ` lang="${lang}"` : ""}>
@@ -85,7 +85,7 @@ function esc(s) {
     .replace(/>/g, "&gt;");
 }
 
-// Any of our domains (OWN_DOMAINS), so <sub>.drevo.my and <sub>.xdrive.my both work.
+// Any of our domains (OWN_DOMAINS), so <sub>.drevo.my storefronts work.
 function getSubdomain(host) {
   return storefrontSubdomain((host || "").split(":")[0]);
 }
@@ -774,7 +774,7 @@ const BRAND_LD = [
     url: SITE_URL,
     logo: `${SITE_URL}/drevo-mark-512.png`,
     description:
-      "Drevo ialah pasaran kereta Malaysia untuk kereta terpakai, recon dan baharu. Salesman kereta dapat halaman sendiri secara percuma di drevo.my/s/nama, kalkulator loan secara langsung dan CRM untuk lead; dealer urus lot dengan DrevoOS (ShiftOS). Drevo is a Malaysian car marketplace: free personal pages for car salesmen, a live loan calculator, a lead CRM, and ShiftOS for dealers.",
+      "Drevo ialah pasaran kereta Malaysia untuk kereta terpakai, recon dan baharu. Salesman kereta dapat halaman sendiri secara percuma di drevo.my/s/nama, kalkulator loan secara langsung dan CRM untuk lead; dealer urus lot dengan DrevoOS. Drevo is a Malaysian car marketplace: free personal pages for car salesmen, a live loan calculator, a lead CRM, and DrevoOS for dealers.",
     areaServed: "MY",
     sameAs: [
       "https://instagram.com/drevo.my",
@@ -1300,7 +1300,7 @@ const STATIC_PAGES = {
     <p>You run a lot and a team. Adds the dealer dashboard, a shared lead pipeline, stock and profit tracking, and seats for your salesmen.</p>
     ${DEALER_PLANS.map(planHtml).join("\n    ")}
     <p>Browsing, saving and messaging sellers are free for buyers and need no plan.</p>
-    <p><a href="${SITE_URL}/for-salesmen">For salesmen</a> · <a href="${SITE_URL}/shiftos">ShiftOS for dealers</a></p>
+    <p><a href="${SITE_URL}/for-salesmen">For salesmen</a> · <a href="${SITE_URL}/shiftos">DrevoOS for dealers</a></p>
   </main>`,
   }); },
   "/terms": () => htmlShell({
