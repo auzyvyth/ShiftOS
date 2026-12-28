@@ -5,7 +5,7 @@ import i18n from '../i18n/config';
 import { valLabel } from '../utils/valLabel';
 import { useMarketplaceTracking } from '../hooks/useMarketplaceTracking';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
-import { X, Share2, Check, ExternalLink, Flame, Trophy, Plus, SlidersHorizontal, Layers, ArrowLeftRight, ChevronDown } from 'lucide-react';
+import { X, Share2, Check, Flame, Trophy, Plus, ArrowLeftRight, ChevronDown } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 import { useCompare, COMPARE_MODE_KEY, MAX } from '../hooks/useCompare';
 import HeartButton from '../components/HeartButton';
@@ -58,42 +58,34 @@ function smartHL(vals, dir, n) {
 }
 
 // ── Primitives ──────────────────────────────────────────────────────────────
+// No tinted fills anywhere on this page (owner, 2026-12-29). White ground and
+// hairlines carry the structure; the winner is bold ink with a tick.
 
-function Sec({ label, note }) {
+function Sec({ label, note, right }) {
   return (
-    <div style={{
-      padding: '9px 14px 7px', display: 'flex', alignItems: 'center', gap: 8,
-      background: 'var(--cp-sechead,#fafafa)', borderTop: '1px solid var(--cp-border,#e5e7eb)', borderBottom: '1px solid var(--cp-border,#e5e7eb)',
-    }}>
-      <span style={{ fontSize: 10, fontWeight: 700, color: '#dc2626', letterSpacing: '0.12em', textTransform: 'uppercase' }}>{label}</span>
-      {note && <span style={{ fontSize: 9, color: 'var(--cp-muted,#9ca3af)', fontWeight: 500 }}>{note}</span>}
+    <div className="cp-sec">
+      <div style={{ minWidth: 0 }}>
+        <h2 className="cp-h2">{label}</h2>
+        {note && <span style={{ fontSize: 11, color: 'var(--cp-muted)' }}>{note}</span>}
+      </div>
+      {right}
     </div>
   );
 }
 
+// Desktop: label column, then one column per car. Phone: the label spans the
+// row once and the values sit under it, so it is never repeated per car.
 function Row({ label, values, highlight, renderCell }) {
   return (
-    <div className="cp-row" style={{ display: 'grid', gridTemplateColumns: 'var(--cp-cols)', borderBottom: '1px solid var(--cp-line,#f1f5f9)' }}>
+    <div className="cp-row cp-grid">
       <div className="cp-lbl">{label}</div>
       {values.map((val, i) => {
-        const win = highlight?.[i] === 'win';
         const empty = val == null || val === '—' || val === '' || val === 'None' || val === i18n.t('cmp.none');
+        const win = highlight?.[i] === 'win' && !empty;
         return (
-          <div
-            key={i}
-            className="cp-val"
-            data-label={label}
-            style={{
-              padding: 'clamp(8px,1.5vw,10px) clamp(8px,1.5vw,12px)',
-              fontSize: 'clamp(11px,1.6vw,13px)',
-              color: win && !empty ? 'var(--cp-win,#16a34a)' : empty ? 'var(--cp-muted,#d1d5db)' : 'var(--cp-text,#374151)',
-              fontWeight: win && !empty ? 600 : 400,
-              background: win && !empty ? 'var(--cp-winbg,rgba(22,163,74,0.04))' : 'transparent',
-              borderLeft: '1px solid var(--cp-line,#f1f5f9)',
-              display: 'flex', alignItems: 'center', minWidth: 0, overflow: 'hidden',
-            }}
-          >
-            {renderCell ? renderCell(val, i, win) : (val ?? '—')}
+          <div key={i} className={`cp-val${win ? ' win' : ''}${empty ? ' empty' : ''}`}>
+            {renderCell ? renderCell(val, i, win) : <span>{val ?? '—'}</span>}
+            {win && <Check className="cp-tick" size={14} strokeWidth={3} color="var(--cp-win)" style={{ flexShrink: 0 }} />}
           </div>
         );
       })}
@@ -119,32 +111,23 @@ export default function ComparePage() {
   // Subdomain = dark storefront theme (from tokens); marketplace = light. Driven
   // by CSS vars (cpVars) set on the page wrapper so the table/cards/rows theme
   // from one place instead of hardcoded hexes.
-  const pageBg = sub ? SF.pageBg : '#F7F6F2';
+  const pageBg = sub ? SF.pageBg : '#fff';
   const cpVars = sub ? {
     '--cp-surface': SF.surface, '--cp-border': SF.border, '--cp-line': SF.line,
-    '--cp-text': SF.text, '--cp-muted': SF.textMuted, '--cp-sechead': 'rgba(255,255,255,0.03)',
-    '--cp-imgbg': '#0e0e14', '--cp-win': SF.win, '--cp-winbg': 'rgba(74,222,128,0.08)',
-    '--cp-hover': 'rgba(255,255,255,0.03)',
+    '--cp-text': SF.text, '--cp-muted': SF.textMuted, '--cp-imgbg': '#0e0e14',
+    '--cp-win': SF.win, '--cp-page': SF.pageBg, '--cp-bar': '#4b5563',
   } : {
-    '--cp-surface': '#fff', '--cp-border': '#DDE3EC', '--cp-line': '#f1f5f9',
-    '--cp-text': '#111827', '--cp-muted': '#6b7280', '--cp-sechead': '#fafafa',
-    '--cp-imgbg': '#f3f4f6', '--cp-win': '#16a34a', '--cp-winbg': 'rgba(22,163,74,0.04)',
-    '--cp-hover': '#f9fafb',
+    '--cp-surface': '#fff', '--cp-border': 'rgba(15,17,21,0.18)', '--cp-line': '#e6e7ea',
+    '--cp-text': '#0f1115', '--cp-muted': '#6b7280', '--cp-imgbg': '#f1f1f2',
+    '--cp-win': '#15803d', '--cp-page': '#fff', '--cp-bar': '#c4c8cf',
   };
-  // Tinted pills (strength chips, market signal, verdict) carry dark text on a
-  // faint tint — which is unreadable on the dark storefront. Brighten both the
-  // tint and the text on subdomains so the dark-on-dark doesn't vanish.
-  const chipWin = sub
-    ? { bg: 'rgba(74,222,128,0.16)', color: '#4ade80' }
-    : { bg: 'rgba(22,163,74,0.1)',   color: '#15803d' };
-  const marketCfg = sub ? {
-    below: { bg: 'rgba(74,222,128,0.16)', color: '#4ade80', label: t('cmp.market.below') },
-    fair:  { bg: 'rgba(96,165,250,0.16)', color: '#60a5fa', label: t('cmp.market.fair')   },
-    above: { bg: 'rgba(251,191,36,0.16)', color: '#fbbf24', label: t('cmp.market.above') },
-  } : {
-    below: { bg: 'rgba(22,163,74,0.1)',  color: '#15803d', label: t('cmp.market.below') },
-    fair:  { bg: 'rgba(37,99,235,0.08)', color: '#1d4ed8', label: t('cmp.market.fair')   },
-    above: { bg: 'rgba(217,119,6,0.1)',  color: '#b45309', label: t('cmp.market.above') },
+  // A market signal is a coloured dot and the words, never a tinted pill. The
+  // strings open with their own symbol, which the dot replaces here.
+  const word = key => t(key).replace(/^[^\p{L}\p{N}]+/u, '');
+  const marketCfg = {
+    below: { dot: '#16a34a', label: word('cmp.market.below') },
+    fair:  { dot: '#2563eb', label: word('cmp.market.fair')  },
+    above: { dot: '#d97706', label: word('cmp.market.above') },
   };
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -273,10 +256,8 @@ export default function ComparePage() {
           <link rel="canonical" href="https://drevo.my/compare" />
         </Helmet>
         <HeaderC />
-        <div style={{ minHeight: '100vh', background: pageBg, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18, fontFamily: "system-ui,sans-serif", padding: '72px 20px 48px', textAlign: 'center', ...cpVars }}>
-          <div style={{ width: 64, height: 64, borderRadius: 18, background: 'rgba(220,38,38,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <ArrowLeftRight size={28} color="#dc2626" />
-          </div>
+        <div style={{ minHeight: '100vh', background: pageBg, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 18, fontFamily: 'var(--xd-font-body)', padding: '72px 20px 48px', textAlign: 'center', ...cpVars }}>
+          <ArrowLeftRight size={32} color="#dc2626" />
           <div>
             <p style={{ fontSize: 11, color: '#dc2626', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', margin: '0 0 6px' }}>{t('cmp.eyebrow')}</p>
             <h1 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 'clamp(30px,6vw,46px)', letterSpacing: 2, lineHeight: 1, color: sub ? SF.text : '#111827', margin: '0 0 12px' }}>
@@ -288,7 +269,8 @@ export default function ComparePage() {
           </div>
           <button
             onClick={goAddCars}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#dc2626', color: '#fff', border: 'none', borderRadius: 50, padding: '13px 26px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: "system-ui,sans-serif", boxShadow: '0 8px 28px rgba(220,38,38,0.35)' }}
+            className="xd-crimson-fill"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 8, border: 'none', borderRadius: 10, padding: '13px 26px', fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'var(--xd-font-body)' }}
           >
             <Plus size={16} /> {t('cmp.addCars')}
           </button>
@@ -300,7 +282,11 @@ export default function ComparePage() {
 
   // ── Render ──────────────────────────────────────────────────────────────────
 
-  const slotCols = n < 4 ? n + 1 : n;
+  // Phone value size shrinks as columns are added, so a price stays on one line.
+  const phoneFs = n <= 2 ? 16 : n === 3 ? 14 : 12;
+  const heading = { fontFamily: "'Bebas Neue',sans-serif", fontStyle: 'italic', fontWeight: 400, letterSpacing: 1, lineHeight: 1 };
+  const iconOnPhoto = { background: 'rgba(15,17,21,0.78)', border: 'none', borderRadius: 6, color: '#fff', cursor: 'pointer', padding: '5px 6px', display: 'flex' };
+  const shortName = car => [car.year, car.model].filter(Boolean).join(' ');
 
   return (
     <>
@@ -312,41 +298,31 @@ export default function ComparePage() {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
         *, *::before, *::after { box-sizing: border-box; }
-        .cp-row:hover .cp-val { background: var(--cp-hover, #f9fafb) !important; }
+        .cp-wrap { max-width: 1100px; margin: 0 auto; padding-left: 16px; padding-right: 16px; --cp-cols: 170px repeat(${n}, minmax(0,1fr)); --cp-gap: 20px; }
+        .cp-grid { display: grid; grid-template-columns: var(--cp-cols); column-gap: var(--cp-gap); }
+        .cp-row { padding: 13px 0; border-bottom: 1px solid var(--cp-line); align-items: center; }
+        .cp-lbl { font-size: 13px; color: var(--cp-muted); min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+        .cp-val { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 15px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+        .cp-val > span { min-width: 0; }
+        .cp-val.win { font-weight: 800; color: var(--cp-win); }
+        .cp-val.empty { color: var(--cp-muted); font-weight: 400; }
+        .cp-sec { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 28px 0 10px; border-bottom: 1px solid var(--cp-line); }
+        .cp-h2 { font-size: 17px; font-weight: 700; margin: 0; color: var(--cp-text); }
+        .cp-h2::after { content: ''; display: block; width: 24px; height: 2px; background: #dc2626; margin-top: 6px; }
         .cp-more > summary { list-style: none; cursor: pointer; }
         .cp-more > summary::-webkit-details-marker { display: none; }
-        .cp-more > summary:focus-visible { outline: 2px solid #dc2626; outline-offset: -2px; }
-        .cp-lbl {
-          padding: clamp(8px,1.5vw,10px) clamp(8px,1.5vw,14px);
-          font-size: 11px; color: var(--cp-muted, #9ca3af); font-weight: 500;
-          display: flex; align-items: center;
-          white-space: normal; line-height: 1.25; overflow-wrap: anywhere; min-width: 0;
-        }
+        .cp-more > summary:focus-visible { outline: 2px solid #dc2626; outline-offset: 2px; }
+        .cp-view { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 10px; font-size: 14px; font-weight: 700; text-decoration: none; border: 1px solid var(--cp-border); color: var(--cp-text); }
         @media (max-width: 640px) {
-          .cp-mini-grid { gap: 6px !important; padding: 7px 10px !important; }
-          .cp-mini-img, .cp-mini-year, .cp-mini-trophy { display: none !important; }
-          .cp-mini-name { white-space: normal !important; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-        }
-        @media (max-width: 520px) {
-          .cp-lbl { display: none !important; }
-          .cp-rows { --cp-cols: repeat(${n}, minmax(0,1fr)) !important; }
-          /* Block layout so ::before stacks above value, not beside it */
-          .cp-val {
-            display: block !important;
-            overflow: visible !important;
-            border-left: none !important;
-            padding: 7px 8px !important;
-          }
-          .cp-val::before {
-            content: attr(data-label);
-            display: block; font-size: 9px; color: #b0b7c3;
-            text-transform: uppercase; letter-spacing: 0.08em;
-            font-weight: 700; margin-bottom: 2px; overflow-wrap: anywhere;
-          }
-          /* Hide Add Car slot on mobile — 3+ cars already fills width */
-          .cp-add-slot { display: none !important; }
-          /* Strip grid: n columns only (no add slot column) */
-          .cp-strip-grid { grid-template-columns: repeat(${n}, minmax(0,1fr)) !important; }
+          .cp-wrap { --cp-cols: repeat(${n}, minmax(0,1fr)); --cp-gap: 12px; }
+          .cp-cell0 { display: none !important; }
+          .cp-lbl { grid-column: 1 / -1; font-size: 12px; margin-bottom: 5px; }
+          .cp-val { font-size: ${phoneFs}px; }
+          .cp-thumb, .cp-mini-year, .cp-mini-trophy { display: none !important; }
+          .cp-mini-name span:last-child { white-space: normal !important; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+          ${n > 2 ? '.cp-tick { display: none; }' : ''}
+          ${n > 2 ? '.cp-price { font-size: 14px !important; white-space: nowrap; }' : ''}
+          ${n > 3 ? '.cp-best span { display: none; } .cp-brand { letter-spacing: 0 !important; font-size: 10px !important; } .cp-price { font-size: 12px !important; } .cp-mkt { font-size: 11px !important; gap: 4px !important; } .cp-mini-x { display: none !important; } .cp-mini-price { font-size: 11px !important; letter-spacing: -0.2px; }' : ''}
         }
       `}</style>
 
@@ -355,30 +331,21 @@ export default function ComparePage() {
       {/* overflowAnchor:'none' is what stops the strip flickering between its
           expanded and collapsed forms, and it is not cosmetic -- see the
           `scrolled` effect above for the mechanism. Scoped to this wrapper
-          rather than <html> so the rest of the app keeps scroll anchoring. */}
-      <div style={{ minHeight: '100vh', background: pageBg, fontFamily: "system-ui,sans-serif", paddingTop: 72, paddingBottom: 64, overflowAnchor: 'none', ...cpVars }}>
+          rather than <html> so the rest of the app keeps scroll anchoring.
+          Top padding only on a subdomain: its header floats over the page, the
+          marketplace header already takes its own space. */}
+      <div style={{ minHeight: '100vh', background: pageBg, color: 'var(--cp-text)', fontFamily: 'var(--xd-font-body)', paddingTop: sub ? 72 : 0, paddingBottom: 64, overflowAnchor: 'none', ...cpVars }}>
 
         {/* ── Page title ── */}
-        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '14px 16px 10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-          <div>
-            <p style={{ fontSize: 10, color: '#dc2626', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.14em', margin: '0 0 3px' }}>{t('cmp.sideBySide')}</p>
-            <h1 style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 'clamp(26px,5vw,38px)', letterSpacing: 2, lineHeight: 1, color: sub ? SF.text : '#111827', margin: 0 }}>
-              {t('cmp.h1')}
-            </h1>
-          </div>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <Link to={carsHref} onClick={carryToTray} style={{ fontSize: 12, color: 'var(--cp-muted,#9ca3af)', textDecoration: 'none', fontWeight: 500 }}>{t('cmp.allCars')}</Link>
+        <div className="cp-wrap" style={{ paddingTop: 20, paddingBottom: 6, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+          <h1 style={{ ...heading, fontSize: 'clamp(30px,6vw,44px)', color: 'var(--cp-text)', margin: 0 }}>{t('cmp.h1')}</h1>
+          <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+            <Link to={carsHref} onClick={carryToTray} style={{ fontSize: 13, color: 'var(--cp-muted)', textDecoration: 'underline', textUnderlineOffset: 3 }}>{t('cmp.allCars')}</Link>
             <button
               onClick={handleShare}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 6,
-                padding: '7px 13px', borderRadius: 8, fontSize: 12, fontWeight: 600,
-                background: copied ? 'rgba(22,163,74,0.08)' : 'var(--cp-surface,#fff)',
-                border: `1px solid ${copied ? 'rgba(22,163,74,0.3)' : 'var(--cp-border,#DDE3EC)'}`,
-                color: copied ? 'var(--cp-win,#16a34a)' : 'var(--cp-muted,#6b7280)', cursor: 'pointer', transition: 'all 0.2s',
-              }}
+              style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 40, padding: '0 14px', borderRadius: 10, fontSize: 13, fontWeight: 600, fontFamily: 'inherit', background: 'transparent', border: '1px solid var(--cp-border)', color: 'var(--cp-text)', cursor: 'pointer' }}
             >
-              {copied ? <Check size={12} /> : <Share2 size={12} />}
+              {copied ? <Check size={13} /> : <Share2 size={13} />}
               {copied ? t('cmp.copied') : t('cmp.share')}
             </button>
           </div>
@@ -398,149 +365,115 @@ export default function ComparePage() {
             strip leading or trailing the chrome it is supposed to sit under. */}
         <div style={{
           position: 'sticky', top: sub ? (scrolled ? 0 : 80) : 'var(--mh-h, 64px)', zIndex: 40,
-          background: 'var(--cp-surface,#fff)', borderBottom: '2px solid var(--cp-border,#e5e7eb)',
-          boxShadow: scrolled ? '0 3px 14px rgba(0,0,0,0.1)' : '0 2px 6px rgba(0,0,0,0.05)',
+          background: 'var(--cp-page)', borderBottom: '1px solid var(--cp-line)',
           transition: sub
-            ? 'box-shadow 0.3s, top 0.38s cubic-bezier(0.16, 1, 0.3, 1)'  // matches Header
-            : 'box-shadow 0.3s, top 0.28s ease',                           // matches MarketplaceHeader
+            ? 'top 0.38s cubic-bezier(0.16, 1, 0.3, 1)'  // matches Header
+            : 'top 0.28s ease',                          // matches MarketplaceHeader
         }}>
 
-          {/* ── Expanded strip (at top) ── */}
+          {/* ── Expanded strip (at top): one column per car, lined up with the values below ── */}
           <div style={{
-            maxWidth: 1100, margin: '0 auto', padding: '10px 16px',
             maxHeight: scrolled ? 0 : 600,
             opacity: scrolled ? 0 : 1,
             overflow: 'hidden',
             transition: 'max-height 0.35s ease, opacity 0.2s ease',
             pointerEvents: scrolled ? 'none' : 'auto',
           }}>
-            <div className="cp-strip-grid" style={{ display: 'grid', gridTemplateColumns: `repeat(${slotCols}, minmax(0,1fr))`, gap: 'clamp(6px,2vw,12px)' }}>
+            <div className="cp-wrap cp-grid" style={{ paddingTop: 10, paddingBottom: 14, alignItems: 'start' }}>
+              <div className="cp-cell0">
+                {n < 4 && (
+                  <Link to={carsHref} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 40, fontSize: 13, fontWeight: 600, color: 'var(--cp-text)', textDecoration: 'none' }}>
+                    <Plus size={16} color="#dc2626" /> {t('cmp.addCar')}
+                  </Link>
+                )}
+              </div>
               {cars.map(car => {
                 const img = car.images?.[0];
                 const pct = hotDealPct(car);
                 const sold = isSold(car);
                 const monthly = sold ? null : calcMonthly(car.selling_price, car);
                 const isVerdict = verdict?.car.id === car.id;
+                const chips = strengthKeys(car, cars).map(k => t(`cmp.str.${k}`));
                 return (
                   <div key={car.id} style={{ minWidth: 0 }}>
-                    <div style={{
-                      position: 'relative', aspectRatio: '16/9', borderRadius: 8,
-                      overflow: 'hidden', background: 'var(--cp-imgbg,#f3f4f6)', marginBottom: 6,
-                      border: isVerdict ? '2px solid rgba(220,38,38,0.5)' : '1px solid var(--cp-border,#e5e7eb)',
-                    }}>
+                    <div style={{ position: 'relative', aspectRatio: '4/3', maxHeight: 230, width: '100%', borderRadius: 12, overflow: 'hidden', background: 'var(--cp-imgbg)', marginBottom: 10 }}>
                       {img
                         ? <img src={img} alt={car.model} style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
                         : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>🚗</div>
                       }
                       {pct && (
-                        <div style={{ position: 'absolute', top: 4, left: 4, display: 'flex', alignItems: 'center', gap: 2, background: '#dc2626', borderRadius: 4, padding: '2px 5px' }}>
-                          <Flame size={8} color="white" />
-                          <span style={{ color: 'white', fontSize: 9, fontWeight: 700 }}>-{pct}%</span>
+                        <div style={{ position: 'absolute', top: 6, left: 6, display: 'flex', alignItems: 'center', gap: 3, background: 'rgba(15,17,21,0.78)', borderRadius: 4, padding: '3px 6px' }}>
+                          <Flame size={10} color="white" />
+                          <span style={{ color: 'white', fontSize: 10, fontWeight: 700 }}>-{pct}%</span>
                         </div>
                       )}
                       {isVerdict && (
-                        <div style={{ position: 'absolute', bottom: 4, left: 4, display: 'flex', alignItems: 'center', gap: 2, background: 'rgba(220,38,38,0.92)', borderRadius: 4, padding: '2px 6px' }}>
-                          <Trophy size={8} color="white" />
-                          <span style={{ color: 'white', fontSize: 9, fontWeight: 700 }}>{t('cmp.bestValue')}</span>
+                        <div className="xd-crimson-fill cp-best" title={t('cmp.bestValue')} style={{ position: 'absolute', bottom: 6, left: 6, display: 'flex', alignItems: 'center', gap: 4, borderRadius: 4, padding: '4px 7px' }}>
+                          <Trophy size={10} color="white" />
+                          <span style={{ color: 'white', fontSize: 11, fontWeight: 600, lineHeight: 1 }}>{t('cmp.bestValue')}</span>
                         </div>
                       )}
                       {(sold || isCatalogueCard(car)) && (
-                        <div style={{ position: 'absolute', bottom: 4, left: 4, background: sold ? '#111827' : 'rgba(17,24,39,0.75)', borderRadius: 4, padding: '2px 6px' }}>
-                          <span style={{ display: 'block', color: 'white', fontSize: 9, fontWeight: 700 }}>{sold ? t('cmp.sold') : t('cmp.newModel')}</span>
+                        <div style={{ position: 'absolute', bottom: isVerdict ? 32 : 6, left: 6, background: 'rgba(15,17,21,0.85)', borderRadius: 4, padding: '3px 6px' }}>
+                          <span style={{ display: 'block', color: 'white', fontSize: 10, fontWeight: 700 }}>{sold ? t('cmp.sold') : t('cmp.newModel')}</span>
                         </div>
                       )}
-                      {/* Dark translucent pills so the heart + remove icons stay
-                          legible over any photo (white-on-white was invisible). */}
-                      <div style={{ position: 'absolute', top: 4, right: 4, display: 'flex', gap: 3 }}>
-                        <HeartButton listingId={car.id} size={11} idleColor="rgba(255,255,255,0.92)" style={{ background: 'rgba(0,0,0,0.5)', borderRadius: 5, padding: '3px 5px', backdropFilter: 'blur(4px)' }} />
-                        <button onClick={() => removeCar(car.id)} style={{ background: 'rgba(0,0,0,0.5)', border: 'none', borderRadius: 5, color: 'rgba(255,255,255,0.9)', cursor: 'pointer', padding: '3px 5px', display: 'flex', backdropFilter: 'blur(4px)' }}>
-                          <X size={10} />
+                      <div style={{ position: 'absolute', top: 6, right: 6, display: 'flex', gap: 4 }}>
+                        <HeartButton listingId={car.id} size={12} idleColor="rgba(255,255,255,0.92)" style={{ background: 'rgba(15,17,21,0.78)', borderRadius: 6, padding: '5px 6px' }} />
+                        <button onClick={() => removeCar(car.id)} style={iconOnPhoto} aria-label="×">
+                          <X size={12} />
                         </button>
                       </div>
                     </div>
-                    <p style={{ fontSize: 9, color: '#dc2626', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', margin: '0 0 1px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{car.brand}</p>
-                    <p style={{ fontFamily: "'Bebas Neue',sans-serif", fontSize: 'clamp(12px,2.2vw,17px)', color: 'var(--cp-text,#111827)', letterSpacing: 1, lineHeight: 1.1, margin: '0 0 2px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {car.year} {car.model}
-                    </p>
-                    {pct && <p style={{ fontSize: 9, color: 'var(--cp-muted,#9ca3af)', textDecoration: 'line-through', margin: '0 0 1px' }}>{fmtRM(car.original_price)}</p>}
-                    <p style={{ fontSize: 'clamp(11px,1.8vw,13px)', fontWeight: 700, color: pct ? '#dc2626' : 'var(--cp-text,#111827)', margin: 0 }}>{fmtAsk(car.selling_price)}</p>
-                    {monthly && <p style={{ fontSize: 9, color: 'var(--cp-muted,#9ca3af)', margin: '1px 0 3px' }}>{t('cmp.perMonthApprox', { n: monthly.toLocaleString() })}</p>}
-                    {(() => {
-                      const chips = strengthKeys(car, cars).map(k => t(`cmp.str.${k}`));
-                      if (!chips.length) return null;
-                      return (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 3, margin: '0 0 4px' }}>
-                          {chips.map(chipText => (
-                            <span key={chipText} style={{ fontSize: 8, fontWeight: 700, letterSpacing: '0.02em', padding: '2px 5px', borderRadius: 4, background: chipWin.bg, color: chipWin.color, whiteSpace: 'nowrap', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis' }}>{chipText}</span>
-                          ))}
-                        </div>
-                      );
-                    })()}
+                    <p className="cp-brand" style={{ fontSize: 11, color: 'var(--cp-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 2px', overflowWrap: 'anywhere' }}>{car.brand}</p>
+                    <p style={{ fontSize: n > 2 ? 14 : 16, fontWeight: 600, lineHeight: 1.25, margin: '0 0 6px', overflowWrap: 'anywhere' }}>{shortName(car)}</p>
+                    {pct && <p style={{ fontSize: 12, color: 'var(--cp-muted)', textDecoration: 'line-through', margin: 0 }}>{fmtRM(car.original_price)}</p>}
+                    <p className="cp-price" style={{ fontSize: n > 3 ? 16 : n > 2 ? 18 : 20, fontWeight: 800, lineHeight: 1.2, margin: 0 }}>{fmtAsk(car.selling_price)}</p>
+                    {monthly && <p style={{ fontSize: 12, color: 'var(--cp-muted)', margin: '2px 0 0' }}>{t('cmp.perMonthApprox', { n: monthly.toLocaleString() })}</p>}
+                    {chips.length > 0 && (
+                      <p style={{ fontSize: 12, color: 'var(--cp-muted)', lineHeight: 1.4, margin: '6px 0 0', overflowWrap: 'anywhere' }}>{chips.join(' · ')}</p>
+                    )}
                     {car.slug && (
-                      <Link to={`${detailBase}${car.slug}`} style={{ fontSize: 9, color: '#dc2626', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 2 }}>
-                        {t('cmp.view')} <ExternalLink size={8} />
+                      <Link to={`${detailBase}${car.slug}`} style={{ fontSize: 13, color: 'var(--cp-text)', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 3, display: 'inline-block', marginTop: 8 }}>
+                        {t('cmp.view')}
                       </Link>
                     )}
                   </div>
                 );
               })}
-              {n < 4 && (
-                <Link
-                  className="cp-add-slot"
-                  to={carsHref}
-                  onClick={carryToTray}
-                  style={{
-                    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                    aspectRatio: '1/1', maxHeight: 110, border: '1.5px dashed #d1d5db',
-                    borderRadius: 10, color: 'var(--cp-muted,#9ca3af)', textDecoration: 'none', gap: 5,
-                    transition: 'border-color 0.15s, color 0.15s',
-                  }}
-                  onMouseEnter={e => { e.currentTarget.style.borderColor = '#dc2626'; e.currentTarget.style.color = '#dc2626'; }}
-                  onMouseLeave={e => { e.currentTarget.style.borderColor = '#d1d5db'; e.currentTarget.style.color = '#9ca3af'; }}
-                >
-                  <Plus size={18} />
-                  <span style={{ fontSize: 10, fontWeight: 600 }}>{t('cmp.addCar')}</span>
-                </Link>
-              )}
             </div>
           </div>
 
           {/* ── Collapsed mini bar (on scroll) ── */}
           <div style={{
-            maxWidth: 1100, margin: '0 auto',
             maxHeight: scrolled ? 80 : 0,
             opacity: scrolled ? 1 : 0,
             overflow: 'hidden',
             transition: 'max-height 0.35s ease, opacity 0.2s ease 0.1s',
             pointerEvents: scrolled ? 'auto' : 'none',
           }}>
-            <div className="cp-mini-grid" style={{ display: 'grid', gridTemplateColumns: `repeat(${n}, minmax(0,1fr))`, gap: 8, padding: '7px 16px' }}>
+            <div className="cp-wrap cp-grid" style={{ paddingTop: 8, paddingBottom: 8 }}>
+              <div className="cp-cell0" />
               {cars.map(car => {
                 const img = car.images?.[0];
                 const isVerdict = verdict?.car.id === car.id;
                 return (
-                  <div key={car.id} style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
-                    <div className="cp-mini-img" style={{
-                      width: 48, height: 34, borderRadius: 5, overflow: 'hidden', flexShrink: 0,
-                      background: 'var(--cp-imgbg,#f3f4f6)',
-                      border: isVerdict ? '2px solid rgba(220,38,38,0.45)' : '1px solid var(--cp-border,#e5e7eb)',
-                    }}>
+                  <div key={car.id} style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                    <div className="cp-thumb" style={{ width: 48, height: 36, borderRadius: 6, overflow: 'hidden', flexShrink: 0, background: 'var(--cp-imgbg)' }}>
                       {img
                         ? <img src={img} alt={car.model} style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
                         : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>🚗</div>
                       }
                     </div>
                     <div style={{ minWidth: 0, flex: 1 }}>
-                      <p className="cp-mini-name" style={{ margin: 0, fontSize: 'clamp(9px,1.4vw,11px)', fontWeight: 700, color: 'var(--cp-text,#111827)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.2 }}>
-                        <span className="cp-mini-year">{car.year} </span>{car.model}
+                      <p className="cp-mini-name" style={{ margin: 0, fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.25, display: 'flex', alignItems: 'center', gap: 4 }}>
+                        {isVerdict && <Trophy className="cp-mini-trophy" size={11} color="#dc2626" style={{ flexShrink: 0 }} />}
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}><span className="cp-mini-year">{car.year} </span>{car.model}</span>
                       </p>
-                      <p style={{ margin: 0, fontSize: 'clamp(9px,1.3vw,11px)', color: isVerdict ? '#dc2626' : 'var(--cp-muted,#6b7280)', fontWeight: 600 }}>
-                        {isSold(car) ? t('cmp.sold') : fmtAsk(car.selling_price)}
-                      </p>
+                      <p className="cp-mini-price" style={{ margin: 0, fontSize: 12, fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{isSold(car) ? t('cmp.sold') : fmtAsk(car.selling_price)}</p>
                     </div>
-                    {isVerdict && <Trophy className="cp-mini-trophy" size={11} color="#dc2626" style={{ flexShrink: 0 }} />}
-                    <button onClick={() => removeCar(car.id)} style={{ background: 'none', border: 'none', color: '#d1d5db', cursor: 'pointer', padding: 2, display: 'flex', flexShrink: 0 }}>
-                      <X size={11} />
+                    <button className="cp-mini-x" onClick={() => removeCar(car.id)} aria-label="×" style={{ background: 'none', border: 'none', color: 'var(--cp-muted)', cursor: 'pointer', padding: 2, display: 'flex', flexShrink: 0 }}>
+                      <X size={12} />
                     </button>
                   </div>
                 );
@@ -551,16 +484,15 @@ export default function ComparePage() {
         </div>
 
         {/* ── Comparison rows ── */}
-        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '12px 16px 0' }}>
+        <div className="cp-wrap">
           {/* ── Verdict: the answer, before the detail ── */}
           {verdict && (
-            <div style={{ marginBottom: 10, background: 'var(--cp-surface,#fff)', border: '1px solid var(--cp-border,#DDE3EC)', borderLeft: '3px solid #dc2626', borderRadius: 12, padding: 'clamp(12px,2.5vw,18px)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                <Trophy size={13} color="#dc2626" />
-                <p style={{ fontSize: 10, color: '#dc2626', textTransform: 'uppercase', letterSpacing: '0.12em', fontWeight: 700, margin: 0 }}>{t('cmp.verdict')}</p>
-              </div>
-              <p style={{ fontSize: 'clamp(13px,2vw,15px)', color: 'var(--cp-text,#374151)', lineHeight: 1.6, margin: 0, overflowWrap: 'anywhere' }}>
-                <strong style={{ color: 'var(--cp-text,#111827)' }}>{carName(verdict.car)}</strong>
+            <div style={{ padding: '18px 0', borderBottom: '1px solid var(--cp-line)' }}>
+              <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--cp-muted)', textTransform: 'uppercase', letterSpacing: '0.14em', fontWeight: 700, margin: '0 0 8px' }}>
+                <Trophy size={13} color="#dc2626" />{t('cmp.verdict')}
+              </p>
+              <p style={{ fontSize: 'clamp(15px,2vw,17px)', lineHeight: 1.55, margin: 0, maxWidth: 760, overflowWrap: 'anywhere' }}>
+                <strong>{carName(verdict.car)}</strong>
                 {reasons ? t('cmp.verdictRest', { reasons }) : t('cmp.verdictPlain')}
               </p>
               {notRanked.length > 0 && (
@@ -571,30 +503,9 @@ export default function ComparePage() {
             </div>
           )}
           {!verdict && n >= 2 && (
-            <p style={{ fontSize: 12, color: 'var(--cp-muted,#6b7280)', margin: '0 0 10px' }}>{t('cmp.noVerdict')}</p>
+            <p style={{ fontSize: 13, color: 'var(--cp-muted)', margin: '14px 0 0' }}>{t('cmp.noVerdict')}</p>
           )}
-          {n >= 2 && (
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
-              <button
-                onClick={() => setDiffOnly(v => !v)}
-                style={{
-                  display: 'inline-flex', alignItems: 'center', gap: 6,
-                  padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 600,
-                  background: diffOnly ? '#dc2626' : 'var(--cp-surface,#fff)',
-                  border: `1px solid ${diffOnly ? '#dc2626' : 'var(--cp-border,#DDE3EC)'}`,
-                  color: diffOnly ? '#fff' : 'var(--cp-muted,#6b7280)',
-                  cursor: 'pointer', transition: 'all 0.2s',
-                }}
-              >
-                {diffOnly ? <Layers size={13} /> : <SlidersHorizontal size={13} />}
-                {diffOnly ? t('cmp.diffShowing') : t('cmp.diffOnly')}
-              </button>
-            </div>
-          )}
-          <div
-            className="cp-rows"
-            style={{ '--cp-cols': `92px repeat(${n}, minmax(0,1fr))`, background: 'var(--cp-surface,#fff)', borderRadius: 12, border: '1px solid var(--cp-border,#DDE3EC)', overflow: 'hidden' }}
-          >
+          <div className="cp-rows">
             {(() => {
               // ── Config-driven comparison table ──────────────────────────────
               // get:   comparable scalar (for highlight + diff detection)
@@ -618,9 +529,9 @@ export default function ComparePage() {
                     : c.selling_price >= c.market_avg_price * 1.07 ? 'above' : 'fair',
                   fmt: v => v || '—',
                   cell: val => {
-                    if (!val || val === '—') return <span style={{ color: 'var(--cp-muted,#d1d5db)' }}>—</span>;
+                    if (!val || val === '—') return <span style={{ color: 'var(--cp-muted)' }}>—</span>;
                     const cfg = marketCfg[val];
-                    return <span style={{ display:'inline-flex', textAlign:'center', lineHeight:1.3, fontSize:10, fontWeight:700, padding:'3px 8px', borderRadius:20, background:cfg.bg, color:cfg.color }}>{cfg.label}</span>;
+                    return <span className="cp-mkt" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13 }}><span style={{ width: 6, height: 6, borderRadius: '50%', flexShrink: 0, background: cfg.dot }} />{cfg.label}</span>;
                   },
                 },
 
@@ -629,10 +540,6 @@ export default function ComparePage() {
                 { sec: t('cmp.sec.cost'), label: t('cmp.row.fuelYr'), get: c => estAnnualFuel(c)?.rm ?? null, fmt: (v, c) => { const f = estAnnualFuel(c); return f ? `${f.estimated ? '~' : ''}${fmtRM(f.rm)}` : '—'; }, dir: 'low' },
                 {
                   sec: t('cmp.sec.cost'), label: t('cmp.row.running'), key: 12, get: c => estRunningCost(c), fmt: v => v ? `~${fmtRM(v)}` : '—', dir: 'low',
-                  cell: (val, i, win) => {
-                    const rc = estRunningCost(cars[i]);
-                    return <span style={{ fontWeight: win ? 700 : 600, color: win ? 'var(--cp-win,#16a34a)' : 'var(--cp-text,#374151)' }}>{rc ? `~${fmtRM(rc)}` : '—'}</span>;
-                  },
                 },
 
                 { sec: t('cmp.sec.basics'), label: t('cmp.row.year'), key: 4, get: c => c.year, fmt: v => v || '—', dir: 'high' },
@@ -654,7 +561,7 @@ export default function ComparePage() {
                 {
                   sec: t('cmp.sec.recon'), show: () => hasRecon, label: t('cmp.row.chassis'), key: cars.some(c => c.chassis_status) ? 6 : 0, get: c => c.chassis_status, fmt: v => v ? t(`cmp.chassis.${v}`, { defaultValue: v }) : '—',
                   cell: val => (
-                    <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <span style={{ width: 6, height: 6, borderRadius: '50%', flexShrink: 0, background: val === 'clean' ? '#22c55e' : val === 'repaired' ? '#eab308' : val === 'written_off' ? '#dc2626' : '#d1d5db' }} />
                       {val ? t(`cmp.chassis.${val}`, { defaultValue: val }) : '—'}
                     </span>
@@ -663,11 +570,11 @@ export default function ComparePage() {
 
                 {
                   sec: t('cmp.sec.trust'), label: t('cmp.row.valueScore'), show: () => !!verdict, get: c => verdict?.scores.get(c.id) ?? null, dir: 'high',
-                  cell: (val, i, win) => val == null ? <span style={{ color: 'var(--cp-muted,#d1d5db)' }}>—</span> : (
-                    <div style={{ width: '100%', minWidth: 0 }}>
-                      <span style={{ fontSize: 'clamp(10px,1.6vw,12px)', fontWeight: win ? 700 : 400, color: win ? '#dc2626' : 'var(--cp-text,#374151)' }}>{val}</span>
-                      <div style={{ height: 3, background: 'var(--cp-line,#f1f5f9)', borderRadius: 2, marginTop: 3 }}>
-                        <div style={{ height: '100%', width: `${val}%`, background: win ? '#dc2626' : '#d1d5db', borderRadius: 2, transition: 'width 0.4s' }} />
+                  cell: (val, i, win) => val == null ? <span style={{ color: 'var(--cp-muted)' }}>—</span> : (
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <span>{val}</span>
+                      <div style={{ height: 3, background: 'var(--cp-line)', borderRadius: 2, marginTop: 4 }}>
+                        <div style={{ height: '100%', width: `${val}%`, background: win ? 'var(--cp-text)' : 'var(--cp-bar)', borderRadius: 2, transition: 'width 0.4s' }} />
                       </div>
                     </div>
                   ),
@@ -681,10 +588,10 @@ export default function ComparePage() {
                   cell: (val, i, win) => {
                     const pct = completeness(cars[i]) / COMP_FIELDS * 100;
                     return (
-                      <div style={{ width: '100%', minWidth: 0 }}>
-                        <span style={{ fontSize: 'clamp(10px,1.6vw,12px)', fontWeight: win ? 600 : 400 }}>{Math.round(pct)}%</span>
-                        <div style={{ height: 3, background: 'var(--cp-line,#f1f5f9)', borderRadius: 2, marginTop: 3 }}>
-                          <div style={{ height: '100%', width: `${pct}%`, background: win ? '#16a34a' : '#d1d5db', borderRadius: 2, transition: 'width 0.4s' }} />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <span>{Math.round(pct)}%</span>
+                        <div style={{ height: 3, background: 'var(--cp-line)', borderRadius: 2, marginTop: 4 }}>
+                          <div style={{ height: '100%', width: `${pct}%`, background: win ? 'var(--cp-text)' : 'var(--cp-bar)', borderRadius: 2, transition: 'width 0.4s' }} />
                         </div>
                       </div>
                     );
@@ -702,8 +609,10 @@ export default function ComparePage() {
                 const disp = cars.map(c => dispOf(d, c));
                 // Diff-only: drop rows where every car shows the same display value
                 if (diffOnly && new Set(disp).size <= 1) continue;
-                // Sold cars and model cards are shown, never highlighted as the winner.
-                const highlight = d.hl ? d.hl.map((h, i) => pool.includes(cars[i]) ? h : null)
+                // Sold cars and model cards are shown, never highlighted as the winner,
+                // and a tie across every car has no winner to mark.
+                const highlight = new Set(disp).size <= 1 ? null
+                  : d.hl ? d.hl.map((h, i) => pool.includes(cars[i]) ? h : null)
                   : (d.dir ? smartHL(cars.map(c => pool.includes(c) ? (d.hlGet || d.get)(c) : null), d.dir, n) : null);
                 const values = d.cell ? cars.map(d.get) : disp;
                 const row = <Row key={`${d.sec}-${d.label}`} label={d.label} values={values} highlight={highlight} renderCell={d.cell} />;
@@ -712,18 +621,30 @@ export default function ComparePage() {
                 more.push(row);
                 moreCount += 1;
               }
-              if (!top.length && !moreCount) {
-                return <div style={{ padding: '24px 14px', textAlign: 'center', fontSize: 13, color: 'var(--cp-muted,#9ca3af)' }}>{t('cmp.noDiff')}</div>;
-              }
+              const diffToggle = n >= 2 && (
+                <button
+                  onClick={() => setDiffOnly(v => !v)}
+                  aria-pressed={diffOnly}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 40, padding: 0, background: 'none', border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, color: diffOnly ? 'var(--cp-text)' : 'var(--cp-muted)' }}
+                >
+                  {t('cmp.diffOnly')}
+                  <span style={{ width: 32, height: 18, borderRadius: 9, padding: 2, display: 'flex', justifyContent: diffOnly ? 'flex-end' : 'flex-start', background: diffOnly ? 'var(--cp-text)' : 'var(--cp-bar)' }}>
+                    <span style={{ width: 14, height: 14, borderRadius: '50%', background: 'var(--cp-page)' }} />
+                  </span>
+                </button>
+              );
               return (
                 <>
-                  {top.length > 0 && <Sec label={t('cmp.sec.key')} />}
+                  <Sec label={t('cmp.sec.key')} right={diffToggle} />
                   {top.sort((x, y) => x.rank - y.rank).map(x => x.row)}
+                  {!top.length && !moreCount && (
+                    <div style={{ padding: '24px 0', textAlign: 'center', fontSize: 13, color: 'var(--cp-muted)' }}>{t('cmp.noDiff')}</div>
+                  )}
                   {moreCount > 0 && (
                     <details className="cp-more" open={moreOpen} onToggle={e => setMoreOpen(e.currentTarget.open)}>
-                      <summary style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '13px 14px', fontSize: 13, fontWeight: 700, color: '#dc2626', background: 'var(--cp-sechead,#fafafa)', borderTop: '1px solid var(--cp-border,#e5e7eb)' }}>
+                      <summary style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 46, marginTop: 20, borderRadius: 10, border: '1px solid var(--cp-border)', fontSize: 14, fontWeight: 600 }}>
                         {moreOpen ? t('cmp.lessDetails') : t('cmp.moreDetails', { n: moreCount })}
-                        <ChevronDown size={14} style={{ transform: moreOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
+                        <ChevronDown size={15} style={{ transform: moreOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }} />
                       </summary>
                       {more}
                     </details>
@@ -731,29 +652,22 @@ export default function ComparePage() {
                 </>
               );
             })()}
-
           </div>
 
-          {/* ── Links to each car ── */}
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 14 }}>
-                {cars.map(car => car.slug && (
-                  <Link
-                    key={car.id}
-                    to={`${detailBase}${car.slug}`}
-                    style={{
-                      display: 'inline-flex', alignItems: 'center', gap: 5,
-                      padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 600,
-                      background: car.id === verdict?.car.id ? 'rgba(220,38,38,0.06)' : (sub ? 'rgba(255,255,255,0.06)' : '#f3f4f6'),
-                      border: `1px solid ${car.id === verdict?.car.id ? 'rgba(220,38,38,0.25)' : 'var(--cp-border,#e5e7eb)'}`,
-                      color: car.id === verdict?.car.id ? '#dc2626' : 'var(--cp-muted,#6b7280)',
-                      textDecoration: 'none', maxWidth: '100%', minWidth: 0, overflowWrap: 'anywhere',
-                    }}
-                  >
-                    {car.id === verdict?.car.id && <Trophy size={10} />}
-                    {[car.year, car.brand, car.model].filter(Boolean).join(' ')} →
-                  </Link>
-                ))}
-          </div>
+          {/* ── Open each car, one button under its own column ── */}
+            <div className="cp-grid" style={{ marginTop: 20 }}>
+              <div className="cp-cell0" />
+              {cars.map(car => car.slug ? (
+                <Link
+                  key={car.id}
+                  to={`${detailBase}${car.slug}`}
+                  aria-label={`${t('cmp.view')} ${carName(car)}`}
+                  className={`cp-view${car.id === verdict?.car.id ? ' xd-crimson-fill' : ''}`}
+                >
+                  {t('cmp.view')} →
+                </Link>
+              ) : <div key={car.id} />)}
+            </div>
 
         </div>
       </div>
