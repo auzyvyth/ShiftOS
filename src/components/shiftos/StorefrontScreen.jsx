@@ -49,7 +49,7 @@ function Site() {
   return (
     <div style={{ width: W, background: "#fff", color: INK, fontFamily: "'Outfit', ui-sans-serif, system-ui, sans-serif", textAlign: "left", lineHeight: 1.35 }}>
       {/* Top bar */}
-      <div style={{ height: 62, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 40px", borderBottom: `1px solid ${LINE}` }}>
+      <div style={{ height: 62, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 18, padding: "0 40px", borderBottom: `1px solid ${LINE}` }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <span style={{ width: 30, height: 30, borderRadius: 7, background: INK, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 800 }}>YD</span>
           <span>
@@ -57,7 +57,7 @@ function Site() {
             <span style={{ display: "block", fontSize: 9.5, fontWeight: 700, letterSpacing: ".12em", color: MUTED, textTransform: "uppercase" }}>Verified Dealer</span>
           </span>
         </div>
-        <div style={{ display: "flex", gap: 24, fontSize: 13, fontWeight: 600 }}>
+        <div style={{ display: "flex", gap: 16, fontSize: 13, fontWeight: 600, whiteSpace: "nowrap" }}>
           {["Laman Utama", "Semak Kereta", "Kalkulator", "Cara Berfungsi"].map((l, i) => <span key={l} style={{ color: i ? "#52525a" : INK }}>{l}</span>)}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 13, fontWeight: 700 }}>
