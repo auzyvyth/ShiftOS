@@ -140,8 +140,8 @@ export function seoContent(cfg, rows, lang = "ms", today = myDateISO()) {
     },
     {
       q: t(`Macam mana nak booking ${name}?`, `How do I book a ${name}?`),
-      a: t("Pilih varian dan warna di halaman ini, kemudian WhatsApp salah seorang penasihat. Bayar yuran tempahan ke akaun syarikat pengedar, bukan akaun peribadi, dan minta resit.",
-        "Choose the variant and colour on this page, then WhatsApp one of the advisors. Pay a booking fee into the dealership's company account, not a personal account, and ask for a receipt."),
+      a: t("Pilih varian dan warna di halaman ini, kemudian WhatsApp salah seorang penasihat. Bayar hanya ke akaun syarikat rasmi atau di kaunter bilik pameran, jangan ke akaun peribadi penasihat, dan minta resit.",
+        "Choose the variant and colour on this page, then WhatsApp one of the advisors. Pay only into the official company account or at the showroom counter, never to an advisor's personal account, and ask for a receipt."),
     },
     {
       q: t("Dokumen apa diperlukan untuk mohon loan?", "What documents do I need for a car loan?"),

@@ -10,7 +10,7 @@
 // Rules for adding a model: every figure from the maker's own page (or a named source in `sources`),
 // set `checked` to the day you checked, and leave a line out rather than guess it.
 
-const NA_COLOURS = ["Snow White", "Quartz Black", "Space Grey", "Marine Blue", "Armour Silver"];
+const NA_COLOURS = ["Quartz Black", "Space Grey", "Snow White", "Marine Blue", "Armour Silver"];
 
 // The S70 RS rows. Features are listed here because the database rows were typed before the launch.
 const RS_SHARED = [
