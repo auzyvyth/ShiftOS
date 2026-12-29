@@ -10,6 +10,9 @@ the chat notes and not checked against code.
 
 ## 29 Dec 2026
 
+- Seller page (Profile style): image posts and highlights for Drive sellers, with a swipe viewer and add/delete on their
+  own page. Migration `20270116a` (new table) is written and NOT applied, so nothing shows yet. Also fixes the
+  seller's name being dark on the dark Profile header. (staging)
 - Dealer page (/shiftos): rebuilt in a dark dealership look with one car, a sample stock screen, three problems with
   their screens, the three dealer plans and five questions. Removed the unattributed dealer quote and the "most popular"
   badge; salesman plans now link to /for-salesmen. Site only, no database change. (staging)

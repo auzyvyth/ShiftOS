@@ -2100,7 +2100,7 @@ export default function SalesmanProfilePage() {
               claim={reconCars.length > 0 ? rcCopy.heroClaim(firstName) : null} loading={loading && listings.length === 0}
               listSec={<>{carsSec}</>} calcSec={calcOk ? calcSec : null} soldSec={trackSec}
               aboutSec={<>{aboutSec}{whySec}{siteIds.includes('handover') && siteNodes.handover}{siteIds.includes('faq') && siteNodes.faq}{mapLocationStr && mapSec}</>}
-              allBody={profileBody}
+              allBody={profileBody} ownerId={isOwner ? viewerId : null}
             />
           )}
           {profileOn && pro ? null : pro ? heroPro : <div className="ap-cover">

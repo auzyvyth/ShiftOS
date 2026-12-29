@@ -7,6 +7,7 @@ import { isModelPhoto } from './StageCar';
 import { publicPrice, HIDDEN_PRICE_CARD } from '../../../utils/hiddenPrice';
 import { isReconCar, reconLedger } from '../../../utils/reconPage';
 import FitName from '../../ui/FitName';
+import { useSellerFeed, HighlightRow, PostGrid, SellerPostOverlays } from './SellerPosts';
 
 // PROFILE-STYLE (owner, 2026-12-05): the page laid out like a social-media profile (cover, round photo on it,
 // name + handle, a stats row, bio, one button, icon tabs, a 2-column photo grid with the price on each tile).
@@ -18,6 +19,7 @@ const short = (n) => (n >= 1e6 ? `RM ${(n / 1e6).toFixed(n % 1e6 ? 2 : 0)}m` : n
 
 const IC = {
   grid: <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />,
+  posts: <path d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01" />,
   list: <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />,
   calc: <path d="M5 3h14v18H5zM8 7h8M8 12h2M14 12h2M8 16h2M14 16h2" />,
   sold: <path d="M5 12l5 5L20 7" />,
@@ -27,11 +29,13 @@ const Ico = ({ k }) => <svg viewBox="0 0 24 24" width="22" height="22" fill="non
 
 export default function ProfileLayout({
   profile, cars, numById, refSlug, topButtons, waHref, onWaTap, waIcon, firstName, isVerified, handle, role, place,
-  stats, replyLabel, socials, socialIcons, claim, listSec, calcSec, soldSec, aboutSec, allBody, loading,
+  stats, replyLabel, socials, socialIcons, claim, listSec, calcSec, soldSec, aboutSec, allBody, loading, ownerId,
 }) {
   const { t } = useTranslation();
+  // SELLER-POSTS: the seller's own photo posts and highlights (SellerPosts.jsx).
+  const feed = useSellerFeed(refSlug, ownerId);
   const tabs = [
-    ['grid', t('apx.tCars')], ['list', t('apx.tList')], calcSec && ['calc', t('apx.tCalc')], ['sold', t('apx.tSold')], ['about', t('apx.tAbout')],
+    ['grid', t('apx.tCars')], feed.hasPosts && ['posts', t('apx.tPosts')], ['list', t('apx.tList')], calcSec && ['calc', t('apx.tCalc')], ['sold', t('apx.tSold')], ['about', t('apx.tAbout')],
   ].filter(Boolean);
   // 'all' = the page as a visitor who taps nothing sees it: the grid, then the other sections stacked under it.
   // An icon shows only that section; tapping it again goes back to 'all'.
@@ -75,6 +79,7 @@ export default function ProfileLayout({
           ))}
         </div>
         {claim && <p className="pf-claim">{claim}</p>}
+        <HighlightRow feed={feed} />
       </div>
       <div className="pf-tabs" role="tablist">
         {tabs.map(([k, label]) => (
@@ -82,6 +87,8 @@ export default function ProfileLayout({
         ))}
       </div>
       <div className="pf-body">
+        {tab === 'all' && <PostGrid feed={feed} preview onSeeAll={() => setTab('posts')} />}
+        {tab === 'posts' && <PostGrid feed={feed} />}
         {show('grid') && (
           cars.length === 0
             ? <p className="pf-empty">{loading ? t('apx.loadingCars') : t('apx.noCars')}</p>
@@ -123,6 +130,7 @@ export default function ProfileLayout({
             </>
           )}
       </div>
+      <SellerPostOverlays feed={feed} profile={profile} waHref={waHref} waIcon={waIcon} firstName={firstName} onWaTap={onWaTap} />
     </div>
   );
 }
@@ -138,7 +146,7 @@ const CSS = `
 .pf-av { width: 92px; height: 92px; flex: none; border-radius: 50%; object-fit: cover; border: 4px solid var(--k0, #0a0a0b); background: #222; }
 .pf-mono { display: grid; place-items: center; background: var(--ink, #dc2626); color: var(--on-ink, #fff); font: 400 40px/1 'Bebas Neue', sans-serif; }
 .pf-id { min-width: 0; padding-bottom: 6px; }
-.pf-id h1 { margin: 0; display: flex; align-items: center; gap: 6px; font-family: var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-weight: 800; font-size: 22px; line-height: 1.15; overflow-wrap: normal; }
+.pf-id h1 { margin: 0; display: flex; align-items: center; gap: 6px; font-family: var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-weight: 800; font-size: 22px; line-height: 1.15; overflow-wrap: normal; color: var(--t1, #fff); }
 .pf-id h1 svg { flex: none; color: var(--ink, #fff); }
 .pf-id p { margin: 3px 0 0; font-size: 13px; font-weight: 500; color: var(--t2, rgba(255,255,255,.65)); }
 .pf-stats { display: flex; gap: 22px; }
