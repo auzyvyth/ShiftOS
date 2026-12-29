@@ -10,6 +10,10 @@ the chat notes and not checked against code.
 
 ## 29 Dec 2026
 
+- Dealer page (/shiftos): rebuilt in a bright look (white with the brand red), a section and sample screen for each of
+  the 9 features, and the dashboard and six problem previews kept and corrected to match the app. AI is marked coming
+  soon; claims the app does not do, the unattributed dealer quote and the "most popular" badge are removed. Site only,
+  no database change. (staging)
 - Dealer page (/shiftos): the dark rebuild was rejected (it dropped most of the feature showcase) and is taken off
   staging. The page is back to the version that is live, with every feature. Do not release the rebuild. (staging)
 - Seller page: took the image posts and highlights work off staging (it was asked for buyer accounts, not sellers).

@@ -2766,7 +2766,7 @@
     },
     "stats": {
       "s1": "Satu papan pemuka ganti 5+ alat",
-      "s2": "Lead & test drive dilog automatik",
+      "s2": "Langkah senarai semak serah",
       "s3": "Yuran pemasangan · tiada kontrak",
       "s4": "Untuk mula beroperasi"
     },
@@ -2774,7 +2774,6 @@
       "eyebrow": "Masalah sebenar, diselesaikan",
       "title": "Setiap Pengedar Hadap Tembok Yang Sama",
       "subtitle": "DrevoOS dibina berdasarkan masalah yang sebenarnya merugikan pengedar Malaysia.",
-      "label": "Masalahnya",
       "items": {
         "p1": {
           "tag": "P&L Langsung",
@@ -2791,20 +2790,20 @@
         "p3": {
           "tag": "Akauntabiliti",
           "quote": "Salesman report sendiri. Susah nak tahu siapa betul-betul produktif dan siapa yang lambat reply lead.",
-          "title": "Setiap lead, pertanyaan dan test drive - dilog & diberi kredit automatik",
-          "desc": "Tak perlu lagi percaya screenshot WhatsApp yang tak disahkan. DrevoOS jejak masa respons, kadar penukaran, kadar tutup, dan untung setiap salesman, kemudian susun seluruh pasukan pada kad skor kualiti yang owner boleh percaya."
+          "title": "Setiap lead direkod atas nama salesman yang pegang",
+          "desc": "Tak perlu lagi bergantung pada screenshot WhatsApp. DrevoOS tunjuk masa balas, deal menang dan untung setiap salesman sebelah-menyebelah, jadi anda nampak siapa yang lambat balas."
         },
         "p4": {
           "tag": "Enjin F&I",
           "quote": "Hantar loan ke banyak bank satu-satu, tak nampak mana yang approval rate tinggi. Back-end revenue bocor.",
-          "title": "Penghantaran HP pelbagai bank dengan kad skor kelulusan langsung",
-          "desc": "Hantar ke pelbagai bank serentak, jejak status LOU dan JPJ setiap deal, dan lihat kadar kelulusan sebenar serta hari-ke-keputusan setiap bank. Tangkap hasil tambahan F&I sebagai untung belakang pada setiap deal yang ditutup."
+          "title": "Semua penghantaran bank dalam satu papan, dengan kadar kelulusan setiap bank",
+          "desc": "Rekod setiap bank yang anda hantar loan, lihat bank mana lulus atau tolak, dan bandingkan kadar kelulusan, hari keputusan dan sebab tolak utama setiap bank. Produk tambahan F&I dikira dalam untung belakang deal."
         },
         "p5": {
           "tag": "Pengedaran",
           "quote": "Posting satu listing ambil masa - upload website, Telegram, buat TikTok content asing-asing.",
-          "title": "Senarai sekali - tersiar di mana-mana dalam bawah 5 minit",
-          "desc": "Tambah kereta dan ia tersiar automatik ke storefront berjenama drevo.my anda, terpapar automatik ke saluran Telegram, dan menjana slaid kandungan TikTok sedia-pos. Tiada salin-tampal, tiada perlu pereka."
+          "title": "Senarai sekali: storefront, pasaran dan Telegram serentak",
+          "desc": "Tambah kereta dan ia muncul di storefront drevo.my anda dan pasaran Drevo, dipos ke saluran Telegram yang anda sambungkan, dan slaid TikTok siap untuk dipos. Tiada salin-tampal, tiada perlu pereka."
         },
         "p6": {
           "tag": "Pengekalan",
@@ -2821,41 +2820,88 @@
       "items": {
         "inventory": {
           "title": "Inventori & Stok",
-          "desc": "Pengambilan procurement, Puspakom B5/B7, kad kerja recon, jejak encumbrance, direktori vendor, import CSV, penuaan hari-atas-lot."
+          "desc": "Setiap unit dengan kos, status pemeriksaan dan hari dalam stok.",
+          "bullets": [
+            "Hari dalam stok, kereta lebih 60 hari ditanda",
+            "Puspakom B5/B7, kos recon dan pinjaman yang belum selesai",
+            "Senarai vendor dan import CSV"
+          ]
         },
         "crm": {
           "title": "CRM Jualan",
-          "desc": "Saluran Kanban, kredit lead, temujanji, jejak deposit, penjana deal-sheet, amaran lead basi setiap salesman."
+          "desc": "Semua pertanyaan dalam satu papan, dari mesej pertama sampai deal menang.",
+          "bullets": [
+            "Peringkat dari Baru ke Menang, dengan salesman yang pegang setiap lead",
+            "Temujanji, test drive dan deposit",
+            "Pautan deal sheet dan amaran lead yang belum dibalas"
+          ]
         },
         "fi": {
           "title": "F&I & Pembiayaan",
-          "desc": "Barisan HP pelbagai bank, kad skor kelulusan bank, pencapaian LOU & JPJ, produk tambahan F&I, kalkulator pembiayaan."
+          "desc": "Jejak setiap bank yang anda hantar loan dan lihat bank mana yang lulus.",
+          "bullets": [
+            "Kadar kelulusan, hari keputusan dan sebab tolak utama setiap bank",
+            "Status menunggu, lulus, ditolak dan dibayar untuk setiap deal",
+            "Produk tambahan F&I dan kalkulator pembiayaan"
+          ]
         },
         "postsale": {
           "title": "Pasca-Jualan & Serah",
-          "desc": "Senarai semak pindah milik Malaysia auto-jana, yuran rasmi setiap langkah, tugasan pemilik, kos ditolak dari P&L unit."
+          "desc": "Tanda deal menang dan senarai semak pindah milik Malaysia terus siap.",
+          "bullets": [
+            "Lapan langkah dari selesaikan pinjaman sampai serah kereta",
+            "Yuran rasmi Puspakom dan JPJ",
+            "Pemilik dan tarikh akhir setiap langkah, kos ditolak dari untung unit"
+          ]
         },
         "documents": {
           "title": "Dokumen",
-          "desc": "Perjanjian Jualan, Resit Deposit, Senarai Semak Serah - output CPA 1999 yang betul, pintu kelulusan pengurus, emel ke pembeli."
+          "desc": "Perjanjian jualan, resit deposit dan senarai semak serah dari rekod anda sendiri.",
+          "bullets": [
+            "Diisi daripada maklumat kereta dan pembeli",
+            "Simpan sebagai draf, kemudian keluarkan",
+            "Emel dokumen kepada pembeli"
+          ]
         },
         "ai": {
           "title": "Penasihat AI",
-          "desc": "Tanya soalan biasa - \"kereta mana yang dah lama tak laku?\" - dan dapat jawapan segera berdasarkan data serta cadangan susulan lead."
+          "desc": "Tanya soalan biasa tentang stok dan lead anda. Ciri ini belum dihidupkan.",
+          "bullets": [
+            "Tanya kereta mana yang dah lama tak laku",
+            "Dapat cadangan susulan lead",
+            "Akan datang"
+          ]
         },
         "ownerpnl": {
           "title": "Papan Pemuka P&L Owner",
-          "desc": "Hasil & untung MTD/LMTD masa nyata, unit terjual, modal terikat, sparkline 30 hari, jejak rentak matlamat - satu skrin."
+          "desc": "Lihat apa anda untung minggu, bulan atau tahun ini tanpa buat spreadsheet.",
+          "bullets": [
+            "Hasil dan untung kasar berbanding hari yang sama sebelumnya",
+            "Unit terjual dan modal terikat dalam stok",
+            "Hasil 30 hari terakhir"
+          ]
         },
         "storefront": {
           "title": "Storefront & Pasaran",
-          "desc": "Katalog sub.drevo.my berjenama, auto-senarai di pasaran drevo.my, auto-pos Telegram, studio slaid TikTok."
+          "desc": "Laman kereta anda sendiri, serta senarai di pasaran Drevo.",
+          "bullets": [
+            "yourdealer.drevo.my dengan stok anda",
+            "Auto-pos ke saluran Telegram anda",
+            "Slaid TikTok daripada gambar kereta anda"
+          ]
         },
         "security": {
           "title": "Keselamatan & Peranan",
-          "desc": "2FA / TOTP, matriks kebenaran terperinci, papan pemuka berskop ikut peranan, RLS berbilang penyewa diperkukuh, log-keluar-semua-peranti."
+          "desc": "Anda tentukan siapa nampak kos dan untung.",
+          "bullets": [
+            "Kebenaran untuk setiap peranan",
+            "Setiap dealer nampak data sendiri sahaja",
+            "Log masuk dua faktor"
+          ]
         }
-      }
+      },
+      "soon": "Akan datang",
+      "aiNote": "Penasihat AI belum dihidupkan lagi."
     },
     "team": {
       "title": "Dibina Untuk Seluruh Pasukan Anda",
@@ -2867,11 +2913,11 @@
         },
         "fi": {
           "role": "Pegawai F&I",
-          "desc": "Penghantaran HP, barisan bank, produk tambahan."
+          "desc": "Penghantaran bank, papan HP, dokumen."
         },
         "accountant": {
           "role": "Akauntan",
-          "desc": "Bayaran, kelulusan komisen, gaji."
+          "desc": "Komisen, perbelanjaan, tutup bulan dan P&L."
         },
         "manager": {
           "role": "Pengurus",
@@ -2879,7 +2925,7 @@
         },
         "admin": {
           "role": "Admin",
-          "desc": "Tetapan, kerusi, integrasi, log audit penuh."
+          "desc": "Senarai, gambar dan kerja pejabat. Tiada angka wang kecuali anda benarkan."
         }
       }
     },
@@ -2895,7 +2941,6 @@
       "seat": "kerusi",
       "seats": "kerusi pasukan",
       "unlimitedTeam": "Pasukan tanpa had",
-      "mostPopular": "PALING POPULAR",
       "needMore": "Perlu lebih 150 senarai atau 15 kerusi?",
       "talkToTeam": "Hubungi pasukan kami",
       "plans": {
@@ -2913,8 +2958,8 @@
           "features": [
             "Semua dalam Spark",
             "Pautan rujukan + laporan komisen",
-            "Penasihat lead AI",
-            "Alat penghantaran HP / pinjaman",
+            "Penasihat lead AI (akan datang)",
+            "Penjejakan HP / pinjaman",
             "Penjana deal-sheet"
           ]
         },
@@ -2942,7 +2987,7 @@
           "features": [
             "Semua dalam Growth",
             "150 listing dan 15 seat pasukan",
-            "Chat AI Sales Manager",
+            "Chat AI Sales Manager (akan datang)",
             "Pengurus akaun khusus"
           ]
         }
@@ -2957,10 +3002,6 @@
         "desc": "Storefront, pipeline dan jejak komisen anda sendiri. Mula percuma."
       },
       "comingSoon": "Akan datang"
-    },
-    "testimonial": {
-      "quote": "Dulu semua dalam Excel dan WhatsApp. Sekarang salesman boleh check stok sendiri, owner nampak untung setiap kereta, dan tak ada lagi paperwork JPJ yang terlupa.",
-      "author": "- Pengedar, Penang"
     },
     "finalCta": {
       "title": "Sedia Untuk Kembangkan Pengedar Anda?",
@@ -2977,10 +3018,7 @@
       "poweredBy": "Dikuasakan oleh"
     },
     "journey": {
-      "step1": "Masalahnya",
-      "step2": "Platformnya",
-      "step3": "Pasukan anda",
-      "toPricing": "Pilih pelan anda"
+      "step3": "Pasukan anda"
     },
     "faq": {
       "title": "Soalan Lazim",
@@ -3038,7 +3076,8 @@
           "a": "Guna alat urus inventori kereta seperti DrevoOS: rekod pembelian, recon dan harga jualan setiap unit, pantau hari dalam stok, dan dapat untung setiap unit secara automatik. Ia lebih pantas dan jauh lebih tepat berbanding senarai stok manual atau WhatsApp."
         }
       ]
-    }
+    },
+    "sample": "Contoh data"
   },
   "push": {
     "title": "Notifikasi push",
