@@ -10,6 +10,9 @@ the chat notes and not checked against code.
 
 ## 29 Dec 2026
 
+- Buyer page (/account) facelift: counts for chats, saved cars and searches, sold saved cars listed last, a
+  "Continue looking" row, name and phone moved into an Edit details sheet, and the page now follows BM / EN.
+  Site only, no database change. (staging)
 - Dealer page (/shiftos): rebuilt in a dark dealership look with one car, a sample stock screen, three problems with
   their screens, the three dealer plans and five questions. Removed the unattributed dealer quote and the "most popular"
   badge; salesman plans now link to /for-salesmen. Site only, no database change. (staging)

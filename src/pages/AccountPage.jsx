@@ -1,18 +1,27 @@
+// The buyer's own page (/account): saved cars, cars they were looking at, chats,
+// saved searches and notifications. Redesigned 29 Dec 2026 in the marketplace's light
+// look (DESIGN.md): the page leads with the cars, and name and phone moved into a sheet
+// so it no longer opens on a form. Styles in AccountPage.css.
 import React, { useEffect, useState } from 'react';
 import { useModalHistory } from '../hooks/useModalHistory';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Heart, Bell, BellRing, ArrowLeft, ArrowRight, LogOut, Store, Check, X, Clock, PackageCheck, User, MessageSquare, ChevronRight, Trash2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Heart, Bell, ArrowRight, LogOut, Check, X, Clock, PackageCheck, User, MessageSquare, Pencil, Trash2 } from 'lucide-react';
 import { supabase } from '../supabaseClient';
-import PhoneInput from '../components/ui/PhoneInput';
-import { toPlus60, isValidMyPhone, MY_PHONE_ERROR } from '../lib/phone';
+import MarketplaceHeader from '../components/MarketplaceHeader';
+import MarketplaceFooter from '../components/MarketplaceFooter';
+import SectionBoundary from '../components/SectionBoundary';
+import DetailsSheet from '../components/account/DetailsSheet';
+import ContinueLooking from '../components/account/ContinueLooking';
+import './AccountPage.css';
 import { useSavedCars, useSavedCarsDetails } from '../hooks/useSavedCars';
 import { useBuyerGuard } from '../hooks/useBuyerGuard';
 import { useBuyerThreads } from '../hooks/useChat';
 import { useCTAContext } from '../hooks/useCTAContext';
 import { useCompare, MAX as COMPARE_MAX } from '../hooks/useCompare';
-import ShowroomCard from '../components/ShowroomCard';
+import ShowroomCard, { ShowroomCardSkeleton } from '../components/ShowroomCard';
 import PushToggle from '../components/PushToggle';
 import { POST_SALE_STEPS, STATUS_CONFIG } from '../utils/postSaleSteps';
 import ProfileLoadError from "../components/ProfileLoadError";
@@ -27,11 +36,12 @@ const STEP_LABEL = Object.fromEntries(POST_SALE_STEPS.map((s) => [s.key, s.label
 const PURCHASE_TRACKER_ENABLED = false;
 
 export default function AccountPage() {
-  useEffect(() => { document.title = 'My Account | Drevo'; }, []);
+  const { t, i18n } = useTranslation();
+  useEffect(() => { document.title = t('acct.pageTitle'); }, [t, i18n.language]);
   const { session, profile, setProfile, checking, loadFailed } = useBuyerGuard();
   const { savedIds, ready } = useSavedCars();
-  const { cars } = useSavedCarsDetails(savedIds, ready);
-  const { totalUnread } = useBuyerThreads();
+  const { cars, loading: carsLoading } = useSavedCarsDetails(savedIds, ready);
+  const { threads, totalUnread } = useBuyerThreads();
   const ctaCtx = useCTAContext();
   const { compareIds, addToCompare, removeFromCompare, isInCompare } = useCompare();
   const [alerts, setAlerts] = useState([]);
@@ -71,37 +81,16 @@ export default function AccountPage() {
     return () => { active = false; window.removeEventListener('focus', onFocus); };
   }, [session]);
 
-  // Editable "your details" — name + phone the marketplace pre-fills into
-  // enquiries. Lives right in the header now (name/avatar/details were three
-  // things describing one person, split across two sections for no reason).
-  const [detailName, setDetailName] = useState('');
-  const [detailPhone, setDetailPhone] = useState('');
-  const [savingDetails, setSavingDetails] = useState(false);
-  const [detailsSaved, setDetailsSaved] = useState(false);
-  useEffect(() => {
-    if (!profile) return;
-    setDetailName(profile.full_name || '');
-    setDetailPhone(profile.phone || '');
-  }, [profile]);
-  const saveDetails = async () => {
-    if (!session || savingDetails) return;
-    if (detailPhone && !isValidMyPhone(detailPhone)) { toast.error(MY_PHONE_ERROR); return; }
-    setSavingDetails(true);
-    setDetailsSaved(false);
-    const patch = { full_name: detailName.trim() || null, phone: toPlus60(detailPhone) || null };
-    const { error } = await supabase.from('profiles').update(patch).eq('id', session.user.id);
-    setSavingDetails(false);
-    if (!error) {
-      setProfile((p) => ({ ...(p || {}), ...patch }));
-      setDetailsSaved(true);
-      setTimeout(() => setDetailsSaved(false), 2500);
-    }
-  };
+  // Name + phone, pre-filled into enquiries. Edited in DetailsSheet.
+  const [editOpen, setEditOpen] = useState(false);
 
   const deleteAlert = async (id) => {
-    await supabase.from('price_alerts').delete().eq('id', id);
+    const { error } = await supabase.from('price_alerts').delete().eq('id', id);
+    if (error) { toast.error(t('acct.removeFail')); return; }
     setAlerts(prev => prev.filter(a => a.id !== id));
   };
+
+  const jumpTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   const signOut = async () => { await supabase.auth.signOut(); window.location.href = '/'; };
 
@@ -124,7 +113,7 @@ export default function AccountPage() {
     const { data, error } = await supabase.functions.invoke('delete-account');
     if (error || (data && data.error)) {
       console.error('delete-account:', error || data?.error);
-      toast.error("Couldn't delete your account. Please try again.");
+      toast.error(t('acct.deleteFail'));
       setDeleting(false);
       return;
     }
@@ -143,8 +132,8 @@ export default function AccountPage() {
       console.error('reactivate:', error);
       toast.error(
         error.message?.includes('restore_window_expired')
-          ? 'The 30-day window to restore this account has passed.'
-          : "Couldn't restore your account. Please try again.",
+          ? t('acct.restoreExpired')
+          : t('acct.restoreFail'),
       );
       setReactivating(false);
       return;
@@ -154,7 +143,7 @@ export default function AccountPage() {
 
   if (loadFailed) return <ProfileLoadError />;
   if (checking) {
-    return <div style={{ minHeight: '100vh', background: '#F7F6F2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9ca3af', fontFamily: "system-ui,sans-serif", fontSize: 14 }}>Loading…</div>;
+    return <div style={{ minHeight: '100vh', background: '#F7F6F2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9ca3af', fontFamily: "system-ui,sans-serif", fontSize: 14 }}>{t('acct.loading')}</div>;
   }
 
   if (profile?.account_status === 'deleted') {
@@ -168,25 +157,23 @@ export default function AccountPage() {
           <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 18px' }}>
             <Trash2 size={24} color="#dc2626" />
           </div>
-          <p style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 700, color: '#111827' }}>Account scheduled for deletion</p>
+          <p style={{ margin: '0 0 8px', fontSize: 17, fontWeight: 700, color: '#111827' }}>{t('acct.scheduled')}</p>
           <p style={{ margin: '0 0 22px', fontSize: 13.5, color: '#6b7280', lineHeight: 1.6 }}>
-            {daysLeft > 0
-              ? `You have ${daysLeft} day${daysLeft === 1 ? '' : 's'} left to restore this account before it's permanently deleted.`
-              : "This account's restore window has ended."}
+            {daysLeft > 0 ? t('acct.daysLeft', { count: daysLeft }) : t('acct.windowEnded')}
           </p>
           <button
             onClick={handleReactivate}
             disabled={reactivating}
             style={{ background: '#dc2626', color: '#fff', border: 'none', borderRadius: 10, padding: '11px 24px', fontSize: 13.5, fontWeight: 700, cursor: reactivating ? 'default' : 'pointer', opacity: reactivating ? 0.6 : 1, fontFamily: 'inherit' }}
           >
-            {reactivating ? 'Restoring…' : 'Restore my account'}
+            {reactivating ? t('acct.restoring') : t('acct.restore')}
           </button>
           <div>
             <button
               onClick={signOut}
               style={{ marginTop: 18, background: 'none', border: 'none', color: '#9ca3af', fontSize: 12, textDecoration: 'underline', cursor: 'pointer' }}
             >
-              Sign out
+              {t('acct.signOut')}
             </button>
           </div>
         </div>
@@ -194,91 +181,63 @@ export default function AccountPage() {
     );
   }
 
-  const email = session?.user?.email || 'Your account';
+  const email = session?.user?.email || t('acct.yourAccount');
   const avatarUrl = profile?.avatar_url || '';
+  const name = profile?.full_name || '';
+  const loadingCars = !ready || carsLoading;
+  // Cars still for sale first; sold ones stay, marked, at the end.
+  const savedCars = [...cars].sort((a, b) => (a.status === 'sold') - (b.status === 'sold'));
+  const soldCount = cars.filter((c) => c.status === 'sold').length;
 
   return (
-    <div style={{ minHeight: '100vh', background: '#F7F6F2', fontFamily: "system-ui,sans-serif", color: '#111827' }}>
-      {/* Minimal top bar — just "back to marketplace", like the car detail page */}
-      <div style={{ background: '#fff', borderBottom: '1px solid #e5e7eb', position: 'sticky', top: 0, zIndex: 10 }}>
-        <div style={{ padding: '14px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, maxWidth: 1100, margin: '0 auto' }}>
-          <Link to="/" style={{ color: '#374151', display: 'flex', alignItems: 'center', gap: 7, fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>
-            <ArrowLeft size={16} /> Back to marketplace
-          </Link>
-          <button onClick={signOut} style={{ display: 'flex', alignItems: 'center', gap: 7, background: '#fff', border: '1px solid #e5e7eb', borderRadius: 9, padding: '8px 14px', color: '#6b7280', fontSize: 13, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
-            <LogOut size={14} /> Sign out
-          </button>
-        </div>
-      </div>
+    <div className="ac-page">
+      <MarketplaceHeader />
 
-      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '32px 24px 80px' }}>
-        {/* Header — avatar + editable name/phone in one card. This used to be a
-            heading ("MY ACCOUNT") plus a separate "Your Details" form below it,
-            two sections describing the same person. Merged: the name IS the
-            heading, editable in place. */}
-        <div style={{ marginBottom: 32, background: '#fff', border: '1px solid #e5e7eb', borderRadius: 16, padding: 20 }}>
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
+      <main className="ac-wrap">
+        <header className="ac-head">
+          <h1 className="ac-title">{t('acct.title1')} <span>{t('acct.title2')}</span></h1>
+          <div className="ac-me">
             {avatarUrl ? (
-              <img src={avatarUrl} alt="" referrerPolicy="no-referrer" style={{ width: 56, height: 56, borderRadius: '50%', objectFit: 'cover', flexShrink: 0, border: '1px solid #e5e7eb' }} />
+              <img src={avatarUrl} alt="" referrerPolicy="no-referrer" className="ac-avatar" />
             ) : (
-              <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'rgba(220,38,38,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                <User size={26} color="#dc2626" />
-              </div>
+              <span className="ac-avatar ac-avatar-empty"><User size={22} /></span>
             )}
-            <div style={{ flex: 1, minWidth: 220 }}>
-              <input
-                value={detailName}
-                onChange={(e) => setDetailName(e.target.value)}
-                placeholder="Your name"
-                aria-label="Your name"
-                style={{ display: 'block', width: '100%', boxSizing: 'border-box', border: 'none', borderBottom: '1px dashed #e5e7eb', outline: 'none', background: 'transparent', padding: '2px 0 6px', fontFamily: 'inherit', fontSize: 22, fontWeight: 800, color: '#111827' }}
-              />
-              <p style={{ margin: '8px 0 0', fontSize: 13, color: '#6b7280', overflow: 'hidden', textOverflow: 'ellipsis' }}>{email}</p>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
-                <PhoneInput
-                  value={detailPhone}
-                  onChange={setDetailPhone}
-                  aria-label="Phone number"
-                  style={{ flex: '1 1 200px', minWidth: 0, boxSizing: 'border-box', border: '1px solid #d1d5db', borderRadius: 10, fontSize: 13.5, color: '#111827', fontFamily: 'inherit' }}
-                  prefixStyle={{ padding: '0 4px 0 13px', color: '#6b7280' }}
-                  inputStyle={{ padding: '9px 13px 9px 0' }}
-                />
-                <button onClick={saveDetails} disabled={savingDetails}
-                  style={{ background: '#dc2626', color: '#fff', border: 'none', borderRadius: 10, padding: '9px 18px', fontSize: 13.5, fontWeight: 700, cursor: savingDetails ? 'default' : 'pointer', opacity: savingDetails ? 0.7 : 1, fontFamily: 'inherit', whiteSpace: 'nowrap' }}>
-                  {savingDetails ? 'Saving…' : 'Save'}
-                </button>
-                {detailsSaved && <span style={{ fontSize: 12.5, color: '#16a34a', display: 'flex', alignItems: 'center', gap: 5 }}><Check size={13} /> Saved</span>}
-              </div>
-              <p style={{ margin: '10px 0 0', fontSize: 11.5, color: '#9ca3af', lineHeight: 1.5 }}>
-                We pre-fill these into your enquiries so you don't retype them on every listing.
-              </p>
+            <div className="ac-me-text">
+              <p className="ac-name">{name || t('acct.addName')}</p>
+              <p className="ac-email">{email}</p>
             </div>
+            <button type="button" className="ac-btn" onClick={() => setEditOpen(true)} aria-label={t('acct.edit')}>
+              <Pencil size={14} /> <span>{t('acct.edit')}</span>
+            </button>
           </div>
-        </div>
-
-        {/* Messages — a strip, not the full inbox. The conversation itself lives
-            on its own page now (bigger canvas for a chat thread, and it means
-            this page stays a dashboard rather than growing a chat window inside
-            it). The unread count is the only thing that needs to show up here. */}
-        <Link to="/account/messages" style={{ display: 'flex', alignItems: 'center', gap: 14, background: '#fff', border: '1px solid #e5e7eb', borderRadius: 14, padding: '14px 16px', textDecoration: 'none', marginBottom: 40 }}>
-          <div style={{ width: 40, height: 40, borderRadius: 11, background: 'rgba(220,38,38,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <MessageSquare size={18} color="#dc2626" />
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: '#111827' }}>Messages</p>
-            <p style={{ margin: '2px 0 0', fontSize: 12.5, color: '#6b7280' }}>
-              {totalUnread > 0 ? `${totalUnread} unread` : 'Chat with sellers about a car'}
-            </p>
-          </div>
-          {totalUnread > 0 && (
-            <span style={{ flexShrink: 0, minWidth: 22, height: 22, borderRadius: 999, background: '#dc2626', color: '#fff', fontSize: 11.5, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 6px' }}>
-              {totalUnread}
-            </span>
+          {!profile?.phone && (
+            <button type="button" className="ac-nudge" onClick={() => setEditOpen(true)}>
+              {t('acct.nudge')} <ArrowRight size={14} />
+            </button>
           )}
-          <ChevronRight size={17} color="#c9c4ba" style={{ flexShrink: 0 }} />
-        </Link>
+        </header>
 
+        <nav className="ac-tiles" aria-label={t('acct.yourAccount')}>
+          <Link to="/account/messages" className="ac-tile">
+            <MessageSquare size={18} />
+            <b>{threads.length}</b>
+            <span>{t('acct.chats', { count: threads.length })}</span>
+            {totalUnread > 0 && <em>{t('acct.unread', { count: totalUnread })}</em>}
+          </Link>
+          <button type="button" className="ac-tile" onClick={() => jumpTo('saved')}>
+            <Heart size={18} />
+            <b>{savedIds.size}</b>
+            <span>{t('acct.savedCars', { count: savedIds.size })}</span>
+          </button>
+          <button type="button" className="ac-tile" onClick={() => jumpTo('searches')}>
+            <Bell size={18} />
+            <b>{alerts.length}</b>
+            <span>{t('acct.searches', { count: alerts.length })}</span>
+          </button>
+        </nav>
+
+        <div className="ac-cols">
+          <div className="ac-main">
         {/* Purchase tracker — deferred (see PURCHASE_TRACKER_ENABLED). */}
         {PURCHASE_TRACKER_ENABLED && purchases.length > 0 && (
           <section style={{ marginBottom: 44 }}>
@@ -341,121 +300,118 @@ export default function AccountPage() {
           </section>
         )}
 
-        {/* Saved cars — same card the showroom grid uses (ShowroomCard), not the
-            plain marketplace CarCard, so a saved car looks and behaves exactly
-            like it did where the buyer found it (gallery swipe, compare, WA). */}
-        <section style={{ marginBottom: 44 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
-            <Heart size={18} color="#dc2626" fill="#dc2626" />
-            <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: '#111827' }}>Saved Cars</h2>
-            <span style={{ fontSize: 13, color: '#9ca3af' }}>{cars.length}</span>
-          </div>
-          {cars.length === 0 ? (
-            <div style={{ background: '#fff', border: '1px dashed #d1d5db', borderRadius: 14, padding: '32px 20px', textAlign: 'center' }}>
-              <p style={{ margin: 0, fontSize: 14, color: '#6b7280' }}>No saved cars yet. Tap the ♥ on any listing to save it.</p>
-              <Link to="/showroom" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 14, background: '#dc2626', color: '#fff', textDecoration: 'none', fontSize: 13, fontWeight: 700, padding: '9px 18px', borderRadius: 9 }}>
-                Browse cars <ArrowRight size={13} />
-              </Link>
-            </div>
-          ) : (
-            <div className="sc-grid">
-              {cars.map(car => (
-                <ShowroomCard
-                  key={car.id} car={car} ctaContext={ctaCtx}
-                  inCompare={isInCompare(car.id)} compareFull={compareIds.length >= COMPARE_MAX}
-                  onCompare={() => (isInCompare(car.id) ? removeFromCompare(car.id) : addToCompare(car.id))}
-                />
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* Saved searches / price alerts */}
-        <section style={{ marginBottom: 40 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
-            <Bell size={18} color="#dc2626" />
-            <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: '#111827' }}>Saved Searches</h2>
-            <span style={{ fontSize: 13, color: '#9ca3af' }}>{alerts.length}</span>
-          </div>
-          {alerts.length === 0 ? (
-            <div style={{ background: '#fff', border: '1px dashed #d1d5db', borderRadius: 14, padding: '32px 20px', textAlign: 'center' }}>
-              <p style={{ margin: 0, fontSize: 14, color: '#6b7280' }}>No saved searches. On the showroom, filter cars then tap “Save search” to get emailed about new matches.</p>
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {alerts.map(a => {
-                const parts = [a.keyword && `"${a.keyword}"`, a.brand, a.model, a.variant].filter(Boolean);
-                const tags = [
-                  a.state,
-                  a.max_price && `≤ RM ${(a.max_price / 1000).toFixed(0)}k`,
-                  a.min_year && `From ${a.min_year}`,
-                  a.body_type,
-                  a.condition,
-                ].filter(Boolean);
-                return (
-                  <div key={a.id} style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '14px 16px' }}>
-                    <div style={{ minWidth: 0 }}>
-                      <p style={{ margin: 0, fontSize: 14.5, fontWeight: 600, color: '#111827' }}>{parts.length ? parts.join(' · ') : 'All cars'}</p>
-                      {tags.length > 0 && <p style={{ margin: '4px 0 0', fontSize: 12.5, color: '#6b7280' }}>{tags.join(' · ')}</p>}
-                      <p style={{ margin: '6px 0 0', fontSize: 11, color: '#16a34a', display: 'flex', alignItems: 'center', gap: 5 }}><Check size={11} /> Email alerts on</p>
-                    </div>
-                    <button onClick={() => deleteAlert(a.id)} title="Remove alert" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af', flexShrink: 0, display: 'flex', padding: 4 }}>
-                      <X size={16} />
-                    </button>
+            <section id="saved" className="ac-section">
+              <div className="ac-sec-head">
+                <h2>{t('acct.savedTitle')}</h2>
+                <Link to="/showroom" className="ac-all">{t('acct.browse')} <ArrowRight size={15} /></Link>
+              </div>
+              {soldCount > 0 && (
+                <p className="ac-note">{t('acct.sold', { count: soldCount })}</p>
+              )}
+              <SectionBoundary name="account-saved">
+                {loadingCars && cars.length === 0 ? (
+                  <div className="sc-grid">{[1, 2, 3].map((i) => <ShowroomCardSkeleton key={i} />)}</div>
+                ) : savedCars.length === 0 ? (
+                  <div className="ac-card ac-empty">
+                    <Heart size={26} />
+                    <p>{t('acct.noSaved')}</p>
+                    <Link to="/showroom" className="ac-btn xd-crimson-fill">{t('acct.browse')} <ArrowRight size={14} /></Link>
                   </div>
-                );
-              })}
+                ) : (
+                  <div className="sc-grid">
+                    {savedCars.map((car) => (
+                      <ShowroomCard
+                        key={car.id} car={car} ctaContext={ctaCtx}
+                        inCompare={isInCompare(car.id)} compareFull={compareIds.length >= COMPARE_MAX}
+                        onCompare={() => (isInCompare(car.id) ? removeFromCompare(car.id) : addToCompare(car.id))}
+                      />
+                    ))}
+                  </div>
+                )}
+              </SectionBoundary>
+            </section>
+
+            <SectionBoundary name="account-viewed" silent>
+              <ContinueLooking
+                skipIds={savedIds} ctaContext={ctaCtx}
+                isInCompare={isInCompare} compareFull={compareIds.length >= COMPARE_MAX}
+                addToCompare={addToCompare} removeFromCompare={removeFromCompare}
+              />
+            </SectionBoundary>
+          </div>
+
+          <aside className="ac-side">
+            <section id="searches" className="ac-card">
+              <h3>{t('acct.searchesTitle')}</h3>
+              {alerts.length === 0 ? (
+                <>
+                  <p className="ac-muted">{t('acct.noSearches')}</p>
+                  <Link to="/showroom" className="ac-all">{t('acct.searchCars')} <ArrowRight size={15} /></Link>
+                </>
+              ) : (
+                <ul className="ac-searches">
+                  {alerts.map((a) => {
+                    const parts = [a.keyword && `"${a.keyword}"`, a.brand, a.model, a.variant].filter(Boolean);
+                    const tags = [
+                      a.state,
+                      a.max_price && t('acct.upTo', { k: (a.max_price / 1000).toFixed(0) }),
+                      a.min_year && t('acct.fromYear', { year: a.min_year }),
+                      a.body_type,
+                      a.condition,
+                    ].filter(Boolean);
+                    return (
+                      <li key={a.id}>
+                        <div>
+                          <p className="ac-strong">{parts.length ? parts.join(' · ') : t('acct.allCars')}</p>
+                          {tags.length > 0 && <p className="ac-muted">{tags.join(' · ')}</p>}
+                          <p className="ac-on">{t('acct.alertsOn')}</p>
+                        </div>
+                        <button type="button" className="ac-x" onClick={() => deleteAlert(a.id)} aria-label={t('acct.removeSearch')}>
+                          <X size={16} />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+
+            <SectionBoundary name="account-push">
+              <PushToggle
+                userId={session?.user?.id}
+                theme="light"
+                style={{ borderRadius: 16, boxShadow: '0 1px 3px rgba(15,23,42,0.08), 0 1px 2px rgba(15,23,42,0.05)' }}
+                description={t('acct.pushDesc')} />
+            </SectionBoundary>
+
+            <section className="ac-card">
+              <h3>{t('acct.sellTitle')}</h3>
+              <p className="ac-muted">{t('acct.sellBody')}</p>
+              <Link to="/salesman-onboarding/lite" className="ac-btn">{t('acct.sellCta')} <ArrowRight size={14} /></Link>
+            </section>
+
+            <div className="ac-foot">
+              <button type="button" onClick={signOut}><LogOut size={14} /> {t('acct.signOut')}</button>
+              <button type="button" onClick={() => { setDeleteConfirmText(''); setDeleteConfirmOpen(true); }}>
+                <Trash2 size={14} /> {t('acct.deleteAccount')}
+              </button>
             </div>
-          )}
-        </section>
-
-        {/* Push notifications. A buyer could switch these on from inside a
-            conversation and then had nowhere at all to see the state or turn
-            them back off — PushToggle was mounted on every seller panel and on
-            no buyer surface, and the Bell above it is email price alerts, which
-            is a different thing entirely. Same component as the seller panels,
-            so there is one implementation of every browser trap (iOS install
-            requirement, denied permission, browser/database drift). */}
-        <section style={{ marginBottom: 40 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 18 }}>
-            <BellRing size={18} color="#dc2626" />
-            <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: '#111827' }}>Notifications</h2>
-          </div>
-          <PushToggle
-            userId={session?.user?.id}
-            theme="light"
-            description="Get an alert on this device the moment a seller replies to you, even with Drevo closed." />
-        </section>
-
-        {/* Become a seller — Salesman Lite. Demoted to the bottom: a buyer who
-            just opened their account isn't here to become a dealer, so this is
-            the last thing they see, not the first. */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap', background: '#fff', border: '1px solid #fecaca', borderRadius: 16, padding: 22 }}>
-          <div style={{ width: 48, height: 48, borderRadius: 13, background: 'rgba(220,38,38,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <Store size={22} color="#dc2626" />
-          </div>
-          <div style={{ flex: 1, minWidth: 220 }}>
-            <p style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#111827' }}>Want to sell cars on Drevo?</p>
-            <p style={{ margin: '5px 0 0', fontSize: 13.5, color: '#6b7280', lineHeight: 1.5 }}>
-              Start free with <strong style={{ color: '#dc2626' }}>Drevo Spark</strong>: list up to 10 cars, get buyer enquiries and a page of your own. No card needed.
-            </p>
-          </div>
-          <Link to="/salesman-onboarding/lite" style={{ display: 'inline-flex', alignItems: 'center', gap: 7, background: '#dc2626', color: '#fff', textDecoration: 'none', fontSize: 14, fontWeight: 700, padding: '11px 20px', borderRadius: 10, whiteSpace: 'nowrap' }}>
-            Start selling free <ArrowRight size={15} />
-          </Link>
+          </aside>
         </div>
+      </main>
 
-        {/* Danger Zone — last thing on the page, same reasoning as "Become a
-            seller" above it: nobody opens their account to see this first. */}
-        <div style={{ marginTop: 24, textAlign: 'center' }}>
-          <button
-            onClick={() => { setDeleteConfirmText(''); setDeleteConfirmOpen(true); }}
-            style={{ background: 'none', border: 'none', color: '#9ca3af', fontSize: 12.5, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 5, padding: 6 }}
-          >
-            <Trash2 size={13} /> Delete my account
-          </button>
-        </div>
-      </div>
+      <MarketplaceFooter />
+
+      {editOpen && (
+        <SectionBoundary name="account-details" silent onError={() => setEditOpen(false)}>
+          <DetailsSheet
+            userId={session.user.id}
+            profile={profile}
+            onSaved={(patch) => setProfile((p) => ({ ...(p || {}), ...patch }))}
+            onClose={() => setEditOpen(false)}
+          />
+        </SectionBoundary>
+      )}
 
       {deleteConfirmOpen && createPortal(
         <div
@@ -463,12 +419,11 @@ export default function AccountPage() {
           style={{ position: 'fixed', inset: 0, zIndex: 10000, background: 'rgba(15,23,42,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}
         >
           <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', borderRadius: 16, width: '100%', maxWidth: 400, padding: 24, border: '1px solid #e5e7eb', boxShadow: '0 20px 60px rgba(15,23,42,0.15)' }}>
-            <p style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 700, color: '#111827' }}>Delete your account?</p>
+            <p style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 700, color: '#111827' }}>{t('acct.deleteTitle')}</p>
             <p style={{ margin: '0 0 16px', fontSize: 13, color: '#6b7280', lineHeight: 1.6 }}>
-              Your saved cars, alerts and account are hidden immediately. Everything is kept
-              for 30 days — logging back in restores it. After that it's permanent.
+              {t('acct.deleteBody')}
             </p>
-            <label style={{ display: 'block', fontSize: 11, color: '#6b7280', marginBottom: 6 }}>Type DELETE to confirm</label>
+            <label style={{ display: 'block', fontSize: 11, color: '#6b7280', marginBottom: 6 }}>{t('acct.deleteType')}</label>
             <input
               value={deleteConfirmText}
               onChange={(e) => setDeleteConfirmText(e.target.value)}
@@ -482,14 +437,14 @@ export default function AccountPage() {
                 disabled={deleting}
                 style={{ flex: 1, fontSize: 13, fontWeight: 600, padding: '11px', borderRadius: 10, background: '#f9fafb', border: '1px solid #e5e7eb', color: '#374151', cursor: 'pointer', fontFamily: 'inherit' }}
               >
-                Cancel
+                {t('acct.cancel')}
               </button>
               <button
                 onClick={handleDeleteAccount}
                 disabled={deleting || deleteConfirmText.trim().toUpperCase() !== 'DELETE'}
                 style={{ flex: 1, fontSize: 13, fontWeight: 700, padding: '11px', borderRadius: 10, background: '#dc2626', border: 'none', color: '#fff', cursor: (deleting || deleteConfirmText.trim().toUpperCase() !== 'DELETE') ? 'not-allowed' : 'pointer', opacity: (deleting || deleteConfirmText.trim().toUpperCase() !== 'DELETE') ? 0.5 : 1, fontFamily: 'inherit' }}
               >
-                {deleting ? 'Deleting…' : 'Delete my account'}
+                {deleting ? t('acct.deleting') : t('acct.deleteAccount')}
               </button>
             </div>
           </div>
