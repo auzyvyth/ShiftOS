@@ -111,6 +111,20 @@ serve(async (req) => {
     const failures: { id: string; message: string }[] = [];
 
     for (const row of due || []) {
+      // A buyer's post photos are public files: the database rows go with the account, the files do not.
+      try {
+        const folder = `${row.id}/posts`;
+        const { data: files, error: listErr } = await admin.storage.from("car-images").list(folder, { limit: 1000 });
+        if (listErr) throw listErr;
+        if (files?.length) {
+          const { error: rmErr } = await admin.storage.from("car-images").remove(files.map((f) => `${folder}/${f.name}`));
+          if (rmErr) throw rmErr;
+        }
+      } catch (e) {
+        console.error(`[purge-deleted-accounts] post photos ${row.id}:`, e);
+        await alertOps(admin, `Account purge: could not remove post photos\n${row.id}: ${String(e)}`);
+      }
+
       const { error: delErr } = await admin.auth.admin.deleteUser(row.id);
       if (delErr) {
         console.error(`[purge-deleted-accounts] deleteUser ${row.id} failed:`, delErr.message);
