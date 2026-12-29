@@ -1,5 +1,5 @@
 -- BUYER-POSTS (owner, 2026-12-29): a buyer's photo posts and highlights, shown on a public page (/u/<handle>).
--- QUEUED, NOT APPLIED. Apply between 00:00 and 09:00 Malaysia time with nobody live (CLAUDE.md).
+-- APPLIED 2026-12-29, about 15:15 Malaysia time, on the owner's "apply it now".
 -- Adds three tables, their functions and one storage read policy. Changes nothing that already exists.
 -- Photos live in car-images/<uid>/posts/..., which the live bucket policies already let the user upload to and
 -- delete from. A buyer's page is public only while it has at least one post.
