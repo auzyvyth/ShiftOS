@@ -10,6 +10,8 @@ the chat notes and not checked against code.
 
 ## 29 Dec 2026
 
+- Dealer page (/shiftos) restyled to a deep red glass look from the owner's reference: floating glass nav, a side menu
+  of the nine features that follows the scroll, white panels. All features and previews kept. staging.
 - Dealer page (/shiftos): rebuilt in a bright look (white with the brand red), a section and sample screen for each of
   the 9 features, and the dashboard and six problem previews kept and corrected to match the app. AI is marked coming
   soon; claims the app does not do, the unattributed dealer quote and the "most popular" badge are removed. Site only,

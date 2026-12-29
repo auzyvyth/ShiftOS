@@ -69,69 +69,104 @@ const SOFTWARE_LD = {
 };
 
 // ─── Styles ─────────────────────────────────────────────────────────────────
+// Deep red glass, from the owner's reference: a red-to-near-black gradient with a
+// few specks, glassy pill navigation, and a white active tab that flows into a
+// white content panel. The product previews stay white, as the app looks today.
 const STYLES = `
   @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
 
-  /* White page, light grey and near-black bands, DREVO red as the one colour.
-     No textures or glows: big headlines, pill buttons, real screens. */
   .sos *{box-sizing:border-box;margin:0;padding:0;}
   .sos{
     font-family:var(--xd-font-body);
-    background:#fff;
+    background:#0d0103;
     min-height:100vh;
-    color:#0b0d12;
-    overflow-x:hidden;
+    color:#fff;
+    overflow-x:clip;
     -webkit-font-smoothing:antialiased;
     -moz-osx-font-smoothing:grayscale;
   }
   .sos-wrap{max-width:1160px;margin:0 auto;padding:0 24px;}
   .sos-band{padding:104px 0;}
-  .sos-grey{background:#f5f5f7;}
-  .sos-dark{background:#0b0d12;color:#fff;}
+
+  /* ── Backdrops ── */
+  .sos-hero-bg{
+    margin-top:-78px;padding-top:78px;
+    background:radial-gradient(110% 62% at 50% 0%,#c2142b 0%,#93101f 30%,#560712 52%,#24030a 76%,#0d0103 100%);
+  }
+  .sos-deep{background:radial-gradient(75% 42% at 50% 45%,rgba(138,12,30,0.42),transparent 100%);}
+  .sos-stars{position:relative;isolation:isolate;}
+  .sos-stars::after{
+    content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background-image:
+      radial-gradient(1.4px 1.4px at 8% 22%,rgba(255,255,255,0.75),transparent),
+      radial-gradient(1px 1px at 23% 9%,rgba(255,255,255,0.55),transparent),
+      radial-gradient(1.2px 1.2px at 37% 34%,rgba(255,255,255,0.4),transparent),
+      radial-gradient(1px 1px at 58% 14%,rgba(255,255,255,0.6),transparent),
+      radial-gradient(1.6px 1.6px at 71% 41%,rgba(255,255,255,0.45),transparent),
+      radial-gradient(1px 1px at 86% 18%,rgba(255,255,255,0.65),transparent),
+      radial-gradient(1.2px 1.2px at 94% 62%,rgba(255,255,255,0.35),transparent),
+      radial-gradient(1px 1px at 15% 71%,rgba(255,255,255,0.3),transparent);
+    background-size:560px 430px;
+    -webkit-mask-image:linear-gradient(#000,#000 35%,transparent 85%);mask-image:linear-gradient(#000,#000 35%,transparent 85%);
+  }
+  .sos-glass{
+    background:linear-gradient(180deg,rgba(255,255,255,0.11),rgba(255,255,255,0.04));
+    border:1px solid rgba(255,255,255,0.15);border-radius:24px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.13),0 24px 60px -36px rgba(0,0,0,0.8);
+  }
+  .sos-orb{
+    width:46px;height:46px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;
+    background:linear-gradient(160deg,rgba(255,255,255,0.3),rgba(255,255,255,0.06));
+    border:1px solid rgba(255,255,255,0.3);box-shadow:inset 0 1px 0 rgba(255,255,255,0.35),0 8px 20px -10px rgba(0,0,0,0.6);
+  }
 
   /* ── Scroll progress bar ── */
   .sos-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:200;pointer-events:none;}
-  .sos-progress > div{height:100%;width:100%;background:#dc2626;transform-origin:0 50%;transform:scaleX(0);}
+  .sos-progress > div{height:100%;width:100%;background:#ff4d5e;transform-origin:0 50%;transform:scaleX(0);}
 
-  /* ── Nav ── */
-  .sos-nav{
-    position:sticky;top:0;z-index:100;background:rgba(255,255,255,0.94);
+  /* ── Floating glass nav ── */
+  .sos-nav{position:sticky;top:10px;z-index:100;margin-top:10px;height:68px;padding:0 12px;}
+  .sos-nav-bar{
+    max-width:1112px;margin:0 auto;height:60px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:0 9px 0 22px;border-radius:999px;background:rgba(48,3,11,0.74);border:1px solid rgba(255,255,255,0.18);
     backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-    border-bottom:1px solid #eef0f3;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,0.12),0 16px 36px -20px rgba(0,0,0,0.85);
   }
-  .sos-link{background:none;border:none;color:#4b5563;font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;text-decoration:none;padding:0;}
-  .sos-link:hover{color:#0b0d12;}
+  .sos-link{background:none;border:none;color:rgba(255,255,255,0.8);font-family:inherit;font-size:14px;font-weight:500;cursor:pointer;text-decoration:none;border-radius:999px;}
+  .sos-nav-links .sos-link{padding:9px 15px;}
+  .sos-link:hover{color:#fff;}
+  .sos-nav-links .sos-link:hover{background:rgba(255,255,255,0.12);}
 
   /* ── Typography ── */
-  .sos-h{font-family:'Bebas Neue',sans-serif;font-weight:400;letter-spacing:.01em;line-height:1;text-wrap:balance;}
+  .sos-h{font-family:'Bebas Neue',sans-serif;font-weight:400;letter-spacing:.015em;line-height:1;text-wrap:balance;}
   .sos-h2{font-size:56px;margin-bottom:14px;}
-  .sos-red{color:#dc2626;}
-  .sos-kicker{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#dc2626;margin-bottom:14px;}
-  .sos-sub{font-size:16px;color:#4b5563;max-width:560px;margin:0 auto;line-height:1.65;}
+  .sos-accent{background:linear-gradient(180deg,#ffd0d4,#ff5f6e);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .sos-kicker{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ff919a;margin-bottom:14px;}
+  .sos-sub{font-size:16px;color:rgba(255,255,255,0.76);max-width:560px;margin:0 auto;line-height:1.65;}
   .sos-head{text-align:center;margin-bottom:64px;}
 
-  /* ── Buttons ── */
+  /* ── Buttons: white is the main action, like the active tab ── */
   .sos-btn{
     display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:999px;
     padding:14px 28px;font-family:inherit;font-weight:700;font-size:15px;line-height:1.2;
-    cursor:pointer;text-decoration:none;white-space:nowrap;border:1.5px solid transparent;
+    cursor:pointer;text-decoration:none;white-space:nowrap;border:1px solid transparent;
     transition:transform .15s;
   }
   .sos-btn:hover{transform:translateY(-2px);}
-  .sos-btn:focus-visible{outline:2px solid #dc2626;outline-offset:3px;}
-  .sos-btn-red{background:#dc2626;color:#fff;}
-  .sos-btn-line{background:#fff;color:#0b0d12;border-color:#d9dce1;}
-  .sos-dark .sos-btn-line{background:transparent;color:#fff;border-color:rgba(255,255,255,0.35);}
+  .sos-btn:focus-visible{outline:2px solid #ff919a;outline-offset:3px;}
+  .sos-btn-main{background:#fff;color:#8c0a1a;box-shadow:0 12px 30px -12px rgba(255,90,105,0.75);}
+  .sos-btn-line{background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.3);}
+  .sos-card .sos-btn-main{background:linear-gradient(180deg,#c2142b,#7d0917);color:#fff;}
+  .sos-card .sos-btn-line{background:#fff;color:#0b0d12;border-color:#d9dce1;}
 
-  /* ── Jump chips under the hero ── */
+  /* ── Jump pills under the hero ── */
   .sos-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:34px;}
-  .sos-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;background:#f5f5f7;color:#1f2937;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;}
-  .sos-chip:hover{background:#ebecef;}
-  .sos-chip svg{color:#dc2626;}
+  .sos-chip{display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);color:#fff;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap;}
+  .sos-chip:hover{background:#fff;color:#8c0a1a;}
 
-  /* ── Hero backdrop behind the dashboard ── */
-  .sos-hero-stage{position:relative;margin-top:56px;isolation:isolate;}
-  .sos-hero-stage::before{content:'';position:absolute;z-index:-1;left:-24px;right:-24px;top:38%;bottom:-24px;border-radius:40px;background:#f5f5f7;}
+  /* ── Glass tray under the dashboard ── */
+  .sos-hero-stage{margin-top:56px;padding:18px 10px 6px;border-radius:40px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);box-shadow:inset 0 1px 0 rgba(255,255,255,0.14),0 70px 120px -60px rgba(255,45,70,0.65);}
+  .hs-root{color:#111827;}
 
   /* ── Hero showcase (coded dashboard frames) ── */
   .hs-in{opacity:0;transform:translateY(18px);animation:sos-rise .8s cubic-bezier(.2,.7,.2,1) forwards;}
@@ -143,16 +178,44 @@ const STYLES = `
   .sos-ps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:64px;align-items:center;}
   .sos-ps.rev .sos-ps-copy{order:2;}
   .sos-rows{display:flex;flex-direction:column;gap:104px;}
-  .sos-row-title{font-size:26px;font-weight:700;color:#0b0d12;margin-bottom:14px;line-height:1.25;letter-spacing:-.01em;}
-  .sos-row-desc{font-size:15px;color:#4b5563;line-height:1.7;margin-bottom:20px;}
-  .sos-ps-quote{font-size:14px;color:#4b5563;line-height:1.65;font-style:italic;padding-left:16px;border-left:3px solid #dc2626;}
+  .sos-row-title{font-size:26px;font-weight:700;margin-bottom:14px;line-height:1.25;letter-spacing:-.01em;}
+  .sos-row-desc{font-size:15px;color:rgba(255,255,255,0.76);line-height:1.7;margin-bottom:20px;}
+  .sos-ps-quote{font-size:14px;color:rgba(255,255,255,0.72);line-height:1.65;font-style:italic;padding-left:16px;border-left:3px solid #ff5f6e;}
+  .sos-ps-stage{padding:28px;border-radius:32px;min-width:0;}
+  .pp-frame{background:#fff;color:#111827;border-radius:20px;overflow:hidden;box-shadow:0 34px 70px -34px rgba(255,45,70,0.55),0 14px 34px -14px rgba(0,0,0,0.5);}
   .sos-list{list-style:none;}
-  .sos-list li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:#1f2937;line-height:1.55;margin-bottom:11px;}
-  .sos-list svg{color:#dc2626;flex-shrink:0;margin-top:3px;}
-  .sos-ps-stage{padding:32px;border-radius:32px;background:#f5f5f7;min-width:0;}
-  .sos-grey .sos-ps-stage{background:#e9eaee;}
-  .pp-frame{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,0.06),0 24px 56px -26px rgba(15,23,42,0.28);}
-  .sos-feature{scroll-margin-top:90px;}
+  .sos-list li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;line-height:1.55;margin-bottom:11px;}
+  .sos-list svg{color:#c2142b;flex-shrink:0;margin-top:3px;}
+
+  /* ── Feature app: glass side menu, white tab flowing into a white panel ── */
+  .sos-app{
+    display:grid;grid-template-columns:258px minmax(0,1fr);border-radius:38px;padding:14px 14px 14px 0;
+    background:linear-gradient(180deg,#bd142a 0%,#870d1c 14%,#4c0610 45%,#24030a 100%);
+    border:1px solid rgba(255,255,255,0.2);box-shadow:inset 0 1px 0 rgba(255,255,255,0.2),0 70px 120px -70px rgba(255,45,70,0.7);
+  }
+  .sos-rail{position:sticky;top:86px;padding:8px 0 30px 14px;display:flex;flex-direction:column;gap:8px;}
+  .sos-rail-brand{display:flex;align-items:center;gap:11px;padding:0 0 18px 2px;font-weight:700;font-size:14px;}
+  .sos-tab{
+    position:relative;display:flex;align-items:center;gap:11px;width:calc(100% - 16px);height:44px;padding:0 16px;
+    border:none;border-radius:999px;background:rgba(255,255,255,0.09);color:#fff;cursor:pointer;
+    font-family:inherit;font-size:13.5px;font-weight:600;text-align:left;white-space:nowrap;
+  }
+  .sos-tab:hover{background:rgba(255,255,255,0.17);}
+  .sos-tab:focus-visible{outline:2px solid #ff919a;outline-offset:2px;}
+  .sos-tab svg{flex-shrink:0;}
+  .sos-tab.on{width:100%;background:#fff;color:#8c0a1a;border-radius:999px 0 0 999px;}
+  .sos-tab.on::before,.sos-tab.on::after{content:'';position:absolute;right:0;width:20px;height:20px;pointer-events:none;}
+  .sos-tab.on::before{top:-20px;background:radial-gradient(circle at 0 0,transparent 19.5px,#fff 20px);}
+  .sos-tab.on::after{bottom:-20px;background:radial-gradient(circle at 0 100%,transparent 19.5px,#fff 20px);}
+  .sos-panel{background:#fff;color:#0b0d12;border-radius:26px;min-width:0;padding:0 44px;}
+  .sos-feature{scroll-margin-top:96px;padding:56px 0;border-top:1px solid #f0eaeb;}
+  .sos-feature:first-child{border-top:none;}
+  .sos-fhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;margin-bottom:30px;align-items:end;}
+  .sos-panel .sos-row-desc{color:#4b5563;margin-bottom:0;}
+  .sos-panel .sos-list li{color:#1f2937;}
+  .sos-fstage{background:linear-gradient(180deg,#fbf1f2,#f4e9eb);border-radius:24px;padding:28px;}
+  .sos-fstage > div{max-width:640px;margin:0 auto;}
+  .sos-panel .pp-frame{box-shadow:0 1px 3px rgba(60,5,12,0.08),0 24px 50px -30px rgba(90,6,18,0.45);}
   /* Phones: drop the secondary columns and let the rest take the room. */
   @media(max-width:420px){
     .pp-sm-hide{display:none!important;}
@@ -160,10 +223,7 @@ const STYLES = `
   }
 
   /* ── Cards ── */
-  .sos-card{background:#fff;border-radius:20px;box-shadow:0 1px 3px rgba(15,23,42,0.06),0 12px 32px -18px rgba(15,23,42,0.18);}
-  .sos-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#f5f5f7;color:#dc2626;flex-shrink:0;}
-  .sos-grey .sos-icon{background:#fff;}
-  .sos-card .sos-icon{background:#f5f5f7;}
+  .sos-card{background:#fff;color:#0b0d12;border-radius:24px;box-shadow:0 30px 60px -36px rgba(0,0,0,0.9);}
 
   /* ── Scroll reveal ── */
   .sos-reveal{opacity:0;transform:translateY(22px);transition:opacity .65s ease,transform .65s ease;}
@@ -172,15 +232,16 @@ const STYLES = `
   /* ── Path chooser ── */
   .sos-path-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:760px;margin:0 auto 44px;}
   .sos-path{
-    position:relative;text-align:left;cursor:pointer;border-radius:20px;padding:26px 26px 24px;
-    background:#fff;border:2px solid transparent;font-family:inherit;color:#0b0d12;width:100%;
-    transition:border-color .25s,transform .2s;
+    position:relative;text-align:left;cursor:pointer;border-radius:24px;padding:26px 26px 24px;
+    background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);font-family:inherit;color:#fff;width:100%;
+    transition:background .25s,transform .2s;
   }
   .sos-path:hover{transform:translateY(-3px);}
-  .sos-path:focus-visible{outline:2px solid #dc2626;outline-offset:3px;}
-  .sos-path.on{border-color:#dc2626;}
-  .sos-path .tick{position:absolute;top:16px;right:16px;width:22px;height:22px;border-radius:50%;border:1.5px solid #d1d5db;display:flex;align-items:center;justify-content:center;color:transparent;}
-  .sos-path.on .tick{background:#dc2626;border-color:#dc2626;color:#fff;}
+  .sos-path:focus-visible{outline:2px solid #ff919a;outline-offset:3px;}
+  .sos-path.on{background:#fff;color:#0b0d12;border-color:#fff;}
+  .sos-path.on .sos-orb{background:linear-gradient(180deg,#c2142b,#7d0917);border-color:transparent;}
+  .sos-path .tick{position:absolute;top:16px;right:16px;width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.4);display:flex;align-items:center;justify-content:center;color:transparent;}
+  .sos-path.on .tick{background:#c2142b;border-color:#c2142b;color:#fff;}
 
   /* ── Pricing (carousel on phones) ── */
   .sos-price-track{display:grid;gap:18px;}
@@ -191,11 +252,11 @@ const STYLES = `
     .sos-price-dots{display:flex!important;}
   }
   .sos-price-dots{display:none;justify-content:center;gap:7px;margin-top:18px;}
-  .sos-dot{width:7px;height:7px;border-radius:50%;background:rgba(15,23,42,0.18);border:none;cursor:pointer;padding:0;}
-  .sos-dot.on{background:#dc2626;transform:scale(1.3);}
+  .sos-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.3);border:none;cursor:pointer;padding:0;}
+  .sos-dot.on{background:#fff;transform:scale(1.3);}
   .sos-pc{padding:32px;display:flex;flex-direction:column;height:100%;}
 
-  .sos-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);}
+  .sos-stats-grid{display:grid;grid-template-columns:repeat(4,1fr);padding:30px 8px;}
   .sos-roles{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;}
 
   @media(prefers-reduced-motion:reduce){
@@ -206,8 +267,9 @@ const STYLES = `
 
   @media(max-width:860px){
     .sos-nav-links{display:none!important;}
+    .sos-nav-bar{padding:0 7px 0 16px;}
     /* Compact nav button on phones so the longer BM label ("Mula Percuma") stays on one line. */
-    .sos-nav .sos-btn{padding:8px 13px;font-size:12px;gap:6px;}
+    .sos-nav .sos-btn{padding:9px 13px;font-size:12px;gap:6px;}
     .sos-band{padding:68px 0;}
     .sos-head{margin-bottom:40px;}
     .sos-h2{font-size:42px;}
@@ -217,14 +279,34 @@ const STYLES = `
     .sos-ps.rev .sos-ps-copy{order:0;}
     .sos-rows{gap:68px;}
     .sos-row-title{font-size:22px;}
-    .sos-ps-stage{padding:14px;border-radius:22px;}
+    .sos-ps-stage{padding:12px;border-radius:24px;}
     .sos-chips{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;margin-left:-24px;margin-right:-24px;padding:0 24px 4px;scrollbar-width:none;}
-    .sos-hero-stage::before{left:-12px;right:-12px;border-radius:24px;}
-    .sos-stats-grid{grid-template-columns:1fr 1fr;row-gap:30px;}
+    .sos-hero-stage{margin-left:-12px;margin-right:-12px;border-radius:26px;padding:12px 6px 4px;}
+    .sos-stats-grid{grid-template-columns:1fr 1fr;row-gap:28px;}
     .sos-roles{grid-template-columns:1fr 1fr;}
     .sos-path-grid{grid-template-columns:1fr;}
     .sos-cta-btns{flex-direction:column;align-items:stretch!important;}
     .sos-footer-inner{flex-direction:column!important;gap:28px!important;}
+
+    /* The side menu folds into a row of round icons; the open one shows its name. */
+    .sos-app{display:block;padding:0;border:none;background:none;box-shadow:none;margin:0 -12px;}
+    .sos-side{display:contents;}
+    .sos-rail{
+      top:80px;z-index:50;flex-direction:row;gap:6px;padding:7px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none;
+      border-radius:999px;background:linear-gradient(90deg,#a81026,#5a0712);border:1px solid rgba(255,255,255,0.22);
+      box-shadow:0 14px 30px -16px rgba(0,0,0,0.85);
+    }
+    .sos-rail::-webkit-scrollbar{display:none;}
+    .sos-rail-brand{display:none;}
+    .sos-tab,.sos-tab.on{width:auto;flex:0 0 auto;height:40px;min-width:40px;padding:0;justify-content:center;border-radius:999px;gap:8px;}
+    .sos-tab.on{padding:0 15px;}
+    .sos-tab.on::before,.sos-tab.on::after{display:none;}
+    .sos-tab span{display:none;}
+    .sos-tab.on span{display:inline;}
+    .sos-panel{padding:0 16px;border-radius:24px;}
+    .sos-feature{padding:40px 0;scroll-margin-top:146px;}
+    .sos-fhead{grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:22px;}
+    .sos-fstage{padding:10px;border-radius:20px;}
   }
 `;
 
@@ -317,7 +399,7 @@ function Logo({ size = 34 }) {
       <div>
         {/* The Drevo wordmark (one image). Height tracks the
             size prop so the nav (34) and the footer (28) stay proportional. */}
-        <img src="/drevo-logo-dark.png" alt="Drevo" width="688" height="120"
+        <img src="/drevo-logo-white.png" alt="Drevo" width="688" height="120"
              style={{ height: Math.round(size * 0.62), width: "auto", display: "block" }} />
       </div>
     </Link>
@@ -352,7 +434,7 @@ function PriceCard({ planKey }) {
           <li key={f} style={{ fontSize: 13.5 }}><Check size={15} strokeWidth={3} />{f}</li>
         ))}
       </ul>
-      <a href={planWa} target="_blank" rel="noopener noreferrer" className={primary ? "sos-btn sos-btn-red xd-crimson-fill" : "sos-btn sos-btn-line"}>{cta}</a>
+      <a href={planWa} target="_blank" rel="noopener noreferrer" className={primary ? "sos-btn sos-btn-main" : "sos-btn sos-btn-line"}>{cta}</a>
     </div>
   );
 }
@@ -418,14 +500,80 @@ function PathChooser({ track, setTrack }) {
         return (
           <button key={id} role="radio" aria-checked={on} className={`sos-path${on ? " on" : ""}`} onClick={() => setTrack(id)}>
             <span className="tick"><Check size={13} /></span>
-            <div className="sos-icon" style={{ marginBottom: 16, background: "#f5f5f7" }}>
-              <Icon size={20} color={on ? "#dc2626" : "#6b7280"} />
+            <div className="sos-orb" style={{ marginBottom: 16 }}>
+              <Icon size={20} />
             </div>
-            <p style={{ fontSize: 17, fontWeight: 700, color: "#0f172a", marginBottom: 7 }}>{title}</p>
-            <p style={{ fontSize: 13, color: on ? "#374151" : "#6b7280", lineHeight: 1.6 }}>{desc}</p>
+            <p style={{ fontSize: 17, fontWeight: 700, marginBottom: 7 }}>{title}</p>
+            <p style={{ fontSize: 13, color: on ? "#4b5563" : "rgba(255,255,255,0.72)", lineHeight: 1.6 }}>{desc}</p>
           </button>
         );
       })}
+    </div>
+  );
+}
+
+// ─── Feature app — the side menu follows the section being read ──────────────
+function FeatureApp() {
+  const { t } = useTranslation();
+  const [active, setActive] = useState(FEATURES[0].key);
+  const railRef = useRef(null);
+
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id.slice(5)); });
+    }, { rootMargin: "-40% 0px -58% 0px" });
+    FEATURES.forEach(({ key }) => { const el = document.getElementById(`feat-${key}`); if (el) io.observe(el); });
+    return () => io.disconnect();
+  }, []);
+
+  // On phones the menu is a sideways row: keep the open item in view.
+  useEffect(() => {
+    const rail = railRef.current;
+    const tab = rail?.querySelector(".sos-tab.on");
+    if (!tab || rail.scrollWidth <= rail.clientWidth) return;
+    rail.scrollTo({ left: tab.offsetLeft - rail.clientWidth / 2 + tab.offsetWidth / 2, behavior: "smooth" });
+  }, [active]);
+
+  const go = (key) => document.getElementById(`feat-${key}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  return (
+    <div className="sos-app">
+      <div className="sos-side">
+        <nav className="sos-rail" ref={railRef} aria-label={t("shiftos.nav.features")}>
+          <div className="sos-rail-brand"><span className="sos-orb"><Car size={20} /></span>DrevoOS</div>
+          {FEATURES.map(({ Icon, key }) => (
+            <button key={key} type="button" className={`sos-tab${active === key ? " on" : ""}`}
+              aria-current={active === key ? "true" : undefined} aria-label={t(`shiftos.features.items.${key}.title`)}
+              onClick={() => go(key)}>
+              <Icon size={17} /> <span>{t(`shiftos.features.items.${key}.title`)}</span>
+            </button>
+          ))}
+        </nav>
+      </div>
+      <div className="sos-panel">
+        {FEATURES.map(({ key }) => {
+          const Screen = FEATURE_SCREENS[key];
+          const bullets = t(`shiftos.features.items.${key}.bullets`, { returnObjects: true });
+          return (
+            <div key={key} id={`feat-${key}`} className="sos-feature">
+              <Reveal>
+                <div className="sos-fhead">
+                  <div>
+                    <h3 className="sos-h" style={{ fontSize: 38, marginBottom: 12 }}>{t(`shiftos.features.items.${key}.title`)}</h3>
+                    <p className="sos-row-desc">{t(`shiftos.features.items.${key}.desc`)}</p>
+                  </div>
+                  <ul className="sos-list">
+                    {(Array.isArray(bullets) ? bullets : []).map((b) => (
+                      <li key={b}><Check size={16} strokeWidth={3} />{b}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="sos-fstage"><div><Screen /></div></div>
+              </Reveal>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -460,7 +608,9 @@ export default function ShiftOSPage() {
     const s = document.createElement("style");
     s.textContent = STYLES;
     document.head.appendChild(s);
-    return () => { document.head.removeChild(s); };
+    const before = document.body.style.background;
+    document.body.style.background = "#0d0103";
+    return () => { document.head.removeChild(s); document.body.style.background = before; };
   }, []);
 
   useEffect(() => trackPageView(supabase, "/shiftos", "landing_page_view"), []);
@@ -515,21 +665,21 @@ export default function ShiftOSPage() {
 
       {/* ── Nav ── */}
       <nav className="sos-nav">
-        <div className="sos-wrap" style={{ height: 64, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div className="sos-nav-bar">
           <Logo />
-          <div className="sos-nav-links" style={{ display: "flex", alignItems: "center", gap: 32 }}>
+          <div className="sos-nav-links" style={{ display: "flex", alignItems: "center", gap: 4 }}>
             <button className="sos-link" onClick={() => scrollTo(featRef)}>{t("shiftos.nav.features")}</button>
             <button className="sos-link" onClick={() => scrollTo(pricingRef)}>{t("shiftos.nav.pricing")}</button>
             <Link to="/" className="sos-link">{t("shiftos.nav.marketplace")}</Link>
             <Link to="/login" className="sos-link">{t("shiftos.nav.login")}</Link>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ display: "flex", background: "#f5f5f7", borderRadius: 50, padding: 3 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div style={{ display: "flex", background: "rgba(255,255,255,0.1)", borderRadius: 50, padding: 3 }}>
               {[["EN", isEn, "Switch to English"], ["BM", !isEn, "Tukar ke Bahasa Malaysia"]].map(([code, on, label]) => (
-                <button key={code} onClick={() => { if (!on) toggleLang(); }} aria-label={label} aria-pressed={on} style={{ padding: "4px 10px", borderRadius: 50, fontSize: 10, fontWeight: 700, border: "none", cursor: "pointer", letterSpacing: ".06em", fontFamily: "inherit", background: on ? "#fff" : "transparent", color: on ? "#dc2626" : "#6b7280" }}>{code}</button>
+                <button key={code} onClick={() => { if (!on) toggleLang(); }} aria-label={label} aria-pressed={on} style={{ padding: "4px 10px", borderRadius: 50, fontSize: 10, fontWeight: 700, border: "none", cursor: "pointer", letterSpacing: ".06em", fontFamily: "inherit", background: on ? "#fff" : "transparent", color: on ? "#8c0a1a" : "rgba(255,255,255,0.7)" }}>{code}</button>
               ))}
             </div>
-            <button onClick={() => scrollTo(pricingRef)} className="sos-btn sos-btn-red xd-crimson-fill" style={{ fontSize: 13, padding: "9px 18px" }}>
+            <button onClick={() => scrollTo(pricingRef)} className="sos-btn sos-btn-main" style={{ fontSize: 13, padding: "11px 18px" }}>
               {t("shiftos.nav.startFree")} <ArrowRight size={15} />
             </button>
           </div>
@@ -537,23 +687,24 @@ export default function ShiftOSPage() {
       </nav>
 
       {/* ── Hero ── */}
-      <header className="sos-wrap" style={{ paddingTop: 80, paddingBottom: 64, textAlign: "center" }}>
+      <div className="sos-hero-bg sos-stars">
+      <header className="sos-wrap" style={{ paddingTop: 70, paddingBottom: 56, textAlign: "center" }}>
         <p className="sos-kicker">{t("shiftos.hero.eyebrow")}</p>
         <h1 className="sos-h sos-hero-h1" style={{ fontSize: 84, margin: "0 auto 22px", maxWidth: 980 }}>
-          {t("shiftos.hero.title1")}<br />{t("shiftos.hero.title2lead")} <span className="sos-red">{t("shiftos.hero.title2accent")}</span>
+          {t("shiftos.hero.title1")}<br />{t("shiftos.hero.title2lead")} <span className="sos-accent">{t("shiftos.hero.title2accent")}</span>
         </h1>
-        <p className="sos-hero-sub" style={{ fontSize: 18, color: "#4b5563", maxWidth: 620, margin: "0 auto 34px", lineHeight: 1.65 }}>
+        <p className="sos-hero-sub" style={{ fontSize: 18, color: "rgba(255,255,255,0.82)", maxWidth: 620, margin: "0 auto 34px", lineHeight: 1.65 }}>
           {t("shiftos.hero.subtitle")}
         </p>
         <div className="sos-cta-btns" style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginBottom: 18 }}>
-          <button onClick={() => scrollTo(pricingRef)} className="sos-btn sos-btn-red xd-crimson-fill">
+          <button onClick={() => scrollTo(pricingRef)} className="sos-btn sos-btn-main">
             {t("shiftos.hero.startFree")} <ArrowRight size={16} />
           </button>
           <a href={WA} target="_blank" rel="noopener noreferrer" className="sos-btn sos-btn-line">
             <MessageCircle size={16} /> {t("shiftos.hero.talkToUs")}
           </a>
         </div>
-        <p style={{ fontSize: 12.5, color: "#6b7280" }}>{t("shiftos.hero.trust")}</p>
+        <p style={{ fontSize: 12.5, color: "rgba(255,255,255,0.62)" }}>{t("shiftos.hero.trust")}</p>
         <div className="sos-chips">
           {FEATURES.map(({ Icon, key }) => (
             <Link key={key} to={`#feat-${key}`} className="sos-chip">
@@ -564,10 +715,11 @@ export default function ShiftOSPage() {
         {/* What is inside: the dashboard with the screens that answer the pains below */}
         <div className="sos-hero-stage"><HeroShowcase /></div>
       </header>
+      </div>
 
       {/* ── Stats band ── */}
-      <section className="sos-dark" style={{ padding: "48px 0" }}>
-        <div className="sos-wrap sos-stats-grid">
+      <section className="sos-wrap">
+        <div className="sos-glass sos-stats-grid">
           {[
             { num: "1",     label: t("shiftos.stats.s1") },
             { num: "8",     label: t("shiftos.stats.s2") },
@@ -576,14 +728,14 @@ export default function ShiftOSPage() {
           ].map(({ num, label }) => (
             <div key={label} style={{ textAlign: "center", padding: "0 12px" }}>
               <p className="sos-h" style={{ fontSize: 52, marginBottom: 8 }}>{num}</p>
-              <p style={{ fontSize: 12, color: "#a7adb8", letterSpacing: ".05em", lineHeight: 1.45, textTransform: "uppercase" }}>{label}</p>
+              <p style={{ fontSize: 12, color: "rgba(255,255,255,0.66)", letterSpacing: ".05em", lineHeight: 1.45, textTransform: "uppercase" }}>{label}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* ── Pain → Solution ── */}
-      <section className="sos-band">
+      <section className="sos-band sos-deep sos-stars">
         <div className="sos-wrap">
           <Reveal>
             <div className="sos-head">
@@ -600,14 +752,14 @@ export default function ShiftOSPage() {
                   <div className={`sos-ps${i % 2 ? " rev" : ""}`}>
                     <div className="sos-ps-copy">
                       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
-                        <div className="sos-icon"><Icon size={19} /></div>
+                        <div className="sos-orb"><Icon size={19} /></div>
                         <span className="sos-kicker" style={{ marginBottom: 0 }}>{t(`shiftos.pain.items.${key}.tag`)}</span>
                       </div>
                       <h3 className="sos-row-title">{t(`shiftos.pain.items.${key}.title`)}</h3>
                       <p className="sos-row-desc">{t(`shiftos.pain.items.${key}.desc`)}</p>
                       <p className="sos-ps-quote">“{t(`shiftos.pain.items.${key}.quote`)}”</p>
                     </div>
-                    <div className="sos-ps-stage"><Preview /></div>
+                    <div className="sos-ps-stage sos-glass"><Preview /></div>
                   </div>
                 </Reveal>
               );
@@ -616,8 +768,8 @@ export default function ShiftOSPage() {
         </div>
       </section>
 
-      {/* ── Features: one section and screen each ── */}
-      <section id="features" ref={featRef} className="sos-band sos-grey">
+      {/* ── Features: one section and screen each, beside the side menu ── */}
+      <section id="features" ref={featRef} className="sos-band sos-stars">
         <div className="sos-wrap">
           <Reveal>
             <div className="sos-head">
@@ -626,36 +778,12 @@ export default function ShiftOSPage() {
               <p className="sos-sub">{t("shiftos.features.subtitle")}</p>
             </div>
           </Reveal>
-          <div className="sos-rows">
-            {FEATURES.map(({ Icon, key }, i) => {
-              const Screen = FEATURE_SCREENS[key];
-              const bullets = t(`shiftos.features.items.${key}.bullets`, { returnObjects: true });
-              return (
-                <div key={key} id={`feat-${key}`} className="sos-feature">
-                  <Reveal>
-                    <div className={`sos-ps${i % 2 ? " rev" : ""}`}>
-                      <div className="sos-ps-copy">
-                        <div className="sos-icon" style={{ marginBottom: 18 }}><Icon size={20} /></div>
-                        <h3 className="sos-h" style={{ fontSize: 38, marginBottom: 14 }}>{t(`shiftos.features.items.${key}.title`)}</h3>
-                        <p className="sos-row-desc">{t(`shiftos.features.items.${key}.desc`)}</p>
-                        <ul className="sos-list">
-                          {(Array.isArray(bullets) ? bullets : []).map((b) => (
-                            <li key={b}><Check size={16} strokeWidth={3} />{b}</li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div className="sos-ps-stage"><Screen /></div>
-                    </div>
-                  </Reveal>
-                </div>
-              );
-            })}
-          </div>
+          <FeatureApp />
         </div>
       </section>
 
       {/* ── Team roles ── */}
-      <section className="sos-band">
+      <section className="sos-band sos-deep">
         <div className="sos-wrap">
           <Reveal>
             <div className="sos-head">
@@ -667,10 +795,10 @@ export default function ShiftOSPage() {
           <Reveal>
             <div className="sos-roles">
               {TEAM_ROLES.map(({ Icon, key }) => (
-                <div key={key} className="sos-card" style={{ padding: "24px 18px", textAlign: "center" }}>
-                  <div className="sos-icon" style={{ margin: "0 auto 14px" }}><Icon size={19} /></div>
+                <div key={key} className="sos-glass" style={{ padding: "24px 18px", textAlign: "center" }}>
+                  <div className="sos-orb" style={{ margin: "0 auto 14px" }}><Icon size={19} /></div>
                   <p style={{ fontSize: 15, fontWeight: 700, marginBottom: 6 }}>{t(`shiftos.team.roles.${key}.role`)}</p>
-                  <p style={{ fontSize: 12.5, color: "#4b5563", lineHeight: 1.55 }}>{t(`shiftos.team.roles.${key}.desc`)}</p>
+                  <p style={{ fontSize: 12.5, color: "rgba(255,255,255,0.72)", lineHeight: 1.55 }}>{t(`shiftos.team.roles.${key}.desc`)}</p>
                 </div>
               ))}
             </div>
@@ -679,14 +807,14 @@ export default function ShiftOSPage() {
       </section>
 
       {/* ── Pricing ── */}
-      <section id="pricing" ref={pricingRef} className="sos-band sos-grey">
+      <section id="pricing" ref={pricingRef} className="sos-band sos-deep sos-stars">
         <div className="sos-wrap">
           <Reveal>
             <div className="sos-head" style={{ marginBottom: 36 }}>
               <p className="sos-kicker">{t("shiftos.pricing.eyebrow")}</p>
               <h2 className="sos-h sos-h2">{t("shiftos.pricing.title")}</h2>
               <p className="sos-sub" style={{ maxWidth: 480 }}>{t("shiftos.pricing.subtitle")}</p>
-              <p style={{ fontSize: 13, fontWeight: 700, color: "#374151", marginTop: 22 }}>{t("shiftos.pricing.choosePath")}</p>
+              <p style={{ fontSize: 13, fontWeight: 700, color: "#fff", marginTop: 22 }}>{t("shiftos.pricing.choosePath")}</p>
             </div>
           </Reveal>
           <Reveal delay={60}>
@@ -695,9 +823,9 @@ export default function ShiftOSPage() {
           <div style={{ maxWidth: track === "salesman" ? 680 : "100%", margin: "0 auto" }}>
             <PricingSection track={track} />
           </div>
-          <p style={{ textAlign: "center", color: "#4b5563", fontSize: 13, marginTop: 32 }}>
+          <p style={{ textAlign: "center", color: "rgba(255,255,255,0.72)", fontSize: 13, marginTop: 32 }}>
             {t("shiftos.pricing.needMore")}{" "}
-            <a href={WA} target="_blank" rel="noopener noreferrer" style={{ color: "#dc2626", textDecoration: "none", fontWeight: 600 }}>
+            <a href={WA} target="_blank" rel="noopener noreferrer" style={{ color: "#ff919a", textDecoration: "none", fontWeight: 600 }}>
               {t("shiftos.pricing.talkToTeam")} <ChevronRight size={13} style={{ verticalAlign: "middle", display: "inline-block" }} />
             </a>
           </p>
@@ -720,12 +848,12 @@ export default function ShiftOSPage() {
         <Reveal delay={60}>
           <div style={{ maxWidth: 760, margin: "0 auto", display: "flex", flexDirection: "column", gap: 12 }}>
             {FAQS.map((f, i) => (
-              <details key={i} style={{ background: "#f5f5f7", borderRadius: 16, padding: "0 20px" }}>
-                <summary style={{ cursor: "pointer", listStyle: "none", padding: "18px 0", fontSize: 15, fontWeight: 700, color: "#111827", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
+              <details key={i} className="sos-glass" style={{ borderRadius: 20, padding: "0 20px" }}>
+                <summary style={{ cursor: "pointer", listStyle: "none", padding: "18px 0", fontSize: 15, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
                   <span>{f.q}</span>
-                  <ChevronDown className="sos-faq-chev" size={16} style={{ flexShrink: 0, color: "#6b7280", transition: "transform .2s" }} />
+                  <ChevronDown className="sos-faq-chev" size={16} style={{ flexShrink: 0, color: "rgba(255,255,255,0.7)", transition: "transform .2s" }} />
                 </summary>
-                <p style={{ fontSize: 14, color: "#4b5563", lineHeight: 1.7, padding: "0 0 20px", margin: 0 }}>{f.a}</p>
+                <p style={{ fontSize: 14, color: "rgba(255,255,255,0.76)", lineHeight: 1.7, padding: "0 0 20px", margin: 0 }}>{f.a}</p>
               </details>
             ))}
           </div>
@@ -734,14 +862,14 @@ export default function ShiftOSPage() {
       </section>
 
       {/* ── Final CTA ── */}
-      <section className="sos-dark sos-band" style={{ textAlign: "center" }}>
-        <div className="sos-wrap">
+      <section className="sos-wrap" style={{ textAlign: "center", paddingBottom: 72 }}>
+        <div className="sos-glass sos-stars" style={{ padding: "72px 24px", borderRadius: 40, background: "linear-gradient(180deg,#b31227 0%,#6c0915 55%,#2a0309 100%)", overflow: "hidden" }}>
           <h2 className="sos-h sos-h2">{t("shiftos.finalCta.title")}</h2>
-          <p style={{ fontSize: 16, color: "#a7adb8", maxWidth: 520, margin: "0 auto 36px", lineHeight: 1.65 }}>
+          <p style={{ fontSize: 16, color: "rgba(255,255,255,0.82)", maxWidth: 520, margin: "0 auto 36px", lineHeight: 1.65 }}>
             {t("shiftos.finalCta.subtitle")}
           </p>
           <div className="sos-cta-btns" style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
-            <button onClick={() => scrollTo(pricingRef)} className="sos-btn sos-btn-red xd-crimson-fill">
+            <button onClick={() => scrollTo(pricingRef)} className="sos-btn sos-btn-main">
               {t("shiftos.finalCta.startFree")} <ArrowRight size={16} />
             </button>
             <a href={WA} target="_blank" rel="noopener noreferrer" className="sos-btn sos-btn-line">
@@ -752,32 +880,32 @@ export default function ShiftOSPage() {
       </section>
 
       {/* ── Footer ── */}
-      <footer style={{ borderTop: "1px solid #e5e7eb", background: "#fff", padding: "48px 24px" }}>
+      <footer style={{ borderTop: "1px solid rgba(255,255,255,0.12)", padding: "48px 24px" }}>
         <div className="sos-wrap sos-footer-inner" style={{ padding: 0, display: "flex", alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap", gap: 24, marginBottom: 32 }}>
           <div>
             <Logo size={28} />
-            <p style={{ fontSize: 12, color: "#6b7280", marginTop: 12, maxWidth: 280, lineHeight: 1.6 }}>
+            <p style={{ fontSize: 12, color: "rgba(255,255,255,0.6)", marginTop: 12, maxWidth: 280, lineHeight: 1.6 }}>
               {t("shiftos.footer.tagline")}
             </p>
           </div>
           <div style={{ display: "flex", gap: 32, flexWrap: "wrap" }}>
-            <button onClick={() => scrollTo(featRef)} style={{ fontSize: 13, color: "#4b5563", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", padding: 0 }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = "#111827")}
-              onMouseLeave={(e) => (e.currentTarget.style.color = "#4b5563")}>{t("shiftos.footer.features")}</button>
-            <button onClick={() => scrollTo(pricingRef)} style={{ fontSize: 13, color: "#4b5563", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", padding: 0 }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = "#111827")}
-              onMouseLeave={(e) => (e.currentTarget.style.color = "#4b5563")}>{t("shiftos.footer.pricing")}</button>
-            <Link to="/login" style={{ fontSize: 13, color: "#4b5563", textDecoration: "none" }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = "#111827")}
-              onMouseLeave={(e) => (e.currentTarget.style.color = "#4b5563")}>{t("shiftos.footer.login")}</Link>
-            <Link to="/" style={{ fontSize: 13, color: "#4b5563", textDecoration: "none" }}
-              onMouseEnter={(e) => (e.currentTarget.style.color = "#111827")}
-              onMouseLeave={(e) => (e.currentTarget.style.color = "#4b5563")}>drevo.my</Link>
+            <button onClick={() => scrollTo(featRef)} style={{ fontSize: 13, color: "rgba(255,255,255,0.72)", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", padding: 0 }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = "#fff")}
+              onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.72)")}>{t("shiftos.footer.features")}</button>
+            <button onClick={() => scrollTo(pricingRef)} style={{ fontSize: 13, color: "rgba(255,255,255,0.72)", background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", padding: 0 }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = "#fff")}
+              onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.72)")}>{t("shiftos.footer.pricing")}</button>
+            <Link to="/login" style={{ fontSize: 13, color: "rgba(255,255,255,0.72)", textDecoration: "none" }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = "#fff")}
+              onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.72)")}>{t("shiftos.footer.login")}</Link>
+            <Link to="/" style={{ fontSize: 13, color: "rgba(255,255,255,0.72)", textDecoration: "none" }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = "#fff")}
+              onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(255,255,255,0.72)")}>drevo.my</Link>
           </div>
         </div>
-        <div className="sos-wrap" style={{ padding: 0, borderTop: "1px solid #f3f4f6", paddingTop: 22, display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
-          <p style={{ fontSize: 12, color: "#9ca3af" }}>© {new Date().getFullYear()} {t("shiftos.footer.copyright")}</p>
-          <p style={{ fontSize: 12, color: "#9ca3af" }}>{t("shiftos.footer.poweredBy")} <span style={{ color: "#dc2626" }}>Drevo</span></p>
+        <div className="sos-wrap" style={{ padding: 0, borderTop: "1px solid rgba(255,255,255,0.08)", paddingTop: 22, display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+          <p style={{ fontSize: 12, color: "rgba(255,255,255,0.45)" }}>© {new Date().getFullYear()} {t("shiftos.footer.copyright")}</p>
+          <p style={{ fontSize: 12, color: "rgba(255,255,255,0.45)" }}>{t("shiftos.footer.poweredBy")} <span style={{ color: "#ff919a" }}>Drevo</span></p>
         </div>
       </footer>
 
