@@ -103,7 +103,7 @@ const STYLES = `
   .sos-link:hover{color:#0b0d12;}
 
   /* ── Typography ── */
-  .sos-h{font-family:'Bebas Neue',sans-serif;font-weight:400;letter-spacing:.01em;line-height:1;}
+  .sos-h{font-family:'Bebas Neue',sans-serif;font-weight:400;letter-spacing:.01em;line-height:1;text-wrap:balance;}
   .sos-h2{font-size:56px;margin-bottom:14px;}
   .sos-red{color:#dc2626;}
   .sos-kicker{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#dc2626;margin-bottom:14px;}

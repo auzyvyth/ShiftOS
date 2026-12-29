@@ -2804,7 +2804,7 @@
           "tag": "Auto handover",
           "quote": "Once a deal closes, JPJ, Puspakom, loan settlement, road tax - it's all over the place. There's always a step we forget.",
           "title": "The full Malaysian transfer checklist, seeded the moment a deal is won",
-          "desc": "Mark a lead won and a customer record is created + an 8-step handover checklist auto-seeded instantly: loan settlement, insurance, Puspakom B5/B7, JPJ pindah milik, road tax, geran, handover. Every step has the official fee, owner, and due date."
+          "desc": "Mark a lead won and a customer record is created + an 8-step handover checklist auto-seeded instantly: loan settlement, insurance, Puspakom B5/B7, JPJ pindah milik, road tax, geran, handover. Each step has an owner and a due date, with the official fee where one applies."
         },
         "p3": {
           "tag": "Accountability",
@@ -3024,7 +3024,7 @@
     },
     "finalCta": {
       "title": "Ready To Scale Your Dealership?",
-      "subtitle": "Join the dealers running leaner, selling more, and finally knowing their real numbers.",
+      "subtitle": "Run leaner, sell more, and finally know your real numbers.",
       "startFree": "Start Free",
       "whatsappUs": "WhatsApp Us"
     },
