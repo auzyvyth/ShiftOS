@@ -6845,6 +6845,19 @@
     "scrollRight": "Scroll models right",
     "allBrands": "All brands",
     "newCar": "New car?",
+    "side": {
+      "forSale_one": "{{count}} car for sale",
+      "forSale_other": "{{count}} cars for sale",
+      "models_one": "{{count}} new model",
+      "models_other": "{{count}} new models",
+      "seeAll": "See all {{name}}",
+      "more": "+{{n}} more brands",
+      "moreShort": "+{{n}} more",
+      "less": "Show less",
+      "none": "No {{name}} for sale right now.",
+      "collapse": "Make the menu smaller",
+      "expand": "Make the menu bigger"
+    },
     "home": {
       "sub": "New · Used · Recon",
       "sub2": "From dealers and agents across Malaysia",
