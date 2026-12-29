@@ -2359,7 +2359,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  </p>
  )}
  {appt.notes && (
- <p className="text-xs text-gray-600 italic mt-0.5 truncate">
+ <p className="text-xs text-gray-600 mt-0.5 truncate">
  <MessageSquare size={11} style={{ display:'inline', verticalAlign:'middle', marginRight:3 }} /> "{appt.notes}"
  </p>
  )}
@@ -6016,7 +6016,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  </div>
  </div>
  ) : pl.notes? (
- <p onClick={() => { setEditingNoteId(pl.id); setEditNoteVal(pl.notes || ""); }} style={{ margin: 0, fontSize: 13, color: "#9ca3af", fontStyle: "italic", cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
+ <p onClick={() => { setEditingNoteId(pl.id); setEditNoteVal(pl.notes || ""); }} style={{ margin: 0, fontSize: 13, color: "#9ca3af", cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
  <Pencil size={12} /> "{pl.notes}"
  </p>
  ) : (
@@ -6216,7 +6216,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  </div>
  {car && <p style={{ margin: "0 0 2px", fontSize: 11, color: "#6b7280" }}>{[car.year, car.brand, car.model].filter(Boolean).join(" ")}</p>}
  {enq.buyer_phone && <p style={{ margin: "0 0 4px", fontSize: 11, color: "#4b5563" }}>📞 {enq.buyer_phone}</p>}
- {enq.buyer_message && <p style={{ margin: "0 0 8px", fontSize: 11, color: "#4b5563", fontStyle: "italic", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>"{enq.buyer_message}"</p>}
+ {enq.buyer_message && <p style={{ margin: "0 0 8px", fontSize: 11, color: "#4b5563", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>"{enq.buyer_message}"</p>}
  <p style={{ margin: "0 0 8px", fontSize: 10, color: "#374151" }}>{timeAgo(enq.created_at)}</p>
  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
  {enq.buyer_phone && (
@@ -6341,7 +6341,7 @@ Write a warm, personalised reply that greets them by name, acknowledges the spec
  <p style={{ margin: "0 0 4px", fontSize: 14, fontWeight: 700, color: "#f1f5f9" }}>📅 {dateStr}{timeStr && ` · ${timeStr}`}</p>
  {car && <p style={{ margin: "0 0 2px", fontSize: 11, color: "#6b7280" }}>{[car.year, car.brand, car.model].filter(Boolean).join(" ")}</p>}
  {apt.buyer_phone && <p style={{ margin: "0 0 2px", fontSize: 11, color: "#4b5563" }}>📞 {apt.buyer_phone}</p>}
- {apt.notes && <p style={{ margin: "0 0 4px", fontSize: 10, color: "#4b5563", fontStyle: "italic" }}>"{apt.notes}"</p>}
+ {apt.notes && <p style={{ margin: "0 0 4px", fontSize: 10, color: "#4b5563" }}>"{apt.notes}"</p>}
  {apt.created_at && <p style={{ margin: "0 0 8px", fontSize: 10, color: "#374151" }}>Booked {timeAgo(apt.created_at)}</p>}
  {apt.remind_at && !apt.remind_sent ? (
  <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "5px 10px", borderRadius: 6, background: "rgba(34,197,94,0.06)", border: "1px solid rgba(34,197,94,0.18)", marginBottom: 8 }}>

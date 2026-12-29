@@ -122,7 +122,7 @@ export default function MySikapArticle() {
               </span>
               <span>Drevo Malaysia</span>
             </div>
-            <p style={{ margin: '14px 0 0', fontSize: 11, color: '#b8bcc4', fontStyle: 'italic' }}>
+            <p style={{ margin: '14px 0 0', fontSize: 11, color: '#b8bcc4' }}>
               Artikel ini ditulis oleh AI.
             </p>
           </header>

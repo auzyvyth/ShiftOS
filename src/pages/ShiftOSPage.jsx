@@ -145,7 +145,7 @@ const STYLES = `
   .sos-rows{display:flex;flex-direction:column;gap:104px;}
   .sos-row-title{font-size:26px;font-weight:700;color:#0b0d12;margin-bottom:14px;line-height:1.25;letter-spacing:-.01em;}
   .sos-row-desc{font-size:15px;color:#4b5563;line-height:1.7;margin-bottom:20px;}
-  .sos-ps-quote{font-size:14px;color:#4b5563;line-height:1.65;font-style:italic;padding-left:16px;border-left:3px solid #dc2626;}
+  .sos-ps-quote{font-size:14px;color:#4b5563;line-height:1.65;padding-left:16px;border-left:3px solid #dc2626;}
   .sos-list{list-style:none;}
   .sos-list li{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;color:#1f2937;line-height:1.55;margin-bottom:11px;}
   .sos-list svg{color:#dc2626;flex-shrink:0;margin-top:3px;}

@@ -212,9 +212,10 @@ is active on `/showroom`, not on `/marketplace`. Don't broaden the active match.
 `/find-me` and `/find-me/:id` (src/pages/findme/, styles in `findme.css`). Owner: "Use our design
 layouts and themes. The whole page." So the look is the marketplace home's
 (`src/components/marketplace/home.css`), the layout is the owner's reference screen.
-- Headline: Bebas Neue italic, ink `#0f1115`, second line red (as `.hh-h1`). Everything else Outfit.
+- Headline: Bebas Neue, upright, ink `#0f1115`, second line red (as `.hh-h1`). Everything else Outfit.
   Section titles Outfit 600 with the short red underline (as `.hm-head h2.hm-ul`); "Lihat semua"
-  muted with a red arrow (as `.hm-all`). Form questions also Bebas italic.
+  muted with a red arrow (as `.hm-all`). Form questions also Bebas.
+- No italics anywhere on the site (owner, 2026-12-29). The logo wordmark is the only slanted lettering.
 - **Redesign 2026-12-26 (owner: "made to be in mobile only... redesign the whole page, make it
   look cleaner, more premium, but keep the white theme").** This replaces the 20 Dec sketch
   layout, its cream ground and smudges, and the boxes that ran off the screen edge.

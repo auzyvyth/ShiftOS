@@ -362,7 +362,7 @@ export const REEL_CSS = `
   @keyframes hs-glow { 40% { box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), inset 0 0 0 4px #08090b, 0 0 0 10px rgba(220,38,38,.28), 0 70px 100px -45px rgba(15,18,25,.6); } }
   .hs-screen { padding: 60px 20px 20px; display: flex; flex-direction: column; gap: 14px; color: #f2f4f7; position: relative; height: 100%; box-sizing: border-box; }
   .hs-top { display: flex; justify-content: space-between; align-items: center; }
-  .hs-top b { font-size: 26px; font-weight: 900; font-style: italic; color: #ef3b3b; }
+  .hs-top b { font-size: 26px; font-weight: 900; color: #ef3b3b; }
   .hs-top span { font-size: 15px; color: #848b98; }
   .hs-mess { position: absolute; left: 20px; right: 20px; top: 110px; display: flex; flex-direction: column; gap: 14px; }
   .hs-mess i { display: block; height: 110px; border-radius: 22px; background: #111318; }

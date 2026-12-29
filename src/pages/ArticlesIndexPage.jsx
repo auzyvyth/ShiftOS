@@ -52,7 +52,7 @@ export default function ArticlesIndexPage() {
             {t('art.langNote') && (
               <p style={{ margin: '10px 0 0', fontSize: 13, color: '#6b7280', lineHeight: 1.6 }}>{t('art.langNote')}</p>
             )}
-            <p style={{ margin: '12px 0 0', fontSize: 11, color: '#b8bcc4', fontStyle: 'italic' }}>
+            <p style={{ margin: '12px 0 0', fontSize: 11, color: '#b8bcc4' }}>
               {t('art.ai')}
             </p>
           </header>

@@ -188,7 +188,7 @@ export default function ReportsTab() {
                 </div>
 
                 {r.admin_note && (
-                  <p style={{ margin: "0 0 12px", fontSize: 12, color: "#9ca3af", fontStyle: "italic" }}>
+                  <p style={{ margin: "0 0 12px", fontSize: 12, color: "#9ca3af" }}>
                     Your note: {r.admin_note}
                   </p>
                 )}

@@ -4,7 +4,7 @@
 .ac-wrap p, .ac-wrap h1, .ac-wrap h2, .ac-wrap h3 { margin: 0; }
 
 .ac-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; }
-.ac-title { font-family: 'Bebas Neue', Impact, sans-serif; font-style: italic; font-weight: 400; font-size: clamp(44px, 6vw, 72px); line-height: .95; color: #0f1115; text-transform: uppercase; }
+.ac-title { font-family: 'Bebas Neue', Impact, sans-serif; font-weight: 400; font-size: clamp(44px, 6vw, 72px); line-height: .95; color: #0f1115; text-transform: uppercase; }
 .ac-title span { color: #dc2626; }
 .ac-me { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ac-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }

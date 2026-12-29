@@ -273,7 +273,7 @@ export const CAR_TEMPLATES = [
         el({ content: c.carName, x: 130, y: 1330, fontSize: nameFit.size, fontFamily: "'Playfair Display',serif", fontWeight: "700" }),
         el({ content: "—", x: 130, y: 1345 + nameFit.size * 1.3, fontSize: 40, fontWeight: "400", color: "#c9a84c" }),
         el({ content: c.priceStr, x: 130, y: 1420 + nameFit.size * 1.3, fontSize: 52, fontWeight: "400", color: "#c9a84c", fontFamily: "'Playfair Display',serif" }),
-        el({ content: "Viewing by appointment", x: 132, y: 1520 + nameFit.size * 1.3, fontSize: 28, fontWeight: "400", color: "rgba(255,255,255,0.55)", fontFamily: "'DM Sans',sans-serif", fontStyle: "italic" }),
+        el({ content: "Viewing by appointment", x: 132, y: 1520 + nameFit.size * 1.3, fontSize: 28, fontWeight: "400", color: "rgba(255,255,255,0.55)", fontFamily: "'DM Sans',sans-serif" }),
       ];
     },
     buildLayers: () => [

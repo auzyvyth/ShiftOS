@@ -60,7 +60,7 @@ function HowItWorksPage() {
           }}>
             {g.ui.startBrowsing} <ChevronRight size={15} />
           </Link>
-          <p style={{ margin: '22px 0 0', fontSize: 11, color: 'rgba(255,255,255,0.35)', fontStyle: 'italic' }}>
+          <p style={{ margin: '22px 0 0', fontSize: 11, color: 'rgba(255,255,255,0.35)' }}>
             {g.ui.aiNote}
           </p>
         </div>
