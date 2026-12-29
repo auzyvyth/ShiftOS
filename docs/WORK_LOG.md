@@ -10,6 +10,8 @@ the chat notes and not checked against code.
 
 ## 29 Dec 2026
 
+- Buyer account and public page: four light colour packs instead of the cream, one per buyer, set by the first letter
+  of their name (A, B, C, D, then repeating). No database change. staging.
 - Dealer page (/shiftos) restyled to a deep red glass look from the owner's reference: floating glass nav, a side menu
   of the nine features that follows the scroll, white panels. All features and previews kept. staging.
 - Compare page: the "Add car" column is now a small + button by Share, so the car photos use the full width at every

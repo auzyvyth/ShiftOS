@@ -17,6 +17,9 @@ import DetailsSheet from '../components/account/DetailsSheet';
 import ContinueLooking from '../components/account/ContinueLooking';
 import MyPosts from '../components/buyer/MyPosts';
 import './AccountPage.css';
+import '../components/buyer/BuyerPack.css';
+import { packFor } from '../utils/buyerPack';
+import { initialFor } from '../utils/accountInitial';
 import { useSavedCars, useSavedCarsDetails } from '../hooks/useSavedCars';
 import { useBuyerGuard } from '../hooks/useBuyerGuard';
 import { useBuyerThreads } from '../hooks/useChat';
@@ -84,6 +87,7 @@ export default function AccountPage() {
 
   // Name + phone, pre-filled into enquiries. Edited in DetailsSheet.
   const [editOpen, setEditOpen] = useState(false);
+  const [pageName, setPageName] = useState(''); // the name on the public page, for the colour pack
 
   const deleteAlert = async (id) => {
     const { error } = await supabase.from('price_alerts').delete().eq('id', id);
@@ -144,7 +148,7 @@ export default function AccountPage() {
 
   if (loadFailed) return <ProfileLoadError />;
   if (checking) {
-    return <div style={{ minHeight: '100vh', background: '#F7F6F2', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9ca3af', fontFamily: "system-ui,sans-serif", fontSize: 14 }}>{t('acct.loading')}</div>;
+    return <div style={{ minHeight: '100vh', background: '#F4F6F9', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9ca3af', fontFamily: "system-ui,sans-serif", fontSize: 14 }}>{t('acct.loading')}</div>;
   }
 
   if (profile?.account_status === 'deleted') {
@@ -153,7 +157,7 @@ export default function AccountPage() {
       ? Math.max(0, 30 - Math.floor((Date.now() - deletedAt.getTime()) / 86400000))
       : 30;
     return (
-      <div style={{ minHeight: '100vh', background: '#F7F6F2', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+      <div style={{ minHeight: '100vh', background: '#F4F6F9', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
         <div style={{ maxWidth: 400, textAlign: 'center', background: '#fff', border: '1px solid #e5e7eb', borderRadius: 16, padding: 32 }}>
           <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 18px' }}>
             <Trash2 size={24} color="#dc2626" />
@@ -191,7 +195,7 @@ export default function AccountPage() {
   const soldCount = cars.filter((c) => c.status === 'sold').length;
 
   return (
-    <div className="ac-page">
+    <div className={`ac-page bp-pack bp-pack--${packFor(pageName || name)}`}>
       <MarketplaceHeader />
 
       <main className="ac-wrap">
@@ -201,7 +205,7 @@ export default function AccountPage() {
             {avatarUrl ? (
               <img src={avatarUrl} alt="" referrerPolicy="no-referrer" className="ac-avatar" />
             ) : (
-              <span className="ac-avatar ac-avatar-empty"><User size={22} /></span>
+              <span className="ac-avatar ac-avatar-empty bp-initial">{initialFor(name) || <User size={22} />}</span>
             )}
             <div className="ac-me-text">
               <p className="ac-name">{name || t('acct.addName')}</p>
@@ -303,7 +307,7 @@ export default function AccountPage() {
 
             {session && (
               <SectionBoundary name="account-posts" silent>
-                <MyPosts userId={session.user.id} fullName={name} avatar={avatarUrl} />
+                <MyPosts userId={session.user.id} fullName={name} avatar={avatarUrl} onName={setPageName} />
               </SectionBoundary>
             )}
 

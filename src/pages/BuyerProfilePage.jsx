@@ -5,14 +5,17 @@ import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Share2 } from 'lucide-react';
+import { Share2, User } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 import MarketplaceHeader from '../components/MarketplaceHeader';
 import MarketplaceFooter from '../components/MarketplaceFooter';
 import { Avatar, HighlightRow, HighlightViewer, PostGrid, PostViewer, ReportSheet } from '../components/buyer/BuyerPosts';
 import { splitFeed } from '../utils/buyerPosts';
 import { loadBuyerPage } from '../utils/buyerPostsApi';
+import { packFor } from '../utils/buyerPack';
+import { initialFor } from '../utils/accountInitial';
 import './AccountPage.css';
+import '../components/buyer/BuyerPack.css';
 
 export default function BuyerProfilePage() {
   const { handle } = useParams();
@@ -57,7 +60,7 @@ export default function BuyerProfilePage() {
   };
 
   return (
-    <div className="ac-page">
+    <div className={`ac-page bp-pack bp-pack--${packFor(who.name)}`}>
       <Helmet>
         <title>{page ? t('bp.pageTitle', { name: who.name }) : 'Drevo'}</title>
         <meta name="robots" content="noindex, nofollow" />
@@ -77,11 +80,14 @@ export default function BuyerProfilePage() {
         ) : (
           <>
             <header className="bp-head">
-              <Avatar src={who.avatar} size={96} />
+              <span className="bp-cover" aria-hidden="true" />
+              {who.avatar
+                ? <Avatar src={who.avatar} size={92} />
+                : <span className="bp-face" aria-hidden="true">{initialFor(who.name) || <User size={40} />}</span>}
               <h1>{who.name}</h1>
               <p className="ac-muted">{t('bp.postCount', { count: posts.length })}</p>
               <div>
-                <button type="button" className="ac-btn" onClick={share}><Share2 size={14} /> {t('bp.share')}</button>
+                <button type="button" className="ac-btn bp-share" onClick={share}><Share2 size={14} /> {t('bp.share')}</button>
                 {mine && <Link to="/account" className="ac-btn">{t('bp.manage')}</Link>}
               </div>
             </header>

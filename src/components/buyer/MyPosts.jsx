@@ -8,11 +8,13 @@ import { splitFeed } from '../../utils/buyerPosts';
 import { loadMyPosts } from '../../utils/buyerPostsApi';
 import { Composer, HighlightRow, HighlightViewer, PostGrid, PostViewer } from './BuyerPosts';
 
-export default function MyPosts({ userId, fullName, avatar }) {
+export default function MyPosts({ userId, fullName, avatar, onName }) {
   const { t } = useTranslation();
   const [mine, setMine] = useState(null);
   const reload = useCallback(() => loadMyPosts(userId).then(setMine).catch(() => setMine(null)), [userId]);
   useEffect(() => { if (userId) reload(); }, [userId, reload]);
+  // The colour pack follows the name on the public page, which can differ from the account name.
+  useEffect(() => { onName?.(mine?.name || ''); }, [mine, onName]);
   const { posts, highlights } = useMemo(() => splitFeed(mine?.rows), [mine]);
   const [viewPost, setViewPost] = useState(null);
   const [viewHl, setViewHl] = useState(null);

@@ -1,0 +1,22 @@
+/* BUYER-PACK: four light colour packs for /account and /u/:handle, picked from the first letter of the buyer's name
+   (utils/buyerPack.js). Each pack is only the variables below; the rules after them are shared. */
+.ac-page.bp-pack--mutiara { --pk-page: #F4F6F9; --pk-ink: #0C0E12; --pk-line: #E4E8EE; --pk-main: #DC2626; --pk-ring: linear-gradient(135deg, #F04444, #8F1414); --pk-av: linear-gradient(135deg, #E23636, #8F1414); }
+.ac-page.bp-pack--platinum { --pk-page: linear-gradient(180deg, #EDEFF2, #DFE3E8); --pk-ink: #101114; --pk-line: #D8DCE2; --pk-main: #111216; --pk-ring: conic-gradient(from 210deg, #101114, #C9CED6, #5B616B, #F1F3F5, #101114); --pk-av: linear-gradient(135deg, #40444D, #0E0F12); }
+.ac-page.bp-pack--biru { --pk-page: #F2F5FA; --pk-ink: #0C1730; --pk-line: #DFE5F0; --pk-main: #0F2347; --pk-ring: linear-gradient(135deg, #0F2347, #6F93D2); --pk-av: linear-gradient(135deg, #24477F, #0A1730); --pk-cover: linear-gradient(120deg, #0A1730 0%, #173563 62%, #2C5390 100%); }
+.ac-page.bp-pack--hijau { --pk-page: #F5F6F6; --pk-ink: #12201B; --pk-line: #E2E5E4; --pk-main: #123D2F; --pk-ring: linear-gradient(135deg, #E2C58F, #8C6A34); --pk-av: linear-gradient(135deg, #C9A66B, #7E5F2E); --pk-cover: linear-gradient(120deg, #0C2A20 0%, #16493A 70%, #1F5C48 100%); }
+
+.ac-page.bp-pack { background: var(--pk-page); color: var(--pk-ink); }
+.bp-pack .ac-title span, .bp-pack .ac-tile svg, .bp-pack .ac-tile em, .bp-pack .ac-all svg, .bp-pack .ac-nudge { color: var(--pk-main); }
+.bp-pack .ac-sec-head h2::after { background: var(--pk-main); }
+.bp-pack .ac-avatar-empty.bp-initial { background: var(--pk-av); border: 0; color: #fff; font-size: 19px; font-weight: 600; }
+
+.bp-pack .bp-ring:not(.bp-ring--new) { border: 0; padding: 2.5px; background: var(--pk-ring); }
+.bp-pack .bp-ring:not(.bp-ring--new) img { width: 61px; height: 61px; box-sizing: border-box; border: 2.5px solid #fff; }
+
+/* The public page header: a white card, with a colour band on the two packs that have one. */
+.bp-pack .bp-head { padding: 0 16px 18px; overflow: hidden; background: #fff; border: 1px solid var(--pk-line); border-radius: 22px; box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 12px 30px -14px rgba(16,24,40,.18); }
+.bp-cover { justify-self: stretch; height: 10px; margin: 0 -16px; }
+.bp-pack--biru .bp-cover, .bp-pack--hijau .bp-cover { height: 72px; margin-bottom: -56px; background: var(--pk-cover); }
+.bp-pack .bp-head .bp-av, .bp-face { position: relative; box-sizing: border-box; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--pk-line), 0 8px 20px -8px rgba(16,24,40,.35); }
+.bp-face { width: 92px; height: 92px; display: grid; place-items: center; border-radius: 50%; background: var(--pk-av); color: #fff; font-size: 34px; font-weight: 600; }
+.bp-pack .bp-head .bp-share { background: var(--pk-main); border-color: var(--pk-main); color: #fff; }
