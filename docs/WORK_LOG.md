@@ -12,9 +12,8 @@ the chat notes and not checked against code.
 
 - Dealer page (/shiftos): the dark rebuild was rejected (it dropped most of the feature showcase) and is taken off
   staging. The page is back to the version that is live, with every feature. Do not release the rebuild. (staging)
-- Seller page (Profile style): image posts and highlights for Drive sellers, with a swipe viewer and add/delete on their
-  own page. Migration `20270116a` (new table) is written and NOT applied, so nothing shows yet. Also fixes the
-  seller's name being dark on the dark Profile header. (staging)
+- Seller page: took the image posts and highlights work off staging (it was asked for buyer accounts, not sellers).
+  Migration `20270116a` was never applied. (staging)
 - Compare page: new "Proof of condition" row in Key facts (auction grade to confirm with the sheet, Puspakom report,
   service record; "Ask seller" when none; hidden when only new car models are compared). Site only, no database
   change. (staging)
