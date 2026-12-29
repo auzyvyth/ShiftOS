@@ -10,6 +10,8 @@ the chat notes and not checked against code.
 
 ## 29 Dec 2026
 
+- Dealer page (/shiftos): the dark rebuild was rejected (it dropped most of the feature showcase) and is taken off
+  staging. The page is back to the version that is live, with every feature. Do not release the rebuild. (staging)
 - Seller page (Profile style): image posts and highlights for Drive sellers, with a swipe viewer and add/delete on their
   own page. Migration `20270116a` (new table) is written and NOT applied, so nothing shows yet. Also fixes the
   seller's name being dark on the dark Profile header. (staging)
