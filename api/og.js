@@ -24,6 +24,7 @@ import { LOAN_TENURES, LOAN_DEPOSIT_PCT, loanBrandFromSlug, loanPath, loanModels
 import { splitStock } from "../src/utils/stock.js";
 import { agentName, agentNickname, agentLocation, agentPageTitle, agentPageDescription, agentShareImage, agentBodyCopy } from "../src/utils/agentSeo.js";
 import { PRICE_ZONES, rm as newRm, brandFromSlug, modelRows, newModelCopy, modelDisplayName, newModelPath, NEW_CAR_BRANDS } from "../src/utils/newCars.js";
+import { seoConfig, seoRows, seoContent, seoJsonLd, seoAlternates, seoPath, mergeAdvisors, dbModels } from "../src/utils/newCarSeo.js";
 import { hubPath as brandHubPath, hubModels as brandHubModels, hubGroups as brandHubGroups, hubFaqs as brandHubFaqs, hubCopy as brandHubCopy, hubJsonLd as brandHubJsonLd } from "../src/utils/brandHub.js";
 import { SITE_URL, ROOT_DOMAIN, storefrontSubdomain } from "../src/config/site.js";
 import { dealerSchema } from "../src/utils/dealerSchema.js";
@@ -394,6 +395,50 @@ function buildNewModelHtml(brand, rows, advisors) {
     </section>
   </main>`;
   return htmlShell({ lang: "ms", title: ms.copy.title, description: ms.copy.description, canonical, image: OG_IMAGES.newCars, body, extraHead: LOCALE_HEAD });
+}
+
+// NEWCAR-SEO: a search-ready model page, one language per address. Same words and figures as
+// NewCarModelPage + SeoSections (utils/newCarSeo.js).
+function buildSeoModelHtml(cfg, lang, rows, advisors, photo, related) {
+  const c = seoContent(cfg, rows, lang);
+  const L = NEWCAR_L[lang];
+  const table = (head, body) => `<table>\n      <tr>${head}</tr>\n      ${body}\n    </table>`;
+  const th = (x) => `<th>${esc(x)}</th>`;
+  const td = (x) => `<td>${esc(x)}</td>`;
+  const advLis = advisors.map((a) => {
+    const where = a.city || a.state ? ` (${esc([a.city, a.state].filter(Boolean).join(", "))})` : "";
+    return `<li><a href="${SITE_URL}/s/${encodeURIComponent(a.slug)}">${esc(a.full_name || L.advisor)}</a>${where}</li>`;
+  }).join("");
+  const crumbs = [{ name: "Drevo", path: "/" }, { name: cfg.brand, path: `/new-cars/${cfg.brand.toLowerCase()}` }, { name: cfg.model, path: seoPath(cfg, lang) }];
+  const body = `  <main>
+    ${crumbHtml(crumbs)}
+    <h1>${esc(c.h1)}</h1>
+    ${photo ? `<img src="${esc(photo)}" alt="${esc(c.name)}" width="960" />` : ""}
+    <p>${esc(c.intro)}</p>
+    <h2>${esc(c.priceH)}</h2>
+    ${table([c.cols.variant, c.cols.pen, c.cols.east, c.cols.mo(7), c.cols.mo(9)].map(th).join(""),
+      c.priceRows.map((p) => `<tr>${th(p.variant)}${td(p.pen ? newRm(p.pen) : c.ask)}${td(p.east ? newRm(p.east) : c.ask)}${p.monthly.map((m) => td(m ? newRm(m) : "-")).join("")}</tr>`).join("\n      "))}
+    <p>${esc(c.priceNote)}</p>
+    ${c.promos.length ? `<h2>${esc(c.promoH)}</h2>${c.promos.map((p) => `<p>${esc(p)}</p>`).join("")}` : ""}
+    <h2>${esc(c.compareH)}</h2>
+    ${table(th("") + c.variantNames.map(th).join(""), c.compare.map((r) => `<tr>${th(r.label)}${r.values.map(td).join("")}</tr>`).join("\n      "))}
+    <h2>${esc(c.sizeH)}</h2>
+    <ul>${c.size.map((x) => `<li>${esc(x.label)}: ${esc(x.value)}</li>`).join("")}</ul>
+    <p>${esc(c.sizeNote)}</p>
+    <h2>${esc(L.advisors(c.name))}</h2>
+    ${advLis ? `<ul>${advLis}</ul>` : `<p>${esc(L.none)}</p>`}
+    <h2>${esc(c.faqH)}</h2>
+    ${c.faqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("\n    ")}
+    ${related.length ? `<p>${esc(c.relatedH)}: ${related.map((m) => `<a href="${SITE_URL}${newModelPath(cfg.brand, m)}">${esc(`${cfg.brand} ${m}`)}</a>`).join(", ")}</p>` : ""}
+    <p>${esc(c.sourcesH)}: ${c.sources.map((x) => `<a href="${esc(x.url)}" rel="noopener">${esc(x.name)}</a>`).join(", ")}</p>
+    <p><a href="${SITE_URL}${c.otherLang.href}">${esc(c.otherLang.label)}</a></p>
+  </main>`;
+  const alternates = seoAlternates(cfg, SITE_URL).map((a) => `\n  <link rel="alternate" hreflang="${a.lang}" href="${esc(a.href)}" />`).join("");
+  return htmlShell({
+    lang, title: c.title, description: c.description, canonical: `${SITE_URL}${seoPath(cfg, lang)}`, image: OG_IMAGES.newCars,
+    jsonLd: seoJsonLd(cfg, c, rows, SITE_URL, photo), body,
+    extraHead: `\n  <meta property="og:locale" content="${lang === "ms" ? "ms_MY" : "en_MY"}" />${alternates}`,
+  });
 }
 
 // OFFERS-1: /deals, /deals/:brand, /deals/:brand/:model. Same words as DealsPage (src/config/dealsCopy.js). An offer is the
@@ -1599,6 +1644,25 @@ async function render(req) {
     const bhMods = brandHubModels(bhBrand, bhRows, Object.fromEntries(bhMedia.map((x) => [x.model, x.images || []])));
     if (!bhMods.length) return new Response("Not found", { status: 404 });
     return html(buildBrandHubHtml(bhBrand, bhMods));
+  }
+
+  // NEWCAR-SEO: a model in config/newCarSeo.js has a Malay and an English address of its own.
+  const seoMatch = pathname.match(/^(\/en)?\/new-cars\/([^/]+)\/([^/]+)$/);
+  const seoCfg = seoMatch && !subdomain ? seoConfig(decodeURIComponent(seoMatch[2]), decodeURIComponent(seoMatch[3])) : null;
+  if (seoCfg) {
+    const all = await sbFetch(`new_car_models?brand=eq.${encodeURIComponent(seoCfg.brand)}&is_active=eq.true&select=model,variant,price_peninsular,price_sabah_sarawak,effective_from,is_active,specs`);
+    const rows = seoRows(seoCfg, all);
+    if (rows.length) {
+      const models = dbModels(seoCfg);
+      const [lists, media] = await Promise.all([
+        Promise.all(models.map((m) => sbRpc("get_new_model_advisors", { p_brand: seoCfg.brand, p_model: m }))),
+        sbFetch(`new_car_model_media?brand=eq.${encodeURIComponent(seoCfg.brand)}&model=eq.${encodeURIComponent(seoCfg.model)}&select=images`),
+      ]);
+      const advisors = mergeAdvisors(lists.map((l, i) => [models[i], l]));
+      const related = seoCfg.related.filter((m) => all.some((r) => r.model === m));
+      return html(buildSeoModelHtml(seoCfg, seoMatch[1] ? "en" : "ms", rows, advisors, media[0]?.images?.[0] || null, related), 200, "public, max-age=300, s-maxage=900, stale-while-revalidate=3600");
+    }
+    return new Response("Not found", { status: 404 });
   }
 
   const ncMatch = pathname.match(/^\/new-cars\/([^/]+)\/([^/]+)$/);

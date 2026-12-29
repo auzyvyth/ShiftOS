@@ -3,6 +3,7 @@ import { ORDER as FEATURE_ORDER } from "../src/config/featurePagesCopy.js";
 import { ARTICLE_PAGES } from "../src/config/articlePages.generated.js";
 import { HUB_BASE, HUB_LIVE, HUB_ROW_COLS, buildHubs, MODEL_GUIDES } from "../src/utils/modelHubs.js";
 import { newModelPath } from "../src/utils/newCars.js";
+import { SEO_MODELS } from "../src/config/newCarSeo.js";
 import { loanPath } from "../src/utils/brandLoan.js";
 import { hubPath } from "../src/utils/brandHub.js";
 import { dealsSitemapPaths } from "../src/config/dealsCopy.js";
@@ -236,6 +237,11 @@ export default async function handler(req) {
         if (seen.has(path)) continue;
         seen.add(path);
         staticRoutes.push({ path, changefreq: "weekly", priority: "0.7" });
+      }
+      // NEWCAR-SEO: the English address of each search-ready model page.
+      for (const cfg of Object.values(SEO_MODELS)) {
+        const path = newModelPath(cfg.brand, cfg.model);
+        if (seen.has(path)) staticRoutes.push({ path: `/en${path}`, changefreq: "weekly", priority: "0.7", lastmod: cfg.checked });
       }
       // LOAN-SEO: one loan calculator per brand that has a priced row.
       const loanSeen = new Set();
