@@ -180,7 +180,7 @@ const STYLES = `
   .sos-rows{display:flex;flex-direction:column;gap:104px;}
   .sos-row-title{font-size:26px;font-weight:700;margin-bottom:14px;line-height:1.25;letter-spacing:-.01em;}
   .sos-row-desc{font-size:15px;color:rgba(255,255,255,0.76);line-height:1.7;margin-bottom:20px;}
-  .sos-ps-quote{font-size:14px;color:rgba(255,255,255,0.72);line-height:1.65;font-style:italic;padding-left:16px;border-left:3px solid #ff5f6e;}
+  .sos-ps-quote{font-size:14px;color:rgba(255,255,255,0.72);line-height:1.65;padding-left:16px;border-left:3px solid #ff5f6e;}
   .sos-ps-stage{padding:28px;border-radius:32px;min-width:0;}
   .pp-frame{background:#fff;color:#111827;border-radius:20px;overflow:hidden;box-shadow:0 34px 70px -34px rgba(255,45,70,0.55),0 14px 34px -14px rgba(0,0,0,0.5);}
   .sos-list{list-style:none;}

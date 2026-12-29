@@ -2189,7 +2189,7 @@ export default function DashboardPage() {
                                   {(() => {
                                     if (!isSold) return <span style={{ color: '#d1d5db', fontSize: 12 }}>—</span>;
                                     const sm = l.assigned_to ? salesmenById[l.assigned_to] : null;
-                                    if (!sm) return <span style={{ fontSize: 11, color: '#9ca3af', fontStyle: 'italic' }}>Dealer</span>;
+                                    if (!sm) return <span style={{ fontSize: 11, color: '#9ca3af' }}>Dealer</span>;
                                     const nm = sm.full_name || 'Salesman';
                                     return (
                                       <div style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>

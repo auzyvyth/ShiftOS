@@ -1691,7 +1691,7 @@ export default function SalesmanProfilePage() {
         .ap-last { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
         .ap h1 svg { width: 22px; height: 22px; flex-shrink: 0; margin-top: -4px; }
         .ap-role { font-size: 14px; color: #4b5563; margin-top: 8px; }
-        .ap-my { font-size: 13px; color: #55606e; margin-top: 2px; font-style: italic; }
+        .ap-my { font-size: 13px; color: #55606e; margin-top: 2px; }
         .ap-nick { font-size: 15px; font-weight: 600; color: #374151; margin: 2px 0 0; letter-spacing: 0.01em; }
         .ap-works { font-size: 13px; color: #4b5563; margin-top: 6px; }
         .ap-works a { font-weight: 600; color: #111827; text-decoration: underline; text-underline-offset: 3px; }

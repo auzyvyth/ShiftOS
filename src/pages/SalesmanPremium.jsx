@@ -5088,7 +5088,7 @@ export default function SalesmanPremium() {
  </div>
  </div>
  ) : pl.notes? (
- <p onClick={() => { setEditingNoteId(pl.id); setEditNoteVal(pl.notes || ""); }} style={{ margin: 0, fontSize: 13, color: PD.textSec, fontStyle: "italic", cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
+ <p onClick={() => { setEditingNoteId(pl.id); setEditNoteVal(pl.notes || ""); }} style={{ margin: 0, fontSize: 13, color: PD.textSec, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
  <Pencil size={12} /> "{pl.notes}"
  </p>
  ) : (
@@ -5717,7 +5717,7 @@ export default function SalesmanPremium() {
  <div style={{ marginBottom: 14 }}>
  <p style={{ margin: "0 0 4px", fontSize: 16, fontWeight: 700, color: PD.text }}>{apt.buyer_name || t("salesmanPremium.bookings.unknownBuyer")}</p>
  {apt.buyer_phone && <p style={{ margin: "0 0 4px", fontSize: 13, color: PD.textSec, display: "inline-flex", alignItems: "center", gap: 6 }}><Phone size={13} /> {apt.buyer_phone}</p>}
- {apt.notes && <p style={{ margin: "4px 0 0", fontSize: 12, color: PD.textSec, fontStyle: "italic" }}>&quot;{apt.notes}&quot;</p>}
+ {apt.notes && <p style={{ margin: "4px 0 0", fontSize: 12, color: PD.textSec }}>&quot;{apt.notes}&quot;</p>}
  </div>
 
  {/* Date */}

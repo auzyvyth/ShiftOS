@@ -296,7 +296,7 @@ export default function ComparePage() {
 
   // Phone value size shrinks as columns are added, so a price stays on one line.
   const phoneFs = n <= 2 ? 16 : n === 3 ? 14 : 12;
-  const heading = { fontFamily: "'Bebas Neue',sans-serif", fontStyle: 'italic', fontWeight: 400, letterSpacing: 1, lineHeight: 1 };
+  const heading = { fontFamily: "'Bebas Neue',sans-serif", fontWeight: 400, letterSpacing: 1, lineHeight: 1 };
   const iconOnPhoto = { background: 'rgba(15,17,21,0.78)', border: 'none', borderRadius: 6, color: '#fff', cursor: 'pointer', padding: '5px 6px', display: 'flex' };
   const shortName = car => [car.year, car.model].filter(Boolean).join(' ');
 

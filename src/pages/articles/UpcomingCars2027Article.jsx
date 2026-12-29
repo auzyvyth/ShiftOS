@@ -298,7 +298,7 @@ export default function UpcomingCars2027Article() {
               </span>
               <span>Drevo</span>
             </div>
-            <p style={{ margin: '14px 0 0', fontSize: 11, color: '#b8bcc4', fontStyle: 'italic' }}>
+            <p style={{ margin: '14px 0 0', fontSize: 11, color: '#b8bcc4' }}>
               Artikel ini ditulis oleh AI berdasarkan sumber yang disenaraikan di bawah, dan dikemas kini apabila ada berita baru.
             </p>
           </header>

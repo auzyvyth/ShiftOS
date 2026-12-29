@@ -65,7 +65,7 @@ export default function InfoHint({ text, title, size = 15, light = false }) {
         <span aria-hidden style={{
           width: size, height: size, lineHeight: `${size - 2}px`, textAlign: "center", boxSizing: "border-box",
           borderRadius: "50%", border: light ? "1px solid #d1d5db" : "1px solid rgba(255,255,255,0.3)", color: light ? "#4b5563" : "var(--sp-sec,#a3a9b5)",
-          fontSize: Math.round(size * 0.62), fontWeight: 700, fontStyle: "italic", fontFamily: "Georgia, serif",
+          fontSize: Math.round(size * 0.62), fontWeight: 700, fontFamily: "Georgia, serif",
         }}>i</span>
       </button>
       {open && createPortal(

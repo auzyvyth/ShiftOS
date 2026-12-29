@@ -123,8 +123,8 @@ export function ringCarsFor(cars, brand) {
 const CSS = `
 .cring { position: relative; container-type: inline-size; --spread: 44cqw; --car-w: 62.5cqw; --side: .35; --under: 14px; padding: 16px 0 0; }
 .cring-label { position: relative; z-index: 200; display: grid; justify-items: center; gap: 2px; text-align: center; color: #fff; pointer-events: none; animation: cringIn .45s ease-out both; }
-.cring-label span { font: italic 600 11px/1 var(--xd-font-body); letter-spacing: .26em; text-transform: uppercase; color: color-mix(in srgb, var(--ap-a, #dc2626) 55%, #fff); }
-.cring-label b { font: italic 400 30px/1 'Bebas Neue', sans-serif; letter-spacing: .03em; white-space: nowrap; padding-right: .08em;
+.cring-label span { font: 600 11px/1 var(--xd-font-body); letter-spacing: .26em; text-transform: uppercase; color: color-mix(in srgb, var(--ap-a, #dc2626) 55%, #fff); }
+.cring-label b { font: 400 30px/1 'Bebas Neue', sans-serif; letter-spacing: .03em; white-space: nowrap; padding-right: .08em;
   background: linear-gradient(180deg, #fff 35%, color-mix(in srgb, var(--ap-a, #dc2626) 40%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @keyframes cringIn { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
 /* The stage is exactly as tall as the tallest car at full size, plus the floor margin under it. */
@@ -149,11 +149,11 @@ const CSS = `
 @media (hover: hover) and (pointer: fine) { .cring-arrow:hover { background: rgba(12,13,16,.8); transform: scale(1.06); } }
 .cring-foot { position: relative; z-index: 300; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; padding: 4px 16px 0; color: #fff; }
 .cring-buy { display: grid; justify-items: start; gap: 6px; min-width: 0; }
-.cring-from { display: flex; align-items: baseline; font: italic 500 16px/1 var(--xd-font-body); color: rgba(255,255,255,.7); font-variant-numeric: tabular-nums; }
+.cring-from { display: flex; align-items: baseline; font: 500 16px/1 var(--xd-font-body); color: rgba(255,255,255,.7); font-variant-numeric: tabular-nums; }
 .cring-from b { font-size: 40px; font-weight: 700; letter-spacing: -.01em; color: #fff; margin-left: 4px; }
 .cring-go { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; min-height: 38px; padding: 0 12px 0 16px; border: 0; border-radius: 12px; color: var(--ap-on, #fff); cursor: pointer;
   background: linear-gradient(var(--ap-a, #dc2626), var(--ap-b2, #b91c1c)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 18px rgba(var(--ap-rgb, 220,38,38), .35);
-  font: italic 700 13px/1 var(--xd-font-body); -webkit-tap-highlight-color: transparent; }
+  font: 700 13px/1 var(--xd-font-body); -webkit-tap-highlight-color: transparent; }
 .cring-go:active { transform: scale(.97); }
 .cring-dots { display: flex; align-items: center; gap: 2px; }
 .cring-dots button { display: flex; align-items: center; justify-content: center; width: 22px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -163,10 +163,10 @@ const CSS = `
 .cring-facts { display: flex; justify-content: flex-end; gap: 26px; min-width: 0; }
 .cring-facts div { display: grid; gap: 3px; text-align: left; min-width: 0; padding-left: 24px; border-left: 1px solid rgba(255,255,255,.18); }
 .cring-facts div:first-child { border-left: 0; padding-left: 0; }
-.cring-facts b { display: inline-flex; align-items: center; gap: 5px; font: italic 700 23px/1 var(--xd-font-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cring-facts b { display: inline-flex; align-items: center; gap: 5px; font: 700 23px/1 var(--xd-font-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cring-facts .is-eco b { color: #4ade80; }
 .cring-facts .is-eco svg { color: #22c55e; fill: rgba(34,197,94,.25); }
-.cring-facts span { font: italic 500 14px/1.1 var(--xd-font-body); color: rgba(255,255,255,.68); }
+.cring-facts span { font: 500 14px/1.1 var(--xd-font-body); color: rgba(255,255,255,.68); }
 .cring-facts .is-eco span { color: rgba(134,239,172,.8); }
 @container (max-width: 640px) {
   /* Phone (owner, 2026-11-27): no dots, the button on the left and the price on the right, one short row. */

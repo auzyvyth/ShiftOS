@@ -385,7 +385,7 @@ function BookingsTab({ userId, listings, salesmen }) {
           )}
         </div>
 
-        {b.notes && <p style={{ margin: "0 0 6px", fontSize: 10, color: "#6b7280", fontStyle: "italic" }}>"{b.notes}"</p>}
+        {b.notes && <p style={{ margin: "0 0 6px", fontSize: 10, color: "#6b7280" }}>"{b.notes}"</p>}
 
         {/* Telegram reminder indicator */}
         {b.remind_at && !b.remind_sent ? (

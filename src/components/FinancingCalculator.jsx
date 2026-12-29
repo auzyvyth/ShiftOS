@@ -260,7 +260,7 @@ const generateQuotationImage = async ({ dealer, salesman, sellerPageUrl, carDeta
   ty += 30;
   const contactLine = ellipsize([sellerRole, sellerContact].filter(Boolean).join('   ·   '), textRight - tx, 18);
   if (contactLine) { text(contactLine, tx, ty, { size: 18, color: SUB }); ty += 28; }
-  bioLines.forEach((ln, i) => text(ln, tx, ty + i * 24, { size: 18, italic: true, color: BIO }));
+  bioLines.forEach((ln, i) => text(ln, tx, ty + i * 24, { size: 18, color: BIO }));
 
   if (linkText) {
     text('VIEW ALL LISTINGS', pillX + pillW, avCy - 16, { size: 12, weight: 700, color: FAINT, align: 'right' });
@@ -328,7 +328,7 @@ const generateQuotationImage = async ({ dealer, salesman, sellerPageUrl, carDeta
   ctx.beginPath(); ctx.moveTo(P, y); ctx.lineTo(W - P, y); ctx.stroke();
   y += 26;
   wrap('Valid for 7 days, subject to change without notice. All figures are estimates; final pricing subject to confirmation.', CW, 14, false)
-    .forEach((ln, i) => text(ln, P, y + i * 20, { size: 14, italic: true, color: FAINT }));
+    .forEach((ln, i) => text(ln, P, y + i * 20, { size: 14, color: FAINT }));
   y += 46;
   text('Generated via Drevo.my', P, y, { size: 15, weight: 700, color: RED });
   if (sellerContact) text(`${sellerName} · ${sellerContact}`, W - P, y, { size: 15, color: SUB, align: 'right' });

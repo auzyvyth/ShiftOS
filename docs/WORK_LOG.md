@@ -12,6 +12,8 @@ the chat notes and not checked against code.
 
 - Dealer page (/shiftos) restyled to a deep red glass look from the owner's reference: floating glass nav, a side menu
   of the nine features that follows the scroll, white panels. All features and previews kept. staging.
+- Italics removed across the site: headlines, quotes and notes, the seller share card and the calculator image.
+  The logo and the poster editor's own italic button stay. (staging)
 - Dealer page (/shiftos): rebuilt in a bright look (white with the brand red), a section and sample screen for each of
   the 9 features, and the dashboard and six problem previews kept and corrected to match the app. AI is marked coming
   soon; claims the app does not do, the unattributed dealer quote and the "most popular" badge are removed. Site only,
