@@ -37,6 +37,18 @@ const ageDays = iso => iso ? Math.floor((Date.now() - new Date(iso).getTime()) /
 const hotDealPct = car => (isSold(car) || !askOf(car) || !car.original_price || car.original_price <= car.selling_price) ? null
   : Math.round((car.original_price - car.selling_price) / car.original_price * 100);
 
+// What the listing actually carries about the car's past. The grade is typed by
+// the seller, so it says to ask for the sheet. A geran or insurance cert says
+// nothing about condition and is not counted.
+function conditionProof(car) {
+  const docs = Array.isArray(car.document_types) ? car.document_types : [];
+  return [
+    car.auction_grade && 'grade',
+    docs.includes('puspakom') && 'puspakom',
+    docs.includes('service_history') && 'service',
+  ].filter(Boolean);
+}
+
 const COMP_FIELDS = 13;
 function completeness(car) {
   return [
@@ -544,6 +556,15 @@ export default function ComparePage() {
 
                 { sec: t('cmp.sec.basics'), label: t('cmp.row.year'), key: 4, get: c => c.year, fmt: v => v || '—', dir: 'high' },
                 { sec: t('cmp.sec.basics'), label: t('cmp.row.mileage'), key: 5, get: c => c.mileage, fmt: v => v ? `${Number(v).toLocaleString()} km` : '—', dir: 'low', hlGet: kmOf },
+                {
+                  sec: t('cmp.sec.trust'), label: t('cmp.row.proof'), key: 5.5,
+                  show: () => cars.some(c => c.condition !== 'new'),
+                  get: c => c.condition === 'new' ? null : conditionProof(c),
+                  fmt: v => !v ? '—' : v.length ? v.map(k => t(`cmp.proof.${k}`)).join(', ') : t('cmp.proof.ask'),
+                  cell: v => !v?.length
+                    ? <span style={{ color: 'var(--cp-muted)', fontWeight: 500 }}>{v ? t('cmp.proof.ask') : '—'}</span>
+                    : <span>{v.map(k => <span key={k} style={{ display: 'block' }}>{t(`cmp.proof.${k}`)}</span>)}</span>,
+                },
                 { sec: t('cmp.sec.basics'), label: t('cmp.row.condition'), get: c => c.condition, fmt: v => v ? (v === 'recon' ? t('lst.chip.recon') : v === 'used' ? t('lst.chip.used') : v === 'new' ? t('mkt.new') : v) : '—' },
                 { sec: t('cmp.sec.basics'), label: t('cmp.row.owners'), key: cars.some(c => c.previous_owners != null) ? 9 : 0, get: c => c.previous_owners, fmt: v => v != null ? String(v) : '—', dir: 'low' },
                 { sec: t('cmp.sec.basics'), label: t('cmp.row.location'), get: c => [c.city, c.state].filter(Boolean).join(', '), fmt: v => v || '—' },

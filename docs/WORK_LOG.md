@@ -15,6 +15,9 @@ the chat notes and not checked against code.
 - Seller page (Profile style): image posts and highlights for Drive sellers, with a swipe viewer and add/delete on their
   own page. Migration `20270116a` (new table) is written and NOT applied, so nothing shows yet. Also fixes the
   seller's name being dark on the dark Profile header. (staging)
+- Compare page: new "Proof of condition" row in Key facts (auction grade to confirm with the sheet, Puspakom report,
+  service record; "Ask seller" when none; hidden when only new car models are compared). Site only, no database
+  change. (staging)
 - Buyer page (/account) facelift: counts for chats, saved cars and searches, sold saved cars listed last, a
   "Continue looking" row, name and phone moved into an Edit details sheet, and the page now follows BM / EN.
   Site only, no database change. (staging)

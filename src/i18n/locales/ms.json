@@ -7012,7 +7012,14 @@
       "recon": "Recon / Import",
       "trust": "Kepercayaan & Nilai"
     },
+    "proof": {
+      "grade": "Gred lelong, minta helaian",
+      "puspakom": "Laporan Puspakom",
+      "service": "Rekod servis",
+      "ask": "Tanya penjual"
+    },
     "row": {
+      "proof": "Bukti keadaan",
       "asking": "Harga Tawaran",
       "monthly": "Anggaran Bulanan",
       "market": "Berbanding di Drevo",

@@ -7011,7 +7011,14 @@
       "recon": "Recon / Import",
       "trust": "Trust & Value"
     },
+    "proof": {
+      "grade": "Auction grade, ask for sheet",
+      "puspakom": "Puspakom report",
+      "service": "Service record",
+      "ask": "Ask seller"
+    },
     "row": {
+      "proof": "Proof of condition",
       "asking": "Asking Price",
       "monthly": "Monthly Est.",
       "market": "Vs Drevo Listings",
