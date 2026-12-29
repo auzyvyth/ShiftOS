@@ -386,3 +386,4 @@ the chat notes and not checked against code.
 - Deals: offer cards first, buyers pick 2 to 4 offers to compare, price after rebate.
 - Console People Premium filter started (released 17 Dec in #692).
 - Compare page redesigned (owner: no tint colours): white page, hairlines, row labels once on phones, car columns lined up with their values, winners in green with a tick, no mark on ties, "differences only" is a switch. Checked with mocked data at 360/375/1280. Staging only.
+- Five dealer banner mock-ups for the owner: temporary static pages under /mockups/hero on staging, removed after screenshots.
