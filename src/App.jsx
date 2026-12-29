@@ -257,6 +257,8 @@ function App() {
           <Route path="/used-cars/:brand/:model" element={<UsedCarsHubPage />} />
           <Route path="/new-cars/:brand" element={<BrandHubPage />} />
           <Route path="/new-cars/:brand/:model" element={<NewCarModelPage />} />
+          {/* NEWCAR-SEO: the English address of a search-ready model page */}
+          <Route path="/en/new-cars/:brand/:model" element={<NewCarModelPage />} />
           {/* SEO-HUBS: advisor hubs by brand > state > town (src/utils/advisorHubs.js; crawlers: api/og.js) */}
           <Route path="/sales-advisors" element={<AdvisorHubPage />} />
           <Route path="/sales-advisors/:brand" element={<AdvisorHubPage />} />

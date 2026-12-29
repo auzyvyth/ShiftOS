@@ -10,6 +10,9 @@ the chat notes and not checked against code.
 
 ## 29 Dec 2026
 
+- Seller page: an "Arrange cars" button for the owner, so cars can be reordered without opening Live (which shows
+  the seller as live). Same saved order as Live > Arrange; full-page plans only. Pinning a car now also works after
+  cars were arranged. Site only, no database change. (staging)
 - Dealer page (/shiftos): header hides while scrolling down; added Salesman Tracking and Market Demand sections;
   storefront preview is now a full desktop copy of a dealer's own site; AI listed last with what it will do. staging.
 - Buyer account and public page: four light colour packs instead of the cream, one per buyer, set by the first letter

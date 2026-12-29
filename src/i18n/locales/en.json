@@ -7883,6 +7883,13 @@
     "linkCopied": "Link copied",
     "share": "Share",
     "livePres": "Live presentation",
+    "arrange": "Arrange cars",
+    "arrangeTitle": "Arrange your cars",
+    "arrangeHint": "Tap the arrows. Visitors see the new order on your page, and each tap saves.",
+    "arrangeDone": "Done",
+    "arrangeUp": "Move {{name}} up",
+    "arrangeDown": "Move {{name}} down",
+    "arrangeFail": "That did not save. Please try again.",
     "liveBlock": {
       "pending": "Your car is waiting for approval. Live presentation opens once a car is approved.",
       "none": "Add a car first. Live presentation shows the cars on this page."

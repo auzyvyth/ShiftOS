@@ -3,7 +3,7 @@
 import { salaryGuide, eirForTenure, liveReport, fmtRate, SALARY_SHARE, maxMonthlyFromPay, budgetMatches, budgetAll, netPrice, rebateNeedsAsk, rebateKey, carLabel,
   maxTenureYears, tenuresFor, savedRebates, myMonth, monthEnd, clampRateInput, depositToFit, rateWarning, eirCap, isLocalNew, LOCAL_NEW_EIR,
   dsrOf, DSR_TIGHT, tightCapFromPay, priceForMonthly, shortVariantNames, variantExtras, revealPick, viewerHandle, LADDER_MAX, HANDLE_MAX,
-  orderedBrands, brandGroups, walkOrder, moveBrand, moveBrandIds, moveCarIds, applyCarOrder, brandKey, brandFromParam,
+  orderedBrands, brandGroups, walkOrder, moveBrand, moveBrandIds, moveCarIds, applyCarOrder, brandKey, brandFromParam, pinsFirst,
   liveFocus, focusNextStep, FOCUS_MIN_MS } from '../src/utils/liveMaths.js';
 import { monthlyPayment } from '../src/utils/financing.js';
 import { motorPremium, insuranceRegion, NCD_TIERS, ncdLabel } from '../src/utils/motorInsurance.js';
@@ -367,5 +367,9 @@ is('next: no poster this month = poster', focusNextStep({ postersThisMonth: 0, c
 is('next: posters made = share', focusNextStep({ postersThisMonth: 2, canPoster: true }), 'share');
 is('next: unknown count = share', focusNextStep({ postersThisMonth: null, canPoster: true }), 'share');
 is('next: no panel = share', focusNextStep({ postersThisMonth: 0, canPoster: false }), 'share');
+is('pins: move to the front of a saved order', pinsFirst(['a', 'b', 'c'], ['c']), ['c', 'a', 'b']);
+is('pins: keep the pin order, add a new car', pinsFirst(['a', 'b'], ['n', 'b']), ['n', 'b', 'a']);
+is('pins: no saved order = nothing to write', pinsFirst([], ['a']), []);
+is('pins: nothing pinned = nothing to write', pinsFirst(['a'], []), []);
 console.log(`${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

@@ -303,6 +303,7 @@ import useSocialChats, { useHasSocialChat } from "../components/chat/social/useS
 import DateField from '../components/popups/DateField';
 import Select from '../components/popups/Select';
 import { showCopyText } from '../components/popups/dialog';
+import { pinsFirst } from '../utils/liveMaths';
 
 // Cache namespace for this panel (keys look like `sp_leads_<uid>`).
 const PANEL_CACHE_KEY = "sp";
@@ -865,8 +866,18 @@ export default function SalesmanPremium() {
  setPinnedIds(next);
  const { data, error } = await supabase.rpc("set_my_pinned_listings", { p_ids: next });
  if (error || !data?.ok) { setPinnedIds(prev); toast.error(t("salesmanPremium.pin.saveFailed")); return; }
+ // A seller who arranged their cars has a saved order, which the page applies over the pins:
+ // move the pinned cars to the front of it too, or the new pin would not show.
+ if (!on && profile?.slug) {
+ const { data: order } = await supabase.rpc("get_agent_car_order", { p_slug: profile.slug });
+ const ids = pinsFirst(order, next);
+ if (ids.length) {
+ const res = await supabase.rpc("set_my_car_order", { p_ids: ids });
+ if (res.error || !res.data?.ok) { toast.error(t("salesmanPremium.pin.saveFailed")); return; }
+ }
+ }
  toast.success(on ? "Unpinned." : "Pinned to the top of your page.");
- }, [pinnedIds]);
+ }, [pinnedIds, profile?.slug]);
  // A dealer car comes off the broker's page from the Listings tab too (the same call as Dealer stock).
  const removeDealerCar = useCallback(async (car) => {
  const res = await removeBrokerCar(car.id);

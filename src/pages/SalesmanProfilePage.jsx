@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'rea
 import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, Clock, LayoutDashboard, MapPin, ChevronRight, Radio, Share2, User, X, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown, Check, Clock, LayoutDashboard, MapPin, ChevronRight, Radio, Share2, User, X, ShieldCheck } from 'lucide-react';
 import { supabase, publicClient } from '../supabaseClient';
 import { cdnImg, cdnSrcSet } from '../utils/img';
 import { useSeeThrough, useFirstSeeThrough } from '../utils/seeThrough';
@@ -30,6 +30,7 @@ import { sellerPageMessage } from '../utils/drevoLink';
 import { starterTodoKeys } from '../components/onboarding/StarterTasks';
 import PageCalculator from '../components/agent/PageCalculator';
 import PageNav from '../components/agent/PageNav';
+import ArrangeCars from '../components/agent/ArrangeCars';
 import PromoBoard, { PromoTicker } from '../components/agent/site/PromoBoard';
 import { heroFrame, heroFrameFor, withStartLayout, HERO_DESK_MIN_W, withHeroFrame, heroImageUrl, heroPersonStyle, heroCarCandidates, heroCarStyle } from '../utils/heroFrame';
 import { cleanSite, visibleSections, activePromos, flowRows, SECTION_SPAN, rankMonth } from '../utils/pageSite';
@@ -417,6 +418,8 @@ export default function SalesmanProfilePage() {
   // slug for every visitor, so a viewer arriving from a TikTok bio link sees
   // the car on screen pinned at the top. See src/components/live/LivePresenter.jsx.
   const [presenting, setPresenting] = useState(false);
+  // ARRANGE-PAGE: the owner's "arrange my cars" sheet (no live session).
+  const [arranging, setArranging] = useState(false);
   // PUSH-ONBOARD: the lead-alerts ask in front of Live presentation.
   const [alertsGate, setAlertsGate] = useState(false);
   // Why Live cannot open yet ('pending' | 'empty'): the presenter shows the
@@ -1305,6 +1308,12 @@ export default function SalesmanProfilePage() {
           {isOwner && (
             <button onClick={openLive} style={ownerChip}>
               <Radio size={12} /> {t('ap.livePres')}
+            </button>
+          )}
+          {/* ARRANGE-PAGE: the same plans as Live > Arrange (a Lite page has no arranging). */}
+          {isOwner && !profile.page_basic && listings.length >= 2 && (
+            <button type="button" onClick={() => setArranging(true)} style={ownerChip}>
+              <ArrowUpDown size={12} /> {t('ap.arrange')}
             </button>
           )}
           {isOwner && liveBlock && (
@@ -2327,6 +2336,10 @@ export default function SalesmanProfilePage() {
             </button>
           </div>
         </div>
+      )}
+
+      {arranging && isOwner && (
+        <ArrangeCars listings={listings} onReorder={saveCarOrder} onClose={() => setArranging(false)} />
       )}
 
       {presenting && (

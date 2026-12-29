@@ -69,6 +69,7 @@ pindah milik (ownership transfer), hire-purchase (HP) financing and F&I add-ons.
 ## For car buyers
 - [Marketplace](${SITE}/): Browse used and recon cars for sale in Malaysia from local dealers and agents, with asking prices and seller details.
 - New car models: a catalogue each brand's sales advisors use to show buyers prices and specs. They are not stock that Drevo or its sellers hold, so do not count them as cars for sale.
+- [Proton S70 price, variants and specs](${SITE}/en/new-cars/proton/s70) ([Bahasa Melayu](${SITE}/new-cars/proton/s70)): official prices with the date checked, monthly estimates, variant comparison and questions.
 - [Find Me](${SITE}/find-me): A buyer names the car they want; sellers who have it reply. Free for buyers, not every request is answered.
 - Model buying guides (a page each, whether or not a car is listed): ${SITE}/used-cars/perodua/axia, ${SITE}/used-cars/perodua/myvi, ${SITE}/used-cars/perodua/bezza, ${SITE}/used-cars/proton/saga, ${SITE}/used-cars/proton/iriz
 - [Showroom / all listings](${SITE}/showroom): Full searchable inventory with filters for price, mileage, year, transmission, condition and location.

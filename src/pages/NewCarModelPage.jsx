@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import { Car, Zap, ShieldCheck, MessageSquare, ChevronRight, Gift } from "lucide-react";
 import { MY_STATES } from "../utils/locations";
@@ -11,7 +11,7 @@ import NotFoundPage from "./NotFoundPage";
 import { isSubdomain } from "../hooks/useTenant";
 import { sellerWaUrl } from "../utils/sellerWhatsApp";
 import { listingMessage, sellerCarLink, sellerPageLink } from "../utils/drevoLink";
-import i18n from "../i18n/config";
+import i18n, { loadLocale } from "../i18n/config";
 import { useTranslation } from "react-i18next";
 import { carSeoLang } from "../config/carSeoCopy";
 import { replyTimeLabel } from "../utils/agentTrust";
@@ -34,6 +34,8 @@ import {
   readBuyerState, saveBuyerState, liveNewCarBrands, colourSwatch, modelFacts, modelLead,
 } from "../utils/newCars";
 import Select from '../components/popups/Select';
+import SeoSections from "../components/newcar/SeoSections";
+import { seoConfig, seoRows, seoContent, seoJsonLd, seoAlternates, seoPath, mergeAdvisors, advisorCard, dbModels } from "../utils/newCarSeo";
 
 // /new-cars/:brand/:model -- NEWCAR-1, "the salesman is the product". Redesigned 2026-11-22
 // (NEWCAR-PAGE, owner: "robotic and empty"): the car first (photos, colours, facts, price +
@@ -52,10 +54,25 @@ const SITE = SITE_URL;
 const SHOWN = 5;
 
 export default function NewCarModelPage() {
-  const { t, i18n: i18nHook } = useTranslation();
-  const lang = carSeoLang(i18nHook.language) === "ms" ? "ms" : "en";
+  const { t: tSite, i18n: i18nHook } = useTranslation();
   const { brand: bSlug, model: mSlug } = useParams();
   const brand = brandFromSlug(bSlug);
+  // NEWCAR-SEO (config/newCarSeo.js): a model with an entry there has its own Malay and English
+  // addresses, so the address decides the language and the BM/EN button moves between them.
+  const seo = seoConfig(bSlug, mSlug);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const enUrl = pathname.startsWith("/en/");
+  const siteLang = carSeoLang(i18nHook.language) === "ms" ? "ms" : "en";
+  const lang = seo ? (enUrl ? "en" : "ms") : siteLang;
+  const t = seo ? i18nHook.getFixedT(lang) : tSite;
+  useEffect(() => { if (seo) loadLocale(lang); }, [seo, lang]);
+  const langSeen = useRef(siteLang);
+  useEffect(() => {
+    if (siteLang === langSeen.current) return;
+    langSeen.current = siteLang;
+    if (seo) navigate(seoPath(seo, siteLang), { replace: true });
+  }, [siteLang]); // eslint-disable-line react-hooks/exhaustive-deps
   const [rows, setRows] = useState(null);
   const [loadError, setLoadError] = useState(false);
   const [photos, setPhotos] = useState([]);
@@ -90,20 +107,21 @@ export default function NewCarModelPage() {
       .then(({ data, error }) => {
         if (!alive) return;
         if (error) setLoadError(true);
-        else setRows(modelRows(data, mSlug));
+        else setRows(seo ? seoRows(seo, data) : modelRows(data, mSlug));
       });
     return () => { alive = false; };
   }, [brand, mSlug]);
 
   const model = rows?.[0]?.model || null;
+  const sourceModels = seo ? dbModels(seo) : [model];
 
   useEffect(() => {
     if (!brand || !model) return;
     let alive = true;
-    supabase.rpc("get_new_model_advisors", { p_brand: brand, p_model: model }).then(({ data, error }) => {
+    Promise.all(sourceModels.map((m) => supabase.rpc("get_new_model_advisors", { p_brand: brand, p_model: m }))).then((res) => {
       if (!alive) return;
-      if (error) { setAdvError(true); setAdvisors([]); }
-      else setAdvisors(data || []);
+      if (res.some((r) => r.error)) { setAdvError(true); setAdvisors([]); }
+      else setAdvisors(seo ? mergeAdvisors(res.map((r, i) => [sourceModels[i], r.data])) : res[0].data || []);
     });
     // The platform's photos for the model (console > New car prices), and the brand's other models.
     publicClient.from("new_car_model_media").select("images").eq("brand", brand).eq("model", model).maybeSingle()
@@ -113,7 +131,7 @@ export default function NewCarModelPage() {
       .then(({ data }) => {
         if (!alive) return;
         const b = liveNewCarBrands(data).find((x) => x.brand === brand);
-        setOthers((b?.models || []).filter((m) => m.model !== model));
+        setOthers((b?.models || []).filter((m) => !sourceModels.includes(m.model)));
       });
     return () => { alive = false; };
   }, [brand, model]);
@@ -153,7 +171,9 @@ export default function NewCarModelPage() {
   // OFFER-PRICE (owner 2026-12-21): get_new_model_advisors carries no offer fields, so this block never showed.
   // The offer now comes from get_deals (hooks/useLiveOffers.js), matched by the advisor's card for this model.
   const liveOffers = useLiveOffers(!!advisors?.length);
-  const offerOf = (a) => (a?.card_id ? liveOffers.get(String(a.card_id)) || null : null);
+  // The advisor's card for the variant picked (a search-ready page can cover two database models).
+  const cardOf = (a) => (seo ? advisorCard(a, picked?.dbModel) : a?.card_id) || null;
+  const offerOf = (a) => (cardOf(a) ? liveOffers.get(String(cardOf(a))) || null : null);
   const offerCount = sorted.filter((a) => offerOf(a)).length;
   const shown = useMemo(() => {
     const near = (a) => (buyerState && a.state === buyerState ? 0 : a.price_zone === zone ? 1 : 2);
@@ -161,7 +181,7 @@ export default function NewCarModelPage() {
       .sort((x, y) => near(x[0]) - near(y[0]) || (offerOf(x[0]) ? 0 : 1) - (offerOf(y[0]) ? 0 : 1) || x[1] - y[1])
       .map(([a]) => a);
     return offersOnly ? withFirst.filter((a) => offerOf(a)) : (offerCount ? withFirst : sorted);
-  }, [sorted, offersOnly, offerCount, buyerState, zone, liveOffers]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sorted, offersOnly, offerCount, buyerState, zone, liveOffers, picked?.dbModel]); // eslint-disable-line react-hooks/exhaustive-deps
   const stateChips = useMemo(() => {
     const seen = [...new Set((advisors || []).map((a) => a.state).filter(Boolean))];
     return [...new Set([buyerState, ...seen].filter(Boolean))].slice(0, 4);
@@ -174,10 +194,15 @@ export default function NewCarModelPage() {
 
   if (isSubdomain()) return <Navigate to="/cars" replace />;
   if (!brand || (rows && rows.length === 0)) return <NotFoundPage />;
+  // Only search-ready models have an English address.
+  if (!seo && enUrl) return <Navigate to={newModelPath(brand, mSlug)} replace />;
 
-  const copy = model ? newModelCopy(brand, model, rows, lang) : null;
-  const canonical = model ? `${SITE}${newModelPath(brand, model)}` : null;
-  const latest = rows?.reduce((d, r) => (r.effective_from > d ? r.effective_from : d), "") || "";
+  const content = seo && model ? seoContent(seo, rows, lang) : null;
+  const copy = content || (model ? newModelCopy(brand, model, rows, lang) : null);
+  const canonical = model ? `${SITE}${seo ? seoPath(seo, lang) : newModelPath(brand, model)}` : null;
+  // A search-ready page says when its figures were checked instead.
+  const latest = seo ? "" : rows?.reduce((d, r) => (r.effective_from > d ? r.effective_from : d), "") || "";
+  const related = seo ? seo.related.filter((m) => others.some((o) => o.model === m)) : [];
   const zoneLabel = PRICE_ZONES.find((z) => z.key === zone)?.label || "Peninsular";
 
   // The monthly: 10% down, 7 years, the new Proton/Perodua rate where it applies (the Live
@@ -210,19 +235,19 @@ export default function NewCarModelPage() {
   const waFor = (a) => (a.has_whatsapp
     ? sellerWaUrl({
       slug: a.slug,
-      car: a.card_id || undefined,
+      car: cardOf(a) || undefined,
       // WA-LINK-2: the one listing template (src/utils/drevoLink.js): this advisor's card for the model.
       text: listingMessage({
         to: (a.full_name || "").split(" ")[0],
-        car: { id: a.card_id || undefined, brand, model, condition: "new", is_model_card: true },
-        variant: picked?.variant, colour: paint, price, lang: i18n.language,
-        link: a.card_id ? sellerCarLink({ id: a.card_id }, a.slug) : sellerPageLink(a.slug),
+        car: { id: cardOf(a) || undefined, brand, model, condition: "new", is_model_card: true },
+        variant: picked?.variant, colour: paint, price, lang: seo ? lang : i18n.language,
+        link: cardOf(a) ? sellerCarLink({ id: cardOf(a) }, a.slug) : sellerPageLink(a.slug),
       }),
     })
     : null);
   const tapWa = (a) => {
     trackEvent(supabase, "whatsapp_click", {
-      car_id: a.card_id || undefined, salesman_slug: a.slug,
+      car_id: cardOf(a) || undefined, salesman_slug: a.slug,
       metadata: { source: "new_model_page", model: `${modelDisplayName(brand, model)}`, variant: picked?.variant || null, colour: paint },
     });
   };
@@ -241,11 +266,15 @@ export default function NewCarModelPage() {
           <meta property="og:url" content={canonical} />
           <meta property="og:locale" content={lang === "ms" ? "ms_MY" : "en_MY"} />
           <html lang={lang} />
+          {content && seoAlternates(seo, SITE).map((a) => <link key={a.lang} rel="alternate" hrefLang={a.lang} href={a.href} />)}
+          {content && seoJsonLd(seo, content, rows, SITE, photos[0]).map((o) => (
+            <script key={o["@type"]} type="application/ld+json">{JSON.stringify(o).replace(/</g, "\\u003c")}</script>
+          ))}
         </Helmet>
       )}
       <style>{CSS}</style>
       <MarketplaceHeader />
-      <main className="ncm">
+      <main className={`ncm${seo ? " ncm-white" : ""}`}>
         {loadError ? (
           <p className="ncm-wrap ncm-msg">{t("nc.loadFail")}</p>
         ) : !copy ? (
@@ -290,7 +319,7 @@ export default function NewCarModelPage() {
               <div className="ncm-side">
               <section className="ncm-head">
                 <p className="ncm-ey">{t("nc.newCar")} · {brand}</p>
-                <h1 className="ncm-h1">{brand} {model}</h1>
+                <h1 className="ncm-h1">{content ? content.h1 : `${brand} ${model}`}</h1>
                 {lead && <p className="ncm-lead">{lead}</p>}
                 <div className="ncm-price">
                   <div className="ncm-big">
@@ -366,7 +395,7 @@ export default function NewCarModelPage() {
                         const to = `/s/${a.slug}`;
                         const wa = waFor(a);
                         const openCard = () => {
-                          if (a.card_id) trackEvent(supabase, "card_click", { car_id: a.card_id, salesman_slug: a.slug, metadata: { source: "new_model_page" } });
+                          if (cardOf(a)) trackEvent(supabase, "card_click", { car_id: cardOf(a), salesman_slug: a.slug, metadata: { source: "new_model_page" } });
                         };
                         return (
                           <div key={a.slug} className="ncm-card ncm-a">
@@ -471,6 +500,8 @@ export default function NewCarModelPage() {
                 </section>
               )}
 
+              {content && <SeoSections content={content} brand={brand} related={related} />}
+
               {/* The brand's other models */}
               {others.length > 0 && (
                 <section className="ncm-other">
@@ -501,7 +532,7 @@ export default function NewCarModelPage() {
         open={!!gate}
         onClose={() => setGate(null)}
         waUrl={gate ? waFor(gate) : null}
-        carId={gate?.card_id || null}
+        carId={cardOf(gate)}
         carName={`${pickName}${paint ? ` in ${paint}` : ""}`}
         pick={picked ? { variantId: picked.model_id, colour: paint } : null}
       />
@@ -529,6 +560,7 @@ const CSS = `
   .ncm-crumb b { color: #111827; }
   .ncm-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "gal" "head" "var" "cost" "advs" "other"; }
+  .ncm-white .ncm-grid { grid-template-areas: "gal" "head" "var" "cost" "advs" "seo" "other"; }
   .ncm-side { display: contents; }
   .ncm-gal-wrap { grid-area: gal; min-width: 0; } .ncm-head { grid-area: head; min-width: 0; } .ncm-var { grid-area: var; min-width: 0; }
   .ncm-cost { grid-area: cost; min-width: 0; } .ncm-advs { grid-area: advs; min-width: 0; } .ncm-other { grid-area: other; min-width: 0; }
@@ -638,8 +670,16 @@ const CSS = `
     .ncm-wrap { padding: 18px 32px 56px; }
     .ncm-grid { grid-template-columns: minmax(0, 1fr) 400px; column-gap: 28px; row-gap: 22px;
       grid-template-areas: "gal side" "var side" "cost side" "other side"; align-items: start; }
+    .ncm-white .ncm-grid { grid-template-areas: "gal side" "var side" "cost side" "seo side" "other side"; grid-template-rows: repeat(4, max-content) 1fr; }
     .ncm-side { grid-area: side; display: flex; flex-direction: column; gap: 22px; }
     .ncm-gal { aspect-ratio: 16 / 9; }
     .ncm-sticky { display: none; }
   }
+  /* NEWCAR-SEO pages: white page, white blocks floating on a soft shadow, no tints. */
+  .ncm.ncm-white { background: #fff; }
+  .ncm-white :is(.ncm-card, .ncm-price, .ncm-facts div, .ncm-adds, .ncm-oc) { box-shadow: 0 1px 3px rgba(15,23,42,.1), 0 6px 20px -10px rgba(15,23,42,.14); }
+  .ncm-white :is(.ncm-adds li, .ncm-fact) { background: #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.09); }
+  .ncm-white .ncm-safe { background: #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.09); }
+  .ncm-white .ncm-paints button[aria-pressed="true"] { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0f1115; }
+  .ncm-white .ncm-sticky { background: linear-gradient(transparent, #fff 35%); }
 `;
