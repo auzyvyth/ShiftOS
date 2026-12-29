@@ -9,7 +9,7 @@
 // (hyundai.svg included: hyundai.png replaces it).
 //
 // Where this map shows up (one change here reaches all of them):
-//   marketplace  NewCarPicker, NewBrandRow, BrandFeature, FiltersPanel, Deals page banner
+//   marketplace  NewBrandRow, BrandFeature, FiltersPanel, Deals page banner
 //   dealer site  storefront/sections/Brands (brand strip)
 //   Premium page agent/site/ModelPicker brand strip: shown when a seller has model cards
 //                in 2+ brands; it draws the logo as a black / white silhouette (CSS filter).

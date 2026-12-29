@@ -16,7 +16,9 @@ export const BRANDS = [
 // Brands surfaced in the filter <select> dropdowns (curated, common-first).
 // Porsche, MINI and Land Rover added 2026-12-14: 7 live cars of those brands could not be picked here.
 export const BRAND_OPTIONS = ['Perodua','Proton','Honda','Toyota','Mazda','BMW','Mercedes-Benz','Hyundai','Nissan','Mitsubishi','Kia','Volvo','Lexus','Subaru','Volkswagen','Audi','Porsche','MINI','Land Rover','Suzuki','Daihatsu'];
-export const BODY_TYPES = ['Sedan','SUV','MPV','Hatchback','Coupe','Pickup'];
+// Wagon added for buyers 2026-12-29 (owner). Sellers can only save it once
+// supabase/migrations/20261229a_wagon_body_type.sql is applied.
+export const BODY_TYPES = ['Sedan','SUV','MPV','Hatchback','Wagon','Coupe','Pickup'];
 export const TRANSMISSIONS = ['Auto','Manual'];
 export const FINANCING_TYPES = [
   { value: 'loan', label: 'Loan' },

@@ -44,6 +44,7 @@
 .hh-tab { display: flex; align-items: center; gap: calc(14 * var(--u)); height: calc(52 * var(--u)); padding: 0 calc(34 * var(--u));
   border: 0; border-radius: 999px; background: #f2f3f5; color: var(--hm-ink); cursor: pointer;
   font: 600 calc(23 * var(--u)) 'Outfit', sans-serif; white-space: nowrap; }
+a.hh-tab { text-decoration: none; }
 .hh-tab svg { width: calc(34 * var(--u)); height: calc(34 * var(--u)); flex: none; }
 .hh-tab[aria-pressed="true"] { background: var(--hm-red); color: #fff; }
 .hh-tab:focus-visible { outline: 2px solid var(--hm-ink); outline-offset: 2px; }
@@ -93,6 +94,13 @@
 .hm-all svg { width: calc(28 * var(--u)); height: calc(28 * var(--u)); color: var(--hm-red); }
 
 /* Two rows of three: every type on screen, no sideways scroll (owner, 2026-12-03). */
+.hm-words-group { padding-top: calc(20 * var(--u)); }
+.hm-words-group h3 { margin: 0 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--hm-muted); }
+.hm-words { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hm-word { display: flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1px solid var(--hm-line); border-radius: 10px;
+  background: #fff; color: var(--hm-ink); text-decoration: none; font-size: 13.5px; font-weight: 500; }
+.hm-word:focus-visible { outline: 2px solid var(--hm-ink); outline-offset: 2px; }
+
 .hm-cats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(14 * var(--u)); padding-top: calc(18 * var(--u)); }
 .hm-cat { min-width: 0; height: calc(104 * var(--u)); border-radius: calc(16 * var(--u)); background: #eef0f3;
   display: flex; flex-direction: column; align-items: center; padding: 0 calc(6 * var(--u)) calc(14 * var(--u));
@@ -126,6 +134,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .hm-cat:hover { background: #e6e9ed; }
+  .hm-word:hover { border-color: var(--hm-ink); }
+  a.hh-tab:not(.hh-tab--deals):hover { background: #e8eaee; }
   .hm-all:hover { color: var(--hm-ink); }
   .hh-links a:hover, .hm-tile[href]:hover b { color: var(--hm-red); }
   .hh-links a:hover { border-color: var(--hm-red); }
@@ -160,7 +170,6 @@
   .hh-tab { height: 42px; padding: 0 18px; gap: 8px; font-size: 15px; }
   .hh-tab svg { width: 20px; height: 20px; }
   .hh-card { display: grid; grid-template-columns: 1fr 200px; gap: 12px; align-items: center; padding: 16px; border-radius: 0 22px 22px 22px; }
-  .hh-card--new { display: block; }
   .hh-field { height: 56px; gap: 12px; padding: 0 8px 0 14px; border-radius: 16px; }
   .hh-field > svg, .hh-filter svg { width: 22px; height: 22px; }
   .hh-filter { width: 40px; height: 40px; }
@@ -179,6 +188,7 @@
   .hm-all { font-size: 15px; gap: 8px; }
   .hm-all svg { width: 18px; height: 18px; }
   /* One row once there is room (owner, 2026-12-04): as many equal columns as tiles. */
+  .hm-words-group { padding-top: 16px; }
   .hm-cats { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; padding-top: 16px; }
   .hm-cat { height: 96px; border-radius: 14px; font-size: 14px; padding-bottom: 10px; }
   .hm-cars { gap: 18px; padding-top: 16px; }

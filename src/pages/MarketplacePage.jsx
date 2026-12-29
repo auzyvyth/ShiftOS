@@ -20,11 +20,10 @@ import { PRICE_STEPS } from '../components/PriceDrumPicker';
 import SearchAutocomplete from '../components/SearchAutocomplete';
 import BodyTypeCarousel from '../components/marketplace/BodyTypeCarousel';
 import PopularModels from '../components/marketplace/PopularModels';
-import { HomeCategories, HomeCarRow, HomeTrust, HomeGuides } from '../components/marketplace/HomeSections';
+import { HomeCategories, HomeBrands, HomeBodyTypes, HomeCarRow, HomeTrust, HomeGuides } from '../components/marketplace/HomeSections';
 import '../components/marketplace/home.css';
 import { useViewProgress } from '../hooks/useViewProgress';
 import { clearCarProgress } from '../utils/viewProgress';
-import NewCarPicker, { NEW_CAR_PICKER_CSS } from '../components/marketplace/NewCarPicker';
 import BrandFeature from '../components/marketplace/BrandFeature';
 import SectionBoundary from '../components/SectionBoundary';
 import HeroDealsTab from '../components/marketplace/HeroDealsTab';
@@ -110,7 +109,6 @@ export default function MarketplacePage() {
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const advancedUsed = useRef(false);
   if (advancedOpen) advancedUsed.current = true;
-  const [heroTab, setHeroTab] = useState('find');
 
   // Single nav path for every hero-search entry point (Enter, search icon,
   // Find Cars button). Budget and state used to ride along from two <select>
@@ -208,9 +206,8 @@ export default function MarketplacePage() {
     return () => { alive = false; };
   }, [viewedKey]);
 
-  // Hero "New" mode: brands + models that have a live advisor card. Empty until
-  // loaded, and the New tab only renders once it has a brand (an entry point
-  // over an empty view is a dead end).
+  // Brands + models that have a live advisor card: the hero's New link and the
+  // browse-by-brand list. Empty until loaded.
   const [newBrands, setNewBrands] = useState([]);
   // "Explore your favourite brand" cards (BRAND-FEATURE), counted from the SAME read.
   const [featureCards, setFeatureCards] = useState([]);
@@ -232,7 +229,7 @@ export default function MarketplacePage() {
       })
       .catch(() => setNewestPool((readLiveCarsFallback()?.cars || []).filter(notModelCard).slice(0, HOME_ROW_CARS)));
 
-    // Three short columns over the live model cards; the picker groups them.
+    // Three short columns over the live model cards, grouped by brand.
     withTimeout(
       publicClient.from('public_car_listings')
         .select('brand,model,selling_price,images,dealer_id,assigned_to')
@@ -830,7 +827,6 @@ export default function MarketplacePage() {
           .mp-agent-cta     { width:100%; }
           .mp-agent-trust   { justify-content:flex-start; }
         }
-        ${NEW_CAR_PICKER_CSS}
       `}</style>
 
       <MarketplaceHeader glass />
@@ -872,60 +868,58 @@ export default function MarketplacePage() {
           </section>
         </HeroSlides>
 
-        {/* Used & Recon | New: a MODE switch (owner, 2026-10-22). The New tab
-            only exists once a live new-car card does (an entry point over an
-            empty view is a dead end). */}
+        {/* Used & Recon search, with New and Deals as links to the Deals page
+            (owner, 2026-12-29: no brand picker here). New shows only once a
+            live new-car card does. */}
         <div className="hh-search">
           <div className="hh-tabs" role="group" aria-label={t('mkt.condition')}>
-            <button type="button" className="hh-tab" aria-pressed={heroTab !== 'new'} onClick={() => setHeroTab('find')}>
+            <button type="button" className="hh-tab" aria-pressed="true">
               <Car aria-hidden="true" /> {t('mkt.usedRecon')}
             </button>
             {newBrands.length > 0 && (
-              <button type="button" className="hh-tab" aria-pressed={heroTab === 'new'} onClick={() => setHeroTab('new')}>
+              <Link to="/deals" className="hh-tab">
                 <CarFront aria-hidden="true" /> {t('mkt.new')}
-              </button>
+              </Link>
             )}
             <HeroDealsTab />
           </div>
-          {heroTab === 'new' && newBrands.length > 0 ? (
-            <div className="hh-card hh-card--new"><NewCarPicker brands={newBrands} /></div>
-          ) : (
-            /* No wrapping <form>: SearchAutocomplete has its own, and nested
-               forms broke navigation. Every entry point goes through runHeroSearch. */
-            <div className="hh-card">
-              <div ref={heroSearchBarRef} className="hh-field">
-                <div className="hh-field-in">
-                  <SearchAutocomplete
-                    value={heroQ}
-                    onChange={setHeroQ}
-                    placeholder={t('mkt.home.searchPh')}
-                    navigateTo="/showroom"
-                    onSubmit={val => runHeroSearch(val)}
-                    formStyle={{ background:'transparent', border:'none', boxShadow:'none' }}
-                    inputStyle={{ padding:'0', background:'transparent' }}
-                    anchorRef={heroSearchBarRef}
-                  />
-                </div>
-                {/* The one way into AdvancedSearchModal on this page. */}
-                <button type="button" className="hh-filter" onClick={() => setAdvancedOpen(true)} aria-label={t('mkt.moreFilters')} title={t('mkt.moreFilters')}>
-                  <SlidersHorizontal aria-hidden="true" />
-                </button>
+          {/* No wrapping <form>: SearchAutocomplete has its own, and nested
+              forms broke navigation. Every entry point goes through runHeroSearch. */}
+          <div className="hh-card">
+            <div ref={heroSearchBarRef} className="hh-field">
+              <div className="hh-field-in">
+                <SearchAutocomplete
+                  value={heroQ}
+                  onChange={setHeroQ}
+                  placeholder={t('mkt.home.searchPh')}
+                  navigateTo="/showroom"
+                  onSubmit={val => runHeroSearch(val)}
+                  formStyle={{ background:'transparent', border:'none', boxShadow:'none' }}
+                  inputStyle={{ padding:'0', background:'transparent' }}
+                  anchorRef={heroSearchBarRef}
+                />
               </div>
-              <button type="button" className="hh-cta" onClick={() => runHeroSearch(heroQ)}>
-                <Search aria-hidden="true" /> {t('mkt.home.findCars')}
+              {/* The one way into AdvancedSearchModal on this page. */}
+              <button type="button" className="hh-filter" onClick={() => setAdvancedOpen(true)} aria-label={t('mkt.moreFilters')} title={t('mkt.moreFilters')}>
+                <SlidersHorizontal aria-hidden="true" />
               </button>
-              <div className="hh-links">
-                <Link to="/calculator"><Calculator aria-hidden="true" /> {t('mkt.home.calc')}</Link>
-                <i aria-hidden="true" />
-                <Link to="/find-me" className="hh-link--findme"><UserSearch aria-hidden="true" /> {t('mkt.findMe')}</Link>
-              </div>
             </div>
-          )}
+            <button type="button" className="hh-cta" onClick={() => runHeroSearch(heroQ)}>
+              <Search aria-hidden="true" /> {t('mkt.home.findCars')}
+            </button>
+            <div className="hh-links">
+              <Link to="/calculator"><Calculator aria-hidden="true" /> {t('mkt.home.calc')}</Link>
+              <i aria-hidden="true" />
+              <Link to="/find-me" className="hh-link--findme"><UserSearch aria-hidden="true" /> {t('mkt.findMe')}</Link>
+            </div>
+          </div>
         </div>
         </div>
 
         <div className="hm-wrap">
           <HomeCategories />
+          <HomeBrands newBrands={newBrands} />
+          <HomeBodyTypes />
           <HomeCarRow title={t('mkt.row.newest')} cars={newestPool} to="/showroom" underline ctaContext={ctaCtx} />
           <HomeTrust />
           <HomeGuides />

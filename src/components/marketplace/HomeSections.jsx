@@ -5,6 +5,9 @@ import { ArrowRight, ShieldCheck, FileCheck2, Calculator, Clock } from 'lucide-r
 import { publicClient } from '../../supabaseClient';
 import ShowroomCard, { ShowroomCardSkeleton } from '../ShowroomCard';
 import { ARTICLES, BUYER_ARTICLE_CATEGORIES } from '../../config/articleList';
+import { BRANDS, BODY_TYPES } from '../../config/marketplaceConfig';
+import { slugPart } from '../../utils/newCars';
+import { valLabel } from '../../utils/valLabel';
 
 /* The sections under the marketplace hero (owner's mockup, 2026-12-03,
    docs/mockups/marketplace-hero/). Styles live in home.css (`.hm-*`), sized in
@@ -87,6 +90,93 @@ export function HomeCategories() {
           </Link>
         ))}
       </div>
+    </section>
+  );
+}
+
+/* Every brand with a live used or recon car, read from the listings, so a brand
+   nobody listed before shows up by itself. Paged: one read stops at 1000 rows. */
+let _brandsPromise = null;
+async function readUsedBrands() {
+  const found = new Map();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await publicClient
+      .from('public_car_listings')
+      .select('brand')
+      .in('status', ['available', 'reserved'])
+      .eq('is_model_card', false)
+      .order('id')
+      .range(from, from + 999);
+    if (error) throw error;
+    for (const row of data || []) {
+      const raw = String(row.brand || '').trim();
+      const key = raw.toLowerCase();
+      if (!raw || key === 'other' || found.has(key)) continue;
+      found.set(key, BRANDS.find((b) => b.toLowerCase() === key) || raw);
+    }
+    if (!data || data.length < 1000) break;
+  }
+  return [...found.values()].sort((a, b) => a.localeCompare(b));
+}
+function useUsedBrands() {
+  const [brands, setBrands] = useState([]);
+  useEffect(() => {
+    let active = true;
+    if (!_brandsPromise) {
+      _brandsPromise = readUsedBrands().catch(() => { _brandsPromise = null; return []; });
+    }
+    _brandsPromise.then((v) => { if (active) setBrands(v); });
+    return () => { active = false; };
+  }, []);
+  return brands;
+}
+
+/* The showroom drops a brand it does not know, so a new one goes by text search. */
+const usedBrandPath = (brand) =>
+  `/showroom?${BRANDS.includes(brand) ? 'brand' : 'q'}=${encodeURIComponent(brand)}`;
+
+function WordLinks({ label, items }) {
+  if (!items.length) return null;
+  return (
+    <div className="hm-words-group">
+      {label && <h3>{label}</h3>}
+      <ul className="hm-words">
+        {items.map(({ text, to }) => (
+          <li key={text}><Link to={to} className="hm-word">{text}</Link></li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* Words only, no logos (owner, 2026-12-29). Two groups because a brand's new
+   cars and its used cars live on different pages. `newBrands` comes from the
+   live model cards (liveNewCarBrands). */
+export function HomeBrands({ newBrands }) {
+  const { t } = useTranslation();
+  const used = useUsedBrands();
+  const fresh = newBrands.map(({ brand }) => ({ text: brand, to: `/new-cars/${slugPart(brand)}` }));
+  if (!fresh.length && !used.length) return null;
+  return (
+    <section className="hm-sec" aria-labelledby="hm-brand-h">
+      <div className="hm-head">
+        <h2 id="hm-brand-h">{t('mkt.home.browseBrand')}</h2>
+      </div>
+      <WordLinks label={t('mkt.new')} items={fresh} />
+      <WordLinks label={t('mkt.usedRecon')} items={used.map((b) => ({ text: b, to: usedBrandPath(b) }))} />
+    </section>
+  );
+}
+
+export function HomeBodyTypes() {
+  const { t } = useTranslation();
+  const items = BODY_TYPES.map((b) => ({ text: valLabel('body', b), to: `/showroom?body_type=${b}` }));
+  return (
+    <section className="hm-sec" aria-labelledby="hm-body-h">
+      <div className="hm-head">
+        <h2 id="hm-body-h">{t('mkt.home.browseBody')}</h2>
+      </div>
+      <WordLinks items={items} />
     </section>
   );
 }

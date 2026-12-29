@@ -6296,7 +6296,8 @@
         "mpv": "MPV",
         "hatchback": "Hatchback",
         "coupe": "Coupe",
-        "pickup": "Pikap"
+        "pickup": "Pikap",
+        "wagon": "Wagon"
       },
       "fuel": {
         "petrol": "Petrol",
@@ -6829,6 +6830,8 @@
       "findCars": "Cari Kereta",
       "calc": "Kira ansuran bulanan",
       "categories": "Terokai mengikut kategori",
+      "browseBrand": "Terokai mengikut jenama",
+      "browseBody": "Terokai mengikut jenis badan",
       "seeAll": "Lihat semua",
       "resume": "Teruskan melihat",
       "trustVerified": "Lencana Disahkan",

@@ -7,7 +7,7 @@ import { withTimeout } from '../../config/marketplaceConfig';
 import { cdnImg } from '../../utils/img';
 import { MY_STATES } from '../../utils/locations';
 import { liveNewCarBrands, newModelPath, readBuyerState } from '../../utils/newCars';
-import { LOGOS } from './NewCarPicker';
+import { LOGOS } from '../../config/brandLogos';
 
 // "Buying new?" on /showroom (MARKET-CLEAN, 2026-11-16, owner: "place the new
 // brands under there, their logos"). The showroom is used + recon only (model

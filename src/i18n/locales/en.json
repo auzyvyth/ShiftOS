@@ -6293,7 +6293,8 @@
         "mpv": "MPV",
         "hatchback": "Hatchback",
         "coupe": "Coupe",
-        "pickup": "Pickup"
+        "pickup": "Pickup",
+        "wagon": "Wagon"
       },
       "fuel": {
         "petrol": "Petrol",
@@ -6828,6 +6829,8 @@
       "findCars": "Find Cars",
       "calc": "Monthly instalment",
       "categories": "Browse by category",
+      "browseBrand": "Browse by brand",
+      "browseBody": "Browse by body type",
       "seeAll": "See all",
       "resume": "Continue looking",
       "trustVerified": "Verified badge",

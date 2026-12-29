@@ -908,16 +908,13 @@ Each entry: { icon: LucideComponent, color: hex, twColor: tailwind-class, label:
   the card renders (`cdnImg(url, 480, 72)` ShowroomCard, `cdnImg(url, 300, 65)`
   HeroCarRow): change one size, change `PHOTO` in api/shell.js or the photo
   downloads twice. Never put anything private in that block: it is public HTML.
-- **New cars enter through the hero's Used & Recon | New pill, never the car rows (2026-10-22).**
-  The pill is MODES only; Hot deals and Finance calculator are links under the search.
-  `NewCarPicker` (brand logo tiles -> model photo cards) opens `/new-cars/:brand/:model`;
-  the model page's "Near" picker (device-remembered, `readBuyerState`) only SORTS advisors
-  (that state, then its price zone), never filters, so no pick lands on an empty list.
-  Brand logos: `LOGOS` in NewCarPicker, files in `public/brands/`; a brand without a CURRENT
-  logo file renders as a wordmark (the old proton.svg was the ProtonMail logo; proton.png +
-  byd.png + perodua.png are the owner's files, trimmed onto a transparent background). Brands come from live model cards (`liveNewCarBrands`,
-  `src/utils/newCars.js`), so Perodua/Toyota/Honda appear by themselves once an advisor
-  posts. The hero car rows filter `is_model_card = false`: model cards had taken every
+- **New cars enter through `/deals` and browse-by-brand, never the car rows (2026-12-29).**
+  The hero's New tab is a link to `/deals` (the brand picker was removed). Under the
+  categories, `HomeBrands` / `HomeBodyTypes` (HomeSections) are words only: new brands
+  come from live model cards (`liveNewCarBrands`, `src/utils/newCars.js`) and go to
+  `/new-cars/:brand`; used + recon brands are read from live listings. The model page's
+  "Near" picker (`readBuyerState`) only SORTS advisors, never filters. Brand logos:
+  `LOGOS` in `src/config/brandLogos.js`, files in `public/brands/`. The hero car rows filter `is_model_card = false`: model cards had taken every
   "All cars" slot.
 - **"Continue looking" + the red line under a car's photo (REVISIT-1, 2026-10-23)** is the
   buyer's OWN history, kept on the device only (`src/utils/viewProgress.js`, key
