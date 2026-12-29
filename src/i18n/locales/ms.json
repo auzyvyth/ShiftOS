@@ -2865,10 +2865,11 @@
         },
         "ai": {
           "title": "Penasihat AI",
-          "desc": "Tanya soalan biasa tentang stok dan lead anda. Ciri ini belum dihidupkan.",
+          "desc": "Tanya soalan biasa tentang stok, lead dan pasukan anda. Ciri ini belum dihidupkan.",
           "bullets": [
-            "Tanya kereta mana yang dah lama tak laku",
-            "Dapat cadangan susulan lead",
+            "Taklimat pagi daripada angka anda sendiri",
+            "Kereta mana perlu tukar harga, dan kenapa lead tak beli",
+            "Draf balasan WhatsApp untuk anda semak dan hantar",
             "Akan datang"
           ]
         },
@@ -2898,10 +2899,31 @@
             "Setiap dealer nampak data sendiri sahaja",
             "Log masuk dua faktor"
           ]
+        },
+        "team": {
+          "title": "Pantau Salesman",
+          "desc": "Tengok siapa follow up, siapa senyap dan apa hasil setiap seorang.",
+          "bullets": [
+            "Lead dimenangi, masa balas dan untung setiap salesman",
+            "Amaran bila ada yang senyap atau lead tertunggu",
+            "Rekod siapa ubah apa, dan bila",
+            "Lulus komisen, kemudian bayar"
+          ]
+        },
+        "market": {
+          "title": "Permintaan Pasaran",
+          "desc": "Apa yang didaftarkan di Malaysia bulan lepas, di sebelah stok anda.",
+          "bullets": [
+            "Angka pendaftaran JPJ untuk setiap model",
+            "Tengok berapa unit setiap model dalam stok anda",
+            "Trend 12 bulan, warna dan jenis minyak",
+            "Kira pendaftaran baharu sahaja, bukan tukar milik kereta terpakai"
+          ]
         }
       },
       "soon": "Akan datang",
-      "aiNote": "Penasihat AI belum dihidupkan lagi."
+      "aiNote": "Penasihat AI belum dihidupkan lagi.",
+      "marketNote": "Pendaftaran baharu JPJ, Nov 2026. Stok anda ialah data contoh."
     },
     "team": {
       "title": "Dibina Untuk Seluruh Pasukan Anda",

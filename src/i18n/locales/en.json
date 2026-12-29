@@ -2884,10 +2884,11 @@
         },
         "ai": {
           "title": "AI Advisor",
-          "desc": "Ask plain questions about your stock and leads. This is not switched on yet.",
+          "desc": "Ask plain questions about your stock, leads and team. This is not switched on yet.",
           "bullets": [
-            "Ask which cars have sat too long",
-            "Get lead follow-up suggestions",
+            "A morning briefing from your own numbers",
+            "Which cars to reprice, and why leads are not buying",
+            "WhatsApp reply drafts that you check and send",
             "Coming soon"
           ]
         },
@@ -2917,10 +2918,31 @@
             "Each dealership sees only its own data",
             "Two-factor sign-in"
           ]
+        },
+        "team": {
+          "title": "Salesman Tracking",
+          "desc": "See who is following up, who has gone quiet and what each one brought in.",
+          "bullets": [
+            "Won leads, reply time and profit for each salesman",
+            "An alert when someone goes quiet or leaves leads waiting",
+            "A record of who changed what, and when",
+            "Approve commission, then pay it"
+          ]
+        },
+        "market": {
+          "title": "Market Demand",
+          "desc": "What Malaysia registered last month, next to your own stock.",
+          "bullets": [
+            "JPJ registration figures for each model",
+            "See how many of each you are holding",
+            "12-month trend, colour and fuel split",
+            "Counts new registrations only, not used-car transfers"
+          ]
         }
       },
       "soon": "Coming soon",
-      "aiNote": "The AI advisor is not switched on yet."
+      "aiNote": "The AI advisor is not switched on yet.",
+      "marketNote": "JPJ new registrations, Nov 2026. Stock held is sample data."
     },
     "team": {
       "title": "Built For Your Whole Team",

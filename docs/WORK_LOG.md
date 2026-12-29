@@ -10,6 +10,8 @@ the chat notes and not checked against code.
 
 ## 29 Dec 2026
 
+- Dealer page (/shiftos): header hides while scrolling down; added Salesman Tracking and Market Demand sections;
+  storefront preview is now a full desktop copy of a dealer's own site; AI listed last with what it will do. staging.
 - Buyer account and public page: four light colour packs instead of the cream, one per buyer, set by the first letter
   of their name (A, B, C, D, then repeating). No database change. staging.
 - Dealer page (/shiftos) restyled to a deep red glass look from the owner's reference: floating glass nav, a side menu

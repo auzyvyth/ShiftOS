@@ -29,7 +29,7 @@ export function Pill({ tone = "neutral", children }) {
   return <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 99, background: t[0], color: t[1], whiteSpace: "nowrap" }}>{children}</span>;
 }
 
-export function Frame({ title, meta, children }) {
+export function Frame({ title, meta, note, children }) {
   const { t } = useTranslation();
   return (
     <div className="pp-frame">
@@ -39,7 +39,7 @@ export function Frame({ title, meta, children }) {
         {meta && <span style={{ marginLeft: "auto", fontSize: 11, color: MUTED, whiteSpace: "nowrap" }}>{meta}</span>}
       </div>
       {children}
-      <div style={{ padding: "6px 14px 8px", borderTop: "1px solid #f3f4f6", fontSize: 10, color: "#9ca3af", textAlign: "right" }}>{t("shiftos.sample")}</div>
+      <div style={{ padding: "6px 14px 8px", borderTop: "1px solid #f3f4f6", fontSize: 10, color: "#9ca3af", textAlign: "right" }}>{note || t("shiftos.sample")}</div>
     </div>
   );
 }

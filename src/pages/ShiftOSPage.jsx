@@ -3,10 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import { useTranslation } from "react-i18next";
 import {
-  Wallet, Users, Bot, Globe, MessageCircle, ArrowRight, Check,
-  ClipboardCheck, Landmark, BellRing, LineChart, ShieldCheck,
-  Receipt, UserCheck, Calculator, Briefcase, ChevronRight, Car,
-  Building2, ChevronDown,
+  Wallet, Users, Bot, Globe, MessageCircle, ArrowRight, Check, ClipboardCheck, Landmark, BellRing, LineChart, ShieldCheck, Receipt, UserCheck, Calculator, Briefcase, ChevronRight, Car, Building2, ChevronDown, TrendingUp,
 } from "lucide-react";
 import { PLAN_CONFIG, OPS_WHATSAPP } from "../utils/planConfig";
 import { supabase } from "../supabaseClient";
@@ -125,7 +122,9 @@ const STYLES = `
   .sos-progress > div{height:100%;width:100%;background:#ff4d5e;transform-origin:0 50%;transform:scaleX(0);}
 
   /* ── Floating glass nav ── */
-  .sos-nav{position:sticky;top:10px;z-index:100;margin-top:10px;height:68px;padding:0 12px;}
+  .sos-nav{position:sticky;top:10px;z-index:100;margin-top:10px;height:68px;padding:0 12px;transition:transform .28s ease;}
+  .sos.nav-hidden .sos-nav{transform:translateY(calc(-100% - 20px));}
+  .sos.nav-hidden .sos-nav:focus-within{transform:none;}
   .sos-nav-bar{
     max-width:1112px;margin:0 auto;height:60px;display:flex;align-items:center;justify-content:space-between;gap:10px;
     padding:0 9px 0 22px;border-radius:999px;background:rgba(48,3,11,0.74);border:1px solid rgba(255,255,255,0.18);
@@ -193,7 +192,8 @@ const STYLES = `
     background:linear-gradient(180deg,#bd142a 0%,#870d1c 14%,#4c0610 45%,#24030a 100%);
     border:1px solid rgba(255,255,255,0.2);box-shadow:inset 0 1px 0 rgba(255,255,255,0.2),0 70px 120px -70px rgba(255,45,70,0.7);
   }
-  .sos-rail{position:sticky;top:86px;padding:8px 0 30px 14px;display:flex;flex-direction:column;gap:8px;}
+  .sos-rail{position:sticky;top:86px;padding:8px 0 30px 14px;display:flex;flex-direction:column;gap:8px;transition:top .28s ease;}
+  .sos.nav-hidden .sos-rail{top:14px;}
   .sos-rail-brand{display:flex;align-items:center;gap:11px;padding:0 0 18px 2px;font-weight:700;font-size:14px;}
   .sos-tab{
     position:relative;display:flex;align-items:center;gap:11px;width:calc(100% - 16px);height:44px;padding:0 16px;
@@ -215,6 +215,8 @@ const STYLES = `
   .sos-panel .sos-list li{color:#1f2937;}
   .sos-fstage{background:linear-gradient(180deg,#fbf1f2,#f4e9eb);border-radius:24px;padding:28px;}
   .sos-fstage > div{max-width:640px;margin:0 auto;}
+  .sos-fstage.wide{padding:18px;}
+  .sos-fstage.wide > div{max-width:none;}
   .sos-panel .pp-frame{box-shadow:0 1px 3px rgba(60,5,12,0.08),0 24px 50px -30px rgba(90,6,18,0.45);}
   /* Phones: drop the secondary columns and let the rest take the room. */
   @media(max-width:420px){
@@ -260,6 +262,7 @@ const STYLES = `
   .sos-roles{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;}
 
   @media(prefers-reduced-motion:reduce){
+    .sos-nav,.sos-rail{transition:none;}
     .sos-reveal{opacity:1;transform:none;}
     .hs-in{animation:none;opacity:1;transform:none;}
     .hs-line{animation:none;stroke-dashoffset:0;}
@@ -296,6 +299,7 @@ const STYLES = `
       border-radius:999px;background:linear-gradient(90deg,#a81026,#5a0712);border:1px solid rgba(255,255,255,0.22);
       box-shadow:0 14px 30px -16px rgba(0,0,0,0.85);
     }
+    .sos.nav-hidden .sos-rail{top:8px;}
     .sos-rail::-webkit-scrollbar{display:none;}
     .sos-rail-brand{display:none;}
     .sos-tab,.sos-tab.on{width:auto;flex:0 0 auto;height:40px;min-width:40px;padding:0;justify-content:center;border-radius:999px;gap:8px;}
@@ -306,7 +310,7 @@ const STYLES = `
     .sos-panel{padding:0 16px;border-radius:24px;}
     .sos-feature{padding:40px 0;scroll-margin-top:146px;}
     .sos-fhead{grid-template-columns:minmax(0,1fr);gap:18px;margin-bottom:22px;}
-    .sos-fstage{padding:10px;border-radius:20px;}
+    .sos-fstage,.sos-fstage.wide{padding:10px;border-radius:20px;}
   }
 `;
 
@@ -323,15 +327,17 @@ const PAIN_SOLUTIONS = [
 ];
 
 const FEATURES = [
-  { Icon: Car,            key: "inventory" },
-  { Icon: LineChart,      key: "crm" },
-  { Icon: Landmark,       key: "fi" },
+  { Icon: Car, key: "inventory" },
+  { Icon: LineChart, key: "crm" },
+  { Icon: Users, key: "team" },
+  { Icon: Landmark, key: "fi" },
   { Icon: ClipboardCheck, key: "postsale" },
-  { Icon: Receipt,        key: "documents" },
-  { Icon: Bot,            key: "ai" },
-  { Icon: Wallet,         key: "ownerpnl" },
-  { Icon: Globe,          key: "storefront" },
-  { Icon: ShieldCheck,    key: "security" },
+  { Icon: Receipt, key: "documents" },
+  { Icon: Wallet, key: "ownerpnl" },
+  { Icon: TrendingUp, key: "market" },
+  { Icon: Globe, key: "storefront" },
+  { Icon: ShieldCheck, key: "security" },
+  { Icon: Bot, key: "ai" },
 ];
 
 const TEAM_ROLES = [
@@ -354,11 +360,12 @@ const SALESMAN_PLANS = ["salesman_lite", "salesman_full"];
 const DEALER_PLANS   = ["dealer_starter", "dealer_growth", "dealer_pro"];
 const WA = "https://wa.me/601111521742?text=Hi%2C%20I%27m%20interested%20in%20Drevo%20for%20my%20dealership";
 
-// ─── Scroll progress bar ──────────────────────────────────────────────────────
+// ─── Scroll progress bar, and the header that hides while scrolling down ─────
 function ScrollProgress() {
   const barRef = useRef(null);
   useEffect(() => {
     let raf = 0;
+    let lastY = window.scrollY;
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
@@ -367,6 +374,11 @@ function ScrollProgress() {
         const max = document.documentElement.scrollHeight - window.innerHeight;
         const p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
         el.style.transform = `scaleX(${p})`;
+        // Down hides the header, any scroll up brings it back, and it always shows at the top.
+        const y = window.scrollY;
+        if (y < 100 || y < lastY - 6) el.closest(".sos")?.classList.remove("nav-hidden");
+        else if (y > lastY + 6) el.closest(".sos")?.classList.add("nav-hidden");
+        if (Math.abs(y - lastY) > 6 || y < 100) lastY = y;
       });
     };
     onScroll();
@@ -568,7 +580,7 @@ function FeatureApp() {
                     ))}
                   </ul>
                 </div>
-                <div className="sos-fstage"><div><Screen /></div></div>
+                <div className={`sos-fstage${key === "storefront" ? " wide" : ""}`}><div><Screen /></div></div>
               </Reveal>
             </div>
           );

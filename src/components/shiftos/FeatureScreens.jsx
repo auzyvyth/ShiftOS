@@ -1,6 +1,7 @@
-import { Check, MessageCircle, Sparkles, ShieldCheck, FileText, Search } from "lucide-react";
+import { Check, Sparkles, ShieldCheck, FileText, Search, Bell } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Frame, Pill } from "./PainPreviews";
+import StorefrontScreen from "./StorefrontScreen";
 
 // ─── Feature screens ──────────────────────────────────────────────────────────
 // One coded screen per feature section on /shiftos (keys in shiftos.features.items).
@@ -8,7 +9,9 @@ import { Frame, Pill } from "./PainPreviews";
 //   inventory   StockTab list          crm        Leads pipeline (leadsHelpers stages)
 //   fi          HP Board bank table    postsale   PostSaleChecklist (dates, fees)
 //   documents   DocumentsTab           ai         switched off (aiFeatureFlag): says so
-//   ownerpnl    OwnerMoney             storefront dealer subdomain page
+//   team        TeamScoreboard + the daily team alert
+//   market      MarketDemandTab (JPJ new registrations vs stock held)
+//   ownerpnl    OwnerMoney             storefront StorefrontScreen.jsx (desktop site)
 //   security    role permissions (lib/permissions.js defaults)
 
 const INK = "#111827", MUTED = "#6b7280", LINE = "#eef0f3", RED = "#dc2626", SOFT = "#f4f5f7";
@@ -172,7 +175,7 @@ function AiScreen() {
         <div style={{ fontSize: 15, fontWeight: 800, color: INK, marginTop: 10 }}>{t("shiftos.features.soon")}</div>
         <div style={{ fontSize: 12, color: MUTED, marginTop: 6 }}>{t("shiftos.features.aiNote")}</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 18 }}>
-          {["Which cars have sat too long?", "Who should I follow up today?"].map((q) => (
+          {["What did my team do yesterday?", "Which cars should I reprice?", "Why are leads not converting?"].map((q) => (
             <span key={q} style={{ padding: "9px 14px", borderRadius: 99, background: SOFT, fontSize: 12, color: "#374151" }}>{q}</span>
           ))}
         </div>
@@ -211,29 +214,102 @@ function OwnerScreen() {
   );
 }
 
-function StorefrontScreen() {
-  const cars = [["myvi", "Myvi 1.5 AV", "RM 46,800"], ["ativa", "Ativa 1.0 AV", "RM 63,900"], ["bezza", "Bezza 1.3 AV", "RM 36,500"], ["alza", "Alza 1.5 AV", "RM 48,200"]];
+const STATUS = { Active: ["#047857", "#ecfdf5"], Quiet: ["#b45309", "#fffbeb"], New: ["#4b5563", "#f3f4f6"] };
+const TEAM_GRID = "minmax(0,1fr) 62px 62px 88px";
+
+function TeamScreen() {
+  const rows = [
+    ["Aiman", "Active", "6 of 18", "12 min", "RM 14,200", null],
+    ["Farah", "Active", "4 of 15", "25 min", "RM 9,800", "RM 600 commission to approve"],
+    ["Hafiz", "Quiet", "1 of 11", "3h 10m", "RM 2,300", "No activity for 5 days · 4 leads with no follow-up"],
+    ["Daniel", "New", "—", "—", "—", null],
+  ];
+  const right = { textAlign: "right", whiteSpace: "nowrap" };
   return (
-    <div style={{ maxWidth: 300, margin: "0 auto", background: "#0b0d12", borderRadius: 34, padding: 9, boxShadow: "0 30px 60px -28px rgba(15,23,42,0.5)" }}>
-      <div style={{ background: "#fff", borderRadius: 26, overflow: "hidden" }}>
-        <div style={{ padding: "16px 14px 10px", borderBottom: `1px solid ${LINE}` }}>
-          <div style={{ fontSize: 14, fontWeight: 800, color: INK }}>Your Dealership</div>
-          <div style={{ fontSize: 10.5, color: MUTED, marginTop: 2 }}>yourdealer.drevo.my</div>
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, padding: 10, background: SOFT }}>
-          {cars.map(([car, name, price]) => (
-            <div key={name} style={{ background: "#fff", borderRadius: 12, padding: 8, minWidth: 0 }}>
-              <div style={{ height: 56, display: "flex", alignItems: "center", justifyContent: "center" }}><CarPic car={car} width="100%" /></div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: INK, marginTop: 6, ...ell }}>{name}</div>
-              <div style={{ ...num, fontSize: 12, fontWeight: 800, color: RED, marginTop: 2 }}>{price}</div>
+    <Frame title="Team · Salesmen" meta="Last 30 days">
+      <div className="pp-stock" style={{ display: "grid", gridTemplateColumns: TEAM_GRID, gap: 10, margin: "8px 8px 0", padding: "7px 8px", borderRadius: 9, background: SOFT, ...micro }}>
+        <span>Salesman</span><span style={right}>Won</span><span style={right}>Reply</span><span className="pp-sm-hide" style={right}>Profit</span>
+      </div>
+      {rows.map(([name, status, won, reply, profit, note], i) => (
+        <div key={name} className="pp-stock" style={{ display: "grid", gridTemplateColumns: TEAM_GRID, gap: 10, alignItems: "center", margin: "0 8px", padding: "11px 8px", ...rowLine(i) }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 9, minWidth: 0 }}>
+            <span style={{ width: 30, height: 30, borderRadius: "50%", background: SOFT, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, color: "#374151", flexShrink: 0 }}>{name[0]}</span>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                <span style={{ fontSize: 13, fontWeight: 700, color: INK }}>{name}</span>
+                <span style={{ fontSize: 9.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".06em", borderRadius: 99, padding: "2px 7px", color: STATUS[status][0], background: STATUS[status][1] }}>{status}</span>
+              </div>
+              {note && <div style={{ fontSize: 11, color: MUTED, marginTop: 2 }}>{note}</div>}
             </div>
-          ))}
+          </div>
+          <span style={{ ...num, ...right, fontSize: 12.5, fontWeight: 700, color: INK }}>{won}</span>
+          <span style={{ ...num, ...right, fontSize: 12.5, fontWeight: 700, color: status === "Quiet" ? RED : INK }}>{reply}</span>
+          <span className="pp-sm-hide" style={{ ...num, ...right, fontSize: 12.5, fontWeight: 700, color: INK }}>{profit}</span>
         </div>
-        <div style={{ margin: 10, padding: "10px 0", borderRadius: 99, background: INK, color: "#fff", fontSize: 12, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", gap: 7 }}>
-          <MessageCircle size={14} /> WhatsApp us
+      ))}
+      <div style={{ margin: "4px 14px 12px", padding: "10px 12px", borderRadius: 12, background: "#fef2f2", border: "1px solid #fecaca", display: "flex", gap: 9, alignItems: "flex-start" }}>
+        <Bell size={14} color={RED} style={{ flexShrink: 0, marginTop: 2 }} />
+        <div style={{ fontSize: 12, color: INK }}>
+          <div style={{ fontWeight: 700 }}>Your team: 1 thing needs attention</div>
+          <div style={{ color: "#4b5563", marginTop: 1 }}>Hafiz: 4 leads with no follow-up</div>
         </div>
       </div>
-    </div>
+    </Frame>
+  );
+}
+
+// JPJ new registrations, 13 months to Nov 2026 (data.gov.my). "held" is sample stock.
+const MARKET = [
+  ["Axia",  "Perodua", 3, [7558,7218,6581,5306,5774,7294,5985,5970,7154,8081,7678,8035,8830]],
+  ["Bezza", "Perodua", 6, [9073,9213,8431,7031,7493,9431,7079,7998,9821,8413,7779,7714,8574]],
+  ["Myvi",  "Perodua", 9, [5795,8238,4819,4317,4514,5828,4416,5218,5472,4878,4143,4229,3944]],
+  ["Ativa", "Perodua", 0, [4606,6662,1012,1352,1920,2230,1762,1834,1959,2288,2687,3645,3553]],
+  ["Alza",  "Perodua", 4, [4343,1783,3012,3205,2474,4115,2871,3827,4233,3483,3358,2895,2439]],
+];
+const MARKET_GRID = "minmax(0,1fr) 62px 62px 84px";
+
+function Spark({ series }) {
+  const max = Math.max(...series), min = Math.min(...series);
+  const points = series.map((v, i) => `${(i / (series.length - 1)) * 76 + 2},${22 - ((v - min) / (max - min || 1)) * 18}`).join(" ");
+  const up = series[series.length - 1] >= series[series.length - 2];
+  return <svg width="80" height="24" viewBox="0 0 80 24" aria-hidden="true"><polyline points={points} fill="none" stroke={up ? "#059669" : RED} strokeWidth="1.6" /></svg>;
+}
+
+function MarketScreen() {
+  const { t } = useTranslation();
+  const right = { textAlign: "right", whiteSpace: "nowrap" };
+  return (
+    <Frame title="Market demand" meta="Nov 2026" note={t("shiftos.features.marketNote")}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3,minmax(0,1fr))", gap: 8, padding: "10px 14px" }}>
+        {[["Registered", "71,649"], ["On last month", "-4.6%"], ["EV share", "5.3%"]].map(([label, value]) => (
+          <div key={label} style={{ border: `1px solid ${LINE}`, borderRadius: 10, padding: "8px 10px", minWidth: 0 }}>
+            <div style={{ ...micro, fontSize: 9, ...ell }}>{label}</div>
+            <div style={{ ...num, fontSize: 17, fontWeight: 800, color: INK, marginTop: 2 }}>{value}</div>
+          </div>
+        ))}
+      </div>
+      <div className="pp-stock" style={{ display: "grid", gridTemplateColumns: MARKET_GRID, gap: 10, padding: "7px 14px", borderTop: `1px solid ${LINE}`, ...micro }}>
+        <span>Model</span><span style={right}>Nov</span><span style={right}>Month</span><span className="pp-sm-hide" style={right}>13 months</span>
+      </div>
+      {MARKET.map(([model, maker, held, series]) => {
+        const last = series[series.length - 1];
+        const change = ((last - series[series.length - 2]) / series[series.length - 2]) * 100;
+        return (
+          <div key={model} className="pp-stock" style={{ display: "grid", gridTemplateColumns: MARKET_GRID, gap: 10, alignItems: "center", padding: "8px 14px", borderTop: `1px solid ${LINE}` }}>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 12.5, fontWeight: 700, color: INK }}>
+                {model}
+                <span style={{ marginLeft: 7, fontSize: 10, fontWeight: 700, borderRadius: 5, padding: "1px 6px", whiteSpace: "nowrap", color: held ? "#1d4ed8" : "#b45309", background: held ? "#eff6ff" : "#fffbeb" }}>{held ? `you hold ${held}` : "none in stock"}</span>
+              </div>
+              <div style={{ fontSize: 11, color: MUTED }}>{maker}</div>
+            </div>
+            <span style={{ ...num, ...right, fontSize: 12.5, fontWeight: 700, color: INK }}>{last.toLocaleString("en-MY")}</span>
+            <span style={{ ...num, ...right, fontSize: 12, fontWeight: 700, color: change >= 0 ? "#059669" : RED }}>{change >= 0 ? "+" : ""}{change.toFixed(1)}%</span>
+            <span className="pp-sm-hide" style={{ display: "flex", justifyContent: "flex-end" }}><Spark series={series} /></span>
+          </div>
+        );
+      })}
+    </Frame>
   );
 }
 
@@ -268,6 +344,8 @@ function SecurityScreen() {
 export const FEATURE_SCREENS = {
   inventory: InventoryScreen,
   crm: CrmScreen,
+  team: TeamScreen,
+  market: MarketScreen,
   fi: FiScreen,
   postsale: PostSaleScreen,
   documents: DocumentsScreen,
