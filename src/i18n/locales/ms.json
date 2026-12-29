@@ -7878,6 +7878,13 @@
     "linkCopied": "Pautan disalin",
     "share": "Kongsi",
     "livePres": "Persembahan Live",
+    "arrange": "Susun kereta",
+    "arrangeTitle": "Susun kereta anda",
+    "arrangeHint": "Tekan anak panah. Pelawat nampak susunan baharu di page anda, dan setiap tekan terus disimpan.",
+    "arrangeDone": "Siap",
+    "arrangeUp": "Naikkan {{name}}",
+    "arrangeDown": "Turunkan {{name}}",
+    "arrangeFail": "Tak berjaya disimpan. Cuba lagi.",
     "liveBlock": {
       "pending": "Kereta anda sedang menunggu kelulusan. Persembahan Live dibuka selepas sebuah kereta diluluskan.",
       "none": "Tambah kereta dahulu. Persembahan Live menunjukkan kereta di halaman ini."
