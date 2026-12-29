@@ -15,7 +15,8 @@ the chat notes and not checked against code.
   soon; claims the app does not do, the unattributed dealer quote and the "most popular" badge are removed. Site only,
   no database change. (staging)
 - Buyer accounts: image posts and highlights with a public page (/u/...), report on each post, and removal in the
-  console. Database change queued, not applied, so nothing shows yet. (staging)
+  console. Database change applied and the account clean-up function redeployed, both on request. The pages are on
+  staging only. (staging)
 - Dealer page (/shiftos): the dark rebuild was rejected (it dropped most of the feature showcase) and is taken off
   staging. The page is back to the version that is live, with every feature. Do not release the rebuild. (staging)
 - Seller page: took the image posts and highlights work off staging (it was asked for buyer accounts, not sellers).
