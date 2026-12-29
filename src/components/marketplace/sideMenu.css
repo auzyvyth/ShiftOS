@@ -29,8 +29,10 @@
 .sm-item[aria-pressed="true"]::before, .sm-item[aria-pressed="true"]::after { content: ""; position: absolute; right: 0; width: 18px; height: 18px; pointer-events: none; }
 .sm-item[aria-pressed="true"]::before { top: -18px; background: radial-gradient(circle at 0 0, transparent 17.5px, #fff 18px); }
 .sm-item[aria-pressed="true"]::after { bottom: -18px; background: radial-gradient(circle at 0 100%, transparent 17.5px, #fff 18px); }
-.sm-item--brand .sm-name { flex: 1; min-width: 0; padding-top: 2px; font-family: 'Bebas Neue', Impact, sans-serif; font-size: 18px; line-height: 1.05;
-  letter-spacing: .03em; overflow-wrap: anywhere; }
+.sm-item--brand .sm-name { flex: 1; min-width: 0; padding-top: 2px; font-family: 'Bebas Neue', Impact, sans-serif; font-size: 17px; line-height: 1.05;
+  letter-spacing: .02em; overflow-wrap: anywhere; }
+/* Tighter on the narrow rail, so a long name like Volkswagen stays on one line. */
+.sm .sm-item--brand { padding: 0 6px; }
 .sm-item--body .sm-name, .sm-count, .sm-wide { display: none; }
 .sm .sm-more { align-self: flex-start; margin-top: 8px; padding: 8px 8px; background: none; color: #dc2626; font-size: 12px; font-weight: 700; }
 
