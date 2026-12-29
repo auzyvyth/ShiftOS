@@ -85,8 +85,8 @@ function Sec({ label, note, right }) {
   );
 }
 
-// Desktop: label column, then one column per car. Phone: the label spans the
-// row once and the values sit under it, so it is never repeated per car.
+// One column per car at every width. The label spans the row once and the
+// values sit under it, so no width is spent on a label column.
 function Row({ label, values, highlight, renderCell }) {
   return (
     <div className="cp-row cp-grid">
@@ -310,31 +310,43 @@ export default function ComparePage() {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
         *, *::before, *::after { box-sizing: border-box; }
-        .cp-wrap { max-width: 1100px; margin: 0 auto; padding-left: 16px; padding-right: 16px; --cp-cols: 170px repeat(${n}, minmax(0,1fr)); --cp-gap: 20px; }
+        .cp-wrap { max-width: ${n === 1 ? 560 : 1100}px; margin: 0 auto; padding-left: 16px; padding-right: 16px; --cp-cols: repeat(${n}, minmax(0,1fr)); --cp-gap: 20px; }
         .cp-grid { display: grid; grid-template-columns: var(--cp-cols); column-gap: var(--cp-gap); }
-        .cp-row { padding: 13px 0; border-bottom: 1px solid var(--cp-line); align-items: center; }
-        .cp-lbl { font-size: 13px; color: var(--cp-muted); min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
-        .cp-val { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 15px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+        .cp-row { padding: 18px 0; border-bottom: 1px solid var(--cp-line); align-items: center; }
+        .cp-lbl { grid-column: 1 / -1; margin-bottom: 8px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: var(--cp-muted); text-align: center; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+        .cp-val { display: flex; align-items: center; justify-content: center; text-align: center; gap: 5px; min-width: 0; font-size: 17px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
         .cp-val > span { min-width: 0; }
         .cp-val.win { font-weight: 800; color: var(--cp-win); }
         .cp-val.empty { color: var(--cp-muted); font-weight: 400; }
-        .cp-sec { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 28px 0 10px; border-bottom: 1px solid var(--cp-line); }
-        .cp-h2 { font-size: 17px; font-weight: 700; margin: 0; color: var(--cp-text); }
+        .cp-sec { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 36px 0 12px; border-bottom: 1px solid var(--cp-text); }
+        .cp-h2 { font-family: 'Bebas Neue', sans-serif; font-size: 28px; font-weight: 400; letter-spacing: 1px; line-height: 1; margin: 0; color: var(--cp-text); }
         .cp-h2::after { content: ''; display: block; width: 24px; height: 2px; background: #dc2626; margin-top: 6px; }
+        .cp-card { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; }
+        .cp-card p { margin: 0; max-width: 100%; overflow-wrap: anywhere; }
+        .cp-photo { position: relative; align-self: stretch; aspect-ratio: 4 / 3; max-height: 300px; border-radius: 16px; overflow: hidden; background: var(--cp-imgbg); margin-bottom: 14px; }
+        .cp-card .cp-brand { font-size: 11px; color: var(--cp-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; }
+        .cp-card .cp-name { font-family: 'Bebas Neue', sans-serif; font-size: ${n > 2 ? 24 : 32}px; font-weight: 400; letter-spacing: 1px; line-height: 1.05; margin: 4px 0 8px; }
+        .cp-card .cp-price { font-size: ${n > 3 ? 18 : n > 2 ? 22 : 26}px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+        .cp-card .cp-small { font-size: 12px; color: var(--cp-muted); line-height: 1.4; margin-top: 4px; }
+        .cp-foot { margin-top: auto; padding-top: 14px; align-self: stretch; display: flex; justify-content: center; }
+        .cp-foot .cp-view { width: 100%; max-width: 220px; }
+        .cp-add { width: 40px; height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--cp-border); color: var(--cp-text); }
         .cp-more > summary { list-style: none; cursor: pointer; }
         .cp-more > summary::-webkit-details-marker { display: none; }
         .cp-more > summary:focus-visible { outline: 2px solid #dc2626; outline-offset: 2px; }
         .cp-view { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 10px; font-size: 14px; font-weight: 700; text-decoration: none; border: 1px solid var(--cp-border); color: var(--cp-text); }
         @media (max-width: 640px) {
-          .cp-wrap { --cp-cols: repeat(${n}, minmax(0,1fr)); --cp-gap: 12px; }
-          .cp-cell0 { display: none !important; }
-          .cp-lbl { grid-column: 1 / -1; font-size: 12px; margin-bottom: 5px; }
+          .cp-wrap { --cp-gap: 12px; }
+          ${n < MAX ? '.cp-all { display: none; }' : ''}
+          .cp-row { padding: 15px 0; }
           .cp-val { font-size: ${phoneFs}px; }
           .cp-thumb, .cp-mini-year, .cp-mini-trophy { display: none !important; }
           .cp-mini-name span:last-child { white-space: normal !important; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-          ${n > 2 ? '.cp-tick { display: none; }' : ''}
-          ${n > 2 ? '.cp-price { font-size: 14px !important; white-space: nowrap; }' : ''}
-          ${n > 3 ? '.cp-best span { display: none; } .cp-brand { letter-spacing: 0 !important; font-size: 10px !important; } .cp-price { font-size: 12px !important; } .cp-mkt { font-size: 11px !important; gap: 4px !important; } .cp-mini-x { display: none !important; } .cp-mini-price { font-size: 11px !important; letter-spacing: -0.2px; }' : ''}
+          .cp-photo { border-radius: 12px; margin-bottom: 10px; }
+          .cp-card .cp-name { font-size: ${n > 3 ? 16 : n > 2 ? 19 : 24}px; }
+          .cp-card .cp-price { font-size: ${n > 3 ? 12 : n > 2 ? 15 : 21}px; }
+          ${n > 2 ? '.cp-tick { display: none; } .cp-card .cp-price { white-space: nowrap; }' : ''}
+          ${n > 3 ? '.cp-best span { display: none; } .cp-card .cp-brand { letter-spacing: 0; font-size: 10px; } .cp-chips { display: none; } .cp-card .cp-small { font-size: 10px; } .cp-mkt { font-size: 11px !important; gap: 4px !important; } .cp-mini-x { display: none !important; } .cp-mini-price { font-size: 11px !important; letter-spacing: -0.2px; }' : ''}
         }
       `}</style>
 
@@ -352,7 +364,12 @@ export default function ComparePage() {
         <div className="cp-wrap" style={{ paddingTop: 20, paddingBottom: 6, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
           <h1 style={{ ...heading, fontSize: 'clamp(30px,6vw,44px)', color: 'var(--cp-text)', margin: 0 }}>{t('cmp.h1')}</h1>
           <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-            <Link to={carsHref} onClick={carryToTray} style={{ fontSize: 13, color: 'var(--cp-muted)', textDecoration: 'underline', textUnderlineOffset: 3 }}>{t('cmp.allCars')}</Link>
+            <Link className="cp-all" to={carsHref} onClick={carryToTray} style={{ fontSize: 13, color: 'var(--cp-muted)', textDecoration: 'underline', textUnderlineOffset: 3 }}>{t('cmp.allCars')}</Link>
+            {n < MAX && (
+              <Link to={carsHref} onClick={carryToTray} className="cp-add" aria-label={t('cmp.addCar')} title={t('cmp.addCar')}>
+                <Plus size={18} />
+              </Link>
+            )}
             <button
               onClick={handleShare}
               style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 40, padding: '0 14px', borderRadius: 10, fontSize: 13, fontWeight: 600, fontFamily: 'inherit', background: 'transparent', border: '1px solid var(--cp-border)', color: 'var(--cp-text)', cursor: 'pointer' }}
@@ -391,14 +408,7 @@ export default function ComparePage() {
             transition: 'max-height 0.35s ease, opacity 0.2s ease',
             pointerEvents: scrolled ? 'none' : 'auto',
           }}>
-            <div className="cp-wrap cp-grid" style={{ paddingTop: 10, paddingBottom: 14, alignItems: 'start' }}>
-              <div className="cp-cell0">
-                {n < 4 && (
-                  <Link to={carsHref} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 40, fontSize: 13, fontWeight: 600, color: 'var(--cp-text)', textDecoration: 'none' }}>
-                    <Plus size={16} color="#dc2626" /> {t('cmp.addCar')}
-                  </Link>
-                )}
-              </div>
+            <div className="cp-wrap cp-grid" style={{ paddingTop: 10, paddingBottom: 18 }}>
               {cars.map(car => {
                 const img = car.images?.[0];
                 const pct = hotDealPct(car);
@@ -407,8 +417,8 @@ export default function ComparePage() {
                 const isVerdict = verdict?.car.id === car.id;
                 const chips = strengthKeys(car, cars).map(k => t(`cmp.str.${k}`));
                 return (
-                  <div key={car.id} style={{ minWidth: 0 }}>
-                    <div style={{ position: 'relative', aspectRatio: '4/3', maxHeight: 230, width: '100%', borderRadius: 12, overflow: 'hidden', background: 'var(--cp-imgbg)', marginBottom: 10 }}>
+                  <div key={car.id} className="cp-card">
+                    <div className="cp-photo">
                       {img
                         ? <img src={img} alt={car.model} style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
                         : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20 }}>🚗</div>
@@ -437,18 +447,18 @@ export default function ComparePage() {
                         </button>
                       </div>
                     </div>
-                    <p className="cp-brand" style={{ fontSize: 11, color: 'var(--cp-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.12em', margin: '0 0 2px', overflowWrap: 'anywhere' }}>{car.brand}</p>
-                    <p style={{ fontSize: n > 2 ? 14 : 16, fontWeight: 600, lineHeight: 1.25, margin: '0 0 6px', overflowWrap: 'anywhere' }}>{shortName(car)}</p>
-                    {pct && <p style={{ fontSize: 12, color: 'var(--cp-muted)', textDecoration: 'line-through', margin: 0 }}>{fmtRM(car.original_price)}</p>}
-                    <p className="cp-price" style={{ fontSize: n > 3 ? 16 : n > 2 ? 18 : 20, fontWeight: 800, lineHeight: 1.2, margin: 0 }}>{fmtAsk(car.selling_price)}</p>
-                    {monthly && <p style={{ fontSize: 12, color: 'var(--cp-muted)', margin: '2px 0 0' }}>{t('cmp.perMonthApprox', { n: monthly.toLocaleString() })}</p>}
-                    {chips.length > 0 && (
-                      <p style={{ fontSize: 12, color: 'var(--cp-muted)', lineHeight: 1.4, margin: '6px 0 0', overflowWrap: 'anywhere' }}>{chips.join(' · ')}</p>
-                    )}
+                    <p className="cp-brand">{car.brand}</p>
+                    <p className="cp-name">{shortName(car)}</p>
+                    {pct && <p className="cp-small" style={{ textDecoration: 'line-through' }}>{fmtRM(car.original_price)}</p>}
+                    <p className={`cp-price${sub ? '' : ' xd-crimson-text'}`}>{fmtAsk(car.selling_price)}</p>
+                    {monthly && <p className="cp-small">{t('cmp.perMonthApprox', { n: monthly.toLocaleString() })}</p>}
+                    {chips.length > 0 && <p className="cp-small cp-chips">{chips.join(' · ')}</p>}
                     {car.slug && (
-                      <Link to={`${detailBase}${car.slug}`} style={{ fontSize: 13, color: 'var(--cp-text)', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 3, display: 'inline-block', marginTop: 8 }}>
-                        {t('cmp.view')}
-                      </Link>
+                      <div className="cp-foot">
+                        <Link to={`${detailBase}${car.slug}`} aria-label={`${t('cmp.view')} ${carName(car)}`} className={`cp-view${isVerdict ? ' xd-crimson-fill' : ''}`}>
+                          {t('cmp.view')}
+                        </Link>
+                      </div>
                     )}
                   </div>
                 );
@@ -465,19 +475,18 @@ export default function ComparePage() {
             pointerEvents: scrolled ? 'auto' : 'none',
           }}>
             <div className="cp-wrap cp-grid" style={{ paddingTop: 8, paddingBottom: 8 }}>
-              <div className="cp-cell0" />
               {cars.map(car => {
                 const img = car.images?.[0];
                 const isVerdict = verdict?.car.id === car.id;
                 return (
-                  <div key={car.id} style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                  <div key={car.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, minWidth: 0 }}>
                     <div className="cp-thumb" style={{ width: 48, height: 36, borderRadius: 6, overflow: 'hidden', flexShrink: 0, background: 'var(--cp-imgbg)' }}>
                       {img
                         ? <img src={img} alt={car.model} style={{ width: '100%', height: '100%', objectFit: 'cover' }} loading="lazy" />
                         : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14 }}>🚗</div>
                       }
                     </div>
-                    <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ minWidth: 0 }}>
                       <p className="cp-mini-name" style={{ margin: 0, fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.25, display: 'flex', alignItems: 'center', gap: 4 }}>
                         {isVerdict && <Trophy className="cp-mini-trophy" size={11} color="#dc2626" style={{ flexShrink: 0 }} />}
                         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}><span className="cp-mini-year">{car.year} </span>{car.model}</span>
@@ -499,11 +508,11 @@ export default function ComparePage() {
         <div className="cp-wrap">
           {/* ── Verdict: the answer, before the detail ── */}
           {verdict && (
-            <div style={{ padding: '18px 0', borderBottom: '1px solid var(--cp-line)' }}>
-              <p style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--cp-muted)', textTransform: 'uppercase', letterSpacing: '0.14em', fontWeight: 700, margin: '0 0 8px' }}>
+            <div style={{ padding: '30px 0 26px', borderBottom: '1px solid var(--cp-line)', textAlign: 'center' }}>
+              <p style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 11, color: 'var(--cp-muted)', textTransform: 'uppercase', letterSpacing: '0.14em', fontWeight: 700, margin: '0 0 8px' }}>
                 <Trophy size={13} color="#dc2626" />{t('cmp.verdict')}
               </p>
-              <p style={{ fontSize: 'clamp(15px,2vw,17px)', lineHeight: 1.55, margin: 0, maxWidth: 760, overflowWrap: 'anywhere' }}>
+              <p style={{ fontSize: 'clamp(17px,2.4vw,22px)', lineHeight: 1.5, margin: '0 auto', maxWidth: 720, overflowWrap: 'anywhere', textWrap: 'balance' }}>
                 <strong>{carName(verdict.car)}</strong>
                 {reasons ? t('cmp.verdictRest', { reasons }) : t('cmp.verdictPlain')}
               </p>
@@ -592,7 +601,7 @@ export default function ComparePage() {
                 {
                   sec: t('cmp.sec.trust'), label: t('cmp.row.valueScore'), show: () => !!verdict, get: c => verdict?.scores.get(c.id) ?? null, dir: 'high',
                   cell: (val, i, win) => val == null ? <span style={{ color: 'var(--cp-muted)' }}>—</span> : (
-                    <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ flex: 1, minWidth: 0, maxWidth: 160 }}>
                       <span>{val}</span>
                       <div style={{ height: 3, background: 'var(--cp-line)', borderRadius: 2, marginTop: 4 }}>
                         <div style={{ height: '100%', width: `${val}%`, background: win ? 'var(--cp-text)' : 'var(--cp-bar)', borderRadius: 2, transition: 'width 0.4s' }} />
@@ -609,7 +618,7 @@ export default function ComparePage() {
                   cell: (val, i, win) => {
                     const pct = completeness(cars[i]) / COMP_FIELDS * 100;
                     return (
-                      <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ flex: 1, minWidth: 0, maxWidth: 160 }}>
                         <span>{Math.round(pct)}%</span>
                         <div style={{ height: 3, background: 'var(--cp-line)', borderRadius: 2, marginTop: 4 }}>
                           <div style={{ height: '100%', width: `${pct}%`, background: win ? 'var(--cp-text)' : 'var(--cp-bar)', borderRadius: 2, transition: 'width 0.4s' }} />
@@ -677,7 +686,6 @@ export default function ComparePage() {
 
           {/* ── Open each car, one button under its own column ── */}
             <div className="cp-grid" style={{ marginTop: 20 }}>
-              <div className="cp-cell0" />
               {cars.map(car => car.slug ? (
                 <Link
                   key={car.id}

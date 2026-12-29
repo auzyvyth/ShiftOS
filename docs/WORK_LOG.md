@@ -12,6 +12,9 @@ the chat notes and not checked against code.
 
 - Dealer page (/shiftos) restyled to a deep red glass look from the owner's reference: floating glass nav, a side menu
   of the nine features that follows the scroll, white panels. All features and previews kept. staging.
+- Compare page: the "Add car" column is now a small + button by Share, so the car photos use the full width at every
+  size. Larger photos, names and prices, a button on each car, centred row labels and values. Adding a car from this
+  page now keeps the cars already on it. Site only, no database change. (staging)
 - Italics removed across the site: headlines, quotes and notes, the seller share card and the calculator image.
   The logo and the poster editor's own italic button stay. (staging)
 - Dealer page (/shiftos): rebuilt in a bright look (white with the brand red), a section and sample screen for each of
