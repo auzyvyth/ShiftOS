@@ -8,6 +8,7 @@ import { ARTICLES, BUYER_ARTICLE_CATEGORIES } from '../../config/articleList';
 import { BRANDS, BODY_TYPES } from '../../config/marketplaceConfig';
 import { slugPart } from '../../utils/newCars';
 import { valLabel } from '../../utils/valLabel';
+import BodyIcon from './BodyIcon';
 
 /* The sections under the marketplace hero (owner's mockup, 2026-12-03,
    docs/mockups/marketplace-hero/). Styles live in home.css (`.hm-*`), sized in
@@ -135,14 +136,14 @@ function useUsedBrands() {
 const usedBrandPath = (brand) =>
   `/showroom?${BRANDS.includes(brand) ? 'brand' : 'q'}=${encodeURIComponent(brand)}`;
 
-function WordLinks({ label, items }) {
+function BrandGrid({ label, items }) {
   if (!items.length) return null;
   return (
-    <div className="hm-words-group">
-      {label && <h3>{label}</h3>}
-      <ul className="hm-words">
+    <div className="hm-brands-group">
+      <h3>{label}</h3>
+      <ul className="hm-brands">
         {items.map(({ text, to }) => (
-          <li key={text}><Link to={to} className="hm-word">{text}</Link></li>
+          <li key={text}><Link to={to} className="hm-brand"><span>{text}</span></Link></li>
         ))}
       </ul>
     </div>
@@ -162,21 +163,29 @@ export function HomeBrands({ newBrands }) {
       <div className="hm-head">
         <h2 id="hm-brand-h">{t('mkt.home.browseBrand')}</h2>
       </div>
-      <WordLinks label={t('mkt.new')} items={fresh} />
-      <WordLinks label={t('mkt.usedRecon')} items={used.map((b) => ({ text: b, to: usedBrandPath(b) }))} />
+      <BrandGrid label={t('mkt.new')} items={fresh} />
+      <BrandGrid label={t('mkt.usedRecon')} items={used.map((b) => ({ text: b, to: usedBrandPath(b) }))} />
     </section>
   );
 }
 
 export function HomeBodyTypes() {
   const { t } = useTranslation();
-  const items = BODY_TYPES.map((b) => ({ text: valLabel('body', b), to: `/showroom?body_type=${b}` }));
   return (
     <section className="hm-sec" aria-labelledby="hm-body-h">
       <div className="hm-head">
         <h2 id="hm-body-h">{t('mkt.home.browseBody')}</h2>
       </div>
-      <WordLinks items={items} />
+      <ul className="hm-bodies">
+        {BODY_TYPES.map((b) => (
+          <li key={b}>
+            <Link to={`/showroom?body_type=${b}`} className="hm-body">
+              <BodyIcon type={b} />
+              <span>{valLabel('body', b)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
