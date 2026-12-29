@@ -15,6 +15,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { publicClient } from '../supabaseClient';
 import { withTimeout } from '../config/marketplaceConfig';
 import { FACET_FIELDS, applyScope, applySearch, facetCounts, countWhere } from '../utils/showroomFilters';
+import { hasDriveColumn } from '../utils/driveColumn';
 
 // PostgREST answers at most 1000 rows per request. Past it the counts are wrong, so say so.
 export const FACET_ROW_LIMIT = 1000;
@@ -31,7 +32,8 @@ export function facetScopeKey({ isMarketplace, dealerId, q }) {
 async function load(scope, key) {
   if (inflight.has(key)) return inflight.get(key);
   const p = (async () => {
-    let query = publicClient.from('public_car_listings').select(FACET_FIELDS);
+    const fields = (await hasDriveColumn()) ? `${FACET_FIELDS},drivetrain` : FACET_FIELDS;
+    let query = publicClient.from('public_car_listings').select(fields);
     query = applyScope(query, scope);
     query = applySearch(query, scope.q);
     const { data, error } = await withTimeout(query.range(0, FACET_ROW_LIMIT - 1));

@@ -16,6 +16,7 @@ import { trackEvent } from '../utils/analytics';
 import { visitSource } from '../utils/refTracking';
 import { cleanSearchText, activeFilterKeys, searchKey } from '../utils/searchTracking';
 import { readFilters, applyScope, applySearch, applyFilters, toggleBodyType } from '../utils/showroomFilters';
+import { useHasDrive } from '../utils/driveColumn';
 import { useMarketplaceTracking } from '../hooks/useMarketplaceTracking';
 import useTenant, { isSubdomain, getSubdomain, getStorefrontUrl } from '../hooks/useTenant';
 // The showroom takes the FINE price steps (every RM5k / 10k / 50k): the wheel picks from them.
@@ -195,14 +196,18 @@ export default function CarListingPage() {
   // `linkKey`, not `searchKey`: that name is the search-tracking helper imported above, and a local
   // string under the same name would turn any later searchKey(...) call in here into a crash.
   const linkKey = searchParams.toString();
-  const filters = useMemo(() => readFilters(new URLSearchParams(linkKey), PRICE_STEPS), [linkKey]);
+  const linkFilters = useMemo(() => readFilters(new URLSearchParams(linkKey), PRICE_STEPS), [linkKey]);
+  // Drive wheel needs its column (utils/driveColumn.js). Until the database has it, a `drive`
+  // link is ignored instead of breaking the list.
+  const hasDrive = useHasDrive(!!linkFilters.drive);
+  const filters = useMemo(() => (linkFilters.drive && !hasDrive ? { ...linkFilters, drive: null } : linkFilters), [linkFilters, hasDrive]);
   const { brand, bodyType, transmission, state, minPrice, maxPrice, financing, yearFrom, yearTo, q,
-    condition, mileageMax, hotDeals, fuelType, colour, sellerType, model, variant } = filters;
+    condition, mileageMax, hotDeals, fuelType, colour, sellerType, model, variant, area, drive } = filters;
   const sort        = ['newest','price_asc','price_desc','year_desc','year_asc','mileage_asc'].includes(searchParams.get('sort')) ? searchParams.get('sort') : 'newest';
   // Which batch of 50 is loaded. Kept with the filters it belongs to, so a new filter starts
   // at batch 1 in the same render (no fetch of batch 3 of the old search). Old ?page= links
   // just open at the top.
-  const filterKey = [brand, model, variant, bodyType, state, minPrice, maxPrice, transmission, financing, yearFrom, yearTo, q, condition, mileageMax, hotDeals, fuelType, colour, sellerType, sort].join('|');
+  const filterKey = [brand, model, variant, bodyType, state, minPrice, maxPrice, transmission, financing, yearFrom, yearTo, q, condition, mileageMax, hotDeals, fuelType, colour, sellerType, area, drive, sort].join('|');
   const [paging, setPaging] = useState({ key: filterKey, page: 1 });
   const page = paging.key === filterKey ? paging.page : 1;
 
@@ -214,7 +219,7 @@ export default function CarListingPage() {
     const unfiltered = isMarketplace && page === 1 && sort === 'newest' && !q
       && !brand && !model && !variant && !bodyType && !state && !minPrice && !maxPrice
       && !financing && !yearFrom && !yearTo && !mileageMax && !hotDeals && !condition
-      && !transmission && !fuelType && !colour && !sellerType;
+      && !transmission && !fuelType && !colour && !sellerType && !area && !drive;
     const hit = unfiltered ? readCache(LIVE_CARS_CACHE_KEY, SEED_TTL) : null;
     return hit?.cars?.length ? hit : null;
   });
@@ -319,7 +324,7 @@ export default function CarListingPage() {
   // ── Draft filters ── The filter panel edits a local draft; nothing refetches
   // until the user hits Search. Committed filters live in the URL (drive the
   // fetch, chips, share links). This stops every colour/brand tap from loading.
-  const PANEL_KEYS = ['hot_deals','brand','model','variant','min_price','max_price','year_from','year_to','body_type','transmission','condition','fuel_type','mileage_max','state','financing','colour','seller_type'];
+  const PANEL_KEYS = ['hot_deals','brand','model','variant','min_price','max_price','year_from','year_to','body_type','transmission','condition','fuel_type','mileage_max','state','financing','colour','seller_type','area','drive'];
   // The panel only ever sees values the grid would use: a link with `max_price=123` or `body_type=SUV,Foo`
   // used to put the raw text in the draft, so the sheet said "Up to RM 0.123k" while the grid ignored it.
   const panelVal = (k) => {
@@ -339,6 +344,7 @@ export default function CarListingPage() {
     if (val) n[key] = val; else delete n[key];
     if (key === 'brand') { delete n.model; delete n.variant; }
     if (key === 'model') { delete n.variant; }
+    if (key === 'state') { delete n.area; }
     return n;
   });
   const draftDirty = committedSig !== PANEL_KEYS.map(k => draft[k] || '').join('|');
@@ -363,7 +369,7 @@ export default function CarListingPage() {
     const isDefaultShowroom = isMarketplace && page === 1 && sort === 'newest' && !q
       && !brand && !model && !variant && !bodyType && !state && !minPrice && !maxPrice
       && !financing && !yearFrom && !yearTo && !mileageMax && !hotDeals && !condition
-      && !transmission && !fuelType && !colour && !sellerType;
+      && !transmission && !fuelType && !colour && !sellerType && !area && !drive;
     // Seeded cars are refreshed quietly: no skeleton, no dimmed grid over
     // cars that are already right.
     const more = page > 1;
@@ -410,7 +416,7 @@ export default function CarListingPage() {
       trackBrowse({
         surface: isMarketplace ? 'marketplace' : 'storefront',
         dealerId: !isMarketplace ? tenant?.id : null,
-        filters: { brand, model, variant, bodyType, state, minPrice, maxPrice, transmission, financing, yearFrom, yearTo, q, condition, mileageMax, hotDeals, fuelType, colour, sellerType },
+        filters: { brand, model, variant, bodyType, state, minPrice, maxPrice, transmission, financing, yearFrom, yearTo, q, condition, mileageMax, hotDeals, fuelType, colour, sellerType, area, drive },
         sort, page, count: count || 0, shown: (data || []).length,
       });
       // Keep the device's copy of the live grid fresh from here too, so a buyer
@@ -430,7 +436,7 @@ export default function CarListingPage() {
       }
     }
     finally { if (myReq === reqSeq.current) { if (!more) setLiveReady(true); setLoading(false); setFetching(false); setLoadingMore(false); initialLoad.current = false; refreshQuietly.current = false; } }
-  }, [page, brand, model, variant, bodyType, state, minPrice, maxPrice, transmission, financing, yearFrom, yearTo, q, condition, mileageMax, hotDeals, fuelType, colour, sellerType, sort, isMarketplace, tenant?.id, tenantLoading]); // eslint-disable-line
+  }, [page, brand, model, variant, bodyType, state, minPrice, maxPrice, transmission, financing, yearFrom, yearTo, q, condition, mileageMax, hotDeals, fuelType, colour, sellerType, area, drive, sort, isMarketplace, tenant?.id, tenantLoading]); // eslint-disable-line
 
   useEffect(() => { fetchCars(); }, [fetchCars]);
   const hasMore = liveReady && !error && !showingSaved && !loading && cars.length > 0 && cars.length < totalCount;
@@ -448,7 +454,7 @@ export default function CarListingPage() {
     trackEvent(supabase,'store_visit',{ dealer_id:null, metadata:{ source: visitSource() } });
   }, []); // eslint-disable-line
 
-  const hasFilters = brand||bodyType||transmission||state||minPrice||maxPrice||financing||yearFrom||yearTo||q||condition||mileageMax||hotDeals||fuelType||colour||sellerType||model||variant;
+  const hasFilters = brand||bodyType||transmission||state||minPrice||maxPrice||financing||yearFrom||yearTo||q||condition||mileageMax||hotDeals||fuelType||colour||sellerType||model||variant||area||drive;
 
   /* Active chip list */
   const activeChips = [
@@ -460,6 +466,7 @@ export default function CarListingPage() {
     ...(bodyType || []).map(bt => ({ key:`body_type:${bt}`, label:valLabel('body', bt) })),
     transmission && { key:'transmission', label:valLabel('trans', transmission) },
     state      && { key:'state',       label:state },
+    area       && { key:'area',        label:area },
     (minPrice||maxPrice) && { key:'price_range', label: priceRangeLabel(minPrice, maxPrice, t) },
     financing  && { key:'financing',   label:financing === 'cash' ? t('lst.chip.cash') : financing === 'loan' ? t('lst.chip.loan') : '' },
     yearFrom   && { key:'year_from',   label:t('lst.chip.from', { y: yearFrom }) },
@@ -469,6 +476,7 @@ export default function CarListingPage() {
     hotDeals   && { key:'hot_deals',   label:t('lst.chip.hotDeals') },
     fuelType   && { key:'fuel_type',   label:valLabel('fuel', fuelType) },
     colour     && { key:'colour',      label:valLabel('colour', colour) },
+    drive      && { key:'drive',       label:drive },
     sellerType && { key:'seller_type', label: (() => { const st = SELLER_TYPES.find(x => x.value === sellerType); return st ? t(st.key) : sellerType; })() },
   ].filter(Boolean);
 
@@ -480,6 +488,7 @@ export default function CarListingPage() {
     else if (key==='hot_deals') setParam('hot_deals','');
     else if (key.startsWith('body_type:')) setParam('body_type', toggleBodyType(bodyType, key.slice(10)));
     else if (key==='brand') { const n=new URLSearchParams(searchParams); n.delete('brand'); n.delete('model'); n.delete('variant'); n.delete('page'); setSearchParams(n,{replace:true}); }
+    else if (key==='state') { const n=new URLSearchParams(searchParams); n.delete('state'); n.delete('area'); n.delete('page'); setSearchParams(n,{replace:true}); }
     else if (key==='model') { const n=new URLSearchParams(searchParams); n.delete('model'); n.delete('variant'); n.delete('page'); setSearchParams(n,{replace:true}); }
     else setParam(key,'');
   };

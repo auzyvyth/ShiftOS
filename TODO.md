@@ -3275,12 +3275,6 @@ of `<header>` (line 474, after `</header>`), not a child. Keep it that way.
       `#15171c` announcement bar -> `#0f1115` navbar -> light hero (white ->
       `#F7F6F2` wave field) -> light trust strip -> light chip strip -> light
       body. Check at 375px and ~950px.
-- [ ] **HERO-3: decide on the "More filters" text link.** The pill row was
-      removed as asked, but that pill was the ONLY entry point to
-      `AdvancedSearchModal` on this page, so the feature was kept alive as a
-      plain underlined text link (`MarketplacePage.jsx:1060`) rather than
-      stranded. Owner has still not confirmed they want it. If it goes, delete
-      the modal wiring with it instead of leaving orphaned code.
 - [ ] **HERO-4: `#F4F3EF` search bar may be too subtle at the top of the ramp.**
       The hero ground is pure white at the top, so the dimmed field has the
       least separation exactly where it sits. Check on a real screen.

@@ -6,6 +6,8 @@ export const BODY_TYPES = ["Sedan", "SUV", "MPV", "Hatchback", "Coupe", "Pickup"
 // "Plug-in hybrid" added 2026-12-14: 12 new-car cards already carried it and the form could not show it.
 export const FUEL_TYPES = ["Petrol", "Diesel", "Hybrid", "Plug-in hybrid", "Electric"];
 export const TRANSMISSIONS = ["Auto", "Manual"];
+// Driven wheels, stored in car_listings.drivetrain (migration 20270118a). See utils/driveColumn.js.
+export const DRIVETRAINS = ["FWD", "RWD", "AWD", "4WD"];
 export const CC_PRESETS = [660, 1000, 1300, 1500, 1600, 1800, 2000, 2500, 3000, 3500];
 
 // Brands shown as tiles before the full A-Z list — roughly what Malaysian

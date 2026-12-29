@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import {
   readFilters, applyScope, applySearch, applyFilters, matches, countWhere, facetCounts, ilike, TX_VALUES, toggleBodyType,
 } from '../src/utils/showroomFilters.js';
+import { PRICE_STEPS_FINE } from '../src/utils/priceSteps.js';
 import { modelFilter } from '../src/utils/modelKey.js';
 import { chassisSearch } from '../src/utils/chassisCodes.js';
 
@@ -114,11 +115,12 @@ function runQuery(calls, rows) {
 let id = 0;
 const car = (o) => ({ id: ++id, status: 'available', is_model_card: false, dealer_id: 'd1', brand: 'Toyota', model: 'Vios', variant: '1.5 G',
   body_type: 'Sedan', transmission: 'Auto', selling_price: 80000, state: 'Selangor', condition: 'used', year: 2020, mileage: 40000,
-  is_hot_deal: false, fuel_type: 'Petrol', colour: 'White', financing_type: 'loan', seller_role: 'dealer', seller_type: null, ...o });
+  is_hot_deal: false, fuel_type: 'Petrol', colour: 'White', financing_type: 'loan', seller_role: 'dealer', seller_type: null,
+  city: 'Wilayah Persekutuan', drivetrain: null, ...o });
 const ROWS = [
   car({}),
-  car({ model: 'ALPHARD 2.5L', body_type: 'MPV', selling_price: 250000, condition: 'recon', is_hot_deal: true, colour: 'Pearl White' }),
-  car({ model: 'Alphard', variant: 'SC', body_type: 'MPV', selling_price: 190000, transmission: 'Automatic', state: 'Johor' }),
+  car({ model: 'ALPHARD 2.5L', body_type: 'MPV', selling_price: 250000, condition: 'recon', is_hot_deal: true, colour: 'Pearl White', drivetrain: 'FWD' }),
+  car({ model: 'Alphard', variant: 'SC', body_type: 'MPV', selling_price: 190000, transmission: 'Automatic', state: 'Johor', city: 'Johor Bahru', drivetrain: '4WD' }),
   car({ model: 'alphard', body_type: 'MPV', selling_price: null, transmission: 'AT' }),
   car({ model: 'Vellfire 2.5', body_type: 'MPV', selling_price: 230000, year: 2021, colour: 'Black' }),
   car({ brand: 'Daihatsu', model: 'Move', body_type: 'Hatchback', selling_price: 60000, mileage: 15000 }),
@@ -131,7 +133,7 @@ const ROWS = [
   car({ brand: 'Perodua', model: 'Myvi', body_type: 'Hatchback', selling_price: 45000, colour: null, seller_role: null, financing_type: null }),
   car({ brand: 'Porsche', model: '992 GT3', body_type: 'Coupe', selling_price: 1500000, condition: 'recon', state: 'Kuala Lumpur' }),
   car({ brand: 'Porsche', model: '911 Carrera', body_type: 'Coupe', selling_price: 900000, condition: 'recon' }),
-  car({ brand: 'Proton', model: 'X50', body_type: 'SUV', selling_price: 95000, colour: 'white', state: 'Penang', is_hot_deal: null }),
+  car({ brand: 'Proton', model: 'X50', body_type: 'SUV', selling_price: 95000, colour: 'white', state: 'Penang', city: 'sungai jawi', is_hot_deal: null }),
   car({ brand: 'Proton', model: 'Unlisted Thing', body_type: 'SUV', selling_price: 30000, condition: null }),
 ];
 
@@ -153,6 +155,8 @@ const OPTIONS = {
   fuelType: ['', 'Petrol', 'Diesel'],
   colour: ['', 'White', 'Black'],
   sellerType: ['', 'dealer', 'agent', 'private'],
+  area: ['', 'Johor Bahru', 'Sungai Jawi', 'Wilayah Persekutuan'],
+  drive: ['', 'FWD', '4WD', 'AWD'],
 };
 let seed = 12345;
 const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
@@ -169,6 +173,8 @@ for (const isMarketplace of [true, false]) {
   for (let i = 0; i < 1500; i++) {
     const f = randomFilters(0.35);
     f.q = pick(['', '', 'alphard', 'g82 white', 'bucket seats', 'x50, (proton)']);
+    // Added after the old chain was frozen: checked in sections 2 and 6.
+    delete f.area; delete f.drive;
     // The old page took ONE body type; a multi-pick is new, so it is checked in section 4 instead.
     if (f.bodyType?.length > 1) f.bodyType = f.bodyType.slice(0, 1);
     const old = LEGACY(recorder(), { ...f, bodyType: f.bodyType?.[0] || '', isMarketplace, tenantId: 'd1' }).calls;
@@ -204,7 +210,8 @@ for (let i = 0; i < 800; i++) {
   for (const [k, n] of Object.entries(fc.brand)) assert.equal(n, countWhere(ROWS, { ...f, brand: k, model: '', variant: '' }, { isMarketplace }), 'brand ' + k);
   for (const [k, n] of Object.entries(fc.transmission)) assert.equal(n, countWhere(ROWS, { ...f, transmission: k }, { isMarketplace }), 'tx ' + k);
   for (const [k, n] of Object.entries(fc.condition)) assert.equal(n, countWhere(ROWS, { ...f, condition: k }, { isMarketplace }), 'cond ' + k);
-  for (const [k, n] of Object.entries(fc.state)) assert.equal(n, countWhere(ROWS, { ...f, state: k }, { isMarketplace }), 'state ' + k);
+  // A new state drops the area picked under the old one, so its count leaves the area out.
+  for (const [k, n] of Object.entries(fc.state)) assert.equal(n, countWhere(ROWS, { ...f, state: k, area: '' }, { isMarketplace }), 'state ' + k);
   for (const [k, n] of Object.entries(fc.fuelType)) assert.equal(n, countWhere(ROWS, { ...f, fuelType: k }, { isMarketplace }), 'fuel ' + k);
   for (const [k, n] of Object.entries(fc.model)) {
     assert.equal(n, countWhere(ROWS, { ...f, model: k, variant: '' }, { isMarketplace }), 'model ' + k);
@@ -270,4 +277,26 @@ assert.equal(toggleBodyType(['MPV'], 'SUV'), 'SUV,MPV', 'kept in BODY_TYPES orde
 assert.equal(toggleBodyType('SUV,MPV', 'SUV'), 'MPV', 'the panel draft text works too');
 assert.equal(toggleBodyType(['MPV'], 'MPV'), '', 'last one off = no filter');
 
-console.log(`showroomFilters: ${golden} golden queries, ${parity} parity checks, facets + named cases OK`);
+// ── 6. One filter at a time: each search field, picked alone, narrows the list by itself ──
+// The link the advanced search builds for one pick -> readFilters -> database query and browser
+// count. Every case must keep some cars, drop some, and agree on both sides.
+const ALONE = {
+  condition: 'recon', brand: 'Honda', model: 'brand=Toyota&model=Alphard', variant: 'brand=Toyota&model=Alphard&variant=SC',
+  state: 'Johor', area: 'Johor Bahru', min_price: '100000', max_price: '100000', year_from: '2021', year_to: '2020',
+  mileage_max: '20000', seller_type: 'private', transmission: 'Manual', body_type: 'SUV', fuel_type: 'Diesel',
+  drive: '4WD', colour: 'Black',
+};
+let alone = 0;
+for (const [param, value] of Object.entries(ALONE)) {
+  const link = value.includes('=') ? value : `${param}=${encodeURIComponent(value)}`;
+  const f = readFilters(new URLSearchParams(link), PRICE_STEPS_FINE);
+  const viaDb = runQuery(applyFilters(recorder(), f, M).calls, scoped(true)).map((r) => r.id);
+  const viaRow = scoped(true).filter((r) => matches(r, f, M)).map((r) => r.id);
+  assert.ok(applyFilters(recorder(), f, M).calls.length > 0, `${param} alone sends no query`);
+  assert.deepEqual(viaRow, viaDb, `${param} alone: counts and grid disagree`);
+  assert.ok(viaDb.length > 0 && viaDb.length < scoped(true).length, `${param} alone did not narrow (${viaDb.length})`);
+  alone++;
+}
+assert.equal(readFilters(new URLSearchParams('drive=Spaceship'), PRICE_STEPS_FINE).drive, null);
+
+console.log(`showroomFilters: ${alone} single-filter cases, ${golden} golden queries, ${parity} parity checks, facets + named cases OK`);

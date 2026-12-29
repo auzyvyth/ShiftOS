@@ -48,9 +48,9 @@ import {
 import Select from '../components/popups/Select';
 
 /* ── Constants ─────────────────────────────────────────────────────────────── */
-// Loaded the first time it opens, then kept mounted (close animation and
-// back-gesture handling unchanged). Not in the first download of the page.
-const AdvancedSearchModal = lazy(() => import('../components/marketplace/AdvancedSearchModal'));
+// Loaded the first time it opens, then kept mounted (back-gesture handling
+// unchanged). Not in the first download of the page.
+const AdvancedSearchPanel = lazy(() => import('../components/search/AdvancedSearchPanel'));
 
 // 50 at a time; the next 50 load by themselves near the bottom (owner, 2026-11-22).
 const PER_PAGE = 50;
@@ -833,12 +833,11 @@ export default function MarketplacePage() {
 
       {advancedUsed.current && (
         <Suspense fallback={null}>
-          <AdvancedSearchModal
+          <AdvancedSearchPanel
             open={advancedOpen}
             onClose={() => setAdvancedOpen(false)}
-            heroQ={heroQ}
-            currentParams={searchParams}
-            onApply={(p) => navigate(`/showroom${p.toString() ? '?' + p : ''}`)}
+            text={heroQ}
+            params={searchParams}
           />
         </Suspense>
       )}
@@ -899,11 +898,11 @@ export default function MarketplacePage() {
                   anchorRef={heroSearchBarRef}
                 />
               </div>
-              {/* The one way into AdvancedSearchModal on this page. */}
-              <button type="button" className="hh-filter" onClick={() => setAdvancedOpen(true)} aria-label={t('mkt.moreFilters')} title={t('mkt.moreFilters')}>
-                <SlidersHorizontal aria-hidden="true" />
-              </button>
             </div>
+            {/* The way into the advanced search from the hero (the header search has its own). */}
+            <button type="button" className="hh-adv" aria-haspopup="dialog" onClick={() => setAdvancedOpen(true)}>
+              <SlidersHorizontal aria-hidden="true" /> {t('asx.title')}
+            </button>
             <button type="button" className="hh-cta" onClick={() => runHeroSearch(heroQ)}>
               <Search aria-hidden="true" /> {t('mkt.home.findCars')}
             </button>

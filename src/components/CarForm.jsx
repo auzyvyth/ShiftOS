@@ -67,7 +67,8 @@ import { seedFromForm, formHasShoot, mergeShootImages } from "../utils/shotPlan"
 const ShootFlow = React.lazy(() => import("./shoot/ShootFlow"));
 import { buildCopyText, buildListingFacts } from "../utils/listingCopy";
 import { CAR_DATA } from "../data/carData";
-import { CONDITIONS, BODY_TYPES, FUEL_TYPES, CC_PRESETS, normTransmission, normFuel, normBodyType, normCondition } from "../utils/carFormOptions";
+import { CONDITIONS, BODY_TYPES, FUEL_TYPES, CC_PRESETS, DRIVETRAINS, normTransmission, normFuel, normBodyType, normCondition } from "../utils/carFormOptions";
+import { useHasDrive } from "../utils/driveColumn";
 import QuickCarFlow from "./carform/QuickCarFlow";
 import NewCarForm from "./newcar/NewCarForm";
 import CarKindChooser from "./newcar/CarKindChooser";
@@ -100,6 +101,7 @@ const initialListing = {
   bodyType: "",
   fuelType: "",
   transmission: "Auto",
+  drivetrain: "",
   condition: "used",
   engineCc: "",
   horsepower: "",
@@ -769,6 +771,8 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
 
   // In create mode, pre-fill state/city (and any other defaults) from the caller.
   // In edit mode, initialListing is unused — the pre-fill effect below populates from `listing`.
+  // Driven wheels is asked only once the database has the column.
+  const hasDrive = useHasDrive();
   const [form, setForm] = useState(() => listing ? initialListing : {
     ...initialListing,
     ...(defaultValues || {}),
@@ -1133,6 +1137,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
         bodyType: normBodyType(listing.body_type) || "",
         fuelType: normFuel(listing.fuel_type) || "",
         transmission: listing.transmission ? (normTransmission(listing.transmission) || "") : "Auto",
+        drivetrain: listing.drivetrain || "",
         condition: normCondition(listing.condition, listing.is_recon) || "used",
         engineCc: listing.engine_cc ? String(listing.engine_cc) : "",
         horsepower: listing.horsepower ? String(listing.horsepower) : "",
@@ -2189,6 +2194,8 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
         // Sent only when ticked, or when the car already carries the column, so a save never
         // names hide_price before migration 20261203a exists (staging shares the live database).
         ...(canHidePrice && (form.hidePrice || (listing && "hide_price" in listing)) ? { hide_price: !!form.hidePrice } : {}),
+        // DRIVE: the field only shows once migration 20270118a exists, so the same rule as above.
+        ...(form.drivetrain || (listing && "drivetrain" in listing) ? { drivetrain: form.drivetrain || null } : {}),
         // original_price is deliberately absent, not null. This payload is used
         // for updates too, and an absent key leaves the stored value alone —
         // sending null would wipe a genuine price drop recorded by
@@ -3518,6 +3525,8 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
       ], form.chassisStatus, (v) => pick({ chassisStatus: v }), "grid-cols-1") },
     { key: "recon_more", title: t("carForm.auctionDetailsOptional"), skip: !form.isRecon, enter: "pass",
       filled: !!(form.auctionHouse || form.localRegDate), render: () => <div className="space-y-4">{renderReconTyped()}</div> },
+    { key: "drive", title: t("carForm.drivetrain"), skip: !hasDrive, filled: !!form.drivetrain,
+      render: ({ pick }) => tiles(DRIVETRAINS, form.drivetrain, (v) => pick({ drivetrain: v }), "grid-cols-2") },
     { key: "adv", title: t("carForm.moreSpecsOptional"), skip: specsLocked, enter: "pass",
       filled: !!(form.horsepower || form.cylinders || form.fuelEconomyKpl || form.doors || form.seats),
       render: () => <div className="space-y-4">{renderAdvancedSpecs()}</div> },
@@ -3527,6 +3536,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
     { key: "interior", label: t("carForm.interiorGrade2"), value: form.interiorGrade },
     { key: "country", label: t("carForm.importedFrom2"), value: form.importCountry },
     { key: "chassis", label: t("carForm.chassis"), value: { clean: "Clean", repaired: "Repaired", written_off: "Written off" }[form.chassisStatus] || "" },
+    { key: "drive", label: t("carForm.drivetrain"), value: form.drivetrain },
     { key: "adv", label: t("carForm.moreSpecs"), value: [form.horsepower && `${form.horsepower} bhp`, form.seats && `${form.seats} seats`].filter(Boolean).join(" · ") },
   ]);
 
@@ -4205,6 +4215,15 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
               onChange={(v) => set("transmission", v)}
             />
           </Field>
+          {hasDrive && (
+            <Field label={t("carForm.drivetrain")}>
+              <PillSelect
+                options={DRIVETRAINS}
+                value={form.drivetrain}
+                onChange={(v) => set("drivetrain", v === form.drivetrain ? "" : v)}
+              />
+            </Field>
+          )}
           </>
           )}
         </div>
@@ -4405,6 +4424,7 @@ function UsedCarForm({ onCreate, listing, onUpdate, defaultValues, onBack, intak
                 <ReviewItem label={t("carForm.bodyType3")} value={form.bodyType} />
                 <ReviewItem label={t("carForm.fuel")} value={form.fuelType} />
                 <ReviewItem label={t("carForm.transmission")} value={form.transmission} />
+                {hasDrive && <ReviewItem label={t("carForm.drivetrain")} value={form.drivetrain || null} />}
                 <ReviewItem label={t("carForm.engine")} value={form.engineCc ? `${form.engineCc}cc` : null} />
                 <ReviewItem label={t("carForm.power")} value={form.horsepower ? `${form.horsepower} bhp` : null} />
                 <ReviewItem label={t("carForm.doorsSeats")} value={[form.doors, form.seats].filter(Boolean).join(" / ") || null} />

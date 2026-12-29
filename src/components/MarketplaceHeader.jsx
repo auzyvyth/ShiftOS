@@ -15,7 +15,9 @@ import {
   User,
   UserPlus,
   Bot,
+  SlidersHorizontal,
 } from 'lucide-react';
+import { advFrom, countAdv } from '../utils/advancedSearch';
 import { useSavedCars } from '../hooks/useSavedCars';
 import { supabase } from '../supabaseClient';
 import AnnouncementBar from './AnnouncementBar';
@@ -28,6 +30,7 @@ import { useHideOnScroll } from '../hooks/useHideOnScroll';
 // Loaded the first time it opens, then kept mounted (close animation and
 // back-gesture handling unchanged). Not in the first download of the page.
 const SavedCarsPanel = lazy(() => import('./SavedCarsPanel'));
+const AdvancedSearchPanel = lazy(() => import('./search/AdvancedSearchPanel'));
 
 export default function MarketplaceHeader({ hideAnnouncement = false, glass = false }) {
   const { t } = useTranslation();
@@ -45,6 +48,12 @@ export default function MarketplaceHeader({ hideAnnouncement = false, glass = fa
   if (savedOpen) savedUsed.current = true;
   const [searchOpen, setSearchOpen] = useState(false);
   const [q, setQ]                   = useState('');
+  // Advanced search, hung under the search row. It lives only as long as that row is open.
+  const [advOpen, setAdvOpen]       = useState(false);
+  const [advPicked, setAdvPicked]   = useState(null); // the panel's own count while it is open
+  const advUsed = useRef(false);
+  if (advOpen) advUsed.current = true;
+  useEffect(() => { if (!searchOpen) setAdvOpen(false); }, [searchOpen]);
   const { savedIds }                = useSavedCars();
   const { settings }                = useMarketplaceSettings();
   // Hot Deals is only a nav entry when there is something behind it. The hero
@@ -212,11 +221,12 @@ export default function MarketplaceHeader({ hideAnnouncement = false, glass = fa
   }, []);
 
   useEffect(() => {
-    if (!menuOpen && !searchOpen && !megaOpen) return;
+    // The advanced panel and its dropdowns live outside the header (portals): not "outside".
+    if (advOpen || (!menuOpen && !searchOpen && !megaOpen)) return;
     const h = e => { if (rootRef.current && !rootRef.current.contains(e.target)) { setMenuOpen(false); setSearchOpen(false); setMegaOpen(null); } };
     document.addEventListener('mousedown', h);
     return () => document.removeEventListener('mousedown', h);
-  }, [menuOpen, searchOpen, megaOpen]);
+  }, [menuOpen, searchOpen, megaOpen, advOpen]);
 
   useEffect(() => {
     if (!megaOpen) return;
@@ -452,6 +462,10 @@ export default function MarketplaceHeader({ hideAnnouncement = false, glass = fa
         /* An unstyled placeholder inherits the browser's dark-on-light default and
            is unreadable here. */
         .mh-search-field input::placeholder { color:#9aa1ab; }
+        .mh-search-adv { position:relative; flex-shrink:0; display:flex; align-items:center; justify-content:center; gap:10px; height:50px; padding:0 22px; background:#fff; color:#0f1115; border:1.5px solid rgba(15,23,42,.12); border-radius:13px; font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+        .mh-search-adv.is-set, .mh-search-adv[aria-expanded="true"] { border-color:#0f1115; }
+        .mh-search-adv b { display:grid; place-items:center; min-width:19px; height:19px; padding:0 5px; border-radius:10px; background:#dc2626; color:#fff; font-size:11px; font-weight:700; }
+        @media (max-width:767px) { .mh-search-adv { width:50px; padding:0; } .mh-search-adv span { display:none; } .mh-search-adv b { position:absolute; top:-6px; right:-6px; } .mh-search-form { gap:8px; } }
         .mh-search-go { flex-shrink:0; background:#dc2626; background-image:var(--xd-crimson); color:#fff; border:none; border-radius:12px; padding:0 24px; font-family:inherit; font-size:14px; font-weight:700; cursor:pointer; }
 
         /* mobile */
@@ -609,6 +623,15 @@ export default function MarketplaceHeader({ hideAnnouncement = false, glass = fa
               <Search size={18} style={{ color:'#9aa1ab', flexShrink:0 }} />
               <input ref={searchInputRef} value={q} onChange={e => setQ(e.target.value)} placeholder={t('shell.searchPlaceholder')} aria-label={t('shell.searchCars')} />
             </div>
+            {(() => {
+              const n = advPicked ?? countAdv(advFrom(new URLSearchParams(search)));
+              return (
+                <button type="button" className={`mh-search-adv${n ? ' is-set' : ''}`} aria-label={t('asx.title')} title={t('asx.title')}
+                  aria-haspopup="dialog" aria-expanded={advOpen} onClick={() => { setMenuOpen(false); setMegaOpen(null); setAdvOpen((o) => !o); }}>
+                  <SlidersHorizontal size={18} /><span>{t('asx.title')}</span>{n > 0 && <b>{n}</b>}
+                </button>
+              );
+            })()}
             <button type="submit" className="mh-search-go">{t('shell.search')}</button>
           </form>
         </div>
@@ -676,6 +699,13 @@ export default function MarketplaceHeader({ hideAnnouncement = false, glass = fa
           )}
         </div>
       </header>
+      {advUsed.current && (
+        <Suspense fallback={null}>
+          <AdvancedSearchPanel variant="drop" open={advOpen} onClose={() => setAdvOpen(false)} anchorRef={rootRef}
+            text={q} params={new URLSearchParams(search)} onCount={setAdvPicked}
+            onApply={() => { setSearchOpen(false); setMenuOpen(false); }} />
+        </Suspense>
+      )}
       {savedUsed.current && <Suspense fallback={null}><SavedCarsPanel open={savedOpen} onClose={() => setSavedOpen(false)} /></Suspense>}
     </>
   );

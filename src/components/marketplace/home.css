@@ -48,24 +48,27 @@ a.hh-tab { text-decoration: none; }
 .hh-tab svg { width: calc(34 * var(--u)); height: calc(34 * var(--u)); flex: none; }
 .hh-tab[aria-pressed="true"] { background: var(--hm-red); color: #fff; }
 .hh-tab:focus-visible { outline: 2px solid var(--hm-ink); outline-offset: 2px; }
-.hh-card { background: #fff; padding: calc(20 * var(--u)) calc(20 * var(--u)) 0;
+.hh-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px; background: #fff; padding: calc(20 * var(--u)) calc(20 * var(--u)) 0;
   border-radius: 0 calc(34 * var(--u)) calc(34 * var(--u)) calc(34 * var(--u));
   box-shadow: 0 1px 2px rgba(16,18,22,.06), 0 14px 34px rgba(16,18,22,.12); }
 .hh-card--new { padding-bottom: calc(20 * var(--u)); }
-.hh-field { display: flex; align-items: center; gap: calc(24 * var(--u)); height: calc(70 * var(--u)); padding: 0 calc(14 * var(--u)) 0 calc(28 * var(--u));
-  border: 1.5px solid var(--hm-line); border-radius: calc(30 * var(--u)); background: #fff; }
+.hh-field { display: flex; align-items: center; gap: calc(24 * var(--u)); height: 46px; padding: 0 calc(14 * var(--u)) 0 calc(28 * var(--u));
+  border: 1.5px solid var(--hm-line); border-radius: 14px; background: #fff; }
 .hh-field:focus-within { border-color: rgba(220,38,38,.55); }
 .hh-field > svg { width: calc(34 * var(--u)); height: calc(34 * var(--u)); flex: none; color: var(--hm-ink); }
 .hh-field-in { flex: 1; min-width: 0; }
 .hh-field-in input { font-size: max(16px, calc(24 * var(--u))) !important; }
-.hh-filter { flex: none; display: grid; place-items: center; width: calc(56 * var(--u)); height: calc(56 * var(--u)); border: 0; background: none; color: var(--hm-ink); cursor: pointer; border-radius: 10px; }
-.hh-filter svg { width: calc(34 * var(--u)); height: calc(34 * var(--u)); }
-.hh-cta { margin-top: calc(19 * var(--u)); width: 100%; height: calc(76 * var(--u)); border: 0; border-radius: calc(18 * var(--u));
-  display: flex; align-items: center; justify-content: center; gap: calc(18 * var(--u)); cursor: pointer;
-  font: 700 calc(31 * var(--u)) 'Outfit', sans-serif; color: #fff; background: linear-gradient(180deg, #ef3434, #c81414);
+.hh-card > .hh-field, .hh-card > .hh-links { grid-column: 1 / -1; }
+/* Advanced search beside the search button: field on top, the two buttons share the row under it. */
+.hh-adv, .hh-cta { margin-top: 8px; width: 100%; min-width: 0; height: 46px; border-radius: 12px; white-space: nowrap;
+  display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+.hh-adv { border: 1.5px solid var(--hm-line); background: #fff; color: var(--hm-ink); font: 700 14px 'Outfit', sans-serif; }
+.hh-adv:focus-visible { outline: 2px solid var(--hm-ink); outline-offset: 2px; }
+.hh-adv svg, .hh-cta svg { flex: none; width: 18px; height: 18px; }
+.hh-cta { border: 0;
+  font: 700 14.5px 'Outfit', sans-serif; color: #fff; background: linear-gradient(180deg, #ef3434, #c81414);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 2px 0 #9b0f0f, 0 8px 18px rgba(220,38,38,.28); }
 .hh-cta:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 0 0 #9b0f0f, 0 4px 10px rgba(220,38,38,.22); }
-.hh-cta svg { width: calc(36 * var(--u)); height: calc(36 * var(--u)); }
 /* Calculator + Find me under the search button (owner, 2026-12-20: "it's so small right now,
    I don't think people can see it"). Two real buttons side by side, at least 48px tall and
    15px text on a phone (they were ~8px text, scaled from the mockup). Find me is the red
@@ -169,14 +172,14 @@ a.hh-tab { text-decoration: none; }
   .hh-tabs { gap: 10px; padding: 12px 12px 0; border-radius: 22px 22px 0 0; }
   .hh-tab { height: 42px; padding: 0 18px; gap: 8px; font-size: 15px; }
   .hh-tab svg { width: 20px; height: 20px; }
-  .hh-card { display: grid; grid-template-columns: 1fr 200px; gap: 12px; align-items: center; padding: 16px; border-radius: 0 22px 22px 22px; }
+  .hh-card { gap: 12px; align-items: center; padding: 16px; border-radius: 0 22px 22px 22px; }
   .hh-field { height: 56px; gap: 12px; padding: 0 8px 0 14px; border-radius: 16px; }
-  .hh-field > svg, .hh-filter svg { width: 22px; height: 22px; }
-  .hh-filter { width: 40px; height: 40px; }
+  .hh-field > svg { width: 22px; height: 22px; }
   .hh-field-in input { font-size: 15px !important; }
-  .hh-cta { margin: 0; height: 56px; border-radius: 14px; font-size: 18px; gap: 10px; }
-  .hh-cta svg { width: 22px; height: 22px; }
-  .hh-links { grid-column: 1 / -1; gap: 12px; padding: 4px 0 2px; }
+  .hh-adv, .hh-cta { margin: 0; height: 56px; border-radius: 14px; font-size: 16px; gap: 10px; }
+  .hh-cta { font-size: 18px; }
+  .hh-adv svg, .hh-cta svg { width: 22px; height: 22px; }
+  .hh-links { gap: 12px; padding: 4px 0 2px; }
   .hh-links a { min-height: 52px; font-size: 16px; gap: 10px; }
   .hh-links svg { width: 22px; height: 22px; }
 
@@ -206,6 +209,13 @@ a.hh-tab { text-decoration: none; }
 }
 
 /* Four cars in one row needs about 170px each. */
+/* One row once there is room: field, advanced search, search. */
+@media (min-width: 900px) {
+  .hh-card { grid-template-columns: minmax(0, 1fr) auto 200px; }
+  .hh-card > .hh-field { grid-column: auto; }
+  .hh-adv { padding: 0 24px; }
+}
+
 @media (min-width: 760px) {
   .hm-cars { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

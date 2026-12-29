@@ -21,13 +21,12 @@ invent a new one.
   for the surface you're on (light vs dark) — see Color.
 - **Restrained elevation.** Two shadow levels only (resting + hover). No unique
   shadow per component.
-- **One search control in the hero, not a rack of them.** The hero holds the
-  input and nothing else; a budget/state/more-filters pill row under it was
-  three controls competing with the one field the hero exists to get someone
-  typing into. Every other filter is applied on `/showroom`, which has the full
-  filter UI. Advanced search stays reachable from the hero as a plain text link
-  — it is the only entry to `AdvancedSearchModal` on this page, so it must never
-  be deleted along with the chrome around it.
+- **One search field in the hero, with two buttons.** Owner, 2026-12-29: the
+  field, "Carian lanjutan" (outlined, ink) and "Cari Kereta" (red). No
+  budget/state pill row under it. "Carian lanjutan" opens
+  `AdvancedSearchPanel` (white, never dark), the same panel the header search
+  opens; it is the hero's only entry to it, so it must never be deleted along
+  with the chrome around it. Every field in it narrows `/showroom` on its own.
 - **Search-forward, not image-forward.** The hero's job is headline + obvious
   search — and the search input itself must be visible without scrolling.
   Imagery and effects are secondary; the live inventory tiles are the hero's
