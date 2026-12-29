@@ -115,6 +115,7 @@ const GuidesPage         = lazy(() => import("./pages/GuidesPage"));
 const WaitlistPage       = lazy(() => import("./pages/WaitlistPage"));
 const TermsPage          = lazy(() => import("./pages/TermsPage"));
 const PrivacyPage        = lazy(() => import("./pages/PrivacyPage"));
+const BuyerProfilePage   = lazy(() => import("./pages/BuyerProfilePage"));
 const DeleteAccountPage  = lazy(() => import("./pages/DeleteAccountPage"));
 const DealPage           = lazy(() => import("./pages/DealPage"));
 const StyleGuidePage     = lazy(() => import("./pages/StyleGuidePage"));
@@ -288,6 +289,7 @@ function App() {
               Public + token-gated (quote_open). */}
           <Route path="/q/:token" element={<QuotePage />} />
           <Route path="/account" element={<AccountPage />} />
+          <Route path="/u/:handle" element={<BuyerProfilePage />} />
           <Route path="/account/messages" element={<AccountMessagesPage />} />
           <Route path="/guides/:slug" element={<GuidesPage />} />
           <Route path="/guides" element={<GuidesPage />} />

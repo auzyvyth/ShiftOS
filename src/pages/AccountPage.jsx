@@ -15,6 +15,7 @@ import MarketplaceFooter from '../components/MarketplaceFooter';
 import SectionBoundary from '../components/SectionBoundary';
 import DetailsSheet from '../components/account/DetailsSheet';
 import ContinueLooking from '../components/account/ContinueLooking';
+import MyPosts from '../components/buyer/MyPosts';
 import './AccountPage.css';
 import { useSavedCars, useSavedCarsDetails } from '../hooks/useSavedCars';
 import { useBuyerGuard } from '../hooks/useBuyerGuard';
@@ -299,6 +300,12 @@ export default function AccountPage() {
             </div>
           </section>
         )}
+
+            {session && (
+              <SectionBoundary name="account-posts" silent>
+                <MyPosts userId={session.user.id} fullName={name} avatar={avatarUrl} />
+              </SectionBoundary>
+            )}
 
             <section id="saved" className="ac-section">
               <div className="ac-sec-head">
