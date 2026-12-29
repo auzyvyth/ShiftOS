@@ -387,3 +387,4 @@ the chat notes and not checked against code.
 - Console People Premium filter started (released 17 Dec in #692).
 - Compare page redesigned (owner: no tint colours): white page, hairlines, row labels once on phones, car columns lined up with their values, winners in green with a tick, no mark on ties, "differences only" is a switch. Checked with mocked data at 360/375/1280. Staging only.
 - Five dealer banner mock-ups for the owner: temporary static pages under /mockups/hero on staging, removed after screenshots.
+- Stock upload (Import a CSV) fixed: prices with commas or RM read right, the asking price no longer copies the buy price, buy date and Excel files are taken, and an unreadable figure stops the import and names the row (test:stockcsv). Excel files not yet tried with a real file. Staging only.

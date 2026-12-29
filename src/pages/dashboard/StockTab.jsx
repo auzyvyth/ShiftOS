@@ -20,6 +20,7 @@ import { StatusPills, InvTile, AddCarButton, NeedsAttentionMenu, INV_CARD, INV_I
 import { Car, Trash2, X, TrendingUp, Clock, ChevronRight, CheckCircle2, Phone, Search, Save, Lock, Facebook, AlertTriangle, Banknote, Wrench, Upload } from "lucide-react";
 import { loadBrokerCommission, brokerAmount } from "../../lib/brokerCommission";
 import { carPnl, daysHeld, AGEING_DAYS } from "../../utils/carPnl";
+import { parseStockCsv, parseStockTable, excelCell } from "../../utils/stockCsv";
 import { loadCarCosts } from "../../lib/carCosts";
 import CarCostsModal from "../../components/inventory/CarCostsModal";
 import BillsToPay from "../../components/inventory/BillsToPay";
@@ -636,53 +637,27 @@ const StockTab = React.memo(function StockTab({ userId, listings, profile, sales
     setPnlLoading(false);
   };
 
-  const handleCsvFile = (e) => {
+  // CSV or Excel (first sheet). The reading rules live in utils/stockCsv.js (test:stockcsv):
+  // one unreadable figure or missing buy price and nothing imports.
+  const handleCsvFile = async (e) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      try {
-        const text = ev.target.result;
-        const lines = text.split(/\r?\n/).filter(l => l.trim());
-        if (lines.length < 2) { setCsvError('File must have a header row and at least one data row.'); setCsvRows([]); return; }
-        const headers = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/[^a-z_]/g, '_'));
-        const col = (alts) => headers.findIndex(h => alts.some(a => h.includes(a)));
-        const iB  = col(['brand','make']);
-        const iM  = col(['model']);
-        const iY  = col(['year']);
-        const iP  = col(['plate','reg']);
-        const iCost = col(['purchase','cost','buying']);
-        const iRecon = col(['recon']);
-        const iAsk  = col(['asking','sell','price']);
-        const rows = lines.slice(1).map((line, i) => {
-          const cells = line.split(',').map(c => c.trim().replace(/^"|"$/g, ''));
-          return {
-            _row: i + 2,
-            brand:          iB  >= 0 ? cells[iB]  || '' : '',
-            model:          iM  >= 0 ? cells[iM]  || '' : '',
-            year:           iY  >= 0 ? cells[iY]  || '' : '',
-            plate_number:   iP  >= 0 ? cells[iP]  || '' : '',
-            purchase_price: iCost  >= 0 ? Number(cells[iCost])  || 0 : 0,
-            recon_cost:     iRecon >= 0 ? Number(cells[iRecon]) || 0 : 0,
-            asking_price:   iAsk   >= 0 ? Number(cells[iAsk])  || 0 : 0,
-          };
-        }).filter(r => r.brand || r.model);
-        if (rows.length === 0) { setCsvError('No valid rows found. Ensure columns: brand/make, model, year.'); setCsvRows([]); return; }
-        // Every car needs its buy price (a "purchase" / "cost" column). Rows without one are named,
-        // and nothing imports until the file is fixed: a half-imported list is worse than none.
-        const noCost = rows.filter(r => !(r.purchase_price > 0)).map(r => r._row);
-        if (noCost.length) {
-          setCsvError(iCost < 0
-            ? 'Add a buy price column (named "purchase" or "cost") and upload again.'
-            : `No buy price on row${noCost.length === 1 ? '' : 's'} ${noCost.slice(0, 12).join(', ')}${noCost.length > 12 ? '…' : ''}. Fill ${noCost.length === 1 ? 'it' : 'them'} in and upload again.`);
-          setCsvRows([]); return;
-        }
-        setCsvError('');
-        setCsvRows(rows);
-      } catch { setCsvError('Failed to parse CSV. Please check the file format.'); setCsvRows([]); }
-    };
-    reader.readAsText(file);
     e.target.value = '';
+    if (!file) return;
+    setCsvRows([]); setCsvError('');
+    if (file.size > 10 * 1024 * 1024) { setCsvError('That file is over 10 MB. Save just the stock list and upload again.'); return; }
+    try {
+      let result;
+      if (/\.xlsx?$/i.test(file.name)) {
+        const XLSX = await import('xlsx');
+        const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+        const table = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '', blankrows: true, range: 0 });
+        result = parseStockTable(table.map(row => row.map(excelCell)));
+      } else {
+        result = parseStockCsv(await file.text());
+      }
+      setCsvError(result.error);
+      setCsvRows(result.rows);
+    } catch { setCsvError('Could not read that file. Save it as .csv or .xlsx and upload again.'); }
   };
 
   const handleCsvImport = async () => {
@@ -695,6 +670,7 @@ const StockTab = React.memo(function StockTab({ userId, listings, profile, sales
       purchase_price: r.purchase_price || 0,
       recon_cost: r.recon_cost || 0,
       asking_price: r.asking_price || 0,
+      purchase_date: r.purchase_date || null,
       encumbrance_status: 'unknown',
     }));
     const { error } = await supabase.from('stock_units').insert(payload);
@@ -840,7 +816,7 @@ const StockTab = React.memo(function StockTab({ userId, listings, profile, sales
       )}
 
       <div style={{ ...INV_CARD, overflow: 'hidden' }}>
-        <input ref={csvInputRef} type="file" accept=".csv" style={{ display: 'none' }} onChange={handleCsvFile} />
+        <input ref={csvInputRef} type="file" accept=".csv,.xlsx,.xls" style={{ display: 'none' }} onChange={handleCsvFile} />
         {/* One card: search + sort + Needs attention + Add car, then the status
             pills, then the cars. Import CSV / AI import live in the Add car sheet. */}
         <div style={{ padding: '16px 16px 0', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -1446,8 +1422,8 @@ const StockTab = React.memo(function StockTab({ userId, listings, profile, sales
           <div className="modal-top rounded-t-2xl sm:rounded-2xl w-full max-w-2xl flex flex-col" style={{ maxHeight: '88vh', background: '#fff' }}>
             <div className="flex items-center justify-between p-5 border-b border-gray-100">
               <div>
-                <h3 className="font-semibold text-gray-900" style={{ fontSize: 15 }}>Import Stock from CSV</h3>
-                <p style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>Columns: brand/make, model, year, plate/reg, purchase_price, recon_cost, asking_price</p>
+                <h3 className="font-semibold text-gray-900" style={{ fontSize: 15 }}>Import Stock from Excel or CSV</h3>
+                <p style={{ fontSize: 12, color: '#6b7280', marginTop: 2 }}>Brand, model and buy price. Year, plate, recon, asking price and buy date if you have them.</p>
               </div>
               <button onClick={() => { setShowCsvImport(false); setCsvRows([]); setCsvError(''); }} className="text-gray-400 hover:text-gray-700 p-1"><X className="w-5 h-5" /></button>
             </div>
@@ -1455,11 +1431,11 @@ const StockTab = React.memo(function StockTab({ userId, listings, profile, sales
               {csvRows.length === 0 ? (
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '24px 0' }}>
                   <button onClick={() => csvInputRef.current?.click()} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 24px', background: premiumLight.raised, border: '2px dashed #d1d5db', borderRadius: premiumLight.radius.row, color: premiumLight.text, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
-                    <Upload style={{ width: 16, height: 16 }} />Choose CSV File
+                    <Upload style={{ width: 16, height: 16 }} />Choose File
                   </button>
                   {csvError && <p style={{ fontSize: 12, color: '#dc2626', textAlign: 'center' }}>{csvError}</p>}
                   <p style={{ fontSize: 11, color: '#9ca3af', textAlign: 'center', maxWidth: 360 }}>
-                    First row must be a header. Recognised columns: brand, make, model, year, plate, reg, purchase_price, cost, recon_cost, asking_price, selling_price.
+                    One row naming the columns, then one car per row. Excel files use the first sheet. Write dates as day/month/year.
                   </p>
                 </div>
               ) : (
@@ -1472,7 +1448,7 @@ const StockTab = React.memo(function StockTab({ userId, listings, profile, sales
                     <table style={{ width: '100%', fontSize: 12, borderCollapse: 'collapse' }}>
                       <thead>
                         <tr style={{ background: '#f9fafb', borderBottom: '1px solid rgba(17,24,39,0.06)' }}>
-                          {['Brand','Model','Year','Plate','Buy Price','Recon','Asking'].map(h => (
+                          {['Brand','Model','Year','Plate','Buy Price','Recon','Asking','Bought'].map(h => (
                             <th key={h} style={{ padding: '8px 12px', textAlign: 'left', color: '#6b7280', fontWeight: 600, whiteSpace: 'nowrap' }}>{h}</th>
                           ))}
                         </tr>
@@ -1484,6 +1460,7 @@ const StockTab = React.memo(function StockTab({ userId, listings, profile, sales
                               r.purchase_price ? `RM ${r.purchase_price.toLocaleString()}` : '—',
                               r.recon_cost ? `RM ${r.recon_cost.toLocaleString()}` : '—',
                               r.asking_price ? `RM ${r.asking_price.toLocaleString()}` : '—',
+                              r.purchase_date ? r.purchase_date.split('-').reverse().join('/') : '—',
                             ].map((v, j) => (
                               <td key={j} style={{ padding: '7px 12px', color: v && v !== '—' ? '#111827' : '#9ca3af' }}>{v || '—'}</td>
                             ))}
@@ -1498,7 +1475,7 @@ const StockTab = React.memo(function StockTab({ userId, listings, profile, sales
             </div>
             {csvRows.length > 0 && (
               <div className="p-5 border-t border-gray-100 flex gap-3">
-                <button onClick={() => { setShowCsvImport(false); setCsvRows([]); }} style={{ flex: 1, padding: '9px', borderRadius: 8, background: '#f3f4f6', border: '1px solid #e5e7eb', color: '#6b7280', fontSize: 13, cursor: 'pointer' }}>Cancel</button>
+                <button onClick={() => { setShowCsvImport(false); setCsvRows([]); setCsvError(''); }} style={{ flex: 1, padding: '9px', borderRadius: 8, background: '#f3f4f6', border: '1px solid #e5e7eb', color: '#6b7280', fontSize: 13, cursor: 'pointer' }}>Cancel</button>
                 <button onClick={handleCsvImport} disabled={csvSaving} style={{ flex: 2, padding: '9px', borderRadius: 8, background: '#dc2626', border: 'none', color: '#fff', fontSize: 13, fontWeight: 600, cursor: 'pointer', opacity: csvSaving ? 0.6 : 1 }}>
                   {csvSaving ? 'Importing…' : `Import ${csvRows.length} Units`}
                 </button>
