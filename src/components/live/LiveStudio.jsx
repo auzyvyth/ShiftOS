@@ -823,7 +823,8 @@ const CSS = `.ls { position: absolute; inset: 0; background: #05070c; color: #ff
 .ls-light .ls-sheet { background: #fff; border-top-color: rgba(15,17,21,.14); box-shadow: 0 -10px 30px rgba(15,17,21,.18); }
 .ls-light .ls-shx, .ls-light .ls-ovx { background: #e3e6ec !important; }
 .ls-light .ls-shx svg, .ls-light .ls-ovx svg, .ls-light .ls-poph svg { stroke: #0f1115; }
-.ls-light .acts svg, .ls-light .ls-ncd button.on { background: var(--lp-a) !important; color: #fff; }
+.ls-light .acts svg, .ls-light .ls-look svg { filter: invert(1) brightness(.2); }
+.ls-light .ls-ncd button.on { background: var(--lp-a) !important; color: #fff; }
 .ls-light .ls-tile.hot .y { color: #fff; }
 .ls-light .ls-head > b { color: #0f1115; }
 .ls-light .ls-hrv, .ls-light .ls-big, .ls-light .ls-bbig, .ls-light .ls-big *, .ls-light .ls-bbig * { text-shadow: none !important; }
