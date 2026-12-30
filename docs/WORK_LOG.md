@@ -10,6 +10,9 @@ the chat notes and not checked against code.
 
 ## 30 Dec 2026
 
+- Release prep: sellers can pick Wagon (goes live only after its migration); privacy policy now covers public buyer
+  photo posts (BM and English); the marketplace "New" tab goes to a brand page when there are no offers; dealer
+  subdomains send the /en and /u pages to drevo.my (the route test was failing). (staging)
 - New car model pages: every model now has the full page the S70 had (price table with monthly estimates, variant
   comparison, size, questions, sources), in Malay and English, from one config. BYD pages say recommended retail
   price instead of on the road. No database change. (staging)

@@ -7349,7 +7349,8 @@
       "MPV": "MPV",
       "Hatchback": "Hatchback",
       "Coupe": "Coupe",
-      "Pickup": "Pikap"
+      "Pickup": "Pikap",
+      "Wagon": "Wagon"
     },
     "payCashSub": "Bayar penuh",
     "payLoanSub": "Bayaran bulanan",

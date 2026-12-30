@@ -27,7 +27,8 @@ import { useViewProgress } from '../hooks/useViewProgress';
 import { clearCarProgress } from '../utils/viewProgress';
 import BrandFeature from '../components/marketplace/BrandFeature';
 import SectionBoundary from '../components/SectionBoundary';
-import HeroDealsTab from '../components/marketplace/HeroDealsTab';
+import HeroDealsTab, { useHasDeals } from '../components/marketplace/HeroDealsTab';
+import { hubPath } from '../utils/brandHub';
 import HeroSlides from '../components/marketplace/HeroSlides';
 import { brandFeatureCards } from '../utils/brandFeature';
 import { liveNewCarBrands } from '../utils/newCars';
@@ -210,6 +211,7 @@ export default function MarketplacePage() {
   // Brands + models that have a live advisor card: the hero's New link and the
   // browse-by-brand list. Empty until loaded.
   const [newBrands, setNewBrands] = useState([]);
+  const hasDeals = useHasDeals();
   // "Explore your favourite brand" cards (BRAND-FEATURE), counted from the SAME read.
   const [featureCards, setFeatureCards] = useState([]);
 
@@ -877,7 +879,7 @@ export default function MarketplacePage() {
               <Car aria-hidden="true" /> {t('mkt.usedRecon')}
             </button>
             {newBrands.length > 0 && (
-              <Link to="/deals" className="hh-tab">
+              <Link to={hasDeals === false ? hubPath(newBrands[0].brand) : '/deals'} className="hh-tab">
                 <CarFront aria-hidden="true" /> {t('mkt.new')}
               </Link>
             )}

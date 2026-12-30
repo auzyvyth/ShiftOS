@@ -7349,7 +7349,8 @@
       "MPV": "MPV",
       "Hatchback": "Hatchback",
       "Coupe": "Coupe",
-      "Pickup": "Pickup"
+      "Pickup": "Pickup",
+      "Wagon": "Wagon"
     },
     "payCashSub": "Pay in full",
     "payLoanSub": "Monthly payments",

@@ -19,7 +19,7 @@ import Select from './popups/Select';
 // about half the tariff figure, plus a saloon / SUV switch that belongs to ROAD
 // TAX, not insurance (owner, 2026-10-18).
 
-const BODY_TYPES = ['Sedan', 'Hatchback', 'Coupe', 'SUV', 'MPV', 'Pickup'];
+const BODY_TYPES = ['Sedan', 'Hatchback', 'Coupe', 'SUV', 'MPV', 'Pickup', 'Wagon'];
 const CC_QUICK   = [1000, 1300, 1500, 1600, 1800, 2000, 2500, 3000];
 
 // ─── Shared styled primitives ─────────────────────────────────────────────────

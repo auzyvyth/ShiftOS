@@ -2,7 +2,7 @@
 // the quick one-question-per-screen flow (QuickCarFlow) so the two can never
 // offer different choices for the same field.
 export const CONDITIONS = ["used", "recon", "new"];
-export const BODY_TYPES = ["Sedan", "SUV", "MPV", "Hatchback", "Coupe", "Pickup"];
+export const BODY_TYPES = ["Sedan", "SUV", "MPV", "Hatchback", "Wagon", "Coupe", "Pickup"];
 // "Plug-in hybrid" added 2026-12-14: 12 new-car cards already carried it and the form could not show it.
 export const FUEL_TYPES = ["Petrol", "Diesel", "Hybrid", "Plug-in hybrid", "Electric"];
 export const TRANSMISSIONS = ["Auto", "Manual"];
@@ -99,10 +99,11 @@ export function normBodyType(v) {
   if (!s) return null;
   const hit = BODY_TYPES.find((b) => b.toLowerCase() === s);
   if (hit) return hit;
+  if (/wagon|estate/.test(s)) return "Wagon";
   if (/convertible|cabrio|roadster|sports/.test(s)) return "Coupe";
   if (/pick-?up|truck/.test(s)) return "Pickup";
   if (/minivan|van|people/.test(s)) return "MPV";
   if (/hatch/.test(s)) return "Hatchback";
   if (/suv|crossover/.test(s)) return "SUV";
-  return null; // "Wagon" and anything else: the seller picks
+  return null; // anything else: the seller picks
 }
