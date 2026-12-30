@@ -10,6 +10,12 @@ the chat notes and not checked against code.
 
 ## 30 Dec 2026
 
+- Free gifts on Live, both looks (owner approved the mockups, then asked to see it built): the seller ticks up
+  to 8 gifts per car (Drevo Live controller, or Adjust > Offers, the old Rebates tab) and viewers see them
+  under the car with a line below; the typed all-cars offer moved from Adjust > Look to the same places.
+  Drive only, saved on the device, no database change. New file `src/components/live/liveGifts.jsx`. On its
+  own branch `claude/live-free-gifts`: not merged, not released. Gifts from a new car's page offer are not
+  pre-ticked. Not built with the app's own tooling yet.
 - Apex posting and numbers, four small fixes (owner: "Build the fixes"; PR into staging, open, to be merged
   after tonight's release): (1) a post a network refuses is no longer recorded as done, and the seller gets an
   alert, also from Zernio's `post.failed` / `post.partial` webhooks; a queued car that gives up alerts too.

@@ -5,6 +5,8 @@ import { cdnImg, imgFallback, isSeeThroughPhoto } from '../../utils/img';
 import { specRows as newCarSpecRows } from '../newcar/NewCarListingInfo';
 import { seeThroughBox } from '../../utils/seeThrough';
 import { carSizeK } from '../../utils/carSize';
+import { GiftRow, GiftPicker, GIFT_CSS, liveGiftLabel } from './liveGifts';
+import { GIFTS } from '../offers/offerIcons';
 
 // "Drevo Live" studio (LIVE-STUDIO, owner 2026-11-29): the owner's mockup
 // (docs/mockups/live-presenter-redesign) built for real, as an OPTIONAL stage style.
@@ -81,16 +83,23 @@ function EditNum({ value, placeholder, onChange, onBlur, onFocus, label, unit = 
     </label>
   );
 }
-const phoneCarArea = (pw, optH) => ({ x: 15, y: 205, w: pw - 30, h: Math.max(130, 466 - (optH ? optH + 6 : 0) - 205 + (optH ? 0 : 0)) });
+// LIVE-GIFTS: the free-gift row sits just above the variants + colours block; the car gives it the room.
+const GIFT_H = 66;
+const phoneGiftBottom = (optH) => 350 + (optH ? optH + 6 : 4); // from the foot of the 844 stage
+const deskGiftTop = (optH) => (optH ? 402 - optH - 8 - GIFT_H : 338);
+const phoneCarArea = (pw, optH, gifts) => ({ x: 15, y: 205, w: pw - 30, h: gifts
+  ? Math.max(100, 844 - phoneGiftBottom(optH) - GIFT_H - 205 - 2)
+  : Math.max(130, 466 - (optH ? optH + 6 : 0) - 205) });
 // titleW = the model name's drawn width: a long name (E.MAS 7 PHEV) pushes the car right so it never
 // sits on the name (owner, 2026-12-08), never past x 285. The name only MOVES the car, never sizes it:
 // every car is sized on DESK_CAR_W (CAR-SIZE 2, owner 2026-12-08: an "S70" drawn on 500px next to an
 // "S70 RS" on 396px looked 70% bigger, just for its shorter name).
 const DESK_CAR_X_MAX = 285;
 const DESK_CAR_W = 736 - DESK_CAR_X_MAX;
-const deskCarArea = (optH, titleW = 0) => {
+const deskCarArea = (optH, titleW = 0, gifts = false) => {
   const x = Math.round(Math.min(DESK_CAR_X_MAX, Math.max(236, 37 + titleW + 18)));
-  return { x, y: 30, w: 736 - x, h: Math.max(190, 292 - Math.max(0, (optH || 0) - 60)) };
+  const h = Math.max(190, 292 - Math.max(0, (optH || 0) - 60));
+  return { x, y: 30, w: 736 - x, h: gifts ? Math.max(170, Math.min(h, deskGiftTop(optH) - 32)) : h };
 };
 // Desktop model name (owner, 2026-12-08: "E.MAS 7 PHEV overlaps the car by half"): it has to fit left of
 // the car, so a long name breaks onto two lines (twoLines) when that keeps it bigger than one line would.
@@ -299,7 +308,12 @@ export default function LiveStudio(p) {
     <img key={img} className={`ls-hero${cut ? '' : ' ls-photo'}`} src={heroSrc} alt={carLabel(c)} decoding="async" onError={imgFallback(img)} />
   ) : null;
   const tagW = variantLine ? String(variantLine).length * 14 * (0.62 + 0.42) : 0;
-  const carArea = desk ? deskCarArea(optH, Math.max(dTitle?.w || 0, tagW)) : phoneCarArea(pw, optH);
+  const hasGifts = !!p.gifts?.length;
+  const carArea = desk ? deskCarArea(optH, Math.max(dTitle?.w || 0, tagW), hasGifts) : phoneCarArea(pw, optH, hasGifts);
+  const giftRow = hasGifts && (
+    <GiftRow look="studio" keys={p.gifts} lang={p.lang} t={p.t}
+      style={desk ? { top: deskGiftTop(optH), left: optH ? 262 : 330, right: 10 } : { bottom: phoneGiftBottom(optH), left: 8, width: pw - 16 }} />
+  );
   const hero = img && cut ? <HeroCar key={img} src={img} desk={desk} alt={carLabel(c)} fallback={heroImg} area={carArea} /> : heroImg;
   // Desktop: the floor shadow follows the car when a long name moved it right (was 250..720).
   const floorStyle = desk && carArea.x > 236 ? { left: carArea.x + 14, width: carArea.w - 30 } : undefined;
@@ -322,11 +336,12 @@ export default function LiveStudio(p) {
     } else if (ovKind === 'promo') {
       const gifts = [
         p.rebate > 0 ? [`RM ${fmt(p.rebate)}`, s.rebateGift] : null,
+        p.gifts?.length ? [GIFTS.filter((g) => p.gifts.includes(g.key)).map((g) => liveGiftLabel(g, p.lang)).join(', '), s.offerGift] : null,
         p.offer ? [p.offer, s.offerGift] : null,
       ].filter(Boolean);
       body = (<>
         <small>{s.promoH}</small><h2>{s.promoTitle}</h2>
-        {gifts.length ? <div className="gift">{gifts.map(([a, b]) => <div className="g" key={b}><b>{a}</b><span>{b}</span></div>)}</div>
+        {gifts.length ? <div className="gift">{gifts.map(([a, b]) => <div className="g" key={a}><b>{a}</b><span>{b}</span></div>)}</div>
           : <p className="note">{s.promoEmpty}</p>}
       </>);
     } else if (ovKind === 'compare') {
@@ -577,6 +592,9 @@ export default function LiveStudio(p) {
           )}
         </div>
       )}
+      {p.onGift && (
+        <GiftPicker look="studio" icon={I.gift} keys={p.gifts} onToggle={p.onGift} lang={p.lang} t={p.t} other={p.offerText} onOther={p.onOffer} />
+      )}
       <div className="ls-qh">{I.bolt}<span>{s.onScreen}</span></div>
       <div className="ls-qs">
         {[['compare', I.calc], ['specs', I.list], ['promo', I.box], ['docs', I.photo]].map(([k, ic]) => (
@@ -665,13 +683,14 @@ export default function LiveStudio(p) {
     <div className="ls-big">{big2}</div>
     {(varChips || colourDots) && <div className="ls-opts" ref={optRef}>{colourDots}{varChips}</div>}
     <div className="ls-tiles">{tiles}</div>
+    {giftRow}
   </>);
 
   // ---------- desktop: the 1080x718 board ----------
   if (desk) {
     return (
-      <div className={`ls ls-desk keep-alpha${light ? ' ls-light' : ''}`} ref={wrapRef}>
-        <style>{CSS}</style>
+      <div className={`ls ls-desk keep-alpha${light ? ' ls-light' : ''}${hasGifts ? ' ls-gifts' : ''}`} ref={wrapRef}>
+        <style>{CSS}{GIFT_CSS}</style>
         <div className="ls-board" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
           <div className="ls-card">
             {!isB && (<>
@@ -729,8 +748,8 @@ export default function LiveStudio(p) {
 
   // ---------- phone: ONE stage, controls slide up under it ----------
   return (
-    <div className={`ls ls-phone ls-mctl keep-alpha${light ? ' ls-light' : ''}`}>
-      <style>{CSS}</style>
+    <div className={`ls ls-phone ls-mctl keep-alpha${light ? ' ls-light' : ''}${hasGifts ? ' ls-gifts' : ''}`}>
+      <style>{CSS}{GIFT_CSS}</style>
       <div className="ls-ptop"><i className="mk" />{seg('ls-seg')}{acts}</div>
       <div className="ls-parea" ref={wrapRef}>
         <div className="ls-pstage" style={{ width: pw, '--pw': `${pw}px`, transform: `translate(-50%, -50%) scale(${scale})` }}>
@@ -1008,6 +1027,7 @@ const CSS = `
 .ls-desk .ls-floor { left: 250px; top: 298px; width: 470px; height: 40px; }
 .ls-desk .ls-hero { left: 168px; top: -20px; width: 600px; height: 450px; }
 .ls-desk .ls-hero.ls-photo { left: 250px; top: 46px; width: 470px; height: 280px; }
+.ls-desk.ls-gifts .ls-hero.ls-photo { height: 190px; }
 .ls-desk .ls-contact { left: 116px; top: 16px; height: 28px; }
 .ls-desk .ls-brand { left: 37px; top: 70px; }
 .ls-desk .ls-hrv { left: 37px; top: 100px; }
@@ -1156,6 +1176,8 @@ const CSS = `
 .ls-pstage .ls-floor { left: calc((var(--pw) - 300px) / 2); top: 440px; width: 300px; height: 36px; }
 .ls-pstage .ls-hero { left: calc((var(--pw) - 446px) / 2); top: 178px; width: 446px; height: 335px; }
 .ls-pstage .ls-hero.ls-photo { left: 20px; top: 220px; width: calc(var(--pw) - 40px); height: 250px; }
+.ls-gifts .ls-pstage .ls-hero { height: 240px; }
+.ls-gifts .ls-pstage .ls-hero.ls-photo { height: 180px; }
 .ls-pstage .ls-contact { left: 16px; top: 52px; }
 .ls-pstage .ls-brand { left: 22px; top: 62px; font-size: 13px; }
 .ls-pstage .ls-hrv { left: 20px; top: 88px; }
