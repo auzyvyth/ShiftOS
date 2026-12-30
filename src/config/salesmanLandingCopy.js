@@ -274,8 +274,6 @@ const EN = {
       line: "Put it in your TikTok bio or WhatsApp status. Buyers tap a car and reach you.",
       chips: ["Your own page", "On the marketplace", "WhatsApp, chat, booking"],
     },
-    // The Apex sections on /for-salesmen (salesmanLanding/ApexSections.jsx); also read by the
-    // crawler page in api/og.js. The DM, button and reply words are the ones _shared/commentDm.js sends.
     // The Apex sections on /for-salesmen (salesmanLanding/apex/ApexSections.jsx); also read by the
     // crawler page in api/og.js. Few words on purpose (owner, 2026-12-28). The DM, button and reply
     // words are the ones _shared/commentDm.js sends.
@@ -284,7 +282,20 @@ const EN = {
       title: "Add a car. The post goes up by itself.",
       per: "a month",
       sample: "Sample data",
-      post: { title: "Add it once. It is on Facebook and Instagram." },
+      // `nets` = what Apex does per network, the columns under the fan-out drawing (ApexSections
+      // NetList) and lines on the crawler page (api/og.js). Keys = the networks a seller can connect
+      // (PLATFORMS in supabase/functions/zernio-seller/publish.ts). Add a line only once it works
+      // for a paying seller (CPA 1999 s.10). `info` sits behind the "i" circle.
+      post: {
+        title: "Add it once. It is on Facebook and Instagram.",
+        more: "More about these accounts",
+        nets: {
+          facebook: ["Auto post", "Story", "Comment to DM", "Messages to leads", "Views and likes", "Removed when sold"],
+          instagram: ["Auto post", "Story", "Comment to DM", "Messages to leads", "Views and likes"],
+          tiktok: ["Post in 1 tap", "Views and likes"],
+        },
+        info: "Facebook needs a Page, not a personal profile. Instagram needs a business or creator account. Auto post covers new cars and price drops, and removes Facebook posts when a car is sold. Comment words: harga, loan, minat, info. Messages to leads is switched on in Settings. TikTok needs approval on every post.",
+      },
       chat: {
         title: "Comment “harga”, the link lands in their DM.",
         comment: "harga?",
@@ -623,7 +634,16 @@ const MS = {
       title: "Tambah kereta. Siaran naik sendiri.",
       per: "sebulan",
       sample: "Contoh data",
-      post: { title: "Tambah sekali, naik ke Facebook dan Instagram." },
+      post: {
+        title: "Tambah sekali, naik ke Facebook dan Instagram.",
+        more: "Maklumat akaun",
+        nets: {
+          facebook: ["Siar automatik", "Story", "Komen ke DM", "Mesej jadi lead", "View dan like", "Dipadam bila terjual"],
+          instagram: ["Siar automatik", "Story", "Komen ke DM", "Mesej jadi lead", "View dan like"],
+          tiktok: ["Siar sekali tekan", "View dan like"],
+        },
+        info: "Facebook memerlukan Facebook Page, bukan profil peribadi. Instagram memerlukan akaun perniagaan atau kreator. Siaran automatik meliputi kereta baharu ditambah dan penurunan harga, serta memadam siaran Facebook apabila kereta terjual. Kata kunci komen: harga, loan, minat, info. Mesej jadi lead diaktifkan di Tetapan. TikTok memerlukan kelulusan bagi setiap siaran.",
+      },
       chat: {
         title: "Komen “harga”, pautan terus ke DM.",
         comment: "harga?",

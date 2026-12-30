@@ -12,7 +12,11 @@ the chat notes and not checked against code.
 
 - Showroom: site header removed on /showroom only; logo, saved cars, account and language now sit in the page (staging).
 - /showroom redesigned to the owner's mockup: red body-type side menu, search, five filter chips and larger
-  cards. Filter sidebar replaced by the "More" drawer. Dealer /cars unchanged. No database change. (branch only)
+  cards. Filter sidebar replaced by the "More" drawer. Dealer /cars unchanged. No database change. (staging)
+- `/for-salesmen`, Apex section (owner: list the platforms that make sense for selling cars): under the drawing
+  of the car going out, each of Facebook, Instagram and TikTok now lists what Apex does there, with an "i"
+  circle for the account rules. Only what is built for a paying seller is listed; the other Zernio networks are
+  not. Malay and English; the crawler page carries the same lines. No database or edge-function change. (staging)
 - Release prep: sellers can pick Wagon (goes live only after its migration); privacy policy now covers public buyer
   photo posts (BM and English); the marketplace "New" tab goes to a brand page when there are no offers; dealer
   subdomains send the /en and /u pages to drevo.my (the route test was failing). (staging)
