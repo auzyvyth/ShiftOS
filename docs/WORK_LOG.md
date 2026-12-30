@@ -8,6 +8,16 @@ Newest day first. Times are Malaysia time (MYT). "staging" means merged to the s
 released to drevo.my through a PR into `main`. A line marked *(not in git)* was work outside the repo, taken from
 the chat notes and not checked against code.
 
+## 31 Dec 2026
+
+- Release to drevo.my (#825), after a check that nobody was live except an owner test account: what was on staging
+  at 30 Dec 11:26 (new car model pages, marketplace home and search, compare page, buyer posts, Wagon, drive filter,
+  ad cost tab). Migrations applied first: 20261229a wagon, 20270114a ads, 20270115a saved-sold, 20270118a drive.
+  `notify-saved-sold` deployed and its hourly job switched on. `zernio-seller` left as deployed from #823. (live)
+- NOT in that release, still staging only: the /showroom redesign and header change, the Apex platform list (#822),
+  the site parts of the posting fixes (#823) and the cleaner Drevo Live screen with free gifts (#826). The release
+  was built from an out-of-date local copy of staging.
+
 ## 30 Dec 2026
 
 - Cleaner Drevo Live (owner approved the mockup: "Build it"): the viewer screen keeps the car, rebate,
