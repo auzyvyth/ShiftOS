@@ -8677,9 +8677,9 @@
   },
   "sellerSocial": {
     "stats": {
-      "title": "Post views and likes",
+      "title": "Post results",
       "period": "Last 30 days",
-      "info": "Numbers from Facebook, Instagram and TikTok for car posts made through Drevo. Updated about every 90 minutes. A — means the platform has not sent a number yet.",
+      "info": "Numbers from Facebook, Instagram and TikTok for car posts made through Drevo. Updated about every 90 minutes. A — means the platform has not sent a number yet. Each network shows only what it reports. Reach is added up post by post, so one person can be counted twice.",
       "views": "views",
       "likes": "likes",
       "loading": "Loading...",
@@ -8687,7 +8687,12 @@
       "failed": "Statistics could not be read. Try again in a while.",
       "needsGrant": "{{name}} has not allowed statistics.",
       "showAll": "Show all ({{count}})",
-      "showLess": "Show fewer"
+      "showLess": "Show fewer",
+      "comments": "comments",
+      "shares": "shares",
+      "saves": "saves",
+      "reach": "reached",
+      "clicks": "link clicks"
     },
     "inbox": {
       "title": "Buyer questions go to Leads",
@@ -8696,6 +8701,20 @@
       "intro": "Only comments and messages with words like price, loan or \"available\" become leads. Once someone is a lead, you can read and answer their conversation inside Drevo. It is fetched from Zernio when you open it and is not saved in Drevo. Zernio (the service that connects your accounts) can see all messages once you allow comments and messages. Unanswered leads are deleted after 90 days.",
       "needsGrant": "{{name}} not allowed yet",
       "consent": "Drevo will read this account's comments and messages."
+    },
+    "dmLog": {
+      "show": "Show DM log",
+      "hide": "Hide DM log",
+      "totals": "Sent: {{sent}} · Failed: {{failed}}",
+      "none": "No DM yet.",
+      "info": "Read from Zernio each time. A line appears when someone comments HARGA, LOAN, MINAT or INFO on a car post. The latest 20 are shown.",
+      "state": {
+        "sent": "Sent",
+        "failed": "Failed",
+        "pending": "Waiting",
+        "skipped": "Not sent",
+        "gated": "Waiting"
+      }
     },
     "commentDm": {
       "title": "Reply to comments by itself",
@@ -8842,15 +8861,17 @@
       "kind": {
         "new": "New car",
         "price": "Price drop",
-        "sold": "Sold, Facebook post taken down"
+        "sold": "Sold: take down the Facebook post"
       },
       "status": {
         "queued": "Waiting",
         "sent": "Done",
         "failed": "Failed",
+        "partial": "Partly failed",
         "skipped": "Skipped"
       },
       "why": {
+        "takedown_failed": "delete it on Facebook yourself",
         "autopost_off": "posting by itself was off",
         "not_allowed": "not on this plan",
         "car_not_live": "car not live",

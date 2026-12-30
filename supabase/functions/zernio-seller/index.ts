@@ -9,6 +9,8 @@ import { runSweep } from "./sweep.ts";
 import { addCommentDm } from "./comments.ts";
 import { inboxThread, inboxSend, inboxMedia, inboxRead } from "./inbox.ts";
 import { postStats } from "./stats.ts";
+import { dmLog } from "./dmlog.ts";
+import { alertPostFailed, postOutcome, deadNetworks } from "../_shared/postFailures.js";
 import { connectScopes } from "../_shared/commentDm.js";
 
 // A SELLER'S OWN social accounts (SELLER-SOCIAL step 1, 2026-12-22).
@@ -48,12 +50,14 @@ import { connectScopes } from "../_shared/commentDm.js";
 //   inbox_send {social_id, way, text, key}  answer it: DM, the comment's one DM, or a public reply
 //   inbox_media {social_id, data, key}  a photo or voice note into the DM
 //   inbox_read {social_id}          the seller has the chat open: Meta shows the buyer "Seen" (inbox.ts)
-//   post_stats                      views + likes of their posts of the last 30 days (stats.ts)
+//   post_stats                      views, likes and what else each network reports for their posts
+//                                   of the last 30 days (stats.ts)
+//   dm_log                          did the comment auto DM go: Zernio's send log (dmlog.ts)
 //   sweep                           NOT a seller call: the 15-minute cron (migration 20261228a),
 //                                   Vault cron key only. Posts queued cars (sweep.ts).
 // Files: publish.ts (one post, same rules for hand and queue), context.ts (the seller's Zernio
 // profile, accounts, posts), sweep.ts (the queue run), comments.ts (COMMENT-DM: a comment on the
-// post gets the car link by DM). Reconnect alerts: also zernio-webhook.
+// post gets the car link by DM). Reconnect and failed-post alerts: also zernio-webhook.
 // Limits: 10 live posts per seller per 24h; a car goes to a network once per 24h; at most one
 // account per network (Facebook Page, Instagram, TikTok), so at most 3 per seller.
 
@@ -120,6 +124,7 @@ serve(async (req) => {
         day_limit: DAY_LIMIT,
         pro_until: access.pro_until,
         account_limit: access.accounts,
+        dm_log: true, // this deployment answers `dm_log`, so the app may show the button
       }, 200, origin);
     }
 
@@ -208,10 +213,14 @@ serve(async (req) => {
       // CAR-VIDEO: media "video" posts the car's uploaded clip instead of the photos (publish.ts).
       const res = await sendCarPost(ctx, user.id, car, items, "manual", design, body.media === "video" ? "video" : "photo");
       if (res.status === 200) {
+        const platforms = res.body.platforms as any[];
+        const outcome = postOutcome(platforms);
+        if (outcome.failed.length) await alertPostFailed(admin, { sellerId: user.id, car, outcome });
+        const dead = deadNetworks(platforms);
         // COMMENT-DM: never changes the post's answer (comments.ts swallows its own errors).
         await addCommentDm(admin, {
           sellerId: user.id, sellerSlug: slug, profileId, accounts: await myAccounts().catch(() => ({})),
-          car, items, postId: String(res.body.post_id || ""), lang: body.lang === "en" ? "en" : "ms",
+          car, items: items.filter((it: any) => !dead.includes(it.platform)), postId: String(res.body.post_id || ""), lang: body.lang === "en" ? "en" : "ms",
         });
       }
       return json(res.body, res.status, origin);
@@ -228,6 +237,11 @@ serve(async (req) => {
 
     if (action === "post_stats") {
       const res = await postStats(ctx);
+      return json(res.body, res.status, origin);
+    }
+
+    if (action === "dm_log") {
+      const res = await dmLog(admin, user.id, profileId);
       return json(res.body, res.status, origin);
     }
 

@@ -47,6 +47,8 @@
     "test:omnichat": "node tests/inboxReply.test.mjs",
     "test:sweep": "node --experimental-strip-types tests/sellerSweep.test.mjs",
     "test:poststats": "node tests/postStats.test.mjs",
+    "test:postfail": "node tests/postFailures.test.mjs && node --experimental-strip-types tests/sellerSweepResults.test.mjs",
+    "test:dmlog": "node tests/dmLog.test.mjs",
     "test:threads": "node tests/threadsQueue.test.mjs",
     "test:sellerproof": "node tests/sellerProof.test.mjs",
     "test:protraffic": "node tests/proTraffic.test.mjs",

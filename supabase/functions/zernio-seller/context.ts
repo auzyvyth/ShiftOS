@@ -9,6 +9,7 @@ import { analyticsReady } from "../_shared/postStats.js";
 
 const RECENT_DAYS = 30;
 const RECENT_MAX = 20;
+const TAKEDOWN_PAGES = 20; // 2,000 posts: more than a year at the 10-a-day limit for most sellers
 
 // A short state word the app shows: connected, or reconnect (the login dropped).
 export function accState(a: any) {
@@ -47,6 +48,26 @@ export async function sellerContext(userId: string, label: string, create: boole
       .map(row)
       .sort((a: any, b: any) => String(b.when).localeCompare(String(a.when)));
   };
+  // Every Facebook post of one car, however old: the sold takedown (sweep.ts) must reach posts
+  // that allMine() no longer sees. Same tag check, newest first, page by page.
+  const postsOfCar = async (slug: string) => {
+    if (!profileId || !slug) return [];
+    const out: any[] = [];
+    for (let page = 1; page <= TAKEDOWN_PAGES; page++) {
+      const r = await zernio("GET", `/posts?limit=100&page=${page}&platform=facebook&profileId=${encodeURIComponent(profileId)}&fields=content,platforms,status,tags,scheduledFor,createdAt,metadata`);
+      if (!r.ok) throw new Error("zernio_posts_" + r.status);
+      const posts: any[] = r.data?.posts || [];
+      for (const post of posts) {
+        if (!Array.isArray(post?.tags) || !post.tags.includes(tag)) continue;
+        const hit = row(post);
+        if (hit.slug === slug) out.push(hit);
+      }
+      const pages = Number(r.data?.pagination?.pages || r.data?.pagination?.totalPages) || 0;
+      if (pages ? page >= pages : posts.length < 100) break;
+    }
+    return out;
+  };
+
   // The newest few, for Settings > recent posts and the daily / 24h limits.
   const listMine = async () => (await allMine()).slice(0, RECENT_MAX);
 
@@ -60,7 +81,7 @@ export async function sellerContext(userId: string, label: string, create: boole
     return post;
   };
 
-  return { tag, profileId, accounts, allMine, listMine, getMine };
+  return { tag, profileId, accounts, allMine, listMine, getMine, postsOfCar };
 }
 
 // Who may use seller posting: a seller with Pro paid up (public.pro_subscriptions, migration

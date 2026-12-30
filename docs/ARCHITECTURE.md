@@ -78,7 +78,7 @@ flowchart TB
   EF -->|zernio-post superadmin only SOCIAL-1| ZN
   EF -->|zernio-marketing superadmin only MARKETING-1| ZN
   EF -->|zernio-seller pilot sellers SELLER-SOCIAL: own accounts, own profile; read + reply OMNICHAT| ZN
-  ZN -->|zernio-webhook signed: account.disconnected, comments and DMs SOCIAL-INBOX| EF
+  ZN -->|zernio-webhook signed: account.disconnected, post failed, comments and DMs| EF
   CRON -->|weekly| GOV
   EF -->|car-video-upload signs a 10 min upload link| SPA
   SPA -->|phone uploads the shrunk MP4 straight| R2
