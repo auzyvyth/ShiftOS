@@ -10,7 +10,7 @@ the chat notes and not checked against code.
 
 ## 30 Dec 2026
 
-- WhatsApp taps that were not being counted, two fixes (owner: "Fix both"; PR into staging, to be merged after
+- WhatsApp taps that were not being counted, two fixes (owner: "Fix both"; PR #824 into staging, to be merged after
   tonight's release): (1) Spark and Drive "WhatsApp taps" only counted taps about one car, so the seller page's
   own buttons never showed. The dashboards now add them (`src/utils/pageTaps.js`, no database change); Spark
   shows "30 days" instead of the tap rate when such taps are in the number, and a seller with taps but no lead
