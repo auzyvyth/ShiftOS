@@ -2510,7 +2510,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-desk .xg-classic .xg-h { font-size: 15px; }
         .lp-desk .xg-classic li { font-size: 11.5px; }
         .lp-desk .lc-pick { justify-content: center; gap: 10px; }
-        .lp-desk .lc-vars { flex-wrap: wrap; justify-content: center; }
+        .lp-desk .lc-vars { flex-wrap: wrap; justify-content: center; flex-shrink: 1; min-width: 0; max-width: 100%; }
         .lp.lp-cl.lp-desk .lc .lc-vars .lc-chip { min-height: 34px; padding: 0 12px; font-size: 13.5px; }
         .lp-desk .lc-pal { margin: 0; justify-content: center; gap: 10px; }
         .lp-desk .lc-dot { width: 24px; height: 24px; }
