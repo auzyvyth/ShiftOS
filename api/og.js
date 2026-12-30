@@ -1261,6 +1261,7 @@ const STATIC_PAGES = {
     ${c.features.items.map((f) => `<h3>${esc(f.title)}</h3><p>${esc(f.body)}</p>`).join("\n    ")}
     <h2>${esc(c.short.apex.kicker)}: ${esc(c.short.apex.title)}</h2>
     <ul>${li([c.short.apex.post.title, c.short.apex.chat.title, c.short.apex.stats.title, c.short.apex.dash.title])}</ul>
+    <ul>${li(Object.entries(c.short.apex.post.nets).map(([net, lines]) => `${{ facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok" }[net]}: ${lines.join(", ")}`))}</ul>
     <h2>${esc(c.crawler.pricing)}</h2>
     <h3>${esc(c.crawler.premiumPrice)}</h3><ul>${li(c.plans.premiumBullets)}</ul>
     <h3>${esc(c.crawler.litePrice)}</h3><ul>${li(c.plans.liteBullets)}</ul>
