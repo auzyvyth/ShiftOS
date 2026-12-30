@@ -130,6 +130,15 @@ export default function LiveStudio(p) {
   const [sheet, setSheet] = useState(false); // phone: the controls panel
   const [fold, setFold] = useState(null); // controls: which figure box is open (ins | rate | reb | gift)
   const [why, setWhy] = useState(false); // stage: the (i) that shows interest + insurance
+  // A box's editor opens under the boxes, below the fold on a phone: bring it up above the pinned buttons.
+  const figRef = useRef(null);
+  useEffect(() => {
+    const el = figRef.current; const box = el?.closest('.ls-mbody, .ls-pbody');
+    if (!box) return;
+    const b = box.getBoundingClientRect(), r = el.getBoundingClientRect(), z = b.height / box.offsetHeight || 1; // z: the desktop board is scaled
+    const over = r.bottom - (b.bottom - (box.querySelector('.ls-ctlfoot')?.offsetHeight || 0) * z);
+    if (over > 0) box.scrollTop += Math.min(over, r.top - b.top) / z;
+  }, [fold]);
   const wrapRef = useRef(null);
   const titleRef = useRef(null);
   const badgeRef = useRef(null);
@@ -520,7 +529,7 @@ export default function LiveStudio(p) {
       </div>
       {/* the editor of whichever box is open */}
       {fold && (
-        <div className={`ls-figbody k-${fold}`}>
+        <div ref={figRef} className={`ls-figbody k-${fold}`}>
           {fold === 'rate' && showFin && p.fin?.rate && (<>
             <div className="ls-h">{s.rateH}</div>
             <div className="ls-ratebox">
