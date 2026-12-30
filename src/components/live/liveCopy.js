@@ -856,6 +856,7 @@ export const STUDIO_COPY = {
     commitLbl: 'Monthly commitments (PTPTN, loans, cards)', loanYears: 'Loan years', list: 'List', viewer: 'Viewer', viewerPh: '@viewer', nextViewer: 'Next viewer',
     typeAmount: 'Type an amount', fitAlmost: (f, n) => `${f} fit · ${n} almost`,
     feet: [['Audience Screen', 'Large & Clear Display'], ['Salesman Controller', 'Control Everything'], ['Seamless Live', 'Engage Your Audience']], tagline: 'Drive Your Sales Further', themeLight: 'Switch to light', themeDark: 'Switch to dark',
+    fig: { ins: 'Insurance', rate: 'Interest', reb: 'Rebate', gift: 'Free gifts', picked: (n) => `${n} picked` }, none: 'None', otherDep: 'Other',
     gearbox: 'gearbox', engine: 'engine', drive: 'drive',
   },
   ms: {
@@ -870,6 +871,7 @@ export const STUDIO_COPY = {
     showContact: 'Tunjuk contact saya', fullScreen: 'Skrin penuh',
     commitment: (y) => `KOMITMEN BULANAN • ${y} TAHUN`, yearsUp: (y) => `${y} TAHUN`, years: (y) => `${y} Tahun`,
     selected: 'PILIHAN', rateH: 'Kadar faedah', insH: 'Insurans (kereta ini)', wk: { price: 'Harga', ins: 'Insurans (angg.)', insTyped: 'Insurans', interest: 'Faedah', total: 'Jumlah bayar' }, estDeposit: 'ANGGARAN DEPOSIT', none: 'Tiada', perMonth: '/ bulan',
+    fig: { ins: 'Insurans', rate: 'Faedah', reb: 'Rebat', gift: 'Hadiah percuma', picked: (n) => `${n} dipilih` }, none: 'Tiada', otherDep: 'Lain',
     rebateIn: (x) => `REBAT -RM ${x} TERMASUK`,
     specsH: 'SPESIFIKASI', promoH: 'PROMOSI', promoTitle: 'Bulan ini', compareH: 'PERBANDINGAN BAYARAN', compareTitle: 'Bulanan ikut deposit',
     depCol: (d) => (d ? `DEPOSIT ${d}%` : 'TIADA DEPOSIT'), compareNote: 'RM sebulan, baki berkurangan. Bank yang tentukan kadar akhir.',
