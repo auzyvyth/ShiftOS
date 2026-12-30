@@ -814,6 +814,9 @@ const MOCK_CSS = `
 .mx-fb .xgp-h { display: none; }
 .mx-foot { position: sticky; bottom: 0; margin-top: auto; padding: 8px 0 8px; background: #0b0e15; }
 .mx-foot .ls-q .t svg { width: 17px; height: 17px; }
+.ls-sheet:has(.mx) { height: 57%; }
+.ls-sheet .mx-foot .ls-q .t { height: 36px; }
+.ls-sheet .mx .ls-veh { height: 56px; }
 .mx-two { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-top: 8px; }
 .mx-two .ls-tg { height: 34px; gap: 8px; font-size: 11.5px; }
 .ls-sheet .mx-foot { background: #0d1018; }
