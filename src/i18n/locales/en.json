@@ -6580,6 +6580,20 @@
     "toastSignIn": "Opening Google sign-in",
     "toastSignInFailed": "Couldn't open Google sign-in. Please try again."
   },
+  "shr": {
+    "all": "All cars",
+    "newCars": "New cars",
+    "brandModel": "Brand & Model",
+    "year": "Year",
+    "anyYear": "Any year",
+    "priceRange": "Price Range",
+    "anyPrice": "Any price",
+    "anyCondition": "Used & Recon",
+    "anyGear": "Auto & Manual",
+    "more": "More",
+    "sortPrefix": "Sort: {{by}}",
+    "searchPh": "Type a model or variant, e.g. Vellfire, RX 350, S580"
+  },
   "lst": {
     "f": {
       "selected": "Selected",

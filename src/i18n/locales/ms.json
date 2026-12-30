@@ -6583,6 +6583,20 @@
     "toastSignIn": "Membuka log masuk Google",
     "toastSignInFailed": "Log masuk Google tidak dapat dibuka. Sila cuba lagi."
   },
+  "shr": {
+    "all": "Semua kereta",
+    "newCars": "Kereta baru",
+    "brandModel": "Jenama & Model",
+    "year": "Tahun",
+    "anyYear": "Semua tahun",
+    "priceRange": "Julat Harga",
+    "anyPrice": "Semua harga",
+    "anyCondition": "Terpakai & Recon",
+    "anyGear": "Auto & Manual",
+    "more": "Lagi",
+    "sortPrefix": "Susun: {{by}}",
+    "searchPh": "Taip model atau varian, contoh: Vellfire, RX 350, S580"
+  },
   "lst": {
     "f": {
       "selected": "Dipilih",
@@ -6675,7 +6689,7 @@
     "cancel": "Batal",
     "sort": "Susun",
     "sortBy": {
-      "newest": "Terbaru Dahulu",
+      "newest": "Terbaru dahulu",
       "price_asc": "Harga: Rendah ke Tinggi",
       "price_desc": "Harga: Tinggi ke Rendah",
       "year_desc": "Tahun: Terbaru",

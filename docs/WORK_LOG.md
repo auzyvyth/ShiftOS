@@ -10,6 +10,8 @@ the chat notes and not checked against code.
 
 ## 30 Dec 2026
 
+- /showroom redesigned to the owner's mockup: red body-type side menu, search, five filter chips and larger
+  cards. Filter sidebar replaced by the "More" drawer. Dealer /cars unchanged. No database change. (branch only)
 - Release prep: sellers can pick Wagon (goes live only after its migration); privacy policy now covers public buyer
   photo posts (BM and English); the marketplace "New" tab goes to a brand page when there are no offers; dealer
   subdomains send the /en and /u pages to drevo.my (the route test was failing). (staging)
