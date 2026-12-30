@@ -1172,7 +1172,7 @@ wraps inside its pill. The block reaches further left (it was 440..725) so three
 .ls-pstage .ls-opts .ls-vc { flex: 0 0 30%; white-space: nowrap; }
 .ls-pstage .ls-rbadge small { font-size: 11px; } .ls-pstage .ls-rbadge b { font-size: 34px; } .ls-pstage .ls-rbadge b s { font-size: 17px; }
 .ls-desk .ls-brand { top: 37px; } .ls-desk .ls-hrv { top: 66px; } .ls-desk .ls-tagl { top: 141px; } .ls-desk .ls-uline { top: 172px; }
-.ls-desk .ls-opts { left: 367px; top: 458px; }
+.ls-desk .ls-opts { left: 367px; top: 458px; width: calc(var(--cw) - 404px); align-items: flex-end; }
 .ls-desk .ls-opts .ls-vars { display: flex; flex-wrap: nowrap; justify-content: flex-start; overflow: hidden; width: calc(var(--cw) - 404px); }
 .ls-desk .ls-opts .ls-vc { flex: 0 0 auto; white-space: nowrap; padding: 4px 14px !important; }
 .ls-desk .ls-lbl { left: 37px; top: 379px; } .ls-desk .ls-big { left: 37px; top: 402px; }
