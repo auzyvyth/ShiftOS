@@ -10,6 +10,7 @@ the chat notes and not checked against code.
 
 ## 30 Dec 2026
 
+- Showroom: site header removed on /showroom only; logo, saved cars, account and language now sit in the page (staging).
 - /showroom redesigned to the owner's mockup: red body-type side menu, search, five filter chips and larger
   cards. Filter sidebar replaced by the "More" drawer. Dealer /cars unchanged. No database change. (branch only)
 - Release prep: sellers can pick Wagon (goes live only after its migration); privacy policy now covers public buyer

@@ -1,8 +1,8 @@
-// MarketplaceHeader: the white bar on top of every drevo.my marketplace page (showroom, car pages,
+// MarketplaceHeader: the white bar on top of drevo.my marketplace pages (car pages,
 // Find me, articles, plans...). Not used on dealer subdomain sites (those use Header.jsx) or the
 // seller mini pages (/s/<slug>, their own header in components/agent/site).
-// Reads: `profiles` (the signed-in user's OWN row: role + plan columns to pick their home, plus
-//        full_name + avatar_url for the round account icon), marketplace settings + stats hooks,
+// NOT on /showroom: that page has its own logo + account row (listing/showroom/ShowroomTop.jsx).
+// Reads: who is signed in (hooks/useAccountLink.js), marketplace settings + stats hooks,
 //        saved cars (device). Writes nothing.
 // Children: HeaderAccountButton (signed-in picture), LanguageToggle, AnnouncementBar, SavedCarsPanel.
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
@@ -19,12 +19,11 @@ import {
 } from 'lucide-react';
 import { advFrom, countAdv } from '../utils/advancedSearch';
 import { useSavedCars } from '../hooks/useSavedCars';
-import { supabase } from '../supabaseClient';
+import useAccountLink from '../hooks/useAccountLink';
 import AnnouncementBar from './AnnouncementBar';
 import HeaderAccountButton from './HeaderAccountButton';
 import useMarketplaceSettings from '../hooks/useMarketplaceSettings';
 import useMarketplaceStats from '../hooks/useMarketplaceStats';
-import { routeForProfile, isSellerRole, ROUTE_PROFILE_COLUMNS } from '../hooks/useRoleRedirect';
 import { useHideOnScroll } from '../hooks/useHideOnScroll';
 
 // Loaded the first time it opens, then kept mounted (close animation and
@@ -62,12 +61,8 @@ export default function MarketplaceHeader({ hideAnnouncement = false, glass = fa
   // chrome landed on "No cars match your filters".
   const { stats }                   = useMarketplaceStats();
   const hasHotDeals                 = stats.hotDeals > 0;
-  // Auth-aware header link. Signed-out → "Sign In". A business user (dealer/
-  // salesman/…) → "Dashboard" to their panel. A buyer (session, no business role)
-  // → "My Account" (/account). null = not logged in.
-  // It also carries the user's own picture + name for the round account icon
-  // (HeaderAccountButton): read from the same profiles row, no extra query.
-  const [authLink, setAuthLink]     = useState(null);
+  // Signed-out = null; else where the account icon goes + the user's picture.
+  const authLink                    = useAccountLink();
   // Auto-hiding chrome: the bar gives its 70px back while you read down the
   // page and returns the moment you scroll up. Sticky already worked (.mh-root
   // below) — what was missing is that it never got out of the way.
@@ -181,44 +176,6 @@ export default function MarketplaceHeader({ hideAnnouncement = false, glass = fa
     document.documentElement.style.removeProperty('--mh-h');
   }, []);
 
-  useEffect(() => {
-    let active = true;
-    const resolve = async (session) => {
-      if (!session?.user?.id) { if (active) setAuthLink(null); return; }
-      const { data: profile } = await supabase
-        // dealer_id + plan: a standalone salesman's home is /salesman-lite or
-        // /salesman-premium, and the role on its own cannot tell you which.
-        // full_name + avatar_url: the round account icon in the bar (HeaderAccountButton).
-        .from('profiles').select(`${ROUTE_PROFILE_COLUMNS}, full_name, avatar_url`).eq('id', session.user.id).maybeSingle();
-      if (!active) return;
-      // One shared resolver decides the destination; only the WORDING differs
-      // here. A buyer's home is /account and reads "My Account"; every business
-      // role gets "Dashboard" to its own panel.
-      // Picture: the profile photo first; a buyer who signed in with Google and
-      // has no saved photo yet falls back to the Google picture on the session.
-      const meta = session.user.user_metadata || {};
-      setAuthLink({
-        to: routeForProfile(profile),
-        kind: isSellerRole(profile?.role) ? 'seller' : 'buyer',
-        avatarUrl: (profile?.avatar_url || meta.avatar_url || meta.picture || '').toString().trim(),
-        name: profile?.full_name || meta.full_name || meta.name || '',
-        email: session.user.email || '',
-      });
-    };
-    supabase.auth.getSession().then(({ data }) => resolve(data.session));
-    // Braces, not `=> resolve(s)`: never RETURN the promise to supabase. It
-    // awaits this callback while holding the auth lock, and resolve() runs a
-    // query that needs that lock -- so on a background token refresh the tab
-    // deadlocked and every later request (showroom search included) never
-    // left the browser. The query runs after the callback returns instead.
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_, s) => { resolve(s); });
-    // One Tap corrects a fresh signup's role AFTER SIGNED_IN fires; it dispatches
-    // this once the profile is a real 'buyer' so the link flips from the stale
-    // "Dashboard" to "My Account" without a page reload.
-    const reResolve = () => supabase.auth.getSession().then(({ data }) => resolve(data.session));
-    window.addEventListener('drevo:auth-refreshed', reResolve);
-    return () => { active = false; subscription.unsubscribe(); window.removeEventListener('drevo:auth-refreshed', reResolve); };
-  }, []);
 
   useEffect(() => {
     // The advanced panel and its dropdowns live outside the header (portals): not "outside".

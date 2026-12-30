@@ -528,7 +528,8 @@ still says "21 pages") — do not update it; it is pending removal.
   (`npm run test:deliverycaption`, mirrors the SQL CHECKs). Managers/admins only with the Storefront switch (`_storefront_editor`),
   never salesmen. Never add a buyer-identifying field to it.
 - src/pages/CarListingPage.jsx — the browse grid: `/showroom` (marketplace) and
-  `/cars` (subdomain). **The two look different since 2026-12-30** (owner's mockup): `/showroom` = red
+  `/cars` (subdomain). **The two look different since 2026-12-30** (owner's mockup; `/showroom` has NO site header: logo, saved cars, account and BM | EN live in
+  `components/listing/showroom/ShowroomTop.jsx` + the rail, owner: people come there only to look for cars): `/showroom` = red
   body-type rail + one white panel with search, filter chips and cards (`components/listing/showroom/`);
   the filter drawer opens from "More" (hot deals sit at its top) and there is no sidebar. Dealer `/cars`
   keeps the chip row + sidebar below. Its filter whitelists + sanitisers are IMPORTED from

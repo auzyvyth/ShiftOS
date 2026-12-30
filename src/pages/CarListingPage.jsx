@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import { valLabel } from '../utils/valLabel';
 import { X, RotateCcw, SlidersHorizontal, Flame, Car, Search, Sparkles, ArrowDownWideNarrow, LayoutGrid, GalleryVerticalEnd, ChevronDown } from 'lucide-react';
 import { useCompare } from '../hooks/useCompare';
-import MarketplaceHeader from '../components/MarketplaceHeader';
 import MarketplaceFooter from '../components/MarketplaceFooter';
 import { useCTAContext } from '../hooks/useCTAContext';
 import { supabase, publicClient } from '../supabaseClient';
@@ -37,6 +36,8 @@ import PriceAlertButton from '../components/PriceAlertButton';
 import ShowroomCard, { ShowroomCardSkeleton } from '../components/ShowroomCard';
 import NewBrandRow, { useNewCarBrands } from '../components/marketplace/NewBrandRow';
 import BodyRail from '../components/listing/showroom/BodyRail';
+import { ShowroomLogo, ShowroomActions } from '../components/listing/showroom/ShowroomTop';
+import LanguageToggle from '../components/LanguageToggle';
 import FilterChips from '../components/listing/showroom/FilterChips';
 import SectionBoundary from '../components/SectionBoundary';
 import '../components/listing/showroom/showroom.css';
@@ -682,7 +683,7 @@ export default function CarListingPage() {
       `}</style>
 
       {themeStyle && <style>{themeStyle}</style>}
-      {isMarketplace ? <MarketplaceHeader /> : <Suspense fallback={null}><Header /></Suspense>}
+      {!isMarketplace && <Suspense fallback={null}><Header /></Suspense>}
 
       {/* Drawer backdrop — above header (z-100) */}
       {drawerOpen && (
@@ -721,9 +722,20 @@ export default function CarListingPage() {
 
       {isMarketplace ? (
         <main id="main-content" tabIndex={-1} style={{ background:T.pageBg, minHeight:'100vh', overflowX:'clip' }}>
+          <a href="#main-content" className="shr-skip">{t('shell.skip')}</a>
           {heading}
           <div className="shr">
+            {isPhone && (
+              <div className="shr-top">
+                <ShowroomLogo />
+                <div style={{ display:'flex', alignItems:'center', gap:8 }}>
+                  <LanguageToggle />
+                  <SectionBoundary silent><ShowroomActions /></SectionBoundary>
+                </div>
+              </div>
+            )}
             <BodyRail
+              isPhone={isPhone}
               picked={bodyType}
               onPick={(v) => applyPatch({ body_type: v })}
               showNew={newBrands.length > 0}
@@ -743,6 +755,7 @@ export default function CarListingPage() {
                 <button type="button" className="shr-go" onClick={() => commitSearch(searchInput)} aria-label={t('lst.search')}>
                   <Search size={22} aria-hidden="true" /> {t('lst.search')}
                 </button>
+                {!isPhone && <SectionBoundary silent><ShowroomActions /></SectionBoundary>}
               </div>
               <SectionBoundary>
                 <FilterChips filters={filters} onApply={applyPatch} onMore={() => setDrawerOpen(true)}

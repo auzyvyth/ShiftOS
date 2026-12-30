@@ -5,7 +5,7 @@
 .shr button { font-family: 'Outfit', sans-serif; -webkit-tap-highlight-color: transparent; }
 
 .shr-rail { flex: none; width: 238px; border-radius: 22px 0 0 22px; background: linear-gradient(180deg, #d4102f 0, #a50e29 220px, #700c1f 440px, #2c070e 660px, #17050a 900px); }
-.shr-tabs { position: sticky; top: calc(var(--mh-h, 0px) + 12px); display: flex; flex-direction: column; gap: 6px; padding: 52px 0 24px 14px; transition: top .28s ease; }
+.shr-tabs { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 6px; padding: 14px 0 24px 14px; }
 .shr-tab { position: relative; display: flex; align-items: center; gap: 14px; width: calc(100% - 14px); height: 52px; padding: 0 0 0 18px; border: 0; border-radius: 999px;
   background: rgba(255,255,255,.08); color: #fff; font-size: 17px; font-weight: 700; text-align: left; cursor: pointer; --bi-cut: #8d1127; }
 .shr-tab svg { flex: none; width: 52px; height: auto; }
@@ -27,7 +27,7 @@
 .shr-panel { flex: 1; min-width: 0; padding: 16px 18px 20px; border-radius: 26px; background: #fff; }
 
 .shr-search { display: flex; align-items: center; gap: 12px; }
-.shr-search > div { flex: 1; min-width: 0; }
+.shr-search > div:not(.shr-acts) { flex: 1; min-width: 0; }
 .shr-search form { height: 60px; padding-left: 14px; border: 2px solid #0f1115 !important; border-radius: 999px !important; }
 .shr-search form button svg { width: 21px; height: 21px; color: #0f1115; }
 .shr-search input { min-width: 0; text-overflow: ellipsis; }
@@ -69,9 +69,33 @@
 .shr .sc-root:not(.sc-big) .sc-seller { font-size: 14px; }
 .shr-phone { display: none; }
 
+/* No site header here: the logo, saved cars, account and language live in the page itself. */
+.shr-skip { position: absolute; left: -9999px; }
+.shr-skip:focus { left: 12px; top: 12px; z-index: 50; padding: 10px 14px; border-radius: 10px; background: #0f1115; color: #fff; }
+.shr-logo { display: flex; align-items: center; justify-content: center; width: calc(100% - 14px); height: 56px; margin-bottom: 18px; border-radius: 14px; background: #fff; }
+.shr-logo img { width: 150px; height: auto; }
+.shr-lang { align-self: center; margin: 18px 14px 0 0; }
+.shr .mh-lang { display: inline-flex; padding: 3px; border-radius: 999px; background: #f1eee8; }
+.shr .mh-lang-btn { height: 30px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: #0f1115; font-size: 13px; font-weight: 700; cursor: pointer; }
+.shr .mh-lang-btn.on { background: #0f1115; color: #fff; }
+.shr-acts { display: flex; flex: none !important; align-items: center; gap: 8px; }
+.shr-act { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 48px; padding: 0; border: 1px solid #cfccc4; border-radius: 999px; background: #fff; color: #0f1115; cursor: pointer; text-decoration: none; }
+.shr-signin { padding: 0 18px; font-size: 15px; font-weight: 700; }
+.shr-act b { position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px; padding: 0 4px; border-radius: 99px; background: #c8102e; color: #fff; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
+.shr .mh-acct { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 48px; padding: 0 16px 0 7px; border: 1px solid #cfccc4; border-radius: 999px; color: #0f1115; font-size: 15px; font-weight: 700; text-decoration: none; }
+.shr .mh-acct-ring { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #c8102e; overflow: hidden; background: #fff; }
+.shr .mh-acct-ring img { width: 100%; height: 100%; object-fit: cover; }
+.shr-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px 8px; }
+
 /* Phone: the rail lies down as a strip of red pills, the chips scroll sideways. */
 @media (max-width: 767px) {
   .shr { flex-direction: column; padding: 8px 8px 32px; }
+  .shr-logo { width: auto; height: 40px; margin: 0; background: none; justify-content: flex-start; }
+  .shr-logo img { width: 112px; }
+  .shr-act, .shr .mh-acct { min-width: 40px; height: 40px; }
+  .shr-signin { padding: 0; }
+  .shr-signin span, .shr .mh-acct-label { display: none; }
+  .shr .mh-acct { padding: 0; border: 0; }
   .shr-rail { width: auto; min-width: 0; border-radius: 18px 18px 0 0; background: linear-gradient(120deg, #d4102f, #6a0c1d); }
   .shr-tabs { position: static; flex-direction: row; gap: 6px; padding: 8px; overflow-x: auto; scrollbar-width: none; }
   .shr-tabs::-webkit-scrollbar { display: none; }
@@ -98,4 +122,16 @@
   .shr .sc-root:not(.sc-big) .sc-name { font-size: 14px; }
   .shr .sc-root:not(.sc-big) .sc-variant, .shr .sc-root:not(.sc-big) .sc-sub, .shr .sc-root:not(.sc-big) .sc-specs-in, .shr .sc-root:not(.sc-big) .sc-seller { font-size: 11px; }
   .shr .sc-root:not(.sc-big) .sc-price { font-size: 18px; }
+}
+
+/* Tablet: the account icons share the search row, so the rail narrows and the buttons go icon-only. */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .shr-rail { width: 196px; }
+  .shr-tab { gap: 10px; padding-left: 14px; font-size: 15px; }
+  .shr-tab svg { width: 40px; }
+  .shr-logo img { width: 128px; }
+  .shr-go { width: 60px; font-size: 0; gap: 0; }
+  .shr-signin { padding: 0; }
+  .shr-signin span, .shr .mh-acct-label { display: none; }
+  .shr .mh-acct { padding: 0; border: 0; }
 }
