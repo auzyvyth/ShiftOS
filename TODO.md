@@ -312,7 +312,6 @@ Built, on staging: "Explore Your Favourite Brand" under the hero search + quick 
 - [ ] Owner checks it on staging, then release after midnight.
 - [ ] Replace the AI-made Toyota photos in console > New car prices (the card uses the Camry one; every Toyota model page uses them too).
 - [x] Hero "New" brand picker dropped (2026-12-29): New now links to /deals; brand + body type word lists added under the categories.
-- [ ] Wagon for sellers: apply `supabase/migrations/20261229a_wagon_body_type.sql` BEFORE the release that carries "Wagon" in `carFormOptions.js`.
 - [ ] Owner call: New and Deals tabs both open /deals. Drop one? Every live offer ends 31 Dec 2026, after which /deals is empty.
 - [ ] Perodua "from RM 22,000" is the cheapest advisor card price; check it against Perodua's list.
 - [ ] Proton + Honda photos are MIRRORED (badges read backwards up close); swap for left-facing catalogue photos if uploaded.
