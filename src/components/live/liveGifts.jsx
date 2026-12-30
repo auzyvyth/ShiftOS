@@ -93,6 +93,7 @@ export const GIFT_CSS = `
 .xg li { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center; line-height: 1.1; font-weight: 700; }
 .xg li svg { display: block; flex: none; }
 .xg li span { min-width: 0; overflow-wrap: break-word; }
+.xg.xg-two ul { column-gap: 9px; }
 .xg.xg-two li { flex-direction: row; justify-content: flex-start; gap: 5px; text-align: left; }
 .xg-h { margin: 0; display: flex; flex-direction: column; line-height: 1.05; font-style: normal; white-space: nowrap; }
 .xg i { position: absolute; bottom: 0; pointer-events: none; }
