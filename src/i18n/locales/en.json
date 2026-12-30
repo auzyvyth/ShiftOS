@@ -8090,6 +8090,7 @@
     "comesWith": "{{v}} comes with",
     "about": "about",
     "seats": "seats",
+    "basisRetail": "Recommended retail price before registration fees and insurance, as published by {{brand}}",
     "basis": "On the road without insurance, as published by {{brand}}",
     "latest": ", latest change {{date}}",
     "basis2": "Insurance, accessories and any promotion are quoted by the advisor.",

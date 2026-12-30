@@ -484,7 +484,7 @@ export default function NewCarModelPage() {
                   </div>
                 )}
                 <p className="ncm-note">
-                  {t("nc.basis", { brand })}{latest ? t("nc.latest", { date: fmtDate(latest, lang) }) : ""}. {t("nc.basis2")}
+                  {t(seo?.basis === "retail" ? "nc.basisRetail" : "nc.basis", { brand })}{latest ? t("nc.latest", { date: fmtDate(latest, lang) }) : ""}. {t("nc.basis2")}
                 </p>
               </section>
 

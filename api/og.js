@@ -420,11 +420,12 @@ function buildSeoModelHtml(cfg, lang, rows, advisors, photo, related) {
       c.priceRows.map((p) => `<tr>${th(p.variant)}${td(p.pen ? newRm(p.pen) : c.ask)}${td(p.east ? newRm(p.east) : c.ask)}${p.monthly.map((m) => td(m ? newRm(m) : "-")).join("")}</tr>`).join("\n      "))}
     <p>${esc(c.priceNote)}</p>
     ${c.promos.length ? `<h2>${esc(c.promoH)}</h2>${c.promos.map((p) => `<p>${esc(p)}</p>`).join("")}` : ""}
-    <h2>${esc(c.compareH)}</h2>
+    ${c.compare.length ? `<h2>${esc(c.compareH)}</h2>
     ${table(th("") + c.variantNames.map(th).join(""), c.compare.map((r) => `<tr>${th(r.label)}${r.values.map(td).join("")}</tr>`).join("\n      "))}
-    <h2>${esc(c.sizeH)}</h2>
+    ${c.compareNote ? `<p>${esc(c.compareNote)}</p>` : ""}` : ""}
+    ${c.size.length ? `<h2>${esc(c.sizeH)}</h2>
     <ul>${c.size.map((x) => `<li>${esc(x.label)}: ${esc(x.value)}</li>`).join("")}</ul>
-    <p>${esc(c.sizeNote)}</p>
+    <p>${esc(c.sizeNote)}</p>` : ""}
     <h2>${esc(L.advisors(c.name))}</h2>
     ${advLis ? `<ul>${advLis}</ul>` : `<p>${esc(L.none)}</p>`}
     <h2>${esc(c.faqH)}</h2>

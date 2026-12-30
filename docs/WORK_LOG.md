@@ -8,6 +8,12 @@ Newest day first. Times are Malaysia time (MYT). "staging" means merged to the s
 released to drevo.my through a PR into `main`. A line marked *(not in git)* was work outside the repo, taken from
 the chat notes and not checked against code.
 
+## 30 Dec 2026
+
+- New car model pages: every model now has the full page the S70 had (price table with monthly estimates, variant
+  comparison, size, questions, sources), in Malay and English, from one config. BYD pages say recommended retail
+  price instead of on the road. No database change. (staging)
+
 ## 29 Dec 2026
 
 - Seller page: an "Arrange cars" button for the owner, so cars can be reordered without opening Live (which shows

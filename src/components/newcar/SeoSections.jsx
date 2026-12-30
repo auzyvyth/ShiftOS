@@ -37,6 +37,7 @@ export default function SeoSections({ content: c, brand, related }) {
         </>
       )}
 
+      {c.compare.length > 0 && <>
       <h2 className="ncm-h2">{c.compareH}</h2>
       <div className="ncm-card ncm-scroll">
         <table>
@@ -48,12 +49,16 @@ export default function SeoSections({ content: c, brand, related }) {
           </tbody>
         </table>
       </div>
+      {c.compareNote && <p className="ncm-note">{c.compareNote}</p>}
+      </>}
 
+      {c.size.length > 0 && <>
       <h2 className="ncm-h2">{c.sizeH}</h2>
       <dl className="ncm-card ncm-size">
         {c.size.map((s) => <div key={s.label}><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
       </dl>
       <p className="ncm-note">{c.sizeNote}</p>
+      </>}
 
       <h2 className="ncm-h2">{c.faqH}</h2>
       <div className="ncm-card ncm-faq">
