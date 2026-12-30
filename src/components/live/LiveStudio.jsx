@@ -85,10 +85,10 @@ function EditNum({ value, placeholder, onChange, onBlur, onFocus, label, unit = 
 }
 // LIVE-GIFTS: the free-gift row sits just above the variants + colours block; the car gives it the room.
 const GIFT_H = 66;
-const phoneGiftBottom = (optH) => 350 + (optH ? optH + 6 : 4); // from the foot of the 844 stage
-const deskGiftTop = (optH) => (optH ? 402 - optH - 8 - GIFT_H : 326);
-const phoneCarArea = (pw, optH, gifts) => ({ x: 15, y: 205, w: pw - 30, h: gifts
-  ? Math.max(100, 844 - phoneGiftBottom(optH) - GIFT_H - 205 - 2)
+const phoneGiftBottom = (optH) => 268 + (optH ? optH + 8 : 4); // from the foot of the 844 stage
+const deskGiftTop = (optH) => (optH ? 460 - optH - 8 - GIFT_H : 380);
+const phoneCarArea = (pw, optH, gifts) => ({ x: 15, y: 175, w: pw - 30, h: gifts
+  ? Math.max(100, 844 - phoneGiftBottom(optH) - GIFT_H - 175 - 4)
   : Math.max(130, 466 - (optH ? optH + 6 : 0) - 205) });
 // titleW = the model name's drawn width: a long name (E.MAS 7 PHEV) pushes the car right so it never
 // sits on the name (owner, 2026-12-08), never past x 285. The name only MOVES the car, never sizes it:
@@ -250,7 +250,7 @@ export default function LiveStudio(p) {
     setTitleW(titleRef.current ? titleRef.current.offsetWidth : 0);
     setBadgeW(badgeRef.current ? badgeRef.current.offsetWidth : 0);
   }, [model, tSize, isB, showReb, p.rebate, p.lang, desk, sheet]);
-  const T = desk ? { x: 37, y: 100, max: 735, under: 214 } : { x: 20, y: 88, max: 376, under: 196 };
+  const T = desk ? { x: 37, y: 100, max: 735, under: 214 } : { x: 20, y: 58, max: 376, under: 166 };
   const besideX = T.x + titleW * 1.3 + tSize * 0.16 + 16;
   const fitsBeside = besideX + badgeW <= T.max;
   // Desktop: always in the empty space under the name, left of the car (owner, 2026-11-29).
@@ -296,7 +296,6 @@ export default function LiveStudio(p) {
   ) : null;
   const tiles = !p.ansMsg && tenures.map((y) => (
     <button key={y} type="button" className={`ls-tile${y === p.pickYears ? ' hot' : ''}`} onClick={() => p.onYears(y)}>
-      {y === p.pickYears && <span className="ls-badge">{s.selected}</span>}
       <span className="y">{s.yearsUp(y)}</span>
       <span className="p"><s>RM</s>{fmt(p.monthlyFor(p.picked.down, y))}</span>
     </button>
@@ -686,19 +685,26 @@ export default function LiveStudio(p) {
     {giftRow}
   </>);
 
+  const moneyLine = p.working && !p.ansMsg && (
+    <div className="ls-line">
+      <span>{s.wk.price} <b>{p.working.cells[0][1]}</b></span>
+      {p.financeable && <span>{p.t.deposit} {depLabel} <b>RM {fmt(p.picked.down)}</b></span>}
+      <span>{s.wk.total} <b>{p.working.cells[3][1]}</b></span>
+      <i>i</i>
+    </div>
+  );
+
   // ---------- desktop: the 1080x718 board ----------
   if (desk) {
     return (
       <div className={`ls ls-desk keep-alpha${light ? ' ls-light' : ''}${hasGifts ? ' ls-gifts' : ''}`} ref={wrapRef}>
-        <style>{CSS}{GIFT_CSS}</style>
+        <style>{CSS}{GIFT_CSS}{MOCK_CSS}</style>
         <div className="ls-board" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
           <div className="ls-card">
             {!isB && (<>
               <div className="ls-spot" /><div className="ls-floor" style={floorStyle} />
               {hero}
             </>)}
-            <div className="ls-pill ls-live"><i />{s.live}</div>
-            <div className="ls-logo" style={{ left: 521, top: 17, fontSize: 15 }}><b />DREVO</div>
             {p.onLook && (
               <button type="button" className="ls-look" onClick={p.onLook} aria-label={`${p.t.lookLabel}: ${p.t.lookClassic}`}>{I.layout}{p.t.lookClassic}</button>
             )}
@@ -707,21 +713,7 @@ export default function LiveStudio(p) {
               <div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div>
             ) : (<>
               {carScreen(big)}
-              {p.working && !p.ansMsg && (
-                <div className="ls-wk" aria-label={p.working.how}>
-                  {p.working.cells.map(([k, v]) => <span key={k} className={`k-${k}`}><small>{s.wk[k]}</small><b>{v}</b></span>)}
-                </div>
-              )}
-              {p.financeable && (
-                <div className="ls-dep">
-                  <span className="w">{I.wallet(32)}</span>
-                  <span className="dl"><small>{s.estDeposit}</small><b>{depLabel}</b></span>
-                  <i className="vr" />
-                  <span className="da"><small>RM</small>{fmt(p.picked.down)}</span>
-                  {featureEls.length > 0 && <i className="vr" />}
-                  <span className="fs">{featureEls}</span>
-                </div>
-              )}
+              {moneyLine}
               {ctaLine}
               {overlay}
             </>)}
@@ -749,35 +741,17 @@ export default function LiveStudio(p) {
   // ---------- phone: ONE stage, controls slide up under it ----------
   return (
     <div className={`ls ls-phone ls-mctl keep-alpha${light ? ' ls-light' : ''}${hasGifts ? ' ls-gifts' : ''}`}>
-      <style>{CSS}{GIFT_CSS}</style>
+      <style>{CSS}{GIFT_CSS}{MOCK_CSS}</style>
       <div className="ls-ptop"><i className="mk" />{seg('ls-seg')}{acts}</div>
       <div className="ls-parea" ref={wrapRef}>
         <div className="ls-pstage" style={{ width: pw, '--pw': `${pw}px`, transform: `translate(-50%, -50%) scale(${scale})` }}>
           {!isB && (<><div className="ls-spot" /><div className="ls-floor" style={floorStyle} />{hero}</>)}
-          <div className="ls-pill ls-live"><i />{s.live}</div>
-          {!contactPill && <div className="ls-logo" style={{ right: 16, top: 18, fontSize: 15 }}><b />DREVO</div>}
           {contactPill}
           {isB ? (
             <div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div>
           ) : (<>
             {carScreen(big)}
-            {p.working && !p.ansMsg && (
-              <div className="ls-wk" aria-label={p.working.how}>
-                {p.working.cells.map(([k, v]) => (p.fin?.ins && (k === 'ins' || k === 'insTyped')
-                    ? <span key={k} className={`k-${k} ed`}><small>{s.wk[k]}</small><b><EditNum value={p.fin.ins.text} placeholder={fmt(Number(p.fin.ins.placeholder) || 0)} onChange={p.fin.ins.onChange} label={s.insH} /></b></span>
-                    : <span key={k} className={`k-${k}`}><small>{s.wk[k]}</small><b>{v}</b></span>))}
-              </div>
-            )}
-            {p.financeable && (
-              <div className="ls-dep">
-                <span className="w">{I.wallet(26)}</span>
-                <span className="dl"><small>{s.estDeposit}</small><b>{depLabel}</b></span>
-                <i className="vr" />
-                <span className="da ed"><EditNum value={p.customDown} placeholder={fmt(p.picked.down)} onChange={p.onTypeDeposit} onBlur={p.onCloseDeposit} label={s.typeDeposit} /></span>
-                {p.price > 0 && (<><i className="vr" /><span className="rb ed"><small>{s.rebatePromo}</small><EditNum value={p.rebateText} placeholder="0" onChange={p.onRebate} onFocus={p.onRebateFocus} onBlur={p.onRebateBlur} label={s.rebatePromo} /></span></>)}
-              </div>
-            )}
-            {!(p.working && !p.ansMsg) && <div className="ls-pfs">{featureEls}</div>}
+            {moneyLine}
             {ctaLine}
             {overlay}
           </>)}
@@ -798,6 +772,28 @@ export default function LiveStudio(p) {
     </div>
   );
 }
+
+// MOCKUP ONLY (declutter): positions and the thin money line.
+const MOCK_CSS = `
+.ls-line { position: absolute; display: flex; align-items: center; justify-content: center; gap: 16px; white-space: nowrap; font-size: 12px; font-weight: 500; color: #9aa1b0; font-variant-numeric: tabular-nums; }
+.ls-line b { color: #fff; font-weight: 800; font-size: 13.5px; margin-left: 3px; }
+.ls-line i { width: 17px; height: 17px; border-radius: 50%; border: 1px solid #9aa1b0; font-style: normal; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+.ls-pstage .ls-line { left: 16px; width: calc(var(--pw) - 32px); top: 768px; height: 32px; gap: 14px; font-size: 11px; }
+.ls-pstage .ls-line b { font-size: 12.5px; }
+.ls-desk .ls-line { left: 29px; width: 698px; top: 538px; height: 28px; gap: 26px; font-size: 13px; }
+.ls-desk .ls-line b { font-size: 15px; }
+.ls-pstage .ls-brand { top: 32px; } .ls-pstage .ls-hrv { top: 58px; } .ls-pstage .ls-tagl { top: 130px; } .ls-pstage .ls-uline { top: 154px; }
+.ls-pstage .ls-opts { bottom: 268px; }
+.ls-pstage .ls-lbl { top: 590px; } .ls-pstage .ls-big { top: 606px; } .ls-pstage .ls-slash { top: 600px; }
+.ls-pstage .ls-tiles { top: 690px; }
+.ls-pstage .ls-opts .ls-vars { display: flex; flex-wrap: nowrap; overflow: hidden; }
+.ls-pstage .ls-opts .ls-vc { flex: 0 0 30%; white-space: nowrap; }
+.ls-desk .ls-opts { top: 460px; }
+.ls-desk .ls-opts .ls-vars { display: flex; flex-wrap: nowrap; justify-content: flex-start; overflow: hidden; width: 345px; }
+.ls-desk .ls-opts .ls-vc { flex: 0 0 auto; white-space: nowrap; padding: 4px 14px !important; }
+.ls-desk .ls-lbl { top: 400px; } .ls-desk .ls-big { top: 418px; } .ls-desk .ls-slash { top: 402px; height: 70px; }
+.ls-desk .ls-tiles { top: 478px; }
+`;
 
 const CSS = `
 .ls { position: absolute; inset: 0; background: #05070c; color: #fff; font-family: var(--xd-font-body, Outfit, system-ui, sans-serif); overflow: hidden; -webkit-font-smoothing: antialiased; }
