@@ -15,7 +15,7 @@
 //
 // zernio-post and zernio-seller build these URLs (_shared/zernio.ts postPhotoUrl); Zernio downloads them. Takes a car SLUG + photo
 // number, never an image URL, so it cannot fetch or re-host anything else. Live,
-// public cars only (public_car_listings). Only numbers on the car row (year,
+// public cars and new-model cards only (public_car_listings). Only numbers on the car row (year,
 // price, mileage). Never a phone number (CDP-3: this is a public URL).
 import fs from 'node:fs';
 import sharp from 'sharp';
@@ -37,7 +37,8 @@ export const H_STORY = 1920;  // Story (9:16)
 const LOGO_W = 230;                      // drevo-logo-white.png is 688x120
 const LOGO_H = Math.round(LOGO_W * 120 / 688);
 const MAX_BYTES = 15 * 1024 * 1024;
-const PUBLIC_PHOTO = /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/car-images\//;
+// A seller's upload, or one of our own catalogue pictures (some new-model cards only have that).
+const PUBLIC_PHOTO = /^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/car-images\/|^https:\/\/drevo\.my\/new-cars\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/;
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url));
 const LOGO = read('../../public/drevo-logo-white.png');
@@ -113,10 +114,13 @@ export async function composePostPhoto(photo, car, { cover, story = false, lang 
     .toBuffer();
 }
 
+// New-model cards (is_model_card) are included: a seller posts them by hand from My Listings, and
+// leaving them out here made every such post fail ("photos could not be made"). Auto-post and
+// Drevo's own pages still skip them (zernio-seller/sweep.ts, zernio-post).
 async function getCar(slug) {
-  const cols = 'slug,images,year,brand,model,variant,selling_price,mileage,state,city,transmission,condition,colour,engine_cc,features,hide_price,salesman_slug,dealer_id,previous_owners,warranty_months,is_recon';
+  const cols = 'id,slug,images,year,brand,model,variant,selling_price,mileage,state,city,transmission,condition,colour,engine_cc,features,hide_price,salesman_slug,dealer_id,previous_owners,warranty_months,is_recon';
   try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/public_car_listings?slug=eq.${encodeURIComponent(slug)}&status=eq.available&is_model_card=eq.false&select=${cols}&limit=1`,
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/public_car_listings?slug=eq.${encodeURIComponent(slug)}&status=eq.available&select=${cols}&limit=1`,
       { headers: sbHeaders, signal: AbortSignal.timeout(5000) });
     if (!res.ok) return null;
     const rows = await res.json();
@@ -192,6 +196,25 @@ export async function sellerSlugOf(car) {
   }
 }
 
+// A broker's post of a dealer car names the broker (?s=). Only when that car really is on
+// their page, so nobody can put a seller's name on a car they do not carry.
+async function brokerSlugOf(s, car) {
+  if (!/^[a-z0-9-]{1,80}$/i.test(s || '') || !car.id) return null;
+  try {
+    const who = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_salesman_by_slug`, {
+      method: 'POST', headers: { ...sbHeaders, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_slug: s }), signal: AbortSignal.timeout(5000),
+    });
+    const data = who.ok ? await who.json() : null;
+    const id = (Array.isArray(data) ? data[0] : data)?.id;
+    if (!id) return null;
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_salesman_featured_listings?p_salesman_id=${encodeURIComponent(id)}&id=eq.${encodeURIComponent(car.id)}&select=id`,
+      { headers: sbHeaders, signal: AbortSignal.timeout(5000) });
+    return res.ok && (await res.json()).length ? s : null;
+  } catch {
+    return null;
+  }
+}
+
 // Words for the white designs, from the car row only.
 export function viewOf(car, seller) {
   const cond = { used: 'Terpakai', recon: 'Recond', new: 'Baru' }[String(car.condition || '').toLowerCase()] || '';
@@ -214,7 +237,7 @@ export function viewOf(car, seller) {
 async function designPhoto(car, q) {
   const d = String(q.d);
   const urls = Array.isArray(car.images) ? car.images : [];
-  const seller = await getSeller(await sellerSlugOf(car));
+  const seller = await getSeller(await brokerSlugOf(String(q.s || ''), car) || await sellerSlugOf(car));
   if (POSTER_STYLES.includes(d)) {
     const bufs = await Promise.all(urls.filter(Boolean).slice(0, 5).map(getImage));
     const imgs = bufs.filter(Boolean).map((b) => `data:image/jpeg;base64,${b.toString('base64')}`);

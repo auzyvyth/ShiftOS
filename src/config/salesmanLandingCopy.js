@@ -97,7 +97,6 @@ const EN = {
   liveCta: "Go live free",
   premiumCta: "Try Drive free for 7 days",
   liteCta: "Start free on Spark",
-  band: { before: "Every car you list also goes on the ", strong: "drevo.my", after: " marketplace" },
 
   demo: {
     label: "Live presentation, working demo with real cars",
@@ -142,99 +141,7 @@ const EN = {
     ],
   },
 
-  // "What you get with each plan" (PlanTour.jsx). Text only; images and order
-  // live in PlanTour. Copy rule: no invented numbers, no income figure.
-  tour: {
-    kicker: "Inside the app",
-    title: "What you get with each plan",
-    toggleAria: "Choose a plan",
-    plus: "Everything in Spark, plus more on every tab.",
-    seeLite: "See Spark",
-    more: "See {n} more",
-    less: "Show less",
-    shotPending: "Screenshot coming",
-    plans: {
-      lite: { label: "Spark", price: "Free", cta: "Sign up free" },
-      premium: { label: "Drive", price: "RM35/mo", cta: "Start Drive" },
-    },
-    sections: {
-      liteLeads: {
-        tab: "Leads",
-        alt: "Spark lead list: buyers with their car, price and stage, and a WhatsApp button on each",
-        title: "Every buyer in a stage, not lost in a chat.",
-        line: "An alert on your phone when a new buyer comes in.",
-      },
-      dashboard: {
-        tab: "Dashboard",
-        alt: "Drive dashboard: leads waiting for follow-up, today's bookings, and counts of leads, WhatsApp taps, page visits and cars sold this month",
-        title: "Open the app. Know who needs you today.",
-        line: "Follow-ups that are due and today's bookings, right at the top.",
-      },
-      assistant: {
-        tab: "Assistant",
-        alt: "Assistant feed: a booking to confirm, a buyer who asked about a car, a car with no views in 3 days with share and poster buttons, and a morning brief",
-        title: "One feed for what needs you today.",
-        line: "Bookings to confirm, buyers waiting and cars gone quiet, with a button for each.",
-      },
-      listings: {
-        tab: "My Listings",
-        alt: "Listings tab: a car card with photo, price, status, views and enquiries, and Caption and Edit buttons",
-        title: "Every car on one card.",
-        line: "Status, views, enquiries and what to fix next, per car.",
-      },
-      chat: {
-        tab: "Chat",
-        alt: "Chat tab: buyer conversations, each with the car they asked about and an unread count",
-        title: "Buyers message you inside the app.",
-        line: "Each chat shows the car it is about, and joins your lead list.",
-      },
-      premiumLeads: {
-        tab: "Leads",
-        alt: "Lead pipeline with stage filters and buyer cards flagged not contacted, with how many days they waited",
-        title: "Every buyer in a stage, not lost in a chat.",
-        line: "Buyers nobody replied to are flagged, with how long they waited.",
-      },
-      inbox: {
-        tab: "Inbox",
-        alt: "Inbox tab: a booking waiting for confirmation and a week calendar of test drives and viewings",
-        title: "Every test drive in one calendar.",
-        line: "Confirm a booking or move it in one tap.",
-      },
-      sold: {
-        tab: "Sold",
-        alt: "Sold tab: a won deal in handover with its progress and the next step, JPJ ownership transfer",
-        title: "Won is not done. The handover, step by step.",
-        line: "A won deal gets its 8-step handover checklist.",
-      },
-      analytics: {
-        tab: "Analytics",
-        alt: "Analytics tab: commission and cars sold, the step where most deals stop, and the close rate",
-        title: "Find out where you are losing deals.",
-        line: "Close rate, commission and the step where deals stop.",
-      },
-      loans: {
-        tab: "Loans",
-        alt: "Loans tab: a loan check that needs fixing and two bank applications, one pending and one approved",
-        title: "Check the loan before the bank says no.",
-        line: "What to fix first, then every bank application in one list.",
-      },
-      outreach: {
-        tab: "Outreach",
-        alt: "Outreach tab: hot, warm and cold leads, contacted today, and a button to message all hot leads",
-        title: "Quiet leads? Message them all at once.",
-        line: "The message is written for you. You press send.",
-      },
-    },
-  },
 
-  pageVideo: {
-    kicker: "Your Drive page",
-    title: "Scroll through a real Drive page.",
-    line: "Pick a model and variant, a loan calculator, a booking form and your story, all on one link you put in your bio.",
-    open: "Open the example page",
-    note: "Recorded on a computer from the example page, showing its Perodua models. Parts stamped EXAMPLE show sample content.",
-    alt: "A Drive seller page on a computer, scrolling from the top to the footer: profile, model picker, cars, loan calculator, booking form, about me and reviews",
-  },
 
   // Free on Lite. Order matches FEATURE_ICONS in SalesmanLiteLanding.jsx.
   features: {
@@ -280,117 +187,11 @@ const EN = {
   // compare, features) are what the crawler render reads (api/og.js); the
   // SPA no longer prints them.
   short: {
-    painKicker: "Has this happened to you?",
-    pains: [
-      "A buyer messaged on WhatsApp last night. By morning, the reply is forgotten.",
-      "A viewer asks, \"What's the monthly with an RM5k deposit?\" The calculator is still opening and the viewer has moved on.",
-      "Testimonial screenshots go out one by one, and the next buyer asks the same question.",
-    ],
-    painFixes: [
-      "By morning, the list of who to reply to is ready.",
-      "Tap a deposit, the monthly shows on camera.",
-      "One link: every car, review and sold car.",
-    ],
-    // Owner's pain-first angles (2026-12-10): one block per main feature, the
-    // seller's own chore as the headline, the feature as the way out. Words in
-    // the owner's voice (docs/VOICE.md). Mockups are labelled samples.
-    angles: {
-      items: [
-        {
-          key: "page",
-          title: "Tired of sending testimonial screenshots one by one?",
-          body: [
-            "One link is enough. Your cars, buyer reviews and sold cars are all in one place. Put it in your TikTok bio, or send it to anyone who asks.",
-            "A sold car shows only the car and the month. The price and the buyer's name are never shown.",
-          ],
-          tag: "Reviews and sold cars: Drive",
-          cta: "Make your page free",
-        },
-        {
-          key: "followup",
-          title: "A buyer has messaged. You remember only tomorrow.",
-          body: [
-            "Buyers from WhatsApp, chat and bookings arrive in one place. Each morning, the list of people to contact today is ready. Anyone silent for a week is marked red.",
-            "Past buyers are kept too. When their road tax or insurance is nearly due, you get a reminder. Your next sale may come from someone who already trusts you.",
-          ],
-          tag: "Drive",
-          cta: "Try Drive free for 7 days",
-        },
-        {
-          key: "live",
-          title: "A viewer asks, \"How much a month?\" Don't keep them waiting.",
-          body: [
-            "Change the deposit and every instalment is recalculated at once. When a viewer mentions their salary, the cars that fit appear straight away (Drive). There is no need to retype a poster for each car.",
-            `Want to post a loan calculation image? It comes with your own name on it. Spark includes ${LITE_POSTERS} cars a month, free.`,
-          ],
-          tag: "Estimates only. The bank decides.",
-          cta: "Go live free",
-        },
-      ],
-      close: "Free for a week, no card needed. If anything doesn't work, tell us on WhatsApp and we'll fix it.",
-      mock: {
-        sample: "Sample, not a real seller",
-        review: "Easy to deal with. The car was as shown.",
-        sold: "Sold",
-        today: "Today",
-        rows: [
-          { who: "Aiman", car: "Myvi", why: "Not replied yet" },
-          { who: "Siti", car: "Saga", why: "Silent 8 days", hot: true },
-          { who: "Kumar", car: "Vios", why: "Insurance due in 12 days" },
-        ],
-        comment: "Deposit RM5k, how much a month?",
-        carName: "Sample car",
-        loan: "Loan",
-        years: "years",
-        note: "Estimate at 6.5% EIR. The bank decides.",
-      },
-    },
-    // Feature reels (owner, 2026-12-11): the three features sellers use most,
-    // ranked by 60 days of real use (Live 257 sessions, leads 48, posters 11).
-    // Scenario chat bubbles, one per pillar: see the note on MS.short.scenarios.
-    scenarios: {
-      kicker: "A typical SA's day",
-      title: "Three everyday jobs, after Drevo.",
-      note: "A typical SA situation, written by Drevo. Not a review from a real user.",
-      items: [
-        {
-          key: "loan",
-          label: "Loan check · DSR",
-          before: "Weeks of serving a buyer, then finding out the loan will never be approved.",
-          says: "Since using Drevo, I spend less time on buyers who are only testing the SA. I know early who to serve and who not to.",
-          how: "The buyer fills in the loan check themselves: DSR, credit record and applications elsewhere.",
-          fine: "The buyer's own answers, not a bank check.",
-          tag: "Drive",
-        },
-        {
-          key: "deals",
-          label: "Brand deals · Rebate",
-          before: "This month's rebate and gifts sent to each buyer, one by one.",
-          says: "Since signing up with Drevo, work is calmer and customers come to me.",
-          how: "Your rebate and gifts show on Drevo Deals, where buyers compare offers.",
-          fine: "",
-          tag: "Drive",
-        },
-        {
-          key: "live",
-          label: "Live · Monthly instalment",
-          before: "A viewer asks the monthly, the calculator is still opening, the viewer is gone.",
-          says: "Now when a viewer asks how much a month, I answer right there on the live. They don't have time to leave.",
-          how: "Change the deposit and the 9, 7 and 5 year instalments update at once.",
-          fine: "Estimate only. The bank decides.",
-          tag: "Free on Spark",
-        },
-      ],
-      beforeLabel: "Before",
-    },
     feedback: {
-      kicker: "Real feedback",
       title: "From SAs who use Drevo.",
-      note: "Real screenshots from SAs on Drevo.",
       pageLink: "See this SA's page",
     },
     reels: {
-      kicker: "See it work",
       title: "Three jobs, done in seconds.",
       replay: "Play again",
       perMonth: "/mo",
@@ -399,21 +200,18 @@ const EN = {
         live: {
           kicker: "Live · Budget",
           title: "A viewer asks, \u201cI take home 3.5k, which car fits?\u201d",
-          line: "Type their pay. The cars that fit the budget show on camera, by their # number.",
           note: "Real Live screen, sample cars. Estimate at 35% of take-home pay. The bank decides.",
           aria: "Live Budget: take-home pay RM3,500 typed in, three cars that fit listed with their monthly",
         },
         leads: {
           kicker: "Buyer list",
           title: "A buyer silent for 8 days? Not lost any more.",
-          line: "WhatsApp, chat and bookings land in one list. Anyone left waiting turns red, with the message already written. You press send.",
           note: "Real Drive screen, sample buyers.",
           aria: "Lead list: a buyer waiting 8 days is messaged on WhatsApp and moves to Contacted",
         },
         poster: {
           kicker: "Loan poster",
           title: "One car, one loan poster. Ready in seconds.",
-          line: "Price, deposit and the 9, 7 and 5 year monthly, with your own name. Post it to TikTok or your status.",
           note: "Real poster from the app. Sample seller, number hidden.",
           aria: "Loan poster for a Proton S70 with 9, 7 and 5 year instalments, downloaded",
         },
@@ -476,7 +274,28 @@ const EN = {
       line: "Put it in your TikTok bio or WhatsApp status. Buyers tap a car and reach you.",
       chips: ["Your own page", "On the marketplace", "WhatsApp, chat, booking"],
     },
-    plansKicker: "Pricing",
+    // The Apex sections on /for-salesmen (salesmanLanding/ApexSections.jsx); also read by the
+    // crawler page in api/og.js. The DM, button and reply words are the ones _shared/commentDm.js sends.
+    // The Apex sections on /for-salesmen (salesmanLanding/apex/ApexSections.jsx); also read by the
+    // crawler page in api/og.js. Few words on purpose (owner, 2026-12-28). The DM, button and reply
+    // words are the ones _shared/commentDm.js sends.
+    apex: {
+      kicker: "Drevo Apex",
+      title: "Add a car. The post goes up by itself.",
+      per: "a month",
+      sample: "Sample data",
+      post: { title: "Add it once. It is on Facebook and Instagram." },
+      chat: {
+        title: "Comment “harga”, the link lands in their DM.",
+        comment: "harga?",
+        dm: "Hi, thanks for your interest in this Toyota GR86. Full photos, the price and the loan calculator are at this link.",
+        button: "View car",
+        reply: "Sent to your DM, please check your inbox.",
+        lead: "New buyer",
+      },
+      stats: { title: "See each post's views." },
+      dash: { title: "Every visit, on one screen." },
+    },
     plansTitle: "Pay monthly, or once a year.",
     // Hero (owner, 2026-10-28): laid out like a product-box ad. Two leads
     // asked "is it monthly?" and took the product for a calculator, so the
@@ -489,8 +308,6 @@ const EN = {
       h1a: "Stop switching between WhatsApp, Excel and a calculator.",
       h1b: "One app, all done.",
       sub: "For car salesmen",
-      lead: "A viewer asks the monthly on your live, you answer on the spot. After the live, every buyer lands in one list, not lost in your chats.",
-      tryLink: "Try the calculator first",
       note: `No card. After ${TRIAL_DAYS} days, RM${PREMIUM_PRICE} a month, or keep using Spark free.`,
       sticky: `Start ${TRIAL_DAYS} days free`,
       line: "A car loan calculator for your lives, a dashboard, and a CRM for every lead. Follow up until the deal closes. One app, no more Excel.",
@@ -500,30 +317,15 @@ const EN = {
         { title: "Leads", line: "Every buyer has a stage, never lost in your chats.", alt: "Lead pipeline: buyers sorted by stage, each with the car, price and a WhatsApp button" },
       ],
       proofSellers: "salesmen use Drevo",
-      proofPaying: "pay for Drive",
       proofCars: "live cars on Drevo",
       shotsNote: "Real app screens, sample data.",
-      badges: ["No credit card", "No contract", "Nothing charged automatically", `Up to ${PREMIUM_CAP} cars`],
       priceKicker: "Drive",
       price: `RM${PREMIUM_PRICE}`,
       per: "/month",
       priceNote: `First ${TRIAL_DAYS} days free`,
       billing: `Paid month by month. ${TRIAL_DAYS} days free, then RM${PREMIUM_PRICE} a month (about RM${PER_DAY} a day) if you keep it.`,
       cta: `Start ${TRIAL_DAYS} days free`,
-      liteLink: "Or start free on Spark",
-      tryKicker: "Try it",
       tryTitle: "Tap a deposit. Watch the monthly change.",
-    },
-    // Plan cards (owner, 2026-10-28): the hero's three parts on both cards,
-    // so Lite vs Premium reads part by part, then how paying works in three
-    // steps, because two leads could not tell whether Premium is monthly.
-    planCards: {
-      payKicker: "How paying works",
-      paySteps: [
-        { when: `Day 1 to ${TRIAL_DAYS}`, title: "Free", line: "All of Drive. No card asked." },
-        { when: `Day ${TRIAL_DAYS + 1}`, title: `Pay RM${PREMIUM_PRICE}`, line: "Scan the DuitNow QR in the app and WhatsApp us. Drive runs another month." },
-        { when: "Every month after", title: "Pay again, or stop", line: "Not paid? You go back to free Spark. Your page, cars and leads stay." },
-      ],
     },
   },
   plans: {
@@ -548,7 +350,6 @@ const EN = {
   },
 
   faq: {
-    kicker: "Questions",
     title: "Good to know.",
     more: "More questions ({n})",
     less: "Fewer questions",
@@ -617,9 +418,6 @@ const EN = {
 
   final: {
     titleLines: ["Your next live,", "already worked out."],
-    body: "Every car you list becomes a screen with its monthlies ready.",
-    liteLink: "Or try Drive free for 7 days",
-    trust: ["Free on Spark", "Number hidden until you tap", "One link for your bio"],
   },
 
   // Crawler-only headings (api/og.js).
@@ -651,7 +449,6 @@ const MS = {
   liveCta: "Mula live percuma",
   premiumCta: "Cuba Drive percuma 7 hari",
   liteCta: "Mula percuma dengan Spark",
-  band: { before: "Setiap kereta yang di-listing juga masuk marketplace ", strong: "drevo.my", after: "" },
 
   demo: {
     label: "Live presentation, demo sebenar dengan kereta sebenar",
@@ -692,97 +489,7 @@ const MS = {
     ],
   },
 
-  tour: {
-    kicker: "Dalam app",
-    title: "Apa yang ada dalam setiap pelan",
-    toggleAria: "Pilih pelan",
-    plus: "Semua yang ada dalam Spark, dan lebih lagi di setiap tab.",
-    seeLite: "Tengok Spark",
-    more: "Tengok {n} lagi",
-    less: "Tunjuk sikit",
-    shotPending: "Screenshot akan datang",
-    plans: {
-      lite: { label: "Spark", price: "Percuma", cta: "Daftar percuma" },
-      premium: { label: "Drive", price: "RM35/bln", cta: "Mula Drive" },
-    },
-    sections: {
-      liteLeads: {
-        tab: "Lead",
-        alt: "Senarai lead Spark: pembeli dengan kereta, harga dan stage, dan butang WhatsApp pada setiap satu",
-        title: "Setiap pembeli ada stage, tak hilang dalam chat.",
-        line: "Alert di telefon bila pembeli baru masuk.",
-      },
-      dashboard: {
-        tab: "Dashboard",
-        alt: "Dashboard Drive: lead yang tunggu follow-up, booking hari ini, dan bilangan lead, tap WhatsApp, lawatan page dan kereta terjual bulan ini",
-        title: "Buka app. Terus tahu siapa nak dilayan hari ni.",
-        line: "Follow up yang dah sampai masa dan booking hari ini, paling atas.",
-      },
-      assistant: {
-        tab: "Pembantu",
-        alt: "Feed Pembantu: satu booking nak disahkan, pembeli yang tanya pasal kereta, kereta tiada view 3 hari dengan butang kongsi dan poster, dan ringkasan pagi",
-        title: "Satu feed untuk semua yang perlu dibuat hari ni.",
-        line: "Booking nak disahkan, pembeli menunggu dan kereta senyap, dengan butang untuk setiap satu.",
-      },
-      listings: {
-        tab: "Listing Saya",
-        alt: "Tab listing: kad kereta dengan gambar, harga, status, views dan pertanyaan, serta butang Caption dan Edit",
-        title: "Setiap kereta dalam satu kad.",
-        line: "Status, views, pertanyaan dan apa nak dibaiki, untuk setiap kereta.",
-      },
-      chat: {
-        tab: "Chat",
-        alt: "Tab chat: perbualan pembeli, setiap satu dengan kereta yang ditanya dan bilangan mesej belum dibaca",
-        title: "Pembeli chat terus dalam app.",
-        line: "Setiap chat tunjuk kereta yang ditanya, dan terus masuk senarai lead.",
-      },
-      premiumLeads: {
-        tab: "Lead",
-        alt: "Pipeline lead dengan filter stage dan kad pembeli ditanda belum dihubungi berserta berapa hari dia tunggu",
-        title: "Setiap pembeli ada stage, tak hilang dalam chat.",
-        line: "Pembeli yang belum dibalas ditanda, dengan berapa hari dia tunggu.",
-      },
-      inbox: {
-        tab: "Peti Masuk",
-        alt: "Tab peti masuk: booking yang tunggu pengesahan dan kalendar seminggu untuk test drive dan viewing",
-        title: "Semua test drive dalam satu kalendar.",
-        line: "Sahkan booking atau tukar masa dengan satu tap.",
-      },
-      sold: {
-        tab: "Terjual",
-        alt: "Tab terjual: deal yang dah won dalam handover dengan kemajuan dan langkah seterusnya, pindah milik JPJ",
-        title: "Won belum bermakna selesai. Handover, langkah demi langkah.",
-        line: "Deal won terus dapat senarai semak handover 8 langkah.",
-      },
-      analytics: {
-        tab: "Analitik",
-        alt: "Tab analitik: komisen dan kereta terjual, langkah di mana paling banyak deal berhenti, dan kadar closing",
-        title: "Cari di mana deal terlepas.",
-        line: "Kadar closing, komisen dan langkah di mana deal berhenti.",
-      },
-      loans: {
-        tab: "Pinjaman",
-        alt: "Tab pinjaman: semakan loan yang perlu dibaiki dan dua permohonan bank, satu dalam proses dan satu lulus",
-        title: "Semak loan dulu, sebelum bank tolak.",
-        line: "Apa nak dibaiki dulu, lepas tu setiap permohonan bank dalam satu senarai.",
-      },
-      outreach: {
-        tab: "Outreach",
-        alt: "Tab outreach: lead panas, suam dan sejuk, yang dihubungi hari ini, dan butang untuk mesej semua lead panas",
-        title: "Lead senyap? Mesej semua sekali gus.",
-        line: "Mesej dah siap ditulis. Tekan hantar sendiri.",
-      },
-    },
-  },
 
-  pageVideo: {
-    kicker: "Page Drive",
-    title: "Tengok page Drive sebenar, dari atas sampai bawah.",
-    line: "Pilih model dan varian, kalkulator loan, borang booking dan cerita sendiri, semua dalam satu link untuk bio.",
-    open: "Buka page contoh",
-    note: "Dirakam di komputer dari page contoh, menunjukkan model Perodua. Bahagian bertanda EXAMPLE ialah kandungan contoh.",
-    alt: "Page seller Drive di komputer, ditatal dari atas ke bawah: profil, pilihan model, kereta, kalkulator loan, borang booking, tentang saya dan ulasan",
-  },
 
   features: {
     kicker: "Percuma dengan Spark",
@@ -822,120 +529,13 @@ const MS = {
   },
 
   short: {
-    painKicker: "Pernah jadi begini?",
-    pains: [
-      "Pembeli hantar mesej di WhatsApp malam tadi. Pagi ini terlupa balas.",
-      "Penonton tanya, \"Deposit RM5k, berapa sebulan?\" Kalkulator masih dibuka, penonton sudah pergi.",
-      "Gambar testimoni dihantar satu demi satu, dan pembeli seterusnya tanya soalan yang sama.",
-    ],
-    painFixes: [
-      "Pagi ni, senarai siapa nak dibalas dah siap.",
-      "Tap deposit, monthly keluar depan kamera.",
-      "Satu link: semua kereta, ulasan dan kereta terjual.",
-    ],
-    angles: {
-      items: [
-        {
-          key: "page",
-          title: "Penat hantar gambar testimoni satu demi satu?",
-          body: [
-            "Cukup satu link. Semua kereta, ulasan pembeli dan kereta yang sudah terjual ada di situ. Letak di bio TikTok, atau hantar kepada sesiapa yang tanya.",
-            "Kereta terjual hanya tunjuk kereta dan bulan jualan. Harga dan nama pembeli tidak pernah ditunjuk.",
-          ],
-          tag: "Ulasan dan kereta terjual: Drive",
-          cta: "Buat page percuma",
-        },
-        {
-          key: "followup",
-          title: "Pembeli sudah hantar mesej. Esok baru teringat untuk balas.",
-          body: [
-            "Pembeli daripada WhatsApp, chat dan tempahan masuk ke satu tempat. Setiap pagi, senarai orang untuk dihubungi sudah siap. Pembeli yang senyap seminggu ditandakan merah.",
-            "Pembeli lama turut ada. Bila road tax atau insurans hampir tamat, ada peringatan. Jualan seterusnya mungkin datang daripada pelanggan yang sudah percaya.",
-          ],
-          tag: "Drive",
-          cta: "Cuba Drive percuma 7 hari",
-        },
-        {
-          key: "live",
-          title: "Penonton tanya, \"Berapa sebulan?\" Jangan biar dia tunggu.",
-          body: [
-            "Tukar deposit, semua ansuran dikira semula serta-merta. Bila penonton sebut gaji, kereta yang sesuai terus nampak (Drive). Poster tidak perlu ditaip semula untuk setiap kereta.",
-            `Mahu post gambar kiraan loan? Siap dengan nama sendiri. Spark beri ${LITE_POSTERS} kereta sebulan, percuma.`,
-          ],
-          tag: "Anggaran sahaja. Bank yang tentukan.",
-          cta: "Mula live percuma",
-        },
-      ],
-      close: "Percuma seminggu, tanpa kad. Kalau ada yang tidak jalan, beritahu di WhatsApp dan kami baiki.",
-      mock: {
-        sample: "Contoh, bukan seller sebenar",
-        review: "Senang berurusan. Kereta sama seperti gambar.",
-        sold: "Terjual",
-        today: "Hari ini",
-        rows: [
-          { who: "Aiman", car: "Myvi", why: "Belum dibalas" },
-          { who: "Siti", car: "Saga", why: "Senyap 8 hari", hot: true },
-          { who: "Kumar", car: "Vios", why: "Insurans tamat 12 hari lagi" },
-        ],
-        comment: "Deposit RM5k, berapa sebulan?",
-        carName: "Contoh kereta",
-        loan: "Loan",
-        years: "tahun",
-        note: "Anggaran pada 6.5% EIR. Bank yang tentukan.",
-      },
-    },
-    // Scenario chat bubbles, one per pillar (owner, 2026-12-16: "as scenarios").
-    // These are what a typical SA would say, written by Drevo. Never add a name,
-    // photo, star rating or anything that makes one read as a real person's review:
-    // the label (scenarios.note) must stay on screen with them. Real words from real
-    // sellers go in FEEDBACK_SHOTS (src/config/salesmanFeedback.js) as screenshots.
-    // Formal Malay (owner, 2026-12-16): no "dah", "tak", "kat", "ni"; no English
-    // except words Malaysians use as is (DSR, SA, live).
-    scenarios: {
-      kicker: "Situasi biasa SA",
-      title: "Tiga kerja harian SA, selepas menggunakan Drevo.",
-      note: "Situasi lazim seorang SA, ditulis oleh Drevo. Bukan ulasan pengguna sebenar.",
-      items: [
-        {
-          key: "loan",
-          label: "Semak loan · DSR",
-          before: "Berminggu-minggu melayan pembeli, kemudian baru tahu loan tidak akan lulus.",
-          says: "Selepas menggunakan Drevo, saya kurang melayan pembeli yang hanya menguji SA. Saya tahu lebih awal siapa yang perlu dilayan dan siapa yang tidak.",
-          how: "Pembeli isi semakan loan sendiri: DSR, rekod kredit dan permohonan di tempat lain.",
-          fine: "Jawapan pembeli sendiri, bukan semakan bank.",
-          tag: "Drive",
-        },
-        {
-          key: "deals",
-          label: "Tawaran jenama · Rebat",
-          before: "Rebat dan hadiah bulan ini dihantar kepada pembeli satu demi satu.",
-          says: "Sejak mendaftar dengan Drevo, kerja menjadi lebih tenang dan pelanggan datang sendiri.",
-          how: "Rebat dan hadiah anda dipaparkan di Drevo Deals, tempat pembeli membandingkan tawaran.",
-          fine: "",
-          tag: "Drive",
-        },
-        {
-          key: "live",
-          label: "Live · Ansuran bulanan",
-          before: "Penonton bertanya ansuran bulanan, kalkulator masih dibuka, penonton sudah pergi.",
-          says: "Sekarang, apabila penonton bertanya berapa sebulan, saya terus menjawab semasa live. Penonton tidak sempat beredar.",
-          how: "Tukar deposit, ansuran 9, 7 dan 5 tahun dikira semula serta-merta.",
-          fine: "Anggaran sahaja. Bank yang tentukan.",
-          tag: "Percuma dengan Spark",
-        },
-      ],
-      beforeLabel: "Sebelum",
-    },
     // Real feedback screenshots (FEEDBACK_SHOTS). The section stays hidden until
     // there is at least one.
     feedback: {
-      kicker: "Maklum balas sebenar",
       title: "Daripada SA yang menggunakan Drevo.",
-      note: "Tangkap layar sebenar daripada SA di Drevo.",
       pageLink: "Lihat page SA ini",
     },
     reels: {
-      kicker: "Tengok sendiri",
       title: "Tiga kerja, siap dalam beberapa saat.",
       replay: "Main semula",
       perMonth: "/bulan",
@@ -944,21 +544,18 @@ const MS = {
         live: {
           kicker: "Live · Bajet",
           title: "Penonton tanya, \u201cGaji 3.5k, dapat kereta apa?\u201d",
-          line: "Taip gaji dia. Kereta yang muat bajet keluar terus depan kamera, ikut nombor #.",
           note: "Skrin sebenar Live, kereta contoh. Anggaran pada 35% gaji bersih. Bank yang tentukan.",
           aria: "Bajet Live: gaji bersih RM3,500 ditaip, tiga kereta yang muat disenaraikan dengan monthly",
         },
         leads: {
           kicker: "Senarai pembeli",
           title: "Pembeli senyap 8 hari? Tak terlepas lagi.",
-          line: "WhatsApp, chat dan tempahan masuk satu senarai. Yang lama tak dibalas jadi merah, mesej dah siap ditulis. Tekan hantar sendiri.",
           note: "Skrin sebenar Drive, pembeli contoh.",
           aria: "Senarai lead: pembeli yang tunggu 8 hari dihantar WhatsApp dan masuk Dihubungi",
         },
         poster: {
           kicker: "Poster loan",
           title: "Satu kereta, satu poster kiraan. Siap dalam beberapa saat.",
-          line: "Harga, deposit dan ansuran 9, 7, 5 tahun, dengan nama sendiri. Terus post ke TikTok atau status.",
           note: "Poster sebenar dari app. Contoh seller, nombor disorok.",
           aria: "Poster loan Proton S70 dengan ansuran 9, 7 dan 5 tahun, dimuat turun",
         },
@@ -1021,15 +618,29 @@ const MS = {
       line: "Letak di bio TikTok atau status WhatsApp. Pembeli tap kereta, terus sampai ke anda.",
       chips: ["Page anda sendiri", "Masuk marketplace", "WhatsApp, chat, booking"],
     },
-    plansKicker: "Harga",
+    apex: {
+      kicker: "Drevo Apex",
+      title: "Tambah kereta. Siaran naik sendiri.",
+      per: "sebulan",
+      sample: "Contoh data",
+      post: { title: "Tambah sekali, naik ke Facebook dan Instagram." },
+      chat: {
+        title: "Komen “harga”, pautan terus ke DM.",
+        comment: "harga?",
+        dm: "Salam, terima kasih atas minat terhadap Toyota GR86 ini. Gambar penuh, harga dan kalkulator loan ada di pautan ini.",
+        button: "Lihat kereta",
+        reply: "Sudah dihantar ke DM, sila semak peti mesej.",
+        lead: "Pembeli baru",
+      },
+      stats: { title: "Nampak view setiap siaran." },
+      dash: { title: "Semua lawatan, satu skrin." },
+    },
     plansTitle: "Bayar bulanan, atau sekali setahun.",
     offer: {
       tag: "App siap guna",
       h1a: "Berhenti lompat antara WhatsApp, Excel dan kalkulator.",
       h1b: "Satu app, semua dah siap.",
       sub: "Untuk salesman kereta",
-      lead: "Pembeli tanya monthly masa live, terus jawab. Lepas live, setiap pembeli masuk satu senarai, tak hilang dalam chat.",
-      tryLink: "Cuba kalkulator dulu",
       note: `Tak perlu kad. Lepas ${TRIAL_DAYS} hari, RM${PREMIUM_PRICE} sebulan atau terus guna Spark percuma.`,
       sticky: `Mula ${TRIAL_DAYS} hari percuma`,
       line: "Kalkulator loan kereta untuk live, dashboard, dan CRM untuk semua lead. Follow up sampai deal. Satu app, tak perlu Excel lagi.",
@@ -1039,27 +650,15 @@ const MS = {
         { title: "Leads", line: "Setiap pembeli ada stage, tak hilang dalam chat.", alt: "Pipeline lead: pembeli disusun ikut stage, setiap satu dengan kereta, harga dan butang WhatsApp" },
       ],
       proofSellers: "salesman guna Drevo",
-      proofPaying: "bayar Drive",
       proofCars: "kereta aktif di Drevo",
       shotsNote: "Skrin app sebenar, data contoh.",
-      badges: ["Tak perlu kad kredit", "Tiada kontrak", "Tiada caj automatik", `Sampai ${PREMIUM_CAP} kereta`],
       priceKicker: "Drive",
       price: `RM${PREMIUM_PRICE}`,
       per: "/bulan",
       priceNote: `${TRIAL_DAYS} hari pertama percuma`,
       billing: `Bayar bulan ke bulan. ${TRIAL_DAYS} hari percuma, lepas tu RM${PREMIUM_PRICE} sebulan (lebih kurang RM${PER_DAY} sehari) kalau nak teruskan.`,
       cta: `Mula ${TRIAL_DAYS} hari percuma`,
-      liteLink: "Atau mula percuma dengan Spark",
-      tryKicker: "Cuba sendiri",
       tryTitle: "Tap deposit. Tengok monthly berubah.",
-    },
-    planCards: {
-      payKicker: "Cara bayaran",
-      paySteps: [
-        { when: `Hari 1 hingga ${TRIAL_DAYS}`, title: "Percuma", line: "Semua Drive. Tak minta kad." },
-        { when: `Hari ${TRIAL_DAYS + 1}`, title: `Bayar RM${PREMIUM_PRICE}`, line: "Scan DuitNow QR dalam app dan WhatsApp kami. Drive aktif sebulan lagi." },
-        { when: "Setiap bulan lepas tu", title: "Bayar lagi, atau berhenti", line: "Tak bayar? Akaun balik ke Spark yang percuma. Page, kereta dan lead kekal." },
-      ],
     },
   },
   plans: {
@@ -1084,7 +683,6 @@ const MS = {
   },
 
   faq: {
-    kicker: "Soalan",
     title: "Perlu tahu.",
     more: "Soalan lain ({n})",
     less: "Kurangkan soalan",
@@ -1147,9 +745,6 @@ const MS = {
 
   final: {
     titleLines: ["Live seterusnya,", "semua dah siap dikira."],
-    body: "Setiap kereta yang di-listing jadi satu skrin dengan monthly yang dah siap.",
-    liteLink: "Atau cuba Drive percuma 7 hari",
-    trust: ["Percuma dengan Spark", "Nombor tersembunyi sampai di-tap", "Satu link untuk bio"],
   },
 
   crawler: {

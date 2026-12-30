@@ -128,7 +128,7 @@ export function AddCarSheet({ open, onClose, onFull, onStock, onCsv, onAi }) {
         </div>
         <p style={{ ...INV_MICRO, margin: '16px 2px 8px' }}>Many cars</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <Row Icon={Upload} title="Import a CSV" sub="A spreadsheet in our column format." onClick={run(onCsv)} />
+          <Row Icon={Upload} title="Import Excel or CSV" sub="Your stock list, one car per row." onClick={run(onCsv)} />
           {onAi && <Row Icon={Bot} title="AI import" sub="Any stock list, spreadsheet or PDF. AI reads the cars out." onClick={run(onAi)} />}
         </div>
       </div>

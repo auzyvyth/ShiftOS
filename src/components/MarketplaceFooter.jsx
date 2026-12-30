@@ -30,7 +30,8 @@ const tierCaps = (k) => {
     : `${c.listingCap} listings · ${c.seatCap} seat${c.seatCap > 1 ? 's' : ''}`;
 };
 
-export default function MarketplaceFooter() {
+// sellerOnly (/for-salesmen): leave out the dealer advert and the dealer prices.
+export default function MarketplaceFooter({ sellerOnly = false }) {
   const { t } = useTranslation();
   const { settings, copyright } = useMarketplaceSettings();
   // The console can edit these texts (marketplace_settings). While one still equals the built-in
@@ -110,7 +111,7 @@ export default function MarketplaceFooter() {
     <footer className="bg-white border-t border-gray-100" style={{ fontFamily: "'Outfit', sans-serif" }}>
 
       {/* ── DrevoOS DMS band ─────────────────────────────────────────── */}
-      {settings.shiftos_band_enabled && (
+      {settings.shiftos_band_enabled && !sellerOnly && (
         <div id="shiftos" className="bg-gray-950 border-b border-white/5">
           <div className="max-w-6xl mx-auto px-5 py-10 flex flex-col md:flex-row items-center md:items-start gap-8 md:gap-16">
             <div className="flex-1 min-w-0">
@@ -162,7 +163,8 @@ export default function MarketplaceFooter() {
       <div className="border-b border-gray-100" style={{ background: '#F2F0EC' }}>
         <div className="max-w-xl mx-auto px-5 py-6 grid grid-cols-2 gap-x-6 gap-y-4">
           {(settings.trust_badges || []).map(({ text }, i) => {
-            const dflt = MARKETPLACE_FALLBACK.trust_badges[i]?.text === text ? t(DEFAULT_TRUST[i]) : text;
+            const built = MARKETPLACE_FALLBACK.trust_badges.findIndex((b) => b.text === text);
+            const dflt = built >= 0 ? t(DEFAULT_TRUST[built]) : text;
             const Icon = TRUST_ICONS[i % TRUST_ICONS.length];
             return (
               <div key={i} className="flex items-center gap-3 min-w-0">
@@ -245,7 +247,7 @@ export default function MarketplaceFooter() {
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.13em] text-gray-500 mb-4">{t('shell.pricing')}</p>
           <ul className="space-y-1">
-            {FOOTER_TIERS.map(({ key, href }) => {
+            {FOOTER_TIERS.filter(({ key }) => !sellerOnly || key.startsWith('salesman_')).map(({ key, href }) => {
               const cfg = PLAN_CONFIG[key];
               const open = openTier === key;
               return (

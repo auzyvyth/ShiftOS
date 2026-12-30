@@ -1,4 +1,4 @@
-import { getShareChannel, getRef, getShareTag } from "./refTracking";
+import { getShareChannel, getRef, getShareTag, getAdCode } from "./refTracking";
 import { hasConsent } from "./consent";
 import { shouldSkipTracking } from "./internalTraffic";
 import { apiUrl } from "./apiUrl";
@@ -68,6 +68,9 @@ export async function trackEvent(_supabase, eventType, payload = {}) {
     // The post's share tag (?c=, MKT-OVERVIEW), so Console > Marketplace > Overview counts each post.
     const tag = getShareTag();
     if (tag) row.metadata = { ...(row.metadata || {}), c: tag };
+    // The paid ad (?ad=, AD-COST), so the seller's Analytics can count each ad.
+    const ad = getAdCode();
+    if (ad) row.metadata = { ...(row.metadata || {}), ad };
     // keepalive: exit events fire on beforeunload and must outlive the page.
     await fetch(apiUrl("/api/track"), {
       method: "POST",

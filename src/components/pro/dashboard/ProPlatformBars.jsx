@@ -61,7 +61,7 @@ export default function ProPlatformBars({ rows, fallback = [], ready = true, sty
                 : { marginBottom: 5, color: W.sec, fontSize: 11.5 }}>
                 {ready ? nf(value) : ''}
               </span>
-              <span style={{ width: '100%', height: h, borderRadius: 3, borderTop: `3px solid ${best ? '#96ffbe' : '#965630'}`, background: best ? 'linear-gradient(180deg,#4ade80,rgba(20,60,36,0.15))' : 'linear-gradient(180deg,rgba(96,58,36,0.9),rgba(52,30,20,0.1))' }} />
+              <span className="pp-bar" style={{ width: '100%', height: h, borderRadius: 3, borderTop: `3px solid ${best ? '#96ffbe' : '#965630'}`, background: best ? 'linear-gradient(180deg,#4ade80,rgba(20,60,36,0.15))' : 'linear-gradient(180deg,rgba(96,58,36,0.9),rgba(52,30,20,0.1))' }} />
               <span style={{ marginTop: 8, fontSize: 10.5, color: W.muted, whiteSpace: 'nowrap' }}>{SHORT[key] || t(`salesmanPremium.proDash.${key}`)}</span>
             </div>
           );

@@ -1,0 +1,103 @@
+/* Side-menu browse on the marketplace home (SideMenuBrowse.jsx). Below 760px the
+   rail is narrow (names small, drawn cars alone) and the cards stack; from 760px it
+   opens out, and the round arrow folds it back. */
+
+.sm { display: flex; margin-top: 14px; border-radius: 22px; background: #fff; overflow: hidden;
+  box-shadow: 0 2px 4px rgba(15,17,21,.05), 0 12px 30px rgba(15,17,21,.08); }
+.sm button { font-family: 'Outfit', system-ui, sans-serif; cursor: pointer; border: 0; -webkit-tap-highlight-color: transparent; }
+.sm button:focus-visible, .sm-all:focus-visible, .sm-model:focus-visible, .sm-none a:focus-visible { outline: 2px solid #0f1115; outline-offset: 2px; }
+
+.sm-rail { flex: none; display: flex; flex-direction: column; padding: 14px 0 18px 8px;
+  background: linear-gradient(180deg, #f7d9db 0%, #f4e8e8 50%, #f0eeeb 100%); }
+.sm--brand .sm-rail { width: 104px; }
+.sm--body .sm-rail { width: 70px; }
+.sm-panel { flex: 1; min-width: 0; padding: 14px 10px 16px; }
+
+.sm-brandbar { display: none; }
+.sm-switch { display: flex; flex-direction: column; margin: 0 10px 12px 0; padding: 3px; border-radius: 19px; background: rgba(255,255,255,.6); }
+.sm-switch button { min-height: 34px; padding: 0 6px; border-radius: 16px; background: none; color: #0f1115; font-size: 11.5px; font-weight: 600; }
+.sm-switch button[aria-pressed="true"] { background: #0f1115; color: #fff; font-weight: 700; }
+
+.sm-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sm .sm-item { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: calc(100% - 10px);
+  min-height: 46px; padding: 0 8px; border-radius: 999px; background: rgba(255,255,255,.6); color: #0f1115; text-align: left;
+  transition: background-color .18s, color .18s, transform .18s cubic-bezier(.2,.8,.2,1); }
+.sm .sm-item--body { justify-content: center; padding: 0; }
+.sm .sm-item--body svg { flex: none; width: 40px; height: auto; }
+/* The picked tab: white, running into the panel, with the two curves that join them. */
+.sm .sm-item[aria-pressed="true"] { width: 100%; background: #fff; color: #dc2626; border-radius: 999px 0 0 999px; }
+.sm-item[aria-pressed="true"]::before, .sm-item[aria-pressed="true"]::after { content: ""; position: absolute; right: 0; width: 18px; height: 18px; pointer-events: none; }
+.sm-item[aria-pressed="true"]::before { top: -18px; background: radial-gradient(circle at 0 0, transparent 17.5px, #fff 18px); }
+.sm-item[aria-pressed="true"]::after { bottom: -18px; background: radial-gradient(circle at 0 100%, transparent 17.5px, #fff 18px); }
+.sm-item--brand .sm-name { flex: 1; min-width: 0; padding-top: 2px; font-family: 'Bebas Neue', Impact, sans-serif; font-size: 17px; line-height: 1.05;
+  letter-spacing: .02em; overflow-wrap: anywhere; }
+/* Tighter on the narrow rail, so a long name like Volkswagen stays on one line. */
+.sm .sm-item--brand { padding: 0 6px; }
+.sm-item--body .sm-name, .sm-count, .sm-wide { display: none; }
+.sm .sm-more { align-self: flex-start; margin-top: 8px; padding: 8px 8px; background: none; color: #dc2626; font-size: 12px; font-weight: 700; }
+
+.sm-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 12px; }
+.sm-title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; }
+.sm-title h3 { margin: 0; font-family: 'Bebas Neue', Impact, sans-serif; font-weight: 400; font-size: 36px; line-height: 1; color: #0f1115; overflow-wrap: anywhere; }
+.sm-title span { width: 100%; font-size: 12.5px; font-weight: 500; color: #5b6270; }
+.sm-all, .sm-none a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: #dc2626; font-size: 13.5px; font-weight: 700; text-decoration: none; }
+.sm-all svg, .sm-none a svg { width: 16px; height: 16px; flex: none; }
+.sm-none p { margin: 24px 0 10px; font-size: 15px; line-height: 1.5; color: #4b515b; }
+
+.sm-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.sm-cards > * { min-width: 0; }
+.sm-model { display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background: #fff; color: #0f1115; text-decoration: none;
+  box-shadow: 0 0 0 1px rgba(15,17,21,.06), 0 4px 14px rgba(15,17,21,.07); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+.sm-model img, .sm-noimg { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #f5f5f7; color: #9ca3af; }
+.sm-model b { padding: 10px 12px 0; font-size: 14px; font-weight: 700; }
+.sm-model small { padding: 3px 12px 12px; font-size: 12.5px; font-weight: 700; color: #dc2626; }
+/* A phone shows two models; the rest are one tap away. */
+.sm-cards--models .sm-model:nth-child(n+3) { display: none; }
+
+@media (hover: hover) and (pointer: fine) {
+  .sm .sm-item[aria-pressed="false"]:hover { background: #fff; color: #dc2626; transform: translateX(4px); }
+  .sm-model:hover { transform: translateY(-4px); }
+  .sm-all:hover, .sm-none a:hover { text-decoration: underline; }
+}
+
+@media (min-width: 600px) {
+  .sm-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .sm-cards--models .sm-model:nth-child(n+3) { display: flex; }
+}
+
+@media (min-width: 760px) {
+  .sm { margin-top: 18px; border-radius: 28px; }
+  .sm-panel { padding: 24px 24px 26px; }
+  .sm-head { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .sm-title h3 { font-size: clamp(40px, 4.4vw, 56px); }
+  .sm-title span { width: auto; font-size: 15px; }
+  .sm-all { font-size: 16px; white-space: nowrap; }
+
+  .sm-brandbar { display: flex; align-items: center; justify-content: space-between; margin: 0 16px 20px 0; }
+  .sm-brandbar img { box-sizing: content-box; padding: 9px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(15,17,21,.08); }
+  .sm .sm-brandbar button { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; padding: 0; border-radius: 50%; background: #fff; color: #5b6270; }
+  .sm-brandbar button svg { width: 16px; height: 16px; }
+
+  .sm:not(.sm--slim) .sm-rail { width: clamp(220px, 23vw, 290px); padding-left: 16px; }
+  .sm:not(.sm--slim) .sm-switch { flex-direction: row; margin-right: 18px; }
+  .sm:not(.sm--slim) .sm-switch button { flex: 1; }
+  .sm:not(.sm--slim) .sm-item { width: calc(100% - 18px); min-height: 52px; padding: 0 16px; gap: 14px; }
+  .sm:not(.sm--slim) .sm-item[aria-pressed="true"] { width: 100%; padding-right: 18px; }
+  .sm:not(.sm--slim) .sm-item[aria-pressed="false"] .sm-count { color: #8b919c; }
+  .sm:not(.sm--slim) .sm-item--brand .sm-name { font-size: 28px; }
+  .sm:not(.sm--slim) .sm-item--body { justify-content: flex-start; }
+  .sm:not(.sm--slim) .sm-item--body svg { width: 46px; }
+  .sm:not(.sm--slim) .sm-item--body .sm-name { display: block; flex: 1; font-size: 16px; font-weight: 600; }
+  .sm:not(.sm--slim) .sm-count { display: block; font-size: 14px; font-weight: 600; }
+  .sm:not(.sm--slim) .sm-wide { display: inline; }
+  .sm:not(.sm--slim) .sm-narrow { display: none; }
+  .sm:not(.sm--slim) .sm-more { padding-left: 16px; font-size: 15px; }
+
+  .sm--slim.sm--brand .sm-rail { width: 122px; }
+  .sm--slim.sm--body .sm-rail { width: 84px; }
+  .sm--slim .sm-brandbar { flex-direction: column; gap: 10px; margin-right: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm .sm-item, .sm-model { transition: none; }
+}

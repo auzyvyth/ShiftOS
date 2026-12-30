@@ -4,7 +4,7 @@ import { supabase } from "../../supabaseClient";
 import { toast } from "sonner";
 import {
  Calculator, Car, Check, ChevronDown, Download,
- Film, Play, Share2, Megaphone, Pencil, Pin, Plus, Sparkles, Tag, Trash2,
+ Film, Play, Share2, Megaphone, Pencil, Pin, Plus, Sparkles, Tag, Trash2, X,
 } from "lucide-react";
 // Both forms load when they open, not with the Listings tab.
 import { PRIVATE_CAR_LIMIT, privateCount } from "../../utils/privateCars";
@@ -116,7 +116,9 @@ export default function ListingsTab({
  const [postCar, setPostCar] = useState(null);
  const canPostSocial = !!socialAccess?.allowed && (socialAccess.accounts || []).some((a) => a.state === "connected");
  const statusLabel = (st) => t(`salesmanPremium.lst.status.${st}`, { defaultValue: st });
- const enriched = myListings.map((car) => {
+ // Dealer cars on a broker's page sit in the same list, tagged (hooks/useDealerStockCars.js).
+ const allCars = dealerCars.length ? [...myListings, ...dealerCars] : myListings;
+ const enriched = allCars.map((car) => {
  const stats = carStatsMap[car.id] ?? {};
  const views = stats.views || 0;
  const enqs = stats.enquiries || 0;
@@ -153,7 +155,7 @@ export default function ListingsTab({
  const STATUS_TABS = [
  { key: "pending_approval", label: t("salesmanPremium.lst.tabPending"), count: myListings.filter((c) => c.status === "pending_approval").length, optional: true },
  { key: "rejected", label: statusLabel("rejected"), count: myListings.filter((c) => c.status === "rejected").length, optional: true },
- { key: "available", label: statusLabel("available"), count: myListings.filter((c) => (c.status || "available") === "available").length },
+ { key: "available", label: statusLabel("available"), count: allCars.filter((c) => (c.status || "available") === "available").length },
  { key: "reserved", label: statusLabel("reserved"), count: myListings.filter((c) => c.status === "reserved").length },
  { key: "sold", label: statusLabel("sold"), count: myListings.filter((c) => c.status === "sold").length },
  { key: "private", label: statusLabel("private"), count: privateCount(myListings), optional: true },
@@ -193,7 +195,7 @@ export default function ListingsTab({
      it to review (CarForm needsApproval). */}
  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
  <p style={{ margin: 0, fontSize: 18, fontWeight: 700, color: P.text, letterSpacing: "-0.01em" }}>
- {t("salesmanPremium.lst.title", { n: myListings.length })}
+ {t("salesmanPremium.lst.title", { n: allCars.length })}
  </p>
  <button className={capBlocked ? undefined : "lk-red"}
  data-tour-id="lst-full"
@@ -234,50 +236,7 @@ export default function ListingsTab({
  {/* BROKER-2: the dealer cars this broker has put on their page, FIRST (owner, 2026-11-15: they showed on
      the mini page and nowhere in Listings). Read-only: the dealer owns the car, so no edit or status here.
      Share carries the broker's ?ref=, Pin keeps it first on the mini page, Remove takes it off the page. */}
- {dealerCars.length > 0 && (
- <div style={{ background: P.card, borderRadius: P.radius.card, marginBottom: 14, overflow: "hidden" }}>
- <p style={{ margin: 0, padding: "14px 16px 8px", fontSize: 12, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: P.textMuted }}>
- {t("salesmanPremium.dealerCars.header", { count: dealerCars.length })}
- </p>
- {dealerCars.map((c) => {
- const pinned = pinnedIds.includes(c.id);
- const title = [c.year, c.brand, c.model, c.variant].filter(Boolean).join(" ");
- return (
- <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 16px", borderTop: `1px solid ${P.line}` }}>
- <div style={{ width: 56, height: 42, borderRadius: 8, background: P.raised, overflow: "hidden", flexShrink: 0 }}>
- {c.image && <img src={c.image} alt="" loading="lazy" width="56" height="42" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />}
- </div>
- <div style={{ minWidth: 0, flex: 1 }}>
- <p style={{ margin: 0, fontSize: 13.5, fontWeight: 600, color: P.text, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{title}</p>
- <p style={{ margin: "2px 0 0", fontSize: 12, color: P.textSec, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
- {c.selling_price ? `RM ${Number(c.selling_price).toLocaleString("en-MY")}` : ""}{c.dealerName ? ` · ${t("salesmanPremium.dealerCars.carOf", { dealer: c.dealerName })}` : ""}{Number(c.commission) > 0 ? ` · ${t("salesmanPremium.dealerCars.earn", { amount: Number(c.commission).toLocaleString("en-MY") })}` : ""}
- </p>
- </div>
- {onTogglePin && (
- <button onClick={() => onTogglePin(c.id)} title={pinned ? t("salesmanPremium.dealerCars.unpin") : t("salesmanPremium.dealerCars.pin")} aria-label={pinned ? t("salesmanPremium.dealerCars.unpin") : t("salesmanPremium.dealerCars.pin")} aria-pressed={pinned}
- style={{ width: 36, height: 36, borderRadius: P.radius.row, border: "none", cursor: "pointer", background: pinned ? P.hover : P.raised, color: pinned ? P.text : P.textMuted, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
- <Pin size={14} />
- </button>
- )}
- {handleListingShare && (
- <button onClick={() => handleListingShare(c)} title={t("salesmanPremium.dealerCars.share")} aria-label={t("salesmanPremium.dealerCars.share")}
- style={{ width: 36, height: 36, borderRadius: P.radius.row, border: "none", cursor: "pointer", background: P.raised, color: P.text, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
- <Share2 size={14} />
- </button>
- )}
- {onRemoveDealerCar && (
- <button onClick={() => onRemoveDealerCar(c)} title={t("salesmanPremium.dealerCars.removeFromPage")} aria-label={t("salesmanPremium.dealerCars.removeFromPage")}
- style={{ height: 36, padding: "0 12px", borderRadius: P.radius.row, border: "none", cursor: "pointer", background: P.raised, color: P.textSec, fontSize: 12, fontWeight: 600, fontFamily: "inherit", flexShrink: 0 }}>
- {t("salesmanPremium.common.remove")}
- </button>
- )}
- </div>
- );
- })}
- </div>
- )}
-
- {myListings.length > 0 && (
+ {allCars.length > 0 && (
  <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
  {/* Status pills */}
  <div style={{ display: "flex", gap: 6, overflowX: "auto", scrollbarWidth: "none", WebkitOverflowScrolling: "touch", minWidth: 0, maxWidth: "100%" }}>
@@ -301,7 +260,7 @@ export default function ListingsTab({
  </div>
  )}
 
- {myListings.length === 0 ? (
+ {allCars.length === 0 ? (
  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, padding: "52px 24px", background: P.card, borderRadius: P.radius.card, textAlign: "center" }}>
  <div style={{ width: 52, height: 52, borderRadius: "50%", background: P.raised, display: "flex", alignItems: "center", justifyContent: "center" }}>
  <Car size={24} color={P.textMuted} />
@@ -326,6 +285,9 @@ export default function ListingsTab({
  // Private (PRIVATE-1): only the seller sees it, so no share button and no public link.
  const isPrivate = car.status === "private";
  const isLive = !isSold && !isReserved && !isPending && !isRejected && !isPrivate;
+ // The dealer's car: no edit, status or delete. The poster and post tools wait for the full row.
+ const dealer = !!car.isDealerStock;
+ const canPromote = !dealer || car.isFullRow;
  const img = car.images?.[0];
  const name = [car.year, car.brand, car.model, car.variant].filter(Boolean).join(" ");
  const price = car.selling_price ? `RM ${Number(car.selling_price).toLocaleString("en-MY")}` : "—";
@@ -352,6 +314,7 @@ export default function ListingsTab({
  : isReserved ? statusLabel("reserved")
  : isPending ? `${statusLabel("pending_approval")} · ${t("salesmanPremium.lst.notVisible")}`
  : isPrivate ? `${statusLabel("private")} · ${t("privateCars.onlyYou")}`
+ : dealer ? t("salesmanPremium.dealerCars.tag")
  : null;
  return (
  <div
@@ -413,10 +376,13 @@ export default function ListingsTab({
  {disambiguator && (
  <span style={{ display: "block", fontSize: 12, fontWeight: 400, color: P.textMuted, marginTop: 2 }}>{disambiguator}</span>
  )}
+ {dealer && car.dealerName && (
+ <span style={{ display: "block", fontSize: 12, fontWeight: 400, color: P.textMuted, marginTop: 2 }}>{t("salesmanPremium.dealerCars.carOf", { dealer: car.dealerName })}</span>
+ )}
  </p>
  {/* Locked (pending / rejected): the state is already said on the
      card, and a disabled pill would just contradict it. */}
- {!isPending && !isRejected && (
+ {!dealer && !isPending && !isRejected && (
  <div style={{ position: "relative", flexShrink: 0 }}>
  {(() => {
  const cur = normStatus(car.status || "available");
@@ -464,6 +430,9 @@ export default function ListingsTab({
  {/* Price + margin on one line */}
  <div style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap", marginBottom: 6, position: "relative" }}>
  <span style={{ fontSize: 18, fontWeight: 700, color: isSold ? P.textSec : P.text, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" }}>{price}</span>
+ {dealer && Number(car.commission) > 0 && (
+ <span style={{ fontSize: 12, fontWeight: 600, color: P.up, fontVariantNumeric: "tabular-nums" }}>{t("salesmanPremium.dealerCars.earn", { amount: Number(car.commission).toLocaleString("en-MY") })}</span>
+ )}
  {margin != null && (
  <span style={{ fontSize: 12, color: P.textMuted }}>
  {t("salesmanPremium.lst.myMargin")} <span style={{ fontWeight: 600, color: margin >= 0 ? P.up : P.accentText, fontVariantNumeric: "tabular-nums" }}>RM {margin.toLocaleString()}</span>
@@ -494,7 +463,7 @@ export default function ListingsTab({
  </div>
 
  {/* Traffic: one line. Hidden for sold, and for cars buyers can't see. */}
- {!isSold && !isRejected && !isPending && (
+ {!dealer && !isSold && !isRejected && !isPending && (
  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, fontSize: 12.5, color: P.textSec }}>
  <span style={{ fontVariantNumeric: "tabular-nums" }}>
  <strong style={{ color: P.text, fontWeight: 600 }}>{views}</strong> {t("salesmanPremium.lst.viewsLower")} · <strong style={{ color: P.text, fontWeight: 600 }}>{enquiries}</strong> {t("salesmanPremium.lst.enquiriesLower")}
@@ -504,7 +473,7 @@ export default function ListingsTab({
 
  {/* Offer for Drevo Deals (OFFERS-1): new-car model cards only. The line is visible on the card, so the
      seller never has to open the menu to find it. */}
- {offersOn && isModelCard(car) && !isSold && !isRejected && !isPending && offerSite && (() => {
+ {!dealer && offersOn && isModelCard(car) && !isSold && !isRejected && !isPending && offerSite && (() => {
  const o = findOffer(offerSite, car.model);
  return (
  <button type="button" onClick={() => setOfferCar(car)} data-tour-id="lst-offer"
@@ -522,11 +491,13 @@ export default function ListingsTab({
 
  {/* Next step: what happened to this car + the one thing to do (COACH-1).
      It replaced the quality bar, whose first fix it also covers. */}
+ {!dealer && (
  <CarNextStep
  step={step} car={car} lang={i18n.language}
  colors={{ text: P.text, sub: P.textSec, accent: P.accent, onAccent: P.onAccent, soft: P.raised, line: P.line }}
  onAction={onCoach}
  />
+ )}
 
  {/* Actions: Caption + Edit, everything else behind ··· */}
  <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: "auto" }}>
@@ -542,7 +513,7 @@ export default function ListingsTab({
  <button onClick={() => handleListingCopy(car, "wa")} title={t("salesmanPremium.lst.copyCaptionTitle")} style={{ ...cardBtn, color: copied === "wa" ? P.up : P.text }}>
  {copied === "wa" ? t("salesmanPremium.lst.copied") : t("salesmanPremium.lst.caption")}
  </button>
- <button onClick={() => setEditListing(car)} style={cardBtn}><Pencil size={12} /> {t("salesmanPremium.carActions.edit")}</button>
+ {!dealer && <button onClick={() => setEditListing(car)} style={cardBtn}><Pencil size={12} /> {t("salesmanPremium.carActions.edit")}</button>}
  </>
  )}
 
@@ -571,37 +542,39 @@ export default function ListingsTab({
  <button onClick={() => { openBroadcast(car); setActionMenuCarId(null); }} style={menuItem}>
  <Megaphone size={13} /> {t("salesmanPremium.carActions.broadcast")}
  </button>
- {canPostSocial && normStatus(car.status) === "available" && (
+ {canPostSocial && canPromote && normStatus(car.status) === "available" && (
  <button onClick={() => { setPostCar(car); setActionMenuCarId(null); }} style={{ ...menuItem, whiteSpace: "nowrap" }}>
  <Share2 size={13} /> {t("sellerSocial.menu")}
  </button>
  )}
- {AI_FEATURES_ENABLED && (
+ {AI_FEATURES_ENABLED && !dealer && (
  <button onClick={() => { generateAiCaptions(car); setActionMenuCarId(null); }} style={menuItem}>
  <Sparkles size={13} /> {t("salesmanPremium.carActions.aiCaption")}
  </button>
  )}
- {offersOn && isModelCard(car) && (
+ {!dealer && offersOn && isModelCard(car) && (
  <button onClick={() => { setOfferCar(car); setActionMenuCarId(null); }} style={{ ...menuItem, whiteSpace: "nowrap" }}>
  <Tag size={13} /> {t("offers.menu")}
  </button>
  )}
- {openLoanPoster && (
+ {canPromote && openLoanPoster && (
  <button data-tour-id="lst-poster" onClick={() => { openLoanPoster(car); setActionMenuCarId(null); }} style={menuItem}>
  <Calculator size={13} /> {t("salesmanPremium.lst.loanPoster")}
  </button>
  )}
  {/* Moving poster (IDEA-29): five animated designs from this car's photos. */}
- {openMotionPoster && (
+ {canPromote && openMotionPoster && (
  <button data-tour-id="lst-motion" onClick={() => { openMotionPoster(car); setActionMenuCarId(null); }} style={menuItem}>
  <Play size={13} /> {t("salesmanPremium.lst.motionPoster")}
  </button>
  )}
  {/* Studio: TikTok poster from this car. Post-list only, and it
      never writes back to the listing, so the listing photos stay clean. */}
+ {canPromote && (
  <button onClick={() => { openStudio(car); setActionMenuCarId(null); }} style={menuItem}>
  <Film size={13} /> {t("salesmanPremium.lst.tiktokPost")}
  </button>
+ )}
  {menuRule}
  </>
  )}
@@ -613,7 +586,11 @@ export default function ListingsTab({
  {menuRule}
  </>
  )}
- {confirmDeleteId === car.id ? (
+ {dealer ? (
+ <button onClick={() => { onRemoveDealerCar?.(car); setActionMenuCarId(null); }} style={{ ...menuItem, color: P.accentText, whiteSpace: "nowrap" }}>
+ <X size={13} /> {t("salesmanPremium.dealerCars.removeFromPage")}
+ </button>
+ ) : confirmDeleteId === car.id ? (
  <div style={{ padding: "8px 10px", display: "flex", gap: 6 }}>
  <button className="lk-red" onClick={() => handleDeleteListing(car.id)} disabled={deletingId === car.id} style={{ flex: 1, height: 32, fontSize: 12.5, borderRadius: P.radius.pill, border: "none", color: P.onAccent, cursor: deletingId === car.id ? "wait" : "pointer", opacity: deletingId === car.id ? 0.6 : 1, fontWeight: 600, fontFamily: "inherit" }}>{deletingId === car.id ? t("salesmanPremium.common.deleting") : t("salesmanPremium.common.delete")}</button>
  <button onClick={() => setConfirmDeleteId(null)} style={{ flex: 1, height: 32, fontSize: 12.5, borderRadius: P.radius.pill, background: P.raised, border: "none", color: P.textSec, cursor: "pointer", fontFamily: "inherit" }}>{t("salesmanPremium.common.cancel")}</button>

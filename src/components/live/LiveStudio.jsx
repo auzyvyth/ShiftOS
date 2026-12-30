@@ -881,16 +881,16 @@ const CSS = `
 .ls-live.sm i { width: 6px; height: 6px; }
 .ls-look { position: absolute; right: 16px; top: 14px; z-index: 2; height: 30px; padding: 0 12px 0 10px; border-radius: 15px; display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; color: #e8eaf0; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.16); cursor: pointer; }
 .ls-look:hover { background: rgba(255,255,255,.16); }
-.ls-logo { position: absolute; display: flex; align-items: center; gap: 5px; font-style: italic; font-weight: 900; letter-spacing: .02em; }
+.ls-logo { position: absolute; display: flex; align-items: center; gap: 5px; font-weight: 900; letter-spacing: .02em; }
 .ls-logo b { display: block; width: 10px; height: 18px; background: #e11b14; transform: skew(-20deg); flex: none; }
 .ls-sub { position: absolute; font-weight: 600; letter-spacing: .5em; font-size: 15px; color: #e8eaf0; white-space: nowrap; }
 .ls-brand { display: flex; align-items: center; gap: 12px; }
 .ls-n { letter-spacing: .02em; font-weight: 800; font-size: 14px; background: #e11b14; color: #fff; border-radius: 7px; padding: 2px 8px; }
-.ls-hrv { position: absolute; font-weight: 900; font-style: italic; letter-spacing: -.01em; line-height: 1; transform: skewX(-8deg) scaleX(1.3); transform-origin: left; text-shadow: 0 4px 18px rgba(0,0,0,.5); white-space: nowrap; }
+.ls-hrv { position: absolute; font-weight: 900; letter-spacing: -.01em; line-height: 1; transform: scaleX(1.3); transform-origin: left; text-shadow: 0 4px 18px rgba(0,0,0,.5); white-space: nowrap; }
 .ls-uline { position: absolute; height: 2px; background: linear-gradient(90deg, #e11b14, transparent); }
 .ls-slash { position: absolute; background: linear-gradient(#e11b14, #7e0d09); transform: skew(-22deg); }
-.ls-lbl { position: absolute; font-weight: 800; font-style: italic; color: #aeb4c2; white-space: nowrap; }
-.ls-big { position: absolute; display: flex; align-items: baseline; gap: 6px; font-weight: 800; font-style: italic; letter-spacing: -.02em; text-shadow: 0 3px 14px rgba(0,0,0,.55); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ls-lbl { position: absolute; font-weight: 800; color: #aeb4c2; white-space: nowrap; }
+.ls-big { position: absolute; display: flex; align-items: baseline; gap: 6px; font-weight: 800; letter-spacing: -.02em; text-shadow: 0 3px 14px rgba(0,0,0,.55); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ls-big .n { line-height: 1; letter-spacing: .01em; display: inline-block; }
 .ls-big small { font-weight: 600; color: #b8bdc9; margin-left: 2px; }
 .ls-msg { font-size: 22px; font-weight: 700; font-style: normal; white-space: normal; }
@@ -924,7 +924,7 @@ const CSS = `
 .ls-ov { position: absolute; z-index: 5; border-radius: 18px; background: rgba(8,10,16,.97); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(10px); padding: 22px 28px; overflow: hidden; animation: ls-ov .3s ease-out both; }
 @keyframes ls-ov { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .ls-ov small { color: #aab0be; font-size: 12px; letter-spacing: .12em; font-weight: 700; }
-.ls-ov h2 { margin: 2px 0 6px; font-size: 30px; font-weight: 900; font-style: italic; line-height: 1.1; }
+.ls-ov h2 { margin: 2px 0 6px; font-size: 30px; font-weight: 900; line-height: 1.1; }
 .ls-ov .row { display: flex; justify-content: space-between; gap: 30px; padding: 11px 4px; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 16px; font-weight: 600; }
 .ls-ov .row span:first-child { color: #aab0be; flex: none; }
 .ls-ov .row span:last-child { text-align: right; font-weight: 800; }
@@ -953,13 +953,13 @@ const CSS = `
 .ls-bkind { display: flex; gap: 6px; margin: 10px 0 2px; }
 .ls-bkind button { height: 28px; padding: 0 12px !important; border-radius: 14px; background: #1a1f2b !important; font-size: 12px; font-weight: 700; color: #aab0be !important; }
 .ls-bkind button.on { background: linear-gradient(#e0150f, #a80e0a) !important; color: #fff !important; }
-.ls-ain { min-width: 2ch; max-width: 100%; padding: 0 4px; border: 0; border-bottom: 2px dashed rgba(255,255,255,.35); outline: 0; background: transparent; color: #fff; font: inherit; font-size: 1em !important; font-style: italic; font-weight: 800; }
+.ls-ain { min-width: 2ch; max-width: 100%; padding: 0 4px; border: 0; border-bottom: 2px dashed rgba(255,255,255,.35); outline: 0; background: transparent; color: #fff; font: inherit; font-size: 1em !important; font-weight: 800; }
 .ls-ain:focus { border-bottom-color: #e2160f; }
 .ls-ain::placeholder { color: rgba(255,255,255,.35); }
 .ls-bcom { display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 4px; padding: 0 10px; height: 34px; border-radius: 10px; background: #171b24; font-size: 12px; color: #aab0be; font-weight: 700; }
 .ls-bcom b { color: #8e95a5; font-size: 11px; }
 .ls-bcom input { width: 90px; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 16px; font-weight: 800; }
-.ls-bbig { display: flex; align-items: baseline; gap: 4px; font-size: 56px; font-weight: 800; font-style: italic; line-height: 1.1; text-shadow: 0 3px 14px rgba(0,0,0,.5); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ls-bbig { display: flex; align-items: baseline; gap: 4px; font-size: 56px; font-weight: 800; line-height: 1.1; text-shadow: 0 3px 14px rgba(0,0,0,.5); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ls-bbig .rm { font-size: 24px; } .ls-bbig small { font-size: 19px; font-weight: 600; color: #b8bdc9; margin-left: 8px; }
 .ls-bsub { font-size: 12px; color: #c9cdd8; } .ls-bsub b { color: #fff; }
 .ls-bset { position: absolute; right: 30px; top: 12px; font-size: 11px; color: #aab0be; text-align: right; line-height: 1.5; }
@@ -990,13 +990,13 @@ const CSS = `
 .ls-bnote { margin-top: 10px; font-size: 9.5px; line-height: 1.35; color: #7f8696; font-weight: 500; }
 .ls-bempty { margin: 24px 0 0; max-width: 560px; font-size: 16px; color: #aab0be; font-weight: 600; line-height: 1.4; }
 .ls-mute { font-size: 12px; color: #7f8696; line-height: 1.4; }
-.ls-vh { margin-top: 12px; font-size: 22px; font-weight: 800; font-style: italic; line-height: 1.2; }
+.ls-vh { margin-top: 12px; font-size: 22px; font-weight: 800; line-height: 1.2; }
 .ls-rv { display: grid; grid-template-columns: 340px 1fr; gap: 24px; margin-top: 14px; }
 .ls-eh { font-size: 11px; letter-spacing: .2em; font-weight: 800; color: #9aa1b0; margin: 4px 0 8px; }
 .ls-best { width: 100%; display: grid !important; grid-template-columns: 84px 1fr; gap: 6px 12px; align-items: center; padding: 14px 16px !important; margin-bottom: 14px; border-radius: 16px; background: linear-gradient(#7c0e0d, #4a0808) !important; border: 1.5px solid #ff4a43 !important; box-shadow: 0 0 18px rgba(255,50,40,.4); text-align: left; }
 .ls-best .lg { width: 84px; height: 60px; background: rgba(0,0,0,.28); }
 .ls-best .t { font-size: 14px; font-weight: 700; line-height: 1.25; } .ls-best .t small { font-size: 11px; color: #f0c9c6; font-weight: 500; }
-.ls-best .m { grid-column: 1 / -1; font-size: 34px; font-weight: 800; font-style: italic; } .ls-best .m small { font-size: 12px; color: #f0c9c6; font-weight: 600; font-style: normal; }
+.ls-best .m { grid-column: 1 / -1; font-size: 34px; font-weight: 800; } .ls-best .m small { font-size: 12px; color: #f0c9c6; font-weight: 600; font-style: normal; }
 .ls-best.none { display: flex !important; align-items: center; justify-content: center; min-height: 110px; background: #171b24 !important; border: 0 !important; box-shadow: none; color: #aab0be; font-weight: 700; }
 .ls-lad { height: 30px; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: #c9cdd8; }
 .ls-lad.on { color: #fff; font-weight: 800; }
@@ -1267,7 +1267,7 @@ const CSS = `
 /* The rebate: a bright sticker beside the model name, the one loud thing on the stage. */
 .ls-rbadge { position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: flex-start; padding: 5px 13px 6px; border-radius: 12px; background: linear-gradient(160deg, #fff25a, #ffc400); color: #111; transform: rotate(-4deg); box-shadow: 0 0 0 3px rgba(255,214,0,.28), 0 0 26px rgba(255,200,0,.55), 0 6px 14px rgba(0,0,0,.4); line-height: 1; white-space: nowrap; animation: ls-pop .5s cubic-bezier(.2,1.6,.4,1) both; }
 .ls-rbadge small { font-size: 10px; font-weight: 900; letter-spacing: .18em; }
-.ls-rbadge b { font-size: 26px; font-weight: 900; font-style: italic; letter-spacing: -.01em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.ls-rbadge b { font-size: 26px; font-weight: 900; letter-spacing: -.01em; font-variant-numeric: tabular-nums; margin-top: 2px; }
 .ls-rbadge b s { text-decoration: none; font-size: 14px; margin-right: 3px; }
 @keyframes ls-pop { from { transform: rotate(-4deg) scale(.6); opacity: 0; } to { transform: rotate(-4deg) scale(1); opacity: 1; } }
 .ls-desk .ls-rbadge { padding: 7px 16px 8px; } .ls-desk .ls-rbadge small { font-size: 12px; } .ls-desk .ls-rbadge b { font-size: 34px; } .ls-desk .ls-rbadge b s { font-size: 17px; }

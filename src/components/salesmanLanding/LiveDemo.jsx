@@ -20,7 +20,7 @@ const DEMO_SELLER_ID = "673d0772-871c-4586-bc67-98f4382503a7"; // airymotors
 // the variant switch: the Proton Saga card on the example page (premiummotors,
 // EXAMPLE_PAGE in salesmanLandingCopy.js). Picked by model, not by id, so a
 // re-made card still shows; if it is gone the demo simply starts at the used cars.
-const CARD_SELLER_ID = "f92eb826-e99e-4d43-bc26-8b5a1540b717"; // premiummotors
+export const CARD_SELLER_ID = "f92eb826-e99e-4d43-bc26-8b5a1540b717"; // premiummotors
 const COLS = "id,year,brand,model,variant,selling_price,images,mileage,transmission,condition,state,is_model_card";
 const SAMPLE = [{ id: "sample", year: 2021, brand: "Honda", model: "City", variant: "1.5 V", mileage: 38000, transmission: "Auto", selling_price: 72800, images: [] }];
 

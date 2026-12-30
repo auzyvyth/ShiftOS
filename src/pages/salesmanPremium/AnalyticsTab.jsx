@@ -7,6 +7,9 @@ import { premiumDark as PD, panelType as T } from "../../theme/tokens";
 import ChannelBreakdown from "../../components/ChannelBreakdown";
 import PostStatsCard from "../../components/pro/PostStatsCard";
 import { SubTabs } from "./shared";
+import AdCostTab from "./AdCostTab";
+import SectionBoundary from "../../components/SectionBoundary";
+import useSellerAds from "../../hooks/useSellerAds";
 import useStageHistory from "../../hooks/useStageHistory";
 import { buildSalesPerformance, formatDuration, sourceLabel } from "../../utils/salesPerformance";
 
@@ -60,7 +63,10 @@ export default function AnalyticsTab({
  // connected AND the deployed zernio-seller knows about statistics (its status sends `stats` per
  // account), else null and no card (SalesmanPremium.jsx socialAccess).
  postStatsUserId = null,
+ // AD-COST: whose ads and whose page. The third sub-tab shows only once the database has them.
+ adSellerId = null, adSlug = null,
 }) {
+  const adData = useSellerAds(adSlug ? adSellerId : null);
   // Listings opens first: most sellers have no leads, so Selling is empty for them.
   // With more than three leads it opens on Selling. A tap on either one wins.
   const [subPick, setSub] = useState(null);
@@ -669,10 +675,13 @@ export default function AnalyticsTab({
         items={[
           { key: "listings", label: t("salesmanPremium.perf.listings") },
           { key: "selling", label: t("salesmanPremium.perf.selling") },
+          ...(adData.available ? [{ key: "ads", label: t("salesmanPremium.adCost.tab") }] : []),
         ]}
       />
 
-      {sub === "selling" ? renderSelling() : renderListings()}
+      {sub === "ads" && adData.available
+        ? <SectionBoundary name="ad-cost"><AdCostTab data={adData} slug={adSlug} isMobile={isMobile} /></SectionBoundary>
+        : sub === "selling" ? renderSelling() : renderListings()}
     </div>
   );
 }

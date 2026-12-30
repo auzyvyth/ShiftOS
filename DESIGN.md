@@ -21,13 +21,12 @@ invent a new one.
   for the surface you're on (light vs dark) — see Color.
 - **Restrained elevation.** Two shadow levels only (resting + hover). No unique
   shadow per component.
-- **One search control in the hero, not a rack of them.** The hero holds the
-  input and nothing else; a budget/state/more-filters pill row under it was
-  three controls competing with the one field the hero exists to get someone
-  typing into. Every other filter is applied on `/showroom`, which has the full
-  filter UI. Advanced search stays reachable from the hero as a plain text link
-  — it is the only entry to `AdvancedSearchModal` on this page, so it must never
-  be deleted along with the chrome around it.
+- **One search field in the hero, with two buttons.** Owner, 2026-12-29: the
+  field, "Carian lanjutan" (outlined, ink) and "Cari Kereta" (red). No
+  budget/state pill row under it. "Carian lanjutan" opens
+  `AdvancedSearchPanel` (white, never dark), the same panel the header search
+  opens; it is the hero's only entry to it, so it must never be deleted along
+  with the chrome around it. Every field in it narrows `/showroom` on its own.
 - **Search-forward, not image-forward.** The hero's job is headline + obvious
   search — and the search input itself must be visible without scrolling.
   Imagery and effects are secondary; the live inventory tiles are the hero's
@@ -212,9 +211,10 @@ is active on `/showroom`, not on `/marketplace`. Don't broaden the active match.
 `/find-me` and `/find-me/:id` (src/pages/findme/, styles in `findme.css`). Owner: "Use our design
 layouts and themes. The whole page." So the look is the marketplace home's
 (`src/components/marketplace/home.css`), the layout is the owner's reference screen.
-- Headline: Bebas Neue italic, ink `#0f1115`, second line red (as `.hh-h1`). Everything else Outfit.
+- Headline: Bebas Neue, upright, ink `#0f1115`, second line red (as `.hh-h1`). Everything else Outfit.
   Section titles Outfit 600 with the short red underline (as `.hm-head h2.hm-ul`); "Lihat semua"
-  muted with a red arrow (as `.hm-all`). Form questions also Bebas italic.
+  muted with a red arrow (as `.hm-all`). Form questions also Bebas.
+- No italics anywhere on the site (owner, 2026-12-29). The logo wordmark is the only slanted lettering.
 - **Redesign 2026-12-26 (owner: "made to be in mobile only... redesign the whole page, make it
   look cleaner, more premium, but keep the white theme").** This replaces the 20 Dec sketch
   layout, its cream ground and smudges, and the boxes that ran off the screen edge.

@@ -63,7 +63,6 @@ export default function Testimonials({ tenant }) {
                       fontSize: "13px",
                       lineHeight: "1.8",
                       marginBottom: "20px",
-                      fontStyle: "italic",
                       flex: 1,
                     }}
                   >

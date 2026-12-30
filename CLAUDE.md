@@ -72,9 +72,9 @@ The marketplace's old name clashed with BMW's xDrive; `drevo.my` replaced it. Re
 - **Never hardcode a domain in new code.** Use `SITE_URL` / `ROOT_DOMAIN` /
   `isOwnHost` from `src/config/site.js`, or a relative link (`/showroom`). That
   file is the one place the domain lives. The switch shipped 2026-11-05 (#578):
-  `ROOT_DOMAIN` is `drevo.my`, the old domain stays in `OWN_DOMAINS` and every host on it
-  301s to the same path on drevo.my (`vercel.json` `redirects`). Never remove
-  those redirects while the old domain is renewed (see `TODO.md` DOMAIN-DROP).
+  `ROOT_DOMAIN` is `drevo.my`. The old domain is being dropped (`TODO.md` DOMAIN-DROP):
+  never add it back to `OWN_DOMAINS` or any allowed-origin list. Its `vercel.json`
+  `redirects` only send visitors to drevo.my.
 - **The seller/dealer software is "DrevoOS" (owner, 2026-11-20).** App copy, dashboards, the /shiftos page,
   i18n, the PWA name and push titles were renamed. NOT yet renamed (owner call pending): legal docs (the
   operator name in Terms/Privacy/DPA), articles, `api/og.js` legal lines, `public/llms.txt`, edge-function emails,
@@ -908,16 +908,13 @@ Each entry: { icon: LucideComponent, color: hex, twColor: tailwind-class, label:
   the card renders (`cdnImg(url, 480, 72)` ShowroomCard, `cdnImg(url, 300, 65)`
   HeroCarRow): change one size, change `PHOTO` in api/shell.js or the photo
   downloads twice. Never put anything private in that block: it is public HTML.
-- **New cars enter through the hero's Used & Recon | New pill, never the car rows (2026-10-22).**
-  The pill is MODES only; Hot deals and Finance calculator are links under the search.
-  `NewCarPicker` (brand logo tiles -> model photo cards) opens `/new-cars/:brand/:model`;
-  the model page's "Near" picker (device-remembered, `readBuyerState`) only SORTS advisors
-  (that state, then its price zone), never filters, so no pick lands on an empty list.
-  Brand logos: `LOGOS` in NewCarPicker, files in `public/brands/`; a brand without a CURRENT
-  logo file renders as a wordmark (the old proton.svg was the ProtonMail logo; proton.png +
-  byd.png + perodua.png are the owner's files, trimmed onto a transparent background). Brands come from live model cards (`liveNewCarBrands`,
-  `src/utils/newCars.js`), so Perodua/Toyota/Honda appear by themselves once an advisor
-  posts. The hero car rows filter `is_model_card = false`: model cards had taken every
+- **New cars enter through `/deals` and browse-by-brand, never the car rows (2026-12-29).**
+  The hero's New tab is a link to `/deals` (the brand picker was removed). Under the
+  categories, `HomeBrands` / `HomeBodyTypes` (HomeSections) are words only: new brands
+  come from live model cards (`liveNewCarBrands`, `src/utils/newCars.js`) and go to
+  `/new-cars/:brand`; used + recon brands are read from live listings. The model page's
+  "Near" picker (`readBuyerState`) only SORTS advisors, never filters. Brand logos:
+  `LOGOS` in `src/config/brandLogos.js`, files in `public/brands/`. The hero car rows filter `is_model_card = false`: model cards had taken every
   "All cars" slot.
 - **"Continue looking" + the red line under a car's photo (REVISIT-1, 2026-10-23)** is the
   buyer's OWN history, kept on the device only (`src/utils/viewProgress.js`, key
@@ -2045,7 +2042,7 @@ and **Done for you RM99 ONE-TIME setup, then Premium at RM35/month** (owner, 202
 logged with the console's extra buttons (`markPaid(a, {amount, months, note})`, AccountsTab.jsx,
 note `yearly` / `done_for_you`), and both are bought on WhatsApp (`OPS_WHATSAPP`, planConfig.js, the
 one copy). The "Done for you" CARD was removed (owner, 2026-12-28: "Remove kami setkan untuk ada plan"): the pages show
-Spark | Drive (and Apex on /plans), Drive first on a phone. The console button that logs that payment stays. Do not bring the card back unasked.
+Spark | Drive | Apex on /plans and /for-salesmen, Drive first on a phone. The console button that logs that payment stays. Do not bring the card back unasked.
 **Every pricing card's button opens WhatsApp for now (owner, 2026-11-05)**, Lite, Premium and the
 dealer cards on /plans too, with a small "Or sign up yourself" link (`selfTo`) under it: the owner
 sets accounts up by hand while traffic is a handful a day. Inside TikTok / Instagram / Facebook's

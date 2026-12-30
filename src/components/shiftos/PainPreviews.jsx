@@ -1,4 +1,5 @@
 import { Check, Car, Globe, Send, Film, Store, AlertCircle } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 // ─── Pain-section previews ────────────────────────────────────────────────────
 // One coded screen per pain row on /shiftos (keys p1..p6 in shiftos.pain.items).
@@ -6,10 +7,10 @@ import { Check, Car, Globe, Send, Film, Store, AlertCircle } from "lucide-react"
 // page never repeats a picture:
 //   p1 Stock list with gross per unit   (StockTab + P&L)
 //   p2 Handover board across deals      (PostSaleBoard)
-//   p3 Team scorecard                   (GM Oversight)
-//   p4 One deal on the HP Board         (multi-bank + LOU/JPJ milestones)
+//   p3 Team scorecard                   (TeamScoreboard)
+//   p4 One deal on the HP Board         (bank statuses as in HPBoard)
 //   p5 Where a new listing got published
-//   p6 Renewals + service packages      (Customers / "This week")
+//   p6 Renewals + service packages      (CustomersTab)
 // Fluid layouts, no fixed widths: they reflow down to a 327px phone column.
 // Figures are illustrative and consistent with the hero (Honda City = RM 12,010).
 
@@ -19,7 +20,7 @@ const micro = { fontSize: 10, fontWeight: 600, letterSpacing: ".06em", textTrans
 const row = { borderTop: "1px solid #f3f4f6", fontSize: 12, color: INK, alignItems: "center" };
 const ell = { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 };
 
-function Pill({ tone = "neutral", children }) {
+export function Pill({ tone = "neutral", children }) {
   const t = {
     neutral: ["#f3f4f6", "#374151"],
     up:      ["rgba(5,150,105,0.1)", UP],
@@ -28,7 +29,8 @@ function Pill({ tone = "neutral", children }) {
   return <span style={{ fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 99, background: t[0], color: t[1], whiteSpace: "nowrap" }}>{children}</span>;
 }
 
-function Frame({ title, meta, children }) {
+export function Frame({ title, meta, note, children }) {
+  const { t } = useTranslation();
   return (
     <div className="pp-frame">
       <div style={{ display: "flex", alignItems: "center", gap: 7, padding: "10px 14px", borderBottom: `1px solid ${LINE}`, background: "#f9fafb" }}>
@@ -37,6 +39,7 @@ function Frame({ title, meta, children }) {
         {meta && <span style={{ marginLeft: "auto", fontSize: 11, color: MUTED, whiteSpace: "nowrap" }}>{meta}</span>}
       </div>
       {children}
+      <div style={{ padding: "6px 14px 8px", borderTop: "1px solid #f3f4f6", fontSize: 10, color: "#9ca3af", textAlign: "right" }}>{note || t("shiftos.sample")}</div>
     </div>
   );
 }
@@ -103,71 +106,58 @@ function HandoverPreview() {
   );
 }
 
-// p3 ─ the owner's view of who is actually selling
+// p3 ─ the owner's view of who is actually selling (TeamScoreboard: won, reply, profit)
 const TEAM = [
-  ["Aiman", 42, "6m", "31%", "48.2k"],
-  ["Siti", 35, "11m", "26%", "39.5k"],
-  ["Jason", 28, "22m", "18%", "24.1k"],
-  ["Ravi", 19, "1h 40m", "11%", "9.8k", true],
+  ["Aiman", "13 of 42", "6m", "48.2k"],
+  ["Siti", "9 of 35", "11m", "39.5k"],
+  ["Jason", "5 of 28", "22m", "24.1k"],
+  ["Ravi", "2 of 19", "1h 40m", "9.8k", true],
 ];
-const teamCols = { display: "grid", gridTemplateColumns: "minmax(0,1.3fr) 0.7fr 1fr 0.8fr 0.9fr", gap: 8, padding: "9px 14px" };
+const teamCols = { display: "grid", gridTemplateColumns: "minmax(0,1.4fr) 1fr 1fr 0.9fr", gap: 8, padding: "9px 14px" };
 function TeamPreview() {
   return (
-    <Frame title="GM Oversight · Team" meta="Last 30 days">
+    <Frame title="Team" meta="Last 30 days">
       <div style={{ ...teamCols, ...micro, fontSize: 9 }}>
-        <span>Salesman</span><span>Leads</span><span>Reply</span><span>Close</span><span style={{ textAlign: "right" }}>Gross</span>
+        <span>Salesman</span><span>Won</span><span>Reply</span><span style={{ textAlign: "right" }}>Profit</span>
       </div>
-      {TEAM.map(([n, l, r, c, g, slow], i) => (
+      {TEAM.map(([n, w, r, g, slow], i) => (
         <div key={n} style={{ ...teamCols, ...row }}>
           <span style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
             <span style={{ ...num, fontSize: 10, fontWeight: 700, color: MUTED, width: 10 }}>{i + 1}</span>
             <span style={{ ...ell, fontWeight: 600 }}>{n}</span>
           </span>
-          <span style={num}>{l}</span>
+          <span style={num}>{w}</span>
           <span style={{ ...num, color: slow ? RED : INK, fontWeight: slow ? 700 : 400 }}>{r}</span>
-          <span style={num}>{c}</span>
           <span style={{ ...num, fontWeight: 700, textAlign: "right" }}>{g}</span>
         </div>
       ))}
       <div style={{ padding: "10px 14px", borderTop: `1px solid ${LINE}`, fontSize: 11.5, color: "#374151", display: "flex", gap: 8, alignItems: "center", background: "#fcfcfd" }}>
-        <AlertCircle size={14} color={RED} style={{ flexShrink: 0 }} /> Ravi has 5 leads with no reply for 24h+
+        <AlertCircle size={14} color={RED} style={{ flexShrink: 0 }} /> Ravi: median reply over 1 hour
       </div>
     </Frame>
   );
 }
 
-// p4 ─ one deal, submitted to four banks at once
-const BANKS = [["Maybank", "Approved", "up"], ["Public Bank", "Approved", "up"], ["CIMB", "Pending", "neutral"], ["RHB", "Declined", "red"]];
-const MILES = [["Submitted", 1], ["Approved", 1], ["LOU", 1], ["JPJ", 0.5], ["Disbursed", 0]];
+// p4 ─ one deal, every bank it went to (statuses as in HPBoard)
+const BANKS = [
+  ["Maybank", "Approved", "up", "2 days"],
+  ["Public Bank", "Approved", "up", "3 days"],
+  ["CIMB", "Pending", "neutral", "Sent 1d ago"],
+  ["RHB", "Rejected", "red", "Income"],
+];
 function HpPreview() {
   return (
     <Frame title="HP Board" meta="Loan RM 58,000 · 9 yr">
-      <div style={{ padding: "12px 14px 4px", fontSize: 12.5, fontWeight: 700, color: INK }}>
+      <div style={{ padding: "12px 14px 8px", fontSize: 12.5, fontWeight: 700, color: INK }}>
         Hafiz R. <span style={{ fontWeight: 400, color: MUTED }}>· Honda City 1.5 V 2019</span>
       </div>
-      <div style={{ padding: "4px 14px 10px", display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 8 }}>
-        {BANKS.map(([b, s, tone]) => (
-          <div key={b} style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 6, padding: "8px 10px", border: `1px solid ${LINE}`, borderRadius: 9, fontSize: 12 }}>
-            <span style={{ fontWeight: 600, color: INK }}>{b}</span><Pill tone={tone}>{s}</Pill>
-          </div>
-        ))}
-      </div>
-      <div style={{ padding: "12px 14px 14px", borderTop: `1px solid ${LINE}`, background: "#fcfcfd" }}>
-        <div style={{ display: "flex", alignItems: "center" }}>
-          {MILES.map(([m, st], i) => (
-            <div key={m} style={{ flex: i ? 1 : "0 0 auto", display: "flex", alignItems: "center" }}>
-              {i > 0 && <span style={{ flex: 1, height: 2, background: st > 0 ? INK : LINE }} />}
-              <span style={{ width: 16, height: 16, borderRadius: "50%", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: st === 1 ? INK : "#fff", border: st === 1 ? "none" : `1.5px solid ${st ? RED : "#d1d5db"}` }}>
-                {st === 1 && <Check size={9} color="#fff" strokeWidth={3} />}
-                {st === 0.5 && <span style={{ width: 5, height: 5, borderRadius: "50%", background: RED }} />}
-              </span>
-            </div>
-          ))}
+      {BANKS.map(([b, s, tone, note]) => (
+        <div key={b} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "10px 14px", borderTop: "1px solid #f3f4f6", fontSize: 12 }}>
+          <span style={{ fontWeight: 600, color: INK, flex: 1, ...ell }}>{b}</span>
+          <span style={{ color: MUTED, fontSize: 11, whiteSpace: "nowrap" }}>{note}</span>
+          <Pill tone={tone}>{s}</Pill>
         </div>
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 6, fontSize: 10, color: MUTED }}>
-          {MILES.map(([m, st]) => <span key={m} style={{ fontWeight: st === 0.5 ? 700 : 400, color: st === 0.5 ? INK : MUTED }}>{m}</span>)}
-        </div>
-      </div>
+      ))}
     </Frame>
   );
 }
@@ -181,7 +171,7 @@ const CHANNELS = [
 ];
 function PublishPreview() {
   return (
-    <Frame title="New listing" meta="Published in 4 min">
+    <Frame title="New listing" meta="Just published">
       <div style={{ display: "flex", gap: 12, alignItems: "center", padding: "12px 14px" }}>
         <span style={{ width: 64, height: 46, borderRadius: 8, flexShrink: 0, background: "linear-gradient(135deg,#f3f4f6,#e5e7eb)", display: "flex", alignItems: "center", justifyContent: "center" }}>
           <Car size={22} color="#9ca3af" />
@@ -212,11 +202,16 @@ const RENEWALS = [
   ["Mei Ling T.", "Toyota Vios 2020", "Road tax expires in 7 days", "red"],
   ["Kumar S.", "Perodua Myvi 2021", "Insurance expires in 30 days", "neutral"],
   ["Nurul A.", "Proton X50 2022", "Service package · 2 of 4 visits left", "neutral"],
-  ["Lim K.H.", "Honda Civic 2016", "Trade-up ready · owned 3 years", "up"],
+  ["Lim K.H.", "Honda Civic 2016", "Road tax expires in 21 days", "neutral"],
 ];
 function RetentionPreview() {
   return (
-    <Frame title="Customers · This week" meta="4 to call">
+    <Frame title="Customers" meta="4 to follow up">
+      <div style={{ display: "flex", gap: 6, padding: "10px 14px", borderBottom: "1px solid #f3f4f6" }}>
+        {["All", "Road tax due", "Insurance due"].map((f, i) => (
+          <span key={f} style={{ padding: "4px 11px", borderRadius: 99, fontSize: 11, fontWeight: 700, background: i ? "#f4f5f7" : INK, color: i ? MUTED : "#fff", whiteSpace: "nowrap" }}>{f}</span>
+        ))}
+      </div>
       {RENEWALS.map(([n, car, why, tone], i) => (
         <div key={n} style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 14px", borderTop: i ? "1px solid #f3f4f6" : "none" }}>
           <span style={{ width: 30, height: 30, borderRadius: "50%", background: "#f3f4f6", color: "#374151", fontSize: 11, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>

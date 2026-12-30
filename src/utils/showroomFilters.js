@@ -17,7 +17,7 @@
 import {
   sanitizeBrand, sanitizeBodyTypes, sanitizeTransmission, sanitizeFinancing, sanitizeState,
   sanitizeYear, sanitizeQ, sanitizeCondition, sanitizeMileageMax, sanitizeFuelType,
-  sanitizeColour, sanitizeSellerType, sanitizeStr, sanitizePrice,
+  sanitizeColour, sanitizeSellerType, sanitizeStr, sanitizePrice, sanitizeDrive,
 } from '../config/marketplaceConfig.js';
 import { BODY_TYPES } from '../config/marketplaceConfig.js';
 import { modelFilter, canonicalModel } from './modelKey.js';
@@ -27,8 +27,9 @@ import { chassisSearch } from './chassisCodes.js';
 export const TX_VALUES = { Auto: ['Auto', 'Automatic', 'AT'], Manual: ['Manual', 'MT'] };
 
 // The columns the browser needs to test every filter but q. Kept small: the counts fetch
-// downloads one row per live car with only these.
-export const FACET_FIELDS = 'brand,model,variant,body_type,transmission,selling_price,state,condition,year,mileage,is_hot_deal,fuel_type,colour,financing_type,seller_role,seller_type';
+// downloads one row per live car with only these. `drivetrain` is added by the counts hook once
+// the column exists (utils/driveColumn.js).
+export const FACET_FIELDS = 'brand,model,variant,body_type,transmission,selling_price,state,city,condition,year,mileage,is_hot_deal,fuel_type,colour,financing_type,seller_role,seller_type';
 
 // URL param -> cleaned filter value. `priceSteps` is PRICE_STEPS (it lives in
 // PriceDrumPicker.jsx, which Node tests cannot import).
@@ -53,6 +54,8 @@ export function readFilters(params, priceSteps) {
     fuelType:     sanitizeFuelType(get('fuel_type')),
     colour:       sanitizeColour(get('colour')),
     sellerType:   sanitizeSellerType(get('seller_type')),
+    area:         sanitizeStr(get('area')),
+    drive:        sanitizeDrive(get('drive')),
   };
 }
 
@@ -99,7 +102,7 @@ export function applySearch(query, text) {
 
 // Filters that depend on another: leaving brand out of a count also leaves out the model
 // and variant picked under it ("Honda (12)" must not stay 0 because "Alphard" is picked).
-const ALSO_SKIP = { brand: ['model', 'variant'], model: ['variant'] };
+const ALSO_SKIP = { brand: ['model', 'variant'], model: ['variant'], state: ['area'] };
 function skipping(skip) {
   const out = new Set();
   [].concat(skip || []).forEach((k) => { out.add(k); (ALSO_SKIP[k] || []).forEach((x) => out.add(x)); });
@@ -147,6 +150,13 @@ export const FILTERS = [
   { key: 'state', on: (f) => !!f.state,
     db: (q, f) => q.eq('state', f.state),
     row: (c, f) => c.state === f.state },
+  // The area is the listing's `city` text, matched whole and case-insensitively.
+  { key: 'area', on: (f) => !!f.area,
+    db: (q, f) => q.ilike('city', f.area),
+    row: (c, f) => ilike(c.city, f.area) },
+  { key: 'drive', on: (f) => !!f.drive,
+    db: (q, f) => q.eq('drivetrain', f.drive),
+    row: (c, f) => c.drivetrain === f.drive },
   { key: 'minPrice', group: 'price', on: (f) => !!f.minPrice,
     db: (q, f) => q.gte('selling_price', f.minPrice),
     row: (c, f) => c.selling_price != null && c.selling_price >= f.minPrice },

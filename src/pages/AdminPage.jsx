@@ -34,6 +34,7 @@ import SectionBoundary from "../components/SectionBoundary";
 import AssistantTab from "../components/platform/AssistantTab";
 import HoneypotPanel from "../components/platform/HoneypotPanel";
 import ReportsTab from "../components/platform/ReportsTab";
+import BuyerPostReports from "../components/platform/BuyerPostReports";
 import ProspectsTab from "../components/platform/ProspectsTab";
 import FeatureUseTab from "../components/platform/FeatureUseTab";
 import PopupsTab from "../components/platform/PopupsTab";
@@ -1466,7 +1467,10 @@ export default function AdminPage() {
           ) : activeTab === "tripwire" ? (
             <HoneypotPanel />
           ) : activeTab === "reports" ? (
-            <ReportsTab />
+            <>
+              <BuyerPostReports />
+              <ReportsTab />
+            </>
           ) : activeTab === "social" ? (
             <SocialQueueTab />
           ) : activeTab === "home" ? (

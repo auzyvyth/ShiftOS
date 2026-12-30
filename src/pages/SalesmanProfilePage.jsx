@@ -2,7 +2,7 @@ import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'rea
 import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, Clock, LayoutDashboard, MapPin, ChevronRight, Radio, Share2, User, X, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowUpDown, Check, Clock, LayoutDashboard, MapPin, ChevronRight, Radio, Share2, User, X, ShieldCheck } from 'lucide-react';
 import { supabase, publicClient } from '../supabaseClient';
 import { cdnImg, cdnSrcSet } from '../utils/img';
 import { useSeeThrough, useFirstSeeThrough } from '../utils/seeThrough';
@@ -30,6 +30,7 @@ import { sellerPageMessage } from '../utils/drevoLink';
 import { starterTodoKeys } from '../components/onboarding/StarterTasks';
 import PageCalculator from '../components/agent/PageCalculator';
 import PageNav from '../components/agent/PageNav';
+import ArrangeCars from '../components/agent/ArrangeCars';
 import PromoBoard, { PromoTicker } from '../components/agent/site/PromoBoard';
 import { heroFrame, heroFrameFor, withStartLayout, HERO_DESK_MIN_W, withHeroFrame, heroImageUrl, heroPersonStyle, heroCarCandidates, heroCarStyle } from '../utils/heroFrame';
 import { cleanSite, visibleSections, activePromos, flowRows, SECTION_SPAN, rankMonth } from '../utils/pageSite';
@@ -417,6 +418,8 @@ export default function SalesmanProfilePage() {
   // slug for every visitor, so a viewer arriving from a TikTok bio link sees
   // the car on screen pinned at the top. See src/components/live/LivePresenter.jsx.
   const [presenting, setPresenting] = useState(false);
+  // ARRANGE-PAGE: the owner's "arrange my cars" sheet (no live session).
+  const [arranging, setArranging] = useState(false);
   // PUSH-ONBOARD: the lead-alerts ask in front of Live presentation.
   const [alertsGate, setAlertsGate] = useState(false);
   // Why Live cannot open yet ('pending' | 'empty'): the presenter shows the
@@ -881,6 +884,14 @@ export default function SalesmanProfilePage() {
       metadata: { source: 'minipage_live' },
     });
   };
+  // The page's own WhatsApp buttons (hero, recon, main, bottom bar). They had no handler, so
+  // those taps were never counted (found 2026-12-28).
+  const trackPageWa = (source) => trackEvent(supabase, 'whatsapp_click', {
+    car_id: null,
+    dealer_id: profile?.dealer_id || profile?.id || null,
+    salesman_slug: slug,
+    metadata: { source: `page_${source}` },
+  });
   const locationCity = profile?.city || dealer?.city;
   const locationState = profile?.state || dealer?.state;
   const locationStr = [locationCity, locationState].filter(Boolean).join(', ');
@@ -1299,6 +1310,12 @@ export default function SalesmanProfilePage() {
               <Radio size={12} /> {t('ap.livePres')}
             </button>
           )}
+          {/* ARRANGE-PAGE: the same plans as Live > Arrange (a Lite page has no arranging). */}
+          {isOwner && !profile.page_basic && listings.length >= 2 && (
+            <button type="button" onClick={() => setArranging(true)} style={ownerChip}>
+              <ArrowUpDown size={12} /> {t('ap.arrange')}
+            </button>
+          )}
           {isOwner && liveBlock && (
             <span role="status" style={{ ...ownerChip, cursor: 'default', whiteSpace: 'normal', maxWidth: 300, lineHeight: 1.4 }}>
               {liveBlock === 'pending'
@@ -1325,7 +1342,7 @@ export default function SalesmanProfilePage() {
   const cardPhoto = profile.avatar_url || heroImg;
   const heroShowroom = pro && heroFrameSet.layout === 'showroom' && ringCars?.length && C.ShowroomHero ? (
     <C.ShowroomHero
-      profile={profile} cars={ringCars} topButtons={topButtons} waHref={waHref} waIcon={WA_ICON} firstName={firstName}
+      profile={profile} cars={ringCars} topButtons={topButtons} onWaTap={() => trackPageWa('hero')} waHref={waHref} waIcon={WA_ICON} firstName={firstName}
       sellerKind={sellerKind} isVerified={isVerified} soldCount={soldCount} forSale={counted.cars.length} models={counted.models.length} total={(lockedBrand ? shownListings : listings).length}
       reviews={hasReviews ? reviewSummary : null} replyLabel={replyLabel} place={tidyPlace(locationCity, locationState)}
       socials={socials} socialIcons={SOCIAL_ICONS}
@@ -1338,7 +1355,7 @@ export default function SalesmanProfilePage() {
   const reconHeroCars = reconOn ? reconTopSlides(reconCars, { hide: site.heroHide, cover: site.heroCover, coverUrl: profile.cover_url }) : [];
   const heroRecon = pro && reconOn && !profileOn && reconHeroCars.length && C.ReconHero ? (
     <C.ReconHero
-      profile={profile} cars={reconHeroCars} topButtons={topButtons} waHref={waHref} waIcon={WA_ICON} firstName={firstName}
+      profile={profile} cars={reconHeroCars} topButtons={topButtons} onWaTap={() => trackPageWa('hero')} waHref={waHref} waIcon={WA_ICON} firstName={firstName}
       isVerified={isVerified} place={tidyPlace(locationCity, locationState)} role={profile.job_title || sellerKind}
       nameHead={nameHead} nameTail={nameTail} stats={stats} replyLabel={replyLabel} socials={socials} socialIcons={SOCIAL_ICONS}
       refSlug={profile?.slug || slug} copy={rcCopy}
@@ -1394,7 +1411,7 @@ export default function SalesmanProfilePage() {
           {replyLabel && <div><b className="aph-small">{replyLabel}</b><span>{t('ap.measuredChat')}</span></div>}
         </div>
         <div className="aph-cta">
-          {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{WA_ICON}<span>WhatsApp {firstName}</span></a>}
+          {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn" onClick={() => trackPageWa('hero')}>{WA_ICON}<span>WhatsApp {firstName}</span></a>}
           {socials.map((so) => (
             <a key={so.key} href={so.href} target="_blank" rel="noopener noreferrer" className="aph-ico" title={so.label} aria-label={so.label}>{SOCIAL_ICONS[so.key]}</a>
           ))}
@@ -1427,7 +1444,7 @@ export default function SalesmanProfilePage() {
           {dealer?.dealership && <p className="aph-role">{t('ap.worksAt', { name: dealer.dealership })}</p>}
           {heroBio && <p className="aph-bio">{heroBio}</p>}
           <div className="aph-cta">
-            {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{WA_ICON}<span>WhatsApp {firstName}</span></a>}
+            {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn" onClick={() => trackPageWa('hero')}>{WA_ICON}<span>WhatsApp {firstName}</span></a>}
             {socials.map((so) => (
               <a key={so.key} href={so.href} target="_blank" rel="noopener noreferrer" className="aph-ico" title={so.label} aria-label={so.label}>{SOCIAL_ICONS[so.key]}</a>
             ))}
@@ -1464,7 +1481,7 @@ export default function SalesmanProfilePage() {
       {waHref && (
         <div className="rc-cta">
           <p>{rcCopy.ctaLine}</p>
-          <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{WA_ICON}<span>{rcCopy.ctaButton}</span></a>
+          <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn" onClick={() => trackPageWa('recon_cta')}>{WA_ICON}<span>{rcCopy.ctaButton}</span></a>
         </div>
       )}
     </section>
@@ -1683,7 +1700,7 @@ export default function SalesmanProfilePage() {
         .ap-last { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
         .ap h1 svg { width: 22px; height: 22px; flex-shrink: 0; margin-top: -4px; }
         .ap-role { font-size: 14px; color: #4b5563; margin-top: 8px; }
-        .ap-my { font-size: 13px; color: #55606e; margin-top: 2px; font-style: italic; }
+        .ap-my { font-size: 13px; color: #55606e; margin-top: 2px; }
         .ap-nick { font-size: 15px; font-weight: 600; color: #374151; margin: 2px 0 0; letter-spacing: 0.01em; }
         .ap-works { font-size: 13px; color: #4b5563; margin-top: 6px; }
         .ap-works a { font-weight: 600; color: #111827; text-decoration: underline; text-underline-offset: 3px; }
@@ -2086,7 +2103,7 @@ export default function SalesmanProfilePage() {
           {profileOn && pro && C.ProfileLayout && (
             <C.ProfileLayout
               profile={profile} cars={shownListings} numById={numById} refSlug={profile?.slug || slug} topButtons={topButtons}
-              waHref={waHref} waIcon={WA_ICON} firstName={firstName} isVerified={isVerified}
+              onWaTap={() => trackPageWa('hero')} waHref={waHref} waIcon={WA_ICON} firstName={firstName} isVerified={isVerified}
               handle={agentNickname(seoProfile)} role={profile.job_title || sellerKind} place={tidyPlace(locationCity, locationState)}
               stats={stats} replyLabel={replyLabel} socials={socials} socialIcons={SOCIAL_ICONS}
               claim={reconCars.length > 0 ? rcCopy.heroClaim(firstName) : null} loading={loading && listings.length === 0}
@@ -2162,7 +2179,7 @@ export default function SalesmanProfilePage() {
                 {(waHref || socials.length > 0) && (
                   <div className={`ap-cta${waHref && socials.length >= 3 ? ' ap-cta--stack' : ''}`}>
                     {waHref && (
-                      <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">
+                      <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn" onClick={() => trackPageWa('primary')}>
                         {WA_ICON}<span>WhatsApp {firstName}</span>
                       </a>
                     )}
@@ -2287,7 +2304,7 @@ export default function SalesmanProfilePage() {
           <div className="ap-sticky">
             <div className="ap-mini">{profile.avatar_url ? <img src={cdnImg(profile.avatar_url, 96, 80)} alt="" /> : initial}</div>
             <p className="ap-who"><b>{profile.full_name}</b>{replyLabel || (loading ? '' : t(onlyModels ? 'ap.nModels' : 'ap.nForSale', { count: onlyModels ? counted.models.length : counted.cars.length }))}</p>
-            <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{WA_ICON}WhatsApp</a>
+            <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn" onClick={() => trackPageWa('sticky')}>{WA_ICON}WhatsApp</a>
           </div>
         )}
       </div>
@@ -2319,6 +2336,10 @@ export default function SalesmanProfilePage() {
             </button>
           </div>
         </div>
+      )}
+
+      {arranging && isOwner && (
+        <ArrangeCars listings={listings} onReorder={saveCarOrder} onClose={() => setArranging(false)} />
       )}
 
       {presenting && (

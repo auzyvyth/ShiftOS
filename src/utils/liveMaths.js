@@ -577,6 +577,13 @@ export function applyCarOrder(list, order) {
   return [...list].sort((a, b) => (rank.get(a.id) ?? 1e9) - (rank.get(b.id) ?? 1e9));
 }
 
+// The saved order to write after a pin changes: the pinned cars move to the front of it, so the pin
+// still shows (the page applies the saved order after the pins). [] = no saved order, nothing to write.
+export function pinsFirst(order, pins) {
+  if (!Array.isArray(order) || !order.length || !Array.isArray(pins) || !pins.length) return [];
+  return [...pins, ...order.filter((id) => !pins.includes(id))];
+}
+
 // One-brand page links (PAGE-BRAND, owner 2026-11-23): /s/<slug>?brand=proton shows
 // only that brand, for a seller who sends Proton buyers a Proton-only page. The key
 // is the brand in lower case, words joined by "-" ("Mercedes Benz" -> mercedes-benz).

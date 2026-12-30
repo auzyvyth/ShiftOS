@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n/config";
@@ -9,38 +9,37 @@ import { supabase } from "../supabaseClient";
 import { roundSellers, roundCars } from "../utils/sellerProof";
 import useSellerProof from "../hooks/useSellerProof";
 import { trackPageView } from "../utils/analytics";
-import {
-  ArrowRight, Check, MessageCircle, Wallet, ChevronDown, Share2, ShieldCheck,
-  X as XIcon, Languages, Calculator, Repeat, Clock,
-} from "lucide-react";
+import { ArrowRight, MessageCircle, ChevronDown, Languages } from "lucide-react";
 import MarketplaceHeader from "../components/MarketplaceHeader";
 import MarketplaceFooter from "../components/MarketplaceFooter";
-import PlanTour from "../components/salesmanLanding/PlanTour";
-import PageVideo from "../components/salesmanLanding/PageVideo";
 import PricingCards from "../components/pricing/PricingCards";
 import { salesmanPricingCards, PRICING_FEATURES_LABEL } from "../utils/plans";
 import LiveDemo from "../components/salesmanLanding/LiveDemo";
 import { HeroReel, FeatureReels } from "../components/salesmanLanding/Reels";
-import { ANGLE_MOCKS } from "../components/salesmanLanding/AngleMocks";
-import { Scenarios, FeedbackShots, SCENARIOS_CSS } from "../components/salesmanLanding/Scenarios";
-import { PLAN_CONFIG, OPS_WHATSAPP } from "../utils/planConfig";
+import { FeedbackShots, FEEDBACK_CSS } from "../components/salesmanLanding/FeedbackShots";
+import { OPS_WHATSAPP } from "../utils/planConfig";
 import { isGoogleBlockedBrowser } from "../utils/installPrompt";
 import { trackEvent } from "../utils/analytics";
 import { OG_IMAGES } from "../config/ogImages";
+import SectionBoundary from "../components/SectionBoundary";
 import {
-  CANON, SEO_KEYWORDS, SOFTWARE_LD, FAQ_LD, FAQ_LD_EN, webpageLd, EXAMPLE_PAGE,
+  CANON, SEO_KEYWORDS, SOFTWARE_LD, FAQ_LD, FAQ_LD_EN, webpageLd,
   DEFAULT_LANG, LANG_KEY, LANDING_COPY, landingCopy,
 } from "../config/salesmanLandingCopy";
 
-// Short on purpose (owner, 2026-10-23): one line per idea with a real picture
-// beside it (the live presenter, a loan poster drawn by the real renderer, the
-// page, real screenshots). The long copy lives on for the crawler (api/og.js).
-// Audience (owner, 2026-10-06): agents who work out instalments on TikTok /
-// Facebook lives. The hero sells Premium as one app in three parts (owner,
-// 2026-10-28); Lite is the free way in, one link under the button. Every claim on this page must match
-// what the product does — see the fact list at the top of salesmanLandingCopy.js.
-// Malay first (owner, 2026-10-13): every visible string comes from
-// landingCopy(lang); this page's language is its own per-device switch.
+const ApexSections = lazy(() => import("../components/salesmanLanding/apex/ApexSections"));
+
+// /for-salesmen. One story, in this order (owner, 2026-12-28: "cluttered, it
+// doesn't tell a story"): 1 opening, 2 three jobs shown moving (Reels.jsx),
+// 3 try the calculator (LiveDemo.jsx), 4 proof (live counts + real screenshots),
+// 5 Apex (apex/), 6 prices, 7 five questions and one button. Before adding a
+// section, check it says something none of these already say. Few words: the
+// pictures do the talking, and the long copy lives on for the crawler
+// (api/og.js). Every claim must match what the product does, see the fact list
+// at the top of salesmanLandingCopy.js. Malay first (owner, 2026-10-13): every
+// visible string comes from landingCopy(lang).
+// Reads: seller counts (useSellerProof), live cars (LiveDemo). Writes: page view
+// and WhatsApp click analytics events.
 
 // The page follows the site-wide BM | EN choice (I18N, 2026-12-03): the header
 // toggle and this page's own button are the same switch. A visitor who picked a
@@ -62,22 +61,13 @@ const fadeUp = {
   hidden: { opacity: 0, y: 18 },
   show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
 };
-const staggerParent = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.08 } },
-};
-
 const PREMIUM_SIGNUP = "/salesman-onboarding/premium";
 const LITE_SIGNUP = "/salesman-onboarding/lite";
 
-// Index-matched to copy.short.pains.
-const PAIN_ICONS = [Clock, Calculator, Repeat];
-// Pain-first blocks (2026-12-10): where each one signs up, index-matched to copy.short.angles.items.
-const ANGLE_SIGNUP = { page: LITE_SIGNUP, followup: PREMIUM_SIGNUP, live: LITE_SIGNUP };
-const FINAL_TRUST_ICONS = [Wallet, ShieldCheck, Share2];
-// FAQ: the first few show, the rest open behind one button (all stay in the
-// FAQPage JSON-LD for search). Audit 2026-12-11: 22 open rows was a wall.
-const FAQ_SHOWN = 8;
+// The five questions shown first; the rest open behind one button (all stay in
+// the FAQPage JSON-LD). Positions in the copy file's list, same in BM and EN:
+// monthly or one-off, after the trial, is Spark free, only a calculator, Live.
+const FAQ_FIRST = [0, 5, 7, 1, 4];
 function Faq({ q, a }) {
   const [open, setOpen] = useState(false);
   return (
@@ -106,7 +96,8 @@ function ProofCount({ end, reduce, plus = false }) {
       io.disconnect();
       const t0 = performance.now();
       const tick = (now) => {
-        const p = Math.min((now - t0) / 1400, 1);
+        // a frame's timestamp can be earlier than t0, which counted below zero
+        const p = Math.min(Math.max(now - t0, 0) / 1400, 1);
         setVal(Math.round(end * (1 - Math.pow(1 - p, 3))));
         if (p < 1) raf = requestAnimationFrame(tick);
       };
@@ -139,7 +130,6 @@ export default function SalesmanLiteLanding() {
       </a>
     : <Link to={to} className={className}>{label} <ArrowRight size={iconSize} /></Link>);
   const s = t.short;
-  const pc = s.planCards;
   const switchLang = () => { i18n.changeLanguage(t.switchTo); };
   const reveal = reduceMotion
     ? {}
@@ -148,9 +138,11 @@ export default function SalesmanLiteLanding() {
   useEffect(() => trackPageView(supabase, "/for-salesmen", "landing_page_view"), []);
 
   const [faqAll, setFaqAll] = useState(false);
+  const faqs = [...FAQ_FIRST.map((i) => t.faq.items[i]), ...t.faq.items.filter((_, i) => !FAQ_FIRST.includes(i))].filter(Boolean);
   const proof = useSellerProof(); // SELLER-PROOF: live counts, null until loaded
   const heroRef = useRef(null);
   const pricingRef = useRef(null);
+  const apexRef = useRef(null); // the Drive trial button stays off the Apex sections
   const finalRef = useRef(null);
   const [sticky, setSticky] = useState(false);
   useEffect(() => {
@@ -159,10 +151,10 @@ export default function SalesmanLiteLanding() {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => seen.set(e.target, e.isIntersecting));
       const hero = seen.get(heroRef.current);
-      const end = seen.get(pricingRef.current) || seen.get(finalRef.current);
+      const end = seen.get(apexRef.current) || seen.get(pricingRef.current) || seen.get(finalRef.current);
       setSticky(hero === false && !end);
     });
-    [heroRef, pricingRef, finalRef].forEach((r) => r.current && io.observe(r.current));
+    [heroRef, apexRef, pricingRef, finalRef].forEach((r) => r.current && io.observe(r.current));
     return () => io.disconnect();
   }, []);
 
@@ -188,17 +180,15 @@ export default function SalesmanLiteLanding() {
         <script type="application/ld+json">{JSON.stringify(lang === "en" ? FAQ_LD_EN : FAQ_LD)}</script>
       </Helmet>
 
-      <style>{CSS + SCENARIOS_CSS}</style>
+      <style>{CSS + FEEDBACK_CSS}</style>
       {/* This is a salesman-recruitment page, not the buyer marketplace — the
           global announcement bar carries buyer-facing copy ("Buy your next
           car, safely...") that's out of place here. */}
       <MarketplaceHeader hideAnnouncement />
 
       <main className="sll" lang={t.htmlLang}>
-        {/* ── Hero (owner, 2026-12-11): the seller's own mess first (WhatsApp,
-            Excel, a calculator), then the fix, with the tools flying into one
-            app beside it (Reels.jsx). On a phone the animation sits right under
-            the headline so it plays on the first screen. ── */}
+        {/* ── 1. Opening: the seller's own mess, then the fix (Reels.jsx). On a
+            phone the animation sits right under the headline. One button. ── */}
         <section className="sll-hero" ref={heroRef}>
           <div className="sll-wrap sll-langbar">
             <button type="button" className="sll-lang" onClick={switchLang} lang={t.switchTo}>
@@ -213,27 +203,34 @@ export default function SalesmanLiteLanding() {
             </h1>
             <div className="sll-hero-reel"><HeroReel copy={s.reels} /></div>
             <div className="sll-hero-body">
-              <p className="sll-lead">{s.offer.lead}</p>
               <div className="sll-hero-cta">
-                <div className="sll-hero-btns">
-                  {cta(PREMIUM_SIGNUP, "sll-btn sll-btn-red sll-btn-lg", s.offer.cta, "hero")}
-                  <a href="#try" className="sll-hero-try">{s.offer.tryLink}</a>
-                </div>
+                {cta(PREMIUM_SIGNUP, "sll-btn sll-btn-red sll-btn-lg", s.offer.cta, "hero")}
                 <p className="sll-hero-bill">{inApp ? t.inApp.note : s.offer.note}</p>
-                {!inApp && <Link to={LITE_SIGNUP} className="sll-hero-lite">{s.offer.liteLink}</Link>}
               </div>
-              <ul className="sll-badges">
-                {s.offer.badges.map((x) => (
-                  <li key={x}><span className="sll-badge-ic"><Check size={13} /></span>{x}</li>
-                ))}
-              </ul>
             </div>
           </div>
         </section>
 
-        {/* ── Proof band (owner, 2026-12-14): the real counts, in a red band under the hero.
-            Numbers roll up when the band scrolls into view, or at once if it is already there
-            on landing. Hidden until the counts load and while there are under 5 sellers. ── */}
+        {/* ── 2. The three jobs, shown working (Reels.jsx) ── */}
+        <section className="sll-section sll-section-alt sll-reels">
+          <div className="sll-wrap">
+            <h2 className="sll-h2">{s.reels.title}</h2>
+            <FeatureReels copy={s.reels} />
+          </div>
+        </section>
+
+        {/* ── 3. Try it: the real Live presentation, real cars (LiveDemo.jsx) ── */}
+        <section className="sll-section sll-try" id="try">
+          <div className="sll-wrap sll-try-inner">
+            <h2 className="sll-h2 sll-try-h">{s.offer.tryTitle}</h2>
+            <div className="sll-hero-mock">
+              <LiveDemo copy={t.demo} lang={lang} />
+            </div>
+          </div>
+        </section>
+
+        {/* ── 4. Proof: the real counts (owner, 2026-12-14), then real screenshots.
+            The band stays hidden until the counts load and while there are under 5 sellers. ── */}
         {roundSellers(proof?.sellers) != null && (
           <section className="sll-proof" aria-label={`${roundSellers(proof.sellers)}+ ${s.offer.proofSellers}`}>
             <div className="sll-wrap sll-proof-in">
@@ -247,182 +244,54 @@ export default function SalesmanLiteLanding() {
                   <span className="sll-proof-lbl">{s.offer.proofCars}</span>
                 </div>
               )}
-              {proof.paying >= 2 && (
-                <div className="sll-proof-item">
-                  <ProofCount end={proof.paying} reduce={reduceMotion} />
-                  <span className="sll-proof-lbl">{s.offer.proofPaying}</span>
-                </div>
-              )}
             </div>
           </section>
         )}
-
-        {/* ── Try it: the real Live presentation, real cars (LiveDemo.jsx) ── */}
-        <section className="sll-section sll-try" id="try">
-          <div className="sll-wrap sll-try-inner">
-            <div>
-              <p className="sll-kicker">{s.offer.tryKicker}</p>
-              <h2 className="sll-h2 sll-try-h">{s.offer.tryTitle}</h2>
-            </div>
-            <div className="sll-hero-mock">
-              <LiveDemo copy={t.demo} lang={lang} />
-            </div>
-          </div>
-        </section>
-
-        {/* ── Marketplace band ── */}
-        <div className="sll-band-line">
-          <div className="sll-wrap">
-            {t.band.before}<strong>{t.band.strong}</strong>{t.band.after}
-          </div>
-        </div>
-
-        {/* ── Pain: three short lines, then the fix ── */}
-        <section className="sll-section sll-section-alt">
-          <div className="sll-wrap">
-            <h2 className="sll-h2">{s.painKicker}</h2>
-            <motion.div className="sll-pains" variants={staggerParent} {...reveal}>
-              {s.pains.map((line, i) => {
-                const Icon = PAIN_ICONS[i] || XIcon;
-                return (
-                  // Key by position, never by the words: a language switch gave new keys, the new cards
-                  // mounted "hidden" after the one-shot reveal had fired, and the section went blank.
-                  <motion.div key={i} className="sll-pain" variants={fadeUp}>
-                    <div className="sll-pain-ic"><Icon size={18} /></div>
-                    <div>
-                      <p>{line}</p>
-                      <p className="sll-pain-fix"><Check size={15} /> {s.painFixes[i]}</p>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </motion.div>
-          </div>
-        </section>
-
-        {/* ── Pain-first blocks (owner, 2026-12-10): the seller's own chore as the
-            headline, the feature as the way out. One per main feature. ── */}
-        <section className="sll-section sll-angles">
-          <div className="sll-wrap">
-            {s.angles.items.map((a, i) => {
-              const Mock = ANGLE_MOCKS[a.key];
-              return (
-                <motion.div key={a.key} className={`sll-feat sll-angle${i % 2 ? " sll-feat-flip" : ""}`} variants={fadeUp} {...reveal}>
-                  <div className="sll-feat-copy">
-                    <h2 className="sll-h2 sll-feat-h">{a.title}</h2>
-                    {a.body.map((para) => <p key={para} className="sll-feat-line">{para}</p>)}
-                    <p className="sll-angle-tag">{a.tag}</p>
-                    {cta(ANGLE_SIGNUP[a.key], "sll-btn sll-btn-red", a.cta, `angle_${a.key}`, 17)}
-                  </div>
-                  <div className="sll-feat-pic"><Mock copy={s.angles.mock} /></div>
-                </motion.div>
-              );
-            })}
-            <p className="sll-angles-close">{s.angles.close}</p>
-          </div>
-        </section>
-
-        {/* ── Scenarios (owner, 2026-12-16): one SA chat bubble per pillar (loan
-            check, brand deals, Live), labelled as written by Drevo, then the real
-            feedback screenshots (hidden until there is one). ── */}
-        <Scenarios copy={s.scenarios} variants={fadeUp} parentVariants={staggerParent} reveal={reveal} />
         <FeedbackShots copy={s.feedback} lang={lang} />
 
-        {/* ── The three features sellers use most, shown working (Reels.jsx) ── */}
-        <section className="sll-section sll-section-alt sll-reels">
-          <div className="sll-wrap">
-            <p className="sll-kicker">{s.reels.kicker}</p>
-            <h2 className="sll-h2">{s.reels.title}</h2>
-            <FeatureReels copy={s.reels} />
-          </div>
-        </section>
+        {/* ── 5. Drevo Apex: its own dark sections, in the Apex dashboard's theme ── */}
+        <div ref={apexRef}>
+          <SectionBoundary name="apex" silent>
+            <Suspense fallback={<div style={{ minHeight: 600, background: "#0c0807" }} />}>
+              <ApexSections copy={s.apex} lang={lang} onCta={onWa("apex")} />
+            </Suspense>
+          </SectionBoundary>
+        </div>
 
-        {/* ── What you get with each plan: one real screenshot per tab ── */}
-        <PlanTour copy={t.tour} lang={lang} {...(inApp ? { ctaHref: waHref, ctaLabel: t.inApp.cta, onCtaClick: onWa("tour") } : {})} />
-
-        {/* ── A real Premium page, scrolling top to footer (under the tour's circuit line) ── */}
-        <PageVideo copy={t.pageVideo} examplePath={EXAMPLE_PAGE.path} exampleLabel={EXAMPLE_PAGE.label} />
-
-        {/* ── How it works (inverted) ── */}
-        <section className="sll-section sll-how" id="how">
-          <div className="sll-wrap">
-            <p className="sll-kicker">{t.how.kicker}</p>
-            <h2 className="sll-h2">{t.how.title}</h2>
-            <motion.div className="sll-steps" variants={staggerParent} {...reveal}>
-              {t.how.steps.map((st) => (
-                <motion.div key={st.n} className="sll-step" variants={fadeUp}>
-                  <span className="sll-step-n">{st.n}</span>
-                  <h3 className="sll-step-t">{st.title}</h3>
-                  <p className="sll-step-b">{st.body}</p>
-                </motion.div>
-              ))}
-            </motion.div>
-            <div className="sll-how-cta">
-              {cta(LITE_SIGNUP, "sll-btn sll-btn-red", t.liveCta, "live", 17)}
-            </div>
-          </div>
-        </section>
-
-        {/* ── Plans: Premium first, then Lite, then how paying works ── */}
+        {/* ── 6. Prices: Premium first, then Lite, then Apex ── */}
         <section className="sll-section sll-section-alt" id="pricing" ref={pricingRef}>
           <div className="sll-wrap">
-            <p className="sll-kicker">{s.plansKicker}</p>
             <h2 className="sll-h2">{s.plansTitle}</h2>
             <div className="sll-pc">
-              <PricingCards cards={inApp ? salesmanPricingCards(lang).map((c) => ({ ...c, selfTo: undefined })) : salesmanPricingCards(lang)} featuresLabel={PRICING_FEATURES_LABEL[lang] || PRICING_FEATURES_LABEL.en} />
-            </div>
-
-            <div className="sll-pay">
-              <p className="sll-pay-k">{pc.payKicker}</p>
-              <ol className="sll-pay-steps">
-                {pc.paySteps.map((st, i) => (
-                  <li key={st.when} className="sll-pay-step">
-                    <span className="sll-pay-n">{i + 1}</span>
-                    <span className="sll-pay-when">{st.when}</span>
-                    <strong>{st.title}</strong>
-                    <span className="sll-pay-line">{st.line}</span>
-                  </li>
-                ))}
-              </ol>
+              <PricingCards cards={salesmanPricingCards(lang, { withPro: true }).map((c) => (inApp ? { ...c, selfTo: undefined } : c))} featuresLabel={PRICING_FEATURES_LABEL[lang] || PRICING_FEATURES_LABEL.en} />
             </div>
           </div>
         </section>
 
-        {/* ── FAQ ── */}
+        {/* ── 7. Five questions, one button ── */}
         <motion.section className="sll-section sll-faq-sec" variants={fadeUp} {...reveal}>
           <div className="sll-wrap sll-wrap-narrow">
-            <p className="sll-kicker">{t.faq.kicker}</p>
-            <h2 className="sll-h2" style={{ marginBottom: 8 }}>{t.faq.title}</h2>
-            <p className="sll-updated">{t.faq.reviewed} {t.faq.reviewedLabel}.</p>
+            <h2 className="sll-h2" style={{ marginBottom: 22 }}>{t.faq.title}</h2>
             <div className="sll-faqs">
-              {(faqAll ? t.faq.items : t.faq.items.slice(0, FAQ_SHOWN)).map((f) => <Faq key={f.q} {...f} />)}
+              {(faqAll ? faqs : faqs.slice(0, FAQ_FIRST.length)).map((f) => <Faq key={f.q} {...f} />)}
             </div>
-            {t.faq.items.length > FAQ_SHOWN && (
+            {faqs.length > FAQ_FIRST.length && (
               <button type="button" className="sll-faq-more" onClick={() => setFaqAll((v) => !v)} aria-expanded={faqAll}>
-                {faqAll ? t.faq.less : t.faq.more.replace("{n}", t.faq.items.length - FAQ_SHOWN)}
+                {faqAll ? t.faq.less : t.faq.more.replace("{n}", faqs.length - FAQ_FIRST.length)}
                 <ChevronDown size={16} style={{ transform: faqAll ? "rotate(180deg)" : "none" }} />
               </button>
             )}
           </div>
         </motion.section>
 
-        {/* ── Final CTA ── */}
         <motion.section className="sll-final" ref={finalRef} variants={fadeUp} {...reveal}>
           <div className="sll-wrap">
             <h2 className="sll-final-h">
               {t.final.titleLines[0]}<br />{t.final.titleLines[1]}
             </h2>
-            <p className="sll-final-p">{t.final.body}</p>
             <div className="sll-cta-row sll-cta-center">
               {cta(LITE_SIGNUP, "sll-btn sll-btn-red sll-btn-lg", t.liveCta, "final")}
             </div>
-            {!inApp && <p className="sll-final-alt"><Link to={PREMIUM_SIGNUP}>{t.final.liteLink}</Link></p>}
-            <p className="sll-microtrust sll-center">
-              {t.final.trust.map((x, i) => {
-                const Icon = FINAL_TRUST_ICONS[i] || Check;
-                return <span key={x} className="sll-microtrust-item"><Icon size={14} /> {x}</span>;
-              })}
-            </p>
           </div>
         </motion.section>
       </main>
@@ -433,7 +302,8 @@ export default function SalesmanLiteLanding() {
         {cta(PREMIUM_SIGNUP, "sll-btn sll-btn-red sll-sticky-btn", s.offer.sticky, "sticky", 17)}
       </div>
 
-      <MarketplaceFooter />
+      {/* A salesman's page: no dealer advert or dealer prices. */}
+      <MarketplaceFooter sellerOnly />
     </>
   );
 }
@@ -455,7 +325,7 @@ const CSS = `
   .sll-lang svg { flex-shrink: 0; }
 
   /* Hero (2026-12-11): headline, the "tools fly into one app" reel, then the
-     line, the button and the facts. Phone: stacked, reel under the headline.
+     button. Phone: stacked, reel under the headline.
      Desktop: words left, reel right. */
   .sll-hero { padding: 20px 0 56px; border-bottom: 1px solid #eceaea; background: radial-gradient(90% 70% at 75% 30%, #fff, #f6f6f5 70%); overflow: hidden; }
   .sll-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "h1" "reel" "body"; text-align: left; }
@@ -464,23 +334,14 @@ const CSS = `
   .sll-sub { display: block; color: #dc2626; font-size: 13px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; margin: 0 0 16px; line-height: 1.3; }
   .sll-hero-reel { grid-area: reel; min-width: 0; margin: 18px 0 6px; }
   .sll-hero-body { grid-area: body; min-width: 0; }
-  .sll-lead { font-size: clamp(16px, 1.6vw, 19px); line-height: 1.55; color: #374151; max-width: 540px; margin: 0 0 24px; }
   .sll-hero-cta { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-  .sll-hero-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
-  .sll-hero-try { font-size: 15px; font-weight: 700; color: #0a0a0a; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: #d1d5db; }
-  .sll-hero-try:hover { text-decoration-color: #0a0a0a; }
   .sll-hero-bill { font-size: 13.5px; color: #4b5563; margin: 4px 0 0; max-width: 460px; line-height: 1.5; }
-  .sll-hero-lite { font-size: 14px; font-weight: 600; color: #374151; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #d1d5db; }
-  .sll-hero-lite:hover { color: #0a0a0a; text-decoration-color: #0a0a0a; }
   .sll-proof { background: #dc2626; color: #fff; }
   .sll-proof-in { display: flex; justify-content: center; gap: 12px 56px; padding-top: 22px; padding-bottom: 22px; }
   .sll-proof-item { display: flex; flex-direction: column; align-items: center; text-align: center; min-width: 0; flex: 1 1 0; max-width: 320px; }
   .sll-proof-n { font-size: clamp(40px, 11vw, 64px); font-weight: 900; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .sll-proof-lbl { margin-top: 6px; font-size: 14px; font-weight: 700; color: #fff; line-height: 1.25; }
   @media (min-width: 900px) { .sll-proof-in { padding-top: 30px; padding-bottom: 30px; } .sll-proof-lbl { font-size: 16px; } }
-  .sll-badges { list-style: none; padding: 0; margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
-  .sll-badges li { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 700; color: #1f2733; }
-  .sll-badge-ic { width: 20px; height: 20px; border-radius: 50%; background: #0a0a0a; color: #fff; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
   @media (min-width: 900px) {
     .sll-hero { padding: 14px 0 64px; }
     .sll-hero-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 520px); grid-template-rows: auto 1fr; grid-template-areas: "h1 reel" "body reel"; column-gap: 48px; align-items: start; }
@@ -492,116 +353,23 @@ const CSS = `
   /* Try it: the interactive presenter, under the hero */
   .sll-try-inner { display: grid; grid-template-columns: 1fr minmax(320px, 400px); gap: 56px; align-items: center; }
   .sll-try-h { margin-bottom: 0; }
+
   .sll-btn { display: inline-flex; align-items: center; gap: 8px; font-family: inherit; font-size: 15px; font-weight: 700; padding: 14px 26px; border-radius: 10px; text-decoration: none; cursor: pointer; border: none; transition: transform .15s, box-shadow .15s, background .15s; }
   .sll-btn:hover { transform: translateY(-1px); }
   .sll-btn-lg { font-size: 16px; padding: 16px 32px; }
   .sll-btn-red { background: #dc2626; color: #fff; box-shadow: 0 8px 24px rgba(220,38,38,0.28); }
   .sll-btn-red:hover { background: #c11f1f; box-shadow: 0 10px 30px rgba(220,38,38,0.38); }
-  .sll-btn-dark { background: #0a0a0a; color: #fff; }
-  .sll-btn-dark:hover { background: #222; }
-  .sll-btn-block { display: flex; justify-content: center; width: 100%; margin-top: 4px; }
-  .sll-microtrust { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: 13px; font-weight: 600; color: #6b7280; margin: 24px 0 0; }
-  .sll-microtrust-item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .sll-microtrust svg { color: #dc2626; flex-shrink: 0; }
-  .sll-center { justify-content: center; }
-
-  .sll-band-line { background: #0a0a0a; color: #fff; padding: 15px 0; font-size: 14px; font-weight: 500; text-align: center; }
-  .sll-band-line strong { color: #fff; font-weight: 800; }
 
   /* Hero picture: the real Live presentation (LiveDemo.jsx) */
   .sll-hero-mock { min-width: 0; }
 
   /* Sections */
   .sll-section { padding: 74px 0; }
-  .sll-section + .sll-section:not(.sll-section-alt):not(.sll-how) { border-top: 1px solid #eceaea; }
+  .sll-section + .sll-section:not(.sll-section-alt) { border-top: 1px solid #eceaea; }
   .sll-section-alt { background: #fafafa; border-top: 1px solid #eceaea; border-bottom: 1px solid #eceaea; }
   .sll-kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #dc2626; margin: 0 0 12px; }
-  .sll-kicker-light { color: #f87171; }
   /* One H2 size and one section padding for the whole page (audit 2026-12-11). */
   .sll-h2 { font-size: clamp(28px, 3.6vw, 38px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.08; margin: 0 0 36px; }
-  .sll-h2-light { color: #fff; }
-
-
-  /* Pain: three cards, each with its own way out */
-  .sll-pains { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .sll-pain { display: flex; align-items: flex-start; gap: 14px; background: #fff; border-radius: 16px; padding: 20px;
-    box-shadow: 0 1px 2px rgba(16,24,40,0.05), 0 14px 30px -20px rgba(16,24,40,0.25); }
-  .sll-pain p { font-size: 16px; line-height: 1.45; color: #1f2733; margin: 0; }
-  .sll-pain-ic { width: 38px; height: 38px; border-radius: 10px; background: #f3f4f6; color: #dc2626; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .sll .sll-pain-fix { display: flex; gap: 7px; align-items: flex-start; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f0f0f0; font-size: 15px; font-weight: 700; color: #0a0a0a; }
-  .sll-pain-fix svg { color: #15803d; flex-shrink: 0; margin-top: 3px; }
-
-  /* What you get: copy | real picture, alternating */
-  .sll-feat { display: grid; grid-template-columns: 1fr 380px; gap: 56px; align-items: center; padding: 28px 0 44px; }
-  .sll-feat + .sll-feat { border-top: 1px solid #eceaea; padding-top: 56px; }
-  .sll-feat-flip { grid-template-columns: 380px 1fr; }
-  .sll-feat-flip .sll-feat-copy { order: 2; }
-  .sll-feat-flip .sll-feat-pic { order: 1; }
-  .sll-feat-copy { min-width: 0; }
-  .sll-feat-pic { justify-self: center; width: 100%; }
-  .sll-feat-h { margin-bottom: 14px; }
-  .sll-feat-line { font-size: 18px; line-height: 1.5; color: #4b5563; margin: 0 0 20px; max-width: 520px; }
-
-
-  /* Pain-first blocks: the picture is a labelled sample drawn in markup */
-  /* Each block is a card in the Premium pricing card's recipe (PricingCards .pc-feat):
-     a smudge of red fading from the top edge, a faint red border, a soft coloured
-     shadow and a hairline highlight on the top edge. */
-  .sll-angles { background: #fff; }
-  .sll-angles .sll-feat.sll-angle { position: relative; padding: 40px 44px; margin: 0 0 28px; border: 1px solid rgba(220,38,38,0.28); border-radius: 24px;
-    background: radial-gradient(ellipse 60% 230px at 50% 0, rgba(220,38,38,0.09), rgba(220,38,38,0) 70%), #fff;
-    box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 24px 48px -24px rgba(220,38,38,0.28); }
-  .sll-angles .sll-feat.sll-angle::before { content: ""; position: absolute; top: -1px; left: 22%; right: 22%; height: 1px; background: linear-gradient(90deg, transparent, rgba(220,38,38,0.7), transparent); }
-  .sll-angles .sll-feat.sll-angle + .sll-feat { border-top: 1px solid rgba(220,38,38,0.28); padding-top: 40px; }
-  .sll-angles .sll-mock { background: #fff; border-color: #eceaea; box-shadow: 0 1px 2px rgba(16,24,40,0.04), 0 12px 28px -16px rgba(16,24,40,0.18); }
-  .sll-angle .sll-feat-line { margin-bottom: 12px; }
-  .sll-angle-tag { font-size: 13px; font-weight: 700; color: #6b7280; margin: 4px 0 18px; }
-  .sll-angles-close { text-align: center; font-size: clamp(17px, 2.2vw, 22px); font-weight: 700; line-height: 1.35; color: #0a0a0a; max-width: 560px; margin: 24px auto 0; }
-  .sll-mock { margin: 0; width: 100%; max-width: 360px; border: 1px solid #e5e7eb; border-radius: 22px; padding: 14px; background: #fff; box-shadow: 0 24px 60px rgba(10,10,10,0.10); }
-  .sll-mock-sample { font-size: 11.5px; color: #9ca3af; text-align: center; margin: 12px 0 0; }
-  .sll-mock-bar { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #6b7280; background: #f3f4f6; padding: 6px 12px; border-radius: 20px; margin-bottom: 12px; }
-  .sll-mock-bar strong { color: #0a0a0a; }
-  .sll-mock-cars { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-  .sll-mock-car { background: #fafafa; border-radius: 12px; padding: 8px; font-size: 12px; font-weight: 700; }
-  .sll-mock-thumb { height: 54px; border-radius: 8px; background: linear-gradient(135deg,#e5e7eb,#d1d5db); margin-bottom: 6px; }
-  .sll-mock-review { background: #fafafa; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
-  .sll-mock-review p { font-size: 13px; line-height: 1.4; color: #1f2733; margin: 4px 0 0; }
-  .sll-mock-stars { display: inline-flex; gap: 2px; color: #f5a623; }
-  .sll-mock-sold { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; padding: 8px 12px; border-radius: 12px; background: #f5f6f8; }
-  .sll-mock-sold b { font-size: 12px; color: #0a0a0a; background: #fff; border-radius: 999px; padding: 3px 10px; }
-  .sll-mock-head { font-size: 14px; font-weight: 800; padding: 2px 4px 10px; }
-  .sll-mock-today ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-  .sll-mock-row { display: flex; align-items: center; gap: 10px; background: #f5f6f8; border-radius: 12px; padding: 10px; }
-  .sll-mock-av { width: 32px; height: 32px; border-radius: 50%; background: #0a0a0a; color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .sll-mock-who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-  .sll-mock-who b { font-size: 13.5px; }
-  .sll-mock-who small { font-size: 11.5px; color: #6b7280; }
-  .sll-mock-why { font-size: 11.5px; font-weight: 700; color: #4b5563; text-align: right; max-width: 42%; line-height: 1.25; }
-  .sll-mock-why.is-hot { color: #dc2626; }
-  .sll-mock-comment { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: #1f2733; background: #f5f6f8; border-radius: 14px 14px 14px 4px; padding: 9px 12px; margin-bottom: 12px; width: fit-content; max-width: 100%; }
-  .sll-mock-calc { border: 1px solid #eceaea; border-radius: 16px; padding: 14px; }
-  .sll-mock-calc-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 700; }
-  .sll-mock-calc-top b { font-size: 16px; font-weight: 800; }
-  .sll-mock-calc-sub { font-size: 12px; color: #6b7280; margin: 4px 0 12px; }
-  .sll-mock-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .sll-mock-tile { background: #f5f6f8; border-radius: 12px; padding: 10px 6px; text-align: center; }
-  .sll-mock-tile b { display: block; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .sll-mock-tile small { font-size: 11px; color: #6b7280; }
-  .sll-mock-tile:first-child b { color: #dc2626; }
-  .sll-mock-note { font-size: 11px; color: #9ca3af; margin: 10px 0 0; }
-
-  /* Last-updated stamp (FAQ) */
-  .sll-updated { font-size: 12.5px; color: #9ca3af; margin: 0 0 28px; }
-
-
-  /* How it works: light, between the dark-free tour and the grey pricing */
-  .sll-how { background: #fff; }
-  .sll-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .sll-step { border-top: 2px solid #dc2626; padding-top: 20px; }
-  .sll-step-n { font-size: 15px; font-weight: 800; color: #dc2626; letter-spacing: 0.04em; }
-  .sll-step-t { font-size: 20px; font-weight: 700; margin: 12px 0 8px; color: #0a0a0a; }
-  .sll-step-b { font-size: 15px; line-height: 1.6; color: #4b5563; margin: 0; }
-  .sll-how-cta { margin-top: 40px; }
 
   /* Phone sticky button (shown by the page once the hero is gone) */
   .sll-sticky { display: none; }
@@ -614,22 +382,8 @@ const CSS = `
   }
   @media (prefers-reduced-motion: reduce) { .sll-sticky { transition: none; } }
 
-
-
-  /* Plans: Premium is the dark card (the hero's phone frames), Lite white */
-  /* Lite is the plain card on purpose (owner, 2026-11-03): the eye goes to Premium. */
-  .sll-tick { color: #dc2626; flex-shrink: 0; margin-top: 2px; }
-
-  /* How paying works: three steps under the cards */
+  /* Plan cards */
   .sll-pc { margin-top: 8px; }
-  .sll-pay { margin-top: 26px; background: #fff; border: 1px solid #e5e7eb; border-radius: 22px; padding: 24px 26px; }
-  .sll-pay-k { font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #dc2626; margin: 0 0 16px; }
-  .sll-pay-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
-  .sll-pay-step { position: relative; padding-left: 44px; }
-  .sll-pay-n { position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; background: #0a0a0a; color: #fff; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
-  .sll-pay-when { display: block; font-size: 12px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: 0.06em; }
-  .sll-pay-step strong { display: block; font-size: 18px; font-weight: 800; margin: 2px 0 4px; }
-  .sll-pay-line { display: block; font-size: 14px; line-height: 1.45; color: #4b5563; }
 
   /* FAQ */
   .sll-faq-sec { background: #fff; }
@@ -643,35 +397,12 @@ const CSS = `
   /* Final CTA */
   .sll-final { background: #0a0a0a; color: #fff; padding: 74px 0; text-align: center; }
   .sll-final-h { font-size: clamp(30px, 5vw, 52px); font-weight: 900; letter-spacing: -0.03em; line-height: 1.02; margin: 0 0 16px; color: #fff; }
-  .sll-final-p { font-size: 16px; color: rgba(255,255,255,0.6); margin: 0 0 30px; }
-  .sll-final-alt { margin: 16px 0 0; font-size: 14px; }
-  .sll-final-alt a { color: rgba(255,255,255,0.75); text-decoration: underline; text-underline-offset: 3px; }
-  .sll-final-alt a:hover { color: #fff; }
-  .sll-final .sll-microtrust { color: rgba(255,255,255,0.5); justify-content: center; }
 
   @media (max-width: 860px) {
-    .sll-mock { padding: 12px; }
-    .sll-mock-calc { padding: 12px 10px; }
-    .sll-mock-tiles { gap: 6px; }
-    .sll-mock-tile { padding: 9px 2px; }
-    .sll-mock-tile b { font-size: 13px; }
-    .sll-angles .sll-feat.sll-angle { padding: 24px 20px; margin-bottom: 20px; border-radius: 20px; background: radial-gradient(ellipse 80% 180px at 50% 0, rgba(220,38,38,0.09), rgba(220,38,38,0) 70%), #fff; }
-    .sll-pay-steps { grid-template-columns: 1fr; gap: 16px; }
     .sll-section, .sll-final { padding: 56px 0; }
-    .sll-steps, .sll-pains, .sll-feat, .sll-feat-flip, .sll-try-inner { grid-template-columns: 1fr; }
-    .sll-lead { margin-bottom: 18px; }
-    .sll-try-inner { gap: 28px; }
-    .sll-feat { gap: 28px; padding: 8px 0 36px; }
-    .sll-feat + .sll-feat { padding-top: 36px; }
-    .sll-feat-flip .sll-feat-copy, .sll-feat-flip .sll-feat-pic { order: 0; }
-    .sll-feat-line { font-size: 16px; }
+    .sll-try-inner { grid-template-columns: 1fr; gap: 28px; }
     .sll-hero { padding: 12px 0 44px; }
     .sll-langbar { margin-bottom: 14px; }
     .sll-hero-mock { max-width: 400px; width: 100%; margin: 0 auto; }
-    /* Three items in one wrapped inline row read as clanky on narrow screens
-       (a checkmark stranding itself on the next line from its own text) —
-       one clean item per line instead. */
-    .sll-microtrust { flex-direction: column; align-items: flex-start; gap: 10px; }
-    .sll-final .sll-microtrust { align-items: center; }
   }
 `;

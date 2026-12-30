@@ -2,7 +2,7 @@
 //   - index.ts  action "publish": the seller pressed Siar in SellerPostSheet.jsx.
 //   - sweep.ts  the 15-minute cron: a queued car from seller_social_queue (step 2).
 // So a post made by hand and a post made by the queue pass exactly the same rules:
-// the seller's own live car, the caption check (_shared/postCaption.js), watermarked photos
+// the seller's own live car (or a dealer car on their broker page), the caption check (_shared/postCaption.js), watermarked photos
 // (api/post-photo.js), the seller's own connected accounts only, 10 posts a day, a car once per
 // network per 24h, TikTok's privacy + consent, no link that leaves drevo.my.
 //
@@ -45,7 +45,7 @@ export function slidesFor(car: any, picked: { u: string; i: number }[], design: 
   const feed = FEED_DESIGNS.includes(String(design.feed)) ? String(design.feed) : "asal";
   const story = STORY_DESIGNS.includes(String(design.story)) ? String(design.story) : "asal";
   const ver = `${car.selling_price ?? ""}|${car.hide_price ? 1 : 0}`;
-  const base = { lang: "ms", ver };
+  const base = { lang: "ms", ver, s: car.broker_slug || undefined };
   let photos: string[] = [];
   if (feed === "asal") {
     photos = picked.slice(0, MAX_PHOTOS).map((x, n) => postPhotoUrl(car.slug, x.i, x.u, n === 0, base));
@@ -98,6 +98,8 @@ export function formatsOf(it: Item): Format[] {
   if (!STORY_OK.includes(it?.platform)) return out.includes("feed") ? ["feed"] : [];
   return out;
 }
+// Our own catalogue pictures: some new-model cards only have these. api/_cards/post.js accepts the same.
+const CATALOGUE_PHOTO = /^https:\/\/drevo\.my\/new-cars\/[a-z0-9-]+\/[a-z0-9-]+\.webp$/;
 type Out = { status: number; body: Record<string, unknown> };
 
 // `car` = a car_listings row read with the service role: id, slug, status, dealer_id, images.
@@ -115,7 +117,8 @@ export async function sendCarPost(ctx: Ctx, sellerId: string, car: any, items: I
     if (!v.ok) return { status: 422, body: { error: "text_rejected", platform: it.platform, errors: v.errors, message: v.errors.map((e: string) => (ERROR_TEXT as any)[e] || e).join(" ") } };
   }
 
-  if (!car || car.dealer_id !== sellerId) return { status: 404, body: { error: "car_not_found" } };
+  // broker_slug is set by index.ts only after the database allowed this dealer car (dealerCar.ts).
+  if (!car || (car.dealer_id !== sellerId && !car.broker_slug)) return { status: 404, body: { error: "car_not_found" } };
   if (!["available", "active"].includes(String(car.status))) return { status: 409, body: { error: "car_not_live" } };
 
   // Video: the clip replaces every photo, cover and Story picture.
@@ -124,7 +127,7 @@ export async function sendCarPost(ctx: Ctx, sellerId: string, car: any, items: I
 
   const picked = (Array.isArray(car.images) ? car.images : [])
     .map((u: unknown, i: number) => ({ u, i }))
-    .filter((x: any) => typeof x.u === "string" && PUBLIC_PHOTO.test(x.u))
+    .filter((x: any) => typeof x.u === "string" && (PUBLIC_PHOTO.test(x.u) || CATALOGUE_PHOTO.test(x.u)))
     .slice(0, MAX_DESIGN_PHOTOS);
   const wantsStory = items.some((it) => formatsOf(it).includes("story"));
   const built = video ? { photos: [] as string[], storyPhoto: null as string | null, feed: "asal", story: "asal" } : slidesFor(car, picked, design);

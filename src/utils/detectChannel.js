@@ -105,6 +105,9 @@ export const CHANNEL_META = {
   copy:        { label: "Copied link", color: "#6b7280" },
   share:       { label: "Shared link", color: "#a78bfa" },
   autopost:    { label: "Auto-post",   color: "#f59e0b" },
+  // AD-COST: links made in the seller's Ad cost tab (utils/adLink.js).
+  fbads:       { label: "Facebook ads", color: "#1877F2" },
+  googleads:   { label: "Google ads",  color: "#4285F4" },
   sticker:     { label: "Window sticker", color: "#6b7280" },
   // LIVE-QR (owner 2026-12-22): the QR on the Live presenter, /s/<slug>?src=live (live/liveQr.js).
   live:        { label: "Live QR",     color: "#E8341B" },

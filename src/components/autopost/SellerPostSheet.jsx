@@ -17,6 +17,9 @@
 // pointing at our video storage), the seller can post the clip instead of the photos. The clip
 // goes out as it is (no Drevo design). Instagram turns a single video into a Reel.
 //
+// Switching apps mid-post: the phone may drop the reply while the server still posts, so a lost
+// reply is looked up (postRecovery.js, phase "checking") instead of being shown as a failure.
+//
 // Look: premiumDark tokens, no tint, no pill, no badge (a picked choice has a red border).
 // Portalled to document.body with the page scroll locked and Back wired.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -28,6 +31,7 @@ import { premiumDark as P } from '../../theme/tokens';
 import { useModalHistory } from '../../hooks/useModalHistory';
 import { buildPost, validateText, carLink, carTitle, money } from '../../../supabase/functions/_shared/postCaption.js';
 import { callSeller, explainSeller } from './sellerZernioApi';
+import { lostReply, waitForPost } from './postRecovery';
 import { isDirectVideoUrl } from '../../../supabase/functions/_shared/carVideo.js';
 
 const font = 'var(--xd-font-body, Outfit, system-ui, sans-serif)';
@@ -75,11 +79,13 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
     return () => { dead = true; };
   }, [hasTikTok]);
 
-  const [phase, setPhase] = useState('edit'); // edit | confirm | sending | result
+  const [phase, setPhase] = useState('edit'); // edit | confirm | sending | checking | result
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
   const [sendPct, setSendPct] = useState(0);
   const tries = useRef(0);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
   const chosen = networks.filter((n) => picked[n.platform]);
   const photoCount = Math.min(8, Array.isArray(car.images) ? car.images.length : 0);
@@ -106,10 +112,24 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
     const items = chosen.map((n) => (n.platform === 'tiktok'
       ? { platform: 'tiktok', text: texts.tiktok, title: ttTitle, privacy: tt.privacy, allow_comment: tt.comment === true, consent: tt.consent }
       : { platform: n.platform, text: feedOn(n.platform) ? texts[n.platform] : '', formats: [feedOn(n.platform) && 'feed', storyOn(n.platform) && 'story'].filter(Boolean) }));
+    const since = Date.now();
     const { data, err } = await callSeller({ action: 'publish', listing_id: car.id, items, lang, media: asVideo ? 'video' : 'photo' });
+    if (lostReply(err)) {
+      setPhase('checking');
+      const { post, checked } = await waitForPost({ recent: () => callSeller({ action: 'recent' }),
+        slug: car.slug, platforms: items.map((x) => x.platform), since, stopped: () => !alive.current });
+      if (!alive.current) return;
+      if (post) { showResult(post); return; }
+      setError(t(checked ? 'sellerSocial.sheet.notPosted' : 'sellerSocial.sheet.unsure'));
+      setPhase('edit');
+      return;
+    }
     if (err) { setError(explainSeller(t, err)); setPhase('edit'); return; }
+    showResult(data);
+  };
+  const showResult = (post) => {
     tries.current = 0;
-    setResult({ post_id: data.post_id, platforms: data.platforms || [] });
+    setResult({ post_id: post.post_id, platforms: post.platforms || [] });
     setPhase('result');
   };
 
@@ -136,9 +156,10 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
   const plats = result?.platforms || [];
   const finished = plats.filter((p) => isDone(p.status)).length;
   const allDone = phase === 'result' && (!plats.length || finished === plats.length || tries.current >= 20);
-  const pct = phase === 'sending' ? sendPct
+  const pct = phase === 'sending' ? sendPct : phase === 'checking' ? SEND_SHARE
     : phase === 'result' ? (allDone ? 100 : SEND_SHARE + Math.round(((100 - SEND_SHARE) * finished) / plats.length)) : 0;
   const pctLabel = phase === 'sending' ? t(sendPct < 30 ? 'sellerSocial.sheet.progress.prep' : 'sellerSocial.sheet.progress.send')
+    : phase === 'checking' ? t('sellerSocial.sheet.progress.check')
     : allDone ? t('sellerSocial.sheet.progress.done') : t('sellerSocial.sheet.progress.wait', { done: finished, total: plats.length });
   const progressBar = (
     <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={pctLabel} style={{ flexBasis: '100%' }}>
@@ -179,6 +200,11 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
         </div>
 
         <div style={{ overflowY: 'auto', padding: '4px 18px 12px' }}>
+          {car.isDealerStock && (
+            <p style={{ margin: '0 0 12px', padding: '10px 12px', borderRadius: P.radius.row, background: P.raised, fontSize: 12.5, lineHeight: 1.5, color: P.textSec }}>
+              {t('salesmanPremium.dealerCars.postSold', { dealer: car.dealerName })}
+            </p>
+          )}
           {hasVideo && phase !== 'result' && (
             <div style={{ padding: '4px 0 12px' }}>
               <p style={label}>{t('sellerSocialVideo.asWhat')}</p>
@@ -284,16 +310,16 @@ export default function SellerPostSheet({ car, seller, access, onClose }) {
         <div style={{ padding: '12px 18px 18px', borderTop: `1px solid ${P.line}`, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           {phase === 'result' ? (
             <button type="button" onClick={onClose} style={ghost}>{t('sellerSocial.close')}</button>
-          ) : phase === 'confirm' || phase === 'sending' ? (
+          ) : ['confirm', 'sending', 'checking'].includes(phase) ? (
             <>
               <p style={{ margin: 0, flexBasis: '100%', fontSize: 12.5, color: P.textSec }}>
-                {t('sellerSocial.sheet.confirm', { list: chosen.map((n) => {
+                {phase !== 'confirm' ? t('sellerSocial.sheet.canSwitch') : t('sellerSocial.sheet.confirm', { list: chosen.map((n) => {
                   const name = t(`sellerSocial.net.${n.platform}`);
                   if (!STORY_OK.includes(n.platform)) return name;
                   return [feedOn(n.platform) && name, storyOn(n.platform) && `${name} ${t('sellerSocial.format.story')}`].filter(Boolean).join(', ');
                 }).join(', ') })}
               </p>
-              {phase === 'sending' ? progressBar : (
+              {phase !== 'confirm' ? progressBar : (
                 <>
                   <button type="button" className="lk-red" onClick={send} style={red}>{t('sellerSocial.sheet.postNow')}</button>
                   <button type="button" onClick={() => setPhase('edit')} style={ghost}>{t('sellerSocial.sheet.back')}</button>

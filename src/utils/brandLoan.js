@@ -48,7 +48,7 @@ export function loanModels(brand, rows) {
     const price = Number(r.price_peninsular);
     if (!(price > 0)) continue;
     if (!by.has(r.model)) by.set(r.model, []);
-    by.get(r.model).push({ id: r.id, model_id: r.id, variant: r.variant, price, specs: r.specs || null });
+    by.get(r.model).push({ id: r.id, model_id: r.id, variant: r.variant, price, specs: r.specs || null, bodyType: r.body_type || null });
   }
   return [...by.entries()]
     .map(([model, variants]) => ({
@@ -151,7 +151,7 @@ const ms = LIVE_COPY.ms;
 const fuelOf = (specs) => {
   const kml = Number(specs?.fuel_kml);
   if (!(kml > 0)) return null;
-  return estAnnualFuel({ fuel_type: "petrol", fuel_consumption: 100 / kml })?.rm ?? null;
+  return estAnnualFuel({ fuel_type: "petrol", fuel_consumption: kml })?.rm ?? null;
 };
 
 // One plain line of facts for a model, from its cheapest variant's specs.
@@ -223,7 +223,7 @@ export function modelGuide(brand, m, rate) {
   const fuel = fuelOf(first.specs);
   const mo9 = loanMonthly(first.price, { years: 9, rate });
   const costs = {
-    roadTax: cc ? calcRoadTaxEst(cc) : null,
+    roadTax: cc ? calcRoadTaxEst(cc, first.bodyType) : null,
     insurance: cc ? calcInsuranceAnnual(first.price, cc) : null,
     fuel,
     salary: salaryGuide(mo9),

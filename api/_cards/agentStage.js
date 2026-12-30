@@ -143,7 +143,6 @@ export async function pageCars(agent, sb) {
 const rm = (n) => `RM ${Number(n).toLocaleString('en-MY', { maximumFractionDigits: 0 })}`;
 const plain = (v) => String(v ?? '').replace(/[^\p{L}\p{N}\p{P}\p{Zs}+&]/gu, '').replace(/\s+/g, ' ').trim();
 const svg = (w, h, inner) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${inner}</svg>`);
-const ITALIC = 'skewX(-11deg)';   // the page's italic, drawn as a slant (the font files are upright only)
 const SILVER = 'linear-gradient(180deg, #ffffff 30%, #a8a8b0 100%)';
 
 // The words: brand small and spaced, the model big (it sits behind the car), "Dari" + the price.
@@ -155,12 +154,12 @@ function words(W, H, brand, model, price) {
     props: {
       style: { width: W, height: H, display: 'flex', position: 'relative', fontFamily: 'Outfit' },
       children: [
-        brand && { type: 'div', props: { style: { position: 'absolute', left: 56, top: 32, display: 'flex', fontSize: 19, fontWeight: 700, letterSpacing: 7, color: 'rgba(255,255,255,0.78)', transform: ITALIC }, children: brand.toUpperCase() } },
-        { type: 'div', props: { style: { position: 'absolute', left: 52, top: 52, display: 'flex', fontSize: size, fontWeight: 700, lineHeight: 1.2, letterSpacing: -2, whiteSpace: 'nowrap', transform: ITALIC, ...silver }, children: model } },
+        brand && { type: 'div', props: { style: { position: 'absolute', left: 56, top: 32, display: 'flex', fontSize: 19, fontWeight: 700, letterSpacing: 7, color: 'rgba(255,255,255,0.78)' }, children: brand.toUpperCase() } },
+        { type: 'div', props: { style: { position: 'absolute', left: 52, top: 52, display: 'flex', fontSize: size, fontWeight: 700, lineHeight: 1.2, letterSpacing: -2, whiteSpace: 'nowrap', ...silver }, children: model } },
         price && {
           type: 'div',
           props: {
-            style: { position: 'absolute', left: 56, top: 52 + Math.round(size * 1.2) + 2, display: 'flex', alignItems: 'baseline', transform: ITALIC },
+            style: { position: 'absolute', left: 56, top: 52 + Math.round(size * 1.2) + 2, display: 'flex', alignItems: 'baseline' },
             children: [
               { type: 'div', props: { style: { display: 'flex', fontSize: 24, fontWeight: 500, color: 'rgba(255,255,255,0.63)', marginRight: 10 }, children: 'Dari' } },
               { type: 'div', props: { style: { display: 'flex', fontSize: 54, fontWeight: 700, letterSpacing: -1, lineHeight: 1, ...silver }, children: rm(price) } },

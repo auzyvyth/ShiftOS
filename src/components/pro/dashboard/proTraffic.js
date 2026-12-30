@@ -6,8 +6,8 @@
 export const PLATFORM_KEYS = ['facebook', 'instagram', 'tiktok', 'google', 'whatsapp', 'shared', 'direct', 'other'];
 
 export const platformOf = (ch) => {
-  if (ch === 'facebook' || ch === 'messenger') return 'facebook';
-  if (ch === 'google' || ch === 'search') return 'google';
+  if (ch === 'facebook' || ch === 'messenger' || ch === 'fbads') return 'facebook';
+  if (ch === 'google' || ch === 'search' || ch === 'googleads') return 'google';
   if (ch === 'instagram' || ch === 'tiktok' || ch === 'whatsapp') return ch;
   if (ch === 'share' || ch === 'copy' || ch === 'telegram' || ch === 'autopost') return 'shared';
   if (!ch || ch === 'direct') return 'direct';

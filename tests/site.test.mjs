@@ -18,6 +18,7 @@ is('own: apex', isOwnHost(D), true);
 is('own: www', isOwnHost(`www.${D}`), true);
 is('own: dealer subdomain', isOwnHost(`fast.${D}`), true);
 is('own: case-insensitive', isOwnHost(D.toUpperCase()), true);
+is('not own: the old domain', isOwnHost('xdrive.my'), false);
 is('not own: localhost', isOwnHost('localhost'), false);
 is('not own: vercel preview', isOwnHost('shiftos-git-staging.vercel.app'), false);
 is('not own: lookalike suffix', isOwnHost(`evil${D}`), false);

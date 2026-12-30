@@ -115,6 +115,7 @@ const GuidesPage         = lazy(() => import("./pages/GuidesPage"));
 const WaitlistPage       = lazy(() => import("./pages/WaitlistPage"));
 const TermsPage          = lazy(() => import("./pages/TermsPage"));
 const PrivacyPage        = lazy(() => import("./pages/PrivacyPage"));
+const BuyerProfilePage   = lazy(() => import("./pages/BuyerProfilePage"));
 const DeleteAccountPage  = lazy(() => import("./pages/DeleteAccountPage"));
 const DealPage           = lazy(() => import("./pages/DealPage"));
 const StyleGuidePage     = lazy(() => import("./pages/StyleGuidePage"));
@@ -256,6 +257,8 @@ function App() {
           <Route path="/used-cars/:brand/:model" element={<UsedCarsHubPage />} />
           <Route path="/new-cars/:brand" element={<BrandHubPage />} />
           <Route path="/new-cars/:brand/:model" element={<NewCarModelPage />} />
+          {/* NEWCAR-SEO: the English address of a search-ready model page */}
+          <Route path="/en/new-cars/:brand/:model" element={<NewCarModelPage />} />
           {/* SEO-HUBS: advisor hubs by brand > state > town (src/utils/advisorHubs.js; crawlers: api/og.js) */}
           <Route path="/sales-advisors" element={<AdvisorHubPage />} />
           <Route path="/sales-advisors/:brand" element={<AdvisorHubPage />} />
@@ -288,6 +291,7 @@ function App() {
               Public + token-gated (quote_open). */}
           <Route path="/q/:token" element={<QuotePage />} />
           <Route path="/account" element={<AccountPage />} />
+          <Route path="/u/:handle" element={<BuyerProfilePage />} />
           <Route path="/account/messages" element={<AccountMessagesPage />} />
           <Route path="/guides/:slug" element={<GuidesPage />} />
           <Route path="/guides" element={<GuidesPage />} />

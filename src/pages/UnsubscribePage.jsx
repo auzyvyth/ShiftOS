@@ -21,6 +21,8 @@ export default function UnsubscribePage() {
   // kind=news: a Drevo News email. Subscribers have no account, so the token
   // lives on news_subscribers and news_unsubscribe(p_token) checks it.
   const isNews = params.get('kind') === 'news';
+  // kind=saved: a "your saved car was sold" email (saved_sold_prefs).
+  const isSaved = params.get('kind') === 'saved';
   const [state, setState] = useState('working'); // working | done | bad
 
   useEffect(() => {
@@ -31,12 +33,14 @@ export default function UnsubscribePage() {
         ? await supabase.rpc('news_unsubscribe', { p_token: token })
         : isAlerts
         ? await supabase.rpc('price_alert_unsubscribe', { p_token: token })
+        : isSaved
+        ? await supabase.rpc('saved_sold_unsubscribe', { p_token: token })
         : await supabase.rpc('email_unsubscribe', { p_token: token });
       if (!alive) return;
       setState(!error && data === true ? 'done' : 'bad');
     })();
     return () => { alive = false; };
-  }, [token, isAlerts, isNews]);
+  }, [token, isAlerts, isNews, isSaved]);
 
   return (
     <div style={{ minHeight:'100vh', background:'#080C14', display:'flex', alignItems:'center', justifyContent:'center', padding:'24px 16px', fontFamily:'system-ui,sans-serif' }}>
@@ -52,6 +56,8 @@ export default function UnsubscribePage() {
                 ? 'You are off the Drevo News list. We will not send you car news emails again.'
                 : isAlerts
                 ? 'We will not email you about new cars matching your saved searches again.'
+                : isSaved
+                ? 'We will not email you when a car you saved is sold.'
                 : 'We will not email you about unread messages or waiting leads again. You will still see everything when you open the app.'}
             </p>
           </>
@@ -62,6 +68,8 @@ export default function UnsubscribePage() {
             <p style={{ margin:'0 0 20px', fontSize:13.5, lineHeight:1.6, color:'rgba(255,255,255,0.60)' }}>
               {isNews
                 ? 'It may have already been used. If you still get Drevo News, reply to any of our emails and we will take you off the list.'
+                : isSaved
+                ? 'It may be an old link. You can remove the car from your saved cars, or write to legal@drevo.my.'
                 : 'It may have already been used. You can turn these emails off from your account settings instead.'}
             </p>
           </>

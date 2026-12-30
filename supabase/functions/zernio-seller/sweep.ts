@@ -127,7 +127,7 @@ export async function runSweep(admin: any) {
       }
 
       if (!["available", "active"].includes(String(car.status))) { await done(r.id, "skipped", { error: "car_not_live" }); out.skipped++; continue; }
-      // A new-model catalogue card is not a car for sale, and api/post-photo will not draw it.
+      // A new-model catalogue card is not a car for sale, so it is never posted automatically (a seller can still post one by hand).
       if (car.new_car_model_id && !car.new_car_unit) { await done(r.id, "skipped", { error: "model_card" }); out.skipped++; continue; }
 
       // TikTok: never automatic. A one-a-day alert tells the seller a car is ready to post by hand.

@@ -26,7 +26,7 @@ const IC = {
 const Ico = ({ k }) => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{IC[k]}</svg>;
 
 export default function ProfileLayout({
-  profile, cars, numById, refSlug, topButtons, waHref, waIcon, firstName, isVerified, handle, role, place,
+  profile, cars, numById, refSlug, topButtons, waHref, onWaTap, waIcon, firstName, isVerified, handle, role, place,
   stats, replyLabel, socials, socialIcons, claim, listSec, calcSec, soldSec, aboutSec, allBody, loading,
 }) {
   const { t } = useTranslation();
@@ -69,7 +69,7 @@ export default function ProfileLayout({
         )}
         {profile.bio && <p className="pf-bio">{profile.bio}</p>}
         <div className="pf-act">
-          {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{waIcon}<span>WhatsApp {firstName}</span></a>}
+          {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn" onClick={onWaTap}>{waIcon}<span>WhatsApp {firstName}</span></a>}
           {socials.map((so) => (
             <a key={so.key} href={so.href} target="_blank" rel="noopener noreferrer" className="pf-ico" title={so.label} aria-label={so.label}>{socialIcons[so.key]}</a>
           ))}

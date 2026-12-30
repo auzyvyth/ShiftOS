@@ -268,6 +268,7 @@ edge-function rule in CLAUDE.md: diff the deployed source before every redeploy.
 | `notify-chat-unread` | Buyer: a seller replied | `Drevo <alerts@drevo.my>` | Old light look |
 | `notify-seller-unread` | Seller: leads waiting (text rows) | `DrevoOS <alerts@drevo.my>` | Old light look |
 | `notify-price-alerts` | Buyer: new cars match a saved search (car rows) | `Drevo Alerts <alerts@drevo.my>` | Old light look |
+| `notify-saved-sold` | Buyer: a saved car has sold (car rows of similar cars) | `Drevo Alerts <alerts@drevo.my>` | This design (queued, not deployed) |
 | `send-signup-reminder` | Seller who stopped signing up | `RESEND_FROM_EMAIL` | Old look |
 | `create-salesman` | Seller account setup link | `RESEND_FROM_EMAIL`, dealer brand name | Old look |
 | `invites` | Staff invite | `RESEND_FROM_EMAIL`, dealership name | Old look |

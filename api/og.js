@@ -24,6 +24,7 @@ import { LOAN_TENURES, LOAN_DEPOSIT_PCT, loanBrandFromSlug, loanPath, loanModels
 import { splitStock } from "../src/utils/stock.js";
 import { agentName, agentNickname, agentLocation, agentPageTitle, agentPageDescription, agentShareImage, agentBodyCopy } from "../src/utils/agentSeo.js";
 import { PRICE_ZONES, rm as newRm, brandFromSlug, modelRows, newModelCopy, modelDisplayName, newModelPath, NEW_CAR_BRANDS } from "../src/utils/newCars.js";
+import { seoConfig, seoRows, seoContent, seoJsonLd, seoAlternates, seoPath, mergeAdvisors, dbModels } from "../src/utils/newCarSeo.js";
 import { hubPath as brandHubPath, hubModels as brandHubModels, hubGroups as brandHubGroups, hubFaqs as brandHubFaqs, hubCopy as brandHubCopy, hubJsonLd as brandHubJsonLd } from "../src/utils/brandHub.js";
 import { SITE_URL, ROOT_DOMAIN, storefrontSubdomain } from "../src/config/site.js";
 import { dealerSchema } from "../src/utils/dealerSchema.js";
@@ -52,8 +53,8 @@ const proofSentence = (p, lang) => !p ? "" : lang === "en"
   : (p.c != null ? `${p.n}+ salesman dan ${p.c}+ kereta aktif di Drevo` : `${p.n}+ salesman guna Drevo`);
 // "Apa itu Drevo": Malay first, English under it (mirrors sp2.about in the locale files).
 const ABOUT_DREVO = {
-  ms: { h: "Apa itu Drevo?", p: "Drevo ialah pasaran kereta Malaysia. Salesman kereta dapat halaman sendiri secara percuma di drevo.my/s/nama, kalkulator loan secara langsung dan CRM untuk lead. Dealer urus lot mereka dengan DrevoOS (ShiftOS).", findMe: "Carikan kereta untuk saya", salesmen: "Untuk salesman", dealers: "DrevoOS untuk dealer", calc: "Kalkulator loan", plans: "Pelan", articles: "Artikel" },
-  en: { h: "What is Drevo?", p: "Drevo is a Malaysian car marketplace. Car salesmen get a free page of their own at drevo.my/s/name, a live loan calculator and a lead CRM. Dealers run their lot on DrevoOS (ShiftOS).", findMe: "Find me a car", salesmen: "For salesmen", dealers: "ShiftOS for dealers", calc: "Loan calculator", plans: "Plans", articles: "Articles" },
+  ms: { h: "Apa itu Drevo?", p: "Drevo ialah pasaran kereta Malaysia. Salesman kereta dapat halaman sendiri secara percuma di drevo.my/s/nama, kalkulator loan secara langsung dan CRM untuk lead. Dealer urus lot mereka dengan DrevoOS.", findMe: "Carikan kereta untuk saya", salesmen: "Untuk salesman", dealers: "DrevoOS untuk dealer", calc: "Kalkulator loan", plans: "Pelan", articles: "Artikel" },
+  en: { h: "What is Drevo?", p: "Drevo is a Malaysian car marketplace. Car salesmen get a free page of their own at drevo.my/s/name, a live loan calculator and a lead CRM. Dealers run their lot on DrevoOS.", findMe: "Find me a car", salesmen: "For salesmen", dealers: "DrevoOS for dealers", calc: "Loan calculator", plans: "Plans", articles: "Articles" },
 };
 const aboutDrevoHtml = () => {
   const one = (A, lang) => `<section${lang ? ` lang="${lang}"` : ""}>
@@ -85,7 +86,7 @@ function esc(s) {
     .replace(/>/g, "&gt;");
 }
 
-// Any of our domains (OWN_DOMAINS), so <sub>.drevo.my and <sub>.xdrive.my both work.
+// Any of our domains (OWN_DOMAINS), so <sub>.drevo.my storefronts work.
 function getSubdomain(host) {
   return storefrontSubdomain((host || "").split(":")[0]);
 }
@@ -394,6 +395,51 @@ function buildNewModelHtml(brand, rows, advisors) {
     </section>
   </main>`;
   return htmlShell({ lang: "ms", title: ms.copy.title, description: ms.copy.description, canonical, image: OG_IMAGES.newCars, body, extraHead: LOCALE_HEAD });
+}
+
+// NEWCAR-SEO: a search-ready model page, one language per address. Same words and figures as
+// NewCarModelPage + SeoSections (utils/newCarSeo.js).
+function buildSeoModelHtml(cfg, lang, rows, advisors, photo, related) {
+  const c = seoContent(cfg, rows, lang);
+  const L = NEWCAR_L[lang];
+  const table = (head, body) => `<table>\n      <tr>${head}</tr>\n      ${body}\n    </table>`;
+  const th = (x) => `<th>${esc(x)}</th>`;
+  const td = (x) => `<td>${esc(x)}</td>`;
+  const advLis = advisors.map((a) => {
+    const where = a.city || a.state ? ` (${esc([a.city, a.state].filter(Boolean).join(", "))})` : "";
+    return `<li><a href="${SITE_URL}/s/${encodeURIComponent(a.slug)}">${esc(a.full_name || L.advisor)}</a>${where}</li>`;
+  }).join("");
+  const crumbs = [{ name: "Drevo", path: "/" }, { name: cfg.brand, path: `/new-cars/${cfg.brand.toLowerCase()}` }, { name: cfg.model, path: seoPath(cfg, lang) }];
+  const body = `  <main>
+    ${crumbHtml(crumbs)}
+    <h1>${esc(c.h1)}</h1>
+    ${photo ? `<img src="${esc(photo)}" alt="${esc(c.name)}" width="960" />` : ""}
+    <p>${esc(c.intro)}</p>
+    <h2>${esc(c.priceH)}</h2>
+    ${table([c.cols.variant, c.cols.pen, c.cols.east, c.cols.mo(7), c.cols.mo(9)].map(th).join(""),
+      c.priceRows.map((p) => `<tr>${th(p.variant)}${td(p.pen ? newRm(p.pen) : c.ask)}${td(p.east ? newRm(p.east) : c.ask)}${p.monthly.map((m) => td(m ? newRm(m) : "-")).join("")}</tr>`).join("\n      "))}
+    <p>${esc(c.priceNote)}</p>
+    ${c.promos.length ? `<h2>${esc(c.promoH)}</h2>${c.promos.map((p) => `<p>${esc(p)}</p>`).join("")}` : ""}
+    ${c.compare.length ? `<h2>${esc(c.compareH)}</h2>
+    ${table(th("") + c.variantNames.map(th).join(""), c.compare.map((r) => `<tr>${th(r.label)}${r.values.map(td).join("")}</tr>`).join("\n      "))}
+    ${c.compareNote ? `<p>${esc(c.compareNote)}</p>` : ""}` : ""}
+    ${c.size.length ? `<h2>${esc(c.sizeH)}</h2>
+    <ul>${c.size.map((x) => `<li>${esc(x.label)}: ${esc(x.value)}</li>`).join("")}</ul>
+    <p>${esc(c.sizeNote)}</p>` : ""}
+    <h2>${esc(L.advisors(c.name))}</h2>
+    ${advLis ? `<ul>${advLis}</ul>` : `<p>${esc(L.none)}</p>`}
+    <h2>${esc(c.faqH)}</h2>
+    ${c.faqs.map((f) => `<h3>${esc(f.q)}</h3><p>${esc(f.a)}</p>`).join("\n    ")}
+    ${related.length ? `<p>${esc(c.relatedH)}: ${related.map((m) => `<a href="${SITE_URL}${newModelPath(cfg.brand, m)}">${esc(`${cfg.brand} ${m}`)}</a>`).join(", ")}</p>` : ""}
+    <p>${esc(c.sourcesH)}: ${c.sources.map((x) => `<a href="${esc(x.url)}" rel="noopener">${esc(x.name)}</a>`).join(", ")}</p>
+    <p><a href="${SITE_URL}${c.otherLang.href}">${esc(c.otherLang.label)}</a></p>
+  </main>`;
+  const alternates = seoAlternates(cfg, SITE_URL).map((a) => `\n  <link rel="alternate" hreflang="${a.lang}" href="${esc(a.href)}" />`).join("");
+  return htmlShell({
+    lang, title: c.title, description: c.description, canonical: `${SITE_URL}${seoPath(cfg, lang)}`, image: OG_IMAGES.newCars,
+    jsonLd: seoJsonLd(cfg, c, rows, SITE_URL, photo), body,
+    extraHead: `\n  <meta property="og:locale" content="${lang === "ms" ? "ms_MY" : "en_MY"}" />${alternates}`,
+  });
 }
 
 // OFFERS-1: /deals, /deals/:brand, /deals/:brand/:model. Same words as DealsPage (src/config/dealsCopy.js). An offer is the
@@ -774,7 +820,7 @@ const BRAND_LD = [
     url: SITE_URL,
     logo: `${SITE_URL}/drevo-mark-512.png`,
     description:
-      "Drevo ialah pasaran kereta Malaysia untuk kereta terpakai, recon dan baharu. Salesman kereta dapat halaman sendiri secara percuma di drevo.my/s/nama, kalkulator loan secara langsung dan CRM untuk lead; dealer urus lot dengan DrevoOS (ShiftOS). Drevo is a Malaysian car marketplace: free personal pages for car salesmen, a live loan calculator, a lead CRM, and ShiftOS for dealers.",
+      "Drevo ialah pasaran kereta Malaysia untuk kereta terpakai, recon dan baharu. Salesman kereta dapat halaman sendiri secara percuma di drevo.my/s/nama, kalkulator loan secara langsung dan CRM untuk lead; dealer urus lot dengan DrevoOS. Drevo is a Malaysian car marketplace: free personal pages for car salesmen, a live loan calculator, a lead CRM, and DrevoOS for dealers.",
     areaServed: "MY",
     sameAs: [
       "https://instagram.com/drevo.my",
@@ -1195,7 +1241,7 @@ const STATIC_PAGES = {
     const c = SL.landingCopy("ms");
     // SELLER-PROOF: the same two counts the page shows (counts only). Any failure = no line.
     const pc = await proofCounts();
-    const proofLine = pc ? `<p><strong>${esc(proofSentence(pc, "ms"))}</strong>${pc.paying >= 2 ? ` · <strong>${pc.paying}</strong> ${esc(c.short.offer.proofPaying)}` : ""}</p>` : "";
+    const proofLine = pc ? `<p><strong>${esc(proofSentence(pc, "ms"))}</strong></p>` : "";
     const li = (xs) => xs.map((x) => `<li>${esc(x)}</li>`).join("");
     const body = `  <main>
     <p>${esc(c.heroEyebrow)}</p>
@@ -1213,6 +1259,8 @@ const STATIC_PAGES = {
     <ol>${c.how.steps.map((st) => `<li><strong>${esc(st.title)}</strong>: ${esc(st.body)}</li>`).join("")}</ol>
     <h2>${esc(c.features.kicker)}: ${esc(c.features.title)}</h2>
     ${c.features.items.map((f) => `<h3>${esc(f.title)}</h3><p>${esc(f.body)}</p>`).join("\n    ")}
+    <h2>${esc(c.short.apex.kicker)}: ${esc(c.short.apex.title)}</h2>
+    <ul>${li([c.short.apex.post.title, c.short.apex.chat.title, c.short.apex.stats.title, c.short.apex.dash.title])}</ul>
     <h2>${esc(c.crawler.pricing)}</h2>
     <h3>${esc(c.crawler.premiumPrice)}</h3><ul>${li(c.plans.premiumBullets)}</ul>
     <h3>${esc(c.crawler.litePrice)}</h3><ul>${li(c.plans.liteBullets)}</ul>
@@ -1298,7 +1346,7 @@ const STATIC_PAGES = {
     <p>You run a lot and a team. Adds the dealer dashboard, a shared lead pipeline, stock and profit tracking, and seats for your salesmen.</p>
     ${DEALER_PLANS.map(planHtml).join("\n    ")}
     <p>Browsing, saving and messaging sellers are free for buyers and need no plan.</p>
-    <p><a href="${SITE_URL}/for-salesmen">For salesmen</a> · <a href="${SITE_URL}/shiftos">ShiftOS for dealers</a></p>
+    <p><a href="${SITE_URL}/for-salesmen">For salesmen</a> · <a href="${SITE_URL}/shiftos">DrevoOS for dealers</a></p>
   </main>`,
   }); },
   "/terms": () => htmlShell({
@@ -1599,6 +1647,25 @@ async function render(req) {
     return html(buildBrandHubHtml(bhBrand, bhMods));
   }
 
+  // NEWCAR-SEO: a model in config/newCarSeo.js has a Malay and an English address of its own.
+  const seoMatch = pathname.match(/^(\/en)?\/new-cars\/([^/]+)\/([^/]+)$/);
+  const seoCfg = seoMatch && !subdomain ? seoConfig(decodeURIComponent(seoMatch[2]), decodeURIComponent(seoMatch[3])) : null;
+  if (seoCfg) {
+    const all = await sbFetch(`new_car_models?brand=eq.${encodeURIComponent(seoCfg.brand)}&is_active=eq.true&select=model,variant,price_peninsular,price_sabah_sarawak,effective_from,is_active,specs`);
+    const rows = seoRows(seoCfg, all);
+    if (rows.length) {
+      const models = dbModels(seoCfg);
+      const [lists, media] = await Promise.all([
+        Promise.all(models.map((m) => sbRpc("get_new_model_advisors", { p_brand: seoCfg.brand, p_model: m }))),
+        sbFetch(`new_car_model_media?brand=eq.${encodeURIComponent(seoCfg.brand)}&model=eq.${encodeURIComponent(seoCfg.model)}&select=images`),
+      ]);
+      const advisors = mergeAdvisors(lists.map((l, i) => [models[i], l]));
+      const related = seoCfg.related.filter((m) => all.some((r) => r.model === m));
+      return html(buildSeoModelHtml(seoCfg, seoMatch[1] ? "en" : "ms", rows, advisors, media[0]?.images?.[0] || null, related), 200, "public, max-age=300, s-maxage=900, stale-while-revalidate=3600");
+    }
+    return new Response("Not found", { status: 404 });
+  }
+
   const ncMatch = pathname.match(/^\/new-cars\/([^/]+)\/([^/]+)$/);
   if (ncMatch) {
     if (subdomain) return new Response("Not found", { status: 404 });
@@ -1629,7 +1696,7 @@ async function render(req) {
     if (subdomain) return new Response("Not found", { status: 404 });
     const blBrand = loanBrandFromSlug(decodeURIComponent(blMatch[1]));
     if (!blBrand) return new Response("Not found", { status: 404 });
-    const blRows = await sbFetch(`new_car_models?brand=eq.${encodeURIComponent(blBrand)}&is_active=eq.true&select=id,brand,model,variant,price_peninsular,is_active,specs`);
+    const blRows = await sbFetch(`new_car_models?brand=eq.${encodeURIComponent(blBrand)}&is_active=eq.true&select=id,brand,model,variant,body_type,price_peninsular,is_active,specs`);
     const blModels = loanModels(blBrand, blRows);
     if (!blModels.length) return new Response("Not found", { status: 404 });
     return html(buildBrandLoanHtml(blBrand, blModels));

@@ -3142,7 +3142,7 @@ export default function CarDetailPage() {
           {/* Running Costs */}
           {(() => {
             const cc = car.engine_cc || 0;
-            const roadTax = estimateRoadTax(cc);
+            const roadTax = estimateRoadTax(cc, car.body_type);
             const insGrp = car.insurance_group ? Number(car.insurance_group) : null;
             const { pricePerLiter, fuelLabel, consumption, totalCost: totalFuelCost } = estimateFuelCost(cc, car.fuel_consumption, fuelDist);
             return (
@@ -3834,7 +3834,7 @@ export default function CarDetailPage() {
             {/* ── RUNNING COSTS ── */}
             {(() => {
               const cc = car.engine_cc || 0;
-              const roadTax = estimateRoadTax(cc);
+              const roadTax = estimateRoadTax(cc, car.body_type);
               const co2 = car.co2_emissions;
               const insGrp = car.insurance_group ? Number(car.insurance_group) : null;
               // fuel_consumption is km/L (CarForm's "Fuel Economy" field) — the old

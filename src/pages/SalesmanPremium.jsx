@@ -23,6 +23,7 @@ import { Helmet } from "react-helmet";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useLeadParam } from "../hooks/useLeadParam";
 import { usePosterParam } from "../hooks/usePosterParam";
+import { useDealerStockCars } from "../hooks/useDealerStockCars";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import ReferralCard from "../components/referral/ReferralCard";
@@ -302,6 +303,7 @@ import useSocialChats, { useHasSocialChat } from "../components/chat/social/useS
 import DateField from '../components/popups/DateField';
 import Select from '../components/popups/Select';
 import { showCopyText } from '../components/popups/dialog';
+import { pinsFirst } from '../utils/liveMaths';
 
 // Cache namespace for this panel (keys look like `sp_leads_<uid>`).
 const PANEL_CACHE_KEY = "sp";
@@ -803,6 +805,8 @@ export default function SalesmanPremium() {
  // a lead; dealerPick = the dealer car just picked for a lead (opens the register step).
  const isBroker = !profile?.dealer_id && profile?.seller_type === "broker";
  const [brokerCars, setBrokerCars] = useState(() => getPageCars());
+ // The same cars as full rows, for the Listings tab and the poster sheets.
+ const dealerStockCars = useDealerStockCars(userId, isBroker ? brokerCars : null);
  const [dealerPick, setDealerPick] = useState(null);
  const [brokerRegs, setBrokerRegs] = useState([]);
  const loadBrokerRegs = useCallback(() => { myBrokerRegs().then((r) => { if (!r.error) setBrokerRegs(r.rows); }); }, []);
@@ -862,8 +866,18 @@ export default function SalesmanPremium() {
  setPinnedIds(next);
  const { data, error } = await supabase.rpc("set_my_pinned_listings", { p_ids: next });
  if (error || !data?.ok) { setPinnedIds(prev); toast.error(t("salesmanPremium.pin.saveFailed")); return; }
+ // A seller who arranged their cars has a saved order, which the page applies over the pins:
+ // move the pinned cars to the front of it too, or the new pin would not show.
+ if (!on && profile?.slug) {
+ const { data: order } = await supabase.rpc("get_agent_car_order", { p_slug: profile.slug });
+ const ids = pinsFirst(order, next);
+ if (ids.length) {
+ const res = await supabase.rpc("set_my_car_order", { p_ids: ids });
+ if (res.error || !res.data?.ok) { toast.error(t("salesmanPremium.pin.saveFailed")); return; }
+ }
+ }
  toast.success(on ? "Unpinned." : "Pinned to the top of your page.");
- }, [pinnedIds]);
+ }, [pinnedIds, profile?.slug]);
  // A dealer car comes off the broker's page from the Listings tab too (the same call as Dealer stock).
  const removeDealerCar = useCallback(async (car) => {
  const res = await removeBrokerCar(car.id);
@@ -3478,7 +3492,8 @@ export default function SalesmanPremium() {
  const price = car.selling_price
 ? `RM ${Number(car.selling_price).toLocaleString("en-MY")}`
  : null;
- const link = car.slug? `https://drevo.my/showroom/${car.slug}` : null;
+ // A dealer's car carries the broker's ref, or the buyer's enquiry goes to the dealer.
+ const link = car.slug? `${SITE_URL}/showroom/${car.slug}${car.isDealerStock && profile?.slug ? `?ref=${encodeURIComponent(profile.slug)}` : ""}` : null;
  const msg = [
  `Hi! Tengok ni — ${name} dah ada dalam lineup kita!`,
  price? `Harga: ${price}` : null,
@@ -5084,7 +5099,7 @@ export default function SalesmanPremium() {
  </div>
  </div>
  ) : pl.notes? (
- <p onClick={() => { setEditingNoteId(pl.id); setEditNoteVal(pl.notes || ""); }} style={{ margin: 0, fontSize: 13, color: PD.textSec, fontStyle: "italic", cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
+ <p onClick={() => { setEditingNoteId(pl.id); setEditNoteVal(pl.notes || ""); }} style={{ margin: 0, fontSize: 13, color: PD.textSec, cursor: "pointer", display: "flex", alignItems: "center", gap: 6 }}>
  <Pencil size={12} /> "{pl.notes}"
  </p>
  ) : (
@@ -5713,7 +5728,7 @@ export default function SalesmanPremium() {
  <div style={{ marginBottom: 14 }}>
  <p style={{ margin: "0 0 4px", fontSize: 16, fontWeight: 700, color: PD.text }}>{apt.buyer_name || t("salesmanPremium.bookings.unknownBuyer")}</p>
  {apt.buyer_phone && <p style={{ margin: "0 0 4px", fontSize: 13, color: PD.textSec, display: "inline-flex", alignItems: "center", gap: 6 }}><Phone size={13} /> {apt.buyer_phone}</p>}
- {apt.notes && <p style={{ margin: "4px 0 0", fontSize: 12, color: PD.textSec, fontStyle: "italic" }}>&quot;{apt.notes}&quot;</p>}
+ {apt.notes && <p style={{ margin: "4px 0 0", fontSize: 12, color: PD.textSec }}>&quot;{apt.notes}&quot;</p>}
  </div>
 
  {/* Date */}
@@ -8433,7 +8448,7 @@ export default function SalesmanPremium() {
       profile={profile} isMobile={isMobile}
       socialAccess={isLinked ? null : socialAccess}
       pinnedIds={pinnedIds} onTogglePin={togglePin}
-      dealerCars={isBroker ? (brokerCars || []) : []} onRemoveDealerCar={removeDealerCar}
+      dealerCars={dealerStockCars} onRemoveDealerCar={removeDealerCar}
       setMyListings={setMyListings} setFilterStatus={setFilterStatus} setSortBy={setSortBy}
       setShowAddForm={setShowAddForm}
       setStatusMenuCarId={setStatusMenuCarId} setActionMenuCarId={setActionMenuCarId}
@@ -8515,6 +8530,7 @@ export default function SalesmanPremium() {
  onBrokerReceived={handleBrokerReceived}
  postStatsUserId={socialAccess?.allowed && socialAccess.accounts?.some((a) => 'stats' in a) ? profile.id : null}
  onAddListing={() => { switchTab("listings"); setTimeout(() => setShowAddForm(true), 100); }}
+ adSellerId={userId} adSlug={profile?.slug || null}
  />
  </Suspense>
  )}
@@ -8614,7 +8630,7 @@ export default function SalesmanPremium() {
  color: PD.text, bg: PD.raised, border: PD.raised,
  onClick: () => { openBroadcast(selectedCar); setSelectedCar(null); },
  },
- ]}
+ ].filter((a) => !(selectedCar.isDealerStock && (a.key === "edit" || a.key === "ai")))}
  />
  </Suspense>
  )}
@@ -9413,7 +9429,7 @@ export default function SalesmanPremium() {
  )}
  {posterCar && (
  <Suspense fallback={null}>
- <LoanPosterSheet theme="premium" car={posterCar} cars={myListings} seller={profile} initial={posterInit} onClose={() => { setPosterCar(null); setPosterInit(null); }}
+ <LoanPosterSheet theme="premium" car={posterCar} cars={dealerStockCars.length ? [...myListings, ...dealerStockCars] : myListings} seller={profile} initial={posterInit} onClose={() => { setPosterCar(null); setPosterInit(null); }}
  onDownloaded={() => { if (tourMode === "poster") dismissTour(); }}
  bottomInset={tourMode === "poster" ? TOUR_BAR_H + 40 : 0} />
  </Suspense>

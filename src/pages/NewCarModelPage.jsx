@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet";
 import { Car, Zap, ShieldCheck, MessageSquare, ChevronRight, Gift } from "lucide-react";
 import { MY_STATES } from "../utils/locations";
@@ -11,7 +11,7 @@ import NotFoundPage from "./NotFoundPage";
 import { isSubdomain } from "../hooks/useTenant";
 import { sellerWaUrl } from "../utils/sellerWhatsApp";
 import { listingMessage, sellerCarLink, sellerPageLink } from "../utils/drevoLink";
-import i18n from "../i18n/config";
+import i18n, { loadLocale } from "../i18n/config";
 import { useTranslation } from "react-i18next";
 import { carSeoLang } from "../config/carSeoCopy";
 import { replyTimeLabel } from "../utils/agentTrust";
@@ -34,6 +34,9 @@ import {
   readBuyerState, saveBuyerState, liveNewCarBrands, colourSwatch, modelFacts, modelLead,
 } from "../utils/newCars";
 import Select from '../components/popups/Select';
+import SeoSections from "../components/newcar/SeoSections";
+import { MODEL_PAGE_CSS } from "../components/newcar/modelPageStyle";
+import { seoConfig, seoRows, seoContent, seoJsonLd, seoAlternates, seoPath, mergeAdvisors, advisorCard, dbModels } from "../utils/newCarSeo";
 
 // /new-cars/:brand/:model -- NEWCAR-1, "the salesman is the product". Redesigned 2026-11-22
 // (NEWCAR-PAGE, owner: "robotic and empty"): the car first (photos, colours, facts, price +
@@ -52,10 +55,25 @@ const SITE = SITE_URL;
 const SHOWN = 5;
 
 export default function NewCarModelPage() {
-  const { t, i18n: i18nHook } = useTranslation();
-  const lang = carSeoLang(i18nHook.language) === "ms" ? "ms" : "en";
+  const { t: tSite, i18n: i18nHook } = useTranslation();
   const { brand: bSlug, model: mSlug } = useParams();
   const brand = brandFromSlug(bSlug);
+  // NEWCAR-SEO (config/newCarSeo.js): a model with an entry there has its own Malay and English
+  // addresses, so the address decides the language and the BM/EN button moves between them.
+  const seo = seoConfig(bSlug, mSlug);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const enUrl = pathname.startsWith("/en/");
+  const siteLang = carSeoLang(i18nHook.language) === "ms" ? "ms" : "en";
+  const lang = seo ? (enUrl ? "en" : "ms") : siteLang;
+  const t = seo ? i18nHook.getFixedT(lang) : tSite;
+  useEffect(() => { if (seo) loadLocale(lang); }, [seo, lang]);
+  const langSeen = useRef(siteLang);
+  useEffect(() => {
+    if (siteLang === langSeen.current) return;
+    langSeen.current = siteLang;
+    if (seo) navigate(seoPath(seo, siteLang), { replace: true });
+  }, [siteLang]); // eslint-disable-line react-hooks/exhaustive-deps
   const [rows, setRows] = useState(null);
   const [loadError, setLoadError] = useState(false);
   const [photos, setPhotos] = useState([]);
@@ -83,27 +101,28 @@ export default function NewCarModelPage() {
     let alive = true;
     supabase
       .from("new_car_models")
-      .select("id, brand, model, variant, price_peninsular, price_sabah_sarawak, price_labuan, price_langkawi, effective_from, source_url, is_active, sort_order, specs")
+      .select("id, brand, model, variant, body_type, price_peninsular, price_sabah_sarawak, price_labuan, price_langkawi, effective_from, source_url, is_active, sort_order, specs")
       .eq("brand", brand)
       .eq("is_active", true)
       .order("sort_order").order("price_peninsular")
       .then(({ data, error }) => {
         if (!alive) return;
         if (error) setLoadError(true);
-        else setRows(modelRows(data, mSlug));
+        else setRows(seo ? seoRows(seo, data) : modelRows(data, mSlug));
       });
     return () => { alive = false; };
   }, [brand, mSlug]);
 
   const model = rows?.[0]?.model || null;
+  const sourceModels = seo ? dbModels(seo) : [model];
 
   useEffect(() => {
     if (!brand || !model) return;
     let alive = true;
-    supabase.rpc("get_new_model_advisors", { p_brand: brand, p_model: model }).then(({ data, error }) => {
+    Promise.all(sourceModels.map((m) => supabase.rpc("get_new_model_advisors", { p_brand: brand, p_model: m }))).then((res) => {
       if (!alive) return;
-      if (error) { setAdvError(true); setAdvisors([]); }
-      else setAdvisors(data || []);
+      if (res.some((r) => r.error)) { setAdvError(true); setAdvisors([]); }
+      else setAdvisors(seo ? mergeAdvisors(res.map((r, i) => [sourceModels[i], r.data])) : res[0].data || []);
     });
     // The platform's photos for the model (console > New car prices), and the brand's other models.
     publicClient.from("new_car_model_media").select("images").eq("brand", brand).eq("model", model).maybeSingle()
@@ -113,7 +132,7 @@ export default function NewCarModelPage() {
       .then(({ data }) => {
         if (!alive) return;
         const b = liveNewCarBrands(data).find((x) => x.brand === brand);
-        setOthers((b?.models || []).filter((m) => m.model !== model));
+        setOthers((b?.models || []).filter((m) => !sourceModels.includes(m.model)));
       });
     return () => { alive = false; };
   }, [brand, model]);
@@ -121,7 +140,7 @@ export default function NewCarModelPage() {
   const zoneCol = PRICE_ZONES.find((z) => z.key === zone)?.col || "price_peninsular";
   // The variants as the shared helpers want them: the price in the buyer's zone.
   const variants = useMemo(() => (rows || []).map((r) => ({
-    model_id: r.id, variant: r.variant, price: r[zoneCol] != null ? Number(r[zoneCol]) : null, specs: r.specs || {},
+    model_id: r.id, variant: r.variant, price: r[zoneCol] != null ? Number(r[zoneCol]) : null, specs: r.specs || {}, bodyType: r.body_type || null,
   })), [rows, zoneCol]);
   const priced = variants.filter((v) => v.price != null).sort((a, b) => a.price - b.price);
   const picked = variants.find((v) => v.model_id === pickedId) || priced[0] || variants[0] || null;
@@ -153,7 +172,9 @@ export default function NewCarModelPage() {
   // OFFER-PRICE (owner 2026-12-21): get_new_model_advisors carries no offer fields, so this block never showed.
   // The offer now comes from get_deals (hooks/useLiveOffers.js), matched by the advisor's card for this model.
   const liveOffers = useLiveOffers(!!advisors?.length);
-  const offerOf = (a) => (a?.card_id ? liveOffers.get(String(a.card_id)) || null : null);
+  // The advisor's card for the variant picked (a search-ready page can cover two database models).
+  const cardOf = (a) => (seo ? advisorCard(a, picked?.dbModel) : a?.card_id) || null;
+  const offerOf = (a) => (cardOf(a) ? liveOffers.get(String(cardOf(a))) || null : null);
   const offerCount = sorted.filter((a) => offerOf(a)).length;
   const shown = useMemo(() => {
     const near = (a) => (buyerState && a.state === buyerState ? 0 : a.price_zone === zone ? 1 : 2);
@@ -161,7 +182,7 @@ export default function NewCarModelPage() {
       .sort((x, y) => near(x[0]) - near(y[0]) || (offerOf(x[0]) ? 0 : 1) - (offerOf(y[0]) ? 0 : 1) || x[1] - y[1])
       .map(([a]) => a);
     return offersOnly ? withFirst.filter((a) => offerOf(a)) : (offerCount ? withFirst : sorted);
-  }, [sorted, offersOnly, offerCount, buyerState, zone, liveOffers]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sorted, offersOnly, offerCount, buyerState, zone, liveOffers, picked?.dbModel]); // eslint-disable-line react-hooks/exhaustive-deps
   const stateChips = useMemo(() => {
     const seen = [...new Set((advisors || []).map((a) => a.state).filter(Boolean))];
     return [...new Set([buyerState, ...seen].filter(Boolean))].slice(0, 4);
@@ -174,10 +195,15 @@ export default function NewCarModelPage() {
 
   if (isSubdomain()) return <Navigate to="/cars" replace />;
   if (!brand || (rows && rows.length === 0)) return <NotFoundPage />;
+  // Only search-ready models have an English address.
+  if (!seo && enUrl) return <Navigate to={newModelPath(brand, mSlug)} replace />;
 
-  const copy = model ? newModelCopy(brand, model, rows, lang) : null;
-  const canonical = model ? `${SITE}${newModelPath(brand, model)}` : null;
-  const latest = rows?.reduce((d, r) => (r.effective_from > d ? r.effective_from : d), "") || "";
+  const content = seo && model ? seoContent(seo, rows, lang) : null;
+  const copy = content || (model ? newModelCopy(brand, model, rows, lang) : null);
+  const canonical = model ? `${SITE}${seo ? seoPath(seo, lang) : newModelPath(brand, model)}` : null;
+  // A search-ready page says when its figures were checked instead.
+  const latest = seo ? "" : rows?.reduce((d, r) => (r.effective_from > d ? r.effective_from : d), "") || "";
+  const related = seo ? seo.related.filter((m) => others.some((o) => o.model === m)) : [];
   const zoneLabel = PRICE_ZONES.find((z) => z.key === zone)?.label || "Peninsular";
 
   // The monthly: 10% down, 7 years, the new Proton/Perodua rate where it applies (the Live
@@ -202,7 +228,7 @@ export default function NewCarModelPage() {
 
   // A year of running it, from the app's one formula for each (estimates, labelled so).
   const cc = Number(picked?.specs?.engine_cc) || null;
-  const roadTax = cc ? calcRoadTaxEst(cc) : null;
+  const roadTax = cc ? calcRoadTaxEst(cc, picked?.bodyType) : null;
   const insurance = cc && price ? calcInsuranceAnnual(price, cc, buyerState) : null;
   const fuel = cc ? estAnnualFuel({ engine_cc: cc, fuel_type: picked?.specs?.fuel || "petrol" }) : null;
   const pickName = [brand, model, picked?.variant].filter(Boolean).join(" ");
@@ -210,19 +236,19 @@ export default function NewCarModelPage() {
   const waFor = (a) => (a.has_whatsapp
     ? sellerWaUrl({
       slug: a.slug,
-      car: a.card_id || undefined,
+      car: cardOf(a) || undefined,
       // WA-LINK-2: the one listing template (src/utils/drevoLink.js): this advisor's card for the model.
       text: listingMessage({
         to: (a.full_name || "").split(" ")[0],
-        car: { id: a.card_id || undefined, brand, model, condition: "new", is_model_card: true },
-        variant: picked?.variant, colour: paint, price, lang: i18n.language,
-        link: a.card_id ? sellerCarLink({ id: a.card_id }, a.slug) : sellerPageLink(a.slug),
+        car: { id: cardOf(a) || undefined, brand, model, condition: "new", is_model_card: true },
+        variant: picked?.variant, colour: paint, price, lang: seo ? lang : i18n.language,
+        link: cardOf(a) ? sellerCarLink({ id: cardOf(a) }, a.slug) : sellerPageLink(a.slug),
       }),
     })
     : null);
   const tapWa = (a) => {
     trackEvent(supabase, "whatsapp_click", {
-      car_id: a.card_id || undefined, salesman_slug: a.slug,
+      car_id: cardOf(a) || undefined, salesman_slug: a.slug,
       metadata: { source: "new_model_page", model: `${modelDisplayName(brand, model)}`, variant: picked?.variant || null, colour: paint },
     });
   };
@@ -241,9 +267,13 @@ export default function NewCarModelPage() {
           <meta property="og:url" content={canonical} />
           <meta property="og:locale" content={lang === "ms" ? "ms_MY" : "en_MY"} />
           <html lang={lang} />
+          {content && seoAlternates(seo, SITE).map((a) => <link key={a.lang} rel="alternate" hrefLang={a.lang} href={a.href} />)}
+          {content && seoJsonLd(seo, content, rows, SITE, photos[0]).map((o) => (
+            <script key={o["@type"]} type="application/ld+json">{JSON.stringify(o).replace(/</g, "\\u003c")}</script>
+          ))}
         </Helmet>
       )}
-      <style>{CSS}</style>
+      <style>{MODEL_PAGE_CSS}</style>
       <MarketplaceHeader />
       <main className="ncm">
         {loadError ? (
@@ -290,7 +320,7 @@ export default function NewCarModelPage() {
               <div className="ncm-side">
               <section className="ncm-head">
                 <p className="ncm-ey">{t("nc.newCar")} · {brand}</p>
-                <h1 className="ncm-h1">{brand} {model}</h1>
+                <h1 className="ncm-h1">{content ? content.h1 : `${brand} ${model}`}</h1>
                 {lead && <p className="ncm-lead">{lead}</p>}
                 <div className="ncm-price">
                   <div className="ncm-big">
@@ -366,7 +396,7 @@ export default function NewCarModelPage() {
                         const to = `/s/${a.slug}`;
                         const wa = waFor(a);
                         const openCard = () => {
-                          if (a.card_id) trackEvent(supabase, "card_click", { car_id: a.card_id, salesman_slug: a.slug, metadata: { source: "new_model_page" } });
+                          if (cardOf(a)) trackEvent(supabase, "card_click", { car_id: cardOf(a), salesman_slug: a.slug, metadata: { source: "new_model_page" } });
                         };
                         return (
                           <div key={a.slug} className="ncm-card ncm-a">
@@ -454,7 +484,7 @@ export default function NewCarModelPage() {
                   </div>
                 )}
                 <p className="ncm-note">
-                  {t("nc.basis", { brand })}{latest ? t("nc.latest", { date: fmtDate(latest, lang) }) : ""}. {t("nc.basis2")}
+                  {t(seo?.basis === "retail" ? "nc.basisRetail" : "nc.basis", { brand })}{latest ? t("nc.latest", { date: fmtDate(latest, lang) }) : ""}. {t("nc.basis2")}
                 </p>
               </section>
 
@@ -470,6 +500,8 @@ export default function NewCarModelPage() {
                   <p className="ncm-note">{t("nc.costNote")}</p>
                 </section>
               )}
+
+              {content && <SeoSections content={content} brand={brand} related={related} />}
 
               {/* The brand's other models */}
               {others.length > 0 && (
@@ -501,7 +533,7 @@ export default function NewCarModelPage() {
         open={!!gate}
         onClose={() => setGate(null)}
         waUrl={gate ? waFor(gate) : null}
-        carId={gate?.card_id || null}
+        carId={cardOf(gate)}
         carName={`${pickName}${paint ? ` in ${paint}` : ""}`}
         pick={picked ? { variantId: picked.model_id, colour: paint } : null}
       />
@@ -518,128 +550,3 @@ function WaMark() {
     </svg>
   );
 }
-
-// Light marketplace surface (DESIGN.md): white cards on a soft shadow, no borders, one accent.
-const CSS = `
-  .ncm { background: #F7F6F2; min-height: 100vh; font-family: var(--xd-font-body, 'Outfit', system-ui); color: #111827; padding-bottom: 76px; }
-  .ncm-wrap { max-width: 1180px; margin: 0 auto; padding: 14px 16px 40px; }
-  .ncm-msg { padding-top: 40px; color: #6b7280; }
-  .ncm-crumb { font-size: 12.5px; font-weight: 600; color: #6b7280; margin-bottom: 10px; }
-  .ncm-crumb a { color: #6b7280; text-decoration: none; }
-  .ncm-crumb b { color: #111827; }
-  .ncm-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "gal" "head" "var" "cost" "advs" "other"; }
-  .ncm-side { display: contents; }
-  .ncm-gal-wrap { grid-area: gal; min-width: 0; } .ncm-head { grid-area: head; min-width: 0; } .ncm-var { grid-area: var; min-width: 0; }
-  .ncm-cost { grid-area: cost; min-width: 0; } .ncm-advs { grid-area: advs; min-width: 0; } .ncm-other { grid-area: other; min-width: 0; }
-  .ncm-card { background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
-  .ncm-gal { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 16 / 10; background: linear-gradient(160deg, #e4e2dc, #cfcdc6); }
-  .ncm-strip { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  .ncm-strip::-webkit-scrollbar { display: none; }
-  .ncm-strip img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: start; }
-  .ncm-nophoto { height: 100%; display: grid; place-items: center; color: #8f8d86; }
-  .ncm-tag { position: absolute; left: 10px; top: 10px; background: rgba(255,255,255,.95); font-size: 11.5px; font-weight: 700; padding: 5px 9px; border-radius: 999px; }
-  .ncm-cnt { position: absolute; right: 10px; bottom: 10px; background: rgba(15,17,21,.72); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 7px; }
-  .ncm-paints { display: flex; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-  .ncm-paints button { width: 26px; height: 26px; border-radius: 999px; border: 0; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); padding: 0; }
-  .ncm-paints button[aria-pressed="true"] { box-shadow: 0 0 0 2px #F7F6F2, 0 0 0 4px #0f1115; }
-  .ncm-paints span { font-size: 13px; font-weight: 600; color: #4b5563; margin-left: 2px; }
-  .ncm-ey { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #de1c3e; }
-  .ncm-h1 { margin: 2px 0 0; font-size: clamp(24px, 4vw, 34px); font-weight: 800; letter-spacing: -.01em; line-height: 1.15; }
-  .ncm-lead { margin: 6px 0 0; font-size: 14.5px; line-height: 1.5; color: #374151; }
-  .ncm-price { margin-top: 12px; padding: 14px 16px; background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
-  .ncm-big { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-  .ncm-big span { font-size: 28px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-  .ncm-big small { font-size: 14px; font-weight: 600; color: #6b7280; }
-  .ncm-mo { margin: 2px 0 0; font-size: 13.5px; color: #6b7280; }
-  .ncm-mo b { color: #111827; }
-  .ncm-zone { margin-top: 9px; padding-top: 9px; border-top: 1px solid rgba(15,23,42,.08); font-size: 12.5px; color: #6b7280; }
-  .ncm-zone-pick { position: relative; font-weight: 700; color: #111827; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-  .ncm-zone-pick [data-select], .ncm-states-more [data-select] { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; font-size: 16px; }
-  .ncm-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-  .ncm-facts div { background: #fff; border-radius: 14px; padding: 10px 6px; text-align: center; box-shadow: 0 1px 3px rgba(15,23,42,.08); min-width: 0; }
-  .ncm-facts b { display: block; font-size: 15px; font-weight: 800; }
-  .ncm-facts span { font-size: 11px; font-weight: 600; color: #6b7280; }
-  .ncm-h2 { margin: 0 0 9px; font-size: 16px; font-weight: 800; display: flex; align-items: baseline; gap: 7px; }
-  .ncm-h2 small { font-size: 13px; font-weight: 600; color: #6b7280; }
-  .ncm-vchips { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
-  .ncm-vchips::-webkit-scrollbar { display: none; }
-  .ncm-vchips button { flex-shrink: 0; text-align: left; padding: 9px 12px; border-radius: 12px; border: 0; background: #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.09); font: inherit; font-size: 13.5px; font-weight: 700; color: #111827; cursor: pointer; line-height: 1.25; }
-  .ncm-vchips button small { display: block; font-size: 12px; font-weight: 600; color: #6b7280; margin-top: 2px; }
-  .ncm-vchips button[aria-pressed="true"] { background: #0f1115; color: #fff; box-shadow: none; }
-  .ncm-vchips button[aria-pressed="true"] small { color: rgba(255,255,255,.72); }
-  .ncm-adds { margin-top: 10px; background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(15,23,42,.08); }
-  .ncm-adds p { margin: 0; font-size: 12.5px; font-weight: 600; color: #6b7280; }
-  .ncm-adds ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .ncm-adds li { font-size: 12.5px; font-weight: 600; background: #F4F3EF; padding: 6px 9px; border-radius: 8px; }
-  .ncm-note { margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: #6b7280; }
-  .ncm-costs { padding: 2px 14px; }
-  .ncm-costs div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 11px 0; font-size: 13.5px; font-weight: 600; }
-  .ncm-costs div + div { border-top: 1px solid rgba(15,23,42,.07); }
-  .ncm-costs small { display: block; font-size: 11.5px; font-weight: 500; color: #6b7280; }
-  .ncm-costs b { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .ncm-states { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-  .ncm-states button, .ncm-states-more { position: relative; height: 36px; padding: 0 13px; border-radius: 999px; border: 0; background: #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.09); font: inherit; font-size: 13px; font-weight: 700; color: #111827; cursor: pointer; display: inline-flex; align-items: center; }
-  .ncm-states button[aria-pressed="true"], .ncm-states-more.on { background: #0f1115; color: #fff; box-shadow: none; }
-  .ncm-alist { display: flex; flex-direction: column; gap: 10px; }
-  .ncm-a { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  .ncm-a-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  /* Owner design rules: no tint, no pill, no badge. White box, colour on the border only. */
-  .ncm-off { display: flex; align-items: flex-start; gap: 10px; background: #fff; border: 1px solid rgba(222,28,62,.45); border-radius: 12px; padding: 10px 12px; }
-  .ncm-off-i { color: #de1c3e; flex-shrink: 0; margin-top: 1px; }
-  .ncm-off-t { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .ncm-off-t b { font-size: 14px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
-  .ncm-off-t small { font-size: 12px; color: #6b7280; }
-  .ncm-off-u { font-size: 12.5px; font-weight: 700; color: #de1c3e; line-height: 1.4; }
-  .ncm-off-n { font-size: 13px; color: #111827; font-variant-numeric: tabular-nums; }
-  /* OFFER-PRICE: the best same-zone offer beside the list price. */
-  .ncm-deal { display: flex; flex-direction: column; gap: 3px; margin: 10px 0 0; padding: 10px 12px; background: #fff; border: 1px solid #de1c3e; border-radius: 12px; }
-  .ncm-deal b { font-size: 15px; font-weight: 700; color: #111827; font-variant-numeric: tabular-nums; }
-  .ncm-deal span { font-size: 14px; color: #111827; font-variant-numeric: tabular-nums; }
-  .ncm-deal .ncm-deal-from a { color: #de1c3e; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-  .ncm-deal small { font-size: 12px; color: #6b7280; line-height: 1.5; }
-  .ncm-off-t strong { color: #111827; font-variant-numeric: tabular-nums; }
-  .ncm-off-none { margin: 0; font-size: 12px; color: #9ca3af; padding-left: 2px; }
-  .ncm-offsw { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: #EDEBE5; margin-bottom: 10px; }
-  .ncm-offsw button { height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; font: inherit; font-size: 13px; font-weight: 700; color: #4b5563; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-  .ncm-offsw button b { font-variant-numeric: tabular-nums; color: #9ca3af; }
-  .ncm-offsw button[aria-pressed="true"] { background: #fff; color: #111827; box-shadow: 0 1px 3px rgba(15,23,42,.1); }
-  .ncm-offsw button[aria-pressed="true"] b { color: #de1c3e; }
-  .ncm-a-top { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
-  .ncm-av { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: #EDEAE3; }
-  .ncm-av-i { display: inline-flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; background: #334155; font-size: 18px; }
-  .ncm-a-who { min-width: 0; display: flex; flex-direction: column; }
-  .ncm-name { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ncm-tick { color: #de1c3e; flex-shrink: 0; }
-  .ncm-sub { font-size: 12.5px; color: #6b7280; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ncm-fact { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin-top: 5px; font-size: 12px; font-weight: 700; background: #F4F3EF; padding: 3px 7px; border-radius: 6px; }
-  .ncm-wa { flex-shrink: 0; height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: #0f1115; color: #fff; display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
-  @media (max-width: 340px) { .ncm-wa span { display: none; } .ncm-wa { width: 46px; padding: 0; justify-content: center; } }
-  .ncm-more { margin: 10px auto 0; display: flex; align-items: center; gap: 2px; background: none; border: 0; font: inherit; font-size: 13.5px; font-weight: 700; color: #111827; cursor: pointer; min-height: 40px; }
-  .ncm-ask { margin-top: 12px; height: 48px; border-radius: 13px; background: #fff; box-shadow: 0 0 0 1px rgba(15,23,42,.09); display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 700; color: #111827; text-decoration: none; }
-  .ncm-ask small { font-weight: 600; color: #6b7280; font-size: 13px; }
-  .ncm-safe { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #efede8; display: flex; gap: 10px; align-items: flex-start; }
-  .ncm-safe svg { flex-shrink: 0; margin-top: 1px; }
-  .ncm-safe p { margin: 0; font-size: 12.5px; line-height: 1.5; color: #374151; }
-  .ncm-empty { padding: 18px 16px; font-size: 14px; color: #4b5563; }
-  .ncm-empty p { margin: 0; } .ncm-empty p + p { margin-top: 6px; }
-  .ncm-empty a, .ncm-foot a { color: #111827; font-weight: 700; }
-  .ncm-orow { display: grid; grid-auto-flow: column; grid-auto-columns: 150px; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
-  .ncm-orow::-webkit-scrollbar { display: none; }
-  .ncm-oc { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(15,23,42,.08); text-decoration: none; color: #111827; display: flex; flex-direction: column; }
-  .ncm-oimg { aspect-ratio: 4 / 3; background: #e4e2dc center / cover no-repeat; display: grid; place-items: center; color: #8f8d86; }
-  .ncm-on { padding: 9px 11px 0; font-size: 14px; font-weight: 700; }
-  .ncm-op { padding: 2px 11px 11px; font-size: 14px; font-weight: 800; width: fit-content; }
-  .ncm-foot { margin-top: 28px; font-size: 14px; color: #6b7280; }
-  .ncm-sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, #F7F6F2 35%); }
-  .ncm-sticky a { height: 50px; border-radius: 14px; background: #0f1115; color: #fff; display: flex; align-items: center; justify-content: center; gap: 9px; font-weight: 700; font-size: 15px; text-decoration: none; box-shadow: 0 8px 20px -8px rgba(0,0,0,.45); max-width: 520px; margin: 0 auto; }
-  @media (min-width: 980px) {
-    .ncm { padding-bottom: 0; }
-    .ncm-wrap { padding: 18px 32px 56px; }
-    .ncm-grid { grid-template-columns: minmax(0, 1fr) 400px; column-gap: 28px; row-gap: 22px;
-      grid-template-areas: "gal side" "var side" "cost side" "other side"; align-items: start; }
-    .ncm-side { grid-area: side; display: flex; flex-direction: column; gap: 22px; }
-    .ncm-gal { aspect-ratio: 16 / 9; }
-    .ncm-sticky { display: none; }
-  }
-`;
