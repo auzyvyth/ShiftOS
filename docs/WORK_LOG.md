@@ -10,6 +10,14 @@ the chat notes and not checked against code.
 
 ## 30 Dec 2026
 
+- Cleaner Drevo Live (owner approved the mockup: "Build it"): the viewer screen keeps the car, rebate,
+  gifts, monthly and years; price, deposit and total sit on one line with interest and insurance behind an
+  (i). The LIVE, DREVO and "selected" labels, the four coloured boxes, the deposit and rebate bar with its
+  pencils and the feature icons are gone from that screen. The controller folds insurance, interest, rebate
+  and gifts into four boxes that open their editor, with the screen buttons pinned at the foot. Classic look
+  unchanged. No database change. On its own branch `claude/live-cleaner-studio`, built on top of the free
+  gifts below: not merged, not released. Checked on sample data in a browser, not built with the app's own
+  tooling yet.
 - Free gifts on Live, both looks (owner approved the mockups, then asked to see it built): the seller ticks up
   to 8 gifts per car (Drevo Live controller, or Adjust > Offers, the old Rebates tab) and viewers see them
   under the car with a line below; the typed all-cars offer moved from Adjust > Look to the same places.

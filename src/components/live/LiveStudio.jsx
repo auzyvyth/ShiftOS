@@ -130,6 +130,7 @@ export default function LiveStudio(p) {
   const [sheet, setSheet] = useState(false); // phone: the controls panel
   const [fold, setFold] = useState(null); // controls: which figure box is open (ins | rate | reb | gift)
   const [why, setWhy] = useState(false); // stage: the (i) that shows interest + insurance
+  useEffect(() => { setWhy(false); }, [p.n]); // the (i) closes when the car changes
   // A box's editor opens under the boxes, below the fold on a phone: bring it up above the pinned buttons.
   const figRef = useRef(null);
   useEffect(() => {
@@ -469,7 +470,8 @@ export default function LiveStudio(p) {
   );
   const ncdNow = p.fin?.ncd?.tiers.find(([v]) => Number(p.fin.ncd.value) === v)?.[1];
   const rateNow = p.fin?.rate ? `${p.fin.rate.text || p.fin.rate.placeholder}%` : '';
-  const insNow = p.fin?.ins ? `RM ${fmt(Number(String(p.fin.ins.text || p.fin.ins.placeholder || 0).replace(/[^0-9.]/g, '')))}` : '';
+  const insRm = Number(String(p.fin?.ins?.text || p.fin?.ins?.placeholder || 0).replace(/[^0-9.]/g, ''));
+  const insNow = insRm > 0 ? `RM ${fmt(insRm)}` : '-'; // no estimate yet: a dash, as on the screen's (i)
   const showFin = p.financeable && !p.ansMsg;
   const giftCount = (p.gifts?.length || 0) + (String(p.offerText || '').trim() ? 1 : 0);
   const controlTab = (
