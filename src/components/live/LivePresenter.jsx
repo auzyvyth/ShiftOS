@@ -18,7 +18,7 @@ import {
 import {
   salaryGuide, eirForTenure, fmtRate, liveReport, SALARY_SHARE, maxMonthlyFromPay, budgetMatches, budgetAll,
   liveFocus, focusNextStep,
-  netPrice, rebateNeedsAsk, rebateKey, carLabel, isLocalNew, LOCAL_NEW_EIR, savedRebates, clampRateInput, RATE_MAX, tenuresFor, maxTenureYears, depositToFit, rateWarning, eirCap, MAX_CAR_AGE_AT_END,
+  netPrice, rebateNeedsAsk, rebateKey, carLabel, isLocalNew, LOCAL_NEW_EIR, savedRebates, clampRateInput, RATE_MAX, tenuresFor, maxTenureYears, rateWarning, eirCap, MAX_CAR_AGE_AT_END,
   tightCapFromPay, shortVariantNames, variantExtras, dsrOf, DSR_TIGHT, revealPick, viewerHandle, HANDLE_MAX,
   brandName, orderedBrands, brandGroups, walkOrder, moveBrandIds, moveCarIds,
 } from '../../utils/liveMaths';
@@ -28,7 +28,7 @@ import {
   initialLiveRate, saveLiveRate, flatNoticeDue, markFlatNoticeSeen, LIVE_RATE_LOCAL_KEY,
 } from './liveCopy';
 import { NCD_TIERS, motorPremium, insuranceRegion, ncdLabel } from '../../utils/motorInsurance';
-import { ACCENT_PRESETS, DEFAULT_ACCENT, accentTheme, initialLiveAccent, saveLiveAccent } from '../../utils/liveAccent';
+import { ACCENT_PRESETS, DEFAULT_ACCENT, STUDIO_ACCENT, accentTheme, initialLiveAccent, saveLiveAccent } from '../../utils/liveAccent';
 import { useNewCarInfo, useNewCarInfos, useNewCarVariant, pickNewCarVariant, preloadNewCarInfos } from '../newcar/NewCarListingInfo';
 import { useModelColours } from '../../hooks/useModelColours';
 import { coloursFor, withPhotoOnly, colourExtra, colourKey, swatchFor, loadColourExtras, saveColourExtras } from '../../utils/modelColours';
@@ -43,7 +43,7 @@ import LiveStudio from './LiveStudio';
 import LiveLookIntro from './LiveLookIntro';
 // LIVE-QR (owner 2026-12-22): a QR to the seller's own page, on when a Live starts.
 import LiveQr from './LiveQr';
-import { GiftRow, GiftPicker, GIFT_CSS, initialLiveGifts, saveLiveGifts, toggleGift } from './liveGifts';
+import { GiftRow, GiftPicker, GIFT_CSS, initialLiveGifts, saveLiveGifts, toggleGift, giftsFor, giftsToAll } from './liveGifts';
 import SectionBoundary from '../SectionBoundary';
 import { LIVE_QR_DEFAULT_ON, liveQrUrl, liveQrHasOffer } from './liveQr';
 import { useProfile, getDealerIdFromProfile } from '../../hooks/useProfile';
@@ -144,6 +144,12 @@ const STAGE_H = 667;
 // too small on a monitor for the camera to read. Two columns: the car and its
 // working on the left, deposit + tenure + everything under it on the right.
 const DESK_W = STAGE_W * 2;
+// The Classic desktop stage is three columns (car | monthly and choices | working) and takes the window's
+// shape between these widths (owner, 2026-12-31: everything was squeezed into a 750px box).
+const DESK_MIN_W = 960;
+const DESK_MAX_W = 1200;
+const RAIL_W = 320; // the car list's own column beside the stage
+const FOLD_W = 56; // its unfold button
 
 // Photos go through the resizer (img.js): the raw uploads are 2-5 MB, and a
 // tap to the next photo kept the old one on screen until the new file landed,
@@ -269,7 +275,7 @@ const fmtPhone = (raw) => {
 // are Premium. The upsell is in Settings and the
 // report, never on the stage (viewers see the stage).
 // LITE-FULL-LIVE (2026-12-22): one Live a month on Lite also gets Budget + Viewer (`liteFull`, `budgetOk` below).
-export default function LivePresenter({ listings, slug, sellerId, sellerName, sellerPhone, onClose, embedded = false, officialNew = false, initialLang, basic = false, canInvite = false, onReorder, panelPath = null, fullLiveChosen = false, pageOffers = false }) {
+export default function LivePresenter({ listings, slug, sellerId, sellerName, sellerPhone, onClose, embedded = false, officialNew = false, initialLang, basic = false, canInvite = false, onReorder, panelPath = null, fullLiveChosen = false, pageOffers = false, sellerPhoto = null }) {
   // "Online now" in the console counts this tab as live (src/lib/onlinePresence.js).
   // Not for the embedded demo on the marketing page, which is not a real live.
   useEffect(() => {
@@ -450,9 +456,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   const [rebateEdit, setRebateEdit] = useState(false);
   // Adjust > Rebates: which car's boxes are showing (null = the car on screen).
   const [rebCar, setRebCar] = useState(null);
+  const [giftOpen, setGiftOpen] = useState(null); // Offers tab: the variant whose free gifts are open
+  const [offHelp, setOffHelp] = useState(false);
   useEffect(() => { if (!adjustOpen) setRebCar(null); }, [adjustOpen]);
-  // Adjust > "Fit a monthly": a target monthly works out the deposit it needs.
-  const [target, setTarget] = useState('');
   // Insurance in the loan (motorInsurance.js): on/off remembered per device;
   // the NCD is the viewer's, picked on the pills under the working; a typed
   // figure (the seller's insurer quote, or an EV) wins for that car. Typed on
@@ -601,7 +607,6 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   const [lang, setLang] = useState(() => (initialLang === 'ms' || initialLang === 'en' ? initialLang : initialLiveLang(i18n.language)));
   // Accent colour: the seller's pick, kept readable for white text (liveAccent.js).
   const [accentPick, setAccentPick] = useState(initialLiveAccent);
-  const theme = accentTheme(basic ? DEFAULT_ACCENT : accentPick);
   const pickAccent = (hex) => { setAccentPick(hex); if (!embedded) saveLiveAccent(hex); };
   // The seller's own comment line, remembered per device (liveCopy.js ctaLine).
   const [ctaCustom, setCtaCustom] = useState(() => (embedded ? '' : initialLiveCta()));
@@ -612,6 +617,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // Dark stage style (LIVE-DARK): a skin over the same screens, Premium only, off until picked.
   const [darkPick, setDarkPick] = useState(() => (embedded ? false : initialLiveDark()));
   const dark = darkPick && !basic;
+  const theme = accentTheme((!basic && accentPick) || (dark ? STUDIO_ACCENT : DEFAULT_ACCENT));
   const changeDark = (on) => { setDarkPick(on); if (!embedded) saveLiveDark(on); };
   // LIVE-CLASSIC-2: the Classic stage in dark (default) or light, per device (Adjust > Look).
   // An embedded demo sits on a white marketing page: light.
@@ -627,7 +633,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // LIVE-GIFTS: free gifts ticked per car, shown under the car (liveGifts.jsx). Drive only.
   const [giftMap, setGiftMap] = useState(() => (embedded ? {} : initialLiveGifts()));
   useEffect(() => { if (!embedded) saveLiveGifts(giftMap); }, [giftMap, embedded]);
-  const flipGift = (carId, key) => setGiftMap((m) => toggleGift(m, carId, key));
+  const flipGift = (id, key) => setGiftMap((m) => toggleGift(m, id, key));
+  const giftsEveryVariant = (carId, list) => setGiftMap((m) => giftsToAll(m, carId, list));
   const t = LIVE_COPY[lang];
   const toggleLang = () => setLang((l) => { const next = l === 'ms' ? 'en' : 'ms'; if (!embedded) saveLiveLang(next); return next; });
   const startedAt = useRef(new Date());
@@ -658,20 +665,26 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
     else document.documentElement.requestFullscreen?.().catch(() => {});
   };
+  const [deskW, setDeskW] = useState(DESK_W);
+  const hasList = !basic && !embedded && listings.length >= 3;
   useEffect(() => {
     if (embedded || typeof window === 'undefined' || !window.matchMedia) return undefined;
     const mq = window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
     const update = () => {
-      const z = mq.matches ? Math.min(window.innerHeight / STAGE_H, window.innerWidth / DESK_W) : null;
+      if (!mq.matches) { setDeskZoom(null); setGutter(0); return; }
+      const vw = window.innerWidth; const zh = window.innerHeight / STAGE_H;
+      // The car list takes a column on the right only while the stage still gets its width beside it.
+      const side = !hasList ? 0 : !listFolded && (vw - RAIL_W) / zh >= DESK_MIN_W ? RAIL_W : FOLD_W;
+      const z = Math.min(zh, (vw - side) / DESK_MIN_W);
       setDeskZoom(z);
-      // The margin either side of the zoomed stage: room for the car list?
-      setGutter(z ? (window.innerWidth - DESK_W * z) / 2 : 0);
+      setDeskW(Math.round(Math.max(DESK_MIN_W, Math.min(DESK_MAX_W, (vw - side) / z))));
+      setGutter(side);
     };
     update();
     window.addEventListener('resize', update);
     mq.addEventListener?.('change', update);
     return () => { window.removeEventListener('resize', update); mq.removeEventListener?.('change', update); };
-  }, [embedded]);
+  }, [embedded, hasList, listFolded]);
 
   // Fit the Cars screen to the stage: a seller cannot scroll mid-pitch, and a
   // phone filming a monitor cannot see below the fold. Shrinks to 80% at most
@@ -757,7 +770,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     : car;
   // One rebate box per car, and per VARIANT on a model card (rebateKey).
   const rk = rebateKey(shown);
-  const carGifts = (!basic && car && giftMap[car.id]) || [];
+  const carGifts = !basic && car ? giftsFor(giftMap, rk) : [];
 
   // IDEA-62: what the live was really about, for the report. Time each car is
   // on the Cars screen, and the variant / colour chips tapped while it is up.
@@ -802,7 +815,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   }, [car?.id, pickedColourName]);
   const phoneText = fmtPhone(sellerPhone);
   const contact = !embedded && (sellerName || phoneText)
-    ? { name: (sellerName || '').trim(), phone: phoneText } : null;
+    ? { name: (sellerName || '').trim(), phone: phoneText, photo: sellerPhoto || null } : null;
   // One row of chips on a phone: the words every variant shares are dropped.
   const variantChips = shortVariantNames(variants.map((v) => v.variant));
   // What this variant adds over the next cheaper one, for the seller to read
@@ -1170,13 +1183,6 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   const salary = salaryGuide(answer);
   const totals = canLoan ? loanTotals(loanAmt, rateFor(pickYears), pickYears * 12) : null;
   const rateWarn = canLoan ? rateWarning(rate, basis, pickYears) : null;
-  const applyTarget = (v) => {
-    setTarget(v);
-    const dep = depositToFit({ price: net, extra: insAmt, cap: Number(v), eir: rateFor(pickYears), years: pickYears });
-    if (dep === null) return;
-    setCustomDown(String(dep));
-    setPick((p) => ({ ...p, row: 'c' }));
-  };
 
   // Budget mode. "pay" runs the 35% rule backwards; the line under the input
   // always prints that rule, the same way the tenure pick does.
@@ -1446,7 +1452,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // Desktop with room in the margin: the list sits there, outside the stage.
   // Anything else: a list button in the bottom nav opens it as a sheet.
   const canPick = !basic && !embedded && !report && listings.length >= 3;
-  const pickRail = canPick && !!deskZoom && gutter >= 200;
+  const pickRail = canPick && !!deskZoom && (listFolded || gutter >= RAIL_W);
   const pickQn = pickQ.trim().replace(/^#\s*/, '').toLowerCase();
   // Search looks only at brands on show (a hidden brand stays hidden).
   const pickRows = listings.map((c, i) => ({ c, i }))
@@ -1623,7 +1629,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       onLead={canSaveLead ? () => openLeadSave(leadFromCar()) : null} leadLabel={t.saveLead} leadCount={savedLeads.length}
       canNext={listings.length > 1} onNext={() => go(1)} onPrev={() => go(-1)}
       nextN={listings.length > 1 ? stepNo(1) : null} prevN={listings.length > 1 ? stepNo(-1) : null}
-      gifts={carGifts} onGift={basic ? null : (k) => flipGift(car.id, k)} offerText={offer} onOffer={changeOffer}
+      gifts={carGifts} onGift={basic ? null : (k) => flipGift(rk, k)} offerText={offer} onOffer={changeOffer}
+      onGiftAll={!basic && variants.length > 1 ? () => giftsEveryVariant(car.id, carGifts) : null}
+      light={classicTheme === 'light'} onTheme={() => changeClassicTheme(classicTheme === 'light' ? 'dark' : 'light')}
       offer={basic ? '' : offer.trim()} cta={ctaLine(basic ? '' : ctaCustom, idx + 1, t.cta(idx + 1))} bio={basic || bioOn} bioLine={t.bioLine}
       contact={contact} showContact={showContact} toggleContact={() => setShowContact((v) => !v)}
       canFull={canFull} isFull={isFull} toggleFull={toggleFull}
@@ -1646,7 +1654,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   ) : null;
 
   const screen = (
-    <div className={`lp${embedded ? ' lp-embed' : ''}${deskZoom ? ' lp-desk' : ''}${studioOn ? ' lp-studio-on' : ` lp-cl lp-cl-${classicTheme}`}`} style={{ '--lp-a': theme.accent, '--lp-a2': theme.dark, '--lp-rgb': theme.rgb }}>
+    <div className={`lp${embedded ? ' lp-embed' : ''}${deskZoom ? ' lp-desk' : ''}${studioOn ? ' lp-studio-on' : ` lp-cl lp-cl-${classicTheme}`} lp-th-${classicTheme}`} style={{ '--lp-a': theme.accent, '--lp-a2': theme.dark, '--lp-rgb': theme.rgb, paddingRight: deskZoom && !studioOn && !report && gutter ? gutter : undefined }}>
       {/* Phones and tablets: ONE portrait stage, 9:16 at most, sized in
           container units so it fits a 375px phone with no scroll.
           Desktop (mouse, 1024px+): the phone's height, TWICE its width
@@ -1971,7 +1979,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
            X cannot be hit while it is open. */
         .lp-modal { position: absolute; inset: 0; z-index: 6; display: flex; align-items: flex-start; justify-content: center; padding: 12px; background: rgba(15,17,21,.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); overflow-y: auto; }
         .lp-modal .lp-adjust { width: 100%; max-width: 560px; margin: auto 0; box-shadow: 0 16px 40px rgba(0,0,0,.25); }
-        .lp-adjclose { flex-shrink: 0; width: 44px; height: 44px; border: none; border-radius: 10px; background: #dc2626; color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+        .lp-adjclose { flex-shrink: 0; width: 44px; height: 44px; border: none; border-radius: 10px; background: var(--lp-a); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
         .lp-rate { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #4b5563; }
         .lp-rate-row { display: flex; gap: 8px; align-items: center; }
         .lp-rate-in { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; height: 44px; padding: 0 12px; border: 1px solid rgba(0,0,0,.12); border-radius: 10px; background: #fff; }
@@ -2463,49 +2471,192 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp.lp-cl .lp-navbtn.lp-next { margin-left: auto; background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 60%), var(--lp-a); border-color: transparent; color: #fff; box-shadow: 0 4px 14px rgba(var(--lp-rgb), .45); }
         .lp.lp-cl .lp-navn { top: -7px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; line-height: 16px; }
 
-        /* Desktop stage: the car and the monthly left, the choices and the working right. */
-        .lp.lp-cl.lp-desk .lp-top { padding: 10px 16px 6px; }
-        .lp.lp-cl.lp-desk .lp-body { padding: 6px 16px 4px; }
-        .lp.lp-cl.lp-desk .lp-sheet.lc { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); column-gap: 16px; align-items: start; }
-        .lp-desk .lc-l, .lp-desk .lc-r { gap: 8px; }
-        .lp-desk .lc-name { font-size: 22px; }
-        .lp-desk .lc-spec { font-size: 12px; }
-        .lp.lp-cl.lp-desk .lc-num { font-size: 18px; padding: 9px 9px; }
-        .lp-desk .lc-cta b { font-size: 14px; }
-        .lp-desk .lc-cta span { font-size: 11px; }
-        .lp.lp-cl.lp-desk .lc-photo { aspect-ratio: 400 / 180; }
-        .lp-desk .lc-pal-lbl { font-size: 11px; }
-        .lp-desk .lc-ans { min-height: 186px; padding: 12px 20px 12px 12px; }
-        .lp-desk .lc-ans.lc-has-qr { grid-template-columns: 104px minmax(0, 1fr); }
-        .lp-desk .lc-lbl, .lp-desk .lc-for { font-size: 14px; }
-        .lp.lp-cl.lp-desk .lc-big { font-size: min(96px, calc(100cqi / (.56 * var(--n, 5) + 1.25))); margin: 8px 0 10px; }
-        .lp.lp-cl.lp-desk .lc-big small { font-size: .15em; }
-        .lp.lp-cl.lp-desk .lc .lc-ten { min-height: 48px; }
-        .lp-desk .lc-ten span { font-size: 10px; }
-        .lp-desk .lc-ten b { font-size: 15px; }
-        .lp.lp-cl.lp-desk .lc .lc-row .lp-chip, .lp-desk .lc-tag { min-height: 30px; font-size: 11px; }
-        .lp-desk .lc-row { gap: 4px; }
-        .lp-desk .lc-brk { padding: 10px 14px; }
-        .lp-desk .lc-brk table { font-size: 11.5px; }
-        .lp-desk .lc-brk td { padding: 4px 0; }
-        .lp-desk .lc-brk tr.lc-loan td { padding-top: 4px; border-top: none; }
-        .lp-desk .lc-foot { font-size: 11px; row-gap: 4px; }
+        /* Desktop stage (owner, 2026-12-31): three columns, big figures. Title across the top, then
+           the car | the monthly and the viewer's choices | the working. */
+        .lc-top, .lc-m { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+        .lc-side { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
+        .lc-who { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; min-width: 0; text-align: center; color: var(--c-ink); }
+        .lc-who .ph { width: 54px; height: 54px; margin-bottom: 3px; border-radius: 34%; overflow: hidden; border: 2px solid var(--lp-a); display: grid; place-items: center; }
+        .lc-who .ph img { width: 100%; height: 100%; object-fit: cover; }
+        .lc-who .ph i { font-style: normal; font-size: 22px; font-weight: 800; }
+        .lc-who small { font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--c-mute); }
+        .lc-who b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; font-weight: 700; }
+        .lc-who .no { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .lp.lp-cl.lp-desk .lp-top { padding: 10px 18px 4px; gap: 10px; }
+        .lp.lp-cl.lp-desk .lp-top > .lp-seg button { height: 34px; padding: 0 18px; font-size: 14px; }
+        .lp.lp-cl.lp-desk .lp-iconbtn { width: 38px; height: 38px; }
+        .lp.lp-cl.lp-desk .lp-iconbtn svg { width: 18px; height: 18px; }
+        .lp.lp-cl.lp-desk .lp-lang { font-size: 14px; }
+        .lp.lp-cl.lp-desk .lp-look { height: 38px; font-size: 13px; }
+        .lp.lp-cl.lp-desk .lp-brand { font-size: 22px; }
+        .lp.lp-cl.lp-desk .lp-body { padding: 4px 18px 2px; }
+        .lp-desk .lp-fit { flex: 1 0 auto; }
+        .lp.lp-cl.lp-desk .lp-sheet.lc { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.15fr) minmax(0, 1fr);
+          grid-template-rows: auto 1fr; grid-template-areas: "top top top" "car ans work"; column-gap: 18px; row-gap: 8px; align-items: stretch; }
+        .lp-desk .lc-top { grid-area: top; align-items: center; text-align: center; gap: 2px; }
+        .lp-desk .lc-l { grid-area: car; gap: 8px; }
+        .lp-desk .lc-m { grid-area: ans; gap: 9px; }
+        .lp-desk .lc-r { grid-area: work; gap: 9px; }
+        .lp-desk .lc-head { justify-content: center; max-width: 100%; }
+        .lp-desk .lc-tt { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; column-gap: 12px; }
+        .lp-desk .lc-name { font-size: 28px; font-weight: 700; }
+        .lp-desk .lc-spec { font-size: 14px; }
+        .lp.lp-cl.lp-desk .lc-num { font-size: 22px; padding: 9px 11px; }
+        .lp-desk .lc-cta { justify-content: center; margin: 0; }
+        .lp-desk .lc-cta b { font-size: 17px; }
+        .lp-desk .lc-cta span { font-size: 13px; }
+        .lp.lp-cl.lp-desk .lc-photo { flex: 1 1 0; min-height: 190px; aspect-ratio: auto; }
+        .lp-desk .xg-classic { min-height: 70px; }
+        .lp-desk .xg-classic .xg-h { font-size: 15px; }
+        .lp-desk .xg-classic li { font-size: 11.5px; }
+        .lp-desk .lc-pick { justify-content: center; gap: 10px; }
+        .lp-desk .lc-vars { flex-wrap: wrap; justify-content: center; flex-shrink: 1; min-width: 0; max-width: 100%; }
+        .lp.lp-cl.lp-desk .lc .lc-vars .lc-chip { min-height: 34px; padding: 0 12px; font-size: 13.5px; }
+        .lp-desk .lc-pal { margin: 0; justify-content: center; gap: 10px; }
+        .lp-desk .lc-dot { width: 24px; height: 24px; }
+        .lp-desk .lc-pal-lbl { font-size: 13px; }
+        .lp-desk .lc-pal-name { text-align: center; font-size: 13px; }
+        .lp-desk .lc-ans { min-height: 216px; padding: 10px 14px 10px 10px; }
+        .lp-desk .lc-ans.lc-has-qr { grid-template-columns: 118px minmax(0, 1fr); }
+        .lp-desk .lc-ans-n { align-items: center; text-align: center; }
+        .lp-desk .lc-lbl, .lp-desk .lc-for { font-size: 16px; }
+        .lp.lp-cl.lp-desk .lc-big { justify-content: center; font-size: min(100px, calc(100cqi / (.56 * var(--n, 5) + 1.25))); margin: 10px 0 12px; font-weight: 600; }
+        .lp.lp-cl.lp-desk .lc-big small { font-size: .17em; }
+        .lp-desk .lc-msg { font-size: 19px; }
+        .lp-desk .lc-tens { gap: 9px; }
+        .lp.lp-cl.lp-desk .lc .lc-ten { min-height: 66px; border-radius: 12px; align-items: center; }
+        .lp-desk .lc-ten span { font-size: 13px; }
+        .lp-desk .lc-ten b { font-size: 22px; }
+        .lp.lp-cl.lp-desk .lc .lc-row .lp-chip, .lp-desk .lc-tag { min-height: 42px; font-size: 14.5px; }
+        .lp-desk .lc-tag { font-size: 12.5px; }
+        .lp.lp-cl.lp-desk .lc .lc-ncd .lp-chip { font-size: 14px; }
+        .lp-desk .lc-row { gap: 5px; }
+        .lp-desk .lc-dep { grid-auto-columns: minmax(0, 1fr); }
+        .lp-desk .lc-brk { padding: 12px 16px; }
+        .lp-desk .lc-brk table { font-size: 16px; }
+        .lp-desk .lc-brk td { padding: 7px 0; }
+        .lp-desk .lc-brk td.lc-op { padding: 7px 10px 7px 8px; font-size: 12px; }
+        .lp-desk .lc-brk td:last-child:not(:first-child) { font-size: 19px; font-weight: 700; }
+        .lp-desk .lc-brk tr.lc-loan td { border-top: 1px solid var(--c-rule); }
+        .lp-desk .lc-brk tr.lc-total td:last-child { font-size: 24px; }
+        .lp-desk .lc-brk .lc-i svg { width: 15px; height: 15px; }
+        .lp-desk .lc-foot { font-size: 13px; row-gap: 5px; }
         .lp-desk .lc-sal, .lp-desk .lc-bank, .lp-desk .lc-offer { grid-column: 1 / -1; text-align: left; }
         .lp-desk .lc-sal { justify-content: space-between; }
         .lp-desk .lc-ph { display: none; }
-        .lp.lp-cl .lc-photo.lc-photo-g { aspect-ratio: 337 / 130; }
         .lp-desk .lc-dk { display: inline; }
-        .lp-desk .lc-contact { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin-top: 4px; padding: 8px 12px; border-radius: 10px; background: var(--c-panel); border: 1px solid var(--c-pline); }
-        .lp-desk .lc-contact b { font-size: 12px; }
-        .lp-desk .lc-contact span { font-size: 16px; }
-        .lp.lp-cl.lp-desk .lp-nav { padding: 4px 16px 12px; }
-        .lp.lp-cl.lp-desk .lp-navbtn { flex-basis: 92px; height: 42px; }
-        .lp.lp-cl.lp-desk .lp-navbtn.lp-navlist { flex-basis: 52px; }
+        .lp.lp-cl.lp-desk .lc-note { font-size: 12px; }
+        .lp.lp-cl.lp-desk .lp-nav { padding: 4px 18px 10px; }
+        .lp.lp-cl.lp-desk .lp-navbtn { flex-basis: 110px; height: 46px; font-size: 17px; }
+        .lp.lp-cl.lp-desk .lp-navbtn.lp-navlist { flex-basis: 56px; }
         .lp.lp-cl.lp-desk .lp-nav > .lp-navbtn.lp-navlist + .lp-navbtn.lp-navlist { margin-right: 120px; }
+
+        /* ── Classic Budget and Documents in the same look as the Cars card (owner, 2026-12-31). ── */
+        .lp.lp-cl .lp-bud, .lp.lp-cl .lp-docs { background: transparent; border: none; box-shadow: none; padding: 4px 0; color: var(--c-ink); }
+        .lp.lp-cl .lp-bud .lp-name, .lp.lp-cl .lp-docs .lp-name { color: var(--c-ink); }
+        .lp.lp-cl .lp-bud .lp-cta { background: transparent; border: 1.5px solid var(--lp-a); border-radius: 10px; color: var(--c-ink); }
+        .lp.lp-cl .lp-bud .lp-chip, .lp.lp-cl .lp-docs .lp-chip { background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1px solid var(--c-chipline); border-radius: 10px; color: var(--c-ink); box-shadow: var(--c-chipsh); }
+        .lp.lp-cl .lp-bud .lp-chip[aria-pressed="true"], .lp.lp-cl .lp-docs .lp-chip[aria-pressed="true"] { background: var(--lp-a); border-color: transparent; color: #fff; box-shadow: 0 3px 10px rgba(var(--lp-rgb), .45); }
+        .lp.lp-cl .lp-bsum > .lp-bkind, .lp.lp-cl .lp-bview { background: var(--c-well); }
+        .lp.lp-cl .lp-money, .lp.lp-cl .lp-bsum > .lp-money, .lp.lp-cl .lp-bsum > .lp-money-sm { background: var(--c-panel); border: 1.5px solid var(--c-pline); border-radius: 14px; }
+        .lp.lp-cl .lp-money:focus-within { border-color: var(--lp-a); }
+        .lp.lp-cl .lp-money input, .lp.lp-cl .lp-money.lp-money-sm input { color: var(--c-ink); background: transparent; }
+        .lp.lp-cl .lp-money input::placeholder { color: var(--c-mute); }
+        .lp.lp-cl .lp-money-sm small, .lp.lp-cl .lp-money-sm .lp-money-in > span { color: var(--c-mute); }
+        .lp.lp-cl .lp-bop { color: var(--c-mute); }
+        .lp.lp-cl .lp-bsetline { background: var(--c-panel); border: 1px solid var(--c-pline); color: var(--c-ink); }
+        .lp.lp-cl .lp-bchange, .lp.lp-cl .lp-bmore, .lp.lp-cl .lp-rv-add button { background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1.5px solid var(--lp-a); border-radius: 10px; color: var(--c-ink); }
+        .lp.lp-cl .lp-work { color: var(--c-ink); }
+        .lp.lp-cl .lp-work em { color: var(--c-mute); }
+        .lp.lp-cl .lp-hl { background: transparent; border: 1.5px solid var(--lp-a); color: var(--c-ink); }
+        .lp.lp-cl .lp-res { border-top-color: var(--c-rule); }
+        .lp.lp-cl .lp-res h3 { color: var(--c-ink); }
+        .lp.lp-cl .lp-note, .lp.lp-cl .lp-empty { color: var(--c-mute); }
+        .lp.lp-cl .lp-bud .lp-warn { background: var(--c-panel); color: var(--c-ink); }
+        .lp.lp-cl .lp-brow, .lp.lp-cl .lp-brow.lp-over { background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1px solid var(--c-chipline); box-shadow: var(--c-chipsh); }
+        .lp.lp-cl .lp-brow-main .lp-rn b, .lp.lp-cl .lp-bfoot .lp-m, .lp.lp-cl .lp-bfoot > .lp-fitdep { color: var(--c-ink); }
+        .lp.lp-cl .lp-bfoot > span:first-child, .lp.lp-cl .lp-bfoot .lp-m small { color: var(--c-mute); }
+        .lp.lp-cl .lp-bfoot > .lp-fitdep { color: var(--c-ink); }
+        .lp.lp-cl .lp-bimg { background: var(--c-well); box-shadow: none; }
+        .lp.lp-cl .lp-bimg .lp-n { background: var(--lp-a); color: #fff; }
+        .lp.lp-cl .lp-vchips button { background: var(--c-well); border: 1px solid var(--c-chipline); color: var(--c-ink); }
+        .lp.lp-cl .lp-vchips button[aria-pressed="true"] { background: var(--lp-a); border-color: transparent; color: #fff; }
+        .lp.lp-cl .lp-vchips button:disabled { background: transparent; border: 1px dashed var(--c-rule); color: var(--c-mute); }
+        .lp.lp-cl .lp-rv-name, .lp.lp-cl .lp-rv-add input { background: var(--c-panel); border-color: var(--c-pline); color: var(--c-ink); }
+        .lp.lp-cl .lp-rv-ql { color: var(--c-mute); }
+        .lp.lp-cl .lp-rv-chip { background: var(--c-tag); border-radius: 8px; color: var(--c-ink); }
+        .lp.lp-cl .lp-rv-hero { background: var(--c-panel); border: 1.5px solid var(--lp-a); color: var(--c-ink); }
+        .lp.lp-cl .lp-rv-txt > small { color: var(--c-mute); }
+        .lp.lp-cl .lp-rv-next, .lp.lp-cl .lp-rv-step { background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1px solid var(--c-chipline); color: var(--c-ink); }
+        .lp.lp-cl .lp-rv-step b { color: var(--c-ink); }
+        .lp.lp-cl .lp-rv-step.lp-s-fit { border-color: var(--c-ink); }
+        .lp.lp-cl .lp-rv-step.lp-rv-best { background: var(--lp-a); border-color: var(--lp-a); color: #fff; }
+        .lp.lp-cl .lp-rv-step.lp-rv-best b { color: #fff; }
+        .lp.lp-cl .lp-rv-tag { background: transparent; border: 1px solid var(--st); border-radius: 6px; }
+        .lp.lp-cl-dark .lp-s-fit { --st: #4ade80; }
+        .lp.lp-cl-dark .lp-s-near { --st: #fbbf24; }
+        .lp.lp-cl-dark .lp-s-over { --st: #f87171; }
+        .lp.lp-cl .lp-docs li { background: linear-gradient(180deg, var(--c-chip1), var(--c-chip2)); border: 1px solid var(--c-chipline); box-shadow: var(--c-chipsh); color: var(--c-ink); }
+        .lp.lp-cl .lp-privacy { background: transparent; border: 1.5px solid var(--lp-a); color: var(--c-ink); }
+        /* Budget and Documents on the computer stage: bigger, the same as the Cars card. */
+        .lp.lp-cl.lp-desk .lp-bud .lp-chip, .lp.lp-cl.lp-desk .lp-docs .lp-chip { min-height: 40px; font-size: 15px; }
+        .lp.lp-cl.lp-desk .lp-bsum > .lp-bkind .lp-chip { min-height: 32px; font-size: 13px; }
+        .lp.lp-cl.lp-desk .lp-bsetline { font-size: 15px; }
+        .lp.lp-cl.lp-desk .lp-bud .lp-cta { font-size: 15px; }
+        .lp.lp-cl.lp-desk .lp-res h3 { font-size: 14px; }
+        .lp.lp-cl.lp-desk .lp-brow-main { min-height: 84px; }
+        .lp.lp-cl.lp-desk .lp-bimg { flex-basis: 132px; }
+        .lp.lp-cl.lp-desk .lp-brow-main .lp-rn b { font-size: 18px; }
+        .lp.lp-cl.lp-desk .lp-bfoot > span:first-child { font-size: 14px; }
+        .lp.lp-cl.lp-desk .lp-bfoot .lp-m { font-size: 24px; }
+        .lp.lp-cl.lp-desk .lp-docs { gap: 16px; padding-top: 14px; }
+        .lp.lp-cl.lp-desk .lp-docs .lp-name { font-size: 40px; }
+        .lp.lp-cl.lp-desk .lp-docs li { min-height: 76px; font-size: 21px; }
+        .lp.lp-cl.lp-desk .lp-privacy { font-size: 18px; }
+        .lp.lp-cl.lp-desk .lp-docs .lp-note { font-size: 15px; }
+
+        /* ── Offers tab: brand, model, then each variant (owner, 2026-12-31). ── */
+        .lp-off-h { display: flex; align-items: center; gap: 8px; margin: 4px 0 2px; font-size: 12px; color: #4b5563; }
+        .lp-off-i { width: 20px; height: 20px; padding: 0; border-radius: 50%; border: 1px solid currentColor; background: none; color: inherit; font-size: 12px; font-weight: 700; display: grid; place-items: center; cursor: pointer; }
+        .lp-off .lp-rebchip { border-radius: 10px; }
+        .lp-off .lp-rebchip i { background: transparent; border: 1px solid currentColor; color: inherit; }
+        .lp-var-off { border-top: 1px solid #EFEEEC; padding: 8px 0; display: flex; flex-direction: column; gap: 8px; }
+        .lp-var-off .lp-reb { border-top: none; padding: 0; }
+        .lp-var-off .lp-reb-in.lp-on { background: #fff; }
+        .lp-gbtn { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--lp-a); background: #fff; color: #111827; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .lp-gbtn[aria-expanded="true"] svg { transform: rotate(90deg); }
+        .lp-var-off .xgp-classic { margin-top: 0; padding-top: 0; border-top: none; }
+        .lp .lp-adjust label.lp-off-other { margin-top: 6px; border-top: 1px solid #EFEEEC; padding-top: 10px; }
+        .lp-desk .lp-modal .lp-adjust { max-width: 640px; }
+
+        /* ── Dark theme for everything the seller opens: settings, pop-ups, the car list
+           (owner, 2026-12-31: a white panel beside a dark calculator was blinding). Both looks. ── */
+        .lp.lp-th-dark { color-scheme: dark; } /* dark scrollbars and native fields, never a white bar */
+        .lp.lp-th-dark .lp-adjust, .lp.lp-th-dark .lp-confirm-card, .lp.lp-th-dark .lp-picksheet, .lp.lp-th-dark .lp-pick, .lp.lp-th-dark .lp-lq-hint { background: #181a20; color: #f3f4f6; border-color: rgba(255,255,255,.12); }
+        .lp.lp-th-dark .lp-adjust label, .lp.lp-th-dark .lp-rate, .lp.lp-th-dark .lp-hint, .lp.lp-th-dark .lp-rebs-h, .lp.lp-th-dark .lp-colours > span, .lp.lp-th-dark .lp-insadj, .lp.lp-th-dark .lp-off-h { color: #b6bcc8; }
+        .lp.lp-th-dark .lp-adjtitle, .lp.lp-th-dark .lp-bsettitle, .lp.lp-th-dark .lp-rebs-h b, .lp.lp-th-dark .lp-rebcar, .lp.lp-th-dark .lp-reb-car b, .lp.lp-th-dark .lp-pick-h b, .lp.lp-th-dark .lp-brand-t, .lp.lp-th-dark .lp-pick-row, .lp.lp-th-dark .lp-pick-focus b, .lp.lp-th-dark .lp-confirm-card h2, .lp.lp-th-dark .lp-lead-sum, .lp.lp-th-dark .lp-off-h b { color: #f3f4f6 !important; }
+        .lp.lp-th-dark .lp-confirm-card p, .lp.lp-th-dark .lp-flat-in span, .lp.lp-th-dark .lp-reb-car small, .lp.lp-th-dark .lp-pick-hint, .lp.lp-th-dark .lp-pick-name small, .lp.lp-th-dark .lp-pick-f, .lp.lp-th-dark .lp-pick-none, .lp.lp-th-dark .lp-lq-hint span { color: #9ca3af; }
+        .lp.lp-th-dark .lp-pick-f b { color: #f3f4f6; }
+        .lp.lp-th-dark .lp-in, .lp.lp-th-dark .lp-rate-in, .lp.lp-th-dark .lp-rate-in input, .lp.lp-th-dark .lp-reb-in, .lp.lp-th-dark .lp-reb-in input, .lp.lp-th-dark .lp-var-off .lp-reb-in.lp-on, .lp.lp-th-dark .lp-flat-in input, .lp.lp-th-dark .lp-pick-q, .lp.lp-th-dark .lp-pick-q input, .lp.lp-th-dark .lp-saved-msg, .lp.lp-th-dark .lp-lq-text { background: #23262f; color: #f3f4f6; border-color: rgba(255,255,255,.14); }
+        .lp.lp-th-dark .lp-reb-in.lp-on { border-color: var(--lp-a); }
+        .lp.lp-th-dark .lp-adjust .lp-seg, .lp.lp-th-dark .lp-bview { background: #101217; }
+        .lp.lp-th-dark .lp-adjust .lp-seg button { color: #b6bcc8; }
+        .lp.lp-th-dark .lp-adjust .lp-seg button[aria-pressed="true"] { background: var(--lp-a); color: #fff; }
+        .lp.lp-th-dark .lp-adjust .lp-chip, .lp.lp-th-dark .lp-rebchip, .lp.lp-th-dark .lp-gbtn, .lp.lp-th-dark .lp-pick-btn, .lp.lp-th-dark .lp-brand-mv, .lp.lp-th-dark button.lp-reb-x, .lp.lp-th-dark .lp-confirm-end, .lp.lp-th-dark .lp-pick-unfold, .lp.lp-th-dark .lp-badge, .lp.lp-th-dark .lp-pick-focus { background: #23262f; color: #f3f4f6; border-color: rgba(255,255,255,.14); }
+        .lp.lp-th-dark .lp-gbtn { border-color: var(--lp-a); }
+        .lp.lp-th-dark .lp-adjust .lp-chip[aria-pressed="true"], .lp.lp-th-dark .lp-rebchip[aria-pressed="true"], .lp.lp-th-dark .lp-pick-btn[aria-pressed="true"], .lp.lp-th-dark .lp-pick-row[aria-current="true"] .lp-badge { background: var(--lp-a); border-color: var(--lp-a); color: #fff; }
+        .lp.lp-th-dark .lp-rebchip[aria-pressed="true"] b { color: #fff; }
+        .lp.lp-th-dark .lp-pick-row:hover, .lp.lp-th-dark .lp-brand-t:hover { background: #23262f; }
+        .lp.lp-th-dark .lp-reb, .lp.lp-th-dark .lp-var-off, .lp.lp-th-dark .lp-bgrp + .lp-bgrp, .lp.lp-th-dark .lp-pick-f, .lp.lp-th-dark .xgp-classic, .lp.lp-th-dark .lp-adjust label.lp-off-other { border-color: rgba(255,255,255,.1); }
+        .lp.lp-th-dark .lp-bdone { background: var(--lp-a); }
+        .lp.lp-th-dark .xgp-classic { color: #f3f4f6; }
+        .lp.lp-th-dark .xgp-classic .xgp-t i { background: #3a3f4b; }
+        .lp.lp-th-dark .xgp-classic .xgp-t[aria-checked="true"] i { background: var(--lp-a); }
+        .lp.lp-th-dark .xgp-classic .xgp-o input { color: #f3f4f6; border-color: rgba(255,255,255,.14); }
 
       `}</style>
 
-      <div className="lp-stage" style={studioOn ? { width: '100%', background: '#05070c' } : deskZoom ? { width: DESK_W, height: STAGE_H, zoom: deskZoom } : undefined}>
+      <div className="lp-stage" style={studioOn ? { width: '100%', background: '#05070c' } : deskZoom ? { width: deskW, height: STAGE_H, zoom: deskZoom } : undefined}>
       {studioOn ? studioEl : (<>
       {/* Top bar: mode + controls. Contact only shows when the seller turns it on. */}
       <div className="lp-top">
@@ -2565,9 +2716,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         <div className="lp-fit" ref={fitRef}>
         {mode === 'cars' ? (
         <div className={`lp-card lp-sheet lc${showQr && qrOk ? ' lp-qr-on' : ''}`} key={car?.id || idx} data-in={dir > 0 ? 'next' : dir < 0 ? 'prev' : 'fade'}>
-          {/* LIVE-CLASSIC-2 (owner's mockup, 2026-12-24): phone = one column; desktop = the car and
-              the monthly on the left, the choices and the working on the right (grid areas in the styles). */}
-          <div className="lc-l">
+          {/* LIVE-CLASSIC-2 (owner's mockup, 2026-12-24): phone = one column. Desktop (2026-12-31) = the
+              title across the top, then car | monthly and choices | working (grid areas in the styles). */}
+          <div className="lc-top">
           <div className="lc-head">
             <span className="lp-num lc-num">#{idx + 1}</span>
             <div className="lc-tt">
@@ -2588,6 +2739,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
           </div>
           {/* The comment line sits at the top: the bottom of the stream is under TikTok's comments. */}
           <p className="lc-cta"><b>{ctaLine(basic ? '' : ctaCustom, idx + 1, t.cta(idx + 1))}</b>{(basic || bioOn) && <span>{t.bioShort}</span>}</p>
+          </div>
+
+          <div className="lc-l">
 
           <div className={`lp-photo lc-photo keep-alpha${carGifts.length ? ' lc-photo-g' : ''}`}>
             {images[imgIdx]
@@ -2653,9 +2807,25 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
             </div>
           )}
 
-          {/* The answer: the Live QR (LIVE-QR) on the left, the picked monthly big on the right. */}
-          <div className={`lc-ans${showQr && qrOk ? ' lc-has-qr' : ''}`}>
-            {showQr && qrOk && <SectionBoundary name="live-qr" silent><LiveQr slug={slug} card scanLabel={liveQrHasOffer({ pageOffers, rebates, gifts: carGifts, offer: basic ? '' : offer }) ? t.scanOfferShort : t.scanMeShort} alt={t.qrAlt} /></SectionBoundary>}
+          </div>
+
+          <div className="lc-m">
+          {/* The answer: the Live QR (LIVE-QR) on the left, the picked monthly big on the right.
+              Desktop: the seller's contact sits on top of the QR (owner, 2026-12-31). */}
+          <div className={`lc-ans${(showQr && qrOk) || (deskZoom && showContact && contact) ? ' lc-has-qr' : ''}`}>
+            {((showQr && qrOk) || (deskZoom && showContact && contact)) && (
+              <div className="lc-side">
+                {deskZoom && showContact && contact && (
+                  <div className="lc-who">
+                    <span className="ph">{contact.photo ? <img src={cdnImg(contact.photo, 160, 80)} alt="" /> : <i>{(contact.name || 'D').charAt(0).toUpperCase()}</i>}</span>
+                    <small>{t.contactMe}</small>
+                    {contact.name && <b>{contact.name}</b>}
+                    {contact.phone && <span className="no">{contact.phone}</span>}
+                  </div>
+                )}
+                {showQr && qrOk && <SectionBoundary name="live-qr" silent><LiveQr slug={slug} card scanLabel={liveQrHasOffer({ pageOffers, rebates, gifts: carGifts, offer: basic ? '' : offer }) ? t.scanOfferShort : t.scanMeShort} alt={t.qrAlt} /></SectionBoundary>}
+              </div>
+            )}
             <div className="lc-ans-n">
               {!financeable ? (price > 0 && rebate >= price ? <p className="lc-msg">{t.rebateCovers}</p> : <p className="lc-msg">{price > 0 ? null : t.onRequest}</p>)
                 : noLoan ? <p className="lc-msg">{t.depositCovers}</p>
@@ -2667,9 +2837,6 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
             </div>
           </div>
 
-          </div>
-
-          <div className="lc-r">
           {financeable && tenures.length > 0 && !noLoan && (
             <div className="lc-tens" role="group" aria-label={t.tenure}
               style={{ gridTemplateColumns: `repeat(${tenuresDesc.length}, minmax(0, 1fr))` }}>
@@ -2708,6 +2875,9 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
             </div>
           )}
 
+          </div>
+
+          <div className="lc-r">
           {/* The working, one table: price + insurance - rebate - deposit = loan, then the interest
               and the deposit back on top = what the buyer pays in all. Insurance, rebate and rate are
               typed in place (the underlined figures). */}
@@ -2832,8 +3002,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
               )}
             </>)}
             {!basic && offer.trim() && <p className="lc-offer"><b>{t.offer}</b>{offer.trim()}</p>}
-            {/* Contact: the top-bar contact button is the one switch (off when a Live starts). */}
-            {showContact && contact && (
+            {/* Contact: the top-bar contact button is the one switch (off when a Live starts). Desktop draws it above the QR. */}
+            {!deskZoom && showContact && contact && (
               <p className="lc-contact">{contact.name && <b>{contact.name}</b>}{contact.phone && <span>{contact.phone}</span>}</p>
             )}
           </div>
@@ -3091,8 +3261,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
           // close Settings, never end the live. A tap on the backdrop closes it.
           <div className="lp-modal">
           <div ref={adjustRef} className="lp-card lp-adjust" role="dialog" aria-modal="true" aria-label={t.adjust}>
-            {/* Three tabs: Financing (rates, monthly budget, insurance), Rebates
-                (every car), Look (colour, comment line, offer). */}
+            {/* Tabs: Financing (rates), Offers (rebate + free gifts per car and variant),
+                Colours, Look (dark / light, colour, comment line). */}
             {!basic && (
               <div className="lp-seg lp-looksw" role="group" aria-label={t.lookLabel}>
                 <button type="button" aria-pressed={!dark} onClick={() => changeDark(false)}>{t.lookClassic}</button>
@@ -3120,16 +3290,6 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
             {(basic || adjustTab === 'fin') && (<>
               {/* One row per rate group the seller actually has on this live. */}
               {rateGroups.map((g) => rateRow(g, 'lp-rate'))}
-              {/* Monthly budget sits under the rates (owner, 2026-10-22): type what the
-                  viewer can pay, the deposit it needs fills the first chip. */}
-              {!basic && mode === 'cars' && (
-                <label className="lp-wide">
-                  {t.targetMonthly}
-                  <input className="lp-in" type="number" inputMode="numeric" min="0" value={target}
-                    disabled={!canLoan} onChange={(e) => applyTarget(e.target.value)} />
-                  <small className="lp-hint">{t.targetHint}</small>
-                </label>
-              )}
               {mode === 'cars' && car && (<>
                 <p className="lp-hint">{t.carRateNote(`#${idx + 1}`, `${fmtRate(rate)}% ${basis === 'flat' ? t.flat : 'EIR'}`)}</p>
               </>)}
@@ -3138,24 +3298,37 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
             </>)}
 
             {!basic && adjustTab === 'rebates' && (
-              <div className="lp-wide lp-rebs">
-                <p className="lp-rebs-h"><b>{t.rebatesTitle}{rebateCount > 0 ? ` · ${rebateCount}` : ''}</b>{embedded ? t.rebatesHintDemo : t.rebatesHint}</p>
-                {/* Step 1: pick the car. Step 2: a box per variant (a model card) or one box (any other car). */}
+              <div className="lp-wide lp-rebs lp-off">
+                {/* Brand, then model, then each variant with its rebate and free gifts (owner, 2026-12-31). */}
                 {(() => {
                   const sel = listings.find((c) => c.id === rebCar) || car || listings[0];
                   if (!sel) return null;
+                  const brand = brandName(sel);
+                  const models = listings.map((c, i) => ({ c, i })).filter(({ c }) => brandName(c) === brand);
                   const setFor = (c) => Object.entries(rebates).filter(([k, v]) => Number(v) > 0 && k.split(':')[0] === c.id).length;
                   const vs = sel.is_model_card ? (cardInfos[sel.id]?.variants || []).filter((x) => x.price != null) : [];
                   const rows = vs.length
                     ? vs.map((x) => ({ key: `${sel.id}:${x.model_id}`, label: x.variant || carLabel(sel), price: x.price }))
                     : sel.is_model_card ? [] : [{ key: sel.id, label: t.rebateOne, price: Number(sel.selling_price) || 0 }];
+                  const pickCar = (id) => { setRebCar(id); setGiftOpen(null); };
                   return (<>
-                    <div className="lp-rebchips" role="group" aria-label={t.rebatesTitle}>
-                      {listings.map((c, i) => {
+                    <p className="lp-off-h"><b>{t.offBrand}</b>
+                      <button type="button" className="lp-off-i" aria-expanded={offHelp} aria-label={t.offAbout} onClick={() => setOffHelp((v) => !v)}>i</button>
+                    </p>
+                    {offHelp && <p className="lp-hint">{embedded ? t.rebatesHintDemo : t.rebatesHint} {t.rebateModelNote}</p>}
+                    <div className="lp-rebchips" role="group" aria-label={t.offBrand}>
+                      {orderedBrands(listings, []).map((b) => (
+                        <button key={b} type="button" className="lp-rebchip" aria-pressed={b === brand}
+                          onClick={() => pickCar(listings.find((c) => brandName(c) === b).id)}>{b}</button>
+                      ))}
+                    </div>
+                    <p className="lp-off-h"><b>{t.offModel}</b></p>
+                    <div className="lp-rebchips" role="group" aria-label={t.offModel}>
+                      {models.map(({ c, i }) => {
                         const n = setFor(c);
                         return (
-                          <button key={c.id} type="button" className="lp-rebchip" aria-pressed={c.id === sel.id} onClick={() => setRebCar(c.id)}>
-                            <b>#{i + 1}</b> {[c.brand, c.model].filter(Boolean).join(' ') || carLabel(c)}{n > 0 ? <i>{n}</i> : null}
+                          <button key={c.id} type="button" className="lp-rebchip" aria-pressed={c.id === sel.id} onClick={() => pickCar(c.id)}>
+                            <b>#{i + 1}</b> {c.model || carLabel(c)}{n > 0 ? <i>{n}</i> : null}
                           </button>
                         );
                       })}
@@ -3165,29 +3338,42 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                     {rows.map((row) => {
                       const v = rebates[row.key] ?? '';
                       const on = Number(v) > 0;
+                      const gifts = giftsFor(giftMap, row.key);
+                      const open = giftOpen === row.key;
                       return (
-                        <div className="lp-reb" key={row.key}>
-                          <label className="lp-reb-car" htmlFor={`lp-reb-${row.key}`}>
-                            <b>{row.label}</b>
-                            {row.price > 0 && <small>RM {fmt(row.price)}</small>}
-                          </label>
-                          <span className={on ? 'lp-reb-in lp-on' : 'lp-reb-in'}>
-                            <span>- RM</span>
-                            <input id={`lp-reb-${row.key}`} type="text" inputMode="numeric" placeholder="0" value={v}
-                              onFocus={() => rememberRebate(row.key)} onBlur={() => checkRebate(row.key, row.price)}
-                              onChange={(e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 6); setRebates((r) => ({ ...r, [row.key]: d })); }} />
-                          </span>
-                          {on
-                            ? <button type="button" className="lp-reb-x" onClick={() => setRebates((r) => { const n = { ...r }; delete n[row.key]; return n; })}
-                                aria-label={`${t.clear} ${row.label}`}><X size={15} /></button>
-                            : <span className="lp-reb-x" aria-hidden="true" />}
+                        <div className="lp-var-off" key={row.key}>
+                          <div className="lp-reb">
+                            <label className="lp-reb-car" htmlFor={`lp-reb-${row.key}`}>
+                              <b>{row.label}</b>
+                              {row.price > 0 && <small>RM {fmt(row.price)}</small>}
+                            </label>
+                            <span className={on ? 'lp-reb-in lp-on' : 'lp-reb-in'}>
+                              <span>- RM</span>
+                              <input id={`lp-reb-${row.key}`} type="text" inputMode="numeric" placeholder="0" value={v}
+                                onFocus={() => rememberRebate(row.key)} onBlur={() => checkRebate(row.key, row.price)}
+                                onChange={(e) => { const d = e.target.value.replace(/\D/g, '').slice(0, 6); setRebates((r) => ({ ...r, [row.key]: d })); }} />
+                            </span>
+                            {on
+                              ? <button type="button" className="lp-reb-x" onClick={() => setRebates((r) => { const n = { ...r }; delete n[row.key]; return n; })}
+                                  aria-label={`${t.clear} ${row.label}`}><X size={15} /></button>
+                              : <span className="lp-reb-x" aria-hidden="true" />}
+                          </div>
+                          <button type="button" className="lp-gbtn" aria-expanded={open} onClick={() => setGiftOpen(open ? null : row.key)}>
+                            {t.offGifts(gifts.length)}<ChevronRight size={14} aria-hidden="true" />
+                          </button>
+                          {open && (
+                            <GiftPicker keys={gifts} onToggle={(k) => flipGift(row.key, k)} lang={lang} t={t}
+                              onAll={rows.length > 1 ? () => giftsEveryVariant(sel.id, gifts) : null} />
+                          )}
                         </div>
                       );
                     })}
-                    <GiftPicker keys={giftMap[sel.id] || []} onToggle={(k) => flipGift(sel.id, k)} lang={lang} t={t} other={offer} onOther={changeOffer} />
+                    <label className="lp-off-other">
+                      {t.giftsOther}
+                      <input className="lp-in" type="text" maxLength={OFFER_MAX} value={offer} placeholder={t.giftsOtherPh} onChange={(e) => changeOffer(e.target.value)} />
+                    </label>
                   </>);
                 })()}
-                <p className="lp-hint">{t.rebateModelNote}</p>
               </div>
             )}
 

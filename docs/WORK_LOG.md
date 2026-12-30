@@ -10,6 +10,16 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Live calculator, both looks, after the owner tested staging. Drevo Live: the contact card (photo, name,
+  number) sits under the car name; the seller's insurance, interest, rebate and gifts are four boxes that open a
+  pop-up with the box already focused, so nothing on the controller moves; the colour picker and promo screen
+  left the controller; the bottom strip is gone and the screen fills the window; reds use the deep red of the
+  dealer page unless the seller picks a colour; dark, light and colour choices now apply. Classic, desktop only:
+  three columns with bigger figures, contact above the QR, themed Budget, Documents and Settings. Settings:
+  the monthly budget box left Financing; Offers goes brand, model, variant, with a rebate and free gifts per
+  variant (saved on the device). No database change. Branch `fix/live-classic-calculator`, PR into staging,
+  not merged when written, not on drevo.my. Checked on sample data in a browser; the app's build and the tests
+  that need installed packages were not run.
 - Release to drevo.my (#825), after a check that nobody was live except an owner test account: what was on staging
   at 30 Dec 11:26 (new car model pages, marketplace home and search, compare page, buyer posts, Wagon, drive filter,
   ad cost tab). Migrations applied first: 20261229a wagon, 20270114a ads, 20270115a saved-sold, 20270118a drive.
