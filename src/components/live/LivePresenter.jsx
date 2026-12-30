@@ -43,6 +43,7 @@ import LiveStudio from './LiveStudio';
 import LiveLookIntro from './LiveLookIntro';
 // LIVE-QR (owner 2026-12-22): a QR to the seller's own page, on when a Live starts.
 import LiveQr from './LiveQr';
+import { GiftRow, GiftPicker, GIFT_CSS, initialLiveGifts, saveLiveGifts, toggleGift } from './liveGifts';
 import SectionBoundary from '../SectionBoundary';
 import { LIVE_QR_DEFAULT_ON, liveQrUrl, liveQrHasOffer } from './liveQr';
 import { useProfile, getDealerIdFromProfile } from '../../hooks/useProfile';
@@ -623,6 +624,10 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
   // The seller's standing offer (free extras), remembered per device (liveCopy.js).
   const [offer, setOffer] = useState(() => (embedded ? '' : initialLiveOffer()));
   const changeOffer = (v) => { const next = v.slice(0, OFFER_MAX); setOffer(next); if (!embedded) saveLiveOffer(next); };
+  // LIVE-GIFTS: free gifts ticked per car, shown under the car (liveGifts.jsx). Drive only.
+  const [giftMap, setGiftMap] = useState(() => (embedded ? {} : initialLiveGifts()));
+  useEffect(() => { if (!embedded) saveLiveGifts(giftMap); }, [giftMap, embedded]);
+  const flipGift = (carId, key) => setGiftMap((m) => toggleGift(m, carId, key));
   const t = LIVE_COPY[lang];
   const toggleLang = () => setLang((l) => { const next = l === 'ms' ? 'en' : 'ms'; if (!embedded) saveLiveLang(next); return next; });
   const startedAt = useRef(new Date());
@@ -752,6 +757,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
     : car;
   // One rebate box per car, and per VARIANT on a model card (rebateKey).
   const rk = rebateKey(shown);
+  const carGifts = (!basic && car && giftMap[car.id]) || [];
 
   // IDEA-62: what the live was really about, for the report. Time each car is
   // on the Cars screen, and the variant / colour chips tapped while it is up.
@@ -1617,6 +1623,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
       onLead={canSaveLead ? () => openLeadSave(leadFromCar()) : null} leadLabel={t.saveLead} leadCount={savedLeads.length}
       canNext={listings.length > 1} onNext={() => go(1)} onPrev={() => go(-1)}
       nextN={listings.length > 1 ? stepNo(1) : null} prevN={listings.length > 1 ? stepNo(-1) : null}
+      gifts={carGifts} onGift={basic ? null : (k) => flipGift(car.id, k)} offerText={offer} onOffer={changeOffer}
       offer={basic ? '' : offer.trim()} cta={ctaLine(basic ? '' : ctaCustom, idx + 1, t.cta(idx + 1))} bio={basic || bioOn} bioLine={t.bioLine}
       contact={contact} showContact={showContact} toggleContact={() => setShowContact((v) => !v)}
       canFull={canFull} isFull={isFull} toggleFull={toggleFull}
@@ -1648,6 +1655,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
           upright: the 2026-10-04 full-screen wide sheet spilled out of that
           frame, and the phone-shaped column (2026-10-18) was too small to read
           on camera. Owner, 2026-10-18: double the width, no wider. */}
+      <style>{GIFT_CSS}</style>
       <style>{`
         .lp { position: fixed; inset: 0; z-index: 1000; background: #DEDCD8; color: #111827; font-family: var(--xd-font-body); -webkit-font-smoothing: antialiased; }
         .lp *, .lp *::before, .lp *::after { box-sizing: border-box; }
@@ -2485,6 +2493,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
         .lp-desk .lc-sal, .lp-desk .lc-bank, .lp-desk .lc-offer { grid-column: 1 / -1; text-align: left; }
         .lp-desk .lc-sal { justify-content: space-between; }
         .lp-desk .lc-ph { display: none; }
+        .lp.lp-cl .lc-photo.lc-photo-g { aspect-ratio: 337 / 130; }
         .lp-desk .lc-dk { display: inline; }
         .lp-desk .lc-contact { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin-top: 4px; padding: 8px 12px; border-radius: 10px; background: var(--c-panel); border: 1px solid var(--c-pline); }
         .lp-desk .lc-contact b { font-size: 12px; }
@@ -2580,7 +2589,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
           {/* The comment line sits at the top: the bottom of the stream is under TikTok's comments. */}
           <p className="lc-cta"><b>{ctaLine(basic ? '' : ctaCustom, idx + 1, t.cta(idx + 1))}</b>{(basic || bioOn) && <span>{t.bioShort}</span>}</p>
 
-          <div className="lp-photo lc-photo keep-alpha">
+          <div className={`lp-photo lc-photo keep-alpha${carGifts.length ? ' lc-photo-g' : ''}`}>
             {images[imgIdx]
               ? <PhotoFit key={images[imgIdx]} src={images[imgIdx]} alt={carLabel(shown)} onError={imgFallback(images[imgIdx])} />
               : <div className="lc-nophoto">{t.noPhoto}</div>}
@@ -2608,6 +2617,8 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
               </button>
             )}
           </div>
+
+          <GiftRow keys={carGifts} lang={lang} t={t} />
 
           {(variants.length > 1 || palette.length > 0) && (
             <div className="lc-pick">
@@ -2644,7 +2655,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
 
           {/* The answer: the Live QR (LIVE-QR) on the left, the picked monthly big on the right. */}
           <div className={`lc-ans${showQr && qrOk ? ' lc-has-qr' : ''}`}>
-            {showQr && qrOk && <SectionBoundary name="live-qr" silent><LiveQr slug={slug} card scanLabel={liveQrHasOffer({ pageOffers, rebates, offer: basic ? '' : offer }) ? t.scanOfferShort : t.scanMeShort} alt={t.qrAlt} /></SectionBoundary>}
+            {showQr && qrOk && <SectionBoundary name="live-qr" silent><LiveQr slug={slug} card scanLabel={liveQrHasOffer({ pageOffers, rebates, gifts: carGifts, offer: basic ? '' : offer }) ? t.scanOfferShort : t.scanMeShort} alt={t.qrAlt} /></SectionBoundary>}
             <div className="lc-ans-n">
               {!financeable ? (price > 0 && rebate >= price ? <p className="lc-msg">{t.rebateCovers}</p> : <p className="lc-msg">{price > 0 ? null : t.onRequest}</p>)
                 : noLoan ? <p className="lc-msg">{t.depositCovers}</p>
@@ -3173,6 +3184,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                         </div>
                       );
                     })}
+                    <GiftPicker keys={giftMap[sel.id] || []} onToggle={(k) => flipGift(sel.id, k)} lang={lang} t={t} other={offer} onOther={changeOffer} />
                   </>);
                 })()}
                 <p className="lp-hint">{t.rebateModelNote}</p>
@@ -3243,11 +3255,6 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
                 </div>
                 <small className="lp-hint">{t.bioHint}</small>
               </div>
-              <label className="lp-wide">
-                {t.offerLabel}
-                <input className="lp-in" type="text" maxLength={OFFER_MAX} value={offer} onChange={(e) => changeOffer(e.target.value)} />
-                <small className="lp-hint">{t.offerHint}</small>
-              </label>
             </>)}
           </div>
           </div>
