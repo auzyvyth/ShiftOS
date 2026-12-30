@@ -3,12 +3,13 @@ import { MessageCircle, Search, ShieldCheck, ArrowRight, Heart, GitCompare, MapP
 import { Frame } from "./PainPreviews";
 
 // ─── Storefront preview ───────────────────────────────────────────────────────
-// A desktop copy of a dealer's own site (HomePage + HeroCarousel on
-// <dealer>.drevo.my): same order, same colours, same card. The dealer, cars and
-// numbers are sample data. Drawn at a fixed desktop width and scaled to fit, so
+// A desktop copy of a dealer's own site (HomePage on <dealer>.drevo.my): same
+// order, same colours, same card. The banner is the dark "search first" one the
+// owner picked (2026-12-30); real dealer sites still draw HeroCarousel, so build
+// it there before this page goes live. The dealer, cars and numbers are sample data. Drawn at a fixed desktop width and scaled to fit, so
 // it stays a desktop page on a phone too.
 const W = 960;
-const INK = "#18181b", MUTED = "#71717a", LINE = "#efe9e4", PRICE = "#b4531a", GOLD = "#c4a265", DARK = "#0c0c0e";
+const INK = "#18181b", MUTED = "#71717a", LINE = "#efe9e4", PRICE = "#b4531a", NIGHT = "#0a0b0e", RED = "#c8102e";
 const CARS = {
   myvi:  "/home/hatchback.webp",
   bezza: "/home/sedan.webp",
@@ -49,53 +50,50 @@ function Site() {
   return (
     <div style={{ width: W, background: "#fff", color: INK, fontFamily: "'Outfit', ui-sans-serif, system-ui, sans-serif", textAlign: "left", lineHeight: 1.35 }}>
       {/* Top bar */}
-      <div style={{ height: 62, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 18, padding: "0 40px", borderBottom: `1px solid ${LINE}` }}>
+      <div style={{ height: 62, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 18, padding: "0 40px", background: NIGHT, color: "#fff", borderBottom: "1px solid #1d2026" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ width: 30, height: 30, borderRadius: 7, background: INK, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 800 }}>YD</span>
+          <span style={{ width: 30, height: 30, borderRadius: 7, background: RED, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 800 }}>YD</span>
           <span>
             <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 14, fontWeight: 800 }}>YOUR DEALERSHIP <ShieldCheck size={13} color="#60a5fa" /></span>
-            <span style={{ display: "block", fontSize: 9.5, fontWeight: 700, letterSpacing: ".12em", color: MUTED, textTransform: "uppercase" }}>Verified Dealer</span>
+            <span style={{ display: "block", fontSize: 9.5, fontWeight: 700, letterSpacing: ".12em", color: "#8d929c", textTransform: "uppercase" }}>Verified Dealer</span>
           </span>
         </div>
         <div style={{ display: "flex", gap: 16, fontSize: 13, fontWeight: 600, whiteSpace: "nowrap" }}>
-          {["Laman Utama", "Semak Kereta", "Kalkulator", "Cara Berfungsi"].map((l, i) => <span key={l} style={{ color: i ? "#52525a" : INK }}>{l}</span>)}
+          {["Laman Utama", "Semak Kereta", "Kalkulator", "Cara Berfungsi"].map((l, i) => <span key={l} style={{ color: i ? "#a9aeb8" : "#fff" }}>{l}</span>)}
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 13, fontWeight: 700 }}>
-          <span style={{ display: "inline-flex", gap: 2, border: `1px solid ${LINE}`, borderRadius: 8, padding: 2, fontSize: 10.5 }}>
-            <span style={{ padding: "4px 8px", color: MUTED }}>EN</span>
-            <span style={{ padding: "4px 8px", background: "#f1ddcd", borderRadius: 6 }}>BM</span>
+          <span style={{ display: "inline-flex", gap: 2, border: "1px solid #2a2e36", borderRadius: 8, padding: 2, fontSize: 10.5 }}>
+            <span style={{ padding: "4px 8px", color: "#8d929c" }}>EN</span>
+            <span style={{ padding: "4px 8px" }}>BM</span>
           </span>
           <span>Log Masuk</span>
-          <span style={{ ...pill, background: "#25d366", color: "#fff", padding: "9px 14px", borderRadius: 9, fontSize: 12.5 }}><MessageCircle size={14} /> WhatsApp Kami</span>
+          <span style={{ ...pill, background: "#1fbf5b", padding: "9px 14px", borderRadius: 9, fontSize: 12.5 }}><MessageCircle size={14} /> WhatsApp Kami</span>
         </div>
       </div>
 
-      {/* Hero */}
-      <div style={{ position: "relative", background: DARK, overflow: "hidden", height: 430 }}>
-        <img src={CARS.ativa} alt="" loading="lazy" style={{ position: "absolute", left: -80, top: 10, width: 900, height: "auto", opacity: 0.13 }} />
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg,rgba(12,12,14,.92) 0%,rgba(12,12,14,.7) 50%,rgba(12,12,14,.9) 100%)" }} />
-        <div style={{ position: "relative", display: "grid", gridTemplateColumns: "1fr 420px", gap: 36, padding: "48px 40px", color: "#fff" }}>
-          <div>
-            <div style={{ display: "flex", alignItems: "center", gap: 7, fontSize: 11, fontWeight: 700, letterSpacing: ".18em", color: GOLD }}>
-              <span style={{ width: 6, height: 6, borderRadius: "50%", background: GOLD }} /> HOT DEAL
+      {/* Hero: search first, over a dimmed Alphard */}
+      <div style={{ position: "relative", background: NIGHT, overflow: "hidden", height: 420, color: "#fff", textAlign: "center" }}>
+        <img src="/home/storefront-hall.webp" alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 56%", filter: "brightness(1.05) contrast(1.12) saturate(.8)" }} />
+        <div style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg,rgba(10,11,14,.66) 0,rgba(10,11,14,.26) 40%,rgba(10,11,14,.24) 72%,${NIGHT} 100%),radial-gradient(800px 500px at 50% 55%,rgba(10,11,14,0) 45%,rgba(10,11,14,.55) 100%)` }} />
+        <div style={{ position: "relative", padding: "46px 80px 0" }}>
+          <div style={{ fontSize: 40, fontWeight: 800, letterSpacing: "-.02em", textShadow: "0 6px 30px rgba(0,0,0,.6)" }}>Cari kereta anda dalam 24 unit</div>
+          <div style={{ fontSize: 14.5, color: "#d3d6dc", marginTop: 6, textShadow: "0 2px 12px rgba(0,0,0,.8)" }}>Recon dan terpakai, harga dipaparkan terus</div>
+          <div style={{ marginTop: 40, padding: 12, textAlign: "left", borderRadius: 18, background: "rgba(13,14,18,.4)", border: "1px solid rgba(255,255,255,.14)", backdropFilter: "blur(2px)", boxShadow: "0 30px 70px rgba(0,0,0,.5)" }}>
+            <div style={{ display: "flex", gap: 6, padding: "0 4px 11px", fontSize: 12.5, fontWeight: 700 }}>
+              {["Ikut kereta", "Ikut bayaran bulanan", "Tukar ganti"].map((t, i) => <span key={t} style={{ padding: "7px 14px", borderRadius: 999, background: i ? "transparent" : "#fff", color: i ? "#b4b9c2" : NIGHT }}>{t}</span>)}
             </div>
-            <div style={{ fontSize: 36, fontWeight: 800, marginTop: 14, letterSpacing: "-.015em" }}><span style={{ color: GOLD }}>2022</span> Perodua Ativa 1.0 AV</div>
-            <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-              {["Auto", "Petrol", "21,000 km"].map((c) => <span key={c} style={{ ...pill, fontSize: 11.5, padding: "6px 13px", border: "1px solid rgba(255,255,255,.16)", background: "rgba(255,255,255,.06)" }}>{c}</span>)}
-            </div>
-            <div style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: ".18em", color: "rgba(255,255,255,.45)", marginTop: 20 }}>BERMULA DARI</div>
-            <div style={{ fontSize: 30, fontWeight: 800, marginTop: 2 }}>RM 63,900</div>
-            <div style={{ display: "flex", gap: 10, marginTop: 20 }}>
-              <span style={{ ...pill, fontSize: 13, padding: "11px 24px", background: "rgba(180,83,26,.22)", border: "1px solid rgba(214,122,54,.55)" }}>Tanya Sekarang <ArrowRight size={14} /></span>
-              <span style={{ ...pill, fontSize: 13, padding: "11px 22px", background: "rgba(255,255,255,.08)", border: "1px solid rgba(255,255,255,.18)" }}>Lihat Butiran</span>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 22, padding: "7px 7px 7px 20px", borderRadius: 14, border: "1px solid rgba(255,255,255,.14)", background: "rgba(255,255,255,.04)", maxWidth: 440 }}>
-              <span style={{ fontSize: 13, color: "rgba(255,255,255,.4)" }}>Cari ikut jenama, model atau kata kunci…</span>
-              <span style={{ width: 36, height: 36, borderRadius: 10, background: PRICE, display: "flex", alignItems: "center", justifyContent: "center" }}><Search size={15} /></span>
+            <div style={{ display: "flex", gap: 8 }}>
+              {[["Jenama", "Perodua"], ["Model", "Semua model"], ["Jenis", "SUV"], ["Harga maksimum", "RM 80,000"]].map(([l, v]) => (
+                <div key={l} style={{ flex: 1, borderRadius: 12, padding: "9px 14px", background: "rgba(255,255,255,.07)", border: "1px solid rgba(255,255,255,.14)" }}>
+                  <div style={{ fontSize: 9, letterSpacing: ".1em", textTransform: "uppercase", color: "#a9aeb8" }}>{l}</div>
+                  <div style={{ fontSize: 13.5, fontWeight: 600, whiteSpace: "nowrap" }}>{v}</div>
+                </div>
+              ))}
+              <span style={{ display: "flex", alignItems: "center", gap: 7, padding: "0 28px", borderRadius: 12, background: RED, fontSize: 13.5, fontWeight: 700 }}><Search size={15} /> Cari</span>
             </div>
           </div>
-          <div style={{ alignSelf: "center", borderRadius: 18, overflow: "hidden", border: "1px solid rgba(255,255,255,.16)", boxShadow: "0 30px 60px -20px rgba(0,0,0,.8)" }}>
-            <Photo car="ativa" height={320} width="92%" />
+          <div style={{ display: "flex", justifyContent: "center", gap: 8, marginTop: 26 }}>
+            {["Hatchback · 8", "Sedan · 7", "SUV · 5", "MPV · 4", "Bawah RM 50k · 11"].map((c) => <span key={c} style={{ ...pill, fontSize: 11.5, fontWeight: 500, padding: "6px 14px", background: "rgba(13,14,18,.6)", border: "1px solid rgba(255,255,255,.2)" }}>{c}</span>)}
           </div>
         </div>
       </div>
