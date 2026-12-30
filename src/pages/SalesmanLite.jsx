@@ -2,7 +2,7 @@
  * SalesmanLite.jsx — the free seller panel (route /salesman-lite/:tab): list cars, see leads, share the
  * mini page. Premium features show as upgrade cards.
  * Reads/writes: leads, lead_activities, appointments, car_listings, whatsapp_enquiries, deal_products,
- *   dealer_products, salesman_notifications, profiles.
+ *   dealer_products, salesman_notifications, profiles; analytics_events (utils/pageTaps.js).
  * DB functions: update_listing_status, get_salesman_analytics, get_salesman_minipage_stats,
  *   get_my_locked_listings, apply_my_premium_lapse (cars over the Lite cap), restore_my_account.
  * Server: /api/booking; edge functions send-telegram, delete-account. Renders CarForm.
@@ -10,6 +10,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { lazyRetry } from "../utils/lazyRetry";
+import { pageTaps30 } from "../utils/pageTaps";
 import { useLeadParam } from "../hooks/useLeadParam";
 import { usePosterParam } from "../hooks/usePosterParam";
 import { useModalHistory } from '../hooks/useModalHistory';
@@ -1802,6 +1803,11 @@ export default function SalesmanLite() {
           // all its historical "direct" views with it, making the count fall
           // day-over-day (the 67 -> 65 bug). A slug-scoped all-time count only grows.
           if (profileData.slug) {
+            // Taps with no car (the seller page's own buttons): the per-car rows above miss them.
+            const pageTapsReq = pageTaps30(supabase, profileData.slug).then((p) => {
+              if (p) setMinipageStats((prev) => ({ ...prev, pageTaps: p }));
+            });
+
             supabase
               .rpc("get_salesman_channel_breakdown", { p_car_ids: null, p_slug: profileData.slug })
               .then(({ data: chRows, error: chErr }) => {
@@ -1819,18 +1825,19 @@ export default function SalesmanLite() {
 
             // Mini-page footprints (page visits + card clicks) broken down by
             // the platform each visitor arrived through.
-            supabase
+            const mpStatsReq = supabase
               .rpc("get_salesman_minipage_stats", { p_slug: profileData.slug })
               .then(({ data: mpRows, error: mpErr }) => {
                 if (mpErr) { console.error("fetchMinipageStats:", mpErr); return; }
                 const rows = mpRows || [];
-                setMinipageStats({
+                setMinipageStats((prev) => ({
+                  ...prev,
                   visits:     rows.reduce((s, r) => s + (Number(r.visits) || 0), 0),
                   cardClicks: rows.reduce((s, r) => s + (Number(r.card_clicks) || 0), 0),
                   byChannel:  rows,
-                });
-              })
-              .finally(trafficDone);
+                }));
+              });
+            Promise.allSettled([mpStatsReq, pageTapsReq]).then(trafficDone);
           } else {
             trafficDone();
           }
@@ -3411,8 +3418,10 @@ export default function SalesmanLite() {
           live: available.length,
           closedMonth: closedThisMonth.length,
           views: totalViews || 0,
-          taps: totalWATaps || 0,
-          cvr: overallCVR,
+          // Car taps + page taps. The rate is car taps out of car views, so it is left out
+          // once page taps are in the number beside it (the tile then says "30 days").
+          taps: (totalWATaps || 0) + (minipageStats.pageTaps?.total || 0),
+          cvr: minipageStats.pageTaps?.total ? null : overallCVR,
           visits: minipageStats.visits || 0,
         }}
         missedAppts={missedAppts}

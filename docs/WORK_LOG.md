@@ -10,6 +10,13 @@ the chat notes and not checked against code.
 
 ## 30 Dec 2026
 
+- WhatsApp taps that were not being counted, two fixes (owner: "Fix both"; PR into staging, to be merged after
+  tonight's release): (1) Spark and Drive "WhatsApp taps" only counted taps about one car, so the seller page's
+  own buttons never showed. The dashboards now add them (`src/utils/pageTaps.js`, no database change); Spark
+  shows "30 days" instead of the tap rate when such taps are in the number, and a seller with taps but no lead
+  yet now sees the tiles. (2) The WhatsApp button on `/for-salesmen` inside TikTok, Instagram and Facebook sent
+  a tap type the server refused. Migration `20270119a` written, NOT applied. Tests pass; the site build and the
+  screens were not run or looked at.
 - Apex posting and numbers, four small fixes (owner: "Build the fixes"; PR into staging, open, to be merged
   after tonight's release): (1) a post a network refuses is no longer recorded as done, and the seller gets an
   alert, also from Zernio's `post.failed` / `post.partial` webhooks; a queued car that gives up alerts too.

@@ -108,14 +108,16 @@ export default function DashboardTab({
  // Index 6 of each 7-day series is TODAY (Malaysian calendar day, migration
  // 20260904f), shown as "+N today" only when something happened.
  const sumToday = (key) => Object.values(carStatsMap).reduce((s, v) => s + (Number(v[key]?.[6]) || 0), 0);
- const totalWATaps = Object.values(carStatsMap).reduce((s, v) => s + (v.enquiries || 0), 0);
+ // Car taps plus taps with no car (utils/pageTaps.js: the seller page's own buttons).
+ const pageTaps = minipageStats.pageTaps;
+ const totalWATaps = Object.values(carStatsMap).reduce((s, v) => s + (v.enquiries || 0), 0) + (pageTaps?.total || 0);
  // 7-day traffic, oldest day first: listing views (carStatsMap.daily), WhatsApp
  // + call taps (waDaily, w0..w6 of get_salesman_analytics) and page visits
  // (get_salesman_minipage_daily). All already fetched; nothing new is queried.
  const sumDaily = (key) => Array.from({ length: 7 }, (_, i) =>
  Object.values(carStatsMap).reduce((s, v) => s + (Number(v[key]?.[i]) || 0), 0));
  const viewsTrend = sumDaily("daily");
- const tapsTrend = sumDaily("waDaily");
+ const tapsTrend = sumDaily("waDaily").map((n, i) => n + (pageTaps?.daily?.[i] || 0));
  const visitsTrend = Array.from({ length: 7 }, (_, i) => Number(minipageStats.daily?.[i]) || 0);
  const weekdayFmt = new Intl.DateTimeFormat(dateLocale, { weekday: "short" });
  const trafficTrend = Array.from({ length: 7 }, (_, i) => {
@@ -316,7 +318,7 @@ export default function DashboardTab({
  {extra}
  </div>
  );
- const tapsToday = sumToday("waDaily");
+ const tapsToday = sumToday("waDaily") + (pageTaps?.daily?.[6] || 0);
  const visitsToday = Number(minipageStats.daily?.[6]) || 0;
  const goalBlock = goalEditing ? (
  <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
@@ -346,11 +348,13 @@ export default function DashboardTab({
  {t("salesmanPremium.dash.setGoal")}
  </button>
  );
+ const tapsTile = tile(t("salesmanPremium.dash.tapsShort"), totalWATaps, tapsToday > 0 ? `+${tapsToday} ${t("salesmanPremium.dash.today").toLowerCase()}` : t("salesmanPremium.dash.last30"), tapsToday > 0, trafficReady);
+ const visitsTile = tile(t("salesmanPremium.dash.visitsShort"), minipageStats.visits30 || 0, visitsToday > 0 ? `+${visitsToday} ${t("salesmanPremium.dash.today").toLowerCase()}` : t("salesmanPremium.dash.last30"), visitsToday > 0, trafficReady);
  const stats = (
  <div className="pd-stats" style={{ gridArea: "stats", minWidth: 0 }}>
  {tile(t("salesmanPremium.dash.leadsLabel"), activeLeads.length, t("salesmanPremium.dash.inPipeline"), false, leadsReady)}
- {tile(t("salesmanPremium.dash.tapsShort"), totalWATaps, tapsToday > 0 ? `+${tapsToday} ${t("salesmanPremium.dash.today").toLowerCase()}` : t("salesmanPremium.dash.last30"), tapsToday > 0, trafficReady)}
- {tile(t("salesmanPremium.dash.visitsShort"), minipageStats.visits30 || 0, visitsToday > 0 ? `+${visitsToday} ${t("salesmanPremium.dash.today").toLowerCase()}` : t("salesmanPremium.dash.last30"), visitsToday > 0, trafficReady)}
+ {tapsTile}
+ {visitsTile}
  {tile(t("salesmanPremium.dash.soldMonth"), soldThisMonth.length, null, false, true, <>
  {goalBlock}
  <button type="button" onClick={() => setShowPrevMonth(true)} title={t("salesmanPremium.dash.prevMonthTitle")}
@@ -518,6 +522,13 @@ export default function DashboardTab({
  {startingOut ? (
  <>
  {greeting}
+ {/* A tap on the page's WhatsApp is a buyer reaching out before any lead exists: show it. */}
+ {totalWATaps > 0 && (
+ <div className="pd-stats" style={{ minWidth: 0, gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
+ {tapsTile}
+ {visitsTile}
+ </div>
+ )}
  {yourPage}
  <p style={{ margin: "4px 2px 0", fontSize: 13, color: P.textMuted, lineHeight: 1.55 }}>
  {t("salesmanPremium.dash.startingOutNote")}
