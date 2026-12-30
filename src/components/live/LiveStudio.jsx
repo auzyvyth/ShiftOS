@@ -495,17 +495,16 @@ export default function LiveStudio(p) {
     </label>
   );
   const sceneOn = (k) => (k === 'docs' ? isDocs : !isB && !isDocs && scene === k);
-  // MOCK: what changes every viewer stays open; what is set once folds into one row showing its value.
-  const foldRow = (key, label, value, body) => (
-    <div className={`mx-fold${fold === key ? ' open' : ''}`}>
-      <button type="button" className="mx-fh" aria-expanded={fold === key} onClick={() => setFold((v) => (v === key ? null : key))}>
-        <span>{label}</span><em>{value}</em>{I.chev}
-      </button>
-      {fold === key && <div className="mx-fb">{body}</div>}
-    </div>
+  // MOCK: what changes every viewer stays open; set-once figures are four coloured boxes showing their value.
+  const figBox = (key, label, value, note) => (
+    <button type="button" className={`mx-box k-${key}${fold === key ? ' open' : ''}`} aria-expanded={fold === key} onClick={() => setFold((v) => (v === key ? null : key))}>
+      <span>{label}{note && <small>{note}</small>}</span><b>{value}</b>
+    </button>
   );
   const ncdNow = p.fin?.ncd?.tiers.find(([v]) => Number(p.fin.ncd.value) === v)?.[1];
-  const rateNow = p.fin?.rate ? `${p.fin.rate.text || p.fin.rate.placeholder}% ${p.fin.rate.basis === 'eir' ? 'EIR' : p.fin.rate.flat}` : '';
+  const rateNow = p.fin?.rate ? `${p.fin.rate.text || p.fin.rate.placeholder}%` : '';
+  const insNow = p.fin?.ins ? `RM ${fmt(Number(String(p.fin.ins.text || p.fin.ins.placeholder || 0).replace(/[^0-9.]/g, '')))}` : '';
+  const showFin = p.financeable && !p.ansMsg;
   const controlTab = (
     <div className="ls-sec mx">
       <div className="mx-car">
@@ -555,8 +554,15 @@ export default function LiveStudio(p) {
           ))}
         </div>
       </>)}
-      <div className="mx-folds">
-        {p.financeable && !p.ansMsg && (p.fin?.rate || p.fin?.ins) && foldRow('fin', 'Pembiayaan', [rateNow, ncdNow && `NCD ${ncdNow}`].filter(Boolean).join(' · '), (<>
+      <div className="mx-boxes">
+        {showFin && p.fin?.ins && figBox('ins', 'Insurans', insNow, ncdNow && `NCD ${ncdNow}`)}
+        {showFin && p.fin?.rate && figBox('rate', 'Faedah', rateNow, p.fin.rate.basis === 'eir' ? 'EIR' : p.fin.rate.flat)}
+        {p.price > 0 && figBox('reb', 'Rebat', Number(rebVal) > 0 ? `RM ${fmt(Number(rebVal))}` : 'Tiada')}
+        {p.onGift && figBox('gift', 'Hadiah percuma', p.gifts?.length ? `${p.gifts.length} dipilih` : 'Tiada')}
+      </div>
+      {fold && (
+        <div className={`mx-fb k-${fold}`}>
+          {fold === 'rate' && showFin && (<>
       {p.financeable && !p.ansMsg && p.fin?.rate && (<>
         <div className="ls-h">{s.rateH}</div>
         <div className="ls-ratebox">
@@ -574,6 +580,8 @@ export default function LiveStudio(p) {
         </div>
         {p.fin.rate.warn && <div className="ls-warn">{p.fin.rate.warn}</div>}
       </>)}
+          </>)}
+          {fold === 'ins' && showFin && (<>
       {p.financeable && !p.ansMsg && p.fin?.ins && (<>
         <div className="ls-h">{s.insH}</div>
         <label className={`ls-in ls-in-sm${p.fin.ins.typed ? ' on' : ''}`}>
@@ -589,18 +597,19 @@ export default function LiveStudio(p) {
           </div>
         )}
       </>)}
-        </>))}
-        {p.price > 0 && foldRow('reb', 'Rebat', Number(rebVal) > 0 ? `RM ${fmt(Number(rebVal))}` : 'Tiada', (
+          </>)}
+          {fold === 'reb' && (
           <label className="ls-in ls-in-sm">
             <span>RM</span>
             <input type="text" inputMode="numeric" placeholder="0" value={rebVal} aria-label={s.rebatePromo}
               onFocus={p.onRebateFocus} onChange={(e) => p.onRebate(e.target.value)} onBlur={p.onRebateBlur} />
           </label>
-        ))}
-        {p.onGift && foldRow('gift', 'Hadiah percuma', p.gifts?.length ? `${p.gifts.length} dipilih` : 'Tiada', (
+          )}
+          {fold === 'gift' && (
           <GiftPicker look="studio" icon={I.gift} keys={p.gifts} onToggle={p.onGift} lang={p.lang} t={p.t} other={p.offerText} onOther={p.onOffer} />
-        ))}
-      </div>
+          )}
+        </div>
+      )}
       <div className="mx-foot">
         <div className="ls-qs">
           {[['compare', I.calc], ['specs', I.list], ['promo', I.box], ['docs', I.photo]].map(([k, ic]) => (
@@ -803,27 +812,28 @@ const MOCK_CSS = `
 .mx-sw { display: flex; gap: 10px; flex-wrap: wrap; padding: 2px; }
 .mx-sw button { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.3) !important; }
 .mx-sw button.on { outline: 2px solid #ff483a; outline-offset: 2px; }
-.mx-folds { margin-top: 9px; border-top: 1px solid rgba(255,255,255,.1); }
-.mx-fold { border-bottom: 1px solid rgba(255,255,255,.1); }
-.mx-fh { width: 100%; height: 36px; display: flex !important; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; text-align: left; }
-.mx-fh span { white-space: nowrap; }
-.mx-fh em { flex: 1; min-width: 0; font-style: normal; text-align: right; color: #aab0be; font-weight: 600; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mx-fh svg { flex: none; width: 12px; height: 12px; transition: transform .15s; }
-.mx-fold.open .mx-fh svg { transform: rotate(90deg); }
-.mx-fb { padding: 0 0 12px; }
+.mx-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 11px; }
+.mx-box { --k: #38bdf8; min-width: 0; min-height: 66px; padding: 8px 10px !important; display: flex !important; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; border-radius: 11px; border: 2px solid var(--k) !important; background: #12161f !important; text-align: left; }
+.mx-box span { font-size: 12px; font-weight: 700; color: var(--k); white-space: nowrap; display: flex; justify-content: space-between; width: 100%; gap: 6px; }
+.mx-box span small { font-size: 10px; font-weight: 700; color: #aab0be; }
+.mx-box b { font-size: 21px; font-weight: 800; color: #fff; white-space: nowrap; line-height: 1; font-variant-numeric: tabular-nums; }
+.mx-box.open { box-shadow: 0 0 12px var(--k); }
+.mx .k-ins { --k: #38bdf8; } .mx .k-rate { --k: #fb923c; } .mx .k-reb { --k: #ffd24a; } .mx .k-gift { --k: #34d399; }
+.ls-light .mx .k-ins { --k: #1d7fb5; } .ls-light .mx .k-rate { --k: #c2560c; } .ls-light .mx .k-reb { --k: #9a6b00; } .ls-light .mx .k-gift { --k: #0f8a5f; }
+.ls-light .mx-box { background: #fff !important; } .ls-light .mx-box b { color: #0f1115; }
+.mx-fb { padding: 2px 0 10px; }
 .mx-fb .xgp-h { display: none; }
 .mx-foot { position: sticky; bottom: 0; margin-top: auto; padding: 8px 0 8px; background: #0b0e15; }
 .mx-foot .ls-q .t svg { width: 17px; height: 17px; }
-.ls-sheet:has(.mx) { height: 57%; }
+.ls-sheet:has(.mx) { height: 60%; }
 .ls-sheet .mx-foot .ls-q .t { height: 36px; }
 .ls-sheet .mx .ls-veh { height: 56px; }
 .mx-two { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-top: 8px; }
 .mx-two .ls-tg { height: 34px; gap: 8px; font-size: 11.5px; }
 .ls-sheet .mx-foot { background: #0d1018; }
 .ls-light .mx-foot, .ls-light .ls-sheet .mx-foot { background: #fff; }
-.ls-light .mx-nav, .ls-light .mx-fold { border-color: rgba(15,17,21,.14); }
 .ls-light .mx-nav { background: #eef0f4; color: #0f1115; } .ls-light .mx-nav.red { background: #e11b14; color: #fff; }
-.ls-light .mx-colh em, .ls-light .mx-fh { color: #0f1115; }
+.ls-light .mx-colh em { color: #0f1115; }
 .ls-pstage .ls-opts .ls-vc, .ls-desk .ls-opts .ls-vc { border-radius: 10px; }
 .ls-pstage .ls-vc.on, .ls-desk .ls-vc.on { box-shadow: none; }
 .ls-pstage .ls-brand { left: 20px; top: 24px; } .ls-pstage .ls-hrv { top: 50px; } .ls-pstage .ls-tagl { left: 20px; top: 122px; } .ls-pstage .ls-uline { left: 20px; top: 146px; }
