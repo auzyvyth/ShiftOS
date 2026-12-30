@@ -3,8 +3,8 @@
 // endless loop (DESIGN.md Motion):
 //   ApexTrace  an orange circuit line between the blocks that draws as the visitor scrolls
 //   Seq        plays its `.apx-rv` / drawn parts when scrolled into view, again on the next visit
-// FanOut is the car going out to Facebook, Instagram and TikTok (TikTok takes one tap, so its
-// label says so: it is never automatic).
+// FanOut is the car going out to Facebook, Instagram and TikTok. TikTok is never automatic: the
+// list under the drawing (NetList in ApexSections.jsx) says it takes one tap.
 // Used only by ApexSections.jsx. Reduced motion shows everything still. No data.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useMotionValueEvent, useReducedMotion, useScroll, useSpring } from "framer-motion";
@@ -76,7 +76,7 @@ const WIRES = ["M200 0 V26 Q200 38 188 38 H78 Q66 38 66 50 V84", "M200 0 V84", "
 const NETS = [
   { key: "facebook", label: "Facebook", x: 66 },
   { key: "instagram", label: "Instagram", x: 200 },
-  { key: "tiktok", label: "TikTok · 1 tap", x: 334 },
+  { key: "tiktok", label: "TikTok", x: 334 },
 ];
 const NOTE = "M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 1 1-2.59-2.59c.27 0 .52.04.77.11V9.77a5.76 5.76 0 0 0-.77-.05 5.7 5.7 0 1 0 5.68 5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3a4.3 4.3 0 0 1-3.24-1.48Z";
 
