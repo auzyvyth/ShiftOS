@@ -86,7 +86,7 @@ function EditNum({ value, placeholder, onChange, onBlur, onFocus, label, unit = 
 // LIVE-GIFTS: the free-gift row sits just above the variants + colours block; the car gives it the room.
 const GIFT_H = 66;
 const phoneGiftBottom = (optH) => 350 + (optH ? optH + 6 : 4); // from the foot of the 844 stage
-const deskGiftTop = (optH) => (optH ? 402 - optH - 8 - GIFT_H : 338);
+const deskGiftTop = (optH) => (optH ? 402 - optH - 8 - GIFT_H : 326);
 const phoneCarArea = (pw, optH, gifts) => ({ x: 15, y: 205, w: pw - 30, h: gifts
   ? Math.max(100, 844 - phoneGiftBottom(optH) - GIFT_H - 205 - 2)
   : Math.max(130, 466 - (optH ? optH + 6 : 0) - 205) });
