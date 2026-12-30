@@ -85,10 +85,10 @@ function EditNum({ value, placeholder, onChange, onBlur, onFocus, label, unit = 
 }
 // LIVE-GIFTS: the free-gift row sits just above the variants + colours block; the car gives it the room.
 const GIFT_H = 66;
-const phoneGiftBottom = (optH) => 268 + (optH ? optH + 8 : 4); // from the foot of the 844 stage
-const deskGiftTop = (optH) => (optH ? 460 - optH - 8 - GIFT_H : 380);
-const phoneCarArea = (pw, optH, gifts) => ({ x: 15, y: 175, w: pw - 30, h: gifts
-  ? Math.max(100, 844 - phoneGiftBottom(optH) - GIFT_H - 175 - 4)
+const phoneGiftBottom = (optH) => (optH ? 256 + optH + 20 : 256); // from the foot of the 844 stage
+const deskGiftTop = () => 297;
+const phoneCarArea = (pw, optH, gifts) => ({ x: 15, y: 168, w: pw - 30, h: gifts
+  ? Math.max(100, 844 - phoneGiftBottom(optH) - GIFT_H - 168 - 4)
   : Math.max(130, 466 - (optH ? optH + 6 : 0) - 205) });
 // titleW = the model name's drawn width: a long name (E.MAS 7 PHEV) pushes the car right so it never
 // sits on the name (owner, 2026-12-08), never past x 285. The name only MOVES the car, never sizes it:
@@ -250,11 +250,11 @@ export default function LiveStudio(p) {
     setTitleW(titleRef.current ? titleRef.current.offsetWidth : 0);
     setBadgeW(badgeRef.current ? badgeRef.current.offsetWidth : 0);
   }, [model, tSize, isB, showReb, p.rebate, p.lang, desk, sheet]);
-  const T = desk ? { x: 37, y: 100, max: 735, under: 214 } : { x: 20, y: 58, max: 376, under: 166 };
+  const T = desk ? { x: 37, y: 66, max: 735, under: 180 } : { x: 20, y: 50, max: 376, under: 158 };
   const besideX = T.x + titleW * 1.3 + tSize * 0.16 + 16;
   const fitsBeside = besideX + badgeW <= T.max;
   // Desktop: always in the empty space under the name, left of the car (owner, 2026-11-29).
-  const badgeStyle = desk ? { left: T.x + 4, top: 238 + tDrop } : fitsBeside ? { left: besideX, top: T.y + tSize / 2 - 26 } : { left: T.x, top: T.under };
+  const badgeStyle = desk ? { left: T.x, top: p.gifts?.length ? 297 : 204 + tDrop } : fitsBeside ? { right: 22, top: T.y + tSize / 2 - 26 } : { left: T.x, top: T.under };
   const rebBadge = showReb && (
     <div key={p.rebate} ref={badgeRef} className="ls-rbadge" style={badgeStyle}>
       <small>{s.rebateWord}</small><b><s>RM</s>{fmt(p.rebate)}</b>
@@ -311,7 +311,7 @@ export default function LiveStudio(p) {
   const carArea = desk ? deskCarArea(optH, Math.max(dTitle?.w || 0, tagW), hasGifts) : phoneCarArea(pw, optH, hasGifts);
   const giftRow = hasGifts && (
     <GiftRow look="studio" keys={p.gifts} lang={p.lang} t={p.t}
-      style={desk ? { top: deskGiftTop(optH), left: optH ? 262 : 330, right: 10 } : { bottom: phoneGiftBottom(optH), left: 8, width: pw - 16 }} />
+      style={desk ? { top: deskGiftTop(optH), left: optH ? 262 : 330, right: 23 } : { bottom: phoneGiftBottom(optH), left: 6, width: pw - 12 }} />
   );
   const hero = img && cut ? <HeroCar key={img} src={img} desk={desk} alt={carLabel(c)} fallback={heroImg} area={carArea} /> : heroImg;
   // Desktop: the floor shadow follows the car when a long name moved it right (was 250..720).
@@ -778,21 +778,27 @@ const MOCK_CSS = `
 .ls-line { position: absolute; display: flex; align-items: center; justify-content: center; gap: 16px; white-space: nowrap; font-size: 12px; font-weight: 500; color: #9aa1b0; font-variant-numeric: tabular-nums; }
 .ls-line b { color: #fff; font-weight: 800; font-size: 13.5px; margin-left: 3px; }
 .ls-line i { width: 17px; height: 17px; border-radius: 50%; border: 1px solid #9aa1b0; font-style: normal; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
-.ls-pstage .ls-line { left: 16px; width: calc(var(--pw) - 32px); top: 768px; height: 32px; gap: 14px; font-size: 11px; }
-.ls-pstage .ls-line b { font-size: 12.5px; }
-.ls-desk .ls-line { left: 29px; width: 698px; top: 538px; height: 28px; gap: 26px; font-size: 13px; }
-.ls-desk .ls-line b { font-size: 15px; }
-.ls-pstage .ls-brand { top: 32px; } .ls-pstage .ls-hrv { top: 58px; } .ls-pstage .ls-tagl { top: 130px; } .ls-pstage .ls-uline { top: 154px; }
-.ls-pstage .ls-opts { bottom: 268px; }
-.ls-pstage .ls-lbl { top: 590px; } .ls-pstage .ls-big { top: 606px; } .ls-pstage .ls-slash { top: 600px; }
-.ls-pstage .ls-tiles { top: 690px; }
+.ls-pstage .ls-slash, .ls-desk .ls-slash { display: none; }
+.ls-pstage .ls-opts .ls-vc, .ls-desk .ls-opts .ls-vc { border-radius: 10px; }
+.ls-pstage .ls-vc.on, .ls-desk .ls-vc.on { box-shadow: none; }
+.ls-pstage .ls-brand { left: 20px; top: 24px; } .ls-pstage .ls-hrv { top: 50px; } .ls-pstage .ls-tagl { left: 20px; top: 122px; } .ls-pstage .ls-uline { left: 20px; top: 146px; }
+.ls-pstage .ls-opts { bottom: 256px; }
+.ls-pstage .ls-lbl { left: 20px; top: 608px; }
+.ls-pstage .ls-big { left: 20px; top: 629px; } .ls-pstage .ls-big .n { font-size: 68px; }
+.ls-pstage .ls-tiles { top: 707px; }
+.ls-pstage .ls-line { left: 20px; width: calc(var(--pw) - 40px); top: 773px; height: 20px; justify-content: space-between; gap: 8px; font-size: 12px; }
+.ls-pstage .ls-line b { font-size: 13.5px; }
+.ls-pstage .ls-book { top: 813px; }
 .ls-pstage .ls-opts .ls-vars { display: flex; flex-wrap: nowrap; overflow: hidden; }
 .ls-pstage .ls-opts .ls-vc { flex: 0 0 30%; white-space: nowrap; }
-.ls-desk .ls-opts { top: 460px; }
+.ls-desk .ls-brand { top: 37px; } .ls-desk .ls-hrv { top: 66px; } .ls-desk .ls-tagl { top: 141px; } .ls-desk .ls-uline { top: 172px; }
+.ls-desk .ls-opts { left: 367px; top: 458px; }
 .ls-desk .ls-opts .ls-vars { display: flex; flex-wrap: nowrap; justify-content: flex-start; overflow: hidden; width: 345px; }
 .ls-desk .ls-opts .ls-vc { flex: 0 0 auto; white-space: nowrap; padding: 4px 14px !important; }
-.ls-desk .ls-lbl { top: 400px; } .ls-desk .ls-big { top: 418px; } .ls-desk .ls-slash { top: 402px; height: 70px; }
-.ls-desk .ls-tiles { top: 478px; }
+.ls-desk .ls-lbl { left: 37px; top: 379px; } .ls-desk .ls-big { left: 37px; top: 402px; }
+.ls-desk .ls-tiles { left: 37px; width: 675px; top: 470px; }
+.ls-desk .ls-line { left: 37px; width: 675px; top: 534px; height: 22px; justify-content: space-between; font-size: 13px; }
+.ls-desk .ls-line b { font-size: 15px; }
 `;
 
 const CSS = `
