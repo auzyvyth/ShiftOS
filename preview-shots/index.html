@@ -73,6 +73,7 @@ const GIFTS = ['tint', 'dashcam', 'fuel', 'coating', 'mats', 'service', 'cover',
 const n = Number(q.get('gifts') ?? 5);
 const rebate = q.get('rebate') ?? '3000';
 localStorage.clear();
+localStorage.setItem('xd_news_seen_sample-seller_intro_live_look', '1');
 localStorage.setItem('xd_live_lang', 'ms');
 localStorage.setItem('xd_live_flat_v1', '1');
 localStorage.setItem('xd_live_classic_theme', q.get('theme') === 'light' ? 'light' : 'dark');
