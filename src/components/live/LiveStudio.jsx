@@ -87,8 +87,8 @@ function EditNum({ value, placeholder, onChange, onBlur, onFocus, label, unit = 
 const GIFT_H = 66;
 const phoneGiftBottom = (optH) => (optH ? 256 + optH + 20 : 256); // from the foot of the 844 stage
 const deskGiftTop = () => 297;
-const phoneCarArea = (pw, optH, gifts) => ({ x: 15, y: 168, w: pw - 30, h: gifts
-  ? Math.max(100, 844 - phoneGiftBottom(optH) - GIFT_H - 168 - 4)
+const phoneCarArea = (pw, optH, gifts, top = 168) => ({ x: 15, y: top, w: pw - 30, h: gifts
+  ? Math.max(100, 844 - phoneGiftBottom(optH) - GIFT_H - top - 4)
   : Math.max(130, 466 - (optH ? optH + 6 : 0) - 205) });
 // titleW = the model name's drawn width: a long name (E.MAS 7 PHEV) pushes the car right so it never
 // sits on the name (owner, 2026-12-08), never past x 285. The name only MOVES the car, never sizes it:
@@ -254,7 +254,7 @@ export default function LiveStudio(p) {
   const besideX = T.x + titleW * 1.3 + tSize * 0.16 + 16;
   const fitsBeside = besideX + badgeW <= T.max;
   // Desktop: always in the empty space under the name, left of the car (owner, 2026-11-29).
-  const badgeStyle = desk ? { left: T.x, top: p.gifts?.length ? 297 : 204 + tDrop } : fitsBeside ? { right: 22, top: T.y + tSize / 2 - 26 } : { left: T.x, top: T.under };
+  const badgeStyle = desk ? { left: T.x, top: p.gifts?.length ? 297 : 204 + tDrop } : { left: T.x, top: 170 };
   const rebBadge = showReb && (
     <div key={p.rebate} ref={badgeRef} className="ls-rbadge" style={badgeStyle}>
       <small>{s.rebateWord}</small><b><s>RM</s>{fmt(p.rebate)}</b>
@@ -308,7 +308,7 @@ export default function LiveStudio(p) {
   ) : null;
   const tagW = variantLine ? String(variantLine).length * 14 * (0.62 + 0.42) : 0;
   const hasGifts = !!p.gifts?.length;
-  const carArea = desk ? deskCarArea(optH, Math.max(dTitle?.w || 0, tagW), hasGifts) : phoneCarArea(pw, optH, hasGifts);
+  const carArea = desk ? deskCarArea(optH, Math.max(dTitle?.w || 0, tagW), hasGifts) : phoneCarArea(pw, optH, hasGifts, showReb ? 248 : 168);
   const giftRow = hasGifts && (
     <GiftRow look="studio" keys={p.gifts} lang={p.lang} t={p.t}
       style={desk ? { top: deskGiftTop(optH), left: optH ? 262 : 330, right: 23 } : { bottom: phoneGiftBottom(optH), left: 6, width: pw - 12 }} />
@@ -791,6 +791,7 @@ const MOCK_CSS = `
 .ls-pstage .ls-book { top: 813px; }
 .ls-pstage .ls-opts .ls-vars { display: flex; flex-wrap: nowrap; overflow: hidden; }
 .ls-pstage .ls-opts .ls-vc { flex: 0 0 30%; white-space: nowrap; }
+.ls-pstage .ls-rbadge small { font-size: 11px; } .ls-pstage .ls-rbadge b { font-size: 34px; } .ls-pstage .ls-rbadge b s { font-size: 17px; }
 .ls-desk .ls-brand { top: 37px; } .ls-desk .ls-hrv { top: 66px; } .ls-desk .ls-tagl { top: 141px; } .ls-desk .ls-uline { top: 172px; }
 .ls-desk .ls-opts { left: 367px; top: 458px; }
 .ls-desk .ls-opts .ls-vars { display: flex; flex-wrap: nowrap; justify-content: flex-start; overflow: hidden; width: 345px; }
