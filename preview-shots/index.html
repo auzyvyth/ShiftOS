@@ -68,6 +68,7 @@ async function build(file) {
 
 const q = new URLSearchParams(location.search);
 const S = window.SAMPLE;
+if (q.get('used')) S.cars = S.used;
 const GIFTS = ['tint', 'dashcam', 'fuel', 'coating', 'mats', 'service', 'cover', 'insurance'];
 const n = Number(q.get('gifts') ?? 5);
 const rebate = q.get('rebate') ?? '3000';
@@ -78,6 +79,7 @@ localStorage.setItem('xd_live_classic_theme', q.get('theme') === 'light' ? 'ligh
 if (q.get('look') === 'studio') localStorage.setItem('xd_live_dark', '1');
 localStorage.setItem('xd_live_gifts', JSON.stringify(Object.fromEntries(S.cars.map((c) => [c.id, GIFTS.slice(0, n)]))));
 const reb = {};
+for (const c of S.cars) if (!c.is_model_card && Number(rebate) > 0) reb[c.id] = rebate;
 for (const c of S.cars) for (const v of S.info[c.id]?.variants || []) if (Number(rebate) > 0) reb[c.id + ':' + v.model_id] = rebate;
 localStorage.setItem('xd_live_rebates', JSON.stringify({ rebates: reb }));
 
