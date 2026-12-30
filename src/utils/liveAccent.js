@@ -7,7 +7,10 @@
 
 export const LIVE_ACCENT_KEY = 'xd_live_accent';
 export const DEFAULT_ACCENT = '#E8341B';
-export const ACCENT_PRESETS = ['#E8341B', '#C2410C', '#15803D', '#0F766E', '#1D4ED8', '#7C3AED', '#DB2777', '#1F2937'];
+// Drevo Live starts on the DrevoOS deep red (the /shiftos page), Classic keeps DEFAULT_ACCENT
+// (owner, 2026-12-31). A colour the seller picks applies to both.
+export const STUDIO_ACCENT = '#C2142B';
+export const ACCENT_PRESETS = ['#C2142B', '#E8341B', '#C2410C', '#15803D', '#0F766E', '#1D4ED8', '#7C3AED', '#DB2777', '#1F2937'];
 
 const clamp = (n) => Math.max(0, Math.min(255, Math.round(n)));
 export function hexToRgb(hex) {
@@ -47,12 +50,13 @@ export function accentTheme(hex) {
   };
 }
 
+// null = the seller never picked one, so each look uses its own default.
 export function initialLiveAccent() {
   try {
     const saved = window.localStorage.getItem(LIVE_ACCENT_KEY);
     if (hexToRgb(saved)) return saved;
   } catch { /* storage blocked */ }
-  return DEFAULT_ACCENT;
+  return null;
 }
 export function saveLiveAccent(hex) {
   try { window.localStorage.setItem(LIVE_ACCENT_KEY, hex); } catch { /* storage blocked */ }

@@ -1,10 +1,13 @@
 // LIVE-GIFTS (owner, 2026-12-30): the free gifts a seller gives with a car, ticked per car and
 // shown under the car in both Live looks. Drive only (LivePresenter passes nothing for `basic`).
+// A model card keeps a set PER VARIANT (LIVE-GIFTS-VARIANT, owner 2026-12-31), under the same key
+// as that variant's rebate (rebateKey: `carId:variantId`). A variant with no set of its own uses
+// the car's (`carId`), so sets ticked before this keep showing.
 // Saved on this device only, never to the listing or the server.
 // Used by LivePresenter.jsx (Classic stage, Adjust > Offers) and LiveStudio.jsx (Drevo Live stage
 // and its controller). The gift list and icons are the shared ones (offers/offerIcons.jsx); the
 // words are in liveCopy.js. "Lain-lain" is the seller's existing all-cars offer text (xd_live_offer).
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { GIFTS, OfferIcon } from '../offers/offerIcons';
 import { OFFER_MAX } from './liveCopy';
 
@@ -21,7 +24,8 @@ export const liveGiftLabel = (g, lang) => SHORT[g.key]?.[lang === 'ms' ? 'ms' : 
 export function initialLiveGifts() {
   try {
     const o = JSON.parse(window.localStorage.getItem(LIVE_GIFTS_KEY) || '{}');
-    return Object.fromEntries(Object.entries(o || {}).map(([id, l]) => [id, clean(l)]).filter(([, l]) => l.length));
+    // An empty VARIANT set is kept: it means "this variant has none", not "use the car's".
+    return Object.fromEntries(Object.entries(o || {}).map(([id, l]) => [id, clean(l)]).filter(([id, l]) => l.length || id.includes(':')));
   } catch { return {}; }
 }
 
@@ -29,11 +33,26 @@ export function saveLiveGifts(map) {
   try { window.localStorage.setItem(LIVE_GIFTS_KEY, JSON.stringify(map)); } catch { /* storage blocked */ }
 }
 
-export function toggleGift(map, carId, key) {
-  const now = map[carId] || [];
+// The set viewers see for a car or one of its variants. `id` = rebateKey(car).
+export function giftsFor(map, id) {
+  if (!id) return [];
+  return map[id] ?? map[String(id).split(':')[0]] ?? [];
+}
+
+export function toggleGift(map, id, key) {
+  const now = giftsFor(map, id);
   const next = now.includes(key) ? now.filter((k) => k !== key) : clean([...now, key]);
   const out = { ...map };
-  if (next.length) out[carId] = next; else delete out[carId];
+  const base = String(id).split(':')[0];
+  // An empty variant set must stay stored while the car still has a set it would fall back to.
+  if (next.length || (id !== base && map[base]?.length)) out[id] = next; else delete out[id];
+  return out;
+}
+
+// One set for every variant of a model card: it becomes the car's set, and the variants follow it.
+export function giftsToAll(map, carId, list) {
+  const out = Object.fromEntries(Object.entries(map).filter(([id]) => id !== carId && !id.startsWith(`${carId}:`)));
+  if (list.length) out[carId] = clean(list);
   return out;
 }
 
@@ -57,9 +76,11 @@ export function GiftRow({ keys, lang, t, look = 'classic', style }) {
 }
 
 // Where the seller ticks them. `onOther` edits the all-cars typed line.
-export function GiftPicker({ keys, onToggle, lang, t, other, onOther, look = 'classic', icon = null }) {
+export function GiftPicker({ keys, onToggle, lang, t, other, onOther, onAll = null, look = 'classic', icon = null }) {
+  const [done, setDone] = useState(false);
   const [help, setHelp] = useState(false);
   const full = keys.length >= GIFT_MAX;
+  useEffect(() => { setDone(false); }, [keys.join()]);
   return (
     <div className={`xgp xgp-${look}`}>
       <div className="xgp-h">{icon}<b>{t.giftsH}</b>
@@ -77,6 +98,9 @@ export function GiftPicker({ keys, onToggle, lang, t, other, onOther, look = 'cl
           );
         })}
       </div>
+      {onAll && (
+        <button type="button" className="xgp-all" onClick={() => { onAll(); setDone(true); }}>{done ? t.giftsAllDone : t.giftsAll}</button>
+      )}
       {onOther && (
         <label className="xgp-o">
           <span>{t.giftsOther}</span>
@@ -98,18 +122,18 @@ export const GIFT_CSS = `
 .xg-h { margin: 0; display: flex; flex-direction: column; line-height: 1.05; font-style: normal; white-space: nowrap; }
 .xg i { position: absolute; bottom: 0; pointer-events: none; }
 /* Drevo Live: ends slant outwards like the red slash beside the monthly; brightest and thickest in the middle. */
-.xg-studio { position: absolute; z-index: 2; height: 66px; padding: 0 18px 8px; color: #fff; --oi-a: #ff4a43; }
+.xg-studio { position: absolute; z-index: 2; height: 66px; padding: 0 18px 8px; color: #fff; --oi-a: color-mix(in srgb, var(--lp-a) 65%, #fff); }
 .xg-studio .xg-h { font-size: 16px; font-weight: 800; text-transform: uppercase; }
-.xg-studio .xg-a { color: #ff4a43; }
+.xg-studio .xg-a { color: color-mix(in srgb, var(--lp-a) 65%, #fff); }
 .xg-studio li { font-size: 11.5px; }
 .xg-studio.xg-two li { font-size: 10.5px; }
-.xg-studio .xg-l, .xg-studio .xg-r { width: 1px; height: 50%; background: linear-gradient(0deg, #e11b14, rgba(126,13,9,.18)); transform-origin: bottom; }
+.xg-studio .xg-l, .xg-studio .xg-r { width: 1px; height: 50%; background: linear-gradient(0deg, var(--lp-a), rgba(var(--lp-rgb),.18)); transform-origin: bottom; }
 .xg-studio .xg-l { left: 14px; transform: skewX(22deg); }
 .xg-studio .xg-r { right: 14px; transform: skewX(-22deg); }
-.xg-studio .xg-b { left: 14px; right: 14px; height: 2px; background: linear-gradient(90deg, #e11b14, #ff483a 50%, #e11b14); clip-path: polygon(0 50%, 50% 0, 100% 50%, 100% 100%, 0 100%); }
-.xg-studio::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: -6px; height: 14px; background: radial-gradient(50% 50% at 50% 50%, rgba(255,60,50,.45), transparent); pointer-events: none; }
+.xg-studio .xg-b { left: 14px; right: 14px; height: 2px; background: linear-gradient(90deg, var(--lp-a), color-mix(in srgb, var(--lp-a) 65%, #fff) 50%, var(--lp-a)); clip-path: polygon(0 50%, 50% 0, 100% 50%, 100% 100%, 0 100%); }
+.xg-studio::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: -6px; height: 14px; background: radial-gradient(50% 50% at 50% 50%, rgba(var(--lp-rgb),.55), transparent); pointer-events: none; }
 .ls-light .xg-studio { color: #0f1115; }
-.ls-light .xg-studio .xg-a { color: #d3150f; }
+.ls-light .xg-studio .xg-a { color: var(--lp-a2); }
 /* Classic: the same shape in the seller's colour, corners rounded. */
 .xg-classic { min-height: 56px; padding: 0 10px 7px; color: var(--c-ink); --oi-a: var(--lp-a); }
 .xg-classic .xg-h { font-size: 12.5px; font-weight: 700; }
@@ -129,16 +153,17 @@ export const GIFT_CSS = `
 .xgp-t i { flex: none; width: 17px; height: 17px; border-radius: 5px; display: grid; place-items: center; }
 .xgp-t span { min-width: 0; line-height: 1.2; }
 .xgp-o { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; }
+.xgp .xgp-all { min-height: 34px; padding: 0 12px; border: 1.5px solid var(--lp-a); border-radius: 10px; background: none; color: inherit; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
 .xgp-studio .xgp-h { margin-top: 12px; color: #fff; }
 .xgp-studio .xgp-t { background: #171b24; }
 .xgp-studio .xgp-t i { background: #2b313e; }
-.xgp-studio .xgp-t[aria-checked="true"] i { background: #e11b14; }
+.xgp-studio .xgp-t[aria-checked="true"] i { background: var(--lp-a); }
 .xgp-studio .xgp-o span { color: #8e95a5; }
 .xgp-studio .xgp-o input { height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: #171b24; color: #fff; outline: 0; font: inherit; }
 .ls-light .xgp-studio .xgp-h { color: #0f1115; }
 .ls-light .xgp-studio .xgp-t, .ls-light .xgp-studio .xgp-o input { background: #eef0f4; color: #0f1115; }
 .ls-light .xgp-studio .xgp-t i { background: #c6cad4; }
-.ls-light .xgp-studio .xgp-t[aria-checked="true"] i { background: #e11b14; }
+.ls-light .xgp-studio .xgp-t[aria-checked="true"] i { background: var(--lp-a); }
 .xgp-classic { margin-top: 10px; padding-top: 12px; border-top: 1px solid #E5E7EB; color: #111827; }
 .xgp-classic .xgp-t { background: none; padding: 0; }
 .xgp-classic .xgp-t i { background: #E5E7EB; }
