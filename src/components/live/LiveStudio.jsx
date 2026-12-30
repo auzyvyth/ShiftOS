@@ -542,7 +542,7 @@ export default function LiveStudio(p) {
           ))}
           <label className={`ls-in ls-in-sm${p.picked.key === 'c' ? ' on' : ''}`}>
             <span>RM</span>
-            <input type="text" inputMode="numeric" aria-label={s.typeDeposit} value={p.customDown}
+            <input type="text" inputMode="numeric" aria-label={s.typeDeposit} placeholder="Lain" value={p.customDown}
               onChange={(e) => p.onTypeDeposit(e.target.value)} onBlur={p.onCloseDeposit} />
           </label>
         </div>
@@ -608,13 +608,9 @@ export default function LiveStudio(p) {
               <span className={`t t-${k}`}>{ic}</span><span>{s.sc[k][0]}</span>
             </button>
           ))}
+          {p.contact && <button type="button" className={`ls-q${p.showContact ? ' on' : ''}`} aria-pressed={!!p.showContact} onClick={p.toggleContact}><span className="t">{I.mobile}</span><span>{s.showContact}</span></button>}
+          {desk && p.canFull && <button type="button" className={`ls-q${p.isFull ? ' on' : ''}`} aria-pressed={!!p.isFull} onClick={p.toggleFull}><span className="t">{I.monitor}</span><span>{s.fullScreen}</span></button>}
         </div>
-        {(p.contact || (desk && p.canFull)) && (
-          <div className="mx-two">
-            {p.contact && <button type="button" className="ls-tg" onClick={p.toggleContact}>{I.mobile}<span>{s.showContact}</span><i className={`sw${p.showContact ? '' : ' off'}`}><i /></i></button>}
-            {desk && p.canFull && <button type="button" className="ls-tg" onClick={p.toggleFull}>{I.monitor}<span>{s.fullScreen}</span><i className={`sw${p.isFull ? '' : ' off'}`}><i /></i></button>}
-          </div>
-        )}
       </div>
     </div>
   );
@@ -789,7 +785,7 @@ const MOCK_CSS = `
 .ls-pstage .ls-slash, .ls-desk .ls-slash { display: none; }
 .ls-pbody:has(.mx), .ls-mbody:has(.mx) { display: flex; flex-direction: column; padding-bottom: 0; }
 .ls-sec.mx { flex: 1 0 auto; }
-.mx .ls-h { margin: 11px 0 6px; font-size: 12.5px; color: #aab0be; }
+.mx .ls-h { margin: 9px 0 5px; font-size: 12.5px; color: #aab0be; }
 .mx-car { display: flex; gap: 5px; margin-top: 10px; }
 .mx-car .ls-veh { flex: 1; min-width: 0; height: 54px; }
 .mx-car .ls-veh .im { width: 54px; height: 34px; }
@@ -807,16 +803,17 @@ const MOCK_CSS = `
 .mx-sw { display: flex; gap: 10px; flex-wrap: wrap; padding: 2px; }
 .mx-sw button { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.3) !important; }
 .mx-sw button.on { outline: 2px solid #ff483a; outline-offset: 2px; }
-.mx-folds { margin-top: 12px; border-top: 1px solid rgba(255,255,255,.1); }
+.mx-folds { margin-top: 9px; border-top: 1px solid rgba(255,255,255,.1); }
 .mx-fold { border-bottom: 1px solid rgba(255,255,255,.1); }
-.mx-fh { width: 100%; height: 40px; display: flex !important; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; text-align: left; }
+.mx-fh { width: 100%; height: 36px; display: flex !important; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; text-align: left; }
 .mx-fh span { white-space: nowrap; }
 .mx-fh em { flex: 1; min-width: 0; font-style: normal; text-align: right; color: #aab0be; font-weight: 600; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mx-fh svg { flex: none; width: 12px; height: 12px; transition: transform .15s; }
 .mx-fold.open .mx-fh svg { transform: rotate(90deg); }
 .mx-fb { padding: 0 0 12px; }
 .mx-fb .xgp-h { display: none; }
-.mx-foot { position: sticky; bottom: 0; margin-top: auto; padding: 10px 0 12px; background: #0b0e15; }
+.mx-foot { position: sticky; bottom: 0; margin-top: auto; padding: 8px 0 8px; background: #0b0e15; }
+.mx-foot .ls-q .t svg { width: 17px; height: 17px; }
 .mx-two { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-top: 8px; }
 .mx-two .ls-tg { height: 34px; gap: 8px; font-size: 11.5px; }
 .ls-sheet .mx-foot { background: #0d1018; }
