@@ -17,6 +17,8 @@ the chat notes and not checked against code.
   saves, reach and link clicks where the network reports them. (4) A sold car's Facebook post is taken down
   however old it is, retried, then the seller is told. No database change. Needs `zernio-seller` and
   `zernio-webhook` deployed, and the two post events ticked on the Zernio webhook. Tested on sample data only.
+- `zernio-webhook` deployed about 4:20 PM on the owner's word ("deploy the webhook first"): the live shared
+  files plus the post-failed handler. `zernio-seller` not deployed; the PR is still open.
 - Showroom: site header removed on /showroom only; logo, saved cars, account and language now sit in the page (staging).
 - /showroom redesigned to the owner's mockup: red body-type side menu, search, five filter chips and larger
   cards. Filter sidebar replaced by the "More" drawer. Dealer /cars unchanged. No database change. (staging)
