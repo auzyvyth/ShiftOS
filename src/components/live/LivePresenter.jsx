@@ -2631,6 +2631,7 @@ export default function LivePresenter({ listings, slug, sellerId, sellerName, se
 
         /* ── Dark theme for everything the seller opens: settings, pop-ups, the car list
            (owner, 2026-12-31: a white panel beside a dark calculator was blinding). Both looks. ── */
+        .lp.lp-th-dark { color-scheme: dark; } /* dark scrollbars and native fields, never a white bar */
         .lp.lp-th-dark .lp-adjust, .lp.lp-th-dark .lp-confirm-card, .lp.lp-th-dark .lp-picksheet, .lp.lp-th-dark .lp-pick, .lp.lp-th-dark .lp-lq-hint { background: #181a20; color: #f3f4f6; border-color: rgba(255,255,255,.12); }
         .lp.lp-th-dark .lp-adjust label, .lp.lp-th-dark .lp-rate, .lp.lp-th-dark .lp-hint, .lp.lp-th-dark .lp-rebs-h, .lp.lp-th-dark .lp-colours > span, .lp.lp-th-dark .lp-insadj, .lp.lp-th-dark .lp-off-h { color: #b6bcc8; }
         .lp.lp-th-dark .lp-adjtitle, .lp.lp-th-dark .lp-bsettitle, .lp.lp-th-dark .lp-rebs-h b, .lp.lp-th-dark .lp-rebcar, .lp.lp-th-dark .lp-reb-car b, .lp.lp-th-dark .lp-pick-h b, .lp.lp-th-dark .lp-brand-t, .lp.lp-th-dark .lp-pick-row, .lp.lp-th-dark .lp-pick-focus b, .lp.lp-th-dark .lp-confirm-card h2, .lp.lp-th-dark .lp-lead-sum, .lp.lp-th-dark .lp-off-h b { color: #f3f4f6 !important; }
