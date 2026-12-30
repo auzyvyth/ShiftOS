@@ -68,6 +68,8 @@ the chat notes and not checked against code.
 
 ## 28 Dec 2026
 
+- Release to drevo.my (owner: "Ship everything to prod now"), after a check that nobody was live: the pricing card
+  changes, and the price alert save fix (20270111b, applied as a policy change).
 - Seller "Post to my socials": switching apps mid-post could drop the reply while the post still went out, and
   the sheet showed "Could not reach the server". The sheet now looks the post up (up to about 2.5 minutes)
   before it says anything. Site only, no function or database change. Not tried on a phone yet. (staging)
