@@ -21,7 +21,7 @@ export default function AiLoadingState({ text = "AI sedang berfikir..." }) {
         }}
       />
       <style>{`@keyframes ai-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.3)}}`}</style>
-      <span style={{ fontSize: 12, color: "var(--sp-sec,#9ca3af)", fontStyle: "italic" }}>
+      <span style={{ fontSize: 12, color: "var(--sp-sec,#9ca3af)" }}>
         {text}
       </span>
     </div>

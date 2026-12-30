@@ -7,6 +7,7 @@ import { supabase } from "../supabaseClient";
 import { resolvePostAuthRoute, preferReturn, POST_AUTH_COLUMNS } from "../utils/postAuthRoute";
 import { markBuyerIntent, consumePostAuthReturn, hasPostAuthReturn } from "../lib/buyerAuth";
 import { RESET_AFTER_FAILS, throttleCheck, throttleFail, throttleClear, emailActionGate, EMAIL_ACTIONS } from "../utils/authThrottle";
+import LoginArt from "../components/auth/LoginArt";
 import useAuthCaptcha, { isCaptchaError, captchaErrorMessage } from "../hooks/useAuthCaptcha";
 import { checkAccountStatus } from "../utils/authAccountStatus";
 import { authErrorMessage, callbackFailureMessage, isWrongCredentials, isEmailNotConfirmed, reportAuthFailure } from "../utils/authErrors";
@@ -48,6 +49,17 @@ const TextInput = ({
     <div className="field-bar" />
   </div>
 );
+
+// Drevo night: near-black with a crimson glow. Behind every state of this page.
+const PHONE = "(max-width: 860px)";
+// One change of shape (the art starts 4.1s into its cycle), then the sign-in
+// page rises over it from the bottom.
+const INTRO_MS = 2200;
+const RISE_MS = 1300;
+
+const NIGHT =
+  "radial-gradient(120% 80% at 92% 0%, rgba(172,8,45,0.75), transparent 60%)," +
+  "radial-gradient(70% 75% at 30% 40%, rgba(74,6,22,1), transparent 100%), #0b0609";
 
 function GoogleIcon() {
   return (
@@ -97,6 +109,11 @@ export default function LoginPage() {
   useEffect(() => { if (logoutNotice) clearLogoutNotice(); }, [logoutNotice]);
   const [focused, setFocused] = useState("");
   const [mounted, setMounted] = useState(false);
+  // Desktop loops the artwork beside the form. Phones play it once as a loading
+  // screen ("on" -> "rising" -> "off") while the form slides up over it.
+  const [isPhone, setIsPhone] = useState(() => window.matchMedia(PHONE).matches);
+  const [intro, setIntro] = useState(() =>
+    window.matchMedia(PHONE).matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "on" : "off");
   // /auth/callback sends failures here as ?error=auth_failed&reason=... — show
   // them, or a dead magic link looks exactly like a fresh visit.
   const [error, setError] = useState(() =>
@@ -140,6 +157,19 @@ export default function LoginPage() {
   useEffect(() => {
     document.title = t("login.meta.title", { defaultValue: "Drevo · Login" });
   }, [t]);
+
+  useEffect(() => {
+    const phone = window.matchMedia(PHONE);
+    const change = () => setIsPhone(phone.matches);
+    phone.addEventListener?.("change", change);
+    return () => phone.removeEventListener?.("change", change);
+  }, []);
+
+  useEffect(() => {
+    if (intro === "off") return undefined;
+    const id = setTimeout(() => setIntro(intro === "on" ? "rising" : "off"), intro === "on" ? INTRO_MS : RISE_MS);
+    return () => clearTimeout(id);
+  }, [intro]);
 
   // Tick down the lockout countdown.
   useEffect(() => {
@@ -483,11 +513,8 @@ export default function LoginPage() {
 
   if (mfaRequired) {
     return (
-      <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 24, padding: "24px 16px", background: "#F7F6F2", fontFamily: "var(--xd-font-body)" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, color: "#0f1115" }}>
-          <span style={{ width: 30, height: 30, background: "#dc2626", borderRadius: 999, display: "inline-flex", alignItems: "center", justifyContent: "center", fontFamily: "'Bebas Neue', sans-serif", fontSize: 18, letterSpacing: 1 }}>S</span>
-          <img src="/drevo-logo-dark.png" alt="Drevo" width="688" height="120" style={{ height: 21, width: "auto", display: "block" }} />
-        </div>
+      <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 24, padding: "24px 16px", background: NIGHT, fontFamily: "var(--xd-font-body)" }}>
+        <img src="/drevo-logo-white.png" alt="Drevo" width="688" height="120" style={{ height: 22, width: "auto", display: "block" }} />
         <div style={{ width: "min(420px, 100%)", background: "#fff", border: "1px solid #e5e7eb", borderRadius: 20, padding: "40px 36px", textAlign: "center", boxShadow: "0 10px 30px rgba(0,0,0,0.06)" }}>
           <div style={{ width: 56, height: 56, background: "rgba(220,38,38,0.1)", border: "1px solid rgba(220,38,38,0.25)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#dc2626" strokeWidth="1.6">
@@ -537,44 +564,11 @@ export default function LoginPage() {
           justifyContent: "center",
           gap: 24,
           padding: "24px 16px",
-          background: "#F7F6F2",
+          background: NIGHT,
           fontFamily: "var(--xd-font-body)",
         }}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-            color: "#0f1115",
-          }}
-        >
-          <span
-            style={{
-              width: 30,
-              height: 30,
-              background: "#dc2626",
-              borderRadius: 999,
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontFamily: "'Bebas Neue', sans-serif",
-              fontSize: 18,
-              letterSpacing: 1,
-            }}
-          >
-            S
-          </span>
-          <span
-            style={{
-              fontFamily: "'Bebas Neue', sans-serif",
-              letterSpacing: 3,
-              fontSize: 28,
-            }}
-          >
-            DrevoOS
-          </span>
-        </div>
+        <img src="/drevo-logo-white.png" alt="Drevo" width="688" height="120" style={{ height: 22, width: "auto", display: "block" }} />
         <div
           style={{
             width: "min(420px, 100%)",
@@ -703,90 +697,60 @@ export default function LoginPage() {
     );
   }
 
+  const legal = (
+    <>
+      &copy; {new Date().getFullYear()} DrevoOS &nbsp;&middot;&nbsp;
+      <a href="/terms">{t("login.terms")}</a>
+      &nbsp;&middot;&nbsp;
+      <a href="/privacy">{t("login.privacy")}</a>
+    </>
+  );
+
   return (
 <>
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        /* Light surface, same tokens as the marketplace (DESIGN.md): warm page
-           ground, white form panel, ink text, one red accent (the submit). */
-        .lr { min-height: 100vh; display: flex; background: #F7F6F2; font-family: var(--xd-font-body); color: #111827; }
+        /* Dark artwork behind, light form card on top (card keeps the marketplace's
+           ink text and one red accent, DESIGN.md). */
+        .lr { min-height: 100vh; position: relative; display: flex; background: ${NIGHT}; font-family: var(--xd-font-body); color: #111827; }
 
-        /* Left panel — branding */
-        .lr-left {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          padding: 48px 52px;
-          background: #F7F6F2;
-          border-right: 1px solid rgba(0,0,0,0.06);
-          position: relative;
-          overflow: hidden;
-        }
+        /* The artwork fills the window behind everything (components/auth/LoginArt). */
+        .lr-art { position: fixed; inset: 0; width: 100%; height: 100vh; display: block; }
 
-        /* Right panel — form */
+        /* Brand + headline, laid over the artwork */
+        .lr-brand { position: fixed; top: 36px; left: clamp(24px, 3.5vw, 52px); z-index: 1; }
+        .lr-brand-img { height: 24px; width: auto; display: block; }
+        .lr-copy { position: fixed; left: clamp(24px, 3.5vw, 52px); bottom: 32px; width: min(620px, calc(100vw - 580px)); z-index: 1; pointer-events: none; }
+        .lr-hero-title { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(40px, 5vw, 76px); color: #fff; letter-spacing: 1.5px; line-height: 0.98; margin-bottom: 14px; }
+        .lr-hero-title span { display: block; color: #ff8a96; }
+        .lr-hero-sub { font-size: 14px; color: rgba(255,255,255,0.68); line-height: 1.6; max-width: 420px; }
+        .lr-legal { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 20px; pointer-events: auto; width: max-content; }
+        .lr-legal a { color: inherit; text-decoration: underline; }
+
+        /* The floating sign-in card */
         .lr-right {
-          width: 480px;
+          position: relative;
+          z-index: 2;
+          width: 460px;
           flex-shrink: 0;
+          margin: 20px 20px 20px auto;
+          min-height: calc(100vh - 40px);
           display: flex;
           flex-direction: column;
           justify-content: center;
-          padding: 48px 52px;
+          padding: 32px 40px;
           background: #FFFFFF;
-          overflow-y: auto;
+          border-radius: 22px;
+          box-shadow: 0 30px 80px rgba(0,0,0,0.45);
         }
-
-        /* Brand */
-        .lr-brand { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
-        .lr-brand-mark {
-          width: 36px; height: 36px;
-          background: #dc2626;
-          border-radius: 9px;
-          display: flex; align-items: center; justify-content: center;
-          font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: #fff;
-        }
-        .lr-brand-img { height: 21px; width: auto; display: block; }
-
-        /* Left hero copy */
-        .lr-hero { position: relative; z-index: 1; }
-        .lr-hero-eyebrow {
-          font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
-          color: #dc2626; font-weight: 600; margin-bottom: 20px;
-          display: flex; align-items: center; gap: 10px;
-        }
-        .lr-hero-eyebrow::before {
-          content: ''; display: inline-block; width: 24px; height: 1px; background: #dc2626;
-        }
-        .lr-hero-title {
-          font-family: 'Bebas Neue', sans-serif;
-          font-size: clamp(44px, 4.5vw, 64px);
-          color: #0f1115; letter-spacing: 2px; line-height: 1.05;
-          margin-bottom: 20px;
-        }
-        .lr-hero-title span { color: #dc2626; }
-        .lr-hero-sub {
-          font-size: 14px; color: #6b7280; line-height: 1.65;
-          max-width: 380px;
-        }
-
-        /* Stats row */
-        .lr-stats { display: flex; gap: 40px; position: relative; z-index: 1; }
-        .lr-stat-num {
-          font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: #0f1115;
-          letter-spacing: 1px; line-height: 1;
-        }
-        .lr-stat-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #6b7280; margin-top: 4px; }
-
-        /* Left footer */
-        .lr-left-footer { font-size: 11px; color: #9ca3af; position: relative; z-index: 1; }
 
         .lr-back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #6b7280; text-decoration: none; margin-bottom: 22px; width: max-content; }
         .lr-back:hover { color: #111827; }
 
         /* Form area */
-        .lr-form-head { margin-bottom: 28px; }
+        .lr-form-head { margin-bottom: 22px; }
         .lr-form-eyebrow { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: #dc2626; font-weight: 600; margin-bottom: 8px; }
         .lr-form-title { font-family: 'Bebas Neue', sans-serif; font-size: 36px; color: #0f1115; letter-spacing: 2px; line-height: 1; }
         .lr-form-sub { font-size: 14px; color: #6b7280; margin-top: 6px; }
@@ -803,6 +767,7 @@ export default function LoginPage() {
         .lr-label { font-size: 13px; color: #374151; font-weight: 600; }
         .lr-forgot { font-size: 13px; color: #dc2626; font-weight: 500; background: none; border: none; cursor: pointer; padding: 0; transition: color .15s; font-family: inherit; }
         .lr-forgot:hover { color: #b91c1c; }
+        .lr-magic-link { font-size: 12px; }
         .lr-forgot.active { color: #111827; }
 
         .lr-input-wrap { position: relative; }
@@ -859,70 +824,88 @@ export default function LoginPage() {
         .lr-sell { display: block; padding: 13px; background: #fff; border: 1px solid #0f1115; border-radius: 10px; color: #0f1115; font-size: 15px; font-weight: 600; text-decoration: none; }
 
         /* Fade-in */
-        .lr-right { opacity: 0; transform: translateX(12px); transition: opacity .5s ease, transform .5s ease; }
-        .lr-right.in { opacity: 1; transform: translateX(0); }
-        .lr-left-content { opacity: 0; transform: translateX(-10px); transition: opacity .6s ease .1s, transform .6s ease .1s; }
-        .lr-left-content.in { opacity: 1; transform: translateX(0); }
+        .lr-right { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
+        .lr-right.in { opacity: 1; transform: translateY(0); }
 
-        /* Mobile: single column, white end to end */
+        /* Phone loading screen; tap to skip. */
+        .lr-intro { position: fixed; inset: 0; z-index: 50; width: 100%; border: 0; background: ${NIGHT}; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .lr-intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+        .lr-intro img { position: absolute; left: 50%; top: 62%; transform: translateX(-50%); height: 30px; width: auto; }
+        .lr-intro-line { position: absolute; left: 24px; right: 24px; top: calc(62% + 52px); font-family: var(--xd-font-body); font-size: 17px; color: rgba(255,255,255,0.82); }
+
+        .lr-legal-mobile { display: none; font-size: 11px; color: #9ca3af; text-align: center; margin-top: 24px; }
+        .lr-legal-mobile a { color: inherit; text-decoration: underline; }
+
+        /* Phones and small tablets: a short dark header over the card. Text is
+           larger than on desktop so it reads without glasses off or zooming. */
         @media(max-width: 860px) {
           .lr { flex-direction: column; background: #FFFFFF; }
-          .lr-left { display: none; }
-          .lr-right { width: 100%; padding: 32px 20px; min-height: 100vh; justify-content: flex-start; }
+          .lr-banner { flex-shrink: 0; background: ${NIGHT}; padding: 22px 20px 44px; }
+          .lr-brand { position: static; }
+          .lr-brand-img { height: 26px; }
+          .lr-copy { display: none; }
+          .lr-right { width: 100%; margin: -22px 0 0; min-height: calc(100vh - 70px); padding: 24px 20px 32px; justify-content: flex-start; border-radius: 22px 22px 0 0; box-shadow: none; }
+          .lr-right, .lr-right.in { opacity: 1; transform: none; transition: none; }
+
+          .lr-back { font-size: 16px; color: #4b5563; margin-bottom: 16px; }
+          .lr-form-head { margin-bottom: 18px; }
+          .lr-form-eyebrow { font-size: 13px; }
+          .lr-form-title { font-size: 46px; }
+          .lr-form-sub { font-size: 17px; color: #4b5563; }
+          .lr-buyer-t { font-size: 19px; }
+          .lr-buyer-s { font-size: 16px; }
+          .lr-or { margin: 16px 0; }
+          .lr-or-text { font-size: 14px; color: #6b7280; }
+          .lr-google { font-size: 18px; padding: 15px; }
+          .lr-label { font-size: 17px; }
+          .lr-forgot, .lr-magic-link { font-size: 16px; }
+          .lr-input { font-size: 18px; padding: 14px 15px; border-color: #9ca3af; }
+          .lr-input::placeholder { color: #6b7280; }
+          .lr-input.pr { padding-right: 46px; }
+          .lr-submit { font-size: 23px; padding: 16px; }
+          .lr-error, .lr-notice, .lr-success, .lr-magic-title { font-size: 16px; }
+          .lr-reset-hint, .lr-magic-body { font-size: 15px; color: #4b5563; }
+          .lr-reset-btn, .lr-magic-btn { font-size: 18px; }
+          .lr-create-text { font-size: 16px; }
+          .lr-sell { font-size: 18px; padding: 15px; }
+          .lr-legal-mobile { font-size: 13px; color: #6b7280; }
+
+          /* After the loading screen: the whole page rises slowly from the bottom,
+             overshoots a touch (the white shadow hides the gap) and settles. */
+          .lr.sheet { position: fixed; inset: 0; z-index: 60; min-height: 0; overflow: hidden; transform: translateY(100%); border-radius: 28px 28px 0 0; box-shadow: 0 -18px 60px rgba(0,0,0,0.5), 0 48px 0 #fff; transition: transform 1.2s cubic-bezier(.2,.9,.3,1.08), border-radius 1.2s ease; }
+          .lr.sheet.up { transform: translateY(0); border-radius: 0; }
+          .lr-legal-mobile { display: block !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .lr-right, .lr-right.in { opacity: 1; transform: none; transition: none; }
+          .lr-shimmer { display: none; }
         }
       `}</style>
 
-      <div className="lr">
-        {/* Left — brand panel */}
-        <div className="lr-left">
-          <div className={`lr-left-content${mounted ? ' in' : ''}`} style={{ display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
-            <div className="lr-brand">
-              <div className="lr-brand-mark">S</div>
-              <img src="/drevo-logo-dark.png" alt="Drevo" width="688" height="120" className="lr-brand-img" />
-            </div>
+      {intro !== "off" && (
+        <button type="button" className="lr-intro" aria-label={t("login.skipIntro")} onClick={() => setIntro("rising")}>
+          <LoginArt from={4.1} />
+          <img src="/drevo-logo-white.png" alt="" width="688" height="120" />
+          <span className="lr-intro-line">{t("login.artLine1")} {t("login.artLine2")}</span>
+        </button>
+      )}
 
-            {/* This is now the ONE sign-in door for buyers and sellers alike, so
-                the panel can no longer be a dealer sales pitch — a shopper who
-                reads "Dealer Management Platform" above a login box concludes
-                they are on the wrong page and leaves. It says what the single
-                account actually is instead. */}
-            <div className="lr-hero">
-              <p className="lr-hero-eyebrow">{t("login.heroEyebrow")}</p>
-              <h1 className="lr-hero-title">
-                {t("login.heroBuy")}<br />
-                {t("login.heroSell")}<br />
-                <span>{t("login.heroSame")}</span>
-              </h1>
-              <p className="lr-hero-sub">{t("login.heroSub")}</p>
-            </div>
-
-            <div>
-              {/* Was "6 Role Dashboards / 15+ Panel Banks / RM1k Starting per
-                  month" — all seller figures, and the RM1k was stale besides
-                  (dealer plans start at RM299). A buyer reading a monthly price
-                  over a sign-in box reasonably assumes they are about to be
-                  charged for browsing. */}
-              <div className="lr-stats">
-                <div>
-                  <div className="lr-stat-num">{t("login.statFree")}</div>
-                  <div className="lr-stat-label">{t("login.statBuyers")}</div>
-                </div>
-                <div>
-                  <div className="lr-stat-num">{t("login.statFree")}</div>
-                  <div className="lr-stat-label">Drevo Spark</div>
-                </div>
-                <div>
-                  <div className="lr-stat-num">RM299</div>
-                  <div className="lr-stat-label">{t("login.statDealer")}</div>
-                </div>
-              </div>
-              <div className="lr-left-footer" style={{ marginTop: 32 }}>
-                &copy; {new Date().getFullYear()} DrevoOS &nbsp;&middot;&nbsp;
-                <a href="/terms" style={{ color: 'inherit', textDecoration: 'underline' }}>{t("login.terms")}</a>
-                &nbsp;&middot;&nbsp;
-                <a href="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>{t("login.privacy")}</a>
-              </div>
-            </div>
+      <div className={`lr${intro === "off" ? "" : intro === "rising" ? " sheet up" : " sheet"}`}>
+        {/* Artwork, brand and headline. This is the ONE sign-in door for buyers
+            and sellers alike, so the words must fit both: no dealer sales pitch,
+            no seller prices (a buyer reads those as a charge for browsing). */}
+        <div className="lr-banner">
+          {!isPhone && <LoginArt className="lr-art" inset={500} />}
+          <div className="lr-brand">
+            <img src="/drevo-logo-white.png" alt="Drevo" width="688" height="120" className="lr-brand-img" />
+          </div>
+          <div className="lr-copy">
+            <h1 className="lr-hero-title">
+              {t("login.artLine1")}
+              <span>{t("login.artLine2")}</span>
+            </h1>
+            <p className="lr-hero-sub">{t("login.heroSub")}</p>
+            <p className="lr-legal">{legal}</p>
           </div>
         </div>
 
@@ -1158,9 +1141,9 @@ export default function LoginPage() {
             {!showMagicLink && (
               <button
                 type="button"
-                className="lr-forgot"
+                className="lr-forgot lr-magic-link"
                 onClick={openMagicLink}
-                style={{ display: "block", margin: "14px auto 0", fontSize: 12 }}
+                style={{ display: "block", margin: "14px auto 0" }}
               >
                 {t("login.magicInstead")}
               </button>
@@ -1174,6 +1157,7 @@ export default function LoginPage() {
             <span className="lr-create-text">{t("login.sellQuestion")}</span>
             <a href="/plans" className="lr-sell">{t("login.sellCta")}</a>
           </div>
+          <p className="lr-legal-mobile">{legal}</p>
         </div>
       </div>
     </>

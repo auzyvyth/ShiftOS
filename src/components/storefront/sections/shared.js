@@ -76,4 +76,4 @@ export const DARK_REVIEW_TH = {
   card: sv("card", "rgba(255,255,255,0.03)"), inputBg: sv("card", "rgba(255,255,255,0.05)"),
 };
 
-export const BODY_TYPES = ["Sedan", "SUV", "Hatchback", "MPV", "Pickup", "Coupe"];
+export const BODY_TYPES = ["Sedan", "SUV", "Hatchback", "MPV", "Pickup", "Coupe", "Wagon"];

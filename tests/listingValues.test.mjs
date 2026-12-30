@@ -14,7 +14,7 @@ const cases = [
   ...[['Petrol','Petrol'],['gas','Petrol'],['Diesel','Diesel'],['Hybrid','Hybrid'],['Mild Hybrid','Hybrid'],['Plug-in hybrid','Plug-in hybrid'],
       ['PHEV','Plug-in hybrid'],['Electric','Electric'],['electricity','Electric'],['EV','Electric'],['', null],['steam', null]]
       .map(([v, w]) => [`fuel ${v}`, normFuel(v), w]),
-  ...[['SUV','SUV'],['suv','SUV'],['Sedan','Sedan'],['Convertible','Coupe'],['Wagon', null],['minivan','MPV'],['pickup truck','Pickup'],['', null]]
+  ...[['SUV','SUV'],['suv','SUV'],['Sedan','Sedan'],['Convertible','Coupe'],['Wagon', 'Wagon'],['station wagon', 'Wagon'],['minivan','MPV'],['pickup truck','Pickup'],['', null]]
       .map(([v, w]) => [`body ${v}`, normBodyType(v), w]),
 ];
 let pass = 0; const fails = [];

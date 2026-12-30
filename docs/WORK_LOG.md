@@ -8,8 +8,94 @@ Newest day first. Times are Malaysia time (MYT). "staging" means merged to the s
 released to drevo.my through a PR into `main`. A line marked *(not in git)* was work outside the repo, taken from
 the chat notes and not checked against code.
 
+## 30 Dec 2026
+
+- Release prep: sellers can pick Wagon (goes live only after its migration); privacy policy now covers public buyer
+  photo posts (BM and English); the marketplace "New" tab goes to a brand page when there are no offers; dealer
+  subdomains send the /en and /u pages to drevo.my (the route test was failing). (staging)
+- New car model pages: every model now has the full page the S70 had (price table with monthly estimates, variant
+  comparison, size, questions, sources), in Malay and English, from one config. BYD pages say recommended retail
+  price instead of on the road. No database change. (staging)
+
+## 29 Dec 2026
+
+- Seller page: an "Arrange cars" button for the owner, so cars can be reordered without opening Live (which shows
+  the seller as live). Same saved order as Live > Arrange; full-page plans only. Pinning a car now also works after
+  cars were arranged. Site only, no database change. (staging)
+- Dealer page (/shiftos): header hides while scrolling down; added Salesman Tracking and Market Demand sections;
+  storefront preview is now a full desktop copy of a dealer's own site; AI listed last with what it will do. staging.
+- Buyer account and public page: four light colour packs instead of the cream, one per buyer, set by the first letter
+  of their name (A, B, C, D, then repeating). No database change. staging.
+- Dealer page (/shiftos) restyled to a deep red glass look from the owner's reference: floating glass nav, a side menu
+  of the nine features that follows the scroll, white panels. All features and previews kept. staging.
+- Compare page: the "Add car" column is now a small + button by Share, so the car photos use the full width at every
+  size. Larger photos, names and prices, a button on each car, centred row labels and values. Adding a car from this
+  page now keeps the cars already on it. Site only, no database change. (staging)
+- Italics removed across the site: headlines, quotes and notes, the seller share card and the calculator image.
+  The logo and the poster editor's own italic button stay. (staging)
+- Dealer page (/shiftos): rebuilt in a bright look (white with the brand red), a section and sample screen for each of
+  the 9 features, and the dashboard and six problem previews kept and corrected to match the app. AI is marked coming
+  soon; claims the app does not do, the unattributed dealer quote and the "most popular" badge are removed. Site only,
+  no database change. (staging)
+- Buyer accounts: image posts and highlights with a public page (/u/...), report on each post, and removal in the
+  console. Database change applied and the account clean-up function redeployed, both on request. The pages are on
+  staging only. (staging)
+- Dealer page (/shiftos): the dark rebuild was rejected (it dropped most of the feature showcase) and is taken off
+  staging. The page is back to the version that is live, with every feature. Do not release the rebuild. (staging)
+- Seller page: took the image posts and highlights work off staging (it was asked for buyer accounts, not sellers).
+  Migration `20270116a` was never applied. (staging)
+- Compare page: new "Proof of condition" row in Key facts (auction grade to confirm with the sheet, Puspakom report,
+  service record; "Ask seller" when none; hidden when only new car models are compared). Site only, no database
+  change. (staging)
+- Buyer page (/account) facelift: counts for chats, saved cars and searches, sold saved cars listed last, a
+  "Continue looking" row, name and phone moved into an Edit details sheet, and the page now follows BM / EN.
+  Site only, no database change. (staging)
+- Dealer page (/shiftos): rebuilt in a dark dealership look with one car, a sample stock screen, three problems with
+  their screens, the three dealer plans and five questions. Removed the unattributed dealer quote and the "most popular"
+  badge; salesman plans now link to /for-salesmen. Site only, no database change. (staging)
+- Compare page audit fixes: cars with a hidden price, sold cars and new car model cards no longer win Best Value or
+  the chips; sold and new model cards are labelled; a missing value is never read as zero; a broken car link no
+  longer empties the page; the phone's sticky bar shows the model; "Add Car" keeps the cars already shown; the price
+  chip now says it compares with Drevo's own listings. Site only, no database change. (staging)
+- Road tax follows body type (saloon or SUV/MPV/pickup scale) on the car page, loan pages, new car pages, calculator
+  and lead deal calculator, and fuel cost reads the stored figure as km per litre. (staging)
+- Saved-car sold emails built (owner: "Build it"): a buyer is told once when a car they saved sells, with up to 3
+  similar cars and a stop link; privacy notice line added in English and Malay. Switched off: migration `20270115a`
+  is not applied and the function `notify-saved-sold` is not deployed, so nobody is emailed. (staging)
+- Compare page: the verdict now sits above the table, the table opens on the key facts only (price, monthly, price
+  against market, year, mileage, chassis, warranty, running cost, plus grade/owners/loan when they matter), and the
+  rest is under a "More details" drop down that stays in the page. Site only, no database change. (staging)
+
 ## 28 Dec 2026
 
+- Seller "Post to my socials": switching apps mid-post could drop the reply while the post still went out, and
+  the sheet showed "Could not reach the server". The sheet now looks the post up (up to about 2.5 minutes)
+  before it says anything. Site only, no function or database change. Not tried on a phone yet. (staging)
+- `zernio-seller` redeployed on its own (owner: "Function only"), from branch `fn/dealer-stock-post`: the previous
+  live version plus posting a dealer car on a seller's page. drevo.my was not released. (live function)
+- Seller page: WhatsApp taps on the main buttons (top, recon section, profile, bottom bar) were never counted; they
+  are now. (staging)
+- Cost per ad in Analytics: one link per ad, spend typed by the seller, cost per WhatsApp tap. Migration `20270114a`
+  is written and not applied; the tab stays hidden until it is. (staging)
+- Dealer stock for brokers (owner: "make it as their normal stock, but tag it as dealership stock"): a dealer car on a
+  seller's page now sits in My Listings with a "Dealer stock" tag, with caption, share, posters, photos and Post to my
+  socials; no edit, status or delete, only remove from page. `zernio-seller` accepts it only while the car is on the
+  seller's page (needs a redeploy). Posts of a dealer car are not taken down when it sells. (staging)
+- Search check: the public descriptions call the dealer software DrevoOS only, and the old domain is no longer in
+  any allowed-origin list (redirects kept). Edge functions need a redeploy with the release. (staging)
+- /for-salesmen rebuilt to tell one story (owner: cluttered, no story): opening, three moving jobs, the calculator,
+  real feedback and counts, Apex, prices, five questions. Removed the text blocks, written scenarios, plan tour,
+  page video, step guides and extra links. The footer there drops the dealer advert and dealer prices, and two
+  footer lines now show in Malay. (staging)
+- Apex sections cut down to the moving parts (owner: "too much words"): no comparison table, bullet text or
+  auto-post switches. (staging)
+- Apex is no longer marked coming soon (owner: it is ready to use). /for-salesmen gets separate Apex sections in the
+  Apex dashboard's dark theme: Drive against Apex, auto-post, comment to buyer, post numbers, dashboard. The app's own
+  cards run on labelled sample data. (staging)
+- Apex sections now move (owner: "too static"): a line that draws with the scroll, the car going out to the three
+  networks, the comment-to-DM chat playing through, numbers, bars and chart filling in. (staging)
+- /for-salesmen gets a Drevo Apex section and the Apex price card, both marked coming soon (owner: "Build it"). The
+  interest message no longer calls TikTok posting automatic. (staging)
 - Release to drevo.my (owner: "Ship everything to prod now"), after a check that nobody was live: the pricing card
   changes, and the price alert save fix (20270111b, applied as a policy change).
 
@@ -310,3 +396,7 @@ the chat notes and not checked against code.
 - Malay-first pass: crawler pages, `/s/` mini pages, new-car and used-car hubs, dealer storefronts and calculator now Malay first, with a BM | EN switch on mini pages. The audit behind it was a separate doc. *(audit not in git)*
 - Deals: offer cards first, buyers pick 2 to 4 offers to compare, price after rebate.
 - Console People Premium filter started (released 17 Dec in #692).
+- Compare page redesigned (owner: no tint colours): white page, hairlines, row labels once on phones, car columns lined up with their values, winners in green with a tick, no mark on ties, "differences only" is a switch. Checked with mocked data at 360/375/1280. Staging only.
+- Five dealer banner mock-ups for the owner: temporary static pages under /mockups/hero on staging, removed after screenshots.
+- Stock upload (Import a CSV) fixed: prices with commas or RM read right, the asking price no longer copies the buy price, buy date and Excel files are taken, and an unreadable figure stops the import and names the row (test:stockcsv). Excel files not yet tried with a real file. Staging only.
+- /shiftos storefront preview: new dark banner (search first over a dimmed Alphard, picked by the owner). Real dealer sites are unchanged. Staging only.

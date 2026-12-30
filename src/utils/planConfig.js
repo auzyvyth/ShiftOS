@@ -48,8 +48,9 @@ export const PLAN_CONFIG = {
     proPrice: 129,
     proAccountsIncluded: 3,
     // false = /plans shows Pro as "Coming soon" with a WhatsApp interest button (CPA 1999 s.10: never
-    // sell it before it works). Flip to true once zernio-seller, its migrations and the webhook are live.
-    proOpen: false,
+    // sell it before it works). true since 2026-12-28 (owner: ready; a seller's social accounts are
+    // bought and connected when they sign up).
+    proOpen: true,
     // Free trial length for a new Premium seller (owner, 2026-10-25: was 30).
     // Same number as the DB trigger apply_premium_free_month().
     trialDays: 7,

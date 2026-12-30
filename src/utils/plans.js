@@ -177,7 +177,7 @@ const CARD_WORDS = {
       notes: [`Or RM${PF.yearlyPrice} a year, paid once${YEARLY_SAVE > 0 ? ` (saves RM${YEARLY_SAVE} against paying monthly)` : ''}.`, `Founding price for the first ${PF.foundingSpots} sellers, yours while you stay. Then RM${PF.listPrice}.`],
       features: [`Everything in Spark, up to ${PF.listingCap} cars`, 'A "This week" call list with follow-ups already written. You read them and press send', 'An Assistant: bookings to confirm, buyers waiting and cars gone quiet, with a button for each', 'Full Live presentation for TikTok: Budget, Viewer and Docs screens', 'Loan check before the bank sees the file, and unlimited loan posters'] },
     pro: { name: 'Drevo Apex', badge: PF.proOpen ? undefined : 'Coming soon', desc: 'For recon and used car sellers. Every car you add posts itself to your own Facebook Page and Instagram.', cta: PF.proOpen ? 'Start Apex on WhatsApp' : 'Register interest on WhatsApp',
-      wa: PF.proOpen ? `Hi, I want to start Drevo Apex (RM${PF.proPrice}/month, ${PF.proAccountsIncluded} social accounts included).` : `Hi, I'm interested in Drevo Apex (auto-post to my Facebook, Instagram and TikTok, RM${PF.proPrice}/month). Please tell me more.`,
+      wa: PF.proOpen ? `Hi, I want to start Drevo Apex (RM${PF.proPrice}/month, ${PF.proAccountsIncluded} social accounts included).` : `Hi, I'm interested in Drevo Apex (posting to my Facebook, Instagram and TikTok, RM${PF.proPrice}/month). Please tell me more.`,
       notes: [`${PF.proAccountsIncluded} social accounts included: Facebook Page, Instagram and TikTok.`, ...(PF.proOpen ? [] : ['Not open yet. Tell us you are interested and we will message you first.'])],
       features: ['Everything in Drive', 'New cars and price drops posted to your Facebook Page and Instagram', 'TikTok posts ready for you. You approve each one with a tap, as TikTok requires', 'Which platform brought each car\'s views', 'You connect your own pages. Drevo never sees your password'] },
   },
@@ -191,7 +191,7 @@ const CARD_WORDS = {
       notes: [`Atau RM${PF.yearlyPrice} setahun, bayar sekali${YEARLY_SAVE > 0 ? ` (jimat RM${YEARLY_SAVE} berbanding bayaran bulanan)` : ''}.`, `Harga pengasas untuk ${PF.foundingSpots} seller pertama, kekal selagi melanggan. Lepas tu RM${PF.listPrice}.`],
       features: [`Semua dalam Spark, sampai ${PF.listingCap} kereta`, 'Senarai call "Minggu ini" dengan mesej follow up sudah ditulis. Anda baca dan tekan hantar', 'Pembantu: booking nak disahkan, pembeli menunggu dan kereta senyap, dengan butang untuk setiap satu', 'Live presentation penuh untuk TikTok: skrin Bajet, Penonton dan Dokumen', 'Semakan loan sebelum fail sampai bank, dan poster loan tanpa had'] },
     pro: { name: 'Drevo Apex', badge: PF.proOpen ? undefined : 'Akan datang', desc: 'Untuk seller kereta recon dan terpakai. Setiap kereta yang ditambah disiarkan sendiri ke Halaman Facebook dan Instagram seller.', cta: PF.proOpen ? 'Mula Apex di WhatsApp' : 'Daftar minat di WhatsApp',
-      wa: PF.proOpen ? `Salam, saya ingin mula Drevo Apex (RM${PF.proPrice}/bulan, ${PF.proAccountsIncluded} akaun media sosial termasuk).` : `Salam, saya berminat dengan Drevo Apex (siaran automatik ke Facebook, Instagram dan TikTok, RM${PF.proPrice}/bulan). Boleh terangkan lebih lanjut?`,
+      wa: PF.proOpen ? `Salam, saya ingin mula Drevo Apex (RM${PF.proPrice}/bulan, ${PF.proAccountsIncluded} akaun media sosial termasuk).` : `Salam, saya berminat dengan Drevo Apex (siaran ke Facebook, Instagram dan TikTok, RM${PF.proPrice}/bulan). Boleh terangkan lebih lanjut?`,
       notes: [`${PF.proAccountsIncluded} akaun media sosial termasuk: Halaman Facebook, Instagram dan TikTok.`, ...(PF.proOpen ? [] : ['Belum dibuka. Daftar minat dan kami akan menghubungi lebih awal.'])],
       features: ['Semua dalam Drive', 'Kereta baru dan penurunan harga disiarkan ke Halaman Facebook dan Instagram', 'Siaran TikTok disediakan. Setiap satu diluluskan dengan satu ketikan, seperti yang TikTok minta', 'Platform mana yang membawa pelawat bagi setiap kereta', 'Halaman disambung sendiri. Drevo tidak pernah melihat kata laluan'] },
   },
@@ -204,7 +204,7 @@ export const PRICING_FEATURES_LABEL = { en: 'Features', ms: 'Ciri-ciri' };
 // still one tap away as the small "sign up yourself" link (`selfTo`).
 export const waLink = (text) => `https://wa.me/${OPS_WHATSAPP}?text=${encodeURIComponent(text)}`;
 
-// `withPro` adds the Seller Pro interest card (only /plans passes it; the /for-salesmen ad page does not).
+// `withPro` adds the Apex interest card (/plans and /for-salesmen; the onboarding picker does not).
 export function salesmanPricingCards(lang = 'en', { withPro = false } = {}) {
   const w = CARD_WORDS[lang] || CARD_WORDS.en;
   const cards = [

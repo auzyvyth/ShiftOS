@@ -4,7 +4,7 @@
 // Vercel previews, and none took the native app.
 //
 // Who calls us:
-//   - the web app:        https://xdrive.my, https://www.xdrive.my, https://<sub>.xdrive.my
+//   - the web app:        https://drevo.my, https://www.drevo.my, https://<sub>.drevo.my
 //   - staging previews:   https://shift-<hash>-shift-os.vercel.app (Vercel team "shift-os")
 //   - the native app (Capacitor 8 defaults, checked against node_modules/@capacitor):
 //       iOS     capacitor://localhost   (server.iosScheme default "capacitor")
@@ -17,8 +17,6 @@
 // decides which web pages the browser lets read the response.
 
 const EXACT = new Set([
-  "https://xdrive.my",
-  "https://www.xdrive.my",
   "https://drevo.my",
   "https://www.drevo.my",
   "capacitor://localhost",
@@ -28,7 +26,6 @@ const EXACT = new Set([
 ]);
 
 const PATTERNS = [
-  /^https:\/\/[a-z0-9-]+\.xdrive\.my$/,
   /^https:\/\/[a-z0-9-]+\.drevo\.my$/,
   /^https:\/\/shift-[a-z0-9-]+-shift-os\.vercel\.app$/,
 ];

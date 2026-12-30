@@ -189,7 +189,7 @@ be treated as us. Find out the expiry date first (owner) and plan the steps back
   `notify-price-alerts` (`alerts@xdrive.my`). Push contact fallback: `send-push`, `send-push-warm-leads` (only the contact
   email; never touch the VAPID keys). Also `email-templates/`, `src/legal/legalDocs.js`, `public/llms.txt`. Edge functions:
   diff the deployed version against the repo first (CLAUDE.md "Edge functions").
-- [ ] 3. BEFORE. Code: remove xdrive.my and its subdomains from every list of trusted origins/hosts: `supabase/functions/_shared/cors.ts`
+- [x] 3. (2026-12-28, on staging; redirects kept, they grant no trust; redeploy the functions at release) BEFORE. Code: remove xdrive.my and its subdomains from every list of trusted origins/hosts: `supabase/functions/_shared/cors.ts`
   (then redeploy every function that imports it), `lib/cors.js`, `server/index.js`, `OWN_DOMAINS` in `src/config/site.js`, and
   the xdrive.my `redirects` in `vercel.json`. Grep for `xdrive` once more after; update CLAUDE.md lines that say "keep it renewed".
 - [ ] 4. BEFORE. Owner, in dashboards: remove xdrive.my from Supabase Auth allowed redirect URLs, Google Cloud allowed JavaScript
@@ -311,7 +311,9 @@ Rules must be re-checked on Apple / Google / Meta / TikTok pages before building
 Built, on staging: "Explore Your Favourite Brand" under the hero search + quick filters (`docs/FEATURES.md` BRAND-FEATURE).
 - [ ] Owner checks it on staging, then release after midnight.
 - [ ] Replace the AI-made Toyota photos in console > New car prices (the card uses the Camry one; every Toyota model page uses them too).
-- [ ] Owner call: drop the hero's "New" brand picker (`NewCarPicker`) now that the cards exist? Two brand pickers on one page.
+- [x] Hero "New" brand picker dropped (2026-12-29): New now links to /deals; brand + body type word lists added under the categories.
+- [ ] Wagon for sellers: apply `supabase/migrations/20261229a_wagon_body_type.sql` BEFORE the release that carries "Wagon" in `carFormOptions.js`.
+- [ ] Owner call: New and Deals tabs both open /deals. Drop one? Every live offer ends 31 Dec 2026, after which /deals is empty.
 - [ ] Perodua "from RM 22,000" is the cheapest advisor card price; check it against Perodua's list.
 - [ ] Proton + Honda photos are MIRRORED (badges read backwards up close); swap for left-facing catalogue photos if uploaded.
 
@@ -332,6 +334,7 @@ nobody live, then run `select ops_daily_checkup();` once as postgres and confirm
 - [ ] Add honeypot touches and Dependabot counts to the message once HONEYPOT-1 is live.
 
 ## PAGE-VIDEO: /for-salesmen "Scroll through a real Premium page" (owner, 2026-11-28)
+Removed from the page 2026-12-28 (page clean-up). The video files and `tools/page-video/record.cjs` are kept.
 Built (not on staging): `src/components/salesmanLanding/PageVideo.jsx` under the plan tour, in a browser-window frame; video
 `public/for-salesmen/premium-page-scroll-v2.mp4` (0.75 MB, 16.3 s, 1280x800, loads only when scrolled near). Recorded at DESKTOP size from
 the live data of `/s/premiummotors?brand=perodua` (owner: desktop, Perodua only), `tools/page-video/record.cjs`.
@@ -1165,8 +1168,6 @@ of `src/config/salesmanLandingCopy.js`. Still open:
   fractional seconds on premiummotors). If any is a real buyer, blur it.
 - [ ] Owner to confirm the 4 public cars on `premiummotors` (the page's example)
   are real stock. If they are demo cars, they are fake listings shown to buyers.
-- [ ] A real screenshot of the Premium "This week" list for PlanTour (the old
-  `premium-thisweek.png` was Lite's Today's Agenda, so the section was removed).
 - [ ] A real screenshot of Live presentation would beat the hero recreation.
 
 ## PLAT-STATE: /platform says things that aren't true — audited + first pass shipped 2026-10-05
@@ -3274,12 +3275,6 @@ of `<header>` (line 474, after `</header>`), not a child. Keep it that way.
       `#15171c` announcement bar -> `#0f1115` navbar -> light hero (white ->
       `#F7F6F2` wave field) -> light trust strip -> light chip strip -> light
       body. Check at 375px and ~950px.
-- [ ] **HERO-3: decide on the "More filters" text link.** The pill row was
-      removed as asked, but that pill was the ONLY entry point to
-      `AdvancedSearchModal` on this page, so the feature was kept alive as a
-      plain underlined text link (`MarketplacePage.jsx:1060`) rather than
-      stranded. Owner has still not confirmed they want it. If it goes, delete
-      the modal wiring with it instead of leaving orphaned code.
 - [ ] **HERO-4: `#F4F3EF` search bar may be too subtle at the top of the ramp.**
       The hero ground is pure white at the top, so the dimmed field has the
       least separation exactly where it sits. Check on a real screen.

@@ -232,6 +232,9 @@
     "magicInstead": "Email me a one-time sign-in link instead",
     "sellQuestion": "Selling a car?",
     "sellCta": "Sign up as a seller",
+    "skipIntro": "Skip",
+    "artLine1": "Every car finds",
+    "artLine2": "its next driver.",
     "heroEyebrow": "One Drevo account",
     "heroBuy": "Buy a car.",
     "heroSell": "Sell cars.",
@@ -1211,6 +1214,34 @@
     }
   },
   "salesmanPremium": {
+    "adCost": {
+      "tab": "Ad cost",
+      "title": "Cost per ad",
+      "intro": "Make one link for each ad and use it as that ad's website link. Type what you have spent, and see what each WhatsApp tap costs you.",
+      "hint": "Facebook: paste it in the ad's Website URL box. Google: paste it as the Final URL.",
+      "add": "Add an ad",
+      "name": "Ad name",
+      "namePlaceholder": "Example: Alza video, December",
+      "where": "Where the ad runs",
+      "spend": "Spent so far (RM)",
+      "save": "Save",
+      "cancel": "Cancel",
+      "spent": "{{amount}} spent",
+      "counts": "{{visitors}} visitors · {{taps}} tapped WhatsApp",
+      "perTap": "per WhatsApp tap",
+      "noTaps": "No taps yet",
+      "noSpend": "Add what you spent",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "editSpend": "Change spend",
+      "remove": "Remove",
+      "removeConfirm": "Tap again to remove",
+      "note": "A visitor is counted when they open your ad link. Your own phone is not counted.",
+      "empty": "No ads yet. Add one to get its link.",
+      "badSpend": "Type an amount, like 50 or 50.50.",
+      "saveError": "Could not save. Try again.",
+      "loadError": "Could not load your ads."
+    },
     "proDash": {
       "more": "What is this",
       "visits": "Total visits",
@@ -2565,12 +2596,12 @@
       "askingPrice": "Asking price RM {{ask}}."
     },
     "dealerCars": {
-      "header": "Dealer cars on my page · {{count}}",
+      "tag": "Dealer stock",
+      "postSold": "This is {{dealer}}'s car. If it sells, this post stays up, so delete it yourself.",
       "carOf": "{{dealer}}'s car",
       "earn": "earn RM {{amount}}",
       "unpin": "Unpin from my page",
       "pin": "Pin to top of my page",
-      "share": "Share with my link",
       "removeFromPage": "Remove from my page"
     },
     "bk": {
@@ -2754,7 +2785,7 @@
     },
     "stats": {
       "s1": "Dashboard replaces 5+ tools",
-      "s2": "Leads & test drives auto-logged",
+      "s2": "Step handover checklist",
       "s3": "Setup fee · no contract",
       "s4": "To go live"
     },
@@ -2762,7 +2793,6 @@
       "eyebrow": "Real problems, solved",
       "title": "Every Dealer Hits The Same Walls",
       "subtitle": "DrevoOS was built around the problems Malaysian dealers actually lose money to.",
-      "label": "The pain",
       "items": {
         "p1": {
           "tag": "Live P&L",
@@ -2774,25 +2804,25 @@
           "tag": "Auto handover",
           "quote": "Once a deal closes, JPJ, Puspakom, loan settlement, road tax - it's all over the place. There's always a step we forget.",
           "title": "The full Malaysian transfer checklist, seeded the moment a deal is won",
-          "desc": "Mark a lead won and a customer record is created + an 8-step handover checklist auto-seeded instantly: loan settlement, insurance, Puspakom B5/B7, JPJ pindah milik, road tax, geran, handover. Every step has the official fee, owner, and due date."
+          "desc": "Mark a lead won and a customer record is created + an 8-step handover checklist auto-seeded instantly: loan settlement, insurance, Puspakom B5/B7, JPJ pindah milik, road tax, geran, handover. Each step has an owner and a due date, with the official fee where one applies."
         },
         "p3": {
           "tag": "Accountability",
           "quote": "Salesmen report on themselves. It's hard to know who's actually productive and who's slow to reply to leads.",
-          "title": "Every lead, enquiry and test drive - auto-logged and attributed",
-          "desc": "No more trusting unverified WhatsApp screenshots. DrevoOS tracks response time, conversion rate, close rate, and gross per salesman, then ranks the whole team on a quality scorecard the owner can trust."
+          "title": "Every lead logged against the salesman who owns it",
+          "desc": "No more relying on WhatsApp screenshots. DrevoOS shows each salesman’s reply time, deals won and profit side by side, so you can see who is slow to answer."
         },
         "p4": {
           "tag": "F&I engine",
           "quote": "Submitting loans to banks one by one, with no view of which has the highest approval rate. Back-end revenue leaks away.",
-          "title": "Multi-bank HP submission with a live bank approval scorecard",
-          "desc": "Submit to multiple banks in parallel, track LOU and JPJ status per deal, and see each bank's real approval rate and days-to-decision. Capture F&I add-on revenue as back-end gross on every closed deal."
+          "title": "Every bank submission on one board, with approval rates per bank",
+          "desc": "Log each bank you send a loan to, see which approved or rejected it, and compare every bank’s approval rate, days to decide and top rejection reason. F&I add-ons count towards the deal’s back gross."
         },
         "p5": {
           "tag": "Distribution",
           "quote": "Posting one listing takes forever - uploading to the website, Telegram, and making TikTok content all separately.",
-          "title": "List once - published everywhere in under 5 minutes",
-          "desc": "Add a car and it auto-publishes to your branded drevo.my storefront, auto-posts to your Telegram channel, and generates ready-to-post TikTok content slides. Zero copy-paste, zero designer required."
+          "title": "List once: storefront, marketplace and Telegram together",
+          "desc": "Add a car and it appears on your drevo.my storefront and the Drevo marketplace, posts to your connected Telegram channel, and gets TikTok slides ready to post. No copy-paste, no designer."
         },
         "p6": {
           "tag": "Retention",
@@ -2809,41 +2839,110 @@
       "items": {
         "inventory": {
           "title": "Inventory & Stock",
-          "desc": "Procurement intake, Puspakom B5/B7, recon job cards, encumbrance tracking, vendor directory, CSV import, days-on-lot aging."
+          "desc": "Every unit with its cost, inspection status and days on lot.",
+          "bullets": [
+            "Days on lot, with cars over 60 days flagged",
+            "Puspakom B5/B7, recon costs and loans still to settle",
+            "Vendor list and CSV import"
+          ]
         },
         "crm": {
           "title": "Sales CRM",
-          "desc": "Kanban pipeline, lead attribution, appointments, deposit tracking, deal-sheet generator, stale-lead alerts per salesman."
+          "desc": "Every enquiry on one board, from first message to deal won.",
+          "bullets": [
+            "Stages from New to Won, with the salesman who owns each lead",
+            "Appointments, test drives and deposits",
+            "Deal sheet link and alerts for leads nobody has replied to"
+          ]
         },
         "fi": {
           "title": "F&I & Financing",
-          "desc": "Multi-bank HP queue, bank approval scorecards, LOU & JPJ milestones, F&I add-on products, financing calculator."
+          "desc": "Track every bank you send a loan to and see which ones approve.",
+          "bullets": [
+            "Approval rate, days to decide and top rejection reason per bank",
+            "Pending, approved, rejected and disbursed for each deal",
+            "F&I add-on products and a financing calculator"
+          ]
         },
         "postsale": {
           "title": "Post-Sale & Handover",
-          "desc": "Auto-seeded Malaysian transfer checklist, per-step official fees, owner assignments, costs deducted from unit P&L."
+          "desc": "Mark a deal won and the Malaysian transfer checklist is ready.",
+          "bullets": [
+            "Eight steps from loan settlement to handover",
+            "Official fees for Puspakom and JPJ",
+            "A person and a due date on each step, costs taken off the car’s profit"
+          ]
         },
         "documents": {
           "title": "Documents",
-          "desc": "Sales Agreement, Deposit Receipt, Handover Checklist - proper CPA 1999 output, manager approval gate, email to buyer."
+          "desc": "Sales agreements, deposit receipts and handover checklists from your own records.",
+          "bullets": [
+            "Filled in from the car and the buyer",
+            "Save as draft, then issue",
+            "Email the document to the buyer"
+          ]
         },
         "ai": {
           "title": "AI Advisor",
-          "desc": "Ask plain questions - \"which cars have sat too long?\" - and get instant, data-backed answers and lead follow-up suggestions."
+          "desc": "Ask plain questions about your stock, leads and team. This is not switched on yet.",
+          "bullets": [
+            "A morning briefing from your own numbers",
+            "Which cars to reprice, and why leads are not buying",
+            "WhatsApp reply drafts that you check and send",
+            "Coming soon"
+          ]
         },
         "ownerpnl": {
           "title": "Owner P&L Dashboard",
-          "desc": "Real-time MTD/LMTD revenue & gross, units sold, capital tied up, 30-day sparkline, goal pace tracking - one screen."
+          "desc": "See what you made this week, month or year without building a sheet.",
+          "bullets": [
+            "Revenue and gross against the same days before",
+            "Units sold and money tied up in stock",
+            "Revenue for the last 30 days"
+          ]
         },
         "storefront": {
           "title": "Storefront & Market",
-          "desc": "Branded sub.drevo.my catalog, auto-listing on drevo.my marketplace, Telegram auto-post, TikTok slide studio."
+          "desc": "Your own car site, plus a listing on the Drevo marketplace.",
+          "bullets": [
+            "yourdealer.drevo.my with your stock",
+            "Auto-post to your Telegram channel",
+            "TikTok slides made from your car photos"
+          ]
         },
         "security": {
           "title": "Security & Roles",
-          "desc": "2FA / TOTP, granular permission matrix, scoped dashboards per role, hardened multi-tenant RLS, log-out-all-devices."
+          "desc": "You decide who sees costs and profit.",
+          "bullets": [
+            "Permissions for each role",
+            "Each dealership sees only its own data",
+            "Two-factor sign-in"
+          ]
+        },
+        "team": {
+          "title": "Salesman Tracking",
+          "desc": "See who is following up, who has gone quiet and what each one brought in.",
+          "bullets": [
+            "Won leads, reply time and profit for each salesman",
+            "An alert when someone goes quiet or leaves leads waiting",
+            "A record of who changed what, and when",
+            "Approve commission, then pay it"
+          ]
+        },
+        "market": {
+          "title": "Market Demand",
+          "desc": "What Malaysia registered last month, next to your own stock.",
+          "bullets": [
+            "JPJ registration figures for each model",
+            "See how many of each you are holding",
+            "12-month trend, colour and fuel split",
+            "Counts new registrations only, not used-car transfers"
+          ]
         }
-      }
+      },
+      "soon": "Coming soon",
+      "aiNote": "The AI advisor is not switched on yet.",
+      "marketNote": "JPJ new registrations, Nov 2026. Stock held is sample data."
     },
     "team": {
       "title": "Built For Your Whole Team",
@@ -2855,11 +2954,11 @@
         },
         "fi": {
           "role": "F&I Officer",
-          "desc": "HP submissions, bank queue, add-on products."
+          "desc": "Bank submissions, HP board, documents."
         },
         "accountant": {
           "role": "Accountant",
-          "desc": "Payouts, commission approvals, payroll."
+          "desc": "Commissions, expenses, month close and P&L."
         },
         "manager": {
           "role": "Manager",
@@ -2867,7 +2966,7 @@
         },
         "admin": {
           "role": "Admin",
-          "desc": "Settings, seats, integrations, full audit log."
+          "desc": "Listings, photos and office work. No money figures unless you allow it."
         }
       }
     },
@@ -2883,7 +2982,6 @@
       "seat": "seat",
       "seats": "team seats",
       "unlimitedTeam": "Unlimited team",
-      "mostPopular": "MOST POPULAR",
       "needMore": "Need more than 150 listings or 15 seats?",
       "talkToTeam": "Talk to our team",
       "plans": {
@@ -2901,8 +2999,8 @@
           "features": [
             "Everything in Spark",
             "Referral link + commission reports",
-            "AI lead advisor",
-            "HP / loan submission tools",
+            "AI lead advisor (coming soon)",
+            "HP / loan tracking",
             "Deal-sheet generator"
           ]
         },
@@ -2930,7 +3028,7 @@
           "features": [
             "Everything in Growth",
             "150 listings and 15 team seats",
-            "AI Sales Manager chat",
+            "AI Sales Manager chat (coming soon)",
             "Dedicated account manager"
           ]
         }
@@ -2946,13 +3044,9 @@
       },
       "comingSoon": "Coming soon"
     },
-    "testimonial": {
-      "quote": "We used to keep everything in Excel and WhatsApp. Now salesmen check stock themselves, the owner sees the profit on every car, and there's no more forgotten JPJ paperwork.",
-      "author": "- Dealer, Penang"
-    },
     "finalCta": {
       "title": "Ready To Scale Your Dealership?",
-      "subtitle": "Join the dealers running leaner, selling more, and finally knowing their real numbers.",
+      "subtitle": "Run leaner, sell more, and finally know your real numbers.",
       "startFree": "Start Free",
       "whatsappUs": "WhatsApp Us"
     },
@@ -2965,10 +3059,7 @@
       "poweredBy": "Powered by"
     },
     "journey": {
-      "step1": "The problems",
-      "step2": "The platform",
-      "step3": "Your team",
-      "toPricing": "Pick your plan"
+      "step3": "Your team"
     },
     "faq": {
       "title": "Frequently asked questions",
@@ -3026,7 +3117,8 @@
           "a": "Use a car inventory management Malaysia tool like DrevoOS: log each unit's purchase, recon and asking price, track days-in-stock, and get automatic per-unit profit. It is faster and far more accurate than a manual stock list or WhatsApp."
         }
       ]
-    }
+    },
+    "sample": "Sample data"
   },
   "push": {
     "title": "Push notifications",
@@ -3842,6 +3934,7 @@
     "question": "Which {{model}} did they buy?"
   },
   "carForm": {
+    "drivetrain": "Driven wheels (optional)",
     "dragToReorder": "Drag to reorder",
     "search": "Search…",
     "use": "Use \"",
@@ -6223,7 +6316,8 @@
         "mpv": "MPV",
         "hatchback": "Hatchback",
         "coupe": "Coupe",
-        "pickup": "Pickup"
+        "pickup": "Pickup",
+        "wagon": "Wagon"
       },
       "fuel": {
         "petrol": "Petrol",
@@ -6751,6 +6845,19 @@
     "scrollRight": "Scroll models right",
     "allBrands": "All brands",
     "newCar": "New car?",
+    "side": {
+      "forSale_one": "{{count}} car for sale",
+      "forSale_other": "{{count}} cars for sale",
+      "models_one": "{{count}} new model",
+      "models_other": "{{count}} new models",
+      "seeAll": "See all {{name}}",
+      "more": "+{{n}} more brands",
+      "moreShort": "+{{n}} more",
+      "less": "Show less",
+      "none": "No {{name}} for sale right now.",
+      "collapse": "Make the menu smaller",
+      "expand": "Make the menu bigger"
+    },
     "home": {
       "sub": "New · Used · Recon",
       "sub2": "From dealers and agents across Malaysia",
@@ -6758,6 +6865,8 @@
       "findCars": "Find Cars",
       "calc": "Monthly instalment",
       "categories": "Browse by category",
+      "browseBrand": "Browse by brand",
+      "browseBody": "Browse by body type",
       "seeAll": "See all",
       "resume": "Continue looking",
       "trustVerified": "Verified badge",
@@ -6933,9 +7042,9 @@
       "cheapestRun": "Cheapest to run"
     },
     "market": {
-      "below": "▼ Below Market",
-      "fair": "● Fair Price",
-      "above": "▲ Above Market"
+      "below": "▼ Below Drevo average",
+      "fair": "● Near Drevo average",
+      "above": "▲ Above Drevo average"
     },
     "metaTitleEmpty": "Compare Cars Side by Side | Drevo",
     "metaTitleCars": "{{cars}} — Car Comparison | Drevo",
@@ -6954,23 +7063,24 @@
     "view": "View",
     "addCar": "Add Car",
     "perMonthApprox": "~RM {{n}}/mo",
+    "moreDetails": "More details ({{n}})",
+    "lessDetails": "Show less",
     "diffShowing": "Showing differences",
     "diffOnly": "Differences only",
     "noDiff": "These cars match on every field shown.",
     "verdict": "Our Verdict",
     "rsn": {
-      "best": "best overall value",
       "cheaper": "RM {{n}} cheaper",
       "fewerKm": "{{n}}k fewer km",
       "newer": "{{n}} yr newer",
       "than": "{{parts}} than the {{year}} {{model}}",
-      "forOnly": "{{gains}} for only RM {{m}}/mo more than the {{year}} {{model}}",
+      "forOnly": "{{gains}} for RM {{m}}/mo more than the {{year}} {{model}}",
       "lowestMileage": "lowest mileage",
       "newestYear": "newest year",
-      "bestWarranty": "best warranty",
-      "balance": "best balance of price, mileage, and age"
+      "bestWarranty": "best warranty"
     },
     "sec": {
+      "key": "Key facts",
       "pricing": "Pricing",
       "cost": "Cost to Own",
       "costNote": "estimates only",
@@ -6979,10 +7089,17 @@
       "recon": "Recon / Import",
       "trust": "Trust & Value"
     },
+    "proof": {
+      "grade": "Auction grade, ask for sheet",
+      "puspakom": "Puspakom report",
+      "service": "Service record",
+      "ask": "Ask seller"
+    },
     "row": {
+      "proof": "Proof of condition",
       "asking": "Asking Price",
       "monthly": "Monthly Est.",
-      "market": "Market Signal",
+      "market": "Vs Drevo Listings",
       "roadTax": "Road Tax / yr",
       "insurance": "Insurance / yr",
       "fuelYr": "Fuel / yr",
@@ -7021,7 +7138,12 @@
       "repaired": "Repaired",
       "written_off": "Written off"
     },
-    "verdictRest": " offers the best overall value — {{reasons}} compared to the alternatives.",
+    "verdictRest": " offers the best overall value — {{reasons}}.",
+    "verdictPlain": " offers the best overall value of these cars.",
+    "notRanked": "Not ranked: {{cars}} (sold, no price shown, or a new car model).",
+    "noVerdict": "No verdict: we only name a Best Value when at least two of these cars are for sale and show a price.",
+    "sold": "Sold",
+    "newModel": "New model",
     "copied": "Copied!",
     "share": "Share"
   },
@@ -7227,7 +7349,8 @@
       "MPV": "MPV",
       "Hatchback": "Hatchback",
       "Coupe": "Coupe",
-      "Pickup": "Pickup"
+      "Pickup": "Pickup",
+      "Wagon": "Wagon"
     },
     "payCashSub": "Pay in full",
     "payLoanSub": "Monthly payments",
@@ -7774,6 +7897,13 @@
     "linkCopied": "Link copied",
     "share": "Share",
     "livePres": "Live presentation",
+    "arrange": "Arrange cars",
+    "arrangeTitle": "Arrange your cars",
+    "arrangeHint": "Tap the arrows. Visitors see the new order on your page, and each tap saves.",
+    "arrangeDone": "Done",
+    "arrangeUp": "Move {{name}} up",
+    "arrangeDown": "Move {{name}} down",
+    "arrangeFail": "That did not save. Please try again.",
     "liveBlock": {
       "pending": "Your car is waiting for approval. Live presentation opens once a car is approved.",
       "none": "Add a car first. Live presentation shows the cars on this page."
@@ -7961,6 +8091,7 @@
     "comesWith": "{{v}} comes with",
     "about": "about",
     "seats": "seats",
+    "basisRetail": "Recommended retail price before registration fees and insurance, as published by {{brand}}",
     "basis": "On the road without insurance, as published by {{brand}}",
     "latest": ", latest change {{date}}",
     "basis2": "Insurance, accessories and any promotion are quoted by the advisor.",
@@ -8632,11 +8763,15 @@
       "post": "Post",
       "confirm": "Post this car now to: {{list}}?",
       "postNow": "Yes, post now",
+      "canSwitch": "You can switch apps. Keep this screen open to see the result.",
+      "notPosted": "It does not look like it posted. Check your page, then try again.",
+      "unsure": "Could not check whether it posted. Check your page before you try again.",
       "sending": "Posting...",
       "back": "Back",
       "sent": "Sent. Each network shows its own state below.",
       "someFailed": "A network refused the post. Open Settings > Social media to check the connection, then try again.",
       "progress": {
+        "check": "Checking whether it posted",
         "prep": "Preparing photos",
         "send": "Sending to your socials",
         "wait": "Waiting: {{done}} of {{total}} done",
@@ -8966,5 +9101,185 @@
     "vMax": "The highest allowed is {{max}}.",
     "vNumber": "Please enter a valid number.",
     "vFormat": "Please check the format."
+  },
+  "acct": {
+    "pageTitle": "My Account | Drevo",
+    "loading": "Loading…",
+    "title1": "My",
+    "title2": "shortlist",
+    "addName": "Add your name",
+    "yourAccount": "Your account",
+    "edit": "Edit details",
+    "nudge": "Add a phone number so enquiries fill themselves in",
+    "chats_one": "Chat",
+    "chats_other": "Chats",
+    "unread": "{{count}} new",
+    "savedCars_one": "Saved car",
+    "savedCars_other": "Saved cars",
+    "searches_one": "Search",
+    "searches_other": "Searches",
+    "savedTitle": "Saved cars",
+    "browse": "Browse cars",
+    "sold_one": "1 of your saved cars has sold.",
+    "sold_other": "{{count}} of your saved cars have sold.",
+    "noSaved": "No saved cars yet. Tap the heart on any car and it waits for you here.",
+    "continueTitle": "Continue looking",
+    "searchesTitle": "Saved searches",
+    "noSearches": "Filter cars in the showroom, then tap “Save search”. New matches come to your email.",
+    "searchCars": "Search cars",
+    "allCars": "All cars",
+    "upTo": "up to RM {{k}}k",
+    "fromYear": "from {{year}}",
+    "alertsOn": "Email alerts on",
+    "removeSearch": "Remove saved search",
+    "removeFail": "Couldn't remove that search. Please try again.",
+    "pushDesc": "Get an alert on this device the moment a seller replies to you, even with Drevo closed.",
+    "sellTitle": "Selling a car?",
+    "sellBody": "Start free with Drevo Spark: list up to 10 cars, get buyer enquiries and a page of your own. No card needed.",
+    "sellCta": "Start selling free",
+    "signOut": "Sign out",
+    "deleteAccount": "Delete my account",
+    "deleteTitle": "Delete your account?",
+    "deleteBody": "Your saved cars, alerts and account are hidden immediately. Everything is kept for 30 days. Logging back in restores it. After that it's permanent.",
+    "deleteType": "Type DELETE to confirm",
+    "cancel": "Cancel",
+    "deleting": "Deleting…",
+    "deleteFail": "Couldn't delete your account. Please try again.",
+    "scheduled": "Account scheduled for deletion",
+    "daysLeft_one": "You have {{count}} day left to restore this account before it's permanently deleted.",
+    "daysLeft_other": "You have {{count}} days left to restore this account before it's permanently deleted.",
+    "windowEnded": "This account's restore window has ended.",
+    "restore": "Restore my account",
+    "restoring": "Restoring…",
+    "restoreExpired": "The 30-day window to restore this account has passed.",
+    "restoreFail": "Couldn't restore your account. Please try again.",
+    "detailsTitle": "Your details",
+    "name": "Name",
+    "namePh": "Your name",
+    "phone": "Phone",
+    "detailsNote": "Filled into your enquiries so you don't retype them on every car.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "saveFail": "Couldn't save your details. Please try again.",
+    "close": "Close"
+  },
+  "bp": {
+    "title": "My posts",
+    "newPost": "New post",
+    "newHighlight": "New",
+    "newHighlightT": "New highlight",
+    "pageLink": "View my public page",
+    "share": "Share",
+    "copied": "Link copied",
+    "empty": "Share photos of your car. Anyone can see what you post.",
+    "publicNote": "Anyone can see this, with your name and profile photo. Leave out ICs, number plates and anyone who hasn't agreed.",
+    "nameLabel": "Name shown on your page",
+    "captionHint": "Write a caption (optional)",
+    "nameHint": "Highlight name",
+    "choosePhotos": "Choose photos",
+    "removePhoto": "Remove photo",
+    "post": "Post",
+    "uploading": "Uploading {{n}} of {{total}}",
+    "noPhone": "Please leave out phone numbers.",
+    "tooMany": "Up to {{n}} photos at a time.",
+    "badPhoto": "That photo can't be read. Use a JPG or PNG.",
+    "postCap": "You've reached the limit of 60. Delete something first.",
+    "dayCap": "That's the limit for today. Try again tomorrow.",
+    "notPosted": "Couldn't post. Check your connection and try again.",
+    "close": "Close",
+    "deletePost": "Delete",
+    "deletePostAsk": "Delete this post?",
+    "deletePhoto": "Delete photo",
+    "deletePhotoAsk": "Delete this photo?",
+    "notDeleted": "Not deleted, try again",
+    "addPhotos": "Add photos",
+    "openPost": "Open post",
+    "prevPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "postCount_one": "{{count}} post",
+    "postCount_other": "{{count}} posts",
+    "report": "Report",
+    "reportT": "Report this post",
+    "notePh": "Details (optional)",
+    "send": "Send report",
+    "sending": "Sending…",
+    "sent": "Report sent. The Drevo team will look at it.",
+    "signInNote": "Sign in to report a post.",
+    "signIn": "Sign in with Google",
+    "reason": {
+      "offensive": "Offensive or not suitable",
+      "scam_suspicious": "Looks like a scam",
+      "my_photo": "My photo, or me, used without permission",
+      "other": "Something else"
+    },
+    "err": {
+      "rate_limited": "You've reached 3 reports today. Try again tomorrow.",
+      "already_reported": "You've already reported this post.",
+      "post_not_found": "This post is no longer there.",
+      "own_post": "This is your own post.",
+      "not_signed_in": "Sign in to report a post.",
+      "generic": "Couldn't send. Try again."
+    },
+    "notFoundT": "Nothing here",
+    "notFound": "This page doesn't exist or has no posts.",
+    "browse": "Browse cars",
+    "manage": "Manage posts",
+    "pageTitle": "{{name}} | Drevo",
+    "loadFail": "Couldn't load this page.",
+    "retry": "Try again"
+  },
+  "asx": {
+    "title": "Advanced search",
+    "car": "Car",
+    "budget": "Budget & use",
+    "specs": "Specifications",
+    "place": "Location & seller",
+    "condition": "Condition",
+    "brand": "Brand",
+    "model": "Model",
+    "variant": "Variant",
+    "price": "Price",
+    "minPrice": "Minimum price",
+    "maxPrice": "Maximum price",
+    "year": "Year",
+    "yearFrom": "Year from",
+    "yearTo": "Year to",
+    "mileage": "Mileage",
+    "bodyType": "Body type",
+    "transmission": "Transmission",
+    "fuel": "Fuel",
+    "drive": "Driven wheels",
+    "driveSoon": "Not available yet, drive wheel data is not collected.",
+    "colour": "Colour",
+    "state": "State",
+    "area": "Area",
+    "seller": "Seller type",
+    "any": "Any",
+    "used": "Used",
+    "recon": "Recon",
+    "allBrands": "All brands",
+    "allModels": "All models",
+    "allVariants": "All variants",
+    "allTypes": "All types",
+    "allMalaysia": "All of Malaysia",
+    "allAreas": "All areas",
+    "pickBrand": "Pick a brand first",
+    "pickModel": "Pick a model first",
+    "pickState": "Pick a state first",
+    "noAreas": "No areas",
+    "min": "Min",
+    "max": "Max",
+    "to": "To",
+    "dealer": "Dealer",
+    "agent": "Agent",
+    "private": "Private",
+    "reset": "Reset",
+    "picked_one": "{{count}} filter picked",
+    "picked_other": "{{count}} filters picked",
+    "show_one": "See {{count}} car",
+    "show_other": "See {{count}} cars",
+    "showAll": "See cars",
+    "from": "From"
   }
 }

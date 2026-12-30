@@ -37,7 +37,7 @@ export default function BrandLoanPage() {
     let alive = true;
     setRows(null); setFailed(false); setModelIx(0); setVariantIx(0); setRateText(String(loanRate(brand)));
     publicClient.from("new_car_models")
-      .select("id, brand, model, variant, price_peninsular, is_active, specs")
+      .select("id, brand, model, variant, body_type, price_peninsular, is_active, specs")
       .eq("brand", brand).eq("is_active", true)
       .then(({ data, error }) => {
         if (!alive) return;

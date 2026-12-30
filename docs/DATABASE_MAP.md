@@ -153,6 +153,7 @@ App side: `sellerBrands()` in `src/utils/newCars.js`, `src/hooks/useSellerBrands
 | `seller_live_state` | Active | Who is live right now and with which car (rows come and go; empty when nobody is live). Check it before a migration. |
 | `loan_poster_uses` | Active | Monthly use count of the loan poster per seller. |
 | `agent_handover_photos` | Active | A seller's "happy customer" photos, with the buyer's consent stamp. |
+| `seller_ads` | Idle | AD-COST: one row per paid ad a seller tracks (name, where it runs, what they typed as spend). Own rows only (RLS). Visits and taps are counted by `get_my_ad_stats()` from `analytics_events.metadata.ad`. Migration `20270114a`: written 2026-12-28, not applied yet. |
 | `storefront_deliveries` | Idle | The same, for dealer storefronts. |
 | `dealer_stories` | Active | Drevo Stories: a won deal turned into a page. |
 | `dealer_story_photos` | Active | Photos on a story. |
@@ -175,6 +176,7 @@ POST-STATS (2026-12-23, post views and likes) adds no table or function: `zernio
 | `like_first_ping` | Idle | Remembers that a seller was told about the first save on a car. |
 | `like_digest_state` | Idle | When the daily "buyers saved your cars" push last ran. |
 | `price_alerts` | Idle | A buyer's saved search; emailed when a match appears (job `notify-price-alerts`, every 3 hours). Console reads it with `admin_price_alerts()` and switches the job with `admin_set_price_alert_emails()` (migration `20270111a`, queued). Saving an alert fails until migration `20270111b` (queued) replaces the insert rule; the 20-alert limit then counts through `my_active_price_alert_count()`. |
+| `saved_sold_prefs`, `saved_sold_notices` | Queued | Saved-car sold emails: the stop-link token and opt-out per buyer, and one row per buyer per car already told. No policies: `saved_sold_due()` (service role) and `saved_sold_unsubscribe(token)` only (migration `20270115a`, queued). |
 | `find_me_posts` | Active | "Find me a car" posts from buyers. A request is ACTIVE while `status = 'open'` and `expires_at > now()`; nothing closes expired rows on a schedule, so always check both. Sellers cannot read this table: they get it through `find_me_my_matches()`, `find_me_my_threads()` and `chat_thread_pin()`. `alert_whatsapp` (migration 20270107a, QUEUED) is the buyer's WhatsApp when they could not turn on notifications; only the buyer and sellers who answered get it. |
 | `chat_threads` | Active | In-app chat between a buyer and a seller. Opened only by `start_chat_thread(listing, ref_slug)`; the seller link the buyer came by decides who gets the credit (20270104a). |
 | `chat_messages` | Idle | Messages in a chat. AI features must read the view `chat_messages_ai`, never this table. `audio_path` = a voice message in bucket `chat-images` (migration `20270103a`, APPLIED 2026-12-23; see `CHAT_PHOTOS.md`). |

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Gauge, DollarSign, TrendingUp, CreditCard, Car, ClipboardCheck, UserCheck,
-  FileText, MessageCircle, Check, Search, Bell, Globe, Activity,
+  Gauge, DollarSign, TrendingUp, Car, ClipboardCheck, Users,
+  MessageCircle, Check, Search, Bell, Globe,
 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 // ─── Hero product showcase ────────────────────────────────────────────────────
 // A coded replica of the dealer dashboard (DashboardPage Overview) with four
@@ -22,6 +23,7 @@ import {
 const W = 1100, H = 660;
 const INK = "#111827", MUTED = "#6b7280", LINE = "#e5e7eb", UP = "#059669", RED = "#dc2626";
 const num = { fontVariantNumeric: "tabular-nums" };
+const PANEL = "0 1px 3px rgba(15,23,42,0.07)";
 
 const card = {
   background: "#fff", border: `1px solid ${LINE}`, borderRadius: 14,
@@ -31,18 +33,19 @@ const micro = { fontSize: 10, fontWeight: 600, letterSpacing: ".06em", textTrans
 
 // ── Main frame: dealer dashboard Overview ──────────────────────────────────────
 const NAV = [
-  ["Reports", [[Gauge, "Overview", true], [DollarSign, "Revenue"], [TrendingUp, "Performance"]]],
-  ["Sales", [[MessageCircle, "Leads / CRM"], [CreditCard, "HP Board"]]],
-  ["Inventory", [[Car, "Inventory"], [Activity, "Market Demand"]]],
-  ["Operations", [[ClipboardCheck, "Handover"], [UserCheck, "Customers"], [FileText, "Documents"]]],
+  ["Reports", [[Gauge, "Overview", true], [DollarSign, "Revenue"], [TrendingUp, "Traffic"]]],
+  ["Sales", [[MessageCircle, "Leads / CRM"]]],
+  ["Inventory", [[Car, "Inventory"]]],
+  ["After the sale", [[ClipboardCheck, "Sold"]]],
   ["Growth", [[Globe, "Storefront"]]],
+  ["Admin", [[Users, "Team"]]],
 ];
 
 const KPIS = [
-  ["Open Leads", "38", "Active pipeline"],
-  ["Active Listings", "64", "6 stale 30d+"],
-  ["MTD Units Sold", "17", "+21.4%", true],
-  ["MTD Gross", "RM 142,860", "+12.8%", true],
+  ["Open leads", "38", "active pipeline"],
+  ["Active listings", "64", "6 on lot 60d+"],
+  ["Sold this month", "17", "+21.4%", true],
+  ["Gross this month", "RM 142,860", "+12.8%", true],
 ];
 
 const LEADS = [
@@ -66,8 +69,7 @@ function Dashboard() {
         {/* sidebar */}
         <div style={{ width: 172, flexShrink: 0, borderRight: `1px solid ${LINE}`, padding: "16px 12px", background: "#fcfcfd" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 18, paddingLeft: 4 }}>
-            <span style={{ width: 22, height: 22, borderRadius: 6, background: RED, color: "#fff", fontSize: 12, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", transform: "rotate(6deg)" }}>S</span>
-            <span style={{ fontSize: 13, fontWeight: 800, color: INK, letterSpacing: ".02em" }}>DrevoOS</span>
+            <img src="/drevo-logo-dark.png" alt="Drevo" width="688" height="120" style={{ height: 15, width: "auto", display: "block" }} />
           </div>
           {NAV.map(([group, items]) => (
             <div key={group} style={{ marginBottom: 12 }}>
@@ -81,17 +83,17 @@ function Dashboard() {
           ))}
         </div>
         {/* content */}
-        <div style={{ flex: 1, minWidth: 0, padding: "18px 20px", background: "#f9fafb", display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ flex: 1, minWidth: 0, padding: "18px 20px", background: "#f4f5f7", display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
             <div>
               <div style={{ fontSize: 17, fontWeight: 800, color: INK }}>Overview</div>
-              <div style={{ fontSize: 11, color: MUTED }}>Good morning. 3 things need you today.</div>
+              <div style={{ fontSize: 11, color: MUTED }}>6 aged units · 2 cold leads · 4 appointments today</div>
             </div>
             <Bell size={15} color={MUTED} />
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 10 }}>
             {KPIS.map(([label, value, sub, up]) => (
-              <div key={label} style={{ background: "#fff", border: `1px solid ${LINE}`, borderRadius: 10, padding: "10px 12px" }}>
+              <div key={label} style={{ background: "#fff", boxShadow: PANEL, borderRadius: 14, padding: "10px 12px" }}>
                 <div style={micro}>{label}</div>
                 <div style={{ ...num, fontSize: 19, fontWeight: 700, color: INK, margin: "4px 0 2px" }}>{value}</div>
                 <div style={{ ...num, fontSize: 10.5, fontWeight: up ? 600 : 400, color: up ? UP : MUTED }}>{sub}</div>
@@ -99,10 +101,10 @@ function Dashboard() {
             ))}
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1.7fr 1fr", gap: 10 }}>
-            <div style={{ background: "#fff", border: `1px solid ${LINE}`, borderRadius: 10, padding: "10px 12px" }}>
+            <div style={{ background: "#fff", boxShadow: PANEL, borderRadius: 14, padding: "10px 12px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                <span style={{ fontSize: 12, fontWeight: 700, color: INK }}>Revenue — Last 30 Days</span>
-                <span style={{ ...num, fontSize: 10.5, color: MUTED }}>MTD RM 1.24M · prev RM 1.06M</span>
+                <span style={{ fontSize: 12, fontWeight: 700, color: INK }}>Revenue, last 30 days</span>
+                <span style={{ ...num, fontSize: 10.5, color: MUTED }}>This month RM 1.24M</span>
               </div>
               <svg viewBox="0 0 400 110" style={{ width: "100%", height: 112, display: "block", marginTop: 6 }} fill="none" aria-hidden="true">
                 <defs>
@@ -117,16 +119,16 @@ function Dashboard() {
                 <circle cx="396" cy="16" r="3.5" fill={RED} stroke="#fff" strokeWidth="1.5" />
               </svg>
             </div>
-            <div style={{ background: "#fff", border: `1px solid ${LINE}`, borderRadius: 10, padding: "10px 12px" }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: INK, marginBottom: 8 }}>Stock Snapshot</div>
-              {[["Avg Days on Lot", "27d"], ["Stale (30d+)", "6"], ["Appts Today", "4"], ["Capital Tied", "RM 2.41M"]].map(([l, v]) => (
+            <div style={{ background: "#fff", boxShadow: PANEL, borderRadius: 14, padding: "10px 12px" }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: INK, marginBottom: 8 }}>Stock</div>
+              {[["Average days on lot", "27d"], ["On lot 60 days+", "6"], ["Appointments today", "4"], ["Capital tied up", "RM 2.41M"]].map(([l, v]) => (
                 <div key={l} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderTop: "1px solid #f3f4f6", fontSize: 11.5 }}>
                   <span style={{ color: MUTED }}>{l}</span><span style={{ ...num, fontWeight: 700, color: INK }}>{v}</span>
                 </div>
               ))}
             </div>
           </div>
-          <div style={{ background: "#fff", border: `1px solid ${LINE}`, borderRadius: 10, overflow: "hidden" }}>
+          <div style={{ background: "#fff", boxShadow: PANEL, borderRadius: 14, overflow: "hidden" }}>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1.6fr 1fr 0.9fr", padding: "7px 12px", background: "#f9fafb", borderBottom: `1px solid ${LINE}`, ...micro, fontSize: 9 }}>
               <span>Buyer</span><span>Car</span><span>Source</span><span>Stage</span>
             </div>
@@ -155,7 +157,7 @@ function LeadToast() {
       <div style={{ minWidth: 0 }}>
         <div style={{ fontSize: 12.5, fontWeight: 700, color: INK }}>New WhatsApp lead</div>
         <div style={{ fontSize: 11.5, color: "#374151", marginTop: 2 }}>Hafiz R. · Honda City 1.5 V 2019</div>
-        <div style={{ fontSize: 10.5, color: MUTED, marginTop: 3 }}>Auto-assigned to Aiman · just now</div>
+        <div style={{ fontSize: 10.5, color: MUTED, marginTop: 3 }}>Assigned to Aiman · just now</div>
       </div>
     </div>
   );
@@ -265,6 +267,7 @@ const FLOATS = [
 ];
 
 export default function HeroShowcase() {
+  const { t } = useTranslation();
   const ref = useRef(null);
   const [width, setWidth] = useState(W);
 
@@ -282,6 +285,7 @@ export default function HeroShowcase() {
   const fs = Math.min(1.75, Math.max(1, 0.55 / s));
 
   return (
+    <>
     <div ref={ref} className="hs-root" style={{ width: "100%", maxWidth: W, margin: "0 auto", height: (phone ? Math.max(H, PHONE_HANDOVER_Y + HANDOVER_H * fs) : H) * s, position: "relative" }}>
       <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, transform: `scale(${s})`, transformOrigin: "0 0", textAlign: "left" }}>
         <div className="hs-in" style={{ position: "absolute", left: 110, top: 24, width: 880, height: 600, animationDelay: "350ms" }}>
@@ -298,5 +302,7 @@ export default function HeroShowcase() {
         ))}
       </div>
     </div>
+    <p style={{ fontSize: 11, color: "#9ca3af", textAlign: "center", marginTop: 10 }}>{t("shiftos.sample")}</p>
+    </>
   );
 }

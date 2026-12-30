@@ -29,7 +29,7 @@ export function searchKey(surface, filters, sort) {
 // the dealer does not have. Label = the typed words, else the filters used.
 const FILTER_WORDS = {
   bodyType: 'body type', minPrice: 'min price', maxPrice: 'max price', yearFrom: 'year from', yearTo: 'year to',
-  mileageMax: 'max mileage', hotDeals: 'hot deals', fuelType: 'fuel', sellerType: 'seller type', q: 'search',
+  mileageMax: 'max mileage', hotDeals: 'hot deals', fuelType: 'fuel', sellerType: 'seller type', drive: 'drive wheel', q: 'search',
 };
 export const filterWord = (k) => FILTER_WORDS[k] || k;
 // A stored label may be raw filter names joined by ' + ' (no typed words): show them as words.

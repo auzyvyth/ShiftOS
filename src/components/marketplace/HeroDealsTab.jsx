@@ -11,8 +11,8 @@ import { publicClient } from '../../supabaseClient';
 
 let hasOffers = null;
 
-export default function HeroDealsTab() {
-  const { t } = useTranslation();
+// null while asking, then true or false.
+export function useHasDeals() {
   const [has, setHas] = useState(hasOffers);
   useEffect(() => {
     if (hasOffers !== null) return undefined;
@@ -26,6 +26,12 @@ export default function HeroDealsTab() {
     const id = setTimeout(run, 1500);
     return () => { alive = false; clearTimeout(id); };
   }, []);
+  return has;
+}
+
+export default function HeroDealsTab() {
+  const { t } = useTranslation();
+  const has = useHasDeals();
   if (!has) return null;
   return (
     <Link to="/deals" className="hh-tab hh-tab--deals">

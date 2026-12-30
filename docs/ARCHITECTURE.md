@@ -181,6 +181,7 @@ new to the database except a booking's Confirm (`appointments.status`); Keep it 
 | Job | When (UTC) | What it does |
 |---|---|---|
 | 3 notify-price-alerts | every 3 hours | emails buyers when a new car matches a search they saved |
+| notify-saved-sold (queued, off) | hourly :45 | emails a buyer once when a car they saved has sold (migration `20270115a`) |
 | 4 warm-leads-push | 09:00 daily | pushes dealers about leads idle 3+ days |
 | 5 expiry-reminders-daily | 00:00 daily | road tax / insurance / overdue handover alerts |
 | 6 cleanup-cron-logs | 03:00 daily | deletes cron run logs older than 24h |

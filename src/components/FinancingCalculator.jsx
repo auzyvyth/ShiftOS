@@ -19,7 +19,7 @@ import Select from './popups/Select';
 // about half the tariff figure, plus a saloon / SUV switch that belongs to ROAD
 // TAX, not insurance (owner, 2026-10-18).
 
-const BODY_TYPES = ['Sedan', 'Hatchback', 'Coupe', 'SUV', 'MPV', 'Pickup'];
+const BODY_TYPES = ['Sedan', 'Hatchback', 'Coupe', 'SUV', 'MPV', 'Pickup', 'Wagon'];
 const CC_QUICK   = [1000, 1300, 1500, 1600, 1800, 2000, 2500, 3000];
 
 // ─── Shared styled primitives ─────────────────────────────────────────────────
@@ -260,7 +260,7 @@ const generateQuotationImage = async ({ dealer, salesman, sellerPageUrl, carDeta
   ty += 30;
   const contactLine = ellipsize([sellerRole, sellerContact].filter(Boolean).join('   ·   '), textRight - tx, 18);
   if (contactLine) { text(contactLine, tx, ty, { size: 18, color: SUB }); ty += 28; }
-  bioLines.forEach((ln, i) => text(ln, tx, ty + i * 24, { size: 18, italic: true, color: BIO }));
+  bioLines.forEach((ln, i) => text(ln, tx, ty + i * 24, { size: 18, color: BIO }));
 
   if (linkText) {
     text('VIEW ALL LISTINGS', pillX + pillW, avCy - 16, { size: 12, weight: 700, color: FAINT, align: 'right' });
@@ -328,7 +328,7 @@ const generateQuotationImage = async ({ dealer, salesman, sellerPageUrl, carDeta
   ctx.beginPath(); ctx.moveTo(P, y); ctx.lineTo(W - P, y); ctx.stroke();
   y += 26;
   wrap('Valid for 7 days, subject to change without notice. All figures are estimates; final pricing subject to confirmation.', CW, 14, false)
-    .forEach((ln, i) => text(ln, P, y + i * 20, { size: 14, italic: true, color: FAINT }));
+    .forEach((ln, i) => text(ln, P, y + i * 20, { size: 14, color: FAINT }));
   y += 46;
   text('Generated via Drevo.my', P, y, { size: 15, weight: 700, color: RED });
   if (sellerContact) text(`${sellerName} · ${sellerContact}`, W - P, y, { size: 15, color: SUB, align: 'right' });
@@ -418,7 +418,7 @@ const FinancingCalculator = ({
   // The rate typed in IS the EIR now; kept under this name for the poster.
   const eir = intRate;
 
-  const roadTax  = estimateRoadTax(rtCc);
+  const roadTax  = estimateRoadTax(rtCc, rtBody);
   const insCalc  = motorPremium({ sumInsured: insSum || carPrice, cc: rtCc, ncd: insNcd });
 
   const onRoadPrice = carPrice + (roadTax != null ? Math.round(roadTax) : 0) + (insCalc?.total || 0);

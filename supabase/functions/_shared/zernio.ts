@@ -100,7 +100,7 @@ export async function profileAccounts(profileId: string): Promise<any[]> {
 // opts.d / two / k / n: the seller's post design (POST-DESIGN, api/_cards/designs.js + poster.js).
 // opts.ver: extra words for the cache key (the price), so a new price never reuses an old picture.
 export function postPhotoUrl(slug: string, index: number, original: string, cover: boolean,
-  opts: { story?: boolean; lang?: string; d?: string; two?: boolean; j?: number; k?: number; n?: number; ver?: string } = {}) {
+  opts: { story?: boolean; lang?: string; d?: string; two?: boolean; j?: number; k?: number; n?: number; ver?: string; s?: string } = {}) {
   let h = 0;
   for (const c of original + (opts.ver || "")) h = (h * 31 + c.charCodeAt(0)) | 0;
   const q = new URLSearchParams({ car: slug, i: String(index), v: (h >>> 0).toString(36) });
@@ -112,6 +112,8 @@ export function postPhotoUrl(slug: string, index: number, original: string, cove
   if (opts.j !== undefined) q.set("j", String(opts.j));
   if (opts.k) q.set("k", String(opts.k));
   if (opts.n) q.set("n", String(opts.n));
+  // A broker posting a dealer's car: the white designs are signed with the broker's page.
+  if (opts.s && opts.d && opts.d !== "asal") q.set("s", opts.s);
   return `${SITE_URL}/api/post-photo?${q.toString()}`;
 }
 

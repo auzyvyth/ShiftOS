@@ -4661,7 +4661,7 @@ export default function SalesmanLite() {
             <div style={{ marginBottom: 16 }}>
               <p style={{ margin: "0 0 4px", fontSize: 17, fontWeight: 700 }}>{apt.buyer_name || t("salesmanLite.ui.unknownBuyer")}</p>
               {apt.buyer_phone && <p style={{ margin: "0 0 4px", fontSize: 13, color: PD.textSec, display: "inline-flex", alignItems: "center", gap: 6, fontVariantNumeric: "tabular-nums" }}><Phone size={13} /> {apt.buyer_phone}</p>}
-              {apt.notes && <p style={{ margin: "4px 0 0", fontSize: 13, color: PD.textSec, fontStyle: "italic" }}>&quot;{apt.notes}&quot;</p>}
+              {apt.notes && <p style={{ margin: "4px 0 0", fontSize: 13, color: PD.textSec }}>&quot;{apt.notes}&quot;</p>}
             </div>
 
             {/* Date */}

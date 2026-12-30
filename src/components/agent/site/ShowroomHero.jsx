@@ -66,13 +66,13 @@ const CSS = `
 .sr-av { position: relative; flex: none; width: 92px; height: 92px; box-sizing: border-box; padding: 3px; border-radius: 50%;
   background: linear-gradient(150deg, #fff 0%, var(--ap-a, #dc2626) 38%, #2a2a2e 64%, var(--ap-a, #dc2626) 100%);
   box-shadow: 0 0 22px rgba(var(--ap-rgb, 220,38,38), .35), 0 14px 30px rgba(0,0,0,.5); }
-.sr-av > img, .sr-av > i { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font: italic 900 38px/1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-style: italic; background: #15171c; color: #fff; box-shadow: 0 0 0 3px #000; }
+.sr-av > img, .sr-av > i { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: grid; place-items: center; font: 900 38px/1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); background: #15171c; color: #fff; box-shadow: 0 0 0 3px #000; }
 /* Gloss on the big words: white at the top falling to silver. background-clip:text only paints inside the box, so
    the box gets room for the italic's last letter (right) and for g / y tails (bottom); the bottom room is taken back
    with a negative margin, so nothing below moves. */
 .sr .sr-name, .sr .sr-title b, .sr-price b, .sr-tile b { background: linear-gradient(180deg, #fff 30%, #a8a8b0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .16em; }
 .sr .sr-title b, .sr-price b { padding-bottom: .14em; margin-bottom: -.14em; width: fit-content; max-width: 100%; box-sizing: border-box; }
-.sr .sr-name { margin: 0; font: italic 900 clamp(34px, 9.5vw, 46px)/1.04 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.02em; overflow-wrap: normal; }
+.sr .sr-name { margin: 0; font: 900 clamp(34px, 9.5vw, 46px)/1.04 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.02em; overflow-wrap: normal; }
 .sr .sr-name svg { display: inline-block; width: .5em; height: .5em; margin-left: .14em; vertical-align: .12em; }
 .sr-role { margin: 6px 0 0; font-size: 14px; font-weight: 500; letter-spacing: .02em; color: rgba(255,255,255,.65); }
 .sr-soc { display: flex; gap: 6px; margin-top: 10px; }
@@ -84,7 +84,7 @@ const CSS = `
 .sr-tiles:has(.sr-tile + .sr-tile) { width: auto; }
 .sr-tile { min-width: 0; padding: 12px 14px; }
 .sr-tile + .sr-tile { border-left: 1px solid rgba(255,255,255,.08); }
-.sr-tile b { display: block; font: italic 900 20px/1.15 var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-tile b { display: block; font: 900 20px/1.15 var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-tile b i { font-size: 13px; font-weight: 600; }
 .sr-tile small { display: block; margin-top: 3px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* All four numbers in a narrow column ("REPLY TI..." on a small phone): two rows of two, nothing cut. The column is
@@ -123,13 +123,13 @@ const CSS = `
 .sr-stage { position: relative; order: 2; margin-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr); --car-w: min(86vw, 580px); --nm: clamp(48px, 15vw, 72px); --sp: 16px; --ch: 26px; }
 .sr-glow { position: absolute; z-index: 0; left: -12%; right: -12%; bottom: 30px; height: 210px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(var(--ap-rgb, 220,38,38), .32), rgba(var(--ap-rgb, 220,38,38), 0)); }
 .sr-title { grid-row: 1; position: relative; z-index: 1; max-width: calc(100% - 72px); pointer-events: none; }
-.sr-title span { display: block; font-size: 12px; letter-spacing: .38em; font-weight: 700; font-style: italic; text-transform: uppercase; color: rgba(255,255,255,.78); }
+.sr-title span { display: block; font-size: 12px; letter-spacing: .38em; font-weight: 700; text-transform: uppercase; color: rgba(255,255,255,.78); }
 /* BRAND-LOGO: the logo sits left of the brand word, white (any colour logo turns white), the same see-through as the
    words. Its negative margins keep the brand line exactly as tall as the words alone, so the name, car and price
    below do not move (STATIC SLOTS) whether a brand has a logo or not. */
 .sr-title span.has-logo { display: flex; align-items: center; gap: .7em; }
 .sr-logo { flex: none; height: 2em; width: auto; max-width: 5em; margin: -.5em 0; object-fit: contain; filter: brightness(0) invert(1); opacity: .78; }
-.sr .sr-title b { display: block; margin-top: 4px; font: italic 900 clamp(48px, 15vw, 72px)/.95 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.03em; overflow-wrap: anywhere; filter: drop-shadow(0 6px 24px rgba(0,0,0,.45)); }
+.sr .sr-title b { display: block; margin-top: 4px; font: 900 clamp(48px, 15vw, 72px)/.95 var(--xd-font-body, 'Outfit', system-ui, sans-serif); letter-spacing: -.03em; overflow-wrap: anywhere; filter: drop-shadow(0 6px 24px rgba(0,0,0,.45)); }
 /* A long model name (City Hatchback) is set smaller so it never breaks mid-word. */
 .sr .sr-title b.long { font-size: clamp(36px, 10vw, 48px); }
 .sr-title em { position: relative; z-index: 3; display: inline-flex; align-items: center; height: 26px; margin-top: 10px; padding: 0 11px; border-radius: 13px; font-style: normal; font-size: 12px; font-weight: 500; letter-spacing: .02em; color: #e4e4e7; background: rgba(24,24,27,.85); white-space: nowrap; }
@@ -168,8 +168,8 @@ const CSS = `
 .sr-seg button[aria-current="true"]::after { background: #fff; box-shadow: 0 0 8px rgba(255,255,255,.6); }
 .sr-price { grid-row: 4; position: relative; z-index: 3; justify-self: start; max-width: calc(100% - 112px); margin: 8px 0 12px; }
 .sr-car + .sr-price { margin-top: 32px; }
-.sr-price small { display: block; font-size: 13px; font-style: italic; color: rgba(255,255,255,.62); }
-.sr-price b { display: block; font: italic 900 clamp(28px, 8vw, 36px)/1.1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sr-price small { display: block; font-size: 13px; color: rgba(255,255,255,.62); }
+.sr-price b { display: block; font: 900 clamp(28px, 8vw, 36px)/1.1 var(--xd-font-body, 'Outfit', system-ui, sans-serif); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sr-facts { display: none; }
 .sr-tabs { display: flex; margin: 18px 0 0; padding: 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid rgba(255,255,255,.1); }
 .sr-tabs::-webkit-scrollbar { display: none; }
@@ -264,7 +264,7 @@ const CSS = `
 @media (min-width: 1366px) { .sr-facts { display: flex; } }
 `;
 
-export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon, firstName, sellerKind, isVerified, soldCount, forSale, models, total, reviews, replyLabel, place, socials, socialIcons, types, pickedType, onPickType, shareCopied, onShare }) {
+export default function ShowroomHero({ profile, cars, topButtons, waHref, onWaTap, waIcon, firstName, sellerKind, isVerified, soldCount, forSale, models, total, reviews, replyLabel, place, socials, socialIcons, types, pickedType, onPickType, shareCopied, onShare }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'en' ? 'en' : 'ms';
   const list = cars || [];
@@ -356,7 +356,7 @@ export default function ShowroomHero({ profile, cars, topButtons, waHref, waIcon
           </div>
           {place && <div className="sr-meta"><span><MapPin />{place}</span></div>}
           <div className="sr-cta">
-            {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn">{waIcon}<span>WhatsApp {firstName}</span></a>}
+            {waHref && <a href={waHref} target="_blank" rel="noopener noreferrer" className="ap-btn" onClick={onWaTap}>{waIcon}<span>WhatsApp {firstName}</span></a>}
             <button type="button" className="sr-save sh" onClick={onShare} aria-label={t('apx.sharePage')}>{shareCopied ? <Check size={18} /> : <Share2 size={18} />}<span className="sr-sl">{shareCopied ? t('apx.copied') : t('apx.share')}</span></button>
           </div>
         </div>

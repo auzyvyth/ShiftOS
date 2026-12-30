@@ -17,6 +17,7 @@ import LeadChatPhotos from './LeadChatPhotos';
 import { useLeadActivities } from '../../hooks/useLeadActivities';
 import { defaultEir, loanTotals, RATE_BASIS } from '../../utils/financing';
 import { NCD_TIERS, motorPremium, insuranceRegion } from '../../utils/motorInsurance';
+import { estimateRoadTax } from '../../utils/roadTax';
 import {
   formatWhatsAppURL, calcInstalment, getLeadAgeDays, ageTextColor,
   STAGE_ORDER, STAGE_CONFIG, LOST_REASONS, DEFAULT_WA_TEMPLATES, renderWaTemplate,
@@ -112,21 +113,6 @@ function timeAgo(ts) {
   if (d < 3600)  return `${Math.floor(d / 60)}m ago`;
   if (d < 86400) return `${Math.floor(d / 3600)}h ago`;
   return `${Math.floor(d / 86400)}d ago`;
-}
-
-// ─── Road tax estimate (JPJ, private, Peninsular saloon) ─────────────────────
-function calcRoadTaxEst(cc) {
-  const c = parseFloat(cc);
-  if (!c || c <= 0) return null;
-  if (c <= 1000) return 20;
-  if (c <= 1200) return 55;
-  if (c <= 1400) return 70;
-  if (c <= 1600) return 90;
-  if (c <= 1800) return Math.round(200 + (c - 1600) * 0.40);
-  if (c <= 2000) return Math.round(280 + (c - 1800) * 1.00);
-  if (c <= 2500) return Math.round(480 + (c - 2000) * 2.00);
-  if (c <= 3000) return Math.round(1480 + (c - 2500) * 3.00);
-  return Math.round(2980 + (c - 3000) * 4.00);
 }
 
 // Insurance comes from src/utils/motorInsurance.js, the one formula the app
@@ -269,7 +255,7 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
         supabase.from('deal_products').select('id, sold_price, notes, product_id, dealer_products(name, category)').eq('lead_id', lead.id),
         supabase.from('deal_financing').select('*').eq('lead_id', lead.id).order('submitted_at', { ascending: false }),
         lead?.car_listing?.id
-          ? supabase.from('car_listings').select('engine_cc').eq('id', lead.car_listing.id).maybeSingle()
+          ? supabase.from('car_listings').select('engine_cc, body_type').eq('id', lead.car_listing.id).maybeSingle()
           : Promise.resolve({ data: null }),
         supabase.from('profiles').select('handles_roadtax_insurance').eq('id', lead.dealer_id).maybeSingle(),
       ]);
@@ -283,7 +269,7 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
       setDealAddons(dealRes.data || []);
       setHpRows(hpRes.data || []);
       if (carRes.data?.engine_cc) {
-        setCalcState(s => ({ ...s, engineCc: String(carRes.data.engine_cc) }));
+        setCalcState(s => ({ ...s, engineCc: String(carRes.data.engine_cc), bodyType: carRes.data.body_type || '' }));
       }
       setAddonsLoading(false);
     };
@@ -520,7 +506,7 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
 
       const { data: fullCar } = await supabase
         .from('car_listings')
-        .select('brand, model, year, selling_price, images, city, state, mileage, transmission, fuel_type, included_services, engine_cc')
+        .select('brand, model, year, selling_price, images, city, state, mileage, transmission, fuel_type, included_services, engine_cc, body_type')
         .eq('id', car.id)
         .maybeSingle();
 
@@ -532,7 +518,7 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
       const loan       = loanTotals(loanAmt, calcState.intRate, calcState.loanTerm * 12);
       const monthly    = loan.monthly;
       const eir        = calcState.intRate;
-      const roadTax    = calcRoadTaxEst(ccToUse);
+      const roadTax    = estimateRoadTax(ccToUse, fullCar?.body_type);
       const insCalc    = motorPremium({ sumInsured: carPrice, cc: ccToUse, ncd: calcState.insNcd, region: insuranceRegion(fullCar?.state) });
       const addonsTotal = dealAddons.reduce((s, a) => s + Number(a.sold_price), 0);
       const feesTotal  = (roadTax || 0) + (insCalc?.total || 0) + 150;
@@ -670,7 +656,7 @@ export default function LeadDrawer({ lead: initialLead, onClose, onUpdate, onDel
   const carPriceNum    = car?.selling_price ? Number(car.selling_price) : 0;
   const dealLoanAmt    = Math.max(0, carPriceNum - carPriceNum * calcState.dpPct / 100);
   const dealMonthly    = loanTotals(dealLoanAmt, calcState.intRate, calcState.loanTerm * 12).monthly;
-  const dealRoadTax    = calcRoadTaxEst(calcState.engineCc);
+  const dealRoadTax    = estimateRoadTax(calcState.engineCc, calcState.bodyType);
   const dealInsCalc    = motorPremium({ sumInsured: carPriceNum, cc: calcState.engineCc, ncd: calcState.insNcd, region: insuranceRegion(car?.state) });
   const dealAddonsAmt  = dealAddons.reduce((s, a) => s + Number(a.sold_price), 0);
   const dealOnRoad     = carPriceNum + dealAddonsAmt + (dealRoadTax || 0) + (dealInsCalc?.total || 0) + 150;
