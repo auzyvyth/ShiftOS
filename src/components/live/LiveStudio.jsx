@@ -299,7 +299,8 @@ export default function LiveStudio(p) {
   const spotStyle = desk ? { left: carArea.x + carArea.w / 2 - 320 } : undefined;
   // No box behind it: photo (squircle), name and number straight on the stage (owner, 2026-12-31).
   const contactCard = hasContact ? (
-    <div className="ls-contact" style={desk ? { left: 37, top: 188 + tDrop, maxWidth: carArea.x - 45 } : { left: 20, top: 160, maxWidth: showReb ? pw - 182 : pw - 40 }}>
+    <div className={`ls-contact${isB ? ' bud' : ''}`} style={isB ? (desk ? { left: 30, top: 7 } : { right: 14, top: 7 })
+      : desk ? { left: 37, top: 188 + tDrop, maxWidth: carArea.x - 45 } : { left: 20, top: 160, maxWidth: showReb ? pw - 182 : pw - 40 }}>
       <span className="ph">{p.contact.photo ? <img src={cdnImg(p.contact.photo, 160, 80)} alt="" /> : <i>{(p.contact.name || 'D').charAt(0).toUpperCase()}</i>}</span>
       <span className="tx"><small>{p.t.contactMe}</small>{p.contact.name && <b>{p.contact.name}</b>}{p.contact.phone && <span>{p.contact.phone}</span>}</span>
     </div>
@@ -698,7 +699,7 @@ export default function LiveStudio(p) {
               <button type="button" className="ls-look" onClick={p.onLook} aria-label={`${p.t.lookLabel}: ${p.t.lookClassic}`}>{I.layout}{p.t.lookClassic}</button>
             )}
             {isB ? (
-              <div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div>
+              <>{contactCard}<div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div></>
             ) : (<>
               {carScreen(big)}
               {moneyLine}
@@ -725,7 +726,7 @@ export default function LiveStudio(p) {
         <div className="ls-pstage" style={{ width: pw, '--pw': `${pw}px`, transform: `translate(-50%, -50%) scale(${scale})` }}>
           {!isB && (<><div className="ls-spot" /><div className="ls-floor" style={floorStyle} />{hero}</>)}
           {isB ? (
-            <div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div>
+            <>{contactCard}<div className="ls-bscr"><div className="ls-eyb">{s.whatFits}</div>{budgetScreen()}</div></>
           ) : (<>
             {carScreen(big)}
             {moneyLine}
@@ -869,6 +870,10 @@ const CSS = `.ls { position: absolute; inset: 0; background: #05070c; color: #ff
 .ls-contact b { font-size: 14px; font-weight: 700; }
 .ls-contact .tx > span { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .ls-light .ls-contact small { color: #4b5160; }
+/* on the Budget screen it sits small in the strip above the list */
+.ls-contact.bud .ph { width: 40px; height: 40px; }
+.ls-contact.bud small { display: none; }
+.ls-contact.bud .tx > span { font-size: 15px; }
 /* scene overlay */
 .ls-ov { position: absolute; z-index: 5; border-radius: 18px; background: rgba(8,10,16,.97); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(10px); padding: 22px 28px; overflow: hidden; animation: ls-ov .3s ease-out both; }
 @keyframes ls-ov { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
