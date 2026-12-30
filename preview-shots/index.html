@@ -69,6 +69,7 @@ async function build(file) {
 const q = new URLSearchParams(location.search);
 const S = window.SAMPLE;
 if (q.get('used')) S.cars = S.used;
+if (q.get('name')) S.cars[0] = { ...S.cars[0], model: q.get('name') };
 const GIFTS = ['tint', 'dashcam', 'fuel', 'coating', 'mats', 'service', 'cover', 'insurance'];
 const n = Number(q.get('gifts') ?? 5);
 const rebate = q.get('rebate') ?? '3000';

@@ -71,6 +71,13 @@ const deskCarArea = (optH, titleW = 0, gifts = false) => {
   const h = Math.max(190, 292 - Math.max(0, (optH || 0) - 60));
   return { x, y: 30, w: 736 - x, h: gifts ? Math.max(170, Math.min(h, deskGiftTop(optH) - 32)) : h };
 };
+// A model name in two balanced lines (null when empty).
+const twoLines = (txt) => {
+  const s = String(txt || '').trim();
+  if (!s) return null;
+  const w = s.split(/\s+/);
+  return w.length === 1 ? [w[0], ''] : [w.slice(0, Math.ceil(w.length / 2)).join(' '), w.slice(Math.ceil(w.length / 2)).join(' ')];
+};
 // Desktop model name (owner, 2026-12-08: "E.MAS 7 PHEV overlaps the car by half"): it has to fit left of
 // the car, so a long name breaks onto two lines (twoLines) when that keeps it bigger than one line would.
 // Returns the lines, the font size and the drawn width (estimate, same 0.62em x 1.3 stretch as titleSize).
@@ -130,6 +137,7 @@ export default function LiveStudio(p) {
   const [sheet, setSheet] = useState(false); // phone: the controls panel
   const [fold, setFold] = useState(null); // controls: which figure box is open (ins | rate | reb | gift)
   const [why, setWhy] = useState(false); // stage: the (i) that shows interest + insurance
+  useEffect(() => { setWhy(false); }, [p.n]); // the (i) closes when the car changes
   // A box's editor opens under the boxes, below the fold on a phone: bring it up above the pinned buttons.
   const figRef = useRef(null);
   useEffect(() => {
@@ -140,14 +148,10 @@ export default function LiveStudio(p) {
     if (over > 0) box.scrollTop += Math.min(over, r.top - b.top) / z;
   }, [fold]);
   const wrapRef = useRef(null);
-  const titleRef = useRef(null);
-  const badgeRef = useRef(null);
   const [scale, setScale] = useState(1);
   const [optH, setOptH] = useState(0); // phone: height of the variants + colours block under the car
   const optRef = useRef(null);
   const [pw, setPw] = useState(390); // phone stage width in stage units: wider than 390 when the screen is
-  const [titleW, setTitleW] = useState(0);
-  const [badgeW, setBadgeW] = useState(0);
   const desk = p.desk;
   const isB = p.mode === 'budget';
   const isDocs = p.mode === 'docs';
@@ -213,29 +217,20 @@ export default function LiveStudio(p) {
   const tenures = p.tenuresDesc; // longest first, like the stage tiles
   const depLabel = p.picked.down > 0 ? `${pct(p.picked.down, p.net)}%` : s.none;
 
-  // The rebate is THE sale (owner, 2026-11-29): a bright sticker beside the model name.
-  // Measured so it sits right after the (stretched) title, or under it when the name is long.
+  // The rebate is THE sale (owner, 2026-11-29): a bright sticker under the model name.
   const dTitle = desk ? deskTitle(model) : null;
   const tSize = desk ? dTitle.size : titleSize(model, 56, 330);
   // Two lines push the variant line, its red underline and the rebate sticker down by the extra height.
   const tDrop = dTitle && dTitle.lines.length > 1 ? Math.max(0, Math.round(100 + 2 * tSize + 12 - 175)) : 0;
   const showReb = p.rebate > 0 && !p.ansMsg;
-  useLayoutEffect(() => {
-    setTitleW(titleRef.current ? titleRef.current.offsetWidth : 0);
-    setBadgeW(badgeRef.current ? badgeRef.current.offsetWidth : 0);
-  }, [model, tSize, isB, showReb, p.rebate, p.lang, desk, sheet]);
-  const T = desk ? { x: 37, y: 66, max: 735, under: 180 } : { x: 20, y: 50, max: 376, under: 158 };
-  const besideX = T.x + titleW * 1.3 + tSize * 0.16 + 16;
-  const fitsBeside = besideX + badgeW <= T.max;
-  // Desktop: always in the empty space under the name, left of the car (owner, 2026-11-29).
-  const badgeStyle = desk ? { left: T.x, top: 198 + tDrop } : { left: T.x, top: 170 };
+  const badgeStyle = desk ? { left: 37, top: 198 + tDrop } : { left: 20, top: 170 };
   const rebBadge = showReb && (
-    <div key={p.rebate} ref={badgeRef} className="ls-rbadge" style={badgeStyle}>
+    <div key={p.rebate} className="ls-rbadge" style={badgeStyle}>
       <small>{s.rebateWord}</small><b><s>RM</s>{fmt(p.rebate)}</b>
     </div>
   );
   const title = (
-    <div className="ls-hrv" style={{ fontSize: tSize }}><span ref={titleRef} className={dTitle && dTitle.lines.length > 1 ? 'ls-hrv2' : undefined}>
+    <div className="ls-hrv" style={{ fontSize: tSize }}><span className={dTitle && dTitle.lines.length > 1 ? 'ls-hrv2' : undefined}>
       {dTitle && dTitle.lines.length > 1 ? dTitle.lines.map((l) => <span key={l}>{l}</span>) : model}
     </span></div>
   );
@@ -469,7 +464,8 @@ export default function LiveStudio(p) {
   );
   const ncdNow = p.fin?.ncd?.tiers.find(([v]) => Number(p.fin.ncd.value) === v)?.[1];
   const rateNow = p.fin?.rate ? `${p.fin.rate.text || p.fin.rate.placeholder}%` : '';
-  const insNow = p.fin?.ins ? `RM ${fmt(Number(String(p.fin.ins.text || p.fin.ins.placeholder || 0).replace(/[^0-9.]/g, '')))}` : '';
+  const insRm = Number(String(p.fin?.ins?.text || p.fin?.ins?.placeholder || 0).replace(/[^0-9.]/g, ''));
+  const insNow = insRm > 0 ? `RM ${fmt(insRm)}` : '-'; // no estimate yet: a dash, as on the screen's (i)
   const showFin = p.financeable && !p.ansMsg;
   const giftCount = (p.gifts?.length || 0) + (String(p.offerText || '').trim() ? 1 : 0);
   const controlTab = (
@@ -650,8 +646,8 @@ export default function LiveStudio(p) {
     <div className="ls-sub ls-brand"><span className="ls-n">#{p.n}</span>{brandLine}</div>
     {title}
     {rebBadge}
-    {variantLine && <div className="ls-sub ls-tagl" style={tDrop ? { top: 175 + tDrop } : undefined}>{variantLine}</div>}
-    <div className="ls-uline" style={tDrop ? { top: 206 + tDrop } : undefined} />
+    {variantLine && <div className="ls-sub ls-tagl" style={tDrop ? { top: 141 + tDrop } : undefined}>{variantLine}</div>}
+    <div className="ls-uline" style={tDrop ? { top: 172 + tDrop } : undefined} />
     <div className="ls-lbl">{p.ansMsg ? '' : s.commitment(p.pickYears)}</div>
     <div className="ls-big">{big2}</div>
     {(varChips || colourDots) && <div className="ls-opts" ref={optRef}>{colourDots}{varChips}</div>}
