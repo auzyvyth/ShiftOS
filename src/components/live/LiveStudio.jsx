@@ -612,7 +612,7 @@ export default function LiveStudio(p) {
       )}
       <div className="mx-foot">
         <div className="ls-qs">
-          {[['compare', I.calc], ['specs', I.list], ['promo', I.box], ['docs', I.photo]].map(([k, ic]) => (
+          {[['compare', I.calc], ['specs', I.list], ['promo', I.gift], ['docs', I.photo]].map(([k, ic]) => (
             <button key={k} type="button" className={`ls-q${sceneOn(k) ? ' on' : ''}`} onClick={() => toggleScene(k)}>
               <span className={`t t-${k}`}>{ic}</span><span>{s.sc[k][0]}</span>
             </button>
@@ -813,14 +813,22 @@ const MOCK_CSS = `
 .mx-sw button { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.3) !important; }
 .mx-sw button.on { outline: 2px solid #ff483a; outline-offset: 2px; }
 .mx-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 11px; }
-.mx-box { --k: #38bdf8; min-width: 0; min-height: 66px; padding: 8px 10px !important; display: flex !important; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; border-radius: 11px; border: 2px solid var(--k) !important; background: #12161f !important; text-align: left; }
-.mx-box span { font-size: 12px; font-weight: 700; color: var(--k); white-space: nowrap; display: flex; justify-content: space-between; width: 100%; gap: 6px; }
-.mx-box span small { font-size: 10px; font-weight: 700; color: #aab0be; }
+.mx-box { min-width: 0; min-height: 66px; padding: 8px !important; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,.12) !important; background: linear-gradient(#1a1f2b, #12161f) !important; text-align: center; }
+.mx-box span { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #c9cdd8; white-space: nowrap; display: flex; align-items: baseline; gap: 5px; }
+.mx-box span small { font-size: 9.5px; font-weight: 700; color: #8e95a5; letter-spacing: .03em; }
 .mx-box b { font-size: 21px; font-weight: 800; color: #fff; white-space: nowrap; line-height: 1; font-variant-numeric: tabular-nums; }
-.mx-box.open { box-shadow: 0 0 12px var(--k); }
-.mx .k-ins { --k: #38bdf8; } .mx .k-rate { --k: #fb923c; } .mx .k-reb { --k: #ffd24a; } .mx .k-gift { --k: #34d399; }
-.ls-light .mx .k-ins { --k: #1d7fb5; } .ls-light .mx .k-rate { --k: #c2560c; } .ls-light .mx .k-reb { --k: #9a6b00; } .ls-light .mx .k-gift { --k: #0f8a5f; }
-.ls-light .mx-box { background: #fff !important; } .ls-light .mx-box b { color: #0f1115; }
+.mx .mx-box.k-reb { border-color: #ffc400 !important; } .mx-box.k-reb b { color: #ffd24a; }
+.mx .mx-box.k-gift { border-color: #e11b14 !important; } .mx-box.k-gift b { color: #ff4a43; }
+.mx .mx-box.open { background: linear-gradient(#7c0e0d, #4a0808) !important; border-color: #ff4a43 !important; box-shadow: 0 0 16px rgba(255,50,40,.45), inset 0 0 14px rgba(255,60,50,.18); }
+.mx .mx-box.open span, .mx .mx-box.open b, .mx .mx-box.open small { color: #fff; }
+.ls-light .mx-box { background: #fff !important; border-color: rgba(15,17,21,.2) !important; } .ls-light .mx-box b { color: #0f1115; } .ls-light .mx-box span { color: #4b5160; }
+.ls-light .mx .mx-box.k-reb { border-color: #c98a06 !important; } .ls-light .mx-box.k-reb b { color: #9a6700; }
+.ls-light .mx .mx-box.k-gift { border-color: #e11b14 !important; } .ls-light .mx-box.k-gift b { color: #d3150f; }
+.ls-light .mx .mx-box.open { background: #fff !important; border-color: #e11b14 !important; }
+.mx-foot .ls-q .t { background: linear-gradient(#1a1f2b, #12161f); border: 1.5px solid rgba(255,255,255,.12); }
+.mx-foot .ls-q .t svg { stroke: #fff; }
+.mx-foot .ls-q.on .t { background: linear-gradient(#7c0e0d, #4a0808); border-color: #ff4a43; }
+.ls-light .mx-foot .ls-q .t { background: #fff; border-color: rgba(15,17,21,.2); } .ls-light .mx-foot .ls-q .t svg { stroke: #0f1115; }
 .mx-fb { padding: 2px 0 10px; }
 .mx-fb .xgp-h { display: none; }
 .mx-foot { position: sticky; bottom: 0; margin-top: auto; padding: 8px 0 8px; background: #0b0e15; }
