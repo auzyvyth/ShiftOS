@@ -254,7 +254,7 @@ export default function LiveStudio(p) {
   const besideX = T.x + titleW * 1.3 + tSize * 0.16 + 16;
   const fitsBeside = besideX + badgeW <= T.max;
   // Desktop: always in the empty space under the name, left of the car (owner, 2026-11-29).
-  const badgeStyle = desk ? { left: T.x, top: p.gifts?.length ? 297 : 204 + tDrop } : { left: T.x, top: 170 };
+  const badgeStyle = desk ? { left: T.x, top: 198 + tDrop } : { left: T.x, top: 170 };
   const rebBadge = showReb && (
     <div key={p.rebate} ref={badgeRef} className="ls-rbadge" style={badgeStyle}>
       <small>{s.rebateWord}</small><b><s>RM</s>{fmt(p.rebate)}</b>
