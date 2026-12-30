@@ -37,8 +37,8 @@ export const LIVE_QR_REPLAY_MS = 2 * 60 * 1000;
 //   pageOffers: the seller's page, where the QR lands, is showing a running offer (page_site.promos).
 //   rebates:    the rebates typed into Live on this phone ("<listing>" or "<listing>:<variant>" -> RM).
 //   offer:      the seller's typed free extras ('' on a Lite presenter).
-export function liveQrHasOffer({ pageOffers = false, rebates = {}, offer = '' } = {}) {
-  return !!pageOffers || !!String(offer || '').trim() || Object.values(rebates || {}).some((v) => Number(v) > 0);
+export function liveQrHasOffer({ pageOffers = false, rebates = {}, offer = '', gifts = [] } = {}) {
+  return !!pageOffers || !!gifts?.length || !!String(offer || '').trim() || Object.values(rebates || {}).some((v) => Number(v) > 0);
 }
 
 // The link inside the QR: the seller's own page, tagged so the visit counts as "Live QR".
