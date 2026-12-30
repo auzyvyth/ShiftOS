@@ -158,6 +158,7 @@ export default function LiveStudio(p) {
   // tap shows its result at once), never a separate screen.
   const [scene, setScene] = useState(null); // null | 'specs' | 'compare' | 'promo'
   const [sheet, setSheet] = useState(false); // phone: the controls panel
+  const [fold, setFold] = useState(null); // MOCK: the one open section in the controls
   const [rebOpen, setRebOpen] = useState(false);
   const wrapRef = useRef(null);
   const titleRef = useRef(null);
@@ -494,27 +495,34 @@ export default function LiveStudio(p) {
     </label>
   );
   const sceneOn = (k) => (k === 'docs' ? isDocs : !isB && !isDocs && scene === k);
+  // MOCK: what changes every viewer stays open; what is set once folds into one row showing its value.
+  const foldRow = (key, label, value, body) => (
+    <div className={`mx-fold${fold === key ? ' open' : ''}`}>
+      <button type="button" className="mx-fh" aria-expanded={fold === key} onClick={() => setFold((v) => (v === key ? null : key))}>
+        <span>{label}</span><em>{value}</em>{I.chev}
+      </button>
+      {fold === key && <div className="mx-fb">{body}</div>}
+    </div>
+  );
+  const ncdNow = p.fin?.ncd?.tiers.find(([v]) => Number(p.fin.ncd.value) === v)?.[1];
+  const rateNow = p.fin?.rate ? `${p.fin.rate.text || p.fin.rate.placeholder}% ${p.fin.rate.basis === 'eir' ? 'EIR' : p.fin.rate.flat}` : '';
   const controlTab = (
-    <div className="ls-sec">
-      <div className="ls-h">{s.selectVehicle}</div>
-      <div className="ls-veh">
-        <button type="button" className="ls-veh-main" onClick={() => (p.variants.length > 1 ? p.nextVariant() : p.onList?.())}>
-          <span className="im">{thumb && <img src={thumb} alt="" />}</span>
-          <span className="tx"><b>#{p.n} {[c.year, c.brand, c.model].filter(Boolean).join(' ')}</b><span>{[c.variant, cond].filter(Boolean).join(' • ')}{p.variants.length > 1 ? ` · ${s.tapVariant}` : ''}</span></span>
-        </button>
-        {p.onList && <button type="button" className="ls-veh-go" aria-label={p.t.jumpTitle} onClick={p.onList}>{I.chev}</button>}
+    <div className="ls-sec mx">
+      <div className="mx-car">
+        {p.canNext && desk && <button type="button" className="mx-nav" aria-label={`#${p.prevN}`} onClick={() => step(-1)}>{I.chevL}<small>#{p.prevN}</small></button>}
+        <div className="ls-veh">
+          <button type="button" className="ls-veh-main" onClick={() => (p.variants.length > 1 ? p.nextVariant() : p.onList?.())}>
+            <span className="im">{thumb && <img src={thumb} alt="" />}</span>
+            <span className="tx"><b>#{p.n} {[c.brand, c.model].filter(Boolean).join(' ')}</b><span>{[c.variant, cond].filter(Boolean).join(' • ')}</span></span>
+          </button>
+          {p.onList && <button type="button" className="ls-veh-go" aria-label={p.t.jumpTitle} onClick={p.onList}>{I.chev}</button>}
+        </div>
+        {p.canNext && desk && <button type="button" className="mx-nav red" aria-label={`#${p.nextN}`} onClick={() => step(1)}>{I.chev}<small>#{p.nextN}</small></button>}
       </div>
-      {/* LIVE-LEADS: save the viewer who asked, with this car and these figures (LivePresenter). */}
       {p.onLead && (
         <button type="button" className="ls-btn out" onClick={p.onLead}>
           <span>{p.leadLabel}{p.leadCount > 0 ? ` (${p.leadCount})` : ''}</span>
         </button>
-      )}
-      {desk && p.canNext && (
-        <div className="ls-steps">
-          <button type="button" className="ls-btn out" onClick={() => step(-1)}>{I.chevL}<span>#{p.prevN}</span></button>
-          <button type="button" className="ls-btn red" onClick={() => step(1)}><span>#{p.nextN}</span>{I.chev}</button>
-        </div>
       )}
       {!p.ansMsg && (<>
         <div className="ls-h">{s.loanTenure}</div>
@@ -528,13 +536,27 @@ export default function LiveStudio(p) {
       </>)}
       {p.financeable && (<>
         <div className="ls-h">{s.deposit}</div>
-        <div className="ls-g ls-g4">
+        <div className="mx-dep">
           {p.depRows.map((d) => (
             <button key={d.key} type="button" className={`ls-chip${d.key === p.picked.key ? ' on' : ''}`} onClick={() => p.onDeposit(d.key)}>{d.key ? `${d.key}%` : '0%'}</button>
           ))}
+          <label className={`ls-in ls-in-sm${p.picked.key === 'c' ? ' on' : ''}`}>
+            <span>RM</span>
+            <input type="text" inputMode="numeric" aria-label={s.typeDeposit} value={p.customDown}
+              onChange={(e) => p.onTypeDeposit(e.target.value)} onBlur={p.onCloseDeposit} />
+          </label>
         </div>
-        {depInput}
       </>)}
+      {p.colours && !p.ansMsg && (<>
+        <div className="ls-h mx-colh">{s.colourH}<em>{p.colours.picked}</em></div>
+        <div className="mx-sw">
+          {p.colours.list.map((r) => (
+            <button key={r.colour} type="button" title={r.colour} aria-label={r.colour} className={r.colour === p.colours.picked ? 'on' : ''} style={{ background: r.swatch }} onClick={() => p.colours.pick(r.colour)} />
+          ))}
+        </div>
+      </>)}
+      <div className="mx-folds">
+        {p.financeable && !p.ansMsg && (p.fin?.rate || p.fin?.ins) && foldRow('fin', 'Pembiayaan', [rateNow, ncdNow && `NCD ${ncdNow}`].filter(Boolean).join(' · '), (<>
       {p.financeable && !p.ansMsg && p.fin?.rate && (<>
         <div className="ls-h">{s.rateH}</div>
         <div className="ls-ratebox">
@@ -567,47 +589,33 @@ export default function LiveStudio(p) {
           </div>
         )}
       </>)}
-      {p.colours && !p.ansMsg && (<>
-        <div className="ls-h">{s.colourH}</div>
-        <div className="ls-colrow">
-          {p.colours.list.map((r) => (
-            <button key={r.colour} type="button" className={`ls-colbtn${r.colour === p.colours.picked ? ' on' : ''}`} onClick={() => p.colours.pick(r.colour)}>
-              <i style={{ background: r.swatch }} /><span>{r.colour}</span>{r.extra > 0 && <small>+{fmt(r.extra)}</small>}
+        </>))}
+        {p.price > 0 && foldRow('reb', 'Rebat', Number(rebVal) > 0 ? `RM ${fmt(Number(rebVal))}` : 'Tiada', (
+          <label className="ls-in ls-in-sm">
+            <span>RM</span>
+            <input type="text" inputMode="numeric" placeholder="0" value={rebVal} aria-label={s.rebatePromo}
+              onFocus={p.onRebateFocus} onChange={(e) => p.onRebate(e.target.value)} onBlur={p.onRebateBlur} />
+          </label>
+        ))}
+        {p.onGift && foldRow('gift', 'Hadiah percuma', p.gifts?.length ? `${p.gifts.length} dipilih` : 'Tiada', (
+          <GiftPicker look="studio" icon={I.gift} keys={p.gifts} onToggle={p.onGift} lang={p.lang} t={p.t} other={p.offerText} onOther={p.onOffer} />
+        ))}
+      </div>
+      <div className="mx-foot">
+        <div className="ls-qs">
+          {[['compare', I.calc], ['specs', I.list], ['promo', I.box], ['docs', I.photo]].map(([k, ic]) => (
+            <button key={k} type="button" className={`ls-q${sceneOn(k) ? ' on' : ''}`} onClick={() => toggleScene(k)}>
+              <span className={`t t-${k}`}>{ic}</span><span>{s.sc[k][0]}</span>
             </button>
           ))}
         </div>
-      </>)}
-      {p.price > 0 && (
-        <div className="ls-rebrow">
-          <button type="button" className="ls-tg" onClick={() => { if (rebOn) { p.onRebate(''); setRebOpen(false); } else setRebOpen(true); }}>
-            {I.tag}<span>{s.rebatePromo}</span><i className={`sw${rebOn ? '' : ' off'}`}><i /></i>
-          </button>
-          {rebOn && (
-            <label className="ls-in ls-in-sm">
-              <span>RM</span>
-              <input type="text" inputMode="numeric" placeholder="0" value={rebVal}
-                onFocus={p.onRebateFocus} onChange={(e) => p.onRebate(e.target.value)} onBlur={p.onRebateBlur} />
-            </label>
-          )}
-        </div>
-      )}
-      {p.onGift && (
-        <GiftPicker look="studio" icon={I.gift} keys={p.gifts} onToggle={p.onGift} lang={p.lang} t={p.t} other={p.offerText} onOther={p.onOffer} />
-      )}
-      <div className="ls-qh">{I.bolt}<span>{s.onScreen}</span></div>
-      <div className="ls-qs">
-        {[['compare', I.calc], ['specs', I.list], ['promo', I.box], ['docs', I.photo]].map(([k, ic]) => (
-          <button key={k} type="button" className={`ls-q${sceneOn(k) ? ' on' : ''}`} onClick={() => toggleScene(k)}>
-            <span className={`t t-${k}`}>{ic}</span><span>{s.sc[k][0]}</span>
-          </button>
-        ))}
+        {(p.contact || (desk && p.canFull)) && (
+          <div className="mx-two">
+            {p.contact && <button type="button" className="ls-tg" onClick={p.toggleContact}>{I.mobile}<span>{s.showContact}</span><i className={`sw${p.showContact ? '' : ' off'}`}><i /></i></button>}
+            {desk && p.canFull && <button type="button" className="ls-tg" onClick={p.toggleFull}>{I.monitor}<span>{s.fullScreen}</span><i className={`sw${p.isFull ? '' : ' off'}`}><i /></i></button>}
+          </div>
+        )}
       </div>
-      {p.contact && (
-        <button type="button" className="ls-tg card" onClick={p.toggleContact}>{I.mobile}<span>{s.showContact}</span><i className={`sw${p.showContact ? '' : ' off'}`}><i /></i></button>
-      )}
-      {desk && p.canFull && (
-        <button type="button" className="ls-tg card" onClick={p.toggleFull}>{I.monitor}<span>{s.fullScreen}</span><i className={`sw${p.isFull ? '' : ' off'}`}><i /></i></button>
-      )}
     </div>
   );
   const budgetTab = (() => {
@@ -779,6 +787,43 @@ const MOCK_CSS = `
 .ls-line b { color: #fff; font-weight: 800; font-size: 13.5px; margin-left: 3px; }
 .ls-line i { width: 17px; height: 17px; border-radius: 50%; border: 1px solid #9aa1b0; font-style: normal; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
 .ls-pstage .ls-slash, .ls-desk .ls-slash { display: none; }
+.ls-pbody:has(.mx), .ls-mbody:has(.mx) { display: flex; flex-direction: column; padding-bottom: 0; }
+.ls-sec.mx { flex: 1 0 auto; }
+.mx .ls-h { margin: 11px 0 6px; font-size: 12.5px; color: #aab0be; }
+.mx-car { display: flex; gap: 5px; margin-top: 10px; }
+.mx-car .ls-veh { flex: 1; min-width: 0; height: 54px; }
+.mx-car .ls-veh .im { width: 54px; height: 34px; }
+.mx-car .ls-veh .ls-veh-main { gap: 8px; padding-left: 8px !important; }
+.mx-car .ls-veh .ls-veh-go { padding: 0 6px !important; }
+.mx-nav { flex: none; width: 36px; height: 54px; border-radius: 10px; background: #171b24; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 10px; font-weight: 800; }
+.mx-nav.red { background: #e11b14; }
+.mx-dep { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 2fr); gap: 4px; align-items: center; }
+.mx-dep .ls-chip { font-size: 13px; }
+.mx-dep .ls-in { margin: 0; }
+.mx-dep .ls-in input { padding: 0 6px 0 32px; }
+.mx-dep .ls-in > span { left: 9px; }
+.mx-colh { display: flex; justify-content: space-between; gap: 8px; }
+.mx-colh em { font-style: normal; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-sw { display: flex; gap: 10px; flex-wrap: wrap; padding: 2px; }
+.mx-sw button { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.3) !important; }
+.mx-sw button.on { outline: 2px solid #ff483a; outline-offset: 2px; }
+.mx-folds { margin-top: 12px; border-top: 1px solid rgba(255,255,255,.1); }
+.mx-fold { border-bottom: 1px solid rgba(255,255,255,.1); }
+.mx-fh { width: 100%; height: 40px; display: flex !important; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; text-align: left; }
+.mx-fh span { white-space: nowrap; }
+.mx-fh em { flex: 1; min-width: 0; font-style: normal; text-align: right; color: #aab0be; font-weight: 600; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mx-fh svg { flex: none; width: 12px; height: 12px; transition: transform .15s; }
+.mx-fold.open .mx-fh svg { transform: rotate(90deg); }
+.mx-fb { padding: 0 0 12px; }
+.mx-fb .xgp-h { display: none; }
+.mx-foot { position: sticky; bottom: 0; margin-top: auto; padding: 10px 0 12px; background: #0b0e15; }
+.mx-two { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin-top: 8px; }
+.mx-two .ls-tg { height: 34px; gap: 8px; font-size: 11.5px; }
+.ls-sheet .mx-foot { background: #0d1018; }
+.ls-light .mx-foot, .ls-light .ls-sheet .mx-foot { background: #fff; }
+.ls-light .mx-nav, .ls-light .mx-fold { border-color: rgba(15,17,21,.14); }
+.ls-light .mx-nav { background: #eef0f4; color: #0f1115; } .ls-light .mx-nav.red { background: #e11b14; color: #fff; }
+.ls-light .mx-colh em, .ls-light .mx-fh { color: #0f1115; }
 .ls-pstage .ls-opts .ls-vc, .ls-desk .ls-opts .ls-vc { border-radius: 10px; }
 .ls-pstage .ls-vc.on, .ls-desk .ls-vc.on { box-shadow: none; }
 .ls-pstage .ls-brand { left: 20px; top: 24px; } .ls-pstage .ls-hrv { top: 50px; } .ls-pstage .ls-tagl { left: 20px; top: 122px; } .ls-pstage .ls-uline { left: 20px; top: 146px; }
