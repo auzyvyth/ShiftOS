@@ -6,6 +6,7 @@
 // Reads: seller_autopost_settings.comment_dm (own row, RLS). Writes: only set_seller_comment_dm()
 // (migration 20261230a). Before that migration is applied the read fails and nothing renders.
 // The work happens on the server: zernio-seller/comments.ts.
+// DmLog.jsx under it shows whether each DM went (DM-LOG), once the deployed function says `dm_log`.
 // An account connected for posting only (dm === false) gets a button to sign in again and allow
 // comments and messages: onGrant -> `zernio-seller` connect {grant:true}.
 //
@@ -14,11 +15,12 @@ import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../supabaseClient';
 import { premiumDark as P } from '../../theme/tokens';
+import DmLog from './DmLog';
 
 const font = 'var(--xd-font-body, Outfit, system-ui, sans-serif)';
 const NETS = ['facebook', 'instagram'];
 
-export default function CommentDmCard({ userId, accounts, busy, onGrant }) {
+export default function CommentDmCard({ userId, accounts, busy, onGrant, canLog }) {
   const { t } = useTranslation();
   const [on, setOn] = useState(undefined); // undefined = loading, null = not available yet
   const [saving, setSaving] = useState(false);
@@ -69,6 +71,7 @@ export default function CommentDmCard({ userId, accounts, busy, onGrant }) {
           <button type="button" disabled={!!busy} onClick={() => onGrant(a.platform)} style={plain}>{t('sellerSocial.commentDm.grant')}</button>
         </div>
       ))}
+      {canLog && <DmLog buttonStyle={plain} />}
       {failed && <p role="status" style={{ margin: '8px 0 0', fontSize: 12.5, color: P.accentText }}>{t('sellerSocial.auto.saveFailed')}</p>}
     </div>
   );

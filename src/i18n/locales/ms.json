@@ -8657,9 +8657,9 @@
   },
   "sellerSocial": {
     "stats": {
-      "title": "Tontonan dan suka siaran",
+      "title": "Prestasi siaran",
       "period": "30 hari lepas",
-      "info": "Nombor daripada Facebook, Instagram dan TikTok untuk siaran kereta yang dibuat melalui Drevo. Dikemas kini lebih kurang setiap 90 minit. Tanda — bermaksud platform belum memberikan nombor.",
+      "info": "Nombor daripada Facebook, Instagram dan TikTok untuk siaran kereta yang dibuat melalui Drevo. Dikemas kini lebih kurang setiap 90 minit. Tanda — bermaksud platform belum memberikan nombor. Setiap platform hanya menunjukkan nombor yang dilaporkannya. Jangkauan ditambah siaran demi siaran, jadi seorang mungkin dikira dua kali.",
       "views": "tontonan",
       "likes": "suka",
       "loading": "Sedang dimuatkan...",
@@ -8667,7 +8667,12 @@
       "failed": "Statistik belum dapat dibaca. Cuba sebentar lagi.",
       "needsGrant": "{{name}} belum membenarkan statistik.",
       "showAll": "Lihat semua ({{count}})",
-      "showLess": "Tunjuk kurang"
+      "showLess": "Tunjuk kurang",
+      "comments": "komen",
+      "shares": "dikongsi",
+      "saves": "disimpan",
+      "reach": "jangkauan",
+      "clicks": "klik pautan"
     },
     "inbox": {
       "title": "Soalan pembeli masuk ke Lead",
@@ -8676,6 +8681,20 @@
       "intro": "Hanya komen dan mesej yang mengandungi perkataan seperti harga, loan atau \"masih ada\" dijadikan lead. Selepas seseorang menjadi lead, perbualan mereka boleh dibaca dan dibalas dalam Drevo. Perbualan itu diambil daripada Zernio semasa dibuka dan tidak disimpan di Drevo. Zernio (perkhidmatan yang menyambungkan akaun) dapat melihat semua mesej selepas komen dan mesej dibenarkan. Lead yang tidak dibalas dipadam selepas 90 hari.",
       "needsGrant": "{{name}} belum dibenarkan",
       "consent": "Drevo akan membaca komen dan mesej akaun ini."
+    },
+    "dmLog": {
+      "show": "Lihat rekod DM",
+      "hide": "Tutup rekod DM",
+      "totals": "Dihantar: {{sent}} · Gagal: {{failed}}",
+      "none": "Belum ada DM.",
+      "info": "Dibaca daripada Zernio setiap kali dibuka. Satu baris muncul apabila seseorang menulis HARGA, LOAN, MINAT atau INFO pada komen siaran kereta. 20 yang terkini dipaparkan.",
+      "state": {
+        "sent": "Dihantar",
+        "failed": "Gagal",
+        "pending": "Menunggu",
+        "skipped": "Tidak dihantar",
+        "gated": "Menunggu"
+      }
     },
     "commentDm": {
       "title": "Balas komen secara automatik",
@@ -8822,15 +8841,17 @@
       "kind": {
         "new": "Kereta baru",
         "price": "Penurunan harga",
-        "sold": "Terjual, siaran Facebook diturunkan"
+        "sold": "Terjual: turunkan siaran Facebook"
       },
       "status": {
         "queued": "Menunggu",
         "sent": "Selesai",
         "failed": "Gagal",
+        "partial": "Sebahagian gagal",
         "skipped": "Dilangkau"
       },
       "why": {
+        "takedown_failed": "sila padamkan di Facebook",
         "autopost_off": "siar automatik ditutup",
         "not_allowed": "tiada dalam pelan ini",
         "car_not_live": "kereta tidak aktif",

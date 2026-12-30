@@ -10,6 +10,18 @@ the chat notes and not checked against code.
 
 ## 30 Dec 2026
 
+- Apex posting and numbers, four small fixes (owner: "Build the fixes"; PR into staging, open, to be merged
+  after tonight's release): (1) a post a network refuses is no longer recorded as done, and the seller gets an
+  alert, also from Zernio's `post.failed` / `post.partial` webhooks; a queued car that gives up alerts too.
+  (2) Settings > Social media shows the comment auto DM's send log. (3) Post results add comments, shares,
+  saves, reach and link clicks where the network reports them. (4) A sold car's Facebook post is taken down
+  however old it is, retried, then the seller is told. No database change. Needs `zernio-seller` and
+  `zernio-webhook` deployed, and the two post events ticked on the Zernio webhook. Tested on sample data only.
+- `zernio-webhook` deployed about 4:20 PM on the owner's word ("deploy the webhook first"): the live shared
+  files plus the post-failed handler. `zernio-seller` not deployed; the PR is still open.
+- About 6:30 PM, owner: "Merge em now". The posting fixes go into staging before the 31 Dec release, so they
+  reach drevo.my with it; `zernio-seller` is deployed from the merge commit (a pinned import of the reviewed
+  source, as on 28 Dec). No migration added.
 - Showroom: site header removed on /showroom only; logo, saved cars, account and language now sit in the page (staging).
 - /showroom redesigned to the owner's mockup: red body-type side menu, search, five filter chips and larger
   cards. Filter sidebar replaced by the "More" drawer. Dealer /cars unchanged. No database change. (staging)

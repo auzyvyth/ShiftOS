@@ -3,7 +3,8 @@
 // What it is: one switch that lets the seller's cars post themselves to their OWN connected
 // Facebook Page and Instagram: when a car goes live and when its price goes down. Part of the Pro
 // plan for recon and used sellers (docs/PRO.md). TikTok is never automatic: with TikTok ticked the seller gets a
-// "ready for TikTok" alert and posts it by hand. Sold cars: the Facebook post is taken down.
+// "ready for TikTok" alert and posts it by hand. Sold cars: the Facebook post is taken down, however old.
+// A post that did not reach every network shows as partly failed or failed, with the network's name.
 // Facebook and Instagram each offer a normal post and a Story, one or both (owner, 2026-12-22);
 // a Story is saved as "facebook_story" / "instagram_story" in the same platforms list.
 // Shown by: SellerSocialSettings.jsx (Salesman Premium Settings, key "socials").
@@ -121,13 +122,19 @@ export default function AutoPostCard({ userId, accounts }) {
       {queue.length > 0 && (
         <div style={{ marginTop: 14 }}>
           <p style={{ margin: 0, fontSize: 11.5, color: P.textMuted }}>{t('sellerSocial.auto.lately')}</p>
-          {queue.map((q) => (
-            <p key={q.id} style={{ margin: '6px 0 0', fontSize: 12.5, color: P.textSec }}>
-              {t(`sellerSocial.auto.kind.${q.kind}`)}: <span style={{ color: q.status === 'sent' ? P.up : q.status === 'failed' ? P.accentText : P.textSec }}>
-                {t(`sellerSocial.auto.status.${q.status}`)}</span>
-              {q.status === 'skipped' && q.error ? ` (${t(`sellerSocial.auto.why.${q.error}`, { defaultValue: q.error })})` : ''}
-            </p>
-          ))}
+          {queue.map((q) => {
+            // 'partial:Instagram' / 'platform_failed:Facebook,Instagram' (_shared/postFailures.js).
+            const [word, nets] = String(q.error || '').split(':');
+            const why = q.status === 'failed' && nets ? nets.split(',').join(', ')
+              : q.status === 'skipped' || word === 'takedown_failed' ? (word ? t(`sellerSocial.auto.why.${word}`, { defaultValue: word }) : '') : '';
+            return (
+              <p key={q.id} style={{ margin: '6px 0 0', fontSize: 12.5, color: P.textSec }}>
+                {t(`sellerSocial.auto.kind.${q.kind}`)}: <span style={{ color: q.status === 'sent' ? P.up : q.status === 'failed' ? P.accentText : P.textSec }}>
+                  {t(`sellerSocial.auto.status.${q.status === 'failed' && word === 'partial' ? 'partial' : q.status}`)}</span>
+                {why ? ` (${why})` : ''}
+              </p>
+            );
+          })}
         </div>
       )}
     </div>
