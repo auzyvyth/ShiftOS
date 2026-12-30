@@ -69,7 +69,7 @@ const DESK_CAR_W = 736 - DESK_CAR_X_MAX;
 const deskCarArea = (optH, titleW = 0, gifts = false) => {
   const x = Math.round(Math.min(DESK_CAR_X_MAX, Math.max(236, 37 + titleW + 18)));
   const h = Math.max(190, 292 - Math.max(0, (optH || 0) - 60));
-  return { x, y: 30, w: 736 - x, h: gifts ? Math.max(170, Math.min(h, deskGiftTop(optH) - 32)) : h };
+  return { x, y: 30, w: 736 - x, h: gifts ? Math.max(170, Math.min(h, deskGiftTop() - 32)) : h };
 };
 // A model name in two balanced lines (null when empty).
 const twoLines = (txt) => {
@@ -274,7 +274,7 @@ export default function LiveStudio(p) {
   const carArea = desk ? deskCarArea(optH, Math.max(dTitle?.w || 0, tagW), hasGifts) : phoneCarArea(pw, optH, hasGifts, showReb ? 248 : 168);
   const giftRow = hasGifts && (
     <GiftRow look="studio" keys={p.gifts} lang={p.lang} t={p.t}
-      style={desk ? { top: deskGiftTop(optH), left: optH ? 262 : 330, right: 23 } : { bottom: phoneGiftBottom(optH), left: 6, width: pw - 12 }} />
+      style={desk ? { top: deskGiftTop(), left: 262, right: 23 } : { bottom: phoneGiftBottom(optH), left: 6, width: pw - 12 }} />
   );
   // An ordinary photo (no see-through cut) takes the same space, so it never runs under the gift row.
   const photoBox = desk ? (hasGifts ? { height: deskGiftTop() - 52 } : undefined) : { top: carArea.y + 6, height: carArea.h - 10 };
