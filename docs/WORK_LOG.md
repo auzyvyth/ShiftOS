@@ -10,6 +10,9 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Live, end-of-Live screen colours (owner, from a laptop photo). On the dark stage the heading could not be read and the
+  cards were white; the screen now uses the Classic stage colours in dark and light, for both looks. Also the close
+  button on the Lite quote hint and the two error lines on dark pop-ups. Colours only, no database change. Staging only. PR #848.
 - New-car compare and the advisor pop-up (owner; mockup seen first). Brand pages, the deals brand view and the model
   page can add a model to the compare tray; `/compare` shows new models as models (variant picker, official price,
   warranty, safety and size rows from `new_car_models`; no score or "best value"). Model page and compare open a list
