@@ -1,2 +1,7 @@
-<!doctype html><meta charset="utf-8"><title>Live phone preview</title><style>body{margin:0;background:#777;display:flex;justify-content:center}iframe{border:0;background:#fff}</style><body><script>
-const q=new URLSearchParams(location.search);const f=document.createElement('iframe');f.style.width=(q.get('w')||412)+'px';f.style.height=(q.get('h')||800)+'px';f.src='app.html?'+q;document.body.append(f);</script>
+<!doctype html><meta charset="utf-8"><title>Live phone preview</title><style>body{margin:0;background:#777;display:flex;justify-content:center;align-items:flex-start;gap:12px}iframe{border:0;background:#fff}#k{position:fixed;left:0;right:0;bottom:0;background:#2b2f36;color:#fff;font:600 14px system-ui;display:none;align-items:center;justify-content:center}</style><body><div id="k">Keyboard space (simulated)</div><script>
+// ?w=&h= phone size. ?kb=N: while a box has the cursor, the window shortens by N, as some phone browsers do.
+const q=new URLSearchParams(location.search);const f=document.createElement('iframe');const W=+q.get('w')||412,H=+q.get('h')||800,K=+q.get('kb')||0;
+f.style.width=W+'px';f.style.height=H+'px';f.src='app.html?'+q;document.body.append(f);
+if(K){const k=document.getElementById('k');k.style.height=K+'px';k.style.top=(H-K)+'px';k.style.bottom='auto';k.style.width=W+'px';k.style.margin='0 auto';
+setInterval(()=>{let on=false;try{on=f.contentDocument.activeElement?.tagName==='INPUT'}catch{}k.style.display=on?'flex':'none';f.style.height=(on?H-K:H)+'px';},200);}
+</script>
