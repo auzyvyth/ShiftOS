@@ -7,8 +7,7 @@
 //   <div ref={keepOnScreen} style={{ position: 'absolute', right: 0, ... }}>
 //
 // It moves the panel with the CSS `translate` property, so the panel's own `transform` still works.
-// It checks left and right only, and reads no data. Used by the saved-search list
-// (PriceAlertButton), the dashboard and panel bells and row menus, the "i" tip (InfoDot) and the
+// It checks left and right only, and reads no data. Used by the dashboard and panel bells and row menus, the "i" tip (InfoDot) and the
 // Studio's duplicate/lock/delete bar. Popups built on components/popups/PopupPanel do not need it.
 // Test: npm run test:keeponscreen
 const EDGE = 8;

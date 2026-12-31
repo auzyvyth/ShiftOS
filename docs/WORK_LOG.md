@@ -10,6 +10,8 @@ the chat notes and not checked against code.
 
 ## 31 Dec 2026
 
+- Showroom has one alert bell (owner). The second bell and its saved-search drop-down are removed; saved searches are
+  listed on the buyer account page. The first bell still saves a search and removes it. Staging only.
 - Pop-ups running off a phone screen: the saved-search list on the showroom opened past the left edge. New shared
   nudge `src/utils/keepOnScreen.js` (`npm run test:keeponscreen`), also put on the other menus pinned to one side:
   dashboard and panel bells, the dashboard status and assign menus, the "i" tip, the Studio's duplicate/lock/delete

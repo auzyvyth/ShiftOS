@@ -1,13 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Bell, BellOff, X, Check, Loader2 } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Bell, BellOff, Check, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../supabaseClient';
 import { markBuyerIntent } from '../lib/buyerAuth';
-import { keepOnScreen } from '../utils/keepOnScreen';
 
 /**
- * "Save this search" button for ShowroomPage.
+ * "Save this search" button for the showroom (CarListingPage).
+ * One bell only (owner, 2026-12-31): it saves this search, or removes it when already saved.
+ * The list of saved searches lives on the buyer's account page (/account, AccountPage.jsx).
  * Signs user in with Google if needed, then saves the active
  * filter state as a price_alerts row.
  *
@@ -21,12 +22,9 @@ export default function PriceAlertButton({ filters, hasFilters }) {
   const [session, setSession]   = useState(null);
   const [saved, setSaved]       = useState(false);   // just saved
   const [alertId, setAlertId]   = useState(null);    // existing alert id for this filter set
-  const [open, setOpen]         = useState(false);
   const [loading, setLoading]   = useState(false);
   const [alerts, setAlerts]     = useState([]);
-  const [alertsOpen, setAlertsOpen] = useState(false);
   const [limitHit, setLimitHit] = useState(false);
-  const dropRef                 = useRef(null);
 
   // Track auth state
   useEffect(() => {
@@ -64,14 +62,6 @@ export default function PriceAlertButton({ filters, hasFilters }) {
     );
     setAlertId(match?.id || null);
   }, [alerts, filters]);
-
-  // Close on outside click
-  useEffect(() => {
-    if (!alertsOpen) return;
-    const handler = e => { if (dropRef.current && !dropRef.current.contains(e.target)) setAlertsOpen(false); };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, [alertsOpen]);
 
   const signInWithGoogle = async () => {
     sessionStorage.setItem('post_auth_return', window.location.href);
@@ -132,113 +122,35 @@ export default function PriceAlertButton({ filters, hasFilters }) {
     toast.success(t('pa.toastRemoved'));
   };
 
-  if (!hasFilters && !alerts.length) return null;
+  if (!hasFilters) return null;
 
   const isAlreadySaved = !!alertId;
 
   return (
-    <div ref={dropRef} style={{ position: 'relative', display: 'flex', gap: '6px', alignItems: 'center', flexShrink: 0 }}>
+    <div style={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
       <style>{'.pab-btn:active{transform:scale(0.88)}@media(max-width:767px){.pab-label{display:none}.pab-save{width:34px;height:34px;padding:0 !important;justify-content:center}}'}</style>
-      {/* Save button */}
-      {hasFilters && (
-        <button
-          onClick={isAlreadySaved ? () => deleteAlert(alertId) : saveAlert}
-          disabled={loading}
-          title={isAlreadySaved ? t('pa.remove') : session ? t('pa.saveAsAlert') : t('pa.signIn')}
-          aria-label={limitHit ? t('pa.limitAria') : isAlreadySaved ? t('pa.remove') : t('pa.save')}
-          className="pab-save pab-btn"
-          style={{
-            display: 'flex', alignItems: 'center', gap: '5px', flexShrink: 0,
-            padding: '6px 9px', borderRadius: '9px', cursor: loading ? 'wait' : 'pointer',
-            border: isAlreadySaved ? '1px solid rgba(220,38,38,0.35)' : '1px solid rgba(0,0,0,0.1)',
-            background: isAlreadySaved ? 'rgba(220,38,38,0.08)' : saved ? 'rgba(74,222,128,0.1)' : '#ffffff',
-            color: isAlreadySaved ? '#dc2626' : saved ? '#4ade80' : '#6b7280',
-            fontSize: '12px', fontWeight: '600',
-            fontFamily: "'Outfit',sans-serif", transition: 'all 0.15s', whiteSpace: 'nowrap',
-          }}
-        >
-          {/* Phone: icon only (the words pushed the showroom's top row off the screen). */}
-          {loading ? <Loader2 size={13} className="animate-spin" /> : saved ? <Check size={13} /> : isAlreadySaved ? <BellOff size={13} /> : <Bell size={13} />}
-          <span className="pab-label">
-            {limitHit ? t('pa.limit', { max: MAX_ALERTS }) : saved ? t('pa.saved') : isAlreadySaved ? t('pa.remove') : t('pa.save')}
-          </span>
-        </button>
-      )}
-
-      {/* My alerts badge */}
-      {session && alerts.length > 0 && (
-        <button
-          onClick={() => setAlertsOpen(v => !v)}
-          title={t('pa.mine')}
-          aria-label={t('pa.mine')}
-          aria-expanded={alertsOpen}
-          className="pab-btn"
-          style={{
-            position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center',
-            width: '34px', height: '34px', borderRadius: '9px', cursor: 'pointer',
-            border: '1px solid rgba(0,0,0,0.1)', background: alertsOpen ? 'rgba(220,38,38,0.08)' : '#ffffff',
-            color: alertsOpen ? '#dc2626' : '#6b7280', transition: 'all 0.15s',
-          }}
-        >
-          <Bell size={13} />
-          <span style={{
-            position: 'absolute', top: '-4px', right: '-4px',
-            background: '#dc2626', color: '#fff', fontSize: '9px',
-            fontWeight: '800', borderRadius: '4px', padding: '1px 5px',
-            fontFamily: "'Outfit',sans-serif", lineHeight: 1.4,
-          }}>
-            {alerts.length}
-          </span>
-        </button>
-      )}
-
-      {/* Alerts dropdown */}
-      {alertsOpen && (
-        <div ref={keepOnScreen} style={{
-          position: 'absolute', top: 'calc(100% + 6px)', right: 0,
-          width: 'min(300px, calc(100vw - 24px))', background: '#ffffff', border: '1px solid rgba(0,0,0,0.1)',
-          borderRadius: '14px', boxShadow: '0 16px 48px rgba(0,0,0,0.12)',
-          zIndex: 400, overflow: 'hidden',
-        }}>
-          <div style={{ padding: '12px 14px 8px', borderBottom: '1px solid rgba(0,0,0,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <span style={{ fontSize: '13px', fontWeight: '700', color: '#111827', fontFamily: "'Outfit',sans-serif" }}>{t('pa.mySearches')}</span>
-            <button onClick={() => setAlertsOpen(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9ca3af', display: 'flex' }}><X size={13} /></button>
-          </div>
-          <div style={{ maxHeight: '320px', overflowY: 'auto' }}>
-            {alerts.map(a => {
-              const parts = [a.keyword && `"${a.keyword}"`, a.brand, a.model, a.variant].filter(Boolean);
-              const tags  = [
-                a.state       && a.state,
-                a.max_price   && `≤ RM ${(a.max_price/1000).toFixed(0)}k`,
-                a.min_year    && t('pa.fromYear', { year: a.min_year }),
-                a.body_type   && a.body_type,
-              ].filter(Boolean);
-              return (
-                <div key={a.id} style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', padding: '10px 14px', borderBottom: '1px solid rgba(0,0,0,0.04)', gap: '8px' }}>
-                  <div style={{ minWidth: 0 }}>
-                    <p style={{ margin: 0, fontSize: '13px', fontWeight: '600', color: '#111827', fontFamily: "'Outfit',sans-serif", marginBottom: '3px' }}>
-                      {parts.length ? parts.join(' · ') : t('pa.allCars')}
-                    </p>
-                    {tags.length > 0 && (
-                      <p style={{ margin: 0, fontSize: '11px', color: '#9ca3af', fontFamily: "'Outfit',sans-serif" }}>
-                        {tags.join(' · ')}
-                      </p>
-                    )}
-                  </div>
-                  <button onClick={() => deleteAlert(a.id)} title={t('pa.remove')} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#d1d5db', flexShrink: 0, display: 'flex', padding: '2px' }}>
-                    <X size={12} />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-          <div style={{ padding: '10px 14px' }}>
-            <p style={{ margin: 0, fontSize: '11px', color: '#9ca3af', fontFamily: "'Outfit',sans-serif" }}>
-              {t('pa.emailNote')}
-            </p>
-          </div>
-        </div>
-      )}
+      <button
+        onClick={isAlreadySaved ? () => deleteAlert(alertId) : saveAlert}
+        disabled={loading}
+        title={isAlreadySaved ? t('pa.remove') : session ? t('pa.saveAsAlert') : t('pa.signIn')}
+        aria-label={limitHit ? t('pa.limitAria') : isAlreadySaved ? t('pa.remove') : t('pa.save')}
+        className="pab-save pab-btn"
+        style={{
+          display: 'flex', alignItems: 'center', gap: '5px', flexShrink: 0,
+          padding: '6px 9px', borderRadius: '9px', cursor: loading ? 'wait' : 'pointer',
+          border: isAlreadySaved ? '1px solid rgba(220,38,38,0.35)' : '1px solid rgba(0,0,0,0.1)',
+          background: isAlreadySaved ? 'rgba(220,38,38,0.08)' : saved ? 'rgba(74,222,128,0.1)' : '#ffffff',
+          color: isAlreadySaved ? '#dc2626' : saved ? '#4ade80' : '#6b7280',
+          fontSize: '12px', fontWeight: '600',
+          fontFamily: "'Outfit',sans-serif", transition: 'all 0.15s', whiteSpace: 'nowrap',
+        }}
+      >
+        {/* Phone: icon only (the words pushed the showroom's top row off the screen). */}
+        {loading ? <Loader2 size={13} className="animate-spin" /> : saved ? <Check size={13} /> : isAlreadySaved ? <BellOff size={13} /> : <Bell size={13} />}
+        <span className="pab-label">
+          {limitHit ? t('pa.limit', { max: MAX_ALERTS }) : saved ? t('pa.saved') : isAlreadySaved ? t('pa.remove') : t('pa.save')}
+        </span>
+      </button>
     </div>
   );
 }
