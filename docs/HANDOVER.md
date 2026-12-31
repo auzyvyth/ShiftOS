@@ -155,7 +155,9 @@ your branch ──PR──▶ staging ──(Vercel preview at the fixed staging
 - **Never force-push `staging` or `main`.** Many sessions share `staging`; merge it into your branch
   instead.
 - **Releases to production happen after midnight Malaysia time, when nobody is live.** Check
-  `seller_live_state` first.
+  `seller_live_state` first. A release makes open pages reload themselves; since LIVE-HOLD (31 Dec 2026,
+  `src/utils/reloadAfterLive.js`) a page with a Live open waits until the seller closes it. Pages opened
+  before that change was released still reload at once.
 - **Database changes (migrations) run only between 00:00 and 09:00 Malaysia time**, one migration per
   change, because each one freezes the API for up to 45 seconds. Anything that drops something needs the
   owner's confirmation. Full rules: `CLAUDE.md` "DB migrations" and "Deployment pipeline".
